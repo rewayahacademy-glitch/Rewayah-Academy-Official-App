@@ -135,10 +135,7 @@ void main() {
 
     test('la direction lit les deux issues, et la demande qui attend', () {
       final PrevisionRemboursement p = _prevoir('direction');
-      final IssuesRemboursement i = _cas(
-        p,
-        RaisonRemboursement.academieArrete,
-      ).issues!;
+      final IssuesRemboursement i = _cas(p, RaisonRemboursement.autre).issues!;
       expect(i.sort, const Montant(4654, 'USD'));
       expect(i.reste, const Montant(4654, 'USD'));
       expect(i.geste, const Montant(4654, 'USD'));
@@ -149,6 +146,65 @@ void main() {
       expect(attend.demande, isNull, reason: 'pas la forme de la famille');
       expect(attend.demandeOuverteId, isNotNull);
     });
+
+    test('l\'academie arrete : des faits, aucune somme conseillee', () {
+      final CasRemboursement c = _cas(
+        _prevoir('direction'),
+        RaisonRemboursement.academieArrete,
+      );
+      expect(c.possible, isTrue);
+      expect(c.aSaisir, isTrue);
+      expect(c.montant, isNull);
+      expect(c.issues, isNull);
+      expect(c.classe, EffetClasse.choisir);
+      expect(c.motRequis, isFalse);
+      expect(c.faits!.seancesSuivies, 2);
+      expect(c.faits!.seancesManquees, 0);
+      expect(c.faits!.seancesRestantes, 1);
+      expect(c.faits!.moisAVenir, const Montant(0, 'USD'));
+      expect(
+        _cas(
+          _prevoir('direction_mois_a_venir'),
+          RaisonRemboursement.academieArrete,
+        ).faits!.moisAVenir,
+        const Montant(3500, 'USD'),
+      );
+      // Les autres raisons gardent la somme du contrat.
+      for (final CasRemboursement autre in _prevoir('direction').cas) {
+        if (autre.raison == RaisonRemboursement.academieArrete) continue;
+        expect(autre.aSaisir, isFalse, reason: autre.raison.code);
+        expect(autre.faits, isNull, reason: autre.raison.code);
+      }
+    });
+
+    test('le credit de parrainage : lu par la direction seule, a part', () {
+      for (final CasRemboursement c in _prevoir('direction_credit').cas) {
+        expect(c.creditParrainage, const Montant(2000, 'USD'));
+      }
+      for (final String cas in <String>['direction', 'dans_delai']) {
+        for (final CasRemboursement c in _prevoir(cas).cas) {
+          expect(c.creditParrainage, isNull, reason: cas);
+        }
+      }
+    });
+
+    test(
+      'un paiement conteste : aucune raison possible, et la cause le dit',
+      () {
+        for (final String cas in <String>['contestee', 'direction_contestee']) {
+          final PrevisionRemboursement p = _prevoir(cas);
+          expect(p.contestee, isTrue, reason: cas);
+          expect(p.possibles, isEmpty, reason: cas);
+          expect(p.peutDemander, isFalse, reason: cas);
+          expect(
+            p.impossibles.map((CasRemboursement c) => c.cause).toSet(),
+            <CauseImpossible>{CauseImpossible.contestationOuverte},
+            reason: cas,
+          );
+        }
+        expect(_prevoir('dans_delai').contestee, isFalse);
+      },
+    );
 
     test('un code inconnu n\'est pas montre ; une cause inconnue reste sans '
         'bouton', () {
@@ -280,7 +336,13 @@ void main() {
       );
       expect((await refus('RB006', '4654')).mineur, 4654);
       expect((await refus('RB007', '5500')).mineur, 5500);
+      expect((await refus('RB014', '5500')).mineur, 5500);
       expect((await refus('RB010', 'un-id')).mineur, isNull);
+      expect((await refus('RB013', 'un-id')).mineur, isNull);
+      expect(
+        (await refus('RB002', 'contestation_ouverte')).cause,
+        CauseImpossible.contestationOuverte,
+      );
     });
 
     test('sans reponse de la base, ce n\'est pas un refus : personne ne sait '

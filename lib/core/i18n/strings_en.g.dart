@@ -13507,6 +13507,8 @@ class _Traductions$remboursement$direction$en extends Traductions$remboursement$
 	@override String get minimum => 'Minimum due';
 	@override String get dansDelai => 'Requested within the period for changing one\'s mind.';
 	@override late final _Traductions$remboursement$direction$calcul$en calcul = _Traductions$remboursement$direction$calcul$en._(_root);
+	@override late final _Traductions$remboursement$direction$faits$en faits = _Traductions$remboursement$direction$faits$en._(_root);
+	@override String credit({required Object montant}) => 'Referral credit: ${montant} at most. It stays on the account and cannot be exchanged for cash.';
 	@override late final _Traductions$remboursement$direction$classe$en classe = _Traductions$remboursement$direction$classe$en._(_root);
 	@override late final _Traductions$remboursement$direction$choix$en choix = _Traductions$remboursement$direction$choix$en._(_root);
 	@override late final _Traductions$remboursement$direction$somme$en somme = _Traductions$remboursement$direction$somme$en._(_root);
@@ -13517,6 +13519,7 @@ class _Traductions$remboursement$direction$en extends Traductions$remboursement$
 	@override late final _Traductions$remboursement$direction$consequence$en consequence = _Traductions$remboursement$direction$consequence$en._(_root);
 	@override late final _Traductions$remboursement$direction$etapes$en etapes = _Traductions$remboursement$direction$etapes$en._(_root);
 	@override late final _Traductions$remboursement$direction$pastilles$en pastilles = _Traductions$remboursement$direction$pastilles$en._(_root);
+	@override late final _Traductions$remboursement$direction$depart$en depart = _Traductions$remboursement$direction$depart$en._(_root);
 	@override String get offert => 'Covered by the academy';
 	@override String get sommeAChoisir => 'Amount to be set';
 	@override String get aTraiter => 'Refunds waiting for you';
@@ -27825,6 +27828,7 @@ class _Traductions$remboursement$demande$causes$en extends Traductions$rembourse
 	@override String moisCommence({required Object date}) => 'The month that was paid for has started, so it is not refunded. Lessons continue until ${date}.';
 	@override String get moisCommenceSansDate => 'The month that was paid for has started, so it is not refunded.';
 	@override String get dejaRendu => 'This payment has already been refunded.';
+	@override String get contestee => 'This payment is disputed with the bank: it is holding the money, and the refund waits for its answer.';
 	@override String get enRoute => 'A refund of this payment is already on its way.';
 	@override String get rienARendre => 'The sessions attended are already worth what was paid.';
 	@override String get inconnue => 'This reason does not apply to this payment.';
@@ -27899,6 +27903,20 @@ class _Traductions$remboursement$direction$calcul$en extends Traductions$rembour
 	@override String get mauvaiseSomme => 'The difference from the agreed price, less anything already refunded.';
 	@override String get inutilise => 'The money that has not paid for any month that has started.';
 	@override String get libre => 'The agreement sets no amount in this case: it is up to you.';
+	@override String get aSaisir => 'You choose the amount to refund.';
+}
+
+// Path: remboursement.direction.faits
+class _Traductions$remboursement$direction$faits$en extends Traductions$remboursement$direction$faits$fr {
+	_Traductions$remboursement$direction$faits$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get suivies => 'Sessions attended this month';
+	@override String get manquees => 'Sessions missed this month';
+	@override String get restantes => 'Sessions still to come this month';
+	@override String get aVenir => 'Already paid for later months';
 }
 
 // Path: remboursement.direction.classe
@@ -27985,6 +28003,7 @@ class _Traductions$remboursement$direction$refus$en extends Traductions$rembours
 	@override String get lu => 'The family will read this answer.';
 	@override String get interdit => 'The agreement gives the family this right: this request cannot be declined.';
 	@override String get rienARendre => 'Nothing is left to refund on this payment. Decline the request to close it.';
+	@override String get contestee => 'This payment is disputed with the bank, which is holding the money. Nothing can be refunded until it replies.';
 }
 
 // Path: remboursement.direction.boutons
@@ -27999,6 +28018,7 @@ class _Traductions$remboursement$direction$boutons$en extends Traductions$rembou
 	@override String get noterOui => 'Yes, the money is back';
 	@override String get envoyer => 'Send the refund';
 	@override String get relancer => 'Send it again';
+	@override String get verifierEnvoi => 'Check the refund';
 }
 
 // Path: remboursement.direction.consequence
@@ -28022,6 +28042,8 @@ class _Traductions$remboursement$direction$etapes$en extends Traductions$rembour
 	// Translations
 	@override String get acceptee => 'Accepted, not confirmed as sent yet';
 	@override String get accepteePhrase => 'Send the refund: the money only goes out once, even if you try again.';
+	@override String get incertain => 'Refund to be checked';
+	@override String get incertainPhrase => 'The payment provider did not reply, so the money may already have gone out. Check the refund: if it has not gone out, it will be sent now, and only once.';
 	@override String get envoyee => 'Refund sent';
 	@override String get envoyeePhrase => 'The family will see it on their statement in about 5 to 10 business days, depending on their bank.';
 	@override String get remboursee => 'Refunded';
@@ -28041,10 +28063,22 @@ class _Traductions$remboursement$direction$pastilles$en extends Traductions$remb
 
 	// Translations
 	@override String get aEnvoyer => 'To send';
+	@override String get aVerifier => 'To check';
 	@override String get envoye => 'Sent';
 	@override String get rembourse => 'Refunded';
 	@override String get aRelancer => 'To resend';
 	@override String get pasArrive => 'Not received';
+}
+
+// Path: remboursement.direction.depart
+class _Traductions$remboursement$direction$depart$en extends Traductions$remboursement$direction$depart$fr {
+	_Traductions$remboursement$direction$depart$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aEnregistrer => 'Departure to record';
+	@override String get phrase => 'Their departure is not recorded yet, because the date is too far ahead. Record it from their file, within the three months before that date.';
 }
 
 // Path: remboursement.direction.rendre
@@ -28081,6 +28115,10 @@ class _Traductions$remboursement$direction$manque$en extends Traductions$rembour
 	@override String tropBas({required Object montant}) => 'The agreement provides for at least ${montant}. Enter that amount or more.';
 	@override String tropHaut({required Object montant}) => 'At most ${montant} is left to refund on this payment. Enter that amount or less.';
 	@override String get plusRien => 'Nothing is left to refund on this payment.';
+	@override String get somme => 'Enter the amount to refund.';
+	@override String get autreSomme => 'Another refund has just been approved on this payment, so yours was not saved. If you still need to refund it, try again in a few minutes.';
+	@override String get pasParti => 'The refund could not be sent this time. Try again in a moment: the money will only go out once.';
+	@override String get verification => 'The check did not go through. Try again in a moment.';
 	@override String get sommeChangee => 'The suggested amount has just changed. Check it, then try again.';
 	@override String get classe => 'First choose what happens to the student.';
 	@override String get reference => 'Enter the reference of the refund you made.';

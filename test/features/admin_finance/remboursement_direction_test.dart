@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/capacites/port_remboursements_direction.dart';
@@ -31,7 +32,8 @@ import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/remboursement_direction.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show FunctionException, PostgrestException;
 
 import '../../support/harnais.dart';
 import '../foyer/support_remboursement.dart' show refusBase;
@@ -521,6 +523,71 @@ void main() {
     });
     expect(await a.envoyer('d1'), IssueRemboursement.envoye);
     expect(corps.single, <String, dynamic>{'demandeId': 'd1'});
+  });
+
+  group('la reponse de la fonction d’envoi : son corps, puis son code', () {
+    const Map<String, dynamic> incertain = <String, dynamic>{
+      'error': 'remboursement a verifier',
+      'demandeId': 'envoi-1',
+      'etat': 'incertain',
+    };
+    Map<String, dynamic> lire(int statut, Object? corps) =>
+        lireEchecEnvoi(FunctionException(status: statut, details: corps));
+    final Matcher doute = throwsA(isA<FunctionException>());
+
+    test('seul le refus du prestataire est un refus', () {
+      for (final int statut in <int>[502, 504]) {
+        expect(
+          lire(statut, <String, dynamic>{
+            'error': 'remboursement refuse par le prestataire',
+          }),
+          <String, dynamic>{'etat': 'echec'},
+        );
+      }
+    });
+
+    test('« incertain » et « a verifier » restent un doute, quel que soit le '
+        'code', () {
+      for (final int statut in <int>[502, 503, 504]) {
+        expect(() => lire(statut, incertain), doute, reason: '$statut');
+        expect(
+          () => lire(statut, <String, dynamic>{
+            'error': 'remboursement a verifier',
+          }),
+          doute,
+          reason: '$statut, parti sans etre note',
+        );
+        expect(
+          () => lire(statut, <String, dynamic>{'etat': 'incertain'}),
+          doute,
+          reason: '$statut, etat seul',
+        );
+      }
+    });
+
+    test('un corps que l’application ne connait pas n’est jamais un refus', () {
+      for (final Object? corps in <Object?>[
+        null,
+        '',
+        '<html>Gateway</html>',
+        <String, dynamic>{'error': 'autre chose'},
+        <Object?>['x'],
+      ]) {
+        for (final int statut in <int>[400, 409, 502, 504]) {
+          expect(() => lire(statut, corps), doute, reason: '$statut $corps');
+        }
+      }
+    });
+
+    test('la fonction absente ou sans sa cle : indisponible', () {
+      final Matcher indisponible = throwsA(isA<CapaciteIndisponible>());
+      expect(
+        () =>
+            lire(503, <String, dynamic>{'error': 'remboursement indisponible'}),
+        indisponible,
+      );
+      expect(() => lire(404, ''), indisponible);
+    });
   });
 
   group('adaptateur, remboursements avec une raison', () {

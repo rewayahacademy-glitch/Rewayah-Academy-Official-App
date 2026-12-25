@@ -15244,6 +15244,7 @@
         "moisCommence": "The month that was paid for has started, so it is not refunded. Lessons continue until {date}.",
         "moisCommenceSansDate": "The month that was paid for has started, so it is not refunded.",
         "dejaRendu": "This payment has already been refunded.",
+        "contestee": "This payment is disputed with the bank: it is holding the money, and the refund waits for its answer.",
         "enRoute": "A refund of this payment is already on its way.",
         "rienARendre": "The sessions attended are already worth what was paid.",
         "inconnue": "This reason does not apply to this payment."
@@ -15292,8 +15293,16 @@
         "enDouble": "All that is left of this payment: it was one payment too many.",
         "mauvaiseSomme": "The difference from the agreed price, less anything already refunded.",
         "inutilise": "The money that has not paid for any month that has started.",
-        "libre": "The agreement sets no amount in this case: it is up to you."
+        "libre": "The agreement sets no amount in this case: it is up to you.",
+        "aSaisir": "You choose the amount to refund."
       },
+      "faits": {
+        "suivies": "Sessions attended this month",
+        "manquees": "Sessions missed this month",
+        "restantes": "Sessions still to come this month",
+        "aVenir": "Already paid for later months"
+      },
+      "credit": "Referral credit: {montant} at most. It stays on the account and cannot be exchanged for cash.",
       "classe": {
         "sort": "The student leaves the class as soon as you confirm.",
         "sortSansClasse": "Any time slot request still open is closed as soon as you confirm.",
@@ -15336,14 +15345,16 @@
         "champ": "Why are you declining?",
         "lu": "The family will read this answer.",
         "interdit": "The agreement gives the family this right: this request cannot be declined.",
-        "rienARendre": "Nothing is left to refund on this payment. Decline the request to close it."
+        "rienARendre": "Nothing is left to refund on this payment. Decline the request to close it.",
+        "contestee": "This payment is disputed with the bank, which is holding the money. Nothing can be refunded until it replies."
       },
       "boutons": {
         "noter": "Record the {montant} refund",
         "noterQuestion": "Record {montant} as returned to {eleve}?",
         "noterOui": "Yes, the money is back",
         "envoyer": "Send the refund",
-        "relancer": "Send it again"
+        "relancer": "Send it again",
+        "verifierEnvoi": "Check the refund"
       },
       "consequence": {
         "sort": "The student leaves the class at once.",
@@ -15353,6 +15364,8 @@
       "etapes": {
         "acceptee": "Accepted, not confirmed as sent yet",
         "accepteePhrase": "Send the refund: the money only goes out once, even if you try again.",
+        "incertain": "Refund to be checked",
+        "incertainPhrase": "The payment provider did not reply, so the money may already have gone out. Check the refund: if it has not gone out, it will be sent now, and only once.",
         "envoyee": "Refund sent",
         "envoyeePhrase": "The family will see it on their statement in about 5 to 10 business days, depending on their bank.",
         "remboursee": "Refunded",
@@ -15365,10 +15378,15 @@
       },
       "pastilles": {
         "aEnvoyer": "To send",
+        "aVerifier": "To check",
         "envoye": "Sent",
         "rembourse": "Refunded",
         "aRelancer": "To resend",
         "pasArrive": "Not received"
+      },
+      "depart": {
+        "aEnregistrer": "Departure to record",
+        "phrase": "Their departure is not recorded yet, because the date is too far ahead. Record it from their file, within the three months before that date."
       },
       "offert": "Covered by the academy",
       "sommeAChoisir": "Amount to be set",
@@ -15395,6 +15413,10 @@
         "tropBas": "The agreement provides for at least {montant}. Enter that amount or more.",
         "tropHaut": "At most {montant} is left to refund on this payment. Enter that amount or less.",
         "plusRien": "Nothing is left to refund on this payment.",
+        "somme": "Enter the amount to refund.",
+        "autreSomme": "Another refund has just been approved on this payment, so yours was not saved. If you still need to refund it, try again in a few minutes.",
+        "pasParti": "The refund could not be sent this time. Try again in a moment: the money will only go out once.",
+        "verification": "The check did not go through. Try again in a moment.",
         "sommeChangee": "The suggested amount has just changed. Check it, then try again.",
         "classe": "First choose what happens to the student.",
         "reference": "Enter the reference of the refund you made.",

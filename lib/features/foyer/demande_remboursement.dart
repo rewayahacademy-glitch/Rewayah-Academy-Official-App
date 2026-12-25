@@ -269,6 +269,8 @@ class _Demande extends ChangeNotifier {
       case MotifRefusRemboursement.demandeEnAttente:
       case MotifRefusRemboursement.sortieImpossible:
       case MotifRefusRemboursement.choixClasseContraire:
+      case MotifRefusRemboursement.dejaRenduALInstant:
+      case MotifRefusRemboursement.sommeRequise:
       case MotifRefusRemboursement.demandeur:
       case MotifRefusRemboursement.motifRequis:
       case MotifRefusRemboursement.dejaDecidee:
@@ -378,6 +380,7 @@ String phraseCause(
     CauseImpossible.dejaRendu => c.dejaRendu,
     CauseImpossible.enCours => c.enRoute,
     CauseImpossible.rienARendre => c.rienARendre,
+    CauseImpossible.contestationOuverte => c.contestee,
     CauseImpossible.inconnue || null => c.inconnue,
   };
 }
@@ -489,7 +492,7 @@ class _EtatCorps extends ConsumerState<_Corps> {
           chiffres: true,
           valeurEnFin: true,
         ),
-        if (p.dejaRendu.mineur > 0)
+        if (p.dejaRendu.mineur > 0 && !p.contestee)
           LigneCleValeur(
             cle: t.remboursement.dejaRendu,
             valeur: formaterMontant(p.dejaRendu),

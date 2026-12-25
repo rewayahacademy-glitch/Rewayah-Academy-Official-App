@@ -563,7 +563,7 @@ class BlocRemboursement extends ConsumerWidget {
         chiffres: true,
         valeurEnFin: true,
       ),
-      if (p.dejaRendu.mineur > 0)
+      if (p.dejaRendu.mineur > 0 && !p.contestee)
         LigneCleValeur(
           cle: r.dejaRendu,
           valeur: formaterMontant(p.dejaRendu),
@@ -579,6 +579,12 @@ class BlocRemboursement extends ConsumerWidget {
         demande: demande,
         avecMotif: false,
       ),
+      // L'argent n'est ni rendu ni perdu : la banque le retient.
+      if (p.contestee)
+        Text(
+          phraseCause(CauseImpossible.contestationOuverte, prevision: p),
+          style: style,
+        ),
       if (demande?.sortiLe case final DateTime jour)
         Text(r.classeQuittee(date: _jour(jour)), style: style)
       else if (acceptee && demande?.finLe != null)

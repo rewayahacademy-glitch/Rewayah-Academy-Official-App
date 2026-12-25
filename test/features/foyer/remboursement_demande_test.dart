@@ -228,6 +228,20 @@ void main() {
       expect(find.byKey(ClesRemboursement.demander), findsNothing);
     });
 
+    testWidgets('conteste aupres de la banque : dit, jamais « deja rendu », '
+        'aucun bouton', (WidgetTester tester) async {
+      await ouvrirPaiements(
+        tester,
+        ServeurRemboursement(prevision: prevoir('contestee')),
+      );
+      await toucher(tester, _ligne());
+      await tester.pumpAndSettle();
+      final String lu = _lu(tester, find.byKey(ClesRemboursement.bloc));
+      expect(lu, contains(simple(t.remboursement.demande.causes.contestee)));
+      expect(lu, isNot(contains(simple(t.remboursement.dejaRendu))));
+      expect(find.byKey(ClesRemboursement.demander), findsNothing);
+    });
+
     testWidgets('un paiement encore en confirmation ne s ouvre pas', (
       WidgetTester tester,
     ) async {
@@ -776,6 +790,26 @@ void main() {
         texteDe(tester, ClesDemandeRemboursement.phrase),
         t.remboursement.demande.causes.dejaRendu,
       );
+      expect(find.byKey(ClesDemandeRemboursement.envoyer), findsNothing);
+      expect(find.byType(ChoiceCardGroup), findsNothing);
+    });
+
+    testWidgets('conteste aupres de la banque, feuille ouverte : la cause se '
+        'dit, l argent retenu ne se lit pas comme rendu', (
+      WidgetTester tester,
+    ) async {
+      final ServeurRemboursement serveur = ServeurRemboursement();
+      await ouvrirDemande(tester, serveur);
+      serveur.prevision = prevoir('contestee');
+      ProviderScope.containerOf(
+        tester.element(find.byKey(ClesDemandeRemboursement.phrase)),
+      ).invalidate(previsionRemboursementProvider('174'));
+      await tester.pumpAndSettle();
+      expect(
+        simple(texteDe(tester, ClesDemandeRemboursement.phrase)),
+        simple(t.remboursement.demande.causes.contestee),
+      );
+      expect(find.text(t.remboursement.dejaRendu), findsNothing);
       expect(find.byKey(ClesDemandeRemboursement.envoyer), findsNothing);
       expect(find.byType(ChoiceCardGroup), findsNothing);
     });

@@ -222,7 +222,8 @@ DemandeValidation _remboursementJson(Map<String, dynamic> j) {
     demandeur: texteNullableJson(j, 'demandeur') ?? '',
     objet: texteNullableJson(j, 'objet') ?? '',
     objetId: texteNullableJson(j, 'objetId'),
-    montant: montantJson(j['montant'], 'montant'),
+    // Sans somme arretee, la somme conseillee : zero quand il n'y en a pas.
+    montant: montantNullableJson(j['montant'], 'montant') ?? r.conseille,
     raison: RaisonBlocage.validationRequise,
     etat: _etatJson(j['etat']),
     decideur: texteNullableJson(j, 'decideur'),

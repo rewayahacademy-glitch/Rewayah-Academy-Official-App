@@ -15232,6 +15232,7 @@
         "moisCommence": "Le mois payé a commencé\u00a0: il n'est pas rendu. Les cours continuent jusqu'au {date}.",
         "moisCommenceSansDate": "Le mois payé a commencé\u00a0: il n'est pas rendu.",
         "dejaRendu": "Ce paiement est déjà rendu.",
+        "contestee": "Ce paiement est contesté auprès de la banque\u00a0: elle retient l'argent, et le remboursement attend sa réponse.",
         "enRoute": "Un remboursement de ce paiement est déjà en route.",
         "rienARendre": "Les séances suivies valent déjà ce qui a été payé.",
         "inconnue": "Cette raison ne vaut pas pour ce paiement."
@@ -15280,8 +15281,16 @@
         "enDouble": "Tout ce qui reste de ce paiement\u00a0: il a été fait en trop.",
         "mauvaiseSomme": "La différence avec le prix convenu, moins les sommes déjà rendues.",
         "inutilise": "L'argent qui n'a encore payé aucun mois commencé.",
-        "libre": "Le contrat ne prévoit aucune somme ici\u00a0: c'est vous qui choisissez."
+        "libre": "Le contrat ne prévoit aucune somme ici\u00a0: c'est vous qui choisissez.",
+        "aSaisir": "C'est vous qui choisissez la somme à rendre."
       },
+      "faits": {
+        "suivies": "Séances suivies ce mois-ci",
+        "manquees": "Séances manquées ce mois-ci",
+        "restantes": "Séances encore prévues ce mois-ci",
+        "aVenir": "Déjà payé pour les mois à venir"
+      },
+      "credit": "Crédit de parrainage\u00a0: {montant} au plus. Il reste au compte et ne se rend pas en argent.",
       "classe": {
         "sort": "L'élève quitte sa classe dès que vous confirmez.",
         "sortSansClasse": "Une demande de créneau encore ouverte se ferme dès que vous confirmez.",
@@ -15324,14 +15333,16 @@
         "champ": "Pourquoi refusez-vous\u00a0?",
         "lu": "La famille lira cette réponse.",
         "interdit": "Le contrat donne ce droit à la famille\u00a0: cette demande ne se refuse pas.",
-        "rienARendre": "Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer."
+        "rienARendre": "Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer.",
+        "contestee": "Ce paiement est contesté auprès de la banque, qui retient l'argent\u00a0: rien ne peut être rendu avant sa réponse."
       },
       "boutons": {
         "noter": "Noter le remboursement de {montant}",
         "noterQuestion": "Noter {montant} rendus à {eleve}\u00a0?",
         "noterOui": "Oui, l'argent est rendu",
         "envoyer": "Envoyer le remboursement",
-        "relancer": "Relancer l'envoi"
+        "relancer": "Relancer l'envoi",
+        "verifierEnvoi": "Vérifier l'envoi"
       },
       "consequence": {
         "sort": "L'élève quitte sa classe tout de suite.",
@@ -15341,6 +15352,8 @@
       "etapes": {
         "acceptee": "Accepté, envoi pas encore confirmé",
         "accepteePhrase": "Envoyez le remboursement\u00a0: l'argent ne part qu'une fois, même si vous recommencez.",
+        "incertain": "Envoi à vérifier",
+        "incertainPhrase": "Le prestataire de paiement n'a pas répondu\u00a0: l'argent est peut-être déjà parti. Vérifiez l'envoi\u00a0: s'il n'est pas parti, il partira, une seule fois.",
         "envoyee": "Remboursement envoyé",
         "envoyeePhrase": "La famille le verra sur son relevé sous 5 à 10 jours ouvrés environ, selon sa banque.",
         "remboursee": "Remboursé",
@@ -15353,10 +15366,15 @@
       },
       "pastilles": {
         "aEnvoyer": "À envoyer",
+        "aVerifier": "À vérifier",
         "envoye": "Envoyé",
         "rembourse": "Remboursé",
         "aRelancer": "À relancer",
         "pasArrive": "Pas arrivé"
+      },
+      "depart": {
+        "aEnregistrer": "Départ à enregistrer",
+        "phrase": "Son départ n'est pas encore enregistré, car la date est trop loin. Enregistrez-le depuis son dossier, dans les trois mois qui précèdent cette date."
       },
       "offert": "Pris en charge par l'académie",
       "sommeAChoisir": "Somme à choisir",
@@ -15383,6 +15401,10 @@
         "tropBas": "Le contrat prévoit au moins {montant}. Écrivez cette somme ou plus.",
         "tropHaut": "Il reste au plus {montant} à rendre sur ce paiement. Écrivez cette somme ou moins.",
         "plusRien": "Il ne reste plus rien à rendre sur ce paiement.",
+        "somme": "Écrivez la somme à rendre.",
+        "autreSomme": "Une autre somme vient d'être accordée sur ce paiement\u00a0: la vôtre n'est pas enregistrée. S'il faut aussi la rendre, réessayez dans quelques minutes.",
+        "pasParti": "L'envoi n'a pas pu se faire cette fois. Réessayez dans un moment\u00a0: l'argent ne partira qu'une fois.",
+        "verification": "La vérification n'a pas abouti. Réessayez dans un moment.",
         "sommeChangee": "La somme conseillée vient de changer. Vérifiez-la, puis recommencez.",
         "classe": "Choisissez d'abord ce que devient l'élève.",
         "reference": "Écrivez la référence du remboursement que vous avez fait.",

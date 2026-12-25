@@ -316,15 +316,23 @@ void main() {
             () => demandeOuverte(
               'academie_arrete',
               'choisir',
+              conseille: 0,
               dansDelai: true,
-              issues: issues(4654, geste: 4654),
+              aSaisir: true,
+              issues: issues(0),
             ),
             () => <String>[
               d.raisons.academieArrete,
-              d.calcul.suivi,
-              d.choix.quitteEffet,
-              d.choix.offert(montant: '46,54 \$'),
+              d.calcul.aSaisir,
+              d.somme.champ,
+              d.somme.auPlus(max: '55 \$'),
+              d.choix.question,
             ],
+          ),
+          (
+            'credit de parrainage',
+            () => demandeCas('credit'),
+            () => <String>[d.calcul.libre, d.credit(montant: '20 \$')],
           ),
           (
             'depart',
@@ -563,8 +571,9 @@ void main() {
       for (final (String ecrite, String erreur) in <(String, String)>[
         ('60', d.manque.tropHaut(montant: '55 \$')),
         ('40', d.manque.tropBas(montant: '46,54 \$')),
-        ('', p.erreurMontant),
+        ('', d.manque.somme),
         ('0', p.erreurMontant),
+        ('douze', p.erreurMontant),
       ]) {
         await tester.enterText(_somme, ecrite);
         await toucher(tester, _agir);
@@ -612,6 +621,45 @@ void main() {
       expect(serveur.decisions.single['p_montant'], 1250);
       expect(serveur.decisions.single['p_reste_en_classe'], isFalse);
       expect(serveur.decisions.single['p_motif'], 'Un geste.');
+    });
+
+    testWidgets('l’academie arrete : aucune somme ne s’affiche, la direction '
+        'ecrit la sienne, sans avoir a s’en expliquer', (
+      WidgetTester tester,
+    ) async {
+      final ServeurDirection serveur = await ouvrir(
+        tester,
+        demandeOuverte(
+          'academie_arrete',
+          'choisir',
+          conseille: 0,
+          aSaisir: true,
+          issues: issues(0),
+        ),
+      );
+      final String lu = _feuille(tester);
+      expect(lu, isNot(contains(simple(d.conseille))));
+      expect(lu, isNot(contains(simple(d.calcul.libre))));
+      expect(lu, isNot(contains('\n0 \$')));
+      expect(_motif, findsNothing);
+      expect(libelleDuPied(tester), p.rembourser);
+      // La somme se lit et s'ecrit avant le choix de la classe.
+      expect(
+        tester.getTopLeft(_somme).dy,
+        lessThan(tester.getTopLeft(_quitte).dy),
+      );
+      await toucher(tester, _agir);
+      expect(_feuille(tester), contains(simple(d.manque.somme)));
+      expect(_feuille(tester), contains(simple(d.manque.classe)));
+      expect(serveur.decisions, isEmpty);
+
+      await tester.enterText(_somme, '30');
+      await toucher(tester, _garde);
+      expect(_motif, findsNothing);
+      await accepter(tester);
+      expect(serveur.decisions.single['p_montant'], 3000);
+      expect(serveur.decisions.single['p_reste_en_classe'], isTrue);
+      expect(serveur.decisions.single['p_motif'], isNull);
     });
 
     testWidgets('un motif trop long se dit avant de partir', (
@@ -695,9 +743,68 @@ void main() {
         demandeOuverte('autre', 'choisir', conseille: 0, reste: 0),
       );
       expect(find.text(d.refus.rienARendre), findsOneWidget);
+      expect(find.text(d.refus.contestee), findsNothing);
       expect(_somme, findsNothing);
       expect(_agir, findsNothing);
       expect(_refuser, findsOneWidget);
+    });
+  });
+
+  group('un paiement conteste aupres de la banque', () {
+    Map<String, dynamic> demande() => demandeDirection(
+      autreSansSomme,
+      remboursement: <String, dynamic>{
+        'dejaRendu': somme(5500),
+        'reste': somme(0),
+      },
+    );
+
+    testWidgets('la banque retient l’argent : dit, jamais « deja rendu »', (
+      WidgetTester tester,
+    ) async {
+      final Completer<void> lecture = Completer<void>();
+      final ServeurDirection serveur =
+          ServeurDirection(demandes: <Map<String, dynamic>>[demande()])
+            ..prevision = previsionDirection('direction_contestee')
+            ..attenteLecture = lecture;
+      await monter(tester, serveur);
+      await tester.tap(
+        find.byKey(AValiderBloc.cleDemande(demande()['id'] as String)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      // Tant que le paiement se relit, rien de faux ne s'affiche.
+      for (final String faux in <String>[
+        t.remboursement.dejaRendu,
+        d.refus.rienARendre,
+      ]) {
+        expect(_feuille(tester), isNot(contains(simple(faux))));
+      }
+      lecture.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(d.refus.contestee), findsOneWidget);
+      expect(find.text(d.refus.rienARendre), findsNothing);
+      expect(
+        _feuille(tester),
+        isNot(contains(simple(t.remboursement.dejaRendu))),
+      );
+      expect(_agir, findsNothing);
+      expect(serveur.recus('remboursement_prevoir'), hasLength(1));
+    });
+
+    testWidgets('le paiement ne se relit pas : ce que dit la demande', (
+      WidgetTester tester,
+    ) async {
+      await ouvrir(
+        tester,
+        demande(),
+        avant: (ServeurDirection s) => s.echecPrevision = Exception('coupe'),
+      );
+      expect(find.text(d.refus.rienARendre), findsOneWidget);
+      expect(
+        _feuille(tester),
+        contains(simple('${t.remboursement.dejaRendu}\n55 \$')),
+      );
     });
   });
 
@@ -867,16 +974,114 @@ void main() {
         ],
       );
       await accepter(tester);
-      expect(luSous(tester, _etape), contains(simple(d.etapes.acceptee)));
-      expect(libelleDuPied(tester), d.boutons.envoyer);
-      expect(phraseDuPied(tester), simple(p.rembErreur));
+      // Le prestataire n'a pas repondu : la demande le dit, le pied ne le redit
+      // pas.
+      expect(luSous(tester, _etape), contains(simple(d.etapes.incertain)));
+      expect(
+        luSous(tester, _etape),
+        contains(simple(d.etapes.incertainPhrase)),
+      );
+      expect(libelleDuPied(tester), simple(d.boutons.verifierEnvoi));
+      expect(_phrase, findsNothing);
       await toucher(tester, _agir);
-      expect(luSous(tester, _etape), contains(simple(d.etapes.acceptee)));
+      expect(luSous(tester, _etape), contains(simple(d.etapes.incertain)));
+      expect(phraseDuPied(tester), simple(d.manque.verification));
       await toucher(tester, _agir);
       expect(serveur.decisions, hasLength(1));
       expect(serveur.envois, <String>['envoi-1', 'envoi-1', 'envoi-1']);
       expect(luSous(tester, _etape), contains(d.etapes.remboursee));
       expect(_agir, findsNothing);
+    });
+
+    for (final (String nom, EnvoiServeur premier, String Function() phrase)
+        in <(String, EnvoiServeur, String Function())>[
+          ('parti sans etre note', EnvoiServeur.pasNote, () => p.rembErreur),
+          (
+            'aucune reponse du serveur',
+            EnvoiServeur.coupure,
+            () => p.rembErreur,
+          ),
+          (
+            'la fonction n’a rien pu faire',
+            EnvoiServeur.indisponible,
+            () => d.manque.pasParti,
+          ),
+        ]) {
+      testWidgets('$nom : la demande reste a envoyer, jamais « refuse »', (
+        WidgetTester tester,
+      ) async {
+        final ServeurDirection serveur = await ouvrir(
+          tester,
+          demandeDirection(annulation),
+          avant: (ServeurDirection s) =>
+              s.suites = <EnvoiServeur>[premier, EnvoiServeur.envoye],
+        );
+        await accepter(tester);
+        expect(luSous(tester, _etape), contains(simple(d.etapes.acceptee)));
+        expect(_feuille(tester), isNot(contains(simple(d.etapes.echec))));
+        expect(phraseDuPied(tester), simple(phrase()));
+        expect(libelleDuPied(tester), simple(d.boutons.envoyer));
+        await toucher(tester, _agir);
+        expect(serveur.decisions, hasLength(1));
+        expect(serveur.envois, <String>['envoi-1', 'envoi-1']);
+        expect(luSous(tester, _etape), contains(d.etapes.envoyee));
+        expect(_phrase, findsNothing);
+      });
+    }
+
+    testWidgets(
+      'un envoi a verifier, relu dans la liste : la pastille, puis le '
+      'meme envoi, sans nouvelle decision',
+      (WidgetTester tester) async {
+        final Map<String, dynamic> demande = demandeCas('incertain');
+        final ServeurDirection serveur = await ouvrir(tester, demande);
+        expect(
+          luSous(
+            tester,
+            find.byKey(AValiderBloc.cleDemande(demande['id'] as String)),
+          ),
+          contains(simple(d.pastilles.aVerifier)),
+        );
+        expect(luSous(tester, _etape), contains(simple(d.etapes.incertain)));
+        expect(_refuser, findsNothing);
+        expect(libelleDuPied(tester), simple(d.boutons.verifierEnvoi));
+        await toucher(tester, _agir);
+        expect(serveur.decisions, isEmpty);
+        expect(serveur.envois, <Object?>[
+          objet(demande['remboursement'])['remboursementId'],
+        ]);
+        expect(luSous(tester, _etape), contains(d.etapes.envoyee));
+      },
+    );
+
+    testWidgets('un envoi a verifier, et la fonction indisponible : jamais dit '
+        'comme pas parti', (WidgetTester tester) async {
+      await ouvrir(
+        tester,
+        demandeCas('incertain'),
+        avant: (ServeurDirection s) =>
+            s.suites = <EnvoiServeur>[EnvoiServeur.indisponible],
+      );
+      await toucher(tester, _agir);
+      expect(phraseDuPied(tester), simple(d.manque.verification));
+      expect(luSous(tester, _etape), contains(simple(d.etapes.incertain)));
+      expect(libelleDuPied(tester), simple(d.boutons.verifierEnvoi));
+    });
+
+    testWidgets('un arret trop loin : le depart qui reste a enregistrer se dit '
+        'dans la liste et dans la feuille', (WidgetTester tester) async {
+      final Map<String, dynamic> demande = demandeCas('depart_loin');
+      await ouvrir(tester, demande);
+      expect(
+        luSous(
+          tester,
+          find.byKey(AValiderBloc.cleDemande(demande['id'] as String)),
+        ),
+        contains(simple(d.depart.aEnregistrer)),
+      );
+      final String lu = _feuille(tester);
+      expect(lu, contains('30 juin 2027'));
+      expect(lu, contains(simple(d.depart.phrase)));
     });
 
     testWidgets('accepte depuis l’application d’avant, sans raison : il se lit '
@@ -949,6 +1154,8 @@ void main() {
           ('RB010', null, () => d.manque.demandeEnAttente),
           ('RB011', 'placement_impossible', () => d.manque.sortie),
           ('RB012', null, () => d.manque.classeContraire),
+          ('RB013', 'une-demande', () => d.manque.autreSomme),
+          ('RB014', '5500', () => d.manque.somme),
           ('RV001', null, () => v.refusDemandeur),
           ('22023', null, () => d.manque.tropLong(n: 500)),
           ('P0002', null, () => d.manque.fermee),
@@ -1047,18 +1254,17 @@ void main() {
       (WidgetTester tester) async {
         final ServeurDirection serveur = await ouvrir(
           tester,
-          demandeOuverte('academie_arrete', 'choisir', issues: issues(4654)),
+          demandeOuverte('retractation', 'sort', plancher: 4000),
           avant: (ServeurDirection s) => s.echecDecision = refusBase('RV002'),
         );
         serveur.demandes = <Map<String, dynamic>>[
           demandeOuverte(
-            'academie_arrete',
-            'choisir',
+            'retractation',
+            'sort',
             conseille: 4000,
-            issues: issues(4000),
+            plancher: 4000,
           ),
         ];
-        await toucher(tester, _quitte);
         await tester.enterText(_somme, '45');
         await accepter(tester);
         expect(libelleDuPied(tester), 'Rembourser 45 \$');
@@ -1080,6 +1286,24 @@ void main() {
       expect(phraseDuPied(tester), simple(d.refus.interdit));
       expect(_motifRefus, findsNothing);
       expect(_somme, findsOneWidget);
+      expect(serveur.envois, isEmpty);
+    });
+
+    testWidgets('RB013 sans pouvoir relire les montants : plus rien ne part '
+        'de cette feuille', (WidgetTester tester) async {
+      final ServeurDirection serveur = await ouvrir(
+        tester,
+        demandeDirection(autreSansSomme),
+        avant: (ServeurDirection s) => s.echecDecision = refusBase('RB013'),
+      );
+      await tester.enterText(_somme, '10');
+      await toucher(tester, _garde);
+      await tester.enterText(_motif, 'Un geste.');
+      serveur.echecListe = Exception('coupe');
+      await accepter(tester);
+      expect(phraseDuPied(tester), simple(d.manque.autreSomme));
+      expect(_agir, findsNothing);
+      expect(_refuser, findsNothing);
       expect(serveur.envois, isEmpty);
     });
 

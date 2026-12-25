@@ -434,6 +434,74 @@ void main() {
       );
       expect(lu(demandeDirection(departRembourse)).attendEnvoi, isFalse);
     });
+
+    test(
+      'un envoi reste sans reponse, un depart a enregistrer, un credit : lus '
+      'tels quels, et absents partout ailleurs',
+      () {
+        RemboursementAValider lu(Map<String, dynamic> d) =>
+            demandeValidationJson(d).remboursement!;
+        final RemboursementAValider doute = lu(demandeCas('incertain'));
+        expect(
+          doute.incertainLe!.toUtc(),
+          DateTime.utc(2026, 12, 24, 0, 43, 25, 275, 405),
+        );
+        expect(doute.etape, EtapeRemboursement.acceptee);
+        expect(doute.attendEnvoi, isTrue);
+        expect(doute.envoiId, isNotNull);
+        expect(lu(demandeCas('depart_loin')).departAEnregistrer, isTrue);
+        expect(
+          lu(demandeCas('credit')).creditParrainage,
+          const Montant(2000, 'USD'),
+        );
+        for (int i = 0; i < demandesDirection().length; i++) {
+          final Map<String, dynamic> d = demandeDirection(i);
+          // Une demande retiree ne s'affiche pas.
+          if (d['etat'] == 'annulee') continue;
+          // Une base d'avant ne connait aucun de ces champs.
+          final Map<String, dynamic> avant = demandeDirection(i);
+          (avant['remboursement'] as Map<String, dynamic>).removeWhere(
+            (String cle, _) => <String>[
+              'aSaisir',
+              'creditParrainage',
+              'incertainLe',
+              'departAEnregistrer',
+            ].contains(cle),
+          );
+          for (final Map<String, dynamic> une in <Map<String, dynamic>>[
+            d,
+            avant,
+          ]) {
+            expect(lu(une).incertainLe, isNull);
+            expect(lu(une).creditParrainage, isNull);
+            expect(lu(une).departAEnregistrer, isFalse);
+          }
+          expect(lu(avant).aSaisir, isFalse);
+        }
+      },
+    );
+
+    test('l’academie arrete : la somme arretee se lit, jamais une somme '
+        'conseillee', () {
+      final DemandeValidation d = demandeValidationJson(
+        demandeCas('academie_arrete'),
+      );
+      expect(d.montant, const Montant(3000, 'USD'));
+      expect(d.remboursement!.aSaisir, isTrue);
+      // Ouverte, sans somme : ni zero pris pour un conseil, ni issues.
+      final Map<String, dynamic> ouverte = demandeOuverte(
+        'academie_arrete',
+        'choisir',
+        conseille: 0,
+        aSaisir: true,
+        issues: issues(0),
+      )..['montant'] = null;
+      final DemandeValidation lue = demandeValidationJson(ouverte);
+      expect(lue.montant.mineur, 0);
+      expect(lue.remboursement!.aSaisir, isTrue);
+      expect(lue.remboursement!.issues, isNull);
+      expect(lue.remboursement!.peutAccepter, isTrue);
+    });
   });
 
   test('la saisie de la comptabilite : validation demandee, rien de '

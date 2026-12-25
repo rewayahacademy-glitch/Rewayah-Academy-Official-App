@@ -50,11 +50,7 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
             body: corps,
           )).data;
         } on FunctionException catch (e) {
-          if (e.status == 503 || e.status == 404) {
-            throw const CapaciteIndisponible(_dependance);
-          }
-          if (e.status == 502) return <String, dynamic>{'etat': 'echec'};
-          rethrow;
+          return lireEchecEnvoi(e);
         }
       };
 
@@ -183,6 +179,29 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
       _ => throw FormatException('issue de remboursement inconnue: $etat'),
     };
   }
+}
+
+/// Lit l'echec [e] de la fonction d'envoi : son corps d'abord, car un meme code
+/// a plusieurs sens.
+///
+/// Une seule reponse est un refus : celle ou le prestataire a refuse. Un envoi
+/// « a verifier » laisse un doute (la reponse du prestataire s'est perdue, ou
+/// l'argent est parti sans etre note), comme toute reponse sans corps connu :
+/// l'erreur remonte, et l'ecran relit la demande au lieu de dire « refuse ».
+Map<String, dynamic> lireEchecEnvoi(FunctionException e) {
+  final Object? corps = e.details;
+  final Object? erreur = corps is Map ? corps['error'] : null;
+  final bool doute =
+      erreur == 'remboursement a verifier' ||
+      corps is Map && corps['etat'] == 'incertain';
+  if (doute) throw e;
+  if (erreur == 'remboursement refuse par le prestataire') {
+    return const <String, dynamic>{'etat': 'echec'};
+  }
+  if (e.status == 503 || e.status == 404) {
+    throw const CapaciteIndisponible(_dependance);
+  }
+  throw e;
 }
 
 /// Un paiement rendu par `remboursement_paiements_eleve`.

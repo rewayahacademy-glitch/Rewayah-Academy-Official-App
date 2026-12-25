@@ -10,7 +10,8 @@
 //
 // Une cle par decision : un double appui, ou « Verifier » apres une coupure, ne
 // decide pas deux fois. Un envoi que la banque a refuse se relance avec une cle
-// neuve, et le serveur garde la meme somme.
+// neuve, et le serveur garde la meme somme. Un envoi reste sans reponse du
+// prestataire se verifie : le meme envoi est rejoue, et ne part qu'une fois.
 //
 // Aucun calcul : sommes et dates viennent du serveur.
 
@@ -43,6 +44,7 @@ import '../../../core/widgets/ligne_cle_valeur.dart';
 import '../../../core/widgets/montant_argent.dart';
 import '../../../core/widgets/montant_sensible.dart';
 import '../../../core/widgets/pastilles_comptable.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/texte_tout_lire.dart';
 import '../../../core/widgets/zone_saisie.dart';
@@ -198,6 +200,10 @@ class GesteRemboursement extends ChangeNotifier {
       _etapeSue == null &&
       !ouverte &&
       (_demande?.remboursement?.attendEnvoi ?? false);
+
+  /// Vrai quand personne ne sait si l'envoi est parti.
+  bool get envoiIncertain =>
+      attendEnvoi && _demande?.remboursement?.incertainLe != null;
 
   /// La direction rend d'elle-meme : voici ce que le serveur dit de la raison
   /// choisie, ou `null` tant qu'elle n'a pas choisi.
@@ -476,16 +482,24 @@ class GesteRemboursement extends ChangeNotifier {
   Future<void> _envoyer() async {
     final String? id = _demande?.remboursement?.envoiId;
     if (id == null) return;
+    final m = t.remboursement.direction.manque;
+    final bool verifiait = envoiIncertain;
+    String rate = verifiait ? m.verification : t.admin.finance.pai.rembErreur;
     IssueRemboursement? issue;
     try {
       issue = await _port.envoyer(id);
+    } on CapaciteIndisponible {
+      // La fonction n'a rien tente cette fois-ci.
+      if (!verifiait) rate = m.pasParti;
     } on Object {
       issue = null;
     }
     if (await _relire() == _Relecture.lue) {
-      // Toujours a envoyer : la personne sait que rien n'est confirme.
-      if (_demande?.remboursement?.aEnvoyer ?? false) {
-        message = t.admin.finance.pai.rembErreur;
+      // Toujours a envoyer : la personne sait que rien n'est confirme. Un doute
+      // qui vient de naitre se lit deja sur la demande.
+      if ((_demande?.remboursement?.aEnvoyer ?? false) &&
+          (verifiait || !envoiIncertain)) {
+        message = rate;
       }
       return;
     }
@@ -495,7 +509,7 @@ class GesteRemboursement extends ChangeNotifier {
       case IssueRemboursement.rembourse:
         _etapeSue = EtapeRemboursement.remboursee;
       case IssueRemboursement.refuse || null:
-        message = t.admin.finance.pai.rembErreur;
+        message = rate;
     }
   }
 
@@ -547,15 +561,25 @@ class GesteRemboursement extends ChangeNotifier {
           MotifRefusRemboursement.refusInterdit ||
           MotifRefusRemboursement.demandeEnAttente ||
           MotifRefusRemboursement.choixClasseContraire ||
+          MotifRefusRemboursement.dejaRenduALInstant ||
           MotifRefusRemboursement.dejaDecidee => true,
           _ => false,
         };
     if (_demande == null) {
       if (relire) await relirePaiement();
-    } else if (relire && await _relire() == _Relecture.absente) {
-      message = d.manque.fermee;
-      fermee = true;
-      return;
+    } else if (relire) {
+      final _Relecture lue = await _relire();
+      if (lue == _Relecture.absente) {
+        message = d.manque.fermee;
+        fermee = true;
+        return;
+      }
+      // Une autre somme vient d'etre rendue : rien de nouveau ne part d'ici sur
+      // des montants qui n'ont pas pu se relire.
+      if (lue == _Relecture.ratee &&
+          motif == MotifRefusRemboursement.dejaRenduALInstant) {
+        fermee = true;
+      }
     }
     if (_libere) {
       message = _phraseRefus(e);
@@ -573,6 +597,10 @@ class GesteRemboursement extends ChangeNotifier {
               MotifRefusRemboursement.sommeTropHaute
           when s != null && e.mineur != 0 && !s.regle.sommeFixe:
         s.refuser(sommeRefusee: _phraseRefus(e));
+        s.noeudSomme.requestFocus();
+      case MotifRefusRemboursement.sommeRequise
+          when s != null && !s.regle.sommeFixe:
+        s.refuser(sommeRefusee: d.manque.somme);
         s.noeudSomme.requestFocus();
       case MotifRefusRemboursement.motifRequis when refuse:
         erreurRefus = d.manque.motifRefus;
@@ -629,6 +657,8 @@ class GesteRemboursement extends ChangeNotifier {
       MotifRefusRemboursement.demandeEnAttente => m.demandeEnAttente,
       MotifRefusRemboursement.sortieImpossible => m.sortie,
       MotifRefusRemboursement.choixClasseContraire => m.classeContraire,
+      MotifRefusRemboursement.dejaRenduALInstant => m.autreSomme,
+      MotifRefusRemboursement.sommeRequise => m.somme,
       MotifRefusRemboursement.demandeur =>
         t.comptable.validation.refusDemandeur,
       MotifRefusRemboursement.motifRequis => refuse ? m.motifRefus : m.motif,
@@ -703,6 +733,11 @@ EtapeDite? etapeDite(DemandeValidation? demande, {EtapeRemboursement? sue}) {
   final String? reference = r.reference;
   return switch (sue ?? r.etape) {
     EtapeRemboursement.demandee || EtapeRemboursement.retiree => null,
+    EtapeRemboursement.acceptee when r.incertainLe != null => (
+      titre: e.incertain,
+      phrase: e.incertainPhrase,
+      ton: TonEtat.avertissement,
+    ),
     EtapeRemboursement.acceptee => (
       titre: e.acceptee,
       phrase: e.accepteePhrase,
@@ -836,6 +871,8 @@ class CarteDemandeRemboursement extends StatelessWidget {
             phraseOrigine(d),
             ?phraseDecision(d),
             if (attend && estSaPropreDemande(d)) v.votreDemandeTitre,
+            if (d.remboursement?.departAEnregistrer ?? false)
+              t.remboursement.direction.depart.aEnregistrer,
           ]) ...<Widget>[Ecart.vXs, Text(ligne, style: attenue)],
           if (d.motifDecision case final String motif) ...<Widget>[
             Ecart.vXs,
@@ -863,7 +900,7 @@ class CarteDemandeRemboursement extends StatelessWidget {
   final p = t.remboursement.direction.pastilles;
   return switch (r?.etape) {
     EtapeRemboursement.acceptee => (
-      libelle: p.aEnvoyer,
+      libelle: r!.incertainLe == null ? p.aEnvoyer : p.aVerifier,
       ton: TonEtat.avertissement,
     ),
     EtapeRemboursement.envoyee => (libelle: p.envoye, ton: TonEtat.succes),
@@ -897,8 +934,12 @@ class DemandeDecidee extends StatefulWidget {
 
 class _EtatDemandeDecidee extends State<DemandeDecidee> {
   final GlobalKey _refus = GlobalKey();
-  late EtapeRemboursement? _etape = widget.geste.etape;
+  late (EtapeRemboursement?, bool) _etape = _lire();
   late bool _refuse = widget.geste.refuse;
+
+  /// L'etape montree, et si son envoi est reste sans reponse.
+  (EtapeRemboursement?, bool) _lire() =>
+      (widget.geste.etape, widget.geste.envoiIncertain);
 
   @override
   void initState() {
@@ -919,9 +960,10 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
   /// ecrire.
   void _suivre() {
     final GesteRemboursement g = widget.geste;
-    final bool etape = g.etape != _etape;
+    final (EtapeRemboursement?, bool) lue = _lire();
+    final bool etape = lue != _etape;
     final bool refus = g.refuse && !_refuse;
-    _etape = g.etape;
+    _etape = lue;
     _refuse = g.refuse;
     if (etape) {
       _remonter();
@@ -1098,11 +1140,14 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
         valeurEnFin: true,
       ),
       if (r.dejaRendu.mineur > 0)
-        LigneCleValeur(
-          cle: t.remboursement.dejaRendu,
-          valeur: formaterMontant(r.dejaRendu),
-          chiffres: true,
-          valeurEnFin: true,
+        _SiConteste(
+          paiementId: _sansReste(r) ? r.paiementId : null,
+          sinon: LigneCleValeur(
+            cle: t.remboursement.dejaRendu,
+            valeur: formaterMontant(r.dejaRendu),
+            chiffres: true,
+            valeurEnFin: true,
+          ),
         ),
       if (widget.geste.ouverte && r.reste.mineur != r.paye.mineur)
         LigneCleValeur(
@@ -1113,6 +1158,10 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
         ),
     ];
   }
+
+  /// Vrai quand une demande attend alors que rien ne reste a rendre.
+  bool _sansReste(RemboursementAValider r) =>
+      widget.geste.ouverte && r.reste.mineur == 0;
 
   /// Ce que la decision a change : la part offerte, la classe.
   List<Widget> _suite(
@@ -1138,6 +1187,10 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
           valeurEnFin: true,
         ),
       if (classe != null) ...<Widget>[Ecart.vSm, Text(classe, style: style)],
+      if (r.departAEnregistrer) ...<Widget>[
+        Ecart.vXs,
+        Text(t.remboursement.direction.depart.phrase, style: style),
+      ],
     ];
   }
 
@@ -1156,8 +1209,16 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
     if (r.raison == null || r.classe == null) {
       return <Widget>[Ecart.vMd, Text(d.raisonInconnue, style: fort)];
     }
-    if (r.reste.mineur == 0) {
-      return <Widget>[Ecart.vMd, Text(d.refus.rienARendre, style: fort)];
+    if (_sansReste(r)) {
+      return <Widget>[
+        Ecart.vMd,
+        _SiConteste(
+          paiementId: r.paiementId,
+          attente: const Skeleton.texte(lignes: 2),
+          alors: Text(d.refus.contestee, style: fort),
+          sinon: Text(d.refus.rienARendre, style: fort),
+        ),
+      ];
     }
     final RegleSaisie regle = RegleSaisie.deLaDemande(r);
     final String? classe = phraseClasse(regle);
@@ -1185,12 +1246,16 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
           valeurEnFin: true,
         ),
       Text(
-        phraseCalcul(r.raison, conseille: r.conseille, dansDelai: r.dansDelai),
+        phraseCalcul(regle, dansDelai: r.dansDelai),
         style: palette.inkMuted.applyTo(corps),
       ),
       if (r.dansDelai && r.origine == OrigineRemboursement.famille) ...<Widget>[
         Ecart.vXs,
         Text(d.dansDelai, style: palette.inkMuted.applyTo(corps)),
+      ],
+      if (r.creditParrainage != null) ...<Widget>[
+        Ecart.vXs,
+        ...reperesRemboursement(context, credit: r.creditParrainage),
       ],
       // Pourquoi il n'y a pas de bouton pour refuser.
       if (decide && !r.refusPossible) ...<Widget>[
@@ -1199,6 +1264,43 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
       ],
       if (classe != null) ...<Widget>[Ecart.vMd, Text(classe, style: fort)],
     ];
+  }
+}
+
+/// Ce qui se dit quand la banque retient l'argent d'un paiement conteste. La
+/// demande compte cet argent comme deja rendu, et ne le distingue pas : le
+/// paiement est relu, et rien de faux ne s'affiche en attendant.
+class _SiConteste extends ConsumerWidget {
+  const _SiConteste({
+    required this.paiementId,
+    required this.sinon,
+    this.alors = const SizedBox.shrink(),
+    this.attente = const SizedBox.shrink(),
+  });
+
+  /// Le paiement a relire ; `null` quand rien ne le demande.
+  final String? paiementId;
+
+  /// Quand il est conteste.
+  final Widget alors;
+
+  /// Quand il ne l'est pas, ou que sa lecture a echoue.
+  final Widget sinon;
+
+  /// Pendant la lecture.
+  final Widget attente;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? id = paiementId;
+    if (id == null) return sinon;
+    final AsyncValue<PrevisionRemboursement> lue = ref.watch(
+      previsionRemboursementProvider(id),
+    );
+    if (lue.value case final PrevisionRemboursement p) {
+      return p.contestee ? alors : sinon;
+    }
+    return lue.hasError ? sinon : attente;
   }
 }
 
@@ -1331,7 +1433,11 @@ class PiedRemboursement extends ConsumerWidget {
     }
     if (g.attendEnvoi) {
       return (
-        libelle: g.etape == EtapeRemboursement.echec ? b.relancer : b.envoyer,
+        libelle: g.envoiIncertain
+            ? b.verifierEnvoi
+            : g.etape == EtapeRemboursement.echec
+            ? b.relancer
+            : b.envoyer,
         geste: () => unawaited(g.envoyer()),
       );
     }

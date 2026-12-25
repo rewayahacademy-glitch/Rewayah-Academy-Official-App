@@ -169,12 +169,14 @@ class RemboursementDirect extends GesteRemboursement {
   String? _cleChoisie;
 
   /// Le paiement choisi : le plus recent d'office. `null` s'il n'y en a pas.
+  /// Celui que la direction regarde le reste, meme s'il vient d'etre rendu : la
+  /// feuille dit alors pourquoi, elle ne passe pas a un autre.
   PaiementRemboursable? get choisi {
-    final List<PaiementRemboursable> liste = paiements;
-    for (final PaiementRemboursable x in liste) {
+    for (final PaiementRemboursable x
+        in _lus.value ?? const <PaiementRemboursable>[]) {
       if (x.cle == _cleChoisie) return x;
     }
-    return liste.firstOrNull;
+    return paiements.firstOrNull;
   }
 
   /// Vrai quand la direction a demande les paiements plus anciens.
@@ -188,8 +190,14 @@ class RemboursementDirect extends GesteRemboursement {
   /// d'avant.
   AsyncValue<PrevisionRemboursement>? get previsionLue => _prevue;
 
-  /// La meme chose, une fois lue.
-  PrevisionRemboursement? get prevision => _prevue?.value;
+  /// Vrai quand le serveur a dit que les montants avaient change et que leur
+  /// relecture a echoue : ceux d'avant ne valent plus rien.
+  bool get montantsPerimes => _perimee;
+  bool _perimee = false;
+
+  /// La meme chose, une fois lue ; `null` tant que des montants perimes n'ont pas
+  /// ete relus : aucun nouveau geste ne part sur eux.
+  PrevisionRemboursement? get prevision => _perimee ? null : _prevue?.value;
 
   RaisonRemboursement? _raison;
 
@@ -230,6 +238,7 @@ class RemboursementDirect extends GesteRemboursement {
     _abonnePrevision?.close();
     _abonnePrevision = null;
     _prevue = null;
+    _perimee = false;
     _raison = null;
     preparer(null);
     if (id == null) return;
@@ -243,6 +252,7 @@ class RemboursementDirect extends GesteRemboursement {
 
   void _poserPrevision(AsyncValue<PrevisionRemboursement> lue) {
     _prevue = lue;
+    if (lue.hasValue && !lue.isLoading && !lue.hasError) _perimee = false;
     _poserRaison(_raison);
   }
 
@@ -275,6 +285,7 @@ class RemboursementDirect extends GesteRemboursement {
 
   /// Pourquoi la direction rend cet argent.
   void choisirRaison(RaisonRemboursement? raison) {
+    _cleChoisie = choisi?.cle;
     message = null;
     _poserRaison(raison);
   }
@@ -294,11 +305,13 @@ class RemboursementDirect extends GesteRemboursement {
   Future<void> relirePaiement() async {
     final String? id = _suivi;
     if (id == null || libere) return;
+    relirePaiements();
     try {
       await _portee.refresh(previsionRemboursementProvider(id).future);
     } on Object {
-      // La feuille garde ce qu'elle montrait, avec le refus du serveur.
-      return;
+      // Les montants montres ne sont plus les bons : la feuille propose de les
+      // relire, sous le refus du serveur.
+      _perimee = true;
     }
     if (!libere) {
       _poserPrevision(_portee.read(previsionRemboursementProvider(id)));
@@ -569,14 +582,17 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
     final RemboursementDirect g = widget.geste;
     final bool envoi =
         g.sansRaison && (g.verrouille || g.issueSansRaison != null);
-    if (paiements.length < 2 || envoi) return const <Widget>[];
+    final bool seul = paiements.every(
+      (PaiementRemboursable x) => x.cle == choisi.cle,
+    );
+    if (seul || envoi) return const <Widget>[];
     // Un seul de plus se montre tout de suite : le lien prendrait sa place.
     final bool tous =
         g.sansRaison || g.tousLesPaiements || paiements.length <= _recents + 1;
     return <Widget>[
       ChoiceCardGroup(
-        // Un paiement qui n'a plus rien a rendre sort de la liste : le choix
-        // repart du premier.
+        // Un paiement qui n'a plus rien a rendre sort de la liste : les cartes
+        // repartent de celui que la feuille montre.
         key: ValueKey<String>(
           paiements.map((PaiementRemboursable x) => x.cle).join(' '),
         ),
@@ -625,8 +641,11 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
   List<Widget> _detail(BuildContext context, PaiementRemboursable x) {
     final p = t.admin.finance.pai;
     final bool sansRaison = widget.geste.sansRaison;
-    final Montant? deja = x.dejaRendu;
-    final Montant? reste = x.reste;
+    final PrevisionRemboursement? lue = widget.geste.prevision;
+    // Lu apres la liste : ce qui reste est plus recent ici.
+    final bool perimes = widget.geste.montantsPerimes;
+    final Montant? reste = perimes ? null : lue?.reste ?? x.reste;
+    final Montant? deja = perimes ? null : _dejaRendu(x, lue);
     final String? regle = _regle(x);
     return <Widget>[
       LigneCleValeur(
@@ -693,6 +712,17 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
         ),
       ],
     ];
+  }
+
+  /// Ce qui est deja rendu ou en route. La liste compte ce qui est en route ; la
+  /// prevision [lue], plus recente, connait ce qui vient d'etre rendu. Pour un
+  /// paiement conteste, le serveur y compte l'argent que la banque retient :
+  /// personne ne l'a rendu, il ne se dit pas ici.
+  Montant? _dejaRendu(PaiementRemboursable x, PrevisionRemboursement? lue) {
+    final Montant? liste = x.dejaRendu;
+    if (lue == null) return liste;
+    if (lue.contestee) return null;
+    return lue.dejaRendu.mineur > (liste?.mineur ?? 0) ? lue.dejaRendu : liste;
   }
 
   /// Ce que cet argent a deja paye.
@@ -829,16 +859,16 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
         ? (p.enClasse ? d.rendre.choisirClasse : d.rendre.choisirSansClasse)
         : phraseClasse(regle);
     return <String>[
-      if (regle.conseille.mineur == 0)
-        d.calcul.libre
+      if (regle.conseille.mineur > 0)
+        d.rendre.conseillee(montant: formaterMontant(regle.conseille))
       else
-        d.rendre.conseillee(montant: formaterMontant(regle.conseille)),
+        phraseCalcul(regle, dansDelai: p.dansDelai),
       ?classe,
     ].join('\n');
   }
 
-  /// Une fois la raison choisie : d'ou vient la somme, puis ce que la direction
-  /// ecrit.
+  /// Une fois la raison choisie : d'ou vient la somme conseillee, ou les faits
+  /// qui aident a la choisir, puis ce que la direction ecrit.
   List<Widget> _suite(
     PrevisionRemboursement p,
     AppPalette palette,
@@ -847,7 +877,20 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
     final CasRemboursement? c = widget.geste.cas;
     final SaisieRemboursement? saisie = widget.geste.saisie;
     if (c == null || saisie == null) return const <Widget>[];
-    final Montant conseille = saisie.regle.conseille;
+    final List<Widget> reperes = <Widget>[
+      if (saisie.regle.conseille.mineur > 0) ...<Widget>[
+        Text(
+          phraseCalcul(saisie.regle, dansDelai: p.dansDelai),
+          style: palette.inkMuted.applyTo(style),
+        ),
+        if (c.creditParrainage != null) Ecart.vXs,
+      ],
+      ...reperesRemboursement(
+        context,
+        faits: c.faits,
+        credit: c.creditParrainage,
+      ),
+    ];
     return <Widget>[
       Ecart.vXl,
       Column(
@@ -855,17 +898,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (conseille.mineur > 0) ...<Widget>[
-            Text(
-              phraseCalcul(
-                c.raison,
-                conseille: conseille,
-                dansDelai: p.dansDelai,
-              ),
-              style: palette.inkMuted.applyTo(style),
-            ),
-            Ecart.vLg,
-          ],
+          if (reperes.isNotEmpty) ...<Widget>[...reperes, Ecart.vLg],
           ChampsRemboursement(saisie: saisie),
         ],
       ),
@@ -953,7 +986,9 @@ class _Pied extends ConsumerWidget {
                 : p.rembConfirmer(montant: formaterMontant(x!.propose)),
             geste: () => unawaited(g.rendreSansRaison(context, x!)),
           );
-    final String? erreur = g.erreurOuverture;
+    // Des montants a relire ne disent pas pourquoi : le refus du serveur, si.
+    final String? erreur =
+        g.erreurOuverture ?? (g.montantsPerimes ? g.message : null);
     final String? phrase = erreur ?? (horsLigne && attend ? p.horsLigne : null);
     final AppPalette palette = AppPalette.of(context);
     final TextStyle base =

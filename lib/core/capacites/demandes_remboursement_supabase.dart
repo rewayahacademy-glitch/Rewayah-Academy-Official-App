@@ -8,6 +8,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../finance/montant.dart';
 import 'port_demandes_remboursement.dart';
 import 'rpc_finance_supabase.dart';
 
@@ -98,11 +99,12 @@ RefusRemboursement? refusRemboursement(PostgrestException e) {
     cause: motif == MotifRefusRemboursement.raisonNonApplicable
         ? CauseImpossible.deCode(detail)
         : null,
-    mineur:
-        motif == MotifRefusRemboursement.sommeTropBasse ||
-            motif == MotifRefusRemboursement.sommeTropHaute
-        ? int.tryParse('$detail')
-        : null,
+    mineur: switch (motif) {
+      MotifRefusRemboursement.sommeTropBasse ||
+      MotifRefusRemboursement.sommeTropHaute ||
+      MotifRefusRemboursement.sommeRequise => int.tryParse('$detail'),
+      _ => null,
+    },
   );
 }
 
@@ -201,6 +203,7 @@ RemboursementAValider remboursementAValiderJson(Map<String, dynamic> demande) {
   final List<Object?> actions = listeJson(demande['actions'], 'actions');
   final Object? seances = j['seancesSuivies'];
   final Object? reste = j['resteEnClasse'];
+  final bool aSaisir = j['aSaisir'] == true;
   return RemboursementAValider(
     paiementId: texteJson(j, 'paiementId'),
     paiementReference: texteNullableJson(j, 'paiementReference'),
@@ -227,7 +230,12 @@ RemboursementAValider remboursementAValiderJson(Map<String, dynamic> demande) {
     reference: texteNullableJson(demande, 'reference'),
     envoiId: texteNullableJson(j, 'remboursementId'),
     aEnvoyer: booleenJson(j, 'aEnvoyer'),
-    issues: issuesRemboursementJson(j['issues']),
+    incertainLe: _instantOuNul(j, 'incertainLe'),
+    // Sans somme conseillee, les deux issues valent pour une somme de zero.
+    issues: aSaisir ? null : issuesRemboursementJson(j['issues']),
+    aSaisir: aSaisir,
+    creditParrainage: _montantPositif(j, 'creditParrainage'),
+    departAEnregistrer: j['departAEnregistrer'] == true,
     // Un code que cette version ne connait pas : la demande se lit, elle
     // s'accepte depuis une version a jour, qui sait dire ce qui suivra.
     peutAccepter:
@@ -251,6 +259,25 @@ IssuesRemboursement? issuesRemboursementJson(Object? brut) {
   );
 }
 
+/// Ce que la direction lit avant d'ecrire une somme, ou `null` quand le serveur
+/// ne le rend pas.
+FaitsRemboursement? _faits(Object? brut) {
+  if (brut == null) return null;
+  final Map<String, dynamic> j = objetJson(brut, 'faits');
+  return FaitsRemboursement(
+    seancesSuivies: entierJson(j, 'seancesSuivies'),
+    seancesManquees: entierJson(j, 'seancesManquees'),
+    seancesRestantes: entierJson(j, 'seancesRestantes'),
+    moisAVenir: montantJson(j['moisAVenir'], 'moisAVenir'),
+  );
+}
+
+/// Un montant qui n'a de sens que s'il est positif ; `null` sinon.
+Montant? _montantPositif(Map<String, dynamic> j, String cle) {
+  final Montant? m = montantNullableJson(j[cle], cle);
+  return m != null && m.mineur > 0 ? m : null;
+}
+
 /// Une raison ; `null` pour un code ou un effet que cette version ne connait
 /// pas : elle n'est pas montree, plutot que mal dite.
 CasRemboursement? _cas(Object? brut) {
@@ -263,6 +290,7 @@ CasRemboursement? _cas(Object? brut) {
   if (seances != null && seances is! int) {
     throw const FormatException('seances suivies invalides');
   }
+  final bool aSaisir = j['aSaisir'] == true;
   return CasRemboursement(
     raison: raison,
     possible: possible,
@@ -272,7 +300,10 @@ CasRemboursement? _cas(Object? brut) {
     motRequis: j['motRequis'] == true,
     seancesSuivies: seances as int?,
     montant: montantNullableJson(j['montant'], 'montant'),
-    issues: issuesRemboursementJson(j['issues']),
+    issues: aSaisir ? null : issuesRemboursementJson(j['issues']),
+    aSaisir: aSaisir,
+    faits: _faits(j['faits']),
+    creditParrainage: _montantPositif(j, 'creditParrainage'),
   );
 }
 

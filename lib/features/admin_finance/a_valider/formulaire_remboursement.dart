@@ -10,6 +10,10 @@
 // somme, cette part change : le chiffre du serveur se retire et une phrase dit
 // la regle, sans chiffre. La part exacte se lit apres la decision, telle que le
 // serveur l'a arretee.
+//
+// Quand l'academie arrete les cours, le serveur ne conseille aucune somme : la
+// direction lit les faits, puis ecrit la sienne (directeur, 25/12/2026 : « On ne
+// rembourse pas l'argent comptant mais on remplace la seance ulterieurement »).
 
 import 'package:flutter/material.dart';
 
@@ -23,6 +27,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/champ_etiquete.dart';
 import '../../../core/widgets/choice_card_group.dart';
 import '../../../core/widgets/comptable/ligne_activite.dart' show dateComptable;
+import '../../../core/widgets/ligne_cle_valeur.dart';
 import '../../../core/widgets/zone_saisie.dart';
 import '../paiements/paiements_page.dart'
     show mineurDepuisSaisie, saisieDepuisMontant;
@@ -72,6 +77,8 @@ class RegleSaisie {
     this.finLe,
     this.issues,
     this.motRequis = false,
+    this.aSaisir = false,
+    this.faits,
   });
 
   /// Une demande qui attend la direction.
@@ -87,6 +94,7 @@ class RegleSaisie {
         enClasse: r.enClasse,
         finLe: r.finLe,
         issues: r.issues,
+        aSaisir: r.aSaisir,
       );
 
   /// Une raison que la direction a choisie pour rendre d'elle-meme : le contrat
@@ -104,6 +112,8 @@ class RegleSaisie {
         finLe: c.finLe,
         issues: c.issues,
         motRequis: c.motRequis,
+        aSaisir: c.aSaisir,
+        faits: c.faits,
       );
 
   /// Le paiement dont une somme est rendue.
@@ -115,7 +125,7 @@ class RegleSaisie {
   /// Ce qu'il advient de la classe.
   final EffetClasse? classe;
 
-  /// La somme conseillee ; zero quand le contrat n'en prevoit aucune.
+  /// La somme conseillee ; zero quand il n'y en a pas.
   final Montant conseille;
 
   /// Le minimum du ; zero quand la direction est libre.
@@ -138,6 +148,13 @@ class RegleSaisie {
 
   /// Vrai quand la raison demande des mots, quelle que soit la somme.
   final bool motRequis;
+
+  /// Vrai quand aucune somme n'est conseillee : la direction ecrit la sienne,
+  /// sans avoir a s'en expliquer.
+  final bool aSaisir;
+
+  /// Ce que la direction lit avant de l'ecrire.
+  final FaitsRemboursement? faits;
 
   /// Vrai quand la raison laisse la direction choisir pour la classe.
   bool get choixClasse => classe == EffetClasse.choisir;
@@ -213,12 +230,14 @@ class SaisieRemboursement extends ChangeNotifier {
 
   /// Vrai quand toute somme s'explique : la raison demande des mots, ou le
   /// contrat ne prevoit aucune somme.
-  bool get _toujoursDit => _regle.motRequis || _regle.conseille.mineur == 0;
+  bool get _toujoursDit =>
+      _regle.motRequis || (!_regle.aSaisir && _regle.conseille.mineur == 0);
 
   /// Vrai quand la somme doit s'expliquer : toujours, ou parce qu'elle depasse
   /// la somme conseillee.
   bool get motifRequis =>
-      _toujoursDit || (montant?.mineur ?? 0) > _regle.conseille.mineur;
+      _toujoursDit ||
+      (!_regle.aSaisir && (montant?.mineur ?? 0) > _regle.conseille.mineur);
 
   /// Le motif ecrit, quand il est demande.
   String? get motifEcrit => motifRequis ? _ecrit(motif) : null;
@@ -281,7 +300,7 @@ class SaisieRemboursement extends ChangeNotifier {
         ? m.classe
         : null;
     erreurSomme = s == null
-        ? t.admin.finance.pai.erreurMontant
+        ? (_ecrit(somme) == null ? m.somme : t.admin.finance.pai.erreurMontant)
         : s.mineur > _regle.reste.mineur
         ? m.tropHaut(montant: formaterMontant(_regle.reste))
         : s.mineur < _regle.plancher.mineur
@@ -317,9 +336,12 @@ class SaisieRemboursement extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ramene la personne au premier champ en erreur. Faux si rien ne manque.
+  /// Ramene la personne au premier champ en erreur, dans l'ordre ou ils se
+  /// lisent ([ChampsRemboursement]). Faux si rien ne manque.
   bool _signaler(BuildContext context) {
     final String? classe = erreurClasse;
+    final (String?, FocusNode) laSomme = (erreurSomme, noeudSomme);
+    if (_regle.aSaisir && _signalerChamp(context, laSomme)) return true;
     if (classe != null) {
       signalerManque(context, classe);
       final BuildContext? choix = cleChoix.currentContext;
@@ -328,16 +350,18 @@ class SaisieRemboursement extends ChangeNotifier {
       }
       return true;
     }
-    for (final (String? erreur, FocusNode noeud) in <(String?, FocusNode)>[
-      (erreurSomme, noeudSomme),
+    return <(String?, FocusNode)>[
+      laSomme,
       (erreurMotif, noeudMotif),
       (erreurReference, noeudReference),
-    ]) {
-      if (erreur == null) continue;
-      signalerManque(context, erreur, champ: noeud);
-      return true;
-    }
-    return false;
+    ].any(((String?, FocusNode) champ) => _signalerChamp(context, champ));
+  }
+
+  bool _signalerChamp(BuildContext context, (String?, FocusNode) champ) {
+    final (String? erreur, FocusNode noeud) = champ;
+    if (erreur == null) return false;
+    signalerManque(context, erreur, champ: noeud);
+    return true;
   }
 
   @override
@@ -385,18 +409,16 @@ String libelleRaisonDirection(RaisonRemboursement? raison) {
   };
 }
 
-/// D'ou vient la somme conseillee, en une phrase. [dansDelai] : pendant le
-/// delai pour changer d'avis, le contrat rend ce qui n'est pas suivi.
-String phraseCalcul(
-  RaisonRemboursement? raison, {
-  required Montant conseille,
-  required bool dansDelai,
-}) {
+/// D'ou vient la somme conseillee, en une phrase, ou pourquoi il n'y en a pas.
+/// [dansDelai] : pendant le delai pour changer d'avis, le contrat rend ce qui
+/// n'est pas suivi.
+String phraseCalcul(RegleSaisie regle, {required bool dansDelai}) {
   final c = t.remboursement.direction.calcul;
-  if (conseille.mineur == 0) return c.libre;
-  return switch (raison) {
-    RaisonRemboursement.retractation ||
-    RaisonRemboursement.academieArrete => c.suivi,
+  if (regle.aSaisir) return c.aSaisir;
+  if (regle.conseille.mineur == 0) return c.libre;
+  return switch (regle.raison) {
+    RaisonRemboursement.academieArrete => c.aSaisir,
+    RaisonRemboursement.retractation => c.suivi,
     RaisonRemboursement.pasCommence => c.pasCommence,
     RaisonRemboursement.enDouble => c.enDouble,
     RaisonRemboursement.mauvaiseSomme => c.mauvaiseSomme,
@@ -429,7 +451,44 @@ String? phraseClasse(RegleSaisie regle) {
   };
 }
 
-/// Les champs d'un remboursement, dans l'ordre ou l'on decide.
+/// Ce que la direction lit avant d'ecrire la somme : ou en est l'eleve quand
+/// aucune somme n'est conseillee ([faits]), et le credit de parrainage, qui ne se
+/// rend pas ([credit]).
+List<Widget> reperesRemboursement(
+  BuildContext context, {
+  FaitsRemboursement? faits,
+  Montant? credit,
+}) {
+  final d = t.remboursement.direction;
+  LigneCleValeur ligne(String cle, String valeur) => LigneCleValeur(
+    cle: cle,
+    valeur: valeur,
+    chiffres: true,
+    valeurEnFin: true,
+  );
+  return <Widget>[
+    if (faits != null) ...<Widget>[
+      ligne(d.faits.suivies, '${faits.seancesSuivies}'),
+      ligne(d.faits.manquees, '${faits.seancesManquees}'),
+      ligne(d.faits.restantes, '${faits.seancesRestantes}'),
+      if (faits.moisAVenir.mineur > 0)
+        ligne(d.faits.aVenir, formaterMontant(faits.moisAVenir)),
+    ],
+    if (credit != null) ...<Widget>[
+      if (faits != null) Ecart.vSm,
+      Text(
+        d.credit(montant: formaterMontant(credit)),
+        style: AppPalette.of(context).inkMuted.applyTo(
+          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+        ),
+      ),
+    ],
+  ];
+}
+
+/// Les champs d'un remboursement, dans l'ordre ou l'on decide : la classe, puis
+/// la somme deja conseillee. Sans somme conseillee, elle s'ecrit d'abord, sous
+/// les faits, et chaque issue la redit.
 class ChampsRemboursement extends StatelessWidget {
   /// Cree les champs de [saisie].
   const ChampsRemboursement({required this.saisie, super.key});
@@ -441,66 +500,88 @@ class ChampsRemboursement extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: saisie,
     builder: (BuildContext context, Widget? _) {
-      final d = t.remboursement.direction;
       final RegleSaisie regle = saisie.regle;
-      final AppPalette palette = AppPalette.of(context);
-      final TextStyle corps =
-          Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+      final List<List<Widget>> blocs = <List<Widget>>[
+        if (regle.aSaisir) _somme(),
+        if (regle.choixClasse) _choixClasse(context),
+        if (!regle.aSaisir && (!regle.sommeFixe || saisie.motifRequis))
+          _somme(),
+        if (!regle.parCarte) _reference(context),
+      ];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (regle.choixClasse) ..._choixClasse(context),
-          if (!regle.sommeFixe)
-            ChampEtiquete(
-              cleChamp: ClesFormulaireRemboursement.somme,
-              libelle: d.somme.champ,
-              controller: saisie.somme,
-              focusNode: saisie.noeudSomme,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              aide: regle.plancher.mineur > 0
-                  ? d.somme.entre(
-                      min: formaterMontant(regle.plancher),
-                      max: formaterMontant(regle.reste),
-                    )
-                  : d.somme.auPlus(max: formaterMontant(regle.reste)),
-              erreur: saisie.erreurSomme,
-              onChanged: (String _) => saisie.ecrire(),
-            ),
-          if (saisie.motifRequis) ...<Widget>[
-            if (!regle.sommeFixe) Ecart.vLg,
-            ZoneSaisie(
-              cleChamp: ClesFormulaireRemboursement.motif,
-              controleur: saisie.motif,
-              noeud: saisie.noeudMotif,
-              libelle: saisie._toujoursDit ? d.motif.champLibre : d.motif.champ,
-              explication: d.motif.prive,
-              erreur: saisie.erreurMotif,
-              minLignes: 2,
-              sensDeLaFrappe: true,
-              onChanged: (String _) => saisie.ecrire(),
-            ),
-          ],
-          if (!regle.parCarte) ...<Widget>[
-            if (!regle.sommeFixe || saisie.motifRequis) Ecart.vXl,
-            Text(d.reference.dAbord, style: palette.inkStrong.applyTo(corps)),
-            Ecart.vMd,
-            ChampEtiquete(
-              cleChamp: ClesFormulaireRemboursement.reference,
-              libelle: d.reference.champ,
-              controller: saisie.reference,
-              focusNode: saisie.noeudReference,
-              aide: d.reference.aide,
-              erreur: saisie.erreurReference,
-              onChanged: (String _) => saisie.ecrire(),
-            ),
+          for (final (int i, List<Widget> bloc) in blocs.indexed) ...<Widget>[
+            if (i > 0) Ecart.vXl,
+            ...bloc,
           ],
         ],
       );
     },
   );
+
+  /// La somme, puis pourquoi elle depasse ce qui est conseille.
+  List<Widget> _somme() {
+    final d = t.remboursement.direction;
+    final RegleSaisie regle = saisie.regle;
+    return <Widget>[
+      if (!regle.sommeFixe)
+        ChampEtiquete(
+          cleChamp: ClesFormulaireRemboursement.somme,
+          libelle: d.somme.champ,
+          controller: saisie.somme,
+          focusNode: saisie.noeudSomme,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          aide: regle.plancher.mineur > 0
+              ? d.somme.entre(
+                  min: formaterMontant(regle.plancher),
+                  max: formaterMontant(regle.reste),
+                )
+              : d.somme.auPlus(max: formaterMontant(regle.reste)),
+          erreur: saisie.erreurSomme,
+          onChanged: (String _) => saisie.ecrire(),
+        ),
+      if (saisie.motifRequis) ...<Widget>[
+        if (!regle.sommeFixe) Ecart.vLg,
+        ZoneSaisie(
+          cleChamp: ClesFormulaireRemboursement.motif,
+          controleur: saisie.motif,
+          noeud: saisie.noeudMotif,
+          libelle: saisie._toujoursDit ? d.motif.champLibre : d.motif.champ,
+          explication: d.motif.prive,
+          erreur: saisie.erreurMotif,
+          minLignes: 2,
+          sensDeLaFrappe: true,
+          onChanged: (String _) => saisie.ecrire(),
+        ),
+      ],
+    ];
+  }
+
+  /// Un paiement note a la main se rend a la main : la direction en ecrit la
+  /// reference.
+  List<Widget> _reference(BuildContext context) {
+    final r = t.remboursement.direction.reference;
+    return <Widget>[
+      Text(
+        r.dAbord,
+        style: AppPalette.of(context).inkStrong.applyTo(
+          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+        ),
+      ),
+      Ecart.vMd,
+      ChampEtiquete(
+        cleChamp: ClesFormulaireRemboursement.reference,
+        libelle: r.champ,
+        controller: saisie.reference,
+        focusNode: saisie.noeudReference,
+        aide: r.aide,
+        erreur: saisie.erreurReference,
+        onChanged: (String _) => saisie.ecrire(),
+      ),
+    ];
+  }
 
   List<Widget> _choixClasse(BuildContext context) {
     final c = t.remboursement.direction.choix;
@@ -554,7 +635,6 @@ class ChampsRemboursement extends StatelessWidget {
         onChange: (ReponseChoix r) =>
             saisie.choisir(reste: r.valeurs.contains(_garde)),
       ),
-      Ecart.vXl,
     ];
   }
 
@@ -584,11 +664,18 @@ class ChampsRemboursement extends StatelessWidget {
 
   /// Si l'eleve reste : ce que l'academie prend a sa charge, et ce qui
   /// redevient a payer. Les chiffres du serveur ne valent que pour la somme
-  /// qu'il a conseillee.
+  /// qu'il a conseillee : une somme que la direction ecrit n'a que la regle.
   List<String> _charge() {
     final c = t.remboursement.direction.choix;
     final IssuesRemboursement? issues = saisie.regle.issues;
-    if (issues == null || saisie.montant == null) return const <String>[];
+    final FaitsRemboursement? faits = saisie.regle.faits;
+    if (saisie.montant == null) return const <String>[];
+    if (faits != null) {
+      return <String>[
+        if (faits.moisAVenir.mineur > 0) c.aVenirDAbord else c.offertSomme,
+      ];
+    }
+    if (issues == null) return const <String>[];
     final Montant? geste = issues.geste;
     final Montant? aVenir = issues.aVenir;
     if (saisie.sommeChangee) {

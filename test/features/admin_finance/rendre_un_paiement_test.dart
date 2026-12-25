@@ -180,6 +180,13 @@ void main() {
             contains(simple(d.rendre.choisirClasse)),
           );
         }
+        // L'academie arrete : aucune somme conseillee, la direction choisit.
+        final String arrete = luSous(
+          tester,
+          _raison(RaisonRemboursement.academieArrete),
+        );
+        expect(arrete, contains(simple(d.calcul.aSaisir)));
+        expect(arrete, isNot(contains('\$')));
         // Aucune somme « juste » : chaque raison a la sienne.
         expect(lu, isNot(contains(simple(p.rembPropose))));
 
@@ -362,31 +369,98 @@ void main() {
       });
     }
 
-    testWidgets('l’academie arrete : les deux issues, puis celle choisie', (
-      WidgetTester tester,
-    ) async {
-      final ServeurDirection serveur = await ouvrir(tester, _unPaiement());
-      await toucher(tester, _raison(RaisonRemboursement.academieArrete));
-      // Sans choix pour la classe, rien ne part.
-      await toucher(tester, _agir);
-      expect(serveur.recus('remboursement_rendre'), isEmpty);
-      expect(_feuille(tester), contains(simple(d.manque.classe)));
+    testWidgets(
+      'l’academie arrete : les faits, puis la somme que la direction ecrit ; '
+      'aucune n’est conseillee',
+      (WidgetTester tester) async {
+        final ServeurDirection serveur = await ouvrir(tester, _unPaiement());
+        await toucher(tester, _raison(RaisonRemboursement.academieArrete));
+        final String lu = _feuille(tester);
+        expect(lu, contains('${d.faits.suivies}\n2'));
+        expect(lu, contains('${d.faits.manquees}\n0'));
+        expect(lu, contains('${d.faits.restantes}\n1'));
+        // Aucun mois a venir n'est paye : la ligne serait un zero.
+        expect(lu, isNot(contains(simple(d.faits.aVenir))));
+        expect(_ecrit(tester, _somme), isEmpty);
+        expect(_motif, findsNothing);
+        expect(libelleDuPied(tester), simple(p.rembourser));
+        // Les faits, la somme, puis la classe.
+        expect(
+          tester.getTopLeft(find.text(d.faits.suivies)).dy,
+          lessThan(tester.getTopLeft(_somme).dy),
+        );
+        expect(
+          tester.getTopLeft(_somme).dy,
+          lessThan(tester.getTopLeft(_quitte).dy),
+        );
 
-      expect(luSous(tester, _quitte), contains(_argent(4654)));
-      expect(luSous(tester, _garde), contains(_argent(4654)));
-      await toucher(tester, _garde);
-      expect(
-        _feuille(tester),
-        contains(simple(d.choix.offert(montant: _argent(4654)))),
-      );
-      await rendre(tester);
-      final Map<String, dynamic> recu = serveur
-          .recus('remboursement_rendre')
-          .single;
-      expect(recu['p_raison'], 'academie_arrete');
-      expect(recu['p_reste_en_classe'], isTrue);
-      expect(recu['p_mot'], isNull);
-    });
+        await toucher(tester, _agir);
+        expect(serveur.recus('remboursement_rendre'), isEmpty);
+        expect(_feuille(tester), contains(simple(d.manque.somme)));
+        expect(_feuille(tester), contains(simple(d.manque.classe)));
+
+        await tester.enterText(_somme, '60');
+        await toucher(tester, _garde);
+        await toucher(tester, _agir);
+        expect(
+          _feuille(tester),
+          contains(simple(d.manque.tropHaut(montant: _argent(5500)))),
+        );
+        await tester.enterText(_somme, '30');
+        await tester.pumpAndSettle();
+        // Ce que l'academie prend a sa charge se dit sans chiffre : le serveur
+        // l'arretera.
+        expect(_feuille(tester), contains(simple(d.choix.offertSomme)));
+        expect(_motif, findsNothing);
+        expect(
+          libelleDuPied(tester),
+          simple(p.rembConfirmer(montant: _argent(3000))),
+        );
+        await rendre(tester);
+        final Map<String, dynamic> recu = serveur
+            .recus('remboursement_rendre')
+            .single;
+        expect(recu['p_raison'], 'academie_arrete');
+        expect(recu['p_montant'], 3000);
+        expect(recu['p_reste_en_classe'], isTrue);
+        expect(recu['p_mot'], isNull);
+      },
+    );
+
+    testWidgets(
+      'un mois a venir deja paye et un credit de parrainage : dits a part, '
+      'jamais ajoutes a la somme',
+      (WidgetTester tester) async {
+        final ServeurDirection serveur =
+            ServeurDirection(demandes: <Map<String, dynamic>>[])
+              ..paiements = <Object?>[
+                paiementListe(
+                  champs: <String, dynamic>{'paye_mineur': 3500},
+                  detail: <String, dynamic>{
+                    'paiement_id': '388',
+                    'reste_mineur': 3500,
+                  },
+                ),
+              ]
+              ..prevision = previsionDirection('direction_mois_a_venir');
+        await ouvrir(tester, serveur);
+        final String credit = simple(d.credit(montant: _argent(2000)));
+        await toucher(tester, _raison(RaisonRemboursement.academieArrete));
+        String lu = _feuille(tester);
+        expect(lu, contains('${d.faits.aVenir}\n${_argent(3500)}'));
+        expect(credit.allMatches(lu), hasLength(1));
+        await tester.enterText(_somme, '35');
+        await toucher(tester, _garde);
+        expect(_feuille(tester), contains(simple(d.choix.aVenirDAbord)));
+
+        // Une raison du contrat : sa somme, et le meme credit.
+        await toucher(tester, _raison(RaisonRemboursement.pasCommence));
+        lu = _feuille(tester);
+        expect(credit.allMatches(lu), hasLength(1));
+        expect(lu, isNot(contains(simple(d.faits.suivies))));
+        expect(_ecrit(tester, _somme), '35');
+      },
+    );
 
     testWidgets('autre raison : elle s’ecrit, meme a la somme conseillee', (
       WidgetTester tester,
@@ -819,6 +893,140 @@ void main() {
       serveur.echecDecision = null;
       await rendre(tester);
       expect(serveur.recus('remboursement_rendre').last['p_montant'], 2154);
+    });
+
+    group('refus RB013 : une autre somme vient d’etre rendue', () {
+      /// Ce que le serveur sait maintenant : 30 $ viennent d'etre rendus.
+      void autreSomme(ServeurDirection serveur) => serveur
+        ..echecDecision = refusBase('RB013', demandeDeLaDirection)
+        ..paiements = <Object?>[
+          paiementListe(
+            detail: <String, dynamic>{
+              'paiement_id': '166',
+              'en_cours_mineur': 3000,
+              'reste_mineur': 2500,
+            },
+          ),
+        ]
+        ..prevision = previsionDirection(
+          'direction',
+          champs: <String, dynamic>{'reste': somme(2500)},
+          raisons: <String, Map<String, dynamic>>{
+            'retractation': <String, dynamic>{'montant': somme(1654)},
+          },
+        );
+
+      testWidgets('les montants se relisent avant tout nouveau geste', (
+        WidgetTester tester,
+      ) async {
+        final ServeurDirection serveur = await ouvrir(tester, _unPaiement());
+        await toucher(tester, _raison(RaisonRemboursement.retractation));
+        autreSomme(serveur);
+        await rendre(tester);
+        expect(phraseDuPied(tester), simple(d.manque.autreSomme));
+        final String lu = _feuille(tester);
+        expect(lu, contains('${simple(p.rembDejaRendu)}\n${_argent(3000)}'));
+        expect(lu, contains('${simple(d.reste)}\n${_argent(2500)}'));
+        expect(_ecrit(tester, _somme), '16,54');
+        expect(
+          libelleDuPied(tester),
+          simple(p.rembConfirmer(montant: _argent(1654))),
+        );
+        expect(serveur.envois, isEmpty);
+        serveur.echecDecision = null;
+        await rendre(tester);
+        expect(serveur.recus('remboursement_rendre').last['p_montant'], 1654);
+      });
+
+      testWidgets('ils ne se relisent pas : aucun geste, aucun ancien chiffre, '
+          'puis « Reessayer » les rend', (WidgetTester tester) async {
+        final ServeurDirection serveur = await ouvrir(tester, _unPaiement());
+        await toucher(tester, _raison(RaisonRemboursement.academieArrete));
+        await tester.enterText(_somme, '40');
+        await toucher(tester, _quitte);
+        autreSomme(serveur);
+        serveur.echecPrevision = Exception('coupe');
+        await rendre(tester);
+        expect(find.text(d.manque.autreSomme), findsOneWidget);
+        expect(find.text(t.remboursement.erreur), findsOneWidget);
+        expect(_agir, findsNothing);
+        expect(_somme, findsNothing);
+        expect(_raison(RaisonRemboursement.academieArrete), findsNothing);
+        expect(_feuille(tester), isNot(contains(simple(d.reste))));
+
+        serveur
+          ..echecPrevision = null
+          ..echecDecision = null;
+        await toucher(tester, find.text(t.commun.reessayer));
+        expect(
+          _feuille(tester),
+          contains('${simple(d.reste)}\n${_argent(2500)}'),
+        );
+        expect(_agir, findsNothing);
+        await toucher(tester, _raison(RaisonRemboursement.academieArrete));
+        await toucher(tester, _quitte);
+        await toucher(tester, _agir);
+        expect(
+          _feuille(tester),
+          contains(simple(d.manque.tropHaut(montant: _argent(2500)))),
+        );
+        expect(serveur.envois, isEmpty);
+      });
+    });
+
+    testWidgets(
+      'conteste entre-temps : la feuille garde ce paiement et le dit, sans '
+      'compter cet argent comme rendu',
+      (WidgetTester tester) async {
+        final ServeurDirection serveur = await ouvrir(tester, _unPaiement());
+        await toucher(tester, _raison(RaisonRemboursement.retractation));
+        serveur
+          ..echecDecision = refusBase('RB007', '0')
+          ..paiements = <Object?>[
+            paiementListe(
+              detail: <String, dynamic>{
+                'paiement_id': '166',
+                'deja_rendu_mineur': 5500,
+                'reste_mineur': 0,
+              },
+            ),
+          ]
+          ..prevision = previsionDirection('direction_contestee');
+        await rendre(tester);
+        final String lu = _feuille(tester);
+        expect(lu, contains('RWY-4A0AA78A'));
+        expect(lu, contains(simple(t.remboursement.demande.causes.contestee)));
+        expect(lu, isNot(contains(simple(p.rembDejaRendu))));
+        expect(_agir, findsNothing);
+        expect(serveur.envois, isEmpty);
+      },
+    );
+
+    testWidgets('le prestataire ne repond pas : l’envoi est a verifier, jamais '
+        'refuse', (WidgetTester tester) async {
+      final ServeurDirection serveur = await ouvrir(
+        tester,
+        _unPaiement()
+          ..suites = <EnvoiServeur>[
+            EnvoiServeur.incertain,
+            EnvoiServeur.rembourse,
+          ],
+      );
+      await toucher(tester, _raison(RaisonRemboursement.retractation));
+      await rendre(tester);
+      final String lu = luSous(tester, find.byType(DemandeDecidee));
+      expect(lu, contains(simple(d.etapes.incertain)));
+      expect(lu, isNot(contains(simple(d.etapes.echec))));
+      expect(libelleDuPied(tester), simple(d.boutons.verifierEnvoi));
+      await toucher(tester, _agir);
+      // Le meme envoi, sans nouvelle decision.
+      expect(serveur.recus('remboursement_rendre'), hasLength(1));
+      expect(serveur.decisions, isEmpty);
+      expect(serveur.envois, <String>['envoi-1', 'envoi-1']);
+      expect(
+        luSous(tester, find.byType(DemandeDecidee)),
+        contains(simple(d.etapes.remboursee)),
+      );
     });
 
     testWidgets('fermee pendant l’envoi : l’issue se dit en haut de l’ecran', (

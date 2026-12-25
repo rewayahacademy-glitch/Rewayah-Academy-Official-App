@@ -90,6 +90,10 @@ enum CauseImpossible {
   /// Il ne reste rien a rendre.
   rienARendre('rien_a_rendre'),
 
+  /// Le paiement est conteste aupres de la banque : elle retient l'argent
+  /// jusqu'a sa reponse.
+  contestationOuverte('contestation_ouverte'),
+
   /// Un code que cette version ne connait pas : la raison reste sans bouton.
   inconnue('');
 
@@ -255,6 +259,33 @@ class IssuesRemboursement {
   final Montant? aVenir;
 }
 
+/// Ou en est l'eleve quand aucune somme n'est conseillee (l'academie arrete les
+/// cours) : la direction lit ces faits, puis ecrit la somme. Lu par la direction
+/// seulement. Directeur, 25/12/2026 : « On ne rembourse pas l'argent comptant
+/// mais on remplace la seance ulterieurement. »
+@immutable
+class FaitsRemboursement {
+  /// Cree les faits.
+  const FaitsRemboursement({
+    required this.seancesSuivies,
+    required this.seancesManquees,
+    required this.seancesRestantes,
+    required this.moisAVenir,
+  });
+
+  /// Les seances suivies ce mois-ci.
+  final int seancesSuivies;
+
+  /// Celles qui ont eu lieu sans lui.
+  final int seancesManquees;
+
+  /// Celles qui sont encore prevues ce mois-ci.
+  final int seancesRestantes;
+
+  /// Ce qui a deja paye un mois a venir.
+  final Montant moisAVenir;
+}
+
 /// Une raison, avec ce que le contrat prevoit pour ce paiement.
 @immutable
 class CasRemboursement {
@@ -269,6 +300,9 @@ class CasRemboursement {
     this.seancesSuivies,
     this.montant,
     this.issues,
+    this.aSaisir = false,
+    this.faits,
+    this.creditParrainage,
   });
 
   /// La raison.
@@ -297,6 +331,16 @@ class CasRemboursement {
 
   /// Les deux issues, quand la direction choisit.
   final IssuesRemboursement? issues;
+
+  /// Vrai quand aucune somme n'est conseillee : la direction ecrit la sienne.
+  final bool aSaisir;
+
+  /// Ce que la direction lit avant de l'ecrire.
+  final FaitsRemboursement? faits;
+
+  /// Le credit de parrainage qui peut rester au compte, au plus : il ne se rend
+  /// pas en argent. Lu par la direction seulement ; `null` sans credit.
+  final Montant? creditParrainage;
 }
 
 /// Une demande de remboursement, telle que la lit celui qui paie.
@@ -417,7 +461,11 @@ class RemboursementAValider {
     this.reference,
     this.envoiId,
     this.aEnvoyer = false,
+    this.incertainLe,
     this.issues,
+    this.aSaisir = false,
+    this.creditParrainage,
+    this.departAEnregistrer = false,
     this.peutAccepter = false,
     this.peutRefuser = false,
   });
@@ -499,8 +547,23 @@ class RemboursementAValider {
   /// Vrai tant que l'argent d'une demande acceptee n'est pas note parti.
   final bool aEnvoyer;
 
+  /// Quand le prestataire n'a pas repondu a l'envoi : l'argent est peut-etre
+  /// parti. Le meme envoi se relance sans risque ; `null` sinon.
+  final DateTime? incertainLe;
+
   /// Ce que rend chaque issue ; `null` quand la direction n'a pas a choisir.
   final IssuesRemboursement? issues;
+
+  /// Vrai quand aucune somme n'est conseillee : la direction ecrit la sienne.
+  final bool aSaisir;
+
+  /// Le credit de parrainage qui peut rester au compte, au plus : il ne se rend
+  /// pas en argent ; `null` sans credit.
+  final Montant? creditParrainage;
+
+  /// Vrai quand un arret accepte finit trop loin pour que le depart de l'eleve
+  /// s'enregistre des maintenant : la direction le fera, au [finLe].
+  final bool departAEnregistrer;
 
   /// Vrai si la personne connectee peut accepter, d'apres le serveur.
   final bool peutAccepter;
@@ -602,6 +665,12 @@ class PrevisionRemboursement {
       if (c.possible) c,
   ];
 
+  /// Vrai quand la banque retient l'argent d'un paiement conteste : [dejaRendu]
+  /// compte alors une somme que personne n'a encore rendue.
+  bool get contestee => cas.any(
+    (CasRemboursement c) => c.cause == CauseImpossible.contestationOuverte,
+  );
+
   /// Celles qui ne valent pas, chacune avec sa cause.
   List<CasRemboursement> get impossibles => <CasRemboursement>[
     for (final CasRemboursement c in cas)
@@ -661,6 +730,14 @@ enum MotifRefusRemboursement {
   /// Cette raison ne laisse pas choisir pour la classe (RB012).
   choixClasseContraire('RB012'),
 
+  /// Une autre somme vient d'etre rendue sur ce paiement note a la main
+  /// (RB013).
+  dejaRenduALInstant('RB013'),
+
+  /// Aucune somme n'est conseillee : la direction doit ecrire la sienne
+  /// (RB014).
+  sommeRequise('RB014'),
+
   /// La personne qui a demande ne decide pas (RV001).
   demandeur('RV001'),
 
@@ -709,7 +786,7 @@ class RefusRemboursement implements Exception {
   final CauseImpossible? cause;
 
   /// Le minimum ou le maximum permis, en unites mineures, quand le serveur le
-  /// dit (RB006, RB007).
+  /// dit (RB006, RB007, RB014).
   final int? mineur;
 
   @override

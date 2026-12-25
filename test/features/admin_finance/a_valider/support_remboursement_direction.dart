@@ -19,10 +19,19 @@ import 'package:rewayah_academy/core/capacites/validations_finance_supabase.dart
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/features/admin_finance/a_valider/decision_remboursement.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show FunctionException, PostgrestException;
 
 import '../../foyer/support_remboursement.dart'
-    show AppelRecu, copie, objet, objets, prevoir, reponsesServeur, simple;
+    show
+        AppelRecu,
+        copie,
+        objet,
+        objets,
+        prevoir,
+        refusBase,
+        reponsesServeur,
+        simple;
 
 /// Les vraies demandes lues par la direction, dans l'ordre de la base.
 List<Map<String, dynamic>> demandesDirection({String prenom = 'Nour'}) =>
@@ -48,6 +57,13 @@ const int echecBanque = 5;
 
 /// Un depart rembourse.
 const int departRembourse = 7;
+
+/// Une vraie demande [cas] de `a_valider_cas` : `incertain` (le prestataire n'a
+/// pas repondu), `depart_loin` (un arret dont le depart s'enregistre a la main),
+/// `credit` (l'eleve a un credit de parrainage), `academie_arrete` (acceptee, la
+/// direction a ecrit la somme).
+Map<String, dynamic> demandeCas(String cas) =>
+    copie(objet(reponsesServeur()['a_valider_cas'])[cas]);
 
 /// La demande [i], changee par [champs] (premier niveau) et [remboursement].
 Map<String, dynamic> demandeDirection(
@@ -87,6 +103,7 @@ Map<String, dynamic> demandeOuverte(
   String? mot,
   Map<String, dynamic>? issues,
   int seances = 0,
+  bool aSaisir = false,
 }) => demandeDirection(
   annulation,
   champs: <String, dynamic>{
@@ -105,6 +122,7 @@ Map<String, dynamic> demandeOuverte(
     'finLe': finLe,
     'mot': mot,
     'seancesSuivies': seances,
+    'aSaisir': aSaisir,
     'issues': ?issues,
   },
 );
@@ -209,6 +227,9 @@ const String eleveRembourse = 'e0000001-0000-4000-8000-000000000001';
 /// La demande que le serveur ecrit quand la direction rend d'elle-meme.
 const String demandeDeLaDirection = 'd0000000-0000-4000-8000-000000000009';
 
+/// L'eleve des demandes de [demandeCas].
+String objetDe(Map<String, dynamic> demande) => demande['objetId'] as String;
+
 /// Ce que repond la fonction d'envoi, et ce que la demande devient.
 enum EnvoiServeur {
   /// Parti ; le prestataire confirmera.
@@ -220,13 +241,32 @@ enum EnvoiServeur {
   /// La banque a refuse, et la demande le dit.
   refuse,
 
-  /// L'argent est peut-etre parti : la fonction ne le sait pas, la demande reste
-  /// a envoyer.
+  /// Le prestataire n'a pas repondu : l'argent est peut-etre parti, la demande
+  /// reste a envoyer et le dit.
   incertain,
+
+  /// L'argent est parti, mais la base ne l'a pas note : la demande reste a
+  /// envoyer, sans rien en dire.
+  pasNote,
+
+  /// La fonction n'a rien pu faire.
+  indisponible,
 
   /// Aucune reponse, rien n'a bouge.
   coupure,
 }
+
+/// Le refus de la fonction d'envoi, tel qu'elle l'ecrit.
+Map<String, dynamic> refusEnvoi(
+  int statut,
+  String erreur, [
+  Map<String, dynamic> suite = const <String, dynamic>{},
+]) => lireEchecEnvoi(
+  FunctionException(
+    status: statut,
+    details: <String, dynamic>{'error': erreur, ...suite},
+  ),
+);
 
 /// Le serveur vu par la direction.
 class ServeurDirection {
@@ -412,8 +452,13 @@ class ServeurDirection {
       for (final Map<String, dynamic> d in demandes) {
         final Map<String, dynamic> r = objet(d['remboursement']);
         if (r['remboursementId'] != id) continue;
+        if (etape == 'incertain') {
+          r['incertainLe'] = '2026-12-24T12:00:00+00:00';
+          continue;
+        }
         r['etape'] = etape;
         r['aEnvoyer'] = false;
+        r['incertainLe'] = null;
         // L'argent n'est pas arrive : il se rend de nouveau.
         if (etape == 'echec') r['reste'] = r['paye'];
       }
@@ -428,9 +473,17 @@ class ServeurDirection {
         return <String, dynamic>{'demandeId': id, 'etat': 'remboursee'};
       case EnvoiServeur.refuse:
         devient('echec');
-        return <String, dynamic>{'etat': 'echec'};
+        return refusEnvoi(502, 'remboursement refuse par le prestataire');
       case EnvoiServeur.incertain:
-        return <String, dynamic>{'etat': 'echec'};
+        devient('incertain');
+        return refusEnvoi(504, 'remboursement a verifier', <String, dynamic>{
+          'demandeId': id,
+          'etat': 'incertain',
+        });
+      case EnvoiServeur.pasNote:
+        return refusEnvoi(502, 'remboursement a verifier');
+      case EnvoiServeur.indisponible:
+        return refusEnvoi(503, 'remboursement indisponible');
       case EnvoiServeur.coupure:
         throw TimeoutException('sans reponse');
     }
@@ -484,8 +537,13 @@ class ServeurDirection {
     final Map<String, dynamic> prevision = _prevue('${p['p_paiement']}');
     final Map<String, dynamic> raison = objets(prevision['raisons'])
         .firstWhere((Map<String, dynamic> r) => r['code'] == p['p_raison']);
-    final int montant = p['p_montant'] as int;
     int mineur(String cle) => objet(prevision[cle])['mineur'] as int;
+    final int? ecrit = p['p_montant'] as int?;
+    final Object? conseille = raison['montant'];
+    if (ecrit == null && conseille == null) {
+      throw refusBase('RB014', '${mineur('reste')}');
+    }
+    final int montant = ecrit ?? objet(conseille)['mineur'] as int;
     final Map<String, dynamic> d = demandeDirection(
       annulation,
       champs: <String, dynamic>{
@@ -508,8 +566,10 @@ class ServeurDirection {
         'paye': prevision['paye'],
         'dejaRendu': prevision['dejaRendu'],
         'reste': somme(mineur('reste') - montant),
-        'conseille': raison['montant'],
+        'conseille': conseille ?? somme(0),
         'plancher': somme(0),
+        'aSaisir': raison['aSaisir'] ?? false,
+        'creditParrainage': raison['creditParrainage'],
       },
     );
     demandes = <Map<String, dynamic>>[d, ...demandes];

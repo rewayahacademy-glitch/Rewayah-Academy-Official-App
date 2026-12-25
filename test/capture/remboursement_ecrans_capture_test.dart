@@ -592,6 +592,16 @@ void main() {
           ),
         );
         testWidgets(
+          '20 conteste aupres de la banque, $ou',
+          (WidgetTester tester) => _famille(
+            tester,
+            '20_contestee_famille_${l}_$ou',
+            taille: taille,
+            serveur: serveur('contestee'),
+            gestes: () => _ouvrir(tester),
+          ),
+        );
+        testWidgets(
           '13 le suivi illisible, $ou',
           (WidgetTester tester) => _famille(
             tester,
@@ -868,6 +878,21 @@ void main() {
         );
         decision('29_a_envoyer', demandeDirection(arretAEnvoyer));
         decision('30_envoi_refuse', demandeDirection(echecBanque));
+        // Le prestataire n'a pas repondu : ni refuse, ni « pas parti ».
+        decision('35_a_verifier', demandeCas('incertain'));
+        decision(
+          '36_contestee',
+          demandeDirection(
+            autreSansSomme,
+            remboursement: <String, dynamic>{
+              'dejaRendu': somme(5500),
+              'reste': somme(0),
+            },
+          ),
+          avant: (ServeurDirection s) =>
+              s.prevision = previsionDirection('direction_contestee'),
+        );
+        decision('37_depart_a_enregistrer', demandeCas('depart_loin'));
         decision('31_rembourse', demandeDirection(departRembourse));
         decision('32_refusee', demandeDirection(refusee));
         decision(
@@ -892,11 +917,57 @@ void main() {
           fenetre: Size(taille.width, tel ? 2000 : 1500),
         );
         rendre('40_raisons');
+        // Les faits, puis la somme que la direction ecrit : aucune conseillee.
         rendre(
           '41_academie_arrete',
           raison: RaisonRemboursement.academieArrete,
+          avant: (ServeurDirection s) =>
+              s.paiements = <Object?>[paiementDansLeDelai()],
+          gestes: (WidgetTester tester) async {
+            await tester.enterText(
+              find.byKey(ClesFormulaireRemboursement.somme),
+              '30',
+            );
+            await stabiliser(tester);
+            await _toucher(
+              tester,
+              find.byKey(ClesFormulaireRemboursement.garde),
+            );
+          },
+        );
+        rendre(
+          '54_academie_arrete_vide',
+          raison: RaisonRemboursement.academieArrete,
+          avant: (ServeurDirection s) =>
+              s.paiements = <Object?>[paiementDansLeDelai()],
           gestes: (WidgetTester tester) =>
-              _toucher(tester, find.byKey(ClesFormulaireRemboursement.garde)),
+              _toucher(tester, find.byKey(ClesDecisionRemboursement.agir)),
+        );
+        rendre(
+          '55_mois_a_venir',
+          raison: RaisonRemboursement.academieArrete,
+          avant: (ServeurDirection s) => s
+            ..paiements = <Object?>[
+              paiementListe(
+                champs: <String, dynamic>{'paye_mineur': 3500},
+                detail: <String, dynamic>{
+                  'paiement_id': '388',
+                  'reste_mineur': 3500,
+                },
+              ),
+            ]
+            ..prevision = previsionDirection('direction_mois_a_venir'),
+          gestes: (WidgetTester tester) async {
+            await tester.enterText(
+              find.byKey(ClesFormulaireRemboursement.somme),
+              '35',
+            );
+            await stabiliser(tester);
+            await _toucher(
+              tester,
+              find.byKey(ClesFormulaireRemboursement.garde),
+            );
+          },
         );
         rendre(
           '42_a_la_main',
