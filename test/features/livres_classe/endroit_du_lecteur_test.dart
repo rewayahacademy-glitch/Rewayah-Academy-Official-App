@@ -45,7 +45,11 @@ class _Reseau {
   AsyncValue<LivreLu> lire(String nom) =>
       etats[nom] ??= const AsyncLoading<LivreLu>();
 
-  void demander(String nom) => etats[nom] = const AsyncLoading<LivreLu>();
+  /// Seulement un fichier qui n'est pas arrive : ni un deja lu, ni un en route.
+  void demander(String nom) {
+    expect(etats[nom], isA<AsyncError<LivreLu>>(), reason: nom);
+    etats[nom] = const AsyncLoading<LivreLu>();
+  }
 
   void arriver(String nom) => etats[nom] = AsyncData<LivreLu>(_site(nom));
 
@@ -94,6 +98,83 @@ class _Verite {
 
 void main() {
   setUpAll(servirLeTexteDuCoran);
+
+  test(
+    'une place dont la partie n est pas ouverte : le livre s ouvre au debut, '
+    'et ne l efface pas',
+    () {
+      final ReglageLivre enfants = _tailles.first;
+      final _Reseau reseau = _Reseau()..arriver('coran-enfants');
+      final EndroitDuLecteur ici = EndroitDuLecteur(
+        livre: LivreClasse.coran,
+        reglage: enfants,
+        fichier: reseau.lire,
+        redemander: reseau.demander,
+        place: const PlaceLivre(
+          partie: PartieLivre.lettres,
+          pages: 'lettres-enfants',
+          page: 12,
+          lieu: LieuLivre(3, 1, 4),
+        ),
+      )..choisir(enfants);
+      expect(ici.page, 1);
+      expect(ici.place, isNull);
+      ici.aller(2, dans: enfants);
+      expect(ici.place!.page, 2);
+    },
+  );
+
+  test('le reseau revient : la page d ou l on vient se redemande aussi, et la '
+      'ligne est exacte', () {
+    const LivreClasse livre = LivreClasse.coran;
+    final ReglageLivre enfants = _tailles.first, adultes = _tailles.last;
+    final _Reseau reseau = _Reseau()
+      ..manquer('coran-enfants')
+      ..manquer('coran-adultes');
+    final EndroitDuLecteur ici = EndroitDuLecteur(
+      livre: livre,
+      reglage: enfants,
+      fichier: reseau.lire,
+      redemander: reseau.demander,
+    );
+    expect(ici.aller(61, dans: enfants), isTrue);
+    ici.choisir(adultes);
+    expect(
+      reseau.enRoute,
+      unorderedEquals(<String>['coran-enfants', 'coran-adultes']),
+    );
+    reseau.arriver('coran-adultes');
+    ici.avancer();
+    expect(ici.page, isNull, reason: 'sa ligne n est pas encore lue');
+    reseau.arriver('coran-enfants');
+    ici.avancer();
+    expect(ici.page, _Verite(livre, 61, enfants).dansTaille(adultes));
+    expect(ici.place, isNotNull);
+  });
+
+  test('la ligne ne se saura jamais : une page proche, qui ne se garde que '
+      'quand la personne la choisit', () {
+    final ReglageLivre enfants = _tailles.first, adultes = _tailles.last;
+    final _Reseau reseau = _Reseau()..arriver('coran-adultes');
+    final EndroitDuLecteur ici = EndroitDuLecteur(
+      livre: LivreClasse.coran,
+      reglage: enfants,
+      fichier: reseau.lire,
+      redemander: reseau.demander,
+    );
+    ici
+      ..aller(61, dans: enfants)
+      ..choisir(adultes);
+    reseau.manquer('coran-enfants');
+    ici.avancer();
+    final int page = ici.page!;
+    expect(page, greaterThan(1));
+    expect(ici.place, isNull);
+    // « Aller a », la lecon de cette page meme.
+    expect(ici.aller(page, dans: adultes), isTrue);
+    expect(ici.page, page);
+    expect(ici.place!.page, page);
+  });
 
   for (final LivreClasse livre in <LivreClasse>[
     LivreClasse.coran,
@@ -260,6 +341,8 @@ void main() {
             if (suivante == null) continue;
             suite.add('tourner a $suivante (${dans.garde})');
             expect(ici.aller(suivante, dans: dans), isTrue);
+            // Le feuilletage le redit en arrivant : elle y est deja.
+            expect(ici.aller(suivante, dans: dans), isFalse);
             vrai = _Verite(livre, suivante, dans);
             remis = ligneGardee = approche = false;
           } else if (geste == 8) {
