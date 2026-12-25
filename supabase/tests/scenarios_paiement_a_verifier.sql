@@ -205,7 +205,8 @@ SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(8)) = 'a_payer' AND priv
   '6 : pas « en retard » pendant la verification');
 INSERT INTO public.relances_paiement (facture_id, profile_id, action, jours_avant, jour)
 SELECT id, profile_id, 'relance', 0, mois FROM public.factures_mensuelles WHERE profile_id IN (essai.eleve(8), essai.eleve(9)) AND mois = essai.mois()
-ON CONFLICT DO NOTHING;
+-- La demande de payer ci-dessus a deja ecrit un rappel date du jour : il est mis au 1er du mois, sinon, des le 26, la coupure n'est plus due le 28.
+ON CONFLICT (facture_id, jours_avant) WHERE action = 'relance' DO UPDATE SET jour = excluded.jour;
 CREATE FUNCTION pg_temp.coupe(p int) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN
   PERFORM private.fac_traiter_relances((essai.mois() + interval '27 days')::date);
