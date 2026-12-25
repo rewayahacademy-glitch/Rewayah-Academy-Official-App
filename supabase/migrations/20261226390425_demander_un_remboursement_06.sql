@@ -73,6 +73,7 @@ BEGIN
     v_r := public.enregistrer_depart(d.profile_id, d.fin_le + 1, 'depart_famille', 'Arrêt demandé par la famille.',
                                      pg_catalog.md5(p_id::text || 'depart')::uuid);
   END IF;
+  PERFORM private.remb_dernier_soir(d.profile_id);
   IF NOT coalesce((v_r ->> 'ok')::boolean, false) THEN
     RAISE EXCEPTION 'sortie_impossible' USING ERRCODE = 'RB011', DETAIL = v_r ->> 'code';
   END IF;
@@ -241,7 +242,7 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION public.remboursement_demande_decider(uuid, text, bigint, boolean, text, text, uuid) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '9d234c380af20e36825297b020a4cee9' THEN RAISE EXCEPTION 'morceau 6 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '54854806c8149a4825edd6d289322555' THEN RAISE EXCEPTION 'morceau 6 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_lier()') IS NULL THEN
   RAISE EXCEPTION 'morceau 6 : le morceau 5 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)') IS NOT NULL THEN

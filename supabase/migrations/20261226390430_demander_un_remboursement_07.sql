@@ -1,5 +1,17 @@
 DO $m$ DECLARE t text := $charge$SET LOCAL lock_timeout = '5s';
 
+-- Un depart sort l'eleve de ses cours a venir des que son jour commence a Riyad. S'il est encore la veille chez lui, ses
+-- cours de ce soir-la lui sont dus : la sortie qui vient d'avoir lieu (le meme instant) les lui laisse. Rien d'autre.
+CREATE OR REPLACE FUNCTION private.remb_dernier_soir(p_eleve uuid) RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
+  UPDATE public.session_participants sp SET deleted_at = NULL
+    FROM public.sessions s, public.eleve_departs d, public.profiles p, public.households h
+   WHERE sp.profile_id = p_eleve AND sp.deleted_at = pg_catalog.now() AND s.id = sp.session_id AND s.deleted_at IS NULL
+     AND s.started_at > pg_catalog.now() AND d.eleve_id = p_eleve AND d.annule_le IS NULL AND d.reinscrit_le IS NULL
+     AND p.id = p_eleve AND h.id = p.household_id AND (s.started_at AT TIME ZONE h.timezone)::date < d.date_effet;
+$f$;
+REVOKE ALL ON FUNCTION private.remb_dernier_soir(uuid) FROM public, anon, authenticated, service_role;
+
 -- La direction rend d'elle-meme, avec une raison gardee.
 CREATE OR REPLACE FUNCTION public.remboursement_rendre(p_paiement bigint, p_montant bigint, p_raison text, p_mot text,
   p_reste_en_classe boolean, p_reference text, p_cle uuid) RETURNS jsonb
@@ -193,7 +205,7 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_sur_retrait() FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'abcd0ee37e62af14ce36048e66039bba' THEN RAISE EXCEPTION 'morceau 7 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'a258f8537b8b0a95eb74d49b5f088d67' THEN RAISE EXCEPTION 'morceau 7 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)') IS NULL THEN
   RAISE EXCEPTION 'morceau 7 : le morceau 6 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_sur_retrait()') IS NOT NULL THEN

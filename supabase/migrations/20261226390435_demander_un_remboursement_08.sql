@@ -148,6 +148,7 @@ SELECT pg_temp.remplacer('private.ge_departs_echus()',
 $a$      PERFORM private.ge_sortir_de_classe(v_d.eleve_id, v_d.motif, v_d.enregistre_par);
 $a$,
 $b$      PERFORM private.ge_sortir_de_classe(v_d.eleve_id, v_d.motif, v_d.enregistre_par);
+      PERFORM private.remb_dernier_soir(v_d.eleve_id);
       PERFORM private.remb_depart(v_d.eleve_id);  -- S2b
 $b$);
 
@@ -254,7 +255,7 @@ BEGIN
   END IF;
 END
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '0a38b7c48b561e9881730ab23b3a12a0' THEN RAISE EXCEPTION 'morceau 8 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '7f5d50504483837a6960a2a5fc569e17' THEN RAISE EXCEPTION 'morceau 8 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_sur_retrait()') IS NULL THEN
   RAISE EXCEPTION 'morceau 8 : le morceau 7 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_paiements_eleve(uuid,boolean)') IS NOT NULL THEN

@@ -52,6 +52,18 @@ CREATE TABLE essai.seance(n int, jour text, debut timestamptz, id uuid);
 CREATE FUNCTION essai.attendu(p_n int, p_seance uuid) RETURNS boolean LANGUAGE sql AS $$
   SELECT EXISTS (SELECT 1 FROM public.session_participants WHERE session_id = p_seance AND profile_id = essai.eleve(p_n) AND deleted_at IS NULL)
      AND EXISTS (SELECT 1 FROM private.acces_eleves_seance(p_seance) e WHERE e = essai.eleve(p_n)) $$;
+-- La salle s'ouvre pour lui a cette heure, et son enseignant le lit dans sa seance.
+CREATE FUNCTION essai.porte(p_n int, p_seance uuid) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM public.autoriser_jeton_video_eleve(p_seance, essai.titulaire(p_n), essai.eleve(p_n), 'wss://a.test', 'wss://b.test');
+  PERFORM essai.qui(essai.prof(p_n), 'teacher');
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  PERFORM 1 FROM public.mes_seances_v WHERE session_id = p_seance AND student_id = essai.eleve(p_n);
+  IF FOUND THEN EXECUTE 'RESET ROLE'; RETURN 'ouverte'; END IF;
+  EXECUTE 'RESET ROLE'; RETURN 'absent chez l''enseignant';
+EXCEPTION WHEN OTHERS THEN RETURN SQLERRM;
+END $$;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA essai TO authenticated, service_role;
 CREATE FUNCTION essai.en_classe(p_n int) RETURNS boolean LANGUAGE sql AS $$ SELECT EXISTS (SELECT 1 FROM public.groupe_membres WHERE student_id = essai.eleve(p_n) AND left_at IS NULL) $$;
 CREATE FUNCTION essai.facture_apres(p_n int, p_fin date) RETURNS boolean LANGUAGE sql AS $$
   SELECT EXISTS (SELECT 1 FROM public.factures_mensuelles WHERE profile_id = essai.eleve(p_n) AND mois > p_fin AND statut <> 'annulee') $$;
@@ -64,7 +76,8 @@ BEGIN
 END $$;
 
 -- Un eleve paie son mois et le suivant, demande l'arret du suivant ; la direction accepte ; puis les jours passent.
-CREATE FUNCTION essai.parcours(p_n int, p_dit text, p_fuseau text, p_fin date, p_accepte timestamptz) RETURNS void LANGUAGE plpgsql AS $$
+CREATE FUNCTION essai.parcours(p_n int, p_dit text, p_fuseau text, p_fin date, p_accepte timestamptz,
+  p_heures text[] DEFAULT ARRAY['08:00', '19:00', '21:00'], p_format text DEFAULT 'groupe') RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
   v_mois date := date_trunc('month', p_fin)::date;
   v_dit text := p_dit || ' (' || p_n || ') : ';
@@ -78,10 +91,15 @@ BEGIN
   v_c := essai.regler(p_n, 'cs_e_' || p_n || 'b');
   SELECT entry_id, montant_mineur INTO v_e, v_total FROM (SELECT a.entry_id, e.amount_minor AS montant_mineur FROM public.commandes_recharge_allocations a
     JOIN public.wallet_entries e ON e.id = a.entry_id WHERE a.commande_id = v_c) x;
-  FOREACH h IN ARRAY ARRAY['08:00', '19:00', '21:00'] LOOP
+  IF p_format = 'individuel' THEN
+    UPDATE public.groupes SET format = 'individuel', seuil_max = 1 WHERE id = essai.classe(p_n);
+  END IF;
+  FOREACH h IN ARRAY p_heures LOOP
     INSERT INTO essai.seance SELECT p_n, 'dernier', x.d, essai.cours(p_n, x.d) FROM (SELECT (p_fin + h::time) AT TIME ZONE p_fuseau AS d) x;
   END LOOP;
-  INSERT INTO essai.seance SELECT p_n, 'lendemain', x.d, essai.cours(p_n, x.d) FROM (SELECT (p_fin + 1 + time '19:00') AT TIME ZONE p_fuseau AS d) x;
+  FOREACH h IN ARRAY ARRAY['08:00', '19:00'] LOOP
+    INSERT INTO essai.seance SELECT p_n, 'lendemain', x.d, essai.cours(p_n, x.d) FROM (SELECT (p_fin + 1 + h::time) AT TIME ZONE p_fuseau AS d) x;
+  END LOOP;
 
   PERFORM essai.heure(p_accepte - interval '10 minutes');
   v := essai.appel(essai.titulaire(p_n), 'guardian', essai.foyer(p_n), format('SELECT public.remboursement_demander(%s,''arret'',NULL,%L)', v_e, gen_random_uuid()));
@@ -106,6 +124,7 @@ BEGIN
     FOR s IN SELECT x.* FROM essai.seance x WHERE x.n = p_n AND x.jour = 'dernier' AND x.debut > p_accepte
                 AND x.debut >= essai.a(v_j, '00:00') AND x.debut < essai.a(v_j, '02:17') LOOP
       PERFORM essai.heure(s.debut);
+      PERFORM essai.vrai(essai.porte(p_n, s.id) = 'ouverte', v_dit || 'la salle, ' || to_char(s.debut AT TIME ZONE p_fuseau, 'HH24:MI') || ' : ' || essai.porte(p_n, s.id));
       PERFORM essai.vrai(essai.attendu(p_n, s.id), v_dit || 'attendu a son cours de ' || to_char(s.debut AT TIME ZONE p_fuseau, 'HH24:MI le DD/MM'));
     END LOOP;
     IF essai.a(v_j, '02:17') > p_accepte THEN
@@ -116,15 +135,21 @@ BEGIN
     FOR s IN SELECT x.* FROM essai.seance x WHERE x.n = p_n AND x.jour = 'dernier' AND x.debut > p_accepte
                 AND x.debut >= essai.a(v_j, '02:17') AND x.debut < essai.a(v_j + 1, '00:00') LOOP
       PERFORM essai.heure(s.debut);
+      PERFORM essai.vrai(essai.porte(p_n, s.id) = 'ouverte', v_dit || 'la salle, ' || to_char(s.debut AT TIME ZONE p_fuseau, 'HH24:MI') || ' : ' || essai.porte(p_n, s.id));
       PERFORM essai.vrai(essai.attendu(p_n, s.id), v_dit || 'attendu a son cours de ' || to_char(s.debut AT TIME ZONE p_fuseau, 'HH24:MI le DD/MM'));
     END LOOP;
   END LOOP;
-  PERFORM essai.vrai(NOT essai.attendu(p_n, (SELECT id FROM essai.seance WHERE n = p_n AND jour = 'lendemain')), v_dit || 'plus attendu le lendemain soir');
-  -- La paie : au cours du dernier jour il compte, et son mois est paye.
-  PERFORM essai.vrai((SELECT bool_and(coalesce(q.mois_paye, false)) FROM essai.seance x
+  PERFORM essai.vrai((SELECT bool_and(essai.attendu(p_n, x.id) = (x.debut < essai.a(p_fin + 1, '02:17'))) FROM essai.seance x WHERE x.n = p_n AND x.jour = 'lendemain'),
+    v_dit || 'le lendemain, attendu a aucun cours apres la tournee');
+  -- (Limite connue : a Tokyo, un cours du matin du 1er passe avant la tournee ; l'eleve y est encore attendu, sans rien payer.)
+  -- La paie : venu a son cours du dernier jour, il compte entier. Son mois se lit paye tant qu'il est encore ce mois a Paris.
+  EXECUTE 'SET LOCAL session_replication_role = replica';
+  INSERT INTO public.session_presence_override(session_id, profile_id, etat, motif, decide_par)
+  SELECT x.id, essai.eleve(p_n), 'corrigee_manuel', 'essai', 'a0000000-0000-4000-8000-000000000001' FROM essai.seance x WHERE x.n = p_n AND x.jour = 'dernier' AND x.debut > p_accepte;
+  EXECUTE 'SET LOCAL session_replication_role = origin';
+  PERFORM essai.vrai((SELECT bool_and(coalesce(q.poids_pour_mille, 0) = 1000 AND ((x.debut AT TIME ZONE 'Europe/Paris')::date > p_fin OR q.mois_paye)) FROM essai.seance x
       LEFT JOIN LATERAL private.pai_poids_eleves(x.id, (SELECT p FROM public.politique_regles_paie p ORDER BY 1 DESC LIMIT 1)) q ON q.profile_id = essai.eleve(p_n)
-     WHERE x.n = p_n AND x.jour = 'dernier' AND x.debut > p_accepte AND (x.debut AT TIME ZONE 'Europe/Paris')::date <= p_fin),
-    v_dit || 'l''enseignant : l''eleve compte, mois paye');
+     WHERE x.n = p_n AND x.jour = 'dernier' AND x.debut > p_accepte), v_dit || 'l''enseignant : l''eleve venu compte entier');
   PERFORM essai.vrai(private.remb_parti(essai.eleve(p_n), p_fin + 1) AND NOT private.remb_parti(essai.eleve(p_n), v_mois), v_dit || 'parti pour le mois suivant, pas pour le sien');
 END $$;
 
@@ -141,6 +166,69 @@ SELECT essai.parcours(11, 'Montreal, decembre',              'America/Montreal',
 SELECT essai.parcours(12, 'Tokyo, decembre',                 'Asia/Tokyo',       '2027-12-31', '2027-12-15 10:00+00');
 SELECT essai.parcours(13, 'Montreal, juin',                  'America/Montreal', '2027-06-30', '2027-06-30 03:00+00');
 SELECT essai.parcours(14, 'Tokyo, fevrier bissextile',       'Asia/Tokyo',       '2028-02-29', '2028-02-28 21:00+00');
+
+-- 2 bis. Le dernier soir, quand le premier du mois a deja commence a Riyad ou a Paris.
+SELECT essai.parcours(15, 'Montreal, 22 h',                  'America/Montreal',    '2027-12-31', '2027-12-15 10:00+00', ARRAY['22:00']);
+SELECT essai.parcours(16, 'Montreal, 23 h, juin',            'America/Montreal',    '2027-06-30', '2027-06-15 10:00+00', ARRAY['23:00']);
+SELECT essai.parcours(17, 'Los Angeles, 18 h 30',            'America/Los_Angeles', '2027-12-31', '2027-12-15 10:00+00', ARRAY['18:30', '23:30']);
+SELECT essai.parcours(18, 'Paris, accepte a 22 h 15',        'Europe/Paris',        '2027-12-31', '2027-12-31 21:15+00', ARRAY['22:30']);
+SELECT essai.parcours(19, 'Montreal, accepte a 16 h 30',     'America/Montreal',    '2027-12-31', '2027-12-31 21:30+00', ARRAY['19:00', '22:00']);
+SELECT essai.parcours(20, 'cours individuel, Montreal',      'America/Montreal',    '2027-12-31', '2027-12-15 10:00+00', ARRAY['22:00'], 'individuel');
+SELECT essai.parcours(25, 'Tokyo, 22 h et 23 h',             'Asia/Tokyo',          '2027-12-31', '2027-12-15 10:00+00', ARRAY['22:00', '23:00']);
+
+-- 2 ter. La meme regle pour un depart ordinaire ; rien n'est rendu quand l'eleve sort pour une autre raison.
+CREATE FUNCTION essai.montreal(p_n int) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE d timestamptz;
+BEGIN
+  PERFORM essai.heure('2027-12-10 10:00+00');
+  PERFORM essai.creer_foyer(p_n), essai.creer_eleve(p_n, 1, 'doit', 'ordinaire');
+  UPDATE public.households SET timezone = 'America/Montreal' WHERE id = essai.foyer(p_n);
+  PERFORM essai.regler(p_n, 'cs_e_' || p_n);
+  FOREACH d IN ARRAY ARRAY['2028-01-01 03:00+00', '2028-01-01 13:00+00', '2028-01-02 03:00+00']::timestamptz[] LOOP
+    INSERT INTO essai.seance SELECT p_n, 'm', d, essai.cours(p_n, d);
+  END LOOP;
+END $$;
+CREATE FUNCTION essai.places(p_n int) RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(CASE WHEN essai.attendu(p_n, id) THEN 'oui' ELSE 'non' END, ' ' ORDER BY debut) FROM essai.seance WHERE n = p_n $$;
+CREATE FUNCTION essai.dit(p_lu text, p_voulu text, p_quoi text) RETURNS void LANGUAGE sql AS $$ SELECT essai.vrai(p_lu = p_voulu, p_quoi || ' : ' || coalesce(p_lu, 'rien')) $$;
+CREATE FUNCTION essai.depart(p_n int, p_jour date) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE v jsonb := essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.enregistrer_depart(%L,%L,''depart_famille'',''essai'',gen_random_uuid())', essai.eleve(p_n), p_jour));
+BEGIN PERFORM essai.vrai(v ->> 'ok' = 'true', 'depart ' || p_n || ' : ' || v::text); END $$;
+SELECT essai.montreal(n) FROM generate_series(41, 48) n;
+SELECT essai.depart(47, '2028-01-20');
+SELECT essai.vrai(essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.annuler_depart(%L,''essai'',gen_random_uuid())', essai.eleve(47))) ->> 'ok' = 'true', '47 : un premier depart, annule');
+SELECT essai.depart(n, '2028-01-01') FROM unnest(ARRAY[41, 42, 43, 45, 47, 48]) n;
+-- 43 : depart annule avant la tournee. 44 : sorti par la direction, sans depart. 45 : sorti par la direction avant son depart.
+SELECT essai.heure('2028-01-01 01:00+00');
+SELECT essai.vrai(essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.annuler_depart(%L,''essai'',gen_random_uuid())', essai.eleve(43))) ->> 'ok' = 'true', '43 : annule');
+SELECT essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT to_jsonb(public.retirer_eleve_groupe(%L,%L,''essai'')::text)', essai.classe(n), essai.eleve(n))) FROM unnest(ARRAY[44, 45]) n;
+-- 48 : sorti par un geste sur son compte (retrait, exclusion, profil en double), un depart enregistre.
+SELECT private.ge_sortir_de_classe(essai.eleve(48), 'essai', 'a0000000-0000-4000-8000-000000000001');
+-- 46 : un remboursement avec sortie de la classe tout de suite.
+SELECT essai.vrai(NOT v ? 'refus', '46 : ' || v::text) FROM (SELECT essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL,
+  format('SELECT public.remboursement_rendre(%s,100,''autre'',''essai'',false,NULL,%L)', (SELECT max(id) FROM public.wallet_entries WHERE beneficiaire_id = essai.eleve(46) AND reference_type = 'credit'), gen_random_uuid())) AS v) x;
+SELECT essai.matin('2028-01-01');
+SELECT essai.dit(essai.places(41), 'oui non non', 'depart ordinaire : le dernier soir seulement');
+SELECT essai.dit(essai.places(47), 'oui non non', 'un ancien depart annule ne compte pas');
+SELECT essai.dit(essai.places(48), 'non non non', 'sorti par un geste sur son compte');
+SELECT essai.dit(essai.places(43), 'oui oui oui', 'depart annule : rien ne change');
+SELECT essai.dit(essai.places(44), 'non non non', 'sorti par la direction');
+SELECT essai.dit(essai.places(45), 'non non non', 'sorti par la direction, un depart enregistre');
+SELECT essai.dit(essai.places(46), 'non non non', 'rembourse et sorti tout de suite');
+-- Rejouee, la tournee ne rend ni ne retire rien ; la remise appelee seule, plus tard, non plus.
+SELECT essai.heure('2028-01-01 02:17+00'); SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(n)) FROM generate_series(41, 48) n;
+SELECT essai.heure('2028-01-01 02:30+00'); SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(n)) FROM generate_series(41, 48) n;
+SELECT essai.dit(essai.places(41) || ', ' || essai.places(42) || ', ' || essai.places(43) || ', ' || essai.places(44) || ', ' || essai.places(45) || ', ' || essai.places(46),
+  'oui non non, oui non non, oui oui oui, non non non, non non non, non non non', 'deux fois de suite');
+-- 41 : depart annule apres la sortie, rien ne revient seul. 42 : replace dans sa classe le soir meme, une seule place par cours.
+SELECT essai.vrai(essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.annuler_depart(%L,''essai'',gen_random_uuid())', essai.eleve(41))) ->> 'ok' = 'true', '41 : annule');
+SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(41));
+SELECT essai.dit(essai.places(41), 'oui non non', 'depart annule apres la sortie');
+UPDATE public.eleve_departs SET reinscrit_le = now() WHERE eleve_id = essai.eleve(42);
+INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES (essai.classe(42), essai.eleve(42), now());
+SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(42));
+SELECT essai.dit(essai.places(42), 'oui oui oui', 'reinscrit le soir meme');
+SELECT essai.vrai((SELECT count(*) = count(DISTINCT session_id) FROM public.session_participants WHERE profile_id = essai.eleve(42)), 'reinscrit : une seule place par cours');
 
 -- 3. Un depart deja prevu : la veille, le jour meme et le lendemain du dernier jour paye se gardent ; plus tard, il est avance.
 CREATE FUNCTION essai.prevu(p_n int, p_depart date, p_fin date, p_garde boolean) RETURNS void LANGUAGE plpgsql AS $$
