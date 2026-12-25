@@ -1057,6 +1057,43 @@ void main() {
           avant: (ServeurDirection s) => s.paiements = <Object?>[],
         );
         rendre('49_hors_ligne', horsLigne: true);
+        // La base d'avant : la somme que le serveur propose, sans raison.
+        void avant(ServeurDirection s, {int rendu = 0}) => s
+          ..baseDAvant = true
+          ..paiementsDAvant = <Object?>[paiementDAvant(rendu: rendu)];
+        rendre('57_avant_rembourser', avant: avant);
+        rendre(
+          '58_avant_non_confirme',
+          avant: (ServeurDirection s) {
+            avant(s);
+            s.suites = <EnvoiServeur>[EnvoiServeur.refuse];
+          },
+          gestes: (WidgetTester tester) async {
+            await _toucher(
+              tester,
+              find.byKey(FeuilleRemboursement.cleConfirmer),
+            );
+            await _toucher(tester, find.text(t.admin.finance.pai.rembOui));
+          },
+        );
+        rendre(
+          '59_avant_rien',
+          avant: (ServeurDirection s) => avant(s, rendu: 5500),
+        );
+        // La banque retient l'argent : rien a rendre avant sa reponse.
+        rendre(
+          '60_contestee',
+          avant: (ServeurDirection s) => s
+            ..paiements = <Object?>[
+              paiementListe(
+                detail: <String, dynamic>{
+                  'deja_rendu_mineur': 5500,
+                  'reste_mineur': 0,
+                },
+              ),
+            ]
+            ..prevision = previsionDirection('direction_contestee'),
+        );
         page(
           '50_a_valider_vide',
           () => ServeurDirection(demandes: <Map<String, dynamic>>[]),
