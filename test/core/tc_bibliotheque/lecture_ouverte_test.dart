@@ -34,6 +34,7 @@ import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dar
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
+import 'package:rewayah_academy/features/tc_mushaf/sous_titre_lecture.dart';
 
 import '../../capture/outil_capture.dart' show fixerVueCapture, hoteCapture;
 import '../../support/faux_ma_lecture.dart';
@@ -257,10 +258,10 @@ Future<void> _fermer(WidgetTester tester) async {
   await _laisser(tester, Duration.zero);
 }
 
-final Finder _suivante = find.byKey(const ValueKey<String>('nav-suivant'));
-
 Future<void> _tourner(WidgetTester tester) async {
-  await tester.tap(_suivante);
+  await tester.tap(
+    find.bySemanticsLabel(t.eleve.coran.pageSuivante).hitTestable().first,
+  );
   await _laisser(tester, Duration.zero);
 }
 
@@ -273,6 +274,10 @@ Future<void> _repondre(WidgetTester tester) async {
   attente.complete();
   await _laisser(tester, Duration.zero);
 }
+
+/// Le parent lit de nouveau pour lui-meme.
+void choisirPourSoi(WidgetTester tester) =>
+    _conteneur(tester).read(selectionEleveProvider.notifier).effacer();
 
 Finder _revenir(int page) =>
     find.text(t.salle.coranEleve.revenirPage(page: page)).hitTestable();
@@ -865,6 +870,44 @@ void main() {
           expect((gardee(), gardee('moi', _aicha)), (2, 5));
           expect(tester.takeException(), isNull);
         });
+
+        // Pilote, 25/12/2026 : « le meme « Avec … » dans l'en-tete du Coran, au
+        // meme endroit et avec le meme composant que dans le livre ».
+        for (final Size ecran in const <Size>[
+          Size(390, 844),
+          Size(740, 360),
+          Size(768, 1024),
+          Size(1280, 800),
+        ]) {
+          testWidgets('${ecran.width.toInt()} : l en-tete dit avec qui on lit, '
+              'des que le compte la nomme', (WidgetTester tester) async {
+            final Finder avec = find
+                .textContaining(t.eleve.accueil.avec(prenom: 'Aïcha'))
+                .hitTestable();
+            foyer(3);
+            _faireAttendre();
+            await _lancer(tester, l, avec: _aicha, ecran: ecran);
+            await _ouvrir(tester, _tard);
+            expect(avec, findsNothing);
+            await _repondre(tester);
+            expect(avec, findsOneWidget);
+            expect(
+              find.ancestor(
+                of: avec,
+                matching: find.byType(SousTitreDeLecture),
+              ),
+              findsOneWidget,
+            );
+            await _fermer(tester);
+
+            // Pour elle-meme, personne d'autre n'est nomme.
+            choisirPourSoi(tester);
+            await _ouvrir(tester);
+            expect(avec, findsNothing);
+            await _fermer(tester);
+            expect(tester.takeException(), isNull);
+          });
+        }
 
         testWidgets('tant que le compte ne l a pas nommee, rien ne s ecrit : '
             'ni sa place a elle, ni celle du parent', (

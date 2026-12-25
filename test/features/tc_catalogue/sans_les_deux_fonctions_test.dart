@@ -400,7 +400,6 @@ void main() {
         ),
       );
       await _laisser(tester);
-      await _laisser(tester);
     }
 
     testWidgets(
@@ -432,40 +431,51 @@ void main() {
       },
     );
 
-    testWidgets('$nom : une place du compte, que l application ne peut pas '
-        'encore lire, n est ni effacee ni oubliee par qui regarde', (
-      WidgetTester tester,
-    ) async {
-      final VersetCorpus la = _corpus.page(5).versets.first;
-      final _Base base = _Base(
-        compte: FauxMaLecture(
-          moi: LectureDe(
-            places: placesDe(<PlaceLecture>[
-              PlaceLecture(
-                ressource: document,
-                le: DateTime.now().toUtc().subtract(const Duration(days: 3)),
-                endroit: document == _priere ? _endroit(5) : null,
-                sourate: document == _priere ? null : la.sourate,
-                verset: document == _priere ? null : la.numero,
-                page: document == _priere ? null : 5,
-              ),
-            ]),
+    // Trois eleves ont deja une page du Coran sur leur compte (lu en production
+    // le 25/12/2026).
+    for (final bool tournee in <bool>[false, true])
+      testWidgets('$nom : une place du compte, que l application ne peut pas '
+          'encore lire, n est ni effacee ni oubliee, '
+          '${tournee ? 'meme une page tournee ici' : 'par qui regarde'}', (
+        WidgetTester tester,
+      ) async {
+        final VersetCorpus la = _corpus.page(5).versets.first;
+        final _Base base = _Base(
+          compte: FauxMaLecture(
+            moi: LectureDe(
+              places: placesDe(<PlaceLecture>[
+                PlaceLecture(
+                  ressource: document,
+                  le: DateTime.now().toUtc().subtract(const Duration(days: 3)),
+                  endroit: document == _priere ? _endroit(5) : null,
+                  sourate: document == _priere ? null : la.sourate,
+                  verset: document == _priere ? null : la.numero,
+                  page: document == _priere ? null : 5,
+                ),
+              ]),
+            ),
           ),
-        ),
-      );
-      final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
-      await ouvrir(tester, base, appareil);
-      await _laisser(tester, _lire);
-      expect(montree(tester), 1);
-      _sansErreur(tester);
-      base.installees = true;
-      await ouvrir(tester, base, appareil);
-      expect(montree(tester), 5);
-      expect(_gardee(base.compte, document), 5);
-      _sansErreur(tester);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 1));
-    });
+        );
+        final StockagePreferencesMemoire appareil =
+            StockagePreferencesMemoire();
+        await ouvrir(tester, base, appareil);
+        await _laisser(tester, _lire);
+        expect(montree(tester), 1);
+        if (tournee) await _tourner(tester);
+        _sansErreur(tester);
+        base.installees = true;
+        await ouvrir(tester, base, appareil);
+        expect(montree(tester), tournee ? 2 : 5);
+        expect(
+          find.text(t.salle.coranEleve.revenirPage(page: 5)).hitTestable(),
+          tournee ? findsOneWidget : findsNothing,
+        );
+        await _laisser(tester, _lire);
+        expect(_gardee(base.compte, document), 5);
+        _sansErreur(tester);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+      });
   }
 
   // Les deux ecrans de l'enseignant qui disent la page de l'eleve.

@@ -198,17 +198,22 @@ class _CoranDuCarnet implements LectureCoran {
     if (lue == null) _rang++;
     final int rang = _rang;
     _cherchees++;
+    PlaceLecture? cherchee;
     final Future<PositionLecture?> trouvee = _lecture.surAppareil.then(
-      (_) => _navigation._enPosition(lue ?? _lecture.place),
+      (_) => _navigation._enPosition(cherchee = lue ?? _lecture.place),
     );
     _recherches = _recherches.then((_) async {
       final PositionLecture? place = await trouvee;
       final bool proposee = lue != null || _tourneeSansVoir;
       if (--_cherchees == 0) _tourneeSansVoir = false;
       if (place == null || lue == null && rang < _rang) return;
+      _lecture.montree(cherchee!);
       (proposee ? _proposer : _asseoir)?.call(place);
     });
   }
+
+  @override
+  String? get enfant => _lecture.enfant;
 
   @override
   Future<PositionLecture?> get place async {

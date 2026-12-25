@@ -54,6 +54,9 @@ class _NavigationMemoire implements PortNavigationCoran {
 /// Rien de commence ; chaque page gardee est notee.
 class _LectureMemoire implements LectureCoran {
   @override
+  String? get enfant => null;
+
+  @override
   Future<PositionLecture?> get place async => null;
 
   @override

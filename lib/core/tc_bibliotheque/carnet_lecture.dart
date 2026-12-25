@@ -156,8 +156,7 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
   /// [LectureOuverte].
   ///
   /// [asseoir] : on en sait plus, et rien n'est tourne ; l'ecran va ou en est la
-  /// personne. [proposer] : une page est deja tournee, celle-ci a ete lue
-  /// ailleurs.
+  /// personne. [proposer] : il reste a sa page, et celle-ci a ete lue ailleurs.
   LectureOuverte ouvrir(
     String ressource, {
     void Function()? asseoir,
@@ -651,6 +650,11 @@ class LectureOuverte {
       place == null ? AppDelais.placeDuCompte : AppDelais.placeDejaSue,
       onTimeout: () {},
     );
+  }
+
+  /// L'ecran vient de lui montrer [place], que l'appareil savait deja du compte.
+  void montree(PlaceLecture place) {
+    if (!place.aEnvoyer) _montree = place.le;
   }
 
   /// La personne vient de tourner, ou de choisir, une page. [sansVoir] : l'ecran

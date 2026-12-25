@@ -170,6 +170,11 @@ void main() {
   });
 
   const PositionLecture page3 = PositionLecture(page: 3, sourate: 2, verset: 6);
+  const PositionLecture page5 = PositionLecture(
+    page: 5,
+    sourate: 2,
+    verset: 25,
+  );
 
   group('position personnelle', () {
     test('elle est lue dans le carnet de la personne', () async {
@@ -290,16 +295,43 @@ void main() {
       await pumpEventQueue();
       expect((await lecture.place)!.page, 3, reason: 'elle est restee ici');
       expect(compte.envois, isEmpty);
-      const PositionLecture page5 = PositionLecture(
-        page: 5,
-        sourate: 2,
-        verset: 25,
-      );
       lecture
         ..tourner()
         ..fermer((position: page5, origine: OrigineNavigation.personnelle));
       await pumpEventQueue();
       expect(compte.moi.places[ressourceCoran]!.page, 5);
+    });
+
+    test('proposee une fois, le compte la redit : elle ne se propose pas de '
+        'nouveau, et la page tournee en la connaissant part', () async {
+      lue(
+        PlaceLecture(
+          ressource: ressourceCoran,
+          le: DateTime.utc(2026, 12, 24, 18),
+          sourate: 2,
+          verset: 17,
+        ),
+      );
+      final List<String> dits = <String>[];
+      final NavigationCoran bibliotheque = navigation();
+      await pumpEventQueue();
+      final Completer<void> reponse = compte.attente = Completer<void>();
+      final LectureCoran lecture = bibliotheque.ouvrir(
+        asseoir: (PositionLecture p) => dits.add('asseoir ${p.page}'),
+        proposer: (PositionLecture p) => dits.add('proposer ${p.page}'),
+      )..tourner();
+      await pumpEventQueue();
+      expect(dits, <String>['proposer 4']);
+      lecture
+        ..garder((position: page3, origine: OrigineNavigation.personnelle))
+        ..tourner()
+        ..garder((position: page5, origine: OrigineNavigation.personnelle));
+      compte.attente = null;
+      reponse.complete();
+      await pumpEventQueue();
+      expect(dits, <String>['proposer 4']);
+      expect(compte.moi.places[ressourceCoran]!.page, 5);
+      lecture.fermer();
     });
 
     test(

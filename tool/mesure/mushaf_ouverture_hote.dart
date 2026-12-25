@@ -62,6 +62,9 @@ class _SansPosition implements PortNavigationCoran {
 /// Rien de commence, et rien ne se garde.
 class _LectureVide implements LectureCoran {
   @override
+  String? get enfant => null;
+
+  @override
   Future<PositionLecture?> get place async => null;
 
   @override
