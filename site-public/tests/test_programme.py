@@ -93,7 +93,7 @@ class PagesDuSite(unittest.TestCase):
                 with self.subTest(langue=langue, nom=nom):
                     self.assertRegex(cours, rf"(?<!\w){nom}(?!\w)")
             # Le texte de remplacement des images compte aussi : on lit la page entiere, balises comprises.
-            autres = r"F[aâ]a?tiha[ht]|Faatiha|An-Naas|Zalzala(?!h)" + ("|An-Nas" if langue == "fr" else "")
+            autres = r"F[aâ]a?tiha[ht]|Faatiha|An-Naas|Zalzala(?!h)" + (r"|An-Nas(?!\w)" if langue == "fr" else "")   # An-Nasr est une autre sourate
             for page in sorted((SORTIE / langue).rglob("*.html")):
                 if "articles" not in page.parts:
                     with self.subTest(page=str(page.relative_to(SORTIE))):

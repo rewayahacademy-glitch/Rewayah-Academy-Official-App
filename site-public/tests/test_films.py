@@ -108,7 +108,9 @@ class Pages(unittest.TestCase):
             self.assertEqual(vus, set(IMAGES), langue)
 
     def test_un_seul_geste_a_la_fois(self) -> None:
-        # Deux ecrans dans une image : l'un apres l'autre, sauf le profil touche et le travail qui change, un seul geste vu a deux endroits.
+        # Deux ecrans dans une image : l'un apres l'autre, sauf le profil touche et la carte qui change (le travail, ou le chemin), un seul geste vu
+        # a deux endroits. Ces deux films viennent de la meme prise : ils durent autant.
+        ensembles = ({"profils", "travail"}, {"profils-maryam", "chemin"})
         tours = {}
         for ident, compositions in B.cadres_mod.SCENES.items():
             for ecran in compositions:
@@ -117,7 +119,11 @@ class Pages(unittest.TestCase):
             par_tour = {t: {n for n, u in noms.items() if u == t} for t in set(noms.values())}
             self.assertEqual(sorted(par_tour), list(range(len(par_tour))), (ident, ecran))
             for ensemble in par_tour.values():
-                self.assertTrue(len(ensemble) == 1 or ensemble == {"profils", "travail"}, (ident, ecran, ensemble))
+                self.assertTrue(len(ensemble) == 1 or ensemble in ensembles, (ident, ecran, ensemble))
+        for a, b in ensembles:
+            for langue in B.LANGUES_APPLICATION:
+                durees = {boites((SITE / "assets" / f"film-{n}-{langue}.mp4").read_bytes(), ("moov", "mvhd"))[0][12:20] for n in (a, b)}
+                self.assertEqual(len(durees), 1, (a, b, langue))
         html = (self.sortie / "fr" / "cours.html").read_text(encoding="utf-8")
         self.assertRegex(html, r'data-film="/fr/assets/film-place-fr"[^>]* data-tour="1"')
 

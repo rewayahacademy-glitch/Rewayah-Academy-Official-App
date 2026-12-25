@@ -10,6 +10,8 @@ import '../../core/calendrier/libelles_calendrier.dart'
     show jourEnMots, moisDepuisCle;
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
+import '../../core/finance/format_montant.dart';
+import '../../core/finance/montant.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
@@ -566,7 +568,11 @@ NotificationContenu contenuNotificationPour(
       gestion ? push1.paiementEchoueDirection : push1.paiementEchoue,
     'versement_coordonnees_a_valider' => push1.coordonneesAValider,
     'versement_coordonnees_validees' => push1.coordonneesValidees,
-    'remboursement_demande' => push1.remboursementDemande,
+    // La direction lit la demande ; celui qui a paye, la decision (`etat`).
+    'remboursement_demande' =>
+      portee == 'foyer' || params['etat'] != null
+          ? _remboursementDecide(params)
+          : push1.remboursementDemande,
     // Un remboursement refuse par Stripe apres son envoi ; la direction lit la
     // cause donnee par Stripe (failure_reason).
     'remboursement_echec' => switch (params['cause']) {
@@ -628,6 +634,27 @@ NotificationContenu contenuNotificationPour(
         ? raisonSeanceAnnuleeDepuis(params, portee: portee)
         : null,
   );
+}
+
+/// La decision de la direction, a celui qui a paye. Ni « votre demande » ni
+/// « vous avez demande » : la direction rend aussi d'elle-meme, et l'avis ne le
+/// dit pas. L'argent n'est pas dit arrive : son chemin se lit sur le paiement.
+String _remboursementDecide(Map<String, dynamic> params) {
+  final e = t.notifications.evenements;
+  return switch ((params['etat'], params['montant_mineur'], params['devise'])) {
+    ('acceptee', final int m, final String devise) when m > 0 =>
+      e.remboursementAccepte(montant: formaterMontant(Montant(m, devise))),
+    ('acceptee', _, _) => e.remboursementAccepteSansMontant,
+    // Le motif suit la decision : dans la cloche, une ligne de texte a part
+    // couperait le titre avant le mot « refuse ».
+    ('refusee', _, _) => switch (_texteParam(params, 'motif')) {
+      final String motif => e.remboursementRefuse(
+        motif: motif.replaceAll(RegExp(r'\s+'), ' '),
+      ),
+      null => e.remboursementRefuseSansMotif,
+    },
+    _ => e.inconnu,
+  };
 }
 
 /// Pourquoi une seance annulee, dans la cloche, avec la phrase des ecrans (H26,

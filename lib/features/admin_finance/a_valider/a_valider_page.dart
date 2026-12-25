@@ -37,6 +37,7 @@ import '../../../core/widgets/pastilles_comptable.dart';
 import '../../../core/widgets/section_header.dart';
 import '../paiements/versements/phrases_versement.dart';
 import '../reserve_delegation/composants_politique.dart' show BlocPolitique;
+import 'decision_remboursement.dart' show CarteDemandeRemboursement;
 import 'decision_validation.dart';
 
 /// Toutes les demandes visibles par la personne connectee, rendues par la
@@ -60,6 +61,7 @@ String libelleNatureValidation(NatureDemandeValidation nature) {
     NatureDemandeValidation.obligationAApprouver => n.obligationAApprouver,
     NatureDemandeValidation.payoutDuComptable => n.payoutDuComptable,
     NatureDemandeValidation.sortieCoffreProtege => n.sortieCoffreProtege,
+    NatureDemandeValidation.remboursement => n.remboursement,
     NatureDemandeValidation.paiementRecu => n.paiementRecu,
     NatureDemandeValidation.versement => n.versement,
   };
@@ -70,6 +72,12 @@ String libelleNatureValidation(NatureDemandeValidation nature) {
 bool estSaPropreDemande(DemandeValidation d) =>
     d.permissions.raisonDe(ActionFinance.approuver) ==
     RaisonBlocage.autoPaiement;
+
+/// Vrai quand la demande attend un geste de la direction : a decider, ou un
+/// remboursement accepte dont l'argent n'est pas encore parti.
+bool attendLaDirection(DemandeValidation d) =>
+    d.etat == EtatDemandeValidation.enAttente ||
+    (d.remboursement?.attendEnvoi ?? false);
 
 /// Le corps de l'onglet « A valider ».
 class AValiderBloc extends ConsumerWidget {
@@ -124,11 +132,11 @@ class _Liste extends StatelessWidget {
     final v = t.comptable.validation;
     final List<DemandeValidation> enAttente = <DemandeValidation>[
       for (final DemandeValidation d in demandes)
-        if (d.etat == EtatDemandeValidation.enAttente) d,
+        if (attendLaDirection(d)) d,
     ];
     final List<DemandeValidation> decidees = <DemandeValidation>[
       for (final DemandeValidation d in demandes)
-        if (d.etat != EtatDemandeValidation.enAttente) d,
+        if (!attendLaDirection(d)) d,
     ];
     Widget cartes(List<DemandeValidation> liste) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,6 +194,9 @@ class CarteDemandeValidation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (demande.remboursement != null) {
+      return CarteDemandeRemboursement(demande: demande, onOuvrir: onOuvrir);
+    }
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final v = t.comptable.validation;

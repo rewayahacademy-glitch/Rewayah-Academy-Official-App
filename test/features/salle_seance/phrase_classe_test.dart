@@ -4,12 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/mouvement/mouvement.dart';
 import 'package:rewayah_academy/core/phrase_classe/port_phrase_classe.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle_seance/phrase_classe.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
 
 import '../../support/harnais.dart';
 import '../../support/salle_chrono.dart';
+import '../../support/scene_salle.dart' show commandesVisibles, ramenerCommandes;
 import 'changer_camera_2_test.dart' show ouvrirMenuPlus;
 
 class _Port implements PortPhraseClasse {
@@ -83,11 +88,9 @@ Future<FauxMoteurSalle> _salle(
   return moteur;
 }
 
-/// Ouvre « Plus », puis la feuille ; les commandes se cachent seules, un second
-/// toucher peut etre necessaire.
+/// Ouvre « Plus », puis la feuille.
 Future<void> _ouvrirFeuille(WidgetTester tester) async {
   await ouvrirMenuPlus(tester);
-  if (find.byKey(_bouton).evaluate().isEmpty) await ouvrirMenuPlus(tester);
   await tester.tap(find.byKey(_bouton));
   await tester.pumpAndSettle();
 }
@@ -127,9 +130,7 @@ void main() {
     (WidgetTester tester) async {
       final _Port port = _Port(peutEcrire: true)..echec = StateError('coupure');
       await _salle(tester, port);
-      await ouvrirMenuPlus(tester);
-      await tester.tap(find.byKey(_bouton));
-      await tester.pumpAndSettle();
+      await _ouvrirFeuille(tester);
       await tester.enterText(
         find.byKey(FeuilleEcrireALaClasse.cleChamp),
         'Bonjour à tous',
@@ -207,6 +208,36 @@ void main() {
     await tester.pump();
     expect(port.envois, isEmpty);
     expect(find.text(t.salle.phraseClasse.tropLongue(max: 200)), findsWidgets);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('« Plus » touche barre cachee : la barre revient et reste, le toucher '
+      'suivant ouvre le menu', (
+    WidgetTester tester,
+  ) async {
+    await _salle(tester, _Port(peutEcrire: true));
+    if (!commandesVisibles(tester)) {
+      await ramenerCommandes(tester, const Offset(10, 120));
+    }
+    final Finder plus = find.byKey(TelephonePleinEcran.cleCommandesToucher);
+    final Offset ou = tester.getCenter(plus);
+    // La barre s'efface au delai, tout a fait.
+    for (int i = 0; i < 60 && commandesVisibles(tester); i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(Mouvement.moyen * 2);
+    expect(commandesVisibles(tester), isFalse);
+    await tester.tapAt(ou);
+    await tester.pump();
+    await tester.pump(AppMouvement.masquageSalle ~/ 4);
+    expect(commandesVisibles(tester), isTrue);
+    expect(find.byKey(TiroirCommandesTelephone.cle), findsNothing);
+    await tester.tapAt(ou);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_bouton), findsOneWidget);
+    // Le menu ouvert retient la barre, bien au-dela du delai.
+    await tester.pump(AppMouvement.masquageSalle * 3);
+    expect(commandesVisibles(tester), isTrue);
+    expect(find.byKey(_bouton), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('ordinateur : le bouton est dans le groupe de la classe', (

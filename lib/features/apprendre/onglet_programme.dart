@@ -266,7 +266,7 @@ class _ProgrammeSansEtape extends ConsumerWidget {
                     LigneRubrique(
                       cle: ValueKey<String>('programme-etape-${e.code}'),
                       icone: AppIcons.coran,
-                      libelle: texteProgramme(e.nom),
+                      libelle: nomEtape(e.code, e.nom),
                       legende: <String>[
                         ...e.objectifs.map(texteProgramme),
                         if (e.matierePrincipale case final String m)

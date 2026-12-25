@@ -96,6 +96,7 @@ import 'core/capacites/capacite_indisponible.dart';
 import 'core/capacites/classes_foyer_supabase.dart';
 import 'core/capacites/coordonnees_versement_supabase.dart';
 import 'core/capacites/courriels_supabase.dart';
+import 'core/capacites/demandes_remboursement_supabase.dart';
 import 'core/capacites/dette_famille_supabase.dart';
 import 'core/capacites/enseignants_classe_supabase.dart';
 import 'core/capacites/examens_paie_supabase.dart';
@@ -115,6 +116,7 @@ import 'core/capacites/port_avis.dart';
 import 'core/capacites/port_classes_foyer.dart';
 import 'core/capacites/port_coordonnees_versement.dart';
 import 'core/capacites/port_courriels.dart';
+import 'core/capacites/port_demandes_remboursement.dart';
 import 'core/capacites/port_dette_famille.dart';
 import 'core/capacites/port_enseignants_classe.dart';
 import 'core/capacites/port_examens_paie.dart';
@@ -459,6 +461,11 @@ List<Override> _surchargesArgentDesFamilles() => <Override>[
   // par le serveur.
   portRemboursementsDirectionProvider.overrideWithValue(
     RemboursementsDirectionSupabase(Supabase.instance.client),
+  ),
+  // Demander le remboursement d'un paiement, et suivre sa demande (migration
+  // 20261226390400).
+  portDemandesRemboursementProvider.overrideWithValue(
+    DemandesRemboursementSupabase(Supabase.instance.client),
   ),
   // Validations de la direction : un paiement saisi par la comptabilite est
   // credite apres validation.

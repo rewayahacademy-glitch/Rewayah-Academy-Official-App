@@ -10,7 +10,9 @@ import '../communications/communications_supabase.dart' show estUuid;
 import '../comptable/modeles_comptable.dart';
 import '../comptable/statuts_comptable.dart';
 import '../i18n/strings.g.dart';
+import 'demandes_remboursement_supabase.dart' show remboursementAValiderJson;
 import 'paiements_saisis_supabase.dart' show motifAVerifier;
+import 'port_demandes_remboursement.dart' show RemboursementAValider;
 import 'port_paiements_saisis.dart' show MotifRefusPaiement, RefusPaiement;
 import 'port_validations_finance.dart';
 import 'port_versement_ordres.dart' show RefusVersement;
@@ -154,6 +156,7 @@ String etatValidationSql(EtatDemandeValidation e) => switch (e) {
 /// La nature telle que la base l'ecrit ; `null` pour une nature que la base
 /// ne porte pas encore.
 String? natureValidationSql(NatureDemandeValidation n) => switch (n) {
+  NatureDemandeValidation.remboursement => 'remboursement',
   NatureDemandeValidation.paiementRecu => 'paiement_recu',
   NatureDemandeValidation.versement => 'versement',
   _ => null,
@@ -161,6 +164,7 @@ String? natureValidationSql(NatureDemandeValidation n) => switch (n) {
 
 /// La nature rendue, ou `null` si cette version ne la connait pas.
 NatureDemandeValidation? natureValidationJson(Object? v) => switch (v) {
+  'remboursement' => NatureDemandeValidation.remboursement,
   'paiement_recu' => NatureDemandeValidation.paiementRecu,
   'versement' => NatureDemandeValidation.versement,
   _ => null,
@@ -187,6 +191,9 @@ DemandeValidation demandeValidationJson(Object? brut) {
   final NatureDemandeValidation? nature = natureValidationJson(j['nature']);
   if (nature == null) {
     throw FormatException('nature de validation inconnue: ${j['nature']}');
+  }
+  if (nature == NatureDemandeValidation.remboursement) {
+    return _remboursementJson(j);
   }
   final Object? dateDecision = j['dateDecision'];
   final Set<ActionFinance> actions = <ActionFinance>{
@@ -225,6 +232,39 @@ DemandeValidation demandeValidationJson(Object? brut) {
       },
     ),
     versement: versement == null ? null : ordreVersementJson(versement),
+  );
+}
+
+/// Une demande de remboursement : la meme liste, ses propres codes. Sa raison,
+/// sa reference et ses gestes se lisent dans [DemandeValidation.remboursement].
+DemandeValidation _remboursementJson(Map<String, dynamic> j) {
+  final RemboursementAValider r = remboursementAValiderJson(j);
+  final Object? dateDecision = j['dateDecision'];
+  final Object? blocage = objetJson(j['blocages'], 'blocages')['accepter'];
+  return DemandeValidation(
+    id: texteJson(j, 'id'),
+    nature: NatureDemandeValidation.remboursement,
+    date: instantJson(j['date'], 'date'),
+    // Un compte sans nom ne cache pas toute la liste.
+    demandeur: texteNullableJson(j, 'demandeur') ?? '',
+    objet: texteNullableJson(j, 'objet') ?? '',
+    objetId: texteNullableJson(j, 'objetId'),
+    // Sans somme arretee, la somme conseillee : zero quand il n'y en a pas.
+    montant: montantNullableJson(j['montant'], 'montant') ?? r.conseille,
+    raison: RaisonBlocage.validationRequise,
+    etat: _etatJson(j['etat']),
+    decideur: texteNullableJson(j, 'decideur'),
+    motifDecision: texteNullableJson(j, 'motif'),
+    dateDecision: dateDecision == null
+        ? null
+        : instantJson(dateDecision, 'dateDecision'),
+    remboursement: r,
+    permissions: PermissionsFinance(
+      actions: <ActionFinance>{if (r.peutAccepter) ActionFinance.approuver},
+      blocages: <ActionFinance, RaisonBlocage>{
+        if (blocage != null) ActionFinance.approuver: _raisonJson(blocage),
+      },
+    ),
   );
 }
 

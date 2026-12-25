@@ -165,7 +165,7 @@ class AffichageSeance {
               .toUtc()
               .isBefore(seance.finPrevueUtc.toUtc()),
       // L'academie se dit « Heure de La Mecque », jamais « Riyadh » ; une
-      // classe restee dans un autre fuseau garde « Heure de la classe ».
+      // classe restee dans un autre fuseau garde « Heure du cours ».
       heureClasse: classe == null
           ? null
           : nomFuseauClasse(classe.fuseauIana) == t.tc.groupe.horloges.laMecque
@@ -431,6 +431,8 @@ class AffichageSeance {
   /// Le point de statut du selecteur, toujours double par [etatCourt].
   PointStatut get point => switch (etat) {
     EtatSeanceFamille.salleOuverte when essaiSeulement => PointStatut.neutre,
+    // Le point dit la meme chose que le mot : « Temps prévu écoulé ».
+    EtatSeanceFamille.prolongee when !enseignantEnClasse => PointStatut.neutre,
     EtatSeanceFamille.enDirect ||
     EtatSeanceFamille.prolongee ||
     EtatSeanceFamille.salleOuverte => PointStatut.succes,

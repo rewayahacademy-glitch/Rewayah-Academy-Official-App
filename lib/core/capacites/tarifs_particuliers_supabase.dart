@@ -84,6 +84,7 @@ class TarifsParticuliersSupabase implements PortTarifsParticuliers {
         '22023' || 'P0002' => MotifRefusTarif.invalide,
         'BO002' => MotifRefusTarif.dejaActive,
         'BO003' => MotifRefusTarif.montantTropHaut,
+        'BO004' => MotifRefusTarif.montantTropBas,
         _ => null,
       };
       if (motif == null) rethrow;

@@ -156,7 +156,8 @@ import '../../features/classe_tuteur/classe_tuteur_page.dart';
 import '../../features/classe_tuteur/planning_classe_page.dart';
 import '../../features/classe_tuteur/progression_classe_page.dart';
 import '../../features/classe_tuteur/ressources_classe_page.dart';
-import '../../features/classe_tuteur/travail_classe_page.dart';
+import '../../features/classe_tuteur/travail_classe_page.dart'
+    deferred as d_travail_classe_page;
 import '../../features/com_annonces/administration_communications_page.dart'
     deferred as d_administration_communications_page;
 import '../../features/com_annonces/publier_annonce_classe_page.dart'
@@ -427,6 +428,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_parcours_offres_page',
     'd_ajouter_enfant_page',
     'd_appairage_page',
+    'd_travail_classe_page',
     'routes_tc_c.d_mushaf_page',
   },
   AppRole.student: <String>{
@@ -437,6 +439,8 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_carte_membre_page',
     'd_contrat_page',
     'routes_accueil_adulte.d_parcours_offres_page',
+    'routes_accueil_adulte.d_historique_seances_adulte_page',
+    'routes_accueil_adulte.d_travail_classe_page',
     'routes_tc_c.d_mushaf_page',
   },
   AppRole.teacher: <String>{
@@ -575,6 +579,7 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_journal_page', d_journal_page.loadLibrary),
   ('d_messages_admin', d_messages_admin.loadLibrary),
   ('d_messages_page', d_messages_page.loadLibrary),
+  ('d_travail_classe_page', d_travail_classe_page.loadLibrary),
   ('d_mushaf_page', d_mushaf_page.loadLibrary),
   ('d_nouvelle_obligation_page', d_nouvelle_obligation_page.loadLibrary),
   ('d_obligation_contractuel_page', d_obligation_contractuel_page.loadLibrary),
@@ -1514,9 +1519,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       GoRouteSure(
                         path: 'travail',
                         pageBuilder: glissee(
-                          (GoRouterState etat) => TravailClassePage(
-                            classeId: _parametre(etat, 'classeId'),
-                            eleveId: _eleve(etat),
+                          (GoRouterState etat) => PageDifferee(
+                            cle: 'd_travail_classe_page',
+                            charger: d_travail_classe_page.loadLibrary,
+                            construire: () =>
+                                d_travail_classe_page.TravailClassePage(
+                                  classeId: _parametre(etat, 'classeId'),
+                                  eleveId: _eleve(etat),
+                                ),
                           ),
                         ),
                       ),
