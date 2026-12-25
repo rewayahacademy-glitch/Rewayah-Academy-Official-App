@@ -315,8 +315,7 @@ class _Corps extends ConsumerWidget {
         );
     if (premiereCharge) return const _Squelette();
 
-    // Une relecture ratee ne remplace pas un ecran deja juste.
-    if (seances.hasError && !seances.hasValue) {
+    if (seances.hasError) {
       return EmptyState(
         message: t.enseignant.journee.erreur,
         icone: AppIcons.avertissement,

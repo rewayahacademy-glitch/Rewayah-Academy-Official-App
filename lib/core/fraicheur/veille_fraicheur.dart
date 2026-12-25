@@ -267,8 +267,9 @@ final Provider<math.Random> hasardVeilleProvider = Provider<math.Random>(
 /// ouvert sans nouvelle d'une seance annulee ou deplacee. Tant que le canal est
 /// absent, et seulement alors, les memes familles se relisent toutes les
 /// [AppDelais.repliFraicheur] : ecran vu, appareil en ligne, et serveur qui
-/// repond ([PortVeille.serveurRepond]). Un seul minuteur a la fois ; le canal
-/// rejoint l'arrete. Un canal ferme ou en erreur est rouvert, de plus en plus
+/// repond ([PortVeille.serveurRepond]). Une seule relecture prevue a la fois ;
+/// le canal rejoint l'annule et relit ce qui a ete manque, a un instant tire au
+/// hasard : une panne du temps reel finit pour tous en meme temps. Un canal ferme ou en erreur est rouvert, de plus en plus
 /// tard ([AppDelais.reouvertureCanalMin] a [AppDelais.reouvertureCanalMax]).
 final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   final String? profil = ref.watch(
@@ -293,6 +294,9 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   bool retourEnAttente = false;
   Timer? reouverture;
   Timer? stable;
+  // La relecture d'un canal retrouve, decalee d'un appareil a l'autre.
+  Timer? retrouve;
+  bool dejaJoint = false;
   bool reouvrirAuRetour = false;
   Duration attenteReouverture = AppDelais.reouvertureCanalMin;
   final math.Random hasard = ref.watch(hasardVeilleProvider);
@@ -317,18 +321,16 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   void armerRepli() {
     if (repli != null || !canalAbsent || !visible || horsLigne()) return;
     late final Timer minuteur;
-    minuteur = Timer(
-      AppDelais.repliFraicheur + aleaRelecture(hasard),
-      () async {
-        final bool repond = await port.serveurRepond();
-        // Entre-temps : canal rejoint, ecran cache, reseau perdu ou session
-        // fermee. L'ouverture ou le retour relit alors de son cote.
-        if (ferme || !identical(repli, minuteur)) return;
-        repli = null;
-        if (repond) toutRelire();
-        armerRepli();
-      },
-    );
+    minuteur = Timer(AppDelais.repliFraicheur + aleaRelecture(hasard), () async {
+      final bool repond = await port.serveurRepond();
+      // Entre-temps, le canal a rejoint, l'ecran est cache, le reseau perdu
+      // ou la session fermee : ce tic ne vaut plus. Les trois premiers relisent
+      // a leur tour ; une session fermee n'a plus rien a relire.
+      if (ferme || !identical(repli, minuteur)) return;
+      repli = null;
+      if (repond) toutRelire();
+      armerRepli();
+    });
     repli = minuteur;
   }
 
@@ -399,7 +401,7 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
     reouverture = null;
     reouvrirAuRetour = false;
     unawaited(abonnement?.cancel());
-    // Appareil de Hakim : le temps reel ne l'a pas prevenu, sans trace. Un
+    // 27/10/2026 : le temps reel n'avait pas prevenu un appareil, sans trace. Un
     // canal qui ne se rejoint pas se dit desormais a la supervision, avec le
     // role seulement (jamais une personne). Sans supervision demarree (tests,
     // poste sans DSN), rien a prevenir.
@@ -415,6 +417,8 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
         if (signal is CanalRejoint) {
           nonRejointe?.cancel();
           nonRejointe = null;
+          final bool perdu = dejaJoint && canalAbsent;
+          dejaJoint = true;
           canalAbsent = false;
           reouverture?.cancel();
           reouverture = null;
@@ -428,6 +432,17 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
           arreterRepli();
           if (!visible) {
             aRelireAuRetour = true;
+            return;
+          }
+          if (perdu) {
+            retrouve ??= Timer(aleaRelecture(hasard), () {
+              retrouve = null;
+              if (visible) {
+                toutRelire();
+              } else {
+                aRelireAuRetour = true;
+              }
+            });
             return;
           }
         }
@@ -480,6 +495,7 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
     fenetreRetour?.cancel();
     reouverture?.cancel();
     stable?.cancel();
+    retrouve?.cancel();
     nonRejointe?.cancel();
     unawaited(vue.cancel());
     unawaited(abonnement?.cancel());

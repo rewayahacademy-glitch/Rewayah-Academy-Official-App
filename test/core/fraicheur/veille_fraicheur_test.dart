@@ -607,6 +607,31 @@ void main() {
       expect(instants.length, greaterThan(2), reason: 'jamais tous ensemble');
     });
 
+    test('le temps reel revient pour tous : chacun relit une fois, a son '
+        'instant', () {
+      final Set<int> instants = <int>{};
+      for (int graine = 0; graine < 5; graine++) {
+        enTempsSimule((temps, canal, vue, net, lectures) {
+          canal.signaler(const CanalRejoint());
+          temps.elapse(const Duration(minutes: 1));
+          canal.ecoutes.last.addError(const ErreurCanalVeille('timedOut'));
+          temps.elapse(const Duration(seconds: 1));
+          final int avant = lectures();
+          canal.signaler(const CanalRejoint());
+          int s = 0;
+          while (lectures() == avant && s < 60) {
+            temps.elapse(const Duration(seconds: 1));
+            s++;
+          }
+          expect(s, lessThanOrEqualTo(31));
+          instants.add(s);
+          temps.elapse(const Duration(hours: 1));
+          expect(lectures(), avant + 1);
+        }, hasard: math.Random(graine));
+      }
+      expect(instants.length, greaterThan(2), reason: 'jamais tous ensemble');
+    });
+
     // Une erreur seule : le canal peut rester joint sans plus rien livrer, ou
     // etre ferme par le serveur, que le client ne rejoint jamais seul.
     for (final String statut in <String>['channelError', 'closed']) {

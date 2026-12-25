@@ -28,9 +28,9 @@ void main() {
 
   test('le serveur ferme le canal : la veille l apprend', () async {
     final List<Object> erreurs = <Object>[];
-    final StreamSubscription<SignalVeille> ecoute = VeilleSupabase(
-      client,
-    ).ecouter().listen((_) {}, onError: erreurs.add);
+    final StreamSubscription<SignalVeille> ecoute = VeilleSupabase(client)
+        .ecouter()
+        .listen((_) {}, onError: erreurs.add);
     await pumpEventQueue();
     erreurs.clear();
     fermerParLeServeur(client.getChannels().single);
@@ -44,9 +44,9 @@ void main() {
 
   test('l application ferme elle-meme : silence', () async {
     final List<Object> erreurs = <Object>[];
-    final StreamSubscription<SignalVeille> ecoute = VeilleSupabase(
-      client,
-    ).ecouter().listen((_) {}, onError: erreurs.add);
+    final StreamSubscription<SignalVeille> ecoute = VeilleSupabase(client)
+        .ecouter()
+        .listen((_) {}, onError: erreurs.add);
     await pumpEventQueue();
     final RealtimeChannel canal = client.getChannels().single;
     erreurs.clear();

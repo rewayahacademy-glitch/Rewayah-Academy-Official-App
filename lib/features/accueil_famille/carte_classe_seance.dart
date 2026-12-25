@@ -233,8 +233,7 @@ class _Seance extends ConsumerWidget {
       textes.bodyMedium ?? const TextStyle(),
     );
 
-    // Une relecture ratee ne remplace pas un ecran deja juste.
-    if (seance.hasError && !seance.hasValue) {
+    if (seance.hasError) {
       final bool indisponible = seance.error is CapaciteIndisponible;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

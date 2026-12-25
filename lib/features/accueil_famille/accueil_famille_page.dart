@@ -1176,8 +1176,7 @@ class _CorpsAccueilA extends ConsumerWidget {
     final String? photo = ref.watch(photoPersonneProvider(p.eleveId)).value;
     final e = t.tuteur.accueil.etatCourt;
 
-    // Une relecture ratee ne remplace pas un ecran deja juste.
-    if (seance.hasError && !seance.hasValue) {
+    if (seance.hasError) {
       return ProfilSelectionnable(
         id: p.eleveId,
         prenom: p.prenom,

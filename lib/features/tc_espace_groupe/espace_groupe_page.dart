@@ -334,8 +334,7 @@ class LecteurGroupe extends ConsumerWidget {
       groupeProvider(groupeId),
     );
 
-    // Une relecture ratee ne remplace pas un ecran deja juste.
-    if (lecture.hasError && !lecture.hasValue) {
+    if (lecture.hasError) {
       return EmptyState(
         message: LibellesGroupe.erreur,
         icone: AppIcons.avertissement,
