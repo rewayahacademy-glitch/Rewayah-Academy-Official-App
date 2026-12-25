@@ -20365,7 +20365,7 @@
       "femme": "A woman",
       "garcon": "A boy",
       "fille": "A girl",
-      "reponse": "Thank you. Classes are formed by gender."
+      "reponse": "Thank you, got it."
     },
     "famille": {
       "ditEncore": "Here is {prenom}. Let's move on to the next child.",

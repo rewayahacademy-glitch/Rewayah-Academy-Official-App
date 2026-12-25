@@ -33509,8 +33509,8 @@ class Traductions$onboarding$genre$fr {
 	/// fr: 'Une fille'
 	String get fille => 'Une fille';
 
-	/// fr: 'Merci. Les classes sont formées par genre.'
-	String get reponse => 'Merci. Les classes sont formées par genre.';
+	/// fr: 'Merci, c'est noté.'
+	String get reponse => 'Merci, c\'est noté.';
 }
 
 // Path: onboarding.famille

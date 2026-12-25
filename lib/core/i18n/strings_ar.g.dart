@@ -16822,7 +16822,7 @@ class _Traductions$onboarding$genre$ar extends Traductions$onboarding$genre$fr {
 	@override String get femme => 'امرأة';
 	@override String get garcon => 'ولد';
 	@override String get fille => 'بنت';
-	@override String get reponse => 'شكرًا. تتكوّن الفصول حسب الجنس.';
+	@override String get reponse => 'شكرًا لك، وصلتنا إجابتك.';
 }
 
 // Path: onboarding.famille

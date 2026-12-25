@@ -16147,7 +16147,7 @@ class _Traductions$onboarding$genre$en extends Traductions$onboarding$genre$fr {
 	@override String get femme => 'A woman';
 	@override String get garcon => 'A boy';
 	@override String get fille => 'A girl';
-	@override String get reponse => 'Thank you. Classes are formed by gender.';
+	@override String get reponse => 'Thank you, got it.';
 }
 
 // Path: onboarding.famille
