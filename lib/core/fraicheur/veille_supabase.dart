@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
+import '../theme/app_delais.dart';
 import 'port_veille.dart';
 
 /// La veille servie par Supabase Realtime.
@@ -24,6 +25,19 @@ class VeilleSupabase implements PortVeille {
   /// Chaque ecoute ouvre son propre canal : le nom porte un rang pour que deux
   /// ecoutes successives (retour du reseau) ne se confondent jamais.
   int _rang = 0;
+
+  @override
+  Future<bool> serveurRepond() async {
+    try {
+      await _client
+          .rpc<dynamic>('maintenant_serveur')
+          .timeout(AppDelais.requeteMax);
+      return true;
+    } on Object catch (e) {
+      journalDev('Veille : le serveur ne repond pas (${e.runtimeType})');
+      return false;
+    }
+  }
 
   @override
   Stream<SignalVeille> ecouter() {

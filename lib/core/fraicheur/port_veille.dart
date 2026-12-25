@@ -86,6 +86,11 @@ abstract interface class PortVeille {
   /// des [tablesVeillees] que la RLS laisse voir. La veille se ferme quand
   /// l'ecoute est annulee. Un abonnement par appel : rien n'est partage.
   Stream<SignalVeille> ecouter();
+
+  /// Vrai si le serveur repond a une lecture minuscule. Le repli la demande
+  /// avant de relire : sur un reseau trop faible, une relecture ratee
+  /// remplacerait un ecran juste par une erreur. Ne leve jamais.
+  Future<bool> serveurRepond();
 }
 
 /// Une veille qui ne signale rien : tests, galerie, demonstration, et tout
@@ -96,6 +101,9 @@ class VeilleMuette implements PortVeille {
 
   @override
   Stream<SignalVeille> ecouter() => const Stream<SignalVeille>.empty();
+
+  @override
+  Future<bool> serveurRepond() async => false;
 }
 
 /// Le port de veille employe par l'application. Par defaut **muet** (aucun

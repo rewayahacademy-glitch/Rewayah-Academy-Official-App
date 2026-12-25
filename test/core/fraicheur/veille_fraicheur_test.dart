@@ -49,6 +49,16 @@ class _SourcePilotee implements SourceSession {
 }
 
 class _VeillePilotee implements PortVeille {
+  /// Ce que le serveur repond au repli, et combien de fois il est interroge.
+  bool repond = true;
+  int sondes = 0;
+
+  @override
+  Future<bool> serveurRepond() async {
+    sondes++;
+    return repond;
+  }
+
   final List<StreamController<SignalVeille>> ecoutes =
       <StreamController<SignalVeille>>[];
 
@@ -487,6 +497,131 @@ void main() {
     await signaler(const ChangementTable('groupe_membres'));
 
     expect(classes.lectures, classesAvant + 1);
+  });
+
+  // Une heure sans temps reel : la page ouverte doit apprendre une seance
+  // annulee, sans jamais relire en plus du canal.
+  group('repli quand le canal est absent', () {
+    void enTempsSimule(
+      void Function(
+        FakeAsync temps,
+        _VeillePilotee canal,
+        _VisibilitePilotee vue,
+        _ReseauPilote net,
+        int Function() lectures,
+      )
+      essai,
+    ) => fakeAsync((FakeAsync temps) {
+      final StreamController<SessionState> qui =
+          StreamController<SessionState>.broadcast();
+      final _VeillePilotee canal = _VeillePilotee();
+      final _VisibilitePilotee vue = _VisibilitePilotee();
+      final _ReseauPilote net = _ReseauPilote();
+      final _SeancesComptees lues = _SeancesComptees();
+      final ProviderContainer app =
+          ProviderContainer(
+              overrides: <Override>[
+                portVisibiliteProvider.overrideWithValue(vue),
+                sourceSessionProvider.overrideWithValue(_SourcePilotee(qui)),
+                portVeilleProvider.overrideWithValue(canal),
+                serviceReseauProvider.overrideWithValue(net),
+                portSeancesFamilleProvider.overrideWithValue(lues),
+              ],
+            )
+            ..listen(veilleFraicheurProvider, (_, _) {})
+            ..listen(prochaineSeanceProvider('e1'), (_, _) {});
+      qui.add(const SessionState(resolue: true, profileId: 'p1'));
+      temps.elapse(const Duration(seconds: 1));
+      essai(temps, canal, vue, net, () => lues.lectures);
+      app.dispose();
+      expect(temps.pendingTimers, isEmpty, reason: 'minuterie oubliee');
+      unawaited(qui.close());
+      unawaited(vue.flux.close());
+      unawaited(net.flux.close());
+    });
+
+    test('canal rejoint : aucune relecture de plus, aucune sonde', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(seconds: 1));
+        final int avant = lectures();
+        temps.elapse(const Duration(hours: 1));
+        expect(lectures(), avant);
+        expect(canal.sondes, 0);
+      });
+    });
+
+    test('canal absent : une relecture par minute ; rejoint, plus aucune', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(seconds: 1));
+        final int avant = lectures();
+        // Le client retente et echoue toutes les dix secondes : le tic prevu
+        // n'est ni repousse ni double.
+        for (int i = 0; i < 18; i++) {
+          canal.ecoutes.last.addError(const ErreurCanalVeille('timedOut'));
+          temps.elapse(const Duration(seconds: 10));
+        }
+        expect(lectures(), avant + 3);
+
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(hours: 1));
+        expect(lectures(), avant + 4);
+        expect(canal.sondes, 3);
+      });
+    });
+
+    test('canal jamais rejoint depuis l ouverture : le repli prend', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        temps.elapse(const Duration(minutes: 2));
+        expect(lectures(), avant + 2);
+      });
+    });
+
+    test('ecran cache : rien ; au retour, une relecture puis la cadence', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        unawaited(vue.changer(false));
+        temps.elapse(const Duration(hours: 3));
+        expect(lectures(), avant);
+        expect(canal.sondes, 0);
+        unawaited(vue.changer(true));
+        temps.elapse(const Duration(seconds: 1));
+        expect(lectures(), avant + 1);
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant + 2);
+      });
+    });
+
+    test('hors ligne : rien ; le retour du reseau reprend', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        net.flux.add(true);
+        temps.flushMicrotasks();
+        final int avant = lectures();
+        temps.elapse(const Duration(hours: 1));
+        expect(lectures(), avant);
+        expect(canal.sondes, 0);
+        net.flux.add(false);
+        temps.elapse(const Duration(seconds: 1));
+        expect(lectures(), avant + 1);
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant + 2);
+      });
+    });
+
+    test('serveur muet : l ecran garde ce qu il montre', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        canal.repond = false;
+        temps.elapse(const Duration(minutes: 5));
+        expect(lectures(), avant);
+        expect(canal.sondes, 5, reason: 'une question par minute, pas plus');
+        canal.repond = true;
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant + 1);
+      });
+    });
   });
 
   test('famillesPourSignal est pure et complete', () {
