@@ -22,6 +22,7 @@ import '../../core/capacites/port_partage_pedagogique.dart'
 import '../../core/domain/enums.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/gestion_eleves/classes_attente_foyer.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -1243,11 +1244,7 @@ LigneRendezVous? _derniereFois(
       maintenantServeurUtc != null &&
           maintenantServeurUtc.difference(s.debut).inDays < 6
       ? t.disponibilites.joursLongs[le.weekday - 1]
-      : t.historiqueSeances.date(
-          jour: t.disponibilites.joursLongs[le.weekday - 1],
-          numero: '${le.day}',
-          mois: t.commun.dates.mois[le.month - 1],
-        );
+      : jourDuCours(le);
   return LigneRendezVous(
     cle: 'derniere-fois',
     titre: c.derniereFois(jour: jour),

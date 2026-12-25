@@ -15,7 +15,7 @@ Suite du constat de la PR #1072. Dessins 1, 2 et 5 retenus par le pilote le 24/1
 | :-- | :-- |
 | La classe et l'enseignant, l'heure en grand, « dans 4 min » | Toujours. Demain : « Demain à 18:00 » ; plus tard : « Lundi à 18:00 », « dans 4 jours » |
 | « Heure de Paris », ou « Heure de cet appareil » | Toujours : le jour et l'heure viennent de la même source, le serveur |
-| « Heure de la classe : 17:00 Abidjan » | Quand la classe a une autre heure que la famille, et que La Mecque ne le dit pas déjà |
+| « Heure du cours : 17:00 Abidjan » | Quand la classe a une autre heure que la famille, et que La Mecque ne le dit pas déjà |
 | « Séance en direct », sinon « C'est l'heure du cours » | Une fois l'heure passée ; « en direct » seulement si l'enseignant est là. Après l'heure de fin sans lui : « Temps prévu écoulé » |
 | « Votre enseignant est en classe. » | Quand le serveur le dit |
 | « La dernière fois, lundi 5 octobre : Karim a suivi » (parent) | Quand l'enseignant a envoyé son point. S'il a noté « à renforcer » : « Relire ce qui a été vu », jamais un reproche |
@@ -29,6 +29,10 @@ Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de
 
 - Les 17 sourates des bases, un rond par sourate : validée, la prochaine, à venir. Avant les sourates : l'étape en cours sur le total.
 - L'enfant lit « Tu as validé 5 sourates » et ouvre la prochaine. L'adulte et le parent lisent le nombre et la prochaine.
+- Une étape se nomme par son code, une sourate par son numéro : jamais par le nom brut du serveur. `ma_progression` ne donne le code que de
+  l'étape en cours ; celui des autres se déduit de leur rang dans « Les bases » (`BASES-1` à `BASES-4`, accepté par le pilote le 25/12/2026).
+  Hors des bases, le nom du serveur reste. Une étape renommée en français garde son ancien nom en anglais et en arabe tant que
+  `programmeBases` n'est pas réécrit.
 - Le serveur dit ce qui est validé ; l'application ne calcule rien. Ni date, ni score, ni comparaison.
 
 ## 3. Ce qui bouge par rapport à l'application actuelle

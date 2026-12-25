@@ -4,7 +4,8 @@
 //   vraie coquille (390x844), clair et sombre, dans ses etats : compte rendu
 //   partage, partage desactive, cahier en attente, source indisponible
 //   (production), hors ligne ;
-// - ADM-PED-APR-02 : l'inspecteur de la fiche de classe a 1440x900 avec le
+// - ADM-PED-APR-02 : la fiche de la classe a 1440 (une page depuis
+//   novembre 2026, plus l'inspecteur de la liste) avec le
 //   groupe de partage, la feuille des exceptions ;
 // - ADM-PED-APR-03 : l'apercu familial et le partage manuel (1440x900), dans
 //   trois etats.
@@ -26,8 +27,10 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/router/routes.dart';
-import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/apercu_familial.dart';
+import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show portDossierDepuisGroupes;
 
 import '../features/historique/support_historique.dart';
 import '../fixtures/ped_apres/faux_partage_pedagogique.dart';
@@ -117,6 +120,7 @@ class _Groupes implements ServiceGroupes {
 
 List<Override> _surchargesAdmin(PortPartagePedagogique port) => <Override>[
   portPartagePedagogiqueProvider.overrideWithValue(port),
+  portDossierDepuisGroupes(),
   serviceGroupesProvider.overrideWithValue(_Groupes()),
   sansPersonneConnectee(),
 ];
@@ -131,13 +135,11 @@ Future<void> _admin(
   fixerVueCapture(tester, const Size(1440, 1500), 1);
   await tester.pumpWidget(
     hoteCapture(
-      const ClassesPage(),
+      const FicheClasseAdminPage(groupeId: 'a'),
       surcharges: _surchargesAdmin(serveur),
       themeMode: mode,
     ),
   );
-  await stabiliser(tester);
-  await tester.tap(find.text('Classe An-Nour').first);
   await stabiliser(tester);
   if (exceptions) {
     await tester.ensureVisible(

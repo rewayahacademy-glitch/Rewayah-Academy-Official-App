@@ -305,7 +305,7 @@
       "heuresMinutes": "⁨{h}⁩ س ⁨{m}⁩ د"
     },
     "fuseauListe": "الساعات معروضة بتوقيت هذا الجهاز.",
-    "fuseauDetail": "الساعات معروضة بتوقيت هذا الجهاز (UTC⁨{decalage}⁩).",
+    "fuseauDetail": "الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨{decalage}⁩⁩).",
     "classeInconnue": "الفصل غير متاح",
     "selecteur": {
       "aucune": "لا حصة",
@@ -3081,7 +3081,7 @@
       "videDetail": "ليس لهذا الحساب ملف معلم. الأكاديمية وحدها يمكنها إنشاؤه.",
       "horsLigne": "لا شبكة: لا يمكن تعديل شيء هنا الآن.",
       "fuseauAppareil": "توقيت هذا الجهاز",
-      "fuseauValeur": "⁨{ville}⁩ · UTC⁨{decalage}⁩",
+      "fuseauValeur": "⁨{ville}⁩ · ⁨UTC⁨{decalage}⁩⁩",
       "modifierLangues": "تعديل اللغات",
       "languesConsigne": "حدّد اللغات التي يمكنك التدريس بها.",
       "langueDejaDeclaree": "سبق التصريح بها في ملفك الشخصي",
@@ -3578,7 +3578,7 @@
       "prochaineSeance": "الحصة القادمة",
       "heureDe": "توقيت ⁨{deVille}⁩",
       "heureAppareil": "توقيت هذا الجهاز",
-      "heureClasse": "توقيت الفصل: ⁨{heure}⁩ ⁨{ville}⁩",
+      "heureClasse": "توقيت الحصة: ⁨{heure}⁩ ⁨{ville}⁩",
       "seanceTerminee": "انتهت الحصة",
       "seanceAnnulee": "لن تُعقد هذه الحصة.",
       "seanceNonTenue": "تعذّر عقد هذه الحصة.",
@@ -3600,7 +3600,14 @@
         "salleOuverte": "القاعة مفتوحة",
         "dansMinutes": "بعد ⁨{minutes}⁩ د",
         "dansHeures": "بعد ⁨{heures}⁩ س ⁨{minutes}⁩ د",
-        "dansJours": "بعد ⁨{jours}⁩ ي",
+        "dansJours(param=jours)": {
+          "zero": "اليوم",
+          "one": "بعد يوم",
+          "two": "بعد يومين",
+          "few": "بعد ⁨{jours}⁩ أيام",
+          "many": "بعد ⁨{jours}⁩ يومًا",
+          "other": "بعد ⁨{jours}⁩ يوم"
+        },
         "prevue": "حصة مقررة",
         "annulee": "حصة ملغاة",
         "nonTenue": "حصة لم تُعقد",
@@ -3920,7 +3927,7 @@
       "horloges": {
         "votreHeure": "توقيتك",
         "chezEnseignant": "عند ⁨{nomme}⁩",
-        "heureGroupe": "توقيت الفصل",
+        "heureGroupe": "توقيت الحصة",
         "heureMecque": "توقيت مكة المكرمة",
         "apercuClasse": "تكون الحصة بتوقيت مكة المكرمة يوم ⁨{jour}⁩ الساعة ⁨{heure}⁩.",
         "apercuOuEnseignant": "عند المعلّم (⁨{ville}⁩)",
@@ -9657,7 +9664,7 @@
       "classeInconnue": "الفصل غير متاح",
       "plage": "⁨{entree}⁩ - ⁨{sortie}⁩",
       "ligne": "الزيارة ⁨{rang}⁩ في ⁨{date}⁩، ⁨{tuteur}⁩ لـ⁨{eleve}⁩، ⁨{classe}⁩، الدخول ⁨{entree}⁩، الخروج ⁨{sortie}⁩، المدة ⁨{duree}⁩، ⁨{statut}⁩",
-      "fuseau": "الساعات معروضة بتوقيت هذا الجهاز (UTC⁨{decalage}⁩).",
+      "fuseau": "الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨{decalage}⁩⁩).",
       "indisponibleTitre": "سجل المتابعات غير متاح",
       "indisponiblePhrase": "قراءة زيارات المتابعة غير مفتوحة في التطبيق بعد.",
       "videTitre": "لا زيارة مسجَّلة",
@@ -19207,7 +19214,7 @@
     },
     "salle": {
       "reporteeTitre": "حصة مؤجلة",
-      "reportee": "لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. الموعد الجديد قريبًا، وسيُبلَّغ به الفصل."
+      "reportee": "لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. سيُعلَن الموعد الجديد في التطبيق."
     },
     "planning": {
       "section": "حصص مؤجلة",
@@ -24961,6 +24968,7 @@
     "cheminDe": "مسيرة ⁨{dePrenom}⁩",
     "tonChemin": "مسيرتك",
     "sourates": "مجموع السور: \u2068{total}\u2069",
+    "lesDixSept": "السور السبع عشرة",
     "sur": "من ⁨{total}⁩",
     "validees(param=n)": {
       "zero": "لم تُعتمد أي سورة بعد",

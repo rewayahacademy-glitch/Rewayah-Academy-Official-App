@@ -243,7 +243,7 @@ class _Traductions$historique$ar extends Traductions$historique$fr {
 	@override String plage({required Object debut, required Object fin}) => '⁨${debut}⁩ - ⁨${fin}⁩';
 	@override late final _Traductions$historique$duree$ar duree = _Traductions$historique$duree$ar._(_root);
 	@override String get fuseauListe => 'الساعات معروضة بتوقيت هذا الجهاز.';
-	@override String fuseauDetail({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (UTC⁨${decalage}⁩).';
+	@override String fuseauDetail({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨${decalage}⁩⁩).';
 	@override String get classeInconnue => 'الفصل غير متاح';
 	@override late final _Traductions$historique$selecteur$ar selecteur = _Traductions$historique$selecteur$ar._(_root);
 	@override late final _Traductions$historique$filtres$ar filtres = _Traductions$historique$filtres$ar._(_root);
@@ -3594,6 +3594,7 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
 	@override String get tonChemin => 'مسيرتك';
 	@override String sourates({required Object total}) => 'مجموع السور: ⁨${total}⁩';
+	@override String get lesDixSept => 'السور السبع عشرة';
 	@override String sur({required Object total}) => 'من ⁨${total}⁩';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لم تُعتمد أي سورة بعد',
@@ -6815,7 +6816,7 @@ class _Traductions$enseignant$profil$ar extends Traductions$enseignant$profil$fr
 	@override String get videDetail => 'ليس لهذا الحساب ملف معلم. الأكاديمية وحدها يمكنها إنشاؤه.';
 	@override String get horsLigne => 'لا شبكة: لا يمكن تعديل شيء هنا الآن.';
 	@override String get fuseauAppareil => 'توقيت هذا الجهاز';
-	@override String fuseauValeur({required Object ville, required Object decalage}) => '⁨${ville}⁩ · UTC⁨${decalage}⁩';
+	@override String fuseauValeur({required Object ville, required Object decalage}) => '⁨${ville}⁩ · ⁨UTC⁨${decalage}⁩⁩';
 	@override String get modifierLangues => 'تعديل اللغات';
 	@override String get languesConsigne => 'حدّد اللغات التي يمكنك التدريس بها.';
 	@override String get langueDejaDeclaree => 'سبق التصريح بها في ملفك الشخصي';
@@ -7097,7 +7098,7 @@ class _Traductions$tuteur$accueil$ar extends Traductions$tuteur$accueil$fr {
 	@override String get prochaineSeance => 'الحصة القادمة';
 	@override String heureDe({required Object deVille}) => 'توقيت ⁨${deVille}⁩';
 	@override String get heureAppareil => 'توقيت هذا الجهاز';
-	@override String heureClasse({required Object heure, required Object ville}) => 'توقيت الفصل: ⁨${heure}⁩ ⁨${ville}⁩';
+	@override String heureClasse({required Object heure, required Object ville}) => 'توقيت الحصة: ⁨${heure}⁩ ⁨${ville}⁩';
 	@override String get seanceTerminee => 'انتهت الحصة';
 	@override String get seanceAnnulee => 'لن تُعقد هذه الحصة.';
 	@override String get seanceNonTenue => 'تعذّر عقد هذه الحصة.';
@@ -8948,7 +8949,7 @@ class _Traductions$admin$observations$ar extends Traductions$admin$observations$
 	@override String get classeInconnue => 'الفصل غير متاح';
 	@override String plage({required Object entree, required Object sortie}) => '⁨${entree}⁩ - ⁨${sortie}⁩';
 	@override String ligne({required Object rang, required Object date, required Object tuteur, required Object eleve, required Object classe, required Object entree, required Object sortie, required Object duree, required Object statut}) => 'الزيارة ⁨${rang}⁩ في ⁨${date}⁩، ⁨${tuteur}⁩ لـ⁨${eleve}⁩، ⁨${classe}⁩، الدخول ⁨${entree}⁩، الخروج ⁨${sortie}⁩، المدة ⁨${duree}⁩، ⁨${statut}⁩';
-	@override String fuseau({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (UTC⁨${decalage}⁩).';
+	@override String fuseau({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨${decalage}⁩⁩).';
 	@override String get indisponibleTitre => 'سجل المتابعات غير متاح';
 	@override String get indisponiblePhrase => 'قراءة زيارات المتابعة غير مفتوحة في التطبيق بعد.';
 	@override String get videTitre => 'لا زيارة مسجَّلة';
@@ -15173,7 +15174,7 @@ class _Traductions$snt$salle$ar extends Traductions$snt$salle$fr {
 
 	// Translations
 	@override String get reporteeTitre => 'حصة مؤجلة';
-	@override String get reportee => 'لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. الموعد الجديد قريبًا، وسيُبلَّغ به الفصل.';
+	@override String get reportee => 'لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. سيُعلَن الموعد الجديد في التطبيق.';
 }
 
 // Path: snt.planning
@@ -21556,7 +21557,14 @@ class _Traductions$tuteur$accueil$etatCourt$ar extends Traductions$tuteur$accuei
 	@override String get salleOuverte => 'القاعة مفتوحة';
 	@override String dansMinutes({required Object minutes}) => 'بعد ⁨${minutes}⁩ د';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س ⁨${minutes}⁩ د';
-	@override String dansJours({required Object jours}) => 'بعد ⁨${jours}⁩ ي';
+	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
+		zero: 'اليوم',
+		one: 'بعد يوم',
+		two: 'بعد يومين',
+		few: 'بعد ⁨${jours}⁩ أيام',
+		many: 'بعد ⁨${jours}⁩ يومًا',
+		other: 'بعد ⁨${jours}⁩ يوم',
+	);
 	@override String get prevue => 'حصة مقررة';
 	@override String get annulee => 'حصة ملغاة';
 	@override String get nonTenue => 'حصة لم تُعقد';
@@ -21792,7 +21800,7 @@ class _Traductions$tc$groupe$horloges$ar extends Traductions$tc$groupe$horloges$
 	// Translations
 	@override String get votreHeure => 'توقيتك';
 	@override String chezEnseignant({required Object nomme}) => 'عند ⁨${nomme}⁩';
-	@override String get heureGroupe => 'توقيت الفصل';
+	@override String get heureGroupe => 'توقيت الحصة';
 	@override String get heureMecque => 'توقيت مكة المكرمة';
 	@override String apercuClasse({required Object jour, required Object heure}) => 'تكون الحصة بتوقيت مكة المكرمة يوم ⁨${jour}⁩ الساعة ⁨${heure}⁩.';
 	@override String apercuOuEnseignant({required Object ville}) => 'عند المعلّم (⁨${ville}⁩)';
