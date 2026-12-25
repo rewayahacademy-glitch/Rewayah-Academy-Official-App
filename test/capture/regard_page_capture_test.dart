@@ -116,17 +116,20 @@ void main() {
     setUp(masquerRubanDebug);
 
     _ecrans.forEach((String nom, Size ecran) {
+      // Telephone couche : la premiere ligne seule est sous les yeux.
+      final int ligne = nom == 'couche' ? 0 : 2,
+          verset = nom == 'couche' ? 0 : 1;
       testWidgets('le Coran en grands mots $nom', (WidgetTester tester) async {
         await _ouvrir(tester, LivreClasse.coran, ecran, page: 5);
         await capturerLivre(tester, 'coran-$nom-1');
-        await _toucher(tester, 5, (PageALire a) => a.lignes[2].center);
+        await _toucher(tester, 5, (PageALire a) => a.lignes[ligne].center);
         await capturerLivre(tester, 'coran-$nom-2-ligne');
         await _reciter(tester);
         await capturerLivre(tester, 'coran-$nom-3-cache');
         await _toucher(
           tester,
           5,
-          (PageALire a) => a.passages[1].zones.first.center,
+          (PageALire a) => a.passages[verset].zones.first.center,
         );
         await capturerLivre(tester, 'coran-$nom-4-montre');
       });

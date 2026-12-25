@@ -71,6 +71,22 @@ Les places vont dans les tables qui existent : `library_reading_position`, et `s
 
 **Changer l'affichage** (écrit, #1128). Un petit dessin en haut, toujours là : l'enfant, l'adolescent ou l'adulte (la fille ou la femme aussi). Un appui ouvre le choix, sans voile sur la page : elle change dessous, à la même ligne. Gardé avec le compte (morceau b) ; en salle, par classe. Et **les pages elles-mêmes changent** d'un âge à l'autre dans les livres dessinés, dès la première.
 
+### Une ligne à la fois, « Réciter », et le livre déjà là (premier lot, morceau c), écrite le 25/12/2026
+
+**En une phrase : on regarde mieux la page, et personne d'autre n'en sait rien.**
+
+| La question | La réponse |
+|---|---|
+| **Où ?** | Dans le lecteur d'un livre, pour celui qui lit. Pas en salle : la classe regarde la même page ensemble, elle ne répond pas au doigt. Pas encore dans le Moushaf |
+| **Suivre une ligne** | Un appui sur la ligne : elle reste claire, le reste s'efface un peu. Un appui sur la suivante : la lumière y glisse. Un appui sur la même, ou ailleurs : tout revient. Une page d'une ou deux lignes, une page de dessins : rien à suivre, rien ne se passe |
+| **Réciter** | Un bouton à côté du numéro de page, seulement quand la page porte des versets ou des paroles. Les mots se cachent, un trait garde la place de chacun. Un appui montre le verset, ou la parole ; un second le cache. En haut, à la place de l'endroit : « Un appui montre le verset ». « Montrer » rend tout |
+| **Ce qui reste écrit** | Le numéro des versets, la basmala qui ouvre une sourate, le titre, les dessins, les phrases en français, le sens. Un verset se montre entier, sur toutes ses lignes : jamais une négation sans sa suite |
+| **Tourner la page, changer de taille** | La page qui arrive est claire ; toute couverte si l'on récite |
+| **Clavier, lecteur d'écran** | Les flèches haut et bas passent à la ligne ou au verset d'après. Ce qui est caché ne se lit pas à voix haute : « Verset 12, caché » |
+| **Qui l'apprend ?** | Personne. Ni note, ni compte, ni série : rien sur l'appareil, rien sur le compte, rien pour l'enseignant ni le parent. La place lue se garde comme avant |
+| **Le livre déjà là** | Avant un cours, l'appareil reçoit la partie où la personne en est dans chaque livre qu'elle a ouvert, dans sa taille, et celle d'après ; puis le Coran, comme avant. Tous les livres ensemble : moins d'un mégaoctet, donc aucun plafond à régler. Jamais pendant l'appel, ni sans réseau, ni en économie de données. Chez un parent aussi, pour ses enfants : on rejoint souvent le cours de là |
+| **Un livre jamais ouvert** | Il ne se charge pas |
+
 **Montrer une page en classe.** Rien à faire : la salle note déjà la page. S'ajoute ce que la classe a vu ce jour-là (la première et la dernière ligne, livre par livre). *La famille le lit* sur la couverture, dans le sommaire et dans « Ma classe », avec « Y aller ».
 
 **« La classe s'arrête ici ».** Le bouton de l'enseignant corrige ce que la salle a noté, dans le livre ou au point de fin de séance. La phrase vit sur l'objet : « La classe s'arrête ici : leçon 3, ligne 7. Noté par l'enseignant, lundi. » On peut annuler.
@@ -110,7 +126,7 @@ L'endroit s'écrit partout de la même façon : la partie, la leçon (ou la sour
 - **La place lue dans le Coran n'est pas retenue pour le parent, l'enseignant ni la direction** : l'écriture va dans une table réservée aux élèves, et le refus est silencieux. La migration le règle ; d'ici là, l'écran ne promet rien.
 - **Le choix grille ou liste** suit le compte, plus l'appareil.
 - **Au téléphone, changer d'âge** ramène à la page où l'on avait ouvert le livre : on reste à la même leçon, à la même ligne.
-- **Le livre du prochain cours** (idée H) : seulement ses pages, jamais un téléphone rempli ; le plafond se lit dans un réglage.
+- **Le livre du prochain cours** (idée H) : seulement ses pages, jamais un téléphone rempli. Écrit le 25/12 : moins d'un mégaoctet pour tous les livres, il n'y a pas de plafond à régler.
 
 **Déjà fait, avant ce lot** (24/12, dans la PR #1101) : une place gardée dans l'ancien « Apprendre à lire » se rouvre à la leçon qui enseigne la même chose (`placesDuPlanDAvant`), pour l'élève et pour la classe. Plus tard, l'ancienne place aurait été remplacée dès la première page tournée.
 
