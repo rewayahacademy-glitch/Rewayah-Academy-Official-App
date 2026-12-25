@@ -15,9 +15,9 @@ en chemin : l'alerte de la direction, et la conversation qui saute.
 - **Sur une tablette, une longue conversation recule.** On lisait les derniers messages, le clavier se referme, et ils ne sont
   plus à l'écran. Tablette debout, cela arrive à tout le monde ; tablette couchée, à la direction, et bien moins aux autres.
 - **Sur une tablette et un ordinateur, la conversation saute quand on remonte la relire.** On arrive en haut, l'application va
-  chercher les messages plus anciens, et celui qu'on lisait part de l'écran. De même, un message qu'on envoie reste souvent caché
-  si le clavier bouge au même moment. Sur nos essais, ce qu'on lit reste en place 30 fois sur 30 avec ce lot, contre aucune
-  aujourd'hui ; le message envoyé se voit 28 fois sur 28, contre 7.
+  chercher les messages plus anciens, et celui qu'on lisait part de l'écran. Et si l'on envoie un message sans être redescendu, il
+  reste caché plus bas. Dans un vrai navigateur, réglé comme une tablette, ce qu'on lit reste en place 18 fois sur 18 avec ce lot,
+  contre aucune aujourd'hui ; ce message envoyé se voit 24 fois sur 24, contre aucune.
 - **Chez la direction, une alerte urgente fait repartir de zéro la page ouverte.** Un enseignant signale la sécurité d'un enfant :
   le bandeau rouge arrive, et au même moment la liste des élèves revient en haut, la recherche ou le formulaire commencé
   s'efface, et dans Messages le curseur sort de la case. La même chose se produit quand l'alerte est réglée. Ce défaut est ancien ;
@@ -27,7 +27,7 @@ en chemin : l'alerte de la direction, et la conversation qui saute.
   couché, une tablette et un ordinateur. Téléphone couché, clavier refermé : la case se voit entière 72 fois sur 72, contre
   aucune aujourd'hui. Tablette, longue conversation : ce qu'on lisait reste en place 36 fois sur 36, contre 6 aujourd'hui.
   Une alerte urgente arrive : la page et le texte commencé restent 10 fois sur 10, contre aucune aujourd'hui. Safari n'a pas été
-  essayé : un vrai iPhone est à essayer en premier. Ce qui a été ajouté après la relecture (n° 5, 7 et 8 ci-dessous) n'a été
+  essayé : un vrai iPhone est à essayer en premier. Le réseau coupé pendant qu'on écrit une annonce (n° 5 ci-dessous) n'a été
   vérifié que dans nos essais, pas dans ce navigateur. Sur les images, les personnes et les messages sont inventés.
 - **Ce que l'on perd.** Une conversation au nom long prend une ligne de plus dans la liste.
 
@@ -44,7 +44,7 @@ Aucun mot n'est nouveau, aucun élément n'a changé de place.
 | 5 | Une page basse dont le titre défile avec le contenu (un téléphone couché, texte doublé), quand le clavier se referme ; et toute page, clavier ouvert, quand un bandeau arrive en haut ou que l'appareil tourne | La page sautait, à son début ou à la case. → Elle reste où on la lit ; si l'on écrit, la ligne qu'on écrit reste au-dessus du clavier | 24/12, même phrase |
 | 6 | La direction, n'importe quelle page, quand une alerte urgente arrive ou est réglée | La page repartait de zéro. → Le bandeau la pousse vers le bas, et c'est tout : la liste reste où on la lit, le texte commencé reste écrit | Aucune : défaut trouvé en vérifiant le lot, corrigé avec l'accord du pilote |
 | 7 | Messages, sur une tablette ou un ordinateur, quand on remonte et que des messages plus anciens arrivent | Le message qu'on lisait partait de l'écran. → Il reste où il est | Aucune : défaut trouvé en vérifiant le lot, comme au n° 6 |
-| 8 | Messages, sur une tablette ou un ordinateur, quand on envoie un message et que le clavier bouge | Le message envoyé restait souvent caché. → La conversation descend jusqu'à lui | Aucune : comme au n° 7 |
+| 8 | Messages, sur une tablette ou un ordinateur, quand on envoie un message sans être en bas de la conversation, ou que le clavier bouge au même moment | Le message envoyé restait caché plus bas. → La conversation descend jusqu'à lui | Aucune : comme au n° 7 |
 
 **Si l'on est en train de faire glisser les messages quand le clavier se referme, le doigt garde la main** : la conversation ne
 bouge que sous lui.
@@ -72,7 +72,8 @@ commencé se perd, comme aujourd'hui.
    l'écran.
 5. Une tablette ou un ordinateur, une conversation de plus de cinquante messages : remonter jusqu'en haut, puis lire. D'autres
    messages s'ajoutent au-dessus, celui qu'on lit ne bouge pas.
-6. Une tablette, écrire un message, l'envoyer et refermer le clavier aussitôt : le message envoyé se voit.
+6. La même conversation : remonter, écrire un message et l'envoyer sans redescendre. La conversation descend jusqu'à lui, même si
+   l'on referme le clavier aussitôt.
 7. Un téléphone debout, « Messages » : rien n'a bougé.
 
 L'alerte (n° 6) ne se provoque pas pour essayer : elle vient d'un vrai signalement sur la sécurité d'un enfant.
@@ -106,14 +107,19 @@ ouverte dans Chromium, un téléphone couché puis une tablette debout).
 - **Le clavier se referme** (`lib/features/com_messages/fil_contextuel.dart`). Le fil retirait à la liste la hauteur du clavier.
   Mais une liste qui grandit revient d'elle-même à sa fin (`RangeMaintainingScrollPhysics`) : la hauteur était donc retirée une
   fois de trop. Il part maintenant de la hauteur de la liste, jamais de celle du clavier (`_garderLaLecture`) : ce qu'on lit au bas
-  de la liste y reste, et sa fin reste à l'écran si elle y était, ou si la liste y glissait d'elle-même (un message vient de partir
-  ou d'arriver). Pendant quatre images : chacune ajoute ce que la liste vient de perdre ou de gagner, là où elle est, et ne rejoue
-  jamais une place ; le doigt qui fait défiler l'arrête, et une liste menée ailleurs entre-temps y reste.
+  de la liste y reste, et sa fin reste à l'écran si elle y était. Pendant quatre images : chacune ajoute ce que la liste vient de
+  perdre ou de gagner, là où elle est, et ne rejoue jamais une place ; le doigt qui fait défiler l'arrête, une liste menée ailleurs
+  entre-temps y reste, une liste qui descend d'elle-même vers un message (`DefilementFil.descend`) continue.
 - **Les anciens messages et l'envoi** (`lib/core/widgets/fil_discussion.dart`, tablette et ordinateur : la liste n'y est pas
   inversée). Le fil revenait à ce qu'on lisait en ajoutant la différence des longueurs de la liste ; elle est paresseuse, ses
   longueurs sont des estimations. Il retient maintenant le dernier message qui commence dans la fenêtre (`_tenirLaLecture`) et l'y
-  remet (`_ramener`). Un envoi qui glisse vers la fin n'est plus arrêté par rien (`glisseVersSaFin`), et rejoint la vraie fin en
-  arrivant.
+  remet (`_ramener`). Quand un message part ou arrive, la liste dit elle-même qu'elle descend (`DefilementFil.descend`) : ni le
+  clavier ni d'anciens messages ne l'arrêtent, seule la personne le peut (le doigt, la molette). Elle note son arrivée pendant
+  qu'elle bouge (`_allerEnBas`), puis rejoint sa vraie fin d'un coup : sautée trop loin, elle restait vide le temps d'y revenir.
+- **Ce que les essais courants ne montrent pas.** Un navigateur dit une animation finie après la mise en page de l'image,
+  l'application native et `tester.pump` avant : une première correction, juste dans tous les essais, laissait dans Chromium le message
+  envoyé 150 à 970 points trop bas. `imageDuNavigateur` (`test/support/image_du_navigateur.dart`) rend une image comme un navigateur ;
+  à employer pour tout essai où une liste défile d'elle-même pendant que la page change.
 - **La page** (`lib/core/widgets/page_shell.dart`). Une page dont le corps ne tient pas sous la tête fixe passe en défilement global.
   Elle réessayait la tête fixe à chaque changement de fenêtre, et revenait donc à son début : elle garde sa forme jusqu'à ce que son
   corps tienne de nouveau. Et un clavier qui s'ouvre la mène à la case où l'on écrit ; un bandeau qui arrive ou l'appareil qui
@@ -139,6 +145,13 @@ ouverte dans Chromium, un téléphone couché puis une tablette debout).
   - une alerte arrive, puis elle est réglée (Élèves à 768, 1024, 1280 et 1440 : la liste et la recherche ; Messages à 667, 740,
     768, 844, 932 et 1280 : on continue d'écrire sans retoucher la case) : 0 cas sur 10 avant, 10 après. Avant, dans Messages,
     clavier ouvert, l'alerte levait aussi une erreur (« Too many elements ») ; plus aucune après.
+  - une alerte arrive pendant qu'on écrit, clavier ouvert (Messages à quatre tailles, Élèves, Nouvelle offre, Accès des agents) : la
+    ligne qu'on écrit se voit dans 6 cas sur 9 avant, 9 après ; une tablette qu'on tourne en écrivant un message : 1 cas sur 2
+    avant, 2 après ;
+  - le fil (300 messages, servis par pages de 50 ; le clavier et la page de messages plus anciens arrivent à des instants
+    différents), enseignant, 768 × 1024 et 1024 × 690 : lecture 0 cas sur 18 avant, 18 après ; envoi depuis le haut 0 sur 24 avant,
+    24 après ; envoi depuis la fin 5 sur 8 avant, 8 après. Quatre fois plus lent, famille, direction, ordinateur, téléphone : aucun
+    échec après. La liste exacte des cas est dans la revue.
 - Critères : `test/core/widgets/ligne_conversation_test.dart` et `test/features/com_messages/messages_tablette_test.dart` (les noms ;
   la case et la lecture quand le clavier se referme), `test/features/comptable/beneficiaires/voir_fil_test.dart` (le comptable),
   `test/widgets/page_shell_hauteur_corps_test.dart` (la page ; un bandeau, l'appareil qui tourne),

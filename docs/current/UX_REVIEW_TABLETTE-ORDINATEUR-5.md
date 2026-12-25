@@ -47,14 +47,16 @@ Le comptable, dans la conversation d'un paiement, sur huit cas : 2 sur `main`, 8
 Les mêmes résultats quand l'alerte est réglée (liste et texte). Sans alerte, les pages ont la même géométrie : images identiques à
 l'octet à 768, 1024, 1280 et 1440.
 
-**D'anciens messages arrivent pendant qu'on lit plus haut, ou le clavier bouge pendant un envoi.** Tablette et ordinateur, défaut
-trouvé en croisant le clavier et l'arrivée des messages. Une conversation aux messages courts et longs, chez l'enseignant, à
-768 × 1024 et 1024 × 690, en essai :
+**D'anciens messages arrivent pendant qu'on lit plus haut, ou l'on envoie un message sans être à la fin.** Tablette et ordinateur,
+défaut trouvé en croisant le clavier et l'arrivée des messages. Une conversation aux messages courts et longs, chez l'enseignant,
+à 768 × 1024 et 1024 × 690, en essai :
 
 | Ce qui est mesuré | `main` | Avec ce lot |
 | :-- | :-- | :-- |
 | D'anciens messages arrivent, clavier immobile, qui s'ouvre ou se referme : le message qu'on lit reste au même endroit, à un point près | 0 sur 30 | 30 sur 30 |
 | On envoie un message, le clavier bouge ou d'anciens messages arrivent : il se voit en entier, la liste est à sa fin | 7 sur 28 | 28 sur 28 |
+| Le même envoi, depuis le haut, dans un navigateur qui peine (une image toutes les 50 ou 100 millièmes de seconde) ; la liste ne reste pas vide plus d'une image | 3 sur 30 | 30 sur 30 |
+| On lit à la fin ou 60 points plus haut, le clavier s'ouvre ou se referme : rien d'autre ne bouge | 3 sur 8 | 8 sur 8 |
 
 **Dans un vrai navigateur**, l'application compilée, les mêmes personnes inventées : Chromium sans écran, sous Linux.
 
@@ -67,6 +69,31 @@ trouvé en croisant le clavier et l'arrivée des messages. Une conversation aux 
 | Processeur six fois plus lent, famille et direction, clavier refermé : la case se voit entière | non mesuré | 16 sur 16 |
 | Le clavier s'ouvre (lot 4), trois rôles, texte ×1 et ×1,5 : la case se voit entière | 24 sur 24 | 24 sur 24 |
 | Une alerte arrive, puis elle est réglée : la liste et la recherche d'Élèves restent (768, 1024, 1280 et 1440) ; dans Messages, on continue d'écrire sans retoucher la case (667, 740, 768, 844, 932 et 1280) | 0 sur 10 | 10 sur 10 |
+| Une alerte arrive pendant qu'on écrit, clavier ouvert (Messages à quatre tailles ; Élèves et Nouvelle offre à 390 × 844 et 740 × 360 ; Accès des agents à 390 × 844) : la ligne qu'on écrit se voit, entière ou autant que la place le permet | 6 sur 9 | 9 sur 9 |
+| On tourne une tablette, clavier ouvert, en écrivant un message : la ligne qu'on écrit se voit | 1 sur 2 | 2 sur 2 |
+
+Le fil d'une conversation, dans le même navigateur : 300 messages d'une à dix lignes, servis par pages de 50. Le clavier reste
+immobile, s'ouvre ou se referme ; la page de messages plus anciens arrive 60 millièmes de seconde avant lui, en même temps, 40 ou
+160 millièmes après.
+
+| Geste | Tailles (hauteur du clavier) | Rôle, vitesse | `main` | Avec ce lot |
+| :-- | :-- | :-- | :-- | :-- |
+| On lit plus haut, d'anciens messages arrivent : le message lu reste au même endroit, à un point près | 768 × 1024 (330), 1024 × 690 (400) | enseignant | 0 sur 18 | 18 sur 18 |
+| On envoie un message depuis le haut, avec ou sans anciens messages : il se voit en entier | les mêmes | enseignant | 0 sur 24 | 24 sur 24 |
+| On envoie un message depuis la fin ; le clavier reste fermé, reste ouvert, se referme ou s'ouvre | les mêmes | enseignant | 5 sur 8 | 8 sur 8 |
+| On ouvre la conversation, puis le clavier bouge : elle reste à sa fin | les mêmes | enseignant | 4 sur 6 | 6 sur 6 |
+| Un doigt se pose 0 à 160 millièmes de seconde après l'envoi : la liste s'arrête sous lui | les mêmes | enseignant | 10 sur 10 | 10 sur 10 |
+| L'envoi depuis la fin | les mêmes | enseignant, processeur quatre fois plus lent | 5 sur 8 | 8 sur 8 |
+| Les quatre autres gestes | les mêmes | enseignant, processeur quatre fois plus lent | non mesuré | 58 sur 58 |
+| Lecture, envoi depuis le haut, ouverture | 768 × 1024 (330), 1024 × 768 (400) | famille ; direction | non mesuré | 32 sur 32 ; 32 sur 32 |
+| L'envoi depuis le haut | 768 × 1024 (330), 1024 × 768 (400) | famille, processeur quatre fois plus lent | non mesuré | 16 sur 16 |
+| Lecture, envoi depuis le haut, ouverture, sans clavier | 1280 × 800, 1440 × 900 | enseignant | non mesuré | 8 sur 8 |
+| Lecture, envoi depuis le haut, ouverture, téléphone debout | 390 × 844 (300) | famille ; enseignant, processeur quatre fois plus lent | non mesuré | 16 sur 16 ; 16 sur 16 |
+| L'envoi depuis la fin | 390 × 844 (300) ; 1280 × 800 et 1440 × 900 sans clavier | famille ; direction | 4 sur 4 ; 2 sur 2 | 4 sur 4 ; 2 sur 2 |
+| Lecture sans clavier, ouverture puis clavier, téléphone couché | 740 × 360 (180), 844 × 390 (200) | famille | non mesuré | 6 sur 6 |
+
+Après un envoi depuis le haut, la liste, sautée un peu trop loin, est parfois vide le temps d'une image, puis revient à sa fin ; chez
+la famille, cela arrive deux fois dans 4 cas sur 32.
 
 Sur les tablettes, avant ce lot, clavier refermé, conversation lue à la fin : debout, le dernier message finit 314 points plus bas
 que la liste, pour les trois rôles ; couchée, 384 points pour la direction ; pour la famille et l'enseignant, 66 points sous la
@@ -75,8 +102,7 @@ barre du navigateur et 4 seulement en plein écran. Lue plus haut, clavier ouver
 
 - Statut : `présent dans le code`, `testé localement`, dans les essais et dans Chromium. Ni `testé sur staging`, ni `déployé`.
   **Non vérifié** : Safari et Firefox ; un vrai iPhone, un vrai téléphone Android, une vraie tablette. Vérifiés dans les essais
-  seulement, pas dans Chromium : la case sous un bandeau et sur un appareil qui tourne, les anciens messages et l'envoi, les noms
-  arabes.
+  seulement, pas dans Chromium : le réseau coupé pendant qu'on écrit une annonce, les noms arabes.
 - Le lot ne touche ni une permission, ni un état du serveur, ni un texte : aucune migration, aucun mot nouveau.
 
 ## Les causes
@@ -93,7 +119,9 @@ barre du navigateur et 4 seulement en plein écran. Lue plus haut, clavier ouver
   la troisième image ; lue plus haut, la conversation reculait de 82 points.
 - **Les anciens messages** : la liste ne mesure que les lignes qu'elle montre. Le fil revenait à ce qu'on lisait en ajoutant la
   longueur de la page reçue, qui n'est alors qu'une estimation : des messages courts et longs suffisaient à l'égarer.
-- **L'envoi** : la liste glissait vers une fin estimée elle aussi, et le clavier, en bougeant, l'arrêtait en route.
+- **L'envoi** : la liste glissait vers une fin estimée elle aussi, et le clavier, en bougeant, l'arrêtait en route. Et un navigateur
+  dit une animation finie après la mise en page de l'image, l'application native avant : la fin de la liste venait d'être repoussée,
+  la liste ne se croyait pas arrivée. Les essais courants imitent l'application native ; ce défaut ne s'est vu que dans Chromium.
 - **L'alerte** : la coquille de la direction ne posait la zone du bandeau que lorsqu'une alerte était ouverte. La page changeait de
   place dans l'arbre, et Flutter en construisait une neuve.
 
@@ -113,7 +141,7 @@ GOV.UK exclu.
 | L'heure reste au bout de la première ligne du nom | Material 3 : « Use trailing text for supplemental details, like a price, count, or date » ; « Place supporting visuals and primary text in the same position in each list item » | Conforme | Alignée sur la ligne de base de la première ligne, plus au milieu du nom | Tablette debout, et texte à partir de 150 % : dessous, comme dans le lot 4 |
 | La liste garde ses 360 points | Material 3 : « The recommended custom widths are: 360dp, 412dp » ; 412 par défaut sur un grand écran | 360 gardé | Aucune : à 412, les noms de l'essai prenaient encore deux lignes, et la conversation perdait 52 points | Une des deux largeurs recommandées, pas celle par défaut |
 | Ce qu'on lit au bas de la conversation y reste, clavier ouvert puis refermé ; la fin reste à l'écran si elle y était | Pilote, 25/12 ; Apple : « keep important parts of your interface visible while the virtual keyboard is onscreen » ; Android : c'est à l'application de dire comment utiliser la place qui reste | Conforme | Le fil part de la hauteur de la liste, jamais de celle du clavier, pendant quatre images ; il part de l'endroit où elle est, il ne rejoue jamais une place | Aucun |
-| Un message part ou arrive pendant que le clavier change de hauteur : la liste va jusqu'à lui | Même règle : la partie importante de l'écran reste visible | Conforme | Rien n'arrête une liste qui glisse d'elle-même vers sa fin, et elle rejoint sa vraie fin en arrivant | Aucun |
+| Un message part ou arrive pendant que le clavier change de hauteur : la liste va jusqu'à lui | Même règle : la partie importante de l'écran reste visible | Conforme | Rien n'arrête une liste qui descend d'elle-même vers sa fin, sauf la personne, et elle rejoint sa vraie fin en arrivant | Une image, parfois deux, restent vides en route |
 | D'anciens messages arrivent pendant qu'on lit plus haut : le message lu reste au même endroit | Contrat de comportement : la page ne bouge pas à la place de la personne | Conforme | Le fil retient le dernier message qui commence dans la fenêtre, et l'y remet, sans estimer de longueur | Pendant une ou deux images (moins de 40 millièmes de seconde), d'autres messages passent ; un doigt qui fait défiler à cet instant est arrêté, comme aujourd'hui |
 | Le doigt qui fait défiler garde la main | Contrat de comportement : la page ne bouge pas à la place de la personne | Conforme | La correction s'arrête dès qu'un doigt fait défiler la liste | Aucun |
 | Une page dont la tête défile garde sa forme et sa place quand la fenêtre change ; un clavier qui s'ouvre la mène à la case | Même règle | Conforme | Dans la page commune | Aucun : la page a la même géométrie qu'avant dès que le corps tient |
@@ -143,7 +171,9 @@ GOV.UK exclu.
 - `test/core/widgets/fil_lecture_tenue_test.dart` : des messages d'une à dix lignes, trois tailles de fenêtre, lus en quatre
   endroits ; une page plus ancienne arrive, ou deux de suite, ou une page et des messages neufs : le message lu ne bouge pas.
   `test/features/com_messages/clavier_et_anciens_messages_test.dart` : la même chose dans la vraie page, pendant que le clavier
-  s'ouvre ou se referme ; et un message envoyé se voit en entier, que le clavier bouge ou que d'anciens messages arrivent.
+  s'ouvre ou se referme ; un message envoyé se voit en entier, que le clavier bouge ou que d'anciens messages arrivent, y compris
+  dans un navigateur qui peine (`test/support/image_du_navigateur.dart` rend une image comme lui) ; deux messages coup sur coup ;
+  le doigt ou la molette arrête la liste qui descend, et elle reste là.
 - `test/features/comptable/beneficiaires/voir_fil_test.dart` : le comptable, trois téléphones couchés.
 - `test/widgets/page_shell_hauteur_corps_test.dart` : la page garde sa place et sa forme ; rouvrir le clavier pendant qu'une
   animation tourne ne la fait pas changer de forme ; un bandeau arrive, clavier ouvert, à 390 × 844 et 740 × 360 : la ligne qu'on
