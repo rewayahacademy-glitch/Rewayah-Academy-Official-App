@@ -119,15 +119,58 @@ void main() {
         });
       }
 
-      // Le texte agrandi la ou la liste est a cote de la conversation, et au
-      // telephone : les noms etaient coupes (pilote, 24/12/2026).
-      for (final (Size taille, bool ouverte) in const <(Size, bool)>[
-        (telephone, false),
-        (tabletteCouchee, true),
-        (ordinateur, true),
-        (grandOrdinateur, true),
-      ]) {
-        for (final double echelle in <double>[1.5, 2]) {
+      // 768 debout : la place est de 640, deux colonnes en demandent 600 au texte
+      // de l'usager. La bascule tombe entre 6 et 8 % (pilote, 25/12/2026).
+      testWidgets('768 debout, texte x 1.06 : la liste reste a cote, tout se '
+          'lit ; x 1.08 : une surface a la fois', (WidgetTester tester) async {
+        await monterMessagesPour(
+          tester,
+          role,
+          taille: tabletteDebout,
+          echelle: 1.06,
+        );
+        expect(
+          _large(tester, _conversation),
+          greaterThanOrEqualTo(EspaceTravailAdaptatif.largeurContenuMin),
+        );
+        verifierAucunMotCoupe(tester, _conversation);
+        expect(
+          motsCoupes(
+            tester,
+            find.descendant(
+              of: _liste,
+              matching: find.text(autresConversations[1]),
+            ),
+          ),
+          isEmpty,
+        );
+        expect(tester.takeException(), isNull);
+
+        await monterMessagesPour(
+          tester,
+          role,
+          taille: tabletteDebout,
+          echelle: 1.08,
+        );
+        expect(_liste, findsNothing);
+        expect(_conversation, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      // La ou la liste est a cote de la conversation, et au telephone quand le
+      // texte est agrandi : les noms etaient coupes (pilote, 24 et 25/12/2026).
+      for (final (Size taille, bool ouverte, List<double> echelles)
+          in const <(Size, bool, List<double>)>[
+            (telephone, false, <double>[1.5, 2]),
+            (Size(744, 1133), true, <double>[1]),
+            (tabletteDebout, true, <double>[1]),
+            (Size(820, 1180), true, <double>[1]),
+            (Size(834, 1194), true, <double>[1]),
+            (tabletteCouchee, true, <double>[1.5, 2]),
+            (ordinateur, true, <double>[1.5, 2]),
+            (grandOrdinateur, true, <double>[1.5, 2]),
+          ]) {
+        for (final double echelle in echelles) {
           testWidgets('${taille.width.toInt()}, texte x $echelle : chaque nom '
               'de la liste est entier', (WidgetTester tester) async {
             await monterMessagesPour(

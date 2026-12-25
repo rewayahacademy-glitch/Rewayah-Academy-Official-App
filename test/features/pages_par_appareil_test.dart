@@ -35,8 +35,8 @@ const List<Size> _texteAgrandi = <Size>[
 ];
 
 /// Ce qui s'arrete au bout de sa ligne, par regle, dans la liste des Messages :
-/// l'apercu d'un message, la fonction d'une personne, et son nom tant que le
-/// texte est sous 150 %.
+/// l'apercu d'un message, la fonction d'une personne, et son nom entre le texte
+/// normal et 150 %.
 Set<String> _arretsVoulus(double echelle) => <String>{
   for (final String texte in <String>[
     'Bonjour, une question sur la séance de jeudi.',
@@ -45,7 +45,8 @@ Set<String> _arretsVoulus(double echelle) => <String>{
       '${role.interlocuteur.nomAffiche}, ${role.interlocuteur.fonction}',
       role.interlocuteur.fonction!,
     ],
-    if (echelle < SeuilsTexteAgrandi.echelle) ...autresConversations,
+    if (echelle > 1 && echelle < SeuilsTexteAgrandi.echelle)
+      ...autresConversations,
   ])
     '$texte : tronque',
 };

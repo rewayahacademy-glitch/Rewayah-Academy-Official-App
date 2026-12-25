@@ -1,7 +1,9 @@
 // TABLETTE-ORDINATEUR, lot 4 (directeur, 24/12/2026 : « pour chaque appareil,
 // les elements doivent etre dessines pour cet appareil, pas adaptes ») : la barre
-// de defilement au bord de la fenetre d'un ordinateur, et les noms de la liste
-// des Messages quand le texte est agrandi.
+// de defilement au bord de la fenetre d'un ordinateur, les noms de la liste des
+// Messages quand le texte est agrandi, et le champ d'une conversation au-dessus
+// du clavier d'un telephone couche. Les tablettes debout sont dans
+// `tablette_messages_capture_test.dart`.
 //
 // Flutter ne dote d'une barre que les ordinateurs : les pages defilent ici a la
 // molette, comme sous Windows. Donnees inventees. Saute sans CAPTURE_DIR.
@@ -24,6 +26,7 @@ import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
+import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 
 import '../router/support_routeur.dart' hide stabiliser;
 import '../support/ecrans_larges.dart';
@@ -171,6 +174,24 @@ void main() {
             ouverte: false,
           );
           await capturerVue(tester, 'messages-${role.name}-390-x$echelle');
+        });
+      }
+
+      for (final (Size taille, double clavier) in const <(Size, double)>[
+        (Size(740, 360), 180),
+        (telephoneCouche, 200),
+      ]) {
+        final int large = taille.width.toInt();
+        testWidgets('messages, ${role.name} $large, clavier ouvert', (
+          WidgetTester tester,
+        ) async {
+          await monterMessagesPour(tester, role, taille: taille);
+          final Finder champ = find.byKey(FilDiscussion.champKey);
+          await tester.ensureVisible(champ);
+          await tester.pump();
+          await tester.tap(champ);
+          await ouvrirClavier(tester, clavier);
+          await capturerVue(tester, 'messages-${role.name}-$large-clavier');
         });
       }
     }
