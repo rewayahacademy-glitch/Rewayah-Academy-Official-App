@@ -8051,23 +8051,29 @@ class Traductions$etat$motifs$fr {
 
 	// Translations
 
-	/// fr: 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.'
-	String get accesSuspenduEnseignant => 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.';
+	/// fr: 'Aucun élève ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.'
+	String get accesSuspenduEnseignant => 'Aucun élève ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.';
 
-	/// fr: 'L'accès à cette classe était suspendu : pas de remplacement ni de report.'
-	String get accesSuspenduFamille => 'L\'accès à cette classe était suspendu : pas de remplacement ni de report.';
+	/// fr: 'L'accès aux cours était suspendu : pas de remplacement ni de report.'
+	String get accesSuspenduFamille => 'L\'accès aux cours était suspendu : pas de remplacement ni de report.';
 
-	/// fr: 'L'accès à cette classe était fermé : il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.'
-	String get accesSuspenduEnfant => 'L\'accès à cette classe était fermé : il n\'y a pas eu de cours. Ton tuteur peut gérer l\'accès.';
+	/// fr: 'L'accès à tes cours était fermé : il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.'
+	String get accesSuspenduEnfant => 'L\'accès à tes cours était fermé : il n\'y a pas eu de cours. Ton tuteur peut gérer l\'accès.';
 
-	/// fr: 'La classe n'avait aucun élève : pas de remplacement ni de report.'
-	String get aucunEleve => 'La classe n\'avait aucun élève : pas de remplacement ni de report.';
+	/// fr: 'Aucun élève n'était inscrit : pas de remplacement ni de report.'
+	String get aucunEleve => 'Aucun élève n\'était inscrit : pas de remplacement ni de report.';
 
 	/// fr: 'La classe est fermée.'
 	String get classeFermee => 'La classe est fermée.';
 
 	/// fr: 'La classe est fermée : {motif}'
 	String classeFermeeAvec({required Object motif}) => 'La classe est fermée : ${motif}';
+
+	/// fr: 'Le cours individuel est arrêté.'
+	String get coursArrete => 'Le cours individuel est arrêté.';
+
+	/// fr: 'Le cours individuel est arrêté : {motif}'
+	String coursArreteAvec({required Object motif}) => 'Le cours individuel est arrêté : ${motif}';
 }
 
 // Path: salle.phraseClasse
@@ -37727,14 +37733,14 @@ class Traductions$h18$enseignant$fr {
 	/// fr: 'Date proposée : {quand}.'
 	String proposee({required Object quand}) => 'Date proposée : ${quand}.';
 
-	/// fr: 'Sans réponse de votre part, l'application la fixera le {quand}.'
-	String echeance({required Object quand}) => 'Sans réponse de votre part, l\'application la fixera le ${quand}.';
+	/// fr: 'Confirmez-la ou choisissez-en une autre avant le {quand} : la classe n'est prévenue qu'après votre geste.'
+	String echeance({required Object quand}) => 'Confirmez-la ou choisissez-en une autre avant le ${quand} : la classe n\'est prévenue qu\'après votre geste.';
 
 	/// fr: 'Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.'
 	String get sansProposition => 'Aucun moment libre n\'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.';
 
-	/// fr: 'L'application n'a pas trouvé de moment libre : la direction est prévenue. Vous pouvez encore fixer la date vous-même.'
-	String get relance => 'L\'application n\'a pas trouvé de moment libre : la direction est prévenue. Vous pouvez encore fixer la date vous-même.';
+	/// fr: 'La nouvelle date n'est toujours pas fixée : la direction est prévenue, et vous pouvez encore la fixer vous-même.'
+	String get relance => 'La nouvelle date n\'est toujours pas fixée : la direction est prévenue, et vous pouvez encore la fixer vous-même.';
 
 	/// fr: '(one) {Voir l'autre séance} (other) {Voir les {n} autres}'
 	String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -37784,14 +37790,14 @@ class Traductions$h18$planning$fr {
 
 	// Translations
 
-	/// fr: 'L'application fixera le {quand} si personne ne le fait avant le {echeance}.'
-	String proposee({required Object quand, required Object echeance}) => 'L\'application fixera le ${quand} si personne ne le fait avant le ${echeance}.';
+	/// fr: 'Date proposée : {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'est annoncé à la classe.'
+	String proposee({required Object quand, required Object echeance}) => 'Date proposée : ${quand}. L\'enseignant a jusqu\'au ${echeance} pour la confirmer. Rien n\'est annoncé à la classe.';
 
 	/// fr: 'Date proposée : {quand}.'
 	String proposeeSansEcheance({required Object quand}) => 'Date proposée : ${quand}.';
 
-	/// fr: 'Aucun moment libre trouvé par l'application : fixez la date vous-même.'
-	String get relance => 'Aucun moment libre trouvé par l\'application : fixez la date vous-même.';
+	/// fr: 'L'enseignant n'a pas confirmé à temps : fixez la nouvelle date. Rien n'est annoncé à la classe.'
+	String get relance => 'L\'enseignant n\'a pas confirmé à temps : fixez la nouvelle date. Rien n\'est annoncé à la classe.';
 }
 
 // Path: h18.notifications
@@ -37808,11 +37814,17 @@ class Traductions$h18$notifications$fr {
 	/// fr: 'Séance reportée : la nouvelle date est fixée au {quand}.'
 	String fixeeQuand({required Object quand}) => 'Séance reportée : la nouvelle date est fixée au ${quand}.';
 
-	/// fr: 'Une séance reportée attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.'
-	String get sansDate => 'Une séance reportée attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.';
+	/// fr: 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.'
+	String get sansDate => 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.';
 
-	/// fr: 'La séance reportée de la classe {classe} attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.'
-	String sansDateClasse({required Object classe}) => 'La séance reportée de la classe ${classe} attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.';
+	/// fr: 'La séance reportée de la classe {classe} attend toujours sa nouvelle date : fixez-la dans le planning.'
+	String sansDateClasse({required Object classe}) => 'La séance reportée de la classe ${classe} attend toujours sa nouvelle date : fixez-la dans le planning.';
+
+	/// fr: 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
+	String get sansDateEnseignant => 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.';
+
+	/// fr: 'Votre séance reportée de la classe {classe} attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
+	String sansDateEnseignantClasse({required Object classe}) => 'Votre séance reportée de la classe ${classe} attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.';
 
 	/// fr: 'L'enseignant n'est pas encore dans la salle : un remplaçant est recherché.'
 	String get titulaireEnRetardFoyer => 'L\'enseignant n\'est pas encore dans la salle : un remplaçant est recherché.';

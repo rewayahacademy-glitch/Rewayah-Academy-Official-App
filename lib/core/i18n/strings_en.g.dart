@@ -1342,8 +1342,8 @@ class _Traductions$parcours$en extends Traductions$parcours$fr {
 	@override String get lieuQuestion => 'Where are you?';
 	@override String get lieuRaison => 'We only use it to show you schedules in your local time. We never ask for your exact location, and this answer does not leave your file.';
 	@override String get lieuSuggere => 'Suggested from your device\'s time';
-	@override String niveauQuestion({required Object prenom}) => 'Where is ${prenom} today?';
-	@override String get niveauQuestionSoi => 'Where are you today?';
+	@override String niveauQuestion({required Object prenom}) => 'What level is ${prenom} at today?';
+	@override String get niveauQuestionSoi => 'What level are you at today?';
 	@override String get niveauRaison => 'Your answer guides the first suggestions. It does not set the official level: the academy assigns it after a conversation with a teacher.';
 	@override String get niveauDebutLettres => 'We start with the letters';
 	@override String get niveauLettresAvecAide => 'Letters are recognised, reading needs help';
@@ -4199,12 +4199,14 @@ class _Traductions$etat$motifs$en extends Traductions$etat$motifs$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get accesSuspenduEnseignant => 'No student in the class could enter (access suspended): no replacement and no postponement.';
-	@override String get accesSuspenduFamille => 'Access to this class was suspended: no replacement and no postponement.';
-	@override String get accesSuspenduEnfant => 'Access to this class was closed: there was no lesson. Your guardian can manage access.';
-	@override String get aucunEleve => 'The class had no students: no replacement and no postponement.';
+	@override String get accesSuspenduEnseignant => 'No student could enter (access suspended): no replacement and no postponement.';
+	@override String get accesSuspenduFamille => 'Access to the lessons was suspended: no replacement and no postponement.';
+	@override String get accesSuspenduEnfant => 'Access to your lessons was closed: there was no lesson. Your guardian can manage access.';
+	@override String get aucunEleve => 'No student was enrolled: no replacement and no postponement.';
 	@override String get classeFermee => 'The class is closed.';
 	@override String classeFermeeAvec({required Object motif}) => 'The class is closed: ${motif}';
+	@override String get coursArrete => 'The private lessons have ended.';
+	@override String coursArreteAvec({required Object motif}) => 'The private lessons have ended: ${motif}';
 }
 
 // Path: salle.phraseClasse
@@ -5442,7 +5444,7 @@ class _Traductions$inscription$questionnaire$en extends Traductions$inscription$
 	@override String get garcon => 'A boy';
 	@override String get fille => 'A girl';
 	@override String get genreRaison => 'The academy takes this into account when forming classes.';
-	@override String get niveauQuestionMoi => 'Where are you today?';
+	@override String get niveauQuestionMoi => 'What level are you at today?';
 	@override String etapeCourte({required Object n, required Object total}) => '${n} of ${total}';
 	@override String get recapTitre => 'Here is what we understood';
 	@override String get recapApprenants => 'Who is learning';
@@ -16010,8 +16012,8 @@ class _Traductions$onboarding$niveau$en extends Traductions$onboarding$niveau$fr
 
 	// Translations
 	@override String get dit => 'Answer as accurately as you can: a teacher will check during the first session.';
-	@override String get titreMoi => 'Where are you today?';
-	@override String titre({required Object prenom}) => 'Where is ${prenom} today?';
+	@override String get titreMoi => 'What level are you at today?';
+	@override String titre({required Object prenom}) => 'What level is ${prenom} at today?';
 	@override late final _Traductions$onboarding$niveau$moi$en moi = _Traductions$onboarding$niveau$moi$en._(_root);
 	@override late final _Traductions$onboarding$niveau$il$en il = _Traductions$onboarding$niveau$il$en._(_root);
 	@override late final _Traductions$onboarding$niveau$elle$en elle = _Traductions$onboarding$niveau$elle$en._(_root);
@@ -18239,9 +18241,9 @@ class _Traductions$h18$enseignant$en extends Traductions$h18$enseignant$fr {
 	// Translations
 	@override String get titre => 'Session postponed · New date to come';
 	@override String proposee({required Object quand}) => 'Proposed date: ${quand}.';
-	@override String echeance({required Object quand}) => 'If we don\'t hear from you, the app will confirm it on ${quand}.';
+	@override String echeance({required Object quand}) => 'Confirm it or choose another one before ${quand}: the class is only told once you have done so.';
 	@override String get sansProposition => 'No free time was found for you and your students in the next four weeks: choose the new date.';
-	@override String get relance => 'The app found no free time: the management is notified. You can still set the date yourself.';
+	@override String get relance => 'The new date is still not set: the management has been told, and you can still set it yourself.';
 	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'See the other session',
 		other: 'See the ${n} others',
@@ -18266,9 +18268,9 @@ class _Traductions$h18$planning$en extends Traductions$h18$planning$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String proposee({required Object quand, required Object echeance}) => 'The app will set ${quand} if nobody does it before ${echeance}.';
+	@override String proposee({required Object quand, required Object echeance}) => 'Proposed date: ${quand}. The teacher has until ${echeance} to confirm it. Nothing has been announced to the class.';
 	@override String proposeeSansEcheance({required Object quand}) => 'Proposed date: ${quand}.';
-	@override String get relance => 'The app found no free time: set the date yourself.';
+	@override String get relance => 'The teacher did not confirm in time: set the new date. Nothing has been announced to the class.';
 }
 
 // Path: h18.notifications
@@ -18280,8 +18282,10 @@ class _Traductions$h18$notifications$en extends Traductions$h18$notifications$fr
 	// Translations
 	@override String get fixee => 'Postponed session: the new date is set.';
 	@override String fixeeQuand({required Object quand}) => 'Postponed session: the new date is set for ${quand}.';
-	@override String get sansDate => 'A postponed session is waiting for its new date: no free time found. Set it in the schedule.';
-	@override String sansDateClasse({required Object classe}) => 'The postponed session of class ${classe} is waiting for its new date: no free time found. Set it in the schedule.';
+	@override String get sansDate => 'A postponed session still has no new date: set it in the schedule.';
+	@override String sansDateClasse({required Object classe}) => 'The postponed session of class ${classe} still has no new date: set it in the schedule.';
+	@override String get sansDateEnseignant => 'Your postponed session still has no new date: confirm the proposed date or choose another one.';
+	@override String sansDateEnseignantClasse({required Object classe}) => 'Your postponed session with class ${classe} still has no new date: confirm the proposed date or choose another one.';
 	@override String get titulaireEnRetardFoyer => 'The teacher is not in the room yet: a replacement is being sought.';
 	@override String get remplacantArriveFoyer => 'A replacement is arriving to give the lesson.';
 }

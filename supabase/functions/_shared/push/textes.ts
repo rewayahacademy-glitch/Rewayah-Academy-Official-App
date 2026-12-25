@@ -224,13 +224,24 @@ export const TEXTES: Record<string, Ligne> = {
     es: 'La sesión aplazada ya tiene nueva fecha: consúltela en la aplicación.',
     pt: 'A sessão adiada já tem nova data: consulte-a na aplicação.',
   },
-  // H18 : la direction relancee, une seule fois, quand l'application n'a pas pu fixer la nouvelle date.
+  // Directeur, 25/12/2026 : personne n'a fixe la nouvelle date a temps. L'enseignant de la classe et la direction sont
+  // relances, une seule fois ; l'application ne fixe jamais la date elle-meme, et la famille ne recoit rien.
   seance_reportee_sans_date: {
-    fr: 'Une séance reportée attend sa nouvelle date : fixez-la dans le planning.',
-    ar: 'حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
-    en: 'A postponed session is waiting for its new date: set it in the schedule.',
-    es: 'Una sesión aplazada espera su nueva fecha: fíjela en el calendario.',
-    pt: 'Uma sessão adiada aguarda a nova data: defina-a no calendário.',
+    fr: (p) => p === 'classe'
+      ? 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
+      : 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.',
+    ar: (p) => p === 'classe'
+      ? 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.'
+      : 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
+    en: (p) => p === 'classe'
+      ? 'Your postponed session still has no new date: confirm the proposed date or choose another one.'
+      : 'A postponed session still has no new date: set it in the schedule.',
+    es: (p) => p === 'classe'
+      ? 'Su sesión aplazada sigue sin nueva fecha: confirme la fecha propuesta o elija otra.'
+      : 'Una sesión aplazada sigue sin nueva fecha: fíjela en el calendario.',
+    pt: (p) => p === 'classe'
+      ? 'A sua sessão adiada continua sem nova data: confirme a data proposta ou escolha outra.'
+      : 'Uma sessão adiada continua sem nova data: defina-a no calendário.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)
@@ -267,7 +278,7 @@ export const TEXTES: Record<string, Ligne> = {
   classe_supprimee: {
     fr: 'La classe est fermée : la direction vous donne la suite dans l\'application.',
     ar: 'أُغلق الفصل: تُعلمكم الإدارة بما يلي في التطبيق.',
-    en: 'The class is closed: the management gives you the next steps in the app.',
+    en: 'The class has closed: you will find what happens next in the app.',
   },
   // SUIVI-ATTENTE (S5, S8) : l'enseignant (portee « classe ») a sa propre
   // phrase et le geste « Me presenter » ; la famille et l'eleve adulte lisent
@@ -964,19 +975,27 @@ export const MOTIFS_ANNULATION: Record<string, Record<Langue, string>> = {
     es: 'Una sesión está anulada: la clase está cerrada.',
     pt: 'Uma sessão está anulada: a turma está encerrada.',
   },
+  // Le meme fait, pour un cours individuel (migration 20261226371200).
+  cours_arrete: {
+    fr: 'Une séance est annulée : le cours individuel est arrêté.',
+    ar: 'أُلغيت حصة: توقفت الدروس الفردية.',
+    en: 'A session is cancelled: the private lessons have ended.',
+    es: 'Una sesión está anulada: las clases individuales han terminado.',
+    pt: 'Uma sessão está anulada: as aulas individuais terminaram.',
+  },
   acces_suspendu: {
-    fr: 'Une séance est annulée : l\'accès à la classe est suspendu.',
-    ar: 'أُلغيت حصة: الدخول إلى الفصل معلّق.',
-    en: 'A session is cancelled: access to the class is suspended.',
-    es: 'Una sesión está anulada: el acceso a la clase está suspendido.',
-    pt: 'Uma sessão está anulada: o acesso à turma está suspenso.',
+    fr: 'Une séance est annulée : l\'accès aux cours est suspendu.',
+    ar: 'أُلغيت حصة: الدخول إلى الدروس معلّق.',
+    en: 'A session is cancelled: access to the lessons is suspended.',
+    es: 'Una sesión está anulada: el acceso a las clases está suspendido.',
+    pt: 'Uma sessão está anulada: o acesso às aulas está suspenso.',
   },
   aucun_eleve: {
-    fr: 'Une séance est annulée : la classe n\'a aucun élève.',
-    ar: 'أُلغيت حصة: لا طالب في الفصل.',
-    en: 'A session is cancelled: the class has no students.',
-    es: 'Una sesión está anulada: la clase no tiene ningún alumno.',
-    pt: 'Uma sessão está anulada: a turma não tem nenhum aluno.',
+    fr: 'Une séance est annulée : aucun élève n\'est inscrit.',
+    ar: 'أُلغيت حصة: لا طالب مسجّل.',
+    en: 'A session is cancelled: no student is enrolled.',
+    es: 'Una sesión está anulada: no hay ningún alumno inscrito.',
+    pt: 'Uma sessão está anulada: não há nenhum aluno inscrito.',
   },
   libre: {
     fr: 'Une séance est annulée : le motif est écrit dans l\'application.',
@@ -1064,7 +1083,7 @@ export const TEXTES_INDIVIDUEL: Record<string, Ligne> = {
   classe_supprimee: {
     fr: 'Le cours individuel est arrêté : la direction vous donne la suite dans l\'application.',
     ar: 'توقفت الدروس الفردية: تُعلمكم الإدارة بما يلي في التطبيق.',
-    en: 'The private lessons have ended: the management gives you the next steps in the app.',
+    en: 'The private lessons have ended: you will find what happens next in the app.',
     es: 'Las clases individuales han terminado: la dirección le indica los próximos pasos en la aplicación.',
     pt: 'As aulas individuais terminaram: a direção indica-lhe os próximos passos na aplicação.',
   },
