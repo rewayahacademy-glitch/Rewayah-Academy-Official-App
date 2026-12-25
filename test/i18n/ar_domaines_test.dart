@@ -206,6 +206,8 @@ const Map<String, int> _domaines = <String, int>{
   'livresClasse': 40,
   // Les cartes « Le rendez-vous » et « Le chemin », arabe des l'origine.
   'cartesEleve': 35,
+  // Le programme des bases, ecrit par le pilote le 24/12/2026.
+  'programmeBases': 20,
   // Le choix entre une classe et un cours individuel, arabe des l'origine.
   'choixCours': 30,
 };

@@ -171,7 +171,13 @@ void main() {
       expect(direct.detail, isNot(contains('en direct')));
       final EmplacementEntree ecoule = a(fin.add(const Duration(minutes: 5)));
       expect(ecoule.etat, EtatEntree.enDirect);
-      expect(ecoule.detail, 'Séance en direct · Temps prévu écoulé');
+      // Sans l'enseignant en classe, rien ne dit « en direct ».
+      expect(ecoule.detail, 'Temps prévu écoulé');
+      final EmplacementEntree sienne = a(
+        fin.add(const Duration(minutes: 5)),
+        role: RoleEntree.enseignant,
+      );
+      expect(sienne.detail, 'Séance en direct · Temps prévu écoulé');
       expect(ecoule.detail, isNot(contains('-')));
     });
 

@@ -15,11 +15,12 @@ Suite du constat de la PR #1072. Dessins 1, 2 et 5 retenus par le pilote le 24/1
 | :-- | :-- |
 | La classe et l'enseignant, l'heure en grand, « dans 4 min » | Toujours. Demain : « Demain à 18:00 » ; plus tard : « Lundi à 18:00 », « dans 4 jours » |
 | « Heure de Paris », ou « Heure de cet appareil » | Toujours : le jour et l'heure viennent de la même source, le serveur |
-| « Séance en direct », sinon « C'est l'heure du cours » | Une fois l'heure passée ; « en direct » seulement si l'enseignant est là |
+| « Heure de la classe : 17:00 Abidjan » | Quand la classe a une autre heure que la famille, et que La Mecque ne le dit pas déjà |
+| « Séance en direct », sinon « C'est l'heure du cours » | Une fois l'heure passée ; « en direct » seulement si l'enseignant est là. Après l'heure de fin sans lui : « Temps prévu écoulé » |
 | « Votre enseignant est en classe. » | Quand le serveur le dit |
 | « La dernière fois, lundi 5 octobre : Karim a suivi » (parent) | Quand l'enseignant a envoyé son point. S'il a noté « à renforcer » : « Relire ce qui a été vu », jamais un reproche |
 | « On reprend : page 602 », « Ouvrir la page » | Quand la page est connue. Le nom de la sourate seulement si la page n'en porte qu'une |
-| « À revoir avant le cours », « Réviser » | Quand un passage est donné |
+| « À revoir avant le cours », « Réviser » | Quand un passage est donné. « Réviser » ouvre la page du travail, chez l'adulte comme chez le parent. Une longue consigne se replie, puis « Lire la suite » |
 | « Votre premier cours » et la première étape | Avant la première séance |
 
 Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de la classe.
@@ -38,6 +39,7 @@ Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de
 | « Mon enseignant », la durée | Sur l'accueil de l'adulte | Le nom en tête de la carte ; la durée sur la page de la classe |
 | « Dernière séance » (parent) | Une carte à part | Une ligne du rendez-vous |
 | Ouvrir la classe (parent) | Toucher la carte | Toucher la carte, hors de ses boutons, ou « Voir la classe », qui le dit en clair |
+| « Personnaliser le parcours » (adulte dont la fiche n'est pas finie) | Au-dessus de la carte de la séance | Sous les cartes : sa séance passe d'abord |
 | « Le chemin » | N'existait pas | Une carte sous le rendez-vous |
 
 Ne bougent pas : « Rejoindre », sa couleur et sa place ; la lumière violette de la carte de l'enfant à l'heure du cours ; la barre de navigation.

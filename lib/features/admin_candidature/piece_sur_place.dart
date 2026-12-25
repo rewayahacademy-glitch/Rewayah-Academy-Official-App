@@ -132,9 +132,7 @@ class PieceSurPlace extends ConsumerWidget {
         ? etat
         : r.pieceFichierEfface(
             etat: etat,
-            date: dateDansLaPhrase(
-              '${dateDeLAppareil(effaceLe)} ${effaceLe.year}',
-            ),
+            date: dateAnneeDansLaPhrase(effaceLe),
           );
     switch (piece.statut) {
       case StatutPieceCandidature.sansCompte:

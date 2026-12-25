@@ -335,7 +335,11 @@ class AffichageSeance {
       enseignantEnClasse
           ? t.classe.entree.enDirect
           : t.classe.entree.heureDuCours,
-    EtatSeanceFamille.prolongee => LibellesGroupe.prolongee,
+    // Meme regle apres l'heure de fin.
+    EtatSeanceFamille.prolongee =>
+      enseignantEnClasse
+          ? LibellesGroupe.prolongee
+          : t.classe.entree.tempsEcoule,
     EtatSeanceFamille.terminee => t.tuteur.accueil.seanceTerminee,
     EtatSeanceFamille.annulee => t.tuteur.accueil.seanceAnnulee,
     EtatSeanceFamille.annuleeTardive => t.tuteur.accueil.motifAnnuleeTard,
@@ -347,7 +351,10 @@ class AffichageSeance {
   /// L'etat de seance a reconnaitre d'un coup d'oeil (en direct, annulee), ou
   /// `null`. Ces deux etats se montrent par [PastilleEtatSeance] et jamais par
   /// une `StatusPill` seule.
-  EtatPastilleSeance? get etatPastille => etatPastilleDe(etat);
+  EtatPastilleSeance? get etatPastille =>
+      etat == EtatSeanceFamille.prolongee && !enseignantEnClasse
+      ? null
+      : etatPastilleDe(etat);
 
   /// La pastille a afficher pour cet etat : [PastilleEtatSeance] pour « En
   /// direct » et « Annulee », la `StatusPill` de [pastille] pour les autres,
@@ -378,6 +385,10 @@ class AffichageSeance {
       libelle: t.etat.cestLHeure,
       ton: TonEtat.succes,
     ),
+    EtatSeanceFamille.prolongee when !enseignantEnClasse => (
+      libelle: t.classe.entree.tempsEcoule,
+      ton: TonEtat.neutre,
+    ),
     EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => (
       libelle: LibellesGroupe.enDirect,
       ton: TonEtat.succes,
@@ -402,6 +413,8 @@ class AffichageSeance {
     final e = t.tuteur.accueil.etatCourt;
     return switch (etat) {
       EtatSeanceFamille.enDirect when !enseignantEnClasse => t.etat.cestLHeure,
+      EtatSeanceFamille.prolongee when !enseignantEnClasse =>
+        t.classe.entree.tempsEcoule,
       EtatSeanceFamille.enDirect ||
       EtatSeanceFamille.prolongee => LibellesGroupe.enDirect,
       EtatSeanceFamille.salleOuverte =>

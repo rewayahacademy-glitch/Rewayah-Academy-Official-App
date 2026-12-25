@@ -8,12 +8,12 @@ import 'port_calendrier.dart';
 
 /// « 21 décembre 2026 ».
 String jourEnMots(DateTime jour) =>
-    '${jour.day} ${t.commun.dates.mois[jour.month - 1].toLowerCase()} '
+    '${jour.day} ${t.commun.dates.mois[jour.month - 1]} '
     '${jour.year}';
 
 /// « décembre 2026 ».
 String moisEnMots(DateTime jour) =>
-    '${t.commun.dates.mois[jour.month - 1].toLowerCase()} ${jour.year}';
+    '${t.commun.dates.mois[jour.month - 1]} ${jour.year}';
 
 String? moisDepuisCle(Object? cle) {
   if (cle is! String) return null;
