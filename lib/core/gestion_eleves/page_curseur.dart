@@ -88,3 +88,20 @@ class PageCurseur<T> {
   /// Vrai s'il reste une page apres celle-ci.
   bool get aSuite => suivant != null;
 }
+
+/// Une page d'une liste ou des lignes attendent un geste de la direction.
+@immutable
+class PageAvecAttente<T> extends PageCurseur<T> {
+  /// Cree la page, sur une page deja lue.
+  PageAvecAttente(PageCurseur<T> page, {required this.attendent})
+    : super(
+        lignes: page.lignes,
+        total: page.total,
+        suivant: page.suivant,
+        taille: page.taille,
+      );
+
+  /// Le nombre de lignes qui attendent, sur toute la liste : le serveur les
+  /// compte, celles des autres pages comprises.
+  final int attendent;
+}

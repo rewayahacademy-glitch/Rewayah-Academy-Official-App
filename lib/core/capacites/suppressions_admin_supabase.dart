@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/enums.dart';
 import '../finance/montant.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'permission_insuffisante.dart';
 import 'port_suppressions_admin.dart';
 import 'rpc_finance_supabase.dart';
@@ -26,13 +27,14 @@ class SuppressionsAdminSupabase implements PortSuppressionsAdmin {
   final AppelRpc _appel;
 
   @override
-  Future<List<DemandeSuppressionAdmin>> lister() async {
-    final Object? brut = await _appeler('demandes_suppression_lister');
-    return List<DemandeSuppressionAdmin>.unmodifiable(<DemandeSuppressionAdmin>[
-      for (final Object? ligne in listeJson(brut, 'demandes'))
-        demandeAdminDepuis(objetJson(ligne, 'demande')),
-    ]);
-  }
+  Future<PageAvecAttente<DemandeSuppressionAdmin>> lister({
+    String? curseur,
+  }) async => pageAvecAttenteJson(
+    await _appeler('demandes_suppression_page', <String, dynamic>{
+      'p_curseur': curseur,
+    }),
+    (Object? ligne) => demandeAdminDepuis(objetJson(ligne, 'demande')),
+  );
 
   @override
   Future<ResultatTraitementSuppression> traiter(String id) async {
@@ -80,7 +82,7 @@ ResultatTraitementSuppression? refusTraitement(PostgrestException e) {
   return null;
 }
 
-/// Une demande lue d'une ligne de `demandes_suppression_lister`. Pure, testee.
+/// Une demande lue d'une ligne de `demandes_suppression_page`. Pure, testee.
 DemandeSuppressionAdmin demandeAdminDepuis(Map<String, dynamic> j) {
   final Object? sit = j['situation'];
   final Object? annulee = j['annulee_le'];

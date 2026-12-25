@@ -11,29 +11,31 @@ import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations
 
 import '../../support/annonces.dart';
 import '../../support/harnais.dart';
+import '../../support/listes_par_pages.dart' show pageEvaluationsDe;
 import '../support_form_l2.dart';
 
 class _AvecUneEvaluation extends FauxEvaluationsFormL2 {
   final List<ResultatEvaluation> resultats = <ResultatEvaluation>[];
 
   @override
-  Future<List<EvaluationAdmin>> toutes() async => <EvaluationAdmin>[
-    EvaluationAdmin(
-      id: 'ev1',
-      studentId: 'e-mariam',
-      identifiant: 'ELV-001',
-      prenom: 'Mariam',
-      nom: null,
-      niveauId: 'n1',
-      niveauNomHumain: 'Fondations de lecture',
-      type: TypeEvaluation.initiale,
-      statut: StatutEvaluation.planifiee,
-      datePrevue: DateTime(2026, 10, 12),
-      dateRealisee: null,
-      resultat: null,
-      notes: null,
-    ),
-  ];
+  Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async =>
+      pageEvaluationsDe(<EvaluationAdmin>[
+        EvaluationAdmin(
+          id: 'ev1',
+          studentId: 'e-mariam',
+          identifiant: 'ELV-001',
+          prenom: 'Mariam',
+          nom: null,
+          niveauId: 'n1',
+          niveauNomHumain: 'Fondations de lecture',
+          type: TypeEvaluation.initiale,
+          statut: StatutEvaluation.planifiee,
+          datePrevue: DateTime(2026, 10, 12),
+          dateRealisee: null,
+          resultat: null,
+          notes: null,
+        ),
+      ], vue);
 
   @override
   Future<void> enregistrerResultat({

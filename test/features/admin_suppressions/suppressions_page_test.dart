@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/identifiant_insecable.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
@@ -25,6 +26,7 @@ import 'package:rewayah_academy/features/admin_suppressions/suppressions_page.da
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
+import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 
 /// Un port a l'etat modifiable : traiter fait passer la demande en traitee.
@@ -36,18 +38,28 @@ class _Port implements PortSuppressionsAdmin {
       ResultatTraitementSuppression.traitee;
   Object? erreurTraitement;
   Object? erreurLecture;
-  Completer<List<DemandeSuppressionAdmin>>? retenue;
+  Completer<PageAvecAttente<DemandeSuppressionAdmin>>? retenue;
   int lectures = 0;
   final List<String> traitees = <String>[];
 
   @override
-  Future<List<DemandeSuppressionAdmin>> lister() {
+  Future<PageAvecAttente<DemandeSuppressionAdmin>> lister({
+    String? curseur,
+  }) async {
     lectures++;
-    final Completer<List<DemandeSuppressionAdmin>>? r = retenue;
-    if (r != null) return r.future;
-    final Object? e = erreurLecture;
-    if (e != null) return Future<List<DemandeSuppressionAdmin>>.error(e);
-    return Future<List<DemandeSuppressionAdmin>>.value(demandes);
+    if (retenue
+        case final Completer<PageAvecAttente<DemandeSuppressionAdmin>> r) {
+      return r.future;
+    }
+    if (erreurLecture case final Object e) {
+      return Future<PageAvecAttente<DemandeSuppressionAdmin>>.error(e);
+    }
+    return PageAvecAttente<DemandeSuppressionAdmin>(
+      pageDe<DemandeSuppressionAdmin>(demandes, curseur: curseur),
+      attendent: demandes
+          .where((DemandeSuppressionAdmin d) => d.enAttente)
+          .length,
+    );
   }
 
   @override
@@ -171,6 +183,8 @@ void main() {
       expect(find.text(a.etat.aTraiter), findsOneWidget);
       expect(_traiter, findsOneWidget);
       expect(_raison, findsNothing);
+      // Une liste de la direction dit toujours combien elle a de lignes.
+      expect(trancheMontree(tester), '1-1 sur 1');
       verifierUnSeulBoutonPlein(tester);
     });
 
@@ -245,10 +259,43 @@ void main() {
     });
   });
 
+  testWidgets('vingt demandes a la fois ; celles qui attendent se comptent sur '
+      'toute la liste, et traiter ne change pas de page', (tester) async {
+    final _Port p = _Port(<DemandeSuppressionAdmin>[
+      for (int i = 1; i <= 25; i++) _demande(id: 'd$i', prenom: 'Attend $i'),
+      for (int i = 26; i <= 45; i++) _traitee(_demande(id: 'd$i')),
+    ]);
+    Future<void> taper(Finder cible) async {
+      await tester.ensureVisible(cible);
+      await tester.pump();
+      await tester.tap(cible);
+      await laisser(tester);
+    }
+
+    await _monter(tester, p);
+    expect(trancheMontree(tester), '1-20 sur 45');
+    expect(find.text(a.attente(n: 25)), findsOneWidget);
+    await taper(pageSuivante);
+    expect(trancheMontree(tester), '21-40 sur 45');
+    expect(find.textContaining('Attend 21'), findsOneWidget);
+    expect(find.text(a.attente(n: 25)), findsOneWidget);
+    await taper(find.byKey(SuppressionsPage.traiterKey('d21')));
+    await tester.tap(_confirmer());
+    await laisser(tester);
+    expect(p.traitees, <String>['d21']);
+    expect(trancheMontree(tester), '21-40 sur 45');
+    expect(find.text(a.attente(n: 24)), findsOneWidget);
+    await taper(pageSuivante);
+    expect(trancheMontree(tester), '41-45 sur 45');
+    // Plus aucune sur cette page, et la phrase le dit encore.
+    expect(find.text(a.attente(n: 24)), findsOneWidget);
+    expect(pageSuivante, findsNothing);
+  });
+
   group('etats', () {
     testWidgets('chargement', (tester) async {
       final _Port p = _Port(<DemandeSuppressionAdmin>[])
-        ..retenue = Completer<List<DemandeSuppressionAdmin>>();
+        ..retenue = Completer<PageAvecAttente<DemandeSuppressionAdmin>>();
       await _monter(tester, p);
       expect(find.byType(Skeleton), findsWidgets);
     });

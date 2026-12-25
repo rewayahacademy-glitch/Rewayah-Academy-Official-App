@@ -1,5 +1,5 @@
 // Demandes de suppression de compte, cote direction :
-// `demandes_suppression_lister` et `traiter_demande_suppression`.
+// `demandes_suppression_page` et `traiter_demande_suppression`.
 //
 // Le serveur decide de tout : si le delai de reflexion est ecoule, ce qui reste
 // du (solde, seances a venir), qui peut traiter (direction en double
@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/enums.dart';
 import '../finance/montant.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'capacite_indisponible.dart';
 
 /// Ou en est une demande.
@@ -142,8 +143,9 @@ enum ResultatTraitementSuppression {
 
 /// Les demandes de suppression.
 abstract interface class PortSuppressionsAdmin {
-  /// Les demandes, celles en attente d'abord. Lecture seule.
-  Future<List<DemandeSuppressionAdmin>> lister();
+  /// Les demandes, celles en attente d'abord : la page qui suit [curseur].
+  /// Lecture seule.
+  Future<PageAvecAttente<DemandeSuppressionAdmin>> lister({String? curseur});
 
   /// Anonymise le compte de la demande [id]. Irreversible.
   Future<ResultatTraitementSuppression> traiter(String id);
@@ -160,8 +162,8 @@ class SuppressionsAdminIndisponibles implements PortSuppressionsAdmin {
   );
 
   @override
-  Future<List<DemandeSuppressionAdmin>> lister() =>
-      Future<List<DemandeSuppressionAdmin>>.error(_absente);
+  Future<PageAvecAttente<DemandeSuppressionAdmin>> lister({String? curseur}) =>
+      Future<PageAvecAttente<DemandeSuppressionAdmin>>.error(_absente);
 
   @override
   Future<ResultatTraitementSuppression> traiter(String id) =>

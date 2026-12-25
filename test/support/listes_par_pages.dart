@@ -3,6 +3,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
@@ -39,6 +40,40 @@ List<MouvementProfil> mouvementsEnNombre(int n) => <MouvementProfil>[
       montant: Montant(-100 * i, 'USD'),
     ),
 ];
+
+/// La page des evaluations du serveur, sur une liste donnee.
+PageEvaluations pageEvaluationsDe(
+  List<EvaluationAdmin> toutes,
+  VueEvaluations vue, {
+  String? curseur,
+  int taille = 20,
+}) {
+  List<EvaluationAdmin> dans(VueEvaluations v) => <EvaluationAdmin>[
+    for (final EvaluationAdmin e in toutes)
+      if (switch (v) {
+        VueEvaluations.toutes => true,
+        VueEvaluations.planifiees => e.statut == StatutEvaluation.planifiee,
+        VueEvaluations.realisees => e.statut == StatutEvaluation.realisee,
+        VueEvaluations.annulees => e.statut == StatutEvaluation.annulee,
+        VueEvaluations.certifications => e.type == TypeEvaluation.certification,
+      })
+        e,
+  ];
+  final PageCurseur<EvaluationAdmin> p = pageDe<EvaluationAdmin>(
+    dans(vue),
+    curseur: curseur,
+    taille: taille,
+  );
+  return PageEvaluations(
+    lignes: p.lignes,
+    total: p.total,
+    suivant: p.suivant,
+    taille: p.taille,
+    comptes: <VueEvaluations, int>{
+      for (final VueEvaluations v in VueEvaluations.values) v: dans(v).length,
+    },
+  );
+}
 
 /// La page Qualite du serveur, sur une liste donnee.
 class FauxServiceQualite implements ServiceQualite {

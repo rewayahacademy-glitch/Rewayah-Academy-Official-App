@@ -6,6 +6,7 @@ import 'package:rewayah_academy/core/capacites/avis_supabase.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_avis.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _Faux {
@@ -56,6 +57,19 @@ Map<String, Object?> _ligneAvis({String statut = 'publie'}) =>
       'modere_par': null,
       'publie_le': null,
     };
+
+Map<String, Object?> _page(
+  Map<String, Object?> ligne, {
+  int total = 1,
+  String? suivant,
+  int attendent = 0,
+}) => <String, Object?>{
+  'lignes': <Object?>[ligne],
+  'total': total,
+  'suivant': suivant,
+  'taille': 20,
+  'attendent': attendent,
+};
 
 void main() {
   group('lien_etat et depot', () {
@@ -186,10 +200,11 @@ void main() {
       expect(_adaptateur(casse).listerLiens(), throwsA(isA<FormatException>()));
     });
 
-    test('une liste nulle est une liste vide', () async {
+    test('des liens nuls sont une liste vide ; une page d avis nulle est '
+        'refusee', () async {
       final _Faux f = _Faux((_, _) => null);
       expect(await _adaptateur(f).listerLiens(), isEmpty);
-      expect(await _adaptateur(f).listerAvis(), isEmpty);
+      expect(_adaptateur(f).listerAvis(), throwsA(isA<FormatException>()));
     });
 
     test('avis_lien_fermer', () async {
@@ -199,13 +214,21 @@ void main() {
       expect(f.appels.single.$2, <String, dynamic>{'p_id': 'l1'});
     });
 
-    test('avis_lister_admin : filtre et decodage complet', () async {
-      final _Faux f = _Faux((_, _) => <Object?>[_ligneAvis()]);
-      final List<AvisAdmin> l = await _adaptateur(f)
-          .listerAvis(statut: StatutAvis.enAttente);
-      expect(f.appels.single.$1, 'avis_lister_admin');
-      expect(f.appels.single.$2, <String, dynamic>{'p_statut': 'en_attente'});
-      final AvisAdmin a = l.single;
+    test('avis_admin_page : filtre, page et decodage complet', () async {
+      final _Faux f = _Faux(
+        (_, _) => _page(_ligneAvis(), total: 45, suivant: 'c2', attendent: 15),
+      );
+      final PageAvecAttente<AvisAdmin> page = await _adaptateur(f)
+          .listerAvis(statut: StatutAvis.enAttente, curseur: 'c1');
+      expect(f.appels.single.$1, 'avis_admin_page');
+      expect(f.appels.single.$2, <String, dynamic>{
+        'p_statut': 'en_attente',
+        'p_curseur': 'c1',
+      });
+      expect(page.total, 45);
+      expect(page.suivant, 'c2');
+      expect(page.attendent, 15);
+      final AvisAdmin a = page.lignes.single;
       expect(a.lienLibelle, 'Familles octobre 2026');
       expect(a.nomAffiche, 'Awa B.');
       expect(a.qualite, QualiteAvis.parent);
@@ -216,11 +239,14 @@ void main() {
       expect(a.statut, StatutAvis.publie);
       expect(a.accordPublicLe, isNotNull);
       await _adaptateur(f).listerAvis();
-      expect(f.appels.last.$2, <String, dynamic>{'p_statut': null});
+      expect(f.appels.last.$2, <String, dynamic>{
+        'p_statut': null,
+        'p_curseur': null,
+      });
     });
 
     test('un statut ou une qualite inconnus sont refuses', () async {
-      final _Faux f = _Faux((_, _) => <Object?>[_ligneAvis(statut: 'autre')]);
+      final _Faux f = _Faux((_, _) => _page(_ligneAvis(statut: 'autre')));
       expect(_adaptateur(f).listerAvis(), throwsA(isA<FormatException>()));
     });
 

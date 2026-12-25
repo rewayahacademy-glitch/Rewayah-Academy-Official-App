@@ -13,6 +13,7 @@ import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/features/admin_suppressions/retraits_section.dart';
@@ -23,8 +24,12 @@ import '../../support/monter_recrutement.dart';
 
 class _Demandes implements PortSuppressionsAdmin {
   @override
-  Future<List<DemandeSuppressionAdmin>> lister() async =>
-      <DemandeSuppressionAdmin>[];
+  Future<PageAvecAttente<DemandeSuppressionAdmin>> lister({
+    String? curseur,
+  }) async => PageAvecAttente<DemandeSuppressionAdmin>(
+    const PageCurseur<DemandeSuppressionAdmin>.vide(),
+    attendent: 0,
+  );
 
   @override
   Future<ResultatTraitementSuppression> traiter(String id) async =>

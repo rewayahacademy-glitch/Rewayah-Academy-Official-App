@@ -7,6 +7,7 @@
 // Jamais branche en production : `lib/main.dart` y met `AvisSupabase`.
 
 import '../../../core/capacites/port_avis.dart';
+import '../../../core/gestion_eleves/page_curseur.dart';
 
 /// Les avis tenus en memoire.
 class AvisDemonstration implements PortAvis {
@@ -184,17 +185,25 @@ class AvisDemonstration implements PortAvis {
   }
 
   @override
-  Future<List<AvisAdmin>> listerAvis({StatutAvis? statut}) {
+  Future<PageAvecAttente<AvisAdmin>> listerAvis({
+    StatutAvis? statut,
+    String? curseur,
+  }) {
     lecturesAvis++;
     final Object? e = erreurAvis;
     erreurAvis = null;
-    return _sortie<List<AvisAdmin>>(
-      e,
-      () => <AvisAdmin>[
+    return _sortie<PageAvecAttente<AvisAdmin>>(e, () {
+      final List<AvisAdmin> voulus = <AvisAdmin>[
         for (final AvisAdmin a in avis)
           if (statut == null || a.statut == statut) a,
-      ],
-    );
+      ];
+      return PageAvecAttente<AvisAdmin>(
+        PageCurseur<AvisAdmin>.enMemoire(voulus, curseur: curseur),
+        attendent: voulus
+            .where((AvisAdmin a) => a.statut == StatutAvis.enAttente)
+            .length,
+      );
+    });
   }
 
   @override

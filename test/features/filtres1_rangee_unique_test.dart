@@ -54,7 +54,8 @@ import '../support/demo/historique_controleur_demo.dart';
 import '../support/gestion_eleves/faux_classes.dart'
     show portClassesDepuisGroupes;
 import '../support/harnais.dart';
-import '../support/listes_par_pages.dart' show FauxServiceQualite;
+import '../support/listes_par_pages.dart'
+    show FauxServiceQualite, pageEvaluationsDe;
 import '../support/sens_et_echelle.dart';
 import '../teaching_core/b/faux/faux_ports_b.dart'
     show ressource, surchargesCatalogue;
@@ -408,11 +409,12 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
     ecran: const EvaluationsPage(),
     surcharges: <Override>[
       _reseau(),
-      evaluationsProvider.overrideWith(
-        (Ref _) async => <EvaluationAdmin>[
-          for (final StatutEvaluation s in StatutEvaluation.values)
-            _evaluation(s.name, s),
-        ],
+      pageEvaluationsProvider.overrideWith(
+        (Ref _, ({VueEvaluations vue, String? curseur}) cle) async =>
+            pageEvaluationsDe(<EvaluationAdmin>[
+              for (final StatutEvaluation s in StatutEvaluation.values)
+                _evaluation(s.name, s),
+            ], cle.vue),
       ),
     ],
     auMoins: 5,

@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_avis.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -28,6 +29,7 @@ import 'package:rewayah_academy/features/demo/capacites/avis_demonstration.dart'
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
+import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 
 final DateTime _maintenant = DateTime(2026, 10, 19, 10);
@@ -157,6 +159,8 @@ void main() {
       expect(find.byKey(AvisAdminPage.publierKey('a1')), findsOneWidget);
       expect(find.byKey(AvisAdminPage.refuserKey('a1')), findsOneWidget);
       expect(find.byKey(AvisAdminPage.retirerKey('a1')), findsNothing);
+      // Une liste de la direction dit toujours combien elle a de lignes.
+      expect(trancheMontree(tester), '1-1 sur 1');
       verifierUnSeulBoutonPlein(tester);
     });
 
@@ -206,6 +210,55 @@ void main() {
       await _filtre(tester, null);
       expect(find.text(isolerSens('Awa B.')), findsOneWidget);
       expect(find.text(isolerSens('Dina M.')), findsOneWidget);
+    });
+  });
+
+  group('avis : une page a la fois', () {
+    // Le 21e et le 41e ouvrent la deuxieme et la troisieme page.
+    AvisDemonstration quarantecinq() => _port(
+      avis: <AvisAdmin>[
+        for (int i = 1; i <= 45; i++) _avis(id: 'a$i', nom: 'Avis $i'),
+      ],
+    );
+
+    testWidgets('vingt avis, le total, et ceux qui attendent sur toute la '
+        'liste', (tester) async {
+      await _monter(tester, quarantecinq());
+      expect(trancheMontree(tester), '1-20 sur 45');
+      expect(find.text(isolerSens('Avis 20')), findsOneWidget);
+      expect(find.text(isolerSens('Avis 21')), findsNothing);
+      expect(find.text(a.attente(n: 45)), findsOneWidget);
+      await _taper(tester, pageSuivante);
+      expect(trancheMontree(tester), '21-40 sur 45');
+      expect(find.text(isolerSens('Avis 21')), findsOneWidget);
+      expect(find.text(a.attente(n: 45)), findsOneWidget);
+      await _taper(tester, pageSuivante);
+      expect(trancheMontree(tester), '41-45 sur 45');
+      expect(pageSuivante, findsNothing);
+    });
+
+    testWidgets('changer de filtre repart de sa premiere page', (tester) async {
+      await _monter(tester, quarantecinq());
+      await _taper(tester, pageSuivante);
+      await _filtre(tester, null);
+      expect(trancheMontree(tester), '1-20 sur 45');
+      await _filtre(tester, StatutAvis.publie);
+      expect(find.text(a.vide), findsOneWidget);
+      expect(piedDeListe, findsNothing);
+    });
+
+    testWidgets('publier depuis la deuxieme page : on y reste, le nombre '
+        'baisse', (tester) async {
+      await _monter(tester, quarantecinq());
+      await _taper(tester, pageSuivante);
+      await _taper(tester, find.byKey(AvisAdminPage.publierKey('a21')));
+      await tester.tap(find.text(a.publier.action).last);
+      await laisser(tester);
+      expect(find.text(a.retour.publie), findsOneWidget);
+      expect(trancheMontree(tester), '21-40 sur 44');
+      expect(find.text(isolerSens('Avis 21')), findsNothing);
+      expect(find.text(isolerSens('Avis 22')), findsOneWidget);
+      expect(find.text(a.attente(n: 44)), findsOneWidget);
     });
   });
 
@@ -700,9 +753,12 @@ class _AttenteAvis extends AvisIndisponibles {
   final AvisDemonstration _reel;
 
   @override
-  Future<List<AvisAdmin>> listerAvis({StatutAvis? statut}) async {
+  Future<PageAvecAttente<AvisAdmin>> listerAvis({
+    StatutAvis? statut,
+    String? curseur,
+  }) async {
     await _attente;
-    return _reel.listerAvis(statut: statut);
+    return _reel.listerAvis(statut: statut, curseur: curseur);
   }
 }
 

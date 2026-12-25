@@ -1,6 +1,9 @@
 /// SNT : la section « Séances reportées » du planning de la direction, en tete
 /// de page (un geste attendu va en tete, avant le reste).
 ///
+/// Trois lignes a la fois, avec le pied des listes quand il y en a davantage : le
+/// planning de la semaine reste a portee.
+///
 /// Une ligne par seance reportee sans nouvelle date : la classe, la seance non
 /// tenue, l'enseignant, la date proposee a l'enseignant et le moment jusqu'auquel
 /// il peut la confirmer, puis, passe ce moment, qu'il revient a la direction de
@@ -17,12 +20,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_seances_reportees.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
+import '../../core/widgets/skeleton.dart';
 import 'feuille_nouvelle_date.dart';
 import 'planning_libelles.dart';
 
@@ -60,52 +66,55 @@ class SectionSeancesReportees extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = t.snt.planning;
     final TextTheme textes = Theme.of(context).textTheme;
-    final AsyncValue<List<SeanceReportee>?> lecture = ref.watch(
-      seancesReporteesProvider,
+    final AsyncValue<PageCurseur<SeanceReportee>> premiere = ref.watch(
+      seancesReporteesProvider(null),
     );
-    if (lecture.hasError && !lecture.hasValue) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-        child: EtatSysteme(
+    final bool aMontrer =
+        premiere.value?.lignes.isNotEmpty ?? premiere.hasError;
+    if (!aMontrer) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: ListeParPages<PageCurseur<SeanceReportee>>(
+        key: const ValueKey<String>('seances-reportees'),
+        lecture: seancesReporteesProvider.call,
+        squelette: const Skeleton.liste(lignes: 3),
+        titreEchec: p.erreurLecture,
+        etatEchec: (Object _, VoidCallback? reessayer) => EtatSysteme(
           key: const ValueKey<String>('seances-reportees-erreur'),
           nature: NatureEtat.echecServeur,
           phrase: p.erreurLecture,
-          onAction: () => ref.invalidate(seancesReporteesProvider),
+          onAction: reessayer,
         ),
-      );
-    }
-    final List<SeanceReportee> seances =
-        lecture.value ?? const <SeanceReportee>[];
-    if (seances.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      child: Column(
-        key: const ValueKey<String>('seances-reportees'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          SectionHeader(titre: p.section, compteur: seances.length),
-          Ecart.vXs,
-          TexteSansCoupure(p.intro, style: textes.bodyMedium),
-          Ecart.vMd,
-          CarteLignes(
-            lignes: <Widget>[
-              for (final SeanceReportee s in seances)
-                SettingRow(
-                  key: ValueKey<String>('seance-reportee-${s.id}'),
-                  title: p.ligne(classe: s.classe),
-                  description: <String>[
-                    p.ligneQuand(quand: quandSeanceReportee(s.debut)),
-                    libelleEnseignantPlanning(s.enseignant),
-                    ?phraseProposition(s),
-                    p.fixer,
-                  ].join('\n'),
-                  lien: true,
-                  onPress: () => ouvrirNouvelleDate(context, s),
-                ),
-            ],
-          ),
-        ],
+        vide: const SizedBox.shrink(),
+        tete: (PageCurseur<SeanceReportee>? derniere) => derniere == null
+            ? const SizedBox.shrink()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SectionHeader(titre: p.section, compteur: derniere.total),
+                  Ecart.vXs,
+                  TexteSansCoupure(p.intro, style: textes.bodyMedium),
+                  Ecart.vMd,
+                ],
+              ),
+        construire: (PageCurseur<SeanceReportee> page) => CarteLignes(
+          lignes: <Widget>[
+            for (final SeanceReportee s in page.lignes)
+              SettingRow(
+                key: ValueKey<String>('seance-reportee-${s.id}'),
+                title: p.ligne(classe: s.classe),
+                description: <String>[
+                  p.ligneQuand(quand: quandSeanceReportee(s.debut)),
+                  libelleEnseignantPlanning(s.enseignant),
+                  ?phraseProposition(s),
+                  p.fixer,
+                ].join('\n'),
+                lien: true,
+                onPress: () => ouvrirNouvelleDate(context, s),
+              ),
+          ],
+        ),
       ),
     );
   }

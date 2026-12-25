@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/admin/personnes_proposables.dart';
@@ -315,7 +314,14 @@ class FauxEvaluationsFormL2 implements ServiceEvaluations {
       <(String, String, DateTime)>[];
 
   @override
-  Future<List<EvaluationAdmin>> toutes() async => const <EvaluationAdmin>[];
+  Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async =>
+      const PageEvaluations(
+        lignes: <EvaluationAdmin>[],
+        total: 0,
+        suivant: null,
+        taille: 20,
+        comptes: <VueEvaluations, int>{},
+      );
 
   @override
   Future<String> planifier({

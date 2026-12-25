@@ -22,6 +22,7 @@ import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_suppressions_admin.dart';
 import '../../core/domain/enums.dart';
 import '../../core/finance/format_montant.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/identifiant_insecable.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -35,12 +36,12 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bandeau_attention.dart';
-import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/selecteur_section.dart';
@@ -49,11 +50,13 @@ import '../../core/widgets/status_pill.dart';
 import '../mfa_controleur/double_verification.dart';
 import 'retraits_section.dart';
 
-/// Les demandes de suppression, lues au serveur (`demandes_suppression_lister`).
-/// Relues a chaque ouverture de l'ecran et apres chaque decision.
-final FutureProvider<List<DemandeSuppressionAdmin>> suppressionsAdminProvider =
-    FutureProvider.autoDispose<List<DemandeSuppressionAdmin>>(
-      (Ref ref) => ref.watch(portSuppressionsAdminProvider).lister(),
+/// Les demandes de suppression, lues au serveur (`demandes_suppression_page`),
+/// la page qui suit ce curseur (nul : la premiere). Relues a chaque ouverture de
+/// l'ecran et apres chaque decision.
+final suppressionsAdminProvider = FutureProvider.autoDispose
+    .family<PageAvecAttente<DemandeSuppressionAdmin>, String?>(
+      (Ref ref, String? curseur) =>
+          ref.watch(portSuppressionsAdminProvider).lister(curseur: curseur),
       retry: (int _, Object _) => null,
     );
 
@@ -193,9 +196,6 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
   @override
   Widget build(BuildContext context) {
     final a = t.admin.suppressions;
-    final AsyncValue<List<DemandeSuppressionAdmin>> valeur = ref.watch(
-      suppressionsAdminProvider,
-    );
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
@@ -250,18 +250,19 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
                       ),
                     ),
                   ),
-                BlocAsynchrone<List<DemandeSuppressionAdmin>>(
+                ListeParPages<PageAvecAttente<DemandeSuppressionAdmin>>(
                   key: const ValueKey<String>('suppressions-bloc'),
-                  valeur: valeur,
+                  lecture: suppressionsAdminProvider.call,
                   squelette: const Skeleton.liste(lignes: 3),
-                  onReessayer: () => ref.invalidate(suppressionsAdminProvider),
+                  titreEchec: a.erreur,
+                  piedToujours: true,
                   vide: EmptyState(
                     key: const ValueKey<String>('suppressions-vide'),
                     message: a.vide,
                     icone: AppIcons.rienAAfficher,
                     registre: RegistreVide.subi,
                   ),
-                  erreurVersEtat: (Object e, VoidCallback? reessayer) {
+                  etatEchec: (Object e, VoidCallback? reessayer) {
                     if (e is CapaciteIndisponible) {
                       return EtatSysteme(
                         key: const ValueKey<String>(
@@ -295,35 +296,32 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
                             onAction: reessayer,
                           );
                   },
-                  construire: (List<DemandeSuppressionAdmin> lues) {
-                    final int attendent = lues
-                        .where((DemandeSuppressionAdmin d) => d.enAttente)
-                        .length;
-                    return Column(
-                      key: const ValueKey<String>('suppressions-contenu'),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        if (attendent > 0) ...<Widget>[
-                          Text(
-                            a.attente(n: attendent),
-                            style: textes.titleMedium,
-                          ),
-                          Ecart.vLg,
-                        ],
-                        PileCartes(
-                          children: <Widget>[
-                            for (final DemandeSuppressionAdmin d in lues)
-                              _CarteSuppression(
-                                demande: d,
-                                enCours: _enCours == d.id,
-                                occupe: _enCours != null,
-                                onTraiter: () => unawaited(_traiter(d)),
-                              ),
+                  construire: (PageAvecAttente<DemandeSuppressionAdmin> page) =>
+                      Column(
+                        key: const ValueKey<String>('suppressions-contenu'),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          if (page.attendent > 0) ...<Widget>[
+                            Text(
+                              a.attente(n: page.attendent),
+                              style: textes.titleMedium,
+                            ),
+                            Ecart.vLg,
                           ],
-                        ),
-                      ],
-                    );
-                  },
+                          PileCartes(
+                            children: <Widget>[
+                              for (final DemandeSuppressionAdmin d
+                                  in page.lignes)
+                                _CarteSuppression(
+                                  demande: d,
+                                  enCours: _enCours == d.id,
+                                  occupe: _enCours != null,
+                                  onTraiter: () => unawaited(_traiter(d)),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
                 ),
               ],
             ],

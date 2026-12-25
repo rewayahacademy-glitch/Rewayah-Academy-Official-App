@@ -28,6 +28,7 @@ import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_avis.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -51,6 +52,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/note_etoiles.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
@@ -68,11 +70,16 @@ final avisLiensProvider = FutureProvider.autoDispose<List<LienAvis>>(
   retry: (int _, Object _) => null,
 );
 
-/// Les avis, lus au serveur, filtres par [StatutAvis] (nul : tous).
+/// Une page d'avis, lue au serveur : filtree par [StatutAvis] (nul : tous), et
+/// qui suit ce curseur (nul : la premiere).
 final avisAdminProvider = FutureProvider.autoDispose
-    .family<List<AvisAdmin>, StatutAvis?>(
-      (Ref ref, StatutAvis? statut) =>
-          ref.watch(portAvisProvider).listerAvis(statut: statut),
+    .family<
+      PageAvecAttente<AvisAdmin>,
+      ({StatutAvis? statut, String? curseur})
+    >(
+      (Ref ref, ({StatutAvis? statut, String? curseur}) cle) => ref
+          .watch(portAvisProvider)
+          .listerAvis(statut: cle.statut, curseur: cle.curseur),
       retry: (int _, Object _) => null,
     );
 
@@ -556,9 +563,6 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
 
   Widget _sectionAvis() {
     final a = t.avis.admin;
-    final AsyncValue<List<AvisAdmin>> valeur = ref.watch(
-      avisAdminProvider(_filtre),
-    );
     final RetourAvisAdmin? retour = _retour;
     final TextTheme textes = Theme.of(context).textTheme;
     return Column(
@@ -590,54 +594,52 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
             _messageAvis(retour),
             bon: _retourBon(retour),
           ),
-        BlocAsynchrone<List<AvisAdmin>>(
+        ListeParPages<PageAvecAttente<AvisAdmin>>(
           key: const ValueKey<String>('avis-admin-bloc'),
-          valeur: valeur,
+          lecture: (String? curseur) =>
+              avisAdminProvider((statut: _filtre, curseur: curseur)),
+          filtre: _filtre,
           squelette: const Skeleton.liste(lignes: 3),
-          onReessayer: () => ref.invalidate(avisAdminProvider),
+          titreEchec: a.erreur,
+          piedToujours: true,
           vide: EmptyState(
             key: const ValueKey<String>('avis-admin-vide'),
             message: a.vide,
             icone: AppIcons.rienAAfficher,
             registre: RegistreVide.subi,
           ),
-          erreurVersEtat: (Object e, VoidCallback? reessayer) => _etatErreur(
+          etatEchec: (Object e, VoidCallback? reessayer) => _etatErreur(
             e,
             reessayer,
             cle: 'avis-admin',
             erreur: a.erreur,
             sansDonnees: a.sansDonnees,
           ),
-          construire: (List<AvisAdmin> lus) {
-            final int attendent = lus
-                .where((AvisAdmin x) => x.statut == StatutAvis.enAttente)
-                .length;
-            return Column(
-              key: const ValueKey<String>('avis-admin-contenu'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                if (attendent > 0) ...<Widget>[
-                  Text(a.attente(n: attendent), style: textes.titleMedium),
-                  Ecart.vLg,
-                ],
-                PileCartes(
-                  children: <Widget>[
-                    for (final AvisAdmin x in lus)
-                      _CarteAvis(
-                        avis: x,
-                        enCours: _enCours == x.id,
-                        occupe: _enCours != null,
-                        onPublier: () => unawaited(_publier(x)),
-                        onRefuser: () =>
-                            unawaited(_decider(x, StatutAvis.refuse)),
-                        onRetirer: () =>
-                            unawaited(_decider(x, StatutAvis.retire)),
-                      ),
-                  ],
-                ),
+          construire: (PageAvecAttente<AvisAdmin> page) => Column(
+            key: const ValueKey<String>('avis-admin-contenu'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (page.attendent > 0) ...<Widget>[
+                Text(a.attente(n: page.attendent), style: textes.titleMedium),
+                Ecart.vLg,
               ],
-            );
-          },
+              PileCartes(
+                children: <Widget>[
+                  for (final AvisAdmin x in page.lignes)
+                    _CarteAvis(
+                      avis: x,
+                      enCours: _enCours == x.id,
+                      occupe: _enCours != null,
+                      onPublier: () => unawaited(_publier(x)),
+                      onRefuser: () =>
+                          unawaited(_decider(x, StatutAvis.refuse)),
+                      onRetirer: () =>
+                          unawaited(_decider(x, StatutAvis.retire)),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );

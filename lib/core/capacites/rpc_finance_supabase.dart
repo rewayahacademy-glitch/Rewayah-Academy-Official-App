@@ -285,3 +285,12 @@ PageCurseur<T> pageFinanceJson<T>(
     taille: entierJson(j, 'taille'),
   );
 }
+
+/// La meme page, avec le nombre de lignes qui attendent un geste.
+PageAvecAttente<T> pageAvecAttenteJson<T>(
+  Object? brut,
+  T Function(Object? ligne) ligne,
+) => PageAvecAttente<T>(
+  pageFinanceJson(brut, ligne),
+  attendent: entierJson(objetJson(brut, 'page'), 'attendent'),
+);

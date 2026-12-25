@@ -26,7 +26,7 @@
 # Le serveur ne rend jamais plus de 1 000 lignes d'un coup, et ne le dit pas : « tout d'un coup » veut dire qu'au-delà, la fin
 # manque. Le plafond des dettes est passé de 9 à 36 le 25/12/2026, une seule fois, quand le contrôle a appris à voir les lectures
 # sans limite : ces listes existaient déjà.
-# plafond des dettes: 27
+# plafond des dettes: 26
 
 # À corriger : la liste grandit sans fin, ou se coupe sans le dire.
 lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
@@ -43,7 +43,6 @@ lib/core/admin/service_groupes.dart | rpc('groupes_admin_avec_minutes') sans lim
 lib/core/admin/personnes_proposables.dart | rpc('eleves_proposables_classe') sans limite | dette | Élèves à ajouter dans une classe (direction) : tous d'un coup
 lib/core/admin/service_progression.dart | rpc('progression_admin') sans limite | dette | Progression (direction) : tous les élèves d'un coup
 lib/core/admin/service_diagnostics.dart | rpc('diagnostics_a_traiter') sans limite | dette | Diagnostics (direction) : tous les élèves sans étape d'un coup
-lib/core/admin/service_evaluations.dart | rpc('evaluations_admin') sans limite | dette | Évaluations (direction) : toutes d'un coup, depuis le début
 lib/core/dossier/service_validation.dart | rpc('dossiers_a_valider') sans limite | dette | Dossiers à valider (direction) : tous d'un coup
 lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente') sans limite | dette | Dossiers en attente (direction) : tous d'un coup
 lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente_references') sans limite | dette | Dossiers en attente (direction) : tous d'un coup

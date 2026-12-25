@@ -22,24 +22,27 @@ import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
 import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/admin/seances_reportees_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/champ_date.dart';
+import 'package:rewayah_academy/core/widgets/section_header.dart';
 import 'package:rewayah_academy/features/admin_planning/feuille_nouvelle_date.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';
 
 import '../../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
+import '../../support/listes_par_pages.dart';
 import 'session_direction.dart';
 
 final DateTime _aujourdhui = DateTime(2030, 1, 10, 9);
 final DateTime _lundi = lundiDe(_aujourdhui);
 
-SeanceReportee _reportee() => SeanceReportee(
-  id: 'r-1',
-  seanceId: 's-1',
-  classe: 'Alif',
+SeanceReportee _reportee([int n = 1, String classe = 'Alif']) => SeanceReportee(
+  id: 'r-$n',
+  seanceId: 's-$n',
+  classe: classe,
   debut: DateTime(2030, 1, 9, 18).toUtc(),
   fin: DateTime(2030, 1, 9, 19).toUtc(),
   fuseau: 'Europe/Paris',
@@ -55,16 +58,20 @@ class _Planning implements PortPlanningDirection {
 class _Reportees implements PortSeancesReportees {
   _Reportees({this.seances, this.refus, this.echec = false});
 
-  final List<SeanceReportee>? seances;
+  List<SeanceReportee>? seances;
   final NouvelleDateRefusee? refus;
-  final bool echec;
+  bool echec;
   final List<({String report, DateTime debut})> envois =
       <({String report, DateTime debut})>[];
 
   @override
-  Future<List<SeanceReportee>> lister() async {
+  Future<PageCurseur<SeanceReportee>> lister({String? curseur}) async {
     if (echec) throw StateError('lecture');
-    return seances ?? <SeanceReportee>[_reportee()];
+    return pageDe<SeanceReportee>(
+      seances ?? <SeanceReportee>[_reportee()],
+      curseur: curseur,
+      taille: 3,
+    );
   }
 
   @override
@@ -74,6 +81,10 @@ class _Reportees implements PortSeancesReportees {
   }) async {
     envois.add((report: reportId, debut: debut));
     if (refus case final NouvelleDateRefusee r) throw r;
+    // Une seance qui a sa nouvelle date n'est plus a reprogrammer.
+    seances = seances
+        ?.where((SeanceReportee s) => s.id != reportId)
+        .toList(growable: false);
     return 's-nouvelle';
   }
 
@@ -81,8 +92,7 @@ class _Reportees implements PortSeancesReportees {
   Future<List<SeanceReportee>> mesReports() async => const <SeanceReportee>[];
 
   @override
-  Future<List<ReportFamille>> reportsFamille() async =>
-      const <ReportFamille>[];
+  Future<List<ReportFamille>> reportsFamille() async => const <ReportFamille>[];
 }
 
 Future<void> _laisser(WidgetTester tester) async {
@@ -186,6 +196,31 @@ void main() {
       expect(seancesReporteesDepuisJson(null), isEmpty);
     });
 
+    test('lit une page ; une ligne illisible n en cache pas la suite', () {
+      final PageCurseur<SeanceReportee> page = pageSeancesReportees(
+        <String, Object?>{
+          'lignes': <Object?>[
+            <String, Object?>{'id': 'x', 'debut': 'pas une date'},
+            <String, Object?>{
+              'id': 'r',
+              'session_id': 's',
+              'classe': 'Alif',
+              'debut': '2030-01-09T17:00:00+00:00',
+              'fin': '2030-01-09T18:00:00+00:00',
+              'fuseau': 'Europe/Paris',
+            },
+          ],
+          'total': 7,
+          'suivant': 'c2',
+          'taille': 3,
+        },
+      );
+      expect(page.lignes.single.id, 'r');
+      expect(page.total, 7);
+      expect(page.suivant, 'c2');
+      expect(() => pageSeancesReportees(null), throwsFormatException);
+    });
+
     test('traduit chaque refus, jamais le texte SQL', () {
       final NouvelleDateRefusee c = refusNouvelleDate(
         code: 'P0001',
@@ -275,6 +310,95 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining(p.fixer), findsOneWidget);
+    });
+  });
+
+  group('trois seances a la fois', () {
+    _Reportees sept() => _Reportees(
+      seances: <SeanceReportee>[
+        for (int i = 1; i <= 7; i++) _reportee(i, 'Classe $i'),
+      ],
+    );
+    final Finder section = find.byKey(
+      const ValueKey<String>('seances-reportees'),
+    );
+    Finder ligne(int n) => find.text(p.ligne(classe: 'Classe $n'));
+    Future<void> tourner(WidgetTester tester, Finder fleche) async {
+      final Finder cible = find.descendant(of: section, matching: fleche);
+      await tester.ensureVisible(cible);
+      await tester.tap(cible);
+      await _laisser(tester);
+    }
+
+    testWidgets('le nombre dit toutes les seances, les fleches y menent', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, port: sept());
+      expect(
+        tester
+            .widget<SectionHeader>(
+              find.descendant(
+                of: section,
+                matching: find.byType(SectionHeader),
+              ),
+            )
+            .compteur,
+        7,
+      );
+      expect(ligne(3), findsOneWidget);
+      expect(ligne(4), findsNothing);
+      await tourner(tester, pageSuivante);
+      expect(ligne(4), findsOneWidget);
+      expect(ligne(3), findsNothing);
+      await tourner(tester, pageSuivante);
+      expect(ligne(7), findsOneWidget);
+      expect(
+        find.descendant(of: section, matching: pageSuivante),
+        findsNothing,
+      );
+    });
+
+    testWidgets('trois seances ou moins : aucun pied', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, port: _Reportees());
+      expect(piedDeListe, findsNothing);
+    });
+
+    testWidgets('la derniere d une page a sa date : la page d avant revient ; '
+        'la derniere de toutes : la section disparait', (
+      WidgetTester tester,
+    ) async {
+      final _Reportees port = sept();
+      await _monter(tester, port: port);
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(PlanningPage)),
+      );
+      await tourner(tester, pageSuivante);
+      await tourner(tester, pageSuivante);
+      await port.fixer(reportId: 'r-7', debut: _aujourdhui);
+      conteneur.invalidate(seancesReporteesProvider);
+      await _laisser(tester);
+      expect(ligne(4), findsOneWidget);
+      expect(ligne(6), findsOneWidget);
+      port.seances = <SeanceReportee>[];
+      conteneur.invalidate(seancesReporteesProvider);
+      await _laisser(tester);
+      expect(section, findsNothing);
+      expect(find.text(p.section), findsNothing);
+    });
+
+    testWidgets('une relecture en echec garde les seances montrees', (
+      WidgetTester tester,
+    ) async {
+      final _Reportees port = sept();
+      await _monter(tester, port: port);
+      port.echec = true;
+      ProviderScope.containerOf(tester.element(find.byType(PlanningPage)))
+          .invalidate(seancesReporteesProvider);
+      await _laisser(tester);
+      expect(ligne(1), findsOneWidget);
+      expect(find.text(p.erreurLecture), findsNothing);
     });
   });
 

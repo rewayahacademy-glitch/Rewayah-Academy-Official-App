@@ -1,18 +1,19 @@
 // SNT : l'adaptateur Supabase des seances reportees, sur les RPC
-// `lister_seances_reportees` et `fixer_nouvelle_date_seance` (migration
-// 20261106500000) ; H18 : `mes_seances_reportees` (l'enseignant) et
-// `seances_reportees_famille`. Le serveur decide de tout ; l'adaptateur traduit
-// ses reponses et ses refus, il ne calcule rien.
+// `seances_reportees_page` (migration 20261226398975) et
+// `fixer_nouvelle_date_seance` (20261106500000) ; H18 : `mes_seances_reportees`
+// (l'enseignant) et `seances_reportees_famille`. Le serveur decide de tout ;
+// l'adaptateur traduit ses reponses et ses refus, il ne calcule rien.
 
 import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/page_curseur.dart';
 import 'creation_classe_refusee.dart' show conflitDuDetail;
 import 'port_seances_reportees.dart';
 
-/// Lit la liste rendue par `lister_seances_reportees`. Pure, pour les tests ;
-/// une ligne illisible est ecartee, jamais completee.
+/// Lit les lignes de `seances_reportees_page` et de `mes_seances_reportees`.
+/// Pure, pour les tests ; une ligne illisible est ecartee, jamais completee.
 List<SeanceReportee> seancesReporteesDepuisJson(
   Object? reponse,
 ) => <SeanceReportee>[
@@ -37,6 +38,21 @@ List<SeanceReportee> seancesReporteesDepuisJson(
           },
         ),
 ];
+
+/// Lit une page de `seances_reportees_page`. Pure, pour les tests.
+PageCurseur<SeanceReportee> pageSeancesReportees(Object? reponse) {
+  final PageCurseur<Map<String, Object?>> page =
+      PageCurseur<Map<String, Object?>>.depuisJson(
+        reponse,
+        (Map<String, Object?> ligne) => ligne,
+      );
+  return PageCurseur<SeanceReportee>(
+    lignes: seancesReporteesDepuisJson(page.lignes),
+    total: page.total,
+    suivant: page.suivant,
+    taille: page.taille,
+  );
+}
 
 /// Un instant du serveur, en UTC ; nul s'il manque ou ne se lit pas.
 DateTime? _instant(Object? valeur) =>
@@ -78,7 +94,9 @@ int? heuresDuDetail(String? detail) {
   if (detail == null || detail.isEmpty) return null;
   try {
     final Object? lu = jsonDecode(detail);
-    return lu is Map && lu['heures'] is num ? (lu['heures'] as num).toInt() : null;
+    return lu is Map && lu['heures'] is num
+        ? (lu['heures'] as num).toInt()
+        : null;
   } on FormatException {
     return null;
   }
@@ -132,9 +150,13 @@ class SeancesReporteesSupabase implements PortSeancesReportees {
   final SupabaseClient _client;
 
   @override
-  Future<List<SeanceReportee>> lister() async => seancesReporteesDepuisJson(
-    await _client.rpc<Object?>('lister_seances_reportees'),
-  );
+  Future<PageCurseur<SeanceReportee>> lister({String? curseur}) async =>
+      pageSeancesReportees(
+        await _client.rpc<Object?>(
+          'seances_reportees_page',
+          params: <String, Object?>{'p_curseur': curseur},
+        ),
+      );
 
   @override
   Future<List<SeanceReportee>> mesReports() async =>
