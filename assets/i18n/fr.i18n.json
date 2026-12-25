@@ -24928,5 +24928,21 @@
       "matiereSecondaireEnfant": "La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations\u00a0; avec la révision de la lecture et l'adab",
       "matiereSecondaire": "Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab"
     }
+  },
+  "passage": {
+    "sourate": "Sourate {nom}",
+    "verset": "verset {n}",
+    "versets": "versets {debut} à {fin}",
+    "ligne": "ligne {n}",
+    "lignes": "lignes {debut} à {fin}",
+    "page": "page {n}",
+    "pages": "pages {debut} à {fin}",
+    "jusqua": "{debut}, jusqu'à {fin}",
+    "texte": "Texte à lire\u00a0: {titre}",
+    "debut": "Début",
+    "fin": "Fin",
+    "bout": "{bout}\u00a0: {ou}",
+    "aideVersets": "Glissez un des deux ronds, ou touchez un verset.",
+    "aideLignes": "Glissez un des deux ronds, ou touchez une ligne."
   }
 }

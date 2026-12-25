@@ -161,6 +161,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$magasin$ar magasin = _Traductions$magasin$ar._(_root);
 	@override late final _Traductions$livresClasse$ar livresClasse = _Traductions$livresClasse$ar._(_root);
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
+	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
 }
 
 // Path: notifications
@@ -3952,6 +3953,29 @@ class _Traductions$programmeBases$ar extends Traductions$programmeBases$fr {
 	@override late final _Traductions$programmeBases$bases2$ar bases2 = _Traductions$programmeBases$bases2$ar._(_root);
 	@override late final _Traductions$programmeBases$bases3$ar bases3 = _Traductions$programmeBases$bases3$ar._(_root);
 	@override late final _Traductions$programmeBases$bases4$ar bases4 = _Traductions$programmeBases$bases4$ar._(_root);
+}
+
+// Path: passage
+class _Traductions$passage$ar extends Traductions$passage$fr {
+	_Traductions$passage$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String sourate({required Object nom}) => 'سورة ⁨${nom}⁩';
+	@override String verset({required Object n}) => 'الآية ⁨${n}⁩';
+	@override String versets({required Object debut, required Object fin}) => 'الآيات ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String ligne({required Object n}) => 'السطر ⁨${n}⁩';
+	@override String lignes({required Object debut, required Object fin}) => 'السطور من ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String page({required Object n}) => 'الصفحة ⁨${n}⁩';
+	@override String pages({required Object debut, required Object fin}) => 'الصفحات ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String jusqua({required Object debut, required Object fin}) => '⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String texte({required Object titre}) => 'نص للقراءة: ⁨${titre}⁩';
+	@override String get debut => 'البداية';
+	@override String get fin => 'النهاية';
+	@override String bout({required Object bout, required Object ou}) => '⁨${bout}⁩: ⁨${ou}⁩';
+	@override String get aideVersets => 'اسحب إحدى الدائرتين، أو المس آية.';
+	@override String get aideLignes => 'اسحب إحدى الدائرتين، أو المس سطرًا.';
 }
 
 // Path: notifications.cloche

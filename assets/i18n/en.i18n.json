@@ -24940,5 +24940,21 @@
       "matiereSecondaireEnfant": "The surahs already started (An-Nas, Al-Falaq, Al-Ikhlas), then the words of the prayer and the ablutions, then supplications; with reading revision and adab",
       "matiereSecondaire": "The words of the prayer and the ablutions until they are confirmed, then reading revision, supplications and adab"
     }
+  },
+  "passage": {
+    "sourate": "Surah {nom}",
+    "verset": "verse {n}",
+    "versets": "verses {debut} to {fin}",
+    "ligne": "line {n}",
+    "lignes": "lines {debut} to {fin}",
+    "page": "page {n}",
+    "pages": "pages {debut} to {fin}",
+    "jusqua": "{debut}, to {fin}",
+    "texte": "Text to read: {titre}",
+    "debut": "Start",
+    "fin": "End",
+    "bout": "{bout}: {ou}",
+    "aideVersets": "Drag either of the two dots, or tap a verse.",
+    "aideLignes": "Drag either of the two dots, or tap a line."
   }
 }
