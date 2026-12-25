@@ -1,8 +1,8 @@
 # Tablette et ordinateur, lot 5 : des noms entiers dans Messages, et une page qui reste où l'on en était (25/12/2026)
 
 Le directeur : « pour chaque appareil, les éléments doivent être dessinés pour cet appareil, pas adaptés… surtout pour les
-tablettes » (24/12/2026). Ce lot finit la page Messages commencée avec les lots 3 et 4, et corrige un défaut de la direction
-trouvé en chemin.
+tablettes » (24/12/2026). Ce lot finit la page Messages commencée avec les lots 3 et 4, et corrige deux défauts anciens trouvés
+en chemin : l'alerte de la direction, et la conversation qui saute.
 
 ## D'abord : ce qui est faux aujourd'hui, et ce qui n'est pas prouvé
 
@@ -14,6 +14,10 @@ trouvé en chemin.
   souvent au comptable, dans la conversation d'un paiement.
 - **Sur une tablette, une longue conversation recule.** On lisait les derniers messages, le clavier se referme, et ils ne sont
   plus à l'écran. Tablette debout, cela arrive à tout le monde ; tablette couchée, à la direction, et bien moins aux autres.
+- **Sur une tablette et un ordinateur, la conversation saute quand on remonte la relire.** On arrive en haut, l'application va
+  chercher les messages plus anciens, et celui qu'on lisait part de l'écran. De même, un message qu'on envoie reste souvent caché
+  si le clavier bouge au même moment. Sur nos essais, ce qu'on lit reste en place 30 fois sur 30 avec ce lot, contre aucune
+  aujourd'hui ; le message envoyé se voit 28 fois sur 28, contre 7.
 - **Chez la direction, une alerte urgente fait repartir de zéro la page ouverte.** Un enseignant signale la sécurité d'un enfant :
   le bandeau rouge arrive, et au même moment la liste des élèves revient en haut, la recherche ou le formulaire commencé
   s'efface, et dans Messages le curseur sort de la case. La même chose se produit quand l'alerte est réglée. Ce défaut est ancien ;
@@ -23,7 +27,8 @@ trouvé en chemin.
   couché, une tablette et un ordinateur. Téléphone couché, clavier refermé : la case se voit entière 72 fois sur 72, contre
   aucune aujourd'hui. Tablette, longue conversation : ce qu'on lisait reste en place 36 fois sur 36, contre 6 aujourd'hui.
   Une alerte urgente arrive : la page et le texte commencé restent 10 fois sur 10, contre aucune aujourd'hui. Safari n'a pas été
-  essayé : un vrai iPhone est à essayer en premier. Sur les images, les personnes et les messages sont inventés.
+  essayé : un vrai iPhone est à essayer en premier. Ce qui a été ajouté après la relecture (n° 5, 7 et 8 ci-dessous) n'a été
+  vérifié que dans nos essais, pas dans ce navigateur. Sur les images, les personnes et les messages sont inventés.
 - **Ce que l'on perd.** Une conversation au nom long prend une ligne de plus dans la liste.
 
 ## Ce qui bouge par rapport à l'application actuelle
@@ -36,8 +41,10 @@ Aucun mot n'est nouveau, aucun élément n'a changé de place.
 | 2 | La direction, réglages de Praxis, le choix des conversations d'essai : c'est la même ligne | Comme au n° 1 | 24/12, même phrase |
 | 3 | Messages, une conversation ouverte sur un téléphone tenu couché, quand le clavier se referme ; et la conversation d'un paiement, chez le comptable | « Écrire un message » passait plus bas que l'écran. → La case reste là, entière | 24/12, même phrase |
 | 4 | Messages, une conversation plus longue que l'écran, sur une tablette, quand le clavier s'ouvre puis se referme | La conversation reculait, les derniers messages sortaient de l'écran. → Ce qu'on lisait en bas y reste | 24/12, même phrase |
-| 5 | Une page basse dont le titre défile avec le contenu (un téléphone couché, texte doublé), quand le clavier se referme ; et toute page, clavier ouvert, quand un bandeau arrive en haut | La page sautait, à son début ou à la case. → Elle reste où on la lit | 24/12, même phrase |
+| 5 | Une page basse dont le titre défile avec le contenu (un téléphone couché, texte doublé), quand le clavier se referme ; et toute page, clavier ouvert, quand un bandeau arrive en haut ou que l'appareil tourne | La page sautait, à son début ou à la case. → Elle reste où on la lit ; si l'on écrit, la ligne qu'on écrit reste au-dessus du clavier | 24/12, même phrase |
 | 6 | La direction, n'importe quelle page, quand une alerte urgente arrive ou est réglée | La page repartait de zéro. → Le bandeau la pousse vers le bas, et c'est tout : la liste reste où on la lit, le texte commencé reste écrit | Aucune : défaut trouvé en vérifiant le lot, corrigé avec l'accord du pilote |
+| 7 | Messages, sur une tablette ou un ordinateur, quand on remonte et que des messages plus anciens arrivent | Le message qu'on lisait partait de l'écran. → Il reste où il est | Aucune : défaut trouvé en vérifiant le lot, comme au n° 6 |
+| 8 | Messages, sur une tablette ou un ordinateur, quand on envoie un message et que le clavier bouge | Le message envoyé restait souvent caché. → La conversation descend jusqu'à lui | Aucune : comme au n° 7 |
 
 **Si l'on est en train de faire glisser les messages quand le clavier se referme, le doigt garde la main** : la conversation ne
 bouge que sous lui.
@@ -49,9 +56,10 @@ direction y gagne : une alerte ne fait plus repartir la page (n° 6).
 
 ## Ce qui reste imparfait
 
-Sur un téléphone tenu couché, si l'alerte arrive pendant que la direction écrit un message, le bandeau pousse la case plus bas que
-l'écran ; elle revient à la première lettre tapée. Sur les deux plus petits téléphones essayés, le bandeau, les icônes et le clavier
-prennent presque tout l'écran : on ne voit alors que le haut de la case.
+Sur un petit téléphone tenu couché, si l'alerte arrive pendant que la direction écrit, le bandeau, les icônes et le clavier
+prennent presque tout l'écran : on ne voit plus que la ligne qu'on écrit, parfois coupée. Et quand on tourne un téléphone en
+écrivant dans Messages, le message commencé reste, mais il faut retoucher la case ; sur les autres pages de la direction, le texte
+commencé se perd, comme aujourd'hui.
 
 ## À essayer, une fois le lot en ligne
 
@@ -62,7 +70,10 @@ prennent presque tout l'écran : on ne voit alors que le haut de la case.
 3. La même chose, en touchant un message pour refermer le clavier.
 4. Une tablette debout, une conversation longue : toucher la case, puis refermer le clavier. Les derniers messages sont encore à
    l'écran.
-5. Un téléphone debout, « Messages » : rien n'a bougé.
+5. Une tablette ou un ordinateur, une conversation de plus de cinquante messages : remonter jusqu'en haut, puis lire. D'autres
+   messages s'ajoutent au-dessus, celui qu'on lit ne bouge pas.
+6. Une tablette, écrire un message, l'envoyer et refermer le clavier aussitôt : le message envoyé se voit.
+7. Un téléphone debout, « Messages » : rien n'a bougé.
 
 L'alerte (n° 6) ne se provoque pas pour essayer : elle vient d'un vrai signalement sur la sécurité d'un enfant.
 
@@ -96,11 +107,19 @@ ouverte dans Chromium, un téléphone couché puis une tablette debout).
   Mais une liste qui grandit revient d'elle-même à sa fin (`RangeMaintainingScrollPhysics`) : la hauteur était donc retirée une
   fois de trop. Il part maintenant de la hauteur de la liste, jamais de celle du clavier (`_garderLaLecture`) : ce qu'on lit au bas
   de la liste y reste, et sa fin reste à l'écran si elle y était, ou si la liste y glissait d'elle-même (un message vient de partir
-  ou d'arriver). Pendant deux images ; le doigt qui fait défiler l'arrête.
+  ou d'arriver). Pendant quatre images : chacune ajoute ce que la liste vient de perdre ou de gagner, là où elle est, et ne rejoue
+  jamais une place ; le doigt qui fait défiler l'arrête, et une liste menée ailleurs entre-temps y reste.
+- **Les anciens messages et l'envoi** (`lib/core/widgets/fil_discussion.dart`, tablette et ordinateur : la liste n'y est pas
+  inversée). Le fil revenait à ce qu'on lisait en ajoutant la différence des longueurs de la liste ; elle est paresseuse, ses
+  longueurs sont des estimations. Il retient maintenant le dernier message qui commence dans la fenêtre (`_tenirLaLecture`) et l'y
+  remet (`_ramener`). Un envoi qui glisse vers la fin n'est plus arrêté par rien (`glisseVersSaFin`), et rejoint la vraie fin en
+  arrivant.
 - **La page** (`lib/core/widgets/page_shell.dart`). Une page dont le corps ne tient pas sous la tête fixe passe en défilement global.
   Elle réessayait la tête fixe à chaque changement de fenêtre, et revenait donc à son début : elle garde sa forme jusqu'à ce que son
-  corps tienne de nouveau. Et elle ne suit la case où l'on écrit que lorsque le clavier grandit : tout ce qui lui prenait de la
-  hauteur, clavier ouvert, la ramenait à la case.
+  corps tienne de nouveau. Et un clavier qui s'ouvre la mène à la case où l'on écrit ; un bandeau qui arrive ou l'appareil qui
+  tourne l'y laissent si la ligne se voyait à l'image d'avant (`_champVisible`) : avant, tout ce qui lui prenait de la hauteur,
+  clavier ouvert, la ramenait à la case. Le bandeau « hors ligne » courant ne prend plus de hauteur depuis le 12/12 : seuls ceux des
+  annonces, des notifications et de la communauté en prennent encore, et l'alerte de la direction.
 - **L'alerte** (`lib/core/widgets/admin_shell.dart`). La zone du bandeau n'était posée que lorsqu'une alerte était ouverte : la page
   changeait de place dans l'arbre et elle était reconstruite. La zone est toujours posée, vide sans alerte. Même règle pour les icônes
   de tête, que la cloche des alertes peut envoyer sur leur propre rangée (un petit téléphone couché). Sans alerte, les images sont
@@ -122,7 +141,10 @@ ouverte dans Chromium, un téléphone couché puis une tablette debout).
     clavier ouvert, l'alerte levait aussi une erreur (« Too many elements ») ; plus aucune après.
 - Critères : `test/core/widgets/ligne_conversation_test.dart` et `test/features/com_messages/messages_tablette_test.dart` (les noms ;
   la case et la lecture quand le clavier se referme), `test/features/comptable/beneficiaires/voir_fil_test.dart` (le comptable),
-  `test/widgets/page_shell_hauteur_corps_test.dart` (la page), `test/features/alertes/alerte_page_ouverte_test.dart` et
+  `test/widgets/page_shell_hauteur_corps_test.dart` (la page ; un bandeau, l'appareil qui tourne),
+  `test/features/com_annonces/publieur_clavier_test.dart` (le réseau tombe, l'appareil tourne, pendant qu'on écrit une annonce),
+  `test/core/widgets/fil_lecture_tenue_test.dart` et `test/features/com_messages/clavier_et_anciens_messages_test.dart` (les anciens
+  messages et l'envoi, clavier en mouvement), `test/features/alertes/alerte_page_ouverte_test.dart` et
   `test/widgets/admin_shell_test.dart` (l'alerte), `test/features/pages_par_appareil_test.dart` (plus aucun nom coupé toléré à partir
   de 600). Chaque règle, retirée, fait échouer un essai au moins.
 - Revue : `docs/current/UX_REVIEW_TABLETTE-ORDINATEUR-5.md`.

@@ -4,13 +4,16 @@
   adaptés… surtout pour les tablettes » ; 21/11/2026, sur ordinateur, jamais une carte ou une colonne de téléphone étirée.
   Pilote, 25/12/2026 : « sur ordinateur la place existe, le nom doit être entier ; dessine la ligne pour l'ordinateur, pas la
   ligne du téléphone élargie » ; « le champ qui passe sous l'écran quand le clavier se referme » ; la page ne suit la case que
-  si le clavier a grandi ; « corrige l'alerte de la direction ».
+  si le clavier a grandi ; « corrige l'alerte de la direction ». Après une relecture indépendante, le même jour : la case qui se
+  voyait reste visible sous un bandeau et quand l'appareil tourne ; le clavier ne dérange ni l'arrivée d'anciens messages, ni un
+  envoi ; un nom arabe long.
 - **Cadre** : DESIGN-GOV-2026-09-26 §4 ; `DECISION-LISTES-2026-10-23.md` ; `CONTRAT-COMPORTEMENT-2026-12-13.md` (la page ne
   fait rien que la personne n'a pas demandé) ; `lib/CLAUDE.md` (composants partagés) ; `MESSAGERIE-MATRICE.md`.
 - **Images et tableau « Ce qui bouge »** : `docs/current/captures/E2E/tablette-ordinateur-lot5/LIRE.md`.
 - **Pages** : la liste des conversations à côté de l'une d'elles, et la conversation (famille, enseignant, direction) ; la
   conversation d'un paiement (comptable) ; le choix des conversations d'essai de Praxis ; toute page dont la tête défile avec le
-  corps ; toute page de la direction quand une alerte urgente arrive ou est réglée.
+  corps ; toute page où l'on écrit, quand un bandeau arrive ou que l'appareil tourne ; toute page de la direction quand une alerte
+  urgente arrive ou est réglée.
 - Un seul changement de disposition : la hauteur d'une ligne au nom long. Ni une place, ni une largeur, ni un mot ne changent.
 
 ## D'abord : ce qui est faux sur `main`, et ce qui n'est pas prouvé
@@ -44,6 +47,15 @@ Le comptable, dans la conversation d'un paiement, sur huit cas : 2 sur `main`, 8
 Les mêmes résultats quand l'alerte est réglée (liste et texte). Sans alerte, les pages ont la même géométrie : images identiques à
 l'octet à 768, 1024, 1280 et 1440.
 
+**D'anciens messages arrivent pendant qu'on lit plus haut, ou le clavier bouge pendant un envoi.** Tablette et ordinateur, défaut
+trouvé en croisant le clavier et l'arrivée des messages. Une conversation aux messages courts et longs, chez l'enseignant, à
+768 × 1024 et 1024 × 690, en essai :
+
+| Ce qui est mesuré | `main` | Avec ce lot |
+| :-- | :-- | :-- |
+| D'anciens messages arrivent, clavier immobile, qui s'ouvre ou se referme : le message qu'on lit reste au même endroit, à un point près | 0 sur 30 | 30 sur 30 |
+| On envoie un message, le clavier bouge ou d'anciens messages arrivent : il se voit en entier, la liste est à sa fin | 7 sur 28 | 28 sur 28 |
+
 **Dans un vrai navigateur**, l'application compilée, les mêmes personnes inventées : Chromium sans écran, sous Linux.
 
 | Ce qui est mesuré | `main` | Avec ce lot |
@@ -62,8 +74,9 @@ barre du navigateur et 4 seulement en plein écran. Lue plus haut, clavier ouver
 1024 × 690 et de 4 à 1024 × 768 ; debout, elle ne bougeait pas.
 
 - Statut : `présent dans le code`, `testé localement`, dans les essais et dans Chromium. Ni `testé sur staging`, ni `déployé`.
-  **Non vérifié** : Safari et Firefox ; un vrai iPhone, un vrai téléphone Android, une vraie tablette ; un téléphone tourné clavier
-  ouvert.
+  **Non vérifié** : Safari et Firefox ; un vrai iPhone, un vrai téléphone Android, une vraie tablette. Vérifiés dans les essais
+  seulement, pas dans Chromium : la case sous un bandeau et sur un appareil qui tourne, les anciens messages et l'envoi, les noms
+  arabes.
 - Le lot ne touche ni une permission, ni un état du serveur, ni un texte : aucune migration, aucun mot nouveau.
 
 ## Les causes
@@ -76,8 +89,11 @@ barre du navigateur et 4 seulement en plein écran. Lue plus haut, clavier ouver
 - **La page** : sur une vue très basse, la page fait défiler sa tête avec son corps. Elle réessayait la tête fixe à chaque
   changement de fenêtre : elle revenait à son début, et la case passait sous l'écran, au texte doublé. Et clavier ouvert, tout ce qui
   lui prenait de la hauteur, un bandeau compris, la ramenait à la case.
-- **L'ouverture, sur une tablette sous la barre du navigateur** (1024 × 690) : la liste ne reçoit sa hauteur qu'à la seconde
-  image ; lue plus haut, la conversation reculait de 82 points.
+- **L'ouverture, sur une tablette sous la barre du navigateur** (1024 × 690) : la liste ne reçoit sa hauteur qu'à la deuxième ou à
+  la troisième image ; lue plus haut, la conversation reculait de 82 points.
+- **Les anciens messages** : la liste ne mesure que les lignes qu'elle montre. Le fil revenait à ce qu'on lisait en ajoutant la
+  longueur de la page reçue, qui n'est alors qu'une estimation : des messages courts et longs suffisaient à l'égarer.
+- **L'envoi** : la liste glissait vers une fin estimée elle aussi, et le clavier, en bougeant, l'arrêtait en route.
 - **L'alerte** : la coquille de la direction ne posait la zone du bandeau que lorsqu'une alerte était ouverte. La page changeait de
   place dans l'arbre, et Flutter en construisait une neuve.
 
@@ -96,36 +112,46 @@ GOV.UK exclu.
 | À partir de 600, le nom est entier, sur autant de lignes qu'il faut | Pilote, 25/12 ; Material 3 : « If the text doesn't fit on one line, it can wrap or be truncated » ; « On larger screens, lists can show more content » | Conforme | Une ligne au nom long passe de 72 à 88 ou 96 points | La hauteur des lignes n'est plus la même partout : un nom caché coûte plus qu'une ligne de moins |
 | L'heure reste au bout de la première ligne du nom | Material 3 : « Use trailing text for supplemental details, like a price, count, or date » ; « Place supporting visuals and primary text in the same position in each list item » | Conforme | Alignée sur la ligne de base de la première ligne, plus au milieu du nom | Tablette debout, et texte à partir de 150 % : dessous, comme dans le lot 4 |
 | La liste garde ses 360 points | Material 3 : « The recommended custom widths are: 360dp, 412dp » ; 412 par défaut sur un grand écran | 360 gardé | Aucune : à 412, les noms de l'essai prenaient encore deux lignes, et la conversation perdait 52 points | Une des deux largeurs recommandées, pas celle par défaut |
-| Ce qu'on lit au bas de la conversation y reste, clavier ouvert puis refermé ; la fin reste à l'écran si elle y était | Pilote, 25/12 ; Apple : « keep important parts of your interface visible while the virtual keyboard is onscreen » ; Android : c'est à l'application de dire comment utiliser la place qui reste | Conforme | Le fil part de la hauteur de la liste, jamais de celle du clavier, pendant deux images | Aucun |
-| Un message part ou arrive pendant que le clavier change de hauteur : la liste va jusqu'à lui | Même règle : la partie importante de l'écran reste visible | Conforme | Une liste qui glisse d'elle-même vers sa fin compte comme déjà à sa fin ; sans cela, elle s'arrêtait en chemin, le message hors de l'écran | Aucun |
+| Ce qu'on lit au bas de la conversation y reste, clavier ouvert puis refermé ; la fin reste à l'écran si elle y était | Pilote, 25/12 ; Apple : « keep important parts of your interface visible while the virtual keyboard is onscreen » ; Android : c'est à l'application de dire comment utiliser la place qui reste | Conforme | Le fil part de la hauteur de la liste, jamais de celle du clavier, pendant quatre images ; il part de l'endroit où elle est, il ne rejoue jamais une place | Aucun |
+| Un message part ou arrive pendant que le clavier change de hauteur : la liste va jusqu'à lui | Même règle : la partie importante de l'écran reste visible | Conforme | Rien n'arrête une liste qui glisse d'elle-même vers sa fin, et elle rejoint sa vraie fin en arrivant | Aucun |
+| D'anciens messages arrivent pendant qu'on lit plus haut : le message lu reste au même endroit | Contrat de comportement : la page ne bouge pas à la place de la personne | Conforme | Le fil retient le dernier message qui commence dans la fenêtre, et l'y remet, sans estimer de longueur | Pendant une ou deux images (moins de 40 millièmes de seconde), d'autres messages passent ; un doigt qui fait défiler à cet instant est arrêté, comme aujourd'hui |
 | Le doigt qui fait défiler garde la main | Contrat de comportement : la page ne bouge pas à la place de la personne | Conforme | La correction s'arrête dès qu'un doigt fait défiler la liste | Aucun |
-| Une page dont la tête défile garde sa forme et sa place quand la fenêtre change ; seul un clavier qui grandit la mène à la case | Même règle | Conforme | Dans la page commune | Aucun : la page a la même géométrie qu'avant dès que le corps tient |
+| Une page dont la tête défile garde sa forme et sa place quand la fenêtre change ; un clavier qui s'ouvre la mène à la case | Même règle | Conforme | Dans la page commune | Aucun : la page a la même géométrie qu'avant dès que le corps tient |
+| Un bandeau arrive, ou l'appareil tourne : la ligne où l'on écrit, si elle se voyait, se voit encore ; sinon la page ne bouge pas | Pilote, 25/12 ; Apple, même phrase | Conforme | Dans la page commune : elle regarde si la ligne se voyait à l'image d'avant ; là où il reste moins de place qu'une ligne et son air, la ligne passe d'abord | Aucun |
 | Une alerte urgente pousse la page, sans rien y changer | Même règle ; la coquille le promettait déjà : « pousse la page vers le bas sans jamais la recouvrir » | Conforme | Dans la coquille de la direction : la zone du bandeau est toujours posée, vide sans alerte ; la rangée des icônes de tête suit la même règle | Aucun |
 
 ## Vu, laissé tel quel, avec la raison
 
 | Où | Ce qui reste | Pourquoi |
 | :-- | :-- | :-- |
-| Direction, téléphone couché, une alerte arrive pendant qu'on écrit un message | la case passe plus bas que l'écran, et revient à la première lettre tapée (844 et 932) | la page ne suit la case que si le clavier grandit |
-| Direction, 667 × 375 et 740 × 360, clavier et alerte ouverts | le bandeau et les icônes de tête ne laissent que 26 points au plus à la page : on voit le haut de la case, pas ce que l'on tape | la place manque : une conversation n'a pas la page entière sur un téléphone couché ; lot à part |
+| Direction, 667 × 375 et 740 × 360, clavier et alerte ouverts | le bandeau et les icônes de tête ne laissent que 12 à 34 points à la page, selon le clavier : on lit la ligne qu'on écrit, entière (24 points au texte normal) ou coupée, et rien d'autre ; de même à 844 × 390 à partir de 130 % | la place manque : une conversation n'a pas la page entière sur un téléphone couché ; lot à part |
 | Direction, téléphone couché, texte à partir de 130 %, avant d'avoir touché la case | la case est plus bas que l'écran à l'ouverture de la conversation ; à 150 %, un doigt posé sur les messages ne la fait pas venir, il faut partir du nom | comme aujourd'hui ; même lot à part |
 | Direction, 740 × 360, texte ×1,5, clavier de 240 | la page n'a plus que 56 points pour une case de 68 | comme dans le lot 4 : ce que l'on écrit s'y lit |
 | Direction, un téléphone que l'on tourne | la page ouverte repart de zéro, le texte commencé est perdu | comme aujourd'hui : sous 600 points, la coquille a une autre construction ; lot à part |
+| Messages, trois rôles, un téléphone que l'on tourne | la conversation revient à sa fin ; le message commencé reste écrit, mais le curseur sort de la case et le clavier se ferme | comme aujourd'hui : debout, la conversation prend tout l'écran, une autre construction ; même lot à part |
 
 ## Ce qui garde ces règles
 
 - `test/core/widgets/ligne_conversation_test.dart` et le groupe « chaque nom de la liste est entier » de
-  `test/features/com_messages/messages_tablette_test.dart` : les noms, trois rôles. `test/features/pages_par_appareil_test.dart` ne
-  tolère plus un nom coupé à partir de 600.
+  `test/features/com_messages/messages_tablette_test.dart` : les noms, trois rôles, et deux noms arabes longs avec l'heure à côté.
+  `test/features/pages_par_appareil_test.dart` ne tolère plus un nom coupé à partir de 600.
 - `test/features/com_messages/messages_tablette_test.dart` : clavier refermé, la case se voit entière (trois rôles, quatre
   téléphones couchés et une tablette, texte ×1, ×1,5 et ×2, trois façons ; champ quitté d'abord aussi) ; une longue conversation,
   lue à la fin puis plus haut, à 768 × 1024, 1024 × 768 et 1024 × 690 : le même message au même endroit, à un point près ; un
   message part et le clavier se referme aussitôt : le message et la case se voient ; le doigt garde la main ; ensuite, les
   messages ne bougent que si on les fait défiler.
+- `test/core/widgets/fil_lecture_tenue_test.dart` : des messages d'une à dix lignes, trois tailles de fenêtre, lus en quatre
+  endroits ; une page plus ancienne arrive, ou deux de suite, ou une page et des messages neufs : le message lu ne bouge pas.
+  `test/features/com_messages/clavier_et_anciens_messages_test.dart` : la même chose dans la vraie page, pendant que le clavier
+  s'ouvre ou se referme ; et un message envoyé se voit en entier, que le clavier bouge ou que d'anciens messages arrivent.
 - `test/features/comptable/beneficiaires/voir_fil_test.dart` : le comptable, trois téléphones couchés.
-- `test/widgets/page_shell_hauteur_corps_test.dart` : la page garde sa place et sa forme ; un bandeau qui arrive, clavier ouvert, ne
-  la ramène pas à la case ; rouvrir le clavier pendant qu'une animation tourne ne la fait pas changer de forme.
+- `test/widgets/page_shell_hauteur_corps_test.dart` : la page garde sa place et sa forme ; rouvrir le clavier pendant qu'une
+  animation tourne ne la fait pas changer de forme ; un bandeau arrive, clavier ouvert, à 390 × 844 et 740 × 360 : la ligne qu'on
+  voyait se voit encore, la page qu'on lit plus loin ne bouge pas ; l'appareil tourne, téléphone et tablette, dans les quatre ordres
+  où il peut annoncer son écran et son clavier. `test/features/com_annonces/publieur_clavier_test.dart` : les mêmes règles sur la
+  vraie page où l'on écrit une annonce, quand le réseau tombe (enseignant et direction) et quand le téléphone tourne.
 - `test/features/alertes/alerte_page_ouverte_test.dart` : l'alerte arrive, puis elle est réglée (liste, texte de cinq pages,
-  message en cours) ; `test/widgets/admin_shell_test.dart` : la barre d'état d'une tablette ne se compte qu'une fois au-dessus de la
-  page, avec ou sans bandeau.
+  message en cours) ; elle arrive clavier ouvert, à 390 × 844 et 740 × 360 (cinq pages, et Messages à 740, 844 et 932) : la ligne
+  qu'on écrit se voit. `test/widgets/admin_shell_test.dart` : la barre d'état d'une tablette ne se compte qu'une fois au-dessus de
+  la page, avec ou sans bandeau.
 - Chacune de ces règles, retirée du code, fait échouer un essai au moins.
