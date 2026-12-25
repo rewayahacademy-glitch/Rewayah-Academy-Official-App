@@ -12,6 +12,7 @@ import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
+import '../../core/finance/situation_paiement.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
@@ -23,6 +24,7 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
     show creneauEnMots;
 import '../carte_membre/textes_carte.dart' show dateCarte;
+import '../foyer/phrase_situation.dart';
 import '../suivi_foyer/filtres_historique.dart'
     show dateLongueHistorique, heureMinute;
 
@@ -190,6 +192,8 @@ String _souciVerification(Map<String, dynamic> params) {
       comptable ? s.renduEtCompteComptable : s.renduEtCompte,
     'paiement_rendu_peut_etre_compte' =>
       comptable ? s.renduPeutEtreCompteComptable : s.renduPeutEtreCompte,
+    'paiement_peut_etre_compte_deux_fois' =>
+      comptable ? s.deuxFoisComptable : s.deuxFois,
     _ => comptable ? s.aVerifierComptable : s.aVerifier,
   };
 }
@@ -344,13 +348,37 @@ NotificationContenu contenuNotificationPour(
     },
     'acces_retabli_paiement' => evenements.accesRetabliPaiement,
     'paiement_a_verifier' => evenements.paiementAVerifier,
-    'paiement_verifie' => evenements.paiementVerifie,
+    // L'avis ne dit « rien a payer » que si le serveur l'a dit.
+    'paiement_verifie' => evenements.paiementVerifie(
+      situation: phraseSituation(
+        SituationPaiement.depuisJson(
+          params,
+          cleReste: 'reste_mineur',
+          cleDevise: 'devise',
+        ),
+      ),
+    ),
     'paiement_recu' => evenements.paiementRecu,
     // FN-115b : la famille et la direction ne lisent pas la meme phrase.
     'remboursement_effectue' =>
       gestion
           ? evenements.remboursementEffectueDirection
           : evenements.remboursementEffectue,
+    // Un paiement a verifier : l'avis n'en dit pas la somme.
+    'litige_ouvert' when params['a_verifier'] == true => switch (portee) {
+      'direction' => evenements.litigeOuvertAVerifierDirection,
+      'comptable' => evenements.litigeOuvertDirection,
+      _ => evenements.litigeOuvertAVerifier,
+    },
+    'litige_clos' when params['a_verifier'] == true => switch (portee) {
+      'direction' => evenements.litigeClosAVerifierDirection,
+      'comptable' => evenements.litigeClosDirection,
+      _ when params['issue'] == 'gagne' => evenements.litigeClosGagne,
+      _ => switch (params['frais_mineur']) {
+        final int f when f > 0 => evenements.litigeClosAVerifierFrais,
+        _ => evenements.litigeClosAVerifier,
+      },
+    },
     'litige_ouvert' =>
       gestion ? evenements.litigeOuvertDirection : evenements.litigeOuvert,
     'litige_clos' =>
@@ -503,7 +531,8 @@ NotificationContenu contenuNotificationPour(
       'paiements' => t.alertesServeur.notifications.souciPaiements,
       'paiement_a_verifier' ||
       'paiement_rendu_et_compte' ||
-      'paiement_rendu_peut_etre_compte' => _souciVerification(params),
+      'paiement_rendu_peut_etre_compte' ||
+      'paiement_peut_etre_compte_deux_fois' => _souciVerification(params),
       'notifications' => t.alertesServeur.notifications.souciNotifications(
         nombre: '${params['nombre'] ?? ''}',
       ),

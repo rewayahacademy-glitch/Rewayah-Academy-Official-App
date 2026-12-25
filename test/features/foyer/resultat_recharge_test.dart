@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/finance/formulaire_paiement.dart';
 import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
+import 'package:rewayah_academy/core/finance/situation_paiement.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -67,6 +68,8 @@ FauxServiceAppairage _foyer() =>
 class _PortEtat extends RechargeFoyerFinanceDemo {
   _PortEtat(this.etat, {this.motif, this.erreur, this.date}) : super(_jeu);
 
+  VerificationPaiement? verification;
+
   EtatPaiement etat;
   final String? motif;
   final DateTime? date;
@@ -86,6 +89,7 @@ class _PortEtat extends RechargeFoyerFinanceDemo {
       date: date ?? DonneesFinanceDemo.aujourdhui,
       moyen: RailPaiement.webStripe,
       motif: motif,
+      verification: verification,
       allocations: <AllocationProfil>[
         AllocationProfil(
           profilId: _mariam,
@@ -414,6 +418,10 @@ void main() {
             expect(find.byKey(ResultatRechargePage.reessayerKey), findsNothing);
             expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
             _aucunSucces();
+          case EtatPaiement.verifie:
+            expect(find.text(r.verifieTitre), findsOneWidget);
+            expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
+            _aucunSucces();
           case EtatPaiement.annule:
             expect(find.text(r.annuleTitre), findsOneWidget);
             expect(
@@ -597,6 +605,63 @@ void main() {
     expect(find.byKey(RechargeFoyerPage.payerKey), findsNothing);
     _aucunSucces();
   });
+
+  testWidgets('a verifier, puis termine pendant que la page est ouverte : '
+      '« Actualiser » relit, et « ne payez pas » disparait', (
+    WidgetTester tester,
+  ) async {
+    final r = t.adulte.recharge.resultat;
+    final _PortEtat port = _PortEtat(EtatPaiement.aVerifier);
+    final GoRouter routeur = await _monter(tester, depart: c1, port: port);
+    expect(find.text(r.aVerifierPhrase), findsOneWidget);
+    port
+      ..etat = EtatPaiement.verifie
+      ..verification = VerificationPaiement(
+        issue: 'motif',
+        situation: SituationPaiement(
+          aJour: false,
+          reste: DonneesFinanceDemo.usd(55),
+          avant: DateTime(2027, 1, 10),
+        ),
+      );
+    await _taper(tester, find.byKey(ResultatRechargePage.actualiserKey));
+    expect(find.text(r.aVerifierPhrase), findsNothing);
+    expect(find.text(r.verifieTitre), findsOneWidget);
+    expect(
+      find.textContaining('au plus tard le 10 janvier 2027'),
+      findsOneWidget,
+    );
+    expect(find.byKey(ResultatRechargePage.actualiserKey), findsNothing);
+    // Le chemin vers le paiement : la recharge.
+    await _taper(tester, find.byKey(ResultatRechargePage.payerKey));
+    expect(_lieu(routeur).path, Routes.tuteurFoyerRecharge);
+  });
+
+  for (final (String cas, SituationPaiement s, bool payer)
+      in <(String, SituationPaiement, bool)>[
+        ('a jour', const SituationPaiement(aJour: true), false),
+        ('non dit', const SituationPaiement(), true),
+      ]) {
+    testWidgets('verifie, $cas : la phrase est vraie, et « Payer » '
+        '${payer ? 'reste offert' : 'ne se propose pas'}', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        depart: c1,
+        port: _PortEtat(EtatPaiement.verifie)
+          ..verification = VerificationPaiement(issue: 'compte', situation: s),
+      );
+      final v = t.adulte.recharge.situation;
+      expect(find.textContaining(payer ? v.inconnue : v.aJour), findsOneWidget);
+      expect(find.textContaining(payer ? v.aJour : v.inconnue), findsNothing);
+      expect(
+        find.byKey(ResultatRechargePage.payerKey),
+        payer ? findsOneWidget : findsNothing,
+      );
+      verifierUnSeulBoutonPlein(tester);
+    });
+  }
 
   testWidgets('R8-05 : la ligne Date ecrit « 1er novembre 2026 »', (
     WidgetTester tester,

@@ -21519,8 +21519,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s'en occupe.'
 	String get paiementAVerifier => 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s\'en occupe.';
 
-	/// fr: 'La vérification de votre paiement est terminée. Le solde est à jour.'
-	String get paiementVerifie => 'La vérification de votre paiement est terminée. Le solde est à jour.';
+	/// fr: 'La vérification de votre paiement est terminée. {situation}'
+	String paiementVerifie({required Object situation}) => 'La vérification de votre paiement est terminée. ${situation}';
 
 	/// fr: 'Votre mois est remboursé : l'accès est suspendu.'
 	String get accesSuspenduRemboursement => 'Votre mois est remboursé : l\'accès est suspendu.';
@@ -21549,8 +21549,14 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Un paiement est contesté auprès de la banque. L'accès est suspendu pendant l'examen.'
 	String get litigeOuvert => 'Un paiement est contesté auprès de la banque. L\'accès est suspendu pendant l\'examen.';
 
+	/// fr: 'Un paiement que nous vérifions est contesté auprès de la banque.'
+	String get litigeOuvertAVerifier => 'Un paiement que nous vérifions est contesté auprès de la banque.';
+
 	/// fr: 'Une famille conteste un paiement auprès de sa banque.'
 	String get litigeOuvertDirection => 'Une famille conteste un paiement auprès de sa banque.';
+
+	/// fr: 'Une famille conteste un paiement à vérifier. Voyez le dossier de l'élève.'
+	String get litigeOuvertAVerifierDirection => 'Une famille conteste un paiement à vérifier. Voyez le dossier de l\'élève.';
 
 	/// fr: 'La contestation est close : la banque a donné raison à l'académie.'
 	String get litigeClosGagne => 'La contestation est close : la banque a donné raison à l\'académie.';
@@ -21558,8 +21564,17 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'La contestation est close : le paiement est remboursé, les frais vont au solde du foyer.'
 	String get litigeClosPerdu => 'La contestation est close : le paiement est remboursé, les frais vont au solde du foyer.';
 
+	/// fr: 'La contestation est close : la banque a repris l'argent de ce paiement.'
+	String get litigeClosAVerifier => 'La contestation est close : la banque a repris l\'argent de ce paiement.';
+
+	/// fr: 'La contestation est close : la banque a repris l'argent de ce paiement, et les frais vont au solde du foyer.'
+	String get litigeClosAVerifierFrais => 'La contestation est close : la banque a repris l\'argent de ce paiement, et les frais vont au solde du foyer.';
+
 	/// fr: 'Une contestation de paiement est close.'
 	String get litigeClosDirection => 'Une contestation de paiement est close.';
+
+	/// fr: 'La contestation d'un paiement à vérifier est close. Voyez le dossier de l'élève.'
+	String get litigeClosAVerifierDirection => 'La contestation d\'un paiement à vérifier est close. Voyez le dossier de l\'élève.';
 
 	/// fr: 'Un enseignant a été affecté à votre classe.'
 	String get enseignantAffecteSoi => 'Un enseignant a été affecté à votre classe.';
@@ -26209,6 +26224,8 @@ class Traductions$adulte$recharge$fr {
 
 	/// fr: 'Payer {montant}'
 	String payer({required Object montant}) => 'Payer ${montant}';
+
+	late final Traductions$adulte$recharge$situation$fr situation = Traductions$adulte$recharge$situation$fr.internal(_root);
 
 	/// fr: 'Vous pourrez payer quand la connexion sera revenue.'
 	String get horsLignePayer => 'Vous pourrez payer quand la connexion sera revenue.';
@@ -56191,6 +56208,36 @@ class Traductions$tc$parcours$postCours$fr {
 	String get envoye => 'Cours clôturé.';
 }
 
+// Path: adulte.recharge.situation
+class Traductions$adulte$recharge$situation$fr {
+	Traductions$adulte$recharge$situation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Il ne reste rien à payer pour les élèves de ce paiement.'
+	String get aJour => 'Il ne reste rien à payer pour les élèves de ce paiement.';
+
+	/// fr: 'Il reste {reste} à payer.'
+	String reste({required Object reste}) => 'Il reste ${reste} à payer.';
+
+	/// fr: 'Il reste {reste} à payer, au plus tard le {date}.'
+	String resteAvant({required Object reste, required Object date}) => 'Il reste ${reste} à payer, au plus tard le ${date}.';
+
+	/// fr: 'Il reste une somme à payer.'
+	String get somme => 'Il reste une somme à payer.';
+
+	/// fr: 'Il reste une somme à payer, au plus tard le {date}.'
+	String sommeAvant({required Object date}) => 'Il reste une somme à payer, au plus tard le ${date}.';
+
+	/// fr: 'Frais de famille à payer : {frais}, sans date limite.'
+	String frais({required Object frais}) => 'Frais de famille à payer : ${frais}, sans date limite.';
+
+	/// fr: 'Voyez s'il reste quelque chose à payer.'
+	String get inconnue => 'Voyez s\'il reste quelque chose à payer.';
+}
+
 // Path: adulte.recharge.formules
 class Traductions$adulte$recharge$formules$fr {
 	Traductions$adulte$recharge$formules$fr.internal(this._root);
@@ -56386,6 +56433,18 @@ class Traductions$adulte$recharge$resultat$fr {
 
 	/// fr: 'Ne payez pas une seconde fois : la direction vérifie ce paiement.'
 	String get aVerifierPhrase => 'Ne payez pas une seconde fois : la direction vérifie ce paiement.';
+
+	/// fr: 'La vérification de ce paiement est terminée'
+	String get verifieTitre => 'La vérification de ce paiement est terminée';
+
+	/// fr: 'Ce paiement est compté sur votre solde.'
+	String get verifieCompte => 'Ce paiement est compté sur votre solde.';
+
+	/// fr: 'Ce paiement vous a été remboursé.'
+	String get verifieRendu => 'Ce paiement vous a été remboursé.';
+
+	/// fr: 'Votre banque a repris l'argent de ce paiement.'
+	String get verifieReprise => 'Votre banque a repris l\'argent de ce paiement.';
 
 	/// fr: 'Paiement annulé'
 	String get annuleTitre => 'Paiement annulé';
@@ -68575,6 +68634,12 @@ class Traductions$alertesServeur$notifications$souciVerification$fr {
 
 	/// fr: 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. La direction le vérifie.'
 	String get renduPeutEtreCompteComptable => 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. La direction le vérifie.';
+
+	/// fr: 'Le même argent a peut-être été compté deux fois pour une famille. À vérifier dans le dossier.'
+	String get deuxFois => 'Le même argent a peut-être été compté deux fois pour une famille. À vérifier dans le dossier.';
+
+	/// fr: 'Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.'
+	String get deuxFoisComptable => 'Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.';
 }
 
 // Path: fichePartage.feuille.situations
@@ -72126,6 +72191,24 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 	/// fr: 'Paiement {reference} clos le {le} : {motif}'
 	String motifSansNom({required Object reference, required Object le, required Object motif}) => 'Paiement ${reference} clos le ${le} : ${motif}';
 
+	/// fr: '{reste} de ce paiement ne sont ni rendus ni comptés sur un solde.'
+	String motifReste({required Object reste}) => '${reste} de ce paiement ne sont ni rendus ni comptés sur un solde.';
+
+	/// fr: 'Ce qui restait de ce paiement n'est ni rendu ni compté sur un solde.'
+	String get motifSansReste => 'Ce qui restait de ce paiement n\'est ni rendu ni compté sur un solde.';
+
+	/// fr: 'Paiement {reference} clos le {le} : la banque a repris l'argent.'
+	String closBanque({required Object reference, required Object le}) => 'Paiement ${reference} clos le ${le} : la banque a repris l\'argent.';
+
+	/// fr: 'Plus rien à payer pour cet élève.'
+	String get aJourEleve => 'Plus rien à payer pour cet élève.';
+
+	/// fr: 'Reste à payer pour cet élève : {reste}.'
+	String resteEleve({required Object reste}) => 'Reste à payer pour cet élève : ${reste}.';
+
+	/// fr: 'Reste à payer pour cet élève : {reste}, au plus tard le {date}.'
+	String resteEleveAvant({required Object reste, required Object date}) => 'Reste à payer pour cet élève : ${reste}, au plus tard le ${date}.';
+
 	/// fr: 'La banque a refusé le remboursement le {le}.'
 	String rouvert({required Object le}) => 'La banque a refusé le remboursement le ${le}.';
 
@@ -72134,6 +72217,15 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 
 	/// fr: 'Contestation perdue le {le} : la banque a repris {montant}. Aucun solde n'a été changé.'
 	String contestePerdu({required Object le, required Object montant}) => 'Contestation perdue le ${le} : la banque a repris ${montant}. Aucun solde n\'a été changé.';
+
+	/// fr: 'Tant que la banque n'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.'
+	String get compterConteste => 'Tant que la banque n\'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.';
+
+	/// fr: 'La banque a repris cet argent : il ne se compte plus sur le solde.'
+	String get comptePerdu => 'La banque a repris cet argent : il ne se compte plus sur le solde.';
+
+	/// fr: 'La somme reçue est inconnue : elle ne se compte pas sur le solde.'
+	String get compterInconnu => 'La somme reçue est inconnue : elle ne se compte pas sur le solde.';
 
 	/// fr: 'Contestation gagnée le {le}.'
 	String contesteGagne({required Object le}) => 'Contestation gagnée le ${le}.';
@@ -72146,6 +72238,24 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 
 	/// fr: 'Remboursé en entier, et {montant} saisis pour cette famille sans la référence de ce paiement. Vérifier que ce n'est pas le même argent, puis clore.'
 	String doublePossible({required Object montant}) => 'Remboursé en entier, et ${montant} saisis pour cette famille sans la référence de ce paiement. Vérifier que ce n\'est pas le même argent, puis clore.';
+
+	/// fr: 'C'est peut-être le même argent'
+	String get doubleOuvertTitre => 'C\'est peut-être le même argent';
+
+	/// fr: '{montant} déjà saisis pour cette famille sans la référence de ce paiement : c'est peut-être le même argent. Vérifiez avant de compter.'
+	String doubleOuvert({required Object montant}) => '${montant} déjà saisis pour cette famille sans la référence de ce paiement : c\'est peut-être le même argent. Vérifiez avant de compter.';
+
+	/// fr: '{montant} saisis aussi pour cette famille sans la référence de ce paiement : c'est peut-être le même argent. À vérifier, puis à clore.'
+	String doubleAutre({required Object montant}) => '${montant} saisis aussi pour cette famille sans la référence de ce paiement : c\'est peut-être le même argent. À vérifier, puis à clore.';
+
+	/// fr: 'Un paiement de cette famille est à vérifier. Si c'est le même argent, saisissez sa référence.'
+	String get saisieLibre => 'Un paiement de cette famille est à vérifier. Si c\'est le même argent, saisissez sa référence.';
+
+	/// fr: 'Cet enfant n'a pas encore de classe : aucune alerte ne rappellera l'échéance de sa demande.'
+	String get sansGarantieEnfant => 'Cet enfant n\'a pas encore de classe : aucune alerte ne rappellera l\'échéance de sa demande.';
+
+	/// fr: 'Cet élève n'a pas encore de classe : aucune alerte ne rappellera l'échéance de sa demande.'
+	String get sansGarantieEleve => 'Cet élève n\'a pas encore de classe : aucune alerte ne rappellera l\'échéance de sa demande.';
 
 	/// fr: '{montant} comptés sur le solde et remboursés aussi. À reprendre, puis à clore.'
 	String double({required Object montant}) => '${montant} comptés sur le solde et remboursés aussi. À reprendre, puis à clore.';
@@ -72170,6 +72280,9 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 
 	/// fr: 'Le mois redevient à payer. Rien n'est remboursé ni ajouté au solde.'
 	String get cloreAide => 'Le mois redevient à payer. Rien n\'est remboursé ni ajouté au solde.';
+
+	/// fr: 'Rien n'est remboursé ni ajouté au solde.'
+	String get cloreAideSansDette => 'Rien n\'est remboursé ni ajouté au solde.';
 
 	/// fr: 'Dire comment c'est réglé. Rien n'est remboursé ni ajouté au solde.'
 	String get cloreAideDouble => 'Dire comment c\'est réglé. Rien n\'est remboursé ni ajouté au solde.';
@@ -78276,6 +78389,12 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr {
 
 	/// fr: 'Écrivez un motif, de 5 à 500 caractères.'
 	String get motif => 'Écrivez un motif, de 5 à 500 caractères.';
+
+	/// fr: 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris l'argent : il ne se compte pas sur le solde.'
+	String get contestation => 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris l\'argent : il ne se compte pas sur le solde.';
+
+	/// fr: 'La famille conteste ce paiement : attendez la décision de la banque, puis clôturez.'
+	String get clotureContestee => 'La famille conteste ce paiement : attendez la décision de la banque, puis clôturez.';
 
 	/// fr: 'Ce paiement n'est plus à vérifier.'
 	String get introuvable => 'Ce paiement n\'est plus à vérifier.';

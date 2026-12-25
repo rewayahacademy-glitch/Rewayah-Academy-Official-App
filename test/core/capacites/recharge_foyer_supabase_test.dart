@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/formulaire_paiement.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
+import 'package:rewayah_academy/core/finance/situation_paiement.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -369,6 +370,42 @@ void main() {
     );
     expect(s.etat, EtatPaiement.aVerifier);
     expect(s.motif, t.adulte.recharge.source.motifs.montantIncoherent);
+  });
+
+  test('la verification : ouverte, sans la cle, puis terminee', () {
+    SuiviPaiement lire(Map<String, dynamic>? verification) {
+      final Map<String, dynamic> j = jsonDecode(
+        _echec.replaceFirst('paiement_refuse', 'montant_incoherent'),
+      ) as Map<String, dynamic>;
+      return suiviPaiementJson(<String, dynamic>{
+        ...j,
+        'verification': ?verification,
+      });
+    }
+
+    expect(lire(null).etat, EtatPaiement.aVerifier);
+    expect(
+      lire(const <String, dynamic>{'issue': null}).etat,
+      EtatPaiement.aVerifier,
+    );
+    final SuiviPaiement clos = lire(const <String, dynamic>{
+      'issue': 'motif',
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+      'date_limite': '2027-01-10',
+    });
+    expect(clos.etat, EtatPaiement.verifie);
+    expect(clos.verification!.issue, 'motif');
+    expect(clos.verification!.situation.aJour, isFalse);
+    expect(clos.verification!.situation.reste, const Montant(5500, 'USD'));
+    expect(clos.verification!.situation.avant, DateTime(2027, 1, 10));
+    // a_jour absent : rien n'est affirme.
+    final SituationPaiement muette = lire(const <String, dynamic>{
+      'issue': 'compte',
+    }).verification!.situation;
+    expect(muette.aJour, isNull);
+    expect(muette.reste, isNull);
   });
 
   test('chaque etat de la base se lit, un etat inconnu est refuse', () {

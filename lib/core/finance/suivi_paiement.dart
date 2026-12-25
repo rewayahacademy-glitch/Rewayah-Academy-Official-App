@@ -9,8 +9,9 @@ import 'package:flutter/foundation.dart';
 
 import 'montant.dart';
 import 'politique_commerciale.dart';
+import 'situation_paiement.dart';
 
-/// Les huit etats d'un paiement.
+/// Les etats d'un paiement.
 enum EtatPaiement {
   /// La commande se prepare (`preparing`).
   preparation,
@@ -33,6 +34,9 @@ enum EtatPaiement {
   /// L'argent est arrive, mais pas le montant demande (`failed`,
   /// `montant_incoherent`) : la direction verifie, et rien ne se repaie.
   aVerifier,
+
+  /// La direction a fini de verifier ce paiement ([SuiviPaiement.verification]).
+  verifie,
 
   /// Le paiement a ete annule (`cancelled`).
   annule,
@@ -65,6 +69,19 @@ class AllocationProfil {
   final Montant? nouveauSolde;
 }
 
+/// Ce qu'une verification terminee a donne.
+@immutable
+class VerificationPaiement {
+  /// Cree la verification.
+  const VerificationPaiement({required this.issue, required this.situation});
+
+  /// `compte`, `rendu`, `motif` ou `contestation_perdue`.
+  final String issue;
+
+  /// Ce qui reste a payer.
+  final SituationPaiement situation;
+}
+
 /// L'etat d'une commande tel que la source le rend.
 @immutable
 class SuiviPaiement {
@@ -78,6 +95,7 @@ class SuiviPaiement {
     this.date,
     this.moyen,
     this.motif,
+    this.verification,
   });
 
   /// L'identifiant de la commande (cle d'idempotence cote source).
@@ -105,6 +123,9 @@ class SuiviPaiement {
   /// Le motif d'un echec, deja redige pour l'utilisateur par la source, ou
   /// `null`.
   final String? motif;
+
+  /// Ce que la verification a donne, quand l'etat est `verifie`.
+  final VerificationPaiement? verification;
 }
 
 /// L'etat d'un paiement n'a pas pu etre etabli : il est peut-etre fait. Une
