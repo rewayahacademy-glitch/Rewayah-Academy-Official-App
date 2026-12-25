@@ -23,6 +23,9 @@ import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart'
     show LieuLivre;
 import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
+    show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/preferences/stockage_lecture.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
     show horsLigneProvider;
 import 'package:rewayah_academy/core/router/fil_ariane.dart' show planFilPour;
@@ -260,6 +263,36 @@ void main() {
       );
       await capturerLivre(tester, 'eleve-390-sombre');
     });
+
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      final String nom = 'eleve-lu-ailleurs-390-${langue.languageCode}';
+      testWidgets(nom, (WidgetTester tester) async {
+        // La page 9, hier, sur la tablette ; ce matin, sans reseau, la page 6
+        // ici.
+        final StockagePreferencesMemoire appareil =
+            StockagePreferencesMemoire();
+        await carnetSurAppareil(
+          appareil,
+          LectureDe(
+            places: placesDe(<PlaceLecture>[
+              _arrete(LivreClasse.priere, 6).avec(aEnvoyer: true),
+            ]),
+          ),
+          profil: 'p-${AppRole.student.valeurSql}',
+        );
+        await _ouvrir(
+          tester,
+          AppRole.student,
+          _eleve(),
+          const Size(390, 844),
+          langue: langue,
+          surcharges: <Override>[
+            stockageMushafProvider.overrideWithValue(appareil),
+          ],
+        );
+        await capturerLivre(tester, nom);
+      });
+    }
 
     for (final (AppLocale langue, Size taille) in const <(AppLocale, Size)>[
       (AppLocale.ar, Size(390, 844)),

@@ -72,11 +72,13 @@ class EffacementBarreBasse extends InheritedWidget {
       controleur != oldWidget.controleur;
 }
 
-/// Un ecran qui prend tout le telephone (un jeu) : la barre du bas s'efface
-/// tant qu'il est la, et revient quand il s'en va.
+/// Un ecran qui prend tout le telephone (un livre ouvert, un jeu) : la barre du
+/// bas s'efface tant qu'il est la, et revient quand il s'en va.
 ///
-/// Elle flotte sur la page : elle couvrirait ce qui se dessine jusqu'au bord.
-/// Hors de `NavShell`, ou a cote d'une colonne, il n'y en a pas : rien ne change.
+/// Il porte lui-meme sa fleche de retour, dans tous ses etats : c'est lui qui
+/// efface la barre, jamais son adresse. Un ecran qui n'arrive pas a se charger
+/// garde ainsi une sortie. Hors de `NavShell`, ou a cote d'une colonne, il n'y a
+/// pas de barre : rien ne change.
 class SansBarreBasse extends StatefulWidget {
   /// Efface la barre du bas tant que [child] est a l'ecran.
   const SansBarreBasse({required this.child, super.key});

@@ -15,6 +15,9 @@ import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart'
     show LieuLivre;
 import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
+    show StockagePreferences, StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/preferences/stockage_lecture.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
     show horsLigneProvider;
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -80,7 +83,10 @@ LectureDe _enfant(
   femme: femme,
 );
 
-List<Override> _bibliotheque(FauxMaLecture compte) {
+List<Override> _bibliotheque(
+  FauxMaLecture compte, {
+  StockagePreferences? appareil,
+}) {
   final ArtefactsLocaux artefacts = ArtefactsLocaux();
   return <Override>[
     portCatalogueProvider.overrideWithValue(CatalogueLocal(ressources: _rayon)),
@@ -100,6 +106,7 @@ List<Override> _bibliotheque(FauxMaLecture compte) {
       const PortCapaciteEleveFactice(autonomes: <String>{}),
     ),
     portMaLectureProvider.overrideWithValue(compte),
+    if (appareil != null) stockageMushafProvider.overrideWithValue(appareil),
   ];
 }
 
@@ -107,6 +114,7 @@ Future<GoRouter> _monter(
   WidgetTester tester,
   AppRole role,
   FauxMaLecture compte, {
+  StockagePreferences? appareil,
   Size taille = const Size(1200, 2600),
   double echelle = 1,
 }) => monterRouteur(
@@ -115,7 +123,7 @@ Future<GoRouter> _monter(
   source: FausseSourceSession(sessionActive(role)),
   taille: taille,
   echelle: echelle,
-  surcharges: _bibliotheque(compte),
+  surcharges: _bibliotheque(compte, appareil: appareil),
 );
 
 final Finder _carte = find.byKey(BlocReprendre.carteKey);
@@ -212,6 +220,46 @@ void main() {
     await stabiliser(tester);
     expect(find.byType(MushafPage), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('une page lue sur un autre appareil, pas encore vue ici : la carte '
+      'la dit, puis le livre la propose', (WidgetTester tester) async {
+    final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
+    // Hier soir, la page 14 sur la tablette ; ce matin, sans reseau, la page 9
+    // ici.
+    await carnetSurAppareil(
+      appareil,
+      LectureDe(
+        places: placesDe(<PlaceLecture>[
+          _arrete(LivreClasse.priere, 9).avec(aEnvoyer: true),
+        ]),
+      ),
+      profil: 'p-${AppRole.student.valeurSql}',
+    );
+    await _monter(
+      tester,
+      AppRole.student,
+      FauxMaLecture(
+        moi: LectureDe(
+          places: placesDe(<PlaceLecture>[
+            _arrete(LivreClasse.priere, 14, age: const Duration(days: 1)),
+          ]),
+          age: AgeLivre.enfants.name,
+          femme: false,
+        ),
+      ),
+      appareil: appareil,
+    );
+    await stabiliser(tester);
+    expect(
+      _dit(tester),
+      contains(t.commun.formats.pageSur(page: 9, total: total)),
+    );
+    expect(_dit(tester), contains(t.reprendre.luAilleurs(page: 14)));
+    await tester.tap(_carte);
+    await stabiliser(tester);
+    expect(_page(tester), 9);
+    expect(find.text(t.salle.coranEleve.revenirPage(page: 14)), findsOne);
   });
 
   testWidgets('un document lu ailleurs n a pas de page : la carte dit '

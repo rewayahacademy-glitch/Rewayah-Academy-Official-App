@@ -25004,6 +25004,7 @@
       "other": "Il y a {n} jours"
     },
     "avecUnParent": "Lu avec un parent",
+    "luAilleurs": "Lu ailleurs\u00a0: page\u00a0{page}",
     "revenir": "Revenir où j'étais"
   },
   "programmeBases": {

@@ -16,6 +16,7 @@ class SousTitreDeLecture extends ConsumerWidget {
   const SousTitreDeLecture({
     required this.enfant,
     this.lieux = const <String>[],
+    this.annonce = false,
     super.key,
   });
 
@@ -27,6 +28,10 @@ class SousTitreDeLecture extends ConsumerWidget {
   /// y tient, le lecteur d'ecran lit le plus complet. Un lieu vide garde sa
   /// ligne : la page n'est pas encore lue.
   final List<String> lieux;
+
+  /// Vrai : la lecture d'ecran dit chaque page tournee. La rangee sous la page le
+  /// fait, quand elle est la.
+  final bool annonce;
 
   /// Entre avec qui l'on lit et ou l'on est.
   static const String entre = ' · ';
@@ -72,6 +77,7 @@ class SousTitreDeLecture extends ConsumerWidget {
             c.maxWidth;
         return Semantics(
           label: textes.first,
+          liveRegion: annonce,
           excludeSemantics: true,
           // La hauteur d'une ligne, meme quand un nom long se reduit un peu.
           child: SizedBox(
