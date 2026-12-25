@@ -358,6 +358,57 @@ void main() {
       }
     }
 
+    testWidgets('$ou : le livre met du temps a s ouvrir ; la page lue ailleurs '
+        'se propose une fois qu on le voit', (WidgetTester tester) async {
+      final VoletLivre volet = _enfants.plan(LivreClasse.priere).voletDe(5);
+      PlaceLecture page(int numero, Duration age) => PlaceLecture(
+        ressource: LivreClasse.priere.ressourceId,
+        le: DateTime.now().toUtc().subtract(age),
+        endroit: PlaceLivre(
+          partie: volet.partie,
+          pages: PlaceLivre.pagesDe(LivreClasse.priere, volet),
+          page: numero,
+          lieu: const LieuLivre(1),
+        ).garde,
+      );
+      // La page 3 se lisait ici, sans reseau ; la 7, sur la tablette.
+      await carnetSurAppareil(
+        _appareil,
+        LectureDe(
+          mode: _enfants.garde,
+          places: placesDe(<PlaceLecture>[
+            page(3, const Duration(minutes: 5)).avec(aEnvoyer: true),
+          ]),
+        ),
+      );
+      final FauxMaLecture compte = FauxMaLecture(
+        moi: LectureDe(
+          mode: _enfants.garde,
+          places: placesDe(<PlaceLecture>[page(7, const Duration(hours: 1))]),
+        ),
+      );
+      final Completer<bool> acces = Completer<bool>();
+      _acces = () => acces.future;
+      await _ouvrir(tester, LivreClasse.priere, ecran: ecran, compte: compte);
+      for (int i = 0; i < 4; i++) {
+        await _attendre(tester);
+      }
+      expect(_pages(tester), isEmpty);
+
+      acces.complete(true);
+      final Finder revenir = find
+          .text(t.salle.coranEleve.revenirPage(page: 7))
+          .hitTestable();
+      await _attendre(tester);
+      expect(_pages(tester), contains(3));
+      expect(revenir, findsOneWidget);
+      await _attendre(tester);
+      await _attendre(tester);
+      expect(revenir, findsNothing, reason: 'elle s efface seule');
+      expect(compte.envois, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('$ou : une taille qui n arrive pas se dit dans une feuille, '
         'pas sur tout l ecran, meme en tres grand texte', (
       WidgetTester tester,

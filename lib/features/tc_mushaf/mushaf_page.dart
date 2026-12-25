@@ -402,11 +402,12 @@ class _MushafPageEtat extends ConsumerState<MushafPage>
   void _asseoir(PositionLecture place) {
     if (!mounted) return;
     final int? sue = _positionPersonnelle?.page;
-    if (place.page == sue) return;
+    final int ici = ref.read(lectureCoranProvider).page;
+    // Elle y est deja : ce qu'on lui propose reste.
+    if (place.page == sue || sue != null && place.page == ici) return;
     final ControleurLectureCoran lecture = ref.read(
       lectureCoranProvider.notifier,
     );
-    final int ici = ref.read(lectureCoranProvider).page;
     setState(() {
       _positionPersonnelle = place;
       if (_demandee || widget.sessionId != null) {
@@ -556,6 +557,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage>
       EtatLectureCoran apres,
     ) {
       if (avant?.page == apres.page && avant?.origine == apres.origine) return;
+      // Celle qu'on quitte ne se garde pas a la place de celle qui arrive.
+      if (avant?.page != apres.page) _lue = null;
       if (apres.origine == OrigineNavigation.personnelle) _surPageTournee();
     });
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);

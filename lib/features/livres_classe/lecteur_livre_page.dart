@@ -128,6 +128,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   PlaceLivre? _propose;
   Timer? _languette;
 
+  /// Ou en est la personne, telle que le carnet le sait maintenant.
+  PlaceLivre? get _place => PlaceLivre.depuis(_lecture.place?.endroit);
+
   /// Les fichiers regardes jusqu'ici, tous suivis ([_fichier]).
   final Map<String, ProviderSubscription<AsyncValue<LivreLu>>> _fichiers =
       <String, ProviderSubscription<AsyncValue<LivreLu>>>{};
@@ -226,9 +229,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
           femme: lecture.femme ?? false,
           lecture: taille == AgeLivre.adultes,
         );
-    final PlaceLivre? place = PlaceLivre.depuis(
-      lecture.places[_livre.ressourceId]?.endroit,
-    );
+    final PlaceLivre? place = _place;
     PlaceLivre? quittee;
     setState(() {
       _choisi = garde != null || lecture.femme != null;
@@ -269,7 +270,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   void _proposerAilleurs(PlaceLecture lue) {
     final PlaceLivre? place = PlaceLivre.depuis(lue.endroit);
     if (!mounted || place == null) return;
-    _connue = place.garde;
+    _connue = _place?.garde;
     _proposer(place);
   }
 
@@ -278,7 +279,15 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   void _proposer(PlaceLivre place) {
     setState(() => _avantLeSaut = _propose = place);
     _languette?.cancel();
-    _languette = Timer(AppMouvement.ilePassage, _fermerLanguette);
+    _languette = null;
+    _minuter();
+  }
+
+  /// La languette s'efface apres un temps, qui commence quand la page est a
+  /// l'ecran : elle ne s'en va pas sans avoir ete vue.
+  void _minuter() {
+    if (_propose == null || !_ouvert || _ici?.page == null) return;
+    _languette ??= Timer(AppMouvement.ilePassage, _fermerLanguette);
   }
 
   void _fermerLanguette() {
@@ -326,6 +335,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     final EndroitDuLecteur ici = _ici!;
     final ReglageLivre avant = ici.reglage;
     setState(geste);
+    _minuter();
     if (_aGarder || ici.reglage != avant) _retenirPlace();
   }
 

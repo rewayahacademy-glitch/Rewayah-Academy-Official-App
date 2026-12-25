@@ -1,7 +1,8 @@
 // La memoire de la salle ne survit pas a la personne.
 //
 // L'etat partage d'une seance, la position du dock, l'etat des outils, la file
-// de recitation, la page de lecture et la cadence des rappels vivent en memoire
+// de recitation, la page de lecture, la cadence des rappels et l'enfant qu'un
+// parent a choisi (« Avec Aïcha ») vivent en memoire
 // du processus. Sur un poste partage, sans rechargement, le compte suivant ne
 // doit rien en relire : chacun de ces providers est lie au profil connecte et
 // se reconstruit a la deconnexion comme au changement de compte.
@@ -9,6 +10,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
@@ -63,6 +65,7 @@ void main() {
     conteneur.listen(etatOutilsProvider, (_, _) {});
     conteneur.listen(recitationProvider, (_, _) {});
     conteneur.listen(portRappelDiscretProvider, (_, _) {});
+    conteneur.listen(selectionEleveProvider, (_, _) {});
   });
 
   tearDown(() async {
@@ -158,6 +161,24 @@ void main() {
     await connecter('compte-b');
 
     expect(conteneur.read(recitationProvider).actif, isNull);
+  });
+
+  test('l enfant choisi par A n est pas celui de B, meme quand le serveur coupe '
+      'la session', () async {
+    await connecter('compte-a');
+    conteneur.read(selectionEleveProvider.notifier).choisir('enfant-de-a');
+    // Un rafraichissement du meme compte ne l'oublie pas.
+    await connecter('compte-a');
+    expect(conteneur.read(selectionEleveProvider), 'enfant-de-a');
+
+    await connecter(null);
+    expect(conteneur.read(selectionEleveProvider), isNull);
+    await connecter('compte-b');
+    expect(conteneur.read(selectionEleveProvider), isNull);
+
+    conteneur.read(selectionEleveProvider.notifier).choisir('enfant-de-b');
+    await connecter('compte-a');
+    expect(conteneur.read(selectionEleveProvider), isNull);
   });
 
   test(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
@@ -62,6 +64,22 @@ class _SansPage extends FauxCorpusCoran {
   @override
   Future<PageCorpus?> pageDeAyah({required int sourate, required int ayah}) =>
       throw const EchecCorpusCoran('pas arrive');
+}
+
+/// Un corpus qui dit ou est un verset quand [arrive] est fini.
+class _Lent extends FauxCorpusCoran {
+  _Lent(super.reference);
+
+  final Completer<void> arrive = Completer<void>();
+
+  @override
+  Future<PageCorpus?> pageDeAyah({
+    required int sourate,
+    required int ayah,
+  }) async {
+    await arrive.future;
+    return super.pageDeAyah(sourate: sourate, ayah: ayah);
+  }
 }
 
 void main() {
@@ -240,8 +258,8 @@ void main() {
     });
   });
 
-  group('la page d un verset se cherche : une page tournee d ici la ne compte '
-      'pas encore', () {
+  group('la page d un verset se cherche : une page tournee d ici la se garde '
+      'ici, et ne part pas encore', () {
     test('elle etait connue : on la propose, et rien ne l efface', () async {
       lue(
         PlaceLecture(
@@ -266,14 +284,93 @@ void main() {
           position: page3,
           origine: OrigineNavigation.personnelle,
         )),
-        isFalse,
+        isTrue,
+      );
+      lecture.envoyer();
+      await pumpEventQueue();
+      expect((await lecture.place)!.page, 3, reason: 'elle est restee ici');
+      expect(compte.envois, isEmpty);
+      const PositionLecture page5 = PositionLecture(
+        page: 5,
+        sourate: 2,
+        verset: 25,
       );
       lecture
         ..tourner()
-        ..fermer((position: page3, origine: OrigineNavigation.personnelle));
+        ..fermer((position: page5, origine: OrigineNavigation.personnelle));
       await pumpEventQueue();
-      expect(compte.moi.places[ressourceCoran]!.page, 3);
+      expect(compte.moi.places[ressourceCoran]!.page, 5);
     });
+
+    test(
+      'elle ne se trouve pas de sitot, et l on part : la page tournee est la '
+      'a l ouverture suivante, et l autre se propose',
+      () async {
+        final _Lent lent = _Lent(reference);
+        corpus = lent;
+        lue(
+          PlaceLecture(
+            ressource: ressourceCoran,
+            le: DateTime.utc(2026, 12, 24, 18),
+            sourate: 2,
+            verset: 17,
+          ),
+        );
+        final List<String> dits = <String>[];
+        final NavigationCoran bibliotheque = navigation();
+        await pumpEventQueue();
+        LectureCoran ouvrir() => bibliotheque.ouvrir(
+          asseoir: (PositionLecture p) => dits.add('asseoir ${p.page}'),
+          proposer: (PositionLecture p) => dits.add('proposer ${p.page}'),
+        );
+        ouvrir()
+          ..tourner()
+          ..fermer((position: page3, origine: OrigineNavigation.personnelle));
+        await pumpEventQueue();
+        expect(compte.envois, isEmpty);
+        expect(dits, isEmpty);
+
+        final LectureCoran lecture = ouvrir();
+        await pumpEventQueue();
+        expect(dits.last, 'asseoir 3');
+        dits.clear();
+        lent.arrive.complete();
+        await pumpEventQueue();
+        expect(dits.last, 'proposer 4');
+        expect(compte.envois, isEmpty);
+        lecture.fermer();
+      },
+    );
+
+    test(
+      'elle change pendant qu on la cherche : on ne va qu a la derniere',
+      () async {
+        final _Lent lent = _Lent(reference);
+        corpus = lent;
+        void ailleurs(int heure, int verset) => lue(
+          PlaceLecture(
+            ressource: ressourceCoran,
+            le: DateTime.utc(2026, 12, 24, heure),
+            sourate: 2,
+            verset: verset,
+          ),
+        );
+        ailleurs(18, 17);
+        final List<String> dits = <String>[];
+        final NavigationCoran bibliotheque = navigation();
+        await pumpEventQueue();
+        ailleurs(19, 6);
+        final LectureCoran lecture = bibliotheque.ouvrir(
+          asseoir: (PositionLecture p) => dits.add('asseoir ${p.page}'),
+          proposer: (PositionLecture p) => dits.add('proposer ${p.page}'),
+        );
+        await pumpEventQueue();
+        lent.arrive.complete();
+        await pumpEventQueue();
+        expect(dits, <String>['asseoir 3']);
+        lecture.fermer();
+      },
+    );
 
     test(
       'puis le Coran se retrouve : rien n est tourne depuis, il va ou l on en '

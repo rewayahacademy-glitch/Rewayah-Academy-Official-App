@@ -76,11 +76,14 @@ final CorpusReference _corpus = CorpusReference.charger();
 
 /// La base, vue par la vraie connexion.
 class _Base {
-  _Base({this.installees = false, FauxMaLecture? compte})
+  _Base({this.installees = false, this.profil = 'moi', FauxMaLecture? compte})
     : compte = compte ?? FauxMaLecture();
 
   /// Faux : la base d'aujourd'hui, sans les deux fonctions.
   bool installees;
+
+  /// La personne connectee.
+  final String profil;
 
   /// Ce que le compte garde.
   final FauxMaLecture compte;
@@ -136,8 +139,8 @@ class _Base {
     });
   }
 
-  static Map<String, Object?> _enJson(LectureDe l) => <String, Object?>{
-    'lecteur': l.id ?? 'moi',
+  Map<String, Object?> _enJson(LectureDe l) => <String, Object?>{
+    'lecteur': l.id ?? profil,
     'prenom': l.prenom,
     'places': <Object?>[
       for (final PlaceLecture p in l.places.values) p.enGarde(),
@@ -244,7 +247,7 @@ void main() {
         'livresClasse.reglage.$profil',
         const ReglageLivre().garde,
       );
-      final _Base base = _Base();
+      final _Base base = _Base(profil: profil);
 
       Future<void> lancer() async {
         await tester.pumpWidget(const SizedBox.shrink());

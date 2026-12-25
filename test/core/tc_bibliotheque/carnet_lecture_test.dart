@@ -74,14 +74,12 @@ void main() {
   (ProviderContainer, ControleurCarnet) ouvrir(
     FakeAsync async, {
     String? profil = 'moi',
-    DateTime Function() heure = DateTime.now,
   }) {
     final ProviderContainer c = ProviderContainer(
       overrides: [
         sessionProvider.overrideWith(() => session = _Session(profil)),
         portMaLectureProvider.overrideWithValue(_Serveur(() => compte)),
         stockageMushafProvider.overrideWithValue(appareil),
-        horlogeDuCarnetProvider.overrideWithValue(heure),
       ],
     )..listen(carnetLectureProvider, (_, _) {});
     addTearDown(c.dispose);
@@ -170,9 +168,10 @@ void main() {
         ..envoyer();
       async.flushMicrotasks();
       expect(compte.envois.single.places.single.endroit, 'a');
+      final int appels = compte.appels.length;
       carnet.envoyer();
       async.flushMicrotasks();
-      expect(compte.appels, hasLength(2), reason: 'rien n attendait plus');
+      expect(compte.appels, hasLength(appels), reason: 'rien n attendait plus');
     });
   });
 
@@ -198,34 +197,184 @@ void main() {
     });
   });
 
-  test(
-    'la lecture la plus recente gagne : celle d ici, jamais encore partie',
-    () {
-      fakeAsync((FakeAsync async) {
-        unawaited(
-          carnetSurAppareil(
-            appareil,
-            LectureDe(
-              places: placesDe(<PlaceLecture>[
-                _place(
-                  'ici',
-                  age: const Duration(hours: 1),
-                ).avec(aEnvoyer: true),
-              ]),
-            ),
+  test('celle d ici, plus recente, jamais encore partie : elle reste ici, et '
+      'n efface pas celle d ailleurs avant qu on l ait vue', () {
+    fakeAsync((FakeAsync async) {
+      unawaited(
+        carnetSurAppareil(
+          appareil,
+          LectureDe(
+            places: placesDe(<PlaceLecture>[
+              _place('ici', age: const Duration(hours: 1)).avec(aEnvoyer: true),
+            ]),
           ),
+        ),
+      );
+      compte.moi = LectureDe(
+        places: placesDe(<PlaceLecture>[
+          _place('ailleurs', age: const Duration(hours: 2)),
+        ]),
+      );
+      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+      void laBibliothequeSeRouvre() {
+        unawaited(carnet.relire());
+        async.elapse(const Duration(minutes: 1));
+      }
+
+      laBibliothequeSeRouvre();
+      expect(endroit(c), 'ici');
+      expect(compte.moi.places[_livre]!.endroit, 'ailleurs');
+      expect(compte.envois, isEmpty);
+
+      // Le livre s'ouvre : elle se montre. Une page tournee apres, et tout suit.
+      final List<String?> dits = <String?>[];
+      final LectureOuverte livre = carnet.ouvrir(
+        _livre,
+        asseoir: () => dits.add('y va'),
+        proposer: (PlaceLecture p) => dits.add('propose ${p.endroit}'),
+      );
+      async.elapse(const Duration(minutes: 1));
+      expect(dits, <String>['y va', 'propose ailleurs']);
+      laBibliothequeSeRouvre();
+      expect(dits, hasLength(2), reason: 'une fois par ouverture');
+      expect(compte.envois, isEmpty);
+      livre
+        ..tourner()
+        ..garder(_place('la suite'));
+      async.elapse(const Duration(minutes: 1));
+      expect(compte.moi.places[_livre]!.endroit, 'la suite');
+    });
+  });
+
+  test('la place du compte, deja vue ici, ne retient rien : la page tournee '
+      'sans reseau part des qu il revient, meme l application relancee', () {
+    fakeAsync((FakeAsync async) {
+      LectureDe aLaPageA(Duration age) =>
+          LectureDe(places: placesDe(<PlaceLecture>[_place('a', age: age)]));
+      compte.moi = aLaPageA(const Duration(hours: 2));
+      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+      expect(endroit(c), 'a');
+      compte.panne = true;
+      carnet
+        ..noter(_place('b'))
+        ..noter(_place('c'));
+      async.elapse(const Duration(minutes: 1));
+      c.dispose();
+
+      // La meme page, relue la-bas entre-temps : rien de neuf non plus.
+      compte
+        ..moi = aLaPageA(const Duration(hours: 1))
+        ..panne = false;
+      ouvrir(async);
+      expect(compte.moi.places[_livre]!.endroit, 'c');
+    });
+  });
+
+  for (final bool perdue in <bool>[false, true]) {
+    test('la page d avant, partie d ici, revient du compte'
+        '${perdue ? ' apres que sa reponse s est perdue' : ''} : elle ne se '
+        'propose pas, et ne retient pas la suivante', () {
+      fakeAsync((FakeAsync async) {
+        final (_, ControleurCarnet carnet) = ouvrir(async);
+        final List<String?> proposees = <String?>[];
+        final LectureOuverte livre = carnet.ouvrir(
+          _livre,
+          proposer: (PlaceLecture p) => proposees.add(p.endroit),
         );
-        compte.moi = LectureDe(
-          places: placesDe(<PlaceLecture>[
-            _place('ailleurs', age: const Duration(hours: 2)),
-          ]),
-        );
-        final (ProviderContainer c, _) = ouvrir(async);
-        expect(endroit(c), 'ici');
-        expect(compte.moi.places[_livre]!.endroit, 'ici');
+        async.flushMicrotasks();
+        // L'horloge de l'appareil avance : le compte ramene la date a la sienne.
+        compte
+          ..maintenant = DateTime.now().toUtc()
+          ..perdreLaReponse = perdue;
+        final Completer<void> attente = compte.attenteDEnvoi =
+            Completer<void>();
+        livre
+          ..tourner()
+          ..garder(_place('a', age: const Duration(minutes: -3)));
+        async.elapse(AppDelais.envoiDeLaPlace);
+        livre
+          ..tourner()
+          ..garder(_place('b', age: const Duration(minutes: -4)));
+        compte.attenteDEnvoi = null;
+        attente.complete();
+        async.flushMicrotasks();
+        expect(compte.moi.places[_livre]!.endroit, 'a');
+        compte
+          ..maintenant = DateTime.now().toUtc().add(const Duration(minutes: 1))
+          ..perdreLaReponse = false;
+        async.elapse(const Duration(minutes: 1));
+        expect(proposees, isEmpty);
+        expect(compte.moi.places[_livre]!.endroit, 'b');
       });
-    },
-  );
+    });
+  }
+
+  test('une page tournee avant que l appareil ait dit ce qu il garde : rien de '
+      'ce qu il gardait ne se perd', () {
+    fakeAsync((FakeAsync async) {
+      const String autre = 'c1a55e00-0000-4000-8000-000000000001';
+      unawaited(
+        carnetSurAppareil(
+          appareil,
+          LectureDe(
+            places: placesDe(<PlaceLecture>[
+              PlaceLecture(
+                ressource: autre,
+                le: DateTime.now().toUtc(),
+                endroit: 'un autre livre',
+              ),
+            ]),
+          ),
+        ),
+      );
+      compte.panne = true;
+      final ProviderContainer c = ProviderContainer(
+        overrides: [
+          sessionProvider.overrideWith(() => session = _Session('moi')),
+          portMaLectureProvider.overrideWithValue(_Serveur(() => compte)),
+          stockageMushafProvider.overrideWithValue(appareil),
+        ],
+      )..listen(carnetLectureProvider, (_, _) {});
+      addTearDown(c.dispose);
+      c.read(carnetLectureProvider.notifier).noter(_place('a'));
+      async.elapse(const Duration(minutes: 1));
+      expect('${disque(async)}', contains('un autre livre'));
+      expect('${disque(async)}', contains('endroit: a'));
+    });
+  });
+
+  test('la reponse d un autre compte ne se garde pas, et rien ne part chez '
+      'lui', () {
+    fakeAsync((FakeAsync async) {
+      unawaited(
+        carnetSurAppareil(
+          appareil,
+          LectureDe(
+            places: placesDe(<PlaceLecture>[
+              _place('ici').avec(aEnvoyer: true),
+            ]),
+          ),
+        ),
+      );
+      // La personne vient de changer, l'application ne le sait pas encore.
+      compte.moi = LectureDe(
+        id: 'un autre',
+        places: placesDe(<PlaceLecture>[_place('d un autre')]),
+      );
+      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+      carnet.choisirBibliotheque('liste');
+      async.elapse(const Duration(minutes: 1));
+      expect(endroit(c), 'ici');
+      expect(compte.envois, isEmpty);
+      expect('${disque(async)}', isNot(contains('d un autre')));
+
+      compte = FauxMaLecture(moi: const LectureDe(id: 'moi'));
+      unawaited(carnet.relire());
+      async.flushMicrotasks();
+      expect(compte.moi.places[_livre]!.endroit, 'ici');
+      expect(compte.bibliotheque, 'liste');
+    });
+  });
 
   test('sans reseau, rien ne se perd et rien ne se dit : la place part a la '
       'prochaine ouverture', () {
@@ -318,35 +467,39 @@ void main() {
 
   test('un document que le compte refuse aujourd hui : sa place reste ici, et '
       'se represente', () {
-    fakeAsync((FakeAsync async) {
-      compte.refuses.add(_livre);
-      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
-      carnet
-        ..noter(_place('lue'))
-        ..envoyer();
-      async.elapse(const Duration(minutes: 1));
-      expect(compte.moi.places, isEmpty);
-      expect(endroit(c), 'lue');
-      expect('${disque(async)}', contains('lue'));
-      c.dispose();
+    // Ce qu'il en gardait deja, plus ancien, ne la remplace pas non plus.
+    for (final String? avant in <String?>[null, 'avant']) {
+      fakeAsync((FakeAsync async) {
+        appareil = StockagePreferencesMemoire();
+        compte = FauxMaLecture(
+          moi: LectureDe(
+            places: placesDe(<PlaceLecture>[
+              if (avant != null) _place(avant, age: const Duration(days: 1)),
+            ]),
+          ),
+        )..refuses.add(_livre);
+        final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+        carnet
+          ..noter(_place('lue'))
+          ..envoyer();
+        async.elapse(const Duration(minutes: 1));
+        expect(compte.moi.places[_livre]?.endroit, avant);
+        expect(endroit(c), 'lue');
+        expect('${disque(async)}', contains('lue'));
+        c.dispose();
 
-      // Une place plus ancienne, qu'il gardait deja, ne la remplace pas non plus.
-      compte.moi = LectureDe(
-        places: placesDe(<PlaceLecture>[
-          _place('avant', age: const Duration(days: 1)),
-        ]),
-      );
-      final (ProviderContainer d, _) = ouvrir(async);
-      expect(endroit(d), 'lue');
-      compte.refuses.clear();
-      unawaited(d.read(carnetLectureProvider.notifier).relire());
-      async.flushMicrotasks();
-      expect(compte.moi.places[_livre]!.endroit, 'lue');
-      expect(
-        d.read(carnetLectureProvider).moi.places[_livre]!.aEnvoyer,
-        isFalse,
-      );
-    });
+        final (ProviderContainer d, _) = ouvrir(async);
+        expect(endroit(d), 'lue');
+        compte.refuses.clear();
+        unawaited(d.read(carnetLectureProvider.notifier).relire());
+        async.flushMicrotasks();
+        expect(compte.moi.places[_livre]!.endroit, 'lue');
+        expect(
+          d.read(carnetLectureProvider).moi.places[_livre]!.aEnvoyer,
+          isFalse,
+        );
+      });
+    }
   });
 
   test(
@@ -411,7 +564,7 @@ void main() {
       expect(endroit(c), isNull);
       attente.complete();
       async.elapse(const Duration(minutes: 1));
-      expect(leMien.moi.places[_livre]!.endroit, 'a moi');
+      expect(leMien.envois, isEmpty, reason: 'il n est plus connecte');
       expect(endroit(c), isNull);
       expect(compte.envois, isEmpty);
       expect('${disque(async, 'un autre')}', isNot(contains('a moi')));
@@ -420,6 +573,7 @@ void main() {
       session.passer('moi');
       async.elapse(const Duration(milliseconds: 1));
       expect(endroit(c), 'a moi', reason: 'chacun retrouve sa place');
+      expect(leMien.moi.places[_livre]!.endroit, 'a moi');
     });
   });
 
@@ -442,11 +596,7 @@ void main() {
   test('la taille change longtemps apres la derniere page tournee : celle lue '
       'ailleurs entre-temps ne s efface pas, elle se propose', () {
     fakeAsync((FakeAsync async) {
-      Duration plusTard = Duration.zero;
-      final (_, ControleurCarnet carnet) = ouvrir(
-        async,
-        heure: () => DateTime.now().add(plusTard),
-      );
+      final (_, ControleurCarnet carnet) = ouvrir(async);
       final List<String?> proposees = <String?>[];
       final LectureOuverte livre = carnet.ouvrir(
         _livre,
@@ -460,7 +610,6 @@ void main() {
       expect(compte.moi.places[_livre]!.endroit, 'a');
 
       compte.moi = LectureDe(places: placesDe(<PlaceLecture>[_place('b')]));
-      plusTard = const Duration(minutes: 20);
       livre.garder(_place('a, en grand'));
       async.elapse(const Duration(minutes: 1));
       expect(compte.moi.places[_livre]!.endroit, 'b');
@@ -521,7 +670,7 @@ void main() {
           ..tourner()
           ..garder(_place('a'));
         final LectureOuverte dessus = carnet.ouvrir(_livre);
-        expect(dessus.place, isNull);
+        expect(dessus.place!.endroit, 'a');
         compte.attente = null;
         attente.complete();
         async.elapse(const Duration(minutes: 1));
@@ -555,16 +704,18 @@ void main() {
     });
   });
 
-  test('le compte finit par ne pas repondre : la page tournee pendant '
-      'l attente se garde ici, sans autre geste', () {
+  test('la page tournee se garde ici tout de suite, avant que le compte ait '
+      'repondu', () {
     fakeAsync((FakeAsync async) {
       final Completer<void> attente = compte.attente = Completer<void>();
       final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
       carnet.ouvrir(_livre)
         ..tourner()
         ..garder(_place('a'));
+      async.flushMicrotasks();
+      expect(endroit(c), 'a');
+      expect('${disque(async)}', contains('endroit: a'));
       async.elapse(const Duration(seconds: 20));
-      expect(endroit(c), isNull, reason: 'on attend encore sa reponse');
       compte.panne = true;
       attente.complete();
       async.flushMicrotasks();
@@ -574,28 +725,20 @@ void main() {
   });
 
   test('pendant qu on attend le compte, les pages suivantes ne lui redemandent '
-      'rien', () {
+      'rien ; il repond, la derniere part', () {
     fakeAsync((FakeAsync async) {
-      Duration plusTard = Duration.zero;
-      final (_, ControleurCarnet carnet) = ouvrir(
-        async,
-        heure: () => DateTime.now().add(plusTard),
-      );
-      final LectureOuverte livre = carnet.ouvrir(_livre);
-      async.flushMicrotasks();
-      plusTard = const Duration(minutes: 20);
-      compte.appels.clear();
       final Completer<void> attente = compte.attente = Completer<void>();
+      final (_, ControleurCarnet carnet) = ouvrir(async);
+      final LectureOuverte livre = carnet.ouvrir(_livre);
       for (final String page in <String>['a', 'b', 'c']) {
         livre
           ..tourner()
           ..garder(_place(page));
         async.elapse(const Duration(seconds: 1));
       }
+      expect(compte.appels, hasLength(1));
       compte.attente = null;
       attente.complete();
-      async.flushMicrotasks();
-      expect(compte.appels, hasLength(1));
       async.elapse(const Duration(minutes: 1));
       expect(compte.envois.single.places.single.endroit, 'c');
     });
@@ -886,7 +1029,10 @@ void main() {
           expect(moi.places[LivreClasse.coran.ressourceId]!.endroit, 'depuis');
           expect(moi.mode, 'adultes');
           expect(compte.moi.mode, 'adultes');
-          expect(compte.envois.single.places, hasLength(2));
+          expect(
+            compte.envois.single.places.single.ressource,
+            LivreClasse.priere.ressourceId,
+          );
         });
       },
     );

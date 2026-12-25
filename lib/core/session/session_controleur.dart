@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
 import '../domain/enums.dart';
+import '../foyer/selection_eleve.dart' show selectionEleveProvider;
 import '../mesure/entonnoir.dart';
 import '../tc_classe/controleur_recitation.dart';
 import '../tc_classe/rappel_discret.dart';
@@ -277,7 +278,8 @@ String? surveillerPersonneConnectee(Ref ref) =>
 
 /// Les providers qui gardent en memoire du processus l'etat d'une personne dans
 /// la salle : etat partage d'une seance, position du dock, outils armes, file
-/// de recitation, page de lecture, cadence des rappels.
+/// de recitation, page de lecture, cadence des rappels, et l'enfant qu'un parent
+/// a choisi.
 ///
 /// Tout nouveau provider de ce genre s'ajoute ICI : c'est la seule liste qui
 /// decide de ce qui ne survit pas a la personne.
@@ -288,6 +290,7 @@ final List<void Function(Ref)> memoiresDeSalle = <void Function(Ref)>[
   (Ref ref) => ref.invalidate(recitationProvider),
   (Ref ref) => ref.invalidate(lectureCoranProvider),
   (Ref ref) => ref.invalidate(portRappelDiscretProvider),
+  (Ref ref) => ref.invalidate(selectionEleveProvider),
 ];
 
 /// Oublie la memoire de la salle.

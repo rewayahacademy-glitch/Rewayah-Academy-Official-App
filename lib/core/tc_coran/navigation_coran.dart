@@ -167,11 +167,11 @@ class _CoranDuCarnet implements LectureCoran {
   _CoranDuCarnet(this._navigation, this._asseoir, this._proposer) {
     _lecture = _navigation.carnet().ouvrir(
       ressourceCoran,
-      asseoir: () => unawaited(_dire()),
-      proposer: (PlaceLecture _) => unawaited(_dire(ailleurs: true)),
+      asseoir: _chercher,
+      proposer: _chercher,
     );
     // Ce que l'appareil sait deja, sans attendre le compte.
-    unawaited(_dire());
+    _chercher();
   }
 
   final NavigationCoran _navigation;
@@ -179,27 +179,35 @@ class _CoranDuCarnet implements LectureCoran {
   final void Function(PositionLecture place)? _proposer;
   late final LectureOuverte _lecture;
 
-  /// Combien de places dont on cherche encore la page (celle d'un adulte : le
-  /// compte garde le verset seul). D'ici la, une page tournee l'a ete sans avoir
-  /// vu cette place : elle ne compte pas encore.
+  /// Les places dont on cherche encore la page (celle d'un adulte : le compte
+  /// garde le verset seul) ; elles se montrent dans l'ordre.
+  Future<void> _recherches = Future<void>.value();
   int _cherchees = 0;
+
+  /// Le rang de la derniere place ou aller : une plus ancienne, trouvee tard, ne
+  /// se montre plus.
+  int _rang = 0;
+
+  /// Vrai quand une page a ete tournee pendant qu'on cherchait : l'ecran ne bouge
+  /// plus, ce qu'on trouve se propose.
   bool _tourneeSansVoir = false;
 
-  Future<void> _dire({bool ailleurs = false}) async {
+  /// Cherche la page de [lue], une place lue ailleurs, ou de l'endroit ou elle en
+  /// est, et la montre.
+  void _chercher([PlaceLecture? lue]) {
+    if (lue == null) _rang++;
+    final int rang = _rang;
     _cherchees++;
-    await _lecture.surAppareil;
-    final PositionLecture? place = await _navigation._enPosition(
-      _lecture.place,
+    final Future<PositionLecture?> trouvee = _lecture.surAppareil.then(
+      (_) => _navigation._enPosition(lue ?? _lecture.place),
     );
-    if (--_cherchees > 0) return;
-    if (place == null) {
-      if (_tourneeSansVoir) _lecture.tourner();
-    } else if (ailleurs || _tourneeSansVoir) {
-      _proposer?.call(place);
-    } else {
-      _asseoir?.call(place);
-    }
-    _tourneeSansVoir = false;
+    _recherches = _recherches.then((_) async {
+      final PositionLecture? place = await trouvee;
+      final bool proposee = lue != null || _tourneeSansVoir;
+      if (--_cherchees == 0) _tourneeSansVoir = false;
+      if (place == null || lue == null && rang < _rang) return;
+      (proposee ? _proposer : _asseoir)?.call(place);
+    });
   }
 
   @override
@@ -208,9 +216,13 @@ class _CoranDuCarnet implements LectureCoran {
     return _navigation._enPosition(_lecture.place);
   }
 
+  /// Pendant qu'on cherche ou elle en etait, la page qu'elle tourne se garde ici ;
+  /// elle ne part pas avant que l'autre se soit montree.
   @override
-  void tourner() =>
-      _cherchees > 0 ? _tourneeSansVoir = true : _lecture.tourner();
+  void tourner() {
+    _tourneeSansVoir = _cherchees > 0;
+    _lecture.tourner(sansVoir: _tourneeSansVoir);
+  }
 
   @override
   bool garder(PageArretee page) {
