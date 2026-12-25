@@ -207,6 +207,21 @@ BEGIN
   PERFORM essai.vrai(essai.etat(45,2) = '1:3000:remboursee 2:0:-', '3 : et son avis rejoue : '||essai.etat(45,2));
 END $$;
 
+-- Le refus de la banque arrive avant l'avis du remboursement : rien n'est retire, ni la premiere fois ni au rejeu.
+DO $refus$
+DECLARE v text;
+BEGIN
+  PERFORM essai.ensemble(47, 2);
+  PERFORM essai.rendre(essai.p('f47',47,1), NULL, 'retractation');
+  PERFORM essai.creer_re(essai.c('f47'), 47, 1, 're_47', true);
+  INSERT INTO stripe(c,id,demande,montant) VALUES (essai.c('f47'), 'bord_47', NULL, 2000);
+  FOREACH v IN ARRAY ARRAY['re_47','bord_47'] LOOP PERFORM essai.refuse(v); END LOOP;
+  FOREACH v IN ARRAY ARRAY['re_47','bord_47','re_47'] LOOP
+    PERFORM essai.avis('neuf', v);
+    PERFORM essai.vrai(essai.etat(47,2) = '1:0:echec 2:0:-', '3 : refus avant l''avis '||v||' : '||essai.etat(47,2));
+  END LOOP;
+END $refus$;
+
 -- ------------------------------------------------------------------
 -- 4. Une reponse perdue de Stripe
 -- ------------------------------------------------------------------
