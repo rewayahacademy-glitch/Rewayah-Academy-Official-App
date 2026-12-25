@@ -127,6 +127,31 @@ void main() {
     },
   );
 
+  test('une place d une ancienne edition : sa page d aujourd hui, et la ligne '
+      'qu on y lit aujourd hui', () {
+    const LivreClasse livre = LivreClasse.priere;
+    final ReglageLivre enfants = _tailles.first;
+    final VoletLivre volet = _volet(livre, enfants, PartieLivre.priere);
+    // D'avant le 24/12/2026 : la place ne disait pas encore l'edition lue.
+    final PlaceLivre place = PlaceLivre(
+      partie: volet.partie,
+      pages: volet.fichier,
+      page: 9,
+      lieu: const LieuLivre(40, 2, 3),
+    );
+    final _Reseau reseau = _Reseau()..arriver(volet.fichier);
+    final EndroitDuLecteur ici = EndroitDuLecteur(
+      livre: livre,
+      reglage: enfants,
+      fichier: reseau.lire,
+      redemander: reseau.demander,
+      place: place,
+    )..choisir(enfants);
+    final int page = place.pageDans(livre, volet)!;
+    expect(ici.page, page);
+    expect(ici.place!.lieu, _Verite(livre, page, enfants).ligne);
+  });
+
   test('le reseau revient : la page d ou l on vient se redemande aussi, et la '
       'ligne est exacte', () {
     const LivreClasse livre = LivreClasse.coran;

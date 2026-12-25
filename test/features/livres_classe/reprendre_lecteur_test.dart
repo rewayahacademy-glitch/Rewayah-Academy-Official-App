@@ -448,6 +448,14 @@ void main() {
     await tester.pumpAndSettle();
     final int choisie = _page(tester).numero;
     expect(choisie, isNot(9));
+    Future<int?> gardee() async {
+      await tester.pump(AppDelais.pageLue);
+      await tester.pump(AppDelais.envoiDeLaPlace);
+      await tester.pumpAndSettle();
+      return _gardee(compte, LivreClasse.priere);
+    }
+
+    expect(await gardee(), choisie);
 
     await allerA();
     expect(revenir, findsOneWidget);
@@ -455,6 +463,7 @@ void main() {
     await tester.tap(revenir);
     await tester.pumpAndSettle();
     expect(_page(tester).numero, 9);
+    expect(await gardee(), 9);
 
     await allerA();
     await tester.tap(revenir);
