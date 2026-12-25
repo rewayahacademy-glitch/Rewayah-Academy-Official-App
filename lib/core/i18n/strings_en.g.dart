@@ -3821,6 +3821,7 @@ class _Traductions$reprendre$en extends Traductions$reprendre$fr {
 		other: '${n} days ago',
 	);
 	@override String get avecUnParent => 'Read with a parent';
+	@override String luAilleurs({required Object page}) => 'Read elsewhere: page ${page}';
 	@override String get revenir => 'Back to where I was';
 }
 

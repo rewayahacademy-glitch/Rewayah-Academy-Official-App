@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart' show AppRole;
+import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart'
@@ -26,6 +28,7 @@ import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
+import 'package:rewayah_academy/features/tc_mushaf/sous_titre_lecture.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/faux_ma_lecture.dart';
@@ -44,6 +47,14 @@ const List<(Size, double)> _telephones = <(Size, double)>[
   (Size(844, 390), 24),
   (Size(932, 430), 24),
 ];
+
+const String _aicha = '5f0c4a1e-0000-4000-8000-0000000000a1';
+
+/// Un parent a choisi son enfant.
+class _AvecAicha extends SelectionEleveControleur {
+  @override
+  String? build() => _aicha;
+}
 
 Finder _page(int numero) => find.byWidgetPredicate(
   (Widget w) => w is PageLivreClasse && w.numero == numero,
@@ -72,29 +83,30 @@ void main() {
     Size ecran, {
     int page = 1,
     double texte = 1,
+    bool avecAicha = false,
   }) async {
     // Il y lisait la page [page].
     final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
     const ReglageLivre reglage = ReglageLivre();
     final VoletLivre volet = reglage.plan(livre).voletDe(page);
-    await carnetSurAppareil(
-      appareil,
-      LectureDe(
-        mode: reglage.garde,
-        places: placesDe(<PlaceLecture>[
-          PlaceLecture(
-            ressource: livre.ressourceId,
-            le: DateTime.utc(2026, 12, 25, 9),
-            endroit: PlaceLivre(
-              partie: volet.partie,
-              pages: PlaceLivre.pagesDe(livre, volet),
-              page: page,
-              lieu: const LieuLivre(1),
-            ).garde,
-          ),
-        ]),
-      ),
+    final LectureDe lecture = LectureDe(
+      id: avecAicha ? _aicha : null,
+      prenom: avecAicha ? 'Aïcha' : '',
+      mode: reglage.garde,
+      places: placesDe(<PlaceLecture>[
+        PlaceLecture(
+          ressource: livre.ressourceId,
+          le: DateTime.utc(2026, 12, 25, 9),
+          endroit: PlaceLivre(
+            partie: volet.partie,
+            pages: PlaceLivre.pagesDe(livre, volet),
+            page: page,
+            lieu: const LieuLivre(1),
+          ).garde,
+        ),
+      ]),
     );
+    if (!avecAicha) await carnetSurAppareil(appareil, lecture);
     fixerVueCapture(tester, ecran, 1);
     final Widget lecteur = LecteurLivrePage(livre: livre, onRetour: () {});
     await tester.pumpWidget(
@@ -121,7 +133,14 @@ void main() {
           accesLivreClasseProvider.overrideWith(
             (Ref _, LivreClasse _) async => true,
           ),
-          ...lecteurConnecte(appareil: appareil),
+          ...lecteurConnecte(
+            appareil: appareil,
+            role: avecAicha ? AppRole.guardian : AppRole.student,
+            compte: avecAicha
+                ? FauxMaLecture(enfants: <LectureDe>[lecture])
+                : null,
+          ),
+          if (avecAicha) selectionEleveProvider.overrideWith(_AvecAicha.new),
         ],
       ),
     );
@@ -249,6 +268,54 @@ void main() {
       expect(_fleche(precedente), findsOneWidget);
     },
   );
+
+  for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+    testWidgets(
+      'un parent lit avec Aicha, ${langue.languageCode} : son nom et le '
+      'numero de la page, sur la meme ligne',
+      (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        final int fin = const ReglageLivre()
+            .plan(LivreClasse.apprendre)
+            .dernier;
+        for (final (Size ecran, double _) in _telephones) {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await ouvrir(
+            tester,
+            LivreClasse.apprendre,
+            ecran,
+            page: 35,
+            avecAicha: true,
+          );
+          final String dit = tester
+              .widget<RichText>(
+                find.descendant(
+                  of: find.byType(SousTitreDeLecture),
+                  matching: find.byType(RichText),
+                ),
+              )
+              .text
+              .toPlainText();
+          expect(
+            dit,
+            startsWith(
+              '${t.eleve.accueil.avec(prenom: 'Aïcha')}'
+              '${SousTitreDeLecture.entre}'
+              '${t.commun.formats.pageSur(page: 35, total: fin)}',
+            ),
+            reason: '$ecran',
+          );
+          if (dossierCapture != null) {
+            await capturer(
+              tester,
+              'avec-aicha-${ecran.width.round()}-${langue.languageCode}',
+            );
+          }
+        }
+      },
+    );
+  }
 
   testWidgets('au plus petit telephone, le disque est plus petit ; le doigt '
       'garde toute sa place', (WidgetTester tester) async {

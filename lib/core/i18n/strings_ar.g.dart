@@ -3960,6 +3960,7 @@ class _Traductions$reprendre$ar extends Traductions$reprendre$fr {
 		other: 'منذ ⁨${n}⁩ يوم',
 	);
 	@override String get avecUnParent => 'قراءة مع أحد الوالدين';
+	@override String luAilleurs({required Object page}) => 'قراءة في مكان آخر: الصفحة ⁨${page}⁩';
 	@override String get revenir => 'العودة إلى حيث كنت';
 }
 
