@@ -4,6 +4,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/historique_d_un_an.dart';
@@ -22,14 +24,17 @@ double _hauteur(WidgetTester tester) => tester
 void main() {
   // Une hauteur n'a de sens qu'avec les vraies polices.
   setUpAll(chargerPolicesDuDepot);
+  tearDown(() => poserMonHorlogePourTest(null));
 
   // Mesure avant : 9,8 ecrans chez la famille, 32,9 chez l'eleve, 13,2 chez
   // l'eleve adulte, et un cours de plus allongeait la page.
-  for (final (LecteurDUnAn lecteur, double ecrans) in <(LecteurDUnAn, double)>[
-    (LecteurDUnAn.famille, 2),
-    (LecteurDUnAn.eleve, 1.7),
-    (LecteurDUnAn.adulte, 1),
-  ]) {
+  // Le second nombre : le mois le plus haut de l'annee (six semaines).
+  for (final (LecteurDUnAn lecteur, double ecrans, double auPlus)
+      in <(LecteurDUnAn, double, double)>[
+        (LecteurDUnAn.famille, 2, 2),
+        (LecteurDUnAn.eleve, 1.7, 1.7),
+        (LecteurDUnAn.adulte, 1, 1.02),
+      ]) {
     testWidgets('${lecteur.name} : la page tient en $ecrans ecran(s) de '
         'telephone au plus, un mois ou un an de cours', (
       WidgetTester tester,
@@ -38,17 +43,34 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await monterHistoriqueDUnAn(tester, lecteur: lecteur);
+      await monterHistoriqueDUnAn(tester, lecteur: lecteur, dansSaVille: true);
       final double unAn = _hauteur(tester);
       expect(unAn / 844, lessThanOrEqualTo(ecrans));
-      // Janvier, un an plus tot, se lit de la meme facon.
+      expect(find.text(t.historique.fuseauListe), findsNothing);
+      // Janvier, un an plus tot, se lit de la meme facon ; la page garde la
+      // hauteur du mois le plus haut traverse.
       await tournerJusqua(tester, DateTime(2026));
       expect(tester.takeException(), isNull);
-      expect(_hauteur(tester) / 844, lessThanOrEqualTo(ecrans));
+      expect(_hauteur(tester) / 844, lessThanOrEqualTo(auPlus));
 
       // Les onze cours de decembre seulement : la meme hauteur.
-      await monterHistoriqueDUnAn(tester, lecteur: lecteur, cours: 11);
+      await monterHistoriqueDUnAn(
+        tester,
+        lecteur: lecteur,
+        cours: 11,
+        dansSaVille: true,
+      );
       expect(_hauteur(tester), unAn);
+
+      // A l'heure de l'appareil, une ligne de plus : la phrase qui le dit.
+      poserMonHorlogePourTest(null);
+      await monterHistoriqueDUnAn(tester, lecteur: lecteur);
+      final Finder phrase = find.text(t.historique.fuseauListe);
+      expect(phrase, findsOneWidget);
+      expect(
+        _hauteur(tester) - unAn,
+        closeTo(tester.getSize(phrase).height + 12, 0.01),
+      );
     });
   }
 }

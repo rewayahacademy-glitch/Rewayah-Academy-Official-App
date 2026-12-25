@@ -268,7 +268,6 @@ void main() {
       'enseignant.journee.erreurPartielleCahiers',
       'enseignant.journee.erreurPartielleTout',
       'adulte.accueil.echec',
-      'adulte.historique.echec',
     ]) {
       expect(textes[cle], matches(formulation), reason: cle);
       expect(motifHorsLigne.hasMatch(textes[cle]!), isFalse, reason: cle);
@@ -342,7 +341,6 @@ void main() {
       'tc.observation.refus.indisponibleInvitation',
       'classe.entree.indisponible',
       'adulte.accueil.echec',
-      'adulte.historique.echec',
     ]) {
       expect(textes[cle], matches(formulationCauseProbable), reason: cle);
     }

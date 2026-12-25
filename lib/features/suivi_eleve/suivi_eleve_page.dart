@@ -12,10 +12,10 @@ import '../../core/theme/app_metriques.dart';
 import '../../core/widgets/nav_shell.dart';
 import '../../core/widgets/page_shell.dart';
 import '../pause_famille/entree_pause.dart';
-import '../point_seance/historique_seances.dart';
 import '../suivi_foyer/carte_messages_academie.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
-import '../suivi_foyer/composants_historique.dart' show ColonneHistorique;
+import '../suivi_foyer/composants_historique.dart'
+    show ColonneHistorique, SyntheseDesPoints;
 import '../suivi_foyer/cours_du_mois.dart';
 import 'entree_bibliotheque.dart';
 
@@ -49,13 +49,10 @@ class SuiviElevePage extends ConsumerWidget {
             const CarteSuiviPedagogique(),
             // L'eleve adulte demande sa pause ; jamais rendue a un enfant.
             const EntreePause(),
-            // Ce qui est a renforcer et ce qui est acquis (rien pour le compte
-            // d'un enfant de 6 a 9 ans : le serveur ne l'ouvre pas).
-            const BlocHistoriqueSeances(
-              lignesMax: 0,
-              seulementPoints: true,
-              avecTitre: false,
-            ),
+            // Rien pour le compte d'un enfant de 6 a 9 ans : le serveur ne
+            // l'ouvre pas.
+            if (session.profileId case final String moi)
+              SyntheseDesPoints(eleveId: moi),
             const CarteMessagesAcademie(),
             if (session.profileId case final String moi)
               CoursDuMois(

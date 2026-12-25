@@ -15,6 +15,7 @@ import '../../core/i18n/dates_appareil.dart' show jourDuCours;
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/mouvement/hauteur_tenue.dart';
 import '../../core/planning/service_planning.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -36,7 +37,7 @@ import '../../core/widgets/selecteur_mois.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../compte/carte_rubriques.dart' show SurfaceCarte;
-import 'composants_historique.dart' show PastillePresenceFinie;
+import 'composants_historique.dart' show NoteHistorique, PastillePresenceFinie;
 import 'donnees_historique.dart';
 import 'filtres_historique.dart';
 import 'vue_suivi_foyer.dart';
@@ -125,6 +126,9 @@ class CoursDuMois extends ConsumerStatefulWidget {
 
   /// La cle du panneau du jour touche.
   static const Key jourKey = ValueKey<String>('cours-du-mois-jour');
+
+  /// La cle de la place de la legende.
+  static const Key legendeKey = ValueKey<String>('cours-du-mois-legende');
 
   @override
   ConsumerState<CoursDuMois> createState() => _CoursDuMoisEtat();
@@ -255,20 +259,30 @@ class _CoursDuMoisEtat extends ConsumerState<CoursDuMois> {
               ? () => _aller(1)
               : null,
         ),
-        if (parFamille.isNotEmpty)
-          Padding(
-            padding: autourDeLaLegende,
-            child: LegendeMois(<(MarqueJour, int)>[
-              for (final FamilleJour f in _ordreLegende)
-                if (parFamille[f] case final List<_Cours> l)
-                  (marques[f]!, l.length),
-            ]),
-          ),
+        // Pendant la lecture, la legende garde sa place, vide : les nombres
+        // d'un mois ne se lisent pas sous le nom d'un autre.
+        HauteurTenue(
+          key: CoursDuMois.legendeKey,
+          tenir: lu == null,
+          child: lu != null && parFamille.isEmpty
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: autourDeLaLegende,
+                  child: lu == null
+                      ? SizedBox(height: LegendeMois.hauteurDUneLigne(context))
+                      : LegendeMois(<(MarqueJour, int)>[
+                          for (final FamilleJour f in _ordreLegende)
+                            if (parFamille[f] case final List<_Cours> l)
+                              (marques[f]!, l.length),
+                        ]),
+                ),
+        ),
       ],
     );
 
-    final Widget jour = KeyedSubtree(
+    final Widget jour = HauteurTenue(
       key: _panneau,
+      tenir: lu == null,
       child: BlocAsynchrone<MoisDeCours>(
         // Un mois, une attente : la fleche ne reprend pas le delai du mois
         // d'avant.
@@ -290,24 +304,35 @@ class _CoursDuMoisEtat extends ConsumerState<CoursDuMois> {
       ),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (widget.titre case final String titre) ...<Widget>[
-          SectionHeader(titre: titre),
-          Ecart.vSm,
-        ],
-        SurfaceCarte(
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints c) =>
-                c.maxWidth >= CoursDuMois.seuilCoteACote &&
-                    MediaQuery.textScalerOf(context).scale(1) < 1.3
-                ? _coteACote(context, mois, jour)
-                : _dessous(context, mois, jour),
+    // La page ne raccourcit pas d'un mois a l'autre : au bas de la page, les
+    // fleches restent sous le doigt.
+    return HauteurTenue(
+      tenir: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (widget.titre case final String titre) ...<Widget>[
+            SectionHeader(titre: titre),
+            Ecart.vSm,
+          ],
+          SurfaceCarte(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) =>
+                  c.maxWidth >= CoursDuMois.seuilCoteACote &&
+                      MediaQuery.textScalerOf(context).scale(1) < 1.3
+                  ? _coteACote(context, mois, jour)
+                  : _dessous(context, mois, jour),
+            ),
           ),
-        ),
-      ],
+          // Une phrase dit que l'heure est celle de l'appareil, quand c'est le
+          // cas (en voyage, ou sans ville choisie).
+          if (estHeureDeLAppareil(widget.maintenant)) ...<Widget>[
+            Ecart.vMd,
+            NoteHistorique(t.historique.fuseauListe),
+          ],
+        ],
+      ),
     );
   }
 

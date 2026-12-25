@@ -7,6 +7,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
+import '../../core/point_seance/port_point_seance.dart'
+    show HistoriqueSeances, historiqueSeancesProvider;
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/suivi/service_suivi.dart';
@@ -22,6 +24,7 @@ import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_profils.dart';
 import '../../core/widgets/status_pill.dart';
 import '../compte/carte_rubriques.dart';
+import '../point_seance/historique_seances.dart' show BlocHistoriqueSeances;
 import 'filtres_historique.dart';
 
 // Composants de l'Historique du tuteur, composes d'apres la maquette V8 D2
@@ -676,6 +679,35 @@ class EnteteTableHistorique extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Ce qui est a renforcer et ce qui est acquis, ecrit par le systeme, au-dessus
+/// des cours ; le detail de chaque cours est dans son jour du calendrier.
+///
+/// Rien tant qu'aucun point ne le dit : le calendrier a deja la phrase d'un
+/// eleve sans cours, une seconde ne dirait rien de plus.
+class SyntheseDesPoints extends ConsumerWidget {
+  /// Cree la synthese.
+  const SyntheseDesPoints({required this.eleveId, super.key});
+
+  /// L'eleve.
+  final String eleveId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final HistoriqueSeances? histo = ref
+        .watch(historiqueSeancesProvider(eleveId))
+        .value;
+    if (histo != null && (histo.seances.isEmpty || histo.points == 0)) {
+      return const SizedBox.shrink();
+    }
+    return BlocHistoriqueSeances(
+      eleveId: eleveId,
+      lignesMax: 0,
+      seulementPoints: true,
+      avecTitre: false,
     );
   }
 }

@@ -14,10 +14,14 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
+import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/calendrier_mois.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
+import 'package:rewayah_academy/features/compte/carte_rubriques.dart'
+    show SurfaceCarte;
 import 'package:rewayah_academy/features/suivi_foyer/cours_du_mois.dart';
 import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
 import 'package:rewayah_academy/features/suivi_foyer/filtres_historique.dart';
@@ -41,6 +45,7 @@ Future<FauxServiceSuivi> _monter(
   Widget? Function(BuildContext, CoursFini)? lecon,
   bool horsLigne = false,
   double auDessus = 0,
+  MonHorloge? horloge,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -87,6 +92,10 @@ Future<FauxServiceSuivi> _monter(
       ),
       surcharges: <Override>[
         sansPersonneConnectee(),
+        monHorlogeProvider.overrideWith((Ref _) async {
+          poserMonHorlogePourTest(horloge);
+          return horloge;
+        }),
         serviceSuiviProvider.overrideWithValue(service),
         horsLigneProvider.overrideWith(
           (Ref _) => Stream<bool>.value(horsLigne),
@@ -163,7 +172,10 @@ bool _fleche(WidgetTester tester, {required bool avant}) {
 }
 
 void main() {
-  tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+  tearDown(() {
+    LocaleSettings.setLocaleSync(AppLocale.fr);
+    poserMonHorlogePourTest(null);
+  });
 
   group('le mois montre', () {
     testWidgets('s ouvre sur le mois courant et son dernier cours', (
@@ -513,7 +525,7 @@ void main() {
   group('la hauteur', () {
     /// La carte entiere, jour touche compris.
     double hauteur(WidgetTester tester) =>
-        tester.getSize(find.byType(CoursDuMois)).height;
+        tester.getSize(find.byType(SurfaceCarte)).height;
 
     testWidgets('un an de cours tient sur un ecran de telephone, comme un seul '
         'cours', (WidgetTester tester) async {
@@ -580,6 +592,169 @@ void main() {
       }
       await toucherLeJour(tester, 21);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('rien ne saute', () {
+    testWidgets('pendant la lecture d un autre mois, la legende et le jour '
+        'touche gardent leur place', (WidgetTester tester) async {
+      final FauxServiceSuivi suivi = await _monter(tester);
+      // De la grille au jour touche, et du jour touche au bas de la carte.
+      (double, double) sousLaGrille() {
+        final double grille = tester
+            .getBottomLeft(find.byType(CalendrierMois))
+            .dy;
+        return (
+          tester.getTopLeft(find.byType(Divider)).dy - grille,
+          tester.getBottomLeft(find.byType(CoursDuMois)).dy - grille,
+        );
+      }
+
+      final (double, double) avant = sousLaGrille();
+      suivi.delai = const Duration(seconds: 2);
+      await tester.tap(find.byKey(const ValueKey<String>('nav-precedent')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Novembre 2026'), findsOneWidget);
+      expect(find.byType(Skeleton), findsWidgets);
+      expect(sousLaGrille(), avant);
+      // Les nombres de decembre ne se lisent pas sous « Novembre ».
+      expect(find.byType(LegendeMois), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+      await stabiliser(tester);
+      expect(find.byType(LegendeMois), findsOneWidget);
+    });
+
+    testWidgets('a la premiere lecture, la legende a deja sa ligne', (
+      WidgetTester tester,
+    ) async {
+      final AnneeDeCours annee = AnneeDeCours();
+      await _monter(
+        tester,
+        taille: const Size(820, 900),
+        suivi: FauxServiceSuivi(
+          seancesRendues: annee.seances.where((Seance s) {
+            return s.eleveId == _eleve && s.debut.month != 12;
+          }).toList()..add(_seance('seul', DateTime(2026, 12, 9, 9))),
+          presencesRendues: <PresenceParticipant>[
+            _presence('seul', PresenceTemps.presente),
+          ],
+          maintenant: AnneeDeCours.maintenant,
+        )..delai = const Duration(seconds: 2),
+      );
+      double carte() => tester.getSize(find.byType(CalendrierMois)).height;
+      double place() =>
+          tester.getSize(find.byKey(CoursDuMois.legendeKey)).height;
+      final (double, double) avant = (carte(), place());
+      expect(find.byType(LegendeMois), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+      await stabiliser(tester);
+      expect(find.byType(LegendeMois), findsOneWidget);
+      expect((carte(), place()), avant);
+    });
+
+    testWidgets('au bas de la page, la fleche reste sous le doigt de mois en '
+        'mois', (WidgetTester tester) async {
+      await _monter(tester, auDessus: 500);
+      final Finder fleche = find.byKey(const ValueKey<String>('nav-precedent'));
+      final ScrollableState page = tester.state(find.byType(Scrollable).first);
+      page.position.jumpTo(page.position.maxScrollExtent);
+      await tester.pump();
+      final double sousLeDoigt = tester.getCenter(fleche).dy;
+      for (int mois = 11; mois >= 2; mois--) {
+        await tester.tapAt(Offset(tester.getCenter(fleche).dx, sousLeDoigt));
+        await stabiliser(tester);
+        expect(moisMontre(tester), DateTime(2026, mois));
+        expect(tester.getCenter(fleche).dy, sousLeDoigt, reason: '$mois');
+      }
+    });
+  });
+
+  group('le doigt', () {
+    /// La case du [jour] : 48 points de haut, et moins de 48 de large sur un
+    /// petit telephone.
+    Rect place(WidgetTester tester, int jour) =>
+        tester.getRect(find.byKey(CalendrierMois.cleJour(jour)));
+
+    for (final TextDirection sens in TextDirection.values) {
+      testWidgets('320 px, ${sens.name} : un jour se touche sur 48 points, son '
+          'dessin ne change pas', (WidgetTester tester) async {
+        await _monter(tester, taille: const Size(320, 844), sens: sens);
+        final double largeur = place(tester, 9).width;
+        expect(largeur, closeTo(272 / 7, 0.01));
+        // Le milieu de la semaine, le premier et le dernier jour de la grille.
+        for (final int jour in <int>[9, 7, 11]) {
+          final Rect r = place(tester, jour);
+          expect(r.height, greaterThanOrEqualTo(48));
+          // Dans la grille (de 24 a 296) : au bord, la zone va d'un seul cote.
+          final double gauche = (r.center.dx - 23.5).clamp(24.5, 248.5);
+          for (final double x in <double>[gauche, gauche + 47]) {
+            await toucherLeJour(tester, 2);
+            expect(dansLeJour('mercredi 2 décembre'), findsOneWidget);
+            await tester.tapAt(Offset(x, place(tester, jour).center.dy));
+            await stabiliser(tester);
+            expect(
+              dansLeJour(' $jour décembre'),
+              findsOneWidget,
+              reason: '$jour touche a $x (case $r)',
+            );
+          }
+        }
+      });
+    }
+
+    testWidgets('entre deux jours de cours voisins, chacun garde sa case', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        taille: const Size(320, 844),
+        suivi: _faux(<Seance>[
+          _seance('mardi', DateTime(2026, 12, 8, 9)),
+          _seance('mercredi', DateTime(2026, 12, 9, 9)),
+        ]),
+      );
+      final Rect mardi = place(tester, 8);
+      final Rect mercredi = place(tester, 9);
+      expect(mardi.right, closeTo(mercredi.left, 0.01));
+      await tester.tapAt(mardi.centerRight.translate(-1, 0));
+      await stabiliser(tester);
+      expect(coursOuvert('mardi'), findsOneWidget);
+      await tester.tapAt(mercredi.centerLeft.translate(1, 0));
+      await stabiliser(tester);
+      expect(coursOuvert('mercredi'), findsOneWidget);
+    });
+
+    testWidgets('un jour sans cours ne s ouvre pas', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, taille: const Size(320, 844));
+      await tester.tapAt(tester.getCenter(find.text('8')));
+      await stabiliser(tester);
+      expect(dansLeJour('vendredi 25 décembre'), findsOneWidget);
+    });
+  });
+
+  group('l heure', () {
+    testWidgets('celle de cet appareil : la carte le dit, a tous', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester);
+      expect(find.text(t.historique.fuseauListe), findsOneWidget);
+    });
+
+    testWidgets('celle de sa ville : rien a dire', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        horloge: MonHorloge(
+          maintenantServeur: AnneeDeCours.maintenant().toUtc(),
+          moi: const FuseauVu(
+            fuseau: 'Europe/Paris',
+            decalage: Duration(hours: 1),
+          ),
+        ),
+      );
+      expect(find.text(t.historique.fuseauListe), findsNothing);
     });
   });
 

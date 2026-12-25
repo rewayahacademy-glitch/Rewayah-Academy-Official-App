@@ -83,7 +83,7 @@ void main() {
           ('390_x2', const Size(390, 3000), 2, AppLocale.fr),
           ('320_x2_ar', const Size(320, 3300), 2, AppLocale.ar),
           ('768', const Size(768, 1300), 1, AppLocale.fr),
-          ('1440', const Size(1440, 1240), 1, AppLocale.fr),
+          ('1440', const Size(1440, 1300), 1, AppLocale.fr),
         ]) {
       testWidgets('tenue $nom', (WidgetTester tester) async {
         await _monter(tester, taille: taille, echelle: echelle, langue: langue);

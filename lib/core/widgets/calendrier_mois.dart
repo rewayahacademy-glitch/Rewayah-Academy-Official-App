@@ -7,10 +7,14 @@
 //
 // Le composant ne sait rien d'un cours : il recoit des marques.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../accessibilite/texte_sans_coupure.dart';
 import '../i18n/dates_appareil.dart' show jourDuCours;
+import '../i18n/isolat_bidi.dart' show enchainer;
 import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
@@ -129,15 +133,24 @@ class CalendrierMois extends StatelessWidget {
         ),
         Ecart.vXs,
         for (int r = 0; r < rangees; r++)
-          Row(
-            children: <Widget>[
-              for (int c = 0; c < 7; c++)
-                Expanded(child: _case(context, r * 7 + c - vides + 1, nombre)),
+          _DoigtLarge(
+            marquees: <bool>[
+              for (int c = 0; c < 7; c++) _marque(r * 7 + c - vides + 1),
             ],
+            child: Row(
+              children: <Widget>[
+                for (int c = 0; c < 7; c++)
+                  Expanded(
+                    child: _case(context, r * 7 + c - vides + 1, nombre),
+                  ),
+              ],
+            ),
           ),
       ],
     );
   }
+
+  bool _marque(int jour) => marques[jour]?.isNotEmpty ?? false;
 
   /// Un titre commence par une majuscule (« Décembre 2026 »).
   static String _titre(String mois) =>
@@ -145,16 +158,75 @@ class CalendrierMois extends StatelessWidget {
 
   Widget _case(BuildContext context, int jour, int nombre) {
     if (jour < 1 || jour > nombre) return const SizedBox.shrink();
-    final List<MarqueJour> siennes = marques[jour] ?? const <MarqueJour>[];
-    if (siennes.isEmpty) return _JourNu(jour);
+    if (!_marque(jour)) return _JourNu(jour);
     final DateTime date = DateTime(mois.year, mois.month, jour);
     return _JourMarque(
       key: cleJour(jour),
       date: date,
-      marques: siennes,
+      marques: marques[jour]!,
       choisi: choisi != null && DateUtils.isSameDay(choisi, date),
       onPress: () => onJour(date),
     );
+  }
+}
+
+/// Une semaine ou chaque jour marque se touche sur 48 points de large, meme
+/// quand sa case en fait moins (39 sur un ecran de 320) : un doigt pose juste a
+/// cote, sur un jour ordinaire, compte pour lui. Entre deux jours marques
+/// voisins, chacun garde sa case. Le dessin ne change pas.
+class _DoigtLarge extends SingleChildRenderObjectWidget {
+  const _DoigtLarge({required this.marquees, required super.child});
+
+  /// Les colonnes marquees, dans l'ordre de lecture.
+  final List<bool> marquees;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenduDoigtLarge(marquees, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenduDoigtLarge renderObject,
+  ) => renderObject
+    ..marquees = marquees
+    ..sens = Directionality.of(context);
+}
+
+class _RenduDoigtLarge extends RenderProxyBox {
+  _RenduDoigtLarge(this.marquees, this.sens);
+
+  List<bool> marquees;
+  TextDirection sens;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      size.contains(position) &&
+      super.hitTest(result, position: Offset(_vise(position.dx), position.dy));
+
+  /// Ou va un doigt pose a [x] : le milieu du jour marque le plus proche dont la
+  /// zone le contient, ou [x].
+  double _vise(double x) {
+    const double zone = AppTouchTarget.standard;
+    final double largeur = size.width / marquees.length;
+    final int derniere = marquees.length - 1;
+    bool marquee(int colonne) =>
+        marquees[sens == TextDirection.ltr ? colonne : derniere - colonne];
+    if (largeur >= zone || marquee(math.min(x ~/ largeur, derniere))) return x;
+    double vise = x;
+    double ecart = double.infinity;
+    for (int c = 0; c <= derniere; c++) {
+      if (!marquee(c)) continue;
+      final double milieu = (c + 0.5) * largeur;
+      // Au bord de la grille, la zone s'etend du seul cote qui reste.
+      final double debut = (milieu - zone / 2).clamp(0, size.width - zone);
+      if (x < debut || x > debut + zone) continue;
+      if ((x - milieu).abs() < ecart) {
+        ecart = (x - milieu).abs();
+        vise = milieu;
+      }
+    }
+    return vise;
   }
 }
 
@@ -221,10 +293,15 @@ class _JourNu extends StatelessWidget {
   final int jour;
 
   @override
-  Widget build(BuildContext context) => _Contenu(
-    jour: jour,
-    style: AppPalette.of(context).inkMuted
-        .applyTo(Theme.of(context).textTheme.bodyLarge ?? const TextStyle()),
+  Widget build(BuildContext context) => Padding(
+    // La hauteur d'un jour marque : la grille ne grandit pas quand les marques
+    // arrivent.
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
+    child: _Contenu(
+      jour: jour,
+      style: AppPalette.of(context).inkMuted
+          .applyTo(Theme.of(context).textTheme.bodyLarge ?? const TextStyle()),
+    ),
   );
 }
 
@@ -251,10 +328,10 @@ class _JourMarque extends StatelessWidget {
       selectionne: choisi,
       respecterCibleTactile: false,
       arrondiFocus: AppRadius.arrondiSm,
-      libelleSemantique: <String>[
+      libelleSemantique: enchainer(<String>[
         jourDuCours(date),
         for (final MarqueJour m in marques) m.mot,
-      ].join(', '),
+      ], ', '),
       child: Padding(
         // La moitie de l'ecart de chaque cote : 4 points entre deux jours.
         padding: const EdgeInsets.all(AppSpacing.xs / 2),
@@ -302,6 +379,10 @@ class LegendeMois extends StatelessWidget {
 
   /// Chaque signe et son nombre, dans l'ordre de lecture.
   final List<(MarqueJour, int)> signes;
+
+  /// La place d'une ligne de legende, pour qui l'attend.
+  static double hauteurDUneLigne(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(AppSpacing.xl);
 
   @override
   Widget build(BuildContext context) => Wrap(

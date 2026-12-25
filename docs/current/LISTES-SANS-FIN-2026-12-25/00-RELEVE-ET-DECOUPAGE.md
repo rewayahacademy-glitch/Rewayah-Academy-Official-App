@@ -20,11 +20,13 @@ fonction qui rend un seul objet n'est pas concernée.
 
 Mesuré sur des écrans d'essai, téléphone de 390 points de large, 457 cours :
 
-| Page | Avant | Par mois (validé par le directeur, 25/12) |
-| :--- | :--- | :--- |
-| Famille, à l'ouverture | 9,8 hauteurs d'écran, 20,2 en ouvrant tout | 1,8, quel que soit le nombre de cours |
-| Élève | 32,9 | 1,5 |
-| Adulte | 13,2 | 0,9 |
+| Page | Avant | Par mois (validé par le directeur, 25/12) | Le mois le plus haut de l'année |
+| :--- | :--- | :--- | :--- |
+| Famille | 9,8 hauteurs d'écran, 20,2 en ouvrant tout | 1,8 | 1,9 |
+| Élève | 32,9 | 1,5 | 1,6 |
+| Adulte | 13,2 | 0,9 | 1,0 |
+
+Quand l'heure montrée est celle de l'appareil, une phrase le dit sous le calendrier : 28 points de plus (0,03 écran).
 
 L'épreuve reste dans les essais (`test/features/suivi_foyer/historique_d_un_an_test.dart`) : un an de cours et onze cours
 donnent la même hauteur, au point près.
@@ -117,6 +119,14 @@ La page validée par le directeur le 25/12 (« Le calendrier, c'est joli aussi �
 - **Les bornes du mois suivent l'heure montrée** : en voyage, l'écran montre l'heure de l'appareil, et le mois aussi. Sans
   cela, un cours du 30 se serait affiché le 30 du mois suivant.
 - **Un enfant ne voit jamais l'autre** : changer de cours ou d'enfant vide la page tout de suite, sans fondu.
+- **Rien ne saute** : pendant la lecture d'un mois, la légende et le jour touché gardent leur place, vides ; la carte perdait
+  161 points. La page ne raccourcit pas d'un mois à l'autre : au bas de la page, la flèche glissait de 270 points sous le doigt.
+- **Un petit téléphone** : à 320 points de large, une case fait 39 points sur 52. Le doigt posé juste à côté, sur un jour sans
+  cours, compte pour elle : 48 points, sans rien changer au dessin.
+- **L'heure de l'appareil se dit aux trois** : « Heures affichées à l'heure de cet appareil. », en voyage ou sans ville
+  choisie, comme chez la famille avant.
+- **Avant le premier cours, une seule phrase**, celle du calendrier ; et tant qu'aucun point n'est envoyé, aucun cadre vide
+  au-dessus du mois.
 - Un enfant de 6 à 9 ans voit ses jours de cours, comme avant ; la carte de sa progression reste sans date, et le serveur ne
   lui rend aucun « À renforcer ».
 

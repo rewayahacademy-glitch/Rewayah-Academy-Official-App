@@ -17,6 +17,8 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
 import 'package:rewayah_academy/core/suivi/port_suivi_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 
 import '../features/point_seance/faux_point_seance.dart';
@@ -77,7 +79,8 @@ enum LecteurDUnAn {
 }
 
 /// Monte la page de [lecteur], au mois de decembre 2026. [cours] : seulement
-/// les plus recents ; nul : l'annee entiere.
+/// les plus recents ; nul : l'annee entiere. [dansSaVille] : l'heure montree est
+/// celle de sa ville ; faux, celle de l'appareil, et la page le dit.
 Future<void> monterHistoriqueDUnAn(
   WidgetTester tester, {
   required LecteurDUnAn lecteur,
@@ -85,6 +88,7 @@ Future<void> monterHistoriqueDUnAn(
   ThemeMode theme = ThemeMode.light,
   double echelle = 1,
   int? cours,
+  bool dansSaVille = false,
   Key? cadre,
 }) async {
   final AnneeDeCours annee = AnneeDeCours(
@@ -120,6 +124,18 @@ Future<void> monterHistoriqueDUnAn(
           ),
         portPointSeanceProvider.overrideWithValue(_Points(annee)),
         portMaProgressionProvider.overrideWithValue(const _Progression()),
+        if (dansSaVille)
+          monHorlogeProvider.overrideWith((Ref _) async {
+            final MonHorloge chezElle = MonHorloge(
+              maintenantServeur: AnneeDeCours.maintenant().toUtc(),
+              moi: const FuseauVu(
+                fuseau: 'Africa/Dakar',
+                decalage: Duration.zero,
+              ),
+            );
+            poserMonHorlogePourTest(chezElle);
+            return chezElle;
+          }),
       ],
       child: TranslationProvider(
         child: RepaintBoundary(

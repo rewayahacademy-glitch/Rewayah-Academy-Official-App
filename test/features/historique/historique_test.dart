@@ -4,12 +4,14 @@
 // 1440 ; etats chargement, vide, erreur, hors ligne, indisponible, introuvable.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/widgets/calendrier_mois.dart';
@@ -30,6 +32,7 @@ import '../../fixtures/tuteur/foyers.dart';
 import '../../router/support_routeur.dart';
 import '../../support/mois_de_cours.dart';
 import '../../support/rangee_plus.dart';
+import '../point_seance/faux_point_seance.dart';
 import 'support_historique.dart';
 
 /// La seance [id] du jeu du foyer A.
@@ -465,6 +468,19 @@ void main() {
         tester,
         depart: Routes.tuteurSuivi,
         seances: <Never>[],
+        autres: <Override>[
+          // Le serveur rend lui aussi un historique vide : une seule phrase.
+          portPointSeanceProvider.overrideWithValue(
+            FauxPointSeance(
+              historiqueRendu: <String, Object?>{
+                'eleve_id': FoyersFictifs.a1.id,
+                'lecteur': 'famille',
+                'synthese': <String, Object?>{'points': 0},
+                'seances': <Object?>[],
+              },
+            ),
+          ),
+        ],
       );
       expect(
         find.text(
@@ -474,6 +490,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.text(t.historiqueSeances.vide), findsNothing);
       expect(find.text(t.historique.detailSeance), findsNothing);
     });
 

@@ -17,7 +17,6 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../accueil_famille/enfant_de_l_adresse.dart';
 import '../pause_famille/entree_pause.dart';
-import '../point_seance/historique_seances.dart';
 import 'carte_messages_academie.dart';
 import 'carte_suivi_pedagogique.dart';
 import 'composants_historique.dart';
@@ -106,14 +105,7 @@ class _Corps extends ConsumerWidget {
         EntreePause(eleveId: retenu.eleveId),
         // Les messages de l'academie sur l'enfant choisi, s'il y en a.
         CarteMessagesAcademie(eleveId: retenu.eleveId, prenom: retenu.prenom),
-        // Ce qui est a renforcer et ce qui est acquis, ecrit par le systeme ;
-        // le detail de chaque cours est dans son jour, plus bas.
-        BlocHistoriqueSeances(
-          eleveId: retenu.eleveId,
-          lignesMax: 0,
-          seulementPoints: true,
-          avecTitre: false,
-        ),
+        SyntheseDesPoints(eleveId: retenu.eleveId),
         CoursDuMois(
           // Un enfant, un calendrier : le choix d'un autre repart du mois
           // courant.
@@ -135,12 +127,6 @@ class _Corps extends ConsumerWidget {
             ),
           ),
         ),
-        // Une phrase dit que l'heure est celle de l'appareil, quand c'est le
-        // cas.
-        if (estHeureDeLAppareil(maintenant)) ...<Widget>[
-          Ecart.vMd,
-          NoteHistorique(t.historique.fuseauListe),
-        ],
       ],
     );
   }

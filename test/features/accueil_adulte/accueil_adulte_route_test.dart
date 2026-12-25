@@ -381,6 +381,8 @@ void main() {
       );
       expect(find.text(t.historique.mois.avantLePremier), findsOneWidget);
       expect(find.byType(ActionPrincipale), findsNothing);
+      // L'heure est celle de cet appareil : dit a l'adulte aussi.
+      expect(find.text(t.historique.fuseauListe), findsOneWidget);
     });
 
     testWidgets('erreur (K-59) : « Reessayer » relit le mois', (

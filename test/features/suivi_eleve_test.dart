@@ -4,17 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/widgets/calendrier_mois.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
+import 'package:rewayah_academy/features/point_seance/historique_seances.dart';
 import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 
 import '../router/support_routeur.dart' show sessionActive;
 import '../support/harnais.dart';
 import '../support/mois_de_cours.dart';
+import 'point_seance/faux_point_seance.dart';
 
 final DateTime _maintenant = DateTime(2026, 9, 13, 10, 30);
 
@@ -80,6 +83,7 @@ Future<void> _monter(
   FauxServiceSuivi suivi, {
   double echelle = 1,
   TextDirection sens = TextDirection.ltr,
+  Map<String, Object?>? points,
 }) async {
   await tester.pumpWidget(
     hote(
@@ -98,6 +102,10 @@ Future<void> _monter(
         sourceSessionProvider.overrideWithValue(
           FausseSourceSession(sessionActive(AppRole.student)),
         ),
+        if (points != null)
+          portPointSeanceProvider.overrideWithValue(
+            FauxPointSeance(historiqueRendu: points),
+          ),
       ],
     ),
   );
@@ -233,6 +241,49 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(t.historique.mois.avantLePremier), findsOneWidget);
       expect(find.text(t.commun.etats.actions.reessayer), findsNothing);
+    });
+
+    testWidgets('avant son premier cours : une seule phrase, meme quand le '
+        'serveur rend un historique vide', (WidgetTester tester) async {
+      _fenetre(tester);
+      await _monter(
+        tester,
+        _suivi(),
+        points: <String, Object?>{
+          'eleve_id': _moi,
+          'lecteur': 'famille',
+          'synthese': <String, Object?>{'points': 0},
+          'seances': <Object?>[],
+        },
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(t.historique.mois.avantLePremier), findsOneWidget);
+      expect(find.text(t.historiqueSeances.vide), findsNothing);
+    });
+
+    testWidgets('des cours, aucun point encore : aucun cadre vide au-dessus du '
+        'mois', (WidgetTester tester) async {
+      _fenetre(tester);
+      await _monter(
+        tester,
+        _suivi(seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)]),
+        points: <String, Object?>{
+          'eleve_id': _moi,
+          'lecteur': 'famille',
+          'synthese': <String, Object?>{'points': 0},
+          'seances': <Object?>[
+            <String, Object?>{
+              'session_id': 's1',
+              'debut': '2026-09-13T07:00:00Z',
+              'presence': 'presente',
+              'point': false,
+            },
+          ],
+        },
+      );
+      await tester.pumpAndSettle();
+      expect(coursOuvert('s1'), findsOneWidget);
+      expect(find.byKey(BlocHistoriqueSeances.contenuKey), findsNothing);
     });
 
     testWidgets('une erreur se dit et se relit', (WidgetTester tester) async {
