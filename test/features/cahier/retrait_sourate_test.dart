@@ -25,27 +25,9 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 
 /// Al-Fatiha et An-Nas validees, Al-Falaq a valider.
 const List<SourateBases> _sourates = <SourateBases>[
-  SourateBases(
-    ordre: 1,
-    numero: 1,
-    nom: 'Al-Fatiha',
-    nomArabe: 'الفاتحة',
-    validee: true,
-  ),
-  SourateBases(
-    ordre: 2,
-    numero: 114,
-    nom: 'An-Nas',
-    nomArabe: 'الناس',
-    validee: true,
-  ),
-  SourateBases(
-    ordre: 3,
-    numero: 113,
-    nom: 'Al-Falaq',
-    nomArabe: 'الفلق',
-    validee: false,
-  ),
+  SourateBases(ordre: 1, numero: 1, validee: true),
+  SourateBases(ordre: 2, numero: 114, validee: true),
+  SourateBases(ordre: 3, numero: 113, validee: false),
 ];
 
 /// Les retraits demandes au serveur, et sa reponse.

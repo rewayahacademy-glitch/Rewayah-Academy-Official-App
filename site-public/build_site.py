@@ -498,6 +498,15 @@ _PAGE = {"mention": ""}
 MENTION_CAPTURES = "L’application, avec des données de démonstration."
 
 
+def film(nom: str, langue: str, tour: int = 0) -> str:
+    """Le film d'un ecran, tourne dans la vraie application (directeur, 24/12/2026 : « ces ecrans pourraient etre animes »), s'il existe :
+    son adresse sans extension, les mots de son bouton, et son tour quand l'image a plusieurs ecrans (motion.js, « Les films »)."""
+    if not all((ROOT / "assets" / f"film-{nom}-{langue}.{ext}").is_file() for ext in ("webm", "mp4")):
+        return ""
+    return (f' data-film="{ASSETS}/film-{nom}-{langue}" data-arreter="{esc(_t("Arrêter l’animation"))}" '
+            f'data-relancer="{esc(_t("Relancer l’animation"))}"' + (f' data-tour="{tour}"' if tour else ""))
+
+
 def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) -> str:
     """Un vrai ecran de l'application, dans le cadre trace pour lui : jamais un ecran invente."""
     # Premier ecran : charge sans attendre, mais jamais avant les polices (au telephone, c'est le texte qui se lit d'abord).
@@ -513,7 +522,7 @@ def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) ->
     if c["rayon"]:
         x, y = f"{100 * c['rayon'] / c['l']:.2f}%", f"{100 * c['rayon'] / c['h']:.2f}%"
         place += f";border-radius:{x} {x} 0 0 / {y} {y} 0 0" if c["coupe"] else f";border-radius:{x} / {y}"
-    return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}">'
+    return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}"{film(c["nom"], cadre.langue, c["tour"])}>'
             f'<img src="{ASSETS}/{fichiers[-1]}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
             f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}></span>')
 
@@ -925,6 +934,18 @@ def phrase_remboursement() -> str:
 INSCRIPTION = "/connexion"
 RECRUTEMENT = "/fr/recrutement"
 PHRASE_PLACE = "Vous demandez une place dans une petite classe, avec d’autres élèves."
+# Quand l'inscription propose aussi le cours individuel, la classe y est deja choisie. La phrase finit sur la classe : celle du premier
+# mois, paye avec la demande, la suit presque partout, et ne vaut que pour la classe.
+PHRASE_PLACE_CHOIX = "Sauf si vous demandez un cours individuel, l’élève entre dans une petite classe, avec d’autres élèves."
+
+
+def individuel_a_l_inscription() -> bool:
+    """Une famille choisit le cours individuel en s'inscrivant : direction.json le dit, et la base en donne l'offre."""
+    return _DEMANDE_INDIVIDUEL["v"] == "inscription" and "seances_ind" in langues_mod.VALEURS
+
+
+def phrase_place() -> str:
+    return PHRASE_PLACE_CHOIX if individuel_a_l_inscription() else PHRASE_PLACE
 
 
 def demande_une_place(href: str, route: str = "") -> bool:
@@ -934,7 +955,7 @@ def demande_une_place(href: str, route: str = "") -> bool:
 
 def note_place(href: str, route: str = "") -> str:
     """La phrase sous un bouton d'inscription ; rien sous un bouton qui mene ailleurs (l'aide, un courriel, une candidature)."""
-    return f'<p class="note-place">{texte_html(PHRASE_PLACE)}</p>' if demande_une_place(href, route) else ""
+    return f'<p class="note-place">{texte_html(phrase_place())}</p>' if demande_une_place(href, route) else ""
 
 
 # Le cours individuel (directeur, 23/12/2026 : « sur le site public, tu dois aussi ajouter le cours individuel. Mais par
@@ -942,7 +963,7 @@ def note_place(href: str, route: str = "") -> str:
 # grands prix ; cette carte vient apres elle, la meme partout, avec son prix et sa duree cote a cote. Tout se lit dans la
 # base (tarifs_publics, cle « individuel ») : sans cette offre, le site n'en dit pas un mot.
 # Comment il se demande (direction.json, demande_individuel) : « contact » tant que l'application ne permet pas de le
-# choisir, « inscription » quand elle le permet. Le site ne promet jamais un geste que l'application n'a pas.
+# choisir, « inscription » quand elle le permet (le cas depuis le 24/12/2026). Le site ne promet jamais un geste que l'application n'a pas.
 DEMANDES_INDIVIDUEL = {
     "contact": "Pour le demander, écrivez-nous. Sans demande, l’élève entre dans une petite classe.",
     "inscription": "Il se demande à l’inscription. Sans demande, l’élève entre dans une petite classe.",
@@ -950,10 +971,20 @@ DEMANDES_INDIVIDUEL = {
 _DEMANDE_INDIVIDUEL = {"v": "contact"}
 # En classe, le premier mois se paie avec la demande ; en cours individuel, jamais avant qu'un enseignant soit trouvé et que les
 # jours, l'heure et le prix soient écrits (contrat des familles, article 2 ; pilote, 24/12/2026). La carte et l'Aide le disent :
-# sans cela, on lui appliquerait la phrase de la classe.
-PAYER_INDIVIDUEL = ("Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ;"
-                    " vous payez ensuite.")
+# sans cela, on lui appliquerait la phrase de la classe. A l'inscription, la famille lit le prix avant de demander ; une fois acceptee, elle
+# propose elle-meme ses jours et son heure (application, « Demander un cours individuel »).
+PAYER_INDIVIDUEL = {
+    "contact": ("Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ;"
+                " vous payez ensuite."),
+    "inscription": ("Une fois votre compte ouvert, vous proposez vos jours et votre heure, et nous cherchons un enseignant libre."
+                    " Vous ne payez rien avec la demande, seulement quand l’enseignant est trouvé."),
+}
 PAYER_INDIVIDUEL_COURT = "Pour un cours individuel, vous payez seulement quand un enseignant est trouvé."
+# L'application le dit avant la demande (« Aucun délai n'est promis ») : l'Aide aussi.
+DELAI_INDIVIDUEL = "Nous ne promettons pas de délai : il dépend des enseignants libres à cette heure."
+# « Comment ca marche », etape de l'horaire : en classe on choisit une place et on paie ; en individuel, ni l'un ni l'autre.
+HORAIRE_INDIVIDUEL = ("Pour un cours individuel, vous proposez vos jours et votre heure, et vous payez seulement quand un enseignant"
+                      " est trouvé.")
 # Le nombre de seances en toutes lettres pour une et deux : l'arabe a un mot pour chacune.
 _SEANCES_INDIVIDUEL = {1: "Une séance par semaine, de {minutes_ind} minutes au plus",
                        2: "Deux séances par semaine, de {minutes_ind} minutes au plus chacune"}
@@ -961,7 +992,8 @@ _SEANCES_INDIVIDUEL_N = "{seances_ind} séances par semaine, de {minutes_ind} mi
 
 
 def liens_individuel() -> str:
-    return lien_fleche("Nous contacter", "/fr/contact") if _DEMANDE_INDIVIDUEL["v"] == "contact" else ""
+    """Le lien mene la ou la demande se fait."""
+    return lien_fleche(*(("Nous contacter", "/fr/contact") if _DEMANDE_INDIVIDUEL["v"] == "contact" else ("Commencer mon inscription", INSCRIPTION)))
 
 
 def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
@@ -986,7 +1018,7 @@ def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
     <p class="individuel__rythme">{texte_html(rythme)}</p>
   </div>
   <div class="individuel__demande"><p>{texte_html(DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>
-    <p>{texte_html(PAYER_INDIVIDUEL)}</p>{liens_individuel()}</div>
+    <p>{texte_html(PAYER_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>{liens_individuel()}</div>
 </article>'''
 
 
@@ -996,12 +1028,12 @@ PHRASE_SAUF_INDIVIDUEL = "Pour être seul avec son enseignant, il y a le cours i
 
 def question_individuel() -> dict:
     """La question de l'Aide : elle renvoie a Tarifs pour le prix et la duree, dits a un seul endroit."""
+    etat = _DEMANDE_INDIVIDUEL["v"]
     liens = [{"label": "Voir le prix du cours individuel", "href": "/fr/tarifs#cours-individuel"}]
-    if _DEMANDE_INDIVIDUEL["v"] == "contact":
-        liens.append({"label": "Nous contacter", "href": "/fr/contact"})
+    liens.append({"label": "Nous contacter", "href": "/fr/contact"} if etat == "contact" else {"label": "Commencer mon inscription", "href": INSCRIPTION})
     return {"id": "cours-individuel", "title": "Peut-on demander un cours individuel ?", "links": liens,
             "paragraphs": ["Oui. L’élève est alors seul avec son enseignant et avance à son rythme.",
-                           DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]], PAYER_INDIVIDUEL]}
+                           DEMANDES_INDIVIDUEL[etat], PAYER_INDIVIDUEL[etat], *([DELAI_INDIVIDUEL] if etat == "inscription" else [])]}
 
 
 def aide_avec_individuel(sections: list[dict]) -> list[dict]:
@@ -1038,11 +1070,13 @@ SAVOIR_INDIVIDUEL = ("Le cours individuel se donne à un seul élève, sur deman
 
 
 def avec_individuel(route: str, sections: list[dict]) -> list[dict]:
-    """Ce que quatre pages disent en plus quand la base donne l'offre du cours individuel."""
+    """Ce que cinq pages disent en plus quand la base donne l'offre du cours individuel."""
     if route == "/fr/aide":
         return aide_avec_individuel(sections)
     if route == "/fr/tarifs":
         return [dict(s, points=[*s["points"], SAVOIR_INDIVIDUEL]) if s["id"] == "conditions" else s for s in sections]
+    if route == "/fr/comment-ca-marche" and _DEMANDE_INDIVIDUEL["v"] == "inscription":
+        return [dict(s, paragraphs=[*s["paragraphs"], HORAIRE_INDIVIDUEL]) if s["id"] == "horaire" else s for s in sections]
     if route == "/fr/contact" and _DEMANDE_INDIVIDUEL["v"] == "contact":
         return [dict(s, **CONTACT_INDIVIDUEL) if s["id"] == "general" else s for s in sections]
     if route == "/fr/autres-chemins":
@@ -1296,7 +1330,7 @@ def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: st
       qui n'est plus posee plus haut : une seule fin, et non deux bandes a la suite.
     - Autres pages : une bande sobre et son bouton."""
     externe = href.startswith("mailto:")
-    phrase = (texte_html(PHRASE_PLACE) + " " if demande_une_place(href, route) else "") + texte_html(phrase)
+    phrase = (texte_html(phrase_place()) + " " if demande_une_place(href, route) else "") + texte_html(phrase)
     messagerie = '<span class="sr-only"> (ouvre votre messagerie)</span>' if externe else ""
     if forme == "centre":
         return f'''<section class="appel appel--centre" id="{esc(identifiant)}" aria-labelledby="appel-titre">
@@ -2149,7 +2183,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
 ''')
 
 
-COPIED_ASSETS = {".svg", ".png", ".webp", ".jpg", ".woff2", ".txt"}
+COPIED_ASSETS = {".svg", ".png", ".webp", ".jpg", ".woff2", ".txt", ".webm", ".mp4"}
 # Les polices des citations arabes des articles : les fichiers du Complexe du Roi Fahd (KFGQPC) que l'application emploie
 # deja (assets/fonts du depot), copies octet pour octet avec leur licence. Celle-ci permet d'utiliser, de copier et de
 # distribuer, jamais de modifier : ni sous-ensemble, ni conversion en woff2.
@@ -2581,7 +2615,7 @@ def entetes_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
     return [
         {"source": "/(.*)", "has": _hote(DOMAINE_APP), "headers": noindex},
         {"source": "/(.*)", "has": _hote(ALIAS_VERCEL), "headers": noindex},
-        {"source": rf"{ASSETS}/(.*)\.(woff2|otf|ttf|webp|jpg|png|svg)", "headers": garder},
+        {"source": rf"{ASSETS}/(.*)\.(woff2|otf|ttf|webp|jpg|png|svg|webm|mp4)", "headers": garder},
         *[x for l in langues for x in ({"source": f"/{l}", "headers": securite}, {"source": f"/{l}/((?!verifier(?:\\.html)?$).*)", "headers": securite},
                                          {"source": f"/{l}/verifier(\\.html)?", "headers": verifier})],
     ]

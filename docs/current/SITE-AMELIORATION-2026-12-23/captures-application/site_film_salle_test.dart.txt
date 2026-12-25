@@ -1,0 +1,59 @@
+// Films pour le site public : la salle vue par un élève, sur un téléphone et sur un ordinateur. Données de démonstration, aucune vraie personne.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_realtime/codec_message_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart' show MessagePedagogique;
+import 'package:rewayah_academy/core/tc_realtime/types_message.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/salle/synchro_salle.dart' show typeParoleSalle;
+import '../support/foyer_site.dart';
+import '../support/harnais.dart';
+import '../support/pellicule.dart';
+import '../support/salle_site.dart';
+import 'outil_capture.dart';
+
+void main() {
+  group('Film : site, salle', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final (String ecran, Size vue, double densite, EdgeInsets zone) in <(String, Size, double, EdgeInsets)>[
+      ('tel', const Size(390, 844), 3, const EdgeInsets.only(top: 47, bottom: 34)), ('ordi', const Size(1280, 800), 2, EdgeInsets.zero)]) {
+      testWidgets('la classe entre, $ecran', (WidgetTester tester) async {
+        final Pellicule film = Pellicule(tester, 'classe_${ecran}_$langueSite');
+        final FauxMoteurSalle moteur = await monterSalleSite(tester, vue: vue, densite: densite, zone: zone, ecoule: () => film.ecoule);
+        await filmer(tester, film.nom, film: film, (Pellicule f) async {
+          moteur.publier(classeSite(eleves: 1)); await tester.pumpAndSettle();
+          await f.tourner(396);
+          if (ecran == 'ordi') {
+            // Un écran large les montre tous : ils entrent l'un après l'autre.
+            for (int k = 2; k <= 4; k++) { moteur.publier(classeSite(eleves: k)); await f.tourner(k == 4 ? 627 : 594); }
+          } else {
+            // Au téléphone le cadre est carré : la classe entre ensemble, puis on s'y parle.
+            moteur.publier(classeSite()); await f.tourner(726);
+          }
+          moteur.publier(classeSite(parle: 't1')); await f.tourner(1056);
+          if (ecran == 'tel') { moteur.publier(classeSite(parle: 'e2')); await f.tourner(1056); }
+          moteur.publier(classeSite()); await f.tourner(495);
+        });
+      });
+
+      testWidgets("l'enseignant donne la parole, $ecran", (WidgetTester tester) async {
+        final Pellicule film = Pellicule(tester, ecran == 'tel' ? 'recitation_$langueSite' : 'parole_ordi_$langueSite');
+        final FauxMoteurSalle moteur = await monterSalleSite(tester, vue: vue, densite: densite, zone: zone, ecoule: () => film.ecoule);
+        moteur.recevoirDonnees(PaquetDonnees(sujet: sujetProtocolePedagogique,
+          charge: messageVersOctets(MessagePedagogique(type: typeParoleSalle, sessionId: 's1', emetteurProfilId: 't1',
+            charge: <String, dynamic>{'profil': 'e1', 'prenom': motsSite.adam}, emisLeUtc: DateTime.utc(2027, 1, 11, 17, 22))),
+          fiable: true, emetteurIdentite: 't1'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1500));
+        await filmer(tester, film.nom, film: film, (Pellicule f) async {
+          await f.toucher(find.text(t.salle.gestes.ouvrirMicro));
+          await f.tourner(99);
+          for (final bool parle in <bool>[true, true, false, true]) { moteur.publier(classeSite(parle: parle ? 'e1' : null, micro: 'e1')); await f.tourner(396); }
+          moteur.publier(classeSite(parle: 't1', micro: 'e1')); await f.tourner(1254);
+        });
+      });
+    }
+  });
+}

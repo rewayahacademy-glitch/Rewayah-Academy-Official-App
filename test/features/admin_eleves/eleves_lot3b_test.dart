@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/format_cours.dart' show ChoixCours;
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
@@ -83,6 +84,13 @@ List<LigneEleve> _eleves() => <LigneEleve>[
       responsable: i.isEven ? 'Leila B.' : null,
       relanceLe: i == 5 ? DateTime(2026, 12, 12, 9) : null,
       entreLe: DateTime(2026, 9, 1 + i),
+      choixCours: switch (i) {
+        0 => ChoixCours.aucun,
+        1 => ChoixCours.individuel,
+        // Deja en classe : le choix ne se redit pas.
+        3 => ChoixCours.classe,
+        _ => null,
+      },
     ),
 ];
 
@@ -157,6 +165,21 @@ void main() {
     await LocaleSettings.setLocale(AppLocale.fr);
   });
   setUp(masquerRubanDebug);
+
+  for (final double largeur in <double>[390, 1440]) {
+    testWidgets('le choix du cours sur la ligne : ${largeur.toInt()}', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, largeur: largeur, hauteur: 2400);
+      final d = t.choixCours.direction;
+      expect(find.text(d.aucun), findsOneWidget);
+      expect(find.text(d.individuel), findsOneWidget);
+      expect(find.text(d.classe), findsNothing);
+      if (dossierCapture != null) {
+        await capturerVue(tester, 'choix-eleves-${largeur.toInt()}');
+      }
+    });
+  }
 
   group('lignes 65/72 : relance groupee des eleves « A placer »', () {
     testWidgets('ouvrir la page n’envoie rien ; le bouton porte son verbe et '

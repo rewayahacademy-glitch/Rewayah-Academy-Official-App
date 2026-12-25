@@ -279,6 +279,13 @@ class ServeurPaiement {
   /// Ce que leve la prochaine lecture de la commande.
   Object? panneSuivi;
 
+  /// Ce que leve la fonction de paiement a « Payer ».
+  Object? pannePaiement;
+
+  /// Ce que Stripe dit de la session a « verifier » ; un paiement fait se
+  /// credite alors, comme sur le serveur. Une erreur : Stripe ne repond pas.
+  Object? chezStripe = 'open';
+
   /// Vrai : le serveur refuse tout, meme ce qu'il propose.
   bool refuseTout = false;
 
@@ -388,6 +395,7 @@ class ServeurPaiement {
     if (corps.containsKey('recapitulatifId') ||
         corps.containsKey('reprendre')) {
       paiements++;
+      if (pannePaiement case final Object e) return Future<Object?>.error(e);
       _payes = verifications.last;
       return <String, Object?>{
         'commandeId': 'c1',
@@ -395,6 +403,17 @@ class ServeurPaiement {
           'secretClient': 'cs_test_${paiements}_secret',
           'clePublique': 'pk_test_rewayah',
         },
+      };
+    }
+    if (corps.containsKey('verifier')) {
+      final Object? session = chezStripe;
+      if (session is Exception) return Future<Object?>.error(session);
+      if (session == 'payee') crediter();
+      return <String, Object?>{
+        'commandeId': corps['verifier'],
+        'verifie': true,
+        'session': session == 'payee' ? 'complete' : session,
+        if (session == 'payee') 'issue': 'credite',
       };
     }
     return <String, Object?>{'chaud': true};

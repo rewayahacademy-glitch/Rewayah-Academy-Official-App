@@ -270,7 +270,9 @@ void main() {
   });
 
   testWidgets('frais refuses alors que la famille les doit encore : c est dit, '
-      'et ils ne repartent pas', (WidgetTester tester) async {
+      'et ils ne repartent que sur « Verifier a nouveau »', (
+    WidgetTester tester,
+  ) async {
     final _PortFrais port = _PortFrais(_sansAvance());
     await _monter(tester, port: port);
     port.refus = const PostgrestException(
@@ -279,8 +281,9 @@ void main() {
     );
     await _taper(tester, find.byKey(RechargeFoyerPage.fraisDusReglerKey));
     expect(find.text(t.adulte.recharge.refusTitre), findsOneWidget);
-    await _taper(tester, find.text(t.adulte.recharge.montantChangeAction));
     expect(port.envois, hasLength(1));
+    await _taper(tester, find.text(t.adulte.recharge.montantChangeAction));
+    expect(port.envois, hasLength(2));
     expect(find.text(t.adulte.recharge.refusTitre), findsOneWidget);
   });
 

@@ -105,9 +105,7 @@ cours individuel). La dernière est prise avec la réponse que la base donnera a
 
 ## Pour plus tard
 
-- **Le jour où `demande_individuel` passe à `inscription`**, la phrase près des boutons (« Vous demandez une place dans une petite
-  classe, avec d'autres élèves ») doit changer dans le même lot : elle contredirait « Il se demande à l'inscription ». Avec un
-  test qui refuse les deux phrases ensemble.
+- **Fait** (fiche `18`) : `demande_individuel` passe à `inscription`, la phrase près des boutons change avec lui, et un essai refuse les deux phrases ensemble.
 - « Autres chemins » et le titre de l'accueil lu par Google : proposés dans `07-COURS-INDIVIDUEL-SUITE.md`.
 
 ## Preuves

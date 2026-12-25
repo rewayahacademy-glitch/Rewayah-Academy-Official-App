@@ -228,6 +228,8 @@ import 'core/observabilite/garde_erreurs.dart';
 import 'core/observabilite/journal_dev.dart';
 import 'core/observabilite/supervision.dart';
 import 'core/offres/demandes_suivi_supabase.dart';
+import 'core/offres/format_cours.dart';
+import 'core/offres/format_cours_supabase.dart';
 import 'core/offres/frise_demandes_supabase.dart';
 import 'core/offres/garantie_demande_supabase.dart';
 import 'core/offres/offres_admin_supabase.dart';
@@ -820,6 +822,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // VT-F : « Choisir la classe », la vitrine des classes pour la famille.
   portVitrineProvider.overrideWithValue(
     VitrineSupabase(Supabase.instance.client),
+  ),
+  // « En classe » ou « Cours individuel », et la demande individuelle.
+  portFormatCoursProvider.overrideWithValue(
+    FormatCoursSupabase(Supabase.instance.client),
   ),
   // Le suivi de l'attente de la classe, cinq etapes, et le reglage de
   // l'enseignant (ce que les familles voient de lui).

@@ -42,6 +42,28 @@ class MontantChange implements Exception {
   const MontantChange();
 }
 
+/// Pourquoi le serveur refuse d'ouvrir un paiement.
+enum CausePaiementRefuse {
+  /// La session a pris fin : il faut se reconnecter.
+  session,
+
+  /// Le compte n'est pas celui du titulaire du foyer.
+  titulaire,
+
+  /// Le recapitulatif n'est plus valable : il faut verifier de nouveau.
+  recapitulatif,
+}
+
+/// Le serveur a repondu et refuse d'ouvrir le paiement : ce n'est pas une
+/// coupure, et rien n'est paye.
+class PaiementRefuse implements Exception {
+  /// Cree l'erreur.
+  const PaiementRefuse(this.cause);
+
+  /// La raison rendue par le serveur.
+  final CausePaiementRefuse cause;
+}
+
 /// Ce qu'il faut pour monter le formulaire de Stripe d'une commande.
 class FormulairePaiement {
   /// Cree le formulaire.

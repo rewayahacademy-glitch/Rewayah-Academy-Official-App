@@ -19,6 +19,7 @@ import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_tarifs_particuliers.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
+import 'package:rewayah_academy/core/finance/formulaire_paiement.dart';
 import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
@@ -111,6 +112,9 @@ class _Prix implements PortTarifsPublics {
   const _Prix(this.lecture);
 
   final Future<Object?> Function() lecture;
+
+  @override
+  Future<bool> coursIndividuelOuvert() async => false;
 
   @override
   Future<Object?> lire() => lecture();
@@ -617,6 +621,36 @@ void main() {
             montrer: find.text(t.adulte.recharge.verificationEchecTitre),
           );
         });
+
+        for (final (String nomCause, CausePaiementRefuse cause)
+            in <(String, CausePaiementRefuse)>[
+              ('session', CausePaiementRefuse.session),
+              ('titulaire', CausePaiementRefuse.titulaire),
+            ]) {
+          testWidgets('5 payer refuse, $nomCause, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _famille(
+              tester,
+              '5_payer_refuse_${nomCause}_${l}_$nom',
+              taille: taille,
+              serveur: _serveur()..pannePaiement = PaiementRefuse(cause),
+              depart: paiement,
+              gestes: () async {
+                await _toucher(
+                  tester,
+                  find.byKey(RechargeFoyerPage.caseDe(_mariam)),
+                );
+                await _toucher(tester, find.byKey(RechargeFoyerPage.payerKey));
+              },
+              montrer: find.text(switch (cause) {
+                CausePaiementRefuse.session =>
+                  t.adulte.recharge.refusSessionTitre,
+                _ => t.adulte.recharge.refusTitulaireTitre,
+              }),
+            );
+          });
+        }
 
         /// Paie decembre de Mariam dans le formulaire de la page.
         Future<void> payer(WidgetTester tester) async {

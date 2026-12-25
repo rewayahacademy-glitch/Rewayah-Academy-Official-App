@@ -843,6 +843,11 @@ class _LigneValeur extends StatelessWidget {
     return MergeSemantics(
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
+        // Comme les heures au-dessus (`HeureDouble`) : le libelle a la hauteur
+        // de sa valeur. Le telephone ne change pas dans ce lot.
+        crossAxisAlignment: AppGabarit.de(context) == Gabarit.mobile
+            ? WrapCrossAlignment.start
+            : WrapCrossAlignment.center,
         spacing: AppSpacing.md,
         children: <Widget>[
           _TexteIsole(

@@ -148,17 +148,29 @@ class RechargeFoyerSupabase
             body: corps,
           )).data;
         } on FunctionException catch (e) {
-          if (e.status == 503 || e.status == 404) {
-            throw const CapaciteIndisponible(_dependance);
-          }
-          // L'ancien formulaire n'a pas pu etre ferme ; aucune nouvelle session
-          // n'est ouverte.
-          if (e.status == 409) throw const PaiementPrecedentOuvert();
-          // La dette ou les mois ont change.
-          if (e.status == 422) throw const MontantChange();
+          if (refusPaiement(e) case final Exception refus) throw refus;
           rethrow;
         }
       };
+
+  /// Ce que dit un refus de la fonction de paiement, ou `null` quand elle n'a
+  /// pas pu repondre (une panne : on ne sait pas).
+  static Exception? refusPaiement(FunctionException e) => switch (e.status) {
+    // La fonction repond toujours `{error: ...}` ; un 404 sans ce corps est
+    // celui d'une fonction absente.
+    404 when e.details is Map && (e.details as Map)['error'] != null =>
+      const PaiementRefuse(CausePaiementRefuse.recapitulatif),
+    503 || 404 => const CapaciteIndisponible(_dependance),
+    // L'ancien formulaire n'a pas pu etre ferme ; aucune nouvelle session
+    // n'est ouverte.
+    409 => const PaiementPrecedentOuvert(),
+    // La dette ou les mois ont change.
+    422 => const MontantChange(),
+    401 => const PaiementRefuse(CausePaiementRefuse.session),
+    403 => const PaiementRefuse(CausePaiementRefuse.titulaire),
+    400 => const PaiementRefuse(CausePaiementRefuse.recapitulatif),
+    _ => null,
+  };
 
   @override
   Future<List<BeneficiaireRecharge>> beneficiaires() async =>
@@ -254,6 +266,7 @@ class RechargeFoyerSupabase
   @override
   Future<SuiviPaiement> suivre(String commandeId) async {
     final SuiviPaiement suivi = await _lireSuivi(commandeId);
+    if (suivi.etat == EtatPaiement.perime) return _verifierPerime(suivi);
     if (suivi.etat != EtatPaiement.attenteConfirmation) return suivi;
     // Une commande en attente est relue chez Stripe par le serveur. Paiement
     // deja confirme la-bas (webhook en retard ou perdu) : le serveur credite,
@@ -266,6 +279,24 @@ class RechargeFoyerSupabase
       // « En attente » reste vrai : « Actualiser » refera la verification.
     }
     return suivi;
+  }
+
+  /// Une commande perimee a pu etre payee juste avant que la base ne la ferme,
+  /// l'avis de Stripe en retard : « rien n'a ete paye » ne se dit qu'une fois
+  /// Stripe interroge. Payee la-bas, le serveur la credite et l'etat se relit ;
+  /// envoyee mais pas encore confirmee, elle attend. Une verification manquee
+  /// est une lecture manquee, jamais « rien n'a ete paye ».
+  Future<SuiviPaiement> _verifierPerime(SuiviPaiement suivi) async {
+    final Map<String, dynamic> v = objetJson(
+      await _payer(<String, dynamic>{'verifier': suivi.commandeId}),
+      'verification',
+    );
+    final SuiviPaiement lu = v['issue'] == null
+        ? suivi
+        : await _lireSuivi(suivi.commandeId);
+    return lu.etat == EtatPaiement.perime && v['session'] == 'complete'
+        ? _enAttente(lu)
+        : lu;
   }
 
   Future<SuiviPaiement> _lireSuivi(String commandeId) async =>
@@ -518,6 +549,18 @@ String? _motif(Object? v) {
     _ => throw FormatException('motif inconnu: $v'),
   };
 }
+
+/// La meme commande, en attente : Stripe dit le paiement envoye, que la base
+/// ne sait pas encore.
+SuiviPaiement _enAttente(SuiviPaiement s) => SuiviPaiement(
+  commandeId: s.commandeId,
+  etat: EtatPaiement.attenteConfirmation,
+  total: s.total,
+  allocations: s.allocations,
+  reference: s.reference,
+  date: s.date,
+  moyen: s.moyen,
+);
 
 /// Le suivi de `recharge_suivre`.
 SuiviPaiement suiviPaiementJson(Object? brut) {

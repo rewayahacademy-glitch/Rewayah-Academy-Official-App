@@ -28,7 +28,7 @@ Widget _ecran({
     body: SingleChildScrollView(
       child: SommaireSourates(
         libelleSemantique: (Sourate s, int page) =>
-            'Aller a ${s.nomTranslittere}, page $page',
+            'Aller a ${s.nom}, page $page',
         onChoisir: onChoisir ?? (Sourate _, int _) {},
       ),
     ),
@@ -77,10 +77,10 @@ void main() {
           find.descendant(of: ligne, matching: f, skipOffstage: false);
       // Le nom arabe : celui du corpus, en police arabe des documents, de
       // droite a gauche.
-      final Text arabe = tester.widget<Text>(dans(find.text(s.nomArabe)));
+      final Text arabe = tester.widget<Text>(dans(find.text(s.titreArabe)));
       expect(arabe.textDirection, TextDirection.rtl);
       expect(arabe.style?.fontFamily, AppFontFamily.arabeDocument);
-      expect(dans(find.text(s.nomTranslittere)), findsOneWidget);
+      expect(dans(find.text(s.nom)), findsOneWidget);
       expect(dans(find.text('${s.numero}')), findsOneWidget);
       expect(
         dans(
@@ -145,9 +145,7 @@ void main() {
     // Le lecteur d'ecran dit l'acte, pas quatre morceaux de texte.
     expect(
       find.bySemanticsLabel(
-        RegExp(
-          'Aller a ${RegExp.escape(corpus[17].nomTranslittere)}, page 293',
-        ),
+        RegExp('Aller a ${RegExp.escape(corpus[17].nom)}, page 293'),
       ),
       findsOneWidget,
     );

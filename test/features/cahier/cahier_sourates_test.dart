@@ -27,9 +27,9 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 /// Trois des 17 sourates, comme le serveur les rend : Al-Fatiha deja
 /// validee, An-Nas et Al-Falaq a valider.
 const List<SourateBases> _sourates = <SourateBases>[
-  SourateBases(ordre: 1, numero: 1, nom: 'Al-Fatiha', validee: true),
-  SourateBases(ordre: 2, numero: 114, nom: 'An-Nas', validee: false),
-  SourateBases(ordre: 3, numero: 113, nom: 'Al-Falaq', validee: false),
+  SourateBases(ordre: 1, numero: 1, validee: true),
+  SourateBases(ordre: 2, numero: 114, validee: false),
+  SourateBases(ordre: 3, numero: 113, validee: false),
 ];
 
 void main() {
@@ -205,12 +205,7 @@ void main() {
               brouillon: brouillon,
               decision: DecisionEleve(studentId: nour.membre.studentId),
               sourates: const <SourateBases>[
-                SourateBases(
-                  ordre: 1,
-                  numero: 1,
-                  nom: 'Al-Fatiha',
-                  validee: true,
-                ),
+                SourateBases(ordre: 1, numero: 1, validee: true),
               ],
             ),
           ),

@@ -982,3 +982,22 @@ Deno.test('H25 : le remplacant retenu lit la seance, et La Mecque faute de fusea
   // Un fuseau connu l'emporte : la ville, jamais La Mecque par defaut.
   assert(rendu('fr', { ...date, fuseau: 'Europe/Paris', heure_mecque: true }).includes('(heure de Paris)'))
 })
+
+Deno.test('un cours individuel pret : jamais « classe », dans les cinq langues ; une classe garde ses mots', () => {
+  const CLASSE: Record<string, RegExp> = { fr: /\bclasse/i, en: /\bclass\b/i, ar: /فصل/, pt: /\bturma/i }
+  for (const l of ['fr', 'en', 'ar', 'es', 'pt']) {
+    for (const [modele, portee] of [['classe_validee', undefined], ['tout_est_pret', 'soi'], ['tout_est_pret', 'foyer'],
+      ['creneau_change', 'foyer']]) {
+      const dire = (donnees: Record<string, unknown>) => {
+        const c = rendre({ modele: modele as string, categorie: 'inscription', essentielle: true,
+          donnees: { prenom: 'Awa', portee, classe: 'Les bases', ...donnees } }, l).contenu
+        const b = c.blocs[1]
+        return `${c.sujet} | ${b.type === 'texte' ? b.texte : ''}`
+      }
+      const seul = dire({ format: 'individuel' })
+      assert(seul !== dire({}), `${l} ${modele} : la phrase change`)
+      assert(!seul.includes('Les bases'), `${l} ${modele} : aucun nom de classe : ${seul}`)
+      if (CLASSE[l]) assert(!CLASSE[l].test(seul), `${l} ${modele} : ${seul}`)
+    }
+  }
+})
