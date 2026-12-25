@@ -26,12 +26,12 @@ const Size ordinateur = Size(1280, 800);
 /// Le grand ordinateur.
 const Size grandOrdinateur = Size(1440, 900);
 
-/// Comment le clavier d'un appareil s'ouvre.
+/// Comment le clavier d'un appareil s'ouvre, puis se referme.
 enum OuvertureClavier {
   /// Un navigateur peut ne le dire qu'une fois ouvert.
   dUnCoup('d un coup'),
 
-  /// Sa hauteur grandit d'image en image.
+  /// Sa hauteur change d'image en image.
   parPas('par pas'),
 
   /// D'un coup, sur un appareil qui met une demi-seconde a rendre l'image du
@@ -49,15 +49,29 @@ Future<void> ouvrirClavier(
   WidgetTester tester,
   double hauteur, {
   OuvertureClavier ouverture = OuvertureClavier.dUnCoup,
+}) => _changerClavier(tester, de: 0, a: hauteur, facon: ouverture);
+
+/// Le clavier de [hauteur], ouvert, se referme de la meme facon.
+Future<void> fermerClavier(
+  WidgetTester tester,
+  double hauteur, {
+  OuvertureClavier ouverture = OuvertureClavier.dUnCoup,
+}) => _changerClavier(tester, de: hauteur, a: 0, facon: ouverture);
+
+Future<void> _changerClavier(
+  WidgetTester tester, {
+  required double de,
+  required double a,
+  required OuvertureClavier facon,
 }) async {
   addTearDown(tester.view.resetViewInsets);
-  final bool lent = ouverture == OuvertureClavier.surUnAppareilLent;
+  final bool lent = facon == OuvertureClavier.surUnAppareilLent;
   int temps = 0;
   for (int rang = 1; temps < 1500; rang++) {
     tester.view.viewInsets = FakeViewPadding(
-      bottom: ouverture == OuvertureClavier.parPas
-          ? hauteur * math.min(rang, 8) / 8
-          : hauteur,
+      bottom: facon == OuvertureClavier.parPas
+          ? de + (a - de) * math.min(rang, 8) / 8
+          : a,
     );
     final int image = lent ? (rang == 2 ? 500 : 120) : 16;
     await tester.pump(Duration(milliseconds: image));

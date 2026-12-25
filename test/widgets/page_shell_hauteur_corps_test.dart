@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
-import '../support/ecrans_larges.dart' show OuvertureClavier, ouvrirClavier;
+import '../support/ecrans_larges.dart'
+    show OuvertureClavier, fermerClavier, ouvrirClavier;
 import '../support/harnais.dart';
 
 /// Sur telephone a 200 % de texte, la tete de `PageShell` defile avec le corps.
@@ -622,8 +623,13 @@ void main() {
     const double clavier = 180;
 
     /// Une ligne fixe, des messages, et le champ au bout de la liste : on le
-    /// touche.
-    Future<void> toucherLeChamp(WidgetTester tester) async {
+    /// touche. La page defile des le repos quand la liste veut plus de place
+    /// ([minimumEtire]) que la vue n'en a.
+    Future<void> toucherLeChamp(
+      WidgetTester tester, {
+      double minimumEtire = 140,
+      Widget ligne = const Text('Bilal Test'),
+    }) async {
       vue(tester, couche, EdgeInsets.zero);
       final ScrollController fil = ScrollController();
       addTearDown(fil.dispose);
@@ -634,9 +640,9 @@ void main() {
             defilante: false,
             child: ColonneCorps(
               key: cleCorps,
-              minimumEtire: 140,
+              minimumEtire: minimumEtire,
               children: <Widget>[
-                const SizedBox(height: 56, child: Text('Bilal Test')),
+                SizedBox(height: 56, child: ligne),
                 Expanded(
                   child: ListView(
                     controller: fil,
@@ -652,8 +658,11 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
       fil.jumpTo(fil.position.maxScrollExtent);
+      await tester.pump();
+      await tester.ensureVisible(find.byType(TextField));
       await tester.pump();
       await tester.tap(find.byType(TextField));
       await tester.pump();
@@ -736,5 +745,40 @@ void main() {
         await doigt.up();
       },
     );
+
+    // La page defile avec et sans lui : elle revenait a son debut quand il se
+    // refermait, et le champ passait sous l'ecran.
+    for (final OuvertureClavier facon in OuvertureClavier.values) {
+      testWidgets('referme ${facon.libelle}, la page garde sa place', (
+        WidgetTester tester,
+      ) async {
+        await toucherLeChamp(tester, minimumEtire: 300);
+        final double place = defileurPage(tester).pixels;
+        expect(place, greaterThan(0));
+        await ouvrirClavier(tester, clavier, ouverture: facon);
+        await fermerClavier(tester, clavier, ouverture: facon);
+        expect(defileurPage(tester).pixels, place);
+        expect(
+          tester.getRect(find.byType(TextField)).bottom,
+          lessThanOrEqualTo(couche.height),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('rouvert pendant qu une animation tourne, la page ne change '
+        'pas de forme', (WidgetTester tester) async {
+      await toucherLeChamp(tester, ligne: const LinearProgressIndicator());
+      await ouvrirClavier(tester, clavier);
+      final ScrollPosition page = defileurPage(tester);
+      final double place = page.pixels;
+      expect(place, greaterThan(0));
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pump(const Duration(milliseconds: 16));
+      await ouvrirClavier(tester, clavier);
+      expect(defileurPage(tester), same(page));
+      expect(page.pixels, place);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

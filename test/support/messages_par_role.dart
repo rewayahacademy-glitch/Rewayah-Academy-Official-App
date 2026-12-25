@@ -94,7 +94,7 @@ PieceJointe _document(String nom, EtatPieceJointe etat) => PieceJointe(
   peutOuvrir: etat == EtatPieceJointe.envoyee,
 );
 
-FilMetier _conversation(RoleMessages role) {
+FilMetier _conversation(RoleMessages role, {int anciens = 0}) {
   final Participant autre = role.interlocuteur;
   MessageCommunication message(
     int rang,
@@ -122,6 +122,12 @@ FilMetier _conversation(RoleMessages role) {
     ],
     participants: <Participant>[_soi, autre],
     messages: <MessageCommunication>[
+      for (int i = 1; i <= anciens; i++)
+        message(
+          i - anciens,
+          i.isEven ? _soi : autre,
+          'Message plus ancien, numéro $i.',
+        ),
       message(1, autre, 'Bonjour, voici la fiche pour la séance de jeudi.', [
         _document('Lecture_page_3.pdf', EtatPieceJointe.envoyee),
       ]),
@@ -135,25 +141,27 @@ FilMetier _conversation(RoleMessages role) {
   );
 }
 
-/// Les conversations de la liste, celle qui s'ouvre d'abord.
-FauxMessagesMetier messagesParRole(RoleMessages role) => FauxMessagesMetier(
-  fils: <FilMetier>[
-    _conversation(role),
-    for (final (int i, String nom) in autresConversations.indexed)
-      filAvec(
-        id: 'fil-${i + 2}',
-        autre: Participant(id: 'p-$i', nomAffiche: nom),
-        objets: <ObjetLie>[
-          ObjetLie(
-            type: TypeObjetLie.classe,
-            id: 'classe-${i + 2}',
-            libelle: 'Classe Al-Fajr',
+/// Les conversations de la liste, celle qui s'ouvre d'abord : trois messages,
+/// et [anciens] avant eux.
+FauxMessagesMetier messagesParRole(RoleMessages role, {int anciens = 0}) =>
+    FauxMessagesMetier(
+      fils: <FilMetier>[
+        _conversation(role, anciens: anciens),
+        for (final (int i, String nom) in autresConversations.indexed)
+          filAvec(
+            id: 'fil-${i + 2}',
+            autre: Participant(id: 'p-$i', nomAffiche: nom),
+            objets: <ObjetLie>[
+              ObjetLie(
+                type: TypeObjetLie.classe,
+                id: 'classe-${i + 2}',
+                libelle: 'Classe Al-Fajr',
+              ),
+            ],
+            attention: IndicateurAttention(nonLus: i),
           ),
-        ],
-        attention: IndicateurAttention(nonLus: i),
-      ),
-  ],
-);
+      ],
+    );
 
 /// Monte la page Messages de [role] : la liste, ou la conversation si [ouverte].
 Future<GoRouter> monterMessagesPour(
@@ -164,6 +172,7 @@ Future<GoRouter> monterMessagesPour(
   double echelle = 1,
   bool arabe = false,
   ThemeMode themeMode = ThemeMode.light,
+  int anciens = 0,
 }) => monterRouteur(
   tester,
   ouverte ? role.fil : role.liste,
@@ -173,7 +182,9 @@ Future<GoRouter> monterMessagesPour(
   direction: arabe ? TextDirection.rtl : null,
   themeMode: themeMode,
   surcharges: <Override>[
-    portMessagesMetierProvider.overrideWithValue(messagesParRole(role)),
+    portMessagesMetierProvider.overrideWithValue(
+      messagesParRole(role, anciens: anciens),
+    ),
     capaciteEcrireOuverteTest,
   ],
 );

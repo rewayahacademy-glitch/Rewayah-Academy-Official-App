@@ -947,17 +947,16 @@ class _BasculeState extends State<_Bascule> {
   /// Ce que les `ColonneCorps` du corps signalent leur manquer.
   final _ManqueCorps _manque = _ManqueCorps();
 
-  /// La page y passe en defilement global : la tete defile et le corps recoit
-  /// la hauteur qui lui manque. Une autre vue reessaie la tete fixe. A vue
-  /// egale, un corps qui tient de nouveau sous la tete fixe (un etat de
+  /// Vrai quand le corps ne tient pas sous la tete fixe : la page passe en
+  /// defilement global, la tete defile et le corps recoit la hauteur qui lui
+  /// manque. Un corps qui tient de nouveau sous la tete fixe (un etat de
   /// reconnexion qui se referme, la salle remplacee par le resultat de la
-  /// visite) en reprend d'abord la geometrie dans la meme image : le corps
-  /// recoit `vue - tete` et la page ne defile plus
-  /// ([_RenduTeteEtCorps.performLayout]).
-  (BoxConstraints, double)? _vueForcee;
-
-  /// La vue du dernier rendu.
-  (BoxConstraints, double)? _vueCourante;
+  /// visite, le clavier referme) en reprend d'abord la geometrie dans la meme
+  /// image : le corps recoit `vue - tete` et la page ne defile plus
+  /// ([_RenduTeteEtCorps.performLayout]). D'ici la, elle garde sa forme quand la
+  /// vue change : repasser par la tete fixe a chaque vue la ramenait a son
+  /// debut, et le clavier referme laissait le champ sous l'ecran.
+  bool _forcee = false;
 
   /// La meme dans toutes les branches : il y recoit la meme largeur et une
   /// hauteur libre.
@@ -1057,13 +1056,14 @@ class _BasculeState extends State<_Bascule> {
   /// [AppMouvement.plafond] apres la premiere demande, le plafond de toute
   /// animation du produit (une boite de dialogue s'est refermee bien avant).
   void _revenirTeteFixe() {
-    if (!mounted || _vueForcee == null || _vueCourante != _vueForcee) {
+    if (!mounted || !_forcee) {
       _debutReport = null;
       return;
     }
-    if (_manque.valeur() > _ManqueCorps.tolerance) {
-      // Une source remise en page apres la verification (deplacee avec le
-      // corps) dit qu'il lui manque encore de la hauteur.
+    if (!_manque.tient || _manque.valeur() > _ManqueCorps.tolerance) {
+      // Le corps n'y tient plus depuis (le clavier s'est rouvert), ou une
+      // source remise en page apres la verification (deplacee avec le corps)
+      // dit qu'il lui manque encore de la hauteur.
       _debutReport = null;
       return;
     }
@@ -1078,18 +1078,12 @@ class _BasculeState extends State<_Bascule> {
       }
     }
     _debutReport = null;
-    setState(() => _vueForcee = null);
+    setState(() => _forcee = false);
   }
 
   void _forcerDefilement() {
-    final (BoxConstraints, double)? courante = _vueCourante;
-    if (!mounted ||
-        widget.defilante ||
-        courante == null ||
-        courante == _vueForcee) {
-      return;
-    }
-    setState(() => _vueForcee = courante);
+    if (!mounted || widget.defilante || _forcee) return;
+    setState(() => _forcee = true);
   }
 
   static const int _imagesAuMoins = 4;
@@ -1244,7 +1238,6 @@ class _BasculeState extends State<_Bascule> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[noyau, complement],
           );
-    final double echelle = MediaQuery.textScalerOf(context).scale(1);
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
         final double marge =
@@ -1282,19 +1275,17 @@ class _BasculeState extends State<_Bascule> {
               : corps;
         }
 
-        final (BoxConstraints, double) vue = (contraintes, echelle);
         if (contraintes.maxHeight < _hauteurVue &&
             View.of(context).viewInsets.bottom > 0) {
           _suivreLeChamp();
         }
-        _vueCourante = vue;
         _hauteurVue = contraintes.maxHeight;
         final _Mode mesure = _modeMesure(contraintes.maxHeight);
         _modeAuRendu = mesure;
         final bool teteDefilante =
             widget.teteDefilante(contraintes.maxHeight) ||
             mesure == _Mode.defilementGlobal;
-        final bool forcee = !widget.defilante && vue == _vueForcee;
+        final bool forcee = _forcee && !widget.defilante;
         // Force seulement : une page dont la tete defile de toute facon
         // garde la regle de `_hauteurCorps`.
         _manque.forcee = forcee && !teteDefilante;
@@ -1698,6 +1689,7 @@ class _RenduTeteEtCorps extends RenderBox
       // remplissent la vue, la page ne defile plus, comme sous une tete
       // fixe.
       final double teteFixe = _hauteurVue - tete;
+      _manque.tient = false;
       if (_manque.forcee && teteFixe.isFinite && teteFixe > 0) {
         _corps.layout(BoxConstraints.tight(Size(largeur, teteFixe)));
         if (_manque.valeur() <= _ManqueCorps.tolerance) {
@@ -1772,8 +1764,13 @@ class _ManqueCorps {
   /// Vrai quand le retour a la tete fixe est deja demande pour cette image.
   bool _retourDemande = false;
 
+  /// Vrai quand le corps tenait sous la tete fixe a la derniere mise en page de
+  /// [rendu].
+  bool tient = false;
+
   /// Demande le retour a la tete fixe a la fin de l'image.
   void tientTeteFixe() {
+    tient = true;
     if (_retourDemande || surTientTeteFixe == null) {
       return;
     }

@@ -29,6 +29,7 @@
 import 'dart:ui' show FlutterView;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import '../../core/communications/communications_supabase.dart' show cleServeur;
 import '../../core/communications/lecture_fil_communication.dart';
@@ -277,26 +278,55 @@ class _FilContextuelState extends State<FilContextuel>
     return vue.viewInsets.bottom / vue.devicePixelRatio;
   }
 
-  /// Quand il se ferme, elle revient.
   @override
   void didChangeMetrics() {
     // Liste inversee : elle reste collee au dernier message d'elle-meme.
     if (!mounted || widget.pleinEcran) return;
-    final double nouveau = _hauteurClavier();
-    final double ecart = nouveau - _clavier;
-    _clavier = nouveau;
-    if (ecart == 0) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_defilement.hasClients) return;
-      final ScrollPosition position = _defilement.position;
-      if (!position.hasContentDimensions) return;
-      position.jumpTo(
-        (position.pixels + ecart).clamp(
-          position.minScrollExtent,
-          position.maxScrollExtent,
-        ),
-      );
-    });
+    final double clavier = _hauteurClavier();
+    if (clavier == _clavier) return;
+    _clavier = clavier;
+    if (!_defilement.hasClients) return;
+    final ScrollPosition position = _defilement.position;
+    if (!position.hasContentDimensions) return;
+    _garderLaLecture(
+      bas: position.pixels + position.viewportDimension,
+      aLaFin: position.pixels >= position.maxScrollExtent - 1,
+    );
+  }
+
+  /// Le clavier s'ouvre ou se referme : ce qu'on lit au [bas] de la liste y
+  /// reste, et sa fin (dernier message, champ) reste a l'ecran si elle y etait.
+  /// On part de la hauteur de la liste, jamais de celle du clavier : la page en
+  /// prend sa part, et une liste qui grandit revient d'elle-meme a sa fin. Lui
+  /// retirer encore la hauteur du clavier faisait passer le champ sous l'ecran.
+  /// Deux [images] : quand la page est trop basse, la liste ne recoit sa
+  /// hauteur qu'a la seconde.
+  void _garderLaLecture({
+    required double bas,
+    required bool aLaFin,
+    int images = 2,
+  }) {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted || !_defilement.hasClients) return;
+        final ScrollPosition position = _defilement.position;
+        // Le doigt fait defiler : la liste ne bouge que sous lui.
+        if (!position.hasContentDimensions ||
+            position.userScrollDirection != ScrollDirection.idle) {
+          return;
+        }
+        final double lecture = aLaFin
+            ? position.maxScrollExtent
+            : (bas - position.viewportDimension).clamp(
+                position.minScrollExtent,
+                position.maxScrollExtent,
+              );
+        if (lecture != position.pixels) position.jumpTo(lecture);
+        if (images > 1) {
+          _garderLaLecture(bas: bas, aLaFin: aLaFin, images: images - 1);
+        }
+      })
+      ..scheduleFrame();
   }
 
   Future<void> _envoyer(String idLocal, String texte) =>
