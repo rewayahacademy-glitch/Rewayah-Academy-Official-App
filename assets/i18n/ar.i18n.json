@@ -3578,7 +3578,7 @@
       "prochaineSeance": "الحصة القادمة",
       "heureDe": "توقيت ⁨{deVille}⁩",
       "heureAppareil": "توقيت هذا الجهاز",
-      "heureClasse": "توقيت الفصل: ⁨{heure}⁩ ⁨{ville}⁩",
+      "heureClasse": "توقيت الحصة: ⁨{heure}⁩ ⁨{ville}⁩",
       "seanceTerminee": "انتهت الحصة",
       "seanceAnnulee": "لن تُعقد هذه الحصة.",
       "seanceNonTenue": "تعذّر عقد هذه الحصة.",
@@ -3920,7 +3920,7 @@
       "horloges": {
         "votreHeure": "توقيتك",
         "chezEnseignant": "عند ⁨{nomme}⁩",
-        "heureGroupe": "توقيت الفصل",
+        "heureGroupe": "توقيت الحصة",
         "heureMecque": "توقيت مكة المكرمة",
         "apercuClasse": "تكون الحصة بتوقيت مكة المكرمة يوم ⁨{jour}⁩ الساعة ⁨{heure}⁩.",
         "apercuOuEnseignant": "عند المعلّم (⁨{ville}⁩)",
@@ -19185,7 +19185,7 @@
     },
     "salle": {
       "reporteeTitre": "حصة مؤجلة",
-      "reportee": "لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. الموعد الجديد قريبًا، وسيُبلَّغ به الفصل."
+      "reportee": "لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. سيُعلَن الموعد الجديد في التطبيق."
     },
     "planning": {
       "section": "حصص مؤجلة",

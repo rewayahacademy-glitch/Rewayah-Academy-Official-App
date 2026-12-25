@@ -1178,6 +1178,15 @@ void main() {
         expect(find.text(LibellesGroupe.prolongee), findsNothing);
         expect(find.text(t.tc.groupe.temps.enDirect), findsNothing);
         expect(find.text(t.classe.entree.tempsEcoule), findsNWidgets(3));
+        // Le point du selecteur aussi : plus de vert.
+        expect(
+          tester
+              .widget<SelecteurProfils>(find.byType(SelecteurProfils))
+              .profils
+              .first
+              .point,
+          PointStatut.neutre,
+        );
         expect(find.textContaining('-'), findsNothing);
       },
     );

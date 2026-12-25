@@ -1,6 +1,6 @@
 // La ligne de repli de la classe (quand ni l'identifiant de la classe ni
 // l'heure de l'enseignant ne sont connus) dit « Heure de La Mecque : 21:00 »,
-// jamais « Heure de la classe : 21:00 Riyadh ».
+// jamais « Heure du cours : 21:00 Riyadh ».
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -34,7 +34,7 @@ void main() {
   });
 
   test(
-    'une classe restee dans un autre fuseau garde « Heure de la classe »',
+    'une classe restee dans un autre fuseau garde « Heure du cours »',
     () {
       final String? texte = repli(
         const HorlogeAffichee(
@@ -44,7 +44,7 @@ void main() {
           dateLocaleRendue: 'Samedi 31 octobre',
         ),
       );
-      expect(texte, 'Heure de la classe : 19:00 Paris');
+      expect(texte, 'Heure du cours : 19:00 Paris');
     },
   );
 }

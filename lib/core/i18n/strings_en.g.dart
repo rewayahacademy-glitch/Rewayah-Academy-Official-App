@@ -10574,7 +10574,7 @@ class _Traductions$tuteur$accueil$en extends Traductions$tuteur$accueil$fr {
 	@override String heureDe({required Object deVille}) => '${deVille} time';
 	@override String get heureAppareil => 'This device\'s time';
 	@override String dateEtFuseau({required Object date, required Object fuseau}) => '${date} · ${fuseau}';
-	@override String heureClasse({required Object heure, required Object ville}) => 'Class time: ${heure} ${ville}';
+	@override String heureClasse({required Object heure, required Object ville}) => 'Lesson time: ${heure} ${ville}';
 	@override String get seanceTerminee => 'Session ended';
 	@override String get seanceAnnulee => 'This session will not take place.';
 	@override String get seanceNonTenue => 'This session could not be held.';
@@ -14817,7 +14817,7 @@ class _Traductions$snt$salle$en extends Traductions$snt$salle$fr {
 
 	// Translations
 	@override String get reporteeTitre => 'Session postponed';
-	@override String get reportee => 'No teacher joined the room in time: the session is postponed. New date to come, the class will be notified.';
+	@override String get reportee => 'No teacher joined the room in time: the session is postponed. The new date will be announced in the app.';
 }
 
 // Path: snt.planning
@@ -26157,7 +26157,7 @@ class _Traductions$tc$groupe$horloges$en extends Traductions$tc$groupe$horloges$
 	// Translations
 	@override String get votreHeure => 'Your time';
 	@override String chezEnseignant({required Object nomme}) => 'Where ${nomme} is';
-	@override String get heureGroupe => 'Class time';
+	@override String get heureGroupe => 'Lesson time';
 	@override String get heureMecque => 'Makkah time';
 	@override String apercuClasse({required Object jour, required Object heure}) => 'At Makkah time, the class will take place on ${jour} at ${heure}.';
 	@override String apercuOuEnseignant({required Object ville}) => 'At the teacher\'s (${ville})';

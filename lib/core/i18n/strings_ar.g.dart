@@ -7095,7 +7095,7 @@ class _Traductions$tuteur$accueil$ar extends Traductions$tuteur$accueil$fr {
 	@override String get prochaineSeance => 'الحصة القادمة';
 	@override String heureDe({required Object deVille}) => 'توقيت ⁨${deVille}⁩';
 	@override String get heureAppareil => 'توقيت هذا الجهاز';
-	@override String heureClasse({required Object heure, required Object ville}) => 'توقيت الفصل: ⁨${heure}⁩ ⁨${ville}⁩';
+	@override String heureClasse({required Object heure, required Object ville}) => 'توقيت الحصة: ⁨${heure}⁩ ⁨${ville}⁩';
 	@override String get seanceTerminee => 'انتهت الحصة';
 	@override String get seanceAnnulee => 'لن تُعقد هذه الحصة.';
 	@override String get seanceNonTenue => 'تعذّر عقد هذه الحصة.';
@@ -15157,7 +15157,7 @@ class _Traductions$snt$salle$ar extends Traductions$snt$salle$fr {
 
 	// Translations
 	@override String get reporteeTitre => 'حصة مؤجلة';
-	@override String get reportee => 'لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. الموعد الجديد قريبًا، وسيُبلَّغ به الفصل.';
+	@override String get reportee => 'لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. سيُعلَن الموعد الجديد في التطبيق.';
 }
 
 // Path: snt.planning
@@ -21776,7 +21776,7 @@ class _Traductions$tc$groupe$horloges$ar extends Traductions$tc$groupe$horloges$
 	// Translations
 	@override String get votreHeure => 'توقيتك';
 	@override String chezEnseignant({required Object nomme}) => 'عند ⁨${nomme}⁩';
-	@override String get heureGroupe => 'توقيت الفصل';
+	@override String get heureGroupe => 'توقيت الحصة';
 	@override String get heureMecque => 'توقيت مكة المكرمة';
 	@override String apercuClasse({required Object jour, required Object heure}) => 'تكون الحصة بتوقيت مكة المكرمة يوم ⁨${jour}⁩ الساعة ⁨${heure}⁩.';
 	@override String apercuOuEnseignant({required Object ville}) => 'عند المعلّم (⁨${ville}⁩)';

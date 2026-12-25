@@ -11566,7 +11566,7 @@
       "heureDe": "{deVille} time",
       "heureAppareil": "This device's time",
       "dateEtFuseau": "{date} · {fuseau}",
-      "heureClasse": "Class time: {heure} {ville}",
+      "heureClasse": "Lesson time: {heure} {ville}",
       "seanceTerminee": "Session ended",
       "seanceAnnulee": "This session will not take place.",
       "seanceNonTenue": "This session could not be held.",
@@ -13113,7 +13113,7 @@
       "horloges": {
         "votreHeure": "Your time",
         "chezEnseignant": "Where {nomme} is",
-        "heureGroupe": "Class time",
+        "heureGroupe": "Lesson time",
         "heureMecque": "Makkah time",
         "apercuClasse": "At Makkah time, the class will take place on {jour} at {heure}.",
         "apercuOuEnseignant": "At the teacher's ({ville})",
@@ -18412,7 +18412,7 @@
     },
     "salle": {
       "reporteeTitre": "Session postponed",
-      "reportee": "No teacher joined the room in time: the session is postponed. New date to come, the class will be notified."
+      "reportee": "No teacher joined the room in time: the session is postponed. The new date will be announced in the app."
     },
     "planning": {
       "section": "Postponed sessions",
