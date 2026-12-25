@@ -121,6 +121,9 @@ String _lieu(WidgetRef ref, LivreLu livre, String version, PageLue page) {
   final LieuLivre l = page.lieu;
   final List<ChapitreLivre> table = livre.chapitres(version);
   if (livre.coran) {
+    // La page qui ouvre le livre n'est dans aucune sourate : elle n'a que son
+    // numero.
+    if (l.chapitre == 0) return '';
     return _versets(nomDeLaSourate(ref, l.chapitre), l.debut, l.fin);
   }
   if (table.isEmpty) return '';

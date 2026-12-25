@@ -29,6 +29,20 @@ LivreLu _lire(String nom) => LivreLu.depuisJson(
   ) as Map<String, Object?>,
 );
 
+/// Les dix-sept sourates des bases, telles que le vocabulaire de l'academie les
+/// ecrit : « An-Nâs (114) 6 ».
+Map<int, String> _nomsDuVocabulaire() {
+  final String ligne = File('.claude/skills/programme-rewayah/SKILL.md')
+      .readAsLinesSync()
+      .firstWhere((String l) => l.startsWith('**Les 17 sourates des bases'));
+  return <int, String>{
+    for (final RegExpMatch m in RegExp(
+      r'(?:: |· )([^·(]+?)(?: \((\d+)\))? \d+(?= ·|\.)',
+    ).allMatches(ligne))
+      int.parse(m[2] ?? '1'): m[1]!,
+  };
+}
+
 /// Tous les reglages qui changent un fichier.
 Iterable<(LivreClasse, ReglageLivre)> _tous() sync* {
   for (final LivreClasse l in LivreClasse.values) {
@@ -183,7 +197,12 @@ void main() {
       test('Al-Fatiha et le juz Amma, ${age.name} : mot pour mot', () {
         final LivreLu lu = _lire('coran-${age.name}');
         final Map<int, List<String>> livre = <int, List<String>>{};
-        for (final PageLue p in lu.pages('')) {
+        // La page qui ouvre le livre n'est dans aucune sourate, et ne porte
+        // aucun mot du Coran.
+        final PageLue ouverture = lu.pages('').first;
+        expect(ouverture.lieu.chapitre, 0);
+        expect(_mots(lu, ouverture), isEmpty);
+        for (final PageLue p in lu.pages('').skip(1)) {
           livre
               .putIfAbsent(p.lieu.chapitre, () => <String>[])
               .addAll(_mots(lu, p));
@@ -197,10 +216,36 @@ void main() {
         }
       });
 
+      // Une seule ecriture (pilote, 24/12/2026) : celle du vocabulaire de
+      // l'academie, « Al-Fatiha », « An-Nâs », jamais « Al-Faatiha ».
+      test('la page d ouverture ecrit les sourates comme le vocabulaire de '
+          'l academie, ${age.name}', () {
+        final Map<int, String> noms = _nomsDuVocabulaire();
+        expect(noms, hasLength(17));
+        final LivreLu lu = _lire('coran-${age.name}');
+        final String dit = <String>[
+          for (final OrdreDessin o in lu.pages('').first.ordres)
+            if (o is OrdreTexte) o.texte,
+        ].join('\n');
+        // Des dix-sept, elle nomme la premiere, celle que la derniere part
+        // coupe, et la derniere ; les autres noms sont ceux des livres.
+        for (final int s in <int>[1, 100, 114]) {
+          expect(dit, contains(noms[s]), reason: 'sourate $s');
+        }
+        final List<String> ecrits = <String>[
+          for (final RegExpMatch m in RegExp(r'A[a-z]{1,2}-\S+').allMatches(dit))
+            m[0]!,
+        ];
+        expect(ecrits.length, greaterThan(17));
+        for (final String nom in ecrits) {
+          expect(nom, isNot(matches(RegExp('aa|ee|oo'))));
+        }
+      });
+
       test('les versets se suivent sans trou, ${age.name}', () {
         final LivreLu lu = _lire('coran-${age.name}');
         LieuLivre? avant;
-        for (final PageLue p in lu.pages('')) {
+        for (final PageLue p in lu.pages('').skip(1)) {
           final LieuLivre l = p.lieu;
           expect(l.fin, greaterThanOrEqualTo(l.debut));
           if (avant == null || avant.chapitre != l.chapitre) {
