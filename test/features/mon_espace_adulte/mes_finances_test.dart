@@ -22,11 +22,14 @@ import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
+import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/badge_periode_financee.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
@@ -50,6 +53,7 @@ import '../../support/demo/demo_adulte_page.dart';
 import '../../support/demo/finance_demo.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show sansPersonneConnectee;
+import '../foyer/support_serveur_paiement.dart' show ListeAPayer;
 
 /// La finance de Mamadou, adulte seul, telle que la demonstration la rend.
 final FinancesProfil _mamadou = DonneesFinanceDemo.financesAdulte(
@@ -196,7 +200,7 @@ void main() {
 
   group('Chemin depuis la coquille adulte', () {
     testWidgets('Paiements : solde, periode, prochain debit et '
-        'mensualite du seul adulte ; rien d\'un autre membre lu', (
+        'mois paye du seul adulte ; rien d\'un autre membre lu', (
       WidgetTester tester,
     ) async {
       taille(tester, const Size(390, 2400));
@@ -233,13 +237,26 @@ void main() {
         ),
         findsOneWidget,
       );
+      // Son mois d'octobre est paye : il se dit « payé », jamais « / mois » ni
+      // « Total à financer », et « Payer » nomme le mois suivant.
       expect(
         find.text(
-          t.ficheEleve.finances.mensualiteValeur(
-            montant: formaterMontant(_mamadou.mensualite),
+          t.ficheEleve.finances.moisPaye(
+            deMois: deDevant(t.commun.dates.mois[9]),
           ),
         ),
         findsOneWidget,
+      );
+      expect(find.text(t.ficheEleve.finances.totalPaye), findsOneWidget);
+      expect(find.text(t.ficheEleve.finances.total), findsNothing);
+      expect(find.textContaining('/ mois'), findsNothing);
+      expect(
+        tester
+            .widget<ActionPrincipale>(
+              find.byKey(FinancesElevePage.rechargerKey),
+            )
+            .libelle,
+        t.adulte.paiements.rechargerMois(mois: t.commun.dates.mois[10]),
       );
       expect(
         find.byWidgetPredicate(
@@ -445,6 +462,7 @@ void main() {
     WidgetTester tester,
     Widget page, {
     PortMesFinances? port,
+    PortRechargeFoyer? recharge,
     bool horsLigne = false,
     Size dimension = const Size(390, 2400),
     double echelle = 1,
@@ -467,6 +485,8 @@ void main() {
           ),
           portPaiementsFoyerProvider.overrideWithValue(_PaiementsFoyerEspion()),
           if (port != null) portMesFinancesProvider.overrideWithValue(port),
+          if (recharge != null)
+            portRechargeFoyerProvider.overrideWithValue(recharge),
         ],
         child: TranslationProvider(
           child: MediaQuery(
@@ -570,6 +590,91 @@ void main() {
       expect(find.byKey(FinancesElevePage.rechargerKey), findsNothing);
     });
   });
+
+  testWidgets('acces offert : l\'eleve adulte n\'a rien a payer, aucun '
+      '« Payer »', (WidgetTester tester) async {
+    final Montant tarif = _mamadou.mensualite;
+    final Montant rien = Montant(0, tarif.devise);
+    await monterPage(
+      tester,
+      finances,
+      port: _PortMesFinances(
+        () async => FinancesProfil(
+          profilId: _mamadou.profilId,
+          prenom: _mamadou.prenom,
+          cleAccent: _mamadou.cleAccent,
+          estAdulte: true,
+          etat: EtatFinancier.finance,
+          solde: rien,
+          periode: _mamadou.periode,
+          prochainDebit: ProchainDebit(
+            date: _mamadou.prochainDebit!.date,
+            montant: rien,
+          ),
+          mensualite: rien,
+          lignesMensualite: <LigneMensualite>[
+            LigneMensualite(
+              nature: NatureLigneMensualite.tarif,
+              montant: tarif,
+            ),
+            LigneMensualite(
+              nature: NatureLigneMensualite.accesOffert,
+              montant: Montant(-tarif.mineur, tarif.devise),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      find.text(
+        t.ficheEleve.finances.moisRien(
+          deMois: deDevant(t.commun.dates.mois[9]),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(FinancesElevePage.rechargerKey), findsNothing);
+    expect(find.text(t.ficheEleve.finances.total), findsNothing);
+    expect(find.byKey(FinancesElevePage.mouvementsKey), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  // Avant sa premiere facture, seule la liste des profils a payer dit si son
+  // acces est offert.
+  for (final (String cas, List<Montant> montants, Matcher attendu)
+      in <(String, List<Montant>, Matcher)>[
+        ('rien de propose (acces offert)', const <Montant>[], findsNothing),
+        (
+          'un premier mois propose',
+          <Montant>[_mamadou.mensualite],
+          findsOneWidget,
+        ),
+      ]) {
+    testWidgets('eleve adulte sans facture, $cas : « Payer » '
+        '${montants.isEmpty ? 'absent' : 'pose'}', (WidgetTester tester) async {
+      final Montant rien = Montant(0, _mamadou.mensualite.devise);
+      await monterPage(
+        tester,
+        finances,
+        port: _PortMesFinances(
+          () async => FinancesProfil(
+            profilId: _mamadou.profilId,
+            prenom: _mamadou.prenom,
+            cleAccent: _mamadou.cleAccent,
+            estAdulte: true,
+            etat: EtatFinancier.finance,
+            solde: rien,
+            mensualite: rien,
+            lignesMensualite: const <LigneMensualite>[],
+          ),
+        ),
+        recharge: ListeAPayer.propose(_mamadou.profilId, montants),
+      );
+      expect(find.byKey(FinancesElevePage.rechargerKey), attendu);
+      expect(find.byKey(FinancesElevePage.mouvementsKey), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   group('Etats de Mes mouvements', () {
     testWidgets('chargement puis contenu', (WidgetTester tester) async {

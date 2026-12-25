@@ -1,5 +1,6 @@
-// La periode a financer d'un profil : partagee par la carte du Foyer et la
-// fiche Finances, pour que les deux ecrans disent la meme chose du meme enfant.
+// La periode a financer d'un profil, et ce qui reste a payer : partages par le
+// Foyer et la fiche Finances, pour que les deux ecrans disent la meme chose du
+// meme enfant.
 
 import '../i18n/strings.g.dart';
 import 'finances_profil.dart';
@@ -22,3 +23,30 @@ bool periodeNonFinancee(FinancesProfil f) =>
       EtatFinancier.expire => true,
       _ => false,
     };
+
+/// Vrai quand le mois en cours est regle, paye ou offert : la mensualite rendue
+/// est alors celle d'une facture deja fermee, plus une somme a payer.
+bool moisRegle(FinancesProfil f) =>
+    f.etat == EtatFinancier.finance && f.periode != null;
+
+/// Le mois suivant, en toutes lettres, quand il reste a payer ; `null` sans
+/// debit attendu, pour un debit de 0 $ (acces offert) ou quand le solde le
+/// couvre deja.
+String? moisSuivantAPayer(FinancesProfil f) => switch (f.prochainDebit) {
+  final ProchainDebit d
+      when d.montant.mineur > 0 &&
+          (d.montant.devise != f.solde.devise ||
+              d.montant.mineur > f.solde.mineur) =>
+    moisAFinancer(f),
+  _ => null,
+};
+
+/// Ce que ses finances disent qu'il reste a payer : une somme due ou le mois
+/// suivant (vrai), rien (faux). `null` : sans facture (premier mois, essai,
+/// acces offert), elles ne le disent pas. Pendant une confirmation, payer encore
+/// serait payer deux fois.
+bool? resteAPayer(FinancesProfil f) {
+  if (f.etat == EtatFinancier.enConfirmation) return false;
+  if (f.manque != null) return true;
+  return moisRegle(f) ? moisSuivantAPayer(f) != null : null;
+}

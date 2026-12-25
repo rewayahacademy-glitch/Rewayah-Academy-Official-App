@@ -315,6 +315,10 @@ class BeneficiaireRecharge {
   /// plutot que saisi (K-57).
   final List<Montant> montantsProposes;
 
+  /// Vrai quand la source lui propose un paiement ; sinon (acces offert, mois
+  /// deja payes, aucun creneau), il n'a rien a payer.
+  bool get payable => montantsProposes.isNotEmpty;
+
   /// Le montant suggere (par exemple le manque du mois), l'un de
   /// [montantsProposes], ou `null` : rien n'est choisi d'avance.
   final Montant? montantSuggere;
@@ -572,3 +576,17 @@ final FutureProvider<List<BeneficiaireRecharge>> beneficiairesRechargeProvider =
       surveillerPersonneConnectee(ref);
       return ref.watch(portRechargeFoyerProvider).beneficiaires();
     });
+
+/// Ce que [lecture] propose de payer a [profilId], ou a toute la famille sans
+/// lui : un paiement (vrai), rien (faux), `null` tant que la source n'a pas
+/// repondu. Une lecture manquee ne prouve pas qu'il n'y a rien : vrai, la page
+/// Paiement dira ce qui se paie.
+bool? paiementPropose(
+  AsyncValue<List<BeneficiaireRecharge>> lecture, {
+  String? profilId,
+}) => lecture.hasError
+    ? true
+    : lecture.value?.any(
+        (BeneficiaireRecharge b) =>
+            b.payable && (profilId == null || b.id == profilId),
+      );

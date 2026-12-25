@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/features/demo/finance_demo.dart';
+import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart'
     show RechargeFoyerPage, ResultatRechargePage;
 import 'package:rewayah_academy/features/foyer/recharge_selon_espace.dart';
@@ -85,7 +86,7 @@ void main() {
       depart: Routes.eleveFinances,
     );
     expect(find.byType(MesFinancesPage), findsOneWidget);
-    await _toucher(tester, find.text(t.adulte.paiements.recharger));
+    await _toucher(tester, find.byKey(FinancesElevePage.rechargerKey));
 
     expect(_chemin(routeur), Routes.eleveFinancesRecharge);
     final RechargeFoyerPage page = tester.widget<RechargeFoyerPage>(
