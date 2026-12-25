@@ -29,19 +29,23 @@ import '../../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
 final DateTime _proposee = DateTime(2030, 1, 16, 18);
 final DateTime _echeance = DateTime(2030, 1, 11, 18);
 
-SeanceReportee _reportee({bool avecProposition = true, String id = 'r-1'}) =>
-    SeanceReportee(
-      id: id,
-      seanceId: 's-1',
-      classe: 'Alif',
-      debut: DateTime(2030, 1, 9, 18).toUtc(),
-      fin: DateTime(2030, 1, 9, 19).toUtc(),
-      fuseau: 'Europe/Paris',
-      enseignant: '',
-      proposee: avecProposition ? _proposee.toUtc() : null,
-      echeance: _echeance.toUtc(),
-      preavisHeures: 24,
-    );
+SeanceReportee _reportee({
+  bool avecProposition = true,
+  String id = 'r-1',
+  DateTime? relanceLe,
+}) => SeanceReportee(
+  id: id,
+  seanceId: 's-1',
+  classe: 'Alif',
+  debut: DateTime(2030, 1, 9, 18).toUtc(),
+  fin: DateTime(2030, 1, 9, 19).toUtc(),
+  fuseau: 'Europe/Paris',
+  enseignant: '',
+  proposee: avecProposition ? _proposee.toUtc() : null,
+  echeance: _echeance.toUtc(),
+  relanceLe: relanceLe?.toUtc(),
+  preavisHeures: 24,
+);
 
 class _Port implements PortSeancesReportees {
   _Port({this.seances, this.refus, this.echec = false, this.attente});
@@ -179,6 +183,27 @@ void main() {
     expect(find.text(h.autre), findsOneWidget);
     // Aucun bouton plein dans la journee pour cette tache (K-56).
     verifierUnSeulBoutonPlein(tester, maximum: 0);
+  });
+
+  testWidgets('echeance passee : la relance, et la date se confirme encore', (
+    WidgetTester tester,
+  ) async {
+    final _Port port = _Port(
+      seances: <SeanceReportee>[_reportee(relanceLe: _echeance)],
+    );
+    await _monter(tester, port: port);
+    expect(find.text(h.relance), findsOneWidget);
+    expect(
+      find.text(h.proposee(quand: quandSeanceReportee(_proposee))),
+      findsOneWidget,
+    );
+    expect(
+      find.text(h.echeance(quand: quandSeanceReportee(_echeance))),
+      findsNothing,
+    );
+    await tester.tap(find.text(h.confirmer));
+    await _laisser(tester);
+    expect(port.envois.single.isAtSameMomentAs(_proposee), isTrue);
   });
 
   testWidgets('plusieurs seances : la premiere, puis « Voir les 2 autres »', (

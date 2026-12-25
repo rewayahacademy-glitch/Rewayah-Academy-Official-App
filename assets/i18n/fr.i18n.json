@@ -23821,9 +23821,9 @@
     "enseignant": {
       "titre": "Séance reportée · Nouvelle date à venir",
       "proposee": "Date proposée\u00a0: {quand}.",
-      "echeance": "Sans réponse de votre part, l'application la fixera le {quand}.",
+      "echeance": "Confirmez-la ou choisissez-en une autre avant le {quand}\u00a0: la classe n'est prévenue qu'après votre geste.",
       "sansProposition": "Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines\u00a0: choisissez la nouvelle date.",
-      "relance": "L'application n'a pas trouvé de moment libre\u00a0: la direction est prévenue. Vous pouvez encore fixer la date vous-même.",
+      "relance": "La nouvelle date n'est toujours pas fixée\u00a0: la direction est prévenue, et vous pouvez encore la fixer vous-même.",
       "suite(plural, param=n)": {
         "one": "Voir l'autre séance",
         "other": "Voir les {n} autres"
@@ -23841,15 +23841,17 @@
       "erreurLecture": "Vos séances reportées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "planning": {
-      "proposee": "L'application fixera le {quand} si personne ne le fait avant le {echeance}.",
+      "proposee": "Date proposée\u00a0: {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'est annoncé à la classe.",
       "proposeeSansEcheance": "Date proposée\u00a0: {quand}.",
-      "relance": "Aucun moment libre trouvé par l'application\u00a0: fixez la date vous-même."
+      "relance": "L'enseignant n'a pas confirmé à temps\u00a0: fixez la nouvelle date. Rien n'est annoncé à la classe."
     },
     "notifications": {
       "fixee": "Séance reportée\u00a0: la nouvelle date est fixée.",
       "fixeeQuand": "Séance reportée\u00a0: la nouvelle date est fixée au {quand}.",
-      "sansDate": "Une séance reportée attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
-      "sansDateClasse": "La séance reportée de la classe {classe} attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
+      "sansDate": "Une séance reportée attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
+      "sansDateClasse": "La séance reportée de la classe {classe} attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
+      "sansDateEnseignant": "Votre séance reportée attend toujours sa nouvelle date\u00a0: confirmez la date proposée ou choisissez-en une autre.",
+      "sansDateEnseignantClasse": "Votre séance reportée de la classe {classe} attend toujours sa nouvelle date\u00a0: confirmez la date proposée ou choisissez-en une autre.",
       "titulaireEnRetardFoyer": "L'enseignant n'est pas encore dans la salle\u00a0: un remplaçant est recherché.",
       "remplacantArriveFoyer": "Un remplaçant arrive pour donner le cours."
     }

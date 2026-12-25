@@ -985,6 +985,15 @@ const H28_ES_PT = [
   'seance_reportee_sans_date',
 ]
 
+Deno.test('nouvelle date (25/12/2026) : l\'enseignant et la direction lisent chacun leur geste, dans les cinq langues', () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
+    const texte = TEXTES['seance_reportee_sans_date'][l]
+    assert(typeof texte === 'function', l)
+    assert(texte('classe') !== texte('direction'), l)
+    assertEquals(texte(null), texte('direction'), l)
+  }
+})
+
 Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, les deux ensemble', () => {
   for (const e of H28_ES_PT) {
     assert(TEXTES[e]?.es !== undefined && TEXTES[e]?.pt !== undefined, `${e} sans es ou pt`)

@@ -6,8 +6,9 @@
 //   les reports de la famille (qui a fixe, quand) ; le refus « trop proche »
 //   et son preavis ; une lecture absente (compte sans droit, base sans la
 //   fonction) n'est pas un echec ;
-// - le planning de la direction dit ce que l'application fera de chaque
-//   seance (la date qu'elle fixera a l'echeance, ou la relance) ; la feuille
+// - le planning de la direction dit la date proposee a l'enseignant et jusqu'a
+//   quand il peut la confirmer, puis la relance, sans jamais annoncer que
+//   l'application la fixera (directeur, 25/12/2026) ; la feuille
 //   s'ouvre avec la date proposee deja choisie, et la confirmer l'envoie ;
 // - la cloche : la nouvelle date fixee, la direction relancee, et le tuteur
 //   (hors de la salle) qui ne lit jamais « restez dans la salle ».
@@ -239,7 +240,7 @@ void main() {
   });
 
   group('planning', () {
-    test('la ligne dit ce que l application fera', () {
+    test('la ligne dit la date proposee, puis la relance', () {
       expect(phraseProposition(_reportee()), isNull);
       expect(
         phraseProposition(
@@ -257,6 +258,21 @@ void main() {
       expect(
         phraseProposition(_reportee(relanceLe: _echeance)),
         h.planning.relance,
+      );
+      // Relancee, avec une date encore proposee : les deux se lisent.
+      final String deux = phraseProposition(
+        _reportee(
+          proposee: _proposee,
+          echeance: _echeance,
+          relanceLe: _echeance,
+        ),
+      )!;
+      expect(deux, startsWith(h.planning.relance));
+      expect(
+        deux,
+        endsWith(
+          h.planning.proposeeSansEcheance(quand: quandSeanceReportee(_proposee)),
+        ),
       );
     });
 
@@ -345,6 +361,44 @@ void main() {
         ).titre,
         h.notifications.sansDate,
       );
+    });
+
+    test('l enseignant relance lit son geste, pas celui de la direction', () {
+      expect(
+        contenuNotificationPour(
+          'seance_reportee_sans_date',
+          const <String, dynamic>{'portee': 'classe', 'classe': 'Alif'},
+        ).titre,
+        h.notifications.sansDateEnseignantClasse(classe: 'Alif'),
+      );
+      expect(
+        contenuNotificationPour(
+          'seance_reportee_sans_date',
+          const <String, dynamic>{'portee': 'classe'},
+        ).titre,
+        h.notifications.sansDateEnseignant,
+      );
+    });
+
+    test('aucune langue ne dit que l application fixera la date', () async {
+      for (final (AppLocale langue, String mot) in <(AppLocale, String)>[
+        (AppLocale.fr, "l'application"),
+        (AppLocale.en, 'the app '),
+        (AppLocale.ar, 'التطبيق'),
+      ]) {
+        await LocaleSettings.setLocale(langue);
+        final h18 = t.h18;
+        for (final String phrase in <String>[
+          h18.enseignant.echeance(quand: '-'),
+          h18.enseignant.relance,
+          h18.planning.proposee(quand: '-', echeance: '-'),
+          h18.planning.relance,
+          h18.notifications.sansDate,
+          h18.notifications.sansDateEnseignant,
+        ]) {
+          expect(phrase, isNot(contains(mot)), reason: '$langue');
+        }
+      }
     });
 
     test('le tuteur, hors de la salle, ne lit jamais « restez dans la salle »', () {
