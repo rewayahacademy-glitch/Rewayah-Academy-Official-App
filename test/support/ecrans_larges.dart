@@ -2,6 +2,7 @@
 // elements doivent etre dessines pour cet appareil, pas adaptes ») : deux
 // tablettes, deux ordinateurs, et le telephone, qui ne change pas debout.
 
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,18 @@ const Size ordinateur = Size(1280, 800);
 
 /// Le grand ordinateur.
 const Size grandOrdinateur = Size(1440, 900);
+
+/// Le clavier de [hauteur] monte par pas, comme sur un appareil ; la page a
+/// ensuite le temps de se poser.
+Future<void> ouvrirClavier(WidgetTester tester, double hauteur) async {
+  addTearDown(tester.view.resetViewInsets);
+  for (int image = 1; image <= 48; image++) {
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: hauteur * math.min(image, 8) / 8,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
 
 /// Le plus grand nombre de cartes posees sur une meme rangee.
 int cartesParRangee(Iterable<Rect> places) {

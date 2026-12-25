@@ -1092,6 +1092,49 @@ class _BasculeState extends State<_Bascule> {
     setState(() => _vueForcee = courante);
   }
 
+  /// L'image ou le suivi du champ a commence ; nul a chaque demande.
+  Duration? _debutSuivi;
+
+  /// Vrai quand la fin de l'image montrera le champ.
+  bool _suiviDemande = false;
+
+  /// Le clavier vient de prendre de la hauteur a la page. Flutter montre alors
+  /// une fois le champ ou l'on ecrit ; mais, sur un telephone couche, la page
+  /// change encore de forme aux images suivantes (sa tete se met a defiler, son
+  /// corps recoit ce qui lui manque, la liste revient a sa fin) et le laissait
+  /// sous le clavier. Il se montre donc jusqu'a ce qu'elle soit posee,
+  /// [AppMouvement.plafond] au plus ; ensuite, elle ne bouge plus que sous le
+  /// doigt.
+  void _suivreLeChamp() {
+    _debutSuivi = null;
+    if (_suiviDemande) return;
+    _suiviDemande = true;
+    SchedulerBinding.instance.addPostFrameCallback(_montrerLeChamp);
+  }
+
+  void _montrerLeChamp(Duration image) {
+    _suiviDemande = false;
+    final Duration debut = _debutSuivi ??= image;
+    if (!mounted || image - debut > AppMouvement.plafond) return;
+    final EditableTextState? champ = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    if (champ == null ||
+        champ.context.findAncestorStateOfType<_BasculeState>() != this) {
+      return;
+    }
+    final TextSelection curseur = champ.textEditingValue.selection;
+    if (!curseur.isValid) return;
+    final RenderEditable rendu = champ.renderEditable;
+    // Deja a l'ecran, avec son air : rien ne bouge.
+    rendu.showOnScreen(
+      rect: champ.widget.scrollPadding.inflateRect(
+        rendu.getLocalRectForCaret(curseur.extent),
+      ),
+    );
+    _suiviDemande = true;
+    SchedulerBinding.instance.addPostFrameCallback(_montrerLeChamp);
+  }
+
   /// AD-M4-DEFIL : le defileur d'une page defilante, recree a chaque bascule
   /// avec la position de l'ancien. Le meme decalage garde le meme contenu
   /// sous la tete dans les deux branches : en tete fixe, le haut du corps
@@ -1212,6 +1255,10 @@ class _BasculeState extends State<_Bascule> {
         }
 
         final (BoxConstraints, double) vue = (contraintes, echelle);
+        if (contraintes.maxHeight < _hauteurVue &&
+            View.of(context).viewInsets.bottom > 0) {
+          _suivreLeChamp();
+        }
         _vueCourante = vue;
         _hauteurVue = contraintes.maxHeight;
         final _Mode mesure = _modeMesure(contraintes.maxHeight);

@@ -7,11 +7,13 @@
 // absent une lettre par ligne, « Ecrire un message » sans son texte. Un petit
 // telephone couche avait le meme defaut (228 points a 740).
 
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/espace_travail_adaptatif.dart';
+import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/features/com_annonces/administration_communications_page.dart';
 import 'package:rewayah_academy/features/com_communaute/flux_publications.dart';
 import 'package:rewayah_academy/features/com_communaute/publication_detail.dart';
@@ -156,6 +158,45 @@ void main() {
                 isEmpty,
               );
             }
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+
+      // Ce qu'on ecrit reste au-dessus du clavier (pilote, 25/12/2026) : couche,
+      // la page changeait encore de forme apres l'ouverture du clavier, et le
+      // champ finissait dessous.
+      for (final (Size taille, double clavier) in const <(Size, double)>[
+        (Size(667, 375), 200),
+        (Size(740, 360), 180),
+        (telephoneCouche, 200),
+        (Size(932, 430), 210),
+        (tabletteCouchee, 400),
+      ]) {
+        for (final double echelle in <double>[1, 1.5, 2]) {
+          testWidgets('$taille, texte x $echelle : le champ se voit au-dessus '
+              'du clavier', (WidgetTester tester) async {
+            await monterMessagesPour(
+              tester,
+              role,
+              taille: taille,
+              echelle: echelle,
+            );
+            final Finder champ = find.byKey(FilDiscussion.champKey);
+            await tester.ensureVisible(champ);
+            await tester.pump();
+            await tester.tap(champ);
+            await tester.pump();
+            await ouvrirClavier(tester, clavier);
+
+            final Rect vu = tester.getRect(champ);
+            expect(vu.top, greaterThanOrEqualTo(0));
+            expect(
+              vu.bottom,
+              lessThanOrEqualTo(
+                taille.height - clavier + precisionErrorTolerance,
+              ),
+            );
             expect(tester.takeException(), isNull);
           });
         }
