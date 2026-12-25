@@ -280,7 +280,8 @@ export async function ecrireRemboursements(
       cause: typeof causes.get(x.id) === 'string' ? causes.get(x.id) : null,
     })),
   })
-  if (error && fonctionAbsente(error)) return null
+  // 42501 : la fonction est fermee, apres un retour en arriere de ce lot.
+  if (error && (fonctionAbsente(error) || error.code === '42501')) return null
   if (error) throw new Error(`base illisible : ${error.message ?? error.code ?? '?'}`)
   return String(data)
 }

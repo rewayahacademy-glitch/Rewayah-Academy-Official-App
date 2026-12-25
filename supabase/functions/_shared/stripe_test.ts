@@ -368,6 +368,7 @@ Deno.test('S2c : l avis porte tous les remboursements ; une liste trop courte ne
     { id: 're_1', montant: 300, statut: 'succeeded', demande: d, cause: null },
   ]]])
   assertEquals(await ecrireRemboursements(stripe, base({ data: null, error: { code: 'PGRST202' } }), r), null)
+  assertEquals(await ecrireRemboursements(stripe, base({ data: null, error: { code: '42501' } }), r), null)
   await assertRejects(() => ecrireRemboursements(stripe, base({ data: null, error: { message: 'x' } }), r), Error, 'illisible')
   await assertRejects(() => ecrireRemboursements(stripe, base({ data: 'x', error: null }), { ...r, p_montant: 501 }), Error, 'incomplete')
 })
