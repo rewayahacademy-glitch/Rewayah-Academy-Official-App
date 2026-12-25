@@ -1564,6 +1564,8 @@
   "admin.ficheEleve.paiement.aVerifier.saisieLibre": "PAIEMENT-A-VERIFIER (25/12/2026) : relecture de la PR 1163, ce que dit le dossier apres une cloture, une contestation ou un double possible",
   "admin.ficheEleve.paiement.aVerifier.sansGarantieEleve": "PAIEMENT-A-VERIFIER (25/12/2026) : relecture de la PR 1163, contrat fige du serveur, ce qui se dit apres une verification, une contestation ou un double possible",
   "admin.ficheEleve.paiement.aVerifier.sansGarantieEnfant": "PAIEMENT-A-VERIFIER (25/12/2026) : relecture de la PR 1163, contrat fige du serveur, ce qui se dit apres une verification, une contestation ou un double possible",
+  "admin.ficheEleve.paiement.aVerifier.soldeInchange": "PAIEMENT-A-VERIFIER (25/12/2026) : seconde relecture de la PR 1163, une somme comptee puis contestee sort du solde",
+  "admin.ficheEleve.paiement.aVerifier.sortiDuSolde": "PAIEMENT-A-VERIFIER (25/12/2026) : seconde relecture de la PR 1163, une somme comptee puis contestee sort du solde",
   "admin.ficheEleve.paiement.aVerifier.titre": "PAIEMENT-A-VERIFIER (25/12/2026) : contrat des ecrans, un paiement recu d'une autre somme ne se paie pas une seconde fois",
   "admin.ficheEleve.paiement.aVerifier.traite": "PAIEMENT-A-VERIFIER (25/12/2026) : contrat des ecrans, un paiement recu d'une autre somme ne se paie pas une seconde fois",
   "admin.ficheEleve.paiement.aVerifier.traiteSansReste": "PAIEMENT-A-VERIFIER (25/12/2026) : contrat des ecrans, un paiement recu d'une autre somme ne se paie pas une seconde fois",

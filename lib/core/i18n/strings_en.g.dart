@@ -36058,7 +36058,9 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$en extends Traductions$ad
 	@override String resteEleveAvant({required Object reste, required Object date}) => 'Still to pay for this student: ${reste}, by ${date}.';
 	@override String rouvert({required Object le}) => 'The bank turned down the refund on ${le}.';
 	@override String conteste({required Object le, required Object montant}) => 'The family has been disputing this payment with its bank since ${le} (${montant}).';
-	@override String contestePerdu({required Object le, required Object montant}) => 'Dispute lost on ${le}: the bank took back ${montant}. No balance was changed.';
+	@override String contestePerdu({required Object le, required Object montant}) => 'Dispute lost on ${le}: the bank took back ${montant}.';
+	@override String get soldeInchange => 'No balance was changed.';
+	@override String get sortiDuSolde => 'That money is no longer on the balance.';
 	@override String get compterConteste => 'Until the bank has decided, it can be neither added to the balance nor closed.';
 	@override String get comptePerdu => 'The bank took this money back, so it can no longer be added to the balance.';
 	@override String get compterInconnu => 'The amount received is unknown, so it cannot be added to the balance.';

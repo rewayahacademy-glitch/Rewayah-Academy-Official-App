@@ -403,6 +403,92 @@ void main() {
       );
     });
 
+    test('conteste ou perdu : une somme deja comptee n est plus au solde ; '
+        'jamais comptee, rien n a change', () {
+      Map<String, dynamic> cas(
+        String statut, [
+        Map<String, dynamic> change = const <String, dynamic>{},
+      ]) => <String, dynamic>{
+        'contestation': <String, dynamic>{
+          'statut': statut,
+          'montant_mineur': 4000,
+          'devise': 'USD',
+          'ouvert_le': '2026-12-24T10:00:00Z',
+        },
+        ...change,
+      };
+      const Map<String, dynamic> compte = <String, dynamic>{
+        'clos_le': '2026-12-23T10:00:00Z',
+        'clos_comment': 'compte',
+        'issue': 'compte',
+        'rendu_mineur': 1500,
+        'compte_mineur': 2500,
+        'reste_mineur': 0,
+      };
+      expect(
+        _phrases(cas('ouvert', compte)),
+        allOf(
+          contains(v.sortiDuSolde),
+          contains('Déjà rendu'),
+          isNot(contains('Encore sur le solde')),
+        ),
+      );
+      expect(
+        _phrases(
+          cas('perdu', <String, dynamic>{
+            ...compte,
+            'clos_comment': 'conteste',
+            'issue': 'contestation_perdue',
+          }),
+        ),
+        allOf(contains(v.sortiDuSolde), isNot(contains(v.soldeInchange))),
+      );
+      expect(
+        _phrases(cas('perdu')),
+        allOf(contains(v.soldeInchange), isNot(contains(v.sortiDuSolde))),
+      );
+      // Gagnee : l'argent est revenu.
+      expect(
+        _phrases(cas('gagne', compte)),
+        allOf(contains('Encore sur le solde'), isNot(contains(v.sortiDuSolde))),
+      );
+    });
+
+    test('gagnee sans que l ouverture soit jamais arrivee : le dossier le dit, '
+        'rien ne se bloque', () {
+      final PaiementAVerifierFiche p = _p(const <String, dynamic>{
+        'contestation': <String, dynamic>{
+          'statut': 'gagne',
+          'montant_mineur': 0,
+          'devise': 'USD',
+          'ouvert_le': '2026-12-25T10:00:00Z',
+          'clos_le': '2026-12-25T10:00:00Z',
+        },
+      });
+      expect(
+        phrasesPaiementAVerifier(p),
+        contains(v.contesteGagne(le: '25 décembre 2026')),
+      );
+      expect(p.enVerification, isTrue);
+      expect(p.aCompter, isNotNull);
+    });
+
+    test(
+      'clos avec un motif, puis rendu en entier : le dossier dit le rendu',
+      () {
+        expect(
+          _phrases(const <String, dynamic>{
+            'clos_le': '2026-12-25T10:00:00Z',
+            'clos_comment': 'motif',
+            'clos_motif': 'Vu avec la famille',
+            'rendu_mineur': 4000,
+            'reste_mineur': 0,
+          }),
+          allOf(contains('Déjà rendu'), isNot(contains('ni compté'))),
+        );
+      },
+    );
+
     test('clos avec un motif : la somme n est ni rendue ni comptee', () {
       const Map<String, dynamic> clos = <String, dynamic>{
         'clos_le': '2026-12-25T10:00:00Z',
@@ -1056,8 +1142,22 @@ void main() {
         "'verification'",
         "'aVerifier', x.id",
         "'paiement_peut_etre_compte_deux_fois'",
+        "'paiement_rendu_peut_etre_compte'",
+        "THEN 'contestation'",
+        "AND v.compte_mineur = 0 THEN 'rendu'",
+        "'double_possible_mineur'",
+        "'rouvert_le'",
+        "'enquete_close'",
+        "'gagne'",
       ]) {
         expect(_migrations(), contains(m), reason: m);
+      }
+      // Retires : l'ecran ne les lit plus, le serveur ne les envoie plus.
+      for (final String m in <String>[
+        "'double_mineur'",
+        "'paiement_rendu_et_compte'",
+      ]) {
+        expect(_migrations(), isNot(contains(m)), reason: m);
       }
     });
   });

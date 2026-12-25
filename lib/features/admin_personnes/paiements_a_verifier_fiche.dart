@@ -101,12 +101,18 @@ List<String> phrasesPaiementAVerifier(PaiementAVerifierFiche p) {
           rendu != null &&
           rendu.mineur > 0 &&
           compte != null)
-        v.compteRendu(rendu: _m(rendu), compte: _m(compte)),
+        // Conteste, l'argent compte a quitte le solde : « encore sur le solde »
+        // serait faux.
+        if (!p.conteste)
+          v.compteRendu(rendu: _m(rendu), compte: _m(compte))
+        else if (reste != null)
+          v.traite(rendu: _m(rendu), compte: _m(compte), reste: _m(reste)),
       ..._apresMotif(p, traite: traite),
       ..._situation(p.situation),
     ],
     if (p.essai) v.essai,
     ?_contestation(p.contestation),
+    ?_soldeConteste(p),
     if (p.ouvert) ?_sansCompter(p),
     if (p.doublePossible case final Montant m)
       switch (p.issueLue) {
@@ -122,15 +128,16 @@ List<String> phrasesPaiementAVerifier(PaiementAVerifierFiche p) {
 List<String> _apresMotif(PaiementAVerifierFiche p, {required bool traite}) {
   final v = t.admin.ficheEleve.paiement.aVerifier;
   final Montant? reste = p.reste;
-  if (p.issueLue != 'motif' ||
-      p.contestation?.statut == 'perdu' ||
-      (reste != null && reste.mineur <= 0)) {
+  if (p.issueLue != 'motif' || p.contestation?.statut == 'perdu') {
     return const <String>[];
   }
   return <String>[
     if (traite && p.rendu != null && p.compte != null && reste != null)
       v.traite(rendu: _m(p.rendu!), compte: _m(p.compte!), reste: _m(reste)),
-    reste == null || traite ? v.motifSansReste : v.motifReste(reste: _m(reste)),
+    if (reste == null || reste.mineur > 0)
+      reste == null || traite
+          ? v.motifSansReste
+          : v.motifReste(reste: _m(reste)),
   ];
 }
 
@@ -180,6 +187,16 @@ String? _contestation(ContestationFiche? c) {
     'enquete_close' => v.enqueteClose(le: clos),
     _ => null,
   };
+}
+
+/// Ce que la contestation a fait au solde : une somme deja comptee en sort des
+/// l'ouverture, et n'y revient que si la banque donne raison a l'academie.
+String? _soldeConteste(PaiementAVerifierFiche p) {
+  final v = t.admin.ficheEleve.paiement.aVerifier;
+  final bool perdu = p.contestation?.statut == 'perdu';
+  if (!p.conteste && !perdu) return null;
+  if ((p.compte?.mineur ?? 0) > 0) return v.sortiDuSolde;
+  return perdu && p.compte != null ? v.soldeInchange : null;
 }
 
 /// Les paiements a verifier de l'eleve [eleveId], avec leurs gestes.

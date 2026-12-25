@@ -72224,8 +72224,14 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 	/// fr: 'La famille conteste ce paiement auprès de sa banque depuis le {le} ({montant}).'
 	String conteste({required Object le, required Object montant}) => 'La famille conteste ce paiement auprès de sa banque depuis le ${le} (${montant}).';
 
-	/// fr: 'Contestation perdue le {le} : la banque a repris {montant}. Aucun solde n'a été changé.'
-	String contestePerdu({required Object le, required Object montant}) => 'Contestation perdue le ${le} : la banque a repris ${montant}. Aucun solde n\'a été changé.';
+	/// fr: 'Contestation perdue le {le} : la banque a repris {montant}.'
+	String contestePerdu({required Object le, required Object montant}) => 'Contestation perdue le ${le} : la banque a repris ${montant}.';
+
+	/// fr: 'Aucun solde n'a été changé.'
+	String get soldeInchange => 'Aucun solde n\'a été changé.';
+
+	/// fr: 'Cet argent n'est plus sur le solde.'
+	String get sortiDuSolde => 'Cet argent n\'est plus sur le solde.';
 
 	/// fr: 'Tant que la banque n'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.'
 	String get compterConteste => 'Tant que la banque n\'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.';

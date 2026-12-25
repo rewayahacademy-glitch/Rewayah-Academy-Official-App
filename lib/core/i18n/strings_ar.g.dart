@@ -37485,7 +37485,9 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$ar extends Traductions$ad
 	@override String resteEleveAvant({required Object reste, required Object date}) => 'المستحق على هذا الطالب: ⁨${reste}⁩، وآخر موعد للدفع ⁨${date}⁩.';
 	@override String rouvert({required Object le}) => 'رفض البنك رد المبلغ في ⁨${le}⁩.';
 	@override String conteste({required Object le, required Object montant}) => 'تعترض الأسرة على هذه الدفعة لدى بنكها منذ ⁨${le}⁩ (⁨${montant}⁩).';
-	@override String contestePerdu({required Object le, required Object montant}) => 'خسرنا الاعتراض في ⁨${le}⁩: استعاد البنك ⁨${montant}⁩. لم يتغير أي رصيد.';
+	@override String contestePerdu({required Object le, required Object montant}) => 'خسرنا الاعتراض في ⁨${le}⁩: استعاد البنك ⁨${montant}⁩.';
+	@override String get soldeInchange => 'لم يتغير أي رصيد.';
+	@override String get sortiDuSolde => 'لم يعد هذا المال في الرصيد.';
 	@override String get compterConteste => 'ما دام البنك لم يحسم الاعتراض، لا تُضاف هذه الدفعة إلى الرصيد ولا يُغلق ملفها.';
 	@override String get comptePerdu => 'استعاد البنك هذا المال، فلا يُضاف إلى الرصيد.';
 	@override String get compterInconnu => 'المبلغ الذي وصل غير معروف، فلا يُضاف إلى الرصيد.';
