@@ -23699,6 +23699,43 @@
       "nonRetourNom": "{enseignant} did not come back on the announced date: class {classe} is to be given to another teacher."
     }
   },
+  "cahierEleve": {
+    "titre": "Class notebook",
+    "etats": {
+      "confirme": "Confirmed",
+      "aConfirmer": "To confirm"
+    },
+    "derniereFois": "Last time: stopped at {ou}.",
+    "tire": "The one to listen to today, on a passage already studied.",
+    "choisirPassage": "Choose the passage",
+    "ajouterPassage": "Add another passage",
+    "suiteLecon": "More of the lesson",
+    "revision": "Revision",
+    "revisionDe": "Revision: {quoi}",
+    "retirer": "Remove",
+    "remarques": {
+      "lecture": "Reading",
+      "prononciation": "Pronunciation",
+      "memorisation": "Memorization"
+    },
+    "quoiRenforcer": "What needs work? The student and the family will read it.",
+    "aRenforcerQuoi": "Needs reinforcing: {quoi}",
+    "pourTous": "Same passage for the whole class",
+    "pourTousSauf": "Copied. Already confirmed, unchanged: {prenoms}.",
+    "confirmerPuis": "Confirm, then {prenom}",
+    "confirmerRelire": "Confirm and review",
+    "relire": "Review everything",
+    "manqueReponse": "Choose an answer for {prenom}.",
+    "enPartie": "Came late or left early: add a card if you listened to them.",
+    "ajouterCarte": "Add a card for {prenom}",
+    "absentRecoit": "Absent. The class lesson is waiting, to catch up on.",
+    "enPartieRecoit": "Present for part of the class. The class lesson is waiting, to catch up on.",
+    "presenceInconnue": "Attendance not known yet.",
+    "sansPassage": "No passage noted",
+    "envoyer": "Send the notebook",
+    "paieAttend": "As long as this notebook is missing, the month's pay waits.",
+    "document": "Document"
+  },
   "pointSeance": {
     "voirLecteur": "See the end-of-session check of class {classe}",
     "voir": "See the end-of-session check",

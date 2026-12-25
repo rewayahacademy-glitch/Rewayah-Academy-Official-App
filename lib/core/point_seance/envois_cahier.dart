@@ -24,6 +24,7 @@ import '../theme/app_delais.dart';
 import 'brouillon_point.dart';
 import 'coffre_cahiers.dart';
 import 'lectures_cahier.dart';
+import 'passage_cahier.dart';
 import 'port_point_seance.dart';
 
 /// Un cahier confirme, garde jusqu'a ce que le serveur l'ait recu.
@@ -38,7 +39,19 @@ class EnvoiCahier {
     this.note,
     this.page,
     this.incertain = false,
+    this.passages = const <String, List<PassageCahier>>{},
+    this.remarques = const <String, Set<RemarquePoint>>{},
+    this.ajoutes = const <String>{},
   });
+
+  /// Les passages, par eleve.
+  final Map<String, List<PassageCahier>> passages;
+
+  /// Ce qui est a renforcer, par eleve.
+  final Map<String, Set<RemarquePoint>> remarques;
+
+  /// Les presents en partie dont la carte est dans l'envoi.
+  final Set<String> ajoutes;
 
   /// Tire une fois, a la confirmation ; le meme a chaque essai.
   final String id;
@@ -79,6 +92,12 @@ class EnvoiCahier {
       },
       note: json['note'] as String?,
       page: (json['page'] as num?)?.toInt(),
+      passages: passagesParEleve(json['passages']),
+      remarques: remarquesParEleve(json['remarques']),
+      ajoutes: <String>{
+        if (json['ajoutes'] case final List<Object?> noms)
+          for (final Object? n in noms) '$n',
+      },
     );
   }
 
@@ -93,6 +112,9 @@ class EnvoiCahier {
     },
     'note': ?note,
     'page': ?page,
+    'passages': passagesEnJson(passages),
+    'remarques': remarquesEnJson(remarques),
+    'ajoutes': <String>[...ajoutes],
   };
 
   /// Ce que l'enseignant retrouve en rouvrant la page avant le depart.
@@ -101,6 +123,10 @@ class EnvoiCahier {
     reponses: reponses,
     note: note ?? '',
     page: page == null ? '' : '$page',
+    passages: passages,
+    remarques: remarques,
+    ajoutes: ajoutes,
+    confirmes: <String>{...reponses.keys},
   );
 }
 
@@ -182,6 +208,11 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
     required bool correction,
     String? note,
     int? page,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
+    Set<String> ajoutes = const <String>{},
   }) async {
     await pret;
     // Un essai precedent encore en vol se termine d'abord.
@@ -198,6 +229,9 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       reponses: Map<String, ReponsePoint>.of(reponses),
       note: note,
       page: page,
+      passages: passages,
+      remarques: remarques,
+      ajoutes: ajoutes,
       incertain: avant != null,
     );
     await _poser(<String, EnvoiCahier>{...state, seanceId: envoi});
@@ -222,6 +256,8 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
           pageArret: envoi.page,
           envoiId: envoi.id,
           correction: correction,
+          passages: envoi.passages,
+          remarques: envoi.remarques,
         )
         .timeout(AppDelais.envoiMax);
     try {

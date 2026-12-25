@@ -23687,6 +23687,43 @@
       "nonRetourNom": "{enseignant} n'est pas revenu à la date annoncée\u00a0: la Classe {classe} est à confier à un autre enseignant."
     }
   },
+  "cahierEleve": {
+    "titre": "Cahier de la séance",
+    "etats": {
+      "confirme": "Confirmé",
+      "aConfirmer": "À confirmer"
+    },
+    "derniereFois": "La dernière fois : arrêt à {ou}.",
+    "tire": "Il fallait l'écouter aujourd'hui sur un passage déjà vu.",
+    "choisirPassage": "Choisir le passage",
+    "ajouterPassage": "Ajouter un autre passage",
+    "suiteLecon": "Suite de la leçon",
+    "revision": "Révision",
+    "revisionDe": "Révision : {quoi}",
+    "retirer": "Retirer",
+    "remarques": {
+      "lecture": "Lecture",
+      "prononciation": "Prononciation",
+      "memorisation": "Mémorisation"
+    },
+    "quoiRenforcer": "Quoi renforcer ? L'élève et sa famille le liront.",
+    "aRenforcerQuoi": "À renforcer : {quoi}",
+    "pourTous": "Même passage pour toute la classe",
+    "pourTousSauf": "Copié. Déjà confirmé, garde le sien : {prenoms}.",
+    "confirmerPuis": "Confirmer, puis {prenom}",
+    "confirmerRelire": "Confirmer et relire",
+    "relire": "Tout relire",
+    "manqueReponse": "Choisissez une réponse pour {prenom}.",
+    "enPartie": "Arrivé tard ou parti tôt : ajoutez sa carte si vous l'avez écouté.",
+    "ajouterCarte": "Ajouter la carte de {prenom}",
+    "absentRecoit": "Absent. La leçon de la classe l'attend, à rattraper.",
+    "enPartieRecoit": "Présent en partie. La leçon de la classe l'attend, à rattraper.",
+    "presenceInconnue": "Présence pas encore connue.",
+    "sansPassage": "Aucun passage noté",
+    "envoyer": "Envoyer le cahier",
+    "paieAttend": "Tant que ce cahier manque, la paie du mois attend.",
+    "document": "Document"
+  },
   "pointSeance": {
     "voirLecteur": "Voir le point de fin de séance de la classe {classe}",
     "voir": "Voir le point de fin de séance",

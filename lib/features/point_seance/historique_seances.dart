@@ -26,7 +26,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
-import 'point_seance_page.dart' show libelleReponsePoint;
 
 /// Le bloc « Historique des seances » de [eleveId], ou rien : sans port, pendant
 /// la lecture, ou quand le serveur ne l'ouvre pas a la personne connectee.

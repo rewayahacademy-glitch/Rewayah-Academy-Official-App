@@ -1,0 +1,986 @@
+// Le cahier de la seance, une carte par eleve (directeur, 25/12/2026, maquette
+// validee) : ou il a commence, ou il s'est arrete, « A suivi » ou « A
+// renforcer ». Tout est deja rempli d'apres la seance ; quand c'est juste, un
+// toucher par eleve suffit. Puis on relit, et on envoie. Chaque geste est garde
+// tout de suite sur l'appareil.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/fraicheur/avis_ephemere.dart'
+    show AvisEphemereControleur, avisEphemereProvider;
+import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/livre_classe.dart';
+import '../../core/passage/passage.dart';
+import '../../core/passage/suite_reperes.dart';
+import '../../core/point_seance/brouillon_point.dart';
+import '../../core/point_seance/envois_cahier.dart';
+import '../../core/point_seance/passage_cahier.dart';
+import '../../core/point_seance/phrase_point_envoye.dart';
+import '../../core/point_seance/port_point_seance.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
+import '../../core/tc_coran/moteur_mushaf.dart';
+import '../../core/tc_coran/page_mushaf_vm.dart';
+import '../../core/tc_coran/port_layout_mushaf.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, heureChezMoi;
+import '../../core/theme/app_mouvement.dart';
+import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/avatar_tile.dart';
+import '../../core/widgets/bandeau_attention.dart';
+import '../../core/widgets/controle_segmente.dart';
+import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/groupe_reglages.dart';
+import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/local_feedback.dart';
+import '../../core/widgets/section_header.dart';
+import '../../core/widgets/selecteur_profils.dart';
+import '../../core/widgets/status_pill.dart' show TonEtat;
+import '../../core/widgets/zone_saisie.dart';
+import '../livres_classe/libelles_livre_classe.dart';
+import '../passage/mots_du_passage.dart';
+import '../passage/passage_coran.dart';
+
+/// Le libelle d'une reponse.
+String libelleReponsePoint(ReponsePoint r) => switch (r) {
+  ReponsePoint.aSuivi => t.pointSeance.aSuivi,
+  ReponsePoint.aRenforcer => t.pointSeance.aRenforcer,
+  ReponsePoint.acquis => t.pointSeance.acquis,
+  ReponsePoint.pasEcoute => t.pointSeance.pasEcoute,
+};
+
+/// Le libelle d'une remarque, lue par l'eleve et sa famille.
+String libelleRemarquePoint(RemarquePoint r) => switch (r) {
+  RemarquePoint.lecture => t.cahierEleve.remarques.lecture,
+  RemarquePoint.prononciation => t.cahierEleve.remarques.prononciation,
+  RemarquePoint.memorisation => t.cahierEleve.remarques.memorisation,
+};
+
+/// « A renforcer : lecture, prononciation. »
+String phraseReponsePoint(ReponsePoint r, Set<RemarquePoint> remarques) =>
+    r != ReponsePoint.aRenforcer || remarques.isEmpty
+    ? libelleReponsePoint(r)
+    : t.cahierEleve.aRenforcerQuoi(
+        quoi: remarques.map(libelleRemarquePoint).join(', ').toLowerCase(),
+      );
+
+/// Vrai quand [passage] se marque et se lit sur la page du Coran.
+bool passageDuCoran(Passage passage) => supportDuCoran(passage.support);
+
+/// Le Coran, et le juz 'Amma en grands mots, qui a les memes reperes.
+bool supportDuCoran(String support) =>
+    support == supportCoran ||
+    LivreClasse.deRessource(support) == LivreClasse.coran;
+
+/// Le cahier de [point].
+class CartesCahier extends ConsumerStatefulWidget {
+  /// Cree le cahier.
+  const CartesCahier({
+    required this.point,
+    required this.onRelire,
+    required this.onFermer,
+    super.key,
+  });
+
+  /// Le cahier, tel que le serveur le rend.
+  final PointSeance point;
+
+  /// Relit le cahier au serveur.
+  final VoidCallback onRelire;
+
+  /// Le cahier est parti : la page se ferme.
+  final VoidCallback onFermer;
+
+  /// Les cles des essais.
+  static const Key cleConfirmer = ValueKey<String>('cahier-confirmer');
+
+  /// Voir [cleConfirmer].
+  static const Key cleEnvoyer = ValueKey<String>('cahier-envoyer');
+
+  /// Voir [cleConfirmer].
+  static const Key clePourTous = ValueKey<String>('cahier-pour-tous');
+
+  /// La carte de l'eleve [id].
+  static Key cleCarte(String id) => ValueKey<String>('cahier-carte-$id');
+
+  @override
+  ConsumerState<CartesCahier> createState() => _EtatCartes();
+}
+
+class _EtatCartes extends ConsumerState<CartesCahier> {
+  final Map<String, ReponsePoint> _reponses = <String, ReponsePoint>{};
+  final Map<String, List<PassageCahier>> _passages =
+      <String, List<PassageCahier>>{};
+  final Map<String, Set<RemarquePoint>> _remarques =
+      <String, Set<RemarquePoint>>{};
+  final Set<String> _confirmes = <String>{};
+  final Set<String> _ajoutes = <String>{};
+
+  /// La carte ouverte ; `null` : on relit tout.
+  String? _ici;
+
+  /// Le sens du dernier passage d'une carte a l'autre.
+  bool _avance = true;
+
+  late final TextEditingController _note;
+  bool _envoi = false;
+  String? _echec;
+
+  PointSeance get _point => widget.point;
+  bool get _modifiable => _point.peutEnvoyer;
+
+  /// Les eleves qui ont une carte : les presents, puis ceux qu'on a ajoutes.
+  List<ElevePoint> get _eleves => <ElevePoint>[
+    ..._point.eleves,
+    for (final ElevePoint e in _point.aAjouter)
+      if (_ajoutes.contains(e.eleveId)) e,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final BrouillonPoint? garde =
+        ref.read(brouillonsPointProvider)[_point.seanceId] ??
+        ref.read(envoisCahierProvider)[_point.seanceId]?.versBrouillon();
+    final bool repris =
+        garde != null && garde.correction == _point.envoye && _modifiable;
+    if (repris) {
+      _reponses.addAll(garde.reponses);
+      _passages.addAll(garde.passages);
+      _remarques.addAll(garde.remarques);
+      _confirmes.addAll(garde.confirmes);
+      _ajoutes.addAll(garde.ajoutes);
+    }
+    _note = TextEditingController(
+      text: (repris ? garde.note : null) ?? _point.note ?? '',
+    )..addListener(_garder);
+    // Un cahier envoye s'ouvre sur la relecture ; sinon la ou l'on etait.
+    final List<ElevePoint> eleves = _eleves;
+    _ici = _point.envoye || !_modifiable || eleves.isEmpty
+        ? null
+        : repris && _confirmes.length >= eleves.length
+        ? null
+        : eleves
+              .firstWhere(
+                (ElevePoint e) => e.eleveId == (repris ? garde.ici : null),
+                orElse: () => eleves.first,
+              )
+              .eleveId;
+  }
+
+  @override
+  void didUpdateWidget(CartesCahier ancien) {
+    super.didUpdateWidget(ancien);
+    if (identical(ancien.point, widget.point)) return;
+    // La carte d'un eleve qui n'est plus au cahier ne reste pas ouverte.
+    final List<ElevePoint> eleves = _eleves;
+    if (_ici != null && !eleves.any((ElevePoint e) => e.eleveId == _ici)) {
+      _ici = eleves.isEmpty ? null : eleves.first.eleveId;
+    }
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  // --- Ce qui se montre et s'envoie : ce que la personne a touche, sinon ce
+  // que le serveur a, sinon ce qu'il propose.
+
+  Map<String, ReponsePoint> get _toutesReponses => <String, ReponsePoint>{
+    ...fusionnerReponses(_point, _reponses),
+    for (final ElevePoint e in _point.aAjouter)
+      if (_ajoutes.contains(e.eleveId))
+        e.eleveId: _reponses[e.eleveId] ?? ReponsePoint.aSuivi,
+  };
+
+  List<PassageCahier> _passagesDe(ElevePoint e) =>
+      _passages[e.eleveId] ??
+      (_point.envoye || e.passages.isNotEmpty
+          ? e.passages
+          : <PassageCahier>[
+              if (e.propose?.passage case final Passage p) PassageCahier(p),
+            ]);
+
+  Set<RemarquePoint> _remarquesDe(ElevePoint e) =>
+      _toutesReponses[e.eleveId] == ReponsePoint.aRenforcer
+      ? _remarques[e.eleveId] ?? e.remarques
+      : const <RemarquePoint>{};
+
+  static List<PassageCahier> _complets(List<PassageCahier> passages) =>
+      <PassageCahier>[
+        for (final PassageCahier p in passages)
+          if (p.passage.complet) p,
+      ];
+
+  void _garder() {
+    if (!_modifiable) return;
+    ref
+        .read(brouillonsPointProvider.notifier)
+        .garder(
+          _point.seanceId,
+          BrouillonPoint(
+            correction: _point.envoye,
+            reponses: Map<String, ReponsePoint>.of(_reponses),
+            note: _note.text == (_point.note ?? '') ? null : _note.text,
+            passages: Map<String, List<PassageCahier>>.of(_passages),
+            remarques: Map<String, Set<RemarquePoint>>.of(_remarques),
+            confirmes: Set<String>.of(_confirmes),
+            ajoutes: Set<String>.of(_ajoutes),
+            ici: _ici,
+          ),
+        );
+  }
+
+  void _changer(VoidCallback geste) {
+    setState(() {
+      _echec = null;
+      geste();
+    });
+    _garder();
+  }
+
+  void _poserPassages(String eleve, List<PassageCahier> passages) =>
+      _changer(() {
+        _passages[eleve] = passages;
+        _confirmes.remove(eleve);
+      });
+
+  void _repondre(String eleve, ReponsePoint reponse) =>
+      _changer(() => _reponses[eleve] = reponse);
+
+  void _remarquer(ElevePoint e, RemarquePoint r) => _changer(() {
+    final Set<RemarquePoint> suite = Set<RemarquePoint>.of(_remarquesDe(e));
+    suite.contains(r) ? suite.remove(r) : suite.add(r);
+    _remarques[e.eleveId] = <RemarquePoint>{
+      for (final RemarquePoint x in RemarquePoint.values)
+        if (suite.contains(x)) x,
+    };
+  });
+
+  int get _rang => _eleves.indexWhere((ElevePoint e) => e.eleveId == _ici);
+
+  void _aller(int rang) {
+    final List<ElevePoint> eleves = _eleves;
+    if (rang < 0 || rang > eleves.length) return;
+    _changer(() {
+      _avance = _ici == null ? false : rang > _rang;
+      _ici = rang == eleves.length ? null : eleves[rang].eleveId;
+    });
+  }
+
+  void _confirmer() {
+    final String? ici = _ici;
+    if (ici == null) return;
+    final int rang = _rang;
+    _changer(() {
+      _confirmes.add(ici);
+      // La carte suivante qui n'est pas confirmee, puis la relecture.
+      final List<ElevePoint> eleves = _eleves;
+      final int suivant = eleves.indexWhere(
+        (ElevePoint e) => !_confirmes.contains(e.eleveId),
+        rang + 1,
+      );
+      _avance = true;
+      _ici = suivant < 0 ? null : eleves[suivant].eleveId;
+    });
+  }
+
+  /// Le passage de [modele] pour toute la classe : jamais la reponse, et un
+  /// eleve deja confirme garde le sien ; l'avis le dit.
+  void _pourTous(ElevePoint modele) {
+    final List<PassageCahier> passages = _passagesDe(modele);
+    final List<String> gardent = <String>[];
+    _changer(() {
+      _confirmes.add(modele.eleveId);
+      for (final ElevePoint e in _eleves) {
+        if (e.eleveId == modele.eleveId) continue;
+        if (_confirmes.contains(e.eleveId)) {
+          gardent.add(e.prenom);
+          continue;
+        }
+        _passages[e.eleveId] = passages;
+        if (_toutesReponses[e.eleveId] != null) _confirmes.add(e.eleveId);
+      }
+      _avance = true;
+      final int reste = _eleves.indexWhere(
+        (ElevePoint e) => !_confirmes.contains(e.eleveId),
+      );
+      _ici = reste < 0 ? null : _eleves[reste].eleveId;
+    });
+    if (gardent.isNotEmpty) {
+      ref
+          .read(avisEphemereProvider.notifier)
+          .dire(t.cahierEleve.pourTousSauf(prenoms: gardent.join(', ')));
+    }
+  }
+
+  void _ajouterEleve(ElevePoint e) => _changer(() {
+    _ajoutes.add(e.eleveId);
+    _avance = true;
+    _ici = e.eleveId;
+  });
+
+  String _phraseRefus(RefusPoint refus) => switch (refus) {
+    RefusPoint.eleveTireSansReponse => t.cahierEleve.manqueReponse(
+      prenom: _sansReponse?.prenom ?? '',
+    ),
+    RefusPoint.delaiDepasse => t.pointSeance.refusDelai,
+    RefusPoint.seanceNonTenue => t.pointSeance.nonTenue,
+    RefusPoint.presentsChanges => t.pointSeance.refusPresents,
+    RefusPoint.aucunPresent => t.pointSeance.aucunPresent,
+    RefusPoint.pageHorsCoran => t.pointSeance.refusAutre,
+    RefusPoint.refuse => t.pointSeance.refusAcces,
+    RefusPoint.dejaEnvoye => t.pointSeance.refusDejaEnvoye,
+    RefusPoint.autre => t.pointSeance.refusAutre,
+    RefusPoint.reseau => t.pointSeance.refusReseau,
+  };
+
+  /// Le premier eleve sans reponse : celui qu'il fallait ecouter.
+  ElevePoint? get _sansReponse {
+    final Map<String, ReponsePoint> reponses = _toutesReponses;
+    for (final ElevePoint e in _eleves) {
+      if (reponses[e.eleveId] == null) return e;
+    }
+    return null;
+  }
+
+  Future<void> _envoyer() async {
+    if (_envoi || ref.read(portPointSeanceProvider) == null) return;
+    // Lu avant l'attente : le cahier recu ne doit plus etre reclame, meme si la
+    // personne a deja quitte la page.
+    final ProviderContainer portee = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final String seanceId = _point.seanceId;
+    final bool correction = _point.envoye;
+    final String note = _note.text.trim();
+    final Map<String, List<PassageCahier>> passages =
+        <String, List<PassageCahier>>{
+          for (final ElevePoint e in _eleves)
+            e.eleveId: _complets(_passagesDe(e)),
+        };
+    setState(() {
+      _envoi = true;
+      _echec = null;
+    });
+    try {
+      final SortEnvoi sort = await portee
+          .read(envoisCahierProvider.notifier)
+          .confirmer(
+            seanceId,
+            reponses: _toutesReponses,
+            correction: correction,
+            note: note.isEmpty ? null : note,
+            // Sans aucun passage, la page que la salle a notee reste.
+            page:
+                passages.values.every((List<PassageCahier> p) => p.isEmpty) &&
+                    _point.eleves.every((ElevePoint e) => e.passages.isEmpty)
+                ? _point.pageArret
+                : null,
+            passages: passages,
+            remarques: <String, Set<RemarquePoint>>{
+              for (final ElevePoint e in _eleves) e.eleveId: _remarquesDe(e),
+            },
+            ajoutes: Set<String>.of(_ajoutes),
+          );
+      portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
+      portee.invalidate(pointSeanceProvider(seanceId));
+      relireApresPoint(portee.invalidate);
+      final AvisEphemereControleur avis = portee.read(
+        avisEphemereProvider.notifier,
+      );
+      avis.reussite(switch (sort) {
+        EnvoiGarde() => t.pointSeance.enRoute,
+        EnvoiRecu() when correction => t.pointSeance.corrige,
+        EnvoiRecu(:final PointSeance? point) => phrasePointEnvoye(
+          point?.envoyeLe,
+          maintenant: DateTime.now(),
+        ),
+      });
+      // La page se ferme, sauf si la personne est deja ailleurs.
+      if (mounted &&
+          cheminAffiche(GoRouter.of(context)) ==
+              Routes.pointSeancePour(seanceId)) {
+        widget.onFermer();
+      }
+    } on EchecPointSeance catch (e) {
+      // Un autre appareil l'a envoye : ce qui est ecrit la-bas fait foi.
+      if (e.refus == RefusPoint.dejaEnvoye) {
+        portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
+        portee
+            .read(avisEphemereProvider.notifier)
+            .echec(t.pointSeance.refusDejaEnvoye);
+        portee.invalidate(pointSeanceProvider(seanceId));
+        relireApresPoint(portee.invalidate);
+      }
+      if (!mounted) return;
+      setState(() => _echec = _phraseRefus(e.refus));
+      if (e.refus == RefusPoint.presentsChanges ||
+          e.refus == RefusPoint.delaiDepasse) {
+        widget.onRelire();
+      }
+    } on Object {
+      if (mounted) setState(() => _echec = t.pointSeance.refusReseau);
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool enRoute = ref.watch(
+      envoisCahierProvider.select(
+        (Map<String, EnvoiCahier> e) => e.containsKey(_point.seanceId),
+      ),
+    );
+    final int rang = _rang;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (enRoute && !_envoi) ...<Widget>[
+          BandeauAttention(
+            key: const ValueKey<String>('point-seance-en-route'),
+            ton: TonEtat.avertissement,
+            titre: t.enseignant.cahier.enFileTitre,
+            message: t.pointSeance.enRoute,
+          ),
+          Ecart.vXl,
+        ],
+        if (_modifiable) ...<Widget>[
+          SelecteurProfils(
+            profils: <ProfilSelectionnable>[
+              for (final ElevePoint e in _eleves)
+                ProfilSelectionnable(
+                  id: e.eleveId,
+                  prenom: e.prenom,
+                  etat: _confirmes.contains(e.eleveId) || _point.envoye
+                      ? t.cahierEleve.etats.confirme
+                      : t.cahierEleve.etats.aConfirmer,
+                  point: _confirmes.contains(e.eleveId) || _point.envoye
+                      ? PointStatut.succes
+                      : PointStatut.neutre,
+                ),
+            ],
+            selectionId: _ici,
+            onSelection: (String id) =>
+                _aller(_eleves.indexWhere((ElevePoint e) => e.eleveId == id)),
+          ),
+          Ecart.vLg,
+        ],
+        // Une carte a la fois ; un glissement du doigt passe a la suivante. La
+        // page seule defile.
+        GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: rang < 0
+              ? null
+              : (DragEndDetails d) {
+                  final double v = d.primaryVelocity ?? 0;
+                  if (v.abs() < AppMouvement.elanRangement) return;
+                  final bool versLaFin =
+                      (v < 0) ==
+                      (Directionality.of(context) == TextDirection.ltr);
+                  _aller(versLaFin ? rang + 1 : rang - 1);
+                },
+          child: AnimatedSwitcher(
+            duration: AppMouvement.duree(context, AppMouvement.fonduEntree),
+            layoutBuilder: (Widget? present, List<Widget> partants) => Stack(
+              alignment: AlignmentDirectional.topStart,
+              children: <Widget>[?present],
+            ),
+            transitionBuilder: (Widget enfant, Animation<double> a) =>
+                FadeTransition(
+                  opacity: a,
+                  child: AppMouvement.mouvementReduit(context)
+                      ? enfant
+                      : SlideTransition(
+                          position: Tween<Offset>(
+                            begin: Offset(_avance ? 0.12 : -0.12, 0),
+                            end: Offset.zero,
+                          ).animate(a),
+                          textDirection: Directionality.of(context),
+                          child: enfant,
+                        ),
+                ),
+            child: rang < 0
+                ? KeyedSubtree(
+                    key: const ValueKey<String>('cahier-relecture'),
+                    child: _relecture(context),
+                  )
+                : KeyedSubtree(
+                    key: CartesCahier.cleCarte(_ici!),
+                    child: _carte(context, _eleves[rang], rang),
+                  ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _carte(BuildContext context, ElevePoint e, int rang) {
+    final List<ElevePoint> eleves = _eleves;
+    final List<PassageCahier> passages = _passagesDe(e);
+    final ReponsePoint? reponse = _toutesReponses[e.eleveId];
+    final int suivant = eleves.indexWhere(
+      (ElevePoint x) => !_confirmes.contains(x.eleveId),
+      rang + 1,
+    );
+    final List<ElevePoint> partiels = <ElevePoint>[
+      for (final ElevePoint x in _point.aAjouter)
+        if (!_ajoutes.contains(x.eleveId)) x,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        _CarteEleve(
+          eleve: e,
+          passages: passages,
+          pageMontree: _point.pageArret,
+          reponse: reponse,
+          remarques: _remarquesDe(e),
+          onPassages: (List<PassageCahier> p) => _poserPassages(e.eleveId, p),
+          onReponse: (ReponsePoint r) => _repondre(e.eleveId, r),
+          onRemarque: (RemarquePoint r) => _remarquer(e, r),
+          onPourTous:
+              eleves.length > 1 &&
+                  !_point.envoye &&
+                  _complets(passages).isNotEmpty
+              ? () => _pourTous(e)
+              : null,
+        ),
+        Ecart.vLg,
+        if (reponse == null)
+          Text(
+            t.cahierEleve.manqueReponse(prenom: e.prenom),
+            key: const ValueKey<String>('point-seance-manque-tire'),
+            style: Theme.of(context).textTheme.bodyLarge,
+          )
+        else
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ActionPrincipale(
+              key: CartesCahier.cleConfirmer,
+              libelle: suivant < 0
+                  ? t.cahierEleve.confirmerRelire
+                  : t.cahierEleve.confirmerPuis(prenom: eleves[suivant].prenom),
+              onPress: _confirmer,
+            ),
+          ),
+        if (partiels.isNotEmpty) ...<Widget>[
+          Ecart.vXl,
+          Text(
+            t.cahierEleve.enPartie,
+            style: AppPalette.of(context).inkMuted
+                .applyTo(Theme.of(context).textTheme.bodyMedium!),
+          ),
+          for (final ElevePoint x in partiels)
+            LienFleche(
+              key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
+              libelle: t.cahierEleve.ajouterCarte(prenom: x.prenom),
+              alignerEnDebut: true,
+              onPress: () => _ajouterEleve(x),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _relecture(BuildContext context) {
+    final DateTime? jusqua = _point.modifiableJusqua;
+    final Map<String, ReponsePoint> reponses = _toutesReponses;
+    final ElevePoint? sansReponse = _sansReponse;
+    final TextStyle doux = AppPalette.of(context).inkMuted
+        .applyTo(Theme.of(context).textTheme.bodyMedium!);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (_point.envoye) ...<Widget>[
+          BandeauAttention(
+            key: const ValueKey<String>('point-seance-envoye'),
+            ton: TonEtat.succes,
+            titre: phrasePointEnvoye(
+              _point.envoyeLe,
+              maintenant: DateTime.now(),
+            ),
+            message: _modifiable && jusqua != null
+                ? t.pointSeance.envoyeCorrigible(
+                    numero: '${chezMoi(jusqua).day}',
+                    mois: t.commun.dates.mois[chezMoi(jusqua).month - 1],
+                    heure: heureChezMoi(jusqua),
+                  )
+                : t.pointSeance.envoyeFige,
+          ),
+          Ecart.vXl,
+        ] else if (!_modifiable) ...<Widget>[
+          Text(
+            t.pointSeance.pasEncoreEnvoye,
+            key: const ValueKey<String>('point-seance-pas-envoye'),
+          ),
+          Ecart.vXl,
+        ],
+        SectionHeader(titre: t.cahierEleve.relire),
+        GroupeReglages(
+          lignes: <LigneRubrique>[
+            for (final ElevePoint e in _eleves)
+              LigneRubrique(
+                cle: ValueKey<String>('cahier-ligne-${e.eleveId}'),
+                meneur: AvatarTile(prenom: e.prenom),
+                libelle: e.prenom,
+                legende: _resume(e, reponses[e.eleveId]),
+                onPress: _modifiable
+                    ? () => _aller(
+                        _eleves.indexWhere(
+                          (ElevePoint x) => x.eleveId == e.eleveId,
+                        ),
+                      )
+                    : null,
+              ),
+            for (final EleveHorsPoint h in _point.horsPoint)
+              if (!_eleves.any((ElevePoint e) => e.eleveId == h.eleveId))
+                LigneRubrique(
+                  meneur: AvatarTile(prenom: h.prenom),
+                  libelle: h.prenom,
+                  legende: switch (h.presence) {
+                    PresencePoint.absente ||
+                    PresencePoint.excusee => t.cahierEleve.absentRecoit,
+                    PresencePoint.partielle => t.cahierEleve.enPartieRecoit,
+                    _ => t.cahierEleve.presenceInconnue,
+                  },
+                ),
+          ],
+        ),
+        if (_modifiable) ...<Widget>[
+          Ecart.vXl,
+          ZoneSaisie(
+            controleur: _note,
+            cleChamp: const ValueKey<String>('point-seance-note'),
+            libelle: t.pointSeance.noteLibelle,
+            aide: t.pointSeance.noteAide,
+            minLignes: 2,
+            maxLignes: 4,
+          ),
+          LocalFeedback(
+            message: _echec,
+            nature: NatureAvis.echec,
+            persistant: true,
+          ),
+          Ecart.vLg,
+          if (sansReponse != null)
+            LienFleche(
+              key: const ValueKey<String>('point-seance-manque-tire'),
+              libelle: t.cahierEleve.manqueReponse(prenom: sansReponse.prenom),
+              alignerEnDebut: true,
+              onPress: () => _aller(_eleves.indexOf(sansReponse)),
+            )
+          else
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ActionPrincipale(
+                key: CartesCahier.cleEnvoyer,
+                libelle: _point.envoye
+                    ? t.pointSeance.corriger
+                    : t.cahierEleve.envoyer,
+                enCours: _envoi,
+                onPress: _envoyer,
+              ),
+            ),
+          if (!_point.envoye) ...<Widget>[
+            Ecart.vMd,
+            // Guide de l'enseignant, partie 5 (P7) : dit avant l'envoi.
+            Text(t.cahierEleve.paieAttend, style: doux),
+          ],
+        ] else if ((_point.note ?? '').isNotEmpty) ...<Widget>[
+          Ecart.vLg,
+          Text(t.historiqueSeances.noteDe(note: _point.note!)),
+        ],
+      ],
+    );
+  }
+
+  /// « Sourate An-Naba', versets 6 a 16. A suivi. »
+  String _resume(ElevePoint e, ReponsePoint? reponse) => <String>[
+    for (final PassageCahier p in _complets(_passagesDe(e)))
+      p.revision
+          ? t.cahierEleve.revisionDe(quoi: p.passage.enMots)
+          : p.passage.enMots,
+    if (_complets(_passagesDe(e)).isEmpty) t.cahierEleve.sansPassage,
+    if (reponse != null) phraseReponsePoint(reponse, _remarquesDe(e)),
+  ].join('\n');
+}
+
+/// La carte d'un eleve.
+class _CarteEleve extends ConsumerWidget {
+  const _CarteEleve({
+    required this.eleve,
+    required this.passages,
+    required this.pageMontree,
+    required this.reponse,
+    required this.remarques,
+    required this.onPassages,
+    required this.onReponse,
+    required this.onRemarque,
+    required this.onPourTous,
+  });
+
+  final ElevePoint eleve;
+  final List<PassageCahier> passages;
+
+  /// La page du Coran que la salle a notee, ou `null`.
+  final int? pageMontree;
+  final ReponsePoint? reponse;
+  final Set<RemarquePoint> remarques;
+  final ValueChanged<List<PassageCahier>> onPassages;
+  final ValueChanged<ReponsePoint> onReponse;
+  final ValueChanged<RemarquePoint> onRemarque;
+  final VoidCallback? onPourTous;
+
+  /// Un passage de depart dans le Coran : le premier verset de la page montree
+  /// en classe, sinon le debut du Coran.
+  Future<Passage> _depart(WidgetRef ref) async {
+    final int? page = pageMontree;
+    if (page != null) {
+      try {
+        final PageMushafVM vue = await ref.read(
+          pageMushafProvider(page).future,
+        );
+        for (final SectionLigne ligne in vue.lignes) {
+          for (final SegmentVersetLigne s in ligne.segments) {
+            return Passage(
+              support: supportCoran,
+              debut: Borne(s.ayah, ou: '${s.sourate}'),
+            );
+          }
+        }
+      } on Object {
+        // La page ne s'est pas lue : on part du debut du Coran.
+      }
+    }
+    return const Passage(
+      support: supportCoran,
+      debut: Borne(1, ou: '1'),
+    );
+  }
+
+  /// La suite de la lecon part juste apres sa fin.
+  Passage? _suiteDeLaLecon() {
+    final Passage? lecon = passages
+        .where((PassageCahier p) => !p.revision)
+        .lastOrNull
+        ?.passage;
+    final Borne? fin = lecon?.fin;
+    if (lecon == null || fin == null) return null;
+    final SuiteDeReperes? suite = SuiteDeReperes.de(
+      lecon.support,
+      edition: lecon.edition,
+    );
+    final int? place = suite?.place(fin);
+    final Borne? apres = place == null ? null : suite!.a(place + 1);
+    return apres == null
+        ? null
+        : Passage(support: lecon.support, edition: lecon.edition, debut: apres);
+  }
+
+  void _remplacer(int i, PassageCahier p) =>
+      onPassages(<PassageCahier>[...passages]..[i] = p);
+
+  Future<void> _ajouter(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool revision,
+  }) async {
+    final Passage depart =
+        (revision ? null : _suiteDeLaLecon()) ?? await _depart(ref);
+    onPassages(<PassageCahier>[
+      ...passages,
+      PassageCahier(depart, revision: revision),
+    ]);
+  }
+
+  void _choisirAjout(BuildContext context, WidgetRef ref) => unawaited(
+    AppBottomSheet.ouvrir<void>(
+      context,
+      titre: t.cahierEleve.ajouterPassage,
+      constructeur: (BuildContext feuille) => GroupeReglages(
+        lignes: <LigneRubrique>[
+          LigneRubrique(
+            cle: const ValueKey<String>('cahier-suite-lecon'),
+            icone: AppIcons.livreOuvert,
+            libelle: t.cahierEleve.suiteLecon,
+            onPress: () {
+              Navigator.of(feuille).pop();
+              unawaited(_ajouter(context, ref, revision: false));
+            },
+          ),
+          LigneRubrique(
+            cle: const ValueKey<String>('cahier-revision'),
+            icone: AppIcons.suivi,
+            libelle: t.cahierEleve.revision,
+            onPress: () {
+              Navigator.of(feuille).pop();
+              unawaited(_ajouter(context, ref, revision: true));
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final TextStyle doux = AppPalette.of(context).inkMuted
+        .applyTo(textes.bodyMedium!);
+    final Passage? dernier = eleve.dernier;
+    final List<ReponsePoint> choix = eleve.tire
+        ? const <ReponsePoint>[ReponsePoint.acquis, ReponsePoint.aRenforcer]
+        : const <ReponsePoint>[ReponsePoint.aSuivi, ReponsePoint.aRenforcer];
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(eleve.prenom, style: textes.titleLarge),
+          if (dernier != null)
+            Text(
+              t.cahierEleve.derniereFois(
+                ou: dernier.boutEnMots(dernier.fin ?? dernier.debut),
+              ),
+              key: const ValueKey<String>('cahier-derniere-fois'),
+              style: doux,
+            ),
+          if (eleve.tire) Text(t.cahierEleve.tire, style: doux),
+          Ecart.vLg,
+          for (final (int i, PassageCahier p) in passages.indexed) ...<Widget>[
+            if (i > 0 || p.revision) ...<Widget>[
+              if (i > 0) Ecart.vXl,
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      p.revision
+                          ? t.cahierEleve.revision
+                          : t.cahierEleve.suiteLecon,
+                      style: textes.titleMedium,
+                    ),
+                  ),
+                  ActionPrincipale(
+                    key: ValueKey<String>('cahier-retirer-$i'),
+                    libelle: t.cahierEleve.retirer,
+                    niveau: NiveauAction.tertiaire,
+                    compacte: true,
+                    pleineLargeur: false,
+                    onPress: () =>
+                        onPassages(<PassageCahier>[...passages]..removeAt(i)),
+                  ),
+                ],
+              ),
+              Ecart.vMd,
+            ],
+            if (passageDuCoran(p.passage))
+              PassageCoran(
+                key: ValueKey<String>('cahier-passage-${eleve.eleveId}-$i'),
+                passage: p.passage,
+                onPassage: (Passage n) =>
+                    _remplacer(i, PassageCahier(n, revision: p.revision)),
+              )
+            else
+              Text(
+                '${_nomDuSupport(p.passage.support)}\n${p.passage.enMots}',
+                style: textes.bodyLarge,
+              ),
+          ],
+          if (passages.isEmpty)
+            ActionPrincipale(
+              key: const ValueKey<String>('cahier-choisir-passage'),
+              libelle: t.cahierEleve.choisirPassage,
+              niveau: NiveauAction.secondaire,
+              onPress: () async => onPassages(<PassageCahier>[
+                PassageCahier(await _depart(ref)),
+              ]),
+            )
+          else if (passages.length < 6)
+            LienFleche(
+              key: const ValueKey<String>('cahier-ajouter-passage'),
+              libelle: t.cahierEleve.ajouterPassage,
+              alignerEnDebut: true,
+              onPress: () => _choisirAjout(context, ref),
+            ),
+          Ecart.vLg,
+          Semantics(
+            container: true,
+            label: t.pointSeance.reponseDe(prenom: eleve.prenom),
+            child: ControleSegmente<ReponsePoint?>(
+              key: ValueKey<String>('point-seance-choix-${eleve.eleveId}'),
+              segments: <Segment<ReponsePoint?>>[
+                for (final ReponsePoint r in choix)
+                  Segment<ReponsePoint?>(
+                    valeur: r,
+                    libelle: libelleReponsePoint(r),
+                  ),
+              ],
+              valeur: choix.contains(reponse) ? reponse : null,
+              onChange: (ReponsePoint? r) {
+                if (r != null) onReponse(r);
+              },
+            ),
+          ),
+          if (eleve.tire) ...<Widget>[
+            Ecart.vMd,
+            FilterPill(
+              key: const ValueKey<String>('point-seance-pas-eu-le-temps'),
+              libelle: t.pointSeance.pasEcoute,
+              retenue: reponse == ReponsePoint.pasEcoute,
+              onPress: () => onReponse(ReponsePoint.pasEcoute),
+            ),
+          ],
+          if (reponse == ReponsePoint.aRenforcer) ...<Widget>[
+            Ecart.vLg,
+            Text(t.cahierEleve.quoiRenforcer, style: doux),
+            Ecart.vSm,
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                for (final RemarquePoint r in RemarquePoint.values)
+                  FilterPill(
+                    key: ValueKey<String>('cahier-remarque-${r.name}'),
+                    libelle: libelleRemarquePoint(r),
+                    retenue: remarques.contains(r),
+                    onPress: () => onRemarque(r),
+                  ),
+              ],
+            ),
+          ],
+          if (onPourTous case final VoidCallback pourTous) ...<Widget>[
+            Ecart.vLg,
+            ActionPrincipale(
+              key: CartesCahier.clePourTous,
+              libelle: t.cahierEleve.pourTous,
+              niveau: NiveauAction.secondaire,
+              onPress: pourTous,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static String _nomDuSupport(String support) =>
+      switch (LivreClasse.deRessource(support)) {
+        final LivreClasse livre => titreLivreClasse(livre),
+        null => t.cahierEleve.document,
+      };
+}

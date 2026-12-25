@@ -147,6 +147,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 	late final Traductions$guidePrime$fr guidePrime = Traductions$guidePrime$fr.internal(_root);
 	late final Traductions$absencePeriode$fr absencePeriode = Traductions$absencePeriode$fr.internal(_root);
+	late final Traductions$cahierEleve$fr cahierEleve = Traductions$cahierEleve$fr.internal(_root);
 	late final Traductions$pointSeance$fr pointSeance = Traductions$pointSeance$fr.internal(_root);
 	late final Traductions$historiqueSeances$fr historiqueSeances = Traductions$historiqueSeances$fr.internal(_root);
 	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
@@ -6497,6 +6498,97 @@ class Traductions$absencePeriode$fr {
 	late final Traductions$absencePeriode$refus$fr refus = Traductions$absencePeriode$refus$fr.internal(_root);
 	late final Traductions$absencePeriode$direction$fr direction = Traductions$absencePeriode$direction$fr.internal(_root);
 	late final Traductions$absencePeriode$notifications$fr notifications = Traductions$absencePeriode$notifications$fr.internal(_root);
+}
+
+// Path: cahierEleve
+class Traductions$cahierEleve$fr {
+	Traductions$cahierEleve$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cahier de la séance'
+	String get titre => 'Cahier de la séance';
+
+	late final Traductions$cahierEleve$etats$fr etats = Traductions$cahierEleve$etats$fr.internal(_root);
+
+	/// fr: 'La dernière fois : arrêt à {ou}.'
+	String derniereFois({required Object ou}) => 'La dernière fois : arrêt à ${ou}.';
+
+	/// fr: 'Il fallait l'écouter aujourd'hui sur un passage déjà vu.'
+	String get tire => 'Il fallait l\'écouter aujourd\'hui sur un passage déjà vu.';
+
+	/// fr: 'Choisir le passage'
+	String get choisirPassage => 'Choisir le passage';
+
+	/// fr: 'Ajouter un autre passage'
+	String get ajouterPassage => 'Ajouter un autre passage';
+
+	/// fr: 'Suite de la leçon'
+	String get suiteLecon => 'Suite de la leçon';
+
+	/// fr: 'Révision'
+	String get revision => 'Révision';
+
+	/// fr: 'Révision : {quoi}'
+	String revisionDe({required Object quoi}) => 'Révision : ${quoi}';
+
+	/// fr: 'Retirer'
+	String get retirer => 'Retirer';
+
+	late final Traductions$cahierEleve$remarques$fr remarques = Traductions$cahierEleve$remarques$fr.internal(_root);
+
+	/// fr: 'Quoi renforcer ? L'élève et sa famille le liront.'
+	String get quoiRenforcer => 'Quoi renforcer ? L\'élève et sa famille le liront.';
+
+	/// fr: 'À renforcer : {quoi}'
+	String aRenforcerQuoi({required Object quoi}) => 'À renforcer : ${quoi}';
+
+	/// fr: 'Même passage pour toute la classe'
+	String get pourTous => 'Même passage pour toute la classe';
+
+	/// fr: 'Copié. Déjà confirmé, garde le sien : {prenoms}.'
+	String pourTousSauf({required Object prenoms}) => 'Copié. Déjà confirmé, garde le sien : ${prenoms}.';
+
+	/// fr: 'Confirmer, puis {prenom}'
+	String confirmerPuis({required Object prenom}) => 'Confirmer, puis ${prenom}';
+
+	/// fr: 'Confirmer et relire'
+	String get confirmerRelire => 'Confirmer et relire';
+
+	/// fr: 'Tout relire'
+	String get relire => 'Tout relire';
+
+	/// fr: 'Choisissez une réponse pour {prenom}.'
+	String manqueReponse({required Object prenom}) => 'Choisissez une réponse pour ${prenom}.';
+
+	/// fr: 'Arrivé tard ou parti tôt : ajoutez sa carte si vous l'avez écouté.'
+	String get enPartie => 'Arrivé tard ou parti tôt : ajoutez sa carte si vous l\'avez écouté.';
+
+	/// fr: 'Ajouter la carte de {prenom}'
+	String ajouterCarte({required Object prenom}) => 'Ajouter la carte de ${prenom}';
+
+	/// fr: 'Absent. La leçon de la classe l'attend, à rattraper.'
+	String get absentRecoit => 'Absent. La leçon de la classe l\'attend, à rattraper.';
+
+	/// fr: 'Présent en partie. La leçon de la classe l'attend, à rattraper.'
+	String get enPartieRecoit => 'Présent en partie. La leçon de la classe l\'attend, à rattraper.';
+
+	/// fr: 'Présence pas encore connue.'
+	String get presenceInconnue => 'Présence pas encore connue.';
+
+	/// fr: 'Aucun passage noté'
+	String get sansPassage => 'Aucun passage noté';
+
+	/// fr: 'Envoyer le cahier'
+	String get envoyer => 'Envoyer le cahier';
+
+	/// fr: 'Tant que ce cahier manque, la paie du mois attend.'
+	String get paieAttend => 'Tant que ce cahier manque, la paie du mois attend.';
+
+	/// fr: 'Document'
+	String get document => 'Document';
 }
 
 // Path: pointSeance
@@ -37178,6 +37270,39 @@ class Traductions$absencePeriode$notifications$fr {
 
 	/// fr: '{enseignant} n'est pas revenu à la date annoncée : la Classe {classe} est à confier à un autre enseignant.'
 	String nonRetourNom({required Object enseignant, required Object classe}) => '${enseignant} n\'est pas revenu à la date annoncée : la Classe ${classe} est à confier à un autre enseignant.';
+}
+
+// Path: cahierEleve.etats
+class Traductions$cahierEleve$etats$fr {
+	Traductions$cahierEleve$etats$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Confirmé'
+	String get confirme => 'Confirmé';
+
+	/// fr: 'À confirmer'
+	String get aConfirmer => 'À confirmer';
+}
+
+// Path: cahierEleve.remarques
+class Traductions$cahierEleve$remarques$fr {
+	Traductions$cahierEleve$remarques$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lecture'
+	String get lecture => 'Lecture';
+
+	/// fr: 'Prononciation'
+	String get prononciation => 'Prononciation';
+
+	/// fr: 'Mémorisation'
+	String get memorisation => 'Mémorisation';
 }
 
 // Path: pointSeance.revenus

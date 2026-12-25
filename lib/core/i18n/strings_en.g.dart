@@ -145,6 +145,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
 	@override late final _Traductions$guidePrime$en guidePrime = _Traductions$guidePrime$en._(_root);
 	@override late final _Traductions$absencePeriode$en absencePeriode = _Traductions$absencePeriode$en._(_root);
+	@override late final _Traductions$cahierEleve$en cahierEleve = _Traductions$cahierEleve$en._(_root);
 	@override late final _Traductions$pointSeance$en pointSeance = _Traductions$pointSeance$en._(_root);
 	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
@@ -3349,6 +3350,43 @@ class _Traductions$absencePeriode$en extends Traductions$absencePeriode$fr {
 	@override late final _Traductions$absencePeriode$refus$en refus = _Traductions$absencePeriode$refus$en._(_root);
 	@override late final _Traductions$absencePeriode$direction$en direction = _Traductions$absencePeriode$direction$en._(_root);
 	@override late final _Traductions$absencePeriode$notifications$en notifications = _Traductions$absencePeriode$notifications$en._(_root);
+}
+
+// Path: cahierEleve
+class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
+	_Traductions$cahierEleve$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Class notebook';
+	@override late final _Traductions$cahierEleve$etats$en etats = _Traductions$cahierEleve$etats$en._(_root);
+	@override String derniereFois({required Object ou}) => 'Last time: stopped at ${ou}.';
+	@override String get tire => 'The one to listen to today, on a passage already studied.';
+	@override String get choisirPassage => 'Choose the passage';
+	@override String get ajouterPassage => 'Add another passage';
+	@override String get suiteLecon => 'More of the lesson';
+	@override String get revision => 'Revision';
+	@override String revisionDe({required Object quoi}) => 'Revision: ${quoi}';
+	@override String get retirer => 'Remove';
+	@override late final _Traductions$cahierEleve$remarques$en remarques = _Traductions$cahierEleve$remarques$en._(_root);
+	@override String get quoiRenforcer => 'What needs work? The student and the family will read it.';
+	@override String aRenforcerQuoi({required Object quoi}) => 'Needs reinforcing: ${quoi}';
+	@override String get pourTous => 'Same passage for the whole class';
+	@override String pourTousSauf({required Object prenoms}) => 'Copied. Already confirmed, unchanged: ${prenoms}.';
+	@override String confirmerPuis({required Object prenom}) => 'Confirm, then ${prenom}';
+	@override String get confirmerRelire => 'Confirm and review';
+	@override String get relire => 'Review everything';
+	@override String manqueReponse({required Object prenom}) => 'Choose an answer for ${prenom}.';
+	@override String get enPartie => 'Came late or left early: add a card if you listened to them.';
+	@override String ajouterCarte({required Object prenom}) => 'Add a card for ${prenom}';
+	@override String get absentRecoit => 'Absent. The class lesson is waiting, to catch up on.';
+	@override String get enPartieRecoit => 'Present for part of the class. The class lesson is waiting, to catch up on.';
+	@override String get presenceInconnue => 'Attendance not known yet.';
+	@override String get sansPassage => 'No passage noted';
+	@override String get envoyer => 'Send the notebook';
+	@override String get paieAttend => 'As long as this notebook is missing, the month\'s pay waits.';
+	@override String get document => 'Document';
 }
 
 // Path: pointSeance
@@ -17935,6 +17973,29 @@ class _Traductions$absencePeriode$notifications$en extends Traductions$absencePe
 	@override String annuleeNom({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} cancels their absence from ${depart} to ${retour}.';
 	@override String get nonRetour => 'A teacher did not come back on the announced date: their Class is to be given to another teacher.';
 	@override String nonRetourNom({required Object enseignant, required Object classe}) => '${enseignant} did not come back on the announced date: class ${classe} is to be given to another teacher.';
+}
+
+// Path: cahierEleve.etats
+class _Traductions$cahierEleve$etats$en extends Traductions$cahierEleve$etats$fr {
+	_Traductions$cahierEleve$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get confirme => 'Confirmed';
+	@override String get aConfirmer => 'To confirm';
+}
+
+// Path: cahierEleve.remarques
+class _Traductions$cahierEleve$remarques$en extends Traductions$cahierEleve$remarques$fr {
+	_Traductions$cahierEleve$remarques$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get lecture => 'Reading';
+	@override String get prononciation => 'Pronunciation';
+	@override String get memorisation => 'Memorization';
 }
 
 // Path: pointSeance.revenus

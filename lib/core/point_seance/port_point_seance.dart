@@ -9,8 +9,10 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../enseignant/service_enseignant.dart'
     show cahiersEnRetardProvider, seancesEnseignantProvider;
+import '../passage/passage.dart';
 import '../presence/service_presence.dart' show CorrigePar;
 import 'lectures_cahier.dart';
+import 'passage_cahier.dart';
 
 /// La reponse de l'enseignant pour un eleve present.
 enum ReponsePoint {
@@ -77,7 +79,46 @@ class ElevePoint {
     required this.tire,
     this.etape,
     this.reponse,
+    this.passages = const <PassageCahier>[],
+    this.remarques = const <RemarquePoint>{},
+    this.dernier,
+    this.propose,
+    this.enPartie = false,
   });
+
+  /// Lit la ligne du serveur, ou `null`.
+  static ElevePoint? depuis(Object? e, {bool enPartie = false}) {
+    if (e is! Map || e['student_id'] is! String) return null;
+    return ElevePoint(
+      eleveId: e['student_id'] as String,
+      prenom: e['prenom'] as String? ?? '',
+      etape: e['etape'] as String?,
+      tire: e['tire'] == true,
+      reponse: enPartie
+          ? ReponsePoint.aSuivi
+          : ReponsePoint.depuis(e['reponse']),
+      passages: PassageCahier.liste(e['passages']),
+      remarques: RemarquePoint.liste(e['remarques']),
+      dernier: Passage.depuis(e['dernier']),
+      propose: PropositionPassage.depuis(e['propose']),
+      enPartie: enPartie,
+    );
+  }
+
+  /// Ses passages, tels que le serveur les a.
+  final List<PassageCahier> passages;
+
+  /// Ce qui est a renforcer, tel que le serveur l'a.
+  final Set<RemarquePoint> remarques;
+
+  /// Ou il s'etait arrete la fois d'avant.
+  final Passage? dernier;
+
+  /// Ce que le serveur propose tant que rien n'est envoye.
+  final PropositionPassage? propose;
+
+  /// Arrive tard ou parti tot : sa carte vient si l'enseignant l'ajoute.
+  final bool enPartie;
 
   /// L'eleve.
   final String eleveId;
@@ -100,7 +141,14 @@ class ElevePoint {
 @immutable
 class EleveHorsPoint {
   /// Cree la ligne.
-  const EleveHorsPoint({required this.prenom, required this.presence});
+  const EleveHorsPoint({
+    required this.prenom,
+    required this.presence,
+    this.eleveId,
+  });
+
+  /// L'eleve.
+  final String? eleveId;
 
   /// Son prenom.
   final String prenom;
@@ -121,6 +169,7 @@ class PointSeance {
     required this.envoye,
     required this.peutEnvoyer,
     required this.eleves,
+    this.aAjouter = const <ElevePoint>[],
     this.horsPoint = const <EleveHorsPoint>[],
     this.envoyeLe,
     this.modifiableJusqua,
@@ -151,6 +200,9 @@ class PointSeance {
 
   /// Les presents, l'eleve tire en tete.
   final List<ElevePoint> eleves;
+
+  /// Les presents en partie que l'enseignant peut ajouter s'il les a ecoutes.
+  final List<ElevePoint> aAjouter;
 
   /// Les absents et les presents en partie.
   final List<EleveHorsPoint> horsPoint;
@@ -202,20 +254,19 @@ class PointSeance {
       pageDepart: (lecture['page_depart'] as num?)?.toInt(),
       eleves: <ElevePoint>[
         for (final Object? e in lecture['eleves'] as List<Object?>? ?? const [])
-          if (e is Map && e['student_id'] is String)
-            ElevePoint(
-              eleveId: e['student_id'] as String,
-              prenom: e['prenom'] as String? ?? '',
-              etape: e['etape'] as String?,
-              tire: e['tire'] == true,
-              reponse: ReponsePoint.depuis(e['reponse']),
-            ),
+          ?ElevePoint.depuis(e),
+      ],
+      aAjouter: <ElevePoint>[
+        for (final Object? e
+            in lecture['a_ajouter'] as List<Object?>? ?? const [])
+          ?ElevePoint.depuis(e, enPartie: true),
       ],
       horsPoint: <EleveHorsPoint>[
         for (final Object? e
             in lecture['hors_point'] as List<Object?>? ?? const [])
           if (e is Map)
             EleveHorsPoint(
+              eleveId: e['student_id'] as String?,
               prenom: e['prenom'] as String? ?? '',
               presence: PresencePoint.depuis(e['presence']),
             ),
@@ -534,7 +585,8 @@ abstract interface class PortPointSeance {
   /// classe s'est arretee ([pageArret], nulle hors du mushaf). Leve
   /// [EchecPointSeance] quand le serveur refuse. [envoiId], le meme a chaque
   /// nouvel essai : le serveur ne compte l'envoi qu'une fois. [correction] : la
-  /// personne corrige un point qu'elle sait envoye.
+  /// personne corrige un point qu'elle sait envoye. [passages] et [remarques],
+  /// par eleve ; un eleve qui n'y est pas garde les siens.
   Future<PointSeance?> envoyer(
     String seanceId,
     Map<String, ReponsePoint> reponses, {
@@ -542,6 +594,10 @@ abstract interface class PortPointSeance {
     int? pageArret,
     String? envoiId,
     bool correction = false,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
   });
 
   /// Les seances tenues de l'enseignant qui attendent leur point.

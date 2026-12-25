@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import 'coffre_cahiers.dart';
+import 'passage_cahier.dart';
 import 'port_point_seance.dart';
 
 /// Le brouillon du point d'une seance : seulement ce que la personne a touche.
@@ -23,7 +24,27 @@ class BrouillonPoint {
     this.reponses = const <String, ReponsePoint>{},
     this.note,
     this.page,
+    this.passages = const <String, List<PassageCahier>>{},
+    this.remarques = const <String, Set<RemarquePoint>>{},
+    this.confirmes = const <String>{},
+    this.ajoutes = const <String>{},
+    this.ici,
   });
+
+  /// Les passages poses, par eleve.
+  final Map<String, List<PassageCahier>> passages;
+
+  /// Ce qui est a renforcer, par eleve.
+  final Map<String, Set<RemarquePoint>> remarques;
+
+  /// Les eleves dont la carte est confirmee.
+  final Set<String> confirmes;
+
+  /// Les presents en partie dont l'enseignant a ajoute la carte.
+  final Set<String> ajoutes;
+
+  /// La carte ouverte : on y revient. `null` : la premiere.
+  final String? ici;
 
   /// Le brouillon corrige un point deja envoye (jamais remis sur un point
   /// d'un autre etat).
@@ -51,8 +72,18 @@ class BrouillonPoint {
       },
       note: json['note'] as String?,
       page: json['page'] as String?,
+      passages: passagesParEleve(json['passages']),
+      remarques: remarquesParEleve(json['remarques']),
+      confirmes: _noms(json['confirmes']),
+      ajoutes: _noms(json['ajoutes']),
+      ici: json['ici'] as String?,
     );
   }
+
+  static Set<String> _noms(Object? json) => <String>{
+    if (json is List)
+      for (final Object? e in json) '$e',
+  };
 
   /// Le brouillon, pour le coffre.
   Map<String, Object?> versJson() => <String, Object?>{
@@ -63,10 +94,23 @@ class BrouillonPoint {
     },
     'note': ?note,
     'page': ?page,
+    'passages': passagesEnJson(passages),
+    'remarques': remarquesEnJson(remarques),
+    'confirmes': <String>[...confirmes],
+    'ajoutes': <String>[...ajoutes],
+    'ici': ?ici,
   };
 
   /// Rien n'a ete touche.
-  bool get vide => reponses.isEmpty && note == null && page == null;
+  bool get vide =>
+      reponses.isEmpty &&
+      note == null &&
+      page == null &&
+      passages.isEmpty &&
+      remarques.isEmpty &&
+      confirmes.isEmpty &&
+      ajoutes.isEmpty &&
+      ici == null;
 }
 
 /// Vrai quand [reponse] peut etre donnee pour [eleve] : l'eleve tire et les

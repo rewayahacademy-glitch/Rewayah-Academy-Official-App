@@ -24987,6 +24987,43 @@
       "nonRetourNom": "لم يعد المعلّم ⁨{enseignant}⁩ في التاريخ المعلن: يُسند الفصل ⁨{classe}⁩ إلى معلّم آخر."
     }
   },
+  "cahierEleve": {
+    "titre": "دفتر الحصة",
+    "etats": {
+      "confirme": "مؤكَّد",
+      "aConfirmer": "للتأكيد"
+    },
+    "derniereFois": "توقّف في المرة السابقة عند ⁨{ou}⁩.",
+    "tire": "هو من نستمع إليه اليوم في مقطع سبقت دراسته.",
+    "choisirPassage": "اختيار المقطع",
+    "ajouterPassage": "إضافة مقطع آخر",
+    "suiteLecon": "تتمّة الدرس",
+    "revision": "مراجعة",
+    "revisionDe": "مراجعة: ⁨{quoi}⁩",
+    "retirer": "إزالة",
+    "remarques": {
+      "lecture": "القراءة",
+      "prononciation": "النطق",
+      "memorisation": "الحفظ"
+    },
+    "quoiRenforcer": "ما الذي يحتاج إلى تقوية؟ يقرؤه الطالب وأسرته.",
+    "aRenforcerQuoi": "يحتاج إلى تقوية: ⁨{quoi}⁩",
+    "pourTous": "المقطع نفسه للفصل كله",
+    "pourTousSauf": "نُسخ المقطع. وبقي كما أُكِّد من قبل لـ: ⁨{prenoms}⁩.",
+    "confirmerPuis": "تأكيد، ثم ⁨{prenom}⁩",
+    "confirmerRelire": "تأكيد ومراجعة الكل",
+    "relire": "مراجعة الدفتر",
+    "manqueReponse": "اختر إجابة عن ⁨{prenom}⁩.",
+    "enPartie": "وصل متأخرًا أو غادر مبكرًا: أضف بطاقته إن استمعت إليه.",
+    "ajouterCarte": "إضافة بطاقة ⁨{prenom}⁩",
+    "absentRecoit": "غائب. درس الفصل بانتظاره ليستدركه.",
+    "enPartieRecoit": "حضر جزءًا من الحصة. درس الفصل بانتظاره ليستدركه.",
+    "presenceInconnue": "الحضور غير معروف بعد.",
+    "sansPassage": "لم يُسجَّل أي مقطع",
+    "envoyer": "إرسال الدفتر",
+    "paieAttend": "ما دام هذا الدفتر ناقصًا، يبقى راتب الشهر معلَّقًا.",
+    "document": "وثيقة"
+  },
   "pointSeance": {
     "voirLecteur": "عرض ملخّص نهاية الحصة للفصل \u2068{classe}\u2069",
     "voir": "عرض ملخّص نهاية الحصة",
