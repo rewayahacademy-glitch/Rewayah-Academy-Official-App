@@ -29,12 +29,26 @@ TAILLE_MAX = 33_000
 SIGNES = {"\u2068": "<", "\u2069": ">", "\u00a0": "\u00a4", "\u202f": "\u00a6"}
 # Chaque contrat a sa version (24/12/2026) : seul le contrat de la famille change, celui de l'enseignant et ses annexes
 # restent a la leur. Les migrations ne posent que les textes de la version la plus recente ; les precedentes ne bougent plus.
-VERSION = "2026-12-24"
+VERSION = "2026-12-25"
 VERSIONS = {"contrat-famille": VERSION}
 VERSION_ENSEIGNANT = "2026-12-23"
 # Ce que la direction a signe, par version : le jour ou elle est entree en vigueur.
 EN_VIGUEUR = {VERSION_ENSEIGNANT: "24/12/2026"}
 LANGUES = ("fr", "en", "ar")
+# Une correction courte (25/12/2026) : une phrase par langue, et rien d'autre. Un texte pose ne se modifie jamais
+# (private.contrats_garde) : la version nouvelle se copie de la precedente, que personne n'a signee, et la precedente est dite
+# remplacee. Sans retouche ({}), la version nouvelle se pose entiere, en morceaux.
+PRECEDENTE = "2026-12-24"
+RETOUCHE = "20261226399000_contrat_famille_prenom_et_photo.sql"
+RETOUCHES = {
+    "fr": ("Dans une classe, les élèves voient le prénom des autres.",
+           "Dans une classe, les élèves voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole."),
+    "en": ("Within a class, students see one another's first names.",
+           "Within a class, students see one another's first names and photos, and the live video of whoever is reciting or has the "
+           "floor."),
+    "ar": ("ولا يرى طلاب الفصل من زملائهم إلا الاسم الأول.",
+           "ويرى طلاب الفصل الاسم الأول لكل زميل وصورته، ويرون عبر الكاميرا من يتلو أو من أُعطي الكلمة."),
+}
 JETON = re.compile(r"\{([a-z_0-9]+)\}")
 
 # fichier -> sorte en base
@@ -224,7 +238,29 @@ def decoupage() -> list[list[tuple[str, str]]]:
     return morceaux
 
 
+def coupee(e: str) -> str:
+    """L'empreinte s'ecrit en deux moities : un nombre de 64 chiffres passerait pour un secret oublie."""
+    return f"'{e[:32]}' || '{e[32:]}'"
+
+
+def retouche() -> str:
+    """La version nouvelle, copiee de la precedente avec une phrase changee par langue. L'empreinte d'avant se calcule en
+    remettant l'ancienne phrase dans le modele : elle ne tombe juste que si rien d'autre n'a bouge."""
+    lignes = []
+    for l in LANGUES:
+        avant, apres = RETOUCHES[l]
+        texte = lire("contrat-famille", l)
+        ancien = texte.replace(apres, avant)
+        assert texte.count(apres) == 1 and ancien.count(avant) == 1, f"contrat-famille.{l} : la phrase n'y est pas une seule fois"
+        assert en_clair(avant + apres) == avant + apres and "$" not in avant + apres, f"contrat-famille.{l} : signe a proteger"
+        lignes.append(f"      ('{l}',\n       $avant${avant}$avant$,\n       $apres${apres}$apres$,\n"
+                      f"       {coupee(empreinte(ancien))},\n       {coupee(empreinte(texte))})")
+    return SQL_RETOUCHE.replace("@phrases@", ",\n".join(lignes)).replace("@avant@", PRECEDENTE).replace("@apres@", VERSION)
+
+
 def migrations() -> dict[Path, str]:
+    if RETOUCHES:
+        return {MIGRATIONS / RETOUCHE: retouche()}
     morceaux = decoupage()
     sortie = {}
     for n, m in enumerate(morceaux, 1):
@@ -237,10 +273,6 @@ def migrations() -> dict[Path, str]:
 
 
 def morceau(n: int, total: int, textes: list[tuple[str, str]]) -> str:
-    # L'empreinte s'ecrit en deux moities : un nombre de 64 chiffres passerait pour un secret oublie.
-    def coupee(e: str) -> str:
-        return f"'{e[:32]}' || '{e[32:]}'"
-
     utiles = [(i, c) for i, c in SIGNES.items() if any(c in valeur(*t) for t in textes)]
 
     def retabli(colonne: str) -> str:
@@ -301,6 +333,95 @@ END
 $controle$;
 """ + (FIN if n == total else "")
 
+
+# Une correction courte : voir RETOUCHES. Les jetons entre arobases sont remplis par retouche().
+SQL_RETOUCHE = """\
+-- Contrat de la famille, version @apres@ : ce que les eleves d'une classe voient les uns des autres (article 14).
+--
+-- La phrase ne parlait que du prenom ; en arabe, elle disait meme « rien que le prenom ». Or, depuis le 12/11/2026
+-- (directeur), ils voient aussi la photo, et l'image de celui qui recite ou qui a la parole. Une phrase change dans chaque
+-- langue, et rien d'autre.
+--
+-- Un texte pose ne se modifie jamais (private.contrats_garde) : la version @avant@, prete mais que personne n'a signee, se
+-- copie en @apres@ avec la phrase juste, puis elle est dite remplacee. Aucune autre version ne bouge. Poser une version ne
+-- demande rien a personne : la direction la lit, puis la signe dans l'application.
+--
+-- Fichier genere par tool/contrats/generer.py : corriger la-bas. Rejouable : une fois posee, un second passage ne change rien.
+
+DO $phrase$
+DECLARE
+  v_sorte  constant text := 'family_service_contract';
+  v_neuve  boolean;
+  v_avant  private.contrats_versions;
+  v_autres jsonb;
+  v_corps  text;
+  c        record;
+BEGIN
+  IF pg_catalog.to_regclass('private.contrats_modeles') IS NULL THEN
+    RAISE EXCEPTION 'contrat famille : 20261225100000 doit etre installee avant, rien n''est change';
+  END IF;
+  v_neuve := NOT EXISTS (SELECT 1 FROM private.contrats_modeles m WHERE m.sorte = v_sorte AND m.version = '@apres@')
+         AND NOT EXISTS (SELECT 1 FROM private.contrats_versions v WHERE v.sorte = v_sorte AND v.version = '@apres@');
+
+  IF v_neuve THEN
+    -- La ligne reste tenue jusqu'a la fin : la direction ne peut pas signer cette version pendant qu'on la remplace.
+    SELECT v.* INTO v_avant FROM private.contrats_versions v WHERE v.sorte = v_sorte AND v.version = '@avant@' FOR UPDATE;
+    IF v_avant.version IS NULL OR v_avant.en_vigueur_le IS NOT NULL OR v_avant.signee_par IS NOT NULL
+       OR v_avant.remplacee_le IS NOT NULL THEN
+      RAISE EXCEPTION 'contrat famille : la version @avant@ n''est plus une version prete, rien n''est change';
+    END IF;
+    IF EXISTS (SELECT 1 FROM private.contrats_signatures s WHERE s.sorte = v_sorte AND s.version = '@avant@') THEN
+      RAISE EXCEPTION 'contrat famille : la version @avant@ porte une signature, rien n''est change';
+    END IF;
+    v_autres := (SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(v) ORDER BY v.sorte, v.version) FROM private.contrats_versions v
+                  WHERE (v.sorte, v.version) <> (v_sorte, '@avant@'));
+  END IF;
+
+  FOR c IN SELECT * FROM (VALUES
+@phrases@
+    ) x(langue, avant, apres, empreinte_avant, empreinte_apres) LOOP
+    IF v_neuve THEN
+      v_corps := (SELECT m.corps FROM private.contrats_modeles m
+                   WHERE m.sorte = v_sorte AND m.version = '@avant@' AND m.langue = c.langue);
+      IF pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(v_corps, 'UTF8')), 'hex') IS DISTINCT FROM c.empreinte_avant THEN
+        RAISE EXCEPTION 'contrat famille : le texte @avant@ (%) n''est pas celui attendu, rien n''est change', c.langue;
+      END IF;
+      IF pg_catalog.array_length(pg_catalog.string_to_array(v_corps, c.avant), 1) IS DISTINCT FROM 2 THEN
+        RAISE EXCEPTION 'contrat famille : la phrase n''est pas une seule fois dans le texte (%), rien n''est change', c.langue;
+      END IF;
+      INSERT INTO private.contrats_modeles (sorte, version, langue, corps, points)
+      SELECT m.sorte, '@apres@', m.langue, pg_catalog.replace(m.corps, c.avant, c.apres), m.points
+        FROM private.contrats_modeles m
+       WHERE m.sorte = v_sorte AND m.version = '@avant@' AND m.langue = c.langue;
+    END IF;
+    -- Au premier passage comme au second : le texte pose est celui qui a ete relu, et les points importants n'ont pas bouge.
+    IF NOT EXISTS (SELECT 1 FROM private.contrats_modeles n
+                     JOIN private.contrats_modeles a ON a.sorte = n.sorte AND a.langue = n.langue AND a.version = '@avant@'
+                    WHERE n.sorte = v_sorte AND n.version = '@apres@' AND n.langue = c.langue AND n.points = a.points
+                      AND pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(n.corps, 'UTF8')), 'hex') = c.empreinte_apres) THEN
+      RAISE EXCEPTION 'contrat famille : le texte @apres@ (%) n''est pas celui attendu, rien n''est change', c.langue;
+    END IF;
+  END LOOP;
+
+  IF NOT v_neuve THEN
+    RAISE NOTICE 'contrat famille : la version @apres@ est deja posee, rien n''est change';
+    RETURN;
+  END IF;
+
+  INSERT INTO private.contrats_versions (sorte, version, version_cadre) VALUES (v_sorte, '@apres@', NULL);
+  UPDATE private.contrats_versions v SET remplacee_le = pg_catalog.now() WHERE v.sorte = v_sorte AND v.version = '@avant@';
+
+  -- Chaque valeur du texte se remplit avec les reglages du jour, dans les trois langues ; sinon rien n'est change.
+  PERFORM private.contrat_rendre(v_sorte, '@apres@', l, private.contrat_chiffres(), NULL, NULL)
+     FROM pg_catalog.unnest(ARRAY['fr', 'en', 'ar']) l;
+  IF v_autres IS DISTINCT FROM (SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(v) ORDER BY v.sorte, v.version)
+       FROM private.contrats_versions v
+      WHERE (v.sorte, v.version) <> (v_sorte, '@avant@') AND (v.sorte, v.version) <> (v_sorte, '@apres@')) THEN
+    RAISE EXCEPTION 'contrat famille : une autre version a bouge, rien n''est change';
+  END IF;
+END
+$phrase$;
+"""
 
 # Les quatre nombres du cours individuel, lus dans les reglages de la direction.
 DEBUT = """
