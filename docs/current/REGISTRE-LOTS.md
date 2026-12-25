@@ -21,6 +21,10 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   La version du 23/12, qui portait la phrase fausse, est en vigueur depuis le 24/12 à 10 h 29 : installer ne la remplace pas,
   c'est la direction qui signe la nouvelle (Configuration, Contrats). Le contrat de l'enseignant ne bouge pas. **Reste** : le
   site dit encore « remplacée » (`site-public/content/pages.json`, `tarifs.json` et traductions) ; le copier du contrat.
+- **« MES DEMANDES » : L'ENSEIGNANT PAR SON PRÉNOM ET SON INITIALE** (pilote, 25/12/2026 ; règle du 18/12,
+  `H21-FICHE-ENSEIGNANT.md`) : À LIVRER, branche `claude/nom-enseignant-initiale`, **une migration** :
+  `20261226399600_nom_enseignant_initiale.sql`. Le nom entier n'arrive plus au téléphone de la famille par le suivi de ses
+  demandes. **Reste** : les messages et les annonces de classe, en attente de la réponse du pilote.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
