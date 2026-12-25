@@ -30,11 +30,11 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 
-import '../../capture/outil_capture.dart' show capturerVue, chargerPolicesDuDepot, sautSansCapture;
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, sautSansCapture;
 import '../../router/support_routeur.dart';
 import '../../support/demo/finance_demo.dart';
 import '../../support/harnais.dart';
-
 
 FauxServiceAppairage _foyer() =>
     FauxServiceAppairage()
@@ -113,7 +113,6 @@ Future<void> _monter(
   await stabiliser(tester);
 }
 
-
 Map<String, Object?> _montant(int mineur) => <String, Object?>{
   'mineur': mineur,
   'devise': 'USD',
@@ -134,7 +133,11 @@ Map<String, Object?> _option({
   'avance': _montant(avance),
   'moisCouverts': couverts,
   'lignes': <Object?>[
-    <String, Object?>{'code': 'prix', 'montant': _montant(avance), 'nbMois': nb},
+    <String, Object?>{
+      'code': 'prix',
+      'montant': _montant(avance),
+      'nbMois': nb,
+    },
   ],
   'nonAppliquees': <Object?>[],
 };
@@ -157,12 +160,18 @@ Map<String, Object?> _profil(
   'rang': 1,
   'tarif': _montant(5500),
   'montantSuggere': null,
-  'montantsProposes': <Object?>[for (final Map<String, Object?> o in options) o['montant']],
+  'montantsProposes': <Object?>[
+    for (final Map<String, Object?> o in options) o['montant'],
+  ],
   'formules': <Object?>[
     for (final Map<String, Object?> o in options)
       <String, Object?>{'montant': o['montant'], 'formule': o['formule']},
   ],
-  'dette': <String, Object?>{'total': _montant(0), 'solde': _montant(0), 'mois': <Object?>[]},
+  'dette': <String, Object?>{
+    'total': _montant(0),
+    'solde': _montant(0),
+    'mois': <Object?>[],
+  },
   'options': options,
   'limite': limite,
 };
@@ -171,22 +180,59 @@ Map<String, Object?> _profil(
 /// d'avance), creneau choisi sans classe (un mois), ni classe ni creneau (rien).
 List<BeneficiaireRecharge> _profils() => <BeneficiaireRecharge>[
   beneficiaireRechargeJson(
-    _profil('limite-bourse', 'Nour', 'en_classe', <Map<String, Object?>>[
-      _option(nb: 1, formule: 'avance', montant: 3850, dette: 0, avance: 3850,
-          couverts: _couverts('2027-02-01', '2027-02-01', 1)),
-      _option(nb: 2, formule: 'avance', montant: 7700, dette: 0, avance: 7700,
-          couverts: _couverts('2027-02-01', '2027-03-01', 2)),
-    ], limite: <String, Object?>{'code': 'bourse_fin', 'jusquA': '2027-03-01', 'maxMois': 2}),
+    _profil(
+      'limite-bourse',
+      'Nour',
+      'en_classe',
+      <Map<String, Object?>>[
+        _option(
+          nb: 1,
+          formule: 'avance',
+          montant: 3850,
+          dette: 0,
+          avance: 3850,
+          couverts: _couverts('2027-02-01', '2027-02-01', 1),
+        ),
+        _option(
+          nb: 2,
+          formule: 'avance',
+          montant: 7700,
+          dette: 0,
+          avance: 7700,
+          couverts: _couverts('2027-02-01', '2027-03-01', 2),
+        ),
+      ],
+      limite: <String, Object?>{
+        'code': 'bourse_fin',
+        'jusquA': '2027-03-01',
+        'maxMois': 2,
+      },
+    ),
   ),
   beneficiaireRechargeJson(
-    _profil('limite-offert', 'Adam', 'en_classe', <Map<String, Object?>>[
-      _option(nb: 0, formule: 'libre', montant: 5500, dette: 5500, avance: 0),
-    ], limite: <String, Object?>{'code': 'acces_offert', 'jusquA': '2027-03-01', 'maxMois': 0}),
+    _profil(
+      'limite-offert',
+      'Adam',
+      'en_classe',
+      <Map<String, Object?>>[
+        _option(nb: 0, formule: 'libre', montant: 5500, dette: 5500, avance: 0),
+      ],
+      limite: <String, Object?>{
+        'code': 'acces_offert',
+        'jusquA': '2027-03-01',
+        'maxMois': 0,
+      },
+    ),
   ),
   beneficiaireRechargeJson(
-    _profil('limite-creneau', 'Hamza', 'avant_premier_mois', <Map<String, Object?>>[
-      _option(nb: 1, formule: 'mois', montant: 5500, dette: 0, avance: 5500),
-    ]),
+    _profil(
+      'limite-creneau',
+      'Hamza',
+      'avant_premier_mois',
+      <Map<String, Object?>>[
+        _option(nb: 1, formule: 'mois', montant: 5500, dette: 0, avance: 5500),
+      ],
+    ),
   ),
   beneficiaireRechargeJson(
     _profil('limite-aucun', 'Aicha', 'aucun_creneau', <Map<String, Object?>>[]),
@@ -198,23 +244,27 @@ class _PortLimite implements PortRechargeFoyer {
   Future<List<BeneficiaireRecharge>> beneficiaires() async => _profils();
 
   @override
-  Future<RecapitulatifRecharge> verifierMontants(List<MontantRecharge> choix) async =>
-      DonneesFinanceDemo.recapitulatifDe(_profils(), choix);
+  Future<RecapitulatifRecharge> verifierMontants(
+    List<MontantRecharge> choix,
+  ) async => DonneesFinanceDemo.recapitulatifDe(_profils(), choix);
 
   @override
   Future<RecapitulatifRecharge> verifier(List<ChoixRecharge> choix) =>
       Future<RecapitulatifRecharge>.error(UnimplementedError());
 
   @override
-  Future<String> payer({required String recapitulatifId, required String cle}) =>
-      Future<String>.error(UnimplementedError());
+  Future<String> payer({
+    required String recapitulatifId,
+    required String cle,
+  }) => Future<String>.error(UnimplementedError());
 
   @override
   Future<SuiviPaiement> suivre(String commandeId) =>
       Future<SuiviPaiement>.error(UnimplementedError());
 }
 
-Finder _texte(String morceau) => find.textContaining(morceau, findRichText: true);
+Finder _texte(String morceau) =>
+    find.textContaining(morceau, findRichText: true);
 
 void main() {
   setUpAll(() async {
@@ -225,31 +275,45 @@ void main() {
   });
 
   group('les phrases du serveur sur la page de paiement', () {
-    testWidgets('francais : bourse, acces offert, un seul mois, rien sans creneau', (
+    testWidgets(
+      'francais : bourse, acces offert, un seul mois, rien sans creneau',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          port: _PortLimite(),
+          taille: const Size(390, 1700),
+        );
+        expect(
+          _texte(
+            'Votre tarif particulier s\'arrête en mars : vous pouvez payer jusqu\'en mars, pas au-delà.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          _texte(
+            'Votre accès est offert jusqu\'en mars : rien à payer d\'ici là.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          _texte('Avant le début des cours, un seul mois peut être payé.'),
+          findsOneWidget,
+        );
+        expect(_texte('Choisissez d\'abord un créneau'), findsOneWidget);
+      },
+    );
+
+    testWidgets('arabe : les memes quatre phrases', (
       WidgetTester tester,
     ) async {
-      await _monter(tester, port: _PortLimite(), taille: const Size(390, 1700));
-      expect(
-        _texte('Votre tarif particulier s\'arrête en mars : vous pouvez payer jusqu\'en mars, pas au-delà.'),
-        findsOneWidget,
-      );
-      expect(
-        _texte('Votre accès est offert jusqu\'en mars : rien à payer d\'ici là.'),
-        findsOneWidget,
-      );
-      expect(_texte('Avant le début des cours, un seul mois peut être payé.'), findsOneWidget);
-      expect(_texte('Choisissez d\'abord un créneau'), findsOneWidget);
-    });
-
-    testWidgets('arabe : les memes quatre phrases', (WidgetTester tester) async {
       await _monter(
         tester,
         port: _PortLimite(),
         taille: const Size(390, 1700),
         langue: AppLocale.ar,
       );
-      expect(_texte('تسعيركم الخاص'), findsOneWidget);
-      expect(_texte('الوصول مجاني لكم'), findsOneWidget);
+      expect(_texte('تسعيرك الخاص'), findsOneWidget);
+      expect(_texte('الوصول مجاني لك'), findsOneWidget);
       expect(_texte('قبل بدء الحصص، يمكن دفع شهر واحد فقط.'), findsOneWidget);
       expect(_texte('لا يمكن الدفع حاليًا'), findsOneWidget);
     });

@@ -572,6 +572,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// propose repart une fois, meme si c'est ce qui venait d'etre refuse.
   void _verifierDeNouveau() {
     _refuses.clear();
+    _montantMisAJour = false;
     _relireListe();
   }
 

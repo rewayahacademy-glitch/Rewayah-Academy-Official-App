@@ -125,18 +125,19 @@ void main() {
     expect(_payerEteint(tester), isFalse);
   });
 
-  testWidgets('refus passager : « Verifier a nouveau » debloque le meme choix', (
-    WidgetTester tester,
-  ) async {
-    final ServeurPaiement serveur = _serveur()..refuseTout = true;
-    await _ouvrir(tester, serveur, <String>[_mariam]);
-    expect(find.text(t.adulte.recharge.refusTitre), findsOneWidget);
-    serveur.refuseTout = false;
-    await toucher(tester, find.text(t.adulte.recharge.montantChangeAction));
-    expect(find.text(t.adulte.recharge.refusTitre), findsNothing);
-    expect(texte('18,75'), findsWidgets);
-    expect(_payerEteint(tester), isFalse);
-  });
+  testWidgets(
+    'refus passager : « Verifier a nouveau » debloque le meme choix',
+    (WidgetTester tester) async {
+      final ServeurPaiement serveur = _serveur()..refuseTout = true;
+      await _ouvrir(tester, serveur, <String>[_mariam]);
+      expect(find.text(t.adulte.recharge.refusTitre), findsOneWidget);
+      serveur.refuseTout = false;
+      await toucher(tester, find.text(t.adulte.recharge.montantChangeAction));
+      expect(find.text(t.adulte.recharge.refusTitre), findsNothing);
+      expect(texte('18,75'), findsWidgets);
+      expect(_payerEteint(tester), isFalse);
+    },
+  );
 
   testWidgets('la liste se relit en arriere-plan et le total change : la page '
       'le dit ; le meme total ne dit rien', (WidgetTester tester) async {
@@ -158,6 +159,17 @@ void main() {
     expect(find.text(t.adulte.recharge.montantChangeTitre), findsOneWidget);
     expect(find.text(t.adulte.recharge.montantChangeAJour), findsOneWidget);
     expect(_payerEteint(tester), isFalse);
+
+    // Refuse a « Payer », puis « Verifier a nouveau » : le meme total, donc plus
+    // d'avis.
+    serveur.pannePaiement = const PaiementRefuse(
+      CausePaiementRefuse.recapitulatif,
+    );
+    await toucher(tester, _payer);
+    serveur.pannePaiement = null;
+    await toucher(tester, find.text(t.adulte.recharge.montantChangeAction));
+    expect(texte('47,25'), findsWidgets);
+    expect(find.text(t.adulte.recharge.montantChangeTitre), findsNothing);
   });
 
   for (final (CausePaiementRefuse cause, String titre, String phrase)

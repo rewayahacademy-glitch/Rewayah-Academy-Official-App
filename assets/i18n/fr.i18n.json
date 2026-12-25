@@ -14088,6 +14088,8 @@
       "refusSessionPhrase": "Rien n'a été payé. Reconnectez-vous, puis payez.",
       "refusTitulaireTitre": "Ce compte ne peut pas payer pour le foyer.",
       "refusTitulairePhrase": "Rien n'a été payé. Seul le titulaire du foyer peut payer.",
+      "repriseRefusee": "Aucun nouveau paiement n'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.",
+      "repriseSession": "Reconnectez-vous, puis revenez ici pour voir où en est ce paiement.",
       "explication": {
         "libelleDette": "{montant}\u00a0: ce qui est dû",
         "libelleMois(plural, param=n)": {

@@ -287,11 +287,18 @@ class RechargeFoyerSupabase
   /// envoyee mais pas encore confirmee, elle attend. Une verification manquee
   /// est une lecture manquee, jamais « rien n'a ete paye ».
   Future<SuiviPaiement> _verifierPerime(SuiviPaiement suivi) async {
-    final Map<String, dynamic> v = objetJson(
-      await _payer(<String, dynamic>{'verifier': suivi.commandeId}),
-      'verification',
-    );
-    final SuiviPaiement lu = v['issue'] == null
+    final Map<String, dynamic> v;
+    try {
+      v = objetJson(
+        await _payer(<String, dynamic>{'verifier': suivi.commandeId}),
+        'verification',
+      );
+    } on Object {
+      throw const SuiviIncertain();
+    }
+    // Creditee par cette verification, ou deja close entre les deux lectures
+    // (rien n'a ete verifie) : l'etat lu avant ne vaut plus.
+    final SuiviPaiement lu = v['issue'] == null && v['verifie'] == true
         ? suivi
         : await _lireSuivi(suivi.commandeId);
     return lu.etat == EtatPaiement.perime && v['session'] == 'complete'

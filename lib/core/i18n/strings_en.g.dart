@@ -12379,6 +12379,8 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get refusSessionPhrase => 'Nothing was paid. Sign in again, then pay.';
 	@override String get refusTitulaireTitre => 'This account cannot pay for the household.';
 	@override String get refusTitulairePhrase => 'Nothing was paid. Only the account holder of the household can pay.';
+	@override String get repriseRefusee => 'No new payment was opened. Check where this one stands before you pay again.';
+	@override String get repriseSession => 'Sign in again, then come back here to see where this payment stands.';
 	@override late final _Traductions$adulte$recharge$explication$en explication = _Traductions$adulte$recharge$explication$en._(_root);
 	@override String get revenirPaiements => 'Back to the household payments';
 	@override String get revenirMesPaiements => 'Back to your payments';
