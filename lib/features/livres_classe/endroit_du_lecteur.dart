@@ -36,7 +36,7 @@ class EndroitDuLecteur {
   }) : _reglage = reglage {
     _partie = plan.ouverts.first.partie;
     _page = (numero: plan.premier, dans: reglage);
-    _approche = !sur;
+    _incertain = !sur;
     if (place != null) _poser(place);
   }
 
@@ -58,9 +58,13 @@ class EndroitDuLecteur {
   PageComptee? _page;
   LieuLivre? _ligne;
 
-  /// Vrai quand la page montree n'est que la plus proche de ce qu'on sait : elle
-  /// ne se garde pas tant que la personne n'a pas tourne une page.
-  bool _approche = false;
+  /// Vrai quand le livre s'est ouvert au debut faute de savoir ou l'on en etait :
+  /// rien ne se garde tant que la personne n'a pas tourne une page.
+  bool _incertain = false;
+
+  /// La page montree quand celle de l'endroit ne peut pas se savoir dans cette
+  /// taille ([_approcher]). Elle ne change pas l'endroit, et ne se garde pas.
+  PageComptee? _proche;
 
   /// La taille et les dessins montres.
   ReglageLivre get reglage => _reglage;
@@ -79,14 +83,14 @@ class EndroitDuLecteur {
   VoletLivre get volet => _volet(_reglage);
 
   /// Le numero de la page montree ; `null` tant qu'on ne sait pas laquelle.
-  int? get page => _numeroDans(_reglage);
+  int? get page => _numeroDans(_reglage) ?? _proche?.numero;
 
   /// La place a garder : la page montree, et sa ligne. `null` tant que la page
-  /// n'est pas lue, ou qu'elle n'est qu'approchee ([_approcher]).
+  /// n'est pas lue, ou qu'elle n'est que proche ([_proche]).
   PlaceLivre? get place {
     final VoletLivre volet = this.volet;
-    if (_approche || _lu(volet) == null) return null;
-    final int? numero = page;
+    if (_incertain || _lu(volet) == null) return null;
+    final int? numero = _numeroDans(_reglage);
     final LieuLivre? ligne = _ligneSue;
     if (numero == null || ligne == null) return null;
     return PlaceLivre(
@@ -103,11 +107,11 @@ class EndroitDuLecteur {
   bool aller(int numero, {required ReglageLivre dans}) {
     final PlanLivre pages = dans.plan(livre);
     final int cible = pages.borner(numero);
-    if (!_approche && _numeroSansLigne(dans) == cible) return false;
+    if (!_incertain && _numeroSansLigne(dans) == cible) return false;
     _partie = pages.voletDe(cible).partie;
     _page = (numero: cible, dans: dans);
     _ligne = null;
-    _approche = false;
+    _incertain = false;
     avancer();
     return true;
   }
@@ -121,8 +125,8 @@ class EndroitDuLecteur {
   /// Va a [place]. Quand sa partie s'est fermee depuis, rien ne bouge, et rien
   /// ne se garde a sa place.
   void _poser(PlaceLivre place) {
-    _approche = !plan.ouverts.any((VoletLivre v) => v.partie == place.partie);
-    if (_approche) return;
+    _incertain = !plan.ouverts.any((VoletLivre v) => v.partie == place.partie);
+    if (_incertain) return;
     _partie = place.partie;
     _page = null;
     _ligne = place.lieu;
@@ -168,24 +172,27 @@ class EndroitDuLecteur {
     if (_numeroSansLigne(_reglage) case final int numero) {
       _page = (numero: numero, dans: _reglage);
     }
+    // Le fichier de la page montree se suit toujours : sa ligne se garde des
+    // qu'elle est lue.
+    fichier(volet.fichier);
     _approcher();
   }
 
-  /// La page d'ou l'on vient n'est pas arrivee, et n'arrivera pas : sa ligne ne
-  /// se saura jamais. La page montree est alors celle qui tombe a la meme
-  /// hauteur de la partie, jamais la premiere.
+  /// La page d'ou l'on vient n'est pas arrivee : sa ligne ne se sait pas. La page
+  /// montree est alors celle qui tombe a la meme hauteur de la partie, jamais la
+  /// premiere.
   void _approcher() {
+    _proche = null;
     final PageComptee? la = _page;
     if (la == null || _ligne != null || page != null) return;
     final VoletLivre avant = _volet(la.dans), ici = volet;
     if (_lu(ici) == null || _enRoute(avant)) return;
     final double part =
         (la.numero - avant.etat.premier) / (avant.etat.pages - 1);
-    _page = (
+    _proche = (
       numero: ici.etat.premier + (part * (ici.etat.pages - 1)).round(),
       dans: _reglage,
     );
-    _approche = true;
   }
 
   /// Le numero de l'endroit dans [r] ; `null` tant qu'on ne le sait pas.
@@ -199,12 +206,14 @@ class EndroitDuLecteur {
   }
 
   /// Le meme, quand il se sait sans lire de ligne : [r] a les memes pages, ou
-  /// c'est la premiere d'une partie, qui l'est dans toutes les tailles.
+  /// c'est la premiere d'une partie, qui l'est dans toutes les tailles. Une ligne
+  /// gardee en sait plus : elle peut etre au milieu de cette page.
   int? _numeroSansLigne(ReglageLivre r) {
     final PageComptee? page = _page;
     if (page == null) return null;
     if (livre.dessine || page.dans.age == r.age) return page.numero;
-    final bool premiere = page.numero == _volet(page.dans).etat.premier;
+    final bool premiere =
+        _ligne == null && page.numero == _volet(page.dans).etat.premier;
     return premiere ? _volet(r).etat.premier : null;
   }
 

@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
@@ -663,8 +664,9 @@ void main() {
 
   // Les memes suites que `endroit_du_lecteur_test.dart`, moins nombreuses, avec
   // de vrais gestes : le doigt, les fleches, le choix de la taille, une feuille
-  // « Aller a » qui reste ouverte pendant que le reseau repond, le livre ferme
-  // et rouvert.
+  // « Aller a » qui reste ouverte pendant que le reseau repond, le livre quitte
+  // aussitot une page tournee, et rouvert. La verite est tenue a cote : elle ne se relit
+  // jamais dans ce que l'application a garde.
   for (final (String forme, Size ecran) in <(String, Size)>[
     ('telephone', const Size(390, 844)),
     ('telephone couche', const Size(844, 390)),
@@ -677,7 +679,7 @@ void main() {
       testWidgets('au hasard, ${livre.name}, $forme : toujours la meme ligne', (
         WidgetTester tester,
       ) async {
-        int montrees = 0, rouverts = 0, choisies = 0, sautees = 0;
+        int montrees = 0, rouverts = 0, choisies = 0, sautees = 0, proches = 0;
         for (int graine = 0; graine < 10; graine++) {
           final math.Random hasard = math.Random(graine);
           _appareil = StockagePreferencesMemoire();
@@ -713,8 +715,23 @@ void main() {
           final ValueNotifier<bool> ouvert = ValueNotifier<bool>(true);
           await _ouvrir(tester, livre, ecran: ecran, ouvert: ouvert);
 
+          // Vrai quand sa ligne est gardee avec elle : une place rouverte.
+          bool ligneGardee = true;
+          // La derniere verite dont la page a ete lue : la fermeture la garde.
+          (int, ReglageLivre) lue = (vraie, dans);
+
           int attendue(ReglageLivre r) =>
               r.age == dans.age ? vraie : _memeEndroit(livre, vraie, dans, r);
+          // Peut-on savoir a coup sur ou l'on est, dans [r] ?
+          bool seSait(ReglageLivre r) {
+            final VoletLivre v = dans.plan(livre).voletDe(vraie);
+            return ligneGardee ||
+                r.age == dans.age ||
+                vraie == v.etat.premier ||
+                (!_coupes.contains(v.fichier) &&
+                    (_lents[v.fichier]?.isCompleted ?? true));
+          }
+
           ReglageLivre montre() => tester
               .widgetList<PageLivreClasse>(find.byType(PageLivreClasse))
               .first
@@ -725,8 +742,19 @@ void main() {
             if (pages.isEmpty) return;
             montrees++;
             final ReglageLivre r = montre();
-            if (pages.contains(attendue(r))) return;
-            // Sa ligne n'a jamais pu se lire : une page proche.
+            if (seSait(r)) {
+              expect(pages, contains(attendue(r)), reason: dit('la page'));
+              if (find
+                  .byKey(PageLivreClasse.contenuKey)
+                  .evaluate()
+                  .isNotEmpty) {
+                lue = (vraie, dans);
+              }
+              return;
+            }
+            // Sa ligne ne peut pas se lire : une page proche, et la verite n'a
+            // pas change.
+            proches++;
             final VoletLivre v = r.plan(livre).voletDe(attendue(r));
             final int ecart = pages
                 .map((int p) => (p - attendue(r)).abs())
@@ -736,8 +764,16 @@ void main() {
               lessThanOrEqualTo(math.max(2, v.etat.pages ~/ 5)),
               reason: dit('page $pages, attendue ${attendue(r)}'),
             );
-            vraie = pages.first;
-            dans = r;
+          }
+
+          Future<void> fermerEtRouvrir() async {
+            (vraie, dans) = lue;
+            ligneGardee = true;
+            ouvert.value = false;
+            await tester.pump();
+            await tester.pump();
+            ouvert.value = true;
+            rouverts++;
           }
 
           verifier();
@@ -786,6 +822,20 @@ void main() {
                 }
                 vraie = suivante;
                 dans = r;
+                ligneGardee = false;
+                if (ecran.height > 500 && hasard.nextInt(4) == 0) {
+                  // Quitter aussitot : la page qu'on vient de tourner est celle
+                  // ou l'on s'arrete, si elle est la.
+                  await tester.pump();
+                  await tester.pump(AppDelais.pageLue ~/ 4);
+                  final String nom = r.plan(livre).voletDe(vraie).fichier;
+                  if (!_coupes.contains(nom) &&
+                      (_lents[nom]?.isCompleted ?? true)) {
+                    lue = (vraie, dans);
+                  }
+                  suite.add('quitter aussitot, rouvrir');
+                  await fermerEtRouvrir();
+                }
               case 4 || 5:
                 if (find.byKey(BandeDuMode.agesKey).evaluate().isEmpty) {
                   await _ouvrirLeChoix(tester);
@@ -798,24 +848,7 @@ void main() {
                 choisies++;
               case 6 when hasard.nextBool():
                 suite.add('fermer, rouvrir');
-                await _attendre(tester);
-                verifier();
-                // Une page pas encore lue ne s'est pas gardee : on revient a la
-                // derniere qui l'etait.
-                final PlaceLivre? gardee = await _place(livre);
-                ouvert.value = false;
-                await tester.pump();
-                ouvert.value = true;
-                final ReglageLivre? r = tailles
-                    .where(
-                      (ReglageLivre x) => gardee!.pages.startsWith(
-                        x.fichier(livre, gardee.partie),
-                      ),
-                    )
-                    .firstOrNull;
-                dans = r!;
-                vraie = gardee!.page;
-                rouverts++;
+                await fermerEtRouvrir();
               default:
                 // « Aller a », pendant que le reseau repond.
                 if (pages.isEmpty) continue;
@@ -839,6 +872,7 @@ void main() {
                     .pop();
                 vraie = choisie;
                 dans = r;
+                ligneGardee = false;
                 sautees++;
             }
             await _attendre(tester);
@@ -862,7 +896,9 @@ void main() {
         }
         expect(montrees, greaterThan(80));
         expect(choisies, greaterThan(15));
-        expect(sautees + rouverts, greaterThan(8));
+        expect(rouverts, greaterThan(3));
+        expect(sautees, greaterThan(3));
+        expect(proches, lessThan(montrees ~/ 4));
       });
     }
   }

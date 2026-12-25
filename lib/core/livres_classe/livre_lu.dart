@@ -566,14 +566,21 @@ class LivreLu {
   /// la page. Un verset ou une ligne qui n'y est plus : la fin de sa lecon.
   int pageDe(LieuLivre lieu, String version) {
     final List<PageLue> P = pages(version);
-    int fin = 0;
+    int fin = 0, ici = 0;
     for (int i = 0; i < P.length; i++) {
       final LieuLivre l = P[i].lieu;
       if (l.chapitre != lieu.chapitre) continue;
       fin = i + 1;
-      if (l.fin >= lieu.debut) return fin;
+      // La page meme. Un long verset finit parfois sur la page d'apres : les
+      // deux le portent, une seule est celle d'ou l'on vient.
+      if (l.debut == lieu.debut && l.fin == lieu.fin) return fin;
+      if (ici == 0 && l.fin >= lieu.debut) ici = fin;
     }
-    return fin == 0 ? 1 : fin;
+    return ici > 0
+        ? ici
+        : fin == 0
+        ? 1
+        : fin;
   }
 
   /// Ce que la page dit, dans l'ordre : pour un lecteur d'ecran. [sans] : ce qui

@@ -182,11 +182,23 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
     _envoi = Timer(AppDelais.envoiDeLaPlace, () => unawaited(relire()));
   }
 
-  /// Le livre se ferme, ou l'application passe derriere : ce qui attend part.
+  /// L'application passe derriere : ce qui attend part.
   void envoyer() {
     if (!(_envoi?.isActive ?? false)) return;
     _envoi?.cancel();
     unawaited(relire());
+  }
+
+  /// Le livre se ferme : [derniere], la page ou l'on s'arrete, se garde, et ce
+  /// qui attend part. L'ecran l'appelle en partant : rien ne change avant qu'il
+  /// ait fini, et rien ne passe a un compte arrive entre-temps.
+  void fermer(PlaceLecture? derniere, {String? lecteur}) {
+    final int tour = _tour;
+    scheduleMicrotask(() {
+      if (!_vaut(tour) || ref.read(_compteProvider) != _compte) return;
+      if (derniere != null) noter(derniere, lecteur: lecteur);
+      envoyer();
+    });
   }
 
   /// Garde l'affichage choisi dans les livres.

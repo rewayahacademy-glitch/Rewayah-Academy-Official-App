@@ -143,15 +143,21 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   void initState() {
     super.initState();
     // L'application passe derriere : la place part sans attendre.
-    _cycle = AppLifecycleListener(onHide: _carnet.envoyer);
+    _cycle = AppLifecycleListener(
+      onHide: () {
+        if (_aGarder) _garder();
+        _carnet.envoyer();
+      },
+    );
     unawaited(_seSouvenir());
   }
 
   @override
   void dispose() {
     _cycle.dispose();
-    _carnet.envoyer();
     _retenir?.cancel();
+    // La page qu'on vient de tourner est celle ou l'on s'arrete.
+    _carnet.fermer(_aGarder ? _placeLue : null, lecteur: _avec?.id);
     for (final ProviderSubscription<AsyncValue<LivreLu>> f
         in _fichiers.values) {
       f.close();
@@ -160,12 +166,14 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   }
 
   /// Un fichier du livre. Des qu'on l'a regarde, on le suit : en arrivant, ou en
-  /// manquant, il fait avancer. Aucune attente ne garde une reponse d'avant.
-  AsyncValue<LivreLu> _fichier(String nom) =>
-      (_fichiers[nom] ??= ref.listenManual<AsyncValue<LivreLu>>(
-        livreLuProvider(nom),
-        (AsyncValue<LivreLu>? _, AsyncValue<LivreLu> _) => _avancer(),
-      )).read();
+  /// manquant, il fait avancer. Aucune attente ne garde une reponse d'avant. En
+  /// partant, on n'en regarde plus de nouveau.
+  AsyncValue<LivreLu> _fichier(String nom) => context.mounted
+      ? (_fichiers[nom] ??= ref.listenManual<AsyncValue<LivreLu>>(
+          livreLuProvider(nom),
+          (AsyncValue<LivreLu>? _, AsyncValue<LivreLu> _) => _avancer(),
+        )).read()
+      : _fichiers[nom]?.read() ?? const AsyncLoading<LivreLu>();
 
   void _redemander(String nom) => ref.invalidate(livreLuProvider(nom));
 
@@ -309,9 +317,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     );
   }
 
-  /// Garde la page restee sous les yeux ([AppDelais.pageLue]) : pas celles
-  /// qu'on ne fait que passer. Une page pas encore lue se gardera en arrivant ;
-  /// d'ici la, ce qui etait garde reste.
+  /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
+  /// quitte le livre : pas celles qu'on ne fait que passer. Une page pas encore
+  /// lue se gardera en arrivant ; d'ici la, ce qui etait garde reste.
   void _retenirPlace() {
     _aGarder = true;
     _retenir?.cancel();
@@ -320,18 +328,21 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
 
   void _garder() {
     _retenir?.cancel();
-    final PlaceLivre? place = _ici!.place;
+    final PlaceLecture? place = _placeLue;
     if (place == null) return;
     _aGarder = false;
-    _carnet.noter(
-      PlaceLecture(
-        ressource: _livre.ressourceId,
-        le: DateTime.now(),
-        endroit: place.garde,
-      ),
-      lecteur: _avec?.id,
-    );
+    _carnet.noter(place, lecteur: _avec?.id);
   }
+
+  /// La page sous les yeux, a garder ; `null` tant qu'elle n'est pas lue.
+  PlaceLecture? get _placeLue => switch (_ici?.place) {
+    final PlaceLivre place => PlaceLecture(
+      ressource: _livre.ressourceId,
+      le: DateTime.now(),
+      endroit: place.garde,
+    ),
+    null => null,
+  };
 
   /// Un choix de la personne : il vaut la prochaine fois aussi. La page montree
   /// reste jusqu'a ce que la nouvelle soit lue : rien ne clignote.
