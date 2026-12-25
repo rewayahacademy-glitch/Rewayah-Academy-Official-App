@@ -270,13 +270,15 @@ class SceneClasse extends StatelessWidget {
     }
 
     // Aucun cadre ne touche le bord de l'ecran (16 de chaque cote) ni ne passe
-    // sous les commandes (16 dessous).
+    // sous les commandes (16 dessous ; telephone couche, la marge de la barre
+    // suffit).
+    final bool couchee = SceneCouchee.de(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
         0,
         AppSpacing.lg,
-        AppSpacing.lg,
+        couchee ? 0 : AppSpacing.lg,
       ),
       // Le relais garde la memoire de la scene (quelqu'un est-il deja venu ?)
       // et laisse Praxis baisser sa pancarte quand l'attente s'en va ; la
@@ -309,6 +311,9 @@ class SceneClasse extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: GrilleVisages(
+                      ecart: couchee ? AppSpacing.sm : AppSpacing.lg,
+                      coteMin: couchee ? SceneCouchee.coteMin : coteMinCadre,
+                      pagesSurLeCote: couchee,
                       cadres: <EntreeGrille>[
                         for (final ParticipantSalle p in distants)
                           EntreeGrille(
@@ -347,7 +352,7 @@ class SceneClasse extends StatelessWidget {
                   ),
                   // « Ouvrir le Coran » : sous la grille, centre, jamais sur un
                   // visage.
-                  if (action != null) ...<Widget>[
+                  if (action != null && !couchee) ...<Widget>[
                     Ecart.vLg,
                     Center(
                       key: cleAction,
