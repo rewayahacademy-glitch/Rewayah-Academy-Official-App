@@ -30,13 +30,17 @@ import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/widgets/image_livre.dart';
+import 'package:rewayah_academy/core/widgets/nav_shell.dart' show NavShell;
 import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/catalogue/petite_couverture.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/libelles_bibliotheque.dart'
     show libelleType;
 import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/moteur_points.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/personnages_points.dart'
+    show PortraitPoints;
 import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
 import 'package:rewayah_academy/features/tc_catalogue/routes_tc_b.dart';
@@ -417,6 +421,63 @@ void main() {
     expect(find.byType(LecteurLivrePage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final Size taille in const <Size>[Size(390, 844), Size(320, 568)]) {
+    testWidgets(
+      'au telephone, $taille, le jeu prend tout l ecran : la barre du '
+      'bas s efface, et revient avec le livre',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          AppRole.student,
+          adresse,
+          _bibliotheque(),
+          taille: taille,
+        );
+        final Finder barre = find.byKey(NavShell.barreBasseKey);
+        final Finder jouer = find.byKey(LecteurLivrePage.jouerKey);
+        for (int i = 0; i < 2; i++) {
+          await tester.fling(find.byType(PageView), const Offset(300, 0), 1200);
+          await tester.pumpAndSettle();
+        }
+        expect(barre, findsOneWidget);
+        await tester.tap(jouer);
+        await attendreLeJeu(tester);
+        void toutLEcran() {
+          expect(barre, findsNothing);
+          // Khadija et Bilal, au bord du bas.
+          expect(find.byType(PortraitPoints), findsNWidgets(2));
+          for (final Element p in find.byType(PortraitPoints).evaluate()) {
+            expect(
+              tester.getRect(find.byWidget(p.widget)).bottom,
+              closeTo(tester.view.physicalSize.height, 1),
+            );
+          }
+        }
+
+        toutLEcran();
+        final MoteurPoints partie = tester
+            .widget<ScenePoints>(find.byType(ScenePoints))
+            .moteur;
+        // Le telephone se couche, puis se redresse : la partie continue, et la
+        // barre ne revient pas.
+        for (final Size ecran in <Size>[taille.flipped, taille]) {
+          tester.view.physicalSize = ecran;
+          await attendreLeJeu(tester);
+          toutLEcran();
+          expect(
+            tester.widget<ScenePoints>(find.byType(ScenePoints)).moteur,
+            same(partie),
+          );
+        }
+        await tester.tap(find.byKey(JeuPointsPage.retourKey));
+        await tester.pumpAndSettle();
+        expect(find.byType(LecteurLivrePage), findsOneWidget);
+        expect(barre, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('une adresse incomplete ouvre le premier jeu ; un livre sans jeu '
       'montre le livre', (WidgetTester tester) async {
