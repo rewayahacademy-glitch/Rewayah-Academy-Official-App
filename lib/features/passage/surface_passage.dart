@@ -86,7 +86,7 @@ typedef Apercu = Widget? Function(
   required AppColorPair fond,
 });
 
-/// Des mots du Coran, sur une ligne.
+/// Des mots du Coran, sur une ligne : jamais coupes, plus petits s'il le faut.
 class MotsDuCoran extends StatelessWidget {
   /// Montre [mots].
   const MotsDuCoran(
@@ -106,14 +106,21 @@ class MotsDuCoran extends StatelessWidget {
   final AppColorPair fond;
 
   @override
-  Widget build(BuildContext context) => Text(
-    mots,
+  Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
-    maxLines: 1,
-    softWrap: false,
-    overflow: TextOverflow.clip,
-    style: fond.applyTo(
-      AppTypography.mushaf15L(taille: taille, interligne: 1.6),
+    child: SizedBox(
+      height: MediaQuery.textScalerOf(context).scale(taille * 1.6),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          mots,
+          maxLines: 1,
+          style: fond.applyTo(
+            AppTypography.mushaf15L(taille: taille, interligne: 1.6),
+          ),
+        ),
+      ),
     ),
   );
 }
@@ -149,6 +156,7 @@ class SurfaceDuPassage extends StatefulWidget {
     this.onPose,
     this.onMontrer,
     this.onTenu,
+    this.onAnnule,
     super.key,
   });
 
@@ -177,8 +185,12 @@ class SurfaceDuPassage extends StatefulWidget {
   /// Le clavier arrive sur un bout, qui est peut-etre sur une autre page.
   final ValueChanged<Bout>? onMontrer;
 
-  /// Le doigt prend un rond, puis le lache.
-  final ValueChanged<bool>? onTenu;
+  /// Le doigt prend un rond ; [onPose] ou [onAnnule] suit.
+  final VoidCallback? onTenu;
+
+  /// L'appareil a repris le doigt (un appel, un geste du systeme) : rien ne
+  /// s'est passe.
+  final VoidCallback? onAnnule;
 
   /// La page.
   final Widget child;
@@ -216,6 +228,9 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
 
   /// Un doigt pose hors des ronds : un toucher, s'il se leve au meme endroit.
   ({int pointeur, Offset ou})? _pose;
+
+  /// Ou le doigt a pris le rond, tant qu'il n'a pas bouge.
+  Offset? _prise;
 
   @override
   void dispose() {
@@ -285,6 +300,12 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   static const double _cote = AppTouchTarget.standard;
   static const double _remonte = 6;
 
+  /// Vrai quand [global] touche le rond qui se voit, et pas ce qui l'entoure
+  /// dans sa cible : des mots s'y lisent.
+  bool _surLeRond(Bout bout, Offset global) =>
+      (_ici(global) - _cible(bout)!.topCenter - const Offset(0, 16)).distance <=
+      14;
+
   /// Le rond sous [global], le plus proche quand les deux se touchent.
   Bout? _rondSous(Offset global) {
     final Offset point = _ici(global);
@@ -309,13 +330,18 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
         _ici(global) -
         Offset(_bord(bout, b) + (bout == Bout.debut ? -6 : 6), b.center.dy);
     _doigt.value = global;
+    _prise = _surLeRond(bout, global) ? null : global;
     setState(() => _tenu = bout);
-    widget.onTenu?.call(true);
+    widget.onTenu?.call();
     _portail.show();
   }
 
   void _tirer(Offset global) {
     _doigt.value = global;
+    if (_prise case final Offset prise
+        when (global - prise).distance >= kTouchSlop) {
+      _prise = null;
+    }
     final Offset doigt = _ici(global), point = doigt - _ecart;
     _surveillerLeBord(doigt.dy);
     if (_tournee) return;
@@ -324,7 +350,7 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     _changer(widget.suite.glisser(widget.passage, _tenu!, zone.borne), _tenu!);
   }
 
-  void _lacher() {
+  void _lacher({required bool annule}) {
     _attente?.cancel();
     _attente = null;
     _dehors = 0;
@@ -332,8 +358,11 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     if (!mounted) return;
     _portail.hide();
     setState(() => _tenu = null);
-    widget.onTenu?.call(false);
-    widget.onPose?.call();
+    (annule ? widget.onAnnule : widget.onPose)?.call();
+    // Un toucher a cote du rond choisit ce qui s'y lit.
+    final Offset? prise = _prise;
+    _prise = null;
+    if (prise != null && !annule) _toucher(prise);
   }
 
   /// Rend vrai quand le passage a change.
@@ -361,11 +390,13 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
 
   void _tourner() {
     final PageAuBord? cote = widget.auBord?.call(_tenu!, _dehors);
-    if (cote == null) return;
-    unawaited(HapticFeedback.selectionClick());
-    _tournee = true;
-    cote.tourner();
-    // Le doigt reste la : la page d'apres.
+    if (cote != null) {
+      unawaited(HapticFeedback.selectionClick());
+      _tournee = true;
+      cote.tourner();
+    }
+    // Le doigt reste la : la page d'apres, ou celle d'a cote quand elle sera
+    // lue.
     _attente = Timer(AppMouvement.tourAuBord, _tourner);
   }
 
@@ -846,9 +877,10 @@ class _PriseDuRond extends OneSequenceGestureRecognizer {
   late Bout? Function(Offset global) rond;
   late void Function(Bout bout, Offset global) onPris;
   late ValueChanged<Offset> onTire;
-  late VoidCallback onLache;
+  late void Function({required bool annule}) onLache;
 
   bool _tient = false;
+  bool _annule = false;
 
   @override
   bool isPointerAllowed(PointerDownEvent e) =>
@@ -858,6 +890,7 @@ class _PriseDuRond extends OneSequenceGestureRecognizer {
   void addAllowedPointer(PointerDownEvent e) {
     super.addAllowedPointer(e);
     _tient = true;
+    _annule = false;
     resolve(GestureDisposition.accepted);
     onPris(rond(e.position)!, e.position);
   }
@@ -866,6 +899,7 @@ class _PriseDuRond extends OneSequenceGestureRecognizer {
   void handleEvent(PointerEvent e) {
     if (e is PointerMoveEvent) onTire(e.position);
     if (e is PointerUpEvent || e is PointerCancelEvent) {
+      _annule = e is PointerCancelEvent;
       stopTrackingPointer(e.pointer);
     }
   }
@@ -873,7 +907,7 @@ class _PriseDuRond extends OneSequenceGestureRecognizer {
   @override
   void didStopTrackingLastPointer(int pointeur) {
     _tient = false;
-    onLache();
+    onLache(annule: _annule);
   }
 
   @override

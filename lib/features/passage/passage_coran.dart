@@ -217,6 +217,7 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran>
       onPose: poser,
       onMontrer: montrer,
       onTenu: tenir,
+      onAnnule: annuler,
       child: Padding(
         // La place d'un doigt au bord des lignes.
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

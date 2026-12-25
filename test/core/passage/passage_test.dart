@@ -166,6 +166,14 @@ void main() {
       expect(coran.toucher(p, _v(78, 11)), p.avec(fin: _v(78, 11)));
     });
 
+    test(
+      'touche sur son debut, un seul verset ; sur sa fin, rien ne change',
+      () {
+        expect(coran.toucher(p, _v(78, 6)), p.avec(fin: _v(78, 6)));
+        expect(coran.toucher(p, _v(78, 16)), p);
+      },
+    );
+
     test('un passage propose prend sa fin au premier toucher', () {
       final Passage propose = Passage(support: supportCoran, debut: _v(78, 6));
       expect(coran.toucher(propose, _v(78, 16)), p);

@@ -2,6 +2,7 @@
 // versets d'une sourate en grands mots, les gestes d'un livre dessine (cahier par
 // eleve, maquette validee par le directeur le 25/12/2026). Les gestes du doigt
 // communs aux deux pieces sont essayes sur la page du Coran.
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -201,6 +202,23 @@ void main() {
       expect(carte.garde, lire(('R1', 8), ('L12', 1)));
     });
 
+    testWidgets('la partie d\'a cote arrive tard : le doigt attend, la page '
+        'tourne quand elle est lue', (WidgetTester tester) async {
+      final Completer<void> reseau = Completer<void>();
+      ChargeurLivres.lectureWebDesTests = (String chemin) async {
+        if (chemin.contains('voyelles')) await reseau.future;
+        return lectureDuSite()(chemin);
+      };
+      final EtatCarte carte = await ouvrir(tester, lire(('R1', 8), ('R1', 10)));
+      final TestGesture doigt = await tournerAuBord(tester, Bout.fin);
+      expect(bout(tester, Bout.fin), contains('Ligne 10'));
+      reseau.complete();
+      await stabiliser(tester);
+      expect(bout(tester, Bout.fin), contains('Leçon 12, ligne 1'));
+      await lever(tester, doigt);
+      expect(carte.garde, lire(('R1', 8), ('L12', 1)));
+    });
+
     testWidgets('sans fin : un seul rond, le toucher la pose', (
       WidgetTester tester,
     ) async {
@@ -222,7 +240,7 @@ void main() {
       final EtatCarte carte = await ouvrir(tester, lecon);
       await tester.tap(find.byKey(CadreDuPassage.cleTitre));
       await stabiliser(tester);
-      expect(find.text('Où l\'élève a-t-il commencé ?'), findsOneWidget);
+      expect(find.text('Où l\'élève a-t-il commencé\u00A0?'), findsOneWidget);
       // La premiere entree d'une partie est son annonce : le passage commence a
       // sa premiere lecon.
       await tester.tap(find.byKey(FeuilleAllerALivre.cleEntree(33)));
@@ -530,6 +548,7 @@ void main() {
               echelleTexte: echelle,
             );
             expect(tester.takeException(), isNull);
+            if (marque) motsEntiers(tester);
             await tester.pumpWidget(const SizedBox());
           }
         }

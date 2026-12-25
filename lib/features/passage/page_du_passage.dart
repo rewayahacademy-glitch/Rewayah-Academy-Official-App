@@ -45,7 +45,10 @@ mixin PageDuPassage<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   int? derniere;
 
   /// Vrai quand le doigt tient un rond.
-  bool tenu = false;
+  bool get tenu => _avant != null;
+
+  /// Ce que l'ecran montrait quand le doigt a pris le rond.
+  ({Passage passage, int? tournee, Bout? montre})? _avant;
 
   /// Vrai : on marque ; faux : on lit.
   bool get marque => onPassage != null;
@@ -59,13 +62,24 @@ mixin PageDuPassage<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     montre = null;
   }
 
-  /// Le doigt prend un rond, puis le lache.
-  void tenir(bool tenu) => setState(() => this.tenu = tenu);
+  /// Le doigt prend un rond.
+  void tenir() => setState(
+    () => _avant = (passage: passage, tournee: tournee, montre: montre),
+  );
 
   /// Le geste est fini.
   void poser() {
+    if (tenu) setState(() => _avant = null);
     if (passage != donne) onPassage?.call(passage);
   }
+
+  /// Le geste n'a pas eu lieu : tout revient comme avant lui.
+  void annuler() => setState(() {
+    passage = _avant!.passage;
+    tournee = _avant!.tournee;
+    montre = _avant!.montre;
+    _avant = null;
+  });
 
   /// L'endroit a montrer, et le bout qu'il est.
   (Borne, Bout) get aMontrer =>

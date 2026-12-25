@@ -89,6 +89,10 @@ class CadreDuPassage extends StatelessWidget {
   /// La colonne des commandes, a cote de la page, et la place qui la permet.
   static const double _commandes = 300, _deuxColonnes = 740;
 
+  /// En dessous, les deux cases l'une sous l'autre : cote a cote, leurs mots se
+  /// couperaient.
+  static const double _deuxCases = 250;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints place) {
@@ -98,7 +102,12 @@ class CadreDuPassage extends StatelessWidget {
         cote ? place.maxWidth - _commandes - AppSpacing.xxl : place.maxWidth,
         math.max(_pageMin, (fenetre - (cote ? 80 : 160)) / ratio),
       );
-      final Widget bouts = _bouts(context, cote: cote);
+      final Widget bouts = _bouts(
+        context,
+        empiles:
+            cote ||
+            place.maxWidth < MediaQuery.textScalerOf(context).scale(_deuxCases),
+      );
       final Widget? pages =
           onTitre != null || onSuivante != null || onPrecedente != null
           ? _pages(context)
@@ -154,7 +163,7 @@ class CadreDuPassage extends StatelessWidget {
     FontWeight.w600,
   );
 
-  Widget _bouts(BuildContext context, {required bool cote}) {
+  Widget _bouts(BuildContext context, {required bool empiles}) {
     final Borne? fin = passage.fin;
     final AppColorPair fond = AppPalette.of(context).surfaceRaised;
     // Sa place reste quand les mots n'y sont pas encore : rien ne saute.
@@ -181,7 +190,7 @@ class CadreDuPassage extends StatelessWidget {
         lieu: fin == null ? null : passage.boutEnMots(fin),
       ),
     ];
-    if (cote) {
+    if (empiles) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.sm,
@@ -363,9 +372,22 @@ class _Bout extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(titre, style: petit),
+              // Une ligne, toujours : les mots des deux cases restent face a
+              // face.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(titre, maxLines: 1, style: petit),
+              ),
               ?apercu,
-              Text(lieu == null ? ' ' : enTeteDePhrase(lieu!), style: petit),
+              // Deux lignes d'avance : « Verset 4 » qui devient « Sourate An-Nas,
+              // verset 5 » ne pousse pas la page.
+              Stack(
+                children: <Widget>[
+                  ExcludeSemantics(child: Text('\n', style: petit)),
+                  Text(lieu == null ? '' : enTeteDePhrase(lieu!), style: petit),
+                ],
+              ),
             ],
           ),
         ),

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OffsetLayer;
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderParagraph;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/passage/passage.dart';
@@ -119,11 +119,49 @@ String texteDe(WidgetTester tester, Key cle) => <String>[
           .descendant(of: find.byKey(cle), matching: find.byType(Text))
           .evaluate())
     // L'espace insecable d'avant les deux-points.
-    (e.widget as Text).data?.replaceAll('\u00A0', ' ') ?? '',
+    if ((e.widget as Text).data?.replaceAll('\u00A0', ' ') case final String s
+        when s.trim().isNotEmpty)
+      s,
 ].join(' | ');
 
 String bout(WidgetTester tester, Bout b) =>
     texteDe(tester, CadreDuPassage.cleBout(b));
+
+/// Dans les deux cases, aucun mot n'est coupe ni cache, leurs titres tiennent sur
+/// une ligne et leurs noms sur trois.
+void motsEntiers(WidgetTester tester) {
+  for (final Bout b in Bout.values) {
+    final Finder boite = find.byKey(CadreDuPassage.cleBout(b));
+    final Rect la = tester.getRect(boite);
+    final Finder mots = find.descendant(
+      of: boite,
+      matching: find.byType(RichText),
+    );
+    for (int i = 0; i < mots.evaluate().length; i++) {
+      final RenderParagraph r = tester.renderObject(mots.at(i));
+      final Rect ou = tester.getRect(mots.at(i));
+      expect(ou.left, greaterThanOrEqualTo(la.left), reason: '$b, mots $i');
+      expect(ou.right, lessThanOrEqualTo(la.right), reason: '$b, mots $i');
+      expect(
+        r.getMinIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(r.size.width + 0.01),
+        reason: '$b : un mot plus long que sa ligne, « ${r.text} »',
+      );
+    }
+    // Une ligne fait 20 points.
+    final TextScaler echelle = MediaQuery.textScalerOf(tester.element(boite));
+    expect(
+      tester.getSize(mots.first).height,
+      lessThanOrEqualTo(echelle.scale(20)),
+      reason: '$b : le titre de la case',
+    );
+    expect(
+      tester.getSize(mots.last).height,
+      lessThanOrEqualTo(echelle.scale(60)),
+      reason: '$b : son nom, sur trois lignes au plus',
+    );
+  }
+}
 
 /// Ce que la lecture dit d'un bout, au-dessus de la page.
 String legende(WidgetTester tester, Bout b) => tester

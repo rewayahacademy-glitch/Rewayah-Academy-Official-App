@@ -430,6 +430,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
     onPose: poser,
     onMontrer: montrer,
     onTenu: tenir,
+    onAnnule: annuler,
     child: child,
   );
 

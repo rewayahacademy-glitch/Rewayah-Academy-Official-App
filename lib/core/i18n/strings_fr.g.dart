@@ -7476,7 +7476,7 @@ class Traductions$passage$fr {
 	String get autreSourate => 'Choisir une autre sourate';
 
 	/// fr: 'Où l'élève a-t-il commencé ?'
-	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
+	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
 }
 
 // Path: commun.langue

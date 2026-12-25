@@ -125,12 +125,15 @@ class SuiteDeReperes {
 
   /// [p] apres un toucher sur [la] : le bout le plus proche y vient. Un passage
   /// qui n'a pas de fin en prend une ; touche avant son debut, il commence la.
+  /// Touche sur son debut, il s'y arrete : un seul verset. Sur sa fin, rien ne
+  /// change : on la confirme.
   Passage toucher(Passage p, Borne la) {
     final int? ici = place(la), debut = place(p.debut);
     if (ici == null) return p;
     if (p.fin == null && debut != null && ici < debut) {
       return p.avec(debut: la, fin: p.debut);
     }
+    if (la == p.debut) return p.avec(fin: la);
     return glisser(p, boutProche(p, la), la);
   }
 }

@@ -236,11 +236,73 @@ void main() {
     await tester.tapAt(bandes(tester, v(78, 5)).first.center);
     await tester.pump();
     expect(carte.garde, passage(v(78, 5), v(78, 22)));
-    // Toucher un rond ne change rien.
+    // Toucher un rond, ou le verset de la fin, ne change rien.
     final int combien = carte.donnes.length;
     await tester.tapAt(rond(tester, Bout.fin));
     await tester.pump();
+    await tester.tapAt(bandes(tester, v(78, 22)).last.center);
+    await tester.pump();
     expect(carte.donnes, hasLength(combien));
+  });
+
+  testWidgets('toucher le verset du debut n\'en garde qu\'un', (
+    WidgetTester tester,
+  ) async {
+    final EtatCarte carte = await ouvrir(tester, lecon);
+    await tester.tapAt(bandes(tester, v(78, 6)).first.center);
+    await tester.pump();
+    expect(carte.donnes, <Passage>[passage(v(78, 6), v(78, 6))]);
+  });
+
+  testWidgets('un toucher a cote du rond choisit le verset qui s\'y lit', (
+    WidgetTester tester,
+  ) async {
+    final EtatCarte carte = await ouvrir(
+      tester,
+      lecon,
+      taille: const Size(320, 1100),
+    );
+    // Dans la cible du rond de la fin, a cote du rond qui se voit.
+    final Offset la = rond(tester, Bout.fin) + const Offset(18, -8);
+    expect(tester.getRect(rondDe(Bout.fin)).contains(la), isTrue);
+    final Borne dessous = zones(tester)
+        .singleWhere((ZoneDePage z) => z.bandes.any((Rect b) => b.contains(la)))
+        .borne;
+    expect(dessous, isNot(lecon.fin));
+    await tester.tapAt(la);
+    await tester.pump();
+    expect(carte.donnes, <Passage>[passage(v(78, 6), dessous)]);
+  });
+
+  testWidgets('un geste repris par l\'appareil n\'a pas eu lieu', (
+    WidgetTester tester,
+  ) async {
+    final EtatCarte carte = await ouvrir(tester, lecon);
+    // Une page plus loin, deja : l'appareil reprend le doigt.
+    final Rect derniere = bandes(tester, v(78, 30)).last;
+    final TestGesture doigt = await tirer(
+      tester,
+      Bout.fin,
+      Offset(derniere.center.dx, derniere.bottom + 60),
+    );
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(bout(tester, Bout.fin), contains('Verset 31'));
+    await doigt.cancel();
+    await tester.pump();
+    expect(carte.donnes, isEmpty);
+    expect(bout(tester, Bout.fin), contains('Verset 16'));
+    expect(find.text('Page 582, An-Naba\''), findsOneWidget);
+    expect(find.byKey(SurfaceDuPassage.cleBulle), findsNothing);
+    // Le geste suivant repart de la.
+    final TestGesture autre = await tirer(
+      tester,
+      Bout.fin,
+      dessous(tester, Bout.fin, v(78, 18)),
+    );
+    await autre.up();
+    await tester.pump();
+    expect(carte.donnes, <Passage>[passage(v(78, 6), v(78, 18))]);
   });
 
   testWidgets('tenu sous la derniere ligne, la page tourne et le bout suit', (
@@ -270,27 +332,41 @@ void main() {
     expect(bout(tester, Bout.debut), contains(debutDe(v(78, 6))));
   });
 
-  testWidgets('la page ne bouge pas sous le doigt quand les mots s\'allongent', (
+  testWidgets('d\'une sourate a l\'autre, la page ne bouge pas', (
+    WidgetTester tester,
+  ) async {
+    await ouvrir(tester, passage(v(112, 1), v(112, 4)));
+    final Rect avant = tester.getRect(find.byType(PageMadina15));
+    // « Verset 4 » devient « Sourate An-Nas, verset 5 » : sa place attendait.
+    await tester.tapAt(bandes(tester, v(114, 5)).first.center);
+    await tester.pump();
+    expect(bout(tester, Bout.fin), contains('Sourate An-Nâs, verset 5'));
+    expect(tester.getRect(find.byType(PageMadina15)), avant);
+  });
+
+  testWidgets('un nom long ne pousse pas la page sous le doigt', (
     WidgetTester tester,
   ) async {
     final EtatCarte carte = await ouvrir(
       tester,
-      passage(v(112, 1), v(112, 4)),
-      echelleTexte: 1.3,
+      passage(v(82, 1), v(82, 19)),
+      taille: const Size(320, 1100),
     );
     final Rect avant = tester.getRect(find.byType(PageMadina15));
-    // « Verset 4 » devient « Sourate An-Nas, verset 5 » : deux lignes de plus.
-    final Offset la = dessous(tester, Bout.fin, v(114, 5));
+    final Offset la = dessous(tester, Bout.fin, v(83, 4));
     final TestGesture doigt = await tirer(tester, Bout.fin, la);
     expect(tester.getRect(find.byType(PageMadina15)), avant);
     for (int i = 0; i < 4; i++) {
       await doigt.moveBy(Offset(i.isEven ? 1 : -1, 0));
       await tester.pump(const Duration(milliseconds: 16));
-      expect(bout(tester, Bout.fin), contains('Sourate An-Nâs, verset 5'));
+      expect(
+        bout(tester, Bout.fin),
+        contains('Sourate Al-Mutaffifîn, verset 4'),
+      );
     }
     await doigt.up();
     await tester.pump();
-    expect(carte.donnes, <Passage>[passage(v(112, 1), v(114, 5))]);
+    expect(carte.donnes, <Passage>[passage(v(82, 1), v(83, 4))]);
     // Le doigt leve, les mots prennent leur place.
     expect(
       tester.getRect(find.byType(PageMadina15)).top,
@@ -380,7 +456,7 @@ void main() {
     final EtatCarte carte = await ouvrir(tester, lecon);
     await tester.tap(find.byKey(CadreDuPassage.cleTitre));
     await stabiliser(tester);
-    expect(find.text('Où l\'élève a-t-il commencé ?'), findsOneWidget);
+    expect(find.text('Où l\'élève a-t-il commencé\u00A0?'), findsOneWidget);
     await tester.enterText(find.byKey(FeuilleNavigationCoran.champKey), '112');
     await stabiliser(tester);
     await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('112')));
@@ -501,6 +577,7 @@ void main() {
           final Rect page = tester.getRect(find.byType(PageMadina15));
           expect(page.left, greaterThanOrEqualTo(0));
           expect(page.right, lessThanOrEqualTo(taille.width));
+          if (marque) motsEntiers(tester);
           await tester.pumpWidget(const SizedBox());
         }
       }
