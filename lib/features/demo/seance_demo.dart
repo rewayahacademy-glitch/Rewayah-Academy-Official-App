@@ -15,7 +15,7 @@ import '../../core/tc_groupe/group_summary_vm.dart' show TitreEnseignant;
 import '../../core/tc_horloge/chrono_seance.dart';
 import '../../core/tc_outils/annotation_layer.dart';
 import '../../core/tc_telechargement/port_etat_offline.dart';
-import '../salle_seance/depuis_salle.dart';
+import '../../core/widgets/avatar_tile.dart' show initialesDe;
 import '../salle_seance/resultat_seance.dart';
 import '../salle_seance/vue_seance.dart';
 import 'enseignant_demo.dart';
@@ -796,7 +796,7 @@ abstract final class DonneesSeanceDemo {
       role: role,
       nomClasse: classe,
       nomEnseignant: nom,
-      initialesEnseignant: DepuisSalle.initiales(nom),
+      initialesEnseignant: initialesDe(nom),
       prenomEleve: enseignant ? null : prenomEleve,
       horloge:
           (etat == EtatDemoSalle.visite && enseignant) ||

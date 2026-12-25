@@ -4889,6 +4889,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         salle: vue,
         mode: AppMetriques.of(context).mode,
         nomEnseignantConnu: annuaire.enseignant,
+        prenomEnseignantConnu: annuaire.prenomEnseignant,
         paysEnseignant: annuaire.paysEnseignant,
         idEnseignant: ficheEnseignant?.id,
         nomClasse: nomClasse,

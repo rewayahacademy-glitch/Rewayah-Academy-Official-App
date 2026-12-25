@@ -5,6 +5,7 @@ Ce qui se voit (il joue, il s'arrete quand on passe, il commence sur l'image fix
 docs/current/SITE-AMELIORATION-2026-12-23/17-ECRANS-ANIMES.md. Ici, ce qui le ferait revenir en arriere."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -119,6 +120,18 @@ class Pages(unittest.TestCase):
                 self.assertTrue(len(ensemble) == 1 or ensemble == {"profils", "travail"}, (ident, ecran, ensemble))
         html = (self.sortie / "fr" / "cours.html").read_text(encoding="utf-8")
         self.assertRegex(html, r'data-film="/fr/assets/film-place-fr"[^>]* data-tour="1"')
+
+    def test_un_film_refait_change_d_adresse(self) -> None:
+        # Un navigateur garde un film un jour, et peut le montrer encore une semaine : sous la meme adresse, un film refait restait l'ancien.
+        vus = set()
+        for page in self.sortie.rglob("*.html"):
+            for place in PLACE.findall(page.read_text(encoding="utf-8")):
+                nom = re.search(r' data-film="/fr/assets/(film-[\w-]+)"', place).group(1)
+                contenu = b"".join((self.sortie / "fr" / "assets" / f"{nom}.{ext}").read_bytes() for ext in ("webm", "mp4"))
+                self.assertIn(f' data-version="{hashlib.sha256(contenu).hexdigest()[:10]}"', place, f"{page.name} : {nom}")
+                vus.add(nom)
+        self.assertEqual(vus, {f.stem for f in FILMS})
+        self.assertIn("source.src = f.place.getAttribute('data-film') + '.' + type + '?v=' + f.place.getAttribute('data-version');", JS)
 
     def test_un_film_se_garde_comme_une_image(self) -> None:
         regles = json.loads((self.sortie / "vercel.json").read_text(encoding="utf-8"))["headers"]

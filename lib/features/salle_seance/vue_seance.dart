@@ -550,9 +550,13 @@ class CompteSeance {
     required this.initiales,
     this.pays,
     this.id,
-  });
+    String? prenom,
+  }) : prenom = prenom ?? nom;
 
   final String nom;
+
+  /// Le prenom seul, sans titre : la source de l'initiale.
+  final String prenom;
 
   /// L'id de la personne, pour lire sa photo a la source unique
   /// (`photoPersonneProvider`) ; `null` : initiales seules.
@@ -572,6 +576,7 @@ class VueSeance {
     required this.nomClasse,
     required this.nomEnseignant,
     required this.initialesEnseignant,
+    String? prenomEnseignant,
     this.paysEnseignant,
     this.idEnseignant,
     this.idEleve,
@@ -622,7 +627,7 @@ class VueSeance {
     this.traitsNonPartages = const <String>{},
     this.conservation = ConservationNotes.seanceSeulement,
     this.supportRecu = EtatSupportRecu.pret,
-  });
+  }) : prenomEnseignant = prenomEnseignant ?? nomEnseignant;
 
   /// TB-RC : le support presente chez le destinataire. Lu par
   /// [etatSupportRecu], jamais directement par un widget.
@@ -683,6 +688,9 @@ class VueSeance {
   final RoleSeance role;
   final String nomClasse;
   final String nomEnseignant;
+
+  /// Son prenom seul, sans titre : la source de son initiale.
+  final String prenomEnseignant;
 
   /// Le pays de l'enseignant, lu sous son nom avec son drapeau ; `null` : rien
   /// n'est ecrit.
@@ -1207,6 +1215,7 @@ class VueSeance {
   CompteSeance get compte => _enseignant || prenomEleve == null
       ? CompteSeance(
           nom: nomEnseignant,
+          prenom: prenomEnseignant,
           initiales: initialesEnseignant,
           pays: paysEnseignant,
           id: idEnseignant,
@@ -1755,6 +1764,7 @@ class VueSeance {
     role: role ?? this.role,
     nomClasse: nomClasse,
     nomEnseignant: nomEnseignant,
+    prenomEnseignant: prenomEnseignant,
     initialesEnseignant: initialesEnseignant,
     idEnseignant: idEnseignant,
     idEleve: idEleve,

@@ -33,6 +33,11 @@ export interface MotsResumeDirection {
   intro: string
   /// Un resume sans aucune ligne (le serveur n'en enfile jamais ; le modele reste lisible).
   vide: string
+  /// Les seances reportees que personne n'a encore datees (directeur, 25/12/2026) : le sujet et l'introduction d'un
+  /// resume qui ne contient que cela, et le libelle de la ligne.
+  sujetDates: (n: number) => string
+  introDates: (n: number) => string
+  datesAFixer: string
   /// Une ligne : la sorte, puis son nombre.
   ligne: (libelle: string, n: number) => string
   /// Le lien court de chaque ligne.
@@ -51,6 +56,10 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     titre: 'Le résumé du jour',
     intro: 'Voici ce que l’application vous a signalé ces dernières 24 heures.',
     vide: 'Rien de nouveau ces dernières 24 heures.',
+    sujetDates: (n) => `Nouvelles dates à fixer : ${n}`,
+    introDates: (n) =>
+      n > 1 ? 'Des séances reportées attendent encore leur nouvelle date.' : 'Une séance reportée attend encore sa nouvelle date.',
+    datesAFixer: 'Séances reportées sans nouvelle date',
     ligne: (l, n) => `${l} : ${n}`,
     ouvrir: 'Ouvrir',
     plus: (n) => n > 1 ? `Et ${n} autres notifications.` : 'Et une autre notification.',
@@ -83,6 +92,10 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     titre: 'Today’s summary',
     intro: 'Here is what the app reported to you over the last 24 hours.',
     vide: 'Nothing new over the last 24 hours.',
+    sujetDates: (n) => `New dates to set: ${n}`,
+    introDates: (n) =>
+      n === 1 ? 'One postponed session still has no new date.' : 'Some postponed sessions still have no new date.',
+    datesAFixer: 'Postponed sessions with no new date',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'Open',
     plus: (n) => n === 1 ? 'And one more notification.' : `And ${n} more notifications.`,
@@ -115,6 +128,10 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     titre: 'ملخص اليوم',
     intro: 'هذا ما أبلغكم به التطبيق خلال الساعات الأربع والعشرين الماضية.',
     vide: 'لا جديد خلال الساعات الأربع والعشرين الماضية.',
+    sujetDates: (n) => `مواعيد جديدة تنتظر التحديد: ${n}`,
+    introDates: (n) =>
+      n === 1 ? 'ما زالت حصة مؤجلة تنتظر موعدها الجديد.' : n === 2 ? 'ما زالت حصتان مؤجلتان تنتظران موعدهما الجديد.' : 'ما زالت حصص مؤجلة تنتظر موعدها الجديد.',
+    datesAFixer: 'حصص مؤجلة بلا موعد جديد',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'فتح',
     plus: (n) => `وإشعارات أخرى: ${n}.`,
@@ -147,6 +164,10 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     titre: 'El resumen del día',
     intro: 'Esto es lo que la aplicación le señaló en las últimas 24 horas.',
     vide: 'Nada nuevo en las últimas 24 horas.',
+    sujetDates: (n) => `Nuevas fechas por fijar: ${n}`,
+    introDates: (n) =>
+      n === 1 ? 'Hay una sesión aplazada que sigue sin nueva fecha.' : 'Hay sesiones aplazadas que siguen sin nueva fecha.',
+    datesAFixer: 'Sesiones aplazadas sin nueva fecha',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'Abrir',
     plus: (n) => n === 1 ? 'Y una notificación más.' : `Y ${n} notificaciones más.`,
@@ -179,6 +200,10 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     titre: 'O resumo do dia',
     intro: 'Eis o que a aplicação lhe assinalou nas últimas 24 horas.',
     vide: 'Nada de novo nas últimas 24 horas.',
+    sujetDates: (n) => `Novas datas a definir: ${n}`,
+    introDates: (n) =>
+      n === 1 ? 'Há uma sessão adiada que continua sem nova data.' : 'Há sessões adiadas que continuam sem nova data.',
+    datesAFixer: 'Sessões adiadas sem nova data',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'Abrir',
     plus: (n) => n === 1 ? 'E mais uma notificação.' : `E mais ${n} notificações.`,
@@ -212,6 +237,8 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
 export const CLOCHE_DIRECTION = '/admin/notifications'
 /// Le nombre de lignes quand le serveur n'en dit rien (reglage `courriels.resume_direction.lignes`).
 export const LIGNES_RESUME_DEFAUT = 5
+/// La page ou la direction fixe une nouvelle date.
+export const PLANNING_DIRECTION = '/admin/operations/planning'
 
 /// Un lien du resume : une page de la direction (`/admin/...`), par le fragment de l'application ; sinon la cloche.
 function lienDirection(chemin: unknown): string {
@@ -259,12 +286,21 @@ export function resumeDirection(langue: keyof typeof RESUME_DIRECTION, p: Parole
       : LIGNES_RESUME_DEFAUT
     const total = groupes.reduce((s, g) => s + g.nombre, 0)
     const montres = groupes.length > max ? groupes.slice(0, max) : groupes
+    // Ce qui attend un geste, chaque jour tant que la date manque : la premiere ligne, hors du compte des notifications.
+    const dates = typeof d.dates_a_fixer === 'number' && Number.isInteger(d.dates_a_fixer) && d.dates_a_fixer > 0
+      ? d.dates_a_fixer
+      : 0
     const reste = groupes.slice(montres.length).reduce((s, g) => s + g.nombre, 0)
     const lignes = montres.map((g) => m.ligne(m.sortes[g.sorte], g.nombre))
+    const ligneDates = m.ligne(m.datesAFixer, dates)
+    const toutes = dates > 0 ? [ligneDates, ...lignes] : lignes
     const cloche = lienDirection(CLOCHE_DIRECTION)
     const blocs: Bloc[] = [
       { type: 'texte', texte: bonjour(d, p) },
-      { type: 'texte', texte: groupes.length > 0 ? m.intro : m.vide },
+      { type: 'texte', texte: groupes.length > 0 ? m.intro : dates > 0 ? m.introDates(dates) : m.vide },
+      ...(dates > 0
+        ? [{ type: 'ligne', texte: ligneDates, libelle: m.ouvrir, href: lienDirection(PLANNING_DIRECTION) } as Bloc]
+        : []),
       ...montres.map((g, i): Bloc => ({ type: 'ligne', texte: lignes[i], libelle: m.ouvrir, href: g.href })),
       reste > 0
         ? { type: 'lien', texte: m.plus(reste), libelle: m.lireLaSuite, href: cloche }
@@ -272,8 +308,8 @@ export function resumeDirection(langue: keyof typeof RESUME_DIRECTION, p: Parole
       { type: 'note', texte: m.note },
     ]
     return {
-      sujet: total > 0 ? m.sujet(total) : m.titre,
-      apercu: lignes.length > 0 ? lignes.slice(0, 3).join(' · ') : m.vide,
+      sujet: total > 0 ? m.sujet(total) : dates > 0 ? m.sujetDates(dates) : m.titre,
+      apercu: toutes.length > 0 ? toutes.slice(0, 3).join(' · ') : m.vide,
       titre: m.titre,
       blocs,
     }

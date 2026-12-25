@@ -26,7 +26,6 @@ const Set<String> _composants = <String>{
 
 /// Ce qui reste a brancher, et seulement cela.
 const Set<String> _socle = <String>{
-  'lib/features/accueil_famille/carte_classe_seance.dart',
   // Outil de developpement (GALERIE), force a false en production.
   'lib/features/_dev/galerie/catalogue_galerie.dart',
 };

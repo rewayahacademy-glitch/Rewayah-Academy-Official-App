@@ -1013,7 +1013,7 @@
       v.loop = s.films.length === 1 && !s.chapitre;
       (/Apple/.test(navigator.vendor) ? ['mp4', 'webm'] : ['webm', 'mp4']).forEach(function (type) {
         var source = document.createElement('source');
-        source.src = f.place.getAttribute('data-film') + '.' + type;
+        source.src = f.place.getAttribute('data-film') + '.' + type + '?v=' + f.place.getAttribute('data-version');   // un film refait change d'adresse
         source.type = 'video/' + type;
         v.appendChild(source);
       });
