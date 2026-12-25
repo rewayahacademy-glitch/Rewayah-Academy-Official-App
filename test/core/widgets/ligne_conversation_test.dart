@@ -18,13 +18,16 @@ import '../../support/aucun_mot_coupe.dart';
 import '../../support/hote_theme.dart';
 
 const String _heure = '12 novembre';
+const String _heureArabe = '12 نوفمبر';
 
-/// Les noms les plus longs de la liste : une personne et sa fonction, une famille
-/// et ses enfants.
-const List<String> _longs = <String>[
-  'Mariam-Yasmine Essai-Exemple-Modele',
-  "Omar Exemple, Enseignant en cours d'inscription",
-  'Famille, Abdurrahman, Mohamed-Amine, Yasmine, Ilyes, Maryam',
+/// Les noms les plus longs de la liste, et leur heure : une personne et sa
+/// fonction, une famille et ses enfants, en francais et en arabe.
+const List<(String, String)> _longs = <(String, String)>[
+  ('Mariam-Yasmine Essai-Exemple-Modele', _heure),
+  ("Omar Exemple, Enseignant en cours d'inscription", _heure),
+  ('Famille, Abdurrahman, Mohamed-Amine, Yasmine, Ilyes, Maryam', _heure),
+  ('عبد الرحمن مثال النموذجي، معلم لم يكتمل تسجيله بعد', _heureArabe),
+  ('عائلة مثال: عبد الرحمن، محمد الأمين، ياسمين، إلياس، مريم', _heureArabe),
 ];
 
 /// Un telephone debout ; les autres essais montent la ligne dans une fenetre de
@@ -37,6 +40,7 @@ Future<void> _monter(
   required double largeur,
   required double echelle,
   TextDirection sens = TextDirection.ltr,
+  String heure = _heure,
   VoidCallback? onPress,
   bool aCoteDeLaConversation = false,
   Size fenetre = const Size(900, 900),
@@ -46,7 +50,7 @@ Future<void> _monter(
     meneur: const SizedBox.square(dimension: AppAvatar.moyen),
     titre: nom,
     apercu: 'Bonjour, une question sur la seance de jeudi.',
-    heure: _heure,
+    heure: heure,
     nonLus: 2,
     libelleNonLus: '2 messages non lus',
     onPress: onPress ?? () {},
@@ -112,7 +116,7 @@ void main() {
     }
   }
 
-  for (final String nom in _longs) {
+  for (final (String nom, String heureDite) in _longs) {
     // Une tablette debout donne 616 a 706 points a la page : la liste y a 272 a
     // 318 points, moins que les 360 voulus.
     for (final double recus in <double>[616, 640, 706]) {
@@ -124,6 +128,7 @@ void main() {
           largeur: recus,
           echelle: 1,
           aCoteDeLaConversation: true,
+          heure: heureDite,
         );
         expect(
           tester.getSize(find.byKey(EspaceTravailAdaptatif.cleListe)).width,
@@ -134,7 +139,7 @@ void main() {
           isEmpty,
         );
         expect(
-          tester.getTopLeft(find.text(_heure)).dy,
+          tester.getTopLeft(find.text(heureDite)).dy,
           greaterThanOrEqualTo(tester.getBottomLeft(find.text(nom)).dy),
         );
         expect(tester.takeException(), isNull);
@@ -161,6 +166,7 @@ void main() {
             echelle: echelle,
             aCoteDeLaConversation: aCote,
             sens: sens,
+            heure: heureDite,
           );
           expect(
             motsCoupes(tester, find.text(nom), traitDUnionPermis: true),
@@ -168,7 +174,7 @@ void main() {
           );
           final RenderParagraph titre = tester.renderObject(find.text(nom));
           final Rect place = tester.getRect(find.text(nom));
-          final Rect heure = tester.getRect(find.text(_heure));
+          final Rect heure = tester.getRect(find.text(heureDite));
           expect(
             sens == TextDirection.ltr
                 ? heure.left - place.right
