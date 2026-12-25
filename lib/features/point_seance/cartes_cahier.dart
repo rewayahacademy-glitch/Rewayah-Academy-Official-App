@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/fraicheur/avis_ephemere.dart'
     show AvisEphemereControleur, avisEphemereProvider;
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/livre_classe.dart';
@@ -31,9 +32,11 @@ import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, heureChezMoi;
+import '../../core/theme/app_elevation.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -52,7 +55,9 @@ import '../../core/widgets/zone_saisie.dart';
 import '../livres_classe/libelles_livre_classe.dart';
 import '../passage/cadre_passage.dart' show CadreDuPassage;
 import '../passage/mots_du_passage.dart';
+import 'corps_et_bas_colle.dart';
 import 'piece_passage.dart';
+import 'piste_cartes.dart';
 
 /// Le libelle d'une reponse.
 String libelleReponsePoint(ReponsePoint r) => switch (r) {
@@ -130,8 +135,15 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   /// La carte ouverte ; `null` : on relit tout.
   String? _ici;
 
-  /// Le sens du dernier passage d'une carte a l'autre.
-  bool _avance = true;
+  final GlobalKey<EtatPiste> _piste = GlobalKey<EtatPiste>();
+
+  /// Les cartes que « Meme passage » a remplies : l'enseignant n'y a rien fait.
+  final Set<String> _remplies = <String>{};
+
+  /// Les passages d'avant chaque changement, par eleve : « Annuler le
+  /// changement ».
+  final Map<String, List<List<PassageCahier>>> _avant =
+      <String, List<List<PassageCahier>>>{};
 
   late final TextEditingController _note;
   bool _envoi = false;
@@ -276,11 +288,18 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     _garder();
   }
 
-  void _poserPassages(String eleve, List<PassageCahier> passages) =>
+  void _poserPassages(ElevePoint e, List<PassageCahier> passages) =>
       _changer(() {
-        _passages[eleve] = passages;
-        _confirmes.remove(eleve);
+        (_avant[e.eleveId] ??= <List<PassageCahier>>[]).add(_passagesDe(e));
+        _passages[e.eleveId] = passages;
+        _confirmes.remove(e.eleveId);
+        _remplies.remove(e.eleveId);
       });
+
+  void _annulerPassages(ElevePoint e) => _changer(() {
+    _passages[e.eleveId] = _avant[e.eleveId]!.removeLast();
+    _confirmes.remove(e.eleveId);
+  });
 
   void _repondre(String eleve, ReponsePoint reponse) =>
       _changer(() => _reponses[eleve] = reponse);
@@ -299,21 +318,36 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   void _aller(int rang) {
     final List<ElevePoint> eleves = _eleves;
     if (rang < 0 || rang > eleves.length) return;
-    _changer(() {
-      _avance = _ici == null ? false : rang > _rang;
-      _ici = rang == eleves.length ? null : eleves[rang].eleveId;
-    });
+    _ouvrirCarte(() => rang == eleves.length ? null : eleves[rang].eleveId);
+  }
+
+  /// Change de carte : on arrive toujours en haut de la suivante.
+  void _ouvrirCarte(String? Function() geste) {
+    _piste.currentState?.remonter();
+    _changer(() => _ici = geste());
+  }
+
+  /// Le premier passage de [e] sans fin.
+  bool _sansFin(ElevePoint e) =>
+      _passagesDe(e).any((PassageCahier p) => !p.passage.complet);
+
+  /// Vrai quand un passage de [e] n'a pas de fin : on le dit, rien n'avance.
+  bool _manqueFin(ElevePoint e) {
+    if (!_sansFin(e)) return false;
+    if (_ici != e.eleveId) _aller(_eleves.indexOf(e));
+    ref
+        .read(avisEphemereProvider.notifier)
+        .echec(t.cahierEleve.manqueFin(prenom: e.prenom));
+    return true;
   }
 
   void _confirmer() {
-    final String? ici = _ici;
-    if (ici == null) return;
     final int rang = _rang;
-    _changer(() {
+    if (rang < 0 || _manqueFin(_eleves[rang])) return;
+    final String ici = _eleves[rang].eleveId;
+    _ouvrirCarte(() {
       _confirmes.add(ici);
-      final ElevePoint? suivant = _suivant(ici);
-      _avance = suivant == null || _eleves.indexOf(suivant) > rang;
-      _ici = suivant?.eleveId;
+      return _suivant(ici)?.eleveId;
     });
   }
 
@@ -329,39 +363,73 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     ].where((ElevePoint e) => !_confirmes.contains(e.eleveId)).firstOrNull;
   }
 
-  /// Le passage de [modele] pour toute la classe : jamais la reponse, et un
-  /// eleve deja confirme garde le sien ; l'avis le dit.
+  /// Vrai quand l'enseignant a deja fait quelque chose sur la carte [id].
+  bool _touchee(String id) =>
+      !_remplies.contains(id) &&
+      (_confirmes.contains(id) ||
+          _passages.containsKey(id) ||
+          _reponses.containsKey(id) ||
+          _remarques.containsKey(id));
+
+  /// Le passage de [modele] pour toute la classe : jamais la reponse, et jamais
+  /// une carte que l'enseignant a deja touchee ; l'avis le dit et propose
+  /// « Annuler ».
   void _pourTous(ElevePoint modele) {
+    if (_manqueFin(modele)) return;
     final List<PassageCahier> passages = _passagesDe(modele);
-    final List<String> gardent = <String>[];
-    _changer(() {
+    final List<String> gardent = <String>[
+      for (final ElevePoint e in _eleves)
+        if (e.eleveId != modele.eleveId && _touchee(e.eleveId)) e.prenom,
+    ];
+    final Map<String, List<PassageCahier>> passagesAvant =
+        Map<String, List<PassageCahier>>.of(_passages);
+    final Set<String> confirmesAvant = Set<String>.of(_confirmes);
+    final Set<String> rempliesAvant = Set<String>.of(_remplies);
+    _ouvrirCarte(() {
       _confirmes.add(modele.eleveId);
       for (final ElevePoint e in _eleves) {
-        if (e.eleveId == modele.eleveId) continue;
-        if (_confirmes.contains(e.eleveId)) {
-          gardent.add(e.prenom);
-          continue;
-        }
+        if (e.eleveId == modele.eleveId || _touchee(e.eleveId)) continue;
         _passages[e.eleveId] = passages;
+        _remplies.add(e.eleveId);
         if (_toutesReponses[e.eleveId] != null) _confirmes.add(e.eleveId);
       }
-      _avance = true;
-      final int reste = _eleves.indexWhere(
-        (ElevePoint e) => !_confirmes.contains(e.eleveId),
-      );
-      _ici = reste < 0 ? null : _eleves[reste].eleveId;
+      return _eleves
+          .where((ElevePoint e) => !_confirmes.contains(e.eleveId))
+          .firstOrNull
+          ?.eleveId;
     });
-    if (gardent.isNotEmpty) {
-      ref
-          .read(avisEphemereProvider.notifier)
-          .dire(t.cahierEleve.pourTousSauf(prenoms: gardent.join(', ')));
-    }
+    ref
+        .read(avisEphemereProvider.notifier)
+        .reussite(
+          <String>[
+            t.cahierEleve.pourTousFait,
+            if (gardent.length == 1)
+              t.cahierEleve.garde(prenom: gardent.single)
+            else if (gardent.isNotEmpty)
+              t.cahierEleve.gardent(prenoms: gardent.join(', ')),
+          ].join(' '),
+          libelleAnnuler: t.commun.annuler,
+          onAnnuler: () {
+            if (!mounted || _envoi) return;
+            _ouvrirCarte(() {
+              _passages
+                ..clear()
+                ..addAll(passagesAvant);
+              _confirmes
+                ..clear()
+                ..addAll(confirmesAvant);
+              _remplies
+                ..clear()
+                ..addAll(rempliesAvant);
+              return modele.eleveId;
+            });
+          },
+        );
   }
 
-  void _ajouterEleve(ElevePoint e) => _changer(() {
+  void _ajouterEleve(ElevePoint e) => _ouvrirCarte(() {
     _ajoutes.add(e.eleveId);
-    _avance = true;
-    _ici = e.eleveId;
+    return e.eleveId;
   });
 
   String _phraseRefus(RefusPoint refus) => switch (refus) {
@@ -391,6 +459,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   Future<void> _envoyer() async {
     if (_envoi || ref.read(portPointSeanceProvider) == null) return;
     if (_point.envoye && !_change) return;
+    if (_eleves.any(_manqueFin)) return;
     // Lu avant l'attente : le cahier recu ne doit plus etre reclame, meme si la
     // personne a deja quitte la page.
     final ProviderContainer portee = ProviderScope.containerOf(
@@ -503,6 +572,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
         ? t.pointSeance.pasGarde
         : null;
     final int rang = _rang;
+    final List<ElevePoint> eleves = _eleves;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -539,159 +609,207 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           ),
           Ecart.vLg,
         ],
-        // Une carte a la fois ; un glissement du doigt passe a la suivante. La
-        // page seule defile.
-        GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onHorizontalDragEnd: rang < 0
-              ? null
-              : (DragEndDetails d) {
-                  final double v = d.primaryVelocity ?? 0;
-                  if (v.abs() < AppMouvement.elanRangement) return;
-                  final bool versLaFin =
-                      (v < 0) ==
-                      (Directionality.of(context) == TextDirection.ltr);
-                  _aller(versLaFin ? rang + 1 : rang - 1);
-                },
-          child: AnimatedSwitcher(
-            duration: AppMouvement.duree(context, AppMouvement.fonduEntree),
-            layoutBuilder: (Widget? present, List<Widget> partants) => Stack(
-              alignment: AlignmentDirectional.topStart,
-              children: <Widget>[?present],
-            ),
-            transitionBuilder: (Widget enfant, Animation<double> a) =>
-                FadeTransition(
-                  opacity: a,
-                  child: AppMouvement.mouvementReduit(context)
-                      ? enfant
-                      : SlideTransition(
-                          position: Tween<Offset>(
-                            begin: Offset(_avance ? 0.12 : -0.12, 0),
-                            end: Offset.zero,
-                          ).animate(a),
-                          textDirection: Directionality.of(context),
-                          child: enfant,
-                        ),
+        // Une carte a la fois, qui suit le doigt. La page seule defile, et le
+        // bouton reste a portee.
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints place) =>
+              CorpsEtBasColle(
+                couvre: !_enGrand(context, place.maxWidth),
+                corps: PisteCartes(
+                  key: _piste,
+                  rang: rang < 0 ? eleves.length : rang,
+                  // Apres la derniere carte, on relit tout.
+                  nombre: _modifiable && eleves.isNotEmpty
+                      ? eleves.length + 1
+                      : 1,
+                  cle: (int i) => !_modifiable || i >= eleves.length
+                      ? const ValueKey<String>('cahier-relecture')
+                      : CartesCahier.cleCarte(eleves[i].eleveId),
+                  carte: (BuildContext context, int i) =>
+                      !_modifiable || i >= eleves.length
+                      ? _Borne(
+                          largeur: AppPage.largeurReglages,
+                          child: _relecture(context),
+                        )
+                      : _carte(context, eleves[i]),
+                  onRang: _aller,
                 ),
-            child: rang < 0
-                ? KeyedSubtree(
-                    key: const ValueKey<String>('cahier-relecture'),
-                    child: _Borne(
-                      largeur: AppPage.largeurReglages,
-                      child: _relecture(context),
-                    ),
-                  )
-                : KeyedSubtree(
-                    key: CartesCahier.cleCarte(_ici!),
-                    child: _carte(context, _eleves[rang], rang),
-                  ),
-          ),
+                bas: rang < 0
+                    ? const SizedBox.shrink()
+                    : _bas(context, eleves[rang]),
+              ),
         ),
       ],
     );
   }
 
-  Widget _carte(BuildContext context, ElevePoint e, int rang) {
-    final List<ElevePoint> eleves = _eleves;
-    final List<PassageCahier> passages = _passagesDe(e);
-    final ReponsePoint? reponse = _toutesReponses[e.eleveId];
+  /// Le bouton de la carte, colle au bas de l'ecran tant qu'elle depasse.
+  Widget _bas(BuildContext context, ElevePoint e) {
     final ElevePoint? suivant = _suivant(e.eleveId);
+    // Un seul eleve : rien a relire, sa carte s'envoie.
+    final bool seul = _eleves.length == 1 && !_point.envoye;
+    final Color page = Theme.of(context).scaffoldBackgroundColor;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints place) {
+        // En grand, sous la colonne des commandes : la page reste entiere.
+        final bool grand = _enGrand(context, place.maxWidth);
+        final Widget bouton = _toutesReponses[e.eleveId] == null
+            ? _action(
+                const ValueKey<String>('point-seance-manque-tire'),
+                t.cahierEleve.manqueReponse(prenom: e.prenom),
+                () => unawaited(_montrerReponses()),
+                pleine: grand,
+              )
+            : seul
+            ? _action(
+                CartesCahier.cleEnvoyer,
+                t.cahierEleve.envoyer,
+                _envoyer,
+                pleine: grand,
+              )
+            : _action(
+                CartesCahier.cleConfirmer,
+                suivant == null
+                    ? t.cahierEleve.confirmerRelire
+                    : t.cahierEleve.confirmerPuis(prenom: suivant.prenom),
+                _confirmer,
+                pleine: grand,
+              );
+        // A cote de la page, il prend toute sa colonne.
+        if (grand) {
+          final double marge = _CarteEleve.margeDe(context);
+          return Align(
+            heightFactor: 1,
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: marge,
+                vertical: AppSpacing.md,
+              ),
+              child: SizedBox(
+                width: CadreDuPassage.commandes,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadius.arrondiMd,
+                    boxShadow: AppElevation.niveau2(
+                      AppPalette.of(context).ombre,
+                    ),
+                  ),
+                  child: bouton,
+                ),
+              ),
+            ),
+          );
+        }
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const <double>[0, 0.35],
+              colors: <Color>[page.withValues(alpha: 0), page],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: bouton,
+          ),
+        );
+      },
+    );
+  }
+
+  /// Vrai quand la page tient a cote de ses commandes.
+  static bool _enGrand(BuildContext context, double largeur) =>
+      CadreDuPassage.enColonnes(largeur - 2 * _CarteEleve.margeDe(context));
+
+  /// La reponse attendue de l'eleve ouvert vient a l'ecran.
+  Future<void> _montrerReponses() async {
+    final BuildContext? la = _reponsesIci.currentContext;
+    if (la == null) return;
+    await Scrollable.ensureVisible(
+      la,
+      alignment: 0.3,
+      duration: AppMouvement.duree(context, AppMouvement.descente),
+    );
+  }
+
+  final GlobalKey _reponsesIci = GlobalKey();
+
+  Widget _carte(BuildContext context, ElevePoint e) {
+    final List<PassageCahier> passages = _passagesDe(e);
     final List<ElevePoint> partiels = <ElevePoint>[
       for (final ElevePoint x in _point.aAjouter)
         if (!_ajoutes.contains(x.eleveId)) x,
     ];
-    // Un seul eleve : rien a relire, sa carte s'envoie.
-    final bool seul = eleves.length == 1 && !_point.envoye;
+    final bool seul = _eleves.length == 1 && !_point.envoye;
     final TextStyle doux = AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodyMedium!);
-    final Widget suite = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (reponse == null)
-          Text(
-            t.cahierEleve.manqueReponse(prenom: e.prenom),
-            key: const ValueKey<String>('point-seance-manque-tire'),
-            style: Theme.of(context).textTheme.bodyLarge,
-          )
-        else if (seul) ...<Widget>[
-          LocalFeedback(
-            message: _echec,
-            nature: NatureAvis.echec,
-            persistant: true,
-          ),
-          _action(CartesCahier.cleEnvoyer, t.cahierEleve.envoyer, _envoyer),
-          Ecart.vSm,
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: LienFleche(
-              key: CartesCahier.cleRelire,
-              libelle: t.cahierEleve.relire,
-              alignerEnDebut: true,
-              onPress: () => _aller(1),
-            ),
-          ),
-          Text(t.cahierEleve.paieAttend, style: doux),
-        ] else
-          _action(
-            CartesCahier.cleConfirmer,
-            suivant == null
-                ? t.cahierEleve.confirmerRelire
-                : t.cahierEleve.confirmerPuis(prenom: suivant.prenom),
-            _confirmer,
-          ),
-      ],
-    );
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints place) {
-        // En grand, la reponse et le bouton sont a cote de la page : rien a
-        // aller chercher sous elle.
-        final bool grand =
-            passages.isNotEmpty &&
-            piecePassage(passages.last.passage) != null &&
-            CadreDuPassage.enColonnes(
-              place.maxWidth - 2 * _CarteEleve.margeDe(context),
-            );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _CarteEleve(
-              eleve: e,
-              passages: passages,
-              pageMontree: _point.pageArret,
-              reponse: reponse,
-              remarques: _remarquesDe(e),
-              onPassages: (List<PassageCahier> p) =>
-                  _poserPassages(e.eleveId, p),
-              onReponse: (ReponsePoint r) => _repondre(e.eleveId, r),
-              onRemarque: (RemarquePoint r) => _remarquer(e, r),
-              onPourTous:
-                  eleves.length > 1 &&
-                      !_point.envoye &&
-                      passagesComplets(passages).isNotEmpty
-                  ? () => _pourTous(e)
-                  : null,
-              suite: grand ? suite : null,
+      builder: (BuildContext context, BoxConstraints place) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _CarteEleve(
+            eleve: e,
+            passages: passages,
+            pageMontree: _point.pageArret,
+            reponse: _toutesReponses[e.eleveId],
+            remarques: _remarquesDe(e),
+            cleReponses: e.eleveId == _ici ? _reponsesIci : null,
+            onPassages: (List<PassageCahier> p) => _poserPassages(e, p),
+            onAnnuler: (_avant[e.eleveId] ?? const <Object>[]).isEmpty
+                ? null
+                : () => _annulerPassages(e),
+            onReponse: (ReponsePoint r) => _repondre(e.eleveId, r),
+            onRemarque: (RemarquePoint r) => _remarquer(e, r),
+            onPourTous:
+                _eleves.length > 1 && !_point.envoye && passages.isNotEmpty
+                ? () => _pourTous(e)
+                : null,
+            // En grand, la reponse est a cote de la page : rien a aller
+            // chercher sous elle.
+            grand:
+                passages.isNotEmpty &&
+                piecePassage(passages.last.passage) != null &&
+                _enGrand(context, place.maxWidth),
+          ),
+          if (seul) ...<Widget>[
+            Ecart.vLg,
+            LocalFeedback(
+              message: _echec,
+              nature: NatureAvis.echec,
+              persistant: true,
             ),
-            if (!grand) ...<Widget>[Ecart.vLg, suite],
-            if (partiels.isNotEmpty) ...<Widget>[
-              Ecart.vXl,
-              Text(t.cahierEleve.enPartie, style: doux),
-              for (final ElevePoint x in partiels)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: LienFleche(
-                    key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
-                    libelle: t.cahierEleve.ajouterCarte(prenom: x.prenom),
-                    alignerEnDebut: true,
-                    onPress: () => _ajouterEleve(x),
-                  ),
-                ),
-            ],
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: CartesCahier.cleRelire,
+                libelle: t.cahierEleve.relire,
+                alignerEnDebut: true,
+                onPress: () => _aller(1),
+              ),
+            ),
+            Text(t.cahierEleve.paieAttend, style: doux),
           ],
-        );
-      },
+          if (partiels.isNotEmpty) ...<Widget>[
+            Ecart.vXl,
+            Text(t.cahierEleve.enPartie, style: doux),
+            for (final ElevePoint x in partiels)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LienFleche(
+                  key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
+                  libelle: t.cahierEleve.ajouterCarte(
+                    dePrenom: deDevant(x.prenom),
+                  ),
+                  alignerEnDebut: true,
+                  onPress: () => _ajouterEleve(x),
+                ),
+              ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -703,12 +821,18 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   }
 
   /// Le bouton plein de l'ecran, le seul : confirmer, ou envoyer.
-  Widget _action(Key cle, String libelle, VoidCallback geste) => Align(
+  Widget _action(
+    Key cle,
+    String libelle,
+    VoidCallback geste, {
+    bool pleine = false,
+  }) => Align(
     alignment: AlignmentDirectional.centerEnd,
     child: ActionPrincipale(
       key: cle,
       libelle: libelle,
       enCours: _envoi,
+      pleineLargeur: pleine ? true : null,
       onPress: geste,
     ),
   );
@@ -824,9 +948,12 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   String _resume(ElevePoint e, ReponsePoint? reponse) => <String>[
     for (final PassageCahier p in passagesComplets(_passagesDe(e)))
       p.revision
-          ? t.cahierEleve.revisionDe(quoi: p.passage.enMots)
-          : p.passage.enMots,
-    if (passagesComplets(_passagesDe(e)).isEmpty) t.cahierEleve.sansPassage,
+          ? t.cahierEleve.revisionDe(quoi: passageEnEntier(p.passage))
+          : passageEnEntier(p.passage),
+    if (_sansFin(e))
+      t.cahierEleve.finManque
+    else if (_passagesDe(e).isEmpty)
+      t.cahierEleve.sansPassage,
     if (reponse != null) phraseReponsePoint(reponse, _remarquesDe(e)),
   ].join('\n');
 }
@@ -860,11 +987,19 @@ class _CarteEleve extends ConsumerWidget {
     required this.onReponse,
     required this.onRemarque,
     required this.onPourTous,
-    this.suite,
+    required this.grand,
+    this.onAnnuler,
+    this.cleReponses,
   });
 
-  /// Ce qui suit la reponse, en grand : le bouton, dans la colonne de la carte.
-  final Widget? suite;
+  /// Vrai : la reponse est a cote de la page, sous les commandes.
+  final bool grand;
+
+  /// Revient au passage d'avant ; `null` : rien n'a change.
+  final VoidCallback? onAnnuler;
+
+  /// La place des reponses, pour y mener.
+  final Key? cleReponses;
 
   /// Ce que la carte laisse a ses bords.
   static double margeDe(BuildContext context) =>
@@ -1080,6 +1215,13 @@ class _CarteEleve extends ConsumerWidget {
           Wrap(
             spacing: AppSpacing.xl,
             children: <Widget>[
+              if (onAnnuler case final VoidCallback annuler)
+                LienFleche(
+                  key: const ValueKey<String>('cahier-annuler-passage'),
+                  libelle: t.cahierEleve.annulerPassage,
+                  alignerEnDebut: true,
+                  onPress: annuler,
+                ),
               if (passages.length < 6)
                 LienFleche(
                   key: const ValueKey<String>('cahier-ajouter-passage'),
@@ -1095,9 +1237,19 @@ class _CarteEleve extends ConsumerWidget {
                   onPress: () =>
                       unawaited(_changerDocument(context, ref, i: 0)),
                 ),
+              // Sans fin, il ne se confirme pas : il se retire aussi.
+              if (passages.length == 1 &&
+                  !passages.single.revision &&
+                  !passages.single.passage.complet)
+                LienFleche(
+                  key: const ValueKey<String>('cahier-retirer-seul'),
+                  libelle: t.cahierEleve.retirer,
+                  alignerEnDebut: true,
+                  onPress: () => onPassages(const <PassageCahier>[]),
+                ),
             ],
           ),
-        Ecart.vLg,
+        SizedBox(key: cleReponses, height: AppSpacing.lg),
         _Borne(
           largeur: AppPage.largeurDialogue,
           child: Semantics(
@@ -1154,7 +1306,6 @@ class _CarteEleve extends ConsumerWidget {
             ),
           ),
         ],
-        if (suite case final Widget suite) ...<Widget>[Ecart.vLg, suite],
       ],
     );
     // La page va jusqu'aux bords de la carte : ses ronds sont dans la marge.
@@ -1166,7 +1317,7 @@ class _CarteEleve extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (suite == null) ...<Widget>[bord(tete), Ecart.vLg],
+            if (!grand) ...<Widget>[bord(tete), Ecart.vLg],
             for (final (int i, PassageCahier p)
                 in passages.indexed) ...<Widget>[
               if (i > 0 || p.revision) ...<Widget>[
@@ -1203,10 +1354,8 @@ class _CarteEleve extends ConsumerWidget {
                     onPassage: (Passage n) =>
                         _remplacer(i, PassageCahier(n, revision: p.revision)),
                     marge: marge,
-                    enTete: suite != null && i == 0 ? tete : null,
-                    aCote: suite != null && i == passages.length - 1
-                        ? reponses
-                        : null,
+                    enTete: grand && i == 0 ? tete : null,
+                    aCote: grand && i == passages.length - 1 ? reponses : null,
                   ) ??
                   bord(
                     Text(
@@ -1215,7 +1364,7 @@ class _CarteEleve extends ConsumerWidget {
                     ),
                   ),
             ],
-            if (suite == null) bord(reponses),
+            if (!grand) bord(reponses),
           ],
         ),
       ),

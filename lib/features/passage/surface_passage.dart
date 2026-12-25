@@ -422,8 +422,12 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     final Offset doigt = _ici(global), point = doigt - _ecart;
     _surveillerLeBord(doigt.dy);
     if (_dehors == 0) {
+      // Ce qui flotte en bas (la barre, le bouton d'une carte) couvre la page :
+      // l'ecran finit au-dessus.
       _avance?.startAutoScrollIfNecessary(
-        Rect.fromCenter(center: global, width: 1, height: 2 * _cote),
+        MediaQuery.viewPaddingOf(context).inflateRect(
+          Rect.fromCenter(center: global, width: 1, height: 2 * _cote),
+        ),
       );
     } else {
       _avance?.stopAutoScroll();
@@ -568,6 +572,10 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
               () => _PriseDuRond(debugOwner: this),
               (_PriseDuRond prise) => prise
                 ..rond = _rondSous
+                // Dans une liste, le rond ne se tire que de haut en bas : toute
+                // sa cible le prend.
+                ..dessus = ((Bout bout, Offset la) =>
+                    widget.auBord == null || _surLeRond(bout, la))
                 ..onPris = _prendre
                 ..onTire = _tirer
                 ..onLache = _lacher,
@@ -971,12 +979,16 @@ class _Couleurs extends CustomPainter {
 }
 
 /// Prend le doigt des qu'il se pose sur un rond : rien d'autre ne l'aura, ni le
-/// defilement, ni la carte d'a cote.
+/// defilement, ni la carte d'a cote. Autour du rond, dans sa cible, un geste
+/// vertical fait defiler la page ; tout autre geste prend le rond.
 class _PriseDuRond extends OneSequenceGestureRecognizer {
   _PriseDuRond({super.debugOwner})
     : super(allowedButtonsFilter: (int boutons) => boutons == kPrimaryButton);
 
   late Bout? Function(Offset global) rond;
+
+  /// Vrai quand le doigt est sur le rond lui-meme.
+  late bool Function(Bout bout, Offset global) dessus;
   late void Function(Bout bout, Offset global) onPris;
   late ValueChanged<Offset> onTire;
   late void Function({required bool annule}) onLache;
@@ -993,14 +1005,51 @@ class _PriseDuRond extends OneSequenceGestureRecognizer {
     super.addAllowedPointer(e);
     _tient = true;
     _annule = false;
+    final Bout bout = rond(e.position)!;
+    if (dessus(bout, e.position)) {
+      _attend = null;
+      resolve(GestureDisposition.accepted);
+      onPris(bout, e.position);
+    } else {
+      _attend = (bout: bout, ou: e.position);
+    }
+  }
+
+  /// Pose a cote du rond : on attend de savoir ou va le doigt.
+  ({Bout bout, Offset ou})? _attend;
+
+  void _saisir() {
+    final ({Bout bout, Offset ou}) pose = _attend!;
+    _attend = null;
     resolve(GestureDisposition.accepted);
-    onPris(rond(e.position)!, e.position);
+    onPris(pose.bout, pose.ou);
+  }
+
+  @override
+  void rejectGesture(int pointer) {
+    super.rejectGesture(pointer);
+    // Le defilement l'a pris : le rond n'a jamais ete tenu.
+    if (_attend == null) return;
+    stopTrackingPointer(pointer);
   }
 
   @override
   void handleEvent(PointerEvent e) {
-    if (e is PointerMoveEvent) onTire(e.position);
+    if (e is PointerMoveEvent) {
+      if (_attend case (bout: _, :final Offset ou)) {
+        final Offset loin = e.position - ou;
+        if (loin.distance < kTouchSlop) return;
+        if (loin.dy.abs() > loin.dx.abs()) {
+          resolve(GestureDisposition.rejected);
+          if (_attend != null) stopTrackingPointer(e.pointer);
+          return;
+        }
+        _saisir();
+      }
+      onTire(e.position);
+    }
     if (e is PointerUpEvent || e is PointerCancelEvent) {
+      if (_attend != null && e is PointerUpEvent) _saisir();
       _annule = e is PointerCancelEvent;
       stopTrackingPointer(e.pointer);
     }
@@ -1009,6 +1058,10 @@ class _PriseDuRond extends OneSequenceGestureRecognizer {
   @override
   void didStopTrackingLastPointer(int pointeur) {
     _tient = false;
+    if (_attend != null) {
+      _attend = null;
+      return;
+    }
     onLache(annule: _annule);
   }
 

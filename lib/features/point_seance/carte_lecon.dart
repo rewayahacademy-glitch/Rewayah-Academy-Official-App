@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/i18n/dates_appareil.dart' show jourDuCours;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -79,6 +81,9 @@ class CarteLecon extends ConsumerStatefulWidget {
   /// La cle de « Fermer ».
   static const Key cleFermer = ValueKey<String>('lecon-fermer');
 
+  /// La cle d'« Annuler », a cote de cette phrase.
+  static const Key cleAnnuler = ValueKey<String>('lecon-annuler');
+
   /// La cle de la phrase qui dit la revision.
   static const Key cleFaite = ValueKey<String>('lecon-faite');
 
@@ -90,9 +95,11 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
   /// Le rang du passage ouvert.
   int? _ouvert;
 
-  /// La seance qu'on vient de dire revisee : le geste se voit tout de suite, le
-  /// serveur suit.
-  String? _dite;
+  /// Ce qu'on vient de dire ou d'annuler, pour cette seance : le geste se voit
+  /// tout de suite, le serveur suit, dans l'ordre des touchers.
+  ({String seance, bool revisee})? _voulu;
+  int _rang = 0;
+  Future<void> _file = Future<void>.value();
   String? _echec;
 
   String? get _eleveId => widget.eleveId ?? ref.read(sessionProvider).profileId;
@@ -102,30 +109,87 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
     super.didUpdateWidget(ancien);
     if (ancien.eleveId == widget.eleveId) return;
     _ouvert = null;
-    _dite = null;
+    _voulu = null;
+    _rang++;
     _echec = null;
   }
 
-  Future<void> _direRevisee(LeconDuJour lecon, String eleve) async {
+  void _dire(LeconDuJour lecon, String eleve, {bool revisee = true}) {
     final PortLecon? port = ref.read(portLeconProvider);
-    if (port == null || _dite == lecon.seanceId) return;
+    if (port == null) return;
+    final int rang = ++_rang;
     setState(() {
-      _dite = lecon.seanceId;
+      _voulu = (seance: lecon.seanceId, revisee: revisee);
       _echec = null;
     });
+    // Meme si la personne passe a un autre enfant avant la reponse, la lecon se
+    // relit.
+    final ProviderContainer app = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    _file = _file.then((_) => _envoyer(app, port, lecon, eleve, revisee, rang));
+  }
+
+  Future<void> _envoyer(
+    ProviderContainer app,
+    PortLecon port,
+    LeconDuJour lecon,
+    String eleve,
+    bool revisee,
+    int rang,
+  ) async {
     try {
-      await port.direRevisee(lecon.seanceId, eleve);
-      if (!mounted) return;
-      ref.invalidate(leconDuJourProvider(eleve));
+      await port.direRevisee(lecon.seanceId, eleve, revisee: revisee);
+      app.invalidate(leconDuJourProvider(eleve));
+      if (!mounted || rang != _rang) return;
+      if (revisee) _proposerAnnuler(port, lecon, eleve);
       await ref.read(leconDuJourProvider(eleve).future);
-      if (mounted && _eleveId == eleve) setState(() => _dite = null);
+      if (mounted && rang == _rang) setState(() => _voulu = null);
     } on Object {
-      if (!mounted || _eleveId != eleve) return;
+      if (!mounted || rang != _rang) return;
       setState(() {
-        _dite = null;
-        _echec = widget.tutoiement ? t.lecon.pasNoteTu : t.lecon.pasNote;
+        _voulu = null;
+        _echec = _pasNote;
       });
+      // La carte fermee n'a pas de place pour l'echec : l'avis du haut le dit.
+      if (_ouvert == null) {
+        ref.read(avisEphemereProvider.notifier).echec(_pasNote);
+      }
     }
+  }
+
+  String get _pasNote =>
+      widget.tutoiement ? t.lecon.pasNoteTu : t.lecon.pasNote;
+
+  /// L'avis du haut redit l'etat, et propose « Annuler » ; il vaut encore quand
+  /// la personne a quitte cette page.
+  void _proposerAnnuler(PortLecon port, LeconDuJour lecon, String eleve) {
+    final ProviderContainer app = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final String echec = _pasNote;
+    ref
+        .read(avisEphemereProvider.notifier)
+        .reussite(
+          _faiteLe(lecon, DateTime.now()),
+          libelleAnnuler: t.commun.annuler,
+          onAnnuler: () {
+            if (mounted && _eleveId == eleve) {
+              _dire(lecon, eleve, revisee: false);
+              return;
+            }
+            unawaited(() async {
+              try {
+                await port.direRevisee(lecon.seanceId, eleve, revisee: false);
+                app.invalidate(leconDuJourProvider(eleve));
+              } on Object {
+                app.read(avisEphemereProvider.notifier).echec(echec);
+              }
+            }());
+          },
+        );
   }
 
   @override
@@ -158,7 +222,7 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
       final int? ouvert = _ouvert;
       contenu = ouvert != null && ouvert < lecon.passages.length
           ? _ouverte(context, lecon, lecon.passages[ouvert], eleve)
-          : _fermee(context, lecon);
+          : _fermee(context, lecon, eleve);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,12 +255,18 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
     return <String>[?dit, t.lecon.relire].join(' ');
   }
 
-  /// « Revise aujourd'hui » ; `null` : pas encore.
-  String? _faite(LeconDuJour lecon) {
-    final DateTime? le = _dite == lecon.seanceId
+  /// Quand il l'a dit, geste en cours compris ; `null` : pas encore.
+  DateTime? _le(LeconDuJour lecon) {
+    final ({String seance, bool revisee})? voulu = _voulu;
+    return voulu == null || voulu.seance != lecon.seanceId
+        ? lecon.reviseeLe
+        : voulu.revisee
         ? DateTime.now()
-        : lecon.reviseeLe;
-    if (le == null) return null;
+        : null;
+  }
+
+  /// « Revise aujourd'hui ».
+  String _faiteLe(LeconDuJour lecon, DateTime le) {
     final String numero = '${le.day}';
     final String mois = t.commun.dates.mois[le.month - 1];
     if (lecon.aRattraper) return t.lecon.rattrapeLe(numero: numero, mois: mois);
@@ -218,8 +288,7 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
   /// Le libelle du geste ; `null` quand il n'y a rien a dire : deja dit
   /// aujourd'hui, cours deja rattrape, ou la revision d'un autre.
   String? _geste(LeconDuJour lecon) {
-    if (_dite == lecon.seanceId) return null;
-    final DateTime? le = lecon.reviseeLe;
+    final DateTime? le = _le(lecon);
     final String? p = widget.prenom;
     if (lecon.aRattraper) {
       return le != null
@@ -231,7 +300,18 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
     return p != null || (le != null && _ceJour(le)) ? null : t.lecon.jaiRevise;
   }
 
-  Widget _phrases(BuildContext context, LeconDuJour lecon, AppColorPair fond) {
+  /// Vrai : la personne peut revenir sur ce qui est dit. Une revision d'un autre
+  /// jour, ou celle d'un autre, ne s'annule pas d'ici.
+  bool _annulable(LeconDuJour lecon, DateTime le) =>
+      lecon.aRattraper || (widget.prenom == null && _ceJour(le));
+
+  Widget _phrases(
+    BuildContext context,
+    LeconDuJour lecon,
+    AppColorPair fond,
+    String eleve,
+  ) {
+    final DateTime? le = _le(lecon);
     final TextTheme textes = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -239,17 +319,33 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
       spacing: AppSpacing.xs,
       children: <Widget>[
         Text(_phrase(lecon), style: fond.applyTo(textes.bodyMedium!)),
-        if (_faite(lecon) case final String faite)
-          Text(
-            faite,
-            key: CarteLecon.cleFaite,
-            style: fond.applyTo(textes.bodyMedium!),
+        if (le != null)
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            children: <Widget>[
+              Text(
+                _faiteLe(lecon, le),
+                key: CarteLecon.cleFaite,
+                style: fond.applyTo(textes.bodyMedium!),
+              ),
+              if (_annulable(lecon, le))
+                ActionPrincipale(
+                  key: CarteLecon.cleAnnuler,
+                  libelle: t.commun.annuler,
+                  niveau: NiveauAction.tertiaire,
+                  compacte: true,
+                  pleineLargeur: false,
+                  encre: fond,
+                  onPress: () => _dire(lecon, eleve, revisee: false),
+                ),
+            ],
           ),
       ],
     );
   }
 
-  Widget _fermee(BuildContext context, LeconDuJour lecon) {
+  Widget _fermee(BuildContext context, LeconDuJour lecon, String eleve) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppColorPair fond = AppPalette.of(context).surfacePrimary;
     final PassageCahier premier = lecon.passages.first;
@@ -271,12 +367,12 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
           ),
           if (!seule) Text(lieu, style: fond.applyTo(textes.bodyLarge!)),
           Text(
-            t.lecon.coursDu(date: _date(lecon.debut)),
+            t.lecon.coursDu(date: jourDuCours(lecon.debut)),
             style: fond.applyTo(textes.bodyMedium!),
           ),
           _PremiersMots(passage: p, fond: fond),
           Ecart.vMd,
-          _phrases(context, lecon, fond),
+          _phrases(context, lecon, fond, eleve),
           if (piecePassage(p) != null) ...<Widget>[
             Ecart.vLg,
             _action(
@@ -312,20 +408,12 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
       ActionPrincipale(key: cle, libelle: libelle, onPress: geste);
 
   static String _autre(PassageCahier p) => p.revision
-      ? t.lecon.reviser(quoi: p.passage.enMots)
-      : enTeteDePhrase(p.passage.enMots);
+      ? t.lecon.reviser(quoi: passageEnEntier(p.passage))
+      : enTeteDePhrase(passageEnEntier(p.passage));
 
-  static String _lieu(Passage p) =>
-      p.lieuEnMots.isEmpty ? t.cahierEleve.document : p.lieuEnMots;
-
-  static String _date(DateTime d) => t.historiqueSeances.date(
-    // « Cours du jeudi 24 decembre » : la minuscule est francaise.
-    jour: LocaleSettings.currentLocale == AppLocale.fr
-        ? t.commun.dates.jours[d.weekday - 1].toLowerCase()
-        : t.commun.dates.jours[d.weekday - 1],
-    numero: '${d.day}',
-    mois: t.commun.dates.mois[d.month - 1],
-  );
+  static String _lieu(Passage p) => p.lieuEnMots.isEmpty
+      ? t.cahierEleve.document
+      : avecSonLivre(p, p.lieuEnMots);
 
   Widget _ouverte(
     BuildContext context,
@@ -344,7 +432,10 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(_titre, style: textes.bodyLarge),
-          Text(enTeteDePhrase(ouvert.passage.enMots), style: textes.titleLarge),
+          Text(
+            enTeteDePhrase(passageEnEntier(ouvert.passage)),
+            style: textes.titleLarge,
+          ),
           Ecart.vMd,
           TextesLecteurCoran(
             vouvoiement: vous,
@@ -355,7 +446,7 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
             child: piecePassage(ouvert.passage) ?? const SizedBox.shrink(),
           ),
           Ecart.vMd,
-          _phrases(context, lecon, fond),
+          _phrases(context, lecon, fond, eleve),
           LocalFeedback(
             message: _echec,
             nature: NatureAvis.echec,
@@ -363,11 +454,7 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
           ),
           if (geste != null) ...<Widget>[
             Ecart.vLg,
-            _action(
-              CarteLecon.cleRevise,
-              geste,
-              () => unawaited(_direRevisee(lecon, eleve)),
-            ),
+            _action(CarteLecon.cleRevise, geste, () => _dire(lecon, eleve)),
           ],
           Ecart.vSm,
           ActionPrincipale(

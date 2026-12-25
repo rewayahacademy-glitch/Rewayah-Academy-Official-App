@@ -880,8 +880,9 @@ String texteSeanceTerminee(
         : evenements.seanceTermineeCahierAttend;
     suite = presents == null || inscrits == null
         ? cahier
-        // Personne n'est venu : le serveur n'attend aucun point.
-        : presents == 0
+        // Personne n'est venu, ou pas assez longtemps : le serveur n'attend
+        // aucun point.
+        : presents == 0 || params['sans_point'] == true
         ? evenements.seanceTermineePresents(n: presents, total: inscrits)
         : evenements.seanceTermineePhrases(
             premiere: evenements.seanceTermineePresents(

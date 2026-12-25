@@ -68,8 +68,11 @@ void main() {
   // : c'est la page ouverte qui dit lequel.
   final Finder ecrire = find.text(t.pointSeance.ecrire);
   Future<void> ouvreLePoint(WidgetTester tester, {required bool point}) async {
-    expect(ecrire, findsOneWidget);
-    await tester.tap(ecrire);
+    final Finder bouton = point
+        ? ecrire
+        : find.text(t.enseignant.journee.remplirCahier);
+    expect(bouton, findsOneWidget);
+    await tester.tap(bouton);
     await stabiliser(tester);
     expect(find.byType(PointSeancePage), point ? findsOneWidget : findsNothing);
     expect(find.byType(CahierPage), point ? findsNothing : findsOneWidget);

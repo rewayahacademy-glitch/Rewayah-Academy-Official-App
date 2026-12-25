@@ -112,8 +112,11 @@ class CadreDuPassage extends StatelessWidget {
   /// La taille des mots d'une case, et la hauteur qu'ils y prennent.
   static const double _taille = 21, _interligne = 1.6;
 
-  /// La colonne des commandes, a cote de la page, et la place qui la permet.
-  static const double _commandes = 380, _deuxColonnes = 780;
+  /// La colonne des commandes, a cote de la page.
+  static const double commandes = 380;
+
+  /// La place qui la permet.
+  static const double _deuxColonnes = 780;
 
   /// Ce que l'ecran garde au-dessus de la page, en grand : le titre et les eleves.
   static const double _auDessus = 260;
@@ -132,7 +135,7 @@ class CadreDuPassage extends StatelessWidget {
       final double largeur =
           2 * marge +
           math.min(
-            cote ? large - _commandes - AppSpacing.xxl : large,
+            cote ? large - commandes - AppSpacing.xxl : large,
             cote
                 ? math.max(_pageMinACote, (fenetre - _auDessus) / ratio)
                 : math.max(_pageMin, (fenetre - 160) / ratio),
@@ -142,7 +145,7 @@ class CadreDuPassage extends StatelessWidget {
         empiles:
             // Une phrase se lit sur toute la largeur.
             details.isNotEmpty ||
-            (cote ? _commandes : large) <
+            (cote ? commandes : large) <
                 MediaQuery.textScalerOf(context).scale(_deuxCases),
       );
       final Widget? pages =
@@ -151,11 +154,16 @@ class CadreDuPassage extends StatelessWidget {
           : null;
       if (cote) {
         return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          // Dans une carte, la colonne part de son bord : le bouton de l'ecran
+          // s'y pose.
+          mainAxisAlignment: marge == 0
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
+            SizedBox(width: marge),
             SizedBox(
-              width: _commandes,
+              width: commandes,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.md,

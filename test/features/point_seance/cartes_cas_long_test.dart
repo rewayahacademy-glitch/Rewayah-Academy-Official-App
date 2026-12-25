@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
 import 'package:rewayah_academy/features/passage/passage_livre.dart';
+import 'package:rewayah_academy/features/passage/surface_passage.dart';
 import 'package:rewayah_academy/features/point_seance/cartes_cahier.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
@@ -150,18 +151,21 @@ void main() {
     await stabiliser(tester);
     final Rect page = tester.getRect(find.byType(PassageCoran));
     final Rect bouton = tester.getRect(find.byKey(CartesCahier.cleConfirmer));
-    expect(bouton.bottom - page.top, lessThan(900));
+    expect(bouton.bottom, lessThan(900));
     expect(page.height, lessThan(760));
-    // A cote de la page, pas dessous.
-    expect(page.contains(bouton.center), isTrue);
+    // A cote de la page du Coran, sous ses commandes : il ne la couvre pas.
+    expect(
+      bouton.right,
+      lessThan(tester.getRect(find.byType(SurfaceDuPassage)).left),
+    );
   });
 
   group('captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
     for (final Size taille in const <Size>[
-      Size(320, 3000),
-      Size(390, 2800),
+      Size(320, 568),
+      Size(390, 844),
       Size(1440, 900),
     ]) {
       for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
