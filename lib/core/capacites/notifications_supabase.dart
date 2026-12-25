@@ -725,6 +725,8 @@ const Set<String> motsNotification = <String>{
   // Le Travail a preparer, seulement si la regle de partage l'ouvre.
   'travail',
   'travail_etat',
+  // La lecon ecrite au point de fin de seance : prete, ou a rattraper.
+  'lecon',
   'cause',
   'issue',
   'prenom',
@@ -780,6 +782,8 @@ const Set<String> nombresNotification = <String>{
 @visibleForTesting
 const Set<String> drapeauxNotification = <String>{
   'cahier_depose',
+  // Aucun eleve present assez longtemps : aucun point a ecrire.
+  'sans_point',
   // La demande de paiement est la premiere (« derniere etape »).
   'premier',
   // La notification regroupe plusieurs demandes.

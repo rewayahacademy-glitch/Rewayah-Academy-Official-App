@@ -12,7 +12,7 @@
 --   7. chaque support : Coran d'une sourate à l'autre, Juz 'Amma (même arrêt), livre et ses éditions, document, audio ;
 --   8. corriger : un passage retiré, un ajouté, la page d'arrêt suit ;
 --   9. un seul élève ; 10. rien ne part vers personne ; 11. l'avis de fin de cours ; 12. l'élève présent en partie ;
---  13. les repères des livres, la page de reprise ; 14. « J'ai révisé » ; 15. « la leçon est prête ».
+--  13. les repères des livres, la page de reprise ; 14. « J'ai révisé » ; 15. « la leçon est prête » ; 16. personne : aucun point demandé.
 -- Tout est annulé à la fin.
 \o /dev/null
 BEGIN;
@@ -747,7 +747,7 @@ RESET ROLE;
 -- 14. « J'ai révisé », « J'ai rattrapé ce cours »
 -- ------------------------------------------------------------------
 SELECT pg_temp.vrai(NOT pg_catalog.has_table_privilege('authenticated', 'public.lecon_revisions', 'SELECT')
-  AND NOT pg_catalog.has_function_privilege('anon', 'public.lecon_revisee(uuid,uuid)', 'EXECUTE'), '14.1 table fermée, jamais sans compte');
+  AND NOT pg_catalog.has_function_privilege('anon', 'public.lecon_revisee(uuid,uuid,boolean)', 'EXECUTE'), '14.1 table fermée, jamais sans compte');
 UPDATE public.session_participants SET deleted_at = pg_catalog.now()
  WHERE profile_id IN (pg_temp.u('e1'), pg_temp.u('e2')) AND session_id NOT IN (pg_temp.u('s3'));
 SELECT pg_temp.moi('e1', 'student', 'f1'); SET LOCAL ROLE authenticated;
@@ -770,6 +770,34 @@ RESET ROLE;
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.essai(pg_catalog.format('SELECT public.lecon_revisee(%L, %L)', pg_temp.u('s3'), pg_temp.u('e2'))) = 'refus'
   AND pg_temp.lecon('e2') ? 'revisee_le', '14.11 l''enseignant le lit, il ne le dit pas');
+RESET ROLE;
+-- Il revient sur son geste ; la révision d'un autre jour reste vraie.
+UPDATE public.lecon_revisions SET jour = jour - 1, le = le - interval '1 day' WHERE student_id = pg_temp.u('e1');
+SELECT pg_temp.moi('e1', 'student', 'f1'); SET LOCAL ROLE authenticated;
+CREATE TEMP TABLE hier ON COMMIT PRESERVE ROWS AS SELECT pg_temp.lecon('e1') ->> 'revisee_le' AS le;
+SELECT pg_temp.vrai(public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e1')) ->> 'revisee_le' > (SELECT le FROM hier), '14.12 il a révisé hier, il le redit aujourd''hui');
+SELECT pg_temp.vrai(public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e1'), false) ->> 'revisee_le' = (SELECT le FROM hier), '14.13 annulé : hier reste vrai');
+SELECT pg_temp.vrai(NOT public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e1'), false) ? 'revisee_le', '14.14 annulé encore : plus rien');
+SELECT pg_temp.vrai(NOT public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e1'), false) ? 'revisee_le', '14.15 rien à annuler : rien ne casse');
+SELECT pg_temp.vrai(public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e1')) ? 'revisee_le', '14.16 il le redit');
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.lecon_revisions WHERE student_id = pg_temp.u('e1')) = 2, '14.17 aucune ligne supprimée');
+SELECT pg_temp.moi('t1', 'guardian', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.essai(pg_catalog.format('SELECT public.lecon_revisee(%L, %L, false)', pg_temp.u('s3'), pg_temp.u('e1'))) = 'refus', '14.18 ROUGE : sa famille n''annule pas sa révision');
+SELECT pg_temp.vrai(NOT public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e2'), false) ? 'revisee_le'
+  AND public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e2')) ? 'revisee_le', '14.19 un cours rattrapé dit par erreur s''annule');
+RESET ROLE;
+-- La leçon change après coup : la date d'avant parlait d'autre chose.
+SELECT pg_temp.vrai(private.lecon_revisee_le(pg_temp.u('s3'), pg_temp.u('e2'), true, pg_catalog.jsonb_build_array(private.passage_classe(pg_temp.u('s3')))) IS NOT NULL
+  AND private.lecon_revisee_le(pg_temp.u('s3'), pg_temp.u('e2'), false, pg_catalog.jsonb_build_array(private.passage_classe(pg_temp.u('s3')))) IS NULL,
+  '14.20 rattrapé, puis sa carte ajoutée : à revoir');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+CREATE TEMP TABLE avant ON COMMIT PRESERVE ROWS AS SELECT pg_temp.lecon('e1') -> 'passages' AS p;
+SELECT pg_temp.vrai(pg_temp.cahier('s3', '{"e3": "acquis"}', pg_catalog.jsonb_build_object('e1',
+  pg_catalog.jsonb_build_array(pg_temp.pa('coran', '112:1', '112:4'))), NULL, true) = 'ok'
+  AND NOT pg_temp.lecon('e1') ? 'revisee_le', '14.21 la leçon corrigée est à revoir');
+SELECT pg_temp.vrai(pg_temp.cahier('s3', '{"e3": "acquis"}', pg_catalog.jsonb_build_object('e1', (SELECT p FROM avant)), NULL, true) = 'ok'
+  AND pg_temp.lecon('e1') ? 'revisee_le', '14.22 la correction reprise : ce qu''il a révisé est de nouveau vrai');
 RESET ROLE;
 UPDATE public.session_participants SET deleted_at = NULL WHERE profile_id IN (pg_temp.u('e1'), pg_temp.u('e2'));
 
@@ -794,4 +822,19 @@ ALTER TABLE public.notifications ADD CONSTRAINT panne CHECK (params ->> 'lecon' 
 SELECT pg_temp.moi('b3', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s8', '{}', '{}', NULL, true) = 'ok', '15.4 l''avis en panne ne retient pas le point');
 RESET ROLE;
+
+-- ------------------------------------------------------------------
+-- 16. L'avis de fin de séance ne réclame pas un point que le serveur refuserait
+-- ------------------------------------------------------------------
+INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, groupe_id)
+VALUES (pg_temp.u('s9'), pg_temp.u('b1'), pg_temp.lundi() + interval '4 days', pg_temp.lundi() + interval '4 days 1 hour', 'ended', pg_temp.u('c1'));
+INSERT INTO public.session_participants (session_id, profile_id, role) VALUES
+  (pg_temp.u('s9'), pg_temp.u('e1'), 'student'), (pg_temp.u('s9'), pg_temp.u('b1'), 'teacher');
+SELECT private.avis_seance_terminee_enseignant(pg_temp.u('s9'));
+SELECT pg_temp.vrai((SELECT pg_catalog.jsonb_object_agg(CASE WHEN n.params ->> 'session_id' = pg_temp.u('s9')::text THEN 's9' ELSE 's5' END,
+                                                        coalesce(n.params ->> 'sans_point', 'demandé'))
+    FROM public.notifications n
+   WHERE n.evenement = 'seance_terminee' AND n.params ->> 'portee' = 'classe'
+     AND n.params ->> 'session_id' IN (pg_temp.u('s5')::text, pg_temp.u('s9')::text)) = '{"s5": "demandé", "s9": "true"}'::jsonb,
+  '16.1 personne n''était là : l''avis le sait, le point n''est pas demandé');
 ROLLBACK;

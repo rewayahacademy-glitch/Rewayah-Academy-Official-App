@@ -30,7 +30,7 @@ Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `2026122
 | `cahier_envoyer(séance, envoi, …)` | l'enseignant de la séance | le cahier relu |
 | `lecon_du_jour(élève)` | l'élève à tout âge, sa famille, l'enseignant, la direction | la dernière leçon ; `a_rattraper` pour un absent. L'enfant de 6 à 9 ans, avec son compte, ne reçoit ni `reponse` ni `remarques` ; son tuteur, oui |
 | `historique_seances_eleve` et `historique_du_mois` (le calendrier) | comme avant (jamais l'enfant de 6 à 9 ans) | en plus, sur chaque cours : `passages`, `remarques`, `a_rattraper` ; écrits une fois, dans `private.historique_lignes` |
-| `lecon_revisee(séance, élève)` | l'élève ; sa famille, seulement pour un cours manqué | « J'ai révisé », « J'ai rattrapé ce cours » : la leçon relue, avec `revisee_le` |
+| `lecon_revisee(séance, élève, vrai ou faux)` | l'élève ; sa famille, seulement pour un cours manqué | « J'ai révisé », « J'ai rattrapé ce cours » : la leçon relue, avec `revisee_le` ; « faux » : la personne annule |
 | `seance_eleves_a_savoir` | comme avant | en plus : `arret` |
 
 `cahier_envoyer` : `p_envoi` est tiré une fois par l'application et repris à chaque nouvel essai. Un élève absent de
@@ -141,7 +141,7 @@ de nos livres. Un seul élève : sa carte s'envoie directement (sa réponse, pui
 famille pour l'enfant choisi. La leçon s'ouvre sur place, coloriée. Sans leçon, rien. L'historique dit, cours par cours, les
 passages, la remarque, et ce qui reste à rattraper.
 
-**« J'ai révisé »** : table `lecon_revisions`, une ligne par élève et par séance, le dernier toucher. Le geste se voit tout de
+**« J'ai révisé »** : table `lecon_revisions`, une ligne par élève, par séance et par jour ; aucune ligne n'est supprimée. Le geste s'annule, dans l'avis du haut et sur la carte ; une révision d'un autre jour reste vraie. La date ne vaut que pour la leçon telle qu'elle est : corrigée, ou la carte d'un absent ajoutée après coup, elle est à revoir. Le geste se voit tout de
 suite ; s'il n'est pas enregistré, le bouton revient et le dit. La direction et l'enseignant le lisent au serveur
 (`lecon_du_jour`) ; aucun écran ne le leur montre encore.
 

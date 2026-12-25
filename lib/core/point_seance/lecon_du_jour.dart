@@ -80,8 +80,13 @@ abstract interface class PortLecon {
   /// ne l'ouvre pas a cette personne.
   Future<LeconDuJour?> lire(String eleveId);
 
-  /// L'eleve l'a revisee, ou le cours manque est rattrape. Rend la lecon relue.
-  Future<LeconDuJour?> direRevisee(String seanceId, String eleveId);
+  /// L'eleve l'a revisee, ou le cours manque est rattrape ; [revisee] faux : il
+  /// revient sur ce qu'il a dit. Rend la lecon relue.
+  Future<LeconDuJour?> direRevisee(
+    String seanceId,
+    String eleveId, {
+    bool revisee = true,
+  });
 }
 
 /// Le port reel.
@@ -110,16 +115,20 @@ class LeconSupabase implements PortLecon {
   }
 
   @override
-  Future<LeconDuJour?> direRevisee(String seanceId, String eleveId) async =>
-      LeconDuJour.depuis(
-        await _client.rpc<Object?>(
-          'lecon_revisee',
-          params: <String, Object?>{
-            'p_session_id': seanceId,
-            'p_eleve_id': eleveId,
-          },
-        ),
-      );
+  Future<LeconDuJour?> direRevisee(
+    String seanceId,
+    String eleveId, {
+    bool revisee = true,
+  }) async => LeconDuJour.depuis(
+    await _client.rpc<Object?>(
+      'lecon_revisee',
+      params: <String, Object?>{
+        'p_session_id': seanceId,
+        'p_eleve_id': eleveId,
+        'p_revisee': revisee,
+      },
+    ),
+  );
 }
 
 /// Le port : absent tant que `main.dart` ne le pose pas.

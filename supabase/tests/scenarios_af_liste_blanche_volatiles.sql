@@ -75,7 +75,7 @@ declare
     -- remarques de public.point_seance_eleves, l'identifiant d'envoi du journal. Un envoi rejoue n'ecrit rien.
     'cahier_envoyer(uuid,uuid,jsonb,jsonb,jsonb,text,integer,boolean)',
     -- « J'ai révisé » : l'élève pour sa dernière leçon, sa famille pour un cours manqué ; gardes par foyer.
-    'lecon_revisee(uuid,uuid)',
+    'lecon_revisee(uuid,uuid,boolean)',
     -- PAIE-SUITE (11/12/2026, P5 du guide de l'enseignant) : la direction fixe le montant minimum a partir duquel les
     -- gains de remplacement sont verses. Qui peut appeler : admin (app_role() = 'admin', app_account_valid()). Ce
     -- qu'elle ecrit : une ligne de public.paie_minimum_remplacement (mois en cours ou a venir, jamais un mois passe,

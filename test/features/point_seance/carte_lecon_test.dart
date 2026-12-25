@@ -10,7 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart'
     show pageDuVersetProvider;
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/passage/suite_reperes.dart';
 import 'package:rewayah_academy/core/point_seance/lecon_du_jour.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -61,6 +63,10 @@ class FauxLecon implements PortLecon {
   bool panne = false;
   Completer<void>? lenteur;
   final List<(String, String)> dites = <(String, String)>[];
+  final List<(String, String)> annulees = <(String, String)>[];
+
+  /// Ce que le serveur rend apres une annulation : la revision d'un autre jour.
+  DateTime? avant;
 
   @override
   Future<LeconDuJour?> lire(String eleveId) async {
@@ -69,13 +75,19 @@ class FauxLecon implements PortLecon {
   }
 
   @override
-  Future<LeconDuJour?> direRevisee(String seanceId, String eleveId) async {
-    dites.add((seanceId, eleveId));
+  Future<LeconDuJour?> direRevisee(
+    String seanceId,
+    String eleveId, {
+    bool revisee = true,
+  }) async {
+    (revisee ? dites : annulees).add((seanceId, eleveId));
     await lenteur?.future;
     if (panne) throw StateError('reseau');
     lecon = <String, Object?>{
       ...?lecon,
-      'revisee_le': DateTime.now().toUtc().toIso8601String(),
+      'revisee_le': (revisee ? DateTime.now() : avant)
+          ?.toUtc()
+          .toIso8601String(),
     };
     return LeconDuJour.depuis(lecon);
   }
@@ -162,6 +174,145 @@ void main() {
     expect(find.text(t.lecon.reviseAujourdhui), findsOneWidget);
   });
 
+  testWidgets('un toucher par erreur s annule, sur la carte fermee ou ouverte ; '
+      'une revision d hier reste', (WidgetTester tester) async {
+    final DateTime hier = DateTime.now().subtract(const Duration(days: 1));
+    final FauxLecon port = FauxLecon(leconBrute(reviseeLe: hier))
+      ..avant = hier
+      ..lenteur = Completer<void>();
+    final String deHier = t.lecon.reviseLe(
+      numero: '${hier.day}',
+      mois: t.commun.dates.mois[hier.month - 1],
+    );
+    await _carte(tester, port);
+    // La revision d'un autre jour ne s'annule pas.
+    expect(find.text(deHier), findsOneWidget);
+    expect(find.byKey(CarteLecon.cleAnnuler), findsNothing);
+    await tester.tap(find.byKey(CarteLecon.cleOuvrir));
+    await stabiliser(tester);
+    await tester.ensureVisible(find.byKey(CarteLecon.cleRevise));
+    await tester.tap(find.byKey(CarteLecon.cleRevise));
+    await tester.pump();
+    // Annule avant meme la reponse du serveur : les deux partent dans l'ordre.
+    await tester.tap(find.byKey(CarteLecon.cleAnnuler));
+    await tester.pump();
+    expect(find.byKey(CarteLecon.cleRevise), findsOneWidget);
+    expect(find.text(t.lecon.reviseAujourdhui), findsNothing);
+    expect(port.annulees, isEmpty);
+    port.lenteur!.complete();
+    await stabiliser(tester);
+    expect(port.dites, hasLength(1));
+    expect(port.annulees, <(String, String)>[('s1', 'e1')]);
+    expect(find.text(deHier), findsOneWidget);
+
+    await tester.tap(find.byKey(CarteLecon.cleRevise));
+    await stabiliser(tester);
+    await tester.ensureVisible(find.byKey(CarteLecon.cleFermer));
+    await tester.tap(find.byKey(CarteLecon.cleFermer));
+    await stabiliser(tester);
+    await tester.tap(find.byKey(CarteLecon.cleAnnuler));
+    await stabiliser(tester);
+    expect(port.annulees, hasLength(2));
+    expect(find.byKey(CarteLecon.cleFermee), findsOneWidget);
+    expect(find.text(deHier), findsOneWidget);
+  });
+
+  testWidgets('l avis du haut propose « Annuler », et vaut encore quand la '
+      'carte n est plus la', (WidgetTester tester) async {
+    for (final bool partie in <bool>[false, true]) {
+      final FauxLecon port = FauxLecon(
+        leconBrute(reponse: null, aRattraper: true),
+      );
+      final ValueNotifier<bool> la = ValueNotifier<bool>(true);
+      addTearDown(la.dispose);
+      tester.view.physicalSize = const Size(390, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        hote(
+          Scaffold(
+            body: Column(
+              children: <Widget>[
+                const BandeauAvisEphemere(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: la,
+                      builder: (BuildContext _, bool montre, Widget? _) =>
+                          montre
+                          ? const CarteLecon(eleveId: 'e1')
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          surcharges: _serveur(port),
+        ),
+      );
+      await stabiliser(tester);
+      await tester.tap(find.byKey(CarteLecon.cleOuvrir));
+      await stabiliser(tester);
+      await tester.ensureVisible(find.byKey(CarteLecon.cleRevise));
+      await tester.tap(find.byKey(CarteLecon.cleRevise));
+      await stabiliser(tester);
+      expect(find.byKey(BandeauAvisEphemere.cleAnnuler), findsOneWidget);
+      if (partie) {
+        la.value = false;
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(BandeauAvisEphemere.cleAnnuler));
+      await stabiliser(tester);
+      expect(port.annulees, <(String, String)>[('s1', 'e1')]);
+      if (partie) {
+        la.value = true;
+        await stabiliser(tester);
+      }
+      expect(find.byKey(CarteLecon.cleFaite), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('une annulation qui ne passe pas : la revision reste dite, et '
+      'l avis le dit', (WidgetTester tester) async {
+    final FauxLecon port = FauxLecon(leconBrute(reviseeLe: DateTime.now()));
+    await _carte(tester, port);
+    port.panne = true;
+    await tester.tap(find.byKey(CarteLecon.cleAnnuler));
+    await stabiliser(tester);
+    expect(find.text(t.lecon.reviseAujourdhui), findsOneWidget);
+    expect(find.byKey(CarteLecon.cleAnnuler), findsOneWidget);
+    expect(
+      ProviderScope.containerOf(tester.element(find.byType(CarteLecon)))
+          .read(avisEphemereProvider),
+      t.lecon.pasNote,
+    );
+  });
+
+  testWidgets('un livre d une autre edition : la lecon s ouvre et dit pourquoi '
+      'sa page ne se montre pas', (WidgetTester tester) async {
+    final String livre = LivreClasse.apprendre.ressourceId;
+    await _carte(
+      tester,
+      FauxLecon(
+        leconBrute(
+          passages: <Map<String, Object?>>[
+            <String, Object?>{
+              'support': livre,
+              'edition': editionDuJour(LivreClasse.apprendre)! + 1,
+              'debut': <String, Object?>{'ou': '12', 'rang': 3},
+              'fin': <String, Object?>{'ou': '12', 'rang': 6},
+            },
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(CarteLecon.cleOuvrir));
+    await stabiliser(tester);
+    expect(find.textContaining('Ce livre a changé.'), findsOneWidget);
+  });
+
   testWidgets('pas enregistre : le bouton revient et le dit', (
     WidgetTester tester,
   ) async {
@@ -200,6 +351,7 @@ void main() {
       find.text(t.lecon.reviseAujourdhuiDe(prenom: 'Ilyes')),
       findsOneWidget,
     );
+    expect(find.byKey(CarteLecon.cleAnnuler), findsNothing);
     await tester.tap(find.byKey(CarteLecon.cleOuvrir));
     await stabiliser(tester);
     expect(find.byType(PassageCoran), findsOneWidget);
@@ -373,6 +525,15 @@ void main() {
             await tester.tap(find.byKey(CarteLecon.cleOuvrir));
             await stabiliser(tester);
             await capturerVue(tester, 'lecon-ouverte-$nom', finesse: 2);
+            if (role == AppRole.student) {
+              await tester.ensureVisible(find.byKey(CarteLecon.cleRevise));
+              await tester.tap(find.byKey(CarteLecon.cleRevise));
+              await stabiliser(tester);
+              await tester.ensureVisible(find.byKey(CarteLecon.cleFermer));
+              await tester.tap(find.byKey(CarteLecon.cleFermer));
+              await stabiliser(tester);
+              await capturerVue(tester, 'lecon-dite-$nom', finesse: 2);
+            }
             expect(tester.takeException(), isNull);
           });
         }
