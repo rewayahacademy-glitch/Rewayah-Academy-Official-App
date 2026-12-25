@@ -1889,7 +1889,6 @@ class LiveKitSessionProvider
     if (!_recitantFlux.isClosed) _recitantFlux.add(recitant);
   }
 
-
   /// L'etat de la salle dit par l'ecran ([reglerSceneVideo]).
   SceneVideo _scene = SceneVideo.ordinaire;
 
@@ -1959,6 +1958,7 @@ class LiveKitSessionProvider
           recitant: _recitant,
           paroleDonnee: _scene.paroleDonnee,
         ),
+        enfantObserve: _scene.enfantObserve,
         vignettesSeulement: _scene.vignettesSeulement,
         horsEcran: _horsEcran,
         plafond: _plafond,
@@ -2264,7 +2264,6 @@ class LiveKitSessionProvider
     }
     return null;
   }
-
 
   @override
   set sourceJeton(Future<AccesSalle> Function()? source) =>
