@@ -86,6 +86,39 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
 $f$;
 REVOKE ALL ON FUNCTION private.fac_avance_a_venir(uuid, uuid) FROM public, anon, authenticated, service_role;
 
+-- Le credit de parrainage qui est peut-etre encore au compte. Il n'est « pas convertible en argent » (offre et tarifs,
+-- 18/10/2026). Aucun texte ne dit qui, du credit ou de l'argent verse, paie un mois en premier : on compte ici ce qui peut
+-- en rester au plus, et la direction lit les deux nombres. Un mois a venir deja facture n'est pas encore employe.
+CREATE OR REPLACE FUNCTION private.fac_credit_parrainage(p_profil uuid) RETURNS bigint
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  e record;
+  v_solde bigint := 0;
+  v_credit bigint := 0;
+BEGIN
+  FOR e IN
+    SELECT private.bf1_montant_signe(w.reference_type, w.amount_minor) AS signe,
+           w.reference_type = 'credit' AND w.reference_id IS NULL
+             AND NOT EXISTS (SELECT 1 FROM public.paiements_saisis s WHERE s.entry_id = w.id)
+             AND NOT EXISTS (SELECT 1 FROM public.commandes_recharge_allocations a WHERE a.entry_id = w.id)
+             AND EXISTS (SELECT 1 FROM public.wallets o
+                           JOIN public.parrainages p ON o.household_id IN (p.parrain_household_id, p.filleul_household_id)
+                          WHERE o.id = w.wallet_id
+                            AND w.confirme_par_prestataire_le BETWEEN p.credite_le - interval '1 minute' AND p.credite_le) AS parrainage
+      FROM public.wallet_entries w
+     WHERE w.beneficiaire_id = p_profil AND private.bf1_compte(w.reference_type, w.confirme_par_prestataire_le)
+       AND NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                        WHERE f.debit_entry_id = w.id AND f.statut = 'financee' AND f.mois > private.fac_mois_courant())
+     ORDER BY w.id
+  LOOP
+    v_solde := v_solde + e.signe;
+    v_credit := least(v_credit + CASE WHEN e.parrainage THEN e.signe ELSE 0 END, greatest(v_solde, 0));
+  END LOOP;
+  RETURN v_credit;
+END;
+$f$;
+REVOKE ALL ON FUNCTION private.fac_credit_parrainage(uuid) FROM public, anon, authenticated, service_role;
+
 -- L'argent de l'eleve qui ne paie aucun mois commence, rattache a CE paiement : le solde et les mois a venir deja
 -- factures, moins ce que doivent les mois commences, moins les mois payes d'avance (ils ont leur propre regle).
 -- L'argent sort dans l'ordre ou il est entre : ce qui reste appartient aux derniers paiements.
@@ -133,7 +166,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
      WHERE ps.profile_id = p_profil AND ps.saisi_le > ici.le
   )
   SELECT greatest(private.fac_solde_profil(p_profil) + a_venir.mineur - avance.mineur - dette.mineur
-                  - autres.mineur - a_la_main.mineur, 0)::bigint
+                  - autres.mineur - a_la_main.mineur
+                  - private.fac_credit_parrainage(p_profil), 0)::bigint
     FROM avance, a_venir, dette, autres, a_la_main;
 $f$;
 REVOKE ALL ON FUNCTION private.fac_argent_inutilise(uuid, uuid) FROM public, anon, authenticated, service_role;
@@ -150,7 +184,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
                                             AND sp.deleted_at IS NULL AND sp.entered_at IS NOT NULL))));
 $f$;
 REVOKE ALL ON FUNCTION private.fac_place_a_rendre(uuid, uuid) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '3ad89c54e57cf6091bf5271499e75cd4' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'd52d96c9dcf803a85f18d9b1d56239ab' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.fac_place_a_rendre(uuid,uuid)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 1 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

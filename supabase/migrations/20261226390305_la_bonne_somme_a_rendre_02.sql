@@ -153,7 +153,7 @@ $b$      v_regle := 'hors_delai';
 SELECT pg_temp.remplacer('private.fn115c_montant_propose(uuid,uuid)',
 $a$    'mois_commences', v_mois,$a$,
 $b$    'mois_commences', v_mois,
-    'inutilise_mineur', v_inutilise,$b$);
+    'inutilise_mineur', v_inutilise, 'credit_parrainage_mineur', private.fac_credit_parrainage(p_profil),$b$);
 
 SELECT pg_temp.remplacer('private.fn115c_montant_propose(uuid,uuid)',
 $a$     OR EXISTS (SELECT 1 FROM public.garanties_demande g
@@ -178,9 +178,9 @@ $b$  -- S2a : un seul calcul a la fois pour l'argent de cet eleve.
   PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('financement:' || p_profil::text, 0));
   v_d := private.fn115c_montant_propose(p_commande, p_profil);$b$);
 
--- L'eleve d'un remboursement annonce par Stripe. La demande nommee n'est crue que si la base la connait, encore
--- confirmee, pour ce paiement, ce montant et cet environnement ; l'identifiant est alors note, comme l'aurait fait
--- la fonction Edge. Sinon NULL : un remboursement fait hors de l'application.
+-- L'eleve d'un remboursement annonce par Stripe. La demande nommee n'est crue que si la base la connait, sans autre
+-- identifiant, pour ce paiement, ce montant et cet environnement ; l'identifiant est alors note, comme l'aurait fait
+-- la fonction Edge, meme si l'envoi avait ete note en echec. Sinon NULL : un remboursement fait hors de l'application.
 CREATE OR REPLACE FUNCTION public.remboursement_reconnaitre_stripe(p_remboursement text, p_demande uuid,
   p_paiement text, p_montant bigint, p_environnement text)
 RETURNS uuid
@@ -191,15 +191,17 @@ BEGIN
   IF p_remboursement IS NULL OR p_paiement IS NULL THEN
     RETURN NULL;
   END IF;
-  v_profil := public.remboursement_profil_stripe(p_remboursement);
+  SELECT d.profile_id INTO v_profil FROM public.remboursements_demandes d WHERE d.stripe_remboursement = p_remboursement;
   IF v_profil IS NOT NULL OR p_demande IS NULL THEN
     RETURN v_profil;
   END IF;
   UPDATE public.remboursements_demandes d
-     SET stripe_remboursement = p_remboursement, etat = 'envoyee', erreur = NULL,
-         maj_le = pg_catalog.clock_timestamp()
+     SET stripe_remboursement = p_remboursement, erreur = NULL, maj_le = pg_catalog.clock_timestamp(),
+         etat = CASE WHEN EXISTS (SELECT 1 FROM public.remboursements_demandes o
+                                   WHERE o.commande_id = d.commande_id AND o.profile_id = d.profile_id AND o.id <> d.id
+                                     AND o.etat IN ('confirmee', 'envoyee')) THEN d.etat ELSE 'envoyee' END
     FROM public.commandes_recharge c
-   WHERE d.id = p_demande AND d.etat = 'confirmee' AND d.stripe_remboursement IS NULL
+   WHERE d.id = p_demande AND d.etat IN ('confirmee', 'echec') AND d.stripe_remboursement IS NULL
      AND d.montant_mineur = p_montant
      AND c.id = d.commande_id AND c.paiement_prestataire = p_paiement AND c.environnement = p_environnement
      AND NOT EXISTS (SELECT 1 FROM public.remboursements_demandes o WHERE o.stripe_remboursement = p_remboursement)
@@ -215,7 +217,7 @@ DO $postflight$
 DECLARE
   v_f text;
 BEGIN
-  FOREACH v_f IN ARRAY ARRAY['private.fac_rendu_revenu(bigint)', 'private.fac_rendu_net(bigint)',
+  FOREACH v_f IN ARRAY ARRAY['private.fac_credit_parrainage(uuid)', 'private.fac_rendu_revenu(bigint)', 'private.fac_rendu_net(bigint)',
       'private.fac_prix_seance_a_retirer(uuid,date,public.politiques_commerciales)', 'private.fac_avance_a_venir(uuid,uuid)',
       'private.fac_argent_inutilise(uuid,uuid)', 'private.fac_place_a_rendre(uuid,uuid)', 'private.fn115c_montant_propose(uuid,uuid)',
       'public.remboursement_reconnaitre_stripe(text,uuid,text,bigint,text)'] LOOP
@@ -226,7 +228,7 @@ BEGIN
   END LOOP;
 END
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '4b64d1d00105cb7bcf84c3d93e9535ee' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'a7984aec060d506445507102d2d7b61e' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.fac_place_a_rendre(uuid,uuid)') IS NULL THEN
   RAISE EXCEPTION 'morceau 2 : le morceau 1 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_reconnaitre_stripe(text,uuid,text,bigint,text)') IS NOT NULL THEN
