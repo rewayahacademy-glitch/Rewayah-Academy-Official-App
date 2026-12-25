@@ -31,7 +31,6 @@ import '../../../core/capacites/port_remboursements_direction.dart';
 import '../../../core/capacites/port_validations_finance.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/montant.dart';
-import '../../../core/i18n/dates_appareil.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/reseau/service_reseau.dart';
 import '../../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -42,6 +41,7 @@ import '../../../core/widgets/action_principale.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/choice_card_group.dart';
+import '../../../core/widgets/comptable/ligne_activite.dart' show dateComptable;
 import '../../../core/widgets/confirm_destructive.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/groupe_reglages.dart';
@@ -72,13 +72,6 @@ final paiementsRemboursablesProvider = FutureProvider.autoDispose
       // Un echec se dit, avec « Reessayer ».
       retry: (int _, Object _) => null,
     );
-
-/// La date d'un paiement au fil de la phrase (« Paiement du lundi 2
-/// novembre ») : la date de l'appareil, sans majuscule initiale.
-String _datePaiement(DateTime quand) {
-  final String d = dateDeLAppareil(quand.toLocal());
-  return d.isEmpty ? d : d[0].toLowerCase() + d.substring(1);
-}
 
 /// Ouvre la feuille ; vrai si un remboursement est parti.
 Future<bool> ouvrirRemboursement(
@@ -595,7 +588,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
               in tous ? paiements : paiements.take(_recents))
             OptionChoix(
               valeur: x.cle,
-              libelle: p.rembPaiement(date: _datePaiement(x.payeLe)),
+              libelle: p.rembPaiement(date: dateComptable(x.payeLe)),
               description: _somme(x),
               cle: FeuilleRemboursement.clePaiement(x.cle),
             ),
@@ -642,7 +635,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
     final String? regle = _regle(x);
     return <Widget>[
       LigneCleValeur(
-        cle: p.rembPaiement(date: _datePaiement(x.payeLe)),
+        cle: p.rembPaiement(date: dateComptable(x.payeLe)),
         valeur: x.reference.isEmpty && !x.parCarte
             ? t.remboursement.direction.rendre.aLaMain
             : x.reference,

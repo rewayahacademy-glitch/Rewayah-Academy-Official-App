@@ -13,8 +13,10 @@ import 'package:rewayah_academy/core/capacites/demandes_remboursement_supabase.d
 import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/capacites/port_remboursements_direction.dart';
+import 'package:rewayah_academy/core/capacites/port_tarifs_particuliers.dart';
 import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
 import 'package:rewayah_academy/core/capacites/remboursements_direction_supabase.dart';
+import 'package:rewayah_academy/core/capacites/tarifs_particuliers_supabase.dart';
 import 'package:rewayah_academy/core/capacites/validations_finance_supabase.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -370,6 +372,12 @@ class ServeurDirection {
       DemandesRemboursementSupabase.avecAppel(appeler),
     ),
     portPaiementsSaisisProvider.overrideWithValue(paiementsSaisis),
+    // Aucun prix particulier : sa section reste vide derriere les feuilles.
+    portTarifsParticuliersProvider.overrideWithValue(
+      TarifsParticuliersSupabase.avecAppel(
+        (String _, Map<String, dynamic>? _) async => const <Object?>[],
+      ),
+    ),
   ];
 
   /// Un appel de l'application.

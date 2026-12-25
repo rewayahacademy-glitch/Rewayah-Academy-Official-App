@@ -566,10 +566,16 @@ void main() {
       (WidgetTester tester) async {
         final ServeurDirection serveur = await ouvrir(tester, deux());
         expect(_paiement('166'), findsOneWidget);
+        // Avec son annee, comme dans « À valider » et chez la famille.
         expect(
           luSous(tester, _paiement('322')),
-          contains(
-            simple(d.rendre.reste(paye: _argent(11000), reste: _argent(9000))),
+          allOf(
+            contains('Paiement du 14 novembre 2026'),
+            contains(
+              simple(
+                d.rendre.reste(paye: _argent(11000), reste: _argent(9000)),
+              ),
+            ),
           ),
         );
         expect(serveur.recus('remboursement_prevoir'), <Map<String, dynamic>>[
