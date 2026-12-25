@@ -23,7 +23,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   site dit encore « remplacée » (`site-public/content/pages.json`, `tarifs.json` et traductions) ; le copier du contrat.
 - **LE TABLEAU SUR TÉLÉPHONE COUCHÉ** (directeur, 25/12/2026 : « tout s'affiche dans tous les sens ») : À LIVRER, branche
   `claude/tableau-telephone-couche`, aucune migration. Une bande de chaque côté, rien sur la page (journal D-048, images
-  dans `captures/E2E/SALLE-TABLEAU-COUCHE/`). **Reste** : un essai sur un vrai téléphone.
+  dans `captures/E2E/SALLE-TABLEAU-COUCHE/`). Rien de coupé jusqu'à 256 de haut. **Reste** : un essai sur un vrai téléphone.
 - **GRANDS TÉLÉPHONES COUCHÉS** (`claude/grands-telephones-couches`, jamais poussée) : ABANDONNÉ (pilote, 25/12/2026),
   remplacé par la ligne précédente, qui montre plus d'élèves.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche

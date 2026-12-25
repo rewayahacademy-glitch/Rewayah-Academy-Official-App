@@ -35,14 +35,23 @@ const double largeurBandeCouchee = AppTouchTarget.standard + 2 * AppSpacing.xs;
 /// Les cases d'une bande : autant de chaque cote, elles se repondent.
 const int casesBandeCouchee = 6;
 
+/// Vrai : six cases n'entrent pas dans [hauteur] (un telephone couche dans un
+/// navigateur, sa barre d'adresse affichee). Chaque bande passe a cinq cases :
+/// « Tout effacer » entre dans la carte du trait, la case du recitant s'en va.
+/// Rien n'est coupe, aucune cible ne retrecit.
+bool bandeCoucheeCourte(double hauteur) =>
+    hauteur < 2 * AppSpacing.xs + casesBandeCouchee * AppTouchTarget.standard;
+
 /// L'ecart entre les cases d'une bande haute de [hauteur] : le leur, ou moins
 /// quand la hauteur manque. La cible, elle, ne retrecit jamais.
-double ecartBandeCouchee(double hauteur) =>
-    ((hauteur -
-                2 * AppSpacing.xs -
-                casesBandeCouchee * AppTouchTarget.standard) /
-            (casesBandeCouchee - 1))
-        .clamp(0, AppSpacing.sm);
+double ecartBandeCouchee(double hauteur) {
+  final int cases = bandeCoucheeCourte(hauteur)
+      ? casesBandeCouchee - 1
+      : casesBandeCouchee;
+  return ((hauteur - 2 * AppSpacing.xs - cases * AppTouchTarget.standard) /
+          (cases - 1))
+      .clamp(0, AppSpacing.sm);
+}
 
 /// Le fond d'une bande : la surface et le filet de la barre de l'appel.
 class FondBandeCouchee extends StatelessWidget {
@@ -158,12 +167,13 @@ class BandeEcriture extends ConsumerWidget {
         libelle: t.tc.outils.trait.annuler,
         onPress: () => unawaited(annulerSurLaSurface(ref, vue)),
       ),
-      bouton(
-        nom: 'effacer',
-        icone: AppIcons.toutEffacer,
-        libelle: t.salle.seance.ecriture.toutEffacer,
-        onPress: () => unawaited(toutEffacerSurLaSurface(ref, vue)),
-      ),
+      if (!bandeCoucheeCourte(hauteur))
+        bouton(
+          nom: 'effacer',
+          icone: AppIcons.toutEffacer,
+          libelle: t.salle.seance.ecriture.toutEffacer,
+          onPress: () => unawaited(toutEffacerSurLaSurface(ref, vue)),
+        ),
     ];
     return Semantics(
       container: true,
@@ -183,12 +193,16 @@ class BandeEcriture extends ConsumerWidget {
 /// referme apres un choix ([onChoisi]).
 class CarteTrait extends ConsumerWidget {
   /// Cree la carte.
-  const CarteTrait({required this.onChoisi, super.key = cle});
+  const CarteTrait({required this.onChoisi, this.onEffacer, super.key = cle});
 
   /// La cle de la carte.
   static const Key cle = ValueKey<String>('carte-trait');
 
   final VoidCallback onChoisi;
+
+  /// « Tout effacer », quand la bande n'a pas la place de le porter
+  /// ([bandeCoucheeCourte]).
+  final VoidCallback? onEffacer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -209,50 +223,72 @@ class CarteTrait extends ConsumerWidget {
       child: FondBandeCouchee(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
-          child: SizedBox(
-            width: largeurPaletteEcriture,
-            // Peu de hauteur et texte agrandi : la carte defile plutot que de
-            // deborder.
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Semantics(
-                    container: true,
-                    label: t.salle.seance.ecriture.couleur,
-                    // Choix de formulaire, pas un filtre : les dix couleurs du
-                    // trait, par rangees de cinq.
-                    child: Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: pastillesCouleurSalle(
-                        context,
-                        etat,
-                        controleur,
-                        armer,
-                      ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Flexible(
+                child: SizedBox(
+                  width: largeurPaletteEcriture,
+                  // Peu de hauteur et texte agrandi : la carte defile plutot que de
+                  // deborder.
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Semantics(
+                          container: true,
+                          label: t.salle.seance.ecriture.couleur,
+                          // Choix de formulaire, pas un filtre : les dix couleurs du
+                          // trait, par rangees de cinq.
+                          child: Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: pastillesCouleurSalle(
+                              context,
+                              etat,
+                              controleur,
+                              armer,
+                            ),
+                          ),
+                        ),
+                        Ecart.vMd,
+                        ControleSegmente<EpaisseurTrait>(
+                          dense: true,
+                          segments: <Segment<EpaisseurTrait>>[
+                            for (final EpaisseurTrait e
+                                in EpaisseurTrait.values)
+                              Segment<EpaisseurTrait>(
+                                valeur: e,
+                                libelle: libelleEpaisseur(e),
+                              ),
+                          ],
+                          valeur: etat.epaisseur,
+                          onChange: (EpaisseurTrait e) {
+                            controleur.choisirEpaisseur(e);
+                            armer();
+                          },
+                        ),
+                      ],
                     ),
                   ),
-                  Ecart.vMd,
-                  ControleSegmente<EpaisseurTrait>(
-                    dense: true,
-                    segments: <Segment<EpaisseurTrait>>[
-                      for (final EpaisseurTrait e in EpaisseurTrait.values)
-                        Segment<EpaisseurTrait>(
-                          valeur: e,
-                          libelle: libelleEpaisseur(e),
-                        ),
-                    ],
-                    valeur: etat.epaisseur,
-                    onChange: (EpaisseurTrait e) {
-                      controleur.choisirEpaisseur(e);
-                      armer();
-                    },
-                  ),
-                ],
+                ),
               ),
-            ),
+              if (onEffacer case final VoidCallback effacer) ...<Widget>[
+                Ecart.hSm,
+                BoutonIcone(
+                  key: const ValueKey<String>('palette-tableau-effacer'),
+                  forme: FormeBoutonIcone.appel,
+                  icone: AppIcons.toutEffacer,
+                  tonAppel: TonAppel.actif,
+                  diametre: AppTouchTarget.standard,
+                  libelle: t.salle.seance.ecriture.toutEffacer,
+                  infobulle: t.salle.seance.ecriture.toutEffacer,
+                  onPress: effacer,
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -288,6 +324,8 @@ class PlacesCouchees {
       haut: zoneSure.top + mention,
       bas: math.max(zoneSure.bottom, AppSpacing.sm),
       ecran: ecran,
+      hautSur: math.max(zoneSure.top, AppSpacing.xs),
+      basSur: math.max(zoneSure.bottom, AppSpacing.xs),
     );
   }
 
@@ -297,6 +335,8 @@ class PlacesCouchees {
     required this.haut,
     required this.bas,
     required this.ecran,
+    required this.hautSur,
+    required this.basSur,
   });
 
   /// Les marges de l'ecran autour des deux bandes.
@@ -306,11 +346,22 @@ class PlacesCouchees {
   final double bas;
   final Size ecran;
 
+  /// Les memes marges, au plus pres du bord.
+  final double hautSur;
+  final double basSur;
+
   /// De chaque cote, ce que la page laisse a sa bande.
   double get debutPage => debut + largeurBandeCouchee + AppSpacing.sm;
   double get finPage => fin + largeurBandeCouchee + AppSpacing.sm;
 
   double get hauteur => math.max(0, ecran.height - haut - bas);
+
+  /// La hauteur manque : les bandes prennent celle de l'ecran, la ligne
+  /// permanente n'est qu'au-dessus de la page.
+  bool get courte => bandeCoucheeCourte(hauteur);
+  double get hautBande => courte ? hautSur : haut;
+  double get basBande => courte ? basSur : bas;
+  double get hauteurBande => math.max(0, ecran.height - hautBande - basBande);
 
   /// La place de la page ou du tableau.
   Size get page =>

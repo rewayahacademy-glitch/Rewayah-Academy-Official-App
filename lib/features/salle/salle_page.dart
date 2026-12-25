@@ -1025,6 +1025,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// encore.
   bool _erreurCameraFermee = false;
 
+  /// Les essais de la camera : chacun redit son message.
+  int _essaisCamera = 0;
+
   /// Lot salle 3 : le pre-vol sait qu'il n'y a aucune camera ; un appui sur «
   /// camera » dit la phrase existante sans rien demander au navigateur.
   bool _cameraAbsente = false;
@@ -2578,6 +2581,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   );
 
   Future<void> _basculerCameraUneFois(bool ouverte) async {
+    if (!ouverte) _essaisCamera++;
     if (_erreurCameraFermee) setState(() => _erreurCameraFermee = false);
     if (!ouverte && ref.read(preVolProvider).value?.cameraDisponible == false) {
       setState(() => _cameraAbsente = true);
@@ -3233,6 +3237,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // Effacee des que la camera publie. L'appel recu ne passe plus ici (cette
       // couche se masque au telephone) ; il se dit en tete de la salle
       // ([CoucheAnnonceGeste]).
+      numeroAlerte: _essaisCamera,
       alerte: (moi?.camera ?? false) || _erreurCameraFermee
           ? null
           : _cameraAbsente

@@ -29,6 +29,13 @@ const List<(Size, EdgeInsets)> taillesCouchees = <(Size, EdgeInsets)>[
   (Size(932, 430), EdgeInsets.only(left: 59, right: 59, bottom: 21)),
 ];
 
+/// Un telephone Android couche dans son navigateur, barre d'adresse affichee.
+const List<(Size, EdgeInsets)> taillesCourtes = <(Size, EdgeInsets)>[
+  (Size(640, 300), EdgeInsets.zero),
+  (Size(740, 280), EdgeInsets.only(left: 24)),
+  (Size(568, 256), EdgeInsets.zero),
+];
+
 /// Ce que l'enseignant a devant lui.
 enum Surface { tableau, coran, classe }
 
@@ -122,6 +129,7 @@ Future<FauxMoteurSalle> ouvrirCouchee(
 Future<void> toucherCouche(WidgetTester tester, String geste) async {
   Future<void> toucher(Key cle) async {
     await tester.ensureVisible(find.byKey(cle).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(cle).first);
     await tester.pumpAndSettle();
   }

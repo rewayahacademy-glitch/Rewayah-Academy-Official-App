@@ -60,6 +60,7 @@ import 'commandes_pedagogiques.dart';
 import 'composition_salle.dart';
 import 'dock_seance.dart';
 import 'dynamique_chrono.dart';
+import 'ecriture_seance.dart' show toutEffacerSurLaSurface;
 import 'glisser_page.dart';
 import 'media_salle.dart';
 import 'palette_tableau.dart';
@@ -2146,13 +2147,14 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   AfficheFinSeance _finVue = AfficheFinSeance.rien;
   bool _finLue = false;
   Timer? _minuterieFin;
-  bool _alerteVue = false;
+  int? _alerteVue;
   bool _alerteLue = false;
   Timer? _minuterieAlerte;
 
   /// Suit la fin et le message, et retient l'instant ou ils sont lus. Le compte
-  /// de la derniere minute, lui, reste : il expire.
-  void _suivreCeQuiSeLit(AfficheFinSeance fin, {required bool alerte}) {
+  /// de la derniere minute, lui, reste : il expire. [alerte] : le numero du
+  /// message a l'ecran ; un nouvel essai qui echoue le redit.
+  void _suivreCeQuiSeLit(AfficheFinSeance fin, {required int? alerte}) {
     if (fin != _finVue) {
       _finVue = fin;
       _finLue = false;
@@ -2168,7 +2170,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       _alerteVue = alerte;
       _alerteLue = false;
       _minuterieAlerte?.cancel();
-      if (alerte) {
+      if (alerte != null) {
         _minuterieAlerte = Timer(AppMouvement.alerteChrono, () {
           if (mounted) setState(() => _alerteLue = true);
         });
@@ -2212,7 +2214,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             null;
     final bool trait = _trait && ecriture && !panneau;
     final AfficheFinSeance affiche = PorteeFinSeance.afficheDe(context);
-    _suivreCeQuiSeLit(affiche, alerte: media?.alerte != null);
+    _suivreCeQuiSeLit(
+      affiche,
+      alerte: media?.alerte == null ? null : media!.numeroAlerte,
+    );
     final bool fin = affiche != AfficheFinSeance.rien && !_finLue;
     final Widget? page = pageSalle(
       context,
@@ -2231,6 +2236,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             vue: vue,
             largeur: fin ? places.page.width : AppTouchTarget.standard,
             largeurDepliee: fin ? null : places.page.width,
+            descenteDepliee: places.haut - places.hautBande,
             onPause: actions.onPause,
             microOuvert: _microOuvertEntendu,
             avecLigneEtat: false,
@@ -2282,14 +2288,14 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
         PositionedDirectional(
           start: places.debut,
           width: largeurBandeCouchee,
-          top: places.haut,
-          bottom: places.bas,
+          top: places.hautBande,
+          bottom: places.basBande,
           child: Center(
             child: _BandeAppel(
               vue: vue,
               actions: actions,
               local: local,
-              hauteur: places.hauteur,
+              hauteur: places.hauteurBande,
               ile: fin ? null : ile,
               gardeIle: ile != null,
             ),
@@ -2299,12 +2305,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           PositionedDirectional(
             end: places.fin,
             width: largeurBandeCouchee,
-            top: places.haut,
-            bottom: places.bas,
+            top: places.hautBande,
+            bottom: places.basBande,
             child: Center(
               child: BandeEcriture(
                 vue: vue,
-                hauteur: places.hauteur,
+                hauteur: places.hauteurBande,
                 traitOuvert: trait,
                 onTrait: () => setState(() => _trait = !trait),
               ),
@@ -2343,14 +2349,28 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               child: const SizedBox.expand(),
             ),
           ),
-        if (trait)
-          PositionedDirectional(
-            end: places.finPage,
-            top: places.haut,
-            bottom: places.bas,
-            child: Center(
-              child: CarteTrait(onChoisi: () => setState(() => _trait = false)),
-            ),
+        // Toujours la, meme refermee : « Tout effacer » finit son geste apres
+        // que la carte s'est refermee.
+        if (ecriture)
+          Consumer(
+            builder: (BuildContext _, WidgetRef ref, Widget? _) => !trait
+                ? const SizedBox.shrink()
+                : PositionedDirectional(
+                    end: places.finPage,
+                    top: places.haut,
+                    bottom: places.bas,
+                    child: Center(
+                      child: CarteTrait(
+                        onChoisi: () => setState(() => _trait = false),
+                        onEffacer: places.courte
+                            ? () {
+                                setState(() => _trait = false);
+                                unawaited(toutEffacerSurLaSurface(ref, vue));
+                              }
+                            : null,
+                      ),
+                    ),
+                  ),
           ),
         if (panneau)
           PositionedDirectional(
@@ -3261,6 +3281,7 @@ class _BandeAppel extends ConsumerWidget {
         OutilDock.pointeur;
     final String? recitant = PorteeMediaSalle.de(context)?.identiteRecitant;
     final double ecart = ecartBandeCouchee(hauteur);
+    final bool courte = bandeCoucheeCourte(hauteur);
     return FondBandeCouchee(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -3270,7 +3291,8 @@ class _BandeAppel extends ConsumerWidget {
           if (gardeIle) SizedBox(height: AppTouchTarget.standard, child: ile),
           // La sixieme case : le Pointeur en main (la barre la porte), sinon
           // l'eleve qui recite, sinon rien. Sa place reste, rien ne glisse.
-          if (!pointeur)
+          // Trop peu de hauteur : la case s'en va, « Plus » pose le Pointeur.
+          if (!pointeur && !courte)
             SizedBox(
               height: AppTouchTarget.standard,
               child: recitant == null
@@ -3295,7 +3317,7 @@ class _BandeAppel extends ConsumerWidget {
             onPlus: _declencheur(actions, vue),
             enColonne: true,
             ecart: ecart,
-            pointeurTenu: pointeur,
+            pointeurTenu: pointeur && !courte,
           ),
         ],
       ),

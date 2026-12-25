@@ -9,9 +9,12 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart';
 import 'package:rewayah_academy/core/tc_outils/etat_outils.dart';
 import 'package:rewayah_academy/core/tc_outils/operations_personnelles.dart';
+import 'package:rewayah_academy/core/tc_outils/port_dock_hote.dart'
+    show OutilDock;
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
+import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/media_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/notes_deposees.dart';
@@ -31,6 +34,13 @@ final Finder _ecriture = find.byKey(BandeEcriture.cle);
 final Finder _page = find.byKey(TelephonePleinEcran.clePage);
 final Finder _menu = find.byKey(TiroirCommandesTelephone.cle);
 final Finder _carte = find.byKey(CarteTrait.cle);
+
+Finder get _quitter => find
+    .descendant(
+      of: _appel,
+      matching: find.bySemanticsLabel(RegExp(t.salle.seance.sortir)),
+    )
+    .first;
 
 Finder _outil(String nom) =>
     find.byKey(ValueKey<String>('palette-tableau-$nom'));
@@ -71,7 +81,11 @@ void main() {
   });
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  for (final (Size taille, EdgeInsets zone) in taillesCouchees) {
+  for (final (Size taille, EdgeInsets zone) in <(Size, EdgeInsets)>[
+    ...taillesCouchees,
+    ...taillesCourtes,
+  ]) {
+    final bool courte = taille.height < 320;
     for (final Surface surface in <Surface>[Surface.tableau, Surface.coran]) {
       for (final (double echelle, AppLocale langue) in <(double, AppLocale)>[
         (1, AppLocale.fr),
@@ -79,7 +93,8 @@ void main() {
         (2, AppLocale.fr),
         (2, AppLocale.ar),
       ]) {
-        testWidgets('${surface.name} ${taille.width.toInt()} x$echelle '
+        testWidgets('${surface.name} ${taille.width.toInt()}x'
+            '${taille.height.toInt()} x$echelle '
             '${langue.languageCode} : une bande de chaque cote, rien sur la '
             'page, des cibles de 48', (WidgetTester tester) async {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
@@ -109,13 +124,19 @@ void main() {
           expect(find.byType(VignetteVideo), findsNothing);
           for (final Finder f in <Finder>[
             for (final String o in <String>[
-              'stylet', 'surligneur', 'gomme', 'annuler', 'effacer', //
+              'stylet', 'surligneur', 'gomme', 'annuler', //
+              if (!courte) 'effacer',
             ])
               _outil(o),
             find.byKey(BandeEcriture.cleTrait),
             find.byKey(BarreCommandesTelephone.clePlus),
+            _quitter,
           ]) {
             expect(f.hitTestable(), findsOneWidget);
+            // Entiere a l'ecran, jamais coupee.
+            final Rect r = tester.getRect(f);
+            expect(r.top, greaterThanOrEqualTo(0));
+            expect(r.bottom, lessThanOrEqualTo(taille.height));
             final Size s = tester.getSize(f);
             expect(s.width, greaterThanOrEqualTo(48));
             expect(s.height, greaterThanOrEqualTo(48));
@@ -133,6 +154,13 @@ void main() {
             }
             expect(page.width, greaterThan(taille.width * 0.7));
           }
+          if (!courte) return;
+          // « Tout effacer » a suivi la couleur et l'epaisseur, sur la carte.
+          expect(_outil('effacer'), findsNothing);
+          await toucherCouche(tester, 'trait');
+          expect(_outil('effacer').hitTestable(), findsOneWidget);
+          expect(tester.getSize(_outil('effacer')).height, greaterThan(47));
+          expect(tester.takeException(), isNull);
         });
       }
     }
@@ -373,14 +401,7 @@ void main() {
     await tester.tap(_outil('annuler'));
     await tester.pumpAndSettle();
     expect(_traits(tester), 1);
-    await tester.tap(
-      find
-          .descendant(
-            of: _appel,
-            matching: find.bySemanticsLabel(RegExp(t.salle.seance.sortir)),
-          )
-          .first,
-    );
+    await tester.tap(_quitter);
     await tester.pumpAndSettle();
     expect(find.text(t.salle.sortie.question), findsOneWidget);
     expect(find.byType(SalleSeance), findsOneWidget);
@@ -478,6 +499,131 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await _tracer(tester, depuis: haut);
     expect(_traits(tester), 2);
+  });
+
+  testWidgets('camera refusee deux fois : le second essai redit le message', (
+    WidgetTester tester,
+  ) async {
+    final (Size taille, EdgeInsets zone) = taillesCouchees[1];
+    final FauxMoteurSalle moteur = await ouvrirCouchee(
+      tester,
+      taille: taille,
+      zone: zone,
+      surface: Surface.tableau,
+      camera: false,
+    );
+    moteur.erreurCamera = StateError('NotAllowedError');
+    Finder message() =>
+        find.byWidget(PorteeMediaSalle.de(tester.element(_page))!.alerte!);
+    for (int essai = 0; essai < 3; essai++) {
+      salleMontee(tester).actions.onCamera!();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(message(), findsOneWidget, reason: 'essai $essai');
+      await tester.pump(AppMouvement.alerteChrono);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(message(), findsNothing, reason: 'essai $essai, une fois lu');
+    }
+    // Un essai pendant que le message est la : le temps de lire repart.
+    salleMontee(tester).actions.onCamera!();
+    await tester.pump(const Duration(seconds: 5));
+    salleMontee(tester).actions.onCamera!();
+    await tester.pump(const Duration(seconds: 5));
+    expect(message(), findsOneWidget);
+    await tester.pump(AppMouvement.alerteChrono);
+  });
+
+  testWidgets(
+    '« X recite » se dit a cote de la bande : le micro et le reste de '
+    'l appel se touchent',
+    (WidgetTester tester) async {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        for (final (Size taille, EdgeInsets zone) in <(Size, EdgeInsets)>[
+          ...taillesCouchees,
+          ...taillesCourtes,
+        ]) {
+          await ouvrirCouchee(
+            tester,
+            taille: taille,
+            zone: zone,
+            surface: Surface.coran,
+            ecrire: false,
+          );
+          final Rect appel = tester.getRect(_appel);
+          final SalleSeance salle = salleMontee(tester);
+          salle.actions.onChoisirPourReciter!(salle.vue.eleves.first);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 600));
+          final Finder annonce = find.byKey(DynamiqueChrono.cleAlerte);
+          expect(annonce, findsOneWidget);
+          final Rect r = tester.getRect(find.byKey(DynamiqueChrono.cleDepliee));
+          expect(r.overlaps(appel), isFalse, reason: '$taille $langue');
+          // « Visite de controle possible. » reste lisible.
+          expect(
+            r.overlaps(tester.getRect(find.byKey(cleLigneMentionSalle))),
+            isFalse,
+          );
+          expect(r.left, greaterThanOrEqualTo(0));
+          expect(r.right, lessThanOrEqualTo(taille.width));
+          final Finder micro = find.descendant(
+            of: _appel,
+            matching: find.byType(DockSeance),
+          );
+          expect(micro.first.hitTestable(), findsOneWidget);
+          expect(_quitter.hitTestable(), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 10));
+        }
+      }
+    },
+  );
+
+  testWidgets('moins de 320 de haut : « Tout effacer » sur la carte efface et '
+      's annule ; le Pointeur se repose dans « Plus »', (
+    WidgetTester tester,
+  ) async {
+    final (Size taille, EdgeInsets zone) = taillesCourtes[2];
+    await ouvrirCouchee(
+      tester,
+      taille: taille,
+      zone: zone,
+      surface: Surface.tableau,
+    );
+    await _tracer(tester);
+    await _tracer(tester);
+    expect(_traits(tester), 2);
+    await toucherCouche(tester, 'trait');
+    await tester.ensureVisible(_outil('effacer'));
+    await tester.pumpAndSettle();
+    await tester.tap(_outil('effacer'));
+    await tester.pumpAndSettle();
+    expect(_carte, findsNothing);
+    expect(_traits(tester), 0);
+    await tester.tap(_outil('annuler'));
+    await tester.pumpAndSettle();
+    expect(_traits(tester), 2);
+    await toucherCouche(tester, 'pointeur');
+    expect(_etat(tester).outilActif, OutilDock.pointeur);
+    await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
+    await tester.pumpAndSettle();
+    final Finder ligne = find.byKey(BarreCommandesTelephone.clePointeur);
+    await tester.ensureVisible(ligne);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Switch>(
+            find.descendant(of: ligne, matching: find.byType(Switch)),
+          )
+          .value,
+      isTrue,
+    );
+    await tester.tap(find.descendant(of: ligne, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+    expect(_etat(tester).outilActif, isNull);
+    expect(_menu, findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('la ligne permanente ne touche ni la page ni les bandes', (

@@ -26,6 +26,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/panneau_glissant.dart';
 import '../../core/tc_groupe/group_summary_vm.dart' show TitreEnseignant;
 import '../../core/tc_outils/etat_outils.dart';
+import '../../core/tc_outils/port_dock_hote.dart' show OutilDock;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -800,6 +801,14 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
   List<Widget> _lignesCouchees(PorteeMediaSalle? media) {
     final VueSeance vue = widget.vue;
     final ActionsSeance actions = widget.actions;
+    final bool pointeurTenu =
+        ref.watch(etatOutilsProvider.select((EtatOutils e) => e.outilActif)) ==
+        OutilDock.pointeur;
+    void basculerPointeur() {
+      basculerOutilSalle(ref, actions, OutilEnseignement.pointeur);
+      actions.onCommandes?.call();
+    }
+
     return <Widget>[
       // Fermer ce qu'on a devant soi, en premier.
       if (actions.onTableau case final VoidCallback fermer
@@ -835,10 +844,11 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
           key: BarreCommandesTelephone.clePointeur,
           icon: iconeOutilEnseignement(OutilEnseignement.pointeur),
           title: t.salle.seance.outils.pointeur,
-          onPress: () {
-            basculerOutilSalle(ref, actions, OutilEnseignement.pointeur);
-            actions.onCommandes?.call();
-          },
+          // En main : la ligne le dit, et le repose.
+          controle: pointeurTenu
+              ? Switch(value: true, onChanged: (_) => basculerPointeur())
+              : null,
+          onPress: basculerPointeur,
         ),
       if (actions.onRetour case final VoidCallback reduire)
         SettingRow(

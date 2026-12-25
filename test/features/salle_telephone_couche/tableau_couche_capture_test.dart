@@ -11,6 +11,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/mushaf_15l.dart' show chargerPoliceMadina15;
@@ -118,6 +119,32 @@ void main() {
             'pointeur-844', const Size(844, 390), taillesCouchees[2].$2,
             Surface.coran, 1, AppLocale.fr, 'pointeur', //
           ),
+          for (final (Size taille, EdgeInsets zone) in taillesCourtes)
+            for (final (String g, AppLocale langue) in <(String, AppLocale)>[
+              ('', AppLocale.fr),
+              ('', AppLocale.ar),
+              ('plus', AppLocale.fr),
+              ('trait', AppLocale.ar),
+            ])
+              (
+                'court-${taille.height.toInt()}-${g.isEmpty ? 'repos' : g}-'
+                    '${langue.languageCode}',
+                taille, zone, Surface.tableau, 1, langue, g, //
+              ),
+          for (final (Size taille, EdgeInsets zone) in <(Size, EdgeInsets)>[
+            taillesCouchees[0],
+            taillesCouchees[2],
+            taillesCourtes[2],
+          ])
+            for (final AppLocale langue in <AppLocale>[
+              AppLocale.fr,
+              AppLocale.ar,
+            ])
+              (
+                'recite-${taille.width.toInt()}x${taille.height.toInt()}-'
+                    '${langue.languageCode}',
+                taille, zone, Surface.coran, 1, langue, 'recite', //
+              ),
           (
             'temps-844', const Size(844, 390), taillesCouchees[2].$2,
             Surface.tableau, 1, AppLocale.fr, 'temps', //
@@ -133,7 +160,14 @@ void main() {
           echelle: echelle,
           densite: 2,
         );
-        await toucherCouche(tester, geste);
+        if (geste == 'recite') {
+          final SalleSeance salle = salleMontee(tester);
+          salle.actions.onChoisirPourReciter!(salle.vue.eleves.first);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 600));
+        } else if (geste.isNotEmpty) {
+          await toucherCouche(tester, geste);
+        }
         await capturer(tester, 'menu-$nom');
       });
     }

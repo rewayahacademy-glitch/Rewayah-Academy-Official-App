@@ -91,6 +91,7 @@ class DynamiqueChrono extends StatefulWidget {
     this.enPlace = false,
     this.finEnColonne = false,
     this.largeurDepliee,
+    this.descenteDepliee = 0,
     super.key,
   });
 
@@ -98,6 +99,10 @@ class DynamiqueChrono extends StatefulWidget {
   /// ses chiffres ; depliee, elle passe par-dessus le contenu, large de ceci au
   /// plus. `null` partout ailleurs.
   final double? largeurDepliee;
+
+  /// Depliee a cote de sa bande, elle descend d'autant : la mention permanente,
+  /// au-dessus de la page, reste lisible.
+  final double descenteDepliee;
 
   final VueSeance vue;
 
@@ -983,7 +988,21 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               child: CompositedTransformFollower(
                 link: _lien,
                 showWhenUnlinked: false,
-                targetAnchor: ancre,
+                // La bande etroite d'un telephone couche : a cote d'elle, au
+                // bord de la page ; le micro, dessous, reste libre.
+                targetAnchor: widget.largeurDepliee == null
+                    ? ancre
+                    : AlignmentDirectional.topEnd.resolve(
+                        Directionality.of(context),
+                      ),
+                offset: widget.largeurDepliee == null
+                    ? Offset.zero
+                    : Offset(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? -AppSpacing.md
+                            : AppSpacing.md,
+                        widget.descenteDepliee,
+                      ),
                 followerAnchor: ancre,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -1149,11 +1168,16 @@ class ZoneChrono extends StatelessWidget {
     this.avecLigneEtat = true,
     this.cleBarre = const ValueKey<String>('ligne-etat-telephone'),
     this.largeurDepliee,
+    this.descenteDepliee = 0,
     super.key,
   });
 
   /// Voir [DynamiqueChrono.largeurDepliee].
   final double? largeurDepliee;
+
+  /// Depliee a cote de sa bande, elle descend d'autant : la mention permanente,
+  /// au-dessus de la page, reste lisible.
+  final double descenteDepliee;
 
   /// Faux : le mot d'etat et la mention sont poses ailleurs, dans une autre
   /// rangee reservee (colonne de l'ordinateur trop serree).
@@ -1209,6 +1233,7 @@ class ZoneChrono extends StatelessWidget {
           enPlace: enPlace,
           finEnColonne: finEnColonne,
           largeurDepliee: largeurDepliee,
+          descenteDepliee: descenteDepliee,
           ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
               ? LigneEtatSalle(vue: vue)
               : null,

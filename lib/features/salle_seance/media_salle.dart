@@ -153,6 +153,7 @@ class PorteeMediaSalle extends InheritedWidget {
     this.presenceEnSalle = false,
     this.boutonEleves,
     this.alerte,
+    this.numeroAlerte = 0,
     this.pleinCadre = false,
     this.eleves,
     this.onPagePrecedente,
@@ -242,6 +243,10 @@ class PorteeMediaSalle extends InheritedWidget {
   /// S0.2 : ce qui se dit sous l'en-tete, seulement quand il y a lieu (le
   /// refus de la camera, D14), ou `null`.
   final Widget? alerte;
+
+  /// Change a chaque essai : le meme message, au second essai refuse, est un
+  /// nouveau message.
+  final int numeroAlerte;
 
   /// S0.2 : la salle de `/salle` en plein cadre : en-tete sur une ligne,
   /// commandes en surimpression, scene sur toute la hauteur restante.

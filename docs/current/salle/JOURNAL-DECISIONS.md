@@ -2298,6 +2298,13 @@ logique. » Disposition vue et retenue par le pilote sur images, le même jour ;
   ouvert, la bande de l'écriture s'efface et la page le referme d'un toucher, sans trait.
 - **Ce qui se dit en haut de la page** (message de la caméra, fin de la séance) y reste huit secondes ; le compte de la
   dernière minute et une connexion perdue y restent.
+- **Moins de 320 de haut** (téléphone couché dans un navigateur, barre d'adresse affichée) : cinq cases de 48 par bande au
+  lieu de six, rien de coupé jusqu'à 256. « Tout effacer » passe sur la carte de la couleur ; la case de l'élève qui récite
+  s'en va, et « Plus » pose et repose le Pointeur. Le temps reste.
+- **Ce que dit l'île** (« X récite », la pause) s'ouvre à côté de la bande, au-dessus de la page : le micro reste libre.
+  Un message de la caméra se redit à chaque nouvel essai refusé.
+- **Validée par le directeur** le 25/12/2026, sur images : « Pour les maquettes, je valide. »
 - Le lot « grands téléphones couchés » est abandonné : cette disposition fait mieux (8 élèves visibles sur 8, au lieu de 3).
 
-**Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
+**Limites.** Tourner le téléphone pendant un trait garde ce qui est tracé ; la suite du même geste est perdue, il faut
+reposer le doigt. Rien de tout cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
