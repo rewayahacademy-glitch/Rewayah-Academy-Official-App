@@ -1652,7 +1652,7 @@
       "commandesAppel": "عناصر التحكم في المكالمة",
       "afficherCommandesAppel": "إظهار عناصر التحكم في المكالمة",
       "compteurEleves": "الطلاب ⁦⁨{connectes}⁩/⁨{inscrits}⁩⁩",
-      "enseignantTitre": "⁨{titre}⁩ ⁨{prenom}⁩",
+      "enseignantTitre": "⁧⁨{titre}⁩ ⁨{prenom}⁩⁩",
       "parler": "تحدّث",
       "agrandir": "تكبير",
       "reduire": "تصغير",
@@ -15496,8 +15496,7 @@
     "decision": {
       "verifierResultat": "التحقق من النتيجة",
       "dejaTraite": "عولج هذا الملف من قبل.",
-      "conflit": "عالج هذا الملف عضو آخر في الفريق.",
-      "nomComplet": "⁨{prenom}⁩ ⁨{nom}⁩"
+      "conflit": "عالج هذا الملف عضو آخر في الفريق."
     },
     "accesKyc": {
       "exceptionTitre": "استثناء المشرف العام مفعَّل",
@@ -20776,7 +20775,7 @@
       "sayyid": "سيّد",
       "sayyida": "سيّدة",
       "nomPlein": "⁨{prenom}⁩",
-      "nomAvecTitre": "⁨{titre}⁩ ⁨{prenom}⁩",
+      "nomAvecTitre": "⁧⁨{titre}⁩ ⁨{prenom}⁩⁩",
       "langue": "لغة الدرس",
       "origine": "بلد الأصل",
       "residence": "بلد الإقامة",
@@ -21458,7 +21457,7 @@
     "praxisIa": "براكسيس ذكاء اصطناعي. تقرأ الإدارة كل طلب.",
     "accueil": {
       "dit": "السلام عليكم، أنا براكسيس، مساعد الإدارة. بضعة أسئلة، في دقيقتين تقريبًا، لنحضّر قدومك.",
-      "titre": "أهلًا بك في أكاديمية رواية",
+      "titre": "أهلًا بك في أكاديمية الرواية",
       "sous": "دروس القرآن مباشرة، في فصل صغير، مع المعلّم نفسه.",
       "commencer": "لنبدأ",
       "dejaCompte": "لديّ حساب"
@@ -25997,7 +25996,7 @@
     "bienvenue": {
       "titre": "مرحبًا \u2068{prenom}\u2069",
       "sansNom": "مرحبًا بك",
-      "invite": "إدارة أكاديمية رواية تعتمد عليك.",
+      "invite": "إدارة أكاديمية الرواية تعتمد عليك.",
       "mission": "مهمتك",
       "pas": "خطواتك الثلاث الأولى",
       "guide": "قراءة الدليل",
