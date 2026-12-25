@@ -56,6 +56,9 @@ exec(open(os.path.dirname(os.path.abspath(__file__)) + "/sources_liste.py").read
 # sur la page avant toute publication.
 for k, x in json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/paroles_verifiees.json", encoding="utf-8")).items():
     S[k] = {c: x[c] for c in ("ar", "ref", "coran") if c in x}
+# La traduction publiée d'un verset (traductions.py) : ce que l'écran montre quand la voix se tait.
+f = os.path.dirname(os.path.abspath(__file__)) + "/traductions.json"
+for k, x in (json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}).items(): S[k] |= {c: x[c] for c in ("fr", "en", "fr_de", "en_de", "extrait") if c in x}
 for x in S.values(): x["ar"] = x["ar"].replace("صلى الله عليه وسلم", "ﷺ")
 json.dump(S, open(R + "/outils/video/studio/src/pubs/serie2/sources.json", "w"), ensure_ascii=False, indent=1)
 print(len(S), "paroles")

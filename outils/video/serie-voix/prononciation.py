@@ -211,7 +211,7 @@ if __name__ == "__main__":
     for x in a:
         v, _, l = x.partition(":"); L = json.load(open(f"{S}src/pubs/serie2/textes/{v}.json", encoding="utf-8"))["lignes"]
         for r in L:
-            if l and r["id"] != l: continue
+            if r.get("muet") or (l and r["id"] != l): continue
             t = r.get("dit") or r["texte"]
             for f in (sorted(glob.glob(f"{prises}/{v}/{r['id']}.p*.wav")) if prises else [f"{S}public/audio/{v}/{r['id']}.wav"]): taches.append((v + " " + (os.path.basename(f)[:-4] if prises else r["id"]), t, f))
     R = relire(taches); n = 0

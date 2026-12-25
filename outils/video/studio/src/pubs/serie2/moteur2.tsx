@@ -15,6 +15,7 @@ import { s } from "../commun";
 import { Bab, THEME } from "../serie/moteur";
 import { Acteur } from "./Acteur";
 import bruits from "./bruits.json";
+import sources from "./sources.json";
 import { DOUX, glisse, Moteur, Mot, mix, piste, REBOND, Ressort, ressort, VIF } from "./temps";
 import type { Etat, NomGeste, Qui } from "./types";
 
@@ -37,7 +38,8 @@ export type Cadre = "gros" | "duo" | "moyen" | "bas" | "sortis";
 const POSE: Ressort = { vitesse: 17, amorti: 0.92 };
 type Place = { x: number; y: number; taille: number; base: number; montre: number };
 const LOIN = 2100;
-const place = (cadre: Cadre, q: Qui, parle: Qui, seul: boolean, cote: "g" | "d"): Place => {
+/** `parle` : personne quand la voix se tait ; les deux ont alors la même taille. */
+const place = (cadre: Cadre, q: Qui, parle: Qui | null, seul: boolean, cote: "g" | "d"): Place => {
   const dehors = (taille: number): Place => ({ x: q === "k" ? 250 : 830, y: LOIN + taille, taille, base: LOIN, montre: 0 });
   if (cadre === "sortis") return dehors(700);
   if (cadre === "gros") return q === parle ? { x: 540, y: 2205, taille: 1500, base: LOIN, montre: 1 } : { ...dehors(760), x: q === "k" ? -260 : 1340 };
@@ -86,7 +88,7 @@ const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: 
   // On descend un peu avant la phrase suivante ; on ne monte qu'une fois les sous-titres partis.
   const places = m.IDS.map((id, i) => {
     const monte = i > 0 && jeux[m.IDS[i - 1]].cadre === "bas" && jeux[id].cadre !== "bas";
-    return { a: m.debutPlan(id) - (monte ? 0.03 : 0.16), p: place(jeux[id].cadre, q, m.ligne(id).qui, seul, jeux[id].cote ?? "g") };
+    return { a: m.debutPlan(id) - (monte ? 0.03 : 0.16), p: place(jeux[id].cadre, q, m.ligne(id).muet && !seul ? null : m.ligne(id).qui, seul, jeux[id].cote ?? "g") };
   });
   const val = (c: keyof Place, r: Ressort) => piste(places.map(({ a, p }) => [a, p[c]]), t, r);
   const montre = val("montre", DOUX);
@@ -102,7 +104,7 @@ const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: 
     if (seul) return (j.cote ?? "g") === "g" ? 0.45 : -0.45;
     return parle ? 0 : versAutre * 0.8;
   });
-  const parleIci = (id: string) => m.ligne(id).qui === q;
+  const parleIci = (id: string) => m.ligne(id).qui === q && !m.ligne(id).muet;
   // Deux personnes qui s'écoutent se penchent l'une vers l'autre (4 degrés au plus : personne ne sort de son arche).
   const penche = seul ? 0 : role("elan", (j, id) => (j.cadre === "duo" ? (parleIci(id) ? 0.3 : 0.6) : 0)) * (q === "k" ? 4 : -4);
   const ecoute = piste(m.IDS.map((id) => [m.debutPlan(id), parleIci(id) ? 0 : 1]), t, DOUX);
@@ -305,6 +307,34 @@ const SousTitres: React.FC<{ m: Moteur; id: string; t: number; reste: boolean }>
   );
 };
 
+/**
+ * La voix se tait : la traduction publiée, entière et d'un seul coup, avec le nom de ses traducteurs ; chacun la lit à son pas. Rien ne clignote.
+ * La référence du verset est juste au-dessus, au pied de l'arche.
+ */
+const PAROLES = sources as Record<string, { fr?: string; en?: string; fr_de?: string; en_de?: string }>;
+const Lecture: React.FC<{ m: Moteur; id: string; t: number }> = ({ m, id, t }) => {
+  const x = PAROLES[m.ligne(id).muet ?? ""], fin = m.finPlan(id);
+  if (!x?.fr || !x.en) throw new Error(`${id} : « ${m.ligne(id).muet} » n'a pas de traduction dans la banque`);
+  const e = ressort(t, m.debutPlan(id) + 0.3, { vitesse: 9, amorti: 1 }), so = glisse(t, fin - 0.52, fin - 0.3);
+  if (so >= 1) return null;
+  const taille = tailleSelon(x.fr, [[52, 62], [84, 56], [124, 50], [170, 44], [999, 38]]);
+  // Une phrase commence sur sa propre ligne ; un mot à traits d'union (« a-t-il ») ne se coupe pas.
+  const P0 = phrases(x.fr), L = P0.length > 1 && P0.length < 4 ? P0 : [x.fr];
+  return (
+    <div style={{ position: "absolute", left: 58, right: 58, top: 1002, height: 344, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", opacity: borne(e * 1.2) * (1 - so), transform: `translateY(${(1 - e) * 18 - so * 18}px)` }}>
+      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: taille, lineHeight: 1.18, letterSpacing: -taille * 0.022, color: C.blanc }}>
+        {L.map((p, i) => (
+          <div key={i} style={{ textWrap: "balance" } as React.CSSProperties}>
+            {`${i ? "" : "«\u00a0"}${p.replace(/ ([?!:;])/g, "\u00a0$1")}${i + 1 < L.length ? "" : "\u00a0»"}`.split(" ").map((w, j) => <React.Fragment key={j}>{j > 0 && " "}<span style={{ whiteSpace: "nowrap" }}>{w}</span></React.Fragment>)}
+          </div>
+        ))}
+      </div>
+      <Anglais texte={x.en} couleur={rgba(C.blanc, 0.86)} taille={taille >= 50 ? 33 : 30} style={{ marginTop: 16 }} />
+      <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 24, color: C.lilas, marginTop: 16 }}>Traductions : {x.fr_de} · {x.en_de}</div>
+    </div>
+  );
+};
+
 // ---------- Le décor ----------
 /** Une arche s'ouvre depuis le sol et découvre un autre décor (transition de la série) ; à `fin`, elle se referme. */
 export const Ouverture: React.FC<{ t: number; a: number; fin?: number; couleur?: string; x?: number; children?: React.ReactNode }> = ({ t, a, fin = Infinity, couleur, x = 540, children }) => {
@@ -457,7 +487,7 @@ export const Video2: React.FC<{
             return <Bulle key={x} m={m} id={x} t={t} x={e?.x ?? 540} haut={haut} />;
           })}
           {autour.filter((x) => ou(x) === "titre").map((x) => <Titre key={x} m={m} id={x} t={t} j={jeux[x]} />)}
-          {ou(id) === "sous" && <SousTitres m={m} id={id} t={t} reste={ou(m.IDS[m.IDS.indexOf(id) + 1] ?? id) === "sous"} />}
+          {ou(id) === "sous" && (m.ligne(id).muet ? <Lecture m={m} id={id} t={t} /> : <SousTitres m={m} id={id} t={t} reste={ou(m.IDS[m.IDS.indexOf(id) + 1] ?? id) === "sous"} />)}
         </>
       )}
       <Fin t={t} a={finA} promo={promo} />
@@ -472,7 +502,7 @@ export const Video2: React.FC<{
       <div style={{ position: "absolute", left: 0, right: 0, top: 222, textAlign: "center", fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: rgba(C.blanc, 0.84), opacity: 1 - glisse(t, finA, finA + 0.3) }}>
         {(mention?.(id)) ?? (seul ? "Personnage dessiné · voix de synthèse" : "Personnages dessinés · voix de synthèse")}
       </div>
-      {m.lignes.map((l) => <Voix key={l.id} fichier={`${dossier}/${l.id}.wav`} a={m.DEBUT[l.id]} />)}
+      {m.lignes.filter((l) => !l.muet).map((l) => <Voix key={l.id} fichier={`${dossier}/${l.id}.wav`} a={m.DEBUT[l.id]} />)}
       <Bruit nom="fond" a={0} boucle={m.total} />
       {m.IDS.slice(0, -1).map((x, i) => {
         if (!i) return null;

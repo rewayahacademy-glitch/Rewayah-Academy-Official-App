@@ -74,12 +74,14 @@ const NUITS = (() => {
 const Citation: Vue = ({ t, m, s, a, b }) => {
   const src = SOURCES[s.source], mots = src.ar.split(" "), n = base(src.ar);
   const taille = n <= 16 ? 118 : n <= 28 ? 96 : n <= 44 ? 78 : n <= 64 ? 66 : n <= 92 ? 55 : n <= 124 ? 47 : 40;
-  const q0 = s.q ? inst(m, s.q) : a + 0.5, q1 = Math.max(q0 + 0.6, inst(m, s.qFin ?? `${s.a ?? s.de}:fin`) - 0.5);
-  const pas = Math.min(0.24, (q1 - q0) / (mots.length + 1));
-  const eRef = ressort(t, q0 + pas * mots.length + 0.1, DOUX), eT = ressort(t, a + 0.35, DOUX);
+  // La voix se tait pendant ce verset (`muet`) : tout est là d'entrée, on le lit ; les lumières font le tour de l'arche pendant ce temps.
+  const lu = m.IDS.slice(m.IDS.indexOf(s.de), m.IDS.indexOf(s.a ?? s.de) + 1).find((x) => m.ligne(x).muet);
+  const q0 = s.q ? inst(m, s.q) : a + 0.5, q1 = Math.max(q0 + 0.6, inst(m, s.qFin ?? `${lu ?? s.a ?? s.de}:fin`) - 0.5);
+  const pas = lu ? 0.1 : Math.min(0.24, (q1 - q0) / (mots.length + 1));
+  const eRef = ressort(t, lu ? q0 + 0.1 : q0 + pas * mots.length + 0.1, DOUX), eT = ressort(t, a + 0.35, DOUX);
   const lum = ressort(t, a + 0.2, CALME);
-  return (
-    <Ouverture t={t} a={a} fin={b - 0.3} couleur={C.nuitViolette}>
+  const dedans = (
+    <>
       <Toile>
         <g style={{ transformOrigin: "540px 960px", transform: `scaleY(${lum})` }} opacity={borne(lum * 2)}><path d={archeP(540, 960, 780, 560)} fill={melange(C.nuitViolette, C.violet, 0.17)} /></g>
         {NUITS.map((p, i) => {
@@ -91,13 +93,15 @@ const Citation: Vue = ({ t, m, s, a, b }) => {
         {(s.titre ?? (src.coran ? "Le Coran" : "Parole du Prophète ﷺ")).split("ﷺ").map((x: string, i: number) => <React.Fragment key={i}>{i > 0 && <span style={{ fontFamily: P.arabe }}>ﷺ</span>}{x}</React.Fragment>)}
       </div>
       <div style={{ position: "absolute", left: 152, right: 152, top: 400, height: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ direction: "rtl", textAlign: "center", fontFamily: src.coran ? P.coran : P.arabe, fontSize: taille, lineHeight: src.coran ? 1.85 : 1.72, color: C.blanc }}>
+        <div style={{ direction: "rtl", textAlign: "center", fontFamily: src.coran ? P.coran : P.arabe, fontSize: taille, lineHeight: src.coran ? 1.85 : 1.72, color: C.blanc, ...(lu ? { textWrap: "balance" } as React.CSSProperties : {}) }}>
           {mots.map((w, i) => { const e = ressort(t, q0 + i * pas, CALME); return <span key={i} style={{ display: "inline-block", marginLeft: "0.24em", opacity: borne(0.12 + e * 1.2), transform: `translateY(${(1 - e) * 12}px)` }}>{w}</span>; })}
         </div>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 920, textAlign: "center", ...petit(28, rgba(C.blanc, 0.8)), opacity: borne(eRef * 1.5) }}>{src.ref}</div>
-    </Ouverture>
+    </>
   );
+  // Un verset qu'on lit s'efface avant que l'arche se referme : elle ne coupe jamais ses mots.
+  return <Ouverture t={t} a={a} fin={b - 0.3} couleur={C.nuitViolette}>{lu ? <div style={{ position: "absolute", inset: 0, opacity: 1 - glisse(t, b - 0.52, b - 0.3) }}>{dedans}</div> : dedans}</Ouverture>;
 };
 
 // ---------- liste : deux à quatre idées, l'une après l'autre ----------

@@ -20,6 +20,7 @@ FAUX = {"« pè salut »": ("paix et salut", "paix salut"), "« salute »": ("sa
 
 def repliques(v):
     for l in json.load(open(f"{T}{v}.json", encoding="utf-8"))["lignes"]:
+        if l.get("muet"): continue
         dit = (l.get("dit") or l["texte"]).replace("ﷺ", "paix et salut sur lui")
         if re.search("paix et salut sur lui", dit, re.I): yield l["id"], dit
 

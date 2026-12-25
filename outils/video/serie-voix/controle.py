@@ -31,6 +31,23 @@ def vite(video):
     print("images figées plus d'une seconde :", [x[0] or f"{float(x[1]):.1f} s" for x in fige] or "aucune")
 
 
+def silences(video, texte, mesures):
+    """Là où la voix doit se taire : le niveau du son pendant la lecture, face à celui des voix. Une voix oubliée s'entend au moins vingt décibels plus fort."""
+    import numpy as np, soundfile as sf
+    if not any(l.get("muet") for l in texte["lignes"]): return
+    wav = tempfile.mktemp(suffix=".wav"); subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", video, "-ac", "1", "-ar", "16000", wav], check=True)
+    y, sr = sf.read(wav); Path(wav).unlink(); t, parle, tait = 0.12, [], []
+    db = lambda a, b: 10 * np.log10(np.mean(y[int(a * sr):int(b * sr)] ** 2) + 1e-12)
+    for l in texte["lignes"]:
+        t += l.get("avant", 0); d = mesures[l["id"]]["duree"]
+        # La première seconde porte le bruit de la page qui s'ouvre.
+        if l.get("muet"): tait.append((l["id"], t + 1.1, t + d - 0.4))
+        else: parle.append(db(t, t + d))
+        t += d + 0.12 + l.get("apres", 0)
+    voix = float(np.median(parle))
+    for i, a, b in tait: n = max(db(q, q + 0.25) for q in np.arange(a, b - 0.25, 0.25)); print(f"la voix se tait en {i}, de {a:.1f} à {b:.1f} s : {n - voix:.0f} dB sous les voix" + ("" if n < voix - 20 else "   NON : on entend quelque chose"))
+
+
 def modele(nom):
     import torch
     torch.set_num_threads(int(os.environ.get("FILS", "3")))
@@ -40,6 +57,7 @@ def modele(nom):
 
 def entendre(video, texte, m, seuil=0.9):
     """Ce que la machine entend dans la vidéo finie, et les phrases du texte qu'elle n'y retrouve pas."""
+    texte = {**texte, "lignes": [l for l in texte["lignes"] if not l.get("muet")]}   # là, personne ne parle : `silences` le vérifie
     import soundfile as sf
     wav = tempfile.mktemp(suffix=".wav")
     subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", video, "-ac", "1", "-ar", "16000", wav], check=True)
@@ -71,6 +89,7 @@ if sys.argv[1] == "--entendre":
     sys.exit()
 
 video, texte = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8")); vite(video)
+if any(l.get("muet") for l in texte["lignes"]): silences(video, texte, json.load(open(sys.argv[2].replace("/textes/", "/mesures/"), encoding="utf-8")))
 if sys.argv[3:] == ["--vite"]: sys.exit()
 if len(sys.argv) > 3: ff("-y", "-i", video, "-vf", "fps=1.25,scale=216:-1,tile=10x6", "-frames:v", "1", sys.argv[3])
 entendu, bas = entendre(video, texte, modele("medium"))

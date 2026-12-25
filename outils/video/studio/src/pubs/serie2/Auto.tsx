@@ -58,10 +58,11 @@ const jeuxDe = (v: Texte2): Record<string, Jeu> => {
     avantImg = img;
     const cadre: Cadre = l.c ?? (img ? "bas" : i === 0 || gros.has(i) ? "gros" : seul ? (nLibre % 2 ? "gros" : "moyen") : "duo");
     if (!img && i) nLibre++;
-    const s = visages(l.s ?? visageParDefaut(l)), ms = mots(l.texte), fin = ms.length > 2 ? ms.length - 1 : 0;
+    // Quand la voix se tait, ils lisent : deux visages calmes, qui ne bougent plus jusqu'à la fin.
+    const s = visages(l.s ?? (l.muet ? "grave" : visageParDefaut(l))), ms = mots(l.texte), fin = ms.length > 2 ? ms.length - 1 : 0;
     const motFin = fin ? ms[fin].replace(/[.?!…,»]+$/, "") : 0, nFin = fin ? ms.slice(0, fin).filter((x) => x.replace(/[.?!…,»]+$/, "") === motFin).length : 0;
     // « mot » répété dans la phrase : on ne vise que la première fois, donc on renonce au repère de fin.
-    const F: string | 0 = nFin ? 0 : motFin, sens = l.qui === "k" ? 1 : -1, grave = s[0][1] === "grave";
+    const F: string | 0 = nFin || l.muet ? 0 : motFin, sens = l.qui === "k" ? 1 : -1, grave = s[0][1] === "grave";
     const imageGrave = img?.type === "citation";
     // Celui qui parle.
     const p: Role = { visages: s, geste: l.g ? gestes(l.g) : [[0, null]] };

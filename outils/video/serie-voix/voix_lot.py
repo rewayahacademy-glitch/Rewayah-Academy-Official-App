@@ -44,7 +44,7 @@ def rogne(w):
 STUDIO = ("highpass=f=60,equalizer=f=200:t=q:w=1:g=1.5,equalizer=f=3000:t=q:w=1.5:g=1,"
           "acompressor=threshold=-18dB:ratio=2:attack=10:release=150:makeup=1,loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000")
 
-lignes = json.load(open(texte_f, encoding="utf-8"))["lignes"]
+lignes = [l for l in json.load(open(texte_f, encoding="utf-8"))["lignes"] if not l.get("muet")]
 t0 = time.time()
 m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
 wm = WhisperModel(os.environ.get("ECOUTE", "small"), device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("FILS", "4")))

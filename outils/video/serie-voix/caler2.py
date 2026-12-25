@@ -11,6 +11,7 @@ bouche suivent vraiment la voix. La forme des lèvres vient des lettres du fran�
 """
 import difflib, json, os, re, sys, unicodedata
 import numpy as np, soundfile as sf, torch, torchaudio as ta
+import muet
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 STUDIO = os.path.join(ICI, "..", "studio")
@@ -94,7 +95,9 @@ def faire(video, voix):
     mesures = {}
     coupes = {}  # ce qu'on a gardé de chaque fichier [début, durée] : une autre voix sur la même parole se coupe pareil
 
+    muet.taire(video)
     for l in lignes:
+        if l.get("muet"): mesures[l["id"]] = muet.mesure(l); print(l["id"], "la voix se tait", mesures[l["id"]]["duree"], "s"); continue
         src = f"{voix}/{l['id']}.wav"
         if not os.path.exists(src):
             print(l["id"], "ABSENT"); continue

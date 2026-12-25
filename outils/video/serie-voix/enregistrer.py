@@ -19,7 +19,7 @@ DIRE = (("Rewayah", "Riwaya"), ("ﷺ", "paix et salut sur lui"), ("…", "..."))
 
 
 def tours(v):
-    lignes = json.load(open(TEXTES + v + ".json", encoding="utf-8"))["lignes"]
+    lignes = [l for l in json.load(open(TEXTES + v + ".json", encoding="utf-8"))["lignes"] if not l.get("muet")]   # une parole d'Allah ne part jamais dans la voix de synthèse
     S, dernier = ([] if lignes[0]["qui"] == "k" else [""]), None
     for l in lignes:
         dit = l.get("dit") or l["texte"]

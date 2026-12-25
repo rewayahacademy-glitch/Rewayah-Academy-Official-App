@@ -73,7 +73,7 @@ def bornes(y, lignes):
 
 
 def faire(texte_f, prises, sortie, seules):
-    lignes = json.load(open(texte_f, encoding="utf-8"))["lignes"]
+    lignes = [l for l in json.load(open(texte_f, encoding="utf-8"))["lignes"] if not l.get("muet")]   # la voix se tait : rien à couper
     os.makedirs(sortie, exist_ok=True)
     for f in sorted(glob.glob(f"{prises}/p*.wav")):
         p = os.path.basename(f)[:-4]

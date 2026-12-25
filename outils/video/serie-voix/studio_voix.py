@@ -11,7 +11,7 @@ import numpy as np, soundfile as sf
 
 texte_f, conv, choix_f, sortie = sys.argv[1:5]
 os.makedirs(sortie, exist_ok=True)
-lignes = json.load(open(texte_f, encoding="utf-8"))["lignes"]; choix = json.load(open(choix_f))
+lignes = [l for l in json.load(open(texte_f, encoding="utf-8"))["lignes"] if not l.get("muet")]; choix = json.load(open(choix_f))
 CHAINE = ("highpass=f=65,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1.4:g=1.2,equalizer=f=8500:t=q:w=1.2:g=1,"
           "acompressor=threshold=-20dB:ratio=1.8:attack=12:release=160:makeup=1,aresample=48000")
 

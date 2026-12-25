@@ -10,7 +10,7 @@ Pour imposer une prise (un mot qui traîne, un nombre mal dit) : <dossier>/<vide
 import glob, json, os, sys
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../studio/src/pubs/serie2/textes/")
 for v in sys.argv[2:]:
-    d = f"{sys.argv[1]}/{v}"; L = json.load(open(f"{D}{v}.json"))["lignes"]; B = {os.path.basename(f)[6:-5]: json.load(open(f)) for f in sorted(glob.glob(d + "/bilan.*.json"))}
+    d = f"{sys.argv[1]}/{v}"; L = [l for l in json.load(open(f"{D}{v}.json"))["lignes"] if not l.get("muet")]; B = {os.path.basename(f)[6:-5]: json.load(open(f)) for f in sorted(glob.glob(d + "/bilan.*.json"))}
     F = json.load(open(d + "/force.json")) if os.path.exists(d + "/force.json") else {}
 
     def note(p, l):

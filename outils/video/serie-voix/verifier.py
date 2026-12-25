@@ -15,6 +15,8 @@ nu = lambda m: re.sub("[^a-z0-9ﷺ]", "", "".join(c for c in unicodedata.normali
 jetons = lambda t: re.sub(r"« ", "«\u00a0", re.sub(r" ([?!:;»…])", "\u00a0\\1", t)).split(" ")
 INTERDITS = [r"\bgaranti", r"\bcertifi", r"\bgratuit", r"100 %", r"\bl'école\b", r"notre école", r"\bessentiel", r"petit coran", r"\bpalier", r"\béchec", r"mode enfant", r"\bprix\b", r"\$", r"\beuros?\b", "—", "–", r"\bfrance\b", r"\bafrique", r"\beurope", r"\bmaroc", r"\bsénégal", r"\bguinée", r"\bcanada", r"meilleure? académie", r"\bfacile\b.*garanti", r"en trois mois,"]
 
+SACRE = r"\w*allah\b|\bbismil\w*|\bs[ou]+bhan\w*|\bhamd[ou]+l\w*|\bastagh\w*|\bseigneur\b"
+
 
 def cherche(l, mot, n=0):
     c = nu(jetons(mot)[0]); ms = [nu(x) for x in jetons(l["texte"])]
@@ -58,6 +60,16 @@ def verifier(n):
         fouille({k: x for k, x in s.items() if k not in ("type", "de", "a")}, ou)
     for l in v["lignes"]:
         if not l.get("en"): F.append(l["id"] + " : pas d'anglais")
+        # La voix se tait : la traduction affichée est celle de la banque, au mot près, sous l'image de son verset.
+        if l.get("muet"):
+            x = SRC.get(l["muet"], {})
+            if not x.get("fr") or not x.get("en"): F.append(f"{l['id']} : « {l['muet']} » n'a pas de traduction publiée dans la banque (traductions.py)")
+            elif (l["texte"], l.get("en")) != (x["fr"], x["en"]): F.append(f"{l['id']} : la traduction écrite n'est pas celle de la banque")
+            if l.get("dit"): F.append(l["id"] + " : une phrase muette n'a pas de « dit »")
+            if not any(s["type"] == "citation" and s.get("source") == l["muet"] and l["id"] in ids[ids.index(s["de"]):ids.index(s.get("a", s["de"])) + 1] for s in v.get("images", []) if s["de"] in ids and s.get("a", s["de"]) in ids): F.append(l["id"] + " : l'image de son verset n'est pas à l'écran")
+            continue
+        # Directeur, 24/12/2026 : « Le Coran, une invocation ou le nom d'Allah ne sont jamais dits par une voix de synthèse. »
+        if (m := re.search(SACRE, (l.get("dit") or l["texte"]).lower())): F.append(f"{l['id']} : la voix ne dit pas « {m.group(0)} » (phrase muette, ou autre tournure)")
         if re.search(r"\w\.\w", (l.get("en") or "").replace("rewayahacademy.com", "")): F.append(l["id"] + " : un point au milieu d'un mot anglais coupe le sous-titre (écrire « 6 pm »)")
         if "rewayahacademy.com" in l["texte"] and "Rewayah academy point com" not in (l.get("dit") or ""): F.append(l["id"] + " : l'adresse n'a pas de « dit »")
         if "ﷺ" in l["texte"] and "paix et salut sur lui" not in (l.get("dit") or ""): F.append(l["id"] + " : ﷺ sans « dit »")
@@ -76,6 +88,9 @@ def verifier(n):
                 if w and not cherche(l, w.replace("_", " ")): F.append(f"{l['id']} : « {w} » absent (geste)")
         for w in l.get("accent") or []:
             if not any(x.lower().startswith(w.lower()) for x in jetons(l["texte"])): F.append(f"{l['id']} : accent « {w} » absent")
+    muettes = {i for i, l in enumerate(v["lignes"]) if l.get("muet")}
+    for s in v.get("images", []):
+        if s["type"] == "citation" and SRC.get(s.get("source"), {}).get("coran") and s["de"] in ids and not {i for i in range(ids.index(s["de"]), ids.index(s.get("a", s["de"])) + 1)} & muettes: A.append(f"un verset est à l'écran en {s['de']} pendant que la voix parle : elle n'en dit pas la traduction ?")
     mots = sum(len(l["texte"].split()) for l in v["lignes"]); duree = mots / 2.75 + 2
     if duree > 56: A.append(f"long : environ {duree:.0f} s")
     if "rewayahacademy.com" not in v["lignes"][-1]["texte"]: A.append("ne finit pas sur l'adresse")

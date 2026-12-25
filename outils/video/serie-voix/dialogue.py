@@ -17,7 +17,7 @@ from moshi.models.loaders import CheckpointInfo
 from moshi.models.tts import TTSModel
 E=os.environ.get; texte_f,out=sys.argv[1:3]; N=int(sys.argv[3]) if len(sys.argv)>3 else 4; g=int(sys.argv[4]) if len(sys.argv)>4 else 21
 VOIX={"k":E("VOIX_K","unmute-prod-website/developpeuse-3.wav"),"b":E("VOIX_B","unmute-prod-website/fabieng-enhanced-v2.wav")}
-lignes=json.load(open(texte_f,encoding="utf-8"))["lignes"]; vk,vb=VOIX["k"],VOIX["b"]
+lignes=[l for l in json.load(open(texte_f,encoding="utf-8"))["lignes"] if not l.get("muet")]; vk,vb=VOIX["k"],VOIX["b"]
 # Ce que la voix doit lire pour bien dire ; les répliques qui se suivent du même côté ne font qu'un tour.
 DIRE=(("Rewayah","Riwaya"),("ﷺ","paix et salut sur lui"),("…","..."))
 S=[] if lignes[0]["qui"]=="k" else [""]
