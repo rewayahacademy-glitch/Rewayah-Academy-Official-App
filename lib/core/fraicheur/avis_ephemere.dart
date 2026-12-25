@@ -79,6 +79,9 @@ class AvisEphemereControleur extends Notifier<String?> {
   /// Ce qui defait le geste, ou `null`.
   VoidCallback? onAnnuler;
 
+  /// Ce que fait le toucher de l'avis (il mene a ce qu'il annonce), ou `null`.
+  VoidCallback? onToucher;
+
   @override
   String? build() {
     ref.onDispose(() {
@@ -100,6 +103,7 @@ class AvisEphemereControleur extends Notifier<String?> {
     IconData? icone,
     String? libelleAnnuler,
     VoidCallback? onAnnuler,
+    VoidCallback? onToucher,
     Duration? duree,
   }) {
     _minuteur?.cancel();
@@ -110,6 +114,7 @@ class AvisEphemereControleur extends Notifier<String?> {
     this.nature = nature;
     this.libelleAnnuler = libelleAnnuler;
     this.onAnnuler = onAnnuler;
+    this.onToucher = onToucher;
     // Un meme message redit rejoue l'avis : on le retire d'abord.
     if (state == message) state = null;
     state = message;
@@ -131,13 +136,25 @@ class AvisEphemereControleur extends Notifier<String?> {
   /// le precedent et repart pour la duree entiere.
   /// [persistant] : l'avis reste tant que l'ecran qui l'a pose le garde (une
   /// mention de la page, retiree quand la page s'en va).
-  void dire(String message, {IconData? icone, bool persistant = false}) =>
-      _poser(
-        message,
-        nature: NatureAvis.information,
-        icone: icone,
-        duree: persistant ? null : AppMouvement.retourLocalMaintien,
-      );
+  /// [onToucher] : le toucher mene a ce que l'avis annonce, et le ferme.
+  void dire(
+    String message, {
+    IconData? icone,
+    bool persistant = false,
+    VoidCallback? onToucher,
+  }) => _poser(
+    message,
+    nature: NatureAvis.information,
+    icone: icone,
+    onToucher: onToucher,
+    duree: persistant ? null : AppMouvement.retourLocalMaintien,
+  );
+
+  /// Retire l'avis s'il mene encore a [onToucher] : on y est arrive, ou l'ecran
+  /// qui l'a dit s'en va. Un autre avis dit depuis reste.
+  void retirer(VoidCallback onToucher) {
+    if (ref.mounted && this.onToucher == onToucher) effacer();
+  }
 
   /// Un geste a reussi : [message] redit le nouvel etat de l'objet.
   /// [onAnnuler] (avec [libelleAnnuler]) defait un geste reversible.
@@ -214,6 +231,7 @@ class AvisEphemereControleur extends Notifier<String?> {
     nature = NatureAvis.information;
     libelleAnnuler = null;
     onAnnuler = null;
+    onToucher = null;
     state = null;
   }
 }
@@ -247,6 +265,7 @@ class BandeauAvisEphemere extends ConsumerWidget {
     final AvisEphemereControleur ctl = ref.read(avisEphemereProvider.notifier);
     final bool geste = ctl.nature != NatureAvis.information;
     final VoidCallback? annuler = ctl.onAnnuler;
+    final VoidCallback? toucher = ctl.onToucher;
     final String? libelleAnnuler = ctl.libelleAnnuler;
     return PassageAvis(
       child: avis == null
@@ -266,6 +285,12 @@ class BandeauAvisEphemere extends ConsumerWidget {
                   message: avis,
                   icone: ctl.icone,
                   croix: geste,
+                  onToucher: toucher == null
+                      ? null
+                      : () {
+                          ctl.effacer();
+                          toucher();
+                        },
                   actions: <Widget>[
                     if (annuler != null && libelleAnnuler != null)
                       ActionPrincipale(
