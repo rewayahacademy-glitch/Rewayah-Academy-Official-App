@@ -6,6 +6,8 @@
 
 > **01/11/2026, prévaut sur ce document** : aucune liste ne défile dans un cadre de hauteur fixe ; la liste est la page (`DECISION-DEFILEMENT-2026-11-01.md`).
 
+> **25/12/2026 (directeur, page Historique de la famille) : cette règle vaut pour tous les rôles**, familles, élèves, enseignants, contrôleurs et direction, pas seulement pour les vues de gestion. Une liste qui grandit a une page suivante et un total ; elle ne se coupe jamais sans le dire. Texte et contrôle automatique : §5 quinquies.
+
 ## 1. La règle (texte du directeur, mot pour mot)
 
 > Dans toute vue de gestion fondée sur une liste, le contenu métier occupe la priorité visuelle et spatiale. Les commandes doivent être regroupées, les détails secondaires accessibles à la demande et les actions courantes réalisables efficacement. Les listes longues doivent être conçues pour les volumes réels et futurs, pas uniquement pour quelques données de démonstration.
@@ -164,6 +166,20 @@ Les cartes coûtent deux lignes visibles à 1440 et une à 1366 : c'est le prix 
      - Preuve : `test/features/notifications/notifs_l6_test.dart` (3 tests de plus) ; robot `tool/e2e/notifs_l6_reprise.mjs`, pile locale, direction à 50 notifications (2 à faire, 16 lignes nouvelles, 30 lues), 1440 et 390 : 10 nouvelles puis 16, deux badges « Traiter la contestation », aucune ligne « à lire » ; vert (captures `docs/current/captures/E2E/notifs-l6-reprise/`).
 
 11. **Garde automatique** : `dart run tool/verifier_revue.dart --regle=cadre-defilant` refuse une boîte de hauteur fixe (`SizedBox`, `ConstrainedBox`, `Container`, `LimitedBox` avec `height` ou `maxHeight`) autour d'un défilement vertical. Socle daté du 01/11/2026, qui ne peut que baisser : 8 sites dans 6 fichiers (`admin_shell.dart` 1, `fil_discussion.dart` 1, `observations_admin_page.dart` 1, `composer_vocal.dart` 1, `salle_seance.dart` 3, `telephone_plein_ecran.dart` 1). La règle n'est pas encore dans la CI : la ligne de `ci.yml` est donnée au directeur (zone interdite aux agents). **Exception des contenus tiers** (`HtmlElementView`, iframe) : la molette et le doigt posés sur eux ne parviennent pas à Flutter ; la garde ne pousse donc pas vers un cadre à la hauteur du contenu : un contenu tiers plus haut que l'écran devient un élément natif plein écran, dont le défilement est celui de la page (PR 120, constat du garde-cap du 01/11/2026). Le message de la règle le dit.
+
+## 5 quinquies. Pour tous les rôles : aucune liste sans fin, aucune coupe muette (directeur, 25/12/2026)
+
+**Source : directeur, 25/12/2026, mot pour mot**, sur la page Historique de la famille : « la forme de cette page-là est une bombe à retardement parce qu'elle ne se finit jamais. Les éléments s'entassent, séance après séance. […] après 1 mois ou 2, on devra scroller des dizaines de pages parce que tu n'ajoutes pas la pagination. Et c'est presque partout sur cette interface. »
+
+1. **Tout ce qui s'accumule se lit page par page**, chez la famille et l'élève comme à la direction : 20 lignes, `PiedDeListe` (« 1-20 sur 156 ») ou « Voir plus » quand on remonte une conversation. La page suivante se demande au serveur ; on ne charge pas tout pour n'en montrer que 20.
+2. **Aucune coupe muette.** Une lecture qui s'arrête à 50, 100 ou 200 le dit et mène au reste. Une recherche ou une période s'applique à toute la liste, côté serveur, jamais aux seules lignes déjà reçues.
+3. **Un nombre affiché vient du serveur**, jamais des lignes reçues : au-delà d'une page, elles comptent faux.
+4. **Le serveur ne vérifie que ce qu'il rend.** Le temps de lecture dépend de la personne et de la page demandée, pas de la taille de l'école.
+5. **Ce qui revient à chaque cours** (l'historique des cours) est proposé en calendrier, un mois à la fois. Proposition du 25/12, en attente du oui du directeur.
+
+**Ce qui n'est pas visé** : une liste qui ne peut pas grandir (les enfants d'une famille, les classes d'un enseignant, les vérifications d'un dossier), et les propositions d'un champ, où l'on tape plus de lettres.
+
+**Contrôle automatique** : `test/garde/listes_bornees_test.dart`. Une lecture à nombre fixe, sans page suivante, doit avoir sa ligne dans `tool/listes_bornees.txt`, qui dit ce que la personne voit au-delà. Les coupes muettes d'aujourd'hui y sont comptées ; ce nombre ne fait que baisser. **Ce que le contrôle ne voit pas** : une lecture sans aucune limite, une fonction du serveur écrite avant le 25/12/2026, un nombre calculé sur les lignes reçues. Pour celles-là, le relevé : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
 
 ## 6. Limites serveur (frontend seulement : non corrigées)
 
