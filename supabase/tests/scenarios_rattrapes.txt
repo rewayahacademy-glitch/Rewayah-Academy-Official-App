@@ -283,7 +283,7 @@ isole scenarios_s2c_une_seule_fois.sql
 scenarios_choix_individuel.sql
 # Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.
 scenarios_avis_cours_individuel.sql
-# Paiement (24 et 25/12) : la bonne somme, ne pas couper à tort, un paiement à vérifier, une page de paiement ouverte garde son prix.
+# Paiement (24 et 25/12) : la bonne somme, ne pas couper à tort, un paiement à vérifier.
 scenarios_s1_paie_inchangee.sql
 scenarios_s1a_mois_paye.sql
 scenarios_s1a_paie_prix_retire.sql
@@ -299,5 +299,6 @@ scenarios_paiement_a_verifier_avis.sql
 scenarios_paiement_a_verifier_retours.sql
 scenarios_paiement_a_verifier_suites.sql
 scenarios_paiement_a_verifier_verite.sql
+# Une page de paiement ouverte garde son prix (25/12).
 scenarios_prix_commande_ouverte.sql
 scenarios_prix_montre.sql
