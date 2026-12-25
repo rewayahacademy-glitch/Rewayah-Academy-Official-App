@@ -7,11 +7,13 @@
 // absent une lettre par ligne, « Ecrire un message » sans son texte. Un petit
 // telephone couche avait le meme defaut (228 points a 740).
 
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/espace_travail_adaptatif.dart';
+import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/features/com_annonces/administration_communications_page.dart';
 import 'package:rewayah_academy/features/com_communaute/flux_publications.dart';
 import 'package:rewayah_academy/features/com_communaute/publication_detail.dart';
@@ -115,6 +117,139 @@ void main() {
           expect(_conversation, findsOneWidget);
           expect(tester.takeException(), isNull);
         });
+      }
+
+      // 768 debout : la place est de 640, deux colonnes en demandent 600 au texte
+      // de l'usager. La bascule tombe entre 6 et 8 % (pilote, 25/12/2026).
+      testWidgets('768 debout, texte x 1.06 : la liste reste a cote, tout se '
+          'lit ; x 1.08 : une surface a la fois', (WidgetTester tester) async {
+        await monterMessagesPour(
+          tester,
+          role,
+          taille: tabletteDebout,
+          echelle: 1.06,
+        );
+        expect(
+          _large(tester, _conversation),
+          greaterThanOrEqualTo(EspaceTravailAdaptatif.largeurContenuMin),
+        );
+        verifierAucunMotCoupe(tester, _conversation);
+        expect(
+          motsCoupes(
+            tester,
+            find.descendant(
+              of: _liste,
+              matching: find.text(autresConversations[1]),
+            ),
+          ),
+          isEmpty,
+        );
+        expect(tester.takeException(), isNull);
+
+        await monterMessagesPour(
+          tester,
+          role,
+          taille: tabletteDebout,
+          echelle: 1.08,
+        );
+        expect(_liste, findsNothing);
+        expect(_conversation, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      // La ou la liste est a cote de la conversation, et au telephone quand le
+      // texte est agrandi : les noms etaient coupes (pilote, 24 et 25/12/2026).
+      for (final (Size taille, bool ouverte, List<double> echelles)
+          in const <(Size, bool, List<double>)>[
+            (telephone, false, <double>[1.5, 2]),
+            (Size(744, 1133), true, <double>[1]),
+            (tabletteDebout, true, <double>[1]),
+            (Size(820, 1180), true, <double>[1]),
+            (Size(834, 1194), true, <double>[1]),
+            (tabletteCouchee, true, <double>[1.5, 2]),
+            (ordinateur, true, <double>[1.5, 2]),
+            (grandOrdinateur, true, <double>[1.5, 2]),
+          ]) {
+        for (final double echelle in echelles) {
+          testWidgets('${taille.width.toInt()}, texte x $echelle : chaque nom '
+              'de la liste est entier', (WidgetTester tester) async {
+            await monterMessagesPour(
+              tester,
+              role,
+              taille: taille,
+              echelle: echelle,
+              ouverte: ouverte,
+            );
+            final Finder defilement = find
+                .descendant(
+                  of: _liste,
+                  matching: find.byWidgetPredicate(
+                    (Widget w) =>
+                        w is Scrollable &&
+                        w.axisDirection == AxisDirection.down,
+                  ),
+                )
+                .first;
+            for (final String nom in autresConversations) {
+              await tester.scrollUntilVisible(
+                find.text(nom),
+                120,
+                scrollable: defilement,
+              );
+              expect(
+                motsCoupes(tester, find.text(nom), traitDUnionPermis: true),
+                isEmpty,
+              );
+            }
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+
+      // Ce qu'on ecrit reste au-dessus du clavier (pilote, 25/12/2026) : couche,
+      // la page changeait encore de forme apres l'ouverture du clavier, et le
+      // champ finissait dessous.
+      for (final (Size taille, double clavier) in const <(Size, double)>[
+        (Size(667, 375), 200),
+        (Size(740, 360), 180),
+        (telephoneCouche, 200),
+        (Size(932, 430), 210),
+        (tabletteCouchee, 400),
+      ]) {
+        for (final (double echelle, OuvertureClavier ouverture)
+            in <(double, OuvertureClavier)>[
+              for (final double echelle in <double>[1, 1.5, 2])
+                for (final OuvertureClavier o in OuvertureClavier.values)
+                  (echelle, o),
+            ]) {
+          testWidgets('$taille, texte x $echelle : le champ se voit au-dessus '
+              'du clavier, ouvert ${ouverture.libelle}', (
+            WidgetTester tester,
+          ) async {
+            await monterMessagesPour(
+              tester,
+              role,
+              taille: taille,
+              echelle: echelle,
+            );
+            final Finder champ = find.byKey(FilDiscussion.champKey);
+            await tester.ensureVisible(champ);
+            await tester.pump();
+            await tester.tap(champ);
+            await tester.pump();
+            await ouvrirClavier(tester, clavier, ouverture: ouverture);
+
+            final Rect vu = tester.getRect(champ);
+            expect(vu.top, greaterThanOrEqualTo(0));
+            expect(
+              vu.bottom,
+              lessThanOrEqualTo(
+                taille.height - clavier + precisionErrorTolerance,
+              ),
+            );
+            expect(tester.takeException(), isNull);
+          });
+        }
       }
 
       // Rien ne bouge ailleurs : le telephone debout, un telephone couche ou les
