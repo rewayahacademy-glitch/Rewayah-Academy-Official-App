@@ -177,6 +177,28 @@ String? phraseEnseignants(int? n, {required bool feminin}) {
       : t.vitrine.nbEnseignants(n: n);
 }
 
+/// Le cote que **toutes** les cartes partagent ; `null` des que l'une differe
+/// ou ne le dit pas : la phrase du haut se tait alors, chaque carte le dit.
+CoteVitrine? coteCommun(List<CarteVitrine> cartes) {
+  final CoteVitrine? premier = cartes.firstOrNull?.cote;
+  return cartes.every((CarteVitrine c) => c.cote == premier) ? premier : null;
+}
+
+/// La langue demandee, si toutes les cartes sont dans cette langue ; `null`
+/// sinon. Une carte qui ne dit pas sa langue ne contredit rien.
+String? langueCommune(List<CarteVitrine> cartes, String? demandee) =>
+    cartes.every((CarteVitrine c) => c.langue == null || c.langue == demandee)
+    ? demandee
+    : null;
+
+/// Un horaire d'adultes dont la classe n'existe pas encore et dont le serveur
+/// ne dit pas le cote : elle peut devenir mixte. Jamais pour un enfant.
+bool peutEtreMixte(CarteVitrine? carte, {required bool adulte}) =>
+    adulte &&
+    carte != null &&
+    carte.cote == null &&
+    carte.sorte != SorteCarteVitrine.classe;
+
 /// « Garçons de 6 à 9 ans · 5 élèves au plus » : la famille lit, a l'endroit ou
 /// elle choisit, que le cours se donne a plusieurs.
 ///
@@ -188,6 +210,7 @@ String classeEtTaille(
   required ReglesAcademie? regles,
   required bool adulte,
   required bool ouverte,
+  bool peutEtreMixte = false,
 }) => <String>[
   ?public,
   if (!ouverte && (regles?.capacitesLues ?? false))
@@ -198,6 +221,7 @@ String classeEtTaille(
     )
   else
     t.vitrine.avecAutres,
+  if (peutEtreMixte) t.vitrine.peutEtreMixte,
 ].join(' · ');
 
 /// Le nom d'une langue de cours, dans la langue de l'application, en
