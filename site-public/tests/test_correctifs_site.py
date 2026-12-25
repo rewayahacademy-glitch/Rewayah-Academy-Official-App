@@ -349,6 +349,18 @@ class DefilementLegerDeLAccueil(unittest.TestCase):
             self.assertIn('width="', img)
             self.assertIn("srcset=", img)
 
+    def test_le_premier_ecran_reste_lisible_pour_un_lecteur_d_ecran_et_au_clavier(self) -> None:
+        # Sur un ordinateur, une fois passe, son texte etait cache pour de bon : plus de titre principal ni de bouton d'inscription pour un
+        # lecteur d'ecran, et le clavier les sautait (25/12/2026). Il ne se voit plus, mais il est la, et la page remonte le montrer.
+        css = re.sub(r"/\*.*?\*/", "", (SITE / "styles" / "site.css").read_text(encoding="utf-8"), flags=re.S)
+        regles = [r for r in re.findall(r"[^{}]*\{[^{}]*\}", css) if ".porte__texte" in r.split("{")[0]]
+        self.assertTrue(any("[data-passee]" in r and "pointer-events: none" in r for r in regles))
+        for regle in regles:
+            self.assertNotRegex(regle, r"visibility:\s*hidden|display:\s*none")
+        retour = self.JS[self.JS.index("porte.addEventListener('focusin'"):][:260]
+        self.assertIn("e.target.closest('.porte__texte')", retour)
+        self.assertIn("window.scrollTo(0, 0)", retour)
+
     def test_pas_de_filtre_sur_les_illustrations_qui_s_attenuent(self) -> None:
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
         self.assertIn(".voyage-actif [data-attenue] { filter: opacity(var(--eclat, 1)); }", css)   # titres seulement, sans image

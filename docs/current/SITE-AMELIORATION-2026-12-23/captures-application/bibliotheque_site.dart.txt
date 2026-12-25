@@ -1,5 +1,5 @@
 // La Bibliothèque du site public : le Coran et les cinq livres de classe, avec leurs vrais titres (migration 20261226280000), leurs vraies
-// couvertures et leurs vraies pages. On n'y ouvre qu'« Apprendre à lire », à l'alphabet : jamais une page du Coran sur une image du site.
+// couvertures. On n'y ouvre aucun livre : jamais une page du Coran sur une image du site, et l'en-tête d'un livre montre un personnage.
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart' show Finder, find;
@@ -44,7 +44,6 @@ List<Override> surchargesBibliotheque() {
   ];
 }
 
-/// Le choix « Grille » ou « Liste », et la couverture (ou la ligne) d'« Apprendre à lire ».
+/// Le choix « Grille » ou « Liste ».
 Finder get choixGrille => find.byKey(ClesDocuments.grille);
 Finder get choixListe => find.byKey(ClesDocuments.liste);
-Finder get apprendreALire => find.byKey(ClesDocuments.document(LivreClasse.apprendre.ressourceId));

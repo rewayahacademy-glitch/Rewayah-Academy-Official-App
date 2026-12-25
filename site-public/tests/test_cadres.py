@@ -112,10 +112,24 @@ class PagesEtImages(unittest.TestCase):
         self.assertEqual({i: l for i, l in lieux.items() if len(l) > 1}, {})
         self.assertEqual({l[0] for l in lieux.values()}, PAGES_AVEC_ECRANS)
 
+    def test_une_page_ne_demande_pas_une_image_qu_elle_ne_montre_pas(self) -> None:
+        # Deux compositions en haut de page, l'ordinateur et le telephone : jusqu'au 25/12/2026, un telephone telechargeait aussi celle de
+        # l'ordinateur (46 Ko pour rien sur Familles), et la sienne en dernier. Paresseuse et cachee, une image n'est jamais demandee.
+        ailleurs = {"large": "(max-width: 599px)", "tel": "(min-width: 600px)"}
+        for fichier, source in self.pages.items():
+            for morceau in re.split(r'(?=<span class="scene__cadre)', source)[1:]:
+                sorte = re.match(r'<span class="scene__cadre scene__cadre--(large|tel)">', morceau)
+                for avant, balise in re.findall(r'(<picture><source [^>]*>)?(<img [^>]*>)', morceau) if sorte else []:
+                    if "assets/app-" in balise and 'loading="lazy"' not in balise:
+                        with self.subTest(page=str(fichier.relative_to(self.sortie)), sorte=sorte.group(1)):
+                            self.assertIn(f'media="{ailleurs[sorte.group(1)]}" srcset="data:image/gif', avant)
+        css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
+        self.assertIn("@media (max-width: 599px) { .ecran > .scene__cadre--tel { display: block; } .ecran > .scene__cadre--large { display: none; } }", css)
+
     def test_chaque_ecran_se_decrit_dans_la_langue_de_la_page(self) -> None:
         francais = {c["alt"] for c in self.images["captures"].values()}
         for fichier, source in self.pages.items():
-            for alt in re.findall(r'<span class="ecran__capture[^>]*><img [^>]*alt="([^"]*)"', source):
+            for alt in re.findall(r'<span class="ecran__capture[^>]*>(?:<picture><source [^>]*>)?<img [^>]*alt="([^"]*)"', source):
                 with self.subTest(page=str(fichier.relative_to(self.sortie)), alt=alt[:60]):
                     self.assertGreaterEqual(len(alt), 40)
                     if self.langue(fichier) in LANGUES[1:]:
