@@ -2,9 +2,9 @@
 /// de page (un geste attendu va en tete, avant le reste).
 ///
 /// Une ligne par seance reportee sans nouvelle date : la classe, la seance non
-/// tenue, l'enseignant, et (H18) ce que l'application fera : la date qu'elle
-/// fixera a l'echeance, ou la relance de la direction quand elle n'a trouve
-/// aucun moment libre. Toucher la ligne ouvre « Fixer la nouvelle date », la
+/// tenue, l'enseignant, la date proposee a l'enseignant et le moment jusqu'auquel
+/// il peut la confirmer, puis, passe ce moment, qu'il revient a la direction de
+/// fixer la date (l'application ne la fixe jamais seule, 25/12/2026). Toucher la ligne ouvre « Fixer la nouvelle date », la
 /// date proposee deja choisie. Rien n'est montre sans port, pendant la premiere
 /// lecture, ni quand aucune seance n'est reportee : la section n'apparait que
 /// s'il y a un geste a faire. Une lecture en echec le dit, avec « Reessayer »
@@ -25,15 +25,21 @@ import '../../core/widgets/setting_row.dart';
 import 'feuille_nouvelle_date.dart';
 import 'planning_libelles.dart';
 
-/// Ce que l'application fera de la seance, en une phrase : la date qu'elle
-/// fixera a l'echeance si personne ne le fait avant, la date proposee (report
-/// d'avant H18, sans echeance), ou, quand elle n'a trouve aucun moment libre,
-/// qu'il revient a la direction de la fixer. Nulle quand le serveur ne dit
-/// rien.
+/// Ou en est la nouvelle date, en une phrase : la date proposee et le moment
+/// jusqu'auquel l'enseignant peut la confirmer, la date proposee seule (report
+/// d'avant H18, sans echeance), ou, l'echeance passee, qu'il revient a la
+/// direction de la fixer, avec la date encore proposee s'il y en a une. Nulle
+/// quand le serveur ne dit rien.
 String? phraseProposition(SeanceReportee s) {
   final h = t.h18.planning;
-  if (s.relanceLe != null) return h.relance;
   final DateTime? proposee = s.proposee;
+  if (s.relanceLe != null) {
+    return <String>[
+      h.relance,
+      if (proposee != null)
+        h.proposeeSansEcheance(quand: quandSeanceReportee(proposee)),
+    ].join(' ');
+  }
   if (proposee == null) return null;
   final DateTime? echeance = s.echeance;
   return echeance == null

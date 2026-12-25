@@ -1,16 +1,17 @@
 -- H18 (20261219400000) : un cours manque n'est jamais perdu. La famille prevenue a chaque etape, une nouvelle date
--- toujours fixee.
+-- toujours fixee par une personne.
 -- Prouve :
 --   A. les deux reglages de la direction sont poses (48 h, 24 h) et refusent une valeur hors bornes ;
 --   B. au report (T+30), l'echeance (delai apres le report) et une date proposee : meme heure de la classe, au moins
 --      l'echeance plus le preavis, date libre ;
---   C. l'enseignant titulaire lit ses seances a dater (date proposee = celle que l'application fixera) ; un autre
+--   C. l'enseignant titulaire lit ses seances a dater (date proposee) ; un autre
 --      enseignant n'en lit aucune ; la famille ne lit pas cette liste ; la direction lit la date proposee et l'echeance ;
 --   D. la famille lit l'etat de la seance reportee de son eleve (nouvelle date a venir), jamais celle d'un autre foyer ;
 --   E. le titulaire confirme la date proposee : la seance existe (titulaire, meme duree, eleves), le report dit qui et
 --      quand, la famille lit « nouvelle date fixee » (plus « seance deplacee »), le titulaire n'est pas prevenu de son
 --      propre geste ; une date trop proche et un autre enseignant sont refuses ;
---   F. passe l'echeance sans geste, l'application fixe la date proposee, une seule fois ; famille et enseignant prevenus ;
+--   F. passe l'echeance sans geste : aucune date fixee, aucun avis a la famille ; l'enseignant et la direction relances une
+--      seule fois ; une date sans auteur est refusee partout (directeur, 25/12/2026) ;
 --   G. sans titulaire actif, la direction est relancee une seule fois, la seance reste dans sa liste, la direction la fixe ;
 --   H. avant T+30 : rien avant l'echeance du titulaire ; a l'echeance sans remplacant pret, l'eleve et son tuteur lisent
 --      une seule phrase, une seule fois (meme apres une absence declaree a la main) ; le tuteur en push, pas l'eleve ;
@@ -201,7 +202,7 @@ SELECT pg_temp.vrai(
   (SELECT (e ->> 'proposee')::timestamptz FROM pg_catalog.jsonb_array_elements(
      (SELECT public.mes_seances_reportees() FROM (SELECT pg_temp.qui('1', 'teacher')) x)) e)
   = (pg_temp.report('201')).date_proposee,
-  'C. la date que lit le titulaire est celle ecrite sur le report (celle que l''application fixera)');
+  'C. la date que lit le titulaire est celle ecrite sur le report ');
 SELECT pg_temp.qui('3', 'teacher');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(public.mes_seances_reportees() = '[]'::jsonb,
@@ -389,40 +390,80 @@ RESET ROLE;
 SELECT pg_temp.personne();
 
 -- ---------------------------------------------------------------------------------------------------------------------
--- F. L'echeance passee sans geste : l'application fixe la date proposee.
+-- F. L'echeance passee sans geste (directeur, 25/12/2026) : aucune date fixee, aucun avis a la famille ; un rappel a
+--    l'enseignant de la classe et a la direction, une seule fois ; puis l'enseignant confirme, et la famille l'apprend.
 -- ---------------------------------------------------------------------------------------------------------------------
 SELECT set_config('h18.d2', (pg_temp.report('202')).date_proposee::text, true);
+CREATE FUNCTION pg_temp.famille_avertie() RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM public.notifications n WHERE n.destinataire IN (pg_temp.u('31'), pg_temp.u('32'))
+     AND n.evenement IN ('seance_reportee_fixee', 'seance_reportee_sans_date', 'seance_deplacee') $$;
+CREATE FUNCTION pg_temp.famille_courriels() RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM public.courriels_sortants c WHERE c.destinataire_profil IN (pg_temp.u('31'), pg_temp.u('32'))
+     AND c.modele IN ('seance_reportee_fixee', 'seance_reportee_sans_date', 'seance_deplacee') $$;
 SELECT pg_temp.vrai(NOT private.remplacement_auto_a_faire(now() + interval '47 hours 59 minutes', 3, 3, 30)
   OR EXISTS (SELECT 1 FROM public.sessions s WHERE s.deleted_at IS NULL
               AND s.status IN ('planned', 'preflight', 'in_progress')
               AND s.started_at <= now() + interval '47 hours 59 minutes'),
   'F. avant l''echeance, la seance reportee ne reveille pas le passage');
 SELECT private.remplacement_auto_passer(now() + interval '47 hours 59 minutes');
-SELECT pg_temp.vrai((pg_temp.report('202')).seance_nouvelle_id IS NULL,
-  'F. une minute avant l''echeance, rien n''est fixe');
+SELECT pg_temp.vrai((pg_temp.report('202')).seance_nouvelle_id IS NULL
+  AND pg_temp.n('2', 'seance_reportee_sans_date', pg_temp.u('202')) = 0,
+  'F. une minute avant l''echeance, rien n''est fixe et personne n''est relance');
 SELECT pg_temp.vrai(private.remplacement_auto_a_faire(now() + interval '48 hours', 3, 3, 30),
   'F. a l''echeance, la sortie rapide laisse passer l''etape f');
+SELECT set_config('h18.avis', pg_temp.famille_avertie()::text, true), set_config('h18.courriels', pg_temp.famille_courriels()::text, true),
+       set_config('h18.seances', (SELECT count(*) FROM public.sessions WHERE groupe_id = pg_temp.u('102'))::text, true),
+       set_config('h18.argent', pg_temp.argent()::text, true);
 SELECT private.remplacement_auto_passer(now() + interval '48 hours');
-SELECT pg_temp.vrai(
-  (pg_temp.report('202')).seance_nouvelle_id IS NOT NULL
-  AND (pg_temp.report('202')).fixee_par IS NULL
-  AND (pg_temp.report('202')).fixee_par_role = 'application'
-  AND (SELECT s.started_at = current_setting('h18.d2')::timestamptz AND s.teacher_id = pg_temp.u('2')
-         FROM public.sessions s WHERE s.id = (pg_temp.report('202')).seance_nouvelle_id),
-  'F. a l''echeance, l''application fixe la date proposee, avec le titulaire, sans auteur');
-SELECT pg_temp.vrai(
-  pg_temp.n('31', 'seance_reportee_fixee', (pg_temp.report('202')).seance_nouvelle_id) = 1
-  AND pg_temp.n('32', 'seance_reportee_fixee', (pg_temp.report('202')).seance_nouvelle_id) = 1
-  AND pg_temp.n('2', 'seance_reportee_fixee', (pg_temp.report('202')).seance_nouvelle_id) = 1
-  AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'seance_reportee_sans_date'
-                   AND n.params ->> 'session_id' = pg_temp.u('202')::text),
-  'F. le tuteur, l''eleve et le titulaire lisent la nouvelle date ; la direction n''est pas relancee');
 SELECT private.remplacement_auto_passer(now() + interval '48 hours 1 minute');
+SELECT private.remplacement_auto_passer(now() + interval '20 days');
 SELECT pg_temp.vrai(
-  pg_temp.n('31', 'seance_reportee_fixee', (pg_temp.report('202')).seance_nouvelle_id) = 1
-  AND (SELECT pg_catalog.count(*) FROM public.sessions WHERE groupe_id = pg_temp.u('102')
-        AND started_at = current_setting('h18.d2')::timestamptz) = 1,
-  'F. un passage de plus ne fixe rien d''autre et ne previent personne deux fois');
+  (pg_temp.report('202')).seance_nouvelle_id IS NULL AND (pg_temp.report('202')).fixee_le IS NULL
+  AND (pg_temp.report('202')).fixee_par_role IS NULL AND (pg_temp.report('202')).relance_le IS NOT NULL
+  AND (SELECT count(*) FROM public.sessions WHERE groupe_id = pg_temp.u('102'))::text = current_setting('h18.seances'),
+  'F. echeance passee : aucune date fixee, aucune seance creee, meme vingt jours plus tard');
+SELECT pg_temp.vrai(pg_temp.famille_avertie()::text = current_setting('h18.avis')
+  AND pg_temp.famille_courriels()::text = current_setting('h18.courriels')
+  AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement IN ('seance_reportee_fixee', 'seance_reportee_sans_date')
+                   AND n.destinataire IN (pg_temp.u('31'), pg_temp.u('32')) AND n.params ->> 'session_id' = pg_temp.u('202')::text),
+  'F. echeance passee : aucun avis a la famille, ni cloche ni courriel');
+SELECT pg_temp.vrai(
+  pg_temp.n('2', 'seance_reportee_sans_date', pg_temp.u('202')) = 1
+  AND pg_temp.n('13', 'seance_reportee_sans_date', pg_temp.u('202')) = 1
+  AND (SELECT n.params ->> 'portee' = 'classe' AND n.destination = '/enseignant/journee' FROM public.notifications n
+        WHERE n.destinataire = pg_temp.u('2') AND n.evenement = 'seance_reportee_sans_date')
+  AND private.notification_avec_push('seance_reportee_sans_date', 'classe')
+  AND NOT private.notification_avec_courriel('seance_reportee_sans_date', 'classe'),
+  'F. l''enseignant de la classe et la direction relances une seule fois chacun (cloche et push, sans courriel)');
+SELECT pg_temp.vrai(pg_temp.argent()::text = current_setting('h18.argent'), 'F. rien ne touche l''argent');
+-- Aucun autre chemin : la fonction qui ecrit la date refuse un geste sans personne.
+DO $seule$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES ('application', NULL::uuid), ('application', pg_temp.u('2')), ('enseignant', NULL::uuid),
+                                 ('direction', NULL::uuid)) x(role, par) LOOP
+    BEGIN
+      PERFORM private.seance_reportee_fixer((pg_temp.report('202')).id, current_setting('h18.d2')::timestamptz, r.par, r.role);
+      RAISE EXCEPTION 'H18 ROUGE : F. une date sans auteur (%) est passee', r.role;
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+  END LOOP;
+  RAISE NOTICE 'H18 OK F. la date sans auteur est refusee partout';
+END
+$seule$;
+-- L'enseignant confirme apres le rappel : la date est a lui, et la famille l'apprend alors.
+SELECT pg_temp.qui('2', 'teacher');
+SET LOCAL ROLE authenticated;
+CREATE TEMP TABLE nouvelle2 AS
+SELECT public.fixer_nouvelle_date_seance((e ->> 'id')::uuid, (e ->> 'proposee')::timestamptz) AS id
+  FROM pg_catalog.jsonb_array_elements(public.mes_seances_reportees()) e WHERE (e ->> 'session_id')::uuid = pg_temp.u('202');
+RESET ROLE;
+SELECT pg_temp.personne();
+SELECT pg_temp.vrai(
+  (pg_temp.report('202')).fixee_par = pg_temp.u('2') AND (pg_temp.report('202')).fixee_par_role = 'enseignant'
+  AND pg_temp.n('31', 'seance_reportee_fixee', (SELECT id FROM nouvelle2)) = 1
+  AND pg_temp.n('32', 'seance_reportee_fixee', (SELECT id FROM nouvelle2)) = 1,
+  'F. l''enseignant confirme la date proposee : la famille est prevenue a ce moment-la');
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- G. Sans titulaire actif : la direction relancee une fois, puis elle fixe.
