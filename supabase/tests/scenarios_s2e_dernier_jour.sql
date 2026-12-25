@@ -52,15 +52,28 @@ CREATE TABLE essai.seance(n int, jour text, debut timestamptz, id uuid);
 CREATE FUNCTION essai.attendu(p_n int, p_seance uuid) RETURNS boolean LANGUAGE sql AS $$
   SELECT EXISTS (SELECT 1 FROM public.session_participants WHERE session_id = p_seance AND profile_id = essai.eleve(p_n) AND deleted_at IS NULL)
      AND EXISTS (SELECT 1 FROM private.acces_eleves_seance(p_seance) e WHERE e = essai.eleve(p_n)) $$;
--- La salle s'ouvre pour lui a cette heure, et son enseignant le lit dans sa seance.
+-- La famille voit le cours : le titulaire, et l'eleve avec son propre compte.
+CREATE FUNCTION essai.vu(p_n int, p_seance uuid) RETURNS boolean LANGUAGE plpgsql AS $$
+DECLARE a boolean; b boolean;
+BEGIN
+  PERFORM essai.qui(essai.titulaire(p_n), 'guardian', essai.foyer(p_n));
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  a := EXISTS (SELECT 1 FROM public.mes_seances_v WHERE session_id = p_seance AND student_id = essai.eleve(p_n));
+  PERFORM essai.qui(essai.eleve(p_n), 'student', essai.foyer(p_n));
+  b := EXISTS (SELECT 1 FROM public.mes_seances_v WHERE session_id = p_seance AND student_id = essai.eleve(p_n));
+  EXECUTE 'RESET ROLE';
+  PERFORM essai.vrai(a = b, 'le titulaire et l''eleve lisent la meme chose');
+  RETURN a;
+END $$;
+-- La salle s'ouvre pour lui a cette heure, son enseignant et sa famille le lisent.
 CREATE FUNCTION essai.porte(p_n int, p_seance uuid) RETURNS text LANGUAGE plpgsql AS $$
 BEGIN
   PERFORM public.autoriser_jeton_video_eleve(p_seance, essai.titulaire(p_n), essai.eleve(p_n), 'wss://a.test', 'wss://b.test');
   PERFORM essai.qui(essai.prof(p_n), 'teacher');
   EXECUTE 'SET LOCAL ROLE authenticated';
   PERFORM 1 FROM public.mes_seances_v WHERE session_id = p_seance AND student_id = essai.eleve(p_n);
-  IF FOUND THEN EXECUTE 'RESET ROLE'; RETURN 'ouverte'; END IF;
-  EXECUTE 'RESET ROLE'; RETURN 'absent chez l''enseignant';
+  IF NOT FOUND THEN EXECUTE 'RESET ROLE'; RETURN 'absent chez l''enseignant'; END IF;
+  EXECUTE 'RESET ROLE'; RETURN CASE WHEN essai.vu(p_n, p_seance) THEN 'ouverte' ELSE 'cours cache a la famille' END;
 EXCEPTION WHEN OTHERS THEN RETURN SQLERRM;
 END $$;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA essai TO authenticated, service_role;
@@ -194,10 +207,25 @@ CREATE FUNCTION essai.dit(p_lu text, p_voulu text, p_quoi text) RETURNS void LAN
 CREATE FUNCTION essai.depart(p_n int, p_jour date) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v jsonb := essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.enregistrer_depart(%L,%L,''depart_famille'',''essai'',gen_random_uuid())', essai.eleve(p_n), p_jour));
 BEGIN PERFORM essai.vrai(v ->> 'ok' = 'true', 'depart ' || p_n || ' : ' || v::text); END $$;
-SELECT essai.montreal(n) FROM generate_series(41, 48) n;
+SELECT essai.montreal(n) FROM generate_series(41, 55) n;
 SELECT essai.depart(47, '2028-01-20');
 SELECT essai.vrai(essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.annuler_depart(%L,''essai'',gen_random_uuid())', essai.eleve(47))) ->> 'ok' = 'true', '47 : un premier depart, annule');
-SELECT essai.depart(n, '2028-01-01') FROM unnest(ARRAY[41, 42, 43, 45, 47, 48]) n;
+SELECT essai.depart(n, '2028-01-01') FROM unnest(ARRAY[41, 42, 43, 45, 47, 48, 50, 54]) n;
+-- 55 : sorti par la direction le 10 decembre, une place restee dans la seance ; son depart est enregistre ensuite.
+SET LOCAL session_replication_role = replica;
+UPDATE public.groupe_membres SET left_at = now(), left_by = 'a0000000-0000-4000-8000-000000000001', left_reason = 'essai' WHERE student_id = essai.eleve(55);
+INSERT INTO public.eleve_departs(eleve_id, foyer_id, nature, date_effet, motif, enregistre_par) VALUES (essai.eleve(55), essai.foyer(55), 'depart_famille', '2028-01-01', 'essai', 'a0000000-0000-4000-8000-000000000001');
+SET LOCAL session_replication_role = origin;
+-- 51 : la direction enregistre un depart pour le jour meme, avant minuit a Riyad. 52 : apres minuit, encore le 31 chez lui.
+SELECT essai.heure('2027-12-31 20:00+00'); SELECT essai.depart(51, '2027-12-31');
+SELECT essai.heure('2027-12-31 21:30+00'); SELECT essai.depart(52, '2028-01-01');
+SELECT essai.dit(essai.places(51) || ', ' || essai.places(52), 'non non non, oui non non', 'depart enregistre le jour meme');
+SELECT essai.vrai(NOT essai.en_classe(51) AND NOT essai.en_classe(52), '51, 52 : sortis de leur classe tout de suite');
+-- 49 : sorti par la direction, sans depart ; 53 : ancien depart. Leur place est restee dans la seance.
+SET LOCAL session_replication_role = replica;
+UPDATE public.groupe_membres SET left_at = now(), left_by = 'a0000000-0000-4000-8000-000000000001', left_reason = 'essai' WHERE student_id IN (essai.eleve(49), essai.eleve(53));
+INSERT INTO public.eleve_departs(eleve_id, foyer_id, nature, date_effet, motif, enregistre_par) VALUES (essai.eleve(53), essai.foyer(53), 'depart_famille', '2027-12-20', 'essai', 'a0000000-0000-4000-8000-000000000001');
+SET LOCAL session_replication_role = origin;
 -- 43 : depart annule avant la tournee. 44 : sorti par la direction, sans depart. 45 : sorti par la direction avant son depart.
 SELECT essai.heure('2028-01-01 01:00+00');
 SELECT essai.vrai(essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.annuler_depart(%L,''essai'',gen_random_uuid())', essai.eleve(43))) ->> 'ok' = 'true', '43 : annule');
@@ -215,19 +243,67 @@ SELECT essai.dit(essai.places(43), 'oui oui oui', 'depart annule : rien ne chang
 SELECT essai.dit(essai.places(44), 'non non non', 'sorti par la direction');
 SELECT essai.dit(essai.places(45), 'non non non', 'sorti par la direction, un depart enregistre');
 SELECT essai.dit(essai.places(46), 'non non non', 'rembourse et sorti tout de suite');
+-- Qui voit quoi ce soir-la. La vue d'avant, refaite ici, sert de mesure : pour chaque personne, la nouvelle n'ajoute que le
+-- cours du dernier soir d'un eleve parti, et ne retire rien.
+DO $v$
+DECLARE v text := pg_get_viewdef('public.mes_seances_v'::regclass); c constant text := ' AND (NOT private.cours_encore_a_lui(eleve.id, s.started_at, gm.left_at))';
+BEGIN
+  PERFORM essai.vrai(array_length(string_to_array(v, c), 1) = 2, 'la condition est dans la vue, une fois');
+  EXECUTE 'CREATE VIEW essai.vue_avant WITH (security_barrier = true) AS ' || replace(v, c, '');
+END $v$;
+GRANT SELECT ON essai.vue_avant TO authenticated;
+CREATE TABLE essai.ecart(qui text, sens text, ligne text);
+GRANT INSERT ON essai.ecart TO authenticated;
+CREATE FUNCTION essai.comparer(p_quand timestamptz) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE p record;
+BEGIN
+  PERFORM essai.heure(p_quand);
+  DELETE FROM essai.ecart;
+  FOR p IN SELECT id, role::text AS role, household_id, immutable_id FROM public.profiles ORDER BY id LOOP
+    PERFORM essai.qui(p.id, p.role, p.household_id);
+    EXECUTE 'SET LOCAL ROLE authenticated';
+    INSERT INTO essai.ecart SELECT p.immutable_id, 'plus', x.student_immutable_id || ' ' || (x.started_at AT TIME ZONE 'UTC')::text FROM (SELECT * FROM public.mes_seances_v EXCEPT SELECT * FROM essai.vue_avant) x;
+    INSERT INTO essai.ecart SELECT p.immutable_id, 'moins', x.student_immutable_id FROM (SELECT * FROM essai.vue_avant EXCEPT SELECT * FROM public.mes_seances_v) x;
+    EXECUTE 'RESET ROLE';
+  END LOOP;
+  RETURN (SELECT string_agg(sens || ' ' || qui || ' : ' || ligne, chr(10) ORDER BY qui, ligne, sens) FROM essai.ecart);
+END $$;
+CREATE TABLE essai.releve AS SELECT essai.comparer('2028-01-01 02:20+00') AS dit;
+SELECT essai.vrai((SELECT count(*) FROM essai.ecart WHERE sens = 'moins') = 0, 'personne ne perd un cours : ' || coalesce(dit, '')) FROM essai.releve;
+SELECT essai.vrai((SELECT bool_and(e.qui IN ('ES-TUT-' || right('000' || q.n, 4), 'ES-TU2-' || right('000' || q.n, 4), 'ES-ELV-' || right('00' || q.n, 3) || '1')) FROM essai.ecart e
+  CROSS JOIN LATERAL (SELECT substr(e.ligne, 8, 3)::int AS n) q), 'chacun ne lit que son foyer : ' || dit) FROM essai.releve;
+SELECT essai.vrai((SELECT bool_and((debut AT TIME ZONE h.timezone)::date < d.date_effet AND essai.attendu(x.n, x.id))
+  FROM (SELECT DISTINCT substr(ligne, 8, 3)::int AS n, (substr(ligne, 13) || '+00')::timestamptz AS quand FROM essai.ecart) e
+  JOIN essai.seance x ON x.n = e.n AND x.debut = e.quand JOIN public.households h ON h.id = essai.foyer(x.n)
+  JOIN public.eleve_departs d ON d.eleve_id = essai.eleve(x.n) AND d.annule_le IS NULL AND d.reinscrit_le IS NULL), 'seulement un dernier soir, avec une place : ' || dit) FROM essai.releve;
+SELECT essai.vrai((SELECT array_agg(DISTINCT substr(ligne, 8, 3)::int ORDER BY substr(ligne, 8, 3)::int) FROM essai.ecart WHERE substr(ligne, 8, 3)::int > 40) = ARRAY[41, 42, 47, 50, 52, 54],
+  'ni 43 a 46, ni 48, 49, 51, 53, 55 : ' || dit) FROM essai.releve;
+-- 50 : suspendu pour impaye. 54 : sorti de la seance par l'enseignant. Voir le cours n'ouvre pas la salle.
+SAVEPOINT porte;
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.acces_suspensions_paiement(profile_id, facture_id, jour) VALUES (essai.eleve(50), gen_random_uuid(), '2027-12-31');
+INSERT INTO public.salle_exclusions(session_id, profile_id, exclu_par) SELECT id, essai.eleve(54), 'a0000000-0000-4000-8000-000000000001' FROM essai.seance WHERE n = 54;
+SET LOCAL session_replication_role = origin;
+SELECT essai.heure('2028-01-01 03:00+00');
+SELECT essai.dit(essai.porte(n, id), CASE n WHEN 50 THEN 'acces suspendu pour paiement' WHEN 54 THEN 'sorti de la seance par l''enseignant' ELSE 'ouverte' END, n || ' : la porte')
+  FROM essai.seance WHERE n IN (41, 47, 50, 52, 54) AND debut = '2028-01-01 03:00+00';
+SELECT essai.vrai(essai.comparer('2028-01-01 03:00+00') = (SELECT dit FROM essai.releve), 'suspendu ou sorti de la seance : la vue ne montre rien de plus');
+ROLLBACK TO SAVEPOINT porte;
 -- Rejouee, la tournee ne rend ni ne retire rien ; la remise appelee seule, plus tard, non plus.
-SELECT essai.heure('2028-01-01 02:17+00'); SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(n)) FROM generate_series(41, 48) n;
-SELECT essai.heure('2028-01-01 02:30+00'); SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(n)) FROM generate_series(41, 48) n;
+SELECT essai.heure('2028-01-01 02:17+00'); SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(n)) FROM generate_series(41, 55) n;
+SELECT essai.heure('2028-01-01 02:30+00'); SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(n)) FROM generate_series(41, 55) n;
 SELECT essai.dit(essai.places(41) || ', ' || essai.places(42) || ', ' || essai.places(43) || ', ' || essai.places(44) || ', ' || essai.places(45) || ', ' || essai.places(46),
   'oui non non, oui non non, oui oui oui, non non non, non non non, non non non', 'deux fois de suite');
 -- 41 : depart annule apres la sortie, rien ne revient seul. 42 : replace dans sa classe le soir meme, une seule place par cours.
 SELECT essai.vrai(essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, format('SELECT public.annuler_depart(%L,''essai'',gen_random_uuid())', essai.eleve(41))) ->> 'ok' = 'true', '41 : annule');
 SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(41));
 SELECT essai.dit(essai.places(41), 'oui non non', 'depart annule apres la sortie');
+SELECT essai.vrai(NOT essai.vu(41, (SELECT id FROM essai.seance WHERE n = 41 ORDER BY debut LIMIT 1)), '41 : un depart annule ne montre plus rien');
 UPDATE public.eleve_departs SET reinscrit_le = now() WHERE eleve_id = essai.eleve(42);
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES (essai.classe(42), essai.eleve(42), now());
 SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(42));
 SELECT essai.dit(essai.places(42), 'oui oui oui', 'reinscrit le soir meme');
+SELECT essai.vrai(bool_and(essai.vu(42, id)), '42 : reinscrit, il voit tous ses cours') FROM essai.seance WHERE n = 42;
 SELECT essai.vrai((SELECT count(*) = count(DISTINCT session_id) FROM public.session_participants WHERE profile_id = essai.eleve(42)), 'reinscrit : une seule place par cours');
 
 -- 3. Un depart deja prevu : la veille, le jour meme et le lendemain du dernier jour paye se gardent ; plus tard, il est avance.
