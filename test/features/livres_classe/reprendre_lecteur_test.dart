@@ -8,9 +8,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show Consumer, Ref, WidgetRef;
+    show Consumer, ProviderScope, Ref, WidgetRef;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart'
     show pagesDAvant;
@@ -58,9 +59,10 @@ Future<void> _ouvrir(
   LivreClasse livre,
   FauxMaLecture compte, {
   bool attendre = true,
+  String? avec,
 }) async {
   fixerVueCapture(tester, const Size(390, 844), 1);
-  _livreOuvert.value = true;
+  _livreOuvert.value = avec == null;
   await tester.pumpWidget(
     hoteCapture(
       ValueListenableBuilder<bool>(
@@ -78,6 +80,13 @@ Future<void> _ouvrir(
       ],
     ),
   );
+  if (avec != null) {
+    // L'enfant est choisi sur l'accueil, avant d'ouvrir le livre.
+    ProviderScope.containerOf(tester.element(find.byType(SizedBox).first))
+        .read(selectionEleveProvider.notifier)
+        .choisir(avec);
+    _livreOuvert.value = true;
+  }
   if (attendre) await tester.pumpAndSettle();
 }
 
@@ -285,8 +294,9 @@ void main() {
     expect(_gardee(compte, LivreClasse.priere), 4);
   });
 
-  testWidgets('tourner une page et fermer aussitot : elle n a pas ete lue, la '
-      'place ne bouge pas', (WidgetTester tester) async {
+  testWidgets('tourner une page et fermer aussitot : c est la qu on s arrete', (
+    WidgetTester tester,
+  ) async {
     final FauxMaLecture compte = FauxMaLecture(
       moi: LectureDe(
         mode: const ReglageLivre().garde,
@@ -299,9 +309,99 @@ void main() {
     await tester.pump(AppDelais.pageLue ~/ 2);
     _livreOuvert.value = false;
     await tester.pumpAndSettle();
-    await tester.pump(AppDelais.envoiDeLaPlace * 2);
+    // Elle est partie sans attendre.
+    expect(_gardee(compte, LivreClasse.priere), 10);
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    expect(_page(tester).numero, 10);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ouvrir, tourner une page et fermer, en moins d une seconde : la '
+      'page tournee est gardee', (WidgetTester tester) async {
+    final FauxMaLecture compte = FauxMaLecture(
+      moi: LectureDe(mode: const ReglageLivre().garde),
+    );
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(_gardee(compte, LivreClasse.priere), isNull);
+    _livreOuvert.value = false;
+    await tester.pumpAndSettle();
+    expect(_gardee(compte, LivreClasse.priere), 2);
+  });
+
+  testWidgets('la meme chose avec son enfant : c est lui qui s y arrete', (
+    WidgetTester tester,
+  ) async {
+    final FauxMaLecture compte = FauxMaLecture(
+      moi: LectureDe(
+        places: placesDe(<PlaceLecture>[_arrete(LivreClasse.priere, 3)]),
+      ),
+      enfants: <LectureDe>[
+        LectureDe(
+          id: 'aicha',
+          prenom: 'Aïcha',
+          age: AgeLivre.enfants.name,
+          femme: true,
+          places: placesDe(<PlaceLecture>[_arrete(LivreClasse.priere, 9)]),
+        ),
+      ],
+    );
+    await _ouvrir(tester, LivreClasse.priere, compte, avec: 'aicha');
+    expect(_page(tester).numero, 9);
+    await tester.pump(AppDelais.pageLue * 2);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pump(AppDelais.pageLue ~/ 2);
+    _livreOuvert.value = false;
+    await tester.pumpAndSettle();
+    final PlaceLecture sienne =
+        compte.enfants['aicha']!.places[LivreClasse.priere.ressourceId]!;
+    expect(PlaceLivre.depuis(sienne.endroit)!.page, 10);
+    expect(sienne.avecUnParent, isTrue);
+    expect(_gardee(compte, LivreClasse.priere), 3);
+  });
+
+  testWidgets('fermer une page deja gardee n ecrit rien : une lecture plus '
+      'recente, ailleurs, reste la derniere', (WidgetTester tester) async {
+    final FauxMaLecture compte = FauxMaLecture(
+      moi: LectureDe(
+        mode: const ReglageLivre().garde,
+        places: placesDe(<PlaceLecture>[_arrete(LivreClasse.priere, 9)]),
+      ),
+    );
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    await tester.pump(AppDelais.pageLue * 2);
+    await tester.pump(AppDelais.envoiDeLaPlace);
     await tester.pumpAndSettle();
     expect(_gardee(compte, LivreClasse.priere), 9);
+    // Le livre reste ouvert ici ; la meme personne va plus loin sur sa tablette.
+    compte.moi = compte.moi.avec(
+      places: placesDe(<PlaceLecture>[
+        _arrete(LivreClasse.priere, 20).avec(le: DateTime.now().toUtc()),
+      ]),
+    );
+    _livreOuvert.value = false;
+    await tester.pumpAndSettle();
+    expect(_gardee(compte, LivreClasse.priere), 20);
+  });
+
+  testWidgets('tourner une page et passer a une autre application aussitot : '
+      'elle est gardee aussi', (WidgetTester tester) async {
+    final FauxMaLecture compte = FauxMaLecture();
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    await tester.pump(AppDelais.pageLue * 2);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pump(AppDelais.pageLue ~/ 2);
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    addTearDown(
+      () => tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
+    await tester.pump();
+    expect(_gardee(compte, LivreClasse.priere), 2);
   });
 
   testWidgets('« Aller a » garde la page quittee a un geste, dans les deux '

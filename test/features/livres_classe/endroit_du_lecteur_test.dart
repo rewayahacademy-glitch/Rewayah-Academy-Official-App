@@ -176,6 +176,109 @@ void main() {
     expect(ici.place!.page, page);
   });
 
+  test('une place dont la ligne vient d une autre taille : la premiere page '
+      'd une partie n en cache pas la ligne', () {
+    // Al-Fatiha, versets 5 a 7 : la page 2 des enfants, dans la page 1 des
+    // adultes, gardee en la regardant ainsi.
+    final ReglageLivre enfants = _tailles.first, adultes = _tailles.last;
+    final _Reseau reseau = _Reseau()
+      ..arriver('coran-enfants')
+      ..arriver('coran-adultes');
+    final EndroitDuLecteur avant = EndroitDuLecteur(
+      livre: LivreClasse.coran,
+      reglage: enfants,
+      fichier: reseau.lire,
+      redemander: reseau.demander,
+    )..aller(2, dans: enfants);
+    avant.choisir(adultes);
+    final PlaceLivre gardee = PlaceLivre.depuis(avant.place!.garde)!;
+    expect(gardee.page, 1);
+    expect((gardee.lieu.debut, gardee.lieu.fin), (5, 7));
+    final EndroitDuLecteur ici = EndroitDuLecteur(
+      livre: LivreClasse.coran,
+      reglage: adultes,
+      fichier: reseau.lire,
+      redemander: reseau.demander,
+      place: gardee,
+    )..choisir(adultes);
+    expect(ici.page, 1);
+    ici.choisir(enfants);
+    expect(ici.page, 2);
+    expect(ici.place!.page, 2);
+  });
+
+  test('chaque page de chaque taille se retrouve, apres une autre taille et le '
+      'livre rouvert', () {
+    for (final LivreClasse livre in <LivreClasse>[
+      LivreClasse.coran,
+      LivreClasse.apprendre,
+    ]) {
+      final _Reseau reseau = _Reseau();
+      for (final ReglageLivre r in _tailles) {
+        for (final VoletLivre v in r.plan(livre).ouverts) {
+          reseau.arriver(v.fichier);
+        }
+      }
+      EndroitDuLecteur ouvrir(ReglageLivre r, [PlaceLivre? place]) =>
+          EndroitDuLecteur(
+            livre: livre,
+            reglage: r,
+            fichier: reseau.lire,
+            redemander: reseau.demander,
+            place: place,
+          )..choisir(r);
+      for (final ReglageLivre sienne in _tailles) {
+        final PlanLivre plan = sienne.plan(livre);
+        for (int rang = 0; rang < plan.pages; rang++) {
+          final int page = plan.numero(rang);
+          for (final ReglageLivre autre in _tailles) {
+            final EndroitDuLecteur avant = ouvrir(sienne)
+              ..aller(page, dans: sienne)
+              ..choisir(autre);
+            final EndroitDuLecteur ici = ouvrir(
+              autre,
+              PlaceLivre.depuis(avant.place!.garde),
+            )..choisir(sienne);
+            expect(
+              ici.page,
+              page,
+              reason: '${livre.name} ${sienne.garde}, par ${autre.garde}',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  test('un numero qu on savait revient avec sa taille, meme sans reseau', () {
+    final ReglageLivre enfants = _tailles.first, adultes = _tailles.last;
+    final _Reseau reseau = _Reseau()..arriver('coran-adultes');
+    final EndroitDuLecteur ici = EndroitDuLecteur(
+      livre: LivreClasse.coran,
+      reglage: enfants,
+      fichier: reseau.lire,
+      redemander: reseau.demander,
+    )..aller(63, dans: enfants);
+    reseau.manquer('coran-enfants');
+    ici
+      ..avancer()
+      ..choisir(adultes);
+    reseau.manquer('coran-enfants');
+    ici.avancer();
+    expect(ici.page, isNotNull);
+    expect(ici.place, isNull, reason: 'une page proche ne se garde pas');
+    ici.choisir(enfants);
+    reseau.manquer('coran-enfants');
+    ici.avancer();
+    expect(ici.reglage, enfants);
+    expect(ici.page, 63);
+    // Son fichier arrive enfin : la meme page, qui se garde.
+    ici.choisir(enfants);
+    reseau.arriver('coran-enfants');
+    ici.avancer();
+    expect(ici.place!.page, 63);
+  });
+
   for (final LivreClasse livre in <LivreClasse>[
     LivreClasse.coran,
     LivreClasse.apprendre,
@@ -184,6 +287,7 @@ void main() {
     test('${livre.name} : trois mille suites de gestes, la meme ligne a chaque '
         'pas', () {
       int montrees = 0, approchees = 0, gardees = 0, attentes = 0, changees = 0;
+      int rouverts = 0;
       for (int graine = 0; graine < 3000; graine++) {
         final math.Random hasard = math.Random(graine);
         final _Reseau reseau = _Reseau();
@@ -220,14 +324,15 @@ void main() {
             lieu: vrai.ligne,
           );
         }
-        final EndroitDuLecteur ici = EndroitDuLecteur(
-          livre: livre,
-          reglage: depart,
-          fichier: reseau.lire,
-          redemander: reseau.demander,
-          place: place,
-        );
-        ici.choisir(ici.reglage);
+        EndroitDuLecteur ouvrir(ReglageLivre reglage, PlaceLivre? place) =>
+            EndroitDuLecteur(
+              livre: livre,
+              reglage: reglage,
+              fichier: reseau.lire,
+              redemander: reseau.demander,
+              place: place,
+            )..choisir(reglage);
+        EndroitDuLecteur ici = ouvrir(depart, place);
         suite.add('ouvrir ${depart.garde} a ${place?.garde}');
 
         // Un livre remis en page : seule la ligne se retrouve, pas le numero.
@@ -241,7 +346,7 @@ void main() {
 
         ReglageLivre choisi = depart;
         // Une place gardee dit sa ligne ; sinon, il faut lire la page.
-        bool ligneGardee = place != null, approche = false;
+        bool ligneGardee = place != null;
 
         // Peut-on savoir a coup sur ou l'on est, dans [r] ?
         bool seSait(ReglageLivre r) =>
@@ -255,28 +360,26 @@ void main() {
           String dit(String quoi) =>
               '$quoi, graine $graine\n${suite.join('\n')}';
           final int? page = ici.page;
+          final bool sue = seSait(ici.reglage);
           if (page == null) {
             attentes++;
-          } else if (seSait(ici.reglage)) {
+          } else if (sue) {
             montrees++;
             expect(page, attendu(ici.reglage), reason: dit('page'));
           } else {
-            // Sa ligne n'a jamais pu se lire : une page proche, qui devient
-            // l'endroit, sans se garder.
+            // Sa ligne ne peut pas se lire : une page proche, qui ne se garde
+            // pas. L'endroit, lui, n'a pas change.
             approchees++;
             expect(
               (page - attendu(ici.reglage)).abs(),
               lessThanOrEqualTo(math.max(2, ici.volet.etat.pages ~/ 5)),
               reason: dit('une page trop loin : $page'),
             );
-            vrai = _Verite(livre, page, ici.reglage);
-            remis = ligneGardee = false;
-            approche = true;
           }
           // Une page lue se garde ; une autre, jamais.
           final bool lue =
               page != null &&
-              !approche &&
+              sue &&
               reseau.lire(ici.volet.fichier).value != null;
           expect(ici.place != null, lue, reason: dit('gardee, ou non'));
           if (ici.place case final PlaceLivre p) {
@@ -344,7 +447,16 @@ void main() {
             // Le feuilletage le redit en arrivant : elle y est deja.
             expect(ici.aller(suivante, dans: dans), isFalse);
             vrai = _Verite(livre, suivante, dans);
-            remis = ligneGardee = approche = false;
+            remis = ligneGardee = false;
+          } else if (geste == 8 && hasard.nextBool()) {
+            // Il ferme le livre, et le rouvre : rien n'a change.
+            final PlaceLivre? gardee = ici.place;
+            if (gardee == null) continue;
+            suite.add('rouvrir a ${gardee.garde}');
+            ici = ouvrir(ici.reglage, PlaceLivre.depuis(gardee.garde));
+            choisi = ici.reglage;
+            ligneGardee = true;
+            rouverts++;
           } else if (geste == 8) {
             // Une feuille ouverte dans une taille d'avant repond maintenant.
             final ReglageLivre dans = reglageAuHasard();
@@ -352,7 +464,7 @@ void main() {
             suite.add('aller a $page (${dans.garde})');
             if (ici.aller(page, dans: dans)) {
               vrai = _Verite(livre, page, dans);
-              remis = ligneGardee = approche = false;
+              remis = ligneGardee = false;
             }
           } else {
             // « Reessayer ».
@@ -378,6 +490,7 @@ void main() {
       expect(montrees, greaterThan(10000));
       expect(gardees, greaterThan(5000));
       expect(changees, greaterThan(5000));
+      expect(rouverts, greaterThan(500));
       if (!livre.dessine) {
         expect(attentes, greaterThan(500));
         expect(approchees, greaterThan(50));
