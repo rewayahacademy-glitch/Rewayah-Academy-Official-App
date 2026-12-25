@@ -2279,3 +2279,25 @@ l'entrée sans geste ») sans l'effacer.
   croix d'un panneau, dessous, répond (vaut pour toute annonce de la salle sans lien).
 
 **Limite.** Rien de cela n'est essayé en production ni par le directeur.
+
+## D-048 (25/12/2026). L'enseignant, son téléphone couché : une bande de chaque côté, rien sur la page
+
+Le directeur : « le problème ce n'est pas que le tableau et les outils soient là (d'ailleurs on peut le garder pour
+mobile). Le problème c'est son affichage, tellement bordélique, tout s'affiche dans tous les sens sans aucun ordre
+logique. » Disposition vue et retenue par le pilote sur images, le même jour ; montrée au directeur.
+
+- **Frontière exacte** : plus large que haut, moins de 1024 points de large **et** moins de 480 de haut. Un grand
+  téléphone (844, 932) quitte la mise en page de l'ordinateur, pour toute la salle. Une tablette (600 de haut et plus) et
+  un ordinateur ne changent pas ; seule une fenêtre d'ordinateur réduite sous ces deux mesures à la fois la reçoit.
+- **Devant le tableau ou une page** : au début, le temps, une case (l'élève qui récite, ou le Pointeur en main), micro,
+  caméra, « Plus », quitter ; à la fin, l'écriture seule, couleur et épaisseur derrière un bouton. La page prend toute la
+  hauteur et ne bouge pas quand on prend un outil. L'enseignant ne s'y voit pas.
+- **Exception datée à la règle du 11/12/2026** (« tout s'efface ensemble ») : ces deux bandes restent visibles, car elles
+  ne couvrent rien. La règle demeure au téléphone debout, sur tablette en portrait et chez l'élève.
+- **« Plus »** porte ce qui n'a pas de place (fermer le tableau, élèves, voir la classe, Pointeur, réduire la salle) ;
+  ouvert, la bande de l'écriture s'efface et la page le referme d'un toucher, sans trait.
+- **Ce qui se dit en haut de la page** (message de la caméra, fin de la séance) y reste huit secondes ; le compte de la
+  dernière minute et une connexion perdue y restent.
+- Le lot « grands téléphones couchés » est abandonné : cette disposition fait mieux (8 élèves visibles sur 8, au lieu de 3).
+
+**Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.

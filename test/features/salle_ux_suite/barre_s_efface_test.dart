@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/mouvement/mouvement.dart';
 import 'package:rewayah_academy/core/tc_outils/etat_outils.dart';
 import 'package:rewayah_academy/core/tc_outils/port_dock_hote.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
@@ -35,11 +36,50 @@ ProviderContainer _conteneur(WidgetTester tester) =>
 void main() {
   setUpAll(chargerPolicesDuDepot);
 
+  // Couche, la barre de l'enseignant est fixe, a cote de la page : elle ne
+  // s'efface jamais (directeur, 25/12/2026), rien n'est donc a ramener.
+  for (final Size taille in const <Size>[Size(740, 360), Size(844, 390)]) {
+    for (final OutilDock? outil in const <OutilDock?>[
+      null,
+      OutilDock.stylet,
+      OutilDock.pointeur,
+    ]) {
+      testWidgets('enseignant, couche ${taille.width.toInt()}, '
+          '${outil?.name ?? 'sans outil'} : la barre reste, « Plus » s ouvre '
+          'du premier coup et la page n est pas marquee', (
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurSalle moteur = await monterScene(
+          tester,
+          role: 'teacher',
+          taille: taille,
+        );
+        if (outil != null) {
+          _conteneur(tester)
+              .read(etatOutilsProvider.notifier)
+              .choisirOutil(outil);
+        }
+        await tester.pump(AppMouvement.masquageSalle * 3);
+        await tester.pump(Mouvement.moyen * 2);
+        expect(_plus.hitTestable(), findsOneWidget);
+        final int avant = moteur.donneesPubliees.length;
+        final TestGesture doigt = await tester.startGesture(
+          tester.getCenter(_plus),
+        );
+        for (int i = 0; i < 6; i++) {
+          await doigt.moveBy(const Offset(0, -2));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await doigt.up();
+        await tester.pumpAndSettle();
+        expect(moteur.donneesPubliees.length, avant);
+        expect(_menu, findsOneWidget);
+      });
+    }
+  }
+
   for (final (String nom, Size taille) in const <(String, Size)>[
     ('debout', Size(390, 844)),
-    // Couche et large de 840 ou plus, la barre de l'enseignant est fixe, sur le
-    // cote : elle ne s'efface jamais.
-    ('couche', Size(820, 420)),
   ]) {
     testWidgets('enseignant, $nom : « Plus » touche pendant l effacement '
         's ouvre du premier coup', (WidgetTester tester) async {

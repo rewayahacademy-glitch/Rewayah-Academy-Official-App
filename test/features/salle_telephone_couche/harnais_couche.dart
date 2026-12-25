@@ -2,13 +2,15 @@
 // l'ecriture sur la page du Coran.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/accessibilite/commandes_masquables.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_outils/etat_outils.dart';
 import 'package:rewayah_academy/core/tc_outils/port_dock_hote.dart'
     show OutilDock;
+import 'package:rewayah_academy/core/video/gestes_salle.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
@@ -30,6 +32,24 @@ const List<(Size, EdgeInsets)> taillesCouchees = <(Size, EdgeInsets)>[
 /// Ce que l'enseignant a devant lui.
 enum Surface { tableau, coran, classe }
 
+/// Le reseau est la (le greffon du telephone n'existe pas ici).
+final Override _enLigne = horsLigneProvider.overrideWith(
+  (Ref ref) => Stream<bool>.value(false),
+);
+
+/// Le serveur accepte les gestes de l'enseignant (donner la parole).
+class _GestesOuverts implements PortGestesSalle {
+  @override
+  Future<IssueRecitation> faireReciter(String s, String e) async =>
+      IssueRecitation.ouverte;
+
+  @override
+  Future<List<EleveSorti>> sortis(String s) async => const <EleveSorti>[];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// Les gestes de la salle montee.
 SalleSeance salleMontee(WidgetTester tester) =>
     tester.widget<SalleSeance>(find.byType(SalleSeance));
@@ -44,6 +64,7 @@ Future<FauxMoteurSalle> ouvrirCouchee(
   double densite = 1,
   bool ecrire = true,
   int eleves = 4,
+  bool camera = true,
 }) async {
   final List<String> prenoms = const <String>[
     'Yasmine', 'Ilyes', 'Mariam', 'Adam', 'Khadija', 'Yusuf', 'Safiya', //
@@ -58,6 +79,10 @@ Future<FauxMoteurSalle> ouvrirCouchee(
     densite: densite,
     page: surface == Surface.coran,
     prenoms: prenoms,
+    autres: <Override>[
+      portGestesSalleProvider.overrideWithValue(_GestesOuverts()),
+      _enLigne,
+    ],
   );
   ParticipantSalle p(String id, {bool local = false}) => ParticipantSalle(
     identite: id,
@@ -65,7 +90,7 @@ Future<FauxMoteurSalle> ouvrirCouchee(
     role: local ? 'teacher' : 'student',
     estLocal: local,
     micro: false,
-    camera: true,
+    camera: camera || !local,
     parle: false,
     qualite: QualiteLien.bonne,
   );
@@ -124,14 +149,6 @@ Future<void> ouvrirEleveCouche(
   EdgeInsets zone = EdgeInsets.zero,
   double densite = 1,
 }) async {
-  // Deux salles l'une apres l'autre : la seconde relit le reseau (greffon).
-  const MethodChannel reseau = MethodChannel(
-    'dev.fluttercommunity.plus/connectivity',
-  );
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-    reseau,
-    (MethodCall _) async => <String>['wifi'],
-  );
   final List<PaquetDonnees> paquets = <PaquetDonnees>[];
   if (surface == Surface.tableau) {
     final FauxMoteurSalle enseignant = await ouvrirCouchee(
@@ -151,6 +168,7 @@ Future<void> ouvrirEleveCouche(
     zoneSure: zone,
     densite: densite,
     page: surface == Surface.coran,
+    autres: <Override>[_enLigne],
   );
   for (final PaquetDonnees p in paquets) {
     moteur.recevoirDonnees(

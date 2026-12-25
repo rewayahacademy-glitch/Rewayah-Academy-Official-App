@@ -395,7 +395,10 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     // cloche muette) : une alerte, ou le toucher de la barre (marques,
     // pause), passe a son tour, puis la fin revient.
     final AfficheFinSeance afficheFin = PorteeFinSeance.afficheDe(context);
-    final bool finAffichee = afficheFin != AfficheFinSeance.rien;
+    // Dans la bande etroite, la fin a deja ete dite en haut de la page ; le
+    // temps reprend sa case.
+    final bool finAffichee =
+        afficheFin != AfficheFinSeance.rien && widget.largeurDepliee == null;
     final bool finPresse = switch (afficheFin) {
       AfficheFinSeance.avertissement ||
       AfficheFinSeance.compte ||

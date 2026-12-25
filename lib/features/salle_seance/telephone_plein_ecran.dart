@@ -48,7 +48,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/languette_bord.dart';
 import '../../core/widgets/pressable.dart';
-import '../salle/pilote_fin_seance.dart' show PorteeFinSeance;
+import '../salle/pilote_fin_seance.dart' show AfficheFinSeance, PorteeFinSeance;
 import '../salle/scene_classe.dart' show SceneClasse;
 import '../salle/vue_salle.dart' show VueSalle;
 import '../tc_mushaf/fleches_page_mushaf.dart';
@@ -517,6 +517,8 @@ Widget? pageSalle(
   required double zoom,
   required Size ecran,
   required bool telephone,
+  // La surface garde son etat (un trait en cours) quand le telephone tourne.
+  GlobalKey? cleSurface,
 }) {
   final VueSurface? surface = surfaceAMontrer(vue);
   if (surface == null) return null;
@@ -583,7 +585,12 @@ Widget? pageSalle(
               InterfaceMode.standard,
               Theme.of(context).brightness,
             ),
-            child: SurfacePageFixe(vue: vuePage, surface: surface, zoom: zoom),
+            child: SurfacePageFixe(
+              key: cleSurface,
+              vue: vuePage,
+              surface: surface,
+              zoom: zoom,
+            ),
           )
         // La marge, puis la page (claire, arrondie, filet fin :
         // `SurfacePageFixe`). Rien n'est peint dans la marge : on y voit le
@@ -599,6 +606,7 @@ Widget? pageSalle(
                 Theme.of(context).brightness,
               ),
               child: SurfacePageFixe(
+                key: cleSurface,
                 vue: vuePage,
                 surface: surface,
                 zoom: zoom,
@@ -1004,6 +1012,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   @override
   void dispose() {
     _minuterieMicroAttente?.cancel();
+    _minuterieFin?.cancel();
+    _minuterieAlerte?.cancel();
     _piloteEcoute?.parDessus.removeListener(_surIleDepliee);
     super.dispose();
   }
@@ -1328,6 +1338,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   zoom: local.zoom,
                   ecran: rectPage?.size ?? ecran,
                   telephone: telephone || enseignant,
+                  cleSurface: _cleSurface,
                 );
           // Pilote (26/10) : la video en grand devant une page qui attend est
           // la meme scene pour l'enseignant au telephone (lignes 1 a 3) : la
@@ -2127,6 +2138,44 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     );
   }
 
+  /// La surface de la page, la meme debout et couche.
+  final GlobalKey _cleSurface = GlobalKey();
+
+  /// Ce qui se pose en haut de la page couchee (un message de la camera, la fin
+  /// de la seance) n'y reste que le temps d'etre lu : dessous, on ecrit.
+  AfficheFinSeance _finVue = AfficheFinSeance.rien;
+  bool _finLue = false;
+  Timer? _minuterieFin;
+  bool _alerteVue = false;
+  bool _alerteLue = false;
+  Timer? _minuterieAlerte;
+
+  /// Suit la fin et le message, et retient l'instant ou ils sont lus. Le compte
+  /// de la derniere minute, lui, reste : il expire.
+  void _suivreCeQuiSeLit(AfficheFinSeance fin, {required bool alerte}) {
+    if (fin != _finVue) {
+      _finVue = fin;
+      _finLue = false;
+      _minuterieFin?.cancel();
+      if (fin == AfficheFinSeance.avertissement ||
+          fin == AfficheFinSeance.finie) {
+        _minuterieFin = Timer(AppMouvement.alerteChrono, () {
+          if (mounted) setState(() => _finLue = true);
+        });
+      }
+    }
+    if (alerte != _alerteVue) {
+      _alerteVue = alerte;
+      _alerteLue = false;
+      _minuterieAlerte?.cancel();
+      if (alerte) {
+        _minuterieAlerte = Timer(AppMouvement.alerteChrono, () {
+          if (mounted) setState(() => _alerteLue = true);
+        });
+      }
+    }
+  }
+
   /// La carte du trait (couleur, epaisseur) est ouverte.
   bool _trait = false;
 
@@ -2162,7 +2211,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
         context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
             null;
     final bool trait = _trait && ecriture && !panneau;
-    final bool fin = PorteeFinSeance.aDire(context);
+    final AfficheFinSeance affiche = PorteeFinSeance.afficheDe(context);
+    _suivreCeQuiSeLit(affiche, alerte: media?.alerte != null);
+    final bool fin = affiche != AfficheFinSeance.rien && !_finLue;
     final Widget? page = pageSalle(
       context,
       vue: vue,
@@ -2171,6 +2222,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       // Une page a la place de ses fleches a cote d'elle : en ecrivant, le doigt
       // ne la tourne plus. Le tableau, lui, prend toute sa place.
       telephone: vue.supportPresente == null,
+      cleSurface: _cleSurface,
     );
     final Widget? ile = !widget.chronoFlottant
         ? null
@@ -2269,7 +2321,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
-              ?media?.alerte,
+              if (!_alerteLue) ?media?.alerte,
               if (fin) ?ile,
             ],
           ),
