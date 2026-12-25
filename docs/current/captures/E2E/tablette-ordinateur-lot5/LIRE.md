@@ -1,0 +1,128 @@
+# Tablette et ordinateur, lot 5 : des noms entiers dans Messages, et une page qui reste où l'on en était (25/12/2026)
+
+Le directeur : « pour chaque appareil, les éléments doivent être dessinés pour cet appareil, pas adaptés… surtout pour les
+tablettes » (24/12/2026). Ce lot finit la page Messages commencée avec les lots 3 et 4, et corrige un défaut de la direction
+trouvé en chemin.
+
+## D'abord : ce qui est faux aujourd'hui, et ce qui n'est pas prouvé
+
+- **Aujourd'hui, en ligne, dans la liste des conversations, un nom long est encore coupé sur un ordinateur et sur une tablette
+  tenue couchée** : « Famille, Abdurrahman, M… ». Une famille y est nommée par ses enfants : quand son nom est coupé, on ne les
+  voit pas tous. Sur une tablette debout, il manque la fin des noms qui prennent plus de deux lignes.
+- **Sur un téléphone tenu couché, la case où l'on écrit disparaît.** Dans une conversation, le clavier se referme, et « Écrire un
+  message » se retrouve plus bas que l'écran. Cela arrive à chaque fois à un parent, à un enseignant et à la direction, et le plus
+  souvent au comptable, dans la conversation d'un paiement.
+- **Sur une tablette, une longue conversation recule.** On lisait les derniers messages, le clavier se referme, et ils ne sont
+  plus à l'écran. Tablette debout, cela arrive à tout le monde ; tablette couchée, à la direction, et bien moins aux autres.
+- **Chez la direction, une alerte urgente fait repartir de zéro la page ouverte.** Un enseignant signale la sécurité d'un enfant :
+  le bandeau rouge arrive, et au même moment la liste des élèves revient en haut, la recherche ou le formulaire commencé
+  s'efface, et dans Messages le curseur sort de la case. La même chose se produit quand l'alerte est réglée. Ce défaut est ancien ;
+  il a été trouvé en vérifiant ce lot.
+- **Rien n'est prouvé en production, et personne n'a encore essayé ce lot sur un vrai téléphone, une vraie tablette ni un vrai
+  ordinateur.** L'application a été ouverte dans un vrai navigateur (Chromium, la base de Chrome), réglé comme un téléphone
+  couché, une tablette et un ordinateur. Téléphone couché, clavier refermé : la case se voit entière 72 fois sur 72, contre
+  aucune aujourd'hui. Tablette, longue conversation : ce qu'on lisait reste en place 36 fois sur 36, contre 6 aujourd'hui.
+  Une alerte urgente arrive : la page et le texte commencé restent 10 fois sur 10, contre aucune aujourd'hui. Safari n'a pas été
+  essayé : un vrai iPhone est à essayer en premier. Sur les images, les personnes et les messages sont inventés.
+- **Ce que l'on perd.** Une conversation au nom long prend une ligne de plus dans la liste.
+
+## Ce qui bouge par rapport à l'application actuelle
+
+Aucun mot n'est nouveau, aucun élément n'a changé de place.
+
+| N° | Où | Avant → après | Phrase du directeur |
+| :-- | :-- | :-- | :-- |
+| 1 | Messages, la liste, sur un ordinateur, une tablette, et un téléphone tenu couché | Un nom long était coupé. → Il est écrit en entier, sur autant de lignes qu'il faut ; l'heure reste au bout de la première | 24/12 : « dessinés pour cet appareil, pas adaptés… surtout pour les tablettes » |
+| 2 | La direction, réglages de Praxis, le choix des conversations d'essai : c'est la même ligne | Comme au n° 1 | 24/12, même phrase |
+| 3 | Messages, une conversation ouverte sur un téléphone tenu couché, quand le clavier se referme ; et la conversation d'un paiement, chez le comptable | « Écrire un message » passait plus bas que l'écran. → La case reste là, entière | 24/12, même phrase |
+| 4 | Messages, une conversation plus longue que l'écran, sur une tablette, quand le clavier s'ouvre puis se referme | La conversation reculait, les derniers messages sortaient de l'écran. → Ce qu'on lisait en bas y reste | 24/12, même phrase |
+| 5 | Une page basse dont le titre défile avec le contenu (un téléphone couché, texte doublé), quand le clavier se referme ; et toute page, clavier ouvert, quand un bandeau arrive en haut | La page sautait, à son début ou à la case. → Elle reste où on la lit | 24/12, même phrase |
+| 6 | La direction, n'importe quelle page, quand une alerte urgente arrive ou est réglée | La page repartait de zéro. → Le bandeau la pousse vers le bas, et c'est tout : la liste reste où on la lit, le texte commencé reste écrit | Aucune : défaut trouvé en vérifiant le lot, corrigé avec l'accord du pilote |
+
+**Si l'on est en train de faire glisser les messages quand le clavier se referme, le doigt garde la main** : la conversation ne
+bouge que sous lui.
+
+## Et le téléphone tenu debout ?
+
+**Dans Messages, rien n'a bougé** : les images avant et après sont identiques, au texte normal comme agrandi. Seule la
+direction y gagne : une alerte ne fait plus repartir la page (n° 6).
+
+## Ce qui reste imparfait
+
+Sur un téléphone tenu couché, si l'alerte arrive pendant que la direction écrit un message, le bandeau pousse la case plus bas que
+l'écran ; elle revient à la première lettre tapée. Sur les deux plus petits téléphones essayés, le bandeau, les icônes et le clavier
+prennent presque tout l'écran : on ne voit alors que le haut de la case.
+
+## À essayer, une fois le lot en ligne
+
+1. Un ordinateur ou une tablette couchée, « Messages », ouvrir une conversation : dans la liste, à côté, chaque famille est nommée
+   avec tous ses enfants.
+2. Un téléphone couché, « Messages », ouvrir une conversation, toucher « Écrire un message » : le clavier s'ouvre. Le refermer :
+   la case est toujours là. À essayer d'abord sur un iPhone.
+3. La même chose, en touchant un message pour refermer le clavier.
+4. Une tablette debout, une conversation longue : toucher la case, puis refermer le clavier. Les derniers messages sont encore à
+   l'écran.
+5. Un téléphone debout, « Messages » : rien n'a bougé.
+
+L'alerte (n° 6) ne se provoque pas pour essayer : elle vient d'un vrai signalement sur la sécurité d'un enfant.
+
+## Les images
+
+`avant/` montre l'application telle qu'elle est en ligne, `apres/` montre ce lot. Le nombre du nom est la largeur : 740
+(téléphone couché), 768 (tablette debout), 1024 (tablette couchée), 1280 et 1440 (ordinateurs).
+
+**Commencer par `noms-avant-apres.png`** (la liste des conversations, à quatre largeurs), **`alerte-avant-apres.png`** (une alerte
+arrive pendant qu'on lit la liste des élèves) **et `vrai-navigateur-avant-apres.png`** (le clavier se referme : l'application
+ouverte dans Chromium, un téléphone couché puis une tablette debout).
+
+| Image | Ce qu'il faut regarder | N° |
+| :-- | :-- | :-- |
+| `noms-famille-1024`, `noms-enseignant-1280`, `noms-direction-1440` | la liste, à côté de la conversation : chaque nom entier, l'heure au bout de la première ligne | 1 |
+| `messages-famille-740`, `messages-enseignant-740`, `messages-direction-740` | juste après la fermeture du clavier, la case « Écrire un message », en bas : absente avant, entière après | 3 |
+| `messages-famille-740-texte-150` | la même chose, texte agrandi de moitié | 3 |
+| `messages-famille-768`, `messages-enseignant-768`, `messages-direction-1024` | une longue conversation, juste après la fermeture du clavier : le dernier message (11:15) est hors de l'écran avant, en bas après | 4 |
+| `clavier-referme-avant-apres` | la même chose en une planche, pour un parent et un enseignant | 3, 4 |
+| `alerte-direction-1024`, `alerte-direction-1440` | juste après l'arrivée de l'alerte : la liste est revenue en haut avant, elle est restée en place après | 6 |
+
+## Pour les agents
+
+- Images : `CAPTURE_DIR=<dossier> flutter test test/capture/tablette_ordinateur_lot5_capture_test.dart` (le même fichier rend
+  « avant » sur le code de `main`), puis réduites à 128 couleurs. `vrai-navigateur-avant-apres` vient de Chromium.
+- **Les noms** (`lib/core/widgets/ligne_conversation.dart`). À partir de 600, plus de limite de lignes ; l'heure reste au bout de la
+  première ligne, sur sa ligne de base, sauf dans la liste resserrée d'une tablette debout et à partir de 150 % : elle passe
+  dessous (lot 4). Sous 600, la ligne ne change pas. La liste garde sa largeur de 360 : à 412, les noms de l'essai prenaient encore
+  deux lignes, et la conversation perdait 52 points.
+- **Le clavier se referme** (`lib/features/com_messages/fil_contextuel.dart`). Le fil retirait à la liste la hauteur du clavier.
+  Mais une liste qui grandit revient d'elle-même à sa fin (`RangeMaintainingScrollPhysics`) : la hauteur était donc retirée une
+  fois de trop. Il part maintenant de la hauteur de la liste, jamais de celle du clavier (`_garderLaLecture`) : ce qu'on lit au bas
+  de la liste y reste, et sa fin reste à l'écran si elle y était, ou si la liste y glissait d'elle-même (un message vient de partir
+  ou d'arriver). Pendant deux images ; le doigt qui fait défiler l'arrête.
+- **La page** (`lib/core/widgets/page_shell.dart`). Une page dont le corps ne tient pas sous la tête fixe passe en défilement global.
+  Elle réessayait la tête fixe à chaque changement de fenêtre, et revenait donc à son début : elle garde sa forme jusqu'à ce que son
+  corps tienne de nouveau. Et elle ne suit la case où l'on écrit que lorsque le clavier grandit : tout ce qui lui prenait de la
+  hauteur, clavier ouvert, la ramenait à la case.
+- **L'alerte** (`lib/core/widgets/admin_shell.dart`). La zone du bandeau n'était posée que lorsqu'une alerte était ouverte : la page
+  changeait de place dans l'arbre et elle était reconstruite. La zone est toujours posée, vide sans alerte. Même règle pour les icônes
+  de tête, que la cloche des alertes peut envoyer sur leur propre rangée (un petit téléphone couché). Sans alerte, les images sont
+  identiques à l'octet à 768, 1024, 1280 et 1440.
+- **Clavier refermé, mesuré en essai**, 378 cas (quatre téléphones, trois à cinq hauteurs de clavier, texte ×1, ×1,5 et ×2 ; clavier
+  ouvert et refermé d'un coup, par pas, ou d'un coup sur un appareil lent) : la case se voit entière dans 0 cas sur `main`, dans les
+  378 avec ce lot.
+- **Dans Chromium**, l'application compilée, le même script sur `main` puis sur ce lot :
+  - les noms de la liste, à côté de la conversation (trois rôles ; 768, 1024, 1280 et 1440 ; texte ×1, ×1,5 et ×2) : aucun nom
+    coupé dans 0 vues sur 30 avant, dans les 30 après ;
+  - Android, trois rôles, quatre téléphones couchés, texte ×1, ×1,5 et ×2, clavier refermé champ gardé (le geste retour) ou quitté
+    (on touche un message), la case entière : 0 cas sur 72 avant, 72 après ;
+  - tablettes, trois rôles, 768 × 1024, 1024 × 768 et 1024 × 690, conversation de 43 messages lue à la fin ou plus haut, le même
+    message au même endroit à un point près : 6 cas sur 36 avant, 36 après ;
+  - réglé comme un iPhone, la case entière : 0 cas sur 32 avant, 32 après ; processeur six fois plus lent : 16 cas sur 16
+    après ; le clavier s'ouvre, la case entière : 24 cas sur 24 avant, 24 après ;
+  - une alerte arrive, puis elle est réglée (Élèves à 768, 1024, 1280 et 1440 : la liste et la recherche ; Messages à 667, 740,
+    768, 844, 932 et 1280 : on continue d'écrire sans retoucher la case) : 0 cas sur 10 avant, 10 après. Avant, dans Messages,
+    clavier ouvert, l'alerte levait aussi une erreur (« Too many elements ») ; plus aucune après.
+- Critères : `test/core/widgets/ligne_conversation_test.dart` et `test/features/com_messages/messages_tablette_test.dart` (les noms ;
+  la case et la lecture quand le clavier se referme), `test/features/comptable/beneficiaires/voir_fil_test.dart` (le comptable),
+  `test/widgets/page_shell_hauteur_corps_test.dart` (la page), `test/features/alertes/alerte_page_ouverte_test.dart` et
+  `test/widgets/admin_shell_test.dart` (l'alerte), `test/features/pages_par_appareil_test.dart` (plus aucun nom coupé toléré à partir
+  de 600). Chaque règle, retirée, fait échouer un essai au moins.
+- Revue : `docs/current/UX_REVIEW_TABLETTE-ORDINATEUR-5.md`.

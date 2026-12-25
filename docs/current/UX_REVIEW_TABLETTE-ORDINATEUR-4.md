@@ -95,10 +95,10 @@ WCAG 2.2, [1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize
 
 | Où | Ce qui reste | Pourquoi |
 | :-- | :-- | :-- |
-| Messages, téléphone, tablette couchée et ordinateur, sous 150 % | un nom long s'arrête au bout de sa ligne, à côté de la date | le téléphone ne doit pas bouger au texte normal ni à 130 % (pilote, 24/12) ; la liste y a sa pleine largeur |
-| Messages, nom sur deux lignes | un nom suivi d'une longue fonction (« …, Enseignant en cours d'inscription ») peut s'arrêter à deux lignes | le nom est entier ; la fonction se lit en tête de la conversation |
+| Messages, téléphone, tablette couchée et ordinateur, sous 150 % | un nom long s'arrête au bout de sa ligne, à côté de la date | le téléphone ne doit pas bouger au texte normal ni à 130 % (pilote, 24/12) ; la liste y a sa pleine largeur. **Corrigé par le lot 5** (`UX_REVIEW_TABLETTE-ORDINATEUR-5.md`), sauf sur un téléphone debout |
+| Messages, nom sur deux lignes | un nom suivi d'une longue fonction (« …, Enseignant en cours d'inscription ») peut s'arrêter à deux lignes | le nom est entier ; la fonction se lit en tête de la conversation. **Corrigé par le lot 5**, sauf sur un téléphone debout |
 | Conversation de la direction, téléphone, texte agrandi | « Enseignant en cours d'inscription » s'arrête au bout de sa ligne, sous le nom | comme aujourd'hui ; la tête de la conversation est hors de ce lot |
-| Téléphone couché, le clavier se referme | la liste ne revient pas à sa fin : le champ est plus bas que l'écran, il faut faire glisser | comme aujourd'hui, au point près : dans le navigateur, 24 fois sur 24 avant et après, pour les trois rôles ; retenir la liste à sa fin touche l'arrivée d'un message et la position gardée, à faire dans le lot suivant (pilote, 25/12) |
+| Téléphone couché, le clavier se referme | la liste ne revient pas à sa fin : le champ est plus bas que l'écran, il faut faire glisser | comme sur `main`, au point près : dans le navigateur, 24 fois sur 24 avant et après, pour les trois rôles. **Corrigé par le lot 5** (`UX_REVIEW_TABLETTE-ORDINATEUR-5.md`) |
 | Direction, téléphone couché, texte à partir de 130 %, clavier fermé | le champ est plus bas que l'écran à l'ouverture ; à 150 %, un doigt posé sur les messages ne le fait pas venir, il faut partir du nom | comme aujourd'hui |
 | Tablette et téléphone | aucune barre à tirer | ils n'en ont pas, comme aujourd'hui |
 
