@@ -374,4 +374,28 @@ BEGIN
   PERFORM essai.refuse('re_90b');
   PERFORM essai.vrai(essai.rendre(e1, 1000, 'autre', 'Une autre part.', true) ->> 'refus' IS NULL, '8 : un geste refuse n''arrete rien');
 END $perime$;
+-- « Deja fait » : meme somme, meme raison et meme choix de classe. Une autre decision se dit, elle ne se perd pas.
+DO $decision$
+DECLARE a jsonb; b jsonb; e bigint;
+BEGIN
+  PERFORM essai.ensemble(91, 4); e := essai.p('f91',91,1);
+  a := essai.rendre(e, 2000, 'autre', 'Une part.', true);
+  b := essai.rendre(e, 2000, 'academie_arrete', NULL, false);
+  PERFORM essai.vrai(b ->> 'refus' = 'RB013' AND b ->> 'detail' = a ->> 'id', '8 : l''academie arrete, l''eleve sort : '||b::text);
+  b := essai.rendre(e, NULL, 'retractation');
+  PERFORM essai.vrai(b ->> 'refus' = 'RB013', '8 : une retractation sans somme : '||b::text);
+  b := essai.rendre(e, 2000, 'autre', 'Une part.', false);
+  PERFORM essai.vrai(b ->> 'refus' = 'RB013', '8 : meme raison, l''autre choix de classe : '||b::text);
+  PERFORM essai.vrai(essai.rendre(e, 2000, 'academie_arrete', NULL, true) ->> 'refus' = 'RB013', '8 : meme classe, une autre raison');
+  PERFORM essai.vrai((SELECT count(*) = 1 FROM public.demandes_remboursement WHERE entry_id = e), '8 : rien d''autre ne s''ecrit');
+  PERFORM essai.vrai(essai.rendre(e, 2000, 'autre', 'Une part.', true) ->> 'id' = a ->> 'id', '8 : la meme decision');
+  -- Une retractation envoyee deux fois, sans somme puis avec la somme retenue : le meme geste.
+  e := essai.p('f91',91,2); a := essai.rendre(e, NULL, 'retractation');
+  PERFORM essai.vrai(a ->> 'refus' IS NULL AND essai.rendre(e, NULL, 'retractation') ->> 'id' = a ->> 'id'
+    AND essai.rendre(e, essai.payes(91,2), 'retractation', NULL, false) ->> 'id' = a ->> 'id'
+    AND essai.rendre(e, essai.payes(91,2), 'autre', 'x', false) ->> 'refus' = 'RB013', '8 : la meme retractation : '||a::text);
+  -- La somme conseillee n'est pas celle qui a ete rendue : une somme absente n'est pas « deja fait ».
+  e := essai.p('f91',91,3); a := essai.rendre(e, 1000, 'autre', 'Une part.', true);
+  PERFORM essai.vrai(a ->> 'refus' IS NULL AND essai.rendre(e, NULL, 'autre', 'x', true) ->> 'refus' = 'RB013', '8 : une somme absente se compare a la somme conseillee : '||a::text);
+END $decision$;
 ROLLBACK;

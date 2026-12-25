@@ -327,7 +327,9 @@ INSERT INTO r SELECT 'k7', essai.decider(essai.rid('d7'), 'accepter', NULL, NULL
 SELECT essai.vrai(essai.r('k7') #>> '{remboursement,etape}' = 'remboursee' AND essai.r('k7') #>> '{remboursement,aEnvoyer}' = 'false' AND essai.solde(11) = 0
   AND (SELECT count(*) = 1 FROM public.wallet_entries WHERE refund_of_entry_id = (SELECT entry_id FROM m) AND amount_minor = 5077), '7 : rendu autrement, au journal : ' || essai.argent(11));
 -- Deux personnes de la direction, deux cles : un seul geste s'ecrit.
-SELECT essai.vrai(essai.rendre((SELECT entry_id FROM m), 5077, 'autre', 'le meme', true, 'VIR-1') ->> 'id' = essai.r('d7') ->> 'id'
+SELECT essai.vrai(essai.rendre((SELECT entry_id FROM m), 5077, 'retractation', NULL, NULL, 'VIR-1') ->> 'id' = essai.r('d7') ->> 'id'
+  AND essai.rendre((SELECT entry_id FROM m), NULL, 'retractation', NULL, NULL, 'VIR-1') ->> 'id' = essai.r('d7') ->> 'id'
+  AND essai.rendre((SELECT entry_id FROM m), 5077, 'autre', 'pas la meme raison', true, 'VIR-1') ->> 'refus' = 'RB013'
   AND essai.rendre((SELECT entry_id FROM m), 100, 'autre', 'encore', true, 'VIR-2') ->> 'refus' = 'RB013'
   AND (SELECT count(*) = 1 FROM public.wallet_entries WHERE refund_of_entry_id = (SELECT entry_id FROM m)), '7 : un second geste au meme moment n''ecrit rien');
 UPDATE public.demandes_remboursement SET decide_le = decide_le - interval '11 minutes' WHERE id = essai.rid('d7');
