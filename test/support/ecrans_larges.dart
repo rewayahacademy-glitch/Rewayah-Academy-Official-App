@@ -26,13 +26,17 @@ const Size ordinateur = Size(1280, 800);
 /// Le grand ordinateur.
 const Size grandOrdinateur = Size(1440, 900);
 
-/// Le clavier de [hauteur] monte par pas, comme sur un appareil ; la page a
-/// ensuite le temps de se poser.
-Future<void> ouvrirClavier(WidgetTester tester, double hauteur) async {
+/// Le clavier de [hauteur] s'ouvre, d'un coup (un navigateur peut ne le dire
+/// qu'une fois ouvert) ou [parPas] ; la page a ensuite le temps de se poser.
+Future<void> ouvrirClavier(
+  WidgetTester tester,
+  double hauteur, {
+  bool parPas = false,
+}) async {
   addTearDown(tester.view.resetViewInsets);
   for (int image = 1; image <= 48; image++) {
     tester.view.viewInsets = FakeViewPadding(
-      bottom: hauteur * math.min(image, 8) / 8,
+      bottom: parPas ? hauteur * math.min(image, 8) / 8 : hauteur,
     );
     await tester.pump(const Duration(milliseconds: 16));
   }

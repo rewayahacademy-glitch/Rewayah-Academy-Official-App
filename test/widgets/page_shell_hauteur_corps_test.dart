@@ -622,7 +622,7 @@ void main() {
     const double clavier = 180;
 
     /// Une ligne fixe, des messages, et le champ au bout de la liste.
-    Future<void> ecrire(WidgetTester tester) async {
+    Future<void> ecrire(WidgetTester tester, {bool parPas = false}) async {
       vue(tester, couche, EdgeInsets.zero);
       final ScrollController fil = ScrollController();
       addTearDown(fil.dispose);
@@ -656,19 +656,23 @@ void main() {
       await tester.pump();
       await tester.tap(find.byType(TextField));
       await tester.pump();
-      await ouvrirClavier(tester, clavier);
+      await ouvrirClavier(tester, clavier, parPas: parPas);
     }
 
-    testWidgets('le champ ou l on ecrit se voit au-dessus de lui', (
-      WidgetTester tester,
-    ) async {
-      await ecrire(tester);
-      expect(defileurPage(tester).maxScrollExtent, greaterThan(0));
-      final Rect champ = tester.getRect(find.byType(TextField));
-      expect(champ.top, greaterThanOrEqualTo(0));
-      expect(champ.bottom, lessThanOrEqualTo(couche.height - clavier));
-      expect(tester.takeException(), isNull);
-    });
+    for (final bool parPas in <bool>[false, true]) {
+      testWidgets(
+        '${parPas ? 'par pas' : 'd un coup'} : le champ ou l on ecrit '
+        'se voit au-dessus de lui',
+        (WidgetTester tester) async {
+          await ecrire(tester, parPas: parPas);
+          expect(defileurPage(tester).maxScrollExtent, greaterThan(0));
+          final Rect champ = tester.getRect(find.byType(TextField));
+          expect(champ.top, greaterThanOrEqualTo(0));
+          expect(champ.bottom, lessThanOrEqualTo(couche.height - clavier));
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
 
     testWidgets('ensuite la page ne bouge plus que sous le doigt', (
       WidgetTester tester,
