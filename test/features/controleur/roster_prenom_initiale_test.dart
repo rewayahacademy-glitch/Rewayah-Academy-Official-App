@@ -209,9 +209,10 @@ void main() {
   test(
     'l Historique et l observation : le meme format, la meme source',
     () async {
-      final List<RapportControle> rapports = await const HistoriqueDemo()
-          .rapports();
-      final RapportControle anNour = rapports.firstWhere(
+      final PageRapports page = await HistoriqueDemo().rapports(
+        tousLesRapports,
+      );
+      final RapportControle anNour = page.lignes.firstWhere(
         (RapportControle r) => r.id == 'demo-rapport-0921',
       );
       expect(anNour.presents, <String>['Aïcha N.', 'Mariam S.', 'Yusuf B.']);
@@ -358,7 +359,10 @@ class _HistoriqueBidi implements PortHistorique {
   const _HistoriqueBidi();
 
   @override
-  Future<List<RapportControle>> rapports() async => <RapportControle>[
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async => PageRapports.enMemoire(<RapportControle>[
     RapportControle(
       id: 'bidi',
       missionId: 'mission-bidi',
@@ -373,7 +377,7 @@ class _HistoriqueBidi implements PortHistorique {
         prenomEtInitiale('عائشة', 'نور'),
       ],
     ),
-  ];
+  ], filtre);
 
   @override
   Future<ComplementRapport> ajouterComplement(

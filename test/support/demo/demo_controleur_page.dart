@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/mouvement/mouvement.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -341,14 +342,17 @@ class EchangesDemo implements PortEchanges {
   static const Duration _delai = Mouvement.maximum;
 
   @override
-  Future<List<FilEchange>> fils() async {
+  Future<PageCurseur<ResumeFilEchange>> fils({String? curseur}) async {
     await Future<void>.delayed(_delai);
-    return <FilEchange>[
-      for (final FilEchange f in _fils)
-        if (f.messages.isNotEmpty) f,
-    ]..sort(
-      (FilEchange a, FilEchange b) =>
-          b.derniereActivite.compareTo(a.derniereActivite),
+    return PageCurseur<ResumeFilEchange>.enMemoire(
+      <ResumeFilEchange>[
+        for (final FilEchange f in _fils)
+          if (f.messages.isNotEmpty) f,
+      ]..sort(
+        (ResumeFilEchange a, ResumeFilEchange b) =>
+            b.derniereActivite.compareTo(a.derniereActivite),
+      ),
+      curseur: curseur,
     );
   }
 
@@ -472,7 +476,7 @@ List<Override> surchargesCoquilleControleurDemo(
   // Echanges simules : fils en memoire, envoi sans serveur.
   portEchangesProvider.overrideWith((Ref _) => EchangesDemo()),
   // Historique simule : rapports en memoire, aucun serveur.
-  portHistoriqueProvider.overrideWithValue(const HistoriqueDemo()),
+  portHistoriqueProvider.overrideWith((Ref _) => HistoriqueDemo()),
 ];
 
 MissionControle? missionDemoControleur(EtatDemoControleur etat) {

@@ -12,7 +12,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -27,6 +27,7 @@ import '../../core/widgets/entete_page.dart' show EnteteCompact;
 import '../../core/widgets/fil_discussion.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/marque_staff.dart';
 import '../../core/widgets/page_conversation_plein_ecran.dart';
 import '../../core/widgets/page_shell.dart';
@@ -35,9 +36,10 @@ import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/bloc_seance.dart' show dateDeLAppareil;
 import '../com_messages/fil_libre.dart';
 import 'echanges_controleur.dart';
+import 'liste_sous_detail.dart';
 
 /// Le titre humain d'un fil : la Classe et la date de la mission.
-String titreFilEchange(FilEchange fil) => t.controleur.echanges.titreFil(
+String titreFilEchange(ResumeFilEchange fil) => t.controleur.echanges.titreFil(
   classe: fil.classe,
   date: dateDeLAppareil(chezMoi(fil.debutMission)),
 );
@@ -60,11 +62,9 @@ class EchangesControleurPage extends ConsumerStatefulWidget {
       _EchangesControleurPageState();
 }
 
-class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
-    with RelitAuTirage {
+class _EchangesControleurPageState
+    extends ConsumerState<EchangesControleurPage> {
   String? _mission;
-  AsyncValue<List<FilEchange>> _liste =
-      const AsyncValue<List<FilEchange>>.loading();
   AsyncValue<FilEchange> _fil = const AsyncValue<FilEchange>.loading();
 
   PortEchanges get _port => ref.read(portEchangesProvider);
@@ -72,27 +72,7 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
   @override
   void initState() {
     super.initState();
-    final String? m = widget.missionOuverte;
-    if (m != null) {
-      _ouvrir(m);
-    } else {
-      _chargerListe();
-    }
-  }
-
-  @override
-  void relireAuTirage() {
-    if (_mission == null) unawaited(_chargerListe(silencieux: true));
-  }
-
-  /// [silencieux] : la liste deja lue reste affichee, un echec la garde.
-  Future<void> _chargerListe({bool silencieux = false}) async {
-    if (!silencieux) {
-      setState(() => _liste = const AsyncValue<List<FilEchange>>.loading());
-    }
-    final AsyncValue<List<FilEchange>> v = await AsyncValue.guard(_port.fils);
-    if (!mounted || (silencieux && v.hasError && _liste.hasValue)) return;
-    setState(() => _liste = v);
+    if (widget.missionOuverte case final String m) unawaited(_ouvrir(m));
   }
 
   Future<void> _ouvrir(String missionId) async {
@@ -106,16 +86,20 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
     if (mounted && _mission == missionId) setState(() => _fil = v);
   }
 
+  /// Un message envoye change l'etat du fil et sa place : la liste se relit.
   void _fermer() {
     setState(() => _mission = null);
-    _chargerListe();
+    ref.invalidate(filsControleurProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     ref.watch(monHorlogeProvider);
     final String? mission = _mission;
-    return mission == null ? _vueListe() : _vueFil(mission);
+    return ListeSousDetail(
+      liste: _vueListe(),
+      detail: mission == null ? null : _vueFil(mission),
+    );
   }
 
   Widget _vueListe() {
@@ -123,19 +107,18 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
     return PageShell(
       titre: e.titre,
       child: _borne(
-        BlocAsynchrone<List<FilEchange>>(
-          valeur: _liste,
+        ListeParPages<PageCurseur<ResumeFilEchange>>(
+          lecture: filsControleurProvider.call,
           squelette: const Skeleton.liste(),
-          onReessayer: _chargerListe,
-          estVide: (List<FilEchange> fils) => fils.isEmpty,
+          titreEchec: e.echecListe,
           vide: EmptyState(
             message: e.vide,
             icone: AppIcons.discussion,
             registre: RegistreVide.subi,
           ),
-          construire: (List<FilEchange> fils) => GroupeReglages(
+          construire: (PageCurseur<ResumeFilEchange> page) => GroupeReglages(
             lignes: <LigneRubrique>[
-              for (final FilEchange f in fils)
+              for (final ResumeFilEchange f in page.lignes)
                 LigneRubrique(
                   icone: AppIcons.discussion,
                   libelle: titreFilEchange(f),

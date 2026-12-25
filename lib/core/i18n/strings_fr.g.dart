@@ -25049,8 +25049,8 @@ class Traductions$controleur$historique$fr {
 	/// fr: 'Aucun contrôle ne correspond à ces filtres.'
 	String get videFiltres => 'Aucun contrôle ne correspond à ces filtres.';
 
-	/// fr: 'Contrôles affichés : {n}'
-	String resultats({required Object n}) => 'Contrôles affichés : ${n}';
+	/// fr: 'Contrôles trouvés : {n}'
+	String resultats({required Object n}) => 'Contrôles trouvés : ${n}';
 
 	/// fr: '{classe} · {date}'
 	String titreDetail({required Object classe, required Object date}) => '${classe} · ${date}';
@@ -25096,6 +25096,9 @@ class Traductions$controleur$historique$fr {
 
 	/// fr: 'Ajouter un complément'
 	String get ajouterComplement => 'Ajouter un complément';
+
+	/// fr: 'Vos contrôles n'ont pas pu être chargés'
+	String get echec => 'Vos contrôles n\'ont pas pu être chargés';
 }
 
 // Path: controleur.complement
@@ -25552,6 +25555,9 @@ class Traductions$controleur$echanges$fr {
 
 	/// fr: 'Contexte joint à vos messages : séance de {heure}'
 	String contexteCompact({required Object heure}) => 'Contexte joint à vos messages : séance de ${heure}';
+
+	/// fr: 'Vos échanges n'ont pas pu être chargés'
+	String get echecListe => 'Vos échanges n\'ont pas pu être chargés';
 }
 
 // Path: controleur.demo

@@ -13118,7 +13118,7 @@ class _Traductions$controleur$historique$ar extends Traductions$controleur$histo
 	@override String ligne({required Object date, required Object classe, required Object enseignant, required Object duree, required Object statut}) => '⁨${date}⁩، ⁨${classe}⁩، ⁨${enseignant}⁩، ⁨${duree}⁩، ⁨${statut}⁩';
 	@override String get vide => 'لا مراقبة حتى الآن.';
 	@override String get videFiltres => 'لا مراقبة تطابق هذه المعايير.';
-	@override String resultats({required Object n}) => 'عمليات المراقبة المعروضة: ⁨${n}⁩';
+	@override String resultats({required Object n}) => 'عدد عمليات المراقبة: ⁨${n}⁩';
 	@override String titreDetail({required Object classe, required Object date}) => '⁨${classe}⁩ · ⁨${date}⁩';
 	@override String get sectionMission => 'الفصل المراقَب';
 	@override String get sectionObservation => 'ملاحظة المراقب';
@@ -13134,6 +13134,7 @@ class _Traductions$controleur$historique$ar extends Traductions$controleur$histo
 	@override String get faitsIndisponibles => 'السجل التلقائي لهذه الزيارة (الساعات، الطلاب الحاضرون، إعادة الاتصال) لم يصل بعد: انتهت الحصة للتو أو انقطع الاتصال. سيظهر هنا بمجرد وصوله. باقي التقرير موثوق.';
 	@override String motif({required Object motif}) => 'السبب: ⁨${motif}⁩';
 	@override String get ajouterComplement => 'إضافة تكملة';
+	@override String get echec => 'تعذّر تحميل عمليات المراقبة';
 }
 
 // Path: controleur.complement
@@ -13310,6 +13311,7 @@ class _Traductions$controleur$echanges$ar extends Traductions$controleur$echange
 	@override String get reessayer => 'إعادة المحاولة';
 	@override String nouveauMessage({required Object deAuteur, required Object texte}) => 'رسالة جديدة من ⁨${deAuteur}⁩: ⁨${texte}⁩';
 	@override String contexteCompact({required Object heure}) => 'السياق المرفق برسائلك: حصة الساعة ⁨${heure}⁩';
+	@override String get echecListe => 'تعذّر تحميل المراسلات';
 }
 
 // Path: controleur.demo

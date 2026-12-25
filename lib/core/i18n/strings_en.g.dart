@@ -11791,7 +11791,7 @@ class _Traductions$controleur$historique$en extends Traductions$controleur$histo
 	@override String ligne({required Object date, required Object classe, required Object enseignant, required Object duree, required Object statut}) => '${date}, ${classe}, ${enseignant}, ${duree}, ${statut}';
 	@override String get vide => 'No review yet.';
 	@override String get videFiltres => 'No review matches these filters.';
-	@override String resultats({required Object n}) => 'Reviews shown: ${n}';
+	@override String resultats({required Object n}) => 'Reviews found: ${n}';
 	@override String titreDetail({required Object classe, required Object date}) => '${classe} · ${date}';
 	@override String get sectionMission => 'Class observed';
 	@override String get sectionObservation => 'Reviewer\'s observation';
@@ -11807,6 +11807,7 @@ class _Traductions$controleur$historique$en extends Traductions$controleur$histo
 	@override String get faitsIndisponibles => 'The automatic log of this visit (times, students present, reconnections) has not been received yet: the session has just ended or the connection was cut. It will appear here as soon as it is received. The rest of the report remains reliable.';
 	@override String motif({required Object motif}) => 'Reason: ${motif}';
 	@override String get ajouterComplement => 'Add an addendum';
+	@override String get echec => 'Your reviews could not be loaded';
 }
 
 // Path: controleur.complement
@@ -11983,6 +11984,7 @@ class _Traductions$controleur$echanges$en extends Traductions$controleur$echange
 	@override String get reessayer => 'Try again';
 	@override String nouveauMessage({required Object deAuteur, required Object texte}) => 'New message ${deAuteur}: ${texte}';
 	@override String contexteCompact({required Object heure}) => 'Context attached to your messages: session at ${heure}';
+	@override String get echecListe => 'Your exchanges could not be loaded';
 }
 
 // Path: controleur.demo

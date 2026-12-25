@@ -12813,7 +12813,7 @@
       "ligne": "{date}, {classe}, {enseignant}, {duree}, {statut}",
       "vide": "Aucun contrôle pour le moment.",
       "videFiltres": "Aucun contrôle ne correspond à ces filtres.",
-      "resultats": "Contrôles affichés\u00a0: {n}",
+      "resultats": "Contrôles trouvés : {n}",
       "titreDetail": "{classe} · {date}",
       "sectionMission": "Classe observée",
       "sectionObservation": "Observation du Contrôleur",
@@ -12828,7 +12828,8 @@
       "sansComplement": "Aucun complément.",
       "faitsIndisponibles": "Le relevé automatique de cette visite (heures, élèves présents, reconnexions) n'est pas encore reçu\u00a0: la séance vient de se terminer ou la connexion a été coupée. Il s'affichera ici dès sa réception. Le reste du rapport reste fiable.",
       "motif": "Motif\u00a0: {motif}",
-      "ajouterComplement": "Ajouter un complément"
+      "ajouterComplement": "Ajouter un complément",
+      "echec": "Vos contrôles n'ont pas pu être chargés"
     },
     "complement": {
       "bandeau": "Ce complément sera ajouté au rapport existant.",
@@ -12976,7 +12977,8 @@
       "echec": "L'envoi n'est pas confirmé\u00a0: il est possible qu'il ne soit pas parvenu jusqu'à Rewayah. Votre texte est gardé ici\u00a0; réessayez dans un instant. Si le problème continue, écrivez à l'administration.",
       "reessayer": "Réessayer",
       "nouveauMessage": "Nouveau message {deAuteur}\u00a0: {texte}",
-      "contexteCompact": "Contexte joint à vos messages\u00a0: séance de {heure}"
+      "contexteCompact": "Contexte joint à vos messages\u00a0: séance de {heure}",
+      "echecListe": "Vos échanges n'ont pas pu être chargés"
     },
     "demo": {
       "titre": "Démonstration contrôleur",

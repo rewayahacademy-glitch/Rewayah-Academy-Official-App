@@ -459,7 +459,7 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
     ecran: HistoriqueControleurPage(maintenant: DateTime(2026, 10, 5, 12)),
     surcharges: <Override>[
       _reseau(),
-      portHistoriqueProvider.overrideWithValue(const HistoriqueDemo()),
+      portHistoriqueProvider.overrideWithValue(HistoriqueDemo()),
     ],
     auMoins: 3,
   ),

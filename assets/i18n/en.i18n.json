@@ -12825,7 +12825,7 @@
       "ligne": "{date}, {classe}, {enseignant}, {duree}, {statut}",
       "vide": "No review yet.",
       "videFiltres": "No review matches these filters.",
-      "resultats": "Reviews shown: {n}",
+      "resultats": "Reviews found: {n}",
       "titreDetail": "{classe} · {date}",
       "sectionMission": "Class observed",
       "sectionObservation": "Reviewer's observation",
@@ -12840,7 +12840,8 @@
       "sansComplement": "No addendum.",
       "faitsIndisponibles": "The automatic log of this visit (times, students present, reconnections) has not been received yet: the session has just ended or the connection was cut. It will appear here as soon as it is received. The rest of the report remains reliable.",
       "motif": "Reason: {motif}",
-      "ajouterComplement": "Add an addendum"
+      "ajouterComplement": "Add an addendum",
+      "echec": "Your reviews could not be loaded"
     },
     "complement": {
       "bandeau": "This addendum will be added to the existing report.",
@@ -12988,7 +12989,8 @@
       "echec": "The sending is not confirmed: it may not have reached Rewayah. Your text is kept here; try again in a moment. If the problem continues, write to the administration.",
       "reessayer": "Try again",
       "nouveauMessage": "New message {deAuteur}: {texte}",
-      "contexteCompact": "Context attached to your messages: session at {heure}"
+      "contexteCompact": "Context attached to your messages: session at {heure}",
+      "echecListe": "Your exchanges could not be loaded"
     },
     "demo": {
       "titre": "Reviewer demo",

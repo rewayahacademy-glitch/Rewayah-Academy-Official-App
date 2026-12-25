@@ -26,7 +26,7 @@
 # Le serveur ne rend jamais plus de 1 000 lignes d'un coup, et ne le dit pas : « tout d'un coup » veut dire qu'au-delà, la fin
 # manque. Le plafond des dettes est passé de 9 à 36 le 25/12/2026, une seule fois, quand le contrôle a appris à voir les lectures
 # sans limite : ces listes existaient déjà.
-# plafond des dettes: 26
+# plafond des dettes: 25
 
 # À corriger : la liste grandit sans fin, ou se coupe sans le dire.
 lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
@@ -35,7 +35,6 @@ lib/core/capacites/notifications_supabase.dart | .limit(plafondAFaire) | dette |
 lib/core/gestion_eleves/conseils_supabase.dart | 'p_taille': taille | dette | Enseignants possibles pour un créneau : 20
 lib/core/tc_parcours/signalement_supabase.dart | rpc('mes_student_concerns') sans limite | dette | Signalements d'un enseignant : tous, depuis le début
 lib/core/tc_outils/assignations_supabase.dart | .from('learning_assignment') sans limite | dette | Travail d'une classe : tous les travaux, depuis le début
-lib/features/controleur/echanges_controleur_supabase.dart | rpc('controleur_lister_fils') sans limite | dette | Échanges du contrôleur : tous les messages de tous les fils
 lib/core/admin/service_comptes.dart | rpc('comptes_admin') sans limite | dette | Comptes (direction) : toutes les personnes d'un coup
 lib/core/admin/service_comptes.dart | rpc('comptes_admin_par_role') sans limite | dette | Comptes (direction) : toutes les personnes d'un coup
 lib/core/admin/service_groupes.dart | rpc('groupes_admin') sans limite | dette | Classes (direction) : toutes d'un coup, fermées comprises
