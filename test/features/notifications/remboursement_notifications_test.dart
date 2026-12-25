@@ -57,10 +57,12 @@ const Map<String, dynamic> _pourLaDirection = <String, dynamic>{
   'dans_delai': false,
 };
 
+/// [geste] : ce que le serveur dit attendre de la personne.
 NotificationTuteur _lire(
   Map<String, dynamic> params, {
   String evenement = 'remboursement_demande',
   String destination = Routes.adminFinancePaiements,
+  bool geste = false,
 }) => notificationDepuis(<String, dynamic>{
   'id': 'r1',
   'evenement': evenement,
@@ -68,6 +70,7 @@ NotificationTuteur _lire(
   'destination': destination,
   'cree_le': '2026-11-21T19:00:00Z',
   'lu_le': null,
+  'geste_requis': geste,
 }, titrePour: contenuNotificationPour);
 
 final String _chezLeTuteur = Routes.compteTuteurSousPage('paiements');
@@ -175,13 +178,36 @@ void main() {
       expect(n.destination, Routes.adminFinanceAValider);
     });
 
-    test("un avis d'avant, sans demande, ouvre toujours les paiements", () {
-      final NotificationTuteur n = _lire(const <String, dynamic>{
-        'remboursement_id': 'x',
-        'commande_id': 'y',
-      });
-      expect(n.titre, t.push1.evenements.remboursementDemande);
-      expect(n.destination, Routes.adminFinancePaiements);
+    // La direction vient de rembourser elle-meme : l'envoi suit seul.
+    test("un avis d'avant, sans demande, ouvre toujours les paiements, et "
+        'n attend aucun geste', () {
+      for (final String page in <String>[
+        Routes.adminFinancePaiements,
+        Routes.comptablePaiementsFamilles,
+      ]) {
+        final NotificationTuteur n = _lire(const <String, dynamic>{
+          'remboursement_id': 'x',
+          'commande_id': 'y',
+        }, destination: page);
+        expect(n.titre, t.push1.evenements.remboursementDemande);
+        expect(n.destination, page);
+        expect(LigneNotification.indicateurLigne(n), isNull);
+        expect(
+          LigneNotification.phraseSemantique(n),
+          isNot(contains(t.push1.gestes.traiterDemande)),
+        );
+      }
+    });
+
+    test('« Traiter la demande » attend que le serveur le dise', () {
+      expect(LigneNotification.indicateurLigne(_lire(_pourLaDirection)), null);
+      final NotificationTuteur n = _lire(_pourLaDirection, geste: true);
+      expect(LigneNotification.indicateurLigne(n), isNotNull);
+      expect(
+        LigneNotification.phraseSemantique(n),
+        contains(t.push1.gestes.traiterDemande),
+      );
+      expect(n.destination, Routes.adminFinanceAValider);
     });
 
     test('un envoi refuse par la banque garde sa page', () {

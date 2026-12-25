@@ -9,6 +9,8 @@
 //  3. Ce que l'academie offre se lit au journal en mots simples.
 //  4. La base d'avant : le journal reste comme avant.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/demandes_remboursement_supabase.dart';
@@ -330,8 +332,59 @@ void main() {
         expect(find.byKey(ClesRemboursement.phrase('341')), findsNothing);
         expect(find.text(t.remboursement.voirPaiement), findsNothing);
         expect(find.byKey(ClesRemboursement.relireSuivi), findsNothing);
+        // Rien n'est demande a sa place.
+        expect(serveur.recus('remboursement_demander'), isEmpty);
         expect(tester.takeException(), isNull);
       });
     }
+
+    // L'application ne sait pas encore quelle base lui repondra : la phrase est
+    // vraie dans les deux cas, et « Reessayer » relit.
+    for (final (String ou, String route, bool adulte)
+        in <(String, String, bool)>[
+          (
+            'mouvements d un eleve',
+            Routes.ficheEleveSousPage(eleveDuCompte, 'mouvements'),
+            false,
+          ),
+          ('l eleve adulte', Routes.eleveFinancesMouvements, true),
+        ]) {
+      testWidgets('$ou : une lecture coupee se dit, puis disparait', (
+        WidgetTester tester,
+      ) async {
+        final ServeurRemboursement serveur = ServeurRemboursement.compte(
+          'sortie',
+        )..echecDemandes = TimeoutException('sans reponse');
+        await ouvrirCompte(tester, serveur, route, adulte: adulte);
+        expect(find.text(t.remboursement.erreurSuivi), findsOneWidget);
+        expect(find.text(t.remboursement.voirPaiement), findsNothing);
+        serveur.fonctionsAbsentes = true;
+        await tester.ensureVisible(find.byKey(ClesRemboursement.relireSuivi));
+        await tester.tap(find.byKey(ClesRemboursement.relireSuivi));
+        await tester.pumpAndSettle();
+        expect(serveur.recus('mes_demandes_remboursement'), hasLength(2));
+        expect(find.byKey(ClesRemboursement.relireSuivi), findsNothing);
+        expect(find.text(t.remboursement.erreurSuivi), findsNothing);
+        expect(find.text(t.remboursement.voirPaiement), findsNothing);
+        expect(find.byKey(PhraseRemboursement.cle('341')), findsOneWidget);
+      });
+    }
+
+    test('la phrase d une lecture coupee ne parle pas de '
+        'remboursement', () async {
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      for (final (AppLocale langue, String mot) in <(AppLocale, String)>[
+        (AppLocale.fr, 'rembours'),
+        (AppLocale.ar, 'استرداد'),
+        (AppLocale.en, 'refund'),
+      ]) {
+        await LocaleSettings.setLocale(langue);
+        expect(
+          t.remboursement.erreurSuivi.toLowerCase(),
+          isNot(contains(mot)),
+          reason: langue.languageCode,
+        );
+      }
+    });
   });
 }

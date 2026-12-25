@@ -331,6 +331,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(t.remboursement.erreurSuivi), findsNothing);
     });
+
+    testWidgets('la meme coupure sur la base d avant : « Reessayer » relit, et '
+        'la page redevient celle d avant', (WidgetTester tester) async {
+      final ServeurRemboursement serveur = ServeurRemboursement()
+        ..echecDemandes = TimeoutException('sans reponse');
+      await ouvrirPaiements(tester, serveur);
+      expect(find.text(t.remboursement.erreurSuivi), findsOneWidget);
+      serveur.fonctionsAbsentes = true;
+      await toucher(tester, find.byKey(ClesRemboursement.relireSuivi));
+      await tester.pumpAndSettle();
+      expect(find.byType(SuiviIllisible), findsNothing);
+      await toucher(tester, _ligne());
+      await tester.pumpAndSettle();
+      expect(find.byKey(ClesRemboursement.bloc), findsNothing);
+      expect(serveur.recus('remboursement_demander'), isEmpty);
+    });
   });
 
   group('ce que le contrat prevoit se lit avant de demander', () {
