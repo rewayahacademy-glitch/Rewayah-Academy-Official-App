@@ -12963,7 +12963,6 @@ class _Traductions$dossiers$decision$ar extends Traductions$dossiers$decision$fr
 	@override String get verifierResultat => 'التحقق من النتيجة';
 	@override String get dejaTraite => 'عولج هذا الملف من قبل.';
 	@override String get conflit => 'عالج هذا الملف عضو آخر في الفريق.';
-	@override String nomComplet({required Object prenom, required Object nom}) => '⁨${prenom}⁩ ⁨${nom}⁩';
 }
 
 // Path: dossiers.accesKyc
@@ -16586,7 +16585,7 @@ class _Traductions$onboarding$accueil$ar extends Traductions$onboarding$accueil$
 
 	// Translations
 	@override String get dit => 'السلام عليكم، أنا براكسيس، مساعد الإدارة. بضعة أسئلة، في دقيقتين تقريبًا، لنحضّر قدومك.';
-	@override String get titre => 'أهلًا بك في أكاديمية رواية';
+	@override String get titre => 'أهلًا بك في أكاديمية الرواية';
 	@override String get sous => 'دروس القرآن مباشرة، في فصل صغير، مع المعلّم نفسه.';
 	@override String get commencer => 'لنبدأ';
 	@override String get dejaCompte => 'لديّ حساب';
@@ -19627,7 +19626,7 @@ class _Traductions$studio$bienvenue$ar extends Traductions$studio$bienvenue$fr {
 	// Translations
 	@override String titre({required Object prenom}) => 'مرحبًا ⁨${prenom}⁩';
 	@override String get sansNom => 'مرحبًا بك';
-	@override String get invite => 'إدارة أكاديمية رواية تعتمد عليك.';
+	@override String get invite => 'إدارة أكاديمية الرواية تعتمد عليك.';
 	@override String get mission => 'مهمتك';
 	@override String get pas => 'خطواتك الثلاث الأولى';
 	@override String get guide => 'قراءة الدليل';

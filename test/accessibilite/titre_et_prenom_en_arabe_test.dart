@@ -38,4 +38,31 @@ void main() {
       }
     });
   }
+
+  testWidgets('un nom latin dans une phrase, une tranche d age et un creneau '
+      'gardent leur ordre', (WidgetTester tester) async {
+    await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    // Le nom latin se lit de gauche a droite.
+    expect(
+      motsDeDroiteAGauche(
+        t.dossiers.refus.nomType(nom: 'Idris Alaoui', type: 'ملف'),
+        <String>['Alaoui', 'Idris', 'ملف'],
+      ),
+      <String>['Alaoui', 'Idris', 'ملف'],
+    );
+    final String jour = t.disponibilites.joursLongs.first;
+    for (final (String phrase, List<String> mots) in <(String, List<String>)>[
+      (
+        t.vitrine.publicDe(public: 'بنات', tranche: 'من 6 إلى 9 سنوات'),
+        <String>['بنات', 'من', 'سنوات'],
+      ),
+      (
+        t.ge.vitrine.file.jourHeure(jour: jour, heure: '17:50'),
+        <String>[jour, '17:50'],
+      ),
+    ]) {
+      expect(motsDeDroiteAGauche(phrase, mots), mots, reason: phrase);
+    }
+  });
 }
