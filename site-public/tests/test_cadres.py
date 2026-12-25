@@ -3,6 +3,7 @@
 Directeur, 24/12/2026, devant le premier ecran : « Les personnages abstraits ici ne sont pas adaptes. » Aucune page ne montre plus
 ni personnage ni objet dessine ; les photos des fondateurs restent. cadres.relire refuse tout ce qui n'est pas une fenetre, un
 appareil ou une carte ; ces controles relisent aussi les pages construites, dans les cinq langues."""
+import hashlib
 import json
 import os
 import re
@@ -147,6 +148,18 @@ class PagesEtImages(unittest.TestCase):
         for nom in attendus:
             with self.subTest(fichier=nom):
                 self.assertLess((SITE / "assets" / nom).stat().st_size, 60 * 1024)
+
+    def test_une_image_refaite_change_d_adresse(self) -> None:
+        # Un navigateur garde une image un jour, et peut la montrer encore une semaine : sous la meme adresse, un ecran refait restait l'ancien
+        # chez qui etait deja venu, et son film ne commencait plus sur la meme image.
+        vues = set()
+        for fichier, source in self.pages.items():
+            for nom, version in re.findall(r"/fr/assets/((?:app|scene)-[\w-]+\.webp)(?:\?v=(\w+))?", source):
+                vues.add(nom)
+                with self.subTest(page=str(fichier.relative_to(self.sortie)), image=nom):
+                    self.assertEqual(version, hashlib.sha256((self.sortie / "fr" / "assets" / nom).read_bytes()).hexdigest()[:10])
+        self.assertEqual({n for n in vues if n.startswith("app-")}, {f.name for f in (SITE / "assets").glob("app-*")})
+        self.assertTrue(any(n.startswith("scene-portrait-") for n in vues))
 
     def test_la_composition_du_telephone_remplace_celle_de_l_ordinateur_jamais_les_deux(self) -> None:
         doubles = {ident for ident, compositions in C.SCENES.items() if "tel" in compositions}

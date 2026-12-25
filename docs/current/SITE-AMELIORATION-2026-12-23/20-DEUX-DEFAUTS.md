@@ -54,7 +54,6 @@ Rien d'autre ne bouge : ni un texte, ni une place, ni l'ordinateur.
   pas.
 - Toute la suite du site, deux fois, avec et sans la vraie base : 357 essais réussis. Les deux nouveaux échouent sur le site d'aujourd'hui.
 
-## Une idée, sur ordre seulement
+## Ensuite
 
-`rewayahacademy.com/tarifs`, sans la langue, part vers l'application, qui n'a pas cette page et répond « page introuvable ». Une personne à qui l'on dit l'adresse à voix haute la tape ainsi. Le
-site pourrait la mener à sa page, dans la langue de son navigateur.
+`rewayahacademy.com/tarifs`, sans la langue, partait vers l'application, qui n'a pas cette page et répondait « page introuvable ». Sur l'ordre du pilote, elle mène à la page du site : fiche `21`.

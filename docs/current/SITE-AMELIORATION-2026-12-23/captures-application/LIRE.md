@@ -10,16 +10,18 @@ Yusuf, Ilyes, Idris), la classe An-Nour, les dates et les horaires sont des donn
 Le même cours est à 18:00, le lundi, le mercredi et le samedi, sur tous les écrans et dans les trois langues : une famille qui compare deux images lit
 la même heure.
 
+Les sourates s'écrivent comme dans l'application, langue par langue (`tc.coran.nomsSourates`, `assets/i18n/`) : « An-Nâs » en français, « An-Nas » en anglais.
+
 | Nom sur le site | Écran de l'application | Où sur le site |
 | :-- | :-- | :-- |
 | `accueil` | Accueil du parent, la salle de l'enfant est ouverte | Accueil, premier écran ; Familles, haut de page |
 | `profils` | Même écran, la rangée des profils | Accueil, « Toute la famille dans un seul compte » ; L'académie |
-| `travail` | Même écran, « Avant le prochain cours » | Accueil, même image ; L'académie |
+| `travail` | Même écran : la page où l'on reprend, le passage à revoir ensemble | Accueil, même image ; L'académie |
 | `bibliotheque` | La Bibliothèque de l'élève : le Coran et les livres de classe | Cours, « Ce que l'élève apprend » |
 | `rejoindre` | Accueil du parent sur un petit téléphone, défilé jusqu'au cours | Accueil, étape 3 ; Familles, « Un profil pour chaque élève » |
 | `compte-rendu` | Compte rendu d'une séance, le cadre seul | Accueil, « Vous savez où en est votre enfant » ; Familles ; L'académie |
 | `compte-rendu-page` | Compte rendu d'une séance, l'écran entier | Familles, haut de page |
-| `classe` | Classe annoncée au parent | Comment ça marche, étape 4 |
+| `classe` | L'accueil du parent quand la classe vient d'être annoncée, avant toute séance | Comment ça marche, étape 4 |
 | `salle` | La salle sur un ordinateur, vue par un élève, caméras éteintes | Accueil, « Une petite classe » ; image de partage |
 | `salle-telephone` | La même salle sur un téléphone | Accueil, même image, au téléphone |
 | `salle-parole` | La salle sur un ordinateur, l'enseignant donne la parole | Cours, « Apprendre avec un enseignant » |
@@ -30,8 +32,11 @@ la même heure.
 | `demande` | Le suivi d'une demande | Accueil, étape 2 |
 | `attente` | « Votre demande est en cours », l'écran avec son titre | Comment ça marche, étape 2 |
 | `pour-qui` | Une question de l'inscription | Comment ça marche, étape 1 |
-| `niveau` | Une question de l'inscription | Cours, « Enfants et adultes » |
+| `question-niveau` | Une question de l'inscription | Cours, « Enfants et adultes » |
 | `apprendre-enseigner` | La première question de l'application | Recrutement, « Votre candidature » |
+
+La page défile d'un rien avant la prise (`accueil`, `rejoindre`) : au-dessus du bouton « Rejoindre », aucune ligne n'est coupée. La classe annoncée se filme en arabe sur un téléphone de 402 points, où
+l'heure et le compte à rebours tiennent sur une ligne.
 
 Chaque écran existe en français (heure de Paris), en arabe (heure de Riyad) et en anglais (heure de Londres). L'application n'existe pas en
 espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention sous l'image le dit.
@@ -48,8 +53,9 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 4. Les films : `python3 monter.py /chemin/prises fr [écrans...]`, puis `ar` et `en`. Même découpe ; pose le doigt, ferme la boucle, écrit les deux formats, et dit l'écart avec l'image
    fixe : au-dessus de 3 en moyenne, ils ne montrent plus la même chose.
 5. **Regarder le film image par image**, dans les trois langues : un texte coupé, un écran vide pendant un passage, un bouton qui n'a rien à faire là ne se voient que comme cela.
+   Puis `python3 bords.py` : il nomme les films où du texte touche un bord. Le titre coupé de la question du niveau, en anglais, avait échappé à l'œil (25/12).
 6. Relire `site-public/content/images.json` (« captures ») : le texte de remplacement dit ce que l'image montre, dans les cinq langues.
-   Une image dont le cadre ou le sujet change prend un nouveau nom : le navigateur la garde un jour, et montrerait l'ancienne, rognée, à un visiteur de la veille.
+   Pas besoin de la renommer : son adresse suit son contenu (`adresse_image`, dans `build_site.py`), un visiteur de la veille voit la nouvelle.
 7. `python3 site-public/partage.py` si la salle a changé : elle est sur l'image envoyée avec un lien. Puis `python3 -m unittest test_films test_cadres` depuis `site-public/tests/`.
 
 **Savoir si un écran a changé, sans rien regarder** : la même application donne les mêmes images. Après les étapes 3 et 4, si `git status` ne montre que des `.webm`, rien n'a changé : les
@@ -70,10 +76,3 @@ Dans trois films, un fondu relie deux moments que la vie sépare : les jours ava
   « c'est le vrai écran, et il est le visage de l'académie » (pilote, 24/12).
 - **Un livre de classe en arabe ou en anglais** : les cinq livres n'existent qu'avec des explications en français. Il ne s'ouvre que dans le film français ; dans les deux autres
   langues, la Bibliothèque passe de la grille à la liste, puis revient.
-
-## Deux défauts de l'application vus en faisant ces images
-
-- **« Où en est Adam aujourd'hui ? »** se lit « Where is Adam today? » en anglais et « أين آدم اليوم؟ » en arabe : « où se trouve Adam ». Vu par la relecture du 24/12, pour la session de
-  l'application. Le jour où elle le corrige, refaire l'écran `niveau` en arabe et en anglais.
-- **Le rond vide.** Dans la salle, en arabe, le rond d'un enseignant qui a un titre (« سيد إبراهيم ») est vide : le texte arabe `salle.seance.enseignantTitre` entoure chaque mot
-  de signes invisibles, et l'application prend le premier signe pour l'initiale. Sur nos images arabes, l'enseignant n'a donc pas de titre dans la salle.

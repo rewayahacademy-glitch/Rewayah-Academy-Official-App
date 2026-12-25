@@ -190,7 +190,7 @@ class VignetteVideo extends StatelessWidget {
               )) ??
         CadreVisage(
           nom: avecNom ? nomMontre : '',
-          prenom: nomMontre,
+          prenom: nom ?? vue.prenomEnseignant,
           image: qui == null ? null : portee?.video?.call(qui),
           // La photo par l'id de la personne montree.
           personneId: qui,

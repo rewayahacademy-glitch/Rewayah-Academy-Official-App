@@ -62,7 +62,7 @@ class CapsuleSeance extends StatelessWidget {
       dimension: AppTouchTarget.standard,
       child: Center(
         child: AvatarNom.vertical(
-          prenom: vue.nomEnseignant,
+          prenom: vue.prenomEnseignant,
           personneId: vue.idEnseignant,
           afficherNom: false,
           diametre: AppAvatar.petit,
@@ -228,7 +228,8 @@ class _SectionContexteState extends State<SectionContexte> {
             children: <Widget>[
               // L'enseignant, a taille normale.
               AvatarNom.enLigne(
-                prenom: vue.nomEnseignant,
+                prenom: vue.prenomEnseignant,
+                nom: vue.nomEnseignant,
                 personneId: vue.idEnseignant,
                 styleNom: palette.inkStrong.applyTo(
                   textes.titleSmall ?? const TextStyle(),

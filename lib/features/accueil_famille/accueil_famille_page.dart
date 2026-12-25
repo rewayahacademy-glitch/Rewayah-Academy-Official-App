@@ -23,6 +23,7 @@ import '../../core/domain/enums.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/gestion_eleves/classes_attente_foyer.dart';
 import '../../core/i18n/elision.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/magasin/version_magasin.dart';
 import '../../core/mouvement/bascule_etat.dart';
@@ -32,6 +33,7 @@ import '../../core/offres/port_suivi_demandes.dart'
 import '../../core/offres/service_offres.dart'
     show parcoursFoyerProvider, reglesAcademieProvider;
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
 import '../../core/router/routes.dart';
@@ -39,6 +41,7 @@ import '../../core/salle_attente/ligne_enseignant_en_classe.dart'
     show enseignantLuEnClasse;
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
+import '../../core/suivi/ma_progression.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart' show EnseignantVM;
 import '../../core/tc_horloge/avertissement_fuseau.dart';
@@ -62,6 +65,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/selecteur_profils.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
 import '../acces_finance/acces_finance.dart'
     show
         AvecEcrireAcademie,
@@ -70,6 +74,9 @@ import '../acces_finance/acces_finance.dart'
         accesEleveProvider,
         ouvertureSeances;
 import '../acces_finance/carte_acces_finance.dart';
+import '../cartes_eleve/carte_chemin.dart';
+import '../cartes_eleve/carte_rendez_vous.dart';
+import '../cartes_eleve/ouvrir_coran.dart';
 import '../classe_tuteur/rejoindre_avec_eleve.dart';
 import '../foyer/foyer_second_adulte.dart';
 import '../foyer/invitation_conjoint.dart' show invitationRecueProvider;
@@ -831,11 +838,52 @@ class _CorpsAccueilA extends ConsumerWidget {
         compact &&
         MediaQuery.sizeOf(context).height >= AppGabarit.hauteurMinEpingle;
 
-    // La photo vient de `photoPersonneProvider`, jamais de la cle copiee dans
-    // le profil ; posee ailleurs, elle apparait ici sans recharger.
+    final MaProgression? progression = ref
+        .watch(maProgressionProvider(eleveId))
+        .value;
+    final SlotAction? aRevoir = premierTravail(travail?.value);
+    void ouvrirCoran(int page) => ouvrirCoranALaPage(context, ref, page);
+    void ouvrirSeance(String seanceId) => unawaited(
+      routeur.push<void>(
+        Uri(
+          path: Routes.seancePour(seanceId),
+          queryParameters: <String, String>{'eleve': eleveId},
+        ).toString(),
+      ),
+    );
+    // Ce que l'enseignant a dit de l'enfant a la derniere seance ; sans son
+    // point de fin de seance, la carte « Derniere seance » reste.
+    final AsyncValue<HistoriqueSeances?> historique = ref.watch(
+      historiqueSeancesProvider(eleveId),
+    );
+    final LigneRendezVous? derniereFois = _derniereFois(
+      historique.value,
+      prenom: profil.prenom,
+      onVoir: ouvrirSeance,
+    );
+    final LigneRendezVous? reprise = ligneReprise(
+      progression,
+      onPage: ouvrirCoran,
+    );
+    // « Reviser » ouvre le travail donne, la ou il s'ouvre dans la classe.
+    final VoidCallback? ouvrirTravail = groupeId == null
+        ? null
+        : () => unawaited(
+            routeur.push<void>(
+              Uri(
+                path: Routes.classeSousPage(groupeId, 'travail'),
+                queryParameters: <String, String>{'eleve': eleveId},
+              ).toString(),
+            ),
+          );
+    void voirHistorique() => routeur.go(
+      Uri(
+        path: Routes.tuteurSuivi,
+        queryParameters: <String, String>{'eleve': eleveId},
+      ).toString(),
+    );
     final Widget carte = CarteClasseSeance(
       profil: profil,
-      urlPhotoEleve: ref.watch(photoPersonneProvider(profil.eleveId)).value,
       classe: classe,
       seance: seanceAffichee,
       maintenantServeurUtc: maintenantServeurUtc,
@@ -843,6 +891,13 @@ class _CorpsAccueilA extends ConsumerWidget {
       // dit plus « non confirmée » sous un bouton qui ouvre.
       horlogeClasse: horlogeClasse,
       compact: compact,
+      lignes: <LigneRendezVous>[
+        ?derniereFois,
+        ?reprise,
+        if (aRevoir != null)
+          ligneTravail(aRevoir, ensemble: true, onReviser: ouvrirTravail),
+      ],
+      onVoirHistorique: derniereFois == null ? null : voirHistorique,
       onVoirClasse: (String id) => unawaited(
         routeur.push<void>(Routes.classePour(id, eleveId: eleveId)),
       ),
@@ -893,38 +948,26 @@ class _CorpsAccueilA extends ConsumerWidget {
         ? lienAutreAppareil
         : null;
 
+    // Le premier travail est dans la carte du rendez-vous ; les autres restent
+    // ici. Quand il n'y en a pas d'autre, la section disparait.
+    final bool autresTravaux =
+        aRevoir == null || (travail?.value?.length ?? 0) > 1;
     final Widget preparation = ListePreparation(
-      travail: travail,
-      onVoirTout: groupeId == null
-          ? null
-          : () => unawaited(
-              routeur.push<void>(
-                Uri(
-                  path: Routes.classeSousPage(groupeId, 'travail'),
-                  queryParameters: <String, String>{'eleve': eleveId},
-                ).toString(),
-              ),
-            ),
+      travail: aRevoir == null
+          ? travail
+          : AsyncValue<List<SlotAction>?>.data(<SlotAction>[
+              for (final SlotAction a in travail!.value!)
+                if (a != aRevoir) a,
+            ]),
+      onVoirTout: ouvrirTravail,
     );
 
     final Widget derniereSeance = LigneDerniereSeance(
       derniere: derniere,
       presence: presence,
       maintenantServeurUtc: maintenantServeurUtc,
-      onVoirHistorique: () => routeur.go(
-        Uri(
-          path: Routes.tuteurSuivi,
-          queryParameters: <String, String>{'eleve': eleveId},
-        ).toString(),
-      ),
-      onDetails: (String seanceId) => unawaited(
-        routeur.push<void>(
-          Uri(
-            path: Routes.seancePour(seanceId),
-            queryParameters: <String, String>{'eleve': eleveId},
-          ).toString(),
-        ),
-      ),
+      onVoirHistorique: voirHistorique,
+      onDetails: ouvrirSeance,
       onReessayer: () => ref.invalidate(derniereSeanceProvider(eleveId)),
     );
 
@@ -976,7 +1019,18 @@ class _CorpsAccueilA extends ConsumerWidget {
           lumiereAction,
           Ecart.vLg,
         ],
-        carte,
+        // La lumiere d'une section que la carte remplace passe a la carte : «
+        // À préparer », puis « Cahier à lire ».
+        LumiereAutour(
+          nature:
+              (autresTravaux
+                  ? null
+                  : lumierePourFamille(signaux, MotifFamille.preparer)) ??
+              (derniereFois == null
+                  ? null
+                  : lumierePourFamille(signaux, MotifFamille.cahier)),
+          child: carte,
+        ),
         // Une seance que personne n'a donnee, et sa nouvelle date, sous la
         // carte de la seance ; rien sinon.
         BlocSeancesReporteesFamille(eleveId: eleveId),
@@ -1004,12 +1058,21 @@ class _CorpsAccueilA extends ConsumerWidget {
     final Widget colonnePreparation = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[pile, cartePreparation],
+      children: <Widget>[pile, if (autresTravaux) cartePreparation],
     );
-    final Widget colonneDerniere = LumiereAutour(
-      nature: lumierePourFamille(signaux, MotifFamille.cahier),
-      child: AppCard(marge: marge, child: derniereSeance),
-    );
+    final bool avecChemin = cheminAMontrer(progression);
+    Widget chemin({required bool grille}) =>
+        CarteChemin(eleveId: eleveId, prenom: profil.prenom, grille: grille);
+    final Widget? colonneDerniere =
+        derniereFois != null ||
+            (historique.isLoading &&
+                !historique.hasValue &&
+                !historique.hasError)
+        ? null
+        : LumiereAutour(
+            nature: lumierePourFamille(signaux, MotifFamille.cahier),
+            child: AppCard(marge: marge, child: derniereSeance),
+          );
     lienInstaller = bandeau == null;
     return contenuProfil(selecteurAvec(horlogeClasse), <Widget>[
       Ecart.vXl,
@@ -1028,10 +1091,13 @@ class _CorpsAccueilA extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 colonneSeance,
+                if (avecChemin) ...<Widget>[Ecart.vXl, chemin(grille: false)],
                 Ecart.vXl,
                 colonnePreparation,
-                Ecart.vXl,
-                colonneDerniere,
+                if (colonneDerniere != null) ...<Widget>[
+                  Ecart.vXl,
+                  colonneDerniere,
+                ],
                 if (finances != null) ...<Widget>[Ecart.vXl, finances],
                 // Le bouton epingle couvre le bas de la page : la fin du
                 // contenu se lit au-dessus de lui (E06).
@@ -1050,21 +1116,39 @@ class _CorpsAccueilA extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(flex: 3, child: colonneSeance),
                   const SizedBox(width: GrilleBento.ecart),
-                  Expanded(flex: 2, child: colonnePreparation),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (avecChemin) ...<Widget>[
+                          chemin(grille: true),
+                          Ecart.vXl,
+                        ],
+                        colonnePreparation,
+                      ],
+                    ),
+                  ),
                 ],
               ),
-              Ecart.vXl,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(flex: 3, child: colonneDerniere),
-                  const SizedBox(width: GrilleBento.ecart),
-                  if (finances == null)
-                    const Spacer(flex: 2)
-                  else
-                    Expanded(flex: 2, child: finances),
-                ],
-              ),
+              if (colonneDerniere != null || finances != null) ...<Widget>[
+                Ecart.vXl,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (colonneDerniere != null)
+                      Expanded(flex: 3, child: colonneDerniere)
+                    else
+                      Expanded(flex: 3, child: finances!),
+                    const SizedBox(width: GrilleBento.ecart),
+                    if (finances == null || colonneDerniere == null)
+                      const Spacer(flex: 2)
+                    else
+                      Expanded(flex: 2, child: finances),
+                  ],
+                ),
+              ],
             ],
           );
         },
@@ -1131,6 +1215,42 @@ class _CorpsAccueilA extends ConsumerWidget {
       annulee: affichage.etatPastille == EtatPastilleSeance.annulee,
     );
   }
+}
+
+/// « La dernière fois, lundi · Yasmine a suivi », d'apres le point de fin de
+/// seance ; nulle sans point, ou pour une seance manquee.
+LigneRendezVous? _derniereFois(
+  HistoriqueSeances? historique, {
+  required String prenom,
+  required ValueChanged<String> onVoir,
+}) {
+  final SeancePassee? s = historique?.seances.firstOrNull;
+  final ReponsePoint? reponse = s?.reponse;
+  if (s == null || reponse == null) return null;
+  final c = t.cartesEleve;
+  final bool aRenforcer = reponse == ReponsePoint.aRenforcer;
+  final DateTime le = chezMoi(s.debut);
+  final String jour = DateTime.now().difference(s.debut).inDays < 6
+      ? t.disponibilites.joursLongs[le.weekday - 1]
+      : t.historiqueSeances.date(
+          jour: t.disponibilites.joursLongs[le.weekday - 1],
+          numero: '${le.day}',
+          mois: t.commun.dates.mois[le.month - 1],
+        );
+  return LigneRendezVous(
+    cle: 'derniere-fois',
+    titre: c.derniereFois(jour: jour),
+    valeur: aRenforcer ? c.revoirVu : c.aSuivi(prenom: isolerSens(prenom)),
+    pastille: aRenforcer
+        ? StatusPill(
+            libelle: t.pointSeance.aRenforcer,
+            ton: TonEtat.avertissement,
+          )
+        : null,
+    lien: c.voir,
+    libelleLecteur: c.voirLecteur,
+    onLien: () => onVoir(s.seanceId),
+  );
 }
 
 /// Le cours du moment d'une Classe, tire de son horloge ([horloge], lue sur le
