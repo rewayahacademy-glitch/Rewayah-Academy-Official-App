@@ -131,3 +131,33 @@ Fait à retenir : aucun dossier d'enseignant ne déclare l'espagnol ; le film en
 À lancer quand le premier jeu et la quatrième partie sont en ligne : un agent à l'effort le plus haut (demandé par le directeur). Ordre : les jeux, les livres, puis le reste. Trois dessins distincts (téléphone, tablette debout et couchée, ordinateur 1280 et 1440), jamais une colonne de téléphone étirée ; inventaire et images avant le code ; rien ne se déplace sur téléphone.
 
 Autres faits de la nuit : aucun jeu n'existe encore dans l'application (seulement en maquette) ; le premier passe en tête du chantier des livres et le film des parents ne sort pas avant lui. Le formulaire des candidats ne propose pas l'espagnol : à ajouter, et demander leur langue à ceux qui ont coché « autre ».
+
+## 25/12/2026, matin : relève du pilote (8 h 20 à 9 h 30 UTC)
+
+Nouveau pilote, sur ordre du directeur. L'ancien a arrêté sa ronde ; un seul pilote fusionne et installe.
+
+Constaté :
+- La page « Toutes vos demandes » n'affichait aucune ligne (une virgule manquante dans ses données). Réparée ; l'essayer dans un navigateur après chaque mise à jour, une page peut être en place et vide.
+- Un contrôle GitHub peut se figer à « checkout » sans limite de temps (32 minutes sur #1159). La poussée suivante l'annule : en profiter pour joindre une correction déjà prévue.
+
+Décisions, et comment revenir en arrière :
+| Heure | Décision | Fondée sur | Retour |
+| :-- | :-- | :-- | :-- |
+| 8 h 26 | #1140 : fusionner, puis installer aussitôt ses deux migrations (la passation disait l'inverse) | checklist de `supabase/CLAUDE.md`, point 1 | — |
+| 8 h 27 | Un prix spécial sous 0,50 $ est refusé, l'accès offert est proposé ; les prix déjà accordés ne bougent pas | aucune carte ne peut payer moins ; règle 8 | petite PR à part |
+| 8 h 31 | WhatsApp reste sur Contact seulement ; les sourates des articles anglais s'écrivent comme dans l'application | crainte des messages indésirables ; une seule écriture (24/12) | #1160 |
+| 8 h 48 | Trois nouvelles pages du site acceptées (adultes débutants, durée, poular), textes lus d'abord ; la page pour femmes attend une enseignante active | vérité d'abord | aucune construite |
+| 8 h 56 | Le site ne dit plus que des enseignantes donnent cours ; « des enseignants et des enseignantes » reste | vérifié en base ; demande du 30/11 | #1160 |
+| 9 h 05 | Vidéos où la voix dirait une traduction de verset ou le nom d'Allah : la voix se tait, le texte reste ; une seule préparée d'abord | interdit du directeur | rien de programmé |
+
+Relectures indépendantes du matin (aucune fusion avant correction) :
+- #1161 (tablette, lot 5) : aucun majeur ; le champ en saisie ne doit pas passer sous le clavier quand un bandeau arrive.
+- #1163 (paiement à vérifier) : à corriger. Coupure sans rappel après une clôture ; paiement contesté à la banque ignoré ; commande d'essai qui bloque une vraie famille.
+- #1158 (visages, téléphone couché) : à corriger. Vidéos recréées et page fausse quand couché et debout ne découpent pas la grille pareil.
+- #1140 (« Reprendre ») : migrations bonnes ; à corriger dans l'application (un échec du réseau efface une page lue ailleurs ; le Coran ne dit pas pour qui on lit).
+
+Posées au directeur à 9 h 20, sans réponse à cette heure : prix spécial et premier mois incomplet ; ancienne dette pendant une exonération ; prix spécial en cours individuel ; une phrase de l'article « Apprendre seul ».
+
+À ne pas oublier : #1089 (enseignants oubliés pour les familles de France) est à refaire sur la vitrine d'aujourd'hui, avec un numéro de migration libre ; la garantie de demande d'un paiement compté à la main, après les remboursements côté serveur.
+
+Leçon des migrations : des fonctions de production n'ont pas les commentaires du dépôt. Comparer les empreintes sur le code sans commentaires ni espaces, et vérifier que chaque ancre est trouvée une seule fois, avant la fusion.
