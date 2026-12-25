@@ -36,9 +36,10 @@ class EnvoiCahier {
     required this.seanceId,
     required this.correction,
     required this.reponses,
+    required this.le,
     this.note,
     this.page,
-    this.incertain = false,
+    this.avant = const <String>[],
     this.passages = const <String, List<PassageCahier>>{},
     this.remarques = const <String, Set<RemarquePoint>>{},
     this.ajoutes = const <String>{},
@@ -71,10 +72,16 @@ class EnvoiCahier {
   /// La page d'arret.
   final int? page;
 
-  /// Un envoi d'avant, de cet appareil, est peut-etre arrive sans que sa
-  /// reponse revienne : le serveur dit alors « deja envoye » a bon droit, et
-  /// celui-ci le corrige.
-  final bool incertain;
+  /// Quand la personne l'a confirme.
+  final DateTime le;
+
+  /// Les envois que celui-ci remplace et dont la reponse n'est jamais revenue.
+  /// « Deja envoye » : si le serveur en reconnait un, il est d'ici, et celui-ci
+  /// le corrige.
+  final List<String> avant;
+
+  /// Confirme il y a trop longtemps pour partir sans la personne.
+  bool get ancien => DateTime.now().difference(le) > AppDelais.departSeulMax;
 
   /// Relit un envoi du coffre, ou `null`.
   static EnvoiCahier? depuisJson(String seanceId, Object? json) {
@@ -84,7 +91,12 @@ class EnvoiCahier {
       id: json['id'] as String,
       seanceId: seanceId,
       correction: json['correction'] == true,
-      incertain: json['incertain'] == true,
+      // Sans date, il ne part pas seul.
+      le: DateTime.tryParse('${json['le']}') ?? DateTime.utc(2000),
+      avant: <String>[
+        if (json['avant'] case final List<Object?> ids)
+          for (final Object? a in ids) '$a',
+      ],
       reponses: <String, ReponsePoint>{
         if (reponses is Map)
           for (final MapEntry<Object?, Object?> e in reponses.entries)
@@ -105,7 +117,8 @@ class EnvoiCahier {
   Map<String, Object?> versJson() => <String, Object?>{
     'id': id,
     'correction': correction,
-    if (incertain) 'incertain': true,
+    'le': le.toUtc().toIso8601String(),
+    if (avant.isNotEmpty) 'avant': avant,
     'reponses': <String, String>{
       for (final MapEntry<String, ReponsePoint> e in reponses.entries)
         e.key: e.value.code,
@@ -144,63 +157,89 @@ class EnvoiRecu extends SortEnvoi {
   final PointSeance? point;
 }
 
-/// Garde sur l'appareil, il partira seul.
+/// Pas encore recu : il partira seul.
 class EnvoiGarde extends SortEnvoi {
   /// Cree le sort.
-  const EnvoiGarde();
+  const EnvoiGarde({this.surAppareil = true});
+
+  /// Faux : l'appareil n'a pas pu l'ecrire. Il part encore seul, mais
+  /// seulement tant que l'application reste ouverte.
+  final bool surAppareil;
 }
 
-/// La file : au plus un envoi par seance, le plus recent.
+/// La file : au plus un envoi par seance, le plus recent. Rien ne part, rien ne
+/// se note au nom d'une personne qui n'est plus celle qui l'a confirme.
 class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
   @override
   Map<String, EnvoiCahier> build() {
     final String? profil = ref.watch(
       sessionProvider.select((SessionState s) => s.profileId),
     );
+    _profil = profil;
     _enCours.clear();
+    _finis.clear();
     final RayonGarde? rayon = _rayon = profil == null
         ? null
         : RayonGarde(
             ref.watch(coffreCahiersProvider),
             profil,
             RayonCahier.envois,
+            surEcriture: ref.read(pasGardesProvider.notifier).noter,
           );
-    pret = rayon == null ? Future<void>.value() : _reprendre(rayon);
+    pret = _relire(rayon);
     return const <String, EnvoiCahier>{};
   }
 
+  String? _profil;
+
+  /// Le rayon de la personne connectee : il change avec elle.
   RayonGarde? _rayon;
+
+  /// Les envois recus, refuses ou remplaces : une lecture tardive du coffre ne
+  /// les ramene pas.
+  final Set<String> _finis = <String>{};
 
   /// Combien de cahiers attendent encore.
   int get enAttente => state.length;
 
-  /// La file gardee sur l'appareil est relue.
+  /// La file gardee sur l'appareil est relue, ou le coffre se tait.
   late Future<void> pret;
 
   /// Un seul essai a la fois par seance.
   final Map<String, Future<SortEnvoi>> _enCours = <String, Future<SortEnvoi>>{};
 
+  /// La personne qui a confirme est encore celle qui est connectee. La session
+  /// se lit elle-meme : ce controleur peut ne pas etre encore reconstruit.
+  bool _encore(RayonGarde? rayon) =>
+      ref.mounted &&
+      identical(rayon, _rayon) &&
+      ref.read(sessionProvider).profileId == _profil;
+
+  Future<void> _relire(RayonGarde? rayon) => rayon == null
+      ? Future<void>.value()
+      : _reprendre(rayon).timeout(AppDelais.coffreAppareil, onTimeout: () {});
+
+  /// Reprend ce que le coffre garde et que cette memoire ignore : un autre
+  /// onglet a pu y poser un cahier.
+  Future<void> relire() => _relire(_rayon);
+
   Future<void> _reprendre(RayonGarde rayon) async {
     final Map<String, Object?> lu = await rayon.lire();
-    if (!ref.mounted || !identical(rayon, _rayon) || lu.isEmpty) return;
-    state = <String, EnvoiCahier>{
-      for (final MapEntry<String, Object?> e in lu.entries)
-        e.key: ?EnvoiCahier.depuisJson(e.key, e.value),
-      ...state,
-    };
+    if (!_encore(rayon)) return;
+    final Map<String, EnvoiCahier> neufs = <String, EnvoiCahier>{};
+    for (final MapEntry<String, Object?> e in lu.entries) {
+      final EnvoiCahier? envoi = EnvoiCahier.depuisJson(e.key, e.value);
+      if (envoi == null || _finis.contains(envoi.id)) continue;
+      final EnvoiCahier? ici = state[e.key];
+      if (ici == null || envoi.le.isAfter(ici.le)) neufs[e.key] = envoi;
+    }
+    if (neufs.isNotEmpty) {
+      state = <String, EnvoiCahier>{...state, ...neufs};
+    }
   }
 
-  Future<void> _poser(Map<String, EnvoiCahier> suite) async {
-    final RayonGarde? rayon = _rayon;
-    state = suite;
-    if (rayon == null) return;
-    await rayon.ecrire(<String, Object?>{
-      for (final MapEntry<String, EnvoiCahier> e in suite.entries)
-        e.key: e.value.versJson(),
-    });
-  }
-
-  /// Confirme le cahier de [seanceId] : il est garde, puis part. Leve
+  /// Confirme le cahier de [seanceId] : il part, et s'ecrit sur l'appareil en
+  /// meme temps ; un coffre muet ne retarde jamais l'envoi. Leve
   /// [EchecPointSeance] quand le serveur le refuse ; il quitte alors la file.
   Future<SortEnvoi> confirmer(
     String seanceId, {
@@ -214,67 +253,141 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
         const <String, Set<RemarquePoint>>{},
     Set<String> ajoutes = const <String>{},
   }) async {
+    final RayonGarde? rayon = _rayon;
     await pret;
-    // Un essai precedent encore en vol se termine d'abord.
+    // Lu avant l'attente : un essai en vol qui arrive quitte la file.
+    final EnvoiCahier? avant = state[seanceId];
+    SortEnvoi? sortAvant;
     try {
-      await _enCours[seanceId];
+      sortAvant = await _enCours[seanceId];
     } on EchecPointSeance {
       // Il a dit son refus a qui l'attendait.
     }
-    final EnvoiCahier? avant = state[seanceId];
+    if (!_encore(rayon)) throw const EchecPointSeance(RefusPoint.reseau);
+    // Celui d'avant est arrive pendant l'attente : celui-ci le corrige.
+    final bool arrive = sortAvant is EnvoiRecu;
     final EnvoiCahier envoi = EnvoiCahier(
       id: const Uuid().v4(),
       seanceId: seanceId,
-      correction: correction,
+      correction: correction || arrive,
       reponses: Map<String, ReponsePoint>.of(reponses),
+      le: DateTime.now(),
       note: note,
       page: page,
       passages: passages,
       remarques: remarques,
       ajoutes: ajoutes,
-      incertain: avant != null,
+      avant: <String>[
+        if (avant != null && !arrive) ...<String>[...avant.avant, avant.id],
+      ],
     );
-    await _poser(<String, EnvoiCahier>{...state, seanceId: envoi});
-    return _essayer(envoi);
+    if (avant != null) _finis.add(avant.id);
+    state = <String, EnvoiCahier>{...state, seanceId: envoi};
+    final Future<bool> ecrit =
+        rayon?.ecrire(seanceId, envoi.versJson()) ?? Future<bool>.value(false);
+    final BrouillonsPoint brouillons = ref.read(
+      brouillonsPointProvider.notifier,
+    );
+    final SortEnvoi sort;
+    try {
+      sort = await _essayer(envoi);
+    } on EchecPointSeance catch (e) {
+      // Un autre envoi fait foi : ce qui est la-bas se corrige.
+      if (e.refus == RefusPoint.dejaEnvoye && _encore(rayon)) {
+        unawaited(brouillons.effacer(seanceId));
+      }
+      rethrow;
+    }
+    if (sort is EnvoiGarde && !await ecrit) {
+      return const EnvoiGarde(surAppareil: false);
+    }
+    if (_encore(rayon)) {
+      brouillons.reprisPar(
+        seanceId,
+        envoi.versBrouillon(),
+        recu: sort is EnvoiRecu,
+      );
+    }
+    return sort;
   }
 
-  Future<SortEnvoi> _essayer(EnvoiCahier envoi) =>
-      _enCours[envoi.seanceId] ??= _envoyer(envoi).whenComplete(() {
-        // Rien a rendre : `remove` rendrait cet essai, qui s'attendrait
-        // lui-meme.
-        _enCours.remove(envoi.seanceId);
-      });
+  Future<SortEnvoi> _essayer(EnvoiCahier envoi, {bool seul = false}) {
+    final Future<SortEnvoi>? enVol = _enCours[envoi.seanceId];
+    if (enVol != null) return enVol;
+    late final Future<SortEnvoi> essai;
+    // Un corps sans valeur : rendre `remove` rendrait cet essai, qui
+    // s'attendrait lui-meme.
+    return _enCours[envoi.seanceId] = essai = _envoyer(envoi, seul: seul)
+        .whenComplete(() {
+          if (identical(_enCours[envoi.seanceId], essai)) {
+            _enCours.remove(envoi.seanceId);
+          }
+        });
+  }
 
-  Future<SortEnvoi> _envoyer(EnvoiCahier envoi) async {
+  Future<SortEnvoi> _envoyer(EnvoiCahier envoi, {required bool seul}) async {
+    final RayonGarde? rayon = _rayon;
     final PortPointSeance? port = ref.read(portPointSeanceProvider);
     if (port == null) return const EnvoiGarde();
-    Future<PointSeance?> essai({required bool correction}) => port
-        .envoyer(
-          envoi.seanceId,
-          envoi.reponses,
-          note: envoi.note,
-          pageArret: envoi.page,
-          envoiId: envoi.id,
-          correction: correction,
-          passages: envoi.passages,
-          remarques: envoi.remarques,
-        )
-        .timeout(AppDelais.envoiMax);
+    Future<PointSeance?> essai(String id, {required bool correction}) {
+      // Le compte a change entre deux essais : rien ne part sous l'autre.
+      if (!_encore(rayon)) throw const EchecPointSeance(RefusPoint.reseau);
+      return port
+          .envoyer(
+            envoi.seanceId,
+            envoi.reponses,
+            note: envoi.note,
+            pageArret: envoi.page,
+            envoiId: id,
+            correction: correction,
+            passages: envoi.passages,
+            remarques: envoi.remarques,
+          )
+          .timeout(AppDelais.envoiMax);
+    }
+
     try {
       PointSeance? recu;
       try {
-        recu = await essai(correction: envoi.correction);
+        recu = await essai(envoi.id, correction: envoi.correction);
       } on EchecPointSeance catch (e) {
-        if (e.refus != RefusPoint.dejaEnvoye || !envoi.incertain) rethrow;
-        recu = await essai(correction: true);
+        if (e.refus != RefusPoint.dejaEnvoye ||
+            !await _unDAvantEstArrive(envoi, essai)) {
+          rethrow;
+        }
+        recu = await essai(envoi.id, correction: true);
+      }
+      if (!_encore(rayon)) {
+        // Recu pour la personne d'avant : seul son rayon l'oublie.
+        unawaited(rayon?.ecrire(envoi.seanceId, null));
+        return EnvoiRecu(recu);
       }
       // La page gardee pour le hors ligne dirait encore « a envoyer ».
-      await ref.read(lecturesCahierProvider).retenir(envoi.seanceId, null);
-      await _retirer(envoi);
+      unawaited(ref.read(lecturesCahierProvider).retenir(envoi.seanceId, null));
+      if (seul) {
+        ref
+            .read(brouillonsPointProvider.notifier)
+            .reprisPar(envoi.seanceId, envoi.versBrouillon(), recu: true);
+      }
+      _retirer(rayon, envoi);
       return EnvoiRecu(recu);
     } on EchecPointSeance catch (e) {
       if (e.refus == RefusPoint.reseau) return const EnvoiGarde();
-      await _retirer(envoi);
+      if (!_encore(rayon)) return const EnvoiGarde();
+      bool rendu = true;
+      // Parti sans elle et refuse : les gestes reviennent a la personne avant
+      // que l'envoi s'efface. Ce qu'elle a repris depuis l'emporte.
+      if (seul && e.refus != RefusPoint.dejaEnvoye) {
+        rendu = await ref
+            .read(brouillonsPointProvider.notifier)
+            .garder(
+              envoi.seanceId,
+              ref.read(brouillonsPointProvider)[envoi.seanceId] ??
+                  envoi.versBrouillon(),
+            );
+        if (!_encore(rayon)) return const EnvoiGarde();
+      }
+      _retirer(rayon, envoi, coffre: rendu);
       rethrow;
     } on Object catch (erreur) {
       journalDev('cahier garde, envoi rate : ${erreur.runtimeType}');
@@ -282,34 +395,62 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
     }
   }
 
-  Future<void> _retirer(EnvoiCahier envoi) async {
-    if (!ref.mounted || state[envoi.seanceId]?.id != envoi.id) return;
-    await _poser(<String, EnvoiCahier>{...state}..remove(envoi.seanceId));
+  /// Le serveur reconnait un envoi que [envoi] remplace : le meme identifiant
+  /// rejoue ne s'ecrit pas deux fois, il se confirme.
+  Future<bool> _unDAvantEstArrive(
+    EnvoiCahier envoi,
+    Future<PointSeance?> Function(String id, {required bool correction}) essai,
+  ) async {
+    for (final String id in envoi.avant.reversed) {
+      try {
+        await essai(id, correction: false);
+        return true;
+      } on EchecPointSeance catch (e) {
+        if (e.refus != RefusPoint.dejaEnvoye) rethrow;
+      }
+    }
+    return false;
   }
 
-  /// Un essai pour chaque cahier garde. Rend ce qui est parti et ce que le
-  /// serveur a refuse ; un refus rend les gestes a l'enseignant (brouillon).
+  void _retirer(RayonGarde? rayon, EnvoiCahier envoi, {bool coffre = true}) {
+    _finis.add(envoi.id);
+    if (state[envoi.seanceId]?.id != envoi.id) return;
+    state = <String, EnvoiCahier>{...state}..remove(envoi.seanceId);
+    if (coffre) unawaited(rayon?.ecrire(envoi.seanceId, null));
+  }
+
+  /// Un essai pour chaque cahier garde, sauf les [EnvoiCahier.ancien]s, que la
+  /// personne envoie elle-meme. Rend ce qui est parti et ce que le serveur a
+  /// refuse ; s'arrete si le compte change.
   Future<({List<String> partis, List<(String, RefusPoint)> refuses})>
   reessayer() async {
-    await pret;
+    final RayonGarde? rayon = _rayon;
+    await _relire(rayon);
     final List<String> partis = <String>[];
     final List<(String, RefusPoint)> refuses = <(String, RefusPoint)>[];
-    for (final EnvoiCahier envoi in state.values.toList()) {
-      if (!ref.mounted) break;
+    for (final EnvoiCahier envoi
+        in _encore(rayon) ? state.values.toList() : const <EnvoiCahier>[]) {
+      if (!_encore(rayon)) break;
+      if (envoi.ancien || state[envoi.seanceId]?.id != envoi.id) continue;
+      // L'appareil n'avait pas pu l'ecrire : il a pu retrouver de la place.
+      if (ref.read(pasGardesProvider).contains((
+        RayonCahier.envois,
+        envoi.seanceId,
+      ))) {
+        unawaited(rayon?.ecrire(envoi.seanceId, envoi.versJson()));
+      }
       try {
-        if (await _essayer(envoi) is EnvoiRecu) partis.add(envoi.seanceId);
+        final SortEnvoi sort = await _essayer(envoi, seul: true);
+        if (_encore(rayon) && sort is EnvoiRecu) partis.add(envoi.seanceId);
       } on EchecPointSeance catch (e) {
-        refuses.add((envoi.seanceId, e.refus));
-        // Deja envoye d'un autre appareil : ce qui est la-bas fait foi.
-        if (ref.mounted && e.refus != RefusPoint.dejaEnvoye) {
-          ref
-              .read(brouillonsPointProvider.notifier)
-              .garder(envoi.seanceId, envoi.versBrouillon());
-        }
+        if (_encore(rayon)) refuses.add((envoi.seanceId, e.refus));
       }
     }
     return (partis: partis, refuses: refuses);
   }
+
+  /// La personne se deconnecte : plus rien ne s'ecrit sur l'appareil.
+  Future<void> fermer() async => _rayon?.fermer();
 }
 
 /// Les cahiers gardes, par seance.
@@ -347,6 +488,9 @@ final Provider<DireDepart> direDepartCahierProvider = Provider<DireDepart>(
   },
 );
 
+bool _aPartir(Ref ref) =>
+    ref.read(envoisCahierProvider).values.any((EnvoiCahier e) => !e.ancien);
+
 /// Le depart sans geste : a l'ouverture, au retour du reseau, au reveil de
 /// l'application, puis a intervalles tant qu'il reste un cahier. **Montee par
 /// `RewayahApp` seulement.** Un seul essai a la fois ; hors ligne ou cachee,
@@ -367,8 +511,8 @@ final Provider<void> veilleEnvoisCahierProvider = Provider<void>((Ref ref) {
     enCours = true;
     try {
       final EnvoisCahier file = ref.read(envoisCahierProvider.notifier);
-      await file.pret;
-      if (!ref.mounted || ref.read(envoisCahierProvider).isEmpty) return;
+      await file.relire();
+      if (!ref.mounted || !_aPartir(ref)) return;
       if (visibilite.visible && !(ref.read(horsLigneProvider).value ?? false)) {
         final ({List<String> partis, List<(String, RefusPoint)> refuses}) r =
             await file.reessayer();
@@ -386,7 +530,7 @@ final Provider<void> veilleEnvoisCahierProvider = Provider<void>((Ref ref) {
           ]);
         }
       }
-      if (ref.read(envoisCahierProvider).isNotEmpty) {
+      if (_aPartir(ref)) {
         prochain = Timer(
           AppDelais.nouvelEssaiCahier,
           () => unawaited(partir()),

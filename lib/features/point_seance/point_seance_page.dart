@@ -24,6 +24,8 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import 'cartes_cahier.dart';
 
+export 'cartes_cahier.dart' show libelleReponsePoint;
+
 /// La page du point de fin de seance de [seanceId].
 class PointSeancePage extends ConsumerWidget {
   /// Cree la page.
@@ -104,7 +106,9 @@ class PointSeancePage extends ConsumerWidget {
         key: ValueKey<String>('point-${point.seanceId}-${point.envoye}'),
         point: point,
         onRelire: relire,
-        onFermer: () => _retour(context),
+        onFermer: () {
+          if (context.mounted) _retour(context);
+        },
       );
     }
 

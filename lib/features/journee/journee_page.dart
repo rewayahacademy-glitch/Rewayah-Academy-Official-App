@@ -67,6 +67,7 @@ import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/point_seance/coffre_cahiers.dart';
 import '../../core/point_seance/envois_cahier.dart';
 import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
@@ -2192,6 +2193,9 @@ class _LignesATerminer extends ConsumerWidget {
     final Map<String, EnvoiCahier> enRoute = points.isEmpty
         ? const <String, EnvoiCahier>{}
         : ref.watch(envoisCahierProvider);
+    final Set<PlaceCoffre> pasGardes = enRoute.isEmpty
+        ? const <PlaceCoffre>{}
+        : ref.watch(pasGardesProvider);
     return GroupeReglages(
       lignes: <LigneRubrique>[
         if (pointsIllisibles)
@@ -2209,8 +2213,12 @@ class _LignesATerminer extends ConsumerWidget {
             libelle: t.pointSeance.aFaireLigne(
               classe: deDevant(_nomClasse(point.classe)),
             ),
-            legende: enRoute.containsKey(point.seanceId)
-                ? t.pointSeance.enRouteLigne
+            legende: enRoute[point.seanceId] != null
+                ? pasGardes.contains((RayonCahier.envois, point.seanceId))
+                      ? t.pointSeance.pasGardeLigne
+                      : enRoute[point.seanceId]!.ancien
+                      ? t.pointSeance.ancienLigne
+                      : t.pointSeance.enRouteLigne
                 : t.enseignant.journee.cahierDetail(
                     jour: jourDansLaPhrase(chezMoi(point.debut).weekday),
                     numero: '${chezMoi(point.debut).day}',

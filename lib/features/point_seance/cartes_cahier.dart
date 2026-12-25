@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +19,7 @@ import '../../core/livres_classe/livre_classe.dart';
 import '../../core/passage/passage.dart';
 import '../../core/passage/suite_reperes.dart';
 import '../../core/point_seance/brouillon_point.dart';
+import '../../core/point_seance/coffre_cahiers.dart';
 import '../../core/point_seance/envois_cahier.dart';
 import '../../core/point_seance/passage_cahier.dart';
 import '../../core/point_seance/phrase_point_envoye.dart';
@@ -103,7 +105,7 @@ class CartesCahier extends ConsumerStatefulWidget {
   static const Key cleConfirmer = ValueKey<String>('cahier-confirmer');
 
   /// Voir [cleConfirmer].
-  static const Key cleEnvoyer = ValueKey<String>('cahier-envoyer');
+  static const Key cleEnvoyer = ValueKey<String>('point-seance-envoyer');
 
   /// Voir [cleConfirmer].
   static const Key clePourTous = ValueKey<String>('cahier-pour-tous');
@@ -147,11 +149,18 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   @override
   void initState() {
     super.initState();
+    final EnvoiCahier? envoi = ref.read(envoisCahierProvider)[_point.seanceId];
     final BrouillonPoint? garde =
         ref.read(brouillonsPointProvider)[_point.seanceId] ??
-        ref.read(envoisCahierProvider)[_point.seanceId]?.versBrouillon();
+        envoi?.versBrouillon();
+    // Prepare comme neuf sur un cahier deja envoye d'ailleurs : ce qui est au
+    // serveur fait foi. Une correction, elle, se montre toujours.
     final bool repris =
-        garde != null && garde.correction == _point.envoye && _modifiable;
+        garde != null &&
+        _modifiable &&
+        (!_point.envoye ||
+            garde.correction ||
+            (envoi?.avant.isNotEmpty ?? false));
     if (repris) {
       _reponses.addAll(garde.reponses);
       _passages.addAll(garde.passages);
@@ -216,29 +225,39 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       ? _remarques[e.eleveId] ?? e.remarques
       : const <RemarquePoint>{};
 
-  static List<PassageCahier> _complets(List<PassageCahier> passages) =>
-      <PassageCahier>[
-        for (final PassageCahier p in passages)
-          if (p.passage.complet) p,
-      ];
+  /// Quelque chose differe de ce que le serveur a deja : sans changement, une
+  /// correction n'est pas proposee, et le meme cahier ne repart pas.
+  bool get _change {
+    final Map<String, ReponsePoint> reponses = _toutesReponses;
+    return _ajoutes.isNotEmpty ||
+        _note.text.trim() != (_point.note ?? '').trim() ||
+        _point.eleves.any(
+          (ElevePoint e) =>
+              reponses[e.eleveId] != e.reponse ||
+              !listEquals(passagesComplets(_passagesDe(e)), e.passages) ||
+              !setEquals(_remarquesDe(e), e.remarques),
+        );
+  }
 
   void _garder() {
     if (!_modifiable) return;
-    ref
-        .read(brouillonsPointProvider.notifier)
-        .garder(
-          _point.seanceId,
-          BrouillonPoint(
-            correction: _point.envoye,
-            reponses: Map<String, ReponsePoint>.of(_reponses),
-            note: _note.text == (_point.note ?? '') ? null : _note.text,
-            passages: Map<String, List<PassageCahier>>.of(_passages),
-            remarques: Map<String, Set<RemarquePoint>>.of(_remarques),
-            confirmes: Set<String>.of(_confirmes),
-            ajoutes: Set<String>.of(_ajoutes),
-            ici: _ici,
+    unawaited(
+      ref
+          .read(brouillonsPointProvider.notifier)
+          .garder(
+            _point.seanceId,
+            BrouillonPoint(
+              correction: _point.envoye,
+              reponses: Map<String, ReponsePoint>.of(_reponses),
+              note: _note.text == (_point.note ?? '') ? null : _note.text,
+              passages: Map<String, List<PassageCahier>>.of(_passages),
+              remarques: Map<String, Set<RemarquePoint>>.of(_remarques),
+              confirmes: Set<String>.of(_confirmes),
+              ajoutes: Set<String>.of(_ajoutes),
+              ici: _ici,
+            ),
           ),
-        );
+    );
   }
 
   void _changer(VoidCallback geste) {
@@ -356,6 +375,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
 
   Future<void> _envoyer() async {
     if (_envoi || ref.read(portPointSeanceProvider) == null) return;
+    if (_point.envoye && !_change) return;
     // Lu avant l'attente : le cahier recu ne doit plus etre reclame, meme si la
     // personne a deja quitte la page.
     final ProviderContainer portee = ProviderScope.containerOf(
@@ -363,12 +383,17 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       listen: false,
     );
     final String seanceId = _point.seanceId;
-    final bool correction = _point.envoye;
+    // La page peut dater d'avant un depart fait sans elle.
+    final bool correction =
+        _point.envoye ||
+        (ref.read(brouillonsPointProvider)[seanceId]?.correction ?? false);
+    final GoRouter routeur = GoRouter.of(context);
+    final VoidCallback fermer = widget.onFermer;
     final String note = _note.text.trim();
     final Map<String, List<PassageCahier>> passages =
         <String, List<PassageCahier>>{
           for (final ElevePoint e in _eleves)
-            e.eleveId: _complets(_passagesDe(e)),
+            e.eleveId: passagesComplets(_passagesDe(e)),
         };
     setState(() {
       _envoi = true;
@@ -394,30 +419,36 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             },
             ajoutes: Set<String>.of(_ajoutes),
           );
-      portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
+      // Il reste des gestes que l'envoi ne porte pas, ou que l'appareil n'a pas
+      // pu garder : la page reste ouverte avec eux.
+      final bool reste = portee
+          .read(brouillonsPointProvider)
+          .containsKey(seanceId);
       portee.invalidate(pointSeanceProvider(seanceId));
       relireApresPoint(portee.invalidate);
       final AvisEphemereControleur avis = portee.read(
         avisEphemereProvider.notifier,
       );
-      avis.reussite(switch (sort) {
-        EnvoiGarde() => t.pointSeance.enRoute,
-        EnvoiRecu() when correction => t.pointSeance.corrige,
-        EnvoiRecu(:final PointSeance? point) => phrasePointEnvoye(
-          point?.envoyeLe,
-          maintenant: DateTime.now(),
-        ),
-      });
+      switch (sort) {
+        case EnvoiGarde(surAppareil: false):
+          avis.echec(t.pointSeance.pasGardeEnvoi);
+        case EnvoiGarde():
+          avis.reussite(t.pointSeance.enRoute);
+        case EnvoiRecu() when correction:
+          avis.reussite(t.pointSeance.corrige);
+        case EnvoiRecu(:final PointSeance? point):
+          avis.reussite(
+            phrasePointEnvoye(point?.envoyeLe, maintenant: DateTime.now()),
+          );
+      }
       // La page se ferme, sauf si la personne est deja ailleurs.
-      if (mounted &&
-          cheminAffiche(GoRouter.of(context)) ==
-              Routes.pointSeancePour(seanceId)) {
-        widget.onFermer();
+      if (!reste &&
+          cheminAffiche(routeur) == Routes.pointSeancePour(seanceId)) {
+        fermer();
       }
     } on EchecPointSeance catch (e) {
-      // Un autre appareil l'a envoye : ce qui est ecrit la-bas fait foi.
+      // Deja envoye : ce que le serveur a fait foi.
       if (e.refus == RefusPoint.dejaEnvoye) {
-        portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
         portee
             .read(avisEphemereProvider.notifier)
             .echec(t.pointSeance.refusDejaEnvoye);
@@ -439,22 +470,36 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
 
   @override
   Widget build(BuildContext context) {
-    final bool enRoute = ref.watch(
+    final EnvoiCahier? enRoute = ref.watch(
       envoisCahierProvider.select(
-        (Map<String, EnvoiCahier> e) => e.containsKey(_point.seanceId),
+        (Map<String, EnvoiCahier> e) => e[_point.seanceId],
       ),
     );
+    final Set<PlaceCoffre> pasGardes = ref.watch(pasGardesProvider);
+    final String? attente = _envoi
+        ? null
+        : enRoute != null
+        ? pasGardes.contains((RayonCahier.envois, _point.seanceId))
+              ? t.pointSeance.pasGardeEnvoi
+              : enRoute.ancien
+              ? t.pointSeance.ancien
+              : t.pointSeance.enRoute
+        : pasGardes.contains((RayonCahier.brouillons, _point.seanceId))
+        ? t.pointSeance.pasGarde
+        : null;
     final int rang = _rang;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (enRoute && !_envoi) ...<Widget>[
+        if (attente != null) ...<Widget>[
           BandeauAttention(
             key: const ValueKey<String>('point-seance-en-route'),
             ton: TonEtat.avertissement,
-            titre: t.enseignant.cahier.enFileTitre,
-            message: t.pointSeance.enRoute,
+            titre: enRoute == null
+                ? t.pointSeance.pasGardeTitre
+                : t.enseignant.cahier.enFileTitre,
+            message: attente,
           ),
           Ecart.vXl,
         ],
@@ -556,7 +601,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           onPourTous:
               eleves.length > 1 &&
                   !_point.envoye &&
-                  _complets(passages).isNotEmpty
+                  passagesComplets(passages).isNotEmpty
               ? () => _pourTous(e)
               : null,
         ),
@@ -685,7 +730,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
               alignerEnDebut: true,
               onPress: () => _aller(_eleves.indexOf(sansReponse)),
             )
-          else
+          else if (!_point.envoye || _change)
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: ActionPrincipale(
@@ -712,11 +757,11 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
 
   /// « Sourate An-Naba', versets 6 a 16. A suivi. »
   String _resume(ElevePoint e, ReponsePoint? reponse) => <String>[
-    for (final PassageCahier p in _complets(_passagesDe(e)))
+    for (final PassageCahier p in passagesComplets(_passagesDe(e)))
       p.revision
           ? t.cahierEleve.revisionDe(quoi: p.passage.enMots)
           : p.passage.enMots,
-    if (_complets(_passagesDe(e)).isEmpty) t.cahierEleve.sansPassage,
+    if (passagesComplets(_passagesDe(e)).isEmpty) t.cahierEleve.sansPassage,
     if (reponse != null) phraseReponsePoint(reponse, _remarquesDe(e)),
   ].join('\n');
 }

@@ -1,5 +1,6 @@
 // Un faux port pour les tests et les captures (donnees de demonstration).
 
+import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 
 /// La page d'un point a faire : la page 14 notee par la salle (le point
@@ -162,6 +163,14 @@ class FauxPointSeance implements PortPointSeance {
   /// Les envois recus.
   final List<Map<String, ReponsePoint>> envois = <Map<String, ReponsePoint>>[];
 
+  /// Les passages et les remarques du dernier appel.
+  Map<String, List<PassageCahier>> passagesRecus =
+      const <String, List<PassageCahier>>{};
+
+  /// Voir [passagesRecus].
+  Map<String, Set<RemarquePoint>> remarquesRecues =
+      const <String, Set<RemarquePoint>>{};
+
   /// Les notes recues.
   final List<String?> notes = <String?>[];
 
@@ -185,7 +194,13 @@ class FauxPointSeance implements PortPointSeance {
     int? pageArret,
     String? envoiId,
     bool correction = false,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
   }) async {
+    passagesRecus = passages;
+    remarquesRecues = remarques;
     essais.add((envoi: envoiId, correction: correction));
     if (reponsePerdue && envoiId != null && !recus.contains(envoiId)) {
       recus.add(envoiId);

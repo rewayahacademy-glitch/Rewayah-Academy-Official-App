@@ -3445,7 +3445,13 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'The correction period is over. To change an answer, write to the management.';
 	@override String get refusPresents => 'The list of students present has changed. The page was reloaded: check your answers, then send again.';
 	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
-	@override String get refusDejaEnvoye => 'This check was already sent from another device. Correct it here if needed.';
+	@override String get refusDejaEnvoye => 'This check has already been sent. Correct it here if needed.';
+	@override String get pasGardeTitre => 'Nothing is being saved on this device';
+	@override String get pasGarde => 'Its storage is full or blocked. Send the check before you close this page.';
+	@override String get pasGardeEnvoi => 'Your check has not been sent yet, and this device could not save it. Keep the app open until you are back online.';
+	@override String get pasGardeLigne => 'Not sent yet: keep the app open';
+	@override String get ancien => 'This check has been waiting for several days. Read it again, then send it.';
+	@override String get ancienLigne => 'Written several days ago: open it to send it';
 	@override String get refusAutre => 'The server did not accept this check. Your answers are kept: try again, or write to the management.';
 	@override String get enRoute => 'Saved on this device. It will be sent on its own as soon as you are back online.';
 	@override String get enRouteLigne => 'Waiting for the network: it will send itself';

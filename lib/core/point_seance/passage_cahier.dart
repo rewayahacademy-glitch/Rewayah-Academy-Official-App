@@ -50,6 +50,13 @@ class PassageCahier {
   int get hashCode => Object.hash(passage, revision);
 }
 
+/// Les passages qui partent : ceux qui ont une fin.
+List<PassageCahier> passagesComplets(List<PassageCahier> passages) =>
+    <PassageCahier>[
+      for (final PassageCahier p in passages)
+        if (p.passage.complet) p,
+    ];
+
 /// Ce qui est a renforcer, choisi par l'enseignant, lu par l'eleve et sa
 /// famille.
 enum RemarquePoint {

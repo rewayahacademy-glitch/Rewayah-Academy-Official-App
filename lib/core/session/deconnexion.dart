@@ -22,8 +22,10 @@ import '../domain/enums.dart';
 import '../enseignant/depot_cahiers.dart';
 import '../i18n/strings.g.dart';
 import '../observabilite/journal_dev.dart';
+import '../point_seance/brouillon_point.dart';
 import '../point_seance/coffre_cahiers.dart';
 import '../point_seance/envois_cahier.dart';
+import '../point_seance/lectures_cahier.dart';
 import '../preferences/preferences_locales.dart'
     show oublierPreferencesDuCompte, stockagePreferencesProvider;
 import '../push/reglages_push.dart'
@@ -171,7 +173,7 @@ Future<int> rapportsRestantsApresEnvoi(
 /// derniere chance de partir, bornee. Un refus du serveur compte comme un cahier
 /// perdu : ses reponses sont encore sur l'appareil.
 Future<int> cahiersRestantsApresEnvoi(EnvoisCahier file) async {
-  await file.pret;
+  await file.relire();
   if (file.enAttente == 0) return 0;
   int refuses = 0;
   try {
@@ -238,7 +240,22 @@ final Provider<Deconnexion> deconnexionProvider = Provider<Deconnexion>(
       final String? profil = _personne(ref)?.profileId;
       await viderTablesDeLaPersonne(ref.read(baseLocaleProvider));
       if (profil != null) {
-        await viderCoffreCahiers(ref.read(coffreCahiersProvider), profil);
+        // Un envoi ou une lecture en vol n'ecrit plus rien apres le vidage.
+        await ref.read(envoisCahierProvider.notifier).fermer();
+        await ref.read(brouillonsPointProvider.notifier).fermer();
+        await ref.read(lecturesCahierProvider).fermer();
+        try {
+          await viderCoffreCahiers(
+            ref.read(coffreCahiersProvider),
+            profil,
+          ).timeout(AppDelais.envoiAvantDeconnexion);
+        } finally {
+          // Si la sortie echoue plus loin, la personne ecrit de nouveau.
+          ref
+            ..invalidate(envoisCahierProvider)
+            ..invalidate(brouillonsPointProvider)
+            ..invalidate(lecturesCahierProvider);
+        }
       }
     },
     remiseAZero: ref.watch(remiseAZeroProvider),

@@ -62,16 +62,30 @@ appelé ; il reste à le voir marcher à la première séance où un livre est m
 
 ## Dans l'application : rien ne se perd (étape 1)
 
+**Ordre obligatoire** (pilote, 25/12/2026) : les migrations du cahier (#1183, puis #1188) s'installent AVANT la fusion de
+l'application (#1186). L'ancien envoi recouvrirait sans le dire le cahier d'un autre appareil : l'application ne l'emploie
+plus. Sans la fonction au serveur, un cahier est gardé et attend.
+
 - **Ouverture** : quand le serveur ferme la salle, l'enseignant arrive directement sur le cahier, si un élève est venu.
-  L'écran de fin ne reste que s'il n'y a rien à écrire. Salle réduite (il est sur une autre page) : rien ne l'arrache à ce
+  L'écran de fin ne reste que s'il n'y a rien à écrire, ou si la salle se ferme pour autre chose que la fin (remplaçant
+  entré, accès perdu, séance annulée ou reportée). Salle réduite (il est sur une autre page) : rien ne l'arrache à ce
   qu'il fait ; un avis reste en haut, « Remplir le cahier », jusqu'à ce qu'il l'ouvre ou le ferme.
-- **Chaque geste** est écrit tout de suite dans le coffre chiffré de l'appareil (`coffre_cahiers.dart`), une clé par
-  personne. Application fermée au milieu : tout est retrouvé.
+- **Chaque geste** est écrit tout de suite dans le coffre de l'appareil (`coffre_cahiers.dart`), une clé par
+  personne et par séance : deux onglets ne s'effacent pas. Sur un navigateur, la clé du chiffrement est rangée à côté des
+  données : cela protège d'un regard, pas de quelqu'un qui fouille l'appareil. Application fermée au milieu : tout est retrouvé.
 - **Envoyer** : le cahier entre dans une file, puis part (`envois_cahier.dart`). Une panne (réseau, serveur occupé, session
   à renouveler) le laisse dans la file ; il repart au retour du réseau, au réveil de l'application, à sa réouverture, puis
   chaque minute. Son identifiant ne change pas : le serveur ne le compte qu'une fois, même si sa réponse s'est perdue.
 - **Un refus** (liste des présents changée, délai passé) n'est jamais réessayé seul : il se dit, et les réponses reviennent
-  dans la page. Déjà envoyé d'un autre appareil : ce qui est là-bas fait foi.
+  dans la page avant que l'envoi s'efface. Déjà envoyé : si le serveur reconnaît un essai d'avant de cet appareil, le nouveau
+  le corrige ; sinon, ce qui est au serveur fait foi.
+- **Modifié pendant que l'ancien part** : les changements restent dans la page et deviennent une correction.
+- **Stockage plein, refusé ou muet** (deux secondes au plus) : l'envoi part quand même ; sans réseau, la page reste ouverte et
+  dit de garder l'application ouverte. Elle ne promet plus rien.
+- **Un autre compte pendant un départ** : la personne est vérifiée avant chaque envoi et après chaque attente ; rien de l'une
+  ne part ni ne s'écrit sous l'autre.
+- **Gardé plus de trois jours** (`AppDelais.departSeulMax`) : il ne part plus tout seul ; la page demande de le relire et de
+  l'envoyer.
 - **« À terminer »** garde la ligne jusqu'à l'envoi reçu ; elle dit alors « En attente du réseau : il partira tout seul ».
 - **Lire sans réseau** : la dernière lecture de la page est gardée (vingt séances au plus) et se relit au retour.
   **Limite** : réseau coupé avant toute ouverture de la page, il n'y a pas d'élèves à montrer ; seul le serveur sait qui
