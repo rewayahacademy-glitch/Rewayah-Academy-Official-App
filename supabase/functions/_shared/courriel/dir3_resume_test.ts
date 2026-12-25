@@ -135,6 +135,30 @@ Deno.test('DIR-3 : sans aucune ligne, le modele reste lisible et n invente rien'
   }
 })
 
+Deno.test('nouvelle date (25/12/2026) : ce qui attend une date vient en premier, seul ou avec le reste du jour', () => {
+  const PLANNING = `${APP}/#/admin/operations/planning`
+  for (const l of ECRITES) {
+    const m = RESUME_DIRECTION[l]
+    const seul = rendre(ligne({ ...TROIS, total: 0, groupes: [], dates_a_fixer: 2 }), l).contenu
+    assertEquals(seul.sujet, m.sujetDates(2), l)
+    assertEquals(seul.blocs.map((b) => b.type), ['texte', 'texte', 'ligne', 'bouton', 'note'], l)
+    assertEquals(seul.blocs[1], { type: 'texte', texte: m.introDates(2) }, l)
+    assert(m.introDates(1) !== m.introDates(3), `${l} : une seule séance se dit au singulier`)
+    const attendue = { type: 'ligne', texte: m.ligne(m.datesAFixer, 2), libelle: m.ouvrir, href: PLANNING }
+    assertEquals(seul.blocs[2], attendue as typeof seul.blocs[number], l)
+    assert(!JSON.stringify(seul).includes(m.vide), `${l} : jamais « rien de nouveau »`)
+    // Avec d'autres faits : la premiere ligne, et le sujet ne compte que les notifications.
+    const avec = rendre(ligne({ ...TROIS, dates_a_fixer: 2 }), l).contenu
+    assertEquals(avec.sujet, m.sujet(9), l)
+    assertEquals(avec.blocs[2], attendue as typeof avec.blocs[number], l)
+    assertEquals(avec.blocs.filter((b) => b.type === 'ligne').length, 4, l)
+    // Rien a dater, ou une valeur illisible : le courriel d'avant, a l'identique.
+    for (const dates_a_fixer of [0, -1, 1.5, '2', null]) {
+      assertEquals(rendre(ligne({ ...TROIS, dates_a_fixer }), l).contenu, rendre(ligne(TROIS), l).contenu, l)
+    }
+  }
+})
+
 Deno.test('DIR-3 : categorie compte, essentielle : la raison du compte, jamais de lien de desinscription', () => {
   for (const l of ECRITES) {
     const c = rendre({ ...ligne(TROIS), donnees: { ...TROIS, jeton_desinscription: 'jeton' } }, l).contenu
@@ -153,7 +177,7 @@ Deno.test('DIR-3 : aucun montant ni aucun nom : le modele ne lit que le prenom d
       },
     })
     const c = LANGUES[l].modeles[MODELE_RESUME_DIRECTION](d)
-    assertEquals([...lues].sort(), ['groupes', 'lignes_max', 'prenom'], l)
+    assertEquals([...lues].sort(), ['dates_a_fixer', 'groupes', 'lignes_max', 'prenom'], l)
     const tout = JSON.stringify(c)
     assert(!tout.includes('55') && !tout.includes('Yusuf') && !tout.includes('Al-Fatiha'), l)
   }

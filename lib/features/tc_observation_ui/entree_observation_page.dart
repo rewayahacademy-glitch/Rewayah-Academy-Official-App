@@ -978,7 +978,10 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
           else if (p.identite == enfantId)
             p.nomme(nom: prenomLu ?? '')
           else if (p.role == 'teacher' && p.identite == contexte?.enseignantId)
-            p.nomme(nom: contexte?.enseignant ?? '')
+            p.nomme(
+              nom: contexte?.enseignant ?? '',
+              prenom: contexte?.prenomEnseignant ?? '',
+            )
           else if (p.role == 'teacher')
             p.nomme(nom: '')
           else

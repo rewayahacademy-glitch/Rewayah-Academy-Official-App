@@ -270,7 +270,7 @@ class CarteSeanceClasse extends ConsumerWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LienFleche(
-            key: BlocSeance.rechargerKey,
+            key: ClesSeance.recharger,
             libelle: t.miseAJour.recharger,
             onPress: () {
               ref.invalidate(ancreServeurMesureeProvider);
@@ -284,7 +284,7 @@ class CarteSeanceClasse extends ConsumerWidget {
         Ecart.vSm,
         Text(
           t.tc.groupe.carte.seanceRang(n: affichage.numero!),
-          key: BlocSeance.numeroKey,
+          key: ClesSeance.numero,
           style: discret,
         ),
       ],
@@ -445,7 +445,7 @@ class _Enseignant extends StatelessWidget {
             Ecart.vXs,
             Text(
               isolerSens(publicClasse),
-              key: BlocSeance.publicKey,
+              key: ClesSeance.public,
               style: palette.inkMuted.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
               ),

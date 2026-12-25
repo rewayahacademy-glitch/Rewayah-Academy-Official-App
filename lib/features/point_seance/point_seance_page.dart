@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/fraicheur/avis_ephemere.dart'
     show AvisEphemereControleur, avisEphemereProvider;
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/brouillon_point.dart';
@@ -137,7 +138,7 @@ class PointSeancePage extends ConsumerWidget {
           ? null
           : t.pointSeance.sousTitre(
               classe: point.classe,
-              jour: t.commun.dates.jours[point.debut.weekday - 1].toLowerCase(),
+              jour: jourDansLaPhrase(point.debut.weekday),
               numero: '${point.debut.day}',
               mois: t.commun.dates.mois[point.debut.month - 1],
             ),

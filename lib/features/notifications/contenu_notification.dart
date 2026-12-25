@@ -11,6 +11,7 @@ import '../../core/calendrier/libelles_calendrier.dart'
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -77,8 +78,8 @@ String? changementHeureDepuis(Map<String, dynamic> params, String portee) {
       return null;
     }
     lignes.add((
-      jourAvant: t.commun.dates.jours[j - 1].toLowerCase(),
-      jourApres: t.commun.dates.jours[ja - 1].toLowerCase(),
+      jourAvant: jourDansLaPhrase(j),
+      jourApres: jourDansLaPhrase(ja),
       avant: avant,
       apres: apres,
     ));
@@ -382,15 +383,23 @@ NotificationContenu contenuNotificationPour(
           ? t.snt.notifications.seanceReportee
           : t.snt.notifications.seanceReporteeQuand(quand: quand),
     // La nouvelle date d'une seance reportee est fixee (famille, eleve,
-    // enseignant) ; la direction, relancee quand l'application n'a trouve aucun
-    // moment libre.
+    // enseignant). Tant que personne ne l'a fixee a temps, l'enseignant de la
+    // classe et la direction sont relances ; la famille ne l'est jamais.
     'seance_reportee_fixee' =>
       quand == null
           ? t.h18.notifications.fixee
           : t.h18.notifications.fixeeQuand(quand: quand),
-    'seance_reportee_sans_date' => switch ('${params['classe'] ?? ''}'.trim()) {
-      '' => t.h18.notifications.sansDate,
-      final String classe => t.h18.notifications.sansDateClasse(classe: classe),
+    'seance_reportee_sans_date' => switch ((
+      portee,
+      '${params['classe'] ?? ''}'.trim(),
+    )) {
+      ('classe', '') => t.h18.notifications.sansDateEnseignant,
+      ('classe', final String classe) =>
+        t.h18.notifications.sansDateEnseignantClasse(classe: classe),
+      (_, '') => t.h18.notifications.sansDate,
+      (_, final String classe) => t.h18.notifications.sansDateClasse(
+        classe: classe,
+      ),
     },
     'enseignante_absente' =>
       quand == null

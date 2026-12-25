@@ -316,7 +316,9 @@ class _FileModerationState extends ConsumerState<FileModeration> {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
-        final bool uneColonne = colonnesPour(contraintes.maxWidth) == 1;
+        final bool uneColonne =
+            EspaceTravailAdaptatif.colonnesDe(context, contraintes.maxWidth) ==
+            1;
         return PopScope(
           canPop: !(uneColonne && _surface == SurfaceMobile.principal),
           onPopInvokedWithResult: (bool fait, Object? _) {
