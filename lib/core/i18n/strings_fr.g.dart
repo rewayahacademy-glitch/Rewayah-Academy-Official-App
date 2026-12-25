@@ -7609,11 +7609,11 @@ class Traductions$passage$fr {
 	/// fr: 'Touchez la ligne où l'élève s'est arrêté.'
 	String get finLigne => 'Touchez la ligne où l\'élève s\'est arrêté.';
 
-	/// fr: 'Choisir une autre sourate'
-	String get autreSourate => 'Choisir une autre sourate';
+	/// fr: 'Choisir un autre endroit'
+	String get autreEndroit => 'Choisir un autre endroit';
 
 	/// fr: 'Où l'élève a-t-il commencé ?'
-	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
+	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
 }
 
 // Path: commun.langue

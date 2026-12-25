@@ -26,7 +26,7 @@ class SuiteDeReperes {
   static SuiteDeReperes? de(String support, {int? edition}) {
     if (support == supportCoran) return coran;
     final LivreClasse? livre = LivreClasse.deRessource(support);
-    if (livre == LivreClasse.coran) return coran;
+    if (livre == LivreClasse.coran) return juzAmma;
     final Map<int, List<Repere>>? editions = reperesDesLivres[livre];
     final List<Repere>? voulue = edition == null
         ? editions?.values.last
@@ -38,6 +38,12 @@ class SuiteDeReperes {
   static final SuiteDeReperes coran = SuiteDeReperes(<(String?, int)>[
     for (int i = 0; i < versetsDesSourates.length; i++)
       ('${i + 1}', versetsDesSourates[i]),
+  ]);
+
+  /// « Juz 'Amma en grands mots » : Al-Fatiha, puis d'An-Naba' a An-Nas.
+  static final SuiteDeReperes juzAmma = SuiteDeReperes(<(String?, int)>[
+    coran.reperes.first,
+    ...coran.reperes.skip(77),
   ]);
 
   /// Chaque endroit, et combien de rangs il compte, dans l'ordre.
@@ -119,12 +125,15 @@ class SuiteDeReperes {
 
   /// [p] apres un toucher sur [la] : le bout le plus proche y vient. Un passage
   /// qui n'a pas de fin en prend une ; touche avant son debut, il commence la.
+  /// Touche sur son debut, il s'y arrete : un seul verset. Sur sa fin, rien ne
+  /// change : on la confirme.
   Passage toucher(Passage p, Borne la) {
     final int? ici = place(la), debut = place(p.debut);
     if (ici == null) return p;
     if (p.fin == null && debut != null && ici < debut) {
       return p.avec(debut: la, fin: p.debut);
     }
+    if (la == p.debut) return p.avec(fin: la);
     return glisser(p, boutProche(p, la), la);
   }
 }

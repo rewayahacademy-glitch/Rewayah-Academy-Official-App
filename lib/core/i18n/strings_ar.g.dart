@@ -4039,7 +4039,7 @@ class _Traductions$passage$ar extends Traductions$passage$fr {
 	@override String get sEstArrete => 'توقّف عند';
 	@override String get finVerset => 'المس الآية التي توقّف عندها الطالب.';
 	@override String get finLigne => 'المس السطر الذي توقّف عنده الطالب.';
-	@override String get autreSourate => 'اختيار سورة أخرى';
+	@override String get autreEndroit => 'اختيار موضع آخر';
 	@override String get ouCommence => 'من أين بدأ الطالب؟';
 }
 

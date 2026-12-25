@@ -13,6 +13,7 @@ import '../../core/passage/suite_reperes.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/skeleton.dart';
 import '../salle_enseignant/panneau_enseignant.dart' show choisirVersetCoran;
@@ -23,6 +24,7 @@ import '../tc_mushaf/preparation_pages_madina15.dart';
 import '../tc_mushaf/textes_lecteur_coran.dart';
 import '../tc_mushaf/vue_page_mushaf.dart' show CadrePageMushaf;
 import 'cadre_passage.dart';
+import 'page_du_passage.dart';
 import 'surface_passage.dart';
 
 /// Le verset d'une borne du Coran.
@@ -65,49 +67,29 @@ class PassageCoran extends ConsumerStatefulWidget {
   ConsumerState<PassageCoran> createState() => _EtatPassageCoran();
 }
 
-class _EtatPassageCoran extends ConsumerState<PassageCoran> {
-  static final SuiteDeReperes _suite = SuiteDeReperes.coran;
-
+class _EtatPassageCoran extends ConsumerState<PassageCoran>
+    with PageDuPassage<PassageCoran> {
   final GlobalKey _page = GlobalKey();
 
-  /// Le passage a l'ecran : il suit le doigt, puis se donne ([_poser]).
-  late Passage _passage = widget.passage;
+  @override
+  Passage get donne => widget.passage;
 
-  /// La page ouverte ; `null` : celle du bout a montrer.
-  int? _tournee;
+  @override
+  ValueChanged<Passage>? get onPassage => widget.onPassage;
 
-  /// La derniere page montree : elle reste pendant que la pagination se lit.
-  int? _derniere;
-
-  /// Le bout a montrer ; `null` : la fin quand on marque (l'enseignant la
-  /// confirme), le debut quand on lit.
-  Bout? _montre;
-
-  bool get _marque => widget.onPassage != null;
+  @override
+  SuiteDeReperes get suite => SuiteDeReperes.coran;
 
   @override
   void didUpdateWidget(PassageCoran ancien) {
     super.didUpdateWidget(ancien);
-    // Un autre passage, donne par l'ecran (« le meme pour toute la classe »).
-    if (widget.passage != ancien.passage && widget.passage != _passage) {
-      _passage = widget.passage;
-      _tournee = null;
-      _montre = null;
-    }
+    recevoir(ancien.passage);
   }
 
-  void _poser() {
-    if (_passage != widget.passage) widget.onPassage?.call(_passage);
-  }
-
-  Borne get _aMontrer => switch (_montre ?? (_marque ? Bout.fin : Bout.debut)) {
-    Bout.debut => _passage.debut,
-    Bout.fin => _passage.fin ?? _passage.debut,
-  };
-
-  /// La page d'un verset ; `null` tant que la pagination se lit. Illisible, on
-  /// ouvre la page ou commence sa sourate : c'est elle qui dira pourquoi.
-  int? _pageDe(Borne b) {
+  /// Illisible, la pagination ouvre la page ou commence la sourate : c'est elle
+  /// qui dira pourquoi.
+  @override
+  int? pageDe(Borne b, Bout _) {
     final ({int sourate, int verset}) v = _verset(b);
     final AsyncValue<int?> page = ref.watch(pageDuVersetProvider(v));
     if (page.hasValue && page.value != null) return page.value;
@@ -116,32 +98,39 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran> {
         : null;
   }
 
-  /// La page de [b] quand c'est la page montree ou l'une de ses voisines, deja
-  /// lues ; `null` : elle est plus loin.
-  int? _toutPres(Borne b) {
-    final int? ici = _derniere;
-    if (ici == null) return null;
-    for (final int page in <int>[ici, ...pagesVoisines(ici)]) {
-      final PageMushafVM? vue = ref.read(pageMushafProvider(page)).value;
-      if (vue != null && _versets(vue).contains(b)) return page;
-    }
-    return null;
+  @override
+  List<Borne>? endroitsDe(int page) {
+    final PageMushafVM? vue = ref.read(pageMushafProvider(page)).value;
+    if (vue == null || !vue.estMadina15) return null;
+    return <Borne>[
+      for (final SectionLigne ligne in vue.lignes)
+        for (final SegmentVersetLigne s in ligne.segments)
+          Borne(s.ayah, ou: '${s.sourate}'),
+    ];
   }
 
+  @override
+  int? apres(int page) => page < pagesMushafMedine ? page + 1 : null;
+
+  @override
+  int? avant(int page) => page > 1 ? page - 1 : null;
+
+  @override
+  String nomDe(int page) => t.tc.coran.navigation.pageNumero(page: page);
+
   /// Les premiers mots d'un bout, lus sur sa page.
-  String? _mots(Borne b) {
-    final int? page = _toutPres(b) ?? _pageDe(b);
+  Widget? _apercu(
+    Borne b, {
+    required double taille,
+    required AppColorPair fond,
+  }) {
+    final int? page = toutPres(b) ?? pageDe(b, Bout.debut);
     final PageMushafVM? vue = page == null
         ? null
         : ref.watch(pageMushafProvider(page)).value;
-    return vue == null ? null : premiersMotsDuVerset(vue, b);
+    final String? mots = vue == null ? null : premiersMotsDuVerset(vue, b);
+    return mots == null ? null : MotsDuCoran(mots, taille: taille, fond: fond);
   }
-
-  static List<Borne> _versets(PageMushafVM vue) => <Borne>[
-    for (final SectionLigne ligne in vue.lignes)
-      for (final SegmentVersetLigne s in ligne.segments)
-        Borne(s.ayah, ou: '${s.sourate}'),
-  ];
 
   List<ZoneDePage> _zones(RenderBox surface) {
     final BuildContext? page = _page.currentContext;
@@ -159,62 +148,21 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran> {
     ];
   }
 
-  void _changer(Passage passage, Bout bout) {
-    _passage = passage;
-    _montrer(bout);
-  }
-
-  /// Ouvre la page de [bout] : celle qu'on voit, le plus souvent.
-  void _montrer(Bout bout) => setState(() {
-    _montre = bout;
-    _tournee = _toutPres(_aMontrer);
-  });
-
-  /// L'eleve a recite ailleurs : le passage recommence la ou l'enseignant le
-  /// dit, et il ne reste qu'a toucher la fin.
   Future<void> _choisir(int? page) async {
     final ({int sourate, int verset})? ou = await choisirVersetCoran(
       context,
       pageEnCours: page,
       titre: t.passage.ouCommence,
     );
-    if (ou == null || !mounted) return;
-    setState(() {
-      _passage = Passage(
-        support: _passage.support,
-        edition: _passage.edition,
-        debut: Borne(ou.verset, ou: '${ou.sourate}'),
-      );
-      _tournee = null;
-      _montre = Bout.debut;
-    });
-  }
-
-  /// La page d'a cote de [page], quand [bout] peut y aller : elle est deja lue,
-  /// et l'autre bout n'est pas entre les deux.
-  PageAuBord? _auBord(int page, Bout bout, int sens) {
-    final int autre = page + sens;
-    if (autre < 1 || autre > pagesMushafMedine) return null;
-    final PageMushafVM? vue = ref.read(pageMushafProvider(autre)).value;
-    if (vue == null || !vue.estMadina15) return null;
-    final List<Borne> versets = _versets(vue);
-    final Borne la = sens > 0 ? versets.first : versets.last;
-    final Passage p = _suite.glisser(_passage, bout, la);
-    if ((bout == Bout.debut ? p.debut : p.fin) != la) return null;
-    return (
-      nom: t.tc.coran.navigation.pageNumero(page: autre),
-      tourner: () => setState(() {
-        _tournee = autre;
-        _passage = p;
-      }),
-    );
+    if (ou != null && mounted) {
+      recommencer(Borne(ou.verset, ou: '${ou.sourate}'));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final int? page = _tournee ?? _pageDe(_aMontrer) ?? _derniere;
+    final int? page = pageOuverte();
     if (page != null) {
-      _derniere = page;
       for (final int voisine in pagesVoisines(page)) {
         ref.read(pageMushafProvider(voisine));
       }
@@ -222,29 +170,22 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran> {
     final PageMushafVM? vue = page == null
         ? null
         : ref.watch(pageMushafProvider(page)).value;
-    // On lit : les pages de la lecon, pas les autres.
-    final int? premiere = _marque ? 1 : _pageDe(_passage.debut);
-    final int? derniere = _marque
-        ? pagesMushafMedine
-        : _pageDe(_passage.fin ?? _passage.debut);
+    final (:VoidCallback? suivante, :VoidCallback? precedente) = fleches(page);
     final Widget piece = CadreDuPassage(
-      passage: _passage,
-      marque: _marque,
-      mots: _mots,
+      passage: passage,
+      marque: marque,
+      tenu: tenu,
+      apercu: _apercu,
       ratio: ratioHauteurPageMadina15,
       titre: vue == null ? null : _nom(vue),
-      onTitre: _marque ? () => unawaited(_choisir(page)) : null,
-      onSuivante: page != null && derniere != null && page < derniere
-          ? () => setState(() => _tournee = page + 1)
-          : null,
-      onPrecedente: page != null && premiere != null && page > premiere
-          ? () => setState(() => _tournee = page - 1)
-          : null,
+      onTitre: marque ? () => unawaited(_choisir(page)) : null,
+      onSuivante: suivante,
+      onPrecedente: precedente,
       page: (double largeur) => _laPage(vue, largeur),
     );
     // Une page qui n'arrive pas parle a l'enseignant ; en lecture, c'est
     // l'ecran de l'eleve ou de sa famille qui donne le ton.
-    final Widget dite = _marque
+    final Widget dite = marque
         ? TextesLecteurCoran(
             vouvoiement: true,
             absentDetail: t.accessibilite.coran.absentDetailVous,
@@ -267,14 +208,16 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran> {
       return CadrePageMushaf(vue: vue, largeur: largeur);
     }
     return SurfaceDuPassage(
-      passage: _passage,
-      suite: _suite,
+      passage: passage,
+      suite: suite,
       zones: _zones,
-      mots: (Borne b) => premiersMotsDuVerset(vue, b),
-      auBord: (Bout bout, int sens) => _auBord(vue.numero, bout, sens),
-      onChange: _marque ? _changer : null,
-      onPose: _poser,
-      onMontrer: _montrer,
+      apercu: _apercu,
+      auBord: (Bout bout, int sens) => auBord(vue.numero, bout, sens),
+      onChange: marque ? changer : null,
+      onPose: poser,
+      onMontrer: montrer,
+      onTenu: tenir,
+      onAnnule: annuler,
       child: Padding(
         // La place d'un doigt au bord des lignes.
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

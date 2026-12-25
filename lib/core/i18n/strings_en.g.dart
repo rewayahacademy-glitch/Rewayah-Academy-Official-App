@@ -3900,7 +3900,7 @@ class _Traductions$passage$en extends Traductions$passage$fr {
 	@override String get sEstArrete => 'Stopped at';
 	@override String get finVerset => 'Tap the verse where the student stopped.';
 	@override String get finLigne => 'Tap the line where the student stopped.';
-	@override String get autreSourate => 'Choose another surah';
+	@override String get autreEndroit => 'Choose another place';
 	@override String get ouCommence => 'Where did the student start?';
 }
 
