@@ -26,7 +26,7 @@ const List<String> _etapes = <String>[
   'Les lettres',
   'Lire avec les voyelles',
   'Lire dans le Coran',
-  'Les sourates courtes',
+  "Les sourates courtes, d'Al-Masad à Az-Zalzalah",
 ];
 
 /// La reponse du serveur : [validees] sourates sur 17, l'etape de rang [rang]
@@ -35,8 +35,10 @@ MaProgression progressionFactice({
   required int validees,
   int rang = 3,
   int? page = 602,
+  bool nomsBruts = false,
 }) => MaProgression.depuisJson(<String, Object?>{
   'etape': <String, Object?>{
+    'code': 'BASES-${rang + 1}',
     'nom': _etapes[rang],
     'ordre': rang + 1,
     'objectifs': <String>[],
@@ -64,7 +66,8 @@ MaProgression progressionFactice({
         <String, Object?>{
           'ordre': i + 1,
           'numero': s.$1,
-          'nom': s.$2,
+          // Le nom que la production donne vraiment a la premiere sourate.
+          'nom': nomsBruts && s.$1 == 1 ? 'Al-Faatiha' : s.$2,
           'nom_arabe': s.$3,
           'validee': i < validees,
         },

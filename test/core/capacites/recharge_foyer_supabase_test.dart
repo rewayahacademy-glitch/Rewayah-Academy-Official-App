@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 
 const String _beneficiaires =
     '[{"id": "f6000000-0000-4000-8000-0000000000e2", "solde": {"devise": '
@@ -339,6 +340,14 @@ void main() {
     expect(s.moyen, isNull);
   });
 
+  test('Stripe a encaisse un autre montant : a verifier, jamais un echec', () {
+    final SuiviPaiement s = suiviPaiementJson(
+      jsonDecode(_echec.replaceFirst('paiement_refuse', 'montant_incoherent')),
+    );
+    expect(s.etat, EtatPaiement.aVerifier);
+    expect(s.motif, t.adulte.recharge.source.motifs.montantIncoherent);
+  });
+
   test('chaque etat de la base se lit, un etat inconnu est refuse', () {
     for (final (String sql, EtatPaiement etat) in <(String, EtatPaiement)>[
       ('preparing', EtatPaiement.preparation),
@@ -418,6 +427,111 @@ void main() {
       expect(s.etat, EtatPaiement.attenteConfirmation);
     });
 
+    final String perimee = attente.replaceFirst(
+      '"awaiting_confirmation"',
+      '"stale"',
+    );
+    Map<String, dynamic> stripe(String session) => <String, dynamic>{
+      'commandeId': 'c1',
+      'verifie': true,
+      'session': session,
+    };
+
+    test('commande perimee : Stripe est interroge avant de dire que rien n est '
+        'paye', () async {
+      for (final (String session, EtatPaiement etat)
+          in <(String, EtatPaiement)>[
+            ('expired', EtatPaiement.perime),
+            ('open', EtatPaiement.perime),
+            // Envoye, pas encore confirme par la banque.
+            ('complete', EtatPaiement.attenteConfirmation),
+          ]) {
+        final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
+        final SuiviPaiement s = await _port(
+          rpc: jsonDecode(perimee),
+          corps: corps,
+          fonction: stripe(session),
+        ).suivre('c1');
+        expect(corps, hasLength(1));
+        expect(s.etat, etat, reason: session);
+      }
+      // Stripe ou la fonction ne repond pas (502, 503, 404 sans corps) : on ne
+      // sait pas, et la lecture le dit ; jamais « paiement indisponible ».
+      for (final Exception panne in <Exception>[
+        Exception('stripe ne repond pas'),
+        for (final int statut in <int>[503, 404])
+          RechargeFoyerSupabase.refusPaiement(
+            FunctionException(status: statut),
+          )!,
+      ]) {
+        await expectLater(
+          _port(rpc: jsonDecode(perimee), fonction: panne).suivre('c1'),
+          throwsA(isA<SuiviIncertain>()),
+          reason: '$panne',
+        );
+      }
+    });
+
+    test('commande creditee entre la lecture et la verification : l etat est '
+        'relu, l ancien « perime » n est pas rendu', () async {
+      int lectures = 0;
+      final SuiviPaiement s = await RechargeFoyerSupabase.avecAppels(
+        (String f, Map<String, dynamic>? p) async =>
+            jsonDecode(++lectures == 1 ? perimee : _termine),
+        (Map<String, dynamic> c) async => <String, dynamic>{
+          'commandeId': 'c1',
+          'verifie': false,
+        },
+        adresseRetour: () => 'https://app.test/#/r?commande=COMMANDE_ID',
+        ouvrirPage: (Uri _) {},
+      ).suivre('c1');
+      expect(lectures, 2);
+      expect(s.etat, EtatPaiement.termine);
+    });
+
+    test('commande perimee, payee chez Stripe : creditee, relue', () async {
+      int lectures = 0;
+      final SuiviPaiement s = await RechargeFoyerSupabase.avecAppels(
+        (String f, Map<String, dynamic>? p) async =>
+            jsonDecode(++lectures == 1 ? perimee : _termine),
+        (Map<String, dynamic> c) async => <String, dynamic>{
+          ...stripe('complete'),
+          'issue': 'credite',
+        },
+        adresseRetour: () => 'https://app.test/#/r?commande=COMMANDE_ID',
+        ouvrirPage: (Uri _) {},
+      ).suivre('c1');
+      expect(lectures, 2);
+      expect(s.etat, EtatPaiement.termine);
+    });
+
+    test(
+      'chaque refus de la fonction de paiement a sa cause ; une panne n en a '
+      'pas',
+      () {
+        Exception? refus(int statut, [Object? details]) =>
+            RechargeFoyerSupabase.refusPaiement(
+              FunctionException(status: statut, details: details),
+            );
+        Matcher cause(CausePaiementRefuse c) => isA<PaiementRefuse>().having(
+          (PaiementRefuse e) => e.cause,
+          'cause',
+          c,
+        );
+        const Map<String, String> corps = <String, String>{'error': 'refuse'};
+        expect(refus(400, corps), cause(CausePaiementRefuse.recapitulatif));
+        expect(refus(404, corps), cause(CausePaiementRefuse.recapitulatif));
+        expect(refus(401, corps), cause(CausePaiementRefuse.session));
+        expect(refus(403, corps), cause(CausePaiementRefuse.titulaire));
+        expect(refus(404), isA<CapaciteIndisponible>());
+        expect(refus(503, corps), isA<CapaciteIndisponible>());
+        expect(refus(409, corps), isA<PaiementPrecedentOuvert>());
+        expect(refus(422, corps), isA<MontantChange>());
+        expect(refus(502, corps), isNull);
+        expect(refus(500), isNull);
+      },
+    );
+
     test('FAM-3 : la verification echoue, l etat lu est rendu, aucune '
         'relance', () async {
       final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
@@ -472,8 +586,10 @@ void main() {
     test('le formulaire signale un envoi impossible : la cause part au '
         'serveur, un echec de cet envoi ne casse rien', () async {
       final List<Map<String, dynamic>> corps = <Map<String, dynamic>>[];
-      _port(corps: corps, fonction: Exception('hors ligne'))
-          .signalerFormulaire('c1', 'confirmation', 'total non lu');
+      _port(
+        corps: corps,
+        fonction: Exception('hors ligne'),
+      ).signalerFormulaire('c1', 'confirmation', 'total non lu');
       await Future<void>.delayed(Duration.zero);
       expect(corps.single['signaler'], <String, dynamic>{
         'commandeId': 'c1',

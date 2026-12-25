@@ -36,6 +36,7 @@ import 'package:rewayah_academy/features/classe_tuteur/contexte_classe.dart'
     show cheminClasse;
 import 'package:rewayah_academy/features/demo/finance_demo.dart';
 import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
+import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart'
     show RechargeFoyerPage;
 import 'package:rewayah_academy/features/foyer/photo_eleve.dart';
@@ -107,7 +108,7 @@ void main() {
             ],
             depart: Routes.eleveFinances,
           );
-          await _toucher(tester, find.text(t.adulte.paiements.recharger));
+          await _toucher(tester, find.byKey(FinancesElevePage.rechargerKey));
           expect(find.byType(RechargeFoyerPage), findsOneWidget);
           debugPrint(
             'PNG ${await capturerVue(tester, nom('s102_recharge_eleve'))}',

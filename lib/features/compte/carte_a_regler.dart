@@ -10,7 +10,7 @@ import 'dart:async';
 //
 // Etats : chargement (une ligne en squelette), contenu (la dette, les profils a
 // regulariser et « Recharger »), vide (« Aucun paiement a regler », les
-// finances sont lues et rien n'est du), erreur et hors ligne (une phrase et «
+// finances sont lues et rien n'est a payer), erreur et hors ligne (une phrase et «
 // Reessayer »). Sans source (`CapaciteIndisponible`, production tant que les
 // finances ne sont pas branchees) ou pour un compte qui n'a pas ce droit
 // (`PermissionInsuffisante`, le second adulte), la carte n'existe pas : ce
@@ -89,16 +89,24 @@ class CarteAReglerCompte extends ConsumerWidget {
     } else if (!finances.hasValue) {
       corps = const Skeleton.liste(lignes: 1);
     } else {
-      final List<FinancesProfil> aRegler = <FinancesProfil>[
+      // Un acces ferme sans facture n'est pas toujours a payer (il peut etre
+      // offert) : la source le dit ([aPayer]), la ligne l'attend.
+      final Map<FinancesProfil, bool?> fermes = <FinancesProfil, bool?>{
         for (final FinancesProfil p in finances.requireValue.profils)
-          if (aRecharger(p)) p,
+          if (aRecharger(p)) p: aPayer(ref, p),
+      };
+      final List<FinancesProfil> aRegler = <FinancesProfil>[
+        for (final MapEntry<FinancesProfil, bool?> e in fermes.entries)
+          if (e.value ?? false) e.key,
       ];
       // La dette ne se lit qu'une fois ouverte ; une lecture en echec ou sans
       // source ne fait pas tomber la carte (le Foyer la dit en entier).
       final DetteFamille? ouverte = dette.hasValue && dette.requireValue.ouverte
           ? dette.requireValue
           : null;
-      corps = _Contenu(profils: aRegler, dette: ouverte);
+      corps = fermes.containsValue(null)
+          ? const Skeleton.liste(lignes: 1)
+          : _Contenu(profils: aRegler, dette: ouverte);
     }
     return Padding(
       padding: EdgeInsets.zero,

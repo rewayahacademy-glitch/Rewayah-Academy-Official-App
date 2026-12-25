@@ -77,6 +77,27 @@ abstract final class AppDelais {
     Duration(seconds: 8),
   ];
 
+  /// Apres un paiement envoye par le formulaire, les attentes avant chacune des
+  /// relectures automatiques de la commande, jusqu'a sa confirmation : vingt
+  /// secondes d'attente en tout, de moins en moins souvent, plus la duree des
+  /// lectures ; [guetConfirmationMax] borne l'ensemble. Ensuite la page propose
+  /// « Actualiser ». Valeurs proposees, non mesurees.
+  static const List<Duration> confirmationPaiement = <Duration>[
+    Duration(seconds: 2),
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+    Duration(seconds: 5),
+    Duration(seconds: 8),
+  ];
+
+  /// La duree d'une de ces lectures, au plus : sans reponse, elle compte comme
+  /// manquee et la suivante part. Valeur proposee, non mesuree.
+  static const Duration lectureConfirmationMax = Duration(seconds: 8);
+
+  /// La duree du guet entier, attentes et lectures comprises : passe ce delai,
+  /// la page n'attend plus rien et rend la main. Valeur proposee, non mesuree.
+  static const Duration guetConfirmationMax = Duration(seconds: 30);
+
   /// Revue finale (04/12, point F) : apres « Reessayer », l'echec reste
   /// affiche tant que l'attente n'a pas depasse ce seuil. Un refus rendu tout
   /// de suite ne fait pas clignoter l'ecran (echec, vide, echec). (Duree

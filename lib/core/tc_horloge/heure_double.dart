@@ -12,7 +12,7 @@
 // serveur n'a pas decrit) dit « Heure a confirmer », jamais une heure fausse.
 // Sans lecture des interlocuteurs (chargement, panne, classe sans droit), la
 // seconde ligne retombe sur l'heure de la classe rendue par le serveur, sous
-// son vrai nom : « Heure de la classe », jamais « Chez Sayyid X ».
+// son vrai nom : « Heure du cours », jamais « Chez Sayyid X ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,7 +75,7 @@ String _nommeEnseignant(EnseignantInterlocuteur e) {
 }
 
 /// « Heure de La Mecque » quand le fuseau de la classe est celui de l'academie,
-/// sinon « Heure de la classe » (une classe pas encore convertie : jamais un
+/// sinon « Heure du cours » (une classe pas encore convertie : jamais un
 /// faux nom).
 String libelleHeureDeLaClasse(String? fuseauClasse) {
   final String? academie = horlogeAcademie?.fuseau;
