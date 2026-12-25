@@ -23812,7 +23812,7 @@
       "titre": "Séance reportée · Nouvelle date à venir",
       "titreFixee": "Séance reportée · Nouvelle date fixée",
       "aVenir": "La séance du {quand} n'a pas eu lieu\u00a0: aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
-      "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant de la classe\u00a0: date fixée par {qui} le {le}.",
+      "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant du cours\u00a0: date fixée par {qui} le {le}.",
       "quiEnseignant": "l'enseignant",
       "quiDirection": "la direction",
       "quiApplication": "l'application",
@@ -23821,7 +23821,7 @@
     "enseignant": {
       "titre": "Séance reportée · Nouvelle date à venir",
       "proposee": "Date proposée\u00a0: {quand}.",
-      "echeance": "Confirmez-la ou choisissez-en une autre avant le {quand}\u00a0: la classe n'est prévenue qu'après votre geste.",
+      "echeance": "Confirmez-la ou choisissez-en une autre avant le {quand}\u00a0: rien n'est annoncé avant votre geste.",
       "sansProposition": "Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines\u00a0: choisissez la nouvelle date.",
       "relance": "La nouvelle date n'est toujours pas fixée\u00a0: la direction est prévenue, et vous pouvez encore la fixer vous-même.",
       "suite(plural, param=n)": {
@@ -23841,17 +23841,17 @@
       "erreurLecture": "Vos séances reportées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "planning": {
-      "proposee": "Date proposée\u00a0: {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'est annoncé à la classe.",
+      "proposee": "Date proposée\u00a0: {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'a encore été annoncé.",
       "proposeeSansEcheance": "Date proposée\u00a0: {quand}.",
-      "relance": "La nouvelle date n'a pas été fixée à temps\u00a0: fixez-la. Rien n'est annoncé à la classe."
+      "relance": "La nouvelle date n'a pas été fixée à temps\u00a0: fixez-la. Rien n'a encore été annoncé."
     },
     "notifications": {
       "fixee": "Séance reportée\u00a0: la nouvelle date est fixée.",
       "fixeeQuand": "Séance reportée\u00a0: la nouvelle date est fixée au {quand}.",
       "sansDate": "Une séance reportée attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
-      "sansDateClasse": "La séance reportée de la classe {classe} attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
+      "sansDateClasse": "{classe}\u00a0: la séance reportée attend toujours sa nouvelle date. Fixez-la dans le planning.",
       "sansDateEnseignant": "Votre séance reportée attend toujours sa nouvelle date\u00a0: fixez-la depuis Aujourd'hui.",
-      "sansDateEnseignantClasse": "Votre séance reportée de la classe {classe} attend toujours sa nouvelle date\u00a0: fixez-la depuis Aujourd'hui.",
+      "sansDateEnseignantClasse": "{classe}\u00a0: votre séance reportée attend toujours sa nouvelle date. Fixez-la depuis Aujourd'hui.",
       "titulaireEnRetardFoyer": "L'enseignant n'est pas encore dans la salle\u00a0: un remplaçant est recherché.",
       "remplacantArriveFoyer": "Un remplaçant arrive pour donner le cours."
     }

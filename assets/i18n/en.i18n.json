@@ -11381,7 +11381,7 @@
       "remplacementPreAlerte": "A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.",
       "remplacementInutile": "The replacement is no longer needed: the teacher has arrived. Thank you for being ready.",
       "titulaireEnRetard": "The teacher is not in the room. The academy is looking for a replacement: stay in the room.",
-      "titulaireEnRetardDirection": "A class teacher is not in their room. A replacement is being sought: see the schedule.",
+      "titulaireEnRetardDirection": "A teacher is not in their room. A replacement is being sought: see the schedule.",
       "remplacantArrive": "A replacement is arriving: stay in the room.",
       "classeSupprimee": "The class is closed.",
       "classeSupprimeeSoi": "Your class is closed.",
@@ -23824,7 +23824,7 @@
       "titre": "Session postponed · New date to come",
       "titreFixee": "Session postponed · New date set",
       "aVenir": "The session of {quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.",
-      "fixee": "The session of {quand} did not take place. It will take place on {nouvelle}, with the class teacher: date set by {qui} on {le}.",
+      "fixee": "The session of {quand} did not take place. It will take place on {nouvelle}, with the usual teacher: date set by {qui} on {le}.",
       "quiEnseignant": "the teacher",
       "quiDirection": "the management",
       "quiApplication": "the app",
@@ -23833,7 +23833,7 @@
     "enseignant": {
       "titre": "Session postponed · New date to come",
       "proposee": "Proposed date: {quand}.",
-      "echeance": "Confirm it or choose another one before {quand}: the class is only told once you have done so.",
+      "echeance": "Confirm it or choose another one before {quand}: nothing is announced until you do.",
       "sansProposition": "No free time was found for you and your students in the next four weeks: choose the new date.",
       "relance": "The new date is still not set: the management has been told, and you can still set it yourself.",
       "suite(plural, param=n)": {
@@ -23853,17 +23853,17 @@
       "erreurLecture": "Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment."
     },
     "planning": {
-      "proposee": "Proposed date: {quand}. The teacher has until {echeance} to confirm it. Nothing has been announced to the class.",
+      "proposee": "Proposed date: {quand}. The teacher has until {echeance} to confirm it. Nothing has been announced yet.",
       "proposeeSansEcheance": "Proposed date: {quand}.",
-      "relance": "The new date was not set in time: set it now. Nothing has been announced to the class."
+      "relance": "The new date was not set in time: set it now. Nothing has been announced yet."
     },
     "notifications": {
       "fixee": "Postponed session: the new date is set.",
       "fixeeQuand": "Postponed session: the new date is set for {quand}.",
       "sansDate": "A postponed session still has no new date: set it in the schedule.",
-      "sansDateClasse": "The postponed session of class {classe} still has no new date: set it in the schedule.",
+      "sansDateClasse": "{classe}: the postponed session still has no new date. Set it in the schedule.",
       "sansDateEnseignant": "Your postponed session still has no new date: set it from Today.",
-      "sansDateEnseignantClasse": "Your postponed session with class {classe} still has no new date: set it from Today.",
+      "sansDateEnseignantClasse": "{classe}: your postponed session still has no new date. Set it from Today.",
       "titulaireEnRetardFoyer": "The teacher is not in the room yet: a replacement is being sought.",
       "remplacantArriveFoyer": "A replacement is arriving to give the lesson."
     }

@@ -207,6 +207,7 @@ Deno.test('deplacee, absence, reportee, remplacement : jamais « classe »', () 
   for (const l of ECRITES) {
     for (const [modele, portees] of Object.entries({
       seance_deplacee: ['foyer'], enseignante_absente: ['foyer'], seance_reportee: ['foyer'], remplacement_inutile: ['x'],
+      remplacement_propose: ['x'],
       titulaire_en_retard: ['soi', 'direction'], remplacement_pris: ['remplacant_maintenant', 'remplacant', 'foyer'],
     })) {
       for (const portee of portees) {

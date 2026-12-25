@@ -459,7 +459,7 @@ const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d, PRECISIONS_AR.locale, PRECISIONS_AR.a)
     return avis(d, 'عُرض عليك تعويض', 'عُرض عليك تعويض',
       (quand ? `عُرض عليك تعويض حصة يوم ${quand}.` : 'عُرض عليك تعويض حصة.')
-        + ' أجب في التطبيق حتى يكون الفصل مضمونًا.',
+        + ' أجب في التطبيق حتى تُعقد الحصة في موعدها.',
       'عرض التعويض', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : جملة المعلم البديل (انظر modeles_fr.ts).

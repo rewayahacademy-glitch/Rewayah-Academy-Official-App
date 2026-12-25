@@ -346,8 +346,8 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => {
     const quand = quandSeance(d, PRECISIONS_EN.locale, PRECISIONS_EN.a)
     return avis(d, 'A replacement is offered to you', 'A replacement is offered to you',
-      (quand ? `A class replacement is offered to you for the session of ${quand}.` : 'A class replacement is offered to you.')
-        + ' Reply in the app so that the class is covered.',
+      (quand ? `A replacement is offered to you for the session of ${quand}.` : 'A replacement is offered to you.')
+        + ' Reply in the app so that the session is covered.',
       'View the replacement', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : the replacement teacher's own sentence (see modeles_fr.ts).

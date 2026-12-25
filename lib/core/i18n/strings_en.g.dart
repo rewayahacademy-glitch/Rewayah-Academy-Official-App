@@ -10304,7 +10304,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get remplacementPreAlerte => 'A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.';
 	@override String get remplacementInutile => 'The replacement is no longer needed: the teacher has arrived. Thank you for being ready.';
 	@override String get titulaireEnRetard => 'The teacher is not in the room. The academy is looking for a replacement: stay in the room.';
-	@override String get titulaireEnRetardDirection => 'A class teacher is not in their room. A replacement is being sought: see the schedule.';
+	@override String get titulaireEnRetardDirection => 'A teacher is not in their room. A replacement is being sought: see the schedule.';
 	@override String get remplacantArrive => 'A replacement is arriving: stay in the room.';
 	@override String get classeSupprimee => 'The class is closed.';
 	@override String get classeSupprimeeSoi => 'Your class is closed.';
@@ -18170,7 +18170,7 @@ class _Traductions$h18$famille$en extends Traductions$h18$famille$fr {
 	@override String get titre => 'Session postponed · New date to come';
 	@override String get titreFixee => 'Session postponed · New date set';
 	@override String aVenir({required Object quand}) => 'The session of ${quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.';
-	@override String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'The session of ${quand} did not take place. It will take place on ${nouvelle}, with the class teacher: date set by ${qui} on ${le}.';
+	@override String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'The session of ${quand} did not take place. It will take place on ${nouvelle}, with the usual teacher: date set by ${qui} on ${le}.';
 	@override String get quiEnseignant => 'the teacher';
 	@override String get quiDirection => 'the management';
 	@override String get quiApplication => 'the app';
@@ -18186,7 +18186,7 @@ class _Traductions$h18$enseignant$en extends Traductions$h18$enseignant$fr {
 	// Translations
 	@override String get titre => 'Session postponed · New date to come';
 	@override String proposee({required Object quand}) => 'Proposed date: ${quand}.';
-	@override String echeance({required Object quand}) => 'Confirm it or choose another one before ${quand}: the class is only told once you have done so.';
+	@override String echeance({required Object quand}) => 'Confirm it or choose another one before ${quand}: nothing is announced until you do.';
 	@override String get sansProposition => 'No free time was found for you and your students in the next four weeks: choose the new date.';
 	@override String get relance => 'The new date is still not set: the management has been told, and you can still set it yourself.';
 	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -18213,9 +18213,9 @@ class _Traductions$h18$planning$en extends Traductions$h18$planning$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String proposee({required Object quand, required Object echeance}) => 'Proposed date: ${quand}. The teacher has until ${echeance} to confirm it. Nothing has been announced to the class.';
+	@override String proposee({required Object quand, required Object echeance}) => 'Proposed date: ${quand}. The teacher has until ${echeance} to confirm it. Nothing has been announced yet.';
 	@override String proposeeSansEcheance({required Object quand}) => 'Proposed date: ${quand}.';
-	@override String get relance => 'The new date was not set in time: set it now. Nothing has been announced to the class.';
+	@override String get relance => 'The new date was not set in time: set it now. Nothing has been announced yet.';
 }
 
 // Path: h18.notifications
@@ -18228,9 +18228,9 @@ class _Traductions$h18$notifications$en extends Traductions$h18$notifications$fr
 	@override String get fixee => 'Postponed session: the new date is set.';
 	@override String fixeeQuand({required Object quand}) => 'Postponed session: the new date is set for ${quand}.';
 	@override String get sansDate => 'A postponed session still has no new date: set it in the schedule.';
-	@override String sansDateClasse({required Object classe}) => 'The postponed session of class ${classe} still has no new date: set it in the schedule.';
+	@override String sansDateClasse({required Object classe}) => '${classe}: the postponed session still has no new date. Set it in the schedule.';
 	@override String get sansDateEnseignant => 'Your postponed session still has no new date: set it from Today.';
-	@override String sansDateEnseignantClasse({required Object classe}) => 'Your postponed session with class ${classe} still has no new date: set it from Today.';
+	@override String sansDateEnseignantClasse({required Object classe}) => '${classe}: your postponed session still has no new date. Set it from Today.';
 	@override String get titulaireEnRetardFoyer => 'The teacher is not in the room yet: a replacement is being sought.';
 	@override String get remplacantArriveFoyer => 'A replacement is arriving to give the lesson.';
 }

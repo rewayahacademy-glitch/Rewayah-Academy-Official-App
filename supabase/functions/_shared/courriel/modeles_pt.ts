@@ -349,7 +349,7 @@ const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d, PRECISIONS_PT.locale, PRECISIONS_PT.a)
     return avis(d, 'É-lhe proposta uma substituição', 'É-lhe proposta uma substituição',
       (quand ? `É-lhe proposta a substituição de uma aula a ${quand}.` : 'É-lhe proposta a substituição de uma aula.')
-        + ' Responda na aplicação para que a turma fique assegurada.',
+        + ' Responda na aplicação para que a aula fique assegurada.',
       'Ver a substituição', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : a frase própria do substituto (ver modeles_fr.ts).

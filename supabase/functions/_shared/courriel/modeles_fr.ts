@@ -520,7 +520,7 @@ export const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d)
     return avis(d, 'Un remplacement vous est proposé', 'Un remplacement vous est proposé',
       (quand ? `Un remplacement de cours vous est proposé pour la séance du ${quand}.` : 'Un remplacement de cours vous est proposé.')
-        + ' Répondez dans l’application pour que la classe soit assurée.',
+        + ' Répondez dans l’application pour que le cours soit assuré.',
       'Voir le remplacement', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : le remplacant retenu (portee « remplacant_maintenant » ou « remplacant ») lit sa propre phrase ;
