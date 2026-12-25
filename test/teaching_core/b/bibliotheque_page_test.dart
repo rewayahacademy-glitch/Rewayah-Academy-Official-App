@@ -183,10 +183,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Aucune des deux n'a de `cover_asset`, et pourtant les deux portent un
-      // monogramme different : c'est le repli controle de la spec 6.1.
-      expect(find.text('PS'), findsOneWidget);
-      expect(find.text('SS'), findsOneWidget);
+      // Aucune des deux n'a de `cover_asset`, et pourtant on les distingue :
+      // chacune porte son titre, dans l'image (repli controle de la spec 6.1).
+      for (final String titre in <String>[
+        'Premier support',
+        'Second support',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(VignetteRessource),
+            matching: find.text(titre, findRichText: true),
+          ),
+          findsOneWidget,
+          reason: titre,
+        );
+      }
     });
 
     testWidgets('lecture en echec : un etat de panne, pas un catalogue vide', (

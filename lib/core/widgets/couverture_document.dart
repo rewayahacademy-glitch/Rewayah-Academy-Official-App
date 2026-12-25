@@ -19,8 +19,9 @@ import 'image_livre.dart';
 /// Le titre est aussi grand que le cadre le permet, trois lignes au plus, aucun
 /// mot coupe ; plus long, il s'abrege en fin de mot. Il se lit dans sa langue et
 /// dans son sens, quelle que soit celle de l'application. Comme sur la
-/// couverture d'un livre, il ne suit pas l'agrandissement des textes : il est
-/// ecrit a cote, a la bonne taille.
+/// couverture d'un livre, il fait partie de l'image : il ne suit pas
+/// l'agrandissement des textes et ne se choisit pas a la souris ; il est ecrit a
+/// cote, a la bonne taille.
 ///
 /// Le cadre est une image du site. Avant qu'elle vienne, ou si elle ne vient
 /// pas, la couleur, le signe et le titre sont deja la : rien ne saute.
@@ -236,6 +237,7 @@ class _Mots extends StatelessWidget {
                           : CouvertureDocument.lignes,
                       textAlign: TextAlign.center,
                       style: style.copyWith(fontSize: pose.taille),
+                      dessine: true,
                     ),
                   ),
                 );

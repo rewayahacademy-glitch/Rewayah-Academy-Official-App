@@ -39,12 +39,18 @@ class TexteSansCoupure extends StatelessWidget {
     this.nomsComposesEntiers = false,
     this.largeurAuPlusLong = false,
     this.lignesAbrege,
+    this.dessine = false,
   });
 
   /// Un texte long d'une liste s'arrete a ce nombre de lignes, **en fin de
   /// mot**, suivi de « … » (aucun mot coupe, taille gardee) ; le lecteur
   /// d'ecran lit toujours le texte entier. Nul : le texte entier se montre.
   final int? lignesAbrege;
+
+  /// Vrai : le texte fait partie d'une image (le titre d'une couverture, ecrit
+  /// aussi a cote). Il ne se choisit pas a la souris ; copier la page ne donne
+  /// pas le titre deux fois.
+  final bool dessine;
 
   /// Vrai : un nom compose (« Al-Badr ») ne passe pas a la ligne apres son
   /// trait d'union. Faux par defaut : ailleurs, la coupure au trait d'union
@@ -126,6 +132,13 @@ class TexteSansCoupure extends StatelessWidget {
                   c.maxWidth,
                   lignesAbrege!,
                 );
+          if (dessine) {
+            return RichText(
+              text: TextSpan(text: rendu, style: complet),
+              textAlign: textAlign ?? TextAlign.start,
+              textScaler: retenue,
+            );
+          }
           return Text(
             rendu,
             style: style,

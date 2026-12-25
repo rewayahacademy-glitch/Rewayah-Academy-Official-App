@@ -329,7 +329,7 @@ void main() {
       for (final TypeRessource t in _types)
         CouvertureDocument(titre: 'Lettres', type: t),
     ], largeur: 64);
-    expect(find.text('Lettres'), findsNothing);
+    expect(find.text('Lettres', findRichText: true), findsNothing);
     for (final TypeRessource t in _types) {
       expect(find.byIcon(CouvertureDocument.signeDe(t).repos), findsOneWidget);
     }
@@ -371,7 +371,7 @@ void main() {
         livre: CouvertureLivre.priere,
       ),
     ], largeur: 160);
-    expect(find.text('La prière'), findsOneWidget);
+    expect(find.text('La prière', findRichText: true), findsOneWidget);
     expect(find.byType(Icon), findsNothing);
     expect(find.byType(ImageDuSite), findsNothing);
   });
