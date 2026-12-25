@@ -5,13 +5,11 @@
 - **Les noms des sourates** (#1123) : une seule écriture par langue, « An-Nâs » en français, « Al-Fatiha » et « An-Nas » en anglais. Le site en écrivait deux autrement.
 - **La question du niveau** (#1136) : en anglais et en arabe, elle demandait où l'élève se trouve (« Where is Adam today? », « أين آدم اليوم؟ »). Elle demande maintenant son niveau.
 
-## D'abord, ce qui n'est pas fait
+## Ce qui restait à faire, et qui l'est depuis
 
-- **Dans la Bibliothèque en anglais, un livre dit encore « Al-Fatihah »** (« Al-Fatihah and the last juz of the Quran… »). C'est l'application qui l'écrit ; l'image du site suivra quand elle
-  l'aura corrigé.
-- **Les articles en anglais n'ont pas bougé.** Ils disent « Al-Baqarah », « Al-Jumu'ah », « Al-Ma'idah » et « Al-Qiyamah » ; l'application dit « Al-Baqara », « Al-Jumu'a », « Al-Ma'ida » et
-  « Al-Qiyama ». Un texte du directeur ne se corrige pas sans lui : le pilote lui pose la question.
-- **L'accueil de la famille va changer** (#1116, « Le rendez-vous » et « Le chemin ») : l'image et le film `accueil` seront à refaire le jour où cette demande est en ligne.
+- **Dans la Bibliothèque en anglais, un livre disait « Al-Fatihah »** : corrigé dans l'application (#1128), et sur le site avec #1150.
+- **Les articles en anglais** : cinq sourates suivent l'application depuis le 25/12, voir la fin de cette fiche.
+- **Le nouvel accueil de la famille** (#1116) : ses écrans sont sur le site depuis #1148.
 
 ## Deux défauts à moi, trouvés en refaisant ces images
 
@@ -47,3 +45,19 @@ pas l'ancienne, rognée.
 - Un essai garde l'écriture des sourates : `tests/test_programme.py`. Il échoue sur le site d'avant. Il ne lit pas l'application : un nom changé là-bas n'arrête pas la mise en ligne.
 
 Les prénoms, la classe et les dates restent ceux de la démonstration : aucune vraie personne.
+
+## Les articles en anglais, le 25/12
+
+Ordre du pilote du 25/12 : le directeur a demandé une seule écriture partout (24/12). Seuls ces noms changent dans les articles, rien d'autre.
+
+| Article en anglais | Avant | Maintenant |
+| :--- | :--- | :--- |
+| My child is tired | Surah Al-Baqarah (Quran 2:286) | Surah Al-Baqara (Quran 2:286) |
+| Learning the Quran in a group | Surah Al-Baqarah (Quran 2:148) | Surah Al-Baqara (Quran 2:148) |
+| Learning the Quran in a group | Surah Al-Ma’idah (Quran 5:2) | Surah Al-Ma’ida (Quran 5:2) |
+| Learning the Quran alone, without a teacher | Surah Al-Qiyamah (Quran 75:16-18) | Surah Al-Qiyama (Quran 75:16-18) |
+| Learning the Quran alone, without a teacher | Surah Al-Jumu’ah (Quran 62:2) | Surah Al-Jumu’a (Quran 62:2) |
+| Teaching your child the Quran | Surah Al-Alaq (Quran 96:1-5) | Surah Al-’Alaq (Quran 96:1-5) |
+
+Les six autres sourates citées avec leur verset étaient déjà écrites comme dans l'application. Un essai compare maintenant chaque nom à son numéro (`tests/test_programme.py`) ; il échoue
+sur le site d'avant. En français, tout était déjà pareil. L'espagnol et le portugais gardent l'orthographe de leur langue : l'application n'existe pas dans ces langues.

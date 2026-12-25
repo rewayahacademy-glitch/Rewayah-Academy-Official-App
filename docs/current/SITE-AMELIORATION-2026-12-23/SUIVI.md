@@ -1,6 +1,6 @@
 # Le site public : où en est chaque lot
 
-Relevé du 25/12/2026, 6 h 30 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 25/12/2026, 8 h 45 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
@@ -24,13 +24,14 @@ Relevé du 25/12/2026, 6 h 30 UTC. Il se met à jour à chaque fusion et à chaq
 | Le site au téléphone | #1119, fiche `15` | Au téléphone aussi, les titres se lèvent et les images s'ouvrent sous les yeux ; la page défile sans à-coup | **En ligne** depuis le 24/12, 17 h 54 UTC ; le site servi est identique à `main`, 302 fichiers sur 302. Pas vu sur un vrai téléphone |
 | Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | **En ligne** depuis le 24/12 à 19 h 01 UTC ; le site servi est identique à `main`, 302 fichiers sur 302 |
 | Écrans animés, l'accueil | #1124, fiche `17` | Elle voit l'application servir, en quelques secondes, dans sa langue | **En ligne** depuis le 24/12 à 19 h 33 UTC ; le site servi est identique à `main`, 326 fichiers sur 326. Pas vu sur un vrai téléphone |
-| Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | **En ligne** depuis le 24/12 à 23 h 38 UTC ; le site servi est identique à `main`, 422 fichiers sur 422. Pas vu sur un vrai téléphone ni dans Safari |
+| Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu | **En ligne** depuis le 24/12 à 23 h 38 UTC ; le site servi est identique à `main`, 422 fichiers sur 422. Pas vu sur un vrai téléphone ni dans Safari |
 | Les écrans suivent l'application : les noms des sourates, la question du niveau | #1141, `claude/site-noms-des-sourates`, fiche `19` | Elle lit les mêmes mots sur le site et dans l'application ; deux titres coupés sont entiers | **En ligne** depuis le 25/12 à 1 h 32 UTC ; le site servi est identique à `main`, 422 fichiers sur 422 |
 | Deux défauts en ligne | #1142, fiche `20` | Sur une tablette, elle lit sur combien de séances le prix est calculé ; une adresse qui finit par une barre mène à la page | **En ligne** depuis le 25/12 à 0 h 58 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et `/fr/cours/` mène à la page. Pas vu sur une vraie tablette |
 | Une adresse sans la langue | #1145, `claude/site-adresses-sans-langue`, fiche `21` | `rewayahacademy.com/tarifs` ouvre la page des tarifs dans sa langue, au lieu d'une page introuvable | **En ligne** depuis le 25/12 à 2 h 00 UTC. Essayé sur le vrai site : les dix adresses, avec et sans barre, en arabe, en anglais, en espagnol et sans langue, 80 essais sur 80 ; `/connexion`, `/avis` et `/inscription` partent toujours vers l'application |
 | Le nouvel accueil des familles | #1148, `claude/site-rendez-vous`, fiche `22` | Elle voit sur le site l'accueil qu'elle trouvera dans l'application : la dernière fois, la page où l'on reprend, le passage à revoir ensemble. Une image refaite se voit tout de suite | **En ligne** depuis le 25/12 à 2 h 47 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et sur sept pages les 86 images et les 39 films servis sont les bons. Pas vu sur un vrai téléphone |
-| « Le chemin » de l'enfant | #1150, `claude/site-le-chemin`, fiche `23` | L'image à côté de « Toute la famille dans un seul compte » montre enfin où en est chaque enfant : 5 sourates sur 17, ou l'étape 1 sur 4 | Accord du pilote du 25/12 ; images refaites avec les derniers mots de l'application ; à fusionner |
-| Le haut des pages | #1150 aussi, fiche `24` | Au téléphone, l'image du haut arrive plus tôt et pour moins d'octets ; en arabe, la page ne saute plus pendant qu'elle se charge ; un lecteur d'écran retrouve toujours le bouton d'inscription | À relire, avec « Le chemin » |
+| « Le chemin » de l'enfant | #1150, `claude/site-le-chemin`, fiche `23` | L'image à côté de « Toute la famille dans un seul compte » montre enfin où en est chaque enfant : 5 sourates sur 17, ou l'étape 1 sur 4 | **En ligne** depuis le 25/12 à 7 h 10 UTC ; le site servi est identique à `main`, 446 fichiers comparés, et sur neuf pages les 96 images et les 44 films servis sont les bons. Pas vu sur un vrai téléphone |
+| Le haut des pages | #1150 aussi, fiche `24` | Au téléphone, l'image du haut arrive plus tôt et pour moins d'octets ; en arabe, la page ne saute plus pendant qu'elle se charge ; un lecteur d'écran retrouve toujours le bouton d'inscription | **En ligne**, avec « Le chemin » |
+| Les sourates dans les articles en anglais | `claude/site-sourates-anglais`, fiche `19` | Cinq sourates s'y écrivent comme dans l'application | À relire |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
@@ -52,8 +53,9 @@ Le pilote a installé la clé à 19 h 43 UTC. Vérifié sur la mise en ligne de 
 
 | Question | Ce que le site fait en attendant |
 | :--- | :--- |
-| Un bouton WhatsApp près des prix ? Le directeur craint les messages indésirables (M-36) | WhatsApp reste sur Contact seulement |
-| Un détail de l'article du directeur « Apprendre seul » (« an'amti ») : fiche du lot 4 | L'article reste mot pour mot |
+| Un détail de l'article du directeur « Apprendre seul » (« an'amti ») : fiche du lot 4. Le pilote lui montre la phrase | L'article reste mot pour mot |
+
+Tranché par le pilote, le 25/12 : pas de bouton WhatsApp près des prix. WhatsApp reste sur Contact seulement (M-36), jusqu'à un nouvel ordre du directeur.
 
 ## À reprendre plus tard
 
