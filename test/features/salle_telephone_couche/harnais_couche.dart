@@ -152,7 +152,13 @@ Future<void> toucherCouche(WidgetTester tester, String geste) async {
     case 'trait':
       await toucher(BandeEcriture.cleTrait);
     case 'temps':
-      await toucher(DynamiqueChrono.cleDeplier);
+      // Depliee cinq secondes : attendre que tout s'arrete la verrait repliee.
+      await tester.ensureVisible(find.byKey(DynamiqueChrono.cleDeplier).first);
+      await tester.pump();
+      await tester.tap(find.byKey(DynamiqueChrono.cleDeplier).first);
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
     default:
       await toucher(BarreCommandesTelephone.clePlus);
       if (geste == 'eleves') await toucher(BarreCommandesTelephone.cleEleves);

@@ -5500,11 +5500,11 @@ class _ErreurCamera extends StatelessWidget {
     final String cause = navigateur == null
         ? t.salle.cameraEchecAbsente
         : causeEchecCamera(navigateur);
-    // L'erreur de camera est une pilule translucente sous la ligne d'etat, dans
-    // la couche qui se masque, jamais un bloc qui pousse la page. Ce qui
+    // L'erreur de camera est une carte opaque (elle passe sur des visages)
+    // sous la ligne d'etat, dans la couche qui se masque, jamais un bloc qui pousse la page. Ce qui
     // manque, la cause et quoi faire (K-59) ; le message du navigateur va a la
     // supervision, pas a l'ecran.
-    final TextStyle style = palette.piluleSalle.applyTo(
+    final TextStyle style = palette.surfaceRaised.applyTo(
       textes.bodySmall ?? const TextStyle(),
     );
     // Le message et sa croix sont deux noeuds : le message s'annonce, la
@@ -5516,7 +5516,7 @@ class _ErreurCamera extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.sm),
         child: DecoratedBox(
-          decoration: palette.piluleSalle.decoration(
+          decoration: palette.surfaceRaised.decoration(
             borderRadius: AppRadius.arrondiLg,
           ),
           child: Padding(
@@ -5538,7 +5538,7 @@ class _ErreurCamera extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             t.salle.cameraEchec,
-                            style: palette.piluleSalle.applyTo(
+                            style: palette.surfaceRaised.applyTo(
                               textes.labelMedium ?? const TextStyle(),
                             ),
                           ),

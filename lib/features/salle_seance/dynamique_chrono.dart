@@ -1087,9 +1087,13 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
 /// de la Dynamique chrono, jamais repliees, jamais sur la page. La mention
 /// n'est jamais rendue au controleur (la vue n'en a pas).
 class LigneEtatSalle extends StatelessWidget {
-  const LigneEtatSalle({required this.vue, super.key});
+  const LigneEtatSalle({required this.vue, this.courte = false, super.key});
 
   final VueSeance vue;
+
+  /// Deux mots a l'ecran (« Reseau faible »), la phrase entiere au lecteur
+  /// d'ecran : la ligne tient dans une place reservee.
+  final bool courte;
 
   /// La cle de la ligne (tests de geometrie).
   static const Key cle = ValueKey<String>('ligne-etat-salle');
@@ -1106,6 +1110,19 @@ class LigneEtatSalle extends StatelessWidget {
         // Une situation de reseau passe avant « En salle ».
         !vue.reseauADire;
     return enSalle ? t.presence.presente : vue.texteConnexion;
+  }
+
+  /// Le mot d'etat en deux mots.
+  static String motCourtDe(VueSeance vue) => vue.connexion.etablie
+      ? t.salle.reseau.faible
+      : t.salle.seance.reconnexion;
+
+  /// La hauteur d'une ligne reservee : la pilule, au texte choisi.
+  static double hauteurReservee(BuildContext context) {
+    final TextStyle? style = Theme.of(context).textTheme.labelMedium;
+    return MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 12) *
+            (style?.height ?? 1.4) +
+        2 * AppSpacing.xs;
   }
 
   /// La ligne a-t-elle quelque chose a dire ? Sinon elle n'est pas posee.
@@ -1131,11 +1148,13 @@ class LigneEtatSalle extends StatelessWidget {
             liveRegion: true,
             // Le mot d'etat est LA pastille du produit (`StatusPill`), la meme
             // que partout ailleurs ; plus de point et de texte poses a la main.
+            label: courte ? mot : null,
+            excludeSemantics: courte,
             child: FonduLiquide(
               cle: mot,
               child: StatusPill(
                 key: cleMot,
-                libelle: mot,
+                libelle: courte ? motCourtDe(vue) : mot,
                 // Seule une situation a dire (reconnexion, reseau faible,
                 // image coupee) s'affiche : toujours a surveiller.
                 ton: TonEtat.avertissement,
@@ -1166,6 +1185,7 @@ class ZoneChrono extends StatelessWidget {
     this.finEnColonne = false,
     this.avecChrono = true,
     this.avecLigneEtat = true,
+    this.ligneReservee = false,
     this.cleBarre = const ValueKey<String>('ligne-etat-telephone'),
     this.largeurDepliee,
     this.descenteDepliee = 0,
@@ -1182,6 +1202,10 @@ class ZoneChrono extends StatelessWidget {
   /// Faux : le mot d'etat et la mention sont poses ailleurs, dans une autre
   /// rangee reservee (colonne de l'ordinateur trop serree).
   final bool avecLigneEtat;
+
+  /// La ligne d'etat garde sa place, meme quand elle n'a rien a dire : une
+  /// coupure du reseau ne pousse pas ce qui est dessous.
+  final bool ligneReservee;
 
   final VueSeance vue;
 
@@ -1234,7 +1258,17 @@ class ZoneChrono extends StatelessWidget {
           finEnColonne: finEnColonne,
           largeurDepliee: largeurDepliee,
           descenteDepliee: descenteDepliee,
-          ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
+          ligne: avecLigneEtat && ligneReservee
+              ? SizedBox(
+                  width: l,
+                  height: LigneEtatSalle.hauteurReservee(context),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LigneEtatSalle(vue: vue, courte: true),
+                  ),
+                )
+              : avecLigneEtat && LigneEtatSalle.aDire(vue)
               ? LigneEtatSalle(vue: vue)
               : null,
         ),

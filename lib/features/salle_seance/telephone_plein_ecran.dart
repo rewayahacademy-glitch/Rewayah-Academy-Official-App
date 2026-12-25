@@ -126,6 +126,9 @@ bool ecritDebout(BuildContext context, VueSeance vue, {required bool ecrit}) {
 /// Les eleves sous le tableau, telephone debout (tests).
 const Key cleElevesDebout = ValueKey<String>('eleves-debout');
 
+/// La phrase du reseau, telephone debout (tests).
+const Key clePhraseReseau = ValueKey<String>('phrase-reseau-debout');
+
 /// Le plus long telephone couche (environ 1000 points), jamais une tablette.
 const double largeurMaxTelephoneCouche = 1024;
 
@@ -832,6 +835,7 @@ class TelephonePleinEcran extends StatelessWidget {
                         largeur: z.maxWidth,
                         onPause: actions.onPause,
                         microOuvert: microOuvertEntendu(vue, local),
+                        ligneReservee: debout,
                       ),
                     ),
                   ),
@@ -1053,6 +1057,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     _minuterieMicroAttente?.cancel();
     _minuterieFin?.cancel();
     _minuterieAlerte?.cancel();
+    _minuterieReseau?.cancel();
     _piloteEcoute?.parDessus.removeListener(_surIleDepliee);
     super.dispose();
   }
@@ -2217,6 +2222,23 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     }
   }
 
+  /// La phrase du reseau, dite une fois sous les outils ; la ligne du temps en
+  /// garde deux mots tant que cela dure.
+  String? _reseauVu;
+  bool _reseauLu = false;
+  Timer? _minuterieReseau;
+
+  void _suivreLeReseau(String? phrase) {
+    if (phrase == _reseauVu) return;
+    _reseauVu = phrase;
+    _reseauLu = false;
+    _minuterieReseau?.cancel();
+    if (phrase == null) return;
+    _minuterieReseau = Timer(AppMouvement.alerteChrono, () {
+      if (mounted) setState(() => _reseauLu = true);
+    });
+  }
+
   /// La hauteur de la carte du trait, texte x1 : deux rangees de couleurs, les
   /// epaisseurs et leurs marges.
   static const double _hauteurCarteTrait = 4 * AppTouchTarget.standard;
@@ -2472,6 +2494,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       PorteeFinSeance.afficheDe(context),
       alerte: media?.alerte == null ? null : media!.numeroAlerte,
     );
+    // Un echec a son bloc, avec son geste.
+    final String? reseau =
+        vue.titreEchec != null || (vue.connexion.etablie && !vue.reseauADire)
+        ? null
+        : LigneEtatSalle.motDe(context, vue);
+    _suivreLeReseau(reseau);
     final double marge = ecran.width < 360 ? AppSpacing.sm : AppSpacing.lg;
     const double rangee = largeurBandeCouchee + 2 * AppSpacing.sm;
     final double barre =
@@ -2497,6 +2525,29 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
+        if (reseau != null && !_reseauLu)
+          ExcludeSemantics(
+            // La ligne du temps le dit deja au lecteur d'ecran.
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: DecoratedBox(
+                key: clePhraseReseau,
+                decoration: palette.surfaceRaised.decoration(
+                  borderRadius: AppRadius.arrondiLg,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Text(
+                    reseau,
+                    style: palette.surfaceRaised.applyTo(
+                      Theme.of(context).textTheme.bodySmall ??
+                          const TextStyle(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (!_alerteLue) ?media?.alerte,
       ],
     );

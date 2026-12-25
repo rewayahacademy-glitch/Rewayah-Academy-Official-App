@@ -11,6 +11,8 @@ import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart';
 import 'package:rewayah_academy/core/tc_outils/etat_outils.dart';
 import 'package:rewayah_academy/core/tc_outils/operations_personnelles.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart'
+    show EtatSalle;
 import 'package:rewayah_academy/core/widgets/grille_visages.dart';
 import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
@@ -325,6 +327,71 @@ void main() {
       }
     },
   );
+
+  testWidgets('reseau coupe, faible, revenu : ni la page ni ses outils ne '
+      'bougent ; deux mots restent, la phrase se lit puis part', (
+    WidgetTester tester,
+  ) async {
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      for (final (Size taille, EdgeInsets zone) in taillesDebout) {
+        for (final double echelle in <double>[1, 2]) {
+          for (final Surface surface in <Surface>[
+            Surface.tableau,
+            Surface.coran,
+          ]) {
+            final FauxMoteurSalle moteur = await ouvrirCouchee(
+              tester,
+              taille: taille,
+              zone: zone,
+              surface: surface,
+              echelle: echelle,
+            );
+            final Rect page = tester.getRect(_page);
+            final Rect outils = tester.getRect(_outils);
+            void immobile() {
+              expect(tester.getRect(_page), page);
+              expect(tester.getRect(_outils), outils);
+            }
+
+            Future<void> attendre(Duration duree) async {
+              for (int i = 0; i < duree.inMilliseconds; i += 100) {
+                await tester.pump(const Duration(milliseconds: 100));
+                immobile();
+              }
+            }
+
+            moteur.poser(EtatSalle.reconnexion);
+            await attendre(const Duration(seconds: 1));
+            final Finder mot = find.byKey(LigneEtatSalle.cleMot);
+            expect(mot, findsOneWidget);
+            expect(
+              tester.getRect(mot).bottom,
+              lessThanOrEqualTo(page.top + 0.5),
+            );
+            expect(find.byKey(clePhraseReseau), findsOneWidget);
+            if (surface == Surface.tableau) {
+              expect(
+                tester.getRect(find.byKey(clePhraseReseau)).overlaps(page),
+                isFalse,
+              );
+            }
+            await attendre(AppMouvement.alerteChrono);
+            expect(find.byKey(clePhraseReseau), findsNothing);
+            expect(mot, findsOneWidget);
+            moteur
+              ..poser(EtatSalle.retabli)
+              ..poser(EtatSalle.connecte);
+            await attendre(const Duration(seconds: 6));
+            expect(mot, findsNothing);
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(seconds: 1));
+          }
+        }
+      }
+    }
+  });
 
   testWidgets('aucun eleve, huit eleves : rien ne deborde', (
     WidgetTester tester,

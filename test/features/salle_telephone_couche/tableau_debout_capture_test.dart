@@ -8,8 +8,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart'
+    show EtatSalle;
 
 import '../../capture/outil_capture.dart';
+import '../../support/harnais.dart' show FauxMoteurSalle;
 import '../../support/mushaf_15l.dart' show chargerPoliceMadina15;
 import 'harnais_couche.dart';
 
@@ -74,6 +77,37 @@ void main() {
           );
           await capturer(tester, nom);
         });
+      }
+    }
+    // Le reseau coupe, la camera refusee : a l'arrivee, puis une fois lu.
+    for (final (Size taille, EdgeInsets zone) in taillesDebout) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        for (final String cas in <String>['reseau', 'reseau-lu', 'camera']) {
+          final String nom =
+              '$cas-${taille.width.toInt()}-${langue.languageCode}';
+          testWidgets(nom, (WidgetTester tester) async {
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            final FauxMoteurSalle moteur = await ouvrirCouchee(
+              tester,
+              taille: taille,
+              zone: zone,
+              surface: Surface.tableau,
+              camera: cas != 'camera',
+              densite: 2,
+            );
+            if (cas == 'camera') {
+              moteur.erreurCamera = StateError('NotAllowedError');
+              salleMontee(tester).actions.onCamera!();
+            } else {
+              moteur.poser(EtatSalle.reconnexion);
+            }
+            await tester.pump();
+            for (int i = 0; i < (cas == 'reseau-lu' ? 100 : 10); i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+            await capturer(tester, nom);
+          });
+        }
       }
     }
   });
