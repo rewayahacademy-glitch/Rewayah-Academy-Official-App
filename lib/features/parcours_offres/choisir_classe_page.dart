@@ -1062,12 +1062,16 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
 
   // --- 5. Les places ----------------------------------------------------------
 
-  /// La ligne « Filles de 6 a 9 ans, en francais · heures de Paris ».
+  /// La ligne « Filles de 6 a 9 ans, en francais · heures de Paris ». Elle ne
+  /// dit que ce qui est vrai de tous les horaires de la page.
   String _sousTitre(List<CarteVitrine> cartes) {
     final List<LangueCours> lues =
         ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
-    final String? langue = nomLangueVitrine(widget.langue, lues);
-    final String? public = phrasePublic(cartes.firstOrNull?.cote);
+    final String? langue = nomLangueVitrine(
+      langueCommune(cartes, widget.langue),
+      lues,
+    );
+    final String? public = phrasePublic(coteCommun(cartes));
     final String? tranche = widget.tranche;
     final String premiere = public == null
         ? (tranche ?? '')
@@ -1435,7 +1439,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     final String? public = phrasePublic(carte?.cote);
     final String? tranche = widget.tranche;
     final String? classe = public == null
-        ? tranche
+        ? (tranche == null ? null : majuscule(tranche))
         : tranche == null
         ? public
         : t.vitrine.publicDe(public: public, tranche: tranche);
@@ -1471,6 +1475,10 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               regles: ref.watch(reglesAcademieProvider).value,
               adulte: c.sujet.typePublic == 'adulte',
               ouverte: carte?.sorte == SorteCarteVitrine.classe,
+              peutEtreMixte: peutEtreMixte(
+                carte,
+                adulte: c.sujet.typePublic == 'adulte',
+              ),
             ),
           ),
         ],
