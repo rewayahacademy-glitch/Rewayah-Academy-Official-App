@@ -316,18 +316,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ouvrir, tourner une page et fermer, en moins d une seconde : la '
+  testWidgets('tourner vers une autre partie du livre et fermer aussitot : la '
       'page tournee est gardee', (WidgetTester tester) async {
+    final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
+    final VoletLivre avant = plan.ouverts.first,
+        apres = plan.ouverts.elementAt(1);
     final FauxMaLecture compte = FauxMaLecture(
-      moi: LectureDe(mode: const ReglageLivre().garde),
+      moi: LectureDe(
+        mode: const ReglageLivre().garde,
+        places: placesDe(<PlaceLecture>[
+          _arrete(LivreClasse.apprendre, avant.etat.dernier),
+        ]),
+      ),
     );
-    await _ouvrir(tester, LivreClasse.priere, compte);
+    await _ouvrir(tester, LivreClasse.apprendre, compte);
+    expect(_page(tester).numero, avant.etat.dernier);
+    await tester.pump(AppDelais.pageLue * 2);
     await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(_gardee(compte, LivreClasse.priere), isNull);
+    await tester.pump(AppDelais.pageLue ~/ 2);
     _livreOuvert.value = false;
     await tester.pumpAndSettle();
-    expect(_gardee(compte, LivreClasse.priere), 2);
+    expect(_gardee(compte, LivreClasse.apprendre), apres.etat.premier);
   });
 
   testWidgets('la meme chose avec son enfant : c est lui qui s y arrete', (
@@ -439,6 +448,14 @@ void main() {
     await tester.pumpAndSettle();
     final int choisie = _page(tester).numero;
     expect(choisie, isNot(9));
+    Future<int?> gardee() async {
+      await tester.pump(AppDelais.pageLue);
+      await tester.pump(AppDelais.envoiDeLaPlace);
+      await tester.pumpAndSettle();
+      return _gardee(compte, LivreClasse.priere);
+    }
+
+    expect(await gardee(), choisie);
 
     await allerA();
     expect(revenir, findsOneWidget);
@@ -446,6 +463,7 @@ void main() {
     await tester.tap(revenir);
     await tester.pumpAndSettle();
     expect(_page(tester).numero, 9);
+    expect(await gardee(), 9);
 
     await allerA();
     await tester.tap(revenir);

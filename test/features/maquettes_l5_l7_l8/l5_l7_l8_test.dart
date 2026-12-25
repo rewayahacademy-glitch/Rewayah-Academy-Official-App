@@ -3,6 +3,8 @@
 // au bureau, lignes au telephone, memes cles. Compte : « Finances de la famille
 // » en tete quand la source existe, absente sinon, et deux colonnes au bureau.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -12,14 +14,18 @@ import 'package:rewayah_academy/core/capacites/port_dette_famille.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_famille.dart';
 import 'package:rewayah_academy/core/capacites/port_politiques_commerciales.dart';
+import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/dette_famille.dart';
+import 'package:rewayah_academy/core/finance/finances_profil.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/page_compte.dart';
+import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/compte/carte_a_regler.dart';
 import 'package:rewayah_academy/features/suivi_foyer/composants_historique.dart';
 
@@ -27,6 +33,8 @@ import '../../router/support_routeur.dart' show stabiliser;
 import '../../support/demo/finance_demo.dart';
 import '../classe_tuteur/support_classe.dart';
 import '../compte/support_compte.dart';
+import '../foyer/support_serveur_paiement.dart'
+    show FinancesAccesOffert, ListeAPayer;
 import '../historique/support_historique.dart' hide classeA;
 
 class _Dette implements PortDetteFamille {
@@ -232,6 +240,70 @@ void main() {
       await monterCompte(tester);
       expect(find.byKey(CarteAReglerCompte.cle), findsNothing);
       expect(find.text(t.compte.aRegler.titre), findsNothing);
+    });
+
+    // R4 du directeur (24/12/2026) : un acces ferme sans facture n'est pas
+    // toujours a payer, il peut etre offert. La liste des profils a payer le
+    // dit, la carte l'attend.
+    group('acces expire sans facture', () {
+      final FinancesProfil eleve = DonneesFinanceDemo.profils(
+        JeuFoyerFinance.unProfil,
+      ).single;
+      final Finder payer = find.byKey(CarteAReglerCompte.rechargerKey);
+      final Finder rien = find.text(t.compte.aRegler.rien);
+      Future<void> monter(WidgetTester tester, ListeAPayer liste) =>
+          monterCompte(
+            tester,
+            surcharges: <Override>[
+              portPaiementsFoyerProvider.overrideWithValue(
+                const FinancesAccesOffert(facture: false),
+              ),
+              portPolitiquesCommercialesProvider.overrideWithValue(
+                const PolitiquesCommercialesDemo(),
+              ),
+              portPolitiqueFamilleProvider.overrideWithValue(
+                const PolitiqueFamilleDemo(),
+              ),
+              portRechargeFoyerProvider.overrideWithValue(liste),
+            ],
+          );
+
+      testWidgets('rien de propose (acces offert) : aucun paiement a regler, '
+          'aucun « Payer »', (WidgetTester tester) async {
+        await monter(
+          tester,
+          ListeAPayer.propose(eleve.profilId, const <Montant>[]),
+        );
+        expect(rien, findsOneWidget);
+        expect(payer, findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('la liste tarde : ni « Payer » ni « rien a regler » avant '
+          'la reponse', (WidgetTester tester) async {
+        final Completer<List<BeneficiaireRecharge>> attente =
+            Completer<List<BeneficiaireRecharge>>();
+        await monter(tester, ListeAPayer(() => attente.future));
+        expect(rien, findsNothing);
+        expect(payer, findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(CarteAReglerCompte.cle),
+            matching: find.byType(Skeleton),
+          ),
+          findsWidgets,
+        );
+        attente.complete(<BeneficiaireRecharge>[
+          BeneficiaireRecharge(
+            id: eleve.profilId,
+            prenom: eleve.prenom,
+            montantsProposes: <Montant>[eleve.mensualite],
+          ),
+        ]);
+        await stabiliser(tester);
+        expect(rien, findsNothing);
+        expect(payer, findsOneWidget);
+      });
     });
 
     testWidgets('390 : une seule colonne, la carte avant « Mon espace »', (
