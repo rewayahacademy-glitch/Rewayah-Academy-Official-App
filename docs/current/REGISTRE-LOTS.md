@@ -16,7 +16,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 - **UNE RELECTURE QUI RATE NE REMPLACE PLUS UN ÉCRAN JUSTE** (pilote, 25/12/2026) : À LIVRER, branche
   `claude/relecture-ratee`, aucune migration, avant #1174. Sept écrans (mes classes, la classe chez la famille, l'élève et
-  l'enseignant, la journée de l'enseignant, l'accueil de la famille) gardent ce qu'ils montrent quand le réseau manque ; un
+  l'enseignant, la journée de l'enseignant, l'accueil de la famille) gardent ce qu'ils montrent quand le réseau manque, « Rejoindre » de la famille compris ; un
   refus du serveur les remplace, et « Réessayer » reste. La même règle vaut pour tout
   bloc de page qui se charge. Une panne de plus de trois minutes, ou une
   relecture demandée par la personne et ratée, se dit en haut de l'écran sans pousser la page : « Lu à 14:05 », avec « Réessayer ». Une session expirée suivie d'un autre compte sur le même appareil

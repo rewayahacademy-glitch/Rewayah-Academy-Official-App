@@ -1069,8 +1069,8 @@ void main() {
       );
     });
 
-    testWidgets('sous chaque prenom : une panne garde l etat, un refus le '
-        'dit', (WidgetTester tester) async {
+    testWidgets('sous chaque prenom : une panne garde l etat et « Rejoindre », '
+        'un refus le dit', (WidgetTester tester) async {
       await _monter(tester, depart: Routes.tuteurAccueil);
       final ProviderContainer c = ProviderScope.containerOf(
         tester.element(find.byType(AccueilFamillePage)),
@@ -1082,10 +1082,13 @@ void main() {
       c.invalidate(prochaineSeanceProvider);
       await stabiliser(tester);
       expect(illisible, findsNothing);
+      final Finder rejoindre = find.byKey(AccueilFamillePage.rejoindreKey);
+      expect(rejoindre, findsOneWidget);
       faux.erreurAJeter = refusServeur;
       c.invalidate(prochaineSeanceProvider);
       await stabiliser(tester);
       expect(illisible, findsWidgets);
+      expect(rejoindre, findsNothing);
     });
 
     testWidgets('classe inconnue : la carte n est pas un lien', (
