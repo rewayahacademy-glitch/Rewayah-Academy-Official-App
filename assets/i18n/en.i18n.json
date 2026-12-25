@@ -12101,8 +12101,7 @@
       "horsLigne": "The photo can be sent when the connection is back."
     },
     "journee": {
-      "erreurPartiellePlusieurs": "Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.",
-      "erreurPartiellePoints": "Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
+      "erreurPartiellePlusieurs": "Prayer times, your breaks and what is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
       "lancer": "Start the class",
       "preflight": "Check before the class",
       "titre": "Today",
@@ -12140,7 +12139,6 @@
       "preflightIndisponible": "The equipment check did not complete. Try again before starting the class.",
       "lancerHorsLigne": "The class can be started when the connection is back.",
       "erreurPartielle": "Prayer times and your breaks could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
-      "erreurPartielleTout": "Prayer times, your breaks and your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
       "pasEncoreRejoint": "{eleve} has not joined the room yet.",
       "coupureDetectee": "{eleve} lost the connection.",
       "revenusDetail": "Your estimated pay for the month, class by class.",
@@ -12157,8 +12155,6 @@
       "maJournee": "My day",
       "aTerminer": "To finish",
       "aTerminerVide": "All your handover notebooks are finished.",
-      "aTerminerSansDonnees": "The handover notebooks to finish could not be loaded.",
-      "aTerminerErreur": "The handover notebooks to finish could not be loaded. Try again in a moment.",
       "aTerminerAide": "The handover notebook helps your students and lets you adjust the next class.",
       "rappelCahier": "Handover notebooks are waiting to be finished",
       "cahierLigne": "Handover notebook {classe}",
@@ -12219,7 +12215,6 @@
         "assurer": "Take this replacement",
         "pasCetteFois": "Not this time"
       },
-      "erreurPartielleCahiers": "Your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
       "cahiersEnvoyes(param=n)": {
         "one": "{n} handover notebook sent",
         "other": "{n} handover notebooks sent"
@@ -12268,7 +12263,9 @@
       "effectif(param=nombre)": {
         "one": "{nombre} student",
         "other": "{nombre} students"
-      }
+      },
+      "aTerminerEchec": "What is left to finish could not be loaded",
+      "erreurPartielleATerminer": "What is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment."
     },
     "remplacements": {
       "titre": "Replacements",
@@ -23736,7 +23733,6 @@
     "refusAcces": "This check belongs to the session's teacher. If that is you, sign in again, then try again.",
     "refusReseau": "Sending is not confirmed. Send again in a moment.",
     "aFaireLigne": "End-of-session check {classe}",
-    "aFaireIllisible": "The end-of-session checks to write could not be read. Tap to reload.",
     "aTerminerAide": "The end-of-session check takes less than 20 seconds. As long as it is missing, the month's pay waits.",
     "rappel": "End-of-session checks are waiting to be written",
     "revenus": {

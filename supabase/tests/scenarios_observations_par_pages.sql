@@ -117,6 +117,7 @@ SELECT pg_temp.egal((SELECT string_agg(x, ' ' ORDER BY x::int) FROM regexp_split
                     (SELECT string_agg(n::text, ' ' ORDER BY n) FROM s), '1d ni trou ni doublon, même quand deux séances ont la même heure au bord d''une page');
 SELECT pg_temp.egal((SELECT jsonb_array_length(pg_temp.page('m', 'e1', NULL, NULL, NULL, NULL, 500) -> 'lignes')::text), '47', '1e la taille est bornée à cent');
 SELECT pg_temp.egal(pg_temp.page('m', 'e1', NULL, NULL, NULL, NULL, 0) ->> 'taille', '1', '1f une taille de zéro rend une ligne');
+SELECT pg_temp.egal(coalesce(pg_temp.page('m', 'e1', NULL, NULL, NULL, NULL, 47) ->> 'suivant', 'aucune'), 'aucune', '1g une dernière page pleine n''annonce pas de suite');
 
 -- 2. Chacun ses visites.
 SELECT pg_temp.egal(pg_temp.toutes('m', 'e2'), '1 2 3', '2a la cadette : ses trois séances');

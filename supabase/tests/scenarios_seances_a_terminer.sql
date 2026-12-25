@@ -1,13 +1,15 @@
--- Une seule règle dit qu'une séance attend encore son point ou son cahier (migrations 20261226398930, 398935 et 398940).
+-- Une seule règle dit qu'une séance attend encore son point ou son cahier (migrations 20261226398930, 398935, 398940 et 398960).
 --  Deux enseignantes : p1 (classe c1), p2 (classe c2, et une séance de c1 qu'elle remplace). La direction : d.
 --  1. « À terminer » de chaque enseignante : la bonne liste, séance par séance ;
 --  2. LES TROIS COMPTES, sur les mêmes séances : « À terminer » réunies = Qualité, séance par séance et enseignante par
---     enseignante ; la case du tableau de bord = la vue « Ouvertes » de Qualité ;
+--     enseignante ; la case du tableau de bord = la vue « Ouvertes » de Qualité ; et les pages de « À terminer » rendent les mêmes
+--     lignes, dans le même ordre, que les deux lectures de l'application d'avant ;
 --  3. la paie : aucun point qu'elle attend ne manque à la règle, et ce que la règle dit « cahier » n'est couvert par rien ;
 --  4. un point envoyé sort la séance des trois comptes à la fois ; sans le réglage « le point tient lieu de cahier », non ;
 --  5. « Marquer traité » : la ligne passe dans « Traitées », la case baisse, l'enseignante la doit toujours ; elle reste dans
 --     « Traitées » quand le point arrive ;
 --  6. plus de 200 séances : rien n'est coupé ; Qualité tourne ses pages sans perdre ni répéter une ligne, la plus récente d'abord ;
+--     « À terminer » aussi, la plus ancienne d'abord, avec les classes qui attendent et les séances de moins de deux jours ;
 --  7. refusé : enseignante, tuteur, direction sans seconde étape, vue inconnue, curseur illisible ; anon n'exécute rien ;
 --  8. les migrations se rejouent.
 \set ON_ERROR_STOP on
@@ -65,7 +67,8 @@ INSERT INTO s (cle, classe, debut, statut, genre, presents, point, cahier, atten
   ('20 semaine sans cahier, mercredi', 'c2', '2026-10-07 16:00+00', 'ended', 'child', true, false, false, NULL),
   ('21 semaine sans cahier, vendredi', 'c2', '2026-10-09 16:00+00', 'ended', 'child', true, false, false, 'p2'),
   ('22 semaine couverte, lundi',       'c2', '2026-10-12 16:00+00', 'ended', 'child', true, false, false, NULL),
-  ('23 semaine couverte, vendredi',    'c2', '2026-10-16 16:00+00', 'ended', 'child', true, false, true,  NULL);
+  ('23 semaine couverte, vendredi',    'c2', '2026-10-16 16:00+00', 'ended', 'child', true, false, true,  NULL),
+  ('24 à l''heure de la 14',   'c2', pg_temp.il_y_a(11), 'ended',          'child', true,  false, false, 'p2');
 INSERT INTO public.sessions (id, teacher_id, groupe_id, session_type, started_at, ended_at, finance_ended_at, status, deleted_at)
   SELECT s.id, coalesce(g.teacher_id, pg_temp.i('p1')), g.id, s.genre, s.debut, s.debut + interval '1 hour',
          CASE WHEN s.statut IN ('ended', 'tech_failure') THEN s.debut + interval '1 hour' END, s.statut::public.session_status,
@@ -114,6 +117,36 @@ BEGIN
   PERFORM pg_temp.qui(p_qui, 'teacher');
   SET LOCAL ROLE authenticated;
   RETURN QUERY SELECT p.session_id FROM public.points_seance_a_faire() p UNION SELECT r.session_id FROM public.mes_rapports_en_attente() r;
+  RESET ROLE;
+END $$;
+-- La même chose, page après page, et l'ordre de l'écran d'avant : les points, puis les cahiers sans point, la plus ancienne en tête.
+CREATE FUNCTION pg_temp.page_a_terminer(p_qui text, p_curseur text DEFAULT NULL, p_taille int DEFAULT 20) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  PERFORM pg_temp.qui(p_qui, 'teacher');
+  SET LOCAL ROLE authenticated;
+  v := public.enseignant_a_terminer_page(p_curseur, p_taille);
+  RESET ROLE;
+  RETURN v;
+END $$;
+CREATE FUNCTION pg_temp.pages_a_terminer(p_qui text, p_taille int) RETURNS TABLE (n bigint, seance uuid, geste text, total int, pages int) LANGUAGE plpgsql AS $$
+DECLARE v jsonb; v_c text; v_n int := 0; v_l jsonb := '[]';
+BEGIN
+  LOOP
+    v := pg_temp.page_a_terminer(p_qui, v_c, p_taille); v_n := v_n + 1; v_c := v ->> 'suivant'; v_l := v_l || (v -> 'lignes');
+    EXIT WHEN v_c IS NULL OR v_n > 200;
+  END LOOP;
+  RETURN QUERY SELECT x.o, (x.l ->> 'session_id')::uuid, x.l ->> 'geste', (v ->> 'total')::int, v_n FROM jsonb_array_elements(v_l) WITH ORDINALITY x(l, o);
+END $$;
+CREATE FUNCTION pg_temp.ecran_d_avant(p_qui text) RETURNS TABLE (n bigint, seance uuid, geste text) LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_temp.qui(p_qui, 'teacher');
+  SET LOCAL ROLE authenticated;
+  RETURN QUERY
+    WITH p AS (SELECT x.session_id, x.debut FROM public.points_seance_a_faire() x),
+         r AS (SELECT x.session_id, x.started_at FROM public.mes_rapports_en_attente() x WHERE x.session_id NOT IN (SELECT session_id FROM p))
+    SELECT row_number() OVER (ORDER BY z.rang, z.quand, z.id), z.id, CASE z.rang WHEN 1 THEN 'point' ELSE 'cahier' END
+      FROM (SELECT 1 AS rang, session_id AS id, debut AS quand FROM p UNION ALL SELECT 2, session_id, started_at FROM r) z;
   RESET ROLE;
 END $$;
 CREATE FUNCTION pg_temp.qualite(p_vue text, p_curseur text DEFAULT NULL, p_taille int DEFAULT 100) RETURNS jsonb LANGUAGE plpgsql AS $$
@@ -172,9 +205,30 @@ BEGIN
                        p_quand || ' : la case du tableau de bord compte les mêmes, moins celles que la direction a traitées');
   PERFORM pg_temp.egal((SELECT count(*) FROM direction WHERE NOT traitee)::text, ((SELECT count(*) FROM elles) - v_traitees)::text,
                        p_quand || ' : et la vue « Ouvertes » aussi');
+  PERFORM pg_temp.egal((SELECT string_agg(e.p || ' ' || (e.lignes = e.avant) || ' ' || (e.total = cardinality(e.avant)), ', ' ORDER BY e.p)
+                          FROM (SELECT p, ARRAY(SELECT x.seance || x.geste FROM pg_temp.pages_a_terminer(p, 3) x ORDER BY x.n) AS lignes,
+                                       (SELECT max(x.total) FROM pg_temp.pages_a_terminer(p, 3) x) AS total,
+                                       ARRAY(SELECT x.seance || x.geste FROM pg_temp.ecran_d_avant(p) x ORDER BY x.n) AS avant
+                                  FROM unnest(ARRAY['p1', 'p2']) p) e),
+                       'p1 true true, p2 true true', p_quand || ' : les pages de « À terminer », ligne par ligne, comme l''écran d''avant');
   DROP TABLE elles, direction;
 END $$;
 SELECT pg_temp.les_trois('2');
+
+-- « À terminer », page après page : ce que chaque ligne demande, les classes, les séances récentes.
+SELECT pg_temp.egal((SELECT string_agg(left(s.cle, 2) || ' ' || p.geste, ', ' ORDER BY p.n) FROM pg_temp.pages_a_terminer('p1', 2) p JOIN s ON s.id = p.seance),
+                    '16 point, 03 point, 01 point, 17 cahier, 06 cahier, 05 cahier, 04 cahier', '2 les points, puis les cahiers, la plus ancienne d''abord');
+SELECT pg_temp.egal(replace((SELECT string_agg(left(s.cle, 2) || ' ' || p.geste, ', ' ORDER BY p.n) FROM pg_temp.pages_a_terminer('p2', 1) p JOIN s ON s.id = p.seance),
+                            '24 point, 14 point', '14 point, 24 point'),
+                    '14 point, 24 point, 10 point, 21 cahier', '2 la remplaçante a la séance qu''elle a tenue ; deux à la même heure, aucune perdue entre deux pages');
+SELECT pg_temp.egal((SELECT string_agg(g.libelle || ' ' || (c.v ->> 'point') || ' ' || (c.v ->> 'cahier'), ', ' ORDER BY g.libelle)
+                       FROM jsonb_each(pg_temp.page_a_terminer('p2', NULL, 1) -> 'classes') c(k, v) JOIN public.groupes g ON g.id = c.k::uuid),
+                    'Classe Deux true true, Classe Une true false', '2 ses classes qui attendent un point, un cahier, dès la première page');
+SELECT pg_temp.egal((SELECT string_agg(left(s.cle, 2) || ' ' || r.v, ', ' ORDER BY s.cle)
+                       FROM unnest(ARRAY['p1', 'p2']) p, jsonb_each_text(pg_temp.page_a_terminer(p, NULL, 1) -> 'recentes') r(k, v) JOIN s ON s.id = r.k::uuid),
+                    '01 true, 10 true', '2 les séances de moins de deux jours, une par une depuis le 12/11');
+SELECT pg_temp.egal((SELECT string_agg(k, ' ' ORDER BY k) FROM jsonb_object_keys(pg_temp.page_a_terminer('p1') -> 'lignes' -> 0) k),
+                    'classe debut geste groupe_id session_id', '2 une ligne porte ce que l''écran montre, rien d''autre');
 
 -- 3. La paie.
 SELECT pg_temp.egal((SELECT count(*) FROM (SELECT m.seance FROM unnest(ARRAY['p1', 'p2']) p, generate_series(0, 1) n,
@@ -198,12 +252,12 @@ SET LOCAL session_replication_role = 'origin';
 
 -- 5. « Marquer traité ».
 SELECT pg_temp.egal(pg_temp.nommer(ARRAY(SELECT seance FROM pg_temp.lignes('traitees'))), '16', '5 une ligne traitée au départ');
-SELECT pg_temp.egal(pg_temp.bord(), '8 8', '5 la case avant');
+SELECT pg_temp.egal(pg_temp.bord(), '9 9', '5 la case avant');
 SELECT pg_temp.qui('d', 'admin');
 SET LOCAL ROLE authenticated;
 SELECT public.traiter_anomalie_qualite('rapport_manquant', (SELECT id FROM s WHERE cle LIKE '04%'), 'Appelée') IS NOT NULL AS traite;
 RESET ROLE;
-SELECT pg_temp.egal(pg_temp.bord(), '7 7', '5 la case baisse');
+SELECT pg_temp.egal(pg_temp.bord(), '8 8', '5 la case baisse');
 SELECT pg_temp.egal(pg_temp.nommer(ARRAY(SELECT seance FROM pg_temp.lignes('traitees'))), '04 16', '5 la ligne passe dans « Traitées »');
 SELECT pg_temp.egal((SELECT l ->> 'controle_note' FROM jsonb_array_elements(pg_temp.qualite('traitees') -> 'lignes') l
                       WHERE l ->> 'ref_id' = (SELECT id::text FROM s WHERE cle LIKE '04%')), 'Appelée', '5 avec sa note');
@@ -238,8 +292,12 @@ SELECT pg_temp.qui('p2', 'teacher');
 SET LOCAL ROLE authenticated;
 SELECT count(*) AS points FROM public.points_seance_a_faire() \gset
 RESET ROLE;
-SELECT pg_temp.egal(:'points', '232', '6 « À terminer » n''est plus coupée à 200');
+SELECT pg_temp.egal(:'points', '233', '6 « À terminer » n''est plus coupée à 200');
 SELECT pg_temp.les_trois('6 avec 230 séances de plus');
+SELECT pg_temp.egal((SELECT count(*) || ' ' || count(DISTINCT seance) || ' ' || max(total) || ' ' || max(pages) FROM pg_temp.pages_a_terminer('p2', 20)),
+                    '234 234 234 12', '6 « À terminer » : douze pages de vingt, chaque séance une fois');
+SELECT pg_temp.egal((SELECT count(*) || ' ' || max(pages) FROM pg_temp.pages_a_terminer('p2', 78)), '234 3',
+                    '6 « À terminer » : une dernière page pleine n''annonce pas de suite');
 -- Toutes les pages, l'une après l'autre.
 CREATE TEMP TABLE pages (n int, page jsonb);
 DO $$
@@ -251,8 +309,9 @@ BEGIN
     EXIT WHEN v_c IS NULL OR v_n > 40;
   END LOOP;
 END $$;
-SELECT pg_temp.egal((SELECT count(*) || ' ' || count(DISTINCT l ->> 'ref_id') || ' ' || max(page ->> 'total') || ' ' || min(page ->> 'total') || ' ' || max(n)
-                       FROM pages, jsonb_array_elements(page -> 'lignes') l), '239 239 239 239 12', '6 douze pages, chaque ligne une fois, le même total');
+SELECT pg_temp.egal((SELECT count(*) || ' ' || count(DISTINCT l ->> 'ref_id') || ' ' || max(page ->> 'total') || ' ' || min(page ->> 'total') || ' ' || (SELECT max(n) FROM pages)
+                       FROM pages, jsonb_array_elements(page -> 'lignes') l), '240 240 240 240 12',
+                    '6 douze pages, chaque ligne une fois, le même total ; la dernière, pleine, n''annonce pas de suite');
 SELECT pg_temp.egal((SELECT bool_and(avant IS NULL OR (- rang, depuis) <= (- r0, avant))::text
                        FROM (SELECT rang, depuis, lag(depuis) OVER w AS avant, lag(rang) OVER w AS r0
                                FROM (SELECT p.n, o, CASE l ->> 'type_anomalie' WHEN 'rapport_manquant' THEN 1 WHEN 'blocage_sans_suivi' THEN 2 ELSE 3 END AS rang,
@@ -279,6 +338,21 @@ SELECT pg_temp.egal(concat_ws(' ', pg_temp.refus('p1', 'teacher', 'aal2', 'ouver
                               pg_temp.refus('d', 'admin', 'aal2', NULL, NULL), pg_temp.refus('d', 'admin', 'aal2', 'ouvertes', 'x'),
                               pg_temp.refus('d', 'admin', 'aal2', 'ouvertes', private.ge_curseur_coder('x|hier', gen_random_uuid()))),
                     '42501 42501 42501 22023 22023 22023 22023', '7 chaque refus');
+CREATE FUNCTION pg_temp.refus_page(p_qui text, p_role text, p_curseur text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_temp.qui(p_qui, p_role);
+  SET LOCAL ROLE authenticated;
+  PERFORM public.enseignant_a_terminer_page(p_curseur);
+  RESET ROLE;
+  RETURN 'lu';
+EXCEPTION WHEN OTHERS THEN
+  RESET ROLE;
+  RETURN SQLSTATE;
+END $$;
+SELECT pg_temp.egal(concat_ws(' ', pg_temp.refus_page('d', 'admin', NULL), pg_temp.refus_page('e1', 'guardian', NULL), pg_temp.refus_page('e1', 'student', NULL),
+                              pg_temp.refus_page('p1', 'teacher', 'x'), pg_temp.refus_page('p1', 'teacher', private.ge_curseur_coder('1|hier', gen_random_uuid())),
+                              pg_temp.refus_page('p1', 'teacher', NULL)),
+                    '42501 42501 42501 22023 22023 lu', '7 « À terminer » : l''enseignante seulement, et un curseur illisible');
 SELECT pg_temp.qui('e1', 'guardian');
 SET LOCAL ROLE authenticated;
 SELECT count(*) AS lues FROM public.anomalies_qualite() \gset
@@ -291,13 +365,15 @@ SELECT count(*) AS rapports FROM public.mes_rapports_en_attente() \gset
 RESET ROLE;
 SELECT pg_temp.egal(:'rapports', '0', '7 sans personne, « À terminer » ne rend pas toute l''académie');
 SELECT pg_temp.egal(string_agg(f || ' ' || has_function_privilege('anon', f, 'EXECUTE')::text || ' ' || has_function_privilege('authenticated', f, 'EXECUTE')::text, ', ' ORDER BY f),
-  'private.nombre_seances_a_terminer() false false, private.qualite_lignes() false false, private.seances_a_terminer(uuid) false false, public.qualite_page(text,text,integer) false true',
+  'private.nombre_seances_a_terminer() false false, private.qualite_lignes() false false, private.seances_a_terminer(uuid) false false, public.enseignant_a_terminer_page(text,integer) false true, public.qualite_page(text,text,integer) false true',
   '7 les droits')
-  FROM unnest(ARRAY['private.nombre_seances_a_terminer()', 'private.qualite_lignes()', 'private.seances_a_terminer(uuid)', 'public.qualite_page(text,text,integer)']) f;
+  FROM unnest(ARRAY['private.nombre_seances_a_terminer()', 'private.qualite_lignes()', 'private.seances_a_terminer(uuid)', 'public.qualite_page(text,text,integer)',
+                    'public.enseignant_a_terminer_page(text,integer)']) f;
 
 -- 8. Rejouer.
 \ir ../migrations/20261226398930_seances_a_terminer_une_regle.sql
 \ir ../migrations/20261226398935_qualite_par_pages.sql
 \ir ../migrations/20261226398940_tableau_de_bord_seances_a_terminer.sql
+\ir ../migrations/20261226398960_a_terminer_par_pages.sql
 SELECT pg_temp.les_trois('8 rejouées');
 ROLLBACK;

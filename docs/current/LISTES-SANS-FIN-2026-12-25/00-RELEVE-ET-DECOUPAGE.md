@@ -44,7 +44,7 @@ les lignes reçues.
 | Famille | Observations | S'arrêtait à 200 visites sans le dire, et « Période » ne cherchait que dans ces 200 ; écrit, à mettre en ligne | `suivi_foyer/observations_page.dart`, `mes_observations_page` | 3 |
 | Famille, élève adulte | Messages de l'académie | S'arrêtait à 20 sans le dire, compteur compris ; écrit, à mettre en ligne | `suivi_foyer/carte_messages_academie.dart`, `messages_academie_page` | 4 |
 | Famille, élève, enseignant | Annonces de la classe | Sans fin ; écrit, à mettre en ligne | `com_annonces/annonces_de_classe.dart`, `com_annonces_classe_page` | 4 |
-| Enseignant | « À terminer » | Tout d'un coup, aucun total. La coupe des points à 200 est retirée par le point 7 | `journee/journee_page.dart`, `points_seance_a_faire`, `mes_rapports_en_attente` | 5 |
+| Enseignant | « À terminer » | Tout d'un coup, aucun total ; écrit, à mettre en ligne | `journee/journee_page.dart`, `enseignant_a_terminer_page` | 5 |
 | Direction | Courriels | Coupe muette à 100 | `admin_courriels/courriels_page.dart`, `admin_courriels_lister` | 6 |
 | Direction | Qualité | Tout était demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes auraient manqué ; écrit, à mettre en ligne | `admin_pedagogie_qualite/qualite_page.dart`, `qualite_page` | 7 |
 | Contrôleur | Rapports | Sans fin | `controleur/historique_controleur_page.dart`, `controleur_lister_rapports` | 8 |
@@ -94,7 +94,7 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 | 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
 | 3 | Observations de la famille : vingt séances à la fois, les filtres cherchent partout, les nombres sont ceux du serveur | Écrit et essayé, à mettre en ligne : installer 398945 avant l'application |
 | 4 | Annonces de la classe et messages de l'académie : trois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398955 avant l'application |
-| 5 | « À terminer » de l'enseignant | À faire |
+| 5 | « À terminer » de l'enseignant : vingt séances à la fois, avec le nombre de toutes | Écrit et essayé, à mettre en ligne : installer 398960 avant l'application |
 | 6 | Courriels de la direction | À faire |
 | 7 | Une seule règle pour la paie, « À terminer », Qualité et le tableau de bord ; Qualité vingt lignes à la fois, la plus récente d'abord | Écrit et essayé, à mettre en ligne : installer 398930, puis 398935 et 398940, avant l'application |
 | 8 | Rapports et échanges du contrôleur | À faire |
@@ -139,8 +139,8 @@ les entretiens et les réunions n'y sont plus ; ce que la direction a marqué tr
 - **La règle** : `private.seances_a_terminer`. Elle appelle ce que la paie appelle déjà (`private.point_seance_attendu`,
   `private.cahier_semaine_couvert`) et n'ajoute rien. La paie n'est pas touchée. Elle lit « un point envoyé », rien de plus fin :
   le cahier par élève agrandit le point sans la changer.
-- **L'essai qui les tient ensemble** : `supabase/tests/scenarios_seances_a_terminer.sql`, 52 contrôles. Les trois comptes
-  portent sur les mêmes séances, une par une ; treize fautes posées exprès sont refusées.
+- **L'essai qui les tient ensemble** : `supabase/tests/scenarios_seances_a_terminer.sql`, 67 contrôles avec ceux du point 5.
+  Les trois comptes portent sur les mêmes séances, une par une ; quatorze fautes posées exprès sont refusées.
 - **Les mots** : « Points de fin de séance manquants » remplace « Cahiers manquants » et « Rapports de séance manquants ». Une
   vue « Traitées » vide ne dit plus que tout est à jour.
 - **Le temps**, sur l'académie d'essai d'un an : Qualité 268 ms, puis 16 à 21 ; « À terminer » 15, puis 4 à 6 ; le tableau de
@@ -157,7 +157,7 @@ fois pour toutes les listes : les points 3 à 10 s'en servent. Images : `docs/cu
 - **« 7 derniers jours » commence à minuit**, à l'heure que l'écran montre.
 - **La classe choisie pour un enfant ne filtre plus son frère** ; la période et le statut restent, comme avant.
 - **Chacun lit ses propres visites**, comme avant : ni celles de l'autre parent, ni celles d'un contrôleur.
-- Scénario : `supabase/tests/scenarios_observations_par_pages.sql`, 27 contrôles ; neuf fautes posées exprès sont refusées.
+- Scénario : `supabase/tests/scenarios_observations_par_pages.sql`, 28 contrôles ; dix fautes posées exprès sont refusées.
 
 Au 25/12/2026, aucune visite n'est encore enregistrée en production : rien à y vérifier avant la première.
 
@@ -176,8 +176,26 @@ flèches. La page qui les porte ne s'allonge plus annonce après annonce.
 - **Le droit de lire n'a pas changé** : celui des annonces (`private.com_lit_classe`) et celui de la vue `concern_famille_v`,
   qui ne rend ni la note interne ni la sécurité d'un enfant.
 - **La page tournée se lit depuis le haut de l'écran**, même quand la section commence plus bas (`ListeParPages`).
-- Scénario : `supabase/tests/scenarios_annonces_et_messages_par_pages.sql`, 21 contrôles. Quinze fautes posées dans la base et
+- Scénario : `supabase/tests/scenarios_annonces_et_messages_par_pages.sql`, 23 contrôles. Dix-sept fautes posées dans la base et
   onze dans l'écran, toutes refusées.
+
+## Point 5 : « À terminer » de l'enseignant
+
+Vingt séances à la fois, « 1-20 sur 46 », puis les flèches. L'accueil en montre toujours trois, avec « Voir tout ».
+
+- **Une lecture au lieu de trois** (`enseignant_a_terminer_page`) : les points à écrire, les cahiers en attente et leurs
+  échéances. Les mêmes séances dans le même ordre : les points d'abord, puis les cahiers, la plus ancienne en tête.
+- **Ce que la première page ne porte pas reste su** : « Mes classes » dit toujours quelles classes attendent, et la grande
+  carte de l'accueil sait qu'une séance du jour est déjà rappelée dans la liste.
+- **Un cahier ancien, ouvert par son adresse**, garde le nom de sa classe.
+- **Une lecture ratée se dit en une phrase**, « Ce qui reste à terminer n'a pas pu être chargé », au lieu d'une pour les points
+  et une pour les cahiers.
+- **Le temps**, sur l'académie d'essai d'un an : 18 ms, puis 9. L'enseignant le plus en retard d'une académie où personne
+  n'écrit ses points (33 séances) : 231, puis 80.
+- Scénario : `supabase/tests/scenarios_seances_a_terminer.sql`, 67 contrôles avec ceux du point 7. Quinze fautes posées dans
+  la base et quinze dans l'écran, toutes refusées.
+
+Les trois anciennes lectures restent sur le serveur pour les applications déjà ouvertes.
 
 ## Points 11 et 12 : le calendrier des cours
 

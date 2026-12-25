@@ -12092,8 +12092,7 @@
       "horsLigne": "La photo pourra être envoyée quand la connexion reviendra."
     },
     "journee": {
-      "erreurPartiellePlusieurs": "Une partie de cette page n'a pas pu être chargée\u00a0: horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.",
-      "erreurPartiellePoints": "Vos points de fin de séance à écrire n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
+      "erreurPartiellePlusieurs": "Les horaires de prière, vos pauses et ce qui reste à terminer n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
       "lancer": "Lancer le cours",
       "preflight": "Vérifier avant le cours",
       "titre": "Aujourd'hui",
@@ -12128,7 +12127,6 @@
       "preflightIndisponible": "La vérification du matériel n'a pas abouti. Réessayez avant de lancer le cours.",
       "lancerHorsLigne": "Le cours pourra être lancé quand la connexion reviendra.",
       "erreurPartielle": "Les horaires de prière et vos pauses n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
-      "erreurPartielleTout": "Les horaires de prière, vos pauses et vos cahiers de transmission à terminer n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
       "pasEncoreRejoint": "{eleve} n'a pas encore rejoint la salle.",
       "coupureDetectee": "{eleve} a perdu la connexion.",
       "revenusDetail": "Votre rémunération estimée du mois, classe par classe.",
@@ -12145,8 +12143,6 @@
       "maJournee": "Ma journée",
       "aTerminer": "À terminer",
       "aTerminerVide": "Tous vos cahiers de transmission sont terminés.",
-      "aTerminerSansDonnees": "Les cahiers de transmission à terminer n'ont pas pu être lus.",
-      "aTerminerErreur": "Les cahiers de transmission à terminer n'ont pas pu être lus. Réessayez dans un instant.",
       "aTerminerAide": "Le cahier de transmission aide vos élèves et vous permet d'ajuster le prochain cours.",
       "rappelCahier": "Des cahiers de transmission attendent d'être terminés",
       "cahierLigne": "Cahier de transmission {classe}",
@@ -12207,7 +12203,6 @@
         "assurer": "Assurer ce remplacement",
         "pasCetteFois": "Pas cette fois"
       },
-      "erreurPartielleCahiers": "Vos cahiers de transmission à terminer n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
       "cahiersEnvoyes(param=n)": {
         "one": "{n} cahier de transmission envoyé",
         "other": "{n} cahiers de transmission envoyés"
@@ -12256,7 +12251,9 @@
       "effectif(param=nombre)": {
         "one": "{nombre} élève",
         "other": "{nombre} élèves"
-      }
+      },
+      "aTerminerEchec": "Ce qui reste à terminer n'a pas pu être chargé",
+      "erreurPartielleATerminer": "Ce qui reste à terminer n'a pas pu être chargé : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant."
     },
     "remplacements": {
       "titre": "Remplacements",
@@ -23724,7 +23721,6 @@
     "refusAcces": "Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.",
     "refusReseau": "L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.",
     "aFaireLigne": "Point de fin de séance {classe}",
-    "aFaireIllisible": "Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.",
     "aTerminerAide": "Le point de fin de séance prend moins de 20 secondes. Tant qu'il manque, la paie du mois attend.",
     "rappel": "Des points de fin de séance attendent d'être écrits",
     "revenus": {

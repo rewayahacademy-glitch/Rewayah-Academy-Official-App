@@ -3506,7 +3506,6 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get refusAcces => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.';
 	@override String get refusReseau => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.';
 	@override String aFaireLigne({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩';
-	@override String get aFaireIllisible => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.';
 	@override String get aTerminerAide => 'ملخّص نهاية الحصة لا يستغرق أكثر من 20 ثانية. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
 	@override String get rappel => 'ملخّصات نهاية حصص تنتظر الكتابة';
 	@override late final _Traductions$pointSeance$revenus$ar revenus = _Traductions$pointSeance$revenus$ar._(_root);
@@ -6260,8 +6259,7 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get erreurPartiellePlusieurs => 'تعذّر تحميل جزء من هذه الصفحة: أوقات الصلاة أو الاستراحات أو ما بقي للإتمام. حصصك المعروضة محدَّثة. أعد المحاولة بعد لحظات.';
-	@override String get erreurPartiellePoints => 'تعذّر تحميل ملخّصات نهاية الحصص المطلوبة: ربما لم يصل الطلب إلى Rewayah. حصصك المعروضة محدَّثة. أعد المحاولة بعد لحظات.';
+	@override String get erreurPartiellePlusieurs => 'تعذّر تحميل أوقات الصلاة واستراحاتك وما بقي للإنهاء: ربما لم يصل الطلب إلى Rewayah. حصصك المعروضة محدَّثة. أعد المحاولة بعد لحظات.';
 	@override String get derniereSeance => 'آخر حصة';
 	@override String get rejoindreSalle => 'الدخول إلى القاعة';
 	@override String commenceDepuis({required Object duree}) => 'بدأ درسك منذ ⁨${duree}⁩.';
@@ -6346,7 +6344,6 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get maJournee => 'يومي';
 	@override String get aTerminer => 'للإنهاء';
 	@override String get aTerminerVide => 'كل دفاترك منتهية.';
-	@override String get aTerminerErreur => 'تعذّرت قراءة الدفاتر المطلوب إنهاؤها. أعد المحاولة بعد لحظة.';
 	@override String get aTerminerAide => 'دفتر المتابعة يساعد طلابك ويتيح لك تعديل الدرس القادم.';
 	@override String get rappelCahier => 'دفاتر متابعة تنتظر الإنهاء';
 	@override String cahierLigne({required Object classe}) => 'دفتر متابعة ⁨${classe}⁩';
@@ -6372,10 +6369,9 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String date({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
 	@override late final _Traductions$enseignant$journee$absence$ar absence = _Traductions$enseignant$journee$absence$ar._(_root);
 	@override late final _Traductions$enseignant$journee$remplacement$ar remplacement = _Traductions$enseignant$journee$remplacement$ar._(_root);
-	@override String get erreurPartielleTout => 'تعذّر تحميل مواعيد الصلاة واستراحاتك ودفاتر المتابعة التي تنتظر الإنهاء: ربما لم يصل الطلب إلى Rewayah. حصصك المعروضة محدَّثة: فهي لا تعتمد عليها. أعد المحاولة بعد لحظات.';
-	@override String get aTerminerSansDonnees => 'تعذّرت قراءة دفاتر المتابعة التي تنتظر الإنهاء.';
 	@override String get alertesSansDonnees => 'تعذّرت قراءة تنبيهات الحضور';
-	@override String get erreurPartielleCahiers => 'تعذّر تحميل دفاتر المتابعة التي تنتظر الإنهاء: ربما لم يصل الطلب إلى Rewayah. حصصك المعروضة محدَّثة: فهي لا تعتمد عليها. أعد المحاولة بعد لحظات.';
+	@override String get aTerminerEchec => 'تعذّر تحميل ما بقي للإنهاء';
+	@override String get erreurPartielleATerminer => 'تعذّر تحميل ما بقي للإنهاء: ربما لم يصل الطلب إلى Rewayah. حصصك المعروضة محدَّثة. أعد المحاولة بعد لحظات.';
 }
 
 // Path: enseignant.ficheGroupe

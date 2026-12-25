@@ -66,7 +66,7 @@ void main() {
       ..seancesRendues = DonneesEnseignantDemo.seances(
         EtatDemoEnseignant.nominal,
       )
-      ..retardsRendus = DonneesEnseignantDemo.cahiersEnRetard(
+      ..aTerminerRendu = DonneesEnseignantDemo.aTerminer(
         EtatDemoEnseignant.nominal,
       )
       ..membresRendus = <String, List<MembreSeance>>{
@@ -234,7 +234,7 @@ void main() {
       expect(find.byType(JourneePage), findsOneWidget);
 
       // Al-Badr, 26/09 : le seul cahier en retard de la demonstration
-      // (`DonneesEnseignantDemo.cahiersEnRetard`).
+      // (`DonneesEnseignantDemo.aTerminer`).
       final Finder ligneATerminer = find.textContaining('Al-Badr');
       await tester.ensureVisible(ligneATerminer.first);
       await tester.tap(ligneATerminer.first);

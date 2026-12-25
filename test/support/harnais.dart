@@ -1901,8 +1901,11 @@ class FauxServiceEnseignant implements ServiceEnseignant {
   Map<String, List<MembreSeance>> membresRendus =
       const <String, List<MembreSeance>>{};
 
-  /// Les cahiers en retard rendus.
-  List<CahierEnRetard> retardsRendus = const <CahierEnRetard>[];
+  /// Toutes les lignes de « A terminer » ; rendues page par page.
+  List<LigneATerminer> aTerminerRendu = const <LigneATerminer>[];
+
+  /// Les seances de [aTerminerRendu] dont le cahier libere sa propre paie.
+  Set<String> parSeanceRendu = const <String>{};
 
   /// Le brouillon rendu. Nul pour jouer une seance introuvable.
   BrouillonCahier? brouillonRendu;
@@ -1967,9 +1970,13 @@ class FauxServiceEnseignant implements ServiceEnseignant {
   }
 
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async {
+  Future<PageATerminer> aTerminer({String? curseur}) async {
     await _preparer();
-    return retardsRendus;
+    return PageATerminer.enMemoire(
+      aTerminerRendu,
+      curseur: curseur,
+      parSeance: parSeanceRendu,
+    );
   }
 
   @override

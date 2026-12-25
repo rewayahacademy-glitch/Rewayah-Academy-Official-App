@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -29,7 +30,10 @@ import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
 
 import '../features/com_annonces/faux_annonces.dart';
 import '../fixtures/tuteur/faux_observation.dart';
+import '../router/support_routeur.dart' show sessionActive, surchargesRouteur;
 import '../support/demo/mode_demonstration.dart';
+import '../support/harnais.dart'
+    show FausseSourceSession, FauxServiceEnseignant;
 import '../support/listes_par_pages.dart';
 import 'outil_capture.dart';
 
@@ -284,6 +288,22 @@ class _Messages implements PortMessagesAcademie {
   }
 }
 
+/// Trois classes : 38 seances sans point, 8 sans eleve (leur cahier).
+List<LigneATerminer> _aTerminer({bool arabe = false}) {
+  const List<String> latin = <String>['An-Nour', 'Al-Fajr', 'Al-Ikhlas'];
+  const List<String> arabes = <String>['النور', 'الفجر', 'الإخلاص'];
+  return <LigneATerminer>[
+    for (int i = 0; i < 46; i++)
+      LigneATerminer(
+        seanceId: 's$i',
+        debut: DateTime(2026, 9, 7 + (i ~/ 3) * 2, 16 + i % 3),
+        point: i % 6 != 5,
+        groupeId: 'g${i % 3}',
+        classe: (arabe ? arabes : latin)[i % 3],
+      ),
+  ];
+}
+
 void main() {
   group('Listes par pages', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -391,6 +411,28 @@ void main() {
           ],
         );
         await _png(tester, 'messages_$nom');
+      });
+    }
+
+    for (final (String nom, Size taille, AppLocale langue)
+        in <(String, Size, AppLocale)>[
+          ('390_fr', const Size(390, 1960), AppLocale.fr),
+          ('390_ar', const Size(390, 1960), AppLocale.ar),
+          ('1440_fr', const Size(1440, 1700), AppLocale.fr),
+        ]) {
+      testWidgets('a terminer $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          surchargesRouteur(
+            FausseSourceSession(sessionActive(AppRole.teacher)),
+            enseignant: FauxServiceEnseignant()
+              ..aTerminerRendu = _aTerminer(arabe: langue == AppLocale.ar),
+          ),
+          route: Routes.enseignantATerminer,
+          taille: taille,
+          langue: langue,
+        );
+        await _png(tester, 'a_terminer_$nom');
       });
     }
 

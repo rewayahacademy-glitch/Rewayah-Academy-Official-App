@@ -63,10 +63,10 @@ List<Override> _surcharges({
   seancesEnseignantProvider.overrideWith(
     (Ref _) async => <SeanceEnseignant>[_seance],
   ),
-  cahiersEnRetardProvider.overrideWith((Ref _) async {
+  aTerminerProvider.overrideWith((Ref _, String? _) async {
     _lecturesRetards++;
     if (retardsEnEchec) throw StateError('reseau');
-    return const <CahierEnRetard>[];
+    return PageATerminer.enMemoire(const <LigneATerminer>[]);
   }),
   pausePrevueProvider.overrideWith((Ref _, String _) async {
     if (horairesEnEchec) throw StateError('reseau');
@@ -132,15 +132,15 @@ void main() {
           false,
           () => t.enseignant.journee.erreurPartielle,
         ),
-        'cahiers a terminer seuls': (
+        'ce qui reste a terminer seul': (
           false,
           true,
-          () => t.enseignant.journee.erreurPartielleCahiers,
+          () => t.enseignant.journee.erreurPartielleATerminer,
         ),
         'les trois ensemble': (
           true,
           true,
-          () => t.enseignant.journee.erreurPartielleTout,
+          () => t.enseignant.journee.erreurPartiellePlusieurs,
         ),
       };
 
@@ -159,15 +159,16 @@ void main() {
   }
 
   test('chaque phrase nomme sa cause, jamais les autres', () {
+    const String reste = 'reste à terminer';
     expect(t.enseignant.journee.erreurPartielle, contains('prière'));
-    expect(t.enseignant.journee.erreurPartielle, isNot(contains('cahiers')));
-    expect(t.enseignant.journee.erreurPartielleCahiers, contains('cahiers'));
+    expect(t.enseignant.journee.erreurPartielle, isNot(contains(reste)));
+    expect(t.enseignant.journee.erreurPartielleATerminer, contains(reste));
     expect(
-      t.enseignant.journee.erreurPartielleCahiers,
+      t.enseignant.journee.erreurPartielleATerminer,
       isNot(contains('prière')),
     );
-    expect(t.enseignant.journee.erreurPartielleTout, contains('cahiers'));
-    expect(t.enseignant.journee.erreurPartielleTout, contains('prière'));
+    expect(t.enseignant.journee.erreurPartiellePlusieurs, contains(reste));
+    expect(t.enseignant.journee.erreurPartiellePlusieurs, contains('prière'));
   });
 
   testWidgets('sans echec, le bloc est absent', (WidgetTester tester) async {
@@ -176,7 +177,7 @@ void main() {
     expect(find.byKey(bouton), findsNothing);
   });
 
-  testWidgets('Reessayer relance la lecture des cahiers a terminer', (
+  testWidgets('Reessayer relance la lecture de « A terminer »', (
     WidgetTester tester,
   ) async {
     await _monter(tester, horaires: false, retards: true);

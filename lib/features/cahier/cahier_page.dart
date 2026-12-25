@@ -110,21 +110,30 @@ class CahierPage extends ConsumerWidget {
     final bool enFile =
         ref.watch(cahiersEnFileProvider).value?.contains(seanceId) ?? false;
 
-    // La Classe se lit dans la seance ou dans la ligne « A terminer » ; sinon,
-    // le titre generique reste.
+    // La Classe se lit dans la seance ou dans la ligne « A terminer » ; pour une
+    // seance plus ancienne que la premiere page, par le groupe de son brouillon.
+    // Sinon, le titre generique reste.
     SeanceEnseignant? seance;
     for (final SeanceEnseignant s
         in ref.watch(seancesEnseignantProvider).value ??
             const <SeanceEnseignant>[]) {
       if (s.id == seanceId) seance = s;
     }
-    CahierEnRetard? enRetard;
-    for (final CahierEnRetard c
-        in ref.watch(cahiersEnRetardProvider).value ??
-            const <CahierEnRetard>[]) {
-      if (c.seanceId == seanceId) enRetard = c;
-    }
-    final String? classe = seance?.groupeLibelle ?? enRetard?.groupeLibelle;
+    final LigneATerminer? ligne = ref
+        .watch(aTerminerProvider(null))
+        .value
+        ?.lignes
+        .where((LigneATerminer l) => l.seanceId == seanceId)
+        .firstOrNull;
+    final String? groupeId = lecture.value?.groupeId;
+    final String? classe =
+        seance?.groupeLibelle ??
+        ligne?.classe ??
+        (ref.watch(groupesEnseignantProvider).value ??
+                const <GroupeEnseignant>[])
+            .where((GroupeEnseignant g) => g.id == groupeId)
+            .firstOrNull
+            ?.libelle;
 
     // Tant que la salle de cette seance est ouverte (meme calcul que la carte
     // de la Journee, sans la base locale), l'enseignant sorti y retourne d'ici.
@@ -164,11 +173,11 @@ class CahierPage extends ConsumerWidget {
       vue: VueCahier.depuis(
         lecture: lecture,
         mesures: mesures,
-        seanceConnue: seance != null || enRetard != null || enFile,
+        seanceConnue: seance != null || ligne != null || enFile,
       ),
       enFile: enFile,
       classe: classe == null || classe.isEmpty ? null : classe,
-      debut: seance?.debut ?? enRetard?.debut,
+      debut: seance?.debut ?? ligne?.debut,
     );
   }
 }
@@ -769,7 +778,7 @@ class _CahierState extends ConsumerState<_Cahier> {
         return;
       }
       ref
-        ..invalidate(cahiersEnRetardProvider)
+        ..invalidate(aTerminerProvider)
         ..invalidate(cahiersEnFileProvider);
       if (sort == SortCahier.envoye) {
         // Le cahier est parti ; la page de la classe le montre (la seance

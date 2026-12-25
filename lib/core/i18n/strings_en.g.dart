@@ -3407,7 +3407,6 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
 	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
 	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
-	@override String get aFaireIllisible => 'The end-of-session checks to write could not be read. Tap to reload.';
 	@override String get aTerminerAide => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.';
 	@override String get rappel => 'End-of-session checks are waiting to be written';
 	@override late final _Traductions$pointSeance$revenus$en revenus = _Traductions$pointSeance$revenus$en._(_root);
@@ -11107,8 +11106,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get erreurPartiellePlusieurs => 'Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.';
-	@override String get erreurPartiellePoints => 'Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
+	@override String get erreurPartiellePlusieurs => 'Prayer times, your breaks and what is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
 	@override String get lancer => 'Start the class';
 	@override String get preflight => 'Check before the class';
 	@override String get titre => 'Today';
@@ -11146,7 +11144,6 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get preflightIndisponible => 'The equipment check did not complete. Try again before starting the class.';
 	@override String get lancerHorsLigne => 'The class can be started when the connection is back.';
 	@override String get erreurPartielle => 'Prayer times and your breaks could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
-	@override String get erreurPartielleTout => 'Prayer times, your breaks and your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
 	@override String pasEncoreRejoint({required Object eleve}) => '${eleve} has not joined the room yet.';
 	@override String coupureDetectee({required Object eleve}) => '${eleve} lost the connection.';
 	@override String get revenusDetail => 'Your estimated pay for the month, class by class.';
@@ -11163,8 +11160,6 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get maJournee => 'My day';
 	@override String get aTerminer => 'To finish';
 	@override String get aTerminerVide => 'All your handover notebooks are finished.';
-	@override String get aTerminerSansDonnees => 'The handover notebooks to finish could not be loaded.';
-	@override String get aTerminerErreur => 'The handover notebooks to finish could not be loaded. Try again in a moment.';
 	@override String get aTerminerAide => 'The handover notebook helps your students and lets you adjust the next class.';
 	@override String get rappelCahier => 'Handover notebooks are waiting to be finished';
 	@override String cahierLigne({required Object classe}) => 'Handover notebook ${classe}';
@@ -11201,7 +11196,6 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour}, ${mois} ${numero}';
 	@override late final _Traductions$enseignant$journee$absence$en absence = _Traductions$enseignant$journee$absence$en._(_root);
 	@override late final _Traductions$enseignant$journee$remplacement$en remplacement = _Traductions$enseignant$journee$remplacement$en._(_root);
-	@override String get erreurPartielleCahiers => 'Your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
 	@override String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} handover notebook sent',
 		other: '${n} handover notebooks sent',
@@ -11211,6 +11205,8 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 		one: '${nombre} student',
 		other: '${nombre} students',
 	);
+	@override String get aTerminerEchec => 'What is left to finish could not be loaded';
+	@override String get erreurPartielleATerminer => 'What is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
 }
 
 // Path: enseignant.remplacements

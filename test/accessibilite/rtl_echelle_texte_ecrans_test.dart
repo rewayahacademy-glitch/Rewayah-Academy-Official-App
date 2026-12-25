@@ -418,7 +418,7 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
         // que son etat d'erreur, et la garantie RTL ne porterait que sur une
         // phrase d'echec.
         serviceEnseignantProvider.overrideWithValue(
-          FauxServiceEnseignant()..retardsRendus = <CahierEnRetard>[],
+          FauxServiceEnseignant()..aTerminerRendu = <LigneATerminer>[],
         ),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
       ],

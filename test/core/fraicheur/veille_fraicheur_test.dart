@@ -20,6 +20,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/accessibilite/port_accueil_accessibilite.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/communications/visibilite_onglet.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/fraicheur/port_veille.dart';
 import 'package:rewayah_academy/core/fraicheur/veille_fraicheur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
@@ -41,6 +43,7 @@ import 'package:rewayah_academy/features/foyer/foyer_page.dart'
     show classesMembreProvider;
 
 import '../../features/com_annonces/faux_annonces.dart';
+import '../../support/harnais.dart' show FauxServiceEnseignant;
 
 class _SourcePilotee implements SourceSession {
   _SourcePilotee(this.flux);
@@ -183,6 +186,17 @@ class _AnnoncesEtMessages extends FauxAnnonces implements PortMessagesAcademie {
   }) async {
     messages++;
     return const PageCurseur<ResumeFamilleSignalement>.vide();
+  }
+}
+
+/// Les pages de « A terminer » demandees, dans l'ordre.
+class _EnseignantCompte extends FauxServiceEnseignant {
+  final List<String?> pages = <String?>[];
+
+  @override
+  Future<PageATerminer> aTerminer({String? curseur}) {
+    pages.add(curseur);
+    return super.aTerminer(curseur: curseur);
   }
 }
 
@@ -395,6 +409,44 @@ void main() {
       ..listen(annonces, (_, _) {});
     await pumpEventQueue();
     expect((source.annonces, source.messages), (2, 2));
+  });
+
+  // « A terminer » : la premiere page, celle de l'accueil, reste ; une seance
+  // qui change (elle vient de finir) la relit (25/12/2026).
+  test('une seance qui finit relit « A terminer » de l enseignant', () async {
+    final _EnseignantCompte enseignant = _EnseignantCompte();
+    final ProviderContainer app = ProviderContainer(
+      overrides: <Override>[
+        portVisibiliteProvider.overrideWithValue(visibilite),
+        sourceSessionProvider.overrideWithValue(_SourcePilotee(session)),
+        portVeilleProvider.overrideWithValue(veille),
+        serviceReseauProvider.overrideWithValue(reseau),
+        serviceEnseignantProvider.overrideWithValue(enseignant),
+      ],
+    );
+    addTearDown(app.dispose);
+    app
+      ..listen(sessionProvider, (_, _) {})
+      ..listen(veilleFraicheurProvider, (_, _) {});
+    Future<void> ouvrirPuisQuitter(String? curseur) async {
+      app.listen(aTerminerProvider(curseur), (_, _) {}).close();
+      await pumpEventQueue();
+    }
+
+    await connecter('p1');
+    await ouvrirPuisQuitter(null);
+    await ouvrirPuisQuitter(null);
+    expect(enseignant.pages, <String?>[null], reason: 'gardee');
+    await ouvrirPuisQuitter('20');
+    await ouvrirPuisQuitter('20');
+    expect(enseignant.pages, <String?>[null, '20', '20'], reason: 'oubliee');
+
+    for (final StreamController<SignalVeille> ecoute in veille.ecoutes) {
+      ecoute.add(const ChangementTable('sessions'));
+    }
+    await pumpEventQueue();
+    await ouvrirPuisQuitter(null);
+    expect(enseignant.pages, <String?>[null, '20', '20', null]);
   });
 
   // Appareil appaire : l'accueil de l'eleve en Interface guidee suit lui aussi

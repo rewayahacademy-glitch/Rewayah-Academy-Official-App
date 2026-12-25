@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/point_rappel.dart';
@@ -52,8 +50,8 @@ void main() {
         final List<ClasseListee> lignes = classesTriees(
           groupes: DonneesEnseignantDemo.groupes().reversed.toList(),
           seances: DonneesEnseignantDemo.seances(EtatDemoEnseignant.nominal),
-          cahiers: DonneesEnseignantDemo.cahiersEnRetard(
-            EtatDemoEnseignant.nominal,
+          aTerminer: PageATerminer.enMemoire(
+            DonneesEnseignantDemo.aTerminer(EtatDemoEnseignant.nominal),
           ),
           details: const <String, DetailClasse>{},
           maintenant: DonneesEnseignantDemo.maintenant,
@@ -72,23 +70,23 @@ void main() {
       },
     );
 
-    test('un point attendu l emporte : la Classe ne reclame pas aussi le '
-        'cahier de la meme seance', () {
-      final List<CahierEnRetard> cahiers =
-          DonneesEnseignantDemo.cahiersEnRetard(EtatDemoEnseignant.nominal);
-      final CahierEnRetard du = cahiers.single;
+    test('une seance qui attend son point : la Classe le reclame, pas son '
+        'cahier', () {
+      final LigneATerminer due = DonneesEnseignantDemo.aTerminer(
+        EtatDemoEnseignant.nominal,
+      ).single;
       final List<ClasseListee> lignes = classesTriees(
         groupes: DonneesEnseignantDemo.groupes(),
         seances: const <SeanceEnseignant>[],
-        cahiers: cahiers,
-        points: <PointAFaire>[
-          PointAFaire(
-            seanceId: du.seanceId,
-            groupeId: du.groupeId,
-            classe: 'Al-Badr',
-            debut: du.debut,
+        aTerminer: PageATerminer.enMemoire(<LigneATerminer>[
+          LigneATerminer(
+            seanceId: due.seanceId,
+            debut: due.debut,
+            point: true,
+            groupeId: due.groupeId,
+            classe: due.classe,
           ),
-        ],
+        ]),
         details: const <String, DetailClasse>{},
         maintenant: DonneesEnseignantDemo.maintenant,
       );
@@ -126,7 +124,7 @@ void main() {
             groupeId: g.id,
           ),
         ],
-        cahiers: const <CahierEnRetard>[],
+        aTerminer: null,
         details: const <String, DetailClasse>{},
         maintenant: m,
       );
@@ -302,9 +300,12 @@ void main() {
                       EtatDemoEnseignant.nominal,
                     ),
                   ),
-                  cahiersEnRetardProvider.overrideWith(
-                    (Ref _) async => DonneesEnseignantDemo.cahiersEnRetard(
-                      EtatDemoEnseignant.nominal,
+                  aTerminerProvider.overrideWith(
+                    (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                      DonneesEnseignantDemo.aTerminer(
+                        EtatDemoEnseignant.nominal,
+                      ),
+                      curseur: curseur,
                     ),
                   ),
                   detailsClassesProvider.overrideWithValue(
@@ -478,8 +479,11 @@ void main() {
             seancesEnseignantProvider.overrideWith(
               (Ref _) async => seances(gs),
             ),
-            cahiersEnRetardProvider.overrideWith(
-              (Ref _) async => const <CahierEnRetard>[],
+            aTerminerProvider.overrideWith(
+              (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                const <LigneATerminer>[],
+                curseur: curseur,
+              ),
             ),
           ],
         ),
@@ -615,8 +619,11 @@ void main() {
                   seancesEnseignantProvider.overrideWith(
                     (Ref _) async => seances(gs),
                   ),
-                  cahiersEnRetardProvider.overrideWith(
-                    (Ref _) async => const <CahierEnRetard>[],
+                  aTerminerProvider.overrideWith(
+                    (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                      const <LigneATerminer>[],
+                      curseur: curseur,
+                    ),
                   ),
                 ],
               ),
@@ -754,9 +761,10 @@ void main() {
                 (Ref _) async =>
                     DonneesEnseignantDemo.seances(EtatDemoEnseignant.nominal),
               ),
-              cahiersEnRetardProvider.overrideWith(
-                (Ref _) async => DonneesEnseignantDemo.cahiersEnRetard(
-                  EtatDemoEnseignant.nominal,
+              aTerminerProvider.overrideWith(
+                (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                  DonneesEnseignantDemo.aTerminer(EtatDemoEnseignant.nominal),
+                  curseur: curseur,
                 ),
               ),
               // Sans niveau ni langue (donnees de demonstration) : la
@@ -874,8 +882,11 @@ void main() {
             seancesEnseignantProvider.overrideWith(
               (Ref _) async => deuxCreneaux(),
             ),
-            cahiersEnRetardProvider.overrideWith(
-              (Ref _) async => const <CahierEnRetard>[],
+            aTerminerProvider.overrideWith(
+              (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                const <LigneATerminer>[],
+                curseur: curseur,
+              ),
             ),
           ],
         ),

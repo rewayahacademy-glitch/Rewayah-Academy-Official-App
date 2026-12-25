@@ -91,8 +91,9 @@ List<Override> _surcharges({
   seancesEnseignantProvider.overrideWith(
     (Ref _) async => <SeanceEnseignant>[_seance],
   ),
-  cahiersEnRetardProvider.overrideWith(
-    (Ref _) async => const <CahierEnRetard>[],
+  aTerminerProvider.overrideWith(
+    (Ref _, String? curseur) async =>
+        PageATerminer.enMemoire(const <LigneATerminer>[], curseur: curseur),
   ),
   pausePrevueProvider.overrideWith((Ref _, String _) async => null),
   valeurRegleProvider((profilId: 'ens-1', cle: CleRegle.pauseEntreCours))

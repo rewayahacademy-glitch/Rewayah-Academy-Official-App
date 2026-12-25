@@ -114,6 +114,8 @@ SELECT pg_temp.egal(replace(pg_temp.annonces('m', 'guardian'), ' | ', ' '),
                             WITH ORDINALITY l(x, rang)), 'A1 les mêmes annonces que l''ancienne lecture');
 SELECT pg_temp.egal((SELECT (x ->> 'total') || ' ' || (x ->> 'taille') FROM pg_temp.lire('m', 'guardian', format('SELECT public.com_annonces_classe_page(%L)', pg_temp.i('c1'))) x),
                     '8 3', 'A1 le total est celui de la classe');
+SELECT pg_temp.egal(coalesce(pg_temp.lire('m', 'guardian', format('SELECT public.com_annonces_classe_page(%L, NULL, 8)', pg_temp.i('c1'))) ->> 'suivant', 'aucune'),
+                    'aucune', 'A1 une dernière page pleine n''annonce pas de suite');
 SELECT pg_temp.egal((SELECT jsonb_agg(x -> 'lignes' -> 0 ORDER BY 1)::text FROM pg_temp.lire('m', 'guardian', format('SELECT public.com_annonces_classe_page(%L)', pg_temp.i('c1'))) x),
                     (SELECT jsonb_agg(x -> 'annonces' -> 0)::text FROM pg_temp.lire('m', 'guardian', format('SELECT public.com_annonces_de_classe(%L)', pg_temp.i('c1'))) x),
                     'A1 une ligne porte les mêmes mots qu''avant');
@@ -146,6 +148,8 @@ BEGIN
 END $$;
 SELECT pg_temp.egal(replace(pg_temp.messages('m', 'guardian', 'e1'), ' | ', ' '), pg_temp.vue('m', 'guardian', 'e1'), 'B1 les mêmes que la vue, dans l''ordre');
 SELECT pg_temp.egal(pg_temp.lire('m', 'guardian', format('SELECT public.messages_academie_page(%L)', pg_temp.i('e1'))) ->> 'total', '25', 'B1 le total compte tous les messages');
+SELECT pg_temp.egal(coalesce(pg_temp.lire('m', 'guardian', format('SELECT public.messages_academie_page(%L, NULL, 25)', pg_temp.i('e1'))) ->> 'suivant', 'aucune'),
+                    'aucune', 'B1 une dernière page pleine n''annonce pas de suite');
 -- B2. Chacun les siens.
 SELECT pg_temp.egal(pg_temp.messages('m', 'guardian', 'e2'), '1 2', 'B2 un enfant à la fois');
 SELECT pg_temp.egal(pg_temp.sans_ordre_egal(pg_temp.messages('ad', 'student')), '1 2 3 | 4', 'B2 l''adulte lit les siens');

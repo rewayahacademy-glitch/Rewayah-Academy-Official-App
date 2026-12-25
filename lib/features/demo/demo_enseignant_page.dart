@@ -191,7 +191,7 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
     offresCommunesProvider.overrideWith((Ref _) => remplacements.suivre()),
     // Classes : les quatre Classes, leur niveau, leur langue et le remplacement
     // d'Al-Fatiha. Le cahier non valide d'Al-Badr vient de
-    // `cahiersEnRetardProvider`, plus bas.
+    // `aTerminerProvider`, plus bas.
     groupesEnseignantProvider.overrideWith(
       (Ref _) async =>
           vide ? const <GroupeEnseignant>[] : DonneesEnseignantDemo.groupes(),
@@ -204,8 +204,11 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
           remplacement: c.remplacement,
         ),
     }),
-    cahiersEnRetardProvider.overrideWith(
-      (Ref _) async => DonneesEnseignantDemo.cahiersEnRetard(etat),
+    aTerminerProvider.overrideWith(
+      (Ref _, String? curseur) async => PageATerminer.enMemoire(
+        DonneesEnseignantDemo.aTerminer(etat),
+        curseur: curseur,
+      ),
     ),
     valeurRegleProvider((profilId: id, cle: CleRegle.pauseEntreCours))
         .overrideWith((Ref _) async => 10),
