@@ -251,8 +251,8 @@ SELECT set_config('t.enseignant', (SELECT jsonb_agg(to_jsonb(v) ORDER BY v.versi
 SELECT pg_temp.vrai(public.contrat_lire('fr') ->> 'a_signer' = 'false', '8. posée, la nouvelle version ne demande rien');
 SELECT pg_temp.qui(pg_temp.u('adm'));
 SELECT pg_temp.vrai(public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-25', 'Nom Essai', 'directeur') ? 'prevenus'
-  AND pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-22', 'Nom Essai', 'directeur')$$) = '22023'
-  AND pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-24', 'Nom Essai', 'directeur')$$) = '22023',
+  AND pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-22', 'Nom Essai', 'directeur')$$) = 'PT409'
+  AND pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-24', 'Nom Essai', 'directeur')$$) = 'PT409',
   '8. la nouvelle version entre en vigueur, une plus ancienne ne revient pas');
 SELECT pg_temp.vrai((SELECT jsonb_agg(to_jsonb(v) ORDER BY v.version)::text FROM private.contrats_versions v WHERE v.sorte = 'teacher_service_contract')
   = current_setting('t.enseignant'), '8. le contrat de l''enseignant ne bouge pas');

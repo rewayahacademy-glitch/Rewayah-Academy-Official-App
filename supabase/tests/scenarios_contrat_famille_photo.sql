@@ -1,7 +1,8 @@
--- CONTRAT DE LA FAMILLE, LE PRÉNOM ET LA PHOTO (migration 20261226399000, 25/12/2026) : l'article 14 dit ce que les élèves
--- d'une classe voient les uns des autres : le prénom, la photo, et l'image de celui qui récite ou qui a la parole.
+-- CONTRAT DE LA FAMILLE, LE PRÉNOM ET LA PHOTO (migrations 20261226398900 et 399000, 25/12/2026) : l'article 14 dit ce que les
+-- élèves d'une classe voient les uns des autres : le prénom, la photo, et l'image de celui qui récite ou qui a la parole.
 -- 1. elle refuse d'écrire si la version 2026-12-24 est en vigueur, signée, ou d'un autre texte ; 2. une phrase change, et
--- rien d'autre ; 3. ce que la famille lit, avant et après, dans les trois langues ; 4. rejouée, elle ne change rien.
+-- rien d'autre ; 3. ce que la famille lit, avant et après, dans les trois langues ; 4. la page de la direction, restée
+-- ouverte, ne signe plus une version remplacée ; 5. rejouées, elles ne changent rien.
 -- À lancer depuis la racine du dépôt. Données fictives. Tout est annulé à la fin.
 \o /dev/null
 BEGIN;
@@ -14,6 +15,12 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated', 'app_metadata',
     (SELECT json_build_object('role', x.role, 'household_id', x.household_id) FROM public.profiles x WHERE x.id = p))::text, true);
 END $$;
+-- Le code, l'indice, le numéro à lire et la phrase d'un refus.
+CREATE FUNCTION pg_temp.refus(p_sql text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_detail text; v_indice text;
+BEGIN EXECUTE p_sql; RETURN 'aucun';
+EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS v_detail = PG_EXCEPTION_DETAIL, v_indice = PG_EXCEPTION_HINT;
+  RETURN concat_ws('|', SQLSTATE, v_indice, v_detail, SQLERRM); END $$;
 CREATE FUNCTION pg_temp.contrat(p jsonb) RETURNS text LANGUAGE sql IMMUTABLE AS $$
   SELECT x ->> 'texte' FROM jsonb_array_elements(p -> 'pieces') x WHERE x ->> 'piece' = 'contrat' $$;
 CREATE FUNCTION pg_temp.fois(p_texte text, p_phrase text) RETURNS integer LANGUAGE sql IMMUTABLE AS $$
@@ -117,7 +124,15 @@ SELECT pg_temp.vrai(bool_and(x ->> 'version' = '2026-12-23' AND x ->> 'a_signer'
       AND pg_temp.fois(pg_temp.contrat(x), p.avant) = 1 AND pg_temp.fois(pg_temp.contrat(x), p.apres) = 0),
     '3. avant : la famille lit l''ancienne phrase, et la version posée ne lui demande rien')
   FROM phrases p, LATERAL (SELECT public.contrat_lire(p.langue) AS x) r;
+
+-- 4 (a). La direction signe depuis une page ouverte la veille : refus, avec le numéro à signer. Rien ne bouge, personne n'est
+-- prévenu, et la famille lit toujours la version en vigueur.
 SELECT pg_temp.qui(pg_temp.u('adm'));
+SELECT set_config('t.etat', pg_temp.etat() || (SELECT count(*) FROM public.notifications)::text, true);
+SELECT pg_temp.vrai(pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-24', 'Nom Essai', 'directeur')$$)
+  = 'PT409|version_remplacee|2026-12-25|Cette version a été remplacée. Rechargez la page et signez la version 2026-12-25.',
+  '4. la version remplacée ne se signe plus, et la phrase dit laquelle signer');
+SELECT pg_temp.vrai(pg_temp.etat() || (SELECT count(*) FROM public.notifications)::text = current_setting('t.etat'), '4. le refus n''écrit rien');
 SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-25', 'Nom Essai', 'directeur');
 SELECT pg_temp.qui(pg_temp.u('mere'));
 SELECT pg_temp.vrai(bool_and(x ->> 'version' = '2026-12-25' AND x ->> 'a_signer' = 'true'
@@ -132,10 +147,23 @@ SELECT pg_temp.vrai(bool_and(pg_temp.fois(x #>> '{textes,0,texte}', p.apres) = 1
     '3. l''exemplaire signé garde la phrase juste')
   FROM phrases p, LATERAL (SELECT public.contrat_relire(current_setting('t.signe')::uuid, p.langue) AS x) r WHERE p.langue IN ('ar', 'fr');
 
--- 4. Rejouée une fois la version signée des deux côtés : rien ne change.
-SELECT set_config('t.etat', pg_temp.etat(), true);
+-- 4 (b). La bonne version signée, la page d'avant dit qu'elle est déjà en vigueur, jamais de la signer encore.
+SELECT pg_temp.qui(pg_temp.u('adm'));
+SELECT pg_temp.vrai(pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-24', 'Nom Essai', 'directeur')$$)
+  = 'PT409|version_remplacee|2026-12-25|Cette version a été remplacée. Rechargez la page : la version 2026-12-25 est déjà en vigueur.',
+  '4. la bonne version est déjà signée : la phrase le dit');
+SELECT pg_temp.vrai(pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-22', 'Nom Essai', 'directeur')$$)
+  LIKE 'PT409|version_remplacee|2026-12-23|%signez la version 2026-12-23.', '4. chaque contrat dit son propre numéro');
+SELECT pg_temp.vrai(public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-25', 'Autre Nom', 'directeur') ? 'versions'
+  AND (SELECT signataire_nom FROM private.contrats_versions WHERE sorte = 'family_service_contract' AND version = '2026-12-25') = 'Nom Essai',
+  '4. deux touchers : la première signature reste la seule');
+
+-- 5. Rejouées une fois la version signée des deux côtés : rien ne change.
+SELECT set_config('t.etat', pg_temp.etat() || md5(pg_get_functiondef('public.contrat_mettre_en_vigueur(text,text,text,text)'::regprocedure)), true);
+\i supabase/migrations/20261226398900_contrat_version_remplacee.sql
 \i supabase/migrations/20261226399000_contrat_famille_prenom_et_photo.sql
-SELECT pg_temp.vrai(pg_temp.etat() = current_setting('t.etat'), '4. rejouée, elle ne change ni un texte ni une version');
+SELECT pg_temp.vrai(pg_temp.etat() || md5(pg_get_functiondef('public.contrat_mettre_en_vigueur(text,text,text,text)'::regprocedure))
+  = current_setting('t.etat'), '5. rejouées, elles ne changent ni un texte, ni une version, ni la fonction');
 ROLLBACK;
 \o
 \echo 'CONTRAT FAMILLE PHOTO OK'

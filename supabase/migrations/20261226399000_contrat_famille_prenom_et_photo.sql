@@ -22,6 +22,11 @@ BEGIN
   IF pg_catalog.to_regclass('private.contrats_modeles') IS NULL THEN
     RAISE EXCEPTION 'contrat famille : 20261225100000 doit etre installee avant, rien n''est change';
   END IF;
+  -- Une version ne se remplace que si la page de la direction, restee ouverte, ne peut plus la signer.
+  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.contrat_mettre_en_vigueur(text,text,text,text)'::pg_catalog.regprocedure),
+       'version_remplacee') = 0 THEN
+    RAISE EXCEPTION 'contrat famille : 20261226398900 doit etre installee avant, rien n''est change';
+  END IF;
   v_neuve := NOT EXISTS (SELECT 1 FROM private.contrats_modeles m WHERE m.sorte = v_sorte AND m.version = '2026-12-25')
          AND NOT EXISTS (SELECT 1 FROM private.contrats_versions v WHERE v.sorte = v_sorte AND v.version = '2026-12-25');
 
