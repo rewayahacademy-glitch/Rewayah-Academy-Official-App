@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -334,7 +335,8 @@ class LecteurGroupe extends ConsumerWidget {
       groupeProvider(groupeId),
     );
 
-    if (lecture.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(lecture)) {
       return EmptyState(
         message: LibellesGroupe.erreur,
         icone: AppIcons.avertissement,

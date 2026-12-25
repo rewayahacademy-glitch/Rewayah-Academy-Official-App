@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -170,7 +171,8 @@ class CarteSeanceClasse extends ConsumerWidget {
     final TextStyle discret = palette.inkMuted.applyTo(
       textes.bodyMedium ?? const TextStyle(),
     );
-    if (seance.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(seance)) {
       return <Widget>[
         Text(t.classe.seance.illisible, style: discret),
         if (seance.error is! CapaciteIndisponible)

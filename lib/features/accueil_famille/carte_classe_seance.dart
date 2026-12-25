@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_classes_foyer.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
@@ -233,7 +234,8 @@ class _Seance extends ConsumerWidget {
       textes.bodyMedium ?? const TextStyle(),
     );
 
-    if (seance.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(seance)) {
       final bool indisponible = seance.error is CapaciteIndisponible;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

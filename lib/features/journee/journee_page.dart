@@ -56,6 +56,7 @@ import '../../core/enseignant/eleves_a_savoir.dart'
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart'
@@ -315,7 +316,8 @@ class _Corps extends ConsumerWidget {
         );
     if (premiereCharge) return const _Squelette();
 
-    if (seances.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(seances)) {
       return EmptyState(
         message: t.enseignant.journee.erreur,
         icone: AppIcons.avertissement,

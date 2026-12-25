@@ -67,6 +67,7 @@ import '../support/garde_interface.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
+import '../support/relecture_ratee.dart';
 import 'installer/fausse_installation.dart';
 
 const String _monId = 't1';
@@ -1328,6 +1329,23 @@ void main() {
       expect(find.text(t.enseignant.journee.rienAujourdhui), findsOneWidget);
       expect(find.text(t.enseignant.journee.aTerminer), findsNothing);
       expect(find.text(t.enseignant.journee.alertesUtiles), findsNothing);
+    });
+
+    testWidgets('une relecture en panne garde la journee, un refus la '
+        'remplace', (WidgetTester tester) async {
+      final FauxServiceEnseignant enseignant = _avecUneSeance(
+        FauxServiceEnseignant(),
+      );
+      await _ouvrir(tester, enseignant: enseignant);
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(JourneePage),
+        contenu: find.textContaining('An-Nour'),
+        erreur: find.text(t.enseignant.journee.erreur),
+        casser: (Object? e) => enseignant.erreurLecture = e,
+        relire: (ProviderContainer c) =>
+            c.invalidate(seancesEnseignantProvider),
+      );
     });
 
     testWidgets('erreur : une phrase, et de quoi relire', (

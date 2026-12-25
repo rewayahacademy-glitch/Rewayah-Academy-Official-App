@@ -13,6 +13,7 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fraicheur/classe_disparue.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -229,7 +230,8 @@ class _CorpsState extends ConsumerState<_Corps> {
       membresGroupeEnseignantProvider(groupeId),
     );
 
-    if (groupes.hasError || membres.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(groupes) || erreurARemplacer(membres)) {
       return EmptyState(
         message: t.enseignant.ficheGroupe.erreur,
         icone: AppIcons.avertissement,

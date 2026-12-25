@@ -39,6 +39,7 @@ import '../capture/outil_capture.dart';
 import '../support/aucun_mot_coupe.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
+import '../support/relecture_ratee.dart';
 import '../teaching_core/a/faux/faux_groupes.dart' show PortHorlogeMuet;
 
 const String _groupeId = 'g1';
@@ -336,6 +337,28 @@ void main() {
       // L'enseignant ne compose pas son groupe : aucune action ne lui est
       // proposee pour y remedier.
       expect(find.text(t.commun.reessayer), findsNothing);
+    });
+
+    testWidgets('une relecture en panne garde la fiche, un refus la '
+        'remplace', (WidgetTester tester) async {
+      final FauxServiceEnseignant enseignant = _avec();
+      await tester.pumpWidget(
+        hote(
+          const FicheGroupePage(groupeId: _groupeId),
+          surcharges: _surcharges(enseignant),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(FicheGroupePage),
+        contenu: find.text('Perles du Coran'),
+        erreur: find.text(t.enseignant.ficheGroupe.erreur),
+        casser: (Object? e) => enseignant.erreurLecture = e,
+        relire: (ProviderContainer c) => c
+          ..invalidate(groupesEnseignantProvider)
+          ..invalidate(membresGroupeEnseignantProvider(_groupeId)),
+      );
     });
 
     testWidgets('error : une phrase, et une relecture qui relit vraiment', (
