@@ -277,6 +277,17 @@ class _Appareil implements PortMaLecture {
     enRoute.removeAt(0)(perdue: perdue);
   }
 
+  /// Ce que l'appareil garde de [qui], meme d'un enfant que le compte n'a pas
+  /// encore nomme : le livre ouvert le sait.
+  PlaceLecture? _ici(_Qui qui) =>
+      app!.read(carnetLectureProvider).de(qui.$2).places[_livre] ??
+      ecrans
+          .where((_Ecran e) => e.qui == qui)
+          .lastOrNull
+          ?.lecture
+          .lecture
+          .places[_livre];
+
   /// Une page s'ecrit ici.
   void _surCarnet(CarnetLecture c) {
     for (final String? enfant in <String?>[null, _aicha]) {
@@ -326,8 +337,9 @@ class _Appareil implements PortMaLecture {
       } on StateError catch (e) {
         refus = e;
       }
+      // La reponse sur un enfant ne dit rien de son parent.
       dit = <_Qui, PlaceLecture?>{
-        for (final String? e in <String?>[null, _aicha])
+        for (final String? e in <String?>[if (lecteur == null) null, _aicha])
           (de, e): monde.places[(de, e)],
       };
     }
@@ -343,15 +355,15 @@ class _Appareil implements PortMaLecture {
         }
       }
       if (!perdue) {
-        final CarnetLecture carnet = app!.read(carnetLectureProvider);
-        su = dit.map((_Qui qui, PlaceLecture? compte) {
-          final PlaceLecture? ici = carnet.de(qui.$2).places[_livre];
+        for (final MapEntry<_Qui, PlaceLecture?>(key: _Qui qui, value: compte)
+            in dit.entries) {
+          final PlaceLecture? ici = _ici(qui);
           final bool attend =
               ici != null &&
               ici.aEnvoyer &&
               (compte == null || ici.le.isAfter(compte.le));
-          return MapEntry<_Qui, int?>(qui, _numero(attend ? ici : compte));
-        });
+          su[qui] = _numero(attend ? ici : compte);
+        }
       }
       perdue || refus != null
           ? c.completeError(refus ?? StateError('hors ligne'))
