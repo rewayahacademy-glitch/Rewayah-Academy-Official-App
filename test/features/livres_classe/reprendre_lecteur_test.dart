@@ -316,6 +316,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('ouvrir, tourner une page et fermer, en moins d une seconde : la '
+      'page tournee est gardee', (WidgetTester tester) async {
+    final FauxMaLecture compte = FauxMaLecture(
+      moi: LectureDe(mode: const ReglageLivre().garde),
+    );
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(_gardee(compte, LivreClasse.priere), isNull);
+    _livreOuvert.value = false;
+    await tester.pumpAndSettle();
+    expect(_gardee(compte, LivreClasse.priere), 2);
+  });
+
   testWidgets('la meme chose avec son enfant : c est lui qui s y arrete', (
     WidgetTester tester,
   ) async {
