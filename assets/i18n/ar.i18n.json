@@ -24004,6 +24004,7 @@
   "vitrine": {
     "elevesAuPlus": "لا يزيد عدد الطلاب على ⁨{n}⁩",
     "avecAutres": "في فصل مع طلاب آخرين",
+    "peutEtreMixte": "قد يكون مختلطًا",
     "titre": "اختيار موعد",
     "publicGarcons": "أولاد",
     "publicFilles": "بنات",

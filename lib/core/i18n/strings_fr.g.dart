@@ -5618,6 +5618,9 @@ class Traductions$vitrine$fr {
 	/// fr: 'En classe, avec d'autres élèves'
 	String get avecAutres => 'En classe, avec d\'autres élèves';
 
+	/// fr: 'peut être mixte'
+	String get peutEtreMixte => 'peut être mixte';
+
 	/// fr: 'Choisir un créneau'
 	String get titre => 'Choisir un créneau';
 

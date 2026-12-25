@@ -3046,6 +3046,7 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	// Translations
 	@override String elevesAuPlus({required Object n}) => 'لا يزيد عدد الطلاب على ⁨${n}⁩';
 	@override String get avecAutres => 'في فصل مع طلاب آخرين';
+	@override String get peutEtreMixte => 'قد يكون مختلطًا';
 	@override String get titre => 'اختيار موعد';
 	@override String get publicGarcons => 'أولاد';
 	@override String get publicFilles => 'بنات';
