@@ -42,7 +42,12 @@ import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/vitrine_recherche.dart';
 
 import '../capture/outil_capture.dart'
-    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+    show
+        capturerVue,
+        chargerPolicesDuDepot,
+        dossierCapture,
+        masquerRubanDebug,
+        sautSansCapture;
 import '../support/attente_donnees.dart';
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
@@ -91,19 +96,25 @@ Object? _espionner(Object? v, Set<String> lues) {
 }
 
 /// Une cellule de la vitrine, aux jours [jours] et a l'heure [heure].
-CarteVitrine _cellule(String id, List<int> jours, int heure, {int n = 12}) =>
-    CarteVitrine(
-      jeton: id,
-      sorte: SorteCarteVitrine.cellule,
-      etat: EtatCarteVitrine.place,
-      langue: 'francais',
-      cote: CoteVitrine.filles,
-      nbEnseignants: n,
-      creneaux: <CreneauVitrine>[
-        for (final int j in jours)
-          CreneauVitrine(jour: j, heure: heure, duree: 60),
-      ],
-    );
+CarteVitrine _cellule(
+  String id,
+  List<int> jours,
+  int heure, {
+  int n = 12,
+  SorteCarteVitrine sorte = SorteCarteVitrine.cellule,
+  CoteVitrine? cote = CoteVitrine.filles,
+  String langue = 'francais',
+}) => CarteVitrine(
+  jeton: id,
+  sorte: sorte,
+  etat: EtatCarteVitrine.place,
+  langue: langue,
+  cote: cote,
+  nbEnseignants: n,
+  creneaux: <CreneauVitrine>[
+    for (final int j in jours) CreneauVitrine(jour: j, heure: heure, duree: 60),
+  ],
+);
 
 /// Des enseignantes de demonstration pour la capture (aucune photo).
 class _PortProfs implements PortNosEnseignants {
@@ -159,6 +170,7 @@ class _Port implements PortVitrine {
     List<CarteVitrine>? cartes,
     this.genreInconnu = false,
     this.photoManquante = false,
+    this.typePublic = 'enfant',
   }) : cartes =
            cartes ??
            <CarteVitrine>[
@@ -167,6 +179,7 @@ class _Port implements PortVitrine {
            ];
 
   List<CarteVitrine> cartes;
+  final String typePublic;
   bool genreInconnu;
   bool photoManquante;
   String? curseur;
@@ -190,7 +203,7 @@ class _Port implements PortVitrine {
     return PageVitrine(
       sujet: SujetVitrine(
         prenom: 'Mariam',
-        typePublic: 'enfant',
+        typePublic: typePublic,
         fuseau: fuseau ?? 'Europe/Paris',
         modeVoeu: ModeVoeuVitrine.inconnu,
         voeu: const <CreneauVoeu>[],
@@ -253,6 +266,7 @@ Widget _ecran({
   ThemeMode themeMode = ThemeMode.light,
   bool vraieListe = false,
   bool famille = false,
+  String cohorte = 'enfant_6_9',
 }) => hoteRoutant(
   depart: '/c',
   echelle: echelle,
@@ -338,7 +352,7 @@ Widget _ecran({
         fuseau: 'Europe/Paris',
         prenom: 'Mariam',
         langue: 'francais',
-        tranche: libelleTranche('enfant_6_9'),
+        tranche: libelleTranche(cohorte),
         onQuitter: () => GoRouter.of(context).go(Routes.tuteurAccueil),
       ),
     ),
@@ -366,7 +380,7 @@ Widget _ecran({
         fuseau: 'Europe/Paris',
         prenom: 'Mariam',
         langue: 'francais',
-        tranche: libelleTranche('enfant_6_9'),
+        tranche: libelleTranche(cohorte),
         onQuitter: () => GoRouter.of(context).go(Routes.tuteurAccueil),
       ),
     ),
@@ -428,6 +442,150 @@ Future<void> _versPlaces(WidgetTester tester) async {
 
 void main() {
   setUp(() => _eleves = <EleveDuFoyer>[_eleve(cleAvatar: 'photo-1')]);
+
+  group('classe mixte : la famille le sait avant d envoyer', () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+    CarteVitrine place(CoteVitrine? cote, {String langue = 'francais'}) =>
+        _cellule('x', <int>[2], 17, cote: cote, langue: langue);
+
+    test('la phrase du haut ne dit que ce qui est vrai de tous', () {
+      final CarteVitrine mixte = place(CoteVitrine.mixte);
+      final CarteVitrine femmes = place(CoteVitrine.femmes);
+      final CarteVitrine tue = place(null);
+      expect(coteCommun(<CarteVitrine>[mixte, femmes, femmes]), isNull);
+      expect(coteCommun(<CarteVitrine>[femmes, femmes, mixte]), isNull);
+      expect(coteCommun(<CarteVitrine>[mixte, tue]), isNull);
+      expect(coteCommun(<CarteVitrine>[tue, mixte]), isNull);
+      expect(coteCommun(<CarteVitrine>[mixte, mixte]), CoteVitrine.mixte);
+      expect(coteCommun(const <CarteVitrine>[]), isNull);
+      expect(
+        langueCommune(<CarteVitrine>[
+          femmes,
+          place(null, langue: 'english'),
+        ], 'francais'),
+        isNull,
+      );
+      expect(langueCommune(<CarteVitrine>[femmes], 'francais'), 'francais');
+    });
+
+    for (final (String, CoteVitrine?, CoteVitrine?) cas
+        in const <(String, CoteVitrine?, CoteVitrine?)>[
+          ('la premiere mixte, l autre non', CoteVitrine.mixte, null),
+          ('l inverse', null, CoteVitrine.mixte),
+        ]) {
+      testWidgets('page des places, ${cas.$1} : une seule mention, sur sa '
+          'carte', (WidgetTester tester) async {
+        _vue(tester, 390, 844);
+        await tester.pumpWidget(
+          _ecran(
+            cohorte: 'adulte_18_plus',
+            port: _Port(
+              typePublic: 'adulte',
+              cartes: <CarteVitrine>[
+                _cellule('k-a', <int>[2, 4, 6], 17, cote: cas.$2),
+                _cellule('k-b', <int>[2, 4, 6], 18, cote: cas.$3),
+              ],
+            ),
+          ),
+        );
+        await _versPlaces(tester);
+        expect(
+          find.textContaining(t.vitrine.heuresDe(deVille: 'de Paris')),
+          findsOneWidget,
+        );
+        final Iterable<String> hauts = tester
+            .widgetList<Text>(
+              find.textContaining(t.vitrine.heuresDe(deVille: 'de Paris')),
+            )
+            .map((Text x) => x.data ?? '');
+        for (final String h in hauts) {
+          expect(h, isNot(contains(t.vitrine.publicMixte)));
+        }
+      });
+    }
+
+    Future<void> versVerifier(
+      WidgetTester tester, {
+      required String typePublic,
+      required SorteCarteVitrine sorte,
+      required CoteVitrine? cote,
+      double echelle = 1,
+    }) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(
+        _ecran(
+          echelle: echelle,
+          direction: LocaleSettings.currentLocale == AppLocale.ar
+              ? TextDirection.rtl
+              : null,
+          cohorte: typePublic == 'adulte' ? 'adulte_18_plus' : 'enfant_6_9',
+          port: _Port(
+            typePublic: typePublic,
+            cartes: <CarteVitrine>[
+              _cellule('k-a', <int>[2, 4, 6], 17, sorte: sorte, cote: cote),
+            ],
+          ),
+        ),
+      );
+      await _versPlaces(tester);
+      await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+      await _toucher(tester, find.text(t.vitrine.choisir));
+      expect(find.byKey(const ValueKey<String>('vitrine-recap')), findsOne);
+    }
+
+    for (final (String, SorteCarteVitrine, CoteVitrine?, bool) cas
+        in const <(String, SorteCarteVitrine, CoteVitrine?, bool)>[
+          ('adulte', SorteCarteVitrine.offre, null, true),
+          ('adulte', SorteCarteVitrine.classe, null, false),
+          ('adulte', SorteCarteVitrine.cellule, CoteVitrine.femmes, false),
+          ('enfant', SorteCarteVitrine.offre, null, false),
+        ]) {
+      testWidgets('verification, ${cas.$1}, ${cas.$2.name}, '
+          '${cas.$3?.name} : ${cas.$4}', (WidgetTester tester) async {
+        await versVerifier(
+          tester,
+          typePublic: cas.$1,
+          sorte: cas.$2,
+          cote: cas.$3,
+        );
+        expect(
+          find.textContaining(t.vitrine.peutEtreMixte),
+          cas.$4 ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.ar,
+      AppLocale.en,
+    ]) {
+      testWidgets('verification a 390, texte a 200 %, ${langue.name}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await versVerifier(
+          tester,
+          typePublic: 'adulte',
+          sorte: SorteCarteVitrine.offre,
+          cote: null,
+          echelle: 2,
+        );
+        final Finder phrase = find.textContaining(t.vitrine.peutEtreMixte);
+        await tester.ensureVisible(phrase);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final Rect r = tester.getRect(phrase);
+        expect(r.left, greaterThanOrEqualTo(0));
+        expect(r.right, lessThanOrEqualTo(390));
+        if (dossierCapture != null) {
+          await capturerVue(tester, 'peut-etre-mixte-390-x2-${langue.name}');
+        }
+      });
+    }
+  });
 
   group('la liste blanche : seules les cles declarees sont lues', () {
     test('une cellule pleine de cles piegees : aucune lecture hors liste', () {
