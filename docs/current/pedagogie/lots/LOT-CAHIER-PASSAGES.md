@@ -63,16 +63,27 @@ plus. Sans la fonction au serveur, un cahier est gardé et attend.
 - **Ouverture** : quand le serveur ferme la salle, l'enseignant arrive directement sur le cahier, si un élève est venu.
   L'écran de fin ne reste que s'il n'y a rien à écrire, ou si la salle se ferme pour autre chose que la fin (remplaçant
   entré, accès perdu, séance annulée ou reportée). Salle réduite (il est sur une autre page) : rien ne l'arrache à ce
-  qu'il fait ; un avis reste en haut, « Remplir le cahier », jusqu'à ce qu'il l'ouvre ou le ferme.
-- **Chaque geste** est écrit tout de suite dans le coffre de l'appareil (`coffre_cahiers.dart`), une clé par
-  personne et par séance : deux onglets ne s'effacent pas. Sur un navigateur, la clé du chiffrement est rangée à côté des
-  données : cela protège d'un regard, pas de quelqu'un qui fouille l'appareil. Application fermée au milieu : tout est retrouvé.
+  qu'il fait ; un avis reste en haut, « Écrire le point », jusqu'à ce qu'il l'ouvre ou le ferme.
+- **Chaque geste** est écrit tout de suite sur l'appareil (`coffre_cahiers.dart`), puis relu : « gardé » ne se dit qu'après.
+  Application fermée au milieu : tout est retrouvé.
+- **Ce que l'appareil garde**, par personne : les gestes pas encore envoyés, les points confirmés qui attendent, et la
+  dernière lecture des points à faire (vingt au plus) : la classe, l'heure, le prénom et l'étape des élèves dont le point
+  parle, leurs réponses, la note écrite. Jamais un nom de famille, ni les absents. Un point reçu par le serveur s'efface
+  aussitôt.
+  - **Téléphone** : le coffre chiffré du système, trois entrées à nom fixe par personne (gestes, envois, lectures), chacune
+    avec toutes les séances. Elles s'effacent sans être lues ; une entrée abîmée se remplace.
+  - **Navigateur** : une entrée simple par personne et par séance, **sans chiffrement** (pilote, 25/12/2026). Ce qui attend est
+    donc **lisible par qui fouille ce navigateur** tant que l'enseignant y est connecté. Un chiffrement y rangeait sa clé à
+    côté des données, et deux onglets neufs se la cassaient.
+- **Un autre compte** sur le même appareil ne voit ni n'efface ce qui attend pour le premier (session expirée). La
+  déconnexion voulue efface tout ce qui est à la personne, et rien d'autre ; elle aboutit toujours, coffre abîmé ou muet.
 - **Envoyer** : le cahier entre dans une file, puis part (`envois_cahier.dart`). Une panne (réseau, serveur occupé, session
   à renouveler) le laisse dans la file ; il repart au retour du réseau, au réveil de l'application, à sa réouverture, puis
   chaque minute. Son identifiant ne change pas : le serveur ne le compte qu'une fois, même si sa réponse s'est perdue.
 - **Un refus** (liste des présents changée, délai passé) n'est jamais réessayé seul : il se dit, et les réponses reviennent
   dans la page avant que l'envoi s'efface. Déjà envoyé : si le serveur reconnaît un essai d'avant de cet appareil, le nouveau
-  le corrige ; sinon, ce qui est au serveur fait foi.
+  le corrige ; sinon, ce qui est au serveur fait foi et les réponses saisies ici
+  restent dans la page, proposées en correction.
 - **Modifié pendant que l'ancien part** : les changements restent dans la page et deviennent une correction.
 - **Stockage plein, refusé ou muet** (deux secondes au plus) : l'envoi part quand même ; sans réseau, la page reste ouverte et
   dit de garder l'application ouverte. Elle ne promet plus rien.
@@ -80,12 +91,12 @@ plus. Sans la fonction au serveur, un cahier est gardé et attend.
   ne part ni ne s'écrit sous l'autre.
 - **Gardé plus de trois jours** (`AppDelais.departSeulMax`) : il ne part plus tout seul ; la page demande de le relire et de
   l'envoyer.
-- **« À terminer »** garde la ligne jusqu'à l'envoi reçu ; elle dit alors « En attente du réseau : il partira tout seul ».
+- **« À terminer »** garde la ligne jusqu'à l'envoi reçu ; elle dit alors « En attente d'envoi : il partira tout seul ».
 - **Lire sans réseau** : la dernière lecture de la page est gardée (vingt séances au plus) et se relit au retour.
   **Limite** : réseau coupé avant toute ouverture de la page, il n'y a pas d'élèves à montrer ; seul le serveur sait qui
   était présent.
 - **Se déconnecter** : un dernier essai de trois secondes, puis le nombre de cahiers non partis est dit et la personne
-  choisit ; le coffre est vidé. Une session expirée ne vide rien. Un autre compte ne lit rien.
+  choisit ; puis tout ce qui est à elle est effacé de l'appareil. Une session expirée n'efface rien.
 
 **Ordre d'installation** : `20261226398920` (l'historique du mois) d'abord, puis `399800` à `399830`. Rejouer `398920` après
 elles retire les passages de l'historique : rejouer alors `399820`.

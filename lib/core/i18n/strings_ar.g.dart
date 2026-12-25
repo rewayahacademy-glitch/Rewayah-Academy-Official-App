@@ -3505,16 +3505,16 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
 	@override String get refusPresents => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.';
 	@override String get refusAcces => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.';
-	@override String get refusDejaEnvoye => 'هذا الملخّص مُرسَل من قبل. يمكنك تصحيحه هنا عند الحاجة.';
+	@override String get refusDejaEnvoye => 'هذا الملخّص مُرسَل من قبل. إجاباتك هنا محفوظة: راجعها، ثم احفظ التصحيح عند الحاجة.';
 	@override String get pasGardeTitre => 'لا شيء يُحفظ على هذا الجهاز';
 	@override String get pasGarde => 'مساحة التخزين ممتلئة أو محجوبة. أرسل الملخّص قبل إغلاق هذه الصفحة.';
-	@override String get pasGardeEnvoi => 'لم يُرسَل ملخّصك بعد، ولم يتمكّن هذا الجهاز من حفظه. أبقِ التطبيق مفتوحًا إلى أن تعود الشبكة.';
+	@override String get pasGardeEnvoi => 'لم يُرسَل ملخّصك بعد، ولم يتمكّن هذا الجهاز من حفظه. أبقِ التطبيق مفتوحًا إلى أن يُرسَل.';
 	@override String get pasGardeLigne => 'لم يُرسَل بعد: أبقِ التطبيق مفتوحًا';
 	@override String get ancien => 'هذا الملخّص ينتظر منذ عدة أيام. راجعه ثم أرسله.';
 	@override String get ancienLigne => 'كُتب منذ عدة أيام: افتحه لإرساله';
 	@override String get refusAutre => 'لم يقبل الخادم هذا الملخّص. إجاباتك محفوظة: أعد المحاولة أو اكتب إلى الإدارة.';
-	@override String get enRoute => 'الملخّص محفوظ على هذا الجهاز، وسيُرسَل وحده فور عودة الشبكة.';
-	@override String get enRouteLigne => 'بانتظار الشبكة، وسيُرسَل وحده';
+	@override String get enRoute => 'الملخّص محفوظ على هذا الجهاز، وسيُرسَل وحده.';
+	@override String get enRouteLigne => 'بانتظار الإرسال، وسيُرسَل وحده';
 	@override String get departRefuse => 'تعذّر إرسال ملخّص نهاية حصة. إجاباتك محفوظة: افتحه من «للإنهاء».';
 	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'أُرسلت ملخّصات نهاية الحصص.',

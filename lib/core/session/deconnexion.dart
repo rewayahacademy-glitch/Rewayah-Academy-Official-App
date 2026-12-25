@@ -241,14 +241,19 @@ final Provider<Deconnexion> deconnexionProvider = Provider<Deconnexion>(
       await viderTablesDeLaPersonne(ref.read(baseLocaleProvider));
       if (profil != null) {
         // Un envoi ou une lecture en vol n'ecrit plus rien apres le vidage.
-        await ref.read(envoisCahierProvider.notifier).fermer();
-        await ref.read(brouillonsPointProvider.notifier).fermer();
-        await ref.read(lecturesCahierProvider).fermer();
+        await Future.wait<void>(<Future<void>>[
+          ref.read(envoisCahierProvider.notifier).fermer(),
+          ref.read(brouillonsPointProvider.notifier).fermer(),
+          ref.read(lecturesCahierProvider).fermer(),
+        ]);
         try {
-          await viderCoffreCahiers(
-            ref.read(coffreCahiersProvider),
-            profil,
-          ).timeout(AppDelais.envoiAvantDeconnexion);
+          await ref
+              .read(coffreCahiersProvider)
+              .vider(profil)
+              .timeout(AppDelais.coffreAppareil);
+        } on Object catch (erreur) {
+          // Un coffre abime ou muet ne retient jamais une personne connectee.
+          journalDev('coffre des cahiers non vide : ${erreur.runtimeType}');
         } finally {
           // Si la sortie echoue plus loin, la personne ecrit de nouveau.
           ref

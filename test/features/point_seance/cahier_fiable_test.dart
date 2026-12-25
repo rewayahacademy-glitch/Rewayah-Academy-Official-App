@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/deconnexion.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
@@ -224,24 +225,33 @@ void main() {
     },
   );
 
-  testWidgets('un autre appareil l a deja envoye : rien n est recouvert', (
-    WidgetTester tester,
-  ) async {
-    final _Appareil appareil = _Appareil();
-    final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
-    await appareil.ouvrir(tester, port);
-    await _toucher(tester, 'e1', ReponsePoint.aRenforcer);
-    port
-      ..refus = RefusPoint.dejaEnvoye
-      ..point = pointAFaireBrut(envoye: true);
-    await tester.tap(_cle('point-seance-envoyer'));
-    await stabiliser(tester);
-    expect(_avis(tester), t.pointSeance.refusDejaEnvoye);
-    expect(port.envois, isEmpty);
-    expect(port.essais.single.correction, isFalse);
-    expect(_cle('point-seance-envoye'), findsOneWidget);
-    expect(appareil.coffre.contenu, isEmpty);
-  });
+  testWidgets(
+    'un autre appareil l a deja envoye : rien n est recouvert, ce qui '
+    'est saisi ici reste, propose en correction',
+    (WidgetTester tester) async {
+      final _Appareil appareil = _Appareil();
+      final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
+      await appareil.ouvrir(tester, port);
+      await _toucher(tester, 'e1', ReponsePoint.aRenforcer);
+      port
+        ..refus = RefusPoint.dejaEnvoye
+        ..point = pointAFaireBrut(envoye: true);
+      await tester.tap(_cle('point-seance-envoyer'));
+      await stabiliser(tester);
+      expect(_avis(tester), t.pointSeance.refusDejaEnvoye);
+      expect(port.envois, isEmpty);
+      expect(port.essais.single.correction, isFalse);
+      expect(_cle('point-seance-envoye'), findsOneWidget);
+      expect(appareil.coffre.contenu.keys.single, contains('/brouillons/'));
+      // Il l'enregistre : la, il corrige.
+      port.refus = null;
+      await tester.tap(_cle('point-seance-envoyer'));
+      await stabiliser(tester);
+      expect(port.essais.last.correction, isTrue);
+      expect(port.envois.single['e1'], ReponsePoint.aRenforcer);
+      expect(appareil.coffre.contenu, isEmpty);
+    },
+  );
 
   testWidgets(
     'parti sans la personne et refuse : ses reponses lui reviennent',
@@ -313,6 +323,34 @@ void main() {
     expect(port.envois, hasLength(1));
   });
 
+  testWidgets('« Ecrire le point » ne revient plus quand le point est '
+      'confirme par un autre chemin', (WidgetTester tester) async {
+    for (final String seance in <String>['s1', 's2']) {
+      final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
+      await _Appareil().ouvrir(tester, port);
+      _boite(tester)
+          .read(avisEphemereProvider.notifier)
+          .attendre(
+            t.pointSeance.finAilleurs,
+            cle: cleAvisCahier(seance),
+            libelle: t.pointSeance.finAilleursOuvrir,
+            geste: () {},
+          );
+      await _toucher(tester, 'e1', ReponsePoint.acquis);
+      await tester.tap(_cle('point-seance-envoyer'));
+      await stabiliser(tester);
+      await tester.pump(AppMouvement.avisMaintien);
+      await tester.pump(const Duration(seconds: 1));
+      // Celui d'une autre seance attend toujours.
+      expect(
+        _avis(tester),
+        seance == 's1' ? isNull : t.pointSeance.finAilleurs,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
+
   testWidgets('un autre compte sur le meme appareil ne lit rien', (
     WidgetTester tester,
   ) async {
@@ -345,7 +383,7 @@ void main() {
     appareil.coffre.contenu['p/brouillons/s1'] = '{}';
     appareil.coffre.contenu['p/envois/s1'] = '{}';
     appareil.coffre.contenu['q/envois/s1'] = '{}';
-    await viderCoffreCahiers(appareil.coffre, 'p');
+    await appareil.coffre.vider('p');
     expect(
       appareil.coffre.contenu.keys.where((String k) => k.startsWith('p/')),
       isEmpty,

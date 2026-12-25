@@ -2,13 +2,13 @@
 // « Il ne faudrait pas que ca marche seulement un jour sur 2 ») : les gestes de
 // l'enseignant, les envois qui attendent le reseau, la derniere lecture.
 //
-// Tout parle d'eleves : tout vit dans le coffre du systeme, une cle par
-// personne et par seance, et part a la deconnexion. Sur telephone, le systeme
-// chiffre et garde la cle. Dans un navigateur, la cle est rangee a cote des
-// donnees : cela protege d'un regard, pas de quelqu'un qui fouille l'appareil.
+// Tout parle d'eleves : tout part a la deconnexion. Sur telephone, le coffre
+// chiffre du systeme. Dans un navigateur, une entree simple : un chiffrement y
+// rangerait sa cle a cote des donnees, ne protegerait presque rien, et deux
+// onglets neufs se la cassaient (pilote, 25/12/2026).
 //
-// Une cle par seance : deux onglets ouverts sur deux seances n'effacent pas le
-// travail l'un de l'autre.
+// Une entree par seance : deux onglets ouverts sur deux seances n'effacent pas
+// le travail l'un de l'autre.
 
 import 'dart:async';
 import 'dart:convert';
@@ -20,6 +20,7 @@ import '../observabilite/journal_dev.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../theme/app_delais.dart';
+import 'stockage_navigateur.dart';
 
 /// Les trois rayons du coffre.
 enum RayonCahier {
@@ -35,45 +36,66 @@ enum RayonCahier {
 
 /// Lit, ecrit et vide le coffre d'une personne.
 abstract interface class CoffreCahiers {
-  /// Le contenu d'un rayon, par seance.
+  /// Le contenu d'un rayon, par seance ; ce qui est illisible n'y est pas.
   Future<Map<String, String>> lire(String profilId, RayonCahier rayon);
 
-  /// Remplace ce que le rayon garde de [seanceId] ; `null` l'efface.
+  /// Remplace ce que le rayon garde de [seanceId] ; `null` l'efface. Ne rend la
+  /// main que si ce qui est ecrit se relit ; leve sinon.
   Future<void> ecrire(
     String profilId,
     RayonCahier rayon,
     String seanceId,
     String? contenu,
   );
+
+  /// Efface tout ce qui est garde de [profilId], sans avoir a le lire.
+  Future<void> vider(String profilId);
 }
 
-/// Oublie tout ce que le coffre garde de [profilId].
-Future<void> viderCoffreCahiers(CoffreCahiers coffre, String profilId) async {
-  for (final RayonCahier r in RayonCahier.values) {
-    for (final String seance in (await coffre.lire(profilId, r)).keys) {
-      await coffre.ecrire(profilId, r, seance, null);
-    }
-  }
+/// Ce que l'appareil a dit ecrire ne se relit pas.
+class CoffreIllisible implements Exception {
+  /// Cree l'echec.
+  const CoffreIllisible();
 }
 
-/// Le coffre du systeme.
-class CoffreCahiersSysteme implements CoffreCahiers {
+/// Le coffre de cet appareil.
+CoffreCahiers coffreDeLAppareil() => switch (stockageDuNavigateur()) {
+  final StockageNavigateur navigateur => CoffreCahiersNavigateur(navigateur),
+  null => CoffreCahiersTelephone(),
+};
+
+/// Le stockage d'un navigateur : des textes, par cle.
+abstract interface class StockageNavigateur {
+  /// Toutes les cles, celles des autres usages comprises.
+  List<String> get cles;
+
+  /// Lit [cle].
+  String? lire(String cle);
+
+  /// Ecrit [valeur] ; leve quand le stockage est plein ou refuse.
+  void ecrire(String cle, String valeur);
+
+  /// Efface [cle].
+  void effacer(String cle);
+}
+
+/// Dans un navigateur : une entree par personne, rayon et seance.
+class CoffreCahiersNavigateur implements CoffreCahiers {
   /// Cree le coffre.
-  const CoffreCahiersSysteme([FlutterSecureStorage? coffre])
-    : _coffre = coffre ?? const FlutterSecureStorage();
+  const CoffreCahiersNavigateur(this._stockage);
 
-  final FlutterSecureStorage _coffre;
+  final StockageNavigateur _stockage;
 
   static String _debut(String profilId, RayonCahier rayon) =>
-      'cahier_${rayon.name}_${profilId}_';
+      'rewayah_cahier/$profilId/${rayon.name}/';
 
   @override
   Future<Map<String, String>> lire(String profilId, RayonCahier rayon) async {
     final String debut = _debut(profilId, rayon);
     return <String, String>{
-      for (final MapEntry<String, String> e
-          in (await _coffre.readAll()).entries)
-        if (e.key.startsWith(debut)) e.key.substring(debut.length): e.value,
+      for (final String cle in _stockage.cles)
+        if (cle.startsWith(debut))
+          cle.substring(debut.length): ?_stockage.lire(cle),
     };
   }
 
@@ -83,12 +105,93 @@ class CoffreCahiersSysteme implements CoffreCahiers {
     RayonCahier rayon,
     String seanceId,
     String? contenu,
-  ) {
+  ) async {
     final String cle = '${_debut(profilId, rayon)}$seanceId';
-    return contenu == null
-        ? _coffre.delete(key: cle)
-        : _coffre.write(key: cle, value: contenu);
+    if (contenu == null) {
+      _stockage.effacer(cle);
+      return;
+    }
+    _stockage.ecrire(cle, contenu);
+    if (_stockage.lire(cle) != contenu) throw const CoffreIllisible();
   }
+
+  @override
+  Future<void> vider(String profilId) async {
+    for (final String cle in _stockage.cles) {
+      if (cle.startsWith('rewayah_cahier/$profilId/')) _stockage.effacer(cle);
+    }
+  }
+}
+
+/// Sur telephone : le coffre chiffre du systeme, une entree a nom fixe par rayon.
+/// Une seule application l'ouvre a la fois, ses ecritures se suivent ici.
+class CoffreCahiersTelephone implements CoffreCahiers {
+  /// Cree le coffre.
+  CoffreCahiersTelephone([FlutterSecureStorage? coffre])
+    : _coffre = coffre ?? const FlutterSecureStorage();
+
+  final FlutterSecureStorage _coffre;
+  final Map<String, Future<void>> _suites = <String, Future<void>>{};
+
+  static String _cle(String profilId, RayonCahier rayon) =>
+      'cahier_${rayon.name}_$profilId';
+
+  @override
+  Future<Map<String, String>> lire(String profilId, RayonCahier rayon) async {
+    try {
+      final Object? lu = jsonDecode(
+        await _coffre.read(key: _cle(profilId, rayon)) ?? '{}',
+      );
+      return <String, String>{
+        if (lu is Map)
+          for (final MapEntry<Object?, Object?> e in lu.entries)
+            if (e.value case final String texte) '${e.key}': texte,
+      };
+    } on Object catch (erreur) {
+      // Illisible : la prochaine ecriture le remplace.
+      journalDev('coffre des cahiers abime : ${erreur.runtimeType}');
+      return <String, String>{};
+    }
+  }
+
+  @override
+  Future<void> ecrire(
+    String profilId,
+    RayonCahier rayon,
+    String seanceId,
+    String? contenu,
+  ) {
+    final String cle = _cle(profilId, rayon);
+    final Future<void> suite = (_suites[cle] ?? Future<void>.value()).then((
+      _,
+    ) async {
+      final Map<String, String> tout = await lire(profilId, rayon);
+      if (contenu == null && !tout.containsKey(seanceId)) return;
+      if (contenu == null) {
+        tout.remove(seanceId);
+      } else {
+        tout[seanceId] = contenu;
+      }
+      if (tout.isEmpty) {
+        await _coffre.delete(key: cle);
+        return;
+      }
+      await _coffre.write(key: cle, value: jsonEncode(tout));
+      if (contenu != null &&
+          (await lire(profilId, rayon))[seanceId] != contenu) {
+        throw const CoffreIllisible();
+      }
+    });
+    // Un echec se dit a qui ecrivait, et n'arrete pas l'ecriture d'apres.
+    _suites[cle] = suite.catchError((Object _) {});
+    return suite;
+  }
+
+  @override
+  Future<void> vider(String profilId) => Future.wait<void>(<Future<void>>[
+    for (final RayonCahier r in RayonCahier.values)
+      _coffre.delete(key: _cle(profilId, r)),
+  ]);
 }
 
 /// Un coffre en memoire (tests, galerie).
@@ -119,6 +222,10 @@ class CoffreCahiersMemoire implements CoffreCahiers {
       contenu[cle] = texte;
     }
   }
+
+  @override
+  Future<void> vider(String profilId) async =>
+      contenu.removeWhere((String k, _) => k.startsWith('$profilId/'));
 }
 
 /// Le coffre de l'application, pose par `main.dart`.
@@ -198,7 +305,7 @@ class RayonGarde {
   }
 
   /// Remplace ce qui est garde de [seanceId] ; `null` l'efface. Rend vrai quand
-  /// c'est ecrit, faux quand l'appareil refuse ou ne repond pas a temps.
+  /// c'est ecrit et relu, faux quand l'appareil refuse ou ne repond pas a temps.
   Future<bool> ecrire(String seanceId, Object? contenu) {
     if (_clos) return Future<bool>.value(false);
     _aEcrire[seanceId] = contenu;
@@ -219,6 +326,20 @@ class RayonGarde {
     );
   }
 
+  /// Efface ce qui est garde de [seanceId] quand c'est bien [celui] qu'on
+  /// voulait effacer ; un autre onglet a pu y poser une version plus recente.
+  /// Rend vrai quand il l'etait.
+  Future<bool> effacerSi(
+    String seanceId,
+    bool Function(Object? garde) celui,
+  ) async {
+    await _suites[seanceId];
+    final Object? garde = (await lire())[seanceId];
+    if (garde != null && !celui(garde)) return false;
+    await ecrire(seanceId, null);
+    return true;
+  }
+
   Future<bool> _ecrireLeDernier(String seanceId) async {
     final Object? contenu = _aEcrire.remove(seanceId);
     if (_clos) return false;
@@ -229,6 +350,11 @@ class RayonGarde {
         seanceId,
         contenu == null ? null : jsonEncode(contenu),
       );
+      // Deconnexion pendant une ecriture lente : elle ne laisse rien.
+      if (_clos && contenu != null) {
+        await _coffre.ecrire(_profilId, _rayon, seanceId, null);
+        return false;
+      }
       surEcriture?.call((_rayon, seanceId), ecrit: true);
       return true;
     } on Object catch (erreur) {

@@ -180,21 +180,33 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
           (MapEntry<String, ReponsePoint> e) =>
               parti.reponses[e.key] != e.value,
         );
-    unawaited(
-      change
-          ? garder(
-              seanceId,
-              BrouillonPoint(
-                correction: recu || b.correction,
-                reponses: <String, ReponsePoint>{
-                  ...parti.reponses,
-                  ...b.reponses,
-                },
-                note: b.note ?? parti.note,
-                page: b.page ?? parti.page,
-              ),
-            )
-          : effacer(seanceId),
+    if (!change) {
+      unawaited(effacer(seanceId));
+    } else {
+      unawaited(_reprendreAvec(seanceId, parti, correction: recu));
+    }
+  }
+
+  /// [parti] n'a pas pu s'ecrire, le serveur avait deja un cahier : ce qui est
+  /// saisi ici reste, propose en correction. Rend vrai quand c'est garde.
+  Future<bool> proposerEnCorrection(String seanceId, BrouillonPoint parti) =>
+      _reprendreAvec(seanceId, parti, correction: true);
+
+  /// Les gestes de [parti], recouverts par ceux que la personne a repris.
+  Future<bool> _reprendreAvec(
+    String seanceId,
+    BrouillonPoint parti, {
+    required bool correction,
+  }) {
+    final BrouillonPoint? b = state[seanceId];
+    return garder(
+      seanceId,
+      BrouillonPoint(
+        correction: correction || (b?.correction ?? false),
+        reponses: <String, ReponsePoint>{...parti.reponses, ...?b?.reponses},
+        note: b?.note ?? parti.note,
+        page: b?.page ?? parti.page,
+      ),
     );
   }
 

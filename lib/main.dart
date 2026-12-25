@@ -609,9 +609,8 @@ List<Override> _surchargesAppReelle() => <Override>[
   portPointSeanceProvider.overrideWithValue(
     PointSeanceSupabase(Supabase.instance.client),
   ),
-  // Les gestes de l'enseignant et ses envois en attente, dans le coffre chiffre
-  // de l'appareil.
-  coffreCahiersProvider.overrideWithValue(const CoffreCahiersSysteme()),
+  // Les gestes de l'enseignant et ses envois en attente, gardes sur l'appareil.
+  coffreCahiersProvider.overrideWithValue(coffreDeLAppareil()),
   // Le reglage de la direction (heures de revision, repetitions estimees),
   // dans la feuille du contenu d'une etape.
   portReglagesProgressionProvider.overrideWithValue(

@@ -17,6 +17,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
+import '../../core/point_seance/envois_cahier.dart' show cleAvisCahier;
 import '../../core/presence/service_presence.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
@@ -252,6 +253,7 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
     }
     avis.attendre(
       t.pointSeance.finAilleurs,
+      cle: cleAvisCahier(cours.sessionId),
       libelle: t.pointSeance.finAilleursOuvrir,
       geste: () => unawaited(
         routeur.push<void>(Routes.pointSeancePour(cours.sessionId)),
