@@ -36,15 +36,23 @@ ProviderContainer _conteneur(WidgetTester tester) =>
 void main() {
   setUpAll(chargerPolicesDuDepot);
 
-  // Couche, la barre de l'enseignant est fixe, a cote de la page : elle ne
-  // s'efface jamais (directeur, 25/12/2026), rien n'est donc a ramener.
-  for (final Size taille in const <Size>[Size(740, 360), Size(844, 390)]) {
-    for (final OutilDock? outil in const <OutilDock?>[
-      null,
-      OutilDock.stylet,
-      OutilDock.pointeur,
-    ]) {
-      testWidgets('enseignant, couche ${taille.width.toInt()}, '
+  // Couche, et debout pendant qu'il ecrit, la barre de l'enseignant est fixe,
+  // hors de la page : elle ne s'efface jamais (directeur, 25/12/2026), rien
+  // n'est donc a ramener.
+  for (final (Size taille, List<OutilDock?> outils)
+      in const <(Size, List<OutilDock?>)>[
+        (
+          Size(740, 360),
+          <OutilDock?>[null, OutilDock.stylet, OutilDock.pointeur],
+        ),
+        (
+          Size(844, 390),
+          <OutilDock?>[null, OutilDock.stylet, OutilDock.pointeur],
+        ),
+        (Size(390, 844), <OutilDock?>[OutilDock.stylet]),
+      ]) {
+    for (final OutilDock? outil in outils) {
+      testWidgets('enseignant, barre fixe ${taille.width.toInt()}, '
           '${outil?.name ?? 'sans outil'} : la barre reste, « Plus » s ouvre '
           'du premier coup et la page n est pas marquee', (
         WidgetTester tester,
@@ -99,10 +107,7 @@ void main() {
       expect(_menu, findsNothing);
     });
 
-    for (final OutilDock outil in const <OutilDock>[
-      OutilDock.stylet,
-      OutilDock.pointeur,
-    ]) {
+    for (final OutilDock outil in const <OutilDock>[OutilDock.pointeur]) {
       testWidgets('enseignant, $nom, ${outil.name} en main : le toucher sur '
           'la barre qui s efface ne marque pas la page', (
         WidgetTester tester,

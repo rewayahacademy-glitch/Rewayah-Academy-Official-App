@@ -108,6 +108,24 @@ bool telephoneCouche(BuildContext context) {
       ecran.height < CompositionSalle.seuilHauteurCourte;
 }
 
+/// L'enseignant, son telephone debout, qui ecrit : le tableau est ouvert, ou le
+/// stylo est en main ([ecrit]) sur la page. La tablette garde sa palette.
+bool ecritDebout(BuildContext context, VueSeance vue, {required bool ecrit}) {
+  final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
+  final Size taille = MediaQuery.sizeOf(context);
+  return salleTelephoneEnseignant(context, vue) &&
+      taille.width < AppGabarit.seuilTablette &&
+      taille.height >= taille.width &&
+      surfaceAMontrer(vue) != null &&
+      !(media?.pageEnErreur ?? false) &&
+      !(media?.scene != null &&
+          modeSceneDe(context, vue) == ModeScene.classe) &&
+      (vue.tableauOuvert || (ecrit && vue.ecritureProposee));
+}
+
+/// Les eleves sous le tableau, telephone debout (tests).
+const Key cleElevesDebout = ValueKey<String>('eleves-debout');
+
 /// Le plus long telephone couche (environ 1000 points), jamais une tablette.
 const double largeurMaxTelephoneCouche = 1024;
 
@@ -750,7 +768,20 @@ class TelephonePleinEcran extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() == null
+      ? _construire(context, ecrit: false)
+      : Consumer(
+          builder: (BuildContext context, WidgetRef ref, Widget? _) =>
+              _construire(
+                context,
+                ecrit: ref.watch(
+                  etatOutilsProvider.select((EtatOutils e) => e.styletArme),
+                ),
+              ),
+        );
+
+  Widget _construire(BuildContext context, {required bool ecrit}) {
     final AppPalette palette = AppPalette.of(context);
     return Material(
       color: palette.surfaceCanvas.background,
@@ -767,10 +798,13 @@ class TelephonePleinEcran extends StatelessWidget {
           final bool classe =
               media?.scene != null &&
               modeSceneDe(context, vue) == ModeScene.classe;
+          // Debout, qui ecrit : le temps a sa rangee, rien sur le tableau.
+          final bool debout = ecritDebout(context, vue, ecrit: ecrit);
           final bool flottante = classe
               ? classeEnseignantCouchee(context, vue)
-              : surfaceAMontrer(vue) != null;
+              : !debout && surfaceAMontrer(vue) != null;
           final Widget corps = _CorpsTelephone(
+            debout: debout,
             vue: vue,
             actions: actions,
             local: local,
@@ -827,7 +861,11 @@ class _CorpsTelephone extends StatefulWidget {
     required this.local,
     required this.zoneDansBande,
     this.chronoFlottant = false,
+    this.debout = false,
   });
+
+  /// Voir [ecritDebout].
+  final bool debout;
 
   final VueSeance vue;
   final ActionsSeance actions;
@@ -1159,6 +1197,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             if (classeEnseignantCouchee(context, vue)) {
               return _composerCouchee(context, ecran, media);
             }
+            if (widget.debout) return _composerDebout(context, ecran, media);
           }
           final AlignmentGeometry placeRuban = enseignant
               ? Alignment.topCenter
@@ -2178,6 +2217,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     }
   }
 
+  /// La hauteur de la carte du trait, texte x1 : deux rangees de couleurs, les
+  /// epaisseurs et leurs marges.
+  static const double _hauteurCarteTrait = 4 * AppTouchTarget.standard;
+
   /// La carte du trait (couleur, epaisseur) est ouverte.
   bool _trait = false;
 
@@ -2398,6 +2441,225 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       court: true,
                       couche: true,
                     ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Le meme telephone, debout (directeur, 25/12/2026 : « On doit le mettre en
+  /// horizontal pour voir l'action. C'est pas bon. »). De haut en bas : le temps
+  /// dans sa rangee, le tableau sur toute la largeur, ses outils dans le meme
+  /// ordre, les eleves dans la place libre, puis la barre de l'appel, ou elle
+  /// est toujours. Une page prend la place du tableau et des eleves.
+  Widget _composerDebout(
+    BuildContext context,
+    Size ecran,
+    PorteeMediaSalle? media,
+  ) {
+    _grilleSortante = null;
+    final AppPalette palette = AppPalette.of(context);
+    final bool commandes = vue.panneau == PanneauOuvert.commandes;
+    final bool eleves = vue.panneau == PanneauOuvert.eleves;
+    final bool panneau = commandes || eleves;
+    final bool tableau = vue.supportPresente == null || vue.tableauOuvert;
+    final bool ecriture =
+        vue.ecritureProposee &&
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+            null;
+    final bool trait = _trait && ecriture && !panneau;
+    _suivreCeQuiSeLit(
+      PorteeFinSeance.afficheDe(context),
+      alerte: media?.alerte == null ? null : media!.numeroAlerte,
+    );
+    final double marge = ecran.width < 360 ? AppSpacing.sm : AppSpacing.lg;
+    const double rangee = largeurBandeCouchee + 2 * AppSpacing.sm;
+    final double barre =
+        MediaQuery.paddingOf(context).bottom +
+        (_hauteurBasScene ?? diametreBoutonAppel(context) + 2 * AppSpacing.lg);
+    final double libre = math.max(0, ecran.height - barre - rangee);
+    final Size place = Size(
+      ecran.width,
+      tableau ? math.min(libre, ecran.width * 9 / 16) : libre,
+    );
+    final double sousLesOutils = place.height + rangee;
+    final double resteEleves = ecran.height - barre - sousLesOutils;
+    final Widget? page = pageSalle(
+      context,
+      vue: vue,
+      zoom: local.zoom,
+      ecran: place,
+      telephone: true,
+      cleSurface: _cleSurface,
+    );
+    final Widget messages = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
+        if (!_alerteLue) ?media?.alerte,
+      ],
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          top: 0,
+          height: place.height,
+          child: Center(child: page),
+        ),
+        if (_voilePage)
+          Positioned.fill(
+            child: PassageVisages(
+              key: ValueKey<String>('voile-page-$_passage'),
+              jouer: true,
+              facon: FaconVisages.sortie,
+              duree: AppMouvement.fonduEntree,
+              onFini: () {
+                if (mounted) setState(() => _voilePage = false);
+              },
+              child: DecoratedBox(
+                key: cleVoilePage,
+                decoration: palette.surfaceCanvas.decoration(),
+              ),
+            ),
+          ),
+        if (ecriture && !panneau)
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            top: place.height,
+            height: rangee,
+            child: Center(
+              child: BandeEcriture(
+                vue: vue,
+                hauteur: ecran.width - 2 * AppSpacing.sm,
+                enRangee: true,
+                traitOuvert: trait,
+                onTrait: () => setState(() => _trait = !trait),
+              ),
+            ),
+          ),
+        // Les eleves, sous leur hauteur lisible : rien plutot qu'un visage
+        // coupe.
+        if (tableau && resteEleves >= 2 * AppTouchTarget.standard)
+          if (media?.scene case final Widget scene)
+            // Depuis la classe, les visages rapetissent jusqu'a leur place :
+            // ils ne sautent pas.
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(
+                begin: _versRuban ? 0 : sousLesOutils,
+                end: sousLesOutils,
+              ),
+              duration: AppMouvement.duree(
+                context,
+                AppMouvement.deplacementEntree,
+              ),
+              curve: AppMouvement.ressortDeplacement,
+              child: KeyedSubtree(
+                key: cleElevesDebout,
+                child: SceneCouchee(couchee: true, enFile: true, child: scene),
+              ),
+              builder: (BuildContext _, double haut, Widget? enfant) =>
+                  PositionedDirectional(
+                    start: 0,
+                    end: 0,
+                    top: haut,
+                    bottom: barre,
+                    child: enfant!,
+                  ),
+            ),
+        // Un message, une panne : sous les outils, jamais sur le tableau.
+        PositionedDirectional(
+          start: marge,
+          end: marge,
+          top: tableau ? sousLesOutils : 0,
+          child: messages,
+        ),
+        // Un menu ouvert : toucher la page le referme, sans y laisser un trait.
+        if (panneau || trait)
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            top: 0,
+            bottom: barre,
+            child: Pressable(
+              key: cleVoileMenuCouche,
+              onPress: trait
+                  ? () => setState(() => _trait = false)
+                  : _fermerPanneau,
+              libelleSemantique: t.salle.seance.fermerPanneau,
+              respecterCibleTactile: false,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        Positioned.fill(
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                if (panneau)
+                  Flexible(
+                    key: _clePanneau,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      child: eleves
+                          ? FeuilleElevesTelephone(
+                              vue: vue,
+                              actions: actions,
+                              hauteur: ecran.height * _partPanneau,
+                            )
+                          : TiroirCommandesTelephone(
+                              vue: vue,
+                              actions: actions,
+                              local: local,
+                              hauteur: ecran.height * _partPanneau,
+                              reduit: true,
+                              debout: true,
+                            ),
+                    ),
+                  ),
+                KeyedSubtree(
+                  key: _cleBas,
+                  child: _MesureHauteur(
+                    onHauteur: _surHauteurBasScene,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: marge,
+                        vertical: AppSpacing.lg,
+                      ),
+                      child: _BarreEnseignant(
+                        vue: vue,
+                        actions: actions,
+                        local: local,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // La carte s'ouvre contre ses outils, du cote ou elle ne couvre pas le
+        // tableau ; sur un petit ecran, elle passe un instant sur la barre.
+        if (trait)
+          PositionedDirectional(
+            start: marge,
+            end: marge,
+            top: tableau ? sousLesOutils : 0,
+            bottom: !tableau
+                ? barre + rangee
+                : resteEleves < _hauteurCarteTrait
+                ? marge
+                : barre,
+            child: Align(
+              alignment: tableau ? Alignment.topCenter : Alignment.bottomCenter,
+              child: CarteTrait(onChoisi: () => setState(() => _trait = false)),
             ),
           ),
       ],

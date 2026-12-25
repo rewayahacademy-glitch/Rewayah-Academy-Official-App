@@ -2308,3 +2308,26 @@ logique. » Disposition vue et retenue par le pilote sur images, le même jour ;
 
 **Limites.** Tourner le téléphone pendant un trait garde ce qui est tracé ; la suite du même geste est perdue, il faut
 reposer le doigt. Rien de tout cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
+
+## D-049 (25/12/2026). L'enseignant, son téléphone debout : le tableau et l'écriture s'ouvrent aussi
+
+Le directeur : « le tableau lorsqu'il n'est pas couché. Actuellement, on ne peut pas l'activer. Quand le téléphone est en
+vertical, il n'y a pas d'action pour activer le tableau. On doit le mettre en horizontal pour voir l'action. C'est pas
+bon. » **Remplace**, pour le téléphone, la règle du 11/11/2026 (« ni écriture ni ouverture du tableau ; utilisez une tablette
+ou un ordinateur ») ; la phrase est retirée.
+
+- **« Plus »** porte en tête « Écrire sur la page » (une page est ouverte) et « Tableau ». Ouvrir le tableau met le stylo en
+  main et referme le menu ; « Fermer le tableau » repose le stylo.
+- **De haut en bas** : le temps dans sa rangée, le tableau en 16:9 sur toute la largeur, une seule rangée d'outils (les mêmes
+  que couché, dans le même ordre, couleur et épaisseur derrière un bouton), les élèves dans la place libre, la barre de
+  l'appel à sa place de toujours. Rien sur le tableau. Pour écrire sur une page, elle prend la place du tableau et des élèves.
+- **Les visages** rapetissent jusqu'à leur place sans sauter, et la barre ne bouge jamais (pilote, 25/12/2026). Quand ils ne
+  tiennent pas tous (320 de large, texte doublé), une seule rangée qu'on fait glisser du doigt.
+- **Ce qui se dit** (caméra, connexion) se pose sous les outils. La carte du trait aussi ; à 320 de large, elle passe sur la
+  barre le temps du choix. « X récite » et la pause s'ouvrent depuis le temps et couvrent le haut du tableau huit secondes.
+- **Toucher l'outil tenu** le repose : la page se lit et se tourne de nouveau. Tant qu'on écrit, le doigt ne tourne pas la page.
+- **Tourner le téléphone** garde tout, dans les deux sens : l'outil, la couleur, le menu, et le trait commencé continue sous le
+  doigt (la limite écrite en D-048 disparaît).
+- La tablette (600 et plus) ne change pas.
+
+**Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.

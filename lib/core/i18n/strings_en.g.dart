@@ -4521,7 +4521,7 @@ class _Traductions$salle$telephone$en extends Traductions$salle$telephone$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get ecrireAilleurs => 'To write on the page or open the board, use a tablet or a computer.';
+	@override String get ecrireSurLaPage => 'Write on the page';
 }
 
 // Path: salle.sortie

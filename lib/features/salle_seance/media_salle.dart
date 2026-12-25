@@ -353,9 +353,22 @@ class ActionSousLaScene extends InheritedWidget {
 /// capsule. Toujours pose, debout compris : tourner le telephone ne recree
 /// aucune image.
 class SceneCouchee extends InheritedWidget {
-  const SceneCouchee({required this.couchee, required super.child, super.key});
+  const SceneCouchee({
+    required this.couchee,
+    required super.child,
+    this.enFile = false,
+    super.key,
+  });
 
   final bool couchee;
+
+  /// Telephone debout, sous le tableau : quand les visages ne tiennent pas
+  /// tous, une seule rangee qu'on fait glisser.
+  final bool enFile;
+
+  static bool enFileDe(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SceneCouchee>()?.enFile ??
+      false;
 
   /// Le plus petit cote d'un visage : celui dont la largeur (4/3) laisse
   /// encore ecrire le prenom ([CadreVisage.seuilNom]).
@@ -366,5 +379,6 @@ class SceneCouchee extends InheritedWidget {
       false;
 
   @override
-  bool updateShouldNotify(SceneCouchee ancien) => ancien.couchee != couchee;
+  bool updateShouldNotify(SceneCouchee ancien) =>
+      ancien.couchee != couchee || ancien.enFile != enFile;
 }

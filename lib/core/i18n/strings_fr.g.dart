@@ -8716,8 +8716,8 @@ class Traductions$salle$telephone$fr {
 
 	// Translations
 
-	/// fr: 'Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur.'
-	String get ecrireAilleurs => 'Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur.';
+	/// fr: 'Écrire sur la page'
+	String get ecrireSurLaPage => 'Écrire sur la page';
 }
 
 // Path: salle.sortie

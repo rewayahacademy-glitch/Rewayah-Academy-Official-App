@@ -562,7 +562,7 @@
       }
     },
     "telephone": {
-      "ecrireAilleurs": "Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur."
+      "ecrireSurLaPage": "Écrire sur la page"
     },
     "sortie": {
       "reduire": "Réduire la salle",

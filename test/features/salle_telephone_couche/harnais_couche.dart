@@ -36,6 +36,14 @@ const List<(Size, EdgeInsets)> taillesCourtes = <(Size, EdgeInsets)>[
   (Size(568, 256), EdgeInsets.zero),
 ];
 
+/// Les memes telephones, debout.
+const List<(Size, EdgeInsets)> taillesDebout = <(Size, EdgeInsets)>[
+  (Size(320, 568), EdgeInsets.zero),
+  (Size(360, 740), EdgeInsets.only(top: 24)),
+  (Size(390, 844), EdgeInsets.only(top: 47, bottom: 34)),
+  (Size(430, 932), EdgeInsets.only(top: 59, bottom: 34)),
+];
+
 /// Ce que l'enseignant a devant lui.
 enum Surface { tableau, coran, classe }
 
@@ -117,11 +125,16 @@ Future<FauxMoteurSalle> ouvrirCouchee(
     await tester.pumpAndSettle();
   }
   // Rien a ramener quand les commandes ont leur place a cote de la page.
+  await ramenerSiBesoin(tester, taille);
+  return moteur;
+}
+
+/// Rend les commandes si elles se sont effacees devant la page.
+Future<void> ramenerSiBesoin(WidgetTester tester, Size taille) async {
   if (find.byType(CommandesMasquables).evaluate().isNotEmpty &&
       !commandesVisibles(tester)) {
     await ramenerCommandes(tester, Offset(4, taille.height / 2));
   }
-  return moteur;
 }
 
 /// Un geste de l'enseignant : « Plus », la carte du trait, les eleves (par
@@ -129,7 +142,8 @@ Future<FauxMoteurSalle> ouvrirCouchee(
 Future<void> toucherCouche(WidgetTester tester, String geste) async {
   Future<void> toucher(Key cle) async {
     await tester.ensureVisible(find.byKey(cle).first);
-    await tester.pumpAndSettle();
+    // Une image, pas plus : au repos, les commandes s'effacent.
+    await tester.pump();
     await tester.tap(find.byKey(cle).first);
     await tester.pumpAndSettle();
   }

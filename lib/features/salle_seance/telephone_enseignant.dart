@@ -661,6 +661,7 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
     this.reduit = false,
     this.court = false,
     this.couche = false,
+    this.debout = false,
     super.key = cle,
   });
 
@@ -670,21 +671,24 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   /// Pointeur, reduire la salle.
   final bool couche;
 
+  /// Telephone debout, le tableau ouvert ou l'ecriture sur la page : le meme
+  /// menu ; les eleves et le Pointeur ont deja leur case dans la barre.
+  final bool debout;
+
   final VueSeance vue;
   final ActionsSeance actions;
   final EtatLocalSeance local;
 
   /// Le telephone de l'enseignant, sous 600 points. Le tiroir n'a plus qu'une
-  /// section, la Bibliotheque : ni onglet Outils (l'ecriture reste sur tablette
-  /// et ordinateur, une phrase le dit), ni ligne Tableau tant que le tableau
-  /// est ferme (ouvert, la ligne reste pour le fermer). Le Pointeur est a cote
-  /// de « Commandes », pas dans le tiroir.
+  /// section, la Bibliotheque, sans onglet Outils : les outils sont a l'ecran
+  /// quand on ecrit. « Ecrire sur la page » et « Tableau » y sont, comme
+  /// couche (directeur, 25/12/2026 : « Quand le telephone est en vertical, il
+  /// n'y a pas d'action pour activer le tableau »). Le Pointeur est dans la
+  /// barre.
   final bool reduit;
 
-  /// La cle de la phrase « Pour ecrire sur la page... ».
-  static const Key cleEcrireAilleurs = ValueKey<String>(
-    'telephone-tiroir-ecrire-ailleurs',
-  );
+  /// « Ecrire sur la page ».
+  static const Key cleEcrire = ValueKey<String>('telephone-tiroir-ecrire');
 
   final bool ajuste;
 
@@ -797,8 +801,8 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
       ? OngletTiroir.support
       : OngletTiroir.outils;
 
-  /// Les gestes sans place dans les bandes d'un telephone couche.
-  List<Widget> _lignesCouchees(PorteeMediaSalle? media) {
+  /// Les gestes sans place a l'ecran pendant qu'on ecrit.
+  List<Widget> _lignesEcriture(PorteeMediaSalle? media) {
     final VueSeance vue = widget.vue;
     final ActionsSeance actions = widget.actions;
     final bool pointeurTenu =
@@ -817,9 +821,15 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
           key: const ValueKey<String>('bouton-tableau'),
           icon: AppIcons.fermer,
           title: t.salle.seance.fermerTableau,
-          onPress: fermer,
+          // Ferme, son stylo se repose : la page revient a la lecture.
+          onPress: () {
+            ref.read(etatOutilsProvider.notifier).relacherOutil();
+            fermer();
+            actions.onCommandes?.call();
+          },
         ),
-      if (actions.onEleves case final VoidCallback eleves)
+      if (widget.debout && !vue.tableauOuvert) _ligneEcrire(retenu: true),
+      if (actions.onEleves case final VoidCallback eleves when !widget.debout)
         SettingRow(
           key: BarreCommandesTelephone.cleEleves,
           icon: AppIcons.eleves,
@@ -839,7 +849,8 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
             classe();
           },
         ),
-      if (BarreCommandesTelephone.aLePointeur(context, vue, actions))
+      if (!widget.debout &&
+          BarreCommandesTelephone.aLePointeur(context, vue, actions))
         SettingRow(
           key: BarreCommandesTelephone.clePointeur,
           icon: iconeOutilEnseignement(OutilEnseignement.pointeur),
@@ -860,20 +871,70 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     ];
   }
 
+  /// Ecrire du doigt sur la page ouverte, telephone debout ; la meme ligne
+  /// revient a la lecture.
+  Widget _ligneEcrire({required bool retenu}) {
+    void basculer() {
+      final ControleurOutils outils = ref.read(etatOutilsProvider.notifier);
+      if (retenu) {
+        outils.relacherOutil();
+      } else {
+        outils.choisirOutil(OutilDock.stylet);
+      }
+      widget.actions.onCommandes?.call();
+    }
+
+    return SettingRow(
+      key: TiroirCommandesTelephone.cleEcrire,
+      icon: AppIcons.stylet,
+      title: t.salle.telephone.ecrireSurLaPage,
+      controle: retenu
+          ? Switch(value: true, onChanged: (_) => basculer())
+          : null,
+      onPress: basculer,
+    );
+  }
+
+  Widget _ligneTableau(VoidCallback basculer) => SettingRow(
+    key: const ValueKey<String>('bouton-tableau'),
+    icon: AppIcons.annoter,
+    title: t.salle.seance.commandes.affichageTableau,
+    value: widget.vue.tableauOuvert
+        ? t.salle.seance.tableauOuvert
+        : t.salle.seance.tableauFerme,
+    onPress: basculer,
+  );
+
   @override
   Widget build(BuildContext context) {
     final VueSeance vue = widget.vue;
     final ActionsSeance actions = widget.actions;
     final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
     final bool reduit = widget.reduit;
+    final bool ecriture = widget.couche || widget.debout;
+    // Telephone debout, une page a lire : la ligne qui permet d'y ecrire.
+    final bool proposerEcrire =
+        reduit &&
+        !widget.debout &&
+        vue.ecritureProposee &&
+        vue.supportPresente != null;
     // Telephone couche : les outils d'ecriture sont a l'ecran, a cote de la
     // page ; le tiroir ne les redit pas.
     final bool avecOnglets = !reduit && !telephoneCouche(context);
-    // Telephone reduit : le tableau ne s'ouvre plus ici (rien a y ecrire au
-    // doigt) ; ouvert ailleurs, sa ligne reste pour le fermer.
-    final VoidCallback? tableau = reduit && !vue.tableauOuvert
-        ? null
-        : actions.onTableau;
+    // Au telephone, ouvrir le tableau met le stylo en main : on y ecrit du
+    // doigt tout de suite (directeur, 25/12/2026).
+    final VoidCallback? tableau = switch (actions.onTableau) {
+      final VoidCallback basculer when reduit && !vue.tableauOuvert => () {
+        final EtatOutils outils = ref.read(etatOutilsProvider);
+        if (!outils.styletArme) {
+          ref.read(etatOutilsProvider.notifier).choisirOutil(OutilDock.stylet);
+        }
+        basculer();
+        // Le menu se referme : le tableau est devant soi.
+        actions.onCommandes?.call();
+      },
+      final VoidCallback? basculer => basculer,
+    };
     final VoidCallback? ranger = vue.voitRanger ? actions.onRanger : null;
     // Le geste du partage (« Cacher », « Partager », « Amener la classe ici »,
     // « Reessayer ») et le retour a la page de la classe quittent la pilule
@@ -883,7 +944,6 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     final bool avecPartage = lignesGestePartage(partage).isNotEmpty;
     final Future<String?> Function()? changerCamera = actions.onChangerCamera;
     final VoidCallback? ecrire = actions.onEcrireClasse;
-    final TextTheme textes = Theme.of(context).textTheme;
     // Peu de hauteur ([court]) : les onglets defilent avec le contenu, dans la
     // seule liste du menu ; ils ne lui prennent plus sa place.
     final List<Widget> onglets = <Widget>[
@@ -919,7 +979,8 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
           if (widget.court) ...onglets,
-          if (widget.couche ||
+          if (ecriture ||
+              proposerEcrire ||
               avecPartage ||
               actions.gestesDocument.isNotEmpty ||
               tableau != null ||
@@ -928,7 +989,13 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
               changerCamera != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
-                if (widget.couche) ..._lignesCouchees(media),
+                if (ecriture) ..._lignesEcriture(media),
+                // Au telephone, en tete : c'est ce qu'on vient y chercher.
+                if (proposerEcrire) _ligneEcrire(retenu: false),
+                if (tableau != null &&
+                    reduit &&
+                    !(ecriture && vue.tableauOuvert))
+                  _ligneTableau(tableau),
                 ...lignesGestePartage(partage),
                 if (ecrire != null)
                   SettingRow(
@@ -948,16 +1015,10 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
                 // titre, jamais un bouton grise.
                 if (changerCamera != null)
                   LigneChangerCamera(geste: changerCamera),
-                if (tableau != null && !(widget.couche && vue.tableauOuvert))
-                  SettingRow(
-                    key: const ValueKey<String>('bouton-tableau'),
-                    icon: AppIcons.annoter,
-                    title: t.salle.seance.commandes.affichageTableau,
-                    value: vue.tableauOuvert
-                        ? t.salle.seance.tableauOuvert
-                        : t.salle.seance.tableauFerme,
-                    onPress: tableau,
-                  ),
+                if (tableau != null &&
+                    !reduit &&
+                    !(ecriture && vue.tableauOuvert))
+                  _ligneTableau(tableau),
                 if (ranger != null)
                   SettingRow(
                     key: TiroirCommandesTelephone.cleRanger,
@@ -968,17 +1029,6 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
                     onPress: ranger,
                   ),
               ],
-            ),
-            Ecart.vLg,
-          ],
-          // Ce qui manque au telephone se dit par une phrase, jamais par un
-          // bouton grise.
-          if (reduit && vue.ecritureProposee) ...<Widget>[
-            Text(
-              t.salle.telephone.ecrireAilleurs,
-              key: TiroirCommandesTelephone.cleEcrireAilleurs,
-              style: AppPalette.of(context).inkMuted
-                  .applyTo(textes.bodyMedium ?? const TextStyle()),
             ),
             Ecart.vLg,
           ],
@@ -1004,7 +1054,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         child: PanneauSeance(
           // Au telephone, le tiroir EST la Bibliotheque ; il porte son nom (le
           // mot « Commandes » ne disait rien).
-          titre: widget.couche
+          titre: ecriture
               ? t.salle.seance.commandes.titre
               : !avecOnglets
               ? t.salle.seance.commandes.bibliotheque

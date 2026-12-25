@@ -728,13 +728,14 @@ void main() {
             await _attendreLeRepos(tester);
             await _ouvrirTiroir(tester);
             expect(find.byKey(TiroirCommandesTelephone.cle), findsOneWidget);
-            // Sous 600, le tableau ne s'ouvre plus au telephone (rien a y
-            // ecrire au doigt).
+            // A toutes les largeurs (directeur, 25/12/2026 : « Quand le
+            // telephone est en vertical, il n'y a pas d'action pour activer
+            // le tableau »).
             expect(
               find
                   .byKey(const ValueKey<String>('bouton-tableau'))
                   .hitTestable(),
-              taille.width < 600 ? findsNothing : findsOneWidget,
+              findsOneWidget,
             );
             expect(tester.takeException(), isNull);
           });

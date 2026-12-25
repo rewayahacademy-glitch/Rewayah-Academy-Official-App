@@ -24,8 +24,11 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **LE TABLEAU SUR TÉLÉPHONE COUCHÉ** (directeur, 25/12/2026 : « tout s'affiche dans tous les sens ») : À LIVRER, branche
   `claude/tableau-telephone-couche`, aucune migration. Une bande de chaque côté, rien sur la page (journal D-048, images
   dans `captures/E2E/SALLE-TABLEAU-COUCHE/`). Rien de coupé jusqu'à 256 de haut. **Reste** : un essai sur un vrai téléphone.
+- **LE TABLEAU, TÉLÉPHONE DEBOUT** (directeur, 25/12/2026 : « il n'y a pas d'action pour activer le tableau ») : À LIVRER,
+  branche `claude/tableau-telephone-debout`, posée sur la précédente, aucune migration (journal D-049, images dans
+  `captures/E2E/SALLE-TABLEAU-DEBOUT/`). **Reste** : un essai sur un vrai téléphone.
 - **GRANDS TÉLÉPHONES COUCHÉS** (`claude/grands-telephones-couches`, jamais poussée) : ABANDONNÉ (pilote, 25/12/2026),
-  remplacé par la ligne précédente, qui montre plus d'élèves.
+  remplacé par le tableau sur téléphone couché, qui montre plus d'élèves.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de

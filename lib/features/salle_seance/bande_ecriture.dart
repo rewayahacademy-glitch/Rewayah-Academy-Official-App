@@ -84,6 +84,7 @@ class BandeEcriture extends ConsumerWidget {
     required this.hauteur,
     required this.traitOuvert,
     required this.onTrait,
+    this.enRangee = false,
     super.key = cle,
   });
 
@@ -94,7 +95,14 @@ class BandeEcriture extends ConsumerWidget {
   static const Key cleTrait = ValueKey<String>('bande-ecriture-trait');
 
   final VueSeance vue;
+
+  /// La place des cases bout a bout : la hauteur d'une bande de cote, ou la
+  /// largeur d'une rangee ([enRangee]).
   final double hauteur;
+
+  /// Telephone debout : les memes outils, dans le meme ordre, en une rangee
+  /// sous le tableau ou la page.
+  final bool enRangee;
 
   /// La petite carte du trait est ouverte, et le bouton qui l'ouvre.
   final bool traitOuvert;
@@ -167,7 +175,7 @@ class BandeEcriture extends ConsumerWidget {
         libelle: t.tc.outils.trait.annuler,
         onPress: () => unawaited(annulerSurLaSurface(ref, vue)),
       ),
-      if (!bandeCoucheeCourte(hauteur))
+      if (enRangee || !bandeCoucheeCourte(hauteur))
         bouton(
           nom: 'effacer',
           icone: AppIcons.toutEffacer,
@@ -179,7 +187,8 @@ class BandeEcriture extends ConsumerWidget {
       container: true,
       label: t.salle.seance.ecriture.palette,
       child: FondBandeCouchee(
-        child: Column(
+        child: Flex(
+          direction: enRangee ? Axis.horizontal : Axis.vertical,
           mainAxisSize: MainAxisSize.min,
           spacing: ecartBandeCouchee(hauteur),
           children: boutons,

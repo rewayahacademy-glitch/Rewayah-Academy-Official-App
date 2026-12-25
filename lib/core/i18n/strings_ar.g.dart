@@ -5448,7 +5448,7 @@ class _Traductions$salle$telephone$ar extends Traductions$salle$telephone$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get ecrireAilleurs => 'للكتابة على الصفحة أو فتح السبورة، استعمل جهازًا لوحيًا أو حاسوبًا.';
+	@override String get ecrireSurLaPage => 'الكتابة على الصفحة';
 }
 
 // Path: salle.sortie
