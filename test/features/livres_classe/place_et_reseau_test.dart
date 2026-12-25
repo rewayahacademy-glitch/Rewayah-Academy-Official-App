@@ -581,6 +581,52 @@ void main() {
       });
     }
 
+    testWidgets('$ou : une page tournee, puis aussitot une taille qui n arrive '
+        'pas : c est la page tournee qui se garde', (
+      WidgetTester tester,
+    ) async {
+      await _lisait(LivreClasse.coran, lue);
+      await _ouvrir(tester, LivreClasse.coran, ecran: ecran);
+      _coupes.add('coran-adolescents');
+      await tester.tap(find.bySemanticsLabel(t.eleve.coran.pageSuivante).first);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(LecteurLivrePage.reglagesKey));
+      await tester.pump(const Duration(milliseconds: 100));
+      await _choisir(tester, AgeLivre.adolescents);
+      await _attendre(tester);
+      expect(_reessayer, findsWidgets);
+      final PlaceLivre gardee = (await _place(LivreClasse.coran))!;
+      expect(gardee.page, lue + 1);
+      expect(gardee.pages, startsWith('coran-enfants@'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$ou : sans reseau, une page tournee puis une autre taille ; '
+        '« Reessayer » rend la ligne exacte', (WidgetTester tester) async {
+      await _lisait(LivreClasse.coran, lue);
+      _coupes.addAll(<String>['coran-enfants', 'coran-adultes']);
+      await _ouvrir(tester, LivreClasse.coran, ecran: ecran);
+      await tester.tap(find.bySemanticsLabel(t.eleve.coran.pageSuivante).first);
+      await _attendre(tester);
+      await _ouvrirLeChoix(tester);
+      await _choisir(tester, AgeLivre.adultes);
+      await _attendre(tester);
+      expect(_reessayer, findsOneWidget);
+      // Le reseau revient : la page d'ou l'on vient aussi, elle dit la ligne.
+      _coupes.clear();
+      await tester.tap(_reessayer);
+      await _attendre(tester);
+      final int suivante = _memeEndroit(
+        LivreClasse.coran,
+        lue + 1,
+        _enfants,
+        _adultes,
+      );
+      expect(_pages(tester), contains(suivante));
+      expect((await _place(LivreClasse.coran))!.page, suivante);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('$ou : un livre refuse ne se telecharge pas', (
       WidgetTester tester,
     ) async {
