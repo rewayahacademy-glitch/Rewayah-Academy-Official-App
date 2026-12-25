@@ -254,6 +254,10 @@ END $v$;
 GRANT SELECT ON essai.vue_avant TO authenticated;
 CREATE TABLE essai.ecart(qui text, sens text, ligne text);
 GRANT INSERT ON essai.ecart TO authenticated;
+-- Une lecture de chaque vue par compte. Les statistiques d'abord : sans elles, la vue peut prendre des minutes.
+ANALYZE public.sessions; ANALYZE public.session_participants; ANALYZE public.groupe_membres; ANALYZE public.profiles; ANALYZE public.groupes;
+CREATE TABLE essai.lu(vue text, eleve text, debut timestamptz, ligne jsonb);
+GRANT INSERT ON essai.lu TO authenticated;
 CREATE FUNCTION essai.comparer(p_quand timestamptz) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE p record;
 BEGIN
@@ -261,10 +265,15 @@ BEGIN
   DELETE FROM essai.ecart;
   FOR p IN SELECT id, role::text AS role, household_id, immutable_id FROM public.profiles ORDER BY id LOOP
     PERFORM essai.qui(p.id, p.role, p.household_id);
+    DELETE FROM essai.lu;
     EXECUTE 'SET LOCAL ROLE authenticated';
-    INSERT INTO essai.ecart SELECT p.immutable_id, 'plus', x.student_immutable_id || ' ' || (x.started_at AT TIME ZONE 'UTC')::text FROM (SELECT * FROM public.mes_seances_v EXCEPT SELECT * FROM essai.vue_avant) x;
-    INSERT INTO essai.ecart SELECT p.immutable_id, 'moins', x.student_immutable_id FROM (SELECT * FROM essai.vue_avant EXCEPT SELECT * FROM public.mes_seances_v) x;
+    INSERT INTO essai.lu SELECT 'neuve', x.student_immutable_id, x.started_at, to_jsonb(x) FROM public.mes_seances_v x;
+    INSERT INTO essai.lu SELECT 'avant', x.student_immutable_id, x.started_at, to_jsonb(x) FROM essai.vue_avant x;
     EXECUTE 'RESET ROLE';
+    INSERT INTO essai.ecart SELECT p.immutable_id, 'plus', e.eleve || ' ' || (e.debut AT TIME ZONE 'UTC')::text
+      FROM (SELECT eleve, debut, ligne FROM essai.lu WHERE vue = 'neuve' EXCEPT SELECT eleve, debut, ligne FROM essai.lu WHERE vue = 'avant') e;
+    INSERT INTO essai.ecart SELECT p.immutable_id, 'moins', e.eleve
+      FROM (SELECT eleve, debut, ligne FROM essai.lu WHERE vue = 'avant' EXCEPT SELECT eleve, debut, ligne FROM essai.lu WHERE vue = 'neuve') e;
   END LOOP;
   RETURN (SELECT string_agg(sens || ' ' || qui || ' : ' || ligne, chr(10) ORDER BY qui, ligne, sens) FROM essai.ecart);
 END $$;
@@ -304,6 +313,7 @@ INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES (essa
 SELECT private.ge_departs_echus(), private.remb_dernier_soir(essai.eleve(42));
 SELECT essai.dit(essai.places(42), 'oui oui oui', 'reinscrit le soir meme');
 SELECT essai.vrai(bool_and(essai.vu(42, id)), '42 : reinscrit, il voit tous ses cours') FROM essai.seance WHERE n = 42;
+SELECT essai.vrai(NOT private.cours_encore_a_lui(essai.eleve(42), '2028-01-01 03:00+00', now()), '42 : reinscrit, son ancien depart ne compte plus');
 SELECT essai.vrai((SELECT count(*) = count(DISTINCT session_id) FROM public.session_participants WHERE profile_id = essai.eleve(42)), 'reinscrit : une seule place par cours');
 
 -- 3. Un depart deja prevu : la veille, le jour meme et le lendemain du dernier jour paye se gardent ; plus tard, il est avance.
