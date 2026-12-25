@@ -225,6 +225,14 @@ class _CoffreCasse implements CoffreCahiers {
   Future<void> ecrire(String p, RayonCahier r, String s, String? c) => _rate();
 
   @override
+  Future<bool> effacerSi(
+    String p,
+    RayonCahier r,
+    String s,
+    bool Function(String) c,
+  ) => _rate();
+
+  @override
   Future<void> vider(String p) => _rate();
 }
 

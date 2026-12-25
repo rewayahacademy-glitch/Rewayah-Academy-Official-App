@@ -31,7 +31,9 @@ class _Navigateur implements StockageNavigateur {
 /// Le coffre du telephone, dont une entree peut etre illisible.
 class _Telephone extends Fake implements FlutterSecureStorage {
   final Map<String, String> contenu = <String, String>{};
-  final Set<String> abimees = <String>{};
+
+  /// Les prochaines lectures qui echouent (panne d'un instant).
+  int pannes = 0;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
@@ -39,18 +41,17 @@ class _Telephone extends Fake implements FlutterSecureStorage {
     switch (invocation.memberName) {
       case #read:
         return Future<String?>(() {
-          if (abimees.contains(cle)) {
-            throw PlatformException(code: 'BadPadding');
+          if (pannes > 0) {
+            pannes--;
+            throw PlatformException(code: 'Exception encountered');
           }
           return contenu[cle];
         });
       case #write:
         contenu[cle!] = invocation.namedArguments[#value] as String;
-        abimees.remove(cle);
         return Future<void>.value();
       case #delete:
         contenu.remove(cle);
-        abimees.remove(cle);
         return Future<void>.value();
     }
     return super.noSuchMethod(invocation);
@@ -82,6 +83,27 @@ void main() {
       },
     );
 
+    test('jamais rouvert : au-dela de 30 jours, tout s efface, de tous les '
+        'comptes', () async {
+      final _Navigateur n = _Navigateur();
+      DateTime jour = DateTime.utc(2026, 12, 25);
+      final CoffreCahiersNavigateur c = CoffreCahiersNavigateur(
+        n,
+        maintenant: () => jour,
+      );
+      await c.ecrire('a', RayonCahier.envois, 's1', '1');
+      n.contenu['rewayah_cahier/a/envois/abimee'] = '{abime';
+      jour = DateTime.utc(2027, 1, 24);
+      await c.ecrire('b', RayonCahier.envois, 's2', '2');
+      c.oublierLesVieux();
+      expect(await c.lire('a', RayonCahier.envois), <String, String>{
+        's1': '1',
+      });
+      jour = DateTime.utc(2027, 1, 25);
+      c.oublierLesVieux();
+      expect(n.contenu.keys, <String>['sb-auth', 'rewayah_cahier/b/envois/s2']);
+    });
+
     test('plein, ou garde sans se relire : l echec se dit', () async {
       final _Navigateur n = _Navigateur()..menteur = true;
       final CoffreCahiers c = CoffreCahiersNavigateur(n);
@@ -112,7 +134,7 @@ void main() {
       's1': '1',
       's2': '2',
     });
-    t.abimees.add('cahier_envois_a');
+    t.contenu['cahier_envois_a'] = '{abime';
     expect(await c.lire('a', RayonCahier.envois), isEmpty);
     expect(await c.lire('a', RayonCahier.brouillons), hasLength(1));
     await c.ecrire('a', RayonCahier.envois, 's3', '3');
@@ -132,8 +154,40 @@ void main() {
       's5': '5',
       's6': '6',
     });
-    t.abimees.addAll(<String>['cahier_envois_a', 'cahier_brouillons_a']);
+    t.pannes = 9;
     await c.vider('a');
     expect(t.contenu, isEmpty);
+  });
+
+  test('telephone : une lecture en panne pendant une ecriture n efface '
+      'aucune autre seance', () async {
+    final _Telephone t = _Telephone();
+    final CoffreCahiers c = CoffreCahiersTelephone(t);
+    for (int i = 1; i <= 15; i++) {
+      await c.ecrire('a', RayonCahier.envois, 's$i', '$i');
+    }
+    t.pannes = 1;
+    await expectLater(
+      c.ecrire('a', RayonCahier.envois, 's16', '16'),
+      throwsA(isA<PlatformException>()),
+    );
+    expect(await c.lire('a', RayonCahier.envois), hasLength(15));
+    t.pannes = 1;
+    await expectLater(
+      c.effacerSi('a', RayonCahier.envois, 's1', (_) => true),
+      throwsA(isA<PlatformException>()),
+    );
+    // Le geste d'apres passe.
+    await c.ecrire('a', RayonCahier.envois, 's16', '16');
+    expect(await c.lire('a', RayonCahier.envois), hasLength(16));
+    expect(
+      await c.effacerSi('a', RayonCahier.envois, 's1', (String g) => g == '2'),
+      isFalse,
+    );
+    expect(
+      await c.effacerSi('a', RayonCahier.envois, 's1', (String g) => g == '1'),
+      isTrue,
+    );
+    expect(await c.lire('a', RayonCahier.envois), hasLength(15));
   });
 }

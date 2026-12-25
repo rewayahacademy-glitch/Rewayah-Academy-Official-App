@@ -48,6 +48,16 @@ abstract interface class CoffreCahiers {
     String? contenu,
   );
 
+  /// Efface ce que le rayon garde de [seanceId] quand c'est bien [celui] qu'on
+  /// voulait effacer, lu et efface d'un seul geste. Rend faux quand c'est autre
+  /// chose, qui reste.
+  Future<bool> effacerSi(
+    String profilId,
+    RayonCahier rayon,
+    String seanceId,
+    bool Function(String contenu) celui,
+  );
+
   /// Efface tout ce qui est garde de [profilId], sans avoir a le lire.
   Future<void> vider(String profilId);
 }
@@ -59,10 +69,17 @@ class CoffreIllisible implements Exception {
 }
 
 /// Le coffre de cet appareil.
-CoffreCahiers coffreDeLAppareil() => switch (stockageDuNavigateur()) {
-  final StockageNavigateur navigateur => CoffreCahiersNavigateur(navigateur),
-  null => CoffreCahiersTelephone(),
-};
+CoffreCahiers coffreDeLAppareil() {
+  final StockageNavigateur? navigateur = stockageDuNavigateur();
+  if (navigateur == null) return CoffreCahiersTelephone();
+  final CoffreCahiersNavigateur coffre = CoffreCahiersNavigateur(navigateur);
+  try {
+    coffre.oublierLesVieux();
+  } on Object catch (erreur) {
+    journalDev('stockage du navigateur refuse : ${erreur.runtimeType}');
+  }
+  return coffre;
+}
 
 /// Le stockage d'un navigateur : des textes, par cle.
 abstract interface class StockageNavigateur {
@@ -79,15 +96,48 @@ abstract interface class StockageNavigateur {
   void effacer(String cle);
 }
 
-/// Dans un navigateur : une entree par personne, rayon et seance.
+/// Dans un navigateur : une entree par personne, rayon et seance, precedee du
+/// jour ou elle est ecrite.
 class CoffreCahiersNavigateur implements CoffreCahiers {
   /// Cree le coffre.
-  const CoffreCahiersNavigateur(this._stockage);
+  const CoffreCahiersNavigateur(
+    this._stockage, {
+    this.maintenant = DateTime.now,
+  });
 
   final StockageNavigateur _stockage;
 
+  /// L'horloge.
+  final DateTime Function() maintenant;
+
+  static const String _racine = 'rewayah_cahier/';
+
   static String _debut(String profilId, RayonCahier rayon) =>
-      'rewayah_cahier/$profilId/${rayon.name}/';
+      '$_racine$profilId/${rayon.name}/';
+
+  int get _aujourdhui =>
+      maintenant().millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+
+  /// Le jour et le contenu d'une entree ; `null` quand elle est abimee.
+  static (int, String)? _lue(String? brut) {
+    final int fin = brut?.indexOf('|') ?? -1;
+    final int? jour = fin < 0 ? null : int.tryParse(brut!.substring(0, fin));
+    return jour == null ? null : (jour, brut!.substring(fin + 1));
+  }
+
+  /// Une session expiree que personne ne rouvre ne laisse rien pour toujours :
+  /// au-dela de [AppDelais.gardeNavigateurMax], tout s'efface, quel que soit le
+  /// compte.
+  void oublierLesVieux() {
+    for (final String cle in _stockage.cles) {
+      if (!cle.startsWith(_racine)) continue;
+      final int? jour = _lue(_stockage.lire(cle))?.$1;
+      if (jour == null ||
+          _aujourdhui - jour > AppDelais.gardeNavigateurMax.inDays) {
+        _stockage.effacer(cle);
+      }
+    }
+  }
 
   @override
   Future<Map<String, String>> lire(String profilId, RayonCahier rayon) async {
@@ -95,7 +145,7 @@ class CoffreCahiersNavigateur implements CoffreCahiers {
     return <String, String>{
       for (final String cle in _stockage.cles)
         if (cle.startsWith(debut))
-          cle.substring(debut.length): ?_stockage.lire(cle),
+          cle.substring(debut.length): ?_lue(_stockage.lire(cle))?.$2,
     };
   }
 
@@ -111,14 +161,31 @@ class CoffreCahiersNavigateur implements CoffreCahiers {
       _stockage.effacer(cle);
       return;
     }
-    _stockage.ecrire(cle, contenu);
-    if (_stockage.lire(cle) != contenu) throw const CoffreIllisible();
+    final String entree = '$_aujourdhui|$contenu';
+    _stockage.ecrire(cle, entree);
+    if (_stockage.lire(cle) != entree) throw const CoffreIllisible();
+  }
+
+  // Rien n'attend entre la lecture et l'effacement : un autre onglet non plus
+  // ne s'y glisse pas.
+  @override
+  Future<bool> effacerSi(
+    String profilId,
+    RayonCahier rayon,
+    String seanceId,
+    bool Function(String contenu) celui,
+  ) async {
+    final String cle = '${_debut(profilId, rayon)}$seanceId';
+    final String? garde = _lue(_stockage.lire(cle))?.$2;
+    if (garde != null && !celui(garde)) return false;
+    _stockage.effacer(cle);
+    return true;
   }
 
   @override
   Future<void> vider(String profilId) async {
     for (final String cle in _stockage.cles) {
-      if (cle.startsWith('rewayah_cahier/$profilId/')) _stockage.effacer(cle);
+      if (cle.startsWith('$_racine$profilId/')) _stockage.effacer(cle);
     }
   }
 }
@@ -136,23 +203,40 @@ class CoffreCahiersTelephone implements CoffreCahiers {
   static String _cle(String profilId, RayonCahier rayon) =>
       'cahier_${rayon.name}_$profilId';
 
+  /// Leve quand le telephone ne repond pas ou refuse : une panne d'un instant
+  /// n'est jamais prise pour un coffre vide. (Une entree que le systeme ne sait
+  /// plus dechiffrer, il l'efface lui-meme.)
   @override
   Future<Map<String, String>> lire(String profilId, RayonCahier rayon) async {
+    final String? brut = await _coffre.read(key: _cle(profilId, rayon));
     try {
-      final Object? lu = jsonDecode(
-        await _coffre.read(key: _cle(profilId, rayon)) ?? '{}',
-      );
+      final Object? lu = jsonDecode(brut ?? '{}');
       return <String, String>{
         if (lu is Map)
           for (final MapEntry<Object?, Object?> e in lu.entries)
             if (e.value case final String texte) '${e.key}': texte,
       };
-    } on Object catch (erreur) {
-      // Illisible : la prochaine ecriture le remplace.
-      journalDev('coffre des cahiers abime : ${erreur.runtimeType}');
+    } on FormatException {
+      // Lue, mais abimee : la prochaine ecriture la remplace.
+      journalDev('coffre des cahiers abime');
       return <String, String>{};
     }
   }
+
+  /// Un geste sur le rayon, apres ceux deja demandes : le rayon se lit, change
+  /// et s'ecrit d'un seul tenant.
+  Future<T> _aSonTour<T>(String cle, Future<T> Function() geste) {
+    final Future<T> suite = (_suites[cle] ?? Future<void>.value()).then(
+      (_) => geste(),
+    );
+    // Un echec se dit a qui le demandait, et n'arrete pas le geste d'apres.
+    _suites[cle] = suite.then((_) {}, onError: (Object _) {});
+    return suite;
+  }
+
+  Future<void> _remplacer(String cle, Map<String, String> tout) => tout.isEmpty
+      ? _coffre.delete(key: cle)
+      : _coffre.write(key: cle, value: jsonEncode(tout));
 
   @override
   Future<void> ecrire(
@@ -162,29 +246,36 @@ class CoffreCahiersTelephone implements CoffreCahiers {
     String? contenu,
   ) {
     final String cle = _cle(profilId, rayon);
-    final Future<void> suite = (_suites[cle] ?? Future<void>.value()).then((
-      _,
-    ) async {
+    return _aSonTour(cle, () async {
       final Map<String, String> tout = await lire(profilId, rayon);
-      if (contenu == null && !tout.containsKey(seanceId)) return;
       if (contenu == null) {
-        tout.remove(seanceId);
-      } else {
-        tout[seanceId] = contenu;
-      }
-      if (tout.isEmpty) {
-        await _coffre.delete(key: cle);
+        if (tout.remove(seanceId) != null) await _remplacer(cle, tout);
         return;
       }
-      await _coffre.write(key: cle, value: jsonEncode(tout));
-      if (contenu != null &&
-          (await lire(profilId, rayon))[seanceId] != contenu) {
+      tout[seanceId] = contenu;
+      await _remplacer(cle, tout);
+      if ((await lire(profilId, rayon))[seanceId] != contenu) {
         throw const CoffreIllisible();
       }
     });
-    // Un echec se dit a qui ecrivait, et n'arrete pas l'ecriture d'apres.
-    _suites[cle] = suite.catchError((Object _) {});
-    return suite;
+  }
+
+  @override
+  Future<bool> effacerSi(
+    String profilId,
+    RayonCahier rayon,
+    String seanceId,
+    bool Function(String contenu) celui,
+  ) {
+    final String cle = _cle(profilId, rayon);
+    return _aSonTour(cle, () async {
+      final Map<String, String> tout = await lire(profilId, rayon);
+      final String? garde = tout[seanceId];
+      if (garde == null) return true;
+      if (!celui(garde)) return false;
+      await _remplacer(cle, tout..remove(seanceId));
+      return true;
+    });
   }
 
   @override
@@ -221,6 +312,20 @@ class CoffreCahiersMemoire implements CoffreCahiers {
     } else {
       contenu[cle] = texte;
     }
+  }
+
+  @override
+  Future<bool> effacerSi(
+    String profilId,
+    RayonCahier rayon,
+    String seanceId,
+    bool Function(String contenu) celui,
+  ) async {
+    final String cle = '$profilId/${rayon.name}/$seanceId';
+    final String? garde = contenu[cle];
+    if (garde != null && !celui(garde)) return false;
+    contenu.remove(cle);
+    return true;
   }
 
   @override
@@ -292,11 +397,7 @@ class RayonGarde {
     try {
       final Map<String, String> brut = await _coffre.lire(_profilId, _rayon);
       for (final MapEntry<String, String> e in brut.entries) {
-        try {
-          lu[e.key] = jsonDecode(e.value);
-        } on FormatException {
-          journalDev('coffre des cahiers : une entree abimee');
-        }
+        if (_decode(e.value) case final Object contenu) lu[e.key] = contenu;
       }
     } on Object catch (erreur) {
       journalDev('coffre des cahiers illisible : ${erreur.runtimeType}');
@@ -328,16 +429,42 @@ class RayonGarde {
 
   /// Efface ce qui est garde de [seanceId] quand c'est bien [celui] qu'on
   /// voulait effacer ; un autre onglet a pu y poser une version plus recente.
-  /// Rend vrai quand il l'etait.
-  Future<bool> effacerSi(
-    String seanceId,
-    bool Function(Object? garde) celui,
-  ) async {
-    await _suites[seanceId];
-    final Object? garde = (await lire())[seanceId];
-    if (garde != null && !celui(garde)) return false;
-    await ecrire(seanceId, null);
-    return true;
+  /// Rend faux dans ce seul cas. L'effacement prend son tour parmi les
+  /// ecritures de la seance ; quand une ecriture attend, il n'efface rien : c'est
+  /// elle qui remplace.
+  Future<bool> effacerSi(String seanceId, bool Function(Object? garde) celui) {
+    final Completer<bool> fini = Completer<bool>();
+    _suites[seanceId] = (_suites[seanceId] ?? Future<bool>.value(true)).then((
+      bool avant,
+    ) async {
+      try {
+        fini.complete(
+          _clos ||
+              _aEcrire.containsKey(seanceId) ||
+              await _coffre.effacerSi(
+                _profilId,
+                _rayon,
+                seanceId,
+                (String brut) => celui(_decode(brut)),
+              ),
+        );
+      } on Object catch (erreur) {
+        // Un effacement rate ne perd rien : un envoi rejoue se reconnait.
+        journalDev('coffre des cahiers non efface : ${erreur.runtimeType}');
+        fini.complete(true);
+      }
+      return avant;
+    });
+    return fini.future;
+  }
+
+  static Object? _decode(String brut) {
+    try {
+      return jsonDecode(brut);
+    } on FormatException {
+      journalDev('coffre des cahiers : une entree abimee');
+      return null;
+    }
   }
 
   Future<bool> _ecrireLeDernier(String seanceId) async {
