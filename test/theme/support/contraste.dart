@@ -51,6 +51,8 @@ void testsDeContraste(
     'washAlert': p.washAlert,
     'washFamily': p.washFamily,
     'surfaceQuran': p.surfaceQuran,
+    'passage': p.passage,
+    'passageBout': p.passageBout,
   };
 
   // Les surfaces sur lesquelles une encre de texte se pose.

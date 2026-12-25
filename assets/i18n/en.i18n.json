@@ -497,6 +497,7 @@
       },
       "intro": "Tap a document: it opens and the class sees it.",
       "reprise": "The class had stopped at page {page}.",
+      "auDebut": "The pages of this book have changed: it opens at the beginning.",
       "jamaisOuvert": "Not opened in this class yet.",
       "nonOuvrable": "This document cannot be opened in the room yet. The management is preparing its content.",
       "aValider": "To validate",
@@ -13307,6 +13308,8 @@
         "integrite": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
         "serveurEleveVous": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.",
         "integriteEleveVous": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
+        "serveurEnseignant": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell the management.",
+        "integriteEnseignant": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.",
         "inconnue": "Try again.",
         "inconnueVous": "Try again.",
         "horsLigne": "Pages already opened stay readable. This one will open by itself when the network comes back.",
@@ -24846,9 +24849,9 @@
       "invocations": "Daily supplications, from waking up to going to sleep: one per page."
     },
     "parties": {
-      "lettres": "The letters",
-      "voyelles": "Reading with vowels",
-      "lecture": "Reading in the Quran",
+      "lettres": "Letters and short vowels",
+      "voyelles": "From long vowels to doubled letters",
+      "lecture": "Recitation rules and Mushaf script",
       "sourates": "The short surahs"
     },
     "tailles": {
@@ -24950,5 +24953,27 @@
       "matiereSecondaireEnfant": "The surahs already started (An-Nas, Al-Falaq, Al-Ikhlas), then the words of the prayer and the ablutions, then supplications; with reading revision and adab",
       "matiereSecondaire": "The words of the prayer and the ablutions until they are confirmed, then reading revision, supplications and adab"
     }
+  },
+  "passage": {
+    "sourate": "Surah {nom}",
+    "verset": "verse {n}",
+    "versets": "verses {debut} to {fin}",
+    "ligne": "line {n}",
+    "lignes": "lines {debut} to {fin}",
+    "page": "page {n}",
+    "pages": "pages {debut} to {fin}",
+    "jusqua": "{debut}, to {fin}",
+    "texte": "Text to read: {titre}",
+    "debut": "Start",
+    "fin": "End",
+    "bout": "{bout}: {ou}",
+    "aideVersets": "Drag either of the two dots, or tap a verse.",
+    "aideLignes": "Drag either of the two dots, or tap a line.",
+    "aCommence": "Started at",
+    "sEstArrete": "Stopped at",
+    "finVerset": "Tap the verse where the student stopped.",
+    "finLigne": "Tap the line where the student stopped.",
+    "autreSourate": "Choose another surah",
+    "ouCommence": "Where did the student start?"
   }
 }

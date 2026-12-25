@@ -161,6 +161,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$magasin$en magasin = _Traductions$magasin$en._(_root);
 	@override late final _Traductions$livresClasse$en livresClasse = _Traductions$livresClasse$en._(_root);
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
+	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
 }
 
 // Path: commun
@@ -3830,6 +3831,35 @@ class _Traductions$programmeBases$en extends Traductions$programmeBases$fr {
 	@override late final _Traductions$programmeBases$bases4$en bases4 = _Traductions$programmeBases$bases4$en._(_root);
 }
 
+// Path: passage
+class _Traductions$passage$en extends Traductions$passage$fr {
+	_Traductions$passage$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String sourate({required Object nom}) => 'Surah ${nom}';
+	@override String verset({required Object n}) => 'verse ${n}';
+	@override String versets({required Object debut, required Object fin}) => 'verses ${debut} to ${fin}';
+	@override String ligne({required Object n}) => 'line ${n}';
+	@override String lignes({required Object debut, required Object fin}) => 'lines ${debut} to ${fin}';
+	@override String page({required Object n}) => 'page ${n}';
+	@override String pages({required Object debut, required Object fin}) => 'pages ${debut} to ${fin}';
+	@override String jusqua({required Object debut, required Object fin}) => '${debut}, to ${fin}';
+	@override String texte({required Object titre}) => 'Text to read: ${titre}';
+	@override String get debut => 'Start';
+	@override String get fin => 'End';
+	@override String bout({required Object bout, required Object ou}) => '${bout}: ${ou}';
+	@override String get aideVersets => 'Drag either of the two dots, or tap a verse.';
+	@override String get aideLignes => 'Drag either of the two dots, or tap a line.';
+	@override String get aCommence => 'Started at';
+	@override String get sEstArrete => 'Stopped at';
+	@override String get finVerset => 'Tap the verse where the student stopped.';
+	@override String get finLigne => 'Tap the line where the student stopped.';
+	@override String get autreSourate => 'Choose another surah';
+	@override String get ouCommence => 'Where did the student start?';
+}
+
 // Path: commun.langue
 class _Traductions$commun$langue$en extends Traductions$commun$langue$fr {
 	_Traductions$commun$langue$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -4459,6 +4489,7 @@ class _Traductions$salle$etagere$en extends Traductions$salle$etagere$fr {
 	@override late final _Traductions$salle$etagere$coranCouverture$en coranCouverture = _Traductions$salle$etagere$coranCouverture$en._(_root);
 	@override String get intro => 'Tap a document: it opens and the class sees it.';
 	@override String reprise({required Object page}) => 'The class had stopped at page ${page}.';
+	@override String get auDebut => 'The pages of this book have changed: it opens at the beginning.';
 	@override String get jamaisOuvert => 'Not opened in this class yet.';
 	@override String get nonOuvrable => 'This document cannot be opened in the room yet. The management is preparing its content.';
 	@override String get aValider => 'To validate';
@@ -19291,9 +19322,9 @@ class _Traductions$livresClasse$parties$en extends Traductions$livresClasse$part
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get lettres => 'The letters';
-	@override String get voyelles => 'Reading with vowels';
-	@override String get lecture => 'Reading in the Quran';
+	@override String get lettres => 'Letters and short vowels';
+	@override String get voyelles => 'From long vowels to doubled letters';
+	@override String get lecture => 'Recitation rules and Mushaf script';
 	@override String get sourates => 'The short surahs';
 }
 
@@ -26641,6 +26672,8 @@ class _Traductions$tc$coran$echecPage$en extends Traductions$tc$coran$echecPage$
 	@override String get integrite => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.';
 	@override String get serveurEleveVous => 'The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.';
 	@override String get integriteEleveVous => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.';
+	@override String get serveurEnseignant => 'The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell the management.';
+	@override String get integriteEnseignant => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.';
 	@override String get inconnue => 'Try again.';
 	@override String get inconnueVous => 'Try again.';
 	@override String get horsLigne => 'Pages already opened stay readable. This one will open by itself when the network comes back.';

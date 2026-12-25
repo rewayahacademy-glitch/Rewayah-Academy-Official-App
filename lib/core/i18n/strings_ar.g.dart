@@ -161,6 +161,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$magasin$ar magasin = _Traductions$magasin$ar._(_root);
 	@override late final _Traductions$livresClasse$ar livresClasse = _Traductions$livresClasse$ar._(_root);
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
+	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
 }
 
 // Path: notifications
@@ -3969,6 +3970,35 @@ class _Traductions$programmeBases$ar extends Traductions$programmeBases$fr {
 	@override late final _Traductions$programmeBases$bases4$ar bases4 = _Traductions$programmeBases$bases4$ar._(_root);
 }
 
+// Path: passage
+class _Traductions$passage$ar extends Traductions$passage$fr {
+	_Traductions$passage$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String sourate({required Object nom}) => 'سورة ⁨${nom}⁩';
+	@override String verset({required Object n}) => 'الآية ⁨${n}⁩';
+	@override String versets({required Object debut, required Object fin}) => 'الآيات ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String ligne({required Object n}) => 'السطر ⁨${n}⁩';
+	@override String lignes({required Object debut, required Object fin}) => 'السطور من ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String page({required Object n}) => 'الصفحة ⁨${n}⁩';
+	@override String pages({required Object debut, required Object fin}) => 'الصفحات ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String jusqua({required Object debut, required Object fin}) => '⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String texte({required Object titre}) => 'نص للقراءة: ⁨${titre}⁩';
+	@override String get debut => 'البداية';
+	@override String get fin => 'النهاية';
+	@override String bout({required Object bout, required Object ou}) => '⁨${bout}⁩: ⁨${ou}⁩';
+	@override String get aideVersets => 'اسحب إحدى الدائرتين، أو المس آية.';
+	@override String get aideLignes => 'اسحب إحدى الدائرتين، أو المس سطرًا.';
+	@override String get aCommence => 'بدأ من';
+	@override String get sEstArrete => 'توقّف عند';
+	@override String get finVerset => 'المس الآية التي توقّف عندها الطالب.';
+	@override String get finLigne => 'المس السطر الذي توقّف عنده الطالب.';
+	@override String get autreSourate => 'اختيار سورة أخرى';
+	@override String get ouCommence => 'من أين بدأ الطالب؟';
+}
+
 // Path: notifications.cloche
 class _Traductions$notifications$cloche$ar extends Traductions$notifications$cloche$fr {
 	_Traductions$notifications$cloche$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -5390,6 +5420,7 @@ class _Traductions$salle$etagere$ar extends Traductions$salle$etagere$fr {
 	@override late final _Traductions$salle$etagere$coranCouverture$ar coranCouverture = _Traductions$salle$etagere$coranCouverture$ar._(_root);
 	@override String get intro => 'المس مستندًا: يُفتح ويراه الفصل.';
 	@override String reprise({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩.';
+	@override String get auDebut => 'تغيّرت صفحات هذا الكتاب، فهو يُفتح من أوّله.';
 	@override String get jamaisOuvert => 'لم يُفتح بعد في هذا الفصل.';
 	@override String get nonOuvrable => 'لا يُفتح هذا المستند في القاعة بعد. الإدارة تُعدّ محتواه.';
 	@override String get aValider => 'بانتظار الاعتماد';
@@ -20115,9 +20146,9 @@ class _Traductions$livresClasse$parties$ar extends Traductions$livresClasse$part
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get lettres => 'الحروف';
-	@override String get voyelles => 'القراءة بالحركات';
-	@override String get lecture => 'القراءة في المصحف';
+	@override String get lettres => 'الحروف والحركات';
+	@override String get voyelles => 'من المدّ إلى الشدّة';
+	@override String get lecture => 'أحكام التلاوة ورسم المصحف';
 	@override String get sourates => 'السور القصيرة';
 }
 
@@ -22264,6 +22295,8 @@ class _Traductions$tc$coran$echecPage$ar extends Traductions$tc$coran$echecPage$
 	@override String get integrite => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر معلّمك.';
 	@override String get serveurEleveVous => 'تلقّت الأكاديمية طلبك لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر معلّمك.';
 	@override String get integriteEleveVous => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر معلّمك.';
+	@override String get serveurEnseignant => 'تلقّت الأكاديمية طلبك لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر الإدارة.';
+	@override String get integriteEnseignant => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر الإدارة.';
 	@override String get inconnue => 'أعد المحاولة.';
 	@override String get inconnueVous => 'أعد المحاولة.';
 	@override String get horsLigne => 'تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.';

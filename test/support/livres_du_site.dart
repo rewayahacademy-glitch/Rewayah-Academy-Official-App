@@ -11,6 +11,7 @@
 // le chemin d'echec du moteur des livres. Un test qui veut le texte le
 // demande : `servirLeTexteDuCoran()`.
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -43,3 +44,14 @@ void servirLesLivresParDefaut() =>
 /// test a son propre processus).
 void servirLeTexteDuCoran() =>
     ChargeurLivres.lectureWebDesTests = lectureDuSite();
+
+/// Les fichiers de `web/livres/` que l'application d'avant demande encore :
+/// gardes une semaine, nommes par `outils/supports-classe/anciens.json`.
+final Set<String> fichiersDAvant = <String>{
+  for (final Object? f
+      in (jsonDecode(
+            File('outils/supports-classe/anciens.json').readAsStringSync(),
+          ) as Map<String, Object?>)['fichiers']!
+          as List<Object?>)
+    'web/livres/$f',
+};

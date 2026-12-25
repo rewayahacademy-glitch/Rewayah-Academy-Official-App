@@ -163,6 +163,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
 	late final Traductions$livresClasse$fr livresClasse = Traductions$livresClasse$fr.internal(_root);
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
+	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
 }
 
 // Path: commun
@@ -7436,6 +7437,75 @@ class Traductions$programmeBases$fr {
 	late final Traductions$programmeBases$bases4$fr bases4 = Traductions$programmeBases$bases4$fr.internal(_root);
 }
 
+// Path: passage
+class Traductions$passage$fr {
+	Traductions$passage$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sourate {nom}'
+	String sourate({required Object nom}) => 'Sourate ${nom}';
+
+	/// fr: 'verset {n}'
+	String verset({required Object n}) => 'verset ${n}';
+
+	/// fr: 'versets {debut} à {fin}'
+	String versets({required Object debut, required Object fin}) => 'versets ${debut} à ${fin}';
+
+	/// fr: 'ligne {n}'
+	String ligne({required Object n}) => 'ligne ${n}';
+
+	/// fr: 'lignes {debut} à {fin}'
+	String lignes({required Object debut, required Object fin}) => 'lignes ${debut} à ${fin}';
+
+	/// fr: 'page {n}'
+	String page({required Object n}) => 'page ${n}';
+
+	/// fr: 'pages {debut} à {fin}'
+	String pages({required Object debut, required Object fin}) => 'pages ${debut} à ${fin}';
+
+	/// fr: '{debut}, jusqu'à {fin}'
+	String jusqua({required Object debut, required Object fin}) => '${debut}, jusqu\'à ${fin}';
+
+	/// fr: 'Texte à lire : {titre}'
+	String texte({required Object titre}) => 'Texte à lire : ${titre}';
+
+	/// fr: 'Début'
+	String get debut => 'Début';
+
+	/// fr: 'Fin'
+	String get fin => 'Fin';
+
+	/// fr: '{bout} : {ou}'
+	String bout({required Object bout, required Object ou}) => '${bout} : ${ou}';
+
+	/// fr: 'Glissez un des deux ronds, ou touchez un verset.'
+	String get aideVersets => 'Glissez un des deux ronds, ou touchez un verset.';
+
+	/// fr: 'Glissez un des deux ronds, ou touchez une ligne.'
+	String get aideLignes => 'Glissez un des deux ronds, ou touchez une ligne.';
+
+	/// fr: 'A commencé à'
+	String get aCommence => 'A commencé à';
+
+	/// fr: 'S'est arrêté à'
+	String get sEstArrete => 'S\'est arrêté à';
+
+	/// fr: 'Touchez le verset où l'élève s'est arrêté.'
+	String get finVerset => 'Touchez le verset où l\'élève s\'est arrêté.';
+
+	/// fr: 'Touchez la ligne où l'élève s'est arrêté.'
+	String get finLigne => 'Touchez la ligne où l\'élève s\'est arrêté.';
+
+	/// fr: 'Choisir une autre sourate'
+	String get autreSourate => 'Choisir une autre sourate';
+
+	/// fr: 'Où l'élève a-t-il commencé ?'
+	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
+}
+
 // Path: commun.langue
 class Traductions$commun$langue$fr {
 	Traductions$commun$langue$fr.internal(this._root);
@@ -8579,6 +8649,9 @@ class Traductions$salle$etagere$fr {
 
 	/// fr: 'La classe s'était arrêtée page {page}.'
 	String reprise({required Object page}) => 'La classe s\'était arrêtée page ${page}.';
+
+	/// fr: 'Les pages de ce livre ont changé : il s'ouvre au début.'
+	String get auDebut => 'Les pages de ce livre ont changé : il s\'ouvre au début.';
 
 	/// fr: 'Pas encore ouvert dans cette classe.'
 	String get jamaisOuvert => 'Pas encore ouvert dans cette classe.';
@@ -39748,14 +39821,14 @@ class Traductions$livresClasse$parties$fr {
 
 	// Translations
 
-	/// fr: 'Les lettres'
-	String get lettres => 'Les lettres';
+	/// fr: 'Les lettres et les voyelles brèves'
+	String get lettres => 'Les lettres et les voyelles brèves';
 
-	/// fr: 'Lire avec les voyelles'
-	String get voyelles => 'Lire avec les voyelles';
+	/// fr: 'De l'allongement à la chadda'
+	String get voyelles => 'De l\'allongement à la chadda';
 
-	/// fr: 'Lire dans le Coran'
-	String get lecture => 'Lire dans le Coran';
+	/// fr: 'Les règles de récitation et l'écriture du Mushaf'
+	String get lecture => 'Les règles de récitation et l\'écriture du Mushaf';
 
 	/// fr: 'Les sourates courtes'
 	String get sourates => 'Les sourates courtes';
@@ -54558,6 +54631,12 @@ class Traductions$tc$coran$echecPage$fr {
 
 	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.'
 	String get integriteEleveVous => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.'
+	String get serveurEnseignant => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.'
+	String get integriteEnseignant => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.';
 
 	/// fr: 'Réessaie.'
 	String get inconnue => 'Réessaie.';
