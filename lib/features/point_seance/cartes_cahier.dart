@@ -611,25 +611,33 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
         ],
         // Une carte a la fois, qui suit le doigt. La page seule defile, et le
         // bouton reste a portee.
-        CorpsEtBasColle(
-          corps: PisteCartes(
-            key: _piste,
-            rang: rang < 0 ? eleves.length : rang,
-            // Apres la derniere carte, on relit tout.
-            nombre: _modifiable && eleves.isNotEmpty ? eleves.length + 1 : 1,
-            cle: (int i) => !_modifiable || i >= eleves.length
-                ? const ValueKey<String>('cahier-relecture')
-                : CartesCahier.cleCarte(eleves[i].eleveId),
-            carte: (BuildContext context, int i) =>
-                !_modifiable || i >= eleves.length
-                ? _Borne(
-                    largeur: AppPage.largeurReglages,
-                    child: _relecture(context),
-                  )
-                : _carte(context, eleves[i]),
-            onRang: _aller,
-          ),
-          bas: rang < 0 ? const SizedBox.shrink() : _bas(context, eleves[rang]),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints place) =>
+              CorpsEtBasColle(
+                couvre: !_enGrand(context, place.maxWidth),
+                corps: PisteCartes(
+                  key: _piste,
+                  rang: rang < 0 ? eleves.length : rang,
+                  // Apres la derniere carte, on relit tout.
+                  nombre: _modifiable && eleves.isNotEmpty
+                      ? eleves.length + 1
+                      : 1,
+                  cle: (int i) => !_modifiable || i >= eleves.length
+                      ? const ValueKey<String>('cahier-relecture')
+                      : CartesCahier.cleCarte(eleves[i].eleveId),
+                  carte: (BuildContext context, int i) =>
+                      !_modifiable || i >= eleves.length
+                      ? _Borne(
+                          largeur: AppPage.largeurReglages,
+                          child: _relecture(context),
+                        )
+                      : _carte(context, eleves[i]),
+                  onRang: _aller,
+                ),
+                bas: rang < 0
+                    ? const SizedBox.shrink()
+                    : _bas(context, eleves[rang]),
+              ),
         ),
       ],
     );

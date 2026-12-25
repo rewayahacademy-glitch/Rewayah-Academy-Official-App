@@ -422,8 +422,12 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     final Offset doigt = _ici(global), point = doigt - _ecart;
     _surveillerLeBord(doigt.dy);
     if (_dehors == 0) {
+      // Ce qui flotte en bas (la barre, le bouton d'une carte) couvre la page :
+      // l'ecran finit au-dessus.
       _avance?.startAutoScrollIfNecessary(
-        Rect.fromCenter(center: global, width: 1, height: 2 * _cote),
+        MediaQuery.viewPaddingOf(context).inflateRect(
+          Rect.fromCenter(center: global, width: 1, height: 2 * _cote),
+        ),
       );
     } else {
       _avance?.stopAutoScroll();

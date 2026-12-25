@@ -6,9 +6,17 @@ import 'package:flutter/rendering.dart';
 /// Un corps, puis ce qui le suit ([bas], un bouton). Tant que la fin du corps
 /// est sous l'ecran, [bas] reste en bas de l'ecran, au-dessus du corps ; il
 /// reprend sa place des qu'on y arrive. La page seule defile.
-class CorpsEtBasColle extends StatelessWidget {
+///
+/// [bas] couvre la fin de l'ecran : [corps] le lit dans `viewPadding`, comme la
+/// barre de `NavShell`, et un rond tire jusque-la fait avancer la page.
+class CorpsEtBasColle extends StatefulWidget {
   /// Cree l'ensemble.
-  const CorpsEtBasColle({required this.corps, required this.bas, super.key});
+  const CorpsEtBasColle({
+    required this.corps,
+    required this.bas,
+    this.couvre = true,
+    super.key,
+  });
 
   /// Ce qui defile avec la page.
   final Widget corps;
@@ -16,12 +24,43 @@ class CorpsEtBasColle extends StatelessWidget {
   /// Ce qui reste a portee.
   final Widget bas;
 
+  /// Faux quand [bas] est a cote de ce qui se touche.
+  final bool couvre;
+
   @override
-  Widget build(BuildContext context) => _CorpsEtBas(
-    position: Scrollable.maybeOf(context, axis: Axis.vertical)?.position,
-    encart: MediaQuery.paddingOf(context).bottom,
-    children: <Widget>[corps, bas],
-  );
+  State<CorpsEtBasColle> createState() => _EtatCorpsEtBas();
+}
+
+class _EtatCorpsEtBas extends State<CorpsEtBasColle> {
+  final GlobalKey _bas = GlobalKey();
+  double _hauteur = 0;
+
+  void _mesurer() {
+    final double? h = _bas.currentContext?.size?.height;
+    if (mounted && h != null && h != _hauteur) setState(() => _hauteur = h);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _mesurer());
+    final MediaQueryData ecran = MediaQuery.of(context);
+    final EdgeInsets bords = ecran.viewPadding;
+    return _CorpsEtBas(
+      position: Scrollable.maybeOf(context, axis: Axis.vertical)?.position,
+      encart: ecran.padding.bottom,
+      children: <Widget>[
+        MediaQuery(
+          data: ecran.copyWith(
+            viewPadding: bords.copyWith(
+              bottom: bords.bottom + (widget.couvre ? _hauteur : 0),
+            ),
+          ),
+          child: widget.corps,
+        ),
+        KeyedSubtree(key: _bas, child: widget.bas),
+      ],
+    );
+  }
 }
 
 class _CorpsEtBas extends MultiChildRenderObjectWidget {

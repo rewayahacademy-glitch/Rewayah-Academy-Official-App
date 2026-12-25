@@ -435,6 +435,67 @@ void main() {
     }
   });
 
+  // Dans la liste des gestes, tenir le rond juste au-dessus du bouton colle fait
+  // avancer la page ; plus haut, rien ne bouge.
+  for (final Size taille in const <Size>[Size(390, 844), Size(320, 568)]) {
+    testWidgets('$taille : le rond tenu au-dessus du bouton fait avancer la '
+        'liste', (WidgetTester tester) async {
+      final Map<String, Object?> brut = cahierBrut();
+      for (final Object? e in brut['eleves']! as List<Object?>) {
+        (e! as Map<String, Object?>)['propose'] = <String, Object?>{
+          'support': LivreClasse.priere.ressourceId,
+          'edition': editionDuJour(LivreClasse.priere),
+          'debut': <String, Object?>{'ou': 'debout', 'rang': 1},
+          'fin': <String, Object?>{'ou': 'takbir', 'rang': 1},
+        };
+      }
+      await _ouvrir(tester, FauxPointSeance(point: brut), taille: taille);
+      await repondre(tester, 'e1', ReponsePoint.acquis);
+      final ScrollPosition page = Scrollable.of(
+        tester.element(find.byType(SurfaceDuPassage)),
+        axis: Axis.vertical,
+      ).position;
+      final Finder rond = find.byKey(SurfaceDuPassage.cleRond(Bout.fin));
+      for (final (double auDessus, bool avance) in const <(double, bool)>[
+        (30, true),
+        (110, false),
+      ]) {
+        page.jumpTo(
+          page.pixels + tester.getCenter(rond).dy - taille.height * 0.4,
+        );
+        await tester.pumpAndSettle();
+        final double haut = tester
+            .getRect(find.byKey(CartesCahier.cleConfirmer))
+            .top;
+        final Offset depart =
+            tester.getRect(rond).topCenter + const Offset(0, 16);
+        final double avant = page.pixels;
+        final TestGesture doigt = await tester.startGesture(depart);
+        for (int i = 1; i <= 12; i++) {
+          await doigt.moveTo(
+            Offset(
+              depart.dx,
+              depart.dy + (haut - auDessus - depart.dy) * i / 12,
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        for (int i = 0; i < 30; i++) {
+          await tester.pump(const Duration(milliseconds: 34));
+        }
+        expect(
+          page.pixels - avant,
+          avance ? greaterThan(200) : 0,
+          reason: '$auDessus',
+        );
+        await doigt.up();
+        await tester.pumpAndSettle();
+        await toucherVisible(tester, _cle('cahier-annuler-passage'));
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
   group('la carte suit le doigt', () {
     for (final TextDirection sens in TextDirection.values) {
       final double versLaSuite = sens == TextDirection.ltr ? -1 : 1;
