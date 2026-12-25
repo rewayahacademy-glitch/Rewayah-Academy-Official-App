@@ -66,6 +66,8 @@ Deno.serve(async (requete: Request) => {
     montant,
     profil: String(ligne.profil),
   })
+  // 504, jamais 502 : l'application publiee lit un 502 comme « rien n'est parti », ce qu'on ne sait pas ici.
+  const aVerifier = { error: 'remboursement a verifier', demandeId, etat: 'incertain' }
   const service = clientService()
   const debut = await service.rpc('remboursement_envoi_commencer', { p_demande: demandeId })
   // PGRST202 : la base d'avant ce lot. On ne sait pas si un envoi a deja ete tente : on relit d'abord.
@@ -110,7 +112,7 @@ Deno.serve(async (requete: Request) => {
   if (erreur && !certain) {
     const { error: note } = await service.rpc('remboursement_envoi_incertain', { p_demande: demandeId, p_erreur: erreur })
     if (note) console.error('doute non note', { demandeId, erreur: note.message })
-    return json({ error: 'remboursement a verifier', demandeId, etat: 'incertain' }, 502)
+    return json(aVerifier, 504)
   }
 
   const { data: issue, error: note } = await service.rpc('remboursement_resultat_stripe', {
@@ -122,7 +124,7 @@ Deno.serve(async (requete: Request) => {
     // Le remboursement est parti mais la base ne l'a pas note : le webhook le
     // reconnait par sa demande, et un nouvel envoi relit d'abord Stripe.
     console.error('remboursement non note', { demandeId, remboursementId, erreur: note.message })
-    return refus('remboursement a verifier', 502)
+    return json(aVerifier, 504)
   }
   if (!remboursementId) return refus('remboursement refuse par le prestataire', 502)
   return json({ demandeId, etat: String(issue) })

@@ -42,6 +42,11 @@ CREATE FUNCTION essai.demander(n int, p bigint, p_raison text, p_mot text DEFAUL
   SELECT essai.famille(n, format('SELECT public.remboursement_demander(%s,%L,%L,%L)', p, p_raison, p_mot, p_cle)) $$;
 CREATE FUNCTION essai.decider(p_d uuid, p_quoi text, p_montant bigint DEFAULT NULL, p_reste boolean DEFAULT NULL, p_motif text DEFAULT NULL, p_ref text DEFAULT NULL, p_cle uuid DEFAULT gen_random_uuid()) RETURNS jsonb LANGUAGE sql AS $$
   SELECT essai.direction(format('SELECT public.remboursement_demande_decider(%L,%L,%L,%L,%L,%L,%L)', p_d, p_quoi, p_montant, p_reste, p_motif, p_ref, p_cle)) $$;
+-- Onze minutes passent sur les gestes de ce paiement : un second geste, voulu, redevient possible.
+CREATE FUNCTION essai.vieillir(p bigint) RETURNS void LANGUAGE sql AS $$
+  UPDATE public.remboursements_demandes SET demande_le = demande_le - interval '11 minutes'
+   WHERE id IN (SELECT remboursement_id FROM public.demandes_remboursement WHERE entry_id = p);
+  UPDATE public.demandes_remboursement SET decide_le = decide_le - interval '11 minutes' WHERE entry_id = p AND decide_le IS NOT NULL $$;
 CREATE FUNCTION essai.rendre(p bigint, p_montant bigint, p_raison text, p_mot text DEFAULT NULL, p_reste boolean DEFAULT NULL, p_ref text DEFAULT NULL, p_cle uuid DEFAULT gen_random_uuid()) RETURNS jsonb LANGUAGE sql AS $$
   SELECT essai.direction(format('SELECT public.remboursement_rendre(%s,%L,%L,%L,%L,%L,%L)', p, p_montant, p_raison, p_mot, p_reste, p_ref, p_cle)) $$;
 CREATE FUNCTION essai.raison(p jsonb, p_code text) RETURNS jsonb LANGUAGE sql AS $$ SELECT r FROM jsonb_array_elements(p -> 'raisons') r WHERE r ->> 'code' = p_code $$;
@@ -338,6 +343,8 @@ SELECT essai.vrai(essai.rendre(essai.p('i',12), NULL, 'academie_arrete', NULL, f
 INSERT INTO r SELECT 'k8', essai.rendre(essai.p('i',12), 5500, 'academie_arrete', NULL, false, NULL, '88888888-0000-4000-8000-000000000001');
 SELECT essai.vrai(essai.r('k8') ->> 'etat' = 'validee' AND essai.r('k8') #>> '{montant,mineur}' = '5500' AND NOT essai.en_classe(12), '8 : l''academie arrete le cours : ' || essai.r('k8')::text);
 SELECT essai.vrai(essai.rendre(essai.p('i',12), 5500, 'academie_arrete', NULL, false, NULL, '88888888-0000-4000-8000-000000000001') ->> 'id' = essai.r('k8') ->> 'id', '8 : double clic : une seule fois');
+SELECT essai.vrai(essai.rendre(essai.p('i',12), 1, 'non_precisee', 'x') ->> 'refus' = 'RB013', '8 : un ecran perime : rendu a l''instant');
+SELECT essai.vieillir(essai.p('i',12));
 SELECT essai.vrai(essai.rendre(essai.p('i',12), 1, 'non_precisee', 'x') ->> 'refus' IN ('RB004','RB007'), '8 : un remboursement est deja en route');
 UPDATE public.remboursements_demandes SET etat = 'echec' WHERE id = (essai.r('k8') #>> '{remboursement,remboursementId}')::uuid;
 SELECT essai.vrai(essai.famille(12,'SELECT public.mes_demandes_remboursement()') #>> '{0,etat}' = 'echec', '8 : la banque a refuse, la famille le lit');
@@ -465,9 +472,11 @@ SELECT essai.vrai((SELECT count(*) = 1 AND min(statut) = 'a_financer' AND min(to
 -- Deux gestes de suite, puis l'eleve sort : rien au compte, rien a payer.
 INSERT INTO r SELECT 'g26a', essai.rendre(essai.p('g26',26), 1000, 'autre', 'Un.', true);
 SELECT essai.arrive(essai.c('g26'), 1000, 's2bg26a');
+SELECT essai.vieillir(essai.p('g26',26));
 INSERT INTO r SELECT 'g26b', essai.rendre(essai.p('g26',26), 1500, 'autre', 'Deux.', true);
 SELECT essai.arrive(essai.c('g26'), 2500, 's2bg26b');
 SELECT essai.vrai(essai.paye(26) AND essai.gestes(26) = 2500, '13 : deux gestes : ' || essai.argent(26));
+SELECT essai.vieillir(essai.p('g26',26));
 INSERT INTO r SELECT 'g26c', essai.rendre(essai.p('g26',26), 3000, 'academie_arrete', 'Trois.', false);
 SELECT essai.arrive(essai.c('g26'), 5500, 's2bg26c');
 SELECT essai.vrai(essai.solde(26) = 0 AND NOT EXISTS (SELECT 1 FROM public.factures_mensuelles WHERE profile_id = essai.eleve(26) AND statut = 'a_financer'), '13 : puis la sortie : ' || essai.argent(26));

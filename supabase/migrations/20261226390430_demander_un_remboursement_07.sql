@@ -35,17 +35,17 @@ BEGIN
   IF v_raison = 'autre' AND v_mot IS NULL THEN
     RAISE EXCEPTION 'mot_requis' USING ERRCODE = 'RB003';
   END IF;
-  -- Rendu autrement que par carte, rien d'autre n'arrete un second geste : deux personnes de la direction qui rendent le
-  -- meme paiement au meme moment ne font qu'un geste.
-  IF p.commande_id IS NULL THEN
-    SELECT d.id, d.montant_mineur INTO v_id, v_deja FROM public.demandes_remboursement d
-     WHERE d.entry_id = p_paiement AND d.etat = 'acceptee' AND d.decide_le > pg_catalog.clock_timestamp() - interval '10 minutes'
-     ORDER BY d.decide_le DESC LIMIT 1;
-    IF v_id IS NOT NULL AND coalesce(p_montant, v_deja) = v_deja THEN
-      RETURN private.remb_json(v_id);
-    ELSIF v_id IS NOT NULL THEN
-      RAISE EXCEPTION 'deja_rendu_a_l_instant' USING ERRCODE = 'RB013', DETAIL = v_id::text;
-    END IF;
+  -- Deux personnes de la direction, dont une avec un ecran perime : le meme paiement du meme eleve, rendu a l'instant, par
+  -- carte ou autrement, ne se rend pas une seconde fois. Un geste refuse par la banque ne compte pas.
+  SELECT d.id, d.montant_mineur INTO v_id, v_deja FROM public.demandes_remboursement d
+   WHERE d.entry_id = p_paiement AND d.etat = 'acceptee' AND private.remb_etape(d) <> 'echec'
+     AND greatest(d.decide_le, (SELECT r.demande_le FROM public.remboursements_demandes r WHERE r.id = d.remboursement_id))
+         > pg_catalog.clock_timestamp() - interval '10 minutes'
+   ORDER BY d.decide_le DESC LIMIT 1;
+  IF v_id IS NOT NULL AND coalesce(p_montant, v_deja) = v_deja THEN
+    RETURN private.remb_json(v_id);
+  ELSIF v_id IS NOT NULL THEN
+    RAISE EXCEPTION 'deja_rendu_a_l_instant' USING ERRCODE = 'RB013', DETAIL = v_id::text;
   END IF;
   v_cas := private.remb_cas(p_paiement, v_raison, pg_catalog.now());
   INSERT INTO public.demandes_remboursement (entry_id, commande_id, profile_id, household_id, origine, raison, mot, devise,
@@ -187,7 +187,7 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_sur_retrait() FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'e6b0d5c09d9ca0f24242affc419bf5bd' THEN RAISE EXCEPTION 'morceau 7 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'f1b9742b398d8cba1db43317573aa5f9' THEN RAISE EXCEPTION 'morceau 7 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)') IS NULL THEN
   RAISE EXCEPTION 'morceau 7 : le morceau 6 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_sur_retrait()') IS NOT NULL THEN

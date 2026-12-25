@@ -22,6 +22,11 @@ BEGIN
 END $$;
 CREATE FUNCTION essai.famille(n int, p_sql text) RETURNS jsonb LANGUAGE sql AS $$ SELECT essai.appel(essai.titulaire(n), 'guardian', essai.foyer(n), p_sql) $$;
 CREATE FUNCTION essai.direction(p_sql text) RETURNS jsonb LANGUAGE sql AS $$ SELECT essai.appel('a0000000-0000-4000-8000-000000000001', 'admin', NULL, p_sql) $$;
+-- Onze minutes passent sur les gestes de ce paiement : un second geste, voulu, redevient possible.
+CREATE FUNCTION essai.vieillir(p bigint) RETURNS void LANGUAGE sql AS $$
+  UPDATE public.remboursements_demandes SET demande_le = demande_le - interval '11 minutes'
+   WHERE id IN (SELECT remboursement_id FROM public.demandes_remboursement WHERE entry_id = p);
+  UPDATE public.demandes_remboursement SET decide_le = decide_le - interval '11 minutes' WHERE entry_id = p AND decide_le IS NOT NULL $$;
 CREATE FUNCTION essai.rendre(p bigint, p_montant bigint, p_raison text, p_mot text DEFAULT NULL, p_reste boolean DEFAULT NULL) RETURNS jsonb LANGUAGE sql AS $$
   SELECT essai.direction(format('SELECT public.remboursement_rendre(%s,%L,%L,%L,%L,NULL,gen_random_uuid())', p, p_montant, p_raison, p_mot, p_reste)) $$;
 CREATE FUNCTION essai.decider(p_d uuid, p_quoi text, p_motif text DEFAULT NULL) RETURNS jsonb LANGUAGE sql AS $$
@@ -105,7 +110,7 @@ BEGIN
     PERFORM essai.vrai(essai.etat(n,3) = v_attendu, '1 : '||x.voie||' '||x.o::text||' : '||essai.etat(n,3));
     PERFORM essai.vrai((SELECT count(*) = 3 AND count(DISTINCT demande_id) = 3 AND sum(montant_mineur) = (SELECT sum(montant) FROM stripe WHERE c = essai.c('f'||n)) FROM public.remboursements_paiement WHERE commande_id = essai.c('f'||n)), '1 : une ecriture par enfant '||x.o::text);
     -- Tout est rendu : aucun second ordre.
-    FOR k IN 1..3 LOOP PERFORM essai.vrai(essai.rendre(essai.p('f'||n,n,k), 1, 'autre', 'x', true) ->> 'refus' = 'RB007', '1 : aucun second ordre'); END LOOP;
+    FOR k IN 1..3 LOOP PERFORM essai.vieillir(essai.p('f'||n,n,k)); PERFORM essai.vrai(essai.rendre(essai.p('f'||n,n,k), 1, 'autre', 'x', true) ->> 'refus' = 'RB007', '1 : aucun second ordre'); END LOOP;
   END LOOP;
 END $$;
 
@@ -143,6 +148,7 @@ BEGIN
       a := essai.etat(n,4); v_ref := coalesce(v_ref, a);
       PERFORM essai.vrai(a = v_ref AND a = '1:1000:remboursee 2:2000:remboursee 3:3000:remboursee 4:4000:remboursee', '3 : parts '||v||ordre::text||' : '||a);
       -- Une seconde part, pour le premier seulement.
+      PERFORM essai.vieillir(essai.p('f'||n,n,1));
       PERFORM essai.vrai(essai.rendre(essai.p('f'||n,n,1), 500, 'autre', 'Encore.', true) ->> 'refus' IS NULL, '3 : une seconde part');
       PERFORM essai.creer_re(essai.c('f'||n), n, 1, 're_'||n||'_5', true); PERFORM essai.avis(v, 're_'||n||'_5');
       PERFORM essai.vrai(essai.net(n,1) = 1500 AND essai.net(n,4) = 4000, '3 : seconde part '||v||' : '||essai.etat(n,4));
@@ -234,8 +240,10 @@ INSERT INTO r SELECT 'l50', x FROM jsonb_array_elements(essai.direction(format('
 SELECT essai.vrai(essai.r('l50') #>> '{remboursement,etape}' = 'acceptee' AND essai.r('l50') #>> '{remboursement,aEnvoyer}' = 'true' AND essai.r('l50') #>> '{remboursement,incertainLe}' IS NOT NULL
   AND essai.r('l50') #>> '{remboursement,remboursementId}' = essai.env('k50')::text, '4 : la direction lit qu''on ne sait pas encore : ' || essai.r('l50')::text);
 SELECT essai.vrai(essai.famille(50,'SELECT public.mes_demandes_remboursement()') #>> '{0,etat}' = 'acceptee', '4 : la famille lit « acceptee »');
-SELECT essai.vrai(essai.decider((essai.r('k50') ->> 'id')::uuid, 'accepter') ->> 'refus' = 'RV003' AND essai.rendre(essai.p('f50',50), 100, 'autre', 'x', true) ->> 'refus' = 'RB004'
+SELECT essai.vrai(essai.decider((essai.r('k50') ->> 'id')::uuid, 'accepter') ->> 'refus' = 'RV003' AND essai.rendre(essai.p('f50',50), 100, 'autre', 'x', true) ->> 'refus' = 'RB013'
   AND (SELECT count(*) = 1 FROM public.remboursements_demandes WHERE commande_id = essai.c('f50')), '4 : aucun second ordre tant qu''on ne sait pas');
+SELECT essai.vieillir(essai.p('f50',50));
+SELECT essai.vrai(essai.rendre(essai.p('f50',50), 100, 'autre', 'x', true) ->> 'refus' = 'RB004', '4 : ni plus tard, tant qu''on ne sait pas');
 SELECT essai.vrai(public.remboursement_envoi_commencer(essai.env('k50')) = '{"etat":"confirmee","premier":false}', '4 : un renvoi relit d''abord');
 SELECT essai.creer_re(essai.c('f50'), 50, 1, 're_50', true);
 SELECT essai.vrai(essai.avis('neuf','re_50') = 'rembourse', '4 : retrouve');
@@ -339,4 +347,31 @@ SELECT essai.refuse('re_82'), essai.refuse('re_83');
 SELECT essai.vrai((SELECT etat = 'a_rembourser' AND motif = 'retrait_famille' FROM public.garanties_demande WHERE commande_id = essai.c('f82'))
   AND (SELECT etat = 'en_reserve' AND motif IS NULL FROM public.garanties_demande WHERE commande_id = essai.c('f83')), '7 : la banque refuse : la place reprend son etat : '
   || (SELECT string_agg(etat||coalesce(motif,''),' ') FROM public.garanties_demande WHERE commande_id IN (essai.c('f82'),essai.c('f83'))));
+
+-- ------------------------------------------------------------------
+-- 8. Deux personnes de la direction, dont une avec un ecran perime : par carte, un seul geste
+-- ------------------------------------------------------------------
+DO $perime$
+DECLARE a jsonb; b jsonb; e1 bigint; e2 bigint;
+BEGIN
+  PERFORM essai.ensemble(90, 2); e1 := essai.p('f90',90,1); e2 := essai.p('f90',90,2);
+  a := essai.rendre(e1, 2000, 'autre', 'Une part.', true);
+  b := essai.rendre(e1, 2000, 'autre', 'La meme.', true);
+  PERFORM essai.vrai(a ->> 'refus' IS NULL AND b ->> 'id' = a ->> 'id' AND b #>> '{remboursement,remboursementId}' = a #>> '{remboursement,remboursementId}', '8 : avant l''envoi, la meme somme rend le meme geste : '||b::text);
+  PERFORM essai.creer_re(essai.c('f90'), 90, 1, 're_90', true); PERFORM essai.avis('neuf', 're_90');
+  b := essai.rendre(e1, 2000, 'autre', 'La meme.', true);
+  PERFORM essai.vrai(b ->> 'id' = a ->> 'id' AND b #>> '{remboursement,aEnvoyer}' = 'false', '8 : une fois rendu, la meme somme ne repart pas : '||b::text);
+  PERFORM essai.vrai(essai.rendre(e1, 1500, 'autre', 'Autre somme.', true) ->> 'refus' = 'RB013', '8 : une autre somme');
+  PERFORM essai.vrai(essai.etat(90,2) = '1:2000:remboursee 2:0:-', '8 : un seul geste : '||essai.etat(90,2));
+  PERFORM essai.vrai(essai.rendre(e2, 2000, 'autre', 'L''autre enfant.', true) ->> 'refus' IS NULL, '8 : l''autre enfant n''est pas arrete');
+  -- Un second remboursement partiel, voulu, reste possible apres le delai.
+  PERFORM essai.vieillir(e1);
+  a := essai.rendre(e1, 2000, 'autre', 'Une seconde part.', true);
+  PERFORM essai.vrai(a ->> 'refus' IS NULL AND a ->> 'id' <> b ->> 'id' AND a #>> '{remboursement,aEnvoyer}' = 'true', '8 : apres le delai : '||a::text);
+  PERFORM essai.creer_re(essai.c('f90'), 90, 1, 're_90b', true); PERFORM essai.avis('neuf', 're_90b');
+  PERFORM essai.vrai(essai.net(90,1) = 4000, '8 : deux parts : '||essai.etat(90,2));
+  -- La banque refuse : ce geste n'arrete pas le suivant.
+  PERFORM essai.refuse('re_90b');
+  PERFORM essai.vrai(essai.rendre(e1, 1000, 'autre', 'Une autre part.', true) ->> 'refus' IS NULL, '8 : un geste refuse n''arrete rien');
+END $perime$;
 ROLLBACK;
