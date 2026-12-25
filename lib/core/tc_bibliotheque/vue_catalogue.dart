@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../tc_telechargement/port_etat_offline.dart';
 import 'library_resource.dart';
-import 'port_catalogue.dart';
+import 'port_catalogue.dart' show FiltreCatalogue;
 import 'recherche_catalogue.dart';
 
 /// Ou la Bibliotheque est ouverte.
@@ -21,9 +21,6 @@ enum ContexteDecouverte {
 
 /// Les sections de la Bibliotheque.
 enum IdSectionCatalogue {
-  /// « Continuer » : derniere ressource, derniere position.
-  continuer,
-
   /// « Pour ce groupe » : epinglees ou assignees.
   pourCeGroupe,
 
@@ -84,7 +81,6 @@ class VueCatalogue {
     required this.etatsOffline,
     required this.horsLigne,
     required this.contexte,
-    this.reprise,
     this.rechercheActive = false,
   });
 
@@ -103,9 +99,6 @@ class VueCatalogue {
 
   /// Ou la Bibliotheque est ouverte.
   final ContexteDecouverte contexte;
-
-  /// « Continuer », quand il y a quelque chose a reprendre.
-  final ReprisLecture? reprise;
 
   /// Vrai quand une requete ou un filtre est pose.
   final bool rechercheActive;
@@ -141,7 +134,6 @@ class VueCatalogue {
     required List<LibraryResource> pourGroupe,
     required Map<String, EtatOffline> etatsOffline,
     required bool horsLigne,
-    ReprisLecture? reprise,
     String requete = '',
     FiltreCatalogue? filtre,
     bool chargement = false,
@@ -169,12 +161,7 @@ class VueCatalogue {
     final bool rechercheActive =
         requete.trim().isNotEmpty || (filtre != null && !filtre.vide);
 
-    // Une reprise seule suffit a sortir du vide : « Continuer » est du
-    // contenu, meme quand le reste du catalogue n'est pas encore lisible.
-    if (tous.isEmpty &&
-        recents.isEmpty &&
-        pourGroupe.isEmpty &&
-        reprise == null) {
+    if (tous.isEmpty && recents.isEmpty && pourGroupe.isEmpty) {
       return VueCatalogue(
         etat: EtatCatalogue.vide,
         sections: const <SectionCatalogue>[],
@@ -208,9 +195,6 @@ class VueCatalogue {
         etatsOffline: etatsOffline,
         horsLigne: horsLigne,
         contexte: contexte,
-        // « Continuer » disparait pendant une recherche : la garder au-dessus
-        // de resultats filtres montrerait une ressource que le filtre vient
-        // d'exclure.
         rechercheActive: true,
       );
     }
@@ -222,9 +206,11 @@ class VueCatalogue {
                   id: id,
                   ressources: switch (id) {
                     IdSectionCatalogue.pourCeGroupe => pourGroupe,
-                    IdSectionCatalogue.recents => recents,
+                    IdSectionCatalogue.recents =>
+                      tous.length > longueListe
+                          ? recents.take(recentsMontres).toList()
+                          : const <LibraryResource>[],
                     IdSectionCatalogue.tousLesSupports => tous,
-                    IdSectionCatalogue.continuer ||
                     IdSectionCatalogue.resultats => const <LibraryResource>[],
                   },
                 ),
@@ -233,28 +219,32 @@ class VueCatalogue {
             .toList(growable: false);
 
     return VueCatalogue(
-      etat: sections.isEmpty && reprise == null
-          ? EtatCatalogue.vide
-          : EtatCatalogue.contenu,
+      etat: sections.isEmpty ? EtatCatalogue.vide : EtatCatalogue.contenu,
       sections: sections,
       etatsOffline: etatsOffline,
       horsLigne: horsLigne,
       contexte: contexte,
-      reprise: reprise,
     );
   }
 
+  /// Au-dela, la liste ne se lit plus d'un regard : les derniers documents
+  /// ouverts viennent devant. En dessous, ils seraient deux fois a l'ecran.
+  static const int longueListe = 10;
+
+  /// Combien de documents « Recents » se montrent.
+  static const int recentsMontres = 3;
+
   /// L'ordre de decouverte du contexte.
   ///
-  /// Hors classe (spec section 6.1) : Continuer, Pour ce groupe, Recents, Tous.
-  /// En classe (spec section 6.2) : Recents, Ce groupe, Tous, puis Recherche.
-  /// « Continuer » n'est pas une section en classe : le professeur choisit ce
-  /// qu'il montre, il ne reprend pas sa lecture personnelle devant le groupe.
+  /// Hors classe (spec section 6.1) : Pour ce groupe, Tous. Ce qu'on lisait est
+  /// au-dessus, dans la carte « Reprendre ». En classe (spec section 6.2) :
+  /// Recents, Ce groupe, Tous, puis Recherche ; jamais « Reprendre » : le
+  /// professeur choisit ce qu'il montre, il ne reprend pas sa lecture devant le
+  /// groupe.
   static List<IdSectionCatalogue> _ordre(ContexteDecouverte contexte) =>
       switch (contexte) {
         ContexteDecouverte.horsClasse => const <IdSectionCatalogue>[
           IdSectionCatalogue.pourCeGroupe,
-          IdSectionCatalogue.recents,
           IdSectionCatalogue.tousLesSupports,
         ],
         ContexteDecouverte.enClasse => const <IdSectionCatalogue>[

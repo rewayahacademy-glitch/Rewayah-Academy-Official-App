@@ -18,9 +18,12 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart'
     show SourceWeb;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
-import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart'
+    show LectureDe, PlaceLecture;
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
@@ -30,6 +33,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/captures_livres.dart';
+import '../../support/faux_ma_lecture.dart';
 import '../../support/livre_partie_fermee.dart';
 import '../../support/livres_du_site.dart';
 
@@ -53,6 +57,7 @@ List<Override> _surcharges() => <Override>[
   accesLivreClasseProvider.overrideWith(
     (Ref _, LivreClasse livre) async => _serveur(livre),
   ),
+  ...lecteurConnecte(appareil: _appareil),
 ];
 
 Future<void> _ouvrir(
@@ -72,6 +77,24 @@ Future<void> _ouvrir(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Un appareil neuf, ou « Apprendre a lire » s'est arrete a [place].
+Future<void> _gardee(PlaceLivre place) {
+  _appareil = StockagePreferencesMemoire();
+  return carnetSurAppareil(
+    _appareil,
+    LectureDe(
+      mode: const ReglageLivre().garde,
+      places: placesDe(<PlaceLecture>[
+        PlaceLecture(
+          ressource: LivreClasse.apprendre.ressourceId,
+          le: DateTime.now().toUtc(),
+          endroit: place.garde,
+        ),
+      ]),
+    ),
+  );
 }
 
 /// Les numeros des pages montrees.
@@ -123,7 +146,7 @@ Future<void> _tournerJusqua(WidgetTester tester, int numero) async {
   final PageView feuillets = tester.widget<PageView>(find.byType(PageView));
   feuillets.controller!.jumpToPage(numero - 1);
   await tester.pumpAndSettle();
-  await tester.pump(AppMouvement.preparationPagesVoisines);
+  await tester.pump(AppDelais.pageLue);
   await tester.pumpAndSettle();
   expect(_pages(tester), <int>[numero]);
 }
@@ -184,10 +207,8 @@ void main() {
       _ordinateur,
       const Size(1440, 900),
     ]) {
-      _appareil = StockagePreferencesMemoire();
       ouverts.clear();
-      await MemoireLivresClasse(_appareil, 'moi').garderPlace(
-        LivreClasse.apprendre,
+      await _gardee(
         PlaceLivre(
           partie: PartieLivre.lettres,
           pages: PlaceLivre.pagesDe(
@@ -217,9 +238,7 @@ void main() {
 
     // La partie suivante n'a pas de jeu : la barre redevient ce qu'elle etait.
     final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
-    _appareil = StockagePreferencesMemoire();
-    await MemoireLivresClasse(_appareil, 'moi').garderPlace(
-      LivreClasse.apprendre,
+    await _gardee(
       PlaceLivre(
         partie: PartieLivre.lecture,
         pages: PlaceLivre.pagesDe(LivreClasse.apprendre, lecture),
@@ -584,8 +603,12 @@ void main() {
               'Le noun sans voyelle et le tanwin',
             ),
         ]) {
-      final MemoireLivresClasse memoire = MemoireLivresClasse(_appareil, 'moi');
-      await memoire.garderReglage(ReglageLivre(age: age));
+      // Ce que l'appareil gardait avant le carnet (24/12/2026).
+      _appareil = StockagePreferencesMemoire();
+      await _appareil.ecrire(
+        'livresClasse.reglage.moi',
+        ReglageLivre(age: age).garde,
+      );
       await _appareil.ecrire('livresClasse.place.${livre.name}.moi', garde);
       await _ouvrir(tester, livre);
       final (LieuLivre la, String titre) = _endroit(
@@ -602,7 +625,8 @@ void main() {
     // Tant que le livre garde ses pages, c'est la page meme qui se retrouve :
     // deux pages peuvent montrer le meme long verset.
     const ReglageLivre enfants = ReglageLivre();
-    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    _appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(_appareil, LectureDe(mode: enfants.garde));
     final PlanLivre plan = enfants.plan(LivreClasse.coran);
     final int seconde = <int>[
       for (int p = 2; p <= plan.dernier; p++)
@@ -653,11 +677,12 @@ void main() {
           '@${avant[partie]![age]}',
           '',
         ]) {
-          final MemoireLivresClasse memoire = MemoireLivresClasse(
-            _appareil,
-            'moi',
+          // Ce que l'appareil gardait avant le carnet (24/12/2026).
+          _appareil = StockagePreferencesMemoire();
+          await _appareil.ecrire(
+            'livresClasse.reglage.moi',
+            ReglageLivre(age: age).garde,
           );
-          await memoire.garderReglage(ReglageLivre(age: age));
           final String garde =
               '${partie.name}|${partie.name}-${age.name}$empreinte'
               '|60|$rang|3|6';
@@ -678,7 +703,8 @@ void main() {
 
     // Une place d'aujourd'hui, au meme rang, ne bouge pas.
     const ReglageLivre enfants = ReglageLivre();
-    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    _appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(_appareil, LectureDe(mode: enfants.garde));
     final PlanLivre plan = enfants.plan(LivreClasse.apprendre);
     final int ici =
         _volet(plan, PartieLivre.lecture).etat.premier +
@@ -686,9 +712,7 @@ void main() {
         1;
     await _ouvrir(tester, LivreClasse.apprendre);
     await _tournerJusqua(tester, ici);
-    final String garde = (await _appareil.lire(
-      'livresClasse.place.apprendre.moi',
-    ))!;
+    final String garde = (await _appareil.lire('lecture.carnet.moi'))!;
     expect(garde, contains('|4|'), reason: 'le rang de la petite lettre');
     await _ouvrir(tester, LivreClasse.apprendre);
     expect(_pages(tester), <int>[ici]);

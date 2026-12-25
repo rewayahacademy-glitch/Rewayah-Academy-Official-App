@@ -91,11 +91,20 @@ Future<void> _adulte(
   List<SlotAction> travail = const <SlotAction>[],
   bool enseignant = true,
   VoidCallback? onVoirTravail,
+  HorlogeAffichee? heureDeLaClasse,
   ThemeMode theme = ThemeMode.light,
   double echelle = 1,
 }) async {
   fixerVueCapture(tester, taille, dossierCapture == null ? 1 : 2);
-  final SessionClockVM horloge = DonneesClasseDemo.horloge(etat);
+  final SessionClockVM horloge = heureDeLaClasse == null
+      ? DonneesClasseDemo.horloge(etat)
+      : SessionClockVM.depuisFenetre(
+          fenetre: DonneesClasseDemo.fenetre,
+          maintenantServeurUtc: DonneesClasseDemo.instant(etat),
+          horlogeUtilisateur: DonneesClasseDemo.horlogeUtilisateur,
+          horlogeContrepartie: heureDeLaClasse,
+          sessionId: 'demo-seance-an-nour',
+        );
   await tester.pumpWidget(
     hoteCapture(
       AccueilAdultePage(
@@ -199,19 +208,37 @@ void main() {
       });
     }
 
-    testWidgets('premiere seance : ni page ni travail, l etape par laquelle '
-        'on commence', (WidgetTester tester) async {
-      await _adulte(
-        tester,
-        taille: const Size(390, 1100),
-        etat: EtatDemoClasse.aVenir,
-        progression: progressionFactice(validees: 0, rang: 0, page: null),
-      );
-      expect(find.text(c.premierCours), findsOneWidget);
-      expect(find.text(c.onReprend), findsNothing);
-      expect(find.text(c.etapeSur(n: 1, total: 4)), findsOneWidget);
-      await _image(tester, 'adulte-premiere-seance');
-    });
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      final String l = langue.languageCode;
+      testWidgets('premiere seance : ni page ni travail, l etape par laquelle '
+          'on commence ($l)', (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        final c = t.cartesEleve;
+        await _adulte(
+          tester,
+          taille: const Size(390, 1100),
+          etat: EtatDemoClasse.aVenir,
+          progression: progressionFactice(validees: 0, rang: 0, page: null),
+        );
+        expect(find.text(c.premierCours), findsOneWidget);
+        expect(find.text(c.onReprend), findsNothing);
+        expect(find.text(c.etapeSur(n: 1, total: 4)), findsOneWidget);
+        expect(
+          find.textContaining(t.programmeBases.bases2.nom),
+          findsOneWidget,
+        );
+        await _image(
+          tester,
+          langue == AppLocale.fr
+              ? 'adulte-premiere-seance'
+              : 'adulte-premiere-seance-$l',
+        );
+      });
+    }
 
     testWidgets('sans progression lue : l heure et l enseignant, rien '
         'd invente', (WidgetTester tester) async {
@@ -398,6 +425,42 @@ void main() {
       }
     },
   );
+
+  testWidgets('l adulte aussi lit l heure du cours quand elle differe de la '
+      'sienne, et jamais quand c est la meme', (WidgetTester tester) async {
+    for (final (HorlogeAffichee? autre, bool dite)
+        in <(HorlogeAffichee?, bool)>[
+          (
+            const HorlogeAffichee(
+              fuseauIana: 'Africa/Abidjan',
+              libelleVille: 'Abidjan',
+              heureLocaleRendue: '16:00',
+              dateLocaleRendue: 'Lundi 28 septembre',
+            ),
+            true,
+          ),
+          (null, false),
+        ]) {
+      await _adulte(
+        tester,
+        taille: const Size(390, 1100),
+        heureDeLaClasse: autre,
+      );
+      expect(
+        find.byKey(EnTeteRendezVous.classeKey),
+        dite ? findsOneWidget : findsNothing,
+      );
+      if (dite) {
+        expect(
+          find.text(
+            t.tuteur.accueil.heureClasse(heure: '16:00', ville: 'Abidjan'),
+          ),
+          findsOneWidget,
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 
   testWidgets('« Reviser » ouvre le travail lui-meme', (
     WidgetTester tester,

@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_accents_profils.dart';
+import '../../../core/capacites/port_demandes_remboursement.dart'
+    show DemandeRemboursement;
 import '../../../core/capacites/port_paiements_foyer.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/mouvements_profil.dart';
@@ -41,6 +43,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../fiche_eleve_page.dart';
 import '../ligne_membre.dart' show dateEcheance;
 import '../photo_eleve.dart';
+import '../remboursement_paiement.dart';
 
 /// Les mouvements d'un profil, relus a chaque ouverture : libere des que la
 /// page se ferme (`autoDispose`), pour qu'apres une recharge l'historique
@@ -112,11 +115,17 @@ String libelleMouvement(MouvementProfil m) => switch (m.nature) {
     ),
     null => t.ficheEleve.mouvements.nature.mensualite,
   },
-  NatureMouvement.avoir => t.ficheEleve.mouvements.nature.avoir,
+  NatureMouvement.avoir =>
+    m.geste
+        ? t.remboursement.journal.offert
+        : t.ficheEleve.mouvements.nature.avoir,
   NatureMouvement.remise => t.ficheEleve.mouvements.nature.remise,
   NatureMouvement.taxe => t.ficheEleve.mouvements.nature.taxe,
   NatureMouvement.debitSeance => t.ficheEleve.mouvements.nature.debitSeance,
-  NatureMouvement.correction => t.ficheEleve.mouvements.nature.correction,
+  NatureMouvement.correction =>
+    m.geste
+        ? t.remboursement.journal.offertAnnule
+        : t.ficheEleve.mouvements.nature.correction,
   NatureMouvement.remboursement => t.ficheEleve.mouvements.nature.remboursement,
 };
 
@@ -159,58 +168,6 @@ String dateHeureMouvement(DateTime date) {
       minutes: _deuxChiffres(profil.minute),
     ),
   );
-}
-
-/// H1-SUITE R2 : ou en est le remboursement d'un paiement, en une phrase, la
-/// meme sur chaque ecran de la famille (mouvements d'un profil, derniers
-/// mouvements du foyer, paiements du compte, mouvements de l'eleve adulte).
-/// Trois marches seulement : demande par la direction, envoye a la banque (avec
-/// le delai de la banque, docs.stripe.com/refunds : « 5-10 business days »), ou
-/// parti en echec. Jamais « recu par votre banque » : personne ne le sait.
-String phraseRemboursement(RemboursementPaiement r) {
-  final String montant = formaterMontant(r.montant);
-  final DateTime? jour = r.jour;
-  final String? date = jour == null ? null : dateEcheance(jourChezMoi(jour));
-  final p = t.ficheEleve.mouvements.suiviRemboursement;
-  return switch (r.etat) {
-    EtatRemboursement.demande =>
-      date == null
-          ? p.demandeSansDate(montant: montant)
-          : p.demande(montant: montant, date: date),
-    EtatRemboursement.envoye =>
-      date == null
-          ? p.envoyeSansDate(montant: montant)
-          : p.envoye(montant: montant, date: date),
-    EtatRemboursement.echec => p.echec(montant: montant),
-  };
-}
-
-/// La phrase du remboursement, posee sous la ligne de son paiement. L'echec
-/// se dit par les mots, l'encre d'alerte ne fait que l'appuyer.
-class PhraseRemboursement extends StatelessWidget {
-  /// Cree la phrase.
-  const PhraseRemboursement(this.remboursement, {super.key});
-
-  /// La cle de la phrase du paiement [id] (tests).
-  static Key cle(String id) => ValueKey<String>('remboursement-$id');
-
-  /// Le remboursement.
-  final RemboursementPaiement remboursement;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextStyle base =
-        Theme.of(context).textTheme.bodySmall ?? const TextStyle();
-    return Text(
-      phraseRemboursement(remboursement),
-      style: switch (remboursement.etat) {
-        EtatRemboursement.echec => palette.inkAlert.applyTo(base),
-        EtatRemboursement.demande ||
-        EtatRemboursement.envoye => palette.inkMuted.applyTo(base),
-      },
-    );
-  }
 }
 
 /// Le statut d'un mouvement, en texte.
@@ -326,9 +283,16 @@ class HistoriqueMouvements extends ConsumerWidget {
       );
     } else {
       final List<MouvementProfil> mouvements = lecture.requireValue;
-      corps = AppGabarit.de(context) == Gabarit.desktop
-          ? _Tableau(mouvements: mouvements)
-          : _Liste(mouvements: mouvements);
+      final SuiviDemandes suivi = SuiviDemandes.pourMouvements(ref, mouvements);
+      final Widget historique = AppGabarit.de(context) == Gabarit.desktop
+          ? _Tableau(mouvements: mouvements, suivi: suivi)
+          : _Liste(mouvements: mouvements, suivi: suivi);
+      corps = suivi.illisible
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[const SuiviIllisible(), historique],
+            )
+          : historique;
     }
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textesTheme = Theme.of(context).textTheme;
@@ -446,11 +410,38 @@ Widget _lienRecu(BuildContext context, MouvementProfil m, RecuPaiement recu) =>
       onPress: () => _ouvrirRecu(context, recu),
     );
 
+/// « Voir le paiement » : son remboursement, et de quoi le demander. Un paiement
+/// en confirmation n'est pas paye : rien a ouvrir.
+Widget? _lienPaiement(
+  BuildContext context,
+  MouvementProfil m,
+  SuiviDemandes suivi,
+) =>
+    suivi.disponible &&
+        m.nature == NatureMouvement.recharge &&
+        m.statut == StatutMouvement.enregistre
+    ? LienFleche(
+        key: ClesRemboursement.voirPaiement(m.id),
+        alignerEnDebut: true,
+        libelle: t.remboursement.voirPaiement,
+        libelleSemantique: t.remboursement.voirPaiementSemantique(
+          date: dateEcheance(jourChezMoi(m.date)),
+        ),
+        onPress: () => ouvrirPaiement(
+          context,
+          paiementId: m.id,
+          payeLe: m.date,
+          remboursement: m.remboursement,
+        ),
+      )
+    : null;
+
 /// Telephone : une seule carte a lignes fines (contenus lies, K-55).
 class _Liste extends StatelessWidget {
-  const _Liste({required this.mouvements});
+  const _Liste({required this.mouvements, required this.suivi});
 
   final List<MouvementProfil> mouvements;
+  final SuiviDemandes suivi;
 
   @override
   Widget build(BuildContext context) => KeyedSubtree(
@@ -469,13 +460,18 @@ class _Liste extends StatelessWidget {
                 montant: m.montant,
                 statut: _pastille(m),
               ),
-              if (m.remboursement case final RemboursementPaiement r)
-                PhraseRemboursement(r, key: PhraseRemboursement.cle(m.id)),
+              PhraseRemboursement(
+                m.id,
+                remboursement: m.remboursement,
+                demande: suivi.pour(m.id),
+              ),
               if (_recuMontrable(m) case final RecuPaiement recu)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: _lienRecu(context, m, recu),
                 ),
+              if (_lienPaiement(context, m, suivi) case final Widget lien)
+                Align(alignment: AlignmentDirectional.centerStart, child: lien),
             ],
           ),
       ],
@@ -485,9 +481,10 @@ class _Liste extends StatelessWidget {
 
 /// Bureau : un tableau dans une seule carte, une ligne par mouvement.
 class _Tableau extends StatelessWidget {
-  const _Tableau({required this.mouvements});
+  const _Tableau({required this.mouvements, required this.suivi});
 
   final List<MouvementProfil> mouvements;
+  final SuiviDemandes suivi;
 
   @override
   Widget build(BuildContext context) {
@@ -521,7 +518,16 @@ class _Tableau extends StatelessWidget {
                 t.ficheEleve.mouvements.colonne.statut,
                 style: entete,
               ),
-              recu: Text(t.ficheEleve.mouvements.colonne.recu, style: entete),
+              recu: Text(
+                // Sans aucun recu a montrer, la colonne porte le paiement.
+                suivi.disponible &&
+                        !mouvements.any(
+                          (MouvementProfil m) => _recuMontrable(m) != null,
+                        )
+                    ? t.remboursement.colonne
+                    : t.ficheEleve.mouvements.colonne.recu,
+                style: entete,
+              ),
             ),
           ),
           for (final MouvementProfil m in mouvements)
@@ -552,13 +558,15 @@ class _Tableau extends StatelessWidget {
                       _pastille(m) ??
                       Text(libelleStatut(m.statut), style: cellule),
                 ),
-                recu: switch (_recuMontrable(m)) {
-                  final RecuPaiement recu => Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _lienRecu(context, m, recu),
-                  ),
-                  null => const SizedBox.shrink(),
-                },
+                recu: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (_recuMontrable(m) case final RecuPaiement recu)
+                      _lienRecu(context, m, recu),
+                    ?_lienPaiement(context, m, suivi),
+                  ],
+                ),
               ),
             ),
         ],
@@ -566,21 +574,25 @@ class _Tableau extends StatelessWidget {
     );
   }
 
-  /// La ligne, suivie de la phrase de son remboursement quand il en existe
-  /// un (H1-SUITE R2), sur toute la largeur du tableau.
-  static Widget _avecRemboursement(MouvementProfil m, Widget ligne) =>
-      switch (m.remboursement) {
-        null => ligne,
-        final RemboursementPaiement r => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            ligne,
-            Ecart.vXs,
-            PhraseRemboursement(r, key: PhraseRemboursement.cle(m.id)),
-          ],
+  /// La ligne, suivie de ce qui se dit de son remboursement (H1-SUITE R2), sur
+  /// toute la largeur du tableau.
+  Widget _avecRemboursement(MouvementProfil m, Widget ligne) {
+    final DemandeRemboursement? demande = suivi.pour(m.id);
+    if (m.remboursement == null && demande == null) return ligne;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ligne,
+        Ecart.vXs,
+        PhraseRemboursement(
+          m.id,
+          remboursement: m.remboursement,
+          demande: demande,
         ),
-      };
+      ],
+    );
+  }
 }
 
 /// Une ligne du tableau : cinq colonnes de parts fixes.

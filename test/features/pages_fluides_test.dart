@@ -48,9 +48,6 @@ class _CoranCompte implements ServiceCoran {
   final Map<int, Completer<void>> retenues = <int, Completer<void>>{};
 
   @override
-  Future<String?> editionCourante() async => 'edition-de-test';
-
-  @override
   Future<List<Sourate>?> sourates() async => null;
 
   @override
@@ -73,15 +70,6 @@ class _CoranCompte implements ServiceCoran {
 
   @override
   Future<int?> pageDe(int sourate, int verset) async => null;
-
-  @override
-  Future<PositionLecture?> position(String profilId) async => null;
-
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async => false;
 
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;

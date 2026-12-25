@@ -25,6 +25,8 @@ import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
+import 'package:rewayah_academy/core/tc_coran/port_navigation_coran.dart'
+    show OrigineNavigation;
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
@@ -135,8 +137,9 @@ class CorpusDepuisLayout implements PortCorpusCoran {
 }
 
 class _LecteurALaPage extends ControleurLectureCoran {
-  _LecteurALaPage(this.page, this.mode, this.zoom, this.plage);
+  _LecteurALaPage(this.page, this.mode, this.zoom, this.plage, this.origine);
 
+  final OrigineNavigation origine;
   final int page;
   final ModeRenduCoran mode;
   final double zoom;
@@ -148,22 +151,23 @@ class _LecteurALaPage extends ControleurLectureCoran {
       page: page,
       zoom: zoom,
     ).versMode(mode);
-    return plage == null
-        ? base
-        : EtatLectureCoran(
-            page: base.page,
-            mode: base.mode,
-            zoomLocal: base.zoomLocal,
-            origine: base.origine,
-            plageFocus: plage,
-          );
+    return EtatLectureCoran(
+      page: base.page,
+      mode: base.mode,
+      zoomLocal: base.zoomLocal,
+      origine: origine,
+      plageFocus: plage,
+    );
   }
 }
 
 /// Les surcharges qui posent la mise en page de Medine et un corpus complet,
-/// le lecteur ouvert a la page [page].
+/// le lecteur a la page [page]. [origine] : par defaut, la personne y est venue
+/// d'elle-meme ; `ouverture`, le Coran vient de s'ouvrir la (il propose alors le
+/// debut, et va a la derniere page lue).
 List<Override> surchargesMadina15({
   required int page,
+  OrigineNavigation origine = OrigineNavigation.personnelle,
   bool miseEnPage = true,
   ModeRenduCoran mode = ModeRenduCoran.mushaf,
   double zoom = 1,
@@ -196,7 +200,7 @@ List<Override> surchargesMadina15({
             : Future<bool>.value(policeMushaf),
       ),
     lectureCoranProvider.overrideWith(
-      () => _LecteurALaPage(page, mode, zoom, plageFocus),
+      () => _LecteurALaPage(page, mode, zoom, plageFocus, origine),
     ),
   ];
 }

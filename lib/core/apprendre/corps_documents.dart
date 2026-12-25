@@ -34,6 +34,7 @@ import '../theme/app_gabarit.dart';
 import '../theme/app_metriques.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
 import '../widgets/app_card.dart';
 import '../widgets/bouton_icone.dart';
 import '../widgets/controle_segmente.dart';
@@ -486,7 +487,7 @@ class _Element extends ConsumerWidget {
         surCouverture: enGrille,
         carte: (bool placeDuBouton) => enGrille
             ? _TuileDocument(d, couverture: couverture, ouvrir: ouvrir)
-            : _LigneDocument(
+            : LigneDocument(
                 d,
                 couverture: couverture,
                 ouvrir: ouvrir,
@@ -510,6 +511,7 @@ String _semantiqueDocument(DocumentPlanche d) {
         ? d.titre
         : t.apprendre.bibliotheque.carte.document(titre: d.titre, type: type),
     ?d.description,
+    ?d.lecture,
     ?d.horsLigne?.libelle,
     ?d.raisonIndisponible,
   ].join('. ');
@@ -629,20 +631,28 @@ class _TuileDocument extends StatelessWidget {
   }
 }
 
-/// Une ligne de la liste : la petite couverture, le titre et la description.
-class _LigneDocument extends StatelessWidget {
-  const _LigneDocument(
+/// Une ligne de la liste : la petite couverture, le titre et la description. La
+/// carte « Reprendre » a la meme forme.
+class LigneDocument extends StatelessWidget {
+  /// Cree la ligne de [document].
+  const LigneDocument(
     this.document, {
     required this.couverture,
     required this.ouvrir,
-    required this.placeDuBouton,
+    super.key,
+    this.placeDuBouton = false,
   });
 
   /// Garde, a la fin de la ligne, la place du bouton pose sur la carte.
   final bool placeDuBouton;
 
+  /// Le document.
   final DocumentPlanche document;
+
+  /// Sa petite couverture.
   final Widget couverture;
+
+  /// L'ouvre.
   final Future<void> Function(DocumentPlanche) ouvrir;
 
   /// Une description longue s'arrete la, dans une ligne.
@@ -705,9 +715,9 @@ class _LigneDocument extends StatelessWidget {
   }
 }
 
-/// Ce qui se dit en plus, seulement quand cela sert : le type d'un audio ou
-/// d'une video, la copie gardee sur l'appareil, pourquoi un document ne s'ouvre
-/// pas maintenant.
+/// Ce qui se dit en plus, seulement quand cela sert : ou l'on en est, le type
+/// d'un audio ou d'une video, la copie gardee sur l'appareil, pourquoi un
+/// document ne s'ouvre pas maintenant.
 class _EnPlus extends StatelessWidget {
   const _EnPlus(this.document);
 
@@ -725,6 +735,13 @@ class _EnPlus extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (document.lecture case final String lecture) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            lecture,
+            style: palette.inkAccent.applyTo(AppTypography.tabulaire(petit)),
+          ),
+        ],
         if (type != null) ...<Widget>[
           Ecart.vXs,
           Row(

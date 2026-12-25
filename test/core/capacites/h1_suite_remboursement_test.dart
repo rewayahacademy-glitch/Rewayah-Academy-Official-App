@@ -9,7 +9,7 @@ import 'package:rewayah_academy/core/capacites/rpc_finance_supabase.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/features/foyer/fiche/mouvements_page.dart'
+import 'package:rewayah_academy/features/foyer/remboursement_paiement.dart'
     show phraseRemboursement;
 
 Map<String, Object?> _m(int mineur) => <String, Object?>{

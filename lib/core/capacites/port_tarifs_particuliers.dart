@@ -81,6 +81,9 @@ enum MotifRefusTarif {
 
   /// Le prix mensuel n'est pas inferieur au prix normal de l'eleve.
   montantTropHaut,
+
+  /// Le mois couterait moins que ce qu'une carte peut payer.
+  montantTropBas,
 }
 
 /// Le refus du serveur.

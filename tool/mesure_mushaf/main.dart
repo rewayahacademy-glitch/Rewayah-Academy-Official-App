@@ -38,16 +38,10 @@ class _NavigationMemoire implements PortNavigationCoran {
   };
 
   @override
-  Future<PositionLecture?> dernierePositionPersonnelle() async => null;
-
-  @override
-  Future<bool> memoriserPositionPersonnelle(
-    PositionLecture position, {
-    required OrigineNavigation origine,
-  }) async {
-    _noterPage(position.page.toJS);
-    return true;
-  }
+  LectureCoran ouvrir({
+    void Function(PositionLecture place)? asseoir,
+    void Function(PositionLecture place)? proposer,
+  }) => _LectureMemoire();
 
   @override
   Future<PositionLecture?> positionDeGroupe(String sessionId) async => null;
@@ -55,6 +49,33 @@ class _NavigationMemoire implements PortNavigationCoran {
   @override
   Future<List<ResultatRechercheCoran>> rechercheRapide(String requete) async =>
       const <ResultatRechercheCoran>[];
+}
+
+/// Rien de commence ; chaque page gardee est notee.
+class _LectureMemoire implements LectureCoran {
+  @override
+  Future<PositionLecture?> get place async => null;
+
+  @override
+  void tourner() {}
+
+  @override
+  bool garder(PageArretee page) {
+    if (page.origine != OrigineNavigation.personnelle) return false;
+    _noterPage(page.position.page.toJS);
+    return true;
+  }
+
+  @override
+  void envoyer() {}
+
+  @override
+  void rouvrir() {}
+
+  @override
+  void fermer([PageArretee? derniere]) {
+    if (derniere != null) garder(derniere);
+  }
 }
 
 void main() {

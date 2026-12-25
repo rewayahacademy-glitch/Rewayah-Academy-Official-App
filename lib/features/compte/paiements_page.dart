@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/capacites/port_demandes_remboursement.dart'
+    show DemandeRemboursement;
 import '../../core/capacites/port_paiements_foyer.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
-import '../../core/finance/mouvements_profil.dart' show RemboursementPaiement;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/retour_bureau.dart';
@@ -19,9 +20,8 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
-import '../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
-import '../foyer/fiche/mouvements_page.dart' show phraseRemboursement;
 import '../foyer/finances_foyer.dart' show financesFoyerProvider, rechargePosee;
+import '../foyer/remboursement_paiement.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
 
@@ -82,6 +82,7 @@ class PaiementsComptePage extends ConsumerWidget {
       paiementsFoyerProvider,
     );
     final Object? erreur = paiements.hasError ? paiements.error : null;
+    final SuiviDemandes suivi = SuiviDemandes.de(ref);
 
     final Widget historique = erreur is CapaciteIndisponible
         ? EtatSysteme(
@@ -108,24 +109,35 @@ class PaiementsComptePage extends ConsumerWidget {
               titre: t.compte.tuteur.pagePaiements.aucunTitre,
               phrase: t.compte.tuteur.pagePaiements.aucunePhrase,
             ),
-            construire: (List<PaiementFoyer> liste) => GroupeReglages(
-              lignes: <LigneRubrique>[
-                for (final PaiementFoyer p in liste)
-                  // Le montant rendu par le serveur, formate sans aucun calcul
-                  // ; le statut en mots ; le jour au fuseau du profil. La ligne
-                  // s'ouvre sur le recu quand le serveur en a un.
-                  LigneRubrique(
-                    cle: ValueKey<String>('paiement-${p.id}'),
-                    icone: AppIcons.paiements,
-                    libelle: t.compte.tuteur.pagePaiements.paiementDu(
-                      date: dateLongue(jourChezMoi(p.date)),
+            construire: (List<PaiementFoyer> liste) {
+              final Widget lignes = GroupeReglages(
+                lignes: <LigneRubrique>[
+                  for (final PaiementFoyer p in liste)
+                    // Le montant rendu par le serveur, formate sans aucun
+                    // calcul ; le statut en mots ; le jour au fuseau du profil.
+                    // La ligne s'ouvre sur le recu quand le serveur en a un, et
+                    // sur le remboursement quand la personne paie.
+                    LigneRubrique(
+                      cle: ValueKey<String>('paiement-${p.id}'),
+                      icone: AppIcons.paiements,
+                      libelle: t.compte.tuteur.pagePaiements.paiementDu(
+                        date: dateLongue(jourChezMoi(p.date)),
+                      ),
+                      valeur: formaterMontant(
+                        Montant(p.montantMineur, p.devise),
+                      ),
+                      legende: legendePaiement(p, demande: suivi.pour(p.id)),
+                      onPress: ouvertureDuPaiement(context, ref, p, suivi),
                     ),
-                    valeur: formaterMontant(Montant(p.montantMineur, p.devise)),
-                    legende: legendePaiement(p),
-                    onPress: ouvertureDuRecu(context, ref, p),
-                  ),
-              ],
-            ),
+                ],
+              );
+              return suivi.illisible
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[const SuiviIllisible(), lignes],
+                    )
+                  : lignes;
+            },
           );
 
     return PageShell(
@@ -176,15 +188,21 @@ String? libelleStatutPaiement(String statut) => switch (statut) {
 
 /// La legende d'un paiement : son statut, et « Justificatif disponible »
 /// seulement si le serveur le dit ; puis, a la ligne, ou en est son
-/// remboursement quand il en existe un (H1-SUITE R2, la meme phrase que les
-/// mouvements) ; `null` quand il n'y a rien a dire.
-String? legendePaiement(PaiementFoyer p) {
+/// remboursement et sa demande quand il en existe (H1-SUITE R2, les memes
+/// phrases que les mouvements) ; `null` quand il n'y a rien a dire.
+String? legendePaiement(PaiementFoyer p, {DemandeRemboursement? demande}) {
   final List<String> morceaux = <String>[
     ?libelleStatutPaiement(p.statutServeur),
     if (p.justificatifDisponible) t.compte.tuteur.pagePaiements.justificatif,
   ];
-  final String? etat = morceaux.isEmpty ? null : morceaux.join(' · ');
-  final RemboursementPaiement? r = p.remboursement;
-  if (r == null) return etat;
-  return <String>[?etat, phraseRemboursement(r)].join('\n');
+  final List<String> lignes = <String>[
+    if (morceaux.isNotEmpty) morceaux.join(' · '),
+    for (final PhraseDeSuivi phrase in phrasesDeSuivi(
+      p.id,
+      remboursement: p.remboursement,
+      demande: demande,
+    ))
+      phrase.texte,
+  ];
+  return lignes.isEmpty ? null : lignes.join('\n');
 }

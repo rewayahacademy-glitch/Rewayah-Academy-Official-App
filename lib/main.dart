@@ -96,6 +96,7 @@ import 'core/capacites/capacite_indisponible.dart';
 import 'core/capacites/classes_foyer_supabase.dart';
 import 'core/capacites/coordonnees_versement_supabase.dart';
 import 'core/capacites/courriels_supabase.dart';
+import 'core/capacites/demandes_remboursement_supabase.dart';
 import 'core/capacites/dette_famille_supabase.dart';
 import 'core/capacites/enseignants_classe_supabase.dart';
 import 'core/capacites/examens_paie_supabase.dart';
@@ -115,6 +116,7 @@ import 'core/capacites/port_avis.dart';
 import 'core/capacites/port_classes_foyer.dart';
 import 'core/capacites/port_coordonnees_versement.dart';
 import 'core/capacites/port_courriels.dart';
+import 'core/capacites/port_demandes_remboursement.dart';
 import 'core/capacites/port_dette_famille.dart';
 import 'core/capacites/port_enseignants_classe.dart';
 import 'core/capacites/port_examens_paie.dart';
@@ -285,6 +287,7 @@ import 'core/tc_bibliotheque/catalogue_supabase.dart';
 import 'core/tc_bibliotheque/donnees_catalogue.dart';
 import 'core/tc_bibliotheque/etapes_programme.dart';
 import 'core/tc_bibliotheque/etapes_programme_supabase.dart';
+import 'core/tc_bibliotheque/ma_lecture.dart';
 import 'core/tc_bibliotheque/versions_supabase.dart';
 import 'core/tc_bibliotheque/vignettes_ressource.dart';
 import 'core/tc_bibliotheque/vignettes_supabase.dart';
@@ -457,6 +460,11 @@ List<Override> _surchargesArgentDesFamilles() => <Override>[
   // par le serveur.
   portRemboursementsDirectionProvider.overrideWithValue(
     RemboursementsDirectionSupabase(Supabase.instance.client),
+  ),
+  // Demander le remboursement d'un paiement, et suivre sa demande (migration
+  // 20261226390400).
+  portDemandesRemboursementProvider.overrideWithValue(
+    DemandesRemboursementSupabase(Supabase.instance.client),
   ),
   // Validations de la direction : un paiement saisi par la comptabilite est
   // credite apres validation.
@@ -686,6 +694,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Les signets du Moushaf suivent la personne sur tous ses appareils.
   portSignetsProvider.overrideWithValue(
     SignetsSupabase(Supabase.instance.client),
+  ),
+  // La place lue et l'affichage aussi (`ma_lecture`, 20261226400100).
+  portMaLectureProvider.overrideWithValue(
+    MaLectureSupabase(Supabase.instance.client),
   ),
   // L'enseignant envoie sa photo publique, qui remplace l'envoi non branche de
   // photo_publique.dart.

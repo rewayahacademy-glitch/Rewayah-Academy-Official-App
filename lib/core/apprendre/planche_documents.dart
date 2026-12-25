@@ -47,7 +47,12 @@ class PlancheDocuments extends ConsumerStatefulWidget {
     this.surOuvrir,
     this.rubriqueClasse,
     this.rayons = const <RayonBibliotheque>[],
+    this.tete,
   });
+
+  /// Ce qui se pose avant les documents (« Reprendre »), avec le geste qui en
+  /// ouvre un.
+  final Widget Function(Future<void> Function(DocumentPlanche) ouvrir)? tete;
 
   /// Les rayons du serveur, avec leurs intitules (`PortCatalogue.rayons()`).
   /// Vide : la planche garde ses intitules ecrits.
@@ -139,6 +144,7 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          ?widget.tete?.call(_ouvrir),
           if (!rienDuTout)
             CommandesDocuments(
               presents: presents,
@@ -275,7 +281,11 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
         if (version != null && !ref.read(aSonLecteurProvider)(document.id)) {
           if (_enOuverture != null) return;
           setState(() => _enOuverture = document.id);
-          final bool ouvert = await ouvrirVersion(ref, version);
+          final bool ouvert = await ouvrirVersion(
+            ref,
+            version,
+            ressource: document.id,
+          );
           if (!mounted) return;
           setState(() => _enOuverture = null);
           if (ouvert) return;

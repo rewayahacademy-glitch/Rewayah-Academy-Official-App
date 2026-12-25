@@ -237,6 +237,8 @@ MouvementProfil mouvementProfilJson(Object? brut) {
     // H1-SUITE R2 : la cle n'existe que sur un paiement rembourse ; sans
     // elle, la ligne se decode exactement comme avant.
     remboursement: remboursementJson(j['remboursement']),
+    // La cle n'existe que sur ce que l'academie offre.
+    geste: j['geste'] == true,
   );
 }
 

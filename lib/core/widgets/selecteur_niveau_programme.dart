@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../admin/service_programme.dart';
+import '../suivi/texte_programme.dart';
 import '../theme/app_spacing.dart';
 import 'filter_pill.dart';
 
@@ -41,7 +42,10 @@ class SelecteurNiveauProgramme extends StatelessWidget {
       children: <Widget>[
         for (final MapEntry<String, List<NiveauProgramme>> entree
             in parCycle.entries) ...<Widget>[
-          Text(entree.key, style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            texteProgramme(entree.key),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           Ecart.vSm,
           // Choix de formulaire, pas un filtre : le niveau a retenir.
           Wrap(
@@ -50,7 +54,7 @@ class SelecteurNiveauProgramme extends StatelessWidget {
             children: <Widget>[
               for (final NiveauProgramme n in entree.value)
                 FilterPill(
-                  libelle: n.nomHumain,
+                  libelle: texteProgramme(n.nomHumain),
                   retenue: n.id == selectionne,
                   onPress: () => onSelectionner(n.id),
                 ),

@@ -30,7 +30,6 @@ import 'outil_capture.dart';
 
 final ServiceCoran _service = ServiceCoranLivres(
   corpus: CorpusTanzil(chargeur: ChargeurLivres(depot: DepotLivresMemoire())),
-  client: () => throw StateError('aucune requete en base'),
 );
 final PortCorpusCoran _corpus = CorpusDepuisServiceCoran(_service);
 

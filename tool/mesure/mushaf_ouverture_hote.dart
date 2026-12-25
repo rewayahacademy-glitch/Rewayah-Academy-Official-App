@@ -46,13 +46,10 @@ class _SansPosition implements PortNavigationCoran {
   Future<int?> pageDe(CibleCoran cible) async => null;
 
   @override
-  Future<PositionLecture?> dernierePositionPersonnelle() async => null;
-
-  @override
-  Future<bool> memoriserPositionPersonnelle(
-    PositionLecture position, {
-    required OrigineNavigation origine,
-  }) async => false;
+  LectureCoran ouvrir({
+    void Function(PositionLecture place)? asseoir,
+    void Function(PositionLecture place)? proposer,
+  }) => _LectureVide();
 
   @override
   Future<PositionLecture?> positionDeGroupe(String sessionId) async => null;
@@ -60,6 +57,27 @@ class _SansPosition implements PortNavigationCoran {
   @override
   Future<List<ResultatRechercheCoran>> rechercheRapide(String r) async =>
       const <ResultatRechercheCoran>[];
+}
+
+/// Rien de commence, et rien ne se garde.
+class _LectureVide implements LectureCoran {
+  @override
+  Future<PositionLecture?> get place async => null;
+
+  @override
+  void tourner() {}
+
+  @override
+  bool garder(PageArretee page) => false;
+
+  @override
+  void envoyer() {}
+
+  @override
+  void rouvrir() {}
+
+  @override
+  void fermer([PageArretee? derniere]) {}
 }
 
 /// Le service du Coran de la mesure : celui de l'application.
