@@ -27,8 +27,9 @@ arret() { echo "::error::$1"; exit 1; }
 etat() {
   mkdir -p "$ETAT"
   local etiquette
-  etiquette=$(gh release list --limit 100 --json tagName,createdAt \
-    --jq '[.[]|select(.tagName|startswith("android-"))]|sort_by(.createdAt)|last|.tagName // ""')
+  # Le plus grand numero, pas la date : GitHub donne celle du commit.
+  etiquette=$(gh release list --limit 100 --json tagName \
+    --jq '[.[].tagName|select(startswith("android-"))]|sort_by(split("-")|last|tonumber)|last // ""')
   if [ -n "$etiquette" ]; then
     gh release download "$etiquette" --dir "$ETAT" --clobber \
       --pattern shorebird.yaml --pattern version.txt --pattern dernier-envoi.txt
@@ -41,8 +42,9 @@ etat() {
     sortie faire rien; return
   fi
   local dernier
-  dernier=$(tr -d '[:space:]' < "$ETAT/dernier-envoi.txt")
-  if git diff --quiet "$dernier" HEAD -- lib assets android pubspec.yaml pubspec.lock; then
+  # Repere absent (un depot interrompu) : on envoie, plutot que de s'arreter.
+  dernier=$(cat "$ETAT/dernier-envoi.txt" 2>/dev/null | tr -d '[:space:]' || true)
+  if [ -n "$dernier" ] && git diff --quiet "$dernier" HEAD -- lib assets android pubspec.yaml pubspec.lock; then
     resume "Rien de nouveau dans l'application depuis le dernier envoi."
     sortie faire rien
   else
@@ -58,6 +60,9 @@ verifier_secrets() {
   if [ -n "$manquants" ]; then arret "Secrets GitHub absents :$manquants (voir docs/current/MAGASINS/ANDROID-MISE-A-JOUR.md)"; fi
 }
 
+# Le jeton n'est donne qu'a Shorebird, pas aux autres outils de construction.
+avec_jeton() { SHOREBIRD_TOKEN="$SHOREBIRD_TOKEN" "$@"; }
+
 poser_signature() {
   trap 'rm -f "$ETAT/rewayah.jks" "$ETAT/key.properties"' EXIT
   (
@@ -70,6 +75,10 @@ poser_signature() {
       echo "keyPassword=$ANDROID_SIGNATURE_MOT_DE_PASSE"
     } > "$ETAT/key.properties"
   )
+  # Verifiee avant tout envoi : une version envoyee ne se reprend pas.
+  MOT="$ANDROID_SIGNATURE_MOT_DE_PASSE" keytool -list -keystore "$ETAT/rewayah.jks" \
+    -storepass:env MOT -alias rewayah > /dev/null 2>&1 \
+    || arret "La signature ou son mot de passe est faux : rien n'est construit."
   export REWAYAH_CLE_ANDROID="$ETAT/key.properties"
 }
 
@@ -83,7 +92,9 @@ poser_identite() {
   elif [ -f "$ETAT/etiquette.txt" ]; then
     arret "Un fichier Android existe deja, mais son identite est introuvable : rien n'est construit."
   else
-    shorebird init --display-name "Rewayah Academy"
+    # `shorebird init` lance android/gradlew, qui n'est pas dans le depot.
+    flutter build apk --config-only
+    avec_jeton shorebird init --display-name "Rewayah Academy"
   fi
   # `shorebird init` declare deja la ressource ; sinon, on l'ajoute dans la
   # copie de travail de la machine GitHub (rien n'est ecrit dans le depot).
@@ -114,7 +125,7 @@ nouveau_fichier() {
   nom=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
   numero=$((10000 + GITHUB_RUN_NUMBER))
   version="$nom+$numero"
-  shorebird release android --artifact=apk --flutter-version="$FLUTTER_VERSION" \
+  avec_jeton shorebird release android --artifact=apk --flutter-version="$FLUTTER_VERSION" \
     --target-platform=android-arm,android-arm64 \
     --build-name="$nom" --build-number="$numero" "${REGLAGES[@]}"
 
@@ -140,7 +151,7 @@ nouveau_fichier() {
 mise_a_jour() {
   local version
   version=$(tr -d '[:space:]' < "$ETAT/version.txt")
-  if ! shorebird patch android --release-version="$version" --track=stable "${REGLAGES[@]}"; then
+  if ! avec_jeton shorebird patch android --release-version="$version" --track=stable "${REGLAGES[@]}"; then
     arret "Mise a jour non envoyee. Si le message ci-dessus parle d'images, de sons ou de code Android, il faut un nouveau fichier : relancer avec « $NOUVEAU_FICHIER »."
   fi
   git rev-parse HEAD > "$ETAT/dernier-envoi.txt"
@@ -150,10 +161,11 @@ mise_a_jour() {
 
 construire() {
   verifier_secrets
+  export -n SHOREBIRD_TOKEN ANDROID_SIGNATURE_BASE64 ANDROID_SIGNATURE_MOT_DE_PASSE
   if [ -n "${JAVA_HOME_17_X64:-}" ]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
   poser_signature
-  poser_identite
   flutter pub get
+  poser_identite
   dart run slang
   dart run build_runner build --delete-conflicting-outputs
   case "${FAIRE:?}" in
