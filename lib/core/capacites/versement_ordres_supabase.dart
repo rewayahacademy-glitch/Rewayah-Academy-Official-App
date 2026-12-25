@@ -1,5 +1,5 @@
-// Adaptateur des versements un par un (migrations 20261226390500 à
-// 20261226390610).
+// Adaptateur des versements un par un (migrations 20261226390520 à
+// 20261226390630).
 //
 // **Aucun calcul, aucun controle** : montants, plafonds et etats sont ceux du
 // serveur. Une erreur SQL veut dire que rien n'a change : elle devient

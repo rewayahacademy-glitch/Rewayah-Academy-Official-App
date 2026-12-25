@@ -1,4 +1,4 @@
--- VERSEMENTS AUX ENSEIGNANTS, LOT 2 (24/12/2026, migrations versements_gestes, 20261226390600 à 390610).
+-- VERSEMENTS AUX ENSEIGNANTS, LOT 2 (24/12/2026, migrations versements_gestes, 20261226390620 à 390630).
 -- Une personne fait le virement elle-même, sur le site du prestataire ; l'application le note une seule fois.
 --
 -- Partie A, une transaction annulée à la fin :

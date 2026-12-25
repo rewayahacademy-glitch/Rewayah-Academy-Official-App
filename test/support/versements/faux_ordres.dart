@@ -578,15 +578,16 @@ class FauxValidations implements PortValidationsFinance {
 }
 
 /// Les cles de refus que levent les deux migrations des versements, relues dans
-/// le SQL de leurs six morceaux.
+/// le SQL de leurs sept morceaux.
 Set<String> clesRefusDuServeur() => <String>{
   for (final String nom in const <String>[
-    '20261226390500_versements_ordres_01.sql',
-    '20261226390505_versements_ordres_02.sql',
-    '20261226390510_versements_ordres_03.sql',
-    '20261226390600_versements_gestes_01.sql',
-    '20261226390605_versements_gestes_02.sql',
-    '20261226390610_versements_gestes_03.sql',
+    '20261226390520_versements_ordres_01.sql',
+    '20261226390525_versements_ordres_02.sql',
+    '20261226390530_versements_ordres_03.sql',
+    '20261226390535_versements_ordres_04.sql',
+    '20261226390620_versements_gestes_01.sql',
+    '20261226390625_versements_gestes_02.sql',
+    '20261226390630_versements_gestes_03.sql',
   ])
     for (final RegExpMatch m in RegExp(
       "RAISE EXCEPTION '(versement_[a-z_]+)'",

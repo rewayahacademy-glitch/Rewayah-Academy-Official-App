@@ -1,4 +1,4 @@
--- VERSEMENTS AUX ENSEIGNANTS, LOT 1 (24/12/2026, migrations versements_ordres, 20261226390500 à 390510).
+-- VERSEMENTS AUX ENSEIGNANTS, LOT 1 (24/12/2026, migrations versements_ordres, 20261226390520 à 390535).
 -- Un ordre de versement se prépare, se valide, se refuse, s'annule et se lit, quelle que soit la voie. Rien n'envoie
 -- d'argent.
 --

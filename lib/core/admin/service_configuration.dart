@@ -260,7 +260,7 @@ const List<String> clesRegles = <String>[
 ];
 
 /// Les prestataires par lesquels un versement peut se preparer, chacun son
-/// interrupteur, eteint au depart (migration 20261226390500). Le fichier Wise du
+/// interrupteur, eteint au depart (migration 20261226390520). Le fichier Wise du
 /// mois n'en depend pas.
 const List<String> clesVersementsActifs = <String>[
   'versement.wise_actif',

@@ -1,4 +1,4 @@
-DO $m$ DECLARE t text := $charge$-- VERSEMENTS AUX ENSEIGNANTS, LOT 2 : les gestes (24/12/2026). Suite de versements_ordres (20261226390500 à 390510).
+DO $m$ DECLARE t text := $charge$-- VERSEMENTS AUX ENSEIGNANTS, LOT 2 : les gestes (24/12/2026). Suite de versements_ordres (20261226390520 à 390535).
 --
 -- Une personne fait le virement elle-même, sur le site du prestataire ; l'application le note une seule fois, et sait
 -- dire qu'il est revenu. RIEN N'ENVOIE D'ARGENT : aucune voie allumée, aucun plafond posé, aucun appel à l'extérieur.
@@ -12,8 +12,8 @@ DO $m$ DECLARE t text := $charge$-- VERSEMENTS AUX ENSEIGNANTS, LOT 2 : les gest
 -- regardent d'abord les ordres et ce qui reste dû.
 -- Aucune ligne existante modifiée ni retirée, aucune contrainte réécrite, paie calculée et export Wise inchangés.
 -- S'arrête, sans rien installer, si une fonction reprise n'est pas celle qui a été lue (son code, sans les commentaires).
--- S'installe en morceaux : tout ce que la suite retouche se vérifie dès le premier, et chaque fonction naît avec ses
--- droits.
+-- S'installe en trois morceaux : tout ce que la suite retouche se vérifie dès le premier, chaque fonction naît avec ses
+-- droits, et les gestes du virement arrivent en dernier : ils appellent ce que le deuxième morceau déplace.
 
 DO $preflight$
 DECLARE
@@ -21,10 +21,10 @@ DECLARE
   v_def text;
   v_md5 text;
 BEGIN
-  IF pg_catalog.to_regclass('public.versement_ordres') IS NULL THEN
-    RAISE EXCEPTION 'versements : installer d''abord versements_ordres (20261226390500 a 390510)';
+  IF pg_catalog.to_regprocedure('public.versement_ordre_preparer(uuid,date,text,uuid,text)') IS NULL THEN
+    RAISE EXCEPTION 'versements : installer d''abord versements_ordres (20261226390520 a 390535), rien n''est installe';
   END IF;
-  IF pg_catalog.to_regprocedure('public.versement_ordre_commencer(uuid,boolean)') IS NOT NULL THEN
+  IF pg_catalog.to_regprocedure('private.versement_mois_clos(date)') IS NOT NULL THEN
     RAISE EXCEPTION 'versements : deja installe';
   END IF;
   FOR r IN SELECT * FROM (VALUES
@@ -51,9 +51,7 @@ BEGIN
 END;
 $preflight$;
 
--- ------------------------------------------------------------------
--- 1. Où part l'argent : le compte vérifié chez le prestataire s'il existe, sinon le compte bancaire de l'enseignant
--- ------------------------------------------------------------------
+-- === 1. Où part l'argent : le compte vérifié chez le prestataire s'il existe, sinon le compte bancaire de l'enseignant ===
 -- Une personne qui paie depuis le site de Verto, Payoneer ou Stripe vire sur le même compte que Wise : celui que
 -- l'enseignant a donné et que la direction a validé. PawaPay paie un téléphone, que l'application ne demande pas encore.
 CREATE OR REPLACE FUNCTION private.versement_destination(o public.versement_ordres) RETURNS public.versement_ordres
@@ -90,9 +88,7 @@ BEGIN
 END;
 $function$;
 
--- ------------------------------------------------------------------
--- 2. Les contrôles : ceux du lot 1, lisibles aussi pour tout un mois
--- ------------------------------------------------------------------
+-- === 2. Les contrôles : ceux du lot 1, lisibles aussi pour tout un mois ===
 CREATE FUNCTION private.versement_mois_clos(p_mois date) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $function$
@@ -227,51 +223,4 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION private.versement_ordre_pret(public.versement_ordres, text[])
   FROM PUBLIC, anon, authenticated, service_role;
-
--- ------------------------------------------------------------------
--- 3. L'ordre dit tout : qui, quoi, depuis quand, sur quel compte (numéro masqué)
--- ------------------------------------------------------------------
-CREATE INDEX versement_journal_ordre ON public.versement_journal (ordre_id, le) WHERE ordre_id IS NOT NULL;
-
-CREATE OR REPLACE FUNCTION private.versement_ordre_json(p_id uuid) RETURNS jsonb
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
-AS $function$
-  SELECT pg_catalog.jsonb_build_object(
-    'id', o.id, 'enseignantId', o.enseignant_id, 'nom', private.h1s_nom(o.enseignant_id), 'matricule', p.immutable_id,
-    'mois', pg_catalog.to_char(o.mois, 'YYYY-MM-DD'), 'voie', o.voie,
-    'montant', private.bf1_montant(o.montant_minor, o.devise), 'etat', o.etat, 'enCours', o.en_cours,
-    'compte', pg_catalog.jsonb_build_object('titulaire', c.titulaire, 'lienTitulaire', c.lien_titulaire,
-      'numeroMasque', coalesce(private.versement_masque(coalesce(c.numero_compte, c.iban)), '••••' || b.quatre_derniers),
-      'pays', coalesce(c.adresse_pays, b.pays)),
-    'motifAutreVoie', o.motif_autre_voie, 'fichierWiseLe', private.versement_fichier_wise_le(o.enseignant_id, o.mois),
-    'validationId', o.validation_id, 'preparePar', private.h1s_nom(o.prepare_par), 'prepareLe', o.prepare_le,
-    'decidePar', private.h1s_nom(v.decideur), 'decideLe', CASE WHEN v.decideur IS NOT NULL THEN v.decide_le END,
-    'motifRefus', CASE WHEN v.etat = 'refusee' THEN v.motif END,
-    'annulePar', private.h1s_nom(o.annule_par), 'annuleLe', o.annule_le, 'motifAnnulation', o.annule_motif,
-    'commencePar', private.h1s_nom(d.auteur), 'commenceLe', d.le, 'commenceParMoi', coalesce(d.auteur = auth.uid(), false),
-    'verseLe', n.verse_le, 'reference', n.reference, 'notePar', private.h1s_nom(n.saisi_par), 'noteLe', n.saisi_le,
-    'retourPar', private.h1s_nom(n.annule_par), 'retourLe', n.annule_le, 'motifRetour', n.annule_motif,
-    -- Un premier virement du même mois est revenu, ou a été commencé puis annulé : la seconde personne le lit avant de
-    -- valider le nouveau.
-    'precedent', (
-      SELECT pg_catalog.jsonb_build_object('etat', x.etat, 'voie', x.voie,
-               'montant', private.bf1_montant(x.montant_minor, x.devise),
-               'par', private.h1s_nom(coalesce(r.annule_par, x.annule_par)), 'le', coalesce(r.annule_le, x.annule_le),
-               'motif', coalesce(r.annule_motif, x.annule_motif))
-        FROM public.versement_ordres x LEFT JOIN public.versements_paie r ON r.id = x.versement_id
-       WHERE x.enseignant_id = o.enseignant_id AND x.mois = o.mois AND x.id <> o.id
-         AND coalesce(r.annule_le, x.annule_le) <= o.prepare_le
-         AND (x.etat = 'retourne' OR x.etat = 'annule' AND EXISTS (
-               SELECT 1 FROM public.versement_journal j WHERE j.ordre_id = x.id AND j.etat_ordre = 'a_confirmer'))
-       ORDER BY coalesce(r.annule_le, x.annule_le) DESC LIMIT 1))
-    FROM public.versement_ordres o
-    JOIN public.finance_validations v ON v.id = o.validation_id
-    JOIN public.profiles p ON p.id = o.enseignant_id
-    LEFT JOIN public.versement_coordonnees c ON c.id = o.coordonnees_id
-    LEFT JOIN public.versement_beneficiaires b ON b.id = o.beneficiaire_id
-    LEFT JOIN public.versements_paie n ON n.id = o.versement_id
-    LEFT JOIN LATERAL (SELECT j.auteur, j.le FROM public.versement_journal j
-                        WHERE j.ordre_id = o.id AND j.etat_ordre = 'a_confirmer' ORDER BY j.le DESC LIMIT 1) d ON true
-   WHERE o.id = p_id;
-$function$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '6bd0d9cc3a2bb047fcd8047004743823' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'e19346d687d61dff7208db481d36b922' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;

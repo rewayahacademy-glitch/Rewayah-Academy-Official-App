@@ -1,130 +1,4 @@
-DO $m$ DECLARE t text := $charge$
--- Aucun montant reçu : il est calculé ici. p_motif_autre_voie n'est exigé que si le mois est déjà dans un fichier Wise.
-CREATE FUNCTION public.versement_ordre_preparer(p_enseignant uuid, p_mois date, p_voie text, p_cle uuid,
-                                                p_motif_autre_voie text DEFAULT NULL) RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
-AS $function$
-DECLARE
-  o public.versement_ordres;
-  v_deja public.versement_ordres;
-BEGIN
-  IF NOT coalesce(private.versement_direction() AND public.app_aal() = 'aal2', false) THEN
-    RAISE EXCEPTION 'reserve a la direction et a la comptabilite, en double verification' USING ERRCODE = '42501';
-  END IF;
-  IF p_enseignant IS NULL OR p_mois IS NULL OR p_cle IS NULL THEN
-    RAISE EXCEPTION 'enseignant, mois et cle attendus' USING ERRCODE = '22023';
-  END IF;
-  IF NOT coalesce(p_voie = ANY (private.versement_voies()), false) THEN
-    RAISE EXCEPTION 'versement_voie_inconnue' USING ERRCODE = '22023',
-      HINT = 'Cette voie de versement n''existe pas.';
-  END IF;
-  o.enseignant_id := p_enseignant;
-  o.mois := pg_catalog.date_trunc('month', p_mois)::date;
-  o.voie := p_voie;
-  o.motif_autre_voie := nullif(pg_catalog.btrim(p_motif_autre_voie), '');
-  IF pg_catalog.length(o.motif_autre_voie) NOT BETWEEN 3 AND 500 THEN
-    RAISE EXCEPTION 'versement_motif_invalide' USING ERRCODE = '22023', HINT = 'Un motif de 3 à 500 caractères.';
-  END IF;
-  PERFORM private.versement_verrou();
-  -- La même clé rend le même ordre, sans rien écrire.
-  SELECT * INTO v_deja FROM public.versement_ordres x WHERE x.cle = p_cle;
-  IF v_deja.id IS NOT NULL THEN
-    IF (v_deja.enseignant_id, v_deja.mois, v_deja.voie) IS DISTINCT FROM (o.enseignant_id, o.mois, o.voie) THEN
-      RAISE EXCEPTION 'versement_cle_deja_utilisee' USING ERRCODE = '22023',
-        HINT = 'Cette demande a déjà servi pour un autre versement.';
-    END IF;
-    RETURN private.versement_ordre_json(v_deja.id);
-  END IF;
-  o := private.versement_ordre_controler(o);
-  INSERT INTO public.finance_validations (nature, objet_id, demandeur, montant_mineur, devise, raison, reference)
-  VALUES ('versement', o.enseignant_id, auth.uid(), o.montant_minor, o.devise, 'validation_requise',
-          'Rewayah paie ' || pg_catalog.to_char(o.mois, 'YYYY-MM') || ' (' || o.voie || ')')
-  RETURNING id INTO o.validation_id;
-  INSERT INTO public.versement_ordres (enseignant_id, mois, voie, montant_minor, devise, cle, beneficiaire_id,
-                                       coordonnees_id, validation_id, motif_autre_voie, prepare_par)
-  VALUES (o.enseignant_id, o.mois, o.voie, o.montant_minor, o.devise, p_cle, o.beneficiaire_id,
-          o.coordonnees_id, o.validation_id, o.motif_autre_voie, auth.uid())
-  RETURNING id INTO o.id;
-  RETURN private.versement_ordre_json(o.id);
-END;
-$function$;
-REVOKE ALL ON FUNCTION public.versement_ordre_preparer(uuid, date, text, uuid, text)
-  FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.versement_ordre_preparer(uuid, date, text, uuid, text) TO authenticated;
-
--- Appelée par finance_validation_decider, dans la même transaction, une fois la décision écrite : si l'ordre ne peut pas
--- suivre, la décision n'a pas lieu.
-CREATE FUNCTION private.versement_ordre_decider(p_validation uuid, p_decision text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
-AS $function$
-DECLARE
-  o public.versement_ordres;
-  a public.versement_ordres;
-BEGIN
-  PERFORM private.versement_verrou();
-  SELECT * INTO o FROM public.versement_ordres x WHERE x.validation_id = p_validation FOR UPDATE;
-  IF o.id IS NULL THEN
-    RAISE EXCEPTION 'ordre de versement introuvable' USING ERRCODE = 'P0002';
-  END IF;
-  IF p_decision = 'refuser' THEN
-    UPDATE public.versement_ordres SET etat = 'refuse' WHERE id = o.id;
-    RETURN;
-  END IF;
-  IF NOT coalesce(public.app_aal() = 'aal2', false) THEN
-    RAISE EXCEPTION 'validation reservee a une session en double verification' USING ERRCODE = '42501';
-  END IF;
-  a := private.versement_ordre_controler(o);
-  IF NOT coalesce(o.montant_minor <= a.montant_minor, false) THEN
-    RAISE EXCEPTION 'versement_montant_change' USING ERRCODE = '22023',
-      HINT = 'Il reste moins à verser qu''au moment de la préparation : annuler cet ordre et en préparer un autre.';
-  END IF;
-  UPDATE public.versement_ordres SET etat = 'valide' WHERE id = o.id;
-END;
-$function$;
-REVOKE ALL ON FUNCTION private.versement_ordre_decider(uuid, text) FROM PUBLIC, anon, authenticated, service_role;
-
--- L'arrêt : possible voie éteinte et sans seconde étape. Verrous dans le même ordre que la décision, pour que valider et
--- annuler en même temps ne se bloquent jamais l'un l'autre.
-CREATE FUNCTION public.versement_ordre_annuler(p_ordre uuid, p_motif text) RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
-AS $function$
-DECLARE
-  o public.versement_ordres;
-  v_motif text := nullif(pg_catalog.btrim(p_motif), '');
-BEGIN
-  IF NOT private.versement_direction() THEN
-    RAISE EXCEPTION 'reserve a la direction et a la comptabilite' USING ERRCODE = '42501';
-  END IF;
-  SELECT * INTO o FROM public.versement_ordres x WHERE x.id = p_ordre;
-  IF o.id IS NULL THEN
-    RAISE EXCEPTION 'ordre de versement introuvable' USING ERRCODE = 'P0002';
-  END IF;
-  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('validation:' || o.validation_id::text, 0));
-  PERFORM private.versement_verrou();
-  SELECT * INTO o FROM public.versement_ordres x WHERE x.id = p_ordre FOR UPDATE;
-  IF o.etat = 'annule' THEN
-    RETURN private.versement_ordre_json(o.id);
-  END IF;
-  IF NOT coalesce(pg_catalog.length(v_motif) BETWEEN 3 AND 500, false) THEN
-    RAISE EXCEPTION 'versement_motif_invalide' USING ERRCODE = '22023', HINT = 'Un motif de 3 à 500 caractères.';
-  END IF;
-  IF NOT coalesce(o.etat IN ('a_valider', 'valide'), false) THEN
-    RAISE EXCEPTION 'versement_ordre_non_annulable' USING ERRCODE = '22023',
-      HINT = 'Seul un ordre qui n''est pas encore parti vers le prestataire s''annule ici.';
-  END IF;
-  UPDATE public.finance_validations
-     SET etat = 'annulee', motif = v_motif, decide_le = pg_catalog.clock_timestamp()
-   WHERE id = o.validation_id AND etat = 'en_attente';
-  UPDATE public.versement_ordres
-     SET etat = 'annule', annule_par = auth.uid(), annule_le = pg_catalog.clock_timestamp(), annule_motif = v_motif
-   WHERE id = o.id;
-  RETURN private.versement_ordre_json(o.id);
-END;
-$function$;
-REVOKE ALL ON FUNCTION public.versement_ordre_annuler(uuid, text) FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.versement_ordre_annuler(uuid, text) TO authenticated;
-
--- Sans mois : tous les ordres en cours. Avec un mois : tous ses ordres, quel que soit leur état.
+DO $m$ DECLARE t text := $charge$-- Sans mois : tous les ordres en cours. Avec un mois : tous ses ordres, quel que soit leur état.
 CREATE FUNCTION public.versement_ordres_direction(p_mois date DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO ''
 AS $function$
@@ -142,9 +16,7 @@ $function$;
 REVOKE ALL ON FUNCTION public.versement_ordres_direction(date) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.versement_ordres_direction(date) TO authenticated;
 
--- ------------------------------------------------------------------
--- 9. L'export Wise : même fichier, même calcul, sauf un mois qui a déjà pris une autre voie
--- ------------------------------------------------------------------
+-- === 10. L'export Wise : même fichier, même calcul, sauf un mois qui a déjà pris une autre voie ===
 CREATE OR REPLACE FUNCTION public.versement_export_wise(p_mois date) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$
@@ -244,9 +116,7 @@ BEGIN
 END;
 $function$;
 
--- ------------------------------------------------------------------
--- 10. Deux fonctions en vigueur reçoivent un ajout, au bon endroit, sans autre changement
--- ------------------------------------------------------------------
+-- === 11. Deux fonctions en vigueur reçoivent un ajout, au bon endroit, sans autre changement ===
 DO $ajouts$
 DECLARE
   r record;
@@ -295,9 +165,61 @@ $neuf$)) AS x(fonction, ancre, neuf)
 END;
 $ajouts$;
 
--- ------------------------------------------------------------------
--- 11. Tout est fermé : rien d'interne ne s'appelle, trois fonctions pour un compte connecté, qui vérifient le rôle
--- ------------------------------------------------------------------
+-- === 12. Préparer, en dernier : la décision d'une autre personne suit déjà l'ordre ===
+-- Aucun montant reçu : il est calculé ici. p_motif_autre_voie n'est exigé que si le mois est déjà dans un fichier Wise.
+CREATE FUNCTION public.versement_ordre_preparer(p_enseignant uuid, p_mois date, p_voie text, p_cle uuid,
+                                                p_motif_autre_voie text DEFAULT NULL) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
+AS $function$
+DECLARE
+  o public.versement_ordres;
+  v_deja public.versement_ordres;
+BEGIN
+  IF NOT coalesce(private.versement_direction() AND public.app_aal() = 'aal2', false) THEN
+    RAISE EXCEPTION 'reserve a la direction et a la comptabilite, en double verification' USING ERRCODE = '42501';
+  END IF;
+  IF p_enseignant IS NULL OR p_mois IS NULL OR p_cle IS NULL THEN
+    RAISE EXCEPTION 'enseignant, mois et cle attendus' USING ERRCODE = '22023';
+  END IF;
+  IF NOT coalesce(p_voie = ANY (private.versement_voies()), false) THEN
+    RAISE EXCEPTION 'versement_voie_inconnue' USING ERRCODE = '22023',
+      HINT = 'Cette voie de versement n''existe pas.';
+  END IF;
+  o.enseignant_id := p_enseignant;
+  o.mois := pg_catalog.date_trunc('month', p_mois)::date;
+  o.voie := p_voie;
+  o.motif_autre_voie := nullif(pg_catalog.btrim(p_motif_autre_voie), '');
+  IF pg_catalog.length(o.motif_autre_voie) NOT BETWEEN 3 AND 500 THEN
+    RAISE EXCEPTION 'versement_motif_invalide' USING ERRCODE = '22023', HINT = 'Un motif de 3 à 500 caractères.';
+  END IF;
+  PERFORM private.versement_verrou();
+  -- La même clé rend le même ordre, sans rien écrire.
+  SELECT * INTO v_deja FROM public.versement_ordres x WHERE x.cle = p_cle;
+  IF v_deja.id IS NOT NULL THEN
+    IF (v_deja.enseignant_id, v_deja.mois, v_deja.voie) IS DISTINCT FROM (o.enseignant_id, o.mois, o.voie) THEN
+      RAISE EXCEPTION 'versement_cle_deja_utilisee' USING ERRCODE = '22023',
+        HINT = 'Cette demande a déjà servi pour un autre versement.';
+    END IF;
+    RETURN private.versement_ordre_json(v_deja.id);
+  END IF;
+  o := private.versement_ordre_controler(o);
+  INSERT INTO public.finance_validations (nature, objet_id, demandeur, montant_mineur, devise, raison, reference)
+  VALUES ('versement', o.enseignant_id, auth.uid(), o.montant_minor, o.devise, 'validation_requise',
+          'Rewayah paie ' || pg_catalog.to_char(o.mois, 'YYYY-MM') || ' (' || o.voie || ')')
+  RETURNING id INTO o.validation_id;
+  INSERT INTO public.versement_ordres (enseignant_id, mois, voie, montant_minor, devise, cle, beneficiaire_id,
+                                       coordonnees_id, validation_id, motif_autre_voie, prepare_par)
+  VALUES (o.enseignant_id, o.mois, o.voie, o.montant_minor, o.devise, p_cle, o.beneficiaire_id,
+          o.coordonnees_id, o.validation_id, o.motif_autre_voie, auth.uid())
+  RETURNING id INTO o.id;
+  RETURN private.versement_ordre_json(o.id);
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.versement_ordre_preparer(uuid, date, text, uuid, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.versement_ordre_preparer(uuid, date, text, uuid, text) TO authenticated;
+
+-- === 13. Tout est fermé : rien d'interne ne s'appelle, trois fonctions pour un compte connecté, qui vérifient le rôle ===
 DO $postflight$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c, pg_catalog.unnest(ARRAY['anon', 'authenticated', 'service_role']) r
@@ -318,9 +240,9 @@ BEGIN
   END IF;
 END;
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '7cfcd6dd944bb15cac826bcab68dbef9' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
-IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('private.versement_ordre_json(uuid)')) IS DISTINCT FROM '0a42d7ff9dab0e9c6b24e6148fcdfdf9' THEN
-  RAISE EXCEPTION 'morceau 3 : le morceau 2 n''est pas installe, rien n''est installe'; END IF;
-IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('public.versement_export_wise(date)')) = 'aeb9c251f522f36252a2224d03a9bd2e' THEN
-  RAISE EXCEPTION 'morceau 3 : deja installe, rien n''est refait'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '844aea58bbd144a539d8aadb2b45e957' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
+IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('private.versement_ordre_decider(uuid,text)')) IS DISTINCT FROM '755af7aaa2582f373b7a9fa456a3fade' THEN
+  RAISE EXCEPTION 'morceau 4 : le morceau 3 n''est pas installe, rien n''est installe'; END IF;
+IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('public.versement_ordre_preparer(uuid,date,text,uuid,text)')) = 'c2ef10582bfbef53cbc5079fbd305631' THEN
+  RAISE EXCEPTION 'morceau 4 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

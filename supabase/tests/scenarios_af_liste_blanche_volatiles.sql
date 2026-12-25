@@ -741,14 +741,14 @@ declare
     'valider_piece_candidat(uuid,integer,text)',
     -- FINANCE-ENSEIGNANT (20261110700000, 06/11/2026) : garde positive (titulaire enseignant au compte valide, ou direction admin/accountant au compte valide par private.versement_direction) ; relue deux fois (garde-cap 06/11, ancien garde-cap 07/11).
     'versement_export_wise(date)',
-    -- VERSEMENTS-ORDRES (20261226390510, 24/12/2026) : preparer un ordre de versement a un enseignant, ou l'annuler. Qui
+    -- VERSEMENTS-ORDRES (20261226390530 et 390535, 24/12/2026) : preparer un ordre de versement a un enseignant, ou l'annuler. Qui
     -- peut appeler : la direction ou la comptabilite (private.versement_direction : app_role() IN ('admin','accountant'),
     -- app_account_valid()) ; preparer exige aussi la double verification. Ce qu'elles ecrivent : une ligne de
     -- versement_ordres et sa demande dans finance_validations (montant calcule ici, jamais recu), ou l'annulation des
     -- deux ; une ligne de versement_journal. Aucun argent n'est envoye. Relues par l'agent, a relire par le pilote.
     'versement_ordre_preparer(uuid,date,text,uuid,text)',
     'versement_ordre_annuler(uuid,text)',
-    -- VERSEMENTS-GESTES (20261226390605, 24/12/2026) : lire le compte a payer d'un ordre valide et dire qui fait le
+    -- VERSEMENTS-GESTES (20261226390630, 24/12/2026) : lire le compte a payer d'un ordre valide et dire qui fait le
     -- virement ; noter que l'argent est parti ; noter qu'il est revenu. Qui peut appeler : la direction ou la
     -- comptabilite (private.versement_direction), en double verification. Ce qu'elles ecrivent : l'etat d'une ligne de
     -- versement_ordres, une ligne de versement_journal, une ligne d'audit a chaque lecture du compte ; un versement du

@@ -110,7 +110,7 @@ void main() {
 
   test('les cles sont celles que la migration pose et verifie', () {
     final String sql = File(
-      'supabase/migrations/20261226390500_versements_ordres_01.sql',
+      'supabase/migrations/20261226390520_versements_ordres_01.sql',
     ).readAsStringSync();
     final String voies = RegExp(r'SELECT ARRAY\[([^\]]+)\]')
         .firstMatch(sql)!

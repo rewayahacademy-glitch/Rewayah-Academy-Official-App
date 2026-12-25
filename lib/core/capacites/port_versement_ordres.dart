@@ -1,5 +1,5 @@
 // Les versements aux enseignants, un par un, par n'importe quelle voie
-// (migrations 20261226390500 à 20261226390610).
+// (migrations 20261226390520 à 20261226390630).
 //
 // **L'application n'envoie pas d'argent.** Une personne prepare l'ordre, une
 // autre le valide (« A valider »), puis quelqu'un fait le virement sur le site
