@@ -93,6 +93,10 @@ const double coteMinCadre = AppSpacing.respiration * 1.5;
 /// La hauteur reservee a la barre des pages, quand il y en a plusieurs.
 const double hauteurBarrePages = AppSpacing.respiration;
 
+/// La largeur de la colonne des pages, quand elle est sur le cote (peu de
+/// hauteur : telephone couche).
+const double largeurColonnePages = AppSpacing.respiration;
+
 /// La taille du plus grand cadre de forme [rapport] quand [n] cadres se
 /// posent sur [colonnes] colonnes dans [place].
 Size _taillePour(
@@ -166,6 +170,7 @@ DispositionGrille calculerGrille(
   double ecart = AppSpacing.lg,
   double largeurMax = largeurMaxCadre,
   double coteMin = coteMinCadre,
+  bool pagesSurLeCote = false,
 }) {
   assert(rapport >= 1 && rapport <= 4 / 3 + 0.0001, 'forme hors bornes');
   if (n <= 0 || place.width <= 0 || place.height <= 0) {
@@ -188,10 +193,7 @@ DispositionGrille calculerGrille(
     );
   }
   // La place manque : des pages entieres, la barre des pages dessous.
-  final Size reste = Size(
-    place.width,
-    math.max(0, place.height - hauteurBarrePages),
-  );
+  final Size reste = _placeDesPages(place, surLeCote: pagesSurLeCote);
   for (int k = n - 1; k >= 1; k--) {
     final (int c, Size t) = _meilleur(
       k,
@@ -212,6 +214,11 @@ DispositionGrille calculerGrille(
   }
   return DispositionGrille.vide;
 }
+
+/// Ce qui reste a la grille quand la barre des pages est la.
+Size _placeDesPages(Size place, {required bool surLeCote}) => surLeCote
+    ? Size(math.max(0, place.width - largeurColonnePages), place.height)
+    : Size(place.width, math.max(0, place.height - hauteurBarrePages));
 
 /// Les places des [nombre] cadres d'une page (au plus `parPage`) dans
 /// [place] : la grille **centree** en largeur et en hauteur, la derniere
@@ -289,6 +296,8 @@ class GrilleVisages extends StatefulWidget {
     this.rapport,
     this.ecart = AppSpacing.lg,
     this.largeurMax = largeurMaxCadre,
+    this.coteMin = coteMinCadre,
+    this.pagesSurLeCote = false,
   });
 
   /// Les cadres, dans l'ordre de lecture.
@@ -302,6 +311,12 @@ class GrilleVisages extends StatefulWidget {
 
   /// La largeur maximale d'un cadre.
   final double largeurMax;
+
+  /// Le plus petit cote d'un cadre avant de passer en pages.
+  final double coteMin;
+
+  /// Vrai : les fleches des pages sont a cote de la grille, pas dessous.
+  final bool pagesSurLeCote;
 
   /// La cle de la grille (tests, captures).
   static const Key cle = ValueKey<String>('grille-visages');
@@ -322,6 +337,10 @@ class _Pose {
   _Pose(this.cle, this.cadre, {required this.attendre});
 
   final Key cle;
+
+  /// Le cadre passe d'une grille a des pages (telephone tourne, un depart) avec
+  /// son image, sans la recreer.
+  final GlobalKey cleImage = GlobalKey();
   Widget cadre;
   bool attendre;
 
@@ -349,9 +368,14 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
   /// La derniere place connue : quand elle change, rien ne s'anime.
   Size? _dernierePlace;
 
-  /// La page affichee, quand il y en a plusieurs.
-  int _page = 0;
-  final PageController _pages = PageController();
+  /// Le premier cadre de la page affichee, quand il y en a plusieurs. Il reste
+  /// quand la grille se decoupe autrement : on revient a ceux qu'on regardait.
+  int _premier = 0;
+  PageController _pages = PageController();
+
+  /// Les pages de l'image d'avant ; une seule : pas de pages a l'ecran.
+  int _pagesAvant = 1;
+  int _parPageAvant = 0;
 
   @override
   void didUpdateWidget(GrilleVisages ancien) {
@@ -376,6 +400,9 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
         }
         suite.add(deja);
       } else {
+        // Tout le monde tenait sur une page : si l'arrivee en ouvre une
+        // deuxieme, on reste avec ceux qu'on voyait, pas avec elle.
+        if (_pagesAvant <= 1) _premier = 0;
         final _Pose nouvelle = _Pose(
           e.cle,
           e.cadre,
@@ -441,6 +468,7 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
     final Animation<double> anim =
         arrivee ?? depart ?? const AlwaysStoppedAnimation<double>(1);
     return AnimatedBuilder(
+      key: p.cleImage,
       animation: anim,
       child: cadre,
       builder: (BuildContext _, Widget? enfant) {
@@ -501,8 +529,11 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
           rapport: rapport,
           ecart: widget.ecart,
           largeurMax: widget.largeurMax,
+          coteMin: widget.coteMin,
+          pagesSurLeCote: widget.pagesSurLeCote,
         );
         if (d.pages <= 1) {
+          _pagesAvant = 1;
           final List<Rect> rects = rectsGrille(
             d,
             _poses.length,
@@ -532,6 +563,18 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
     );
   }
 
+  /// Les pages reapparaissent, ou se decoupent autrement : elles s'ouvrent tout
+  /// de suite sur la page annoncee (recalees a l'image suivante, les cadres
+  /// qu'on regardait quitteraient l'ecran un instant).
+  void _recalerPages(DispositionGrille d, int page) {
+    if (_pagesAvant == d.pages && _parPageAvant == d.parPage) return;
+    _pagesAvant = d.pages;
+    _parPageAvant = d.parPage;
+    final PageController ancien = _pages;
+    _pages = PageController(initialPage: page);
+    WidgetsBinding.instance.addPostFrameCallback((_) => ancien.dispose());
+  }
+
   /// Plus de monde que de place : des pages entieres et leur barre.
   Widget _paginee(
     BuildContext context,
@@ -540,17 +583,16 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
     TextDirection sens, {
     required bool reduit,
   }) {
-    final int page = _page.clamp(0, d.pages - 1);
-    final Size zone = Size(
-      place.width,
-      math.max(0, place.height - hauteurBarrePages),
-    );
+    final int page = (_premier ~/ d.parPage).clamp(0, d.pages - 1);
+    _recalerPages(d, page);
+    final bool surLeCote = widget.pagesSurLeCote;
+    final Size zone = _placeDesPages(place, surLeCote: surLeCote);
     final Duration duree = AppMouvement.duree(
       context,
       AppMouvement.deplacementEntree,
     );
     void aller(int p) {
-      setState(() => _page = p);
+      setState(() => _premier = p * d.parPage);
       if (duree == Duration.zero) {
         _pages.jumpToPage(p);
       } else {
@@ -568,13 +610,15 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
       page: '${page + 1}',
       total: '${d.pages}',
     );
-    return Column(
+    return Flex(
+      direction: surLeCote ? Axis.horizontal : Axis.vertical,
       children: <Widget>[
         SizedBox.fromSize(
           size: zone,
           child: PageView(
+            key: ObjectKey(_pages),
             controller: _pages,
-            onPageChanged: (int p) => setState(() => _page = p),
+            onPageChanged: (int p) => setState(() => _premier = p * d.parPage),
             children: <Widget>[
               for (int p = 0; p < d.pages; p++)
                 Builder(
@@ -604,12 +648,16 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
           ),
         ),
         SizedBox(
-          height: hauteurBarrePages,
+          height: surLeCote ? place.height : hauteurBarrePages,
+          width: surLeCote ? largeurColonnePages : null,
           child: Center(
             child: BarrePrecedentSuivant(
               key: GrilleVisages.clePages,
               etendue: false,
-              position: position,
+              colonne: surLeCote,
+              // « 1 / 2 » sur le cote : la phrase n'y tient pas, et se
+              // reduisait au lieu de grandir avec le texte.
+              position: surLeCote ? '${page + 1} / ${d.pages}' : position,
               positionSemantique: position,
               libellePrecedent: t.salle.scene.precedents,
               libelleSuivant: t.salle.scene.suivants,
