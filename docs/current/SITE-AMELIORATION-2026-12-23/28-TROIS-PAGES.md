@@ -33,6 +33,7 @@ Les trois existent dans les cinq langues, chacune écrite dans sa langue.
 | Le poular, en anglais et en arabe (Cours, et la fiche des tarifs) | « Pular (Fula) », « الفولانية (البولارية) » | « Pulaar (Fula) », « الفولانية (البولار) » | Le mot que l'application montre à celui qui s'inscrit |
 | L'académie, en arabe : la phrase en grand | Interligne d'une langue latine | L'interligne des autres titres arabes : 11 points de haut de plus au téléphone, 25 à l'ordinateur | Sur deux lignes, comme sur la page des adultes, les lettres se touchaient |
 | Familles et Cours, sous le prix d'une classe | « 55 $ par mois. », sans dire de quels dollars il s'agit | Juste dessous, la phrase de la page Tarifs : « Prix en dollars américains. Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. » | Relecture du pilote. Au Canada, « 55 $ » se lit en dollars canadiens |
+| Confidentialité, « Ce que nous recueillons » | « Facultatif : photo, téléphone… », même pour un enfant | « Pour un enfant : sa photo, demandée avant l'envoi de la demande de classe. Son enseignant, les élèves de sa classe, son foyer et la direction la voient. » Puis « Facultatif : téléphone, adresse, niveau, préférences d'horaires, et la photo d'un adulte. » | Un fait faux, corrigé avec l'accord du pilote (réglage lu en production). Rien d'autre ne bouge sur la page. La version et la date restent : ce sont celles du texte accepté dans l'application, et le serveur les contrôle |
 
 Le menu, le pied de page et tout le reste ne bougent pas.
 
@@ -55,6 +56,7 @@ Puis, à la relecture de la demande (25/12, 10 h 32 UTC) :
 
 ## À transmettre à la session de l'application
 
+- **Son propre texte de confidentialité fait la même erreur**, en français, en arabe et en anglais (`juridique.confidentialite.s2`) : « Facultatif : photo ». Les phrases du site peuvent y être reprises telles quelles.
 - **« سيد إبراهيم » se lit sans article** dans l'accueil et la salle en arabe (`assets/i18n/ar.i18n.json`, clé `sayyid`) : devant un nom, l'arabe écrit « السيد إبراهيم », comme l'application le fait déjà ailleurs. Le jour où
   elle change, les images et les films arabes du site qui montrent ce nom se refont.
 - **Sur un appareil réglé en espagnol ou en portugais, l'application s'ouvre en français.** La langue de l'interface attend un ordre du directeur (lot du 07/11).
@@ -83,10 +85,11 @@ aucune page du Coran. Tournés sur l'application du 25/12, 10 h UTC.
 
 ## Ce qui a été essayé
 
-- Toute la suite du site, avec la vraie base puis sans : 381 essais. Une page qui montre un prix sans dire en quelle monnaie, un trait de couleur en haut ou en bas d'un bloc, la photo de nouveau « exigée » d'un adulte :
+- Toute la suite du site, avec la vraie base puis sans : 382 essais. Une page qui montre un prix sans dire en quelle monnaie, un trait de couleur en haut ou en bas d'un bloc, la photo de nouveau « exigée » d'un adulte :
   un essai tombe.
 - Les images de l'inscription ne changent pas avec #1164 : 1 532 comparées avant et après, dans les trois langues de l'application, aucune différence.
 - Les trois pages dans les cinq langues, à 320, 360, 390 et 1280 de large : rien ne déborde, les âges du tableau ne se touchent pas.
+- Après les retouches : Adultes, Familles, Cours et Confidentialité, cinq langues, à 320, 390, 768 et 1280 de large : rien ne déborde.
 - Les films dans la vraie page, en français, en arabe et en portugais, téléphone et ordinateur : ils jouent, un seul geste à la fois, s'arrêtent quand on passe ; 110 contrôles sur 110.
 
 ## Le jour de la mise en ligne

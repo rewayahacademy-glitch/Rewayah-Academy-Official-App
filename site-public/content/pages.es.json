@@ -2662,7 +2662,8 @@
      "paragraphs": [
       "Para crear una cuenta: el nombre, la dirección de correo electrónico, el idioma de la interfaz, el país de residencia y la zona horaria.",
       "De un alumno: la fecha de nacimiento, que usamos para elegir la modalidad adecuada y las reglas propias de los menores.",
-      "Opcional: foto, teléfono, dirección postal, nivel, preferencias de horario.",
+      "De un menor: una foto, que la aplicación pide antes de enviar la solicitud de clase. La ven el profesor, los compañeros de clase, la familia y la dirección.",
+      "Opcional: teléfono, dirección postal, nivel, preferencias de horario y, en el caso de un adulto, la foto.",
       "Durante las clases: la asistencia, el cuaderno de seguimiento y los avances del alumno.",
       "Para pagar: los meses pagados y las facturas. El pago en sí se realiza a través de un proveedor de pagos.",
       "Para un profesor: un documento de identidad, guardado aparte en un espacio privado.",
