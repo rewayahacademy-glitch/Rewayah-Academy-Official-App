@@ -26,6 +26,7 @@ import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
@@ -108,6 +109,9 @@ class CartesCahier extends ConsumerStatefulWidget {
   static const Key cleEnvoyer = ValueKey<String>('point-seance-envoyer');
 
   /// Voir [cleConfirmer].
+  static const Key cleRelire = ValueKey<String>('cahier-relire');
+
+  /// Voir [cleConfirmer].
   static const Key clePourTous = ValueKey<String>('cahier-pour-tous');
 
   /// La carte de l'eleve [id].
@@ -125,6 +129,9 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       <String, Set<RemarquePoint>>{};
   final Set<String> _confirmes = <String>{};
   final Set<String> _ajoutes = <String>{};
+
+  /// Ce que le brouillon garde quand on relisait tout.
+  static const String _relectureIci = 'relecture';
 
   /// La carte ouverte ; `null` : on relit tout.
   String? _ici;
@@ -170,12 +177,13 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     }
     _note = TextEditingController(
       text: (repris ? garde.note : null) ?? _point.note ?? '',
-    )..addListener(_garder);
+    )..addListener(_noteChangee);
     // Un cahier envoye s'ouvre sur la relecture ; sinon la ou l'on etait.
     final List<ElevePoint> eleves = _eleves;
     _ici = _point.envoye || !_modifiable || eleves.isEmpty
         ? null
-        : repris && _confirmes.length >= eleves.length
+        : repris &&
+              (garde.ici == _relectureIci || _confirmes.length >= eleves.length)
         ? null
         : eleves
               .firstWhere(
@@ -254,10 +262,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
               remarques: Map<String, Set<RemarquePoint>>.of(_remarques),
               confirmes: Set<String>.of(_confirmes),
               ajoutes: Set<String>.of(_ajoutes),
-              ici: _ici,
+              ici: _ici ?? _relectureIci,
             ),
           ),
     );
+  }
+
+  /// Une note changee suffit a proposer la correction.
+  void _noteChangee() {
+    setState(() {});
+    _garder();
   }
 
   void _changer(VoidCallback geste) {
@@ -303,15 +317,22 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     final int rang = _rang;
     _changer(() {
       _confirmes.add(ici);
-      // La carte suivante qui n'est pas confirmee, puis la relecture.
-      final List<ElevePoint> eleves = _eleves;
-      final int suivant = eleves.indexWhere(
-        (ElevePoint e) => !_confirmes.contains(e.eleveId),
-        rang + 1,
-      );
-      _avance = true;
-      _ici = suivant < 0 ? null : eleves[suivant].eleveId;
+      final ElevePoint? suivant = _suivant(ici);
+      _avance = suivant == null || _eleves.indexOf(suivant) > rang;
+      _ici = suivant?.eleveId;
     });
+  }
+
+  /// La prochaine carte a confirmer apres celle de [ici], puis celles d'avant ;
+  /// `null` : il ne reste qu'a relire. Un cahier deja envoye est confirme.
+  ElevePoint? _suivant(String ici) {
+    if (_point.envoye) return null;
+    final List<ElevePoint> eleves = _eleves;
+    final int rang = eleves.indexWhere((ElevePoint e) => e.eleveId == ici);
+    return <ElevePoint>[
+      ...eleves.skip(rang + 1),
+      ...eleves.take(rang),
+    ].where((ElevePoint e) => !_confirmes.contains(e.eleveId)).firstOrNull;
   }
 
   /// Le passage de [modele] pour toute la classe : jamais la reponse, et un
@@ -577,14 +598,15 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     final List<ElevePoint> eleves = _eleves;
     final List<PassageCahier> passages = _passagesDe(e);
     final ReponsePoint? reponse = _toutesReponses[e.eleveId];
-    final int suivant = eleves.indexWhere(
-      (ElevePoint x) => !_confirmes.contains(x.eleveId),
-      rang + 1,
-    );
+    final ElevePoint? suivant = _suivant(e.eleveId);
     final List<ElevePoint> partiels = <ElevePoint>[
       for (final ElevePoint x in _point.aAjouter)
         if (!_ajoutes.contains(x.eleveId)) x,
     ];
+    // Un seul eleve : rien a relire, sa carte s'envoie.
+    final bool seul = eleves.length == 1 && !_point.envoye;
+    final TextStyle doux = AppPalette.of(context).inkMuted
+        .applyTo(Theme.of(context).textTheme.bodyMedium!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -612,24 +634,43 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             key: const ValueKey<String>('point-seance-manque-tire'),
             style: Theme.of(context).textTheme.bodyLarge,
           )
-        else
+        else if (seul) ...<Widget>[
+          LocalFeedback(
+            message: _echec,
+            nature: NatureAvis.echec,
+            persistant: true,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ActionPrincipale(
+              key: CartesCahier.cleEnvoyer,
+              libelle: t.cahierEleve.envoyer,
+              enCours: _envoi,
+              onPress: _envoyer,
+            ),
+          ),
+          Ecart.vSm,
+          LienFleche(
+            key: CartesCahier.cleRelire,
+            libelle: t.cahierEleve.relire,
+            alignerEnDebut: true,
+            onPress: () => _aller(1),
+          ),
+          Text(t.cahierEleve.paieAttend, style: doux),
+        ] else
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: ActionPrincipale(
               key: CartesCahier.cleConfirmer,
-              libelle: suivant < 0
+              libelle: suivant == null
                   ? t.cahierEleve.confirmerRelire
-                  : t.cahierEleve.confirmerPuis(prenom: eleves[suivant].prenom),
+                  : t.cahierEleve.confirmerPuis(prenom: suivant.prenom),
               onPress: _confirmer,
             ),
           ),
         if (partiels.isNotEmpty) ...<Widget>[
           Ecart.vXl,
-          Text(
-            t.cahierEleve.enPartie,
-            style: AppPalette.of(context).inkMuted
-                .applyTo(Theme.of(context).textTheme.bodyMedium!),
-          ),
+          Text(t.cahierEleve.enPartie, style: doux),
           for (final ElevePoint x in partiels)
             LienFleche(
               key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
@@ -898,6 +939,8 @@ class _CarteEleve extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(eleve.prenom, style: textes.titleLarge),
+          if (eleve.etape case final String etape)
+            Text(texteProgramme(etape), style: doux),
           if (dernier != null)
             Text(
               t.cahierEleve.derniereFois(

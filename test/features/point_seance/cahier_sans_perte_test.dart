@@ -35,6 +35,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import '../../router/support_routeur.dart';
 import '../../support/harnais.dart';
 import 'faux_point_seance.dart';
+import 'gestes_cahier.dart';
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
 
@@ -137,7 +138,9 @@ class _Serveur extends FauxPointSeance {
           <String, Object?>{
             ...e! as Map<String, Object?>,
             'reponse':
-                reponses[(e as Map<String, Object?>)['student_id']]?.code,
+                (reponses[(e as Map<String, Object?>)['student_id']] ??
+                        ReponsePoint.aSuivi)
+                    .code,
           },
       ],
     };
@@ -253,20 +256,6 @@ ProviderContainer _boite(WidgetTester tester) =>
 
 String? _avis(WidgetTester tester) => _boite(tester).read(avisEphemereProvider);
 
-Future<void> _toucher(
-  WidgetTester tester,
-  String eleve,
-  ReponsePoint reponse,
-) async {
-  await tester.tap(
-    find.descendant(
-      of: _cle('point-seance-choix-$eleve'),
-      matching: find.text(libelleReponsePoint(reponse)),
-    ),
-  );
-  await tester.pump();
-}
-
 void main() {
   testWidgets('1. deux onglets, deux seances : les deux cahiers partent', (
     WidgetTester tester,
@@ -311,11 +300,11 @@ void main() {
       final _Coffre coffre = _Coffre()..plein = true;
       final _Serveur serveur = _Serveur();
       await _ouvrir(tester, serveur, coffre);
-      await _toucher(tester, 'e1', ReponsePoint.acquis);
+      await repondre(tester, 'e1', ReponsePoint.acquis);
       await tester.pump();
       expect(find.text(t.pointSeance.pasGarde), findsOneWidget);
       serveur.coupe = true;
-      await tester.tap(_cle('point-seance-envoyer'));
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(_avis(tester), t.pointSeance.pasGardeEnvoi);
       expect(find.byType(PointSeancePage), findsOneWidget);
@@ -352,8 +341,8 @@ void main() {
       await _ouvrir(tester, serveur, _Coffre()..muet = true);
       await tester.pump(AppDelais.coffreAppareil);
       await stabiliser(tester);
-      await _toucher(tester, 'e1', ReponsePoint.acquis);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await repondre(tester, 'e1', ReponsePoint.acquis);
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(serveur.ecrits, hasLength(1));
       expect(find.byType(PointSeancePage), findsNothing);
@@ -440,7 +429,7 @@ void main() {
       final Completer<void> porte = serveur.porte = Completer<void>();
       await _ouvrir(tester, serveur, coffre);
       expect(serveur.demandes, <String>['s1', 's1']);
-      await _toucher(tester, 'e1', ReponsePoint.aRenforcer);
+      await repondre(tester, 'e1', ReponsePoint.aRenforcer);
       return (serveur, coffre, porte);
     }
 
@@ -448,7 +437,7 @@ void main() {
         'autre appareil', (WidgetTester tester) async {
       final (_Serveur serveur, _Coffre coffre, Completer<void> porte) =
           await enVol(tester);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await envoyerLeCahier(tester);
       await tester.pump();
       porte.complete();
       await stabiliser(tester);
@@ -468,7 +457,7 @@ void main() {
       expect(serveur.ecrits, hasLength(1));
       expect(_cle('point-seance-envoye'), findsOneWidget);
       expect(coffre.contenu.keys, <String>['a/brouillons/s1']);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(serveur.ecrits.last.correction, isTrue);
       expect(serveur.ecrits.last.reponses['e1'], ReponsePoint.aRenforcer);
@@ -621,7 +610,7 @@ void main() {
       await tester.pump(AppDelais.nouvelEssaiCahier * 2);
       expect(serveur.demandes, isEmpty);
       expect(find.text(t.pointSeance.ancien), findsOneWidget);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(serveur.ecrits.single.reponses['e1'], ReponsePoint.aRenforcer);
       expect(coffre.contenu, isEmpty);

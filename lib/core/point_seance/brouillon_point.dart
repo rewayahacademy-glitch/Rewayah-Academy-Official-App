@@ -23,7 +23,6 @@ class BrouillonPoint {
     required this.correction,
     this.reponses = const <String, ReponsePoint>{},
     this.note,
-    this.page,
     this.passages = const <String, List<PassageCahier>>{},
     this.remarques = const <String, Set<RemarquePoint>>{},
     this.confirmes = const <String>{},
@@ -56,9 +55,6 @@ class BrouillonPoint {
   /// La note, telle qu'elle est dans le champ ; nulle : pas touchee.
   final String? note;
 
-  /// La page d'arret, telle qu'elle est dans le champ ; nulle : pas touchee.
-  final String? page;
-
   /// Relit un brouillon du coffre, ou `null`.
   static BrouillonPoint? depuisJson(Object? json) {
     if (json is! Map) return null;
@@ -71,7 +67,6 @@ class BrouillonPoint {
             '${e.key}': ?ReponsePoint.depuis(e.value),
       },
       note: json['note'] as String?,
-      page: json['page'] as String?,
       passages: passagesParEleve(json['passages']),
       remarques: remarquesParEleve(json['remarques']),
       confirmes: _noms(json['confirmes']),
@@ -93,7 +88,6 @@ class BrouillonPoint {
         e.key: e.value.code,
     },
     'note': ?note,
-    'page': ?page,
     'passages': passagesEnJson(passages),
     'remarques': remarquesEnJson(remarques),
     'confirmes': <String>[...confirmes],
@@ -105,7 +99,6 @@ class BrouillonPoint {
   bool get vide =>
       reponses.isEmpty &&
       note == null &&
-      page == null &&
       passages.isEmpty &&
       remarques.isEmpty &&
       confirmes.isEmpty &&
@@ -194,7 +187,6 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
             correction: true,
             reponses: brouillon.reponses,
             note: brouillon.note,
-            page: brouillon.page,
             passages: brouillon.passages,
             remarques: brouillon.remarques,
             confirmes: brouillon.confirmes,
@@ -224,7 +216,6 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
     if (b == null) return;
     final bool change =
         (b.note != null && b.note!.trim() != parti.note) ||
-        (b.page != null && b.page!.trim() != parti.page) ||
         b.reponses.entries.any(
           (MapEntry<String, ReponsePoint> e) =>
               parti.reponses[e.key] != e.value,
@@ -252,7 +243,6 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
                   ...b.reponses,
                 },
                 note: b.note ?? parti.note,
-                page: b.page ?? parti.page,
                 passages: <String, List<PassageCahier>>{
                   ...parti.passages,
                   ...b.passages,

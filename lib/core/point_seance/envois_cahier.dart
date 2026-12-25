@@ -135,7 +135,6 @@ class EnvoiCahier {
     correction: correction,
     reponses: reponses,
     note: note ?? '',
-    page: page == null ? '' : '$page',
     passages: passages,
     remarques: remarques,
     ajoutes: ajoutes,

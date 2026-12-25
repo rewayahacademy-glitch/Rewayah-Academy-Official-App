@@ -29,6 +29,7 @@ import '../../capture/outil_capture.dart' hide stabiliser;
 import '../../router/support_routeur.dart';
 import '../../support/harnais.dart';
 import 'faux_point_seance.dart';
+import 'gestes_cahier.dart';
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
 
@@ -36,20 +37,6 @@ ProviderContainer _boite(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
 
 String? _avis(WidgetTester tester) => _boite(tester).read(avisEphemereProvider);
-
-Future<void> _toucher(
-  WidgetTester tester,
-  String eleve,
-  ReponsePoint reponse,
-) async {
-  await tester.tap(
-    find.descendant(
-      of: _cle('point-seance-choix-$eleve'),
-      matching: find.text(libelleReponsePoint(reponse)),
-    ),
-  );
-  await tester.pump();
-}
 
 /// L'appareil de l'enseignant : son coffre survit a l'application, son reseau
 /// se coupe et revient.
@@ -121,17 +108,16 @@ void main() {
     final _Appareil appareil = _Appareil();
     final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
     await appareil.ouvrir(tester, port);
-    await _toucher(tester, 'e1', ReponsePoint.acquis);
-    await _toucher(tester, 'e2', ReponsePoint.aRenforcer);
-    await tester.enterText(_cle('point-seance-note'), 'Revoir la page 13.');
-    await tester.pump();
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await repondre(tester, 'e2', ReponsePoint.aRenforcer);
+    await ecrireLaNote(tester, 'Revoir la page 13.');
     // Rien d'autre qu'un toucher : aucun delai avant de fermer.
     await appareil.fermer(tester);
     expect(port.envois, isEmpty);
 
     await appareil.ouvrir(tester, port);
     expect(find.text('Revoir la page 13.'), findsOneWidget);
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(port.envois.single, <String, ReponsePoint>{
       'e1': ReponsePoint.acquis,
@@ -156,9 +142,9 @@ void main() {
         ],
       );
       final GoRouter routeur = await appareil.ouvrir(tester, port);
-      await _toucher(tester, 'e1', ReponsePoint.acquis);
+      await repondre(tester, 'e1', ReponsePoint.acquis);
       await appareil.couper(tester, port, vraiment: true);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(port.envois, isEmpty);
       expect(_avis(tester), t.pointSeance.enRoute);
@@ -194,9 +180,9 @@ void main() {
     final _Appareil appareil = _Appareil();
     final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
     await appareil.ouvrir(tester, port);
-    await _toucher(tester, 'e1', ReponsePoint.aRenforcer);
+    await repondre(tester, 'e1', ReponsePoint.aRenforcer);
     await appareil.couper(tester, port, vraiment: true);
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     await appareil.fermer(tester);
     appareil.coupe = false;
@@ -212,8 +198,8 @@ void main() {
       final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut())
         ..reponsePerdue = true;
       await appareil.ouvrir(tester, port);
-      await _toucher(tester, 'e1', ReponsePoint.acquis);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await repondre(tester, 'e1', ReponsePoint.acquis);
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(_avis(tester), t.pointSeance.enRoute);
       await tester.pump(AppDelais.nouvelEssaiCahier);
@@ -230,11 +216,11 @@ void main() {
     final _Appareil appareil = _Appareil();
     final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
     await appareil.ouvrir(tester, port);
-    await _toucher(tester, 'e1', ReponsePoint.aRenforcer);
+    await repondre(tester, 'e1', ReponsePoint.aRenforcer);
     port
       ..refus = RefusPoint.dejaEnvoye
       ..point = pointAFaireBrut(envoye: true);
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(_avis(tester), t.pointSeance.refusDejaEnvoye);
     expect(port.envois, isEmpty);
@@ -249,9 +235,9 @@ void main() {
       final _Appareil appareil = _Appareil();
       final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
       final GoRouter routeur = await appareil.ouvrir(tester, port);
-      await _toucher(tester, 'e1', ReponsePoint.acquis);
+      await repondre(tester, 'e1', ReponsePoint.acquis);
       await appareil.couper(tester, port, vraiment: true);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       port.refus = RefusPoint.presentsChanges;
       appareil.reseau.add(false);
@@ -261,7 +247,7 @@ void main() {
       routeur.go(Routes.pointSeancePour('s1'));
       await stabiliser(tester);
       expect(_cle('point-seance-en-route'), findsNothing);
-      await tester.tap(_cle('point-seance-envoyer'));
+      await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(port.envois.single['e1'], ReponsePoint.acquis);
     },
@@ -278,10 +264,10 @@ void main() {
       appareil.coupe = true;
       port.refus = RefusPoint.reseau;
       await appareil.ouvrir(tester, port);
-      expect(_cle('point-seance-choix-e2'), findsOneWidget);
+      expect(find.text('Bilal'), findsOneWidget);
       port.point = pointUnSeulPresent();
       await appareil.couper(tester, port, vraiment: false);
-      expect(_cle('point-seance-choix-e2'), findsNothing);
+      expect(find.text('Bilal'), findsNothing);
       expect(_cle('point-seance-choix-e1'), findsOneWidget);
     },
   );
@@ -296,7 +282,7 @@ void main() {
     await appareil.ouvrir(tester, port);
     expect(_cle('point-seance-erreur'), findsOneWidget);
     await appareil.couper(tester, port, vraiment: false);
-    expect(_cle('point-seance-choix-e2'), findsOneWidget);
+    expect(find.text('Bilal'), findsOneWidget);
   });
 
   testWidgets('un seul eleve, sans reseau : un toucher, garde, puis parti', (
@@ -306,7 +292,8 @@ void main() {
     final FauxPointSeance port = FauxPointSeance(point: pointUnSeulPresent());
     await appareil.ouvrir(tester, port);
     await appareil.couper(tester, port, vraiment: true);
-    await _toucher(tester, 'e1', ReponsePoint.acquis);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(_avis(tester), t.pointSeance.enRoute);
     await appareil.couper(tester, port, vraiment: false);
@@ -319,8 +306,8 @@ void main() {
     final _Appareil appareil = _Appareil();
     final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
     await appareil.ouvrir(tester, port);
-    await tester.enterText(_cle('point-seance-note'), 'Revoir la page 13.');
-    await tester.pump();
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await ecrireLaNote(tester, 'Revoir la page 13.');
     await appareil.fermer(tester);
     await appareil.ouvrir(tester, port, profil: 'autre');
     expect(find.text('Revoir la page 13.'), findsNothing);
@@ -331,9 +318,9 @@ void main() {
     final _Appareil appareil = _Appareil();
     final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
     await appareil.ouvrir(tester, port);
-    await _toucher(tester, 'e1', ReponsePoint.acquis);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
     await appareil.couper(tester, port, vraiment: true);
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     final EnvoisCahier file = _boite(tester)
         .read(envoisCahierProvider.notifier);
@@ -411,10 +398,9 @@ void main() {
             taille: taille,
             direction: langue == AppLocale.ar ? TextDirection.rtl : null,
           );
-          await _toucher(tester, 'e1', ReponsePoint.acquis);
+          await repondre(tester, 'e1', ReponsePoint.acquis);
           await appareil.couper(tester, port, vraiment: true);
-          await tester.ensureVisible(_cle('point-seance-envoyer'));
-          await tester.tap(_cle('point-seance-envoyer'));
+          await envoyerLeCahier(tester);
           await stabiliser(tester);
           routeur.go(Routes.enseignantATerminer);
           await stabiliser(tester);
