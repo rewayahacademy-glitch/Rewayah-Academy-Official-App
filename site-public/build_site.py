@@ -122,6 +122,9 @@ ORIGINE_SITE = "https://" + DOMAINE_SITE
 ORIGINE_APP = "https://" + DOMAINE_APP
 # L'alias de production d'avant le domaine : il reste servi (le workflow le controle), jamais indexe.
 ALIAS_VERCEL = "rewayah-academy.vercel.app"
+# Les pages qu'une personne dit a voix haute, ou tape sans la langue (rewayahacademy.com/tarifs). Une liste exacte, jamais une regle
+# large : toute autre adresse sans langue part vers l'application. Aucune de celles-ci n'y existe (« avis » y existe : elle n'y est pas).
+PAGES_SANS_LANGUE = ("academie", "aide", "articles", "comment-ca-marche", "contact", "cours", "familles", "recrutement", "tarifs", "verifier")
 # REF-SUIVI (directeur, 22/11/2026) : l'organisation qui a envoye la famille (?ref=chingford-londres dans un courriel de
 # mosquee) est gardee 30 jours dans le navigateur (cle rw_ref, « ref|date »), la premiere gagne ; chaque lien vers la
 # connexion de l'application la porte alors. Sans stockage, le ref de l'adresse courante sert quand meme a cette page.
@@ -2583,6 +2586,10 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
     en_attente = [l for l in toutes if l not in langues]
     en_ligne = ["fr", *[l for l in toutes if l in langues]]
     servies = en_ligne[0] if len(en_ligne) == 1 else "(?:" + "|".join(en_ligne) + ")"
+    # La langue qu'un navigateur demande (« fr-CA,fr;q=0.9,en;q=0.8 ») : la premiere, si le site l'a ; sinon une autre de sa liste,
+    # l'anglais en dernier, parce que beaucoup de navigateurs l'ajoutent d'eux-memes.
+    demandes = [(l, rf"{l}(?:[-,;].*)?") for l in en_ligne] + [(l, rf".*,\s*{l}(?:[-,;].*)?") for l in ("ar", "es", "pt", "fr", "en") if l in en_ligne]
+    sans_langue = f"/:page({'|'.join(PAGES_SANS_LANGUE)})"
     vers_francais = []
     for l in en_attente:
         vers_francais += [{"source": f"/{l}", "has": site, "destination": "/fr/", "permanent": False},
@@ -2607,6 +2614,12 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
         # Une adresse ecrite avec une barre a la fin (/fr/cours/, courant dans un annuaire ou un message) menait a la page
         # introuvable : elle mene a la page, pour de bon. L'accueil d'une langue (/fr/) garde la sienne.
         {"source": f"/:langue({'|'.join(en_ligne)})/:page(.+)/", "has": site, "destination": "/:langue/:page", "permanent": True},
+        # Une page du site demandee sans sa langue partait vers l'application, qui repondait « page introuvable » (25/12/2026) : elle
+        # mene a la page, dans la langue du navigateur, sinon en francais. Jamais pour de bon : un appareil peut changer de langue.
+        {"source": f"{sans_langue}/", "has": site, "destination": "/:page", "permanent": False},
+        *({"source": sans_langue, "has": [*site, {"type": "header", "key": "accept-language", "value": valeur}],
+           "destination": f"/{l}/:page", "permanent": False} for l, valeur in (demandes if len(en_ligne) > 1 else [])),
+        {"source": sans_langue, "has": site, "destination": "/fr/:page", "permanent": False},
         {"source": rf"/:path((?!{servies}(?:/|$)|langue(?:\.html)?$|robots\.txt$|sitemap\.xml$|\.well-known/).+)", "has": site,
          "destination": ORIGINE_APP + "/:path", "permanent": False},
         {"source": "/fr", "has": app, "destination": ORIGINE_SITE + "/fr/", "permanent": False},

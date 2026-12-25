@@ -21,13 +21,14 @@ Remplace la partie de H18 où l'application fixait seule la date après `seances
   écrite, aucune règle de table changée. `private.seance_reportee_fixer` refuse le rôle « application » et tout geste sans
   auteur : aucun autre chemin ne peut dater seul.
 - Courriel du résumé : une première ligne « Séances reportées sans nouvelle date », dans les cinq langues.
-- Téléphone et cloche : l'enseignant lit « confirmez la date proposée ou choisissez-en une autre », la direction
+- Téléphone et cloche : l'enseignant lit « fixez-la depuis Aujourd'hui », la direction
   « fixez-la dans le planning ».
 - Écrans de l'enseignant et du planning : plus aucune phrase ne dit que l'application fixera la date.
 
 ## Ce qui ne change pas
 
-- Les reports d'avant le 18/12, sans échéance, restent dans le planning de la direction seulement ; ni rappel ni résumé.
+- Les reports d'avant le 18/12, sans échéance, ne déclenchent aucun rappel. Depuis `20261226396000`, le résumé du jour
+  les compte : il dit toutes les séances reportées sans nouvelle date des classes ouvertes, avant comme après l'échéance.
 - La date déjà fixée par l'application le 21/12 garde sa ligne : la famille lit « date fixée par l'application », ce qui
   est vrai.
 - Une classe qui a perdu son enseignant : la direction seule est relancée.

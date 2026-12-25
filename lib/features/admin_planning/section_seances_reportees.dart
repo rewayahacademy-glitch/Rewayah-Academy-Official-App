@@ -4,8 +4,9 @@
 /// Une ligne par seance reportee sans nouvelle date : la classe, la seance non
 /// tenue, l'enseignant, la date proposee a l'enseignant et le moment jusqu'auquel
 /// il peut la confirmer, puis, passe ce moment, qu'il revient a la direction de
-/// fixer la date (l'application ne la fixe jamais seule, 25/12/2026). Toucher la ligne ouvre « Fixer la nouvelle date », la
-/// date proposee deja choisie. Rien n'est montre sans port, pendant la premiere
+/// fixer la date (l'application ne la fixe jamais seule, 25/12/2026).
+/// Toucher la ligne ouvre « Fixer la nouvelle date », la date proposee deja
+/// choisie. Rien n'est montre sans port, pendant la premiere
 /// lecture, ni quand aucune seance n'est reportee : la section n'apparait que
 /// s'il y a un geste a faire. Une lecture en echec le dit, avec « Reessayer »
 /// (K-59).

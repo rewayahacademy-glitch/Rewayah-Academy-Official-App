@@ -36,7 +36,7 @@ export interface MotsResumeDirection {
   /// Les seances reportees que personne n'a encore datees (directeur, 25/12/2026) : le sujet et l'introduction d'un
   /// resume qui ne contient que cela, et le libelle de la ligne.
   sujetDates: (n: number) => string
-  introDates: string
+  introDates: (n: number) => string
   datesAFixer: string
   /// Une ligne : la sorte, puis son nombre.
   ligne: (libelle: string, n: number) => string
@@ -57,7 +57,8 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     intro: 'Voici ce que l’application vous a signalé ces dernières 24 heures.',
     vide: 'Rien de nouveau ces dernières 24 heures.',
     sujetDates: (n) => `Nouvelles dates à fixer : ${n}`,
-    introDates: 'Des séances reportées attendent encore leur nouvelle date.',
+    introDates: (n) =>
+      n > 1 ? 'Des séances reportées attendent encore leur nouvelle date.' : 'Une séance reportée attend encore sa nouvelle date.',
     datesAFixer: 'Séances reportées sans nouvelle date',
     ligne: (l, n) => `${l} : ${n}`,
     ouvrir: 'Ouvrir',
@@ -92,7 +93,8 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     intro: 'Here is what the app reported to you over the last 24 hours.',
     vide: 'Nothing new over the last 24 hours.',
     sujetDates: (n) => `New dates to set: ${n}`,
-    introDates: 'Some postponed sessions still have no new date.',
+    introDates: (n) =>
+      n === 1 ? 'One postponed session still has no new date.' : 'Some postponed sessions still have no new date.',
     datesAFixer: 'Postponed sessions with no new date',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'Open',
@@ -127,7 +129,8 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     intro: 'هذا ما أبلغكم به التطبيق خلال الساعات الأربع والعشرين الماضية.',
     vide: 'لا جديد خلال الساعات الأربع والعشرين الماضية.',
     sujetDates: (n) => `مواعيد جديدة تنتظر التحديد: ${n}`,
-    introDates: 'ما زالت حصص مؤجلة تنتظر موعدها الجديد.',
+    introDates: (n) =>
+      n === 1 ? 'ما زالت حصة مؤجلة تنتظر موعدها الجديد.' : n === 2 ? 'ما زالت حصتان مؤجلتان تنتظران موعدهما الجديد.' : 'ما زالت حصص مؤجلة تنتظر موعدها الجديد.',
     datesAFixer: 'حصص مؤجلة بلا موعد جديد',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'فتح',
@@ -162,7 +165,8 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     intro: 'Esto es lo que la aplicación le señaló en las últimas 24 horas.',
     vide: 'Nada nuevo en las últimas 24 horas.',
     sujetDates: (n) => `Nuevas fechas por fijar: ${n}`,
-    introDates: 'Hay sesiones aplazadas que siguen sin nueva fecha.',
+    introDates: (n) =>
+      n === 1 ? 'Hay una sesión aplazada que sigue sin nueva fecha.' : 'Hay sesiones aplazadas que siguen sin nueva fecha.',
     datesAFixer: 'Sesiones aplazadas sin nueva fecha',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'Abrir',
@@ -197,7 +201,8 @@ export const RESUME_DIRECTION: Record<'fr' | 'en' | 'ar' | 'es' | 'pt', MotsResu
     intro: 'Eis o que a aplicação lhe assinalou nas últimas 24 horas.',
     vide: 'Nada de novo nas últimas 24 horas.',
     sujetDates: (n) => `Novas datas a definir: ${n}`,
-    introDates: 'Há sessões adiadas que continuam sem nova data.',
+    introDates: (n) =>
+      n === 1 ? 'Há uma sessão adiada que continua sem nova data.' : 'Há sessões adiadas que continuam sem nova data.',
     datesAFixer: 'Sessões adiadas sem nova data',
     ligne: (l, n) => `${l}: ${n}`,
     ouvrir: 'Abrir',
@@ -292,7 +297,7 @@ export function resumeDirection(langue: keyof typeof RESUME_DIRECTION, p: Parole
     const cloche = lienDirection(CLOCHE_DIRECTION)
     const blocs: Bloc[] = [
       { type: 'texte', texte: bonjour(d, p) },
-      { type: 'texte', texte: groupes.length > 0 ? m.intro : dates > 0 ? m.introDates : m.vide },
+      { type: 'texte', texte: groupes.length > 0 ? m.intro : dates > 0 ? m.introDates(dates) : m.vide },
       ...(dates > 0
         ? [{ type: 'ligne', texte: ligneDates, libelle: m.ouvrir, href: lienDirection(PLANNING_DIRECTION) } as Bloc]
         : []),

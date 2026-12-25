@@ -5153,6 +5153,9 @@ class Traductions$choixCours$fr {
 	/// fr: 'Le prix a changé : {prix} par mois. Vérifiez, puis envoyez de nouveau.'
 	String prixChange({required Object prix}) => 'Le prix a changé : ${prix} par mois. Vérifiez, puis envoyez de nouveau.';
 
+	/// fr: 'Votre prix vaut maintenant jusqu'à fin {mois}. Vérifiez, puis envoyez de nouveau.'
+	String accordRaccourci({required Object mois}) => 'Votre prix vaut maintenant jusqu\'à fin ${mois}. Vérifiez, puis envoyez de nouveau.';
+
 	/// fr: 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.'
 	String get offreChangee => 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.';
 
@@ -21459,8 +21462,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'La séance du {quand} vous est confiée en remplacement.'
 	String remplacementConfieQuand({required Object quand}) => 'La séance du ${quand} vous est confiée en remplacement.';
 
-	/// fr: 'La séance vous est confiée : entrez dans la salle maintenant, la classe vous attend.'
-	String get remplacementConfieMaintenant => 'La séance vous est confiée : entrez dans la salle maintenant, la classe vous attend.';
+	/// fr: 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.'
+	String get remplacementConfieMaintenant => 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.';
 
 	/// fr: 'Une classe vient d'être créée.'
 	String get classeCreee => 'Une classe vient d\'être créée.';
@@ -21579,11 +21582,11 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Un remplacement se prépare : un enseignant n'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.'
 	String get remplacementPreAlerte => 'Un remplacement se prépare : un enseignant n\'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.';
 
-	/// fr: 'Le remplacement n'est plus nécessaire : l'enseignant de la classe est arrivé. Merci d'avoir été prêt.'
-	String get remplacementInutile => 'Le remplacement n\'est plus nécessaire : l\'enseignant de la classe est arrivé. Merci d\'avoir été prêt.';
+	/// fr: 'Le remplacement n'est plus nécessaire : l'enseignant du cours est arrivé. Merci d'avoir été prêt.'
+	String get remplacementInutile => 'Le remplacement n\'est plus nécessaire : l\'enseignant du cours est arrivé. Merci d\'avoir été prêt.';
 
-	/// fr: 'L'enseignant de la classe n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
-	String get titulaireEnRetard => 'L\'enseignant de la classe n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
+	/// fr: 'L'enseignant n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
+	String get titulaireEnRetard => 'L\'enseignant n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
 
 	/// fr: 'Un enseignant n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
 	String get titulaireEnRetardDirection => 'Un enseignant n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';
@@ -37703,8 +37706,8 @@ class Traductions$h18$famille$fr {
 	/// fr: 'La séance du {quand} n'a pas eu lieu : aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.'
 	String aVenir({required Object quand}) => 'La séance du ${quand} n\'a pas eu lieu : aucun enseignant n\'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu\'elle sera fixée.';
 
-	/// fr: 'La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant de la classe : date fixée par {qui} le {le}.'
-	String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'La séance du ${quand} n\'a pas eu lieu. Elle aura lieu le ${nouvelle}, avec l\'enseignant de la classe : date fixée par ${qui} le ${le}.';
+	/// fr: 'La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant du cours : date fixée par {qui} le {le}.'
+	String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'La séance du ${quand} n\'a pas eu lieu. Elle aura lieu le ${nouvelle}, avec l\'enseignant du cours : date fixée par ${qui} le ${le}.';
 
 	/// fr: 'l'enseignant'
 	String get quiEnseignant => 'l\'enseignant';
@@ -37733,8 +37736,8 @@ class Traductions$h18$enseignant$fr {
 	/// fr: 'Date proposée : {quand}.'
 	String proposee({required Object quand}) => 'Date proposée : ${quand}.';
 
-	/// fr: 'Confirmez-la ou choisissez-en une autre avant le {quand} : la classe n'est prévenue qu'après votre geste.'
-	String echeance({required Object quand}) => 'Confirmez-la ou choisissez-en une autre avant le ${quand} : la classe n\'est prévenue qu\'après votre geste.';
+	/// fr: 'Confirmez-la ou choisissez-en une autre avant le {quand} : rien n'est annoncé avant votre geste.'
+	String echeance({required Object quand}) => 'Confirmez-la ou choisissez-en une autre avant le ${quand} : rien n\'est annoncé avant votre geste.';
 
 	/// fr: 'Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.'
 	String get sansProposition => 'Aucun moment libre n\'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.';
@@ -37790,14 +37793,14 @@ class Traductions$h18$planning$fr {
 
 	// Translations
 
-	/// fr: 'Date proposée : {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'est annoncé à la classe.'
-	String proposee({required Object quand, required Object echeance}) => 'Date proposée : ${quand}. L\'enseignant a jusqu\'au ${echeance} pour la confirmer. Rien n\'est annoncé à la classe.';
+	/// fr: 'Date proposée : {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'a encore été annoncé.'
+	String proposee({required Object quand, required Object echeance}) => 'Date proposée : ${quand}. L\'enseignant a jusqu\'au ${echeance} pour la confirmer. Rien n\'a encore été annoncé.';
 
 	/// fr: 'Date proposée : {quand}.'
 	String proposeeSansEcheance({required Object quand}) => 'Date proposée : ${quand}.';
 
-	/// fr: 'L'enseignant n'a pas confirmé à temps : fixez la nouvelle date. Rien n'est annoncé à la classe.'
-	String get relance => 'L\'enseignant n\'a pas confirmé à temps : fixez la nouvelle date. Rien n\'est annoncé à la classe.';
+	/// fr: 'La nouvelle date n'a pas été fixée à temps : fixez-la. Rien n'a encore été annoncé.'
+	String get relance => 'La nouvelle date n\'a pas été fixée à temps : fixez-la. Rien n\'a encore été annoncé.';
 }
 
 // Path: h18.notifications
@@ -37817,14 +37820,14 @@ class Traductions$h18$notifications$fr {
 	/// fr: 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.'
 	String get sansDate => 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.';
 
-	/// fr: 'La séance reportée de la classe {classe} attend toujours sa nouvelle date : fixez-la dans le planning.'
-	String sansDateClasse({required Object classe}) => 'La séance reportée de la classe ${classe} attend toujours sa nouvelle date : fixez-la dans le planning.';
+	/// fr: '{classe} : la séance reportée attend toujours sa nouvelle date. Fixez-la dans le planning.'
+	String sansDateClasse({required Object classe}) => '${classe} : la séance reportée attend toujours sa nouvelle date. Fixez-la dans le planning.';
 
-	/// fr: 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
-	String get sansDateEnseignant => 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.';
+	/// fr: 'Votre séance reportée attend toujours sa nouvelle date : fixez-la depuis Aujourd'hui.'
+	String get sansDateEnseignant => 'Votre séance reportée attend toujours sa nouvelle date : fixez-la depuis Aujourd\'hui.';
 
-	/// fr: 'Votre séance reportée de la classe {classe} attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
-	String sansDateEnseignantClasse({required Object classe}) => 'Votre séance reportée de la classe ${classe} attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.';
+	/// fr: '{classe} : votre séance reportée attend toujours sa nouvelle date. Fixez-la depuis Aujourd'hui.'
+	String sansDateEnseignantClasse({required Object classe}) => '${classe} : votre séance reportée attend toujours sa nouvelle date. Fixez-la depuis Aujourd\'hui.';
 
 	/// fr: 'L'enseignant n'est pas encore dans la salle : un remplaçant est recherché.'
 	String get titulaireEnRetardFoyer => 'L\'enseignant n\'est pas encore dans la salle : un remplaçant est recherché.';
