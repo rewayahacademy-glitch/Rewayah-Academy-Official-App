@@ -249,7 +249,7 @@ void _aucunSucces() {
 void main() {
   final String c1 = Routes.resultatRechargePour('c1');
 
-  group('les neuf etats, tels que le port les rend', () {
+  group('les dix etats, tels que le port les rend', () {
     for (final EtatPaiement etat in EtatPaiement.values) {
       testWidgets(etat.name, (WidgetTester tester) async {
         await _monter(
