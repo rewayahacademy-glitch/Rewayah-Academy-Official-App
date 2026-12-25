@@ -1160,7 +1160,7 @@ void main() {
     });
 
     testWidgets(
-      'seance prolongee : « Seance toujours en direct », sans nombre',
+      'seance prolongee sans l enseignant : « Temps prévu écoulé », sans nombre',
       (WidgetTester tester) async {
         await _monter(
           tester,
@@ -1172,9 +1172,11 @@ void main() {
             ),
           ],
         );
-        expect(find.text(LibellesGroupe.prolongee), findsOneWidget);
-        // Le selecteur et la pastille de la carte disent la meme chose.
-        expect(find.text(t.tc.groupe.temps.enDirect), findsNWidgets(2));
+        // Sans l'enseignant, rien ne dit « en direct » apres l'heure de fin :
+        // le selecteur, la pastille et la ligne de la carte le disent pareil.
+        expect(find.text(LibellesGroupe.prolongee), findsNothing);
+        expect(find.text(t.tc.groupe.temps.enDirect), findsNothing);
+        expect(find.text(t.classe.entree.tempsEcoule), findsNWidgets(3));
         expect(find.textContaining('-'), findsNothing);
       },
     );
@@ -2423,7 +2425,7 @@ void main() {
         find.ancestor(
           of: find.byType(CarteClasseSeance),
           matching: find.byWidgetPredicate(
-            (Widget w) => w is HaloLumiere && w.nature == NatureHalo.aPreparer,
+            (Widget w) => w is LumiereAutour && w.nature == NatureHalo.aPreparer,
           ),
         ),
         findsOneWidget,

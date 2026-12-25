@@ -84,8 +84,7 @@ class _Reportees implements PortSeancesReportees {
   Future<List<SeanceReportee>> mesReports() async => const <SeanceReportee>[];
 
   @override
-  Future<List<ReportFamille>> reportsFamille() async =>
-      const <ReportFamille>[];
+  Future<List<ReportFamille>> reportsFamille() async => const <ReportFamille>[];
 }
 
 Future<void> _laisser(WidgetTester tester) async {
@@ -117,9 +116,8 @@ Future<void> _monter(
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (BuildContext context, Widget? enfant) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(echelle)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(echelle)),
             child: enfant!,
           ),
           home: PlanningPage(semaineInitiale: _lundi),
@@ -230,22 +228,23 @@ void main() {
       );
     });
 
-    test('une lecture sans droit ou pas encore installee n est pas un echec', () {
-      expect(lectureSansCapacite('42501'), isTrue);
-      expect(lectureSansCapacite('PGRST202'), isTrue);
-      expect(lectureSansCapacite('42883'), isTrue);
-      expect(lectureSansCapacite('XX000'), isFalse);
-      expect(lectureSansCapacite(null), isFalse);
-    });
+    test(
+      'une lecture sans droit ou pas encore installee n est pas un echec',
+      () {
+        expect(lectureSansCapacite('42501'), isTrue);
+        expect(lectureSansCapacite('PGRST202'), isTrue);
+        expect(lectureSansCapacite('42883'), isTrue);
+        expect(lectureSansCapacite('XX000'), isFalse);
+        expect(lectureSansCapacite(null), isFalse);
+      },
+    );
   });
 
   group('planning', () {
     test('la ligne dit la date proposee, puis la relance', () {
       expect(phraseProposition(_reportee()), isNull);
       expect(
-        phraseProposition(
-          _reportee(proposee: _proposee, echeance: _echeance),
-        ),
+        phraseProposition(_reportee(proposee: _proposee, echeance: _echeance)),
         h.planning.proposee(
           quand: quandSeanceReportee(_proposee),
           echeance: quandSeanceReportee(_echeance),
@@ -271,43 +270,48 @@ void main() {
       expect(
         deux,
         endsWith(
-          h.planning.proposeeSansEcheance(quand: quandSeanceReportee(_proposee)),
+          h.planning.proposeeSansEcheance(
+            quand: quandSeanceReportee(_proposee),
+          ),
         ),
       );
     });
 
-    testWidgets('la feuille s ouvre avec la date proposee, qui part telle quelle', (
-      WidgetTester tester,
-    ) async {
-      final _Reportees port = _Reportees(<SeanceReportee>[
-        _reportee(proposee: _proposee, echeance: _echeance),
-      ]);
-      await _monter(tester, port);
-      expect(
-        find.textContaining(
-          h.planning.proposee(
-            quand: quandSeanceReportee(_proposee),
-            echeance: quandSeanceReportee(_echeance),
+    testWidgets(
+      'la feuille s ouvre avec la date proposee, qui part telle quelle',
+      (WidgetTester tester) async {
+        final _Reportees port = _Reportees(<SeanceReportee>[
+          _reportee(proposee: _proposee, echeance: _echeance),
+        ]);
+        await _monter(tester, port);
+        expect(
+          find.textContaining(
+            h.planning.proposee(
+              quand: quandSeanceReportee(_proposee),
+              echeance: quandSeanceReportee(_echeance),
+            ),
           ),
-        ),
-        findsOneWidget,
-      );
-      final Finder ligne = find.text(t.snt.planning.ligne(classe: 'Alif'));
-      await tester.ensureVisible(ligne);
-      await tester.tap(ligne);
-      await _laisser(tester);
-      verifierUnSeulBoutonPlein(tester);
-      final Finder bouton = find.text(t.snt.planning.confirmer).last;
-      await tester.ensureVisible(bouton);
-      await tester.tap(bouton);
-      await _laisser(tester);
-      expect(port.envois, hasLength(1));
-      expect(port.envois.single.isAtSameMomentAs(_proposee), isTrue);
-      expect(
-        find.text(t.snt.planning.fixee(quand: quandSeanceReportee(_proposee))),
-        findsOneWidget,
-      );
-    });
+          findsOneWidget,
+        );
+        final Finder ligne = find.text(t.snt.planning.ligne(classe: 'Alif'));
+        await tester.ensureVisible(ligne);
+        await tester.tap(ligne);
+        await _laisser(tester);
+        verifierUnSeulBoutonPlein(tester);
+        final Finder bouton = find.text(t.snt.planning.confirmer).last;
+        await tester.ensureVisible(bouton);
+        await tester.tap(bouton);
+        await _laisser(tester);
+        expect(port.envois, hasLength(1));
+        expect(port.envois.single.isAtSameMomentAs(_proposee), isTrue);
+        expect(
+          find.text(
+            t.snt.planning.fixee(quand: quandSeanceReportee(_proposee)),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('320 px, texte a 200 % : la relance se lit', (
       WidgetTester tester,
@@ -401,50 +405,73 @@ void main() {
       }
     });
 
-    test('le tuteur, hors de la salle, ne lit jamais « restez dans la salle »', () {
-      final evenements = t.notifications.evenements;
-      expect(
-        contenuNotificationPour(
-          'titulaire_en_retard',
-          const <String, dynamic>{'portee': 'foyer'},
-        ).titre,
-        h.notifications.titulaireEnRetardFoyer,
-      );
-      expect(
-        contenuNotificationPour(
-          'remplacant_arrive',
-          const <String, dynamic>{'portee': 'foyer'},
-        ).titre,
-        h.notifications.remplacantArriveFoyer,
-      );
-      // L'eleve, dans la salle, et la direction gardent leur phrase.
-      expect(
-        contenuNotificationPour(
-          'titulaire_en_retard',
-          const <String, dynamic>{'portee': 'soi'},
-        ).titre,
-        evenements.titulaireEnRetard,
-      );
-      expect(
-        contenuNotificationPour(
-          'remplacant_arrive',
-          const <String, dynamic>{'portee': 'soi'},
-        ).titre,
-        evenements.remplacantArrive,
-      );
-      expect(
-        contenuNotificationPour(
-          'titulaire_en_retard',
-          const <String, dynamic>{'portee': 'direction'},
-        ).titre,
-        evenements.titulaireEnRetardDirection,
-      );
-      for (final String phrase in <String>[
-        h.notifications.titulaireEnRetardFoyer,
-        h.notifications.remplacantArriveFoyer,
+    test('un cours individuel aussi se reporte : jamais « classe »', () async {
+      for (final (AppLocale langue, RegExp mot) in <(AppLocale, RegExp)>[
+        (AppLocale.fr, RegExp('classe', caseSensitive: false)),
+        (AppLocale.en, RegExp(r'\bclass\b', caseSensitive: false)),
+        (AppLocale.ar, RegExp('فصل')),
       ]) {
-        expect(phrase.toLowerCase(), isNot(contains('restez')));
+        await LocaleSettings.setLocale(langue);
+        final h18 = t.h18;
+        for (final String phrase in <String>[
+          h18.enseignant.echeance(quand: '-'),
+          h18.planning.proposee(quand: '-', echeance: '-'),
+          h18.planning.relance,
+          h18.famille.fixee(quand: '-', nouvelle: '-', qui: '-', le: '-'),
+          h18.notifications.sansDateClasse(classe: '-'),
+          h18.notifications.sansDateEnseignantClasse(classe: '-'),
+          t.notifications.evenements.titulaireEnRetardDirection,
+        ]) {
+          expect(phrase, isNot(matches(mot)), reason: '$langue');
+        }
       }
     });
+
+    test(
+      'le tuteur, hors de la salle, ne lit jamais « restez dans la salle »',
+      () {
+        final evenements = t.notifications.evenements;
+        expect(
+          contenuNotificationPour(
+            'titulaire_en_retard',
+            const <String, dynamic>{'portee': 'foyer'},
+          ).titre,
+          h.notifications.titulaireEnRetardFoyer,
+        );
+        expect(
+          contenuNotificationPour('remplacant_arrive', const <String, dynamic>{
+            'portee': 'foyer',
+          }).titre,
+          h.notifications.remplacantArriveFoyer,
+        );
+        // L'eleve, dans la salle, et la direction gardent leur phrase.
+        expect(
+          contenuNotificationPour(
+            'titulaire_en_retard',
+            const <String, dynamic>{'portee': 'soi'},
+          ).titre,
+          evenements.titulaireEnRetard,
+        );
+        expect(
+          contenuNotificationPour('remplacant_arrive', const <String, dynamic>{
+            'portee': 'soi',
+          }).titre,
+          evenements.remplacantArrive,
+        );
+        expect(
+          contenuNotificationPour(
+            'titulaire_en_retard',
+            const <String, dynamic>{'portee': 'direction'},
+          ).titre,
+          evenements.titulaireEnRetardDirection,
+        );
+        for (final String phrase in <String>[
+          h.notifications.titulaireEnRetardFoyer,
+          h.notifications.remplacantArriveFoyer,
+        ]) {
+          expect(phrase.toLowerCase(), isNot(contains('restez')));
+        }
+      },
+    );
   });
 }

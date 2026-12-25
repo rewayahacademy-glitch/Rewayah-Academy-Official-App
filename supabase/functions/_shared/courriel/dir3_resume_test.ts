@@ -142,7 +142,8 @@ Deno.test('nouvelle date (25/12/2026) : ce qui attend une date vient en premier,
     const seul = rendre(ligne({ ...TROIS, total: 0, groupes: [], dates_a_fixer: 2 }), l).contenu
     assertEquals(seul.sujet, m.sujetDates(2), l)
     assertEquals(seul.blocs.map((b) => b.type), ['texte', 'texte', 'ligne', 'bouton', 'note'], l)
-    assertEquals(seul.blocs[1], { type: 'texte', texte: m.introDates }, l)
+    assertEquals(seul.blocs[1], { type: 'texte', texte: m.introDates(2) }, l)
+    assert(m.introDates(1) !== m.introDates(3), `${l} : une seule séance se dit au singulier`)
     const attendue = { type: 'ligne', texte: m.ligne(m.datesAFixer, 2), libelle: m.ouvrir, href: PLANNING }
     assertEquals(seul.blocs[2], attendue as typeof seul.blocs[number], l)
     assert(!JSON.stringify(seul).includes(m.vide), `${l} : jamais « rien de nouveau »`)

@@ -324,8 +324,8 @@ SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(4, '07:03')) = 0 AND pg
   'courriels.modeles_jamais contient le modele : aucun resume');
 
 -- ---------------------------------------------------------------------------------------------------------------------
--- 8 bis. Directeur, 25/12/2026 : une seance reportee que personne n'a datee a temps est dite chaque jour, meme sans autre
--- fait, jusqu'a ce que sa date soit fixee. Le rappel de la cloche ne se compte pas une seconde fois.
+-- 8 bis. Directeur, 25/12/2026 : toute seance reportee sans nouvelle date d'une classe ouverte est dite chaque jour, meme
+-- sans autre fait et avant l'echeance, jusqu'a ce que sa date soit fixee. Le rappel de la cloche ne se compte pas une seconde fois.
 -- ---------------------------------------------------------------------------------------------------------------------
 UPDATE public.app_config SET value = value - 'direction_resume_quotidien' WHERE key = 'courriels.modeles_jamais';
 SELECT pg_temp.vrai(pg_temp.resumes('6') = 0, 'A6 n''a toujours aucun fait ni aucun resume');
@@ -339,27 +339,36 @@ INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, wee
 INSERT INTO public.seances_reportees (id, session_id, groupe_id, enseignant_titulaire_id, echeance) VALUES
  (pg_temp.u('91'), pg_temp.u('71'), pg_temp.u('81'), pg_temp.u('8'), pg_temp.r(5, '07:30')),
  (pg_temp.u('92'), pg_temp.u('72'), pg_temp.u('82'), pg_temp.u('8'), pg_temp.r(4, '07:30')),
- -- Un report d'avant le 18/12, sans echeance : dans le planning seulement.
+ -- Un report d'avant le 18/12, sans echeance : compte aussi.
  (pg_temp.u('93'), pg_temp.u('73'), pg_temp.u('81'), pg_temp.u('8'), NULL);
 SET LOCAL session_replication_role = origin;
-SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(5, '07:03')) >= 0 AND pg_temp.resumes('6') = 0,
-  'avant l''echeance, classe finie, report sans echeance : rien a dire');
+SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(5, '07:03')) >= 1
+  AND (SELECT (s.donnees ->> 'dates_a_fixer')::integer = 2 AND s.donnees -> 'groupes' = '[]'::jsonb
+         FROM pg_temp.resume('6', pg_temp.jour_r(5)) s),
+  'avant l''echeance et sans echeance : les deux comptent ; la classe finie ne compte pas');
 SELECT pg_temp.fait('6', 'seance_reportee_sans_date', '/admin/operations/planning', pg_temp.r(5, '07:31'),
   jsonb_build_object('session_id', pg_temp.u('71'), 'portee', 'direction', 'source_id', 'h18-sans-date:dir3'));
 SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(6, '07:03')) >= 1
-  AND (SELECT (s.donnees ->> 'dates_a_fixer')::integer = 1 AND s.donnees -> 'groupes' = '[]'::jsonb
+  AND (SELECT (s.donnees ->> 'dates_a_fixer')::integer = 2 AND s.donnees -> 'groupes' = '[]'::jsonb
          FROM pg_temp.resume('6', pg_temp.jour_r(6)) s),
-  'echeance passee : le resume dit une date a fixer ; le rappel de la cloche n''est pas compte en plus');
+  'echeance passee : le resume dit les memes dates a fixer ; le rappel de la cloche n''est pas compte en plus');
 SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(7, '07:03')) >= 1
-  AND (SELECT (s.donnees ->> 'dates_a_fixer')::integer = 1 FROM pg_temp.resume('6', pg_temp.jour_r(7)) s),
+  AND (SELECT (s.donnees ->> 'dates_a_fixer')::integer = 2 FROM pg_temp.resume('6', pg_temp.jour_r(7)) s),
   'le lendemain, toujours sans date : le resume le redit');
 SET LOCAL session_replication_role = replica;
 UPDATE public.seances_reportees SET seance_nouvelle_id = pg_temp.u('74'), fixee_le = now(), fixee_par = pg_temp.u('6'),
        fixee_par_role = 'direction' WHERE id = pg_temp.u('91');
 SET LOCAL session_replication_role = origin;
-SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(8, '07:03')) >= 0
-  AND pg_temp.resume('6', pg_temp.jour_r(8)) IS NULL AND pg_temp.resumes('6') = 2,
-  'la date fixee : le resume n''en parle plus');
+SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(8, '07:03')) >= 1
+  AND (SELECT (s.donnees ->> 'dates_a_fixer')::integer = 1 FROM pg_temp.resume('6', pg_temp.jour_r(8)) s),
+  'une date fixee : il en reste une');
+SET LOCAL session_replication_role = replica;
+UPDATE public.seances_reportees SET seance_nouvelle_id = pg_temp.u('75'), fixee_le = now(), fixee_par = pg_temp.u('6'),
+       fixee_par_role = 'direction' WHERE id = pg_temp.u('93');
+SET LOCAL session_replication_role = origin;
+SELECT pg_temp.vrai(private.dir3_resume_passer(pg_temp.r(9, '07:03')) >= 0
+  AND pg_temp.resume('6', pg_temp.jour_r(9)) IS NULL AND pg_temp.resumes('6') = 4,
+  'toutes les dates fixees : le resume n''en parle plus');
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 9. Droits.
