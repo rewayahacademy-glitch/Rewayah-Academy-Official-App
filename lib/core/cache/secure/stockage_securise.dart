@@ -32,7 +32,8 @@ abstract interface class StockageSecurise {
   /// Efface le jeton d'un profil, sur revocation par le tuteur.
   Future<void> oublierAppareil(String profilId);
 
-  /// Lit l'empreinte du code d'un profil.
+  /// Lit l'empreinte du code d'un profil. Leve [CodePersonnelIllisible] quand ce
+  /// navigateur ne sait plus la dechiffrer : il y avait un code.
   Future<String?> empreintePin(String profilId);
 
   /// Ecrit l'empreinte du code d'un profil.
@@ -51,6 +52,14 @@ abstract interface class StockageSecurise {
   /// : elle vient du client, donc elle est forgeable. C'est le jeton, emis par
   /// le serveur, qui fait foi.
   Future<String> empreinteAppareil();
+}
+
+/// Un code personnel existe, et ce navigateur ne sait plus le lire. En choisir
+/// un autre ouvrirait la connexion d'un eleve a qui prend l'appareil : il faut
+/// un nouveau code du parent.
+class CodePersonnelIllisible implements Exception {
+  /// Cree l'erreur.
+  const CodePersonnelIllisible();
 }
 
 /// Le coffre du systeme.
@@ -99,8 +108,14 @@ class StockageSecuriseCoffre implements StockageSecurise {
   }
 
   @override
-  Future<String?> empreintePin(String profilId) =>
-      _lire('$_prefixeEmpreintePin$profilId');
+  Future<String?> empreintePin(String profilId) async {
+    try {
+      return await _coffre.read(key: '$_prefixeEmpreintePin$profilId');
+    } on Object {
+      if (!_navigateur) rethrow;
+      throw const CodePersonnelIllisible();
+    }
+  }
 
   @override
   Future<void> enregistrerEmpreintePin(String profilId, String empreinte) =>

@@ -61,7 +61,11 @@ void main() {
         ]);
       final StockageSecuriseCoffre coffre = StockageSecuriseCoffre(c, true);
       expect(await coffre.jetonAppareil('p1'), isNull);
-      expect(await coffre.empreintePin('p1'), isNull);
+      // Il y avait un code personnel : on ne fait pas comme s'il manquait.
+      await expectLater(
+        coffre.empreintePin('p1'),
+        throwsA(isA<CodePersonnelIllisible>()),
+      );
       await connecterCetAppareil(
         service: _Serveur(),
         coffre: coffre,
