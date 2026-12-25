@@ -41,7 +41,14 @@ class LecturesCahier {
     }
     await rayon.ecrire(seanceId, <String, Object?>{
       'le': DateTime.now().toUtc().toIso8601String(),
-      'lecture': point.lecture,
+      // Le strict necessaire : ceux dont le point parle, par leur prenom. Les
+      // absents se lisent au serveur.
+      'lecture': switch (point.lecture) {
+        final Map<String, Object?> lu => <String, Object?>{
+          ...lu,
+        }..remove('hors_point'),
+        final Object? lu => lu,
+      },
     });
     final List<MapEntry<String, Object?>> tout =
         (await rayon.lire()).entries.toList()

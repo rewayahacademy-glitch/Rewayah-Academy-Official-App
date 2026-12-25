@@ -287,16 +287,7 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
     final BrouillonsPoint brouillons = ref.read(
       brouillonsPointProvider.notifier,
     );
-    final SortEnvoi sort;
-    try {
-      sort = await _essayer(envoi);
-    } on EchecPointSeance catch (e) {
-      // Un autre envoi fait foi : ce qui est la-bas se corrige.
-      if (e.refus == RefusPoint.dejaEnvoye && _encore(rayon)) {
-        unawaited(brouillons.effacer(seanceId));
-      }
-      rethrow;
-    }
+    final SortEnvoi sort = await _essayer(envoi);
     if (sort is EnvoiGarde && !await ecrit) {
       return const EnvoiGarde(surAppareil: false);
     }
@@ -358,7 +349,7 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       }
       if (!_encore(rayon)) {
         // Recu pour la personne d'avant : seul son rayon l'oublie.
-        unawaited(rayon?.ecrire(envoi.seanceId, null));
+        _effacer(rayon, envoi);
         return EnvoiRecu(recu);
       }
       // La page gardee pour le hors ligne dirait encore « a envoyer ».
@@ -374,18 +365,24 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       if (e.refus == RefusPoint.reseau) return const EnvoiGarde();
       if (!_encore(rayon)) return const EnvoiGarde();
       bool rendu = true;
-      // Parti sans elle et refuse : les gestes reviennent a la personne avant
-      // que l'envoi s'efface. Ce qu'elle a repris depuis l'emporte.
-      if (seul && e.refus != RefusPoint.dejaEnvoye) {
-        rendu = await ref
-            .read(brouillonsPointProvider.notifier)
-            .garder(
-              envoi.seanceId,
-              ref.read(brouillonsPointProvider)[envoi.seanceId] ??
-                  envoi.versBrouillon(),
-            );
-        if (!_encore(rayon)) return const EnvoiGarde();
+      // Refuse : les gestes reviennent a la personne avant que l'envoi
+      // s'efface. Ce qu'elle a repris depuis l'emporte.
+      final BrouillonsPoint brouillons = ref.read(
+        brouillonsPointProvider.notifier,
+      );
+      if (e.refus == RefusPoint.dejaEnvoye) {
+        rendu = await brouillons.proposerEnCorrection(
+          envoi.seanceId,
+          envoi.versBrouillon(),
+        );
+      } else if (seul) {
+        rendu = await brouillons.garder(
+          envoi.seanceId,
+          ref.read(brouillonsPointProvider)[envoi.seanceId] ??
+              envoi.versBrouillon(),
+        );
       }
+      if (!_encore(rayon)) return const EnvoiGarde();
       _retirer(rayon, envoi, coffre: rendu);
       rethrow;
     } on Object catch (erreur) {
@@ -415,7 +412,24 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
     _finis.add(envoi.id);
     if (state[envoi.seanceId]?.id != envoi.id) return;
     state = <String, EnvoiCahier>{...state}..remove(envoi.seanceId);
-    if (coffre) unawaited(rayon?.ecrire(envoi.seanceId, null));
+    if (coffre) _effacer(rayon, envoi);
+  }
+
+  /// Efface [envoi] de l'appareil, et lui seul : la version plus recente d'un
+  /// autre onglet est reprise ici.
+  void _effacer(RayonGarde? rayon, EnvoiCahier envoi) {
+    if (rayon == null) return;
+    unawaited(
+      rayon
+          .effacerSi(
+            envoi.seanceId,
+            (Object? garde) =>
+                EnvoiCahier.depuisJson(envoi.seanceId, garde)?.id == envoi.id,
+          )
+          .then((bool efface) async {
+            if (!efface && _encore(rayon)) await _relire(rayon);
+          }),
+    );
   }
 
   /// Un essai pour chaque cahier garde, sauf les [EnvoiCahier.ancien]s, que la
@@ -467,6 +481,10 @@ final FutureProvider<bool> envoisPretsProvider = FutureProvider<bool>((
   await ref.read(envoisCahierProvider.notifier).pret;
   return true;
 });
+
+/// L'avis « Ecrire le point » de cette seance : confirme, il ne le reclame
+/// plus.
+String cleAvisCahier(String seanceId) => 'cahier-$seanceId';
 
 /// Dit a la personne ce qu'un depart sans elle a donne.
 typedef DireDepart = void Function(int partis, List<RefusPoint> refuses);

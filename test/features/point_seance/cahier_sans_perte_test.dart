@@ -44,6 +44,9 @@ class _Coffre extends CoffreCahiersMemoire {
   bool plein = false;
   bool muet = false;
 
+  /// La prochaine ecriture attend, puis s'ecrit.
+  Completer<void>? lenteur;
+
   @override
   Future<Map<String, String>> lire(String profilId, RayonCahier rayon) => muet
       ? Completer<Map<String, String>>().future
@@ -58,6 +61,12 @@ class _Coffre extends CoffreCahiersMemoire {
   ) {
     if (muet) return Completer<void>().future;
     if (plein && texte != null) throw StateError('quota');
+    if (lenteur case final Completer<void> attente) {
+      lenteur = null;
+      return attente.future.then(
+        (_) => super.ecrire(profilId, rayon, seanceId, texte),
+      );
+    }
     return super.ecrire(profilId, rayon, seanceId, texte);
   }
 }
@@ -583,10 +592,92 @@ void main() {
     await tester.pump();
     await _fini(tester, c.envois.fermer());
     await _fini(tester, c.brouillons.fermer());
-    await _fini(tester, viderCoffreCahiers(coffre, 'a'));
+    await _fini(tester, coffre.vider('a'));
     porte.complete();
     await _fini(tester, depart);
     expect(coffre.contenu, isEmpty);
+  });
+
+  testWidgets('une ecriture lente finit apres la deconnexion : rien ne reste', (
+    WidgetTester tester,
+  ) async {
+    final _Coffre coffre = _Coffre();
+    final ProviderContainer c = await _onglet(tester, _Serveur(), coffre);
+    final Completer<void> lenteur = coffre.lenteur = Completer<void>();
+    unawaited(
+      c.brouillons.garder(
+        's1',
+        const BrouillonPoint(correction: false, reponses: _acquis),
+      ),
+    );
+    await tester.pump();
+    await _fini(tester, c.brouillons.fermer());
+    await _fini(tester, coffre.vider('a'));
+    lenteur.complete();
+    await tester.pump(const Duration(seconds: 1));
+    expect(coffre.contenu, isEmpty);
+  });
+
+  testWidgets('un autre onglet a pose plus recent : l ancien parti ne '
+      'l efface pas, il part a son tour', (WidgetTester tester) async {
+    final _Coffre coffre = _Coffre();
+    final _Serveur serveur = _Serveur()..coupe = true;
+    final ProviderContainer un = await _onglet(tester, serveur, coffre);
+    await _fini(tester, un.confirmer('s2'));
+    serveur.coupe = false;
+    final Completer<void> porte = serveur.porte = Completer<void>();
+    final Future<Object?> depart = un.envois.reessayer();
+    await tester.pump();
+    // Posee pendant que l'ancienne est en route.
+    coffre.contenu['a/envois/s2'] = jsonEncode(
+      EnvoiCahier(
+        id: 'autre-onglet',
+        seanceId: 's2',
+        correction: true,
+        reponses: _aRenforcer,
+        le: DateTime.now().add(const Duration(seconds: 5)),
+      ).versJson(),
+    );
+    porte.complete();
+    await _fini(tester, depart);
+    await tester.pump();
+    await tester.pump();
+    expect(coffre.contenu.keys, <String>['a/envois/s2']);
+    expect(un.read(envoisCahierProvider)['s2']?.id, 'autre-onglet');
+    await _fini(tester, un.envois.reessayer());
+    await tester.pump();
+    expect(coffre.contenu, isEmpty);
+    expect(serveur.ecrits.last.reponses, _aRenforcer);
+  });
+
+  testWidgets('session expiree, un autre compte prend l appareil : il ne voit '
+      'rien, sa sortie n efface rien, et A retrouve tout', (
+    WidgetTester tester,
+  ) async {
+    final _Coffre coffre = _Coffre();
+    final _Serveur serveur = _Serveur()..coupe = true;
+    final _Session session = _Session('a');
+    final ProviderContainer c = await _onglet(
+      tester,
+      serveur,
+      coffre,
+      session: session,
+    );
+    for (final String s in <String>['s1', 's2', 's3', 's4']) {
+      await _fini(tester, c.confirmer(s));
+    }
+    session.passerA('b');
+    await tester.pump();
+    await tester.pump();
+    expect(c.read(envoisCahierProvider), isEmpty);
+    await _fini(tester, c.confirmer('s1', _aRenforcer));
+    await _fini(tester, coffre.vider('b'));
+    expect(coffre.contenu.keys, hasLength(4));
+    session.passerA('a');
+    await tester.pump();
+    await _fini(tester, c.envois.relire());
+    expect(c.read(envoisCahierProvider).keys, <String>{'s1', 's2', 's3', 's4'});
+    expect(c.read(envoisCahierProvider)['s1']!.reponses, _acquis);
   });
 
   testWidgets(

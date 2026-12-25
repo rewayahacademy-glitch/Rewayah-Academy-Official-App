@@ -449,7 +449,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       relireApresPoint(portee.invalidate);
       final AvisEphemereControleur avis = portee.read(
         avisEphemereProvider.notifier,
-      );
+      )..oublier(cleAvisCahier(seanceId));
       switch (sort) {
         case EnvoiGarde(surAppareil: false):
           avis.echec(t.pointSeance.pasGardeEnvoi);
