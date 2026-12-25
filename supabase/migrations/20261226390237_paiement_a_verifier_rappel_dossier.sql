@@ -1,4 +1,4 @@
--- PAIEMENT A VERIFIER 5/5 (25/12/2026) : le rappel qui suit une cloture, le dossier, la page de resultat et les listes.
+-- PAIEMENT A VERIFIER 6/6 (25/12/2026) : le rappel qui suit une cloture, le dossier, la page de resultat et les listes.
 -- Une facture deja relancee avant la verification n'etait plus jamais relancee : l'acces etait coupe sans rappel. Desormais, le
 -- lendemain de la cloture, s'il reste a payer, un vrai rappel part (« paiement_relance ») ; la coupure attend ce rappel et
 -- paiement.delai_jours. Le rappel est journalise a part (« rappel »), une fois par facture et par cloture.
@@ -95,7 +95,9 @@ CREATE OR REPLACE FUNCTION private.pav_etat(p_commande uuid, p_profils uuid[]) R
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT pg_catalog.jsonb_build_object('a_jour', b.j -> 'a_jour', 'reste_a_payer_mineur', b.j -> 'reste_mineur',
            'reste_a_payer_devise', b.j -> 'devise', 'frais_mineur', b.j -> 'frais_mineur', 'date_limite', b.j -> 'date_limite',
-           'issue', CASE WHEN v.clos_le IS NULL THEN NULL WHEN private.pav_conteste(p_commande, '{perdu}') THEN 'contestation_perdue'
+           'issue', CASE WHEN v.clos_le IS NULL THEN CASE WHEN private.pav_conteste(p_commande, '{ouvert}') THEN 'contestation' END
+                         WHEN private.pav_conteste(p_commande, '{perdu}') THEN 'contestation_perdue'
+                         WHEN v.clos_comment = 'compte' AND v.compte_mineur = 0 THEN 'rendu'  -- compte, puis tout rendu
                          ELSE v.clos_comment END)
     FROM public.paiements_a_verifier v CROSS JOIN LATERAL (SELECT private.pav_bilan(p_commande, p_profils) AS j) b
    WHERE v.commande_id = p_commande;
@@ -112,7 +114,6 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
              'recu_mineur', v.recu_mineur, 'recu_devise', v.recu_devise,
              'rendu_mineur', v.rendu_mineur, 'compte_mineur', v.compte_mineur,
              'reste_mineur', CASE WHEN v.recu_mineur IS NOT NULL THEN greatest(private.pav_reste(v), 0) END,
-             'double_mineur', private.pav_exces(v),
              'double_possible_mineur', private.pav_double_possible(v), 'rouvert_le', v.rouvert_le,
              'contestation', (SELECT pg_catalog.jsonb_build_object('statut', l.statut, 'montant_mineur', l.montant_mineur,
                                 'devise', l.devise, 'ouvert_le', l.ouvert_le, 'clos_le', l.clos_le)
@@ -139,10 +140,11 @@ SELECT pg_temp.remplacer('public.fiche_eleve_direction(uuid)',
 $a$      'deja_paye', private.fac_deja_paye(p_eleve_id),$a$,
 $b$      'deja_paye', private.fac_deja_paye(p_eleve_id),
       'a_verifier', private.pav_dossier(p_eleve_id, v_masque),  -- PAV$b$);
--- La page de resultat : presente seulement pour un paiement a verifier, en argent reel. Vide tant qu'il est ouvert.
+-- La page de resultat : presente seulement pour un paiement a verifier, en argent reel. Vide tant qu'il est ouvert, sauf
+-- pendant une contestation : elle dit ce qui reste, sans date (l'acces est deja suspendu).
 CREATE OR REPLACE FUNCTION private.pav_verification(p_commande uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT coalesce((SELECT pg_catalog.jsonb_build_object('verification', CASE WHEN v.clos_le IS NOT NULL THEN e.j
+  SELECT coalesce((SELECT pg_catalog.jsonb_build_object('verification', CASE WHEN v.clos_le IS NOT NULL OR e.j ->> 'issue' = 'contestation' THEN e.j
              ELSE (SELECT pg_catalog.jsonb_object_agg(k.k, NULL) FROM pg_catalog.jsonb_object_keys(e.j) k(k)) END)
       FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
       CROSS JOIN LATERAL (SELECT private.pav_etat(c.id, ARRAY(SELECT a.profile_id FROM public.commandes_recharge_allocations a

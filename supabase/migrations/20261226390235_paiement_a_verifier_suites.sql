@@ -1,9 +1,11 @@
--- PAIEMENT A VERIFIER 4/5 (25/12/2026) : la banque se manifeste apres coup.
+-- PAIEMENT A VERIFIER 5/6 (25/12/2026) : la banque se manifeste apres coup.
 -- Une contestation d'un paiement a verifier suit le chemin de tout paiement conteste (remboursement_evenement_stripe), pas un
 -- second. Ouverte : la somme deja comptee sort du solde et l'acces est suspendu comme pour un impaye. Gagnee : tout revient seul,
 -- une fois. Perdue : remboursement total, et les frais a la famille. DECISION-TARIFS, 23/11/2026 : « Les frais d'une
 -- contestation perdue vont a la famille (le payeur), jamais au solde d'un enfant : une ligne de la table dettes_famille, avec son
 -- motif » ; FAMILLE-SCENARIOS paragraphe 6, point 8. Une ligne par contestation : jamais deux fois les frais.
+-- Tout paiement : une demande de renseignement qui finit « perdue » sous le meme identifiant, ou une fin arrivee avant
+-- l'ouverture, vaut une contestation ouverte puis perdue. Gagnee ou close sans suite : rien ne bouge.
 -- Un remboursement refuse par la banque dans la devise recue, quand ce n'est pas celle de la commande, est note et rouvre le cas.
 -- Aucune donnee de personne ecrite. Mots d'effacement : aucun. Rejouable : oui. A installer apres 20261226390230.
 -- Must-pass : supabase/tests/scenarios_paiement_a_verifier_suites.sql.
@@ -69,25 +71,6 @@ $b$  SELECT * INTO v_c FROM public.commandes_recharge WHERE id = p_commande;
 SELECT pg_temp.remplacer('private.fac_notifier_remboursement(uuid,text,jsonb)',
 $a$         '/admin/finance/paiements'$a$, $b$         coalesce(private.pav_page(p_commande, p_evenement), '/admin/finance/paiements')$b$);
 
--- 1. Ce qu'une contestation peut reprendre : les credits de la commande, et ceux que la direction a comptes avec sa reference.
-CREATE OR REPLACE FUNCTION private.fac_credits_commande(p_commande uuid)
-RETURNS TABLE (commande_id uuid, rang integer, profile_id uuid, entry_id bigint, montant_mineur bigint)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT a.commande_id, a.rang::integer, a.profile_id, a.entry_id, a.montant_mineur
-    FROM public.commandes_recharge_allocations a WHERE a.commande_id = p_commande
-  UNION ALL
-  SELECT c.id, 1000 + (pg_catalog.row_number() OVER (ORDER BY s.entry_id))::integer, s.profile_id, s.entry_id, s.montant_mineur
-    FROM public.commandes_recharge c JOIN public.paiements_a_verifier v ON v.commande_id = c.id
-    JOIN public.paiements_saisis s ON s.saisi_le >= v.vu_le
-     AND pg_catalog.substring(pg_catalog.upper(s.reference), 'RWY-[0-9A-F]{8}') = c.reference
-   WHERE c.id = p_commande;
-$f$;
-SELECT pg_temp.remplacer('private.fac_rendre_commande(uuid,bigint,text,text,text,uuid)', x.a,
-         pg_catalog.replace(x.a, 'public.commandes_recharge_allocations a', 'private.fac_credits_commande(p_commande) a'))
-  FROM (VALUES ($a$            FROM public.commandes_recharge_allocations a
-           WHERE a.commande_id$a$), ($a$               FROM public.commandes_recharge_allocations a
-              WHERE a.commande_id$a$)) x(a);
-
 -- La coupure immediate, sortie de fac_rouvrir_si_negatif sans changement : la meme pour une somme jamais comptee.
 CREATE OR REPLACE FUNCTION private.fac_couper(p_profil uuid, p_cause text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
@@ -131,12 +114,6 @@ CREATE OR REPLACE FUNCTION private.pav_litige(p_commande uuid, p_issue text, p_e
   p_montant bigint, p_devise text, p_litige text, p_statut text, p_frais bigint) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
 BEGIN
-  IF p_issue = 'litige_inconnu' AND p_litige IS NOT NULL THEN  -- la fin est arrivee avant l'ouverture : l'une, puis l'autre
-    PERFORM public.remboursement_evenement_stripe(p_evenement || ':ouverture', 'charge.dispute.created', p_environnement,
-      p_paiement, p_montant, p_devise, p_litige, CASE WHEN p_statut LIKE 'warning%' THEN p_statut ELSE 'needs_response' END);
-    RETURN public.remboursement_evenement_stripe(p_evenement || ':fin', 'charge.dispute.closed', p_environnement,
-      p_paiement, p_montant, p_devise, p_litige, p_statut, p_frais);
-  END IF;
   IF p_issue IN ('enquete', 'litige_ouvert') THEN  -- la devise recue, qui peut etre une autre que celle de la commande
     UPDATE public.litiges_paiement SET devise = pg_catalog.upper(p_devise) WHERE id = p_litige AND p_devise ~* '^[a-z]{3}$';
   END IF;
@@ -146,6 +123,7 @@ BEGIN
   ELSIF p_issue = 'litige_gagne' THEN
     PERFORM private.fac_retablir_acces(a.profile_id, private.fac_aujourdhui()) FROM public.commandes_recharge_allocations a
       WHERE a.commande_id = p_commande;
+    PERFORM private.pav_reprendre(p_commande, p_evenement);  -- rendu pendant l'examen
   ELSIF p_issue = 'litige_perdu' THEN  -- tout est repris : plus rien a compter ni a rendre
     UPDATE public.paiements_a_verifier SET clos_le = coalesce(clos_le, pg_catalog.clock_timestamp()), clos_comment = 'conteste'
      WHERE commande_id = p_commande AND coalesce(clos_comment, 'compte') = 'compte'
@@ -165,6 +143,56 @@ $b$  IF v_c.etat = 'failed' AND private.pav_litige_suivi(v_c.id, p_type) THEN  -
                                   p_statut, p_frais);
   END IF;
   UPDATE public.paiement_webhooks SET issue = v_issue, commande_id = v_c.id$b$);
+
+-- 1. La fin d'une contestation jamais ouverte ici. Perdue : l'ouverture, puis la fin, par le meme chemin que toute autre.
+CREATE OR REPLACE FUNCTION private.litige_finir(p_commande uuid, l public.litiges_paiement, p_evenement text, p_environnement text,
+  p_paiement text, p_montant bigint, p_devise text, p_litige text, p_statut text, p_frais bigint) RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  v_montant bigint := coalesce(p_montant, l.montant_mineur);
+  v_le timestamptz := pg_catalog.clock_timestamp();
+BEGIN
+  IF p_litige IS NULL THEN
+    RETURN 'litige_inconnu';
+  ELSIF p_statut = 'lost' THEN
+    PERFORM public.remboursement_evenement_stripe(p_evenement || ':ouverture', 'charge.dispute.created', p_environnement,
+      p_paiement, v_montant, p_devise, p_litige, p_statut);
+    RETURN public.remboursement_evenement_stripe(p_evenement || ':fin', 'charge.dispute.closed', p_environnement,
+      p_paiement, v_montant, p_devise, p_litige, p_statut, p_frais);
+  ELSIF l.statut = 'enquete_close' THEN
+    RETURN 'litige_deja_clos';
+  ELSIF l.id IS NOT NULL THEN
+    UPDATE public.litiges_paiement SET statut = 'enquete_close', clos_le = v_le WHERE id = l.id;
+    RETURN 'enquete_close';
+  ELSIF p_statut = 'won' OR p_statut LIKE 'warning%' THEN  -- notee, pour que l'ouverture en retard ne reprenne rien
+    INSERT INTO public.litiges_paiement (id, commande_id, environnement, montant_mineur, devise, statut, ouvert_le, clos_le)
+    VALUES (p_litige, p_commande, p_environnement, coalesce(p_montant, 0), pg_catalog.upper(p_devise),
+            CASE WHEN p_statut = 'won' THEN 'gagne' ELSE 'enquete_close' END, v_le, v_le);
+    RETURN CASE WHEN p_statut = 'won' THEN 'litige_gagne' ELSE 'enquete_close' END;
+  END IF;
+  RETURN 'litige_inconnu';
+END;
+$f$;
+SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)', x.a, x.b)
+  FROM (VALUES
+($a$    ELSIF EXISTS (SELECT 1 FROM public.litiges_paiement WHERE id = p_litige) THEN$a$,
+$b$    ELSIF EXISTS (SELECT 1 FROM public.litiges_paiement WHERE id = p_litige
+                     AND NOT (statut = 'enquete' AND coalesce(p_statut, '') NOT LIKE 'warning%'  -- PAV : l'enquete devient contestation
+                              OR statut = 'enquete_close' AND coalesce(p_statut, '') = 'lost')) THEN$b$),
+($a$coalesce(p_montant, 0), v_c.devise, 'ouvert');$a$,
+$b$coalesce(p_montant, 0), v_c.devise, 'ouvert')
+      ON CONFLICT (id) DO UPDATE SET statut = 'ouvert', montant_mineur = excluded.montant_mineur, clos_le = NULL,
+        ouvert_le = pg_catalog.clock_timestamp();$b$),
+($a$    IF v_l.id IS NULL THEN
+      v_issue := 'litige_inconnu';
+    ELSIF v_l.statut = 'enquete' THEN
+      UPDATE public.litiges_paiement SET statut = 'enquete_close', clos_le = pg_catalog.clock_timestamp()
+       WHERE id = v_l.id;
+      v_issue := 'enquete_close';
+$a$, $b$    IF v_l.id IS NULL OR v_l.statut IN ('enquete', 'enquete_close') THEN  -- PAV
+      v_issue := private.litige_finir(v_c.id, v_l, p_evenement, p_environnement, p_paiement, p_montant, p_devise, p_litige,
+                                      p_statut, p_frais);
+$b$)) x(a, b);
 
 -- 2. Le remboursement refuse dans la devise recue. La ligne ecrite rouvre le cas (declencheur pav_refus).
 CREATE OR REPLACE FUNCTION private.pav_echec_devise(p_commande uuid, p_environnement text, p_remboursement text, p_montant bigint,
@@ -193,5 +221,6 @@ $a$      v_issue := 'devise_differente';$a$,
 $b$      v_issue := private.pav_echec_devise(v_c.id, p_environnement, p_remboursement, p_montant, p_devise, p_statut, v_cause,  -- PAV
         p_evenement);$b$);
 REVOKE ALL ON FUNCTION private.pav_litige(uuid, text, text, text, text, bigint, text, text, text, bigint),
-  private.pav_page(uuid, text), private.fac_credits_commande(uuid), private.fac_couper(uuid, text),
+  private.pav_page(uuid, text), private.fac_couper(uuid, text),
+  private.litige_finir(uuid, public.litiges_paiement, text, text, text, bigint, text, text, text, bigint),
   private.pav_echec_devise(uuid, text, text, bigint, text, text, text, text) FROM public, anon, authenticated, service_role;
