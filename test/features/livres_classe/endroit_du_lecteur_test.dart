@@ -119,6 +119,9 @@ void main() {
       )..choisir(enfants);
       expect(ici.page, 1);
       expect(ici.place, isNull);
+      // La personne choisit cette page : elle est a elle, meme la premiere.
+      expect(ici.aller(1, dans: enfants), isTrue);
+      expect(ici.place!.page, 1);
       ici.aller(2, dans: enfants);
       expect(ici.place!.page, 2);
     },
