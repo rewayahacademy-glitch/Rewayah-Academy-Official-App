@@ -101,6 +101,27 @@ DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; o uuid; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A-comptes', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+-- ===== A3. Toutes les saisons (20261226397000) : a La Mecque, l'heure ne change pas l'ete ; 18 h a Paris y est 20 h l'hiver et
+-- 19 h l'ete. Libre de 19 h a 21 h, un enseignant couvre toute l'annee et compte ; libre une saison, il ne compte pas.
+DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; v uuid; BEGIN
+  adm := pg_temp.admin();
+  PERFORM pg_temp.mk_offre(adm, 'enfant', 'francais', ARRAY[1, 3, 5], 18);
+  PERFORM pg_temp.recrute('female', ARRAY['francais']);                                                                  -- compte (Paris)
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '21:00'), 'Asia/Riyadh');       -- compte
+  v := pg_temp.mk_ens('female', ARRAY['francais'], 'Recrute');
+  PERFORM pg_temp.mk_dispo(v, ARRAY[1, 1, 3, 3, 5, 5], ARRAY[19, 20, 19, 20, 19, 20], 'Asia/Riyadh');                    -- compte (recrute)
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '20:00'), 'Asia/Riyadh');       -- l'ete seulement
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('20:00', '21:00'), 'Asia/Riyadh');       -- l'hiver seulement
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'],
+    '[{"jour":1,"debut":"19:00","fin":"21:00"},{"jour":3,"debut":"19:00","fin":"21:00"},{"jour":5,"debut":"20:00","fin":"21:00"}]'::jsonb,
+    'Asia/Riyadh');                                                                                                    -- le vendredi, l'hiver seulement
+  e := pg_temp.famille();
+  k := pg_temp.carte_a(pg_temp.vitrine(e), 1, 18);
+  PERFORM pg_temp.verifier((k ->> 'nb_enseignants')::integer = 3, 'nb_enseignants = 3 attendu : ' || coalesce(k ->> 'nb_enseignants', '-'));
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A3-toutes-les-saisons', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
 -- ===== A2. Une famille de garcons ne voit que des hommes ; la langue de la famille est celle de la carte
 DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; BEGIN
   adm := pg_temp.admin();
