@@ -109,6 +109,12 @@ SELECT pg_temp.remplacer('public.remboursement_solder_stripe(text)',
 $a$   WHERE stripe_remboursement = p_remboursement AND etat = 'envoyee';$a$,
 $b$   WHERE stripe_remboursement = p_remboursement AND etat = 'envoyee' AND private.fac_demande_ecrite(id);  -- S2c$b$);
 
+-- « Vrai » dit que la demande est soldee, meme si l'ecriture l'a deja fait.
+SELECT pg_temp.remplacer('public.remboursement_solder_stripe(text)',
+$a$  RETURN FOUND;$a$,
+$b$  RETURN FOUND OR EXISTS (SELECT 1 FROM public.remboursements_demandes  -- S2c
+                           WHERE stripe_remboursement = p_remboursement AND etat = 'remboursee');$b$);
+
 -- Un remboursement fait hors de l'application, puis refuse : l'argent rendu par une demande n'est pas repris a sa place.
 SELECT pg_temp.remplacer('public.remboursement_echec_stripe(text,text,text,text,text,bigint,text,text,text)',
 $a$                                WHERE rp.commande_id = v_c.id AND rp.origine = 'remboursement'), 0)
@@ -153,7 +159,7 @@ BEGIN
   END LOOP;
 END
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '5f4a5f0d7b08b6dad4e580d589ac3954' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'f0164d8ce1fd9e85662326f821f6b30c' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_envoi_incertain(uuid,text)') IS NULL THEN
   RAISE EXCEPTION 'morceau 3 : le morceau 2 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.vt_remboursement_revenu()') IS NOT NULL THEN
