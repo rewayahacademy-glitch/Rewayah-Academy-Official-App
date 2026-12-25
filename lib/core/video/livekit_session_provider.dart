@@ -147,6 +147,16 @@ lk.RoomOptions optionsSalle() => const lk.RoomOptions(
   ),
 );
 
+/// Les reglages de connexion de [role]. Pour un parent en visite, aucun
+/// abonnement automatique : une camera d'eleve n'arrive jamais, meme un
+/// instant ; le moteur demande lui-meme le son de tous
+/// (`_abonnerSonsDuParent`) et les cameras permises. `null` pour tous les
+/// autres roles : les defauts du SDK, comme avant.
+lk.ConnectOptions? optionsConnexion(String role) =>
+    role == roleParentObservateur
+    ? const lk.ConnectOptions(autoSubscribe: false)
+    : null;
+
 /// Le debit de la voix, en bit/s (hors redondance).
 const int debitVoix = 32000;
 
@@ -1128,6 +1138,7 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
+    _abonnerSonsDuParent();
     _publierParticipants();
     // CAMARADES : les cameras deja publiees a l'entree suivent la regle.
     unawaited(_accorderVideos());
@@ -1140,6 +1151,7 @@ class LiveKitSessionProvider
     // widget.
     ecouteur
       ..on<lk.RoomConnectedEvent>((_) {
+        _abonnerSonsDuParent();
         _poser(EtatSalle.connecte);
         _publierParticipants();
         unawaited(_accorderVideos());
@@ -1159,6 +1171,7 @@ class LiveKitSessionProvider
         _poser(EtatSalle.reconnexion);
       })
       ..on<lk.RoomReconnectedEvent>((_) {
+        _abonnerSonsDuParent();
         _finAnnonceReprise();
         // `retabli` et non `connecte` : le protocole exige que le retour d'une
         // coupure se distingue d'une premiere connexion, faute de quoi l'ecran
@@ -1213,7 +1226,10 @@ class LiveKitSessionProvider
         _rendus.oublier(e.participant.identity);
         _publierParticipants();
       })
-      ..on<lk.TrackPublishedEvent>((_) {
+      ..on<lk.TrackPublishedEvent>((lk.TrackPublishedEvent e) {
+        // Un micro qui s'ouvre, ou quelqu'un qui arrive : le SDK dit la piste
+        // avant de ranger la personne dans la salle, elle se lit donc ici.
+        _abonnerSonDuParent(e.publication);
         _publierParticipants();
         unawaited(_accorderVideos());
       })
@@ -1492,6 +1508,8 @@ class LiveKitSessionProvider
   /// qualite connue est rejouee, sinon un lien redevenu bon et stable ne
   /// ramenerait jamais l'image (voir [RepliAudio]).
   Future<void> _battreRepli() async {
+    // Une demande perdue par le reseau est refaite au battement suivant.
+    _abonnerSonsDuParent();
     if (!_repli.videoSuspendue) {
       return;
     }
@@ -2106,6 +2124,32 @@ class LiveKitSessionProvider
     if (!_coupureFlux.isClosed) _coupureFlux.add(raison);
   }
 
+  /// Le son de tous pour un parent en visite, dont la salle n'abonne rien
+  /// d'elle-meme ([optionsConnexion]). Hors de la file des videos, qui ne doit
+  /// jamais retarder la voix. Sans effet pour tout autre role.
+  void _abonnerSonsDuParent() {
+    if (_acces?.role != roleParentObservateur) return;
+    for (final lk.RemoteParticipant distant
+        in _salle?.remoteParticipants.values.toList() ??
+            const <lk.RemoteParticipant>[]) {
+      distant.trackPublications.values.toList().forEach(_abonnerSonDuParent);
+    }
+  }
+
+  void _abonnerSonDuParent(lk.TrackPublication<lk.Track> piste) {
+    if (_acces?.role != roleParentObservateur ||
+        piste is! lk.RemoteTrackPublication ||
+        piste.kind != lk.TrackType.AUDIO ||
+        piste.subscribed) {
+      return;
+    }
+    unawaited(
+      piste.subscribe().catchError((Object e) {
+        journalDev('visite : son non demande : $e');
+      }),
+    );
+  }
+
   /// Aligne les abonnements video sur LA politique ([accorderAbonnementsVideo],
   /// [qualiteVideoRecue]), pour tous les roles. Le son n'est jamais touche.
   ///
@@ -2555,7 +2599,11 @@ class LiveKitSessionProvider
     _ecouteur = ecouteur;
     _brancher(ecouteur);
     try {
-      await salle.connect(acces.urlServeur, acces.jeton);
+      await salle.connect(
+        acces.urlServeur,
+        acces.jeton,
+        connectOptions: optionsConnexion(acces.role),
+      );
     } catch (_) {
       if (generation != _generation) {
         throw const EntreeInterrompue();
@@ -2638,7 +2686,11 @@ class LiveKitSessionProvider
     final lk.Room salle = _creerSalle();
     _salleReprise = salle;
     try {
-      await salle.connect(acces.urlServeur, acces.jeton);
+      await salle.connect(
+        acces.urlServeur,
+        acces.jeton,
+        connectOptions: optionsConnexion(acces.role),
+      );
     } catch (e) {
       journalDev('reprise : essai manque ($e)');
       if (identical(_salleReprise, salle)) _salleReprise = null;
@@ -2660,6 +2712,8 @@ class LiveKitSessionProvider
     final lk.EventsListener<lk.RoomEvent> ecouteur = salle.createListener();
     _ecouteur = ecouteur;
     _brancher(ecouteur);
+    // Branche apres la connexion : la salle neuve ne redit pas ses pistes.
+    _abonnerSonsDuParent();
     _poserSonBloque(_sonReelBloque(salle));
     // La salle rouverte dit ce que le serveur accorde maintenant (le jeton de
     // l'entree peut etre un jeton differe) ; les ecrans le lisent, et le filet
