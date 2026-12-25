@@ -109,7 +109,7 @@ $f$;
 CREATE OR REPLACE FUNCTION private.ind_effet(p_classe uuid) RETURNS date
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   -- S1b : le mois qui suit le dernier mois facture, paye d'avance ou porte par une page ouverte ; sinon le mois en cours.
-  SELECT greatest(private.fac_mois_courant(),  -- le mois des factures (heure de Paris), jamais celui de l'heure UTC
+  SELECT greatest(private.fac_mois_courant(),  -- heure de Paris
     (SELECT max((f.mois + interval '1 month')::date) FROM public.factures_mensuelles f
        JOIN public.groupe_membres m ON m.student_id = f.profile_id AND m.groupe_id = p_classe
       WHERE f.annulee_le IS NULL AND (m.left_at IS NULL OR m.left_at >= f.mois)),
