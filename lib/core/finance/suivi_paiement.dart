@@ -30,6 +30,10 @@ enum EtatPaiement {
   /// Le paiement a echoue (`failed`) : la selection est gardee.
   echec,
 
+  /// L'argent est arrive, mais pas le montant demande (`failed`,
+  /// `montant_incoherent`) : la direction verifie, et rien ne se repaie.
+  aVerifier,
+
   /// Le paiement a ete annule (`cancelled`).
   annule,
 
@@ -101,4 +105,12 @@ class SuiviPaiement {
   /// Le motif d'un echec, deja redige pour l'utilisateur par la source, ou
   /// `null`.
   final String? motif;
+}
+
+/// L'etat d'un paiement n'a pas pu etre etabli : il est peut-etre fait. Une
+/// lecture manquee comme une autre, qui se refait ; jamais « rien n'est paye »,
+/// ni « le paiement n'est pas disponible ».
+class SuiviIncertain implements Exception {
+  /// Cree l'erreur.
+  const SuiviIncertain();
 }
