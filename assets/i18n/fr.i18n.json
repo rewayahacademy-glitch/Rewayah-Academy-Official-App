@@ -497,6 +497,7 @@
       },
       "intro": "Touchez un document\u00a0: il s'ouvre et la classe le voit.",
       "reprise": "La classe s'était arrêtée page {page}.",
+      "auDebut": "Les pages de ce livre ont changé\u00a0: il s'ouvre au début.",
       "jamaisOuvert": "Pas encore ouvert dans cette classe.",
       "nonOuvrable": "Ce document ne s'ouvre pas encore dans la salle. La direction prépare son contenu.",
       "aValider": "À valider",

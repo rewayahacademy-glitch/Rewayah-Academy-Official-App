@@ -59,6 +59,7 @@ const List<(String, PartieLivre, String)> _pagesACapturer =
         PartieLivre.sourates,
         'Chapitre 8 : Les sourates courtes',
       ),
+      ('21-lecon-48-la-suite', PartieLivre.sourates, 'L48'),
     ];
 
 void main() {

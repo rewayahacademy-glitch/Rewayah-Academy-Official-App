@@ -515,13 +515,10 @@ class _Entete extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // Deux lignes au plus, aucun mot coupe : l'en-tete reste au-dessus
-              // de la page, il ne lui prend pas l'ecran en tres grand texte.
               Semantics(
                 header: true,
-                child: TexteSansCoupure(
+                child: _Titre(
                   titreLivreClasse(livre),
-                  maxLignes: 2,
                   style: palette.inkStrong.applyTo(
                     textes.titleMedium ?? const TextStyle(),
                   ),
@@ -558,6 +555,38 @@ class _Entete extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Le titre : sur une ligne des qu'il y tient, un peu reduit s'il le faut
+/// (« Apprendre a lire » au plus petit telephone) ; sinon deux lignes au plus,
+/// aucun mot coupe : l'en-tete ne prend pas l'ecran a la page.
+class _Titre extends StatelessWidget {
+  const _Titre(this.titre, {required this.style});
+
+  final String titre;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints c) {
+      // Qui agrandit son texte garde un titre agrandi, sur deux lignes.
+      final bool reduit =
+          MediaQuery.textScalerOf(context).scale(1) <= 1 &&
+          largeurMotLePlusLong(
+                context,
+                titre.replaceAll(' ', '\u00A0'),
+                style,
+                const TextScaler.linear(echelleMinimaleLisible),
+              ) <=
+              c.maxWidth;
+      return TexteSansCoupure(
+        titre,
+        maxLignes: reduit ? 1 : 2,
+        plancher: reduit ? echelleMinimaleLisible : 1,
+        style: style,
+      );
+    },
+  );
 }
 
 /// L'endroit, sous le titre : une ligne, toujours, pour que la page ne bouge pas

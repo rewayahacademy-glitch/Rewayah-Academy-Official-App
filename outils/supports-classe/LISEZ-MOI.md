@@ -30,7 +30,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | Juz 'Amma en grands mots | 139 | 113 | 75 |
 | Les lettres et les voyelles brèves (chapitre 1) | 32 | 28 | 27 |
 | De l'allongement à la chadda (chapitres 2 à 5) | 79 | 73 | 67 |
-| Les règles de récitation et l'écriture du Mushaf (chapitres 6 et 7) | 42 | 38 | 33 |
+| Les règles de récitation et l'écriture du Mushaf (chapitres 6 et 7) | 42 | 38 | 34 |
 | Les sourates courtes (chapitre 8) | 41 | 37 | 30 |
 
 ## Refaire les livres
@@ -145,8 +145,8 @@ python3 versets.py controler                              # après toute correct
 9. **Deux lignes voisines, de deux sourates, ne mettent jamais une menace contre une louange**, une adoration, un don ou une demande à Allah (pilote, 24/12/2026 : « sépare-les par une autre ligne » ; 111:3 suivait 1:5). Et un verset qui dit seulement « il », pour un homme, ne suit pas une ligne
    qui parle d'Allah. `voisines`, dans `versets.py` : les menaces, les louanges et les versets « il » y sont nommés un par un ; un verset nouveau qui porte un mot de menace doit y être rangé, sinon le programme s'arrête.
 
-**Dans « Apprendre à lire », depuis le 24/12/2026, il n'y a plus un seul morceau de verset.** Un mot seul, ou un verset entier : aucun dans la première partie, 16 dans la deuxième, 78 dans la troisième, et deux phrases coupées à un signe d'arrêt,
-déjà dans l'ancien livre (12:76 et 33:56). La règle a servi avant cela : elle avait trouvé « yakûnu lî », dont le verset dit « comment serait-il pour moi ? » (3:40) ; « iyyâhu ta'budûn », dont le verset dit « si c'est Lui que vous adorez »
+**Dans « Apprendre à lire », depuis le 24/12/2026, il n'y a plus un seul morceau de verset.** Un mot seul, ou un verset entier : aucun dans la première partie, 16 dans la deuxième, 80 dans la troisième. Les deux dernières phrases coupées à un signe
+d'arrêt (la fin de 12:76, la fin de 33:56) ont laissé la place à deux versets courts, 96:5 et 33:41 (pilote, 25/12/2026) ; `lecture.py` refuse maintenant un verset qui n'est pas entier. La règle a servi avant cela : elle avait trouvé « yakûnu lî », dont le verset dit « comment serait-il pour moi ? » (3:40) ; « iyyâhu ta'budûn », dont le verset dit « si c'est Lui que vous adorez »
 (2:172) ; « na'budu nasta'în », qui sautait « wa iyyâka » (1:5).
 
 ## « Apprendre à lire » : les sept premiers chapitres, dans trois fichiers
@@ -199,7 +199,7 @@ python3 sourates.py controler points.json                    # relit les règles
 ```
 
 La quatrième et dernière partie d'« Apprendre à lire » : l'étape 4 du programme. L'élève sait lire ; il apprend par cœur les treize sourates d'Al-Masad (111) à Az-Zalzalah (99), en quatorze leçons et sept révisions, dans l'ordre de
-`PROGRAMME-SEANCE-PAR-SEANCE.md`. **Aucun mot n'est tapé ici.**
+`PROGRAMME-SEANCE-PAR-SEANCE.md`. **Aucun mot n'est tapé ici.** Leurs numéros continuent ceux du livre : leçons 48 à 61, révisions 12 à 18 (pilote, 25/12/2026) ; la leçon 1 de l'étape 4 du programme est donc la leçon 48 du livre.
 
 - **La page d'une sourate est celle de « Juz 'Amma en grands mots », ligne pour ligne.** On apprend par cœur avec ses yeux aussi : un verset est à la même place dans les deux livres. Al-'Âdiyât s'apprend en deux leçons ; son verset 7 ouvre donc
   une page, dans les deux livres (`OUVRE`, dans `moteur/composer.ts`).

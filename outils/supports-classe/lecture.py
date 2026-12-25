@@ -10,7 +10,7 @@ Les pages des trois tailles, et ou un long verset va a la ligne, se composent da
 « =mot » : un mot copie du Mushaf de l'application, au signe pres. « ۝12 » : le signe de fin de verset, avec son numero. « ۩ » : le signe de prosternation. « ~mot » : l'ecriture de tous les jours. Le reste : nos syllabes.
 Ce qu'une page a le droit de montrer (rien avant sa lecon) : `progression.py`, pour tout le livre. Les regles d'ici :
  1. le plan : `PLAN`, dans l'ordre de docs/current/SUPPORTS-BIBLIOTHEQUE/STRUCTURE-METHODE-LECTURE-2026-12-24.md ;
- 2. ce qui se suit dans le Mushaf est un verset entier, ou une phrase entiere, d'un signe d'arret a l'autre (lecon 44) ; jamais un groupe de mots pris dans un verset (versets.py) ;
+ 2. ce qui se suit dans le Mushaf est un verset entier (pilote, 25/12/2026 : deux lignes finissaient un long verset, sous « Des versets entiers ») ; jamais un groupe de mots pris dans un verset (versets.py) ;
  3. jamais deux fois le meme verset, sauf dans une revision faite de passages. Un passage a trois versets au moins, dans l'ordre, et commence sa page ; ailleurs, un verset d'une autre sourate ne porte jamais le
     numero juste apres celui d'avant : on croirait une suite ;
  4. chaque lecon de regle montre sa regle, et la bonne : « clair » et « fondu » a la lecon 39, « change » et « cache » a la lecon 40 (regles.py) ; « le mot, puis sa fin quand on s'arrete » : la syllabe ecrite est bien
@@ -134,8 +134,8 @@ def fine(m):
 
 # Ou un long verset peut aller a la ligne : entre deux groupes de sens, choisis a la main (« 2:43 » : apres le 2e mot ou le 4e). Une fin de rangee n'est pas un arret, mais un enfant y reprend
 # souvent son souffle : jamais la ou ce qu'on vient de lire, ou ce qu'on va lire, dirait autre chose que le Coran ; et jamais la ou `mal_coupe` le refuse.
-CHOIX = dict(x.split("=") for x in """1:1=2,3 1:2=2 2:2=2,5 2:43=2,4 3:163=4 10:65=3,7 12:76=4 14:41=3,5,7 15:9=4 19:96=3,5 20:25=4 20:29=2 23:1=2 23:2=2,4 23:3=2,4 23:4=2,3 23:8=3 23:9=2,4 23:10=1 23:11=3,5
-26:78=2 26:79=3 26:80=2 26:81=2 33:56=3,5 36:57=3 36:73=2,3,4 37:180=2,4 37:181=1 37:182=2 44:51=2 50:34=2 52:22=2 53:43=2 54:15=3 54:49=4 55:5=2 55:6=2 55:7=2 55:8=2 55:9=2,3,5 55:19=2
+CHOIX = dict(x.split("=") for x in """1:1=2,3 1:2=2 2:2=2,5 2:43=2,4 3:163=4 10:65=3,7 14:41=3,5,7 15:9=4 19:96=3,5 20:25=4 20:29=2 23:1=2 23:2=2,4 23:3=2,4 23:4=2,3 23:8=3 23:9=2,4 23:10=1 23:11=3,5
+26:78=2 26:79=3 26:80=2 26:81=2 33:41=5 36:57=3 36:73=2,3,4 37:180=2,4 37:181=1 37:182=2 44:51=2 50:34=2 52:22=2 53:43=2 54:15=3 54:49=4 55:5=2 55:6=2 55:7=2 55:8=2 55:9=2,3,5 55:19=2
 68:4=3 75:16=4 75:17=2,3 75:18=2 75:19=3 77:41=2 78:6=2,3 78:8=1 78:9=2 78:10=1,2 78:11=1,2 85:1=1 88:17=2,4 88:18=2 88:19=2 88:20=2 90:8=3 94:1=3 94:5=3 94:6=3 95:4=3 97:1=2 97:5=2 99:7=2,4
 108:1=2 113:1=2""".split())
 COUPES = {k: set(map(int, v.split(","))) for k, v in CHOIX.items()}
@@ -210,6 +210,8 @@ def controler(fichier, points):
             if verset:
                 sortes[lieu[0]] += 1
                 (s, v), de = lieu[1], lieu[2]
+                if lieu[0] != "verset":
+                    dit(u, f"ligne {i}, « {' '.join(W)} » : ce n'est pas le verset {s}:{v} entier")
                 for f in M.fautes(W, lieu, avant):
                     dit(u, f"ligne {i}, « {' '.join(W)} » ({s}:{v}) : {f}")
                 suite = suite + 1 if avant == (s, v - 1) and de == 1 else 1

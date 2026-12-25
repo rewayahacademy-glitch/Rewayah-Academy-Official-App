@@ -23,7 +23,7 @@
  "unites": [
   {
    "seance": 1,
-   "code": "L1",
+   "code": "L48",
    "titre": "Al-Masad",
    "sourate": 111,
    "versets": [
@@ -44,7 +44,7 @@
   },
   {
    "seance": 2,
-   "code": "L2",
+   "code": "L49",
    "titre": "An-Nasr",
    "sourate": 110,
    "versets": [
@@ -63,11 +63,11 @@
   },
   {
    "seance": 3,
-   "code": "R1",
-   "titre": "Leçons 1 et 2",
+   "code": "R12",
+   "titre": "Leçons 48 et 49",
    "lecons": [
-    1,
-    2
+    48,
+    49
    ],
    "consigne": "On lit le verset, puis on récite la suite.",
    "lignes": [
@@ -81,7 +81,7 @@
   },
   {
    "seance": 4,
-   "code": "L3",
+   "code": "L50",
    "titre": "Al-Kâfirûn",
    "sourate": 109,
    "versets": [
@@ -152,7 +152,7 @@
   },
   {
    "seance": 6,
-   "code": "L4",
+   "code": "L51",
    "titre": "Al-Kawthar",
    "sourate": 108,
    "versets": [
@@ -171,11 +171,11 @@
   },
   {
    "seance": 7,
-   "code": "R2",
-   "titre": "Leçons 3 et 4",
+   "code": "R13",
+   "titre": "Leçons 50 et 51",
    "lecons": [
-    3,
-    4
+    50,
+    51
    ],
    "consigne": "On lit le verset, puis on récite la suite.",
    "lignes": [
@@ -189,7 +189,7 @@
   },
   {
    "seance": 8,
-   "code": "L5",
+   "code": "L52",
    "titre": "Al-Mâ'ûn",
    "sourate": 107,
    "versets": [
@@ -212,7 +212,7 @@
   },
   {
    "seance": 9,
-   "code": "L6",
+   "code": "L53",
    "titre": "Quraysh",
    "sourate": 106,
    "versets": [
@@ -232,11 +232,11 @@
   },
   {
    "seance": 10,
-   "code": "R3",
-   "titre": "Leçons 5 et 6",
+   "code": "R14",
+   "titre": "Leçons 52 et 53",
    "lecons": [
-    5,
-    6
+    52,
+    53
    ],
    "consigne": "On lit le verset, puis on récite la suite.",
    "lignes": [
@@ -250,7 +250,7 @@
   },
   {
    "seance": 11,
-   "code": "L7",
+   "code": "L54",
    "titre": "Al-Fîl",
    "sourate": 105,
    "versets": [
@@ -330,7 +330,7 @@
   },
   {
    "seance": 13,
-   "code": "L8",
+   "code": "L55",
    "titre": "Al-Humaza",
    "sourate": 104,
    "versets": [
@@ -355,11 +355,11 @@
   },
   {
    "seance": 14,
-   "code": "R4",
-   "titre": "Leçons 7 et 8",
+   "code": "R15",
+   "titre": "Leçons 54 et 55",
    "lecons": [
-    7,
-    8
+    54,
+    55
    ],
    "consigne": "On lit le verset, puis on récite la suite.",
    "lignes": [
@@ -373,7 +373,7 @@
   },
   {
    "seance": 15,
-   "code": "L9",
+   "code": "L56",
    "titre": "Al-'Asr",
    "sourate": 103,
    "versets": [
@@ -392,7 +392,7 @@
   },
   {
    "seance": 16,
-   "code": "L10",
+   "code": "L57",
    "titre": "At-Takâthur",
    "sourate": 102,
    "versets": [
@@ -416,11 +416,11 @@
   },
   {
    "seance": 17,
-   "code": "R5",
-   "titre": "Leçons 9 et 10",
+   "code": "R16",
+   "titre": "Leçons 56 et 57",
    "lecons": [
-    9,
-    10
+    56,
+    57
    ],
    "consigne": "On lit le verset, puis on récite la suite.",
    "lignes": [
@@ -434,7 +434,7 @@
   },
   {
    "seance": 18,
-   "code": "L11",
+   "code": "L58",
    "titre": "Al-Qâri'a",
    "sourate": 101,
    "versets": [
@@ -461,7 +461,7 @@
   },
   {
    "seance": 19,
-   "code": "L12",
+   "code": "L59",
    "titre": "Al-'Âdiyât",
    "sourate": 100,
    "versets": [
@@ -483,11 +483,11 @@
   },
   {
    "seance": 20,
-   "code": "R6",
-   "titre": "Leçons 11 et 12",
+   "code": "R17",
+   "titre": "Leçons 58 et 59",
    "lecons": [
-    11,
-    12
+    58,
+    59
    ],
    "consigne": "On lit le verset, puis on récite la suite.",
    "lignes": [
@@ -501,7 +501,7 @@
   },
   {
    "seance": 21,
-   "code": "L13",
+   "code": "L60",
    "titre": "Al-'Âdiyât, la suite",
    "sourate": 100,
    "versets": [
@@ -522,7 +522,7 @@
   },
   {
    "seance": 22,
-   "code": "L14",
+   "code": "L61",
    "titre": "Az-Zalzalah",
    "sourate": 99,
    "versets": [
@@ -546,11 +546,11 @@
   },
   {
    "seance": 23,
-   "code": "R7",
+   "code": "R18",
    "titre": "Les dix-sept sourates",
    "lecons": [
-    13,
-    14
+    60,
+    61
    ],
    "consigne": "Une ligne par sourate. On lit le verset, puis on récite la suite.",
    "lignes": [

@@ -5374,6 +5374,7 @@ class _Traductions$salle$etagere$ar extends Traductions$salle$etagere$fr {
 	@override late final _Traductions$salle$etagere$coranCouverture$ar coranCouverture = _Traductions$salle$etagere$coranCouverture$ar._(_root);
 	@override String get intro => 'المس مستندًا: يُفتح ويراه الفصل.';
 	@override String reprise({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩.';
+	@override String get auDebut => 'تغيّرت صفحات هذا الكتاب، فهو يُفتح من أوّله.';
 	@override String get jamaisOuvert => 'لم يُفتح بعد في هذا الفصل.';
 	@override String get nonOuvrable => 'لا يُفتح هذا المستند في القاعة بعد. الإدارة تُعدّ محتواه.';
 	@override String get aValider => 'بانتظار الاعتماد';

@@ -151,6 +151,37 @@ void main() {
     );
   }
 
+  // Pilote, 25/12/2026 : « A 320 en francais, le titre de l'en-tete prend encore
+  // deux lignes. »
+  testWidgets('au plus petit telephone, « Apprendre a lire » tient sur une '
+      'ligne, dans chaque langue', (WidgetTester tester) async {
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      await ouvrir(tester, LivreClasse.apprendre, const Size(320, 844));
+      final RenderParagraph titre = tester
+          .renderObjectList<RenderParagraph>(
+            find.descendant(
+              of: find.byKey(LecteurLivrePage.enteteKey),
+              matching: find.byType(RichText),
+            ),
+          )
+          .firstWhere(
+            (RenderParagraph p) =>
+                p.text.toPlainText() == titreLivreClasse(LivreClasse.apprendre),
+          );
+      expect(_lignes(titre), 1, reason: langue.languageCode);
+      if (langue == AppLocale.fr) {
+        await capturerLivre(tester, 'entete-320');
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets('en texte deux fois plus grand, la page ne bouge pas non plus', (
     WidgetTester tester,
   ) async {

@@ -497,6 +497,7 @@
       },
       "intro": "Tap a document: it opens and the class sees it.",
       "reprise": "The class had stopped at page {page}.",
+      "auDebut": "The pages of this book have changed: it opens at the beginning.",
       "jamaisOuvert": "Not opened in this class yet.",
       "nonOuvrable": "This document cannot be opened in the room yet. The management is preparing its content.",
       "aValider": "To validate",

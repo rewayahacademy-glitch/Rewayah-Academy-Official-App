@@ -377,8 +377,8 @@ void main() {
     await aller(sourates.etat.premier + 1);
     expect(_entete(tester), contains(t.livresClasse.toutesSourates));
 
-    // La lecon 13 : Al-'Adiyat, a partir du verset 7.
-    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L13') - 1);
+    // La lecon 60 : Al-'Adiyat, a partir du verset 7.
+    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L60') - 1);
     final String versets = t.livresClasse.versets(
       sourate: "Al-'Âdiyât",
       debut: 7,
@@ -586,7 +586,9 @@ void main() {
         in <(PartieLivre, int, String)>[
           (PartieLivre.lettres, 1, 'A'),
           (PartieLivre.lettres, 14, 'L1'),
-          (PartieLivre.lettres, 25, 'L2'),
+          (PartieLivre.lettres, 23, 'L3'),
+          (PartieLivre.lettres, 24, 'L4'),
+          (PartieLivre.lettres, 25, 'L4'),
           (PartieLivre.lecture, 2, 'L26'),
           (PartieLivre.lecture, 4, 'L15'),
           (PartieLivre.lecture, 7, 'L38'),

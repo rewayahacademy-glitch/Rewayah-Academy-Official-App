@@ -181,33 +181,33 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 
 **Dans tout le livre.**
 - La page d'une sourate est la même que dans « Juz 'Amma en grands mots » : l'élève retrouve chaque verset à sa place. On révise dans l'un ou dans l'autre.
-- Un fond de couleur montre où deux règles s'entendent : l'allongement long, et le noun ou le tanwin. L'élève les imite depuis la leçon 1. Elles reçoivent leur nom après les leçons 3 et 7. On n'interroge jamais dessus.
+- Un fond de couleur montre où deux règles s'entendent : l'allongement long, et le noun ou le tanwin. L'élève les imite depuis le début. Elles reçoivent leur nom après Al-Kâfirûn, puis après Al-Fîl. On n'interroge jamais dessus.
 - Quand la couleur va d'un mot à l'autre, la règle s'entend si l'élève continue. S'il reprend son souffle entre les deux mots, elle ne s'entend pas.
 - À la fin d'un verset, on s'arrête : « oun » et « in » ne se disent pas, « an » devient « â ». L'escalier et le petit mim ne servent qu'à celui qui continue.
 - Aux révisions, l'élève lit le verset, puis récite la suite, jusqu'à ce que l'enseignant l'arrête. On ne l'arrête pas après « malheur à ceux qui prient » (Al-Mâ'ûn, 4), ni après « l'homme est certes en perdition » (Al-'Asr, 2) : la suite en change le sens.
 
 **Les dix-sept sourates.**
-- C'est la première page : toutes les sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
+- Juste après l'annonce du chapitre : toutes les sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
 
-**Révision 1.**
+**Révision 12.**
 - Ligne 1 : Al-Falaq ; 2 : Al-Ikhlâs ; 3 : An-Nâs ; 4 : Al-Fatiha ; 5 : An-Nasr ; 6 : Al-Masad.
 
-**Révision 2.**
+**Révision 13.**
 - Ligne 1 : Al-Kâfirûn ; 2 : Al-Falaq ; 3 : Al-Ikhlâs ; 4 : An-Nasr ; 5 : Al-Kâfirûn ; 6 : Al-Kawthar.
 
-**Révision 3.**
+**Révision 14.**
 - Ligne 1 : Al-Mâ'ûn ; 2 : Al-Kâfirûn ; 3 : Al-Fatiha ; 4 : Quraysh ; 5 : Al-Ikhlâs ; 6 : Quraysh.
 
-**Révision 4.**
+**Révision 15.**
 - Ligne 1 : Al-Fîl ; 2 : Al-Humaza ; 3 : Al-Fîl ; 4 : Al-Humaza ; 5 : Al-Masad ; 6 : Al-Kawthar.
 
-**Révision 5.**
+**Révision 16.**
 - Ligne 1 : At-Takâthur ; 2 : Al-Mâ'ûn ; 3 : At-Takâthur ; 4 : Al-Humaza ; 5 : At-Takâthur ; 6 : Al-'Asr.
 
-**Révision 6.**
+**Révision 17.**
 - Ligne 1 : Al-Fîl ; 2 : Al-'Âdiyât ; 3 : Al-Qâri'a ; 4 : Al-Humaza ; 5 : At-Takâthur ; 6 : Al-Qâri'a.
 
-**Révision 7.**
+**Révision 18.**
 - Ligne 1 : Al-Fatiha ; 2 : Al-Ikhlâs ; 3 : Al-Falaq ; 4 : Al-Kawthar ; 5 : Quraysh ; 6 : An-Nâs ; 7 : Az-Zalzalah ; 8 : Al-Mâ'ûn ; 9 : Al-Fîl ; 10 : Al-'Âdiyât ; 11 : Al-Humaza ; 12 : Al-'Asr ; 13 : Al-Kâfirûn ; 14 : At-Takâthur ; 15 : Al-Qâri'a ; 16 : Al-Masad ; 17 : An-Nasr.
 
 **Règle 9, les allongements longs.**

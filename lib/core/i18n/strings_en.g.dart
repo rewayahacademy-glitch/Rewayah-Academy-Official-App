@@ -4447,6 +4447,7 @@ class _Traductions$salle$etagere$en extends Traductions$salle$etagere$fr {
 	@override late final _Traductions$salle$etagere$coranCouverture$en coranCouverture = _Traductions$salle$etagere$coranCouverture$en._(_root);
 	@override String get intro => 'Tap a document: it opens and the class sees it.';
 	@override String reprise({required Object page}) => 'The class had stopped at page ${page}.';
+	@override String get auDebut => 'The pages of this book have changed: it opens at the beginning.';
 	@override String get jamaisOuvert => 'Not opened in this class yet.';
 	@override String get nonOuvrable => 'This document cannot be opened in the room yet. The management is preparing its content.';
 	@override String get aValider => 'To validate';

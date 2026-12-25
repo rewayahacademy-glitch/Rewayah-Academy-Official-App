@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 
+import '../../support/livres_du_site.dart' show fichiersDAvant;
 import '../../support/mushaf_15l.dart' show layoutMadina15DesTests;
 
 String _chemin(RessourceLivre r) => 'web/${(r.source as SourceWeb).chemin}';
@@ -35,6 +36,17 @@ LivreLu _lire(String nom) => LivreLu.depuisJson(
 final List<String> _souratesDAvant =
     'L1 L2 R1 L3 N9 L4 R2 L5 L6 R3 L7 N8 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7'
         .split(' ');
+
+/// Le meme endroit, avec son numero d'aujourd'hui : les lecons et les revisions
+/// continuent la suite du livre (pilote, 25/12/2026).
+String _numeroDAujourdHui(String code) {
+  final int n = int.parse(code.substring(1));
+  return switch (code[0]) {
+    'L' => 'L${n + 47}',
+    'R' => 'R${n + 11}',
+    _ => code,
+  };
+}
 
 /// Tous les reglages qui changent un fichier.
 Iterable<(LivreClasse, ReglageLivre)> _tous() sync* {
@@ -104,8 +116,29 @@ void main() {
         <String>{
           for (final FichierLivre f in fichiersLivresClasse.values)
             if (f.ressource != null) _chemin(f.ressource!),
+          for (final String f in fichiersDAvant)
+            if (f.startsWith('web/livres/classe-')) f,
         },
       );
+    });
+
+    // Pilote, 25/12/2026 : une application restee ouverte ce soir-la lirait
+    // sinon « Cette page n'est pas arrivee ».
+    test('les fichiers d avant sont la, entiers, et l application d aujourd '
+        'hui n en demande aucun', () {
+      final Set<String> demandes = <String>{
+        for (final FichierLivre f in fichiersLivresClasse.values)
+          if (f.ressource != null) _chemin(f.ressource!),
+        'web/${(feuilleEnseignantClasse.source as SourceWeb).chemin}',
+      };
+      expect(fichiersDAvant, isNotEmpty);
+      for (final String f in fichiersDAvant) {
+        final String empreinte = sha256
+            .convert(File(f).readAsBytesSync())
+            .toString();
+        expect(f, endsWith('-${empreinte.substring(0, 8)}.json'));
+        expect(demandes, isNot(contains(f)));
+      }
     });
 
     // « Apprendre a lire » sautait de la page 29 a la page 118 : sa deuxieme
@@ -181,6 +214,37 @@ void main() {
       }
     });
 
+    // Pilote, 25/12/2026 : « Lecon 1 » et « Revision 1 » recommencaient apres la
+    // lecon 47. « Ouvrez la lecon 12 » ne dit qu'un endroit du livre.
+    test(
+      'un numero de lecon, ou de revision, n est qu a un endroit du livre, et '
+      'ils se suivent d une partie a l autre',
+      () {
+        for (final AgeLivre a in AgeLivre.values) {
+          final List<String> codes = <String>[
+            for (final VoletLivre v in ReglageLivre(
+              age: a,
+            ).plan(LivreClasse.apprendre).volets)
+              for (final ChapitreLivre c in _lire(v.fichier).chapitres(''))
+                if (c.code case final String code when code.length > 1) code,
+          ];
+          for (final (String lettre, int combien) in const <(String, int)>[
+            ('L', 61),
+            ('R', 18),
+          ]) {
+            expect(
+              <String>[
+                for (final String c in codes)
+                  if (c.startsWith(lettre)) c,
+              ],
+              <String>[for (int n = 1; n <= combien; n++) '$lettre$n'],
+              reason: a.name,
+            );
+          }
+        }
+      },
+    );
+
     // Une place gardee avant le 24/12/2026 dit un rang de l'ancien plan. La
     // table la mene a la lecon qui enseigne la meme chose ; sans elle, le
     // lecteur rouvrirait une autre lecon, celle du meme rang.
@@ -202,11 +266,13 @@ void main() {
       expect(placesDuPlanDAvant[PartieLivre.lecture]!.keys, <int>[
         for (int n = 1; n <= 15; n++) n,
       ]);
-      // Tout l'alphabet ; les lettres par leur nom ; la fatha.
+      // Tout l'alphabet ; les lettres par leur nom ; la lettre dans le mot ;
+      // celles qui se ressemblent, puis toute l'etape.
       expect(codes(PartieLivre.lettres), <String>[
         'A',
         for (int n = 2; n <= 22; n++) 'L1',
-        for (int n = 23; n <= 25; n++) 'L2',
+        'L3',
+        for (int n = 24; n <= 25; n++) 'L4',
       ]);
       // L'article ; les petites lettres ; les signes ; l'arret ; le lam du nom
       // d'Allah ; les phrases ; les passages.
@@ -226,7 +292,7 @@ void main() {
           for (final ChapitreLivre c in _lire('sourates-enfants').chapitres(''))
             c.code,
         ],
-        <String?>[null, 'S', ..._souratesDAvant],
+        <String?>[null, 'S', ..._souratesDAvant.map(_numeroDAujourdHui)],
       );
       // Une place gardee par le livre d'aujourd'hui n'est jamais deplacee.
       expect(

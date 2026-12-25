@@ -8550,6 +8550,9 @@ class Traductions$salle$etagere$fr {
 	/// fr: 'La classe s'était arrêtée page {page}.'
 	String reprise({required Object page}) => 'La classe s\'était arrêtée page ${page}.';
 
+	/// fr: 'Les pages de ce livre ont changé : il s'ouvre au début.'
+	String get auDebut => 'Les pages de ce livre ont changé : il s\'ouvre au début.';
+
 	/// fr: 'Pas encore ouvert dans cette classe.'
 	String get jamaisOuvert => 'Pas encore ouvert dans cette classe.';
 

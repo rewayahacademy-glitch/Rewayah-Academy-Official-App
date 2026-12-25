@@ -337,19 +337,30 @@ typedef RetenueLivre = ({
 });
 
 /// La page ou rouvrir un livre dont la taille, ou la mise en page, a change
-/// depuis : le meme endroit.
-final FutureProviderFamily<int, RetenueLivre> pageRetenueLivreProvider =
-    FutureProvider.family<int, RetenueLivre>((Ref ref, RetenueLivre r) {
+/// depuis : le meme endroit. `null` : retenue sans son endroit, dans des pages
+/// que l'application n'a plus, elle ne dit pas ou l'on en etait, et son numero
+/// ouvrirait une autre lecon (pilote, 25/12/2026 : l'ancienne page 41 des lettres
+/// ouvrait la lecon 15).
+final FutureProviderFamily<int?, RetenueLivre> pageRetenueLivreProvider =
+    FutureProvider.family<int?, RetenueLivre>((Ref ref, RetenueLivre r) async {
       Future<LivreLu> lire(String fichier) =>
           ref.watch(livreLuProvider(fichier).future);
       final EndroitLivre? endroit = SupportLivreClasse.endroitDe(r.version);
-      return endroit != null
-          ? pageDuLieu(r.livre, r.reglage, endroit, lire)
-          : pageAuMemeEndroit(
+      if (endroit != null) return pageDuLieu(r.livre, r.reglage, endroit, lire);
+      final ReglageLivre de = SupportLivreClasse.reglageDe(
+        r.version,
+        sinon: r.reglage,
+      );
+      final bool encoreLa =
+          SupportLivreClasse.versionDe(r.livre, de) ==
+          r.version.split('@').first;
+      return r.livre.dessine || encoreLa
+          ? pageAuMemeEndroit(
               r.livre,
-              de: SupportLivreClasse.reglageDe(r.version, sinon: r.reglage),
+              de: de,
               vers: r.reglage,
               page: r.page,
               lire: lire,
-            );
+            )
+          : null;
     }, retry: (int _, Object _) => null);

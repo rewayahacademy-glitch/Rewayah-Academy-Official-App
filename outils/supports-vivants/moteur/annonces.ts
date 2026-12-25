@@ -78,16 +78,16 @@ export const fin = (u: Unite, age: Age, n: number) => {
   return s + t(ou, x, y0, 34, c.douxFort, { a: "start", g: 700 }) + phrase(L, x, y0 + 72, 56, c.surFort, { a: "start", f: TITRE, g: 700 }, 64 / 56) + phrase(S, x, y0 + 72 + (L.length - 1) * 64 + 62, 34, c.surFort, { a: "start" }, 46 / 34) + pied(n);
 };
 
-/** Où commence et où finit le texte d'une page de texte, et les deux bords de ses lignes. */
-export const TEXTES = { haut: 316, bas: 1526, x0: 78, x1: 922, pas: [1.5, 2.5] as const };
+/** Où commence et où finit le texte d'une page de texte, et les deux bords de ses lignes. `air` : ce qui reste, en cadratins, entre l'encre d'un mot et celle du mot d'en dessous. */
+export const TEXTES = { haut: 316, bas: 1526, x0: 78, x1: 922, pas: [1.5, 2.5] as const, air: 0.1 };
 /** Tous les mots d'un petit texte, à la suite : ses phrases se suivent, comme dans un livre. */
 export const motsDuTexte = (u: Unite) => u.lignes.flatMap((l) => l.slice(1).split("_"));
-/** Un petit texte à lire, dans l'écriture de tous les jours. Rien n'y ressemble à une page du Coran : ni bande, ni rosace, ni numéro de verset ; et une phrase le dit au bas de la page. */
+/** Un petit texte à lire, dans l'écriture de tous les jours. Rien n'y ressemble à une page du Coran : ni bande, ni rosace, ni numéro de verset ; et une phrase le dit au bas de la page. Aucun filet entre les lignes : la queue du ع descendait dessous (pilote, 25/12/2026). */
 export const texte = (u: Unite, ou: string, nom: string, rangees: number[], em: number, n: number) => {
   const { haut, bas, x0, x1, pas } = TEXTES, M = motsDuTexte(u), R = [0, ...rangees].map((a, i): [number, number] => [a, rangees[i] ?? M.length]), p = Math.min(pas[1] * em, (bas - haut) / R.length), y0 = 108, T = haut - y0 - 8, fond = haut + R.length * p + 10, [ar] = ecrite(u.page!.arabe!); let s = cadre() + reperes(ou, nom);
   // Le titre arabe tient entre le haut du bandeau et la ligne en français : un ي final descend bas, et ses deux points ne touchent jamais le mot d'en dessous.
   const mots = ar.split(" "), et = Math.min(92, 126 / haute(mots, COURANTE)); s += coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t(ar, 500, milieu(y0 + 14, 126, et, mots, COURANTE), et, c.surLavis, { f: COURANTE }) + t(u.titre!, 500, y0 + 177, 31, c.surLavis, { g: 700 });
   let etire = false; // un mot porte un trait plus long : le bas de la page le dit
-  R.forEach(([a, b], i) => { const y = haut + i * p, E = pleine(M.slice(a, b).map((mot) => ({ mot })), x0, x1, em, undefined, COURANTE, 1); if (E.some((x) => x.T.length)) etire = true; if (i) s += trait(x0, y, x1, y, c.filet, 2); s += posee(E, x0, y + p / 2 + assiette(M, p, em, COURANTE), em, COURANTE); });
+  R.forEach(([a, b], i) => { const y = haut + i * p, E = pleine(M.slice(a, b).map((mot) => ({ mot })), x0, x1, em, undefined, COURANTE, 1); if (E.some((x) => x.T.length)) etire = true; s += posee(E, x0, y + p / 2 + assiette(M, p, em, COURANTE), em, COURANTE); });
   return s + rect(G, y0, DR - G, fond - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + t("Une fois mot à mot, puis d'une traite.", 500, 1566, 29, c.surLavis, { g: 700 }) + t("Ce texte est écrit pour la lecture : ce n'est pas du Coran.", 500, 1598, 27, c.doux) + pied(n, etire ? "fr" : undefined, false, true);
 };
