@@ -51,6 +51,10 @@ abstract final class AppDelais {
   /// sens.
   static const Duration departSeulMax = Duration(days: 3);
 
+  /// Dans un navigateur, ce que personne n'a repris au bout de ce temps
+  /// s'efface : une session expiree jamais rouverte ne laisse rien derriere elle.
+  static const Duration gardeNavigateurMax = Duration(days: 30);
+
   /// Le temps laisse a la page pour partir (`pagehide`) apres un rechargement
   /// demande ; au-dela, l'ecran de mise a jour reste et dit « Le chargement est
   /// lent… » avec « Recharger » (il ne se retire jamais de lui-meme : le

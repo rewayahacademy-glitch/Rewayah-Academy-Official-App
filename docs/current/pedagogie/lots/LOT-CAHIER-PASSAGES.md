@@ -81,10 +81,13 @@ plus. Sans la fonction au serveur, un cahier est gardé et attend.
   parle, leurs réponses, la note écrite. Jamais un nom de famille, ni les absents. Un point reçu par le serveur s'efface
   aussitôt.
   - **Téléphone** : le coffre chiffré du système, trois entrées à nom fixe par personne (gestes, envois, lectures), chacune
-    avec toutes les séances. Elles s'effacent sans être lues ; une entrée abîmée se remplace.
+    avec toutes les séances. Elles s'effacent sans être lues ; une entrée lue mais abîmée se remplace. Une lecture qui
+    échoue (panne d'un instant) n'efface rien : l'écriture est refusée, et la page le dit.
   - **Navigateur** : une entrée simple par personne et par séance, **sans chiffrement** (pilote, 25/12/2026). Ce qui attend est
     donc **lisible par qui fouille ce navigateur** tant que l'enseignant y est connecté. Un chiffrement y rangeait sa clé à
-    côté des données, et deux onglets neufs se la cassaient.
+    côté des données, et deux onglets neufs se la cassaient. **Session expirée jamais rouverte** : au-delà de 30 jours
+    (`AppDelais.gardeNavigateurMax`), tout s'efface à la prochaine ouverture de l'application dans ce navigateur, quel que
+    soit le compte. Un point resté sans réseau plus de 30 jours est donc perdu.
 - **Un autre compte** sur le même appareil ne voit ni n'efface ce qui attend pour le premier (session expirée). La
   déconnexion voulue efface tout ce qui est à la personne, et rien d'autre ; elle aboutit toujours, coffre abîmé ou muet.
 - **Envoyer** : le cahier entre dans une file, puis part (`envois_cahier.dart`). Une panne (réseau, serveur occupé, session
@@ -94,7 +97,8 @@ plus. Sans la fonction au serveur, un cahier est gardé et attend.
   dans la page avant que l'envoi s'efface. Déjà envoyé : si le serveur reconnaît un essai d'avant de cet appareil, le nouveau
   le corrige ; sinon, ce qui est au serveur fait foi et les réponses saisies ici
   restent dans la page, proposées en correction.
-- **Modifié pendant que l'ancien part** : les changements restent dans la page et deviennent une correction.
+- **Modifié pendant que l'ancien part** : les changements restent dans la page et deviennent une correction. Quand l'ancien
+  arrive, son effacement prend son tour parmi les écritures de la séance : il n'emporte jamais le nouveau.
 - **Stockage plein, refusé ou muet** (deux secondes au plus) : l'envoi part quand même ; sans réseau, la page reste ouverte et
   dit de garder l'application ouverte. Elle ne promet plus rien.
 - **Un autre compte pendant un départ** : la personne est vérifiée avant chaque envoi et après chaque attente ; rien de l'une
