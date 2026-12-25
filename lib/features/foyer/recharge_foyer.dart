@@ -747,6 +747,17 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         phrase: t.adulte.recharge.indisponiblePhrase,
         dependance: erreur.dependance,
       );
+    } else if (erreur is PostgrestException && erreur.code == '42501') {
+      // Le second parent recoit aussi les avis de paiement : le serveur ne lui
+      // ouvre pas la liste, ce n'est pas une panne.
+      final (:String titre, :String phrase) = _phraseRefus(
+        CausePaiementRefuse.titulaire,
+      );
+      etat = EtatSysteme(
+        nature: NatureEtat.accesRefuse,
+        titre: titre,
+        phrase: phrase,
+      );
     } else if (sansDonneesHorsLigne(lecture, horsLigne: horsLigne)) {
       // Sans reseau ni beneficiaires deja lus : le bandeau de `PageShell` dit
       // le reseau, le bloc dit ce qui manque.

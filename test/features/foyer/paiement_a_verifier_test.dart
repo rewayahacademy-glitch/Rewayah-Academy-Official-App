@@ -25,6 +25,7 @@ import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:rewayah_academy/features/foyer/finances_foyer.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../router/support_routeur.dart' show stabiliser;
 import '../../support/demo/finance_demo.dart';
@@ -266,6 +267,23 @@ void main() {
         expect(find.textContaining(RegExp('^Payer')), findsNothing);
       });
     }
+
+    // Le second parent recoit l'avis lui aussi, mais le serveur lui refuse la
+    // liste (42501) : la page dit qui peut payer, jamais une panne.
+    testWidgets('le second parent, depuis l avis : qui peut payer', (
+      WidgetTester tester,
+    ) async {
+      final ServeurPaiement serveur = _serveur()
+        ..panneLecture = const PostgrestException(
+          message: 'recharge reservee au titulaire du foyer',
+          code: '42501',
+        );
+      await _ouvrir(tester, serveur, Routes.tuteurFoyerRecharge);
+      expect(texte(t.adulte.recharge.refusTitulairePhrase), findsOneWidget);
+      expect(find.text(t.commun.reessayer), findsNothing);
+      expect(find.textContaining(RegExp('^Payer')), findsNothing);
+      expect(serveur.paiements, 0);
+    });
 
     // Tant que la liste se lit, le bouton est a sa place et attend ; ensuite il
     // sert, ou laisse la place a la carte. Jamais un vide, jamais un second
