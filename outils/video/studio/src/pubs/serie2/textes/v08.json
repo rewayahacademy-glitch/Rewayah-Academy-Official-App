@@ -55,7 +55,8 @@
    "id": "h9",
    "qui": "b",
    "texte": "Maintenant, tu le sais. À ta prochaine prière, ralentis sur ce mot.",
-   "en": "Now you do. Next time you pray, slow down on this word."
+   "en": "Now you do. Next time you pray, slow down on this word.",
+   "apres": 0.55
   },
   {
    "id": "h10",

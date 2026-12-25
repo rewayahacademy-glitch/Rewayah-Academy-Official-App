@@ -92,16 +92,16 @@ const Citation: Vue = ({ t, m, s, a, b }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 284, textAlign: "center", ...petit(31, C.lilas), fontWeight: 700, opacity: borne(eT * 1.5), transform: `translateY(${(1 - eT) * 16}px)` }}>
         {(s.titre ?? (src.coran ? "Le Coran" : "Parole du Prophète ﷺ")).split("ﷺ").map((x: string, i: number) => <React.Fragment key={i}>{i > 0 && <span style={{ fontFamily: P.arabe }}>ﷺ</span>}{x}</React.Fragment>)}
       </div>
-      <div style={{ position: "absolute", left: lu ? 200 : 152, right: lu ? 200 : 152, top: 400, height: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ direction: "rtl", textAlign: "center", fontFamily: src.coran ? P.coran : P.arabe, fontSize: taille, lineHeight: src.coran ? 1.85 : 1.72, color: C.blanc, ...(lu ? { textWrap: "balance" } as React.CSSProperties : {}) }}>
+      <div style={{ position: "absolute", left: 200, right: 200, top: 400, height: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ direction: "rtl", textAlign: "center", fontFamily: src.coran ? P.coran : P.arabe, fontSize: taille, lineHeight: src.coran ? 1.85 : 1.72, color: C.blanc, textWrap: "balance" } as React.CSSProperties}>
           {mots.map((w, i) => { const e = ressort(t, q0 + i * pas, CALME); return <span key={i} style={{ display: "inline-block", marginLeft: "0.24em", opacity: borne(0.12 + e * 1.2), transform: `translateY(${(1 - e) * 12}px)` }}>{w}</span>; })}
         </div>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 920, textAlign: "center", ...petit(28, rgba(C.blanc, 0.8)), opacity: borne(eRef * 1.5) }}>{src.ref}</div>
     </>
   );
-  // Un verset qu'on lit s'efface avant que l'arche se referme : elle ne coupe jamais ses mots.
-  return <Ouverture t={t} a={a} fin={b - 0.3} couleur={C.nuitViolette}>{lu ? <div style={{ position: "absolute", inset: 0, opacity: 1 - glisse(t, b - 0.52, b - 0.3) }}>{dedans}</div> : dedans}</Ouverture>;
+  // Une parole s'efface avant que l'arche se referme : elle ne coupe jamais ses mots.
+  return <Ouverture t={t} a={a} fin={b - 0.3} couleur={C.nuitViolette}><div style={{ position: "absolute", inset: 0, opacity: 1 - glisse(t, b - 0.52, b - 0.3) }}>{dedans}</div></Ouverture>;
 };
 
 // ---------- liste : deux à quatre idées, l'une après l'autre ----------
