@@ -20,8 +20,8 @@ Mise à jour : 25/12/2026, au soir.
 
 ## Le film des parents
 
-**Le grand film est en ligne depuis vendredi 25 décembre au soir** : [Facebook](https://facebook.com/122255872862282837/posts/1509759047781559) à 18 h 07, [YouTube](https://www.youtube.com/watch?v=1vP5l5Q5-Rk) à 18 h 33. **TikTok l'a
-reçu à 18 h, mais l'examinait encore à 18 h 35** : un visiteur ne pouvait pas le voir.
+**Le grand film est en ligne depuis vendredi 25 décembre au soir** : [Facebook](https://facebook.com/122255872862282837/posts/1509759047781559) à 18 h 07, [YouTube](https://www.youtube.com/watch?v=1vP5l5Q5-Rk) à 18 h 33, et
+[TikTok](https://www.tiktok.com/@rewayah.academy), où il est épinglé en haut de votre compte.
 
 Quatre petits films le suivent, un par soir, du 26 au 29 décembre. Ils partent tout seuls.
 

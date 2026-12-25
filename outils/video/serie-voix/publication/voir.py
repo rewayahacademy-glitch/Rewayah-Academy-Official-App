@@ -2,9 +2,11 @@
 
     python3 voir.py v75=https://www.tiktok.com/@rewayah.academy/video/7722568836779642133 v75=https://facebook.com/reel/1834322635359813 v69=https://www.youtube.com/shorts/j32mH3cwi-0
 
+    python3 voir.py --compte       combien de vidéos TikTok montre à un visiteur sur notre compte : une de plus après une sortie, et elle est en ligne
+
 Pour chaque adresse : en ligne ou absente, l'heure de sortie, les réactions quand la page les donne, et l'instant du film montré en couverture (si `studio/out/vNN-fini.mp4` est là).
 L'adresse TikTok à donner est `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire : sa page répond « item doesn't
-exist » alors que la vidéo est en ligne sous un autre (la 75, le 23/12/2026). L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.
+exist » alors que la vidéo est en ligne sous un autre (la 75, le 23/12/2026 ; le grand film, le 25/12, surveillé trois heures sous un faux numéro). `provisoire` le reconnaît et refuse de conclure. L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.
 Facebook choisit lui-même sa couverture quand on ne lui donne pas d'image : la première image du film pour la 36, la 69 et la 75, un moment du milieu (21,5 s) pour la 2 (24/12/2026).
 Quand Metricool lui joint notre vignette, il la montre exactement (la 40, 24/12/2026) : ici, « aucune image du film ne lui ressemble » est alors une bonne nouvelle, à confirmer de ses yeux.
 Code de sortie : 0 si toutes sont en ligne, 1 sinon.
@@ -38,7 +40,20 @@ def instant(video, image):
     return f" · couverture : {n / 30:.1f} s du film".replace(".", ",") + (" (toute première image)" if n < 2 else "") if e[n] < 6 else " · couverture : aucune image du film ne lui ressemble"
 
 
+def provisoire(n):
+    """Un numéro d'attente donné par l'outil, pas celui d'une vidéo. Le même morceau du numéro vaut 13 pour nos onze vidéos, 8 pour l'attente du grand film (25/12/2026)."""
+    return (int(n) >> 8) & 63 != 13
+
+
+def compte(nom="rewayah.academy"):
+    m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', lire("https://www.tiktok.com/@" + nom).decode("utf-8", "replace"), re.S)
+    s = ((json.loads(m.group(1))["__DEFAULT_SCOPE__"].get("webapp.user-detail") or {}).get("userInfo") or {}).get("stats") if m else None
+    return f"TikTok : {s['videoCount']} vidéos visibles, {s['followerCount']} abonnés, {s['heartCount']} cœurs" if s else "TikTok : page du compte illisible, réessayer plus tard"
+
+
 def tiktok(v, a):
+    n = re.search(r"\d{15,}", a)
+    if not n or provisoire(n.group(0)): return None, "ce numéro est provisoire, ce n'est pas l'adresse de la vidéo : on ne peut rien en conclure. Compter les vidéos du compte (python3 voir.py --compte), et attendre `publicUrl` dans l'outil"
     m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', lire(a).decode("utf-8", "replace"), re.S)
     if not m: return None, "page illisible, réessayer plus tard"
     d = json.loads(m.group(1))["__DEFAULT_SCOPE__"].get("webapp.video-detail") or {}
@@ -66,6 +81,7 @@ def youtube(v, a):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--compte"]: sys.exit(print(compte()))
     if len(sys.argv) < 2 or not all(re.match(r"v\d+=https://", x) for x in sys.argv[1:]): sys.exit(__doc__)
     def une(x):
         v, a = x.split("=", 1); nom, f = next(((n, f) for n, f in (("TikTok", tiktok), ("Facebook", facebook), ("YouTube", youtube)) if n.lower().replace("youtube", "youtu") in a), (None, None))
