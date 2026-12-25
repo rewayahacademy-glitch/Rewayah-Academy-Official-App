@@ -23,10 +23,10 @@
 | Accueil et Familles, au téléphone | 23 Ko et 46 Ko d'images jamais vues | Aucune : la page ne demande que l'image qu'elle montre, et tout de suite |
 | Familles et L'académie en arabe, au téléphone | Le titre laisse un mot ou deux sur une deuxième ligne | Une ligne, à la taille du titre de l'accueil ; tout ce qui suit remonte |
 | Familles en arabe, sur une tablette debout | Le titre sur deux lignes | Une ligne |
-| Accueil en arabe, sur un petit téléphone (360 points) | Le titre sur trois lignes | Deux, comme sur les autres téléphones |
+| Accueil en arabe, sur un petit téléphone (moins de 370 points de large) | Le titre sur trois lignes | Deux, comme sur les autres téléphones, où rien ne change |
 | Tous les titres arabes, pendant le chargement | Une police plus large tient la place de la vraie | La même, un peu plus petite : le titre prend tout de suite ses lignes définitives |
 
-![Trois titres arabes, avant et après, au téléphone](captures/premier-chargement/titres-arabes.webp)
+![Quatre hauts de page arabes, avant et après, au téléphone](captures/premier-chargement/titres-arabes.webp)
 
 ## Ce que cela donne, mesuré
 

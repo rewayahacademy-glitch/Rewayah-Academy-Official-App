@@ -1,11 +1,10 @@
 # Le site public : où en est chaque lot
 
-Relevé du 25/12/2026, 5 h 05 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 25/12/2026, 6 h 30 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
 - **La nouvelle image des lettres aux organisations attend l'accord du directeur** (fiche `13`) : aucune lettre ne la montre encore.
-- **Dans la Bibliothèque en anglais, un livre dit encore « Al-Fatihah »** : c'est l'application qui l'écrit (fiche `19`). Le jour où elle le corrige, refaire l'image et le film `bibliotheque`.
 - **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais, et rien n'a été vu sur un vrai téléphone. Pour le directeur : la fiche `14`, vingt
   pages à ouvrir.
 
@@ -30,7 +29,7 @@ Relevé du 25/12/2026, 5 h 05 UTC. Il se met à jour à chaque fusion et à chaq
 | Deux défauts en ligne | #1142, fiche `20` | Sur une tablette, elle lit sur combien de séances le prix est calculé ; une adresse qui finit par une barre mène à la page | **En ligne** depuis le 25/12 à 0 h 58 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et `/fr/cours/` mène à la page. Pas vu sur une vraie tablette |
 | Une adresse sans la langue | #1145, `claude/site-adresses-sans-langue`, fiche `21` | `rewayahacademy.com/tarifs` ouvre la page des tarifs dans sa langue, au lieu d'une page introuvable | **En ligne** depuis le 25/12 à 2 h 00 UTC. Essayé sur le vrai site : les dix adresses, avec et sans barre, en arabe, en anglais, en espagnol et sans langue, 80 essais sur 80 ; `/connexion`, `/avis` et `/inscription` partent toujours vers l'application |
 | Le nouvel accueil des familles | #1148, `claude/site-rendez-vous`, fiche `22` | Elle voit sur le site l'accueil qu'elle trouvera dans l'application : la dernière fois, la page où l'on reprend, le passage à revoir ensemble. Une image refaite se voit tout de suite | **En ligne** depuis le 25/12 à 2 h 47 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et sur sept pages les 86 images et les 39 films servis sont les bons. Pas vu sur un vrai téléphone |
-| « Le chemin » de l'enfant | #1150, `claude/site-le-chemin`, fiche `23` | L'image à côté de « Toute la famille dans un seul compte » montre enfin où en est chaque enfant : 5 sourates sur 17, ou l'étape 1 sur 4 | Accord du pilote du 25/12 ; **attend la prochaine correction de l'application**, puis les images refaites avec ses derniers mots |
+| « Le chemin » de l'enfant | #1150, `claude/site-le-chemin`, fiche `23` | L'image à côté de « Toute la famille dans un seul compte » montre enfin où en est chaque enfant : 5 sourates sur 17, ou l'étape 1 sur 4 | Accord du pilote du 25/12 ; images refaites avec les derniers mots de l'application ; à fusionner |
 | Le haut des pages | #1150 aussi, fiche `24` | Au téléphone, l'image du haut arrive plus tôt et pour moins d'octets ; en arabe, la page ne saute plus pendant qu'elle se charge ; un lecteur d'écran retrouve toujours le bouton d'inscription | À relire, avec « Le chemin » |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |

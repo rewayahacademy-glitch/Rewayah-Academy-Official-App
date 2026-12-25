@@ -6,9 +6,8 @@
 ## D'abord, ce qui n'est pas prouvé
 
 - Rien n'a été vu sur un vrai téléphone, ni dans Safari. Aucune personne dont c'est la langue n'a relu l'arabe, l'anglais, l'espagnol ni le portugais.
-- **Elle attend l'application.** Le pilote la fera entrer après la prochaine correction de l'application, pour que les deux disent les mêmes mots le même jour. Trois choses y changent
-  encore : les noms des sourates, « stage » au lieu de « step » en anglais, et deux mots arabes (« مجموع السور: 17 » et « بعد 1 ي »). Ce jour-là, refaire les images et les films
-  `profils`, `profils-maryam`, `chemin` et `travail`, puis les textes de remplacement.
+- Les écrans viennent de l'application telle qu'elle est en ligne depuis le 25/12 au matin (#1153 et #1128) : « السور السبع عشرة », « بعد يوم », « Stage 1 of 4 », et les noms des sourates écrits partout
+  pareil. Le directeur ne les a pas encore essayés en production.
 
 ## Ce qui bouge par rapport au site actuel
 
@@ -19,6 +18,9 @@
 | Même image, le film | Le parent touche Maryam, puis revient à Adam | Il touche Adam, qui commence (« Les lettres, étape 1 sur 4 »), puis revient à Maryam |
 | L'académie, le film du travail à préparer | Chez Maryam : page 604, An-Nâs. Les lignes glissent quand l'enfant change | Page 603, Al-Masad : Maryam dit la même chose sur les deux pages. Seuls les mots qui changent se fondent |
 | Familles, haut de page, en anglais, en espagnol et en portugais, le film du compte rendu | « saturday » | « Saturday », comme l'application depuis #1149 |
+| Partout où l'on voit les profils ou le compte rendu, en arabe | « بعد 1 ي », et un fuseau horaire écrit à l'envers | « بعد يوم », et le fuseau à l'endroit, comme l'application depuis #1153 |
+| Cours, la Bibliothèque, en anglais, en espagnol et en portugais | « Al-Fatihah » | « Al-Fatiha », comme partout ailleurs, depuis #1128 |
+| Cours, la Bibliothèque, le film en français | L'ancien en-tête du livre | Le nouveau, avec l'âge du livre (« 6 à 13 ans ») et son petit signe, depuis #1128 |
 | Ce que dit un lecteur d'écran à la place de l'image | L'ancienne carte | La nouvelle, en cinq langues |
 
 Rien d'autre ne bouge : la place de l'image, le texte, le lien, et l'endroit où commence chaque carte. La carte du bas est seulement un peu moins haute.
@@ -38,7 +40,8 @@ l'une ou l'autre carte ; les 17 sourates et les quatre étapes sont celles du pr
 
 ## Ce qui a été vérifié
 
-- Tous les écrans du site refaits avec l'application de #1149 : ce que le site montre ne change pas, sauf « Saturday ».
+- Tous les écrans du site refaits, dans les trois langues, avec l'application en ligne : ce que le site montre ne change pas, hors du tableau ci-dessus. Les 132 images enregistrées sont celles de
+  ces prises, à l'octet près.
 - Les deux films de l'image viennent de la même prise et durent autant : le profil et la carte changent ensemble. Un essai le vérifie. Une carte se fond dans l'autre sur place, sans ligne
   coupée ni bord qui passe.
 - Les fichiers de tournage rangés dans `captures-application/` redonnent les mêmes images, à l'octet près.

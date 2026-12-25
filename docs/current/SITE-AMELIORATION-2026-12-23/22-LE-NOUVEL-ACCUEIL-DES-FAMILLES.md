@@ -15,7 +15,7 @@ Sur l'image du travail à préparer, mes données de démonstration disaient « 
 images sont lus dans l'application, plus recopiés par moi.
 
 Sauf un, vu après la mise en ligne : sous « Page 1 », mes données écrivent « Al-Fatiha », et l'application affichait ce jour-là « Al-Faatiha », le nom tel que le serveur le donne. C'est à elle de
-l'écrire comme partout ailleurs : signalé au pilote, l'image du site ne change pas.
+l'écrire comme partout ailleurs : signalé au pilote, et corrigé depuis (#1153). L'image du site ne change pas.
 
 ## Ce qui bouge par rapport au site actuel
 
