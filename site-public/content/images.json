@@ -422,7 +422,7 @@
         ]
       }
     },
-    "niveau": {
+    "question-niveau": {
       "alt": "Une question de l’inscription, « Où en est Adam aujourd’hui ? » : il débute avec les lettres, il les reconnaît, il lit lentement, ou il lit déjà le Coran.",
       "largeurs": [
         380,
@@ -439,7 +439,7 @@
         ],
         "en": [
           740,
-          801
+          871
         ]
       }
     },

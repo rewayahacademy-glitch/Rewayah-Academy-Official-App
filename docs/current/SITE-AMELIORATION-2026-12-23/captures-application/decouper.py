@@ -37,8 +37,8 @@ ECRANS = {
     "demande": ("demande_{l}", 3, {"fr": (18, 216, 372, 552), "en": (18, 216, 372, 552), "ar": (18, 173, 372, 511)}, (360, 760)),
     "attente": ("attente_{l}", 3, {"fr": (6, 74, 384, 505), "en": (6, 74, 384, 505), "ar": (6, 74, 384, 460)}, (380, 780)),
     "pour-qui": ("pour_qui_{l}", 3, {"fr": (6, 282, 384, 620), "en": (6, 282, 384, 636), "ar": (6, 284, 384, 604)}, (380, 740)),
-    "niveau": ("niveau_{l}", 3, {"fr": (6, 282, 384, 728), "en": (6, 306, 384, 715), "ar": (6, 284, 384, 696)}, (380, 740)),
-    "apprendre-enseigner": ("garde_{l}", 3, {"fr": (6, 282, 384, 668), "en": (6, 282, 384, 632), "ar": (6, 284, 384, 599)}, (380, 740)),
+    "question-niveau": ("niveau_{l}", 3, {"fr": (6, 282, 384, 728), "en": (6, 306, 384, 751), "ar": (6, 284, 384, 696)}, (380, 740)),
+    "apprendre-enseigner": ("garde_{l}", 3, {"fr": (6, 282, 384, 668), "en": (6, 282, 384, 632), "ar": (6, 280, 384, 595)}, (380, 740)),   # en arabe, les chadda du titre montent à 280
 }
 
 QUALITES = {"bibliotheque": 40}   # les couvertures sont très ornées : 45 Ko au lieu de 81, et la même netteté à l'œil
