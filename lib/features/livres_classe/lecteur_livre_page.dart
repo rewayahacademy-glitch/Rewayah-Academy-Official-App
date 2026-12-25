@@ -5,6 +5,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
+import '../../core/accessibilite/effacement_barre_basse.dart'
+    show SansBarreBasse;
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -515,8 +517,16 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     );
   }
 
+  /// Au telephone, un livre ouvert prend tout l'ecran : sa fleche, en haut,
+  /// ramene d'ou l'on vient, et la barre du bas revient. Sans fleche, la barre
+  /// reste : elle est la seule sortie.
   @override
   Widget build(BuildContext context) {
+    final Widget page = _page(context);
+    return widget.onRetour == null ? page : SansBarreBasse(child: page);
+  }
+
+  Widget _page(BuildContext context) {
     ref.listen<AsyncValue<bool>>(accesLivreClasseProvider(_livre), (
       AsyncValue<bool>? _,
       AsyncValue<bool> reponse,
