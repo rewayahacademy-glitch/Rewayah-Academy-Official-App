@@ -14,7 +14,7 @@
 
 import { canalSupports } from '../_shared/canal_supports.ts'
 import { clientService } from '../_shared/clients.ts'
-import { clientStripe, type Stripe, verifierEvenement } from '../_shared/stripe.ts'
+import { clientStripe, type ListeRemboursements, type Stripe, tousLesRemboursements, verifierEvenement } from '../_shared/stripe.ts'
 
 /// Les evenements qui changent une commande ; les autres sont notes, sans effet.
 export const TYPES_SUIVIS = new Set([
@@ -249,6 +249,42 @@ export async function lireRemboursementDeLaCharge(
   return { vise: null, cumul }
 }
 
+/// S2c (25/12/2026) : l'avis d'un remboursement, avec tous les remboursements
+/// de ce paiement. La base ecrit la part de chaque demande a son eleve, quel
+/// que soit l'ordre des avis (`remboursement_charge_stripe`). Nul : la base
+/// date d'avant ce lot, on suit l'ancien chemin.
+export async function ecrireRemboursements(
+  stripe: ListeRemboursements,
+  base: AppelBase,
+  r: Record<string, unknown>,
+): Promise<string | null> {
+  const paiement = String(r.p_paiement)
+  const bruts = await tousLesRemboursements(stripe, paiement)
+  const lus = lireRemboursements(bruts)
+  const somme = lus.reduce((s, x) => s + (x.montant ?? 0), 0)
+  // L'avis annonce une somme : une liste qui ne la contient pas est une lecture ratee.
+  if (lus.length === 0 || lus.some((x) => x.montant === null) || somme < Number(r.p_montant ?? 0)) {
+    throw new Error('liste des remboursements incomplete')
+  }
+  const causes = new Map(bruts.map((x) => [x.id, x.failure_reason]))
+  const { data, error } = await base('remboursement_charge_stripe', {
+    p_evenement: r.p_evenement,
+    p_environnement: r.p_environnement,
+    p_paiement: paiement,
+    p_devise: r.p_devise,
+    p_remboursements: lus.map((x) => ({
+      id: x.id,
+      montant: x.montant,
+      statut: x.statut,
+      demande: x.demande,
+      cause: typeof causes.get(x.id) === 'string' ? causes.get(x.id) : null,
+    })),
+  })
+  if (error && fonctionAbsente(error)) return null
+  if (error) throw new Error(`base illisible : ${error.message ?? error.code ?? '?'}`)
+  return String(data)
+}
+
 /// CANAL-SUPPORTS (23/12/2026) : les parametres de `support_evenement_stripe`,
 /// pour un evenement du second compte (paiement, remboursement, contestation).
 /// Nul : un evenement sans effet sur un support.
@@ -330,6 +366,11 @@ if (import.meta.main) {
     let vise: { profil: string; remboursement: string } | null = null
     if (r && r.p_type === 'charge.refunded') {
       try {
+        const issue = await ecrireRemboursements(clientStripe(cle), (fn, args) => clientService().rpc(fn, args), r)
+        if (issue !== null) {
+          console.log('evenement stripe', { evenement: r.p_evenement, type: r.p_type, issue })
+          return new Response('ok', { status: 200 })
+        }
         const lu = await lireRemboursementDeLaCharge(
           clientStripe(cle), (fn, args) => clientService().rpc(fn, args), evenement, r,
         )

@@ -18,10 +18,13 @@ import {
   sessionIntegreeParams,
   type SessionsCheckout,
   parametresRemboursementDirection,
+  refusCertain,
+  tousLesRemboursements,
 } from './stripe.ts'
 import {
   cumulSansEchecs,
   ecartAnnonce,
+  ecrireRemboursements,
   lireRemboursementDeLaCharge,
   lireRemboursements,
   parametres,
@@ -317,6 +320,56 @@ Deno.test('S2a : aucune demande, fait dans le tableau de bord : aucun eleve vise
   )
   assertEquals(deux.vise, null)
   assertEquals(demandes, ['re_1'])
+})
+
+// S2c : une reponse perdue n'est pas un refus.
+Deno.test('S2c : un refus certain, ou un doute', () => {
+  for (const c of [400, 401, 402, 403, 404]) assertEquals(refusCertain({ statusCode: c }), true)
+  for (const c of [409, 429, 500, 502, 503]) assertEquals(refusCertain({ statusCode: c }), false)
+  assertEquals(refusCertain(new Error('coupure')), false)
+  assertEquals(refusCertain(null), false)
+  assertEquals(refusCertain({ statusCode: 400, type: 'StripeIdempotencyError' }), false)
+  assertEquals(refusCertain({ statusCode: 400, rawType: 'idempotency_error' }), false)
+})
+
+Deno.test('S2c : tous les remboursements, page apres page, jamais une liste partielle', async () => {
+  const vus: unknown[] = []
+  const lister = (pages: unknown[][], fin = false) => ({
+    refunds: {
+      list: (p: { starting_after?: string }) => {
+        vus.push(p.starting_after)
+        const data = pages.shift() ?? []
+        return Promise.resolve({ data, has_more: pages.length > 0 || fin })
+      },
+    },
+  })
+  assertEquals((await tousLesRemboursements(lister([[{ id: 'a' }], [{ id: 'b' }]]), 'pi')).map((x) => x.id), ['a', 'b'])
+  assertEquals(vus, [undefined, 'a'])
+  await assertRejects(() => tousLesRemboursements(lister([[{ id: 'a' }]], true), 'pi'), Error, 'incomplete')
+  await assertRejects(
+    () => tousLesRemboursements({ refunds: { list: () => Promise.resolve({ data: null }) } }, 'pi'), Error, 'illisible')
+})
+
+Deno.test('S2c : l avis porte tous les remboursements ; une liste trop courte ne s ecrit pas', async () => {
+  const d = '11111111-1111-4111-8111-111111111111'
+  const stripe = { refunds: { list: () => Promise.resolve({ has_more: false, data: [
+    { id: 're_1', amount: 300, status: 'succeeded', created: 1, metadata: { demande: d } },
+    { id: 're_2', amount: 200, status: 'failed', created: 2, failure_reason: 'declined' },
+  ] }) } }
+  const r = { p_evenement: 'evt', p_environnement: 'live', p_paiement: 'pi', p_devise: 'usd', p_montant: 500 }
+  const appels: unknown[] = []
+  const base = (reponse: Reponse) => (fn: string, a: Record<string, unknown>) => {
+    appels.push([fn, a.p_remboursements])
+    return Promise.resolve(reponse)
+  }
+  assertEquals(await ecrireRemboursements(stripe, base({ data: 'rembourse', error: null }), r), 'rembourse')
+  assertEquals(appels, [['remboursement_charge_stripe', [
+    { id: 're_2', montant: 200, statut: 'failed', demande: null, cause: 'declined' },
+    { id: 're_1', montant: 300, statut: 'succeeded', demande: d, cause: null },
+  ]]])
+  assertEquals(await ecrireRemboursements(stripe, base({ data: null, error: { code: 'PGRST202' } }), r), null)
+  await assertRejects(() => ecrireRemboursements(stripe, base({ data: null, error: { message: 'x' } }), r), Error, 'illisible')
+  await assertRejects(() => ecrireRemboursements(stripe, base({ data: 'x', error: null }), { ...r, p_montant: 501 }), Error, 'incomplete')
 })
 
 // PAY-UX (02/11/2026) : nom des lignes, fond du formulaire, nouveau depart.
