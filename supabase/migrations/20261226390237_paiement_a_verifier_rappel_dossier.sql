@@ -90,12 +90,13 @@ $a$  RETURN pg_catalog.jsonb_build_object('jour', p_jour,$a$,
 $b$  v_relances := v_relances + private.pav_rappeler(p_jour);  -- PAV
   RETURN pg_catalog.jsonb_build_object('jour', p_jour,$b$);
 
--- L'issue, et ce que ces eleves doivent encore : pour le dossier et pour la page de resultat.
+-- L'issue, et ce que ces eleves doivent encore : pour le dossier et pour la page de resultat. Vide : le paiement est a verifier
+-- et rien n'est propose a payer. Une contestation ouverte ou perdue passe avant tout : la banque a repris l'argent.
 CREATE OR REPLACE FUNCTION private.pav_etat(p_commande uuid, p_profils uuid[]) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT pg_catalog.jsonb_build_object('a_jour', b.j -> 'a_jour', 'reste_a_payer_mineur', b.j -> 'reste_mineur',
            'reste_a_payer_devise', b.j -> 'devise', 'frais_mineur', b.j -> 'frais_mineur', 'date_limite', b.j -> 'date_limite',
-           'issue', CASE WHEN v.clos_le IS NULL THEN CASE WHEN private.pav_conteste(p_commande, '{ouvert}') THEN 'contestation' END
+           'issue', CASE WHEN private.pav_conteste(p_commande, '{ouvert}') THEN 'contestation'
                          WHEN private.pav_conteste(p_commande, '{perdu}') THEN 'contestation_perdue'
                          WHEN v.clos_comment = 'compte' AND v.compte_mineur = 0 THEN 'rendu'  -- compte, puis tout rendu
                          ELSE v.clos_comment END)
@@ -140,11 +141,11 @@ SELECT pg_temp.remplacer('public.fiche_eleve_direction(uuid)',
 $a$      'deja_paye', private.fac_deja_paye(p_eleve_id),$a$,
 $b$      'deja_paye', private.fac_deja_paye(p_eleve_id),
       'a_verifier', private.pav_dossier(p_eleve_id, v_masque),  -- PAV$b$);
--- La page de resultat : presente seulement pour un paiement a verifier, en argent reel. Vide tant qu'il est ouvert, sauf
--- pendant une contestation : elle dit ce qui reste, sans date (l'acces est deja suspendu).
+-- La page de resultat : presente seulement pour un paiement a verifier, en argent reel. Vide tant qu'il n'a pas
+-- d'issue. Pendant une contestation : ce qui reste, sans date (l'acces est deja suspendu).
 CREATE OR REPLACE FUNCTION private.pav_verification(p_commande uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT coalesce((SELECT pg_catalog.jsonb_build_object('verification', CASE WHEN v.clos_le IS NOT NULL OR e.j ->> 'issue' = 'contestation' THEN e.j
+  SELECT coalesce((SELECT pg_catalog.jsonb_build_object('verification', CASE WHEN e.j ->> 'issue' IS NOT NULL THEN e.j
              ELSE (SELECT pg_catalog.jsonb_object_agg(k.k, NULL) FROM pg_catalog.jsonb_object_keys(e.j) k(k)) END)
       FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
       CROSS JOIN LATERAL (SELECT private.pav_etat(c.id, ARRAY(SELECT a.profile_id FROM public.commandes_recharge_allocations a
