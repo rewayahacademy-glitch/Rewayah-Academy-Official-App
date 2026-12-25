@@ -10,8 +10,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show Key;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
+import 'package:rewayah_academy/core/finance/formulaire_paiement.dart';
 import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -530,7 +532,7 @@ void main() {
       'les deux : le doute d avant ne reste pas', (WidgetTester tester) async {
     final (Paiement _, ServeurPaiement _) = await _jusquAuFormulaire(tester);
     formulaire(tester)
-      ..onEnRoute(true)
+      ..onEnvoi(EtatEnvoi.enRoute)
       ..onTermine();
     await stabiliser(tester);
     expect(find.text(r.envoyePhrase), findsOneWidget);
@@ -545,7 +547,7 @@ void main() {
     final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
       tester,
     );
-    formulaire(tester).onEnRoute(true);
+    formulaire(tester).onEnvoi(EtatEnvoi.enRoute);
     app.reseau.add(true);
     await stabiliser(tester);
     expect(find.byType(FormulaireStripe), findsNothing);
@@ -566,10 +568,11 @@ void main() {
       'reponse tardive ne l efface pas', (WidgetTester tester) async {
     final (Paiement app, ServeurPaiement _) = await _jusquAuFormulaire(tester);
     final String resultat = app.lieu.toString();
-    final FormulaireStripe ouvert = formulaire(tester)..onEnRoute(true);
+    final FormulaireStripe ouvert = formulaire(tester)
+      ..onEnvoi(EtatEnvoi.enRoute);
     app.routeur.go(Routes.tuteurFoyer);
     await stabiliser(tester);
-    ouvert.onEnRoute(false);
+    ouvert.onEnvoi(EtatEnvoi.sansPaiement);
     app.routeur.go(resultat);
     await stabiliser(tester);
     expect(find.byType(FormulaireStripe), findsNothing);
@@ -582,8 +585,8 @@ void main() {
     final (Paiement app, ServeurPaiement _) = await _jusquAuFormulaire(tester);
     final String resultat = app.lieu.toString();
     formulaire(tester)
-      ..onEnRoute(true)
-      ..onEnRoute(false);
+      ..onEnvoi(EtatEnvoi.enRoute)
+      ..onEnvoi(EtatEnvoi.sansPaiement);
     await toucher(tester, find.byKey(ResultatRechargePage.sansPayerKey));
     app.routeur.go(resultat);
     await stabiliser(tester);
@@ -610,4 +613,78 @@ void main() {
     await _attendre(tester, AppDelais.confirmationPaiement[1]);
     expect(_etat(EtatPaiement.termine), findsOneWidget);
   });
+
+  testWidgets('doute, puis commande perimee et verifiee chez Stripe : rien '
+      'n est paye, et la famille peut payer de nouveau', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    final String resultat = app.lieu.toString();
+    formulaire(tester).onEnvoi(EtatEnvoi.enRoute);
+    await stabiliser(tester);
+    // « Sans payer » serait faux pendant la confirmation.
+    expect(find.byKey(ResultatRechargePage.sansPayerKey), findsNothing);
+    // Une erreur qui ne prouve rien : la sortie revient, le doute reste.
+    formulaire(tester).onEnvoi(EtatEnvoi.enDoute);
+    await stabiliser(tester);
+    expect(find.byKey(ResultatRechargePage.sansPayerKey), findsOneWidget);
+    app.routeur.go(Routes.tuteurFoyer);
+    await stabiliser(tester);
+    serveur
+      ..etat = 'stale'
+      ..chezStripe = Exception('stripe ne repond pas');
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    await _toutAttendre(tester);
+    // Pas verifiee : on ne sait pas, et la page a une sortie.
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+    expect(find.text(r.perimePhrase), findsNothing);
+    expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
+
+    serveur.chezStripe = 'expired';
+    await toucher(tester, find.text(t.commun.etats.actions.reessayer));
+    expect(_etat(EtatPaiement.perime), findsOneWidget);
+    expect(find.byKey(ResultatRechargePage.recommencerKey), findsOneWidget);
+  });
+
+  testWidgets('etat illisible : le retour aux soldes quitte la page', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.etat = 'stale';
+    await _payerDansLeFormulaire(tester);
+    await _toutAttendre(tester);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+    await toucher(tester, find.byKey(ResultatRechargePage.revenirKey));
+    expect(find.byType(ResultatRechargePage), findsNothing);
+  });
+
+  testWidgets(
+    'reprise reussie, page quittee entre-temps : le doute d avant est '
+    'efface',
+    (WidgetTester tester) async {
+      final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+        tester,
+      );
+      final ProviderContainer boite = ProviderScope.containerOf(
+        tester.element(find.byType(ResultatRechargePage)),
+      );
+      formulaire(tester).onIncertain();
+      await stabiliser(tester);
+      await _toutAttendre(tester);
+      final Completer<void> reponse = serveur.attentePaiement =
+          Completer<void>();
+      await toucher(tester, _reprendre);
+      app.routeur.go(Routes.tuteurFoyer);
+      await stabiliser(tester);
+      expect(boite.read(paiementsEnvoyesProvider), isNotEmpty);
+      reponse.complete();
+      await stabiliser(tester);
+      expect(boite.read(paiementsEnvoyesProvider), isEmpty);
+    },
+  );
 }

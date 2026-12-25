@@ -95,7 +95,7 @@ class FormulaireStripe extends StatefulWidget {
     required this.formulaire,
     required this.onTermine,
     required this.onIncertain,
-    required this.onEnRoute,
+    required this.onEnvoi,
     required this.onEchec,
     required this.onRevenir,
     required this.titre,
@@ -122,9 +122,8 @@ class FormulaireStripe extends StatefulWidget {
   /// l'etat, sans rien affirmer.
   final VoidCallback onIncertain;
 
-  /// `true` : la demande de paiement part, sa reponse n'est pas encore la ;
-  /// `false` : elle est refusee, ou n'est pas partie.
-  final ValueChanged<bool> onEnRoute;
+  /// Ou en est la demande de paiement ([EtatEnvoi]).
+  final ValueChanged<EtatEnvoi> onEnvoi;
 
   /// Le formulaire n'a pas pu se monter.
   final VoidCallback onEchec;
@@ -653,13 +652,15 @@ class _FormulaireStripeState extends State<FormulaireStripe>
             // change).
             _totalDe(actions.callMethod<JSObject>('getSession'.toJS));
           },
-          enRoute: widget.onEnRoute,
+          envoi: widget.onEnvoi,
           confirmer: () => actions
               .callMethod<JSPromise<JSObject>>('confirm'.toJS, options)
               .toDart
               .then(
                 (JSObject resultat) => (
                   type: (resultat['type'] as JSString?)?.toDart,
+                  code: ((resultat['error'] as JSObject?)?['code'] as JSString?)
+                      ?.toDart,
                   message:
                       ((resultat['error'] as JSObject?)?['message']
                               as JSString?)

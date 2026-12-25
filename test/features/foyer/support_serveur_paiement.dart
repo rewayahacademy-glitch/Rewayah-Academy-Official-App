@@ -276,6 +276,9 @@ class ServeurPaiement {
   /// Ce que leve la fonction de paiement a « Payer ».
   Object? pannePaiement;
 
+  /// Retient la reponse de l'ouverture d'un formulaire.
+  Completer<void>? attentePaiement;
+
   /// Ce que Stripe dit de la session a « verifier » ; un paiement fait se
   /// credite alors, comme sur le serveur. Une erreur : Stripe ne repond pas.
   Object? chezStripe = 'open';
@@ -389,6 +392,7 @@ class ServeurPaiement {
     if (corps.containsKey('recapitulatifId') ||
         corps.containsKey('reprendre')) {
       paiements++;
+      await attentePaiement?.future;
       if (pannePaiement case final Object e) return Future<Object?>.error(e);
       _payes = verifications.last;
       return <String, Object?>{

@@ -1454,7 +1454,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         ? null
         : t.adulte.recharge.raisonMontant;
     final Widget? echecVerif = switch (_echecVerif) {
-      // Une lecture manquee : rien n'a ete paye, les choix restent.
+      // Une lecture manquee : les choix restent.
       _EchecRecharge.reseau ||
       _EchecRecharge.precedentOuvert ||
       _EchecRecharge.session ||
@@ -1501,8 +1501,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         libelleAction: t.adulte.recharge.montantChangeAction,
         onAction: _relireApresChangement,
       ),
-      // Le serveur a repondu non : ce n'est pas une coupure, et rien n'est
-      // paye. Un recapitulatif perime se refait ; les deux autres causes
+      // Le serveur a repondu non : ce n'est pas une coupure. Un recapitulatif perime se refait ; les deux autres causes
       // demandent une nouvelle connexion ou un autre compte.
       (
         _EchecRecharge.refuse ||
@@ -1535,7 +1534,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         titre: t.payUx.precedentOuvertTitre,
         phrase: t.payUx.precedentOuvertPhrase,
       ),
-      // L'etat honnete (F13) : aucun paiement, jamais « reussi ».
+      // L'etat honnete (F13) : le service manque, jamais « reussi ».
       (_EchecRecharge.indisponible, _) => EtatSysteme(
         nature: NatureEtat.indisponible,
         titre: t.adulte.recharge.paiementIndisponibleTitre,
