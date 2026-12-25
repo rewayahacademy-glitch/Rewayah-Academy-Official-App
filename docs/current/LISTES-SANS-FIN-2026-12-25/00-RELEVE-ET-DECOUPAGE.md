@@ -64,12 +64,12 @@ Déjà bien faites, à prendre pour modèle : `nos_enseignants_page`, `admin_cla
 
 ## Découpage
 
-Un commit par point, dans cet ordre (pilote, 25/12) : 1, 2, 11, 12, 7, 3, 4, 5, 6 dans une demande ; 8, 9, 10 dans une
-seconde.
+Un commit par point. Une première demande porte 1, 2, 11 et 12 (#1185) ; une seconde, qui part d'elle, 7, 3, 4, 5, 6 et le
+contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
-| 1 | La règle vaut pour tous les rôles ; l'essai qui refuse une nouvelle coupe muette | Relue par le pilote le 25/12 |
+| 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture coupée par `.limit(n)` ou `p_limite`. **Il ne garde pas assez** (relecture du 25/12) : passé sur l'ancienne page Historique, il ne trouve rien ; ni une lecture sans limite, ni des bornes fixes (`.range(0, 199)`), ni une fonction du serveur sans limite ne le font tomber | Règle relue ; essai à renforcer dans la seconde demande |
 | 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
 | 3 | Observations de la famille | À faire |
 | 4 | Annonces de la classe, puis messages de l'académie | À faire |
@@ -86,8 +86,8 @@ seconde.
 
 La vue qui rend les cours demandait le rôle, le foyer et le droit du contrôleur sur chaque couple cours-élève de toute
 l'académie, puis gardait ceux de la personne. Elle les demande maintenant une fois par lecture. Personne ne lit une ligne
-de plus ou de moins : 64 comptes et 18 450 lignes comparés avant et après, sur des cas difficiles (élève parti, classe
-fermée, remplaçant, rôles masqués, compte suspendu, direction sans seconde étape), aucune différence.
+de plus ou de moins : 64 comptes et 18 450 lignes comparés avant et après, sur 60 jours de cours et des cas difficiles
+(élève parti, classe fermée, remplaçant, rôles masqués, compte suspendu, direction sans seconde étape), aucune différence.
 
 Académie d'essai d'un an : 20 classes, 3 127 cours, 12 508 présences attendues.
 

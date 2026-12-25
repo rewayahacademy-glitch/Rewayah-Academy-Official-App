@@ -4,9 +4,14 @@
 `20261226398910_vues_seances_droit_une_fois.sql` les rend rapides sans changer qui lit quoi. Parce que c'est une protection
 d'accès, elle s'installe **seule**, à une heure calme (pilote, 25/12/2026).
 
-**L'historique par mois ne l'attend pas.** La migration 398920 marche avec les anciennes vues comme avec les nouvelles :
-les deux ordres ont été essayés, le scénario passe dans les deux (31 contrôles) et le mois d'un enfant se lit en 46 à 78 ms
-sans 398910, 39 à 67 ms avec.
+**L'historique par mois ne l'attend pas.** La migration 398920 marche avec les anciennes vues comme avec les nouvelles.
+Le scénario `supabase/tests/scenarios_historique_du_mois.sql` passe sur une base qui n'a que 398920, et sur une base qui a
+les deux : 30 contrôles chaque fois. Sans 398910, sa dernière section la joue, puis vérifie son effet. Le mois d'un enfant se
+lit en 46 à 78 ms sans 398910, 39 à 67 ms avec.
+
+**398920 ne se rejoue pas après le cahier par élève.** Le cahier écrit les passages de chaque élève dans
+`private.historique_lignes`, par-dessus elle. Rejouée ensuite, elle s'arrête avant de rien changer et le dit ; rejouée sur
+elle-même, elle ne change rien. Les deux cas sont dans le scénario.
 
 ## Ce qui change
 
@@ -32,7 +37,7 @@ en production juste après l'installation : une autre version de Postgres peut �
 
 ## La comparaison
 
-Une académie d'essai de 20 classes, et des cas difficiles : élève parti, puis revenu ; classe fermée ; cours annulé, non tenu,
+Une académie d'essai de 20 classes et **60 jours de cours, pas un an**, et des cas difficiles : élève parti, puis revenu ; classe fermée ; cours annulé, non tenu,
 sans élève ; remplaçant ; présence corrigée à la main ; élève et enseignant effacés ; rôles masqués dans la salle ; adulte
 titulaire ; cours individuel ; cours effacé. Chaque compte lit les deux versions, ligne par ligne, toutes les colonnes.
 
@@ -47,8 +52,9 @@ sans foyer ; des élèves ; un agent à l'identité masquée ; un compte sans r�
 leur rôle ou leur foyer.
 
 Pour la refaire, sur une base d'essai à jour jusqu'à la migration d'avant (`comparaison-des-vues/`, trois minutes) :
-`1-annee-de-cours.sql`, `2-cas-difficiles.sql`, `3-photo-des-vues-d-avant.sql`, la migration, `4-comparer.sql`. Les dates
-suivent le jour de l'essai : le nombre de lignes varie un peu, jamais les deux dernières colonnes.
+`1-annee-de-cours.sql` (un an), `2-cas-difficiles.sql` (qui n'en garde que 60 jours : la comparaison lit tout, compte par
+compte), `3-photo-des-vues-d-avant.sql`, la migration, `4-comparer.sql`. Les temps de lecture, eux, sont mesurés sur l'année
+entière. Les dates suivent le jour de l'essai : le nombre de lignes varie un peu, jamais les deux dernières colonnes.
 
 Sept versions fautives posées exprès sont refusées par `supabase/tests/scenarios_historique_du_mois.sql`.
 

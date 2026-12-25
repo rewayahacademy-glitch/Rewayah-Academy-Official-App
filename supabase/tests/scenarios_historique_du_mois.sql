@@ -1,8 +1,9 @@
 -- L'historique se lit un mois à la fois, et les vues vérifient le droit une seule fois
--- (migrations 20261226398910 et 20261226398920).
+-- (migrations 20261226398920 et 20261226398910). Passe avec les deux, ou avec 20261226398920 seule : 20261226398910
+-- s'installe à part, et la section 9 la joue ici.
 --  e1, 10 ans, et e2, 7 ans : même famille (t1). e3 : une autre famille (t2). a : un adulte qui apprend. Le mois lu est
 --  l'avant-dernier, à l'heure de Paris.
---  1. les deux vues : chaque droit est demandé une fois par lecture, la protection et les droits d'avant sont là ;
+--  1. les deux vues : la protection et les droits d'avant sont là ;
 --  2. le mois du tuteur : chaque cours avec sa classe, sa présence, son point et les phrases ; un cours annulé dit pourquoi ;
 --     la famille lit « à suivi » ou « à renforcer », jamais la note ni le tirage ;
 --  3. un cours à 23 h 30 le dernier jour est du mois, un cours à 0 h 15 le lendemain ne l'est pas ; un cours à venir jamais ;
@@ -11,7 +12,8 @@
 --  6. refusé : plus d'un mois, à l'envers, sans date ;
 --  7. le nombre de cours vient du serveur, au-delà de 200 ; un cours d'après le départ de la classe ne se lit ni ne se compte ;
 --  8. historique_seances_eleve rend toujours la même chose : la note à la direction, rien à l'enfant de 7 ans ;
---  9. les migrations se rejouent.
+--  9. les migrations se rejouent ; chaque droit des deux vues est demandé une fois par lecture ; 20261226398920 refuse de
+--     remplacer une ligne qui porte déjà les passages de chaque élève (le cahier par élève les y écrit après elle).
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 BEGIN;
@@ -143,9 +145,6 @@ BEGIN
 END $$;
 
 -- 1. Les vues.
-SELECT pg_temp.egal(string_agg(v || ' ' || (regexp_replace(d, '^.*\n  WHERE \(\(', '') ~ '(?<!SELECT )(app_role|app_account_valid|app_household_id|auth\.uid)\(\)')::text, ', ' ORDER BY v),
-                    'mes_seances_v false, presence_seance_v false', '1 aucun droit redemandé à chaque ligne')
-  FROM (SELECT v, pg_get_viewdef(('public.' || v)::regclass) AS d FROM unnest(ARRAY['mes_seances_v', 'presence_seance_v']) v) x;
 SELECT pg_temp.egal(string_agg(c.relname || ' ' || c.reloptions::text || ' ' || has_table_privilege('authenticated', c.oid, 'SELECT')
                                || ' ' || has_table_privilege('agent_ro', c.oid, 'SELECT') || ' ' || has_table_privilege('anon', c.oid, 'SELECT'), ', ' ORDER BY c.relname),
                     'mes_seances_v {security_barrier=true} true true false, presence_seance_v {security_barrier=true} true true false',
@@ -233,9 +232,36 @@ SELECT pg_temp.egal(pg_temp.avant('e1'), 'famille 2 false true', '8 la famille n
 SELECT pg_temp.famille('e2', 'student', 'e2');
 SELECT pg_temp.egal(pg_temp.avant('e2'), '42501', '8 l enfant de 7 ans : refusé, comme avant');
 
--- 9. Rejouer.
+-- 9. Rejouer. 20261226398910 est jouée ici pour la première fois quand elle n'est pas encore installée.
 \ir ../migrations/20261226398910_vues_seances_droit_une_fois.sql
+SELECT pg_temp.egal(string_agg(v || ' ' || (regexp_replace(d, '^.*\n  WHERE \(\(', '') ~ '(?<!SELECT )(app_role|app_account_valid|app_household_id|auth\.uid)\(\)')::text, ', ' ORDER BY v),
+                    'mes_seances_v false, presence_seance_v false', '9 aucun droit redemandé à chaque ligne')
+  FROM (SELECT v, pg_get_viewdef(('public.' || v)::regclass) AS d FROM unnest(ARRAY['mes_seances_v', 'presence_seance_v']) v) x;
+-- Le bloc de contrôle qui ouvre 20261226398920, lu dans son fichier : « rien à dire », ou la phrase de son refus.
+\set controle `sed -n '/^DO \$preflight\$/,/^\$preflight\$;/p' supabase/migrations/20261226398920_historique_du_mois.sql | sed '$ s/;$//'`
+CREATE FUNCTION pg_temp.controle(p_bloc text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  EXECUTE p_bloc;
+  RETURN 'rien à dire';
+EXCEPTION WHEN raise_exception THEN
+  RETURN SQLERRM;
+END $$;
+SELECT strpos(prosrc, 'passages_eleve') > 0 AS cahier FROM pg_proc WHERE oid = 'private.historique_lignes(uuid,boolean,timestamptz,timestamptz,integer)'::regprocedure \gset
+\if :cahier
+\else
+SELECT pg_temp.egal(pg_temp.controle(:'controle'), 'rien à dire', '9 rejouer sur elle-même est permis');
+SELECT md5(string_agg(pg_get_functiondef(oid), '' ORDER BY oid)) AS avant FROM pg_proc WHERE proname ~ '^historique_(lecteur|lignes|du_mois|par_eleve|seances_eleve)$' \gset
 \ir ../migrations/20261226398920_historique_du_mois.sql
+SELECT pg_temp.egal(md5(string_agg(pg_get_functiondef(oid), '' ORDER BY oid)), :'avant', '9 rejouée, les cinq fonctions sont les mêmes')
+  FROM pg_proc WHERE proname ~ '^historique_(lecteur|lignes|du_mois|par_eleve|seances_eleve)$';
+-- La ligne d'un cours telle que le cahier par élève la réécrit.
+DO $$ BEGIN
+  EXECUTE replace(pg_get_functiondef('private.historique_lignes(uuid,boolean,timestamptz,timestamptz,integer)'::regprocedure),
+                  '''page_arret'', pt.page_arret,', '''page_arret'', pt.page_arret, ''passages'', ''passages_eleve''::text,');
+END $$;
+\endif
+SELECT pg_temp.egal(pg_temp.controle(:'controle'), 'private.historique_lignes porte déjà les passages de chaque élève (passages_eleve) : cette migration les retirerait, rien n''est changé',
+                    '9 après le cahier par élève, rejouer est refusé');
 SELECT pg_temp.famille('t1', 'guardian', 'e1');
-SELECT pg_temp.egal((pg_temp.dit(pg_temp.mois('e1')) LIKE 's02:Classe Une:presente:-:a_suivi %')::text, 'true', '9 les migrations se rejouent');
+SELECT pg_temp.egal((pg_temp.dit(pg_temp.mois('e1')) LIKE 's02:Classe Une:presente:-:a_suivi %')::text, 'true', '9 et le mois se lit toujours');
 ROLLBACK;

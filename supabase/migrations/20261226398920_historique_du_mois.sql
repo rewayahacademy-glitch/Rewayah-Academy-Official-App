@@ -8,7 +8,7 @@
 --     lectures : ce qu'on y ajoute (le passage lu par l'élève) arrive dans les deux.
 -- Ce que chacun lit ne change pas. Les cours et les présences viennent de mes_seances_v et presence_seance_v : leur règle
 -- d'accès s'applique ici aussi. Un enfant de 6 à 9 ans, avec son compte, lit ses cours et ses présences, jamais ses points.
--- Aucune donnée écrite. Rejouable.
+-- Aucune donnée écrite. Rejouable, sauf après le cahier par élève : elle refuse alors (voir ci-dessous).
 
 DO $preflight$
 DECLARE
@@ -17,6 +17,13 @@ BEGIN
   IF pg_catalog.md5(v_def) <> 'a2418ddad4467b352795c9167489b1e4'
      AND pg_catalog.strpos(v_def, 'private.historique_lignes') = 0 THEN
     RAISE EXCEPTION 'historique_seances_eleve a changé (md5 %), rien n''est changé', pg_catalog.md5(v_def);
+  END IF;
+  -- Le cahier par élève écrit, après cette migration, les passages de chaque élève dans private.historique_lignes. Rejouée
+  -- par-dessus, elle les retirerait sans rien dire : elle refuse.
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
+              WHERE p.pronamespace = 'private'::pg_catalog.regnamespace AND p.proname = 'historique_lignes'
+                AND pg_catalog.strpos(p.prosrc, 'passages_eleve') > 0) THEN
+    RAISE EXCEPTION 'private.historique_lignes porte déjà les passages de chaque élève (passages_eleve) : cette migration les retirerait, rien n''est changé';
   END IF;
 END
 $preflight$;

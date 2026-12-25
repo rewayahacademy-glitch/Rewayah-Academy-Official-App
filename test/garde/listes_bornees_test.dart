@@ -11,6 +11,10 @@
 //   * les migrations ecrites depuis le 25/12/2026 : `LIMIT 10` et plus dans
 //     une fonction `public`.
 //
+// Ce qu'il ne voit pas encore : une lecture sans aucune limite, des bornes
+// fixes (`.range(0, 199)`), une fonction du serveur sans limite. L'ancienne
+// page Historique ne l'aurait pas fait tomber.
+//
 // Contre-epreuve : le groupe « la detection » lui donne du code fautif et du
 // code juste.
 

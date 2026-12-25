@@ -179,7 +179,7 @@ Les cartes coûtent deux lignes visibles à 1440 et une à 1366 : c'est le prix 
 
 **Ce qui n'est pas visé** : une liste qui ne peut pas grandir (les enfants d'une famille, les classes d'un enseignant, les vérifications d'un dossier), et les propositions d'un champ, où l'on tape plus de lettres.
 
-**Contrôle automatique** : `test/garde/listes_bornees_test.dart`. Une lecture à nombre fixe, sans page suivante, doit avoir sa ligne dans `tool/listes_bornees.txt`, qui dit ce que la personne voit au-delà. Les coupes muettes d'aujourd'hui y sont comptées ; ce nombre ne fait que baisser. **Ce que le contrôle ne voit pas** : une lecture sans aucune limite, une fonction du serveur écrite avant le 25/12/2026, un nombre calculé sur les lignes reçues. Pour celles-là, le relevé : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
+**Contrôle automatique** : `test/garde/listes_bornees_test.dart`. Une lecture à nombre fixe, sans page suivante, doit avoir sa ligne dans `tool/listes_bornees.txt`, qui dit ce que la personne voit au-delà. Les coupes muettes d'aujourd'hui y sont comptées ; ce nombre ne fait que baisser. **Ce que le contrôle ne voit pas** : une lecture sans aucune limite, des bornes fixes (`.range(0, 199)`), une fonction du serveur sans limite ou écrite avant le 25/12/2026, un nombre calculé sur les lignes reçues. L'ancienne page Historique, celle que le directeur a critiquée, ne l'aurait pas fait tomber : il sera renforcé, et d'ici là il ne prouve pas qu'une liste a une fin. Pour celles-là, le relevé : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
 
 ## 6. Limites serveur (frontend seulement : non corrigées)
 
