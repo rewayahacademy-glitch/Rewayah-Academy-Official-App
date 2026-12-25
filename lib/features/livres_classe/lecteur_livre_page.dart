@@ -40,9 +40,10 @@ import 'page_livre_classe.dart';
 /// couverture et c'est ouvert »).
 ///
 /// Il se tourne comme le Coran de l'application : de la droite vers la gauche,
-/// au glisser et aux fleches sur un telephone ; avec une fleche de chaque cote
-/// et les touches du clavier sur une tablette ou un ordinateur, ou deux pages
-/// se montrent cote a cote quand elles tiennent ; au doigt aussi sur une
+/// au glisser et aux fleches sur un telephone (couche, elles se posent sur les
+/// marges de la page, dont le numero se lit en haut) ; avec une fleche de chaque
+/// cote et les touches du clavier sur une tablette ou un ordinateur, ou deux
+/// pages se montrent cote a cote quand elles tiennent ; au doigt aussi sur une
 /// tablette.
 ///
 /// **Le serveur dit qui a le droit de l'ouvrir** ([accesLivreClasseProvider]) ;
@@ -504,6 +505,11 @@ class _Entete extends ConsumerWidget {
             version,
             lu.page(version, page! - volet.etat.premier + 1),
           );
+    // Telephone couche : aucune rangee sous la page, son numero se dit ici.
+    final String? numero =
+        page == null || r == null || !_telephoneCouche(context)
+        ? null
+        : t.commun.formats.pageSur(page: page, total: r.plan(livre).dernier);
     return Row(
       children: <Widget>[
         if (onRetour != null) ...<Widget>[
@@ -525,7 +531,14 @@ class _Entete extends ConsumerWidget {
                 ),
               ),
               _Lieu(
-                lieux,
+                numero == null
+                    ? lieux
+                    : <String>[
+                        for (final String l in lieux)
+                          if (l.isNotEmpty) '$numero · $l',
+                        numero,
+                      ],
+                annonce: numero != null,
                 style: palette.inkMuted.applyTo(
                   AppTypography.tabulaire(
                     textes.bodySmall ?? const TextStyle(),
@@ -594,9 +607,13 @@ class _Titre extends StatelessWidget {
 /// y tient, du plus complet au plus court ; le lecteur d'ecran lit le plus
 /// complet.
 class _Lieu extends StatelessWidget {
-  const _Lieu(this.lieux, {required this.style});
+  const _Lieu(this.lieux, {required this.style, this.annonce = false});
 
   final List<String> lieux;
+
+  /// Vrai : la lecture d'ecran dit chaque page tournee (la rangee du bas le fait,
+  /// quand elle est la).
+  final bool annonce;
   final TextStyle style;
 
   @override
@@ -614,6 +631,7 @@ class _Lieu extends StatelessWidget {
           c.maxWidth;
       return Semantics(
         label: lieux.first,
+        liveRegion: annonce,
         excludeSemantics: true,
         // La hauteur d'une ligne, meme quand un nom long se reduit un peu.
         child: SizedBox(
@@ -649,6 +667,10 @@ class _Feuille extends StatelessWidget {
 
   /// Largeur sur hauteur, la meme pour tous les livres.
   static const double rapport = 1000 / 1700;
+
+  /// La marge blanche, de chaque cote, en part de la largeur : aucun texte n'y
+  /// entre, dans aucun livre (l'essai des pages le verifie).
+  static const double marge = 49 / 1000;
 
   @override
   Widget build(BuildContext context) {
@@ -879,49 +901,58 @@ class _FeuilletageEtat extends State<_Feuilletage> {
         : () => onAller(avant, reglage);
     final bool couche = _telephoneCouche(context);
     final double gouttiere = AppGabarit.de(context).gouttiere;
+    final Widget pages = Semantics(
+      customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
+        CustomSemanticsAction(label: t.eleve.coran.pageSuivante): ?suivante,
+        CustomSemanticsAction(label: t.eleve.coran.pagePrecedente): ?precedente,
+      },
+      child: AppDefilement.feuilletage(
+        context,
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: PageView.builder(
+            controller: _feuillets,
+            allowImplicitScrolling: true,
+            itemCount: plan.pages,
+            onPageChanged: (int rang) => onAller(plan.numero(rang), reglage),
+            itemBuilder: (BuildContext context, int rang) {
+              final Widget feuille = Directionality(
+                textDirection: sens,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: couche ? gouttiere : AppSpacing.xs,
+                  ),
+                  child: _Feuille.page(
+                    livre: livre,
+                    reglage: reglage,
+                    numero: plan.numero(rang),
+                  ),
+                ),
+              );
+              // Telephone couche : la page prend la largeur, et defile.
+              return couche ? SingleChildScrollView(child: feuille) : feuille;
+            },
+          ),
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Expanded(
-          child: Semantics(
-            customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
-              CustomSemanticsAction(label: t.eleve.coran.pageSuivante):
-                  ?suivante,
-              CustomSemanticsAction(label: t.eleve.coran.pagePrecedente):
-                  ?precedente,
-            },
-            child: AppDefilement.feuilletage(
-              context,
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: PageView.builder(
-                  controller: _feuillets,
-                  allowImplicitScrolling: true,
-                  itemCount: plan.pages,
-                  onPageChanged: (int rang) =>
-                      onAller(plan.numero(rang), reglage),
-                  itemBuilder: (BuildContext context, int rang) {
-                    final Widget feuille = Directionality(
-                      textDirection: sens,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: couche ? gouttiere : AppSpacing.xs,
-                        ),
-                        child: _Feuille.page(
-                          livre: livre,
-                          reglage: reglage,
-                          numero: plan.numero(rang),
-                        ),
-                      ),
-                    );
-                    // Telephone couche : la page prend la largeur, et defile.
-                    return couche
-                        ? SingleChildScrollView(child: feuille)
-                        : feuille;
-                  },
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) =>
+                FlechesSurLesMarges(
+                  bande: couche
+                      ? gouttiere +
+                            (c.maxWidth - 2 * gouttiere) * _Feuille.marge
+                      : null,
+                  libellePrecedente: t.eleve.coran.pagePrecedente,
+                  libelleSuivante: t.eleve.coran.pageSuivante,
+                  onPrecedente: precedente,
+                  onSuivante: suivante,
+                  child: pages,
                 ),
-              ),
-            ),
           ),
         ),
         if (!couche)
