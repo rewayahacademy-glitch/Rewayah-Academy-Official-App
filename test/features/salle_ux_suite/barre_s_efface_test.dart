@@ -29,10 +29,8 @@ Future<void> _attendreEffacement(WidgetTester tester, Duration apres) async {
   await tester.pump(apres);
 }
 
-ProviderContainer _conteneur(WidgetTester tester) => ProviderScope.containerOf(
-  tester.element(_plus),
-  listen: false,
-);
+ProviderContainer _conteneur(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(_plus), listen: false);
 
 void main() {
   setUpAll(chargerPolicesDuDepot);

@@ -233,6 +233,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
 
   /// Le contenu garde son etat quand les commandes changent de place.
   final GlobalKey _cleContenu = GlobalKey();
+
   /// Les commandes ont fini de s'effacer. Tant qu'elles se voient encore, leurs
   /// boutons repondent, et le toucher annule l'effacement ; cachees tout a
   /// fait, elles ne recoivent plus rien (pilote, 25/12/2026 : « un bouton qu'on
@@ -535,13 +536,10 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
   Widget build(BuildContext context) {
     final bool toujours = _toujoursVisibles(context);
     final bool visibles = _visibles || toujours;
-    // Remis a faux quand elles se peignent, jamais au seul rappel : ramenees
-    // puis masquees sans un cadre entre les deux (onglet au second plan),
-    // elles ne s'effacent pas et restent sans reponse.
-    if (visibles) _parties = false;
-    final bool touchables = !_parties;
     if (widget.placeReservee && toujours) {
-      // Jamais fermees : dans le flux, sous le contenu.
+      // Jamais fermees : dans le flux, sous le contenu. Masquees d'ici, elles
+      // disparaissent d'un coup, sans fondu : rien a toucher.
+      _parties = true;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -555,6 +553,11 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         ],
       );
     }
+    // Remis a faux quand elles se peignent par-dessus le contenu, jamais au seul
+    // rappel : sans ce cadre (onglet au second plan, retour du flux), elles
+    // n'ont pas de fondu a finir et restent sans reponse.
+    if (visibles) _parties = false;
+    final bool touchables = !_parties;
     final String? libelleEntree = widget.libelleEntree;
     final String? libelleAfficher = widget.libelleAfficher;
     Widget commandes = KeyedSubtree(
@@ -851,7 +854,8 @@ class MasqueAvecCommandes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool visibles = retenir || CommandesMasquables.visiblesDe(context);
-    final bool touchables = visibles || CommandesMasquables._touchables(context);
+    final bool touchables =
+        visibles || CommandesMasquables._touchables(context);
     final _RegistreZones? registre = _RegistreZones.de(context);
     return IgnorePointer(
       ignoring: !touchables,
