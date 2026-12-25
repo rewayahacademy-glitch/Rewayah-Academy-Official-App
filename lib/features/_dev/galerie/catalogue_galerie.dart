@@ -72,6 +72,7 @@ import '../../../core/widgets/commande_salle.dart';
 import '../../../core/widgets/confirm_destructive.dart';
 import '../../../core/widgets/controle_anti_robot.dart';
 import '../../../core/widgets/controle_segmente.dart';
+import '../../../core/widgets/couverture_document.dart';
 import '../../../core/widgets/couverture_support.dart';
 import '../../../core/widgets/data_collection.dart';
 import '../../../core/widgets/ecran_resultat.dart';
@@ -2740,8 +2741,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // La couverture d'un support, livre de l'etagere de la salle. Les supports
-  // autres que le Coran sont des demonstrations « a valider ».
+  // La couverture d'un support, la meme dans la Bibliotheque et sur l'etagere
+  // de la salle.
   EntreeGalerie(
     nom: 'CouvertureSupport',
     famille: FamilleComposant.structure,
@@ -2752,20 +2753,17 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           width: AppSpacing.respiration * 2,
           child: CouvertureSupport(
             titre: t.salle.supports.coran,
-            couverture: CouvertureRessource.coran(t.salle.supports.coran),
+            couverture: const CouvertureRessource.coran(),
           ),
         ),
       ),
       EtatGalerie(
-        'collection de l academie, a valider : les lettres',
+        'un document a valider, avec son repere',
         (BuildContext _) => SizedBox(
           width: AppSpacing.respiration * 2,
           child: CouvertureSupport(
             titre: t.salle.etagere.demo.lettres,
             couverture: const CouvertureRessource(
-              indexTeinte: 3,
-              motif: MotifCouverture.lignes,
-              monogramme: 'L',
               type: TypeRessource.texteStructure,
             ),
             mention: t.salle.etagere.aValider,
@@ -2773,26 +2771,39 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
-      EtatGalerie(
-        'en arabe : le dos passe a droite',
-        (BuildContext _) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: SizedBox(
-            width: AppSpacing.respiration * 2,
-            child: CouvertureSupport(
-              titre: t.salle.etagere.demo.voyelles,
-              couverture: const CouvertureRessource(
-                indexTeinte: 9,
-                motif: MotifCouverture.arcs,
-                monogramme: 'V',
-                type: TypeRessource.texteStructure,
+    ],
+  ),
+
+  // Un document sans image : une couleur et un signe par sorte, le titre dans
+  // le cadre ; petite, la couleur et le signe.
+  EntreeGalerie(
+    nom: 'CouvertureDocument',
+    famille: FamilleComposant.structure,
+    etats: <EtatGalerie>[
+      for (final double largeur in const <double>[
+        AppSpacing.respiration * 2,
+        AppSpacing.respiration,
+      ])
+        for (final TypeRessource type in const <TypeRessource>[
+          TypeRessource.pdf,
+          TypeRessource.image,
+          TypeRessource.audio,
+          TypeRessource.video,
+          TypeRessource.lienExterne,
+        ])
+          EtatGalerie(
+            '${type.name}, ${largeur.toInt()}',
+            (BuildContext _) => SizedBox(
+              width: largeur,
+              child: AspectRatio(
+                aspectRatio: CouvertureSupport.rapport,
+                child: CouvertureDocument(
+                  titre: t.salle.etagere.demo.voyelles,
+                  type: type,
+                ),
               ),
-              mention: t.salle.etagere.aValider,
-              repere: t.salle.etagere.etape(numero: 2),
             ),
           ),
-        ),
-      ),
     ],
   ),
 

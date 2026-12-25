@@ -247,6 +247,7 @@ class _Corps extends StatelessWidget {
               SizedBox(
                 width: CarteRessource.largeurVignettePour(context),
                 child: VignetteRessource(
+                  titre: mots.titre,
                   couverture: CouvertureRessource.pour(r),
                   livre: CouvertureLivre.de(id: r.id, type: r.resourceType),
                   image: r.aVignette
