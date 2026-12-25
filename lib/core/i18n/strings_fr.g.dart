@@ -10269,8 +10269,8 @@ class Traductions$contrats$notifications$fr {
 
 	// Translations
 
-	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le avant le {date}.'
-	String aSigner({required Object date}) => 'Votre contrat est prêt : lisez-le, puis signez-le avant le ${date}.';
+	/// fr: 'Signez votre contrat avant le {date}.'
+	String aSigner({required Object date}) => 'Signez votre contrat avant le ${date}.';
 
 	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le.'
 	String get aSignerSansDate => 'Votre contrat est prêt : lisez-le, puis signez-le.';

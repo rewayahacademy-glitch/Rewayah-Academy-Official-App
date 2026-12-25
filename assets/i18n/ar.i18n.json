@@ -14230,7 +14230,7 @@
       }
     },
     "notifications": {
-      "aSigner": "عقدكم جاهز: اقرؤوه، ثم وقّعوه قبل ⁨{date}⁩.",
+      "aSigner": "وقّعوا عقدكم قبل ⁨{date}⁩.",
       "aSignerSansDate": "عقدكم جاهز: اقرؤوه، ثم وقّعوه."
     },
     "direction": {

@@ -14,6 +14,9 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **LA CLOCHE DU CONTRAT À SIGNER** (pilote, 25/12/2026) : À LIVRER, branche `claude/cloche-contrat`, aucune migration. La
+  ligne ne commence plus par « Décision sur un dossier », et la date limite se lit sans ouvrir, à 320 comme à 390, en trois
+  langues (`docs/current/captures/E2E/cloche-contrat/`).
 - **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
   côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
   branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
