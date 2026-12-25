@@ -206,31 +206,39 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final v = t.admin.ficheEleve.paiement.aVerifier;
-    final TextStyle style = AppPalette.of(context).inkStrong
-        .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle());
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle style = palette.inkStrong.applyTo(
+      Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         SectionHeader(titre: v.titre),
         Ecart.vSm,
-        CarteLignes(
-          lignes: <Widget>[
-            for (final PaiementAVerifierFiche p in paiements) ...<Widget>[
-              Padding(
+        // Un paiement, une carte : ses faits, puis ses gestes.
+        for (final (int i, PaiementAVerifierFiche p)
+            in paiements.indexed) ...<Widget>[
+          if (i > 0) Ecart.vMd,
+          CarteLignes(
+            lignes: <Widget>[
+              FondDeLigne(
                 key: clePhrase(p.commandeId),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpacing.xs,
-                  children: <Widget>[
-                    for (final String phrase in phrasesPaiementAVerifier(p))
-                      TexteToutLire.portion(phrase, style: style),
-                  ],
+                couleur: palette.surfaceRaised.background,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.xs,
+                    children: <Widget>[
+                      for (final String phrase in phrasesPaiementAVerifier(p))
+                        TexteToutLire.portion(phrase, style: style),
+                    ],
+                  ),
                 ),
               ),
               if (p.aCompter case final Montant reste)
@@ -250,8 +258,8 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
                   onPress: () => _clore(context, ref, p),
                 ),
             ],
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }

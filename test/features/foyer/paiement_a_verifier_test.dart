@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/capacites/port_dette_famille.dart';
 import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/finance/dette_famille.dart';
 import 'package:rewayah_academy/core/finance/explication_recharge.dart';
+import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -33,6 +34,22 @@ class _Dette implements PortDetteFamille {
 
   @override
   Future<DetteFamille> lire() async => DetteFamille.depuisJson(json);
+}
+
+/// Mariam seule, dont les finances comptent encore le mois comme du.
+class _Seule extends PaiementsFoyerFinanceDemo {
+  const _Seule() : super(JeuFoyerFinance.aucunPaiement);
+
+  @override
+  Future<FinancesFoyer> finances() async {
+    final FinancesFoyer f = DonneesFinanceDemo.finances(jeu);
+    return FinancesFoyer(
+      synthese: f.synthese,
+      profils: <FinancesProfil>[
+        f.profils.firstWhere((FinancesProfil p) => p.profilId == _mariam),
+      ],
+    );
+  }
 }
 
 /// Mariam a un paiement a verifier ; Ibrahim doit son mois.
@@ -212,6 +229,36 @@ void main() {
       expect(find.byKey(BandeauAVerifier.cle(_mariam)), findsNothing);
       expect(texte(t.adulte.recharge.aVerifier.pastille), findsNothing);
     });
+
+    for (final String adresse in <String>[
+      Routes.tuteurFoyer,
+      Routes.tuteurCompte,
+      Routes.compteTuteurSousPage('paiements'),
+    ]) {
+      testWidgets('seul eleve, a verifier : aucun bouton de payer sur '
+          '$adresse', (WidgetTester tester) async {
+        final ServeurPaiement serveur = ServeurPaiement(<ProfilServeur>[
+          _serveur().profils.first,
+        ]);
+        final Paiement p = await monterPaiement(
+          tester,
+          serveur,
+          finances: const _Seule(),
+        );
+        p.routeur.go(Routes.tuteurFoyer);
+        await stabiliser(tester);
+        if (adresse != Routes.tuteurFoyer) {
+          unawaited(p.routeur.push(adresse));
+          await stabiliser(tester);
+        }
+        expect(
+          texte(t.adulte.recharge.resultat.aVerifierTitre).evaluate().length +
+              texte(t.adulte.recharge.aVerifier.pastille).evaluate().length,
+          greaterThan(0),
+        );
+        expect(find.textContaining(RegExp('^Payer')), findsNothing);
+      });
+    }
 
     for (final bool aVerifier in <bool>[true, false]) {
       testWidgets('les finances de l enfant, a verifier: $aVerifier', (
