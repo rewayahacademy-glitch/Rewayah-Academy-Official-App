@@ -4,7 +4,7 @@
 import { APP } from './gabarit.ts'
 import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
+import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
@@ -390,9 +390,17 @@ const MODELES: Record<string, Fabrique> = {
   paiement_a_verifier: (d) => avis(d, 'We are checking your payment', 'We are checking your payment',
     'The amount we received is not the amount that was due. Please don’t pay again: we are looking into it and will let you know.',
     'Open the app', '/tuteur/foyer/recharge'),
-  paiement_verifie: (d) => avis(d, 'Your payment has been checked', 'Your payment has been checked',
-    'We have finished checking your payment. Your balance is up to date in the app.',
-    'Open the app', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => {
+    const s = soldeVerifie(d, PAROLE.locale)
+    const suite = s === null ? 'Please see in the app whether anything is left to pay.'
+      : s.reste === null && s.frais === null ? 'Nothing is left to pay for the students it covers.'
+      : [s.reste === null ? null : s.date === null ? `${s.reste} is still due.`
+          : `${s.reste} is still due, by ${s.date}. After that day, access to classes stops until it is paid.`,
+        s.frais === null ? null : `Your family also owes ${s.frais}.`].filter((x) => x !== null).join(' ')
+    return avis(d, 'Your payment has been checked', 'Your payment has been checked',
+      `We have finished checking your payment. ${suite}`,
+      'Open the app', '/tuteur/foyer/recharge')
+  },
   paiement_recu: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'The payment has been received', 'The payment has been received',
@@ -418,7 +426,8 @@ const MODELES: Record<string, Fabrique> = {
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise }, PAROLE.locale)
     return avis(d, 'The dispute is closed', 'The dispute is closed',
-      d.issue === 'gagne' ? 'The bank ruled in favour of the academy: the payment is restored and access returns once the month is paid again.'
+      d.issue === 'gagne' && d.a_verifier === true ? 'The bank ruled in favour of the academy: the money is back with us and access to classes is restored.'
+        : d.issue === 'gagne' ? 'The bank ruled in favour of the academy: the payment is restored and access returns once the month is paid again.'
         : f === null ? 'The bank ruled in your favour: the payment is treated as a full refund. The dispute fees are added to the household balance.'
         : `The bank ruled in your favour: the payment is treated as a full refund. The dispute fees (${f}) are added to the household balance.`,
       'Open the app', '/tuteur/compte/paiements')

@@ -1,8 +1,8 @@
--- PAIEMENT A VERIFIER 3/4 (25/12/2026) : qui est prevenu, et ce que la direction lit dans le dossier.
+-- PAIEMENT A VERIFIER 3/5 (25/12/2026) : qui est prevenu.
 -- La famille : un avis quand la verification commence ou reprend, un quand elle se termine sans remboursement (un
--- remboursement a deja son avis). La direction : une alerte par paiement et par jour tant que ce n'est pas regle, qui mene
--- au dossier de l'enfant. La comptabilite, qui n'ouvre pas ce dossier : l'alerte du premier jour seulement, vers sa page.
--- Ni nom ni montant dans ces avis. Un paiement d'essai n'alerte pas.
+-- remboursement a deja son avis) : ce dernier dit s'il reste a payer, lu a cet instant, et jusqu'a quand.
+-- La direction : une alerte par paiement et par jour tant que ce n'est pas regle, qui mene au dossier de l'enfant. La comptabilite, qui n'ouvre pas ce dossier : l'alerte du premier jour seulement, vers sa page.
+-- Aucun nom ; aucune somme sur un ecran verrouille. Un paiement d'essai ne previent personne.
 -- Les avis partent de la table : un paiement d'abord refuse, puis encaisse pour une autre somme, previent aussi.
 -- Deux evenements neufs, paiement_a_verifier et paiement_verifie : une application d'avant ne les connait pas et dit de
 -- recharger la page, jamais « le solde est a jour ». Les textes du push et du courriel, et les ecrans, sont a mettre en ligne
@@ -92,7 +92,19 @@ RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
      AND (p.role = 'admin' AND private.ge_equipe_a_capacite(p.id, 'eleves.voir') OR p.role = 'accountant' AND p_comptable);
 $f$;
 
--- 1. L'alerte. Au plus une par paiement et par jour ; un cas qui se rouvre previent tout de suite.
+-- Une saisie de la meme somme, sans la reference de ce paiement, a ete faite pour la famille depuis : peut-etre le meme argent,
+-- que le cas soit ouvert, compte ou rendu. La direction regarde et clot avec un motif.
+CREATE OR REPLACE FUNCTION private.pav_double_possible(v public.paiements_a_verifier) RETURNS bigint
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT coalesce(max(s.montant_mineur), 0) FROM public.paiements_saisis s
+    JOIN public.profiles p ON p.id = s.profile_id JOIN public.commandes_recharge c ON c.household_id = p.household_id
+   WHERE c.id = v.commande_id AND coalesce(v.clos_comment, 'compte') IN ('compte', 'rendu') AND s.saisi_le >= v.vu_le
+     AND s.devise = v.recu_devise AND s.montant_mineur = v.recu_mineur AND coalesce(s.reference, '') !~* 'RWY-[0-9A-F]{8}';
+$f$;
+
+
+-- 1. L'alerte. Au plus une par paiement et par jour ; un cas qui se rouvre, ou chaque remboursement d'une somme deja comptee,
+-- previent tout de suite. Rien tant que la banque examine une contestation : la direction a deja cet avis.
 CREATE OR REPLACE FUNCTION private.pav_alerter(p_maintenant timestamptz DEFAULT pg_catalog.now(), p_commande uuid DEFAULT NULL)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
 DECLARE
@@ -100,11 +112,12 @@ DECLARE
   v_cle text;
   v_n integer := 0;
 BEGIN
-  FOR r IN SELECT v.commande_id, v.clos_le IS NOT NULL AS double, private.pav_exces(v) > 0 AS sur,
-                  coalesce(':' || pg_catalog.to_char(v.rouvert_le, 'YYYYMMDDHH24MISSUS'), '') AS suite
+  FOR r IN SELECT v.commande_id, v.clos_comment, v.clos_le IS NOT NULL AS double, private.pav_exces(v) > 0 AS sur,
+                  coalesce(':' || pg_catalog.to_char(v.rouvert_le, 'YYYYMMDDHH24MISSUS'), '')
+                    || CASE WHEN v.clos_le IS NOT NULL AND private.pav_exces(v) > 0 THEN ':r' || v.rendu_mineur ELSE '' END AS suite
              FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
             WHERE c.environnement = 'live' AND (p_commande IS NULL OR v.commande_id = p_commande)
-              AND (v.clos_le IS NULL OR private.pav_exces(v) > 0 OR private.pav_double_possible(v) > 0)
+              AND (v.clos_le IS NULL AND NOT private.pav_conteste(c.id, '{ouvert}') OR private.pav_exces(v) > 0 OR private.pav_double_possible(v) > 0)
             ORDER BY v.vu_le, v.commande_id LOOP
     v_cle := 'pav:' || r.commande_id::text || ':' || CASE WHEN r.double THEN 'double:' ELSE '' END;
     CONTINUE WHEN EXISTS (SELECT 1 FROM public.alertes_direction_envoyees e
@@ -115,7 +128,7 @@ BEGIN
     CONTINUE WHEN NOT FOUND;
     PERFORM private.pav_dire(r.commande_id, 'application_souci', pg_catalog.jsonb_build_object('sujet',
         CASE WHEN NOT r.double THEN 'paiement_a_verifier' WHEN r.sur THEN 'paiement_rendu_et_compte'
-             ELSE 'paiement_rendu_peut_etre_compte' END), v_cle, p_commande IS NOT NULL);
+             WHEN r.clos_comment = 'compte' THEN 'paiement_peut_etre_compte_deux_fois' ELSE 'paiement_rendu_peut_etre_compte' END), v_cle, p_commande IS NOT NULL);
     v_n := v_n + 1;
   END LOOP;
   RETURN v_n;
@@ -128,8 +141,11 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
 DECLARE
   v_avis text := CASE WHEN TG_OP = 'INSERT' THEN 'paiement_a_verifier'
                       WHEN OLD.clos_le IS NOT NULL AND NEW.clos_le IS NULL THEN 'paiement_a_verifier'  -- rouvert
-                      WHEN OLD.clos_le IS NULL AND NEW.clos_le IS NOT NULL AND NEW.clos_comment <> 'rendu' THEN 'paiement_verifie' END;
+                      WHEN OLD.clos_le IS NULL AND NEW.clos_le IS NOT NULL AND NEW.clos_comment IN ('compte', 'motif') THEN 'paiement_verifie' END;
 BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.commandes_recharge c WHERE c.id = NEW.commande_id AND c.environnement = 'live') THEN
+    RETURN NULL;
+  END IF;
   IF TG_OP = 'INSERT' THEN  -- « votre paiement n'a pas abouti », dit avant l'encaissement, n'est plus a traiter
     UPDATE public.notifications SET geste_fait_le = pg_catalog.now()
      WHERE evenement = 'paiement_echoue' AND params ->> 'commande_id' = NEW.commande_id::text AND geste_fait_le IS NULL;
@@ -137,12 +153,19 @@ BEGIN
   IF v_avis IS NOT NULL THEN
     INSERT INTO public.notifications (destinataire, foyer_id, evenement, params, destination)
     SELECT d.destinataire, c.household_id, v_avis,
-           pg_catalog.jsonb_build_object('portee', 'foyer', 'commande_id', c.id), '/tuteur/foyer/recharge'
+           pg_catalog.jsonb_build_object('portee', 'foyer', 'commande_id', c.id)
+             || CASE WHEN v_avis = 'paiement_verifie' THEN pg_catalog.jsonb_strip_nulls(private.pav_bilan(c.id, d.eleves))
+                       || pg_catalog.jsonb_build_object('issue', NEW.clos_comment) ELSE '{}'::jsonb END, '/tuteur/foyer/recharge'
       FROM public.commandes_recharge c
-      CROSS JOIN LATERAL (SELECT f.destinataire FROM public.commandes_recharge_allocations a
-                            CROSS JOIN LATERAL private.fac_destinataires_paiement(a.profile_id) f WHERE a.commande_id = c.id
-                          UNION SELECT c.titulaire) d
-     WHERE c.id = NEW.commande_id AND d.destinataire IS NOT NULL;
+      -- Chacun lit ce qui reste pour ses eleves ; le titulaire, pour tous ceux du paiement.
+      CROSS JOIN LATERAL (SELECT q.destinataire, pg_catalog.array_agg(DISTINCT q.eleve) AS eleves
+                            FROM (SELECT f.destinataire, a.profile_id AS eleve FROM public.commandes_recharge_allocations a
+                                    CROSS JOIN LATERAL private.fac_destinataires_paiement(a.profile_id) f WHERE a.commande_id = c.id
+                                  UNION SELECT c.titulaire, a.profile_id FROM public.commandes_recharge_allocations a
+                                         WHERE a.commande_id = c.id
+                                  UNION SELECT c.titulaire, NULL) q
+                           WHERE q.destinataire IS NOT NULL GROUP BY q.destinataire) d
+     WHERE c.id = NEW.commande_id;
   END IF;
   PERFORM private.pav_alerter(pg_catalog.now(), NEW.commande_id);
   RETURN NULL;
@@ -170,34 +193,6 @@ $b$     AND w.type <> 'checkout.session.expired'
      AND NOT EXISTS (SELECT 1 FROM public.paiements_a_verifier v  -- PAV
                       WHERE v.commande_id = w.commande_id AND w.issue = 'montant_incoherent')$b$);
 
--- 4. Le dossier de l'enfant : ce qui est demande, recu, rendu, compte, ce qui reste, et qui a clos, quand, comment.
-CREATE OR REPLACE FUNCTION private.pav_dossier(p_profil uuid, p_masque boolean) RETURNS jsonb
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT coalesce(pg_catalog.jsonb_agg(x.j ORDER BY x.ouvert DESC, x.vu_le DESC), '[]'::jsonb) FROM (
-    SELECT v.clos_le IS NULL AS ouvert, v.vu_le, pg_catalog.jsonb_build_object(
-             'commande_id', c.id, 'reference', c.reference, 'depuis', v.vu_le, 'essai', c.environnement IS DISTINCT FROM 'live',
-             'demande_mineur', c.total_mineur, 'devise', c.devise,
-             'recu_mineur', v.recu_mineur, 'recu_devise', v.recu_devise,
-             'rendu_mineur', v.rendu_mineur, 'compte_mineur', v.compte_mineur,
-             'reste_mineur', CASE WHEN v.recu_mineur IS NOT NULL THEN greatest(private.pav_reste(v), 0) END,
-             'double_mineur', private.pav_exces(v),
-             'double_possible_mineur', private.pav_double_possible(v), 'rouvert_le', v.rouvert_le,
-             'contestation', (SELECT pg_catalog.jsonb_build_object('statut', l.statut, 'montant_mineur', l.montant_mineur,
-                                'devise', l.devise, 'ouvert_le', l.ouvert_le, 'clos_le', l.clos_le)
-                                FROM public.litiges_paiement l WHERE l.commande_id = c.id ORDER BY l.ouvert_le DESC, l.id LIMIT 1),
-             'clos_le', v.clos_le, 'clos_comment', v.clos_comment,
-             'clos_par', CASE WHEN NOT p_masque THEN (SELECT nullif(pg_catalog.concat_ws(' ', p.first_name, p.last_name), '')
-                                                        FROM public.profiles p WHERE p.id = v.clos_par) END,
-             'clos_motif', v.clos_motif) AS j
-      FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
-     WHERE EXISTS (SELECT 1 FROM public.commandes_recharge_allocations a WHERE a.commande_id = c.id AND a.profile_id = p_profil)
-        OR (c.household_id = (SELECT p.household_id FROM public.profiles p WHERE p.id = p_profil)
-            AND NOT EXISTS (SELECT 1 FROM public.commandes_recharge_allocations a WHERE a.commande_id = c.id))) x;
-$f$;
-SELECT pg_temp.remplacer('public.fiche_eleve_direction(uuid)',
-$a$      'deja_paye', private.fac_deja_paye(p_eleve_id),$a$,
-$b$      'deja_paye', private.fac_deja_paye(p_eleve_id),
-      'a_verifier', private.pav_dossier(p_eleve_id, v_masque),  -- PAV$b$);
 REVOKE ALL ON FUNCTION private.pav_dire(uuid, text, jsonb, text, boolean), private.pav_alerter(timestamptz, uuid),
-  private.pav_prevenir(), private.pav_dossier(uuid, boolean)
+  private.pav_prevenir(), private.pav_double_possible(public.paiements_a_verifier)
   FROM public, anon, authenticated, service_role;

@@ -1,7 +1,9 @@
--- PAIEMENT A VERIFIER 2/4 (25/12/2026) : un paiement a verifier ne se paie pas une seconde fois.
+-- PAIEMENT A VERIFIER 2/5 (25/12/2026) : un paiement a verifier ne se paie pas une seconde fois.
 -- Tant que le cas est ouvert : rien n'est propose a payer pour les enfants de ce paiement (page, verification, paiement,
 -- ouverture du formulaire) ; ni rappel ni coupure ; un acces deja coupe est rendu. Les autres enfants du foyer paient comme
--- avant. Une fois clos, le mois redevient payable s'il reste du ; rappels et coupures attendent paiement.delai_jours.
+-- avant. Une fois clos, le mois redevient payable s'il reste du ; un vrai rappel part (390237) et la coupure attend
+-- paiement.delai_jours. Un argent repris par la banque (contestation) ne bloque ni ne protege plus : la regle de tout paiement
+-- conteste s'applique. Un paiement d'essai n'agit jamais sur une famille.
 -- Un formulaire deja ouvert chez Stripe, s'il est paye, est credite comme avant.
 -- Aucune donnee de personne ecrite. Mots d'effacement : aucun. Rejouable : oui. A installer apres 20261226390220 (la sortie),
 -- avec les ecrans qui disent pourquoi rien n'est propose. Must-pass : supabase/tests/scenarios_paiement_a_verifier.sql.
@@ -43,28 +45,66 @@ BEGIN
 END;
 $$;
 
--- Le paiement a verifier de cet enfant, le plus recent.
+-- Le paiement a verifier de cet enfant, le plus recent. En argent reel, et pas repris par la banque.
 CREATE OR REPLACE FUNCTION private.pav_ouvert(p_profil uuid) RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT v.commande_id FROM public.commandes_recharge_allocations a JOIN public.paiements_a_verifier v USING (commande_id)
-   WHERE a.profile_id = p_profil AND v.clos_le IS NULL ORDER BY v.vu_le DESC, v.commande_id LIMIT 1;
-$f$;
--- Ni rappel ni coupure : pendant la verification, puis le delai de paiement ordinaire.
-CREATE OR REPLACE FUNCTION private.pav_protege(p_profil uuid) RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT EXISTS (SELECT 1 FROM public.commandes_recharge_allocations a JOIN public.paiements_a_verifier v USING (commande_id)
-    WHERE a.profile_id = p_profil AND (v.clos_le IS NULL OR v.clos_le > pg_catalog.clock_timestamp()
-      - pg_catalog.make_interval(days => coalesce((SELECT (c.value #>> '{}')::integer FROM public.app_config c
-                                                    WHERE c.key = 'paiement.delai_jours'), 3))));
+    JOIN public.commandes_recharge c ON c.id = v.commande_id
+   WHERE a.profile_id = p_profil AND v.clos_le IS NULL AND c.environnement = 'live' AND NOT private.pav_conteste(c.id)
+   ORDER BY v.vu_le DESC, v.commande_id LIMIT 1;
 $f$;
 -- Ces frais de famille sont dans un paiement a verifier.
 CREATE OR REPLACE FUNCTION private.pav_dettes(p_ids uuid[]) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT EXISTS (SELECT 1 FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
-                  WHERE v.clos_le IS NULL AND c.dettes_famille_ids && p_ids);
+                  WHERE v.clos_le IS NULL AND c.dettes_famille_ids && p_ids AND c.environnement = 'live'
+                    AND NOT private.pav_conteste(c.id));
 $f$;
-REVOKE ALL ON FUNCTION private.pav_ouvert(uuid), private.pav_protege(uuid), private.pav_dettes(uuid[])
-  FROM public, anon, authenticated, service_role;
+-- La fin d'une verification pour cette facture : quand, le premier avis de payer envoye depuis, et le dernier jour pour payer
+-- (paiement.delai_jours apres la cloture et apres cet avis, jamais avant l'echeance). Une contestation gagnee compte comme une
+-- cloture : l'argent est revenu, le delai repart. Une facture emise depuis suit la regle ordinaire.
+CREATE OR REPLACE FUNCTION private.pav_fin(p_facture uuid, OUT clos timestamptz, OUT avis date, OUT limite date)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT x.clos, x.avis, greatest(f.mois, (x.clos AT TIME ZONE private.bf1_fuseau_comptable())::date + x.jours,
+                                  x.avis + greatest(x.jours, 1) - 1)
+    FROM public.factures_mensuelles f
+    CROSS JOIN LATERAL (SELECT k.clos, k.jours, (SELECT pg_catalog.min(r.jour) FROM public.relances_paiement r
+              WHERE r.facture_id = f.id AND r.action IN ('relance', 'rappel') AND r.cree_le >= k.clos) AS avis
+      FROM (SELECT pg_catalog.max(greatest(v.clos_le, (SELECT pg_catalog.max(l.clos_le) FROM public.litiges_paiement l
+                                                        WHERE l.commande_id = c.id AND l.statut = 'gagne'))) AS clos,
+                   coalesce((SELECT (g.value #>> '{}')::integer FROM public.app_config g WHERE g.key = 'paiement.delai_jours'), 3) AS jours
+              FROM public.commandes_recharge_allocations a JOIN public.commandes_recharge c ON c.id = a.commande_id
+              JOIN public.paiements_a_verifier v ON v.commande_id = c.id
+             WHERE a.profile_id = f.profile_id AND v.clos_le IS NOT NULL AND c.environnement = 'live'
+               AND NOT private.pav_conteste(c.id)) k) x
+   WHERE f.id = p_facture AND f.emise_le <= x.clos;
+$f$;
+-- Pas de coupure pour cette facture : pendant la verification, puis jusqu'a un vrai avis de payer et la fin du delai.
+CREATE OR REPLACE FUNCTION private.pav_ni_coupure(p_facture uuid, p_jour date) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT coalesce((SELECT private.pav_ouvert(f.profile_id) IS NOT NULL FROM public.factures_mensuelles f WHERE f.id = p_facture)
+      OR (SELECT x.clos IS NOT NULL AND (x.avis IS NULL OR p_jour <= x.limite) FROM private.pav_fin(p_facture) x), false);
+$f$;
+-- Ce que ces eleves doivent encore, et jusqu'a quand : la seule source de l'avis, du dossier et de la page de resultat. Les
+-- frais de famille n'ont pas de date ; un reste qu'une carte refuse compte pour rien.
+CREATE OR REPLACE FUNCTION private.pav_bilan(p_commande uuid, p_profils uuid[]) RETURNS jsonb
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT pg_catalog.jsonb_build_object('a_jour', x.reste = 0 AND x.frais = 0, 'reste_mineur', x.reste, 'frais_mineur', x.frais,
+           'devise', x.devise, 'date_limite', CASE WHEN x.reste > 0 AND x.fini THEN pg_catalog.to_char(x.limite, 'YYYY-MM-DD') END)
+    FROM (SELECT c.devise, v.clos_le IS NOT NULL AND NOT private.pav_conteste(c.id) AS fini,
+                 (SELECT d.total FROM private.dette_famille_ouvertes(c.household_id, c.devise) d) AS frais,
+                 coalesce(pg_catalog.sum(e.reste), 0)::bigint AS reste, pg_catalog.min(e.limite) AS limite
+            FROM public.commandes_recharge c JOIN public.paiements_a_verifier v ON v.commande_id = c.id
+            LEFT JOIN LATERAL (
+              SELECT private.fac_reste_a_payer(p.id) AS reste,
+                     (SELECT pg_catalog.min(coalesce((SELECT z.limite FROM private.pav_fin(f.id) z), f.mois))
+                        FROM public.factures_mensuelles f
+                       WHERE f.profile_id = p.id AND f.statut = 'a_financer' AND f.total_mineur > 0) AS limite
+                FROM pg_catalog.unnest(p_profils) p(id)) e ON e.reste >= private.rch_minimum_carte()
+           WHERE c.id = p_commande GROUP BY c.id, v.clos_le) x;
+$f$;
+REVOKE ALL ON FUNCTION private.pav_ouvert(uuid), private.pav_dettes(uuid[]), private.pav_fin(uuid),
+  private.pav_ni_coupure(uuid, date), private.pav_bilan(uuid, uuid[]) FROM public, anon, authenticated, service_role;
 
 -- 1. Rien a payer deux fois. Une seule source : tout ce qui propose, verifie ou ouvre un paiement lit rch_options.
 SELECT pg_temp.remplacer('private.rch_options(uuid)',
@@ -129,13 +169,15 @@ $b$                WHERE d.household_id = v_foyer AND d.reglee_le IS NULL
 SELECT pg_temp.remplacer('private.fac_paiement_en_attente(uuid)',
 $a$                    AND c.etat IN ('confirmed', 'allocation_in_progress'));$a$,
 $b$                    AND c.etat IN ('confirmed', 'allocation_in_progress'))
-      OR private.pav_protege(p_profil);  -- PAV$b$);
+      OR private.pav_ouvert(p_profil) IS NOT NULL;  -- PAV$b$);
+SELECT pg_temp.remplacer('private.fac_traiter_relances(date)',
+$a$         OR (NOT private.fac_deja_paye(f.profile_id)$a$,
+$b$         OR private.pav_ni_coupure(f.id, p_jour)  -- PAV
+         OR (NOT private.fac_deja_paye(f.profile_id)$b$);
 SELECT pg_temp.remplacer('private.fac_etat_paiement(uuid)',
-$a$         AND NOT private.fac_deja_paye(p_profil)
-$a$,
-$b$         AND NOT private.fac_deja_paye(p_profil)
-         AND NOT private.pav_protege(p_profil)  -- PAV
-$b$);
+$a$                        AND f.emise_le < pg_catalog.clock_timestamp()$a$,
+$b$                        AND NOT private.pav_ni_coupure(f.id, private.fac_aujourdhui())  -- PAV
+                        AND f.emise_le < pg_catalog.clock_timestamp()$b$);
 SELECT pg_temp.remplacer('public.demander_paiement_maintenant(uuid)',
 $a$  IF v_etat IN ('a_payer', 'en_retard')
 $a$,
@@ -153,7 +195,7 @@ $b$);
 SELECT pg_temp.remplacer('private.fac_retablir_acces(uuid,date)',
 $a$  SELECT CASE WHEN f.statut <> 'a_financer' THEN f.statut$a$,
 $b$  SELECT CASE WHEN f.statut <> 'a_financer' THEN f.statut
-              WHEN private.pav_protege(p_profil) THEN 'a_verifier'  -- PAV$b$);
+              WHEN private.pav_ni_coupure(f.id, p_jour) THEN 'a_verifier'  -- PAV$b$);
 SELECT pg_temp.remplacer('private.fac_retablir_acces(uuid,date)',
 $a$  v_n := private.fac_notifier_paiement(p_profil, 'acces_retabli_paiement', '{}'::jsonb);$a$,
 $b$  v_n := CASE WHEN v_statut = 'a_verifier' THEN 0  -- PAV
