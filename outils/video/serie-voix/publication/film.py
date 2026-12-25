@@ -25,9 +25,15 @@ def a_tous(film, texte):      # le directeur, 25/12/2026 : l'académie n'est pas
     return texte
 
 
+def fichier(f, reseau):      # « Où va l'argent ? » a sa version pour TikTok, sans le passage des cartes. Une nouvelle vidéo ne sort jamais avant « Je garde » du directeur ; l'ancienne version, elle, ne va plus sur TikTok
+    v = f.get("version_tiktok") if reseau == "tiktok" else None
+    assert not v or v["accord"], f"{f['titre']} sur TikTok : la version sans les cartes attend l'accord du directeur (version_tiktok, sortie-film-parents.json). Ne rien poser d'ici là"
+    return (v or f)["fichier"]
+
+
 def metricool(film, reseau, couverture=None):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f[reseau]).group(); court = f.get("titre_public", f["titre"]).strip("« »").strip()
-    d = {"autoPublish": True, "draft": False, "firstCommentText": "", "hasNotReadNotes": False, "descendants": [], "shortener": False, "media": [passagere(DEPOT + f["fichier"], film)], "mediaAltText": [],
+    d = {"autoPublish": True, "draft": False, "firstCommentText": "", "hasNotReadNotes": False, "descendants": [], "shortener": False, "media": [passagere(DEPOT + fichier(f, reseau), film)], "mediaAltText": [],
          "providers": [{"network": reseau}], "publicationDate": {"dateTime": f"{f['jour']}T{heure}:00", "timezone": "Africa/Conakry"}, "text": f["textes"][reseau]}
     if reseau == "facebook":
         d["videoThumbnailUrl"] = passagere(DEPOT + f["vignette"], f["vignette"]); d["facebookData"] = {"type": f.get("facebook_type", "REEL"), "title": court}      # POST : une vidéo de plus de 90 secondes, refusée en réel
