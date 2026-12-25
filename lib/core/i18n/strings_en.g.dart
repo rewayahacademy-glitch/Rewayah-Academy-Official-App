@@ -24851,6 +24851,7 @@ class _Traductions$admin$finance$pai$en extends Traductions$admin$finance$pai$fr
 	@override String get rembAucun => 'No payment to refund for this student.';
 	@override String get rembRienMaintenant => 'Nothing to refund for now: a payment has already been refunded, is being refunded, or is disputed with the bank.';
 	@override String get rembErreur => 'The refund could not be confirmed. Try again: it will go out only once.';
+	@override String rembInconnuFerme({required Object montant, required Object prenom}) => 'We can\'t tell whether the ${montant} refund to ${prenom} went out. Check with the payment provider before trying again. If it is already recorded here, “Refund” no longer offers it.';
 	@override String get rembRefusePhrase => 'The payment provider refused it, or its answer did not arrive. Open “Refund” again in a few minutes: anything already refunded will be counted.';
 	@override String get rembRefuseTitre => 'Refund not confirmed';
 	@override String get rembEnvoyePhrase => 'It will appear in the student\'s balance once the payment provider has confirmed it.';
@@ -28369,6 +28370,7 @@ class _Traductions$remboursement$direction$manque$en extends Traductions$rembour
 	@override String get plusRien => 'Nothing is left to refund on this payment.';
 	@override String get somme => 'Enter the amount to refund.';
 	@override String get dejaAccorde => 'A refund has just been approved on this payment, so your decision was not saved. Check it first. If more needs to be refunded, come back in a few minutes.';
+	@override String get inconnuFerme => 'We couldn\'t confirm your decision. It may already be recorded: open this payment or request again to check before you start over.';
 	@override String get classeSeule => 'If the student only needs to leave the class, do it from their file.';
 	@override String get pasParti => 'The refund could not be sent this time. Try again in a moment: the money will only go out once.';
 	@override String get verification => 'The check did not go through. Try again in a moment.';

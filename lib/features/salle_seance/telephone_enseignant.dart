@@ -597,6 +597,7 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
     required this.hauteur,
     this.ajuste = false,
     this.reduit = false,
+    this.court = false,
     super.key = cle,
   });
 
@@ -617,6 +618,10 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   );
 
   final bool ajuste;
+
+  /// La hauteur manque (telephone couche, texte agrandi) : les onglets defilent
+  /// avec le contenu.
+  final bool court;
 
   /// La hauteur maximale du tiroir : il la prend si la place le permet (la
   /// meme pour les trois onglets, rien ne saute quand on change d'onglet),
@@ -744,12 +749,39 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     final Future<String?> Function()? changerCamera = actions.onChangerCamera;
     final VoidCallback? ecrire = actions.onEcrireClasse;
     final TextTheme textes = Theme.of(context).textTheme;
+    // Peu de hauteur ([court]) : les onglets defilent avec le contenu, dans la
+    // seule liste du menu ; ils ne lui prennent plus sa place.
+    final List<Widget> onglets = <Widget>[
+      if (!reduit) ...<Widget>[
+        KeyedSubtree(
+          key: TiroirCommandesTelephone.cleOnglets,
+          // Le selecteur du core, deux segments.
+          child: SelecteurSection<OngletTiroir>(
+            libelle: t.salle.seance.commandes.titreTiroir,
+            sections: <Segment<OngletTiroir>>[
+              Segment<OngletTiroir>(
+                valeur: OngletTiroir.support,
+                libelle: t.salle.seance.commandes.ongletSupport,
+              ),
+              Segment<OngletTiroir>(
+                valeur: OngletTiroir.outils,
+                libelle: t.salle.seance.commandes.ongletOutils,
+              ),
+            ],
+            valeur: _onglet,
+            onChange: (OngletTiroir o) => setState(() => _onglet = o),
+          ),
+        ),
+        Ecart.vMd,
+      ],
+    ];
     final Widget contenu = switch (reduit ? OngletTiroir.support : _onglet) {
       // Fiche 1, ligne 9 : le Tableau, « Ranger le support » (a la place de
       // la croix du haut), puis la Bibliotheque (le Coran et les supports).
       OngletTiroir.support => PanneauBibliothequeSalle(
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
+          if (widget.court) ...onglets,
           if (avecPartage ||
               actions.gestesDocument.isNotEmpty ||
               tableau != null ||
@@ -815,7 +847,14 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
       ),
       // Fiche 1, ligne 8 : Stylo, Surligner, Gomme, Annuler.
       OngletTiroir.outils => SingleChildScrollView(
-        child: OutilsTelephone(vue: vue, actions: actions),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (widget.court) ...onglets,
+            OutilsTelephone(vue: vue, actions: actions),
+          ],
+        ),
       ),
     };
     // Le tiroir monte du bas sur le ressort sans rebond, dans sa propre place :
@@ -839,28 +878,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: widget.ajuste ? MainAxisSize.min : MainAxisSize.max,
             children: <Widget>[
-              if (!reduit) ...<Widget>[
-                KeyedSubtree(
-                  key: TiroirCommandesTelephone.cleOnglets,
-                  // Le selecteur du core, deux segments.
-                  child: SelecteurSection<OngletTiroir>(
-                    libelle: t.salle.seance.commandes.titreTiroir,
-                    sections: <Segment<OngletTiroir>>[
-                      Segment<OngletTiroir>(
-                        valeur: OngletTiroir.support,
-                        libelle: t.salle.seance.commandes.ongletSupport,
-                      ),
-                      Segment<OngletTiroir>(
-                        valeur: OngletTiroir.outils,
-                        libelle: t.salle.seance.commandes.ongletOutils,
-                      ),
-                    ],
-                    valeur: _onglet,
-                    onChange: (OngletTiroir o) => setState(() => _onglet = o),
-                  ),
-                ),
-                Ecart.vMd,
-              ],
+              if (!widget.court) ...onglets,
               // Les tuiles se posent sur la surface du tiroir, sans bloc d'une
               // autre couleur ; leur encre est la sienne.
               Flexible(

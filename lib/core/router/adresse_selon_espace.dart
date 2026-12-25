@@ -6,8 +6,11 @@ import 'routes.dart';
 /// dans son espace.
 ///
 /// Seule l'adresse nue, celle d'un avis, se traduit : une recharge partie d'un
-/// ecran porte ses profils et garde l'espace d'ou elle part.
-String adresseSelonEspace(String adresse, {required bool eleveAdulte}) =>
-    eleveAdulte && adresse == Routes.tuteurFoyerRecharge
+/// ecran porte ses profils et garde l'espace d'ou elle part. Pour toute autre
+/// adresse, [eleveAdulte] n'est pas demande : la session n'est pas lue.
+String adresseSelonEspace(
+  String adresse, {
+  required bool Function() eleveAdulte,
+}) => adresse == Routes.tuteurFoyerRecharge && eleveAdulte()
     ? Routes.eleveFinancesRecharge
     : adresse;

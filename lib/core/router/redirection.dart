@@ -496,7 +496,7 @@ String? deciderRedirection({
       // leur navigation ne change pas sans decision du directeur (revue
       // phase 0, routes D3).
       final String nue = cheminComplet ?? cheminDemande;
-      final String sienne = adresseSelonEspace(nue, eleveAdulte: adulte);
+      final String sienne = adresseSelonEspace(nue, eleveAdulte: () => adulte);
       if (sienne != nue) return sienne;
       final String prefixe = Routes.prefixePour(role);
       if (_dansLeSousArbre(cheminDemande, prefixe)) {

@@ -51172,6 +51172,9 @@ class Traductions$admin$finance$pai$fr {
 	/// fr: 'Le remboursement n'a pas pu être confirmé. Réessayez : il ne partira qu'une fois.'
 	String get rembErreur => 'Le remboursement n\'a pas pu être confirmé. Réessayez : il ne partira qu\'une fois.';
 
+	/// fr: 'Nous ne savons pas si le remboursement de {montant} à {prenom} est parti. Regardez chez le prestataire de paiement avant de recommencer. S'il est déjà enregistré ici, « Rembourser » ne le propose plus.'
+	String rembInconnuFerme({required Object montant, required Object prenom}) => 'Nous ne savons pas si le remboursement de ${montant} à ${prenom} est parti. Regardez chez le prestataire de paiement avant de recommencer. S\'il est déjà enregistré ici, « Rembourser » ne le propose plus.';
+
 	/// fr: 'Le prestataire de paiement l'a refusé, ou sa réponse n'est pas arrivée. Rouvrez « Rembourser » dans quelques minutes : ce qui est déjà rendu y sera compté.'
 	String get rembRefusePhrase => 'Le prestataire de paiement l\'a refusé, ou sa réponse n\'est pas arrivée. Rouvrez « Rembourser » dans quelques minutes : ce qui est déjà rendu y sera compté.';
 
@@ -57869,6 +57872,9 @@ class Traductions$remboursement$direction$manque$fr {
 
 	/// fr: 'Un remboursement vient d'être accordé sur ce paiement : votre décision n'est pas enregistrée. Relisez-le d'abord. S'il faut rendre une autre part, revenez dans quelques minutes.'
 	String get dejaAccorde => 'Un remboursement vient d\'être accordé sur ce paiement : votre décision n\'est pas enregistrée. Relisez-le d\'abord. S\'il faut rendre une autre part, revenez dans quelques minutes.';
+
+	/// fr: 'Nous n'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée : rouvrez ce paiement ou cette demande pour le voir avant de recommencer.'
+	String get inconnuFerme => 'Nous n\'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée : rouvrez ce paiement ou cette demande pour le voir avant de recommencer.';
 
 	/// fr: 'Pour que l'élève quitte seulement sa classe, passez par son dossier.'
 	String get classeSeule => 'Pour que l\'élève quitte seulement sa classe, passez par son dossier.';

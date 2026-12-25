@@ -25970,6 +25970,7 @@ class _Traductions$admin$finance$pai$ar extends Traductions$admin$finance$pai$fr
 	@override String get rembAucun => 'لا توجد دفعة قابلة للاسترداد لهذا الطالب.';
 	@override String get rembRienMaintenant => 'لا يوجد الآن ما يُرد: إحدى الدفعات رُدت بالفعل، أو يجري ردها، أو معترَض عليها لدى البنك.';
 	@override String get rembErreur => 'تعذّر تأكيد الاسترداد. أعد المحاولة: لن يُرسل إلا مرة واحدة.';
+	@override String rembInconnuFerme({required Object montant, required Object prenom}) => 'لا نعلم هل أُرسل استرداد ⁨${montant}⁩ لصالح ⁨${prenom}⁩. راجع مزوّد الدفع قبل أن تعيد المحاولة. وإذا كان مسجّلًا هنا، فلن يظهر من جديد في «استرداد المبلغ».';
 	@override String get rembRefusePhrase => 'رفضه مزوّد الدفع، أو لم يصل جوابه. افتح «استرداد المبلغ» من جديد بعد دقائق، وسيُحتسب فيه ما رُد بالفعل.';
 	@override String get rembRefuseTitre => 'لم يتأكد الاسترداد';
 	@override String get rembEnvoyePhrase => 'سيظهر في رصيد الطالب عندما يؤكده مزوّد الدفع.';
@@ -31401,6 +31402,7 @@ class _Traductions$remboursement$direction$manque$ar extends Traductions$rembour
 	@override String get plusRien => 'لم يبقَ من هذه الدفعة ما يُرد.';
 	@override String get somme => 'اكتب المبلغ الذي ترده.';
 	@override String get dejaAccorde => 'وافقت الإدارة قبل قليل على رد مبلغ من هذه الدفعة، فلم يُسجَّل قرارك. راجع ما تقرّر أولًا، فإن وجب رد مبلغ آخر فعُد بعد دقائق.';
+	@override String get inconnuFerme => 'لم نتمكن من تأكيد قرارك، وربما سُجّل بالفعل. افتح هذه الدفعة أو هذا الطلب من جديد لتتأكد قبل أن تعيد المحاولة.';
 	@override String get classeSeule => 'لإخراج الطالب من فصله فقط، افتح ملفه.';
 	@override String get pasParti => 'تعذّر الإرسال هذه المرة. أعد المحاولة بعد قليل: لن يُرسَل المال إلا مرة واحدة.';
 	@override String get verification => 'تعذّر التحقق. أعد المحاولة بعد قليل.';
