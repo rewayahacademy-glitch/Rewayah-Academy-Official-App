@@ -102,7 +102,10 @@ void main() {
           mention: t.salle.etagere.aValider,
         ),
       );
-      expect(find.text(t.salle.etagere.demo.lettres), findsOneWidget);
+      expect(
+        find.text(t.salle.etagere.demo.lettres, findRichText: true),
+        findsOneWidget,
+      );
       expect(find.text(t.salle.etagere.etape(numero: 1)), findsOneWidget);
       expect(find.text(t.salle.etagere.aValider), findsOneWidget);
       expect(find.byType(CouvertureDocument), findsOneWidget);

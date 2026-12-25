@@ -225,8 +225,11 @@ void main() {
       livres: <CouvertureLivre>[CouvertureLivre.apprendre],
       avecImage: false,
     );
-    expect(find.text(_titre), findsOneWidget);
-    expect(find.text(CouvertureLivre.apprendre.nom), findsNothing);
+    expect(find.text(_titre, findRichText: true), findsOneWidget);
+    expect(
+      find.text(CouvertureLivre.apprendre.nom, findRichText: true),
+      findsNothing,
+    );
   });
 
   testWidgets(
