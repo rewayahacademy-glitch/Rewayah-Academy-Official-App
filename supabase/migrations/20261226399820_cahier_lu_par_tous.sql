@@ -1,6 +1,7 @@
 -- CAHIER-PAR-ELEVE, étape 1, fichier 4 : ce que l'élève, la famille, le remplaçant et la direction lisent.
 --
---   * historique_seances_eleve : chaque séance porte les passages de l'élève (`passages`), ses remarques quand la réponse
+--   * private.historique_lignes, la ligne d'un cours, lue par l'ancien historique (historique_seances_eleve) ET par le
+--     calendrier du mois (historique_du_mois) : elle porte les passages de l'élève (`passages`), ses remarques quand la réponse
 --     est « À renforcer » (`remarques`), et, pour un absent ou un présent en partie, la leçon de la classe
 --     (`a_rattraper`), calculée à la lecture ;
 --   * lecon_du_jour (neuve) : la dernière leçon envoyée d'un élève. L'enfant de 6 à 9 ans la lit avec son compte ; son
@@ -8,7 +9,7 @@
 --   * seance_eleves_a_savoir : le dernier arrêt de chaque élève (`arret`), pour l'enseignant et le remplaçant.
 --
 -- Les corps en place sont repris par ancre ; un corps inattendu arrête le fichier. Aucune rubrique existante ne change.
--- Prérequis : 20261226399815. Rejouable. Scénario : scenarios_cahier_par_eleve.sql.
+-- Prérequis : 20261226398920 (historique du mois) et 20261226399815. Rejouable. Scénario : scenarios_cahier_par_eleve.sql.
 
 DO $corps$
 DECLARE
@@ -16,23 +17,27 @@ DECLARE
   v_com text;
   r record;
 BEGIN
-  FOR r IN SELECT * FROM (VALUES
-    ('public.historique_seances_eleve(uuid,integer)'::regprocedure, 'private.passages_eleve',
-     $a$               'page_arret', pt.page_arret,$a$,
-     $n$               'page_arret', pt.page_arret,
-               'passages', CASE WHEN e.reponse IS NOT NULL
-                                THEN nullif(private.passages_eleve(s.id, p_eleve_id), '[]'::jsonb) END,
-               'remarques', CASE WHEN e.reponse = 'a_renforcer' AND pg_catalog.cardinality(e.remarques) > 0
-                                 THEN pg_catalog.to_jsonb(e.remarques) END,
-               'a_rattraper', CASE WHEN pt.session_id IS NOT NULL AND e.reponse IS NULL
-                                   THEN private.passage_classe(s.id) END,$n$),
-    ('public.seance_eleves_a_savoir(uuid)'::regprocedure, 'private.passage_dernier',
+  IF pg_catalog.to_regprocedure('private.historique_lignes(uuid,boolean,timestamptz,timestamptz,integer)') IS NULL
+     OR pg_catalog.to_regprocedure('private.passage_dernier(uuid,timestamptz,text)') IS NULL THEN
+    RAISE EXCEPTION 'CAHIER : 20261226398920 (historique du mois) ou 20261226399815 absent, rien n''est changé';
+  END IF;
+  FOR r IN SELECT x.nom::regprocedure AS f, x.fait, x.ancre, x.neuf FROM (VALUES
+    ('private.historique_lignes(uuid,boolean,timestamptz,timestamptz,integer)', 'private.passages_eleve',
+     $a$           'page_arret', pt.page_arret,$a$,
+     $n$           'page_arret', pt.page_arret,
+           'passages', CASE WHEN e.reponse IS NOT NULL
+                            THEN nullif(private.passages_eleve(s.id, p_eleve_id), '[]'::jsonb) END,
+           'remarques', CASE WHEN e.reponse = 'a_renforcer' AND pg_catalog.cardinality(e.remarques) > 0
+                             THEN pg_catalog.to_jsonb(e.remarques) END,
+           'a_rattraper', CASE WHEN pt.session_id IS NOT NULL AND e.reponse IS NULL
+                               THEN private.passage_classe(s.id) END,$n$),
+    ('public.seance_eleves_a_savoir(uuid)', 'private.passage_dernier',
      $a$pg_catalog.jsonb_build_object('eleve_id', x.id, 'prenom', x.prenom, 'fait', x.fait)$a$,
      $n$pg_catalog.jsonb_build_object('eleve_id', x.id, 'prenom', x.prenom, 'fait', x.fait,
                                                               'arret', (SELECT private.passage_json(d)
                                                                           FROM private.passage_dernier(x.id, s.started_at) d
                                                                          WHERE d.session_id IS NOT NULL))$n$)
-  ) AS x(f, fait, ancre, neuf)
+  ) AS x(nom, fait, ancre, neuf)
   LOOP
     v_def := pg_catalog.pg_get_functiondef(r.f);
     CONTINUE WHEN pg_catalog.strpos(v_def, r.fait) > 0;

@@ -29,7 +29,7 @@ Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `2026122
 | `cahier_lire(séance)` | l'enseignant de la séance (remplaçant compris), la direction | le point, et par élève : `passages`, `remarques`, `dernier`, `propose` ; `passage_classe` |
 | `cahier_envoyer(séance, envoi, …)` | l'enseignant de la séance | le cahier relu |
 | `lecon_du_jour(élève)` | l'élève à tout âge, sa famille, l'enseignant, la direction | la dernière leçon ; `a_rattraper` pour un absent |
-| `historique_seances_eleve` | comme avant (jamais l'enfant de 6 à 9 ans) | en plus : `passages`, `remarques`, `a_rattraper` |
+| `historique_seances_eleve` et `historique_du_mois` (le calendrier) | comme avant (jamais l'enfant de 6 à 9 ans) | en plus, sur chaque cours : `passages`, `remarques`, `a_rattraper` ; écrits une fois, dans `private.historique_lignes` |
 | `seance_eleves_a_savoir` | comme avant | en plus : `arret` |
 
 `cahier_envoyer` : `p_envoi` est tiré une fois par l'application et repris à chaque nouvel essai. Un élève absent de
@@ -52,3 +52,10 @@ Refus nouveaux : `point_seance_deja_envoye` (un autre appareil l'a envoyé), `ca
 
 Aucune séance n'a eu lieu depuis leur mise en ligne le 24/12 : ce n'est pas une panne constatée. Le chemin est écrit et
 appelé ; il reste à le voir marcher à la première séance où un livre est montré.
+
+**Ordre d'installation** : `20261226398920` (l'historique du mois) d'abord, puis `399800` à `399830`. Rejouer `398920` après
+elles retire les passages de l'historique : rejouer alors `399820`.
+
+**Pas encore permis** : un passage pour un élève **présent en partie**. Le serveur le refuse (`point_seance_eleve_absent`) ;
+l'écran ne le propose pas tant que la seconde demande du serveur ne l'a pas ouvert (« Arrivé tard ou parti tôt », pilote,
+25/12/2026), sans toucher à la présence ni à la paie.

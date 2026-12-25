@@ -334,6 +334,13 @@ SELECT pg_temp.vrai(pg_temp.dit(pg_temp.ligne(pg_temp.histo('e1'), 's1') #> '{pa
   AND pg_temp.dit(pg_temp.lecon('e1') #> '{passages,0}') = '2:6-2:16' AND (pg_temp.lecon('e1') ->> 'a_rattraper') = 'false',
   '3.9 la famille lit la leçon et la remarque, jamais la note libre');
 RESET ROLE;
+SELECT pg_temp.moi('t1', 'guardian', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai((SELECT pg_temp.dit(c #> '{point,passages,0}') = '2:6-2:16' AND NOT (c -> 'point') ? 'note'
+    FROM pg_catalog.jsonb_array_elements(public.historique_du_mois(pg_temp.u('e1'), pg_temp.lundi() - interval '1 day',
+           pg_temp.lundi() + interval '20 days') -> 'cours') c
+   WHERE c #>> '{seance,session_id}' = pg_temp.u('s1')::text),
+  '3.12 le calendrier du mois montre la même leçon que l''historique, sans la note');
+RESET ROLE;
 SELECT pg_temp.moi('t2', 'guardian', 'f2'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.lecon('e1') ? 'refus' AND pg_temp.histo('e1') ? 'refus', '3.10 un autre foyer ne lit rien');
 RESET ROLE;

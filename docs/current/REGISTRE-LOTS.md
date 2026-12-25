@@ -5,7 +5,8 @@ Ce registre recense tout lot qui existe hors de `main` : une branche distante, u
 Chaque ligne a **un seul statut et sa preuve** :
 
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LE SERVEUR** (directeur, 25/12/2026, demande n° 1, maquette validée à 14 h 16 UTC) : À
-  LIVRER, branche `claude/cahier-moteur`, **cinq migrations** `20261226399800` à `399830`, à installer dans l'ordre
+  LIVRER, branche `claude/cahier-moteur`, **cinq migrations** `20261226399800` à `399830`, à installer dans l'ordre,
+  après `20261226398920` (l'historique du mois)
   (contrat : `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`). Rien ne se voit, sauf l'avis de fin de cours, qui dit
   le mot d'aujourd'hui et ne réclame plus un point envoyé. **Reste** : la fiabilité dans l'application (même étape), puis
   l'étape 2 (les cartes et la leçon coloriée), les tables des livres (session des supports).
