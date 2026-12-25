@@ -164,6 +164,8 @@ String? _titreSansArgent(String evenement, {required bool gestion}) {
   return switch (evenement) {
     'acces_suspendu_paiement' => gestion ? n.direction : n.pause,
     'acces_retabli_paiement' => gestion ? n.direction : n.retabli,
+    'paiement_a_verifier' ||
+    'paiement_verifie' ||
     'paiement_relance' ||
     'paiement_recu' ||
     'paiement_echoue' ||
@@ -173,6 +175,20 @@ String? _titreSansArgent(String evenement, {required bool gestion}) {
     'litige_ouvert' ||
     'litige_clos' => gestion ? n.direction : n.courriel,
     _ => null,
+  };
+}
+
+/// Un paiement a verifier, dit a l'equipe. La comptabilite n'ouvre pas le
+/// dossier d'un eleve : sa phrase ne l'y envoie pas.
+String _souciVerification(Map<String, dynamic> params) {
+  final s = t.alertesServeur.notifications.souciVerification;
+  final bool comptable = params['portee'] == 'comptable';
+  return switch (params['sujet']) {
+    'paiement_rendu_et_compte' =>
+      comptable ? s.renduEtCompteComptable : s.renduEtCompte,
+    'paiement_rendu_peut_etre_compte' =>
+      comptable ? s.renduPeutEtreCompteComptable : s.renduPeutEtreCompte,
+    _ => comptable ? s.aVerifierComptable : s.aVerifier,
   };
 }
 
@@ -325,6 +341,8 @@ NotificationContenu contenuNotificationPour(
       _ => evenements.accesSuspenduPaiement,
     },
     'acces_retabli_paiement' => evenements.accesRetabliPaiement,
+    'paiement_a_verifier' => evenements.paiementAVerifier,
+    'paiement_verifie' => evenements.paiementVerifie,
     'paiement_recu' => evenements.paiementRecu,
     // FN-115b : la famille et la direction ne lisent pas la meme phrase.
     'remboursement_effectue' =>
@@ -481,6 +499,9 @@ NotificationContenu contenuNotificationPour(
         nombre: '${params['nombre'] ?? ''}',
       ),
       'paiements' => t.alertesServeur.notifications.souciPaiements,
+      'paiement_a_verifier' ||
+      'paiement_rendu_et_compte' ||
+      'paiement_rendu_peut_etre_compte' => _souciVerification(params),
       'notifications' => t.alertesServeur.notifications.souciNotifications(
         nombre: '${params['nombre'] ?? ''}',
       ),

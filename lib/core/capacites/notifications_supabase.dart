@@ -50,6 +50,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   'paiement_relance',
   'acces_suspendu_paiement',
   'acces_retabli_paiement',
+  // Un paiement recu d'une autre somme que celle demandee, puis verifie.
+  'paiement_a_verifier',
+  'paiement_verifie',
   // Paiement recu par Stripe.
   'paiement_recu',
   // Remboursement et contestation d'un paiement.
@@ -898,6 +901,8 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'candidature_en_pause' => TypeNotification.decisionDossier,
   'controle_mission_attribuee' => TypeNotification.mission,
   'controle_mission_non_controlee' => TypeNotification.evenementOperationnel,
+  'paiement_a_verifier' ||
+  'paiement_verifie' ||
   'paiement_relance' ||
   'acces_suspendu_paiement' ||
   'acces_retabli_paiement' ||
