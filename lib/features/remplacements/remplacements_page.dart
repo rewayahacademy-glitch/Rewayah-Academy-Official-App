@@ -40,6 +40,7 @@ import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart'
     show seancesEnseignantProvider;
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -81,11 +82,8 @@ String titreRemplacementUrgent(DateTime debut, {DateTime? maintenant}) =>
       heure: hhmmAbsence(debut),
     );
 
-/// Au milieu d'une phrase, le jour s'ecrit en minuscule.
-String _jourDansPhrase(DateTime debut) {
-  final String date = dateLisible(debut);
-  return date.isEmpty ? date : date[0].toLowerCase() + date.substring(1);
-}
+/// Au milieu d'une phrase, le jour s'ecrit en minuscule en francais.
+String _jourDansPhrase(DateTime debut) => dateDansLaPhrase(dateLisible(debut));
 
 /// Le titre d'un remplacement d'aujourd'hui ou de demain, a l'heure du profil ;
 /// `null` pour un autre jour.
@@ -106,13 +104,10 @@ String? _jourProche(DateTime debut, DateTime maintenant) {
 }
 
 /// « Remplacement en préparation : mardi 29 septembre 18:00 » (A3).
-String titreRemplacementPreparation(DateTime debut) {
-  final String date = dateLisible(debut);
-  return t.enseignant.remplacements.preparationTitre(
-    jour: date.isEmpty ? date : date[0].toLowerCase() + date.substring(1),
-    heure: hhmmAbsence(debut),
-  );
-}
+String titreRemplacementPreparation(DateTime debut) => t
+    .enseignant
+    .remplacements
+    .preparationTitre(jour: _jourDansPhrase(debut), heure: hhmmAbsence(debut));
 
 /// L'ecran « Remplacements ».
 class RemplacementsPage extends ConsumerStatefulWidget {

@@ -241,11 +241,17 @@ class EmplacementEntree {
         role,
         EtatEntree.enDirect,
         nomClasse,
-        detail: LibellesGroupe.joindre(
-          t.classe.entree.enDirect,
-          t.classe.entree.tempsEcoule,
-        ),
-        annonce: t.classe.entree.enDirect,
+        // Apres l'heure de fin, « Séance en direct » seulement si l'enseignant
+        // est encore la.
+        detail: enseignant || enseignantEnClasse
+            ? LibellesGroupe.joindre(
+                t.classe.entree.enDirect,
+                t.classe.entree.tempsEcoule,
+              )
+            : t.classe.entree.tempsEcoule,
+        annonce: enseignant || enseignantEnClasse
+            ? t.classe.entree.enDirect
+            : t.classe.entree.tempsEcoule,
         dst: dst,
       ),
       _ => _bouton(

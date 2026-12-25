@@ -5,14 +5,15 @@
 library;
 
 import '../../core/attente_classe/modele_attente.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau, hhmmDemande, jourDateDemande, libelleJalon;
 
 /// La date glissee dans une phrase s'ecrit en minuscule : « depuis le lundi 9
-/// novembre », « le lundi 16 novembre a 18:00 ». Sans effet en arabe.
-String enMinuscule(String texte) =>
-    texte.isEmpty ? texte : texte[0].toLowerCase() + texte.substring(1);
+/// novembre », « le lundi 16 novembre a 18:00 ». En francais
+/// seulement : l'anglais garde la majuscule du jour.
+String enMinuscule(String texte) => dateDansLaPhrase(texte);
 
 /// L'enfant de 6 a 9 ans, dans son espace : tutoiement, **ni date ni duree**.
 bool estSimple(SuiviAttente s) => s.audience == AudienceAttente.petit;

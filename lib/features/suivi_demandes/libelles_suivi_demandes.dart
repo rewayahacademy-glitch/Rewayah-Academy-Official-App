@@ -6,6 +6,7 @@
 /// : le contrat n'en porte pas (`port_suivi_demandes.dart`).
 library;
 
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -51,7 +52,7 @@ String joursDemande(List<int> joursIso) {
       joursIso.where((int j) => j >= 1 && j <= 7).toSet().toList()..sort();
   final List<String> mots = <String>[
     for (final (int i, int j) in tries.indexed)
-      i == 0 ? noms[j - 1] : noms[j - 1].toLowerCase(),
+      i == 0 ? noms[j - 1] : jourDansLaPhrase(j),
   ];
   if (mots.length < 2) {
     return mots.join();
@@ -85,9 +86,7 @@ String joursEtHeuresDemande(CreneauDemande c) {
     for (final (int i, OccurrenceCreneau o) in c.occurrences.indexed)
       enTeteArabe(
         t.suiviDemandes.jourHeure(
-          jour: i == 0
-              ? noms[o.jourIso - 1]
-              : noms[o.jourIso - 1].toLowerCase(),
+          jour: i == 0 ? noms[o.jourIso - 1] : jourDansLaPhrase(o.jourIso),
           heure: hhmmDemande(o.heure, o.minute),
         ),
       ),
