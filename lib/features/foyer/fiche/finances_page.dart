@@ -49,6 +49,7 @@ import '../fiche_eleve_page.dart';
 import '../finances_foyer.dart';
 import '../ligne_membre.dart' show dateEcheance;
 import '../photo_eleve.dart';
+import '../remboursement_paiement.dart';
 import '../transactions_foyer.dart' show nombreDernieresTransactions;
 import 'mouvements_page.dart';
 
@@ -294,17 +295,30 @@ class _HistoriqueProfil extends ConsumerWidget {
         phrase: t.ficheEleve.mouvements.videPhrase(prenom: profil.prenom),
       );
     } else {
+      final Iterable<MouvementProfil> derniers = lecture.requireValue.take(
+        nombreDernieresTransactions,
+      );
+      final SuiviDemandes suivi = SuiviDemandes.pourMouvements(ref, derniers);
       // Une seule carte a lignes fines : des contenus lies (K-55).
       corps = CarteGroupee(
         sections: <Widget>[
-          for (final MouvementProfil m in lecture.requireValue.take(
-            nombreDernieresTransactions,
-          ))
-            LigneTransaction(
-              icone: iconeMouvement(m.nature),
-              libelle: libelleMouvement(m),
-              date: dateHeureMouvement(m.date),
-              montant: m.montant,
+          for (final MouvementProfil m in derniers)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                LigneTransaction(
+                  icone: iconeMouvement(m.nature),
+                  libelle: libelleMouvement(m),
+                  date: dateHeureMouvement(m.date),
+                  montant: m.montant,
+                ),
+                PhraseRemboursement(
+                  m.id,
+                  remboursement: m.remboursement,
+                  demande: suivi.pour(m.id),
+                ),
+              ],
             ),
         ],
       );

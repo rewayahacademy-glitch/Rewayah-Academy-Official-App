@@ -7,6 +7,7 @@ import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 import 'package:rewayah_academy/core/widgets/bouton_couleur.dart';
+import 'package:rewayah_academy/core/widgets/bouton_deplier.dart';
 import 'package:rewayah_academy/core/widgets/bouton_icone.dart';
 import 'package:rewayah_academy/core/widgets/bouton_outil.dart';
 import 'package:rewayah_academy/core/widgets/commande_salle.dart';
@@ -255,6 +256,27 @@ void main() {
                 ActionPrincipale(libelle: l, onPress: () {}, fleche: true),
             contenu: <Finder>[find.byType(Text), find.byType(Icon)],
           ),
+          for (final bool empile in <bool>[false, true])
+            for (final bool ouvert in <bool>[false, true])
+              'Deplier, mot ${empile ? 'dessous' : 'a cote'}, '
+                  '${ouvert ? 'ouvert' : 'ferme'}': (
+                cree: (String l) => BoutonDeplier(
+                  signe: const SizedBox.square(
+                    key: ValueKey<String>('signe'),
+                    dimension: AppSpacing.xxxl,
+                  ),
+                  nom: l,
+                  libelle: l,
+                  ouvert: ouvert,
+                  empile: empile,
+                  onPress: () {},
+                ),
+                contenu: <Finder>[
+                  find.byKey(const ValueKey<String>('signe')),
+                  find.byType(Text),
+                  if (!empile) find.byType(Icon),
+                ],
+              ),
           'BoutonOutil nu': (
             cree: (String l) => BoutonOutil(
               icone: AppIcons.crayon,

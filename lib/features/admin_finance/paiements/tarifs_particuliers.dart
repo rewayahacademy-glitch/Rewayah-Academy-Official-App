@@ -761,6 +761,7 @@ class _FeuilleTarifParticulierState
               MotifRefusTarif.montantTropHaut => p.refusMontant(
                 dePrenom: deDevant(widget.prenom),
               ),
+              MotifRefusTarif.montantTropBas => p.refusTropBas,
               _ => p.refusInvalide,
             },
             ton: TonEtat.alerte,

@@ -19,10 +19,16 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/adresse_selon_espace.dart';
 import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/atterrissage_adulte.dart';
+import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/session/source_session.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/foyer/bandeau_a_verifier.dart';
 import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart'
@@ -35,6 +41,7 @@ import '../features/accueil_adulte/support_accueil_adulte_route.dart';
 import '../features/foyer/support_serveur_paiement.dart';
 import '../features/notifications/support_cloche.dart';
 import '../support/demo/finance_demo.dart';
+import '../support/harnais.dart' show FauxServiceReseau;
 import 'support_routeur.dart' show lieu, stabiliser;
 
 const String _avis = Routes.tuteurFoyerRecharge;
@@ -97,6 +104,76 @@ Future<GoRouter> _monter(
     horlogeNotificationsProvider.overrideWithValue(() => instantCloche),
   ],
 );
+
+/// La cloche seule, devant [source] : ce que son avis de paiement ouvre.
+Future<List<String>> _clocheSeule(
+  WidgetTester tester,
+  SourceSession source, {
+  Future<UsageTitulaire?> Function()? usage,
+  String destination = _avis,
+}) async {
+  final List<String> ouverts = <String>[];
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: <Override>[
+        sourceSessionProvider.overrideWithValue(source),
+        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+        portCapaciteEleveProvider.overrideWithValue(
+          const PortCapaciteEleveFactice(autonomes: <String>{'p-guardian'}),
+        ),
+        usageTitulaireProvider.overrideWith(
+          (Ref _, String _) => (usage ?? () async => UsageTitulaire.moi)(),
+        ),
+        portNotificationsProvider.overrideWithValue(
+          FauxNotifsCloche(<NotificationTuteur>[
+            NotificationTuteur(
+              id: 'n1',
+              titre: 'Avis de paiement',
+              date: instantCloche.subtract(const Duration(minutes: 5)),
+              destination: destination,
+              lue: false,
+              evenement: 'paiement_a_verifier',
+            ),
+          ]),
+        ),
+        sourceAnnoncesClocheProvider.overrideWithValue(
+          FausseSourceAnnonces(const <AnnonceCloche>[]),
+        ),
+        horlogeNotificationsProvider.overrideWithValue(() => instantCloche),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ContenuCloche(
+                forme: FormeCloche.page,
+                naviguer: ouverts.add,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await stabiliser(tester);
+  await tester.tap(find.text('Avis de paiement'));
+  await stabiliser(tester);
+  expect(tester.takeException(), isNull);
+  return ouverts;
+}
+
+class _Source implements SourceSession {
+  _Source(this.flux);
+
+  final Stream<SessionState> flux;
+
+  @override
+  Stream<SessionState> etats() => flux;
+
+  @override
+  Future<void> rafraichir() async {}
+}
 
 String _chemin(GoRouter r) => Uri.parse(lieu(r)).path;
 
@@ -183,6 +260,63 @@ void main() {
       expect(find.byType(RechargeFoyerPage), findsOneWidget);
     });
   }
+
+  group('la cloche garde l adresse d avant, sans erreur', () {
+    testWidgets('la session se lit encore', (WidgetTester tester) async {
+      final StreamController<SessionState> muet =
+          StreamController<SessionState>();
+      addTearDown(muet.close);
+      expect(await _clocheSeule(tester, _Source(muet.stream)), <String>[_avis]);
+    });
+
+    testWidgets('la lecture de la session echoue', (WidgetTester tester) async {
+      expect(
+        await _clocheSeule(
+          tester,
+          _Source(Stream<SessionState>.error(StateError('panne'))),
+        ),
+        <String>[_avis],
+      );
+    });
+
+    testWidgets('l usage se lit encore, puis sa page', (
+      WidgetTester tester,
+    ) async {
+      final Completer<UsageTitulaire?> usage = Completer<UsageTitulaire?>();
+      final List<String> ouverts = await _clocheSeule(
+        tester,
+        _Source(Stream<SessionState>.value(_session)),
+        usage: () => usage.future,
+      );
+      expect(ouverts, <String>[_avis]);
+      usage.complete(UsageTitulaire.moi);
+      await stabiliser(tester);
+      await tester.tap(find.text('Avis de paiement'));
+      await stabiliser(tester);
+      expect(ouverts, <String>[_avis, Routes.eleveFinancesRecharge]);
+    });
+
+    testWidgets('la lecture de l usage echoue', (WidgetTester tester) async {
+      expect(
+        await _clocheSeule(
+          tester,
+          _Source(Stream<SessionState>.value(_session)),
+          usage: () async => throw StateError('panne'),
+        ),
+        <String>[_avis],
+      );
+    });
+
+    test('un avis sans rapport avec un paiement ne lit pas la session', () {
+      expect(
+        adresseSelonEspace(
+          Routes.tuteurFoyer,
+          eleveAdulte: () => fail('session lue'),
+        ),
+        Routes.tuteurFoyer,
+      );
+    });
+  });
 
   group('ses ecrans, dans son espace', () {
     testWidgets('finances : la carte, « À vérifier », aucun « Recharger »', (

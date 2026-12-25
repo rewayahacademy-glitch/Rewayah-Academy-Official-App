@@ -15,7 +15,7 @@ Suite du constat de la PR #1072. Dessins 1, 2 et 5 retenus par le pilote le 24/1
 | :-- | :-- |
 | La classe et l'enseignant, l'heure en grand, « dans 4 min » | Toujours. Demain : « Demain à 18:00 » ; plus tard : « Lundi à 18:00 », « dans 4 jours » |
 | « Heure de Paris », ou « Heure de cet appareil » | Toujours : le jour et l'heure viennent de la même source, le serveur |
-| « Heure de la classe : 17:00 Abidjan » | Quand la classe a une autre heure que la famille, et que La Mecque ne le dit pas déjà |
+| « Heure du cours : 17:00 Abidjan » | Quand la classe a une autre heure que la famille, et que La Mecque ne le dit pas déjà |
 | « Séance en direct », sinon « C'est l'heure du cours » | Une fois l'heure passée ; « en direct » seulement si l'enseignant est là. Après l'heure de fin sans lui : « Temps prévu écoulé » |
 | « Votre enseignant est en classe. » | Quand le serveur le dit |
 | « La dernière fois, lundi 5 octobre : Karim a suivi » (parent) | Quand l'enseignant a envoyé son point. S'il a noté « à renforcer » : « Relire ce qui a été vu », jamais un reproche |
@@ -29,6 +29,11 @@ Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de
 
 - Les 17 sourates des bases, un rond par sourate : validée, la prochaine, à venir. Avant les sourates : l'étape en cours sur le total.
 - L'enfant lit « Tu as validé 5 sourates » et ouvre la prochaine. L'adulte et le parent lisent le nombre et la prochaine.
+- Une étape se nomme par son texte, reconnu et traduit ; s'il n'est pas reconnu, par son code ; sinon le nom du serveur reste.
+  `ma_progression` ne donne le code que de l'étape en cours. Celui des autres ne se déduit pas de leur rang : la direction peut échanger
+  deux étapes ou en insérer une, et la carte dirait un mauvais nom (relecture de #1153). Une étape en cours renommée en français garde son
+  ancien nom en anglais et en arabe tant que `programmeBases` n'est pas réécrit ; les autres montrent le nouveau français.
+- Une sourate se nomme par son numéro, jamais par le nom brut du serveur.
 - Le serveur dit ce qui est validé ; l'application ne calcule rien. Ni date, ni score, ni comparaison.
 
 ## 3. Ce qui bouge par rapport à l'application actuelle

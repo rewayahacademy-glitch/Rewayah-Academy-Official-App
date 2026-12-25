@@ -25,8 +25,9 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_transaction.dart';
 import '../../core/widgets/skeleton.dart';
-import 'fiche/mouvements_page.dart' show PhraseRemboursement, libelleMouvement;
+import 'fiche/mouvements_page.dart' show libelleMouvement;
 import 'ligne_membre.dart' show dateEcheance;
+import 'remboursement_paiement.dart';
 
 /// Le nombre de transactions montrees (maquette 05).
 const int nombreDernieresTransactions = 3;
@@ -104,25 +105,27 @@ class DernieresTransactionsFoyer extends ConsumerWidget {
         phrase: t.foyer.transactions.videPhrase,
       );
     } else {
+      final SuiviDemandes suivi = SuiviDemandes.pourMouvements(
+        ref,
+        mouvements.map((MouvementFoyer m) => m.mouvement),
+      );
       // Une seule carte a lignes fines : des contenus lies (K-55).
       corps = CarteGroupee(
         sections: <Widget>[
           for (final MouvementFoyer m in mouvements)
-            switch (m.mouvement.remboursement) {
-              null => _ligne(m),
-              // H1-SUITE R2 : ou en est le remboursement, sous son paiement.
-              final RemboursementPaiement r => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  _ligne(m),
-                  PhraseRemboursement(
-                    r,
-                    key: PhraseRemboursement.cle(m.mouvement.id),
-                  ),
-                ],
-              ),
-            },
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _ligne(m),
+                // H1-SUITE R2 : ou en est le remboursement, sous son paiement.
+                PhraseRemboursement(
+                  m.mouvement.id,
+                  remboursement: m.mouvement.remboursement,
+                  demande: suivi.pour(m.mouvement.id),
+                ),
+              ],
+            ),
         ],
       );
     }
