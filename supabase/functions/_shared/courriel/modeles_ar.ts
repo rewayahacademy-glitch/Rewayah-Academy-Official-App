@@ -7,7 +7,7 @@
 import { APP } from './gabarit.ts'
 import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
+import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
@@ -505,9 +505,17 @@ const MODELES: Record<string, Fabrique> = {
   paiement_a_verifier: (d) => avis(d, 'نتحقق من دفعتكم', 'نتحقق من دفعتكم',
     'وصلنا مبلغ يختلف عن المبلغ المطلوب. لا تدفعوا مرة ثانية: الإدارة تتحقق من الأمر، وسنوافيكم بالنتيجة.',
     'فتح التطبيق', '/tuteur/foyer/recharge'),
-  paiement_verifie: (d) => avis(d, 'انتهى التحقق من دفعتكم', 'انتهى التحقق من دفعتكم',
-    'تحققت الإدارة من دفعتكم، ورصيدكم محدَّث في التطبيق.',
-    'فتح التطبيق', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => {
+    const s = soldeVerifie(d, PAROLE.locale)
+    const suite = s === null ? 'تجدون في التطبيق ما بقي عليكم، إن بقي شيء.'
+      : s.reste === null && s.frais === null ? 'ولم يبقَ عليكم شيء عن الطلاب الذين تشملهم هذه الدفعة.'
+      : [s.reste === null ? null : s.date === null ? `بقي عليكم ${s.reste}.`
+          : `بقي عليكم ${s.reste}، تُدفع في موعد أقصاه ${s.date}. وبعد هذا الموعد يتوقف حضور الدروس إلى حين الدفع.`,
+        s.frais === null ? null : `وعلى الأسرة مبلغ آخر قدره ${s.frais}.`].filter((x) => x !== null).join(' ')
+    return avis(d, 'انتهى التحقق من دفعتكم', 'انتهى التحقق من دفعتكم',
+      `انتهت الإدارة من التحقق من دفعتكم. ${suite}`,
+      'فتح التطبيق', '/tuteur/foyer/recharge')
+  },
   paiement_recu: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'وصلت الدفعة', 'وصلت الدفعة',
@@ -533,7 +541,8 @@ const MODELES: Record<string, Fabrique> = {
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise }, PAROLE.locale)
     return avis(d, 'أُغلق الاعتراض', 'أُغلق الاعتراض',
-      d.issue === 'gagne' ? 'حكم البنك لصالح الأكاديمية: أُعيدت الدفعة، ويعود الدخول متى دُفع الشهر من جديد.'
+      d.issue === 'gagne' && d.a_verifier === true ? 'حكم البنك لصالح الأكاديمية: عاد إلينا مبلغ هذه الدفعة، وعاد معه حضور الدروس.'
+        : d.issue === 'gagne' ? 'حكم البنك لصالح الأكاديمية: أُعيدت الدفعة، ويعود الدخول متى دُفع الشهر من جديد.'
         : f === null ? 'حكم البنك لصالحكم: تُعامَل الدفعة كاسترداد كامل. وتُضاف رسوم الاعتراض إلى رصيد الأسرة.'
         : `حكم البنك لصالحكم: تُعامَل الدفعة كاسترداد كامل. وتُضاف رسوم الاعتراض (${f}) إلى رصيد الأسرة.`,
       'فتح التطبيق', '/tuteur/compte/paiements')

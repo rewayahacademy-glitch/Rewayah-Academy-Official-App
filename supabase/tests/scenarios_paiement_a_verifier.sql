@@ -143,11 +143,10 @@ SELECT essai.vrai((SELECT sum(amount_minor) FROM public.wallet_entries WHERE ben
 SELECT essai.vrai(pg_temp.saisir(4, 100, reference) LIKE '%deja verifie%', '3 : un cas ferme ne se compte plus') FROM c WHERE n=4;
 SELECT essai.vrai(pg_temp.saisir(4, 100, 'virement du mois') = 'ok', '3 : une saisie ordinaire passe comme avant');
 SELECT essai.vrai(essai.offre(4) <> 'rien a payer', '3 : la famille paie ce qui manque');
--- Rendu quand meme : la part en double se lit, la direction la dit reglee
+-- Rendu quand meme : la somme sort seule du solde, il ne reste rien a regler
 SELECT pg_temp.rendre(4, 1000, 'evt_r4');
-SELECT essai.vrai(private.pav_exces(v) = 1000, '3 : compte et rendu, 1000 en double') FROM public.paiements_a_verifier v JOIN c ON c.id=commande_id WHERE n=4;
-SELECT essai.vrai(pg_temp.clore(4, 'repris sur le solde') = 'clos' AND pg_temp.clore(4, 'repris sur le solde') = 'deja clos', '3 : reglee une fois');
-SELECT essai.vrai(private.pav_exces(v) = 0, '3 : plus rien en double') FROM public.paiements_a_verifier v JOIN c ON c.id=commande_id WHERE n=4;
+SELECT pg_temp.cas_est(4, 'recu 1000, rendu 1000, compte 0, compte', '3 : compte et rendu, tout est sorti');
+SELECT essai.vrai(essai.solde(4) = 100 AND pg_temp.clore(4, 'repris sur le solde') = 'deja clos', '3 : seule la saisie ordinaire reste');
 
 -- 4. Clos avec un motif
 SELECT pg_temp.ouvrir(5, essai.choix(5)), pg_temp.encaisser(5, 100);

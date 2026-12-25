@@ -4,7 +4,8 @@
 //   vraie coquille (390x844), clair et sombre, dans ses etats : compte rendu
 //   partage, partage desactive, cahier en attente, source indisponible
 //   (production), hors ligne ;
-// - ADM-PED-APR-02 : l'inspecteur de la fiche de classe a 1440x900 avec le
+// - ADM-PED-APR-02 : la fiche de la classe a 1440 (une page depuis
+//   novembre 2026, plus l'inspecteur de la liste) avec le
 //   groupe de partage, la feuille des exceptions ;
 // - ADM-PED-APR-03 : l'apercu familial et le partage manuel (1440x900), dans
 //   trois etats.
@@ -16,18 +17,25 @@
 //     flutter test test/capture/ped_apres_1_capture_test.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/admin/service_plan_classe.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
+import 'package:rewayah_academy/core/priere/lieu_priere.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
-import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/apercu_familial.dart';
+import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
+    show portDossierDepuisGroupes;
+import 'package:rewayah_academy/features/priere_serveur/bloc_priere_classe.dart'
+    show lectureClassePriereProvider;
 
 import '../features/historique/support_historique.dart';
 import '../fixtures/ped_apres/faux_partage_pedagogique.dart';
@@ -117,6 +125,37 @@ class _Groupes implements ServiceGroupes {
 
 List<Override> _surchargesAdmin(PortPartagePedagogique port) => <Override>[
   portPartagePedagogiqueProvider.overrideWithValue(port),
+  portDossierDepuisGroupes(),
+  // Toutes les lectures de la fiche : l'etape de la classe, les prieres du
+  // creneau.
+  etapeClasseProvider.overrideWith(
+    (Ref _, String _) async => const EtapeClasse(
+      niveauId: 'n2',
+      etapeNom: 'Lire avec les voyelles',
+      programmePublie: true,
+      membres: 3,
+      membresSansEtape: 0,
+    ),
+  ),
+  lectureClassePriereProvider.overrideWith(
+    (Ref _, String _) async => const <LectureCreneauPriere>[
+      LectureCreneauPriere(
+        jour: 2,
+        heure: 17,
+        fuseau: 'Europe/Paris',
+        dureeMinutes: 60,
+        sansLieu: false,
+        indefini: false,
+        seances: 52,
+        croisements: <CroisementPriere>[],
+        vendrediAssiste: false,
+        vendrediSeances: 0,
+        vendrediDebut: '12:30',
+        vendrediFin: '14:30',
+        heuresSansPriere: <int>[9, 10],
+      ),
+    ],
+  ),
   serviceGroupesProvider.overrideWithValue(_Groupes()),
   sansPersonneConnectee(),
 ];
@@ -131,13 +170,11 @@ Future<void> _admin(
   fixerVueCapture(tester, const Size(1440, 1500), 1);
   await tester.pumpWidget(
     hoteCapture(
-      const ClassesPage(),
+      const FicheClasseAdminPage(groupeId: 'a'),
       surcharges: _surchargesAdmin(serveur),
       themeMode: mode,
     ),
   );
-  await stabiliser(tester);
-  await tester.tap(find.text('Classe An-Nour').first);
   await stabiliser(tester);
   if (exceptions) {
     await tester.ensureVisible(

@@ -156,7 +156,7 @@ void main() {
     expect(lignes.single.heure, '21:00');
   });
 
-  test('une classe pas encore convertie garde « Heure de la classe »', () {
+  test('une classe pas encore convertie garde « Heure du cours »', () {
     _poser(_delhi);
     final List<LigneHeure> lignes = lignesInterlocuteurs(
       _lus(moi: _delhi, enseignant: <String, Object?>{..._paris}, classe: true),

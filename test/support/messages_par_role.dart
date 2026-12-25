@@ -71,6 +71,13 @@ const String filMessagesParRole = 'fil-1';
 /// Le nom du document qui n'existe plus, dans la conversation ouverte.
 const String documentDisparu = 'Fiche_ancienne.pdf';
 
+/// Les noms des autres conversations de la liste.
+const List<String> autresConversations = <String>[
+  'Bilal Test',
+  'Mariam-Yasmine Essai',
+  'Amina Exemple',
+];
+
 const Participant _soi = Participant(
   id: 'soi',
   nomAffiche: 'Vous',
@@ -132,11 +139,7 @@ FilMetier _conversation(RoleMessages role) {
 FauxMessagesMetier messagesParRole(RoleMessages role) => FauxMessagesMetier(
   fils: <FilMetier>[
     _conversation(role),
-    for (final (int i, String nom) in const <String>[
-      'Bilal Test',
-      'Mariam-Yasmine Essai',
-      'Amina Exemple',
-    ].indexed)
+    for (final (int i, String nom) in autresConversations.indexed)
       filAvec(
         id: 'fil-${i + 2}',
         autre: Participant(id: 'p-$i', nomAffiche: nom),

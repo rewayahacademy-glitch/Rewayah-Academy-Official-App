@@ -10,7 +10,6 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/suivi/ma_progression.dart';
-import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -191,7 +190,9 @@ class _Sourates extends StatelessWidget {
       children: <Widget>[
         _Tete(
           surtitre: surtitre,
-          titre: c.sourates(total: chemin.length),
+          titre: chemin.length == 17
+              ? c.lesDixSept
+              : c.sourates(total: chemin.length),
           nombre: ExcludeSemantics(
             child: Text.rich(
               TextSpan(
@@ -450,10 +451,7 @@ class _Etapes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _Tete(
-          surtitre: surtitre,
-          titre: isolerSens(texteProgramme(cycle[rang].nom)),
-        ),
+        _Tete(surtitre: surtitre, titre: isolerSens(cycle[rang].nomAffiche)),
         Ecart.vLg,
         ExcludeSemantics(
           child: Row(
@@ -486,7 +484,7 @@ class _Etapes extends StatelessWidget {
           debut: c.etapeSur(n: rang + 1, total: cycle.length),
           fin: suivante == null
               ? null
-              : c.ensuite(etape: isolerSens(texteProgramme(suivante.nom))),
+              : c.ensuite(etape: isolerSens(suivante.nomAffiche)),
         ),
       ],
     );

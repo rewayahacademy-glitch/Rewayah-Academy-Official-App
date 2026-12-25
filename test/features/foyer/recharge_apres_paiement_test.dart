@@ -77,6 +77,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('une part du mois est deja versee : le detail la dit, et la '
+      'somme payee est celle du total', (WidgetTester tester) async {
+    final ServeurPaiement serveur = ServeurPaiement(<ProfilServeur>[
+      ProfilServeur(_mariam, 'Mariam', suivant: 5500, verse: 1000),
+      ProfilServeur(_ibrahim, 'Ibrahim', suivant: 5500),
+    ]);
+    final Paiement app = await monterPaiement(tester, serveur);
+    app.routeur.go(Routes.tuteurFoyer);
+    await stabiliser(tester);
+    await _ouvrir(tester, app);
+    await toucher(tester, find.byKey(RechargeFoyerPage.detailLienDe(_mariam)));
+    final Finder detail = find.byKey(RechargeFoyerPage.detailDe(_mariam));
+    for (final String mot in <String>[
+      t.adulte.recharge.explication.ligne.solde,
+      '55',
+      '10',
+      '45',
+    ]) {
+      expect(
+        find.descendant(of: detail, matching: texte(mot)),
+        findsOneWidget,
+        reason: mot,
+      );
+    }
+    expect(serveur.verifications.last, <(String, int)>[(_mariam, 4500)]);
+  });
+
   testWidgets('decembre paye par un autre parent : rouvrir Paiement relit la '
       'liste, sans autre geste', (WidgetTester tester) async {
     final ServeurPaiement serveur = _serveur();

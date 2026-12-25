@@ -89,6 +89,7 @@ class DynamiqueChrono extends StatefulWidget {
     this.pilote,
     this.ligne,
     this.enPlace = false,
+    this.finEnColonne = false,
     super.key,
   });
 
@@ -140,6 +141,10 @@ class DynamiqueChrono extends StatefulWidget {
   /// garde sa hauteur repliee et se deplie un instant par-dessus le haut du
   /// contenu.
   final bool enPlace;
+
+  /// Vrai (telephone couche, mode Classe) : la barre est dans une colonne
+  /// etroite ; la phrase de la fin y passe a la ligne, a sa taille.
+  final bool finEnColonne;
 
   /// Le toucher qui deplie et replie la barre (tests).
   static const Key cleDeplier = ChronoSalle.cleBasculer;
@@ -769,19 +774,28 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     Widget decompteALaPlace() {
       final Widget decompte = DecompteFinSeance(
         surface: fond,
-        ajustee: !enPlace,
+        ajustee: !enPlace && !widget.finEnColonne,
       );
       final Widget sousLeDecompte = Opacity(
         opacity: 0,
         child: IgnorePointer(child: ExcludeSemantics(child: contenu)),
       );
       final Widget pile;
-      if (enPlace) {
-        // Ordinateur : la ligne du temps donne la hauteur minimale ; la
+      if (enPlace || widget.finEnColonne) {
+        // Ordinateur, ou colonne etroite : la ligne du temps donne la hauteur minimale ; la
         // phrase sur deux lignes peut l'agrandir, dans la colonne.
         pile = Stack(
           alignment: AlignmentDirectional.centerStart,
-          children: <Widget>[sousLeDecompte, decompte],
+          children: <Widget>[
+            sousLeDecompte,
+            if (widget.finEnColonne)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: decompte,
+              )
+            else
+              decompte,
+          ],
         );
       } else if (hauteurFin != null) {
         pile = SizedBox(
@@ -1115,6 +1129,7 @@ class ZoneChrono extends StatelessWidget {
     this.onEtatChrono,
     this.microOuvert = false,
     this.enPlace = false,
+    this.finEnColonne = false,
     this.avecChrono = true,
     this.avecLigneEtat = true,
     this.cleBarre = const ValueKey<String>('ligne-etat-telephone'),
@@ -1133,6 +1148,9 @@ class ZoneChrono extends StatelessWidget {
   final ValueChanged<EtatChronoVivant>? onEtatChrono;
   final bool microOuvert;
   final bool enPlace;
+
+  /// Voir [DynamiqueChrono.finEnColonne].
+  final bool finEnColonne;
   final bool avecChrono;
 
   /// La cle de la barre elle-meme.
@@ -1170,6 +1188,7 @@ class ZoneChrono extends StatelessWidget {
           onEtatChrono: onEtatChrono,
           microOuvert: microOuvert,
           enPlace: enPlace,
+          finEnColonne: finEnColonne,
           ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
               ? LigneEtatSalle(vue: vue)
               : null,

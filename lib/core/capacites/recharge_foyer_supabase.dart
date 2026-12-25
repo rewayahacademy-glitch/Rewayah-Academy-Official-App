@@ -26,6 +26,7 @@ import '../finance/format_montant.dart';
 import '../finance/formulaire_paiement.dart';
 import '../finance/montant.dart';
 import '../finance/politique_commerciale.dart';
+import '../finance/situation_paiement.dart';
 import '../finance/suivi_paiement.dart';
 import '../i18n/isolat_bidi.dart';
 import '../i18n/strings.g.dart';
@@ -583,17 +584,32 @@ SuiviPaiement _enAttente(SuiviPaiement s) => SuiviPaiement(
   moyen: s.moyen,
 );
 
+/// La verification terminee d'une commande, ou contestee aupres de la banque ;
+/// `null` : ouverte, aucune, ou une source qui ne la dit pas encore.
+VerificationPaiement? _verification(Object? v) => switch (v) {
+  final Map<String, dynamic> m && {'issue': final String issue}
+      when issue.isNotEmpty =>
+    VerificationPaiement(
+      issue: issue,
+      situation: SituationPaiement.depuisJson(m),
+    ),
+  _ => null,
+};
+
 /// Le suivi de `recharge_suivre`.
 SuiviPaiement suiviPaiementJson(Object? brut) {
   final Map<String, dynamic> j = objetJson(brut, 'suivi');
   final Object? moyen = j['moyen'];
   final Object? date = j['date'];
+  final VerificationPaiement? verification = _verification(j['verification']);
   return SuiviPaiement(
     commandeId: texteJson(j, 'commandeId'),
     // Echouee parce que Stripe a encaisse un autre montant : ce n'est pas un
     // paiement refuse.
     etat: j['etat'] == 'failed' && j['motif'] == 'montant_incoherent'
-        ? EtatPaiement.aVerifier
+        ? verification == null
+              ? EtatPaiement.aVerifier
+              : EtatPaiement.verifie
         : _etat(j['etat']),
     total: montantJson(j['total'], 'total'),
     reference: texteNullableJson(j, 'reference'),
@@ -604,6 +620,7 @@ SuiviPaiement suiviPaiementJson(Object? brut) {
       _ => throw FormatException('moyen inconnu: $moyen'),
     },
     motif: _motif(j['motif']),
+    verification: verification,
     allocations: <AllocationProfil>[
       for (final Object? a in listeJson(j['allocations'], 'allocations'))
         _allocation(objetJson(a, 'allocation')),

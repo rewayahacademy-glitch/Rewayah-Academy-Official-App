@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../finance/montant.dart';
+import '../finance/situation_paiement.dart';
 import '../presence/service_presence.dart' show CorrigePar, PresenceTemps;
 
 /// Le tuteur dont depend un eleve.
@@ -319,8 +320,8 @@ class AdmissionFiche {
       source == null;
 }
 
-/// L'etat de paiement d'un eleve, tel que le serveur le deduit : quatre mots,
-/// jamais calcules ici.
+/// L'etat de paiement d'un eleve, tel que le serveur le deduit, jamais calcule
+/// ici.
 enum EtatPaiementEleve {
   /// Une facture attend, ou rien n'a encore ete paye.
   aPayer,
@@ -332,7 +333,10 @@ enum EtatPaiementEleve {
   enRetard,
 
   /// L'acces est offert (remise de 100 %).
-  exonere;
+  exonere,
+
+  /// Un paiement de l'eleve est a verifier : il passe avant « À payer ».
+  aVerifier;
 
   /// Lit le mot du serveur ; `aPayer` quand il est inconnu (jamais un faux
   /// « paye »).
@@ -340,6 +344,7 @@ enum EtatPaiementEleve {
     'paye' => EtatPaiementEleve.paye,
     'en_retard' => EtatPaiementEleve.enRetard,
     'exonere' => EtatPaiementEleve.exonere,
+    'a_verifier' => EtatPaiementEleve.aVerifier,
     _ => EtatPaiementEleve.aPayer,
   };
 }
@@ -456,7 +461,6 @@ class PaiementAVerifierFiche {
     this.rendu,
     this.compte,
     this.reste,
-    this.enDouble,
     this.doublePossible,
     this.rouvertLe,
     this.contestation,
@@ -464,6 +468,11 @@ class PaiementAVerifierFiche {
     this.closComment,
     this.closPar,
     this.closMotif,
+    this.peutEtreCompte = false,
+    this.refusCompte,
+    this.issue,
+    this.situation = const SituationPaiement(),
+    this.sansGarantie = false,
   });
 
   /// Lit un element de `paiement.a_verifier` ; `null` s'il est illisible.
@@ -503,7 +512,6 @@ class PaiementAVerifierFiche {
       rendu: montant('rendu_mineur', deviseRecue),
       compte: montant('compte_mineur', devise),
       reste: montant('reste_mineur', deviseRecue),
-      enDouble: positif('double_mineur', deviseRecue),
       doublePossible: positif('double_possible_mineur', deviseRecue),
       rouvertLe: _instant(json['rouvert_le']),
       contestation: ContestationFiche.depuisJson(json['contestation']),
@@ -511,6 +519,11 @@ class PaiementAVerifierFiche {
       closComment: _texte(json['clos_comment']),
       closPar: _texte(json['clos_par']),
       closMotif: _texte(json['clos_motif']),
+      peutEtreCompte: json['peut_etre_compte'] == true,
+      refusCompte: _texte(json['refus_compte']),
+      issue: _texte(json['issue']),
+      situation: SituationPaiement.depuisJson(Map<String, dynamic>.from(json)),
+      sansGarantie: json['sans_garantie'] == true,
     );
   }
 
@@ -535,16 +548,14 @@ class PaiementAVerifierFiche {
   /// Ce qui est deja rendu.
   final Montant? rendu;
 
-  /// Ce qui est deja compte sur un solde.
+  /// Ce qui est encore sur le solde pour ce paiement : une somme rendue en sort.
   final Montant? compte;
 
   /// Ce qui reste, dit par le serveur ; `null` : inconnu, jamais zero.
   final Montant? reste;
 
-  /// Compte sur un solde et rendu aussi : la part a reprendre, ou `null`.
-  final Montant? enDouble;
-
-  /// Rendu en entier, et la meme somme saisie sans la reference, ou `null`.
+  /// Une somme saisie pour la famille sans la reference de ce paiement,
+  /// peut-etre le meme argent, ou `null`.
   final Montant? doublePossible;
 
   /// Quand la banque a refuse le remboursement, ou `null`.
@@ -556,7 +567,7 @@ class PaiementAVerifierFiche {
   /// Quand il a ete clos, ou `null` : ouvert.
   final DateTime? closLe;
 
-  /// `rendu`, `compte` ou `motif`.
+  /// `rendu`, `compte`, `motif` ou `conteste`.
   final String? closComment;
 
   /// Qui l'a clos ; `null` sous masquage d'identite.
@@ -565,14 +576,40 @@ class PaiementAVerifierFiche {
   /// Pourquoi il a ete clos.
   final String? closMotif;
 
+  /// Vrai quand le serveur accepte de le compter sur le solde.
+  final bool peutEtreCompte;
+
+  /// Pourquoi le serveur refuse de le compter : `contestation`, `clos`,
+  /// `essai`, `devise`, `somme_inconnue`, ou `null`.
+  final String? refusCompte;
+
+  /// Comment il a ete clos, ou `null` : ouvert, ou non dit ([issueLue]).
+  final String? issue;
+
+  /// Ce qui reste a payer pour l'eleve du dossier, une fois clos.
+  final SituationPaiement situation;
+
+  /// Vrai quand l'eleve n'a pas de classe : aucune alerte ne rappellera
+  /// l'echeance de sa demande.
+  final bool sansGarantie;
+
   /// Vrai tant que personne ne l'a clos.
   bool get ouvert => closLe == null;
 
-  /// Ce qui peut encore etre compte sur le solde, ou `null` : rien, reste
-  /// inconnu, ou argent arrive dans une autre devise.
+  /// Vrai tant que l'eleve ne doit rien payer a cause de lui. Comme le serveur
+  /// (`pav_ouvert`) : ni un essai, ni un argent que la banque retient ou a
+  /// repris.
+  bool get enVerification =>
+      ouvert && !essai && !conteste && contestation?.statut != 'perdu';
+
+  /// Ce qui peut encore etre compte sur le solde, ou `null` : le serveur ne le
+  /// permet pas, ne le dit pas, ou l'argent est tenu par la banque.
   Montant? get aCompter => switch (reste) {
     final Montant r
         when ouvert &&
+            peutEtreCompte &&
+            !conteste &&
+            contestation?.statut != 'perdu' &&
             recu != null &&
             r.devise == demande.devise &&
             r.mineur > 0 =>
@@ -580,8 +617,24 @@ class PaiementAVerifierFiche {
     _ => null,
   };
 
+  /// La famille conteste ce paiement, la banque n'a pas tranche : ni compter, ni
+  /// clore.
+  bool get conteste => contestation?.statut == 'ouvert';
+
+  /// Comment il a ete clos : `compte`, `rendu`, `motif`, `contestation_perdue`,
+  /// ou `null` quand il est ouvert. Une contestation, en cours ou perdue pour une
+  /// partie, ne dit pas comment il a ete clos : sa phrase est a part
+  /// ([contestation]).
+  String? get issueLue => ouvert
+      ? null
+      : switch (issue) {
+          null || 'contestation' || 'contestation_perdue' =>
+            closComment == 'conteste' ? 'contestation_perdue' : closComment,
+          final String i => i,
+        };
+
   /// Vrai quand la direction a quelque chose a clore.
-  bool get aClore => ouvert || enDouble != null || doublePossible != null;
+  bool get aClore => !conteste && (ouvert || doublePossible != null);
 }
 
 /// Pourquoi le serveur refuse de clore un paiement a verifier.
@@ -594,6 +647,9 @@ enum MotifRefusCloture {
 
   /// Ce paiement n'est plus a verifier.
   introuvable,
+
+  /// La famille le conteste : la banque tranche d'abord.
+  contestation,
 }
 
 /// Le serveur a refuse de clore : rien n'a change.
@@ -683,6 +739,13 @@ class PaiementFiche {
 
   /// L'etat, deduit par le serveur.
   final EtatPaiementEleve etat;
+
+  /// L'etat que tout ecran affiche : un paiement encore ouvert passe avant
+  /// « À payer », qui le contredirait ; clos, il rend l'etat du serveur.
+  EtatPaiementEleve get etatLu =>
+      aVerifier.any((PaiementAVerifierFiche v) => v.enVerification)
+      ? EtatPaiementEleve.aVerifier
+      : etat;
 
   /// Vrai quand un paiement confirme a deja credite l'eleve (le delai de
   /// remboursement de 14 jours part de ce premier paiement).

@@ -300,7 +300,8 @@ class LigneNotification extends StatelessWidget {
       'places_disponibles' => t.cy.gestes.voirVitrine,
       'piece_identite_deposee' => gestes.verifierPiece,
       'signalement_eleve_recu' => gestes.traiterSignalement,
-      'suppression_compte_demandee' => gestes.traiterDemande,
+      'suppression_compte_demandee' ||
+      'remboursement_demande' => gestes.traiterDemande,
       'remplacement_personne_en_salle' ||
       'titulaire_en_retard' => gestes.trouverRemplacant,
       'versement_coordonnees_a_valider' => gestes.validerCoordonnees,

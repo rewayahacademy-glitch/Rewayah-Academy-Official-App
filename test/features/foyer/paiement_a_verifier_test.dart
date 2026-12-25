@@ -184,6 +184,25 @@ void main() {
       expect(find.byKey(RechargeFoyerPage.caseDe(_ibrahim)), findsOneWidget);
     });
 
+    testWidgets(
+      'la somme que le serveur suggere encore ne se lit pas comme une '
+      'somme a payer',
+      (WidgetTester tester) async {
+        final ServeurPaiement serveur = ServeurPaiement(<ProfilServeur>[
+          ProfilServeur(
+            _mariam,
+            'Mariam',
+            du: 1875,
+            aVerifier: aVerifierJson(),
+          ),
+          ProfilServeur(_ibrahim, 'Ibrahim', du: 5500),
+        ]);
+        await _ouvrir(tester, serveur, Routes.tuteurFoyerRecharge);
+        expect(find.textContaining('18,75'), findsNothing);
+        expect(find.textContaining('55'), findsWidgets);
+      },
+    );
+
     testWidgets('des frais a verifier se disent meme sans aucune dette', (
       WidgetTester tester,
     ) async {

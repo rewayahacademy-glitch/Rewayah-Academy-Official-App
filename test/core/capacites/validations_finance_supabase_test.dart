@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/paiements_saisis_supabase.dart';
+import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
 import 'package:rewayah_academy/core/capacites/validations_finance_supabase.dart';
@@ -18,6 +19,8 @@ import 'package:rewayah_academy/core/comptable/statuts_comptable.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../features/admin_finance/a_valider/support_remboursement_direction.dart';
 
 /// Une demande en attente, lue par la comptable qui l'a faite.
 const String _enAttenteServeur =
@@ -303,6 +306,204 @@ void main() {
     );
   });
 
+  group('les demandes de remboursement', () {
+    test('la nature part au serveur ; une demande retiree par ses auteurs ne '
+        's’affiche pas', () async {
+      final List<Map<String, dynamic>?> recus = <Map<String, dynamic>?>[];
+      final List<DemandeValidation> lues =
+          await ValidationsFinanceSupabase.avecAppel((
+            String _,
+            Map<String, dynamic>? p,
+          ) async {
+            recus.add(p);
+            return demandesDirection();
+          }).demandes(
+            const FiltreDemandesValidation(
+              nature: NatureDemandeValidation.remboursement,
+            ),
+          );
+      expect(recus.single, <String, dynamic>{
+        'p_etat': null,
+        'p_nature': 'remboursement',
+        'p_objet': null,
+      });
+      expect(demandesDirection(), hasLength(9));
+      expect(lues, hasLength(8));
+      expect(
+        lues.map((DemandeValidation d) => d.remboursement!.etape),
+        <EtapeRemboursement>[
+          EtapeRemboursement.demandee,
+          EtapeRemboursement.demandee,
+          EtapeRemboursement.demandee,
+          EtapeRemboursement.refusee,
+          EtapeRemboursement.acceptee,
+          EtapeRemboursement.echec,
+          EtapeRemboursement.remboursee,
+          EtapeRemboursement.remboursee,
+        ],
+      );
+      expect(
+        lues.map((DemandeValidation d) => d.remboursement!.raison),
+        <RaisonRemboursement>[
+          RaisonRemboursement.autre,
+          RaisonRemboursement.autre,
+          RaisonRemboursement.retractation,
+          RaisonRemboursement.autre,
+          RaisonRemboursement.arret,
+          RaisonRemboursement.academieArrete,
+          RaisonRemboursement.autre,
+          RaisonRemboursement.depart,
+        ],
+      );
+    });
+
+    test('ce que la direction peut faire vient du serveur', () {
+      final DemandeValidation libre = demandeValidationJson(
+        demandeDirection(autreSansSomme),
+      );
+      expect(libre.remboursement!.peutAccepter, isTrue);
+      expect(libre.remboursement!.peutRefuser, isTrue);
+      expect(libre.permissions.actions, contains(ActionFinance.approuver));
+      final DemandeValidation due = demandeValidationJson(
+        demandeDirection(annulation),
+      );
+      expect(due.remboursement!.peutAccepter, isTrue);
+      expect(due.remboursement!.peutRefuser, isFalse);
+      expect(due.remboursement!.refusPossible, isFalse);
+      final DemandeValidation mienne = demandeValidationJson(
+        demandeDirection(
+          annulation,
+          champs: <String, dynamic>{
+            'actions': <String>[],
+            'blocages': <String, dynamic>{'accepter': 'auto_paiement'},
+          },
+        ),
+      );
+      expect(mienne.remboursement!.peutAccepter, isFalse);
+      expect(
+        mienne.permissions.blocages[ActionFinance.approuver],
+        RaisonBlocage.autoPaiement,
+      );
+    });
+
+    test('une raison ou un effet inconnus se lisent, sans se decider ; une '
+        'etape inconnue n’est jamais inventee', () {
+      for (final Map<String, dynamic> d in <Map<String, dynamic>>[
+        demandeDirection(
+          annulation,
+          champs: <String, dynamic>{'raison': 'raison_a_venir'},
+        ),
+        demandeDirection(
+          annulation,
+          remboursement: <String, dynamic>{'classe': 'effet_a_venir'},
+        ),
+      ]) {
+        final RemboursementAValider r = demandeValidationJson(d).remboursement!;
+        expect(r.peutAccepter, isFalse);
+        expect(r.conseille.mineur, 5500);
+      }
+      expect(
+        () => demandeValidationJson(
+          demandeDirection(
+            annulation,
+            remboursement: <String, dynamic>{'etape': 'etape_a_venir'},
+          ),
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('une demande a renvoyer, ou a relancer, attend encore la direction', () {
+      RemboursementAValider lu(Map<String, dynamic> d) =>
+          demandeValidationJson(d).remboursement!;
+      expect(lu(demandeDirection(arretAEnvoyer)).attendEnvoi, isTrue);
+      final RemboursementAValider echec = lu(demandeDirection(echecBanque));
+      expect(echec.aEnvoyer, isFalse);
+      expect(echec.aRelancer, isTrue);
+      expect(echec.attendEnvoi, isTrue);
+      // Un paiement note a la main ne se renvoie pas, une somme deja rendue non
+      // plus.
+      expect(
+        lu(
+          demandeDirection(
+            echecBanque,
+            remboursement: <String, dynamic>{'reste': somme(0)},
+          ),
+        ).attendEnvoi,
+        isFalse,
+      );
+      expect(lu(demandeDirection(departRembourse)).attendEnvoi, isFalse);
+    });
+
+    test(
+      'un envoi reste sans reponse, un depart a enregistrer, un credit : lus '
+      'tels quels, et absents partout ailleurs',
+      () {
+        RemboursementAValider lu(Map<String, dynamic> d) =>
+            demandeValidationJson(d).remboursement!;
+        final RemboursementAValider doute = lu(demandeCas('incertain'));
+        expect(
+          doute.incertainLe!.toUtc(),
+          DateTime.utc(2026, 12, 24, 0, 43, 25, 275, 405),
+        );
+        expect(doute.etape, EtapeRemboursement.acceptee);
+        expect(doute.attendEnvoi, isTrue);
+        expect(doute.envoiId, isNotNull);
+        expect(lu(demandeCas('depart_loin')).departAEnregistrer, isTrue);
+        expect(
+          lu(demandeCas('credit')).creditParrainage,
+          const Montant(2000, 'USD'),
+        );
+        for (int i = 0; i < demandesDirection().length; i++) {
+          final Map<String, dynamic> d = demandeDirection(i);
+          // Une demande retiree ne s'affiche pas.
+          if (d['etat'] == 'annulee') continue;
+          // Une base d'avant ne connait aucun de ces champs.
+          final Map<String, dynamic> avant = demandeDirection(i);
+          (avant['remboursement'] as Map<String, dynamic>).removeWhere(
+            (String cle, _) => <String>[
+              'aSaisir',
+              'creditParrainage',
+              'incertainLe',
+              'departAEnregistrer',
+            ].contains(cle),
+          );
+          for (final Map<String, dynamic> une in <Map<String, dynamic>>[
+            d,
+            avant,
+          ]) {
+            expect(lu(une).incertainLe, isNull);
+            expect(lu(une).creditParrainage, isNull);
+            expect(lu(une).departAEnregistrer, isFalse);
+          }
+          expect(lu(avant).aSaisir, isFalse);
+        }
+      },
+    );
+
+    test('l’academie arrete : la somme arretee se lit, jamais une somme '
+        'conseillee', () {
+      final DemandeValidation d = demandeValidationJson(
+        demandeCas('academie_arrete'),
+      );
+      expect(d.montant, const Montant(3000, 'USD'));
+      expect(d.remboursement!.aSaisir, isTrue);
+      // Ouverte, sans somme : ni zero pris pour un conseil, ni issues.
+      final Map<String, dynamic> ouverte = demandeOuverte(
+        'academie_arrete',
+        'choisir',
+        conseille: 0,
+        aSaisir: true,
+        issues: issues(0),
+      )..['montant'] = null;
+      final DemandeValidation lue = demandeValidationJson(ouverte);
+      expect(lue.montant.mineur, 0);
+      expect(lue.remboursement!.aSaisir, isTrue);
+      expect(lue.remboursement!.issues, isNull);
+      expect(lue.remboursement!.peutAccepter, isTrue);
+    });
+  });
+
   test('la saisie de la comptabilite : validation demandee, rien de '
       'credite', () async {
     final PaiementEnregistre r =
@@ -335,11 +536,11 @@ void main() {
 
   test('valider une saisie refusee pour un paiement a verifier : la vraie '
       'cause ; un autre 22023 reste une issue inconnue', () async {
-    Future<Object?> decider(String message) async {
+    Future<Object?> decider(String message, [String code = '22023']) async {
       try {
         await ValidationsFinanceSupabase.avecAppel(
           (String _, Map<String, dynamic>? _) => Future<Object?>.error(
-            PostgrestException(message: message, code: '22023'),
+            PostgrestException(message: message, code: code),
           ),
         ).decider(
           demandeId: 'fd000000-0000-4000-8000-00000000d001',
@@ -361,5 +562,13 @@ void main() {
       ),
     );
     expect(await decider('autre chose'), isA<PostgrestException>());
+    expect(
+      await decider('x', 'PV001'),
+      isA<RefusPaiement>().having(
+        (RefusPaiement r) => r.motif,
+        'motif',
+        MotifRefusPaiement.contestation,
+      ),
+    );
   });
 }

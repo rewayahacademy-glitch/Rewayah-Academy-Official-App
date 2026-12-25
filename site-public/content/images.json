@@ -128,6 +128,48 @@
         ]
       }
     },
+    "profils-maryam": {
+      "alt": "Les profils d’une famille : Adam, dont la salle est ouverte, Maryam, choisie, et le bouton « Ajouter ».",
+      "largeurs": [
+        360,
+        696
+      ],
+      "tailles": {
+        "fr": [
+          696,
+          354
+        ],
+        "ar": [
+          696,
+          354
+        ],
+        "en": [
+          696,
+          354
+        ]
+      }
+    },
+    "chemin": {
+      "alt": "Le chemin de Maryam : 5 sourates validées sur 17. La prochaine : An-Nasr.",
+      "largeurs": [
+        380,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          315
+        ],
+        "ar": [
+          780,
+          313
+        ],
+        "en": [
+          780,
+          315
+        ]
+      }
+    },
     "bibliotheque": {
       "alt": "La Bibliothèque de l’application : le Coran et les livres de classe, chacun avec sa couverture.",
       "largeurs": [

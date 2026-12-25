@@ -132,7 +132,13 @@ class FauxAssignations implements PortAssignations {
     String groupId, {
     String? studentId,
   }) async => travaux
-      .where((LearningAssignment t) => t.groupId == groupId)
+      .where(
+        (LearningAssignment t) =>
+            t.groupId == groupId &&
+            (studentId == null ||
+                t.studentId == null ||
+                t.studentId == studentId),
+      )
       .toList(growable: false);
 }
 

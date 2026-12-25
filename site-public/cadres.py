@@ -209,10 +209,10 @@ def _accueil_classe_tel(d: Cadre) -> None:
 
 @scene("accueil-famille", 800, 1000)
 def _accueil_famille(d: Cadre) -> None:
-    """Toute la famille dans un seul compte : les profils des enfants, et le travail de l'un d'eux."""
+    """Toute la famille dans un seul compte : les profils des enfants, et le chemin de l'un d'eux."""
     d.fenetre(VIOLET)
-    bas = d.carte("profils", 140, 142, 520)
-    d.carte("travail", 40, bas + 44, 720, fond=BLANC)
+    bas = d.carte("profils-maryam", 140, 142, 520)
+    d.carte("chemin", 40, bas + 44, 720, marge=36, fond=BLANC)
 
 
 @scene("accueil-recitation", 800, 1000)
@@ -365,7 +365,9 @@ def _academie_famille(d: Cadre) -> None:
 
 @scene("academie-famille", 800, 1000, ecran="tel")
 def _academie_famille_tel(d: Cadre) -> None:
-    _accueil_famille(d)
+    d.fenetre(VIOLET)
+    bas = d.carte("profils", 140, 142, 520)
+    d.carte("travail", 40, bas + 44, 720, fond=BLANC)
 
 
 @scene("recrutement-question", 800, 1000)

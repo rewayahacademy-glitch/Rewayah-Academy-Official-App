@@ -210,6 +210,9 @@ const Map<String, int> _domaines = <String, int>{
   'programmeBases': 20,
   // Le choix entre une classe et un cours individuel, arabe des l'origine.
   'choixCours': 30,
+  // Demander un remboursement, le decider, lire ou il en est : arabe des
+  // l'origine.
+  'remboursement': 200,
 };
 
 /// Un domaine en sort quand sa tranche arabe entre dans [_domaines].
@@ -634,6 +637,20 @@ void main() {
         }
       });
     });
+  });
+
+  // Le nom arabe de l'academie, tel que la direction l'ecrit partout.
+  test('l academie se nomme « أكاديمية الرواية », jamais autrement', () {
+    final String textes = File('assets/i18n/ar.i18n.json').readAsStringSync();
+    expect(textes, contains('أكاديمية الرواية'));
+    for (final String faux in <String>[
+      'أكاديمية رواية',
+      'أكاديمية رِواية',
+      'أكاديمية روايا',
+      'أكاديمية الروايا',
+    ]) {
+      expect(textes, isNot(contains(faux)), reason: faux);
+    }
   });
 
   test('AR-COMPLET-1 : aucune cle francaise sans traduction arabe', () {

@@ -36,7 +36,8 @@
 // ecarts ; les ecrans n'en ajoutent pas. Le contexte ne prend une colonne que
 // si le contenu garde au moins `largeurContenuMin` ; sinon il s'ouvre en
 // feuille. Une liste plus large que cette part (360 pour les conversations) se
-// resserre sur une tablette debout : le contenu garde plus de place qu'elle.
+// resserre sur une tablette debout : le contenu garde plus de place qu'elle, et
+// ses lignes le savent (`listeResserree`) pour montrer les noms en entier.
 //
 // Avec `barreDansEntete`, le retour a la liste et l'ouverture du contexte ne
 // forment plus une rangee a part au-dessus du contenu ; l'en-tete du contenu
@@ -200,6 +201,12 @@ class EspaceTravailAdaptatif extends StatefulWidget {
     return tropEtroit ? 1 : colonnes;
   }
 
+  /// Vrai dans une liste a cote du contenu et plus etroite que voulu, sur une
+  /// tablette debout : ses lignes donnent alors toute leur largeur au nom.
+  static bool listeResserree(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PlaceListe>()?.resserree ??
+      false;
+
   /// La largeur de la colonne de contexte (256).
   static const double largeurContexte = AppGabarit.largeurBarreLaterale;
 
@@ -359,7 +366,11 @@ class _EspaceTravailAdaptatifState extends State<EspaceTravailAdaptatif> {
           SizedBox(
             key: EspaceTravailAdaptatif.cleListe,
             width: largeurListe,
-            child: liste,
+            child: _PlaceListe(
+              resserree:
+                  largeurListe < (widget.largeurListeVoulue ?? largeurListe),
+              child: liste,
+            ),
           ),
           const SizedBox(key: _cleEcartListe, width: ecart),
         ],
@@ -527,6 +538,16 @@ Widget _boutonContexte(VoidCallback ouvrir) {
     infobulle: x.ouvrirPanneau,
     onPress: ouvrir,
   );
+}
+
+/// Dit a la liste si elle est plus etroite que voulu.
+class _PlaceListe extends InheritedWidget {
+  const _PlaceListe({required this.resserree, required super.child});
+
+  final bool resserree;
+
+  @override
+  bool updateShouldNotify(_PlaceListe ancien) => resserree != ancien.resserree;
 }
 
 /// Les actions que l'espace confie a l'en-tete du contenu.

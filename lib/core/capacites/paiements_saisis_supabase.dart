@@ -59,6 +59,7 @@ class PaiementsSaisisSupabase implements PortPaiementsSaisis {
     } on PostgrestException catch (e) {
       throw switch (e.code) {
         '42501' => const RefusPaiement(MotifRefusPaiement.droits),
+        'PV001' => const RefusPaiement(MotifRefusPaiement.contestation),
         '22023' => RefusPaiement(
           motifAVerifier(e.message) ?? MotifRefusPaiement.invalide,
         ),
@@ -100,6 +101,7 @@ MotifRefusPaiement? motifAVerifier(String message) => switch (message.trim()) {
   'ce paiement est deja verifie' => MotifRefusPaiement.dejaVerifie,
   'paiement recu dans une autre devise' => MotifRefusPaiement.autreDevise,
   'plus que ce qui reste de ce paiement' => MotifRefusPaiement.plusQueReste,
+  "paiement d'essai : aucun argent recu" => MotifRefusPaiement.essai,
   _ => null,
 };
 
@@ -125,6 +127,7 @@ ElevePourPaiement elevePourPaiementJson(Object? brut) {
     nom: texteNullableJson(j, 'nom'),
     matricule: texteNullableJson(j, 'matricule'),
     resteAPayer: montantJson(j['resteAPayer'], 'resteAPayer'),
+    aVerifier: j['aVerifier'] == true,
   );
 }
 

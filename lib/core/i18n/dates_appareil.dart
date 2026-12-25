@@ -61,3 +61,14 @@ String dateDansLaPhrase(String date) {
 /// minuscules lui-meme : la regle depend de la langue, elle vit ici.
 String jourDansLaPhrase(int jourIso) =>
     dateDansLaPhrase(t.commun.dates.jours[jourIso - 1]);
+
+/// Le jour d'un cours, « lundi 21 septembre », tel qu'il se pose dans une
+/// phrase ou seul. En arabe, chaque morceau est isole : la marque de tete garde
+/// l'ordre « jour, numero, mois » quand la phrase isole la date a son tour.
+String jourDuCours(DateTime d) => enTeteArabe(
+  t.historiqueSeances.date(
+    jour: t.disponibilites.joursLongs[d.weekday - 1],
+    numero: '${d.day}',
+    mois: t.commun.dates.mois[d.month - 1],
+  ),
+);

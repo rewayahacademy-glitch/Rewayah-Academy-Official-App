@@ -10,6 +10,9 @@ import '../../core/calendrier/libelles_calendrier.dart'
     show jourEnMots, moisDepuisCle;
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
+import '../../core/finance/format_montant.dart';
+import '../../core/finance/montant.dart';
+import '../../core/finance/situation_paiement.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
@@ -21,6 +24,7 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
     show creneauEnMots;
 import '../carte_membre/textes_carte.dart' show dateCarte;
+import '../foyer/phrase_situation.dart';
 import '../suivi_foyer/filtres_historique.dart'
     show dateLongueHistorique, heureMinute;
 
@@ -184,10 +188,14 @@ String _souciVerification(Map<String, dynamic> params) {
   final s = t.alertesServeur.notifications.souciVerification;
   final bool comptable = params['portee'] == 'comptable';
   return switch (params['sujet']) {
-    'paiement_rendu_et_compte' =>
-      comptable ? s.renduEtCompteComptable : s.renduEtCompte,
     'paiement_rendu_peut_etre_compte' =>
       comptable ? s.renduPeutEtreCompteComptable : s.renduPeutEtreCompte,
+    'paiement_peut_etre_compte_deux_fois' =>
+      comptable ? s.deuxFoisComptable : s.deuxFois,
+    'contestation_sans_reponse' =>
+      comptable
+          ? s.contestationSansReponseComptable
+          : s.contestationSansReponse,
     _ => comptable ? s.aVerifierComptable : s.aVerifier,
   };
 }
@@ -342,13 +350,37 @@ NotificationContenu contenuNotificationPour(
     },
     'acces_retabli_paiement' => evenements.accesRetabliPaiement,
     'paiement_a_verifier' => evenements.paiementAVerifier,
-    'paiement_verifie' => evenements.paiementVerifie,
+    // L'avis ne dit « rien a payer » que si le serveur l'a dit.
+    'paiement_verifie' => evenements.paiementVerifie(
+      situation: phraseSituation(
+        SituationPaiement.depuisJson(
+          params,
+          cleReste: 'reste_mineur',
+          cleDevise: 'devise',
+        ),
+      ),
+    ),
     'paiement_recu' => evenements.paiementRecu,
     // FN-115b : la famille et la direction ne lisent pas la meme phrase.
     'remboursement_effectue' =>
       gestion
           ? evenements.remboursementEffectueDirection
           : evenements.remboursementEffectue,
+    // Un paiement a verifier : l'avis n'en dit pas la somme.
+    'litige_ouvert' when params['a_verifier'] == true => switch (portee) {
+      'direction' => evenements.litigeOuvertAVerifierDirection,
+      'comptable' => evenements.litigeOuvertDirection,
+      _ => evenements.litigeOuvertAVerifier,
+    },
+    'litige_clos' when params['a_verifier'] == true => switch (portee) {
+      'direction' => evenements.litigeClosAVerifierDirection,
+      'comptable' => evenements.litigeClosDirection,
+      _ when params['issue'] == 'gagne' => evenements.litigeClosGagne,
+      _ => switch (params['frais_mineur']) {
+        final int f when f > 0 => evenements.litigeClosAVerifierFrais,
+        _ => evenements.litigeClosAVerifier,
+      },
+    },
     'litige_ouvert' =>
       gestion ? evenements.litigeOuvertDirection : evenements.litigeOuvert,
     'litige_clos' =>
@@ -500,8 +532,9 @@ NotificationContenu contenuNotificationPour(
       ),
       'paiements' => t.alertesServeur.notifications.souciPaiements,
       'paiement_a_verifier' ||
-      'paiement_rendu_et_compte' ||
-      'paiement_rendu_peut_etre_compte' => _souciVerification(params),
+      'paiement_rendu_peut_etre_compte' ||
+      'paiement_peut_etre_compte_deux_fois' ||
+      'contestation_sans_reponse' => _souciVerification(params),
       'notifications' => t.alertesServeur.notifications.souciNotifications(
         nombre: '${params['nombre'] ?? ''}',
       ),
@@ -566,7 +599,11 @@ NotificationContenu contenuNotificationPour(
       gestion ? push1.paiementEchoueDirection : push1.paiementEchoue,
     'versement_coordonnees_a_valider' => push1.coordonneesAValider,
     'versement_coordonnees_validees' => push1.coordonneesValidees,
-    'remboursement_demande' => push1.remboursementDemande,
+    // La direction lit la demande ; celui qui a paye, la decision (`etat`).
+    'remboursement_demande' =>
+      portee == 'foyer' || params['etat'] != null
+          ? _remboursementDecide(params)
+          : push1.remboursementDemande,
     // Un remboursement refuse par Stripe apres son envoi ; la direction lit la
     // cause donnee par Stripe (failure_reason).
     'remboursement_echec' => switch (params['cause']) {
@@ -628,6 +665,27 @@ NotificationContenu contenuNotificationPour(
         ? raisonSeanceAnnuleeDepuis(params, portee: portee)
         : null,
   );
+}
+
+/// La decision de la direction, a celui qui a paye. Ni « votre demande » ni
+/// « vous avez demande » : la direction rend aussi d'elle-meme, et l'avis ne le
+/// dit pas. L'argent n'est pas dit arrive : son chemin se lit sur le paiement.
+String _remboursementDecide(Map<String, dynamic> params) {
+  final e = t.notifications.evenements;
+  return switch ((params['etat'], params['montant_mineur'], params['devise'])) {
+    ('acceptee', final int m, final String devise) when m > 0 =>
+      e.remboursementAccepte(montant: formaterMontant(Montant(m, devise))),
+    ('acceptee', _, _) => e.remboursementAccepteSansMontant,
+    // Le motif suit la decision : dans la cloche, une ligne de texte a part
+    // couperait le titre avant le mot « refuse ».
+    ('refusee', _, _) => switch (_texteParam(params, 'motif')) {
+      final String motif => e.remboursementRefuse(
+        motif: motif.replaceAll(RegExp(r'\s+'), ' '),
+      ),
+      null => e.remboursementRefuseSansMotif,
+    },
+    _ => e.inconnu,
+  };
 }
 
 /// Pourquoi une seance annulee, dans la cloche, avec la phrase des ecrans (H26,

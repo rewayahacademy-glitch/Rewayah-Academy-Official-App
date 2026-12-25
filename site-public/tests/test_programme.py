@@ -2,6 +2,7 @@
 et jamais une promesse. Et une classe n'annonce que sa taille maximale."""
 from __future__ import annotations
 
+import html
 import importlib.util
 import os
 import re
@@ -84,7 +85,7 @@ class PagesDuSite(unittest.TestCase):
         """Une seule ecriture par langue dans l'application depuis le 24/12/2026 (#1123, « tc.coran.nomsSourates ») : « An-Nâs »
         en francais, « An-Nas » et « Al-Fatiha » en anglais. Recopiee ici, pas lue la-bas : un nom change dans l'application
         n'arrete pas la mise en ligne. L'espagnol et le portugais suivent l'anglais, comme leurs ecrans. Les articles citent
-        d'autres sourates dans les mots de leur auteur : ils ne sont pas regardes."""
+        d'autres sourates : l'essai suivant les regarde, en anglais."""
         bornes = {"fr": ("An-Nâs", "Az-Zalzalah"), "ar": ("الناس", "الزلزلة"), "en": ("An-Nas", "Az-Zalzalah"),
                   "es": ("An-Nas", "Az-Zalzalah"), "pt": ("An-Nas", "Az-Zalzalah")}
         for langue, noms in bornes.items():
@@ -93,11 +94,25 @@ class PagesDuSite(unittest.TestCase):
                 with self.subTest(langue=langue, nom=nom):
                     self.assertRegex(cours, rf"(?<!\w){nom}(?!\w)")
             # Le texte de remplacement des images compte aussi : on lit la page entiere, balises comprises.
-            autres = r"F[aâ]a?tiha[ht]|Faatiha|An-Naas|Zalzala(?!h)" + ("|An-Nas" if langue == "fr" else "")
+            autres = r"F[aâ]a?tiha[ht]|Faatiha|An-Naas|Zalzala(?!h)" + (r"|An-Nas(?!\w)" if langue == "fr" else "")   # An-Nasr est une autre sourate
             for page in sorted((SORTIE / langue).rglob("*.html")):
                 if "articles" not in page.parts:
                     with self.subTest(page=str(page.relative_to(SORTIE))):
                         self.assertNotRegex(page.read_text(encoding="utf-8").replace("\u2060", ""), autres)
+
+    def test_les_articles_anglais_nomment_les_sourates_comme_l_application(self) -> None:
+        """Une seule ecriture partout (pilote, 25/12/2026). Un article cite la sourate et son numero, « Surah Al-Baqara (Quran 2:286) » :
+        le nom est celui que l'application donne a ce numero, recopie ici. L'espagnol et le portugais ont l'orthographe de leur langue."""
+        noms = {2: "Al-Baqara", 5: "Al-Ma'ida", 16: "An-Nahl", 18: "Al-Kahf", 54: "Al-Qamar", 62: "Al-Jumu'a", 66: "At-Tahrim",
+                73: "Al-Muzzammil", 75: "Al-Qiyama", 83: "Al-Mutaffifin", 96: "Al-'Alaq"}
+        citees = set()
+        for page in sorted((SORTIE / "en" / "articles").glob("*.html")):
+            texte = html.unescape(self.texte(f"en/articles/{page.name}")).replace("\u2060", "").replace("\u2019", "'")
+            for nom, numero in re.findall(r"Surah ([A-Z][\w'-]+) \(Quran (\d+):", texte):
+                citees.add(int(numero))
+                with self.subTest(page=page.name, sourate=int(numero)):
+                    self.assertEqual(nom, noms.get(int(numero), "a recopier de l'application"))
+        self.assertEqual(citees, set(noms))
 
     def test_aucune_page_n_annonce_le_nombre_qui_ouvre_une_classe(self) -> None:
         """L'application ouvre une classe au nombre que le directeur regle (4 au 13/12/2026) ; tarifs_publics() rend encore 3.

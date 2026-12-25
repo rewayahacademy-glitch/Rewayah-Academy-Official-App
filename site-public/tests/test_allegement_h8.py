@@ -108,6 +108,31 @@ class VeriteDesTextes(unittest.TestCase):
         for page in pages():
             self.assertIsNone(interdits.search(self.visible(page)), str(page.relative_to(sortie())))
 
+    def test_le_site_dit_qui_l_academie_choisit_pas_qui_donne_cours_en_ce_moment(self) -> None:
+        """Pilote, 25/12/2026. L'academie choisit des enseignants et des enseignantes, et le site le dit (directeur, 30/11/2026). Qui
+        donne cours en ce moment change avec les classes ouvertes : le site n'en sait rien, il ne l'annonce pas. La page « Autres
+        chemins » decrit d'autres instituts : elle n'est pas regardee."""
+        sans_voyelles = lambda t: re.sub("[\u064b-\u0652\u0670]", "", t)
+        elles = {"fr": "enseignantes", "ar": "معلمات", "en": "men and women", "es": "profesoras", "pt": "professoras"}
+        donnent = {"fr": r"donn\w+ (?:des )?cours|\benseignent\b|\baccompagnent\b", "ar": r"\b(?:و|ف)?[يت](?:درس|علم)(?:ون|ن)?\b",
+                   "en": r"\bteach\b|\bgive (?:classes|lessons)\b", "es": r"\bdan clases?\b|\benseñan\b|\bimparten\b",
+                   "pt": r"\bdão aulas?\b|\bensinam\b"}
+        une_par_classe = {"fr": "son enseignant ou son enseignante", "ar": "معلمه أو معلمته", "en": "his or her teacher",
+                          "es": "su profesor o su profesora", "pt": "o seu professor ou a sua professora"}
+        for page in pages():
+            langue = page.relative_to(sortie()).parts[0]
+            if langue not in elles or page.name == "autres-chemins.html":
+                continue
+            corps = page.read_text(encoding="utf-8").split("<main", 1)[1]
+            texte = " ".join(sans_voyelles(balises.texte("<main" + corps)).lower().split())
+            with self.subTest(page=str(page.relative_to(sortie()))):
+                # Un titre n'a pas de point : il se lit avec la phrase qui le suit (« Des enseignantes Ils enseignent… »).
+                fautives = [f for f in re.split(r"(?<=[.!?؟]) ", texte) if elles[langue] in f and re.search(donnent[langue], f)]
+                self.assertEqual(fautives, [])
+                self.assertNotIn(une_par_classe[langue], texte)
+                if page.name in ("index.html", "familles.html", "cours.html", "academie.html"):
+                    self.assertIn(elles[langue], texte)
+
     def test_aucun_delai_chiffre_promis_aux_candidats(self) -> None:
         interdits = re.compile(r"(sous|within|dans les|en moins de|less than|dentro de|em menos de|en menos de)\s*\d+\s*"
                                r"(h\b|heures?|hours?|horas?|jours?|days?|dias|días)|خلال\s*\d+\s*(ساعة|ساعات|يوم|أيام)", re.I)

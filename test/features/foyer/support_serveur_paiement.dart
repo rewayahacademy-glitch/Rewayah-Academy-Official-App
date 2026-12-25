@@ -127,6 +127,7 @@ class ProfilServeur {
     this.prenom, {
     this.du = 0,
     this.suivant = 0,
+    this.verse = 0,
     this.accesOffertJusquA,
     this.aVerifier,
   });
@@ -144,23 +145,31 @@ class ProfilServeur {
   /// Le prix du mois suivant (janvier 2027) ; zero : rien n'est propose.
   int suivant;
 
+  /// La part du mois suivant deja versee : le serveur la deduit, et le dit.
+  final int verse;
+
   /// La fin d'un acces offert (`AAAA-MM-JJ`), que le serveur dit.
   final String? accesOffertJusquA;
 
   /// Le seul montant que le serveur propose, ou zero.
-  int get propose => du > 0 ? du : suivant;
+  int get propose => aVerifier != null
+      ? 0
+      : du > 0
+      ? du
+      : suivant - verse;
 
   /// La reponse de `recharge_beneficiaires` pour ce profil.
   Map<String, Object?> json() => <String, Object?>{
     'id': id,
     'prenom': prenom,
     'cleAvatar': null,
-    'solde': montantJson(0),
+    'solde': montantJson(verse),
     'etat': 'en_classe',
     'aVerifier': ?aVerifier,
     'rang': 1,
     'tarif': montantJson(5500),
     'montantSuggere': du > 0 ? montantJson(du) : null,
+    // Pendant une verification, rien n'est propose ; le montant suggere reste.
     'montantsProposes': <Object?>[if (propose > 0) montantJson(propose)],
     'formules': <Object?>[
       if (propose > 0)
@@ -212,9 +221,9 @@ class ProfilServeur {
         <String, Object?>{
           'nbMois': 1,
           'formule': 'avance',
-          'montant': montantJson(suivant),
+          'montant': montantJson(suivant - verse),
           'dette': montantJson(0),
-          'avance': montantJson(suivant),
+          'avance': montantJson(suivant - verse),
           'moisCouverts': janvier,
           'lignes': <Object?>[
             <String, Object?>{
@@ -222,6 +231,11 @@ class ProfilServeur {
               'montant': montantJson(suivant),
               'nbMois': 1,
             },
+            if (verse > 0)
+              <String, Object?>{
+                'code': 'solde',
+                'montant': montantJson(-verse),
+              },
           ],
           'nonAppliquees': <Object?>[],
         },
@@ -271,6 +285,9 @@ class ServeurPaiement {
 
   /// L'etat de la commande, tel que le serveur l'ecrit.
   String etat = 'awaiting_confirmation';
+
+  /// L'objet `verification` de la page de resultat ; `null` : la cle manque.
+  Map<String, Object?>? verification;
 
   /// Le motif d'une commande echouee, en code.
   String? motif;
@@ -383,6 +400,7 @@ class ServeurPaiement {
           'commandeId': p!['p_commande'],
           'etat': etat,
           'motif': motif,
+          'verification': ?verification,
           'moyen': etat == 'completed' ? 'web_stripe' : null,
           'reference': 'RWY-TEST',
           'date': '2026-12-24T10:00:00+00:00',

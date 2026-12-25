@@ -12,7 +12,7 @@
 import { APP } from './gabarit.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { GUIDE, GUIDE_FR, INSTALLER_FR } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible,
+import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible, soldeVerifie,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
 import { resumeDirection } from './modeles_resume_direction.ts'
@@ -567,9 +567,17 @@ export const MODELES: Record<string, Fabrique> = {
   paiement_a_verifier: (d) => avis(d, 'Votre paiement est à vérifier', 'Votre paiement est à vérifier',
     'La somme reçue n’est pas celle qui était demandée. Ne payez pas une seconde fois : la direction vérifie ce paiement et vous prévient.',
     'Ouvrir l’application', '/tuteur/foyer/recharge'),
-  paiement_verifie: (d) => avis(d, 'La vérification de votre paiement est terminée', 'La vérification de votre paiement est terminée',
-    'La direction a vérifié votre paiement. Le solde est à jour dans l’application.',
-    'Ouvrir l’application', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => {
+    const s = soldeVerifie(d)
+    const suite = s === null ? 'Voyez dans l’application s’il reste quelque chose à payer.'
+      : s.reste === null && s.frais === null ? 'Il ne reste rien à payer pour les élèves de ce paiement.'
+      : [s.reste === null ? null : s.date === null ? `Il reste ${s.reste} à payer.`
+          : `Il reste ${s.reste} à payer, au plus tard le ${s.date}. Passé ce jour, l’accès aux cours est suspendu jusqu’au paiement.`,
+        s.frais === null ? null : `La famille doit par ailleurs ${s.frais}.`].filter((x) => x !== null).join(' ')
+    return avis(d, 'La vérification de votre paiement est terminée', 'La vérification de votre paiement est terminée',
+      `La direction a vérifié votre paiement. ${suite}`,
+      'Ouvrir l’application', '/tuteur/foyer/recharge')
+  },
   paiement_recu: (d) => {
     const m = montantLisible(d)
     return avis(d, 'Le paiement est reçu', 'Le paiement est reçu',
@@ -595,7 +603,8 @@ export const MODELES: Record<string, Fabrique> = {
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise })
     return avis(d, 'La contestation est close', 'La contestation est close',
-      d.issue === 'gagne' ? 'La banque a donné raison à l’académie\u00a0: le paiement est rétabli et l’accès revient dès que le mois est de nouveau payé.'
+      d.issue === 'gagne' && d.a_verifier === true ? 'La banque a donné raison à l’académie\u00a0: l’argent de ce paiement nous est revenu et l’accès aux cours est rétabli.'
+        : d.issue === 'gagne' ? 'La banque a donné raison à l’académie\u00a0: le paiement est rétabli et l’accès revient dès que le mois est de nouveau payé.'
         : f === null ? 'La banque vous a donné raison\u00a0: le paiement est traité comme un remboursement total. Les frais de la contestation sont ajoutés au solde du foyer.'
         : `La banque vous a donné raison\u00a0: le paiement est traité comme un remboursement total. Les frais de la contestation (${f}) sont ajoutés au solde du foyer.`,
       'Ouvrir l’application', '/tuteur/compte/paiements')

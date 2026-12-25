@@ -13,8 +13,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../coran/noms_sourates.dart';
 import '../i18n/strings.g.dart';
 import 'port_suivi_pedagogique.dart';
+import 'texte_programme.dart';
 
 /// Ou en est l'eleve d'une etape du cycle, rendu par le serveur.
 enum StatutEtape {
@@ -50,6 +52,7 @@ class EtapeDuCycle {
     required this.ordre,
     required this.nom,
     required this.statut,
+    this.code,
     this.atteinteLe,
     this.objectifs = const <String>[],
     this.dureePrevueSemaines,
@@ -59,8 +62,14 @@ class EtapeDuCycle {
   /// Son rang dans le cycle.
   final int ordre;
 
-  /// Son nom humain.
+  /// Son nom humain, en francais.
   final String nom;
+
+  /// Son code (`BASES-1`) ; nul quand il ne se sait pas.
+  final String? code;
+
+  /// Son nom dans la langue de l'application.
+  String get nomAffiche => nomEtape(code, nom);
 
   /// Franchie, en cours ou a venir.
   final StatutEtape statut;
@@ -121,9 +130,13 @@ class SourateDuChemin {
   /// L'enseignant l'a validee.
   final bool validee;
 
-  /// Son nom dans la langue de l'interface.
-  String get nomAffiche =>
-      LocaleSettings.currentLocale == AppLocale.ar ? nomArabe ?? nom : nom;
+  /// Son nom dans la langue de l'interface, le meme que partout ailleurs
+  /// ([nomDeSourate]) ; celui du serveur si son numero ne se lit pas.
+  String get nomAffiche => numero >= 1 && numero <= 114
+      ? nomDeSourate(numero)
+      : LocaleSettings.currentLocale == AppLocale.ar
+      ? nomArabe ?? nom
+      : nom;
 }
 
 /// La premiere sourate de [chemin] qui n'est pas encore validee ; nulle quand
@@ -188,7 +201,7 @@ class MaProgression {
     final List<EtapeDuCycle> cycle = <EtapeDuCycle>[
       if (suivi != null && etapes is List)
         for (final Object? e in etapes)
-          if (e is Map) ?_etapeDuCycle(e),
+          if (e is Map) ?_etapeDuCycle(e, suivi.etapeCode),
     ];
     final Object? r = ligne['reglage'];
     final ReglageEtape? reglage = suivi != null && r is Map
@@ -204,7 +217,10 @@ class MaProgression {
     );
   }
 
-  static EtapeDuCycle? _etapeDuCycle(Map<Object?, Object?> e) {
+  static EtapeDuCycle? _etapeDuCycle(
+    Map<Object?, Object?> e,
+    String? codeEnCours,
+  ) {
     final Object? ordre = e['ordre'];
     final String nom = '${e['nom'] ?? ''}'.trim();
     final StatutEtape? statut = StatutEtape.depuisSql(e['statut']);
@@ -215,6 +231,10 @@ class MaProgression {
     return EtapeDuCycle(
       ordre: ordre.toInt(),
       nom: nom,
+      // Le serveur ne donne que le code de l'etape en cours. Celui des autres ne
+      // se deduit pas de leur rang : la direction peut en echanger ou en
+      // inserer une.
+      code: statut == StatutEtape.enCours ? codeEnCours : e['code'] as String?,
       statut: statut,
       atteinteLe: DateTime.tryParse('${e['atteinte_le']}'),
       objectifs: <String>[
