@@ -6,8 +6,8 @@ tablettes » (24/12/2026), et « La liste doit être la page, et partout où il 
 
 ## D'abord : ce qui est faux aujourd'hui, et ce qui n'est pas prouvé
 
-- **Aujourd'hui, en ligne, dans Messages, des noms sont coupés** : « Sayyida M… », « Mariam-Yasmin… ». Toujours sur une
-  tablette tenue debout ; et sur tous les appareils quand leur texte est très agrandi.
+- **Aujourd'hui, en ligne, dans Messages, un nom un peu long est coupé** : « Sayyida M… », « Mariam-Yasmin… ». Sur une
+  tablette tenue debout, même au texte normal ; et sur tous les appareils quand leur texte est très agrandi.
 - **Sur un téléphone tenu couché, le clavier cache la case où l'on écrit.** Un parent ou un enseignant touche « Écrire un
   message », le clavier s'ouvre, la case se retrouve dessous. Chez la direction, elle est seulement coupée, sur un petit
   téléphone au texte agrandi.
@@ -16,8 +16,10 @@ tablettes » (24/12/2026), et « La liste doit être la page, et partout où il 
   un très grand écran, elle flotte au milieu du vide sur les autres pages aussi ; et si la souris est dans ce vide, la molette
   ne fait rien.
 - **Rien n'est prouvé en production, et personne n'a encore essayé ce lot sur une vraie tablette, un vrai téléphone ni un vrai
-  ordinateur.** Les images viennent des tests de l'application : les vraies polices, mais des personnes et des messages
-  inventés. Le clavier d'un vrai iPhone est à essayer en premier : Safari peut déplacer la page de lui-même.
+  ordinateur.** L'application a seulement été ouverte dans un vrai navigateur (Chromium, la base de Chrome), réglé comme un
+  téléphone couché puis comme un ordinateur : la case y reste au-dessus du clavier, la barre y est au bord et se tire. Safari n'a
+  pas été essayé : un vrai iPhone est à essayer en premier, car Safari peut déplacer la page de lui-même. Les images viennent
+  des tests de l'application : les vraies polices, mais des personnes et des messages inventés.
 - **Ce que l'on perd.** Là où le nom prend toute sa ligne, l'heure passe dessous et chaque conversation est un peu plus haute :
   on en voit environ huit au lieu de dix sur une petite tablette debout.
 
@@ -42,8 +44,8 @@ d'un candidat enseignant garde elle aussi sa barre à son bord.
 **Debout, au texte normal ou agrandi jusqu'à 30 %, rien n'a bougé** : les images avant et après sont identiques. À partir de la
 moitié, c'est le n° 2 : les noms sont entiers.
 
-**Couché, au texte normal, il ne change que lorsque le clavier s'ouvre** (n° 3). Quand le clavier se referme, la page reste
-comme aujourd'hui.
+**Couché, au texte normal, il ne change que lorsque le clavier s'ouvre** (n° 3). Quand le clavier se referme, la case descend
+plus bas que l'écran, comme aujourd'hui : il faut faire glisser pour la retrouver. C'est pour le lot suivant.
 
 Un téléphone et une tablette n'ont pas de barre de défilement à tirer : les n° 4 et 5 ne les concernent pas.
 
@@ -94,8 +96,9 @@ Un téléphone et une tablette n'ont pas de barre de défilement à tirer : les 
 - La barre est dans la page commune, `lib/core/widgets/page_shell.dart` : ce qui défile prend toute la largeur, les marges
   passent dedans. Une liste qui défile elle-même (`defilante: false`) confie sa barre à la page si elle en a la largeur.
 - Le clavier, dans la même page commune : quand il prend de la hauteur, le champ où l'on écrit se montre jusqu'à ce que la page
-  soit posée (`_montrerLeChamp`, 400 ms au plus). Flutter ne le montre qu'une fois, avant que la page couchée ait fini de
-  changer de forme.
+  soit posée (`_montrerLeChamp` : 400 ms, et quatre images au moins pour un appareil lent ; le doigt qui fait défiler
+  l'arrête), et une liste laissée au-delà de sa fin y revient d'un coup. Flutter ne le montre qu'une fois, avant que la page
+  couchée ait fini de changer de forme.
 - Le nom sur deux lignes est dans la ligne commune, `lib/core/widgets/ligne_conversation.dart` : à partir du seuil du texte
   agrandi (`SeuilsTexteAgrandi`, 150 %), et dans une liste plus étroite que voulu à côté de la conversation
   (`EspaceTravailAdaptatif.listeResserree` : fenêtres de 728 à 927 points, hors téléphone couché).
