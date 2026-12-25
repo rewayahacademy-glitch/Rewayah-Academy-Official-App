@@ -708,6 +708,22 @@ void main() {
           );
         });
 
+        testWidgets('6 un autre montant est arrive, $nom', (
+          WidgetTester tester,
+        ) async {
+          final ServeurPaiement serveur = _serveur(formulaire: true)
+            ..etat = 'failed'
+            ..motif = 'montant_incoherent';
+          await _famille(
+            tester,
+            '6_a_verifier_${l}_$nom',
+            taille: taille,
+            serveur: serveur,
+            depart: paiementMariam,
+            gestes: () => payer(tester),
+          );
+        });
+
         testWidgets('6 chargement, $nom', (WidgetTester tester) async {
           final ServeurPaiement serveur = _serveur(formulaire: true)
             ..attenteSuivi = Completer<void>();

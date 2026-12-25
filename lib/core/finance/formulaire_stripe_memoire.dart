@@ -12,6 +12,7 @@ class FormulaireStripe extends StatelessWidget {
   const FormulaireStripe({
     required this.formulaire,
     required this.onTermine,
+    required this.onIncertain,
     required this.onEchec,
     required this.onRevenir,
     required this.titre,
@@ -33,6 +34,10 @@ class FormulaireStripe extends StatelessWidget {
 
   /// Le paiement est passe dans le formulaire : la page relit l'etat.
   final VoidCallback onTermine;
+
+  /// La demande de paiement est partie, sa reponse manque : la page relit
+  /// l'etat, sans rien affirmer.
+  final VoidCallback onIncertain;
 
   /// Le formulaire n'a pas pu se monter.
   final VoidCallback onEchec;

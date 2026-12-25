@@ -312,7 +312,7 @@ void main() {
         taille: const Size(390, 1700),
         langue: AppLocale.ar,
       );
-      expect(_texte('تسعيرك الخاص'), findsOneWidget);
+      expect(_texte('سعرك الخاص'), findsOneWidget);
       expect(_texte('الوصول مجاني لك'), findsOneWidget);
       expect(_texte('قبل بدء الحصص، يمكن دفع شهر واحد فقط.'), findsOneWidget);
       expect(_texte('لا يمكن الدفع حاليًا'), findsOneWidget);

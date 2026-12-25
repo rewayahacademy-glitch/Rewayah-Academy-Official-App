@@ -340,6 +340,14 @@ void main() {
     expect(s.moyen, isNull);
   });
 
+  test('Stripe a encaisse un autre montant : a verifier, jamais un echec', () {
+    final SuiviPaiement s = suiviPaiementJson(
+      jsonDecode(_echec.replaceFirst('paiement_refuse', 'montant_incoherent')),
+    );
+    expect(s.etat, EtatPaiement.aVerifier);
+    expect(s.motif, t.adulte.recharge.source.motifs.montantIncoherent);
+  });
+
   test('chaque etat de la base se lit, un etat inconnu est refuse', () {
     for (final (String sql, EtatPaiement etat) in <(String, EtatPaiement)>[
       ('preparing', EtatPaiement.preparation),

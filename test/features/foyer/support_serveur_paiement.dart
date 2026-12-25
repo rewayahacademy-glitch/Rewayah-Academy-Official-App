@@ -266,6 +266,9 @@ class ServeurPaiement {
   /// L'etat de la commande, tel que le serveur l'ecrit.
   String etat = 'awaiting_confirmation';
 
+  /// Le motif d'une commande echouee, en code.
+  String? motif;
+
   /// Non nul : la lecture des profils attend.
   Completer<void>? attente;
 
@@ -370,7 +373,7 @@ class ServeurPaiement {
         return <String, Object?>{
           'commandeId': p!['p_commande'],
           'etat': etat,
-          'motif': null,
+          'motif': motif,
           'moyen': etat == 'completed' ? 'web_stripe' : null,
           'reference': 'RWY-TEST',
           'date': '2026-12-24T10:00:00+00:00',

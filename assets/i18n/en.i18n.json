@@ -14095,7 +14095,7 @@
       "montantChangeTitre": "The amount has changed",
       "montantChangePhrase": "An invoice or a month changed since you checked. Nothing was paid. Check again before paying.",
       "montantChangeAction": "Check again",
-      "montantChangeAJour": "Here is the current amount. Nothing was paid.",
+      "montantChangeAJour": "Here is the current amount.",
       "refusTitre": "This amount cannot be paid right now.",
       "refusPhrase": "Nothing was paid. If this continues, write to the management: they will look into it.",
       "refusSessionTitre": "Your session has expired.",
@@ -14264,6 +14264,8 @@
         "echecMotif": "Reason",
         "reessayer": "Try again",
         "changerMoyen": "Change payment method",
+        "aVerifierTitre": "Your payment is being checked",
+        "aVerifierPhrase": "Do not pay a second time: the management is checking this payment.",
         "annuleTitre": "Payment cancelled",
         "annulePhrase": "The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.",
         "perimeTitre": "This payment did not go through",
@@ -14273,15 +14275,13 @@
         "horsLigne": "The status shown may have changed since: reload as soon as reading is possible again.",
         "videTitre": "No payment to follow",
         "videPhrase": "This address does not designate any order. Go back to the household payments to find your top-ups.",
-        "indisponibleTitre": "Payment tracking not available yet",
-        "indisponiblePhrase": "Payment status is not yet available in the app. No payment was made here.",
         "lectureEchecTitre": "The payment status could not be loaded.",
         "lectureEchecPhrase": "The payment is not cancelled for that. Do not pay a second time: try loading again."
       },
       "source": {
         "motifs": {
           "paiementRefuse": "The payment was refused by the bank or the card. Nothing was charged.",
-          "montantIncoherent": "The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.",
+          "montantIncoherent": "The amount received does not match the amount requested.",
           "sessionExpiree": "The payment page expired before payment. Nothing was charged."
         }
       }

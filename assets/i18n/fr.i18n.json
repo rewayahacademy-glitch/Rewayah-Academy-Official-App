@@ -14083,7 +14083,7 @@
       "montantChangeTitre": "Le montant a changé",
       "montantChangePhrase": "Une facture ou un mois a changé depuis votre vérification. Rien n'a été payé. Vérifiez à nouveau avant de payer.",
       "montantChangeAction": "Vérifier à nouveau",
-      "montantChangeAJour": "Voici le montant à jour. Rien n'a été payé.",
+      "montantChangeAJour": "Voici le montant à jour.",
       "refusTitre": "Ce montant ne peut pas être payé pour l'instant.",
       "refusPhrase": "Rien n'a été payé. Si cela continue, écrivez à la direction\u00a0: elle regardera ce qui bloque.",
       "refusSessionTitre": "Votre session a expiré.",
@@ -14252,6 +14252,8 @@
         "echecMotif": "Motif",
         "reessayer": "Réessayer",
         "changerMoyen": "Changer de moyen de paiement",
+        "aVerifierTitre": "Votre paiement est à vérifier",
+        "aVerifierPhrase": "Ne payez pas une seconde fois\u00a0: la direction vérifie ce paiement.",
         "annuleTitre": "Paiement annulé",
         "annulePhrase": "Le paiement a été annulé avant sa confirmation. Rien n'a été payé. Vous pouvez recommencer avec la même sélection.",
         "perimeTitre": "Ce paiement n'a pas abouti",
@@ -14261,15 +14263,13 @@
         "horsLigne": "L'état affiché peut avoir changé depuis\u00a0: actualisez dès que la lecture est de nouveau possible.",
         "videTitre": "Aucun paiement à suivre",
         "videPhrase": "Cette adresse ne désigne aucune commande. Revenez aux paiements du foyer pour retrouver vos recharges.",
-        "indisponibleTitre": "Suivi du paiement pas encore disponible",
-        "indisponiblePhrase": "L'état des paiements n'est pas encore disponible dans l'application. Aucun paiement n'a été effectué ici.",
         "lectureEchecTitre": "L'état du paiement n'a pas pu être lu.",
         "lectureEchecPhrase": "Le paiement n'est pas annulé pour autant. Ne payez pas une seconde fois\u00a0: réessayez la lecture."
       },
       "source": {
         "motifs": {
           "paiementRefuse": "Le paiement a été refusé par la banque ou la carte. Rien n'a été prélevé.",
-          "montantIncoherent": "Le montant reçu ne correspond pas au montant demandé. Rien n'a été enregistré\u00a0: la direction vérifie avec le prestataire.",
+          "montantIncoherent": "Le montant reçu ne correspond pas au montant demandé.",
           "sessionExpiree": "La page de paiement a expiré avant le paiement. Rien n'a été prélevé."
         }
       }

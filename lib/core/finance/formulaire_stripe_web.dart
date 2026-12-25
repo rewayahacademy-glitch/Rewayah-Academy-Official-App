@@ -94,6 +94,7 @@ class FormulaireStripe extends StatefulWidget {
   const FormulaireStripe({
     required this.formulaire,
     required this.onTermine,
+    required this.onIncertain,
     required this.onEchec,
     required this.onRevenir,
     required this.titre,
@@ -115,6 +116,10 @@ class FormulaireStripe extends StatefulWidget {
 
   /// Le paiement est passe dans le formulaire : la page relit l'etat.
   final VoidCallback onTermine;
+
+  /// La demande de paiement est partie, sa reponse manque : la page relit
+  /// l'etat, sans rien affirmer.
+  final VoidCallback onIncertain;
 
   /// Le formulaire n'a pas pu se monter.
   final VoidCallback onEchec;
@@ -624,42 +629,66 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     payer
       ..['textContent'] = widget.libelleEnCours.toJS
       ..callMethod<JSAny?>('setAttribute'.toJS, 'aria-busy'.toJS, 'true'.toJS);
-    try {
-      options['redirect'] ??= 'if_required'.toJS;
-      if (options['email'].isUndefinedOrNull) options.delete('email'.toJS);
-      final JSObject actions = await (_actions ??= _chargerActions(checkout));
-      if (_ferme) return;
-      // Stripe.js refuse de confirmer tant que le total n'a pas ete lu : il
-      // l'est a l'ouverture, et relu ici (une session peut avoir change).
-      _totalDe(actions.callMethod<JSObject>('getSession'.toJS));
-      final JSObject resultat = await actions
-          .callMethod<JSPromise<JSObject>>('confirm'.toJS, options)
-          .toDart;
-      if (_ferme) return;
-      if ((resultat['type'] as JSString?)?.toDart == 'success') {
-        _fermerPage();
-        widget.onTermine();
-        return;
-      }
-      final String? message =
-          ((resultat['error'] as JSObject?)?['message'] as JSString?)?.toDart;
-      _montrerRefus(erreur, message);
-    } on Object catch (e) {
-      // Une erreur LEVEE n'est pas un refus de la carte : c'est le formulaire
-      // qui n'a pas pu envoyer le paiement. On le dit tel quel (jamais
-      // « verifiez votre carte ») et le serveur en garde la trace.
-      if (!_ferme) {
-        _signaler('confirmation', e);
-        _montrerRefus(erreur, widget.libelleEnvoiImpossible);
-      }
-    } finally {
-      _enCours = false;
-      if (!_ferme) {
+    late JSObject actions;
+    final ({IssueConfirmation issue, String? message, Object? erreur}) r =
+        await confirmerPaiement(
+          preparer: () async {
+            options['redirect'] ??= 'if_required'.toJS;
+            if (options['email'].isUndefinedOrNull) {
+              options.delete('email'.toJS);
+            }
+            actions = await (_actions ??= _chargerActions(checkout));
+            if (_ferme) throw StateError('page fermee');
+            // Stripe.js refuse de confirmer tant que le total n'a pas ete lu :
+            // il l'est a l'ouverture, et relu ici (une session peut avoir
+            // change).
+            _totalDe(actions.callMethod<JSObject>('getSession'.toJS));
+          },
+          confirmer: () => actions
+              .callMethod<JSPromise<JSObject>>('confirm'.toJS, options)
+              .toDart
+              .then(
+                (JSObject resultat) => (
+                  type: (resultat['type'] as JSString?)?.toDart,
+                  message:
+                      ((resultat['error'] as JSObject?)?['message']
+                              as JSString?)
+                          ?.toDart,
+                ),
+              ),
+        );
+    _enCours = false;
+    if (_ferme) return;
+    // Le serveur garde la trace d'une erreur LEVEE ; la famille lit seulement
+    // ce qui est su.
+    if (r.erreur case final Object e) _signaler('confirmation', e);
+    switch (r.issue) {
+      case IssueConfirmation.paye:
+        _quitterVers(widget.onTermine);
+      case IssueConfirmation.incertain:
+        _quitterVers(widget.onIncertain);
+      case IssueConfirmation.refuse || IssueConfirmation.nonEnvoye:
         payer
           ..['textContent'] = widget.libellePayer.toJS
           ..callMethod<JSAny?>('removeAttribute'.toJS, 'aria-busy'.toJS);
-      }
+        _montrerRefus(
+          erreur,
+          r.issue == IssueConfirmation.refuse
+              ? r.message
+              : widget.libelleEnvoiImpossible,
+        );
     }
+  }
+
+  /// Le paiement est parti : quoi qu'il arrive en fermant le formulaire, la page
+  /// de resultat s'ouvre et lit l'etat.
+  void _quitterVers(VoidCallback suite) {
+    try {
+      _fermerPage();
+    } on Object catch (e) {
+      _signaler('fermeture', e);
+    }
+    suite();
   }
 
   /// Les actions de la session ; leve une erreur quand Stripe ne rend pas la

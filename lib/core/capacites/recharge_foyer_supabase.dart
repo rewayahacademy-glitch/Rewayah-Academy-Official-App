@@ -576,7 +576,11 @@ SuiviPaiement suiviPaiementJson(Object? brut) {
   final Object? date = j['date'];
   return SuiviPaiement(
     commandeId: texteJson(j, 'commandeId'),
-    etat: _etat(j['etat']),
+    // Echouee parce que Stripe a encaisse un autre montant : ce n'est pas un
+    // paiement refuse.
+    etat: j['etat'] == 'failed' && j['motif'] == 'montant_incoherent'
+        ? EtatPaiement.aVerifier
+        : _etat(j['etat']),
     total: montantJson(j['total'], 'total'),
     reference: texteNullableJson(j, 'reference'),
     date: date == null ? null : instantJson(date, 'date'),

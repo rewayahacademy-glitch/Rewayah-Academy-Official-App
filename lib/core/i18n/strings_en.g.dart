@@ -12431,7 +12431,7 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get montantChangeTitre => 'The amount has changed';
 	@override String get montantChangePhrase => 'An invoice or a month changed since you checked. Nothing was paid. Check again before paying.';
 	@override String get montantChangeAction => 'Check again';
-	@override String get montantChangeAJour => 'Here is the current amount. Nothing was paid.';
+	@override String get montantChangeAJour => 'Here is the current amount.';
 	@override String get refusTitre => 'This amount cannot be paid right now.';
 	@override String get refusPhrase => 'Nothing was paid. If this continues, write to the management: they will look into it.';
 	@override String get refusSessionTitre => 'Your session has expired.';
@@ -27463,6 +27463,8 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get echecMotif => 'Reason';
 	@override String get reessayer => 'Try again';
 	@override String get changerMoyen => 'Change payment method';
+	@override String get aVerifierTitre => 'Your payment is being checked';
+	@override String get aVerifierPhrase => 'Do not pay a second time: the management is checking this payment.';
 	@override String get annuleTitre => 'Payment cancelled';
 	@override String get annulePhrase => 'The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.';
 	@override String get perimeTitre => 'This payment did not go through';
@@ -27472,8 +27474,6 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get horsLigne => 'The status shown may have changed since: reload as soon as reading is possible again.';
 	@override String get videTitre => 'No payment to follow';
 	@override String get videPhrase => 'This address does not designate any order. Go back to the household payments to find your top-ups.';
-	@override String get indisponibleTitre => 'Payment tracking not available yet';
-	@override String get indisponiblePhrase => 'Payment status is not yet available in the app. No payment was made here.';
 	@override String get lectureEchecTitre => 'The payment status could not be loaded.';
 	@override String get lectureEchecPhrase => 'The payment is not cancelled for that. Do not pay a second time: try loading again.';
 }
@@ -37001,7 +37001,7 @@ class _Traductions$adulte$recharge$source$motifs$en extends Traductions$adulte$r
 
 	// Translations
 	@override String get paiementRefuse => 'The payment was refused by the bank or the card. Nothing was charged.';
-	@override String get montantIncoherent => 'The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.';
+	@override String get montantIncoherent => 'The amount received does not match the amount requested.';
 	@override String get sessionExpiree => 'The payment page expired before payment. Nothing was charged.';
 }
 

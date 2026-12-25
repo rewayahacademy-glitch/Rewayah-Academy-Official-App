@@ -9,6 +9,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
@@ -16,8 +17,10 @@ import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../router/support_routeur.dart' show stabiliser;
 import '../../support/demo/finance_demo.dart';
@@ -319,12 +322,108 @@ void main() {
     await _toutAttendre(tester);
     expect(serveur.suivis, 1 + AppDelais.confirmationPaiement.length);
     expect(find.text(r.lectureEchecTitre), findsOneWidget);
-    expect(find.text(r.indisponiblePhrase), findsNothing);
+    expect(find.byType(EtatSysteme), findsOneWidget);
     expect(find.text(r.perimePhrase), findsNothing);
 
     serveur.chezStripe = 'payee';
     await toucher(tester, find.text(t.commun.etats.actions.reessayer));
     expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('Stripe a encaisse un autre montant : « ne payez pas une seconde '
+      'fois », la direction verifie, aucun bouton ne repaie', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur
+      ..etat = 'failed'
+      ..motif = 'montant_incoherent';
+    await _payerDansLeFormulaire(tester);
+    expect(_etat(EtatPaiement.aVerifier), findsOneWidget);
+    expect(find.text(r.aVerifierTitre), findsOneWidget);
+    expect(find.text(r.aVerifierPhrase), findsOneWidget);
+    expect(
+      find.text(t.adulte.recharge.source.motifs.montantIncoherent),
+      findsOneWidget,
+    );
+    expect(find.text(r.echecPhrase), findsNothing);
+    for (final Key geste in <Key>[
+      ResultatRechargePage.reessayerKey,
+      ResultatRechargePage.changerMoyenKey,
+      ResultatRechargePage.recommencerKey,
+    ]) {
+      expect(find.byKey(geste), findsNothing);
+    }
+    expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
+    _aucuneReprise();
+  });
+
+  testWidgets('page rechargee, la lecture n existe pas sur ce serveur : une '
+      'lecture manquee, jamais « aucun paiement »', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    final String resultat = app.lieu.toString();
+    await toucher(tester, find.byKey(ResultatRechargePage.sansPayerKey));
+    serveur.panneSuivi = const PostgrestException(
+      message: 'fonction absente',
+      code: 'PGRST202',
+    );
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+    expect(find.text(r.lectureEchecPhrase), findsOneWidget);
+  });
+
+  testWidgets(
+    'la reponse de Stripe manque : la page relit sans affirmer que le '
+    'paiement est parti, ni que rien n est paye',
+    (WidgetTester tester) async {
+      final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+        tester,
+      );
+      tester
+          .widget<FormulaireStripe>(find.byType(FormulaireStripe))
+          .onIncertain();
+      await stabiliser(tester);
+      expect(find.byType(FormulaireStripe), findsNothing);
+      expect(find.text(r.attenteBandeauTitre), findsOneWidget);
+      expect(find.text(r.attenteBandeauPhrase), findsOneWidget);
+      expect(find.text(r.envoyePhrase), findsNothing);
+      _aucuneReprise();
+
+      // Rien n'est arrive chez Stripe : la reprise se propose, une fois le guet
+      // fini.
+      await _toutAttendre(tester);
+      expect(_reprendre, findsOneWidget);
+
+      serveur.crediter();
+      await toucher(tester, _actualiser);
+      expect(_etat(EtatPaiement.termine), findsOneWidget);
+    },
+  );
+
+  testWidgets('la page quittee pendant le guet ne laisse aucune minuterie', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    await _payerDansLeFormulaire(tester);
+    app.routeur.go(Routes.tuteurFoyer);
+    await stabiliser(tester);
+    expect(find.byType(ResultatRechargePage), findsNothing);
+    final int lues = serveur.suivis;
+    await _attendre(
+      tester,
+      AppDelais.guetConfirmationMax + const Duration(seconds: 1),
+    );
+    expect(serveur.suivis, lues);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('aucune lecture ne repond : le guet entier s arrete a sa borne, '
