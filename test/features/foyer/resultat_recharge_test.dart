@@ -674,16 +674,21 @@ void main() {
         situation: SituationPaiement(
           aJour: false,
           reste: DonneesFinanceDemo.usd(55),
-          avant: DateTime(2027, 1, 10),
         ),
       );
     await _monter(tester, depart: c1, port: port);
     expect(find.text(r.contesteTitre), findsOneWidget);
-    expect(find.textContaining(r.contestePhrase), findsOneWidget);
+    // Le serveur ne donne pas de date pendant une contestation, et ne dit rien
+    // de l'acces : la page non plus.
     expect(
-      find.textContaining('au plus tard le 10 janvier 2027'),
+      find.text(
+        '${r.contestePhrase} '
+        '${t.adulte.recharge.situation.reste(reste: formaterMontant(DonneesFinanceDemo.usd(55)))}',
+      ),
       findsOneWidget,
     );
+    expect(find.textContaining('au plus tard'), findsNothing);
+    expect(find.textContaining('suspendu'), findsNothing);
     expect(find.text(r.verifieTitre), findsNothing);
     expect(find.text(r.aVerifierPhrase), findsNothing);
     expect(find.byKey(ResultatRechargePage.payerKey), findsOneWidget);

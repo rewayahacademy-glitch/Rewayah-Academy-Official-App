@@ -407,13 +407,13 @@ void main() {
       'reste_a_payer_mineur': 5500,
       'reste_a_payer_devise': 'USD',
       'frais_mineur': 1500,
-      'date_limite': '2027-01-10',
+      'date_limite': null,
     });
     expect(conteste.etat, EtatPaiement.verifie);
     expect(conteste.verification!.issue, 'contestation');
     expect(conteste.verification!.situation.reste, const Montant(5500, 'USD'));
     expect(conteste.verification!.situation.frais, const Montant(1500, 'USD'));
-    expect(conteste.verification!.situation.avant, DateTime(2027, 1, 10));
+    expect(conteste.verification!.situation.avant, isNull);
     // a_jour absent : rien n'est affirme.
     final SituationPaiement muette = lire(const <String, dynamic>{
       'issue': 'compte',

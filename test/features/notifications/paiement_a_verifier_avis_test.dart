@@ -48,7 +48,6 @@ void main() {
     final Set<String> dites = <String>{};
     for (final String sujet in <String>[
       'paiement_a_verifier',
-      'paiement_rendu_et_compte',
       'paiement_rendu_peut_etre_compte',
       'paiement_peut_etre_compte_deux_fois',
       'contestation_sans_reponse',
@@ -65,7 +64,7 @@ void main() {
       expect(comptable, isNot(contains('dossier')), reason: sujet);
       dites.addAll(<String>[direction, comptable]);
     }
-    expect(dites, hasLength(10));
+    expect(dites, hasLength(8));
     expect(
       _titre('application_souci', const <String, dynamic>{
         'portee': 'direction',

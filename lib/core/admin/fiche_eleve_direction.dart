@@ -461,7 +461,6 @@ class PaiementAVerifierFiche {
     this.rendu,
     this.compte,
     this.reste,
-    this.enDouble,
     this.doublePossible,
     this.rouvertLe,
     this.contestation,
@@ -513,7 +512,6 @@ class PaiementAVerifierFiche {
       rendu: montant('rendu_mineur', deviseRecue),
       compte: montant('compte_mineur', devise),
       reste: montant('reste_mineur', deviseRecue),
-      enDouble: positif('double_mineur', deviseRecue),
       doublePossible: positif('double_possible_mineur', deviseRecue),
       rouvertLe: _instant(json['rouvert_le']),
       contestation: ContestationFiche.depuisJson(json['contestation']),
@@ -550,14 +548,11 @@ class PaiementAVerifierFiche {
   /// Ce qui est deja rendu.
   final Montant? rendu;
 
-  /// Ce qui est deja compte sur un solde.
+  /// Ce qui est encore sur le solde pour ce paiement : une somme rendue en sort.
   final Montant? compte;
 
   /// Ce qui reste, dit par le serveur ; `null` : inconnu, jamais zero.
   final Montant? reste;
-
-  /// Compte sur un solde et rendu aussi : la part a reprendre, ou `null`.
-  final Montant? enDouble;
 
   /// Une somme saisie pour la famille sans la reference de ce paiement,
   /// peut-etre le meme argent, ou `null`.
@@ -638,8 +633,7 @@ class PaiementAVerifierFiche {
         };
 
   /// Vrai quand la direction a quelque chose a clore.
-  bool get aClore =>
-      !conteste && (ouvert || enDouble != null || doublePossible != null);
+  bool get aClore => !conteste && (ouvert || doublePossible != null);
 }
 
 /// Pourquoi le serveur refuse de clore un paiement a verifier.

@@ -70,6 +70,11 @@ List<String> phrasesPaiementAVerifier(PaiementAVerifierFiche p) {
           reference: reference,
           le: dateLongue(closLe),
         ),
+        // Compte puis rendu : la date de cloture est celle du compte, pas celle
+        // du remboursement.
+        'rendu' when p.closComment == 'compte' => v.renduSansDate(
+          reference: reference,
+        ),
         'rendu' => v.rendu(reference: reference, le: dateLongue(closLe)),
         'compte' when par != null => v.compte(
           reference: reference,
@@ -92,13 +97,17 @@ List<String> phrasesPaiementAVerifier(PaiementAVerifierFiche p) {
           motif: isolerSens(p.closMotif ?? ''),
         ),
       },
+      if (p.issueLue == 'compte' &&
+          rendu != null &&
+          rendu.mineur > 0 &&
+          compte != null)
+        v.compteRendu(rendu: _m(rendu), compte: _m(compte)),
       ..._apresMotif(p, traite: traite),
       ..._situation(p.situation),
     ],
     if (p.essai) v.essai,
     ?_contestation(p.contestation),
     if (p.ouvert) ?_sansCompter(p),
-    if (p.enDouble case final Montant m) v.double(montant: _m(m)),
     if (p.doublePossible case final Montant m)
       switch (p.issueLue) {
         null when p.ouvert => v.doubleOuvert(montant: _m(m)),

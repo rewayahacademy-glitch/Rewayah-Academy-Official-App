@@ -42,7 +42,6 @@ const Map<String, dynamic> _ouvert = <String, dynamic>{
   'rendu_mineur': 0,
   'compte_mineur': 0,
   'reste_mineur': 4000,
-  'double_mineur': 0,
   'double_possible_mineur': 0,
   'rouvert_le': null,
   'contestation': null,
@@ -247,16 +246,23 @@ void main() {
       );
     });
 
-    test('clore : ouvert, ou de l argent compte et rendu a la fois', () {
+    test('clore : ouvert, ou peut-etre le meme argent', () {
       const Map<String, dynamic> clos = <String, dynamic>{
         'clos_le': '2026-12-25T10:00:00Z',
         'clos_comment': 'rendu',
       };
       expect(_p().aClore, isTrue);
       expect(_p(clos).aClore, isFalse);
+      // Compte puis rendu : la somme sort seule du solde, rien a clore.
       expect(
-        _p(const <String, dynamic>{...clos, 'double_mineur': 100}).aClore,
-        isTrue,
+        _p(const <String, dynamic>{
+          ...clos,
+          'clos_comment': 'compte',
+          'issue': 'compte',
+          'rendu_mineur': 1500,
+          'compte_mineur': 2500,
+        }).aClore,
+        isFalse,
       );
       expect(
         _p(const <String, dynamic>{...clos, 'double_possible_mineur': 100})
@@ -312,6 +318,88 @@ void main() {
       expect(
         _phrases(<String, dynamic>{...clos, 'clos_comment': 'compte'}),
         contains('compté sur le solde par'),
+      );
+    });
+
+    test('compte puis rendu : ce qui est rendu et ce qui reste au solde ; '
+        'rendu en entier, sans la date du compte', () {
+      const Map<String, dynamic> clos = <String, dynamic>{
+        'clos_le': '2026-12-25T10:00:00Z',
+        'clos_comment': 'compte',
+        'clos_par': 'Salma Idrissi',
+        'compte_mineur': 4000,
+        'reste_mineur': 0,
+        'issue': 'compte',
+      };
+      expect(_phrases(clos), isNot(contains('Encore sur le solde')));
+      final String partie = _phrases(<String, dynamic>{
+        ...clos,
+        'rendu_mineur': 1500,
+        'compte_mineur': 2500,
+      });
+      expect(
+        partie,
+        allOf(
+          contains('compté sur le solde par'),
+          matches(
+            RegExp(r'Rendu\s:[^.]*15[^.]*\. Encore sur le solde\s:[^.]*25'),
+          ),
+          isNot(contains('en entier')),
+        ),
+      );
+      final String entier = _phrases(<String, dynamic>{
+        ...clos,
+        'rendu_mineur': 4000,
+        'compte_mineur': 0,
+        'issue': 'rendu',
+      });
+      expect(
+        entier,
+        allOf(
+          contains(v.renduSansDate(reference: 'RWY-TEST-7')),
+          isNot(contains('compté sur le solde')),
+          isNot(contains('25 décembre')),
+        ),
+      );
+    });
+
+    test('une question de la banque devient une contestation, puis une perte : '
+        'rien ne reste de l ancien etat', () {
+      PaiementAVerifierFiche lire(String statut, String? closLe) =>
+          _p(<String, dynamic>{
+            'contestation': <String, dynamic>{
+              'statut': statut,
+              'montant_mineur': 4000,
+              'devise': 'USD',
+              'ouvert_le': '2026-12-24T10:00:00Z',
+              'clos_le': closLe,
+            },
+          });
+      final PaiementAVerifierFiche enquete = lire('enquete', null);
+      expect(enquete.conteste, isFalse);
+      expect(enquete.enVerification, isTrue);
+      expect(enquete.aClore, isTrue);
+      final PaiementAVerifierFiche ouvert = lire('ouvert', null);
+      expect(ouvert.commandeId, enquete.commandeId);
+      expect(ouvert.enVerification, isFalse);
+      expect(ouvert.aClore, isFalse);
+      expect(
+        phrasesPaiementAVerifier(ouvert).join(' '),
+        allOf(
+          contains('La famille conteste'),
+          isNot(contains('pose une question')),
+        ),
+      );
+      final String perdu = phrasesPaiementAVerifier(
+        lire('perdu', '2026-12-25T10:00:00Z'),
+      ).join(' ');
+      expect(
+        perdu,
+        allOf(
+          contains('Contestation perdue'),
+          isNot(contains('La famille conteste')),
+          isNot(contains('pose une question')),
+        ),
       );
     });
 
@@ -569,10 +657,6 @@ void main() {
         'rendu',
       );
       expect(
-        _phrases(const <String, dynamic>{'double_mineur': 4000}),
-        contains(v.double(montant: r'X').split('X').last),
-      );
-      expect(
         _phrases(const <String, dynamic>{'double_possible_mineur': 4000}),
         contains('même argent'),
       );
@@ -726,6 +810,33 @@ void main() {
         findsNothing,
       );
       expect(find.text(v.compterConteste), findsOneWidget);
+      expect(find.byKey(PaiementsAVerifierFiche.cleClore('c1')), findsNothing);
+    });
+
+    testWidgets('une question devenue contestation : le dossier relu ne garde '
+        'ni l ancienne phrase ni « Clore »', (WidgetTester tester) async {
+      Map<String, dynamic> cas(String statut) => <String, dynamic>{
+        ..._ouvert,
+        'contestation': <String, dynamic>{
+          'statut': statut,
+          'montant_mineur': 4000,
+          'devise': 'USD',
+          'ouvert_le': '2026-12-24T10:00:00Z',
+        },
+      };
+      final _Port port = _Port(<Map<String, dynamic>>[cas('enquete')]);
+      await _monter(tester, port);
+      expect(find.textContaining('pose une question'), findsOneWidget);
+      await _toucher(
+        tester,
+        find.byKey(PaiementsAVerifierFiche.cleClore('c1')),
+      );
+      port.liste![0] = cas('ouvert');
+      await tester.enterText(_motif, 'Vu avec la famille');
+      await tester.pumpAndSettle();
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(find.textContaining('pose une question'), findsNothing);
+      expect(find.textContaining('La famille conteste'), findsOneWidget);
       expect(find.byKey(PaiementsAVerifierFiche.cleClore('c1')), findsNothing);
     });
 

@@ -35399,8 +35399,6 @@ class _Traductions$alertesServeur$notifications$souciVerification$ar extends Tra
 	// Translations
 	@override String get aVerifier => 'وصلت دفعة بمبلغ غير المطلوب. تحققوا منها في الملف.';
 	@override String get aVerifierComptable => 'وصلت دفعة بمبلغ غير المطلوب. الإدارة تتحقق منها.';
-	@override String get renduEtCompte => 'دفعة حُسبت في الرصيد ثم رُدّت. تحققوا منها في الملف.';
-	@override String get renduEtCompteComptable => 'دفعة حُسبت في الرصيد ثم رُدّت. الإدارة تتحقق منها.';
 	@override String get renduPeutEtreCompte => 'رُدّت دفعة، وسُجّل المبلغ نفسه لهذه الأسرة. تحققوا من ذلك في الملف.';
 	@override String get renduPeutEtreCompteComptable => 'رُدّت دفعة، وسُجّل المبلغ نفسه لهذه الأسرة. الإدارة تتحقق من ذلك.';
 	@override String get deuxFois => 'ربما حُسب المال نفسه مرتين لإحدى الأسر. تحققوا من ذلك في الملف.';
@@ -37473,8 +37471,10 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$ar extends Traductions$ad
 	@override String traite({required Object rendu, required Object compte, required Object reste}) => 'رُدّ منها ⁨${rendu}⁩، وأُضيف إلى الرصيد ⁨${compte}⁩، وبقي ⁨${reste}⁩.';
 	@override String traiteSansReste({required Object rendu, required Object compte}) => 'رُدّ منها ⁨${rendu}⁩، وأُضيف إلى الرصيد ⁨${compte}⁩، والباقي غير معروف.';
 	@override String rendu({required Object reference, required Object le}) => 'رُدّت الدفعة ⁨${reference}⁩ كاملة في ⁨${le}⁩.';
+	@override String renduSansDate({required Object reference}) => 'رُدّت الدفعة ⁨${reference}⁩ كاملة.';
 	@override String compte({required Object reference, required Object le, required Object par}) => 'أُضيفت الدفعة ⁨${reference}⁩ إلى الرصيد في ⁨${le}⁩، بواسطة ⁨${par}⁩.';
 	@override String compteSansNom({required Object reference, required Object le}) => 'أُضيفت الدفعة ⁨${reference}⁩ إلى الرصيد في ⁨${le}⁩.';
+	@override String compteRendu({required Object rendu, required Object compte}) => 'رُدّ منها ⁨${rendu}⁩، وما زال في الرصيد ⁨${compte}⁩.';
 	@override String motif({required Object reference, required Object le, required Object par, required Object motif}) => 'أُغلق ملف الدفعة ⁨${reference}⁩ في ⁨${le}⁩، بواسطة ⁨${par}⁩: ⁨${motif}⁩';
 	@override String motifSansNom({required Object reference, required Object le, required Object motif}) => 'أُغلق ملف الدفعة ⁨${reference}⁩ في ⁨${le}⁩: ⁨${motif}⁩';
 	@override String motifReste({required Object reste}) => 'الباقي من هذه الدفعة، وهو ⁨${reste}⁩، لم يُرد ولم يُضف إلى أي رصيد.';
@@ -37499,7 +37499,6 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$ar extends Traductions$ad
 	@override String get saisieLibre => 'لهذه الأسرة دفعة بحاجة إلى التحقق. إن كان المال نفسه فاكتبوا مرجعها.';
 	@override String get sansGarantieEnfant => 'لم يُلحَق هذا الطفل بأي فصل بعد، ولن يصلكم تنبيه عند اقتراب موعد انتهاء طلبه.';
 	@override String get sansGarantieEleve => 'لم يُلحَق هذا الطالب بأي فصل بعد، ولن يصلكم تنبيه عند اقتراب موعد انتهاء طلبه.';
-	@override String double({required Object montant}) => 'أُضيف ⁨${montant}⁩ إلى الرصيد ثم رُدّ أيضا. صححوا الرصيد، ثم أغلقوا الملف.';
 	@override String get compter => 'إضافة إلى الرصيد';
 	@override String compterAide({required Object reste}) => 'يُضاف إلى الرصيد ما بقي من هذه الدفعة: ⁨${reste}⁩.';
 	@override String get reste => 'الباقي من هذه الدفعة';

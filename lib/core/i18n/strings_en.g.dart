@@ -34024,8 +34024,6 @@ class _Traductions$alertesServeur$notifications$souciVerification$en extends Tra
 	// Translations
 	@override String get aVerifier => 'A payment came in for the wrong amount. Check it in the file.';
 	@override String get aVerifierComptable => 'A payment came in for the wrong amount. The management is checking it.';
-	@override String get renduEtCompte => 'A payment was both added to the balance and refunded. Check it in the file.';
-	@override String get renduEtCompteComptable => 'A payment was both added to the balance and refunded. The management is checking it.';
 	@override String get renduPeutEtreCompte => 'A payment was refunded, and the same amount was also entered for this family. Check it in the file.';
 	@override String get renduPeutEtreCompteComptable => 'A payment was refunded, and the same amount was also entered for this family. The management is checking it.';
 	@override String get deuxFois => 'The same money may have been counted twice for a family. Check it in the file.';
@@ -36046,8 +36044,10 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$en extends Traductions$ad
 	@override String traite({required Object rendu, required Object compte, required Object reste}) => 'Refunded so far: ${rendu}. Added to the balance: ${compte}. Left: ${reste}.';
 	@override String traiteSansReste({required Object rendu, required Object compte}) => 'Refunded so far: ${rendu}. Added to the balance: ${compte}. Amount left unknown.';
 	@override String rendu({required Object reference, required Object le}) => 'Payment ${reference} was refunded in full on ${le}.';
+	@override String renduSansDate({required Object reference}) => 'Payment ${reference} was refunded in full.';
 	@override String compte({required Object reference, required Object par, required Object le}) => 'Payment ${reference} was added to the balance by ${par} on ${le}.';
 	@override String compteSansNom({required Object reference, required Object le}) => 'Payment ${reference} was added to the balance on ${le}.';
+	@override String compteRendu({required Object rendu, required Object compte}) => 'Refunded: ${rendu}. Still on the balance: ${compte}.';
 	@override String motif({required Object reference, required Object par, required Object le, required Object motif}) => 'Payment ${reference} was closed by ${par} on ${le}: ${motif}';
 	@override String motifSansNom({required Object reference, required Object le, required Object motif}) => 'Payment ${reference} was closed on ${le}: ${motif}';
 	@override String motifReste({required Object reste}) => '${reste} of this payment has been neither refunded nor added to a balance.';
@@ -36072,7 +36072,6 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$en extends Traductions$ad
 	@override String get saisieLibre => 'This family has a payment to check. If this is the same money, enter its reference.';
 	@override String get sansGarantieEnfant => 'This child has no class yet: no alert will remind you when their request is about to expire.';
 	@override String get sansGarantieEleve => 'This student has no class yet: no alert will remind you when their request is about to expire.';
-	@override String double({required Object montant}) => '${montant} was added to the balance and also refunded. Correct the balance, then close it.';
 	@override String get compter => 'Add to the balance';
 	@override String compterAide({required Object reste}) => 'Add what is left of this payment to the balance: ${reste}.';
 	@override String get reste => 'Left of this payment';

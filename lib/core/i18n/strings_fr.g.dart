@@ -68626,12 +68626,6 @@ class Traductions$alertesServeur$notifications$souciVerification$fr {
 	/// fr: 'Un paiement reçu n'est pas de la somme demandée. La direction le vérifie.'
 	String get aVerifierComptable => 'Un paiement reçu n\'est pas de la somme demandée. La direction le vérifie.';
 
-	/// fr: 'Un paiement est à la fois compté et remboursé. À vérifier dans le dossier.'
-	String get renduEtCompte => 'Un paiement est à la fois compté et remboursé. À vérifier dans le dossier.';
-
-	/// fr: 'Un paiement est à la fois compté et remboursé. La direction le vérifie.'
-	String get renduEtCompteComptable => 'Un paiement est à la fois compté et remboursé. La direction le vérifie.';
-
 	/// fr: 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. À vérifier dans le dossier.'
 	String get renduPeutEtreCompte => 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. À vérifier dans le dossier.';
 
@@ -72188,11 +72182,17 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 	/// fr: 'Paiement {reference} remboursé en entier le {le}.'
 	String rendu({required Object reference, required Object le}) => 'Paiement ${reference} remboursé en entier le ${le}.';
 
+	/// fr: 'Paiement {reference} remboursé en entier.'
+	String renduSansDate({required Object reference}) => 'Paiement ${reference} remboursé en entier.';
+
 	/// fr: 'Paiement {reference} compté sur le solde par {par}, le {le}.'
 	String compte({required Object reference, required Object par, required Object le}) => 'Paiement ${reference} compté sur le solde par ${par}, le ${le}.';
 
 	/// fr: 'Paiement {reference} compté sur le solde le {le}.'
 	String compteSansNom({required Object reference, required Object le}) => 'Paiement ${reference} compté sur le solde le ${le}.';
+
+	/// fr: 'Rendu : {rendu}. Encore sur le solde : {compte}.'
+	String compteRendu({required Object rendu, required Object compte}) => 'Rendu : ${rendu}. Encore sur le solde : ${compte}.';
 
 	/// fr: 'Paiement {reference} clos par {par}, le {le} : {motif}'
 	String motif({required Object reference, required Object par, required Object le, required Object motif}) => 'Paiement ${reference} clos par ${par}, le ${le} : ${motif}';
@@ -72265,9 +72265,6 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 
 	/// fr: 'Cet élève n'a pas encore de classe : aucune alerte ne rappellera l'échéance de sa demande.'
 	String get sansGarantieEleve => 'Cet élève n\'a pas encore de classe : aucune alerte ne rappellera l\'échéance de sa demande.';
-
-	/// fr: '{montant} comptés sur le solde et remboursés aussi. À reprendre, puis à clore.'
-	String double({required Object montant}) => '${montant} comptés sur le solde et remboursés aussi. À reprendre, puis à clore.';
 
 	/// fr: 'Compter sur le solde'
 	String get compter => 'Compter sur le solde';

@@ -468,7 +468,8 @@ Future<void> _toucher(WidgetTester tester, Finder f) async {
   await stabiliser(tester);
 }
 
-/// Trois paiements a verifier : ouvert, rendu en partie et conteste, clos.
+/// Quatre paiements a verifier : ouvert, rendu en partie et conteste, clos avec
+/// un motif, compte puis rendu en partie.
 final FicheEleveDirection _aVerifier = _fiche(<String, dynamic>{
   'etat': 'a_payer',
   'deja_paye': false,
@@ -507,6 +508,17 @@ final FicheEleveDirection _aVerifier = _fiche(<String, dynamic>{
       'reste_a_payer_devise': 'USD',
       'frais_mineur': 1500,
       'date_limite': '2026-12-28',
+    }),
+    _cas('c4', 'RWY-TEST-4', <String, dynamic>{
+      'clos_le': '2026-12-22T10:00:00Z',
+      'clos_comment': 'compte',
+      'clos_par': 'Salma Idrissi',
+      'rendu_mineur': 1500,
+      'compte_mineur': 2500,
+      'reste_mineur': 0,
+      'peut_etre_compte': false,
+      'refus_compte': 'clos',
+      'issue': 'compte',
     }),
   ],
 });
@@ -952,7 +964,7 @@ void main() {
                   'reste_a_payer_mineur': 5500,
                   'reste_a_payer_devise': 'USD',
                   'frais_mineur': 0,
-                  'date_limite': '2026-12-28',
+                  'date_limite': null,
                 },
               ),
               (
@@ -1273,7 +1285,6 @@ void main() {
             surcharges: _avis(<(String, Map<String, dynamic>, String)>[
               for (final String sujet in <String>[
                 'paiement_a_verifier',
-                'paiement_rendu_et_compte',
                 'paiement_rendu_peut_etre_compte',
                 'paiement_peut_etre_compte_deux_fois',
                 'contestation_sans_reponse',

@@ -188,8 +188,6 @@ String _souciVerification(Map<String, dynamic> params) {
   final s = t.alertesServeur.notifications.souciVerification;
   final bool comptable = params['portee'] == 'comptable';
   return switch (params['sujet']) {
-    'paiement_rendu_et_compte' =>
-      comptable ? s.renduEtCompteComptable : s.renduEtCompte,
     'paiement_rendu_peut_etre_compte' =>
       comptable ? s.renduPeutEtreCompteComptable : s.renduPeutEtreCompte,
     'paiement_peut_etre_compte_deux_fois' =>
@@ -534,7 +532,6 @@ NotificationContenu contenuNotificationPour(
       ),
       'paiements' => t.alertesServeur.notifications.souciPaiements,
       'paiement_a_verifier' ||
-      'paiement_rendu_et_compte' ||
       'paiement_rendu_peut_etre_compte' ||
       'paiement_peut_etre_compte_deux_fois' ||
       'contestation_sans_reponse' => _souciVerification(params),
