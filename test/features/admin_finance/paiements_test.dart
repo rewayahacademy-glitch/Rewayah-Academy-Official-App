@@ -35,6 +35,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
+import 'package:rewayah_academy/core/widgets/section_header.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/factures_mois.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
@@ -322,6 +323,15 @@ void main() {
         findsOneWidget,
         reason: 'le matricule seul, jamais la somme',
       );
+      // Le compteur « À régulariser » ne la compte pas non plus.
+      final Map<String, int?> compteurs = <String, int?>{
+        for (final SectionHeader h in tester.widgetList<SectionHeader>(
+          find.byType(SectionHeader),
+        ))
+          h.titre: h.compteur,
+      };
+      expect(compteurs[p.aRegulariser], 1);
+      expect(compteurs[v.pastille], 1);
       // Le titre de sa section, puis sa ligne.
       expect(find.text(v.pastille), findsNWidgets(2));
       await _toucher(tester, ligne);

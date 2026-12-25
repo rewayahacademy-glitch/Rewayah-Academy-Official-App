@@ -601,6 +601,12 @@ class PaiementAVerifierFiche {
   /// Vrai tant que personne ne l'a clos.
   bool get ouvert => closLe == null;
 
+  /// Vrai tant que l'eleve ne doit rien payer a cause de lui. Comme le serveur
+  /// (`pav_ouvert`) : ni un essai, ni un argent que la banque retient ou a
+  /// repris.
+  bool get enVerification =>
+      ouvert && !essai && !conteste && contestation?.statut != 'perdu';
+
   /// Ce qui peut encore etre compte sur le solde, ou `null` : le serveur ne le
   /// permet pas, ne le dit pas, ou l'argent est tenu par la banque.
   Montant? get aCompter => switch (reste) {
@@ -738,7 +744,7 @@ class PaiementFiche {
   /// L'etat que tout ecran affiche : un paiement encore ouvert passe avant
   /// « À payer », qui le contredirait ; clos, il rend l'etat du serveur.
   EtatPaiementEleve get etatLu =>
-      aVerifier.any((PaiementAVerifierFiche v) => v.ouvert)
+      aVerifier.any((PaiementAVerifierFiche v) => v.enVerification)
       ? EtatPaiementEleve.aVerifier
       : etat;
 

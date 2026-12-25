@@ -379,6 +379,31 @@ void main() {
       }
     });
 
+    test('« À vérifier » : ni un essai, ni un argent que la banque tient', () {
+      EtatPaiementEleve etat(Map<String, dynamic> change) => PaiementFiche(
+        etat: EtatPaiementEleve.aPayer,
+        dejaPaye: false,
+        aVerifier: <PaiementAVerifierFiche>[_p(change)],
+      ).etatLu;
+      expect(etat(const <String, dynamic>{}), EtatPaiementEleve.aVerifier);
+      for (final Map<String, dynamic> change in <Map<String, dynamic>>[
+        <String, dynamic>{'essai': true},
+        <String, dynamic>{'clos_le': '2026-12-25T10:00:00Z'},
+        for (final String statut in <String>['ouvert', 'perdu'])
+          <String, dynamic>{
+            'contestation': <String, dynamic>{
+              'statut': statut,
+              'montant_mineur': 4000,
+              'devise': 'USD',
+              'ouvert_le': '2026-12-24T12:00:00Z',
+              'clos_le': null,
+            },
+          },
+      ]) {
+        expect(etat(change), EtatPaiementEleve.aPayer, reason: '$change');
+      }
+    });
+
     test('compter : jamais sans l accord du serveur ; son refus se dit', () {
       expect(
         _p(const <String, dynamic>{'peut_etre_compte': false}).aCompter,
