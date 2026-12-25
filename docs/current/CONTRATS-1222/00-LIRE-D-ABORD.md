@@ -16,6 +16,10 @@ remboursée passé les 14 jours, et le cours individuel y figure. Celui de l'ens
 voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole. Le texte ne parlait que du
 prénom. Rien d'autre ne change. La version 2026-12-24 n'a jamais servi : **c'est la 2026-12-25 que vous signez**.
 
+**Une seule demande à la fois** : quand vous signez une nouvelle version, une personne qui n'avait pas encore signé ne garde
+que la nouvelle demande, avec la nouvelle date limite. L'ancienne est rangée, jamais effacée. Une personne qui avait signé
+reçoit la nouvelle demande et garde son exemplaire signé.
+
 ## Ce qui change
 
 - **Pour l'enseignant** : un vrai contrat, avec son nom, la paie en entier, les retards, les absences, la fin du contrat et
