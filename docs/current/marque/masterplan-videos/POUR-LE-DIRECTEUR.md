@@ -21,7 +21,10 @@ Mise à jour : 25/12/2026, au soir.
 ## Le film des parents
 
 **Le grand film est en ligne depuis vendredi 25 décembre au soir** : [Facebook](https://facebook.com/122255872862282837/posts/1509759047781559) à 18 h 07, [YouTube](https://www.youtube.com/watch?v=1vP5l5Q5-Rk) à 18 h 33, et
-[TikTok](https://www.tiktok.com/@rewayah.academy), où il est épinglé en haut de votre compte.
+[TikTok](https://www.tiktok.com/@rewayah.academy/video/7723304187857095937).
+
+**Mais TikTok ne le montre qu'en Arabie saoudite.** En France, en Belgique, en Guinée et au Sénégal, il répond « Cette vidéo n'est pas disponible dans ton pays ». Vos autres vidéos s'ouvrent. C'est sans doute à cause du passage sur les cartes
+bancaires (Visa, Mastercard…) : TikTok réserve ce sujet au pays d'où l'on publie. Le pilote décide de la suite. **Envoyez toujours le lien YouTube ou Facebook.**
 
 Quatre petits films le suivent, un par soir, du 26 au 29 décembre. Ils partent tout seuls.
 

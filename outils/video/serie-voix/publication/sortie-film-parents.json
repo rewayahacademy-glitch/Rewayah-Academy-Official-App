@@ -1,5 +1,5 @@
 {
- "etat": "25/12/2026, 21 h 10. « S'il tombe malade ? », « Et le lien ? » et « Où va l'argent ? » portent le nouveau texte et la nouvelle fin (« enfants et adultes ») partout où ils sont programmés. 25/12/2026, 18 h 36. LE GRAND FILM EST SORTI. Facebook : en ligne à 18 h 07, en « vidéo » (POST) de 3 min 30, avec notre image : l'envoi d'une vidéo longue par Metricool est PROUVÉ (compter sept à huit minutes de transfert). YouTube : 18 h 33, public. TikTok : en ligne le soir même, épinglé en haut du compte, examen fini (session des réseaux, 20 h 31 ; un visiteur voit 12 vidéos sur le compte, 11 avant le film). Ce que j'avais écrit ici (« toujours invisible ») était faux : je regardais le numéro provisoire de l'outil. Leçon : `voir.py`, jamais un contrôle fait à la main. « C'était bien. » samedi 26 : 18 h sur Facebook et TikTok, 18 h 40 sur YouTube (posée). Les trois autres gardent leur jour : Facebook à 15 h 30 (la session des réseaux les y a mises, accord du pilote du 24/12 à 23 h 20 : ne pas les remettre à 18 h), TikTok à 18 h, YouTube un peu plus tard chaque soir. « Et le lien ? » sur YouTube se crée samedi 26 après 18 h 40, pour lundi 28 à 18 h 46. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. DEUX SESSIONS TOUCHENT AUX MÊMES OUTILS : celle-ci et la session des réseaux du directeur, que nos messages n'atteignent pas ; le pilote lui parle. Relire les outils par date avant chaque geste, et ne jamais refaire ce qui y est déjà.",
+ "etat": "25/12/2026, 22 h 28 : SUR TIKTOK, LE GRAND FILM N'EST VISIBLE QU'EN ARABIE SAOUDITE (bloqué en France, Belgique, Guinée, Sénégal, Royaume-Uni, États-Unis). « Où va l'argent ? » (29/12) risque la même chose : attendre la décision du pilote avant 18 h ce jour-là. 25/12/2026, 21 h 10. « S'il tombe malade ? », « Et le lien ? » et « Où va l'argent ? » portent le nouveau texte et la nouvelle fin (« enfants et adultes ») partout où ils sont programmés. 25/12/2026, 18 h 36. LE GRAND FILM EST SORTI. Facebook : en ligne à 18 h 07, en « vidéo » (POST) de 3 min 30, avec notre image : l'envoi d'une vidéo longue par Metricool est PROUVÉ (compter sept à huit minutes de transfert). YouTube : 18 h 33, public. TikTok : en ligne le soir même, épinglé en haut du compte, examen fini (session des réseaux, 20 h 31 ; un visiteur voit 12 vidéos sur le compte, 11 avant le film). Ce que j'avais écrit ici (« toujours invisible ») était faux : je regardais le numéro provisoire de l'outil. Leçon : `voir.py`, jamais un contrôle fait à la main. « C'était bien. » samedi 26 : 18 h sur Facebook et TikTok, 18 h 40 sur YouTube (posée). Les trois autres gardent leur jour : Facebook à 15 h 30 (la session des réseaux les y a mises, accord du pilote du 24/12 à 23 h 20 : ne pas les remettre à 18 h), TikTok à 18 h, YouTube un peu plus tard chaque soir. « Et le lien ? » sur YouTube se crée samedi 26 après 18 h 40, pour lundi 28 à 18 h 46. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. DEUX SESSIONS TOUCHENT AUX MÊMES OUTILS : celle-ci et la session des réseaux du directeur, que nos messages n'atteignent pas ; le pilote lui parle. Relire les outils par date avant chaque geste, et ne jamais refaire ce qui y est déjà.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -68,7 +68,8 @@
     "tiktok": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue e73786fbfae0fdf1",
     "facebook": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue e73786fbfae0fdf1",
     "youtube": "25/12 à 20 h 48, texte « pour enfants et adultes » et film, copie relue e73786fbfae0fdf1"
-   }
+   },
+   "risque_tiktok": "contient le même passage sur les cartes que le grand film, que TikTok bloque hors d'Arabie saoudite. Proposé au pilote le 25/12 à 22 h 35 : une version sans ce passage, pour TikTok seulement"
   },
   {
    "film": "malade",
@@ -276,8 +277,9 @@
     },
     "tiktok": {
      "envoye": "2026-12-25T18:00",
-     "adresse": "pas encore donnée par l'outil (AWAITING_CONFIRMATION) ; 7723303748453369863 est un numéro PROVISOIRE, pas l'adresse. La vraie sera dans `publicUrl`, ou dans les statistiques de Metricool (TKPO03) le lendemain matin",
-     "vu": "par la session des réseaux dans TikTok Studio et sur le compte, 20 h 31 : examen fini, épinglé en premier ; 12 vidéos visibles pour un visiteur à 21 h 28, 11 avant le film"
+     "adresse": "https://www.tiktok.com/@rewayah.academy/video/7723304187857095937",
+     "vu": "25/12 à 22 h 28, sans compte : visible depuis l'Arabie saoudite ; « pas disponible dans ton pays » depuis la France, la Belgique, la Guinée, le Sénégal, le Royaume-Uni et les États-Unis ; Canada, pas de réponse",
+     "cause_probable": "le passage « par Stripe. Visa, Mastercard, Apple Pay, Google Pay » : règlement de TikTok sur les contenus commerciaux, services financiers et cartes de crédit montrés seulement dans le pays de publication (https://www.tiktok.com/legal/page/global/bc-policy/en)"
     }
    },
    "titre_decide": "Le directeur a changé lui-même ce titre sur YouTube le 25/12, vers 19 h 50 (« pour enfants » est devenu « pour enfants et adultes ») : ne jamais remettre l'ancien",

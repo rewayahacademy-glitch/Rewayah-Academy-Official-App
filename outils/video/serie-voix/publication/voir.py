@@ -7,6 +7,10 @@
 Pour chaque adresse : en ligne ou absente, l'heure de sortie, les réactions quand la page les donne, et l'instant du film montré en couverture (si `studio/out/vNN-fini.mp4` est là).
 L'adresse TikTok à donner est `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire : sa page répond « item doesn't
 exist » alors que la vidéo est en ligne sous un autre (la 75, le 23/12/2026 ; le grand film, le 25/12, surveillé trois heures sous un faux numéro). `provisoire` le reconnaît et refuse de conclure. L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.
+BLOQUÉE DANS UN PAYS (le grand film, 25/12/2026 : visible en Arabie saoudite, bloquée en France, Belgique, Guinée, au Sénégal, au Royaume-Uni et aux États-Unis, alors que nos onze autres s'ouvrent). Le compte et TikTok Studio
+n'en disent rien : ils sont lus depuis Riyad. Après chaque sortie TikTok, regarder au moins la France et la Guinée : outil Bright Data `web_fetch`, l'adresse suivie de `?is_from_webapp=1`, `country` fr puis gn, `format` text. « Cette vidéo n'est pas
+disponible dans ton pays » : bloquée ; le texte de la vidéo : visible ; page vide ou délai dépassé : ne prouve rien, recommencer. Règle de TikTok (contenus commerciaux, 30/10/2026) : les services financiers et les cartes de crédit ne sont montrés que
+dans le pays de publication. Donc aucune marque de carte ni de paiement, dite ou écrite, dans une vidéo pour TikTok (explication très probable, pas prouvée).
 Facebook choisit lui-même sa couverture quand on ne lui donne pas d'image : la première image du film pour la 36, la 69 et la 75, un moment du milieu (21,5 s) pour la 2 (24/12/2026).
 Quand Metricool lui joint notre vignette, il la montre exactement (la 40, 24/12/2026) : ici, « aucune image du film ne lui ressemble » est alors une bonne nouvelle, à confirmer de ses yeux.
 Code de sortie : 0 si toutes sont en ligne, 1 sinon.
@@ -57,6 +61,7 @@ def tiktok(v, a):
     m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', lire(a).decode("utf-8", "replace"), re.S)
     if not m: return None, "page illisible, réessayer plus tard"
     d = json.loads(m.group(1))["__DEFAULT_SCOPE__"].get("webapp.video-detail") or {}
+    if d.get("statusCode") == 10231: return False, "TikTok l'a acceptée mais la BLOQUE dans ce pays (cette machine est aux États-Unis) : il ne la montre que dans le pays d'où elle est publiée. Regarder pays par pays, voir en haut de ce fichier"
     if d.get("statusCode") or not d.get("itemInfo"): return False, f"TikTok répond « {d.get('statusMsg') or 'rien'} »"
     x = d["itemInfo"]["itemStruct"]; s = x["stats"]
     return True, (f"sortie le {heure(x['createTime'])} · vues {s['playCount']}, cœurs {s['diggCount']}, commentaires {s['commentCount']}, partages {s['shareCount']}, enregistrements {s['collectCount']}"
