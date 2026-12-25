@@ -1,5 +1,5 @@
 {
- "etat": "25/12/2026, 18 h 36. LE GRAND FILM EST SORTI. Facebook : en ligne à 18 h 07, en « vidéo » (POST) de 3 min 30, avec notre image : l'envoi d'une vidéo longue par Metricool est PROUVÉ (compter sept à huit minutes de transfert). YouTube : 18 h 33, public. TikTok : reçu à 18 h (TikTok a donné une adresse), mais toujours invisible pour un visiteur à 18 h 36 (« vidéo actuellement indisponible ») : examen en cours, ni accepté ni refusé. NE RIEN RENVOYER sur TikTok tant qu'il n'est pas refusé : il sortirait deux fois. Leçon : l'outil dit « Published » avant que la vidéo soit visible ; toujours ouvrir la page comme un visiteur avant d'annoncer une sortie. « C'était bien. » samedi 26 : 18 h sur Facebook et TikTok, 18 h 40 sur YouTube (posée). Les trois autres gardent leur jour : Facebook à 15 h 30 (la session des réseaux les y a mises, accord du pilote du 24/12 à 23 h 20 : ne pas les remettre à 18 h), TikTok à 18 h, YouTube un peu plus tard chaque soir. « Et le lien ? » sur YouTube se crée samedi 26 après 18 h 40, pour lundi 28 à 18 h 46. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. DEUX SESSIONS TOUCHENT AUX MÊMES OUTILS : celle-ci et la session des réseaux du directeur, que nos messages n'atteignent pas ; le pilote lui parle. Relire les outils par date avant chaque geste, et ne jamais refaire ce qui y est déjà.",
+ "etat": "25/12/2026, 21 h 10. « S'il tombe malade ? », « Et le lien ? » et « Où va l'argent ? » portent le nouveau texte et la nouvelle fin (« enfants et adultes ») partout où ils sont programmés. 25/12/2026, 18 h 36. LE GRAND FILM EST SORTI. Facebook : en ligne à 18 h 07, en « vidéo » (POST) de 3 min 30, avec notre image : l'envoi d'une vidéo longue par Metricool est PROUVÉ (compter sept à huit minutes de transfert). YouTube : 18 h 33, public. TikTok : reçu à 18 h (TikTok a donné une adresse), mais toujours invisible pour un visiteur à 18 h 36 (« vidéo actuellement indisponible ») : examen en cours, ni accepté ni refusé. NE RIEN RENVOYER sur TikTok tant qu'il n'est pas refusé : il sortirait deux fois. Leçon : l'outil dit « Published » avant que la vidéo soit visible ; toujours ouvrir la page comme un visiteur avant d'annoncer une sortie. « C'était bien. » samedi 26 : 18 h sur Facebook et TikTok, 18 h 40 sur YouTube (posée). Les trois autres gardent leur jour : Facebook à 15 h 30 (la session des réseaux les y a mises, accord du pilote du 24/12 à 23 h 20 : ne pas les remettre à 18 h), TikTok à 18 h, YouTube un peu plus tard chaque soir. « Et le lien ? » sur YouTube se crée samedi 26 après 18 h 40, pour lundi 28 à 18 h 46. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. DEUX SESSIONS TOUCHENT AUX MÊMES OUTILS : celle-ci et la session des réseaux du directeur, que nos messages n'atteignent pas ; le pilote lui parle. Relire les outils par date avant chaque geste, et ne jamais refaire ce qui y est déjà.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -52,8 +52,8 @@
     "film_buffer": "6b2ed67e6744d51de7459305",
     "image_buffer": "6b2d01722b17905d139e0d82",
     "couverture_tiktok_ms": 5700,
-    "tiktok": "metricool 484760950 (uuid -3616856651757565262)",
-    "facebook": "metricool 484934077 (uuid -230175486343426544)",
+    "tiktok": "metricool 486017317 (uuid -3616856651757565262)",
+    "facebook": "metricool 486017156 (uuid -230175486343426544)",
     "youtube": "buffer 6b2d01f72880381f1951c7e4"
    },
    "nouveau_film": {
@@ -63,8 +63,12 @@
     "fin": "« Inscriptions : enfants et adultes » au-dessus de l'adresse ; son identique, image changée seulement là (comparé le 25/12 à 20 h 47)"
    },
    "deplace": "du 26 au 29 décembre, le 24/12 à 20 h 26, sur l'ordre du pilote : un seul film par soir, et YouTube n'accepte de Buffer qu'une vidéo par 24 heures",
-   "texte_et_fin_a_changer": "Accord du pilote le 25/12 à 20 h 29 ; films arrivés à 20 h 46, vérifiés. YOUTUBE : fait à 20 h 48, texte et film, copie relue e73786fbfae0fdf1. FACEBOOK ET TIKTOK (Metricool) : à faire, texte et film en une seule modification ; l'outil peut demander l'accord du directeur à l'écran. Dimanche 27 à midi au plus tard",
-   "jamais_plus": "f8ea3b90df2b8bf1 (15765973 octets, Buffer 6b2d6f8a2b8b9c73faa2da98) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)"
+   "jamais_plus": "f8ea3b90df2b8bf1 (15765973 octets, Buffer 6b2d6f8a2b8b9c73faa2da98) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)",
+   "remplace": {
+    "tiktok": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue e73786fbfae0fdf1",
+    "facebook": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue e73786fbfae0fdf1",
+    "youtube": "25/12 à 20 h 48, texte « pour enfants et adultes » et film, copie relue e73786fbfae0fdf1"
+   }
   },
   {
    "film": "malade",
@@ -86,8 +90,8 @@
     "film_buffer": "6b2ed67e37cd74197966a250",
     "image_buffer": "6b2d01722b17905d139e0d85",
     "couverture_tiktok_ms": 2100,
-    "tiktok": "metricool 485280025 (uuid -2190575906598466800)",
-    "facebook": "metricool 485280134 (uuid -7875118815645842427)",
+    "tiktok": "metricool 486015838 (uuid -2190575906598466800)",
+    "facebook": "metricool 486011990 (uuid -7875118815645842427)",
     "youtube": "buffer 6b2d699e9b795f9a8dbab004"
    },
    "nouveau_film": {
@@ -98,11 +102,10 @@
    },
    "jamais_plus": "0cecd5241092c99f (28 884 605 octets) : la même carte devenue fausse, de 35 à 43 secondes ; d010796b2a4144b6 (28946887 octets, Buffer 6b2e1994514d5c2662e2d500) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)",
    "remplace": {
-    "youtube": "25/12 à 7 h 22, copie relue d010796b2a4144b6",
-    "tiktok": "25/12 à 8 h 12, copie relue d010796b2a4144b6",
-    "facebook": "25/12 à 8 h 12, copie relue d010796b2a4144b6"
-   },
-   "texte_et_fin_a_changer": "Accord du pilote le 25/12 à 20 h 29 ; films arrivés à 20 h 46, vérifiés. YOUTUBE : fait à 20 h 48, texte et film, copie relue 9281930aa1bcd90d. FACEBOOK ET TIKTOK (Metricool) : à faire, texte et film en une seule modification ; l'outil peut demander l'accord du directeur à l'écran. Dimanche 27 à midi au plus tard"
+    "youtube": "25/12 à 20 h 48, texte « pour enfants et adultes » et film, copie relue 9281930aa1bcd90d",
+    "tiktok": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue 9281930aa1bcd90d",
+    "facebook": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue 9281930aa1bcd90d"
+   }
   },
   {
    "film": "lien",
@@ -123,8 +126,8 @@
     "film_buffer": "6b2ed67e1d8c8e1d2d312dc3",
     "image_buffer": "6b2d01722549fc126c0d7a9c",
     "couverture_tiktok_ms": 14300,
-    "tiktok": "metricool 484684861 (uuid -7863920790572874532)",
-    "facebook": "metricool 484934059 (uuid -8002890095474554348)",
+    "tiktok": "metricool 486017014 (uuid -7863920790572874532)",
+    "facebook": "metricool 486016052 (uuid -8002890095474554348)",
     "youtube": "à créer le 26/12 après 18 h 40, pour le 28 à 18 h 46"
    },
    "nouveau_film": {
@@ -134,8 +137,12 @@
     "fin": "« Inscriptions : enfants et adultes » au-dessus de l'adresse ; son identique, image changée seulement là (comparé le 25/12 à 20 h 47)"
    },
    "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)",
-   "texte_et_fin_a_changer": "Accord du pilote le 25/12 à 20 h 29 ; films arrivés à 20 h 46, vérifiés. YOUTUBE : à créer le 26/12 après 18 h 40, directement avec ce film et ce texte. FACEBOOK ET TIKTOK (Metricool) : à faire, texte et film en une seule modification ; l'outil peut demander l'accord du directeur à l'écran. Dimanche 27 à midi au plus tard",
-   "jamais_plus": "d9abe1b00d690d7a (16625535 octets, Buffer 6b2d6f8baf692e3df9143ac8) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)"
+   "jamais_plus": "d9abe1b00d690d7a (16625535 octets, Buffer 6b2d6f8baf692e3df9143ac8) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)",
+   "remplace": {
+    "tiktok": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue e8fb517ddf2f751c",
+    "facebook": "25/12 entre 21 h 04 et 21 h 10, texte « pour enfants et adultes » et film, copie relue e8fb517ddf2f751c",
+    "youtube": "pas encore posée : à créer le 26/12 après 18 h 40, avec film_buffer et le texte de film.py"
+   }
   },
   {
    "film": "film",

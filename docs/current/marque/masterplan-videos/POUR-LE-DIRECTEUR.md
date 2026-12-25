@@ -25,8 +25,8 @@ reçu à 18 h, mais l'examinait encore à 18 h 35** : un visiteur ne pouvait pas
 
 Quatre petits films le suivent, un par soir, du 26 au 29 décembre. Ils partent tout seuls.
 
-**L'académie n'est pas que pour les enfants.** Trois de ces petits films parlent à tout le monde et finissaient par « Inscrivez votre enfant ». Ils diront « pour enfants et adultes », dans le texte et à l'écran, avant leur sortie. « C'était bien. » ne
-change pas : il parle d'un enfant.
+**L'académie n'est pas que pour les enfants.** Trois de ces petits films parlent à tout le monde et finissaient par « Inscrivez votre enfant ». C'est corrigé, dans le texte et à l'écran : « pour enfants et adultes ». « C'était bien. » ne change pas : il
+parle d'un enfant.
 
 Les messages privés à envoyer, avec le lien déjà dedans : https://claude.ai/artifact/6L22oiGqr77m6HYKzTE8BT.
 
