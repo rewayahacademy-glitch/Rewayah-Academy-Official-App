@@ -497,6 +497,17 @@ const MODELES: Record<string, Fabrique> = {
   acces_retabli_paiement: (d) => avis(d, 'أُعيد الوصول', 'أُعيد الوصول',
     'وصلت الدفعة، وأُعيد الوصول إلى الفصل.', 'فتح التطبيق', '/tuteur/foyer/recharge'),
   paiement_recu: (d) => {
+    // PAIEMENT A VERIFIER (25/12/2026) : jamais « recu, solde a jour » tant que la direction verifie.
+    if (d.portee === 'a_verifier') {
+      return avis(d, 'نتحقق من دفعتكم', 'نتحقق من دفعتكم',
+        'وصلنا مبلغ يختلف عن المبلغ المطلوب. لا تدفعوا مرة ثانية: الإدارة تتحقق من الأمر، وسنوافيكم بالنتيجة.',
+        'فتح التطبيق', '/tuteur/foyer/recharge')
+    }
+    if (d.portee === 'verifie') {
+      return avis(d, 'انتهى التحقق من دفعتكم', 'انتهى التحقق من دفعتكم',
+        'تحققت الإدارة من دفعتكم، ورصيدكم محدَّث في التطبيق.',
+        'فتح التطبيق', '/tuteur/foyer/recharge')
+    }
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'وصلت الدفعة', 'وصلت الدفعة',
       m === null ? 'وصلت الدفعة. الرصيد محدَّث في التطبيق.'

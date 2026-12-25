@@ -385,6 +385,17 @@ const MODELES: Record<string, Fabrique> = {
   acces_retabli_paiement: (d) => avis(d, 'Access has been restored', 'Access has been restored',
     'The payment has been received: access to the class is restored.', 'Open the app', '/tuteur/foyer/recharge'),
   paiement_recu: (d) => {
+    // PAIEMENT A VERIFIER (25/12/2026) : jamais « recu, solde a jour » tant que la direction verifie.
+    if (d.portee === 'a_verifier') {
+      return avis(d, 'We are checking your payment', 'We are checking your payment',
+        'The amount we received is not the amount that was due. Please don’t pay again: we are looking into it and will let you know.',
+        'Open the app', '/tuteur/foyer/recharge')
+    }
+    if (d.portee === 'verifie') {
+      return avis(d, 'Your payment has been checked', 'Your payment has been checked',
+        'We have finished checking your payment. Your balance is up to date in the app.',
+        'Open the app', '/tuteur/foyer/recharge')
+    }
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'The payment has been received', 'The payment has been received',
       m === null ? 'The payment has been received. The balance is up to date in the app.'

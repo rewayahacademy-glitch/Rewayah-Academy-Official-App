@@ -1103,3 +1103,16 @@ Deno.test('un cours individuel pret se dit comme tel sur le telephone ; sans for
       texteDuPush('classe_validee', null, l, 1).texte)
   }
 })
+
+Deno.test('paiement a verifier : la famille lit de ne pas payer deux fois, sans nom ni montant', () => {
+  for (const l of ['fr', 'ar', 'en']) {
+    const recu = texteDuPush('paiement_recu', 'foyer', l, 1).texte
+    const verifier = texteDuPush('paiement_recu', 'a_verifier', l, 1).texte
+    const verifie = texteDuPush('paiement_recu', 'verifie', l, 1).texte
+    assertEquals(new Set([recu, verifier, verifie]).size, 3, l)
+    for (const t of [verifier, verifie]) assert(t.length <= 120 && !/[0-9$€_—]/.test(t), t)
+  }
+  assert(texteDuPush('paiement_recu', 'a_verifier', 'fr', 1).texte.includes('ne payez pas une seconde fois'))
+  // Espagnol et portugais : le francais, comme les autres avis de paiement.
+  assertEquals(texteDuPush('paiement_recu', 'a_verifier', 'es', 1), texteDuPush('paiement_recu', 'a_verifier', 'fr', 1))
+})

@@ -1001,3 +1001,14 @@ Deno.test('un cours individuel pret : jamais « classe », dans les cinq langues
     }
   }
 })
+
+Deno.test('paiement a verifier : le courriel ne dit jamais que le solde est a jour, dans chaque langue', () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
+    const lire = (portee?: string) => JSON.stringify(contenuPour({ modele: 'paiement_recu', categorie: 'facturation',
+      essentielle: true, donnees: portee ? { portee } : {} }, l))
+    assert(new Set([lire(), lire('a_verifier'), lire('verifie')]).size === 3, l)
+  }
+  const fr = JSON.stringify(contenuPour({ modele: 'paiement_recu', categorie: 'facturation', essentielle: true,
+    donnees: { portee: 'a_verifier' } }))
+  assert(fr.includes('Ne payez pas une seconde fois') && !fr.includes('solde est à jour'), fr)
+})
