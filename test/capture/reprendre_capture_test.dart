@@ -312,8 +312,7 @@ void main() {
           AppRole.guardian,
           compte,
           taille,
-          adresse:
-              '${Routes.tcBibliotheque}/${LivreClasse.priere.ressourceId}',
+          adresse: '${Routes.tcBibliotheque}/${LivreClasse.priere.ressourceId}',
         );
         for (int i = 0; i < 3; i++) {
           await stabiliser(tester);
