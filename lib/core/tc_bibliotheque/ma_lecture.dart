@@ -166,7 +166,7 @@ class PlaceLecture {
       zoom: zoom,
       avecUnParent: avecUnParent,
       aEnvoyer: true,
-      vue: cache ? vue : compte ?? vue,
+      vue: vue,
       ailleurs: cache ? compte : null,
     );
   }

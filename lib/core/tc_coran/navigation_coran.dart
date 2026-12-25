@@ -167,11 +167,11 @@ class _CoranDuCarnet implements LectureCoran {
   _CoranDuCarnet(this._navigation, this._asseoir, this._proposer) {
     _lecture = _navigation.carnet().ouvrir(
       ressourceCoran,
-      asseoir: _chercher,
-      proposer: _chercher,
+      asseoir: () => unawaited(_chercher()),
+      proposer: (PlaceLecture lue) => unawaited(_chercher(lue)),
     );
     // Ce que l'appareil sait deja, sans attendre le compte.
-    _chercher();
+    unawaited(_chercher());
   }
 
   final NavigationCoran _navigation;
@@ -179,9 +179,8 @@ class _CoranDuCarnet implements LectureCoran {
   final void Function(PositionLecture place)? _proposer;
   late final LectureOuverte _lecture;
 
-  /// Les places dont on cherche encore la page (celle d'un adulte : le compte
-  /// garde le verset seul) ; elles se montrent dans l'ordre.
-  Future<void> _recherches = Future<void>.value();
+  /// Combien de places dont on cherche encore la page (celle d'un adulte : le
+  /// compte garde le verset seul).
   int _cherchees = 0;
 
   /// Le rang de la derniere place ou aller : une plus ancienne, trouvee tard, ne
@@ -194,22 +193,18 @@ class _CoranDuCarnet implements LectureCoran {
 
   /// Cherche la page de [lue], une place lue ailleurs, ou de l'endroit ou elle en
   /// est, et la montre.
-  void _chercher([PlaceLecture? lue]) {
+  Future<void> _chercher([PlaceLecture? lue]) async {
     if (lue == null) _rang++;
     final int rang = _rang;
     _cherchees++;
-    PlaceLecture? cherchee;
-    final Future<PositionLecture?> trouvee = _lecture.surAppareil.then(
-      (_) => _navigation._enPosition(cherchee = lue ?? _lecture.place),
-    );
-    _recherches = _recherches.then((_) async {
-      final PositionLecture? place = await trouvee;
-      final bool proposee = lue != null || _tourneeSansVoir;
-      if (--_cherchees == 0) _tourneeSansVoir = false;
-      if (place == null || lue == null && rang < _rang) return;
-      _lecture.montree(cherchee!);
-      (proposee ? _proposer : _asseoir)?.call(place);
-    });
+    await _lecture.surAppareil;
+    final PlaceLecture? cherchee = lue ?? _lecture.place;
+    final PositionLecture? place = await _navigation._enPosition(cherchee);
+    final bool proposee = lue != null || _tourneeSansVoir;
+    if (--_cherchees == 0) _tourneeSansVoir = false;
+    if (place == null || lue == null && rang < _rang) return;
+    _lecture.montree(cherchee!);
+    (proposee ? _proposer : _asseoir)?.call(place);
   }
 
   @override

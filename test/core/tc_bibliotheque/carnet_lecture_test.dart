@@ -649,6 +649,141 @@ void main() {
     );
   }
 
+  test(
+    'une page tournee, jamais arrivee a l ecran ; on revient, et le livre va '
+    'a celle lue ailleurs : ce n est pas elle qui l a tournee',
+    () {
+      fakeAsync((FakeAsync async) {
+        final (_, ControleurCarnet carnet) = ouvrir(async);
+        final List<String> dits = <String>[];
+        final LectureOuverte livre = carnet.ouvrir(
+          _livre,
+          asseoir: () => dits.add('y va'),
+        );
+        async.flushMicrotasks();
+        livre.tourner();
+        compte.moi = LectureDe(places: placesDe(<PlaceLecture>[_place('b')]));
+        dits.clear();
+        livre.rouvrir();
+        async.flushMicrotasks();
+        expect(dits, <String>['y va']);
+        expect(livre.garder(_place('b')), isFalse);
+        async.elapse(const Duration(minutes: 1));
+        expect(compte.envois, isEmpty);
+      });
+    },
+  );
+
+  test(
+    'une demande partie avant l ouverture echoue : on attend encore celle de '
+    'cette ouverture, et l on y va',
+    () {
+      fakeAsync((FakeAsync async) {
+        final Completer<void> avant = compte.attente = Completer<void>();
+        final (_, ControleurCarnet carnet) = ouvrir(async);
+        final List<String?> dits = <String?>[];
+        carnet.ouvrir(
+          _livre,
+          asseoir: () => dits.add('y va'),
+          proposer: (PlaceLecture p) => dits.add('propose ${p.endroit}'),
+        );
+        async.flushMicrotasks();
+        final Completer<void> apres = Completer<void>();
+        compte
+          ..moi = LectureDe(places: placesDe(<PlaceLecture>[_place('b')]))
+          ..attente = apres
+          ..panne = true;
+        avant.complete();
+        async.flushMicrotasks();
+        expect(dits, isEmpty);
+        compte.panne = false;
+        apres.complete();
+        async.flushMicrotasks();
+        expect(dits, <String>['y va']);
+      });
+    },
+  );
+
+  test('la meme page, relue aujourd hui : le compte sait que c est '
+      'aujourd hui', () {
+    fakeAsync((FakeAsync async) {
+      compte.moi = LectureDe(
+        places: placesDe(<PlaceLecture>[
+          _place('a', age: const Duration(days: 3)),
+        ]),
+      );
+      final (_, ControleurCarnet carnet) = ouvrir(async);
+      final PlaceLecture relue = _place('a');
+      carnet.noter(relue);
+      async.elapse(const Duration(minutes: 1));
+      expect(compte.moi.places[_livre]!.le, relue.le);
+    });
+  });
+
+  test(
+    'la page d avant est arrivee, sa reponse non ; l application relancee le '
+    'sait encore, et la suivante part',
+    () {
+      fakeAsync((FakeAsync async) {
+        final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+        compte.perdreLaReponse = true;
+        carnet
+          ..noter(_place('a'))
+          ..envoyer();
+        async.flushMicrotasks();
+        compte
+          ..perdreLaReponse = false
+          ..refuses.add(_livre);
+        carnet
+          ..noter(_place('b'))
+          ..envoyer();
+        async.flushMicrotasks();
+        expect(compte.moi.places[_livre]!.endroit, 'a');
+        c.dispose();
+
+        compte.refuses.clear();
+        ouvrir(async);
+        expect(compte.moi.places[_livre]!.endroit, 'b');
+      });
+    },
+  );
+
+  test(
+    'deux comptes sur le meme appareil, a la meme page : celle que le second '
+    'a lue ailleurs ne passe pas pour celle du premier',
+    () {
+      fakeAsync((FakeAsync async) {
+        final (_, ControleurCarnet carnet) = ouvrir(async);
+        carnet
+          ..noter(_place('a'))
+          ..envoyer();
+        async.flushMicrotasks();
+        unawaited(
+          carnetSurAppareil(
+            appareil,
+            LectureDe(
+              places: placesDe(<PlaceLecture>[
+                _place('b').avec(aEnvoyer: true),
+              ]),
+            ),
+            profil: 'un autre',
+          ),
+        );
+        compte = FauxMaLecture(
+          moi: LectureDe(
+            places: placesDe(<PlaceLecture>[
+              _place('a', age: const Duration(hours: 1)),
+            ]),
+          ),
+        );
+        session.passer('un autre');
+        async.elapse(const Duration(minutes: 1));
+        expect(compte.moi.places[_livre]!.endroit, 'a');
+        expect(compte.envois, isEmpty);
+      });
+    },
+  );
+
   test('une page deja recue, puis le compte en rend une plus ancienne : c est '
       'lui qu on croit', () {
     fakeAsync((FakeAsync async) {
@@ -793,6 +928,26 @@ void main() {
         expect(c.read(carnetLectureProvider).bibliotheque, 'liste');
       });
     });
+
+    test(
+      'change ensuite sur l autre appareil : c est ce choix-la qui vaut',
+      () {
+        fakeAsync((FakeAsync async) {
+          final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+          carnet
+            ..choisirMode('adultes')
+            ..choisirBibliotheque('liste');
+          async.flushMicrotasks();
+          compte
+            ..moi = const LectureDe(mode: 'enfants')
+            ..bibliotheque = 'grille';
+          unawaited(carnet.relire());
+          async.flushMicrotasks();
+          expect(c.read(carnetLectureProvider).moi.mode, 'enfants');
+          expect(c.read(carnetLectureProvider).bibliotheque, 'grille');
+        });
+      },
+    );
 
     test('hors ligne, le choix fait ici n est pas defait par le compte', () {
       fakeAsync((FakeAsync async) {

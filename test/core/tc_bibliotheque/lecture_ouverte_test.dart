@@ -781,6 +781,40 @@ void main() {
         });
       }
 
+      testWidgets('derriere un autre onglet, le compte repond deux fois : au '
+          'retour, la page est la, et celle lue ailleurs se propose', (
+        WidgetTester tester,
+      ) async {
+        await _lancer(tester, l);
+        await _ouvrir(tester);
+        ailleurs(5, age: const Duration(hours: 1));
+        await _tourner(tester);
+        // L'onglet part, revient, repart : deux demandes, l'une apres l'autre.
+        final Completer<void> une = _compte.attente = Completer<void>();
+        final Completer<void> deux = Completer<void>();
+        for (final bool parti in <bool>[true, false, true]) {
+          _derriereUnOnglet.value = parti;
+          await _laisser(tester, Duration.zero);
+        }
+        _compte.attente = deux;
+        une.complete();
+        await _laisser(tester, Duration.zero);
+        _compte.attente = null;
+        deux.complete();
+        await _laisser(tester, _longtemps);
+
+        _derriereUnOnglet.value = false;
+        await _laisser(tester, Duration.zero);
+        expect(l.montree(tester), 2);
+        expect(_revenir(5), findsOneWidget);
+        await _laisser(tester, _longtemps);
+        await _fermer(tester);
+        await _laisser(tester, _longtemps);
+        expect(gardee(), 5);
+        expect(_compte.envois, isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('reste sous les yeux pendant qu on lit plus loin ailleurs : '
           'la page qu on y tourne ensuite n efface rien, on le dit', (
         WidgetTester tester,

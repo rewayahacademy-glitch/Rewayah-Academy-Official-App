@@ -358,56 +358,84 @@ void main() {
       }
     }
 
-    testWidgets('$ou : le livre met du temps a s ouvrir ; la page lue ailleurs '
-        'se propose une fois qu on le voit', (WidgetTester tester) async {
-      final VoletLivre volet = _enfants.plan(LivreClasse.priere).voletDe(5);
-      PlaceLecture page(int numero, Duration age) => PlaceLecture(
-        ressource: LivreClasse.priere.ressourceId,
-        le: DateTime.now().toUtc().subtract(age),
-        endroit: PlaceLivre(
-          partie: volet.partie,
-          pages: PlaceLivre.pagesDe(LivreClasse.priere, volet),
-          page: numero,
-          lieu: const LieuLivre(1),
-        ).garde,
-      );
-      // La page 3 se lisait ici, sans reseau ; la 7, sur la tablette.
-      await carnetSurAppareil(
-        _appareil,
-        LectureDe(
-          mode: _enfants.garde,
-          places: placesDe(<PlaceLecture>[
-            page(3, const Duration(minutes: 5)).avec(aEnvoyer: true),
-          ]),
-        ),
-      );
-      final FauxMaLecture compte = FauxMaLecture(
-        moi: LectureDe(
-          mode: _enfants.garde,
-          places: placesDe(<PlaceLecture>[page(7, const Duration(hours: 1))]),
-        ),
-      );
-      final Completer<bool> acces = Completer<bool>();
-      _acces = () => acces.future;
-      await _ouvrir(tester, LivreClasse.priere, ecran: ecran, compte: compte);
-      for (int i = 0; i < 4; i++) {
-        await _attendre(tester);
-      }
-      expect(_pages(tester), isEmpty);
+    // Le serveur tarde a dire qu'on a le droit d'ouvrir le livre, ou son fichier
+    // tarde a venir ; le compte repond avant que le livre soit pret, ou apres.
+    for (final bool droit in <bool>[true, false]) {
+      for (final bool tot in <bool>[true, false]) {
+        testWidgets(
+          '$ou : ${droit ? 'le droit' : 'le fichier'} tarde, le compte '
+          'repond ${tot ? 'tot' : 'ensuite'} ; la page lue ailleurs se propose '
+          'une fois qu on voit le livre',
+          (WidgetTester tester) async {
+            const LivreClasse livre = LivreClasse.coran;
+            PlaceLecture page(int numero, Duration age) {
+              final VoletLivre volet = _enfants.plan(livre).voletDe(numero);
+              return PlaceLecture(
+                ressource: livre.ressourceId,
+                le: DateTime.now().toUtc().subtract(age),
+                endroit: PlaceLivre(
+                  partie: volet.partie,
+                  pages: PlaceLivre.pagesDe(livre, volet),
+                  page: numero,
+                  lieu: _lire(volet.fichier)
+                      .page('', numero - volet.etat.premier + 1)
+                      .lieu,
+                ).garde,
+              );
+            }
 
-      acces.complete(true);
-      final Finder revenir = find
-          .text(t.salle.coranEleve.revenirPage(page: 7))
-          .hitTestable();
-      await _attendre(tester);
-      expect(_pages(tester), contains(3));
-      expect(revenir, findsOneWidget);
-      await _attendre(tester);
-      await _attendre(tester);
-      expect(revenir, findsNothing, reason: 'elle s efface seule');
-      expect(compte.envois, isEmpty);
-      expect(tester.takeException(), isNull);
-    });
+            // La page 60 se lisait ici, sans reseau ; la 20, sur la tablette. Le
+            // livre se montre dans une autre taille : il faut son fichier pour s'y
+            // retrouver.
+            await carnetSurAppareil(
+              _appareil,
+              LectureDe(
+                mode: _adultes.garde,
+                places: placesDe(<PlaceLecture>[
+                  page(lue, const Duration(minutes: 5)).avec(aEnvoyer: true),
+                ]),
+              ),
+            );
+            final Completer<void> reponse = Completer<void>();
+            final FauxMaLecture compte = FauxMaLecture(
+              moi: LectureDe(
+                mode: _adultes.garde,
+                places: placesDe(<PlaceLecture>[
+                  page(20, const Duration(hours: 1)),
+                ]),
+              ),
+            )..attente = tot ? null : reponse;
+            final Completer<bool> arrive = Completer<bool>();
+            droit
+                ? _acces = () => arrive.future
+                : _lents['coran-adultes'] = arrive;
+            await _ouvrir(tester, livre, ecran: ecran, compte: compte);
+            if (!tot) reponse.complete();
+            for (int i = 0; i < 4; i++) {
+              await _attendre(tester);
+            }
+            expect(_pages(tester), isEmpty);
+
+            arrive.complete(true);
+            final Finder revenir = find
+                .text(
+                  t.salle.coranEleve.revenirPage(
+                    page: _memeEndroit(livre, 20, _enfants, _adultes),
+                  ),
+                )
+                .hitTestable();
+            await _attendre(tester);
+            expect(_pages(tester), contains(adulte));
+            expect(revenir, findsOneWidget);
+            await _attendre(tester);
+            await _attendre(tester);
+            expect(revenir, findsNothing, reason: 'elle s efface seule');
+            expect(compte.envois, isEmpty);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
 
     testWidgets('$ou : une taille qui n arrive pas se dit dans une feuille, '
         'pas sur tout l ecran, meme en tres grand texte', (
