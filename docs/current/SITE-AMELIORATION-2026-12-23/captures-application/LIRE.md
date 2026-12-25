@@ -77,5 +77,5 @@ Dans trois films, un fondu relie deux moments que la vie sépare : les jours ava
 - **Tout écran avec un prix** : il change, et le site le lit dans la base. **Toute page du Coran** : aucun verset sur une image du site.
 - **Praxis** : les images fixes de l'inscription sont découpées sous lui. Dans les films, il se voit en entier quand l'écran où il est s'ouvre (« Avant la classe », la candidature) :
   « c'est le vrai écran, et il est le visage de l'académie » (pilote, 24/12).
-- **Un livre de classe en arabe ou en anglais** : les cinq livres n'existent qu'avec des explications en français. Il ne s'ouvre que dans le film français ; dans les deux autres
-  langues, la Bibliothèque passe de la grille à la liste, puis revient.
+- **Un livre de classe ouvert** : son en-tête montre un petit personnage à côté de l'âge (« 6 à 13 ans »), et le site n'en montre aucun (directeur, 24/12 ; pilote, 25/12). Ses explications
+  n'existent aussi qu'en français. Le film passe de la grille à la liste, puis revient.

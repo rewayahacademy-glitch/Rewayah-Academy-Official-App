@@ -20,7 +20,7 @@
 | Familles, haut de page, en anglais, en espagnol et en portugais, le film du compte rendu | « saturday » | « Saturday », comme l'application depuis #1149 |
 | Partout où l'on voit les profils ou le compte rendu, en arabe | « بعد 1 ي », et un fuseau horaire écrit à l'envers | « بعد يوم », et le fuseau à l'endroit, comme l'application depuis #1153 |
 | Cours, la Bibliothèque, en anglais, en espagnol et en portugais | « Al-Fatihah » | « Al-Fatiha », comme partout ailleurs, depuis #1128 |
-| Cours, la Bibliothèque, le film en français | L'ancien en-tête du livre | Le nouveau, avec l'âge du livre (« 6 à 13 ans ») et son petit signe, depuis #1128 |
+| Cours, la Bibliothèque, le film en français | De la grille à la liste, puis « Apprendre à lire » s'ouvre et la page tourne | De la grille à la liste, puis retour, comme en arabe et en anglais. L'en-tête du livre montre depuis #1128 un petit personnage à côté de l'âge : le site n'en montre aucun (directeur, 24/12 ; pilote, 25/12) |
 | Ce que dit un lecteur d'écran à la place de l'image | L'ancienne carte | La nouvelle, en cinq langues |
 
 Rien d'autre ne bouge : la place de l'image, le texte, le lien, et l'endroit où commence chaque carte. La carte du bas est seulement un peu moins haute.
