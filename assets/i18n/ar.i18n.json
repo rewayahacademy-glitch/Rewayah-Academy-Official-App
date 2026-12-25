@@ -21524,7 +21524,7 @@
       "femme": "امرأة",
       "garcon": "ولد",
       "fille": "بنت",
-      "reponse": "شكرًا. تتكوّن الفصول حسب الجنس."
+      "reponse": "شكرًا لك، وصلتنا إجابتك."
     },
     "famille": {
       "ditEncore": "هذا \u2068{prenom}\u2069. لننتقل إلى الطفل التالي.",
@@ -24004,6 +24004,7 @@
   "vitrine": {
     "elevesAuPlus": "لا يزيد عدد الطلاب على ⁨{n}⁩",
     "avecAutres": "في فصل مع طلاب آخرين",
+    "peutEtreMixte": "قد يكون مختلطًا",
     "titre": "اختيار موعد",
     "publicGarcons": "أولاد",
     "publicFilles": "بنات",
