@@ -11,10 +11,13 @@ import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/cadre_visage.dart';
 import 'package:rewayah_academy/core/widgets/grille_visages.dart';
+import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/media_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
+import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/fin_1d.dart';
@@ -99,6 +102,67 @@ Future<void> _refuserLaCamera(
   );
   await tester.pump();
   await commandes();
+}
+
+/// La meme salle, dont la vue dit l'echec de la connexion.
+Future<void> _direLEchec(WidgetTester tester) async {
+  final Element e = tester.element(find.byType(TelephonePleinEcran));
+  final TelephonePleinEcran w = e.widget as TelephonePleinEcran;
+  final ActionsSeance a = w.actions;
+  tester.binding.buildOwner!.buildScope(tester.binding.rootElement!, () {
+    e.update(
+      TelephonePleinEcran(
+        key: w.key,
+        vue: w.vue.copyWith(connexion: ConnexionSeance.echec),
+        actions: ActionsSeance(
+          onRetour: a.onRetour,
+          onQuitter: a.onQuitter,
+          onMicro: a.onMicro,
+          onCamera: a.onCamera,
+          onAgrandir: a.onAgrandir,
+          onReseau: a.onReseau,
+          onEleves: a.onEleves,
+          onSupports: a.onSupports,
+          onCommandes: a.onCommandes,
+          onAffichage: a.onAffichage,
+          onAjusterEcran: a.onAjusterEcran,
+          onOutil: a.onOutil,
+          onPagePrecedente: a.onPagePrecedente,
+          onPageSuivante: a.onPageSuivante,
+          onZoomMoins: a.onZoomMoins,
+          onZoomPlus: a.onZoomPlus,
+          onNotifications: a.onNotifications,
+          onReglages: a.onReglages,
+          onCompte: a.onCompte,
+          onNaviguer: a.onNaviguer,
+          onRappeler: a.onRappeler,
+          onChoisirPourReciter: a.onChoisirPourReciter,
+          onNoter: a.onNoter,
+          onSignaler: a.onSignaler,
+          onOuvrirSupport: a.onOuvrirSupport,
+          onBibliotheque: a.onBibliotheque,
+          onReessayerConnexion: () {},
+          onContinuerSansMicro: a.onContinuerSansMicro,
+          onOuvrirReglages: a.onOuvrirReglages,
+          onContexte: a.onContexte,
+          onPause: a.onPause,
+          onPresenter: a.onPresenter,
+          onRanger: a.onRanger,
+          onAllerA: a.onAllerA,
+          gestesDocument: a.gestesDocument,
+          onEffacerNotes: a.onEffacerNotes,
+          onAutoriserEcrire: a.onAutoriserEcrire,
+          onTableau: a.onTableau,
+          onChangerCamera: a.onChangerCamera,
+          onEcrireClasse: a.onEcrireClasse,
+        ),
+        local: w.local,
+      ),
+    );
+  });
+  for (int i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
 }
 
 final Finder _grille = find.byKey(GrilleVisages.cle);
@@ -428,6 +492,138 @@ void main() {
     });
   }
 
+  // Relecture de #1158 : la connexion tombe pendant la derniere minute.
+  for (final (Size taille, double echelle) in const <(Size, double)>[
+    (Size(568, 320), 1),
+    (Size(740, 360), 1),
+    (Size(740, 360), 2),
+    (Size(568, 320), 2),
+  ]) {
+    testWidgets('${taille.width.toInt()}, texte x$echelle, derniere minute et '
+        'bloc de secours : « Reessayer » et le compte se lisent', (
+      WidgetTester tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = echelle;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final SalleFin salle = await monterFin(
+        tester,
+        personne: enseignantFin,
+        maintenant: coupureDemo.subtract(const Duration(seconds: 40)),
+        taille: taille,
+        seul: false,
+      );
+      for (final bool panneau in const <bool>[false, true]) {
+        if (panneau) {
+          await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
+        }
+        await avancer(tester, salle, const Duration(seconds: 1));
+        await tester.pump(const Duration(milliseconds: 500));
+        await _direLEchec(tester);
+        if (dossierCapture != null) {
+          await capturerVue(
+            tester,
+            'echec-fin-${taille.width.toInt()}-x$echelle'
+            '${panneau ? '-plus' : ''}',
+          );
+        }
+        expect(tester.takeException(), isNull);
+        final Rect barre = tester.getRect(find.byType(BarreCommandesTelephone));
+        // A 200 %, le bloc garde un cinquieme de l'ecran et defile en
+        // lui-meme : « Reessayer » s'y atteint.
+        final Finder reessayer = find.text(t.salle.secours.reessayer);
+        await tester.ensureVisible(reessayer);
+        await tester.pump();
+        expect(reessayer.hitTestable(), findsOneWidget);
+        final Rect compte = tester.getRect(
+          find.text(t.salle.finSeance.fermeDansMoinsUneMinute),
+        );
+        expect(compte.overlaps(barre), isFalse, reason: '$compte $barre');
+        expect(
+          find.text(t.salle.finSeance.fermeDansMoinsUneMinute).hitTestable(),
+          findsOneWidget,
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  // La vraie salle quitte la scene quand la connexion est perdue pour de bon :
+  // sa page garde « Reessayer » a portee, texte agrandi compris.
+  testWidgets('568, texte x2, connexion perdue : « Reessayer » s atteint', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final SalleFin salle = await monterFin(
+      tester,
+      personne: enseignantFin,
+      maintenant: coupureDemo.subtract(const Duration(seconds: 40)),
+      taille: const Size(568, 320),
+      seul: false,
+    );
+    salle.moteur.poser(EtatSalle.echec);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+    final Finder reessayer = find.text(t.commun.reessayer);
+    await tester.ensureVisible(reessayer);
+    await tester.pump();
+    expect(reessayer.hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('740, texte x1, derniere minute : le message de la camera, qui '
+      'tient, reste', (WidgetTester tester) async {
+    const Size taille = Size(740, 360);
+    final SalleFin salle = await monterFin(
+      tester,
+      personne: enseignantFin,
+      maintenant: coupureDemo.subtract(const Duration(seconds: 40)),
+      taille: taille,
+      seul: false,
+    );
+    await _refuserLaCamera(tester, salle.moteur, taille);
+    expect(find.text(t.salle.cameraEchec), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // « Visite de controle possible. » protege les enfants : jamais couverte.
+  for (final Size taille in const <Size>[
+    Size(568, 320),
+    Size(667, 375),
+    Size(740, 360),
+  ]) {
+    testWidgets('${taille.width.toInt()}, texte x2, menu ouvert : la mention '
+        'de la visite se lit', (WidgetTester tester) async {
+      await _classe(tester, taille: taille, eleves: 8, echelle: 2);
+      for (final Key k in <Key>[
+        BarreCommandesTelephone.clePlus,
+        BarreCommandesTelephone.cleEleves,
+      ]) {
+        if (!commandesVisibles(tester)) {
+          await ramenerCommandes(tester, Offset(4, taille.height / 2));
+        }
+        await tester.tap(find.byKey(k));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final Rect mention = tester.getRect(
+          find.text(t.salle.bandeauPermanent),
+        );
+        final Rect menu = tester.getRect(find.byType(PanneauSeance));
+        if (dossierCapture != null) {
+          await capturerVue(
+            tester,
+            'mention-${taille.width.toInt()}-x2-'
+            '${k == BarreCommandesTelephone.clePlus ? 'plus' : 'eleves'}',
+          );
+        }
+        expect(menu.overlaps(mention), isFalse, reason: '$menu $mention');
+        await tester.tap(find.byKey(PanneauSeance.cleReduire).first);
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
   testWidgets('le numero de la page grandit avec le texte', (
     WidgetTester tester,
   ) async {
@@ -582,6 +778,8 @@ void main() {
     expect(images(), hasLength(8));
     final Map<String, Element> avant = images();
     await publier(9);
+    // Les huit visages qu'on voyait sont encore a l'ecran, les memes.
+    expect(images().keys.toSet(), containsAll(avant.keys));
     memesImages(avant, images());
     final String numero = tester
         .widget<Text>(find.byKey(const ValueKey<String>('nav-position')))

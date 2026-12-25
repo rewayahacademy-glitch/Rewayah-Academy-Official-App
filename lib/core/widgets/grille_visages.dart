@@ -400,6 +400,9 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
         }
         suite.add(deja);
       } else {
+        // Tout le monde tenait sur une page : si l'arrivee en ouvre une
+        // deuxieme, on reste avec ceux qu'on voyait, pas avec elle.
+        if (_pagesAvant <= 1) _premier = 0;
         final _Pose nouvelle = _Pose(
           e.cle,
           e.cadre,

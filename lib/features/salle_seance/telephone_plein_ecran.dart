@@ -863,6 +863,21 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   /// La capsule garde son image quand elle change de place (telephone tourne).
   final GlobalKey _cleCapsule = GlobalKey();
 
+  /// Les hauteurs du bandeau de secours et du message (la camera), mesurees
+  /// meme quand le message est retire : le choix n'oscille pas.
+  double _hauteurSecours = 0;
+  double _hauteurMessage = 0;
+
+  void _surHauteurSecours(double h) {
+    if (!mounted || _hauteurSecours == h) return;
+    setState(() => _hauteurSecours = h);
+  }
+
+  void _surHauteurMessage(double h) {
+    if (!mounted || _hauteurMessage == h) return;
+    setState(() => _hauteurMessage = h);
+  }
+
   void _surHauteurAlertes(double h) {
     if (!mounted || _hauteurAlertes == h) return;
     setState(() => _hauteurAlertes = h);
@@ -1321,16 +1336,23 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // Telephone couche, un long message a 200 % : sous la hauteur des deux
           // fleches, aucun visage ne se lit. La grille attend qu'on ferme le
           // message, elle ne deborde pas sous la barre.
+          // La connexion est perdue pendant la derniere minute : son bloc et le
+          // compte prennent la largeur, l'un sous l'autre ; les images, arretees,
+          // attendent.
+          final bool echecPresse =
+              couchee && vue.voitBlocEchec && PorteeFinSeance.presse(context);
           final bool sceneTient =
               !couchee ||
-              ecran.height -
-                      marges.vertical -
-                      (_hauteurBasScene ??
-                          diametreBoutonAppel(context) + 2 * AppSpacing.lg) -
-                      hauteurMentionSalle -
-                      AppSpacing.sm -
-                      (_hauteurAlertes ?? 0) >=
-                  2 * AppMetriques.of(context).cibleTactile;
+              !echecPresse &&
+                  ecran.height -
+                          marges.vertical -
+                          (_hauteurBasScene ??
+                              diametreBoutonAppel(context) +
+                                  2 * AppSpacing.lg) -
+                          hauteurMentionSalle -
+                          AppSpacing.sm -
+                          (_hauteurAlertes ?? 0) >=
+                      2 * AppMetriques.of(context).cibleTactile;
           final Widget? page =
               pageVue ??
               (sceneDevant
@@ -1454,14 +1476,38 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
             ),
           );
           const double sousLaMention = hauteurMentionSalle + AppSpacing.sm;
+          // Telephone couche, la derniere minute : l'echec de connexion et son
+          // « Reessayer » restent toujours. Un autre message ne part que s'il
+          // pousserait le compte a rebours sous la barre, ou sur un menu.
+          final bool messageTient =
+              !couchee ||
+              !PorteeFinSeance.presse(context) ||
+              sousLaMention +
+                      _hauteurSecours +
+                      _hauteurMessage +
+                      (_hauteurIle ?? 0) +
+                      (comptePresse
+                          ? PanneauSeance.hauteurMinimale(
+                              context,
+                              forme: FormePanneau.feuille,
+                            )
+                          : 0) <=
+                  hauteurLibre;
           final double hautColonne = !capsule
               ? 0
               : couchee
               ? marges.top +
                     (comptePresse
-                        ? sousLaMention + (_hauteurIle ?? 0)
-                        : sansPrendreAuMenu(
-                            sousLaMention + (_hauteurAlertes ?? 0),
+                        ? sousLaMention +
+                              (_hauteurAlertes ?? 0) +
+                              (_hauteurIle ?? 0)
+                        // « Visite de controle possible. » protege les
+                        // enfants : un menu ouvert ne la couvre jamais.
+                        : math.max(
+                            hauteurMentionSalle,
+                            sansPrendreAuMenu(
+                              sousLaMention + (_hauteurAlertes ?? 0),
+                            ),
                           ))
               : MediaQuery.paddingOf(context).top +
                     (capsuleCede
@@ -1530,7 +1576,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                               onPause: actions.onPause,
                               microOuvert: _microOuvertEntendu,
                               avecLigneEtat: false,
-                              finEnColonne: couchee && !comptePresse,
+                              finEnColonne:
+                                  couchee && !comptePresse && !echecPresse,
                             ),
                       ),
                     ),
@@ -1539,19 +1586,28 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // Le bandeau et l'alerte ne restent plus poses sur la
           // page : ils partent avec les commandes (un echec,
           // lui, les retient : `maintenir`).
+          final List<Widget> messages = <Widget>[
+            _MesureHauteur(
+              onHauteur: _surHauteurSecours,
+              child: BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
+            ),
+            Offstage(
+              offstage: !messageTient,
+              child: _MesureHauteur(
+                onHauteur: _surHauteurMessage,
+                child: media?.alerte ?? const SizedBox(width: double.infinity),
+              ),
+            ),
+          ];
           final List<Widget> alertes = <Widget>[
-            if (sceneDevant) ...<Widget>[
-              BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
-              ?media?.alerte,
-            ] else
+            if (sceneDevant)
+              ...messages
+            else
               MasqueAvecCommandes(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
-                    ?media?.alerte,
-                  ],
+                  children: messages,
                 ),
               ),
           ];
@@ -1579,18 +1635,13 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
-                        // La derniere minute, le compte a rebours passe devant
-                        // les messages : a 200 %, ils le poussaient sous la
-                        // barre.
-                        children: PorteeFinSeance.presse(context)
-                            ? const <Widget>[]
-                            : alertes,
+                        children: alertes,
                       ),
                     ),
                     Align(
                       alignment: AlignmentDirectional.topStart,
                       child: SizedBox(
-                        width: _profil || comptePresse
+                        width: _profil || comptePresse || echecPresse
                             ? null
                             : _largeurColonneCouchee,
                         child: Column(
@@ -1933,7 +1984,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                                       // 640 au plus (feuille du bas M3 sur
                                       // tablette), hauteur du contenu.
                                       child: _PanneauSousLeCompte(
-                                        borne: couchee && comptePresse,
+                                        borne: couchee,
                                         child: Align(
                                           key: _cleContenuPanneau,
                                           alignment: Alignment.bottomCenter,
