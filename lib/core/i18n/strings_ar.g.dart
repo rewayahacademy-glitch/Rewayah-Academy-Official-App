@@ -4037,6 +4037,9 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get fille => 'بنت';
 	@override String get homme => 'رجل';
 	@override String get femme => 'امرأة';
+	@override String get jouer => 'العب';
+	@override String get jouerDetail => 'العب بنقاط الحروف';
+	@override late final _Traductions$livresClasse$jeuPoints$ar jeuPoints = _Traductions$livresClasse$jeuPoints$ar._(_root);
 }
 
 // Path: reprendre
@@ -20303,6 +20306,61 @@ class _Traductions$livresClasse$tailles$ar extends Traductions$livresClasse$tail
 	@override String get adultes => 'الكبار';
 }
 
+// Path: livresClasse.jeuPoints
+class _Traductions$livresClasse$jeuPoints$ar extends Traductions$livresClasse$jeuPoints$fr {
+	_Traductions$livresClasse$jeuPoints$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'النقاط';
+	@override String get fermer => 'العودة إلى الكتاب';
+	@override String get rejouer => 'العب مرة أخرى';
+	@override String get aToi => 'دورك';
+	@override String get aVous => 'دوركم';
+	@override String get atchoum => 'آه… آه… عطسة!';
+	@override late final _Traductions$livresClasse$jeuPoints$enfant$ar enfant = _Traductions$livresClasse$jeuPoints$enfant$ar._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$adolescent$ar adolescent = _Traductions$livresClasse$jeuPoints$adolescent$ar._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$adulte$ar adulte = _Traductions$livresClasse$jeuPoints$adulte$ar._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$poser$ar poser = _Traductions$livresClasse$jeuPoints$poser$ar._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$lus$ar lus = _Traductions$livresClasse$jeuPoints$lus$ar._(_root);
+	@override String cest({required Object nom}) => 'هذه ⁨${nom}⁩!';
+	@override String sansPoint({required Object nom}) => 'هذه بلا نقاط: إنها ⁨${nom}⁩.';
+	@override String zoneDessus({required Object rang, required Object nom}) => 'فوق الحرف ⁨${rang}⁩، ⁨${nom}⁩';
+	@override String zoneDessous({required Object rang, required Object nom}) => 'تحت الحرف ⁨${rang}⁩، ⁨${nom}⁩';
+	@override Map<String, String> get lettres => {
+		'ا': 'ألف',
+		'ء': 'همزة',
+		'ب': 'باء',
+		'ت': 'تاء',
+		'ث': 'ثاء',
+		'ج': 'جيم',
+		'ح': 'حاء',
+		'خ': 'خاء',
+		'د': 'دال',
+		'ذ': 'ذال',
+		'ر': 'راء',
+		'ز': 'زاي',
+		'س': 'سين',
+		'ش': 'شين',
+		'ص': 'صاد',
+		'ض': 'ضاد',
+		'ط': 'طاء',
+		'ظ': 'ظاء',
+		'ع': 'عين',
+		'غ': 'غين',
+		'ف': 'فاء',
+		'ق': 'قاف',
+		'ك': 'كاف',
+		'ل': 'لام',
+		'م': 'ميم',
+		'ن': 'نون',
+		'ه': 'هاء',
+		'و': 'واو',
+		'ي': 'ياء',
+	};
+}
+
 // Path: programmeBases.bases1
 class _Traductions$programmeBases$bases1$ar extends Traductions$programmeBases$bases1$fr {
 	_Traductions$programmeBases$bases1$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -35691,6 +35749,113 @@ class _Traductions$documentsAttestes$demarches$versements$ar extends Traductions
 	@override String get mobile => 'محفظة إلكترونية';
 	@override String get autre => 'وسيلة أخرى';
 	@override String get mention => 'لا يُعدّ هذا الكشف قسيمة راتب، فصاحبه يعمل بصفة مستقلة ويتولّى بنفسه ضرائبه واشتراكاته. ويبيّن الكشف ما أرسلته الأكاديمية، لا ما وصل إلى المصرف.';
+}
+
+// Path: livresClasse.jeuPoints.enfant
+class _Traductions$livresClasse$jeuPoints$enfant$ar extends Traductions$livresClasse$jeuPoints$enfant$fr {
+	_Traductions$livresClasse$jeuPoints$enfant$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'هذه حروفك الثلاثة. انظر جيدًا إلى نقاطها.';
+	@override String get vu => 'نظرت جيدًا';
+	@override String get envoles => 'لكن يا بلال… النقاط! لقد طارت!';
+	@override String get pareilles => 'بلا نقاط، كلها متشابهة!';
+	@override String get perdues => 'بلا نقاط، تختلط علينا الحروف!';
+	@override String get remettre => 'علينا أن نعيدها. هل تساعدنا؟';
+	@override String get encore => 'بلال! مرة أخرى؟ حسنًا. هذه المرة يا قبطان، بلا مساعدة!';
+	@override String get consigne => 'أعد النقاط، بلا مساعدة.';
+	@override String get bravo => 'أحسنت!';
+	@override String get exactement => 'تمامًا!';
+	@override String get oeil => 'نظرك دقيق!';
+	@override String get place => 'انظر جيدًا إلى نقاطها: فوق أم تحت؟';
+	@override String get sansPoint => 'هذه بلا نقاط.';
+	@override String get autre => 'عُدّ جيدًا: كم نقطة، وأين؟';
+	@override String get fin => 'عادت كل النقاط!';
+	@override String get finTout => 'المنارة مضاءة كلها.';
+	@override String get finDeux => 'نافذتان مضاءتان. العب مرة أخرى لتضيء الثالثة.';
+	@override String get finUne => 'نافذة واحدة مضاءة. العب مرة أخرى لتضيء الأخريين.';
+	@override String get finAucune => 'النوافذ ما زالت تنتظر. العب مرة أخرى لتضيئها.';
+}
+
+// Path: livresClasse.jeuPoints.adolescent
+class _Traductions$livresClasse$jeuPoints$adolescent$ar extends Traductions$livresClasse$jeuPoints$adolescent$fr {
+	_Traductions$livresClasse$jeuPoints$adolescent$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'هذه ثلاثة حروف. احفظ نقاطها.';
+	@override String get vu => 'حفظتها';
+	@override String get enlever => 'توقف. سأزيل النقاط.';
+	@override String get pareilles => 'مهلًا! إنه الرسم نفسه ثلاث مرات!';
+	@override String get perdues => 'مهلًا! بلا نقاط، تختلط علينا الحروف!';
+	@override String get remettre => 'تمامًا. أعدها من الذاكرة.';
+	@override String get consigne => 'أعد النقاط، بلا مساعدة.';
+	@override String get place => 'العدد صحيح، لكن المكان غير صحيح.';
+	@override String get sansPoint => 'هذا الحرف بلا نقاط.';
+	@override String get autre => 'كم نقطة، وأين؟';
+	@override String get fin => 'عادت كل النقاط.';
+	@override String get finTout => 'من الذاكرة، بلا مساعدة: أصبحت تعرفها.';
+	@override String get finDeux => 'حرفان من المرة الأولى. العب مرة أخرى من أجل الثالث.';
+	@override String get finUne => 'حرف واحد من المرة الأولى. العب مرة أخرى من أجل الحرفين الآخرين.';
+	@override String get finAucune => 'ليس من المرة الأولى بعد. العب مرة أخرى: ستتقنها.';
+}
+
+// Path: livresClasse.jeuPoints.adulte
+class _Traductions$livresClasse$jeuPoints$adulte$ar extends Traductions$livresClasse$jeuPoints$adulte$fr {
+	_Traductions$livresClasse$jeuPoints$adulte$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'هذه ثلاثة حروف. انظروا إلى نقاطها.';
+	@override String get vu => 'نظرت';
+	@override String get enlever => 'السر كله في النقاط. سأزيلها… وعليكم إعادتها.';
+	@override String get pareilles => 'أما الشكل فهو نفسه ثلاث مرات.';
+	@override String get perdues => 'من دون النقاط تختلط الحروف.';
+	@override String get consigne => 'أعيدوا النقاط، بلا مساعدة.';
+	@override String get place => 'العدد صحيح. تحققوا من المكان.';
+	@override String get sansPoint => 'هذا الحرف بلا نقاط.';
+	@override String get autre => 'انظروا إلى المكان، ثم العدد.';
+	@override String get fin => 'عادت كل النقاط.';
+	@override String get finTout => 'أعيدت بلا مساعدة.';
+	@override String get finDeux => 'حرفان من المرة الأولى. العبوا مرة أخرى من أجل الثالث.';
+	@override String get finUne => 'حرف واحد من المرة الأولى. العبوا مرة أخرى من أجل الحرفين الآخرين.';
+	@override String get finAucune => 'ليس من المرة الأولى بعد. العبوا مرة أخرى: ستتقنونها.';
+}
+
+// Path: livresClasse.jeuPoints.poser
+class _Traductions$livresClasse$jeuPoints$poser$ar extends Traductions$livresClasse$jeuPoints$poser$fr {
+	_Traductions$livresClasse$jeuPoints$poser$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get dessus1 => 'ضع نقطة فوقها.';
+	@override String get dessus2 => 'ضع نقطتين فوقها.';
+	@override String get dessus3 => 'ضع ثلاث نقاط فوقها.';
+	@override String get dessous1 => 'ضع نقطة تحتها.';
+	@override String get dessous2 => 'ضع نقطتين تحتها.';
+	@override String get ventre1 => 'ضع نقطة في بطنها.';
+}
+
+// Path: livresClasse.jeuPoints.lus
+class _Traductions$livresClasse$jeuPoints$lus$ar extends Traductions$livresClasse$jeuPoints$lus$fr {
+	_Traductions$livresClasse$jeuPoints$lus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String dessus1({required Object nom}) => '⁨${nom}⁩، نقطة فوقها';
+	@override String dessus2({required Object nom}) => '⁨${nom}⁩، نقطتان فوقها';
+	@override String dessus3({required Object nom}) => '⁨${nom}⁩، ثلاث نقاط فوقها';
+	@override String dessous1({required Object nom}) => '⁨${nom}⁩، نقطة تحتها';
+	@override String dessous2({required Object nom}) => '⁨${nom}⁩، نقطتان تحتها';
+	@override String ventre1({required Object nom}) => '⁨${nom}⁩، نقطة في بطنها';
+	@override String aucun({required Object nom}) => '⁨${nom}⁩، بلا نقاط';
+	@override String juste({required Object lettre}) => '⁨${lettre}⁩: صحيح.';
 }
 
 // Path: classe.entree.demo.roles

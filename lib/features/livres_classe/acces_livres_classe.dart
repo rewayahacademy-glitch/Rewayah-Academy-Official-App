@@ -18,15 +18,17 @@ import 'memoire_livres_classe.dart' show profilDesLivresProvider;
 ///
 /// Un echec (reseau) lance : l'ecran distingue « pas ouvert » de « pas
 /// joignable ».
-final FutureProviderFamily<bool, LivreClasse> accesLivreClasseProvider =
-    FutureProvider.autoDispose.family<bool, LivreClasse>((
-      Ref ref,
-      LivreClasse livre,
-    ) async {
-      ref.watch(profilDesLivresProvider);
-      return await ref.watch(portCatalogueProvider).parId(livre.ressourceId) !=
-          null;
-    });
+final FutureProviderFamily<bool, LivreClasse>
+accesLivreClasseProvider = FutureProvider.autoDispose.family<bool, LivreClasse>(
+  (Ref ref, LivreClasse livre) async {
+    ref.watch(profilDesLivresProvider);
+    return await ref.watch(portCatalogueProvider).parId(livre.ressourceId) !=
+        null;
+  },
+  // Un echec se dit tout de suite, avec « Reessayer » : les relances
+  // automatiques tenaient l'ecran sur son attente pres de quarante secondes.
+  retry: (int _, Object _) => null,
+);
 
 /// Qui retrouve un livre que la direction rouvre : ceux qui le voyaient avant
 /// qu'elle le ferme ([avant], retenu sur cet appareil tant que le livre n'a pas

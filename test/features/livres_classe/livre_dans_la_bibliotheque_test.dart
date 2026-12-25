@@ -33,10 +33,13 @@ import 'package:rewayah_academy/core/widgets/image_livre.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/catalogue/petite_couverture.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/libelles_bibliotheque.dart'
     show libelleType;
+import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
+import 'package:rewayah_academy/features/tc_catalogue/routes_tc_b.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
@@ -352,6 +355,105 @@ void main() {
     expect(find.byType(LecteurLivrePage), findsNothing);
   });
 
+  // Le jeu bouge sans cesse (la mer, un clin d'oeil) : il ne « s'arrete » pas.
+  Future<void> attendreLeJeu(WidgetTester tester) async {
+    for (int i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final AppRole role in <AppRole>[
+    AppRole.student,
+    AppRole.guardian,
+    AppRole.teacher,
+    AppRole.admin,
+  ]) {
+    testWidgets('${role.name} : du livre au jeu, et retour a la meme page', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, role, adresse, _bibliotheque());
+      final Finder jouer = find.byKey(LecteurLivrePage.jouerKey);
+      // La page d'ouverture et l'annonce du chapitre 1 n'ont pas de jeu.
+      for (int i = 0; i < 2; i++) {
+        expect(jouer, findsNothing);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+      }
+      expect(jouer, findsOneWidget);
+      await tester.tap(jouer);
+      await attendreLeJeu(tester);
+      final JeuPointsPage jeu = tester.widget<JeuPointsPage>(
+        find.byType(JeuPointsPage),
+      );
+      expect((jeu.lecon, jeu.age), ('L1', AgeLivre.enfants));
+      expect(find.byType(ScenePoints), findsOneWidget);
+      await tester.tap(find.byKey(JeuPointsPage.retourKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(JeuPointsPage), findsNothing);
+      expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+      expect(jouer, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('le jeu s ouvre aussi par son adresse, et le retour mene au '
+      'livre', (WidgetTester tester) async {
+    final GoRouter r = await _monter(
+      tester,
+      AppRole.student,
+      RoutesTcB.versJeu(_livre.ressourceId, lecon: 'L5', age: AgeLivre.adultes),
+      _bibliotheque(),
+    );
+    await attendreLeJeu(tester);
+    expect(_chemin(r), '$adresse/jouer');
+    final ScenePoints scene = tester.widget<ScenePoints>(
+      find.byType(ScenePoints),
+    );
+    expect(scene.moteur.partie.lettres, <String>['د', 'ذ', 'خ']);
+    expect(scene.moteur.berce, isFalse);
+    await tester.tap(find.byKey(JeuPointsPage.retourKey));
+    await tester.pumpAndSettle();
+    expect(_chemin(r), adresse);
+    expect(find.byType(LecteurLivrePage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('une adresse incomplete ouvre le premier jeu ; un livre sans jeu '
+      'montre le livre', (WidgetTester tester) async {
+    await _monter(tester, AppRole.student, '$adresse/jouer', _bibliotheque());
+    await attendreLeJeu(tester);
+    final ScenePoints scene = tester.widget<ScenePoints>(
+      find.byType(ScenePoints),
+    );
+    expect(scene.moteur.partie.lettres, <String>['ب', 'ت', 'ث']);
+    expect(scene.moteur.berce, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _monter(
+      tester,
+      AppRole.student,
+      '${Routes.tcBibliotheque}/${LivreClasse.priere.ressourceId}/jouer',
+      _bibliotheque(ressources: _rayon),
+    );
+    expect(find.byType(JeuPointsPage), findsNothing);
+    expect(find.byType(LecteurLivrePage), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('un livre que la direction retient : son jeu aussi', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      AppRole.student,
+      '$adresse/jouer?lecon=L2',
+      _bibliotheque(ressources: <LibraryResource>[_catalogue.last]),
+    );
+    expect(find.byType(JeuPointsPage), findsOneWidget);
+    expect(find.byType(ScenePoints), findsNothing);
+    expect(find.text(t.tc.bibliotheque.introuvable.message), findsOneWidget);
+  });
+
   test('qui ouvre l adresse d un livre : la direction aussi, et elle '
       'seulement un livre', () {
     String? decision(AppRole role, String chemin) => deciderRedirection(
@@ -367,7 +469,13 @@ void main() {
         AppRole.teacher,
         AppRole.admin,
       ]) {
-        expect(decision(role, page), isNull, reason: '${role.name} ${l.name}');
+        for (final String chemin in <String>[page, '$page/jouer']) {
+          expect(
+            decision(role, chemin),
+            isNull,
+            reason: '${role.name} ${l.name}',
+          );
+        }
       }
       for (final AppRole role in <AppRole>[
         AppRole.accountant,
@@ -381,7 +489,18 @@ void main() {
       }
     }
     expect(decision(AppRole.admin, Routes.tcBibliotheque), isNotNull);
-    expect(decision(AppRole.admin, '${Routes.tcBibliotheque}/pdf'), isNotNull);
+    for (final String ailleurs in <String>[
+      'pdf',
+      'pdf/jouer',
+      'jouer',
+      'pdf/${_livre.ressourceId}',
+    ]) {
+      expect(
+        decision(AppRole.admin, '${Routes.tcBibliotheque}/$ailleurs'),
+        isNotNull,
+        reason: ailleurs,
+      );
+    }
   });
 
   group('la liste de la direction', () {

@@ -379,6 +379,30 @@ class ChapitreLivre {
   final String arabe;
 }
 
+/// Une couleur qui change de gauche a droite, dans les unites de la forme
+/// qu'elle remplit.
+class DegradeLivre {
+  /// Cree un degrade.
+  DegradeLivre({required this.debut, required this.fin, required this.arrets});
+
+  /// L'abscisse de la premiere couleur.
+  final double debut;
+
+  /// L'abscisse de la derniere.
+  final double fin;
+
+  /// Les couleurs, et leur place entre 0 et 1.
+  final List<(double, Color)> arrets;
+
+  /// Le pinceau.
+  late final Shader pinceau = Gradient.linear(
+    Offset(debut, 0),
+    Offset(fin, 0),
+    <Color>[for (final (double, Color) a in arrets) a.$2],
+    <double>[for (final (double, Color) a in arrets) a.$1],
+  );
+}
+
 /// Un fichier de livre de classe, lu : les pages d'une partie dans une taille
 /// ([FichierLivre]), ses dessins partages, sa table. Ses pages se comptent ici
 /// depuis 1 ; leur numero dans le livre est celui du plan ([PlanLivre]).
@@ -390,6 +414,7 @@ class LivreLu {
     required this.polices,
     required this.couleurs,
     required this.sombres,
+    required this.degrades,
     required this.styles,
     required this._traces,
     required this.formes,
@@ -410,6 +435,7 @@ class LivreLu {
       coran: coran,
       couleurs: _couleurs(j['couleurs']),
       sombres: j['sombres'] == null ? null : _couleurs(j['sombres']),
+      degrades: _degrades(j['couleurs']),
       styles: <StyleTexteLivre>[
         for (final Object? s in j['styles']! as List<Object?>)
           if (s case <Object?>[
@@ -500,7 +526,32 @@ class LivreLu {
   ];
 
   static List<Color> _couleurs(Object? brut) => <Color>[
-    for (final Object? c in brut! as List<Object?>) _couleur(c! as String),
+    for (final Object? c in brut! as List<Object?>)
+      _couleur(c is String ? c : _arrets(c! as List<Object?>)[1].$2),
+  ];
+
+  /// Les couleurs qui sont un degrade (`["d", debut, fin, [place, couleur]…]`),
+  /// par rang. Aucune page de livre n'en a : seulement les personnages du jeu,
+  /// tels que leur dessin les ombre.
+  static Map<int, DegradeLivre> _degrades(Object? brut) => <int, DegradeLivre>{
+    for (final (int i, Object? c) in (brut! as List<Object?>).indexed)
+      if (c is List<Object?>)
+        i: DegradeLivre(
+          debut: (c[1]! as num).toDouble(),
+          fin: (c[2]! as num).toDouble(),
+          arrets: <(double, Color)>[
+            for (final (double place, String couleur) in _arrets(c))
+              (place, _couleur(couleur)),
+          ],
+        ),
+  };
+
+  static List<(double, String)> _arrets(List<Object?> c) => <(double, String)>[
+    for (final Object? a in c.skip(3))
+      if (a case <Object?>[final num place, final String couleur])
+        (place.toDouble(), couleur)
+      else
+        throw const FormatException('degrade illisible'),
   ];
 
   /// `#RRVVBB`, ou `#RRVVBBAA`.
@@ -528,6 +579,9 @@ class LivreLu {
 
   /// Les memes, sur une page sombre ; `null` : la page reste claire.
   final List<Color>? sombres;
+
+  /// Celles des [couleurs] qui sont un degrade, par rang.
+  final Map<int, DegradeLivre> degrades;
 
   /// Les couleurs du theme.
   List<Color> couleursDe({required bool sombre}) =>
