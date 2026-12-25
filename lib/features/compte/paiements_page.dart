@@ -22,7 +22,8 @@ import '../../core/widgets/skeleton.dart';
 import '../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
 import '../foyer/bandeau_a_verifier.dart' show BandeauxAVerifierFoyer;
 import '../foyer/fiche/mouvements_page.dart' show phraseRemboursement;
-import '../foyer/finances_foyer.dart' show financesFoyerProvider, rechargePosee;
+import '../foyer/finances_foyer.dart'
+    show financesFoyerProvider, rechargeEnAttente, rechargePosee;
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
 
@@ -161,6 +162,7 @@ class PaiementsComptePage extends ConsumerWidget {
           child: ActionPrincipale(
             key: rechargerKey,
             libelle: t.adulte.paiements.recharger,
+            enCours: rechargeEnAttente(ref, ref.watch(financesFoyerProvider)),
             onPress: recharger,
             pleineLargeur: false,
           ),

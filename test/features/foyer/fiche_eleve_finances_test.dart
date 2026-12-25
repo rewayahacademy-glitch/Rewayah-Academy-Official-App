@@ -942,7 +942,8 @@ void main() {
 
     // PAIEMENT-A-VERIFIER : les finances comptent encore comme due une somme
     // deja recue ; seule la liste sait qu'elle est a verifier. La lecture en
-    // attente ne propose donc rien ; perdue, la somme due se paie comme avant.
+    // attente montre donc le bouton qui attend, sans rien ouvrir ; perdue, la
+    // somme due se paie comme avant.
     for (final (String cas, Future<List<BeneficiaireRecharge>> Function() lire)
         in <(String, Future<List<BeneficiaireRecharge>> Function())>[
           ('en attente', () => Completer<List<BeneficiaireRecharge>>().future),
@@ -962,7 +963,11 @@ void main() {
           recharge: ListeAPayer(lire),
           depart: _chemin(_mariam),
         );
-        expect(payer, cas == 'perdue' ? findsOneWidget : findsNothing);
+        expect(payer, findsOneWidget);
+        expect(
+          tester.widget<ActionPrincipale>(payer).enCours,
+          cas == 'en attente',
+        );
       });
     }
   });

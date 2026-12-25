@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show Key;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_dette_famille.dart';
@@ -15,9 +16,14 @@ import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/features/compte/carte_a_regler.dart';
+import 'package:rewayah_academy/features/compte/paiements_page.dart';
 import 'package:rewayah_academy/features/foyer/bandeau_a_verifier.dart';
 import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
+import 'package:rewayah_academy/features/foyer/finances_foyer.dart';
+import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
 
 import '../../router/support_routeur.dart' show stabiliser;
@@ -258,6 +264,54 @@ void main() {
           greaterThan(0),
         );
         expect(find.textContaining(RegExp('^Payer')), findsNothing);
+      });
+    }
+
+    // Tant que la liste se lit, le bouton est a sa place et attend ; ensuite il
+    // sert, ou laisse la place a la carte. Jamais un vide, jamais un second
+    // paiement ouvert entre-temps.
+    for (final (String ecran, String adresse, Key bouton)
+        in <(String, String, Key)>[
+          (
+            'l enfant',
+            Routes.ficheEleveSousPage(_mariam, 'finances'),
+            FinancesElevePage.rechargerKey,
+          ),
+          ('le Foyer', Routes.tuteurFoyer, SyntheseSoldesFoyer.rechargerKey),
+          (
+            'le Compte',
+            Routes.compteTuteurSousPage('paiements'),
+            PaiementsComptePage.rechargerKey,
+          ),
+        ]) {
+      testWidgets('« Payer » attend a vue d oeil : $ecran', (
+        WidgetTester tester,
+      ) async {
+        final ServeurPaiement serveur = _serveur()..attente = Completer<void>();
+        final Paiement p = await _ouvrir(tester, serveur, adresse);
+        ActionPrincipale lu() =>
+            tester.widget<ActionPrincipale>(find.byKey(bouton));
+        expect(lu().enCours, isTrue);
+        final Uri avant = p.lieu;
+        await tester.ensureVisible(find.byKey(bouton));
+        await tester.tap(find.byKey(bouton), warnIfMissed: false);
+        await stabiliser(tester);
+        expect(p.lieu, avant);
+        if (ecran == 'le Foyer') {
+          final LienFleche lien = tester.widget<LienFleche>(
+            find.byKey(FoyerPage.rechargerPourKey(_mariam)),
+          );
+          expect(lien.enCours, isTrue);
+        }
+        serveur.attente!.complete();
+        await stabiliser(tester);
+        if (ecran == 'l enfant') {
+          expect(find.byKey(bouton), findsNothing);
+          expect(texte('RWY-TEST-7'), findsOneWidget);
+        } else {
+          // Ibrahim, lui, a de quoi payer.
+          expect(lu().enCours, isFalse);
+        }
       });
     }
 

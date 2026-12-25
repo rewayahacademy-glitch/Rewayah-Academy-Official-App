@@ -106,18 +106,31 @@ bool? aPayer(WidgetRef ref, FinancesProfil f) {
   return reste ?? paiementPropose(lecture, profilId: f.profilId);
 }
 
+/// Vrai quand une somme est due et que « Payer » n'attend plus que la liste des
+/// paiements a verifier : le bouton est a sa place, en attente, au lieu
+/// d'apparaitre ensuite.
+bool payerEnAttente(WidgetRef ref, FinancesProfil f) =>
+    (resteAPayer(f) ?? false) && aPayer(ref, f) == null;
+
+/// Vrai quand un eleve du foyer est dans ce cas ([payerEnAttente]).
+bool rechargeEnAttente(WidgetRef ref, AsyncValue<FinancesFoyer> lecture) =>
+    financesParProfil(lecture).values
+        .any((FinancesProfil f) => payerEnAttente(ref, f));
+
 /// Vrai quand « Recharger plusieurs profils » est pose : les finances sont
 /// rendues et le foyer a de quoi payer. C'est alors lui le seul bouton plein du
 /// Foyer ; sinon (production, chargement, erreur, rien a payer), « Ajouter un
 /// profil eleve » est le bouton plein.
 ///
-/// De quoi payer : un eleve ([aPayer]), les frais dus par la famille (ou une
-/// dette qui n'a pas pu etre lue), ou le premier mois d'un eleve dont les
-/// finances ne sont pas encore rendues.
+/// De quoi payer : un eleve ([aPayer], ou [payerEnAttente] : pose, mais en
+/// attente), les frais dus par la famille (ou une dette qui n'a pas pu etre
+/// lue), ou le premier mois d'un eleve dont les finances ne sont pas encore
+/// rendues.
 bool rechargePosee(WidgetRef ref, AsyncValue<FinancesFoyer> lecture) {
   if (!lecture.hasValue || lecture.hasError) return false;
   final FinancesFoyer foyer = lecture.requireValue;
-  if (foyer.profils.any((FinancesProfil f) => aPayer(ref, f) ?? false)) {
+  if (rechargeEnAttente(ref, lecture) ||
+      foyer.profils.any((FinancesProfil f) => aPayer(ref, f) ?? false)) {
     return true;
   }
   // Lue comme sa carte la lit : sans source ou sans ce droit, ce n'est ni un
@@ -221,6 +234,7 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
       final Widget bouton = ActionPrincipale(
         key: rechargerKey,
         libelle: t.foyer.finances.rechargerPlusieurs,
+        enCours: rechargeEnAttente(ref, lecture),
         pleineLargeur: mobile,
         onPress: onRechargerPlusieurs,
       );

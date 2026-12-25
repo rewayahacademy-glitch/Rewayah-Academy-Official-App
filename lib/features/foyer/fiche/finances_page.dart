@@ -783,9 +783,11 @@ class VueFinancesProfil extends ConsumerWidget {
     final String libelle = moisSuivant == null
         ? libelleRecharger
         : libelleMoisSuivant(moisSuivant);
+    final bool attente = payerEnAttente(ref, finance);
     final Widget boutonRecharger = ActionPrincipale(
       key: FinancesElevePage.rechargerKey,
       libelle: libelle,
+      enCours: attente,
       libelleSemantique: rechargerNouveau
           ? libelleAvecNouveaute(libelle, true)
           : null,
@@ -820,7 +822,7 @@ class VueFinancesProfil extends ConsumerWidget {
     // Revue 3 g : « Recharger {prenom} » d'abord, 16 sous la note, puis
     // « Voir les mouvements » 8 dessous. Sur bureau a trois colonnes,
     // l'historique porte « Voir tout » : pas de second lien.
-    final bool payable = aPayer(ref, finance) ?? false;
+    final bool payable = attente || (aPayer(ref, finance) ?? false);
     final Widget actions = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
