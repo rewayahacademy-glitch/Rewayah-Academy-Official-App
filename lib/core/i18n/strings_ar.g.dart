@@ -3999,12 +3999,20 @@ class _Traductions$passage$ar extends Traductions$passage$fr {
 	@override String bout({required Object bout, required Object ou}) => '⁨${bout}⁩: ⁨${ou}⁩';
 	@override String get aideVersets => 'اسحب إحدى الدائرتين، أو المس آية.';
 	@override String get aideLignes => 'اسحب إحدى الدائرتين، أو المس سطرًا.';
+	@override String get aideGestes => 'اسحب إحدى الدائرتين، أو المس خطوة.';
+	@override String get aideInvocations => 'اسحب إحدى الدائرتين، أو المس ذكرًا.';
 	@override String get aCommence => 'بدأ من';
 	@override String get sEstArrete => 'توقّف عند';
 	@override String get finVerset => 'المس الآية التي توقّف عندها الطالب.';
 	@override String get finLigne => 'المس السطر الذي توقّف عنده الطالب.';
+	@override String get finGeste => 'المس الخطوة التي توقّف عندها الطالب.';
+	@override String get finInvocation => 'المس الذكر الذي توقّف عنده الطالب.';
 	@override String get autreEndroit => 'اختيار موضع آخر';
 	@override String get ouCommence => 'من أين بدأ الطالب؟';
+	@override String get livreChange => 'تغيّر هذا الكتاب منذ هذا الدرس.';
+	@override String get livreChangeDetail => 'قد لا يكون الدرس في موضعه نفسه.';
+	@override String get livreNouveau => 'تغيّر هذا الكتاب.';
+	@override String get livreNouveauDetail => 'أعد تحميل التطبيق لعرض هذا الدرس.';
 }
 
 // Path: notifications.cloche

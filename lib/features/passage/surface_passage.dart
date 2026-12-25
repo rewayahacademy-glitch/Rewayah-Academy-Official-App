@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/passage/passage.dart';
@@ -16,6 +17,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/texte_protege.dart';
+import '../tc_mushaf/police_mushaf.dart';
 import 'mots_du_passage.dart';
 
 /// Un verset ou une ligne d'une page posee a l'ecran, et ou il se trouve.
@@ -87,7 +89,8 @@ typedef Apercu = Widget? Function(
 });
 
 /// Des mots du Coran, sur une ligne : jamais coupes, plus petits s'il le faut.
-class MotsDuCoran extends StatelessWidget {
+/// Leur place reste vide tant que leur police n'est pas la.
+class MotsDuCoran extends ConsumerWidget {
   /// Montre [mots].
   const MotsDuCoran(
     this.mots, {
@@ -106,21 +109,23 @@ class MotsDuCoran extends StatelessWidget {
   final AppColorPair fond;
 
   @override
-  Widget build(BuildContext context) => Directionality(
+  Widget build(BuildContext context, WidgetRef ref) => Directionality(
     textDirection: TextDirection.rtl,
     child: SizedBox(
       height: MediaQuery.textScalerOf(context).scale(taille * 1.6),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          mots,
-          maxLines: 1,
-          style: fond.applyTo(
-            AppTypography.mushaf15L(taille: taille, interligne: 1.6),
-          ),
-        ),
-      ),
+      child: ref.watch(policeMushafDisponibleProvider).value ?? false
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                mots,
+                maxLines: 1,
+                style: fond.applyTo(
+                  AppTypography.mushaf15L(taille: taille, interligne: 1.6),
+                ),
+              ),
+            )
+          : null,
     ),
   );
 }
@@ -140,6 +145,7 @@ typedef PageAuBord = ({String nom, VoidCallback tourner});
 /// - un bout ne traverse jamais l'autre ;
 /// - un toucher deplace le bout le plus proche ;
 /// - tire au-dela de la derniere ligne et tenu la, un bout fait tourner la page ;
+///   une liste, elle, avance quand le doigt arrive au bord de l'ecran ;
 /// - au clavier, les fleches ; au lecteur d'ecran, deux curseurs.
 ///
 /// Sans [onChange], la page se lit : le passage en couleur, le reste en retrait.
@@ -151,6 +157,7 @@ class SurfaceDuPassage extends StatefulWidget {
     required this.zones,
     required this.child,
     this.apercu,
+    this.details = const <Borne, String>{},
     this.auBord,
     this.onChange,
     this.onPose,
@@ -172,8 +179,12 @@ class SurfaceDuPassage extends StatefulWidget {
   /// Le debut d'un endroit, montre dans la bulle.
   final Apercu? apercu;
 
+  /// Ce qui distingue les endroits qui portent le meme nom, pour le lecteur
+  /// d'ecran.
+  final Map<Borne, String> details;
+
   /// La page d'a cote, quand ce bout peut y aller (1 : la suivante, -1 : la
-  /// precedente).
+  /// precedente) ; `null` : une liste, sans page a tourner.
   final PageAuBord? Function(Bout bout, int sens)? auBord;
 
   /// Le passage change, le doigt encore pose ; `null` : la page se lit.
@@ -222,6 +233,9 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   int _dehors = 0;
   Timer? _attente;
 
+  /// Fait avancer une liste sous le doigt.
+  EdgeDraggingAutoScroller? _avance;
+
   /// La page vient de tourner : le bout ne bouge plus tant que le doigt n'est
   /// pas revenu dans le texte.
   bool _tournee = false;
@@ -235,6 +249,7 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   @override
   void dispose() {
     _attente?.cancel();
+    _avance?.stopAutoScroll();
     _doigt.dispose();
     super.dispose();
   }
@@ -332,6 +347,16 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     _doigt.value = global;
     _prise = _surLeRond(bout, global) ? null : global;
     setState(() => _tenu = bout);
+    if (Scrollable.maybeOf(context, axis: Axis.vertical)
+        case final ScrollableState page when widget.auBord == null) {
+      _avance = EdgeDraggingAutoScroller(
+        page,
+        velocityScalar: AppMouvement.avanceAuBord,
+        onScrollViewScrolled: () {
+          if (mounted && _tenu != null) _tirer(_doigt.value);
+        },
+      );
+    }
     widget.onTenu?.call();
     _portail.show();
   }
@@ -344,6 +369,13 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     }
     final Offset doigt = _ici(global), point = doigt - _ecart;
     _surveillerLeBord(doigt.dy);
+    if (_dehors == 0) {
+      _avance?.startAutoScrollIfNecessary(
+        Rect.fromCenter(center: global, width: 1, height: 2 * _cote),
+      );
+    } else {
+      _avance?.stopAutoScroll();
+    }
     if (_tournee) return;
     final ZoneDePage? zone = zoneProche(_zones(), point);
     if (zone == null) return;
@@ -353,6 +385,8 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   void _lacher({required bool annule}) {
     _attente?.cancel();
     _attente = null;
+    _avance?.stopAutoScroll();
+    _avance = null;
     _dehors = 0;
     _tournee = false;
     if (!mounted) return;
@@ -511,14 +545,17 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     // Sans fin, il n'y a qu'un rond : le toucher pose l'autre.
     if (ou == null) return const SizedBox.shrink();
     final Borne? apres = _cran(bout, 1), avant = _cran(bout, -1);
+    String? dire(Borne? b) => b == null
+        ? null
+        : <String>[p.boutEnMots(b), ?widget.details[b]].join(', ');
     return Semantics(
       key: SurfaceDuPassage.cleRond(bout),
       container: true,
       slider: true,
       label: bout == Bout.debut ? t.passage.debut : t.passage.fin,
-      value: p.boutEnMots(ou),
-      increasedValue: apres == null ? null : p.boutEnMots(apres),
-      decreasedValue: avant == null ? null : p.boutEnMots(avant),
+      value: dire(ou),
+      increasedValue: dire(apres),
+      decreasedValue: dire(avant),
       onIncrease: apres == null ? null : () => _avancer(bout, 1),
       onDecrease: avant == null ? null : () => _avancer(bout, -1),
       child: _Rond(

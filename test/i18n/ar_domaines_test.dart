@@ -206,6 +206,8 @@ const Map<String, int> _domaines = <String, int>{
   'livresClasse': 40,
   // « Reprendre » : ou l'on en est de sa lecture, arabe des l'origine.
   'reprendre': 6,
+  // Le cahier par eleve : le passage d'une lecon, arabe des l'origine.
+  'passage': 20,
   // Les cartes « Le rendez-vous » et « Le chemin », arabe des l'origine.
   'cartesEleve': 35,
   // Le programme des bases, ecrit par le pilote le 24/12/2026.
