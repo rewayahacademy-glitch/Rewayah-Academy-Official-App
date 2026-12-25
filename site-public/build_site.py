@@ -524,7 +524,10 @@ def film(nom: str, langue: str, tour: int = 0) -> str:
             f'data-relancer="{esc(_t("Relancer l’animation"))}" data-version="{empreinte(*fichiers)}"' + (f' data-tour="{tour}"' if tour else ""))
 
 
-def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) -> str:
+VIDE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="   # une image d'un point : rien a telecharger
+
+
+def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool, double: bool = False) -> str:
     """Un vrai ecran de l'application, dans le cadre trace pour lui : jamais un ecran invente."""
     # Premier ecran : charge sans attendre, mais jamais avant les polices (au telephone, c'est le texte qui se lit d'abord).
     app = images["captures"][c["nom"]]
@@ -539,9 +542,14 @@ def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) ->
     if c["rayon"]:
         x, y = f"{100 * c['rayon'] / c['l']:.2f}%", f"{100 * c['rayon'] / c['h']:.2f}%"
         place += f";border-radius:{x} {x} 0 0 / {y} {y} 0 0" if c["coupe"] else f";border-radius:{x} / {y}"
+    image = (f'<img src="{adresse_image(fichiers[-1])}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
+             f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}>')
+    if prioritaire and double:
+        # Deux compositions en haut de page : chacune ne demande son image que la ou elle se voit, et tout de suite. Avant le 25/12/2026, un
+        # telephone telechargeait aussi celles de l'ordinateur (46 Ko pour rien sur Familles), et la sienne en dernier.
+        image = f'<picture><source media="{"(min-width: 600px)" if telephone else "(max-width: 599px)"}" srcset="{VIDE}">{image}</picture>'
     return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}"{film(c["nom"], cadre.langue, c["tour"])}>'
-            f'<img src="{adresse_image(fichiers[-1])}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
-            f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}></span>')
+            f'{image}</span>')
 
 
 def scene(images: dict, ident: str, css: str = "", prioritaire: bool = False, attributs: str = "") -> str:
@@ -554,7 +562,7 @@ def scene(images: dict, ident: str, css: str = "", prioritaire: bool = False, at
     for ecran in compositions:
         cadre = cadres_mod.dessiner(ident, langue, miroir, ecran)
         telephone = ecran == "tel"
-        captures = "".join(capture(images, c, cadre, prioritaire and not telephone, telephone) for c in cadre.captures)
+        captures = "".join(capture(images, c, cadre, prioritaire, telephone, "tel" in compositions) for c in cadre.captures)
         classe = " scene__cadre--tel" if telephone else " scene__cadre--large" if "tel" in compositions else ""
         cadres += f'<span class="scene__cadre{classe}">{cadre.svg()}{captures}</span>'
     mention = ""

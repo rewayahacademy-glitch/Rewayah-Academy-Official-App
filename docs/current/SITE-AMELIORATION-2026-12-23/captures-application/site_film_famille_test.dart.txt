@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart' show QualiteLien;
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart' show ancreServeurMesureeProvider;
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
+import 'package:rewayah_academy/features/cartes_eleve/carte_chemin.dart';
 import 'package:rewayah_academy/features/dossier/apprenants_demande.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart' show FauxSeancesFamille;
 import '../router/support_routeur.dart' show SourcePilotee, sessionActive;
@@ -54,9 +55,27 @@ void main() {
         await f.toucher(find.text(motsSite.maryam).first);
         final int bascule = f.n;
         await f.tourner(1452);
-        f.repere.add('suivre travail $bascule ${tester.getTopLeft(travail).dy - avant}');   // chez Maryam, ces lignes sont un peu plus bas : la découpe les suit
+        f.repere.add('fondre travail $bascule ${tester.getTopLeft(travail).dy - avant}');   // chez Maryam, ces lignes sont un peu plus bas
         await f.toucher(find.text(motsSite.adam).first);
-        f.repere.add('suivre travail ${f.n} 0');
+        f.repere.add('fondre travail ${f.n} 0');
+        await f.tourner(990);
+      });
+    });
+
+    // « Le chemin » : Maryam d'abord, puis Adam, qui commence, puis Maryam de nouveau.
+    testWidgets('chemin', (WidgetTester tester) async {
+      await monterFoyer(tester, vue: const Size(390, 1700));
+      await tester.tap(find.text(motsSite.maryam).first);
+      await stabiliser(tester); await stabiliser(tester);
+      await filmer(tester, 'chemin_$langueSite', (Pellicule f) async {
+        final Finder carte = find.byKey(CarteChemin.cleCarte);
+        final double centre = tester.getCenter(carte).dy;
+        await f.toucher(find.text(motsSite.adam).first);
+        final int bascule = f.n;
+        await f.tourner(1452);
+        f.repere.add('fondre chemin $bascule ${tester.getCenter(carte).dy - centre}');   // la carte d'Adam est plus haut, et plus courte : l'une se fond dans l'autre, chacune au milieu
+        await f.toucher(find.text(motsSite.maryam).first);
+        f.repere.add('fondre chemin ${f.n} 0');
         await f.tourner(990);
       });
     });
@@ -110,16 +129,9 @@ void main() {
       // Les couvertures ont une taille en grille, une autre en liste : les deux sont là avant de filmer, comme à une deuxième visite.
       for (final Finder choix in <Finder>[choixListe, choixGrille]) { await tester.tap(choix); await film.charger(); await tester.pump(const Duration(seconds: 1)); await film.charger(); }
       await filmer(tester, film.nom, film: film, (Pellicule f) async {
-        await f.toucher(choixListe);
-        await f.tourner(langueSite == 'fr' ? 792 : 1386);
-        if (langueSite != 'fr') {                                      // les explications des livres sont en français : ailleurs, on ne les ouvre pas
-          await f.toucher(choixGrille); await f.tourner(1089);
-          return;
-        }
-        await f.toucher(apprendreALire);
-        await f.tourner(66); await f.charger(); await f.tourner(1056);
-        await f.glisser(const Offset(90, 470), const Offset(330, 470), ms: 330);
-        await f.tourner(330); await f.charger(); await f.tourner(858);
+        // Aucun livre ne s'ouvre : l'en-tête d'un livre montre un petit personnage à côté de l'âge, et le site n'en montre aucun (directeur, 24/12/2026).
+        await f.toucher(choixListe); await f.tourner(1386);
+        await f.toucher(choixGrille); await f.tourner(1089);
       });
     });
 
