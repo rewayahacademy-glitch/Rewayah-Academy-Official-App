@@ -266,7 +266,7 @@ def _cours_revision_tel(d: Cadre) -> None:
 def _cours_niveau(d: Cadre) -> None:
     """Chacun commence la ou il en est : la question de l'inscription."""
     d.fenetre(LAVANDE)
-    d.carte("niveau", 80, 940 - d.haut("niveau", 640), 640)
+    d.carte("question-niveau", 80, 940 - d.haut("question-niveau", 640), 640)
 
 
 @scene("cours-salle", 1200, 700)

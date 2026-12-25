@@ -633,6 +633,31 @@ void main() {
       expect(find.text(t.choixCours.individuel), findsNothing);
     });
 
+    // « Où en est Bilal » se demandait « ou se trouve Bilal » en anglais et en
+    // arabe (pilote, 24/12/2026).
+    for (final (AppLocale langue, String question)
+        in const <(AppLocale, String)>[
+          (AppLocale.fr, 'aujourd'),
+          (AppLocale.en, 'What level is'),
+          (AppLocale.ar, 'ما مستوى'),
+        ]) {
+      testWidgets('la question du niveau, ${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await _questionnaire(
+          tester,
+          etape: 'niveau-0',
+          direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining(question), findsOneWidget);
+        if (dossierCapture != null) {
+          await capturerVue(tester, 'niveau-${langue.languageCode}-390');
+        }
+      });
+    }
+
     for (final (String nom, AppLocale langue, Size taille, double echelle)
         in <(String, AppLocale, Size, double)>[
           ('1440', AppLocale.fr, const Size(1440, 1000), 1),
@@ -835,7 +860,7 @@ void main() {
       expect(f.lues.single.prixMineur, 7900);
       expect(f.lues.single.dureeMinutes, 45);
       // Aucun prix accorde : lu, et dit au serveur.
-      expect(f.lues.single.accorde, (mineur: null));
+      expect(f.lues.single.accorde, (mineur: null, fin: null));
       expect(
         find.text(
           t.choixCours.prixChange(
@@ -879,7 +904,13 @@ void main() {
           ..attente = () =>
               Future<void>.delayed(const Duration(milliseconds: 300));
         await _toucher(tester, find.text(t.vitrine.envoyer));
-        expect(f.lues.single.accorde, (mineur: avant?.individuel.mineur));
+        if (dossierCapture != null && apres != null && avant != null) {
+          await capturerVue(tester, 'accord-relire-390');
+        }
+        expect(f.lues.single.accorde, (
+          mineur: avant?.individuel.mineur,
+          fin: avant?.dernierMois,
+        ));
         expect(find.text(t.choixCours.offreChangee), findsOneWidget);
         expect(
           find.text(
@@ -893,7 +924,10 @@ void main() {
           ..attente = null
           ..refus = null;
         await _toucher(tester, find.text(t.vitrine.envoyer));
-        expect(f.lues.last.accorde, (mineur: apres?.individuel.mineur));
+        expect(f.lues.last.accorde, (
+          mineur: apres?.individuel.mineur,
+          fin: apres?.dernierMois,
+        ));
       });
     }
 
