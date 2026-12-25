@@ -23,6 +23,8 @@ ECRANS = {
     "rejoindre": ("rejoindre_{l}", 3, partout(10, 66, 380, 584), (370, 780)),
     "profils": ("famille_{l}", 3, {"fr": (4, 134, 236, 252), "en": (4, 134, 236, 252), "ar": (154, 134, 386, 252)}, (360, 696)),
     "travail": ("famille_{l}", 3, {"fr": (20, 471.3, 370, 661.3), "en": (20, 471.3, 370, 661.3), "ar": (20, 474.3, 370, 668.3)}, (380, 780)),   # dans le blanc de la carte
+    "profils-maryam": ("chemin_{l}", 3, {"fr": (4, 134, 236, 252), "en": (4, 134, 236, 252), "ar": (154, 134, 386, 252)}, (360, 696)),
+    "chemin": ("chemin_{l}", 3, {"fr": (33, 886, 357, 1017), "en": (33, 886, 357, 1017), "ar": (33, 875, 357, 1005)}, (380, 780)),   # dans le blanc de la carte ; celle d'Adam est plus courte, la découpe reste au milieu
     "bibliotheque": ("bibliotheque_{l}", 3, partout(0, 0, 390, 746), (390, 780)),
     "compte-rendu": ("compte_rendu_{l}", 3, {"fr": (4, 232, 386, 578), "en": (4, 232, 386, 578), "ar": (4, 244, 386, 577)}, (380, 760)),
     "compte-rendu-page": ("compte_rendu_{l}", 3, None, (390, 780)),
