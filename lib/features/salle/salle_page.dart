@@ -634,6 +634,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Rejoindre la salle ».
   DateTime? _avantSalle;
 
+  /// Le serveur vient de dire « pas encore ouverte » alors que l'heure connue
+  /// disait le contraire : elle est en doute jusqu'a sa relecture.
+  bool _heureEnDoute = false;
+
   /// Une entree est en cours : un second appel concurrent a [_entrer] est
   /// ignore, un seul jeton est demande.
   bool _entreeEnCours = false;
@@ -1516,6 +1520,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         if (ancreLue) {
           maintenant = _maintenantServeur();
           ref.invalidate(ancreServeurMesureeProvider);
+          _heureEnDoute = true;
+          unawaited(
+            ref.read(ancreServeurMesureeProvider.future).whenComplete(() {
+              if (mounted) setState(() => _heureEnDoute = false);
+            }),
+          );
         } else {
           final AncreServeur? ancre = await ref.read(
             ancreServeurMesureeProvider.future,
@@ -4477,6 +4487,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ouvertureUtc: ouverture ?? AvantSalle.ouverteMaintenant,
         testerMateriel: apercu,
         entree: entree,
+        heureEnDoute: _heureEnDoute,
         // R-12 : le nom de la Classe, sous le titre de l'avant-salle.
         nomClasse: _nomClasse(
           ref,

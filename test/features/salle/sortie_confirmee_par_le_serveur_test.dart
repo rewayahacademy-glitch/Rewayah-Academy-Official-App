@@ -126,6 +126,29 @@ void main() {
     pilote.liberer();
   });
 
+  testWidgets('« La seance est finie » dite trop tot par un appareil en '
+      'avance revient a la vraie heure, et pour sa duree normale', (
+    WidgetTester tester,
+  ) async {
+    final (:PiloteFinSeance pilote, moteur: _) = monter(
+      _Video(() async => null),
+    );
+    final DateTime fin = pilote.fin!.finPrevueUtc;
+    maintenant = fin.add(const Duration(minutes: 9));
+    pilote.evaluer();
+    expect(pilote.affiche, AfficheFinSeance.finie);
+    // L'heure du serveur arrive : il reste dix minutes.
+    maintenant = fin.subtract(const Duration(minutes: 10));
+    pilote.evaluer();
+    expect(pilote.affiche, AfficheFinSeance.rien);
+    await avancer(tester, const Duration(minutes: 10, seconds: 1));
+    expect(pilote.affiche, AfficheFinSeance.finie);
+    // Sa duree normale, pas les neuf minutes d'avance de l'appareil.
+    await avancer(tester, const Duration(minutes: 2));
+    expect(pilote.affiche, AfficheFinSeance.rien);
+    pilote.liberer();
+  });
+
   testWidgets('le serveur dit la salle fermee pour de bon : elle se quitte', (
     WidgetTester tester,
   ) async {
@@ -157,7 +180,15 @@ void main() {
         await avancer(tester, const Duration(minutes: 1));
       }
       expect(moteur.fermeturesLocales, 0);
-      expect(video.verifications, inInclusiveRange(5, 21));
+      // Le recul de la veille de fermeture : 0, 30 s, 1 min 30, 3 min 30,
+      // 7 min 30.
+      expect(video.verifications, 5);
+      for (int i = 0; i < 60; i++) {
+        await avancer(tester, const Duration(minutes: 1));
+      }
+      // Puis plus du tout ; le serveur ferme lui-meme.
+      expect(video.verifications, VeilleFermeture.demandesSansReponseMax);
+      expect(moteur.fermeturesLocales, 0);
 
       moteur.poser(EtatSalle.reconnexion);
       await avancer(tester, const Duration(minutes: 1));

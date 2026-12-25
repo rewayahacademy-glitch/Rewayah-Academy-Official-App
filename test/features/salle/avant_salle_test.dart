@@ -792,6 +792,76 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // Relecture de #1165 (M1) : a chaque retour au premier plan, l'heure se
+  // relit ; « Rejoindre » ne part pas le temps de la relecture.
+  testWidgets('heure connue, puis relecture lente, puis echouee : « Rejoindre '
+      'la salle » reste a l ecran', (WidgetTester tester) async {
+    final AncreServeur connue = AncreServeur(
+      serveurUtc: _maintenant,
+      appareil: _maintenant,
+    );
+    final Completer<AncreServeur?> tarde = Completer<AncreServeur?>();
+    int lectures = 0;
+    await _monterAncree(
+      tester,
+      ouverture: _maintenant.subtract(const Duration(minutes: 1)),
+      horloge: () => _maintenant,
+      reseau: Stream<bool>.value(false),
+      lire: (DateTime _) => ++lectures == 1 ? connue : tarde.future,
+    );
+    final Finder rejoindre = find.byKey(
+      const ValueKey<String>('avant-salle-rejoindre'),
+    );
+    expect(rejoindre, findsOneWidget);
+    ProviderScope.containerOf(tester.element(find.byType(AvantSalleAncree)))
+        .invalidate(ancreServeurMesureeProvider);
+    for (int i = 0; i < 5; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      expect(rejoindre, findsOneWidget);
+    }
+    expect(lectures, 2);
+    // La relecture echoue : l'heure d'avant est gardee.
+    tarde.complete(connue);
+    await tester.pump();
+    await tester.pump();
+    expect(rejoindre, findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('apres un refus « pas encore ouverte », aucun bouton tant que '
+      'l heure n est pas relue', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      hote(
+        Scaffold(
+          body: AvantSalleAncree(
+            ouvertureUtc: _maintenant.subtract(const Duration(minutes: 1)),
+            testerMateriel: false,
+            heureEnDoute: true,
+            onRejoindre: (_) {},
+            onRetour: () {},
+          ),
+        ),
+        surcharges: <Override>[
+          horlogeAppareilProvider.overrideWithValue(() => _maintenant),
+          horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+          ancreServeurMesureeProvider.overrideWith(
+            (Ref _) async =>
+                AncreServeur(serveurUtc: _maintenant, appareil: _maintenant),
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    for (final String cle in <String>[
+      'avant-salle-rejoindre',
+      'avant-salle-demander',
+    ]) {
+      expect(find.byKey(ValueKey<String>(cle)), findsNothing);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('les conseils de Praxis tournent, et « Conseil suivant »', (
     WidgetTester tester,
   ) async {

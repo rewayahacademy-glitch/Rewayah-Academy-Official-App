@@ -575,12 +575,21 @@ SeanceVivante creerSeanceVivante({
 /// salle ? Oui si le serveur la dit fermee pour de bon, ou si le lien avec elle
 /// est perdu et qu'il ne donne pas de temps. Non tant qu'il en donne ; non plus
 /// s'il se tait alors que le lien tient : lui seul ferme alors la salle.
+///
+/// [demander] faux : le serveur vient de se taire ; il n'est redemande que si le
+/// lien est perdu.
 Future<AvantDeSortir> demanderAvantDeSortir({
   required ServiceVideo service,
   required AccesSalle acces,
   required VideoSessionProvider moteur,
+  bool demander = true,
 }) async {
   if (service is! VerificationSalle) return (sortir: true, reste: null);
+  bool lienTenu() => switch (moteur.etatCourant) {
+    EtatSalle.connecte || EtatSalle.instable || EtatSalle.retabli => true,
+    _ => false,
+  };
+  if (!demander && lienTenu()) return (sortir: false, reste: null);
   try {
     final int? reste = await (service as VerificationSalle)
         .verifierSalle(acces)
@@ -593,11 +602,7 @@ Future<AvantDeSortir> demanderAvantDeSortir({
   } on Object catch (e) {
     journalDev('le serveur ne dit rien de la salle : $e');
   }
-  final bool lienTenu = switch (moteur.etatCourant) {
-    EtatSalle.connecte || EtatSalle.instable || EtatSalle.retabli => true,
-    _ => false,
-  };
-  return (sortir: !lienTenu, reste: null);
+  return (sortir: !lienTenu(), reste: null);
 }
 
 /// La fin servie a l'entree ([finDeSalle]) le prepare ; la page de la salle le
@@ -616,7 +621,8 @@ PiloteFinSeance creerPiloteFinSeance({
     cloche: () => lire(joueurClocheProvider),
     memoire: () => lire(memoireClochesProvider),
     sonnees: () => lire(clochesSonneesProvider),
-    avantDeSortir: () => demanderAvantDeSortir(
+    avantDeSortir: (bool demander) => demanderAvantDeSortir(
+      demander: demander,
       service: lire(serviceVideoProvider),
       acces: acces,
       moteur: moteur,

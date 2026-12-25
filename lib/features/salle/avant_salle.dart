@@ -166,7 +166,13 @@ class AvantSalleAncree extends ConsumerWidget {
     this.onReglages,
     this.debutUtc,
     this.preparation,
+    this.heureEnDoute = false,
   });
+
+  /// Vrai apres un refus « pas encore ouverte », jusqu'a la relecture de
+  /// l'heure du serveur : celle qu'on avait etait fausse, aucun bouton n'en
+  /// depend.
+  final bool heureEnDoute;
 
   /// Voir [AvantSalle.onMicroChoisi].
   final ValueChanged<String?>? onMicroChoisi;
@@ -238,9 +244,10 @@ class AvantSalleAncree extends ConsumerWidget {
     final AsyncValue<AncreServeur?> lue = ref.watch(
       ancreServeurMesureeProvider,
     );
-    // Sans heure, une relecture qui tarde garde l'ecran tel quel : « Demander a
-    // entrer » ne part pas pour revenir.
-    final bool mesure = !lue.isLoading || (lue.hasValue && lue.value == null);
+    // Une relecture ordinaire (retour au premier plan, serveur lent) garde
+    // l'heure connue et le bouton a l'ecran. Seul un refus « pas encore
+    // ouverte » met l'heure en doute : rien n'est propose avant la relecture.
+    final bool mesure = !heureEnDoute && (!lue.isLoading || lue.hasValue);
     final AncreServeur? ancre = mesure ? lue.value : null;
     // La salle est deja ouverte ; aucune heure a comparer, « Rejoindre la salle
     // » est la seule entree.

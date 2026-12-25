@@ -6,21 +6,27 @@ import 'dart:async';
 
 // ignore: depend_on_referenced_packages, fourni par flutter_test.
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/router/billet_salle.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
+import 'package:rewayah_academy/features/classe_tuteur/rejoindre_avec_eleve.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
     show heureServeurConnueProvider;
 
-import '../support/harnais.dart' show FauxServicePlanning;
+import '../support/harnais.dart' show FauxServicePlanning, hoteRoutant;
 import '../support/port_horloge_simule.dart';
 
 /// Une seance qui a commence il y a un quart d'heure, et l'heure du serveur.
@@ -40,6 +46,7 @@ Seance _seance() => Seance(
   enseignantId: 'x',
   enseignantPrenom: 'Enseignant X',
   enseignantIdentifiant: '',
+  groupeId: 'g1',
 );
 
 /// Une horloge qui ne repond pas : une erreur, ou jamais rien.
@@ -103,6 +110,79 @@ void main() {
       expect(c.read(heureServeurConnueProvider), isTrue);
     },
   );
+
+  // Relecture de #1165 (M2) : sans la Classe, l'enfant entrait depuis
+  // l'appareil du parent sans sa page retenue ni le depassement de sa Classe.
+  testWidgets('le billet de l enfant, depuis l appareil du parent, porte sa '
+      'Classe', (WidgetTester tester) async {
+    final ProviderContainer c = _conteneur(
+      PortHorlogeSimule(
+        debutUtc: _debut,
+        maintenant: () => _serveur,
+        sessionId: 's1',
+      ),
+    );
+    addTearDown(c.dispose);
+    final SeanceFamille seance = (await c
+        .read(portSeancesFamilleProvider)
+        .prochaine('e1'))!;
+    BilletSalle? billet;
+    await tester.pumpWidget(
+      hoteRoutant(
+        depart: '/',
+        routes: <RouteBase>[
+          GoRoute(
+            path: '/',
+            builder: (BuildContext _, GoRouterState _) => Scaffold(
+              body: BoutonRejoindreAvecEleve(
+                seance: seance,
+                eleve: const ProfilEleveFoyer(
+                  eleveId: 'e1',
+                  prenom: 'Yasmine',
+                  nature: NatureProfilEleve.membreDuFoyer,
+                  mode: InterfaceMode.standard,
+                  camera: CameraPolicy.allowed,
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: Routes.salle,
+            builder: (BuildContext _, GoRouterState e) {
+              billet = e.extra as BilletSalle?;
+              return const SizedBox();
+            },
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.byKey(BoutonRejoindreAvecEleve.cle));
+    await tester.pumpAndSettle();
+    expect(billet?.sessionId, 's1');
+    expect(billet?.groupeId, 'g1');
+  });
+
+  // Un signal du serveur fait relire toutes les familles d'une Classe a la fois.
+  test('l horloge d une seance dont les heures n ont pas change n est lue '
+      'qu une fois', () async {
+    final PortHorlogeSimule horloge = PortHorlogeSimule(
+      debutUtc: _debut,
+      maintenant: () => _serveur,
+      sessionId: 's1',
+    );
+    final ProviderContainer c = _conteneur(horloge);
+    addTearDown(c.dispose);
+    final PortSeancesFamille port = c.read(portSeancesFamilleProvider);
+    await port.prochaine('e1');
+    final int une = horloge.lectures;
+    await Future.wait(<Future<SeanceFamille?>>[
+      port.prochaine('e1'),
+      port.seance('s1'),
+    ]);
+    final SeanceFamille? relue = await port.prochaine('e1');
+    expect(horloge.lectures, une);
+    expect(relue?.fenetre, isNotNull);
+  });
 
   test('l heure du serveur echoue : la seance est rendue quand meme', () async {
     final ProviderContainer c = _conteneur(_HorlogeMuette(jamais: false));

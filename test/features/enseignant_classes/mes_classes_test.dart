@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -570,6 +569,34 @@ void main() {
       expect(find.text(t.avantSalle.essayerBouton), findsNothing);
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
     });
+
+    // Relecture de #1165 (M3) : l'heure du serveur decide du bouton.
+    for (final (String cas, Duration ecart) in const <(String, Duration)>[
+      ('en retard d une heure', Duration(hours: 1)),
+      ('en avance de deux heures', Duration(hours: -2)),
+    ]) {
+      testWidgets('telephone $cas : « Rejoindre la salle », et la bascule de '
+          'fin a l heure du serveur', (WidgetTester tester) async {
+        DateTime serveur = t0.subtract(const Duration(minutes: 2));
+        await monter(
+          tester,
+          () => serveur.subtract(ecart),
+          ecartServeur: ecart,
+        );
+        await tester.pump();
+        expect(rejoindre, findsOneWidget);
+        serveur = t0;
+        await tester.pump(const Duration(minutes: 2));
+        expect(rejoindre, findsOneWidget);
+        expect(
+          find.descendant(of: une, matching: find.byType(PastilleEtatSeance)),
+          findsOneWidget,
+        );
+        serveur = t0.add(const Duration(minutes: 61));
+        await tester.pump(const Duration(minutes: 61));
+        expect(rejoindre, findsNothing);
+      });
+    }
 
     // Captures R3 de T-20 a T-5, fr et ar : « Rejoindre la salle » (remplace
     // l'essai de C1-FENETRE).

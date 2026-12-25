@@ -100,11 +100,13 @@ const Set<StatutSeance> _statutsClos = <StatutSeance>{
 
 /// La seance famille d'une ligne de `mes_seances_v`, sans horloge serveur.
 ///
-/// `mes_seances_v` ne porte ni `groupe_id`, ni titre ni photo d'enseignant :
-/// ces champs restent nuls, jamais devines.
+/// La Classe ([SeanceFamille.groupeId]) suit la seance jusqu'au billet : sans
+/// elle, l'enfant qui entre depuis l'appareil du parent perd la page retenue et
+/// le depassement regle de sa Classe.
 SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
   seanceId: seance.id,
   eleveId: seance.eleveId,
+  groupeId: seance.groupeId,
   debutUtc: seance.debut.toUtc(),
   finPrevueUtc: seance.fin.toUtc(),
   statutServeur: seance.statut,
@@ -227,6 +229,14 @@ SeanceFamille? derniereParmi(
   return retenue;
 }
 
+/// L'horloge d'une seance, avec les heures pour lesquelles elle a ete demandee.
+typedef _HorlogeLue = ({
+  DateTime debutUtc,
+  DateTime finUtc,
+  DateTime demandeeLe,
+  Future<SessionClockVM?> horloge,
+});
+
 /// L'adaptateur reel, sur les sources existantes.
 ///
 /// - Les seances : `mes_seances_v` par `ServicePlanning.seances()`, relue a
@@ -289,11 +299,49 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
       return seance;
     }
     try {
-      return avecHorlogeServeur(seance, await lire(seance.seanceId));
+      return avecHorlogeServeur(seance, await _horlogeGardee(seance, lire));
     } on Object {
       // L'horloge manque : la seance se montre quand meme, sans fenetre.
       return seance;
     }
+  }
+
+  /// Les horloges lues, par seance : la prochaine et la derniere, relues a
+  /// chaque signal, ne redemandent rien tant que la seance garde ses heures.
+  final Map<String, _HorlogeLue> _horloges = <String, _HorlogeLue>{};
+
+  Future<SessionClockVM?> _horlogeGardee(
+    SeanceFamille seance,
+    Future<SessionClockVM?> Function(String) lire,
+  ) {
+    final DateTime maintenant = _horlogeAppareilUtc();
+    final _HorlogeLue? lue = _horloges[seance.seanceId];
+    if (lue != null &&
+        lue.debutUtc == seance.debutUtc &&
+        lue.finUtc == seance.finPrevueUtc &&
+        maintenant.difference(lue.demandeeLe).abs() <
+            AppDelais.horlogeSeanceGardee) {
+      return lue.horloge;
+    }
+    final Future<SessionClockVM?> horloge = lire(seance.seanceId);
+    final _HorlogeLue neuve = (
+      debutUtc: seance.debutUtc,
+      finUtc: seance.finPrevueUtc,
+      demandeeLe: maintenant,
+      horloge: horloge,
+    );
+    _horloges[seance.seanceId] = neuve;
+    void oublier() {
+      if (_horloges[seance.seanceId] == neuve) {
+        _horloges.remove(seance.seanceId);
+      }
+    }
+
+    // Rien n'est garde d'un echec ni d'une reponse vide.
+    horloge.then((SessionClockVM? h) {
+      if (h == null) oublier();
+    }, onError: (Object _) => oublier());
+    return horloge;
   }
 
   /// La reference de choix : l'horloge serveur si elle repond, sinon celle de
