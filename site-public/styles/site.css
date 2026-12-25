@@ -3270,10 +3270,15 @@ html[lang="ar"] .duree__prevues { font-family: var(--police-titre-arabe); letter
    2. Le decor : le navigateur le fait suivre au pouce lui-meme, sans script a chaque image (motion.js, voyageAuPouce). */
 
 /* 1. Les entrees. Sans script, en mouvement reduit ou a l'impression, rien de ceci ne joue : tout est a sa place. */
+@keyframes geste-monte { from { opacity: 0; transform: translateY(36px); } }
 @media (max-width: 839px) and (prefers-reduced-motion: no-preference) {
   .gestes [data-revele], .gestes [data-revele-enfants] > * { opacity: 1; transform: none; transition: none; }
-  .gestes [data-geste][data-vu] { transition: opacity var(--mv-plafond) var(--mv-entree), transform var(--mv-plafond) var(--mv-entree), clip-path var(--mv-plafond) cubic-bezier(.45, .1, .45, 1); transition-delay: calc(var(--rang, 0) * var(--mv-echelon)); }
-  .gestes [data-geste]:not([data-vu], [data-coupe], [data-geste="porte"]) { opacity: 0; transform: translateY(36px); }
+  .gestes [data-geste="porte"][data-vu] { transition: clip-path var(--mv-plafond) cubic-bezier(.45, .1, .45, 1); transition-delay: calc(var(--rang, 0) * var(--mv-echelon)); }
+  /* Un texte qui attend reste a sa vraie place : le navigateur surveille cette place pour savoir quand il entre. Decale de 36 px,
+     le dernier d'un bloc qui rogne ses bords en sortait, et ne se montrait jamais (« calcule sur 13 seances », page Tarifs, sur
+     une tablette tenue debout). Il ne part de 36 px plus bas qu'au moment d'entrer. */
+  .gestes [data-geste]:not([data-vu], [data-coupe], [data-geste="porte"]) { opacity: 0; }
+  .gestes [data-geste][data-vu]:not([data-coupe], [data-geste="porte"]) { animation: geste-monte var(--mv-plafond) var(--mv-entree) calc(var(--rang, 0) * var(--mv-echelon)) backwards; }
   /* La porte : un dome qui monte. Il part du bas de ce qu'on voit de l'image (--ouvre, pose par le script), pas de son vrai bas,
      encore sous l'ecran : sinon la moitie du geste se jouerait sans temoin. */
   .gestes [data-geste="porte"] { clip-path: inset(-25% -6% 0 -6% round 50% 50% 0 0 / 24% 24% 0 0); }

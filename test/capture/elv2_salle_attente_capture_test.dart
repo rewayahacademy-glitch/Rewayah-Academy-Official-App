@@ -85,6 +85,14 @@ void main() {
           ),
           false,
         ),
+        // Un cours individuel ne se dit jamais « classe » (24/12/2026).
+        'cours_arrete': (
+          const EtatAttenteSalle(
+            situation: SituationAttente.annulee,
+            motif: MotifAnnulation(code: CodeMotifAnnulation.coursArrete),
+          ),
+          false,
+        ),
       };
 
   group('ELV-2-BIS : captures', skip: sautSansCapture, () {
