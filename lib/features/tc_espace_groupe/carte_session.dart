@@ -313,6 +313,7 @@ class _CarteSessionState extends State<CarteSession> {
                         horloge.horlogeUtilisateur.libelleVille,
                       ),
                     ),
+              classe: horloge.horlogeContrepartie,
               // « Séance en direct » ou « C'est l'heure du cours », et le temps
               // restant ou « Temps prévu écoulé ».
               enCours: emplacement.etat == EtatEntree.enDirect

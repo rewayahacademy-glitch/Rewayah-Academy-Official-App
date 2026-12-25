@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/accessibilite/port_accueil_accessibilite.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
+import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -19,11 +20,15 @@ import 'package:rewayah_academy/core/suivi/ma_progression.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
+import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_parcours/libelles_parcours.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
+import 'package:rewayah_academy/core/widgets/texte_tout_lire.dart';
 import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_accessibilite.dart';
@@ -61,9 +66,20 @@ class _Travail implements PortTravailAVenir {
   }) async => actions;
 }
 
-const SlotAction _aRevoir = SlotAction(
+/// « Sourate Al-Maun, versets 1 à 7 », dans la langue de l'interface.
+String _passage() => t.tc.parcours.plage.versets(
+  sourate: nomDeSourate(107),
+  premier: 1,
+  dernier: 7,
+);
+
+/// Le meme travail que celui de l'application, dans sa langue.
+SlotAction get _aRevoir => SlotAction(
   id: 't1',
-  libelle: 'À revoir : Al-Maun, versets 1 à 7',
+  libelle: avecDeuxPoints(
+    libelleIntentionParcours(IntentionPedagogique.aRevoir),
+    _passage(),
+  ),
   intention: IntentionPedagogique.aRevoir,
 );
 
@@ -74,6 +90,7 @@ Future<void> _adulte(
   MaProgression? progression,
   List<SlotAction> travail = const <SlotAction>[],
   bool enseignant = true,
+  VoidCallback? onVoirTravail,
   ThemeMode theme = ThemeMode.light,
   double echelle = 1,
 }) async {
@@ -84,6 +101,7 @@ Future<void> _adulte(
       AccueilAdultePage(
         onRejoindre: (GroupSummaryVM _) {},
         onVoirMaClasse: () {},
+        onVoirTravail: onVoirTravail ?? () {},
       ),
       themeMode: theme,
       echelleTexte: echelle,
@@ -167,7 +185,7 @@ void main() {
           taille: taille,
           theme: theme,
           progression: progressionFactice(validees: 9),
-          travail: const <SlotAction>[_aRevoir],
+          travail: <SlotAction>[_aRevoir],
         );
         expect(tester.takeException(), isNull);
         expect(find.byKey(EnTeteRendezVous.heureKey), findsOneWidget);
@@ -175,7 +193,8 @@ void main() {
         expect(find.byKey(CarteChemin.cleCarte), findsOneWidget);
         expect(find.text(t.cartesEleve.validees(n: 9)), findsOneWidget);
         // Le travail deja dans la carte ne se redit pas plus bas.
-        expect(find.textContaining('Al-Maun, versets 1 à 7'), findsOneWidget);
+        // L'intention est dans le titre, jamais redite devant le passage.
+        expect(find.text(_passage()), findsOneWidget);
         await _image(tester, 'adulte-$nom');
       });
     }
@@ -213,7 +232,7 @@ void main() {
           taille: const Size(320, 2400),
           echelle: echelle,
           progression: progressionFactice(validees: 9),
-          travail: const <SlotAction>[_aRevoir],
+          travail: <SlotAction>[_aRevoir],
         );
         expect(tester.takeException(), isNull);
         await _image(tester, 'adulte-320-x${echelle.toInt()}');
@@ -359,6 +378,108 @@ void main() {
       expect(find.textContaining(t.classe.entree.heureDuCours), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'apres l heure de fin, sans l enseignant : jamais « en direct »',
+    (WidgetTester tester) async {
+      for (final bool present in <bool>[false, true]) {
+        await _adulte(
+          tester,
+          taille: const Size(390, 1100),
+          etat: EtatDemoClasse.tempsEcoule,
+          enseignant: present,
+        );
+        expect(
+          find.textContaining(t.classe.entree.enDirect),
+          present ? findsWidgets : findsNothing,
+        );
+        expect(find.textContaining(t.classe.entree.tempsEcoule), findsWidgets);
+        await tester.pumpWidget(const SizedBox());
+      }
+    },
+  );
+
+  testWidgets('« Reviser » ouvre le travail lui-meme', (
+    WidgetTester tester,
+  ) async {
+    int ouvert = 0;
+    await _adulte(
+      tester,
+      taille: const Size(390, 1100),
+      travail: <SlotAction>[_aRevoir],
+      onVoirTravail: () => ouvert++,
+    );
+    await tester.tap(find.text(c.reviser));
+    expect(ouvert, 1);
+  });
+
+  testWidgets('une longue consigne se replie, « Lire la suite » l ouvre', (
+    WidgetTester tester,
+  ) async {
+    final String consigne = List<String>.filled(
+      12,
+      'relire lentement chaque verset',
+    ).join(', ');
+    for (final double largeur in <double>[390, 1440]) {
+      await _adulte(
+        tester,
+        taille: Size(largeur, 1400),
+        progression: progressionFactice(validees: 9),
+        travail: <SlotAction>[
+          SlotAction(
+            id: 't1',
+            libelle: 'À revoir\u00a0: $consigne',
+            intention: IntentionPedagogique.aRevoir,
+          ),
+        ],
+      );
+      expect(tester.takeException(), isNull);
+      final Finder texte = find.text(consigne);
+      expect(tester.widget<Text>(texte).maxLines, TexteToutLire.lignes);
+      await _image(tester, 'adulte-longue-consigne-${largeur.toInt()}');
+      await tester.tap(find.text(t.commun.texteLong.lireLaSuite));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.widget<Text>(texte).maxLines, isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  test('l heure change entre maintenant et le cours : le bon jour', () {
+    // Paris passe de +2 a +1 le 25/10/2026 a 01:00 UTC.
+    final DateTime bascule = DateTime.utc(2026, 10, 25, 1);
+    poserMonHorlogePourTest(
+      MonHorloge(
+        maintenantServeur: DateTime.utc(2026, 10, 24, 12),
+        moi: FuseauVu(
+          fuseau: 'Europe/Paris',
+          decalage: const Duration(hours: 2),
+          prochainChangement: bascule,
+          decalageApres: const Duration(hours: 1),
+          decalageApresConnu: true,
+        ),
+      ),
+    );
+    addTearDown(() => poserMonHorlogePourTest(null));
+    // Il est 00:30 le 25 a Paris (22:30 UTC le 24) ; le cours est le 25 a
+    // 18:00 (17:00 UTC). Au decalage du cours, on lirait 23:30 le 24.
+    expect(
+      maintenantMural(
+        DateTime.utc(2026, 10, 24, 22, 30),
+        debutUtc: DateTime.utc(2026, 10, 25, 17),
+        debut: DateTime.utc(2026, 10, 25, 18),
+      ),
+      DateTime.utc(2026, 10, 25, 0, 30),
+    );
+    // Une heure affichee qui n'est pas la sienne : le decalage du cours.
+    expect(
+      maintenantMural(
+        DateTime.utc(2026, 10, 24, 22, 30),
+        debutUtc: DateTime.utc(2026, 10, 25, 17),
+        debut: DateTime.utc(2026, 10, 25, 20),
+      ),
+      DateTime.utc(2026, 10, 25, 1, 30),
+    );
+  });
 
   test('le debut mural : le jour rendu par le serveur tranche', () {
     final DateTime utc = DateTime.utc(2026, 12, 24, 23);

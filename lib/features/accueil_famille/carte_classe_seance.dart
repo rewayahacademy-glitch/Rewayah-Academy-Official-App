@@ -389,6 +389,7 @@ class RendezVousFamille extends StatelessWidget {
           heure: affichage.heure,
           date: affichage.date,
           lieu: affichage.fuseau,
+          classe: affichage.horlogeClasse,
           enCours: etat == EtatSeanceFamille.enDirect
               ? affichage.ligneEtat
               : null,

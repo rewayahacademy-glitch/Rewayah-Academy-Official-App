@@ -9,6 +9,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 import '../../core/tc_outils/learning_assignment.dart';
 import '../../core/tc_outils/port_assignations.dart';
 import '../../core/tc_parcours/port_travail_a_venir.dart';
@@ -16,8 +18,11 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/bloc_seance.dart';
+import '../ma_classe_adulte/ma_classe_adulte_page.dart'
+    show MaClasseAdulteVM, maClasseAdulteProvider;
 import 'contexte_classe.dart';
 import 'planning_classe_page.dart' show CleEleveClasse;
 
@@ -106,21 +111,52 @@ class TravailClassePage extends ConsumerWidget {
       context,
       repli: Routes.classePour(classeId, eleveId: eleveId),
     ),
-    construire: (ContexteClasse c) => _Travail(contexte: c),
+    construire: (ContexteClasse c) =>
+        _Travail(cle: (classeId: c.classeId, eleveId: c.eleveId)),
   );
 }
 
-class _Travail extends ConsumerWidget {
-  const _Travail({required this.contexte});
-
-  final ContexteClasse contexte;
+/// Le travail a preparer de l'eleve adulte (`/eleve/adulte/travail`) : la meme
+/// liste que chez le parent, pour lui-meme, dans sa classe.
+class TravailAdultePage extends ConsumerWidget {
+  /// Cree la page.
+  const TravailAdultePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final CleEleveClasse cle = (
-      classeId: contexte.classeId,
-      eleveId: contexte.eleveId,
+    final String? soi = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
     );
+    return PageShell(
+      titre: t.classe.travail,
+      onRetour: () => retourBureau(context, repli: Routes.eleveAdulte),
+      child: LectureClasse<MaClasseAdulteVM>(
+        valeur: ref.watch(maClasseAdulteProvider),
+        phraseIndisponible: t.classe.pageTravail.indisponible,
+        onReessayer: () => ref.invalidate(maClasseAdulteProvider),
+        construire: (MaClasseAdulteVM classe) =>
+            switch ((classe.groupeId, soi)) {
+              (final String classeId, final String eleveId) => _Travail(
+                cle: (classeId: classeId, eleveId: eleveId),
+              ),
+              _ => EtatSysteme(
+                nature: NatureEtat.aucunResultat,
+                titre: t.classe.pageTravail.aucun,
+                phrase: t.classe.pageTravail.aucunDetail,
+              ),
+            },
+      ),
+    );
+  }
+}
+
+class _Travail extends ConsumerWidget {
+  const _Travail({required this.cle});
+
+  final CleEleveClasse cle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return LectureClasse<List<LearningAssignment>>(
       valeur: ref.watch(travailClasseProvider(cle)),
       phraseIndisponible: t.classe.pageTravail.indisponible,

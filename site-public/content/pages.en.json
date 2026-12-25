@@ -194,7 +194,7 @@
      "id": "suivi",
      "title": "A report after every session",
      "paragraphs": [
-      "The teacher tells you what was worked on, what needs more practice and what to prepare next. You read it in the app.",
+      "The teacher tells you what was worked on, what needs more practice and what to prepare next. You read it in the app. Before the next class, the app’s home screen reminds you where the class picks up and what to review together.",
       "You never see information about the other students in the class."
      ]
     },
@@ -2402,9 +2402,9 @@
      "title": "Who sees what",
      "paragraphs": [
       "A family sees only its own information. A child’s information is never public and is never shown to other families.",
-      "Teachers see their own students and Classes. The academy’s management sees what it needs to handle enrolments, Classes and payments. These access rights are enforced on the server.",
+      "Teachers see their own students and Classes. We see what we need to handle enrolments, Classes and payments. These access rights are enforced on the server.",
       "A quality reviewer may attend sessions. Access to sensitive information is logged.",
-      "An AI assistant, called Praxis, helps us answer families and candidates in the app’s messaging. Its profile states that it is an AI. It reads your application and your messages, but not your contact details, your identity document, your photo or the details we use to pay you. It may write to you, ask about your background and how you teach, and prepare an opinion for the academy’s management, who make every decision on your application. The assistant does not read any conversation that includes a child, any identity document or any payment information. It never writes to a child and never sends emails. The management is responsible for it and can stop it at any time."
+      "An AI assistant, called Praxis, helps us answer families and candidates in the app’s messaging. Its profile states that it is an AI. It reads your application and your messages, but not your contact details, your identity document, your photo or the details we use to pay you. It may write to you, ask about your background and how you teach, and prepare an opinion for us. We make every decision on your application ourselves. The assistant does not read any conversation that includes a child, any identity document or any payment information. It never writes to a child and never sends emails. We are responsible for it and can stop it at any time."
      ]
     },
     {

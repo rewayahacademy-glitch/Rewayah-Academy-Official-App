@@ -13,7 +13,7 @@ class FormulaireStripe extends StatelessWidget {
     required this.formulaire,
     required this.onTermine,
     required this.onIncertain,
-    required this.onEnRoute,
+    required this.onEnvoi,
     required this.onEchec,
     required this.onRevenir,
     required this.titre,
@@ -40,9 +40,8 @@ class FormulaireStripe extends StatelessWidget {
   /// l'etat, sans rien affirmer.
   final VoidCallback onIncertain;
 
-  /// `true` : la demande de paiement part, sa reponse n'est pas encore la ;
-  /// `false` : elle est refusee, ou n'est pas partie.
-  final ValueChanged<bool> onEnRoute;
+  /// Ou en est la demande de paiement ([EtatEnvoi]).
+  final ValueChanged<EtatEnvoi> onEnvoi;
 
   /// Le formulaire n'a pas pu se monter.
   final VoidCallback onEchec;

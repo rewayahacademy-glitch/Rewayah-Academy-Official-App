@@ -11,20 +11,26 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
+import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
+import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/suivi/port_suivi_pedagogique.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
+import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_parcours/libelles_parcours.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
@@ -47,18 +53,15 @@ const Map<String, MotsFoyer> motsFoyer = <String, MotsFoyer>{
   'fr': MotsFoyer('Adam', 'Maryam', 'Ibrahim', 'Classe An-Nour', 'Paris', 'Europe/Paris', 'Lundi 11 janvier', 'Samedi 9 janvier', 'Mardi 12 janvier',
     'Al-Fatiha, versets 1 à 4', 'Lecture plus sûre : il prend le temps de chaque lettre.', <String>['La lettre ح dans « ar-Rahman »'],
     <String>['Réciter les versets 1 à 4 chaque jour', 'Relire la page des lettres'],
-    <String>['À revoir : Al-Fatiha, versets 1 à 4', 'À préparer : Al-Fatiha, versets 5 à 7'],
-    <String>['À revoir : An-Nâs, versets 1 à 3', 'À préparer : An-Nâs, versets 4 à 6']),
+    <String>['Al-Fatiha, versets 1 à 4', 'Al-Fatiha, versets 5 à 7'], <String>['An-Nâs, versets 1 à 3', 'An-Nâs, versets 4 à 6']),
   'en': MotsFoyer('Adam', 'Maryam', 'Ibrahim', 'An-Nour class', 'London', 'Europe/London', 'Monday 11 January', 'Saturday 9 January', 'Tuesday 12 January',
     'Al-Fatiha, verses 1 to 4', 'Reading with more confidence. He takes his time over every letter.', <String>['The letter ح in “ar-Rahman”'],
     <String>['Recite verses 1 to 4 every day', 'Go over the letters page again'],
-    <String>['Review: Al-Fatiha, verses 1 to 4', 'Prepare: Al-Fatiha, verses 5 to 7'],
-    <String>['Review: An-Nas, verses 1 to 3', 'Prepare: An-Nas, verses 4 to 6']),
+    <String>['Al-Fatiha, verses 1 to 4', 'Al-Fatiha, verses 5 to 7'], <String>['An-Nas, verses 1 to 3', 'An-Nas, verses 4 to 6']),
   'ar': MotsFoyer('آدم', 'مريم', 'إبراهيم', 'فصل النور', 'الرياض', 'Asia/Riyadh', 'الاثنين 11 يناير', 'السبت 9 يناير', 'الثلاثاء 12 يناير',
     'سورة الفاتحة، من الآية 1 إلى 4', 'صارت قراءته أثبت، ويعطي كل حرف حقه.', <String>['نطق الحاء في «الرحمن»'],
     <String>['تلاوة الآيات من 1 إلى 4 كل يوم', 'مراجعة صفحة الحروف'],
-    <String>['مراجعة: الفاتحة، من الآية 1 إلى 4', 'تحضير: الفاتحة، من الآية 5 إلى 7'],
-    <String>['مراجعة: الناس، من الآية 1 إلى 3', 'تحضير: الناس، من الآية 4 إلى 6']),
+    <String>['الفاتحة، من الآية 1 إلى 4', 'الفاتحة، من الآية 5 إلى 7'], <String>['الناس، من الآية 1 إلى 3', 'الناس، من الآية 4 إلى 6']),
 };
 
 final String langueSite = Platform.environment['SITE_LANGUE'] ?? 'fr';
@@ -68,11 +71,35 @@ final MotsFoyer motsSite = motsFoyer[langueSite]!;
 final DateTime coursUtc = DateTime.utc(2027, 1, 11, <String, int>{'fr': 17, 'ar': 15, 'en': 18}[langueSite]!);
 final DateTime quatreMinutesAvant = coursUtc.subtract(const Duration(minutes: 4));
 
+/// Ce que l'enseignant a donné à préparer. Les mots devant l'endroit (« À revoir », « À apprendre ») sont ceux de l'application, comme dans
+/// `libelleTravail`. [aucun] : la classe vient d'être annoncée, elle n'a encore rien donné.
 class _Travail implements PortTravailAVenir {
-  const _Travail();
+  const _Travail({this.aucun = false});
+  final bool aucun;
   @override
   Future<List<SlotAction>> avantProchainCours({required String groupeId, String? studentId}) async => <SlotAction>[
-    for (final (int i, String a) in (studentId == 'e2' ? motsSite.actionsMaryam : motsSite.actions).indexed) SlotAction(id: 'a$i', libelle: a)];
+    if (!aucun) for (final (int i, String ou) in (studentId == 'e2' ? motsSite.actionsMaryam : motsSite.actions).indexed)
+      if (<IntentionPedagogique>[IntentionPedagogique.aRevoir, IntentionPedagogique.aApprendre][i] case final IntentionPedagogique quoi)
+        SlotAction(id: 'a$i', libelle: '${libelleIntentionParcours(quoi)} : $ou', intention: quoi)];
+}
+
+/// Où en est chacun : aux lettres, la page où la classe reprend, les 17 sourates des bases. Les noms sont ceux de l'application.
+/// Pas de page avant la première séance ([debut]).
+class _Progression implements PortMaProgression {
+  const _Progression({this.debut = false});
+  final bool debut;
+  @override
+  Future<MaProgression?> pourEleve(String eleveId) async => MaProgression(
+    suivi: SuiviPedagogique(etapeNom: 'Les lettres', etapeOrdre: 1, pageReprise: debut ? null : eleveId == 'e1' ? 1 : 604),
+    chemin: <SourateDuChemin>[for (final int n in <int>[1, 114, 113, 112, 111, 110, 109, 108, 107, 106, 105, 104, 103, 102, 101, 100, 99])
+      SourateDuChemin(numero: n, nom: nomDeSourate(n), nomArabe: nomDeSourate(n), validee: false)]);
+}
+
+/// Ce que l'enseignant a dit d'Adam samedi, à la fin de la séance.
+class _Points extends Fake implements PortPointSeance {
+  @override
+  Future<HistoriqueSeances?> historique(String eleveId) async => eleveId != 'e1' ? null : HistoriqueSeances(seances: <SeancePassee>[
+    SeancePassee(seanceId: 's0', debut: coursUtc.subtract(const Duration(days: 2)), presence: PresencePoint.presente, reponse: ReponsePoint.aSuivi)]);
 }
 
 SeanceFamille _seance(String id, String eleve, DateTime debut, String jour, StatutSeance statut) => SeanceFamille(
@@ -81,10 +108,10 @@ SeanceFamille _seance(String id, String eleve, DateTime debut, String jour, Stat
   heureFoyer: HorlogeAffichee(fuseauIana: motsSite.fuseau, libelleVille: motsSite.ville, heureLocaleRendue: '18:00', dateLocaleRendue: jour),
   enseignant: EnseignantSeance(prenom: motsSite.ibrahim, titre: TitreEnseignant.sayyid));
 
-/// Le lundi d'Adam, son samedi passé, le mardi de Maryam ; l'heure du serveur se change ensuite (`maintenant`).
-FauxSeancesFamille seancesDuFoyer({DateTime? maintenant}) => FauxSeancesFamille(maintenant: maintenant ?? quatreMinutesAvant, seances: <SeanceFamille>[
+/// Le lundi d'Adam, son samedi passé (sauf si la classe vient d'être annoncée), le mardi de Maryam ; l'heure du serveur se change ensuite (`maintenant`).
+FauxSeancesFamille seancesDuFoyer({DateTime? maintenant, bool nouvelle = false}) => FauxSeancesFamille(maintenant: maintenant ?? quatreMinutesAvant, seances: <SeanceFamille>[
   _seance('s1', 'e1', coursUtc, motsSite.jour, StatutSeance.planifiee),
-  _seance('s0', 'e1', coursUtc.subtract(const Duration(days: 2)), motsSite.jourPasse, StatutSeance.terminee),
+  if (!nouvelle) _seance('s0', 'e1', coursUtc.subtract(const Duration(days: 2)), motsSite.jourPasse, StatutSeance.terminee),
   _seance('s2', 'e2', coursUtc.add(const Duration(days: 1)), motsSite.jourMaryam, StatutSeance.planifiee),
 ]);
 
@@ -93,9 +120,9 @@ const int rangDossier = 10, rangPresence = 11, rangVideo = 12, rangOffres = 14;
 List<Override> _sans(List<Override> tous, Set<int> rangs) => <Override>[for (final (int i, Override o) in tous.indexed) if (!rangs.contains(i)) o];
 
 /// Ouvre l'application chez ce parent, à [depart]. [plus] : ce que le film apporte ; [sans] : les places de ce qu'il remplace.
-/// [enClasse] faux : la famille vient d'être acceptée, aucun enfant n'a encore de classe ni de séance.
+/// [enClasse] faux : la famille vient d'être acceptée, aucun enfant n'a encore de classe ni de séance. [nouvelle] : la classe vient d'être annoncée.
 Future<GoRouter> monterFoyer(WidgetTester tester, {required Size vue, EdgeInsets zone = const EdgeInsets.only(top: 47, bottom: 34), double densite = 3,
-  String depart = Routes.tuteurAccueil, SourceSession? source, FauxSeancesFamille? seances, bool enClasse = true,
+  String depart = Routes.tuteurAccueil, SourceSession? source, FauxSeancesFamille? seances, bool enClasse = true, bool nouvelle = false,
   Set<int> sans = const <int>{}, List<Override> plus = const <Override>[]}) async {
   final MotsFoyer m = motsSite;
   fixerVueCapture(tester, vue, densite, zoneSure: zone);
@@ -119,13 +146,15 @@ Future<GoRouter> monterFoyer(WidgetTester tester, {required Size vue, EdgeInsets
   await tester.pumpWidget(ProviderScope(
     overrides: <Override>[
       ..._sans(routeurs, sans),
-      portSeancesFamilleProvider.overrideWithValue(seances ?? (enClasse ? seancesDuFoyer() : FauxSeancesFamille(maintenant: quatreMinutesAvant))),
+      portSeancesFamilleProvider.overrideWithValue(seances ?? (enClasse ? seancesDuFoyer(nouvelle: nouvelle) : FauxSeancesFamille(maintenant: quatreMinutesAvant))),
       portClassesFoyerProvider.overrideWithValue(FauxClassesFoyer(classes: <ClasseFoyer>[
         if (enClasse) for (final String e in <String>['e1', 'e2']) ClasseFoyer(eleveId: e, classe: classe)])),
       nomsClassesDesSeancesProvider.overrideWithValue(<String, String>{'s0': m.classe}),
       classesCourantesProvider.overrideWithValue(<String, GroupSummaryVM>{'g1': classe}),
       classeDesSeancesProvider.overrideWithValue(const <String, String>{'s0': 'g1'}),
-      portTravailAVenirProvider.overrideWithValue(const _Travail()),
+      portTravailAVenirProvider.overrideWithValue(_Travail(aucun: nouvelle)),
+      if (enClasse) portMaProgressionProvider.overrideWithValue(_Progression(debut: nouvelle)),
+      if (enClasse && !nouvelle) portPointSeanceProvider.overrideWithValue(_Points()),
       portPartagePedagogiqueProvider.overrideWithValue(FauxPartagePedagogique()
         ..rapports[('s0', 'e1')] = RapportSim(contenu: CompteRenduFamille(etat: EtatCompteRendu.partage, travaille: m.travaille,
           appreciation: m.appreciation, aRenforcer: m.renforcer, aPreparer: m.preparer))),

@@ -186,7 +186,7 @@
  "Les profils d’une famille : Adam, dont la salle est ouverte, Maryam, et le bouton « Ajouter ».": "A family’s profiles: Adam, whose room is open, Maryam, and the “Add” button.",
  "Le compte rendu d’une séance : ce qui a été travaillé, l’appréciation, ce qu’il faut renforcer et ce qu’il faut préparer.": "A session report: what was worked on, the assessment, what to reinforce and what to prepare.",
  "La page d’une séance : la présence d’Adam, puis le compte rendu de son enseignant.": "A session page: Adam’s attendance, then his teacher’s report.",
- "La classe d’Adam est annoncée : classe An-Nour, l’enseignant Ibrahim, lundi 11 janvier.": "Adam’s class is announced: An-Nour class, teacher Ibrahim, Monday 11 January.",
+ "La classe d’Adam est annoncée : classe An-Nour, enseignant Sayyid Ibrahim, lundi à 18:00, dans 3 jours.": "Adam’s class is announced: An-Nour class, teacher Sayyid Ibrahim, Monday at 18:00, in 3 days.",
  "L’application, avec des données de démonstration.": "The app, shown with demonstration data.",
  "Arrêter l’animation": "Stop the animation",
  "Relancer l’animation": "Play the animation",
@@ -245,9 +245,9 @@
  "Cours de Coran en ligne pour adultes": "Online Quran classes for adults",
  "Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ; vous payez ensuite.": "You pay nothing when you ask. Once we have found a teacher, we write to you with the days, time and price, and you pay after that.",
  "Pour un cours individuel, vous payez seulement quand un enseignant est trouvé.": "For private lessons, you pay only once we have found a teacher.",
- "L’accueil du parent dans l’application : Adam, classe An-Nour, enseignant Sayyid Ibrahim, lundi 11 janvier à 18:00, cours dans 4 minutes, bouton « Rejoindre la salle avec Adam ».": "The parent’s home screen in the app: Adam, An-Nour class, teacher Sayyid Ibrahim, Monday 11 January at 18:00, class in 4 minutes, “Join the room with Adam” button.",
- "La prochaine séance d’Adam : classe An-Nour, enseignant Sayyid Ibrahim, lundi 11 janvier à 18:00, une heure, et le bouton « Rejoindre la salle avec Adam ».": "Adam’s next session: An-Nour class, teacher Sayyid Ibrahim, Monday 11 January at 18:00, one hour, and the “Join the room with Adam” button.",
- "Avant le prochain cours : revoir Al-Fatiha, versets 1 à 4, et préparer les versets 5 à 7.": "Before the next class: review Al-Fatiha, verses 1 to 4, and prepare verses 5 to 7.",
+ "L’accueil du parent dans l’application : Adam, classe An-Nour, enseignant Sayyid Ibrahim, cours à 18:00, dans 4 minutes. La dernière fois, Adam a suivi. On reprend à la page 1, Al-Fatiha. À revoir ensemble : Al-Fatiha, versets 1 à 4. Bouton « Rejoindre la salle avec Adam ».": "The parent’s home screen in the app: Adam, An-Nour class, teacher Sayyid Ibrahim, class at 18:00, in 4 minutes. Last time, Adam followed the lesson. Picking up at page 1, Al-Fatiha. To review together: Al-Fatiha, verses 1 to 4. “Join the room with Adam” button.",
+ "La prochaine séance d’Adam : classe An-Nour, enseignant Sayyid Ibrahim, à 18:00, dans 4 minutes, avec la page où l’on reprend, le passage à revoir et le bouton « Rejoindre la salle avec Adam ».": "Adam’s next session: An-Nour class, teacher Sayyid Ibrahim, at 18:00, in 4 minutes, with the page to pick up at, the passage to review and the “Join the room with Adam” button.",
+ "On reprend à la page 1, Al-Fatiha. À revoir ensemble avant le cours : Al-Fatiha, versets 1 à 4.": "Picking up at page 1, Al-Fatiha. To review together before class: Al-Fatiha, verses 1 to 4.",
  "La Bibliothèque de l’application : le Coran et les livres de classe, chacun avec sa couverture.": "The app’s Library: the Quran and the class’s books, each with its own cover.",
  "La salle de classe sur un ordinateur : l’enseignant et trois élèves, le temps qui reste, le micro et la caméra.": "The classroom on a computer: the teacher and three students, the time left, the microphone and the camera.",
  "La salle de classe sur un ordinateur : l’enseignant donne la parole à l’élève, « C’est à vous de réciter ».": "The classroom on a computer: the teacher calls on the student, “It’s your turn to recite”.",
@@ -261,5 +261,5 @@
  "Une question de l’inscription, « Où en est Adam aujourd’hui ? » : il débute avec les lettres, il les reconnaît, il lit lentement, ou il lit déjà le Coran.": "A question from the enrolment, “What level is Adam at today?”: he is starting with the letters, he recognises them, he reads slowly, or he already reads the Quran.",
  "La première question de l’application : « Vous venez pour apprendre, ou pour enseigner ? »": "The app’s first question: “Are you here to learn, or to teach?”",
  "Rewayah Academy : le Coran en ligne, en petite classe. Sur un ordinateur, la salle de classe : l’enseignant et trois élèves.": "Rewayah Academy: the Quran online, in a small class. On a computer, the classroom: the teacher and three students.",
- "L’application pendant que la direction lit la demande : « Votre demande est en cours », rien à envoyer, la demande porte sur Adam, 9 ans.": "The app while the management reads the request: “Your request is in progress”, nothing to send, the request is for Adam, aged 9."
+ "L’application pendant que la direction lit la demande : « Votre demande est en cours », rien à envoyer, la demande porte sur Adam, 9 ans.": "The app while we read the request: “Your request is in progress”, nothing to send, the request is for Adam, aged 9."
 }

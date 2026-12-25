@@ -60,11 +60,6 @@ bool ligneSansAdresse({
   required bool courrielAObtenir,
 }) => recue && enCours && courrielAObtenir;
 
-/// La date dans une phrase : « jusqu'au samedi 21 novembre », jamais une
-/// majuscule au milieu (sans effet en arabe).
-String _enMinuscule(String date) =>
-    date.isEmpty ? date : date[0].toLowerCase() + date.substring(1);
-
 /// Le corps de la feuille.
 class FeuilleLienPersonnel extends ConsumerStatefulWidget {
   /// Cree la feuille.
@@ -309,7 +304,7 @@ class _EtatFeuille extends ConsumerState<FeuilleLienPersonnel> {
         Ecart.vSm,
         _texte(
           l.echeance(
-            date: _enMinuscule(dateDeLAppareil(pret.expireLe.toLocal())),
+            date: dateDansLaPhrase(dateDeLAppareil(pret.expireLe.toLocal())),
           ),
         ),
         Ecart.vLg,

@@ -12,6 +12,7 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -26,12 +27,14 @@ import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_coran/moteur_mushaf.dart' show souratesCoranProvider;
 import '../../core/tc_coran/port_corpus_coran.dart' show SourateVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
+import '../../core/tc_parcours/libelles_parcours.dart' show avecDeuxPoints;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -968,8 +971,16 @@ class _Constat extends StatelessWidget {
         : niveau != null
         ? libelleNiveau(niveau)
         : devoir != null
-        ? '${t.enseignant.cahier.travailMaison(deEleve: deDevant(p.membre.libelle))} : $devoir'
-        : p.unite?.nomHumain;
+        ? avecDeuxPoints(
+            t.enseignant.cahier.travailMaison(
+              deEleve: deDevant(p.membre.libelle),
+            ),
+            devoir,
+          )
+        : switch (p.unite) {
+            final u? => texteProgramme(u.nomHumain),
+            null => null,
+          };
     // « 3 sorties, 4 min », une ligne lue, jamais une corvee ; seulement quand
     // le journal en a.
     final ResumeSorties? sortiesEleve = sorties[p.membre.studentId];
@@ -1391,7 +1402,7 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
         if (unite != null) ...<Widget>[
           // Le nom humain seul fait titre ; le code technique reste un
           // sous-texte discret.
-          Text(unite.nomHumain, style: textes.bodyMedium),
+          Text(texteProgramme(unite.nomHumain), style: textes.bodyMedium),
           Text(unite.codeTechnique, style: discret),
         ],
         if (participant.position case final position?) ...<Widget>[
@@ -1430,7 +1441,10 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
             valeurInitiale: ReponseChoix(valeurs: _aRenforcer),
             options: <OptionChoix>[
               for (final String objectif in widget.objectifsEtape)
-                OptionChoix(valeur: objectif, libelle: objectif),
+                OptionChoix(
+                  valeur: objectif,
+                  libelle: texteProgramme(objectif),
+                ),
             ],
             onChange: (ReponseChoix r) =>
                 setState(() => _aRenforcer = r.valeurs.toSet()),
@@ -1999,7 +2013,7 @@ class _ApresDepot extends StatelessWidget {
   /// « lundi 28 septembre », par les libelles `commun.dates`.
   static String _date(DateTime d) => enTeteArabe(
     t.commun.dates.jourDate(
-      jour: t.commun.dates.jours[d.weekday - 1].toLowerCase(),
+      jour: jourDansLaPhrase(d.weekday),
       numero: d.day,
       mois: t.commun.dates.mois[d.month - 1],
     ),
@@ -2065,7 +2079,7 @@ class _Borne extends StatelessWidget {
 String _seanceDu(DateTime instant) {
   final DateTime debut = chezMoi(instant);
   return t.enseignant.journee.cahierDetail(
-    jour: t.commun.dates.jours[debut.weekday - 1].toLowerCase(),
+    jour: jourDansLaPhrase(debut.weekday),
     numero: '${debut.day}',
     mois: t.commun.dates.mois[debut.month - 1],
     heure: heureChezMoi(instant),

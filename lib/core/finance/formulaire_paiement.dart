@@ -55,7 +55,8 @@ enum CausePaiementRefuse {
 }
 
 /// Le serveur a repondu et refuse d'ouvrir le paiement : ce n'est pas une
-/// coupure, et rien n'est paye.
+/// coupure. Ce mois vient peut-etre d'etre paye ailleurs : rien ne dit ici le
+/// contraire.
 class PaiementRefuse implements Exception {
   /// Cree l'erreur.
   const PaiementRefuse(this.cause);
@@ -126,7 +127,7 @@ enum IssueConfirmation {
   /// Stripe a accepte le paiement.
   paye,
 
-  /// Stripe a repondu et refuse : rien n'est paye.
+  /// Stripe a repondu par une erreur : le formulaire reste ouvert et la dit.
   refuse,
 
   /// Rien n'est parti chez Stripe : rien n'est paye.
@@ -136,34 +137,60 @@ enum IssueConfirmation {
   incertain,
 }
 
+/// Ou en est la demande de paiement, pour la page qui porte le formulaire.
+enum EtatEnvoi {
+  /// Elle part : la page peut se fermer sans qu'on sache si le paiement passe.
+  enRoute,
+
+  /// La carte est refusee, ou rien n'est parti : aucun paiement en doute.
+  sansPaiement,
+
+  /// Stripe a rendu une erreur qui ne prouve pas un refus : le formulaire reste
+  /// ouvert, et le doute aussi.
+  enDoute,
+}
+
+/// La reponse de Stripe a une confirmation : `success` ou `error`, avec le code et
+/// la phrase de l'erreur.
+typedef ReponseConfirmation = ({String? type, String? code, String? message});
+
+/// Le seul code d'erreur qui prouve un refus de la carte ou de la banque. Stripe
+/// ne documente pas les autres : ils peuvent venir d'une saisie incomplete comme
+/// d'une coupure.
+const String codeRefusCertain = 'paymentFailed';
+
 /// Presse « Payer » : [preparer], puis [confirmer] chez Stripe. Une erreur
 /// avant le depart ne coute rien ; une erreur apres ne prouve rien, et ne se dit
 /// jamais « rien n'a ete paye ».
 ///
-/// [enRoute] dit `true` juste avant le depart : des cet instant, la page peut
-/// se fermer sans qu'on sache si le paiement passe. Il dit `false` quand la
-/// reponse est un refus, ou que rien n'est parti.
+/// [envoi] dit chaque [EtatEnvoi] : `enRoute` juste avant le depart, puis
+/// `sansPaiement` sur un refus sur ([codeRefusCertain]) ou si rien n'est parti,
+/// `enDoute` sur toute autre erreur.
 Future<({IssueConfirmation issue, String? message, Object? erreur})>
 confirmerPaiement({
   required Future<void> Function() preparer,
-  required Future<({String? type, String? message})> Function() confirmer,
-  required void Function(bool) enRoute,
+  required Future<ReponseConfirmation> Function() confirmer,
+  required void Function(EtatEnvoi) envoi,
 }) async {
-  final Future<({String? type, String? message})> reponse;
+  final Future<ReponseConfirmation> reponse;
   bool parti = false;
   try {
     await preparer();
     parti = true;
-    enRoute(true);
+    envoi(EtatEnvoi.enRoute);
     // Une erreur levee ici, avant toute attente, n'a rien envoye.
     reponse = confirmer();
   } on Object catch (e) {
-    if (parti) enRoute(false);
+    if (parti) envoi(EtatEnvoi.sansPaiement);
     return (issue: IssueConfirmation.nonEnvoye, message: null, erreur: e);
   }
   try {
-    final ({String? type, String? message}) r = await reponse;
-    if (r.type == 'error') enRoute(false);
+    final ReponseConfirmation r = await reponse;
+    if (r.type == 'error') {
+      envoi(
+        r.code == codeRefusCertain ? EtatEnvoi.sansPaiement : EtatEnvoi.enDoute,
+      );
+    }
     return switch (r.type) {
       'success' => (issue: IssueConfirmation.paye, message: null, erreur: null),
       'error' => (
