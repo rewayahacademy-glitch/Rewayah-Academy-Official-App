@@ -568,7 +568,10 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
               () => _PriseDuRond(debugOwner: this),
               (_PriseDuRond prise) => prise
                 ..rond = _rondSous
-                ..dessus = _surLeRond
+                // Dans une liste, le rond ne se tire que de haut en bas : toute
+                // sa cible le prend.
+                ..dessus = ((Bout bout, Offset la) =>
+                    widget.auBord == null || _surLeRond(bout, la))
                 ..onPris = _prendre
                 ..onTire = _tirer
                 ..onLache = _lacher,
