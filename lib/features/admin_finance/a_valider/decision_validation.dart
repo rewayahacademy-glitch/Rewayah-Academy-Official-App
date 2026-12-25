@@ -39,6 +39,7 @@ import '../../../core/widgets/pastilles_comptable.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import 'a_valider_page.dart';
+import 'decision_remboursement.dart' show ouvrirDecisionRemboursement;
 
 /// Le journal d'une demande.
 final FutureProviderFamily<List<EntreeJournal>, String>
@@ -90,6 +91,9 @@ Future<bool> ouvrirDecisionValidation(
   BuildContext context,
   DemandeValidation demande,
 ) async {
+  if (demande.remboursement != null) {
+    return ouvrirDecisionRemboursement(context, demande);
+  }
   // La feuille lit le port de la portee de la page (demonstration comprise).
   final ProviderContainer portee = ProviderScope.containerOf(
     context,

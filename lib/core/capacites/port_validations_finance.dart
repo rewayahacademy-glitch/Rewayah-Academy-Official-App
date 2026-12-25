@@ -25,6 +25,7 @@ import '../comptable/modeles_comptable.dart';
 import '../comptable/statuts_comptable.dart';
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
+import 'port_demandes_remboursement.dart' show RemboursementAValider;
 
 /// La nature d'une demande de validation.
 enum NatureDemandeValidation {
@@ -42,6 +43,9 @@ enum NatureDemandeValidation {
 
   /// Un mouvement sortant d'un coffre protege.
   sortieCoffreProtege,
+
+  /// Un paiement a rendre : la famille le demande, la direction decide.
+  remboursement,
 
   /// Un paiement recu hors application, saisi par la comptabilite : il est
   /// credite a l'eleve apres la validation de la direction.
@@ -66,6 +70,7 @@ class DemandeValidation {
     this.motifDecision,
     this.dateDecision,
     this.precision,
+    this.remboursement,
     this.permissions = PermissionsFinance.lectureSeule,
   });
 
@@ -108,6 +113,9 @@ class DemandeValidation {
   /// La precision de la raison, rendue par la source (« Coordonnees
   /// modifiees le 2 octobre 2026 »), ou `null`.
   final String? precision;
+
+  /// Le remboursement a decider, pour [NatureDemandeValidation.remboursement].
+  final RemboursementAValider? remboursement;
 
   /// Ce que la personne connectee peut faire de cette demande, calcule par
   /// la source : `approuver` (valider ou refuser) permise, ou bloquee avec
