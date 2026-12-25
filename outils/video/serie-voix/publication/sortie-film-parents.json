@@ -80,8 +80,8 @@
     "film_buffer": "6b2e1994514d5c2662e2d500",
     "image_buffer": "6b2d01722b17905d139e0d85",
     "couverture_tiktok_ms": 2100,
-    "tiktok": "metricool 484684585 (uuid -2190575906598466800)",
-    "facebook": "metricool 484934047 (uuid -7875118815645842427)",
+    "tiktok": "metricool 485280025 (uuid -2190575906598466800)",
+    "facebook": "metricool 485280134 (uuid -7875118815645842427)",
     "youtube": "buffer 6b2d699e9b795f9a8dbab004"
    },
    "nouveau_film": {
@@ -91,9 +91,9 @@
    },
    "jamais_plus": "0cecd5241092c99f (28 884 605 octets) : la même carte devenue fausse, de 35 à 43 secondes",
    "remplace": {
-    "youtube": "25/12 à 7 h 22 min 28 s",
-    "tiktok": "PAS ENCORE : même accord",
-    "facebook": "PAS ENCORE : même accord"
+    "youtube": "25/12 à 7 h 22, copie relue d010796b2a4144b6",
+    "tiktok": "25/12 à 8 h 12, copie relue d010796b2a4144b6",
+    "facebook": "25/12 à 8 h 12, copie relue d010796b2a4144b6"
    }
   },
   {
@@ -211,8 +211,8 @@
     "film_couche_buffer": "6b2e0add514d5c2662e2c554",
     "image_buffer": "6b2d90558797829508a83f6c",
     "couverture_tiktok_ms": 121200,
-    "tiktok": "metricool 484834151 (uuid -9133134324582628683)",
-    "facebook": "metricool 484837538 (uuid -3401384434850380915)",
+    "tiktok": "metricool 485279447 (uuid -9133134324582628683)",
+    "facebook": "metricool 485279725 (uuid -3401384434850380915)",
     "youtube": "buffer 6b2d01f7cf4001168b72e58d"
    },
    "fichiers_finals": {
@@ -238,9 +238,9 @@
    "facebook_type": "POST",
    "jamais_plus": "debout 19e592a9d46eab0d (94 911 726 octets) et couché 0ed1c9d07b698ecc (94 907 565) : à 2 min 33, une carte disait « date fixée par l'application », devenu faux le 25/12 (ordre du directeur : une date est toujours fixée par une personne). La fabrique a refait la carte ; même son, même durée, comparés image par image",
    "remplace": {
-    "youtube": "25/12 à 6 h 19 min 38 s, copie relue : 4f0f3dd3835beb9a",
-    "tiktok": "PAS ENCORE : Metricool demande l'accord du directeur à l'écran (deux demandes sans réponse, 6 h 19 et 6 h 36)",
-    "facebook": "PAS ENCORE : même accord"
+    "youtube": "25/12 à 6 h 19, copie relue 4f0f3dd3835beb9a",
+    "tiktok": "25/12 à 8 h 12, copie relue 011325c42e174aa5",
+    "facebook": "25/12 à 8 h 12, copie relue 011325c42e174aa5"
    }
   }
  ],
@@ -365,7 +365,7 @@
  "deplacer_ensuite": "Liste faite et relue le 24/12 à 11 h 14 ; les heures YouTube et les soirs Facebook ont encore bougé le 24/12 à 23 h 25 : calendrier.json fait foi",
  "ne_bougent_pas": "40 (24/12 au soir), 66 (25/12, 9 h), 18, 26, 15, 28 le matin, 46 (30/12 au soir), 42 (31/12 au soir), 14 (1/1, 9 h) ; YouTube : 2 (24/12), 75 (30/12), 50 (31/12)",
  "regles": [
-  "Metricool gratuit : vingt publications sorties par mois civil, un réseau compte pour une (aide officielle, relue le 24/12). Décembre : 10 sorties jusqu'au 24 + la 66 (2) + le grand film (2) + les quatre petits (8) = 22. Deux de trop : si la 66 sort le 25, les TikTok du 28 et du 29 passent par Buffer dès qu'une place s'y libère (le 26 et le 27 après 9 h, accord du pilote) ; si elle est décalée en janvier, le compte est à 20",
+  "Metricool gratuit : vingt publications sorties par mois civil, un réseau compte pour une (aide officielle, relue le 24/12). Décembre est à 20 tout juste depuis que « La chaîne » (la 66) est passée au 4 janvier (25/12, 8 h 11, faute de réponse du directeur sur « paix et salut sur lui » dit par une voix de synthèse) : n'y ajouter aucune sortie avant janvier ; les TikTok du 28 et du 29 restent dans Metricool",
   "Buffer gratuit : dix publications en attente par réseau ; un court YouTube toutes les 24 heures au plus (aide de Buffer relue le 24/12 : au-delà, l'envoi échoue ; à la même heure chaque jour, il passe). Ordre du pilote : 24 heures et quelques minutes entre deux envois. D'où 18 h 33 le 25, 18 h 40 le 26, puis trois minutes de plus chaque jour, jusqu'à 19 h 10 le 5 janvier ; ensuite, la même heure",
   "Déplacer dans Buffer : edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après. Dans Metricool : updateScheduledPost avec tout l'objet d'origine, la date seule change",
   "Un réel envoyé à Facebook par un outil ne dépasse pas 90 secondes ; une « vidéo » (facebookData.type POST) va d'une seconde à 240 minutes (aide de Metricool, mise à jour le 22/12/2026). Le grand film part donc en vidéo, avec son image ; à prouver le 25/12 à 18 h 05",
@@ -373,6 +373,7 @@
   "Remplacer un film déjà programmé : dans Buffer, edit_post avec le seul `assets` ; dans Metricool, updateScheduledPost avec tout l'objet d'origine et la nouvelle adresse (le numéro de la publication change, son uuid reste). Recaler l'instant de la couverture TikTok, puis retélécharger la copie de Metricool et comparer l'empreinte.",
   "Le numéro d'une publication Metricool change à chaque modification ; son uuid reste : c'est lui qu'il faut noter et chercher",
   "Liens suivis (demande du directeur, 24/12) : https://rewayahacademy.com/l/<réseau>-<film> (yt-bien, fb-malade…) mène au site et compte la visite dans l'application. film.py les met tout seul pour YouTube et Facebook ; sur TikTok, un lien ne se touche pas",
-  "Facebook, le soir : les six vidéos des 27, 28, 29, 30, 31 décembre et 3 janvier sont à 15 h 30 (demande de la session des réseaux, accord du pilote, 24/12) ; TikTok reste à 18 h ou 18 h 30. Ne pas les remettre"
+  "Facebook, le soir : les six vidéos des 27, 28, 29, 30, 31 décembre et 3 janvier sont à 15 h 30 (demande de la session des réseaux, accord du pilote, 24/12) ; TikTok reste à 18 h ou 18 h 30. Ne pas les remettre",
+  "Le 25/12 au matin, Metricool a demandé l'accord du directeur à l'écran avant chaque modification (deux demandes fermées sans réponse, puis passées à 8 h 11). Ne jamais contourner cette demande par un autre outil : l'écrire au directeur et au pilote, tout préparer pour qu'une réponse suffise"
  ]
 }

@@ -29,12 +29,6 @@
   "youtube": "2027-01-04T19:07",
   "attend": ""
  },
- "v66": {
-  "quand": "2026-12-25T09:00",
-  "etat": "programmée",
-  "youtube": "2027-01-01T18:58",
-  "attend": ""
- },
  "v43": {
   "quand": "2026-12-26T09:00",
   "etat": "programmée",
@@ -122,238 +116,238 @@
   "youtube": "2027-01-15T19:10",
   "attend": ""
  },
- "v110": {
+ "v66": {
   "quand": "2027-01-04T09:00",
-  "etat": "prévue",
-  "youtube": "2027-01-16T19:10",
+  "etat": "programmée",
+  "youtube": "2027-01-01T18:58",
   "attend": ""
  },
  "v76": {
   "quand": "2027-01-04T18:30",
   "etat": "prévue",
-  "youtube": "2027-01-17T19:10",
+  "youtube": "2027-01-16T19:10",
   "attend": ""
  },
- "v67": {
+ "v110": {
   "quand": "2027-01-05T09:00",
   "etat": "prévue",
-  "youtube": "2027-01-18T19:10",
+  "youtube": "2027-01-17T19:10",
   "attend": ""
  },
  "v17": {
   "quand": "2027-01-05T18:30",
   "etat": "prévue",
-  "youtube": "2027-01-19T19:10",
+  "youtube": "2027-01-18T19:10",
   "attend": ""
  },
- "v103": {
+ "v67": {
   "quand": "2027-01-06T09:00",
   "etat": "prévue",
-  "youtube": "2027-01-20T19:10",
+  "youtube": "2027-01-19T19:10",
   "attend": ""
  },
  "v11": {
   "quand": "2027-01-06T18:30",
   "etat": "prévue",
-  "youtube": "2027-01-21T19:10",
+  "youtube": "2027-01-20T19:10",
   "attend": ""
  },
- "v95": {
+ "v103": {
   "quand": "2027-01-07T09:00",
   "etat": "prévue",
-  "youtube": "2027-01-22T19:10",
+  "youtube": "2027-01-21T19:10",
   "attend": ""
  },
  "v12": {
   "quand": "2027-01-07T18:30",
   "etat": "prévue",
-  "youtube": "2027-01-23T19:10",
+  "youtube": "2027-01-22T19:10",
   "attend": ""
  },
- "v102": {
+ "v95": {
   "quand": "2027-01-08T09:00",
   "etat": "prévue",
-  "youtube": "2027-01-24T19:10",
+  "youtube": "2027-01-23T19:10",
   "attend": ""
  },
  "v62": {
   "quand": "2027-01-08T18:30",
   "etat": "prévue",
-  "youtube": "2027-01-26T19:10",
+  "youtube": "2027-01-24T19:10",
   "attend": ""
  },
- "v19": {
+ "v102": {
   "quand": "2027-01-09T09:00",
   "etat": "prévue",
-  "youtube": "2027-01-27T19:10",
+  "youtube": "2027-01-26T19:10",
   "attend": ""
  },
  "v27": {
   "quand": "2027-01-09T18:30",
   "etat": "prévue",
-  "youtube": "2027-01-28T19:10",
+  "youtube": "2027-01-27T19:10",
   "attend": ""
  },
- "v93": {
+ "v19": {
   "quand": "2027-01-10T09:00",
   "etat": "prévue",
-  "youtube": "2027-01-29T19:10",
+  "youtube": "2027-01-28T19:10",
   "attend": ""
  },
  "v108": {
   "quand": "2027-01-10T18:30",
   "etat": "prévue",
-  "youtube": "2027-01-30T19:10",
+  "youtube": "2027-01-29T19:10",
   "attend": ""
  },
- "v04": {
+ "v93": {
   "quand": "2027-01-11T09:00",
   "etat": "prévue",
-  "youtube": "2027-01-31T19:10",
+  "youtube": "2027-01-30T19:10",
   "attend": ""
  },
  "v31": {
   "quand": "2027-01-11T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-01T19:10",
+  "youtube": "2027-01-31T19:10",
   "attend": ""
  },
- "v86": {
+ "v04": {
   "quand": "2027-01-12T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-02T19:10",
+  "youtube": "2027-02-01T19:10",
   "attend": ""
  },
  "v45": {
   "quand": "2027-01-12T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-03T19:10",
+  "youtube": "2027-02-02T19:10",
   "attend": ""
  },
- "v64": {
+ "v86": {
   "quand": "2027-01-13T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-04T19:10",
+  "youtube": "2027-02-03T19:10",
   "attend": ""
  },
  "v73": {
   "quand": "2027-01-13T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-06T19:10",
+  "youtube": "2027-02-04T19:10",
   "attend": ""
  },
- "v111": {
+ "v64": {
   "quand": "2027-01-14T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-07T19:10",
+  "youtube": "2027-02-06T19:10",
   "attend": ""
  },
  "v52": {
   "quand": "2027-01-14T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-08T19:10",
+  "youtube": "2027-02-07T19:10",
   "attend": ""
  },
- "v97": {
+ "v111": {
   "quand": "2027-01-15T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-09T19:10",
+  "youtube": "2027-02-08T19:10",
   "attend": ""
  },
  "v01": {
   "quand": "2027-01-15T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-10T19:10",
+  "youtube": "2027-02-09T19:10",
   "attend": ""
  },
- "v37": {
+ "v97": {
   "quand": "2027-01-16T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-11T19:10",
+  "youtube": "2027-02-10T19:10",
   "attend": ""
  },
  "v72": {
   "quand": "2027-01-16T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-12T19:10",
+  "youtube": "2027-02-11T19:10",
   "attend": ""
  },
- "v115": {
+ "v37": {
   "quand": "2027-01-17T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-13T19:10",
+  "youtube": "2027-02-12T19:10",
   "attend": ""
  },
  "v20": {
   "quand": "2027-01-17T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-14T19:10",
+  "youtube": "2027-02-13T19:10",
   "attend": ""
  },
- "v08": {
+ "v115": {
   "quand": "2027-01-18T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-15T19:10",
+  "youtube": "2027-02-14T19:10",
   "attend": ""
  },
  "v05": {
   "quand": "2027-01-18T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-16T19:10",
+  "youtube": "2027-02-15T19:10",
   "attend": ""
  },
- "v16": {
+ "v08": {
   "quand": "2027-01-19T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-17T19:10",
+  "youtube": "2027-02-16T19:10",
   "attend": ""
  },
  "v49": {
   "quand": "2027-01-19T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-18T19:10",
+  "youtube": "2027-02-17T19:10",
   "attend": ""
  },
- "v113": {
+ "v16": {
   "quand": "2027-01-20T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-19T19:10",
+  "youtube": "2027-02-18T19:10",
   "attend": ""
  },
  "v78": {
   "quand": "2027-01-20T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-20T19:10",
+  "youtube": "2027-02-19T19:10",
   "attend": ""
  },
- "v101": {
+ "v113": {
   "quand": "2027-01-21T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-21T19:10",
+  "youtube": "2027-02-20T19:10",
   "attend": ""
  },
  "v09": {
   "quand": "2027-01-21T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-22T19:10",
+  "youtube": "2027-02-21T19:10",
   "attend": ""
  },
- "v91": {
+ "v101": {
   "quand": "2027-01-22T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-23T19:10",
+  "youtube": "2027-02-22T19:10",
   "attend": ""
  },
  "v61": {
   "quand": "2027-01-22T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-24T19:10",
+  "youtube": "2027-02-23T19:10",
   "attend": ""
  },
- "v34": {
+ "v91": {
   "quand": "2027-01-23T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-25T19:10",
+  "youtube": "2027-02-24T19:10",
   "attend": ""
  },
  "v54": {
@@ -362,166 +356,166 @@
   "youtube": "2027-01-25T19:10",
   "attend": ""
  },
- "v99": {
+ "v34": {
   "quand": "2027-01-24T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-26T19:10",
+  "youtube": "2027-02-25T19:10",
   "attend": ""
  },
  "v51": {
   "quand": "2027-01-24T18:30",
   "etat": "prévue",
-  "youtube": "2027-02-27T19:10",
+  "youtube": "2027-02-26T19:10",
   "attend": ""
  },
- "v68": {
+ "v99": {
   "quand": "2027-01-25T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-28T19:10",
+  "youtube": "2027-02-27T19:10",
   "attend": ""
  },
  "v114": {
   "quand": "2027-01-25T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-01T19:10",
+  "youtube": "2027-02-28T19:10",
   "attend": ""
  },
- "v13": {
+ "v68": {
   "quand": "2027-01-26T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-02T19:10",
+  "youtube": "2027-03-01T19:10",
   "attend": ""
  },
  "v63": {
   "quand": "2027-01-26T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-03T19:10",
+  "youtube": "2027-03-02T19:10",
   "attend": ""
  },
- "v100": {
+ "v13": {
   "quand": "2027-01-27T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-04T19:10",
+  "youtube": "2027-03-03T19:10",
   "attend": ""
  },
  "v41": {
   "quand": "2027-01-27T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-05T19:10",
+  "youtube": "2027-03-04T19:10",
   "attend": ""
  },
- "v38": {
+ "v100": {
   "quand": "2027-01-28T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-06T19:10",
+  "youtube": "2027-03-05T19:10",
   "attend": ""
  },
  "v44": {
   "quand": "2027-01-28T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-07T19:10",
+  "youtube": "2027-03-06T19:10",
   "attend": ""
  },
- "v89": {
+ "v38": {
   "quand": "2027-01-29T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-08T19:10",
+  "youtube": "2027-03-07T19:10",
   "attend": ""
  },
  "v59": {
   "quand": "2027-01-29T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-09T19:10",
+  "youtube": "2027-03-08T19:10",
   "attend": ""
  },
- "v33": {
+ "v89": {
   "quand": "2027-01-30T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-10T19:10",
+  "youtube": "2027-03-09T19:10",
   "attend": ""
  },
  "v56": {
   "quand": "2027-01-30T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-11T19:10",
+  "youtube": "2027-03-10T19:10",
   "attend": ""
  },
- "v21": {
+ "v33": {
   "quand": "2027-01-31T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-12T19:10",
+  "youtube": "2027-03-11T19:10",
   "attend": ""
  },
  "v70": {
   "quand": "2027-01-31T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-13T19:10",
+  "youtube": "2027-03-12T19:10",
   "attend": ""
  },
- "v112": {
+ "v21": {
   "quand": "2027-02-01T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-14T19:10",
+  "youtube": "2027-03-13T19:10",
   "attend": ""
  },
  "v53": {
   "quand": "2027-02-01T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-15T19:10",
+  "youtube": "2027-03-14T19:10",
   "attend": ""
  },
- "v25": {
+ "v112": {
   "quand": "2027-02-02T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-16T19:10",
+  "youtube": "2027-03-15T19:10",
   "attend": ""
  },
  "v60": {
   "quand": "2027-02-02T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-17T19:10",
+  "youtube": "2027-03-16T19:10",
   "attend": ""
  },
- "v92": {
+ "v25": {
   "quand": "2027-02-03T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-18T19:10",
+  "youtube": "2027-03-17T19:10",
   "attend": ""
  },
  "v48": {
   "quand": "2027-02-03T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-19T19:10",
+  "youtube": "2027-03-18T19:10",
   "attend": ""
  },
- "v98": {
+ "v92": {
   "quand": "2027-02-04T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-20T19:10",
+  "youtube": "2027-03-19T19:10",
   "attend": ""
  },
  "v58": {
   "quand": "2027-02-04T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-21T19:10",
+  "youtube": "2027-03-20T19:10",
   "attend": ""
  },
- "v107": {
+ "v98": {
   "quand": "2027-02-05T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-22T19:10",
+  "youtube": "2027-03-21T19:10",
   "attend": ""
  },
  "v77": {
   "quand": "2027-02-05T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-23T19:10",
+  "youtube": "2027-03-22T19:10",
   "attend": ""
  },
- "v39": {
+ "v107": {
   "quand": "2027-02-06T09:00",
   "etat": "prévue",
-  "youtube": "2027-02-05T19:10",
+  "youtube": "2027-03-23T19:10",
   "attend": ""
  },
  "v47": {
@@ -530,74 +524,80 @@
   "youtube": "2027-03-24T19:10",
   "attend": ""
  },
- "v32": {
+ "v39": {
   "quand": "2027-02-07T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-25T19:10",
+  "youtube": "2027-02-05T19:10",
   "attend": ""
  },
  "v57": {
   "quand": "2027-02-07T18:30",
   "etat": "prévue",
-  "youtube": "2027-03-26T19:10",
+  "youtube": "2027-03-25T19:10",
   "attend": ""
  },
- "v06d": {
+ "v32": {
   "quand": "2027-02-08T09:00",
   "etat": "prévue",
-  "youtube": "2027-03-27T19:10",
+  "youtube": "2027-03-26T19:10",
   "attend": ""
  },
  "v10": {
   "quand": "2027-02-08T18:30",
   "etat": "prévue",
+  "youtube": "2027-03-27T19:10",
+  "attend": ""
+ },
+ "v06d": {
+  "quand": "2027-02-09T09:00",
+  "etat": "prévue",
   "youtube": "2027-03-28T19:10",
   "attend": ""
  },
  "v90": {
-  "quand": "2027-02-09T09:00",
+  "quand": "2027-02-09T18:30",
   "etat": "prévue",
   "youtube": "2027-03-29T19:10",
   "attend": ""
  },
  "v22": {
-  "quand": "2027-02-09T18:30",
+  "quand": "2027-02-10T09:00",
   "etat": "prévue",
   "youtube": "2027-03-30T19:10",
   "attend": ""
  },
  "v07": {
-  "quand": "2027-02-10T09:00",
+  "quand": "2027-02-10T18:30",
   "etat": "prévue",
   "youtube": "2027-03-31T19:10",
   "attend": ""
  },
  "v23": {
-  "quand": "2027-02-10T18:30",
+  "quand": "2027-02-11T09:00",
   "etat": "prévue",
   "youtube": "2027-04-01T19:10",
   "attend": ""
  },
  "v35": {
-  "quand": "2027-02-11T09:00",
+  "quand": "2027-02-11T18:30",
   "etat": "prévue",
   "youtube": "2027-04-02T19:10",
   "attend": ""
  },
  "v03": {
-  "quand": "2027-02-11T18:30",
+  "quand": "2027-02-12T09:00",
   "etat": "prévue",
   "youtube": "2027-04-03T19:10",
   "attend": ""
  },
  "v29": {
-  "quand": "2027-02-12T09:00",
+  "quand": "2027-02-12T18:30",
   "etat": "prévue",
   "youtube": "2027-04-04T19:10",
   "attend": ""
  },
  "v30": {
-  "quand": "2027-02-12T18:30",
+  "quand": "2027-02-13T09:00",
   "etat": "prévue",
   "youtube": "2027-04-05T19:10",
   "attend": ""
