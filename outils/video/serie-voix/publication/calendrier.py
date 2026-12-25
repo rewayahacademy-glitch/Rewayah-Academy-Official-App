@@ -33,7 +33,7 @@ if sys.argv[1:2] == ["--plan"]:
     # Le plan suppose qu'il garde les nouvelles et que le site est corrigé ; `attend` dit ce qui manque encore à chaque vidéo pour partir. Une date affichée est une date vraie :
     # une vidéo mise de côté n'en a pas.
     P = {x["video"]: {"quand": x["quand"], "etat": "programmée"} | ({"facebook": x["facebook"]} if x.get("facebook") else {}) for x in C if x.get("quand")}      # `facebook` : son heure, quand elle n'est pas celle de TikTok
-    for t, v in suite(set(P), set(), dernier, len(MATINS) + len(SOIRS)):
+    for t, v in suite(set(P), set(RETENUES), dernier, len(MATINS) + len(SOIRS)):     # une vidéo de côté ne prend la place de personne
         if v: P[v] = {"quand": t.isoformat(timespec="minutes"), "etat": "prévue"}
     yt = {x["video"]: x["youtube"]["quand"] for x in C if x.get("youtube")}
     for t, v in suite_youtube(sorted((v for v in P if v not in yt), key=lambda v: P[v]["quand"]), dernier_yt, 999): yt[v] = t.isoformat(timespec="minutes")

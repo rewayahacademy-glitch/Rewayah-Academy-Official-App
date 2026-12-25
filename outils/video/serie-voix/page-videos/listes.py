@@ -5,16 +5,19 @@ VAL = "v36 v69 v02 v66 v65 v24 v18 v26 v15 v28 v14 v110 v79 v67 v80 v95 v81 v19 
 INS = "v75 v40 v71 v50 v74 v43 v55 v46 v42 v62 v109 v45 v56 v41 v108 v72 v49 v11 v51 v44 v96 v78 v53 v52 v61 v54 v09 v48 v70 v59 v57 v60 v58 v77 v47 v76 v10 v114".split()
 # L'ordre réel des publications à partir du 1er janvier 2027, au soir (demande du directeur, 22/12/2026 : dire comment on exploite TOUTES les vidéos).
 # Le soir, quand les familles sont là : une vidéo utile, puis une d'inscription. Le matin : une vidéo utile. Quand une des deux listes est finie, l'autre continue.
-# v76 parle de « dans un an » : le soir du 1er janvier. v54 et v39 parlent du Ramadan (vers le 8 février) : juste avant.
+# v76 parle de « dans un an » : le soir du 1er janvier. v54 et v39 parlent du Ramadan (vers le 8 février) : juste avant. (la 54 demande de commencer avant la première nuit : deux semaines avant ; la 39 compte les pages du mois : une semaine avant.)
 # Les vidéos mises de côté (`RETENUES`) n'y sont plus depuis le 23/12/2026 : chacune a été remplacée à sa place par une vidéo déjà gardée, pour que les autres gardent leur date.
-SOIRS = ("v76 v17 v11 v12 v62 v27 v108 v31 v45 v73 v52 v01 v72 v20 v05 v49 v78 v09 v61 v54 v51 v114 v63 v41 v44 v59 v56 v70 v53 v60 v48 v58 v77 v47 v57 v10").split()
-MATINS = ("v110 v67 v103 v95 v102 v19 v93 v04 v86 v64 v111 v97 v37 v115 v08 v16 v113 v101 v91 v34 v99 v68 v13 v100 v38 v89 v33 v21 v112 v25 v92 v98 v107 v39 v32 "
-          "v06d v90 v22 v07 v23 v35 v03 v29 v30").split()
+SOIRS = ("v76 v17 v11 v12 v62 v27 v108 v31 v45 v73 v52 v01 v72 v20 v05 v49 v78 v09 v61 v51 v54 v114 v63 v41 v44 v59 v56 v70 v53 v60 v48 v58 v77 v47 v57 v10").split()
+MATINS = ("v110 v67 v103 v95 v102 v19 v93 v04 v86 v64 v111 v97 v37 v115 v08 v16 v113 v101 v91 v34 v99 v68 v13 v100 v38 v89 v33 v21 v112 v25 v92 v98 v107 v32 "
+          "v06d v90 v22 v07 v23 v35 v03 v29 v39 v30").split()
 FEUILLETON = "v79 v80 v81 v82 v84 v85".split()      # jamais un épisode avant le précédent
 # Mises de côté le 23/12/2026 : sans date, jamais programmées, jamais présentées. Décidé par la session « Coordination de toutes les sessions », à qui le directeur a confié
 # le suivi et les décisions ce jour-là. « serie » : elles parlent de maman, comme la mini-série (la 83 en dévoile la fin : elle sera l'épilogue ; la 109 en est l'idée même) ;
 # « promesse » : une bourse ou une offre avancée que l'académie doit pouvoir tenir ; « reprendre » : un texte ou un dessin à refaire (la raison, pour le directeur, dans RAISONS).
-RETENUES = ({v: "serie" for v in FEUILLETON + ["v83", "v109"]} | {v: "promesse" for v in ("v96", "v104", "v105", "v106")} | {v: "reprendre" for v in ("v87", "v88", "v94", "v116")})
+# « silence », 25/12/2026 : la voix de synthèse y dit la traduction d'un verset, ou le nom d'Allah (règle du directeur, 24/12 : « ne sont jamais dits par une voix de synthèse »). Le pilote, 9 h 05 :
+# « le plan ne promet que ce qui peut sortir ». Elles gardent leur place dans MATINS et SOIRS ; une fois corrigée (la voix se tait, le texte reste) et vue par lui, on ôte son nom d'ici.
+SILENCE = "v67 v12 v19 v93 v31 v86 v97 v20 v08 v100 v33 v25 v92 v98 v107 v32 v23 v03 v30".split()
+RETENUES = ({v: "serie" for v in FEUILLETON + ["v83", "v109"]} | {v: "promesse" for v in ("v96", "v104", "v105", "v106")} | {v: "reprendre" for v in ("v87", "v88", "v94", "v116")} | {v: "silence" for v in SILENCE})
 RAISONS = {"v116": "Vous avez écrit « Rien compris ». Elle joue sur les deux sens du mot « encore » : trop difficile. À réécrire plus simplement.",
            "v87": "Il faut déjà connaître la sourate Quraysh pour comprendre la première phrase. À réécrire.",
            "v88": "On dit « un aigle », et on voit un petit oiseau. À redessiner.",

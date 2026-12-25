@@ -56,6 +56,10 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   (36,8 s), posé dans ses deux publications du 30/12 à 9 h, sur la page, dans le Drive et dans le dépôt privé (l'ancien et les deux prises : `serie-2026-12/videos-corrigees-2026-12-25/`). **Ne jamais remettre l'ancien** (empreinte `73d325e2…`).
   **Il peut les écouter lui-même** : page privée « Quatre passages à écouter », https://claude.ai/artifact/96ZVp3S63AkHLGEPKrPXJe (slug `418fdade-9917-4d71-9086-77d1db14e9f7`, collection `avis`, documents `v26`, `v15`, `v14`, `v66`, choix `bien` ou `refaire`) ;
   à relire avant le 29/12 à 9 h. Sans réponse, elles sortent aux dates prévues (pilote, 25/12, 8 h 42).
+- **25/12, 9 h 05, le pilote : dix-neuf vidéos perdent leur date** (3, 8, 12, 19, 20, 23, 25, 30, 31, 32, 33, 67, 86, 92, 93, 97, 98, 100, 107) : la voix y dit la traduction d'un verset, ou le nom d'Allah. Fait sur la page (groupe
+  « La voix y dit la parole d'Allah, ou Son nom »), liste `SILENCE` dans `page-videos/listes.py`. Le plan garde 81 vidéos avec une date, jusqu'au 3 février sur Facebook et TikTok, jusqu'au 17 mars sur YouTube ; aucune date déjà
+  programmée n'a bougé. Ordre suivant : préparer la 67 (la voix se tait, le texte reste le temps d'être lu), la montrer au pilote, puis seulement les dix-huit autres. Rien ne presse avant le 30.
+- **Écoutés en entier le 25/12** : le grand film des parents et « J'arrête » (24). La voix n'y dit ni le Coran, ni une invocation, ni le nom d'Allah.
 - Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
 - **Mises de côté, sans date** (`RETENUES` et `RAISONS` dans `listes.py`), seize au 23/12 à 14 h 30 : 79 à 85 et 109 (elles parlent de maman, comme la mini-série « Chut, maman a cours » ; la 83 en dévoile la fin et en
   sera l'épilogue ; la 109 en est l'idée même) ; 96, 104, 105 et 106 (une bourse, des élèves avancés) ; 116 (le directeur a gardé, mais écrit « Rien compris » : le pilote l'a retirée) ; 87, 88 et 94 (retirées par cette session, à la
