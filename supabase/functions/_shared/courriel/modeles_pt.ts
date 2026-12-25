@@ -47,11 +47,13 @@ export const PRECISIONS_PT: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_PT: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'Nenhum aluno da turma podia entrar (acesso suspenso): nem substituição nem adiamento.',
-  accesSuspenduFamille: 'O acesso a esta turma estava suspenso: nem substituição nem adiamento.',
-  aucunEleve: 'A turma não tinha nenhum aluno: nem substituição nem adiamento.',
+  accesSuspenduEnseignant: 'Nenhum aluno podia entrar (acesso suspenso): nem substituição nem adiamento.',
+  accesSuspenduFamille: 'O acesso às aulas estava suspenso: nem substituição nem adiamento.',
+  aucunEleve: 'Não havia nenhum aluno inscrito: nem substituição nem adiamento.',
   classeFermee: 'A turma está encerrada.',
   classeFermeeAvec: (m) => `A turma está encerrada: «${m}».`,
+  coursArrete: 'As aulas individuais terminaram.',
+  coursArreteAvec: (m) => `As aulas individuais terminaram: «${m}».`,
   libre: (m) => `Motivo: «${m}».`,
   suite: 'O motivo completo encontra-se na aplicação.',
   lireLaSuite: 'Ler mais',
@@ -171,11 +173,11 @@ const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'A sua primeira aula é amanhã', 'A sua primeira aula é amanhã',
         avec('É amanhã: a sua primeira aula.', precisions(d, P, { premiere: true })) + ' Lembre-se de entrar alguns minutos antes pela aplicação.',
-        'Ver a minha turma', '/eleve')
+        d.format === 'individuel' ? 'Ver as minhas aulas' : 'Ver a minha turma', '/eleve')
     }
     return avis(d, 'A primeira aula é amanhã', 'A primeira aula é amanhã',
       avec('É amanhã: a primeira aula.', precisions(d, P, { premiere: true })) + ' Lembre-se de entrar alguns minutos antes pela aplicação.',
-      'Ver a turma', '/tuteur')
+      d.format === 'individuel' ? 'Ver as aulas' : 'Ver a turma', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_PT
@@ -261,7 +263,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
     return avecMotifAnnulation(avis(d, 'Uma sessão está anulada', 'Uma sessão está anulada',
-      avec(quand ? `A sessão de ${quand} está anulada.` : 'Uma sessão da turma está anulada.', precisions(d, PRECISIONS_PT)),
+      avec(quand ? `A sessão de ${quand} está anulada.` : d.format === 'individuel' ? 'Uma sessão está anulada.' : 'Uma sessão da turma está anulada.', precisions(d, PRECISIONS_PT)),
       'Ver o planeamento', '/tuteur'), d, MOTIF_ANNULATION_PT, '/tuteur')
   },
   seance_deplacee: (d) => {

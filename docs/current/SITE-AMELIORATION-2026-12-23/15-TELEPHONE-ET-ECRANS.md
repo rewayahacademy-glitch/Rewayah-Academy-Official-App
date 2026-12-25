@@ -57,7 +57,8 @@ branche `claude/site-verifier` (#1122, fiche `16`), le point 3 dans `claude/site
 
 Sur la page Tarifs : 15 images sautées et 147 en retard avant, 0 et 45 après.
 
-Vérifié aussi : 190 arrêts du pouce sur neuf pages et quatre langues, aucun bloc resté caché ; un navigateur sans ces animations, les animations réduites, le téléphone tourné puis
+Vérifié aussi : 190 arrêts du pouce sur neuf pages et quatre langues, au téléphone tenu debout seulement, aucun bloc resté caché (sur une tablette, une phrase des Tarifs manquait :
+fiche `20`) ; un navigateur sans ces animations, les animations réduites, le téléphone tourné puis
 remis, un lien vers une section, le script absent ou en panne, une page sans JavaScript : tout le texte est là dans chaque cas.
 
 ### Ce qui bouge par rapport au site actuel

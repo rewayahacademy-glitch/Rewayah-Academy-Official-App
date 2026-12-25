@@ -86,6 +86,16 @@ class Entrees(unittest.TestCase):
         impression = next(l for l in CSS.splitlines() if "[data-geste]" in l and "!important" in l)
         self.assertIn("opacity: 1 !important", impression)
 
+    def test_un_texte_qui_attend_reste_a_sa_vraie_place(self) -> None:
+        # Decale de 36 px en attendant, le dernier texte d'un bloc qui rogne ses bords en sortait : le navigateur ne le voyait jamais
+        # entrer. « Calcule sur 13 seances » manquait ainsi a la page Tarifs, sur une tablette tenue debout (24/12/2026).
+        bloc = TELEPHONE.split("/* 2. Le decor. */", 1)[0]
+        attente = bloc.split('.gestes [data-geste]:not([data-vu], [data-coupe], [data-geste="porte"]) {', 1)[1].split("}", 1)[0]
+        self.assertEqual(attente.strip(), "opacity: 0;")
+        # Le decalage se joue a l'entree, et la rend visible des l'instant ou elle commence.
+        self.assertIn("@keyframes geste-monte { from { opacity: 0; transform: translateY(36px); } }", bloc)
+        self.assertRegex(bloc, r'\[data-vu\]:not\(\[data-coupe\], \[data-geste="porte"\]\) \{ animation: geste-monte [^;{}]* backwards; \}')
+
     def test_une_image_est_demandee_avant_que_sa_porte_ne_s_ouvre(self) -> None:
         # Une porte fermee (clip-path) cache son image au navigateur, qui ne la demandait qu'a l'ouverture : le cadre s'ouvrait vide.
         gestes = JS.split("function preparerGestes(retour)", 1)[1].split("function finirGeste", 1)[0]

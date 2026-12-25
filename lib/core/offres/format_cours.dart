@@ -165,9 +165,10 @@ typedef OffreLue = ({
   int seancesSemaine,
   int? prixMineur,
 
-  /// Le prix accorde a l'eleve (`mineur` nul : aucun) ; `null` quand l'ecran ne
+  /// Le prix accorde a l'eleve (`mineur` nul : aucun) et le dernier
+  /// mois ou il vaut ; `null` quand l'ecran ne
   /// l'a pas lu ou n'en montre pas : le serveur ne compare alors rien.
-  ({int? mineur})? accorde,
+  ({int? mineur, DateTime? fin})? accorde,
 });
 
 /// Le choix de la famille : le lire, le changer, demander un cours individuel.

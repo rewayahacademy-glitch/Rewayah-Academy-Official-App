@@ -3,7 +3,8 @@
 --     sans courriel ; tous les avis portent « individuel » ; la famille n'en recoit qu'un, « tout est pret » ;
 --   2 une classe : ses avis ne changent pas, et ne portent jamais le mot ;
 --   3 une demande individuelle fermee reste connue de la famille comme individuelle ;
---   4 le prix accorde que la famille a lu, et une seance ponctuelle comparee a la minute.
+--   4 le prix accorde que la famille a lu et jusqu'a quand il vaut, et une seance ponctuelle comparee a la minute ;
+--   5 (motif) une seance annulee par la fermeture : « cours_arrete » pour un cours individuel, partout.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
@@ -115,8 +116,17 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; ens uuid; d public.demandes_horaires_fa
   PERFORM pg_temp.verifier(r ->> 'code' = 'offre_changee', 'accord apparu : ' || r::text);
   r := pg_temp.demander(e, pg_temp.voeu3(), gen_random_uuid(), v_lu - 'prix_mineur');
   PERFORM pg_temp.verifier(r ->> 'code' = 'offre_changee' AND NOT EXISTS (SELECT 1 FROM public.demandes_horaires_famille WHERE eleve_id = e), 'prix pas dit : ' || r::text);
+  -- Le meme prix, mais lu plus long qu'il ne vaut ; ou lu sans fin.
+  r := pg_temp.demander(e, pg_temp.voeu3(), gen_random_uuid(), v_lu || jsonb_build_object('prix_accorde_mineur', 500,
+         'prix_accorde_fin', to_char(private.fac_mois_courant() + interval '2 months', 'YYYY-MM-DD')));
+  PERFORM pg_temp.verifier(r ->> 'code' = 'offre_changee', 'accord raccourci : ' || r::text);
+  r := pg_temp.demander(e, pg_temp.voeu3(), gen_random_uuid(), v_lu || '{"prix_accorde_mineur": 500, "prix_accorde_fin": null}');
+  PERFORM pg_temp.verifier(r ->> 'code' = 'offre_changee', 'accord lu sans fin : ' || r::text);
+  -- La fin lue est celle que l'ecran a recue.
+  PERFORM pg_temp.verifier(public.formats_cours_foyer() -> 0 -> 'prix_accorde' ->> 'dernier_mois' = to_char(private.fac_mois_courant(), 'YYYY-MM-DD'), 'fin lue');
   r := pg_temp.demander(e, '{"creneaux":[{"jour":1,"heure":18,"minute":30},{"jour":3,"heure":18,"minute":30},{"jour":5,"heure":18,"minute":30}]}',
-         gen_random_uuid(), v_lu || '{"prix_accorde_mineur": 500}');
+         gen_random_uuid(), v_lu || jsonb_build_object('prix_accorde_mineur', 500,
+         'prix_accorde_fin', to_char(private.fac_mois_courant(), 'YYYY-MM-DD')));
   PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee', 'le bon accord : ' || r::text);
   -- Une seance ponctuelle de 18:00 a 18:30 : l'enseignante est libre a 18:30 ; jusqu'a 18:45, elle ne l'est plus.
   PERFORM pg_temp.admin();
@@ -137,8 +147,40 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; ens uuid; d public.demandes_horaires_fa
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('4', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+-- Une seance annulee par la fermeture : « cours_arrete » pour un cours individuel, « classe_fermee » pour une classe ; le meme
+-- code partout (cloche et courriel, famille, enseignant, salle).
+DO $cas$ DECLARE f uuid; e uuid; g uuid; ens uuid; gr uuid; s uuid; m text; v_code text; BEGIN
+  PERFORM pg_temp.admin();
+  f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f); ens := pg_temp.ens_dispo('female');
+  FOREACH m IN ARRAY ARRAY['individuel', 'groupe'] LOOP
+    PERFORM set_config('session_replication_role', 'replica', true);
+    UPDATE public.households SET primary_guardian_id = g WHERE id = f;
+    UPDATE public.groupe_membres SET left_at = now(), left_reason = 'essai', left_by = g WHERE student_id = e AND left_at IS NULL;
+    INSERT INTO public.groupes (id, libelle, type_public, teacher_id, format, etat, timezone_iana, ended_at, ended_by, end_reason, nature_fermeture, weekday, hour_local, seuil_max)
+    VALUES (gen_random_uuid(), 'Fixture ' || m, 'enfant', ens, m, 'active', 'Europe/Paris', now(), g, 'essai', 'fin', 1, 18, CASE m WHEN 'individuel' THEN 1 ELSE 5 END)
+    RETURNING id INTO gr;
+    INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (gr, e);
+    INSERT INTO public.sessions (teacher_id, groupe_id, started_at, ended_at, status, motif_annulation)
+    VALUES (ens, gr, now() - interval '1 hour', now() - interval '15 minutes', 'canceled', 'fermeture de la classe (fin) : fin du cours')
+    RETURNING id INTO s;
+    INSERT INTO public.session_participants (session_id, profile_id, role) VALUES (s, e, 'student');
+    PERFORM set_config('session_replication_role', 'origin', true);
+    v_code := CASE m WHEN 'individuel' THEN 'cours_arrete' ELSE 'classe_fermee' END;
+    PERFORM pg_temp.verifier(private.seance_motif_annulation(s) = jsonb_build_object('code', v_code, 'motif', 'fin du cours'),
+      m || ' : avis ' || private.seance_motif_annulation(s)::text);
+    PERFORM pg_temp.etre_tuteur(g, f);
+    PERFORM pg_temp.verifier((SELECT v.motif_annulation_code FROM public.mes_seances_v v WHERE v.session_id = s LIMIT 1) = v_code, m || ' : vue de la famille');
+    PERFORM pg_temp.verifier(public.salle_etat_attente(s) ->> 'motif_code' = v_code, m || ' : salle');
+    PERFORM set_config('request.jwt.claim.sub', ens::text, true);
+    PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', ens, 'role', 'authenticated', 'app_metadata', jsonb_build_object('role', 'teacher'))::text, true);
+    PERFORM pg_temp.verifier((SELECT v.motif_annulation_code FROM public.mes_seances_enseignant_v v WHERE v.session_id = s LIMIT 1) = v_code, m || ' : vue de l''enseignant');
+  END LOOP;
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('motif', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
 DO $$ DECLARE v text; BEGIN
   SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;
   IF v IS NOT NULL THEN RAISE EXCEPTION 'AVIS COURS INDIVIDUEL ROUGE : %', v; END IF;
-  IF (SELECT count(*) FROM pg_temp.resultats) <> 4 THEN RAISE EXCEPTION 'AVIS COURS INDIVIDUEL ROUGE : un cas manque'; END IF;
+  IF (SELECT count(*) FROM pg_temp.resultats) <> 5 THEN RAISE EXCEPTION 'AVIS COURS INDIVIDUEL ROUGE : un cas manque'; END IF;
 END $$;
