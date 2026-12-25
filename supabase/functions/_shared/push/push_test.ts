@@ -1112,3 +1112,13 @@ Deno.test('un cours individuel pret se dit comme tel sur le telephone ; sans for
       texteDuPush('classe_validee', null, l, 1).texte)
   }
 })
+
+Deno.test('cours individuel : une seance annulee dit pourquoi sans jamais dire « classe »', () => {
+  const dit = (l: string, code: string) => texteDuPush('seance_annulee', 'foyer', l, 1, null, null, false, code, 'individuel').texte
+  assertEquals(dit('fr', 'cours_arrete'), 'Une séance est annulée : le cours individuel est arrêté.')
+  for (const code of ['cours_arrete', 'acces_suspendu', 'aucun_eleve']) {
+    for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+      assert(!/\bclasse|\bclass\b|الفصل|\bla clase\b|turma/i.test(dit(l, code)), `${l}/${code} : ${dit(l, code)}`)
+    }
+  }
+})

@@ -334,12 +334,14 @@
     "seanceNonFacturee": "séance non facturée",
     "raisonEtSuite": "{raison} · {suite}",
     "motifs": {
-      "accesSuspenduEnseignant": "Aucun élève de la classe ne pouvait entrer (accès suspendu)\u00a0: pas de remplacement ni de report.",
-      "accesSuspenduFamille": "L'accès à cette classe était suspendu\u00a0: pas de remplacement ni de report.",
-      "accesSuspenduEnfant": "L'accès à cette classe était fermé\u00a0: il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.",
-      "aucunEleve": "La classe n'avait aucun élève\u00a0: pas de remplacement ni de report.",
+      "accesSuspenduEnseignant": "Aucun élève ne pouvait entrer (accès suspendu)\u00a0: pas de remplacement ni de report.",
+      "accesSuspenduFamille": "L'accès aux cours était suspendu\u00a0: pas de remplacement ni de report.",
+      "accesSuspenduEnfant": "L'accès à tes cours était fermé\u00a0: il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.",
+      "aucunEleve": "Aucun élève n'était inscrit\u00a0: pas de remplacement ni de report.",
       "classeFermee": "La classe est fermée.",
-      "classeFermeeAvec": "La classe est fermée\u00a0: {motif}"
+      "classeFermeeAvec": "La classe est fermée\u00a0: {motif}",
+      "coursArrete": "Le cours individuel est arrêté.",
+      "coursArreteAvec": "Le cours individuel est arrêté\u00a0: {motif}"
     }
   },
   "destructif": {
