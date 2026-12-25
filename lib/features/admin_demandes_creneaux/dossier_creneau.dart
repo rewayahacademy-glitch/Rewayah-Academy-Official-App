@@ -121,7 +121,8 @@ List<String> manquesDuCreneau(GroupeCreneau g) {
         ),
       ),
     if (g.familles != null && g.familles! <= 1) k.manqueFamille,
-    if (g.enseignantsActifs <= 0) k.manqueEnseignant,
+    if (g.enseignantsActifs <= 0)
+      g.creerPossible ? k.manqueEnseignantCreer : k.manqueEnseignant,
   ];
 }
 
@@ -129,17 +130,29 @@ List<String> manquesDuCreneau(GroupeCreneau g) {
 /// liste, le dossier du creneau et la page d'une demande : « 1 enseignant
 /// libre » (les actifs seulement), puis « 1 candidat a recevoir », jamais l'un
 /// pour l'autre. Dans une phrase ([enTete] faux), elle commence en minuscule.
+/// Le serveur arrete ses nombres a 21 : au-dela de 20, « plus de 20 », sauf si
+/// [candidatsLus] donne le nombre entier, celui du moteur, qui passe devant.
 /// Pure.
 String phraseEnseignantsCreneau(
   int libres, {
   int candidats = 0,
+  int? candidatsLus,
   bool enTete = true,
 }) {
   final k = t.cy.dossier;
+  final int aRecevoir = candidatsLus ?? candidats;
   final String phrase = LibellesGroupe.insecable(
     joindre(<String>[
-      libres > 0 ? k.enseignantsLibres(n: libres) : k.aucunEnseignantLibre,
-      if (candidats > 0) k.candidatsARecevoir(n: candidats),
+      if (libres <= 0)
+        k.aucunEnseignantLibre
+      else if (libres > 20)
+        k.plusDe20Libres
+      else
+        k.enseignantsLibres(n: libres),
+      if (candidatsLus == null && candidats > 20)
+        k.plusDe20Candidats
+      else if (aRecevoir > 0)
+        k.candidatsARecevoir(n: aRecevoir),
     ]),
   );
   return enTete ? majuscule(phrase) : phrase;
@@ -147,7 +160,7 @@ String phraseEnseignantsCreneau(
 
 /// La phrase d'etat du creneau, la meme que la pastille de la liste, dite en
 /// une phrase (qui, quoi, combien). Pure.
-String phraseEtatCreneau(GroupeCreneau g) {
+String phraseEtatCreneau(GroupeCreneau g, {int? candidatsLus}) {
   final k = t.cy.dossier;
   final String nb = '${g.nbDemandes}';
   final String seuil = '${g.seuil}';
@@ -156,6 +169,7 @@ String phraseEtatCreneau(GroupeCreneau g) {
   final String ens = phraseEnseignantsCreneau(
     g.enseignantsActifs,
     candidats: g.candidatsARecevoir,
+    candidatsLus: candidatsLus,
     enTete: false,
   );
   return LibellesGroupe.insecable(switch (g) {
@@ -248,7 +262,14 @@ class DossierCreneau extends ConsumerWidget {
         ),
       ],
     );
-    final Widget etat = _carteEtat(context);
+    // Un seul nombre de candidats sur le dossier : celui de la liste a cote.
+    final Widget etat = _carteEtat(
+      context,
+      ref
+          .watch(enseignantsDuCreneauProvider(ProjetCreneau(groupe)))
+          .value
+          ?.aRecevoir,
+    );
     final Widget eleves = _carteEleves(context);
     final Widget enseignants = _CarteEnseignants(groupe: groupe);
     final Widget? gestes = groupe.creerPossible ? _carteGestes() : null;
@@ -287,7 +308,7 @@ class DossierCreneau extends ConsumerWidget {
       AppPalette.of(c).inkMuted
           .applyTo(Theme.of(c).textTheme.bodyMedium ?? const TextStyle());
 
-  Widget _carteEtat(BuildContext context) {
+  Widget _carteEtat(BuildContext context, int? candidatsLus) {
     final k = t.cy.dossier;
     final GroupeCreneau g = groupe;
     final List<String> manques = manquesDuCreneau(g);
@@ -316,7 +337,7 @@ class DossierCreneau extends ConsumerWidget {
           ),
           Ecart.vSm,
           Text(
-            phraseEtatCreneau(g),
+            phraseEtatCreneau(g, candidatsLus: candidatsLus),
             key: const ValueKey<String>('cy-dossier-phrase'),
             style: textes.bodyMedium,
           ),
@@ -357,6 +378,7 @@ class DossierCreneau extends ConsumerWidget {
             valeur: phraseEnseignantsCreneau(
               g.enseignantsActifs,
               candidats: g.candidatsARecevoir,
+              candidatsLus: candidatsLus,
             ),
           ),
           Ecart.vMd,

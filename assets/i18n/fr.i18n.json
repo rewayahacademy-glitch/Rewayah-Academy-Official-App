@@ -23169,6 +23169,7 @@
       },
       "manqueFamille": "Une seule famille a demandé ce créneau : la classe attend une autre famille.",
       "manqueEnseignant": "Aucun enseignant n'est libre sur ce créneau.",
+      "manqueEnseignantCreer": "Aucun enseignant n'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.",
       "rienNeManque": "Rien ne manque : la classe peut ouvrir.",
       "eleves": "Les élèves du créneau",
       "elevesVide": "Aucune demande sur ce créneau.",
@@ -23187,6 +23188,8 @@
         "other": "{n} candidats conviendraient une fois admis : à recevoir en entretien."
       },
       "aucunEnseignantLibre": "aucun enseignant libre",
+      "plusDe20Libres": "plus de 20 enseignants libres",
+      "plusDe20Candidats": "plus de 20 candidats à recevoir",
       "enseignantsLibres": {
         "one": "{n} enseignant libre",
         "other": "{n} enseignants libres"
@@ -23269,7 +23272,9 @@
       "nouvellesDemandes": "{nb} nouvelles demandes de créneaux à traiter.",
       "nouvelleDemande": "Une nouvelle demande de créneau est à traiter.",
       "nouvelleDemandeSansActif": "Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure\u00a0: {candidats}.",
-      "classePeutOuvrirSansActif": "{nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure\u00a0: {candidats}.",
+      "nouvelleDemandeSansPersonne": "Une nouvelle demande de créneau est à traiter. Aucun enseignant ni candidat à cette heure.",
+      "classePeutOuvrirSansActif": "{nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure\u00a0: {candidats}. La classe peut quand même se créer sans enseignant.",
+      "classePeutOuvrirSansPersonne": "{nb} demandes sur un même créneau, mais aucun enseignant ni candidat à cette heure. La classe peut quand même se créer sans enseignant.",
       "resumeSansActif": {
         "one": "{n} créneau sans enseignant actif.",
         "other": "{n} créneaux sans enseignant actif."

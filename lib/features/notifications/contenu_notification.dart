@@ -704,22 +704,28 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     final String s => int.tryParse(s),
     _ => null,
   };
-  // Aucun enseignant actif ne tient le creneau, seulement des candidats :
-  // « 1 candidat a recevoir ». `null` : le serveur ne le dit pas, ou un actif
-  // le tient.
-  final int candidats = entier('candidats') ?? 0;
-  final String? sansActif = entier('actifs') == 0 && candidats > 0
-      ? LibellesGroupe.insecable(t.cy.dossier.candidatsARecevoir(n: candidats))
-      : null;
+  // Aucun enseignant actif ne tient le creneau : « 1 candidat a recevoir », ou
+  // personne ('') ; `null` : le serveur ne le dit pas, ou un actif le tient.
+  final String? sansActif = switch ((entier('actifs'), entier('candidats'))) {
+    (0, final int c) when c > 20 => t.cy.dossier.plusDe20Candidats,
+    (0, final int c) when c > 0 => LibellesGroupe.insecable(
+      t.cy.dossier.candidatsARecevoir(n: c),
+    ),
+    (0, 0) => '',
+    _ => null,
+  };
   return switch (evenement) {
     'creneaux_nouvelles_demandes' => switch (entier('nb')) {
       final int nb when nb > 1 => k.nouvellesDemandes(nb: '$nb'),
+      _ when sansActif == '' => k.nouvelleDemandeSansPersonne,
       _ when sansActif != null => k.nouvelleDemandeSansActif(
         candidats: sansActif,
       ),
       _ => k.nouvelleDemande,
     },
     'creneaux_classe_peut_ouvrir' => switch (entier('nb')) {
+      final int nb when nb > 0 && sansActif == '' =>
+        k.classePeutOuvrirSansPersonne(nb: '$nb'),
       final int nb when nb > 0 && sansActif != null =>
         k.classePeutOuvrirSansActif(nb: '$nb', candidats: sansActif),
       final int nb when nb > 0 => k.classePeutOuvrirNb(nb: '$nb'),

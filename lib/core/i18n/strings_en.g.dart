@@ -17368,6 +17368,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	);
 	@override String get manqueFamille => 'Only one family asked for this time slot: the class is waiting for another family.';
 	@override String get manqueEnseignant => 'No teacher is free at this time slot.';
+	@override String get manqueEnseignantCreer => 'No teacher is free at this time slot. You can still create the class without a teacher.';
 	@override String get rienNeManque => 'Nothing is missing: the class can open.';
 	@override String get eleves => 'Students of this time slot';
 	@override String get elevesVide => 'No request for this time slot.';
@@ -17386,6 +17387,8 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 		other: '${n} applicants would fit once accepted: to be interviewed.',
 	);
 	@override String get aucunEnseignantLibre => 'no free teacher';
+	@override String get plusDe20Libres => 'more than 20 free teachers';
+	@override String get plusDe20Candidats => 'more than 20 applicants to interview';
 	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} free teacher',
 		other: '${n} free teachers',
@@ -17482,7 +17485,9 @@ class _Traductions$cy$notifications$en extends Traductions$cy$notifications$fr {
 	@override String nouvellesDemandes({required Object nb}) => '${nb} new slot requests to handle.';
 	@override String get nouvelleDemande => 'A new slot request is waiting to be handled.';
 	@override String nouvelleDemandeSansActif({required Object candidats}) => 'A new slot request is waiting to be handled. No active teacher at that time: ${candidats}.';
-	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} requests for the same slot, but no active teacher at that time: ${candidats}.';
+	@override String get nouvelleDemandeSansPersonne => 'A new slot request is waiting to be handled. No teacher and no applicant at that time.';
+	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} requests for the same slot, but no active teacher at that time: ${candidats}. You can still create the class without a teacher.';
+	@override String classePeutOuvrirSansPersonne({required Object nb}) => '${nb} requests for the same slot, but no teacher and no applicant at that time. You can still create the class without a teacher.';
 	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} slot has no active teacher.',
 		other: '${n} slots have no active teacher.',

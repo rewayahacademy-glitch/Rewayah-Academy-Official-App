@@ -18121,6 +18121,7 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 	);
 	@override String get manqueFamille => 'أسرة واحدة فقط طلبت هذا الموعد: الفصل ينتظر أسرة أخرى.';
 	@override String get manqueEnseignant => 'لا يوجد معلم متاح في هذا الموعد.';
+	@override String get manqueEnseignantCreer => 'لا يوجد معلم متاح في هذا الموعد. ومع ذلك يمكن إنشاء الفصل من دون معلم.';
 	@override String get rienNeManque => 'لا ينقص شيء: يمكن فتح الفصل.';
 	@override String get eleves => 'طلاب هذا الموعد';
 	@override String get elevesVide => 'لا يوجد طلب على هذا الموعد.';
@@ -18147,6 +18148,8 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 		other: '⁨${n}⁩ مرشح سيناسبون بعد قبولهم: تجب مقابلتهم.',
 	);
 	@override String get aucunEnseignantLibre => 'لا معلم متاح';
+	@override String get plusDe20Libres => 'أكثر من 20 معلمًا متاحًا';
+	@override String get plusDe20Candidats => 'أكثر من 20 مرشحًا تجب مقابلتهم';
 	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا معلم متاح',
 		one: 'معلم واحد متاح',
@@ -18251,7 +18254,9 @@ class _Traductions$cy$notifications$ar extends Traductions$cy$notifications$fr {
 	@override String nouvellesDemandes({required Object nb}) => 'طلبات مواعيد جديدة للمعالجة: ⁨${nb}⁩.';
 	@override String get nouvelleDemande => 'طلب موعد جديد بانتظار المعالجة.';
 	@override String nouvelleDemandeSansActif({required Object candidats}) => 'طلب موعد جديد بانتظار المعالجة. لا معلم من الأكاديمية في هذا الموعد: ⁨${candidats}⁩.';
-	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => 'الطلبات على الموعد نفسه ⁨${nb}⁩، ولا معلم من الأكاديمية فيه: ⁨${candidats}⁩.';
+	@override String get nouvelleDemandeSansPersonne => 'طلب موعد جديد بانتظار المعالجة. لا معلم ولا مرشح في هذا الموعد.';
+	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => 'الطلبات على الموعد نفسه ⁨${nb}⁩، ولا معلم من الأكاديمية فيه: ⁨${candidats}⁩. ومع ذلك يمكن إنشاء الفصل من دون معلم.';
+	@override String classePeutOuvrirSansPersonne({required Object nb}) => 'الطلبات على الموعد نفسه ⁨${nb}⁩، ولا معلم ولا مرشح فيه. ومع ذلك يمكن إنشاء الفصل من دون معلم.';
 	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لكل موعد معلمه.',
 		one: 'موعد واحد بلا معلم.',

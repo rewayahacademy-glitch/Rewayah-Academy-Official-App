@@ -2,7 +2,7 @@
 -- libre » pour un creneau que seul un candidat a recevoir tient. Le nombre montre aux familles, la vitrine, les places et « prete
 -- a ouvrir » ne changent pas (GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md §3) : le serveur rend seulement, a cote, ses deux parts,
 -- a la direction : la liste et le dossier d'un creneau, la page d'une demande, la cloche et le resume du matin.
--- S'installe APRES 20261226397000. Six fonctions modifiees par passages, controlees avant et apres ; une fonction neuve, privee.
+-- S'installe APRES 20261226397000. Sept fonctions modifiees par passages, controlees avant et apres ; deux fonctions neuves, privees.
 -- Aucune table, aucun reglage, aucune ligne ecrite. Rejouee, elle ne change rien.
 DO $avant$
 DECLARE v record; v_md5 text;
@@ -11,9 +11,10 @@ BEGIN
     ('private.of_nombres_profil(text,text,jsonb)', '58c643bf587427b1d1e2c095ed617b6d', 'c683c9b854dc1ff94e8c6cee43e62f9b'),
     ('public.demandes_par_creneau_direction(text,integer)', 'ea65caf588adcf02ba885e96455bb551', '8b4f9ca1e9b7af288d719dc2f64cd954'),
     ('public.demandes_creneaux_direction(text,text,integer)', '86173b2a0915b3f51695d31eed6be29d', 'd8a8f349d8f8bb5558f3af7d6074cf3b'),
-    ('private.cy_nouvelle_demande(uuid)', 'fdea723f342249c4ba4ac29341bfa6c5', 'e89fa334effc048f7b403ae4c45d1b77'),
-    ('private.cy_verifier_seuil(uuid)', 'c86ae95ffc32d4600c62fa0766a6cc9f', 'bd8ef108fbf21bad14936ff4f6e0274d'),
-    ('private.cy_tache_horaire()', 'a85a21c7cf891e3cfe12f9c89eddd8f2', '8981965d8cbb3c8359ca2146b7fc96f4')) x(f, avant, apres) LOOP
+    ('private.cy_nouvelle_demande(uuid)', 'fdea723f342249c4ba4ac29341bfa6c5', 'e416ff4f08946580e23e107c772504cf'),
+    ('private.cy_verifier_seuil(uuid)', 'c86ae95ffc32d4600c62fa0766a6cc9f', '7e38eb373e04445ba118895331d6fce4'),
+    ('private.cy_tache_horaire()', 'a85a21c7cf891e3cfe12f9c89eddd8f2', 'a1d234ca136fa16b3fc4322db454a8de'),
+    ('private.cy_enseignants(uuid[])', 'e313c80619e047a24fc752f99b56cdce', 'e7071c0780052076c5bb7f7946a65b69')) x(f, avant, apres) LOOP
     SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v.f);
     IF v_md5 IS DISTINCT FROM v.avant AND v_md5 IS DISTINCT FROM v.apres THEN
       RAISE EXCEPTION 'candidats a recevoir : % n''est pas la version attendue (%), rien n''est installe', v.f, v_md5;
@@ -75,6 +76,23 @@ AS $f$
     FROM pg_catalog.jsonb_each(private.cy_enseignants_detail(p_demandes)) x
 $f$;
 
+-- Pour une notification : le meme detail, ou rien. Une panne de ce calcul ne retient jamais une notification ; sans nombre,
+-- elle garde sa phrase ordinaire.
+CREATE OR REPLACE FUNCTION private.cy_enseignants_ou_rien(p_demandes uuid[])
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $f$
+BEGIN
+  RETURN private.cy_enseignants_detail(p_demandes);
+EXCEPTION WHEN query_canceled OR OTHERS THEN
+  RAISE WARNING 'nombres d''enseignants illisibles : %', SQLERRM;
+  RETURN '{}'::jsonb;
+END;
+$f$;
+REVOKE ALL ON FUNCTION private.cy_enseignants_ou_rien(uuid[]) FROM PUBLIC, anon, authenticated;
+
 DO $m$
 DECLARE v record; r record; v_def text; v_droits text;
 BEGIN
@@ -82,9 +100,9 @@ BEGIN
     ('private.of_nombres_profil(text,text,jsonb)', '58c643bf587427b1d1e2c095ed617b6d', 'c683c9b854dc1ff94e8c6cee43e62f9b'),
     ('public.demandes_par_creneau_direction(text,integer)', 'ea65caf588adcf02ba885e96455bb551', '8b4f9ca1e9b7af288d719dc2f64cd954'),
     ('public.demandes_creneaux_direction(text,text,integer)', '86173b2a0915b3f51695d31eed6be29d', 'd8a8f349d8f8bb5558f3af7d6074cf3b'),
-    ('private.cy_nouvelle_demande(uuid)', 'fdea723f342249c4ba4ac29341bfa6c5', 'e89fa334effc048f7b403ae4c45d1b77'),
-    ('private.cy_verifier_seuil(uuid)', 'c86ae95ffc32d4600c62fa0766a6cc9f', 'bd8ef108fbf21bad14936ff4f6e0274d'),
-    ('private.cy_tache_horaire()', 'a85a21c7cf891e3cfe12f9c89eddd8f2', '8981965d8cbb3c8359ca2146b7fc96f4')) x(f, avant, apres) LOOP
+    ('private.cy_nouvelle_demande(uuid)', 'fdea723f342249c4ba4ac29341bfa6c5', 'e416ff4f08946580e23e107c772504cf'),
+    ('private.cy_verifier_seuil(uuid)', 'c86ae95ffc32d4600c62fa0766a6cc9f', '7e38eb373e04445ba118895331d6fce4'),
+    ('private.cy_tache_horaire()', 'a85a21c7cf891e3cfe12f9c89eddd8f2', 'a1d234ca136fa16b3fc4322db454a8de')) x(f, avant, apres) LOOP
     SELECT pg_catalog.pg_get_functiondef(p.oid), p.proacl::text INTO v_def, v_droits
       FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v.f) AND pg_catalog.md5(p.prosrc) = v.avant;
     -- Deja a jour : rien a refaire.
@@ -138,13 +156,8 @@ $b$  v_n integer := 0;
 $b$),
     (11, 'private.cy_nouvelle_demande(uuid)', $a$  FOR v_p IN SELECT d FROM private.cy_direction() d LOOP
 $a$,
-$b$  -- Une demande seule dit si un enseignant actif tient son creneau, ou seulement des candidats a recevoir (25/12/2026). Un
-  -- calcul en panne ne retient jamais la notification.
-  BEGIN
-    v_ens := private.cy_enseignants_detail(ARRAY[p_demande]) -> p_demande::text;
-  EXCEPTION WHEN OTHERS THEN
-    v_ens := NULL;
-  END;
+$b$  -- Une demande seule dit si un enseignant actif tient son creneau, ou seulement des candidats a recevoir (25/12/2026).
+  v_ens := private.cy_enseignants_ou_rien(ARRAY[p_demande]) -> p_demande::text;
   FOR v_p IN SELECT d FROM private.cy_direction() d LOOP
 $b$),
     (12, 'private.cy_nouvelle_demande(uuid)', $a$         SET params = n.params || pg_catalog.jsonb_build_object(
@@ -159,16 +172,16 @@ $b$),
     (14, 'private.cy_verifier_seuil(uuid)', $a$private.cy_creneau_paris(v_d.jours, v_d.heures, v_d.fuseau_iana)),
 $a$,
 $b$private.cy_creneau_paris(v_d.jours, v_d.heures, v_d.fuseau_iana))
-        || coalesce((private.cy_enseignants_detail(ARRAY[p_demande]) -> p_demande::text) - 'n', '{}'::jsonb),
+        || coalesce((private.cy_enseignants_ou_rien(ARRAY[p_demande]) -> p_demande::text) - 'n', '{}'::jsonb),
 $b$),
     (15, 'private.cy_tache_horaire()', $a$GROUP BY v.cle HAVING pg_catalog.count(*) >= v_seuil) s))
 $a$,
 $b$GROUP BY v.cle HAVING pg_catalog.count(*) >= v_seuil) s),
-             -- Les creneaux demandes que seuls des candidats a recevoir tiennent (25/12/2026).
-             'creneaux_sans_actif', (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_each(private.cy_enseignants_detail(ARRAY(
+             -- Les creneaux demandes sans enseignant actif, avec ou sans candidat (25/12/2026).
+             'creneaux_sans_actif', (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_each(private.cy_enseignants_ou_rien(ARRAY(
                                        SELECT DISTINCT ON (v.cle) v.id FROM private.cy_vivantes(NULL, NULL, NULL, NULL) v
                                         WHERE v.cle IS NOT NULL ORDER BY v.cle, v.cree_le, v.id))) e
-                                      WHERE (e.value ->> 'actifs')::integer = 0 AND (e.value ->> 'candidats')::integer > 0))
+                                      WHERE (e.value ->> 'actifs')::integer = 0))
 $b$)) x(n, f, repere, neuf) WHERE x.f = v.f ORDER BY x.n LOOP
       IF pg_catalog.array_length(pg_catalog.string_to_array(v_def, r.repere), 1) <> 2 THEN
         RAISE EXCEPTION 'candidats a recevoir : le passage % est introuvable dans %, rien n''est installe', r.n, v.f;

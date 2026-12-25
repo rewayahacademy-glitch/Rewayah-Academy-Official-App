@@ -9,10 +9,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/whatsapp_direction.dart';
+import 'package:rewayah_academy/core/candidature/modeles_candidatures_direction.dart';
+import 'package:rewayah_academy/core/candidature/port_candidatures_direction.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
     show EnseignantDuCours;
@@ -97,6 +100,13 @@ Future<void> _monter(
   );
   await tester.pumpAndSettle();
 }
+
+/// Le droit de lire les candidatures, rendu par le serveur.
+List<Override> _litCandidatures({required bool lit}) => <Override>[
+  capacitesCandidaturesProvider.overrideWith(
+    (Ref _) async => CapacitesCandidatures(peutLire: lit),
+  ),
+];
 
 /// Une demande que seuls des candidats tiendraient.
 FauxDemandeEntiere _sansActif() => FauxDemandeEntiere(
@@ -396,7 +406,11 @@ void main() {
   group('Candidats a recevoir', () {
     testWidgets('aucun enseignant actif : la phrase vraie et « Entretiens a '
         'faire en premier »', (WidgetTester tester) async {
-      await _monter(tester, entiere: _sansActif());
+      await _monter(
+        tester,
+        entiere: _sansActif(),
+        autres: _litCandidatures(lit: true),
+      );
       expect(
         find.text('Aucun enseignant libre, 3\u00a0candidats à recevoir'),
         findsOneWidget,
@@ -411,10 +425,24 @@ void main() {
       );
     });
 
+    testWidgets('sans le droit de lire les candidatures : la phrase, pas le '
+        'lien', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        entiere: _sansActif(),
+        autres: _litCandidatures(lit: false),
+      );
+      expect(
+        find.text('Aucun enseignant libre, 3\u00a0candidats à recevoir'),
+        findsOneWidget,
+      );
+      expect(_cle('cy-detail-entretiens-premier'), findsNothing);
+    });
+
     testWidgets('un enseignant actif : aucun lien vers les entretiens', (
       WidgetTester tester,
     ) async {
-      await _monter(tester);
+      await _monter(tester, autres: _litCandidatures(lit: true));
       expect(_cle('cy-detail-entretiens-premier'), findsNothing);
     });
   });
@@ -789,6 +817,7 @@ void main() {
           largeur: largeur,
           hauteur: hauteur,
           entiere: _sansActif(),
+          autres: _litCandidatures(lit: true),
         );
         await capturerVue(tester, 'car_03_demande_$nom');
         await tester.pumpWidget(const SizedBox());

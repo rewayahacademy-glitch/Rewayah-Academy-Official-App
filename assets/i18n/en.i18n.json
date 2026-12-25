@@ -23181,6 +23181,7 @@
       },
       "manqueFamille": "Only one family asked for this time slot: the class is waiting for another family.",
       "manqueEnseignant": "No teacher is free at this time slot.",
+      "manqueEnseignantCreer": "No teacher is free at this time slot. You can still create the class without a teacher.",
       "rienNeManque": "Nothing is missing: the class can open.",
       "eleves": "Students of this time slot",
       "elevesVide": "No request for this time slot.",
@@ -23199,6 +23200,8 @@
         "other": "{n} applicants would fit once accepted: to be interviewed."
       },
       "aucunEnseignantLibre": "no free teacher",
+      "plusDe20Libres": "more than 20 free teachers",
+      "plusDe20Candidats": "more than 20 applicants to interview",
       "enseignantsLibres": {
         "one": "{n} free teacher",
         "other": "{n} free teachers"
@@ -23281,7 +23284,9 @@
       "nouvellesDemandes": "{nb} new slot requests to handle.",
       "nouvelleDemande": "A new slot request is waiting to be handled.",
       "nouvelleDemandeSansActif": "A new slot request is waiting to be handled. No active teacher at that time: {candidats}.",
-      "classePeutOuvrirSansActif": "{nb} requests for the same slot, but no active teacher at that time: {candidats}.",
+      "nouvelleDemandeSansPersonne": "A new slot request is waiting to be handled. No teacher and no applicant at that time.",
+      "classePeutOuvrirSansActif": "{nb} requests for the same slot, but no active teacher at that time: {candidats}. You can still create the class without a teacher.",
+      "classePeutOuvrirSansPersonne": "{nb} requests for the same slot, but no teacher and no applicant at that time. You can still create the class without a teacher.",
       "resumeSansActif": {
         "one": "{n} slot has no active teacher.",
         "other": "{n} slots have no active teacher."

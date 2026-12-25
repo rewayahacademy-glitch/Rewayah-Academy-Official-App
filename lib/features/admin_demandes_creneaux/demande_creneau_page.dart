@@ -45,6 +45,8 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart'
     show nombresLiesAuMotSuivant;
+import '../../core/candidature/port_candidatures_direction.dart'
+    show capacitesCandidaturesProvider;
 import '../../core/finance/format_montant.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
@@ -941,20 +943,27 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
 
 /// Seuls des candidats tiennent ce creneau : « Entretiens a faire en premier »
 /// dit lequel recevoir.
-class _LienEntretiensPremier extends StatelessWidget {
+class _LienEntretiensPremier extends ConsumerWidget {
   const _LienEntretiensPremier();
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: LienFleche(
-      key: const ValueKey<String>('cy-detail-entretiens-premier'),
-      libelle: t.admin.candidatures.entretiensPremier.titre,
-      onPress: () => unawaited(
-        GoRouter.of(context).push(
-          '${Routes.adminPersonnesCandidatures}?vue=$vueEntretiensPremier',
+  Widget build(BuildContext context, WidgetRef ref) {
+    // La capacite du serveur, celle de la page ou il mene ; pas lue, pas de
+    // lien : il ouvrirait un refus.
+    final bool peutLire =
+        ref.watch(capacitesCandidaturesProvider).value?.peutLire ?? false;
+    if (!peutLire) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: LienFleche(
+        key: const ValueKey<String>('cy-detail-entretiens-premier'),
+        libelle: t.admin.candidatures.entretiensPremier.titre,
+        onPress: () => unawaited(
+          GoRouter.of(context).push(
+            '${Routes.adminPersonnesCandidatures}?vue=$vueEntretiensPremier',
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

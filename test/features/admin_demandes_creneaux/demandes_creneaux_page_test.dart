@@ -639,9 +639,14 @@ void main() {
       expect(find.text(phrase), findsOneWidget);
       expect(find.text(t.cy.creneau.pret), findsNothing);
       await ouvrirPremier(tester);
-      expect(find.text(phrase), findsOneWidget);
+      // Un seul nombre sur le dossier : celui du moteur, dit par la liste.
+      expect(
+        find.text(phraseEnseignantsCreneau(0, candidats: 3, candidatsLus: 1)),
+        findsOneWidget,
+      );
+      expect(find.text(phrase), findsNothing);
       expect(find.text(t.cy.creneau.pret), findsNothing);
-      expect(find.text(t.cy.dossier.manqueEnseignant), findsOneWidget);
+      expect(find.text(t.cy.dossier.manqueEnseignantCreer), findsOneWidget);
       expect(
         tester
             .widget<Text>(
@@ -650,10 +655,33 @@ void main() {
             .data,
         allOf(
           contains('aucun enseignant libre'),
-          contains('candidats à recevoir'),
+          contains('candidat à recevoir'),
         ),
       );
     });
+
+    test(
+      'au-dela de 20, le nombre arrete du serveur se dit « plus de 20 » ; le '
+      'nombre du moteur se dit entier',
+      () {
+        expect(
+          phraseEnseignantsCreneau(21, candidats: 21),
+          LibellesGroupe.insecable(
+            'Plus de 20 enseignants libres, plus de 20 candidats à recevoir',
+          ),
+        );
+        expect(
+          phraseEnseignantsCreneau(0, candidats: 21, candidatsLus: 26),
+          LibellesGroupe.insecable(
+            'Aucun enseignant libre, 26 candidats à recevoir',
+          ),
+        );
+        expect(
+          phraseEnseignantsCreneau(1, candidats: 3, candidatsLus: 0),
+          LibellesGroupe.insecable('1 enseignant libre'),
+        );
+      },
+    );
 
     test('un serveur qui ne separe pas les deux parts : le nombre entier', () {
       final GroupeCreneau g = GroupeCreneau.depuisJson(

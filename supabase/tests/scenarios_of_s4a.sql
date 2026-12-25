@@ -164,6 +164,33 @@ DO $cas$ DECLARE adm uuid; e uuid; k jsonb; c jsonb; en jsonb; did uuid;
   PERFORM pg_temp.verifier(k::text !~ 'actif|candidat', 'la carte de la famille ne change pas : ' || k::text);
   PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(en -> 'lignes') = 1 AND en -> 'lignes' -> 0 -> 'principal' ->> 'couvertureHeures' = 'toutes'
                            AND (en -> 'lignes' -> 0 ->> 'personnesDebloquees')::integer = 1, 'la candidate est a recevoir en premier : ' || (en -> 'totaux')::text);
+  -- Plus personne, ni enseignant ni candidate, ne tient le creneau : zero et zero, et le resume du matin le compte aussi.
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.candidatures SET genre = 'male';
+  UPDATE public.profiles SET gender = 'male' WHERE id IN (SELECT profile_id FROM public.candidatures);
+  DELETE FROM public.notifications;
+  DELETE FROM private.cy_seuils;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM private.cy_nouvelle_demande(did);
+  PERFORM private.cy_verifier_seuil(did);
+  PERFORM private.cy_tache_horaire();
+  PERFORM pg_temp.verifier((SELECT count(*) FROM public.notifications n WHERE n.destinataire = adm
+                              AND n.evenement IN ('creneaux_nouvelles_demandes', 'creneaux_classe_peut_ouvrir')
+                              AND n.params -> 'actifs' = '0'::jsonb AND n.params -> 'candidats' = '0'::jsonb) = 2, 'personne : les deux cloches le disent');
+  PERFORM pg_temp.verifier((SELECT n.params -> 'creneaux_sans_actif' = '1'::jsonb FROM public.notifications n
+                             WHERE n.destinataire = adm AND n.evenement = 'creneaux_resume_matin'), 'personne : le resume du matin compte le creneau');
+  -- Le calcul en panne : les trois notifications partent, sans nombre, avec leur phrase ordinaire.
+  CREATE OR REPLACE FUNCTION private.cy_enseignants_detail(p_demandes uuid[]) RETURNS jsonb LANGUAGE plpgsql STABLE AS
+    $panne$ BEGIN RAISE EXCEPTION 'panne provoquee'; END $panne$;
+  DELETE FROM public.notifications;
+  DELETE FROM private.cy_seuils;
+  PERFORM private.cy_nouvelle_demande(did);
+  PERFORM private.cy_verifier_seuil(did);
+  PERFORM private.cy_tache_horaire();
+  PERFORM pg_temp.verifier((SELECT count(*) FROM public.notifications n WHERE n.destinataire = adm
+                              AND n.evenement IN ('creneaux_nouvelles_demandes', 'creneaux_classe_peut_ouvrir', 'creneaux_resume_matin')
+                              AND NOT n.params ?| ARRAY['actifs', 'candidats']
+                              AND coalesce(n.params -> 'creneaux_sans_actif', '0'::jsonb) = '0'::jsonb) = 3, 'le calcul en panne ne retient aucune notification');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A4-demande-a-la-direction', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
