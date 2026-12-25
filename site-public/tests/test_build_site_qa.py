@@ -301,7 +301,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 self.assertEqual(len(portraits), nombre)
                 for figure in portraits:
                     self.assertNotIn("Illustration", figure)
-                    ident = re.search(r'src="/fr/assets/scene-([a-z-]+)-\d+\.webp"', figure).group(1)
+                    ident = re.search(r'src="/fr/assets/scene-([a-z-]+)-\d+\.webp\?v=\w+"', figure).group(1)
                     self.assertIn("legende", images["images"][ident]["photo"])
                     self.assertIn(f'alt="{images["images"][ident]["alt"]}"', figure)
         # Chaque profil de fondateur porte le portrait de la personne qu'il nomme.
