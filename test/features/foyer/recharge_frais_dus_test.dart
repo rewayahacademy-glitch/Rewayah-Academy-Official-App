@@ -28,6 +28,7 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../capture/outil_capture.dart' show capturerVue, chargerPolicesDuDepot, sautSansCapture;
 import '../../router/support_routeur.dart';
@@ -55,6 +56,7 @@ Future<void> _monter(
   WidgetTester tester, {
   required PortRechargeFoyer port,
   DetteFamille? dette,
+  DetteFamille Function()? lireDette,
   Size taille = const Size(390, 2400),
   double echelle = 1,
   AppLocale langue = AppLocale.fr,
@@ -75,7 +77,9 @@ Future<void> _monter(
           FausseSourceSession(sessionActive(AppRole.guardian)),
           appairage: _foyer(),
         ),
-        detteFamilleProvider.overrideWith((Ref _) async => dette ?? _dette),
+        detteFamilleProvider.overrideWith(
+          (Ref _) async => lireDette?.call() ?? dette ?? _dette,
+        ),
         horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
         portPaiementsFoyerProvider.overrideWithValue(
           const PaiementsFoyerFinanceDemo(JeuFoyerFinance.tousFinances),
@@ -177,12 +181,18 @@ class _PortFrais implements PortRechargeFoyer {
   final List<BeneficiaireRecharge> liste;
   final List<List<MontantRecharge>> envois = <List<MontantRecharge>>[];
 
+  /// Non nul : ce que le serveur repond a la verification, a la place du total.
+  Object? refus;
+
   @override
   Future<List<BeneficiaireRecharge>> beneficiaires() async => liste;
 
   @override
   Future<RecapitulatifRecharge> verifierMontants(List<MontantRecharge> choix) async {
     envois.add(choix);
+    if (refus case final Object e) {
+      return Future<RecapitulatifRecharge>.error(e);
+    }
     return DonneesFinanceDemo.recapitulatifDe(liste, choix);
   }
 
@@ -235,6 +245,46 @@ void main() {
     await _taper(tester, find.byKey(RechargeFoyerPage.fraisDusAnnulerKey));
     expect(find.byKey(RechargeFoyerPage.detteFamilleKey), findsNothing);
     expect(find.byKey(RechargeFoyerPage.fraisDusReglerKey), findsOneWidget);
+  });
+
+  testWidgets('frais regles entre-temps par l autre parent : le refus relit la '
+      'dette, la carte part, aucun « Payer » ni consigne fausse', (
+    WidgetTester tester,
+  ) async {
+    final _PortFrais port = _PortFrais(_sansAvance());
+    DetteFamille dette = _dette;
+    await _monter(tester, port: port, lireDette: () => dette);
+    port.refus = const PostgrestException(
+      message: 'montant non propose',
+      code: '22023',
+    );
+    dette = DetteFamille.aucune;
+    await _taper(tester, find.byKey(RechargeFoyerPage.fraisDusReglerKey));
+
+    expect(port.envois, hasLength(1));
+    expect(find.byKey(RechargeFoyerPage.fraisDusKey), findsNothing);
+    expect(find.byKey(RechargeFoyerPage.payerKey), findsNothing);
+    expect(find.text(t.adulte.recharge.raisonMontant), findsNothing);
+    expect(find.text(t.adulte.recharge.verificationEchecTitre), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('frais refuses alors que la famille les doit encore : c est dit, '
+      'et ils ne repartent que sur « Verifier a nouveau »', (
+    WidgetTester tester,
+  ) async {
+    final _PortFrais port = _PortFrais(_sansAvance());
+    await _monter(tester, port: port);
+    port.refus = const PostgrestException(
+      message: 'dette de famille dans une autre devise',
+      code: '22023',
+    );
+    await _taper(tester, find.byKey(RechargeFoyerPage.fraisDusReglerKey));
+    expect(find.text(t.adulte.recharge.refusTitre), findsOneWidget);
+    expect(port.envois, hasLength(1));
+    await _taper(tester, find.text(t.adulte.recharge.montantChangeAction));
+    expect(port.envois, hasLength(2));
+    expect(find.text(t.adulte.recharge.refusTitre), findsOneWidget);
   });
 
   testWidgets('avec une avance possible : aucune carte', (WidgetTester tester) async {
