@@ -11407,8 +11407,8 @@
         "one": "{n} élève présent sur {total}.",
         "other": "{n} élèves présents sur {total}."
       },
-      "seanceTermineeCahierAttend": "Le cahier de transmission attend vos informations.",
-      "seanceTermineeCahierDepose": "Cahier déposé, merci.",
+      "seanceTermineeCahierAttend": "Votre point de fin de séance est à écrire.",
+      "seanceTermineeCahierDepose": "Votre point de fin de séance est envoyé.",
       "seanceTermineePhrases": "{premiere} {suite}",
       "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire.",
       "invitationEquipe": "La direction vous invite à rejoindre son équipe.",

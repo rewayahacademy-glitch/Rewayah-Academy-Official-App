@@ -4123,8 +4123,8 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 		many: 'الطلاب الحاضرون: ⁨${n}⁩ من أصل ⁨${total}⁩.',
 		other: 'الطلاب الحاضرون: ⁨${n}⁩ من أصل ⁨${total}⁩.',
 	);
-	@override String get seanceTermineeCahierAttend => 'دفتر المتابعة بانتظار معلوماتك.';
-	@override String get seanceTermineeCahierDepose => 'أُودع دفتر المتابعة، شكرًا.';
+	@override String get seanceTermineeCahierAttend => 'بقي أن تكتب ملخّص نهاية الحصة.';
+	@override String get seanceTermineeCahierDepose => 'أُرسل ملخّص نهاية الحصة.';
 	@override String seanceTermineePhrases({required Object premiere, required Object suite}) => '⁨${premiere}⁩ ⁨${suite}⁩';
 	@override String get inconnu => 'يحتاج هذا الإشعار إلى نسخة أحدث من التطبيق. أعد تحميل الصفحة لقراءته.';
 	@override String get invitationEquipe => 'تدعوك الإدارة للانضمام إلى فريقها.';

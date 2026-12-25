@@ -1,0 +1,51 @@
+# Le cahier par élève : le contrat du serveur (étape 1, 25/12/2026)
+
+Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `20261226399800` à `399830`. Essais :
+`supabase/tests/scenarios_cahier_par_eleve.sql`.
+
+## Le passage
+
+```json
+{"support": "<library_resource.id>", "edition": 3, "debut": {"ou": "L1", "rang": 3}, "fin": {"ou": "L2", "rang": 6}}
+```
+
+| Support | `ou` | `rang` | `edition` |
+| :--- | :--- | :--- | :--- |
+| Coran, « Juz 'Amma en grands mots » (famille `coran`) | sourate, « 1 » à « 114 » | verset | absente |
+| Nos livres (familles `lire`, `ablutions`, `priere`, `invocations`) | leçon, geste ou parole | ligne | obligatoire |
+| Document | absent | page, à partir de 1 | absente |
+| Audio, vidéo | absent | seconde, à partir de 0 | absente |
+
+- Un champ vide peut manquer dans une réponse du serveur : absent et `null` se lisent pareil.
+- Un passage enregistré a toujours ses deux bornes. Une proposition peut n'avoir qu'un début, ou que le support.
+- Le Coran se vérifie sur les versets déjà en base. Un livre se vérifie sur `passage_reperes` (famille, édition, ordre, `ou`,
+  nombre de rangs), vide tant que la session des supports ne l'a pas remplie : jusque-là, un passage de livre est refusé.
+- Une édition publiée ne se modifie jamais ; une nouvelle s'ajoute.
+
+## Les fonctions
+
+| Fonction | Qui | Ce qu'elle rend |
+| :--- | :--- | :--- |
+| `cahier_lire(séance)` | l'enseignant de la séance (remplaçant compris), la direction | le point, et par élève : `passages`, `remarques`, `dernier`, `propose` ; `passage_classe` |
+| `cahier_envoyer(séance, envoi, …)` | l'enseignant de la séance | le cahier relu |
+| `lecon_du_jour(élève)` | l'élève à tout âge, sa famille, l'enseignant, la direction | la dernière leçon ; `a_rattraper` pour un absent |
+| `historique_seances_eleve` | comme avant (jamais l'enfant de 6 à 9 ans) | en plus : `passages`, `remarques`, `a_rattraper` |
+| `seance_eleves_a_savoir` | comme avant | en plus : `arret` |
+
+`cahier_envoyer` : `p_envoi` est tiré une fois par l'application et repris à chaque nouvel essai. Un élève absent de
+`p_passages` garde les siens ; une liste vide les retire (rien n'est effacé en base). Six passages au plus par élève.
+
+Refus nouveaux : `point_seance_deja_envoye` (un autre appareil l'a envoyé), `cahier_passage_invalide`,
+`cahier_remarque_inconnue`, `cahier_trop_de_passages`, `cahier_envoi_inconnu`. Ceux du point restent.
+
+## Décidé en écrivant (à relire par le pilote)
+
+- L'élève présent moins de la moitié du cours n'est pas au point (règle existante) : il reçoit la leçon de la classe, comme
+  un absent. Un élève arrivé en retard mais présent la moitié du cours a sa carte.
+- La page d'arrêt de la classe est celle où finissent le plus d'élèves ; à égalité, la plus loin.
+- L'application déjà ouverte, qui corrige un point sans connaître les passages, ne les perd pas.
+
+## Pourquoi la salle n'a rien retenu pour les livres (0 ligne lue en production)
+
+Aucune séance n'a eu lieu depuis leur mise en ligne le 24/12 : ce n'est pas une panne constatée. Le chemin est écrit et
+appelé ; il reste à le voir marcher à la première séance où un livre est montré.

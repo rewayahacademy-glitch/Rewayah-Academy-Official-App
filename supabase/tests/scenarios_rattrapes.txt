@@ -278,3 +278,5 @@ scenarios_espagnol_candidats.sql
 scenarios_choix_individuel.sql
 # Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.
 scenarios_avis_cours_individuel.sql
+# Le cahier par élève, étape 1 (25/12) : passages, envoi rejoué, proposition, absent, remplaçant, avis.
+scenarios_cahier_par_eleve.sql
