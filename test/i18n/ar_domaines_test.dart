@@ -70,6 +70,7 @@ const Map<String, int> _domaines = <String, int>{
   'priere': 10,
   // L'avant-salle, de T-20 a T-5.
   'avantSalle': 40,
+  'avisSalle': 4,
   'compte': 180,
   'tuteur': 100,
   'historique': 90,
