@@ -107,7 +107,7 @@ void main() {
       ]),
     );
     if (!avecAicha) await carnetSurAppareil(appareil, lecture);
-    fixerVueCapture(tester, ecran, 1);
+    fixerVueCapture(tester, ecran, dossierCapture == null ? 1 : 2);
     final Widget lecteur = LecteurLivrePage(livre: livre, onRetour: () {});
     await tester.pumpWidget(
       hoteCapture(

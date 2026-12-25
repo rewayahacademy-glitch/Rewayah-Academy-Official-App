@@ -7420,7 +7420,7 @@ class Traductions$reprendre$fr {
 	String get avecUnParent => 'Lu avec un parent';
 
 	/// fr: 'Lu ailleurs : page {page}'
-	String luAilleurs({required Object page}) => 'Lu ailleurs : page ${page}';
+	String luAilleurs({required Object page}) => 'Lu ailleurs : page ${page}';
 
 	/// fr: 'Revenir où j'étais'
 	String get revenir => 'Revenir où j\'étais';
