@@ -49,7 +49,7 @@
     "titre_youtube": "Prix d'un cours de Coran en ligne : où va l'argent, ligne par ligne"
    },
    "programme": {
-    "film_buffer": "6b2d6f8a2b8b9c73faa2da98",
+    "film_buffer": "6b2ed67e6744d51de7459305",
     "image_buffer": "6b2d01722b17905d139e0d82",
     "couverture_tiktok_ms": 5700,
     "tiktok": "metricool 484760950 (uuid -3616856651757565262)",
@@ -58,11 +58,13 @@
    },
    "nouveau_film": {
     "secondes": 27.52,
-    "octets": 15765973,
-    "empreinte": "f8ea3b90df2b8bf1"
+    "octets": 15778754,
+    "empreinte": "e73786fbfae0fdf1",
+    "fin": "« Inscriptions : enfants et adultes » au-dessus de l'adresse ; son identique, image changée seulement là (comparé le 25/12 à 20 h 47)"
    },
    "deplace": "du 26 au 29 décembre, le 24/12 à 20 h 26, sur l'ordre du pilote : un seul film par soir, et YouTube n'accepte de Buffer qu'une vidéo par 24 heures",
-   "texte_et_fin_a_changer": "Texte approuvé par le pilote le 25/12 à 20 h 29. Les publications déjà posées portent ENCORE l'ancien. La fabrique refait la dernière ligne à l'écran (« Inscrivez votre enfant », au-dessus de l'adresse), même voix, même durée : poser le texte et le film en UNE seule modification par publication, vérifier chaque copie, puis le dire au pilote. Dimanche 27 à midi, sans le film : le texte seul"
+   "texte_et_fin_a_changer": "Accord du pilote le 25/12 à 20 h 29 ; films arrivés à 20 h 46, vérifiés. YOUTUBE : fait à 20 h 48, texte et film, copie relue e73786fbfae0fdf1. FACEBOOK ET TIKTOK (Metricool) : à faire, texte et film en une seule modification ; l'outil peut demander l'accord du directeur à l'écran. Dimanche 27 à midi au plus tard",
+   "jamais_plus": "f8ea3b90df2b8bf1 (15765973 octets, Buffer 6b2d6f8a2b8b9c73faa2da98) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)"
   },
   {
    "film": "malade",
@@ -81,7 +83,7 @@
     "titre_youtube": "Cours de Coran en ligne : et si l'enseignant est absent ?"
    },
    "programme": {
-    "film_buffer": "6b2e1994514d5c2662e2d500",
+    "film_buffer": "6b2ed67e37cd74197966a250",
     "image_buffer": "6b2d01722b17905d139e0d85",
     "couverture_tiktok_ms": 2100,
     "tiktok": "metricool 485280025 (uuid -2190575906598466800)",
@@ -90,16 +92,17 @@
    },
    "nouveau_film": {
     "secondes": 50.901,
-    "octets": 28946887,
-    "empreinte": "d010796b2a4144b6"
+    "octets": 28945220,
+    "empreinte": "9281930aa1bcd90d",
+    "fin": "« Inscriptions : enfants et adultes » au-dessus de l'adresse ; son identique, image changée seulement là (comparé le 25/12 à 20 h 47)"
    },
-   "jamais_plus": "0cecd5241092c99f (28 884 605 octets) : la même carte devenue fausse, de 35 à 43 secondes",
+   "jamais_plus": "0cecd5241092c99f (28 884 605 octets) : la même carte devenue fausse, de 35 à 43 secondes ; d010796b2a4144b6 (28946887 octets, Buffer 6b2e1994514d5c2662e2d500) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)",
    "remplace": {
     "youtube": "25/12 à 7 h 22, copie relue d010796b2a4144b6",
     "tiktok": "25/12 à 8 h 12, copie relue d010796b2a4144b6",
     "facebook": "25/12 à 8 h 12, copie relue d010796b2a4144b6"
    },
-   "texte_et_fin_a_changer": "Texte approuvé par le pilote le 25/12 à 20 h 29. Les publications déjà posées portent ENCORE l'ancien. La fabrique refait la dernière ligne à l'écran (« Inscrivez votre enfant », au-dessus de l'adresse), même voix, même durée : poser le texte et le film en UNE seule modification par publication, vérifier chaque copie, puis le dire au pilote. Dimanche 27 à midi, sans le film : le texte seul"
+   "texte_et_fin_a_changer": "Accord du pilote le 25/12 à 20 h 29 ; films arrivés à 20 h 46, vérifiés. YOUTUBE : fait à 20 h 48, texte et film, copie relue 9281930aa1bcd90d. FACEBOOK ET TIKTOK (Metricool) : à faire, texte et film en une seule modification ; l'outil peut demander l'accord du directeur à l'écran. Dimanche 27 à midi au plus tard"
   },
   {
    "film": "lien",
@@ -117,7 +120,7 @@
     "titre_youtube": "Cours de Coran en ligne : et si on arrêtait de chercher le lien ?"
    },
    "programme": {
-    "film_buffer": "6b2d6f8baf692e3df9143ac8",
+    "film_buffer": "6b2ed67e1d8c8e1d2d312dc3",
     "image_buffer": "6b2d01722549fc126c0d7a9c",
     "couverture_tiktok_ms": 14300,
     "tiktok": "metricool 484684861 (uuid -7863920790572874532)",
@@ -126,11 +129,13 @@
    },
    "nouveau_film": {
     "secondes": 28.778,
-    "octets": 16625535,
-    "empreinte": "d9abe1b00d690d7a"
+    "octets": 16633350,
+    "empreinte": "e8fb517ddf2f751c",
+    "fin": "« Inscriptions : enfants et adultes » au-dessus de l'adresse ; son identique, image changée seulement là (comparé le 25/12 à 20 h 47)"
    },
    "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)",
-   "texte_et_fin_a_changer": "Texte approuvé par le pilote le 25/12 à 20 h 29. Les publications déjà posées portent ENCORE l'ancien. La fabrique refait la dernière ligne à l'écran (« Inscrivez votre enfant », au-dessus de l'adresse), même voix, même durée : poser le texte et le film en UNE seule modification par publication, vérifier chaque copie, puis le dire au pilote. Dimanche 27 à midi, sans le film : le texte seul"
+   "texte_et_fin_a_changer": "Accord du pilote le 25/12 à 20 h 29 ; films arrivés à 20 h 46, vérifiés. YOUTUBE : à créer le 26/12 après 18 h 40, directement avec ce film et ce texte. FACEBOOK ET TIKTOK (Metricool) : à faire, texte et film en une seule modification ; l'outil peut demander l'accord du directeur à l'écran. Dimanche 27 à midi au plus tard",
+   "jamais_plus": "d9abe1b00d690d7a (16625535 octets, Buffer 6b2d6f8baf692e3df9143ac8) : même film, mais la fin dit « Inscrivez votre enfant » (remplacé le 25/12 au soir)"
   },
   {
    "film": "film",
