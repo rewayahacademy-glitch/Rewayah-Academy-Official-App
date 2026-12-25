@@ -78,8 +78,9 @@ class _EtatSurface extends ChangeNotifier {
   }
 }
 
-String _nom(DossierPourRevue d) =>
-    t.dossiers.decision.nomComplet(prenom: d.prenom, nom: d.nom).trim();
+/// Le prenom et le nom d'un seul tenant : dans une phrase arabe, un nom latin
+/// garde son ordre.
+String _nom(DossierPourRevue d) => '${d.prenom} ${d.nom}'.trim();
 
 /// Le message de l'etat, ou nul.
 String? _message(

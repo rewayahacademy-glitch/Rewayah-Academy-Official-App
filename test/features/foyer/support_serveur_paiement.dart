@@ -152,7 +152,11 @@ class ProfilServeur {
   final String? accesOffertJusquA;
 
   /// Le seul montant que le serveur propose, ou zero.
-  int get propose => du > 0 ? du : suivant - verse;
+  int get propose => aVerifier != null
+      ? 0
+      : du > 0
+      ? du
+      : suivant - verse;
 
   /// La reponse de `recharge_beneficiaires` pour ce profil.
   Map<String, Object?> json() => <String, Object?>{
@@ -165,6 +169,7 @@ class ProfilServeur {
     'rang': 1,
     'tarif': montantJson(5500),
     'montantSuggere': du > 0 ? montantJson(du) : null,
+    // Pendant une verification, rien n'est propose ; le montant suggere reste.
     'montantsProposes': <Object?>[if (propose > 0) montantJson(propose)],
     'formules': <Object?>[
       if (propose > 0)
@@ -281,6 +286,9 @@ class ServeurPaiement {
   /// L'etat de la commande, tel que le serveur l'ecrit.
   String etat = 'awaiting_confirmation';
 
+  /// L'objet `verification` de la page de resultat ; `null` : la cle manque.
+  Map<String, Object?>? verification;
+
   /// Le motif d'une commande echouee, en code.
   String? motif;
 
@@ -392,6 +400,7 @@ class ServeurPaiement {
           'commandeId': p!['p_commande'],
           'etat': etat,
           'motif': motif,
+          'verification': ?verification,
           'moyen': etat == 'completed' ? 'web_stripe' : null,
           'reference': 'RWY-TEST',
           'date': '2026-12-24T10:00:00+00:00',

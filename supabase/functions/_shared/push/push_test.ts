@@ -1122,6 +1122,7 @@ Deno.test('paiement a verifier : la famille lit de ne pas payer deux fois, sans 
     for (const t of [verifier, verifie]) assert(t.length <= 120 && !/[0-9$€_—]/.test(t), t)
   }
   assert(texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1).texte.includes('ne payez pas une seconde fois'))
+  assert(texteDuPush('paiement_verifie', 'foyer', 'fr', 1).texte.includes('s\'il reste à payer'))
   // Espagnol et portugais : le francais, comme les autres avis de paiement.
   assertEquals(texteDuPush('paiement_a_verifier', 'foyer', 'es', 1), texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1))
 })

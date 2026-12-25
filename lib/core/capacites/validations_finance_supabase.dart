@@ -107,6 +107,7 @@ class ValidationsFinanceSupabase implements PortValidationsFinance {
         ),
         'RV002' => const RefusDecision(MotifRefusDecision.motifObligatoire),
         'RV003' => const RefusDecision(MotifRefusDecision.dejaDecidee),
+        'PV001' => const RefusPaiement(MotifRefusPaiement.contestation),
         // Valider une saisie compte son argent : le refus dit sa vraie cause.
         '22023' => switch (motifAVerifier(e.message)) {
           final MotifRefusPaiement m => RefusPaiement(m),

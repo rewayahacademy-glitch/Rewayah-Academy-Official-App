@@ -28,6 +28,7 @@ class ElevePourPaiement {
     required this.resteAPayer,
     this.nom,
     this.matricule,
+    this.aVerifier = false,
   });
 
   /// Le profil eleve.
@@ -44,6 +45,10 @@ class ElevePourPaiement {
 
   /// Ce qui reste a payer, arrete par le serveur (zero : a jour).
   final Montant resteAPayer;
+
+  /// Vrai quand un paiement de cet eleve est a verifier : il n'est pas « a
+  /// payer ». Faux d'une source qui ne le dit pas encore.
+  final bool aVerifier;
 }
 
 /// Ce que la source a fait d'une saisie.
@@ -122,6 +127,12 @@ enum MotifRefusPaiement {
 
   /// La somme depasse ce qui reste du paiement de cette reference.
   plusQueReste,
+
+  /// Le paiement de cette reference est conteste, ou repris par la banque.
+  contestation,
+
+  /// Le paiement de cette reference est un essai, sans argent recu.
+  essai,
 }
 
 /// La vraie cause d'un refus lie a un paiement a verifier, ou `null` pour un
@@ -132,6 +143,8 @@ String? phraseRefusAVerifier(MotifRefusPaiement? motif, {Montant? reste}) {
     MotifRefusPaiement.autreFamille => r.autreFamille,
     MotifRefusPaiement.dejaVerifie => r.dejaVerifie,
     MotifRefusPaiement.autreDevise => r.autreDevise,
+    MotifRefusPaiement.contestation => r.contestation,
+    MotifRefusPaiement.essai => t.admin.ficheEleve.paiement.aVerifier.essai,
     MotifRefusPaiement.plusQueReste =>
       reste == null
           ? r.plusQueResteInconnu

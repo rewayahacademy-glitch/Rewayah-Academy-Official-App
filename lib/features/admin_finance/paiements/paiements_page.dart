@@ -245,11 +245,15 @@ class _Liste extends ConsumerWidget {
     }
     final List<ElevePourPaiement> dus = <ElevePourPaiement>[
       for (final ElevePourPaiement e in eleves)
-        if (e.resteAPayer.mineur > 0) e,
+        if (!e.aVerifier && e.resteAPayer.mineur > 0) e,
+    ];
+    final List<ElevePourPaiement> aVerifier = <ElevePourPaiement>[
+      for (final ElevePourPaiement e in eleves)
+        if (e.aVerifier) e,
     ];
     final List<ElevePourPaiement> aJour = <ElevePourPaiement>[
       for (final ElevePourPaiement e in eleves)
-        if (e.resteAPayer.mineur <= 0) e,
+        if (!e.aVerifier && e.resteAPayer.mineur <= 0) e,
     ];
     Widget lignes(List<ElevePourPaiement> liste) => CarteLignes(
       lignes: <Widget>[
@@ -270,7 +274,16 @@ class _Liste extends ConsumerWidget {
           SectionHeader(titre: p.aRegulariser, compteur: dus.length),
           lignes(dus),
         ],
-        if (dus.isNotEmpty && aJour.isNotEmpty) Ecart.vSection,
+        if (dus.isNotEmpty && (aVerifier.isNotEmpty || aJour.isNotEmpty))
+          Ecart.vSection,
+        if (aVerifier.isNotEmpty) ...<Widget>[
+          SectionHeader(
+            titre: t.admin.ficheEleve.paiement.aVerifier.pastille,
+            compteur: aVerifier.length,
+          ),
+          lignes(aVerifier),
+          if (aJour.isNotEmpty) Ecart.vSection,
+        ],
         if (aJour.isNotEmpty) ...<Widget>[
           SectionHeader(titre: p.aJour, compteur: aJour.length),
           lignes(aJour),
@@ -292,7 +305,9 @@ extension on _Liste {
       key: PaiementsBloc.cleEleve(e.profilId),
       title: nomElevePaiement(e),
       description: e.matricule,
-      value: e.resteAPayer.mineur > 0
+      value: e.aVerifier
+          ? t.admin.ficheEleve.paiement.aVerifier.pastille
+          : e.resteAPayer.mineur > 0
           ? formaterMontant(e.resteAPayer)
           : p.aJourValeur,
       lien: true,
@@ -465,10 +480,14 @@ class _PaiementsAValider extends ConsumerWidget {
 /// Avec [reference], la fiche compte sur le solde ce qui reste d'un paiement a
 /// verifier (`resteAPayer` de [eleve]) : la reference est remplie et ne se
 /// change pas, sinon l'argent serait compte et le paiement resterait ouvert.
+/// [doublePossible] : une somme deja saisie, peut-etre le meme argent.
+/// [precision] : ce qu'il faut savoir avant d'envoyer.
 Future<bool> ouvrirSaisiePaiement(
   BuildContext context,
   ElevePourPaiement eleve, {
   String? reference,
+  Montant? doublePossible,
+  String? precision,
 }) async {
   // La fiche lit le port de la portee de la page.
   final ProviderContainer portee = ProviderScope.containerOf(
@@ -494,6 +513,8 @@ Future<bool> ouvrirSaisiePaiement(
                 Navigator.of(feuille).pop(false);
               },
         reference: reference,
+        doublePossible: doublePossible,
+        precision: precision,
       ),
     ),
   );
@@ -518,6 +539,8 @@ class FeuillePaiement extends ConsumerStatefulWidget {
     super.key,
     this.onTarif,
     this.reference,
+    this.doublePossible,
+    this.precision,
   });
 
   /// L'eleve vise.
@@ -525,6 +548,15 @@ class FeuillePaiement extends ConsumerStatefulWidget {
 
   /// La reference d'un paiement a verifier, imposee ; `null` : saisie libre.
   final String? reference;
+
+  /// Une somme deja saisie sans la reference de ce paiement, ou `null`.
+  final Montant? doublePossible;
+
+  /// Ce qu'il faut savoir avant d'envoyer, ou `null`.
+  final String? precision;
+
+  /// La cle de l'avertissement « peut-etre le meme argent ».
+  static const Key cleDouble = ValueKey<String>('paiement-double');
 
   /// La cle de la ligne de la reference imposee.
   static const Key cleReferenceImposee = ValueKey<String>(
@@ -657,6 +689,24 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
         ),
         Ecart.vLg,
         if (saisie) ...<Widget>[
+          if (widget.precision case final String precision) ...<Widget>[
+            Text(
+              precision,
+              style: AppPalette.of(context).inkStrong.applyTo(
+                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vLg,
+          ],
+          if (_memeArgent() case final String phrase) ...<Widget>[
+            BandeauAttention(
+              key: FeuillePaiement.cleDouble,
+              titre: t.admin.ficheEleve.paiement.aVerifier.doubleOuvertTitre,
+              message: phrase,
+              ton: TonEtat.avertissement,
+            ),
+            Ecart.vLg,
+          ],
           ChampEtiquete(
             key: FeuillePaiement.cleMontant,
             libelle: p.montantRecu(devise: _devise),
@@ -690,6 +740,17 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
         _actions(context, horsLigne: horsLigne),
       ],
     );
+  }
+
+  /// Avant de compter : cet argent est peut-etre deja saisi, ou deja recu.
+  String? _memeArgent() {
+    final v = t.admin.ficheEleve.paiement.aVerifier;
+    return switch (widget.doublePossible) {
+      final Montant m => v.doubleOuvert(montant: sansAncre(formaterMontant(m))),
+      null when widget.reference == null && widget.eleve.aVerifier =>
+        v.saisieLibre,
+      null => null,
+    };
   }
 
   List<Widget> _issue() {

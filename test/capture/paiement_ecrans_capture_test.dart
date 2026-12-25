@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/capacites/port_dette_famille.dart';
 import 'package:rewayah_academy/core/capacites/port_mes_finances.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/capacites/port_tarifs_particuliers.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
@@ -39,6 +40,7 @@ import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart'
     show relanceBornee;
+import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/tarifs_particuliers.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/paiements_a_verifier_fiche.dart';
@@ -100,6 +102,40 @@ FicheEleveDirection _fiche(Map<String, dynamic> paiement) =>
       'presences': <String, dynamic>{'total': 0, 'dernieres': <Object>[]},
       'paiement': paiement,
     })!;
+
+/// Trois eleves : a payer, en verification, a jour.
+class _Eleves implements PortPaiementsSaisis {
+  const _Eleves();
+
+  @override
+  Future<List<ElevePourPaiement>> eleves() async => const <ElevePourPaiement>[
+    ElevePourPaiement(
+      profilId: 'e2',
+      prenom: 'Mariam',
+      nom: 'Benali',
+      matricule: 'RA-26-4817',
+      resteAPayer: Montant(5500, 'USD'),
+    ),
+    ElevePourPaiement(
+      profilId: 'e3',
+      prenom: 'Yasmine',
+      nom: 'Benali',
+      matricule: 'RA-26-7755',
+      resteAPayer: Montant(5500, 'USD'),
+      aVerifier: true,
+    ),
+    ElevePourPaiement(
+      profilId: 'e4',
+      prenom: 'Ibrahim',
+      nom: 'Benali',
+      matricule: 'RA-26-1203',
+      resteAPayer: Montant(0, 'USD'),
+    ),
+  ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class _Tarifs implements PortTarifsParticuliers {
   const _Tarifs([this.remises = const <TarifParticulier>[]]);
@@ -201,6 +237,7 @@ Future<void> _direction(
   required Size taille,
   String? geste,
   Key? touche,
+  Key? montrer,
   List<(Key, String)> saisies = const <(Key, String)>[],
   bool envoyer = false,
   PortTarifsParticuliers tarifs = const _Tarifs(),
@@ -244,7 +281,8 @@ Future<void> _direction(
     await stabiliser(tester);
   } else {
     await Scrollable.ensureVisible(
-      tester.element(find.byKey(SectionPaiementFiche.cle)),
+      tester.element(find.byKey(montrer ?? SectionPaiementFiche.cle)),
+      alignment: montrer == null ? 0 : 0.5,
     );
     await stabiliser(tester);
   }
@@ -435,8 +473,17 @@ final FicheEleveDirection _aVerifier = _fiche(<String, dynamic>{
   'etat': 'a_payer',
   'deja_paye': false,
   'a_verifier': <Object>[
-    _cas('c1', 'RWY-TEST-7'),
+    // Peut-etre deja compte, et sans classe : les deux se lisent avant.
+    _cas('c1', 'RWY-TEST-7', <String, dynamic>{
+      'double_possible_mineur': 4000,
+      'sans_garantie': true,
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+    }),
     _cas('c2', 'RWY-TEST-8', <String, dynamic>{
+      'peut_etre_compte': false,
+      'refus_compte': 'contestation',
       'rendu_mineur': 1500,
       'reste_mineur': 2500,
       'contestation': <String, dynamic>{
@@ -452,7 +499,69 @@ final FicheEleveDirection _aVerifier = _fiche(<String, dynamic>{
       'clos_comment': 'motif',
       'clos_par': 'Salma Idrissi',
       'clos_motif': 'Vu avec la famille : elle refait le paiement.',
+      'peut_etre_compte': false,
+      'refus_compte': 'clos',
+      'issue': 'motif',
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+      'frais_mineur': 1500,
+      'date_limite': '2026-12-28',
+    }),
+  ],
+});
+
+/// Ce qui arrive apres coup : perdu pour une partie et reste ouvert, compte puis
+/// rendu en partie, compte puis conteste.
+final FicheEleveDirection _suites = _fiche(<String, dynamic>{
+  'etat': 'a_payer',
+  'deja_paye': false,
+  'a_verifier': <Object>[
+    _cas('c5', 'RWY-TEST-3', <String, dynamic>{
+      'issue': 'contestation_perdue',
+      'peut_etre_compte': false,
+      'refus_compte': 'contestation',
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+      'contestation': <String, dynamic>{
+        'statut': 'perdu',
+        'montant_mineur': 1500,
+        'devise': 'USD',
+        'ouvert_le': '2026-12-23T12:00:00Z',
+        'clos_le': '2026-12-24T12:00:00Z',
+      },
+    }),
+    _cas('c4', 'RWY-TEST-4', <String, dynamic>{
+      'clos_le': '2026-12-22T10:00:00Z',
+      'clos_comment': 'compte',
+      'clos_par': 'Salma Idrissi',
+      'rendu_mineur': 1500,
+      'compte_mineur': 2500,
       'reste_mineur': 0,
+      'peut_etre_compte': false,
+      'refus_compte': 'clos',
+      'issue': 'compte',
+    }),
+    _cas('c6', 'RWY-TEST-2', <String, dynamic>{
+      'clos_le': '2026-12-22T10:00:00Z',
+      'clos_comment': 'compte',
+      'clos_par': 'Salma Idrissi',
+      'compte_mineur': 4000,
+      'reste_mineur': 0,
+      'peut_etre_compte': false,
+      'refus_compte': 'contestation',
+      'issue': 'contestation',
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+      'contestation': <String, dynamic>{
+        'statut': 'ouvert',
+        'montant_mineur': 4000,
+        'devise': 'USD',
+        'ouvert_le': '2026-12-24T12:00:00Z',
+        'clos_le': null,
+      },
     }),
   ],
 });
@@ -473,6 +582,9 @@ Map<String, dynamic> _cas(
   'rendu_mineur': 0,
   'compte_mineur': 0,
   'reste_mineur': 4000,
+  'peut_etre_compte': true,
+  'refus_compte': null,
+  'issue': null,
   ...change,
 };
 
@@ -911,6 +1023,117 @@ void main() {
           );
         });
 
+        for (final (String cas, Map<String, Object?> verification)
+            in <(String, Map<String, Object?>)>[
+              (
+                'reste',
+                <String, Object?>{
+                  'issue': 'motif',
+                  'a_jour': false,
+                  'reste_a_payer_mineur': 5500,
+                  'reste_a_payer_devise': 'USD',
+                  'frais_mineur': 0,
+                  'date_limite': '2026-12-28',
+                },
+              ),
+              (
+                'conteste',
+                <String, Object?>{
+                  'issue': 'contestation',
+                  'a_jour': false,
+                  'reste_a_payer_mineur': 5500,
+                  'reste_a_payer_devise': 'USD',
+                  'frais_mineur': 0,
+                  'date_limite': null,
+                },
+              ),
+              (
+                'perdu',
+                <String, Object?>{
+                  'issue': 'contestation_perdue',
+                  'a_jour': false,
+                  'reste_a_payer_mineur': 5500,
+                  'reste_a_payer_devise': 'USD',
+                  'frais_mineur': 1500,
+                  'date_limite': null,
+                },
+              ),
+              (
+                'a_jour',
+                <String, Object?>{
+                  'issue': 'compte',
+                  'a_jour': true,
+                  'reste_a_payer_mineur': 0,
+                  'reste_a_payer_devise': 'USD',
+                  'frais_mineur': 0,
+                  'date_limite': null,
+                },
+              ),
+            ]) {
+          testWidgets('9 verification terminee, $cas, $nom', (
+            WidgetTester tester,
+          ) async {
+            final ServeurPaiement serveur = _serveur(formulaire: true)
+              ..etat = 'failed'
+              ..motif = 'montant_incoherent'
+              ..verification = verification;
+            await _famille(
+              tester,
+              '9_verifie_${cas}_${l}_$nom',
+              taille: taille,
+              serveur: serveur,
+              depart: paiementMariam,
+              gestes: () => payer(tester),
+            );
+          });
+        }
+
+        testWidgets('9 liste des paiements, direction, $nom', (
+          WidgetTester tester,
+        ) async {
+          final bool tel = taille.width < 600;
+          fixerVueCapture(
+            tester,
+            taille,
+            tel ? 2 : 1,
+            zoneSure: tel ? _zone : EdgeInsets.zero,
+          );
+          final GoRouter routeur = GoRouter(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/',
+                builder: (BuildContext _, GoRouterState _) => const Scaffold(
+                  body: SafeArea(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.all(16),
+                      child: PaiementsBloc(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+          addTearDown(routeur.dispose);
+          await tester.pumpWidget(
+            _app(routeur, <Override>[
+              portPaiementsSaisisProvider.overrideWithValue(const _Eleves()),
+              serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+              horsLigneProvider.overrideWith(
+                (Ref _) => Stream<bool>.value(false),
+              ),
+              portTarifsParticuliersProvider.overrideWithValue(const _Tarifs()),
+            ]),
+          );
+          await stabiliser(tester);
+          await Scrollable.ensureVisible(
+            tester.element(find.byKey(PaiementsBloc.cleEleve('e3'))),
+            alignment: 0.5,
+          );
+          await stabiliser(tester);
+          await capturer(tester, '9_direction_liste_${l}_$nom');
+          expect(tester.takeException(), isNull);
+        });
+
         testWidgets('6 chargement, $nom', (WidgetTester tester) async {
           final ServeurPaiement serveur = _serveur(formulaire: true)
             ..attenteSuivi = Completer<void>();
@@ -1118,7 +1341,34 @@ void main() {
             depart: Routes.tuteurFoyer,
             surcharges: _avis(<(String, Map<String, dynamic>, String)>[
               ('paiement_a_verifier', foyer, Routes.tuteurFoyerRecharge),
-              ('paiement_verifie', foyer, Routes.tuteurFoyerRecharge),
+              (
+                'paiement_verifie',
+                <String, dynamic>{
+                  ...foyer,
+                  'issue': 'motif',
+                  'a_jour': false,
+                  'reste_mineur': 5500,
+                  'frais_mineur': 1500,
+                  'devise': 'USD',
+                  'date_limite': '2026-12-28',
+                },
+                Routes.tuteurFoyerRecharge,
+              ),
+              (
+                'litige_ouvert',
+                <String, dynamic>{...foyer, 'a_verifier': true},
+                Routes.tuteurFoyerRecharge,
+              ),
+              (
+                'litige_clos',
+                <String, dynamic>{
+                  ...foyer,
+                  'a_verifier': true,
+                  'issue': 'perdu',
+                  'frais_mineur': 1500,
+                },
+                Routes.tuteurFoyerRecharge,
+              ),
             ]),
             gestes: () => ouvrirLaCloche(tester),
           );
@@ -1136,8 +1386,9 @@ void main() {
             surcharges: _avis(<(String, Map<String, dynamic>, String)>[
               for (final String sujet in <String>[
                 'paiement_a_verifier',
-                'paiement_rendu_et_compte',
                 'paiement_rendu_peut_etre_compte',
+                'paiement_peut_etre_compte_deux_fois',
+                'contestation_sans_reponse',
               ])
                 (
                   'application_souci',
@@ -1165,6 +1416,30 @@ void main() {
             );
           });
         }
+
+        testWidgets('8 a verifier, direction suites, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _direction(
+            tester,
+            _suites,
+            '8_direction_suites_${l}_$nom',
+            taille: taille,
+            montrer: PaiementsAVerifierFiche.clePhrase('c6'),
+          );
+        });
+
+        testWidgets('8 a verifier, direction clos, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _direction(
+            tester,
+            _aVerifier,
+            '8_direction_clos_${l}_$nom',
+            taille: taille,
+            montrer: PaiementsAVerifierFiche.clePhrase('c3'),
+          );
+        });
 
         testWidgets('7 famille sans rien a payer, $nom', (
           WidgetTester tester,
