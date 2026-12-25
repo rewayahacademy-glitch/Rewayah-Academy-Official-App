@@ -2,7 +2,7 @@
 --   1. compte puis rembourse = un paiement ordinaire rembourse, total et partiel ;   2. la part jamais comptee est rendue d'abord ;
 --   3. refus de la banque ;   4. contestation et remboursement ;   5. aucune coupure sans raison ;   6. jamais comptee ;
 --   7. demande de renseignement puis perdue, gagnee ou close, paiement ordinaire et a verifier, dans le desordre ;
---   8. page de resultat pendant une contestation ;   9. « peut-etre compte deux fois » : les deux cotes de la borne.
+--   8. page de resultat pendant une contestation, et l'issue de chaque cas pour chaque contestation ;   9. « peut-etre compte deux fois » : les deux cotes de la borne.
 \set ON_ERROR_STOP on
 \o /dev/null
 BEGIN;
@@ -161,6 +161,19 @@ SELECT public.enregistrer_paiement(essai.eleve(4,2),1000,'USD',reference,gen_ran
 SELECT pg_temp.stripe(4,'refunded','evt_d1',2000);
 SELECT essai.vrai(essai.solde(4,1) = 1500 AND essai.solde(4,2) = 500, '2 : deux enfants, chacun sa part : '||essai.solde(4,1)||' et '||essai.solde(4,2));
 
+-- Mois paye, une part encore a verifier : le remboursement clot le cas et coupe ; la cloture ne rend pas l'acces
+SELECT pg_temp.verifier(13, 4000);
+UPDATE public.paiements_a_verifier SET recu_mineur = du + 1000 FROM c WHERE c.id = commande_id AND n = 13;
+SELECT pg_temp.saisir(13, du) FROM c WHERE n = 13;
+SELECT pg_temp.stripe(13,'refunded','evt_d13',du) FROM c WHERE n = 13;
+SELECT essai.vrai(pg_temp.sol(13) = 1000 AND pg_temp.coupe(13) AND pg_temp.dossier(13)->>'clos_comment' = 'rendu' AND pg_temp.dossier(13)->'date_limite' = 'null', '2 : clos et coupe : '||pg_temp.etat(13));
+SELECT pg_temp.matin(1);
+SELECT essai.vrai(pg_temp.coupe(13), '2 : le matin ne rend pas l''acces');
+-- Somme recue inconnue : rien ne se compte, rien ne sort
+SELECT pg_temp.compte(14, 4000, 1000);
+UPDATE public.paiements_a_verifier SET recu_mineur = NULL FROM c WHERE c.id = commande_id AND n = 14;
+SELECT essai.vrai(pg_temp.saisir(14, 100) = '22023' AND pg_temp.stripe(14,'refunded','evt_d14',500) = 'rembourse' AND pg_temp.sol(14) = 1000, '2 : somme inconnue : '||pg_temp.etat(14));
+
 -- 3. La banque refuse le remboursement : la part sortie revient, et elle seule
 SELECT pg_temp.compte(5, 4000, 2500), pg_temp.stripe(5,'refunded','evt_e1',3000);
 SELECT pg_temp.etat_est(5, 'rendu 3000, compte 1000, rendu, solde 1000', '3 : 1500 sortent');
@@ -315,6 +328,46 @@ SELECT essai.vrai(v->>'issue' = 'contestation' AND v->>'a_jour' = 'false' AND (v
   AND pg_temp.dossier(51)->>'issue' = 'contestation' AND pg_temp.coupe(51), '8 : elle dit ce qui reste, sans date : '||v::text) FROM c, LATERAL (SELECT pg_temp.suivi(51)->'verification' AS v) x WHERE n = 51;
 SELECT pg_temp.stripe(51,'dispute.closed','evt_g51',4000,'won');
 SELECT essai.vrai(pg_temp.suivi(51)#>'{verification,issue}' = 'null' AND pg_temp.dossier(51)->'issue' = 'null', '8 : gagnee, la verification reprend');
+
+-- 8 bis. Chaque cas, chaque contestation : l'issue dite s'accorde avec ce que la page Payer propose
+-- Le cas « conteste » est celui d'un paiement ouvert ou compte, conteste et perdu en tout.
+CREATE FUNCTION pg_temp.tableau() RETURNS void LANGUAGE plpgsql AS $$
+DECLARE cas text; litige text; p int := 60; base text; attendue text; d jsonb; v jsonb; b jsonb; o text; t text; perdue_en_tout boolean;
+BEGIN
+  FOREACH cas IN ARRAY ARRAY['ouvert','compte','rendu','motif'] LOOP
+    FOREACH litige IN ARRAY ARRAY['aucune','enquete','ouverte','gagnee','perdue en tout','perdue en partie'] LOOP
+      p := p + 1; t := '8 bis, '||cas||' et contestation '||litige||' : ';
+      PERFORM pg_temp.compte(p, 4000, CASE cas WHEN 'compte' THEN 4000 ELSE 0 END);
+      IF cas = 'rendu' THEN PERFORM pg_temp.stripe(p,'refunded','evt_q'||p,4000); ELSIF cas = 'motif' THEN PERFORM pg_temp.clore(p); END IF;
+      base := nullif(cas, 'ouvert'); perdue_en_tout := litige = 'perdue en tout';
+      IF litige = 'enquete' THEN PERFORM pg_temp.stripe(p,'dispute.created','evt_r'||p,4000,'warning_needs_response');
+      ELSIF litige <> 'aucune' THEN PERFORM pg_temp.stripe(p,'dispute.created','evt_r'||p,CASE litige WHEN 'perdue en partie' THEN 1000 ELSE 4000 END,'needs_response'); END IF;
+      IF litige = 'gagnee' THEN
+        PERFORM essai.vrai(pg_temp.dossier(p)->>'issue' = 'contestation', t||'pendant l''examen'), pg_temp.stripe(p,'dispute.closed','evt_s'||p,4000,'won');
+      ELSIF litige LIKE 'perdue%' THEN PERFORM pg_temp.stripe(p,'dispute.closed','evt_s'||p,CASE litige WHEN 'perdue en partie' THEN 1000 ELSE 4000 END,'lost'); END IF;
+      attendue := CASE WHEN litige = 'ouverte' THEN 'contestation' WHEN litige LIKE 'perdue%' THEN 'contestation_perdue' ELSE base END;
+      d := pg_temp.dossier(p); v := pg_temp.suivi(p)->'verification'; o := essai.offre(p);
+      PERFORM essai.qui(essai.titulaire(p),'guardian',essai.foyer(p)); EXECUTE 'SET LOCAL ROLE authenticated';
+      b := public.recharge_beneficiaires()->0; EXECUTE 'RESET ROLE';
+      PERFORM essai.vrai(d->>'issue' IS NOT DISTINCT FROM attendue AND v ? 'issue' AND v->>'issue' IS NOT DISTINCT FROM attendue, t||'issue '||coalesce(d->>'issue','vide')||' et '||coalesce(v->>'issue','vide'));
+      PERFORM essai.vrai((attendue IS NULL) = (o = 'rien a payer') AND (attendue IS NULL) = (b->>'aVerifier' IS NOT NULL)
+        AND (attendue IS NULL) = (jsonb_array_length(b->'montantsProposes') = 0), t||'la page Payer : '||o||', a verifier '||coalesce(b->>'aVerifier','non'));
+      PERFORM essai.vrai(CASE WHEN attendue IS NULL OR attendue LIKE 'contestation%' THEN d->'date_limite' = 'null' AND v->'date_limite' = 'null'
+        ELSE d->>'date_limite' = pg_temp.jour(4) AND v->>'date_limite' = pg_temp.jour(4) AND NOT pg_temp.coupe(p) END, t||'date '||coalesce(d->>'date_limite','aucune'));
+      PERFORM essai.vrai((d->>'clos_comment' = 'conteste') IS NOT DISTINCT FROM (CASE WHEN cas IN ('ouvert','compte') AND perdue_en_tout THEN true WHEN cas = 'ouvert' THEN NULL ELSE false END), t||'cloture '||coalesce(d->>'clos_comment','aucune'));
+      PERFORM essai.vrai(pg_temp.coupe(p) = (litige = 'ouverte' OR litige LIKE 'perdue%'), t||'acces');
+    END LOOP;
+  END LOOP;
+END $$;
+SELECT pg_temp.tableau();
+-- Une contestation gagnee dont l'ouverture n'est jamais venue ne rend pas un acces coupe pour un impaye
+SELECT pg_temp.compte(90, 4000, 0), pg_temp.clore(90), pg_temp.matin(1), pg_temp.matin(5);
+SELECT essai.vrai(pg_temp.coupe(90), '8 ter : impaye, coupe');
+UPDATE public.paiements_a_verifier SET clos_le = clos_le - interval '10 days' FROM c WHERE c.id = commande_id AND n = 90;
+UPDATE public.relances_paiement SET cree_le = cree_le - interval '9 days', jour = jour - 9 WHERE profile_id = essai.eleve(90) AND action = 'rappel';
+SELECT pg_temp.stripe(90,'dispute.closed','evt_t90',4000,'won');
+SELECT pg_temp.matin(0);
+SELECT essai.vrai(pg_temp.coupe(90), '8 ter : il le reste');
 
 -- 9. « Peut-etre compte deux fois » : jusqu'a paiement.delai_jours apres la fin du mois, pas apres
 SELECT pg_temp.compte(52, 4000, 4000), pg_temp.saisir(52, 4000, 'virement');

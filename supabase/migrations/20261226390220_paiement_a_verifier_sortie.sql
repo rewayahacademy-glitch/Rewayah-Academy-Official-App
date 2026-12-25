@@ -96,7 +96,7 @@ BEGIN
     RAISE EXCEPTION 'ce paiement est deja verifie' USING ERRCODE = '22023';
   ELSIF v.recu_devise IS DISTINCT FROM p_devise THEN
     RAISE EXCEPTION 'paiement recu dans une autre devise' USING ERRCODE = '22023';
-  ELSIF p_montant > private.pav_reste(v) THEN
+  ELSIF coalesce(p_montant > private.pav_reste(v), true) THEN  -- somme recue inconnue : rien ne se compte
     RAISE EXCEPTION 'plus que ce qui reste de ce paiement' USING ERRCODE = '22023';
   END IF;
   UPDATE public.paiements_a_verifier SET compte_mineur = compte_mineur + p_montant WHERE commande_id = c.id;
