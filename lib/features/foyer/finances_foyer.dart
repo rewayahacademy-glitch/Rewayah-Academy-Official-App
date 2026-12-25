@@ -18,6 +18,7 @@ import '../../core/capacites/port_paiements_foyer.dart';
 import '../../core/capacites/port_politique_famille.dart';
 import '../../core/capacites/port_recharge_foyer.dart';
 import '../../core/finance/dette_famille.dart';
+import '../../core/finance/explication_recharge.dart' show phraseAVerifier;
 import '../../core/finance/finances_profil.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/periode_a_financer.dart';
@@ -38,6 +39,7 @@ import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/resume_soldes.dart';
 import '../../core/widgets/skeleton.dart';
+import 'bandeau_a_verifier.dart';
 import 'ligne_membre.dart' show dateEcheance;
 
 /// Les finances du foyer, lues une fois puis gardees : la recharge les
@@ -89,12 +91,20 @@ bool financesDisponibles(AsyncValue<FinancesFoyer> lecture) =>
 /// finances repondent ([resteAPayer]). Sinon, et dans ce seul cas, la liste des
 /// profils a payer : elle seule sait qu'un acces est offert avant sa premiere
 /// facture.
-bool? aPayer(WidgetRef ref, FinancesProfil f) =>
-    resteAPayer(f) ??
-    paiementPropose(
-      ref.watch(beneficiairesRechargeProvider),
-      profilId: f.profilId,
-    );
+///
+/// Un paiement a verifier passe avant tout : les finances comptent encore le mois
+/// comme du, et le payer serait le payer deux fois. Tant que la source ne s'est
+/// pas prononcee la-dessus, `null` ; si sa lecture echoue, les finances seules.
+bool? aPayer(WidgetRef ref, FinancesProfil f) {
+  final AsyncValue<List<BeneficiaireRecharge>> lecture = ref.watch(
+    beneficiairesRechargeProvider,
+  );
+  if (paiementAVerifier(lecture, profilId: f.profilId) != null) return false;
+  final bool? reste = resteAPayer(f);
+  if (reste == false) return false;
+  if (!lecture.hasValue && !lecture.hasError) return null;
+  return reste ?? paiementPropose(lecture, profilId: f.profilId);
+}
 
 /// Vrai quand « Recharger plusieurs profils » est pose : les finances sont
 /// rendues et le foyer a de quoi payer. C'est alors lui le seul bouton plein du
@@ -159,21 +169,30 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
     if (erreur is FinancesNonOuvertes) {
       final bool propose =
           paiementPropose(ref.watch(beneficiairesRechargeProvider)) ?? false;
-      if (!propose) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: IntrinsicWidth(
-            child: ActionPrincipale(
-              key: rechargerPremiereKey,
-              libelle: t.foyer.finances.recharger,
-              niveau: NiveauAction.secondaire,
-              pleineLargeur: false,
-              onPress: onRechargerPlusieurs,
+      // Les frais de famille se disent dans leur carte, plus haut.
+      const Widget aVerifier = BandeauxAVerifierFoyer(frais: false);
+      if (!propose) return aVerifier;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          aVerifier,
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: IntrinsicWidth(
+                child: ActionPrincipale(
+                  key: rechargerPremiereKey,
+                  libelle: t.foyer.finances.recharger,
+                  niveau: NiveauAction.secondaire,
+                  pleineLargeur: false,
+                  onPress: onRechargerPlusieurs,
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       );
     }
     if (erreur is CapaciteIndisponible) return const SizedBox.shrink();
@@ -205,8 +224,11 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
         pleineLargeur: mobile,
         onPress: onRechargerPlusieurs,
       );
-      corps = ResumeSoldes(
+      final Widget resume = ResumeSoldes(
         synthese: lecture.requireValue.synthese,
+        aPayerRemplace: foyerAVerifier(ref)
+            ? t.adulte.recharge.aVerifier.pastille
+            : null,
         action: !posee
             ? null
             : mobile
@@ -216,6 +238,19 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
                 child: IntrinsicWidth(child: bouton),
               ),
         note: t.foyer.finances.noteSoldes,
+      );
+      corps = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // Un eleve sans finances rendues n'a pas de bloc d'argent dans sa
+          // carte : son paiement se dit ici.
+          BandeauxAVerifierFoyer(
+            frais: false,
+            sauf: financesParProfil(lecture).keys.toSet(),
+          ),
+          resume,
+        ],
       );
     }
     return KeyedSubtree(
@@ -257,6 +292,7 @@ class VueFinanciereFoyer extends ConsumerWidget {
       corps = const Skeleton.liste(lignes: 3);
     } else {
       final SyntheseFoyer s = lecture.requireValue.synthese;
+      final bool aVerifier = foyerAVerifier(ref);
       corps = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -269,8 +305,10 @@ class VueFinanciereFoyer extends ConsumerWidget {
           ),
           LigneCleValeur(
             cle: t.argent.soldes.aPayer,
-            valeur: formaterMontant(s.aPayerCeMois),
-            chiffres: true,
+            valeur: aVerifier
+                ? t.adulte.recharge.aVerifier.pastille
+                : formaterMontant(s.aPayerCeMois),
+            chiffres: !aVerifier,
             valeurEnFin: true,
           ),
           LigneCleValeur(
@@ -343,8 +381,14 @@ class BlocFinanceMembre extends ConsumerWidget {
     );
     final ProchainDebit? debit = finance.prochainDebit;
     final int? essais = finance.essaisUtilises;
+    final PaiementAVerifier? aVerifier = paiementAVerifierDe(
+      ref,
+      finance.profilId,
+    );
     final String? manque = switch (finance.manque) {
-      final m? when aRecharger(finance) => formaterMontant(m),
+      final m? when aVerifier == null && aRecharger(finance) => formaterMontant(
+        m,
+      ),
       _ => null,
     };
     // Le mois que le debit attendu finance : la carte dit la meme chose que la
@@ -359,14 +403,34 @@ class BlocFinanceMembre extends ConsumerWidget {
           runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            PastilleFinanciere(
-              etat: finance.etat,
-              essaisUtilises: essais,
-              essaisMax: essaisMax,
-            ),
-            BadgePeriodeFinancee(periode: finance.periode),
+            if (aVerifier != null)
+              const PastilleAVerifier()
+            else
+              PastilleFinanciere(
+                etat: finance.etat,
+                essaisUtilises: essais,
+                essaisMax: essaisMax,
+              ),
+            // « Aucune période financée » se lirait comme une demande de payer.
+            if (aVerifier == null || finance.periode != null)
+              BadgePeriodeFinancee(periode: finance.periode),
           ],
         ),
+        if (aVerifier != null) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            phraseAVerifier(aVerifier),
+            key: BandeauAVerifier.cle(finance.profilId),
+            style: note,
+          ),
+          Ecart.vXs,
+          Text(
+            ligneReferenceAVerifier(aVerifier),
+            style: palette.inkMuted.applyTo(
+              Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+            ),
+          ),
+        ],
         // Le maximum lu, la pastille dit « Essai : n/max » ; sans politique
         // lue, le compteur seul, jamais un maximum suppose.
         if (essais != null && essaisMax == null) ...<Widget>[
@@ -392,7 +456,10 @@ class BlocFinanceMembre extends ConsumerWidget {
         ),
         // Periode en cours non financee : le debit attendu est celui du mois
         // a financer, jamais un « prochain débit » a une date deja passee.
-        if (debit != null && periodeNonFinancee(finance))
+        // Paiement a verifier : aucune somme a venir, elle ferait payer deux fois.
+        if (aVerifier != null)
+          const SizedBox.shrink()
+        else if (debit != null && periodeNonFinancee(finance))
           LigneCleValeur(
             cle: t.ficheEleve.finances.periodeAFinancer,
             valeur: t.ficheEleve.finances.periodeAFinancerValeur(

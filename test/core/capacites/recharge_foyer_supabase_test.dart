@@ -102,6 +102,29 @@ void main() {
     },
   );
 
+  test('beneficiaires : le paiement a verifier, ses sommes telles quelles ; '
+      'sans la cle, rien', () async {
+    expect(
+      (await _port(
+        rpc: jsonDecode(_beneficiaires),
+      ).beneficiaires()).single.aVerifier,
+      isNull,
+    );
+    final List<dynamic> brut = jsonDecode(_beneficiaires) as List<dynamic>;
+    (brut.single as Map<String, dynamic>)['aVerifier'] = <String, dynamic>{
+      'reference': 'RWY-TEST-7',
+      'depuis': '2026-12-24T10:00:00+00:00',
+      'demande': <String, dynamic>{'mineur': 5500, 'devise': 'USD'},
+      'recu': <String, dynamic>{'mineur': 4000, 'devise': 'EUR'},
+    };
+    final PaiementAVerifier p = (await _port(
+      rpc: brut,
+    ).beneficiaires()).single.aVerifier!;
+    expect(p.reference, 'RWY-TEST-7');
+    expect(p.demande, const Montant(5500, 'USD'));
+    expect(p.recu, const Montant(4000, 'EUR'));
+  });
+
   test('beneficiaires : le trimestre et l annee se lisent avec leur '
       'formule, le mois en montant', () async {
     final List<BeneficiaireRecharge> b = await _port(

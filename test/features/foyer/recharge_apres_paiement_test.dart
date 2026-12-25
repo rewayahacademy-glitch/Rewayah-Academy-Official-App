@@ -84,13 +84,14 @@ void main() {
     app.routeur.go(Routes.tuteurFoyer);
     await stabiliser(tester);
     await _ouvrir(tester, app);
-    expect(serveur.lectures, 1);
     app.routeur.pop();
     await stabiliser(tester);
+    // Le Foyer lit la liste lui aussi : seule compte la relecture d'ouverture.
+    final int lues = serveur.lectures;
     serveur.regler(<String>[_mariam]);
 
     await _ouvrir(tester, app);
-    expect(serveur.lectures, 2);
+    expect(serveur.lectures, lues + 1);
     expect(texte('18,75'), findsNothing);
     expect(texte('janvier'), findsWidgets);
     expect(serveur.verifications.last, <(String, int)>[(_mariam, 4725)]);
@@ -107,12 +108,13 @@ void main() {
     app.routeur.pop();
     await stabiliser(tester);
     final int avant = serveur.verifications.length;
+    final int lues = serveur.lectures;
     serveur
       ..regler(<String>[_mariam])
       ..attente = Completer<void>();
 
     await _ouvrir(tester, app);
-    expect(serveur.lectures, 2);
+    expect(serveur.lectures, lues + 1);
     expect(texte('18,75'), findsNothing);
     expect(_payer, findsNothing);
     expect(serveur.verifications, hasLength(avant));

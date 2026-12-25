@@ -86,6 +86,7 @@ import '../acces_finance/acces_finance.dart'
 import '../compte/donnees_compte.dart'
     show dateLongue, identiteTitulaireProvider;
 import '../juridique/textes_juridiques.dart' show TexteJuridique;
+import 'bandeau_a_verifier.dart' show BandeauAVerifier, BandeauFraisAVerifier;
 import 'finances_foyer.dart'
     show financesFoyerProvider, politiqueActiveProvider;
 import 'invitation_envoyee.dart';

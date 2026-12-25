@@ -4001,6 +4001,8 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'تم تعليق الوصول: لم تُستلم دفعة هذا الشهر.';
 	@override String get accesRetabliPaiement => 'أُعيد الوصول: تم استلام الدفعة.';
 	@override String get paiementRecu => 'وصلت الدفعة. الرصيد محدَّث.';
+	@override String get paiementAVerifier => 'لا تدفع مرة ثانية: وصلنا مبلغ من دفعتك، والإدارة تتحقق منه.';
+	@override String get paiementVerifie => 'انتهينا من التحقق من دفعتك. رصيدك محدَّث.';
 	@override String get accesSuspenduRemboursement => 'عُلِّق دخول: استُرد مبلغ دفعة، فلم يعد الشهر مدفوعًا.';
 	@override String get accesSuspenduLitige => 'عُلِّق دخول: دفعة معترَض عليها لدى البنك.';
 	@override String get remboursementEffectue => 'تمّ الاسترداد. الرصيد محدَّث.';
@@ -12535,6 +12537,7 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String ajouter({required Object prenom}) => 'إضافة ⁨${prenom}⁩ إلى الدفع';
 	@override String regularisationDe({required Object prenom, required Object message}) => '⁨${prenom}⁩: ⁨${message}⁩';
 	@override String get commandeRendue => 'أُرسلت الدفعة. لا تدفع مرة ثانية: تابع حالتها.';
+	@override late final _Traductions$adulte$recharge$aVerifier$ar aVerifier = _Traductions$adulte$recharge$aVerifier$ar._(_root);
 	@override String get suivrePaiement => 'متابعة الدفعة';
 }
 
@@ -18588,6 +18591,7 @@ class _Traductions$alertesServeur$notifications$ar extends Traductions$alertesSe
 	@override String get souciTaches => 'عمل تلقائي في التطبيق يفشل منذ ساعة (الرسائل أو التنبيهات أو الإعلانات). يجب التحقّق منه اليوم.';
 	@override String souciCourriels({required Object nombre}) => 'رسائل بريد إلكتروني لا تُرسَل: ⁨${nombre}⁩. يجب التحقّق منها اليوم.';
 	@override String get souciPaiements => 'أعلن Stripe عن دفعة لم تُربَط بأي عائلة. تحقّقوا منها في Stripe وفي قسم المالية.';
+	@override late final _Traductions$alertesServeur$notifications$souciVerification$ar souciVerification = _Traductions$alertesServeur$notifications$souciVerification$ar._(_root);
 	@override String souciNotifications({required Object nombre}) => 'إشعارات لم تُكتَب منذ أمس: ⁨${nombre}⁩. يجب التحقّق منها اليوم.';
 	@override String souciVisio({required Object nombre}) => 'استهلكت حصص هذا الشهر ⁨${nombre}⁩% من دقائق الفيديو في الباقة. إذا نفدت الباقة فلن يدخل أحد إلى الفصل: راجعوها.';
 }
@@ -27149,6 +27153,7 @@ class _Traductions$admin$ficheEleve$paiement$ar extends Traductions$admin$ficheE
 	@override String get demandePhrase => 'أُصدرت فاتورة الشهر وأُبلغت الأسرة.';
 	@override String get rienTitre => 'لا شيء للدفع';
 	@override String get rienPhrase => 'لا توجد فاتورة مستحقة الدفع هذا الشهر.';
+	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$ar aVerifier = _Traductions$admin$ficheEleve$paiement$aVerifier$ar._(_root);
 	@override String get echecTitre => 'الطلب غير مؤكد';
 	@override String get echecPhrase => 'لم نتمكن من تأكيد الطلب. وكثيرًا ما يعود ذلك إلى الاتصال. تحقّقوا من الفاتورة في قسم المالية قبل إعادة المحاولة.';
 }
@@ -29231,6 +29236,20 @@ class _Traductions$adulte$recharge$source$ar extends Traductions$adulte$recharge
 
 	// Translations
 	@override late final _Traductions$adulte$recharge$source$motifs$ar motifs = _Traductions$adulte$recharge$source$motifs$ar._(_root);
+}
+
+// Path: adulte.recharge.aVerifier
+class _Traductions$adulte$recharge$aVerifier$ar extends Traductions$adulte$recharge$aVerifier$fr {
+	_Traductions$adulte$recharge$aVerifier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pastille => 'قيد التحقق';
+	@override String somme({required Object recu, required Object demande}) => 'وصلنا ⁨${recu}⁩ والمطلوب ⁨${demande}⁩. لا تدفع مرة ثانية: الإدارة تتحقق من الأمر.';
+	@override String reference({required Object reference, required Object date}) => 'المرجع ⁨${reference}⁩ · منذ ⁨${date}⁩';
+	@override String get fraisTitre => 'رسوم أسرتك';
+	@override String get fraisPhrase => 'هذه الرسوم ضمن دفعة تتحقق منها الإدارة.';
 }
 
 // Path: adulte.famille.place
@@ -34787,6 +34806,21 @@ class _Traductions$nosEnseignants$fiche$agesValeurs$ar extends Traductions$nosEn
 	@override String get adultes => 'بالغون';
 }
 
+// Path: alertesServeur.notifications.souciVerification
+class _Traductions$alertesServeur$notifications$souciVerification$ar extends Traductions$alertesServeur$notifications$souciVerification$fr {
+	_Traductions$alertesServeur$notifications$souciVerification$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aVerifier => 'وصلت دفعة بمبلغ غير المطلوب. تحققوا منها في الملف.';
+	@override String get aVerifierComptable => 'وصلت دفعة بمبلغ غير المطلوب. الإدارة تتحقق منها.';
+	@override String get renduEtCompte => 'دفعة حُسبت في الرصيد ثم رُدّت. تحققوا منها في الملف.';
+	@override String get renduEtCompteComptable => 'دفعة حُسبت في الرصيد ثم رُدّت. الإدارة تتحقق منها.';
+	@override String get renduPeutEtreCompte => 'رُدّت دفعة، وسُجّل المبلغ نفسه لهذه الأسرة. تحققوا من ذلك في الملف.';
+	@override String get renduPeutEtreCompteComptable => 'رُدّت دفعة، وسُجّل المبلغ نفسه لهذه الأسرة. الإدارة تتحقق من ذلك.';
+}
+
 // Path: fichePartage.feuille.situations
 class _Traductions$fichePartage$feuille$situations$ar extends Traductions$fichePartage$feuille$situations$fr {
 	_Traductions$fichePartage$feuille$situations$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -36834,6 +36868,45 @@ class _Traductions$admin$suppressions$retraits$refus$ar extends Traductions$admi
 	@override String get dejaAnonymise => 'هذا الحساب مُجهَّل من قبل: لا يمكن استعادته.';
 	@override String get etatAvantInconnu => 'حُذف هذا الحساب قبل أن يحفظ التطبيق حالته السابقة. لا يمكن استعادته من هنا.';
 	@override String get erreur => 'تعذر تأكيد الاستعادة. تحقق من القائمة قبل إعادة المحاولة.';
+}
+
+// Path: admin.ficheEleve.paiement.aVerifier
+class _Traductions$admin$ficheEleve$paiement$aVerifier$ar extends Traductions$admin$ficheEleve$paiement$aVerifier$fr {
+	_Traductions$admin$ficheEleve$paiement$aVerifier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'دفعات بحاجة إلى التحقق';
+	@override String ouvert({required Object reference, required Object depuis, required Object recu, required Object demande}) => 'الدفعة ⁨${reference}⁩ بحاجة إلى التحقق منذ ⁨${depuis}⁩: وصل ⁨${recu}⁩ والمطلوب ⁨${demande}⁩.';
+	@override String ouvertSansSomme({required Object reference, required Object depuis, required Object demande}) => 'الدفعة ⁨${reference}⁩ بحاجة إلى التحقق منذ ⁨${depuis}⁩: المبلغ الذي وصل لا يطابق المطلوب، وهو ⁨${demande}⁩.';
+	@override String get essai => 'دفعة تجريبية، بلا مال حقيقي.';
+	@override String traite({required Object rendu, required Object compte, required Object reste}) => 'رُدّ منها ⁨${rendu}⁩، وأُضيف إلى الرصيد ⁨${compte}⁩، وبقي ⁨${reste}⁩.';
+	@override String traiteSansReste({required Object rendu, required Object compte}) => 'رُدّ منها ⁨${rendu}⁩، وأُضيف إلى الرصيد ⁨${compte}⁩، والباقي غير معروف.';
+	@override String rendu({required Object reference, required Object le}) => 'رُدّت الدفعة ⁨${reference}⁩ كاملة في ⁨${le}⁩.';
+	@override String compte({required Object reference, required Object le, required Object par}) => 'أُضيفت الدفعة ⁨${reference}⁩ إلى الرصيد في ⁨${le}⁩، بواسطة ⁨${par}⁩.';
+	@override String compteSansNom({required Object reference, required Object le}) => 'أُضيفت الدفعة ⁨${reference}⁩ إلى الرصيد في ⁨${le}⁩.';
+	@override String motif({required Object reference, required Object le, required Object par, required Object motif}) => 'أُغلق ملف الدفعة ⁨${reference}⁩ في ⁨${le}⁩، بواسطة ⁨${par}⁩: ⁨${motif}⁩';
+	@override String motifSansNom({required Object reference, required Object le, required Object motif}) => 'أُغلق ملف الدفعة ⁨${reference}⁩ في ⁨${le}⁩: ⁨${motif}⁩';
+	@override String rouvert({required Object le}) => 'رفض البنك رد المبلغ في ⁨${le}⁩.';
+	@override String conteste({required Object le, required Object montant}) => 'تعترض الأسرة على هذه الدفعة لدى بنكها منذ ⁨${le}⁩ (⁨${montant}⁩).';
+	@override String contestePerdu({required Object le, required Object montant}) => 'خسرنا الاعتراض في ⁨${le}⁩: استعاد البنك ⁨${montant}⁩. لم يتغير أي رصيد.';
+	@override String contesteGagne({required Object le}) => 'حُسم الاعتراض لصالحنا في ⁨${le}⁩.';
+	@override String enquete({required Object le, required Object montant}) => 'يستفسر البنك عن هذه الدفعة منذ ⁨${le}⁩ (⁨${montant}⁩).';
+	@override String enqueteClose({required Object le}) => 'انتهى استفسار البنك في ⁨${le}⁩.';
+	@override String doublePossible({required Object montant}) => 'رُدّت هذه الدفعة كاملة، وسُجّل لهذه الأسرة ⁨${montant}⁩ من دون مرجعها. تأكدوا من أنه ليس المال نفسه، ثم أغلقوا الملف.';
+	@override String double({required Object montant}) => 'أُضيف ⁨${montant}⁩ إلى الرصيد ثم رُدّ أيضا. صححوا الرصيد، ثم أغلقوا الملف.';
+	@override String get compter => 'إضافة إلى الرصيد';
+	@override String compterAide({required Object reste}) => 'يُضاف إلى الرصيد ما بقي من هذه الدفعة: ⁨${reste}⁩.';
+	@override String get reste => 'الباقي من هذه الدفعة';
+	@override String get referencePaiement => 'مرجع الدفعة';
+	@override String get montantAide => 'مملوء مسبقا بما بقي من هذه الدفعة.';
+	@override String get clore => 'إغلاق الملف مع ذكر السبب';
+	@override String get cloreAide => 'يعود الشهر مستحق الدفع. لا يُرد أي مبلغ ولا يُضاف شيء إلى الرصيد.';
+	@override String get cloreAideDouble => 'اذكروا كيف سُوّي الأمر. لا يُرد أي مبلغ ولا يُضاف شيء إلى الرصيد.';
+	@override String get cloreFait => 'أُغلق ملف هذه الدفعة.';
+	@override String get demandePhrase => 'توجد دفعة بحاجة إلى التحقق: لم يُرسل أي تذكير إلى الأسرة.';
+	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$refus$ar refus = _Traductions$admin$ficheEleve$paiement$aVerifier$refus$ar._(_root);
 }
 
 // Path: admin.comptes.retrait.raison
@@ -39883,6 +39956,23 @@ class _Traductions$admin$candidatures$detail$talents$niveaux$ar extends Traducti
 	@override String get debutant => 'مبتدئ';
 	@override String get experience => 'صاحب خبرة';
 	@override String get metier => 'يمارسها مهنةً';
+}
+
+// Path: admin.ficheEleve.paiement.aVerifier.refus
+class _Traductions$admin$ficheEleve$paiement$aVerifier$refus$ar extends Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr {
+	_Traductions$admin$ficheEleve$paiement$aVerifier$refus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get droits => 'الإدارة وحدها تغلق ملف هذه الدفعة.';
+	@override String get motif => 'اكتبوا سببا من 5 إلى 500 حرف.';
+	@override String get introuvable => 'لم تعد هذه الدفعة بحاجة إلى التحقق.';
+	@override String get autreFamille => 'هذا المرجع يخص أسرة أخرى.';
+	@override String get dejaVerifie => 'سبق التحقق من هذه الدفعة.';
+	@override String get autreDevise => 'وصلت هذه الدفعة بعملة أخرى: ردوا المبلغ، ثم أغلقوا الملف مع ذكر السبب.';
+	@override String plusQueReste({required Object reste}) => 'بقي ⁨${reste}⁩ من هذه الدفعة.';
+	@override String get plusQueResteInconnu => 'هذا أكثر مما بقي من هذه الدفعة. تجد الإدارة الباقي في ملف الطالب.';
 }
 
 // Path: admin.bibliotheque.import.simple.acces

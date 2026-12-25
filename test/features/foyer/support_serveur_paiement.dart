@@ -128,10 +128,15 @@ class ProfilServeur {
     this.du = 0,
     this.suivant = 0,
     this.accesOffertJusquA,
+    this.aVerifier,
   });
 
   final String id;
   final String prenom;
+
+  /// Le paiement a verifier, comme le serveur l'ecrit ; `null` : la cle est
+  /// absente, comme dans la base d'avant les migrations du lot.
+  final Map<String, Object?>? aVerifier;
 
   /// Ce qui est du pour decembre 2026 ; zero : decembre est regle.
   int du;
@@ -152,6 +157,7 @@ class ProfilServeur {
     'cleAvatar': null,
     'solde': montantJson(0),
     'etat': 'en_classe',
+    'aVerifier': ?aVerifier,
     'rang': 1,
     'tarif': montantJson(5500),
     'montantSuggere': du > 0 ? montantJson(du) : null,
@@ -233,6 +239,15 @@ class ProfilServeur {
 Map<String, Object?> montantJson(int mineur) => <String, Object?>{
   'mineur': mineur,
   'devise': 'USD',
+};
+
+/// Un paiement a verifier (`aVerifier`) : 40 $ recus au lieu de 55 $.
+/// [recu] `null` : la somme recue est inconnue.
+Map<String, Object?> aVerifierJson({int? recu = 4000}) => <String, Object?>{
+  'reference': 'RWY-TEST-7',
+  'depuis': '2026-12-24T10:00:00Z',
+  'demande': montantJson(5500),
+  'recu': recu == null ? null : montantJson(recu),
 };
 
 /// Le serveur : ses profils, ce qu'il a recu, et l'etat de la commande.

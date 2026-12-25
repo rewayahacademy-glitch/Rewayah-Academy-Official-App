@@ -10319,6 +10319,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'Access is suspended: this month\'s payment has not been received.';
 	@override String get accesRetabliPaiement => 'Access is restored: the payment has been received.';
 	@override String get paiementRecu => 'The payment has been received. The balance is up to date.';
+	@override String get paiementAVerifier => 'Please don\'t pay again: we are checking the payment you made.';
+	@override String get paiementVerifie => 'We have finished checking your payment. Your balance is up to date.';
 	@override String get accesSuspenduRemboursement => 'Access is suspended: a payment was refunded, the month is no longer paid.';
 	@override String get accesSuspenduLitige => 'Access is suspended: a payment is disputed with the bank.';
 	@override String get remboursementEffectue => 'A refund has been made. The balance is up to date.';
@@ -12450,6 +12452,7 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String ajouter({required Object prenom}) => 'Add ${prenom} to the payment';
 	@override String regularisationDe({required Object prenom, required Object message}) => '${prenom}: ${message}';
 	@override String get commandeRendue => 'The payment has been sent. Do not pay a second time: follow its status.';
+	@override late final _Traductions$adulte$recharge$aVerifier$en aVerifier = _Traductions$adulte$recharge$aVerifier$en._(_root);
 	@override String get suivrePaiement => 'Follow the payment';
 	@override late final _Traductions$adulte$recharge$resultat$en resultat = _Traductions$adulte$recharge$resultat$en._(_root);
 	@override late final _Traductions$adulte$recharge$source$en source = _Traductions$adulte$recharge$source$en._(_root);
@@ -17811,6 +17814,7 @@ class _Traductions$alertesServeur$notifications$en extends Traductions$alertesSe
 	@override String get souciTaches => 'An automatic task of the app has been failing for an hour (emails, alerts or announcements). To be checked today.';
 	@override String souciCourriels({required Object nombre}) => 'Emails that are not going out: ${nombre}. To be checked today.';
 	@override String get souciPaiements => 'A payment announced by Stripe could not be linked to a family. Check it in Stripe and in Finance.';
+	@override late final _Traductions$alertesServeur$notifications$souciVerification$en souciVerification = _Traductions$alertesServeur$notifications$souciVerification$en._(_root);
 	@override String souciNotifications({required Object nombre}) => 'Notifications that could not be written since yesterday: ${nombre}. To be checked today.';
 	@override String souciVisio({required Object nombre}) => 'This month\'s lessons have already used ${nombre}% of the video minutes in the plan. Once the plan runs out, nobody can enter a class: check it.';
 }
@@ -23847,6 +23851,7 @@ class _Traductions$admin$ficheEleve$paiement$en extends Traductions$admin$ficheE
 	@override String get demandePhrase => 'The month\'s invoice is issued and the family is notified.';
 	@override String get rienTitre => 'Nothing to pay';
 	@override String get rienPhrase => 'No invoice remains to be paid this month.';
+	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$en aVerifier = _Traductions$admin$ficheEleve$paiement$aVerifier$en._(_root);
 	@override String get echecTitre => 'Request not confirmed';
 	@override String get echecPhrase => 'We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again.';
 }
@@ -27386,6 +27391,20 @@ class _Traductions$adulte$recharge$explication$en extends Traductions$adulte$rec
 	@override late final _Traductions$adulte$recharge$explication$dette$en dette = _Traductions$adulte$recharge$explication$dette$en._(_root);
 	@override late final _Traductions$adulte$recharge$explication$avance$en avance = _Traductions$adulte$recharge$explication$avance$en._(_root);
 	@override String get moisCouverts => 'Months covered';
+}
+
+// Path: adulte.recharge.aVerifier
+class _Traductions$adulte$recharge$aVerifier$en extends Traductions$adulte$recharge$aVerifier$fr {
+	_Traductions$adulte$recharge$aVerifier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pastille => 'Being checked';
+	@override String somme({required Object recu, required Object demande}) => 'We received ${recu}; the amount due was ${demande}. Please don\'t pay again: we are looking into it.';
+	@override String reference({required Object reference, required Object date}) => 'Reference ${reference} · since ${date}';
+	@override String get fraisTitre => 'Your family\'s fees';
+	@override String get fraisPhrase => 'These fees are part of a payment we are checking.';
 }
 
 // Path: adulte.recharge.resultat
@@ -33420,6 +33439,21 @@ class _Traductions$nosEnseignants$fiche$agesValeurs$en extends Traductions$nosEn
 	@override String get adultes => 'adults';
 }
 
+// Path: alertesServeur.notifications.souciVerification
+class _Traductions$alertesServeur$notifications$souciVerification$en extends Traductions$alertesServeur$notifications$souciVerification$fr {
+	_Traductions$alertesServeur$notifications$souciVerification$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aVerifier => 'A payment came in for the wrong amount. Check it in the file.';
+	@override String get aVerifierComptable => 'A payment came in for the wrong amount. The management is checking it.';
+	@override String get renduEtCompte => 'A payment was both added to the balance and refunded. Check it in the file.';
+	@override String get renduEtCompteComptable => 'A payment was both added to the balance and refunded. The management is checking it.';
+	@override String get renduPeutEtreCompte => 'A payment was refunded, and the same amount was also entered for this family. Check it in the file.';
+	@override String get renduPeutEtreCompteComptable => 'A payment was refunded, and the same amount was also entered for this family. The management is checking it.';
+}
+
 // Path: fichePartage.feuille.situations
 class _Traductions$fichePartage$feuille$situations$en extends Traductions$fichePartage$feuille$situations$fr {
 	_Traductions$fichePartage$feuille$situations$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -35415,6 +35449,45 @@ class _Traductions$admin$suppressions$retraits$refus$en extends Traductions$admi
 	@override String get dejaAnonymise => 'This account is already anonymized: it can no longer be restored.';
 	@override String get etatAvantInconnu => 'This account was deleted before the app kept its previous state. It cannot be restored here.';
 	@override String get erreur => 'The restoration could not be confirmed. Check the list before trying again.';
+}
+
+// Path: admin.ficheEleve.paiement.aVerifier
+class _Traductions$admin$ficheEleve$paiement$aVerifier$en extends Traductions$admin$ficheEleve$paiement$aVerifier$fr {
+	_Traductions$admin$ficheEleve$paiement$aVerifier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Payments to check';
+	@override String ouvert({required Object reference, required Object depuis, required Object recu, required Object demande}) => 'Payment ${reference} to check since ${depuis}: ${recu} received; the amount due was ${demande}.';
+	@override String ouvertSansSomme({required Object reference, required Object depuis, required Object demande}) => 'Payment ${reference} to check since ${depuis}: the amount received does not match the ${demande} due.';
+	@override String get essai => 'Test payment, no real money.';
+	@override String traite({required Object rendu, required Object compte, required Object reste}) => 'Refunded so far: ${rendu}. Added to the balance: ${compte}. Left: ${reste}.';
+	@override String traiteSansReste({required Object rendu, required Object compte}) => 'Refunded so far: ${rendu}. Added to the balance: ${compte}. Amount left unknown.';
+	@override String rendu({required Object reference, required Object le}) => 'Payment ${reference} was refunded in full on ${le}.';
+	@override String compte({required Object reference, required Object par, required Object le}) => 'Payment ${reference} was added to the balance by ${par} on ${le}.';
+	@override String compteSansNom({required Object reference, required Object le}) => 'Payment ${reference} was added to the balance on ${le}.';
+	@override String motif({required Object reference, required Object par, required Object le, required Object motif}) => 'Payment ${reference} was closed by ${par} on ${le}: ${motif}';
+	@override String motifSansNom({required Object reference, required Object le, required Object motif}) => 'Payment ${reference} was closed on ${le}: ${motif}';
+	@override String rouvert({required Object le}) => 'The bank turned down the refund on ${le}.';
+	@override String conteste({required Object le, required Object montant}) => 'The family has been disputing this payment with its bank since ${le} (${montant}).';
+	@override String contestePerdu({required Object le, required Object montant}) => 'Dispute lost on ${le}: the bank took back ${montant}. No balance was changed.';
+	@override String contesteGagne({required Object le}) => 'Dispute won on ${le}.';
+	@override String enquete({required Object le, required Object montant}) => 'The bank has been asking about this payment since ${le} (${montant}).';
+	@override String enqueteClose({required Object le}) => 'The bank\'s question was closed on ${le}.';
+	@override String doublePossible({required Object montant}) => 'Refunded in full, and ${montant} was entered for this family without this payment\'s reference. Make sure it is not the same money, then close it.';
+	@override String double({required Object montant}) => '${montant} was added to the balance and also refunded. Correct the balance, then close it.';
+	@override String get compter => 'Add to the balance';
+	@override String compterAide({required Object reste}) => 'Add what is left of this payment to the balance: ${reste}.';
+	@override String get reste => 'Left of this payment';
+	@override String get referencePaiement => 'Payment reference';
+	@override String get montantAide => 'Filled in with what is left of this payment.';
+	@override String get clore => 'Close with a reason';
+	@override String get cloreAide => 'The month becomes due again. Nothing is refunded or added to the balance.';
+	@override String get cloreAideDouble => 'Say how it was settled. Nothing is refunded or added to the balance.';
+	@override String get cloreFait => 'This payment is closed.';
+	@override String get demandePhrase => 'A payment is being checked: the family has not been reminded.';
+	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$refus$en refus = _Traductions$admin$ficheEleve$paiement$aVerifier$refus$en._(_root);
 }
 
 // Path: admin.comptes.retrait.raison
@@ -38701,6 +38774,23 @@ class _Traductions$admin$candidatures$detail$talents$niveaux$en extends Traducti
 	@override String get debutant => 'Beginner';
 	@override String get experience => 'Has experience';
 	@override String get metier => 'Does it as a profession';
+}
+
+// Path: admin.ficheEleve.paiement.aVerifier.refus
+class _Traductions$admin$ficheEleve$paiement$aVerifier$refus$en extends Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr {
+	_Traductions$admin$ficheEleve$paiement$aVerifier$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get droits => 'Only the management can close this payment.';
+	@override String get motif => 'Write a reason, 5 to 500 characters long.';
+	@override String get introuvable => 'This payment no longer needs checking.';
+	@override String get autreFamille => 'This reference belongs to another family.';
+	@override String get dejaVerifie => 'This payment has already been checked.';
+	@override String get autreDevise => 'This payment came in another currency: refund it, then close it with a reason.';
+	@override String plusQueReste({required Object reste}) => '${reste} is left of this payment.';
+	@override String get plusQueResteInconnu => 'This is more than what is left of this payment. The management can see what is left in the student\'s file.';
 }
 
 // Path: admin.bibliotheque.import.simple.acces
