@@ -11390,7 +11390,7 @@
       "accesRetabliPaiement": "L'accès est rétabli\u00a0: le paiement est reçu.",
       "paiementRecu": "Le paiement est reçu. Le solde est à jour.",
       "paiementAVerifier": "Votre paiement est à vérifier. Ne payez pas une seconde fois\u00a0: la direction s'en occupe.",
-      "paiementVerifie": "La vérification de votre paiement est terminée. {situation}",
+      "paiementVerifie": "Paiement vérifié. {situation}",
       "accesSuspenduRemboursement": "Votre mois est remboursé\u00a0: l'accès est suspendu.",
       "accesSuspenduLitige": "Un accès est suspendu\u00a0: un paiement est contesté auprès de la banque.",
       "remboursementEffectue": "Un remboursement est fait. Le solde est à jour.",

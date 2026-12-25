@@ -11393,7 +11393,7 @@
       "accesRetabliPaiement": "Access is restored: the payment has been received.",
       "paiementRecu": "The payment has been received. The balance is up to date.",
       "paiementAVerifier": "Please don't pay again: we are checking the payment you made.",
-      "paiementVerifie": "We have finished checking your payment. {situation}",
+      "paiementVerifie": "Payment checked. {situation}",
       "accesSuspenduRemboursement": "Your month was refunded: access is suspended.",
       "accesSuspenduLitige": "Access is suspended: a payment is disputed with the bank.",
       "remboursementEffectue": "A refund has been made. The balance is up to date.",

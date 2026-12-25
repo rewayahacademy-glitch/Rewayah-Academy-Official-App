@@ -86,7 +86,7 @@
       "accesRetabliPaiement": "أُعيد الوصول: تم استلام الدفعة.",
       "paiementRecu": "وصلت الدفعة. الرصيد محدَّث.",
       "paiementAVerifier": "لا تدفع مرة ثانية: وصلنا مبلغ من دفعتك، والإدارة تتحقق منه.",
-      "paiementVerifie": "انتهينا من التحقق من دفعتك. \u2068{situation}\u2069",
+      "paiementVerifie": "انتهى التحقق من دفعتك. \u2068{situation}\u2069",
       "accesSuspenduRemboursement": "أُعيد إليك مبلغ الشهر، فتوقف الدخول إلى الحصص.",
       "accesSuspenduLitige": "عُلِّق دخول: دفعة معترَض عليها لدى البنك.",
       "remboursementEffectue": "تمّ الاسترداد. الرصيد محدَّث.",

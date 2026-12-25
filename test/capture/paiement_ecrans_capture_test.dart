@@ -237,6 +237,7 @@ Future<void> _direction(
   required Size taille,
   String? geste,
   Key? touche,
+  Key? montrer,
   List<(Key, String)> saisies = const <(Key, String)>[],
   bool envoyer = false,
   PortTarifsParticuliers tarifs = const _Tarifs(),
@@ -280,7 +281,8 @@ Future<void> _direction(
     await stabiliser(tester);
   } else {
     await Scrollable.ensureVisible(
-      tester.element(find.byKey(SectionPaiementFiche.cle)),
+      tester.element(find.byKey(montrer ?? SectionPaiementFiche.cle)),
+      alignment: montrer == null ? 0 : 0.5,
     );
     await stabiliser(tester);
   }
@@ -1009,6 +1011,11 @@ void main() {
             ]),
           );
           await stabiliser(tester);
+          await Scrollable.ensureVisible(
+            tester.element(find.byKey(PaiementsBloc.cleEleve('e3'))),
+            alignment: 0.5,
+          );
+          await stabiliser(tester);
           await capturer(tester, '9_direction_liste_${l}_$nom');
           expect(tester.takeException(), isNull);
         });
@@ -1285,6 +1292,18 @@ void main() {
             );
           });
         }
+
+        testWidgets('8 a verifier, direction clos, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _direction(
+            tester,
+            _aVerifier,
+            '8_direction_clos_${l}_$nom',
+            taille: taille,
+            montrer: PaiementsAVerifierFiche.clePhrase('c3'),
+          );
+        });
 
         testWidgets('7 famille sans rien a payer, $nom', (
           WidgetTester tester,

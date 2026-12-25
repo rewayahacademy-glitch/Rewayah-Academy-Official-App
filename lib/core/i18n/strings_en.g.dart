@@ -10353,7 +10353,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get accesRetabliPaiement => 'Access is restored: the payment has been received.';
 	@override String get paiementRecu => 'The payment has been received. The balance is up to date.';
 	@override String get paiementAVerifier => 'Please don\'t pay again: we are checking the payment you made.';
-	@override String paiementVerifie({required Object situation}) => 'We have finished checking your payment. ${situation}';
+	@override String paiementVerifie({required Object situation}) => 'Payment checked. ${situation}';
 	@override String get accesSuspenduRemboursement => 'Your month was refunded: access is suspended.';
 	@override String get accesSuspenduLitige => 'Access is suspended: a payment is disputed with the bank.';
 	@override String get remboursementEffectue => 'A refund has been made. The balance is up to date.';

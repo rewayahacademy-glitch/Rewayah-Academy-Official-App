@@ -21519,8 +21519,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s'en occupe.'
 	String get paiementAVerifier => 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s\'en occupe.';
 
-	/// fr: 'La vérification de votre paiement est terminée. {situation}'
-	String paiementVerifie({required Object situation}) => 'La vérification de votre paiement est terminée. ${situation}';
+	/// fr: 'Paiement vérifié. {situation}'
+	String paiementVerifie({required Object situation}) => 'Paiement vérifié. ${situation}';
 
 	/// fr: 'Votre mois est remboursé : l'accès est suspendu.'
 	String get accesSuspenduRemboursement => 'Votre mois est remboursé : l\'accès est suspendu.';
