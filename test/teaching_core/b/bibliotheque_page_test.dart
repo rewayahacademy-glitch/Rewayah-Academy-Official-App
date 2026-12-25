@@ -959,45 +959,6 @@ void main() {
     });
   });
 
-  group('Continuer et Pour ce groupe', () {
-    testWidgets('la reprise ouvre la liste, avant les autres sections', (
-      WidgetTester tester,
-    ) async {
-      fenetreHaute(tester);
-      final LibraryResource r = ressource(id: 'r1', titre: 'Alphabet arabe');
-
-      await tester.pumpWidget(
-        hoteB(
-          surface(groupeId: 'g1'),
-          surcharges: surchargesCatalogue(
-            ressources: <LibraryResource>[
-              r,
-              ressource(id: 'r2'),
-            ],
-            assignations: <String, List<String>>{
-              'g1': <String>['r2'],
-            },
-            reprise: ReprisLecture(
-              ressource: r,
-              position: const ContentPosition.page(resourceId: 'r1', page: 12),
-              vueLeUtc: DateTime.utc(2026, 9, 19),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final double yContinuer = tester
-          .getTopLeft(find.text(t.tc.bibliotheque.sections.continuer))
-          .dy;
-      final double yGroupe = tester
-          .getTopLeft(find.text(t.tc.bibliotheque.sections.pourCeGroupe))
-          .dy;
-
-      expect(yContinuer, lessThan(yGroupe));
-    });
-  });
-
   // « Rien de gros ne reste colle au-dessus du contenu. Le titre, les filtres et
   // les explications defilent avec la page » (directeur, 01/11/2026).
   group('Bibliotheque : le titre defile avec les livres', () {

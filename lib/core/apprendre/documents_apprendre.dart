@@ -23,7 +23,6 @@
 ///   jamais deux Corans).
 library;
 
-import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
@@ -33,15 +32,19 @@ import '../tc_bibliotheque/capacite_lecture_coran.dart';
 import '../tc_bibliotheque/couverture_ressource.dart';
 import '../tc_bibliotheque/donnees_catalogue.dart';
 import '../tc_bibliotheque/library_resource.dart';
+import '../tc_bibliotheque/ma_lecture.dart' show ressourceCoran;
 import '../tc_bibliotheque/ouvrir_ressource.dart' show lisibleParLien;
-import '../tc_bibliotheque/port_catalogue.dart'
-    show EchecCatalogue, ReprisLecture;
+import '../tc_bibliotheque/port_catalogue.dart' show EchecCatalogue;
 import '../tc_telechargement/port_etat_offline.dart'
     show EtatOffline, PortEtatOffline;
 import 'document_planche.dart';
 
 /// L'identifiant de la carte du Coran.
 const String idDocumentCoran = 'coran';
+
+/// Le document du catalogue que montre [d] : la carte du Coran a le sien.
+String ressourceDuDocument(DocumentPlanche d) =>
+    d.id == idDocumentCoran ? ressourceCoran : d.id;
 
 /// Le parametre de l'adresse qui porte la classe d'ou l'eleve vient
 /// (`/eleve/apprendre?groupe=<id>`), le meme que celui de l'ancienne liste
@@ -222,38 +225,6 @@ final FutureProvider<List<RayonBibliotheque>> rayonsApprendreProvider =
           ),
       retry: (int _, Object _) => null,
     );
-
-/// « Continuer » : le dernier document ouvert, avec son etat hors ligne.
-@immutable
-class RepriseApprendre {
-  /// Cree la reprise.
-  const RepriseApprendre({required this.reprise, required this.etat});
-
-  /// La ressource a reprendre et sa position.
-  final ReprisLecture reprise;
-
-  /// Son etat hors ligne.
-  final EtatOffline etat;
-}
-
-/// La reprise, ou `null` : rien a reprendre, ou une lecture qui echoue (la
-/// reprise est un confort, jamais une condition : la Bibliotheque s'affiche
-/// sans elle).
-final FutureProvider<RepriseApprendre?> repriseApprendreProvider =
-    FutureProvider<RepriseApprendre?>((Ref ref) async {
-      try {
-        final ReprisLecture? reprise = await ref
-            .watch(portCatalogueProvider)
-            .derniereLecture();
-        if (reprise == null) return null;
-        final EtatOffline etat = await ref
-            .watch(portEtatOfflineProvider)
-            .etatDe(reprise.ressource.id);
-        return RepriseApprendre(reprise: reprise, etat: etat);
-      } on Object {
-        return null;
-      }
-    }, retry: (int _, Object _) => null);
 
 /// L'etat hors ligne des documents du catalogue : un mot par document que la
 /// personne a garde sur l'appareil. Une lecture qui echoue ne rend rien.

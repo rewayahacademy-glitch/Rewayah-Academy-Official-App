@@ -3990,18 +3990,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final PageRetenue? retenue = _retenueDe(support.id);
     if (retenue == null) return null;
     if (support is SupportLivreClasse && !support.memesPages(retenue.version)) {
-      final int? page = support.livre.dessine
-          ? support.borner(retenue.page)
-          : ref
-                .watch(
-                  pageRetenueLivreProvider((
-                    livre: support.livre,
-                    version: retenue.version,
-                    page: retenue.page,
-                    reglage: support.reglage,
-                  )),
-                )
-                .value;
+      final int? page =
+          support.pageRetenue(retenue.version, retenue.page) ??
+          ref
+              .watch(
+                pageRetenueLivreProvider((
+                  livre: support.livre,
+                  version: retenue.version,
+                  page: retenue.page,
+                  reglage: support.reglage,
+                )),
+              )
+              .value;
       return (page: page ?? support.borner(1), connue: page != null);
     }
     return retenue.page > support.pages

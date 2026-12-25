@@ -35,6 +35,7 @@ import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart'
     show livreLuProvider;
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
@@ -849,6 +850,45 @@ void main() {
       expect(await priere.versionRetenue(9, _lire), priere.version);
       expect(priere.memesPages(priere.version), isTrue);
     });
+
+    // Les livres dessines dont le plan a change : la Classe rouvre la page ou
+    // elle s'etait arretee, a son nouveau numero.
+    for (final MapEntry<
+          PartieLivre,
+          ({Set<String> empreintes, List<int> pages})
+        >
+        e
+        in pagesDAvant.entries) {
+      testWidgets(
+        '${e.key.name} : la Classe rouvre la meme page, a son nouveau '
+        'numero',
+        (WidgetTester tester) async {
+          final LivreClasse livre = LivreClasse.values.singleWhere(
+            (LivreClasse l) => l.parties.contains(e.key),
+          );
+          final int page = e.value.pages.length ~/ 2;
+          final int attendue = e.value.pages[page - 1];
+          final String avant =
+              'enfants-h-${e.value.empreintes.first.substring(0, 4)}';
+          final _Reprise reprise = _Reprise(<String, PageRetenue>{
+            livre.ressourceId: (page: page, version: avant),
+          });
+          final FauxMoteurSalle moteur = await _monter(
+            tester,
+            role: 'teacher',
+            taille: _ordinateur,
+            reprise: reprise,
+          );
+          expect(
+            find.text(t.salle.etagere.reprise(page: attendue)),
+            findsWidgets,
+          );
+          await _toucher(tester, _reprendre(livre));
+          expect(moteur.contenusPresentesDemandes.last.page, attendue);
+          expect(reprise.ecrites.last.page, attendue);
+        },
+      );
+    }
 
     test('une page retenue dans l ancien plan se rouvre a la lecon qui '
         'enseigne la meme chose ; une page d aujourd hui ne bouge pas', () async {

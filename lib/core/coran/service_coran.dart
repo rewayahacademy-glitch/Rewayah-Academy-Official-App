@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Comme partout ailleurs : le type d'une famille de providers n'est pas exporte
 // par l'entree principale de Riverpod 3, il vit dans `misc.dart`.
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../fraicheur/lectures_vivantes.dart' show lectureFixe;
 import '../livres/chargeur_livres.dart' show EchecLivre, MotifEchecLivre;
@@ -223,16 +222,10 @@ class PositionLecture {
   );
 }
 
-/// La lecture du corpus coranique et de la position personnelle.
-///
-/// Le corpus (sourates, pages, versets, juz) vient du moteur des livres, jamais
-/// de la base ; seules l'edition et la position de lecture, donnees de la
-/// personne, y restent.
+/// La lecture du corpus coranique : sourates, pages, versets, juz. Il vient du
+/// moteur des livres, jamais de la base. La place de chacun est a part
+/// (`carnet_lecture.dart`).
 abstract interface class ServiceCoran {
-  /// L'identifiant de l'edition de reference en base, ou `null` si elle est
-  /// absente. Sert a la position de lecture (sa cle), et a rien d'autre.
-  Future<String?> editionCourante();
-
   /// Les 114 sourates.
   ///
   /// Rend `null` quand la lecture echoue -- ce qui n'est pas une liste vide :
@@ -266,15 +259,6 @@ abstract interface class ServiceCoran {
   /// parce qu'une lecture a echoue serait pire que ne rien presenter.
   Future<int?> pageDe(int sourate, int verset);
 
-  /// La position de lecture de l'eleve, ou `null` s'il n'en a aucune.
-  Future<PositionLecture?> position(String profilId);
-
-  /// Enregistre la position de lecture de l'eleve.
-  ///
-  /// Rend `false` quand l'ecriture a echoue, et l'ecran n'en fait rien de
-  /// visible : perdre un marque-page n'interrompt pas une lecture.
-  Future<bool> enregistrerPosition(String profilId, PositionLecture position);
-
   /// Le verset ou commence un juz, ou `null` si le juz n'existe pas.
   ///
   /// Ajoute a la demande d'Agent C : les trente debuts de juz de Tanzil (les
@@ -284,45 +268,16 @@ abstract interface class ServiceCoran {
 
 /// L'implementation reelle : le texte du Coran du moteur des livres
 /// ([CorpusTanzil] : fichiers statiques versionnes, gardes sur l'appareil, zero
-/// requete en base pour lire une page), la position de lecture en base
-/// (`student_reading_position`, une donnee de la personne).
+/// requete en base pour lire une page).
 ///
 /// Avant ce lot, chaque page faisait deux lectures PostgREST (`verset`,
 /// `page_mushaf`), et la salle en lisait autant pour les pages voisines. Les
 /// tables restent en base, intactes ; l'application ne les lit plus.
 class ServiceCoranLivres implements ServiceCoran {
-  /// Cree le service. [client] n'est demande qu'a la premiere lecture ou
-  /// ecriture de la position : lire le Coran ne touche jamais la base.
-  ServiceCoranLivres({required this._corpus, required this._client});
+  /// Cree le service.
+  const ServiceCoranLivres({required this._corpus});
 
   final CorpusTanzil _corpus;
-  final SupabaseClient Function() _client;
-
-  /// L'edition, resolue une seule fois par session.
-  ///
-  /// La table n'a qu'une ligne et ne change jamais en cours d'usage : la
-  /// relire a chaque enregistrement de position ajouterait un aller-retour.
-  String? _editionEnCache;
-
-  @override
-  Future<String?> editionCourante() async {
-    if (_editionEnCache != null) {
-      return _editionEnCache;
-    }
-    try {
-      final Map<String, dynamic>? ligne = await _client()
-          .from('mushaf')
-          .select('id')
-          .eq('code', codeMushafReference)
-          .isFilter('deleted_at', null)
-          .maybeSingle();
-      _editionEnCache = ligne?['id'] as String?;
-      return _editionEnCache;
-    } catch (erreur) {
-      journalDev('edition du mushaf indisponible : $erreur');
-      return null;
-    }
-  }
 
   @override
   Future<List<Sourate>?> sourates() async {
@@ -364,57 +319,6 @@ class ServiceCoranLivres implements ServiceCoran {
   }
 
   @override
-  Future<PositionLecture?> position(String profilId) async {
-    final String? edition = await editionCourante();
-    if (edition == null) {
-      return null;
-    }
-    try {
-      final Map<String, dynamic>? ligne = await _client()
-          .from('student_reading_position')
-          .select()
-          .eq('student_profile_id', profilId)
-          .eq('mushaf_id', edition)
-          .maybeSingle();
-      return ligne == null ? null : PositionLecture.depuisJson(ligne);
-    } catch (erreur) {
-      journalDev('position de lecture indisponible : $erreur');
-      return null;
-    }
-  }
-
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async {
-    final String? edition = await editionCourante();
-    if (edition == null) {
-      return false;
-    }
-    try {
-      await _client().from('student_reading_position').upsert(<String, dynamic>{
-        'student_profile_id': profilId,
-        'mushaf_id': edition,
-        'page_mushaf': position.page,
-        'sourate': position.sourate,
-        'verset': position.verset,
-        'zoom_level': position.zoom.clamp(
-          PositionLecture.zoomMin,
-          PositionLecture.zoomMax,
-        ),
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }, onConflict: 'student_profile_id,mushaf_id');
-      return true;
-    } catch (erreur) {
-      // Perdre un marque-page n'interrompt pas une lecture : l'echec se tait a
-      // l'ecran et se dit seulement au journal de developpement.
-      journalDev('position de lecture non enregistree : $erreur');
-      return false;
-    }
-  }
-
-  @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async {
     try {
       final List<({int sourate, int verset})> debuts =
@@ -434,10 +338,7 @@ final Provider<CorpusTanzil> corpusTanzilProvider = Provider<CorpusTanzil>(
 
 /// Le service de lecture employe par l'application.
 final Provider<ServiceCoran> serviceCoranProvider = Provider<ServiceCoran>(
-  (Ref ref) => ServiceCoranLivres(
-    corpus: ref.watch(corpusTanzilProvider),
-    client: () => Supabase.instance.client,
-  ),
+  (Ref ref) => ServiceCoranLivres(corpus: ref.watch(corpusTanzilProvider)),
 );
 
 /// Les 114 sourates, chargees une fois.

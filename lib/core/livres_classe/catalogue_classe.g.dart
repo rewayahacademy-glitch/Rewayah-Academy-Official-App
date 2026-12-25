@@ -410,6 +410,14 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   ),
 };
 
+/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
+/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
+/// ses fichiers d'avant, comme une place la retient
+/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
+/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
+const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};
+
 /// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
 /// partie et le rang de son ancienne lecon dans la table, puis ceux de la
 /// nouvelle. On ouvre la premiere page de la nouvelle : le meme sujet, jamais
