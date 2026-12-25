@@ -123,6 +123,11 @@ langues : poular, malinké, français, anglais, portugais et d'autres ; classes 
   un verset traduit ou le nom d'Allah (relevé du 24/12 sur les textes, refait le 25/12) : 3, 8, 12, 19, 20, 23, 25, 30, 31, 32, 33, 67, 84, 86, 88, 92, 93, 94, 96, 97, 98, 100, 107 ; aucune n'est programmée.
   Le pilote, 25/12, 9 h 05 : « la voix se tait à cet endroit, le texte reste assez longtemps pour être lu à voix basse » ; la traduction affichée est exacte et porte sa référence ; la 67 d'abord, à lui montrer avant de toucher aux
   autres ; « le plan ne promet que ce qui peut sortir » : les 19 qui avaient une date n'en ont plus (`SILENCE`, dans `page-videos/listes.py`). On n'ôte un nom de `SILENCE` qu'une fois la vidéo corrigée et vue par lui.
+  **Comment faire** : 1. `python3 traductions.py c54_17` lit la traduction publiée dans deux éditions (Muhammad Hamidullah ; Saheeh International pour l'anglais) et refuse de l'écrire si elles diffèrent ; un extrait (`--fr`, `--en`) doit
+  s'y trouver mot pour mot ; puis `python3 sources.py`. 2. Dans le texte de la vidéo, la phrase devient `{"id": "l10", "qui": "b", "muet": "c54_17", "texte": <fr de la banque>, "en": <en de la banque>}`, sous une image `citation` de la même
+  source, titre « Le Coran · à lire en silence ». 3. `rendre` calcule le temps de lecture (0,42 s par mot), met l'ancienne voix à l'abri, ferme les bouches, et mesure sur le film fini que le silence est vrai (`muet.py`, `controle.py`).
+  `verifier.py` refuse une voix qui dit le nom d'Allah, et une traduction qui n'est pas celle de la banque. **Ne jamais raccourcir une traduction sans le dire** : la 67 montrait le verset sans « En effet, ».
+  Le modèle à suivre est la 67 (25/12), pas « J'arrête » : là, la bouche bouge encore pendant le silence.
 - **« Paix et salut sur lui » est permis** (le directeur, 25/12/2026) : « Oui une voix de synthèse peut le dire tant que c'est bien prononcé. » Donc, avant de rendre : `bash usine.sh formule v15 …`, qui mesure chaque
   réplique où la voix le dit (un silence de plus de 0,3 s au milieu, un son de trop, un mot mal lu). Les 27 répliques des 26 vidéos sont vérifiées ; seule la 15 avait un trou de 0,7 s (« paix… et salut sur lui »), corrigée le 25/12.
   **Un silence de trop ne demande pas une nouvelle prise** : couper le milieu du silence dans la réplique (fondu de 10 ms), l'enregistrer sous un nom libre (`lN.p90.wav`), le nommer dans `choix.json`, puis `studio_voix.py`, `caler2.py` et `rendre`. Les autres répliques ne bougent pas.
@@ -164,7 +169,7 @@ elle redevient monotone. Voix approuvées, déjà réglées par défaut : Khadij
     { "id": "l2", "qui": "k", "texte": "Rien ? Mais il faut le corriger !", "en": "Nothing? But he needs correcting!", "s": "surpris" } ] }
 ```
 
-- `qui` : `b` Sayyid Bilal, `k` Sayyida Khadija. `en` : l'anglais écrit de zéro, naturel, pas mot à mot. `apres` : un silence (secondes).
+- `qui` : `b` Sayyid Bilal, `k` Sayyida Khadija. `en` : l'anglais écrit de zéro, naturel, pas mot à mot. `apres` : un silence (secondes). `muet` : la voix se tait, la traduction de la banque se lit (section 4).
 - `s`, `e` : visage de celui qui parle, de celui qui écoute : `"surpris trois:rire"` (au début, puis sur le mot « trois »). Visages :
   `tendre` (défaut), `sourire`, `invite` (il pose la question), `surpris`, `amuse`, `rire`, `touche`, `gene`, `reflexion`, `grave`,
   `enthousiaste`, `interroge`. Pas `complice` en gros plan (un œil fermé trop longtemps).

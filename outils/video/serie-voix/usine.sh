@@ -7,6 +7,7 @@
 #   bash usine.sh entendre v12 v13     réécoute les vidéos finies et compare avec le texte
 #   bash usine.sh prononciation v12 …  les sons mal dits que `entendre` laisse passer (« pluss un bruit ») ; --prises v12:l6 : prise par prise
 #   bash usine.sh formule v12 …        « paix et salut sur lui » : bien prononcé, ou à refaire (condition du directeur, 25/12/2026) ; --prises v12:l6 aussi
+#   python3 traductions.py c54_17      la traduction publiée d'un verset, lue dans deux éditions ; puis python3 sources.py, et "muet": "c54_17" dans la phrase
 #   bash usine.sh page dossier         la page « Vos vidéos, à valider » et ses aperçus légers, pour toutes les vidéos rendues
 #   bash usine.sh file taches.txt      exécute chaque ligne du fichier, dans l'ordre ; on peut en ajouter pendant ce temps ;
 #                                      s'arrête à la ligne « fin »
@@ -32,6 +33,7 @@ mesurer)
 rendre)
   cd "$STUDIO"; mkdir -p out; npx tsc --noEmit -p . || exit 1   # les types sont ceux de notre moteur : un réglage qu'il ne connaît pas s'arrête ici
   for v in "$@"; do t0=$SECONDS
+    grep -q '"muet"' "$T/$v.json" && "$PY" "$ICI/muet.py" "$v"   # la voix se tait à ces phrases : aucun son ne doit y rester
     "$PY" "$ICI/complet.py" "$v" || { echo "RENDU_RATE $v"; continue; }
     case "$v" in v06d|v11) id="$(echo "$v" | tr a-z A-Z)" ;; *) id="S-$v" ;; esac
     node src/serie-animee/outils/courte.mjs "$id" "out/$v-fini.mp4" "${FILS:-4}" | grep "À REVOIR"   # l'image, le son, le volume : tout est fait
