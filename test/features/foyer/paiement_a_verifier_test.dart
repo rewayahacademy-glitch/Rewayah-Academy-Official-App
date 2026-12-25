@@ -219,7 +219,8 @@ void main() {
       await _ouvrir(tester, _serveur(), Routes.tuteurFoyer);
       expect(find.byKey(BandeauAVerifier.cle(_mariam)), findsOneWidget);
       expect(find.byKey(BandeauAVerifier.cle(_ibrahim)), findsNothing);
-      expect(texte(t.adulte.recharge.aVerifier.pastille), findsWidgets);
+      // La pastille de Mariam, puis la synthese du mois.
+      expect(texte(t.adulte.recharge.aVerifier.pastille), findsNWidgets(2));
     });
 
     testWidgets('le foyer, base d aujourd hui : rien de nouveau', (
