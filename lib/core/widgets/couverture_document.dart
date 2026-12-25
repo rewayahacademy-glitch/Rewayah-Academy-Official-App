@@ -118,9 +118,9 @@ class CouvertureDocument extends StatelessWidget {
               if (!petite && livre == null)
                 ImageDuSite(cadreDocument(SorteDocument.de(type))),
               if (livre == null)
-                Positioned(
-                  left: 0,
-                  right: 0,
+                PositionedDirectional(
+                  start: 0,
+                  end: 0,
                   top: 0,
                   height: petite ? hauteur : hauteur * _hauteurDuSigne * 2,
                   child: Center(
@@ -134,9 +134,9 @@ class CouvertureDocument extends StatelessWidget {
                   ),
                 ),
               if (!petite && titre.trim().isNotEmpty)
-                Positioned(
-                  left: largeur * 0.15,
-                  right: largeur * 0.15,
+                PositionedDirectional(
+                  start: largeur * 0.15,
+                  end: largeur * 0.15,
                   top: hauteur * (livre == null ? 0.395 : 0.2),
                   bottom: hauteur * (livre == null ? 0.225 : 0.2),
                   child: _Mots(
