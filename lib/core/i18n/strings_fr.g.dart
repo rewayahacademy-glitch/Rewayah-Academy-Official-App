@@ -15249,9 +15249,6 @@ class Traductions$dossiers$decision$fr {
 
 	/// fr: 'Ce dossier a été traité par un autre membre de l'équipe.'
 	String get conflit => 'Ce dossier a été traité par un autre membre de l\'équipe.';
-
-	/// fr: '{prenom} {nom}'
-	String nomComplet({required Object prenom, required Object nom}) => '${prenom} ${nom}';
 }
 
 // Path: dossiers.accesKyc

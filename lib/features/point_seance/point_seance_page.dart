@@ -25,6 +25,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, heureChezMoi;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -635,7 +636,7 @@ class _LigneEleve extends StatelessWidget {
         TexteSansCoupure(eleve.prenom, style: textes.titleMedium),
         if (eleve.etape != null)
           Text(
-            eleve.etape!,
+            texteProgramme(eleve.etape!),
             style: palette.inkMuted.applyTo(textes.bodyMedium!),
           ),
       ],

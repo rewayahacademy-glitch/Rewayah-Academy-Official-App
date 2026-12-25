@@ -639,6 +639,20 @@ void main() {
     });
   });
 
+  // Le nom arabe de l'academie, tel que la direction l'ecrit partout.
+  test('l academie se nomme « أكاديمية الرواية », jamais autrement', () {
+    final String textes = File('assets/i18n/ar.i18n.json').readAsStringSync();
+    expect(textes, contains('أكاديمية الرواية'));
+    for (final String faux in <String>[
+      'أكاديمية رواية',
+      'أكاديمية رِواية',
+      'أكاديمية روايا',
+      'أكاديمية الروايا',
+    ]) {
+      expect(textes, isNot(contains(faux)), reason: faux);
+    }
+  });
+
   test('AR-COMPLET-1 : aucune cle francaise sans traduction arabe', () {
     Map<String, String> tout(String langue) => _aplatir(
       jsonDecode(File('assets/i18n/$langue.i18n.json').readAsStringSync())

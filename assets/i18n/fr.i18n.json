@@ -4920,8 +4920,7 @@
     "decision": {
       "verifierResultat": "Vérifier le résultat",
       "dejaTraite": "Ce dossier a déjà été traité.",
-      "conflit": "Ce dossier a été traité par un autre membre de l'équipe.",
-      "nomComplet": "{prenom} {nom}"
+      "conflit": "Ce dossier a été traité par un autre membre de l'équipe."
     },
     "inscritDepuis(param=jours)": {
       "one": "Inscrit depuis {jours} jour",
