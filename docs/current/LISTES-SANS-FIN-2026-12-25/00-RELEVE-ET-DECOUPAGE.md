@@ -20,7 +20,7 @@ fonction qui rend un seul objet n'est pas concernée.
 
 Mesuré sur des écrans d'essai, téléphone de 390 points de large, 457 cours :
 
-| Page | Aujourd'hui | Par mois (proposé, images montrées au directeur) |
+| Page | Avant | Par mois (validé par le directeur, 25/12) |
 | :--- | :--- | :--- |
 | Famille, à l'ouverture | 9,8 hauteurs d'écran, 20,2 en ouvrant tout | 1,9, quel que soit le nombre de cours |
 | Élève | 32,9 | 1,5 |
@@ -28,9 +28,6 @@ Mesuré sur des écrans d'essai, téléphone de 390 points de large, 457 cours :
 
 Le nombre de cours affiché devient faux : la famille lit 67 cours pour un enfant qui en a 153, parce que l'écran compte
 les lignes reçues.
-
-Le temps de lecture, sur une école d'essai de 20 classes et 3 127 cours : 4,5 s pour les 200 derniers cours d'une famille
-et 2,8 s pour les présences. La cause est au point 2 du découpage.
 
 ## Relevé
 
@@ -64,28 +61,48 @@ Déjà bien faites, à prendre pour modèle : `nos_enseignants_page`, `admin_cla
 
 ## Découpage
 
-Une demande par point, en brouillon, dans cet ordre (accord du pilote, 25/12) : 1, 2, 7, 3, 4, 5, 6, 8, 9, 10.
+Un commit par point, dans cet ordre (pilote, 25/12) : 1, 2, 11, 12, 7, 3, 4, 5, 6 dans une demande ; 8, 9, 10 dans une
+seconde.
 
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
-| 1 | La règle vaut pour tous les rôles ; l'essai qui refuse une nouvelle coupe muette | Demande ouverte |
-| 2 | La lecture d'un mois, le total et le premier cours par enfant, côté serveur. Aucun effet à l'écran | À faire |
+| 1 | La règle vaut pour tous les rôles ; l'essai qui refuse une nouvelle coupe muette | Relue par le pilote le 25/12 |
+| 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur ; les vues lentes corrigées. Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer |
 | 3 | Observations de la famille | À faire |
 | 4 | Annonces de la classe, puis messages de l'académie | À faire |
 | 5 | « À terminer » de l'enseignant | À faire |
 | 6 | Courriels de la direction | À faire |
-| 7 | Qualité : les plus récentes d'abord, et plus de faux « rapport manquant » | À faire, en troisième |
+| 7 | Qualité : les plus récentes d'abord, et plus de faux « rapport manquant » | À faire après 11 et 12 ; ce qui en dépend est dit au pilote |
 | 8 | Rapports et échanges du contrôleur | À faire |
 | 9 | Mouvements et paiements de la famille | À faire |
 | 10 | Séances à reprogrammer, suppressions, « À valider », évaluations, avis | À faire |
-| 11 | Le mois chez la famille | Attend le oui du directeur |
-| 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Attend le oui du directeur |
+| 11 | Le mois chez la famille | Validé par le directeur le 25/12, à faire après le point 2 |
+| 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Validé par le directeur le 25/12, à faire après le point 2 |
 
-**Point 2, la cause du temps de lecture.** La vue qui rend les cours vérifie le droit de lire sur chaque couple
-cours-élève de toute l'école, puis garde ceux de la famille. Le temps suit donc la taille de l'école, pas celle de la
-famille. Filtrée par élève et par dates, la même vue répond en quelques dizaines de millisecondes.
+## Point 2 : les temps de lecture
+
+La vue qui rend les cours demandait le rôle, le foyer et le droit du contrôleur sur chaque couple cours-élève de toute
+l'académie, puis gardait ceux de la personne. Elle les demande maintenant une fois par lecture. Personne ne lit une ligne
+de plus ou de moins : 64 comptes et 18 485 lignes comparés avant et après, sur des cas difficiles (élève parti, classe
+fermée, remplaçant, rôles masqués, compte suspendu, direction sans seconde étape), aucune différence.
+
+Académie d'essai d'un an : 20 classes, 3 127 cours, 12 508 présences attendues.
+
+| Lecture | Avant | Après |
+| :--- | :--- | :--- |
+| Accueil d'une famille (30 jours) | 256 ms | 5 ms |
+| Accueil d'un enseignant (30 jours) | 238 ms | 4 ms |
+| Historique d'une famille : les cours, puis les classes | 3 164 ms, puis 3 205 ms | 8 ms, puis 7 ms |
+| Historique d'une famille : les présences | 1 207 ms | 601 ms, et cette lecture disparaît aux points 11 et 12 |
+| Un mois d'un enfant, présences et points compris | n'existait pas | 40 à 50 ms, au premier mois comme au dernier |
+| Le nombre de cours de chaque enfant | compté sur les lignes reçues | 4 ms |
+
+Trois fonctions neuves lisent l'historique : `historique_du_mois` (un élève, un mois), `historique_par_eleve` (les nombres)
+et, en commun avec l'ancienne lecture, `private.historique_lignes`. Le scénario :
+`supabase/tests/scenarios_historique_du_mois.sql`.
 
 ## Pour la suite
 
-La leçon coloriée (cahier par élève, autre lot) s'ouvrira depuis le jour touché du calendrier. La lecture du mois garde
-une place pour le passage lu par l'élève (support, début, fin), sans changer de forme.
+La leçon coloriée (cahier par élève, autre lot) s'ouvrira depuis le jour touché du calendrier (`CoursDuMois.lecon`). Le
+passage lu par l'élève (support, début, fin) s'ajoute à la ligne d'un cours, dans `private.historique_lignes` : la lecture
+du mois et l'ancienne le rendent toutes les deux, sans changer de forme.

@@ -174,8 +174,8 @@ Les cartes coûtent deux lignes visibles à 1440 et une à 1366 : c'est le prix 
 1. **Tout ce qui s'accumule se lit page par page**, chez la famille et l'élève comme à la direction : 20 lignes, `PiedDeListe` (« 1-20 sur 156 ») ou « Voir plus » quand on remonte une conversation. La page suivante se demande au serveur ; on ne charge pas tout pour n'en montrer que 20.
 2. **Aucune coupe muette.** Une lecture qui s'arrête à 50, 100 ou 200 le dit et mène au reste. Une recherche ou une période s'applique à toute la liste, côté serveur, jamais aux seules lignes déjà reçues.
 3. **Un nombre affiché vient du serveur**, jamais des lignes reçues : au-delà d'une page, elles comptent faux.
-4. **Le serveur ne vérifie que ce qu'il rend.** Le temps de lecture dépend de la personne et de la page demandée, pas de la taille de l'école.
-5. **Ce qui revient à chaque cours** (l'historique des cours) est proposé en calendrier, un mois à la fois. Proposition du 25/12, en attente du oui du directeur.
+4. **Le serveur ne vérifie que ce qu'il rend.** Le temps de lecture dépend de la personne et de la page demandée, pas de la taille de l'académie. Un droit se demande une fois par lecture, dans `( SELECT … )`, jamais à chaque ligne.
+5. **Ce qui revient à chaque cours** (l'historique des cours) se lit en calendrier, un mois à la fois. **Validé par le directeur le 25/12/2026 à 14 h 16 UTC**, sur images : « Pour les maquettes, je valide. Le calendrier, c'est joli aussi. »
 
 **Ce qui n'est pas visé** : une liste qui ne peut pas grandir (les enfants d'une famille, les classes d'un enseignant, les vérifications d'un dossier), et les propositions d'un champ, où l'on tape plus de lettres.
 
