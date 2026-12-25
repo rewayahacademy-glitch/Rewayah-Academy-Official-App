@@ -50,7 +50,7 @@ Elles sont écrites dans les pages de cette branche, dans les cinq langues. Voic
 | Confidentialité, Ce que nous recueillons | (rien) | À l'inscription : les étapes passées, et le lien partagé par lequel vous êtes arrivé, s'il y en a un (voir le texte Cookies). |
 | Confidentialité, Pourquoi nous les utilisons | (rien) | Voir où l'inscription bloque, pour la simplifier. |
 | Confidentialité, Qui voit quoi | Une famille ne voit que ses propres informations. Les informations d'un enfant ne sont jamais publiques et ne sont jamais montrées aux autres familles. | Une famille n'a pas accès au dossier d'une autre famille. Les informations d'un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : les élèves y voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole. Un parent qui observe la séance de son enfant entend aussi les autres élèves qui parlent. |
-| Confidentialité, Qui voit quoi | (rien) | Les familles et les élèves voient la fiche de chaque enseignant, sur la page « Nos enseignants » de l'application : prénom, initiale du nom, photo, bio, langues, pays de son fuseau horaire, parcours coranique, âges auxquels il enseigne et expérience avec les débutants. La fiche d'un candidat y paraît dès qu'il a ajouté sa photo. |
+| Confidentialité, Qui voit quoi | (rien) | Les familles et les élèves voient la fiche de chaque enseignant, sur la page « Nos enseignants » de l'application : prénom, initiale du nom, photo, homme ou femme, bio, langues, pays de son fuseau horaire, parcours coranique, âges auxquels il enseigne et expérience avec les débutants. La fiche d'un candidat y paraît dès qu'il a ajouté sa photo. |
 | Protection des enfants, Les informations de l'enfant | Les informations d'un enfant ne sont ni publiques ni visibles des autres familles. | Les informations d'un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : les autres élèves y voient son prénom et sa photo, et son image quand il récite ou quand il a la parole. |
 | Cookies, Ce que l'application garde | (rien) | Les réponses d'une inscription commencée, pour que vous puissiez la reprendre. |
 | Cookies, titre de la troisième partie | Ce que nous n'utilisons pas | Ce que nous comptons |
@@ -79,9 +79,9 @@ Aucune contradiction trouvée. Voici ce que l'un dit et que l'autre dit autremen
 
 ## 5. Le geste, dans l'ordre
 
-0. **Deux corrections de l'application sont en ligne d'abord.** Sans elles, deux phrases nouvelles seraient fausses.
+0. **Deux demandes de l'application sont en ligne d'abord.** Sans elles, deux phrases nouvelles seraient fausses.
    - La demande #1171 : un parent en visite ne voit plus que l'enseignant et son enfant. La page « Le Coran pour votre enfant » du site dit déjà aux parents que les informations des autres élèves ne leur sont « jamais montrées » : cela devient vrai aussi.
-   - « Mes demandes » ne montre plus que l'initiale du nom de l'enseignant. Aujourd'hui, cet écran montre le nom entier.
+   - La demande #1177 : une famille ne lit plus que l'initiale du nom d'un enseignant, dans « Mes demandes », dans les messages et dans les annonces de classe. Aujourd'hui, ces trois endroits montrent le nom entier.
 1. **Une seule demande** porte les cinq langues du site, les trois de l'application, un numéro par texte dans l'application, les essais, et le changement du réglage de la base. Le site et l'application partent déjà dans la même mise en ligne.
 2. On fusionne à une heure calme. L'inscription des enseignants reste ouverte pendant ce temps.
 3. **Dès que l'application en ligne montre le nouveau numéro, on change le réglage de la base, dans la minute.** Le 20/11, cela s'était fait dans la même minute.
@@ -108,7 +108,12 @@ Aucune contradiction trouvée. Voici ce que l'un dit et que l'autre dit autremen
 
 ## 7. Pour que cela n'arrive plus
 
-Un essai du site compare, à chaque demande, le numéro et la date des six textes du site et de l'application, et refuse s'ils diffèrent. Il compare aussi les mots français de Mentions légales, Confidentialité, Cookies et Protection des enfants, sauf les phrases nommées dans les parties 2 et 3. Il se pose le jour du geste : aujourd'hui, il serait rouge.
+L'essai est écrit : `textes-application/test_textes_juridiques.py`. À chaque demande, il compare le site et l'application, et refuse si l'un a bougé sans l'autre :
+
+- le numéro et la date des six textes, dans les cinq langues du site ;
+- les phrases des six textes en arabe et en anglais, et de quatre en français : Mentions légales, Confidentialité, Cookies, Protection des enfants. En français, Conditions et Annulation ont exprès d'autres phrases (partie 4).
+
+Il se range le jour du geste (annexe B). Aujourd'hui, il est rouge, et c'est normal. Essayé dans une petite copie où le geste est fait : il est vert, et il a vu les onze défauts posés exprès.
 
 ## Annexe A. Les six textes de l'application, prêts à poser
 
@@ -137,6 +142,24 @@ Relevé sur `main` à dcbf72ddd, le 25/12/2026.
 
 **Les numéros.** `lib/features/juridique/textes_juridiques.dart:100-123`, classe `VersionsJuridiques` : un numéro et une date pour quatre textes (2026-11-v2, 20/11), un autre pour les deux textes de vente (2026-12-v1, 24/12). Il faut un numéro et une date **par texte**, et une seule porte pour les lire : `VersionsJuridiques.de(texte)`. `juridique_pages.dart:42` passe déjà par elle.
 
+La forme que l'essai sait lire, avec les vrais numéros le jour J :
+
+```dart
+abstract final class VersionsJuridiques {
+  /// La version et la date de [texte] : les memes que sur le site.
+  static ({String version, DateTime date}) de(TexteJuridique texte) =>
+      switch (texte) {
+        TexteJuridique.mentions => (
+          version: '2026-12-v1',
+          date: DateTime(2026, 12, 24),
+        ),
+        // Une ligne par texte, les six.
+      };
+}
+```
+
+**L'essai commun au site et à l'application.** Ranger `textes.py` dans `site-public/` et `test_textes_juridiques.py` dans `site-public/tests/`. Les trois fichiers `.json` ne servent plus une fois les textes posés : les retirer, avec les trois commandes de l'outil.
+
 **Le point dangereux.** `lib/features/inscription/etapes/recapitulatif_etape.dart:311` et `:326` envoient au serveur la version acceptée par un candidat : elles doivent lire celle de Confidentialité, et elle seule. Le serveur la compare au réglage `candidatures.confidentialite_version` (forme `^[0-9]{4}-[0-9]{2}-v[0-9]{1,3}$`) et refuse si elle diffère.
 
 **Le réglage.** Une migration sur le modèle de `20261130400000_confidentialite_version_v2.sql`, installée dans la minute où la nouvelle version de l'application est en ligne (partie 5).
@@ -157,7 +180,7 @@ Relevé sur `main` à dcbf72ddd, le 25/12/2026.
 - **Les dates** : l'historique de chaque texte, relevé dans le dépôt. Site : Mentions légales le 24/12 (#1110, #1111) ; Cookies le 22/12 (#1049) ; Confidentialité le 22/12 (#1053) et le 23/12 (#1058). Application : Confidentialité le 20/11 (#645) et le 22/12 (#1053) ; Conditions et Annulation le 24/12 (#1103, #1108), Annulation le 25/12 (#1149). Mentions légales et Cookies de l'application, et Protection des enfants des deux côtés, n'ont pas bougé en français depuis le 23/10.
 - **Ce que voient les camarades** : `private.photo_visible_par` et la décision du 12/11/2026 ; dans la salle, l'image de celui qui récite ou qui a la parole.
 - **Le parent qui observe** : la demande #1171 ne lui envoie plus que l'image de l'enseignant et de son enfant ; « le son ne change pas ». Ces phrases se publient **après** elle.
-- **La fiche d'un enseignant** : `private.nos_enseignants_v` et `public.nos_enseignants_fiche`, ouvertes aux familles, aux élèves et à la direction. L'application le dit déjà à l'enseignant et au candidat, à côté de leur fiche. Les mots sont ceux de l'article 20 du contrat.
+- **La fiche d'un enseignant** : `private.nos_enseignants_v` et `public.nos_enseignants_fiche`, ouvertes aux familles, aux élèves et à la direction. L'application le dit déjà à l'enseignant et au candidat, à côté de leur fiche. Les mots sont ceux de l'article 20 du contrat, plus « homme ou femme » : la page « Nos enseignants » le dit et permet de trier. **À ajouter à l'article 20, à sa prochaine version** (#1176 est déjà relue et ne change plus).
 - **Les étapes de l'inscription** : `lib/core/mesure/entonnoir.dart` et la migration `20261211250000` (le numéro tiré au hasard, le compte, la langue, la sorte de navigateur). Aucune durée de conservation n'y est écrite.
 - **Le lien partagé** : `lib/core/source_inscription/source_inscription.dart`, et les deux petits programmes du site dans `site-public/build_site.py` (`SCRIPT_REF`, `SCRIPT_PASSAGE`) : 30 jours, une visite, puis un clic.
 - **Le mot « garantie »** : `test/features/juridique/textes_juridiques_test.dart`, essai « ni montant ni mot interdit », français et arabe.

@@ -5,9 +5,9 @@
     python3 textes.py verifier                 n'ecrit rien ; code 1 si l'un des trois n'est plus a jour
     python3 textes.py poser [--racine DEPOT]   pose ces textes dans assets/i18n, le jour du geste
 
-Chaque phrase vient d'un seul endroit : la page du site (« s »), l'application d'aujourd'hui (« a »), ou ce fichier
-(« e ») quand l'application dit une chose que le site ne dit pas. En francais, « e » veut dire : l'application, sans rien
-changer. Les phrases sur l'enregistrement et sur le parent qui observe sont « a » dans les trois langues : on n'y touche pas.
+Chaque phrase vient d'un seul endroit : la page du site (« s »), l'application telle qu'elle est (« a »), ou ce fichier
+(« e ») quand l'application dit une chose que le site ne dit pas. Les phrases sur l'enregistrement et sur le parent qui
+observe sont « a » dans les trois langues : on n'y touche pas.
 """
 import argparse
 import copy
@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-RACINE = ICI.parents[3]
+# Le depot : le premier dossier au-dessus qui porte les textes de l'application, ou que ce fichier soit range.
+RACINE = next(d for d in ICI.parents if (d / "assets/i18n/fr.i18n.json").exists())
 LANGUES = ("fr", "ar", "en")
 PAGES = {
     "mentions": "/fr/legal/mentions",
@@ -27,8 +28,8 @@ PAGES = {
     "cookies": "/fr/legal/cookies",
     "enfants": "/fr/protection-des-enfants",
 }
-# En francais, l'application garde ces trois textes tels qu'ils sont.
-FRANCAIS_INCHANGE = ("mentions", "conditions", "annulation")
+# En francais, l'application garde ces deux textes tels qu'ils sont : memes regles, d'autres phrases (fiche 31, partie 4).
+FRANCAIS_INCHANGE = ("conditions", "annulation")
 # section -> blocs, dans l'ordre. Le nombre est le rang de la phrase la ou elle est prise ; « - » en fait une puce.
 PLAN = {
     "mentions": {"s1": "s0", "s2": "s0", "s3": "s0", "s4": "s0"},
@@ -50,6 +51,9 @@ MOTS = {
 }
 O, F = "\u2068", "\u2069"
 ECRIT = {
+    "fr": {
+        "confidentialite.s3.5": "Répondre plus vite à vos messages, avec l'aide d'un assistant numérique (voir le point 4).",
+    },
     "en": {
         "conditions.s1.3": "For a Class, you choose the days and the time, then pay for the first month. The Class opens once "
         "enough students have enrolled. If it does not open, or if you withdraw your request before the first session, we "
@@ -169,7 +173,7 @@ def construire(langue: str) -> dict:
         puce, sorte, rang = code.startswith("-"), code.lstrip("-")[0], int(code.lstrip("-")[1:])
         if sorte == "s":
             phrase = mots(sections[texte][section]["paragraphs"][rang])
-        elif sorte == "a" or langue == "fr":
+        elif sorte == "a":
             phrase = appli[texte][section]["blocs"][rang].removeprefix("- ")
         else:
             phrase = ECRIT[langue][f"{texte}.{section}.{rang}"]
@@ -189,7 +193,7 @@ def construire(langue: str) -> dict:
                 neuf[section]["titre"] = f"{n}. " + mots(sections[texte][section]["title"])
                 neuf[section]["blocs"] = [bloc(texte, section, c) for c in codes.split()]
                 for cle in neuf[section]:
-                    if langue != "fr" and f"{texte}.{section}.{cle}" in ECRIT[langue]:
+                    if f"{texte}.{section}.{cle}" in ECRIT[langue]:
                         neuf[section][cle] = ECRIT[langue][f"{texte}.{section}.{cle}"]
         sortie[texte] = neuf
     return sortie

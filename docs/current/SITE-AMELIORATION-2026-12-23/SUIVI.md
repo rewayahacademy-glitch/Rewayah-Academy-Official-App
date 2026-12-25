@@ -68,6 +68,8 @@ Tranché par le pilote, le 25/12 : pas de bouton WhatsApp près des prix. WhatsA
 - **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises d'elle-même, et les tests passent
   (essayé le 24/12 avec une base simulée).
 - **Le jour où l'on veut dire que des enseignantes donnent cours** : le vérifier dans l'application, puis changer ensemble les quatre phrases de la fiche `26` et leur essai.
+- **Le jour où le contrat de l'enseignant change de version** : à l'article 20, dire aussi que sa fiche montre s'il s'agit d'un homme ou d'une femme, comme dans
+  Confidentialité (fiche `31`).
 - **Le jour où les cinq livres existent en anglais** : corriger la phrase sur leur langue dans les cinq fichiers et dans `tests/test_livres_de_classe.py`.
 
 ## Pour le prochain agent
