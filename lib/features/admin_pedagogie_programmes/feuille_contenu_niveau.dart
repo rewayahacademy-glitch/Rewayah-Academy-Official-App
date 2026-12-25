@@ -21,6 +21,7 @@ import '../../core/admin/service_programme.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/tranche_age.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -231,7 +232,7 @@ class _FeuilleContenuNiveauEtat extends State<FeuilleContenuNiveau> {
           for (final String objectif in widget.niveau.objectifs)
             Padding(
               padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
-              child: Text(objectif, style: textes.bodyMedium),
+              child: Text(texteProgramme(objectif), style: textes.bodyMedium),
             ),
         Ecart.vXl,
         Text(t.admin.programmes.contenu.livreTitre, style: textes.titleSmall),

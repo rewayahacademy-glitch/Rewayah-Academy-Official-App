@@ -13,6 +13,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -182,7 +183,8 @@ class _Corps extends StatelessWidget {
                 ),
                 ColonneDonnees<EvaluationAdmin>(
                   titre: t.admin.evaluations.colonneNiveau,
-                  texte: (EvaluationAdmin e) => e.niveauNomHumain,
+                  texte: (EvaluationAdmin e) =>
+                      texteProgramme(e.niveauNomHumain),
                 ),
                 ColonneDonnees<EvaluationAdmin>(
                   titre: t.admin.evaluations.colonneType,

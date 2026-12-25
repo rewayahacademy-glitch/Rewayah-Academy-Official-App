@@ -356,10 +356,7 @@ class _PasClair extends StatelessWidget {
           Text(
             l.pasClairDepuis(
               nom: r.lecteur,
-              date: dateDansLaPhrase(
-                '${dateDeLAppareil(r.depuis.toLocal())} '
-                '${r.depuis.toLocal().year}',
-              ),
+              date: dateAnneeDansLaPhrase(r.depuis.toLocal()),
             ),
             style: muet,
           ),

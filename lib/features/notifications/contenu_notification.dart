@@ -11,6 +11,7 @@ import '../../core/calendrier/libelles_calendrier.dart'
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -77,8 +78,8 @@ String? changementHeureDepuis(Map<String, dynamic> params, String portee) {
       return null;
     }
     lignes.add((
-      jourAvant: t.commun.dates.jours[j - 1].toLowerCase(),
-      jourApres: t.commun.dates.jours[ja - 1].toLowerCase(),
+      jourAvant: jourDansLaPhrase(j),
+      jourApres: jourDansLaPhrase(ja),
       avant: avant,
       apres: apres,
     ));
