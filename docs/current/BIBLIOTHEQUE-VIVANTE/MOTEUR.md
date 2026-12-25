@@ -64,7 +64,7 @@
 
 **« Revenir où j'étais ».** Après « Aller à », la même feuille porte en première ligne l'endroit d'avant. Rien ne flotte sur la page, sauf la bande « Revenir page 9 » quand une page a été lue ailleurs, ou quand le livre vient d'y aller de lui-même : la même que dans le Coran, six secondes, puis cette ligne la garde.
 
-**En base** (deux migrations, ajouts seulement, moins de 15 Ko chacune ; écrites, relues par personne encore, pas installées) :
+**En base** (deux migrations, ajouts seulement, moins de 15 Ko chacune ; relues par un autre agent le 25/12/2026, pas installées : elles s'installent aussitôt après la fusion) :
 
 1. `20261226400000_reprendre_terrain.sql` : deux petites tables fermées (l'affichage de chacun ; « lu avec un parent »), et ce que l'enseignant a le droit d'en lire. « Lu avec un parent » ne vaut que pour la place exacte que le parent a écrite : dès que l'élève lit seul, la phrase tombe d'elle-même.
 2. `20261226400100_reprendre_ma_lecture.sql` : une seule fonction, qui reçoit les places de l'appareil et rend celles du compte (une liste vide ne fait que lire) ; elle n'accepte que soi-même, ou un élève mineur de son foyer pour un tuteur.

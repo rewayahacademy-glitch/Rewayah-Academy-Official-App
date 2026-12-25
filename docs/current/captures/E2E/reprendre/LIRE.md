@@ -8,7 +8,8 @@ dernière visite, et où reprendre […] retenir le dernier document ouvert. »
 - Personne ne l'a encore essayé sur un vrai téléphone. Les images viennent des tests de l'application : les vraies pages,
   les vraies polices, des personnes inventées.
 - Deux petites migrations vont avec cette demande. **Elles ne sont pas installées.** Sans elles, l'application garde les
-  places sur l'appareil, comme aujourd'hui ; elle ne montre ni les enfants d'un parent, ni « avec un parent ».
+  places sur l'appareil, comme aujourd'hui ; elle ne montre ni les enfants d'un parent, ni « avec un parent » (« Pour
+  l'installation », plus bas).
 - La lecture suivie d'un appareil à l'autre est vérifiée par des essais, pas encore avec deux vrais appareils.
 
 ## Ce qui bouge par rapport à l'application actuelle
@@ -43,8 +44,27 @@ Rien d'autre ne change de place : la carte s'ajoute au-dessus, et part avec la p
   où en est la personne. Sans réseau, la place attend sur l'appareil et part ensuite.
 - **Sur un appareil partagé, ni le prénom ni l'identifiant d'un enfant ne sont écrits.** Un autre compte ne voit rien.
 
+## Pour l'installation
+
+L'application se met en ligne, et les deux migrations s'installent aussitôt (pilote, 25/12/2026).
+
+- **Entre les deux, aucun écran ne montre d'erreur, et la page gardée sur l'appareil reste.** Essayé avec la vraie connexion,
+  qui répond ce que la base répond aujourd'hui : la Bibliothèque de l'élève, du parent et de l'enseignant, un livre, le Coran,
+  la fiche de l'élève et le point de fin de séance montrent les mêmes mots, avec ou sans les deux fonctions. Le jour où elles
+  sont là, la page de l'appareil part au compte (`test/features/tc_catalogue/sans_les_deux_fonctions_test.dart`).
+- **Trois élèves ont déjà une page du Coran gardée sur leur compte.** Sans la fonction, l'application ne peut pas la lire :
+  leur Coran s'ouvre au début. Regarder ne l'efface pas : après l'installation, il s'ouvre à leur page. Tourner une page et s'y
+  arrêter la remplace, comme après une lecture sans réseau. La mise en ligne prend quelques minutes : installer pendant ce
+  temps-là, et personne ne passe par cet état.
+- **Lu en production le 25/12/2026 à 8 h 35 UTC, sans rien écrire.** `private.cahier_c1_peut_lire_classe(uuid)` :
+  `2d884d815e696c98f82ff2aeb0adb9a1` ; `public.mes_donnees_export()` : `e965dc9ae2a2f61881ec701f60537e0b`. Ce sont les deux
+  empreintes que la première migration attend ; la phrase où elle s'accroche y est une seule fois. Aucun des objets à créer
+  n'existe, les deux numéros sont libres.
+
 ## À savoir, pas corrigé ici
 
+- Deux appareils qui lisent le même document à moins de cinq minutes d'écart : la dernière page tournée gagne, sans que l'autre
+  ait été montrée.
 - Au téléphone, si une taille arrive pendant qu'une page glisse sous le doigt, le glissement s'arrête : on reste à la page
   d'avant, et on recommence le geste. Rien ne se perd.
 - Une page tournée avant la réponse du compte attend cette réponse (trente secondes au plus, sur un réseau perdu). Si
