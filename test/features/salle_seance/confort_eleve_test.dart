@@ -34,7 +34,8 @@ import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart';
 import '../../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
-import '../../support/scene_salle.dart' show commandesVisibles;
+import '../../support/scene_salle.dart'
+    show commandesVisibles, ramenerCommandes;
 import '../../teaching_core/e/faux/faux_classe.dart';
 
 AccesSalle _acces(String role) => AccesSalle(
@@ -185,8 +186,7 @@ Future<FauxMoteurSalle> _monterEleve(
   );
   await tester.pumpAndSettle();
   if (!commandesVisibles(tester)) {
-    await tester.tapAt(const Offset(AppSpacing.xs, 160));
-    await tester.pumpAndSettle();
+    await ramenerCommandes(tester, const Offset(AppSpacing.xs, 160));
   }
   return moteur;
 }
