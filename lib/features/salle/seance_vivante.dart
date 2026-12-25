@@ -33,6 +33,7 @@ import '../../core/tc_classe/port_session_persistante.dart';
 import '../../core/tc_classe/session_persistante.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
+import '../../core/video/fermeture_salle.dart' show FinDefinitiveSalle;
 import '../../core/video/gestes_salle.dart';
 import '../../core/video/publication_differee.dart' show roleQuiConduit;
 import '../../core/video/service_video.dart';
@@ -570,6 +571,35 @@ SeanceVivante creerSeanceVivante({
   return seance;
 }
 
+/// L'heure de la fermeture est passee sur cet appareil : faut-il quitter la
+/// salle ? Oui si le serveur la dit fermee pour de bon, ou si le lien avec elle
+/// est perdu et qu'il ne donne pas de temps. Non tant qu'il en donne ; non plus
+/// s'il se tait alors que le lien tient : lui seul ferme alors la salle.
+Future<AvantDeSortir> demanderAvantDeSortir({
+  required ServiceVideo service,
+  required AccesSalle acces,
+  required VideoSessionProvider moteur,
+}) async {
+  if (service is! VerificationSalle) return (sortir: true, reste: null);
+  try {
+    final int? reste = await (service as VerificationSalle)
+        .verifierSalle(acces)
+        .timeout(AppDelais.heureServeurMax);
+    if (reste != null && reste > 0) {
+      return (sortir: false, reste: Duration(seconds: reste));
+    }
+  } on FinDefinitiveSalle {
+    return (sortir: true, reste: null);
+  } on Object catch (e) {
+    journalDev('le serveur ne dit rien de la salle : $e');
+  }
+  final bool lienTenu = switch (moteur.etatCourant) {
+    EtatSalle.connecte || EtatSalle.instable || EtatSalle.retabli => true,
+    _ => false,
+  };
+  return (sortir: !lienTenu, reste: null);
+}
+
 /// La fin servie a l'entree ([finDeSalle]) le prepare ; la page de la salle le
 /// precise (bornes des listes, salle tenue ou non).
 PiloteFinSeance creerPiloteFinSeance({
@@ -586,14 +616,11 @@ PiloteFinSeance creerPiloteFinSeance({
     cloche: () => lire(joueurClocheProvider),
     memoire: () => lire(memoireClochesProvider),
     sonnees: () => lire(clochesSonneesProvider),
-    resteSelonServeur: () async {
-      final ServiceVideo service = lire(serviceVideoProvider);
-      if (service case final VerificationSalle verification) {
-        final int? reste = await verification.verifierSalle(acces);
-        return reste == null ? null : Duration(seconds: reste);
-      }
-      return null;
-    },
+    avantDeSortir: () => demanderAvantDeSortir(
+      service: lire(serviceVideoProvider),
+      acces: acces,
+      moteur: moteur,
+    ),
     fermer: () async {
       if (moteur case final FermetureParLeServeur fermeture) {
         await fermeture.fermerLocalement();

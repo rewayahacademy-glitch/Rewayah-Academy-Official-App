@@ -14,7 +14,7 @@ production, alors que les essais, qui remplacent ce port, le montraient allumé.
 | Attente avant la salle | « Demander à entrer » à toute heure | le temps qui reste, puis « Rejoindre la salle » à cinq minutes du début |
 | Enseignant : Aujourd'hui, Classes, halo vert | bascule à l'heure de l'appareil | bascule à l'heure du serveur |
 | Salle : chrono, cloche, avertissements, pause | heure de l'appareil ; aucun temps restant pendant la pause | heure du serveur ; le temps restant de la pause |
-| Salle : sortie automatique à la fermeture | jamais | cinq secondes après l'heure de fermeture, si le serveur ne donne pas plus de temps |
+| Salle : sortie automatique à la fermeture | jamais | cinq secondes après l'heure de fermeture, et seulement si le serveur dit la salle fermée ou si le lien est perdu |
 
 ## Quand l'heure du serveur manque, tarde ou diffère
 
@@ -26,15 +26,19 @@ production, alors que les essais, qui remplacent ce port, le montraient allumé.
 | Chrono, cloche | heure de l'appareil, comme avant | l'heure lue retarde au plus du temps de la réponse, elle n'avance jamais | heure du serveur ; un saut de l'horloge de l'appareil suspend tout jusqu'à la relecture |
 | Sortie automatique | aucune | elle vient plus tard, jamais plus tôt | aucune sortie avant l'heure de fermeture du serveur |
 
-## La sortie automatique demande d'abord au serveur
+## À l'heure de fermeture
 
-Nouveau dans ce lot. Avant de quitter la salle d'elle-même, l'application demande au serveur si elle est encore
-ouverte (la vérification qui existe déjà). Il donne du temps (heure de fin déplacée depuis l'entrée) : personne ne sort,
-et la fermeture se cale sur ce temps. Il la dit fermée, ou ne répond pas en 5 s (réseau coupé) : la salle se quitte.
+Aujourd'hui, l'application affiche « La salle se ferme. » à l'heure de l'appareil, demande au serveur de relire la
+règle, et ne sort jamais d'elle-même : seul le serveur coupe (à cette demande, ou à son passage de chaque minute). Un
+appareil en avance l'affiche donc trop tôt, sans sortir personne. Si le lien est perdu à ce moment, la personne reste sur
+l'écran de reconnexion.
 
-Reste possible : si le serveur répond « ouverte » sans dire combien de temps (séance déjà close en base, enseignant
-encore là), l'application sort, à l'heure de fermeture servie à l'entrée.
+| À l'heure de fermeture, le serveur… | Aujourd'hui | Avec ce lot |
+| :--- | :--- | :--- |
+| donne encore du temps | on reste | on reste ; l'affichage se cale sur ce temps |
+| dit la salle fermée pour de bon | on sort | on sort |
+| se tait, le lien avec la salle tient | on reste, le serveur coupe | pareil ; la question est reposée toutes les 30 s |
+| se tait, le lien est perdu | bloqué sur la reconnexion | l'écran de fin s'ouvre |
 
-## L'étape du programme
-
-« Lire dans le Coran » se lit en anglais et en arabe dans l'historique des séances et dans le point de fin de séance.
+Le silence du serveur ne fait donc sortir personne d'un cours en train de se faire. Seule la dernière ligne change, pour
+une personne qui n'est déjà plus reliée à la salle.

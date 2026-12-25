@@ -1,7 +1,7 @@
 // Personne ne sort d'un cours a cause d'une heure fausse : quand l'heure de la
 // coupure est passee sur cet appareil, le serveur est relu avant de quitter la
 // salle. S'il dit que la salle reste ouverte, la personne reste ; s'il la dit
-// fermee, ou s'il ne repond pas (reseau coupe), la salle se quitte.
+// fermee, elle se quitte ; s'il se tait, elle ne se quitte que lien perdu.
 
 import 'dart:async';
 
@@ -126,28 +126,46 @@ void main() {
     pilote.liberer();
   });
 
-  testWidgets('le serveur dit la salle fermee : la salle se quitte', (
+  testWidgets('le serveur dit la salle fermee pour de bon : elle se quitte', (
     WidgetTester tester,
   ) async {
     final (:PiloteFinSeance pilote, :FauxMoteurFermeture moteur) = monter(
-      _Video(() async => null),
+      _Video(() async => throw const FinDefinitiveSalle('terminee')),
     );
     await avancer(tester, const Duration(seconds: 1));
     expect(moteur.fermeturesLocales, 1);
     pilote.liberer();
   });
 
-  testWidgets('le reseau est coupe : la salle se quitte apres une courte '
-      'attente, une seule fois', (WidgetTester tester) async {
-    final (:PiloteFinSeance pilote, :FauxMoteurFermeture moteur) = monter(
-      _Video(() => Completer<int?>().future),
-    );
-    await avancer(tester, const Duration(seconds: 1));
-    expect(moteur.fermeturesLocales, 0);
-    await avancer(tester, const Duration(seconds: 20));
-    expect(moteur.fermeturesLocales, 1);
-    await avancer(tester, const Duration(minutes: 5));
-    expect(moteur.fermeturesLocales, 1);
-    pilote.liberer();
-  });
+  // Aujourd'hui, personne ne sort de lui-meme : seul le serveur coupe. Son
+  // silence ne doit donc faire sortir personne tant que le lien tient.
+  for (final (String cas, Future<int?> Function() reponse)
+      in <(String, Future<int?> Function())>[
+        ('ne repond jamais', () => Completer<int?>().future),
+        ('est en panne', () async => throw StateError('panne fictive')),
+        ('ne dit pas le temps', () async => null),
+      ]) {
+    testWidgets('le serveur $cas : on reste tant que le lien tient, on sort '
+        'quand il est perdu', (WidgetTester tester) async {
+      final _Video video = _Video(reponse);
+      final (:PiloteFinSeance pilote, :FauxMoteurFermeture moteur) = monter(
+        video,
+      );
+      moteur.poser(EtatSalle.connecte);
+      await avancer(tester, const Duration(seconds: 1));
+      for (int i = 0; i < 10; i++) {
+        await avancer(tester, const Duration(minutes: 1));
+      }
+      expect(moteur.fermeturesLocales, 0);
+      expect(video.verifications, inInclusiveRange(5, 21));
+
+      moteur.poser(EtatSalle.reconnexion);
+      await avancer(tester, const Duration(minutes: 1));
+      await avancer(tester, const Duration(minutes: 1));
+      expect(moteur.fermeturesLocales, 1);
+      await avancer(tester, const Duration(minutes: 5));
+      expect(moteur.fermeturesLocales, 1);
+      pilote.liberer();
+    });
+  }
 }

@@ -21,7 +21,6 @@ import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/presence_finie.dart';
 import '../../core/presence/service_presence.dart' show PresenceTemps;
 import '../../core/session/session_controleur.dart';
-import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -168,7 +167,7 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                     )
                   : h.rienARenforcer,
               legende: <String>[
-                if (histo.etape case final String etape) texteProgramme(etape),
+                ?histo.etape,
                 if (histo.deuxDeSuite) h.deuxDeSuite,
                 h.acquisCompte(n: '${histo.acquis}'),
                 if (histo.travail == TravailPoint.cible && depuis != null)

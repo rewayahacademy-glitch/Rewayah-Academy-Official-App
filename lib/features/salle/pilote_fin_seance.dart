@@ -11,8 +11,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../core/observabilite/journal_dev.dart';
-import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
+import '../../core/video/fermeture_salle.dart' show VeilleFermeture;
 import 'fin_seance_salle.dart';
 
 /// Ce que la fin de la seance montre a cet instant.
@@ -37,6 +37,10 @@ enum AfficheFinSeance {
 /// l'horloge de l'appareil non encore corrige.
 const Duration relectureHeureSautee = Duration(seconds: 5);
 
+/// Ce que le serveur dit de la salle au moment de la quitter : [sortir], ou le
+/// temps qui reste ([reste], `null` : il ne l'a pas dit, on redemandera).
+typedef AvantDeSortir = ({bool sortir, Duration? reste});
+
 /// La fin d'une seance, le temps de l'appel.
 class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// [maintenant] : l'heure du serveur (celle du chrono) ; [heureServeurConnue]
@@ -45,9 +49,8 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// que la veille de fermeture emploie quand le serveur dit la seance finie) ;
   /// [heureConfirmee] : faux tant qu'un saut de l'horloge de l'appareil n'a pas
   /// ete corrige par une relecture reussie de l'heure du serveur ;
-  /// [resteSelonServeur] : le temps que le serveur donne encore a la salle,
-  /// demande juste avant la sortie locale (`null` : elle est fermee ; une
-  /// erreur : il ne repond pas).
+  /// [avantDeSortir] : ce que le serveur dit de la salle, demande juste avant la
+  /// sortie locale ; `null` (demonstration, tests) : la sortie suit l'heure.
   PiloteFinSeance({
     required this._seanceId,
     required DateTime Function() maintenant,
@@ -56,7 +59,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     required this._memoire,
     required this._sonnees,
     this._fermer,
-    this._resteSelonServeur,
+    this._avantDeSortir,
     bool Function()? heureConfirmee,
   }) : _horloge = maintenant,
        _heureConfirmee = heureConfirmee ?? _toujours {
@@ -73,7 +76,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   final MemoireCloches Function() _memoire;
   final Set<String> Function() _sonnees;
   final Future<void> Function()? _fermer;
-  final Future<Duration?> Function()? _resteSelonServeur;
+  final Future<AvantDeSortir> Function()? _avantDeSortir;
 
   /// Les reactions de l'ecran a la sortie locale (la page de la salle, quand
   /// elle est montee) : appelees apres la sortie du moteur.
@@ -84,6 +87,9 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// L'heure de fermeture que le serveur vient de dire, quand elle est plus
   /// tard que celle servie a l'entree : elle la remplace.
   DateTime? _coupureRepoussee;
+
+  /// Pas de nouvelle question au serveur avant cet instant.
+  DateTime? _prochaineQuestion;
 
   FinDeSalle? get _fin {
     final FinDeSalle? servie = _finServie;
@@ -199,6 +205,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
       _entreAvantFin = false;
       _coupureDemandee = false;
       _coupureRepoussee = null;
+      _prochaineQuestion = null;
       _phaseVue = null;
       _clocheMuette = false;
       _finieJusqua = null;
@@ -341,9 +348,13 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     // d'elle-meme, une fois. Revue adverse (B) : seulement avec l'heure du
     // serveur.
     final bool heureServeur = _serveurConnu();
-    final DateTime? coupureLocale = heureServeur
+    DateTime? coupureLocale = heureServeur
         ? coupure?.add(margeCoupureLocale)
         : null;
+    if (_prochaineQuestion case final DateTime question
+        when coupureLocale?.isBefore(question) ?? false) {
+      coupureLocale = question;
+    }
     if (coupureLocale != null &&
         !maintenant.isBefore(coupureLocale) &&
         !_coupureDemandee) {
@@ -395,16 +406,25 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _sortir() async {
-    // Jamais une sortie sur la seule heure de cet appareil quand le serveur
-    // repond : il peut avoir donne plus de temps depuis l'entree.
-    final String seance = _seanceId;
-    final Duration? reste = await _resteServeur();
-    if (_libere || seance != _seanceId) return;
-    if (reste != null && reste > Duration.zero) {
-      _coupureRepoussee = _maintenant().add(reste);
-      _coupureDemandee = false;
-      evaluer();
-      return;
+    // Jamais une sortie sur la seule heure de cet appareil : le serveur peut
+    // avoir donne plus de temps depuis l'entree.
+    if (_avantDeSortir case final Future<AvantDeSortir> Function() demander) {
+      final String seance = _seanceId;
+      final AvantDeSortir dit = await demander();
+      if (_libere || seance != _seanceId) return;
+      if (!dit.sortir) {
+        final Duration? reste = dit.reste;
+        if (reste != null) {
+          _coupureRepoussee = _maintenant().add(reste);
+        } else {
+          _prochaineQuestion = _maintenant().add(
+            VeilleFermeture.ecartSansReponse,
+          );
+        }
+        _coupureDemandee = false;
+        evaluer();
+        return;
+      }
     }
     try {
       await _fermer?.call();
@@ -414,18 +434,6 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     if (_libere) return;
     for (final VoidCallback r in _apresCoupure.toList()) {
       r();
-    }
-  }
-
-  Future<Duration?> _resteServeur() async {
-    try {
-      return await _resteSelonServeur?.call().timeout(
-        AppDelais.heureServeurMax,
-      );
-    } on Object catch (e) {
-      // Porte fermee pour de bon, ou reseau coupe : la salle se quitte.
-      journalDev('aucun temps de plus donne par le serveur : $e');
-      return null;
     }
   }
 

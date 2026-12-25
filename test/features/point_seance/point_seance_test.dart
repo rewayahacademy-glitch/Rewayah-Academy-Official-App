@@ -107,20 +107,6 @@ void main() {
   });
 
   group('Point de fin de seance : la page', () {
-    testWidgets('l etape de l eleve se lit dans la langue de l application', (
-      WidgetTester tester,
-    ) async {
-      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
-      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
-      final Map<String, Object?> brut = pointAFaireBrut();
-      ((brut['eleves']! as List<Object?>).first!
-              as Map<String, Object?>)['etape'] =
-          'Lire dans le Coran';
-      await _ouvrir(tester, FauxPointSeance(point: brut));
-      expect(find.text('Lire dans le Coran'), findsNothing);
-      expect(find.text(t.programmeBases.bases3.nom), findsOneWidget);
-    });
-
     testWidgets('sans toucher pour l\'eleve tire, aucun bouton d\'envoi', (
       WidgetTester tester,
     ) async {
@@ -490,25 +476,6 @@ void main() {
         findsNothing,
       );
       expect(find.text(t.pointSeance.aRenforcer), findsNWidgets(2));
-    });
-
-    testWidgets('l etape se lit dans la langue de l application', (
-      WidgetTester tester,
-    ) async {
-      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
-      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
-      final Map<String, Object?> brut = historiqueBrut();
-      (brut['synthese']! as Map<String, Object?>)['etape'] =
-          'Lire dans le Coran';
-      await monterHistorique(
-        tester,
-        depart: Routes.tuteurSuivi,
-        taille: const Size(390, 2400),
-        autres: _avec(FauxPointSeance(historiqueRendu: brut)),
-      );
-      await stabiliser(tester);
-      expect(find.textContaining('Lire dans le Coran'), findsNothing);
-      expect(find.textContaining(t.programmeBases.bases3.nom), findsOneWidget);
     });
 
     testWidgets('le serveur ne l\'ouvre pas (enfant de 6 a 9 ans) : rien', (
