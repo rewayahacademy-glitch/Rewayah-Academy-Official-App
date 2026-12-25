@@ -163,6 +163,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
 	late final Traductions$livresClasse$fr livresClasse = Traductions$livresClasse$fr.internal(_root);
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
+	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
 }
 
 // Path: commun
@@ -7407,6 +7408,99 @@ class Traductions$programmeBases$fr {
 	late final Traductions$programmeBases$bases2$fr bases2 = Traductions$programmeBases$bases2$fr.internal(_root);
 	late final Traductions$programmeBases$bases3$fr bases3 = Traductions$programmeBases$bases3$fr.internal(_root);
 	late final Traductions$programmeBases$bases4$fr bases4 = Traductions$programmeBases$bases4$fr.internal(_root);
+}
+
+// Path: passage
+class Traductions$passage$fr {
+	Traductions$passage$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sourate {nom}'
+	String sourate({required Object nom}) => 'Sourate ${nom}';
+
+	/// fr: 'verset {n}'
+	String verset({required Object n}) => 'verset ${n}';
+
+	/// fr: 'versets {debut} à {fin}'
+	String versets({required Object debut, required Object fin}) => 'versets ${debut} à ${fin}';
+
+	/// fr: 'ligne {n}'
+	String ligne({required Object n}) => 'ligne ${n}';
+
+	/// fr: 'lignes {debut} à {fin}'
+	String lignes({required Object debut, required Object fin}) => 'lignes ${debut} à ${fin}';
+
+	/// fr: 'page {n}'
+	String page({required Object n}) => 'page ${n}';
+
+	/// fr: 'pages {debut} à {fin}'
+	String pages({required Object debut, required Object fin}) => 'pages ${debut} à ${fin}';
+
+	/// fr: '{debut}, jusqu'à {fin}'
+	String jusqua({required Object debut, required Object fin}) => '${debut}, jusqu\'à ${fin}';
+
+	/// fr: 'Texte à lire : {titre}'
+	String texte({required Object titre}) => 'Texte à lire : ${titre}';
+
+	/// fr: 'Début'
+	String get debut => 'Début';
+
+	/// fr: 'Fin'
+	String get fin => 'Fin';
+
+	/// fr: '{bout} : {ou}'
+	String bout({required Object bout, required Object ou}) => '${bout} : ${ou}';
+
+	/// fr: 'Glissez un des deux ronds, ou touchez un verset.'
+	String get aideVersets => 'Glissez un des deux ronds, ou touchez un verset.';
+
+	/// fr: 'Glissez un des deux ronds, ou touchez une ligne.'
+	String get aideLignes => 'Glissez un des deux ronds, ou touchez une ligne.';
+
+	/// fr: 'Glissez un des deux ronds, ou touchez un geste.'
+	String get aideGestes => 'Glissez un des deux ronds, ou touchez un geste.';
+
+	/// fr: 'Glissez un des deux ronds, ou touchez une invocation.'
+	String get aideInvocations => 'Glissez un des deux ronds, ou touchez une invocation.';
+
+	/// fr: 'A commencé à'
+	String get aCommence => 'A commencé à';
+
+	/// fr: 'S'est arrêté à'
+	String get sEstArrete => 'S\'est arrêté à';
+
+	/// fr: 'Touchez le verset où l'élève s'est arrêté.'
+	String get finVerset => 'Touchez le verset où l\'élève s\'est arrêté.';
+
+	/// fr: 'Touchez la ligne où l'élève s'est arrêté.'
+	String get finLigne => 'Touchez la ligne où l\'élève s\'est arrêté.';
+
+	/// fr: 'Touchez le geste où l'élève s'est arrêté.'
+	String get finGeste => 'Touchez le geste où l\'élève s\'est arrêté.';
+
+	/// fr: 'Touchez l'invocation où l'élève s'est arrêté.'
+	String get finInvocation => 'Touchez l\'invocation où l\'élève s\'est arrêté.';
+
+	/// fr: 'Choisir un autre endroit'
+	String get autreEndroit => 'Choisir un autre endroit';
+
+	/// fr: 'Où l'élève a-t-il commencé ?'
+	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
+
+	/// fr: 'Ce livre a changé depuis cette leçon.'
+	String get livreChange => 'Ce livre a changé depuis cette leçon.';
+
+	/// fr: 'Elle n'y est peut-être plus à la même place.'
+	String get livreChangeDetail => 'Elle n\'y est peut-être plus à la même place.';
+
+	/// fr: 'Ce livre a changé.'
+	String get livreNouveau => 'Ce livre a changé.';
+
+	/// fr: 'Rechargez l'application pour voir cette leçon.'
+	String get livreNouveauDetail => 'Rechargez l\'application pour voir cette leçon.';
 }
 
 // Path: commun.langue
@@ -54534,6 +54628,12 @@ class Traductions$tc$coran$echecPage$fr {
 
 	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.'
 	String get integriteEleveVous => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.'
+	String get serveurEnseignant => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.'
+	String get integriteEnseignant => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.';
 
 	/// fr: 'Réessaie.'
 	String get inconnue => 'Réessaie.';

@@ -23,6 +23,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, mesurée sur une image. La police n'est ni ouverte ni modifiée |
 | `livres-application.js`, `decrire.js`, `redessiner.js` | **Les livres pour l'application** : chaque page en quelques milliers d'ordres simples (un mot, un trait, un fond), sans image. Le dernier la redessine et la compare à l'original |
 | `a-dire.py` | La feuille « À dire » de l'enseignant, pour l'application. Une ligne du livre a changé : il s'arrête, et montre ce que la feuille en dit. On relit, on corrige, puis `--relu` le note dans `a-dire-relu.json` |
+| `reperes.js`, `reperes.json` | **Les repères de nos livres**, pour le passage donné à un élève (le cahier par élève) : chaque leçon et son nombre de lignes, chaque geste, chaque parole. `reperes.json` garde chaque édition : un cahier d'il y a un an reste lisible. Une leçon ou une ligne qui bouge sans nouvelle édition : le programme s'arrête et le dit |
 | `exporter.js` | Des pages en images, pour une vidéo ou un document |
 
 | Pages | 6 à 13 ans | 14 à 17 ans | Adultes |

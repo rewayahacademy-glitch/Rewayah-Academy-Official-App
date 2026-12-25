@@ -206,7 +206,8 @@ class FeuilleAllerALivre extends ConsumerWidget {
 
   /// Ouvre la feuille. [onADire] ouvre la feuille « A dire » de l'enseignant ;
   /// `null` : la personne n'en a pas. Sa ligne reste au-dessus de la table : une
-  /// table qui s'ouvre au milieu ne la cache pas.
+  /// table qui s'ouvre au milieu ne la cache pas. Sans [titre], elle s'appelle
+  /// « Aller a ».
   static Future<void> ouvrir(
     BuildContext context, {
     required LivreClasse livre,
@@ -214,9 +215,10 @@ class FeuilleAllerALivre extends ConsumerWidget {
     required int? pageEnCours,
     required ValueChanged<int> onChoisir,
     VoidCallback? onADire,
+    String? titre,
   }) => AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.tc.coran.navigation.titre,
+    titre: titre ?? t.tc.coran.navigation.titre,
     hauteurPleine: true,
     enteteFixe: onADire == null
         ? null
