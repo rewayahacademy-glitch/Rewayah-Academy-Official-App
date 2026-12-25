@@ -451,10 +451,7 @@ class _Etapes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _Tete(
-          surtitre: surtitre,
-          titre: isolerSens(cycle[rang].nomAffiche),
-        ),
+        _Tete(surtitre: surtitre, titre: isolerSens(cycle[rang].nomAffiche)),
         Ecart.vLg,
         ExcludeSemantics(
           child: Row(

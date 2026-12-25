@@ -25960,6 +25960,8 @@
     "aDireEchec": "لم تصل الورقة.",
     "tailleDesMots": "حجم الكلمات",
     "tailleEtDessins": "الحجم والرسوم",
+    "modeActuel": "⁨{quoi}⁩: ⁨{choix}⁩",
+    "ageEtPersonne": "⁨{age}⁩ · ⁨{personne}⁩",
     "lectureEtSens": "القراءة والمعنى",
     "lectureEtSensDetail": "تحت كلّ ذكر: كيف يُقرأ، وما معناه.",
     "dessins": "الرسوم",

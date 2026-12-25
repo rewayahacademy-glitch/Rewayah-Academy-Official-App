@@ -2,9 +2,12 @@
 ///
 /// La base ne porte que le francais (`programme_niveaux`). L'anglais et l'arabe
 /// vivent dans `programmeBases`, a cote du francais qui a servi de source. Un
-/// texte de la base se rend dans la langue lue **seulement s'il est encore ce
-/// francais-la** : des que la direction le modifie, c'est son nouveau francais
-/// qui s'affiche, jamais une traduction perimee.
+/// texte de la base se rend dans la langue lue s'il est encore ce francais-la ;
+/// modifie par la direction, il s'affiche dans son nouveau francais.
+///
+/// Une seule exception, le nom d'une etape dont le serveur donne le code
+/// ([nomEtape]) : renommee en francais, elle garde en anglais et en arabe le nom
+/// ecrit pour ce code, tant que `programmeBases` n'est pas reecrit.
 library;
 
 import '../i18n/strings.g.dart';
@@ -56,17 +59,19 @@ String texteProgramme(String francais) {
   return i < 0 ? francais : _textes(t)[i];
 }
 
-/// Le nom d'une etape dans la langue de l'application, par son [code]
-/// (`BASES-1` a `BASES-4`) et jamais par son nom francais. En francais, et pour
-/// un code inconnu, [francais] : le nom que le serveur donne.
+/// Le nom d'une etape dans la langue de l'application. Son texte d'abord : il dit
+/// de quelle etape il s'agit, meme si la direction en a change l'ordre. S'il
+/// n'est pas reconnu, son [code] (`BASES-1` a `BASES-4`) ; sinon [francais], le
+/// nom que le serveur donne.
 String nomEtape(String? code, String francais) {
   if (LocaleSettings.currentLocale == AppLocale.fr) return francais;
+  if (_sources.contains(_nu(francais))) return texteProgramme(francais);
   final p = t.programmeBases;
   return switch (code) {
     'BASES-1' => p.bases1.nom,
     'BASES-2' => p.bases2.nom,
     'BASES-3' => p.bases3.nom,
     'BASES-4' => p.bases4.nom,
-    _ => texteProgramme(francais),
+    _ => francais,
   };
 }

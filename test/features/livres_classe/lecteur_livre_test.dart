@@ -331,8 +331,8 @@ void main() {
     await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
     await tester.tap(find.text(t.livresClasse.tailles.adultes));
     await tester.pumpAndSettle();
-    Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
-    await tester.pumpAndSettle();
+    await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
+    expect(find.byKey(LecteurLivrePage.modeKey), findsNothing);
     expect(_entete(tester), contains(versets));
     expect(
       const ReglageLivre(age: AgeLivre.adultes)
@@ -368,8 +368,8 @@ void main() {
     await tester.tap(find.text(t.livresClasse.tailles.adultes));
     await tester.pumpAndSettle();
     await capturerLivre(tester, 'lecteur_390_tailles_light');
-    Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
-    await tester.pumpAndSettle();
+    await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
+    expect(find.byKey(LecteurLivrePage.modeKey), findsNothing);
     expect(_entete(tester), contains(t.livresClasse.lecon(numero: 3)));
     final int page = _pages(tester).single;
     expect(page, lessThan(lecture.etat.premier));
@@ -743,6 +743,65 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  }
+
+  // Relu le 24/12/2026 : le tour d'une fleche visait un endroit de l'ancienne
+  // taille ; tourner la tablette pendant ce tour menait de la page 41 a la page
+  // 29, et cette page se gardait.
+  for (final (String quoi, Size avant, Size apres)
+      in const <(String, Size, Size)>[
+        ('la tablette se couche', Size(768, 1024), Size(1024, 768)),
+        ('la tablette se redresse', Size(1024, 768), Size(768, 1024)),
+        ('la fenetre s elargit, une page', Size(700, 1024), Size(820, 1180)),
+        ('la fenetre se resserre, une page', Size(820, 1180), Size(700, 1024)),
+        ('la fenetre s elargit, deux pages', Size(1024, 768), Size(1366, 1024)),
+        (
+          'la fenetre se resserre, deux pages',
+          Size(1366, 1024),
+          Size(1024, 768),
+        ),
+      ]) {
+    testWidgets('$quoi pendant le tour d une fleche : la page demandee, et '
+        'c est elle qui se garde', (WidgetTester tester) async {
+      for (final int ecart in <int>[0, 16, 60, 120, 200]) {
+        for (final bool suivante in <bool>[true, false]) {
+          final String raison =
+              '$ecart ms, ${suivante ? 'suivante' : 'precedente'}';
+          _appareil = StockagePreferencesMemoire();
+          await _ouvrir(tester, LivreClasse.apprendre, taille: avant);
+          await tester.tap(find.byKey(LecteurLivrePage.allerAKey));
+          await tester.pumpAndSettle();
+          tester
+              .widget<FeuilleAllerALivre>(find.byType(FeuilleAllerALivre))
+              .onChoisir(41);
+          Navigator.of(tester.element(find.byType(FeuilleAllerALivre))).pop();
+          await tester.pumpAndSettle();
+          final List<int> depart = _pages(tester)..sort();
+          expect(depart, contains(41), reason: raison);
+
+          await tester.tap(
+            find.bySemanticsLabel(
+              suivante
+                  ? t.eleve.coran.pageSuivante
+                  : t.eleve.coran.pagePrecedente,
+            ),
+          );
+          await tester.pump();
+          await tester.pump(Duration(milliseconds: ecart));
+          fixerVueCapture(tester, apres, 1);
+          await tester.pumpAndSettle();
+          final int demandee = suivante ? depart.last + 1 : depart.first - 1;
+          expect(_pages(tester), contains(demandee), reason: raison);
+
+          // Rouvert, le livre est a la meme ouverture.
+          final List<int> ici = _pages(tester)..sort();
+          await tester.pump(const Duration(seconds: 1));
+          await _ouvrir(tester, LivreClasse.apprendre, taille: apres);
+          expect(_pages(tester)..sort(), ici, reason: '$raison, rouvert');
+        }
+      }
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('ordinateur : pas de glisser a la souris, les fleches tournent', (

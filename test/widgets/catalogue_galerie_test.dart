@@ -176,6 +176,8 @@ const List<String> composantsDuCatalogue = <String>[
   'EcranResultat',
   'LienFleche',
   'BoutonOutil',
+  // Un signe et son mot, qui ouvrent un choix juste au-dessous, sans voile.
+  'BoutonDeplier',
   'BoutonIcone',
   'RaccourciTactile',
   'LigneCleValeur',
