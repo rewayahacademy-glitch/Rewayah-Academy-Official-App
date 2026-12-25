@@ -131,7 +131,7 @@ Dans [`textes-application/`](textes-application/) : `fr.json`, `ar.json`, `en.js
 
 **Essayé dans une copie de l'application** (main du 25/12 à 12 h 48, dcbf72ddd) :
 
-- les essais des textes, des langues et des écrans qui les montrent : 1 665 passent, 1 est à mettre à jour (annexe B) ;
+- les essais des textes, des langues et des écrans qui les montrent : 1 est à mettre à jour (annexe B), les autres passent. Toute la suite de l'application, arrêtée au bout de 50 minutes : plus de 18 200 essais passés, aucun autre échec ;
 - les six textes ouverts dans la vraie page, en trois langues, au téléphone et sur ordinateur : aucune erreur, aucun débordement.
 
 **Pas prouvé** : personne dont c'est la langue n'a relu l'arabe, l'anglais, l'espagnol ni le portugais.
@@ -165,6 +165,8 @@ abstract final class VersionsJuridiques {
 **Le réglage.** Une migration sur le modèle de `20261130400000_confidentialite_version_v2.sql`, installée dans la minute où la nouvelle version de l'application est en ligne (partie 5).
 
 **L'essai à mettre à jour pour les mots** : `test/features/juridique/delai_retractation_test.dart:94` attend `مهلة التراجع`. Le texte dit maintenant `مهلة العدول`, comme le contrat, la demande de remboursement et le site.
+
+**Un mot arabe** : l'application écrit « رد » sans chadda, partout (`test/features/com_annonces/com_rc7_lot_l_arabe_test.dart`). Le site garde la sienne ; l'outil l'enlève dans les textes de l'application.
 
 **Les essais qui citent un numéro** : `test/features/juridique/textes_juridiques_test.dart:227-228` et `:469` (cette ligne n'accepte que 2026-11 et 2026-12) ; `test/features/inscription/inscription_candidat_test.dart:1061, 1066, 1104, 1111, 1113` (la ligne 1373 est une fausse version future, à laisser) ; `test/features/inscription_test.dart:711` ; `test/capture/confidentialite_praxis_capture_test.dart:3, 54` ; `test/fixtures/candidature/faux_inscription_candidat.dart:58` ; `test/core/candidature/inscription_candidat_supabase_test.dart:237, 244`.
 
