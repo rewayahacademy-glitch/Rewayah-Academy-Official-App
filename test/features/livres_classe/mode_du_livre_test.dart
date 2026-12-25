@@ -200,6 +200,75 @@ void main() {
     });
   }
 
+  // Relu le 25/12/2026 : couche, en tres grand texte, la page defilait dans un
+  // cadre qui defilait aussi (regle du 01/11/2026 : une seule barre, celle de la
+  // page).
+  for (final Size ecran in const <Size>[
+    Size(568, 320),
+    Size(640, 360),
+    Size(844, 390),
+  ]) {
+    testWidgets('telephone couche (${ecran.width.toInt()}) : un seul '
+        'defilement, choix ouvert ou non ; toute la page se lit', (
+      WidgetTester tester,
+    ) async {
+      List<ScrollPosition> defilements() => <ScrollPosition>[
+        for (final ScrollableState d in tester.stateList<ScrollableState>(
+          find.byType(Scrollable).hitTestable(),
+        ))
+          if (axisDirectionToAxis(d.axisDirection) == Axis.vertical &&
+              d.position.maxScrollExtent > 0)
+            d.position,
+      ];
+      // La page en face de soi ; plus haute que l'ecran, son milieu n'y est pas.
+      final Finder enFace = find.byWidgetPredicate(
+        (Widget w) => w is PageLivreClasse && w.numero == 9,
+        description: 'la page 9',
+      );
+      Future<void> toutLire(String quoi, {Finder? page}) async {
+        final List<ScrollPosition> d = defilements();
+        expect(d, hasLength(1), reason: quoi);
+        d.single.jumpTo(d.single.maxScrollExtent);
+        await tester.pump();
+        final Rect r = tester.getRect(page ?? enFace);
+        expect(r.bottom, lessThanOrEqualTo(ecran.height + 0.5), reason: quoi);
+        expect(r.width, greaterThan(ecran.width * 0.8), reason: quoi);
+        expect(defilements(), hasLength(1), reason: '$quoi, en bas');
+        d.single.jumpTo(0);
+        await tester.pump();
+      }
+
+      for (final LivreClasse livre in <LivreClasse>[
+        LivreClasse.coran,
+        LivreClasse.priere,
+      ]) {
+        for (final double texte in <double>[1, 1.3, 2]) {
+          final String quoi = '${livre.name}, texte x $texte';
+          await _arrete(livre, 9);
+          await _ouvrir(tester, livre, ecran: ecran, texte: texte);
+          await toutLire(quoi);
+          await _toucher(tester, _bouton);
+          await toutLire('$quoi, choix ouvert');
+          await _toucher(tester, _bouton);
+          expect(_bande, findsNothing);
+          await toutLire('$quoi, choix referme');
+        }
+      }
+      // La toute premiere fois, un livre dessine demande les siens au-dessus.
+      _appareil = StockagePreferencesMemoire();
+      await _ouvrir(tester, LivreClasse.priere, ecran: ecran, texte: 2);
+      expect(find.byKey(LecteurLivrePage.choixDessinsKey), findsOneWidget);
+      await toutLire(
+        'la premiere fois',
+        page: find.byWidgetPredicate(
+          (Widget w) => w is PageLivreClasse && w.numero == 1,
+          description: 'la page 1',
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('au telephone, changer d age ne ramene pas a la premiere page', (
     WidgetTester tester,
   ) async {
