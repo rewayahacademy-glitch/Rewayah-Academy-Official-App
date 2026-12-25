@@ -207,8 +207,9 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      // La ou la liste est a cote de la conversation, et au telephone quand le
-      // texte est agrandi : les noms etaient coupes (pilote, 24 et 25/12/2026).
+      // Les noms etaient coupes a cote de la conversation (pilote, 24 et
+      // 25/12/2026) : ils sont entiers sur une tablette et un ordinateur, a
+      // toute taille de texte, et sur un telephone au texte agrandi.
       for (final (Size taille, bool ouverte, List<double> echelles)
           in const <(Size, bool, List<double>)>[
             (telephone, false, <double>[1.5, 2]),
@@ -216,9 +217,11 @@ void main() {
             (tabletteDebout, true, <double>[1]),
             (Size(820, 1180), true, <double>[1]),
             (Size(834, 1194), true, <double>[1]),
-            (tabletteCouchee, true, <double>[1.5, 2]),
-            (ordinateur, true, <double>[1.5, 2]),
-            (grandOrdinateur, true, <double>[1.5, 2]),
+            (telephoneCouche, true, <double>[1]),
+            (Size(932, 430), true, <double>[1]),
+            (tabletteCouchee, true, <double>[1, 1.3, 1.5, 2]),
+            (ordinateur, true, <double>[1, 1.3, 1.5, 2]),
+            (grandOrdinateur, true, <double>[1, 1.3, 1.5, 2]),
           ]) {
         for (final double echelle in echelles) {
           testWidgets('${taille.width.toInt()}, texte x $echelle : chaque nom '
@@ -229,6 +232,7 @@ void main() {
               taille: taille,
               echelle: echelle,
               ouverte: ouverte,
+              familles: true,
             );
             final Finder defilement = find
                 .descendant(
@@ -240,14 +244,27 @@ void main() {
                   ),
                 )
                 .first;
-            for (final String nom in autresConversations) {
+            for (final String nom in <String>[
+              // Au telephone, le nom s'arrete a deux lignes.
+              if (taille != telephone) ...<String>[
+                '${role.interlocuteur.nomAffiche}, '
+                    '${role.interlocuteur.fonction}',
+                for (final String enfants in enfantsDesFamilles)
+                  'Famille, $enfants',
+              ],
+              ...autresConversations,
+            ]) {
+              final Finder ligne = find.descendant(
+                of: _liste,
+                matching: find.text(nom),
+              );
               await tester.scrollUntilVisible(
-                find.text(nom),
+                ligne,
                 120,
                 scrollable: defilement,
               );
               expect(
-                motsCoupes(tester, find.text(nom), traitDUnionPermis: true),
+                motsCoupes(tester, ligne, traitDUnionPermis: true),
                 isEmpty,
               );
             }
