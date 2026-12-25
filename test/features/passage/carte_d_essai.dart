@@ -123,21 +123,27 @@ Offset dessous(WidgetTester tester, Bout bout, Borne b) {
 }
 
 String texteDe(WidgetTester tester, Key cle) => <String>[
-  for (final Element e
-      in find
-          .descendant(of: find.byKey(cle), matching: find.byType(Text))
-          .evaluate())
+  for (final Text texte in textesVisibles(tester, find.byKey(cle)))
     // L'espace insecable d'avant les deux-points.
-    if ((e.widget as Text).data?.replaceAll('\u00A0', ' ') case final String s
+    if (texte.data?.replaceAll('\u00A0', ' ') case final String s
         when s.trim().isNotEmpty)
       s,
 ].join(' | ');
 
+/// Les textes de [la], sans ceux dont une case garde seulement la place.
+Iterable<Text> textesVisibles(WidgetTester tester, Finder la) => <Text>[
+  for (final Element e
+      in find.descendant(of: la, matching: find.byType(Text)).evaluate())
+    if (e.findAncestorWidgetOfExactType<Visibility>()?.visible ?? true)
+      e.widget as Text,
+];
+
 String bout(WidgetTester tester, Bout b) =>
     texteDe(tester, CadreDuPassage.cleBout(b));
 
-/// Dans les deux cases, aucun mot n'est coupe ni cache, leurs titres tiennent sur
-/// une ligne et leurs noms sur trois.
+/// Dans les deux cases, aucun mot n'est coupe ni cache, de ce qu'elles disent et
+/// de tout ce qu'elles peuvent dire ; leurs titres tiennent sur une ligne et
+/// leurs noms sur trois.
 void motsEntiers(WidgetTester tester) {
   for (final Bout b in Bout.values) {
     final Finder boite = find.byKey(CadreDuPassage.cleBout(b));
@@ -151,11 +157,22 @@ void motsEntiers(WidgetTester tester) {
       final Rect ou = tester.getRect(mots.at(i));
       expect(ou.left, greaterThanOrEqualTo(la.left), reason: '$b, mots $i');
       expect(ou.right, lessThanOrEqualTo(la.right), reason: '$b, mots $i');
-      expect(
-        r.getMinIntrinsicWidth(double.infinity),
-        lessThanOrEqualTo(r.size.width + 0.01),
-        reason: '$b : un mot plus long que sa ligne, « ${r.text} »',
-      );
+      // Une ligne se coupe apres une espace ou un trait d'union.
+      for (final String mot in r.text.toPlainText().split(
+        RegExp('(?<=[ -])'),
+      )) {
+        final TextPainter seul = TextPainter(
+          text: TextSpan(text: mot.trimRight(), style: r.text.style),
+          textDirection: r.textDirection,
+          textScaler: r.textScaler,
+        )..layout();
+        expect(
+          seul.width,
+          lessThanOrEqualTo(r.size.width + 0.01),
+          reason: '$b : « $mot » est plus long que sa ligne',
+        );
+        seul.dispose();
+      }
     }
     // Une ligne fait 20 points.
     final TextScaler echelle = MediaQuery.textScalerOf(tester.element(boite));
@@ -164,8 +181,14 @@ void motsEntiers(WidgetTester tester) {
       lessThanOrEqualTo(echelle.scale(20)),
       reason: '$b : le titre de la case',
     );
+    // Ce qui distingue un geste est la seule ligne toujours ecrite de gauche a
+    // droite.
+    final Text nom = textesVisibles(
+      tester,
+      boite,
+    ).lastWhere((Text t) => t.textDirection == null);
     expect(
-      tester.getSize(mots.last).height,
+      tester.getSize(find.byWidget(nom)).height,
       lessThanOrEqualTo(echelle.scale(60)),
       reason: '$b : son nom, sur trois lignes au plus',
     );
@@ -173,10 +196,15 @@ void motsEntiers(WidgetTester tester) {
 }
 
 /// Ce que la lecture dit d'un bout, au-dessus de la page.
-String legende(WidgetTester tester, Bout b) => tester
-    .widget<Text>(find.byKey(CadreDuPassage.cleBout(b)))
-    .data!
-    .replaceAll('\u00A0', ' ');
+String legende(WidgetTester tester, Bout b) => textesVisibles(
+  tester,
+  find
+      .ancestor(
+        of: find.byKey(CadreDuPassage.cleBout(b)),
+        matching: find.byType(Column),
+      )
+      .first,
+).map((Text t) => t.data!.replaceAll('\u00A0', ' ')).join(' | ');
 
 /// Ce que dit la bulle.
 String bulle(WidgetTester tester) => texteDe(tester, SurfaceDuPassage.cleBulle);

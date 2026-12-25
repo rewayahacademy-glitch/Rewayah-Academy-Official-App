@@ -7691,6 +7691,12 @@ class Traductions$passage$fr {
 	/// fr: 'Glissez un des deux ronds, ou touchez une ligne.'
 	String get aideLignes => 'Glissez un des deux ronds, ou touchez une ligne.';
 
+	/// fr: 'Glissez un des deux ronds, ou touchez un geste.'
+	String get aideGestes => 'Glissez un des deux ronds, ou touchez un geste.';
+
+	/// fr: 'Glissez un des deux ronds, ou touchez une invocation.'
+	String get aideInvocations => 'Glissez un des deux ronds, ou touchez une invocation.';
+
 	/// fr: 'A commencé à'
 	String get aCommence => 'A commencé à';
 
@@ -7703,11 +7709,29 @@ class Traductions$passage$fr {
 	/// fr: 'Touchez la ligne où l'élève s'est arrêté.'
 	String get finLigne => 'Touchez la ligne où l\'élève s\'est arrêté.';
 
+	/// fr: 'Touchez le geste où l'élève s'est arrêté.'
+	String get finGeste => 'Touchez le geste où l\'élève s\'est arrêté.';
+
+	/// fr: 'Touchez l'invocation où l'élève s'est arrêté.'
+	String get finInvocation => 'Touchez l\'invocation où l\'élève s\'est arrêté.';
+
 	/// fr: 'Choisir un autre endroit'
 	String get autreEndroit => 'Choisir un autre endroit';
 
 	/// fr: 'Où l'élève a-t-il commencé ?'
 	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
+
+	/// fr: 'Ce livre a changé depuis cette leçon.'
+	String get livreChange => 'Ce livre a changé depuis cette leçon.';
+
+	/// fr: 'Elle n'y est peut-être plus à la même place.'
+	String get livreChangeDetail => 'Elle n\'y est peut-être plus à la même place.';
+
+	/// fr: 'Ce livre a changé.'
+	String get livreNouveau => 'Ce livre a changé.';
+
+	/// fr: 'Rechargez l'application pour voir cette leçon.'
+	String get livreNouveauDetail => 'Rechargez l\'application pour voir cette leçon.';
 }
 
 // Path: commun.langue

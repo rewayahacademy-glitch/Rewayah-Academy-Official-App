@@ -43,6 +43,11 @@ abstract final class AppMouvement {
   /// la page tourne, assez long pour ne jamais tourner par surprise.
   static const Duration tourAuBord = Duration(milliseconds: 700);
 
+  /// Un bout de passage tire au bord de l'ecran dans une liste, qui n'a pas de
+  /// page a tourner : elle avance sous le doigt, de vingt points au plus, tant
+  /// de fois par seconde. Le temps de lire ce qui arrive.
+  static const double avanceAuBord = 15;
+
   /// Entre deux pages voisines mesurees, une image libre : la preparation ne
   /// bloque jamais l'ecran plus d'une page a la fois.
   static const Duration preparationEntrePages = Duration(milliseconds: 50);

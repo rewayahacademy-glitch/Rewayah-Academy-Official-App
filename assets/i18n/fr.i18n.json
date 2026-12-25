@@ -25032,11 +25032,19 @@
     "bout": "{bout}\u00a0: {ou}",
     "aideVersets": "Glissez un des deux ronds, ou touchez un verset.",
     "aideLignes": "Glissez un des deux ronds, ou touchez une ligne.",
+    "aideGestes": "Glissez un des deux ronds, ou touchez un geste.",
+    "aideInvocations": "Glissez un des deux ronds, ou touchez une invocation.",
     "aCommence": "A commencé à",
     "sEstArrete": "S'est arrêté à",
     "finVerset": "Touchez le verset où l'élève s'est arrêté.",
     "finLigne": "Touchez la ligne où l'élève s'est arrêté.",
+    "finGeste": "Touchez le geste où l'élève s'est arrêté.",
+    "finInvocation": "Touchez l'invocation où l'élève s'est arrêté.",
     "autreEndroit": "Choisir un autre endroit",
-    "ouCommence": "Où l'élève a-t-il commencé ?"
+    "ouCommence": "Où l'élève a-t-il commencé ?",
+    "livreChange": "Ce livre a changé depuis cette leçon.",
+    "livreChangeDetail": "Elle n'y est peut-être plus à la même place.",
+    "livreNouveau": "Ce livre a changé.",
+    "livreNouveauDetail": "Rechargez l'application pour voir cette leçon."
   }
 }

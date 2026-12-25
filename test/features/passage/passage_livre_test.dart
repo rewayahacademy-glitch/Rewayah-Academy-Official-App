@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
@@ -22,6 +23,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/passage/cadre_passage.dart';
 import 'package:rewayah_academy/features/passage/passage_livre.dart';
 import 'package:rewayah_academy/features/passage/surface_passage.dart';
+import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/livres_du_site.dart';
@@ -62,6 +64,10 @@ Future<EtatCarte> ouvrir(
   echelleTexte: echelleTexte,
   surcharges: surcharges,
 );
+
+/// Le passage a l'ecran, le doigt peut-etre encore pose.
+Passage passageDe(WidgetTester tester) =>
+    tester.widget<SurfaceDuPassage>(find.byType(SurfaceDuPassage)).passage;
 
 Future<void> lever(WidgetTester tester, TestGesture doigt) async {
   await doigt.up();
@@ -441,10 +447,14 @@ void main() {
       expect(bout(tester, Bout.fin), 'S\'est arrêté à | Le visage');
       expect(find.byType(PageLivreClasse), findsNothing);
       expect(find.bySemanticsLabel('Page suivante'), findsNothing);
-      // Les deux bras se distinguent.
-      await tester.tap(find.text('Puis le bras gauche, de la même façon.'));
+      // Les deux bras se distinguent, dans la liste et dans leur case.
+      await tester.tapAt(bandes(tester, l('bras-gauche', 1)).single.center);
       await tester.pump();
       expect(carte.garde.fin, l('bras-gauche', 1));
+      expect(
+        bout(tester, Bout.fin),
+        'S\'est arrêté à | Les bras | Puis le bras gauche, de la même façon.',
+      );
       final TestGesture doigt = await tirer(
         tester,
         Bout.fin,
@@ -474,6 +484,179 @@ void main() {
         expect(noms.toSet(), hasLength(noms.length));
       });
     }
+
+    // Tout ce qu'une case peut dire, au telephone puis en texte double.
+    for (final (Size taille, double echelle) in const <(Size, double)>[
+      (Size(390, 844), 1),
+      (Size(320, 568), 2),
+      (Size(1280, 800), 1),
+    ]) {
+      for (final LivreClasse livre in const <LivreClasse>[
+        LivreClasse.ablutions,
+        LivreClasse.priere,
+        LivreClasse.invocations,
+      ]) {
+        testWidgets('${livre.name}, $taille : aucune case ne se lit comme une '
+            'autre, et la liste ne bouge pas', (WidgetTester tester) async {
+          final List<String> codes = codesDesPages[livre.parties.single]!;
+          Passage seul(String ou) => passage(livre, (ou, 1), (ou, 1));
+          final EtatCarte carte = await ouvrir(
+            tester,
+            seul(codes.first),
+            taille: taille,
+            echelleTexte: echelle,
+          );
+          final Rect liste = tester.getRect(find.byType(SurfaceDuPassage));
+          final Set<String> vues = <String>{};
+          for (final String ou in codes) {
+            carte.donner(seul(ou));
+            await tester.pump();
+            final String dite = bout(tester, Bout.fin);
+            expect(vues.add(dite), isTrue, reason: '$ou : « $dite »');
+            expect(
+              tester.getRect(find.byType(SurfaceDuPassage)),
+              liste,
+              reason: ou,
+            );
+          }
+          motsEntiers(tester);
+        });
+      }
+    }
+
+    testWidgets('la consigne nomme ce qui se touche', (
+      WidgetTester tester,
+    ) async {
+      for (final (Passage p, String phrase) in <(Passage, String)>[
+        (gestes, 'Glissez un des deux ronds, ou touchez un geste.'),
+        (
+          passage(LivreClasse.priere, ('takbir', 1), null),
+          'Touchez le geste où l\'élève s\'est arrêté.',
+        ),
+        (
+          passage(LivreClasse.invocations, ('table', 1), ('table-finie', 1)),
+          'Glissez un des deux ronds, ou touchez une invocation.',
+        ),
+        (
+          passage(LivreClasse.invocations, ('table', 1), null),
+          'Touchez l\'invocation où l\'élève s\'est arrêté.',
+        ),
+      ]) {
+        await ouvrir(tester, p);
+        expect(find.text(phrase), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('au lecteur d\'ecran, chaque geste se lit seul, et un rond dit '
+        'lequel il montre', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await ouvrir(
+        tester,
+        passage(LivreClasse.priere, ('takbir', 1), ('ouverture-2', 1)),
+      );
+      expect(
+        tester.getSemantics(rondDe(Bout.fin)),
+        matchesSemantics(
+          isSlider: true,
+          isFocusable: true,
+          hasFocusAction: true,
+          hasIncreaseAction: true,
+          hasDecreaseAction: true,
+          label: 'Fin',
+          value: 'Debout, Wa ta\'âlâ jadduk, wa lâ ilâha ghayruk',
+          increasedValue: 'Debout, A\'ûdhu billâhi mina-sh-shaytâni-r-rajîm',
+          decreasedValue:
+              'Debout, Subhânaka-llâhumma wa bihamdik, wa tabâraka-smuk',
+        ),
+      );
+      expect(find.bySemanticsLabel('Debout\nAllâhu akbar'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('le doigt au bord de l\'ecran, la liste avance sous lui, et '
+        's\'arrete avec elle', (WidgetTester tester) async {
+      for (final double echelle in const <double>[1, 2]) {
+        final EtatCarte carte = await ouvrir(
+          tester,
+          passage(LivreClasse.priere, ('debout', 1), ('takbir', 1)),
+          taille: const Size(320, 568),
+          echelleTexte: echelle,
+        );
+        // Les deux premiers gestes, au milieu de l'ecran.
+        carte.defilement.jumpTo(
+          carte.defilement.offset +
+              bandes(tester, l('takbir', 1)).single.center.dy -
+              284,
+        );
+        await tester.pump();
+        final double depart = carte.defilement.offset;
+        final TestGesture doigt = await tirer(
+          tester,
+          Bout.fin,
+          const Offset(160, 480),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          carte.defilement.offset,
+          depart,
+          reason: 'loin du bord, rien ne defile',
+        );
+        await doigt.moveTo(const Offset(160, 556));
+        for (int i = 0; i < 60; i++) {
+          await tester.pump(const Duration(milliseconds: 34));
+        }
+        final double avance = carte.defilement.offset;
+        expect(avance, greaterThan(depart + 200));
+        expect(
+          bandes(tester, passageDe(tester).fin!).single.top,
+          inInclusiveRange(0, 556),
+          reason: 'le geste montre est sous le doigt',
+        );
+        expect(carte.donnes, isEmpty, reason: 'le doigt est encore pose');
+        // Tenu la, il va jusqu'au dernier geste ; rien ne defile au-dela.
+        for (int i = 0; i < 1500; i++) {
+          await tester.pump(const Duration(milliseconds: 34));
+        }
+        expect(passageDe(tester).fin, l('cinq-prieres', 1));
+        final double bout = carte.defilement.offset;
+        await tester.pump(const Duration(seconds: 1));
+        expect(carte.defilement.offset, bout);
+        // Vers le haut, elle revient, sans depasser le premier geste.
+        await doigt.moveTo(const Offset(160, 12));
+        for (int i = 0; i < 1500; i++) {
+          await tester.pump(const Duration(milliseconds: 34));
+        }
+        expect(passageDe(tester).fin, l('debout', 1));
+        expect(
+          tester.getRect(find.byType(SurfaceDuPassage)).top,
+          inInclusiveRange(0, 60),
+        );
+        await lever(tester, doigt);
+        expect(carte.donnes, <Passage>[
+          passage(LivreClasse.priere, ('debout', 1), ('debout', 1)),
+        ]);
+        final double fin = carte.defilement.offset;
+        await tester.pump(const Duration(seconds: 1));
+        expect(carte.defilement.offset, closeTo(fin, 20));
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('l\'eleve lit lequel des gestes du meme nom', (
+      WidgetTester tester,
+    ) async {
+      await ouvrir(
+        tester,
+        passage(LivreClasse.priere, ('takbir', 1), ('ouverture-2', 1)),
+        marque: false,
+      );
+      expect(legende(tester, Bout.debut), 'Début : Debout | Allâhu akbar');
+      expect(
+        legende(tester, Bout.fin),
+        'Fin : Debout | Wa ta\'âlâ jadduk, wa lâ ilâha ghayruk',
+      );
+    });
 
     testWidgets('l\'eleve tourne les pages de la lecon, pas les autres', (
       WidgetTester tester,
@@ -508,6 +691,210 @@ void main() {
     await stabiliser(tester);
     expect(find.text('Page 35, Leçon 12'), findsOneWidget);
     expect(find.bySemanticsLabel('Page suivante'), findsNothing);
+  });
+
+  testWidgets('la police arrive apres : ni lettre, ni couleur, ni rond avant '
+      'elle, et rien ne bouge quand elle arrive', (WidgetTester tester) async {
+    for (final Passage p in <Passage>[
+      lecon,
+      passage(LivreClasse.coran, ('78', 6), ('78', 9)),
+    ]) {
+      final Completer<bool> police = Completer<bool>();
+      final EtatCarte carte = await ouvrir(
+        tester,
+        p,
+        surcharges: <Override>[
+          policeMushafDisponibleProvider.overrideWith((Ref _) => police.future),
+        ],
+      );
+      final List<Finder> places = <Finder>[
+        for (final Bout b in Bout.values) find.byKey(CadreDuPassage.cleBout(b)),
+        find.byType(PageLivreClasse),
+      ];
+      final List<Rect> avant = places.map(tester.getRect).toList();
+      expect(find.byKey(PageLivreClasse.chargementKey), findsOneWidget);
+      expect(find.byType(PagePeinte), findsNothing);
+      expect(find.byType(MotsDuCoran), findsNothing);
+      expect(zones(tester), isEmpty);
+      await tester.tapAt(avant.last.center);
+      await tester.pump();
+      expect(carte.donnes, isEmpty, reason: 'une page vide ne se marque pas');
+      police.complete(true);
+      await stabiliser(tester);
+      expect(places.map(tester.getRect).toList(), avant);
+      expect(
+        find.descendant(
+          of: places.first,
+          matching: find.byType(p == lecon ? PagePeinte : MotsDuCoran),
+        ),
+        findsOneWidget,
+      );
+      expect(zones(tester), isNotEmpty);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('sans la police, « Reessayer » ne marque rien', (
+    WidgetTester tester,
+  ) async {
+    final EtatCarte carte = await ouvrir(
+      tester,
+      lecon,
+      surcharges: <Override>[
+        policeMushafDisponibleProvider.overrideWith((Ref _) async => false),
+      ],
+    );
+    expect(zones(tester), isEmpty);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('page-livre-reessayer')),
+    );
+    await tester.pump();
+    expect(carte.donnes, isEmpty);
+  });
+
+  group('un livre d\'une autre edition que la lecon', () {
+    Passage autre(Passage p, int ecart) => Passage(
+      support: p.support,
+      edition: p.edition! + ecart,
+      debut: p.debut,
+      fin: p.fin,
+    );
+
+    const String ancien = 'Ce livre a changé depuis cette leçon.';
+    const String nouveau = 'Ce livre a changé.';
+
+    testWidgets('une phrase vraie, et aucune page, dans les deux sens', (
+      WidgetTester tester,
+    ) async {
+      for (final Passage p in <Passage>[
+        lecon,
+        lire(('L12', 3), null),
+        passage(LivreClasse.ablutions, ('mains', 1), ('visage', 1)),
+        passage(LivreClasse.priere, ('debout', 1), ('ruku', 1)),
+        passage(LivreClasse.invocations, ('table', 1), ('table-finie', 1)),
+      ]) {
+        for (final bool marque in <bool>[true, false]) {
+          for (final int ecart in <int>[-1, 1]) {
+            final EtatCarte carte = await ouvrir(
+              tester,
+              autre(p, ecart),
+              marque: marque,
+            );
+            expect(find.text(ecart < 0 ? ancien : nouveau), findsOneWidget);
+            expect(
+              find.text('Rechargez l\'application pour voir cette leçon.'),
+              ecart < 0 ? findsNothing : findsOneWidget,
+            );
+            // Dans un livre plus ancien que la lecon, rien ne se marque.
+            expect(
+              find.text('Choisir un autre endroit'),
+              marque && ecart < 0 ? findsOneWidget : findsNothing,
+            );
+            for (final Type t in <Type>[
+              CadreDuPassage,
+              SurfaceDuPassage,
+              PageLivreClasse,
+              PagePeinte,
+            ]) {
+              expect(find.byType(t), findsNothing, reason: '$t');
+            }
+            expect(carte.donnes, isEmpty);
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    });
+
+    testWidgets('un endroit que ce livre n\'a pas : la meme phrase', (
+      WidgetTester tester,
+    ) async {
+      for (final Passage p in <Passage>[
+        lire(('L99', 1), ('L99', 2)),
+        lire(('L12', 3), ('L12', 400)),
+        passage(LivreClasse.priere, ('debout', 1), ('jamais-ecrit', 1)),
+      ]) {
+        await ouvrir(tester, p, marque: false);
+        expect(find.text(ancien), findsOneWidget, reason: '$p');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('l\'enseignant choisit dans le livre d\'aujourd\'hui', (
+      WidgetTester tester,
+    ) async {
+      final EtatCarte carte = await ouvrir(tester, autre(lecon, -1));
+      await tester.tap(find.text('Choisir un autre endroit'));
+      await stabiliser(tester);
+      final Finder entree = find.byKey(FeuilleAllerALivre.cleEntree(33));
+      await tester.ensureVisible(entree);
+      await stabiliser(tester);
+      await tester.tap(entree);
+      await stabiliser(tester);
+      expect(find.text('Page 34, Leçon 12'), findsOneWidget);
+      await tester.tapAt(bandes(tester, l('L12', 4)).single.center);
+      await tester.pump();
+      expect(carte.donnes, <Passage>[lire(('L12', 1), ('L12', 4))]);
+    });
+
+    testWidgets('l\'enseignant choisit un geste d\'aujourd\'hui', (
+      WidgetTester tester,
+    ) async {
+      final EtatCarte carte = await ouvrir(
+        tester,
+        autre(passage(LivreClasse.priere, ('debout', 1), null), -1),
+      );
+      await tester.tap(find.text('Choisir un autre endroit'));
+      await stabiliser(tester);
+      final int ruku = codesDesPages[PartieLivre.priere]!.indexOf('ruku') + 1;
+      await tester.tap(find.byKey(FeuilleAllerALivre.cleEntree(ruku)));
+      await stabiliser(tester);
+      expect(bout(tester, Bout.debut), 'A commencé à | L\'inclinaison');
+      await tester.tapAt(bandes(tester, l('leve', 1)).single.center);
+      await tester.pump();
+      expect(carte.donnes, <Passage>[
+        passage(LivreClasse.priere, ('ruku', 1), ('leve', 1)),
+      ]);
+    });
+
+    testWidgets('le juz \'Amma garde les versets du Coran : il ne change pas', (
+      WidgetTester tester,
+    ) async {
+      await ouvrir(
+        tester,
+        Passage(
+          support: LivreClasse.coran.ressourceId,
+          edition: 7,
+          debut: l('78', 6),
+          fin: l('78', 9),
+        ),
+      );
+      expect(rondDe(Bout.fin), findsOneWidget);
+    });
+  });
+
+  testWidgets('la carte change de livre : ses pages, puis ses gestes', (
+    WidgetTester tester,
+  ) async {
+    final EtatCarte carte = await ouvrir(
+      tester,
+      passage(LivreClasse.ablutions, ('mains', 1), ('visage', 1)),
+    );
+    for (final (Passage p, String nom) in <(Passage, String)>[
+      (
+        passage(LivreClasse.priere, ('takbir', 1), ('ruku', 1)),
+        'L\'inclinaison',
+      ),
+      (lecon, 'Ligne 8'),
+      (
+        passage(LivreClasse.invocations, ('table', 1), ('saluer', 1)),
+        'Avec les autres',
+      ),
+    ]) {
+      carte.donner(p);
+      await stabiliser(tester);
+      expect(bout(tester, Bout.fin), contains(nom));
+      expect(bandes(tester, p.fin!), hasLength(1));
+    }
   });
 
   testWidgets('un livre qui n\'arrive pas le dit, et « Reessayer » le rend', (
