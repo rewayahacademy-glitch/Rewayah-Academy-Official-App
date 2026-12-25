@@ -256,7 +256,7 @@ void main() {
       // Compte puis rendu : la somme sort seule du solde, rien a clore.
       expect(
         _p(const <String, dynamic>{
-          ...clos,
+          'clos_le': '2026-12-25T10:00:00Z',
           'clos_comment': 'compte',
           'issue': 'compte',
           'rendu_mineur': 1500,
@@ -985,6 +985,8 @@ void main() {
       await tester.enterText(_motif, 'Vu avec la famille');
       await tester.pumpAndSettle();
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      Navigator.of(tester.element(find.text(v.cloreFait))).pop();
+      await tester.pumpAndSettle();
       expect(find.textContaining('pose une question'), findsNothing);
       expect(find.textContaining('La famille conteste'), findsOneWidget);
       expect(find.byKey(PaiementsAVerifierFiche.cleClore('c1')), findsNothing);
