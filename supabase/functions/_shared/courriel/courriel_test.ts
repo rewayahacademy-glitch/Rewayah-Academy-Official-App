@@ -1012,3 +1012,22 @@ Deno.test('paiement a verifier : le courriel ne dit jamais que le solde est a jo
     donnees: { portee: 'foyer' } }))
   assert(fr.includes('Ne payez pas une seconde fois') && !fr.includes('solde est à jour'), fr)
 })
+
+Deno.test('fin de verification : le courriel dit ce qui reste et jusqu\'a quand, jamais « a jour » sans le savoir', () => {
+  const lire = (l: 'fr' | 'ar' | 'en' | 'es' | 'pt', donnees: Record<string, unknown>, modele = 'paiement_verifie') =>
+    contenuPour({ modele, categorie: 'facturation', essentielle: true, donnees: { portee: 'foyer', devise: 'USD', ...donnees } }, l)
+      .blocs.map((b) => b.type === 'texte' ? b.texte : '').join(' ')
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
+    const cas = [{}, { a_jour: true, reste_mineur: 0, frais_mineur: 0 }, { a_jour: false, reste_mineur: 1500, frais_mineur: 0, date_limite: '2026-12-29' },
+      { a_jour: false, reste_mineur: 0, frais_mineur: 1500 }, { a_jour: false, reste_mineur: 1500, frais_mineur: 700, date_limite: '2026-12-29' }]
+    const textes = cas.map((d) => lire(l, d))
+    assert(new Set(textes).size === cas.length, `${l} : ${textes.join('\n')}`)
+    for (const t of textes) assert(!/undefined|null|NaN|à jour|up to date|al día|atualizado|محدَّث/.test(t), `${l} : ${t}`)
+    assert(lire(l, { issue: 'gagne', a_verifier: true }, 'litige_clos') !== lire(l, { issue: 'gagne' }, 'litige_clos'), l)
+  }
+  const reste = lire('fr', { a_jour: false, reste_mineur: 1500, frais_mineur: 0, date_limite: '2026-12-29' })
+  assert(/15,00/.test(reste) && reste.includes('29 décembre 2026') && !reste.includes('famille'), reste)
+  assert(lire('en', { a_jour: false, reste_mineur: 1500, date_limite: '2026-12-29' }).includes('$15.00'))
+  // Une somme ou une devise illisible : on renvoie a l'application, sans rien affirmer.
+  assert(lire('fr', { a_jour: false, reste_mineur: 1500, devise: 'nope' }) === lire('fr', {}))
+})

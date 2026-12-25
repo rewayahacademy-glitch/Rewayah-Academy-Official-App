@@ -413,9 +413,9 @@ export const TEXTES: Record<string, Ligne> = {
     en: 'Please don\'t pay again: we are checking the payment you made.',
   },
   paiement_verifie: {
-    fr: 'La vérification de votre paiement est terminée : consultez le solde dans l\'application.',
-    ar: 'انتهينا من التحقق من دفعتكم: تجدون رصيدكم في التطبيق.',
-    en: 'We have finished checking your payment: see your balance in the app.',
+    fr: 'La vérification de votre paiement est terminée : voyez dans l\'application s\'il reste à payer.',
+    ar: 'انتهينا من التحقق من دفعتكم: انظروا في التطبيق هل بقي عليكم شيء.',
+    en: 'We have finished checking your payment: see in the app if anything is left to pay.',
   },
   paiement_recu: {
     fr: (p) => estStaff(p)

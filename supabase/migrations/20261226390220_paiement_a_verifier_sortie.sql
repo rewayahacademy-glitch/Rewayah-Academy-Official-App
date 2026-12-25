@@ -1,9 +1,8 @@
--- PAIEMENT A VERIFIER 1/4 (25/12/2026) : ce que Stripe a encaisse, et comment la direction en sort.
--- Stripe a encaisse une autre somme (ou une autre devise) que celle demandee : rien n'est credite. La somme recue etait
--- perdue et rien ne fermait ce cas. La table garde ce qui est recu, rendu et compte. Le cas se ferme quand
--- rendu + compte >= recu, ou quand la direction le clot avec un motif. Aucun argent ne sort ni ne s'ajoute tout seul.
--- Aucune donnee de personne ecrite, sauf une ligne par commande deja dans ce cas. Mots d'effacement : aucun.
--- Rejouable : oui. A installer apres 20261226390205, avant 390225 (blocage), 390230 (avis) et 390235 (suites).
+-- PAIEMENT A VERIFIER 1/5 (25/12/2026) : ce que Stripe a encaisse, et comment la direction en sort.
+-- Stripe a encaisse une autre somme (ou une autre devise) que celle demandee : rien n'est credite. La table garde
+-- ce qui est recu, rendu et compte. Le cas se ferme quand rendu + compte >= recu, ou quand la direction le clot avec un motif. Aucun argent ne sort ni ne s'ajoute tout seul.
+-- Aucune donnee de personne ecrite. Mots d'effacement : aucun.
+-- Rejouable : oui. A installer apres 20261226390205, avant 390225 (blocage), 390230 (avis), 390235 (suites) et 390237.
 -- Must-pass : supabase/tests/scenarios_paiement_a_verifier.sql.
 
 -- Une ressource occupee plus de 5 secondes : tout s'arrete, rien n'est installe, on relance.
@@ -19,7 +18,7 @@ CREATE TABLE IF NOT EXISTS public.paiements_a_verifier (
   exces_regle_mineur bigint NOT NULL DEFAULT 0 CHECK (exces_regle_mineur >= 0),
   rouvert_le timestamptz,
   clos_le timestamptz,
-  clos_comment text CHECK (clos_comment IN ('rendu', 'compte', 'motif')),
+  clos_comment text CHECK (clos_comment IN ('rendu', 'compte', 'motif', 'conteste')),  -- conteste : repris par la banque
   clos_par uuid REFERENCES public.profiles(id),
   clos_motif text CHECK (pg_catalog.length(clos_motif) BETWEEN 5 AND 500),
   CHECK ((clos_le IS NULL) = (clos_comment IS NULL)),
@@ -67,9 +66,6 @@ $b$             paiement_prestataire = p_paiement WHERE id = v_c.id;
       VALUES (v_c.id, CASE WHEN p_montant > 0 THEN p_montant END,
               pg_catalog.substring(pg_catalog.upper(p_devise), '^[A-Z]{3}$')) ON CONFLICT DO NOTHING;
       v_issue := 'montant_incoherent';$b$);
-INSERT INTO public.paiements_a_verifier (commande_id, vu_le)
-SELECT c.id, c.cree_le FROM public.commandes_recharge c WHERE c.etat = 'failed' AND c.motif = 'montant_incoherent'
-ON CONFLICT DO NOTHING;
 
 -- Ce qui reste a rendre ou a compter ; negatif : en double ; vide : la somme recue est inconnue. Une part en double deja
 -- reglee par la direction ne compte plus.
@@ -116,8 +112,9 @@ BEGIN
   IF v_cumul <= v.rendu_mineur THEN
     RETURN 'deja_rembourse';
   END IF;
-  PERFORM private.fac_notifier_remboursement(p_commande, 'remboursement_effectue',
-    pg_catalog.jsonb_build_object('montant_mineur', v_cumul - v.rendu_mineur, 'devise', v_devise));
+  PERFORM private.fac_notifier_remboursement(c.id, 'remboursement_effectue',
+    pg_catalog.jsonb_build_object('montant_mineur', v_cumul - v.rendu_mineur, 'devise', v_devise))
+    FROM public.commandes_recharge c WHERE c.id = p_commande AND c.environnement = 'live';
   PERFORM public.log_sensitive_access('paiement_a_verifier_rendu', 'commandes_recharge', p_commande::text,
     pg_catalog.jsonb_build_object('rendu_mineur', v_cumul, 'devise', v_devise));
   PERFORM private.pav_fermer(p_commande, 'rendu', NULL);
@@ -128,7 +125,20 @@ SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,t
 $a$  ELSIF v_c.etat <> 'completed' THEN$a$,
 $b$  ELSIF v_c.etat = 'failed' AND p_type = 'charge.refunded' THEN  -- PAV
     v_issue := private.pav_noter_rendu(v_c.id, p_montant, p_devise);
-  ELSIF v_c.etat <> 'completed' THEN$b$);
+  ELSIF v_c.etat <> 'completed' AND NOT private.pav_litige_suivi(v_c.id, p_type) THEN$b$);
+
+-- La contestation d'un paiement a verifier, en argent reel, suit le chemin de tout paiement conteste (suite : 390235).
+CREATE OR REPLACE FUNCTION private.pav_litige_suivi(p_commande uuid, p_type text) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT p_type IN ('charge.dispute.created', 'charge.dispute.closed')
+     AND EXISTS (SELECT 1 FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
+                  WHERE v.commande_id = p_commande AND c.environnement = 'live');
+$f$;
+-- Contestation ouverte ou perdue : la banque a repris cet argent (une demande de renseignement ne le reprend pas).
+CREATE OR REPLACE FUNCTION private.pav_conteste(p_commande uuid, p_statuts text[] DEFAULT '{ouvert,perdu}') RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT EXISTS (SELECT 1 FROM public.litiges_paiement l WHERE l.commande_id = p_commande AND l.statut = ANY (p_statuts));
+$f$;
 
 -- La banque refuse ce remboursement : l'argent est revenu a l'academie, le cas se rouvre.
 CREATE OR REPLACE FUNCTION private.pav_refus() RETURNS trigger
@@ -153,7 +163,7 @@ CREATE OR REPLACE TRIGGER pav_refus AFTER INSERT ON public.remboursements_echecs
   FOR EACH ROW EXECUTE FUNCTION private.pav_refus();
 
 -- Compte : « Paiement recu », avec la reference du paiement (RWY-...). Jamais plus que ce qui reste.
-CREATE OR REPLACE FUNCTION private.pav_compter(p_reference text, p_profil uuid, p_montant bigint, p_devise text, p_par uuid)
+CREATE OR REPLACE FUNCTION private.pav_compter(p_reference text, p_profil uuid, p_montant bigint, p_devise text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
 DECLARE
   c public.commandes_recharge;
@@ -167,6 +177,10 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = p_profil AND p.household_id = c.household_id) THEN
     RAISE EXCEPTION 'cette reference est celle d''une autre famille' USING ERRCODE = '22023';
+  ELSIF c.environnement IS DISTINCT FROM 'live' THEN
+    RAISE EXCEPTION 'paiement d''essai : aucun argent recu' USING ERRCODE = '22023';
+  ELSIF private.pav_conteste(c.id) THEN
+    RAISE EXCEPTION 'paiement conteste : la banque a repris cet argent' USING ERRCODE = 'PV001';
   ELSIF v.clos_le IS NOT NULL THEN
     RAISE EXCEPTION 'ce paiement est deja verifie' USING ERRCODE = '22023';
   ELSIF v.recu_devise IS DISTINCT FROM p_devise THEN
@@ -175,31 +189,27 @@ BEGIN
     RAISE EXCEPTION 'plus que ce qui reste de ce paiement' USING ERRCODE = '22023';
   END IF;
   UPDATE public.paiements_a_verifier SET compte_mineur = compte_mineur + p_montant WHERE commande_id = c.id;
-  PERFORM private.pav_fermer(c.id, 'compte', p_par);
 END;
 $f$;
 SELECT pg_temp.remplacer('private.fac_crediter_paiement(uuid,uuid,bigint,text,text,uuid,uuid)',
 $a$
   INSERT INTO public.wallet_entries$a$,
-$b$  PERFORM private.pav_compter(p_reference, p_profil, p_montant_mineur, p_devise, coalesce(p_valide_par, p_saisi_par));  -- PAV
+$b$  PERFORM private.pav_compter(p_reference, p_profil, p_montant_mineur, p_devise);  -- PAV
 
   INSERT INTO public.wallet_entries$b$);
+-- Le cas se ferme une fois la somme au solde et le mois paye : l'avis dit alors ce qui reste vraiment.
+SELECT pg_temp.remplacer('private.fac_crediter_paiement(uuid,uuid,bigint,text,text,uuid,uuid)',
+$a$  PERFORM private.fac_financer_profil(p_profil);$a$,
+$b$  PERFORM private.fac_financer_profil(p_profil);
+  PERFORM private.pav_fermer((SELECT c.id FROM public.commandes_recharge c  -- PAV
+      WHERE c.reference = pg_catalog.substring(pg_catalog.upper(p_reference), 'RWY-[0-9A-F]{8}')),
+    'compte', coalesce(p_valide_par, p_saisi_par));$b$);
 
 -- Compte sur un solde, puis rendu quand meme : la part en double, a reprendre par la direction.
 CREATE OR REPLACE FUNCTION private.pav_exces(v public.paiements_a_verifier) RETURNS bigint
 LANGUAGE sql IMMUTABLE SET search_path = '' AS $f$
   SELECT CASE WHEN v.compte_mineur > 0 THEN greatest(-private.pav_reste(v), 0) ELSE 0 END;
 $f$;
--- Rendu en entier, alors qu'une saisie de la meme somme, sans la reference de ce paiement, a ete faite pour la famille
--- depuis : peut-etre le meme argent. La direction regarde et clot avec un motif.
-CREATE OR REPLACE FUNCTION private.pav_double_possible(v public.paiements_a_verifier) RETURNS bigint
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT coalesce(max(s.montant_mineur), 0) FROM public.paiements_saisis s
-    JOIN public.profiles p ON p.id = s.profile_id JOIN public.commandes_recharge c ON c.household_id = p.household_id
-   WHERE c.id = v.commande_id AND v.clos_comment = 'rendu' AND s.saisi_le >= v.vu_le AND s.devise = v.recu_devise
-     AND s.montant_mineur = v.recu_mineur AND coalesce(s.reference, '') !~* 'RWY-[0-9A-F]{8}';
-$f$;
-
 -- Clos avec un motif : la direction seule. Sert aussi a dire regle un paiement a la fois compte et rendu.
 CREATE OR REPLACE FUNCTION public.paiement_a_verifier_clore(p_commande uuid, p_motif text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
@@ -217,13 +227,15 @@ BEGIN
   SELECT * INTO v FROM public.paiements_a_verifier WHERE commande_id = p_commande FOR UPDATE;
   IF v.commande_id IS NULL THEN
     RAISE EXCEPTION 'paiement introuvable' USING ERRCODE = 'P0002';
+  ELSIF private.pav_conteste(p_commande, '{ouvert}') THEN
+    RAISE EXCEPTION 'paiement conteste : attendre la reponse de la banque' USING ERRCODE = 'PV001';
   END IF;
   v_exces := private.pav_exces(v);
   IF v.clos_le IS NOT NULL AND v_exces = 0 AND private.pav_double_possible(v) = 0 THEN
     RETURN pg_catalog.jsonb_build_object('nouveau', false, 'clos_le', v.clos_le);
   END IF;
   UPDATE public.paiements_a_verifier
-     SET clos_le = pg_catalog.clock_timestamp(), clos_comment = 'motif', clos_par = auth.uid(), clos_motif = v_motif,
+     SET clos_le = coalesce(clos_le, pg_catalog.clock_timestamp()), clos_comment = 'motif', clos_par = auth.uid(), clos_motif = v_motif,
          exces_regle_mineur = exces_regle_mineur + v_exces
    WHERE commande_id = p_commande RETURNING * INTO v;
   PERFORM public.log_sensitive_access('paiement_a_verifier_clos', 'commandes_recharge', p_commande::text,
@@ -232,15 +244,9 @@ BEGIN
   RETURN pg_catalog.jsonb_build_object('nouveau', true, 'clos_le', v.clos_le);
 END;
 $f$;
--- L'avis de remboursement dit la devise rendue, qui peut etre une autre que celle de la commande.
-SELECT pg_temp.remplacer('private.fac_notifier_remboursement(uuid,text,jsonb)',
-$a$'devise', v_c.devise, 'portee', 'foyer'),$a$, $b$'devise', coalesce(p_params ->> 'devise', v_c.devise), 'portee', 'foyer'),$b$);
-SELECT pg_temp.remplacer('private.fac_notifier_remboursement(uuid,text,jsonb)',
-$a$'devise', v_c.devise,
-$a$, $b$'devise', coalesce(p_params ->> 'devise', v_c.devise),
-$b$);
 REVOKE ALL ON FUNCTION private.pav_fermer(uuid, text, uuid), private.pav_noter_rendu(uuid, bigint, text), private.pav_refus(),
-  private.pav_compter(text, uuid, bigint, text, uuid), private.pav_exces(public.paiements_a_verifier),
-  private.pav_reste(public.paiements_a_verifier), private.pav_double_possible(public.paiements_a_verifier),
+  private.pav_compter(text, uuid, bigint, text), private.pav_litige_suivi(uuid, text),
+  private.pav_conteste(uuid, text[]), private.pav_exces(public.paiements_a_verifier),
+  private.pav_reste(public.paiements_a_verifier),
   public.paiement_a_verifier_clore(uuid, text) FROM public, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.paiement_a_verifier_clore(uuid, text) TO authenticated;

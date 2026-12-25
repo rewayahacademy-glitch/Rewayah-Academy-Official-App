@@ -1,6 +1,6 @@
 -- PAIEMENT A VERIFIER (25/12/2026), migrations 20261226390220 a 390235 : ce qui arrive apres coup.
 --   1. la famille lit un avis neuf, jamais « paiement recu » ;   2. des frais de famille en verification ne sont pas une dette,
---   nulle part ;   3. contestation bancaire, ouvert ou clos ;   4. une autre devise ;   5. un cas qui se rouvre ;
+--   nulle part ;   3. contestation bancaire, ouvert ou clos (la suite dans _verite) ;   4. une autre devise ;   5. un cas qui se rouvre ;
 --   6. somme inconnue ;   7. qui recoit l'alerte ;   8. compte sans la reference, puis rendu.
 \set ON_ERROR_STOP 1
 \o /dev/null
@@ -106,9 +106,6 @@ BEGIN
   v := public.fiche_eleve_direction(essai.eleve(p)) #> '{paiement,a_verifier,0}'; EXECUTE 'RESET ROLE';
   RETURN v;
 END $$;
-CREATE FUNCTION pg_temp.argent() RETURNS text LANGUAGE sql AS $$
-  SELECT (SELECT count(*)||'/'||coalesce(sum(amount_minor),0) FROM public.wallet_entries)||' '||(SELECT count(*) FROM public.dettes_famille)
-      ||' '||(SELECT count(*) FROM public.remboursements_paiement) $$;
 
 -- 1. Un avis neuf : une application d'avant ne dit pas « le solde est a jour »
 INSERT INTO public.notifications(destinataire, foyer_id, evenement, params, destination)
@@ -162,26 +159,25 @@ INSERT INTO public.dettes_famille (household_id, montant_mineur, devise, motif) 
 SELECT essai.vrai(essai.recap(2, '[{"detteFamille":"true","devise":"USD"}]'::jsonb) IS NOT NULL, '2 : des frais neufs se reglent seuls');
 SELECT essai.vrai(pg_temp.clore(2, 'somme rendue') = 'clos' AND pg_temp.en_dette() = 'true,true,true,true,true,true', '2 : clos, ils sont de nouveau dus');
 
--- 3. La banque conteste : la direction le sait, aucun argent ne bouge
+-- 3. La banque conteste : la direction le sait, la famille aussi, comme pour tout paiement
 SELECT pg_temp.ouvrir(3, essai.choix(3)), pg_temp.encaisser(3, 5000);
 SELECT pg_temp.saisir(3, 5000, reference) FROM c WHERE n=3;
-CREATE TEMP TABLE argent AS SELECT pg_temp.argent() AS a, pg_temp.cas(3) AS cas;
 SELECT essai.vrai(pg_temp.litige(3,'created','needs_response','evt_d3a') = 'litige_ouvert', '3 : clos, puis conteste');
 SELECT essai.vrai(pg_temp.recus(3,'litige_ouvert') = 1 AND pg_temp.recus(3,'litige_ouvert','ac000000-0000-4000-8000-000000000001') = 1,
   '3 : la direction et la comptabilite, une fois');
 SELECT essai.vrai((SELECT x.destination = '/admin/eleves/'||essai.eleve(3) AND x.geste_requis AND NOT x.params ? 'montant_mineur'
   FROM public.notifications x WHERE x.evenement='litige_ouvert' AND x.destinataire='a0000000-0000-4000-8000-000000000001'), '3 : vers le dossier, a traiter, sans montant');
-SELECT essai.vrai(pg_temp.avis(3,'litige_ouvert') = 0, '3 : la famille n''est pas prevenue par ce lot');
+SELECT essai.vrai(pg_temp.avis(3,'litige_ouvert') = 1, '3 : la famille, une fois');
 SELECT essai.vrai(pg_temp.dossier(3)#>>'{contestation,statut}' = 'ouvert' AND pg_temp.dossier(3)#>>'{contestation,montant_mineur}' = '5000', '3 : le dossier le dit');
 SELECT essai.vrai(pg_temp.litige(3,'created','needs_response','evt_d3b') = 'litige_deja_ouvert' AND pg_temp.recus(3,'litige_ouvert') = 1, '3 : une seule fois');
 SELECT essai.vrai(pg_temp.litige(3,'closed','lost','evt_d3c') = 'litige_perdu', '3 : perdue');
 SELECT essai.vrai(pg_temp.recus(3,'litige_clos') = 1 AND pg_temp.dossier(3)#>>'{contestation,statut}' = 'perdu', '3 : la direction lit l''issue');
 SELECT essai.vrai(pg_temp.litige(3,'closed','lost','evt_d3d') = 'litige_deja_clos' AND pg_temp.recus(3,'litige_clos') = 1, '3 : l''issue une seule fois');
-SELECT essai.vrai(pg_temp.argent() = a AND pg_temp.cas(3) = cas, '3 : aucun argent, aucun frais, le cas ne bouge pas') FROM argent;
+SELECT pg_temp.cas_est(3, 'recu 5000, rendu 0, compte 5000, conteste', '3 : la banque a repris l''argent');
 -- Ouvert, gagnee, et l'issue arrive avant l'ouverture
 SELECT pg_temp.ouvrir(4, essai.choix(4)), pg_temp.encaisser(4, 5000);
-SELECT essai.vrai(pg_temp.litige(4,'closed','won','evt_d4a') = 'litige_gagne' AND pg_temp.litige(4,'created','needs_response','evt_d4b') = 'litige_deja_clos'
-  AND pg_temp.recus(4,'litige_clos') = 1 AND pg_temp.recus(4,'litige_ouvert') = 0, '3 : dans le desordre');
+SELECT essai.vrai(pg_temp.litige(4,'closed','won','evt_d4a') = 'litige_gagne' AND pg_temp.litige(4,'created','needs_response','evt_d4b') = 'litige_deja_ouvert'
+  AND pg_temp.recus(4,'litige_clos') = 1 AND pg_temp.recus(4,'litige_ouvert') = 1, '3 : dans le desordre, une fois chacun');
 -- Une demande de renseignement : notee, sans alerte
 SELECT pg_temp.ouvrir(5, essai.choix(5)), pg_temp.encaisser(5, 5000);
 SELECT essai.vrai(pg_temp.litige(5,'created','warning_needs_response','evt_d5a') = 'enquete' AND pg_temp.recus(5,'litige_ouvert') = 0
