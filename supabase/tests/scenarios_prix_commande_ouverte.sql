@@ -284,6 +284,12 @@ SELECT essai.vrai((SELECT nombre FROM private.sante_constats(clock_timestamp()) 
 SELECT private.sante_passer(clock_timestamp());
 SELECT essai.vrai(EXISTS (SELECT 1 FROM public.notifications WHERE evenement='application_souci' AND params->>'sujet'='notifications'), '6 : la direction est prevenue');
 
+-- 7. Le mois en cours est celui des factures. La premiere heure du mois a Paris est encore le mois d'avant a l'heure UTC :
+--    le mois des factures est deplace ici, pour que l'essai voie la difference n'importe quel jour.
+CREATE OR REPLACE FUNCTION private.fac_mois_courant() RETURNS date LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$ SELECT DATE '2035-05-01' $$;
+SELECT essai.vrai(pg_temp.lu(5)='2035-05-01 false', '7 : la direction lit le mois des factures : '||pg_temp.lu(5));
+
 \o
 SELECT 'PRIX D''UNE COMMANDE OUVERTE : scenarios verts' AS resultat;
 ROLLBACK;
