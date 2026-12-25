@@ -84,15 +84,30 @@ void main() {
         )));
         await tester.pumpAndSettle();
         await filmer(tester, '${nom}_$langueSite', (Pellicule f) async {
+          // Le mot de Praxis change avec la réponse : sur plus ou moins de lignes, tout l'écran monte ou descend d'un coup. La découpe suit le titre.
+          double titre() => tester.getTopLeft(find.byWidgetPredicate((Widget w) => w is Semantics && (w.properties.header ?? false)).last).dy;
+          final double depart = titre();
+          double suivi = 0;
+          Future<void> suivre(int ms) async {
+            final int image = f.n;
+            await f.tourner(33);
+            final double ecart = titre() - depart;
+            if ((ecart - suivi).abs() > 1) {
+              f.repere.add('sauter ${nom == 'niveau' ? 'question-niveau' : 'pour-qui'} $image ${ecart.toStringAsFixed(1)}');
+              suivi = ecart;
+            }
+            await f.tourner(ms - 33);
+          }
+
           await f.toucher(find.text(reponse()));
           if (nom == 'garde') {                                          // enseigner : l'application va droit à la candidature
-            f.repere.add('sauter apprendre-enseigner ${f.n} ${langueSite == 'ar' ? -139 : -117}');   // la découpe remonte d'un coup : Praxis y est en entier, jamais coupé
+            f.repere.add('sauter apprendre-enseigner ${f.n} ${langueSite == 'ar' ? -135 : -117}');   // la découpe remonte d'un coup : Praxis y est en entier, jamais coupé
             await f.tourner(2640);
             return;
           }
-          await f.tourner(858);
+          await suivre(858);
           await f.toucher(find.text(t.commun.continuer));
-          await f.tourner(nom == 'pour_qui' ? 660 : 1386);
+          await suivre(nom == 'pour_qui' ? 660 : 1386);
           if (nom == 'pour_qui') {
             for (int i = 1; i <= motsSite.adam.length; i++) { await tester.enterText(find.byType(TextField), motsSite.adam.substring(0, i)); await f.tourner(132); }
             await f.tourner(891);
