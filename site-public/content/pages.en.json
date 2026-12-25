@@ -2662,7 +2662,8 @@
      "paragraphs": [
       "To create an account: name, email address, interface language, country of residence and time zone.",
       "For a student: date of birth, which we use to choose the right plan and the rules that apply to minors.",
-      "Optional: photo, phone number, address, level and preferred times.",
+      "For a child: a photo, which the app asks for before you send the class request. The child’s teacher, classmates and household can see it, and so can we.",
+      "Optional: phone number, address, level, preferred times and, for an adult, a photo.",
       "During classes: attendance, the class logbook and the student’s progress.",
       "For payment: the months paid for and the invoices. The payment itself goes through a payment provider.",
       "For a teacher: an identity document, kept separately in a private space.",
