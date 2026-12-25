@@ -81,13 +81,18 @@ class PlaceLecture {
   /// Vrai tant que le compte ne l'a pas recue.
   final bool aEnvoyer;
 
-  /// Vrai quand [autre] dit le meme endroit, au meme moment.
-  bool memeQue(PlaceLecture autre) =>
+  /// Vrai quand [autre] dit le meme endroit.
+  bool memeEndroitQue(PlaceLecture autre) =>
       autre.ressource == ressource &&
-      autre.le.isAtSameMomentAs(le) &&
       autre.endroit == endroit &&
       autre.sourate == sourate &&
       autre.verset == verset;
+
+  /// Vrai quand elle dit un endroit lu depuis [connue], ailleurs que la. Un
+  /// document qui s'ouvre hors de l'application n'en dit aucun.
+  bool luDepuis(PlaceLecture? connue) =>
+      (endroit != null || sourate != null) &&
+      (connue == null || le.isAfter(connue.le) && !memeEndroitQue(connue));
 
   /// La place, telle que le serveur la recoit. Un parent qui lit avec son enfant
   /// n'en change pas la taille du texte.
@@ -109,19 +114,25 @@ class PlaceLecture {
     if (aEnvoyer) 'a_envoyer': true,
   };
 
-  /// La meme place, a un autre moment, ou recue par le compte.
-  PlaceLecture avec({DateTime? le, bool? avecUnParent, bool? aEnvoyer}) =>
-      PlaceLecture(
-        ressource: ressource,
-        le: le ?? this.le,
-        endroit: endroit,
-        sourate: sourate,
-        verset: verset,
-        page: page,
-        zoom: zoom,
-        avecUnParent: avecUnParent ?? this.avecUnParent,
-        aEnvoyer: aEnvoyer ?? this.aEnvoyer,
-      );
+  /// La meme place, a un autre moment, ou recue par le compte ; [page] et [zoom]
+  /// la completent, ils ne changent pas ce qu'elle dit deja.
+  PlaceLecture avec({
+    DateTime? le,
+    bool? avecUnParent,
+    bool? aEnvoyer,
+    int? page,
+    double? zoom,
+  }) => PlaceLecture(
+    ressource: ressource,
+    le: le ?? this.le,
+    endroit: endroit,
+    sourate: sourate,
+    verset: verset,
+    page: this.page ?? page,
+    zoom: this.zoom ?? zoom,
+    avecUnParent: avecUnParent ?? this.avecUnParent,
+    aEnvoyer: aEnvoyer ?? this.aEnvoyer,
+  );
 }
 
 /// La lecture d'une personne : ses places, et comment elle lit.

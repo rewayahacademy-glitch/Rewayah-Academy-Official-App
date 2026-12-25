@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
@@ -173,9 +175,11 @@ class FauxNavigationCoran implements PortNavigationCoran {
   /// La position de groupe rendue par le port.
   PositionLecture? groupe;
 
-  /// Les positions que l'ecran a demande d'ecrire, avec leur origine.
-  final List<({PositionLecture position, OrigineNavigation origine})>
-  ecritures = <({PositionLecture position, OrigineNavigation origine})>[];
+  /// Les pages que l'ecran a gardees, avec leur origine.
+  final List<PageArretee> ecritures = <PageArretee>[];
+
+  /// Sa place, telle que le Coran ouvert la rend.
+  Future<PositionLecture?> dernierePositionPersonnelle() async => personnelle;
 
   @override
   Future<int?> pageDe(CibleCoran cible) async => switch (cible) {
@@ -186,15 +190,16 @@ class FauxNavigationCoran implements PortNavigationCoran {
   };
 
   @override
-  Future<PositionLecture?> dernierePositionPersonnelle() async => personnelle;
-
-  @override
-  Future<bool> memoriserPositionPersonnelle(
-    PositionLecture position, {
-    required OrigineNavigation origine,
-  }) async {
-    ecritures.add((position: position, origine: origine));
-    return origine == OrigineNavigation.personnelle;
+  LectureCoran ouvrir({
+    void Function(PositionLecture place)? asseoir,
+    void Function(PositionLecture place)? proposer,
+  }) {
+    if (asseoir != null) {
+      scheduleMicrotask(() {
+        if (personnelle case final PositionLecture place) asseoir(place);
+      });
+    }
+    return _FausseLecture(this);
   }
 
   @override
@@ -203,6 +208,42 @@ class FauxNavigationCoran implements PortNavigationCoran {
   @override
   Future<List<ResultatRechercheCoran>> rechercheRapide(String requete) async =>
       const <ResultatRechercheCoran>[];
+}
+
+/// Le Coran ouvert, sans carnet : il garde ce qu'on lui donne, une fois une page
+/// tournee.
+class _FausseLecture implements LectureCoran {
+  _FausseLecture(this._navigation);
+
+  final FauxNavigationCoran _navigation;
+  bool _tournee = false;
+
+  @override
+  Future<PositionLecture?> get place =>
+      _navigation.dernierePositionPersonnelle();
+
+  @override
+  void tourner() => _tournee = true;
+
+  @override
+  bool garder(PageArretee page) {
+    if (!_tournee || page.origine != OrigineNavigation.personnelle) {
+      return false;
+    }
+    _navigation.ecritures.add(page);
+    return true;
+  }
+
+  @override
+  void envoyer() {}
+
+  @override
+  void rouvrir() {}
+
+  @override
+  void fermer([PageArretee? derniere]) {
+    if (derniere != null) garder(derniere);
+  }
 }
 
 /// Une source de layout qui se dit fidele et rend de vraies lignes.

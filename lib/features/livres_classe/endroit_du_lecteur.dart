@@ -22,21 +22,19 @@ typedef PageComptee = ({int numero, ReglageLivre dans});
 ///    ligne lue qui dit la page.
 /// 3. **Ce qu'on ne sait pas ne se montre pas, et ne se garde pas.** Tant qu'un
 ///    fichier en route peut le dire, on l'attend.
+///
+/// Quand une place s'ecrit, et pour qui, c'est `LectureOuverte` (le carnet).
 class EndroitDuLecteur {
-  /// Ouvre [livre] dans [reglage], a [place] ; sans place, au debut. [sur] :
-  /// faux quand on n'a pas pu lire ce que le compte garde ; ouvrir le livre ne
-  /// l'efface pas.
+  /// Ouvre [livre] dans [reglage], a [place] ; sans place, au debut.
   EndroitDuLecteur({
     required this.livre,
     required ReglageLivre reglage,
     required this.fichier,
     required this.redemander,
     PlaceLivre? place,
-    bool sur = true,
   }) : _reglage = reglage {
     _partie = plan.ouverts.first.partie;
     _page = (numero: plan.premier, dans: reglage);
-    _incertain = !sur;
     if (place != null) _poser(place);
   }
 
@@ -57,10 +55,6 @@ class EndroitDuLecteur {
   late PartieLivre _partie;
   PageComptee? _page;
   LieuLivre? _ligne;
-
-  /// Vrai quand le livre s'est ouvert au debut faute de savoir ou l'on en etait :
-  /// rien ne se garde tant que la personne n'a pas tourne une page.
-  bool _incertain = false;
 
   /// La page montree quand celle de l'endroit ne peut pas se savoir dans cette
   /// taille ([_approcher]). Elle ne change pas l'endroit, et ne se garde pas.
@@ -89,7 +83,7 @@ class EndroitDuLecteur {
   /// n'est pas lue, ou qu'elle n'est que proche ([_proche]).
   PlaceLivre? get place {
     final VoletLivre volet = this.volet;
-    if (_incertain || _lu(volet) == null) return null;
+    if (_lu(volet) == null) return null;
     final int? numero = _numeroDans(_reglage);
     final LieuLivre? ligne = _ligneSue;
     if (numero == null || ligne == null) return null;
@@ -107,11 +101,10 @@ class EndroitDuLecteur {
   bool aller(int numero, {required ReglageLivre dans}) {
     final PlanLivre pages = dans.plan(livre);
     final int cible = pages.borner(numero);
-    if (!_incertain && _numeroSansLigne(dans) == cible) return false;
+    if (_numeroSansLigne(dans) == cible) return false;
     _partie = pages.voletDe(cible).partie;
     _page = (numero: cible, dans: dans);
     _ligne = null;
-    _incertain = false;
     avancer();
     return true;
   }
@@ -122,11 +115,9 @@ class EndroitDuLecteur {
     avancer();
   }
 
-  /// Va a [place]. Quand sa partie s'est fermee depuis, rien ne bouge, et rien
-  /// ne se garde a sa place.
+  /// Va a [place]. Quand sa partie s'est fermee depuis, rien ne bouge.
   void _poser(PlaceLivre place) {
-    _incertain = !plan.ouverts.any((VoletLivre v) => v.partie == place.partie);
-    if (_incertain) return;
+    if (!plan.ouverts.any((VoletLivre v) => v.partie == place.partie)) return;
     _partie = place.partie;
     _page = null;
     _ligne = place.lieu;

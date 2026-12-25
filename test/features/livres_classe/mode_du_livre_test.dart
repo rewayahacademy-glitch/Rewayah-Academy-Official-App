@@ -319,20 +319,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la place retenue est celle qu on lisait, pas celle d une taille '
-      'essayee', (WidgetTester tester) async {
+  testWidgets('essayer une taille ne change pas la place retenue ; une page '
+      'tournee s y garde', (WidgetTester tester) async {
     await _arrete(LivreClasse.coran, 9);
+    final String avant = (await _retenue(LivreClasse.coran)).garde;
     await _ouvrir(tester, LivreClasse.coran);
     await _toucher(tester, _bouton);
     await _toucher(tester, _age(AgeLivre.adultes));
     final int adulte = _page(tester).numero;
-    await tester.pump(AppDelais.pageLue);
+    await tester.pump(AppDelais.pageLue * 2);
+    await tester.pumpAndSettle();
+    expect((await _retenue(LivreClasse.coran)).garde, avant);
+
+    await _toucher(tester, find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pump(AppDelais.pageLue * 2);
     await tester.pumpAndSettle();
     final PlaceLivre retenue = await _retenue(LivreClasse.coran);
-    expect(retenue.page, adulte);
-    // La page 9 des enfants commence plus loin que cette page d'adulte.
-    final LivreLu enfants = _lire('coran-enfants');
-    expect(enfants.pageDe(retenue.lieu, ''), 9);
+    expect(retenue.page, adulte + 1);
+    expect(retenue.pages, startsWith('coran-adultes@'));
   });
 
   testWidgets('la page d avant reste tant que la nouvelle n est pas lue ; de '

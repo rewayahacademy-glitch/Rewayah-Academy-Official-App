@@ -78,21 +78,45 @@ enum OrigineNavigation {
   ouverture,
 }
 
+/// Une page ou l'on s'est arrete, et qui l'a tournee.
+typedef PageArretee = ({PositionLecture position, OrigineNavigation origine});
+
+/// Le Coran ouvert par une personne : ou elle en est, et ce qui s'en garde. Les
+/// memes regles qu'un livre (`LectureOuverte`, du carnet).
+abstract class LectureCoran {
+  /// Ou elle en est, des qu'on en sait assez pour ouvrir ; `null` : elle n'a rien
+  /// commence.
+  Future<PositionLecture?> get place;
+
+  /// Elle vient de tourner, ou de choisir, une page.
+  void tourner();
+
+  /// Elle s'est arretee a [page]. Faux, sans rien ecrire, quand elle n'a rien
+  /// tourne depuis l'ouverture, ou quand ce n'est pas elle
+  /// ([OrigineNavigation]).
+  bool garder(PageArretee page);
+
+  /// L'application passe derriere : ce qui attend part.
+  void envoyer();
+
+  /// Elle revient devant : c'est une nouvelle ouverture.
+  void rouvrir();
+
+  /// Le Coran se ferme sur [derniere].
+  void fermer([PageArretee? derniere]);
+}
+
 /// La navigation dans le mushaf et les positions de reprise.
 abstract class PortNavigationCoran {
   /// La page correspondant a une cible, ou `null` si la cible n'existe pas.
   Future<int?> pageDe(CibleCoran cible);
 
-  /// La derniere position personnelle du lecteur, ou `null` s'il n'en a pas.
-  Future<PositionLecture?> dernierePositionPersonnelle();
-
-  /// Enregistre la position personnelle.
-  ///
-  /// [origine] doit valoir [OrigineNavigation.personnelle] : toute autre
-  /// valeur rend `false` **sans ecrire**. Voir [OrigineNavigation].
-  Future<bool> memoriserPositionPersonnelle(
-    PositionLecture position, {
-    required OrigineNavigation origine,
+  /// Ouvre le Coran pour la personne qui lit. [asseoir] : on sait ou elle en est,
+  /// et elle n'a rien tourne ; l'ecran y va. [proposer] : elle a deja tourne une
+  /// page, celle-ci a ete lue ailleurs.
+  LectureCoran ouvrir({
+    void Function(PositionLecture place)? asseoir,
+    void Function(PositionLecture place)? proposer,
   });
 
   /// La position ou le groupe reprend le cours, ou `null`.

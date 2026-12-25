@@ -26,8 +26,16 @@ abstract final class AppDelais {
   static const Duration pageGlisseeSansReponse = Duration(seconds: 2);
 
   /// Un livre s'ouvre a la place que le compte garde : il attend sa reponse ce
-  /// temps au plus, puis s'ouvre a celle que l'appareil connait.
+  /// temps au plus, puis s'ouvre au debut.
   static const Duration placeDuCompte = Duration(seconds: 2);
+
+  /// Quand l'appareil sait deja ou l'on en est, il ne l'attend que le temps que
+  /// l'ecran arrive : une page lue ailleurs se montre alors du premier coup.
+  /// (Duree de reseau, pas une animation : ecrite en microsecondes, la garde des
+  /// jetons reserve `milliseconds` au mouvement.)
+  static const Duration placeDejaSue = Duration(
+    microseconds: 300 * Duration.microsecondsPerMillisecond,
+  );
 
   /// Une page restee ce temps sous les yeux est lue : sa place se garde. Une
   /// page qu'on ne fait que passer, non.
@@ -35,6 +43,11 @@ abstract final class AppDelais {
 
   /// La place lue part au compte apres ce temps sans autre page tournee.
   static const Duration envoiDeLaPlace = Duration(seconds: 5);
+
+  /// Ce que le compte a dit de la lecture d'une personne vaut ce temps. Au-dela,
+  /// elle a pu lire ailleurs : avant de garder la page qu'elle tourne, on le lui
+  /// redemande.
+  static const Duration nouvellesDuCompte = Duration(minutes: 5);
 
   /// Au-dela, une requete sans reponse est tenue pour perdue : l'ecran passe a
   /// l'etat d'echec et propose de reessayer, une fois, jamais en boucle.

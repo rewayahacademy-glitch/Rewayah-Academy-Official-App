@@ -1,5 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
+    show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/tc_bibliotheque/carnet_lecture.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_range.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
@@ -11,6 +15,7 @@ import 'package:rewayah_academy/core/tc_etat_partage/port_etat_partage.dart';
 import 'package:rewayah_academy/core/tc_etat_partage/shared_content_state.dart';
 import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart';
 
+import '../../support/faux_ma_lecture.dart';
 import 'faux/faux_corpus_coran.dart';
 import 'goldens/corpus_reference.dart';
 
@@ -54,29 +59,52 @@ void main() {
   late CorpusReference reference;
   late FauxServiceCoranGolden service;
   late FauxCorpusCoran corpus;
-  late List<PlaceLecture> gardees;
-  PlaceLecture? place;
+  late FauxMaLecture compte;
 
   setUpAll(() => reference = CorpusReference.charger());
   setUp(() {
     service = FauxServiceCoranGolden(reference);
     corpus = FauxCorpusCoran(reference);
-    gardees = <PlaceLecture>[];
-    place = null;
+    compte = FauxMaLecture();
   });
 
   NavigationCoran navigation({
     PortEtatPartage? partage,
-    bool connecte = true,
-  }) => NavigationCoran(
-    corpus: corpus,
-    lirePlace: () async => place,
-    garderPlace: (PlaceLecture nouvelle) {
-      if (connecte) gardees.add(nouvelle);
-      return connecte;
-    },
-    etatPartage: partage,
-  );
+    String? profil = 'moi',
+  }) {
+    final ProviderContainer c = ProviderContainer(
+      overrides: lecteurConnecte(
+        compte: compte,
+        appareil: StockagePreferencesMemoire(),
+        profil: profil,
+      ),
+    )..listen(carnetLectureProvider, (_, _) {});
+    addTearDown(c.dispose);
+    return NavigationCoran(
+      corpus: corpus,
+      carnet: () => c.read(carnetLectureProvider.notifier),
+      etatPartage: partage,
+    );
+  }
+
+  /// Le compte garde cette place dans le Coran.
+  void lue(PlaceLecture place) =>
+      compte.moi = LectureDe(places: placesDe(<PlaceLecture>[place]));
+
+  /// Le Coran ouvert, une page tournee, puis garde a [page] et ferme.
+  Future<bool> garder(
+    PageArretee page, {
+    String? profil = 'moi',
+    bool tourner = true,
+  }) async {
+    final LectureCoran lecture = navigation(profil: profil).ouvrir();
+    await pumpEventQueue();
+    if (tourner) lecture.tourner();
+    final bool garde = lecture.garder(page);
+    lecture.fermer();
+    await pumpEventQueue();
+    return garde;
+  }
 
   group('les cinq navigations de la specification', () {
     test('par page', () async {
@@ -114,90 +142,143 @@ void main() {
     });
   });
 
+  const PositionLecture page3 = PositionLecture(page: 3, sourate: 2, verset: 6);
+
   group('position personnelle', () {
     test('elle est lue dans le carnet de la personne', () async {
-      place = PlaceLecture(
-        ressource: ressourceCoran,
-        le: DateTime.utc(2026, 12, 24, 18),
-        sourate: 2,
-        verset: 6,
-        page: 3,
-        zoom: 1.5,
+      lue(
+        PlaceLecture(
+          ressource: ressourceCoran,
+          le: DateTime.utc(2026, 12, 24, 18),
+          sourate: 2,
+          verset: 6,
+          page: 3,
+          zoom: 1.5,
+        ),
       );
 
-      final PositionLecture? lue = await navigation()
-          .dernierePositionPersonnelle();
+      final PositionLecture? place = await navigation().ouvrir().place;
 
-      expect(lue?.page, 3);
-      expect(lue?.zoom, 1.5);
-      expect(lue?.misAJourLe, DateTime.utc(2026, 12, 24, 18));
+      expect(place?.page, 3);
+      expect(place?.zoom, 1.5);
+      expect(place?.misAJourLe, DateTime.utc(2026, 12, 24, 18));
     });
 
     test('un verset sans page retrouve sa page dans le corpus', () async {
       // Un compte qui n'est pas celui d'un eleve garde le verset seul.
-      place = PlaceLecture(
-        ressource: ressourceCoran,
-        le: DateTime.utc(2026, 12, 24, 18),
-        sourate: 2,
-        verset: 17,
+      lue(
+        PlaceLecture(
+          ressource: ressourceCoran,
+          le: DateTime.utc(2026, 12, 24, 18),
+          sourate: 2,
+          verset: 17,
+        ),
       );
 
-      expect((await navigation().dernierePositionPersonnelle())?.page, 4);
+      expect((await navigation().ouvrir().place)?.page, 4);
     });
 
     test(
       'rien de lu : pas de position personnelle, jamais la page 1',
       () async {
-        expect(await navigation().dernierePositionPersonnelle(), isNull);
+        expect(await navigation().ouvrir().place, isNull);
       },
     );
 
     test('une navigation personnelle s ecrit', () async {
-      final bool ecrit = await navigation().memoriserPositionPersonnelle(
-        const PositionLecture(page: 3, sourate: 2, verset: 6),
-        origine: OrigineNavigation.personnelle,
-      );
-
-      expect(ecrit, isTrue);
-      expect(gardees.single.ressource, ressourceCoran);
       expect(
-        (gardees.single.page, gardees.single.sourate, gardees.single.verset),
-        (3, 2, 6),
+        await garder((position: page3, origine: OrigineNavigation.personnelle)),
+        isTrue,
       );
+      final PlaceLecture gardee = compte.moi.places[ressourceCoran]!;
+      expect((gardee.page, gardee.sourate, gardee.verset), (3, 2, 6));
     });
 
-    test('sans personne connectee, elle dit qu elle n a rien garde', () async {
+    test('sans page tournee, rien ne s ecrit', () async {
       expect(
-        await navigation(connecte: false).memoriserPositionPersonnelle(
-          const PositionLecture(page: 3, sourate: 2, verset: 6),
+        await garder((
+          position: page3,
           origine: OrigineNavigation.personnelle,
-        ),
+        ), tourner: false),
         isFalse,
       );
-      expect(gardees, isEmpty);
+      expect(compte.envois, isEmpty);
+    });
+
+    test('sans personne connectee, rien ne part', () async {
+      await garder((
+        position: page3,
+        origine: OrigineNavigation.personnelle,
+      ), profil: null);
+      expect(compte.appels, isEmpty);
+    });
+  });
+
+  group('la page d un verset se cherche : une page tournee d ici la ne compte '
+      'pas encore', () {
+    test('elle etait connue : on la propose, et rien ne l efface', () async {
+      lue(
+        PlaceLecture(
+          ressource: ressourceCoran,
+          le: DateTime.utc(2026, 12, 24, 18),
+          sourate: 2,
+          verset: 17,
+        ),
+      );
+      final List<String> dits = <String>[];
+      final LectureCoran lecture = navigation().ouvrir(
+        asseoir: (PositionLecture p) => dits.add('asseoir ${p.page}'),
+        proposer: (PositionLecture p) => dits.add('proposer ${p.page}'),
+      )..tourner();
+      await pumpEventQueue();
+      expect(dits, <String>['proposer 4']);
+      expect(
+        lecture.garder((
+          position: page3,
+          origine: OrigineNavigation.personnelle,
+        )),
+        isFalse,
+      );
+      lecture
+        ..tourner()
+        ..fermer((position: page3, origine: OrigineNavigation.personnelle));
+      await pumpEventQueue();
+      expect(compte.moi.places[ressourceCoran]!.page, 3);
+    });
+
+    test('il n y en avait pas : elle compte', () async {
+      final LectureCoran lecture = navigation().ouvrir()..tourner();
+      await pumpEventQueue();
+      lecture.fermer((position: page3, origine: OrigineNavigation.personnelle));
+      await pumpEventQueue();
+      expect(compte.moi.places[ressourceCoran]!.page, 3);
     });
   });
 
   group('invariant J2 : la classe n ecrit jamais la position de l eleve', () {
-    test('une page tournee par le groupe n ecrit rien', () async {
-      final bool ecrit = await navigation().memoriserPositionPersonnelle(
-        const PositionLecture(page: 300, sourate: 2, verset: 6),
-        origine: OrigineNavigation.groupe,
+    for (final OrigineNavigation origine in <OrigineNavigation>[
+      // Une page tournee par le groupe.
+      OrigineNavigation.groupe,
+      // L'ouverture de l'ecran.
+      OrigineNavigation.ouverture,
+    ]) {
+      test(
+        '${origine.name} n ecrit rien, ni en lisant ni en fermant',
+        () async {
+          const PositionLecture loin = PositionLecture(
+            page: 300,
+            sourate: 2,
+            verset: 6,
+          );
+          expect(await garder((position: loin, origine: origine)), isFalse);
+          final LectureCoran lecture = navigation().ouvrir()..tourner();
+          await pumpEventQueue();
+          lecture.fermer((position: loin, origine: origine));
+          await pumpEventQueue();
+          expect(compte.envois, isEmpty);
+        },
       );
-
-      expect(ecrit, isFalse);
-      expect(gardees, isEmpty);
-    });
-
-    test('l ouverture de l ecran n ecrit rien non plus', () async {
-      final bool ecrit = await navigation().memoriserPositionPersonnelle(
-        const PositionLecture(page: 1, sourate: 1, verset: 1),
-        origine: OrigineNavigation.ouverture,
-      );
-
-      expect(ecrit, isFalse);
-      expect(gardees, isEmpty);
-    });
+    }
   });
 
   group('position de groupe', () {

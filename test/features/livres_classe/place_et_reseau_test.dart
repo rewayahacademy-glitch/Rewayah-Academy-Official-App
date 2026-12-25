@@ -122,6 +122,7 @@ Future<void> _ouvrir(
   required Size ecran,
   double texte = 1,
   ValueNotifier<bool>? ouvert,
+  FauxMaLecture? compte,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   fixerVueCapture(tester, ecran, 1);
@@ -141,7 +142,7 @@ Future<void> _ouvrir(
         memoireLivresClasseProvider.overrideWithValue(
           MemoireLivresClasse(_appareil, 'moi'),
         ),
-        ...lecteurConnecte(appareil: _appareil),
+        ...lecteurConnecte(compte: compte, appareil: _appareil),
         accesLivreClasseProvider.overrideWith(
           (Ref _, LivreClasse _) => _acces(),
         ),
@@ -253,42 +254,109 @@ void main() {
     final int adulte = _memeEndroit(LivreClasse.coran, lue, _enfants, _adultes);
     final int ado = _memeEndroit(LivreClasse.coran, lue, _enfants, _ados);
 
-    testWidgets('$ou : une taille qui n arrive pas ne se garde pas ; '
-        '« Reessayer » rend la meme ligne', (WidgetTester tester) async {
+    testWidgets('$ou : une taille choisie, arrivee ou non, ne change pas la '
+        'place ; « Reessayer » rend la meme ligne', (
+      WidgetTester tester,
+    ) async {
       await _lisait(LivreClasse.coran, lue);
+      final String gardee = (await _place(LivreClasse.coran))!.garde;
       await _ouvrir(tester, LivreClasse.coran, ecran: ecran);
       _coupes.add('coran-adolescents');
       await _ouvrirLeChoix(tester);
       await _choisir(tester, AgeLivre.adultes);
       await _attendre(tester);
       expect(_pages(tester), contains(adulte));
-      final String gardee = (await _place(LivreClasse.coran))!.garde;
-      expect(gardee, startsWith('coran|coran-adultes@'));
 
       await _choisir(tester, AgeLivre.adolescents);
       await _attendre(tester);
       expect(_reessayer, findsOneWidget);
       // Rien de faux ne se dit : pas de « page 1 » qu'on n'a pas ouverte.
       expect(find.textContaining('113'), findsNothing);
-      expect(
-        (await _place(LivreClasse.coran))!.garde,
-        gardee,
-        reason: 'la page d une taille pas arrivee s est gardee',
-      );
+      expect((await _place(LivreClasse.coran))!.garde, gardee);
 
-      // Le reseau revient : la meme ligne, et c'est elle qui se garde.
+      // Le reseau revient : la meme ligne.
       _coupes.clear();
       await tester.tap(_reessayer);
       await _attendre(tester);
       expect(_pages(tester), contains(ado));
-      final PlaceLivre apres = (await _place(LivreClasse.coran))!;
-      expect(apres.page, ado);
-      expect(apres.pages, startsWith('coran-adolescents@'));
       await _choisir(tester, AgeLivre.enfants);
       await _attendre(tester);
       expect(_pages(tester), contains(lue));
+      expect((await _place(LivreClasse.coran))!.garde, gardee);
       expect(tester.takeException(), isNull);
     });
+
+    for (final (ReglageLivre mode, int page) in <(ReglageLivre, int)>[
+      (_adultes, adulte),
+      (_enfants, lue),
+    ]) {
+      for (final ReglageLivre compteDans in <ReglageLivre>[
+        _enfants,
+        _adultes,
+      ]) {
+        testWidgets('$ou : le compte repond tard, place comptee en '
+            '${compteDans.age.name}, livre montre en ${mode.age.name} : on va a '
+            'sa ligne, et rien ne s ecrit', (WidgetTester tester) async {
+          final int numero = compteDans == _enfants ? lue : adulte;
+          final VoletLivre volet = compteDans
+              .plan(LivreClasse.coran)
+              .voletDe(numero);
+          final Completer<void> reponse = Completer<void>();
+          final FauxMaLecture compte = FauxMaLecture(
+            moi: LectureDe(
+              mode: mode.garde,
+              places: placesDe(<PlaceLecture>[
+                PlaceLecture(
+                  ressource: LivreClasse.coran.ressourceId,
+                  le: DateTime.now().toUtc(),
+                  endroit: PlaceLivre(
+                    partie: volet.partie,
+                    pages: PlaceLivre.pagesDe(LivreClasse.coran, volet),
+                    page: numero,
+                    lieu:
+                        _lire(
+                              _enfants
+                                  .plan(LivreClasse.coran)
+                                  .voletDe(lue)
+                                  .fichier,
+                            )
+                            .page(
+                              '',
+                              lue -
+                                  _enfants
+                                      .plan(LivreClasse.coran)
+                                      .voletDe(lue)
+                                      .etat
+                                      .premier +
+                                  1,
+                            )
+                            .lieu,
+                  ).garde,
+                ),
+              ]),
+            ),
+          )..attente = reponse;
+          final ValueNotifier<bool> ouvert = ValueNotifier<bool>(true);
+          addTearDown(ouvert.dispose);
+          await _ouvrir(
+            tester,
+            LivreClasse.coran,
+            ecran: ecran,
+            ouvert: ouvert,
+            compte: compte,
+          );
+          expect(_pages(tester), contains(1));
+          reponse.complete();
+          await _attendre(tester);
+          expect(_pages(tester), contains(page));
+          await _attendre(tester);
+          ouvert.value = false;
+          await _attendre(tester);
+          expect(compte.envois, isEmpty);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
 
     testWidgets('$ou : une taille qui n arrive pas se dit dans une feuille, '
         'pas sur tout l ecran, meme en tres grand texte', (
@@ -367,7 +435,7 @@ void main() {
       await tester.tap(_reessayer);
       await _attendre(tester);
       expect(_pages(tester), contains(ado));
-      expect((await _place(LivreClasse.coran))!.page, ado);
+      expect((await _place(LivreClasse.coran))!.garde, gardee);
       expect(tester.takeException(), isNull);
     });
 
@@ -404,7 +472,7 @@ void main() {
       await _choisir(tester, AgeLivre.adultes);
       await _attendre(tester);
       expect(_pages(tester), contains(adulte));
-      expect((await _place(LivreClasse.coran))!.page, adulte);
+      expect((await _place(LivreClasse.coran))!.page, lue);
       expect(tester.takeException(), isNull);
     });
 
@@ -452,7 +520,13 @@ void main() {
       await tester.tap(find.bySemanticsLabel(t.livresClasse.fille));
       await _attendre(tester);
       expect(_pages(tester), contains(voulue));
-      expect((await _place(livre))!.page, voulue);
+      expect((await _place(livre))!.page, 2);
+      // La page suivante se garde dans l'edition d'aujourd'hui.
+      await tester.tap(find.bySemanticsLabel(t.eleve.coran.pageSuivante).first);
+      await _attendre(tester);
+      final PlaceLivre apres = (await _place(livre))!;
+      expect(apres.page, greaterThan(voulue));
+      expect(apres.pages, isNot(contains('00000000')));
       expect(tester.takeException(), isNull);
     });
 
