@@ -690,7 +690,7 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
         # Le tableau de la decision du 18/10, pose sans cases ni bandes : le total en grand sur chaque ligne.
         return (_tableau("Total par mois pour une famille d’enfants", ("Inscrits", "Total par mois"), lignes, "price-table--famille")
                 + '<p class="price-note">Le rang suit l’ordre d’inscription dans le foyer.</p>')
-    if nom == "fiches-eleves":
+    if nom in ("fiches-eleves", "fiche-adulte"):
         e = encarts_suivis(p)
 
         # Les phrases de l'encart, sans en changer un mot, posees une par ligne pour se lire d'un coup d'oeil.
@@ -712,6 +712,9 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
                 (ligne(ph) if k < 2 or len(ph) > 60 else ligne(ph).replace("<li", '<li class="fiche__court"', 1))
                 .replace(">", f' style="{places[k]}">', 1) if k in places else ligne(ph)
                 for k, ph in enumerate(phrases)) + "</ul>"
+        if nom == "fiche-adulte":
+            return ('<div class="fiches-bloc"><div class="fiches">'
+                    f'<article class="fiche"><h3>Adultes</h3>{lignes(e["encart_adulte"])}</article></div></div>')
         # Un choix Enfants / Adultes montre une fiche a la fois ; les deux restent publiees telles quelles.
         return ('<div class="fiches-bloc"><div class="fiches__choix" role="group" aria-label="Afficher la fiche">'
                 '<input type="radio" name="fiche-public" id="fiche-enfants" checked><label for="fiche-enfants">Enfants</label>'

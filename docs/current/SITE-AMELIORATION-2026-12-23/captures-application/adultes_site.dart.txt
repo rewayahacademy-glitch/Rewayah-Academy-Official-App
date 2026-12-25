@@ -1,0 +1,141 @@
+// La classe d'adultes de démonstration du site public : Karim, Omar, Daoud et Moussa, la classe Bilal, à 20:00 dans la ville de la page.
+// Aucune vraie personne.
+import 'dart:async' show unawaited;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
+import 'package:rewayah_academy/core/coran/noms_sourates.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
+import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/suivi/port_suivi_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
+import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
+import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
+import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_parcours/libelles_parcours.dart';
+import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/avatar_compte.dart' show prenomDuCompteProvider;
+import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
+import 'package:rewayah_academy/features/salle/essai_materiel.dart' show PistesEssai, essaiMaterielProvider;
+import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
+import '../capture/outil_capture.dart';
+import '../router/support_routeur.dart' hide stabiliser;
+import 'faux_essai.dart';
+import 'foyer_site.dart';
+import 'harnais.dart';
+import 'salle_site.dart' show surchargesSalle;
+
+class MotsAdultes {
+  const MotsAdultes(this.prenoms, this.classe, this.jour, this.aRevoir);
+  final List<String> prenoms;   // celui qui regarde, puis ses trois camarades
+  final String classe, jour, aRevoir;
+  String get karim => prenoms.first;
+}
+
+const Map<String, MotsAdultes> _mots = <String, MotsAdultes>{
+  'fr': MotsAdultes(<String>['Karim', 'Omar', 'Daoud', 'Moussa'], 'Bilal', 'Lundi 11 janvier', 'Al-Fatiha, versets 1 à 4'),
+  'en': MotsAdultes(<String>['Karim', 'Omar', 'Daoud', 'Moussa'], 'Bilal', 'Monday 11 January', 'Al-Fatiha, verses 1 to 4'),
+  'ar': MotsAdultes(<String>['كريم', 'عمر', 'داود', 'موسى'], 'بلال', 'الاثنين 11 يناير', 'سورة الفاتحة، من الآية 1 إلى 4'),
+};
+final MotsAdultes motsAdultes = _mots[langueSite]!;
+
+/// 20:00 dans la ville de la page.
+final DateTime coursAdulteUtc = DateTime.utc(2027, 1, 11, <String, int>{'fr': 19, 'ar': 17, 'en': 20}[langueSite]!);
+
+class _Travail implements PortTravailAVenir {
+  const _Travail();
+  @override
+  Future<List<SlotAction>> avantProchainCours({required String groupeId, String? studentId}) async => <SlotAction>[
+    SlotAction(id: 'k0', libelle: avecDeuxPoints(libelleIntentionParcours(IntentionPedagogique.aRevoir), motsAdultes.aRevoir), intention: IntentionPedagogique.aRevoir)];
+}
+
+class _Progression implements PortMaProgression {
+  @override
+  Future<MaProgression?> pourEleve(String eleveId) async {
+    final p = AppLocale.fr.buildSync().programmeBases;
+    final List<String> etapes = <String>[p.bases1.nom, p.bases2.nom, p.bases3.nom, p.bases4.nom];
+    return MaProgression(
+      suivi: SuiviPedagogique(etapeNom: etapes[0], etapeOrdre: 1, pageReprise: 1),
+      cycle: <EtapeDuCycle>[for (final (int i, String nom) in etapes.indexed) EtapeDuCycle(ordre: i + 1, nom: nom, statut: i == 0 ? StatutEtape.enCours : StatutEtape.aVenir)],
+      chemin: <SourateDuChemin>[for (final int n in <int>[1, 114, 113, 112, 111, 110, 109, 108, 107, 106, 105, 104, 103, 102, 101, 100, 99])
+        SourateDuChemin(numero: n, nom: nomDeSourate(n), nomArabe: nomDeSourate(n), validee: false)]);
+  }
+}
+
+/// L'essai d'« Avant la classe » : son micro marche, il a fermé sa caméra. Aucun visage sur le site.
+class _Essai extends FauxEssaiMateriel {
+  @override
+  Future<PistesEssai> ouvrir({String? cameraId, String? microId}) async => FaussesPistesEssai().._sansImage();
+}
+
+extension on FaussesPistesEssai {
+  void _sansImage() { unawaited(reglerCamera(actif: false)); entendre = .55; }
+}
+
+/// La salle de la classe Bilal : celle du site, avec ses adultes, sa séance d'une heure et demie et un micro qui marche.
+List<Override> surchargesSalleAdultes(FauxMoteurSalle moteur, {required DateTime debut, required DateTime Function() horloge}) => <Override>[
+  ...surchargesSalle(moteur, debut: debut, horloge: horloge, moi: motsAdultes.karim, camarades: motsAdultes.prenoms.sublist(1), minutes: 90),
+  essaiMaterielProvider.overrideWithValue(_Essai()),
+];
+
+/// L'accueil de Karim, quatre minutes avant son cours, sur le vrai routeur. [salle] : ce qu'il faut pour entrer ensuite en salle.
+Future<void> monterAdulte(WidgetTester tester, {required Size vue, List<Override> salle = const <Override>[]}) async {
+  await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.values.byName(langueSite)));
+  fixerVueCapture(tester, vue, 3, zoneSure: const EdgeInsets.only(top: 59, bottom: 34));
+  final SessionClockVM horloge = SessionClockVM.depuisFenetre(
+    fenetre: FenetreSeance(debutUtc: coursAdulteUtc, finPrevueUtc: coursAdulteUtc.add(const Duration(minutes: 90)), fenetreAcces: const Duration(minutes: 15), graceApresFin: const Duration(minutes: 15)),
+    maintenantServeurUtc: coursAdulteUtc.subtract(const Duration(minutes: 4)),
+    horlogeUtilisateur: HorlogeAffichee(fuseauIana: motsSite.fuseau, libelleVille: motsSite.ville, heureLocaleRendue: '20:00', dateLocaleRendue: motsAdultes.jour),
+    sessionId: 's1', connecte: false);
+  final GroupSummaryVM classe = GroupSummaryVM(
+    groupeId: 'ga', libelle: motsAdultes.classe, couleurJeton: const JetonCouleurGroupe(index: 0, codeStable: 'ga'),
+    enseignant: EnseignantVM(enseignantId: 't1', titre: TitreEnseignant.sayyid, nomAffichage: motsSite.ibrahim),
+    nombreMembres: 4, seuilMax: 6, typePublic: TypePublicGroupeVM.adulte, actif: true,
+    prochaineSeance: OccurrenceSeance(debutUtc: coursAdulteUtc, duree: const Duration(minutes: 90), fuseauReferenceGroupe: motsSite.fuseau, sessionId: 's1'),
+    horloge: horloge);
+  final List<Override> routeurs = surchargesRouteur(FausseSourceSession(sessionActive(AppRole.guardian)));
+  late GoRouter routeur;
+  await tester.pumpWidget(ProviderScope(
+    overrides: <Override>[
+      for (final (int i, Override o) in routeurs.indexed) if (salle.isEmpty || !<int>{rangPresence, rangVideo}.contains(i)) o,
+      portCapaciteEleveProvider.overrideWithValue(PortCapaciteEleveFactice(autonomes: <String>{'p-${AppRole.guardian.valeurSql}'})),
+      portClassesFoyerProvider.overrideWithValue(const ClassesFoyerIndisponible()),
+      groupeProvider('ga').overrideWith((Ref _) async => classe),
+      horlogeGroupeProvider('ga').overrideWith((Ref _) => Stream<SessionClockVM>.value(horloge)),
+      horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+      seanceAnnuleeProvider('ga').overrideWith((Ref _) => false),
+      portTravailAVenirProvider.overrideWithValue(const _Travail()),
+      portMaProgressionProvider.overrideWithValue(_Progression()),
+      prenomDuCompteProvider.overrideWith((Ref _) async => motsAdultes.karim),
+      accueilAdulteProvider.overrideWith((Ref _) async => AccueilAdulteVM(prenom: motsAdultes.karim, groupeId: 'ga')),
+      ...salle,
+    ],
+    child: TranslationProvider(child: RepaintBoundary(key: cadreCapture, child: Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? _) {
+        routeur = ref.watch(routeurProvider);
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          locale: TranslationProvider.of(context).flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: routeur);
+      })))));
+  await stabiliser(tester);
+  routeur.go(Routes.eleveAdulte);
+  await stabiliser(tester);
+  await stabiliser(tester);
+}

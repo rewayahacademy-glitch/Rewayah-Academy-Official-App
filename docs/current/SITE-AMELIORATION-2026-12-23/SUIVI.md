@@ -33,7 +33,7 @@ Relevé du 25/12/2026, 8 h 45 UTC. Il se met à jour à chaque fusion et à chaq
 | Le haut des pages | #1150 aussi, fiche `24` | Au téléphone, l'image du haut arrive plus tôt et pour moins d'octets ; en arabe, la page ne saute plus pendant qu'elle se charge ; un lecteur d'écran retrouve toujours le bouton d'inscription | **En ligne**, avec « Le chemin » |
 | Les sourates dans les articles en anglais | `claude/site-sourates-anglais`, fiche `19` | Cinq sourates s'y écrivent comme dans l'application | À relire |
 | Les enseignants et les enseignantes | Dans la même demande, fiche `26` | Le site dit qui l'académie choisit, et n'annonce plus qui donne cours : cela change avec les classes ouvertes | Accord du pilote du 25/12 |
-| 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
+| 6. Trois pages de recherche | `claude/site-nouvelles-pages`, fiche `28` (plan et textes : #1162) | Un adulte qui débute, celui qui demande « combien de temps », celui qui veut des explications en poular trouvent chacun leur page | À relire par le pilote. En ligne **seulement après** la correction de l'application sur les classes mixtes |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
 ## Arbitré par le pilote, le 24/12

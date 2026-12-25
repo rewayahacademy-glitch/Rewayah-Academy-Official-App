@@ -34,6 +34,10 @@
       {
        "label": "Ver el espacio familiar",
        "href": "/fr/familles"
+      },
+      {
+       "label": "Aprender el Corán de adulto",
+       "href": "/fr/adultes"
       }
      ]
     },
@@ -271,6 +275,171 @@
    "indexable": true,
    "status": "ready"
   },
+  "/fr/adultes": {
+   "title": "Clases de Corán en línea para adultos principiantes | Rewayah",
+   "description": "¿Tiene 18 años o más y aún no lee el árabe? Tres sesiones a la semana, el mismo profesor y una clase de {ouverture} a {adultes} adultos. Se empieza por las letras.",
+   "h1": "Aprender el Corán de adulto",
+   "intro": "¿Todavía no lee el árabe, o lo aprendió y lo ha olvidado? Empezamos por la primera letra, en una clase reducida de adultos.",
+   "sections": [
+    {
+     "id": "chemin",
+     "title": "De la primera letra a la lectura en el Corán",
+     "paragraphs": [
+      "Un adulto que empieza de cero pasa por cuatro etapas: son las bases. Prevemos {prevues_18} semanas. Al terminarlas, usted lee en el Corán y recita diecisiete suras, de Al-Fatiha a Az-Zalzalah.",
+      "Al-Fatiha no espera a que usted sepa leer: la aprende desde la primera semana, repitiendo lo que recita su profesor. Después vienen las palabras de la oración.",
+      "Una duración prevista no es una promesa: depende de su constancia. El plazo máximo es de {limite_18} semanas."
+     ],
+     "points": [
+      "Las letras",
+      "Leer con vocales",
+      "Leer en el Corán",
+      "Las suras cortas"
+     ],
+     "semaines": 18,
+     "links": [
+      {
+       "label": "Cuánto se tarda, etapa por etapa",
+       "href": "/fr/articles/combien-de-temps-pour-lire-le-coran"
+      }
+     ]
+    },
+    {
+     "id": "depart",
+     "title": "¿Ya sabe leer un poco?",
+     "paragraphs": [
+      "Díganoslo al inscribirse. Puede que empiece por las letras, que las reconozca, que lea despacio o que ya lea el Corán: partimos de ahí, y no se repite lo que ya sabe.",
+      "Su profesor comprueba ese punto de partida en la primera sesión."
+     ]
+    },
+    {
+     "id": "classe",
+     "title": "Una clase reducida, solo de adultos",
+     "paragraphs": [
+      "Las clases son en directo, por videoconferencia. Son {adultes} como máximo, todos adultos, con el mismo profesor de una sesión a otra. Cada uno lee cuando le toca; el profesor escucha y corrige.",
+      "Leer delante de los demás impone un poco al principio. Su micrófono y su cámara están apagados cuando entra: usted enciende el micrófono para leer.",
+      "Según el horario, una clase de adultos puede reunir a hombres y mujeres: la aplicación se lo indica antes de que envíe su solicitud."
+     ]
+    },
+    {
+     "id": "rythme",
+     "title": "Tres sesiones a la semana, y un poco cada día",
+     "paragraphs": [
+      "Una sesión dura una hora y media, descanso incluido. Usted elige tres días y una hora, según la hora de su ciudad; a partir de ahí, la clase los mantiene.",
+      "Entre una sesión y otra, repasa de quince a veinte minutos al día. En total, cuente con unas seis horas y media a la semana."
+     ]
+    },
+    {
+     "id": "avant",
+     "title": "Lo que conviene saber antes de inscribirse",
+     "points": [
+      "**Si falta a una sesión.** Se pone al día por su cuenta antes de la siguiente. No se reembolsa, porque su plaza sigue reservada.",
+      "**Su foto.** La aplicación le pide una antes de elegir el horario. La ven su profesor, los alumnos de su clase y la dirección.",
+      "**El idioma.** Usted elige el de las explicaciones. Se abre una clase en ese idioma cuando la piden suficientes alumnos y hay un profesor disponible.",
+      "**Su dispositivo.** Mejor una tableta o un ordenador, porque la página del Corán se lee mejor. Un teléfono también sirve."
+     ],
+     "links": [
+      {
+       "label": "Cómo inscribirse, paso a paso",
+       "href": "/fr/comment-ca-marche"
+      },
+      {
+       "label": "Ayuda y preguntas frecuentes",
+       "href": "/fr/aide"
+      }
+     ]
+    },
+    {
+     "id": "en-bref",
+     "title": "La clase, en pocas líneas",
+     "generated": "fiche-adulte"
+    }
+   ],
+   "cta": {
+    "label": "Inscribirse ahora",
+    "href": "/connexion"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
+  "/fr/poular": {
+   "title": "Clases de Corán en pular (fula, fulfulde), en línea | Rewayah",
+   "description": "Se lee y se recita en árabe; el profesor explica en pular. Clases de Corán en línea, en grupo reducido, para niños desde los 6 años y para adultos.",
+   "h1": "Clases de Corán explicadas en pular",
+   "intro": "El Corán se lee y se recita en árabe. El profesor, en cambio, puede explicarlo todo en el idioma que usted habla en casa.",
+   "sections": [
+    {
+     "id": "cours",
+     "title": "Se lee en árabe, se explica en pular",
+     "paragraphs": [
+      "El profesor muestra una letra, la hace repetir y corrige. Cuando explica algo, lo explica en pular.",
+      "«Lleve la lengua más atrás», «alargue esta vocal», «deténgase aquí»: son indicaciones que se entienden a la primera en el idioma de casa. El alumno reserva toda su atención para el Corán."
+     ]
+    },
+    {
+     "id": "langue",
+     "title": "Pida el pular al inscribirse",
+     "paragraphs": [
+      "La aplicación le pregunta en qué idioma quiere las explicaciones: elija «Pulaar (Fula)», o «Poular (peul)» si le aparece en francés. Le orientamos hacia una clase en pular en cuanto haya un profesor disponible.",
+      "También le pregunta por un segundo idioma, si quiere indicarlo. Solo se usa si no hay ningún profesor disponible en pular.",
+      "Una clase se abre a partir de {ouverture} inscritos. El primer mes se paga al enviar la solicitud, y se lo devolvemos íntegro si la clase no llega a abrirse."
+     ],
+     "links": [
+      {
+       "label": "Cómo inscribirse, paso a paso",
+       "href": "/fr/comment-ca-marche"
+      },
+      {
+       "label": "Ver precios",
+       "href": "/fr/tarifs"
+      }
+     ]
+    },
+    {
+     "id": "pour-qui",
+     "title": "Para su hijo, o para usted",
+     "paragraphs": [
+      "Los niños empiezan a los 6 años, en una clase de {ouverture} a {enfants} alumnos; los adultos, en una clase de {ouverture} a {adultes}. Tres sesiones a la semana, siempre con el mismo profesor.",
+      "El programa es el mismo que en los demás idiomas: las letras, la lectura con vocales, la lectura en el Corán y, después, las suras cortas."
+     ],
+     "links": [
+      {
+       "label": "Para un niño",
+       "href": "/fr/familles"
+      },
+      {
+       "label": "Para un adulto",
+       "href": "/fr/adultes"
+      }
+     ]
+    },
+    {
+     "id": "mot",
+     "title": "Pular, pulaar, fula, fulfulde",
+     "paragraphs": [
+      "Son los nombres de una misma lengua, que cambia de una región a otra. Si teme no entender al profesor, escríbanos antes de inscribirse y díganos de dónde es su pular."
+     ],
+     "links": [
+      {
+       "label": "Contacto",
+       "href": "/fr/contact"
+      }
+     ]
+    },
+    {
+     "id": "livres",
+     "title": "La aplicación y los libros",
+     "paragraphs": [
+      "La aplicación existe en francés, en árabe y en inglés. Los libros de clase son los mismos para todos: el primero está en árabe, y los otros cuatro están explicados en francés. El profesor los abre en la pantalla y los comenta en pular."
+     ]
+    }
+   ],
+   "cta": {
+    "label": "Inscribirse ahora",
+    "href": "/connexion"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
   "/fr/cours": {
    "title": "Aprender a leer el Corán en línea: el programa | Rewayah",
    "description": "Primero las letras árabes, después leer y recitar el Corán y, si se quiere, memorizarlo. Clases en línea para niños desde los 6 años y para adultos.",
@@ -297,6 +466,12 @@
      "paragraphs": [
       "Quien empieza de cero y quien ya sabe leer no parten del mismo punto: partimos de lo que el alumno sabe.",
       "Unas preguntas al inscribirse indican por dónde empezar, y el profesor lo confirma en la primera sesión. Un niño nunca entra en una clase de adultos."
+     ],
+     "links": [
+      {
+       "label": "Aprender el Corán de adulto",
+       "href": "/fr/adultes"
+      }
      ]
     },
     {
@@ -305,7 +480,13 @@
      "paragraphs": [
       "Depende de la edad y de la constancia de cada alumno. Esto es lo que prevemos con tres sesiones a la semana, y el plazo máximo para cada edad."
      ],
-     "generated": "durees"
+     "generated": "durees",
+     "links": [
+      {
+       "label": "Cuánto se tarda, etapa por etapa",
+       "href": "/fr/articles/combien-de-temps-pour-lire-le-coran"
+      }
+     ]
     },
     {
      "id": "methode",
@@ -332,6 +513,10 @@
       {
        "label": "Ver precios",
        "href": "/fr/tarifs"
+      },
+      {
+       "label": "Clases de Corán explicadas en pular",
+       "href": "/fr/poular"
       }
      ]
     },
@@ -617,6 +802,106 @@
    "cta": {
     "label": "Leer los artículos",
     "href": "#catalogue"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
+  "/fr/articles/combien-de-temps-pour-lire-le-coran": {
+   "title": "¿Cuánto se tarda en aprender a leer el Corán? | Rewayah",
+   "description": "{prevues_18} semanas para un adulto principiante y de {prevues_14} a {prevues_6} para un niño, según la edad, con tres sesiones a la semana: lo que prevemos, etapa por etapa.",
+   "h1": "¿Cuánto se tarda en aprender a leer el Corán?",
+   "intro": "Depende de la edad, del número de sesiones y de lo que se hace entre una y otra. Este es el tiempo que prevemos para nuestros alumnos, y lo que saben hacer al final de cada etapa.",
+   "sections": [
+    {
+     "id": "reponse",
+     "title": "La respuesta corta",
+     "paragraphs": [
+      "Con tres sesiones a la semana, prevemos **{prevues_18} semanas** para un adulto que empieza de cero. Un niño necesita más: **{prevues_14}** de los 14 a los 17 años, **{prevues_10}** de los 10 a los 13 y **{prevues_6}** de los 6 a los 9.",
+      "Al terminar, el alumno lee en el Corán y recita de memoria diecisiete suras, de Al-Fatiha a Az-Zalzalah. Es lo que llamamos las bases.",
+      "Son duraciones previstas, nunca una promesa. Cada alumno tiene además un plazo máximo, más amplio, para volver sobre lo que todavía no domina."
+     ]
+    },
+    {
+     "id": "etapes",
+     "title": "¿Cuántas semanas lleva cada etapa?",
+     "generated": "etapes",
+     "paragraphs": [
+      "Quien empieza de cero pasa por cuatro etapas, siempre en el mismo orden."
+     ]
+    },
+    {
+     "id": "savoir",
+     "title": "Lo que se sabe hacer al final de cada etapa",
+     "points": [
+      "**Las letras.** El alumno reconoce las 28 letras en cualquier orden, al principio, en medio y al final de una palabra, y las pronuncia.",
+      "**Leer con vocales.** Lee las vocales breves y las largas y, después, una palabra entera sin deletrearla.",
+      "**Leer en el Corán.** Lee una página del Corán siguiendo sus signos, a un ritmo regular.",
+      "**Las suras cortas.** Recita diecisiete de memoria, sin equivocarse de palabra, y conserva las que aprendió primero."
+     ]
+    },
+    {
+     "id": "un-mois",
+     "title": "¿Por qué a veces se lee «en un mes»?",
+     "paragraphs": [
+      "Porque no se habla de lo mismo. En un mes, a nuestro ritmo, un adulto ha aprendido las 28 letras y empieza a leerlas con sus vocales: es un buen comienzo. Nuestras semanas llegan más lejos: hasta leer una página del Corán y recitar diecisiete suras."
+     ]
+    },
+    {
+     "id": "age",
+     "title": "¿Por qué un niño necesita más semanas que un adulto?",
+     "paragraphs": [
+      "Primero, porque sus sesiones son más cortas: una hora hasta los 17 años, una hora y media después. Mire la última fila de la tabla, en horas de clase: un adulto y un adolescente están casi a la par.",
+      "Y también porque un niño pequeño aprende una cosa cada vez. De los 6 a los 9 años, al principio solo trabaja la lectura; Al-Fatiha y las primeras suras llegan cuando ya lee con vocales. A partir de los 10 años, Al-Fatiha se aprende desde la primera semana."
+     ]
+    },
+    {
+     "id": "rythme",
+     "title": "Lo que acorta el camino, y lo que lo alarga",
+     "paragraphs": [
+      "**El número de sesiones.** Las bases de un adulto suman {seances_18} sesiones. A tres por semana, son {prevues_18} semanas. A una por semana, esas mismas {seances_18} sesiones llevan más de diez meses, y cada una empieza por lo que se ha olvidado.",
+      "**El repaso en casa.** Cuente una hora a la semana de los 6 a los 9 años, una hora y media de los 10 a los 13 y dos horas a partir de ahí. Un cuarto de hora cada día vale más que dos horas la víspera de la clase.",
+      "**Alguien que corrija.** Varias letras árabes no existen en español. Sin nadie que escuche, se pueden repetir mal mucho tiempo sin notarlo; con un profesor, el error se corrige antes de convertirse en costumbre.",
+      "**Las ausencias.** Quien falta a una sesión se pone al día por su cuenta antes de la siguiente. Si falta a varias seguidas, toda la etapa se retrasa."
+     ]
+    },
+    {
+     "id": "par-coeur",
+     "title": "¿Y para memorizar todo el Corán?",
+     "paragraphs": [
+      "Es otro camino, que empieza después de las bases. No anunciamos una duración: depende de lo que cada uno pueda aprender y repasar cada día.",
+      "Un cálculo da una idea. El Corán impreso en Medina tiene 604 páginas, casi todas de quince líneas. Una página nueva al día, sin un solo día de descanso: un año y ocho meses. Diez líneas al día: dos años y medio. Cinco líneas: cinco años. A eso se añade el repaso de las páginas ya aprendidas, que ocupa más tiempo cada mes."
+     ]
+    },
+    {
+     "id": "source",
+     "title": "¿De dónde salen estas duraciones?",
+     "paragraphs": [
+      "De nuestro programa de las bases, tal como lo seguimos en clase: tres sesiones a la semana, el mismo profesor, {enfants} niños o {adultes} adultos como máximo. Son previsiones, no promedios que hayamos medido. Si la experiencia nos enseña otra cosa, corregiremos esta página."
+     ],
+     "links": [
+      {
+       "label": "El programa, etapa por etapa",
+       "href": "/fr/cours"
+      },
+      {
+       "label": "Aprender el Corán de adulto",
+       "href": "/fr/adultes"
+      },
+      {
+       "label": "Enseñar el Corán a su hijo",
+       "href": "/fr/articles/apprendre-le-coran-a-son-enfant"
+      }
+     ]
+    }
+   ],
+   "date": "2026-12-25",
+   "auteur": {
+    "nom": "Rewayah Academy",
+    "href": "/fr/academie"
+   },
+   "cta": {
+    "label": "Conocer las clases",
+    "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"

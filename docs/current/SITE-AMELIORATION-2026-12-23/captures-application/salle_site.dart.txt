@@ -31,10 +31,10 @@ import 'mushaf_15l.dart' show surchargesMadina15;
 final bool _ar = langueSite == 'ar';
 
 class _Camarades implements PortCamaradesSalle {
-  const _Camarades();
+  const _Camarades(this.prenoms);
+  final List<String> prenoms;
   @override
-  Future<List<CamaradeSeance>> camarades() async => <CamaradeSeance>[
-    (id: 'e2', prenom: _ar ? 'يوسف' : 'Yusuf'), (id: 'e3', prenom: _ar ? 'إلياس' : 'Ilyes'), (id: 'e4', prenom: _ar ? 'إدريس' : 'Idris')];
+  Future<List<CamaradeSeance>> camarades() async => <CamaradeSeance>[for (final (int i, String p) in prenoms.indexed) (id: 'e${i + 2}', prenom: p)];
 }
 
 ParticipantSalle participantSite(String id, {bool parle = false, bool micro = false}) => ParticipantSalle(
@@ -47,27 +47,28 @@ List<ParticipantSalle> classeSite({String? parle, String? micro, int eleves = 4}
 PresenceParticipant _ligne(String id, String prenom, String role) => PresenceParticipant(seanceId: 's1', profilId: id, role: role, prenom: prenom,
   identifiantImmuable: 'RA-26-$id', etat: EtatPresence.presente, consolide: false, entreLe: DateTime.now());
 
-/// Ce qu'il faut pour entrer en salle ; la séance a commencé à [debut], [horloge] dit l'heure qu'il est.
-List<Override> surchargesSalle(FauxMoteurSalle moteur, {required DateTime debut, required DateTime Function() horloge}) => <Override>[
+/// Ce qu'il faut pour entrer en salle ; la séance a commencé à [debut], [horloge] dit l'heure qu'il est. Sans [moi] ni [camarades], la classe d'Adam.
+List<Override> surchargesSalle(FauxMoteurSalle moteur, {required DateTime debut, required DateTime Function() horloge, String? moi, List<String>? camarades, int minutes = 60}) => <Override>[
   servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
   serviceVideoProvider.overrideWithValue(FauxServiceVideo(acces0: AccesSalle(urlServeur: 'wss://exemple.invalid', jeton: 'jeton.signe',
     nomSalle: 'r_0123456789abcdef0123456789abcdef', fournisseur: FournisseurVideo.cloud, role: 'student',
     capacites: const CapacitesSalle(peutPublier: true, peutPublierVideo: true, peutPublierDonnees: false, peutRecevoir: true, invisible: false, peutModerer: false),
     expireLe: DateTime.now().add(const Duration(minutes: 10))))),
   moteurSalleProvider.overrideWithValue(moteur),
-  servicePresenceProvider.overrideWithValue(FauxServicePresence(lignes: <PresenceParticipant>[_ligne('t1', motsSite.ibrahim, 'teacher'), _ligne('e1', motsSite.adam, 'student')])),
+  servicePresenceProvider.overrideWithValue(FauxServicePresence(lignes: <PresenceParticipant>[_ligne('t1', motsSite.ibrahim, 'teacher'), _ligne('e1', moi ?? motsSite.adam, 'student')])),
   portAnnonceObservationEnfantProvider.overrideWithValue(FauxAnnonceObservationEnfant(observe: false)),
   portAnnonceObservationProvider.overrideWithValue(FauxAnnonceObservation(lignes: const <AnnonceObservation>[])),
   ...surchargesMadina15(page: 1),
   profilEnseignantParIdProvider.overrideWith((Ref _, String id) async => id == 't1' ? ProfilEnseignant(prenom: motsSite.ibrahim, identifiant: 'RA-26-t1', titre: 'sayyid') : null),
-  bornesSalleProvider.overrideWith((Ref _, CleBornesSalle _) => BornesChrono(debutUtc: debut, finPrevueUtc: debut.add(const Duration(minutes: 60)))),
+  bornesSalleProvider.overrideWith((Ref _, CleBornesSalle _) => BornesChrono(debutUtc: debut, finPrevueUtc: debut.add(Duration(minutes: minutes)))),
   pauseSeanceProvider.overrideWith((Ref _, String _) async => PauseSeance(statut: StatutPause.programmee, dureePrevueMinutes: 10, debutPrevuUtc: debut.add(const Duration(minutes: 43)), peutPiloter: false)),
-  portCamaradesSalleProvider.overrideWithValue(const _Camarades()),
+  portCamaradesSalleProvider.overrideWithValue(_Camarades(camarades ?? (_ar ? <String>['يوسف', 'إلياس', 'إدريس'] : <String>['Yusuf', 'Ilyes', 'Idris']))),
   horlogeChronoProvider.overrideWithValue(horloge),
 ];
 
-/// La salle vue par Adam, à la vingt-deuxième minute.
-Future<FauxMoteurSalle> monterSalleSite(WidgetTester tester, {required Size vue, required double densite, required EdgeInsets zone, required Duration Function() ecoule}) async {
+/// La salle vue par Adam (ou par [moi]), à la vingt-deuxième minute.
+Future<FauxMoteurSalle> monterSalleSite(WidgetTester tester, {required Size vue, required double densite, required EdgeInsets zone, required Duration Function() ecoule,
+  String? moi, List<String>? camarades, int minutes = 60}) async {
   fixerVueCapture(tester, vue, densite, zoneSure: zone);
   await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.values.byName(langueSite)));
   final DateTime maintenant = DateTime.utc(2027, 1, 11, 17, 22);
@@ -75,7 +76,8 @@ Future<FauxMoteurSalle> monterSalleSite(WidgetTester tester, {required Size vue,
   await tester.pumpWidget(hoteCapture(const SallePage(seanceId: 's1'), surcharges: <Override>[
     sourceSessionProvider.overrideWithValue(FausseSourceSession(const SessionState(resolue: true, role: AppRole.student, profileId: 'e1',
       accountStatus: AccountStatus.active, lectureProfil: LectureProfil.presente))),
-    ...surchargesSalle(moteur, debut: maintenant.subtract(const Duration(minutes: 22)), horloge: () => maintenant.add(const Duration(seconds: 1) + ecoule())),
+    ...surchargesSalle(moteur, debut: maintenant.subtract(const Duration(minutes: 22)), horloge: () => maintenant.add(const Duration(seconds: 1) + ecoule()),
+      moi: moi, camarades: camarades, minutes: minutes),
   ]));
   await tester.pumpAndSettle();
   moteur..publier(classeSite())..publierQualite(QualiteLien.bonne);
