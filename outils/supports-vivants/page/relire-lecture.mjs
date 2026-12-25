@@ -82,7 +82,7 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
     const c = code(q, n), A = x.match(/[\u0620-\u06ed]+/g) ?? refuse(`aucun mot à ${c}, ligne ${i}`);
     return A.map((ar) => { if (!mots(c, +i).includes(ar)) refuse(`${ar} n'est plus à ${c}, ligne ${i}`); const f = SENS.get(nu(ar)) ?? DEJA[`${c}:${i}`] ?? refuse(`${ar} n'a pas son sens`); return choix({ id: clef("al-mot", ar, f), dit: f, lieu: ou(c, +i), corps: mot([ar], f) }); });
   });
-  if (titres.length !== 4 || regle.length !== 1 || textes.length !== 10 || nom.length !== 9 || seuls.length !== 19) refuse(`${titres.length} titres, ${textes.length} textes, ${nom.length} lignes, ${seuls.length} mots`);
+  if (titres.length !== 4 || regle.length !== 1 || textes.length !== 10 || nom.length !== 10 || seuls.length !== 19) refuse(`${titres.length} titres, ${textes.length} textes, ${nom.length} lignes, ${seuls.length} mots`);
 
   // ───────── Tout ce que le livre ajoute, chapitre par chapitre : replié ─────────
   const lignes = (c, i, sorte, A, f, d = "") => `<li>${arabe(A, sorte !== "n")}<button type="button" class="signal" aria-pressed="false" data-id="${clef("al-" + sorte, A, f || d)}" data-mots="${h(f || d).replace(/"/g, "&quot;")}" data-ou="${ou(c, i)}" aria-label="À corriger : ${ou(c, i)}">${crayon}</button>${f ? `<p class="porte-m">${fr(f)}</p>` : ""}<p class="source">${fr(`${d ? `${d}. ` : ""}${ou(c, i)}.`)}</p></li>`;
@@ -118,7 +118,7 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
     ].join("\n")}<p class="a-savoir rappel" id="sortie-fin" role="status" hidden></p></section>`,
     html: `<section id="lire"><h2>${fr("« Apprendre à lire », le reste du livre")}</h2><p>${fr("Rien ici ne retient la sortie : ce sont surtout des mots et des versets copiés du Mushaf, et comparés signe par signe. Le livre est refait dans l'ordre de Nour\u00a0al-Bayân : une page ne montre jamais un signe que l'élève n'a pas encore appris.")}</p>${[
       groupe("lire-regle", "Le nom d'une règle, un peu tôt", "Peut-il rester à cet endroit ?", regle),
-      groupe("lire-nom", "Les neuf lignes où paraît le Nom d'Allah", `Il ne paraît pas avant la leçon 43, qui apprend à le lire. Rien n'est ajouté par nous : ce sont des versets entiers, copiés du Mushaf, ou le Nom seul. Le sens des versets est celui de la traduction de ${VERSETS.traduction}.`, nom),
+      groupe("lire-nom", "Les dix lignes où paraît le Nom d'Allah", `Il ne paraît pas avant la leçon 43, qui apprend à le lire. Rien n'est ajouté par nous : ce sont des versets entiers, copiés du Mushaf, ou le Nom seul. Le sens des versets est celui de la traduction de ${VERSETS.traduction}.`, nom),
       groupe("lire-mots", "Dix-neuf mots seuls, dont Allah est le sujet dans le Coran", "La page montre le mot seul, à lire, sans dire qui. Aucun n'est un nom d'Allah. Trois reviennent dans une révision. Peut-on les laisser seuls ?", seuls),
     ].join("\n")}<details class="plie" id="lire-tout"><summary><b>Tout ce que le livre ajoute</b><span>${total} lignes, chapitre par chapitre</span></summary><p>${fr("Rien à faire si tout vous va. Un mot, un sens, une phrase vous gêne ? Touchez le crayon")} ${crayon}${fr(". « (de…) » : le mot attend sa suite.")}</p>${chapitres.map(chapitre).join("\n")}<details class="plie"><summary><b>Bon à savoir</b><span>Cinq remarques</span></summary><div class="remarques">${savoir.map(dire).join("")}</div></details></details></section>`,
   };

@@ -5,7 +5,7 @@
  * finit pas là où ce qu'on vient de lire dirait autre chose (`couts`, venus de outils/supports-classe/versets.py), et une page finit avec un verset, ou à un signe d'arrêt du Moushaf, jamais ailleurs.
  */
 import { motsDuTexte, TEXTES } from "./annonces";
-import { ARABE, BAS, COURANTE, DR, G } from "./dessin";
+import { ARABE, BAS, boite, COURANTE, DR, G, pleine } from "./dessin";
 import { auMilieu, bordsParole, CORAN, COURTE, enTable, finVerset, HAUTS, Lu, MISE, morceaux, notre, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs, seule, traitsDe } from "./feuilles";
 import { derniere, Ecriture, ramasser, remplir, Traits } from "./ligne";
 import type { Age, Lecture, Sourate, Unite } from "./classe";
@@ -89,7 +89,12 @@ const composerPhrase = (livre: Lu, em: number, u: Unite, n: number, K0?: number[
 };
 /** La taille des mots d'un petit texte : la plus grande, et la plus petite. Tout le texte tient sur sa page. */
 const TEXTE_EM: Record<Age, [number, number]> = { enfants: [118, 78], adolescents: [104, 70], adultes: [92, 62] };
-/** Un petit texte : ses mots se suivent d'un bord à l'autre, du premier au dernier. On cherche la taille où toutes les lignes sont pleines, la dernière comprise. */
+/** Deux lignes d'un petit texte ne se touchent pas : sous la queue d'un mot, le signe le plus haut du mot d'en dessous reste à distance (pilote, 25/12/2026 : « le ع de مَعَ […] touche presque la ligne suivante »). */
+const aere = (M: string[], c: number[], em: number) => {
+  const { haut, bas, x0, x1, pas, air } = TEXTES, R = [0, ...c].map((a, i) => pleine(M.slice(a, c[i] ?? M.length).map((mot) => ({ mot })), x0, x1, em, undefined, COURANTE, 1)), p = Math.min(pas[1] * em, (bas - haut) / R.length) / em;
+  return R.slice(1).every((L, i) => R[i].every((x) => L.every((y) => Math.min(x.x, y.x) <= Math.max(x.x - x.large, y.x - y.large) || p - boite(x.mot!, COURANTE).b - boite(y.mot!, COURANTE).h >= air)));
+};
+/** Un petit texte : ses mots se suivent d'un bord à l'autre, du premier au dernier. On cherche la taille où toutes les lignes sont pleines, la dernière comprise, et où aucune ne touche la suivante. */
 const composerTexte = (M: string[], age: Age) => {
   const [grand, petite] = TEXTE_EM[age], { haut, bas, x0, x1, pas } = TEXTES, K = souffles(M), N = M.length; let mieux: { cout: number; em: number; c: number[]; pire: number } | null = null;
   for (let em = grand; em >= petite; em--) {
@@ -98,7 +103,7 @@ const composerTexte = (M: string[], age: Age) => {
       if (a === N) return { cout: 0, c: [], pire: 0 }; if (r === rangs_) return null; const cle = `${a} ${r}`; if (memo.has(cle)) return memo.get(cle)!; let m: { cout: number; c: number[]; pire: number } | null = null;
       for (let b = a + 1; b <= N; b++) { const l = juger(M.slice(a, b).map((mot) => ({ mot })), large, undefined, 60, COURANTE, 1); if (!l) { if (b > a + 1) break; continue; } const q = suite(b, r + 1), cout = l.cout + K[b - 1]; if (q && (!m || cout + q.cout < m.cout)) m = { cout: cout + q.cout, c: b < N ? [b, ...q.c] : [], pire: Math.max(l.blanc, q.pire) }; }
       memo.set(cle, m); return m;
-    }; const r = suite(0, 0); if (!r) continue; const cout = r.cout + 40 * (1 - em / grand); if (!mieux || cout < mieux.cout) mieux = { cout, em, c: r.c, pire: r.pire };
+    }; const r = suite(0, 0); if (!r || !aere(M, r.c, em)) continue; const cout = r.cout + 40 * (1 - em / grand); if (!mieux || cout < mieux.cout) mieux = { cout, em, c: r.c, pire: r.pire };
   }
   if (!mieux) throw new Error(`un texte ne tient pas sur sa page : ${M.slice(0, 4).join(" ")}`); return mieux;
 };

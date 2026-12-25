@@ -27,25 +27,26 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 FICHIER = os.path.join(ICI, "sourates.json")
 NOMS = {111: "Al-Masad", 110: "An-Nasr", 109: "Al-Kâfirûn", 108: "Al-Kawthar", 107: "Al-Mâ'ûn", 106: "Quraysh", 105: "Al-Fîl", 104: "Al-Humaza", 103: "Al-'Asr", 102: "At-Takâthur", 101: "Al-Qâri'a", 100: "Al-'Âdiyât", 99: "Az-Zalzalah"}
 AVANT = (1, 114, 113, 112)  # deja apprises, en matiere secondaire
-# Les lecons, dans l'ordre : (code, sourate, du verset, au verset).
-LECONS = [("L1", 111, 1, 5), ("L2", 110, 1, 3), ("L3", 109, 1, 6), ("L4", 108, 1, 3), ("L5", 107, 1, 7), ("L6", 106, 1, 4), ("L7", 105, 1, 5), ("L8", 104, 1, 9), ("L9", 103, 1, 3), ("L10", 102, 1, 8), ("L11", 101, 1, 11),
-          ("L12", 100, 1, 6), ("L13", 100, 7, 11), ("L14", 99, 1, 8)]
-SEANCES = "L1 L2 R1 L3 N9 L4 R2 L5 L6 R3 L7 N8 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7".split()
+# Les lecons, dans l'ordre : (code, sourate, du verset, au verset). Leurs numeros continuent ceux des sept premiers chapitres (47 lecons, 11 revisions ; pilote, 25/12/2026) : dans un livre, « lecon 3 » n'est qu'a un endroit.
+D_AVANT = {"L": 47, "R": 11}
+LECONS = [("L48", 111, 1, 5), ("L49", 110, 1, 3), ("L50", 109, 1, 6), ("L51", 108, 1, 3), ("L52", 107, 1, 7), ("L53", 106, 1, 4), ("L54", 105, 1, 5), ("L55", 104, 1, 9), ("L56", 103, 1, 3), ("L57", 102, 1, 8), ("L58", 101, 1, 11),
+          ("L59", 100, 1, 6), ("L60", 100, 7, 11), ("L61", 99, 1, 8)]
+SEANCES = "L48 L49 R12 L50 N9 L51 R13 L52 L53 R14 L54 N8 L55 R15 L56 L57 R16 L58 L59 R17 L60 L61 R18".split()
 REGLES = {"N9": (9, ["meme mot", "mot suivant", "doublee"]), "N8": (8, ["clair", "fondu", "mim", "cache"])}  # la regle, et ses cas, dans l'ordre de la page
 # Chaque revision : les versets qu'on lit, avant de reciter la suite. Leur ordre a ete choisi deux par deux (24/12/2026, apres la seconde relecture) : lues a la suite, deux lignes ne font pas une phrase
-# fausse (« Allah, le Seul implore », puis « il sera jete dans la Houtama »), et la ligne d'apres ne ressemble pas a la vraie suite du verset. R3 et R6, remises le meme jour dans l'ordre du Mushaf
-# (pilote, 07 h 06), ont ete relues de nouveau deux par deux. R1, R4 et R7 ont un autre ordre depuis le verdict sur #1098 : une menace n'y touche plus jamais une louange (versets.py, regle 7). R1 a perdu 111:3
+# fausse (« Allah, le Seul implore », puis « il sera jete dans la Houtama »), et la ligne d'apres ne ressemble pas a la vraie suite du verset. R14 et R17, remises le meme jour dans l'ordre du Mushaf
+# (pilote, 07 h 06), ont ete relues de nouveau deux par deux. R12, R15 et R18 ont un autre ordre depuis le verdict sur #1098 : une menace n'y touche plus jamais une louange (versets.py, regle 7). R12 a perdu 111:3
 # (« il entrera dans un feu ») : a cette semaine-la, aucune ligne connue ne pouvait le preceder sans qu'on lise mal son « il » ; elle a gagne 113:1, et 110:2 a la place de 110:1.
 REVISIONS = {
-    "R1": "113:1 112:1 114:1 1:5 110:2 111:1",
-    "R2": "109:1 113:1 112:3 110:2 109:4 108:1",
-    "R3": "107:2 109:2 1:6 106:1 112:1 106:3",
-    "R4": "105:1 104:1 105:3 104:5 111:2 108:2",
-    "R5": "102:1 107:1 102:5 104:3 102:7 103:1",
-    "R6": "105:2 100:1 101:4 104:6 102:6 101:10",
-    "R7": "1:2 112:2 113:1 108:1 106:3 114:1 99:6 107:1 105:4 100:8 104:4 103:1 109:4 102:6 101:5 111:1 110:1",
+    "R12": "113:1 112:1 114:1 1:5 110:2 111:1",
+    "R13": "109:1 113:1 112:3 110:2 109:4 108:1",
+    "R14": "107:2 109:2 1:6 106:1 112:1 106:3",
+    "R15": "105:1 104:1 105:3 104:5 111:2 108:2",
+    "R16": "102:1 107:1 102:5 104:3 102:7 103:1",
+    "R17": "105:2 100:1 101:4 104:6 102:6 101:10",
+    "R18": "1:2 112:2 113:1 108:1 106:3 114:1 99:6 107:1 105:4 100:8 104:4 103:1 109:4 102:6 101:5 111:1 110:1",
 }
-CONSIGNE = {"R7": "Une ligne par sourate. On lit le verset, puis on récite la suite."}
+CONSIGNE = {"R18": "Une ligne par sourate. On lit le verset, puis on récite la suite."}
 # Ou un verset d'une page de regle ou de revision peut aller a la ligne, choisi a la main, comme dans lecture.py. Un verset absent d'ici tient d'un trait : le couper lui ferait dire autre chose (« la a'budu », « je n'adore pas »).
 COUPES = {k: set(map(int, v.split(","))) for k, v in (x.split("=") for x in """1:2=2 1:5=2 1:6=2 114:1=2 113:1=2 112:1=1 112:3=2 111:1=2 111:2=3 110:1=4 110:2=2,3 109:1=1,2 108:1=2 108:2=2 107:1=1 107:2=1 106:3=1
 105:1=2,5 105:2=3 105:3=2 105:4=1 104:3=1 104:4=1,2 104:6=2 102:5=1,3 102:7=2 101:4=3 101:5=2 100:8=1 99:6=3 111:5=2 112:4=4 101:7=1 97:1=2 95:4=3 11:90=2 22:75=2 38:30=2 98:3=1""".split())}
@@ -63,8 +64,8 @@ def ecrire():
         elif c in REGLES:
             U.append({**G[c], "seance": n})
         else:
-            k = int(c[1:])
-            U.append({"seance": n, "code": c, "titre": f"Leçons {2 * k - 1} et {2 * k}" if c != "R7" else "Les dix-sept sourates", "lecons": [2 * k - 1, 2 * k], "consigne": CONSIGNE.get(c, "On lit le verset, puis on récite la suite."),
+            k = 2 * int(c[1:]) + 24  # la premiere des deux lecons qu'elle revoit : la revision 12 suit les lecons 48 et 49
+            U.append({"seance": n, "code": c, "titre": f"Leçons {k} et {k + 1}" if c != "R18" else "Les dix-sept sourates", "lecons": [k, k + 1], "consigne": CONSIGNE.get(c, "On lit le verset, puis on récite la suite."),
                       "lignes": [ligne(*map(int, x.split(":"))) for x in REVISIONS[c].split()]})
     json.dump({"quoi": "Les sourates courtes : l'étape 4 du programme (quatorze leçons, sept révisions), avec la page des deux dernières règles, le jour où elles reçoivent leur nom (N9, N8). Une ligne d'une leçon, c'est un verset. « = » : un mot copié du Mushaf, au signe près. Écrit par sourates.py ; « annonce », la page qui ouvre le chapitre, et les pages N9 et N8 se corrigent ici, à la main. À RELIRE PAR UN ENSEIGNANT.", "annonce": ancien["annonce"], "unites": U},
               open(FICHIER, "w", encoding="utf8"), ensure_ascii=False, indent=1)
@@ -140,7 +141,7 @@ def programme():
     """Ce que l'etape 4 des 6 a 9 ans fait apprendre, dans l'ordre : [(sourate, du verset, au verset)], et la lecon ou chaque regle recoit son nom."""
     T = open(os.path.join(ICI, "../../docs/current/pedagogie/PROGRAMME-SEANCE-PAR-SEANCE.md"), encoding="utf8").read().split("## 6-9 ans")[1].split("### Étape 4")[1].split("\n## ")[0]
     L = [[x.strip() for x in l.split("|")] for l in T.split("\n") if re.match(r"\| \d+ \| Leçon", l)]
-    return [tuple(map(int, re.search(r"sourate (\d+), versets (\d+) à (\d+)", c[4]).groups())) for c in L], {int(n): c[2].replace("Leçon ", "L") for c in L for x in c[7].split(";") if "nommée" in x for n in re.findall(r"\d", x)}
+    return [tuple(map(int, re.search(r"sourate (\d+), versets (\d+) à (\d+)", c[4]).groups())) for c in L], {int(n): f"L{int(c[2].split()[-1]) + D_AVANT['L']}" for c in L for x in c[7].split(";") if "nommée" in x for n in re.findall(r"\d", x)}
 
 
 def controler(points):
@@ -206,11 +207,11 @@ def controler(points):
         if len(set(R)) != len(R):
             dit(u, "un verset revient deux fois")
         semaine = {P[f"L{n}"]["sourate"] for n in u["lecons"]}
-        if u["code"] == "R7" and sorted(s for s, _ in R) != sorted(regles.LES_17):
+        if u["code"] == "R18" and sorted(s for s, _ in R) != sorted(regles.LES_17):
             dit(u, "il faut une ligne par sourate, des dix-sept")
-        if u["code"] == "R1" and sorted(s for s, _ in R) != [1, 110, 111, 112, 113, 114]:
+        if u["code"] == "R12" and sorted(s for s, _ in R) != [1, 110, 111, 112, 113, 114]:
             dit(u, "il faut une ligne par sourate, des six deja apprises")
-        if u["code"] not in ("R1", "R7") and (semaine - {s for s, _ in R} or sum(s in semaine for s, _ in R) < 3):
+        if u["code"] not in ("R12", "R18") and (semaine - {s for s, _ in R} or sum(s in semaine for s, _ in R) < 3):
             dit(u, "les sourates de la semaine n'y sont pas assez")
         vues += [(u["code"], x) for x in R]
     # Les endroits des deux regles : ceux de EVALUATIONS.md, ni plus ni moins ; et le fichier que la page lit est a jour.

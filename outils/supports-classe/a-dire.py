@@ -125,8 +125,11 @@ for blocs in feuille.values():
 octets = json.dumps({"format": 1, "parties": feuille}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 empreinte = hashlib.sha256(octets).hexdigest()
 sortie = application / "web/livres"
+# L'application restee ouverte lit encore la feuille d'avant (anciens.json).
+anciens = json.loads((ici / "anciens.json").read_text(encoding="utf-8"))["fichiers"]
 for vieux in sortie.glob("a-dire-*.json"):
-    vieux.unlink()
+    if vieux.name not in anciens:
+        vieux.unlink()
 fichier = f"livres/a-dire-{empreinte[:8]}.json"
 (application / "web" / fichier).write_bytes(octets)
 (application / "lib/core/livres_classe/feuille_enseignant_donnees.g.dart").write_text(
