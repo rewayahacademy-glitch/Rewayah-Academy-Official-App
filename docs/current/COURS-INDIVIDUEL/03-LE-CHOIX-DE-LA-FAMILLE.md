@@ -143,3 +143,18 @@ Le directeur ne voyait ce choix nulle part. Et un vide voulait dire deux choses 
 Migration `20261226371100_choix_du_cours_lu.sql`, 4 Ko, à installer après celles du §7 : une fonction nouvelle, quatre lectures qui gagnent une clé,
 chacune comparée à celle attendue. 0 DELETE, 0 DROP, 0 TRUNCATE, aucune donnée écrite. md5 `b128e22069dae10b0480ba83ccd180e1`. Contrôle :
 `scenarios_choix_individuel.sql`, partie 11. Sans elle, l'application se tait et rien ne change.
+
+## 9. Le lot suivant : les mots d'un cours individuel, et la fin d'un prix accordé (24/12/2026)
+
+Trois points de la relecture de la PR 1126.
+
+- **La demande dit aussi jusqu'à quand vaut le prix accordé** que la famille a lu. S'il a été raccourci au même prix, elle relit et confirme.
+- **Un cours individuel ne se dit plus « classe »** dans les courriels d'une séance annulée, d'une nouvelle date et du premier cours, dans les
+  alertes et dans l'application : cinq langues pour les courriels et les alertes, trois pour l'application. Sa fermeture se dit « Le cours individuel
+  est arrêté » ; une classe garde « La classe est fermée ».
+- Deux motifs changent de mots **pour tous**, parce qu'ils sont vrais dans les deux cas : « L'accès aux cours était suspendu » et « Aucun élève
+  n'était inscrit ».
+
+Migration `20261226371200_mots_cours_individuel.sql`, 4 Ko, md5 `fdb99b0cb5720135b19bbb695edd8079`, à installer après celle du §8. Quatre fonctions et deux vues, chacune comparée
+à celle attendue ; mêmes colonnes, mêmes droits. 0 DELETE, 0 DROP, 0 TRUNCATE, aucune donnée écrite. Contrôle : `scenarios_avis_cours_individuel.sql`,
+parties 4 et 5.

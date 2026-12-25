@@ -7927,23 +7927,29 @@ class Traductions$etat$motifs$fr {
 
 	// Translations
 
-	/// fr: 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.'
-	String get accesSuspenduEnseignant => 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.';
+	/// fr: 'Aucun élève ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.'
+	String get accesSuspenduEnseignant => 'Aucun élève ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.';
 
-	/// fr: 'L'accès à cette classe était suspendu : pas de remplacement ni de report.'
-	String get accesSuspenduFamille => 'L\'accès à cette classe était suspendu : pas de remplacement ni de report.';
+	/// fr: 'L'accès aux cours était suspendu : pas de remplacement ni de report.'
+	String get accesSuspenduFamille => 'L\'accès aux cours était suspendu : pas de remplacement ni de report.';
 
-	/// fr: 'L'accès à cette classe était fermé : il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.'
-	String get accesSuspenduEnfant => 'L\'accès à cette classe était fermé : il n\'y a pas eu de cours. Ton tuteur peut gérer l\'accès.';
+	/// fr: 'L'accès à tes cours était fermé : il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.'
+	String get accesSuspenduEnfant => 'L\'accès à tes cours était fermé : il n\'y a pas eu de cours. Ton tuteur peut gérer l\'accès.';
 
-	/// fr: 'La classe n'avait aucun élève : pas de remplacement ni de report.'
-	String get aucunEleve => 'La classe n\'avait aucun élève : pas de remplacement ni de report.';
+	/// fr: 'Aucun élève n'était inscrit : pas de remplacement ni de report.'
+	String get aucunEleve => 'Aucun élève n\'était inscrit : pas de remplacement ni de report.';
 
 	/// fr: 'La classe est fermée.'
 	String get classeFermee => 'La classe est fermée.';
 
 	/// fr: 'La classe est fermée : {motif}'
 	String classeFermeeAvec({required Object motif}) => 'La classe est fermée : ${motif}';
+
+	/// fr: 'Le cours individuel est arrêté.'
+	String get coursArrete => 'Le cours individuel est arrêté.';
+
+	/// fr: 'Le cours individuel est arrêté : {motif}'
+	String coursArreteAvec({required Object motif}) => 'Le cours individuel est arrêté : ${motif}';
 }
 
 // Path: salle.phraseClasse
