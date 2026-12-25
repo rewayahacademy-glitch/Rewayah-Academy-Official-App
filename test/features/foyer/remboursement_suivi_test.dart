@@ -289,25 +289,49 @@ void main() {
     });
   });
 
-  testWidgets('la base d avant : le journal reste comme avant', (
-    WidgetTester tester,
-  ) async {
-    final ServeurRemboursement serveur = ServeurRemboursement.compte('sortie')
-      ..fonctionsAbsentes = true;
-    await ouvrirCompte(
-      tester,
-      serveur,
-      Routes.ficheEleveSousPage(eleveDuCompte, 'mouvements'),
-      taille: const Size(1440, 900),
-    );
-    // La phrase que le paiement portait deja, et la colonne d'avant.
-    expect(
-      simple(texteDe(tester, PhraseRemboursement.cle('341'))),
-      startsWith('Remboursement de 46,54 \$ envoyé à votre banque le 24'),
-    );
-    expect(find.byKey(ClesRemboursement.phrase('341')), findsNothing);
-    expect(find.text(t.ficheEleve.mouvements.colonne.recu), findsOneWidget);
-    expect(find.text(t.remboursement.voirPaiement), findsNothing);
-    expect(find.byKey(ClesRemboursement.relireSuivi), findsNothing);
+  group('la base d avant : tout reste comme avant, sans erreur', () {
+    for (final (String ou, String route, bool adulte)
+        in <(String, String, bool)>[
+          (
+            'mouvements d un eleve',
+            Routes.ficheEleveSousPage(eleveDuCompte, 'mouvements'),
+            false,
+          ),
+          (
+            'finances d un eleve',
+            Routes.ficheEleveSousPage(eleveDuCompte, 'finances'),
+            false,
+          ),
+          ('le foyer', Routes.tuteurFoyer, false),
+          ('l eleve adulte', Routes.eleveFinancesMouvements, true),
+        ]) {
+      testWidgets(ou, (WidgetTester tester) async {
+        final ServeurRemboursement serveur = ServeurRemboursement.compte(
+          'sortie',
+        )..fonctionsAbsentes = true;
+        // Le paiement est parmi les derniers mouvements.
+        serveur.mouvements = serveur.mouvements.reversed.toList();
+        await ouvrirCompte(
+          tester,
+          serveur,
+          route,
+          adulte: adulte,
+          taille: const Size(1440, 1800),
+        );
+        expect(serveur.recus('mes_demandes_remboursement'), isNotEmpty);
+        // La phrase que le paiement portait deja, et la colonne d'avant.
+        final Finder avant = find.byKey(PhraseRemboursement.cle('341'));
+        expect(avant, findsOneWidget);
+        expect(
+          simple(texteDe(tester, PhraseRemboursement.cle('341'))),
+          startsWith('Remboursement de 46,54 \$ envoyé à votre banque le 24'),
+        );
+        expect(find.text(t.remboursement.colonne), findsNothing);
+        expect(find.byKey(ClesRemboursement.phrase('341')), findsNothing);
+        expect(find.text(t.remboursement.voirPaiement), findsNothing);
+        expect(find.byKey(ClesRemboursement.relireSuivi), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }
