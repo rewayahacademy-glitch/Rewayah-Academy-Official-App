@@ -10,9 +10,10 @@ export type Qui = "b" | "k";
 /**
  * Une phrase. `dit` : ce que la voix lit, si ce n'est pas ce qui est écrit. `avant` / `apres` : silences ajoutés (s).
  * `muet` : la voix se tait, la traduction de cette parole de la banque se lit à l'écran (directeur, 24/12/2026 : « Le Coran, une invocation ou le nom
- * d'Allah ne sont jamais dits par une voix de synthèse »). Sa durée vient de `serie-voix/muet.py`.
+ * d'Allah ne sont jamais dits par une voix de synthèse »). Sa durée vient de `serie-voix/muet.py`. `muet: "nom"` : le Nom seul, que l'image montre.
+ * `tait` : les derniers mots de la phrase sont écrits, et personne ne les dit (« qu'Allah l'agrée »).
  */
-export type Ligne = { id: string; qui: Qui; texte: string; dit?: string; en: string; avant?: number; apres?: number; muet?: string };
+export type Ligne = { id: string; qui: Qui; texte: string; dit?: string; en: string; avant?: number; apres?: number; muet?: string; tait?: number };
 
 /** Ce que la machine mesure sur le fichier de voix d'une phrase (écrit par serie-voix/caler2.py), à 30 images par seconde. */
 export type Mesure = {

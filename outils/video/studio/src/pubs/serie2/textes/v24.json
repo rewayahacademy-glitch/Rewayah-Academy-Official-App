@@ -9,13 +9,15 @@
    "type": "citation",
    "de": "l4",
    "a": "l5",
-   "source": "c94_5"
+   "source": "c94_5",
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "citation",
    "de": "l7",
    "a": "l8",
-   "source": "c94_6"
+   "source": "c94_6",
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "mot",
@@ -62,8 +64,8 @@
   {
    "id": "l2",
    "qui": "b",
-   "texte": "Attends. Avant, écoute un verset. Un tout petit.",
-   "en": "Wait. First, listen to a verse. A tiny one.",
+   "texte": "Attends.",
+   "en": "Wait.",
    "s": "tendre"
   },
   {
@@ -76,8 +78,9 @@
   {
    "id": "l4",
    "qui": "b",
-   "texte": "À côté de la difficulté est, certes, une facilité.",
-   "en": "Surely, with hardship comes ease.",
+   "muet": "c94_5",
+   "texte": "À côté de la difficulté est, certes, une facilité !",
+   "en": "For indeed, with hardship [will be] ease.",
    "s": "grave"
   },
   {
@@ -97,15 +100,16 @@
   {
    "id": "l7",
    "qui": "k",
-   "texte": "À côté de la difficulté est, certes, une facilité.",
-   "en": "Surely, with hardship comes ease.",
+   "muet": "c94_6",
+   "texte": "À côté de la difficulté est, certes, une facilité !",
+   "en": "Indeed, with hardship [will be] ease.",
    "s": "grave"
   },
   {
    "id": "l8",
    "qui": "b",
-   "texte": "Deux fois, ma sœur. Allah le dit deux fois !",
-   "en": "Twice, sister. Allah says it twice!",
+   "texte": "Deux fois, ma sœur.",
+   "en": "Twice, sister.",
    "s": "touche"
   },
   {

@@ -224,7 +224,7 @@ export const Mots: React.FC<{ mots: Mot[]; t: number; clair?: boolean; accent?: 
     {mots.map((w, i) => {
       const e = ressort(t, w.a - 0.07, VIF);
       const fin = i + 1 < mots.length ? mots[i + 1].a : w.b + 0.12;
-      const actuel = t >= w.a - 0.05 ? 1 - glisse(t, fin - 0.03, fin + 0.09) : 0;
+      const actuel = !w.tu && t >= w.a - 0.05 ? 1 - glisse(t, fin - 0.03, fin + 0.09) : 0;
       const fort = accent.some((x) => w.m.toLowerCase().startsWith(x.toLowerCase()));
       const suite = fort && !!mots[i + 1] && accent.some((x) => mots[i + 1].m.toLowerCase().startsWith(x.toLowerCase())) && t > mots[i + 1].a - 0.05;
       const puce = Math.max(actuel, fort && t > w.a - 0.05 ? 1 : 0);
@@ -313,13 +313,20 @@ const SousTitres: React.FC<{ m: Moteur; id: string; t: number; reste: boolean }>
  */
 const PAROLES = sources as Record<string, { fr?: string; en?: string; fr_de?: string; en_de?: string }>;
 const Lecture: React.FC<{ m: Moteur; id: string; t: number }> = ({ m, id, t }) => {
-  const x = PAROLES[m.ligne(id).muet ?? ""], fin = m.finPlan(id);
+  const l = m.ligne(id), x = PAROLES[l.muet ?? ""], fin = m.finPlan(id);
+  // Le Nom seul : l'image le montre en arabe, on le lit dessous.
+  if (l.muet === "nom") {
+    const k = ressort(t, m.DEBUT[id] + 0.5, { vitesse: 9, amorti: 1 }) * (1 - glisse(t, fin - 0.13, fin));
+    return <div style={{ position: "absolute", left: 50, right: 50, top: 1090, textAlign: "center", opacity: k, fontFamily: P.titre, fontWeight: 800, fontSize: 96, letterSpacing: -2, color: C.blanc }}>{l.texte}</div>;
+  }
   if (!x?.fr || !x.en) throw new Error(`${id} : « ${m.ligne(id).muet} » n'a pas de traduction dans la banque`);
   const e = ressort(t, m.debutPlan(id) + 0.3, { vitesse: 9, amorti: 1 }), so = glisse(t, fin - 0.52, fin - 0.3);
   if (so >= 1) return null;
-  const taille = tailleSelon(x.fr, [[52, 62], [84, 56], [124, 50], [170, 44], [999, 38]]);
-  // Une phrase commence sur sa propre ligne ; un mot à traits d'union (« a-t-il ») ne se coupe pas.
-  const P0 = phrases(x.fr), L = P0.length > 1 && P0.length < 4 ? P0 : [x.fr];
+  // Une phrase commence sur sa propre ligne, et rien ne se perd (« … » dit que la parole continue) ; un mot à traits d'union (« a-t-il ») ne se coupe pas.
+  const P0 = x.fr.split(/(?<=[.?!]) (?=[A-ZÀ-Ý])/), L = P0.length < 4 ? P0 : [x.fr];
+  // La plus grande taille qui tient : trois lignes à 50, quatre à 42.
+  const tient = (ta: number) => L.reduce((n, p) => n + Math.ceil(((p.length + 2) * ta * 0.5) / 964), 0) * ta * 1.18 <= 200;
+  const T0 = [62, 56, 50, 46, 42, 38], voulue = tailleSelon(x.fr, [[52, 62], [84, 56], [124, 50], [170, 44], [999, 38]]), taille = tient(voulue) ? voulue : T0.find((ta) => ta < voulue && tient(ta)) ?? 38;
   return (
     <div style={{ position: "absolute", left: 58, right: 58, top: 1002, height: 344, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center", opacity: borne(e * 1.2) * (1 - so), transform: `translateY(${(1 - e) * 18 - so * 18}px)` }}>
       <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: taille, lineHeight: 1.18, letterSpacing: -taille * 0.022, color: C.blanc }}>
@@ -330,7 +337,7 @@ const Lecture: React.FC<{ m: Moteur; id: string; t: number }> = ({ m, id, t }) =
         ))}
       </div>
       <Anglais texte={x.en} couleur={rgba(C.blanc, 0.86)} taille={taille >= 50 ? 33 : 30} style={{ marginTop: 16 }} />
-      <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 24, color: C.lilas, marginTop: 16 }}>Traductions : {x.fr_de} · {x.en_de}</div>
+      <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 24, color: C.lilas, marginTop: 16 }}>{x.fr_de === x.en_de ? `Traduction : ${x.fr_de}` : `Traductions : ${x.fr_de} · ${x.en_de}`}</div>
     </div>
   );
 };

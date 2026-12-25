@@ -10,25 +10,8 @@
   {
    "type": "citation",
    "de": "l4",
-   "source": "moitie",
-   "q": "l4:partagé"
-  },
-  {
-   "type": "liste",
-   "de": "l5",
-   "a": "l6",
-   "items": [
-    {
-     "t": "Louange à Allah",
-     "s": "vous le dites",
-     "q": "l5:louange"
-    },
-    {
-     "t": "Mon serviteur M'a loué",
-     "s": "Allah le dit",
-     "q": "l6:serviteur"
-    }
-   ]
+   "source": "louange",
+   "titre": "Hadith · à lire en silence"
   },
   {
    "type": "nombre",
@@ -68,24 +51,9 @@
   {
    "id": "l4",
    "qui": "b",
-   "texte": "Le Prophète ﷺ rapporte qu'Allah a dit : j'ai partagé la prière entre Moi et Mon serviteur, en deux moitiés.",
-   "dit": "Le Prophète, paix et salut sur lui, rapporte qu'Allah a dit : j'ai partagé la prière entre Moi et Mon serviteur, en deux moitiés.",
-   "en": "The Prophet ﷺ reported that Allah said: I have divided the prayer between Me and My servant, in two halves.",
-   "s": "grave"
-  },
-  {
-   "id": "l5",
-   "qui": "k",
-   "texte": "Et quand je dis : louange à Allah, Seigneur des mondes ?",
-   "en": "And when I say: praise be to Allah, Lord of the worlds?",
-   "s": "touche"
-  },
-  {
-   "id": "l6",
-   "qui": "b",
-   "texte": "Allah dit : « Mon serviteur M'a loué. »",
-   "dit": "Allah dit : Mon serviteur M'a loué.",
-   "en": "Allah says: \"My servant has praised Me.\"",
+   "muet": "louange",
+   "texte": "… Lorsque le serviteur dit : “Louange à Allah, Seigneur de l'univers”, Allah dit : “Mon serviteur M'a loué” …",
+   "en": "When the servant says, “All praise be to Allah, the Lord of the worlds”, Allah Almighty says: “My servant has praised Me.” …",
    "s": "grave"
   },
   {

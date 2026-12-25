@@ -10,8 +10,7 @@
    "de": "l5",
    "a": "l6",
    "source": "c73_4",
-   "q": "l5:récite",
-   "qFin": "l6:fin"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "mois",
@@ -55,8 +54,9 @@
   {
    "id": "l5",
    "qui": "k",
-   "texte": "Et le Coran dit : récite le Coran, lentement et clairement.",
-   "en": "And the Quran says: recite the Quran, slowly and clearly.",
+   "muet": "c73_4",
+   "texte": "… Et récite le Coran, lentement et clairement.",
+   "en": "… and recite the Qur'an with measured recitation.",
    "s": "grave"
   },
   {

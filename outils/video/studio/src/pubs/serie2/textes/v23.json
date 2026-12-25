@@ -7,19 +7,17 @@
  "images": [
   {
    "type": "citation",
-   "de": "l3",
+   "de": "l3v",
    "a": "l5",
    "source": "c25_74",
-   "q": "l3:Notre",
-   "qFin": "l3:fin"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "citation",
-   "de": "l6",
+   "de": "l6v",
    "a": "l7",
-   "source": "c14_40",
-   "q": "l6:fais",
-   "qFin": "l6:fin"
+   "source": "c14_40a",
+   "titre": "Le Coran · à lire en silence"
   }
  ],
  "lignes": [
@@ -40,15 +38,23 @@
   {
    "id": "l3",
    "qui": "k",
-   "texte": "Une invocation du Coran. Notre Seigneur ! Donne-nous, en nos épouses et nos descendants, la joie des yeux.",
-   "en": "A prayer from the Quran. Our Lord! Grant us, in our spouses and children, the joy of our eyes.",
+   "texte": "Une invocation du Coran.",
+   "en": "A prayer from the Quran.",
+   "s": "grave"
+  },
+  {
+   "id": "l3v",
+   "qui": "k",
+   "muet": "c25_74",
+   "texte": "… Notre Seigneur ! Donne-nous, en nos épouses et nos descendants, la joie des yeux …",
+   "en": "… Our Lord, grant us from among our wives and offspring comfort to our eyes …",
    "s": "grave"
   },
   {
    "id": "l4",
    "qui": "b",
-   "texte": "La joie des yeux… Comme c'est beau.",
-   "en": "The joy of our eyes… How beautiful.",
+   "texte": "Comme c'est beau.",
+   "en": "How beautiful.",
    "s": "touche"
   },
   {
@@ -62,8 +68,16 @@
   {
    "id": "l6",
    "qui": "b",
-   "texte": "Et Ibrahim a demandé : fais que j'accomplisse la prière, ainsi qu'une partie de ma descendance.",
-   "en": "And Ibrahim asked: let me keep up the prayer, and some of my descendants too.",
+   "texte": "Et Ibrahim a demandé :",
+   "en": "And Ibrahim asked:",
+   "s": "grave"
+  },
+  {
+   "id": "l6v",
+   "qui": "b",
+   "muet": "c14_40a",
+   "texte": "Ô mon Seigneur ! Fais que j'accomplisse assidûment la prière (As-Salât) ainsi qu'une partie de ma descendance ! …",
+   "en": "My Lord, make me an establisher of prayer, and [many] from my descendants …",
    "s": "grave"
   },
   {
@@ -78,7 +92,9 @@
    "qui": "b",
    "texte": "Parce qu'on peut tout faire pour eux… et avoir encore besoin d'Allah.",
    "en": "Because we can do everything for them… and still need Allah.",
-   "s": "tendre"
+   "s": "tendre",
+   "dit": "Parce qu'on peut tout faire pour eux…",
+   "tait": 5
   },
   {
    "id": "l9",

@@ -6,6 +6,7 @@ Une vidéo ne cite que ce qui est ici. Pour ajouter une parole : un article relu
 recueil, numéro vérifié sur sunnah.com, relu par le directeur sur la page).
 """
 import json, os, re, sys
+import mushaf
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 P = json.load(open(R + "/site-public/content/pages.json"))["pages"]; T = []
 
@@ -38,7 +39,8 @@ if len(sys.argv) > 2:
     s = verset(sys.argv[2]) if ":" in sys.argv[2] else hadith(sys.argv[2])
     print(" ".join(f"{i}:{x}" for i, x in enumerate(s.split(" ")))); sys.exit()
 
-C = lambda n, a=0, b=None: {"ar": verset(n, a, b), "ref": "Coran " + n, "coran": True}
+# Le Coran vient du Mushaf du dépôt, lettre pour lettre (le pilote, 25/12/2026) : premier mot, dernier mot exclu.
+C = lambda n, a=0, b=None: {"ar": " ".join(mushaf.verset(n).split(" ")[a:b]), "ref": "Coran " + n, "coran": True}
 H = lambda cle, ref, a=0, b=None: {"ar": hadith(cle, a, b), "ref": ref}
 # Les paroles des dix premières vidéos, qui ne viennent pas d'un article ; montrées au directeur le 22/12/2026.
 A = {
@@ -59,6 +61,8 @@ for k, x in json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/parole
 # La traduction publiée d'un verset (traductions.py) : ce que l'écran montre quand la voix se tait.
 f = os.path.dirname(os.path.abspath(__file__)) + "/traductions.json"
 for k, x in (json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}).items(): S[k] |= {c: x[c] for c in ("fr", "en", "fr_de", "en_de", "extrait") if c in x}
-for x in S.values(): x["ar"] = x["ar"].replace("صلى الله عليه وسلم", "ﷺ")
+for x in S.values():
+    x["ar"] = x["ar"].replace("صلى الله عليه وسلم", "ﷺ")
+    if x.get("extrait") and "extrait" not in x["ref"]: x["ref"] += " · extrait"
 json.dump(S, open(R + "/outils/video/studio/src/pubs/serie2/sources.json", "w"), ensure_ascii=False, indent=1)
 print(len(S), "paroles")

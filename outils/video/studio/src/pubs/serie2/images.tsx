@@ -92,7 +92,7 @@ const Citation: Vue = ({ t, m, s, a, b }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 284, textAlign: "center", ...petit(31, C.lilas), fontWeight: 700, opacity: borne(eT * 1.5), transform: `translateY(${(1 - eT) * 16}px)` }}>
         {(s.titre ?? (src.coran ? "Le Coran" : "Parole du Prophète ﷺ")).split("ﷺ").map((x: string, i: number) => <React.Fragment key={i}>{i > 0 && <span style={{ fontFamily: P.arabe }}>ﷺ</span>}{x}</React.Fragment>)}
       </div>
-      <div style={{ position: "absolute", left: 152, right: 152, top: 400, height: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: lu ? 200 : 152, right: lu ? 200 : 152, top: 400, height: 500, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ direction: "rtl", textAlign: "center", fontFamily: src.coran ? P.coran : P.arabe, fontSize: taille, lineHeight: src.coran ? 1.85 : 1.72, color: C.blanc, ...(lu ? { textWrap: "balance" } as React.CSSProperties : {}) }}>
           {mots.map((w, i) => { const e = ressort(t, q0 + i * pas, CALME); return <span key={i} style={{ display: "inline-block", marginLeft: "0.24em", opacity: borne(0.12 + e * 1.2), transform: `translateY(${(1 - e) * 12}px)` }}>{w}</span>; })}
         </div>

@@ -9,6 +9,12 @@
  "legende": "Dis, ou mange ? Une seule lettre les sépare, dans la sourate que tout le monde connaît. À envoyer à quelqu'un qui la récite tous les jours.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
  "images": [
   {
+   "type": "citation",
+   "de": "l4v",
+   "source": "c112_1",
+   "titre": "Le Coran · à lire en silence"
+  },
+  {
    "type": "duel",
    "de": "l5",
    "a": "l6",
@@ -72,10 +78,17 @@
   {
    "id": "l4",
    "qui": "k",
-   "texte": "Oui ! « Dis : Il est Allah, Unique. »",
-   "dit": "Oui ! Dis : Il est Allah, Unique.",
-   "en": "Yes! \"Say: He is Allah, the One.\"",
+   "texte": "Oui !",
+   "en": "Yes!",
    "s": "tendre"
+  },
+  {
+   "id": "l4v",
+   "qui": "k",
+   "muet": "c112_1",
+   "texte": "Dis : “Il est Allah, Unique …”",
+   "en": "Say, “He is Allah, [who is] One …”",
+   "s": "grave"
   },
   {
    "id": "l5",

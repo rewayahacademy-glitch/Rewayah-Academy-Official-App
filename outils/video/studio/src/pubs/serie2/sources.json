@@ -2,7 +2,11 @@
  "c96_1": {
   "ar": "ٱقۡرَأۡ بِٱسۡمِ رَبِّكَ ٱلَّذِي خَلَقَ",
   "ref": "Coran 96:1",
-  "coran": true
+  "coran": true,
+  "fr": "Lis, au nom de ton Seigneur qui a créé …",
+  "en": "Recite in the name of your Lord who created …",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International"
  },
  "c96_4": {
   "ar": "ٱلَّذِي عَلَّمَ بِٱلۡقَلَمِ",
@@ -12,17 +16,29 @@
  "c96_5": {
   "ar": "عَلَّمَ ٱلۡإِنسَٰنَ مَا لَمۡ يَعۡلَمۡ",
   "ref": "Coran 96:5",
-  "coran": true
+  "coran": true,
+  "fr": "[Il] a enseigné à l'homme ce qu'il ne savait pas.",
+  "en": "Taught man that which he knew not.",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International"
  },
  "c94_5": {
   "ar": "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا",
   "ref": "Coran 94:5",
-  "coran": true
+  "coran": true,
+  "fr": "À côté de la difficulté est, certes, une facilité !",
+  "en": "For indeed, with hardship [will be] ease.",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International"
  },
  "c94_6": {
   "ar": "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرࣰا",
   "ref": "Coran 94:6",
-  "coran": true
+  "coran": true,
+  "fr": "À côté de la difficulté est, certes, une facilité !",
+  "en": "Indeed, with hardship [will be] ease.",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International"
  },
  "c54_17": {
   "ar": "وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرࣲ",
@@ -36,12 +52,20 @@
  "c75_16": {
   "ar": "لَا تُحَرِّكۡ بِهِۦ لِسَانَكَ لِتَعۡجَلَ بِهِۦٓ",
   "ref": "Coran 75:16",
-  "coran": true
+  "coran": true,
+  "fr": "Ne remue pas ta langue pour hâter sa récitation …",
+  "en": "Move not your tongue with it, [O Muhammad], to hasten with recitation of the Qur'an.",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International"
  },
  "c75_18": {
   "ar": "فَإِذَا قَرَأۡنَٰهُ فَٱتَّبِعۡ قُرۡءَانَهُۥ",
   "ref": "Coran 75:18",
-  "coran": true
+  "coran": true,
+  "fr": "Quand donc Nous le récitons, suis sa récitation.",
+  "en": "So when We have recited it [through Gabriel], then follow its recitation.",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International"
  },
  "c14_40": {
   "ar": "رَبِّ ٱجۡعَلۡنِي مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِيۚ رَبَّنَا وَتَقَبَّلۡ دُعَآءِ",
@@ -50,23 +74,43 @@
  },
  "c2_286": {
   "ar": "لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ",
-  "ref": "Coran 2:286",
-  "coran": true
+  "ref": "Coran 2:286 · extrait",
+  "coran": true,
+  "fr": "Allah n'impose à aucune âme une charge supérieure à sa capacité …",
+  "en": "Allah does not charge a soul except [with that within] its capacity …",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International",
+  "extrait": true
  },
  "c25_74": {
   "ar": "رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعۡيُنࣲ",
-  "ref": "Coran 25:74",
-  "coran": true
+  "ref": "Coran 25:74 · extrait",
+  "coran": true,
+  "fr": "… Notre Seigneur ! Donne-nous, en nos épouses et nos descendants, la joie des yeux …",
+  "en": "… Our Lord, grant us from among our wives and offspring comfort to our eyes …",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International",
+  "extrait": true
  },
  "c73_4": {
   "ar": "وَرَتِّلِ ٱلۡقُرۡءَانَ تَرۡتِيلًا",
-  "ref": "Coran 73:4",
-  "coran": true
+  "ref": "Coran 73:4 · extrait",
+  "coran": true,
+  "fr": "… Et récite le Coran, lentement et clairement.",
+  "en": "… and recite the Qur'an with measured recitation.",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International",
+  "extrait": true
  },
  "c16_43": {
   "ar": "فَسۡـَٔلُوٓاْ أَهۡلَ ٱلذِّكۡرِ إِن كُنتُمۡ لَا تَعۡلَمُونَ",
-  "ref": "Coran 16:43",
-  "coran": true
+  "ref": "Coran 16:43 · extrait",
+  "coran": true,
+  "fr": "… Demandez donc aux gens du rappel si vous ne savez pas.",
+  "en": "… So ask the people of the message if you do not know.",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International",
+  "extrait": true
  },
  "c18_28": {
   "ar": "وَٱصۡبِرۡ نَفۡسَكَ مَعَ ٱلَّذِينَ يَدۡعُونَ رَبَّهُم بِٱلۡغَدَوٰةِ وَٱلۡعَشِيِّ",
@@ -75,8 +119,13 @@
  },
  "c2_148": {
   "ar": "فَٱسۡتَبِقُواْ ٱلۡخَيۡرَٰتِۚ",
-  "ref": "Coran 2:148",
-  "coran": true
+  "ref": "Coran 2:148 · extrait",
+  "coran": true,
+  "fr": "… Rivalisez donc dans les bonnes œuvres …",
+  "en": "… So race to [all that is] good …",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International",
+  "extrait": true
  },
  "c5_2": {
   "ar": "وَتَعَاوَنُواْ عَلَى ٱلۡبِرِّ وَٱلتَّقۡوَىٰۖ",
@@ -85,8 +134,13 @@
  },
  "c66_6": {
   "ar": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ قُوٓاْ أَنفُسَكُمۡ وَأَهۡلِيكُمۡ نَارࣰا",
-  "ref": "Coran 66:6",
-  "coran": true
+  "ref": "Coran 66:6 · extrait",
+  "coran": true,
+  "fr": "Ô vous qui avez cru ! Préservez vos personnes et vos familles, d'un Feu …",
+  "en": "O you who have believed, protect yourselves and your families from a Fire …",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International",
+  "extrait": true
  },
  "c83_26": {
   "ar": "وَفِي ذَٰلِكَ فَلۡيَتَنَافَسِ ٱلۡمُتَنَٰفِسُونَ",
@@ -94,14 +148,47 @@
   "coran": true
  },
  "c1_6": {
-  "ar": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
+  "ar": "ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ",
   "ref": "Coran 1:6",
   "coran": true
  },
  "c1_7": {
-  "ar": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ",
-  "ref": "Coran 1:7",
+  "ar": "صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ",
+  "ref": "Coran 1:7 · extrait",
   "coran": true
+ },
+ "vivant": {
+  "ar": "لِّيُنذِرَ مَن كَانَ حَيࣰّا",
+  "ref": "Coran 36:70",
+  "coran": true
+ },
+ "c112_1": {
+  "ar": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
+  "ref": "Coran 112:1",
+  "coran": true,
+  "fr": "Dis : “Il est Allah, Unique …”",
+  "en": "Say, “He is Allah, [who is] One …”",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International"
+ },
+ "c14_40a": {
+  "ar": "رَبِّ ٱجۡعَلۡنِي مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِيۚ",
+  "ref": "Coran 14:40 · extrait",
+  "coran": true,
+  "fr": "Ô mon Seigneur ! Fais que j'accomplisse assidûment la prière (As-Salât) ainsi qu'une partie de ma descendance ! …",
+  "en": "My Lord, make me an establisher of prayer, and [many] from my descendants …",
+  "fr_de": "Muhammad Hamidullah",
+  "en_de": "Saheeh International",
+  "extrait": true
+ },
+ "cercle_lieu": {
+  "ar": "فِي بَيْتٍ مِنْ بُيُوتِ اللَّهِ يَتْلُونَ كِتَابَ اللَّهِ وَيَتَدَارَسُونَهُ بَيْنَهُمْ",
+  "ref": "Muslim 2699 · extrait",
+  "fr": "… dans l'une des demeures d'Allah afin d'y réciter le Livre d'Allah et de l'étudier ensemble …",
+  "en": "… in one of the houses of Allah, reciting the Book of Allah and studying it among themselves …",
+  "fr_de": "HadeethEnc",
+  "en_de": "HadeethEnc",
+  "extrait": true
  },
  "berger": {
   "ar": "كُلُّكُمْ رَاعٍ، وَكُلُّكُمْ مَسْئُولٌ عَنْ رَعِيَّتِهِ",
@@ -141,7 +228,11 @@
  },
  "constance": {
   "ar": "أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ",
-  "ref": "Al-Boukhari 6464 · Muslim 783"
+  "ref": "Al-Boukhari 6464 · Muslim 783",
+  "fr": "Les œuvres les plus aimées d'Allah sont celles que l'on accomplit avec constance, même si elles sont peu nombreuses.",
+  "en": "The deeds most loved by Allah are those done consistently, even if they are few.",
+  "fr_de": "Rewayah Academy",
+  "en_de": "Rewayah Academy"
  },
  "facilitez": {
   "ar": "يَسِّرُوا وَلاَ تُعَسِّرُوا، وَبَشِّرُوا وَلاَ تُنَفِّرُوا",
@@ -203,9 +294,13 @@
   "ar": "قَسَمْتُ الصَّلاَةَ بَيْنِي وَبَيْنَ عَبْدِي نِصْفَيْنِ وَلِعَبْدِي مَا سَأَلَ",
   "ref": "Muslim 395"
  },
- "vivant": {
-  "ar": "لِّيُنذِرَ مَن كَانَ حَيًّا",
-  "ref": "Coran 36:70",
-  "coran": true
+ "louange": {
+  "ar": "فَإِذَا قَالَ الْعَبْدُ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ قَالَ اللَّهُ تَعَالَى حَمِدَنِي عَبْدِي",
+  "ref": "Muslim 395 · extrait",
+  "fr": "… Lorsque le serviteur dit : “Louange à Allah, Seigneur de l'univers”, Allah dit : “Mon serviteur M'a loué” …",
+  "en": "When the servant says, “All praise be to Allah, the Lord of the worlds”, Allah Almighty says: “My servant has praised Me.” …",
+  "fr_de": "Centre Osoul",
+  "en_de": "HadeethEnc",
+  "extrait": true
  }
 }

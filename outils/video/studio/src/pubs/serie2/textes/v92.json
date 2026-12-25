@@ -106,8 +106,9 @@
   {
    "id": "l8",
    "qui": "k",
-   "texte": "Allah.",
-   "en": "Allah.",
+   "muet": "nom",
+   "texte": "Allah",
+   "en": "Allah",
    "s": "touche",
    "apres": 0.6
   },

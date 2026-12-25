@@ -61,6 +61,9 @@ def verifier(n):
     for l in v["lignes"]:
         if not l.get("en"): F.append(l["id"] + " : pas d'anglais")
         # La voix se tait : la traduction affichée est celle de la banque, au mot près, sous l'image de son verset.
+        if l.get("muet") == "nom":
+            if nu(l["texte"]) != "allah" or not any(s["de"] in ids and s.get("a", s["de"]) in ids and l["id"] in ids[ids.index(s["de"]):ids.index(s.get("a", s["de"])) + 1] for s in v.get("images", [])): F.append(l["id"] + " : le Nom seul, sous une image qui le montre")
+            continue
         if l.get("muet"):
             x = SRC.get(l["muet"], {})
             if not x.get("fr") or not x.get("en"): F.append(f"{l['id']} : « {l['muet']} » n'a pas de traduction publiée dans la banque (traductions.py)")
@@ -69,6 +72,9 @@ def verifier(n):
             if not any(s["type"] == "citation" and s.get("source") == l["muet"] and l["id"] in ids[ids.index(s["de"]):ids.index(s.get("a", s["de"])) + 1] for s in v.get("images", []) if s["de"] in ids and s.get("a", s["de"]) in ids): F.append(l["id"] + " : l'image de son verset n'est pas à l'écran")
             continue
         # Directeur, 24/12/2026 : « Le Coran, une invocation ou le nom d'Allah ne sont jamais dits par une voix de synthèse. »
+        if l.get("tait"):   # les derniers mots se lisent : `dit` s'arrête avant eux
+            debut = " ".join(jetons(l["texte"])[:-l["tait"]])
+            if nu((l.get("dit") or "").replace("paix et salut sur lui", "ﷺ")) != nu(debut): F.append(f"{l['id']} : « dit » doit s'arrêter à « {debut} »")
         if (m := re.search(SACRE, (l.get("dit") or l["texte"]).lower())): F.append(f"{l['id']} : la voix ne dit pas « {m.group(0)} » (phrase muette, ou autre tournure)")
         if re.search(r"\w\.\w", (l.get("en") or "").replace("rewayahacademy.com", "")): F.append(l["id"] + " : un point au milieu d'un mot anglais coupe le sous-titre (écrire « 6 pm »)")
         if "rewayahacademy.com" in l["texte"] and "Rewayah academy point com" not in (l.get("dit") or ""): F.append(l["id"] + " : l'adresse n'a pas de « dit »")

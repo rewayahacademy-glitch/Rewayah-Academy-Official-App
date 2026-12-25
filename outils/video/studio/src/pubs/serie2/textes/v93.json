@@ -110,7 +110,9 @@
    "qui": "k",
    "texte": "Je sais. Celui de l'homme qui appelait à la prière, qu'Allah l'agrée.",
    "en": "I know. The name of the man who called people to prayer, may Allah be pleased with him.",
-   "s": "tendre"
+   "s": "tendre",
+   "dit": "Je sais. Celui de l'homme qui appelait à la prière.",
+   "tait": 2
   },
   {
    "id": "l12",

@@ -7,11 +7,10 @@
  "images": [
   {
    "type": "citation",
-   "de": "l3",
+   "de": "l3v",
    "a": "l4",
-   "source": "cercle",
-   "q": "l3:réunissent",
-   "qFin": "l4:fin"
+   "source": "cercle_lieu",
+   "titre": "Parole du Prophète ﷺ · à lire en silence"
   },
   {
    "type": "liste",
@@ -55,9 +54,17 @@
   {
    "id": "l3",
    "qui": "k",
-   "texte": "Le Prophète ﷺ a parlé de ceux qui se réunissent dans une des demeures d'Allah, pour réciter Son Livre et l'étudier ensemble.",
-   "dit": "Le Prophète, paix et salut sur lui, a parlé de ceux qui se réunissent dans une des demeures d'Allah, pour réciter Son Livre et l'étudier ensemble.",
-   "en": "The Prophet ﷺ spoke of those who gather in one of the houses of Allah, to recite His Book and study it together.",
+   "texte": "Le Prophète ﷺ a parlé de ceux qui se réunissent…",
+   "en": "The Prophet ﷺ spoke of those who gather…",
+   "s": "grave",
+   "dit": "Le Prophète, paix et salut sur lui, a parlé de ceux qui se réunissent"
+  },
+  {
+   "id": "l3v",
+   "qui": "k",
+   "muet": "cercle_lieu",
+   "texte": "… dans l'une des demeures d'Allah afin d'y réciter le Livre d'Allah et de l'étudier ensemble …",
+   "en": "… in one of the houses of Allah, reciting the Book of Allah and studying it among themselves …",
    "s": "grave"
   },
   {
@@ -79,7 +86,9 @@
    "qui": "b",
    "texte": "Les anges les entourent. Et Allah les mentionne auprès de ceux qui sont auprès de Lui.",
    "en": "The angels surround them. And Allah mentions them to those who are with Him.",
-   "s": "grave"
+   "s": "grave",
+   "dit": "Les anges les entourent.",
+   "tait": 12
   },
   {
    "id": "l7",

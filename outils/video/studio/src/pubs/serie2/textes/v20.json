@@ -6,12 +6,26 @@
  "demande": "faire ce soir",
  "images": [
   {
+   "type": "mot",
+   "de": "l1",
+   "lignes": [
+    {
+     "t": "« Préservez …",
+     "q": "l1:Ce"
+    },
+    {
+     "t": "vos familles »",
+     "q": "l1:Ce",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
    "type": "citation",
-   "de": "l3",
+   "de": "l3v",
    "a": "l5",
    "source": "c66_6",
-   "q": "l3:Ô",
-   "qFin": "l3:fin"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "liste",
@@ -49,9 +63,8 @@
   {
    "id": "l1",
    "qui": "k",
-   "texte": "« Préservez vos familles. » Ce verset, on le cite souvent à moitié.",
-   "dit": "Préservez vos familles. Ce verset, on le cite souvent à moitié.",
-   "en": "\"Protect your families.\" We often quote only half of that verse.",
+   "texte": "Ce verset, on le cite souvent à moitié.",
+   "en": "We often quote only half of this verse.",
    "s": "invite"
   },
   {
@@ -64,9 +77,16 @@
   {
    "id": "l3",
    "qui": "k",
-   "texte": "Le début. « Ô vous qui avez cru ! Préservez vos personnes, et vos familles. »",
-   "dit": "Le début. Ô vous qui avez cru ! Préservez vos personnes, et vos familles.",
-   "en": "The beginning. \"O you who believe! Protect yourselves, and your families.\"",
+   "texte": "Le début.",
+   "en": "The beginning.",
+   "s": "grave"
+  },
+  {
+   "id": "l3v",
+   "qui": "k",
+   "muet": "c66_6",
+   "texte": "Ô vous qui avez cru ! Préservez vos personnes et vos familles, d'un Feu …",
+   "en": "O you who have believed, protect yourselves and your families from a Fire …",
    "s": "grave"
   },
   {

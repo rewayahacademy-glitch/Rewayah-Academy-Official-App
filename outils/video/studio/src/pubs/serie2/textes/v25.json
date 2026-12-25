@@ -32,8 +32,7 @@
    "de": "l6",
    "a": "l7",
    "source": "c2_286",
-   "q": "l6:Allah",
-   "qFin": "l6:fin"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "mot",
@@ -91,15 +90,16 @@
   {
    "id": "l6",
    "qui": "b",
-   "texte": "Alors, écoute : Allah n'impose à aucune âme une charge supérieure à sa capacité.",
-   "en": "Then listen: Allah does not burden any soul with more than it can bear.",
+   "muet": "c2_286",
+   "texte": "Allah n'impose à aucune âme une charge supérieure à sa capacité …",
+   "en": "Allah does not charge a soul except [with that within] its capacity …",
    "s": "grave"
   },
   {
    "id": "l7",
    "qui": "k",
-   "texte": "À aucune âme… Même la mienne.",
-   "en": "Any soul… Even mine.",
+   "texte": "Même la mienne.",
+   "en": "Even mine.",
    "s": "touche"
   },
   {

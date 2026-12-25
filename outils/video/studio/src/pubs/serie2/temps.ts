@@ -43,7 +43,8 @@ export const glisse = (t: number, a: number, b: number) => {
 export const jetons = (t: string) => t.replace(/ ([?!:;»…])/g, "\u00a0$1").replace(/« /g, "«\u00a0").split(" ");
 const nu = (m: string) => m.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9ﷺ]/g, "");
 
-export type Mot = { m: string; a: number; b: number };
+/** `tu` : écrit, mais pas dit. */
+export type Mot = { m: string; a: number; b: number; tu?: boolean };
 export type Moteur = ReturnType<typeof creerMoteur>;
 
 /** `ecart` : le silence normal entre deux phrases. `fin` : ce qui reste après la dernière. */
@@ -69,8 +70,8 @@ export const creerMoteur = (lignes: Ligne[], mesures: Record<string, Mesure>, { 
     return i + 1 < IDS.length ? debutPlan(IDS[i + 1]) : total + 1;
   };
   const motsDe = (id: string): Mot[] => {
-    const js = jetons(ligne(id).texte), me = mesures[id];
-    return js.map((m, i) => ({ m, a: DEBUT[id] + (me?.mots[i]?.[0] ?? (i * 2) / js.length), b: DEBUT[id] + (me?.mots[i]?.[1] ?? ((i + 1) * 2) / js.length) }));
+    const js = jetons(ligne(id).texte), me = mesures[id], dits = js.length - (ligne(id).tait ?? 0);
+    return js.map((m, i) => ({ ...(i >= dits ? { tu: true } : {}), m, a: DEBUT[id] + (me?.mots[i]?.[0] ?? (i * 2) / js.length), b: DEBUT[id] + (me?.mots[i]?.[1] ?? ((i + 1) * 2) / js.length) }));
   };
   /** L'instant où la voix dit `mot` dans la phrase `id` (sa n-ième fois, à partir de 0). */
   const quand = (id: string, mot: string, n = 0) => {

@@ -18,8 +18,8 @@
   {
    "id": "h3",
    "qui": "b",
-   "texte": "Regarde la fin de ce mot. Le trait est au-dessus. Il veut dire : Toi. Ceux que Tu as comblés.",
-   "en": "Look at the end of this word. The stroke is on top. It means You. Those You have blessed."
+   "texte": "Regarde la fin de ce mot. Le trait est au-dessus. Il veut dire : Toi.",
+   "en": "Look at the end of this word. The stroke is on top. It means: You."
   },
   {
    "id": "h4",
@@ -36,8 +36,8 @@
   {
    "id": "h6",
    "qui": "k",
-   "texte": "Oh… On parlait à Allah. Et soudain, on parle de soi.",
-   "en": "Oh… We were talking to Allah. And suddenly we're talking about ourselves."
+   "texte": "Oh… Et soudain, on parle de soi.",
+   "en": "Oh… And suddenly we're talking about ourselves."
   },
   {
    "id": "h7",
@@ -93,7 +93,7 @@
    },
    "gagne": {
     "c": "g",
-    "q": "h6:Allah"
+    "q": "h6:soudain"
    }
   },
   {

@@ -26,12 +26,12 @@
    "lignes": [
     {
      "t": "Pour Allah",
-     "q": "l8:Allah",
+     "q": "l8:récitait",
      "jeu": "bandeau"
     },
     {
      "t": "Pour les cœurs",
-     "q": "l8:public",
+     "q": "l8:donné",
      "jeu": "barre",
      "qJeu": "l8:fin"
     }
@@ -110,8 +110,8 @@
   {
    "id": "l8",
    "qui": "k",
-   "texte": "Avant, il récitait pour Allah. Et moi, j'avais changé son public.",
-   "en": "Before, he recited for Allah. And I had changed his audience.",
+   "texte": "Avant, personne ne le regardait, et il récitait. Moi, je lui ai donné un public.",
+   "en": "Before, no one was watching, and he recited. I'm the one who gave him an audience.",
    "s": "touche"
   },
   {

@@ -26,8 +26,7 @@
    "de": "l6",
    "a": "l7",
    "source": "c16_43",
-   "q": "l6:demandez",
-   "qFin": "l6:fin"
+   "titre": "Le Coran · à lire en silence"
   }
  ],
  "lignes": [
@@ -70,15 +69,16 @@
   {
    "id": "l6",
    "qui": "k",
-   "texte": "Et pourtant, le Coran le dit : demandez donc aux gens du rappel, si vous ne savez pas.",
-   "en": "And yet the Quran says it: ask those who know, if you don't know.",
+   "muet": "c16_43",
+   "texte": "… Demandez donc aux gens du rappel si vous ne savez pas.",
+   "en": "… So ask the people of the message if you do not know.",
    "s": "grave"
   },
   {
    "id": "l7",
    "qui": "b",
-   "texte": "Si vous ne savez pas… C'est prévu !",
-   "en": "If you don't know… It's all been thought of!",
+   "texte": "C'est prévu !",
+   "en": "It's all been thought of!",
    "s": "surpris"
   },
   {

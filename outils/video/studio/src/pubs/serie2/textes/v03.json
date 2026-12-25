@@ -48,9 +48,10 @@
   {
    "id": "c8",
    "qui": "k",
-   "texte": "Et le Prophète ﷺ a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
-   "dit": "Et le Prophète, paix et salut sur lui, a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
-   "en": "And the Prophet ﷺ said: the deeds Allah loves most are the regular ones, even if they're small."
+   "muet": "constance",
+   "texte": "Les œuvres les plus aimées d'Allah sont celles que l'on accomplit avec constance, même si elles sont peu nombreuses.",
+   "en": "The deeds most loved by Allah are those done consistently, even if they are few.",
+   "s": "grave"
   },
   {
    "id": "c9",
@@ -134,7 +135,7 @@
    "type": "citation",
    "de": "c8",
    "source": "constance",
-   "q": "c8:actes"
+   "titre": "Parole du Prophète ﷺ · à lire en silence"
   },
   {
    "type": "semaine",

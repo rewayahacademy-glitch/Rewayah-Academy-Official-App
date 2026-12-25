@@ -10,14 +10,13 @@
    "de": "l3",
    "a": "l4",
    "source": "c75_16",
-   "q": "l3:remue",
-   "qFin": "l3:fin"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "citation",
-   "de": "l5",
+   "de": "l5v",
    "source": "c75_18",
-   "q": "l5:quand"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "chemin",
@@ -61,8 +60,9 @@
   {
    "id": "l3",
    "qui": "b",
-   "texte": "Et Allah lui a dit : ne remue pas ta langue pour hâter sa récitation.",
-   "en": "And Allah told him: do not move your tongue to hurry its recitation.",
+   "muet": "c75_16",
+   "texte": "Ne remue pas ta langue pour hâter sa récitation …",
+   "en": "Move not your tongue with it, [O Muhammad], to hasten with recitation of the Qur'an.",
    "s": "grave"
   },
   {
@@ -75,8 +75,16 @@
   {
    "id": "l5",
    "qui": "b",
-   "texte": "Et deux versets plus loin : quand donc Nous le récitons, suis sa récitation.",
-   "en": "And two verses later: so when We recite it, follow its recitation.",
+   "texte": "Et deux versets plus loin :",
+   "en": "And two verses later:",
+   "s": "grave"
+  },
+  {
+   "id": "l5v",
+   "qui": "b",
+   "muet": "c75_18",
+   "texte": "Quand donc Nous le récitons, suis sa récitation.",
+   "en": "So when We have recited it [through Gabriel], then follow its recitation.",
    "s": "grave"
   },
   {

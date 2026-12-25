@@ -21,15 +21,14 @@
    "type": "citation",
    "de": "l5",
    "source": "c96_1",
-   "titre": "Le tout premier verset"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "citation",
    "de": "l7",
    "a": "l8",
    "source": "c96_5",
-   "q": "l7:enseigné",
-   "qFin": "l7:fin"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "lettre",
@@ -76,8 +75,9 @@
   {
    "id": "l5",
    "qui": "b",
-   "texte": "Lis, au nom de ton Seigneur qui a créé.",
-   "en": "Read, in the name of your Lord who created.",
+   "muet": "c96_1",
+   "texte": "Lis, au nom de ton Seigneur qui a créé …",
+   "en": "Recite in the name of your Lord who created …",
    "s": "grave"
   },
   {
@@ -90,16 +90,17 @@
   {
    "id": "l7",
    "qui": "b",
-   "texte": "Alors, écoute la suite : il a enseigné à l'homme ce qu'il ne savait pas.",
-   "en": "Then listen to what comes next: He taught man what he did not know.",
-   "s": "tendre écoute:grave"
+   "muet": "c96_5",
+   "texte": "[Il] a enseigné à l'homme ce qu'il ne savait pas.",
+   "en": "Taught man that which he knew not.",
+   "s": "grave"
   },
   {
    "id": "l8",
    "qui": "k",
-   "texte": "Ce qu'il ne savait pas… Ça me parle, ça !",
-   "en": "What he did not know… That speaks to me!",
-   "s": "touche parle:sourire"
+   "texte": "Ça me parle, ça !",
+   "en": "That speaks to me!",
+   "s": "sourire"
   },
   {
    "id": "l9",

@@ -24,7 +24,7 @@
    "type": "citation",
    "de": "l6",
    "source": "c2_148",
-   "q": "l6:rivalisez"
+   "titre": "Le Coran · à lire en silence"
   },
   {
    "type": "duel",
@@ -87,8 +87,9 @@
   {
    "id": "l6",
    "qui": "b",
-   "texte": "Pourtant, le Coran dit : rivalisez dans les bonnes œuvres !",
-   "en": "But the Quran does say: race one another in good deeds!",
+   "muet": "c2_148",
+   "texte": "… Rivalisez donc dans les bonnes œuvres …",
+   "en": "… So race to [all that is] good …",
    "s": "grave"
   },
   {
