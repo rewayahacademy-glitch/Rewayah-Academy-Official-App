@@ -714,7 +714,7 @@ void _ouvrirModifierNiveau(
 ) {
   AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.admin.programmes.modifierNiveauTitre(nom: niveau.nomHumain),
+    titre: t.admin.programmes.modifierNiveauTitre(nom: texteProgramme(niveau.nomHumain)),
     constructeur: (BuildContext contexte) => _FeuilleNiveau(
       libelleEnvoyer: t.admin.programmes.modifierNiveauEnvoyer,
       avecCodeTechnique: false,
@@ -756,7 +756,7 @@ void _ouvrirSupprimerNiveau(
 ) {
   AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.admin.programmes.supprimerNiveauTitre(nom: niveau.nomHumain),
+    titre: t.admin.programmes.supprimerNiveauTitre(nom: texteProgramme(niveau.nomHumain)),
     constructeur: (BuildContext contexte) => _FeuilleMotif(
       libelleEnvoyer: t.admin.programmes.supprimerNiveauEnvoyer,
       onEnvoyer: (String motif) => ref
@@ -824,7 +824,7 @@ void _ouvrirContenu(
 ) {
   AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.admin.programmes.contenu.titre(nom: niveau.nomHumain),
+    titre: t.admin.programmes.contenu.titre(nom: texteProgramme(niveau.nomHumain)),
     constructeur: (BuildContext contexte) => FeuilleContenuNiveau(
       niveau: niveau,
       modifiable: version.modifiable,

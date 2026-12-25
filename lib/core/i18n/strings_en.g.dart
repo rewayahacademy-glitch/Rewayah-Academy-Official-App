@@ -2598,7 +2598,7 @@ class _Traductions$suiviPedagogique$en extends Traductions$suiviPedagogique$fr {
 	@override String get depuis => 'In this stage since';
 	@override String dateJour({required Object mois, required Object numero, required Object annee}) => '${mois} ${numero}, ${annee}';
 	@override String get dureePrevue => 'Stage length';
-	@override String chemin({required Object niveau}) => '${niveau}, step by step';
+	@override String chemin({required Object niveau}) => '${niveau}, stage by stage';
 	@override String dureesEtape({required Object prevue, required Object limite}) => '${prevue} weeks planned, ${limite} at most';
 	@override String horizonNiveau({required Object niveau}) => '${niveau}: ends at the latest on';
 	@override String get attenteEntretien => 'Your stage will be set after the reading interview with the management.';
@@ -3508,18 +3508,19 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 	@override String get voir => 'View';
 	@override String get voirLecteur => 'View the last session';
 	@override String get premierCours => 'Your first class';
-	@override String premiereEtape({required Object etape}) => 'You start with the step “${etape}”.';
+	@override String premiereEtape({required Object etape}) => 'You start with the stage “${etape}”.';
 	@override String get votreChemin => 'Your journey';
 	@override String cheminDe({required Object dePrenom}) => '${dePrenom}\'s journey';
 	@override String get tonChemin => 'Your journey';
 	@override String sourates({required Object total}) => 'The ${total} surahs';
+	@override String get lesDixSept => 'The 17 surahs';
 	@override String sur({required Object total}) => 'of ${total}';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} surah completed',
 		other: '${n} surahs completed',
 	);
 	@override String prochaine({required Object sourate}) => 'Next: ${sourate}';
-	@override String etapeSur({required Object n, required Object total}) => 'Step ${n} of ${total}';
+	@override String etapeSur({required Object n, required Object total}) => 'Stage ${n} of ${total}';
 	@override String ensuite({required Object etape}) => 'Then: ${etape}';
 	@override String get tesSourates => 'Your surahs';
 	@override String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -3792,6 +3793,8 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get aDireEchec => 'The sheet did not load.';
 	@override String get tailleDesMots => 'Word size';
 	@override String get tailleEtDessins => 'Size and drawings';
+	@override String modeActuel({required Object quoi, required Object choix}) => '${quoi}: ${choix}';
+	@override String ageEtPersonne({required Object age, required Object personne}) => '${age} · ${personne}';
 	@override String get lectureEtSens => 'Reading and meaning';
 	@override String get lectureEtSensDetail => 'Under each invocation: how it is read, and what it means.';
 	@override String get dessins => 'The drawings';
@@ -10614,7 +10617,7 @@ class _Traductions$tuteur$accueil$en extends Traductions$tuteur$accueil$fr {
 	@override String heureDe({required Object deVille}) => '${deVille} time';
 	@override String get heureAppareil => 'This device\'s time';
 	@override String dateEtFuseau({required Object date, required Object fuseau}) => '${date} · ${fuseau}';
-	@override String heureClasse({required Object heure, required Object ville}) => 'Class time: ${heure} ${ville}';
+	@override String heureClasse({required Object heure, required Object ville}) => 'Lesson time: ${heure} ${ville}';
 	@override String get seanceTerminee => 'Session ended';
 	@override String get seanceAnnulee => 'This session will not take place.';
 	@override String get seanceNonTenue => 'This session could not be held.';
@@ -10936,7 +10939,7 @@ class _Traductions$enseignant$classes$en extends Traductions$enseignant$classes$
 	@override String get erreur => 'Your classes could not be loaded. Try again in a moment.';
 	@override String get chargement => 'Loading your classes.';
 	@override String niveau({required Object niveau}) => 'Level ${niveau}';
-	@override String etape({required Object n, required Object nom}) => 'Step ${n} · ${nom}';
+	@override String etape({required Object n, required Object nom}) => 'Stage ${n} · ${nom}';
 	@override String get eleveUn => '1 student';
 	@override String prochaine({required Object jour, required Object heure}) => 'Next session: ${jour} at ${heure}';
 	@override String get sansProchaine => 'No session planned';
@@ -14961,7 +14964,7 @@ class _Traductions$snt$salle$en extends Traductions$snt$salle$fr {
 
 	// Translations
 	@override String get reporteeTitre => 'Session postponed';
-	@override String get reportee => 'No teacher joined the room in time: the session is postponed. New date to come, the class will be notified.';
+	@override String get reportee => 'No teacher joined the room in time: the session is postponed. The new date will be announced in the app.';
 }
 
 // Path: snt.planning
@@ -19263,7 +19266,7 @@ class _Traductions$livresClasse$descriptions$en extends Traductions$livresClasse
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get coran => 'Al-Fatihah and the last juz of the Quran, in large print, with few lines per page.';
+	@override String get coran => 'Al-Fatiha and the last juz of the Quran, in large print, with few lines per page.';
 	@override String get apprendre => 'From the letters to reading in the Quran, lesson by lesson. Every line has its number.';
 	@override String get ablutions => 'The steps of the ablutions, in order: one drawing and one sentence per page.';
 	@override String get priere => 'The movements of the prayer, in order: a drawing, and what we say.';
@@ -25818,7 +25821,10 @@ class _Traductions$tuteur$accueil$etatCourt$en extends Traductions$tuteur$accuei
 	@override String get salleOuverte => 'Room open';
 	@override String dansMinutes({required Object minutes}) => 'In ${minutes} min';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'In ${heures} h ${minutes}';
-	@override String dansJours({required Object jours}) => 'In ${jours} d';
+	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
+		one: 'In ${jours} d',
+		other: 'In ${jours} d',
+	);
 	@override String get prevue => 'Session planned';
 	@override String get annulee => 'Session cancelled';
 	@override String get nonTenue => 'Session not held';
@@ -26309,7 +26315,7 @@ class _Traductions$tc$groupe$horloges$en extends Traductions$tc$groupe$horloges$
 	// Translations
 	@override String get votreHeure => 'Your time';
 	@override String chezEnseignant({required Object nomme}) => 'Where ${nomme} is';
-	@override String get heureGroupe => 'Class time';
+	@override String get heureGroupe => 'Lesson time';
 	@override String get heureMecque => 'Makkah time';
 	@override String apercuClasse({required Object jour, required Object heure}) => 'At Makkah time, the class will take place on ${jour} at ${heure}.';
 	@override String apercuOuEnseignant({required Object ville}) => 'At the teacher\'s (${ville})';
@@ -33168,7 +33174,7 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get niveau_voisin => 'Neighbouring level';
 	@override String get niveau_different => 'Distant level';
 	@override String get niveau_inconnu => 'The level is unknown';
-	@override String get etape_identique => 'Same programme step';
+	@override String get etape_identique => 'Same programme stage';
 	@override String get age_proche => 'Similar ages';
 	@override String get age_different => 'Distant ages';
 	@override String get meme_langue => 'Same course language';
@@ -33202,8 +33208,8 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get mixite_enfants_tranche => 'A mixed class of children only takes ages 6 to 13';
 	@override String get tranche_age_trop_eloignee => 'The age group is too far apart';
 	@override String get horaire_de_nuit => 'A night-time slot for this person';
-	@override String get etape_voisine => 'Neighbouring programme step';
-	@override String get etape_eloignee => 'Distant programme step';
+	@override String get etape_voisine => 'Neighbouring programme stage';
+	@override String get etape_eloignee => 'Distant programme stage';
 	@override String get niveau_eloigne => 'Distant level';
 	@override String get age_meme_tranche => 'Same age group';
 	@override String get age_tranche_voisine => 'Neighbouring age group';
@@ -33424,7 +33430,7 @@ class _Traductions$ge$eleves$signal$en extends Traductions$ge$eleves$signal$fr {
 
 	// Translations
 	@override String get transfertConseille => 'Class change advised';
-	@override String get etapeAConfirmer => 'Step to confirm';
+	@override String get etapeAConfirmer => 'Stage to confirm';
 	@override String get evaluationAFaire => 'Assessment due';
 	@override String get seanceARattraper => 'Session to make up';
 	@override String get absencesRepetees => 'Repeated absences';

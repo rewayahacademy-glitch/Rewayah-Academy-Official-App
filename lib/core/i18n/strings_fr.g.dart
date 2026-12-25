@@ -6867,6 +6867,9 @@ class Traductions$cartesEleve$fr {
 	/// fr: 'Les {total} sourates'
 	String sourates({required Object total}) => 'Les ${total} sourates';
 
+	/// fr: 'Les 17 sourates'
+	String get lesDixSept => 'Les 17 sourates';
+
 	/// fr: 'sur {total}'
 	String sur({required Object total}) => 'sur ${total}';
 
@@ -7357,6 +7360,12 @@ class Traductions$livresClasse$fr {
 
 	/// fr: 'Taille et dessins'
 	String get tailleEtDessins => 'Taille et dessins';
+
+	/// fr: '{quoi} : {choix}'
+	String modeActuel({required Object quoi, required Object choix}) => '${quoi} : ${choix}';
+
+	/// fr: '{age} · {personne}'
+	String ageEtPersonne({required Object age, required Object personne}) => '${age} · ${personne}';
 
 	/// fr: 'Lecture et sens'
 	String get lectureEtSens => 'Lecture et sens';
@@ -22152,8 +22161,8 @@ class Traductions$tuteur$accueil$fr {
 	/// fr: '{date} · {fuseau}'
 	String dateEtFuseau({required Object date, required Object fuseau}) => '${date} · ${fuseau}';
 
-	/// fr: 'Heure de la classe : {heure} {ville}'
-	String heureClasse({required Object heure, required Object ville}) => 'Heure de la classe : ${heure} ${ville}';
+	/// fr: 'Heure du cours : {heure} {ville}'
+	String heureClasse({required Object heure, required Object ville}) => 'Heure du cours : ${heure} ${ville}';
 
 	/// fr: 'Séance terminée'
 	String get seanceTerminee => 'Séance terminée';
@@ -31225,8 +31234,8 @@ class Traductions$snt$salle$fr {
 	/// fr: 'Séance reportée'
 	String get reporteeTitre => 'Séance reportée';
 
-	/// fr: 'Aucun enseignant n'a rejoint la salle à temps : la séance est reportée. Nouvelle date à venir, la classe en sera prévenue.'
-	String get reportee => 'Aucun enseignant n\'a rejoint la salle à temps : la séance est reportée. Nouvelle date à venir, la classe en sera prévenue.';
+	/// fr: 'Aucun enseignant n'a rejoint la salle à temps : la séance est reportée. La nouvelle date sera annoncée dans l'application.'
+	String get reportee => 'Aucun enseignant n\'a rejoint la salle à temps : la séance est reportée. La nouvelle date sera annoncée dans l\'application.';
 }
 
 // Path: snt.planning
@@ -53031,8 +53040,11 @@ class Traductions$tuteur$accueil$etatCourt$fr {
 	/// fr: 'Dans {heures} h {minutes}'
 	String dansHeures({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}';
 
-	/// fr: 'Dans {jours} j'
-	String dansJours({required Object jours}) => 'Dans ${jours} j';
+	/// fr: '(one) {Dans {jours} j} (other) {Dans {jours} j}'
+	String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
+		one: 'Dans ${jours} j',
+		other: 'Dans ${jours} j',
+	);
 
 	/// fr: 'Séance prévue'
 	String get prevue => 'Séance prévue';
@@ -53941,8 +53953,8 @@ class Traductions$tc$groupe$horloges$fr {
 	/// fr: 'Chez {nomme}'
 	String chezEnseignant({required Object nomme}) => 'Chez ${nomme}';
 
-	/// fr: 'Heure de la classe'
-	String get heureGroupe => 'Heure de la classe';
+	/// fr: 'Heure du cours'
+	String get heureGroupe => 'Heure du cours';
 
 	/// fr: 'Heure de La Mecque'
 	String get heureMecque => 'Heure de La Mecque';

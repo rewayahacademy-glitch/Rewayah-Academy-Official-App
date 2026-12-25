@@ -14,6 +14,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import 'texte_programme.dart';
+
 /// La vitesse de l'eleve sur son etape, calculee par le serveur.
 enum Rythme {
   /// Le temps ecoule tient dans la duree prevue.
@@ -50,6 +52,7 @@ class SuiviPedagogique {
   const SuiviPedagogique({
     required this.etapeNom,
     required this.etapeOrdre,
+    this.etapeCode,
     this.objectifs = const <String>[],
     this.dureePrevueSemaines,
     this.dateLimite,
@@ -70,6 +73,7 @@ class SuiviPedagogique {
   /// la direction (il a declare savoir lire) : aucune etape n'est supposee.
   const SuiviPedagogique.attenteEntretien()
     : etapeNom = '',
+      etapeCode = null,
       etapeOrdre = null,
       objectifs = const <String>[],
       dureePrevueSemaines = null,
@@ -106,6 +110,7 @@ class SuiviPedagogique {
     final int? pageLue = page is num ? page.toInt() : null;
     return SuiviPedagogique(
       etapeNom: nom,
+      etapeCode: _texte(etape['code']),
       etapeOrdre: _entier(etape['ordre']),
       objectifs: _textes(etape['objectifs']),
       dureePrevueSemaines: _entier(etape['duree_prevue_semaines']),
@@ -178,6 +183,12 @@ class SuiviPedagogique {
 
   /// Le nom de l'etape en cours.
   final String etapeNom;
+
+  /// Son code (`BASES-1`) ; nul quand le serveur ne le donne pas.
+  final String? etapeCode;
+
+  /// Son nom dans la langue de l'application.
+  String get etapeNomAffiche => nomEtape(etapeCode, etapeNom);
 
   /// Son rang dans le programme.
   final int? etapeOrdre;

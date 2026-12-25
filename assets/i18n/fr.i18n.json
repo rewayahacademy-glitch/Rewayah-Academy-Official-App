@@ -11576,7 +11576,7 @@
       "heureDe": "Heure {deVille}",
       "heureAppareil": "Heure de cet appareil",
       "dateEtFuseau": "{date} · {fuseau}",
-      "heureClasse": "Heure de la classe\u00a0: {heure} {ville}",
+      "heureClasse": "Heure du cours\u00a0: {heure} {ville}",
       "seanceTerminee": "Séance terminée",
       "seanceAnnulee": "Cette séance n'aura pas lieu.",
       "seanceNonTenue": "Cette séance n'a pas pu se tenir.",
@@ -11633,7 +11633,10 @@
         "salleOuverte": "Salle ouverte",
         "dansMinutes": "Dans {minutes} min",
         "dansHeures": "Dans {heures} h {minutes}",
-        "dansJours": "Dans {jours} j",
+        "dansJours(param=jours)": {
+          "one": "Dans {jours} j",
+          "other": "Dans {jours} j"
+        },
         "prevue": "Séance prévue",
         "annulee": "Séance annulée",
         "nonTenue": "Séance non tenue",
@@ -13117,7 +13120,7 @@
       "horloges": {
         "votreHeure": "Votre heure",
         "chezEnseignant": "Chez {nomme}",
-        "heureGroupe": "Heure de la classe",
+        "heureGroupe": "Heure du cours",
         "heureMecque": "Heure de La Mecque",
         "apercuClasse": "À l'heure de La Mecque, la classe aura lieu le {jour} à {heure}.",
         "apercuOuEnseignant": "Chez l'enseignant ({ville})",
@@ -18716,7 +18719,7 @@
     },
     "salle": {
       "reporteeTitre": "Séance reportée",
-      "reportee": "Aucun enseignant n'a rejoint la salle à temps\u00a0: la séance est reportée. Nouvelle date à venir, la classe en sera prévenue."
+      "reportee": "Aucun enseignant n'a rejoint la salle à temps\u00a0: la séance est reportée. La nouvelle date sera annoncée dans l'application."
     },
     "planning": {
       "section": "Séances reportées",
@@ -23939,6 +23942,7 @@
     "cheminDe": "Le chemin {dePrenom}",
     "tonChemin": "Ton chemin",
     "sourates": "Les {total} sourates",
+    "lesDixSept": "Les 17 sourates",
     "sur": "sur {total}",
     "validees(param=n)": {
       "one": "{n} sourate validée",
@@ -24863,6 +24867,8 @@
     "aDireEchec": "La feuille n'est pas arrivée.",
     "tailleDesMots": "Taille des mots",
     "tailleEtDessins": "Taille et dessins",
+    "modeActuel": "{quoi}\u00a0: {choix}",
+    "ageEtPersonne": "{age} · {personne}",
     "lectureEtSens": "Lecture et sens",
     "lectureEtSensDetail": "Sous chaque parole\u00a0: comment elle se lit, et ce qu'elle veut dire.",
     "dessins": "Les dessins",

@@ -11582,7 +11582,7 @@
       "heureDe": "{deVille} time",
       "heureAppareil": "This device's time",
       "dateEtFuseau": "{date} · {fuseau}",
-      "heureClasse": "Class time: {heure} {ville}",
+      "heureClasse": "Lesson time: {heure} {ville}",
       "seanceTerminee": "Session ended",
       "seanceAnnulee": "This session will not take place.",
       "seanceNonTenue": "This session could not be held.",
@@ -11639,7 +11639,10 @@
         "salleOuverte": "Room open",
         "dansMinutes": "In {minutes} min",
         "dansHeures": "In {heures} h {minutes}",
-        "dansJours": "In {jours} d",
+        "dansJours(param=jours)": {
+          "one": "In {jours} d",
+          "other": "In {jours} d"
+        },
         "prevue": "Session planned",
         "annulee": "Session cancelled",
         "nonTenue": "Session not held",
@@ -11958,7 +11961,7 @@
       "erreur": "Your classes could not be loaded. Try again in a moment.",
       "chargement": "Loading your classes.",
       "niveau": "Level {niveau}",
-      "etape": "Step {n} · {nom}",
+      "etape": "Stage {n} · {nom}",
       "eleveUn": "1 student",
       "prochaine": "Next session: {jour} at {heure}",
       "sansProchaine": "No session planned",
@@ -13129,7 +13132,7 @@
       "horloges": {
         "votreHeure": "Your time",
         "chezEnseignant": "Where {nomme} is",
-        "heureGroupe": "Class time",
+        "heureGroupe": "Lesson time",
         "heureMecque": "Makkah time",
         "apercuClasse": "At Makkah time, the class will take place on {jour} at {heure}.",
         "apercuOuEnseignant": "At the teacher's ({ville})",
@@ -18728,7 +18731,7 @@
     },
     "salle": {
       "reporteeTitre": "Session postponed",
-      "reportee": "No teacher joined the room in time: the session is postponed. New date to come, the class will be notified."
+      "reportee": "No teacher joined the room in time: the session is postponed. The new date will be announced in the app."
     },
     "planning": {
       "section": "Postponed sessions",
@@ -19638,7 +19641,7 @@
     "depuis": "In this stage since",
     "dateJour": "{mois} {numero}, {annee}",
     "dureePrevue": "Stage length",
-    "chemin": "{niveau}, step by step",
+    "chemin": "{niveau}, stage by stage",
     "dureesEtape": "{prevue} weeks planned, {limite} at most",
     "horizonNiveau": "{niveau}: ends at the latest on",
     "attenteEntretien": "Your stage will be set after the reading interview with the management.",
@@ -21892,7 +21895,7 @@
         "niveau_voisin": "Neighbouring level",
         "niveau_different": "Distant level",
         "niveau_inconnu": "The level is unknown",
-        "etape_identique": "Same programme step",
+        "etape_identique": "Same programme stage",
         "age_proche": "Similar ages",
         "age_different": "Distant ages",
         "meme_langue": "Same course language",
@@ -21926,8 +21929,8 @@
         "mixite_enfants_tranche": "A mixed class of children only takes ages 6 to 13",
         "tranche_age_trop_eloignee": "The age group is too far apart",
         "horaire_de_nuit": "A night-time slot for this person",
-        "etape_voisine": "Neighbouring programme step",
-        "etape_eloignee": "Distant programme step",
+        "etape_voisine": "Neighbouring programme stage",
+        "etape_eloignee": "Distant programme stage",
         "niveau_eloigne": "Distant level",
         "age_meme_tranche": "Same age group",
         "age_tranche_voisine": "Neighbouring age group",
@@ -22097,7 +22100,7 @@
       },
       "signal": {
         "transfertConseille": "Class change advised",
-        "etapeAConfirmer": "Step to confirm",
+        "etapeAConfirmer": "Stage to confirm",
         "evaluationAFaire": "Assessment due",
         "seanceARattraper": "Session to make up",
         "absencesRepetees": "Repeated absences",
@@ -23946,18 +23949,19 @@
     "voir": "View",
     "voirLecteur": "View the last session",
     "premierCours": "Your first class",
-    "premiereEtape": "You start with the step “{etape}”.",
+    "premiereEtape": "You start with the stage “{etape}”.",
     "votreChemin": "Your journey",
     "cheminDe": "{dePrenom}'s journey",
     "tonChemin": "Your journey",
     "sourates": "The {total} surahs",
+    "lesDixSept": "The 17 surahs",
     "sur": "of {total}",
     "validees(param=n)": {
       "one": "{n} surah completed",
       "other": "{n} surahs completed"
     },
     "prochaine": "Next: {sourate}",
-    "etapeSur": "Step {n} of {total}",
+    "etapeSur": "Stage {n} of {total}",
     "ensuite": "Then: {etape}",
     "tesSourates": "Your surahs",
     "tuAsValide(param=n)": {
@@ -24824,7 +24828,7 @@
       "invocations": "Daily invocations"
     },
     "descriptions": {
-      "coran": "Al-Fatihah and the last juz of the Quran, in large print, with few lines per page.",
+      "coran": "Al-Fatiha and the last juz of the Quran, in large print, with few lines per page.",
       "apprendre": "From the letters to reading in the Quran, lesson by lesson. Every line has its number.",
       "ablutions": "The steps of the ablutions, in order: one drawing and one sentence per page.",
       "priere": "The movements of the prayer, in order: a drawing, and what we say.",
@@ -24875,6 +24879,8 @@
     "aDireEchec": "The sheet did not load.",
     "tailleDesMots": "Word size",
     "tailleEtDessins": "Size and drawings",
+    "modeActuel": "{quoi}: {choix}",
+    "ageEtPersonne": "{age} · {personne}",
     "lectureEtSens": "Reading and meaning",
     "lectureEtSensDetail": "Under each invocation: how it is read, and what it means.",
     "dessins": "The drawings",

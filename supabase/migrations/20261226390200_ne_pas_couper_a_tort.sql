@@ -85,8 +85,7 @@ $b$            -- S1c : d'abord le mois que ce remboursement vient de rendre, pu
             ORDER BY private.fac_mois_rendu(id) DESC, mois DESC, emise_le DESC LOOP
     EXIT WHEN private.fac_solde_profil(p_profil) >= 0;$b$);
 SELECT pg_temp.remplacer('private.fac_rouvrir_si_negatif(uuid,text)',
-$a$  -- Suspension immediate (on paie avant de commencer : ni rappels ni delai).
-  INSERT$a$,
+$a$  INSERT INTO public.acces_suspensions_paiement (profile_id, facture_id, jour)$a$,
 $b$  -- S1c : la facture rouverte prend le prix en vigueur (acces offert, prix special).
   PERFORM private.h22_recalculer_factures_couvertes(b.id, 'remboursement')
      FROM public.bourses_eleves b WHERE b.profile_id = p_profil AND b.retiree_le IS NULL;
@@ -99,8 +98,7 @@ $b$  -- S1c : la facture rouverte prend le prix en vigueur (acces offert, prix s
   IF NOT FOUND THEN
     RETURN v_n;
   END IF;
-  -- Suspension immediate (on paie avant de commencer : ni rappels ni delai).
-  INSERT$b$);
+  INSERT INTO public.acces_suspensions_paiement (profile_id, facture_id, jour)$b$);
 
 -- ---------------------------------------------------------------------------
 -- 2. Un petit reste : ni relance, ni coupure
