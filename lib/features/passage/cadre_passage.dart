@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/passage/passage.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -12,6 +14,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/pressable.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import 'mots_du_passage.dart';
+import 'surface_passage.dart';
 
 /// Ce qui entoure la page d'un passage, la meme chose pour le Coran et pour nos
 /// livres.
@@ -27,10 +30,11 @@ class CadreDuPassage extends StatelessWidget {
   const CadreDuPassage({
     required this.passage,
     required this.marque,
-    required this.mots,
+    required this.apercu,
     required this.ratio,
     required this.page,
     required this.titre,
+    required this.tenu,
     this.onTitre,
     this.onSuivante,
     this.onPrecedente,
@@ -43,8 +47,12 @@ class CadreDuPassage extends StatelessWidget {
   /// Vrai : on le marque ; faux : on le lit.
   final bool marque;
 
-  /// Les premiers mots d'un bout, en arabe ; `null` tant qu'on ne les a pas.
-  final String? Function(Borne borne) mots;
+  /// Vrai tant que le doigt tient un rond : ce qui est au-dessus de la page
+  /// garde sa hauteur, la page ne bouge pas sous le doigt.
+  final bool tenu;
+
+  /// Le debut d'un bout, montre dans sa case ; `null` : son nom suffit.
+  final Apercu? apercu;
 
   /// La hauteur de la page sur sa largeur.
   final double ratio;
@@ -74,6 +82,9 @@ class CadreDuPassage extends StatelessWidget {
   /// Au telephone, la page garde toute la largeur, quitte a defiler ; plus
   /// large que cela, elle s'arrete a la hauteur de la fenetre.
   static const double _pageMin = 400;
+
+  /// La taille des mots d'une case, et la hauteur qu'ils y prennent.
+  static const double _taille = 21, _interligne = 1.6;
 
   /// La colonne des commandes, a cote de la page, et la place qui la permet.
   static const double _commandes = 300, _deuxColonnes = 740;
@@ -118,7 +129,16 @@ class CadreDuPassage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: AppSpacing.sm,
             children: <Widget>[
-              if (marque) ...<Widget>[bouts, _aide(context)] else
+              if (marque)
+                _Immobile(
+                  tenu: tenu,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.sm,
+                    children: <Widget>[bouts, _aide(context)],
+                  ),
+                )
+              else
                 _legende(context),
               page(largeur),
               ?pages,
@@ -136,17 +156,28 @@ class CadreDuPassage extends StatelessWidget {
 
   Widget _bouts(BuildContext context, {required bool cote}) {
     final Borne? fin = passage.fin;
+    final AppColorPair fond = AppPalette.of(context).surfaceRaised;
+    // Sa place reste quand les mots n'y sont pas encore : rien ne saute.
+    Widget? debutDe(Borne? b) => switch (apercu) {
+      null => null,
+      final Apercu apercu =>
+        (b == null ? null : apercu(b, taille: _taille, fond: fond)) ??
+            SizedBox(
+              height: MediaQuery.textScalerOf(context)
+                  .scale(_taille * _interligne),
+            ),
+    };
     final List<Widget> bouts = <Widget>[
       _Bout(
         key: cleBout(Bout.debut),
         titre: t.passage.aCommence,
-        mots: mots(passage.debut),
+        apercu: debutDe(passage.debut),
         lieu: passage.boutEnMots(passage.debut),
       ),
       _Bout(
         key: cleBout(Bout.fin),
         titre: t.passage.sEstArrete,
-        mots: fin == null ? null : mots(fin),
+        apercu: debutDe(fin),
         lieu: fin == null ? null : passage.boutEnMots(fin),
       ),
     ];
@@ -253,17 +284,61 @@ class CadreDuPassage extends StatelessWidget {
   }
 }
 
+/// Garde sa hauteur tant que le doigt tient un rond : « Verset 5 » qui devient
+/// « Sourate An-Nas, verset 1 » ne pousse pas la page sous lui.
+class _Immobile extends SingleChildRenderObjectWidget {
+  const _Immobile({required this.tenu, super.child});
+
+  final bool tenu;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenduImmobile()..tenu = tenu;
+
+  @override
+  void updateRenderObject(BuildContext context, _RenduImmobile rendu) =>
+      rendu.tenu = tenu;
+}
+
+class _RenduImmobile extends RenderProxyBox {
+  bool _tenu = false;
+
+  set tenu(bool tenu) {
+    if (tenu == _tenu) return;
+    _tenu = tenu;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final double? avant = _tenu && hasSize ? size.height : null;
+    super.performLayout();
+    if (avant != null) size = constraints.constrain(Size(size.width, avant));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      Offset.zero & size,
+      super.paint,
+      oldLayer: layer as ClipRectLayer?,
+    );
+  }
+}
+
 /// Un bout du passage : « A commence a », ses premiers mots, son numero.
 class _Bout extends StatelessWidget {
   const _Bout({
     required this.titre,
-    required this.mots,
+    required this.apercu,
     required this.lieu,
     super.key,
   });
 
   final String titre;
-  final String? mots;
+  final Widget? apercu;
   final String? lieu;
 
   @override
@@ -289,18 +364,7 @@ class _Bout extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(titre, style: petit),
-              // Sa place reste quand les mots n'y sont pas encore : rien ne
-              // saute.
-              Text(
-                mots ?? ' ',
-                textDirection: TextDirection.rtl,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.clip,
-                style: palette.surfaceRaised.applyTo(
-                  AppTypography.mushaf15L(taille: 21, interligne: 1.6),
-                ),
-              ),
+              ?apercu,
               Text(lieu == null ? ' ' : enTeteDePhrase(lieu!), style: petit),
             ],
           ),

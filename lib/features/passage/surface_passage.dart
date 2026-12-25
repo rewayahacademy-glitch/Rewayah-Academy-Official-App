@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/passage/passage.dart';
 import '../../core/passage/suite_reperes.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_elevation.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -21,14 +22,35 @@ import 'mots_du_passage.dart';
 @immutable
 class ZoneDePage {
   /// Cree une zone.
-  const ZoneDePage(this.borne, this.bandes);
+  const ZoneDePage(
+    this.borne,
+    this.bandes, {
+    this.commence = true,
+    this.finit = true,
+    this.fond,
+    this.coin,
+  });
 
   /// L'endroit du support.
   final Borne borne;
 
+  /// Faux quand il a commence sur la page d'avant : un long verset, en grands
+  /// mots.
+  final bool commence;
+
+  /// Faux quand il finit sur la page d'apres.
+  final bool finit;
+
   /// Une bande par ligne ou il passe, dans l'ordre de lecture (de droite a
   /// gauche), dans le repere de la page.
   final List<Rect> bandes;
+
+  /// La couleur que la page donne deja a ses bandes ; `null` : celle du papier.
+  final Color? fond;
+
+  /// Le rayon des bandes, quand la page les dessine : la couleur les couvre
+  /// exactement. `null` : des lignes de texte, la couleur les depasse un peu.
+  final double? coin;
 }
 
 /// La zone la plus proche de [point] : la ligne compte plus que la distance le
@@ -56,6 +78,46 @@ ZoneDePage? zoneProche(List<ZoneDePage> zones, Offset point) {
   return proche;
 }
 
+/// Le debut d'un endroit, en petit : ses premiers mots, ou la ligne elle-meme, a
+/// la [taille] du Coran, sur [fond]. `null` tant qu'on ne l'a pas.
+typedef Apercu = Widget? Function(
+  Borne borne, {
+  required double taille,
+  required AppColorPair fond,
+});
+
+/// Des mots du Coran, sur une ligne.
+class MotsDuCoran extends StatelessWidget {
+  /// Montre [mots].
+  const MotsDuCoran(
+    this.mots, {
+    required this.taille,
+    required this.fond,
+    super.key,
+  });
+
+  /// Les mots.
+  final String mots;
+
+  /// Leur taille.
+  final double taille;
+
+  /// La surface ou ils se posent.
+  final AppColorPair fond;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    mots,
+    textDirection: TextDirection.rtl,
+    maxLines: 1,
+    softWrap: false,
+    overflow: TextOverflow.clip,
+    style: fond.applyTo(
+      AppTypography.mushaf15L(taille: taille, interligne: 1.6),
+    ),
+  );
+}
+
 /// La page d'a cote, ou un bout peut aller : son nom, et le geste qui y mene.
 typedef PageAuBord = ({String nom, VoidCallback tourner});
 
@@ -81,11 +143,12 @@ class SurfaceDuPassage extends StatefulWidget {
     required this.suite,
     required this.zones,
     required this.child,
-    this.mots,
+    this.apercu,
     this.auBord,
     this.onChange,
     this.onPose,
     this.onMontrer,
+    this.onTenu,
     super.key,
   });
 
@@ -98,8 +161,8 @@ class SurfaceDuPassage extends StatefulWidget {
   /// Lit les zones de la page posee, dans le repere de cette surface.
   final List<ZoneDePage> Function(RenderBox surface) zones;
 
-  /// Les premiers mots d'un endroit, dits dans la bulle.
-  final String? Function(Borne borne)? mots;
+  /// Le debut d'un endroit, montre dans la bulle.
+  final Apercu? apercu;
 
   /// La page d'a cote, quand ce bout peut y aller (1 : la suivante, -1 : la
   /// precedente).
@@ -113,6 +176,9 @@ class SurfaceDuPassage extends StatefulWidget {
 
   /// Le clavier arrive sur un bout, qui est peut-etre sur une autre page.
   final ValueChanged<Bout>? onMontrer;
+
+  /// Le doigt prend un rond, puis le lache.
+  final ValueChanged<bool>? onTenu;
 
   /// La page.
   final Widget child;
@@ -141,7 +207,7 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
 
   /// Le doigt est au-dela du texte : 1 apres la derniere ligne, -1 avant la
   /// premiere.
-  int _bord = 0;
+  int _dehors = 0;
   Timer? _attente;
 
   /// La page vient de tourner : le bout ne bouge plus tant que le doigt n'est
@@ -158,8 +224,14 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     super.dispose();
   }
 
+  /// Les zones de la page qui vient de se peindre.
+  List<ZoneDePage> _relire() {
+    _lues = null;
+    return _zones();
+  }
+
   // Lues une fois la page posee, au premier besoin ; oubliees a chaque
-  // construction, la page peut avoir change.
+  // construction et a chaque peinture, la page peut avoir change.
   List<ZoneDePage> _zones() {
     final List<ZoneDePage>? lues = _lues;
     if (lues != null) return lues;
@@ -181,11 +253,24 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
       Bout.fin => widget.passage.fin,
     };
     for (final ZoneDePage zone in _zones()) {
-      if (zone.borne == ou) {
-        return bout == Bout.debut ? zone.bandes.first : zone.bandes.last;
-      }
+      if (zone.borne != ou) continue;
+      return switch (bout) {
+        Bout.debut => zone.commence ? zone.bandes.first : null,
+        Bout.fin => zone.finit ? zone.bandes.last : null,
+      };
     }
     return null;
+  }
+
+  /// Ou tombe le trait de [bout], sur sa [bande].
+  static double _bord(Bout bout, Rect bande) =>
+      bout == Bout.debut ? bande.right : bande.left;
+
+  Iterable<(double, Rect)> _traits() sync* {
+    for (final Bout bout in Bout.values) {
+      final Rect? bande = _bande(bout);
+      if (bande != null) yield (_bord(bout, bande), bande);
+    }
   }
 
   /// La cible de [bout] : 48 points, sous le bord droit du premier endroit, sous
@@ -193,10 +278,7 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   Rect? _cible(Bout bout) {
     final Rect? b = _bande(bout);
     if (b == null) return null;
-    return Offset(
-          (bout == Bout.debut ? b.right : b.left) - _cote / 2,
-          b.bottom - _remonte,
-        ) &
+    return Offset(_bord(bout, b) - _cote / 2, b.bottom - _remonte) &
         const Size.square(_cote);
   }
 
@@ -225,16 +307,17 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     // Six points dans le verset : le rond est a son bord.
     _ecart =
         _ici(global) -
-        Offset(bout == Bout.debut ? b.right - 6 : b.left + 6, b.center.dy);
+        Offset(_bord(bout, b) + (bout == Bout.debut ? -6 : 6), b.center.dy);
     _doigt.value = global;
     setState(() => _tenu = bout);
+    widget.onTenu?.call(true);
     _portail.show();
   }
 
   void _tirer(Offset global) {
     _doigt.value = global;
-    final Offset point = _ici(global) - _ecart;
-    _surveillerLeBord(point);
+    final Offset doigt = _ici(global), point = doigt - _ecart;
+    _surveillerLeBord(doigt.dy);
     if (_tournee) return;
     final ZoneDePage? zone = zoneProche(_zones(), point);
     if (zone == null) return;
@@ -244,11 +327,12 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   void _lacher() {
     _attente?.cancel();
     _attente = null;
-    _bord = 0;
+    _dehors = 0;
     _tournee = false;
     if (!mounted) return;
     _portail.hide();
     setState(() => _tenu = null);
+    widget.onTenu?.call(false);
     widget.onPose?.call();
   }
 
@@ -260,23 +344,23 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     return true;
   }
 
-  // Le doigt doit depasser nettement le texte : le rond de la derniere ligne
-  // est deja sous elle.
-  void _surveillerLeBord(Offset point) {
+  // Le [doigt] est au-dessus du texte, ou nettement en dessous : le rond de la
+  // derniere ligne est deja sous elle. Une grande ligne n'y change rien.
+  void _surveillerLeBord(double doigt) {
     final List<ZoneDePage> zones = _zones();
     if (zones.isEmpty) return;
-    final double haut = zones.first.bandes.first.top - AppSpacing.md;
-    final double bas = zones.last.bandes.last.bottom + AppSpacing.md;
-    final int bord = point.dy > bas ? 1 : (point.dy < haut ? -1 : 0);
+    final int bord = doigt > zones.last.bandes.last.bottom + _cote
+        ? 1
+        : (doigt < zones.first.bandes.first.top ? -1 : 0);
     if (bord == 0) _tournee = false;
-    if (bord == _bord) return;
-    setState(() => _bord = bord);
+    if (bord == _dehors) return;
+    setState(() => _dehors = bord);
     _attente?.cancel();
     _attente = bord == 0 ? null : Timer(AppMouvement.tourAuBord, _tourner);
   }
 
   void _tourner() {
-    final PageAuBord? cote = widget.auBord?.call(_tenu!, _bord);
+    final PageAuBord? cote = widget.auBord?.call(_tenu!, _dehors);
     if (cote == null) return;
     unawaited(HapticFeedback.selectionClick());
     _tournee = true;
@@ -325,12 +409,13 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     final Widget page = CustomPaint(
       key: _repere,
       foregroundPainter: _Couleurs(
-        zones: _zones,
+        zones: _relire,
         passage: widget.passage,
         suite: widget.suite,
         palette: palette,
         lecture: !marque,
         densite: MediaQuery.devicePixelRatioOf(context),
+        traits: marque ? _traits : null,
       ),
       // La page ne se repeint pas quand la couleur bouge, et son texte ne se
       // selectionne pas quand la souris tire un rond.
@@ -418,12 +503,16 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     final Passage p = widget.passage;
     final Borne ou = bout == Bout.debut ? p.debut : p.fin ?? p.debut;
     final Widget bulle = _Bulle(
-      mots: widget.mots?.call(ou),
+      apercu: widget.apercu?.call(
+        ou,
+        taille: 25,
+        fond: AppPalette.of(context).surfaceInverse,
+      ),
       lieu: t.passage.bout(
         bout: bout == Bout.debut ? t.passage.debut : t.passage.fin,
         ou: p.boutEnMots(ou),
       ),
-      page: _bord == 0 ? null : widget.auBord?.call(bout, _bord)?.nom,
+      page: _dehors == 0 ? null : widget.auBord?.call(bout, _dehors)?.nom,
     );
     return IgnorePointer(
       child: ExcludeSemantics(
@@ -519,9 +608,9 @@ class _EtatRond extends State<_Rond> {
 /// Ce que le doigt montre : les premiers mots, et le numero. Au bord de la page,
 /// le nom de celle qui vient.
 class _Bulle extends StatelessWidget {
-  const _Bulle({required this.lieu, this.mots, this.page});
+  const _Bulle({required this.lieu, this.apercu, this.page});
 
-  final String? mots;
+  final Widget? apercu;
   final String lieu;
   final String? page;
 
@@ -546,14 +635,7 @@ class _Bulle extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (mots case final String mots)
-                Text(
-                  mots,
-                  textDirection: TextDirection.rtl,
-                  style: palette.surfaceInverse.applyTo(
-                    AppTypography.mushaf15L(taille: 25, interligne: 1.6),
-                  ),
-                ),
+              ?apercu,
               Text(lieu, textAlign: TextAlign.center, style: style),
               if (page case final String page)
                 Text(page, textAlign: TextAlign.center, style: style),
@@ -631,6 +713,7 @@ class _Couleurs extends CustomPainter {
     required this.palette,
     required this.lecture,
     required this.densite,
+    this.traits,
   });
 
   final List<ZoneDePage> Function() zones;
@@ -640,10 +723,12 @@ class _Couleurs extends CustomPainter {
   final bool lecture;
   final double densite;
 
-  /// Ce qu'une ligne laisse a sa voisine, et ce que la couleur depasse des mots.
-  static const double _entreLignes = 1, _debord = 3;
+  /// Le trait de chaque rond : sa place, et sa ligne.
+  final Iterable<(double, Rect)> Function()? traits;
 
-  static const Radius _coin = Radius.circular(AppRadius.xs);
+  /// Ce qu'une ligne de texte laisse a sa voisine, et ce que la couleur depasse
+  /// des mots.
+  static const double _entreLignes = 1, _debord = 3;
 
   @override
   void paint(Canvas canvas, Size taille) {
@@ -653,8 +738,8 @@ class _Couleurs extends CustomPainter {
     final Color papier = palette.surfaceRaised.background;
     final Paint voile = Paint()..color = papier.withValues(alpha: 0.7);
     // Une ligne a la fois : ses coins sont ronds a ses deux bouts seulement.
-    final Map<double, List<({Rect bande, bool bout})>> lignes =
-        <double, List<({Rect bande, bool bout})>>{};
+    final Map<double, List<({ZoneDePage zone, Rect bande})>> lignes =
+        <double, List<({ZoneDePage zone, Rect bande})>>{};
     for (final ZoneDePage zone in zones()) {
       final int? ici = suite.place(zone.borne);
       if (ici == null) continue;
@@ -662,49 +747,43 @@ class _Couleurs extends CustomPainter {
       for (final Rect bande in zone.bandes) {
         if (dedans) {
           lignes
-              .putIfAbsent(bande.top, () => <({Rect bande, bool bout})>[])
-              .add((bande: bande, bout: ici == debut || ici == fin));
+              .putIfAbsent(bande.top, () => <({ZoneDePage zone, Rect bande})>[])
+              .add((zone: zone, bande: bande));
         } else if (lecture) {
           canvas.drawRect(bande, voile);
         }
       }
     }
-    for (final List<({Rect bande, bool bout})> ligne in lignes.values) {
-      for (int i = 0; i < ligne.length; i++) {
-        final Rect b = ligne[i].bande;
-        final bool premier = i == 0, dernier = i == ligne.length - 1;
-        canvas.drawRRect(
+    for (final List<({ZoneDePage zone, Rect bande})> ligne in lignes.values) {
+      for (final (int i, (zone: ZoneDePage zone, bande: Rect b))
+          in ligne.indexed) {
+        final bool texte = zone.coin == null;
+        final double debord = texte ? _debord : 0, entre = _entre(zone);
+        final Radius rond = Radius.circular(zone.coin ?? AppRadius.xs);
+        final Radius droite = i == 0 ? rond : Radius.zero;
+        final Radius gauche = i == ligne.length - 1 ? rond : Radius.zero;
+        final int ici = suite.place(zone.borne)!;
+        _surligner(
+          canvas,
           RRect.fromLTRBAndCorners(
-            _pixel(dernier ? b.left - _debord : b.left),
-            b.top + _entreLignes,
-            _pixel(premier ? b.right + _debord : b.right),
-            b.bottom - _entreLignes,
-            topRight: premier ? _coin : Radius.zero,
-            bottomRight: premier ? _coin : Radius.zero,
-            topLeft: dernier ? _coin : Radius.zero,
-            bottomLeft: dernier ? _coin : Radius.zero,
+            _pixel(i == ligne.length - 1 ? b.left - debord : b.left),
+            b.top + entre,
+            _pixel(i == 0 ? b.right + debord : b.right),
+            b.bottom - entre,
+            topRight: droite,
+            bottomRight: droite,
+            topLeft: gauche,
+            bottomLeft: gauche,
           ),
-          _surligneur(
-            (ligne[i].bout ? palette.passageBout : palette.passage).background,
-            papier,
-          ),
+          (ici == debut || ici == fin ? palette.passageBout : palette.passage)
+              .background,
+          zone.fond ?? papier,
         );
       }
     }
-    if (lecture) return;
     // Le trait de chaque rond, haut comme sa ligne.
-    final Paint trait = Paint()..color = palette.inkAccent.asBorderSide().color;
-    for (final ZoneDePage zone in zones()) {
-      if (zone.borne == passage.debut) {
-        _tracer(canvas, zone.bandes.first.right, zone.bandes.first, trait);
-      }
-      if (zone.borne == passage.fin) {
-        _tracer(canvas, zone.bandes.last.left, zone.bandes.last, trait);
-      }
-    }
-  }
-
-  void _tracer(Canvas canvas, double x, Rect ligne, Paint trait) =>
+    for (final (double x, Rect ligne)
+        in traits?.call() ?? const <(double, Rect)>[]) {
       canvas.drawRRect(
         RRect.fromLTRBR(
           x - 1.5,
@@ -713,30 +792,45 @@ class _Couleurs extends CustomPainter {
           ligne.bottom + 2,
           const Radius.circular(2),
         ),
-        trait,
+        Paint()..color = palette.inkAccent.asBorderSide().color,
       );
+    }
+  }
+
+  static double _entre(ZoneDePage zone) => zone.coin == null ? _entreLignes : 0;
 
   // Deux versets voisins se touchent au pixel pres : ni trait clair ni trait
   // fonce entre eux.
   double _pixel(double x) => (x * densite).roundToDouble() / densite;
 
-  /// L'encre qui change le [papier] en [voulu] sans toucher aux lettres : elle
-  /// assombrit un papier clair, elle eclaircit un papier sombre.
-  Paint _surligneur(Color voulu, Color papier) {
-    if (!palette.estSombre) {
-      return Paint()
-        ..color = voulu
-        ..blendMode = BlendMode.multiply;
+  /// Change le [papier] en [voulu], sans toucher aux lettres : un papier clair
+  /// se blanchit, puis s'assombrit ; un papier sombre s'eclaircit.
+  void _surligner(Canvas canvas, RRect forme, Color voulu, Color papier) {
+    void poser(BlendMode mode, double Function(double v, double p) canal) =>
+        canvas.drawRRect(
+          forme,
+          Paint()
+            ..blendMode = mode
+            ..color = Color.from(
+              alpha: 1,
+              red: canal(voulu.r, papier.r),
+              green: canal(voulu.g, papier.g),
+              blue: canal(voulu.b, papier.b),
+            ),
+        );
+    if (palette.estSombre) {
+      poser(
+        BlendMode.screen,
+        (double v, double p) => ((v - p) / (1 - p)).clamp(0, 1),
+      );
+    } else {
+      // Une bande deja en couleur redevient blanche ; l'encre, elle, ne bouge
+      // pas.
+      if (papier != palette.surfaceRaised.background) {
+        poser(BlendMode.colorDodge, (double _, double p) => 1 - p);
+      }
+      poser(BlendMode.modulate, (double v, double _) => v);
     }
-    double canal(double v, double p) => ((v - p) / (1 - p)).clamp(0, 1);
-    return Paint()
-      ..color = Color.from(
-        alpha: 1,
-        red: canal(voulu.r, papier.r),
-        green: canal(voulu.g, papier.g),
-        blue: canal(voulu.b, papier.b),
-      )
-      ..blendMode = BlendMode.screen;
   }
 
   @override

@@ -1,10 +1,7 @@
 // Le passage d'un eleve sur les pages du Mushaf : la couleur, les deux ronds, la
 // bulle, le toucher, le clavier, le lecteur d'ecran, et la page qui tourne au
 // bord (cahier par eleve, maquette validee par le directeur le 25/12/2026).
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +20,7 @@ import '../../capture/outil_capture.dart';
 import '../../support/mushaf_15l.dart';
 import '../../teaching_core/c/faux/faux_corpus_coran.dart'
     show FauxNavigationCoran;
+import 'carte_d_essai.dart';
 
 Borne v(int sourate, int verset) => Borne(verset, ou: '$sourate');
 
@@ -48,49 +46,6 @@ class _Recherche extends FauxNavigationCoran {
       ];
 }
 
-/// Un ecran qui garde le passage donne, comme la carte de l'enseignant.
-class CarteDEssai extends StatefulWidget {
-  const CarteDEssai(this.passage, {this.marque = true, super.key});
-
-  final Passage passage;
-  final bool marque;
-
-  @override
-  State<CarteDEssai> createState() => EtatCarte();
-}
-
-class EtatCarte extends State<CarteDEssai> {
-  late Passage garde = widget.passage;
-  final List<Passage> donnes = <Passage>[];
-  final ScrollController defilement = ScrollController();
-  final PageController cartes = PageController();
-
-  void donner(Passage p) => setState(() => garde = p);
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: PageView(
-      controller: cartes,
-      children: <Widget>[
-        SingleChildScrollView(
-          controller: defilement,
-          padding: const EdgeInsets.all(12),
-          child: PassageCoran(
-            passage: garde,
-            onPassage: widget.marque
-                ? (Passage p) => setState(() {
-                    donnes.add(p);
-                    garde = p;
-                  })
-                : null,
-          ),
-        ),
-        const Text('la carte suivante'),
-      ],
-    ),
-  );
-}
-
 Future<EtatCarte> ouvrir(
   WidgetTester tester,
   Passage p, {
@@ -98,96 +53,28 @@ Future<EtatCarte> ouvrir(
   Size taille = const Size(390, 1100),
   ThemeMode theme = ThemeMode.light,
   double echelleTexte = 1,
-}) async {
-  fixerVueCapture(tester, taille, 1);
-  await tester.pumpWidget(
-    hoteCapture(
-      CarteDEssai(p, marque: marque),
-      themeMode: theme,
-      echelleTexte: echelleTexte,
-      surcharges: <Override>[
-        ...surchargesMadina15(page: 1),
-        pageDuVersetProvider.overrideWith(
-          (ref, r) async => pages[v(r.sourate, r.verset)],
-        ),
-        portNavigationCoranProvider.overrideWithValue(_Recherche()),
-      ],
+}) => ouvrirCarte(
+  tester,
+  CarteDEssai(
+    p,
+    (Passage p, ValueChanged<Passage>? onPassage) =>
+        PassageCoran(passage: p, onPassage: onPassage),
+    marque: marque,
+  ),
+  taille: taille,
+  theme: theme,
+  echelleTexte: echelleTexte,
+  surcharges: <Override>[
+    ...surchargesMadina15(page: 1),
+    pageDuVersetProvider.overrideWith(
+      (ref, r) async => pages[v(r.sourate, r.verset)],
     ),
-  );
-  await stabiliser(tester);
-  return tester.state(find.byType(CarteDEssai));
-}
-
-/// Ou est le verset [b] sur la page ouverte, a l'ecran.
-List<Rect> bandes(WidgetTester tester, Borne b) {
-  final RenderBox ecran = tester.renderObject(find.byType(Scaffold));
-  return bandesDesVersets(
-    tester.element(find.byType(PageMadina15)),
-    repere: ecran,
-  )['${b.ou}:${b.rang}']!;
-}
-
-Offset rond(WidgetTester tester, Bout bout) =>
-    tester.getCenter(find.byKey(SurfaceDuPassage.cleRond(bout)));
-
-/// Tire [bout] jusqu'au milieu du verset [la], par petits pas, et garde le doigt
-/// pose.
-Future<TestGesture> tirer(WidgetTester tester, Bout bout, Offset la) async {
-  final Offset depart = rond(tester, bout);
-  final TestGesture doigt = await tester.startGesture(depart);
-  await tester.pump();
-  for (int i = 1; i <= 12; i++) {
-    await doigt.moveTo(Offset.lerp(depart, la, i / 12)!);
-    await tester.pump(const Duration(milliseconds: 16));
-  }
-  return doigt;
-}
-
-/// Le doigt qui montre [verset] : il est sous la ligne, pas dessus.
-Offset dessous(WidgetTester tester, Bout bout, Borne verset) {
-  final List<Rect> la = bandes(tester, verset);
-  final Rect b = bout == Bout.debut ? la.first : la.last;
-  return Offset(b.center.dx, b.bottom + 18);
-}
-
-String texteDe(WidgetTester tester, Key cle) => <String>[
-  for (final Element e
-      in find
-          .descendant(of: find.byKey(cle), matching: find.byType(Text))
-          .evaluate())
-    // L'espace insecable d'avant les deux-points.
-    (e.widget as Text).data?.replaceAll('\u00A0', ' ') ?? '',
-].join(' | ');
+    portNavigationCoranProvider.overrideWithValue(_Recherche()),
+  ],
+);
 
 /// Les deux premiers mots du verset [b].
 String debutDe(Borne b) => mots[b]!.take(2).join(' ');
-
-String bout(WidgetTester tester, Bout b) =>
-    texteDe(tester, CadreDuPassage.cleBout(b));
-
-/// La couleur de l'ecran en [points].
-Future<List<Color>> couleurs(WidgetTester tester, List<Offset> points) async =>
-    (await tester.runAsync(() async {
-      final OffsetLayer couche =
-          tester.binding.renderViews.first.debugLayer! as OffsetLayer;
-      final ui.Image image = await couche.toImage(
-        Offset.zero & tester.view.physicalSize,
-      );
-      final ByteData octets = (await image.toByteData())!;
-      final int largeur = image.width;
-      image.dispose();
-      Color lire(Offset p) {
-        final int i = (p.dy.round() * largeur + p.dx.round()) * 4;
-        return Color.fromARGB(
-          octets.getUint8(i + 3),
-          octets.getUint8(i),
-          octets.getUint8(i + 1),
-          octets.getUint8(i + 2),
-        );
-      }
-
-      return points.map(lire).toList();
-    }))!;
 
 void main() {
   setUpAll(() async {
@@ -381,6 +268,34 @@ void main() {
     expect(carte.donnes, <Passage>[passage(v(78, 6), v(78, 38))]);
     // Le debut est sur l'autre page : ses mots restent, son rond n'est plus la.
     expect(bout(tester, Bout.debut), contains(debutDe(v(78, 6))));
+  });
+
+  testWidgets('la page ne bouge pas sous le doigt quand les mots s\'allongent', (
+    WidgetTester tester,
+  ) async {
+    final EtatCarte carte = await ouvrir(
+      tester,
+      passage(v(112, 1), v(112, 4)),
+      echelleTexte: 1.3,
+    );
+    final Rect avant = tester.getRect(find.byType(PageMadina15));
+    // « Verset 4 » devient « Sourate An-Nas, verset 5 » : deux lignes de plus.
+    final Offset la = dessous(tester, Bout.fin, v(114, 5));
+    final TestGesture doigt = await tirer(tester, Bout.fin, la);
+    expect(tester.getRect(find.byType(PageMadina15)), avant);
+    for (int i = 0; i < 4; i++) {
+      await doigt.moveBy(Offset(i.isEven ? 1 : -1, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(bout(tester, Bout.fin), contains('Sourate An-Nâs, verset 5'));
+    }
+    await doigt.up();
+    await tester.pump();
+    expect(carte.donnes, <Passage>[passage(v(112, 1), v(114, 5))]);
+    // Le doigt leve, les mots prennent leur place.
+    expect(
+      tester.getRect(find.byType(PageMadina15)).top,
+      greaterThan(avant.top),
+    );
   });
 
   testWidgets('les fleches tournent les pages, et le toucher y pose la fin', (
