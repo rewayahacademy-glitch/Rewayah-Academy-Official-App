@@ -167,8 +167,9 @@ SELECT pg_temp.vrai(NOT public.contrat_mettre_en_vigueur('family_service_contrac
 -- 6. Une troisième version : « lue » a signé la deuxième, « jamais » non.
 SELECT pg_temp.qui(pg_temp.u('lue'));
 SELECT public.contrat_signer('2026-12-25', 'fr', 'Amina Exemple', public.contrat_lire('fr') ->> 'empreinte', '{"religion": true, "debut_immediat": false}');
-SELECT pg_temp.vrai(pg_temp.cloche('lue') = current_setting('t.date') AND pg_temp.demande('lue', '2026-12-25') ->> 'geste_fait_le' IS NOT NULL
-  AND pg_temp.demande('lue', '2026-12-23') #>> '{params,remplacee_par}' = '2026-12-25', '6. signée, la deuxième demande est faite ; la première dit toujours pourquoi elle est rangée');
+SELECT pg_temp.vrai(pg_temp.cloche('lue') = 'rien' AND pg_temp.demande('lue', '2026-12-25') ->> 'geste_fait_le' IS NOT NULL
+  AND pg_temp.demande('lue', '2026-12-23') #>> '{params,remplacee_par}' = '2026-12-25' AND pg_temp.demande('lue', '2026-12-23') ->> 'geste_fait_le' IS NULL,
+  '6. signée, la deuxième demande est faite et fermée ; la première dit toujours pourquoi elle est rangée, jamais qu''elle est faite');
 SELECT set_config('t.jamais', pg_temp.demande('jamais', '2026-12-23')::text, true), set_config('t.lue', pg_temp.demande('lue', '2026-12-25')::text, true);
 INSERT INTO private.contrats_modeles (sorte, version, langue, corps, points)
   SELECT m.sorte, '2027-02-01', m.langue, m.corps || E'\n\n31. Essai\nTexte ajouté.', m.points FROM private.contrats_modeles m

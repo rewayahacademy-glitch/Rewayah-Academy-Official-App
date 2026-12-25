@@ -281,3 +281,5 @@ scenarios_avis_cours_individuel.sql
 # Contrats (25/12, #1172) : ce que la famille lit avant et après, une version remplacée ne se signe plus ; une seule cloche.
 isole scenarios_contrat_famille_photo.sql
 isole scenarios_contrat_une_cloche.sql
+# La demande de contrat dans « À faire » (25/12) ; signer ferme la ligne.
+isole scenarios_contrat_a_faire.sql

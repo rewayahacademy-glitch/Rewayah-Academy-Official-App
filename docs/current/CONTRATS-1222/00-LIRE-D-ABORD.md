@@ -21,6 +21,9 @@ jamais servi : **c'est la 2026-12-25 que vous signez**.
 que la nouvelle demande, avec la nouvelle date limite. L'ancienne est rangée, jamais effacée. Une personne qui avait signé
 reçoit la nouvelle demande et garde son exemplaire signé.
 
+**La demande reste dans « À faire »** jusqu'à ce que la personne signe, même si elle l'a déjà lue. Dès qu'elle signe, depuis la
+cloche ou depuis son Compte, la ligne disparaît d'elle-même.
+
 ## Ce qui change
 
 - **Pour l'enseignant** : un vrai contrat, avec son nom, la paie en entier, les retards, les absences, la fin du contrat et
