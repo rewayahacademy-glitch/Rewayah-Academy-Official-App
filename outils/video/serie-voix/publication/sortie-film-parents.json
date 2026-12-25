@@ -77,7 +77,7 @@
     "titre_youtube": "Cours de Coran en ligne : et si l'enseignant est absent ?"
    },
    "programme": {
-    "film_buffer": "6b2d6f8aaf692e3df9143ac6",
+    "film_buffer": "6b2e1994514d5c2662e2d500",
     "image_buffer": "6b2d01722b17905d139e0d85",
     "couverture_tiktok_ms": 2100,
     "tiktok": "metricool 484684585 (uuid -2190575906598466800)",
@@ -86,8 +86,14 @@
    },
    "nouveau_film": {
     "secondes": 50.901,
-    "octets": 28884605,
-    "empreinte": "0cecd5241092c99f"
+    "octets": 28946887,
+    "empreinte": "d010796b2a4144b6"
+   },
+   "jamais_plus": "0cecd5241092c99f (28 884 605 octets) : la même carte devenue fausse, de 35 à 43 secondes",
+   "remplace": {
+    "youtube": "25/12 à 7 h 22 min 28 s",
+    "tiktok": "PAS ENCORE : même accord",
+    "facebook": "PAS ENCORE : même accord"
    }
   },
   {
@@ -201,8 +207,8 @@
    "sous_titres": "grand-film.fr.srt, à côté de ce fichier ; refait par chapitres_film.py si la fiche de la fabrique change (finale : film-soir2.json, 209,67 s)",
    "vignette_mots": "« On ne lui dit pas. » (oui du pilote, 24/12 à 19 h 46)",
    "programme": {
-    "film_buffer": "6b2d8addb82bb738b65ed570",
-    "film_couche_buffer": "6b2d8e5ddf13c6a677f025d4",
+    "film_buffer": "6b2e0ade1d8c8e1d2d303835",
+    "film_couche_buffer": "6b2e0add514d5c2662e2c554",
     "image_buffer": "6b2d90558797829508a83f6c",
     "couverture_tiktok_ms": 121200,
     "tiktok": "metricool 484834151 (uuid -9133134324582628683)",
@@ -211,14 +217,14 @@
    },
    "fichiers_finals": {
     "grand-debout.mp4": {
-     "octets": 94911726,
+     "octets": 94913512,
      "secondes": 209.685,
-     "empreinte": "19e592a9d46eab0d"
+     "empreinte": "011325c42e174aa5"
     },
     "grand-couche.mp4": {
-     "octets": 94907565,
+     "octets": 94905694,
      "secondes": 209.685,
-     "empreinte": "0ed1c9d07b698ecc"
+     "empreinte": "4f0f3dd3835beb9a"
     },
     "vignette-grand-debout.jpg": {
      "octets": 132889,
@@ -229,7 +235,13 @@
      "empreinte": "04f93b144e62b447"
     }
    },
-   "facebook_type": "POST"
+   "facebook_type": "POST",
+   "jamais_plus": "debout 19e592a9d46eab0d (94 911 726 octets) et couché 0ed1c9d07b698ecc (94 907 565) : à 2 min 33, une carte disait « date fixée par l'application », devenu faux le 25/12 (ordre du directeur : une date est toujours fixée par une personne). La fabrique a refait la carte ; même son, même durée, comparés image par image",
+   "remplace": {
+    "youtube": "25/12 à 6 h 19 min 38 s, copie relue : 4f0f3dd3835beb9a",
+    "tiktok": "PAS ENCORE : Metricool demande l'accord du directeur à l'écran (deux demandes sans réponse, 6 h 19 et 6 h 36)",
+    "facebook": "PAS ENCORE : même accord"
+   }
   }
  ],
  "deplacer": [
