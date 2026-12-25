@@ -7,6 +7,7 @@
 
 import 'package:flutter/widgets.dart';
 
+import '../i18n/isolat_bidi.dart' show enTeteArabe;
 import '../i18n/strings.g.dart';
 import 'menu_filtre.dart';
 
@@ -30,10 +31,13 @@ class SelecteurMois extends StatelessWidget {
   /// Ce qui se passe quand un mois est choisi.
   final ValueChanged<DateTime> onChoix;
 
-  /// Un mois en mots : « octobre 2026 ».
-  static String enMots(DateTime mois) => t.commun.dates.moisAnnee(
-    mois: t.commun.dates.mois[mois.month - 1],
-    annee: '${mois.year}',
+  /// Un mois en mots : « octobre 2026 ». Dans une phrase arabe, le mois reste
+  /// avant l'annee ([enTeteArabe]).
+  static String enMots(DateTime mois) => enTeteArabe(
+    t.commun.dates.moisAnnee(
+      mois: t.commun.dates.mois[mois.month - 1],
+      annee: '${mois.year}',
+    ),
   );
 
   static bool _memeMois(DateTime a, DateTime b) =>
