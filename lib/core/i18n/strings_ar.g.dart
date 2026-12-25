@@ -5713,7 +5713,7 @@ class _Traductions$salle$seance$ar extends Traductions$salle$seance$fr {
 	@override String get commandesAppel => 'عناصر التحكم في المكالمة';
 	@override String get afficherCommandesAppel => 'إظهار عناصر التحكم في المكالمة';
 	@override String compteurEleves({required Object connectes, required Object inscrits}) => 'الطلاب ⁦⁨${connectes}⁩/⁨${inscrits}⁩⁩';
-	@override String enseignantTitre({required Object titre, required Object prenom}) => '⁨${titre}⁩ ⁨${prenom}⁩';
+	@override String enseignantTitre({required Object titre, required Object prenom}) => '⁧⁨${titre}⁩ ⁨${prenom}⁩⁩';
 	@override String get parler => 'تحدّث';
 	@override String get agrandir => 'تكبير';
 	@override String get reduire => 'تصغير';
@@ -15900,7 +15900,7 @@ class _Traductions$suiviAttente$enseignant$ar extends Traductions$suiviAttente$e
 	@override String get sayyid => 'سيّد';
 	@override String get sayyida => 'سيّدة';
 	@override String nomPlein({required Object prenom}) => '⁨${prenom}⁩';
-	@override String nomAvecTitre({required Object titre, required Object prenom}) => '⁨${titre}⁩ ⁨${prenom}⁩';
+	@override String nomAvecTitre({required Object titre, required Object prenom}) => '⁧⁨${titre}⁩ ⁨${prenom}⁩⁩';
 	@override String get langue => 'لغة الدرس';
 	@override String get origine => 'بلد الأصل';
 	@override String get residence => 'بلد الإقامة';
