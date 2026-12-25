@@ -351,34 +351,31 @@ class AdminShell extends StatelessWidget {
                   Theme.of(contexte).textTheme.headlineMedium?.fontSize ??
                       AppSpacing.xxl,
                 );
-                if (c.maxWidth - besoin >= _emTitreMinimum * em) {
-                  return pageAvec(actions);
-                }
+                final bool dessus = c.maxWidth - besoin < _emTitreMinimum * em;
+                // La cloche des alertes arrive apres la page, et peut les envoyer
+                // sur leur rangee : la page garde sa place dans l'arbre.
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    _RangeeActions(actions: actions),
+                    if (dessus) _RangeeActions(actions: actions),
                     Expanded(
                       child: MediaQuery.removePadding(
                         context: contexte,
-                        removeTop: true,
-                        child: pageAvec(const <Widget>[]),
+                        removeTop: dessus,
+                        child: pageAvec(dessus ? const <Widget>[] : actions),
                       ),
                     ),
                   ],
                 );
               },
             );
-      return switch (bandeau) {
-        null => page,
-        final Widget b => _ZoneBandeau(
-          bandeau: b,
-          // Sous 600, la barre mobile tient deja le haut de l'ecran (et sa
-          // marge de securite) : le bandeau se pose sous elle.
-          sousBarre: chrome == ChromeNavigation.barreBasse,
-          child: page,
-        ),
-      };
+      return _ZoneBandeau(
+        bandeau: bandeau,
+        // Sous 600, la barre mobile tient deja le haut de l'ecran (et sa marge
+        // de securite) : le bandeau se pose sous elle.
+        sousBarre: chrome == ChromeNavigation.barreBasse,
+        child: page,
+      );
     }
 
     // **Un seul `Scaffold`, quel que soit le gabarit.** La barre mobile porte
@@ -621,6 +618,9 @@ class _NombreBarre extends StatelessWidget {
 /// Le bandeau prend la gouttiere et la largeur bornee de la colonne de page
 /// (`PageShell`), pour s'aligner sur le titre. Sa hauteur ne depasse jamais la
 /// moitie de la vue : au-dela, il defile dans sa zone.
+///
+/// Posee meme sans [bandeau] : une alerte qui arrive ou qu'on traite ne remonte
+/// pas la page ouverte, qui perdait la lecture et le texte en cours de saisie.
 class _ZoneBandeau extends StatelessWidget {
   const _ZoneBandeau({
     required this.bandeau,
@@ -628,7 +628,7 @@ class _ZoneBandeau extends StatelessWidget {
     required this.child,
   });
 
-  final Widget bandeau;
+  final Widget? bandeau;
   final bool sousBarre;
   final Widget child;
 
@@ -642,41 +642,42 @@ class _ZoneBandeau extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints contraintes) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SafeArea(
-            top: !sousBarre,
-            bottom: false,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: contraintes.maxHeight * partMaximale,
-              ),
-              child: SingleChildScrollView(
-                child: Align(
-                  alignment: AlignmentDirectional.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppPage.largeurMaxContenu,
-                    ),
-                    child: Padding(
-                      // Directionnel : en arabe, la gouttiere de debut est a
-                      // droite. 8 sous le bandeau, avant la tete de la page.
-                      padding: EdgeInsetsDirectional.only(
-                        start: gouttiere,
-                        end: gouttiere,
-                        bottom: AppSpacing.sm,
+          if (bandeau != null)
+            SafeArea(
+              top: !sousBarre,
+              bottom: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: contraintes.maxHeight * partMaximale,
+                ),
+                child: SingleChildScrollView(
+                  child: Align(
+                    alignment: AlignmentDirectional.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppPage.largeurMaxContenu,
                       ),
-                      child: bandeau,
+                      child: Padding(
+                        // Directionnel : en arabe, la gouttiere de debut est a
+                        // droite. 8 sous le bandeau, avant la tete de la page.
+                        padding: EdgeInsetsDirectional.only(
+                          start: gouttiere,
+                          end: gouttiere,
+                          bottom: AppSpacing.sm,
+                        ),
+                        child: bandeau,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
           Expanded(
             // La marge de securite du haut est deja prise au-dessus du
             // bandeau : la page ne la reprend pas.
             child: MediaQuery.removePadding(
               context: context,
-              removeTop: !sousBarre,
+              removeTop: bandeau != null && !sousBarre,
               child: child,
             ),
           ),
