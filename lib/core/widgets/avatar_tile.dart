@@ -242,7 +242,10 @@ class _PhotoEtat extends State<_Photo> {
 /// Les initiales de [nom], celles de tout portrait sans photo : deux lettres au
 /// plus, l'article arabe laisse de cote.
 String initialesDe(String nom) {
+  // Un nom compose dans une phrase porte des signes invisibles de direction :
+  // jamais une initiale.
   final List<String> mots = nom
+      .replaceAll(RegExp('[\u200E\u200F\u202A-\u202E\u2066-\u2069]'), '')
       .trim()
       .split(RegExp(r'\s+'))
       .where((String m) => m.isNotEmpty)

@@ -34,7 +34,12 @@ import '../../core/video/video_session_provider.dart';
 import 'vue_salle.dart' show RoleSalle, estStaff;
 
 /// Une personne connue de la seance.
-typedef PersonneSeance = ({String nom, String? clePhotoEnseignant});
+/// [nom] peut porter un titre, [prenom] jamais.
+typedef PersonneSeance = ({
+  String nom,
+  String prenom,
+  String? clePhotoEnseignant,
+});
 
 /// Un camarade de Classe connu par son identifiant de profil et son prenom.
 typedef CamaradeSeance = ({String id, String prenom});
@@ -67,10 +72,15 @@ class AnnuaireSeance {
     final Map<String, PersonneSeance> personnes = <String, PersonneSeance>{
       for (final CamaradeSeance c in camarades)
         if (c.id.isNotEmpty && c.prenom.trim().isNotEmpty)
-          c.id: (nom: c.prenom.trim(), clePhotoEnseignant: null),
+          c.id: (
+            nom: c.prenom.trim(),
+            prenom: c.prenom.trim(),
+            clePhotoEnseignant: null,
+          ),
     };
     final Map<String, String> prenoms = <String, String>{};
     String? nomDeLEnseignant;
+    String? prenomDeLEnseignant;
     String? paysDeLEnseignant;
     for (final PresenceParticipant ligne
         in presence ?? const <PresenceParticipant>[]) {
@@ -82,9 +92,13 @@ class AnnuaireSeance {
         nom: estEnseignant
             ? nomEnseignant(ligne.prenom, enseignant?.titre)
             : ligne.prenom,
+        prenom: ligne.prenom,
         clePhotoEnseignant: null,
       );
-      if (estEnseignant) nomDeLEnseignant = personnes[ligne.profilId]!.nom;
+      if (estEnseignant) {
+        nomDeLEnseignant = personnes[ligne.profilId]!.nom;
+        prenomDeLEnseignant = ligne.prenom;
+      }
     }
     final FicheEnseignantSeance? e = enseignant;
     if (e != null && e.id.isNotEmpty) {
@@ -94,15 +108,18 @@ class AnnuaireSeance {
       if (prenom.isNotEmpty) {
         personnes[e.id] = (
           nom: nomEnseignant(prenom, e.titre),
+          prenom: prenom,
           clePhotoEnseignant: e.clePhoto,
         );
         nomDeLEnseignant = personnes[e.id]!.nom;
+        prenomDeLEnseignant = prenom;
         paysDeLEnseignant = e.pays;
       }
     }
     return AnnuaireSeance._(
       personnes,
       nomDeLEnseignant,
+      prenomDeLEnseignant,
       paysDeLEnseignant,
       nommerLesInconnus,
     );
@@ -111,6 +128,7 @@ class AnnuaireSeance {
   const AnnuaireSeance._(
     this._personnes,
     this.enseignant,
+    this.prenomEnseignant,
     this.paysEnseignant,
     this._nommerLesInconnus,
   );
@@ -126,6 +144,9 @@ class AnnuaireSeance {
   /// Le nom de l'enseignant de la seance (« Sayyida Amina »), meme avant
   /// son entree (« En attente de Sayyida Amina »), ou `null`.
   final String? enseignant;
+
+  /// Son prenom seul, sans titre : la source de son initiale.
+  final String? prenomEnseignant;
 
   /// « Sayyid Prenom » ou « Sayyida Prenom » ; le prenom seul sans titre.
   static String nomEnseignant(String prenom, TitreEnseignant? titre) =>
@@ -161,6 +182,7 @@ class AnnuaireSeance {
     if (connue != null) {
       return p.nomme(
         nom: connue.nom,
+        prenom: connue.prenom,
         clePhotoEnseignant: connue.clePhotoEnseignant,
       );
     }

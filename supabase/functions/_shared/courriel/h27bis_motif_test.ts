@@ -34,33 +34,33 @@ const lien = (donnees: Record<string, unknown>, langue = 'fr') =>
 // Les phrases de l'application (assets/i18n, etat.motifs), recopiees ici pour prouver qu'elles sont les memes.
 const PHRASES: Record<string, { ens: string; fam: string; aucun: string; fermee: string }> = {
   fr: {
-    ens: 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
-    fam: 'L’accès à cette classe était suspendu : pas de remplacement ni de report.',
-    aucun: 'La classe n’avait aucun élève : pas de remplacement ni de report.',
+    ens: 'Aucun élève ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
+    fam: 'L’accès aux cours était suspendu : pas de remplacement ni de report.',
+    aucun: 'Aucun élève n’était inscrit : pas de remplacement ni de report.',
     fermee: 'La classe est fermée.',
   },
   en: {
-    ens: 'No student in the class could enter (access suspended): no replacement and no postponement.',
-    fam: 'Access to this class was suspended: no replacement and no postponement.',
-    aucun: 'The class had no students: no replacement and no postponement.',
+    ens: 'No student could enter (access suspended): no replacement and no postponement.',
+    fam: 'Access to the lessons was suspended: no replacement and no postponement.',
+    aucun: 'No student was enrolled: no replacement and no postponement.',
     fermee: 'The class is closed.',
   },
   ar: {
-    ens: 'لم يكن بوسع أي طالب في الفصل الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
-    fam: 'كان الدخول إلى هذا الفصل معلّقًا: لا بديل ولا تأجيل.',
-    aucun: 'لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.',
+    ens: 'لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
+    fam: 'كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.',
+    aucun: 'لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.',
     fermee: 'الفصل مغلق.',
   },
   es: {
-    ens: 'Ningún alumno de la clase podía entrar (acceso suspendido): ni sustitución ni aplazamiento.',
-    fam: 'El acceso a esta clase estaba suspendido: ni sustitución ni aplazamiento.',
-    aucun: 'La clase no tenía ningún alumno: ni sustitución ni aplazamiento.',
+    ens: 'Ningún alumno podía entrar (acceso suspendido): ni sustitución ni aplazamiento.',
+    fam: 'El acceso a las clases estaba suspendido: ni sustitución ni aplazamiento.',
+    aucun: 'No había ningún alumno inscrito: ni sustitución ni aplazamiento.',
     fermee: 'La clase está cerrada.',
   },
   pt: {
-    ens: 'Nenhum aluno da turma podia entrar (acesso suspenso): nem substituição nem adiamento.',
-    fam: 'O acesso a esta turma estava suspenso: nem substituição nem adiamento.',
-    aucun: 'A turma não tinha nenhum aluno: nem substituição nem adiamento.',
+    ens: 'Nenhum aluno podia entrar (acesso suspenso): nem substituição nem adiamento.',
+    fam: 'O acesso às aulas estava suspenso: nem substituição nem adiamento.',
+    aucun: 'Não havia nenhum aluno inscrito: nem substituição nem adiamento.',
     fermee: 'A turma está encerrada.',
   },
 }
@@ -168,4 +168,53 @@ Deno.test('H27-BIS : le courriel compose montre la raison et le lien, en HTML co
   assert(html.includes(`href="${APP}/#/tuteur/notifications"`), html)
   assert(texte.includes(`Lire la suite : ${APP}/#/tuteur/notifications`), texte)
   assert(texte.includes('La classe change de jour'), texte)
+})
+
+// Relecture de la PR 1126 (24/12/2026) : un cours individuel ne se dit jamais « classe » dans ces courriels.
+const CLASSE: Record<string, RegExp> = {
+  fr: /classe/i, en: /\bclass\b/i, ar: /فصل/, es: /\bclase:|la clase\b|mi clase\b/i, pt: /turma/i,
+}
+Deno.test('cours individuel : seance annulee, nouvelle date et premier cours ne disent jamais « classe »', () => {
+  const base = { ...FAMILLE, classe: 'Lecture B', format: 'individuel' }
+  const tout = (modele: string, donnees: Record<string, unknown>, l: string) =>
+    // Le corps et le bouton ; le pied de page (installer l'application) est le meme pour tous.
+    rendre({ modele, categorie: 'classes', essentielle: true, donnees }, l).contenu.blocs
+      .map((b) => b.type === 'texte' ? b.texte : b.type === 'bouton' ? b.libelle : '').join('\n')
+  for (const l of ECRITES) {
+    for (const code of ['acces_suspendu', 'aucun_eleve', 'cours_arrete']) {
+      for (const portee of ['foyer', 'soi', 'classe']) {
+        const dit = textes({ ...base, portee, motif_annulation_code: code }, l)
+        assert(!CLASSE[l].test(dit), `${l}/${code}/${portee} : ${dit}`)
+      }
+    }
+    for (const modele of ['seance_annulee', 'seance_reportee_fixee', 'premier_cours_demain']) {
+      for (const portee of ['foyer', 'soi']) {
+        const dit = tout(modele, { ...base, portee }, l)
+        assert(!dit.includes('Lecture B') && !CLASSE[l].test(dit), `${l}/${modele}/${portee} : ${dit}`)
+        // Une classe garde son nom.
+        assert(tout(modele, { ...base, portee, format: undefined }, l).includes('Lecture B'), `${l}/${modele}`)
+      }
+    }
+    const motif = textes({ ...base, motif_annulation_code: 'cours_arrete', motif_annulation: 'demande de la famille' }, l)
+    assert(motif.includes('demande de la famille') && !CLASSE[l].test(motif), motif)
+  }
+})
+
+// Relecture de la PR 1136 : ces avis partent aussi pour un cours individuel, sans que leur texte le sache ; ils ne disent
+// donc « classe » a personne, avec ou sans date.
+Deno.test('deplacee, absence, reportee, remplacement : jamais « classe »', () => {
+  const sans = { ...FAMILLE, classe: undefined, seance_local: undefined, instant_local: undefined }
+  for (const l of ECRITES) {
+    for (const [modele, portees] of Object.entries({
+      seance_deplacee: ['foyer'], enseignante_absente: ['foyer'], seance_reportee: ['foyer'], remplacement_inutile: ['x'],
+      remplacement_propose: ['x'],
+      titulaire_en_retard: ['soi', 'direction'], remplacement_pris: ['remplacant_maintenant', 'remplacant', 'foyer'],
+    })) {
+      for (const portee of portees) {
+        const c = rendre({ modele, categorie: 'classes', essentielle: true, donnees: { ...sans, portee } }, l)
+        const dit = c.contenu.blocs.map((b) => b.type === 'texte' ? b.texte : '').join('\n')
+        assert(!CLASSE[l].test(dit), `${l}/${modele}/${portee} : ${dit}`)
+      }
+    }
+  }
 })

@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -57,14 +56,12 @@ List<Override> _surcharges(
           horlogeUtilisateur: DonneesClasseDemo.horlogeUtilisateur,
           sessionId: 'demo-seance-an-nour',
         );
-  final GroupSummaryVM groupe = DonneesClasseDemo.groupe(
-    etat,
-  ).avecHorloge(horloge);
+  final GroupSummaryVM groupe = DonneesClasseDemo.groupe(etat)
+      .avecHorloge(horloge);
   return <Override>[
     groupeProvider(_id).overrideWith((Ref _) async => groupe),
-    horlogeGroupeProvider(_id).overrideWith(
-      (Ref _) => Stream<SessionClockVM>.value(horloge),
-    ),
+    horlogeGroupeProvider(_id)
+        .overrideWith((Ref _) => Stream<SessionClockVM>.value(horloge)),
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     seanceAnnuleeProvider(_id).overrideWithValue(false),
     accesAppelantProvider.overrideWithValue(
@@ -167,30 +164,27 @@ void main() {
           (EtatDemoClasse.fenetreOuverte, null, NatureHalo.salle),
           (EtatDemoClasse.enDirect, null, NatureHalo.salle),
         ]) {
-      testWidgets(
-        'eleve adulte, ${cas.$1.name}'
-        '${cas.$2 == null ? '' : ' a T-${cas.$2!.inMinutes}'} : '
-        'halo ${cas.$3?.name ?? 'eteint'}',
-        (WidgetTester tester) async {
-          EtatHaloCompte? vu;
-          await tester.pumpWidget(
-            hote(
-              HaloVivant(
-                source: SourceSalle.adulte,
-                notifications: null,
-                construire: (BuildContext _, EtatHaloCompte? h) {
-                  vu = h;
-                  return const SizedBox();
-                },
-              ),
-              surcharges: _surcharges(cas.$1, avant: cas.$2),
+      testWidgets('eleve adulte, ${cas.$1.name}'
+          '${cas.$2 == null ? '' : ' a T-${cas.$2!.inMinutes}'} : '
+          'halo ${cas.$3?.name ?? 'eteint'}', (WidgetTester tester) async {
+        EtatHaloCompte? vu;
+        await tester.pumpWidget(
+          hote(
+            HaloVivant(
+              source: SourceSalle.adulte,
+              notifications: null,
+              construire: (BuildContext _, EtatHaloCompte? h) {
+                vu = h;
+                return const SizedBox();
+              },
             ),
-          );
-          await tester.pump();
-          await tester.pump();
-          expect(vu?.nature, cas.$3);
-        },
-      );
+            surcharges: _surcharges(cas.$1, avant: cas.$2),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(vu?.nature, cas.$3);
+      });
     }
 
     testWidgets('eleve adulte, seances fermees : aucun halo vert', (
@@ -261,7 +255,14 @@ void main() {
       'lib/features/accueil_adulte/accueil_adulte_page.dart',
     ]) {
       expect(sources[f], contains('LecteurGroupe('), reason: f);
-      expect(sources[f], contains('identiteEtCarte('), reason: f);
+      // L'accueil adulte demande la carte seule : son en-tete porte deja le nom
+      // de la classe. C'est la meme `LectureGroupe.carte`, donc le meme
+      // emplacement.
+      expect(
+        sources[f],
+        anyOf(contains('identiteEtCarte('), contains('lecture.carte(')),
+        reason: f,
+      );
     }
   });
 }

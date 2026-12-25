@@ -384,15 +384,23 @@ NotificationContenu contenuNotificationPour(
           ? t.snt.notifications.seanceReportee
           : t.snt.notifications.seanceReporteeQuand(quand: quand),
     // La nouvelle date d'une seance reportee est fixee (famille, eleve,
-    // enseignant) ; la direction, relancee quand l'application n'a trouve aucun
-    // moment libre.
+    // enseignant). Tant que personne ne l'a fixee a temps, l'enseignant de la
+    // classe et la direction sont relances ; la famille ne l'est jamais.
     'seance_reportee_fixee' =>
       quand == null
           ? t.h18.notifications.fixee
           : t.h18.notifications.fixeeQuand(quand: quand),
-    'seance_reportee_sans_date' => switch ('${params['classe'] ?? ''}'.trim()) {
-      '' => t.h18.notifications.sansDate,
-      final String classe => t.h18.notifications.sansDateClasse(classe: classe),
+    'seance_reportee_sans_date' => switch ((
+      portee,
+      '${params['classe'] ?? ''}'.trim(),
+    )) {
+      ('classe', '') => t.h18.notifications.sansDateEnseignant,
+      ('classe', final String classe) =>
+        t.h18.notifications.sansDateEnseignantClasse(classe: classe),
+      (_, '') => t.h18.notifications.sansDate,
+      (_, final String classe) => t.h18.notifications.sansDateClasse(
+        classe: classe,
+      ),
     },
     'enseignante_absente' =>
       quand == null

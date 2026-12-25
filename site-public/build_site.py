@@ -2590,6 +2590,9 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
            "destination": f"/{l}/", "permanent": False} for l in (en_ligne if len(en_ligne) > 1 else [])),
         {"source": "/", "has": site, "destination": ROUTE_CHOIX_LANGUE if len(en_ligne) > 1 else "/fr/", "permanent": False},
         *vers_francais,
+        # Une adresse ecrite avec une barre a la fin (/fr/cours/, courant dans un annuaire ou un message) menait a la page
+        # introuvable : elle mene a la page, pour de bon. L'accueil d'une langue (/fr/) garde la sienne.
+        {"source": f"/:langue({'|'.join(en_ligne)})/:page(.+)/", "has": site, "destination": "/:langue/:page", "permanent": True},
         {"source": rf"/:path((?!{servies}(?:/|$)|langue(?:\.html)?$|robots\.txt$|sitemap\.xml$|\.well-known/).+)", "has": site,
          "destination": ORIGINE_APP + "/:path", "permanent": False},
         {"source": "/fr", "has": app, "destination": ORIGINE_SITE + "/fr/", "permanent": False},

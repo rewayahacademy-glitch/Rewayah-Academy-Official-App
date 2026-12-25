@@ -334,12 +334,14 @@
     "seanceNonFacturee": "session not billed",
     "raisonEtSuite": "{raison} · {suite}",
     "motifs": {
-      "accesSuspenduEnseignant": "No student in the class could enter (access suspended): no replacement and no postponement.",
-      "accesSuspenduFamille": "Access to this class was suspended: no replacement and no postponement.",
-      "accesSuspenduEnfant": "Access to this class was closed: there was no lesson. Your guardian can manage access.",
-      "aucunEleve": "The class had no students: no replacement and no postponement.",
+      "accesSuspenduEnseignant": "No student could enter (access suspended): no replacement and no postponement.",
+      "accesSuspenduFamille": "Access to the lessons was suspended: no replacement and no postponement.",
+      "accesSuspenduEnfant": "Access to your lessons was closed: there was no lesson. Your guardian can manage access.",
+      "aucunEleve": "No student was enrolled: no replacement and no postponement.",
       "classeFermee": "The class is closed.",
-      "classeFermeeAvec": "The class is closed: {motif}"
+      "classeFermeeAvec": "The class is closed: {motif}",
+      "coursArrete": "The private lessons have ended.",
+      "coursArreteAvec": "The private lessons have ended: {motif}"
     }
   },
   "destructif": {
@@ -1839,7 +1841,7 @@
       "garcon": "A boy",
       "fille": "A girl",
       "genreRaison": "The academy takes this into account when forming classes.",
-      "niveauQuestionMoi": "Where are you today?",
+      "niveauQuestionMoi": "What level are you at today?",
       "etapeCourte": "{n} of {total}",
       "recapTitre": "Here is what we understood",
       "recapApprenants": "Who is learning",
@@ -10533,8 +10535,8 @@
     "lieuQuestion": "Where are you?",
     "lieuRaison": "We only use it to show you schedules in your local time. We never ask for your exact location, and this answer does not leave your file.",
     "lieuSuggere": "Suggested from your device's time",
-    "niveauQuestion": "Where is {prenom} today?",
-    "niveauQuestionSoi": "Where are you today?",
+    "niveauQuestion": "What level is {prenom} at today?",
+    "niveauQuestionSoi": "What level are you at today?",
     "niveauRaison": "Your answer guides the first suggestions. It does not set the official level: the academy assigns it after a conversation with a teacher.",
     "niveauDebutLettres": "We start with the letters",
     "niveauLettresAvecAide": "Letters are recognised, reading needs help",
@@ -11351,7 +11353,7 @@
       "remplacementPrisQuand": "The session of {quand} will be taken by a replacement teacher.",
       "remplacementConfie": "A session is assigned to you as a replacement.",
       "remplacementConfieQuand": "The session of {quand} is assigned to you as a replacement.",
-      "remplacementConfieMaintenant": "The session is assigned to you: enter the room now, the class is waiting for you.",
+      "remplacementConfieMaintenant": "The session is assigned to you: enter the room now, the lesson has started.",
       "classeCreee": "A class has just been created.",
       "classeCreeeSoi": "Your class is created. Its schedule is in the app.",
       "classeCreeeFoyer": "A class is created for a student in your household.",
@@ -11393,9 +11395,9 @@
         "other": "You are not in the room. Join within {minutes} minutes: otherwise you lose access to today's session."
       },
       "remplacementPreAlerte": "A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.",
-      "remplacementInutile": "The replacement is no longer needed: the class teacher has arrived. Thank you for being ready.",
-      "titulaireEnRetard": "The class teacher is not in the room. The academy is looking for a replacement: stay in the room.",
-      "titulaireEnRetardDirection": "A class teacher is not in their room. A replacement is being sought: see the schedule.",
+      "remplacementInutile": "The replacement is no longer needed: the teacher has arrived. Thank you for being ready.",
+      "titulaireEnRetard": "The teacher is not in the room. The academy is looking for a replacement: stay in the room.",
+      "titulaireEnRetardDirection": "A teacher is not in their room. A replacement is being sought: see the schedule.",
       "remplacantArrive": "A replacement is arriving: stay in the room.",
       "classeSupprimee": "The class is closed.",
       "classeSupprimeeSoi": "Your class is closed.",
@@ -20237,6 +20239,7 @@
     "prixAccordePuis": "Your price until the end of {mois}. After that, the standard price: {prix} a month.",
     "prixOffertPuis": "Nothing to pay until the end of {mois}. After that, the standard price: {prix} a month.",
     "prixChange": "The price has changed: {prix} a month. Check it, then resend.",
+    "accordRaccourci": "Your price now runs until the end of {mois}. Check it, then resend.",
     "offreChangee": "The private lessons have changed since you read them. Check them again, then resend.",
     "memeEnseignant": "The same teacher every session",
     "individuel": "Private lessons",
@@ -20371,8 +20374,8 @@
     },
     "niveau": {
       "dit": "Answer as accurately as you can: a teacher will check during the first session.",
-      "titreMoi": "Where are you today?",
-      "titre": "Where is {prenom} today?",
+      "titreMoi": "What level are you at today?",
+      "titre": "What level is {prenom} at today?",
       "moi": {
         "debut": "I am starting with the letters",
         "aide": "I recognise the letters",
@@ -23915,6 +23918,54 @@
     "ligne": "Student sheet",
     "ligneDetail": "Timetable, level, attendance and payment, to print, download or send."
   },
+  "cartesEleve": {
+    "dansMinutes(param=n)": {
+      "one": "in {n} min",
+      "other": "in {n} min"
+    },
+    "dansHeures": "in {heures} h {minutes}",
+    "dansJours(param=n)": {
+      "one": "in {n} day",
+      "other": "in {n} days"
+    },
+    "demainA": "Tomorrow at {heure}",
+    "jourA": "{jour} at {heure}",
+    "aLaMecque": "{heure} in Makkah",
+    "onReprend": "Picking up at",
+    "page": "Page {page}",
+    "ouvrirPage": "Open the page",
+    "ouvrirPageLecteur": "Open the Quran at page {page}",
+    "avantLeCours": "{intention} before class",
+    "ensemble": "{intention} together before class",
+    "reviser": "Review",
+    "derniereFois": "Last time, {jour}",
+    "aSuivi": "{prenom} followed the lesson",
+    "revoirVu": "Go over what was covered",
+    "voir": "View",
+    "voirLecteur": "View the last session",
+    "premierCours": "Your first class",
+    "premiereEtape": "You start with the step “{etape}”.",
+    "votreChemin": "Your journey",
+    "cheminDe": "{dePrenom}'s journey",
+    "tonChemin": "Your journey",
+    "sourates": "The short surahs",
+    "sur": "of {total}",
+    "validees(param=n)": {
+      "one": "{n} surah completed",
+      "other": "{n} surahs completed"
+    },
+    "prochaine": "Next: {sourate}",
+    "etapeSur": "Step {n} of {total}",
+    "ensuite": "Then: {etape}",
+    "tesSourates": "Your surahs",
+    "tuAsValide(param=n)": {
+      "one": "You have completed {n} surah",
+      "other": "You have completed {n} surahs"
+    },
+    "laProchaine": "Up next",
+    "ouvrir": "Open",
+    "ouvrirSourate": "Open the Quran at surah {sourate}"
+  },
   "carteMembre": {
     "ligne": "My documents",
     "ligneDetail": "Membership card and other documents to download",
@@ -24137,7 +24188,7 @@
       "titre": "Session postponed · New date to come",
       "titreFixee": "Session postponed · New date set",
       "aVenir": "The session of {quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.",
-      "fixee": "The session of {quand} did not take place. It will take place on {nouvelle}, with the class teacher: date set by {qui} on {le}.",
+      "fixee": "The session of {quand} did not take place. It will take place on {nouvelle}, with the usual teacher: date set by {qui} on {le}.",
       "quiEnseignant": "the teacher",
       "quiDirection": "the management",
       "quiApplication": "the app",
@@ -24146,9 +24197,9 @@
     "enseignant": {
       "titre": "Session postponed · New date to come",
       "proposee": "Proposed date: {quand}.",
-      "echeance": "If we don't hear from you, the app will confirm it on {quand}.",
+      "echeance": "Confirm it or choose another one before {quand}: nothing is announced until you do.",
       "sansProposition": "No free time was found for you and your students in the next four weeks: choose the new date.",
-      "relance": "The app found no free time: the management is notified. You can still set the date yourself.",
+      "relance": "The new date is still not set: the management has been told, and you can still set it yourself.",
       "suite(plural, param=n)": {
         "one": "See the other session",
         "other": "See the {n} others"
@@ -24166,15 +24217,17 @@
       "erreurLecture": "Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment."
     },
     "planning": {
-      "proposee": "The app will set {quand} if nobody does it before {echeance}.",
+      "proposee": "Proposed date: {quand}. The teacher has until {echeance} to confirm it. Nothing has been announced yet.",
       "proposeeSansEcheance": "Proposed date: {quand}.",
-      "relance": "The app found no free time: set the date yourself."
+      "relance": "The new date was not set in time: set it now. Nothing has been announced yet."
     },
     "notifications": {
       "fixee": "Postponed session: the new date is set.",
       "fixeeQuand": "Postponed session: the new date is set for {quand}.",
-      "sansDate": "A postponed session is waiting for its new date: no free time found. Set it in the schedule.",
-      "sansDateClasse": "The postponed session of class {classe} is waiting for its new date: no free time found. Set it in the schedule.",
+      "sansDate": "A postponed session still has no new date: set it in the schedule.",
+      "sansDateClasse": "{classe}: the postponed session still has no new date. Set it in the schedule.",
+      "sansDateEnseignant": "Your postponed session still has no new date: set it from Today.",
+      "sansDateEnseignantClasse": "{classe}: your postponed session still has no new date. Set it from Today.",
       "titulaireEnRetardFoyer": "The teacher is not in the room yet: a replacement is being sought.",
       "remplacantArriveFoyer": "A replacement is arriving to give the lesson."
     }

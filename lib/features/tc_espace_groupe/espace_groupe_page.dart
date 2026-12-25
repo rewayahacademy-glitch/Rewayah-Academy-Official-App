@@ -245,6 +245,7 @@ class LectureGroupe {
   Widget carte({
     void Function(GroupSummaryVM groupe)? onRejoindre,
     bool boutonEpingle = false,
+    RendezVousSeance? rendezVous,
   }) {
     final GroupSummaryVM identite = espace.identite;
     final bool accesFerme = entree?.retiree ?? false;
@@ -265,6 +266,7 @@ class LectureGroupe {
           : null,
       refusEntree: refusEntree,
       boutonEpingle: boutonEpingle,
+      rendezVous: rendezVous,
       onRejoindre: onRejoindre == null ? null : () => onRejoindre(identite),
     );
   }
