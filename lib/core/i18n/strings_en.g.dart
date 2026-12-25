@@ -7931,7 +7931,7 @@ class _Traductions$admin$tableau$en extends Traductions$admin$tableau$fr {
 	@override String get dossiersDetail => 'Open the queue, oldest first.';
 	@override String get demandesDetail => 'Families and teachers are waiting for an answer.';
 	@override String get foyers => 'Students to place';
-	@override String get rapports => 'Missing handover notebooks';
+	@override String get rapports => 'Missing end-of-session checks';
 	@override String get incidents => 'Incidents (24 h)';
 	@override String get comptes => 'Expired access';
 	@override String get incidentsEtAcces => 'Incidents and access';
@@ -8359,14 +8359,14 @@ class _Traductions$admin$qualite$en extends Traductions$admin$qualite$fr {
 
 	// Translations
 	@override String get titre => 'Quality';
-	@override String get intro => 'Teaching anomalies detected: missing reports, blockages with no follow-up, late assessments.';
+	@override String get intro => 'Teaching anomalies detected: missing end-of-session checks, blockages with no follow-up, late assessments.';
 	@override String get erreur => 'The anomalies could not be read. Try again in a moment.';
 	@override String get aucune => 'No anomaly detected';
-	@override String get aucuneDetail => 'Everything is up to date: reports written, blockages followed up, assessments on time.';
+	@override String get aucuneDetail => 'Everything is up to date: end-of-session checks sent, blockages followed up, assessments on time.';
 	@override String get filtreToutes => 'All';
 	@override String get filtreOuvertes => 'Open';
 	@override String get filtreTraitees => 'Handled';
-	@override String get groupeRapportManquant => 'Missing session reports';
+	@override String get groupeRapportManquant => 'Missing end-of-session checks';
 	@override String get groupeBlocageSansSuivi => 'Blockages with no follow-up';
 	@override String get groupeEvaluationEnRetard => 'Late assessments';
 	@override String get colonnePersonne => 'Concerns';
@@ -8385,6 +8385,8 @@ class _Traductions$admin$qualite$en extends Traductions$admin$qualite$fr {
 		one: '${jours} day',
 		other: '${jours} days',
 	);
+	@override String get aucuneTraitee => 'Nothing has been marked as handled yet';
+	@override String get aucuneTraiteeDetail => 'Whatever you mark as handled stays here.';
 }
 
 // Path: admin.regles

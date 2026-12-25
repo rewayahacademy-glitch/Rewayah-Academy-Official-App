@@ -1,0 +1,293 @@
+// La liste par pages, commune a toutes les listes du serveur (directeur,
+// 25/12/2026 : « elle ne se finit jamais »).
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/liste_par_pages.dart';
+
+import '../../support/harnais.dart' show FauxServiceReseau;
+import '../../support/listes_par_pages.dart';
+
+/// Le serveur de l'essai : une liste par filtre, un delai, une panne.
+class _Serveur {
+  _Serveur(this.listes);
+
+  final Map<String, List<String>> listes;
+  final List<(String, String?)> lues = <(String, String?)>[];
+  Duration? delai;
+  Error? panne;
+
+  Future<PageCurseur<String>> lire(String filtre, String? curseur) async {
+    lues.add((filtre, curseur));
+    if (delai case final Duration d) await Future<void>.delayed(d);
+    if (panne case final Error e) throw e;
+    return pageDe<String>(listes[filtre]!, curseur: curseur);
+  }
+}
+
+List<String> _lignes(int n, {String nom = 'Ligne'}) => <String>[
+  for (int i = 1; i <= n; i++) '$nom $i',
+];
+
+late _Serveur _serveur;
+
+final FutureProviderFamily<PageCurseur<String>, (String, String?)> _page =
+    FutureProvider.autoDispose.family<PageCurseur<String>, (String, String?)>(
+      (Ref _, (String, String?) cle) => _serveur.lire(cle.$1, cle.$2),
+      retry: (int _, Object _) => null,
+    );
+
+final ValueNotifier<String> _filtre = ValueNotifier<String>('a');
+late FauxServiceReseau _reseau;
+
+Future<void> _monter(
+  WidgetTester tester, {
+  bool piedToujours = false,
+  double avant = 120,
+}) async {
+  tester.view.physicalSize = const Size(390, 700);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  _filtre.value = 'a';
+  _reseau = FauxServiceReseau();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [serviceReseauProvider.overrideWithValue(_reseau)],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SizedBox(height: avant, child: const Text('Le haut')),
+                  ValueListenableBuilder<String>(
+                    valueListenable: _filtre,
+                    builder: (BuildContext _, String filtre, Widget? _) =>
+                        ListeParPages<PageCurseur<String>>(
+                          lecture: (String? c) => _page((filtre, c)),
+                          filtre: filtre,
+                          piedToujours: piedToujours,
+                          titreEchec: 'La liste n a pas pu etre lue',
+                          tete: (PageCurseur<String>? p) =>
+                              Text('Total ${p?.total ?? '...'}'),
+                          vide: const Text('Rien'),
+                          construire: (PageCurseur<String> p) => Column(
+                            children: <Widget>[
+                              for (final String l in p.lignes)
+                                SizedBox(height: 48, child: Text(l)),
+                            ],
+                          ),
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _toucher(WidgetTester tester, Finder cible) async {
+  await tester.ensureVisible(cible);
+  await tester.pump();
+  await tester.tap(cible);
+}
+
+ScrollPosition _defileur(WidgetTester tester) =>
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+
+void main() {
+  setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  testWidgets('une page a la fois, jusqu a la derniere, et retour', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    expect(find.text('Ligne 20'), findsOneWidget);
+    expect(find.text('Ligne 21'), findsNothing);
+    expect(trancheMontree(tester), '1-20 sur 45');
+    expect(pagePrecedente, findsNothing);
+
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 20'), findsNothing);
+    expect(find.text('Ligne 21'), findsOneWidget);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(trancheMontree(tester), '41-45 sur 45');
+    expect(pageSuivante, findsNothing, reason: 'une fleche sans page');
+
+    await _toucher(tester, pagePrecedente);
+    await tester.pumpAndSettle();
+    expect(trancheMontree(tester), '21-40 sur 45');
+    expect(find.text('Ligne 40'), findsOneWidget);
+    expect(_serveur.lues.toSet(), <(String, String?)>{
+      ('a', null),
+      ('a', '20'),
+      ('a', '40'),
+    });
+  });
+
+  testWidgets('tourner la page se voit tout de suite, et remonte', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    _serveur.delai = const Duration(seconds: 3);
+    await _toucher(tester, pageSuivante);
+    await tester.pump();
+    await tester.pump();
+    // La reponse n'est pas la : la tranche a change, les anciennes lignes ne
+    // sont plus la, l'ecran est revenu en haut.
+    expect(trancheMontree(tester), '21-40 sur 45');
+    expect(find.text('Ligne 1'), findsNothing);
+    expect(_defileur(tester).pixels, 0);
+    expect(find.text('Total 45'), findsOneWidget, reason: 'la tete reste');
+    expect(pagePrecedente, findsOneWidget, reason: 'on peut revenir');
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 21'), findsOneWidget);
+  });
+
+  testWidgets('sous un long haut de page, l ecran revient au debut de la '
+      'liste, pas en haut', (WidgetTester tester) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester, avant: 2000);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(_defileur(tester).pixels, 2000);
+    expect(tester.getTopLeft(find.text('Total 45')).dy, 0);
+  });
+
+  testWidgets('un echec garde la place : relire, ou revenir', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    _serveur.panne = StateError('panne');
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
+    expect(trancheMontree(tester), '21-40 sur 45');
+    expect(pagePrecedente, findsOneWidget);
+
+    _serveur
+      ..panne = null
+      ..lues.clear();
+    await tester.tap(find.text(t.commun.etats.actions.reessayer));
+    await tester.pumpAndSettle();
+    expect(_serveur.lues, <(String, String?)>[('a', '20')]);
+    expect(find.text('Ligne 21'), findsOneWidget);
+  });
+
+  testWidgets('un filtre qui change repart de la premiere page', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{
+      'a': _lignes(45),
+      'b': _lignes(30, nom: 'Autre'),
+    });
+    await _monter(tester);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    _filtre.value = 'b';
+    await tester.pump();
+    expect(
+      piedDeListe,
+      findsNothing,
+      reason: 'le total de l autre filtre n est pas le sien',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Autre 1'), findsOneWidget);
+    expect(trancheMontree(tester), '1-20 sur 30');
+  });
+
+  testWidgets('relue par la veille, la page montree reste montree', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    _serveur.listes['a'] = _lignes(46, nom: 'Neuve');
+    ProviderScope.containerOf(
+      tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
+    ).invalidate(_page);
+    await tester.pumpAndSettle();
+    expect(find.text('Neuve 21'), findsOneWidget);
+    expect(trancheMontree(tester), '21-40 sur 46');
+  });
+
+  testWidgets('une page videe ramene a la precedente', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(41)});
+    await _monter(tester);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(trancheMontree(tester), '41-41 sur 41');
+    _serveur.listes['a'] = _lignes(40);
+    ProviderScope.containerOf(
+      tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
+    ).invalidate(_page);
+    await tester.pumpAndSettle();
+    expect(trancheMontree(tester), '21-40 sur 40');
+    expect(find.text('Rien'), findsNothing);
+  });
+
+  testWidgets('une seule page : pas de pied, sauf si la liste le demande', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(3)});
+    await _monter(tester);
+    expect(find.text('Ligne 3'), findsOneWidget);
+    expect(piedDeListe, findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _monter(tester, piedToujours: true);
+    expect(trancheMontree(tester), '1-3 sur 3');
+  });
+
+  testWidgets('aucune ligne : la phrase de la liste, sans pied', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': <String>[]});
+    await _monter(tester, piedToujours: true);
+    expect(find.text('Rien'), findsOneWidget);
+    expect(piedDeListe, findsNothing);
+  });
+
+  testWidgets('hors ligne : une page deja lue reste, une page jamais lue le '
+      'dit', (WidgetTester tester) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    final ProviderContainer portee = ProviderScope.containerOf(
+      tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
+    );
+    _reseau.horsLigneRendu = true;
+    _serveur.panne = StateError('reseau');
+    portee
+      ..invalidate(horsLigneProvider)
+      ..invalidate(_page);
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 1'), findsOneWidget);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
+    expect(pagePrecedente, findsOneWidget);
+  });
+}

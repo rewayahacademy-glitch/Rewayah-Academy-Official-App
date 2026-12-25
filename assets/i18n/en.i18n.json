@@ -6389,7 +6389,7 @@
       "dossiersDetail": "Open the queue, oldest first.",
       "demandesDetail": "Families and teachers are waiting for an answer.",
       "foyers": "Students to place",
-      "rapports": "Missing handover notebooks",
+      "rapports": "Missing end-of-session checks",
       "incidents": "Incidents (24 h)",
       "comptes": "Expired access",
       "incidentsEtAcces": "Incidents and access",
@@ -7299,14 +7299,14 @@
     },
     "qualite": {
       "titre": "Quality",
-      "intro": "Teaching anomalies detected: missing reports, blockages with no follow-up, late assessments.",
+      "intro": "Teaching anomalies detected: missing end-of-session checks, blockages with no follow-up, late assessments.",
       "erreur": "The anomalies could not be read. Try again in a moment.",
       "aucune": "No anomaly detected",
-      "aucuneDetail": "Everything is up to date: reports written, blockages followed up, assessments on time.",
+      "aucuneDetail": "Everything is up to date: end-of-session checks sent, blockages followed up, assessments on time.",
       "filtreToutes": "All",
       "filtreOuvertes": "Open",
       "filtreTraitees": "Handled",
-      "groupeRapportManquant": "Missing session reports",
+      "groupeRapportManquant": "Missing end-of-session checks",
       "groupeBlocageSansSuivi": "Blockages with no follow-up",
       "groupeEvaluationEnRetard": "Late assessments",
       "colonnePersonne": "Concerns",
@@ -7324,7 +7324,9 @@
       "depuisJours(param=jours)": {
         "one": "{jours} day",
         "other": "{jours} days"
-      }
+      },
+      "aucuneTraitee": "Nothing has been marked as handled yet",
+      "aucuneTraiteeDetail": "Whatever you mark as handled stays here."
     },
     "regles": {
       "titre": "Rules",

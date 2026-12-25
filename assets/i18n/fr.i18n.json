@@ -6389,7 +6389,7 @@
       "dossiersDetail": "Ouvrir la file, le plus ancien en premier.",
       "demandesDetail": "Familles et enseignants attendent une réponse.",
       "foyers": "Élèves à placer",
-      "rapports": "Cahiers manquants",
+      "rapports": "Points de fin de séance manquants",
       "incidents": "Incidents (24 h)",
       "comptes": "Accès échus",
       "incidentsEtAcces": "Incidents et accès",
@@ -7392,14 +7392,14 @@
     },
     "qualite": {
       "titre": "Qualité",
-      "intro": "Les anomalies pédagogiques détectées\u00a0: rapports manquants, blocages sans suivi, évaluations en retard.",
+      "intro": "Les anomalies pédagogiques détectées : points de fin de séance manquants, blocages sans suivi, évaluations en retard.",
       "erreur": "Les anomalies n'ont pas pu être lues. Réessayez dans un instant.",
       "aucune": "Aucune anomalie détectée",
-      "aucuneDetail": "Tout est à jour\u00a0: rapports rédigés, blocages suivis, évaluations à l'heure.",
+      "aucuneDetail": "Tout est à jour : points de fin de séance envoyés, blocages suivis, évaluations à l'heure.",
       "filtreToutes": "Toutes",
       "filtreOuvertes": "Ouvertes",
       "filtreTraitees": "Traitées",
-      "groupeRapportManquant": "Rapports de séance manquants",
+      "groupeRapportManquant": "Points de fin de séance manquants",
       "groupeBlocageSansSuivi": "Blocages sans suivi",
       "groupeEvaluationEnRetard": "Évaluations en retard",
       "colonnePersonne": "Concerne",
@@ -7417,7 +7417,9 @@
       "depuisJours(param=jours)": {
         "one": "{jours} jour",
         "other": "{jours} jours"
-      }
+      },
+      "aucuneTraitee": "Rien n'a encore été marqué traité",
+      "aucuneTraiteeDetail": "Ce que vous marquez traité reste ici."
     },
     "regles": {
       "titre": "Règles",

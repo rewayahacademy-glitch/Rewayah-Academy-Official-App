@@ -223,7 +223,7 @@ void main() {
       'طلبات للحسم',
       // « Élèves à placer » (le mot de la vue « À placer »).
       'طلاب بانتظار التسكين',
-      'دفاتر متابعة ناقصة',
+      'حصص لم يُرسَل ملخّصها',
       'ما الذي تغيّر',
     ]) {
       expect(find.text(ar), findsOneWidget, reason: ar);

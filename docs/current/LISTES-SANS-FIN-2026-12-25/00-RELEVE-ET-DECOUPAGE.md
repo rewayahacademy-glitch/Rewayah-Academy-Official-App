@@ -44,9 +44,9 @@ les lignes reçues.
 | Famille | Observations | Coupe muette à 200 visites ; « Période » ne cherche que dans ces 200 | `suivi_foyer/observations_page.dart`, `historique_observations_supabase.dart` | 3 |
 | Famille | Messages de l'académie | Coupe muette à 20, compteur compris | `carte_messages_academie.dart`, `messages_academie_supabase.dart` | 4 |
 | Famille, élève, enseignant | Annonces de la classe | Sans fin | `com_annonces/annonces_de_classe.dart`, `com_annonces_de_classe` | 4 |
-| Enseignant | « À terminer » | Points coupés à 200, cahiers sans fin, aucun total ; au-delà de 200 points, une séance passe pour un cahier | `journee/journee_page.dart`, `points_seance_a_faire`, `mes_rapports_en_attente` | 5 |
+| Enseignant | « À terminer » | Tout d'un coup, aucun total. La coupe des points à 200 est retirée par le point 7 | `journee/journee_page.dart`, `points_seance_a_faire`, `mes_rapports_en_attente` | 5 |
 | Direction | Courriels | Coupe muette à 100 | `admin_courriels/courriels_page.dart`, `admin_courriels_lister` | 6 |
-| Direction | Qualité | Tout est demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes manqueraient. Une séance dont le point est écrit y compte « rapport manquant » | `admin_pedagogie_qualite/qualite_page.dart`, `anomalies_qualite` | 7 |
+| Direction | Qualité | Tout était demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes auraient manqué ; écrit, à mettre en ligne | `admin_pedagogie_qualite/qualite_page.dart`, `qualite_page` | 7 |
 | Contrôleur | Rapports | Sans fin | `controleur/historique_controleur_page.dart`, `controleur_lister_rapports` | 8 |
 | Contrôleur | Échanges | Sans fin, tous les messages de tous les fils d'un coup | `controleur/echanges_controleur_page.dart`, `controleur_lister_fils` | 8 |
 | Famille, élève adulte | Mouvements | Coupe muette à 50 | `foyer/fiche/mouvements_page.dart`, `mouvements_profil_foyer`, `mes_mouvements_eleve` | 9 |
@@ -77,7 +77,7 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 | 4 | Annonces de la classe, puis messages de l'académie | À faire |
 | 5 | « À terminer » de l'enseignant | À faire |
 | 6 | Courriels de la direction | À faire |
-| 7 | Qualité : les plus récentes d'abord, et plus de faux « rapport manquant » | À faire ; une seule règle pour la paie, « À terminer », Qualité et le tableau de bord (pilote, 25/12) |
+| 7 | Une seule règle pour la paie, « À terminer », Qualité et le tableau de bord ; Qualité vingt lignes à la fois, la plus récente d'abord | Écrit et essayé, à mettre en ligne : installer 398930, puis 398935 et 398940, avant l'application |
 | 8 | Rapports et échanges du contrôleur | À faire |
 | 9 | Mouvements et paiements de la famille | À faire |
 | 10 | Séances à reprogrammer, suppressions, « À valider », évaluations, avis | À faire |
@@ -105,6 +105,30 @@ Académie d'essai d'un an : 20 classes, 3 127 cours, 12 508 présences attendues
 Trois fonctions neuves lisent l'historique : `historique_du_mois` (un élève, un mois), `historique_par_eleve` (les nombres)
 et, en commun avec l'ancienne lecture, `private.historique_lignes`. Le scénario :
 `supabase/tests/scenarios_historique_du_mois.sql`.
+
+## Point 7 : une seule règle pour ce qui reste à terminer
+
+Trois endroits comptaient chacun à leur façon. Accord du pilote, 25/12 : la règle de la paie et de « À terminer », lue partout ;
+les entretiens et les réunions n'y sont plus ; ce que la direction a marqué traité reste.
+
+| Qui | Avant | Maintenant |
+| :--- | :--- | :--- |
+| Enseignant, « À terminer » | La bonne règle, coupée à 200 points ; un entretien de recrutement pouvait y demander un cahier | La même règle, sans coupe, les séances de classe seulement |
+| Direction, Qualité | Cherchait l'ancien cahier : une séance dont le point est envoyé y passait pour un manque | Les mêmes séances que chez l'enseignant ; les trois nombres viennent du serveur |
+| Direction, tableau de bord | Comptait comme Qualité, séances traitées comprises | Le nombre qu'on trouve en l'ouvrant, dans « Ouvertes » |
+
+- **La règle** : `private.seances_a_terminer`. Elle appelle ce que la paie appelle déjà (`private.point_seance_attendu`,
+  `private.cahier_semaine_couvert`) et n'ajoute rien. La paie n'est pas touchée. Elle lit « un point envoyé », rien de plus fin :
+  le cahier par élève agrandit le point sans la changer.
+- **L'essai qui les tient ensemble** : `supabase/tests/scenarios_seances_a_terminer.sql`, 52 contrôles. Les trois comptes
+  portent sur les mêmes séances, une par une ; treize fautes posées exprès sont refusées.
+- **Les mots** : « Points de fin de séance manquants » remplace « Cahiers manquants » et « Rapports de séance manquants ». Une
+  vue « Traitées » vide ne dit plus que tout est à jour.
+- **Le temps**, sur l'académie d'essai d'un an : Qualité 268 ms, puis 16 à 21 ; « À terminer » 15, puis 4 à 6 ; le tableau de
+  bord 5,6, puis 19 (il lit maintenant la vraie règle).
+
+`ListeParPages` (`lib/core/widgets/liste_par_pages.dart`) tient la page, l'attente, l'échec, le retour et la page vidée, une
+fois pour toutes les listes : les points 3 à 10 s'en servent. Images : `docs/current/captures/E2E/listes-par-pages/`.
 
 ## Points 11 et 12 : le calendrier des cours
 

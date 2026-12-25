@@ -45,6 +45,7 @@ import 'package:rewayah_academy/features/admin_pedagogie_qualite/qualite_page.da
 import '../support/garde_ancres.dart';
 import '../support/garde_durees.dart';
 import '../support/harnais.dart';
+import '../support/listes_par_pages.dart' show FauxServiceQualite;
 
 const String _nbsp = ' ';
 const String _lrm = '‎';
@@ -182,8 +183,8 @@ final List<Override> _progression = <Override>[
 ];
 
 final List<Override> _qualite = <Override>[
-  anomaliesQualiteProvider.overrideWith(
-    (Ref ref) async => <AnomalieQualite>[
+  serviceQualiteProvider.overrideWithValue(
+    FauxServiceQualite(<AnomalieQualite>[
       AnomalieQualite(
         type: TypeAnomalieQualite.blocageSansSuivi,
         refId: 'r1',
@@ -197,7 +198,7 @@ final List<Override> _qualite = <Override>[
         controleStatut: StatutControleQualite.ouvert,
         controleNote: null,
       ),
-    ],
+    ]),
   ),
 ];
 

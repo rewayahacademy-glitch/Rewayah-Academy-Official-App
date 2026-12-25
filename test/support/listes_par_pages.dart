@@ -1,0 +1,112 @@
+// Une liste du serveur pour les essais, rendue page par page comme lui : le
+// curseur est le rang de la ligne suivante, opaque pour l'ecran.
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/service_qualite.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/widgets/pied_de_liste.dart';
+
+/// La page de [toutes] qui suit [curseur].
+PageCurseur<T> pageDe<T>(List<T> toutes, {String? curseur, int taille = 20}) {
+  final int debut = curseur == null ? 0 : int.parse(curseur);
+  final int fin = debut + taille < toutes.length
+      ? debut + taille
+      : toutes.length;
+  return PageCurseur<T>(
+    lignes: debut >= toutes.length ? <T>[] : toutes.sublist(debut, fin),
+    total: toutes.length,
+    suivant: fin < toutes.length ? '$fin' : null,
+    taille: taille,
+  );
+}
+
+/// Le pied de la liste montree.
+Finder get piedDeListe => find.byKey(PiedDeListe.cle);
+
+/// La tranche ecrite dans le pied (« 21-40 sur 45 »).
+String trancheMontree(WidgetTester tester) => tester
+    .widget<Text>(find.byKey(const ValueKey<String>('nav-position')))
+    .data!;
+
+/// Les fleches du pied ; une fleche sans page n'est pas rendue.
+Finder get pageSuivante => find.byKey(const ValueKey<String>('nav-suivant'));
+
+/// Voir [pageSuivante].
+Finder get pagePrecedente =>
+    find.byKey(const ValueKey<String>('nav-precedent'));
+
+/// La page Qualite du serveur, sur une liste donnee.
+class FauxServiceQualite implements ServiceQualite {
+  /// Cree le service.
+  FauxServiceQualite(this.anomalies, {this.taille = 20});
+
+  /// Toutes les lignes, dans l'ordre du serveur.
+  List<AnomalieQualite> anomalies;
+
+  /// La taille d'une page.
+  final int taille;
+
+  /// Chaque page demandee.
+  final List<(VueQualite, String?)> lues = <(VueQualite, String?)>[];
+
+  /// Leve a la prochaine lecture.
+  Error? erreur;
+
+  List<AnomalieQualite> _dans(VueQualite vue) => <AnomalieQualite>[
+    for (final AnomalieQualite a in anomalies)
+      if (switch (vue) {
+        VueQualite.toutes => true,
+        VueQualite.ouvertes => a.controleStatut == StatutControleQualite.ouvert,
+        VueQualite.traitees => a.controleStatut == StatutControleQualite.traite,
+      })
+        a,
+  ];
+
+  @override
+  Future<PageQualite> page(VueQualite vue, {String? curseur}) async {
+    lues.add((vue, curseur));
+    if (erreur case final Error e) throw e;
+    final PageCurseur<AnomalieQualite> p = pageDe<AnomalieQualite>(
+      _dans(vue),
+      curseur: curseur,
+      taille: taille,
+    );
+    return PageQualite(
+      lignes: p.lignes,
+      total: p.total,
+      suivant: p.suivant,
+      taille: p.taille,
+      comptes: <VueQualite, int>{
+        for (final VueQualite v in VueQualite.values) v: _dans(v).length,
+      },
+    );
+  }
+
+  @override
+  Future<void> traiter({
+    required TypeAnomalieQualite type,
+    required String refId,
+    String? note,
+  }) async {
+    anomalies = <AnomalieQualite>[
+      for (final AnomalieQualite a in anomalies)
+        if (a.type == type && a.refId == refId)
+          AnomalieQualite(
+            type: a.type,
+            refId: a.refId,
+            studentId: a.studentId,
+            studentPrenom: a.studentPrenom,
+            studentNom: a.studentNom,
+            teacherId: a.teacherId,
+            teacherPrenom: a.teacherPrenom,
+            teacherNom: a.teacherNom,
+            depuis: a.depuis,
+            controleStatut: StatutControleQualite.traite,
+            controleNote: note,
+          )
+        else
+          a,
+    ];
+  }
+}

@@ -80,6 +80,7 @@ lib/core/widgets/ligne_moyen_paiement.dart
 lib/core/widgets/ligne_presence.dart
 lib/core/widgets/ligne_transaction.dart
 lib/core/widgets/lire_jusqu_en_bas.dart
+lib/core/widgets/liste_par_pages.dart
 lib/core/widgets/local_feedback.dart
 lib/core/widgets/lumiere_autour.dart
 lib/core/widgets/marque_page.dart

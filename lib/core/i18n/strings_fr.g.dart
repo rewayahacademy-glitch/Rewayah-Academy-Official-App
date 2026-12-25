@@ -15871,8 +15871,8 @@ class Traductions$admin$tableau$fr {
 	/// fr: 'Élèves à placer'
 	String get foyers => 'Élèves à placer';
 
-	/// fr: 'Cahiers manquants'
-	String get rapports => 'Cahiers manquants';
+	/// fr: 'Points de fin de séance manquants'
+	String get rapports => 'Points de fin de séance manquants';
 
 	/// fr: 'Incidents (24 h)'
 	String get incidents => 'Incidents (24 h)';
@@ -17052,8 +17052,8 @@ class Traductions$admin$qualite$fr {
 	/// fr: 'Qualité'
 	String get titre => 'Qualité';
 
-	/// fr: 'Les anomalies pédagogiques détectées : rapports manquants, blocages sans suivi, évaluations en retard.'
-	String get intro => 'Les anomalies pédagogiques détectées : rapports manquants, blocages sans suivi, évaluations en retard.';
+	/// fr: 'Les anomalies pédagogiques détectées : points de fin de séance manquants, blocages sans suivi, évaluations en retard.'
+	String get intro => 'Les anomalies pédagogiques détectées : points de fin de séance manquants, blocages sans suivi, évaluations en retard.';
 
 	/// fr: 'Les anomalies n'ont pas pu être lues. Réessayez dans un instant.'
 	String get erreur => 'Les anomalies n\'ont pas pu être lues. Réessayez dans un instant.';
@@ -17061,8 +17061,8 @@ class Traductions$admin$qualite$fr {
 	/// fr: 'Aucune anomalie détectée'
 	String get aucune => 'Aucune anomalie détectée';
 
-	/// fr: 'Tout est à jour : rapports rédigés, blocages suivis, évaluations à l'heure.'
-	String get aucuneDetail => 'Tout est à jour : rapports rédigés, blocages suivis, évaluations à l\'heure.';
+	/// fr: 'Tout est à jour : points de fin de séance envoyés, blocages suivis, évaluations à l'heure.'
+	String get aucuneDetail => 'Tout est à jour : points de fin de séance envoyés, blocages suivis, évaluations à l\'heure.';
 
 	/// fr: 'Toutes'
 	String get filtreToutes => 'Toutes';
@@ -17073,8 +17073,8 @@ class Traductions$admin$qualite$fr {
 	/// fr: 'Traitées'
 	String get filtreTraitees => 'Traitées';
 
-	/// fr: 'Rapports de séance manquants'
-	String get groupeRapportManquant => 'Rapports de séance manquants';
+	/// fr: 'Points de fin de séance manquants'
+	String get groupeRapportManquant => 'Points de fin de séance manquants';
 
 	/// fr: 'Blocages sans suivi'
 	String get groupeBlocageSansSuivi => 'Blocages sans suivi';
@@ -17123,6 +17123,12 @@ class Traductions$admin$qualite$fr {
 		one: '${jours} jour',
 		other: '${jours} jours',
 	);
+
+	/// fr: 'Rien n'a encore été marqué traité'
+	String get aucuneTraitee => 'Rien n\'a encore été marqué traité';
+
+	/// fr: 'Ce que vous marquez traité reste ici.'
+	String get aucuneTraiteeDetail => 'Ce que vous marquez traité reste ici.';
 }
 
 // Path: admin.regles

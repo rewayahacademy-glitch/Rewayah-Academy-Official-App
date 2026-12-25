@@ -54,6 +54,7 @@ import '../support/demo/historique_controleur_demo.dart';
 import '../support/gestion_eleves/faux_classes.dart'
     show portClassesDepuisGroupes;
 import '../support/harnais.dart';
+import '../support/listes_par_pages.dart' show FauxServiceQualite;
 import '../support/sens_et_echelle.dart';
 import '../teaching_core/b/faux/faux_ports_b.dart'
     show ressource, surchargesCatalogue;
@@ -421,13 +422,13 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
     ecran: const QualitePage(),
     surcharges: <Override>[
       _reseau(),
-      anomaliesQualiteProvider.overrideWith(
-        (Ref _) async => <AnomalieQualite>[
+      serviceQualiteProvider.overrideWithValue(
+        FauxServiceQualite(<AnomalieQualite>[
           // Une ouverte, une traitee : le filtre par defaut (« Ouvertes »)
           // montre la liste.
           _anomalie('a1', StatutControleQualite.ouvert),
           _anomalie('a2', StatutControleQualite.traite),
-        ],
+        ]),
       ),
     ],
     auMoins: 3,

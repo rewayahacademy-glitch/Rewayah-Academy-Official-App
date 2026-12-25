@@ -8130,7 +8130,7 @@ class _Traductions$admin$tableau$ar extends Traductions$admin$tableau$fr {
 	@override String get dossiersDetail => 'فتح القائمة، الأقدم أولًا.';
 	@override String get demandesDetail => 'أسر ومعلمون ينتظرون ردًا.';
 	@override String get foyers => 'طلاب بانتظار التسكين';
-	@override String get rapports => 'دفاتر متابعة ناقصة';
+	@override String get rapports => 'حصص لم يُرسَل ملخّصها';
 	@override String get incidents => 'حوادث (24 س)';
 	@override String get comptes => 'وصول منتهٍ';
 	@override String get incidentsEtAcces => 'الحوادث والوصول';
@@ -8447,14 +8447,14 @@ class _Traductions$admin$qualite$ar extends Traductions$admin$qualite$fr {
 
 	// Translations
 	@override String get titre => 'الجودة';
-	@override String get intro => 'الخلل التعليمي المكتشف: تقارير ناقصة، عوائق دون متابعة، تقييمات متأخرة.';
+	@override String get intro => 'الخلل التعليمي المكتشف: حصص لم يُرسَل ملخّصها، عوائق دون متابعة، تقييمات متأخرة.';
 	@override String get erreur => 'تعذّرت قراءة حالات الخلل. أعد المحاولة بعد لحظة.';
 	@override String get aucune => 'لا خلل مكتشف';
-	@override String get aucuneDetail => 'كل شيء محدَّث: التقارير محررة، والعوائق متابَعة، والتقييمات في موعدها.';
+	@override String get aucuneDetail => 'كل شيء محدَّث: ملخّصات الحصص مُرسَلة، والعوائق متابَعة، والتقييمات في موعدها.';
 	@override String get filtreToutes => 'الكل';
 	@override String get filtreOuvertes => 'مفتوحة';
 	@override String get filtreTraitees => 'معالَجة';
-	@override String get groupeRapportManquant => 'تقارير حصص ناقصة';
+	@override String get groupeRapportManquant => 'حصص لم يُرسَل ملخّصها';
 	@override String get groupeBlocageSansSuivi => 'عوائق دون متابعة';
 	@override String get groupeEvaluationEnRetard => 'تقييمات متأخرة';
 	@override String get colonnePersonne => 'يخص';
@@ -8477,6 +8477,8 @@ class _Traductions$admin$qualite$ar extends Traductions$admin$qualite$fr {
 	@override String get champNote => 'ملاحظة (اختيارية)';
 	@override String get traiterEnvoyer => 'تعليم كمعالَج';
 	@override String traiterErreur({required Object message}) => 'لم تكتمل المعالجة: ⁨${message}⁩';
+	@override String get aucuneTraitee => 'لم تُعالَج أي حالة بعد';
+	@override String get aucuneTraiteeDetail => 'كل ما تُعلِّمه كمعالَج يبقى هنا.';
 }
 
 // Path: admin.regles

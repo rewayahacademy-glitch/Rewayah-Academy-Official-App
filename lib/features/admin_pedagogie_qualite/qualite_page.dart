@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/service_admin.dart' show indicateursProvider;
 import '../../core/admin/service_qualite.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -10,31 +11,24 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
-import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/rangee_filtres.dart';
-import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 
-/// `ADM-14` : Pedagogie > Qualite, dernier ecran du domaine.
+/// `ADM-14` : Pedagogie > Qualite.
 ///
-/// **Calcule, jamais stocke** : chaque anomalie vient de
-/// `anomalies_qualite()` (migration `0024`), qui recoupe des tables deja
-/// existantes (`sessions`/`lesson_reports`, `progression_exceptions`,
-/// `evaluations`) sans rien dupliquer. Le premier type -- rapport manquant --
-/// raccorde enfin le compteur « rapports manquants » d'`ADM-01`, present
-/// depuis la toute premiere migration mais jamais consomme par aucun ecran.
-///
-/// **Le suivi enseignant** (mission) se lit directement sur la colonne
-/// « Concerne » du groupe Rapports manquants -- pas un agregat separe : le
-/// nom de l'enseignant qui doit un rapport y est deja visible, seance par
-/// seance.
+/// Trois groupes : les seances qui attendent encore le point de leur
+/// enseignant, les blocages sans suivi, les evaluations en retard. Le serveur
+/// en rend une page a la fois ([PageQualite]), la plus recente d'abord ; les
+/// memes seances que « A terminer » de l'enseignant et que la case du tableau
+/// de bord. La page defile entiere, d'une seule barre.
 class QualitePage extends ConsumerStatefulWidget {
   /// Cree l'ecran de qualite.
   const QualitePage({super.key});
@@ -43,82 +37,100 @@ class QualitePage extends ConsumerStatefulWidget {
   ConsumerState<QualitePage> createState() => _QualitePageEtat();
 }
 
-enum _Filtre { toutes, ouvertes, traitees }
-
 class _QualitePageEtat extends ConsumerState<QualitePage> {
-  _Filtre _filtre = _Filtre.ouvertes;
-
-  /// Le contenu une fois la valeur la : l'etat vide, ou les filtres et la liste.
-  List<Widget> _corpsOuVide(
-    BuildContext context,
-    List<AnomalieQualite> anomalies,
-  ) => anomalies.isEmpty
-      ? <Widget>[
-          EmptyState(
-            message: t.admin.qualite.aucune,
-            invitation: t.admin.qualite.aucuneDetail,
-            icone: AppIcons.succes,
-            registre: RegistreVide.bonneNouvelle,
-          ),
-        ]
-      : _corps(
-          context,
-          anomalies: anomalies,
-          filtre: _filtre,
-          onFiltre: (_Filtre f) => setState(() => _filtre = f),
-          onTraiter: (AnomalieQualite a) => _ouvrirTraitement(context, ref, a),
-        );
+  VueQualite _vue = VueQualite.ouvertes;
 
   @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AsyncValue<List<AnomalieQualite>> anomalies = ref.watch(
-      anomaliesQualiteProvider,
-    );
+  Widget build(BuildContext context) => PageShell(
+    titre: t.admin.qualite.titre,
+    entete: SousNavigationDomaine(onglets: ongletsPedagogie(), indexActif: 5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          t.admin.qualite.intro,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        Ecart.vXl,
+        ListeParPages<PageQualite>(
+          lecture: (String? curseur) =>
+              pageQualiteProvider((vue: _vue, curseur: curseur)),
+          filtre: _vue,
+          tete: _filtres,
+          titreEchec: t.admin.qualite.erreur,
+          piedToujours: true,
+          vide: EmptyState(
+            // Rien a traiter est une bonne nouvelle ; rien de traite, non.
+            message: _vue == VueQualite.traitees
+                ? t.admin.qualite.aucuneTraitee
+                : t.admin.qualite.aucune,
+            invitation: _vue == VueQualite.traitees
+                ? t.admin.qualite.aucuneTraiteeDetail
+                : t.admin.qualite.aucuneDetail,
+            icone: _vue == VueQualite.traitees
+                ? AppIcons.rienAAfficher
+                : AppIcons.succes,
+            registre: _vue == VueQualite.traitees
+                ? RegistreVide.subi
+                : RegistreVide.bonneNouvelle,
+          ),
+          construire: (PageQualite page) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              for (final (int i, (TypeAnomalieQualite, List<AnomalieQualite>) g)
+                  in _groupes(page).indexed) ...<Widget>[
+                if (i > 0) Ecart.vXl,
+                Text(
+                  _libelleGroupe(g.$1),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Ecart.vSm,
+                _GroupeAnomalies(
+                  anomalies: g.$2,
+                  onTraiter: (AnomalieQualite a) =>
+                      _ouvrirTraitement(context, ref, a),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
-    return PageShell(
-      titre: t.admin.qualite.titre,
-      entete: SousNavigationDomaine(onglets: ongletsPedagogie(), indexActif: 5),
-      defilante: false,
-      // FILTRES-1b : une seule colonne de corps (intro, filtres, liste) qui
-      // dit a `PageShell` la hauteur qui lui manque : a 320 px texte x2,
-      // l'intro et la rangee de filtres ne laissent plus de place a la
-      // liste, la page defile alors au lieu de deborder, et la liste garde
-      // au moins un titre de groupe et une ligne lisibles.
-      child: ColonneCorps(
-        minimumEtire: DataCollection.minimumLisible(context),
-        children: <Widget>[
-          Text(t.admin.qualite.intro, style: textes.bodyMedium),
-          Ecart.vXl,
-          // Le corps porte un `Expanded` : il reste enfant direct de la
-          // colonne. Hors valeur (chargement, chargement prolonge, echec),
-          // `BlocAsynchrone` dit l'attente et rend la lecture recuperable.
-          if (anomalies.hasValue)
-            ..._corpsOuVide(context, anomalies.requireValue)
-          else
-            BlocAsynchrone<List<AnomalieQualite>>(
-              valeur: anomalies,
-              squelette: const Skeleton.liste(lignes: 5),
-              titreEchec: t.admin.qualite.erreur,
-              onReessayer: () => ref.invalidate(anomaliesQualiteProvider),
-              construire: (List<AnomalieQualite> _) => const SizedBox.shrink(),
-            ),
-        ],
-      ),
-    );
-  }
+  /// Les trois vues et leur nombre, celui du serveur ; sans nombre tant qu'il
+  /// n'a pas repondu.
+  Widget _filtres(PageQualite? derniere) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    child: RangeeFiltres(
+      filtres: <Widget>[
+        for (final VueQualite v in VueQualite.values)
+          FilterPill(
+            libelle: _libelleVue(v),
+            compteur: derniere?.comptes[v],
+            retenue: _vue == v,
+            onPress: () => setState(() => _vue = v),
+          ),
+      ],
+    ),
+  );
 }
 
-bool _correspond(AnomalieQualite a, _Filtre f) => switch (f) {
-  _Filtre.toutes => true,
-  _Filtre.ouvertes => a.controleStatut == StatutControleQualite.ouvert,
-  _Filtre.traitees => a.controleStatut == StatutControleQualite.traite,
-};
+/// Les lignes de la page, groupe par groupe, dans l'ordre du serveur.
+List<(TypeAnomalieQualite, List<AnomalieQualite>)> _groupes(PageQualite page) =>
+    <(TypeAnomalieQualite, List<AnomalieQualite>)>[
+      for (final TypeAnomalieQualite type in TypeAnomalieQualite.values)
+        if (page.lignes.where((AnomalieQualite a) => a.type == type).toList()
+            case final List<AnomalieQualite> l when l.isNotEmpty)
+          (type, l),
+    ];
 
-String _libelleFiltre(_Filtre f) => switch (f) {
-  _Filtre.toutes => t.admin.qualite.filtreToutes,
-  _Filtre.ouvertes => t.admin.qualite.filtreOuvertes,
-  _Filtre.traitees => t.admin.qualite.filtreTraitees,
+String _libelleVue(VueQualite v) => switch (v) {
+  VueQualite.toutes => t.admin.qualite.filtreToutes,
+  VueQualite.ouvertes => t.admin.qualite.filtreOuvertes,
+  VueQualite.traitees => t.admin.qualite.filtreTraitees,
 };
 
 String _libelleGroupe(TypeAnomalieQualite type) => switch (type) {
@@ -129,69 +141,6 @@ String _libelleGroupe(TypeAnomalieQualite type) => switch (type) {
     t.admin.qualite.groupeEvaluationEnRetard,
 };
 
-/// La rangee de filtres et la liste, enfants de la colonne de corps.
-List<Widget> _corps(
-  BuildContext context, {
-  required List<AnomalieQualite> anomalies,
-  required _Filtre filtre,
-  required void Function(_Filtre filtre) onFiltre,
-  required void Function(AnomalieQualite anomalie) onTraiter,
-}) {
-  final List<AnomalieQualite> visibles = anomalies
-      .where((AnomalieQualite a) => _correspond(a, filtre))
-      .toList(growable: false);
-
-  return <Widget>[
-    RangeeFiltres(
-      filtres: <Widget>[
-        for (final _Filtre f in _Filtre.values)
-          FilterPill(
-            libelle: _libelleFiltre(f),
-            compteur: anomalies
-                .where((AnomalieQualite a) => _correspond(a, f))
-                .length,
-            retenue: filtre == f,
-            onPress: () => onFiltre(f),
-          ),
-      ],
-    ),
-    Ecart.vLg,
-    if (visibles.isEmpty)
-      EmptyState(
-        message: t.admin.qualite.aucune,
-        invitation: t.admin.qualite.aucuneDetail,
-        icone: AppIcons.rienAAfficher,
-        registre: RegistreVide.subi,
-      )
-    else
-      Expanded(
-        child: ListView(
-          children: <Widget>[
-            for (final TypeAnomalieQualite type in TypeAnomalieQualite.values)
-              if (visibles.any(
-                (AnomalieQualite a) => a.type == type,
-              )) ...<Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text(
-                    _libelleGroupe(type),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                _GroupeAnomalies(
-                  anomalies: visibles
-                      .where((AnomalieQualite a) => a.type == type)
-                      .toList(growable: false),
-                  onTraiter: onTraiter,
-                ),
-                Ecart.vXl,
-              ],
-          ],
-        ),
-      ),
-  ];
-}
-
 class _GroupeAnomalies extends StatelessWidget {
   const _GroupeAnomalies({required this.anomalies, required this.onTraiter});
 
@@ -201,7 +150,7 @@ class _GroupeAnomalies extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DataCollection<AnomalieQualite>(
-      // Une section de la liste de la page, qui defile deja.
+      // Une section de la page, qui defile entiere.
       defileSeule: false,
       lignes: anomalies,
       cle: (AnomalieQualite a) =>
@@ -279,7 +228,11 @@ void _ouvrirTraitement(
       onEnvoyer: (String? note) => ref
           .read(serviceQualiteProvider)
           .traiter(type: anomalie.type, refId: anomalie.refId, note: note),
-      onSucces: () => ref.invalidate(anomaliesQualiteProvider),
+      // La ligne passe dans « Traitées », et la case du tableau de bord
+      // baisse.
+      onSucces: () => ref
+        ..invalidate(pageQualiteProvider)
+        ..invalidate(indicateursProvider),
     ),
   );
 }
