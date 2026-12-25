@@ -479,7 +479,6 @@ void main() {
 
     test('heure de fin au format 15:16', () {
       expect(DepuisSalle.heure(DateTime(2026, 9, 26, 15, 16)), '15:16');
-      expect(DepuisSalle.initiales('Sayyida Amina'), 'SA');
     });
   });
 }

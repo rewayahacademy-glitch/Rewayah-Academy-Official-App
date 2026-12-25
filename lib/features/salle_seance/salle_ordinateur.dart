@@ -915,7 +915,7 @@ class _PanneauGauche extends StatelessWidget {
                   size: taille,
                   child: CadreVivant(
                     identite: identite ?? '',
-                    prenom: vue.nomEnseignant,
+                    prenom: vue.prenomEnseignant,
                     nom: t.salle.vousMeme,
                     image: PorteeMediaSalle.videoVignette(contexte),
                     parle: identite == null ? null : media?.parle,

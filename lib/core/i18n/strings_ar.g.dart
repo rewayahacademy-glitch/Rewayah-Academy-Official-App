@@ -148,6 +148,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
 	@override late final _Traductions$fichePartage$ar fichePartage = _Traductions$fichePartage$ar._(_root);
+	@override late final _Traductions$cartesEleve$ar cartesEleve = _Traductions$cartesEleve$ar._(_root);
 	@override late final _Traductions$carteMembre$ar carteMembre = _Traductions$carteMembre$ar._(_root);
 	@override late final _Traductions$paieExamen$ar paieExamen = _Traductions$paieExamen$ar._(_root);
 	@override late final _Traductions$h18$ar h18 = _Traductions$h18$ar._(_root);
@@ -3542,6 +3543,77 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 	@override late final _Traductions$fichePartage$feuille$ar feuille = _Traductions$fichePartage$feuille$ar._(_root);
 	@override String get ligne => 'بطاقة الطالب';
 	@override String get ligneDetail => 'الموعد والمستوى والحضور والدفع: للطباعة أو التنزيل أو الإرسال.';
+}
+
+// Path: cartesEleve
+class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
+	_Traductions$cartesEleve$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String dansMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'الآن',
+		one: 'بعد دقيقة',
+		two: 'بعد دقيقتين',
+		few: 'بعد ⁨${n}⁩ دقائق',
+		many: 'بعد ⁨${n}⁩ دقيقة',
+		other: 'بعد ⁨${n}⁩ دقيقة',
+	);
+	@override String dansHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س و⁨${minutes}⁩ د';
+	@override String dansJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'اليوم',
+		one: 'غدًا',
+		two: 'بعد يومين',
+		few: 'بعد ⁨${n}⁩ أيام',
+		many: 'بعد ⁨${n}⁩ يومًا',
+		other: 'بعد ⁨${n}⁩ يوم',
+	);
+	@override String demainA({required Object heure}) => 'غدًا الساعة ⁨${heure}⁩';
+	@override String jourA({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩';
+	@override String aLaMecque({required Object heure}) => '⁨${heure}⁩ بتوقيت مكة المكرمة';
+	@override String get onReprend => 'نتابع من';
+	@override String page({required Object page}) => 'الصفحة ⁨${page}⁩';
+	@override String get ouvrirPage => 'فتح الصفحة';
+	@override String ouvrirPageLecteur({required Object page}) => 'فتح المصحف على الصفحة ⁨${page}⁩';
+	@override String avantLeCours({required Object intention}) => '⁨${intention}⁩ قبل الحصة';
+	@override String ensemble({required Object intention}) => '⁨${intention}⁩ معًا قبل الحصة';
+	@override String get reviser => 'مراجعة';
+	@override String derniereFois({required Object jour}) => 'آخر حصة، ⁨${jour}⁩';
+	@override String aSuivi({required Object prenom}) => '⁨${prenom}⁩: تمّت متابعة الدرس';
+	@override String get revoirVu => 'إعادة قراءة ما دُرس';
+	@override String get voir => 'عرض';
+	@override String get voirLecteur => 'عرض آخر حصة';
+	@override String get premierCours => 'حصتكم الأولى';
+	@override String premiereEtape({required Object etape}) => 'تبدؤون بمرحلة «⁨${etape}⁩».';
+	@override String get votreChemin => 'مسيرتكم';
+	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
+	@override String get tonChemin => 'مسيرتك';
+	@override String get sourates => 'قصار السور';
+	@override String sur({required Object total}) => 'من ⁨${total}⁩';
+	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم تُعتمد أي سورة بعد',
+		one: 'سورة واحدة معتمدة',
+		two: 'سورتان معتمدتان',
+		few: '⁨${n}⁩ سور معتمدة',
+		many: '⁨${n}⁩ سورة معتمدة',
+		other: '⁨${n}⁩ سورة معتمدة',
+	);
+	@override String prochaine({required Object sourate}) => 'التالية: ⁨${sourate}⁩';
+	@override String etapeSur({required Object n, required Object total}) => 'المرحلة ⁨${n}⁩ من ⁨${total}⁩';
+	@override String ensuite({required Object etape}) => 'ثم: ⁨${etape}⁩';
+	@override String get tesSourates => 'سورك';
+	@override String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'ابدأ سورتك الأولى',
+		one: 'أتممت سورة واحدة',
+		two: 'أتممت سورتين',
+		few: 'أتممت ⁨${n}⁩ سور',
+		many: 'أتممت ⁨${n}⁩ سورة',
+		other: 'أتممت ⁨${n}⁩ سورة',
+	);
+	@override String get laProchaine => 'السورة التالية';
+	@override String get ouvrir => 'فتح';
+	@override String ouvrirSourate({required Object sourate}) => 'فتح المصحف على سورة ⁨${sourate}⁩';
 }
 
 // Path: carteMembre
