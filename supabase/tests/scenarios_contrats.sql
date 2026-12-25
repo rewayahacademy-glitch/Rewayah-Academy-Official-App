@@ -1,4 +1,4 @@
--- CONTRATS (migrations 20261225100000 et 20261225110100 à 110600, textes réécrits 20261226120100 à 120600, contrat de la famille 20261226370100 à 370300 et 399000) : 1. droits ; 2. posé, rien n'est demandé ; 3. la direction met en
+-- CONTRATS (migrations 20261225100000 et 20261225110100 à 110600, textes réécrits 20261226120100 à 120600, contrat de la famille 20261226370100 à 370300 et 399000, contrat de l'enseignant 399300) : 1. droits ; 2. posé, rien n'est demandé ; 3. la direction met en
 -- vigueur ; 4. lire dans trois langues, chaque nombre vient d'un réglage ; 5. signer ce qui a été lu ; 6. l'exemplaire ;
 -- 7. un réglage ou une version suivante ne change pas le signé ; 8. la famille ; 9. les papiers ; 10. le compte effacé.
 -- Données fictives. Tout est annulé à la fin.
@@ -83,7 +83,7 @@ SELECT pg_temp.qui(pg_temp.u('ass'));
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.contrats_direction()') = '42501', '3. pas un collaborateur');
 SELECT pg_temp.qui(pg_temp.u('adm'));
 SELECT pg_temp.vrai(x #>> '{versions,0,etat}' = 'prete' AND (SELECT string_agg((v ->> 'version') || ' ' || (v ->> 'etat'), ',' ORDER BY v ->> 'version', v ->> 'sorte')
-       FROM jsonb_array_elements(x -> 'versions') v) = '2026-12-22 remplacee,2026-12-22 remplacee,2026-12-23 prete,2026-12-23 prete,2026-12-24 remplacee,2026-12-25 prete'
+       FROM jsonb_array_elements(x -> 'versions') v) = '2026-12-22 remplacee,2026-12-22 remplacee,2026-12-23 prete,2026-12-23 prete,2026-12-24 remplacee,2026-12-25 prete,2026-12-25 prete'
   AND (SELECT count(*) FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' IN (pg_temp.u('prof')::text, pg_temp.u('arabe')::text)) = 2
   AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' IN (pg_temp.u('cand')::text, pg_temp.u('solo')::text))
   AND (SELECT p ->> 'ancien_version' FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' = pg_temp.u('prof')::text) = '2026-10-jur',

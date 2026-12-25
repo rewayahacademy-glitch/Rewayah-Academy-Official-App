@@ -1,6 +1,6 @@
 # Teaching services agreement
 
-*Version 2026-12-23, in force since 24/12/2026. Figures as set on 24/12/2026.*
+*Version 2026-12-25, ready but not yet in force. Figures as set on 24/12/2026.*
 
 ## Key points
 
@@ -195,7 +195,7 @@ Our programme, documents and app belong to us. You may use them for your session
 
 Materials you create remain yours. By uploading them to the app, you allow us to use them with our students free of charge, including after this agreement ends. You may ask us to remove your name from them.
 
-Families in your classes can see your name and photo. We will not use either in our advertising without your written consent.
+In the app, families and students can see your first name, last initial and photo, on the "Our teachers" page and in your classes. Your profile on that page also shows your bio, your languages, the country of your time zone and your Quranic background; you can read it at any time. We will not publish any of this outside the app, or use it in our advertising, without your written consent.
 
 ### 21. Families
 
@@ -249,10 +249,10 @@ This agreement is available in English, French and Arabic. You sign it in the la
 
 The following documents form part of this agreement. Please read them before you sign. You can print them at any time:
 
-- annex 1: Code of Conduct, version 2026-12-23;
+- annex 1: Code of Conduct, version 2026-12-25;
 - annex 2: Religious and Teaching Framework, version 2026-11-07;
-- annex 3: Fees and Payment, version 2026-12-23;
-- annex 4: Visits, Monitoring and Recording, version 2026-12-23.
+- annex 3: Fees and Payment, version 2026-12-25;
+- annex 4: Visits, Monitoring and Recording, version 2026-12-25.
 
 If an annex conflicts with this agreement, this agreement prevails.
 

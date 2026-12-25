@@ -106,7 +106,7 @@ SELECT pg_temp.vrai((SELECT string_agg(version || CASE WHEN en_vigueur_le IS NOT
       THEN ' remplacee' ELSE ' prete' END, ', ' ORDER BY version) FROM private.contrats_versions WHERE sorte = 'family_service_contract')
   = '2026-12-22 remplacee, 2026-12-23 prete, 2026-12-24 remplacee, 2026-12-25 prete', '2. l''état des versions de la famille');
 SELECT pg_temp.vrai((SELECT string_agg(version, ', ' ORDER BY version) FROM private.contrats_versions
-   WHERE sorte = 'teacher_service_contract' AND remplacee_le IS NULL) = '2026-12-23', '2. le contrat de l''enseignant ne bouge pas');
+   WHERE sorte = 'teacher_service_contract' AND remplacee_le IS NULL) = '2026-12-23, 2026-12-25', '2. le contrat de l''enseignant ne bouge pas');
 SELECT pg_temp.vrai(count(*) = 3 AND bool_and(pg_temp.fois(a.corps, p.avant) = 1 AND n.corps = replace(a.corps, p.avant, p.apres)
       AND pg_temp.fois(n.corps, p.apres) = 1 AND pg_temp.fois(n.corps, p.avant) = 0 AND n.points = a.points),
     '2. un passage change dans chaque langue, et rien d''autre')
@@ -155,8 +155,9 @@ SELECT pg_temp.qui(pg_temp.u('adm'));
 SELECT pg_temp.vrai(pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-24', 'Nom Essai', 'directeur')$$)
   = 'PT409|version_remplacee|2026-12-25|Cette version a été remplacée. Rechargez la page : la version 2026-12-25 est déjà en vigueur.',
   '4. la bonne version est déjà signée : la phrase le dit');
+INSERT INTO private.contrats_versions (sorte, version, version_cadre) VALUES ('teacher_service_contract', '2027-02-01', '2026-11-07');
 SELECT pg_temp.vrai(pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-22', 'Nom Essai', 'directeur')$$)
-  LIKE 'PT409|version_remplacee|2026-12-23|%signez la version 2026-12-23.', '4. chaque contrat dit son propre numéro');
+  LIKE 'PT409|version_remplacee|2027-02-01|%signez la version 2027-02-01.', '4. chaque contrat dit son propre numéro');
 SELECT pg_temp.vrai(public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-25', 'Autre Nom', 'directeur') ? 'versions'
   AND (SELECT signataire_nom FROM private.contrats_versions WHERE sorte = 'family_service_contract' AND version = '2026-12-25') = 'Nom Essai',
   '4. deux touchers : la première signature reste la seule');
