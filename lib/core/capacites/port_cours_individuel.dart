@@ -52,6 +52,7 @@ class CoursIndividuel {
     required this.effetLe,
     this.enseignantHeure,
     this.suivant,
+    this.pageOuverte = false,
   });
 
   /// Le prix du mois en cours, hors taxes.
@@ -59,6 +60,10 @@ class CoursIndividuel {
 
   /// Le mois a partir duquel un prix change maintenant s'appliquerait.
   final DateTime effetLe;
+
+  /// Vrai quand [effetLe] attend la fin des mois d'une page de paiement que la
+  /// famille a ouverte au prix actuel.
+  final bool pageOuverte;
 
   /// Ce que l'enseignant recoit pour une heure donnee ; nul sans creneau.
   final Montant? enseignantHeure;

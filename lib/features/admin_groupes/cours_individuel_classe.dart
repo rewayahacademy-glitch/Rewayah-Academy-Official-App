@@ -72,6 +72,10 @@ class ChoixPrixCours extends StatelessWidget {
 const int _prixMin = 1000;
 const int _prixMax = 100000;
 
+/// Un mois rendu par le serveur, avec son annee : plusieurs mois payes d'avance
+/// peuvent le repousser a l'annee d'apres.
+String _mois(DateTime d) => nomDuMois(d, avecAnnee: true);
+
 /// Les lignes du prix sur la page de la classe. Rien pour une classe de
 /// groupe qui n'aurait qu'une place : le serveur seul dit le format.
 class PrixCoursIndividuel extends ConsumerWidget {
@@ -140,7 +144,7 @@ class PrixCoursIndividuel extends ConsumerWidget {
         Ecart.vMd,
         if (cours.suivant case final suivant?) ...<Widget>[
           LigneCleValeur(
-            cle: i.prixSuivant(mois: nomDuMois(suivant.des)),
+            cle: i.prixSuivant(mois: _mois(suivant.des)),
             valeur: i.horsTaxes(prix: formaterMontant(suivant.prix)),
             chiffres: true,
           ),
@@ -162,12 +166,17 @@ class PrixCoursIndividuel extends ConsumerWidget {
               libelle: i.changer,
               niveau: NiveauAction.secondaire,
               pleineLargeur: false,
-              onPress: () => AppBottomSheet.ouvrir<void>(
-                context,
-                titre: i.changer,
-                constructeur: (BuildContext _) =>
-                    _FeuillePrix(classeId: classeId, cours: cours),
-              ),
+              onPress: () {
+                // Une famille a pu ouvrir sa page de paiement depuis : le mois
+                // est relu avant d'etre annonce.
+                ref.invalidate(coursIndividuelProvider(classeId));
+                AppBottomSheet.ouvrir<void>(
+                  context,
+                  titre: i.changer,
+                  constructeur: (BuildContext _) =>
+                      _FeuillePrix(classeId: classeId, cours: cours),
+                );
+              },
             ),
           ),
           Ecart.vMd,
@@ -221,13 +230,20 @@ class _FeuillePrixEtat extends ConsumerState<_FeuillePrix> {
   @override
   Widget build(BuildContext context) {
     final i = t.admin.groupes.individuel;
+    final CoursIndividuel cours =
+        ref.watch(coursIndividuelProvider(widget.classeId)).value ??
+        widget.cours;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          i.changerIntro(mois: nomDuMois(widget.cours.effetLe)),
+          i.changerIntro(mois: _mois(cours.effetLe)),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
+        if (cours.pageOuverte) ...<Widget>[
+          Ecart.vSm,
+          Text(i.pageOuverte, style: Theme.of(context).textTheme.bodyMedium),
+        ],
         Ecart.vLg,
         ChoixPrixCours(
           depart: _depart,

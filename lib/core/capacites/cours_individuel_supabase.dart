@@ -109,6 +109,8 @@ class CoursIndividuelSupabase implements PortCoursIndividuel {
     return CoursIndividuel(
       prix: Montant(entierJson(j, 'prix_mineur'), devise),
       effetLe: DateTime.parse(texteJson(j, 'effet_le')),
+      // Absent d'un serveur d'avant.
+      pageOuverte: j['page_ouverte'] == true,
       enseignantHeure: heure is int ? Montant(heure, devise) : null,
       suivant: suivant is int
           ? (

@@ -293,3 +293,4 @@ scenarios_paiement_a_verifier.sql
 scenarios_paiement_a_verifier_avis.sql
 scenarios_paiement_a_verifier_suites.sql
 scenarios_prix_commande_ouverte.sql
+scenarios_prix_montre.sql

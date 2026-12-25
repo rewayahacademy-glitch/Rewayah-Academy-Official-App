@@ -6887,6 +6887,7 @@
         "parHeure": "{montant} per hour taught",
         "changer": "Change the price",
         "changerIntro": "The new price applies from {mois}. A month already billed keeps its price, and the teacher's share follows the price of the month.",
+        "pageOuverte": "The family has a payment page open at the current price. The months they are paying for now keep that price.",
         "enregistrer": "Save the price",
         "rienAChanger": "Nothing has changed: choose another price.",
         "prixRefuse": "This price was not accepted. Nothing has changed.",

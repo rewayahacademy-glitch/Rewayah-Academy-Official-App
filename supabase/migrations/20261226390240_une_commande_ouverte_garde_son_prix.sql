@@ -1,7 +1,7 @@
 -- PAIEMENT (25/12/2026) : une commande ouverte garde son prix.
 --   1. Cours individuel : une page de paiement ouverte compte comme un paiement recu pour les mois qu'elle porte. Le
 --      nouveau prix part du mois d'apres ; facture et paie du mois lisent le meme prix. La page expire sans paiement :
---      poser le prix de nouveau le fait partir du mois en cours.
+--      poser le prix de nouveau le fait partir du mois en cours. La direction lit ce mois, et pourquoi c'est lui.
 --   2. Un mois d'avance d'un autre paiement ne redevient paye que si l'argent libre couvre ses mois a venir en entier.
 --   3. refund.failed reserve la commande, puis le numero du remboursement, comme les autres avis de Stripe.
 -- Aucune donnee de personne ecrite. Mots d'effacement : aucun. Rejouable : oui. Avant ou apres les remboursements S2.
@@ -49,9 +49,36 @@ $$;
 -- ---------------------------------------------------------------------------
 -- 1. Le nouveau prix d'un cours individuel
 -- ---------------------------------------------------------------------------
+-- Une page de paiement ouverte : comme dans recharge_payer, tant que Stripe n'a pas dit « expiree » ou « refusee ».
+CREATE OR REPLACE FUNCTION private.rch_page_ouverte(c public.commandes_recharge) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT c.session_prestataire IS NOT NULL
+     AND (c.etat = 'awaiting_confirmation'
+          OR (c.etat = 'stale' AND NOT EXISTS (
+                SELECT 1 FROM public.paiement_webhooks w
+                 WHERE w.commande_id = c.id
+                   AND w.type IN ('checkout.session.expired', 'checkout.session.async_payment_failed')
+                   AND w.recu_le >= coalesce(c.session_ouverte_le, c.cree_le))))
+$f$;
+REVOKE ALL ON FUNCTION private.rch_page_ouverte(public.commandes_recharge) FROM public, anon, authenticated, service_role;
+
+-- Le mois qui suit le dernier mois qu'une page ouverte porte pour cette classe : le mois ou elle est nee pour ce qui
+-- est du, puis ses mois d'avance. NULL : aucune page ouverte.
+CREATE OR REPLACE FUNCTION private.ind_apres_page(p_classe uuid) RETURNS date
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT max(greatest(CASE WHEN a.dette_mineur > 0 THEN (x.ne + interval '1 month')::date END,
+                      (coalesce(a.mois_debut, x.ne) + pg_catalog.make_interval(months => a.nb_mois))::date))
+    FROM public.commandes_recharge c
+    CROSS JOIN LATERAL (SELECT pg_catalog.date_trunc('month', c.cree_le AT TIME ZONE private.bf1_fuseau_comptable())::date AS ne) x
+    JOIN public.commandes_recharge_allocations a ON a.commande_id = c.id
+    JOIN public.groupe_membres m ON m.student_id = a.profile_id AND m.groupe_id = p_classe AND m.left_at IS NULL
+   WHERE c.etat IN ('awaiting_confirmation', 'stale') AND private.rch_page_ouverte(c)
+$f$;
+REVOKE ALL ON FUNCTION private.ind_apres_page(uuid) FROM public, anon, authenticated, service_role;
+
 CREATE OR REPLACE FUNCTION private.ind_effet(p_classe uuid) RETURNS date
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  -- S1b : le mois qui suit le dernier mois facture ou paye d'avance des eleves de la classe ; sinon le mois en cours.
+  -- S1b : le mois qui suit le dernier mois facture, paye d'avance ou porte par une page ouverte ; sinon le mois en cours.
   SELECT greatest(pg_catalog.date_trunc('month', pg_catalog.now())::date,
     (SELECT max((f.mois + interval '1 month')::date) FROM public.factures_mensuelles f
        JOIN public.groupe_membres m ON m.student_id = f.profile_id AND m.groupe_id = p_classe
@@ -59,23 +86,15 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
     (SELECT max((e.mois_debut + pg_catalog.make_interval(months => e.nb_mois))::date) FROM public.engagements_prepaiement e
        JOIN public.groupe_membres m ON m.student_id = e.profile_id AND m.groupe_id = p_classe AND m.left_at IS NULL
       WHERE e.annule_le IS NULL),
-    -- Ou qui suit le dernier mois qu'une page de paiement ouverte porte : le mois ou elle est nee pour ce qui est du,
-    -- puis ses mois d'avance. Ouverte : comme dans recharge_payer, tant que Stripe n'a pas dit « expiree » ou « refusee ».
-    (SELECT max(greatest(CASE WHEN a.dette_mineur > 0 THEN (x.ne + interval '1 month')::date END,
-                         (coalesce(a.mois_debut, x.ne) + pg_catalog.make_interval(months => a.nb_mois))::date))
-       FROM public.commandes_recharge c
-       CROSS JOIN LATERAL (SELECT pg_catalog.date_trunc('month', c.cree_le AT TIME ZONE private.bf1_fuseau_comptable())::date AS ne) x
-       JOIN public.commandes_recharge_allocations a ON a.commande_id = c.id
-       JOIN public.groupe_membres m ON m.student_id = a.profile_id AND m.groupe_id = p_classe AND m.left_at IS NULL
-      WHERE c.session_prestataire IS NOT NULL
-        AND (c.etat = 'awaiting_confirmation'
-             OR (c.etat = 'stale' AND NOT EXISTS (
-                   SELECT 1 FROM public.paiement_webhooks w
-                    WHERE w.commande_id = c.id
-                      AND w.type IN ('checkout.session.expired', 'checkout.session.async_payment_failed')
-                      AND w.recu_le >= coalesce(c.session_ouverte_le, c.cree_le))))))
+    private.ind_apres_page(p_classe))
 $f$;
 REVOKE ALL ON FUNCTION private.ind_effet(uuid) FROM public, anon, authenticated, service_role;
+SELECT pg_temp.remplacer('public.cours_individuel(uuid,bigint)',
+$a$    'effet_le', private.ind_effet(p_classe),
+$a$,
+$b$    'effet_le', private.ind_effet(p_classe),
+    'page_ouverte', coalesce(private.ind_apres_page(p_classe) = private.ind_effet(p_classe), false),
+$b$);
 
 -- Ouvrir la page et poser le prix au meme instant : la classe se reserve (cours_individuel_fixer_prix la prend FOR UPDATE).
 -- Le prix d'abord : la page lit le nouveau prix et refuse. La page d'abord : le prix la voit et part du mois d'apres.
@@ -147,7 +166,7 @@ DO $postflight$
 DECLARE
   v_f text;
 BEGIN
-  FOREACH v_f IN ARRAY ARRAY['private.ind_effet(uuid)', 'private.rch_reserver_classes(uuid)',
+  FOREACH v_f IN ARRAY ARRAY['private.ind_effet(uuid)', 'private.ind_apres_page(uuid)', 'private.rch_page_ouverte(public.commandes_recharge)', 'private.rch_reserver_classes(uuid)',
                              'private.rch_cout_avance(uuid,bigint,integer,integer,integer)', 'private.rch_accorder_mois_rendus(uuid)'] LOOP
     IF pg_catalog.has_function_privilege('anon', v_f, 'EXECUTE')
        OR pg_catalog.has_function_privilege('authenticated', v_f, 'EXECUTE') THEN

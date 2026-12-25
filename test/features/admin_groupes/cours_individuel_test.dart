@@ -66,6 +66,15 @@ class _FauxCours implements PortCoursIndividuel {
     enseignantHeure: const Montant(820, 'USD'),
   );
 
+  /// Le mois que le serveur donne apres qu'une famille a ouvert sa page de
+  /// paiement, la page de la classe deja affichee.
+  void ouvrirPagePaiement(DateTime effet) => cours = CoursIndividuel(
+    prix: cours.prix,
+    effetLe: effet,
+    pageOuverte: true,
+    enseignantHeure: cours.enseignantHeure,
+  );
+
   final List<({Montant prix, List<Creneau> creneaux, List<int?> durees})>
   crees = <({Montant prix, List<Creneau> creneaux, List<int?> durees})>[];
 
@@ -302,12 +311,25 @@ void main() {
             'prix_suivant_mineur': 8900,
             'prix_suivant_le': '2027-01-01',
             'effet_le': '2027-01-01',
+            'page_ouverte': true,
             'enseignant_heure_mineur': 820,
           },
         ).lire(_id);
         expect(cours!.enseignantHeure, const Montant(820, 'USD'));
         expect(cours.suivant!.prix, const Montant(8900, 'USD'));
         expect(cours.suivant!.des, DateTime(2027));
+        expect(cours.effetLe, DateTime(2027));
+        expect(cours.pageOuverte, isTrue);
+
+        // Un serveur d'avant ne dit pas pourquoi : rien n'est affirme.
+        final CoursIndividuel? avant = await port(
+          (_) => <String, Object?>{
+            'devise': 'USD',
+            'prix_mineur': 7900,
+            'effet_le': '2027-01-01',
+          },
+        ).lire(_id);
+        expect(avant!.pageOuverte, isFalse);
 
         expect(await port((_) => null).lire(_id), isNull);
       },
@@ -456,8 +478,32 @@ void main() {
       await _presser(tester, find.byKey(SelecteurEntier.clePuce(99)));
       await _presser(tester, find.text(i.enregistrer));
       expect(find.text(i.enregistrer), findsNothing);
-      expect(find.text(i.prixSuivant(mois: 'janvier')), findsOneWidget);
+      expect(find.text(i.prixSuivant(mois: 'janvier 2027')), findsOneWidget);
       expect(find.textContaining('99'), findsWidgets);
+    });
+
+    testWidgets('le mois vient du serveur : une page de paiement ouverte apres '
+        'l\'affichage de la classe le repousse, et la feuille dit pourquoi', (
+      WidgetTester tester,
+    ) async {
+      final _FauxCours cours = _FauxCours();
+      await _ouvrirClasse(tester, cours);
+      // Aucune page ouverte : le mois, sans autre phrase.
+      await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+      expect(find.text(i.changerIntro(mois: 'janvier 2027')), findsOneWidget);
+      expect(find.text(i.pageOuverte), findsNothing);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.text(i.enregistrer), findsNothing);
+
+      // Trois mois d'avance sur une page ouverte : avril, du serveur seul.
+      cours.ouvrirPagePaiement(DateTime(2027, 4));
+      await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+      expect(find.text(i.changerIntro(mois: 'avril 2027')), findsOneWidget);
+      expect(find.text(i.pageOuverte), findsOneWidget);
+      await _presser(tester, find.byKey(SelecteurEntier.clePuce(99)));
+      await _presser(tester, find.text(i.enregistrer));
+      expect(find.text(i.prixSuivant(mois: 'avril 2027')), findsOneWidget);
     });
 
     testWidgets('« Régler la classe » ne propose pas la capacite d\'un cours '
@@ -575,6 +621,46 @@ void main() {
     );
     expect(_cle('regles-prix-individuel-adulte'), findsNothing);
     expect(_cle('regles-$cleIndividuelDuree'), findsNothing);
+  });
+
+  group('captures du prix repousse', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    for (final (String nom, Size taille, AppLocale langue)
+        in const <(String, Size, AppLocale)>[
+          ('390-fr', Size(390, 844), AppLocale.fr),
+          ('1280-fr', Size(1280, 800), AppLocale.fr),
+          ('1440-fr', Size(1440, 900), AppLocale.fr),
+          ('390-ar', Size(390, 844), AppLocale.ar),
+          ('390-en', Size(390, 844), AppLocale.en),
+        ]) {
+      testWidgets(nom, (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        final _FauxCours cours = _FauxCours()
+          ..ouvrirPagePaiement(DateTime(2027, 4));
+        await _ouvrirClasse(
+          tester,
+          cours,
+          taille: taille,
+          direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+        );
+        await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+        await capturerVue(tester, 'avant-$nom');
+        await _presser(tester, find.byKey(SelecteurEntier.clePuce(99)));
+        await _presser(
+          tester,
+          find.text(t.admin.groupes.individuel.enregistrer),
+        );
+        await tester.runAsync(
+          () => Scrollable.ensureVisible(
+            tester.element(find.byKey(PrixCoursIndividuel.cleChanger)),
+            alignment: 0.6,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'apres-$nom');
+      });
+    }
   });
 
   group('captures', skip: sautSansCapture, () {

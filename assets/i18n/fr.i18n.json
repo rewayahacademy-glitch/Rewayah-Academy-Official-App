@@ -6887,6 +6887,7 @@
         "parHeure": "{montant} par heure donnée",
         "changer": "Changer le prix",
         "changerIntro": "Le nouveau prix s'applique dès {mois}. Un mois déjà facturé garde son prix, et la part de l'enseignant suit le prix du mois.",
+        "pageOuverte": "La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu'elle est en train de payer.",
         "enregistrer": "Enregistrer le prix",
         "rienAChanger": "Rien n'a changé\u00a0: choisissez un autre prix.",
         "prixRefuse": "Ce prix n'a pas été accepté. Rien n'a changé.",

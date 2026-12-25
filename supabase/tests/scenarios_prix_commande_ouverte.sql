@@ -24,6 +24,14 @@ BEGIN
   -- Le mois ou le prix lu par la direction devient p.
   RETURN CASE WHEN (v->>'prix_mineur')::bigint = p THEN essai.mois() ELSE (v->>'prix_suivant_le')::date END;
 END $$;
+-- Ce que la direction lit avant de changer le prix : le mois, et s'il est repousse par une page ouverte.
+CREATE FUNCTION pg_temp.lu(n int) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  PERFORM essai.qui('a0000000-0000-4000-8000-000000000001','admin');
+  EXECUTE 'SET LOCAL ROLE authenticated'; v := public.cours_individuel(essai.classe(n)); EXECUTE 'RESET ROLE';
+  RETURN (v->>'effet_le')||' '||(v->>'page_ouverte');
+END $$;
 CREATE FUNCTION pg_temp.dans(k int) RETURNS date LANGUAGE sql AS $$ SELECT (essai.mois()+make_interval(months=>k))::date $$;
 CREATE FUNCTION pg_temp.prix(n int, k int) RETURNS bigint LANGUAGE sql AS $$ SELECT private.ind_prix(essai.classe(n), pg_temp.dans(k)) $$;
 CREATE FUNCTION pg_temp.du(n int) RETURNS bigint LANGUAGE sql AS $$ SELECT (private.rch_dette(essai.eleve(n))->>'totalMineur')::bigint $$;
@@ -43,7 +51,9 @@ CREATE FUNCTION pg_temp.avis(p_n int, p_type text) RETURNS text LANGUAGE sql AS 
 
 -- 1. La page est ouverte a 79 $, le prix passe a 99 $, les 79 $ arrivent
 SELECT essai.vrai(pg_temp.du(1)=7900, '1 : 79 $ dus, pas encore factures');
+SELECT essai.vrai(pg_temp.lu(1)=essai.mois()||' false', '1 : sans page, ce mois-ci : '||pg_temp.lu(1));
 SELECT pg_temp.ouvrir(1);
+SELECT essai.vrai(pg_temp.lu(1)=pg_temp.dans(1)||' true', '1 : page ouverte, le mois prochain et pourquoi : '||pg_temp.lu(1));
 SELECT essai.vrai(pg_temp.fixer(1,9900)=pg_temp.dans(1), '1 : la direction lit le mois prochain');
 SELECT essai.vrai(pg_temp.avis(1,'checkout.session.completed')='credite', '1 : paye');
 SELECT essai.vrai(pg_temp.f(1,0)='7900 financee' AND pg_temp.du(1)=0 AND essai.solde(1)=0, '1 : facture a 79 $, rien d''autre n''est du : '||coalesce(pg_temp.f(1,0),'-'));
@@ -59,7 +69,7 @@ SELECT essai.vrai(pg_temp.f(2,0)='7900 financee' AND pg_temp.du(2)=0 AND essai.s
 -- 1 ter. La page expire sans paiement : ce mois garde son prix ; pose de nouveau, le prix part de ce mois-ci
 SELECT pg_temp.ouvrir(3);
 SELECT essai.vrai(pg_temp.fixer(3,9900)=pg_temp.dans(1), '1c : page ouverte');
-SELECT essai.vrai(pg_temp.avis(3,'checkout.session.expired')='perime', '1c : expiree');
+SELECT essai.vrai(pg_temp.avis(3,'checkout.session.expired')='perime' AND pg_temp.lu(3)=essai.mois()||' false', '1c : expiree');
 SELECT essai.vrai(pg_temp.du(3)=7900, '1c : expiree, 79 $ dus');
 SELECT essai.vrai(pg_temp.fixer(3,9900)=essai.mois(), '1c : pose de nouveau, ce mois-ci');
 SELECT essai.vrai(pg_temp.du(3)=9900 AND pg_temp.prix(3,1)=9900, '1c : pose de nouveau, 99 $ des ce mois');

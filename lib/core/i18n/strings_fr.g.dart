@@ -47127,6 +47127,9 @@ class Traductions$admin$groupes$individuel$fr {
 	/// fr: 'Le nouveau prix s'applique dès {mois}. Un mois déjà facturé garde son prix, et la part de l'enseignant suit le prix du mois.'
 	String changerIntro({required Object mois}) => 'Le nouveau prix s\'applique dès ${mois}. Un mois déjà facturé garde son prix, et la part de l\'enseignant suit le prix du mois.';
 
+	/// fr: 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu'elle est en train de payer.'
+	String get pageOuverte => 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu\'elle est en train de payer.';
+
 	/// fr: 'Enregistrer le prix'
 	String get enregistrer => 'Enregistrer le prix';
 

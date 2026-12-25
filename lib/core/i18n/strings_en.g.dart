@@ -23191,6 +23191,7 @@ class _Traductions$admin$groupes$individuel$en extends Traductions$admin$groupes
 	@override String parHeure({required Object montant}) => '${montant} per hour taught';
 	@override String get changer => 'Change the price';
 	@override String changerIntro({required Object mois}) => 'The new price applies from ${mois}. A month already billed keeps its price, and the teacher\'s share follows the price of the month.';
+	@override String get pageOuverte => 'The family has a payment page open at the current price. The months they are paying for now keep that price.';
 	@override String get enregistrer => 'Save the price';
 	@override String get rienAChanger => 'Nothing has changed: choose another price.';
 	@override String get prixRefuse => 'This price was not accepted. Nothing has changed.';
