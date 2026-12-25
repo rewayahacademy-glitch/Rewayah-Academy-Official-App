@@ -3381,8 +3381,8 @@ class _Traductions$lecon$en extends Traductions$lecon$fr {
 	@override String reviseAujourdhuiDe({required Object prenom}) => '${prenom} revised today.';
 	@override String reviseLeDe({required Object prenom, required Object mois, required Object numero}) => '${prenom} revised on ${mois} ${numero}.';
 	@override String rattrapeLe({required Object mois, required Object numero}) => 'Class caught up on ${mois} ${numero}.';
-	@override String get pasNote => 'This was not saved. Check the connection, then try again.';
-	@override String get pasNoteTu => 'This was not saved. Check the connection, then try again.';
+	@override String get pasNote => 'This was not saved. Try again in a moment.';
+	@override String get pasNoteTu => 'This was not saved. Try again in a moment.';
 	@override String get illisible => 'The lesson could not be read. Tap to try again.';
 	@override String get illisibleTu => 'The lesson could not be read. Tap to try again.';
 }
@@ -3422,7 +3422,7 @@ class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
 	@override String get relire => 'Review everything';
 	@override String manqueReponse({required Object prenom}) => 'Choose an answer for ${prenom}.';
 	@override String get enPartie => 'Came late or left early: add a card if you listened to them.';
-	@override String ajouterCarte({required Object prenom}) => 'Add a card for ${prenom}';
+	@override String ajouterCarte({required Object dePrenom}) => 'Add a card for ${dePrenom}';
 	@override String get absentRecoit => 'Absent. The class lesson is waiting, to catch up on.';
 	@override String get enPartieRecoit => 'Present for part of the class. The class lesson is waiting, to catch up on.';
 	@override String get presenceInconnue => 'Attendance not known yet.';

@@ -41,7 +41,12 @@ class LigneRubrique {
     this.destructive = false,
     this.cle,
     this.enCours = false,
+    this.nomComposeEntier = false,
   });
+
+  /// Vrai : le libelle finit par le nom d'une classe (« Al-Fatiha »), qui ne
+  /// passe pas a la ligne apres son trait d'union.
+  final bool nomComposeEntier;
 
   /// Vrai : le geste de la ligne attend le serveur. L'anneau d'attente partage
   /// (`AttenteVivante`, celui d'`ActionPrincipale`) prend la place du chevron,
@@ -447,7 +452,7 @@ class _Ligne extends StatelessWidget {
               TexteSansCoupure(
                 ligne.libelle,
                 key: const ValueKey<String>('groupe-reglages-libelle'),
-                nomsComposesEntiers: true,
+                nomsComposesEntiers: ligne.nomComposeEntier,
                 // labelLarge : meme taille que bodyLarge dans les deux
                 // echelles, graisse 600 portee par le theme.
                 style:

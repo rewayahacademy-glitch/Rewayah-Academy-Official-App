@@ -3480,8 +3480,8 @@ class _Traductions$lecon$ar extends Traductions$lecon$fr {
 	@override String reviseAujourdhuiDe({required Object prenom}) => 'راجع ⁨${prenom}⁩ الدرس اليوم.';
 	@override String reviseLeDe({required Object prenom, required Object numero, required Object mois}) => 'راجع ⁨${prenom}⁩ الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
 	@override String rattrapeLe({required Object numero, required Object mois}) => 'استُدرك الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
-	@override String get pasNote => 'لم يُحفظ ذلك. تحقّقوا من الاتصال ثم أعيدوا المحاولة.';
-	@override String get pasNoteTu => 'لم يُحفظ ذلك. تحقّق من الاتصال ثم أعد المحاولة.';
+	@override String get pasNote => 'لم يُحفظ ذلك. أعيدوا المحاولة بعد لحظات.';
+	@override String get pasNoteTu => 'لم يُحفظ ذلك. أعد المحاولة بعد لحظات.';
 	@override String get illisible => 'تعذّرت قراءة الدرس. المسوا لإعادة المحاولة.';
 	@override String get illisibleTu => 'تعذّرت قراءة الدرس. المس لإعادة المحاولة.';
 }
@@ -3521,7 +3521,7 @@ class _Traductions$cahierEleve$ar extends Traductions$cahierEleve$fr {
 	@override String get relire => 'مراجعة الملخّص';
 	@override String manqueReponse({required Object prenom}) => 'اختر إجابة عن ⁨${prenom}⁩.';
 	@override String get enPartie => 'وصل متأخرًا أو غادر مبكرًا: أضف بطاقته إن استمعت إليه.';
-	@override String ajouterCarte({required Object prenom}) => 'إضافة بطاقة ⁨${prenom}⁩';
+	@override String ajouterCarte({required Object dePrenom}) => 'إضافة بطاقة ⁨${dePrenom}⁩';
 	@override String get absentRecoit => 'غائب. درس الفصل بانتظاره ليستدركه.';
 	@override String get enPartieRecoit => 'حضر جزءًا من الحصة. درس الفصل بانتظاره ليستدركه.';
 	@override String get presenceInconnue => 'الحضور غير معروف بعد.';

@@ -2210,6 +2210,7 @@ class _LignesATerminer extends ConsumerWidget {
           LigneRubrique(
             cle: ValueKey<String>('a-terminer-point-${point.seanceId}'),
             icone: AppIcons.suivi,
+            nomComposeEntier: true,
             libelle: t.pointSeance.aFaireLigne(
               classe: deDevant(_nomClasse(point.classe)),
             ),
@@ -2235,6 +2236,7 @@ class _LignesATerminer extends ConsumerWidget {
         for (final CahierEnRetard cahier in cahiers)
           LigneRubrique(
             icone: AppIcons.cahier,
+            nomComposeEntier: true,
             libelle: t.enseignant.journee.cahierLigne(
               classe: deDevant(_nomClasse(cahier.groupeLibelle)),
             ),

@@ -339,6 +339,11 @@ void main() {
       cahier('d', 'Al-Ikhlas', 22),
     ];
 
+    // Un nom compose garde ses deux moities ensemble : une marque invisible
+    // peut suivre son trait d'union.
+    Finder nomDeClasse(String nom) =>
+        find.textContaining(RegExp(nom.replaceAll('-', '-\u2060?')));
+
     List<Override> avecCahiers(List<CahierEnRetard> cahiers) => surcharges(
       enseignant: FauxServiceEnseignant()..retardsRendus = cahiers,
     );
@@ -370,7 +375,7 @@ void main() {
         'Al-Fatiha',
         'Al-Ikhlas',
       ]) {
-        expect(find.textContaining(classe), findsWidgets);
+        expect(nomDeClasse(classe), findsWidgets);
       }
     });
 
@@ -384,7 +389,7 @@ void main() {
       );
       expect(routeur.state.matchedLocation, Routes.enseignantATerminer);
       expect(find.byType(ListeATerminerPage), findsOneWidget);
-      expect(find.textContaining('Al-Ikhlas'), findsWidgets);
+      expect(nomDeClasse('Al-Ikhlas'), findsWidgets);
       // Laisse expirer les minuteries courtes de la coquille (premiere image
       // ouverte sur une adresse profonde) avant le demontage.
       await tester.pump(const Duration(seconds: 5));
@@ -463,7 +468,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(lectures, 2);
-      expect(find.textContaining('Al-Ikhlas'), findsWidgets);
+      expect(nomDeClasse('Al-Ikhlas'), findsWidgets);
       await tester.pump(const Duration(seconds: 5));
     });
   });

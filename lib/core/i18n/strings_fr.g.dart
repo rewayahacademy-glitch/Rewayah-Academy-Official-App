@@ -6572,11 +6572,11 @@ class Traductions$lecon$fr {
 	/// fr: 'Cours rattrapé le {numero} {mois}.'
 	String rattrapeLe({required Object numero, required Object mois}) => 'Cours rattrapé le ${numero} ${mois}.';
 
-	/// fr: 'Ce n'est pas enregistré. Vérifiez la connexion, puis réessayez.'
-	String get pasNote => 'Ce n\'est pas enregistré. Vérifiez la connexion, puis réessayez.';
+	/// fr: 'Ce n'est pas enregistré. Réessayez dans un instant.'
+	String get pasNote => 'Ce n\'est pas enregistré. Réessayez dans un instant.';
 
-	/// fr: 'Ce n'est pas enregistré. Vérifie la connexion, puis réessaie.'
-	String get pasNoteTu => 'Ce n\'est pas enregistré. Vérifie la connexion, puis réessaie.';
+	/// fr: 'Ce n'est pas enregistré. Réessaie dans un instant.'
+	String get pasNoteTu => 'Ce n\'est pas enregistré. Réessaie dans un instant.';
 
 	/// fr: 'La leçon n'a pas pu être lue. Touchez pour relire.'
 	String get illisible => 'La leçon n\'a pas pu être lue. Touchez pour relire.';
@@ -6675,8 +6675,8 @@ class Traductions$cahierEleve$fr {
 	/// fr: 'Arrivé tard ou parti tôt : ajoutez sa carte si vous l'avez écouté.'
 	String get enPartie => 'Arrivé tard ou parti tôt : ajoutez sa carte si vous l\'avez écouté.';
 
-	/// fr: 'Ajouter la carte de {prenom}'
-	String ajouterCarte({required Object prenom}) => 'Ajouter la carte de ${prenom}';
+	/// fr: 'Ajouter la carte {dePrenom}'
+	String ajouterCarte({required Object dePrenom}) => 'Ajouter la carte ${dePrenom}';
 
 	/// fr: 'Absent. La leçon de la classe l'attend, à rattraper.'
 	String get absentRecoit => 'Absent. La leçon de la classe l\'attend, à rattraper.';

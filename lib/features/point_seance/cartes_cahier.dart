@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/fraicheur/avis_ephemere.dart'
     show AvisEphemereControleur, avisEphemereProvider;
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/livre_classe.dart';
@@ -43,7 +44,6 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_tile.dart';
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/controle_segmente.dart';
-import '../../core/widgets/corps_et_bas_colle.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
@@ -55,6 +55,7 @@ import '../../core/widgets/zone_saisie.dart';
 import '../livres_classe/libelles_livre_classe.dart';
 import '../passage/cadre_passage.dart' show CadreDuPassage;
 import '../passage/mots_du_passage.dart';
+import 'corps_et_bas_colle.dart';
 import 'piece_passage.dart';
 import 'piste_cartes.dart';
 
@@ -791,7 +792,9 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 alignment: AlignmentDirectional.centerStart,
                 child: LienFleche(
                   key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
-                  libelle: t.cahierEleve.ajouterCarte(prenom: x.prenom),
+                  libelle: t.cahierEleve.ajouterCarte(
+                    dePrenom: deDevant(x.prenom),
+                  ),
                   alignerEnDebut: true,
                   onPress: () => _ajouterEleve(x),
                 ),
