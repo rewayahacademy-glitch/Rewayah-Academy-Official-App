@@ -56,6 +56,10 @@ const Map<String, (Size, EdgeInsets)> _ecrans = <String, (Size, EdgeInsets)>{
   'tablette-couchee': (Size(1180, 820), EdgeInsets.only(top: 24, bottom: 20)),
   'tablette-1024': (Size(1024, 768), EdgeInsets.only(top: 20)),
   'petite-tablette': (Size(600, 960), EdgeInsets.zero),
+  // Relu le 25/12/2026 : un pliant ouvert, une tablette basse, avec les bandes
+  // du systeme. « Revenir au livre » y entrait dans celle du bas.
+  'pliant': (Size(673, 841), EdgeInsets.only(top: 24, bottom: 48)),
+  'tablette-basse': (Size(600, 800), EdgeInsets.only(top: 24, bottom: 48)),
   'fenetre-basse': (Size(1280, 620), EdgeInsets.zero),
   'ordinateur-1280': (Size(1280, 800), EdgeInsets.zero),
   'ordinateur-1440': (Size(1440, 900), EdgeInsets.zero),
@@ -569,6 +573,52 @@ void main() {
     }
   });
 
+  // Relu le 25/12/2026 : « Ah… ah… atchoum ! » se lisait mal, des points
+  // passaient dessus pendant une seconde.
+  testWidgets('l\'eternuement : les points s\'envolent derriere la bulle', (
+    WidgetTester tester,
+  ) async {
+    bool bulleDevant() {
+      final List<Widget> dans = tester
+          .widget<Stack>(
+            find
+                .ancestor(
+                  of: find.byType(ScenePoints),
+                  matching: find.byType(Stack),
+                )
+                .first,
+          )
+          .children;
+      int rang(String cle) =>
+          dans.indexWhere((Widget w) => w.key == ValueKey<String>(cle));
+      return rang('jeu-points-parole') > rang('jeu-points-scene');
+    }
+
+    for (final String ecran in <String>['telephone', 'petite-tablette']) {
+      await _ouvrir(tester, ecran: ecran);
+      final MoteurPoints m = _moteur(tester);
+      await tester.tap(find.byKey(JeuPointsPage.vuKey));
+      int dessus = 0;
+      for (int t = 0; t < 3000; t += 20) {
+        await tester.pump(const Duration(milliseconds: 20));
+        if (_bulle(tester) != _t.atchoum) continue;
+        final Rect mots = tester
+            .getRect(find.byKey(BullePoints.cle))
+            .shift(-tester.getTopLeft(find.byType(ScenePoints)));
+        if (m.points.any(
+          (PointPoints p) => mots.overlaps(
+            Rect.fromCircle(center: p.place, radius: p.taille.valeur),
+          ),
+        )) {
+          dessus++;
+          expect(bulleDevant(), isTrue, reason: '$ecran, a $t ms');
+        }
+      }
+      expect(dessus, isPositive, reason: '$ecran : aucun n\'est passe la');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('une lettre qui dit non ne sort pas de l\'ecran', (
     WidgetTester tester,
   ) async {
@@ -1032,8 +1082,8 @@ void main() {
   });
 
   testWidgets(
-    'un point qui s\'envole passe devant la phrase ; celle qui attend '
-    'est devant tout',
+    'ce qu\'on lit est devant les points ; pendant qu\'on joue, celui '
+    'qu\'on porte est devant tout',
     (WidgetTester tester) async {
       List<Type> ordre() => tester
           .widgetList(
@@ -1047,12 +1097,21 @@ void main() {
       await tester.tap(find.byKey(JeuPointsPage.vuKey));
       await _passer(tester, 1400);
       expect(_bulle(tester), _t.atchoum);
-      expect(ordre(), <Type>[BullePoints, ScenePoints]);
+      expect(ordre(), <Type>[ScenePoints, BullePoints]);
       // Un toucher sur cette phrase la passe, comme partout ailleurs.
       await tester.tapAt(tester.getCenter(find.byKey(BullePoints.cle)));
       await tester.pump(const Duration(milliseconds: 40));
       expect(_bulle(tester), _t.enfant.envoles);
       expect(ordre(), <Type>[ScenePoints, BullePoints]);
+      // La meme partie, a lui de jouer : une reponse passe derriere sa main.
+      await tester.pumpWidget(const SizedBox());
+      await _ouvrir(tester);
+      await _jusquaSeul(tester);
+      await _remplir(tester, 0);
+      await _passer(tester, 200);
+      expect(_aToi(tester), isTrue);
+      expect(_bulle(tester), isNotNull);
+      expect(ordre(), <Type>[BullePoints, ScenePoints]);
     },
   );
 

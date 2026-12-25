@@ -28,11 +28,15 @@ const List<(double, double, double)> _ecrans = <(double, double, double)>[
   (844, 369, 21),
   (600, 936, 24),
   (600, 1024, 0),
+  (673, 769, 48),
   (712, 712, 0),
   (744, 1089, 20),
+  (768, 1004, 0),
+  (800, 1256, 0),
   (820, 1136, 20),
   (900, 700, 0),
   (960, 576, 24),
+  (1000, 980, 0),
   (1024, 744, 0),
   (1180, 776, 20),
   (1280, 620, 0),
@@ -216,13 +220,14 @@ void main() {
       await tester.runAsync(() => LocaleSettings.setLocale(langue));
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
       for (final (double l, double h, double bas) in _ecrans) {
-        final PlanPoints plan = PlanPoints(
-          Size(l, h),
-          formes: PartiePoints(lettresDeLaLecon('L1')).formes,
-          bas: bas,
-        );
         final Map<String, double> normale = <String, double>{};
         for (final double echelle in <double>[1, 1.3, 2]) {
+          final PlanPoints plan = PlanPoints(
+            Size(l, h),
+            formes: PartiePoints(lettresDeLaLecon('L1')).formes,
+            bas: bas,
+            texte: echelle,
+          );
           late TextDirection sens;
           final List<_Ecrite> ecrites = await ecrire(
             tester,
@@ -254,12 +259,19 @@ void main() {
             );
             if (plan.forme == FormePoints.large) {
               // Pres de lui ou en haut, deux lignes ; trois au plus dans une
-              // fenetre presque carree, ou agrandi. Une reponse laisse la
-              // consigne en place tant qu'elle se lit a cote.
+              // fenetre presque carree, ou agrandi ; quatre, les deux a la
+              // fois. Une reponse laisse la consigne en place tant qu'elle se
+              // lit a cote.
               if (e.quand != _Quand.phare && e.quand != _Quand.reponse) {
                 expect(
                   e.texte.lignes,
-                  lessThanOrEqualTo(echelle == 1 && l >= 960 ? 2 : 3),
+                  lessThanOrEqualTo(
+                    echelle == 1
+                        ? (l >= 960 ? 2 : 3)
+                        : h > l * 0.9
+                        ? 4
+                        : 3,
+                  ),
                   reason: quoi,
                 );
               }
@@ -272,11 +284,21 @@ void main() {
                 reason: quoi,
               );
             }
-            // Agrandi, il grandit vraiment : une petite tablette n'y gagnait
-            // rien.
+            // Agrandi, il grandit vraiment, sur une tablette et un ordinateur :
+            // la moitie des phrases n'y gagnait rien (relu le 25/12/2026).
             if (echelle == 1) normale[e.phrase] = taille;
-            if (echelle > 1 && l == 600) {
-              expect(taille, greaterThan(normale[e.phrase]!), reason: quoi);
+            if (echelle > 1 && !plan.surTelephone) {
+              final double avant = normale[e.phrase]!;
+              expect(
+                taille,
+                // Une reponse d'un mot est deja aussi large que sa colonne ;
+                // une fenetre basse, ou un tres grand ecran, ecrit deja gros
+                // d'un seul trait.
+                e.quand == _Quand.reponse || h < 700 || avant > 36
+                    ? greaterThan(avant - 1)
+                    : greaterThan(avant * 1.05),
+                reason: quoi,
+              );
             }
           }
         }

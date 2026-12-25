@@ -172,12 +172,19 @@ class PlanPoints {
   ///
   /// [bas] : la marge du bas, ou les personnages se tiennent aussi ; rien
   /// d'autre n'y va.
+  ///
+  /// [texte] : ce que la personne a demande de plus gros pour lire. Une tablette
+  /// donne alors plus de place a ce qu'on lit, jusqu'a 1,4 fois : sans cela, une
+  /// phrase longue n'y grandissait pas. Un telephone n'en a pas a donner : les
+  /// lettres passent d'abord.
   factory PlanPoints(
     Size taille, {
     required List<FormeLettre> formes,
     double bas = 0,
+    double texte = 1,
   }) {
     final EtenduePoints lettres = EtenduePoints(formes);
+    final double agrandi = texte.clamp(1, 1.4).toDouble();
     final double l = taille.width, h = taille.height;
     final FormePoints forme = l > h
         ? (h < AppGabarit.hauteurMinEpingle * 0.9
@@ -187,10 +194,10 @@ class PlanPoints {
         ? FormePoints.telephone
         : FormePoints.tabletteDebout;
     return switch (forme) {
-      FormePoints.telephone => _telephone(taille, bas, lettres),
+      FormePoints.telephone => _telephone(taille, bas, agrandi, lettres),
       FormePoints.telephoneCouche => _couche(taille, bas, lettres),
-      FormePoints.tabletteDebout => _debout(taille, bas, lettres),
-      FormePoints.large => _large(taille, bas, lettres),
+      FormePoints.tabletteDebout => _debout(taille, bas, agrandi, lettres),
+      FormePoints.large => _large(taille, bas, agrandi, lettres),
     };
   }
 
@@ -206,7 +213,12 @@ class PlanPoints {
   /// tablette se tient comme un telephone, avec des choses plus grandes.
   static const double _pleineTablette = 700;
 
-  static PlanPoints _telephone(Size t, double bas, EtenduePoints lettres) {
+  static PlanPoints _telephone(
+    Size t,
+    double bas,
+    double agrandi,
+    EtenduePoints lettres,
+  ) {
     final double l = t.width, h = t.height;
     final bool tablette = l >= AppGabarit.seuilTablette;
     final double arche = (h * 0.165)
@@ -230,7 +242,8 @@ class PlanPoints {
       arche - bas + large * _trait + 10,
       math.max(points.hauteur + 16, 120),
     );
-    final double lire = (h * 0.125).clamp(84, tablette ? 132 : 104).toDouble();
+    final double lire =
+        (h * 0.125).clamp(84, tablette ? 132 : 104) * (tablette ? agrandi : 1);
     final double sol = h - pied - lire;
     final double barre = tablette ? 72 : 56, marge = tablette ? 20 : 8;
     return _composer(
@@ -286,7 +299,12 @@ class PlanPoints {
     );
   }
 
-  static PlanPoints _debout(Size t, double bas, EtenduePoints lettres) {
+  static PlanPoints _debout(
+    Size t,
+    double bas,
+    double agrandi,
+    EtenduePoints lettres,
+  ) {
     final double l = t.width, h = t.height;
     const double barre = 80;
     final double arche = (h * 0.2).clamp(170, 290).toDouble();
@@ -304,7 +322,7 @@ class PlanPoints {
           ? 28
           : 34,
     );
-    final double lire = (h * 0.1).clamp(92, 136).toDouble();
+    final double lire = (h * 0.1).clamp(92, 136) * agrandi;
     final double pied = math.max(
       arche - bas + large * _trait + 16,
       lire + math.max(points.hauteur, 60) + 44,
@@ -338,9 +356,13 @@ class PlanPoints {
     );
   }
 
-  static PlanPoints _large(Size t, double bas, EtenduePoints lettres) {
+  static PlanPoints _large(
+    Size t,
+    double bas,
+    double agrandi,
+    EtenduePoints lettres,
+  ) {
     final double l = t.width, h = t.height;
-    final double barre = h < 700 ? 72 : 84;
     final double arche = math
         .min(h * 0.38, l * 0.22)
         .clamp(180, 420)
@@ -349,6 +371,10 @@ class PlanPoints {
     final double bord = math.max(24, large * _mains + 4);
     // La bulle, au-dessus de lui, ne depasse pas la colonne qu'il tient.
     final double colonne = 2 * bord + large;
+    // Presque carre, un ecran n'a pas la largeur d'une phrase agrandie : elle
+    // y prend deux lignes, et la barre leur hauteur.
+    final double barre =
+        (h < 700 ? 72 : 84) * (l - 2 * colonne < 660 ? agrandi : 1);
     final double sol = h - (h * 0.13).clamp(88, 132).toDouble();
     final double tete = h + bas - arche - large * _trait - 18;
     return _composer(

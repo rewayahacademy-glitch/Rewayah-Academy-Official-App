@@ -218,6 +218,9 @@ class _JeuEtat extends State<_Jeu> {
   HistoirePoints? _histoire;
   PlanPoints? _plan;
 
+  /// La taille de texte pour laquelle il est fait.
+  double _texte = 1;
+
   /// Combien de polices sont arrivees depuis l'ouverture : le nom d'une lettre
   /// se mesure, il se recompose avec sa vraie police.
   int _polices = 0;
@@ -241,15 +244,21 @@ class _JeuEtat extends State<_Jeu> {
   /// Le plan de cet ecran ; la premiere fois, la partie commence.
   PlanPoints _planDe(Size taille) {
     final double bas = widget.marges.bottom;
+    final double texte = TexteQuiTient.agrandiDe(context);
     final PlanPoints? avant = _plan;
-    if (avant != null && avant.taille == taille && avant.bas == bas) {
+    if (avant != null &&
+        avant.taille == taille &&
+        avant.bas == bas &&
+        _texte == texte) {
       return avant;
     }
+    _texte = texte;
     final List<String> lettres = lettresDeLaLecon(widget.lecon);
     final PlanPoints plan = _plan = PlanPoints(
       taille,
       formes: PartiePoints(lettres).formes,
       bas: bas,
+      texte: texte,
     );
     if (_moteur case final MoteurPoints m) {
       m.plan = plan;
@@ -326,16 +335,23 @@ class _JeuEtat extends State<_Jeu> {
     final bool consigne =
         h.consigne != null && (parole == null || parole.laisseLaConsigne);
     final bool sousLeCiel = telephoneCouche || plan.forme == FormePoints.large;
+    final bool motsDerriere = h.actif && !(r?.touche ?? false);
     final Widget? bulle = parole == null
         ? null
         : Positioned.fromRect(
+            key: const ValueKey<String>('jeu-points-parole'),
             rect: parole.boite,
-            child: BullePoints(
-              replique: r!,
-              place: parole,
-              paire: couleurs,
-              libelleSuite: t.commun.continuer,
-              onSuite: r.touche ? h.suite : null,
+            // Elle laisse passer le doigt, sauf quand elle attend : c'est alors
+            // un bouton.
+            child: IgnorePointer(
+              ignoring: !r!.touche,
+              child: BullePoints(
+                replique: r,
+                place: parole,
+                paire: couleurs,
+                libelleSuite: t.commun.continuer,
+                onSuite: r.touche ? h.suite : null,
+              ),
             ),
           );
     return <Widget>[
@@ -409,10 +425,11 @@ class _JeuEtat extends State<_Jeu> {
             corps: plan.corpsTexte,
           ),
         ),
-      // De meme pour une phrase qui passe seule : un point qui s'envole ne
-      // disparait pas dessous. Celle qui attend est un bouton : elle est devant.
-      if (r != null && !r.touche) ?bulle,
+      // De meme pour une phrase qui passe pendant qu'on joue : le point qu'on
+      // porte reste dans la main.
+      if (motsDerriere) ?bulle,
       Positioned.fill(
+        key: const ValueKey<String>('jeu-points-scene'),
         child: Semantics(
           container: true,
           label: phare ? null : _lues(moteur, mentions),
@@ -429,7 +446,9 @@ class _JeuEtat extends State<_Jeu> {
           ),
         ),
       ),
-      if (r != null && r.touche) ?bulle,
+      // Quand la scene joue toute seule, les mots passent devant : les points de
+      // l'eternuement s'envolent derriere la bulle.
+      if (!motsDerriere) ?bulle,
       if (h.actif) ..._touches(plan, h, moteur, textes),
       if (h.moment == MomentPoints.voir)
         _boutons(plan, <ActionPrincipale>[
@@ -506,8 +525,9 @@ class _JeuEtat extends State<_Jeu> {
   /// telephone ; ailleurs sur une ligne. Sur une tablette ou un ordinateur, on
   /// les lit de plus loin : ils grandissent.
   ///
-  /// Un bouton garde sa hauteur, plus que celle d'un doigt : c'est son texte
-  /// qui se resserre quand la place manque.
+  /// C'est leur texte qui se resserre quand la place manque, en largeur ou en
+  /// hauteur : un bouton grandit avec lui, et le second depassait au bas d'une
+  /// petite tablette. Aucun ne descend sous la hauteur d'un doigt.
   Widget _boutons(PlanPoints plan, List<ActionPrincipale> boutons) {
     final bool petit = plan.surTelephone;
     final MediaQueryData ecran = MediaQuery.of(context);
@@ -518,7 +538,7 @@ class _JeuEtat extends State<_Jeu> {
       Theme.of(context).textTheme.labelLarge ?? const TextStyle(),
       FontWeight.w700,
     );
-    double mots = 0;
+    double mots = 0, haut = 0;
     for (final ActionPrincipale b in boutons) {
       final TextPainter mot = TextPainter(
         text: TextSpan(text: b.libelle, style: style),
@@ -527,6 +547,7 @@ class _JeuEtat extends State<_Jeu> {
         maxLines: 1,
       )..layout();
       mots = colonne ? math.max(mots, mot.width) : mots + mot.width;
+      haut = math.max(haut, mot.height);
       mot.dispose();
     }
     final double place = colonne
@@ -534,12 +555,21 @@ class _JeuEtat extends State<_Jeu> {
         : plan.boutons.width -
               boutons.length * marges -
               (boutons.length - 1) * AppSpacing.md;
+    final int rangs = colonne ? boutons.length : 1;
+    final double etage =
+        (plan.boutons.height - (rangs - 1) * AppSpacing.sm) / rangs;
     return Positioned.fromRect(
       rect: plan.boutons,
       child: MediaQuery(
         data: ecran.copyWith(
           textScaler: TextScaler.linear(
-            math.min(petit ? texte : texte * _grand, place * 0.98 / mots),
+            <double>[
+              petit ? texte : texte * _grand,
+              place * 0.98 / mots,
+              // Une ligne agrandie s'arrondit au point, au-dessus et
+              // au-dessous de ses lettres : deux de plus.
+              (etage - 2 * AppSpacing.md - 2) / haut,
+            ].reduce(math.min),
           ),
         ),
         child: Center(
