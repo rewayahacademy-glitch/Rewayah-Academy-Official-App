@@ -136,13 +136,17 @@ class BarrePrecedentSuivant extends StatelessWidget {
               child: action == null
                   ? centre
                   // Cote a cote ; l'une sous l'autre quand le texte agrandi ne
-                  // laisse plus sa largeur a la position.
+                  // laisse plus sa largeur a la position. Elle tient alors sur
+                  // une ligne : la hauteur va a la page ouverte.
                   : Wrap(
                       alignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: AppSpacing.md,
                       runSpacing: AppSpacing.sm,
-                      children: <Widget>[centre, action!],
+                      children: <Widget>[
+                        FittedBox(fit: BoxFit.scaleDown, child: centre),
+                        action!,
+                      ],
                     ),
             ),
           )
