@@ -42,7 +42,8 @@ L'image envoyée avec un lien garde son adresse : WhatsApp et Facebook peuvent m
 
 ## Ce qui a été vérifié
 
-- Les 51 prises refaites sur l'application en ligne : huit écrans changent, les douze autres sont identiques, au point près. #1146 et #1147, fusionnées depuis, ne touchent aucun écran montré ici.
+- Les 51 prises refaites sur l'application en ligne : huit écrans changent, les douze autres gardent leur image, au point près. Dans le film des profils, le passage
+  d'un enfant à l'autre change d'un rien. #1146 et #1147, fusionnées depuis, ne touchent aucun écran montré ici.
 - Aucun texte coupé dans les films (`captures-application/bords.py`) ; chaque film commence sur son image fixe.
 - Dans un navigateur : tous les films du site jouent et s'arrêtent comme avant, au téléphone en français et sur un ordinateur en arabe ; neuf pages, cinq langues, cinq largeurs, rien ne déborde.
 - Deux essais neufs refusent une image ou un film dont l'adresse ne suit pas le contenu.
