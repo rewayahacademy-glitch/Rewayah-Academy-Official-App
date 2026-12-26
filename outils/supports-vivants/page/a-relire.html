@@ -125,7 +125,8 @@ h4{font:800 19px/1.25 var(--titre);margin:16px 0 4px;color:var(--violet)}.choisi
   const repondre = (l, v) => { poser(l, v); ecrire(l.dataset.id, { reponse: v, note: DIRE[v] ? champChoix(l, v).value.trim() : "", ...mots(l) }); };
   const ecrire = (id, valeur) => { if (!base) { dire("Pas enregistré : dites votre réponse au pilote.", true); return; } files[id] = (files[id] ?? Promise.resolve()).then(() => base.doc("relecture/" + id).set({ ...valeur, le: new Date().toISOString() })).then(() => dire("Enregistré"), () => dire("Pas enregistré. Touchez encore une fois.", true)); };
   const presser = (b, oui) => b.setAttribute("aria-pressed", String(oui));
-  $("#aller").addEventListener("click", () => { const l = lots.find((x) => reste(x).length); if (l) ouvrir(l); });
+  // « Commencer », « Continuer » : la première chose qui attend, dans l'ordre de la page ; un groupe s'ouvre, le jeu se montre.
+  const parties = $$(".lot,#jeu"); $("#aller").addEventListener("click", () => { const l = parties.find((x) => reste(x).length); if (!l) return; if (l.id === "jeu") montrer("jeu"); else ouvrir(l); });
   const garder = (id, champ, autre = {}) => { clearTimeout(notes[id]); notes[id] = setTimeout(() => ecrire(id, { ...autre, note: champ.value.trim() }), 900); };
   for (const b of $$(".signal")) b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true", t = champ(b); presser(b, oui); t.parentElement.hidden = !oui; if (oui) t.focus(); dirPlis(); compter(); ecrire(b.dataset.id, { corriger: oui, note: t.value.trim(), ...mots(b) }); });
   // Toucher la même réponse une seconde fois l'enlève : un doigt qui glisse ne décide rien.
