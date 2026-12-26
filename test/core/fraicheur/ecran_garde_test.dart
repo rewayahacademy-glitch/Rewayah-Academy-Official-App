@@ -264,18 +264,23 @@ void main() {
       expect(ligne(tester).quand.isAfter(lue), isFalse);
     });
 
-    for (final bool nommee in <bool>[true, false]) {
+    // Deux enfants sans aucune seance ont la meme lecture vide : seul le nom de
+    // la source les distingue.
+    for (final (bool nommee, bool vide) in <(bool, bool)>[
+      (true, false),
+      (false, false),
+      (true, true),
+    ]) {
       testWidgets('d un enfant a l autre, deux relectures ratees : jamais '
-          'l heure du premier (${nommee ? 'source nommee' : 'sans nom'})', (
-        WidgetTester tester,
-      ) async {
+          'l heure du premier (${nommee ? 'source nommee' : 'sans nom'}'
+          '${vide ? ', vide' : ''})', (WidgetTester tester) async {
         bool panne = false;
-        final lire = FutureProvider.family<Object, String>((
+        final lire = FutureProvider.family<Object?, String>((
           Ref _,
           String e,
         ) async {
           if (panne) throw TimeoutException('reseau');
-          return <String>[e];
+          return vide ? null : <String>[e];
         }, retry: (int _, Object _) => null);
         String eleve = 'a';
         late StateSetter choisir;
