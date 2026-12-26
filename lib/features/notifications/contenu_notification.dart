@@ -704,12 +704,30 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     final String s => int.tryParse(s),
     _ => null,
   };
+  // Aucun enseignant actif ne tient le creneau : « 1 candidat a recevoir », ou
+  // personne ('') ; `null` : le serveur ne le dit pas, ou un actif le tient.
+  final String? sansActif = switch ((entier('actifs'), entier('candidats'))) {
+    (0, final int c) when c > 20 => t.cy.dossier.plusDe20Candidats,
+    (0, final int c) when c > 0 => LibellesGroupe.insecable(
+      t.cy.dossier.candidatsARecevoir(n: c),
+    ),
+    (0, 0) => '',
+    _ => null,
+  };
   return switch (evenement) {
     'creneaux_nouvelles_demandes' => switch (entier('nb')) {
       final int nb when nb > 1 => k.nouvellesDemandes(nb: '$nb'),
+      _ when sansActif == '' => k.nouvelleDemandeSansPersonne,
+      _ when sansActif != null => k.nouvelleDemandeSansActif(
+        candidats: sansActif,
+      ),
       _ => k.nouvelleDemande,
     },
     'creneaux_classe_peut_ouvrir' => switch (entier('nb')) {
+      final int nb when nb > 0 && sansActif == '' =>
+        k.classePeutOuvrirSansPersonne(nb: '$nb'),
+      final int nb when nb > 0 && sansActif != null =>
+        k.classePeutOuvrirSansActif(nb: '$nb', candidats: sansActif),
       final int nb when nb > 0 => k.classePeutOuvrirNb(nb: '$nb'),
       _ => k.classePeutOuvrir,
     },
@@ -734,12 +752,16 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     )) {
       (final int a, final int n, final int p, final int b) =>
         LibellesGroupe.insecable(
-          k.resumeMatinEleves(
-            aTraiter: '$a',
-            nouvelles: '$n',
-            aPlacer: '$p',
-            bloques: '$b',
-          ),
+          <String>[
+            k.resumeMatinEleves(
+              aTraiter: '$a',
+              nouvelles: '$n',
+              aPlacer: '$p',
+              bloques: '$b',
+            ),
+            if (entier('creneaux_sans_actif') case final int s when s > 0)
+              k.resumeSansActif(n: s),
+          ].join(' '),
         ),
       (final int a, final int n, _, _) => k.resumeMatin(
         aTraiter: '$a',

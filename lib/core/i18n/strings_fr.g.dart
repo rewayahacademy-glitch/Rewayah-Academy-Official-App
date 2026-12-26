@@ -36079,8 +36079,8 @@ class Traductions$cy$dossier$fr {
 	/// fr: 'Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.'
 	String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.';
 
-	/// fr: 'Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.'
-	String phraseSeuil({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.';
+	/// fr: 'Assez de demandes ({nb} sur {seuil}), {ens}.'
+	String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'Assez de demandes (${nb} sur ${seuil}), ${ens}.';
 
 	/// fr: 'En attente d'autres demandes : {nb} sur {seuil}, {ens}.'
 	String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.';
@@ -36108,6 +36108,9 @@ class Traductions$cy$dossier$fr {
 
 	/// fr: 'Aucun enseignant n'est libre sur ce créneau.'
 	String get manqueEnseignant => 'Aucun enseignant n\'est libre sur ce créneau.';
+
+	/// fr: 'Aucun enseignant n'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.'
+	String get manqueEnseignantCreer => 'Aucun enseignant n\'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.';
 
 	/// fr: 'Rien ne manque : la classe peut ouvrir.'
 	String get rienNeManque => 'Rien ne manque : la classe peut ouvrir.';
@@ -36147,6 +36150,15 @@ class Traductions$cy$dossier$fr {
 		one: '${n} candidat conviendrait une fois admis : à recevoir en entretien.',
 		other: '${n} candidats conviendraient une fois admis : à recevoir en entretien.',
 	);
+
+	/// fr: 'aucun enseignant libre'
+	String get aucunEnseignantLibre => 'aucun enseignant libre';
+
+	/// fr: 'plus de 20 enseignants libres'
+	String get plusDe20Libres => 'plus de 20 enseignants libres';
+
+	/// fr: 'plus de 20 candidats à recevoir'
+	String get plusDe20Candidats => 'plus de 20 candidats à recevoir';
 
 	/// fr: '(one) {{n} enseignant libre} (other) {{n} enseignants libres}'
 	String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -36302,6 +36314,24 @@ class Traductions$cy$notifications$fr {
 
 	/// fr: 'Une nouvelle demande de créneau est à traiter.'
 	String get nouvelleDemande => 'Une nouvelle demande de créneau est à traiter.';
+
+	/// fr: 'Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure : {candidats}.'
+	String nouvelleDemandeSansActif({required Object candidats}) => 'Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure : ${candidats}.';
+
+	/// fr: 'Une nouvelle demande de créneau est à traiter. Aucun enseignant ni candidat à cette heure.'
+	String get nouvelleDemandeSansPersonne => 'Une nouvelle demande de créneau est à traiter. Aucun enseignant ni candidat à cette heure.';
+
+	/// fr: '{nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure : {candidats}. La classe peut quand même se créer sans enseignant.'
+	String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure : ${candidats}. La classe peut quand même se créer sans enseignant.';
+
+	/// fr: '{nb} demandes sur un même créneau, mais aucun enseignant ni candidat à cette heure. La classe peut quand même se créer sans enseignant.'
+	String classePeutOuvrirSansPersonne({required Object nb}) => '${nb} demandes sur un même créneau, mais aucun enseignant ni candidat à cette heure. La classe peut quand même se créer sans enseignant.';
+
+	/// fr: '(one) {{n} créneau sans enseignant actif.} (other) {{n} créneaux sans enseignant actif.}'
+	String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} créneau sans enseignant actif.',
+		other: '${n} créneaux sans enseignant actif.',
+	);
 
 	/// fr: 'Un créneau a assez de demandes : la classe peut ouvrir.'
 	String get classePeutOuvrir => 'Un créneau a assez de demandes : la classe peut ouvrir.';

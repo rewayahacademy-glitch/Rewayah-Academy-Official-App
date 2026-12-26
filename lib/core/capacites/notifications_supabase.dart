@@ -767,6 +767,10 @@ const Set<String> nombresNotification = <String>{
   'heures',
   'a_traiter',
   'nouvelles_24h',
+  // Un creneau que seuls des candidats tiennent (20261226398000).
+  'actifs',
+  'candidats',
+  'creneaux_sans_actif',
   'acceptees',
   'refusees',
   'nombre',
