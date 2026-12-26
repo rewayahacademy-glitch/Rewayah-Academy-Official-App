@@ -163,7 +163,10 @@ temps.
 
 `ListeParPages` (`lib/core/widgets/liste_par_pages.dart`) tient la page, l'attente, l'échec, le retour et la page vidée, une
 fois pour toutes les listes : les points 3 à 10 s'en servent. Une page déjà lue reste à l'écran quand sa relecture échoue, en
-ligne comme hors ligne ; seul un refus du serveur la remplace. Images : `docs/current/captures/E2E/listes-par-pages/`.
+ligne comme hors ligne, même quittée puis rouverte sans réseau (paiements, messages, annonces, « À terminer », séances à
+reprogrammer) ; seul un refus du serveur la remplace. Une panne de plus de trois minutes, ou un geste resté sans réponse
+(tirer la page, « Actualiser »), dit « Lu à 14:05 » en haut de l'écran, comme partout. Au retour du réseau, une seule demande.
+Images : `docs/current/captures/E2E/listes-par-pages/`.
 
 ## Point 3 : les observations de la famille
 
@@ -254,7 +257,8 @@ migration et la fonction d'envoi.
   date ; un fil lit ses messages quand on l'ouvre. Arrivé par une notification, on ne lit que ce fil. Le retour du téléphone
   et celui du navigateur ferment le fil, comme celui de l'écran ; ils quittaient la page.
 - **« Écrire à l'administration »**, depuis un contrôle, ouvre toujours la conversation de ce contrôle : dès qu'on avait déjà
-  visité Échanges, c'était la liste. Le retour du navigateur rend le contrôle.
+  visité Échanges, c'était la liste. Le retour du navigateur rend le contrôle ; « Avancer » rouvre la conversation, et le
+  contrôle reste ouvert dessous.
 - **La fin d'une visite** lisait tous les rapports pour en trouver un ; elle lit celui de sa séance.
 - **Les mêmes personnes, le même journal d'accès** : un contrôleur ne lit que les siens, connecté en deux étapes.
 - **Le temps**, avec 645 contrôles : 150 ms pour les rapports et 200 pour les fils, comme avant, parce que le droit se vérifie
@@ -305,6 +309,20 @@ geste. Demande du pilote, 25/12, au nom du contrat du 13/12 : la vérité d'un g
 
 **Reste** : « À terminer » de l'enseignant. Au retour du point de fin de séance, si la liste ne se relit pas, la séance y reste
 jusqu'à la lecture suivante ; l'ouvrir montre le point envoyé. Le point appartient à un autre lot.
+
+## Joué dans la version compilée, la même que celle en ligne (26/12)
+
+La relecture du pilote a trouvé un écran faux que les essais ordinaires ne voient pas : « Remettre en file » réussissait, et un
+voile gris couvrait la page (défaut du compilateur web, `../COMPILATEUR-WEB-2026-12-23.md`). Chaque geste de ce lot a donc été
+joué dans Chromium, sur l'application entière, avec un serveur d'essai qui répond oui, non, ou dont la réponse se perd :
+
+- **douze gestes, trois issues chacun**, la bonne phrase à chaque fois et rien dans la console : remettre un e-mail en file, en
+  écrire un, publier un avis, créer un lien, le fermer, supprimer un compte, le restaurer, planifier une évaluation, écrire son
+  résultat, l'annuler, marquer une anomalie traitée, fixer la nouvelle date d'une séance ;
+- **« Fixer cette date »** avait le même défaut : la date était fixée, la ligne ne le disait pas ;
+- **une réponse perdue relit la liste** aussi dans Évaluations et Qualité : la phrase invite à vérifier, la liste gardait l'état
+  d'avant ;
+- **le retour, puis « Avancer »**, ordinateur et téléphone ; **les paiements rouverts sans réseau**, au téléphone.
 
 ## Retouches sur ces pages, vues en relisant les images (26/12)
 
