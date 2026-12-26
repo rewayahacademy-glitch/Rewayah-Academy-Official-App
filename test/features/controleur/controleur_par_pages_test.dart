@@ -412,6 +412,20 @@ void main() {
     );
 
     testWidgets(
+      'le retour du telephone ferme le fil et garde les Echanges, a la page 2',
+      (WidgetTester tester) async {
+        await _echanges(tester);
+        await _toucher(tester, pageSuivante);
+        await _toucher(tester, _fil(25));
+        expect(find.text('Message 25'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('Message 25'), findsNothing);
+        expect(trancheMontree(tester), '21-40 sur 45');
+      },
+    );
+
+    testWidgets(
       'une arrivee sur un fil ne lit pas la liste ; en sortir la lit',
       (WidgetTester tester) async {
         final _Echanges port = await _echanges(

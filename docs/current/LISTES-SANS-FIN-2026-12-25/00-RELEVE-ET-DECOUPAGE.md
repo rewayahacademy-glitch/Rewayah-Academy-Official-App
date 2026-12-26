@@ -235,6 +235,8 @@ téléphone, en cartes de huit lignes ; il en faut trois (mesuré).
   entière est dans l'e-mail ouvert.
 - **La toucher l'ouvre** : destinataire, catégorie, langue, origine, dates, essais, dernière erreur, et « Remettre en file ».
   Rien de ce que disait la carte n'a disparu. Au retour, même par le bouton du téléphone, la page et la place sont gardées.
+- **« Remettre en file » dit son résultat en haut de l'écran**, comme partout. Revenir à la liste, ou ouvrir un autre e-mail,
+  avant la réponse : on y reste. Résultat inconnu : retour à la liste, relue, qui dit où en est l'e-mail.
 - **Un message automatique porte le nom de sa catégorie** (« Facturation »), au lieu de « Message automatique » vingt fois.
 
 **Reste** : la ligne montre l'adresse, pas le nom, et la catégorie, pas l'objet réel. Le nom est connu de la base, mais la lecture
@@ -247,7 +249,8 @@ migration et la fonction d'envoi.
   « État » cherchent dans tous les contrôles ; les classes du menu et le nombre de chaque état viennent du serveur.
 - **Ouvrir un contrôle, puis revenir** : la même page, à la même place, sans relire (`ListeSousDetail`, partagé avec les e-mails).
 - **Échanges** : la liste recevait tous les messages de tous les fils pour n'en montrer que la date du dernier. Elle reçoit la
-  date ; un fil lit ses messages quand on l'ouvre. Arrivé par une notification, on ne lit que ce fil.
+  date ; un fil lit ses messages quand on l'ouvre. Arrivé par une notification, on ne lit que ce fil. Le retour du téléphone
+  ferme le fil, comme celui de l'écran ; il quittait la page.
 - **La fin d'une visite** lisait tous les rapports pour en trouver un ; elle lit celui de sa séance.
 - **Les mêmes personnes, le même journal d'accès** : un contrôleur ne lit que les siens, connecté en deux étapes.
 - **Le temps**, avec 645 contrôles : 150 ms pour les rapports et 200 pour les fils, comme avant, parce que le droit se vérifie
@@ -287,8 +290,8 @@ geste. Demande du pilote, 25/12, au nom du contrat du 13/12 : la vérité d'un g
 - **Un geste refusé ou non confirmé ne change rien** : la ligne reste ce qu'elle était, et la phrase dit pourquoi.
 - **Sept listes** : Qualité, avis, suppressions d'un compte, évaluations (résultat, annulation), séances à reprogrammer,
   e-mails, Historique du contrôleur.
-- Écrit une fois, dans `ListeParPages` (`PageApresGestes`). Vingt-six fautes posées exprès, gestes et ligne des e-mails, toutes
-  refusées.
+- Écrit une fois, dans `ListeParPages` (`PageApresGestes`). Trente-quatre fautes posées exprès, gestes et ligne des e-mails,
+  toutes refusées.
 
 **Reste** : « À terminer » de l'enseignant. Au retour du point de fin de séance, si la liste ne se relit pas, la séance y reste
 jusqu'à la lecture suivante ; l'ouvrir montre le point envoyé. Le point appartient à un autre lot.

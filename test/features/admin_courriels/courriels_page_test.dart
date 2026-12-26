@@ -6,8 +6,10 @@
 // nouvel essai apres une reponse perdue rejoue la meme cle, une correction en
 // tire une autre ; chaque refus du serveur a sa phrase ; la file se lit vingt
 // e-mails a la fois avec le nombre de tous, une ligne par e-mail, et se filtre ;
-// une ligne s'ouvre, et se relance seulement si l'e-mail n'est pas parti ; les
-// adresses d'envoi se lisent ; 320 px, texte x2, francais et arabe, LTR et RTL.
+// une ligne s'ouvre, et se relance seulement si l'e-mail n'est pas parti ; la
+// reponse d'une relance n'ouvre ni ne ferme rien d'autre que son e-mail, et se
+// lit en haut de l'ecran ; les adresses d'envoi se lisent ; 320 px, texte x2,
+// francais et arabe, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -17,9 +19,12 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/champ_date.dart'
     show horlogeFormulairesProvider;
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
@@ -36,6 +41,7 @@ import 'package:rewayah_academy/features/salle_seance/information_controle.dart'
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
+import '../../support/harnais.dart' show attendreAvisEchec;
 import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 import '../../support/selecteur_section.dart';
@@ -102,8 +108,12 @@ Future<void> _monter(
     largeur: largeur,
     echelle: echelle,
     direction: direction,
+    avis: true,
   );
 }
+
+/// Le message en haut de l'ecran.
+Finder _enHaut(String message) => find.widgetWithText(AvisFlottant, message);
 
 Future<void> _taper(WidgetTester tester, Finder cible) async {
   await tester.ensureVisible(cible);
@@ -116,9 +126,13 @@ Future<void> _taper(WidgetTester tester, Finder cible) async {
 Future<void> _ouvrir(WidgetTester tester, String id) =>
     _taper(tester, find.byKey(CourrielsAdminPage.ligneKey(id)));
 
-/// Le retour de l'e-mail ouvert vers la liste.
-Future<void> _fermer(WidgetTester tester) =>
-    _taper(tester, find.byType(DisqueRetour));
+/// Le retour de l'e-mail ouvert vers la liste. Au telephone, un message en haut
+/// couvre le bouton de retour : il se ferme d'abord.
+Future<void> _fermer(WidgetTester tester) async {
+  final Finder croix = find.byKey(AvisFlottant.cleFermer);
+  if (croix.evaluate().isNotEmpty) await _taper(tester, croix);
+  await _taper(tester, find.byType(DisqueRetour));
+}
 
 Finder _dansLaLigne(String id, String texte) => find.descendant(
   of: find.byKey(CourrielsAdminPage.ligneKey(id)),
@@ -704,15 +718,15 @@ void main() {
         final int avant = p.lecturesFile;
         await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
         expect(p.relances, 1);
-        expect(find.text(a.file.retour.relance), findsOneWidget);
+        expect(_enHaut(a.file.retour.relance), findsOneWidget);
         expect(find.text(a.file.statut.enAttente), findsOneWidget);
         expect(p.lecturesFile, greaterThan(avant));
         expect(find.byKey(CourrielsAdminPage.reessayerKey), findsNothing);
-        // La phrase appartient a ce geste : elle ne suit pas l'e-mail d'apres.
-        await _fermer(tester);
-        expect(find.text(a.file.retour.relance), findsNothing);
-        await _ouvrir(tester, 'c1');
-        expect(find.text(a.file.retour.relance), findsNothing);
+        // Le message part seul ; l'e-mail, lui, dit toujours ou il en est.
+        await tester.pump(AppMouvement.avisMaintien);
+        await tester.pumpAndSettle();
+        expect(_enHaut(a.file.retour.relance), findsNothing);
+        expect(find.text(a.file.statut.enAttente), findsOneWidget);
       },
     );
 
@@ -742,40 +756,106 @@ void main() {
       await _ouvrir(tester, 'c2');
       p.erreurListe = Exception('panne');
       await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
-      expect(find.byKey(CourrielsAdminPage.reessayerKey), findsOneWidget);
-      await _fermer(tester);
+      expect(p.erreurListe, isNull, reason: 'la relecture a rate');
       expect(_dansLaLigne('c2', a.file.statut.echec), findsOneWidget);
     });
 
-    testWidgets('relance refusee : l e-mail n est plus a relancer', (
-      tester,
-    ) async {
-      final CourrielsDemonstration p = _port(courriels: file)
-        ..erreurRelance = const CourrielIntrouvable();
-      await _monter(tester, p);
-      await _section(tester, a.sections.file);
-      await _ouvrir(tester, 'c2');
-      await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
-      expect(find.text(a.file.retour.introuvable), findsOneWidget);
-    });
+    // Le serveur n'a pas dit ou en est l'e-mail ouvert : la file relue le dit.
+    for (final (String nom, Object erreur, String phrase)
+        in <(String, Object, String)>[
+          (
+            'n est plus a relancer',
+            const CourrielIntrouvable(),
+            a.file.retour.introuvable,
+          ),
+          ('non confirmee', Exception('panne'), a.file.retour.echec),
+        ]) {
+      testWidgets('relance $nom : retour a la file relue, avec la phrase', (
+        tester,
+      ) async {
+        final CourrielsDemonstration p = _port(courriels: file)
+          ..erreurRelance = erreur;
+        await _monter(tester, p);
+        await _section(tester, a.sections.file);
+        await _ouvrir(tester, 'c2');
+        final int avant = p.lecturesFile;
+        await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
+        attendreAvisEchec(tester, phrase);
+        expect(p.lecturesFile, greaterThan(avant));
+        expect(_dansLaLigne('c2', a.file.statut.echec), findsOneWidget);
+      });
+    }
 
-    testWidgets('relance non confirmee', (tester) async {
-      final CourrielsDemonstration p = _port(courriels: file)
-        ..erreurRelance = Exception('panne');
-      await _monter(tester, p);
-      await _section(tester, a.sections.file);
-      await _ouvrir(tester, 'c2');
-      await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
-      expect(find.text(a.file.retour.echec), findsOneWidget);
-    });
+    // Rien n'a change : l'e-mail reste ouvert, on peut recommencer.
+    for (final (String nom, bool horsLigne, String phrase)
+        in <(String, bool, String)>[
+          ('droits refuses', false, a.file.retour.refus),
+          ('hors ligne, rien ne part', true, a.file.retour.horsLigne),
+        ]) {
+      testWidgets('relance, $nom : l e-mail reste ouvert', (tester) async {
+        final CourrielsDemonstration p = _port(courriels: file)
+          ..erreurRelance = const PermissionInsuffisante('reessayer');
+        await _monter(tester, p, horsLigne: horsLigne);
+        await _section(tester, a.sections.file);
+        await _ouvrir(tester, 'c2');
+        await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
+        attendreAvisEchec(tester, phrase);
+        expect(p.relances, horsLigne ? 0 : 1);
+        expect(find.text(a.file.statut.echec), findsOneWidget);
+        expect(find.byKey(CourrielsAdminPage.reessayerKey), findsOneWidget);
+      });
+    }
 
-    testWidgets('relance hors ligne : rien ne part', (tester) async {
-      await _monter(tester, _port(courriels: file), horsLigne: true);
-      await _section(tester, a.sections.file);
-      await _ouvrir(tester, 'c2');
-      await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
-      expect(find.text(a.file.retour.horsLigne), findsOneWidget);
-    });
+    for (final bool confirmee in <bool>[true, false]) {
+      testWidgets(
+        'revenir a la file pendant la relance : elle y reste, et le resultat '
+        'se lit (${confirmee ? 'remis en file' : 'non confirme'})',
+        (tester) async {
+          final _RelanceEnAttente p = _RelanceEnAttente(courriels: file);
+          if (!confirmee) p.erreurRelance = Exception('panne');
+          await _monter(tester, p);
+          await _section(tester, a.sections.file);
+          await _ouvrir(tester, 'c2');
+          await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
+          await _fermer(tester);
+          p.reponse.complete();
+          await laisser(tester);
+          expect(
+            _dansLaLigne(
+              'c2',
+              confirmee ? a.file.statut.enAttente : a.file.statut.echec,
+            ),
+            findsOneWidget,
+          );
+          expect(
+            _enHaut(confirmee ? a.file.retour.relance : a.file.retour.echec),
+            findsOneWidget,
+          );
+        },
+      );
+    }
+
+    testWidgets(
+      'ouvrir un autre e-mail pendant la relance : il reste ouvert, et sa '
+      'relance n attend pas',
+      (tester) async {
+        final _RelanceEnAttente p = _RelanceEnAttente(courriels: file);
+        await _monter(tester, p);
+        await _section(tester, a.sections.file);
+        await _ouvrir(tester, 'c2');
+        await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
+        expect(_relance(tester).enCours, isTrue);
+        await _fermer(tester);
+        await _ouvrir(tester, 'c4');
+        expect(_relance(tester).enCours, isFalse);
+        p.reponse.complete();
+        await laisser(tester);
+        expect(find.text(a.file.statut.annule), findsOneWidget);
+        expect(find.byKey(CourrielsAdminPage.reessayerKey), findsOneWidget);
+        await _fermer(tester);
+        expect(_dansLaLigne('c2', a.file.statut.enAttente), findsOneWidget);
+      },
+    );
 
     testWidgets('Actualiser relit la file', (tester) async {
       final CourrielsDemonstration p = _port();
@@ -949,48 +1029,54 @@ void main() {
   });
 
   // Quitter la page pendant la relance ne leve rien (`ref` d'une page demontee
-  // levait une StateError, meme en release), et la file est quand meme relue a
-  // la reponse.
-  testWidgets('quitter la page pendant la relance : aucune erreur, la file '
-      'est relue', (WidgetTester tester) async {
-    final _RelanceEnAttente p = _RelanceEnAttente(
-      courriels: <CourrielSortant>[
-        _courriel(
-          id: 'c2',
-          statut: StatutCourriel.echec,
-          sujet: 'Rappel',
-          erreur: 'boite pleine',
-          tentatives: 5,
-        ),
-      ],
-      maintenant: () => _maintenant,
-    );
-    _compteur = 0;
-    await monterRecrutement(
-      tester,
-      chemin: '/admin/operations/courriels',
-      ecran: (_) => CourrielsAdminPage(genererCle: () => 'cle-${++_compteur}'),
-      autres: const <String>['/ailleurs'],
-      surcharges: <Override>[portCourrielsProvider.overrideWithValue(p)],
-    );
-    await _section(tester, t.courriels.admin.sections.file);
-    await _ouvrir(tester, 'c2');
-    await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
-    expect(p.relances, 0, reason: 'la relance attend sa reponse');
+  // levait une StateError, meme en release), la file est quand meme relue a la
+  // reponse, et le resultat se lit en haut de l'ecran ou l'on est.
+  for (final bool confirmee in <bool>[true, false]) {
+    testWidgets('quitter la page pendant la relance '
+        '(${confirmee ? 'remis en file' : 'non confirme'}) : aucune erreur, le '
+        'resultat se lit', (WidgetTester tester) async {
+      final _RelanceEnAttente p = _RelanceEnAttente(
+        courriels: <CourrielSortant>[
+          _courriel(id: 'c2', statut: StatutCourriel.echec, tentatives: 5),
+        ],
+        maintenant: () => _maintenant,
+      );
+      if (!confirmee) p.erreurRelance = Exception('panne');
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/operations/courriels',
+        ecran: (_) => const CourrielsAdminPage(),
+        autres: const <String>['/ailleurs'],
+        surcharges: <Override>[portCourrielsProvider.overrideWithValue(p)],
+        avis: true,
+      );
+      await _section(tester, a.sections.file);
+      await _ouvrir(tester, 'c2');
+      await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
+      expect(p.relances, 0, reason: 'la relance attend sa reponse');
 
-    GoRouter.of(tester.element(find.byType(CourrielsAdminPage)))
-        .go('/ailleurs');
-    await laisser(tester);
-    expect(find.byType(CourrielsAdminPage), findsNothing);
-    final int avant = p.lecturesFile;
+      GoRouter.of(tester.element(find.byType(CourrielsAdminPage)))
+          .go('/ailleurs');
+      await laisser(tester);
+      expect(find.byType(CourrielsAdminPage), findsNothing);
+      final int avant = p.lecturesFile;
 
-    p.reponse.complete();
-    await laisser(tester);
-    expect(tester.takeException(), isNull);
-    expect(p.relances, 1);
-    expect(p.lecturesFile, greaterThanOrEqualTo(avant));
-  });
+      p.reponse.complete();
+      await laisser(tester);
+      expect(tester.takeException(), isNull);
+      expect(p.relances, 1);
+      expect(p.lecturesFile, greaterThanOrEqualTo(avant));
+      expect(
+        _enHaut(confirmee ? a.file.retour.relance : a.file.retour.echec),
+        findsOneWidget,
+      );
+    });
+  }
 }
+
+/// Le bouton de relance de l'e-mail ouvert.
+ActionPrincipale _relance(WidgetTester tester) =>
+    tester.widget(find.byKey(CourrielsAdminPage.reessayerKey));
 
 /// Un port dont la relance attend [reponse].
 class _RelanceEnAttente extends CourrielsDemonstration {

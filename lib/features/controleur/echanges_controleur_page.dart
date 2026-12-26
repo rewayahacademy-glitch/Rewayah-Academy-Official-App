@@ -97,6 +97,7 @@ class _EchangesControleurPageState
     ref.watch(monHorlogeProvider);
     final String? mission = _mission;
     return ListeSousDetail(
+      onRetour: _fermer,
       liste: _vueListe(),
       detail: mission == null ? null : _vueFil(mission),
     );

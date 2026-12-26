@@ -3921,12 +3921,16 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     etats: <EtatGalerie>[
       EtatGalerie(
         'la liste seule',
-        (BuildContext _) =>
-            ListeSousDetail(liste: _listeParPages(_troisLignes), detail: null),
+        (BuildContext _) => ListeSousDetail(
+          onRetour: () {},
+          liste: _listeParPages(_troisLignes),
+          detail: null,
+        ),
       ),
       EtatGalerie(
         'une ligne ouverte par-dessus',
         (BuildContext _) => ListeSousDetail(
+          onRetour: () {},
           liste: _listeParPages(_troisLignes),
           detail: const _SousMaterial(
             child: LigneCleValeur(cle: 'Classe', valeur: 'An-Nour'),

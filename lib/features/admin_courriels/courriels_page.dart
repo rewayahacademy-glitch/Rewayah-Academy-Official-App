@@ -33,6 +33,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_courriels.dart';
 import '../../core/capacites/port_langues_communication.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart' show jourCourt;
 import '../../core/i18n/isolat_bidi.dart';
@@ -130,24 +131,6 @@ enum RetourEnvoi {
   horsLigne,
 }
 
-/// Ce que dit la ligne au-dessus de la file apres une relance.
-enum RetourRelance {
-  /// L'e-mail est remis en file.
-  relance,
-
-  /// L'e-mail n'est plus a relancer.
-  introuvable,
-
-  /// La relance n'est pas confirmee.
-  echec,
-
-  /// Le serveur refuse cette personne.
-  refus,
-
-  /// Pas de reseau : rien n'est parti.
-  horsLigne,
-}
-
 /// L'ecran « E-mails ».
 class CourrielsAdminPage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
@@ -182,9 +165,6 @@ class CourrielsAdminPage extends ConsumerStatefulWidget {
 
   /// « Voir les envois », apres une mise en file.
   static const Key voirKey = ValueKey<String>('courriel-voir');
-
-  /// La ligne qui dit ce qu'est devenue la derniere relance.
-  static const Key retourRelanceKey = ValueKey<String>('courriel-relance');
 
   /// « Actualiser » la file.
   static const Key actualiserKey = ValueKey<String>('courriels-actualiser');
@@ -230,8 +210,9 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   CourrielSortant? _ouvert;
   final PageApresGestes<PageCurseur<CourrielSortant>> _gestes =
       PageApresGestes<PageCurseur<CourrielSortant>>();
-  bool _relanceEnCours = false;
-  RetourRelance? _retourRelance;
+
+  /// Les e-mails dont la relance attend sa reponse.
+  final Set<String> _relances = <String>{};
 
   late String _cle = _nouvelleCle();
 
@@ -334,53 +315,53 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
 
   // --- Envois -------------------------------------------------------------
 
-  void _ouvrir(CourrielSortant? c) => setState(() {
-    _ouvert = c;
-    _retourRelance = null;
-  });
+  void _ouvrir(CourrielSortant? c) => setState(() => _ouvert = c);
 
   Future<void> _relancer(CourrielSortant c) async {
-    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
-    // quittee (`ref` leverait une StateError).
+    if (_relances.contains(c.id)) return;
+    // Pris avant l'attente : la file est relue, et le resultat se lit en haut
+    // de l'ecran, meme si la page a ete quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
     );
-    if (_relanceEnCours) return;
-    if (_horsLigne) {
-      setState(() => _retourRelance = RetourRelance.horsLigne);
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    bool horsLigne() => conteneur.read(horsLigneProvider).value ?? false;
+    final r = t.courriels.admin.file.retour;
+    if (horsLigne()) {
+      avis.echec(r.horsLigne);
       return;
     }
-    setState(() {
-      _relanceEnCours = true;
-      _retourRelance = null;
-    });
-    RetourRelance retour;
+    setState(() => _relances.add(c.id));
+    // L'e-mail tel que la reponse le laisse ; `null` : seule la file relue le
+    // sait.
+    CourrielSortant? apres = c.remisEnFile();
+    String? echec;
     try {
       await ref.read(portCourrielsProvider).reessayer(c.id);
-      retour = RetourRelance.relance;
     } on CourrielIntrouvable {
-      retour = RetourRelance.introuvable;
+      (apres, echec) = (null, r.introuvable);
     } on PermissionInsuffisante {
-      retour = RetourRelance.refus;
+      (apres, echec) = (c, r.refus);
     } on Object {
-      retour = _horsLigne ? RetourRelance.horsLigne : RetourRelance.echec;
+      (apres, echec) = horsLigne() ? (c, r.horsLigne) : (null, r.echec);
     }
     // Dans tous les cas la file est relue : une relance dont la reponse s'est
     // perdue doit y apparaitre.
     conteneur.invalidate(courrielsFileProvider);
+    echec == null ? avis.reussite(r.relance) : avis.echec(echec);
     if (!mounted) return;
     setState(() {
-      _relanceEnCours = false;
-      _retourRelance = retour;
-      if (retour == RetourRelance.relance) {
-        final CourrielSortant enFile = c.remisEnFile();
-        _ouvert = enFile;
+      _relances.remove(c.id);
+      if (echec == null) {
         _gestes.confirmer(
-          (PageCurseur<CourrielSortant> p) =>
-              p.changee((CourrielSortant x) => x.id == c.id ? enFile : x),
+          (PageCurseur<CourrielSortant> p) => p.changee(
+            (CourrielSortant x) => x.id == c.id ? c.remisEnFile() : x,
+          ),
         );
       }
+      // La liste, ou un autre e-mail, ouverts pendant l'attente le restent.
+      if (_ouvert?.id == c.id) _ouvert = apres;
     });
   }
 
@@ -463,15 +444,10 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
     // Suit le reseau pour que l'etat « sans donnees » se redessine.
     ref.watch(horsLigneProvider);
     final CourrielSortant? ouvert = _ouvert;
-    return PopScope(
-      canPop: ouvert == null,
-      onPopInvokedWithResult: (bool fait, Object? _) {
-        if (!fait) _ouvrir(null);
-      },
-      child: ListeSousDetail(
-        liste: _page(),
-        detail: ouvert == null ? null : _detail(ouvert),
-      ),
+    return ListeSousDetail(
+      onRetour: () => _ouvrir(null),
+      liste: _page(),
+      detail: ouvert == null ? null : _detail(ouvert),
     );
   }
 
@@ -676,17 +652,6 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
 
   // --- Section Envois -----------------------------------------------------
 
-  String _messageRelance(RetourRelance r) {
-    final f = t.courriels.admin.file.retour;
-    return switch (r) {
-      RetourRelance.relance => f.relance,
-      RetourRelance.introuvable => f.introuvable,
-      RetourRelance.echec => f.echec,
-      RetourRelance.refus => f.refus,
-      RetourRelance.horsLigne => f.horsLigne,
-    };
-  }
-
   Widget _sectionFile() {
     final f = t.courriels.admin.file;
     final bool etroit = AppGabarit.de(context) == Gabarit.mobile;
@@ -805,7 +770,6 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   /// parti.
   Widget _detail(CourrielSortant x) {
     final f = t.courriels.admin.file;
-    final RetourRelance? retour = _retourRelance;
     final DateTime? envoye = x.envoyeLe;
     final String erreur = x.derniereErreur?.trim() ?? '';
     final String langue =
@@ -827,12 +791,6 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (retour != null)
-                _ligneRetour(
-                  CourrielsAdminPage.retourRelanceKey,
-                  _messageRelance(retour),
-                  bon: retour == RetourRelance.relance,
-                ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: _pastille(x.statut),
@@ -895,7 +853,7 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
                     key: CourrielsAdminPage.reessayerKey,
                     libelle: f.reessayer,
                     pleineLargeur: false,
-                    enCours: _relanceEnCours,
+                    enCours: _relances.contains(x.id),
                     onPress: () => unawaited(_relancer(x)),
                   ),
                 ),

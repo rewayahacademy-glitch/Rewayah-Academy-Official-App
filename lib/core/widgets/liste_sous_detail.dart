@@ -7,13 +7,22 @@ import 'package:flutter/widgets.dart';
 /// se lit au retour.
 class ListeSousDetail extends StatefulWidget {
   /// Cree la page.
-  const ListeSousDetail({required this.liste, required this.detail, super.key});
+  const ListeSousDetail({
+    required this.liste,
+    required this.detail,
+    required this.onRetour,
+    super.key,
+  });
 
   /// La liste.
   final Widget liste;
 
   /// Le detail ouvert ; `null` : la liste seule.
   final Widget? detail;
+
+  /// Referme le detail. Le bouton de retour du telephone et celui du navigateur
+  /// passent par ici : ils ne quittent la page que depuis la liste.
+  final VoidCallback onRetour;
 
   @override
   State<ListeSousDetail> createState() => _ListeSousDetailEtat();
@@ -29,16 +38,22 @@ class _ListeSousDetailEtat extends State<ListeSousDetail> {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.passthrough,
-    children: <Widget>[
-      if (_listeVue)
-        Visibility(
-          visible: widget.detail == null,
-          maintainState: true,
-          child: widget.liste,
-        ),
-      ?widget.detail,
-    ],
+  Widget build(BuildContext context) => PopScope(
+    canPop: widget.detail == null,
+    onPopInvokedWithResult: (bool fait, Object? _) {
+      if (!fait) widget.onRetour();
+    },
+    child: Stack(
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        if (_listeVue)
+          Visibility(
+            visible: widget.detail == null,
+            maintainState: true,
+            child: widget.liste,
+          ),
+        ?widget.detail,
+      ],
+    ),
   );
 }

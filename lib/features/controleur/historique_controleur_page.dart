@@ -152,13 +152,12 @@ class _HistoriqueControleurPageState
   // Complement, c'est sa propre PopScope qui recule d'une etape en gardant la
   // saisie ; ici, seul le detail se ferme.
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: _ouvert == null,
-    onPopInvokedWithResult: (bool fait, Object? _) {
-      if (fait || _enComplement) return;
-      setState(() => _ouvert = null);
+  Widget build(BuildContext context) => ListeSousDetail(
+    onRetour: () {
+      if (!_enComplement) setState(() => _ouvert = null);
     },
-    child: ListeSousDetail(liste: _liste(), detail: _detail(context)),
+    liste: _liste(),
+    detail: _detail(context),
   );
 
   Widget? _detail(BuildContext context) {
