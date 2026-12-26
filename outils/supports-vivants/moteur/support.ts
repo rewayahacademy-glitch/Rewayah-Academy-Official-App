@@ -251,8 +251,10 @@ export abstract class Support {
   /** Le lecteur n'a pas encore enregistré ce son : on le dit une fois, simplement, et la leçon continue. `ferme` : sa voix est là, c'est le son de l'appareil qui s'est fermé. */
   protected avouer(hp?: HTMLElement, id?: string, ferme = !!id && lecteur.a(id)) {
     hp?.classList.add("tremble"); setTimeout(() => hp?.classList.remove("tremble"), 400); if (this.avoue) return; const perdue = !!id && lecteur.attendu(id); this.avoue = true; if (perdue || ferme) { if (!ferme) void lecteur.preparer(id); setTimeout(() => { this.avoue = false; }, ferme ? 3600 : 6000); }
-    const s = el("p", "aveu", ferme ? `Le son ne s'est pas ouvert. ${this.t("Touche", "Touchez")} encore.` : perdue ? `Ici, la voix du lecteur. Le son n'arrive pas : ${this.t("réessaie", "réessayez")} dans un instant.` : "Ici, la voix du lecteur. Elle n'est pas encore enregistrée."); this.mains.append(s); setTimeout(() => s.remove(), 3600);
+    this.aveu(ferme ? `Le son ne s'est pas ouvert. ${this.t("Touche", "Touchez")} encore.` : perdue ? `Ici, la voix du lecteur. Le son n'arrive pas : ${this.t("réessaie", "réessayez")} dans un instant.` : "Ici, la voix du lecteur. Elle n'est pas encore enregistrée.");
   }
+  /** Une phrase courte en bas de la scène, qui s'efface seule. */
+  protected aveu(t: string) { this.mains.querySelector(".aveu")?.remove(); const s = el("p", "aveu", t); this.mains.append(s); setTimeout(() => s.remove(), 3600); }
   /** Joue un son du lecteur au toucher ; dit la vérité s'il manque. Rend vrai s'il a été entendu. */
   protected entendre(id: string) { const s = lecteur.jouer(id); if (!s) this.avouer(undefined, id); return s > 0; }
   protected pioche = pioche;

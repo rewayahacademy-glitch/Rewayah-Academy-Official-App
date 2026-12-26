@@ -1,0 +1,15 @@
+
+/* La leçon des lettres. Le mot du Coran, seul avec sa référence. */
+.sens.seule{top:76%}.sens.seule small{font-size:clamp(14.5px,4vw,19px)}.consigne{text-wrap:balance}
+/* Un téléphone couché : le titre sur une ligne, au-dessus des lettres ; la phrase dessous. */
+@media (max-height:519px) and (min-aspect-ratio:13/10){
+  .depart{left:-40%;right:-40%;top:0}.depart h1{font-size:26px;white-space:nowrap}.depart p{top:58%;left:23%;right:23%;font-size:15px;line-height:1.25}
+  .consigne{padding-inline:12px}
+  /* La page de la Fatiha prend toute la largeur ; on lit ses mots et on les touche sans peine. */
+  .enquete{inset:0 0 56px;padding:4px 14px;border-radius:18px}.fatiha{font-size:clamp(20px,3.4vw,27px);line-height:1.68}
+  .compteurs{left:0;right:0}.compteurs .choix{min-height:48px;border-radius:14px}.compteurs .ar{font-size:30px}.compteurs .sous{font-size:22px}
+  /* Dix lettres contre Bilal : dix ronds, qui ne se touchent pas. */
+  .barre{padding:0 2px;height:14px}.barre i{width:9px;height:9px}.couloir{grid-template-columns:40px minmax(0,1fr);gap:6px}
+}
+/* Une tablette : la course et ses ronds se voient d'un peu plus loin. */
+@media (min-width:700px) and (min-height:900px){.couloir{grid-template-columns:78px minmax(0,1fr);font-size:20px}.barre{height:26px}.barre i,.jauge i{width:20px;height:20px}}

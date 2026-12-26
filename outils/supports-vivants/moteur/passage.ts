@@ -21,14 +21,25 @@ export const decoder = (brut: ArrayBuffer, c: BaseAudioContext | null) => new Pr
   const p = (c ?? muet!).decodeAudioData(brut, ok, non); if (p && (p as any).catch) (p as any).catch(non);
 });
 
+/** Les `n` premiers octets d'une réponse : on s'arrête là, le reste ne se charge pas. */
+const premiers = async (r: Response, n: number) => { const L = r.body?.getReader(); if (!L) return new Uint8Array(await r.arrayBuffer()).slice(0, n); const x = new Uint8Array(n); let k = 0; while (k < n) { const { done, value } = await L.read(); if (done || !value) break; const v = value.subarray(0, n - k); x.set(v, k); k += v.length; } void L.cancel().catch(() => {}); return x.slice(0, k); };
+/**
+ * Un navigateur ancien (un iPhone d'avant iOS 16) demande d'abord au site s'il peut ne prendre qu'un passage, et tous les sites ne répondent pas à cette
+ * question : il prend alors le fichier depuis le début, et s'arrête au dernier passage dont la page a besoin. Les autres s'y trouvent déjà.
+ */
+const debuts = new Map<string, Uint8Array>(), PEU = 2e6;
+
 /** Le son du passage, et l'instant de son début dans la lecture entière. */
 export const prendre = async ({ f, a, b }: Passage, contexte: BaseAudioContext | null): Promise<{ son: AudioBuffer; t0: number }> => {
   const parSeconde = f.d / 8, image = (f.n * parSeconde) / f.e, de = f.h + Math.max(0, Math.floor((a - MARGE) * parSeconde)), au = Math.min(f.o - 1, f.h + Math.ceil((b + MARGE) * parSeconde));
-  const stop = typeof AbortController === "function" ? new AbortController() : null, garde = setTimeout(() => stop?.abort(), DELAI);
+  const stop = typeof AbortController === "function" ? new AbortController() : null, demande = (plus: RequestInit = {}) => fetch(f.u, { ...plus, ...(stop ? { signal: stop.signal } : {}) }); let garde = setTimeout(() => stop?.abort(), DELAI);
   try {
-    const r = await fetch(f.u, { ...(f.tout ? {} : { headers: { Range: `bytes=${de}-${au}` } }), ...(stop ? { signal: stop.signal } : {}) }); if (!r.ok) throw new Error(String(r.status));
-    const total = r.headers.get("Content-Range")?.split("/")[1]; if (r.status === 206 && total && Number(total) !== f.o) throw new Error("la lecture a changé");
-    let x = new Uint8Array(await r.arrayBuffer()), debut = de; if (r.status !== 206) { if (x.length !== f.o) throw new Error("la lecture a changé"); x = x.slice(de, au + 1); }
+    let x = debuts.get(f.u), debut = de; if (x && x.length > au) x = x.slice(de, au + 1); else {
+      const r = f.tout ? await demande() : await demande({ headers: { Range: `bytes=${de}-${au}` } }).catch((e) => { if (stop?.signal.aborted) throw e; clearTimeout(garde); garde = setTimeout(() => stop?.abort(), 3 * DELAI); return demande(); }); if (!r.ok) throw new Error(String(r.status));
+      const total = r.headers.get("Content-Range")?.split("/")[1]; if (r.status === 206 && total && Number(total) !== f.o) throw new Error("la lecture a changé");
+      if (r.status === 206 || f.tout) { x = new Uint8Array(await r.arrayBuffer()); if (r.status !== 206) { if (x.length !== f.o) throw new Error("la lecture a changé"); x = x.slice(de, au + 1); } }
+      else { const long = r.headers.get("Content-Length"); if (long && Number(long) !== f.o) throw new Error("la lecture a changé"); const loin = Math.max(...[...passages.values()].filter((p) => p.f.u === f.u).map((p) => f.h + Math.ceil((p.b + MARGE) * parSeconde))); const T = await premiers(r, 1 + (loin < PEU ? Math.max(au, loin) : au)); debuts.set(f.u, T); x = T.slice(de, au + 1); }
+    }
     // Le début d'une image : son repère, et un autre juste une image plus loin.
     const la = (i: number) => x[i] === 0xff && (x[i + 1] & 0xe0) === 0xe0 && (x[i + 1] & 0x06) === 0x02, long = (i: number) => Math.floor(image) + ((x[i + 2] >> 1) & 1); let i = 0; while (i < x.length - 4 && !(la(i) && la(i + long(i)))) i++; if (i >= x.length - 4) throw new Error("aucun son dans ce passage");
     const rang = Math.round((debut + i - f.h) / image), combien = Math.floor((x.length - i) / image), son = await decoder(x.slice(i).buffer, contexte);

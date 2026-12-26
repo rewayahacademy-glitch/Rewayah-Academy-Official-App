@@ -13,6 +13,7 @@ import { LECON } from "lecon";
 import { el } from "../moteur/base";
 import { oublier } from "../moteur/memoire";
 import { poserSalle } from "../moteur/ouverte";
+import { passages, prendre } from "../moteur/passage";
 import { Entieres, relierEntieres } from "../moteur/recitation";
 import type { Ton } from "../moteur/scene";
 import { lecteur, ParolesEntieres, Voix } from "../moteur/sons";
@@ -21,13 +22,13 @@ import type { Replique, Troupe } from "../moteur/troupe";
 import { Bruits, journal, reveiller } from "../moteur/voix";
 
 /** `avant` : ce qu'il faut savoir avant de commencer ; `moments` : le chapitre du livre, tel qu'il l'écrit, et l'étape où la leçon s'ouvre. */
-declare const LECON_DONNEES: { id: string; titre: string; avant: string | null; moments: Record<string, number>; repliques: Record<Ton, Record<string, Replique>>; paroles: ParolesEntieres; sources: Voix["sources"]; bruits: Bruits; donnees: Donnees; /** La récitation des sourates de la leçon, chez qui la publie. */ recitation?: Entieres };
+declare const LECON_DONNEES: { id: string; titre: string; avant: string | null; moments: Record<string, number>; repliques: Record<Ton, Record<string, Replique>>; paroles: ParolesEntieres; sources: Voix["sources"]; bruits: Bruits; donnees: Donnees; /** La récitation des sourates de la leçon, ou d'un seul verset, chez qui la publie. */ recitation?: Entieres; verset?: ParolesEntieres };
 /** L'entrée (entree.js) est déjà là : la couleur du haut, le retour, et ce que la page dit à l'application. */
 declare const dire: (quoi: "arrivee" | "retour") => void;
 
 const q = new URLSearchParams(location.search), ton = (["enfant", "adolescent", "adulte"].find((t) => t === q.get("ton")) ?? "adulte") as Ton, D = LECON_DONNEES, etape = D.moments[q.get("moment") ?? ""] ?? 0;
-lecteur.relierEntieres(D.paroles, document.querySelector<HTMLMetaElement>('meta[name="paroles"]')!.content, D.sources); void lecteur.preparer();
-if (D.recitation) relierEntieres(D.recitation, document.querySelector<HTMLMetaElement>('meta[name="recitation"]')!.content);
+const ou = (nom: string) => document.querySelector<HTMLMetaElement>(`meta[name="${nom}"]`)!.content; lecteur.relierEntieres(D.paroles, ou("paroles"), D.sources); if (D.verset) lecteur.relierEntieres(D.verset, ou("recitation"), D.sources); void lecteur.preparer();
+if (D.recitation) relierEntieres(D.recitation, ou("recitation"));
 // Un iPhone n'ouvre le son qu'à la fin du toucher, un autre téléphone dès son début : on écoute les deux, avant le bouton.
 for (const x of ["pointerdown", "touchend", "click", "keydown"]) document.addEventListener(x, reveiller, { capture: true });
 oublier.add("paroles"); const S = poserSalle(D.donnees, D.bruits);
@@ -43,4 +44,4 @@ const ouvrir = () => S.ouvrir(D.id, LECON, ton, { repliques: D.repliques[ton], p
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) dire("retour"); });
 void Promise.race([document.fonts.load("40px Taha", "ب"), new Promise((r) => setTimeout(r, 6000))]).catch(() => {}).then(place).then(ouvrir).then(() => window.focus());
 /** Pour les essais (application/essai-lecon.js) : le robot des leçons s'en sert. */
-(window as any).__lecon = { get lecon() { return S.lecon; }, get troupe() { return S.troupe; }, lecteur, journal };
+(window as any).__lecon = { get lecon() { return S.lecon; }, get troupe() { return S.troupe; }, lecteur, journal, passages, prendre };

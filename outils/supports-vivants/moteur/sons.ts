@@ -26,10 +26,10 @@ export const lecteur = {
   sources: () => trouvees?.sources ?? {},
   /** Les vraies voix que la page apporte : on les range, puis on les charge. */
   relier(v: Voix) { trouvees = v; relierCoran(v.coran, (id) => banque.get(id) ?? null); if (v.paroles) for (const [id, [a, d, s]] of Object.entries(v.paroles.sons)) extraits.set(id, { u: v.paroles.fichier, a, d, s }); },
-  /** Les paroles lues ailleurs (l'application). `ou` : la seule adresse de leurs fichiers. */
+  /** Les paroles lues ailleurs (l'application). `ou` : la seule adresse de leurs fichiers. Une leçon peut prendre ses sons chez deux personnes : un appel pour chacune. */
   relierEntieres(P: ParolesEntieres, ou: string, sources: Voix["sources"]) {
     dehors = true; const mots: Record<string, [number, number][]> = {}; for (const [id, x] of Object.entries(P.paroles)) { extraits.set(id, { u: nommer(id, { f: { ...x.f, u: ou + x.u, tout: true }, a: x.a, b: x.b }), a: x.a, d: x.b - x.a, s: P.source, g: x.g, h: x.h }); mots[id] = x.mots; }
-    trouvees = { paroles: { fichier: "", poids: 0, sons: {}, mots }, coran: {}, sources };
+    trouvees = { paroles: { fichier: "", poids: 0, sons: {}, mots: { ...trouvees?.paroles?.mots, ...mots } }, coran: {}, sources };
   },
   /** Les paroles viennent d'un autre site : la leçon s'ouvre sans les attendre. */
   get dehors() { return dehors; },

@@ -1,6 +1,6 @@
 /**
  * Écrit dans l'application les pages vivantes qu'elle sert elle-même : un seul fichier par page, sans aucune voix dedans.
- * Usage : node application/construire.mjs <copie de l'application> [coran] [ablutions] [priere]      (npm ci d'abord ; sans nom : toutes)
+ * Usage : node application/construire.mjs <copie de l'application> [coran] [ablutions] [priere] [lettres]      (npm ci d'abord ; sans nom : toutes)
  * Écrit : <application>/web/supports/<page>.html
  */
 import { build, transform } from "esbuild";
@@ -8,12 +8,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { donnees, lignes, repliques } from "../page/donnees.mjs";
+import { LECONS as DOSSIERS, donnees, lignes, repliques } from "../page/donnees.mjs";
 const ici = dirname(fileURLToPath(import.meta.url)), racine = join(ici, ".."), [application, ...voulues] = process.argv.slice(2), lis = (f) => readFileSync(join(racine, f), "utf8");
 if (!application) { console.error("usage : node application/construire.mjs <copie de l'application> [pages]"); process.exit(2); }
 const veut = (n) => !voulues.length || voulues.includes(n);
 
-const { coran } = donnees({ pages: false }), voix = JSON.parse(lis("lecons/coran-entier.json"));
+const { coran, fatiha, mot, verset } = donnees({ pages: false }), voix = JSON.parse(lis("lecons/coran-entier.json"));
 /** Les styles de la page gardée par le directeur, pris tels quels : de ce titre jusqu'à cet autre. */
 const modele = lis("page/modele.html"), styles = (de, a) => { const i = modele.indexOf(de), j = modele.indexOf(a, i + 1); if (i < 0 || j < 0) throw new Error("style introuvable : " + de); return modele.slice(i, j).trimEnd(); };
 const compiler = async (entree, define, alias = {}) => (await build({ entryPoints: [join(ici, entree)], bundle: true, write: false, minify: !process.env.LISIBLE, target: ["es2019", "safari14"], format: "iife", jsx: "automatic", jsxImportSource: "preact", alias: { react: "preact/compat", "react/jsx-runtime": "preact/jsx-runtime", ...alias }, define, legalComments: "none", nodePaths: (process.env.NODE_PATH ?? "").split(":").filter(Boolean) })).outputFiles[0].text;
@@ -40,7 +40,7 @@ if (veut("coran")) {
  * `avant` : ce qui vient avant, la phrase du livre, mot pour mot ; `portee` : ce que la leçon ne fait pas, quand le livre en dit plus.
  * `moments` : chaque chapitre du livre, tel qu'il l'écrit, et l'étape de la leçon où « Jouer » l'ouvre (un essai de l'application relit les livres).
  * `ecrit` : ici, leurs phrases se lisent ; elles disent les gestes et le sens des paroles avec les mots du texte relu par le directeur (CONTENU-PRIERE-ET-ABLUTIONS.md).
- * `coran` : les sourates qu'on y récite.
+ * `coran` : les sourates qu'on y récite. `lettres` : une leçon de lettres ; ses sons sont ceux des lettres (voix/lettres_entieres.py) et du verset où l'on retrouve son mot.
  */
 const AK = "On dit «\u00a0Allâhu akbar\u00a0»";
 const LECONS = {
@@ -67,15 +67,33 @@ const LECONS = {
       pd06: `${AK}, sans lever les mains, et on se prosterne, sur sept appuis. Touchez-les.`, pd07: `${AK}, on s'assoit, on demande pardon, et l'on se prosterne une seconde fois.`, pd08: "Et pour finir, après le tachahhoud, le salut : à droite, puis à gauche.",
       pd11: "On apprend une parole à la fois. Les autres sont dans le livre.", pd12: "Et le livre s'ouvre quand on veut.", pd13: "C'est cela, Bilal.", pd16: "C'est exact. La suite est dans le livre : le tachahhoud, puis la dernière assise.",
     } },
+  lettres: { titre: "Une forme, trois lettres", portee: "Ici, ces trois lettres\u00a0; les autres sont dans le livre.", paroles: [], lettres: true, moments: {},
+    // Rien de religieux qui ne soit pas dans un texte relu : le sens du mot du Coran et la traduction du verset n'y sont pas, la leçon ne les dit plus. Et rien qui ne soit pas vrai ici : ni leçon d'avant, ni « la
+    // prochaine fois » ; un mot qu'aucune voix ne dit se lit ; un enseignant qui n'a rien reçu ne promet rien.
+    ecrit: {
+      e200: "Te voilà, capitaine\u00a0! Vite\u00a0: le phare est éteint.", e02: "Une de ces trois lettres fait b. Tu la retrouves\u00a0?", e07: "Qu'Allah te fasse miséricorde\u00a0! Mais… les points se sont envolés\u00a0!", e18: "Dis bien ce mot\u00a0: il commence par le son de cette lettre\u00a0!", e226: "Ah… ah… atchoum\u00a0! Louange à Allah.", e227: "Qu'Allah te fasse miséricorde\u00a0! Encore\u00a0? Bon. Cette fois, capitaine, sans aide\u00a0!",
+      e84: "Toutes les trois, dans un seul mot du Coran\u00a0!", e87: "Dans ton livre, il y a une lettre… qui a avalé son point\u00a0!", e89: "Avalé\u00a0! Cherche-la, tu verras bien.",
+      a58: "Les trois d'un coup\u00a0!", a59: "Dans un seul mot du Coran.", a60: "Dans ton livre, une lettre a avalé son point.",
+      d01: "Bienvenue. Une question, pour commencer\u00a0: laquelle se lit b\u00a0?", d56: "Voilà\u00a0: toutes les trois, dans un seul mot.", d58: "Dans votre livre, une lettre a avalé son point.", d225: "Celle-ci, revoyez-la avec votre enseignant.", d226: "Celles-ci, revoyez-les avec votre enseignant.",
+    } },
 };
 const P = JSON.parse(lis("lecons/paroles-entieres.json")), textes = Object.fromEntries([...lis("moteur/paroles.ts").matchAll(/^ {2}(\w+): \{ ar: "([^"]+)"/gm)].map(([, n, ar]) => [n, ar])), { bruits } = JSON.parse(lis("lecons/e1-l02/mesures.json")), illustres = JSON.parse(lis("../supports-classe/illustres.json"));
+/** Qui dit les sons de la leçon, et la seule adresse de leurs fichiers : on la change là, dans la page. */
+const DITES = {
+  paroles: ["les paroles en arabe sont dites par un vrai lecteur", `<!-- Les paroles en arabe, dites par Hamad ad-Durayhim (Hisn al-Muslim, archive.org/details/mp3-smart-muzakir, domaine public) : la seule adresse. Pour les
+     deplacer, changer cette ligne : les memes fichiers, au meme poids, servis avec Access-Control-Allow-Origin. -->`],
+  lettres: ["les lettres et le verset sont dits par de vraies voix", `<!-- Les lettres, dites par Rima Bitar, professeure d'arabe (The Arabic Alphabet, archive.org/details/TheArabicAlphabet2, CC0) : la seule adresse. Pour les
+     deplacer, changer cette ligne : le meme fichier, au meme poids, servi avec Access-Control-Allow-Origin et les demandes partielles (206). -->`],
+}, recitation = lis("application/coran.html").match(/<!-- La recitation[^]*?<meta name="recitation"[^>]*>/)[0], unVerset = (ou) => `<!-- Le verset, recite par le cheikh al-Minshawi (mp3quran.net) : la seule adresse. Pour la deplacer, changer cette ligne : le meme fichier (014.mp3), au
+     meme poids, servi comme celui des lettres. -->\n<meta name="recitation" content="${ou}">`;
 for (const [id, L] of Object.entries(LECONS)) if (veut(id)) {
   const paroles = {}; for (const n of L.paroles) { const x = P.paroles[`p-${n}`]; if (!x && L.aLire?.includes(n)) continue; if (!x || x.mots.length !== textes[n]?.split(" ").length) throw new Error(`${id} : la parole « ${n} » n'a pas sa voix, mot par mot`); paroles[`p-${n}`] = x; }
   // Les phrases de Bilal et de Khadija, sans ce qui ne sert qu'à fabriquer une voix.
-  const dites = Object.fromEntries(Object.keys(repliques(id).tons).map((ton) => [ton, Object.fromEntries(lignes(id, ton).map(({ de, scene, dit, son, ...l }) => [l.id, L.ecrit?.[l.id] ? { ...l, texte: L.ecrit[l.id] } : l]))])), sources = { [P.source]: JSON.parse(lis("lecons/lecteur.json")).sources[P.source] };
+  const dites = Object.fromEntries(Object.keys(repliques(DOSSIERS[id]).tons).map((ton) => [ton, Object.fromEntries(lignes(id, ton).map(({ de, scene, dit, son, ...l }) => [l.id, L.ecrit?.[l.id] ? { ...l, texte: L.ecrit[l.id] } : l]))])), sources = { [P.source]: JSON.parse(lis("lecons/lecteur.json")).sources[P.source] };
   for (const n of Object.keys(L.ecrit ?? {})) { const x = Object.values(dites).map((d) => d[n]).find(Boolean); if (!x || x.texte !== L.ecrit[n]) throw new Error(`${id} : la phrase « ${n} » n'existe pas`); }
   if (L.avant && !illustres.livres[id].pages.some((p) => p.note === L.avant || p.geste.includes(L.avant))) throw new Error(`${id} : « ${L.avant} » n'est plus la phrase du livre`);
-  const petits = { ...bruits, fichier: `data:audio/mp4;base64,${readFileSync(join(ici, "bruits.m4a")).toString("base64")}`, poids: 0 };
-  const C = L.coran && sourates(L.coran), donnees = { fatiha: C?.sourates[0].v ?? [], mot: "", verset: { fr: "", ref: "" }, mots: {}, coran: C?.sourates ?? [] };
-  await ecrire(id, "lecon.html", "__LECON", { id, titre: L.titre, avant: [L.avant, L.portee].filter(Boolean).join(" "), moments: L.moments, textes: Object.fromEntries(L.paroles.map((n) => [n, textes[n]])), repliques: dites, paroles: { source: P.source, paroles }, sources, bruits: petits, donnees, ...(C ? { recitation: C.voix } : {}) }, await compiler("lecon.ts", { LECON_DONNEES: "window.__LECON" }, { lecon: join(ici, `lecons/${id}.ts`) }), lis("application/lecon.css") + [styles("/* La leçon ouverte */", "/* Le Coran aux grands mots */"), styles("/* Dans la scène */", "/* Les pages pour la classe */"), ...(C ? [styles(...PAGE_CORAN)] : []), lis("application/lecon-ecrans.css")].join("\n"), { "/*PAROLES*/": P.ou, "<!--RECITATION-->": C ? lis("application/coran.html").match(/<!-- La recitation[^]*?<meta name="recitation"[^>]*>/)[0] : "" });
+  const petits = { ...bruits, fichier: `data:audio/mp4;base64,${readFileSync(join(ici, "bruits.m4a")).toString("base64")}`, poids: 0 }, V = L.lettres && JSON.parse(lis("lecons/lettres-entieres.json"));
+  const C = L.coran && sourates(L.coran), donnees = { fatiha: L.lettres ? fatiha : C?.sourates[0].v ?? [], mot: L.lettres ? mot : "", verset: { fr: "", ref: L.lettres ? verset.ref : "" }, mots: {}, coran: C?.sourates ?? [] }, sons = V ? V.lettres : { source: P.source, paroles };
+  const voisins = V ? Object.fromEntries([V.lettres, V.verset].map(({ source }) => [source, JSON.parse(lis("lecons/lecteur.json")).sources[source]])) : sources, [phrase, note] = DITES[V ? "lettres" : "paroles"], adresse = V ? V.lettres.ou : P.ou;
+  await ecrire(id, "lecon.html", "__LECON", { id, titre: L.titre, avant: [L.avant, L.portee].filter(Boolean).join(" "), moments: L.moments, textes: Object.fromEntries(L.paroles.map((n) => [n, textes[n]])), repliques: dites, paroles: { source: sons.source, paroles: sons.paroles }, sources: voisins, bruits: petits, donnees, ...(C ? { recitation: C.voix } : {}), ...(V ? { verset: { source: V.verset.source, paroles: V.verset.paroles } } : {}) }, await compiler("lecon.ts", { LECON_DONNEES: "window.__LECON" }, { lecon: join(ici, `lecons/${id}.ts`) }), lis("application/lecon.css") + [styles("/* La leçon ouverte */", "/* Le Coran aux grands mots */"), styles("/* Dans la scène */", "/* Les pages pour la classe */"), ...(C ? [styles(...PAGE_CORAN)] : []), lis("application/lecon-ecrans.css"), ...(L.lettres ? [lis("application/lettres.css")] : [])].join("\n"), { "/*DITES*/": phrase, "<!--PAROLES-->": `${note}\n<meta name="paroles" content="${adresse}">`, "<!--RECITATION-->": V ? unVerset(V.verset.ou) : C ? recitation : "" });
 }

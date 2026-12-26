@@ -13,12 +13,14 @@ import type { Geste } from "../../moteur/main";
 import { arabe, arabeRond, Corps, EM, Lettre, LETTRES, Nom, Point, Zone } from "../../moteur/scene";
 import { lecteur, SONS } from "../../moteur/sons";
 import { arche, But, Support } from "../../moteur/support";
-import { bruit, eau, son, souffle } from "../../moteur/voix";
+import { bruit, eau, son, sonPret, souffle, veiller } from "../../moteur/voix";
 import { Bouche } from "./bouche";
 import { AR, Carnet, Etat, etatVide, NOMS } from "./carnet";
 import { Image, IMAGES } from "./images";
 
 export const MOMENTS = ["On se souvient", "Les points", "La bouche", "On corrige", "On trie", "Les mots", "On écrit", "Dans le Coran", "C'est su"];
+/** Un téléphone couché (moteur/ouverte.ts) : peu de hauteur, beaucoup de largeur. */
+const couche = () => innerHeight < 520 && innerWidth > innerHeight * 1.3;
 type Compte = Record<Nom, number>; const zero = (): Compte => ({ ba: 0, ta: 0, tha: 0 });
 /** Une suite de lettres à reconnaître : combien de justes du premier coup, et les fautes de chacune. */
 type Manche = { justes: number; total: number; faux: Compte };
@@ -37,7 +39,9 @@ export class Lettres extends Support {
   protected recommence() { this.etat = etatVide(); this.corpsSu = true; }
   protected aRenforcer() { return NOMS.filter((n) => this.etat[n].includes(1)).map((n) => AR[n]); }
   protected precise() { return Object.fromEntries(NOMS.filter((n) => this.etat[n].includes(1)).map((n) => [AR[n], RESTE.filter((_, s) => this.etat[n][s] === 1).join(", ")])); }
-  protected preparer(i: number) { this.monde.soir(i === 4); this.monde.taillePoint = 1.7; this.attendu = null; }
+  protected preparer(i: number) { this.monde.soir(i === 4); this.monde.taillePoint = 1.7; this.attendu = null; this.muette = false; }
+  /** La première image de l'application : les trois lettres, au milieu. */
+  protected premiere() { const bas = couche(); NOMS.forEach((n, i) => { const l = new Lettre(this.monde, this.monde.theme.encre, { x: [820, 500, 180][i], y: 760, k: bas ? 0.9 : 1, o: 0 }, n); l.berce = this.enfant ? 1 : 0; setTimeout(() => l.vers({ y: bas ? 430 : 500, o: 1 }), 80 + i * 110); }); }
   protected fin() { NOMS.map((n, i) => { const l = new Lettre(this.monde, this.monde.theme.encre, { x: [820, 500, 180][i], y: 760, k: 0.9, o: 0 }, n); setTimeout(() => l.vers({ y: 330, o: 1 }), 80 + i * 110); }); }
   protected async scene(i: number) { this.ecouteurs(); return [this.souvenir, this.points, this.bouche, this.corriger, this.trier, this.mots, this.ecrire, this.coran, this.su][i].call(this); }
 
@@ -99,8 +103,9 @@ export class Lettres extends Support {
     }, () => { this.agit(); if (min) clearTimeout(min); }); if (min) clearTimeout(min); this.guide(null); l.bondit(); return fautes;
   }
 
-  /** Le vrai son de la lettre, dès qu'elle est faite ou touchée. Il part au doigt ; s'il manque encore, la leçon continue sans rien dire. */
-  private sonne(n: Nom, force = false) { const s = force ? (this.entendre(SONS[AR[n]]) ? 1 : 0) : lecteur.jouer(SONS[AR[n]]); const p = s ? this.e.pause(Math.min(1.1, s + 0.05)) : Promise.resolve(); p.catch(() => {}); return p; }
+  /** Le vrai son de la lettre, dès qu'elle est faite ou touchée. Il part au doigt ; s'il ne vient pas, on le dit une fois par étape, et la leçon continue. */
+  private sonne(n: Nom, force = false) { const id = SONS[AR[n]], s = lecteur.jouer(id); if (!s && (force || !this.muette)) { this.muette = true; this.avouer(undefined, id); } const p = s ? this.e.pause(Math.min(1.1, s + 0.05)) : Promise.resolve(); p.catch(() => {}); return p; }
+  private muette = false;
   /** Toucher une lettre entière la fait parler, à toutes les étapes. */
   private ecouteurs() { this.monde.prise(this.e, { bas: (q) => { const l = [...this.monde.tous].reverse().find((c): c is Lettre => c instanceof Lettre && !!c.nom && c.o.x > 0.6 && Math.abs(q.x - c.p.x) < 0.5 * EM * c.k.x && Math.abs(q.y - c.p.y) < 0.6 * EM * c.k.x); if (!l) return; if (lecteur.jouer(SONS[AR[l.nom!]])) l.bondit(0.4); } }); }
   /** Si l'élève ne fait rien, un petit signe sur la scène (la main, elle, montre le geste). */
@@ -288,14 +293,15 @@ export class Lettres extends Support {
   }
   /** À l'oreille : la vraie voix dit une lettre, l'élève touche celle qu'il a entendue. (Sans cette voix, ou le son coupé, on ne fait pas semblant.) */
   private async oreille(): Promise<Manche> {
-    const r: Manche = { justes: 0, total: 0, faux: zero() }; if (son.coupe || !NOMS.every((n) => lecteur.a(SONS[AR[n]]))) return r;
+    const r: Manche = { justes: 0, total: 0, faux: zero() }, la = () => NOMS.every((n) => lecteur.a(SONS[AR[n]])); if (son.coupe || !NOMS.every((n) => lecteur.attendu(SONS[AR[n]]))) return r;
+    if (!la()) { this.consigne("Le son arrive…"); await this.e.attend(Promise.all(NOMS.map((n) => lecteur.preparer(SONS[AR[n]])))); this.consigne(null); if (!la()) { this.muette = true; this.avouer(undefined, SONS["ب"]); return r; } }
     const m = this.monde, X = [820, 500, 180], nuit = svg("rect", { x: -6000, y: -6000, width: 13000, height: 13000, fill: "#170B38", class: "nuit" }, m.arriere), sombre = this.enfant ? 0.3 : 1; if (this.enfant) requestAnimationFrame(() => nuit.classList.add("tombe"));
     const B: Corps[] = this.enfant ? NOMS.map((n, i) => { const l = new Lettre(m, m.theme.encre, { x: X[i], y: 760, k: 1, o: 0 }, n); l.berce = 1; l.vers({ y: 640, o: sombre }, 9, 0.9); return l; }) : cartes(m, NOMS.map((n) => ({ ar: AR[n], dy: n === "ba" ? 0.02 : 0.14 })), X.map((x) => [x, 640] as [number, number]), 270, 420, 240);
     await this.recit(async () => { await this.dit("e250", "a250", "d250"); await this.dit("e251", "a251", null); }, false); const b = el("button", "ecoute"); b.type = "button"; b.setAttribute("aria-label", this.t("Écoute encore", "Écoutez encore")); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4Z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>'; this.mains.append(b); this.e.apres(() => b.remove());
-    let n: Nom = "ba"; const dire = () => { b.classList.remove("bat"); void b.offsetWidth; b.classList.add("bat"); return this.sonne(n); }; b.addEventListener("click", () => { this.agit(); void dire(); }); this.consigne("Écoute, puis touche la lettre.", "Écoutez, puis touchez la lettre.");
+    let n: Nom = "ba", entendu = false; const dire = async () => { b.classList.remove("bat"); void b.offsetWidth; b.classList.add("bat"); await this.e.attend(sonPret()); if (lecteur.jouer(SONS[AR[n]])) { entendu = true; await this.e.pause(0.7); } else this.avouer(undefined, SONS[AR[n]]); }; b.addEventListener("click", () => { this.agit(); void dire().catch(() => {}); }); this.consigne("Écoute, puis touche la lettre.", "Écoutez, puis touchez la lettre.");
     for (n of [...NOMS].sort(() => Math.random() - 0.5)) {
-      await this.e.pause(0.4); await dire(); const j = NOMS.indexOf(n); let rate = false; this.attendu = () => ["toucher", [B[j].p]];
-      for (;;) { const i = await this.touche((q) => X.findIndex((x) => Math.abs(q.x - x) < 158 && Math.abs(q.y - 640) < 230)); this.agit(); if (i === j) break; if (!rate) { rate = true; r.faux[n]++; } B[i].refuse(); bruit("appui-2"); await this.e.pause(0.5); await dire(); }
+      entendu = false; await this.e.pause(0.4); await dire(); const j = NOMS.indexOf(n); let rate = false; this.attendu = () => ["toucher", [B[j].p]];
+      for (;;) { const i = await this.touche((q) => X.findIndex((x) => Math.abs(q.x - x) < 158 && Math.abs(q.y - 640) < 230)); this.agit(); if (!entendu) { /* il n'a encore rien entendu : son toucher ouvre le son, et rien ne se compte */ await dire(); continue; } if (i === j) break; if (!rate) { rate = true; r.faux[n]++; } B[i].refuse(); bruit("appui-2"); await this.e.pause(0.5); await dire(); }
       this.attendu = null; r.total++; if (!rate) r.justes++; B[j].vers({ o: 1 }); B[j].bondit(1.2); m.eclat({ x: X[j], y: 520 }, 10); bruit("pose-1", 1.4); await this.e.pause(0.12); await this.sonne(n); await this.e.pause(0.35); if (this.enfant) B[j].vers({ o: sombre });
     }
     this.consigne(null); b.remove(); nuit.classList.remove("tombe"); B.forEach((x) => x.vers({ o: 1 })); if (r.justes === r.total) await this.dit("e252", "a252", "d252"); B.forEach((x, i) => (this.enfant ? x.vers({ x: X[i] + 1300 }, 3, 1) : x.vers({ y: 1200, o: 0 }, 9, 1))); await this.e.pause(0.4); nuit.remove(); return r;
@@ -323,6 +329,8 @@ export class Lettres extends Support {
   }
 
   // ═════════ 6. Les mots : chaque lettre porte une image ═════════
+  /** Dit le mot d'une image. Sa voix n'est pas encore enregistrée ? On le dit, simplement, et la leçon continue. */
+  private motDit(id: string, dire = true) { if (lecteur.attendu(`m-${id}`)) { if (dire) this.entendre(`m-${id}`); } else this.aveu(this.t("Ces mots n'ont pas encore leur voix. Ton enseignant peut te les lire.", "Ces mots n'ont pas encore leur voix. Votre enseignant peut vous les lire.")); }
   /** Une carte : l'image, et son mot arabe dessous (`mot`). */
   private image(c: Image, x: number, y: number, k: number, mot: boolean) { const m = this.monde; return new Corps(m, `<g class="im"><path d="${arche(300, mot ? 470 : 330)}" fill="${m.theme.carte}" ${this.vous ? `stroke="${m.theme.filet}" stroke-width="5"` : ""}/><path d="${arche(272, 292)}" transform="translate(0 ${mot ? -66 : -6})" fill="${this.vous ? "#C9AEFF" : "#8652E6"}"/><g transform="translate(0 ${mot ? -44 : 14}) scale(1.06)">${c.svg}</g>${mot ? arabeRond(c.ar, 118, 0, 178, m.theme.surCarte) : ""}</g>`, { x, y, k, o: 0 }, m.devant); }
   /**
@@ -349,7 +357,7 @@ export class Lettres extends Support {
         const lache = m.prise(this.e, {
           bas: (q) => { d = q; bouge = false; if (Math.abs(q.x - g.p.x) < 160 && Math.abs(q.y - g.p.y) < 220) { tenu = true; g.x.w = g.y.w = 30; bruit("appui-1"); return true; } const i = sur(q); if (i >= 0) { essaie(i); return true; } },
           bouge: (q) => { if (!tenu) return; if (Math.hypot(q.x - d.x, q.y - d.y) > 14) bouge = true; if (!bouge) return; const i = sur(q); viser(i); if (i >= 0) g.vers({ x: X[i], y: Y - 242, k: 0.4 }, 24, 0.85); else g.vers({ x: q.x, y: Math.min(q.y - 70, 330), k: 0.5 }, 30, 0.9); },
-          haut: (q) => { if (!tenu) return; tenu = false; if (!bouge) { this.entendre(`m-${c.id}`); return; } const i = sur(q); if (i >= 0) essaie(i); else { viser(-1); rend(); } },
+          haut: (q) => { if (!tenu) return; tenu = false; if (!bouge) { this.motDit(c.id); return; } const i = sur(q); if (i >= 0) essaie(i); else { viser(-1); rend(); } },
         });
       }));
     };
@@ -367,7 +375,7 @@ export class Lettres extends Support {
       P.forEach((g) => g.retirer(0.3)); P = []; const g = this.image(IMAGES[0], 500, 262, 0.7, true); g.vers({ o: 1, k: 0.92 }); await this.pause(0.2); svg("ellipse", { cx: 0.452 * 118, cy: 172, rx: 34, ry: 56, fill: "none", stroke: "#8652E6", "stroke-width": 8, class: "apparait" }, g.g.querySelector(".im")!);
       await this.dit("e136", "a131", "d131", { surMot: { lettres: () => this.aparte("x01") } }); await this.dit("e137", "a132", null); await this.dit("e138", "a133", null); await this.dit(null, "a134", null); g.retirer(0.4); await this.pause(0.3);
     });
-    P.forEach((g) => g.retirer(0.3)); this.lance("e139", null, "d132"); this.consigne("Mets l'image sur la lettre qui commence son mot.", "Associez chaque mot à sa première lettre."); const S = [...IMAGES].sort(() => Math.random() - 0.5), F = zero(), fois = zero(); let sans = 0;
+    P.forEach((g) => g.retirer(0.3)); this.lance("e139", null, "d132"); this.consigne("Mets l'image sur la lettre qui commence son mot.", "Associez chaque mot à sa première lettre."); const S = [...IMAGES].sort(() => Math.random() - 0.5), F = zero(), fois = zero(); let sans = 0; this.motDit(S[0].id, false);
     for (const [k, c] of S.entries()) {
       const faux = await Q.poser(c, k ? 6 : 1.2); if (!faux) sans++; F[c.n] = fois[c.n]++ ? faux : faux ? 1 : 0; if (this.enfant && !faux) this.reagit("e140", null, null, { seg: c.seg }); await this.e.pause(0.5); if (this.enfant && c.id === "tamr" && !faux && !this.court) await this.dit("e141", null, null);
     }
@@ -412,26 +420,31 @@ export class Lettres extends Support {
     if (!this.enfant) await this.fatiha(); await this.reprise(); const m = this.monde; if (this.enfant) this.lance("e215", null, null); const mot = new MotCoran(m, this.D.mot, 520, 500, 540); if (this.enfant) await this.e.pause(1.6); const vus = new Set<string>(), F = zero();
     const cherche = async (but: Nom | null) => { const fin = this.veille(() => mot.bondit(0.2), 9); this.attendu = () => ["toucher", MOT.cibles.filter((c) => c.n !== "ya" && !vus.has(c.n) && (!but || c.n === but)).slice(0, 1).map((c) => ({ x: mot.x.x + ((c.x[0] + c.x[1]) / 2) * mot.em, y: mot.y.x - 30 }))]; await chercher(m, this.e, mot, (c: Cible) => { this.agit(); if (vus.has(c.n)) return false; if (c.n === "ya") { this.reagit("e85", null, null); if (!this.enfant) mot.refuse(); return false; } if (but && c.n !== but) { mot.refuse(); F[but]++; this.reagit("e25", null, null); return false; } vus.add(c.n); mot.allume(c.n); bruit("bulle-1", 1.3); void this.sonne(c.n as Nom); return true; }); this.attendu = null; fin(); };
     if (this.enfant) { this.lance("e81", null, null); this.consigne("Trouve la lettre aux trois points."); await cherche("tha"); this.lance("e82", null, null); this.consigne("Trouve celle qui a un point dessous."); await cherche("ba"); this.lance("e83", null, null); this.consigne("Trouve celle qui a deux points dessus."); await cherche("ta"); } else { this.lance(null, "a57", "d54"); this.consigne("Trouve les trois lettres dans ce mot.", "Retrouvez les trois lettres dans ce mot."); if (this.vous) { await this.e.pause(3); this.lance(null, null, "d55"); } for (let i = 0; i < 3; i++) await cherche(null); if (this.ton === "adolescent") await this.dit(null, "a58", null); }
-    this.consigne(null); NOMS.forEach((n) => this.noter(5, n, !F[n])); mot.vers({ y: 372, k: 0.7 }); const s = el("div", "sens"); s.append(el("b", "", "Rendre solide, affermir"), el("span", "", `« ${this.D.verset.fr} »`), el("small", "", this.D.verset.ref)); this.mains.append(s); this.e.apres(() => s.remove()); await this.dit("e84", "a59", "d56"); await this.recite(mot);
-    await this.continuer(); s.remove(); mot.retirer(); await this.e.pause(0.2); this.valider(5); if (this.demande && !this.demande.etapes.includes(8)) await this.etage(5);
+    this.consigne(null); NOMS.forEach((n) => this.noter(5, n, !F[n])); const seul = !this.D.verset.fr; mot.vers(seul ? { y: 430, k: 0.92 } : { y: 372, k: 0.7 }); const s = el("div", seul ? "sens seule" : "sens"); if (!seul) s.append(el("b", "", "Rendre solide, affermir"), el("span", "", `« ${this.D.verset.fr} »`)); s.append(el("small", "", this.D.verset.ref)); this.mains.append(s); this.e.apres(() => s.remove()); await this.dit("e84", "a59", "d56"); await this.recite(mot);
+    // Le mot reste sous ses yeux, avec « Refaire » et « Continuer ».
+    this.valider(5); if (this.demande && !this.demande.etapes.includes(8)) { await this.continuer(); s.remove(); mot.retirer(); await this.e.pause(0.2); await this.etage(5); }
   }
   /** Le mot dans la bouche d'un cheikh, à sa place dans le verset. Tant qu'il n'est pas enregistré, la leçon passe, sans rien promettre. */
-  private async recite(mot: MotCoran) { const id = "v-14-27"; if (son.coupe || !lecteur.a(id)) return; await this.dit("e216", "a216", "d216"); this.consigne("C'est le premier mot du verset.", undefined, true); this.T.recueillir(true); await this.e.pause(0.5); const s = lecteur.jouer(id); if (s) { mot.bondit(0.5); await this.e.pause(s + 0.4); } else this.avouer(undefined, id); this.T.recueillir(false); this.consigne(null); }
+  private async recite(mot: MotCoran) {
+    const id = "v-14-27"; if (son.coupe || !lecteur.a(id)) return; await this.dit("e216", "a216", "d216"); this.T.cacher(); this.consigne("C'est le premier mot du verset.", undefined, true); this.T.recueillir(true); await this.e.pause(0.5); const s = (await this.e.attend(sonPret())) ? lecteur.jouer(id) : 0;
+    if (s) { mot.bondit(0.5); const { p, ok } = promesse(); let ferme = false; const stop = veiller(() => { ferme = true; lecteur.taire(); ok(); }); this.e.apres(stop); await this.e.attend(Promise.race([p, this.e.pause(s + 0.4)])); stop(); if (ferme) this.avouer(undefined, id, true); } else this.avouer(undefined, id); this.T.recueillir(false); this.consigne(null);
+  }
   private async fatiha() {
+    if (couche()) this.voir("carte"); // la page prend toute la largeur
     this.lance(null, "a52", "d50"); this.consigne("Fouille la Fatiha : quelle lettre n'y est jamais ?", "Quelle lettre n'y est jamais ? Touchez les mots, puis votre réponse."); const N: Record<Nom, number> = { ba: 0, ta: 0, tha: 0 }, boite = el("div", "enquete"); this.mains.classList.add("pleine"); let q: { p: Promise<string>; boites: Record<string, HTMLButtonElement>; oter: () => void } | null = null; const compte = (n: Nom) => { const s = (q!.boites as Record<string, HTMLButtonElement>)[n].querySelector(".sous")!; s.textContent = String(N[n]); s.classList.remove("saute"); void (s as HTMLElement).offsetWidth; s.classList.add("saute"); };
     const F = pageFatiha(this.D.fatiha, (_, n) => { N[n]++; compte(n); this.agit(); }, () => this.agit()); boite.append(F.page); this.mains.append(boite); this.e.apres(() => { boite.remove(); this.mains.classList.remove("pleine"); });
     q = this.boutons(NOMS.map((n) => ({ v: n as string, t: "", ar: LETTRES[n].ar, sous: "0" })), "compteurs"); let essai = 0; const parle = this.dit(null, "a53", "d51").then(() => (this.ton === "adolescent" ? this.e.pause(5).then(() => { if (!this.T.parle) this.lance(null, "a54", null); }) : undefined)); parle.catch(() => {});
     for (;;) { const r = (await this.choixQuai(q.boites as Record<Nom, HTMLButtonElement>)) as Nom; if (r === "tha") break; essai++; (q.boites as Record<string, HTMLButtonElement>)[r].classList.add("non"); setTimeout(() => (q!.boites as Record<string, HTMLButtonElement>)[r].classList.remove("non"), 400); const reste = F.toutes().find((c) => { const w = F.page.querySelectorAll(".verset")[Number(c[0]) - 1].querySelectorAll(".mot-c")[Number(c[2])]; return !w.classList.contains("vu") && (r === "ba") === ["1:0", "2:2", "5:1", "7:5"].includes(c); }); if (reste) { F.allume(reste); N[r]++; compte(r); } this.reagit(null, "a56", "d53"); }
-    this.T.taire(); (q.boites as Record<string, HTMLButtonElement>).tha.classList.add("prend"); F.toutes().forEach((c, i) => setTimeout(() => { const w = F.page.querySelectorAll(".verset")[Number(c[0]) - 1].querySelectorAll(".mot-c")[Number(c[2])]; if (!w.classList.contains("vu") && this.e.vivante) { F.allume(c); const n: Nom = ["1:0", "2:2", "5:1", "7:5"].includes(c) ? "ba" : "ta"; N[n]++; compte(n); } }, i * 170)); void essai; this.consigne(null); await this.dit(null, "a55", "d52"); await this.e.pause(0.6); q.oter(); boite.classList.add("part"); await this.e.pause(0.3); boite.remove(); this.mains.classList.remove("pleine");
+    this.T.taire(); (q.boites as Record<string, HTMLButtonElement>).tha.classList.add("prend"); F.toutes().forEach((c, i) => setTimeout(() => { const w = F.page.querySelectorAll(".verset")[Number(c[0]) - 1].querySelectorAll(".mot-c")[Number(c[2])]; if (!w.classList.contains("vu") && this.e.vivante) { F.allume(c); const n: Nom = ["1:0", "2:2", "5:1", "7:5"].includes(c) ? "ba" : "ta"; N[n]++; compte(n); } }, i * 170)); void essai; this.consigne(null); await this.dit(null, "a55", "d52"); await this.e.pause(0.6); q.oter(); boite.classList.add("part"); await this.e.pause(0.3); boite.remove(); this.mains.classList.remove("pleine"); this.voir("scene");
   }
 
   // ═════════ 9. C'est su ═════════
-  /** La fin de l'histoire, puis le chemin entier : vingt-huit lettres, quatre de connues. */
+  /** La fin de l'histoire, puis le chemin entier : vingt-huit lettres, trois de sues. */
   private async su() {
     const m = this.monde, c = this.carnet(); await this.recit(async () => {
       await this.pause(0.6); c.nommer(5); c.lampe(); bruit("bulle-2", 1.5); m.rond({ x: this.enfant ? 735 : 500, y: this.enfant ? 178 : 420 }, m.theme.accent, 60, 420); NOMS.forEach((n) => this.etat[n][5] === 2 && c.allumer(5, n));
       if (this.enfant) { c.rentrer(); await this.dit("e230", null, null); await this.dit("e231", null, null); await this.dit("e86", null, null); await this.dit("e232", null, null); await this.dit("e233", null, null); } else { await this.dit(null, "a230", "d230"); await this.dit(null, "a231", "d231"); } await this.pause(0.5);
-    }, false); await c.cacher(); const G = tableau(m, ["ا", "ب"], ["ت", "ث"]); await this.e.pause(0.7);
+    }, false); await c.cacher(); const G = tableau(m, [], ["ب", "ت", "ث"]); await this.e.pause(0.7);
     await this.recit(async () => { await this.dit(null, null, "d57"); await this.dit("e87", "a60", "d58"); await this.dit("e88", "a61", "d59"); await this.dit("e89", null, null); }, false); G.forEach((g, i) => setTimeout(() => g.vers({ o: 0 }), i * 8)); await this.e.pause(0.25);
   }
 }

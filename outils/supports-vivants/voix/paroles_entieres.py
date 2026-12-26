@@ -5,11 +5,12 @@ Usage : python voix/paroles_entieres.py <dossier des fichiers, tels que publiés
 Lit    : moteur/paroles.ts (le texte), EXTRAITS ci-dessous      Écrit : lecons/paroles-entieres.json, des nombres seulement
 1. Le fichier a un débit constant : l'octet dit l'instant.  2. Chaque mot est calé sur la voix (le même programme que pour le Coran), et comparé, quand il
 existe, au calage déjà fait sur la version nettoyée.  3. Une force pour chaque parole : elles s'entendent toutes au même niveau. Un enseignant écoute."""
-import json, os, re, subprocess, sys, importlib.util
+import json, os, re, sys, importlib.util
 import numpy as np, torch
 from transformers import Wav2Vec2ForCTC
 from huggingface_hub import snapshot_download
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI); import caler_coran as K
+from mp3 import force, images, lis
 SRC = sys.argv[1]; OU = "https://archive.org/download/mp3-smart-muzakir/"
 # Où la parole commence et finit dans son fichier, en secondes (avant : l'annonce du titre ; après : rien).
 EXTRAITS = {"bismillah": ("12.mp3", 5.5, 6.75), "attestation": ("13.mp3", 7.32, 16.98), "tawwabin": ("14.mp3", 1.15, 6.78),
@@ -17,21 +18,6 @@ EXTRAITS = {"bismillah": ("12.mp3", 5.5, 6.75), "attestation": ("13.mp3", 7.32, 
 
 # Une voix publiée trop sourde : de combien de décibels l'application relève ses aigus, au moment de la jouer (le fichier ne change pas).
 AIGUS = {"takbir": 9}
-def images(f):
-    """L'octet de la première image, le débit, les échantillons ; et la preuve que rien ne change d'une image à l'autre."""
-    b = open(f, "rb").read(); i = 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127)) if b[:3] == b"ID3" else 0
-    while not (b[i] == 0xFF and b[i + 1] & 0xE0 == 0xE0): i += 1
-    if any(x in b[i:i + 200] for x in (b"Xing", b"Info", b"VBRI")): e0 = None
-    h, vus = i, set()
-    while i + 4 < len(b) and b[i] == 0xFF and b[i + 1] & 0xE0 == 0xE0:
-        v = (b[i + 1] >> 3) & 3; d = ([0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] if v == 3 else [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[b[i + 2] >> 4] * 1000; e = {3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000]}[v][(b[i + 2] >> 2) & 3]; m = 1152 if v == 3 else 576
-        vus.add((d, e, m)); i += m // 8 * d // e + ((b[i + 2] >> 1) & 1)
-    if len(vus) != 1 or len(b) - i > 200: sys.exit(f"ARRÊT : {f} n'a pas un débit constant, {vus}, reste {len(b) - i}")
-    d, e, m = vus.pop(); return {"o": len(b), "h": h, "d": d, "e": e, "n": m}, any(x in b[h:h + 200] for x in (b"Xing", b"Info", b"VBRI"))
-def lis(f, a, b, sr): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)[int(a * sr):int(b * sr)].copy()
-def force(x):
-    h = int(.03 * 44100); e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); return float(np.sqrt((e[e > e.max() * .16] ** 2).mean()))
-
 R = snapshot_download("facebook/wav2vec2-lv-60-espeak-cv-ft", local_files_only=bool(os.environ.get("HORS_LIGNE"))); K.V = json.load(open(R + "/vocab.json")); m = Wav2Vec2ForCTC.from_pretrained(R).eval()
 P = dict(re.findall(r'^  (\w+): \{ ar: "([^"]+)"', open(f"{ICI}/../moteur/paroles.ts", encoding="utf-8").read(), re.M)); avant = json.load(open(f"{ICI}/../lecons/lecteur-mesures.json"))["paroles"].get("mots", {}); S = {}
 for n, (f, a, b) in EXTRAITS.items():
