@@ -14,6 +14,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show Uint8List;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -28,6 +29,8 @@ import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart'
     show groupesEnseignantProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart'
+    show ChargeurLivres, LectureWeb;
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
@@ -51,6 +54,8 @@ import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/livres_en_salle.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/mode_du_livre.dart'
+    show ChoixDeLAge;
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/salle/reprise_support.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
@@ -729,6 +734,206 @@ void main() {
         find.byKey(const ValueKey<String>('bibliotheque-deplier-coran')),
         findsOneWidget,
       );
+    });
+
+    group('une taille que l enseignant choisit et qui n arrive pas', () {
+      /// Ce que rend le reseau pour un fichier : `null`, il arrive.
+      Future<Uint8List>? Function(String chemin) reseau = (_) => null;
+
+      setUp(() {
+        final LectureWeb site = ChargeurLivres.lectureWebDesTests!;
+        reseau = (_) => null;
+        ChargeurLivres.lectureWebDesTests = (String chemin) =>
+            reseau(chemin) ?? site(chemin);
+        addTearDown(() => ChargeurLivres.lectureWebDesTests = site);
+      });
+
+      Future<Uint8List>? coupe(String chemin) => chemin.contains('adultes')
+          ? Future<Uint8List>.error(StateError('reseau coupe'))
+          : null;
+
+      /// L'enseignant montre la page 20 d'« Apprendre a lire », pour des
+      /// enfants, et ouvre « Taille des mots ».
+      Future<FauxMoteurSalle> ouvrir(
+        WidgetTester tester,
+        StockagePreferencesMemoire appareil,
+        _Reprise reprise,
+      ) async {
+        final FauxMoteurSalle moteur = await _monter(
+          tester,
+          role: 'teacher',
+          taille: _ordinateur,
+          appareil: appareil,
+          reprise: reprise,
+        );
+        await _toucher(tester, _reprendre(LivreClasse.apprendre));
+        expect(moteur.contenusPresentesDemandes.last.page, 20);
+        await _toucher(tester, find.byKey(cleTailleLivre));
+        return moteur;
+      }
+
+      _Reprise reprise() {
+        final SupportLivreClasse vu = SupportLivreClasse(
+          LivreClasse.apprendre,
+          const ReglageLivre(),
+        );
+        return _Reprise(<String, PageRetenue>{
+          vu.id: (page: 20, version: vu.version),
+        });
+      }
+
+      /// La taille cochee dans la feuille.
+      AgeLivre cochee(WidgetTester tester) => tester
+          .widget<ChoixDeLAge>(find.byKey(FeuilleReglagesLivre.taillesKey))
+          .reglage
+          .age;
+
+      testWidgets('la page et la taille restent, chez lui et chez la classe ; '
+          'il le lit en haut de l ecran', (WidgetTester tester) async {
+        final StockagePreferencesMemoire appareil =
+            StockagePreferencesMemoire();
+        final _Reprise retenues = reprise();
+        final FauxMoteurSalle moteur = await ouvrir(tester, appareil, retenues);
+        final int envois = moteur.contenusPresentesDemandes.length;
+        final int ecrites = retenues.ecrites.length;
+
+        reseau = coupe;
+        await tester.tap(find.text(t.livresClasse.tailles.adultes));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(moteur.contenusPresentesDemandes, hasLength(envois));
+        expect(retenues.ecrites, hasLength(ecrites));
+        expect(_page(tester).reglage.age, AgeLivre.enfants);
+        expect(_page(tester).numero, 20);
+        expect(cochee(tester), AgeLivre.enfants);
+        expect(find.text(t.salle.gestes.tailleEchecTitre), findsOneWidget);
+        expect(
+          await MemoireLivresClasse(appareil, 't1').reglageDeClasse('g1'),
+          isNull,
+        );
+        await capturerLivre(tester, 'salle_1440_taille_pas_arrivee_light');
+
+        // Le reseau revient : la meme taille, la meme lecon.
+        await tester.pumpAndSettle();
+        reseau = (_) => null;
+        await tester.tap(find.text(t.livresClasse.tailles.adultes));
+        await tester.pumpAndSettle();
+        final int attendue = await pageAuMemeEndroit(
+          LivreClasse.apprendre,
+          de: const ReglageLivre(),
+          vers: const ReglageLivre(age: AgeLivre.adultes),
+          page: 20,
+          lire: _lire,
+        );
+        expect(attendue, isNot(20));
+        expect(cochee(tester), AgeLivre.adultes);
+        expect(moteur.contenusPresentesDemandes.last.page, attendue);
+        expect(
+          moteur.contenusPresentesDemandes.last.version,
+          startsWith('adultes-'),
+        );
+        expect(
+          await MemoireLivresClasse(appareil, 't1').reglageDeClasse('g1'),
+          const ReglageLivre(age: AgeLivre.adultes),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('un autre choix aussitot apres : c est lui qui compte, et '
+          'l avis s en va', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = await ouvrir(
+          tester,
+          StockagePreferencesMemoire(),
+          reprise(),
+        );
+        reseau = coupe;
+        await tester.tap(find.text(t.livresClasse.tailles.adultes));
+        await tester.tap(find.text(t.livresClasse.tailles.adolescents));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(cochee(tester), AgeLivre.adolescents);
+        expect(_page(tester).reglage.age, AgeLivre.adolescents);
+        expect(
+          moteur.contenusPresentesDemandes.last.version,
+          startsWith('adolescents-'),
+        );
+        expect(find.text(t.salle.gestes.tailleEchecTitre), findsNothing);
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('un livre dessine aussi garde sa page, au telephone', (
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurSalle moteur = await _monter(
+          tester,
+          role: 'teacher',
+          taille: _telephone,
+        );
+        await tester.tap(find.byKey(TelephonePleinEcran.cleCommandesToucher));
+        await tester.pumpAndSettle();
+        await _toucher(tester, _couverture(LivreClasse.priere));
+        final int envois = moteur.contenusPresentesDemandes.length;
+        final AgeLivre avant = _page(tester).reglage.age;
+        final Finder plus = find.byKey(TelephonePleinEcran.cleCommandesToucher);
+        if (plus.hitTestable().evaluate().isEmpty) {
+          await tester.tapAt(const Offset(10, 120));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(plus);
+        await tester.pumpAndSettle();
+        await _toucher(tester, find.byKey(cleTailleLivre));
+
+        reseau = coupe;
+        await tester.tap(find.text(t.livresClasse.tailles.adultes));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(moteur.contenusPresentesDemandes, hasLength(envois));
+        expect(_page(tester).reglage.age, avant);
+        expect(cochee(tester), avant);
+        expect(find.byKey(PageLivreClasse.erreurKey), findsNothing);
+        expect(find.text(t.salle.gestes.tailleEchecTitre), findsOneWidget);
+        await capturerLivre(tester, 'salle_390_taille_pas_arrivee_light');
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('elle arrive tard : la page qu il a tournee entre-temps '
+          'reste la bonne', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = await ouvrir(
+          tester,
+          StockagePreferencesMemoire(),
+          reprise(),
+        );
+        final Completer<void> arrivee = Completer<void>();
+        final LectureWeb site = lectureDuSite();
+        reseau = (String chemin) => chemin.contains('adultes')
+            ? arrivee.future.then((_) => site(chemin))
+            : null;
+        await tester.tap(find.text(t.livresClasse.tailles.adultes));
+        await tester.pump();
+        Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
+        await tester.pumpAndSettle();
+        for (int i = 0; i < 4; i++) {
+          await tester.tap(
+            find.bySemanticsLabel(t.salle.seance.pageSuivante).last,
+          );
+          await tester.pumpAndSettle();
+        }
+        expect(moteur.contenusPresentesDemandes.last.page, 24);
+
+        arrivee.complete();
+        await tester.pumpAndSettle();
+        final int attendue = await pageAuMemeEndroit(
+          LivreClasse.apprendre,
+          de: const ReglageLivre(),
+          vers: const ReglageLivre(age: AgeLivre.adultes),
+          page: 24,
+          lire: _lire,
+        );
+        expect(_page(tester).reglage.age, AgeLivre.adultes);
+        expect(_page(tester).numero, attendue);
+        expect(moteur.contenusPresentesDemandes.last.page, attendue);
+        expect(tester.takeException(), isNull);
+      });
     });
 
     testWidgets('un remplacant rouvre le livre ou la Classe s etait arretee, '

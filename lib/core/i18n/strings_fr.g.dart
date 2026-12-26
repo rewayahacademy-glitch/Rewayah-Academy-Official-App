@@ -9782,6 +9782,12 @@ class Traductions$salle$gestes$fr {
 	/// fr: 'La classe est restée sur la page d'avant. Essayez de nouveau dans un instant.'
 	String get pageEchec => 'La classe est restée sur la page d\'avant. Essayez de nouveau dans un instant.';
 
+	/// fr: 'Ces pages ne sont pas arrivées'
+	String get tailleEchecTitre => 'Ces pages ne sont pas arrivées';
+
+	/// fr: 'La page et la taille n'ont pas changé. Réessayez dans un instant.'
+	String get tailleEchec => 'La page et la taille n\'ont pas changé. Réessayez dans un instant.';
+
 	/// fr: 'La page n'est pas partagée'
 	String get partageEchecTitre => 'La page n\'est pas partagée';
 

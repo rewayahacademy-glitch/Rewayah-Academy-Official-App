@@ -1279,6 +1279,8 @@
       "readmettreEchecTitre": "Letting {prenom} back in is not confirmed",
       "pageEchecTitre": "The page did not turn for the class",
       "pageEchec": "The class stayed on the previous page. Try again in a moment.",
+      "tailleEchecTitre": "These pages did not load",
+      "tailleEchec": "The page and its size have not changed. Try again in a moment.",
       "partageEchecTitre": "The page is not shared",
       "partageEchec": "The class cannot see the page yet. Try again in a moment.",
       "cacherEchecTitre": "The page is still visible",
