@@ -12,14 +12,17 @@
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Tout est annule. Donnees fictives seulement.
 \set ON_ERROR_STOP on
 \ir _moteurs_fixtures.sql
--- MIX-ACTIVER (20261210207400, 03/12/2026) allume classes.mixite_enfants ; ce scenario part d'un reglage eteint.
-UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants';
 
 CREATE FUNCTION pg_temp.ok(p_cond boolean, p_msg text) RETURNS void LANGUAGE plpgsql AS $f$
 BEGIN
   IF NOT coalesce(p_cond, false) THEN RAISE EXCEPTION 'CL-S2 ROUGE : %', p_msg; END IF;
 END $f$;
 GRANT EXECUTE ON FUNCTION pg_temp.ok(boolean, text) TO PUBLIC;
+
+-- MIX-ACTIVER (20261210207400, 03/12/2026) allume classes.mixite_enfants ; chaque partie part d'un reglage eteint, et l'annule avec
+-- le reste : le scenario qui passe apres sur la meme base retrouve la valeur d'origine.
+CREATE FUNCTION pg_temp.depart() RETURNS void LANGUAGE sql AS $f$
+  UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants' $f$;
 
 -- Agir comme une personne : p_role = admin, associe, teacher, guardian.
 CREATE FUNCTION pg_temp.agir(p_uid uuid, p_role text) RETURNS void LANGUAGE plpgsql AS $f$
@@ -101,6 +104,7 @@ CREATE FUNCTION pg_temp.ligne_classe(p_res jsonb, p_id uuid) RETURNS jsonb LANGU
 
 -- ============================================================================ A. Phase et signaux
 BEGIN;
+SELECT pg_temp.depart();
 DO $a$
 DECLARE
   v_admin uuid; t uuid; t_cand uuid; t_conf uuid; v_min integer; v_jour date := private.ge_jour();
@@ -236,6 +240,7 @@ ROLLBACK;
 
 -- ============================================================================ B. lister_classes : refus, vues, filtres
 BEGIN;
+SELECT pg_temp.depart();
 DO $b$
 DECLARE
   v_admin uuid; v_asso uuid; v_ens uuid; v_tut uuid; v_r jsonb; v_n integer; t uuid; c1 uuid; c2 uuid; c3 uuid; c4 uuid;
@@ -376,6 +381,7 @@ ROLLBACK;
 
 -- ============================================================================ C. Curseur
 BEGIN;
+SELECT pg_temp.depart();
 DO $c$
 DECLARE
   v_admin uuid; v_r jsonb; v_cur text; v_ids uuid[] := '{}'; v_vus uuid[] := '{}'; i integer; v_total integer; v_tri text;
@@ -432,6 +438,7 @@ ROLLBACK;
 
 -- ============================================================================ D. Vue « par horaire » : parite avec le pilotage
 BEGIN;
+SELECT pg_temp.depart();
 DO $d$
 DECLARE
   v_admin uuid; v_p jsonb; v_h jsonb; v_cur text; v_lignes jsonb := '[]'::jsonb; v_r jsonb; t uuid; l jsonb; m jsonb; v_n integer := 0;
@@ -487,6 +494,7 @@ ROLLBACK;
 
 -- ============================================================================ E. dossier_classe
 BEGIN;
+SELECT pg_temp.depart();
 DO $e$
 DECLARE
   v_admin uuid; v_asso uuid; v_asso2 uuid; t uuid; c uuid; r jsonb; e1 uuid; e2 uuid; s1 uuid; s2 uuid; s3 uuid; sr uuid; v_f uuid; v_ph text;
@@ -562,6 +570,7 @@ ROLLBACK;
 
 -- ============================================================================ F. Compteurs de la barre
 BEGIN;
+SELECT pg_temp.depart();
 DO $f$
 DECLARE
   v_admin uuid; v_avant jsonb; v_apres jsonb; t uuid; c uuid; s uuid; e uuid; v_asso uuid;
@@ -612,6 +621,7 @@ ROLLBACK;
 
 -- ============================================================================ G. Moteur inverse
 BEGIN;
+SELECT pg_temp.depart();
 DO $g$
 DECLARE
   v_admin uuid; v_asso uuid; v_ens uuid; t uuid; c uuid; c2 uuid; c3 uuid; ce uuid; r jsonb; r2 jsonb; l jsonb; l2 jsonb;
@@ -742,6 +752,7 @@ ROLLBACK;
 
 -- ============================================================================ H. Mesures sur 500 classes
 BEGIN;
+SELECT pg_temp.depart();
 DO $h$
 DECLARE
   v_admin uuid; i integer; t uuid[]; c uuid; v_t0 timestamptz; v_ms numeric; r jsonb; v_c1 uuid; v_cur text; v_pages integer := 0;

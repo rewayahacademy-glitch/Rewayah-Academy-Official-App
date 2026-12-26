@@ -19,7 +19,9 @@
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 -- LOT1-A (13/12/2026) : le seuil est le seul reglage groupe.minimum_lancement (4 en production) ; le cas C
--- regroupe deux familles, il le regle donc a 2.
+-- regroupe deux familles, il le regle donc a 2. Tout est dans une transaction annulee : le scenario qui passe apres sur la
+-- meme base retrouve le reglage, meme quand celui-ci echoue.
+BEGIN;
 UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'groupe.minimum_lancement';
 
 CREATE FUNCTION pg_temp.q(p_sql text) RETURNS jsonb LANGUAGE plpgsql AS $$
@@ -326,3 +328,4 @@ SELECT CASE WHEN count(*) FILTER (WHERE NOT ok) = 0 THEN 'horaires_minutes_class
 DO $fin$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_temp.resultats WHERE NOT ok) THEN RAISE EXCEPTION 'scenarios_horaires_minutes_classes : un cas est rouge'; END IF;
 END $fin$;
+ROLLBACK;
