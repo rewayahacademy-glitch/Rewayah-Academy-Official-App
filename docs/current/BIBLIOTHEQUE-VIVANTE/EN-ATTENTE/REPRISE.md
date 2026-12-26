@@ -1,4 +1,4 @@
-# Reprendre ce lot (écrit le 26/12/2026 à 8 h 45 UTC)
+# Reprendre ce lot (écrit le 26/12/2026 à 12 h 30 UTC)
 
 Le directeur (5 h 50) : « livre-moi tous les lots, ce qui est commencé tu le termines vite avec économie ». Ordre du pilote : un lot à la fois, livrable en ligne à chaque fois.
 
@@ -10,20 +10,17 @@ La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140)
 
 | Lot | Où il en est |
 |---|---|
-| a) Le Coran avec la voix, « Écouter » | #1203, tête e3997484d, en relecture chez le pilote depuis 7 h 09 : ne rien y pousser sans son mot. Rien en base. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/ECOUTER-LE-CORAN.md` (dans la demande) |
-| b) Les ablutions, « Jouer » | écrite et essayée : branche `claude/ablutions-jouees`, posée sur #1203. Rien en base. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/JOUER-LES-ABLUTIONS.md` (dans la demande) |
-| c) La prière | commencée : la même mécanique (`outils/supports-vivants/application/`, « Ajouter une leçon » dans `LISEZ-MOI.md`). Six paroles sur sept ont leur vrai lecteur chez archive.org ; il manque un « salut » au droit clair |
-| d) Les autres leçons de lettres | après c) |
+| a) Le Coran avec la voix, « Écouter », et b) les ablutions, « Jouer » | une seule demande, #1204 (branche `claude/ablutions-jouees`), sortie du brouillon par le pilote, relue par lui, ses cinq corrections faites : tête 9ca5af853, rend la main. Rien en base. #1203 reste ouverte sans suite : ne plus la toucher, ne pas la supprimer. Fiches, dans la demande : `docs/current/SUPPORTS-BIBLIOTHEQUE/ECOUTER-LE-CORAN.md`, `JOUER-LES-ABLUTIONS.md`. **Une réponse du directeur est attendue** : « trois fois la bouche, puis trois fois le nez », ou les deux ensemble, trois fois (sa page : https://claude.ai/artifact/D6zmk7n278EFjL2cFXF1RJ) |
+| c) La prière, « Jouer » | écrite et essayée (branche `claude/priere-jouee`, posée sur #1204), en brouillon : **le directeur la voit avant la mise en ligne** (sa page : https://claude.ai/artifact/PQ4KY8GTMqJeehbB6PnGaG). Rien en base. Fiche, dans la demande : `docs/current/SUPPORTS-BIBLIOTHEQUE/JOUER-LA-PRIERE.md`. Il manque la voix du salut (`REFERENCES-LECONS-VIVANTES.md`) |
+| d) Les autres leçons de lettres | une seule existe, ب ت ث (`outils/supports-vivants/supports/lettres/`, neuf étapes). Ses lettres ont une vraie voix : Rima Bitar, archive.org, domaine public ; ses mots n'en ont pas. « Jouer » ouvre déjà le jeu des points sur cette leçon du livre : au pilote de dire où elle s'ouvre. Les autres lettres demandent leur scénario, leurs dessins de bouche, leurs mots et leurs images |
 
 **Les voix de Bilal et Khadija** ne vont pas dans ce dépôt, qui est public : c'est une consigne écrite (`ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`, partie 3, point 6). Le pilote pose la question au directeur (26/12). En attendant, ce qu'ils disent se lit dans leurs bulles. Si elles entrent un jour : d'abord réécrire les phrases où ils disent « au nom d'Allah » (`we08`, `wa05`, `wd05`…), une voix de synthèse ne le dit pas.
 
-## Ce qui attend le pilote
+## Ce que le pilote a tranché le 26/12, à ne pas reposer
 
-| Demande | Tête | Ce qui manque |
-|---|---|---|
-| #1156, la taille en salle | 9858073e9 | la fusion |
-| #1200, le détecteur du défaut web | 87a3a2128 | la fusion |
-| #1192, de la session de l'application | sa prochaine tête | revoir « Le Coran » à la fin d'un cours : l'écran se vidait (dit le 26/12 à 5 h 33) |
+- **Rien de religieux qui ne soit pas dans le texte relu** (`docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md`), même juste : ni dans une phrase, ni dans une consigne. « On ne gaspille pas l'eau », « toujours la droite en premier », « dans la prière on ne parle pas » sont retirés pour cela.
+- **La voix d'un vrai lecteur ne s'avance jamais en silence** : le son se ferme, ou le réseau manque, et plus rien ne s'allume ni ne se compte ; la page le dit, un toucher la fait repartir (`application/son-ferme.js`).
+- **Chaque texte à sa place** : on mesure avec la largeur que l'application laisse vraiment (80 points de moins à partir de 600), debout et couché, l'écran de fin compris (`application/bulles.js`, `essais/debords.js`).
 
 ## Quand le directeur a lu l'arabe du livre
 

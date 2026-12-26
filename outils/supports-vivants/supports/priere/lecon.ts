@@ -73,7 +73,7 @@ export class Priere extends Support {
   }
   /** La Fatiha, dans le même livre aux grands mots que le support du Coran : verset après verset, avec un vrai cheikh, autant de fois qu'il veut. */
   private async fatiha(fin: string) {
-    this.guide(null); this.consigne(null); this.T.recueillir(true); this.e.apres(() => this.T.recueillir(false)); const { p, ok } = promesse(), M = new Mushaf(this.mains.parentElement!.parentElement!, this.D, this.vous, { s: 1 }, true, { t: fin, f: ok }); this.e.apres(() => M.fermer()); await this.e.attend(p); M.fermer(); this.T.recueillir(false); await this.e.pause(0.2);
+    this.guide(null); this.consigne(null); this.T.cacher(); /* rien ne se lit par-dessus le Coran */ this.T.recueillir(true); this.e.apres(() => this.T.recueillir(false)); const { p, ok } = promesse(), M = new Mushaf(this.mains.parentElement!.parentElement!, this.D, this.vous, { s: 1 }, true, { t: fin, f: ok }); this.e.apres(() => M.fermer()); await this.e.attend(p); M.fermer(); this.T.recueillir(false); await this.e.pause(0.2);
   }
 
   // ═════════ 1. L'inclinaison ═════════

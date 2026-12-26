@@ -15,7 +15,7 @@ import { calme, chaque, el, Etape, maintenant, promesse, Saut } from "./base";
 import { icone, NomIcone } from "./icones";
 import { NomParole, Parole, PAROLES } from "./paroles";
 import { lecteur } from "./sons";
-import { bruit, heureDuSon, SonFerme, sonPret, veiller } from "./voix";
+import { bruit, heureDuSon, SonAbsent, SonFerme, sonPret, veiller } from "./voix";
 
 /** La négation et son exception se lisent d'un trait : « lâ ilâha illa-llâh » ne se coupe jamais au bout d'une ligne. */
 const TRAIT = "لَا إِلَٰهَ إِلَّا اللَّهُ";
@@ -67,24 +67,27 @@ export const apprendre = (H: Hote, nom: NomParole, o: Reglage): Promise<Bilan> =
   // ───────── La voix du lecteur, et la place de l'élève ─────────
   const couper = () => { f.finir(); f = new Etape(); joue = false; lecteur.taire(); eteindre(); partie(null); d.classList.remove("a-toi"); };
   const suit = (g: Etape, temps: number[], de: number, classe: string, k = 1, a?: (j: number) => void, heure = maintenant) => { const t0 = heure(); let vu = -1; const stop = chaque(() => { const t = (heure() - t0) / k; let x = -1; for (let j = 0; j < temps.length && temps[j] <= t + 0.03; j++) x = j; if (x !== vu) { for (let j = vu + 1; j <= x; j++) a?.(de + j); vu = x; allume(classe, de + x); } }); g.apres(stop); return stop; };
-  /** Le lecteur dit les mots `i` à `j`. Faux si sa voix n'est pas là ; `SonFerme` si le son est fermé, ou se ferme avant qu'il ait fini. */
+  /** Le lecteur dit les mots `i` à `j`. Faux si sa voix n'est pas encore enregistrée ; `SonAbsent` si elle n'arrive pas ; `SonFerme` si le son est fermé, ou se ferme avant qu'il ait fini. */
   const lis = async (g: Etape, i: number, j: number, a?: (k: number) => void) => {
-    if (muette) return false; if (!(await g.attend(sonPret()))) throw new SonFerme(); const s = lecteur.dire(id, i, j, mots); if (!s) { H.avouer(id); return false; } H.taire(); let ferme = false;
+    if (muette) return false; if (!(await g.attend(sonPret()))) throw new SonFerme(); let s = lecteur.dire(id, i, j, mots);
+    // Pas encore arrivée : on la demande et on l'attend. Un seul toucher suffit, même quand le réseau vient de revenir.
+    if (!s && lecteur.dehors) { etat("Le son arrive", "Le son arrive"); await g.attend(lecteur.preparer(id)); etat("Écoute", "Écoutez"); s = lecteur.dire(id, i, j, mots); if (!s) throw new SonAbsent(); }
+    if (!s) { H.avouer(id); return false; } H.taire(); let ferme = false;
     const stop = suit(g, s.mots, s.de, "dit", 1, a, heureDuSon), { p, ok } = promesse(), garde = veiller(() => { ferme = true; stop(); lecteur.taire(); ok(); }); g.apres(garde); await g.attend(Promise.race([p, g.pause(s.d + 0.03)])); garde(); stop(); allume("dit", null); if (ferme) throw new SonFerme(); return true;
   };
   /** À toi : la même parole, au même rythme, un peu plus lent ; le bouton se remplit pendant ce temps. */
   const aToi = async (g: Etape, i: number, j: number) => { const r = lecteur.rythme(id, i, j, mots), k = H.vous ? 1.18 : 1.36, long = r.d * k + 0.45; d.classList.add("a-toi"); etat("À toi", "À vous", long); const stop = suit(g, r.mots, i, "aussi", k); await g.pause(long); stop(); allume("aussi", null); d.classList.remove("a-toi"); };
   /** Lance un moment qu'un geste peut couper. */
-  const jouer = (x: (g: Etape) => Promise<void>) => { couper(); const g = f; joue = true; H.montre(null); peindre(); void x(g).then(() => { if (g !== f) return; joue = false; eteindre(); partie(null); peindre(); }).catch((x) => { if (x instanceof SonFerme) { if (g === f) muet(); } else if (!(x instanceof Saut)) console.error(x); }); };
-  /** Le son s'est fermé : la carte s'arrête où elle en est, et dit quoi toucher. `mot` : c'est un mot qu'on avait touché. */
-  const muet = (mot = false) => { couper(); peindre(); const b = mot ? "le mot" : `« ${actions.querySelector(".fort span")?.textContent ?? "Écouter"} »`; H.consigne(`Le son ne s'est pas ouvert. Touche encore ${b}.`, `Le son ne s'est pas ouvert. Touchez encore ${b}.`); };
+  const jouer = (x: (g: Etape) => Promise<void>) => { couper(); const g = f; joue = true; H.montre(null); peindre(); void x(g).then(() => { if (g !== f) return; joue = false; eteindre(); partie(null); peindre(); }).catch((x) => { if (x instanceof SonFerme || x instanceof SonAbsent) { if (g === f) muet(false, x instanceof SonAbsent); } else if (!(x instanceof Saut)) console.error(x); }); };
+  /** Le son s'est fermé, ou n'arrive pas : la carte s'arrête où elle en est, sans rien compter, et dit quoi toucher. `mot` : c'est un mot qu'on avait touché. */
+  const muet = (mot = false, absent = false) => { couper(); peindre(); const b = mot ? "le mot" : `« ${actions.querySelector(".fort span")?.textContent ?? "Écouter"} »`; if (absent) H.consigne(`Le son n'arrive pas. Dans un instant, touche encore ${b}.`, `Le son n'arrive pas. Dans un instant, touchez encore ${b}.`); else H.consigne(`Le son ne s'est pas ouvert. Touche encore ${b}.`, `Le son ne s'est pas ouvert. Touchez encore ${b}.`); };
   const ecouter = () => jouer(async (g) => { etat("Écoute", "Écoutez"); await lis(g, 0, fin); entendue++; });
   const repeter = () => { if (rang >= suite.length) { rang = 0; compter(); } jouer(async (g) => { if (!rang && !muette) await g.attend(H.dit(longue ? "longue" : "repete")); for (; rang < suite.length; ) { const x = suite[rang]; partie(x); if (!muette) { etat("Écoute", "Écoutez"); if (await lis(g, x[0], x[1])) await g.pause(0.22); } await aToi(g, x[0], x[1]); rang++; dites++; compter(); bruit("pose-2", 0.9); await g.pause(0.4); } repetee = true; }); };
   /** Il vérifie : le lecteur la redit, et chaque mot se découvre quand il le dit. */
-  const verifier = () => jouer(async (g) => { essaye = true; etat("Écoute", "Écoutez"); const vus = regardes; if (!(await lis(g, 0, fin, (k) => montrer(k)))) M.forEach((_, k) => montrer(k)); await g.pause(0.15); M.forEach((_, k) => montrer(k)); dites++; compter(); verifiee = true; juste = vus <= (longue ? 2 : n > 2 ? 1 : 0); if (juste) { sue = true; d.classList.add("sue"); ajuster(); bruit("bulle-2", 1.3); void H.dit("sue"); } });
+  const verifier = () => jouer(async (g) => { etat("Écoute", "Écoutez"); const vus = regardes; if (!(await lis(g, 0, fin, (k) => { essaye = true; montrer(k); }))) M.forEach((_, k) => montrer(k)); essaye = true; await g.pause(0.15); M.forEach((_, k) => montrer(k)); dites++; compter(); verifiee = true; juste = vus <= (longue ? 2 : n > 2 ? 1 : 0); if (juste) { sue = true; d.classList.add("sue"); ajuster(); bruit("bulle-2", 1.3); void H.dit("sue"); } });
   const cacher = () => { couper(); regardes = 0; verifiee = false; d.classList.remove("sue"); ajuster(); M.forEach((b, k) => { b.classList.remove("vu"); const g = f; if (calme) b.classList.add("cache"); else void g.pause(k * 0.05).then(() => b.classList.add("cache")).catch(() => {}); }); }, montrer = (k: number) => { M[k]?.classList.remove("cache"); };
   /** Un mot touché se dit seul ; caché, il se montre aussi : c'est une aide, on la compte sans la reprocher. */
-  const toucher = (k: number) => { const cache = M[k].classList.contains("cache"); if (cache) { regardes++; montrer(k); M[k].classList.add("vu"); } const suivait = joue && ici === "repete"; couper(); const g = f; H.montre(null); if (!suivait) peindre(); void lis(g, k, k).then(async () => { if (g !== f) return; eteindre(); /* Il répétait : après ce mot, on reprend où l'on en était. */ if (suivait) { await g.pause(0.45); repeter(); } else peindre(); }).catch((x) => { if (x instanceof SonFerme && g === f) muet(!suivait); }); };
+  const toucher = (k: number) => { const cache = M[k].classList.contains("cache"); if (cache) { regardes++; montrer(k); M[k].classList.add("vu"); } const suivait = joue && ici === "repete"; couper(); const g = f; H.montre(null); if (!suivait) peindre(); void lis(g, k, k).then(async () => { if (g !== f) return; eteindre(); /* Il répétait : après ce mot, on reprend où l'on en était. */ if (suivait) { await g.pause(0.45); repeter(); } else peindre(); }).catch((x) => { if ((x instanceof SonFerme || x instanceof SonAbsent) && g === f) muet(!suivait, x instanceof SonAbsent); }); };
   // ───────── Les boutons : un seul est plein, c'est la suite conseillée ─────────
   const compter = () => { [...points.children].forEach((x, k) => x.classList.toggle("plein", k < rang)); dit.textContent = dites ? `${H.vous ? "Dite" : "Tu l'as dite"} ${dites} fois` : ""; };
   let barre: HTMLButtonElement | null = null; const etat = (tu: string, vous: string, duree = 0) => { if (!barre) return; barre.querySelector("span")!.textContent = H.vous ? vous : tu; barre.classList.toggle("moi", !!duree); barre.style.setProperty("--d", `${duree}s`); barre.classList.remove("remplit"); if (duree) { void barre.offsetWidth; barre.classList.add("remplit"); } };

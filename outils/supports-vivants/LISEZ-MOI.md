@@ -75,9 +75,11 @@ npm ci
 node application/construire.mjs <copie de l'application> [coran] [ablutions] [priere]   # écrit <copie>/web/supports/*.html ; s'arrête si un mot n'a pas son instant
 node application/essai.js <copie> <lectures entières> <images>        # la page seule, jouée comme un élève : sept écrans, le vrai son, sans réseau
 node application/justesse.js                                          # ce que le navigateur rend d'un passage, comparé à l'original (puis justesse.py)
-node application/son-ferme.js <copie> <lectures entières> <paroles> <images>   # un appel pendant qu'un lecteur parle : aucun mot ne s'allume sans sa voix, et la page le dit
-node application/bulles.js <copie>                                      # chaque phrase de Bilal et de Khadija tient dans sa bulle : trois âges, six écrans
+node application/son-ferme.js <copie> <lectures entières> <paroles> <images>   # un appel pendant qu'un lecteur parle, ou pas de réseau : aucun mot ne s'allume sans sa voix, rien ne se compte, la page le dit, un toucher la fait repartir
+node application/bulles.js <copie>                                      # chaque phrase de Bilal et de Khadija tient dans sa bulle, et rien ne se couvre à l'écran de fin : trois âges, douze écrans (FIN=1 : la fin seulement)
 APPLI=<dossier des paroles> node essais/robot.js http://127.0.0.1:8943/supports/ablutions.html ablutions enfant   # la leçon entière (application/serveur.js) ; la prière : CORAN=<lectures entières> en plus
+DEBORDS=1 PARLE=1 DIM=587x375 APPLI=… node essais/robot.js …            # il regarde aussi ce qui déborde (essais/debords.js) ; couché, l'application laisse 80 points de moins en largeur à partir de 600
+node page/priere-jouee.mjs <copie> <images> <sortie>                    # la page courte du directeur : geste par geste, les phrases lues dans la page construite ; de même page/ablutions-jouees.mjs
 bash ../essai-comme-en-ligne/batir.sh …                               # l'application construite comme en ligne, puis jouer-voix.js et jouer-lecon.js
 ```
 

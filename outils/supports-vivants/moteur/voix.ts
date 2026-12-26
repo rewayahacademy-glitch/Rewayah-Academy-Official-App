@@ -44,6 +44,8 @@ export const sonPret = async () => { reveiller(); for (let i = 0; i < 100 && ctx
 export const heureDuSon = () => ctx?.currentTime ?? 0;
 /** Le son s'est fermé : rien ne s'allume plus, et on le dit. Jamais un verset, ni une parole, en silence. */
 export class SonFerme extends Error {}
+/** La voix d'un lecteur n'arrive pas (pas de réseau, un site qui ne répond pas). Rien ne s'allume et rien ne se compte : on n'a pas entendu. */
+export class SonAbsent extends Error {}
 /**
  * À poser quand la voix d'un vrai lecteur part : `ferme` est appelée, une fois, dès que le son se ferme ; ou dès que son horloge ne bouge plus depuis
  * une seconde, car un appareil peut dire « ouvert » un son que plus personne n'entend. Rend de quoi ne plus surveiller.

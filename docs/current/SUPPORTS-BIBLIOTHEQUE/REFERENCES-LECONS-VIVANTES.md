@@ -127,6 +127,8 @@ Mark 1.0**, domaine public. Pris là : huit des neuf paroles des ablutions et de
 plus, avec un outil libre (DeepFilterNet 3) qui baisse des fréquences et n'en ajoute aucune ; les aigus sont un peu relevés. Vérifié : ce qu'une machine entend mot par
 mot est pareil avant et après. Mesuré : le souffle est plus bas d'environ dix à vingt décibels ; « Allahou akbar » a gagné dix-neuf décibels d'aigus.
 
+**Le salut de la prière n'a pas de voix** (cherché le 26/12/2026). La collection de Hamad ad-Durayhim ne le contient pas. La seule bonne voix trouvée est celle du livret lu, chez IslamHouse ; sa source est un autre organisme que leur bureau, et l'académie est une activité payante : d'après leur seconde réponse ci-dessus, il faut d'abord voir avec lui. Elle n'est pas prise. La place attend la voix du directeur, deux secondes ; en attendant, la carte le dit et l'élève le lit.
+
 - On coupe entre deux paroles, on met à la même force ; pour ces paroles, on baisse aussi le bruit du lieu ; rien d'autre. Une sourate n'est jamais modifiée.
 - La source est citée sur la page, et le cheikh est nommé quand il récite.
 - **Un enseignant doit écouter chaque voix** avant qu'un élève l'entende.

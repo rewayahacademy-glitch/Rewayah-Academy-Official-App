@@ -46,7 +46,11 @@ const AK = "On dit «\u00a0Allâhu akbar\u00a0»";
 const LECONS = {
   ablutions: { titre: "Les ablutions", avant: "Avant, on enlève ce qui empêche l'eau de toucher la peau, comme le vernis à ongles ou la colle.", paroles: ["bismillah", "attestation", "tawwabin"],
     moments: { "Au début": 0, "Les mains": 1, "La bouche et le nez": 2, "Le visage": 3, "Les bras": 4, "La tête": 5, "Les oreilles": 5, "Les pieds": 6, "À la fin": 7, "Dans l'ordre": 8 },
-    ecrit: { we50: "La tête, maintenant : une seule fois ! On part du front, on va jusqu'au bas des cheveux… et on revient.", we60: "Et pour finir, les pieds. Le droit, puis le gauche, chevilles comprises.", we83: "Et les pieds, chevilles comprises !", wd16: "La tête : un seul passage, du front au bas des cheveux, et retour. Puis les oreilles." } },
+    // Rien qui ne soit pas dans le texte relu (pilote, 26/12/2026) : ni l'eau qu'on ne gaspille pas, ni « toujours la droite en premier », ni le verset et la sunna.
+    ecrit: { we15: "Bilal, ferme un peu le robinet, s'il te plaît.", we16: "Oups. Voilà.", we22: "Puis le nez. On aspire l'eau avec la main droite, et on la rejette avec la main gauche.", we44: "Le bras droit est fait. Au tour du gauche !",
+      wa01: "Les ablutions ? Je les fais tous les jours. Je n'oublie jamais rien.", wa10: "Les mains. C'est toi qui comptes : trois fois.", wa11: "Stop ! On a dit trois. Tu vas vider le robinet.",
+      wd01: "Les ablutions, on les refait chaque jour. Autant bien les apprendre, une bonne fois.", wd02: "On garde l'ordre, et on enchaîne sans longue pause.",
+      we50: "La tête, maintenant : une seule fois ! On part du front, on va jusqu'au bas des cheveux… et on revient.", we60: "Et pour finir, les pieds. Le droit, puis le gauche, chevilles comprises.", we83: "Et les pieds, chevilles comprises !", wd16: "La tête : un seul passage, du front au bas des cheveux, et retour. Puis les oreilles." } },
   priere: { titre: "La prière", avant: "On fait l'intention dans son cœur, sans la dire.", portee: "Ici, une unité (rak'a) et le salut\u00a0; le reste est dans le livre.", paroles: ["takbir", "ruku", "leve", "louange", "sujud", "pardon", "salut"], aLire: ["salut"], coran: [1],
     moments: { "Debout": 0, "L'inclinaison": 1, "Le redressement": 2, "La prosternation": 3, "L'assise": 4, "La deuxième unité": 0, "S'il reste des unités": 0, "Le salut": 5 },
     // Rien de religieux qui ne soit pas dans le texte relu, même juste (pilote, 26/12/2026) : ni le silence, ni la tranquillité, ni « au plus près d'Allah ».

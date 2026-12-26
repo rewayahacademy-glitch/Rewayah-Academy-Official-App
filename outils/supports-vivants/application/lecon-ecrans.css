@@ -10,14 +10,26 @@
 @media (max-width:359px),(max-height:460px){.depart-b .ic{display:none}.depart-b .choix{grid-template-columns:auto;padding:6px 13px;text-align:center}.depart-b .t{white-space:nowrap}}
 
 /* Le plus petit téléphone : quatre lignes tiennent dans la bulle (application/bulles.js) */
-@media (max-width:359px){.bulle{font-size:16px;line-height:1.15;padding:5px 14px}}
-/* Un téléphone couché : tout se lit entre les deux personnages, sur deux lignes */
+@media (max-width:359px){.bulle{font-size:16px;line-height:1.15;padding:5px 14px}.buts{left:-10%;right:-10%;font-size:13.5px;gap:4px 8px}.page-m{font-size:13px;padding:0 1px;gap:1px}.page-m .ic{width:19px;height:19px}}
+/* La fin : sur un téléphone, les boutons sont sous le dessin, à la place de la bulle ; ils ne couvrent plus ce qu'on lit. */
+@media (max-width:519px){.cloture~.rang.bas{bottom:-66px}}
+@media (max-height:699px){.cloture{top:47%;left:-6%;right:-6%}.cloture~.rang.bas{left:-9%;right:-9%}}
+@media (max-width:359px){.cloture{gap:3px}.cloture b{font-size:21px}}
+/* Le titre d'une étape ne cache pas la tête : plus petit sur un téléphone, à côté du dessin quand il est couché. */
+@media (max-width:519px){.chapitre{font-size:clamp(13.5px,3.85vw,17px)}}
+@media (max-width:359px){.chapitre{left:-9%;top:-3%}}
+/* Un téléphone couché : tout se lit entre les deux personnages. La bulle est posée en bas et grandit vers le haut : une longue phrase ne dépasse jamais. */
 @media (max-height:519px) and (min-aspect-ratio:13/10){
+  .bulle:not(.libre),.consigne{top:auto!important;bottom:4px!important;height:auto!important;min-height:48px}[data-vue=carte] .bulle:not(.libre),[data-vue=carte] .consigne{min-height:40px}
+  .chapitre{left:-34%}[data-vue=carte] .bulle:not(.libre){max-width:92%!important}
+  /* Une consigne passe devant les personnages : sur le fond du sol, elle se lit toujours. */
+  [data-vue=scene] .consigne{background:#4E2983;border-radius:14px}[data-ton=adolescent] [data-vue=scene] .consigne,[data-ton=adolescent][data-vue=scene] .consigne{background:#120A22}[data-ton=adulte] [data-vue=scene] .consigne,[data-ton=adulte][data-vue=scene] .consigne{background:#E7DCF8}
+  .cloture{top:52%;left:-12%;right:-12%;gap:3px;line-height:1.3}.cloture b{font-size:23px}.cloture~.rang.bas{bottom:-54px;left:-40%;right:-40%}.cloture~.rang.bas .choix{white-space:nowrap}
   .depart p{top:50%}.depart-b .sous{white-space:nowrap}
   /* Il n'y a pas la place du dessin et de la phrase : la phrase. */
   [data-support=priere]:has(.depart) #scene .corps{visibility:hidden}
   .bulle{font-size:16.5px;line-height:1.18;padding:3px 16px;border-radius:16px}.bulle .pointe{display:none}[data-vue=carte] .bulle{font-size:15px;padding:2px 14px}.consigne{font-size:16.5px;line-height:1.2;padding:2px 8px}.murmure{font-size:14px}
-  .buts{top:66%;font-size:13.5px;gap:3px 10px}.but-dit{font-size:20px}.chapitre{font-size:15.5px}.choix{font-size:16px;min-height:46px;padding:5px 16px}.cloture{font-size:15px}
+  .buts{left:-14%;right:-14%;top:65%;font-size:13.5px;gap:3px 10px}.but-dit{font-size:20px}.chapitre{font-size:15.5px}.choix{font-size:16px;min-height:46px;padding:5px 16px}.cloture{font-size:15px}
 }
 /* Une tablette : on lit d'un peu plus loin */
 @media (min-width:700px) and (min-height:900px){
@@ -25,3 +37,15 @@
   .rang.apres{--w:min(94vw,600px);bottom:-104px}.apres .choix.fort{max-width:none}
   [data-vue=carte] .bulle{font-size:23px;padding:8px 24px}.un-temps{font-size:21px;min-height:58px}.un-temps .ic{width:26px;height:26px}.quand-i{font-size:21px}.fois-i{font-size:19px}.points-i i{width:19px;height:19px}.actions-i .choix{min-height:74px}.sortie-i{font-size:21px;min-height:52px}.liste-i{padding-inline:28px}.ligne-i{padding:14px 24px 18px}.ligne-i .ar{font-size:46px}.ligne-i .fr{font-size:20px}.ligne-i .quand-i{font-size:17px}.etat-i{font-size:16px}
 }
+/* Un petit téléphone couché : une bulle plus large, donc moins haute ; à côté de la parole, les mots des boutons sans leur dessin */
+@media (max-height:519px) and (max-width:699px) and (min-aspect-ratio:13/10){
+  .cloture{top:47%;left:3%;right:3%}
+  .bulle:not(.libre),.consigne{max-width:66%!important}.temps{gap:2px}.un-temps{font-size:13.5px;padding:4px 1px}
+  .actions-i{gap:6px}.actions-i .choix{font-size:15px;padding:4px 6px}.actions-i .choix:not(:only-child) .ic{display:none}.quand-i{font-size:14px;line-height:1.22;gap:8px}.quand-i svg{height:46px;max-width:60px}.quand-i:has(.sans-voix-i) svg{display:none}
+}
+/* Très peu de hauteur (un petit téléphone couché, ou la barre du navigateur) : la parole et ses boutons, sans le petit dessin */
+@media (max-height:369px) and (min-aspect-ratio:13/10){
+  .invoc{gap:4px 12px}.temps{padding:2px}.un-temps{min-height:40px}.actions-i .choix{min-height:44px;padding-block:3px}.sortie-i{min-height:34px;padding-block:2px}
+  .quand-i{font-size:14px;line-height:1.18}.quand-i svg{display:none}.fois-i{min-height:16px;font-size:13.5px}.points-i i{width:12px;height:12px}.invoc:has(.sans-voix-i) .fois-i{display:none}
+}
+@media (max-height:339px) and (min-aspect-ratio:13/10){.buts{top:63%;font-size:12.5px;line-height:1.12}.cloture{top:44%;left:-10%;right:-10%;font-size:14px;gap:2px}.cloture b{font-size:20px}}

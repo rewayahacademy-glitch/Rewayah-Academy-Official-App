@@ -6,6 +6,7 @@
 //   directeur, 22/12/2026 : quand la lettre parle, les personnages attendent). Un seul chevauchement est une erreur. PARLE=2 : il touche les lettres sans arrêt.
 //   APPLI=<dossier des paroles> (et CORAN=<dossier des sourates entières>, si la leçon en récite une) : la page que l'application sert (adresse : http://127.0.0.1:8943/supports/ablutions.html, application/serveur.js) ; il touche « Commencer ».
 //   CADRE=<paramètres du livre> (avec APPLI) : dans l'application construite comme en ligne (outils/essai-comme-en-ligne) ; <adresse> : son port ; il touche « Jouer ».
+//   DEBORDS=1 : il regarde aussi, à chaque tour, si un texte sort de sa place ou si deux choses se couvrent (essais/debords.js).
 //   VUES=<dossier/nom> : une image toutes les deux ou trois secondes, pour regarder la leçon entière.   DIM=1280x800 : un autre écran.
 const { chromium } = require("playwright");
 (async () => {
@@ -26,11 +27,13 @@ const { chromium } = require("playwright");
     const I = document.querySelector("#mains .invoc:not(.part)"), f = I?.querySelector(".actions-i .fort"), N = document.querySelector("#mains .nav-c"), T = N && [...document.querySelectorAll("#mains .temps-c .un-temps")].findIndex((x) => x.getAttribute("aria-pressed") === "true");
     return { i: L.i, boutons: B, carte: I ? { fort: f?.classList.contains("en-cours") ? null : f?.textContent ?? null, sortie: !I.querySelector(".sortie-i.absent"), nom: I.querySelector(".tr")?.textContent } : null, livre: !!document.querySelector(".mushaf.seule"), temps: N ? T : -1, sourate: !!document.querySelector("#mains .sourate"), g: g ? [g[0], g[1].map((q) => [q.x, q.y])] : null, tri: tri && l ? ["ba", "ta", "tha"].indexOf(l.nom) : -1, passes: L.passes ?? 0, eau: window.__eau, libre: L.attendu === "libre", fini: window.__fini };
   });
+  const debords = process.env.DEBORDS ? new Map() : null, mesurer = require("./debords"), sec = (x) => x.replace(/ \(.*\)$| de \d+$/, "");
   const cartes = new Set(); let avant = -1, t0 = Date.now(), vide = 0, vus = 0, tv = 0, nv = 0; const debut = Date.now(), CHOIX = [/J'ai fini$/, /trompé/, /C'est juste/, /^1 fois/, /Encore une fois/, /Revanche/, /Continuer/, /J'ai fait ma leçon/, /Envoyer/, /Terminer/];
   for (;;) {
     const s = await etat(); if (!s || s.fini) break; if (s.i !== avant) { if (avant >= 0) console.log(`  étape ${avant + 1} : ${((Date.now() - t0) / 1000).toFixed(1)} s`); avant = s.i; t0 = Date.now(); vus = 0; }
     if (Date.now() - t0 > (PARLE ? 240000 : 150000) || Date.now() - debut > 540000) { console.log("BLOQUÉ à l'étape", s.i + 1, nom, JSON.stringify(s).slice(0, 300)); await p.screenshot({ path: `bloque-${nom}.png` }); await b.close(); process.exit(1); }
     if (process.env.VUES && Date.now() - tv > 2400) { tv = Date.now(); await p.screenshot({ path: `${process.env.VUES}-${String(nv++).padStart(3, "0")}.png` }); }
+    if (debords) { const L = await F.evaluate(mesurer); if (L.length) { await attend(0.35); const R = (await F.evaluate(mesurer)).map(sec); for (const x of L) if (R.includes(sec(x))) debords.set(sec(x), x); } }
     let fait = true;
     if (s.sourate) await F.locator("#mains .sourate").nth(1).click().catch(() => {});
     // La carte d'une parole : la première, il la fait en entier (écouter, répéter, par cœur) ; les autres, il les quitte aussitôt, comme on en a le droit.
@@ -56,6 +59,7 @@ const { chromium } = require("playwright");
   }
   // Deux voix ne se couvrent jamais : ni un personnage et le lecteur, ni deux personnages. On compare ce qui s'entend (du premier au dernier mot), pas les fichiers.
   if (e) { await p.waitForTimeout(1200); const seule = !e.cadre() && !!(await e.la(/^Jouer avec/)); if (!seule) erreurs++; console.log(seule ? "Terminer ramène au livre" : "ERREUR : Terminer ne ramène pas au livre"); }
+  if (debords?.size) { erreurs += debords.size; for (const x of debords.values()) console.log("DÉBORDE", x); }
   const S = await F.evaluate(() => { const J = window.__lecon.journal.filter((x) => x.a - x.de > 0.05), V = J.filter((x) => x.quoi === "voix"), Q = J.filter((x) => x.quoi === "lecteur"), C = [], E = []; for (const q of Q) for (const v of V) { const d = Math.min(q.a, v.a) - Math.max(q.de, v.de); if (d > 0.08) C.push([v.id, Math.round(d * 100) / 100]); } V.forEach((v, i) => V.slice(i + 1).forEach((w) => { const d = Math.min(w.a, v.a) - Math.max(w.de, v.de); if (d > 0.06) E.push([v.id, w.id, Math.round(d * 100) / 100]); })); return { lus: Q.length, dits: V.length, C, E }; }).catch(() => null);
   if (S && PARLE) { console.log(`SONS ${nom} ${demande ?? ""} : ${S.lus} sons du lecteur, ${S.dits} répliques, ${S.C.length} chevauchement(s) avec le lecteur ${JSON.stringify(S.C.slice(0, 6))}, ${S.E.length} entre eux ${JSON.stringify(S.E.slice(0, 6))}`); if (S.C.length || S.E.length) erreurs++; }
   const r = await F.evaluate(() => window.__fini).catch(() => null); await b.close(); console.log(`FINI ${nom} ${demande ?? "entier"} en ${((Date.now() - debut) / 1000).toFixed(0)} s, ${erreurs} erreur(s)${r ? ", " + JSON.stringify(r) : ""}`); process.exit(erreurs ? 1 : 0);
