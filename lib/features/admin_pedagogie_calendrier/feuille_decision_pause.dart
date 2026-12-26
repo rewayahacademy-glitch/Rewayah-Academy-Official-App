@@ -91,12 +91,23 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
     final p = t.calendrier.pauses;
     final DemandePauseDirection d = widget.demande;
     final TextTheme textes = Theme.of(context).textTheme;
+    // Des le 1er, une demande ne s'accepte plus. Le jour est celui de
+    // l'academie, dit par le serveur ; celui de l'appareil ne sert que si le
+    // serveur ne le dit pas encore.
     final DateTime jour = ref.watch(horlogeFormulairesProvider)();
-    final DateTime aujourdhui = DateTime(jour.year, jour.month, jour.day);
-    // Le mois est commence depuis au moins un jour : le serveur ne l'accepte
-    // plus. Le jour meme, il l'accepte encore, et le mois reste du.
-    final bool tropTard = d.debut.isBefore(aujourdhui);
-    final bool commence = d.moisCommence ?? !d.debut.isAfter(aujourdhui);
+    final bool commence =
+        d.moisCommence ??
+        !d.debut.isAfter(DateTime(jour.year, jour.month, jour.day));
+    final bool nonPaye =
+        ref.watch(filePausesProvider).value?.moisEntierNonPaye ?? false;
+    final String? argent = commence
+        ? p.refus.debutPasse
+        : nonPaye
+        ? <String>[
+            if (d.moisPaye) p.moisDemandeDejaPaye else p.moisDemandeNonPaye,
+            if (d.detteAvant) p.detteAvant,
+          ].join(' ')
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -111,10 +122,10 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
           Ecart.vSm,
           Text(libelleTranche(d.cohorte!), style: textes.bodyMedium),
         ],
-        if (tropTard || commence) ...<Widget>[
+        if (argent != null) ...<Widget>[
           Ecart.vSm,
           Text(
-            tropTard ? p.refus.debutPasse : p.moisDu,
+            argent,
             key: const ValueKey<String>('pause-decision-argent'),
             style: textes.bodyMedium,
           ),
@@ -138,7 +149,7 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
           ),
         ],
         Ecart.vLg,
-        if (!tropTard) ...<Widget>[
+        if (!commence) ...<Widget>[
           ActionPrincipale(
             key: const ValueKey<String>('pause-accepter'),
             libelle: p.accepter,

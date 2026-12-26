@@ -158,9 +158,11 @@ INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, sessi
    'ended', 'standard', 'fa0000c1-0000-4000-8000-00000000000a'),
   ('fa0000e1-0000-4000-8000-000000000003', pg_temp.p(5), now() - interval '2 days', now() - interval '2 days' + interval '1 hour',
    'ended', 'standard', 'fa0000c1-0000-4000-8000-00000000000b');
+-- Une seance a venir, a 3 h (UTC) : jamais a l'heure d'une classe. Posee « dans quatre jours a la meme heure », elle tombait
+-- sur le cours du mardi ou du mercredi quand le scenario etait joue le vendredi ou le samedi en fin d'apres-midi.
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id) VALUES
-  ('fa0000e1-0000-4000-8000-000000000004', pg_temp.p(5), now() + interval '4 days', now() + interval '4 days' + interval '1 hour',
-   'planned', 'standard', NULL);
+  ('fa0000e1-0000-4000-8000-000000000004', pg_temp.p(5), date_trunc('day', now()) + interval '4 days 3 hours',
+   date_trunc('day', now()) + interval '4 days 4 hours', 'planned', 'standard', NULL);
 INSERT INTO public.session_participants (session_id, profile_id, role) VALUES
   ('fa0000e1-0000-4000-8000-000000000004', pg_temp.p(42), 'student'),
   ('fa0000e1-0000-4000-8000-000000000001', pg_temp.p(41), 'student'),

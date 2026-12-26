@@ -33140,6 +33140,15 @@ class Traductions$calendrier$pauses$fr {
 	/// fr: 'Les mois entiers qui suivent ne se paient pas : choisissez alors le dernier jour d'un mois.'
 	String get moisSuivantsNonPayes => 'Les mois entiers qui suivent ne se paient pas : choisissez alors le dernier jour d\'un mois.';
 
+	/// fr: 'Ce mois ne se paiera pas.'
+	String get moisDemandeNonPaye => 'Ce mois ne se paiera pas.';
+
+	/// fr: 'Ce mois est déjà payé : la somme servira au mois suivant.'
+	String get moisDemandeDejaPaye => 'Ce mois est déjà payé : la somme servira au mois suivant.';
+
+	/// fr: 'Un mois d'avant n'est pas encore payé : il reste dû.'
+	String get detteAvant => 'Un mois d\'avant n\'est pas encore payé : il reste dû.';
+
 	/// fr: 'Accorder la pause'
 	String get exceptionEnregistrer => 'Accorder la pause';
 

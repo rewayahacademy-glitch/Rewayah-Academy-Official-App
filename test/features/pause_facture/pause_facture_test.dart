@@ -303,16 +303,81 @@ void main() {
       });
     }
 
-    for (final (String nom, DateTime jour, String? phrase, bool accepter)
-        in <(String, DateTime, String?, bool)>[
-          ('mois a venir', DateTime(2027, 1, 12), null, true),
-          ('le jour meme', DateTime(2027, 2), 'du', true),
-          ('mois deja commence', DateTime(2027, 2, 5), 'tard', false),
+    // Le jour de l'academie vient du serveur ; celui de l'appareil ne sert que
+    // si le serveur ne le dit pas.
+    final p = t.calendrier.pauses;
+    for (final (
+          String nom,
+          DateTime jour,
+          bool regle,
+          Map<String, Object?> demande,
+          String? phrase,
+          bool accepter,
+        )
+        in <(String, DateTime, bool, Map<String, Object?>, String?, bool)>[
+          (
+            'mois a venir',
+            DateTime(2027, 1, 12),
+            true,
+            <String, Object?>{'mois_commence': false},
+            p.moisDemandeNonPaye,
+            true,
+          ),
+          (
+            'mois a venir, deja paye',
+            DateTime(2027, 1, 12),
+            true,
+            <String, Object?>{'mois_commence': false, 'mois_paye': true},
+            p.moisDemandeDejaPaye,
+            true,
+          ),
+          (
+            'mois a venir, un mois d avant impaye',
+            DateTime(2027, 1, 12),
+            true,
+            <String, Object?>{'mois_commence': false, 'dette_avant': true},
+            '${p.moisDemandeNonPaye} ${p.detteAvant}',
+            true,
+          ),
+          (
+            'mois a venir, serveur d avant',
+            DateTime(2027, 1, 12),
+            false,
+            <String, Object?>{},
+            null,
+            true,
+          ),
+          (
+            'le 1er a l academie, la veille sur l appareil',
+            DateTime(2027, 1, 31),
+            true,
+            <String, Object?>{'mois_commence': true, 'mois_paye': true},
+            p.refus.debutPasse,
+            false,
+          ),
+          (
+            'le 1er sur l appareil, la veille a l academie',
+            DateTime(2027, 2),
+            true,
+            <String, Object?>{'mois_commence': false},
+            p.moisDemandeNonPaye,
+            true,
+          ),
+          (
+            'le 1er, serveur d avant',
+            DateTime(2027, 2),
+            false,
+            <String, Object?>{},
+            p.refus.debutPasse,
+            false,
+          ),
         ]) {
       testWidgets('demande : $nom', (WidgetTester tester) async {
         await _direction(
           tester,
-          FausPauses(file: filePauseServeur(regle: true)),
+          FausPauses(
+            file: filePauseServeur(regle: regle, demande: demande),
+          ),
           jour,
         );
         await tester.tap(find.text('Mariam Benali').first);
@@ -323,16 +388,15 @@ void main() {
         if (phrase == null) {
           expect(argent, findsNothing);
         } else {
-          expect(
-            tester.widget<Text>(argent).data,
-            phrase == 'du'
-                ? t.calendrier.pauses.moisDu
-                : t.calendrier.pauses.refus.debutPasse,
-          );
+          expect(tester.widget<Text>(argent).data, phrase);
         }
         expect(
           find.byKey(const ValueKey<String>('pause-accepter')),
           accepter ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('pause-refuser')),
+          findsOneWidget,
         );
       });
     }

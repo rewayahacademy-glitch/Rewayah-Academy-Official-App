@@ -378,6 +378,12 @@ END $$;
 
 ALTER TABLE public.sessions DISABLE TRIGGER sessions_tresorerie_timestamps;
 -- 25. Ce que la direction lit avant son geste : la regle est en service, et une demande dont le mois est commence le dit.
+CREATE FUNCTION essai.lu(p int) RETURNS text LANGUAGE sql AS $$
+  SELECT (x->>'mois_paye')||' '||(x->>'dette_avant') FROM jsonb_array_elements(public.pauses_a_traiter()->'a_traiter') x
+   WHERE x->>'eleve_id' = essai.eleve(p)::text AND (x->>'debut')::date = essai.m(1) $$;
+CREATE FUNCTION essai.demande(p int) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO public.pauses_eleve(student_id,type,debut,fin,statut,demandee_par,repondre_avant)
+  VALUES (essai.eleve(p),'mois',essai.m(1),essai.fin(1),'demandee',essai.titulaire(p),current_date+1) $$;
 CREATE FUNCTION essai.c25() RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v jsonb;
 BEGIN
@@ -387,8 +393,30 @@ BEGIN
   PERFORM essai.dir(); v := public.pauses_a_traiter();
   PERFORM essai.egal(v->'regle'->>'mois_entier_non_paye','true','regle en service');
   PERFORM essai.egal((SELECT string_agg(x->>'mois_commence',' ' ORDER BY x->>'debut') FROM jsonb_array_elements(v->'a_traiter') x),'true false','mois commence, mois a venir');
+  PERFORM essai.egal(essai.lu(1),'false false','rien de paye, aucune dette');
   PERFORM public.pause_decider((SELECT id FROM public.pauses_eleve WHERE student_id=essai.eleve(1) AND debut=essai.m(1)),true,NULL);
   PERFORM essai.egal((SELECT params->>'mois_du' FROM public.notifications WHERE evenement='pause_repondue' AND destinataire=essai.titulaire(1)),'false','la famille lit que ce mois ne se paie pas');
+END $$;
+
+-- 26. Elle lit aussi si le mois est deja paye (d'avance, puis avec sa facture), et s'il reste une dette d'avant ; une facture du
+--     mois demande n'est pas une dette d'avant.
+CREATE FUNCTION essai.c26() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM essai.demande(1); PERFORM essai.demande(6); PERFORM essai.demande(7);
+  PERFORM essai.emettre(1); PERFORM essai.dette(6,-1); PERFORM essai.dir();
+  PERFORM essai.egal(essai.lu(1),'false false','facture du mois demande, impayee');
+  PERFORM essai.egal(essai.lu(6),'false true','dette d''avant');
+  PERFORM essai.regler(1,'cs_26'); PERFORM essai.dir();
+  PERFORM essai.egal(essai.lu(1),'true false','facture du mois payee');
+  PERFORM essai.regler(7,'cs_26b'); PERFORM essai.dir();
+  PERFORM essai.egal(essai.lu(7),'true false','paye');
+END $$;
+-- 27. Le mois paye d'avance, avant toute facture.
+CREATE FUNCTION essai.c27() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM essai.demande(1); PERFORM essai.regler(1,'cs_27');
+  PERFORM essai.vrai(essai.argent(1) LIKE '%engagements '||to_char(essai.m(1),'YYYY-MM')||' x1 55.00%','montage : '||essai.argent(1));
+  PERFORM essai.dir(); PERFORM essai.egal(essai.lu(1),'true false','paye d''avance');
 END $$;
 
 DO $$
@@ -406,7 +434,7 @@ BEGIN
     UPDATE public.groupe_membres SET joined_at=essai.m(-4) WHERE student_id=essai.eleve(i);
   END LOOP;
   PERFORM essai.creer_eleve(8,1,'a_jour','offert');
-  FOR i IN 1..25 LOOP
+  FOR i IN 1..27 LOOP
     BEGIN
       EXECUTE 'SELECT essai.c'||lpad(i::text,2,'0')||'()';
       RAISE EXCEPTION 'cas_vert';
@@ -418,4 +446,4 @@ BEGIN
 END $$;
 ROLLBACK;
 \o
-SELECT 'PAUSE ET PAIEMENT : 25 cas verts' AS bilan;
+SELECT 'PAUSE ET PAIEMENT : 27 cas verts' AS bilan;

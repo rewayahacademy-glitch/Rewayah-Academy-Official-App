@@ -16335,6 +16335,9 @@ class _Traductions$calendrier$pauses$ar extends Traductions$calendrier$pauses$fr
 	@override String get exceptionFin => 'آخر يوم من التوقف';
 	@override String get moisDu => 'بدأ هذا الشهر، فرسومه مستحقة.';
 	@override String get moisSuivantsNonPayes => 'أما الأشهر الكاملة التي تليه فلا رسوم عليها، على أن ينتهي التوقف حينئذ في آخر يوم من الشهر.';
+	@override String get moisDemandeNonPaye => 'لن يُدفع شيء عن هذا الشهر.';
+	@override String get moisDemandeDejaPaye => 'رسوم هذا الشهر مدفوعة، وستُحتسب عن الشهر الذي يليه.';
+	@override String get detteAvant => 'ما زال شهر سابق غير مدفوع، ورسومه مستحقة.';
 	@override String get exceptionEnregistrer => 'منح التوقف';
 	@override String get terminerAction => 'إنهاء التوقف';
 	@override String get terminerTitre => 'إنهاء التوقف الاستثنائي';

@@ -15939,6 +15939,9 @@ class _Traductions$calendrier$pauses$en extends Traductions$calendrier$pauses$fr
 	@override String get exceptionFin => 'Last day of the break';
 	@override String get moisDu => 'This month has already started, so it is still owed.';
 	@override String get moisSuivantsNonPayes => 'Any full month after it is free of charge: in that case, pick the last day of a month.';
+	@override String get moisDemandeNonPaye => 'There will be nothing to pay for this month.';
+	@override String get moisDemandeDejaPaye => 'This month has already been paid for: the money will cover the next one.';
+	@override String get detteAvant => 'An earlier month has not been paid yet and is still owed.';
 	@override String get exceptionEnregistrer => 'Grant the break';
 	@override String get terminerAction => 'End the break';
 	@override String get terminerTitre => 'End the exceptional break';

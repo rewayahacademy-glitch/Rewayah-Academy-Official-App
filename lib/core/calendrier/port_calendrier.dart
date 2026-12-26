@@ -895,6 +895,8 @@ class DemandePauseDirection {
     this.cohorte,
     this.repondreAvant,
     this.moisCommence,
+    this.moisPaye = false,
+    this.detteAvant = false,
   });
 
   /// Lit une demande ; `null` si illisible.
@@ -918,6 +920,8 @@ class DemandePauseDirection {
       enRetard: brut['en_retard'] == true,
       moisAccordes: (brut['mois_accordes'] as num?)?.toInt() ?? 0,
       moisCommence: brut['mois_commence'] as bool?,
+      moisPaye: brut['mois_paye'] == true,
+      detteAvant: brut['dette_avant'] == true,
     );
   }
 
@@ -948,9 +952,15 @@ class DemandePauseDirection {
   /// Mois de pause deja accordes a cet eleve sur la fenetre.
   final int moisAccordes;
 
-  /// Vrai quand le mois demande a deja commence : il reste du. `null` quand le
-  /// serveur ne le dit pas encore.
+  /// Vrai quand le mois demande a deja commence, au jour de l'academie : la
+  /// demande ne s'accepte plus. `null` quand le serveur ne le dit pas encore.
   final bool? moisCommence;
+
+  /// Vrai quand le mois demande est deja paye : la somme servira au suivant.
+  final bool moisPaye;
+
+  /// Vrai quand un mois d'avant n'est pas encore paye : il reste du.
+  final bool detteAvant;
 }
 
 /// Une decision recente de la direction (pause d'exception comprise).

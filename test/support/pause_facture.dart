@@ -251,11 +251,19 @@ Future<GoRouter> monterFoyerPause(
 
 /// `pauses_a_traiter` : une demande sur fevrier 2027 ; [regle] : le serveur dit
 /// qu'un mois entier en pause ne se paie pas.
-Map<String, Object?> filePauseServeur({required bool regle}) {
+Map<String, Object?> filePauseServeur({
+  required bool regle,
+  Map<String, Object?> demande = const <String, Object?>{},
+}) {
   final Map<String, Object?> f = fileServeur();
   return <String, Object?>{
     ...f,
-    'a_traiter': <Object?>[(f['a_traiter']! as List<Object?>).first],
+    'a_traiter': <Object?>[
+      <String, Object?>{
+        ...(f['a_traiter']! as List<Object?>).first! as Map<String, Object?>,
+        ...demande,
+      },
+    ],
     'regle': <String, Object?>{
       'exception_mois_max': 3,
       if (regle) 'mois_entier_non_paye': true,

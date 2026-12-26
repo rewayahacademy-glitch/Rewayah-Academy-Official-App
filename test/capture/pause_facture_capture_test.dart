@@ -63,16 +63,49 @@ void main() {
           });
         }
 
-        for (final (String nom, DateTime jour, Finder Function() ou)
-            in <(String, DateTime, Finder Function())>[
+        for (final (
+              String nom,
+              DateTime jour,
+              Map<String, Object?> demande,
+              Finder Function() ou,
+            )
+            in <(String, DateTime, Map<String, Object?>, Finder Function())>[
               (
                 'direction-exception',
                 DateTime(2027, 1, 12),
+                const <String, Object?>{},
                 () => find.byKey(const ValueKey<String>('pause-exception')),
+              ),
+              (
+                'direction-mois-a-venir',
+                DateTime(2027, 1, 12),
+                const <String, Object?>{
+                  'demandee_le': '2027-01-11T09:00:00+00:00',
+                  'repondre_avant': '2027-01-14',
+                  'mois_commence': false,
+                },
+                () => find.text('Mariam Benali').first,
+              ),
+              (
+                'direction-mois-deja-paye',
+                DateTime(2027, 1, 12),
+                const <String, Object?>{
+                  'demandee_le': '2027-01-11T09:00:00+00:00',
+                  'repondre_avant': '2027-01-14',
+                  'mois_commence': false,
+                  'mois_paye': true,
+                  'dette_avant': true,
+                },
+                () => find.text('Mariam Benali').first,
               ),
               (
                 'direction-mois-commence',
                 DateTime(2027, 2),
+                const <String, Object?>{
+                  'demandee_le': '2027-01-29T09:00:00+00:00',
+                  'repondre_avant': '2027-02-01',
+                  'mois_commence': true,
+                },
                 () => find.text('Mariam Benali').first,
               ),
             ]) {
@@ -88,7 +121,9 @@ void main() {
                   FauxCalendrierDirection(),
                 ),
                 portPausesProvider.overrideWithValue(
-                  FausPauses(file: filePauseServeur(regle: true)),
+                  FausPauses(
+                    file: filePauseServeur(regle: true, demande: demande),
+                  ),
                 ),
                 horlogeFormulairesProvider.overrideWithValue(() => jour),
               ],

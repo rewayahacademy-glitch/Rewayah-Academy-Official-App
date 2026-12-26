@@ -7,7 +7,7 @@
 --   private.pause_notifier_reponse et public.pause_exception_accorder : la famille apprend aussi une pause d'exception, si le mois
 --     commence reste du, et ou passe un mois deja paye.
 --   public.pause_demander : une avance de plusieurs mois sur ce mois va a la direction.
---   public.pauses_a_traiter : « mois_commence » par demande.
+--   public.pauses_a_traiter : par demande, mois commence (elle ne s'accepte plus), mois deja paye, dette d'avant.
 -- Le reglage pause.demande_famille_ouverte n'est pas touche. A installer en dernier, apres 20261226400240. Les pauses passees ne
 -- sont pas corrigees. Rejouable : oui. Must-pass : supabase/tests/scenarios_pause_paiement.sql.
 SET LOCAL lock_timeout = '5s';
@@ -31,7 +31,21 @@ BEGIN
   RETURN NULL;
 END;
 $f$;
-REVOKE ALL ON FUNCTION private.pause_suivre() FROM public, anon, authenticated, service_role;
+-- Ce que la direction lit avant de repondre : ce mois est-il deja paye, un mois d'avant est-il encore du ?
+CREATE OR REPLACE FUNCTION private.pause_deja_payee(p_eleve uuid, p_mois date) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                  WHERE f.profile_id = p_eleve AND f.mois = p_mois AND f.statut = 'financee' AND f.total_mineur > 0)
+      OR EXISTS (SELECT 1 FROM public.engagements_prepaiement e
+                  WHERE e.profile_id = p_eleve AND e.annule_le IS NULL AND p_mois >= e.mois_debut
+                    AND p_mois < (e.mois_debut + pg_catalog.make_interval(months => e.nb_mois))::date);
+$f$;
+CREATE OR REPLACE FUNCTION private.pause_dette_avant(p_eleve uuid, p_mois date) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                  WHERE f.profile_id = p_eleve AND f.mois < p_mois AND f.statut = 'a_financer' AND f.total_mineur > 0);
+$f$;
+REVOKE ALL ON FUNCTION private.pause_suivre(), private.pause_deja_payee(uuid, date), private.pause_dette_avant(uuid, date) FROM public, anon, authenticated, service_role;
 
 -- Chaque fonction est prise telle qu'elle est en service : une autre version que celle attendue arrete tout, rien n'est installe.
 DO $patchs$
@@ -86,7 +100,7 @@ $a$,
                 WHERE e.profile_id = p_eleve_id AND e.annule_le IS NULL AND e.nb_mois > 1 AND v_debut >= e.mois_debut
                   AND v_debut < (e.mois_debut + pg_catalog.make_interval(months => e.nb_mois))::date);
 $a$]]),
-    ('public.pauses_a_traiter()', '3fc6cc8878766c9c7dff6d6964ec965d', '908af0679c0a369965efeb568ed19077', ARRAY[
+    ('public.pauses_a_traiter()', '3fc6cc8878766c9c7dff6d6964ec965d', 'b914462cdc3b3a77230486c77600f2f9', ARRAY[
       [$a$      'exception_mois_max', public.app_config_int('pause.exception_mois_max', 3)),
     'a_traiter'$a$,
        $a$      'exception_mois_max', public.app_config_int('pause.exception_mois_max', 3),
@@ -95,7 +109,8 @@ $a$]]),
       [$a$               'en_retard', p.repondre_avant < private.jour_academie(),
 $a$,
        $a$               'en_retard', p.repondre_avant < private.jour_academie(),
-               'mois_commence', p.debut <= private.fac_aujourdhui(),  -- PAUSE : accordee maintenant, ce mois reste du
+               'mois_commence', p.debut <= private.jour_academie(),  -- PAUSE : le meme jour que pause_decider
+               'mois_paye', private.pause_deja_payee(p.student_id, p.debut), 'dette_avant', private.pause_dette_avant(p.student_id, p.debut),
 $a$]])
   ) x(fonction, avant, apres, morceaux) LOOP
     SELECT p.prosrc, pg_catalog.pg_get_functiondef(p.oid) INTO v_src, v_def
