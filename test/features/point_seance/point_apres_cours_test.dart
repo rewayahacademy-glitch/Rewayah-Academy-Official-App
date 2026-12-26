@@ -54,7 +54,7 @@ Future<GoRouter> _accueil(
     enseignant: service,
     surcharges: <Override>[
       portPointSeanceProvider.overrideWithValue(port),
-      maintenantJourneeProvider.overrideWithValue(() => _apres),
+      heureEnseignantProvider.overrideWithValue(() => _apres),
     ],
   );
   await stabiliser(tester);

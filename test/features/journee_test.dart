@@ -2198,6 +2198,42 @@ void main() {
       });
     }
 
+    // Relecture de #1165 (M3) : sans l'enseignant, pas de cours. L'heure du
+    // serveur decide du bouton ; sans elle, celle de l'appareil.
+    for (final (String cas, Duration ecart, bool lue, bool bouton)
+        in const <(String, Duration, bool, bool)>[
+          ('en retard d une heure', Duration(hours: 1), true, true),
+          ('en avance de trois heures', Duration(hours: -3), true, true),
+          ('en retard, serveur muet', Duration(hours: 1), false, false),
+          ('a l heure, serveur muet', Duration.zero, false, true),
+        ]) {
+      testWidgets('telephone $cas, deux minutes avant le cours : « Rejoindre '
+          'la salle » ${bouton ? 'est la' : 'attend l heure de l appareil'}', (
+        WidgetTester tester,
+      ) async {
+        final DateTime debut = _anNour().debut;
+        final DateTime serveur = debut.subtract(const Duration(minutes: 2));
+        _fenetre(tester, const Size(390, 2400));
+        await tester.pumpWidget(
+          hote(
+            const JourneePage(),
+            surcharges: _surcharges(
+              horloge: () => serveur.subtract(ecart),
+              ecartServeur: lue ? ecart : null,
+              enseignant: FauxServiceEnseignant()
+                ..groupesRendus = DonneesEnseignantDemo.groupes()
+                ..seancesRendues = <SeanceEnseignant>[_anNour()],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(t.enseignant.journee.rejoindreSalle),
+          bouton ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
     testWidgets('pas de bouton a T-21, le bouton a T-20 pile : le minuteur '
         'vise la bascule, pas la minute suivante', (WidgetTester tester) async {
       // Mes classes. Cours a 17:30 (_anNour), salle ouverte a 17:10. Monte a
