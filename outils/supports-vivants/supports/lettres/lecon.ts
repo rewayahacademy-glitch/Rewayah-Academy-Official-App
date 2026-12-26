@@ -164,7 +164,7 @@ export class Lettres extends Support {
     else {
       await this.recit(async () => {
         await this.pause(0.4); await this.dit("e04", null, null, { ecouteVers: "scene", surMot: { belles: () => this.aparte("x02") } });
-        await this.dit("e05", null, null, { surMot: { atchoum }, ecouteVers: "autre" }); atchoum(); await this.dit("e06", null, null); await this.dit("e07", null, null, { surMot: { points: () => { this.T.a.k.vers = "scene"; this.T.a.b.vers = "scene"; } } }); await this.dit("e08", null, null); const glisse = this.superposer(L); glisse.catch(() => {}); await this.dit("e09", null, null); await this.dit("e10", null, null); await this.e.attend(glisse);
+        await this.dit("e05", null, null, { surMot: { atchoum }, ecouteVers: "autre" }); atchoum(); if (this.T.repliques.e06) await this.dit("e06", null, null); await this.dit("e07", null, null, { surMot: { points: () => { this.T.a.k.vers = "scene"; this.T.a.b.vers = "scene"; } } }); await this.dit("e08", null, null); const glisse = this.superposer(L); glisse.catch(() => {}); await this.dit("e09", null, null); await this.dit("e10", null, null); await this.e.attend(glisse);
       });
       // Avec de l'aide : chaque bateau vient devant, reçoit ses points, et repart au large.
       const large = (i: number) => ({ x: [800, 470, 140][i], y: 185, k: 0.5 }); L.forEach((l, i) => l.vers(large(i), 6, 0.9)); const etiq: Corps[] = [];

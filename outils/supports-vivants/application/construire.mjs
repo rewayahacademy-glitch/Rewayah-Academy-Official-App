@@ -71,13 +71,17 @@ const LECONS = {
   lettres: { titre: "Une forme, trois lettres", portee: "Ici, ces trois lettres\u00a0; les autres sont dans le livre.", paroles: [], lettres: true, moments: {},
     // Rien de religieux qui ne soit pas dans un texte relu : le sens du mot du Coran et la traduction du verset n'y sont pas, la leçon ne les dit plus. Et rien qui ne soit pas vrai ici : ni leçon d'avant, ni « la
     // prochaine fois » ; un mot qu'aucune voix ne dit se lit ; un enseignant qui n'a rien reçu ne promet rien.
+    // Dans un jeu, aucune invocation ni le nom d'Allah sans les mots datés du directeur (pilote, 24/12/2026, pour « Les points ») : Bilal éternue, et la suite se dit comme dans le jeu.
     ecrit: {
-      e200: "Te voilà, capitaine\u00a0! Vite\u00a0: le phare est éteint.", e02: "Une de ces trois lettres fait b. Tu la retrouves\u00a0?", e07: "Qu'Allah te fasse miséricorde\u00a0! Mais… les points se sont envolés\u00a0!", e18: "Dis bien ce mot\u00a0: il commence par le son de cette lettre\u00a0!", e226: "Ah… ah… atchoum\u00a0! Louange à Allah.", e227: "Qu'Allah te fasse miséricorde\u00a0! Encore\u00a0? Bon. Cette fois, capitaine, sans aide\u00a0!",
+      e06: null, e07: { texte: "Mais, Bilal… les points\u00a0! Ils se sont envolés\u00a0!", ar: undefined },
+      e200: "Te voilà, capitaine\u00a0! Vite\u00a0: le phare est éteint.", e02: "Une de ces trois lettres fait b. Tu la retrouves\u00a0?", e18: "Dis bien ce mot\u00a0: il commence par le son de cette lettre\u00a0!",
       e84: "Toutes les trois, dans un seul mot du Coran\u00a0!", e87: "Dans ton livre, il y a une lettre… qui a avalé son point\u00a0!", e89: "Avalé\u00a0! Cherche-la, tu verras bien.",
       a58: "Les trois d'un coup\u00a0!", a59: "Dans un seul mot du Coran.", a60: "Dans ton livre, une lettre a avalé son point.",
       d01: "Bienvenue. Une question, pour commencer\u00a0: laquelle se lit b\u00a0?", d56: "Voilà\u00a0: toutes les trois, dans un seul mot.", d58: "Dans votre livre, une lettre a avalé son point.", d225: "Celle-ci, revoyez-la avec votre enseignant.", d226: "Celles-ci, revoyez-les avec votre enseignant.",
     } },
 };
+/** Une phrase dite autrement dans l'application : son texte seul, ou aussi ce qui l'accompagne ; `null` : elle ne s'y dit pas. */
+const autrement = (x) => (typeof x === "string" ? { texte: x } : x ?? {});
 const P = JSON.parse(lis("lecons/paroles-entieres.json")), textes = Object.fromEntries([...lis("moteur/paroles.ts").matchAll(/^ {2}(\w+): \{ ar: "([^"]+)"/gm)].map(([, n, ar]) => [n, ar])), { bruits } = JSON.parse(lis("lecons/e1-l02/mesures.json")), illustres = JSON.parse(lis("../supports-classe/illustres.json"));
 /** Qui dit les sons de la leçon, et la seule adresse de leurs fichiers : on la change là, dans la page. */
 const DITES = {
@@ -90,8 +94,8 @@ const DITES = {
 for (const [id, L] of Object.entries(LECONS)) if (veut(id)) {
   const paroles = {}; for (const n of L.paroles) { const x = P.paroles[`p-${n}`]; if (!x && L.aLire?.includes(n)) continue; if (!x || x.mots.length !== textes[n]?.split(" ").length) throw new Error(`${id} : la parole « ${n} » n'a pas sa voix, mot par mot`); paroles[`p-${n}`] = x; }
   // Les phrases de Bilal et de Khadija, sans ce qui ne sert qu'à fabriquer une voix.
-  const dites = Object.fromEntries(Object.keys(repliques(DOSSIERS[id]).tons).map((ton) => [ton, Object.fromEntries(lignes(id, ton).map(({ de, scene, dit, son, ...l }) => [l.id, L.ecrit?.[l.id] ? { ...l, texte: L.ecrit[l.id] } : l]))])), sources = { [P.source]: JSON.parse(lis("lecons/lecteur.json")).sources[P.source] };
-  for (const n of Object.keys(L.ecrit ?? {})) { const x = Object.values(dites).map((d) => d[n]).find(Boolean); if (!x || x.texte !== L.ecrit[n]) throw new Error(`${id} : la phrase « ${n} » n'existe pas`); }
+  const dites = Object.fromEntries(Object.keys(repliques(DOSSIERS[id]).tons).map((ton) => [ton, Object.fromEntries(lignes(id, ton).filter((l) => L.ecrit?.[l.id] !== null).map(({ de, scene, dit, son, ...l }) => [l.id, { ...l, ...autrement(L.ecrit?.[l.id]) }]))])), sources = { [P.source]: JSON.parse(lis("lecons/lecteur.json")).sources[P.source] };
+  for (const [n, y] of Object.entries(L.ecrit ?? {})) { const x = Object.values(dites).map((d) => d[n]).find(Boolean); if (y === null ? x : !x || x.texte !== autrement(y).texte) throw new Error(`${id} : la phrase « ${n} » n'existe pas`); }
   if (L.avant && !illustres.livres[id].pages.some((p) => p.note === L.avant || p.geste.includes(L.avant))) throw new Error(`${id} : « ${L.avant} » n'est plus la phrase du livre`);
   const petits = { ...bruits, fichier: `data:audio/mp4;base64,${readFileSync(join(ici, "bruits.m4a")).toString("base64")}`, poids: 0 }, V = L.lettres && JSON.parse(lis("lecons/lettres-entieres.json"));
   const C = L.coran && sourates(L.coran), donnees = { fatiha: L.lettres ? fatiha : C?.sourates[0].v ?? [], mot: L.lettres ? mot : "", verset: { fr: "", ref: L.lettres ? verset.ref : "" }, mots: {}, coran: C?.sourates ?? [] }, sons = V ? V.lettres : { source: P.source, paroles };

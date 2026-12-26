@@ -9,7 +9,7 @@ import json, os, sys
 import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI); from mp3 import force, images, lis
 SONS = {"lettres": ("bitar", "https://archive.org/download/TheArabicAlphabet2/", "The%20Arabic%20Alphabet-2.mp3", {"l-ba": (31.115, 31.8), "l-ta": (35.285, 35.8), "l-tha": (39.205, 39.9)}),
-        "verset": ("minshawi", "https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/", "014.mp3", {"v-14-27": (1211.37, 1222.44)})}
+        "verset": ("minshawi-entier", "https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/", "014.mp3", {"v-14-27": (1211.37, 1222.44)})}
 S = {}
 for (quoi, (source, ou, u, E)), f in zip(SONS.items(), sys.argv[1:3]):
     F, _ = images(f); S[quoi] = {"ou": ou, "source": source, "paroles": {}}
