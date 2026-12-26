@@ -7398,6 +7398,12 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jouer avec les points des lettres'
 	String get jouerDetail => 'Jouer avec les points des lettres';
 
+	/// fr: 'Écouter'
+	String get ecouter => 'Écouter';
+
+	/// fr: 'Écouter et répéter : {livre}'
+	String ecouterDetail({required Object livre}) => 'Écouter et répéter : ${livre}';
+
 	late final Traductions$livresClasse$jeuPoints$fr jeuPoints = Traductions$livresClasse$jeuPoints$fr.internal(_root);
 }
 

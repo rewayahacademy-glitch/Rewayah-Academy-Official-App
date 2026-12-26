@@ -24891,6 +24891,8 @@
     "femme": "A woman",
     "jouer": "Play",
     "jouerDetail": "Play with the letters' dots",
+    "ecouter": "Listen",
+    "ecouterDetail": "Listen and repeat: {livre}",
     "jeuPoints": {
       "titre": "The dots",
       "fermer": "Back to the book",

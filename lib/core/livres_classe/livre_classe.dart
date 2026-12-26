@@ -71,7 +71,7 @@ enum LivreClasse {
   /// Le Coran aux grands mots.
   coran('c1a55e00-0000-4000-8000-000000000001', <PartieLivre>[
     PartieLivre.coran,
-  ]),
+  ], pageVivante: 'coran.html'),
 
   /// Apprendre a lire : une partie par etape des bases.
   apprendre('c1a55e00-0000-4000-8000-000000000002', <PartieLivre>[
@@ -96,7 +96,12 @@ enum LivreClasse {
     PartieLivre.invocations,
   ], dessine: true);
 
-  const LivreClasse(this.ressourceId, this.parties, {this.dessine = false});
+  const LivreClasse(
+    this.ressourceId,
+    this.parties, {
+    this.dessine = false,
+    this.pageVivante,
+  });
 
   /// Son document dans la Bibliotheque (`library_resource.id`), le meme en
   /// base et ici : c'est lui qui dit si la personne a le droit de le voir.
@@ -109,6 +114,11 @@ enum LivreClasse {
   /// fille, un homme et une femme. Ses phrases sont en francais ; l'anglais
   /// attend une relecture (pilote, 23/12/2026).
   final bool dessine;
+
+  /// Le fichier de sa page vivante, sous `web/supports/` : on l'ecoute, on le
+  /// repete, on le recite de memoire (`lib/core/pages_vivantes`) ; `null` : il
+  /// n'en a pas encore.
+  final String? pageVivante;
 
   /// Le livre du document [ressourceId], ou `null` : un document d'une autre
   /// nature.

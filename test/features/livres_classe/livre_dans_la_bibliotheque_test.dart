@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/pages_vivantes/cadre_page_vivante.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
@@ -50,6 +51,7 @@ import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/moteur_points.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/page_vivante.dart';
 import 'package:rewayah_academy/features/livres_classe/personnages_points.dart'
     show PortraitPoints;
 import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
@@ -61,6 +63,7 @@ import '../../capture/outil_capture.dart' hide stabiliser;
 import '../../router/support_routeur.dart';
 import '../../support/captures_livres.dart';
 import '../../support/demo/bibliotheque_admin_demo.dart';
+import '../../support/faux_cadre_page_vivante.dart';
 import '../../support/harnais.dart' hide FauxServiceReseau;
 import '../../support/livres_du_site.dart';
 import '../../support/monter_admin_demo.dart' as direction;
@@ -700,6 +703,98 @@ void main() {
     expect(coquille.value, isFalse);
   });
 
+  for (final AppRole role in <AppRole>[
+    AppRole.student,
+    AppRole.guardian,
+    AppRole.teacher,
+    AppRole.admin,
+  ]) {
+    testWidgets('${role.name} : du Coran aux grands mots a sa voix, et retour '
+        'a la meme page', (WidgetTester tester) async {
+      final FauxCadrePageVivante cadre = FauxCadrePageVivante();
+      await _monter(
+        tester,
+        role,
+        '${Routes.tcBibliotheque}/${LivreClasse.coran.ressourceId}',
+        <Override>[
+          ..._bibliotheque(ressources: _rayon),
+          cadrePageVivanteProvider.overrideWithValue(cadre),
+        ],
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LecteurLivrePage.ecouterKey));
+      await attendreLeJeu(tester);
+      expect(find.byType(PageVivanteLivre), findsOneWidget);
+      expect(cadre.pages.single.path, '/supports/coran.html');
+      expect(
+        cadre.pages.single.queryParameters,
+        allOf(containsPair('ton', 'enfant'), contains('s'), contains('v')),
+      );
+      cadre.dire(MotPageVivante.arrivee);
+      await tester.pump();
+      cadre.dire(MotPageVivante.retour);
+      await tester.pumpAndSettle();
+      expect(find.byType(PageVivanteLivre), findsNothing);
+      expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('la voix s ouvre aussi par son adresse ; un livre qui n en a pas '
+      'montre ses pages', (WidgetTester tester) async {
+    final FauxCadrePageVivante cadre = FauxCadrePageVivante();
+    final List<Override> surcharges = <Override>[
+      ..._bibliotheque(ressources: _rayon),
+      cadrePageVivanteProvider.overrideWithValue(cadre),
+    ];
+    final String coran = LivreClasse.coran.ressourceId;
+    final GoRouter r = await _monter(
+      tester,
+      AppRole.student,
+      RoutesTcB.versEcouter(
+        coran,
+        age: AgeLivre.adultes,
+        sourate: 112,
+        verset: 3,
+      ),
+      surcharges,
+    );
+    await attendreLeJeu(tester);
+    expect(_chemin(r), '${Routes.tcBibliotheque}/$coran/ecouter');
+    expect(cadre.pages.single.queryParameters, <String, String>{
+      'ton': 'adulte',
+      's': '112',
+      'v': '3',
+    });
+    cadre.dire(MotPageVivante.retour);
+    await tester.pumpAndSettle();
+    expect(_chemin(r), '${Routes.tcBibliotheque}/$coran');
+    expect(find.byType(LecteurLivrePage), findsOneWidget);
+
+    // Une adresse abimee ne passe rien d'inconnu a la page.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _monter(
+      tester,
+      AppRole.student,
+      '${Routes.tcBibliotheque}/$coran/ecouter?s=abc&x=1&v=',
+      surcharges,
+    );
+    await attendreLeJeu(tester);
+    expect(cadre.pages.last.queryParameters, <String, String>{'ton': 'enfant'});
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _monter(
+      tester,
+      AppRole.student,
+      '${Routes.tcBibliotheque}/${LivreClasse.priere.ressourceId}/ecouter',
+      surcharges,
+    );
+    expect(find.byType(PageVivanteLivre), findsNothing);
+    expect(find.byType(LecteurLivrePage), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('une adresse incomplete ouvre le premier jeu ; un livre sans jeu '
       'montre le livre', (WidgetTester tester) async {
     await _monter(tester, AppRole.student, '$adresse/jouer', _bibliotheque());
@@ -751,7 +846,11 @@ void main() {
         AppRole.teacher,
         AppRole.admin,
       ]) {
-        for (final String chemin in <String>[page, '$page/jouer']) {
+        for (final String chemin in <String>[
+          page,
+          '$page/jouer',
+          '$page/ecouter',
+        ]) {
           expect(
             decision(role, chemin),
             isNull,
@@ -774,6 +873,7 @@ void main() {
     for (final String ailleurs in <String>[
       'pdf',
       'pdf/jouer',
+      'pdf/ecouter',
       'jouer',
       'pdf/${_livre.ressourceId}',
     ]) {

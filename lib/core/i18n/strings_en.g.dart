@@ -3806,6 +3806,8 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get femme => 'A woman';
 	@override String get jouer => 'Play';
 	@override String get jouerDetail => 'Play with the letters\' dots';
+	@override String get ecouter => 'Listen';
+	@override String ecouterDetail({required Object livre}) => 'Listen and repeat: ${livre}';
 	@override late final _Traductions$livresClasse$jeuPoints$en jeuPoints = _Traductions$livresClasse$jeuPoints$en._(_root);
 }
 

@@ -26270,6 +26270,8 @@
     "femme": "امرأة",
     "jouer": "العب",
     "jouerDetail": "العب بنقاط الحروف",
+    "ecouter": "استمع",
+    "ecouterDetail": "استمع وردّد: {livre}",
     "jeuPoints": {
       "titre": "النقاط",
       "fermer": "العودة إلى الكتاب",
