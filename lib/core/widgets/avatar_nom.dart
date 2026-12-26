@@ -74,6 +74,7 @@ class AvatarNom extends StatelessWidget {
     this.afficherNom = true,
     this.ajuste = false,
     this.roleWidget,
+    this.lignePassagere,
     this.cercleEnHaut = false,
     this.texteEtire = false,
     this.couleurDuProfil,
@@ -129,6 +130,7 @@ class AvatarNom extends StatelessWidget {
     double? ecart,
     bool ajuste = false,
     Widget? roleWidget,
+    Widget? lignePassagere,
     bool cercleEnHaut = false,
     bool texteEtire = false,
   }) : this(
@@ -149,6 +151,7 @@ class AvatarNom extends StatelessWidget {
          ecart: ecart,
          ajuste: ajuste,
          roleWidget: roleWidget,
+         lignePassagere: lignePassagere,
          cercleEnHaut: cercleEnHaut,
          texteEtire: texteEtire,
        );
@@ -169,6 +172,11 @@ class AvatarNom extends StatelessWidget {
   /// A la place de [role] : l'unique ligne de role quand elle porte un signe
   /// (point de statut) en plus du texte. Compte comme la ligne de role.
   final Widget? roleWidget;
+
+  /// En ligne seulement : ce qui se lit un moment (« Vous etes hors ligne ») a la
+  /// place de la ligne de role, ou sous le nom quand il n'y en a pas. La rangee
+  /// garde la taille qu'elle a sans elle ([SansGrandir]).
+  final Widget? lignePassagere;
 
   // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : plus de ligne
   // de pays sous le nom. L'ancienne ligne ENS-PAYS-1 (pays declare et son
@@ -272,17 +280,29 @@ class AvatarNom extends StatelessWidget {
         : enveloppeAvatar!(cercle);
 
     // En ligne : le nom et sa ligne de role.
-    final Widget texte = Column(
+    final Widget nomSeul = TexteSansCoupure(affiche, style: styleDuNom);
+    final Widget? sousLeNom =
+        roleWidget ??
+        (ligneRole == null
+            ? null
+            : TexteSansCoupure(ligneRole, style: styleDuRole));
+    Widget colonne(Widget? dessous) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        TexteSansCoupure(affiche, style: styleDuNom),
-        if (roleWidget != null)
-          roleWidget!
-        else if (ligneRole != null)
-          TexteSansCoupure(ligneRole, style: styleDuRole),
-      ],
+      children: <Widget>[nomSeul, ?dessous],
     );
+    final Widget texte = switch ((lignePassagere, sousLeNom)) {
+      (null, final Widget? dessous) => colonne(dessous),
+      (final Widget passage, null) => SansGrandir(
+        repos: nomSeul,
+        signal: colonne(passage),
+        hauteurMin: diametre,
+        alignement: AlignmentDirectional.centerStart,
+      ),
+      (final Widget passage, final Widget dessous) => colonne(
+        SansGrandir(repos: dessous, signal: passage),
+      ),
+    };
 
     return switch (disposition) {
       DispositionAvatar.vertical => Column(
@@ -331,6 +351,64 @@ class AvatarNom extends StatelessWidget {
       ),
     };
   }
+}
+
+/// Montre [signal] a la place de [repos] sans que rien autour ne bouge : [repos]
+/// garde sa place, sans se voir ni se lire, et [signal] s'y pose, reduit d'un
+/// bloc s'il est plus grand qu'elle.
+class SansGrandir extends StatelessWidget {
+  /// Cree l'echange.
+  const SansGrandir({
+    required this.repos,
+    required this.signal,
+    this.hauteurMin = 0,
+    this.alignement = AlignmentDirectional.topStart,
+    super.key,
+  });
+
+  /// Ce qui se lit d'ordinaire a cet endroit : il en donne la taille.
+  final Widget repos;
+
+  /// Ce qui se lit a sa place.
+  final Widget signal;
+
+  /// La hauteur que la rangee a de toute facon (un avatar, un bouton) : [signal]
+  /// peut la prendre.
+  final double hauteurMin;
+
+  /// Ou [signal] se pose dans la place.
+  final AlignmentGeometry alignement;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext _, BoxConstraints place) => Stack(
+      children: <Widget>[
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: place.hasBoundedWidth ? place.maxWidth : 0,
+            minHeight: hauteurMin,
+          ),
+          child: Visibility(
+            visible: false,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: repos,
+          ),
+        ),
+        Positioned.fill(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: alignement,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: place.maxWidth),
+              child: signal,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// **La tuile video sans image** : le seul rendu d'un cadre video dont la

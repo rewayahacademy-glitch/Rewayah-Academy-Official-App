@@ -44,8 +44,6 @@ const Set<String> _permises = <String>{
   // Le bandeau hors ligne des Communications, le bandeau lui-meme : son
   // message, generique ou propre a la page.
   'com.socle.composants.etats.horsLigne',
-  'com.annonces.administration.horsLigne',
-  'com.annonces.administration.moderation.horsLigne',
   'tc.bibliotheque.offline.indisponible',
   'tc.bibliotheque.action.telecharger',
   'tc.bibliotheque.message.telechargementImpossible',

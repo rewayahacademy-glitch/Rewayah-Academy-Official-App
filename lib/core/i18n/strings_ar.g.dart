@@ -23973,7 +23973,6 @@ class _Traductions$com$annonces$administration$ar extends Traductions$com$annonc
 	@override String get nouvelle => 'إعلان جديد';
 	@override String get demo => 'عرض تجريبي';
 	@override String get demoDetail => 'بيانات تجريبية: لا رقم حقيقي.';
-	@override String get horsLigne => 'أنت غير متصل. لا يمكن تحديث الإعلانات.';
 	@override late final _Traductions$com$annonces$administration$indicateurs$ar indicateurs = _Traductions$com$annonces$administration$indicateurs$ar._(_root);
 	@override late final _Traductions$com$annonces$administration$publiees$ar publiees = _Traductions$com$annonces$administration$publiees$ar._(_root);
 	@override late final _Traductions$com$annonces$administration$planifiees$ar planifiees = _Traductions$com$annonces$administration$planifiees$ar._(_root);
@@ -36363,7 +36362,6 @@ class _Traductions$com$annonces$administration$moderation$ar extends Traductions
 	@override String get restaure => 'مستعاد';
 	@override String get enregistree => 'سُجل القرار.';
 	@override String get nonConfirmee => 'لم يُؤكَّد هذا القرار بعد. تحقق من الاتصال ثم أعد المحاولة.';
-	@override String get horsLigne => 'أنت غير متصل. لا يمكن تحديث قائمة الإشراف.';
 	@override String get indisponible => 'الإشراف غير متاح بعد. عد لاحقًا.';
 	@override String get videTitre => 'لا يوجد محتوى للفحص';
 	@override String get vide => 'تصل هنا بلاغات مجتمع المعلمين.';

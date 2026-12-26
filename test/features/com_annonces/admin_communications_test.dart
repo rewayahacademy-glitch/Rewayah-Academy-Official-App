@@ -23,6 +23,7 @@ import 'package:rewayah_academy/features/com_annonces/port_regles_audience.dart'
 import 'package:rewayah_academy/features/com_messages/messages_admin.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/coupure.dart';
 import '../../support/demo/communications/com_annonces_demo.dart';
 import '../../support/garde_interface.dart';
 import 'admin_banc.dart';
@@ -386,16 +387,16 @@ void main() {
         surcharges: surFaux(faux),
         horsLigne: true,
       );
-      // D-FUS-3 : le bandeau des Communications en tete de page (plus le
-      // bandeau generique). COM-RC tour 6 (COM-R-4 8.3-2) : un seul message
-      // hors ligne, propre aux annonces ; les deux blocs en echec disent
-      // seulement ce qui n'est pas charge, avec « Reessayer ».
+      // Directeur, 12/12/2026 : plus de bandeau, la mention sous le titre.
+      // COM-RC tour 6 (COM-R-4 8.3-2) : un seul message hors ligne ; les deux
+      // blocs en echec disent seulement ce qui n'est pas charge, avec
+      // « Reessayer ».
       // Contre-preuve : a a1a33222, la phrase des « nouveaux messages »
       // paraissait trois fois.
       final e = t.com.socle.composants.etats;
       expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(find.text(e.horsLigne), findsNothing);
-      expect(find.text(a.horsLigne), findsOneWidget);
+      expect(mentionHorsLigne, findsOneWidget);
       expect(find.textContaining('hors ligne'), findsOneWidget);
       expect(find.text(e.horsLigneBloc), findsNWidgets(2));
       expect(find.text(e.reessayer), findsWidgets);

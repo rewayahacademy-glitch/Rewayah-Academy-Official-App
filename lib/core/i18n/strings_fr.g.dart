@@ -59380,9 +59380,6 @@ class Traductions$com$annonces$administration$fr {
 	/// fr: 'Données de démonstration : aucun chiffre réel.'
 	String get demoDetail => 'Données de démonstration : aucun chiffre réel.';
 
-	/// fr: 'Vous êtes hors ligne. Les annonces ne peuvent pas être actualisées.'
-	String get horsLigne => 'Vous êtes hors ligne. Les annonces ne peuvent pas être actualisées.';
-
 	late final Traductions$com$annonces$administration$indicateurs$fr indicateurs = Traductions$com$annonces$administration$indicateurs$fr.internal(_root);
 	late final Traductions$com$annonces$administration$publiees$fr publiees = Traductions$com$annonces$administration$publiees$fr.internal(_root);
 	late final Traductions$com$annonces$administration$planifiees$fr planifiees = Traductions$com$annonces$administration$planifiees$fr.internal(_root);
@@ -75187,9 +75184,6 @@ class Traductions$com$annonces$administration$moderation$fr {
 
 	/// fr: 'Cette décision n'est pas encore confirmée : il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
 	String get nonConfirmee => 'Cette décision n\'est pas encore confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
-
-	/// fr: 'Vous êtes hors ligne. La file de modération ne peut pas être actualisée.'
-	String get horsLigne => 'Vous êtes hors ligne. La file de modération ne peut pas être actualisée.';
 
 	/// fr: 'La modération n'est pas encore disponible. Revenez plus tard.'
 	String get indisponible => 'La modération n\'est pas encore disponible. Revenez plus tard.';

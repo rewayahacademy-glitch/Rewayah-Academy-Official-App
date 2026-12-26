@@ -16248,7 +16248,6 @@
         "nouvelle": "New announcement",
         "demo": "Demo",
         "demoDetail": "Demo data: no real figures.",
-        "horsLigne": "You are offline. Announcements cannot be refreshed.",
         "indicateurs": {
           "titre": "Communications indicators",
           "publiees": "Announcements published",
@@ -16303,7 +16302,6 @@
           "restaure": "Restored",
           "enregistree": "Decision saved.",
           "nonConfirmee": "This decision is not confirmed yet: it may not have reached Rewayah. Try again in a moment.",
-          "horsLigne": "You are offline. The moderation queue cannot be refreshed.",
           "indisponible": "Moderation is not available yet. Come back later.",
           "videTitre": "No content to review",
           "vide": "Reports from the Teachers community arrive here.",

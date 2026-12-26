@@ -102,9 +102,6 @@ class MessagesAdminPage extends ConsumerWidget {
     ref.read(memoireMessagesProvider).recherche.loupeEnTete =
         AppGabarit.de(context) == Gabarit.mobile;
     return PageShell(
-      // D-FUS-3 : le corps pose le bandeau hors ligne des Communications ;
-      // pas de bandeau generique en plus.
-      bandeauHorsLigne: const SizedBox.shrink(),
       // Le titre de la spec, replie sur « Messages » quand un mot ne tiendrait
       // pas.
       titre: titreAdministrationCommunications(

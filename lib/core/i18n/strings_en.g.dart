@@ -29114,7 +29114,6 @@ class _Traductions$com$annonces$administration$en extends Traductions$com$annonc
 	@override String get nouvelle => 'New announcement';
 	@override String get demo => 'Demo';
 	@override String get demoDetail => 'Demo data: no real figures.';
-	@override String get horsLigne => 'You are offline. Announcements cannot be refreshed.';
 	@override late final _Traductions$com$annonces$administration$indicateurs$en indicateurs = _Traductions$com$annonces$administration$indicateurs$en._(_root);
 	@override late final _Traductions$com$annonces$administration$publiees$en publiees = _Traductions$com$annonces$administration$publiees$en._(_root);
 	@override late final _Traductions$com$annonces$administration$planifiees$en planifiees = _Traductions$com$annonces$administration$planifiees$en._(_root);
@@ -37595,7 +37594,6 @@ class _Traductions$com$annonces$administration$moderation$en extends Traductions
 	@override String get restaure => 'Restored';
 	@override String get enregistree => 'Decision saved.';
 	@override String get nonConfirmee => 'This decision is not confirmed yet: it may not have reached Rewayah. Try again in a moment.';
-	@override String get horsLigne => 'You are offline. The moderation queue cannot be refreshed.';
 	@override String get indisponible => 'Moderation is not available yet. Come back later.';
 	@override String get videTitre => 'No content to review';
 	@override String get vide => 'Reports from the Teachers community arrive here.';

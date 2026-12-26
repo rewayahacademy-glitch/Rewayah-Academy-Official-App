@@ -94,6 +94,7 @@ class PageShell extends StatelessWidget {
     this.actionsCoquille = true,
     this.focusTitre,
     this.bandeauHorsLigne = const OfflineBanner(),
+    this.mentionHorsLigne = false,
     this.fond,
     this.bordABord = false,
     this.teteAvecLaListe = false,
@@ -124,17 +125,32 @@ class PageShell extends StatelessWidget {
   /// reste annonce comme en-tete au lecteur d'ecran. Exige `defilante: false`.
   final bool teteAvecLaListe;
 
-  /// Le bandeau hors ligne pose en tete de page, sans gouttiere. Par defaut,
-  /// le bandeau generique de l'application ([OfflineBanner], texte
-  /// `reseau.horsLigne`, « l'envoi attendra »).
-  ///
-  /// **D-FUS-3 (decision du directeur du 05/10, choix a ; revue COM-R,
-  /// R-03)** : les pages des Communications ne gardent que leur propre
-  /// bandeau, car aucun message n'y est mis en file. Elles passent ici
-  /// `BandeauHorsLigneCommunication` (meme place, meme rendu), ou
-  /// `SizedBox.shrink()` quand leur corps pose deja ce bandeau lui-meme
-  /// (Messages, Studio). Les autres ecrans ne changent pas.
+  /// Le bandeau hors ligne pose en tete de page, sans gouttiere. Par defaut
+  /// ([OfflineBanner] sans message), il n'a aucune hauteur (directeur, 12/12/2026
+  /// : « la barre du reseau coupe ne doit pas pousser le contenu ») ; la coupure
+  /// se dit par l'avis bref, puis par l'icone du cercle Compte.
   final Widget bandeauHorsLigne;
+
+  /// Vrai sur une page ou l'on doit savoir, tant qu'elle dure, que le reseau est
+  /// coupe (Annonces, Notifications, Communaute, liste des messages) : « Vous etes
+  /// hors ligne » se lit sous son titre la ou le cercle Compte ne le montre pas
+  /// ([HorsLigneSousLeTitre]), sans rien pousser. Sans titre ecrit ([titre] nul,
+  /// [teteAvecLaListe] avec un [entete]), rien.
+  final bool mentionHorsLigne;
+
+  /// Vrai quand la page autour de [context] dit la coupure sous son titre
+  /// ([mentionHorsLigne]) : son contenu ne la redit pas.
+  static bool titreDitLaCoupure(BuildContext context) {
+    final PageShell? page = context.findAncestorWidgetOfExactType<PageShell>();
+    return page != null &&
+        page.mentionHorsLigne &&
+        page.titre != null &&
+        !page._rangeeUnique;
+  }
+
+  /// La sous-navigation tient lieu de titre, sur la rangee du retour et des
+  /// actions ([teteAvecLaListe]).
+  bool get _rangeeUnique => teteAvecLaListe && entete != null;
 
   /// Le fond plein de la page, quand ce n'est pas le fond creme du theme : la
   /// surface de marque de la connexion. Le fond seul : les textes et les
@@ -296,9 +312,8 @@ class PageShell extends StatelessWidget {
     final bool compact = EnteteCompact.actif(context);
     final TextStyle styleTitreSimple =
         textes.headlineLarge ?? const TextStyle();
-    final bool rangeeUnique = teteAvecLaListe && entete != null;
     final List<Widget> tete = <Widget>[
-      if (rangeeUnique) ...<Widget>[
+      if (_rangeeUnique) ...<Widget>[
         // La sous-navigation tient lieu de titre, sur la rangee du retour et
         // des actions de la coquille.
         if (filPose != null) ...<Widget>[Ecart.vSm, filPose] else if (gabarit ==
@@ -376,8 +391,9 @@ class PageShell extends StatelessWidget {
             onRetour: retour,
             actions: actionsTete,
             focusTitre: focusTitre,
+            mentionHorsLigne: mentionHorsLigne,
           )
-        else
+        else ...<Widget>[
           // COUPE-MOTS-1 : un titre de page passe a la ligne entre ses mots,
           // jamais dans un mot (« Aujourd'hu / i » a 320 px, 200 %).
           // PAGESHELL-200-1e : a texte agrandi (ou vue basse), le titre
@@ -400,6 +416,8 @@ class PageShell extends StatelessWidget {
               ),
             ),
           ),
+          if (mentionHorsLigne) const HorsLigneSousLeTitre(),
+        ],
         Ecart.vXxl,
       ] else if (enteteRiche) ...<Widget>[
         // Sans titre, la page garde son disque retour et les actions de la
@@ -424,7 +442,7 @@ class PageShell extends StatelessWidget {
         // Bord a bord, le corps pose lui-meme son haut : une bande de fond
         // au-dessus de ses volets les couperait du haut de l'ecran.
         Ecart.vXxl,
-      if (entete != null && !rangeeUnique) ...<Widget>[
+      if (entete != null && !_rangeeUnique) ...<Widget>[
         entete!,
         if (enteteSecondaire == null) Ecart.vXl else Ecart.vLg,
       ],

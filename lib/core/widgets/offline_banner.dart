@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../reseau/service_reseau.dart';
 import '../theme/app_color_pair.dart';
@@ -90,6 +91,177 @@ class OfflineBanner extends ConsumerWidget {
     ref.watch(horsLigneProvider);
     return const SizedBox.shrink();
   }
+}
+
+/// La coquille montre deja la coupure : l'icone « hors ligne » de son cercle
+/// Compte, a l'ecran tant qu'elle dure. Lue par [SelonLaCoupure] ; sans elle au-
+/// dessus (une conversation plein ecran), la page le dit elle-meme.
+class CoupureDiteAuCercle extends InheritedWidget {
+  /// Marque le sous-arbre.
+  const CoupureDiteAuCercle({
+    required this.dite,
+    required super.child,
+    super.key,
+  });
+
+  /// Vrai quand le cercle porterait l'icone : il est la, et aucun evenement ne
+  /// lui prend sa place.
+  final bool dite;
+
+  /// Vrai quand le cercle au-dessus de [context] dit la coupure.
+  static bool de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CoupureDiteAuCercle>()?.dite ??
+      false;
+
+  @override
+  bool updateShouldNotify(CoupureDiteAuCercle ancien) => dite != ancien.dite;
+}
+
+/// Dit a [builder] si c'est a la tete de la page, ou de la conversation, de dire
+/// la coupure du reseau : tant qu'elle dure, et la ou le cercle Compte ne la
+/// montre pas ([CoupureDiteAuCercle], ou le clavier qui passe devant lui). Un
+/// seul signal a la fois.
+class SelonLaCoupure extends StatefulWidget {
+  /// Cree l'ecoute.
+  const SelonLaCoupure({required this.builder, super.key});
+
+  /// Le contenu ; `aDire` : la coupure se dit ici, en ce moment.
+  final Widget Function(BuildContext context, bool aDire) builder;
+
+  @override
+  State<SelonLaCoupure> createState() => _EtatSelonLaCoupure();
+}
+
+class _EtatSelonLaCoupure extends State<SelonLaCoupure>
+    with WidgetsBindingObserver {
+  /// Le clavier, lu sur la vue : le `Scaffold` le retire de la `MediaQuery`.
+  bool _clavier = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _clavier = View.of(context).viewInsets.bottom > 0;
+  }
+
+  @override
+  void didChangeMetrics() {
+    final bool ouvert = View.of(context).viewInsets.bottom > 0;
+    if (ouvert != _clavier) setState(() => _clavier = ouvert);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Hors de toute ProviderScope (galerie, test de composant), en ligne.
+    if (context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() ==
+        null) {
+      return widget.builder(context, false);
+    }
+    return Consumer(
+      builder: (BuildContext ici, WidgetRef ref, Widget? _) {
+        final bool coupe = ref.watch(horsLigneProvider).value ?? false;
+        final bool auCercle = CoupureDiteAuCercle.de(ici) && !_clavier;
+        return widget.builder(ici, coupe && !auCercle);
+      },
+    );
+  }
+}
+
+/// « Vous etes hors ligne », en toutes lettres, dans une ligne que la tete a
+/// deja : rien n'est pousse (directeur, 12/12/2026 : « la barre du reseau coupe
+/// ne doit pas pousser le contenu »). Trop grande pour sa place, elle laisse son
+/// icone, puis se reduit d'un bloc, jamais coupee. Pas une region vivante : l'avis
+/// bref de la coupure a deja parle.
+class MentionHorsLigne extends StatelessWidget {
+  /// Cree la mention.
+  const MentionHorsLigne() : super(key: cle);
+
+  /// La cle de la mention, pour les tests.
+  static const ValueKey<String> cle = ValueKey<String>('mention-hors-ligne');
+
+  @override
+  Widget build(BuildContext context) {
+    final AppInkColor encre = AppPalette.of(context).inkWarning;
+    final TextStyle style = encre.applyTo(
+      Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+    );
+    final TextScaler echelle = MediaQuery.textScalerOf(context);
+    final double icone = echelle.scale(AppSpacing.lg);
+    final String mots = t.commun.etats.horsLigne.titre;
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints place) {
+        final TextPainter mesure = TextPainter(
+          text: TextSpan(text: mots, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: echelle,
+        )..layout();
+        final bool avecIcone =
+            icone + AppSpacing.xs + mesure.width <= place.maxWidth;
+        mesure.dispose();
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (avecIcone) ...<Widget>[
+                IconTheme(
+                  data: encre.asIconTheme(size: icone),
+                  child: Icon(AppIcons.horsLigne.repos),
+                ),
+                Ecart.hXs,
+              ],
+              Text(
+                mots,
+                maxLines: 1,
+                style: style,
+                // La hauteur de ligne du style, meme en arabe, dont les lettres
+                // la grandissent d'un point.
+                strutStyle: StrutStyle.fromTextStyle(
+                  style,
+                  forceStrutHeight: true,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// La mention sous le titre d'une page, dans l'espace deja vide qui le separe de
+/// son contenu : elle ne prend aucune hauteur, a la coupure comme au retour.
+class HorsLigneSousLeTitre extends StatelessWidget {
+  /// Cree la ligne.
+  const HorsLigneSousLeTitre({super.key});
+
+  @override
+  Widget build(BuildContext context) => SelonLaCoupure(
+    builder: (BuildContext _, bool aDire) => !aDire
+        ? const SizedBox.shrink()
+        : const SizedBox(
+            height: 0,
+            child: OverflowBox(
+              alignment: AlignmentDirectional.topStart,
+              minWidth: 0,
+              minHeight: 0,
+              maxHeight: AppSpacing.xxl,
+              child: MentionHorsLigne(),
+            ),
+          ),
+  );
 }
 
 /// Une emprise au coin de fin, au-dessus de l'application (le repere

@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/communications_supabase.dart'
     show cleServeur;
@@ -216,6 +217,7 @@ Future<void> monterFilPleinEcran(
   AppLocale langue = AppLocale.fr,
   Brightness luminosite = Brightness.light,
   bool avecAvis = false,
+  List<Override> surcharges = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -228,6 +230,7 @@ Future<void> monterFilPleinEcran(
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
         portMessagesMetierProvider.overrideWithValue(port),
         capaciteEcrireOuverteTest,
+        ...surcharges,
       ],
       child: TranslationProvider(
         child: MaterialApp(

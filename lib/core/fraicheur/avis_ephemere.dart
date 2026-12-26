@@ -28,6 +28,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../communications/visibilite_onglet.dart';
@@ -258,8 +259,17 @@ class BandeauAvisEphemere extends ConsumerWidget {
         if (avant?.value != true) {
           avisCtl.dire(t.reseau.coupe, icone: AppIcons.horsLigne.repos);
         }
-      } else if (ref.read(avisEphemereProvider) == t.reseau.coupe) {
-        avisCtl.effacer();
+        return;
+      }
+      if (ref.read(avisEphemereProvider) == t.reseau.coupe) avisCtl.effacer();
+      // Le retour se voit : l'icone du cercle Compte et la mention s'en vont. Il
+      // se dit une fois a qui ne les voit pas.
+      if (avant?.value ?? false) {
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          t.reseau.retabli,
+          Directionality.of(context),
+        );
       }
     });
     final AvisEphemereControleur ctl = ref.read(avisEphemereProvider.notifier);

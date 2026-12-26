@@ -32,6 +32,7 @@ import 'halo_compte.dart';
 import 'halo_lumiere.dart' show ArbitreLumieres;
 import 'indicateur_liquide.dart';
 import 'menu_actions.dart';
+import 'offline_banner.dart' show CoupureDiteAuCercle;
 import 'page_shell.dart' show FondDeCoquille, NavigationDeCoquille;
 import 'pressable.dart';
 
@@ -642,23 +643,33 @@ class NavShell extends StatelessWidget {
       if (masquerBarreBasse) {
         return child;
       }
+      final bool enGuide = guide(context);
       // La barre basse est une sortie visible ; `PageShell` n'y ajoute pas de
       // disque retour de repli.
       return NavigationDeCoquille(
-        child: _CoquilleBarreBasse(
-          guide: guide(context),
-          destinations: destinations,
-          indexActif: indexActif,
-          onAller: onAller,
-          halo: halo,
-          onHaloTouche: onHaloTouche,
-          child: switch (contexte) {
-            final String ici => _ContexteEcritEnHaut(
-              contexte: ici,
-              child: child,
-            ),
-            null => child,
-          },
+        // Le cercle Compte porte l'icone « hors ligne » pendant la coupure, sauf
+        // la tuile du Mode Accessibilite, qui n'a pas de pastille, et sauf quand
+        // un evenement a pris sa place.
+        child: CoupureDiteAuCercle(
+          dite:
+              !enGuide &&
+              halo == null &&
+              destinations.any((Destination d) => d.compte),
+          child: _CoquilleBarreBasse(
+            guide: enGuide,
+            destinations: destinations,
+            indexActif: indexActif,
+            onAller: onAller,
+            halo: halo,
+            onHaloTouche: onHaloTouche,
+            child: switch (contexte) {
+              final String ici => _ContexteEcritEnHaut(
+                contexte: ici,
+                child: child,
+              ),
+              null => child,
+            },
+          ),
         ),
       );
     }
