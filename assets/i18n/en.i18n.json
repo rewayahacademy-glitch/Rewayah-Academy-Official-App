@@ -317,6 +317,8 @@
     "coupe": "Network lost",
     "enAttenteEnvoi": "Will be sent as soon as the network is back",
     "retabli": "Network restored",
+    "luA": "Last read at {heure}",
+    "luAvant": "Last read before {heure}",
     "syncImpossible": "Sync not possible"
   },
   "etat": {
