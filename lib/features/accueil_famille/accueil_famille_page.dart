@@ -1049,7 +1049,9 @@ class _CorpsAccueilA extends ConsumerWidget {
         // Sa lecon, telle que l'enfant l'ouvre ; rien sans lecon.
         CarteLecon(
           eleveId: eleveId,
-          prenom: profil.prenom,
+          // Le titulaire qui suit ses propres cours est l'eleve : il dit
+          // lui-meme qu'il a revise.
+          prenom: titulaire ? null : profil.prenom,
           ecartAvant: Ecart.vXl,
         ),
         // Une seance que personne n'a donnee, et sa nouvelle date, sous la

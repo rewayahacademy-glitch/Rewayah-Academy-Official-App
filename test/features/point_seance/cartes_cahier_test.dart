@@ -11,7 +11,7 @@ import 'package:rewayah_academy/core/coran/service_coran.dart'
     show pageDuVersetProvider;
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
-    show avisEphemereProvider;
+    show BandeauAvisEphemere, avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/passage/passage.dart';
@@ -104,10 +104,12 @@ Future<GoRouter> _ouvrir(
   double echelle = 1,
   TextDirection? direction,
   ThemeMode theme = ThemeMode.light,
+  bool avis = false,
 }) async {
   final GoRouter routeur = await monterRouteur(
     tester,
     Routes.pointSeancePour('s1'),
+    avis: avis,
     source: FausseSourceSession(sessionActive(AppRole.teacher)),
     taille: taille,
     echelle: echelle,
@@ -352,6 +354,83 @@ void main() {
       tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
       _passage(17, 24).passage,
     );
+  });
+
+  group('« Meme passage » : une carte remplie, puis touchee, est a '
+      'l enseignant', () {
+    final Map<String, Future<void> Function(WidgetTester)> gestes =
+        <String, Future<void> Function(WidgetTester)>{
+          'confirmee': (WidgetTester tester) async {
+            await ouvrirCarte(tester, 'e2');
+            await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+          },
+          'repondue': (WidgetTester tester) =>
+              repondre(tester, 'e2', ReponsePoint.aRenforcer),
+          'remarquee': (WidgetTester tester) async {
+            await toucherVisible(tester, _cle('cahier-remarque-lecture'));
+          },
+        };
+    for (final MapEntry<String, Future<void> Function(WidgetTester)> g
+        in gestes.entries) {
+      testWidgets('${g.key} : le second passage de la classe la laisse', (
+        WidgetTester tester,
+      ) async {
+        final Map<String, Object?> brut = cahierBrut();
+        if (g.key == 'remarquee') {
+          // Deja « A renforcer » : le seul geste est la remarque.
+          ((brut['eleves']! as List<Object?>)[1]!
+                  as Map<String, Object?>)['reponse'] =
+              'a_renforcer';
+        }
+        final FauxPointSeance port = FauxPointSeance(point: brut);
+        await _ouvrir(tester, port);
+        await repondre(tester, 'e1', ReponsePoint.acquis);
+        await _poser(tester, 17, 20);
+        await toucherVisible(tester, find.byKey(CartesCahier.clePourTous));
+        await ouvrirCarte(tester, 'e2');
+        await g.value(tester);
+        await ouvrirCarte(tester, 'e1');
+        await _poser(tester, 17, 22);
+        await toucherVisible(tester, find.byKey(CartesCahier.clePourTous));
+        expect(
+          _avis(tester),
+          '${t.cahierEleve.pourTousFait} '
+          '${t.cahierEleve.garde(prenom: 'Bilal')}',
+        );
+        await envoyerLeCahier(tester);
+        await stabiliser(tester);
+        expect(port.passagesRecus, <String, List<PassageCahier>>{
+          'e1': <PassageCahier>[_passage(17, 22)],
+          'e2': <PassageCahier>[_passage(17, 20)],
+          'e3': <PassageCahier>[_passage(17, 22)],
+        });
+      });
+    }
+  });
+
+  testWidgets('« Annuler » touche dans l avis : ce qui a ete choisi apres '
+      'reste, le reste revient', (WidgetTester tester) async {
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    await _ouvrir(tester, port, avis: true);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await _poser(tester, 17, 20);
+    await toucherVisible(tester, find.byKey(CartesCahier.clePourTous));
+    await ouvrirCarte(tester, 'e2');
+    await _poser(tester, 18, 19);
+    final Finder annuler = find.byKey(BandeauAvisEphemere.cleAnnuler);
+    expect(annuler.hitTestable(), findsOneWidget);
+    await tester.tap(annuler);
+    await tester.pumpAndSettle();
+    // La carte d'ou le passage est parti se rouvre, avec le sien.
+    expect(find.byKey(CartesCahier.cleCarte('e1')), findsOneWidget);
+    expect(annuler, findsNothing);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.passagesRecus, <String, List<PassageCahier>>{
+      'e1': <PassageCahier>[_passage(17, 20)],
+      'e2': <PassageCahier>[_passage(18, 19)],
+      'e3': <PassageCahier>[_passage(17, 24)],
+    });
   });
 
   testWidgets('un changement de passage s annule, un par un', (

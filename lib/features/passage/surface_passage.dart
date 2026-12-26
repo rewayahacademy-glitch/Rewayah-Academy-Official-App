@@ -555,6 +555,15 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
             _pose != null || _tenu != null || _rondSous(e.position) != null
             ? null
             : (pointeur: e.pointer, ou: e.position),
+        // Un doigt qui part puis revient a hesite : ce n'est pas un toucher.
+        onPointerMove: (PointerMoveEvent e) {
+          final ({int pointeur, Offset ou})? pose = _pose;
+          if (pose != null &&
+              pose.pointeur == e.pointer &&
+              (e.position - pose.ou).distance >= kTouchSlop) {
+            _pose = null;
+          }
+        },
         onPointerUp: (PointerUpEvent e) {
           final ({int pointeur, Offset ou})? pose = _pose;
           _pose = null;

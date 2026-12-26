@@ -15,6 +15,8 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
     show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/passage/passage.dart';
+import 'package:rewayah_academy/core/passage/suite_reperes.dart';
 import 'package:rewayah_academy/core/point_seance/coffre_cahiers.dart';
 import 'package:rewayah_academy/core/point_seance/envois_cahier.dart';
 import 'package:rewayah_academy/core/point_seance/point_seance_supabase.dart';
@@ -24,11 +26,13 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/deconnexion.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/features/passage/passage_coran.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
 import '../../router/support_routeur.dart';
 import '../../support/harnais.dart';
+import 'cartes_cahier_test.dart' show cahierBrut;
 import 'faux_point_seance.dart';
 import 'gestes_cahier.dart';
 
@@ -175,6 +179,40 @@ void main() {
       expect(port.envois, hasLength(1));
     },
   );
+
+  testWidgets('passage change pendant l attente : la ligne de l eleve dit '
+      'qu il n est pas encore envoye', (WidgetTester tester) async {
+    final _Appareil appareil = _Appareil();
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    final GoRouter routeur = await appareil.ouvrir(tester, port);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await appareil.couper(tester, port, vraiment: true);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    routeur.go(Routes.enseignantATerminer);
+    await stabiliser(tester);
+    unawaited(routeur.push<void>(Routes.pointSeancePour('s1')));
+    await stabiliser(tester);
+    final Finder pasParti = find.textContaining(t.cahierEleve.passagePasEnvoye);
+    await relireLeCahier(tester);
+    expect(_cle('cahier-ligne-e2'), findsOneWidget);
+    expect(pasParti, findsNothing);
+    await ouvrirCarte(tester, 'e2');
+    tester.widget<PassageCoran>(find.byType(PassageCoran)).onPassage!(
+      const Passage(
+        support: supportCoran,
+        debut: Borne(17, ou: '2'),
+        fin: Borne(19, ou: '2'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await relireLeCahier(tester);
+    expect(
+      find.descendant(of: _cle('cahier-ligne-e2'), matching: pasParti),
+      findsOneWidget,
+    );
+    expect(pasParti, findsOneWidget);
+  });
 
   testWidgets('reseau coupe, application tuee : il part a la reouverture, sans '
       'ouvrir le cahier', (WidgetTester tester) async {

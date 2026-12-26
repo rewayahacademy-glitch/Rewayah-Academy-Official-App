@@ -3427,6 +3427,7 @@ class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
 	@override String get absentRecoit => 'Absent. The class lesson is waiting, to catch up on.';
 	@override String get enPartieRecoit => 'Present for part of the class. The class lesson is waiting, to catch up on.';
 	@override String get presenceInconnue => 'Attendance not known yet.';
+	@override String get passagePasEnvoye => 'This new passage has not been sent yet.';
 	@override String get sansPassage => 'No passage noted';
 	@override String get envoyer => 'Send the check';
 	@override String get paieAttend => 'As long as this check is missing, the month\'s pay waits.';

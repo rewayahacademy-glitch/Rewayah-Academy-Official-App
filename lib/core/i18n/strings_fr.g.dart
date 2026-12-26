@@ -6688,6 +6688,9 @@ class Traductions$cahierEleve$fr {
 	/// fr: 'Présence pas encore connue.'
 	String get presenceInconnue => 'Présence pas encore connue.';
 
+	/// fr: 'Ce nouveau passage n'est pas encore envoyé.'
+	String get passagePasEnvoye => 'Ce nouveau passage n\'est pas encore envoyé.';
+
 	/// fr: 'Aucun passage noté'
 	String get sansPassage => 'Aucun passage noté';
 

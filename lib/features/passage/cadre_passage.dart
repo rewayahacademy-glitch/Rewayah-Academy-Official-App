@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/livre_classe.dart';
@@ -355,9 +356,11 @@ class CadreDuPassage extends StatelessWidget {
   // La page suivante est a gauche, comme dans tout livre arabe.
   Widget _pages(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final Widget nom = Text(
+    final Widget nom = TexteSansCoupure(
       titre ?? '',
       key: cleTitre,
+      // « Al-Baqara » passe a la ligne entier.
+      nomsComposesEntiers: true,
       textAlign: TextAlign.center,
       style: palette.inkStrong.applyTo(_phrase(context)),
     );
