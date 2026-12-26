@@ -25,6 +25,8 @@ LIES = [(x["s"], x["de"], x["a"]) for x in PASSAGES["jamais"]]
 # Les seules exceptions : une suite trop longue pour une page a la taille de l'age. La page tourne une fois, a la seule place juste, et la suivante porte en haut, en gris, le premier verset : un rappel pour les yeux, jamais une
 # repetition a reciter. {sourate : (premier verset, celui apres lequel la page tourne, celui qui repond)}
 RAPPELS = {x["s"]: (x["de"], x["apres"], x["a"]) for x in PASSAGES["deux_pages"]}
+# La premiere page d'une sourate, laissee ou elle finit en ligne, a un seul age : {(sourate, age) : le verset qui la ferme}.
+EN_LIGNE = {(x["s"], x["age"]): x["apres"] for x in PASSAGES["en_ligne"]}
 # Ce qui se suit aussi, mais peut se separer quand il le faut : (sourate, premier verset, dernier, ce que coute une page qui finit en chemin).
 PLUTOT = [(x["s"], x["de"], x["a"], x["cout"]) for x in PASSAGES["plutot"]]
 
@@ -115,7 +117,7 @@ def controler(depot, dossier):
                 milieu.append(f"{s}:{v}")
             else:
                 assert (s, v) not in JAMAIS and not sans_reponse(v, V[s]), f"{age}, page {n} : elle finit sur {s}:{v}, sans la suite"
-            rappel, suite = None, lien(s, v, dedans=b < len(m))
+            rappel, suite = None, None if b == len(m) and EN_LIGNE.get((s, age)) == v else lien(s, v, dedans=b < len(m))
             if suite:  # une seule raison : la suite ne tient pas sur une page ; et la page d'apres en rappelle le debut
                 a, ici, z = RAPPELS.get(s, (0, 0, 0))
                 assert (a, z) == suite and v == ici and b == len(m), f"{age}, page {n} : elle finit sur {s}:{v}, et separe ce qui va de {suite[0]} a {suite[1]}"

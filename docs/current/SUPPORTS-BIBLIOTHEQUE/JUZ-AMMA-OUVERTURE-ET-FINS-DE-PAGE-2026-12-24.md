@@ -4,15 +4,17 @@
 
 ## Ce qui change
 
-1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, trois à l'enseignant. Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi. Les noms des sourates s'y écrivent comme dans le vocabulaire de l'académie : « Al-Fatiha », « Al-Burûj », « An-Nâs » (pilote, 24/12). Ils se lisent dans la table des livres, et rien ne se compose si elle s'écarte du vocabulaire.
-2. **Aucune page ne finit plus entre un serment, une condition ou une question, et ce qui vient après.** 29 fins de page étaient fautives, aux trois tailles : les coupes d'At-Takwîr et d'Ash-Shams, et 24 autres.
+1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, deux à l'enseignant (la troisième, « On tourne la page là où l'on peut s'arrêter. », est retirée le 26/12 : elle touchait aux arrêts, et la page qui finit par « La phrase continue à la page suivante. » la contredisait). Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi. Les noms des sourates s'y écrivent comme dans le vocabulaire de l'académie : « Al-Fatiha », « Al-Burûj », « An-Nâs » (pilote, 24/12). Ils se lisent dans la table des livres, et rien ne se compose si elle s'écarte du vocabulaire.
+2. **Aucune page ne finit plus entre un serment, une condition ou une question, et ce qui vient après.** 28 fins de page étaient fautives, aux trois tailles : les coupes d'At-Takwîr et d'Ash-Shams, et 23 autres.
 3. **Les ornements du Moushaf** (PR #1107, qui s'éteint) sont dans ces pages : le nom de la sourate dans un médaillon, le numéro du verset dans une rosace, Al-Ikhlâs un verset par ligne chez les enfants.
 
 Le nombre de pages ne bouge pas, ouverture comprise : 139 chez les enfants, 113 chez les adolescents, 75 chez les adultes.
 
 ## La règle des fins de page
 
-**La liste est un fichier du livre** : `outils/supports-classe/passages.json`. 61 passages qu'une page ne coupe jamais, chacun avec sa raison en une ligne ; deux passages très longs ; huit qu'on garde ensemble quand c'est possible ; trois endroits laissés tels quels, à confirmer par le directeur. Elle attend d'entrer sur la page qu'il relit.
+**La liste est un fichier du livre** : `outils/supports-classe/passages.json`. 61 passages qu'une page ne coupe jamais, chacun avec sa raison en une ligne ; deux passages très longs ; huit qu'on garde ensemble quand c'est possible ; trois endroits laissés tels quels, à confirmer par le directeur ; une page laissée où elle finit en ligne. Elle attend d'entrer sur la page qu'il relit.
+
+**Corrigé le 26/12, à la relecture du pilote.** An-Nâzi'ât, chez les adolescents : la première page finissait après le verset 5 ; elle finit de nouveau après le verset 6, comme en ligne (`en_ligne`, dans la liste). At-Târiq : une page finissait entre les versets 8 et 9, chez les enfants et chez les adultes ; les versets 8 à 10 sont maintenant un passage qu'une page ne coupe jamais, et ils sont ensemble aux trois tailles.
 
 **Les deux passages très longs** : At-Takwîr, 1 à 14, et Ash-Shams, 1 à 9. Dans le Mushaf de Médine, aucun des deux n'est coupé (pages 586 et 595). La règle (pilote, 24/12) : le passage reste entier tant que ses mots gardent au moins quatre cinquièmes de la taille de l'âge ; sinon la page tourne une fois. Le seuil est écrit une fois : `MOINDRE_TAILLE_ENTIERE`, dans `outils/supports-vivants/moteur/composer.ts`.
 
@@ -51,7 +53,7 @@ Elle n'est dans aucune sourate. L'en-tête ne lui en invente pas, « Reprendre �
 | :--- | :--- |
 | `outils/supports-classe/grands_mots.py` | Une page qui finit dans un passage de la liste ; un rappel absent, ou de trop |
 | `outils/supports-vivants/essais/classe.js` | Sur la page dessinée : un mot changé, une ouverture qui annonce une mauvaise page, une phrase du bas à une autre place |
-| `test/core/livres_classe/passages_coran_test.dart` | La même chose, sur les fichiers que l'application sert. **Essayé sur les pages en ligne aujourd'hui, il échoue** : 14 fins de page chez les enfants, 8 chez les adolescents, 4 chez les adultes (At-Takwîr tournait déjà après le verset 6) |
+| `test/core/livres_classe/passages_coran_test.dart` | La même chose, sur les fichiers que l'application sert. **Essayé sur les pages en ligne aujourd'hui, il échoue** : 14 fins de page chez les enfants, 7 chez les adolescents, 4 chez les adultes (At-Takwîr tournait déjà après le verset 6) |
 | `test/core/livres_classe/texte_et_traits_test.dart` | Un signe du texte, un trait mal placé ; et, repris de #1107, une menace à côté d'une louange, un médaillon ou une rosace qui manque |
 
 ## Refaire les pages

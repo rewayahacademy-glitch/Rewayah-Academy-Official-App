@@ -8,7 +8,7 @@
     { "de": 21, "a": 26, "dessin": 25, "revision": [{ "paroles": ["salat-1", null, "salat-3", null] }] }
   ],
   "ensemble": { "de": 27, "a": 27, "dessin": 3 },
-  "pratique": { "dessins": [2, 3, 9, 10, 14, 13, 14, 3, 9, 10, 14, 13, 14, 16, 25, 26], "colonnes": 4, "mini": 215, "maxi": 260, "dessous": "rang" },
+  "pratique": { "dessins": [2, 3, 2, 9, 10, 14, 13, 14, 3, 2, 9, 10, 14, 13, 14, 16, 25, 26], "colonnes": 5, "mini": 215, "maxi": 260, "dessous": "rang" },
   "fr": {
     "avant": "Avant de commencer",
     "partie": "Partie",
@@ -72,7 +72,7 @@
     "ensemble": { "nom": "Toute la prière", "dit": "Les cinq prières, puis la pratique" },
     "pratique": {
       "nom": "La pratique complète",
-      "consigne": { "tu": "Une prière de deux unités, comme à l'aube. Fais chaque geste, et dis sa parole.", "vous": "Une prière de deux unités, comme à l'aube. Faites chaque geste, et dites sa parole." },
+      "consigne": { "tu": "Une prière de deux unités, comme à l'aube. Fais l'intention dans ton cœur, sans la dire. Puis fais chaque geste, et dis sa parole.", "vous": "Une prière de deux unités, comme à l'aube. Faites l'intention dans votre cœur, sans la dire. Puis faites chaque geste, et dites sa parole." },
       "etapes": {
         "tu": ["Avec cette page : suis les dessins.", "Le livre fermé, à voix haute, devant ton enseignant.", "Chez toi, avec un de tes parents."],
         "vous": ["Avec cette page : suivez les dessins.", "Le livre fermé, à voix haute, devant l'enseignant.", "Chez vous, sans aide."]
@@ -139,7 +139,7 @@
     "ensemble": { "nom": "The whole prayer", "dit": "The five prayers, then practice" },
     "pratique": {
       "nom": "Full practice",
-      "consigne": "A prayer of two units, as at dawn. Do each movement and say its words.",
+      "consigne": "A prayer of two units, as at dawn. Make your intention in your heart, without saying it. Then do each movement and say its words.",
       "etapes": ["With this page: follow the pictures.", "Book closed, aloud, in front of your teacher.", "At home, on your own."]
     }
   }

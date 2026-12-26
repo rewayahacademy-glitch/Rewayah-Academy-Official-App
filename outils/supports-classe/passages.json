@@ -31,7 +31,7 @@
   {"s": 85, "de": 17, "a": 18, "pourquoi": "La question, puis sa réponse."},
   {"s": 86, "de": 1, "a": 4, "pourquoi": "Les serments, puis ce qu'ils affirment."},
   {"s": 86, "de": 5, "a": 6, "pourquoi": "La question, puis sa réponse."},
-  {"s": 86, "de": 9, "a": 10, "pourquoi": "« Le jour où… », puis ce qui arrive ce jour-là."},
+  {"s": 86, "de": 8, "a": 10, "pourquoi": "La phrase, « le jour où… », puis ce qui arrive ce jour-là."},
   {"s": 86, "de": 11, "a": 13, "pourquoi": "Les serments, puis ce qu'ils affirment."},
   {"s": 87, "de": 6, "a": 7, "pourquoi": "La promesse, puis son exception."},
   {"s": 88, "de": 1, "a": 2, "pourquoi": "La question, puis ce qu'elle annonce."},
@@ -81,6 +81,10 @@
   {"s": 89, "de": 27, "a": 30, "cout": 20, "pourquoi": "L'appel, jusqu'au bout."},
   {"s": 91, "de": 9, "a": 10, "cout": 20, "pourquoi": "« A réussi celui qui… », « est perdu celui qui… »."},
   {"s": 104, "de": 6, "a": 7, "cout": 20, "pourquoi": "Le feu, puis ce qu'il fait."}
+ ],
+ "en_ligne_quoi": "La première page d'une sourate, laissée où elle finit en ligne, même au milieu d'une suite de `jamais` (pilote, 26/12/2026 : « remets comme en ligne »). `apres` : le verset qui la ferme, à cet âge et à lui seul.",
+ "en_ligne": [
+  {"s": 79, "age": "adolescents", "apres": 6, "pourquoi": "En ligne depuis le 24/12, la page finit après « le jour où… », et non après les cinq serments seuls."}
  ],
  "tel_quel_quoi": "Laissé tel quel, à confirmer par le directeur : une page peut finir après ce verset, et nous disons pourquoi.",
  "tel_quel": [

@@ -8,7 +8,7 @@ Le vrai lecteur de l'application, avec les pages servies et les vraies polices. 
 | `02-annonce-partie-2-adolescents` | L'annonce d'une partie : ce qu'on y apprend, une consigne à chacun |
 | `03-revision-2-enfants` | Une révision par les gestes : à chaque geste, sa parole ; en bas, la partie qui vient |
 | `04-revision-1-adultes` | Une révision par les paroles : elles restent dans leur ordre, deux sont cachées |
-| `05-pratique-enfants` | La pratique complète : une prière de deux unités en seize dessins |
+| `05-pratique-enfants` | La pratique complète : une prière de deux unités en dix-huit dessins |
 
 Ce que ces images ne prouvent pas : qu'un enfant apprend sa prière avec ces pages. Il faut une vraie séance, et l'œil d'un enseignant.
 

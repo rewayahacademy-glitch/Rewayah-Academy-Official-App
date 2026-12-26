@@ -26,6 +26,8 @@ const net = (t) => t.replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ?ﷺ ?/g, "ﷺ
       if (vues.length < E.paroles.length) { const debut = D.indexOf(vues[0]) - E.paroles.indexOf(vues[0]), attendues = D.slice(debut, debut + E.paroles.length); if (debut < 0 || E.paroles.some((x, j) => !attendues[j] || (x && x !== attendues[j]))) faute(ou, "la parole cachée n'est pas celle qui vient là"); }
     }));
     if (X.pratique.dessins.some((k) => k < 1 || k > N)) faute(livre, "la pratique montre un dessin qui n'existe pas");
+    // Ce qu'une page fait faire avant son geste se voit aussi dans la pratique (relecture du 26/12/2026 : les mains levées manquaient avant chaque inclinaison).
+    X.pratique.dessins.forEach((k, j, K) => { if (/^En levant les mains/.test(P[k - 1]?.passage ?? "") && P[K[j - 1] - 1]?.dessin !== "leve") faute(livre, `la pratique ne montre pas les mains levées avant le dessin ${j + 1}`); });
     /** La taille moyenne des mots d'une page, à chaque âge : ses phrases (sans celles de l'enseignant, qui ne changent pas), et ses paroles. */
     const tailles = (AGE[livre] = {});
     for (const langue of ["fr", "en"]) for (const age of AGES) for (const femme of [false, true]) for (const lire of [false, true]) {

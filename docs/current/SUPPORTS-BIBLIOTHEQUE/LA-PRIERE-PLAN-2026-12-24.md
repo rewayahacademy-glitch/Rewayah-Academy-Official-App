@@ -14,7 +14,7 @@ Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur 
 | 21 à 27 | **Partie 3, Le tachahhoud** : l'annonce (21) ; le tachahhoud en quatre temps, puis ce qu'on fait s'il reste des unités (22 à 26) ; la révision (27) |
 | 28 à 35 | **Partie 4, La fin de la prière** : l'annonce (28) ; la prière sur le Prophète ﷺ en quatre temps, puis le salut (29 à 34) ; la révision (35) |
 | 36 | **Toute la prière**, « Les cinq prières » : une page d'avant |
-| 37 | **La pratique complète** : une prière de deux unités, en seize dessins, à faire trois fois |
+| 37 | **La pratique complète** : une prière de deux unités, en dix-huit dessins, à faire trois fois |
 
 **Les quatre révisions.** 1, 3 et 4 : quatre paroles dans leur ordre, dont deux cachées ; l'élève dit les quatre. 2 : trois gestes et trois paroles courtes ; l'élève donne à chaque geste sa parole. Une parole n'est jamais mélangée à une autre, coupée ou changée ; ses fins de ligne sont celles des pages du livre.
 
@@ -101,7 +101,7 @@ Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur 
 
 **Page 37, « La pratique complète »**
 
-- Une prière de deux unités, comme à l'aube. Faites chaque geste, et dites sa parole.
+- Une prière de deux unités, comme à l'aube. Faites l'intention dans votre cœur, sans la dire. Puis faites chaque geste, et dites sa parole.
 - 1. Avec cette page : suivez les dessins.
 - 2. Le livre fermé, à voix haute, devant l'enseignant.
 - 3. Chez vous, sans aide.
@@ -112,7 +112,9 @@ Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur 
 
 **Deux phrases changées le 26/12** (page 2, à l'enseignant ; page 28, à l'élève) : l'une disait de faire réciter Al-Fatiha « à sa place », l'autre comparait les temps de la prière sur le Prophète ﷺ. Pilote, 26/12/2026 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu ; sinon elle est retirée, ou laissée comme en ligne.
 
-**La pratique complète suit le texte relu, sans rien sauter.** Seize dessins : les mains levées, les mains sur la poitrine, l'inclinaison, le redressement les mains levées, la prosternation, l'assise, la prosternation ; puis la deuxième unité, qui reprend « à partir d'Al-Fatiha », sans lever les mains ; puis le tachahhoud et le salut, à droite et à gauche.
+**La pratique complète, dans l'ordre du texte relu : dix-huit dessins.** Première unité : les mains levées ; les mains sur la poitrine ; les mains levées, avant de s'incliner ; l'inclinaison ; le redressement, les mains levées ; la prosternation ; l'assise ; la prosternation. Deuxième unité, « à partir d'Al-Fatiha », où l'on se relève sans lever les mains : les mains sur la poitrine ; les mains levées, avant de s'incliner ; l'inclinaison ; le redressement, les mains levées ; la prosternation ; l'assise ; la prosternation. Puis le tachahhoud, et le salut à droite et à gauche. L'intention n'a pas de dessin : elle est dite en haut de la page, avec les mots de la page 3. Debout après l'inclinaison, les mains sur la poitrine (page 15), n'a pas son propre dessin ici ; la place des mains à ce moment-là est posée au directeur.
+
+**Corrigé le 26/12, à la relecture du pilote.** La page montrait seize dessins, et cette fiche disait « sans rien sauter » : c'était faux. Il manquait « lever les mains » avant de s'incliner, dans les deux unités, que demandent le texte relu (points 8 et 2.8) et la page 13. L'intention n'était pas dite non plus. `outils/supports-vivants/essais/structure.js` refuse maintenant une pratique qui oublie les mains levées qu'une page demande.
 
 **Une question évitée exprès.** « Quelles paroles se disent trois fois ? » était dans la première version de la révision 2. Le livre montre « 3 fois » pour l'inclinaison et la prosternation ; mais le texte relu dit aussi que « Rabbi-ghfir lî » se répète « souvent trois fois ». Deux enseignants auraient répondu autrement : la question demande maintenant combien de fois on dit la parole 1 et la parole 2.
 

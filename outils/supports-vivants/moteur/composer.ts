@@ -10,8 +10,8 @@ import { auMilieu, bordsParole, CORAN, COURTE, enTable, finVerset, HAUTS, Lu, MI
 import { derniere, Ecriture, ramasser, remplir, Traits } from "./ligne";
 import type { Age, Lecture, Sourate, Unite } from "./classe";
 
-/** Ce que coûte une ligne qui finit sur chaque mot, verset par verset ; et une page. -1 : jamais. `r` : une suite de serments, ou de « quand… », plus longue qu'une page d'enfant : son premier verset, celui après lequel la page peut tourner, celui qui répond. */
-export type Couts = { coran: Record<string, { l: number[][]; p: number[][]; r?: [number, number, number] }>; phrases: Record<string, Record<string, number[]>>; paroles: Record<string, number[]> };
+/** Ce que coûte une ligne qui finit sur chaque mot, verset par verset ; et une page. -1 : jamais. `r` : une suite de serments, ou de « quand… », plus longue qu'une page d'enfant : son premier verset, celui après lequel la page peut tourner, celui qui répond. `c` : à cet âge, le verset qui ferme la première page, comme en ligne (passages.json, `en_ligne`). */
+export type Couts = { coran: Record<string, { l: number[][]; p: number[][]; r?: [number, number, number]; c?: Partial<Record<Age, number>> }>; phrases: Record<string, Record<string, number[]>>; paroles: Record<string, number[]> };
 type Pleine = { cout: number; blanc: number; traits: number; fort: boolean };
 
 /** Ce que coûte un mot seul sur sa ligne, au milieu d'une sourate : il se pose au centre, et la page n'est plus d'un bord à l'autre. */
@@ -48,13 +48,13 @@ export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age): 
 const partager = (S: Sourate, K: Couts["coran"][string], age: Age, entiere = false) => {
   let T = Array.from({ length: age === "enfants" ? 10 : 8 }, (_, i) => (age === "enfants" ? 0.88 : 0.92) + i / 50); const normale = T[0], bas = entiere ? Array.from({ length: Math.round((normale - MOINDRE_TAILLE_ENTIERE) * 100) }, (_, i) => MOINDRE_TAILLE_ENTIERE + i / 100) : [];
   const seule = TAILLES[`${age} ${S.s}`], depuis0 = entiere ? 0 : DEPUIS[`${age} ${S.s}`]; T = [...bas, ...T]; if (seule) T = [seule]; else if (depuis0) T = [...Array.from({ length: Math.round((T[0] - depuis0) * 50) }, (_, i) => depuis0 + i / 50), ...T];
-  const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
+  const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0, K.c?.[age]], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
   const mur = M.findIndex((m) => m.v === OUVRE[S.s]); // aucune page ne passe par-dessus ce mot
   const apresVerset = (v?: number) => M.findIndex((m) => m.v === v && m.fin) + 1, tourne = entiere ? 0 : apresVerset(K.r?.[1]), portee = entiere ? [M.findIndex((m) => m.v === K.r![0]), apresVerset(K.r![2])] : null; // la seule place où la suite trop longue peut se couper ; ou les mots qu'elle prend, quand elle reste entière
   const bout = (i: number) => (UN_PAR_LIGNE.has(`${age} ${S.s}`) ? M.findIndex((m, k) => k >= i && m.fin) + 1 : 0); // là où une ligne doit finir, quand chaque verset a la sienne
   const coupe = (i: number, j: number) => { const l: number[] = []; for (let k = i; k < j; k++) { const m = M[k]; if (!l.length || l.at(-3) !== m.v) l.push(m.v, m.i, m.i + 1); else l[l.length - 1] = m.i + 1; } return l; };
   const ligne = (t: number, i: number, j: number) => { const cle = i * 1000 + j, large = (DR - G) / ems[t]; if (!memo[t].has(cle)) memo[t].set(cle, j === N || auMilieu(S, coupe(i, j)) ? juger(morceaux(S, coupe(i, j)), large, COURTE.coran, 4) : juger(morceaux(S, coupe(i, j)), large, undefined, SEUL)); return memo[t].get(cle)!; };
-  const fin = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.l[m.v - 1][m.i]; }, page = (j: number) => { const m = M[j - 1]; return j === N ? 0 : j === tourne ? 4 : K.p[m.v - 1][m.i]; };
+  const fin = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.l[m.v - 1][m.i]; }, page = (j: number) => { const m = M[j - 1]; return j === N || (m.v === K.c?.[age] && m.fin) ? 0 : j === tourne ? 4 : K.p[m.v - 1][m.i]; };
   // F[i][t] : la meilleure suite depuis le mot i, quand la page qui commence là est à la taille t.
   const F: (Suite | null)[][] = Array.from({ length: N + 1 }, () => T.map(() => null)); F[N] = T.map(() => ({ cout: 0, pages: [] }));
   const apres = (j: number, t: number): Suite | null => { if (j === N) return F[N][t]; let m: Suite | null = null; F[j].forEach((f, q) => { if (!f) return; const k = f.cout + CHANGER * Math.abs(T[q] - T[t]); if (!m || k < m.cout) m = { cout: k, pages: f.pages }; }); return m; };

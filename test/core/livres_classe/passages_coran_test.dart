@@ -55,6 +55,13 @@ void main() {
       (x['s']! as int, x['apres']! as int): x['de']! as int,
   };
 
+  /// La premiere page d'une sourate, laissee ou elle finit en ligne, a un seul
+  /// age (pilote, 26/12/2026) : l'age, la sourate, le verset.
+  final List<(String, int, int)> enLigne = <(String, int, int)>[
+    for (final Map<String, Object?> x in liste('en_ligne'))
+      (x['age']! as String, x['s']! as int, x['apres']! as int),
+  ];
+
   /// La ou finit chaque page, quand la suivante continue la sourate : le verset,
   /// s'il est entier, la page et la suivante.
   Iterable<(int, int, bool, PageLue, PageLue)> fins(List<PageLue> pages) sync* {
@@ -93,6 +100,7 @@ void main() {
       'deux_pages',
       'plutot',
       'tel_quel',
+      'en_ligne',
     ]) {
       for (final Map<String, Object?> x in liste(nom)) {
         final int s = x['s']! as int;
@@ -118,12 +126,17 @@ void main() {
     test('${age.name} : aucune page ne finit dans un passage qui ne se coupe '
         'pas', () {
       final List<String> fautes = <String>[];
+      final List<(String, int, int)> laissees = <(String, int, int)>[];
       int vues = 0;
       for (final (int s, int v, bool entier, PageLue _, PageLue _) in fins(
         _lire(age).pages(''),
       )) {
         vues++;
         if (entier && permises.containsKey((s, v))) continue;
+        if (entier && enLigne.contains((age.name, s, v))) {
+          laissees.add((age.name, s, v));
+          continue;
+        }
         // Au milieu d'un verset, meme le dernier du passage est en chemin.
         if (jamais.any(
           ((int, int, int) x) =>
@@ -134,6 +147,11 @@ void main() {
       }
       expect(fautes, isEmpty);
       expect(vues, greaterThan(30));
+      // Celles qu'on laisse finissent bien la.
+      expect(
+        laissees,
+        enLigne.where(((String, int, int) x) => x.$1 == age.name),
+      );
     });
 
     test('${age.name} : sous la page qui finit a une coupe, et sous elle '
