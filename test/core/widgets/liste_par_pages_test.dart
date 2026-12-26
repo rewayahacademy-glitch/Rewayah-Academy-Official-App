@@ -421,6 +421,22 @@ void main() {
     expect(gestes.vue('une', relue), same(relue));
   });
 
+  test('le nombre qui attend suit les lignes que le geste change, et elles '
+      'seules', () {
+    bool attend(String l) => l.startsWith('attend');
+    PageAvecAttente<String> page(List<String> lignes) =>
+        PageAvecAttente<String>(pageDe<String>(lignes), attendent: 12);
+    int apres(List<String> lignes, String ligne, String devenue) =>
+        page(lignes)
+            .changee((String l) => l == ligne ? devenue : l, attend: attend)
+            .attendent;
+    const List<String> lignes = <String>['attend 1', 'attend 2', 'faite 3'];
+    expect(apres(lignes, 'attend 1', 'faite 1'), 11);
+    // Deja decidee sur cette page, ou absente : le serveur la compte deja.
+    expect(apres(lignes, 'faite 3', 'retiree 3'), 12);
+    expect(apres(lignes, 'attend 4', 'faite 4'), 12);
+  });
+
   test('une premiere page gardee l est une fois lue ; apres une relecture '
       'ratee, elle s oublie et se relit au retour', () async {
     int lectures = 0;

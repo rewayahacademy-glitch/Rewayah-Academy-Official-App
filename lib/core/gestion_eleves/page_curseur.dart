@@ -156,12 +156,21 @@ class PageAvecAttente<T> extends PageCurseur<T> {
   /// compte, celles des autres pages comprises.
   final int attendent;
 
-  /// La meme page, chaque ligne passee par [change] ; [decidees] n'attendent
-  /// plus.
+  /// La meme page, chaque ligne passee par [change]. Le nombre suit les lignes
+  /// qui attendaient ([attend]) et n'attendent plus. Une page que le geste ne
+  /// touche pas (une autre page, ou celle que le serveur a rendue depuis) garde
+  /// le sien : il le compte deja.
   @override
-  PageAvecAttente<T> changee(T Function(T ligne) change, {int decidees = 0}) =>
-      PageAvecAttente<T>(
-        super.changee(change),
-        attendent: attendent - decidees,
-      );
+  PageAvecAttente<T> changee(
+    T Function(T ligne) change, {
+    bool Function(T ligne)? attend,
+  }) {
+    final PageCurseur<T> apres = super.changee(change);
+    int enAttente(PageCurseur<T> page) =>
+        attend == null ? 0 : page.lignes.where(attend).length;
+    return PageAvecAttente<T>(
+      apres,
+      attendent: attendent - enAttente(this) + enAttente(apres),
+    );
+  }
 }

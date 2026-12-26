@@ -308,6 +308,20 @@ void main() {
     );
   }
 
+  test('un resultat ne change que les nombres d une page ou l evaluation etait '
+      'encore a venir : ailleurs, le serveur la compte deja', () {
+    final EvaluationAdmin faite = _evaluation(1, StatutEvaluation.realisee);
+    PageEvaluations page([String? curseur]) =>
+        pageEvaluationsDe(_liste(), VueEvaluations.toutes, curseur: curseur);
+    final PageEvaluations apres = page().apresGeste(faite);
+    expect(apres.comptes[VueEvaluations.planifiees], 24);
+    expect(apres.comptes[VueEvaluations.realisees], 16);
+    // On a tourne la page, ou elle a ete relue, avant la reponse.
+    for (final PageEvaluations autre in <PageEvaluations>[page('20'), apres]) {
+      expect(autre.apresGeste(faite).comptes, autre.comptes);
+    }
+  });
+
   testWidgets('aucune evaluation, et aucune dans cette vue : deux phrases', (
     WidgetTester tester,
   ) async {

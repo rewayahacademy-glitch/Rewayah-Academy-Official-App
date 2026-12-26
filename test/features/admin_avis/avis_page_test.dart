@@ -6,7 +6,8 @@
 // consequence ; renoncer n'envoie rien ; chaque refus du serveur a sa phrase et
 // la liste est relue ; la creation d'un lien montre l'adresse complete une
 // seule fois, avec un bouton pour la copier ; fermer un lien demande une
-// confirmation ; un reseau coupe pendant l'attente ne fait jamais
+// confirmation ; un geste ne retire qu'un avis du nombre, meme quand on change
+// de page avant la reponse ; un reseau coupe pendant l'attente ne fait jamais
 // dire que rien n'est parti ; 320 px, texte x2, francais et arabe, LTR et RTL.
 import 'dart:async';
 
@@ -261,6 +262,24 @@ void main() {
       expect(trancheMontree(tester), '21-40 sur 44');
       expect(find.text(isolerSens('Avis 21')), findsNothing);
       expect(find.text(isolerSens('Avis 22')), findsOneWidget);
+      expect(find.text(a.attente(n: 44)), findsOneWidget);
+    });
+
+    testWidgets('publier, puis la page suivante avant la reponse : le nombre '
+        'ne baisse qu une fois', (tester) async {
+      final _ReponseEnAttente p = _ReponseEnAttente(avis: quarantecinq().avis);
+      await _monter(tester, p);
+      await _taper(tester, find.byKey(AvisAdminPage.publierKey('a1')));
+      await tester.tap(find.text(a.publier.action).last);
+      await laisser(tester);
+      await _taper(tester, pageSuivante);
+      // Le serveur a deja ecrit le geste : cette page le compte.
+      expect(find.text(a.attente(n: 44)), findsOneWidget);
+      p
+        ..erreurAvis = Exception('panne')
+        ..reponse.complete();
+      await laisser(tester);
+      expect(p.erreurAvis, isNull, reason: 'la relecture a rate');
       expect(find.text(a.attente(n: 44)), findsOneWidget);
     });
   });

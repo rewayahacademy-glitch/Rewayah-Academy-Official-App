@@ -261,29 +261,40 @@ class PageEvaluations extends PageCurseur<EvaluationAdmin> {
   final Map<VueEvaluations, int> comptes;
 
   /// La meme page une fois l'evaluation planifiee devenue [faite], ses nombres
-  /// compris.
-  PageEvaluations apresGeste(EvaluationAdmin faite) => PageEvaluations(
-    lignes: <EvaluationAdmin>[
-      for (final EvaluationAdmin e in lignes) e.id == faite.id ? faite : e,
-    ],
-    total: total,
-    suivant: suivant,
-    taille: taille,
-    comptes: <VueEvaluations, int>{
-      for (final MapEntry<VueEvaluations, int>(:VueEvaluations key, :int value)
-          in comptes.entries)
-        key: switch (key) {
-          VueEvaluations.planifiees => value - 1,
-          VueEvaluations.realisees
-              when faite.statut == StatutEvaluation.realisee =>
-            value + 1,
-          VueEvaluations.annulees
-              when faite.statut == StatutEvaluation.annulee =>
-            value + 1,
-          _ => value,
-        },
-    },
-  );
+  /// compris. Une page que le geste ne touche pas (une autre page, ou celle que
+  /// le serveur a rendue depuis) garde les siens : il les compte deja.
+  PageEvaluations apresGeste(EvaluationAdmin faite) {
+    final bool attendait = lignes.any(
+      (EvaluationAdmin e) =>
+          e.id == faite.id && e.statut == StatutEvaluation.planifiee,
+    );
+    if (!attendait) return this;
+    return PageEvaluations(
+      lignes: <EvaluationAdmin>[
+        for (final EvaluationAdmin e in lignes) e.id == faite.id ? faite : e,
+      ],
+      total: total,
+      suivant: suivant,
+      taille: taille,
+      comptes: <VueEvaluations, int>{
+        for (final MapEntry<VueEvaluations, int>(
+              :VueEvaluations key,
+              :int value,
+            )
+            in comptes.entries)
+          key: switch (key) {
+            VueEvaluations.planifiees => value - 1,
+            VueEvaluations.realisees
+                when faite.statut == StatutEvaluation.realisee =>
+              value + 1,
+            VueEvaluations.annulees
+                when faite.statut == StatutEvaluation.annulee =>
+              value + 1,
+            _ => value,
+          },
+      },
+    );
+  }
 }
 
 /// La gestion des evaluations par l'administration.

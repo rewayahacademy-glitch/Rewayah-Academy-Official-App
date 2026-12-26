@@ -518,6 +518,30 @@ void main() {
       expect(find.text(a.echec), findsOneWidget);
       expect(find.text(a.horsLigne), findsNothing);
     });
+
+    testWidgets('traitee, puis la page suivante avant la reponse : le nombre '
+        'ne baisse qu une fois', (tester) async {
+      final _Port p = _Port(<DemandeSuppressionAdmin>[
+        for (int i = 1; i <= 45; i++) _demande(id: 'd$i'),
+      ])..reponse = Completer<void>();
+      await _monter(tester, p);
+      await tester.ensureVisible(_traiter);
+      await _ouvrirConfirmation(tester);
+      await tester.tap(_confirmer());
+      await laisser(tester);
+      await tester.ensureVisible(pageSuivante);
+      await tester.tap(pageSuivante);
+      await laisser(tester);
+      // Le serveur a deja ecrit le geste : cette page le compte.
+      expect(find.text(a.attente(n: 44)), findsOneWidget);
+      p
+        ..erreurLecture = Exception('panne')
+        ..reponse!.complete();
+      final int avant = p.lectures;
+      await laisser(tester);
+      expect(p.lectures, greaterThan(avant), reason: 'la relecture a rate');
+      expect(find.text(a.attente(n: 44)), findsOneWidget);
+    });
   });
 
   group('gabarits', () {

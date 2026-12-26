@@ -278,6 +278,24 @@ void main() {
     expect(lectures, 2);
   });
 
+  test('« Marquer traité » ne change que les nombres d une page ou la ligne '
+      'etait encore ouverte : ailleurs, le serveur la compte deja', () async {
+    final FauxServiceQualite service = FauxServiceQualite(_liste());
+    final AnomalieQualite ligne = _anomalie('r1');
+    final PageQualite une = await service.page(VueQualite.toutes);
+    final PageQualite apres = une.apresTraitement(ligne);
+    expect(une.comptes[VueQualite.ouvertes], 46);
+    expect(apres.comptes[VueQualite.ouvertes], 45);
+    expect(apres.comptes[VueQualite.traitees], 2);
+    // On a tourne la page, ou elle a ete relue, avant la reponse.
+    for (final PageQualite autre in <PageQualite>[
+      await service.page(VueQualite.toutes, curseur: une.suivant),
+      apres,
+    ]) {
+      expect(autre.apresTraitement(ligne).comptes, autre.comptes);
+    }
+  });
+
   testWidgets('« Marquer traité », mais la relecture rate : la ligne dit '
       '« Traitée », sans geste, et les nombres suivent', (
     WidgetTester tester,

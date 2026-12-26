@@ -337,7 +337,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
             (AvisAdmin x) => x.id == a.id
                 ? x.decide(statut, le: _maintenant(), motif: motif)
                 : x,
-            decidees: a.statut == StatutAvis.enAttente ? 1 : 0,
+            attend: (AvisAdmin x) => x.statut == StatutAvis.enAttente,
           ),
         );
       }

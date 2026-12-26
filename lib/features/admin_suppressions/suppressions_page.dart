@@ -196,7 +196,7 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
           (PageAvecAttente<DemandeSuppressionAdmin> p) => p.changee(
             (DemandeSuppressionAdmin x) =>
                 x.id == d.id ? x.traitee(le: DateTime.now()) : x,
-            decidees: 1,
+            attend: (DemandeSuppressionAdmin x) => x.enAttente,
           ),
         );
       }
