@@ -11,12 +11,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart' show sansEntreeNouvelle;
+import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -75,6 +78,22 @@ class _EchangesControleurPageState
     if (widget.missionOuverte case final String m) unawaited(_ouvrir(m));
   }
 
+  /// L'onglet garde cette page : une autre adresse ouvre son fil, et une adresse
+  /// sans fil referme celui de l'adresse d'avant.
+  @override
+  void didUpdateWidget(EchangesControleurPage ancienne) {
+    super.didUpdateWidget(ancienne);
+    final String? mission = widget.missionOuverte;
+    if (mission == ancienne.missionOuverte) return;
+    if (mission != null) {
+      unawaited(_ouvrir(mission));
+    } else if (_mission == ancienne.missionOuverte) {
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) _fermer();
+      });
+    }
+  }
+
   Future<void> _ouvrir(String missionId) async {
     setState(() {
       _mission = missionId;
@@ -87,9 +106,15 @@ class _EchangesControleurPageState
   }
 
   /// Un message envoye change l'etat du fil et sa place : la liste se relit.
+  /// L'adresse qui disait ce fil ne le dit plus.
   void _fermer() {
     setState(() => _mission = null);
     ref.invalidate(filsControleurProvider);
+    if (widget.missionOuverte == null) return;
+    sansEntreeNouvelle(
+      context,
+      () => GoRouter.maybeOf(context)?.go(Routes.controleurEchanges),
+    );
   }
 
   @override
@@ -100,6 +125,7 @@ class _EchangesControleurPageState
       onRetour: _fermer,
       liste: _vueListe(),
       detail: mission == null ? null : _vueFil(mission),
+      detailParAdresse: mission == widget.missionOuverte,
     );
   }
 

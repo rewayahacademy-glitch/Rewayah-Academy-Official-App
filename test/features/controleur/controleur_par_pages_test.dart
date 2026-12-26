@@ -8,6 +8,8 @@
 // - ouvrir une ligne de la page 2 et revenir : la page 2, a la meme place ;
 // - un complement ou un message envoye se voit dans la liste au retour ;
 // - une arrivee directe sur un fil ne lit pas la liste ;
+// - le retour du navigateur, sur le vrai routeur : un pas a la fois, puis la
+//   page d'avant ;
 // - une seule barre de defilement, a 320 comme a 1280.
 
 import 'package:flutter/material.dart';
@@ -15,10 +17,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/navigation/retour_ferme_feuille.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/espace_travail_adaptatif.dart';
@@ -32,7 +37,11 @@ import 'package:rewayah_academy/features/controleur/historique_controleur.dart';
 import 'package:rewayah_academy/features/controleur/historique_controleur_page.dart';
 import 'package:rewayah_academy/features/controleur/historique_controleur_supabase.dart';
 
+import '../../router/support_routeur.dart'
+    show monterRouteur, sessionActive, stabiliser;
+import '../../support/harnais.dart' show FausseSourceSession;
 import '../../support/listes_par_pages.dart';
+import '../../support/navigateur_simule.dart';
 import '../../support/sens_et_echelle.dart';
 
 /// Le jour de l'essai ; le controle n a eu lieu il y a n jours.
@@ -240,6 +249,146 @@ void main() {
   final e = t.controleur.echanges;
 
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  group('le retour du navigateur, sur le vrai routeur', () {
+    Future<(GoRouter, NavigateurSimule)> monter(WidgetTester tester) async {
+      // Comme `lib/main.dart` : avant le routeur.
+      RetourFermeFeuille.installer();
+      addTearDown(RetourFermeFeuille.desinstaller);
+      final NavigateurSimule navigateur = NavigateurSimule.installer(tester);
+      final GoRouter routeur = await monterRouteur(
+        tester,
+        Routes.controleur,
+        source: FausseSourceSession(sessionActive(AppRole.controller)),
+        surcharges: <Override>[
+          portHistoriqueProvider.overrideWithValue(_Historique()),
+          portEchangesProvider.overrideWithValue(_Echanges()),
+        ],
+      );
+      return (routeur, navigateur);
+    }
+
+    Future<void> toucher(WidgetTester tester, Finder cible) async {
+      await tester.ensureVisible(cible);
+      await stabiliser(tester);
+      await tester.tap(cible);
+      await stabiliser(tester);
+    }
+
+    Future<void> retour(WidgetTester tester, NavigateurSimule n) async {
+      expect(await n.retour(), isTrue);
+      await stabiliser(tester);
+    }
+
+    testWidgets(
+      'un complement recule d une etape a la fois, sa phrase gardee, puis le '
+      'controle, puis la liste a la page 2, puis la page d avant',
+      (WidgetTester tester) async {
+        final c = t.controleur.complement;
+        final (GoRouter routeur, NavigateurSimule navigateur) = await monter(
+          tester,
+        );
+        routeur.go(Routes.controleurHistorique);
+        await stabiliser(tester);
+        await toucher(tester, pageSuivante);
+        await toucher(tester, _ligne(38));
+        await toucher(
+          tester,
+          find.byKey(HistoriqueControleurPage.complementKey),
+        );
+        await toucher(tester, find.text(t.commun.continuer).last);
+        await tester.enterText(
+          find.byKey(ComplementRapportPage.texteKey),
+          'À ne pas perdre.',
+        );
+        await tester.pump();
+
+        await retour(tester, navigateur);
+        expect(find.text(c.questionMotif), findsOneWidget);
+        await toucher(tester, find.text(t.commun.continuer).last);
+        expect(find.text('À ne pas perdre.'), findsOneWidget);
+        await retour(tester, navigateur);
+        await retour(tester, navigateur);
+        expect(find.text(c.bandeau), findsNothing);
+        expect(find.text(h.sectionMission), findsOneWidget);
+        await retour(tester, navigateur);
+        expect(find.text(h.sectionMission), findsNothing);
+        expect(trancheMontree(tester), '21-40 sur 45');
+        expect(navigateur.courante, Routes.controleurHistorique);
+        await retour(tester, navigateur);
+        expect(routeur.state.matchedLocation, Routes.controleur);
+      },
+    );
+
+    testWidgets('un fil ouvert depuis la page 2 : le retour rend la page 2', (
+      WidgetTester tester,
+    ) async {
+      final (GoRouter routeur, NavigateurSimule navigateur) = await monter(
+        tester,
+      );
+      routeur.go(Routes.controleurEchanges);
+      await stabiliser(tester);
+      await toucher(tester, pageSuivante);
+      await toucher(tester, _fil(25));
+      expect(find.text('Message 25'), findsOneWidget);
+      await retour(tester, navigateur);
+      expect(find.text('Message 25'), findsNothing);
+      expect(trancheMontree(tester), '21-40 sur 45');
+      await retour(tester, navigateur);
+      expect(routeur.state.matchedLocation, Routes.controleur);
+    });
+
+    testWidgets(
+      '« Écrire à l administration » ouvre le fil du controle, meme quand '
+      'Echanges a deja ete ouvert, meme deux fois ; le retour rend ce controle',
+      (WidgetTester tester) async {
+        final (GoRouter routeur, NavigateurSimule navigateur) = await monter(
+          tester,
+        );
+        routeur.go(Routes.controleurEchanges);
+        await stabiliser(tester);
+        routeur.go(Routes.controleurHistorique);
+        await stabiliser(tester);
+        await toucher(tester, _ligne(3));
+        final Finder ecrire = find.byKey(
+          HistoriqueControleurPage.ecrireAdminKey,
+        );
+        await toucher(tester, ecrire);
+        expect(find.text('Message 3'), findsOneWidget);
+        await retour(tester, navigateur);
+        expect(routeur.state.matchedLocation, Routes.controleurHistorique);
+        expect(find.text(h.sectionMission), findsOneWidget);
+
+        // Le fil referme par sa fleche : l'adresse ne le dit plus, sans entree
+        // de plus dans l'historique du navigateur.
+        await toucher(tester, ecrire);
+        final int entrees = navigateur.entrees.length;
+        await toucher(
+          tester,
+          find.byKey(EspaceTravailAdaptatif.cleRetourListe),
+        );
+        expect(trancheMontree(tester), '1-20 sur 45');
+        expect(navigateur.courante, Routes.controleurEchanges);
+        expect(navigateur.entrees, hasLength(entrees));
+
+        // Le meme fil, redemande.
+        routeur.go(Routes.controleurHistorique);
+        await stabiliser(tester);
+        await toucher(tester, ecrire);
+        expect(find.text('Message 3'), findsOneWidget);
+        // Un message, puis l'onglet Echanges retouche : sa liste, relue.
+        await tester.enterText(find.byKey(FilDiscussion.champKey), 'Merci.');
+        await tester.pump();
+        await tester.tap(find.byKey(FilDiscussion.envoyerKey));
+        await stabiliser(tester);
+        routeur.go(Routes.controleurEchanges);
+        await stabiliser(tester);
+        expect(find.text('Message 3'), findsNothing);
+        expect(trancheMontree(tester), '1-20 sur 45');
+        expect(find.text(e.enAttente), findsOneWidget);
+      },
+    );
+  });
 
   group('l Historique', () {
     testWidgets('vingt controles, le nombre de tous, les fleches', (

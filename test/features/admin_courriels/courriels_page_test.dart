@@ -19,10 +19,13 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/navigation/retour_ferme_feuille.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/champ_date.dart'
@@ -39,11 +42,13 @@ import 'package:rewayah_academy/features/salle_seance/information_controle.dart'
     show coupuresAdresse;
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../router/support_routeur.dart' show monterRouteur, sessionActive;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
-import '../../support/harnais.dart' show attendreAvisEchec;
+import '../../support/harnais.dart' show FausseSourceSession, attendreAvisEchec;
 import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
+import '../../support/navigateur_simule.dart';
 import '../../support/selecteur_section.dart';
 
 final DateTime _maintenant = DateTime(2026, 10, 23, 10);
@@ -514,6 +519,60 @@ void main() {
         expect(find.text(a.file.origine.auto), findsOneWidget);
       },
     );
+
+    for (final double largeur in <double>[390, 1440]) {
+      testWidgets(
+        'a ${largeur.round()}, sur le vrai routeur, le retour du navigateur '
+        'referme l e-mail : la page 2, a la meme place, sans relire ; le '
+        'suivant quitte la page',
+        (tester) async {
+          // Comme `lib/main.dart` : avant le routeur.
+          RetourFermeFeuille.installer();
+          addTearDown(RetourFermeFeuille.desinstaller);
+          final NavigateurSimule navigateur = NavigateurSimule.installer(
+            tester,
+          );
+          final CourrielsDemonstration p = _port(
+            courriels: <CourrielSortant>[
+              for (int i = 1; i <= 45; i++)
+                _courriel(id: 'c$i', sujet: 'Sujet $i'),
+            ],
+          );
+          final GoRouter routeur = await monterRouteur(
+            tester,
+            Routes.admin,
+            source: FausseSourceSession(sessionActive(AppRole.admin)),
+            taille: Size(largeur, 900),
+            surcharges: <Override>[portCourrielsProvider.overrideWithValue(p)],
+          );
+          routeur.go(Routes.adminOperationsCourriels);
+          await laisser(tester);
+          await _section(tester, a.sections.file);
+          await _taper(tester, pageSuivante);
+          final Finder ligne = find.byKey(CourrielsAdminPage.ligneKey('c38'));
+          await tester.ensureVisible(ligne);
+          await laisser(tester);
+          final double haut = tester.getTopLeft(ligne).dy;
+          final int lectures = p.lecturesFile;
+          await tester.tap(ligne);
+          await laisser(tester);
+          expect(find.text(isolerSens('Sujet 38')), findsOneWidget);
+          expect(ligne, findsNothing);
+
+          await navigateur.retour();
+          await laisser(tester);
+          expect(ligne, findsOneWidget);
+          expect(trancheMontree(tester), '21-40 sur 45');
+          expect(tester.getTopLeft(ligne).dy, haut);
+          expect(p.lecturesFile, lectures);
+          expect(navigateur.courante, Routes.adminOperationsCourriels);
+
+          await navigateur.retour();
+          await laisser(tester);
+          expect(routeur.state.matchedLocation, Routes.admin);
+        },
+      );
+    }
 
     testWidgets(
       'ouvrir un e-mail de la page 2 et revenir, meme par le retour du '

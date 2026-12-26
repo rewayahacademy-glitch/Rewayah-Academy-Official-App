@@ -373,7 +373,9 @@ bool retourChangeDEnfant({required Uri cible, required String? choisi}) {
 /// Le registre des feuilles du bas ouvertes, chacune avec son contexte et
 /// sa presence a l'ecran. Une feuille y entre a son premier cadre et en sort
 /// a son demontage, quel que soit le chemin de fermeture (bouton, voile,
-/// glissement, navigateur retire) : le registre ne fuit pas.
+/// glissement, navigateur retire) : le registre ne fuit pas. Le detail qu'une
+/// liste ouvre sur sa propre page (`ListeSousDetail`) y entre aussi : il n'a pas
+/// d'adresse, et le retour du navigateur quitterait la page.
 abstract final class FeuillesOuvertes {
   static final List<FeuilleInscrite> _pile = <FeuilleInscrite>[];
 
@@ -407,7 +409,7 @@ abstract final class FeuillesOuvertes {
     if (visible == null) return false;
     final BuildContext contexte = visible._contexte();
     if (!contexte.mounted) return false;
-    final NavigatorState navigateur = Navigator.of(contexte);
+    final NavigatorState navigateur = _duDessus(Navigator.of(contexte));
     final Uri? adresse = GoRouter.maybeOf(contexte)
         ?.routerDelegate
         .currentConfiguration
@@ -421,6 +423,20 @@ abstract final class FeuillesOuvertes {
       );
     }
     return true;
+  }
+
+  /// Le navigateur a reculer : [navigateur], ou un plus haut quand une boite (une
+  /// confirmation, sur ordinateur) y couvre la page. Elle se ferme la premiere.
+  static NavigatorState _duDessus(NavigatorState navigateur) {
+    NavigatorState dessus = navigateur;
+    ModalRoute<Object?>? page = ModalRoute.of(navigateur.context);
+    while (page != null) {
+      final NavigatorState? plusHaut = page.navigator;
+      if (plusHaut == null) break;
+      if (!page.isCurrent) dessus = plusHaut;
+      page = ModalRoute.of(plusHaut.context);
+    }
+    return dessus;
   }
 }
 

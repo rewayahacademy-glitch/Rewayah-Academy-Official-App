@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../navigation/retour_ferme_feuille.dart'
+    show FeuilleInscrite, FeuillesOuvertes;
+
 /// Une liste et le detail qu'elle ouvre sur la meme page.
 ///
 /// La liste reste montee sous le detail : au retour, on retrouve sa page, ses
@@ -11,6 +14,7 @@ class ListeSousDetail extends StatefulWidget {
     required this.liste,
     required this.detail,
     required this.onRetour,
+    this.detailParAdresse = false,
     super.key,
   });
 
@@ -24,6 +28,10 @@ class ListeSousDetail extends StatefulWidget {
   /// passent par ici : ils ne quittent la page que depuis la liste.
   final VoidCallback onRetour;
 
+  /// Vrai quand l'adresse de la page dit ce detail : il a son entree dans
+  /// l'historique du navigateur, dont le retour mene alors d'ou l'on vient.
+  final bool detailParAdresse;
+
   @override
   State<ListeSousDetail> createState() => _ListeSousDetailEtat();
 }
@@ -31,10 +39,40 @@ class ListeSousDetail extends StatefulWidget {
 class _ListeSousDetailEtat extends State<ListeSousDetail> {
   late bool _listeVue = widget.detail == null;
 
+  /// Le detail sans adresse, dans le registre des feuilles : le retour du
+  /// navigateur l'y trouve et le referme, au lieu de quitter la page.
+  FeuilleInscrite? _pose;
+
+  @override
+  void initState() {
+    super.initState();
+    _inscrire();
+  }
+
   @override
   void didUpdateWidget(ListeSousDetail ancien) {
     super.didUpdateWidget(ancien);
     _listeVue = _listeVue || widget.detail == null;
+    _inscrire();
+  }
+
+  @override
+  void dispose() {
+    _pose?.retirer();
+    super.dispose();
+  }
+
+  void _inscrire() {
+    if (widget.detail == null || widget.detailParAdresse) {
+      _pose?.retirer();
+      _pose = null;
+      return;
+    }
+    _pose ??= FeuillesOuvertes.inscrire(
+      contexte: () => context,
+      // Ni dans un onglet quitte, ni sous une page empilee.
+      enScene: () => TickerMode.getValuesNotifier(context).value.enabled,
+    );
   }
 
   @override
