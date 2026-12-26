@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
     show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -83,6 +84,7 @@ class _Appareil {
     String? profil,
     Size taille = const Size(390, 2400),
     TextDirection? direction,
+    bool aTerminer = false,
   }) async {
     final GoRouter routeur = await monterRouteur(
       tester,
@@ -94,6 +96,16 @@ class _Appareil {
       ),
       taille: taille,
       direction: direction,
+      enseignant: FauxServiceEnseignant()
+        ..aTerminerRendu = <LigneATerminer>[
+          if (aTerminer)
+            LigneATerminer(
+              seanceId: 's1',
+              classe: 'An-Nour',
+              debut: DateTime.utc(2026, 11, 12, 17),
+              point: true,
+            ),
+        ],
       surcharges: <Override>[
         portPointSeanceProvider.overrideWithValue(port),
         coffreCahiersProvider.overrideWithValue(coffre),
@@ -146,17 +158,12 @@ void main() {
     'reseau coupe : garde, dit, puis parti seul au retour, une fois',
     (WidgetTester tester) async {
       final _Appareil appareil = _Appareil();
-      final FauxPointSeance port = FauxPointSeance(
-        point: pointAFaireBrut(),
-        aFaireRendus: <PointAFaire>[
-          PointAFaire(
-            seanceId: 's1',
-            classe: 'An-Nour',
-            debut: DateTime.utc(2026, 11, 12, 17),
-          ),
-        ],
+      final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
+      final GoRouter routeur = await appareil.ouvrir(
+        tester,
+        port,
+        aTerminer: true,
       );
-      final GoRouter routeur = await appareil.ouvrir(tester, port);
       await _toucher(tester, 'e1', ReponsePoint.acquis);
       await appareil.couper(tester, port, vraiment: true);
       await tester.tap(_cle('point-seance-envoyer'));
@@ -435,19 +442,13 @@ void main() {
           final _Appareil appareil = _Appareil();
           final FauxPointSeance port = FauxPointSeance(
             point: pointAFaireBrut(),
-            aFaireRendus: <PointAFaire>[
-              PointAFaire(
-                seanceId: 's1',
-                classe: 'An-Nour',
-                debut: DateTime.utc(2026, 11, 12, 17),
-              ),
-            ],
           );
           final GoRouter routeur = await appareil.ouvrir(
             tester,
             port,
             taille: taille,
             direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+            aTerminer: true,
           );
           await _toucher(tester, 'e1', ReponsePoint.acquis);
           await appareil.couper(tester, port, vraiment: true);

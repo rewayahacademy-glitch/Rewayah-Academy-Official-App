@@ -33,8 +33,8 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/bouton_icone.dart';
-import 'ecran_garde.dart' show AvisLectureAncienne, LecturesAnciennes;
 import '../widgets/pressable.dart';
+import 'ecran_garde.dart' show AvisLectureAncienne, LecturesAnciennes;
 
 /// La couche des avis : [child] (toute l'application) et, par-dessus, en
 /// haut, les [avis]. Rien ne prend de place dans la page.
