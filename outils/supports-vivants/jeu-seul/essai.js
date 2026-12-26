@@ -19,6 +19,8 @@ const POINTS = { "bâ": ["dessous", 1], "tâ": ["dessus", 2], "thâ": ["dessus",
   const toucher = async (x, attente = 700) => { await p.touchscreen.tap(x.x, x.y); await p.waitForTimeout(attente); }, photo = async (n) => { if (images) await p.screenshot({ path: path.join(images, `${n}.png`) }); };
   const mots = await p.evaluate(() => { const v = (n) => [...n.childNodes].map((e) => (e.nodeType === 3 ? e.data : (e.shadowRoot ? v(e.shadowRoot) : "") + v(e))).join(" "); return v(document.body); });
   dit(/C'est un essai\s*: rien n'est gardé/.test(mots), "l'entrée dit que c'est un essai, et que rien n'est gardé"); await photo("entree");
+  // Couché, sous la barre de la visionneuse, il ne reste que 230 points de haut sur un petit téléphone : les trois boutons tiennent entiers.
+  await p.setViewportSize({ width: 667, height: 230 }); await p.waitForTimeout(700); dit(await p.evaluate(() => { const R = [], v = (n) => { for (const e of n.querySelectorAll("*")) { if (e.shadowRoot) v(e.shadowRoot); if (e.getAttribute("role") === "button") R.push(e.getBoundingClientRect()); } }; v(document); return R.length === 3 && R.every((r) => r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && r.height >= 48); }), "téléphone couché : les trois boutons de l'entrée tiennent entiers"); await photo("entree-couche"); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(700);
   for (const qui of ["Un enfant", "Un adolescent", "Un adulte"]) {
     const entree = (await lire()).find((x) => x.bouton && x.a === qui); if (!entree) { dit(false, `${qui} : pas à l'entrée`); continue; } await toucher(entree, 3000);
     const debut = Date.now(), poses = {}; let tour = "guide", fini = false, commence = false;

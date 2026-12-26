@@ -52,31 +52,43 @@ class _QuiJoueEtat extends State<_QuiJoue> {
     if (age != null) return JeuPointsPage(age: age, lecon: 'L1', onRetour: () => setState(() => _age = null));
     final AppPalette p = AppPalette.of(context);
     final TextTheme t = Theme.of(context).textTheme;
+    final List<Widget> joueurs = <Widget>[
+      for (final (String nom, AgeLivre a) in const <(String, AgeLivre)>[('Un enfant', AgeLivre.enfants), ('Un adolescent', AgeLivre.adolescents), ('Un adulte', AgeLivre.adultes)])
+        ActionPrincipale(libelle: nom, onPress: () => setState(() => _age = a)),
+    ];
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xxl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text('Les points', textAlign: TextAlign.center, style: p.inkStrong.applyTo(t.headlineMedium!)),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text('Qui joue ?', textAlign: TextAlign.center, style: p.inkMuted.applyTo(t.titleMedium!)),
-                  const SizedBox(height: AppSpacing.xxl),
-                  for (final (String nom, AgeLivre a) in const <(String, AgeLivre)>[('Un enfant', AgeLivre.enfants), ('Un adolescent', AgeLivre.adolescents), ('Un adulte', AgeLivre.adultes)]) ...<Widget>[
-                    ActionPrincipale(libelle: nom, onPress: () => setState(() => _age = a)),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  Text("C'est un essai\u00A0: rien n'est gardé.", textAlign: TextAlign.center, style: p.inkMuted.applyTo(t.bodyMedium!)),
-                ],
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints c) {
+            // Telephone couche, sous la barre de la visionneuse : les trois cote a cote.
+            final bool bas = c.maxHeight < 380;
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: c.maxHeight),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: bas ? 720 : 420),
+                    child: Padding(
+                      padding: EdgeInsets.all(bas ? AppSpacing.md : AppSpacing.xxl),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text('Les points', textAlign: TextAlign.center, style: p.inkStrong.applyTo(t.headlineMedium!)),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text('Qui joue ?', textAlign: TextAlign.center, style: p.inkMuted.applyTo(t.titleMedium!)),
+                          SizedBox(height: bas ? AppSpacing.lg : AppSpacing.xxl),
+                          if (bas) Row(spacing: AppSpacing.lg, children: <Widget>[for (final Widget j in joueurs) Expanded(child: j)]) else Column(spacing: AppSpacing.lg, crossAxisAlignment: CrossAxisAlignment.stretch, children: joueurs),
+                          SizedBox(height: bas ? AppSpacing.lg : AppSpacing.xxl),
+                          Text("C'est un essai\u00A0: rien n'est gardé.", textAlign: TextAlign.center, style: p.inkMuted.applyTo(t.bodyMedium!)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
