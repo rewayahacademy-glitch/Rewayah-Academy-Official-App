@@ -4,7 +4,9 @@
 --   2. refusés : le parent d'une autre classe (sur son enfant, et sur celui d'un autre), le parent d'un camarade qui n'a pas ouvert la
 --      salle, le parent retiré (compte désactivé, ou foyer changé), l'élève, l'enseignant, la direction ;
 --   3. refusé pendant une visite, même s'il avait ouvert la salle avant ;
---   4. l'enfant sorti de la classe, ou une autre séance : refusé ; anon n'exécute rien.
+--   4. l'enfant sorti de la classe, ou une autre séance : refusé ; anon n'exécute rien ;
+--   5. avoir ouvert la salle une fois ne suffit pas : séance finie, annulée, pas encore ouverte, classe fermée, enfant suspendu,
+--      impayé, désactivé, à l'accès échu ou sorti par l'enseignant : refusé, un cas chacun.
 \set ON_ERROR_STOP 1
 \o /dev/null
 BEGIN;
@@ -81,6 +83,43 @@ SELECT essai.vrai(pg_temp.parent(1) <> 'refus', '3 sans visite : rendu');
 UPDATE public.groupe_membres SET left_at = now(), left_by = 'a0000000-0000-4000-8000-000000000001', left_reason = 'essai' WHERE student_id = essai.eleve(1);
 SELECT essai.vrai(pg_temp.parent(1) = 'refus', '4 l''enfant n''est plus dans la classe : refusé');
 SELECT essai.vrai(NOT has_function_privilege('anon', 'public.camarades_seance_enfant(uuid,uuid)', 'EXECUTE'), '4 anon');
+ROLLBACK TO retire;
+
+-- 5. Les portes de la salle, relues à chaque lecture
+CREATE FUNCTION pg_temp.ferme(p_quoi text, p_geste text) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE v text;
+BEGIN
+  IF pg_temp.parent(1) = 'refus' THEN RAISE EXCEPTION '5 % : déjà refusé avant le geste', p_quoi; END IF;
+  BEGIN
+    EXECUTE p_geste;
+    v := pg_temp.parent(1);
+    RAISE EXCEPTION USING ERRCODE = 'ZZ001', MESSAGE = v;
+  EXCEPTION WHEN SQLSTATE 'ZZ001' THEN v := SQLERRM;
+  END;
+  PERFORM essai.vrai(v = 'refus', '5 ' || p_quoi || ' : refusé');
+END $$;
+SELECT pg_temp.ferme('séance finie, passé la grâce',
+  format('UPDATE public.sessions SET started_at = now() - interval ''3 hours'', ended_at = now() - interval ''2 hours'' WHERE id = %L', essai.seance_id(1, 1)));
+SELECT pg_temp.ferme('séance ' || s, format('SET LOCAL session_replication_role = replica; UPDATE public.sessions SET status = %L WHERE id = %L; SET LOCAL session_replication_role = origin', s, essai.seance_id(1, 1)))
+  FROM unnest(ARRAY['ended', 'canceled', 'canceled_late', 'teacher_absent', 'student_absent', 'tech_failure']) s;
+SELECT pg_temp.ferme('salle pas encore ouverte',
+  format('SET LOCAL session_replication_role = replica; UPDATE public.sessions SET status = ''planned'', started_at = now() + interval ''2 hours'', ended_at = now() + interval ''3 hours'' WHERE id = %L; SET LOCAL session_replication_role = origin', essai.seance_id(1, 1)));
+SELECT pg_temp.ferme('classe fermée',
+  format('SET LOCAL session_replication_role = replica; UPDATE public.groupes SET ended_at = now(), ended_by = ''a0000000-0000-4000-8000-000000000001'', end_reason = ''essai'' WHERE id = %L; SET LOCAL session_replication_role = origin', essai.classe(1)));
+SELECT pg_temp.ferme('enfant sorti par l''enseignant',
+  format('INSERT INTO public.salle_exclusions(session_id, profile_id, exclu_par) VALUES (%L, %L, %L)', essai.seance_id(1, 1), essai.eleve(1), essai.prof(1)));
+SELECT pg_temp.ferme('compte de l''enfant désactivé', format('UPDATE public.profiles SET account_status = ''disabled'' WHERE id = %L', essai.eleve(1)));
+SELECT pg_temp.ferme('accès de l''enfant échu', format('UPDATE public.profiles SET access_until = now() - interval ''1 day'' WHERE id = %L', essai.eleve(1)));
+SELECT pg_temp.ferme('enfant suspendu pour paiement',
+  format('INSERT INTO public.acces_suspensions_paiement(profile_id, facture_id, jour) SELECT profile_id, id, current_date FROM public.factures_mensuelles WHERE profile_id = %L', essai.eleve(1)));
+-- Première facture jamais payée, délai passé, sans suspension écrite.
+SELECT pg_temp.ferme('premier mois impayé, délai passé',
+  format('INSERT INTO public.app_config(key, value) VALUES (''paiement.premier_avant_cours'', ''true'') ON CONFLICT (key) DO UPDATE SET value = excluded.value;
+          SET LOCAL session_replication_role = replica;
+          UPDATE public.factures_mensuelles SET statut = ''a_financer'', financee_le = NULL, motif_cloture = NULL, total_mineur = 5500,
+                 emise_le = now() - interval ''30 days'' WHERE profile_id = %L;
+          SET LOCAL session_replication_role = origin', essai.eleve(1)));
+SELECT essai.vrai(pg_temp.parent(1) LIKE '%Prénom 2%', '5 rien de tout cela : la liste se lit encore');
 \o
 SELECT 'CAMARADES PAR LE PARENT : scenarios verts' AS resultat;
 ROLLBACK;

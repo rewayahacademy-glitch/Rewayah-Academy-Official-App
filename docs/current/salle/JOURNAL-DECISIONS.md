@@ -2339,14 +2339,17 @@ ou un ordinateur ») ; la phrase est retirée.
 
 **Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
 
-## D-050 (26/12/2026). Le parent qui ouvre la salle pour son enfant lit les prénoms des camarades
+## D-050 (proposée le 26/12/2026, PAS DÉCIDÉE). Le parent qui ouvre la salle pour son enfant lit les prénoms des camarades
 
-Le pilote, 26/12/2026 : oui, par une petite migration, avec une garde stricte. **Complète** D-040, qui réserve la liste des
-camarades à l'élève et reste vraie pour `camarades_classe_eleve`.
+**En attente de la réponse du directeur**, dont la date remplacera celle-ci : D-040 est sa décision, elle réserve ces prénoms
+à l'élève. Tant qu'il n'a pas répondu, la migration ne s'installe pas et le parent lit « Élève » sous un camarade.
 
-- **Qui** : seulement le tuteur d'un élève inscrit à cette séance, seulement pour la salle ouverte au nom de l'enfant.
-- **Quoi** : exactement ce que l'élève reçoit déjà, rien de plus (`camarades_seance_enfant`, migration `20261226400600`).
+- **Qui** : seulement le tuteur d'un élève inscrit à cette séance, qui a lui-même ouvert la salle au nom de l'enfant.
+- **Quoi** : ce que l'élève reçoit déjà, c'est-à-dire les prénoms de **toute la classe**, pas seulement des enfants présents
+  (`camarades_seance_enfant`, migration `20261226400600`).
+- **Quand** : tant que cette salle est ouverte et que l'enfant pourrait y entrer. Séance finie ou annulée, classe fermée, enfant
+  suspendu, impayé, sorti de la classe ou de la séance : refusé, même si la salle avait été ouverte avant.
 - **Refusés** : le tuteur d'une autre classe, un tuteur retiré, la visite du parent. La visite garde sa règle : l'image de
   l'enseignant et celle de son enfant.
 
-**Limite.** Essayé sur une base locale, pas en production.
+**Limite.** Essayé sur une base locale seulement.
