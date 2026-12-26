@@ -7,7 +7,8 @@
 /// (`tuteur_supprimer_profil_enfant` : un enfant mineur du foyer seulement) ;
 /// la ligne n'est posee que pour un profil cree par le foyer, jamais pour le
 /// titulaire. Une fois le profil supprime, le foyer est relu et la page y
-/// revient : le profil n'y est plus.
+/// revient : le profil n'y est plus. Sinon, le resultat se dit en haut de
+/// l'ecran ([avisEphemereProvider]) : la page a pu etre quittee entre-temps.
 library;
 
 import 'dart:async';
@@ -21,13 +22,14 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_retraits_comptes.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show tirageDePage;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
-import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/groupe_reglages.dart';
 
@@ -45,11 +47,6 @@ class SupprimerProfilEleve extends ConsumerStatefulWidget {
   /// La cle du groupe.
   static const Key cle = ValueKey<String>('ficheEleve.supprimer');
 
-  /// La phrase qui dit pourquoi rien n'a ete supprime.
-  static const Key messageKey = ValueKey<String>(
-    'ficheEleve.supprimer.message',
-  );
-
   @override
   ConsumerState<SupprimerProfilEleve> createState() =>
       _SupprimerProfilEleveState();
@@ -57,9 +54,6 @@ class SupprimerProfilEleve extends ConsumerStatefulWidget {
 
 class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
   bool _enCours = false;
-  String? _message;
-
-  bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
 
   Future<void> _supprimer() async {
     if (_enCours) return;
@@ -81,19 +75,26 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
       ),
     );
     if (!oui || !mounted) return;
-    if (_horsLigne) {
-      setState(() => _message = s.horsLigne);
+    // Pris avant l'attente : le resultat se dit, et le foyer se relit, meme si
+    // la page a ete quittee (`ref` leverait une StateError).
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    final String eleveId = widget.profil.eleveId;
+    bool horsLigne() => conteneur.read(horsLigneProvider).value ?? false;
+    if (horsLigne()) {
+      avis.echec(s.horsLigne);
       return;
     }
-    setState(() {
-      _enCours = true;
-      _message = null;
-    });
+    avis.nouvelEssai();
+    setState(() => _enCours = true);
     String? message;
     try {
-      message = switch (await ref
+      message = switch (await conteneur
           .read(portRetraitsComptesProvider)
-          .supprimerProfilEnfant(widget.profil.eleveId)) {
+          .supprimerProfilEnfant(eleveId)) {
         ResultatSuppressionEnfant.retire => null,
         ResultatSuppressionEnfant.horsFoyer => s.horsFoyer,
         ResultatSuppressionEnfant.dejaRetire => s.dejaRetire,
@@ -102,43 +103,49 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
       // Un profil deja retire (par la direction, depuis une autre session) est
       // refuse par le serveur. Le foyer est relu : si le profil n'y est plus,
       // c'est un etat propre, pas un refus.
-      message = await _encoreDansLeFoyer() ? s.refuse : s.dejaRetire;
+      message = await _encoreDansLeFoyer(conteneur, eleveId)
+          ? s.refuse
+          : s.dejaRetire;
     } on CapaciteIndisponible {
       message = s.indisponible;
     } on Object {
       // La reponse s'est perdue : le profil est peut-etre supprime. Le foyer relu
       // le dit ; sans reseau, la phrase dit ou verifier.
-      if (!mounted) return;
-      message = _horsLigne || await _encoreDansLeFoyer()
+      message = horsLigne() || await _encoreDansLeFoyer(conteneur, eleveId)
           ? s.echec
           : s.dejaRetire;
     }
-    if (!mounted) return;
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final String? phrase = message;
-    if (phrase == null || phrase == s.dejaRetire) {
-      // Le profil n'existe plus dans le foyer : relu, et la page y revient.
-      // L'attente s'arrete avec le geste (H11) : la page s'en va.
-      setState(() => _enCours = false);
-      ref.invalidate(elevesDuFoyerProvider);
-      (widget.onAller ?? GoRouter.of(context).go)(Routes.tuteurFoyer);
-      return;
+    final bool supprime = phrase == null || phrase == s.dejaRetire;
+    if (supprime) {
+      conteneur.invalidate(elevesDuFoyerProvider);
+    } else {
+      avis.echec(phrase);
     }
-    setState(() {
-      _enCours = false;
-      _message = phrase;
-    });
+    if (!mounted) return;
+    // L'attente s'arrete avec le geste (H11).
+    setState(() => _enCours = false);
+    // Le profil n'existe plus dans le foyer : la page y revient.
+    if (supprime) {
+      (widget.onAller ?? GoRouter.of(context).go)(Routes.tuteurFoyer);
+    }
   }
 
   /// Relit le foyer et dit si ce profil y est encore. En cas de doute (la
-  /// lecture echoue), le refus du serveur est dit tel quel.
-  Future<bool> _encoreDansLeFoyer() async {
-    ref.invalidate(elevesDuFoyerProvider);
+  /// lecture echoue, ou ne repond pas), oui : rien ne dit qu'il est parti. Le
+  /// foyer reste alors a l'ecran, avec l'heure ou il a ete lu.
+  static Future<bool> _encoreDansLeFoyer(
+    ProviderContainer conteneur,
+    String eleveId,
+  ) async {
+    tirageDePage.apresUnGeste();
+    conteneur.invalidate(elevesDuFoyerProvider);
     try {
-      final List<EleveDuFoyer> eleves = await ref.read(
-        elevesDuFoyerProvider.future,
-      );
-      return eleves.any((EleveDuFoyer e) => e.id == widget.profil.eleveId);
+      final List<EleveDuFoyer> eleves = await conteneur
+          .read(elevesDuFoyerProvider.future)
+          .timeout(AppDelais.requeteMax);
+      return eleves.any((EleveDuFoyer e) => e.id == eleveId);
     } on Object {
       return true;
     }
@@ -149,40 +156,19 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
     final s = t.ficheEleve.supprimer;
     // Ecoute l'etat du reseau : le geste le lit avant d'envoyer.
     ref.watch(horsLigneProvider);
-    final String? message = _message;
-    final AppPalette palette = AppPalette.of(context);
-    return Column(
+    return GroupeReglages(
       key: SupprimerProfilEleve.cle,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        GroupeReglages(
-          titre: s.groupe,
-          lignes: <LigneRubrique>[
-            LigneRubrique(
-              icone: AppIcons.toutEffacer,
-              libelle: s.ligne(dePrenom: deDevant(widget.profil.prenom)),
-              legende: s.legende,
-              // Pendant l'envoi, la ligne ne repart pas, et son anneau
-              // dit l'attente (H11 : suppression, geste sensible).
-              onPress: _enCours ? null : () => unawaited(_supprimer()),
-              enCours: _enCours,
-            ),
-          ],
+      titre: s.groupe,
+      lignes: <LigneRubrique>[
+        LigneRubrique(
+          icone: AppIcons.toutEffacer,
+          libelle: s.ligne(dePrenom: deDevant(widget.profil.prenom)),
+          legende: s.legende,
+          // Pendant l'envoi, la ligne ne repart pas, et son anneau
+          // dit l'attente (H11 : suppression, geste sensible).
+          onPress: _enCours ? null : () => unawaited(_supprimer()),
+          enCours: _enCours,
         ),
-        if (message != null) ...<Widget>[
-          Ecart.vMd,
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              message,
-              key: SupprimerProfilEleve.messageKey,
-              style: palette.inkAlert.applyTo(
-                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }

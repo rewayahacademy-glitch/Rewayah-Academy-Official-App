@@ -1,6 +1,7 @@
 // SUPPRIMER : la ligne « Supprimer le profil de … » de la fiche d'un enfant.
 // Confirmation qui dit la consequence ; succes : le foyer est relu et la page
-// y revient ; refus traduits ; hors ligne, rien ne part.
+// y revient ; refus traduits ; hors ligne, rien ne part. Ce qui n'a pas abouti
+// se lit en haut de l'ecran, page quittee comprise.
 
 import 'dart:async';
 
@@ -13,6 +14,7 @@ import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -67,22 +69,29 @@ Future<(_Port, List<String>)> _monter(
   bool horsLigne = false,
   ReseauQuiSeCoupe? reseau,
   List<String> foyer = const <String>['e1'],
+  VoidCallback? onLecture,
 }) async {
   final _Port port = _Port(reponse);
   final List<String> chemins = <String>[];
   await tester.pumpWidget(
     hote(
+      // En bas de la fiche, comme dans la page : l'avis se pose en haut.
       Scaffold(
-        body: SupprimerProfilEleve(profil: _yasmine, onAller: chemins.add),
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: SupprimerProfilEleve(profil: _yasmine, onAller: chemins.add),
+        ),
       ),
+      avis: true,
       surcharges: <Override>[
         portRetraitsComptesProvider.overrideWithValue(port),
         horsLigneProvider.overrideWith(
           (Ref _) => reseau?.horsLigne ?? Stream<bool>.value(horsLigne),
         ),
         // Le foyer tel que le serveur le rend maintenant.
-        elevesDuFoyerProvider.overrideWith(
-          (Ref _) async => <EleveDuFoyer>[
+        elevesDuFoyerProvider.overrideWith((Ref _) async {
+          onLecture?.call();
+          return <EleveDuFoyer>[
             for (final String id in foyer)
               EleveDuFoyer(
                 id: id,
@@ -91,13 +100,37 @@ Future<(_Port, List<String>)> _monter(
                 mode: InterfaceMode.standard,
                 camera: CameraPolicy.allowed,
               ),
-          ],
-        ),
+          ];
+        }),
       ],
     ),
   );
   await tester.pumpAndSettle();
   return (port, chemins);
+}
+
+ProviderContainer _conteneur(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
+
+/// Ce que dit l'avis en haut de l'ecran.
+String? _avis(WidgetTester tester) =>
+    _conteneur(tester).read(avisEphemereProvider);
+
+/// La personne ouvre une autre page.
+Future<void> _quitter(WidgetTester tester) async {
+  unawaited(
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .pushReplacement<void, void>(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) =>
+                const Scaffold(body: Center(child: Text('Ailleurs'))),
+          ),
+        ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  expect(find.byType(SupprimerProfilEleve), findsNothing);
 }
 
 Future<void> _confirmer(WidgetTester tester) async {
@@ -218,10 +251,7 @@ void main() {
     );
     await _confirmer(tester);
     expect(chemins, isEmpty);
-    expect(
-      tester.widget<Text>(find.byKey(SupprimerProfilEleve.messageKey)).data,
-      contains('Écrivez à la direction'),
-    );
+    expect(_avis(tester), contains('Écrivez à la direction'));
   });
 
   testWidgets('refus de droit', (tester) async {
@@ -249,7 +279,7 @@ void main() {
     );
     await _confirmer(tester);
     expect(chemins.single, Routes.tuteurFoyer);
-    expect(find.byKey(SupprimerProfilEleve.messageKey), findsNothing);
+    expect(_avis(tester), isNull);
   });
 
   testWidgets('hors ligne : rien ne part', (tester) async {
@@ -304,7 +334,7 @@ void main() {
         );
         await _confirmer(tester);
         expect(chemins.single, Routes.tuteurFoyer);
-        expect(find.byKey(SupprimerProfilEleve.messageKey), findsNothing);
+        expect(_avis(tester), isNull);
       },
     );
 
@@ -319,16 +349,65 @@ void main() {
       expect(find.text(verifier), findsOneWidget);
     });
 
-    testWidgets('page quittee pendant l envoi : aucune erreur', (tester) async {
+    testWidgets('page quittee pendant l envoi : la phrase se lit la ou l on '
+        'est, la page ne change pas', (tester) async {
       final Completer<ResultatSuppressionEnfant> reponse =
           Completer<ResultatSuppressionEnfant>();
-      await _monter(tester, () => reponse.future);
+      final (_, List<String> chemins) = await _monter(
+        tester,
+        () => reponse.future,
+      );
       await _envoyer(tester);
-      await tester.pumpWidget(const SizedBox());
+      await _quitter(tester);
       reponse.completeError(Exception('coupure'));
       await tester.pumpAndSettle();
+      expect(find.text(verifier), findsOneWidget);
+      expect(find.text('Ailleurs'), findsOneWidget);
+      expect(chemins, isEmpty);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('un second essai reussit : l echec du premier s en va', (
+    tester,
+  ) async {
+    bool panne = true;
+    final (_Port port, List<String> chemins) = await _monter(
+      tester,
+      () async => panne
+          ? ResultatSuppressionEnfant.horsFoyer
+          : ResultatSuppressionEnfant.retire,
+    );
+    await _confirmer(tester);
+    expect(_avis(tester), isNotNull);
+    panne = false;
+    await _confirmer(tester);
+    expect(port.envois, <String>['e1', 'e1']);
+    expect(chemins.single, Routes.tuteurFoyer);
+    expect(_avis(tester), isNull);
+  });
+
+  testWidgets('page quittee pendant l envoi, profil supprime : le foyer est '
+      'relu, personne n est ramene au Foyer', (tester) async {
+    final Completer<ResultatSuppressionEnfant> reponse =
+        Completer<ResultatSuppressionEnfant>();
+    int lectures = 0;
+    final (_, List<String> chemins) = await _monter(
+      tester,
+      () => reponse.future,
+      onLecture: () => lectures++,
+    );
+    final ProviderContainer conteneur = _conteneur(tester);
+    conteneur.listen(elevesDuFoyerProvider, (_, _) {});
+    await tester.pumpAndSettle();
+    expect(lectures, 1);
+    await _envoyer(tester);
+    await _quitter(tester);
+    reponse.complete(ResultatSuppressionEnfant.retire);
+    await tester.pumpAndSettle();
+    expect(lectures, 2);
+    expect(chemins, isEmpty);
+    expect(_avis(tester), isNull);
   });
 
   // H11 (directeur, 18/12/2026 : « les états de chargement partout ») :

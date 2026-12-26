@@ -11,6 +11,8 @@ import '../../core/capacites/port_recharge_foyer.dart' show PaiementAVerifier;
 import '../../core/domain/enums.dart';
 import '../../core/finance/finances_profil.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/ecran_garde.dart'
+    show erreurARemplacer, valeurGardee;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -96,11 +98,12 @@ class PageFiche extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // La source d'abord, comme le Foyer : K1 attend `elevesDuFoyerProvider`
     // et resterait en chargement pendant les nouvelles tentatives de
-    // Riverpod sans exposer l'echec.
+    // Riverpod sans exposer l'echec. Une panne garde la fiche deja lue ; un
+    // refus la remplace ([erreurARemplacer]).
     final AsyncValue<List<EleveDuFoyer>> source = ref.watch(
       elevesDuFoyerProvider,
     );
-    final AsyncValue<List<ProfilEleveFoyer>> profils = source.hasError
+    final AsyncValue<List<ProfilEleveFoyer>> profils = erreurARemplacer(source)
         ? AsyncValue<List<ProfilEleveFoyer>>.error(
             source.error!,
             source.stackTrace ?? StackTrace.empty,
@@ -109,12 +112,9 @@ class PageFiche extends ConsumerWidget {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
 
     ProfilEleveFoyer? profil;
-    if (profils.hasValue && !profils.hasError) {
-      for (final ProfilEleveFoyer p in profils.requireValue) {
-        if (p.eleveId == eleveId) {
-          profil = p;
-        }
-      }
+    for (final ProfilEleveFoyer p
+        in valeurGardee(profils) ?? const <ProfilEleveFoyer>[]) {
+      if (p.eleveId == eleveId) profil = p;
     }
 
     final Widget corps;
