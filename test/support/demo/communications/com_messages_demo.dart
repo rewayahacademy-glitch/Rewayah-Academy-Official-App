@@ -245,7 +245,7 @@ class _DemoMessagesState extends State<_DemoMessages> {
           horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
       ],
       child: PageShell(
-        bandeauHorsLigne: const SizedBox.shrink(),
+        mentionHorsLigne: _filId == null,
         titre: t.com.messages.titre,
         sousTitre: t.com.messages.demo.vue(
           role: libelleRoleDemoMessages(widget.role),

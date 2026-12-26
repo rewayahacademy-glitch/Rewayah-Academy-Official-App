@@ -29,6 +29,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/video/livekit_session_provider.dart';
 import '../../core/video/service_video.dart';
 import '../../core/video/video_session_provider.dart';
+import '../../core/video/video_sobre.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/ecran_resultat.dart';
@@ -1123,6 +1124,21 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
       });
       await _moteur.quitter();
       return;
+    }
+
+    // L'enfant inscrit par le serveur dans la visite, et lui seul : le moteur ne
+    // recoit la camera d'aucun autre eleve. Pose apres l'entree, que le moteur
+    // commence par une scene neuve ; d'ici la, aucune camera d'eleve.
+    if (_moteur case final VideoSobreDeLaSalle sobre) {
+      sobre.reglerSceneVideo(
+        SceneVideo(
+          enfantObserve: ref
+              .read(moteurVisiteObservationProvider(widget.seanceId))
+              .etat
+              .visite
+              ?.enfantConcerneId,
+        ),
+      );
     }
 
     setState(() {

@@ -323,24 +323,21 @@ void main() {
   // « A terminer » a son adresse ; un rechargement Web ou un lien la garde, au
   // lieu d'une page poussee sans adresse.
   group('DASH-ENS-ROUTE : la liste « A terminer » a son adresse', () {
-    CahierEnRetard cahier(String id, String classe, int jour) => CahierEnRetard(
+    LigneATerminer cahier(String id, String classe, int jour) => LigneATerminer(
       seanceId: id,
       debut: DateTime(2026, 9, jour, 17),
-      fin: DateTime(2026, 9, jour, 17, 45),
-      nbParticipants: 3,
-      heuresDeRetard: 30,
       groupeId: 'g-$id',
-      groupeLibelle: classe,
+      classe: classe,
     );
-    final List<CahierEnRetard> quatre = <CahierEnRetard>[
+    final List<LigneATerminer> quatre = <LigneATerminer>[
       cahier('a', 'Al-Badr', 26),
       cahier('b', 'As-Salam', 25),
       cahier('c', 'Al-Fatiha', 23),
       cahier('d', 'Al-Ikhlas', 22),
     ];
 
-    List<Override> avecCahiers(List<CahierEnRetard> cahiers) => surcharges(
-      enseignant: FauxServiceEnseignant()..retardsRendus = cahiers,
+    List<Override> avecCahiers(List<LigneATerminer> cahiers) => surcharges(
+      enseignant: FauxServiceEnseignant()..aTerminerRendu = cahiers,
     );
 
     testWidgets('« Voir tout » ouvre l adresse, et la liste entiere', (
@@ -434,7 +431,7 @@ void main() {
       await monter(
         tester,
         Routes.enseignantATerminer,
-        avec: avecCahiers(const <CahierEnRetard>[]),
+        avec: avecCahiers(const <LigneATerminer>[]),
       );
       expect(find.text(t.enseignant.journee.aTerminerVide), findsOneWidget);
     });
@@ -448,14 +445,14 @@ void main() {
         Routes.enseignantATerminer,
         avec: <Override>[
           ...surcharges(),
-          cahiersEnRetardProvider.overrideWith((Ref _) async {
+          aTerminerProvider.overrideWith((Ref _, String? curseur) async {
             lectures++;
             if (lectures == 1) throw StateError('reseau');
-            return quatre;
+            return PageATerminer.enMemoire(quatre, curseur: curseur);
           }),
         ],
       );
-      expect(find.text(t.enseignant.journee.aTerminerErreur), findsOneWidget);
+      expect(find.text(t.enseignant.journee.aTerminerEchec), findsOneWidget);
       expect(find.text(t.enseignant.journee.aTerminerVide), findsNothing);
 
       await tester.tap(

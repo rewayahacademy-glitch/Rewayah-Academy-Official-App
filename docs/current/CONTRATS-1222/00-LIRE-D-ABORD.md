@@ -12,6 +12,27 @@ reçu une demande de signature, à signer avant le 07/01/2027.
 **Le même jour, le contrat de la famille a une nouvelle version (2026-12-24)** : la séance annulée est reportée, jamais
 remboursée passé les 14 jours, et le cours individuel y figure. Celui de l'enseignant ne change pas.
 
+**Le 25/12, un passage du contrat de la famille est corrigé (version 2026-12-25, article 14)** : les autres familles ne voient
+pas les informations d'un enfant, sauf dans sa classe, où les élèves voient le prénom et la photo des autres, et l'image de
+celui qui récite ou qui a la parole. Le texte ne parlait que du prénom. Rien d'autre ne change. La version 2026-12-24 n'a
+jamais servi : **c'est la 2026-12-25 que vous signez**.
+
+**Le même jour, un passage du contrat de l'enseignant est corrigé (version 2026-12-25, article 20)** : il dit ce que les
+familles et les élèves voient de lui dans l'application, sur la page « Nos enseignants », sur sa fiche et dans ses classes.
+Le texte ne parlait que des familles de ses classes, de son nom et de sa photo. Les trois annexes et le cadre religieux ne
+changent pas. La version 2026-12-23 reste en vigueur jusqu'à votre signature : **c'est la 2026-12-25 que vous signez**.
+
+**Une seule demande à la fois** : quand vous signez une nouvelle version, une personne qui n'avait pas encore signé ne garde
+que la nouvelle demande, avec la nouvelle date limite. L'ancienne est rangée, jamais effacée. Une personne qui avait signé
+reçoit la nouvelle demande et garde son exemplaire signé.
+
+**La demande reste dans « À faire »** jusqu'à ce que la personne signe, même si elle l'a déjà lue. Dès qu'elle signe, depuis la
+cloche ou depuis son Compte, la ligne disparaît d'elle-même.
+
+**Une limite, à régler dans l'application avant qu'une famille reçoive la version des magasins** (elle n'est publiée nulle part
+le 25/12) : cette version ne montre pas le contrat des familles, parce qu'il porte des prix. La demande y resterait dans « À
+faire » sans pouvoir être signée.
+
 ## Ce qui change
 
 - **Pour l'enseignant** : un vrai contrat, avec son nom, la paie en entier, les retards, les absences, la fin du contrat et

@@ -84,6 +84,8 @@ class DetailObservationsPage extends ConsumerWidget {
       );
     } else {
       corps = BlocAsynchrone<ObservationsSeance?>(
+        // Une seance, une attente : elle ne reprend pas celle d'avant.
+        key: ValueKey<(String, String?)>((seanceId, eleveId)),
         valeur: valeur,
         squelette: const Skeleton.liste(lignes: 4),
         onReessayer: () =>
@@ -104,13 +106,14 @@ class DetailObservationsPage extends ConsumerWidget {
       );
     }
 
-    final DateTime? entree = lu == null ? null : premiereEntree(lu);
+    // La meme date que la ligne de la liste, a l'heure que l'ecran montre.
+    final DateTime? entree = lu == null ? null : chezMoi(lu.premiereEntreeUtc);
     return PageShell(
       titre: lu == null
           ? t.historique.segments.observations
           : classe?.libelle ??
                 t.historique.observation.titreSansClasse(
-                  date: dateCourte(chezMoi(entree!)),
+                  date: dateCourte(entree!),
                 ),
       sousTitre: lu == null
           ? null
@@ -137,19 +140,16 @@ class _Contenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // L'enseignant se lit sur la ligne de seance du foyer (meme lecture que
-    // l'Historique) ; absent de la fenetre lue, il n'est pas affiche.
-    final List<Seance> seances =
-        ref.watch(seancesDuSuiviProvider).value ?? const <Seance>[];
-    Seance? seance;
-    for (final Seance s in seances) {
-      if (s.id == observations.seanceId &&
-          (seance == null || s.eleveId == observations.enfantId)) {
-        seance = s;
-      }
-    }
+    // L'enseignant se lit sur la seance elle-meme ; illisible, il n'est pas
+    // affiche.
+    final Seance? seance = ref
+        .watch(
+          coursDuSuiviProvider((observations.seanceId, observations.enfantId)),
+        )
+        .value
+        ?.seance;
     final Duration? total = observations.dureeTotaleConfirmee;
-    final DateTime premiere = premiereEntree(observations);
+    final DateTime premiere = observations.premiereEntreeUtc;
 
     Widget titreBloc(String texte) => Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),

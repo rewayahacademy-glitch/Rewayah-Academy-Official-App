@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/planning/service_planning.dart';
-import '../../core/suivi/groupes_seances.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/port_groupes.dart';
@@ -28,54 +27,11 @@ final Provider<Map<String, GroupSummaryVM>> classesCourantesProvider =
       };
     });
 
-/// Seance vers classe (`mes_seances_v.groupe_id`, repli `sessions.groupe_id`).
-/// Vide si indisponible.
-final Provider<Map<String, String>> classeDesSeancesProvider =
-    Provider<Map<String, String>>((Ref ref) {
-      final AsyncValue<Map<String, ClasseDUneSeance>?> v = ref.watch(
-        groupesDesSeancesProvider,
-      );
-      if (!v.hasValue || v.hasError) {
-        return const <String, String>{};
-      }
-      return <String, String>{
-        for (final MapEntry<String, ClasseDUneSeance> e
-            in (v.requireValue ?? const <String, ClasseDUneSeance>{}).entries)
-          e.key: e.value.groupeId,
-      };
-    });
-
-/// Seance vers NOM de sa classe, lu avec la seance cote serveur : une Classe
-/// quittee ou close garde son nom. Vide si indisponible.
-final Provider<Map<String, String>> nomsClassesDesSeancesProvider =
-    Provider<Map<String, String>>((Ref ref) {
-      final AsyncValue<Map<String, ClasseDUneSeance>?> v = ref.watch(
-        groupesDesSeancesProvider,
-      );
-      if (!v.hasValue || v.hasError) {
-        return const <String, String>{};
-      }
-      return <String, String>{
-        for (final MapEntry<String, ClasseDUneSeance> e
-            in (v.requireValue ?? const <String, ClasseDUneSeance>{}).entries)
-          if (e.value.libelle case final String nom) e.key: nom,
-      };
-    });
-
 /// Le nom de la classe [groupeId], ou « Classe non disponible ».
 String nomClasse(String? groupeId, Map<String, GroupSummaryVM> classes) {
   final GroupSummaryVM? g = groupeId == null ? null : classes[groupeId];
   return g?.libelle ?? t.historique.classeInconnue;
 }
-
-/// Le nom de la classe d'une seance : celui de la classe courante, sinon
-/// celui que la seance porte (Classe quittee ou close), sinon « Classe non
-/// disponible ». Jamais devine.
-String? nomClasseDeSeance(
-  String seanceId,
-  GroupSummaryVM? courante,
-  Map<String, String> noms,
-) => courante?.libelle ?? noms[seanceId];
 
 /// L'enseignant d'une seance : « Sayyida Amina » quand la classe courante
 /// nomme ce meme enseignant ou qu'un remplacant l'a donnee, sinon le prenom tel
@@ -101,46 +57,48 @@ String prenomEleve(String? eleveId, List<ProfilEleveFoyer> profils) {
   return t.historique.observations.eleveInconnu;
 }
 
-/// Les filtres d'un segment de l'Historique, en memoire de session : ils
-/// survivent a l'ouverture d'un detail et au changement d'onglet, jamais au
-/// redemarrage (rien sur le disque d'un appareil partage).
-class FiltresControleur<S> extends Notifier<FiltresHistorique<S>> {
+/// Les filtres du segment Observations, en memoire de session : ils survivent
+/// a l'ouverture d'un detail, au changement d'onglet et d'enfant, jamais au
+/// redemarrage (rien sur le disque d'un appareil partage). Seule la classe ne
+/// suit pas un autre enfant : celle de l'un n'est pas celle de l'autre.
+class FiltresObservations
+    extends Notifier<FiltresHistorique<StatutObservation>> {
   @override
-  FiltresHistorique<S> build() => FiltresHistorique<S>();
+  FiltresHistorique<StatutObservation> build() {
+    ref.listen<String?>(
+      eleveSelectionneProvider.select(
+        (AsyncValue<ProfilEleveFoyer?> e) => e.value?.eleveId,
+      ),
+      (String? _, String? _) => state = state.avecClasse(null),
+    );
+    return const FiltresHistorique<StatutObservation>();
+  }
 
   /// Pose de nouveaux filtres.
-  void poser(FiltresHistorique<S> filtres) => state = filtres;
+  void poser(FiltresHistorique<StatutObservation> filtres) => state = filtres;
 }
-
-/// Les filtres du segment Seances.
-final NotifierProvider<
-  FiltresControleur<StatutHistorique>,
-  FiltresHistorique<StatutHistorique>
->
-filtresSeancesProvider =
-    NotifierProvider<
-      FiltresControleur<StatutHistorique>,
-      FiltresHistorique<StatutHistorique>
-    >(FiltresControleur<StatutHistorique>.new);
 
 /// Les filtres du segment Observations.
 final NotifierProvider<
-  FiltresControleur<StatutObservation>,
+  FiltresObservations,
   FiltresHistorique<StatutObservation>
 >
 filtresObservationsProvider =
-    NotifierProvider<
-      FiltresControleur<StatutObservation>,
-      FiltresHistorique<StatutObservation>
-    >(FiltresControleur<StatutObservation>.new);
+    NotifierProvider<FiltresObservations, FiltresHistorique<StatutObservation>>(
+      FiltresObservations.new,
+    );
 
-/// Les visites de l'observateur connecte pour un eleve (port K4).
-final FutureProviderFamily<List<ObservationsSeance>, String?>
-mesObservationsProvider =
-    FutureProvider.family<List<ObservationsSeance>, String?>(
-      (Ref ref, String? enfantId) => ref
+/// Une page de seances observees par la personne connectee (port K4). Oubliee
+/// des qu'elle n'est plus montree : une visite faite entre-temps se voit.
+final FutureProviderFamily<
+  PageObservations,
+  ({DemandeObservations demande, String? curseur})
+>
+pageObservationsProvider = FutureProvider.autoDispose
+    .family<PageObservations, ({DemandeObservations demande, String? curseur})>(
+      (Ref ref, ({DemandeObservations demande, String? curseur}) cle) => ref
           .watch(portHistoriqueObservationsProvider)
-          .mesObservations(enfantId: enfantId),
+          .page(cle.demande, curseur: cle.curseur),
     );
 
 /// Les visites d'une seance pour un eleve (port K4).

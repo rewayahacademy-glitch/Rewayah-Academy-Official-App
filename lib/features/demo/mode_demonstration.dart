@@ -101,6 +101,7 @@ import 'recrutement_demo.dart';
 import 'regroupements_demo.dart';
 import 'services_admin_demo.dart';
 import 'suivi_demandes_demo.dart';
+import 'suivi_demo.dart';
 import 'tirage_demo.dart';
 import 'vitrine_demo.dart';
 
@@ -282,7 +283,7 @@ List<Override> surchargesDemoTuteur({
     if (!avecDossier && eleves == null) ...surchargesSuiviDemandesDemo(),
     // VT-F : la vitrine de demonstration (trois cartes, aucune donnee reelle).
     portVitrineProvider.overrideWithValue(VitrineDemo()),
-    seancesDuSuiviProvider.overrideWith((Ref ref) async => const <Seance>[]),
+    serviceSuiviProvider.overrideWithValue(const SuiviDemo()),
     mesGroupesProvider.overrideWith(
       (Ref ref) async => avecDossier
           ? const <GroupSummaryVM>[]

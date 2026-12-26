@@ -87,9 +87,11 @@ class _FeuilleReaffectationEtat extends ConsumerState<FeuilleReaffectation> {
       resultat = null;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final ResultatReaffectation? recu = resultat;
     setState(() {
       _envoi = false;
-      switch (resultat) {
+      switch (recu) {
         case ResultatReaffectation.reaffecte:
           _fait = r.fait(nom: choisi.nom);
         case ResultatReaffectation.dejaEnPlace:
@@ -106,12 +108,12 @@ class _FeuilleReaffectationEtat extends ConsumerState<FeuilleReaffectation> {
           _message = r.erreur;
       }
     });
-    if (resultat == ResultatReaffectation.occupe ||
-        resultat == ResultatReaffectation.incompatible) {
+    if (recu == ResultatReaffectation.occupe ||
+        recu == ResultatReaffectation.incompatible) {
       ref.invalidate(enseignantsReaffectationProvider(widget.ligne.groupeId));
       return;
     }
-    if (resultat == null) return;
+    if (recu == null) return;
     // Le planning et le bilan relisent ce que le serveur a retenu.
     ref
       ..invalidate(remplacementsSemaineProvider)

@@ -97,7 +97,7 @@ Future<GoRouter> _enseignant(
   enseignant: FauxServiceEnseignant()
     ..groupesRendus = DonneesEnseignantDemo.groupes()
     ..seancesRendues = DonneesEnseignantDemo.seances(EtatDemoEnseignant.nominal)
-    ..retardsRendus = DonneesEnseignantDemo.cahiersEnRetard(
+    ..aTerminerRendu = DonneesEnseignantDemo.aTerminer(
       EtatDemoEnseignant.nominal,
     )
     ..membresRendus = <String, List<MembreSeance>>{

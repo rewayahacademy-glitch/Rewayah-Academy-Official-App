@@ -183,19 +183,16 @@ class _Contenu extends ConsumerWidget {
                   routeur.push<void>(cheminClasse(classeId, eleveId, segment)),
                 ),
               ),
-            // L'Historique filtre sur l'eleve et la classe (mapping 7.1,
-            // ligne 26) : la destination Historique de la coquille, pas une
-            // copie.
+            // L'Historique de l'eleve (mapping 7.1, ligne 26) : la destination
+            // Historique de la coquille, pas une copie. Chaque cours y dit sa
+            // classe.
             LigneRubrique(
               icone: AppIcons.historique,
               libelle: t.classe.historique,
               onPress: () => routeur.go(
                 Uri(
                   path: Routes.tuteurSuivi,
-                  queryParameters: <String, String>{
-                    'eleve': eleveId,
-                    'classe': classeId,
-                  },
+                  queryParameters: <String, String>{'eleve': eleveId},
                 ).toString(),
               ),
             ),

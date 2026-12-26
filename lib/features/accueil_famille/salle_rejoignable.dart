@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/ecran_garde.dart'
+    show erreurARemplacer, valeurGardee;
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/concierge_seance.dart' show refusEntreeProvider;
@@ -91,7 +93,8 @@ class SalleDeLEleve {
 /// La salle d'un eleve du foyer, **seule source** de « salle rejoignable » cote
 /// tuteur (Accueil et halo du cercle Compte).
 ///
-/// Une lecture absente ou en echec n'ouvre rien ; des seances fermees non plus
+/// Une lecture absente ou refusee n'ouvre rien ; une relecture en panne garde la
+/// salle deja ouverte ([erreurARemplacer]) ; des seances fermees non plus
 /// : le serveur refuserait de toute facon (porte `acces_paye`).
 final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
     Provider.autoDispose.family<SalleDeLEleve, CleSalleEleve>((
@@ -105,16 +108,14 @@ final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
       final AsyncValue<SeanceFamille?> prochaine = ref.watch(
         prochaineSeanceProvider(eleveId),
       );
-      final String? groupeId = ref
-          .watch(classeDeLEleveProvider(eleveId))
-          .value
-          ?.classe
-          .groupeId;
+      final String? groupeId = valeurGardee(
+        ref.watch(classeDeLEleveProvider(eleveId)),
+      )?.classe.groupeId;
       final SeanceFamille? seance = prochaine.value;
       final bool parSeance =
           !accesFerme &&
           seance != null &&
-          !prochaine.hasError &&
+          !erreurARemplacer(prochaine) &&
           salleRejoignable(
             AffichageSeance.depuis(
               seance,
@@ -123,7 +124,7 @@ final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
           );
       final SessionClockVM? horloge = groupeId == null || parSeance
           ? null
-          : ref.watch(horlogeClasseVivanteProvider(groupeId)).value;
+          : valeurGardee(ref.watch(horlogeClasseVivanteProvider(groupeId)));
       return SalleDeLEleve(
         parSeance: parSeance,
         parClasse:

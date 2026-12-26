@@ -692,12 +692,24 @@ BEGIN
     FROM jsonb_array_elements(v_reponse) AS ligne
     WHERE ligne->>'eleve_id' = 'f1490000-0000-0000-0000-000000000003'
       AND ligne->>'etape' = 'enseignant_affecte'
-      AND ligne->>'enseignant' = 'Enseignant Test'
+      AND ligne->>'enseignant' = 'Enseignant T.'
       AND ligne->>'titre_public' = 'sayid'
       AND (ligne->>'debut_cours') !~ '(Z|[+-][0-9]{2}:[0-9]{2})$'
       AND (ligne->>'debut_cours')::timestamp::time = time '18:00'
   ) THEN
     RAISE EXCEPTION 'C-10 : nom de l''enseignant ou heure murale du cours absent';
+  END IF;
+
+  -- 25/12/2026 : la famille lit le prénom et l'initiale, jamais le nom entier,
+  -- par les trois lectures du suivi.
+  SELECT jsonb_agg(x.enseignant) INTO v_reponse FROM (
+    SELECT DISTINCT enseignant FROM public.suivi_demandes_horaires_foyer()
+    UNION ALL SELECT DISTINCT enseignant FROM public.suivi_demandes_horaires_foyer_v2()
+    UNION ALL SELECT DISTINCT enseignant FROM public.suivi_demandes_horaires_foyer_utc()
+  ) AS x WHERE x.enseignant IS NOT NULL;
+  IF v_reponse IS DISTINCT FROM
+     '["Enseignant T.", "Enseignant T.", "Enseignant T."]'::jsonb THEN
+    RAISE EXCEPTION 'nom de l''enseignant : la famille ne lit pas seulement le prénom et l''initiale : %', v_reponse;
   END IF;
 
   -- C-04 : le RPC rend le titre distinct du nom; le genre reste serveur.
@@ -710,7 +722,7 @@ BEGIN
     SELECT 1
     FROM jsonb_array_elements(v_reponse) AS ligne
     WHERE ligne->>'eleve_id' = 'f1490000-0000-0000-0000-000000000003'
-      AND ligne->>'enseignant' = 'Enseignant Test'
+      AND ligne->>'enseignant' = 'Enseignant T.'
       AND ligne->>'titre_public' = 'sayyida'
   ) THEN
     RAISE EXCEPTION 'C-04 : titre_public ne suit pas le genre du profil enseignant';

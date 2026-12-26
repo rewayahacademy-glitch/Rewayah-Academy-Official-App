@@ -153,6 +153,7 @@ class PorteeMediaSalle extends InheritedWidget {
     this.presenceEnSalle = false,
     this.boutonEleves,
     this.alerte,
+    this.numeroAlerte = 0,
     this.pleinCadre = false,
     this.eleves,
     this.onPagePrecedente,
@@ -242,6 +243,10 @@ class PorteeMediaSalle extends InheritedWidget {
   /// S0.2 : ce qui se dit sous l'en-tete, seulement quand il y a lieu (le
   /// refus de la camera, D14), ou `null`.
   final Widget? alerte;
+
+  /// Change a chaque essai : le meme message, au second essai refuse, est un
+  /// nouveau message.
+  final int numeroAlerte;
 
   /// S0.2 : la salle de `/salle` en plein cadre : en-tete sur une ligne,
   /// commandes en surimpression, scene sur toute la hauteur restante.
@@ -348,9 +353,22 @@ class ActionSousLaScene extends InheritedWidget {
 /// capsule. Toujours pose, debout compris : tourner le telephone ne recree
 /// aucune image.
 class SceneCouchee extends InheritedWidget {
-  const SceneCouchee({required this.couchee, required super.child, super.key});
+  const SceneCouchee({
+    required this.couchee,
+    required super.child,
+    this.enFile = false,
+    super.key,
+  });
 
   final bool couchee;
+
+  /// Telephone debout, sous le tableau : quand les visages ne tiennent pas
+  /// tous, une seule rangee qu'on fait glisser.
+  final bool enFile;
+
+  static bool enFileDe(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SceneCouchee>()?.enFile ??
+      false;
 
   /// Le plus petit cote d'un visage : celui dont la largeur (4/3) laisse
   /// encore ecrire le prenom ([CadreVisage.seuilNom]).
@@ -361,5 +379,6 @@ class SceneCouchee extends InheritedWidget {
       false;
 
   @override
-  bool updateShouldNotify(SceneCouchee ancien) => ancien.couchee != couchee;
+  bool updateShouldNotify(SceneCouchee ancien) =>
+      ancien.couchee != couchee || ancien.enFile != enFile;
 }

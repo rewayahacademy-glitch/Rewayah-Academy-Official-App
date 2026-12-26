@@ -4,9 +4,10 @@
 // la validation avant tout envoi ; une mise en file dit « Envoi dans la minute
 // », jamais « envoye » ; un double appui ne met qu'un e-mail en file ; un
 // nouvel essai apres une reponse perdue rejoue la meme cle, une correction en
-// tire une autre ; chaque refus du serveur a sa phrase ; la file se filtre, se
-// relance seulement pour un e-mail non envoye ou annule ; les adresses d'envoi
-// se lisent ; 320 px, texte x2, francais et arabe, LTR et RTL.
+// tire une autre ; chaque refus du serveur a sa phrase ; la file se lit vingt
+// e-mails a la fois avec le nombre de tous, se filtre, se relance seulement
+// pour un e-mail non envoye ou annule ; les adresses d'envoi se lisent ; 320 px,
+// texte x2, francais et arabe, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
@@ -30,6 +32,7 @@ import 'package:rewayah_academy/features/salle_seance/information_controle.dart'
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
+import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 import '../../support/selecteur_section.dart';
 
@@ -492,6 +495,93 @@ void main() {
       expect(find.byKey(CourrielsAdminPage.carteKey('c2')), findsNothing);
     });
 
+    // LISTES-SANS-FIN, point 6 (directeur, 25/12/2026) : cent e-mails, puis
+    // plus rien, et rien ne le disait.
+    testWidgets('cent vingt-trois e-mails : vingt a la fois, le nombre de '
+        'tous, jusqu au plus ancien', (tester) async {
+      final CourrielsDemonstration p = _port(
+        courriels: <CourrielSortant>[
+          for (int i = 1; i <= 123; i++) _courriel(id: 'c$i'),
+        ],
+      );
+      await _monter(tester, p);
+      await _section(tester, a.sections.file);
+      expect(trancheMontree(tester), '1-20 sur 123');
+      expect(find.byKey(CourrielsAdminPage.carteKey('c20')), findsOneWidget);
+      expect(find.byKey(CourrielsAdminPage.carteKey('c21')), findsNothing);
+      expect(p.lecturesFile, 1, reason: 'une page demandee, pas les sept');
+      for (int page = 2; page <= 7; page++) {
+        await _taper(tester, pageSuivante);
+      }
+      expect(trancheMontree(tester), '121-123 sur 123');
+      expect(find.byKey(CourrielsAdminPage.carteKey('c123')), findsOneWidget);
+      expect(find.byKey(CourrielsAdminPage.carteKey('c120')), findsNothing);
+      expect(pageSuivante, findsNothing);
+    });
+
+    testWidgets('un filtre repart de sa premiere page, avec son nombre', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        _port(
+          courriels: <CourrielSortant>[
+            for (int i = 1; i <= 65; i++)
+              _courriel(
+                id: 'c$i',
+                statut: switch (i) {
+                  <= 30 => StatutCourriel.envoye,
+                  <= 60 => StatutCourriel.echec,
+                  _ => StatutCourriel.annule,
+                },
+              ),
+          ],
+        ),
+      );
+      await _section(tester, a.sections.file);
+      await _taper(tester, pageSuivante);
+      expect(trancheMontree(tester), '21-40 sur 65');
+      await _taper(
+        tester,
+        find.byKey(CourrielsAdminPage.filtreKey(StatutCourriel.echec)),
+      );
+      expect(trancheMontree(tester), '1-20 sur 30');
+      expect(find.byKey(CourrielsAdminPage.carteKey('c31')), findsOneWidget);
+      // Une liste courte dit aussi son nombre.
+      await _taper(
+        tester,
+        find.byKey(CourrielsAdminPage.filtreKey(StatutCourriel.annule)),
+      );
+      expect(trancheMontree(tester), '1-5 sur 5');
+    });
+
+    testWidgets('remettre en file depuis la deuxieme page : on y reste, et la '
+        'ligne dit « En file »', (tester) async {
+      await _monter(
+        tester,
+        _port(
+          courriels: <CourrielSortant>[
+            for (int i = 1; i <= 30; i++)
+              _courriel(
+                id: 'c$i',
+                statut: i == 25 ? StatutCourriel.echec : StatutCourriel.envoye,
+              ),
+          ],
+        ),
+      );
+      await _section(tester, a.sections.file);
+      await _taper(tester, pageSuivante);
+      await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey('c25')));
+      expect(trancheMontree(tester), '21-30 sur 30');
+      expect(
+        find.descendant(
+          of: find.byKey(CourrielsAdminPage.carteKey('c25')),
+          matching: find.text(a.file.statut.enAttente),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets(
       'remettre en file : la ligne repart en file, la file est relue',
       (tester) async {
@@ -767,12 +857,12 @@ class _AttenteCategories extends CourrielsIndisponibles {
   }
 
   @override
-  Future<List<CourrielSortant>> lister({
+  Future<PageCurseur<CourrielSortant>> page({
     StatutCourriel? statut,
-    int limite = 100,
+    String? curseur,
   }) async {
     await _attente;
-    return <CourrielSortant>[];
+    return const PageCurseur<CourrielSortant>.vide();
   }
 }
 
@@ -783,11 +873,11 @@ class _AttenteFile extends CourrielsDemonstration {
   final Future<void> _attente;
 
   @override
-  Future<List<CourrielSortant>> lister({
+  Future<PageCurseur<CourrielSortant>> page({
     StatutCourriel? statut,
-    int limite = 100,
+    String? curseur,
   }) async {
     await _attente;
-    return <CourrielSortant>[];
+    return const PageCurseur<CourrielSortant>.vide();
   }
 }

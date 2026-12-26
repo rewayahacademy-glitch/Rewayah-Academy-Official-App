@@ -625,9 +625,12 @@ void main() {
       final List<String> appels = <String>[];
       Future<Object?> appel(String f, Map<String, dynamic> p) async {
         appels.add('$f ${p['p_groupe_id']}');
-        return f == 'com_annonces_de_classe'
+        return f == 'com_annonces_classe_page'
             ? <String, dynamic>{
-                'annonces': <Object>[annonce(a1, '2026-10-15T08:00:00Z')],
+                'lignes': <Object>[annonce(a1, '2026-10-15T08:00:00Z')],
+                'total': 1,
+                'suivant': null,
+                'taille': 3,
                 'peut_publier': false,
               }
             : <String, dynamic>{
@@ -646,9 +649,9 @@ void main() {
         appel,
         libelles: const _Libelles(),
       ).annoncesDeClasse(_classe);
-      expect(appels, <String>['com_annonces_de_classe $_classe']);
-      expect(v.annonces.map((AnnonceClasse a) => a.id), <String>[a1]);
-      expect(v.annonces.first.classe.libelle, 'Classe An-Nour');
+      expect(appels, <String>['com_annonces_classe_page $_classe']);
+      expect(v.lignes.map((AnnonceClasse a) => a.id), <String>[a1]);
+      expect(v.lignes.first.classe.libelle, 'Classe An-Nour');
     });
 
     test('annonce generale sans Classe de contexte : null, jamais une '

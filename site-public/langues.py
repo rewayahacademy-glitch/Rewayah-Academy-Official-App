@@ -74,7 +74,8 @@ VALEURS: dict[str, str] = {}
 # {visites} et {visites_article} : combien de fois et combien de temps un parent peut ecouter une seance, dit dans la langue du
 # texte (bloc_visites.clause) ; un jeton par langue, dans VALEURS_LANGUES.
 VALEURS_LANGUES: dict[str, dict[str, str]] = {}
-_JETON = re.compile(r"\{(ouverture|enfants|adultes|seances_ind|minutes_ind|visites|visites_article)\}")
+# {prevues_18}, {limite_18}, {seances_18} : les semaines des bases et leurs séances, par l'âge où commence la tranche (bloc_programme.valeurs).
+_JETON = re.compile(r"\{(ouverture|enfants|adultes|seances_ind|minutes_ind|visites|visites_article|(?:prevues|limite|seances)_\d+)\}")
 
 
 def remplir(x, langue: str = "fr"):
@@ -90,9 +91,9 @@ def remplir(x, langue: str = "fr"):
 
 
 def poser_valeurs(ouverture: int, enfants: int, adultes: int, individuel: dict | None = None,
-                  visites: dict[str, dict[str, str]] | None = None) -> None:
+                  visites: dict[str, dict[str, str]] | None = None, programme: dict[str, str] | None = None) -> None:
     VALEURS.clear()
-    VALEURS.update(ouverture=str(ouverture), enfants=str(enfants), adultes=str(adultes))
+    VALEURS.update(ouverture=str(ouverture), enfants=str(enfants), adultes=str(adultes), **(programme or {}))
     if individuel:
         VALEURS.update(seances_ind=str(individuel["seancesParSemaine"]), minutes_ind=str(individuel["dureeMinutes"]))
     if visites:

@@ -24,6 +24,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
+import 'package:rewayah_academy/core/widgets/halo_compte.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/vue_etat_communication.dart';
 import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
@@ -32,12 +33,15 @@ import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart'
 import 'package:rewayah_academy/features/comptable/beneficiaires/fil_profil_paiement_page.dart';
 import 'package:rewayah_academy/features/comptable/beneficiaires/profil_paiement_page.dart';
 
-import '../../../capture/outil_capture.dart' show fixerVueCapture, stabiliser;
+import '../../../capture/outil_capture.dart'
+    show chargerPolicesDuDepot, fixerVueCapture, stabiliser;
 import '../../../router/support_routeur.dart' show sessionActive;
+import '../../../support/coupure.dart';
 import '../../../support/demo/communications/com_messages_demo.dart';
 import '../../../support/demo/comptable/beneficiaires_demo.dart';
 import '../../../support/demo/comptable/socle_comptable_demo.dart';
 import '../../../support/demo/demo_comptable_page.dart';
+import '../../../support/ecrans_larges.dart';
 import '../../../support/garde_interface.dart';
 import '../../../support/harnais.dart';
 
@@ -75,12 +79,14 @@ class _Messages extends MessagesMetierDemo {
 List<Override> _surcharges(
   PortMessagesMetier messages, {
   bool horsLigne = false,
+  ReseauPilote? reseau,
   PortBrouillons? brouillons,
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(sessionActive(AppRole.accountant)),
   ),
-  horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
+  reseau?.surcharge ??
+      horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
   portBeneficiairesPaiementProvider.overrideWithValue(
     const BeneficiairesPaiementDemo(),
   ),
@@ -157,6 +163,8 @@ String _champ(WidgetTester tester) => tester
     .text;
 
 void main() {
+  setUpAll(chargerPolicesDuDepot);
+
   group('contrat C-12 : TypeObjetLie.profilPaiement', () {
     test(
       'la chaine du contrat, et toute valeur inconnue retombe sur autre',
@@ -350,17 +358,124 @@ void main() {
       expect(messages.appels, hasLength(2));
     });
 
-    testWidgets('hors ligne : le bandeau des Communications et l etat', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        _surcharges(_Messages(mode: _Mode.echec), horsLigne: true),
-        depart: depart(),
-      );
-      expect(find.byType(BandeauHorsLigneCommunication), findsOneWidget);
-      expect(_etat(EtatCommunication.horsLigne), findsOneWidget);
-    });
+    // Directeur, 12/12/2026 : plus de bandeau. La page du telephone n'a pas de
+    // titre : l'etat dit la coupure. Sur grand ecran, le titre la dit, et l'etat
+    // seulement ce qui manque.
+    for (final Size taille in const <Size>[
+      telephone,
+      tabletteDebout,
+      ordinateur,
+    ]) {
+      testWidgets('hors ligne, ${taille.width.toInt()} : l etat, et un seul '
+          'message', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          _surcharges(_Messages(mode: _Mode.echec), horsLigne: true),
+          depart: depart(),
+          taille: taille,
+        );
+        final bool auTelephone = taille == telephone;
+        final e = t.com.socle.composants.etats;
+        expect(_etat(EtatCommunication.horsLigne), findsOneWidget);
+        expect(mentionHorsLigne, auTelephone ? findsNothing : findsOneWidget);
+        expect(
+          find.text(e.horsLigne),
+          auTelephone ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text(e.horsLigneBloc),
+          auTelephone ? findsNothing : findsOneWidget,
+        );
+        expect(find.text(e.reessayer), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final EcranClavier ecran in const <EcranClavier>[
+      (taille: telephone, clavier: 0),
+      clavierDebout,
+      (taille: Size(740, 360), clavier: 180),
+      (taille: tabletteDebout, clavier: 330),
+      (taille: tabletteCouchee, clavier: 400),
+      (taille: ordinateur, clavier: 0),
+    ]) {
+      testWidgets('le reseau coupe puis revient, '
+          '${ecran.taille.width.toInt()}, clavier '
+          '${ecran.clavier == 0 ? 'ferme' : 'ouvert'} : rien ne bouge', (
+        WidgetTester tester,
+      ) async {
+        final ReseauPilote reseau = ReseauPilote();
+        await _monter(
+          tester,
+          _surcharges(_Messages(), reseau: reseau),
+          depart: depart(),
+          taille: ecran.taille,
+        );
+        if (ecran.clavier > 0) {
+          final Finder champ = find.byKey(FilDiscussion.champKey);
+          await tester.ensureVisible(champ);
+          await tester.pump();
+          await tester.tap(champ);
+          await tester.pump();
+          await ouvrirClavier(tester, ecran.clavier);
+        }
+        await verifierCoupureEnConversation(
+          tester,
+          reseau,
+          clavier: ecran.clavier,
+        );
+      });
+    }
+
+    testWidgets(
+      'le reseau coupe dans la coquille du Comptable, 390 : le cercle '
+      'Compte le dit, la tete de la conversation quand le clavier le '
+      'cache',
+      (WidgetTester tester) async {
+        final ReseauPilote reseau = ReseauPilote();
+        fixerVueCapture(tester, telephone, 1);
+        await tester.pumpWidget(
+          hoteRoutant(
+            depart: depart(),
+            routes: <RouteBase>[
+              ShellRoute(
+                builder: (BuildContext _, GoRouterState _, Widget page) =>
+                    NavShell(
+                      destinations: destinationsPour(
+                        role: AppRole.accountant,
+                        mode: InterfaceMode.standard,
+                      ),
+                      indexActif: 1,
+                      onAller: (String _) {},
+                      child: page,
+                    ),
+                routes: _routes,
+              ),
+            ],
+            surcharges: _surcharges(_Messages(), reseau: reseau),
+          ),
+        );
+        await stabiliser(tester);
+        final Finder roue = find.byKey(HaloCompte.pastilleReglagesKey);
+        expect(roue, findsOneWidget);
+        final Map<String, Rect> avant = placesAffichees(sauf: roue);
+
+        await reseau.couper(tester);
+        verifierRienNeBouge(avant, placesAffichees(sauf: roue));
+        expect(coupureAuCercle, findsOneWidget);
+        expect(mentionHorsLigne, findsNothing);
+        await ouvrirClavier(tester, clavierDebout.clavier);
+        expect(mentionHorsLigne, findsOneWidget);
+        await fermerClavier(tester, clavierDebout.clavier);
+        expect(coupureAuCercle, findsOneWidget);
+        expect(mentionHorsLigne, findsNothing);
+
+        await reseau.retablir(tester);
+        verifierRienNeBouge(avant, placesAffichees(sauf: roue));
+        expect(coupureAuCercle, findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('refuse ou autre objet : rien du fil n est rendu', (
       WidgetTester tester,

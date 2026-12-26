@@ -28,6 +28,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../communications/visibilite_onglet.dart';
@@ -79,6 +80,13 @@ class AvisEphemereControleur extends Notifier<String?> {
   /// Ce qui defait le geste, ou `null`.
   VoidCallback? onAnnuler;
 
+  /// L'avis qui attend un geste ([attendre]) : un avis court passe devant lui,
+  /// puis il revient, jusqu'a ce qu'on le touche ou le ferme.
+  ({String cle, String message, String libelle, VoidCallback geste})? _attendu;
+
+  /// Ce que fait le toucher de l'avis (il mene a ce qu'il annonce), ou `null`.
+  VoidCallback? onToucher;
+
   @override
   String? build() {
     ref.onDispose(() {
@@ -100,6 +108,7 @@ class AvisEphemereControleur extends Notifier<String?> {
     IconData? icone,
     String? libelleAnnuler,
     VoidCallback? onAnnuler,
+    VoidCallback? onToucher,
     Duration? duree,
   }) {
     _minuteur?.cancel();
@@ -110,6 +119,7 @@ class AvisEphemereControleur extends Notifier<String?> {
     this.nature = nature;
     this.libelleAnnuler = libelleAnnuler;
     this.onAnnuler = onAnnuler;
+    this.onToucher = onToucher;
     // Un meme message redit rejoue l'avis : on le retire d'abord.
     if (state == message) state = null;
     state = message;
@@ -131,13 +141,25 @@ class AvisEphemereControleur extends Notifier<String?> {
   /// le precedent et repart pour la duree entiere.
   /// [persistant] : l'avis reste tant que l'ecran qui l'a pose le garde (une
   /// mention de la page, retiree quand la page s'en va).
-  void dire(String message, {IconData? icone, bool persistant = false}) =>
-      _poser(
-        message,
-        nature: NatureAvis.information,
-        icone: icone,
-        duree: persistant ? null : AppMouvement.retourLocalMaintien,
-      );
+  /// [onToucher] : le toucher mene a ce que l'avis annonce, et le ferme.
+  void dire(
+    String message, {
+    IconData? icone,
+    bool persistant = false,
+    VoidCallback? onToucher,
+  }) => _poser(
+    message,
+    nature: NatureAvis.information,
+    icone: icone,
+    onToucher: onToucher,
+    duree: persistant ? null : AppMouvement.retourLocalMaintien,
+  );
+
+  /// Retire l'avis s'il mene encore a [onToucher] : on y est arrive, ou l'ecran
+  /// qui l'a dit s'en va. Un autre avis dit depuis reste.
+  void retirer(VoidCallback onToucher) {
+    if (ref.mounted && this.onToucher == onToucher) effacer();
+  }
 
   /// Un geste a reussi : [message] redit le nouvel etat de l'objet.
   /// [onAnnuler] (avec [libelleAnnuler]) defait un geste reversible.
@@ -156,6 +178,36 @@ class AvisEphemereControleur extends Notifier<String?> {
     onAnnuler: onAnnuler,
     duree: persistant ? null : AppMouvement.avisMaintien,
   );
+
+  /// Quelque chose attend la personne, sur la page ou elle est : [message], et
+  /// le bouton [libelle] qui y mene. Reste jusqu'a ce qu'elle l'ouvre ou le
+  /// ferme, meme si un avis court passe devant, ou jusqu'a [oublier] ([cle]) :
+  /// ce n'est plus a faire.
+  void attendre(
+    String message, {
+    required String cle,
+    required String libelle,
+    required VoidCallback geste,
+  }) {
+    _attendu = (cle: cle, message: message, libelle: libelle, geste: geste);
+    reussite(
+      message,
+      libelleAnnuler: libelle,
+      onAnnuler: geste,
+      persistant: true,
+    );
+  }
+
+  /// Ce que l'avis [cle] attendait est fait autrement : il ne revient plus.
+  void oublier(String cle) {
+    final String? message = _attendu?.cle == cle ? _attendu!.message : null;
+    if (message == null) return;
+    if (state == message) {
+      effacer();
+    } else {
+      _attendu = null;
+    }
+  }
 
   /// Un geste a echoue : [message] dit ce qui manque, la cause et quoi faire.
   /// L'avis reste jusqu'a ce qu'on le ferme.
@@ -204,8 +256,12 @@ class AvisEphemereControleur extends Notifier<String?> {
     _minuteur = Timer(reste, effacer);
   }
 
-  /// Retire l'avis.
+  /// Retire l'avis ; celui qui attend un geste revient s'il etait derriere.
   void effacer() {
+    final ({String cle, String message, String libelle, VoidCallback geste})?
+    attendu = _attendu;
+    final bool lui = attendu != null && state == attendu.message;
+    if (lui) _attendu = null;
     _minuteur?.cancel();
     _minuteur = null;
     _reste = null;
@@ -214,7 +270,16 @@ class AvisEphemereControleur extends Notifier<String?> {
     nature = NatureAvis.information;
     libelleAnnuler = null;
     onAnnuler = null;
+    onToucher = null;
     state = null;
+    if (attendu != null && !lui) {
+      attendre(
+        attendu.message,
+        cle: attendu.cle,
+        libelle: attendu.libelle,
+        geste: attendu.geste,
+      );
+    }
   }
 }
 
@@ -240,13 +305,23 @@ class BandeauAvisEphemere extends ConsumerWidget {
         if (avant?.value != true) {
           avisCtl.dire(t.reseau.coupe, icone: AppIcons.horsLigne.repos);
         }
-      } else if (ref.read(avisEphemereProvider) == t.reseau.coupe) {
-        avisCtl.effacer();
+        return;
+      }
+      if (ref.read(avisEphemereProvider) == t.reseau.coupe) avisCtl.effacer();
+      // Le retour se voit : l'icone du cercle Compte et la mention s'en vont. Il
+      // se dit une fois a qui ne les voit pas.
+      if (avant?.value ?? false) {
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          t.reseau.retabli,
+          Directionality.of(context),
+        );
       }
     });
     final AvisEphemereControleur ctl = ref.read(avisEphemereProvider.notifier);
     final bool geste = ctl.nature != NatureAvis.information;
     final VoidCallback? annuler = ctl.onAnnuler;
+    final VoidCallback? toucher = ctl.onToucher;
     final String? libelleAnnuler = ctl.libelleAnnuler;
     return PassageAvis(
       child: avis == null
@@ -266,6 +341,12 @@ class BandeauAvisEphemere extends ConsumerWidget {
                   message: avis,
                   icone: ctl.icone,
                   croix: geste,
+                  onToucher: toucher == null
+                      ? null
+                      : () {
+                          ctl.effacer();
+                          toucher();
+                        },
                   actions: <Widget>[
                     if (annuler != null && libelleAnnuler != null)
                       ActionPrincipale(

@@ -12,11 +12,13 @@ import 'core/fraicheur/relecture_page.dart';
 import 'core/fraicheur/veille_fraicheur.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/livres/chargeur_livres.dart' show economieDeDonneesAppareil;
+import 'core/point_seance/envois_cahier.dart';
 import 'core/preferences/preferences_locales.dart';
 import 'core/push/bandeau_invitation_push.dart';
 import 'core/router/app_router.dart';
 import 'core/router/fil_ariane.dart';
 import 'core/router/page_differee.dart';
+import 'core/session/deconnexion.dart' show memoireParCompteProvider;
 import 'core/session/session_controleur.dart';
 import 'core/session/session_state.dart';
 import 'core/source_inscription/source_inscription.dart';
@@ -65,6 +67,8 @@ class RewayahApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final GoRouter routeur = ref.watch(routeurProvider);
     final SessionState session = ref.watch(sessionProvider);
+    // Un autre compte apres une session expiree : la memoire repart de zero.
+    ref.watch(memoireParCompteProvider);
     // Lecture du theme persiste au montage, ecriture a chaque changement.
     ref.watch(persistanceApparenceProvider);
     // Meme regle pour la langue choisie.
@@ -82,6 +86,8 @@ class RewayahApp extends ConsumerWidget {
     // La veille des messages, meme regle (ouverte avec la session, fermee avec
     // elle).
     ref.watch(veilleMessagesProvider);
+    // Un cahier confirme sans reseau part seul au retour.
+    ref.watch(veilleEnvoisCahierProvider);
     // La source gardee sur l'appareil part au serveur, une fois, des que la
     // personne est connectee.
     ref.watch(veilleSourceInscriptionProvider);

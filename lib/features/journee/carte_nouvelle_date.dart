@@ -138,14 +138,16 @@ class _CarteNouvelleDateEtat extends ConsumerState<CarteNouvelleDate> {
       message = t.snt.planning.erreur;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = message;
     setState(() {
       _envoi = false;
-      _message = message;
-      if (message == null) _fixee = proposee;
+      _message = phrase;
+      if (phrase == null) _fixee = proposee;
     });
     // La journee relit ses seances : la nouvelle y entre. La carte garde la
     // verite du geste jusqu'a la prochaine lecture de la page.
-    if (message == null) ref.invalidate(seancesEnseignantProvider);
+    if (phrase == null) ref.invalidate(seancesEnseignantProvider);
   }
 
   void _choisir() {

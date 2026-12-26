@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override, ProviderOrFamily;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -37,7 +38,9 @@ import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_adulte/historique_seances_adulte_page.dart';
 import 'package:rewayah_academy/features/cartes_eleve/carte_rendez_vous.dart';
+import 'package:rewayah_academy/features/demo/suivi_demo.dart';
 import 'package:rewayah_academy/features/foyer/photo_eleve.dart';
+import 'package:rewayah_academy/features/suivi_foyer/cours_du_mois.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/carte_session.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
 
@@ -81,6 +84,34 @@ class _AdulteConnecte extends SessionControleur {
     accountStatus: AccountStatus.active,
     lectureProfil: LectureProfil.presente,
   );
+}
+
+/// La page de l'historique, au mois du dernier cours de la demonstration.
+final HistoriqueSeancesAdultePage _historique = HistoriqueSeancesAdultePage(
+  onRetour: () {},
+  horloge: () => DateTime(2026, 9, 25, 12),
+);
+
+/// L'eleve adulte connecte et ses cours : lus une fois ([dabord]), puis en
+/// echec.
+List<Override> _suivi({required bool dabord}) => <Override>[
+  sourceSessionProvider.overrideWithValue(
+    FausseSourceSession(sessionActive(AppRole.guardian)),
+  ),
+  serviceSuiviProvider.overrideWithValue(_SuiviUneFois(dabord: dabord)),
+];
+
+class _SuiviUneFois extends SuiviDemo {
+  _SuiviUneFois({required this.dabord});
+
+  bool dabord;
+
+  @override
+  Future<MoisDeCours> mois(CleMoisDeCours cle) async {
+    if (!dabord) throw StateError('reseau');
+    dabord = false;
+    return SuiviDemo(finis: DonneesAdulteDemo.historiqueSeances()).mois(cle);
+  }
 }
 
 void main() {
@@ -528,37 +559,26 @@ void main() {
 
   testWidgets('hors ligne, Historique deja lu puis relu en echec : il reste '
       'affiche, le bandeau seul le dit', (WidgetTester tester) async {
-    int lectures = 0;
     await tester.pumpWidget(
       app(
         overrides: <Override>[
           horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
-          historiqueSeancesAdulteProvider.overrideWith((Ref _) {
-            lectures++;
-            return lectures == 1
-                ? Future<List<SeancePasseeAdulte>>.value(
-                    DonneesAdulteDemo.historiqueSeances(),
-                  )
-                : Future<List<SeancePasseeAdulte>>.error(StateError('reseau'));
-          }),
+          ..._suivi(dabord: true),
         ],
-        child: HistoriqueSeancesAdultePage(onRetour: () {}),
+        child: _historique,
       ),
     );
     await tester.pumpAndSettle();
     final ProviderContainer conteneur = ProviderScope.containerOf(
       tester.element(find.byType(HistoriqueSeancesAdultePage)),
-    )..invalidate(historiqueSeancesAdulteProvider);
+    )..invalidate(moisDeCoursProvider);
     await tester.pumpAndSettle();
-    final AsyncValue<List<SeancePasseeAdulte>> etat = conteneur.read(
-      historiqueSeancesAdulteProvider,
+    final AsyncValue<MoisDeCours> etat = conteneur.read(
+      moisDeCoursProvider((eleveId: 'p-guardian', annee: 2026, mois: 9)),
     );
     expect(etat.hasError && etat.hasValue && !etat.isLoading, isTrue);
-    expect(
-      find.byKey(const ValueKey<String>('historique-adulte-seances')),
-      findsOneWidget,
-    );
-    expect(find.text(t.adulte.historique.echec), findsNothing);
+    expect(find.byKey(CoursDuMois.jourKey), findsOneWidget);
+    expect(find.text(t.historique.mois.echec), findsNothing);
     expectAvecDonnees();
   });
 
@@ -1037,9 +1057,6 @@ void main() {
     Future<void> capturerPage(
       WidgetTester tester,
       String nom, {
-      required Widget page,
-      required Override lecture,
-      required ProviderOrFamily fournisseur,
       required bool relire,
       Size taille = const Size(390, 844),
       ThemeMode mode = ThemeMode.light,
@@ -1049,10 +1066,10 @@ void main() {
       fixerVueCapture(tester, taille, 1);
       await tester.pumpWidget(
         hoteCapture(
-          page,
+          _historique,
           surcharges: <Override>[
             horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
-            lecture,
+            ..._suivi(dabord: relire),
           ],
           themeMode: mode,
           echelleTexte: echelle,
@@ -1061,8 +1078,9 @@ void main() {
       );
       await stabiliser(tester);
       if (relire) {
-        ProviderScope.containerOf(tester.element(find.byType(page.runtimeType)))
-            .invalidate(fournisseur);
+        ProviderScope.containerOf(
+          tester.element(find.byType(HistoriqueSeancesAdultePage)),
+        ).invalidate(moisDeCoursProvider);
         await stabiliser(tester);
       }
       expect(tester.takeException(), isNull);
@@ -1073,18 +1091,6 @@ void main() {
         expectHorsLigneUneFois();
       }
       debugPrint('PNG ${await capturer(tester, 'ea_hl_double1_$nom')}');
-    }
-
-    Override historique({required bool dabord}) {
-      int lectures = 0;
-      return historiqueSeancesAdulteProvider.overrideWith((Ref _) {
-        lectures++;
-        return dabord && lectures == 1
-            ? Future<List<SeancePasseeAdulte>>.value(
-                DonneesAdulteDemo.historiqueSeances(),
-              )
-            : Future<List<SeancePasseeAdulte>>.error(StateError('reseau'));
-      });
     }
 
     for (final (String, Size, ThemeMode, double) cas
@@ -1099,9 +1105,6 @@ void main() {
         await capturerPage(
           tester,
           'historique_sans_donnees_${cas.$1}',
-          page: HistoriqueSeancesAdultePage(onRetour: () {}),
-          lecture: historique(dabord: false),
-          fournisseur: historiqueSeancesAdulteProvider,
           relire: false,
           taille: cas.$2,
           mode: cas.$3,
@@ -1119,9 +1122,6 @@ void main() {
         await capturerPage(
           tester,
           'historique_avec_donnees_${cas.$1}',
-          page: HistoriqueSeancesAdultePage(onRetour: () {}),
-          lecture: historique(dabord: true),
-          fournisseur: historiqueSeancesAdulteProvider,
           relire: true,
           taille: cas.$2,
         );
@@ -1139,15 +1139,6 @@ void main() {
               (Ref _) => Future<AccueilAdulteVM>.error(StateError('lecture')),
             ),
             () => t.adulte.accueil.echec,
-          ),
-          (
-            'historique',
-            HistoriqueSeancesAdultePage(onRetour: () {}),
-            historiqueSeancesAdulteProvider.overrideWith(
-              (Ref _) =>
-                  Future<List<SeancePasseeAdulte>>.error(StateError('lecture')),
-            ),
-            () => t.adulte.historique.echec,
           ),
         ];
     for (final (String, Widget, Override, String Function()) cas in pages) {

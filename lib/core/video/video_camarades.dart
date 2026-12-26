@@ -58,7 +58,7 @@ String? recitantDesMetadonnees(String? metadonnees) {
 /// - chez un eleve : l'enseignant qui conduit ([roleQuiConduit]), et le
 /// camarade qui a la parole ([recitant], ou la parole donnee de la [scene]) ;
 /// personne d'autre ;
-/// - chez l'enseignant, le tuteur, le controleur : tous les eleves, sauf quand
+/// - chez l'enseignant et le controleur : tous les eleves, sauf quand
 /// un eleve a la parole (lui seul) ou que le support ou le tableau occupe la
 /// scene (aucun, sauf celui qui a la parole).
 bool videoRecue({

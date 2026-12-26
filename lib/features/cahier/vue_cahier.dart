@@ -66,8 +66,8 @@ class VueCahier {
   /// l'etat repasse par `AsyncLoading` en conservant `hasError`. Un `switch` sur
   /// le type rendrait l'ecran instable sans qu'aucune donnee ait change.
   ///
-  /// [seanceConnue] : la seance figure dans la journee, dans les cahiers en
-  /// retard ou dans la file d'envoi. Un brouillon nul d'une seance inconnue
+  /// [seanceConnue] : la seance figure dans la journee, dans « A terminer » ou
+  /// dans la file d'envoi. Un brouillon nul d'une seance inconnue
   /// est une seance introuvable ; d'une seance connue, un constat vide.
   ///
   /// [mesures] : la presence mesuree d'une seance finie ([seanceFinie]).

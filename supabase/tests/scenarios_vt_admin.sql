@@ -176,9 +176,9 @@ DO $cas$ DECLARE e uuid; v_c jsonb; v_r jsonb; BEGIN
            {"jeton":"b","langue":"english","groupe":null,"creneaux":[{"jour":2,"heure":20,"duree":60,"fuseau":"Europe/Paris"}]},
            {"jeton":"c","langue":"francais","groupe":null,"creneaux":[{"jour":2,"heure":23,"duree":60,"fuseau":"Europe/Paris"}]}]';
   v_r := private.of_nombres_cartes(e, v_c);
-  PERFORM pg_temp.verifier(v_r = '{"a":{"nb_enseignants":2,"nb_langues":2,"langues":["english","francais"]},
-                                    "b":{"nb_enseignants":1,"nb_langues":2,"langues":["english","francais"]},
-                                    "c":{"nb_enseignants":0,"nb_langues":0,"langues":[]}}'::jsonb, 'D : les nombres de l''eleve : ' || v_r::text);
+  PERFORM pg_temp.verifier(v_r = '{"a":{"nb_enseignants":2,"nb_actifs":0,"nb_candidats":2,"nb_langues":2,"langues":["english","francais"]},
+                                    "b":{"nb_enseignants":1,"nb_actifs":0,"nb_candidats":1,"nb_langues":2,"langues":["english","francais"]},
+                                    "c":{"nb_enseignants":0,"nb_actifs":0,"nb_candidats":0,"nb_langues":0,"langues":[]}}'::jsonb, 'D : les nombres de l''eleve : ' || v_r::text);
   PERFORM pg_temp.verifier(v_r = private.of_nombres_profil('female', 'enfant_6_9', v_c), 'D : le meme calcul pour le profil');
   PERFORM pg_temp.verifier(private.of_nombres_profil('male', 'enfant_6_9', v_c) -> 'a' ->> 'nb_enseignants' = '0', 'D : un garcon : aucune candidate');
   PERFORM pg_temp.verifier(private.of_nombres_profil('autre', 'enfant_6_9', v_c) = '{}'::jsonb

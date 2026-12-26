@@ -196,7 +196,7 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
         profils = <ProfilLocal>[...profils, arrive];
       }
       setState(() => _profils = _trier(profils));
-      await _choisirProfil(arrive);
+      await _choisirProfil(arrive, arrive: true);
       return;
     }
 
@@ -212,14 +212,28 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
     }
   }
 
-  Future<void> _choisirProfil(ProfilLocal profil) async {
+  /// [arrive] : le code du parent vient d'etre donne sur cet appareil.
+  Future<void> _choisirProfil(ProfilLocal profil, {bool arrive = false}) async {
+    final StockageSecurise coffre = ref.read(stockageSecuriseProvider);
     String? empreinte;
     try {
-      empreinte = await ref
-          .read(stockageSecuriseProvider)
-          .empreintePin(profil.id);
-    } on Object {
-      empreinte = null;
+      empreinte = await coffre.empreintePin(profil.id);
+    } on Object catch (erreur) {
+      // Un nouveau code personnel ne se choisit qu'apres un code du parent :
+      // sinon un frere entrerait a la place de l'eleve.
+      if (!arrive) {
+        if (erreur is CodePersonnelIllisible) {
+          await _oublier(
+            profil,
+            message: t.eleveConnexion.profils.jetonAbsent(
+              dePrenom: deDevant(profil.prenom),
+            ),
+          );
+        } else if (mounted) {
+          _versChoix(message: t.eleveConnexion.pin.echec);
+        }
+        return;
+      }
     }
     if (!mounted) {
       return;

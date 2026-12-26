@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
     show ProviderFamily, ProviderOrFamily;
 
+import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/salle_attente/port_salle_attente.dart'
     show enseignantEnClasseProvider, estEnClasse;
@@ -68,15 +69,15 @@ class EntreeCarte {
 final ProviderFamily<EntreeCarte?, CleEntreeGroupe> entreeGroupeProvider =
     Provider.autoDispose.family<EntreeCarte?, CleEntreeGroupe>(
       (Ref ref, CleEntreeGroupe cle) {
-        final GroupSummaryVM? trouve = ref
-            .watch(groupeProvider(cle.groupeId))
-            .value;
+        final GroupSummaryVM? trouve = valeurGardee(
+          ref.watch(groupeProvider(cle.groupeId)),
+        );
         if (trouve == null) return null;
         // Tant que le flux n'a rien emis, l'horloge de la Classe lue fait foi.
         final AsyncValue<SessionClockVM> flux = ref.watch(
           horlogeGroupeProvider(cle.groupeId),
         );
-        final SessionClockVM? tic = flux.value;
+        final SessionClockVM? tic = valeurGardee(flux);
         final GroupSummaryVM groupe = tic == null
             ? trouve
             : trouve.avecHorloge(tic);

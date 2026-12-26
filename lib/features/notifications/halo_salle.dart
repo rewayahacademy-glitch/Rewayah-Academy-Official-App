@@ -25,7 +25,7 @@ import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
 import '../accueil_famille/salle_rejoignable.dart';
 import '../journee/journee_page.dart'
-    show maintenantJourneeProvider, rejoindreSeanceEnseignant;
+    show heureEnseignantProvider, rejoindreSeanceEnseignant;
 import '../tc_espace_groupe/entree_groupe.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 
@@ -116,7 +116,7 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
     return CadenceSeance(
-      lire: ref.watch(maintenantJourneeProvider),
+      lire: ref.watch(heureEnseignantProvider),
       instants: <DateTime>[
         for (final SeanceEnseignant s in seances)
           ...basculesSeance(
@@ -128,7 +128,7 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
       entreesServeur: <DateTime>[
         for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
       ],
-      heureServeur: heureServeurParAncre(ancre),
+      heureServeur: heureDejaServeur(ancre),
       constructeur: (DateTime maintenant) =>
           _avec(_haloEnseignant(ref, maintenant, ancre)),
     );
@@ -173,7 +173,7 @@ EtatHaloCompte? _haloEnseignant(
     carte.cta,
     debut: carte.seance.debut,
     maintenantAppareil: instant,
-    maintenantServeur: serveurAuMoment(ancre, instant),
+    maintenantServeur: instant,
   ).essaiSeulement) {
     return null;
   }

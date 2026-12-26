@@ -36,6 +36,7 @@ import '../../support/scene_salle.dart';
 
 const Size t390 = Size(390, 844);
 const Size t844 = Size(844, 390);
+const Size tEtroite = Size(844, 600);
 const Size t768 = Size(768, 1024);
 const Size t1024 = Size(1024, 768);
 const Size t1280 = Size(1280, 800);
@@ -297,8 +298,10 @@ void main() {
     });
   });
 
+  // Une fenetre etroite : un telephone couche (844 x 390) a sa composition a lui
+  // depuis le 25/12/2026 (`salle_telephone_couche`).
   group('T06, B04 : le mushaf garde la plus grande part', () {
-    for (final Size taille in <Size>[t1024, t844]) {
+    for (final Size taille in <Size>[t1024, tEtroite]) {
       testWidgets('${_n(taille)} : Eleves et Bibliotheque ouverts', (
         WidgetTester tester,
       ) async {
@@ -337,24 +340,27 @@ void main() {
       });
     }
 
-    testWidgets('844 : le panneau par-dessus se ferme d\'un toucher sur la '
-        'page, a sa taille normale', (WidgetTester tester) async {
-      await monterScene(tester, role: 'teacher', taille: t844);
-      expect(find.byKey(SalleOrdinateur.cleSuperpose), findsNothing);
-      await tester.tap(find.byKey(const ValueKey<String>('salle-eleves')));
-      await tester.pumpAndSettle();
-      final Finder panneau = find.byKey(SalleOrdinateur.cleSuperpose);
-      expect(panneau, findsOneWidget);
-      expect(tester.getSize(panneau).width, largeurPanneauGauche);
-      await tester.tapAt(const Offset(700, 200));
-      await tester.pumpAndSettle();
-      expect(find.byKey(SalleOrdinateur.cleSuperpose), findsNothing);
-    });
+    testWidgets(
+      '844 x 600 : le panneau par-dessus se ferme d\'un toucher sur la '
+      'page, a sa taille normale',
+      (WidgetTester tester) async {
+        await monterScene(tester, role: 'teacher', taille: tEtroite);
+        expect(find.byKey(SalleOrdinateur.cleSuperpose), findsNothing);
+        await tester.tap(find.byKey(const ValueKey<String>('salle-eleves')));
+        await tester.pumpAndSettle();
+        final Finder panneau = find.byKey(SalleOrdinateur.cleSuperpose);
+        expect(panneau, findsOneWidget);
+        expect(tester.getSize(panneau).width, largeurPanneauGauche);
+        await tester.tapAt(const Offset(700, 200));
+        await tester.pumpAndSettle();
+        expect(find.byKey(SalleOrdinateur.cleSuperpose), findsNothing);
+      },
+    );
 
-    testWidgets('844 : la barre de gauche ne coupe aucun bouton', (
+    testWidgets('844 x 600 : la barre de gauche ne coupe aucun bouton', (
       WidgetTester tester,
     ) async {
-      await monterScene(tester, role: 'teacher', taille: t844);
+      await monterScene(tester, role: 'teacher', taille: tEtroite);
       expect(tester.takeException(), isNull);
       final Rect barre = tester.getRect(
         find.byKey(SalleOrdinateur.cleCommandes),
@@ -370,7 +376,7 @@ void main() {
         expect(r.height, greaterThanOrEqualTo(48));
       }
       final Rect centre = tester.getRect(find.byKey(SalleOrdinateur.cleCentre));
-      expect(centre.width, greaterThan(t844.width * 0.5));
+      expect(centre.width, greaterThan(tEtroite.width * 0.5));
     });
   });
 

@@ -10,8 +10,8 @@
 // Beneficiaires » de Paiements.
 //
 //
-// Etats : chargement, erreur (« Reessayer »), hors ligne (bandeau des
-// communications, puis l'etat hors ligne si rien n'est lu), capacite
+// Etats : chargement, erreur (« Reessayer »), hors ligne (dit par l'en-tete du
+// fil, ou sous le titre avec l'etat hors ligne si rien n'est lu), capacite
 // indisponible (port neutre de production, sans « Reessayer »), fil refuse.
 
 import 'package:flutter/material.dart';
@@ -22,7 +22,6 @@ import '../../../core/comptable/navigation_comptable.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/reseau/service_reseau.dart';
 import '../../../core/router/routes.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/page_conversation_plein_ecran.dart';
 import '../../../core/widgets/page_shell.dart';
 import '../../../core/widgets/vue_etat_communication.dart';
@@ -120,27 +119,17 @@ class _FilProfilPaiementPageEtat extends ConsumerState<FilProfilPaiementPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (_fil.value == null) BarreRetourConversation(onRetour: _retour),
-            if (horsLigne) const BandeauHorsLigneCommunication(encadre: true),
             Expanded(child: _corps(horsLigne, pleinEcran: true)),
           ],
         ),
       );
     }
     return PageShell(
-      bandeauHorsLigne: const SizedBox.shrink(),
+      mentionHorsLigne: _fil.value == null,
       titre: t.comptable.beneficiaires.profil.filTitre,
       onRetour: _retour,
       defilante: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (horsLigne) ...<Widget>[
-            const BandeauHorsLigneCommunication(encadre: true),
-            Ecart.vLg,
-          ],
-          Expanded(child: _corps(horsLigne)),
-        ],
-      ),
+      child: _corps(horsLigne),
     );
   }
 

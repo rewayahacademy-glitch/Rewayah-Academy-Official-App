@@ -270,14 +270,16 @@ class _FeuilleSignalementState extends ConsumerState<FeuilleSignalement> {
       issue = _Issue.erreur;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final _Issue dite = issue;
     // La file est relue dans tous les cas : un refus veut dire qu'elle a
     // change, un succes la change.
-    if (issue != _Issue.erreur && issue != _Issue.indisponible) {
+    if (dite != _Issue.erreur && dite != _Issue.indisponible) {
       ref.invalidate(alertesProvider);
     }
     setState(() {
       _enCours = null;
-      _issue = issue;
+      _issue = dite;
     });
   }
 

@@ -33,6 +33,8 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/bouton_icone.dart';
+import '../widgets/pressable.dart';
+import 'ecran_garde.dart' show AvisLectureAncienne, LecturesAnciennes;
 
 /// La couche des avis : [child] (toute l'application) et, par-dessus, en
 /// haut, les [avis]. Rien ne prend de place dans la page.
@@ -60,8 +62,12 @@ class _CoucheAvisState extends State<CoucheAvis> {
   /// de la salle), mesure par [RepereNavigationHaut] ; 0 sans barre.
   final BasNavigationHaut _bas = BasNavigationHaut();
 
+  /// Les lectures anciennes des pages a l'ecran (`LectureAncienne`).
+  final LecturesAnciennes _lectures = LecturesAnciennes();
+
   @override
   void dispose() {
+    _lectures.dispose();
     _bas.dispose();
     super.dispose();
   }
@@ -70,6 +76,7 @@ class _CoucheAvisState extends State<CoucheAvis> {
   @override
   Widget build(BuildContext context) => PorteeAvis(
     bas: _bas,
+    lectures: _lectures,
     child: Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -109,7 +116,10 @@ class _CoucheAvisState extends State<CoucheAvis> {
                       mainAxisSize: MainAxisSize.min,
                       // Chaque avis est large comme son texte, centre.
                       spacing: AppSpacing.sm,
-                      children: widget.avis,
+                      children: <Widget>[
+                        ...widget.avis,
+                        AvisLectureAncienne(lectures: _lectures),
+                      ],
                     ),
                   ),
                 ),
@@ -318,11 +328,16 @@ class AvisFlottant extends StatefulWidget {
     this.icone,
     this.actions = const <Widget>[],
     this.croix = false,
+    this.onToucher,
     super.key,
   });
 
   /// Ce qui se passe, en une phrase.
   final String message;
+
+  /// Le toucher de l'avis, qui mene a ce qu'il annonce ; `null` : il se lit
+  /// seulement.
+  final VoidCallback? onToucher;
 
   /// La fermeture (glissement vers le haut, Echap, croix).
   final VoidCallback onFermer;
@@ -388,6 +403,15 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
     widget.onFermer();
   }
 
+  /// L'avis entier se touche quand il mene quelque part.
+  Widget _touchable(Widget pilule) => widget.onToucher == null
+      ? pilule
+      : Pressable(
+          onPress: widget.onToucher,
+          arrondiFocus: AppRadius.arrondiLg,
+          child: pilule,
+        );
+
   @override
   Widget build(BuildContext context) {
     if (_parti) return const SizedBox.shrink();
@@ -412,57 +436,63 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
         container: true,
         liveRegion: true,
         onDismiss: widget.onFermer,
-        child: Container(
-          key: AvisFlottant.clePilule,
-          padding: EdgeInsetsDirectional.only(
-            start: AppSpacing.lg,
-            end: avecFin ? AppSpacing.xs : AppSpacing.lg,
-            top: AppSpacing.xs,
-            bottom: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: palette.surfaceRaised.background,
-            borderRadius: AppRadius.arrondiLg,
-            border: Border.fromBorderSide(palette.borderResting.asBorderSide()),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ExcludeSemantics(
-                child: widget.icone == null
-                    ? _PointAccent(encre: palette.inkAccent)
-                    : IconTheme(
-                        data: palette.inkAccent.asIconTheme(),
-                        child: Icon(widget.icone),
-                      ),
+        child: _touchable(
+          Container(
+            key: AvisFlottant.clePilule,
+            padding: EdgeInsetsDirectional.only(
+              start: AppSpacing.lg,
+              end: avecFin ? AppSpacing.xs : AppSpacing.lg,
+              top: AppSpacing.xs,
+              bottom: AppSpacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: palette.surfaceRaised.background,
+              borderRadius: AppRadius.arrondiLg,
+              border: Border.fromBorderSide(
+                palette.borderResting.asBorderSide(),
               ),
-              Ecart.hMd,
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  // Sur un ecran etroit, le texte passe a la ligne et les
-                  // actions passent dessous plutot que de deborder.
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: AppSpacing.sm,
-                    children: <Widget>[
-                      // Le message entier, sur plusieurs lignes s'il le faut :
-                      // un avis coupe ne dit plus ce qui est arrive.
-                      Text(widget.message, style: corps),
-                      ...widget.actions,
-                    ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: widget.icone == null
+                      ? _PointAccent(encre: palette.inkAccent)
+                      : IconTheme(
+                          data: palette.inkAccent.asIconTheme(),
+                          child: Icon(widget.icone),
+                        ),
+                ),
+                Ecart.hMd,
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    // Sur un ecran etroit, le texte passe a la ligne et les
+                    // actions passent dessous plutot que de deborder.
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      children: <Widget>[
+                        // Le message entier, sur plusieurs lignes s'il le faut :
+                        // un avis coupe ne dit plus ce qui est arrive.
+                        Text(widget.message, style: corps),
+                        ...widget.actions,
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (widget.croix)
-                BoutonIcone(
-                  key: AvisFlottant.cleFermer,
-                  icone: AppIcons.fermer,
-                  libelle: t.racine.avis.fermer,
-                  infobulle: t.racine.avis.fermer,
-                  onPress: widget.onFermer,
-                ),
-            ],
+                if (widget.croix)
+                  BoutonIcone(
+                    key: AvisFlottant.cleFermer,
+                    icone: AppIcons.fermer,
+                    libelle: t.racine.avis.fermer,
+                    infobulle: t.racine.avis.fermer,
+                    onPress: widget.onFermer,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -496,10 +526,17 @@ class _PointAccent extends StatelessWidget {
 /// contenu. Absente (tests isoles, galerie), le retour reste a sa place.
 class PorteeAvis extends InheritedWidget {
   /// Cree la marque.
-  const PorteeAvis({required super.child, this.bas, super.key});
+  const PorteeAvis({required super.child, this.bas, this.lectures, super.key});
 
   /// Le bas de la barre du haut de l'application (`RepereNavigationHaut`).
   final BasNavigationHaut? bas;
+
+  /// Les lectures anciennes des pages (`LectureAncienne`).
+  final LecturesAnciennes? lectures;
+
+  /// Ou une page dit que sa lecture est ancienne ; `null` sans couche.
+  static LecturesAnciennes? lecturesDe(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<PorteeAvis>()?.lectures;
 
   /// Vrai si la couche des avis est au-dessus de [context].
   static bool presente(BuildContext context) =>

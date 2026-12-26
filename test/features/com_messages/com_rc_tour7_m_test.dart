@@ -158,12 +158,12 @@ void main() {
       expect(t.com.vocal.demo.auteurEnseignante, startsWith('Sayyida Mariam'));
     });
 
-    test('ar : « سيدة مريم », comme la page de la Classe', () async {
+    test('ar : « السيدة مريم », comme la page de la Classe', () async {
       await LocaleSettings.setLocale(AppLocale.ar);
       final Participant p = _enseignanteNour();
-      expect(p.nomAffiche, 'سيدة مريم');
+      expect(p.nomAffiche, 'السيدة مريم');
       expect(p.nomAffiche, ClassesDemoAnnonces.enseignanteNourNommee);
-      expect(t.com.vocal.demo.auteurEnseignante, startsWith('سيدة مريم'));
+      expect(t.com.vocal.demo.auteurEnseignante, startsWith('السيدة مريم'));
     });
   });
 
@@ -283,7 +283,7 @@ void main() {
       // Le garde reconnait ses brouillons marques dans la langue courante.
       final BrouillonMarqueDemo b = DonneesCommunauteDemo.brouillonAffilie;
       expect(b.texte, contains(DonneesCommunauteDemo.lienAffilieDemo));
-      expect(DonneesCommunauteDemo.soi.nomAffiche, 'سيد إبراهيم');
+      expect(DonneesCommunauteDemo.soi.nomAffiche, 'السيد إبراهيم');
     });
   });
 
@@ -299,7 +299,7 @@ void main() {
     testWidgets('deux initiales arabes restent isolees (pas « سم »)', (
       WidgetTester tester,
     ) async {
-      await monter(tester, 'سيدة مريم');
+      await monter(tester, 'السيدة مريم');
       expect(find.text('س\u200Cم'), findsOneWidget);
       expect(find.text('سم'), findsNothing);
     });

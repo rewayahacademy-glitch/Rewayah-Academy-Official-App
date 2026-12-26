@@ -8,10 +8,6 @@ import '../ma_classe_adulte/ma_classe_adulte_page.dart'
 import 'accueil_adulte_page.dart' show AccueilAdulteVM, SeancePasseeAdulte;
 import 'port_espace_adulte.dart';
 
-/// La taille d'une page de l'historique : le plafond que
-/// `seances_passees_eleve_adulte` applique (migration 20261102700000).
-const int taillePageHistoriqueAdulte = 100;
-
 /// Lit une ligne de `seances_passees_eleve_adulte` en seance passee.
 ///
 /// **Pure**, testable sans client. Une ligne illisible (sans identifiant,
@@ -73,17 +69,11 @@ class EspaceAdulteSupabase implements PortEspaceAdulte {
     return lignes.first as Map<String, dynamic>;
   }
 
-  /// Une page brute de `seances_passees_eleve_adulte`.
-  Future<List<Map<String, dynamic>>> _page({
-    required int limite,
-    DateTime? avant,
-  }) async {
+  /// Les dernieres lignes de `seances_passees_eleve_adulte`.
+  Future<List<Map<String, dynamic>>> _dernieres(int limite) async {
     final List<dynamic> lignes = await _client.rpc<List<dynamic>>(
       'seances_passees_eleve_adulte',
-      params: <String, Object?>{
-        'p_limite': limite,
-        'p_avant': avant?.toUtc().toIso8601String(),
-      },
+      params: <String, Object?>{'p_limite': limite},
     );
     return <Map<String, dynamic>>[
       for (final Object? l in lignes)
@@ -104,7 +94,7 @@ class EspaceAdulteSupabase implements PortEspaceAdulte {
     return AccueilAdulteVM(
       prenom: (espace['prenom'] as String?) ?? '',
       groupeId: groupeId,
-      dernieresSeances: _lire(await _page(limite: limite)),
+      dernieresSeances: _lire(await _dernieres(limite)),
     );
   }
 
@@ -127,29 +117,5 @@ class EspaceAdulteSupabase implements PortEspaceAdulte {
               p,
       ],
     );
-  }
-
-  @override
-  Future<List<SeancePasseeAdulte>> historique() async {
-    await _espace('historique_seances_eleve_adulte');
-    final List<SeancePasseeAdulte> toutes = <SeancePasseeAdulte>[];
-    DateTime? avant;
-    while (true) {
-      final List<Map<String, dynamic>> page = await _page(
-        limite: taillePageHistoriqueAdulte,
-        avant: avant,
-      );
-      toutes.addAll(_lire(page));
-      // La page suivante part du debut de la derniere ligne brute : une
-      // ligne illisible ecartee ne doit pas arreter la lecture.
-      final Object? dernier = page.isEmpty ? null : page.last['started_at'];
-      final DateTime? debut = dernier is String
-          ? DateTime.tryParse(dernier)
-          : null;
-      if (page.length < taillePageHistoriqueAdulte || debut == null) {
-        return toutes;
-      }
-      avant = debut;
-    }
   }
 }

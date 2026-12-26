@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/communications/modeles_communication.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 
 /// Une annonce de Classe, deja autorisee et redigee par le serveur.
 @immutable
@@ -257,17 +258,40 @@ enum CapaciteAnnonces {
   publier,
 }
 
-/// Les annonces d'une Classe, et ce que la personne peut y faire.
+/// Une page des annonces d'une Classe, la plus recente d'abord, et ce que la
+/// personne peut y faire.
 @immutable
-class AnnoncesDeLaClasse {
-  /// Cree la vue.
+class AnnoncesDeLaClasse extends PageCurseur<AnnonceClasse> {
+  /// Cree la page.
   const AnnoncesDeLaClasse({
-    required this.annonces,
+    required super.lignes,
+    required super.total,
+    required super.suivant,
+    required super.taille,
     this.capacites = const <CapaciteAnnonces>{},
   });
 
-  /// Les annonces, la plus recente d'abord (tri du port).
-  final List<AnnonceClasse> annonces;
+  /// La page de [toutes] qui suit [curseur], comme le serveur la rend : la
+  /// demonstration et les essais.
+  factory AnnoncesDeLaClasse.enMemoire(
+    List<AnnonceClasse> toutes, {
+    String? curseur,
+    Set<CapaciteAnnonces> capacites = const <CapaciteAnnonces>{},
+  }) => AnnoncesDeLaClasse.depuisPage(
+    PageCurseur<AnnonceClasse>.enMemoire(toutes, curseur: curseur, taille: 3),
+    capacites: capacites,
+  );
+
+  /// [page], et ce que la personne peut faire.
+  AnnoncesDeLaClasse.depuisPage(
+    PageCurseur<AnnonceClasse> page, {
+    required this.capacites,
+  }) : super(
+         lignes: page.lignes,
+         total: page.total,
+         suivant: page.suivant,
+         taille: page.taille,
+       );
 
   /// Les capacites projetees par le serveur ; vide par defaut, tout ferme.
   final Set<CapaciteAnnonces> capacites;
@@ -278,8 +302,12 @@ class AnnoncesDeLaClasse {
 
 /// Les annonces de Classe.
 abstract interface class PortAnnonces {
-  /// Les annonces de la Classe [classeId] visibles par la personne.
-  Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId);
+  /// Les annonces de la Classe [classeId] visibles par la personne : la page
+  /// qui suit [curseur], trois a la fois.
+  Future<AnnoncesDeLaClasse> annoncesDeClasse(
+    String classeId, {
+    String? curseur,
+  });
 
   /// Une annonce precise ; `null` si elle n'existe plus ou n'est plus
   /// autorisee (jamais un faux contenu).
@@ -317,8 +345,10 @@ class AnnoncesIndisponibles implements PortAnnonces {
   static const CapaciteIndisponible manque = CapaciteIndisponible('COM-BR-10');
 
   @override
-  Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId) =>
-      Future<AnnoncesDeLaClasse>.error(manque);
+  Future<AnnoncesDeLaClasse> annoncesDeClasse(
+    String classeId, {
+    String? curseur,
+  }) => Future<AnnoncesDeLaClasse>.error(manque);
 
   @override
   Future<AnnonceClasse?> annonce(String id) =>
@@ -347,12 +377,20 @@ final Provider<PortAnnonces> portAnnoncesProvider = Provider<PortAnnonces>(
   (Ref ref) => const AnnoncesIndisponibles(),
 );
 
-/// Les annonces d'une Classe.
-final FutureProviderFamily<AnnoncesDeLaClasse, String>
-annoncesDeClasseProvider = FutureProvider.family<AnnoncesDeLaClasse, String>(
-  (Ref ref, String classeId) =>
-      ref.watch(portAnnoncesProvider).annoncesDeClasse(classeId),
-);
+/// Une page des annonces d'une Classe ; `curseur` nul : la premiere.
+typedef PageDAnnonces = ({String classeId, String? curseur});
+
+/// Les annonces d'une Classe. La premiere page reste : la page d'une Classe
+/// qu'on rouvre la montre tout de suite. Les suivantes sont oubliees des
+/// qu'elles ne sont plus montrees.
+final FutureProviderFamily<AnnoncesDeLaClasse, PageDAnnonces>
+annoncesDeClasseProvider = FutureProvider.autoDispose
+    .family<AnnoncesDeLaClasse, PageDAnnonces>((Ref ref, PageDAnnonces page) {
+      if (page.curseur == null) ref.keepAlive();
+      return ref
+          .watch(portAnnoncesProvider)
+          .annoncesDeClasse(page.classeId, curseur: page.curseur);
+    });
 
 /// Une annonce, par son identifiant.
 final FutureProviderFamily<AnnonceClasse?, String> annonceProvider =

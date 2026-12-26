@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../gestion_eleves/page_curseur.dart';
 
 /// Le type d'une anomalie pedagogique detectee.
 enum TypeAnomalieQualite {
-  /// Une seance tenue sans rapport de seance (`lesson_reports`).
+  /// Une seance de classe tenue qui attend encore le point de son enseignant :
+  /// la regle de la paie et de « A terminer » (`private.seances_a_terminer`).
   rapportManquant('rapport_manquant'),
 
   /// Un blocage de progression actif depuis plus de sept jours.
@@ -46,12 +50,28 @@ enum StatutControleQualite {
       : StatutControleQualite.ouvert;
 }
 
+/// Les trois vues de la page.
+enum VueQualite {
+  /// Tout.
+  toutes('toutes'),
+
+  /// Ce que la direction n'a pas encore regarde.
+  ouvertes('ouvertes'),
+
+  /// Ce qu'elle a marque traite, meme rentre dans l'ordre depuis.
+  traitees('traitees');
+
+  const VueQualite(this.valeurSql);
+
+  /// La valeur telle que `qualite_page` l'attend.
+  final String valeurSql;
+}
+
 /// Une anomalie pedagogique, vue par l'administration.
 ///
-/// **Calculee, jamais stockee** : `anomalies_qualite()` (migration `0024`)
-/// recoupe `sessions`/`lesson_reports`, `progression_exceptions` et
-/// `evaluations` a chaque lecture. Seul le controle (« traite » ou non) est
-/// retenu, dans `controles_qualite`.
+/// **Calculee, jamais stockee** : `qualite_page` (migration 20261226398935)
+/// recoupe les seances, les blocages et les evaluations a chaque lecture. Seul
+/// le controle (« traite » ou non) est retenu, dans `controles_qualite`.
 @immutable
 class AnomalieQualite {
   /// Cree une ligne d'anomalie.
@@ -69,7 +89,7 @@ class AnomalieQualite {
     required this.controleNote,
   });
 
-  /// Lit une ligne rendue par `anomalies_qualite()`.
+  /// Lit une ligne rendue par `qualite_page`.
   factory AnomalieQualite.depuisJson(Map<String, dynamic> json) =>
       AnomalieQualite(
         type: TypeAnomalieQualite.depuisSql(json['type_anomalie'] as String?),
@@ -139,10 +159,48 @@ class AnomalieQualite {
   int joursDepuis(DateTime maintenant) => maintenant.difference(depuis).inDays;
 }
 
+/// Une page de la liste, et le nombre de lignes de chaque vue.
+@immutable
+class PageQualite extends PageCurseur<AnomalieQualite> {
+  /// Cree une page.
+  const PageQualite({
+    required super.lignes,
+    required super.total,
+    required super.suivant,
+    required super.taille,
+    required this.comptes,
+  });
+
+  /// Lit la reponse de `qualite_page`.
+  factory PageQualite.depuisJson(Object? json) {
+    final PageCurseur<AnomalieQualite> page =
+        PageCurseur<AnomalieQualite>.depuisJson(
+          json,
+          AnomalieQualite.depuisJson,
+        );
+    final Object? comptes = json is Map ? json['comptes'] : null;
+    return PageQualite(
+      lignes: page.lignes,
+      total: page.total,
+      suivant: page.suivant,
+      taille: page.taille,
+      comptes: <VueQualite, int>{
+        if (comptes is Map)
+          for (final VueQualite v in VueQualite.values)
+            if (comptes[v.valeurSql] case final num n) v: n.toInt(),
+      },
+    );
+  }
+
+  /// Le nombre de lignes de chaque vue, compte par le serveur.
+  final Map<VueQualite, int> comptes;
+}
+
 /// Le contrôle qualité pédagogique par l'administration.
 abstract interface class ServiceQualite {
-  /// Toutes les anomalies detectees, les plus anciennes d'abord.
-  Future<List<AnomalieQualite>> anomalies();
+  /// La page de [vue] qui suit [curseur], groupe par groupe, la plus recente
+  /// d'abord dans chacun.
+  Future<PageQualite> page(VueQualite vue, {String? curseur});
 
   /// Marque une anomalie comme traitee. Idempotent : re-traiter met a jour
   /// la note plutot que dupliquer.
@@ -161,17 +219,16 @@ class ServiceQualiteSupabase implements ServiceQualite {
   final SupabaseClient _client;
 
   @override
-  Future<List<AnomalieQualite>> anomalies() async {
-    final List<dynamic> reponse = await _client.rpc<List<dynamic>>(
-      'anomalies_qualite',
-    );
-    return reponse
-        .map(
-          (dynamic ligne) =>
-              AnomalieQualite.depuisJson(ligne as Map<String, dynamic>),
-        )
-        .toList(growable: false);
-  }
+  Future<PageQualite> page(VueQualite vue, {String? curseur}) async =>
+      PageQualite.depuisJson(
+        await _client.rpc<Object?>(
+          'qualite_page',
+          params: <String, Object?>{
+            'p_vue': vue.valeurSql,
+            'p_curseur': curseur,
+          },
+        ),
+      );
 
   @override
   Future<void> traiter({
@@ -194,8 +251,11 @@ final Provider<ServiceQualite> serviceQualiteProvider =
       (Ref ref) => ServiceQualiteSupabase(Supabase.instance.client),
     );
 
-/// Les anomalies pedagogiques, pour l'ecran Admin > Pedagogie > Qualite.
-final FutureProvider<List<AnomalieQualite>> anomaliesQualiteProvider =
-    FutureProvider<List<AnomalieQualite>>(
-      (Ref ref) => ref.watch(serviceQualiteProvider).anomalies(),
+/// Une page de l'ecran Admin > Pedagogie > Qualite. Oubliee des qu'elle n'est
+/// plus montree : la page d'avant se relit au lieu de mentir.
+final FutureProviderFamily<PageQualite, ({VueQualite vue, String? curseur})>
+pageQualiteProvider = FutureProvider.autoDispose
+    .family<PageQualite, ({VueQualite vue, String? curseur})>(
+      (Ref ref, ({VueQualite vue, String? curseur}) cle) =>
+          ref.watch(serviceQualiteProvider).page(cle.vue, curseur: cle.curseur),
     );

@@ -183,12 +183,14 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
       message = p.erreur;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = message;
     setState(() {
       _envoi = false;
-      _message = message;
-      if (message == null) _fixee = debut;
+      _message = phrase;
+      if (phrase == null) _fixee = debut;
     });
-    if (message == null) {
+    if (phrase == null) {
       // La section et le planning relisent ce que le serveur a retenu.
       // H18 : la journee de l'enseignant relit ses seances reportees.
       ref

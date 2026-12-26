@@ -33,7 +33,6 @@ import '../../../core/widgets/page_shell.dart';
 import '../../../core/widgets/pile_cartes.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/selecteur_section.dart';
-import '../../../core/widgets/vue_etat_communication.dart';
 import '../../com_vocal/composer_vocal.dart';
 import '../../com_vocal/envoi_vocal.dart';
 import '../../com_vocal/lecteur_vocal.dart';
@@ -383,14 +382,13 @@ class _ComVocalDemoState extends ConsumerState<ComVocalDemo> {
         portLectureVocaleProvider.overrideWithValue(_lectures),
       ],
       child: PageShell(
-        bandeauHorsLigne: const SizedBox.shrink(),
+        mentionHorsLigne: true,
         titre: t.com.vocal.titre,
         sousTitre: t.com.socle.navigation.demo.detail,
         onRetour: () => GoRouter.of(context).go(Routes.demoCommunications),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const BandeauHorsLigneCommunication(),
             Text(
               d.contexte,
               style: palette.inkMuted.applyTo(

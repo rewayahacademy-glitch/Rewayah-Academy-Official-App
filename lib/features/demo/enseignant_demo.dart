@@ -445,20 +445,16 @@ abstract final class DonneesEnseignantDemo {
     ),
   ];
 
-  /// Les cahiers a terminer, tels que `mes_rapports_en_attente()` les rendrait.
-  static List<CahierEnRetard> cahiersEnRetard(EtatDemoEnseignant etat) {
-    if (etat == EtatDemoEnseignant.vide) return const <CahierEnRetard>[];
+  /// « A terminer », tel que le serveur le rendrait : un cahier.
+  static List<LigneATerminer> aTerminer(EtatDemoEnseignant etat) {
+    if (etat == EtatDemoEnseignant.vide) return const <LigneATerminer>[];
     final ClasseEnseignantDemo c = classes[2];
-    final DateTime debut = DateTime(2026, 9, 24, 17);
-    return <CahierEnRetard>[
-      CahierEnRetard(
+    return <LigneATerminer>[
+      LigneATerminer(
         seanceId: 'demo-seance-al-badr-2409',
-        debut: debut,
-        fin: debut.add(const Duration(minutes: 45)),
-        nbParticipants: c.eleves.length,
-        heuresDeRetard: 95,
+        debut: DateTime(2026, 9, 24, 17),
         groupeId: c.id,
-        groupeLibelle: c.nom,
+        classe: c.nom,
       ),
     ];
   }

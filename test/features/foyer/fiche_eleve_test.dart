@@ -514,8 +514,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('votre visage'), findsOneWidget);
-      expect(find.textContaining('Votre enseignant'), findsOneWidget);
-      expect(find.textContaining('Son enseignant'), findsNothing);
+      expect(
+        find.textContaining('Votre foyer, votre enseignant'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('son enseignant'), findsNothing);
       expect(find.textContaining('du visage'), findsNothing);
     });
 

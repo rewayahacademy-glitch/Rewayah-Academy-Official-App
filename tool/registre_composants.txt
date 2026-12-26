@@ -24,6 +24,7 @@ lib/core/widgets/bouton_icone.dart
 lib/core/widgets/bouton_outil.dart
 lib/core/widgets/brand_logo.dart
 lib/core/widgets/cadre_visage.dart
+lib/core/widgets/calendrier_mois.dart
 lib/core/widgets/carte_groupee.dart
 lib/core/widgets/carte_lignes.dart
 lib/core/widgets/carte_piece_jointe.dart
@@ -80,6 +81,7 @@ lib/core/widgets/ligne_moyen_paiement.dart
 lib/core/widgets/ligne_presence.dart
 lib/core/widgets/ligne_transaction.dart
 lib/core/widgets/lire_jusqu_en_bas.dart
+lib/core/widgets/liste_par_pages.dart
 lib/core/widgets/local_feedback.dart
 lib/core/widgets/lumiere_autour.dart
 lib/core/widgets/marque_page.dart

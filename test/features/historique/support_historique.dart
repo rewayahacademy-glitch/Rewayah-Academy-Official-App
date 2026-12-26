@@ -47,6 +47,7 @@ Seance seanceFictive({
   String enseignantPrenom = 'Enseignant X',
   int minutes = 60,
   int interruption = 0,
+  String? classeNom,
 }) {
   final DateTime jour = maintenantHistorique.subtract(
     Duration(days: ilYAJours),
@@ -64,6 +65,9 @@ Seance seanceFictive({
     enseignantPrenom: enseignantPrenom,
     enseignantIdentifiant: 'TEACH-FX-000001',
     minutesInterruption: interruption,
+    // A2 n'a pas de classe connue.
+    groupeId: eleve.id == FoyersFictifs.a1.id ? classeA.groupeId : null,
+    classeNom: classeNom,
   );
 }
 
@@ -184,24 +188,17 @@ ProviderContainer conteneurDe(WidgetTester tester) =>
 FauxServiceSuivi suiviDe(WidgetTester tester) =>
     conteneurDe(tester).read(serviceSuiviProvider) as FauxServiceSuivi;
 
-/// Les surcharges de l'Historique : classe courante et classes des seances
-/// (derives du lot), et, si donne, le port d'historique des observations.
+/// Les surcharges de l'Historique : la classe courante et, si donne, le port
+/// d'historique des observations.
 List<Override> surchargesHistorique({
   PortHistoriqueObservations? observations,
   bool avecClasses = true,
-  Map<String, String> nomsClasses = const <String, String>{},
 }) => <Override>[
-  // Point 4 : le nom de la classe lu avec la seance.
-  nomsClassesDesSeancesProvider.overrideWithValue(nomsClasses),
   classesCourantesProvider.overrideWithValue(
     avecClasses
         ? <String, GroupSummaryVM>{classeA.groupeId: classeA}
         : const <String, GroupSummaryVM>{},
   ),
-  classeDesSeancesProvider.overrideWithValue(<String, String>{
-    for (final Seance s in seancesFoyerA)
-      if (s.eleveId == FoyersFictifs.a1.id) s.id: classeA.groupeId,
-  }),
   if (observations != null)
     portHistoriqueObservationsProvider.overrideWithValue(observations),
 ];
@@ -219,7 +216,6 @@ Future<GoRouter> monterHistorique(
   Object? erreur,
   PortHistoriqueObservations? observations,
   bool avecClasses = true,
-  Map<String, String> nomsClasses = const <String, String>{},
   List<EleveDuFoyer> eleves = FoyersFictifs.foyerA,
   bool horsLigne = false,
   ThemeMode mode = ThemeMode.light,
@@ -248,7 +244,6 @@ Future<GoRouter> monterHistorique(
         ...surchargesHistorique(
           observations: observations,
           avecClasses: avecClasses,
-          nomsClasses: nomsClasses,
         ),
         ...autres,
       ],
@@ -282,7 +277,7 @@ Future<GoRouter> monterHistorique(
     ),
   );
   await stabiliser(tester);
-  final FauxServiceSuivi suivi = suiviDe(tester)
+  suiviDe(tester)
     ..seancesRendues = seances ?? seancesFoyerA
     ..presencesRendues = presencesIllisibles
         ? null
@@ -297,9 +292,8 @@ Future<GoRouter> monterHistorique(
   }
   conteneur
     ..invalidate(horsLigneProvider)
-    ..invalidate(seancesDuSuiviProvider)
-    ..invalidate(presenceDuSuiviProvider);
-  expect(suivi.seancesRendues, isNotNull);
+    ..invalidate(moisDeCoursProvider)
+    ..invalidate(nombresDeCoursProvider);
   routeur.go(depart);
   await stabiliser(tester);
   return routeur;

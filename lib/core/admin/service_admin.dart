@@ -43,7 +43,8 @@ class IndicateursAdmin {
   /// parcours des candidats ne compte pas deja (`dossiers_a_valider`).
   final int dossiersAValider;
 
-  /// Seances terminees sans cahier de transmission.
+  /// Seances de classe tenues qui attendent encore le point de leur enseignant :
+  /// la vue « Ouvertes » de Qualite, sans les blocages ni les evaluations.
   final int rapportsManquants;
 
   /// Seances en echec ou en absence sur les dernieres 24 heures.

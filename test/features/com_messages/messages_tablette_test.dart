@@ -8,6 +8,7 @@
 // telephone couche avait le meme defaut (228 points a 740).
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -34,6 +35,55 @@ final Finder _conversation = find.byKey(
 );
 
 double _large(WidgetTester tester, Finder ou) => tester.getSize(ou).width;
+
+final Finder _champ = find.byKey(FilDiscussion.champKey);
+final Finder _messages = find.byKey(FilDiscussion.cleMessages);
+
+/// Le message le plus bas dont la fin se lit dans la liste, et ce qui le separe
+/// du bas de la liste.
+(Finder, double) _dernierLu(WidgetTester tester) {
+  final Rect liste = tester.getRect(_messages);
+  Finder? message;
+  double reste = double.infinity;
+  for (final Element e
+      in find
+          .byWidgetPredicate(
+            (Widget w) => switch (w.key) {
+              ValueKey<String>(:final String value) => value.startsWith(
+                'message-',
+              ),
+              _ => false,
+            },
+          )
+          .evaluate()) {
+    final Finder ici = find.byKey(e.widget.key!);
+    final double ecart = liste.bottom - tester.getRect(ici).bottom;
+    if (ecart >= 0 && ecart < reste) (message, reste) = (ici, ecart);
+  }
+  return (message!, reste);
+}
+
+/// Dans la conversation deja ouverte, touche le champ : le [clavier] s'ouvre.
+Future<void> _ecrire(
+  WidgetTester tester,
+  double clavier, {
+  OuvertureClavier facon = OuvertureClavier.dUnCoup,
+}) async {
+  await tester.ensureVisible(_champ);
+  await tester.pump();
+  await tester.tap(_champ);
+  await tester.pump();
+  await ouvrirClavier(tester, clavier, ouverture: facon);
+}
+
+/// Le champ est a l'ecran, entier, au-dessus de [bas].
+void _verifierChampEntier(WidgetTester tester, double bas) {
+  expect(_champ, findsOneWidget);
+  final Rect vu = tester.getRect(_champ);
+  expect(vu.top, greaterThanOrEqualTo(0));
+  expect(vu.bottom, lessThanOrEqualTo(bas + precisionErrorTolerance));
+  expect(tester.takeException(), isNull);
+}
 
 void main() {
   setUpAll(chargerPolicesDuDepot);
@@ -157,8 +207,9 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      // La ou la liste est a cote de la conversation, et au telephone quand le
-      // texte est agrandi : les noms etaient coupes (pilote, 24 et 25/12/2026).
+      // Les noms etaient coupes a cote de la conversation (pilote, 24 et
+      // 25/12/2026) : ils sont entiers sur une tablette et un ordinateur, a
+      // toute taille de texte, et sur un telephone au texte agrandi.
       for (final (Size taille, bool ouverte, List<double> echelles)
           in const <(Size, bool, List<double>)>[
             (telephone, false, <double>[1.5, 2]),
@@ -166,9 +217,11 @@ void main() {
             (tabletteDebout, true, <double>[1]),
             (Size(820, 1180), true, <double>[1]),
             (Size(834, 1194), true, <double>[1]),
-            (tabletteCouchee, true, <double>[1.5, 2]),
-            (ordinateur, true, <double>[1.5, 2]),
-            (grandOrdinateur, true, <double>[1.5, 2]),
+            (telephoneCouche, true, <double>[1]),
+            (Size(932, 430), true, <double>[1]),
+            (tabletteCouchee, true, <double>[1, 1.3, 1.5, 2]),
+            (ordinateur, true, <double>[1, 1.3, 1.5, 2]),
+            (grandOrdinateur, true, <double>[1, 1.3, 1.5, 2]),
           ]) {
         for (final double echelle in echelles) {
           testWidgets('${taille.width.toInt()}, texte x $echelle : chaque nom '
@@ -179,6 +232,7 @@ void main() {
               taille: taille,
               echelle: echelle,
               ouverte: ouverte,
+              familles: true,
             );
             final Finder defilement = find
                 .descendant(
@@ -190,14 +244,27 @@ void main() {
                   ),
                 )
                 .first;
-            for (final String nom in autresConversations) {
+            for (final String nom in <String>[
+              // Au telephone, le nom s'arrete a deux lignes.
+              if (taille != telephone) ...<String>[
+                '${role.interlocuteur.nomAffiche}, '
+                    '${role.interlocuteur.fonction}',
+                for (final String enfants in enfantsDesFamilles)
+                  'Famille, $enfants',
+              ],
+              ...autresConversations,
+            ]) {
+              final Finder ligne = find.descendant(
+                of: _liste,
+                matching: find.text(nom),
+              );
               await tester.scrollUntilVisible(
-                find.text(nom),
+                ligne,
                 120,
                 scrollable: defilement,
               );
               expect(
-                motsCoupes(tester, find.text(nom), traitDUnionPermis: true),
+                motsCoupes(tester, ligne, traitDUnionPermis: true),
                 isEmpty,
               );
             }
@@ -232,24 +299,119 @@ void main() {
               taille: taille,
               echelle: echelle,
             );
-            final Finder champ = find.byKey(FilDiscussion.champKey);
-            await tester.ensureVisible(champ);
-            await tester.pump();
-            await tester.tap(champ);
-            await tester.pump();
-            await ouvrirClavier(tester, clavier, ouverture: ouverture);
+            await _ecrire(tester, clavier, facon: ouverture);
+            _verifierChampEntier(tester, taille.height - clavier);
+          });
 
-            final Rect vu = tester.getRect(champ);
-            expect(vu.top, greaterThanOrEqualTo(0));
-            expect(
-              vu.bottom,
-              lessThanOrEqualTo(
-                taille.height - clavier + precisionErrorTolerance,
-              ),
+          // Le clavier se referme : la liste reculait de sa hauteur, et le
+          // champ passait sous l'ecran (pilote, 25/12/2026).
+          testWidgets('$taille, texte x $echelle : le clavier se referme, le '
+              'champ se voit entier, ${ouverture.libelle}', (
+            WidgetTester tester,
+          ) async {
+            await monterMessagesPour(
+              tester,
+              role,
+              taille: taille,
+              echelle: echelle,
             );
-            expect(tester.takeException(), isNull);
+            await _ecrire(tester, clavier, facon: ouverture);
+            await fermerClavier(tester, clavier, ouverture: ouverture);
+            _verifierChampEntier(tester, taille.height);
           });
         }
+      }
+
+      // Toucher un message quitte le champ, et le clavier se referme.
+      for (final double echelle in <double>[1, 1.5, 2]) {
+        testWidgets('740 x 360, texte x $echelle : le champ quitte, le clavier '
+            'se referme, le champ se voit entier', (WidgetTester tester) async {
+          const Size taille = Size(740, 360);
+          await monterMessagesPour(
+            tester,
+            role,
+            taille: taille,
+            echelle: echelle,
+          );
+          await _ecrire(tester, 180);
+          FocusManager.instance.primaryFocus!.unfocus();
+          await fermerClavier(tester, 180);
+          _verifierChampEntier(tester, taille.height);
+        });
+      }
+
+      // Une conversation plus longue que l'ecran : ce qu'on lit au bas de la
+      // liste y reste, clavier ouvert puis referme.
+      for (final (Size taille, double clavier) in const <(Size, double)>[
+        (tabletteDebout, 330),
+        (tabletteCouchee, 400),
+        // La meme, sous la barre du navigateur : la liste ne recoit sa hauteur
+        // qu'a la seconde image.
+        (Size(1024, 690), 400),
+      ]) {
+        for (final OuvertureClavier facon in OuvertureClavier.values) {
+          for (final bool plusHaut in <bool>[false, true]) {
+            testWidgets('$taille, longue conversation, '
+                '${plusHaut ? 'lue plus haut' : 'lue a la fin'} : le clavier '
+                's ouvre puis se referme, la lecture reste, ${facon.libelle}', (
+              WidgetTester tester,
+            ) async {
+              await monterMessagesPour(
+                tester,
+                role,
+                taille: taille,
+                anciens: 40,
+              );
+              if (plusHaut) {
+                await tester.drag(_messages, const Offset(0, 600));
+                await tester.pumpAndSettle();
+              }
+              final (Finder lu, double reste) = _dernierLu(tester);
+              void verifierLecture() => expect(
+                tester.getRect(_messages).bottom - tester.getRect(lu).bottom,
+                moreOrLessEquals(reste, epsilon: 1),
+              );
+
+              await _ecrire(tester, clavier, facon: facon);
+              verifierLecture();
+              await fermerClavier(tester, clavier, ouverture: facon);
+              verifierLecture();
+              expect(tester.takeException(), isNull);
+            });
+          }
+        }
+      }
+
+      // La liste glisse encore vers le message parti quand le clavier se
+      // referme : elle va jusqu'a sa fin.
+      for (final (Size taille, double clavier, int anciens)
+          in const <(Size, double, int)>[
+            (Size(740, 360), 180, 0),
+            (tabletteDebout, 330, 40),
+          ]) {
+        testWidgets(
+          '$taille : un message part, le clavier se referme aussitot, '
+          'le message et le champ se voient',
+          (WidgetTester tester) async {
+            const String texte = 'Merci beaucoup.';
+            await monterMessagesPour(
+              tester,
+              role,
+              taille: taille,
+              anciens: anciens,
+            );
+            await _ecrire(tester, clavier);
+            await tester.enterText(_champ, texte);
+            await tester.pumpAndSettle();
+            await tester.tap(find.byKey(FilDiscussion.envoyerKey));
+            await tester.pump();
+            await fermerClavier(tester, clavier);
+            _verifierChampEntier(tester, taille.height);
+            final Rect parti = tester.getRect(find.text(texte));
+            expect(parti.top, greaterThanOrEqualTo(0));
+            expect(parti.bottom, lessThan(tester.getRect(_champ).top));
+          },
+        );
       }
 
       // Rien ne bouge ailleurs : le telephone debout, un telephone couche ou les
@@ -277,6 +439,74 @@ void main() {
       }
     });
   }
+
+  group('le clavier se referme', () {
+    // La premiere zone qui defile : le champ, dans la liste, a la sienne.
+    double place(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find
+              .descendant(of: _messages, matching: find.byType(Scrollable))
+              .first,
+        )
+        .position
+        .pixels;
+
+    testWidgets('le doigt qui fait defiler les messages garde la main', (
+      WidgetTester tester,
+    ) async {
+      await monterMessagesPour(
+        tester,
+        RoleMessages.famille,
+        taille: tabletteCouchee,
+        anciens: 40,
+      );
+      await tester.drag(_messages, const Offset(0, 1000));
+      await tester.pumpAndSettle();
+      await _ecrire(tester, 400);
+      final TestGesture doigt = await tester.startGesture(
+        tester.getCenter(_messages),
+      );
+      Future<void> glisser(int images) async {
+        for (int i = 0; i < images; i++) {
+          await doigt.moveBy(const Offset(0, 20));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+      }
+
+      await glisser(3);
+      final double lecture = place(tester);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await glisser(6);
+      expect(place(tester), lecture - 120);
+      await doigt.up();
+    });
+
+    testWidgets('champ quitte, les messages ne bougent ensuite que si on les '
+        'fait defiler', (WidgetTester tester) async {
+      await monterMessagesPour(
+        tester,
+        RoleMessages.famille,
+        taille: tabletteDebout,
+        echelle: 2,
+      );
+      await _ecrire(tester, 330);
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      final double lecture = place(tester);
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          position: tester.getCenter(_messages),
+          scrollDelta: const Offset(0, -100),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(place(tester), lecture - 100);
+      // Sans lecteur d'ecran, comme chez presque tous : rien d'autre que le fil
+      // ne redemande alors une image.
+    }, semanticsEnabled: false);
+  });
 
   // La Communaute des enseignants et la file de moderation comptent leurs
   // colonnes au meme endroit.

@@ -13,6 +13,7 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fraicheur/classe_disparue.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -201,7 +202,20 @@ class _CorpsState extends ConsumerState<_Corps> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LectureAncienne(
+    source: widget.groupeId,
+    valeurs: <AsyncValue<Object?>>[
+      ref.watch(groupesEnseignantProvider),
+      ref.watch(membresGroupeEnseignantProvider(widget.groupeId)),
+    ],
+    onReessayer: () {
+      ref.invalidate(groupesEnseignantProvider);
+      ref.invalidate(membresGroupeEnseignantProvider(widget.groupeId));
+    },
+    child: _contenu(context),
+  );
+
+  Widget _contenu(BuildContext context) {
     final String groupeId = widget.groupeId;
     final void Function(String sessionId)? onPreparer = widget.onPreparer;
     final void Function(String studentId)? onOuvrirEleve = widget.onOuvrirEleve;
@@ -229,7 +243,8 @@ class _CorpsState extends ConsumerState<_Corps> {
       membresGroupeEnseignantProvider(groupeId),
     );
 
-    if (groupes.hasError || membres.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(groupes) || erreurARemplacer(membres)) {
       return EmptyState(
         message: t.enseignant.ficheGroupe.erreur,
         icone: AppIcons.avertissement,
@@ -578,8 +593,12 @@ class _Seance extends ConsumerWidget {
     if (!flux.hasValue && !flux.hasError && !lue.hasValue && !lue.hasError) {
       return const SqueletteCarteSession();
     }
-    final SessionClockVM? tic = flux.value ?? lue.value;
-    if (tic == null && lue.hasError) {
+    // Un refus de l'horloge vivante ne se remplace pas par la lecture d'avant.
+    final bool refusee = flux.hasValue && erreurARemplacer(flux);
+    final SessionClockVM? tic = refusee
+        ? null
+        : flux.value ?? valeurGardee(lue);
+    if (tic == null && (refusee || lue.hasError)) {
       // La seance n'a pas pu etre lue : la carte le dit, et n'offre qu'une
       // relecture. Le reste de la fiche reste lisible.
       return AppCard(

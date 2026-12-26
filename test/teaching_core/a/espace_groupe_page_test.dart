@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/tc_groupe/demonstration_groupes.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -19,6 +21,7 @@ import 'package:rewayah_academy/features/tc_espace_groupe/carte_session.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/espace_groupe_page.dart';
 
+import '../../support/relecture_ratee.dart';
 import 'faux/faux_groupes.dart';
 import 'faux/faux_reseau.dart';
 import 'support/hote_tc_a.dart';
@@ -32,6 +35,7 @@ Future<void> _poser(
   String groupeId = GroupesDemonstration.alFatiha,
   RoleEspaceGroupe role = RoleEspaceGroupe.eleve,
   List<Override>? surcharges,
+  bool avis = false,
   void Function(dynamic groupe)? onReprendre,
   void Function(GroupSummaryVM groupe)? onRejoindre,
 }) async {
@@ -46,6 +50,7 @@ Future<void> _poser(
             : (_) => onReprendre(null),
       ),
       surcharges: surcharges ?? surchargesDemonstration(),
+      avis: avis,
     ),
   );
   await tester.pump();
@@ -94,6 +99,35 @@ class _TravailBrancheEtVide implements PortTravailAVenir {
 }
 
 void main() {
+  testWidgets('une relecture en panne garde la classe, un refus la remplace', (
+    WidgetTester tester,
+  ) async {
+    Object? panne;
+    await avecLargeur(tester, largeurMobile, () async {
+      await _poser(
+        tester,
+        avis: true,
+        surcharges: <Override>[
+          ...surchargesDemonstration(),
+          groupeProvider.overrideWith((Ref _, String groupeId) async {
+            final Object? erreur = panne;
+            // ignore: only_throw_errors
+            if (erreur != null) throw erreur;
+            return GroupesDemonstrationLocale().groupe(groupeId);
+          }),
+        ],
+      );
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(EspaceGroupePage),
+        contenu: find.text('Classe Al-Fatiha'),
+        erreur: find.text(LibellesGroupe.erreur),
+        casser: (Object? e) => panne = e,
+        relire: (ProviderContainer c) => c.invalidate(groupeProvider),
+      );
+    });
+  });
+
   group('La page verticale', () {
     testWidgets('elle n a ni barre laterale interne ni systeme d onglets', (
       WidgetTester tester,

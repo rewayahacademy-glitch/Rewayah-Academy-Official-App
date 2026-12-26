@@ -16,9 +16,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 
+import '../router/support_routeur.dart' show sessionActive;
 import '../support/harnais.dart';
 import 'outil_capture.dart';
 
@@ -31,7 +33,7 @@ Seance _seance() {
     debut: debut,
     fin: debut.add(const Duration(minutes: 60)),
     statut: StatutSeance.terminee,
-    eleveId: 'eleve-1',
+    eleveId: 'p-student',
     elevePrenom: 'Sofia',
     eleveIdentifiant: 'STUD-000001',
     enseignantId: 'ens-1',
@@ -53,12 +55,14 @@ void main() {
           hoteCapture(
             SuiviElevePage(horloge: () => _maintenant),
             surcharges: <Override>[
-              sansPersonneConnectee(),
+              sourceSessionProvider.overrideWithValue(
+                FausseSourceSession(sessionActive(AppRole.student)),
+              ),
               serviceSuiviProvider.overrideWithValue(
                 FauxServiceSuivi(
                   seancesRendues: <Seance>[_seance()],
-                  // La presence n'a pas pu etre lue.
-                  presencesRendues: null,
+                  // Aucune presence connue.
+                  maintenant: () => _maintenant,
                 ),
               ),
             ],

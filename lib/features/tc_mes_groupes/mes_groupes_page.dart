@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -58,12 +59,19 @@ class _Corps extends ConsumerWidget {
   final void Function(GroupSummaryVM groupe)? onRejoindre;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    valeurs: <AsyncValue<Object?>>[ref.watch(mesGroupesProvider)],
+    onReessayer: () => ref.invalidate(mesGroupesProvider),
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final AsyncValue<List<GroupSummaryVM>> groupes = ref.watch(
       mesGroupesProvider,
     );
 
-    if (groupes.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(groupes)) {
       return EmptyState(
         message: LibellesGroupe.erreur,
         icone: AppIcons.avertissement,
@@ -170,9 +178,9 @@ class _Grille extends ConsumerWidget {
           groupe.horloge != null
               ? groupe
               : groupe.avecHorloge(
-                  ref
-                      .watch(horlogeClasseVivanteProvider(groupe.groupeId))
-                      .value,
+                  valeurGardee(
+                    ref.watch(horlogeClasseVivanteProvider(groupe.groupeId)),
+                  ),
                 ),
       ],
     );

@@ -9,6 +9,7 @@ import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/presence_finie.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/suivi_foyer/filtres_historique.dart';
 import 'package:rewayah_academy/features/suivi_foyer/vue_suivi_foyer.dart';
@@ -53,11 +54,14 @@ Map<String, Object?> _presence({
   'corrige_par': corrigePar,
 };
 
-LigneSuivi _suivi(Map<String, Object?> presence) => VueSuiviFoyer.depuis(
-  seances: <Seance>[Seance.depuisJson(_seance())],
-  presences: <PresenceParticipant>[PresenceParticipant.depuisJson(presence)],
-  maintenant: DateTime.utc(2026, 12, 24, 8),
-).lignes.single;
+LigneSuivi _suivi(Map<String, Object?> presence, {DateTime? maintenant}) =>
+    LigneSuivi.depuis(
+      CoursFini(
+        seance: Seance.depuisJson(_seance()),
+        presence: PresenceParticipant.depuisJson(presence),
+      ),
+      maintenant: maintenant ?? DateTime.utc(2026, 12, 24, 8),
+    );
 
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
@@ -156,17 +160,20 @@ void main() {
         ),
       ]) {
     test('$cas : « $phrase », la meme partout', () {
-      final PresenceParticipant ligne = PresenceParticipant.depuisJson(
-        _presence(etat: etat, temps: temps, minutes: minutes, retard: retard),
+      final Map<String, Object?> brute = _presence(
+        etat: etat,
+        temps: temps,
+        minutes: minutes,
+        retard: retard,
       );
+      final PresenceParticipant ligne = PresenceParticipant.depuisJson(brute);
       String simple(String s) => s.replaceAll('\u00a0', ' ');
 
       // L'Historique du parent et le suivi de l'eleve.
-      final LigneSuivi historique = VueSuiviFoyer.depuis(
-        seances: <Seance>[Seance.depuisJson(_seance())],
-        presences: <PresenceParticipant>[ligne],
+      final LigneSuivi historique = _suivi(
+        brute,
         maintenant: DateTime.utc(2026, 12, 23, 20),
-      ).lignes.single;
+      );
       expect(simple(libelleStatut(historique)), phrase);
       expect(statutDe(historique).ton, ton);
 

@@ -3,12 +3,13 @@
 Depuis le 24/12/2026, ce sont **les seules images du site**, avec les photos des fondateurs. Ce sont les vrais écrans de l'application (`lib/`), rendus
 par ses propres outils de capture (`test/capture/`), avec les vraies polices, à la taille d'un téléphone (390 x 844, trois pixels par point) ou d'un
 ordinateur (1280 x 800, deux pixels par point). Rien n'est dessiné ni retouché : on découpe, on réduit, on compresse. Les prénoms (Adam, Maryam, Ibrahim,
-Yusuf, Ilyes, Idris), la classe An-Nour, les dates et les horaires sont des données de démonstration : aucune vraie personne.
+Yusuf, Ilyes, Idris ; chez les adultes Karim, Omar, Daoud, Moussa), les classes An-Nour et Bilal, les dates et les horaires sont des données de démonstration :
+aucune vraie personne.
 
 **Chaque écran a son film, et l'image fixe est la première image de ce film** : une seule prise donne les deux, ils ne peuvent plus se contredire (fiche `17`).
 
 Le même cours est à 18:00, le lundi, le mercredi et le samedi, sur tous les écrans et dans les trois langues : une famille qui compare deux images lit
-la même heure.
+la même heure. La classe des adultes est à 20:00, le soir.
 
 Les sourates s'écrivent comme dans l'application, langue par langue (`tc.coran.nomsSourates`, `assets/i18n/`) : « An-Nâs » en français, « An-Nas » en anglais.
 
@@ -36,6 +37,10 @@ Les sourates s'écrivent comme dans l'application, langue par langue (`tc.coran.
 | `pour-qui` | Une question de l'inscription | Comment ça marche, étape 1 |
 | `question-niveau` | Une question de l'inscription | Cours, « Enfants et adultes » |
 | `apprendre-enseigner` | La première question de l'application | Recrutement, « Votre candidature » |
+| `accueil-adulte` | L'accueil d'un élève adulte, quatre minutes avant son cours, sur un grand téléphone (440 points) : son chemin s'y lit en entier | Apprendre à l'âge adulte, haut de page |
+| `salle-adultes` | La salle d'une classe d'adultes, vue par l'un d'eux | Apprendre à l'âge adulte, à l'ordinateur |
+| `question-niveau-moi` | La question du niveau, posée à celui qui s'inscrit lui-même | Apprendre à l'âge adulte, « Vous savez déjà lire un peu ? » |
+| `langue-poular` | La langue des explications, le poular choisi ; en français, un téléphone de 412 points : aucune rangée coupée | Le Coran, expliqué en poular |
 
 La page défile d'un rien avant la prise (`accueil`, `rejoindre`) : au-dessus du bouton « Rejoindre », aucune ligne n'est coupée. La classe annoncée se filme en arabe sur un téléphone de 402 points, où
 l'heure et le compte à rebours tiennent sur une ligne.
@@ -45,10 +50,11 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 
 ## Refaire un écran, quand il change dans l'application
 
-1. Copier à leur place, sans le `.txt` : les trois `site_film_*_test.dart` dans `test/capture/` ; `pellicule`, `foyer_site`, `bibliotheque_site` et `salle_site` dans `test/support/`.
+1. Copier à leur place, sans le `.txt` : les quatre `site_film_*_test.dart` dans `test/capture/` ; `pellicule`, `foyer_site`, `bibliotheque_site`, `salle_site` et `adultes_site` dans
+   `test/support/`.
    Ils ne restent pas dans `test/` : ils ne servent qu'ici.
-2. Tourner, une fois par langue (`fr` et `Europe/Paris`, `ar` et `Asia/Riyadh`, `en` et `Europe/London`), environ deux minutes :
-   `SITE_LANGUE=fr TZ=Europe/Paris CAPTURE_DIR=/chemin/prises flutter test --no-pub test/capture/site_film_famille_test.dart test/capture/site_film_inscription_test.dart test/capture/site_film_salle_test.dart`.
+2. Tourner, une fois par langue (`fr` et `Europe/Paris`, `ar` et `Asia/Riyadh`, `en` et `Europe/London`), environ trois minutes :
+   `SITE_LANGUE=fr TZ=Europe/Paris CAPTURE_DIR=/chemin/prises flutter test --no-pub test/capture/site_film_famille_test.dart test/capture/site_film_inscription_test.dart test/capture/site_film_salle_test.dart test/capture/site_film_pages_test.dart`.
    Une prise est un dossier : ses images, et `repere.txt`, qui dit où est le doigt, et ce que la découpe fait quand une carte change de place : elle la suit (`suivre`), saute avec elle
    (`sauter`), ou fond une carte dans l'autre, sur place (`fondre`).
 3. Les images fixes : `python3 decouper.py /chemin/prises [écrans...]`. Découpe, réduit, écrit dans `site-public/assets/` et reporte les tailles dans

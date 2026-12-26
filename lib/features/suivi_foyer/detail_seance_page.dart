@@ -43,9 +43,9 @@ import 'vue_suivi_foyer.dart';
 /// porte les decisions de tous les eleves, DB-CRS-12). Aucun reseau (non
 /// mesure), aucune action de modification.
 ///
-/// La ligne vient de la meme lecture que la liste (`mes_seances_v`, bornee au
-/// foyer par la base) : un identifiant qui n'y figure pas est « introuvable »,
-/// jamais une autre seance.
+/// Le cours se lit par son identifiant (`mes_seances_v`, bornee au foyer par la
+/// base), quel que soit son age : un identifiant que la base ne rend pas est «
+/// introuvable », jamais une autre seance.
 class DetailSeancePage extends ConsumerWidget {
   /// Cree la page.
   const DetailSeancePage({
@@ -65,27 +65,18 @@ class DetailSeancePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(monHorlogeProvider);
     final String? eleveDemande = parametreRequete(context, 'eleve');
-    final AsyncValue<List<Seance>> seances = ref.watch(seancesDuSuiviProvider);
-    final Seance? seance = seances.hasValue && !seances.hasError
-        ? _trouver(
-            seances.requireValue,
-            eleveDemande ?? ref.watch(eleveSelectionneProvider).value?.eleveId,
-          )
-        : null;
-    final Map<String, GroupSummaryVM> classes = ref.watch(
-      classesCourantesProvider,
+    final (String, String?) cle = (
+      seanceId,
+      eleveDemande ?? ref.watch(eleveSelectionneProvider).value?.eleveId,
     );
-    final GroupSummaryVM? classe = seance == null
-        ? null
-        : classes[ref.watch(classeDesSeancesProvider)[seance.id]];
-    // Point 4 : le nom lu avec la seance, Classe quittee ou close comprise.
-    final String? nomClasseLu = seance == null
-        ? null
-        : nomClasseDeSeance(
-            seance.id,
-            classe,
-            ref.watch(nomsClassesDesSeancesProvider),
-          );
+    final AsyncValue<CoursFini?> lecture = ref.watch(coursDuSuiviProvider(cle));
+    final CoursFini? cours = lecture.value;
+    final Seance? seance = cours?.seance;
+    final GroupSummaryVM? classe = ref.watch(
+      classesCourantesProvider,
+    )[seance?.groupeId];
+    // Le nom lu avec la seance : une Classe quittee ou close garde le sien.
+    final String? nomClasseLu = classe?.libelle ?? seance?.classeNom;
 
     // La page d'ou l'on vient (l'Accueil, la liste et ses filtres) ; apres un
     // rechargement, la liste.
@@ -103,79 +94,55 @@ class DetailSeancePage extends ConsumerWidget {
           : '${seance.elevePrenom} · ${dateMoyenne(seance.debut)}',
       onRetour: retour,
       child: ColonneHistorique(
-        child: BlocAsynchrone<List<Seance>>(
-          valeur: seances,
+        child: BlocAsynchrone<CoursFini?>(
+          // Un autre cours, ou un autre enfant : rien du precedent ne reste,
+          // pas meme le temps d'un fondu.
+          key: ValueKey<(String, String?)>(cle),
+          valeur: lecture,
           squelette: const Skeleton.liste(lignes: 5),
-          onReessayer: () => ref
-            ..invalidate(seancesDuSuiviProvider)
-            ..invalidate(presenceDuSuiviProvider),
-          construire: (List<Seance> _) => seance == null
-              ? EtatSysteme(
-                  nature: NatureEtat.introuvable,
-                  titre: t.historique.seance.introuvableTitre,
-                  phrase: t.historique.seance.introuvablePhrase,
-                  libelleAction: t.historique.retour,
-                  onAction: () => GoRouter.of(context).go(Routes.tuteurSuivi),
-                )
-              : _Contenu(
-                  seance: seance,
-                  classe: classe,
-                  nomClasse: nomClasseLu,
-                  maintenant: horloge(),
-                ),
+          onReessayer: () => ref.invalidate(coursDuSuiviProvider(cle)),
+          vide: EtatSysteme(
+            nature: NatureEtat.introuvable,
+            titre: t.historique.seance.introuvableTitre,
+            phrase: t.historique.seance.introuvablePhrase,
+            libelleAction: t.historique.retour,
+            onAction: () => GoRouter.of(context).go(Routes.tuteurSuivi),
+          ),
+          construire: (CoursFini? lu) => _Contenu(
+            cours: lu!,
+            classe: classe,
+            nomClasse: nomClasseLu,
+            maintenant: horloge(),
+          ),
         ),
       ),
     );
   }
-
-  /// La ligne de la seance pour l'eleve demande, sinon la premiere ligne de
-  /// cette seance (un eleve seul), sinon rien.
-  Seance? _trouver(List<Seance> seances, String? eleveId) {
-    Seance? premiere;
-    for (final Seance s in seances) {
-      if (s.id != seanceId) {
-        continue;
-      }
-      if (s.eleveId == eleveId) {
-        return s;
-      }
-      premiere ??= s;
-    }
-    return premiere;
-  }
 }
 
-class _Contenu extends ConsumerWidget {
+class _Contenu extends StatelessWidget {
   const _Contenu({
-    required this.seance,
+    required this.cours,
     required this.classe,
     required this.nomClasse,
     required this.maintenant,
   });
 
-  final Seance seance;
+  final CoursFini cours;
   final GroupSummaryVM? classe;
   final String? nomClasse;
   final DateTime maintenant;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final AsyncValue<List<PresenceParticipant>?> presence = ref.watch(
-      presenceDuSuiviProvider,
-    );
-    final List<PresenceParticipant>? presences = presence.value;
-    final bool presenceIllisible =
-        !presence.isLoading && (presence.hasError || presences == null);
-    final LigneSuivi ligne = VueSuiviFoyer.depuis(
-      seances: <Seance>[seance],
-      presences: presences,
-      maintenant: maintenant,
-    ).lignes.single;
+    final Seance seance = cours.seance;
+    final bool presenceIllisible = !cours.presenceLue;
+    final LigneSuivi ligne = LigneSuivi.depuis(cours, maintenant: maintenant);
     final StatutHistorique statut = statutDe(ligne);
     final PresenceParticipant? mienne = ligne.montrePresence
-        ? _ligneEleve(presences, seance)
+        ? cours.presence
         : null;
     final DateTime? arrivee = mienne?.entreLe;
     final DateTime? sortie = mienne?.sortieLe;
@@ -355,18 +322,5 @@ class _Contenu extends ConsumerWidget {
         ],
       ],
     );
-  }
-
-  static PresenceParticipant? _ligneEleve(
-    List<PresenceParticipant>? lignes,
-    Seance seance,
-  ) {
-    for (final PresenceParticipant p
-        in lignes ?? const <PresenceParticipant>[]) {
-      if (p.seanceId == seance.id && p.profilId == seance.eleveId) {
-        return p;
-      }
-    }
-    return null;
   }
 }

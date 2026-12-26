@@ -47,6 +47,7 @@ import '../support/demo/accessibilite_demo.dart';
 import '../support/demo/demo_accessibilite_page.dart';
 import '../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
 import '../support/harnais.dart';
+import '../support/mois_de_cours.dart';
 
 /// Un port qui echoue d'abord, puis rend la Classe : « Reessayer » relance.
 class _PortEchecPuisContenu implements PortAccueilAccessibilite {
@@ -72,7 +73,7 @@ Seance _seanceLue() {
     debut: debut,
     fin: debut.add(const Duration(minutes: 45)),
     statut: StatutSeance.terminee,
-    eleveId: 'eleve-1',
+    eleveId: 'p-student',
     elevePrenom: 'Mariam',
     eleveIdentifiant: 'STUD-000001',
     enseignantId: 'ens-1',
@@ -503,7 +504,8 @@ void main() {
       // En ligne : l'eleve a deja ouvert Ma classe, la seance est lue.
       routeur.go(Routes.eleveSuivi);
       await stabiliser(tester);
-      expect(find.byKey(const ValueKey<String>('s-lue')), findsOneWidget);
+      await ouvrirCours(tester, _seanceLue());
+      expect(coursOuvert('s-lue'), findsOneWidget);
       final int lecturesEnLigne = suivi.lectures;
       expect(lecturesEnLigne, greaterThan(0));
       routeur.go(Routes.eleve);
@@ -523,9 +525,9 @@ void main() {
 
       expect(lieu(routeur), Routes.eleveSuivi);
       expect(find.byType(OfflineBanner), findsOneWidget);
-      // Au moins une ligne de seance, celle deja lue.
-      expect(find.byKey(const ValueKey<String>('s-lue')), findsOneWidget);
-      expect(find.text(t.eleve.suivi.vide), findsNothing);
+      // Le cours deja lu.
+      await ouvrirCours(tester, _seanceLue());
+      expect(coursOuvert('s-lue'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -549,7 +551,7 @@ void main() {
 
       expect(lieu(routeur), Routes.eleveSuivi);
       expect(find.byType(OfflineBanner), findsOneWidget);
-      expect(find.text(t.eleve.suivi.erreur), findsOneWidget);
+      expect(find.text(t.historique.mois.echec), findsOneWidget);
       final Finder reessayer = find.descendant(
         of: find.byType(SuiviElevePage),
         matching: find.text(t.commun.reessayer),

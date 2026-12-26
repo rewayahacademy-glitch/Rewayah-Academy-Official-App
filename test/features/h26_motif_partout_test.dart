@@ -16,7 +16,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
-import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -38,12 +37,13 @@ import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/seances_annulees_classe.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
-import 'package:rewayah_academy/features/suivi_foyer/composants_historique.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/carte_session.dart';
 
 import '../capture/outil_capture.dart'
     show chargerPolicesDuDepot, fixerVueCapture, hoteCapture;
+import '../router/support_routeur.dart' show sessionActive;
 import '../support/harnais.dart';
+import '../support/mois_de_cours.dart';
 import '../teaching_core/a/faux/faux_groupes.dart' show PortHorlogeMuet;
 import '../teaching_core/e/faux/faux_classe.dart';
 import 'historique/support_historique.dart';
@@ -360,68 +360,59 @@ void main() {
     });
   });
 
-  group('Historique de la famille : la liste dit pourquoi', () {
-    List<Seance> avecMotif(MotifAnnulation motif) => <Seance>[
-      for (final Seance s in seancesFoyerA)
-        if (s.id == 's-annulee')
-          Seance(
-            id: s.id,
-            debut: s.debut,
-            fin: s.fin,
-            statut: s.statut,
-            eleveId: s.eleveId,
-            elevePrenom: s.elevePrenom,
-            eleveIdentifiant: s.eleveIdentifiant,
-            enseignantId: s.enseignantId,
-            enseignantPrenom: s.enseignantPrenom,
-            enseignantIdentifiant: s.enseignantIdentifiant,
-            motifAnnulation: motif,
-          )
-        else
-          s,
-    ];
+  /// La raison, sous l'etat du cours ouvert.
+  Finder raisonDe(String id) => find.descendant(
+    of: coursOuvert(id),
+    matching: find.byType(LigneRaisonSeance),
+  );
 
-    Finder ligne(String id) =>
-        find.byKey(ValueKey<String>('seance-$id-foyer-a-eleve-1'));
+  group('Historique de la famille : le jour touche dit pourquoi', () {
+    Seance annulee(MotifAnnulation? motif) {
+      final Seance s = seanceFictive(id: 's-annulee', ilYAJours: 9);
+      return Seance(
+        id: s.id,
+        debut: s.debut,
+        fin: s.fin,
+        statut: StatutSeance.annulee,
+        eleveId: s.eleveId,
+        elevePrenom: s.elevePrenom,
+        eleveIdentifiant: s.eleveIdentifiant,
+        enseignantId: s.enseignantId,
+        enseignantPrenom: s.enseignantPrenom,
+        enseignantIdentifiant: s.enseignantIdentifiant,
+        motifAnnulation: motif,
+      );
+    }
+
+    Future<void> ouvrir(
+      WidgetTester tester,
+      MotifAnnulation? motif, {
+      Size taille = const Size(390, 2000),
+    }) async {
+      final Seance seance = annulee(motif);
+      await monterHistorique(
+        tester,
+        taille: taille,
+        seances: <Seance>[seance, seancesFoyerA.first],
+      );
+      await toucherDestination(tester, t.nav.tuteur.suivi);
+      await ouvrirCours(tester, seance);
+    }
 
     for (final Size taille in const <Size>[Size(390, 2000), Size(1440, 1400)]) {
       testWidgets('a ${taille.width.toInt()} : sous « Annulée », la phrase de '
           'la famille, et le lecteur d ecran l entend', (
         WidgetTester tester,
       ) async {
-        await monterHistorique(
+        await ouvrir(
           tester,
+          const MotifAnnulation(code: CodeMotifAnnulation.accesSuspendu),
           taille: taille,
-          seances: avecMotif(
-            const MotifAnnulation(code: CodeMotifAnnulation.accesSuspendu),
-          ),
         );
-        await toucherDestination(tester, t.nav.tuteur.suivi);
-        await tester.ensureVisible(ligne('s-annulee'));
-        await tester.pumpAndSettle();
-
-        final Finder raison = find.descendant(
-          of: ligne('s-annulee'),
-          matching: find.byKey(LigneHistorique.raisonKey),
-        );
-        expect(raison, findsOneWidget);
-        expect(
-          find.descendant(
-            of: raison,
-            matching: find.text(t.etat.motifs.accesSuspenduFamille),
-          ),
-          findsOneWidget,
-        );
+        expect(raisonDe('s-annulee'), findsOneWidget);
+        expect(dansLeJour(t.etat.motifs.accesSuspenduFamille), findsOneWidget);
         // La famille ne lit jamais la phrase de l'enseignant.
         expect(find.text(t.etat.motifs.accesSuspenduEnseignant), findsNothing);
-        // Une seance tenue n'a pas de raison.
-        expect(
-          find.descendant(
-            of: ligne('s-presente'),
-            matching: find.byKey(LigneHistorique.raisonKey),
-          ),
-          findsNothing,
-        );
         final SemanticsHandle poignee = tester.ensureSemantics();
         expect(
           find.bySemanticsLabel(
@@ -431,57 +422,27 @@ void main() {
         );
         poignee.dispose();
         expect(tester.takeException(), isNull);
+        // Une seance tenue n'a pas de raison.
+        await ouvrirCours(tester, seancesFoyerA.first);
+        expect(coursOuvert('s-presente'), findsOneWidget);
+        expect(raisonDe('s-presente'), findsNothing);
       });
     }
-
-    testWidgets('un texte long de la direction se coupe a quatre lignes ; '
-        'le detail le dit en entier', (WidgetTester tester) async {
-      await monterHistorique(
-        tester,
-        seances: avecMotif(const MotifAnnulation(texte: _long)),
-      );
-      await toucherDestination(tester, t.nav.tuteur.suivi);
-      await tester.ensureVisible(ligne('s-annulee'));
-      await tester.pumpAndSettle();
-      final Text texte = tester.widget<Text>(
-        find.descendant(
-          of: find.byKey(LigneHistorique.raisonKey),
-          matching: find.byType(Text),
-        ),
-      );
-      expect(texte.data, isolerSens(_long));
-      expect(texte.maxLines, LigneHistorique.lignesRaison);
-      expect(texte.overflow, TextOverflow.ellipsis);
-    });
 
     testWidgets('sans motif : rien de plus que « Annulée », comme le detail', (
       WidgetTester tester,
     ) async {
-      await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.suivi);
-      expect(find.byKey(LigneHistorique.raisonKey), findsNothing);
+      await ouvrir(tester, null);
+      expect(coursOuvert('s-annulee'), findsOneWidget);
+      expect(raisonDe('s-annulee'), findsNothing);
     });
   });
 
-  group('« Ma classe » de l eleve : la colonne d etat dit pourquoi', () {
+  group('« Ma classe » de l eleve : le jour touche dit pourquoi', () {
     final DateTime maintenant = DateTime(2026, 9, 13, 10, 30);
-    Seance annulee(MotifAnnulation? motif) => Seance(
-      id: 's1',
-      debut: maintenant.subtract(const Duration(days: 2)),
-      fin: maintenant.subtract(const Duration(days: 2, minutes: -60)),
-      statut: StatutSeance.annulee,
-      eleveId: 'eleve-1',
-      elevePrenom: 'Sofia',
-      eleveIdentifiant: 'STUD-000001',
-      enseignantId: 'ens-1',
-      enseignantPrenom: 'Rachid',
-      enseignantIdentifiant: 'TEACH-000001',
-      motifAnnulation: motif,
-    );
-
     Future<void> monter(
       WidgetTester tester,
-      Seance seance, {
+      MotifAnnulation? motif, {
       Size taille = const Size(1440, 1600),
       InterfaceMode mode = InterfaceMode.standard,
     }) async {
@@ -495,11 +456,29 @@ void main() {
           surcharges: <Override>[
             serviceSuiviProvider.overrideWithValue(
               FauxServiceSuivi(
-                seancesRendues: <Seance>[seance],
-                presencesRendues: const <PresenceParticipant>[],
+                seancesRendues: <Seance>[
+                  Seance(
+                    id: 's1',
+                    debut: maintenant.subtract(const Duration(days: 2)),
+                    fin: maintenant.subtract(
+                      const Duration(days: 2, minutes: -60),
+                    ),
+                    statut: StatutSeance.annulee,
+                    eleveId: 'p-student',
+                    elevePrenom: 'Sofia',
+                    eleveIdentifiant: 'STUD-000001',
+                    enseignantId: 'ens-1',
+                    enseignantPrenom: 'Rachid',
+                    enseignantIdentifiant: 'TEACH-000001',
+                    motifAnnulation: motif,
+                  ),
+                ],
+                maintenant: () => maintenant,
               ),
             ),
-            sansPersonneConnectee(),
+            sourceSessionProvider.overrideWithValue(
+              FausseSourceSession(sessionActive(AppRole.student)),
+            ),
           ],
         ),
       );
@@ -511,22 +490,35 @@ void main() {
           'la phrase vouvoyee', (WidgetTester tester) async {
         await monter(
           tester,
-          annulee(const MotifAnnulation(code: CodeMotifAnnulation.aucunEleve)),
+          const MotifAnnulation(code: CodeMotifAnnulation.aucunEleve),
           taille: taille,
         );
-        final Finder raison = find.byKey(cleRaisonSuiviEleve);
-        expect(raison, findsOneWidget);
+        expect(dansLeJour(t.etat.motifs.aucunEleve), findsOneWidget);
         expect(
-          find.descendant(
-            of: raison,
-            matching: find.text(t.etat.motifs.aucunEleve, findRichText: true),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          tester.getTopLeft(raison).dy,
+          tester.getTopLeft(raisonDe('s1')).dy,
           greaterThan(tester.getTopLeft(find.byType(PastilleEtatSeance)).dy),
         );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('a ${taille.width.toInt()} : un texte long de la direction '
+          'se replie, puis « Lire la suite » (regle 7)', (
+        WidgetTester tester,
+      ) async {
+        await monter(
+          tester,
+          const MotifAnnulation(texte: _long),
+          taille: taille,
+        );
+        final Text replie = tester.widget<Text>(
+          find
+              .descendant(of: raisonDe('s1'), matching: find.byType(Text))
+              .first,
+        );
+        expect(replie.maxLines, 3);
+        await tester.tap(find.byKey(TexteToutLire.cleLien));
+        await tester.pumpAndSettle();
+        expect(find.text(t.commun.texteLong.reduire), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -535,57 +527,17 @@ void main() {
         'd argent', (WidgetTester tester) async {
       await monter(
         tester,
-        annulee(const MotifAnnulation(code: CodeMotifAnnulation.accesSuspendu)),
+        const MotifAnnulation(code: CodeMotifAnnulation.accesSuspendu),
         mode: InterfaceMode.enfant,
       );
-      expect(
-        find.text(t.etat.motifs.accesSuspenduEnfant, findRichText: true),
-        findsOneWidget,
-      );
-      expect(
-        find.text(t.etat.motifs.accesSuspenduFamille, findRichText: true),
-        findsNothing,
-      );
+      expect(dansLeJour(t.etat.motifs.accesSuspenduEnfant), findsOneWidget);
+      expect(dansLeJour(t.etat.motifs.accesSuspenduFamille), findsNothing);
     });
 
-    for (final Size taille in const <Size>[Size(390, 2000), Size(1440, 1600)]) {
-      testWidgets('a ${taille.width.toInt()} : un texte long se replie sur '
-          'deux lignes, puis « Lire la suite » (regle 7)', (
-        WidgetTester tester,
-      ) async {
-        await monter(
-          tester,
-          annulee(const MotifAnnulation(texte: _long)),
-          taille: taille,
-        );
-        final Finder raison = find.byKey(cleRaisonSuiviEleve);
-        final Text replie = tester.widget<Text>(
-          find.descendant(of: raison, matching: find.byType(Text)).first,
-        );
-        expect(replie.maxLines, lignesRaisonSuiviEleve);
-        // A 1440, la liste est une table (l'en-tete de colonne se lit) : la
-        // portion repliee y tient dans sa cellule.
-        if (taille.width > 1000) {
-          expect(find.text(t.eleve.suivi.colonneEtat), findsOneWidget);
-        }
-        expect(
-          find.descendant(
-            of: raison,
-            matching: find.byKey(TexteToutLire.cleLien),
-          ),
-          findsOneWidget,
-        );
-        await tester.tap(find.byKey(TexteToutLire.cleLien));
-        await tester.pumpAndSettle();
-        expect(find.text(t.commun.texteLong.reduire), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
-    }
-
     testWidgets('sans motif : la pastille seule', (WidgetTester tester) async {
-      await monter(tester, annulee(null));
+      await monter(tester, null);
       expect(find.byType(PastilleEtatSeance), findsOneWidget);
-      expect(find.byKey(cleRaisonSuiviEleve), findsNothing);
+      expect(raisonDe('s1'), findsNothing);
     });
   });
 

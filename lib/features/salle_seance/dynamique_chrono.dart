@@ -60,6 +60,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/chrono_vivant.dart';
 import '../../core/widgets/ile_liquide.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/permanent_notice.dart' show PointEnregistrement;
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/status_pill.dart';
 import '../salle/fin_seance_salle.dart' show DecompteFinSeance;
@@ -90,8 +91,19 @@ class DynamiqueChrono extends StatefulWidget {
     this.ligne,
     this.enPlace = false,
     this.finEnColonne = false,
+    this.largeurDepliee,
+    this.descenteDepliee = 0,
     super.key,
   });
+
+  /// Dans la bande etroite d'un telephone couche : repliee, la barre n'a que
+  /// ses chiffres ; depliee, elle passe par-dessus le contenu, large de ceci au
+  /// plus. `null` partout ailleurs.
+  final double? largeurDepliee;
+
+  /// Depliee a cote de sa bande, elle descend d'autant : la mention permanente,
+  /// au-dessus de la page, reste lisible.
+  final double descenteDepliee;
 
   final VueSeance vue;
 
@@ -389,7 +401,10 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     // cloche muette) : une alerte, ou le toucher de la barre (marques,
     // pause), passe a son tour, puis la fin revient.
     final AfficheFinSeance afficheFin = PorteeFinSeance.afficheDe(context);
-    final bool finAffichee = afficheFin != AfficheFinSeance.rien;
+    // Dans la bande etroite, la fin a deja ete dite en haut de la page ; le
+    // temps reprend sa case.
+    final bool finAffichee =
+        afficheFin != AfficheFinSeance.rien && widget.largeurDepliee == null;
     final bool finPresse = switch (afficheFin) {
       AfficheFinSeance.avertissement ||
       AfficheFinSeance.compte ||
@@ -509,6 +524,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
                   ? t.salle.ile.replierEtat
                   : t.salle.ile.deplierEtat,
               signes: <Widget>[?micro],
+              bref: widget.largeurDepliee != null,
             )
           // Sans chrono (Interface guidee, bornes inconnues) : les marques en
           // clair, une ile vide ne dirait rien.
@@ -546,6 +562,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             ),
     );
 
+    // La bande etroite d'un telephone couche, au repos.
+    final bool serree = widget.largeurDepliee != null && !deplie && !fin;
+
     Widget capsule(
       Widget enfant, {
       Key? cle,
@@ -567,8 +586,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
           : fond.decoration(borderRadius: AppRadius.arrondiLg),
       alignement: AlignmentDirectional.topStart,
       padding: EdgeInsetsDirectional.only(
-        start: AppSpacing.md,
-        end: AppSpacing.md,
+        start: serree ? AppSpacing.xs : AppSpacing.md,
+        end: serree ? AppSpacing.xs : AppSpacing.md,
         top: avecChrono ? 0 : AppSpacing.md,
         // Dans la colonne de l'ordinateur, une alerte de passage seule (sans
         // depli au toucher) n'ajoute pas la marge du bas : la colonne n'en a
@@ -914,6 +933,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     if (parDessus &&
         alerte != null &&
         !deplieAuToucher &&
+        widget.largeurDepliee == null &&
         MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu) {
       final RenderObject? rendu = context.findRenderObject();
       if (rendu is RenderBox && rendu.hasSize && rendu.attached) {
@@ -969,11 +989,26 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               child: CompositedTransformFollower(
                 link: _lien,
                 showWhenUnlinked: false,
-                targetAnchor: ancre,
+                // La bande etroite d'un telephone couche : a cote d'elle, au
+                // bord de la page ; le micro, dessous, reste libre.
+                targetAnchor: widget.largeurDepliee == null
+                    ? ancre
+                    : AlignmentDirectional.topEnd.resolve(
+                        Directionality.of(context),
+                      ),
+                offset: widget.largeurDepliee == null
+                    ? Offset.zero
+                    : Offset(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? -AppSpacing.md
+                            : AppSpacing.md,
+                        widget.descenteDepliee,
+                      ),
                 followerAnchor: ancre,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: math.max(largeur, pleine ?? 0),
+                    maxWidth:
+                        widget.largeurDepliee ?? math.max(largeur, pleine ?? 0),
                   ),
                   child: Material(
                     type: MaterialType.transparency,
@@ -1053,9 +1088,16 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
 /// de la Dynamique chrono, jamais repliees, jamais sur la page. La mention
 /// n'est jamais rendue au controleur (la vue n'en a pas).
 class LigneEtatSalle extends StatelessWidget {
-  const LigneEtatSalle({required this.vue, super.key});
+  const LigneEtatSalle({required this.vue, this.largeurReservee, super.key});
 
   final VueSeance vue;
+
+  /// La ligne tient dans une place reservee de cette largeur : deux mots a
+  /// l'ecran (« Reseau faible »), la phrase entiere au lecteur d'ecran, sans
+  /// jamais reduire le texte. Quand la mention ne tient pas a cote, les deux mots
+  /// la remplacent le temps de le dire ; une visite en cours, elle, reste
+  /// ecrite, et le reseau n'a que son point.
+  final double? largeurReservee;
 
   /// La cle de la ligne (tests de geometrie).
   static const Key cle = ValueKey<String>('ligne-etat-salle');
@@ -1074,10 +1116,86 @@ class LigneEtatSalle extends StatelessWidget {
     return enSalle ? t.presence.presente : vue.texteConnexion;
   }
 
+  /// Le mot d'etat en deux mots : l'image coupee tant qu'elle l'est.
+  static String motCourtDe(VueSeance vue) => !vue.connexion.etablie
+      ? t.salle.seance.reconnexion
+      : vue.videoSuspendue
+      ? t.salle.reseau.imageCoupee
+      : t.salle.reseau.faible;
+
+  static Size _mesurer(
+    BuildContext context,
+    String texte,
+    TextStyle? style, [
+    double largeur = double.infinity,
+  ]) {
+    final TextPainter p = TextPainter(
+      text: TextSpan(
+        text: texte,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: math.max(0, largeur));
+    final Size taille = p.size;
+    p.dispose();
+    return taille;
+  }
+
+  /// Le point d'une mention et son ecart ; celui d'une pilule reduite.
+  static const double _point = PointEnregistrement.diametre + AppSpacing.sm;
+  static const double _pointSeul =
+      StatusPill.diametrePastille + 2 * AppSpacing.sm + AppSpacing.md;
+
+  /// La hauteur reservee dans [largeur], au texte choisi : la pilule, ou ce que
+  /// la ligne ecrit (la mention, la notice d'une visite avec le point du
+  /// reseau). Elle ne depend pas du reseau : rien ne bouge quand il tombe.
+  static double hauteurReservee(
+    BuildContext context,
+    VueSeance vue,
+    double largeur,
+  ) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final String? notice = vue.texteNotice;
+    return <double>[
+      _mesurer(context, t.salle.reseau.faible, textes.labelMedium).height +
+          2 * AppSpacing.xs,
+      _mesurer(
+        context,
+        notice ?? t.salle.bandeauPermanent,
+        textes.bodySmall,
+        largeur - _point - (notice == null ? 0 : _pointSeul),
+      ).height,
+    ].reduce(math.max).ceilToDouble();
+  }
+
+  /// Les deux mots et la mention tiennent-ils cote a cote dans [largeur] ?
+  static bool _tiennent(BuildContext context, VueSeance vue, double largeur) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final double mot =
+        _mesurer(context, motCourtDe(vue), textes.labelMedium).width +
+        StatusPill.diametrePastille +
+        AppSpacing.sm +
+        2 * AppSpacing.md;
+    final double mention =
+        _mesurer(
+          context,
+          vue.texteNotice ?? t.salle.bandeauPermanent,
+          textes.bodySmall,
+        ).width +
+        _point;
+    return mot.ceil() + AppSpacing.md + mention.ceil() <= largeur;
+  }
+
   /// La ligne a-t-elle quelque chose a dire ? Sinon elle n'est pas posee.
   static bool aDire(VueSeance vue) =>
-      !(vue.connexion.etablie && !vue.reseauADire) ||
-      (vue.texteMention != null && vue.pause?.statut != StatutPause.enCours);
+      !(vue.connexion.etablie && !vue.reseauADire) || _mentionADire(vue);
+
+  /// Pendant la pause, la mention n'a rien a dire ; une visite en cours, elle,
+  /// n'est jamais cachee.
+  static bool _mentionADire(VueSeance vue) =>
+      vue.texteMention != null &&
+      (vue.pause?.statut != StatutPause.enCours || vue.texteNotice != null);
 
   @override
   Widget build(BuildContext context) {
@@ -1085,33 +1203,57 @@ class LigneEtatSalle extends StatelessWidget {
     // Quand le lien tient et que rien n'est a dire, ni point vert ni « En ligne
     // » ; la ligne ne parle que d'une situation (reconnexion, image coupee).
     final bool nominal = vue.connexion.etablie && !vue.reseauADire;
+    final bool mention = _mentionADire(vue);
+    final double? largeur = largeurReservee;
+    final bool courte = largeur != null;
+    final bool serre =
+        courte && !nominal && mention && !_tiennent(context, vue, largeur);
+    final bool visite = vue.texteNotice != null;
+    final String court = courte ? motCourtDe(vue) : mot;
+    final Widget pilule = Semantics(
+      container: true,
+      liveRegion: true,
+      // Le mot d'etat est LA pastille du produit (`StatusPill`), la meme que
+      // partout ailleurs ; plus de point et de texte poses a la main.
+      // La mention que les deux mots remplacent se lit toujours.
+      label: !courte
+          ? null
+          : serre && !visite
+          ? '$mot ${vue.texteMention}'
+          : mot,
+      excludeSemantics: courte,
+      child: FonduLiquide(
+        cle: court,
+        child: StatusPill(
+          key: cleMot,
+          libelle: court,
+          // Seule une situation a dire (reconnexion, reseau faible, image
+          // coupee) s'affiche : toujours a surveiller.
+          ton: TonEtat.avertissement,
+          pointSeul: serre && visite,
+        ),
+      ),
+    );
+    if (serre) {
+      return Row(
+        key: cle,
+        children: <Widget>[
+          if (visite) pilule else Flexible(child: pilule),
+          if (visite) ...<Widget>[
+            Ecart.hMd,
+            Flexible(child: MentionSeance(vue: vue, lienSousLaLigne: false)),
+          ],
+        ],
+      );
+    }
     return Wrap(
       key: cle,
       spacing: AppSpacing.md,
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        if (!nominal)
-          Semantics(
-            container: true,
-            liveRegion: true,
-            // Le mot d'etat est LA pastille du produit (`StatusPill`), la meme
-            // que partout ailleurs ; plus de point et de texte poses a la main.
-            child: FonduLiquide(
-              cle: mot,
-              child: StatusPill(
-                key: cleMot,
-                libelle: mot,
-                // Seule une situation a dire (reconnexion, reseau faible,
-                // image coupee) s'affiche : toujours a surveiller.
-                ton: TonEtat.avertissement,
-              ),
-            ),
-          ),
-        // Pendant la pause, la mention n'a rien a dire.
-        if (vue.texteMention != null &&
-            vue.pause?.statut != StatutPause.enCours)
-          MentionSeance(vue: vue, lienSousLaLigne: false),
+        if (!nominal) pilule,
+        if (mention) MentionSeance(vue: vue, lienSousLaLigne: false),
       ],
     );
   }
@@ -1132,13 +1274,27 @@ class ZoneChrono extends StatelessWidget {
     this.finEnColonne = false,
     this.avecChrono = true,
     this.avecLigneEtat = true,
+    this.ligneReservee = false,
     this.cleBarre = const ValueKey<String>('ligne-etat-telephone'),
+    this.largeurDepliee,
+    this.descenteDepliee = 0,
     super.key,
   });
+
+  /// Voir [DynamiqueChrono.largeurDepliee].
+  final double? largeurDepliee;
+
+  /// Depliee a cote de sa bande, elle descend d'autant : la mention permanente,
+  /// au-dessus de la page, reste lisible.
+  final double descenteDepliee;
 
   /// Faux : le mot d'etat et la mention sont poses ailleurs, dans une autre
   /// rangee reservee (colonne de l'ordinateur trop serree).
   final bool avecLigneEtat;
+
+  /// La ligne d'etat garde sa place, meme quand elle n'a rien a dire : une
+  /// coupure du reseau ne pousse pas ce qui est dessous.
+  final bool ligneReservee;
 
   final VueSeance vue;
 
@@ -1189,7 +1345,18 @@ class ZoneChrono extends StatelessWidget {
           microOuvert: microOuvert,
           enPlace: enPlace,
           finEnColonne: finEnColonne,
-          ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
+          largeurDepliee: largeurDepliee,
+          descenteDepliee: descenteDepliee,
+          ligne: avecLigneEtat && ligneReservee
+              ? SizedBox(
+                  width: l,
+                  height: LigneEtatSalle.hauteurReservee(context, vue, l),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LigneEtatSalle(vue: vue, largeurReservee: l),
+                  ),
+                )
+              : avecLigneEtat && LigneEtatSalle.aDire(vue)
               ? LigneEtatSalle(vue: vue)
               : null,
         ),

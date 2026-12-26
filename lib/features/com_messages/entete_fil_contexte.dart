@@ -16,6 +16,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/badge_non_lu.dart';
 import '../../core/widgets/espace_travail_adaptatif.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/raccourci_tactile.dart';
 import 'avatar_participant.dart';
 import 'port_messages_metier.dart';
@@ -120,6 +121,9 @@ AppIcon iconeTypeObjet(TypeObjetLie type) => switch (type) {
 /// nomme sans sa fonction, sur deux lignes au plus, pour se lire a 320 en
 /// texte x2. Le lecteur d'ecran entend la phrase entiere, fonction et badge
 /// compris ; le panneau (i) dit le contexte en entier.
+///
+/// Tant que le reseau est coupe, « Vous etes hors ligne » se lit a la place de la
+/// ligne des objets ([MentionHorsLigne]) ; l'en-tete garde sa taille.
 class EnteteFilContexte extends StatelessWidget {
   /// Cree l'en-tete.
   const EnteteFilContexte({
@@ -204,7 +208,9 @@ class EnteteFilContexte extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SelonLaCoupure(builder: _entete);
+
+  Widget _entete(BuildContext context, bool horsLigne) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final String ligneObjets = libelleObjets(objets);
@@ -229,13 +235,17 @@ class EnteteFilContexte extends StatelessWidget {
       key: cle,
       container: true,
       header: true,
-      // Le badge est lu avec l'en-tete : un seul bloc pour le lecteur d'ecran.
-      label: phraseAttention == null
-          ? phrase
-          : t.com.messages.entete.avecAttention(
-              entete: phrase,
-              attention: phraseAttention,
-            ),
+      // Le badge et la coupure sont lus avec l'en-tete : un seul bloc pour le
+      // lecteur d'ecran.
+      label:
+          <String>[
+            ?phraseAttention,
+            if (horsLigne) t.commun.etats.horsLigne.titre,
+          ].fold<String>(
+            phrase,
+            (String entete, String attention) => t.com.messages.entete
+                .avecAttention(entete: entete, attention: attention),
+          ),
       child: ExcludeSemantics(
         child: compacte
             ? _ligneCompacte(
@@ -248,6 +258,7 @@ class EnteteFilContexte extends StatelessWidget {
                     ? interlocuteurs.single.nomAffiche
                     : noms,
                 ligneObjets,
+                horsLigne: horsLigne,
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,6 +274,9 @@ class EnteteFilContexte extends StatelessWidget {
                       // puis « Nour ».
                       nom: noms.replaceAll('-', '\u2011'),
                       role: ligneObjets,
+                      lignePassagere: horsLigne
+                          ? const MentionHorsLigne()
+                          : null,
                       avatar: AvatarParticipant(
                         participant: interlocuteurs.isEmpty
                             ? null
@@ -303,12 +317,16 @@ class EnteteFilContexte extends StatelessWidget {
   /// de deux blocs de deux lignes chacun : la ligne garde tout son texte,
   /// sans ellipse, et reste sous le sixieme de l'ecran. Le trait d'union
   /// insecable (U+2011, comme l'en-tete complet) garde « An-Nour » entier.
+  ///
+  /// [horsLigne] : la mention prend la place des objets, ou suit les noms qui sont
+  /// seuls ; la ligne garde sa taille.
   Widget _ligneCompacte(
     AppPalette palette,
     TextTheme textes,
     String noms,
-    String ligneObjets,
-  ) {
+    String ligneObjets, {
+    required bool horsLigne,
+  }) {
     final TextStyle styleNoms = palette.inkStrong.applyTo(
       textes.titleSmall ?? const TextStyle(),
     );
@@ -316,29 +334,42 @@ class EnteteFilContexte extends StatelessWidget {
       textes.bodySmall ?? const TextStyle(),
     );
     final bool avecObjets = interlocuteurs.isNotEmpty && ligneObjets.isNotEmpty;
-    final Widget blocs = Column(
+    final Widget lesNoms = Text(
+      noms,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: styleNoms,
+    );
+    Widget sousLesNoms(Widget dessous) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(
-          noms,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: styleNoms,
-        ),
-        if (avecObjets)
-          // Point 5 : les objets passent a la ligne, deux lignes au plus («
-          // Classe An-Nour · A... » a 320 en texte x2) ; la phrase entiere
-          // reste lue par l'en-tete.
-          Text(
-            ligneObjets,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: styleObjets,
-          ),
-      ],
+      children: <Widget>[lesNoms, dessous],
     );
-    if (!avecObjets) return blocs;
+    const Widget mention = MentionHorsLigne();
+    if (!avecObjets) {
+      return !horsLigne
+          ? lesNoms
+          : SansGrandir(
+              repos: lesNoms,
+              signal: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Flexible(child: lesNoms),
+                  Ecart.hSm,
+                  mention,
+                ],
+              ),
+            );
+    }
+    // Point 5 : les objets passent a la ligne, deux lignes au plus (« Classe
+    // An-Nour · A... » a 320 en texte x2) ; la phrase entiere reste lue par
+    // l'en-tete.
+    final Widget lesObjets = Text(
+      ligneObjets,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: styleObjets,
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         final TextPainter mesure = TextPainter(
@@ -349,7 +380,13 @@ class EnteteFilContexte extends StatelessWidget {
         )..layout(maxWidth: contraintes.maxWidth);
         final bool tient = !mesure.didExceedMaxLines;
         mesure.dispose();
-        if (tient) return blocs;
+        if (tient) {
+          return sousLesNoms(
+            horsLigne
+                ? SansGrandir(repos: lesObjets, signal: mention)
+                : lesObjets,
+          );
+        }
         // Le separateur vient de la traduction (« {premier} · {second} ») :
         // les noms en gras, la suite (separateur et objets) en sourdine.
         final String phrase = t.com.messages.entete
@@ -357,7 +394,7 @@ class EnteteFilContexte extends StatelessWidget {
             .replaceAll('-', '\u2011');
         final String nomsAffiches = noms.replaceAll('-', '\u2011');
         final bool nomsEnTete = phrase.startsWith(nomsAffiches);
-        return Text.rich(
+        final Widget paragraphe = Text.rich(
           key: cleLigneCompacteFluide,
           TextSpan(
             children: <InlineSpan>[
@@ -373,6 +410,9 @@ class EnteteFilContexte extends StatelessWidget {
           maxLines: 4,
           overflow: TextOverflow.ellipsis,
         );
+        return horsLigne
+            ? SansGrandir(repos: paragraphe, signal: sousLesNoms(mention))
+            : paragraphe;
       },
     );
   }

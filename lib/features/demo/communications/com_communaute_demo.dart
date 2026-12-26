@@ -80,7 +80,7 @@ enum SituationDemoCommunaute {
   /// Le port neutre de production : « Pas encore disponible ».
   indisponible,
 
-  /// L'appareil est hors ligne : le bandeau, le contenu deja lu, les envois
+  /// L'appareil est hors ligne : la mention, le contenu deja lu, les envois
   /// non confirmes.
   horsLigne,
 

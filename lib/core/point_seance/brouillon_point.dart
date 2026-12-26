@@ -1,13 +1,17 @@
 // Ce que l'enseignant a deja touche dans le point de fin de seance, tant que le
-// serveur ne l'a pas recu. Garde dans la memoire de l'application, comme les
-// brouillons de messages : la note parle d'un enfant, elle ne s'ecrit pas en
-// clair dans le stockage de l'appareil.
+// serveur ne l'a pas recu. Garde tout de suite sur l'appareil
+// (`coffre_cahiers.dart`) : application fermee au milieu, il retrouve ses
+// gestes.
+
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
+import '../theme/app_delais.dart';
+import 'coffre_cahiers.dart';
 import 'port_point_seance.dart';
 
 /// Le brouillon du point d'une seance : seulement ce que la personne a touche.
@@ -33,6 +37,33 @@ class BrouillonPoint {
 
   /// La page d'arret, telle qu'elle est dans le champ ; nulle : pas touchee.
   final String? page;
+
+  /// Relit un brouillon du coffre, ou `null`.
+  static BrouillonPoint? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? reponses = json['reponses'];
+    return BrouillonPoint(
+      correction: json['correction'] == true,
+      reponses: <String, ReponsePoint>{
+        if (reponses is Map)
+          for (final MapEntry<Object?, Object?> e in reponses.entries)
+            '${e.key}': ?ReponsePoint.depuis(e.value),
+      },
+      note: json['note'] as String?,
+      page: json['page'] as String?,
+    );
+  }
+
+  /// Le brouillon, pour le coffre.
+  Map<String, Object?> versJson() => <String, Object?>{
+    'correction': correction,
+    'reponses': <String, String>{
+      for (final MapEntry<String, ReponsePoint> e in reponses.entries)
+        e.key: e.value.code,
+    },
+    'note': ?note,
+    'page': ?page,
+  };
 
   /// Rien n'a ete touche.
   bool get vide => reponses.isEmpty && note == null && page == null;
@@ -67,24 +98,120 @@ Map<String, ReponsePoint> fusionnerReponses(
 class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
   @override
   Map<String, BrouillonPoint> build() {
-    ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+    final String? profil = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
+    );
+    _touches.clear();
+    final RayonGarde? rayon = _rayon = profil == null
+        ? null
+        : RayonGarde(
+            ref.watch(coffreCahiersProvider),
+            profil,
+            RayonCahier.brouillons,
+            surEcriture: ref.read(pasGardesProvider.notifier).noter,
+          );
+    // Un coffre muet n'empeche pas la page de s'ouvrir ; s'il repond plus tard,
+    // ce qu'il garde des seances pas encore touchees revient.
+    pret = rayon == null
+        ? Future<void>.value()
+        : _reprendre(rayon).timeout(AppDelais.coffreAppareil, onTimeout: () {});
     return const <String, BrouillonPoint>{};
   }
 
-  /// Garde [brouillon] pour [seanceId] ; un brouillon vide s'efface.
-  void garder(String seanceId, BrouillonPoint brouillon) {
-    if (brouillon.vide) {
-      effacer(seanceId);
-      return;
-    }
-    state = <String, BrouillonPoint>{...state, seanceId: brouillon};
+  RayonGarde? _rayon;
+
+  /// Les seances touchees : ce que la personne vient de faire l'emporte sur ce
+  /// que le coffre rend ensuite.
+  final Set<String> _touches = <String>{};
+
+  /// Les gestes gardes sur l'appareil sont relus, ou le coffre se tait.
+  late Future<void> pret;
+
+  Future<void> _reprendre(RayonGarde rayon) async {
+    final Map<String, Object?> lu = await rayon.lire();
+    if (!ref.mounted || !identical(rayon, _rayon) || lu.isEmpty) return;
+    state = <String, BrouillonPoint>{
+      for (final MapEntry<String, Object?> e in lu.entries)
+        if (!_touches.contains(e.key))
+          e.key: ?BrouillonPoint.depuisJson(e.value),
+      ...state,
+    };
+  }
+
+  /// Garde [brouillon] pour [seanceId] ; un brouillon vide s'efface. Une
+  /// correction le reste : un point recu ne redevient jamais a envoyer. Rend
+  /// vrai quand l'appareil l'a ecrit.
+  Future<bool> garder(String seanceId, BrouillonPoint brouillon) {
+    if (brouillon.vide) return effacer(seanceId);
+    final BrouillonPoint garde =
+        brouillon.correction || !(state[seanceId]?.correction ?? false)
+        ? brouillon
+        : BrouillonPoint(
+            correction: true,
+            reponses: brouillon.reponses,
+            note: brouillon.note,
+            page: brouillon.page,
+          );
+    _touches.add(seanceId);
+    state = <String, BrouillonPoint>{...state, seanceId: garde};
+    return _rayon?.ecrire(seanceId, garde.versJson()) ??
+        Future<bool>.value(false);
   }
 
   /// Oublie le brouillon de [seanceId] (point recu par le serveur).
-  void effacer(String seanceId) {
-    if (!state.containsKey(seanceId)) return;
-    state = <String, BrouillonPoint>{...state}..remove(seanceId);
+  Future<bool> effacer(String seanceId) {
+    _touches.add(seanceId);
+    if (state.containsKey(seanceId)) {
+      state = <String, BrouillonPoint>{...state}..remove(seanceId);
+    }
+    return _rayon?.ecrire(seanceId, null) ?? Future<bool>.value(false);
   }
+
+  /// Le cahier [parti] porte ces gestes : ils n'ont plus a etre gardes ici.
+  /// Ce que la personne a change depuis reste sur sa page ; si le serveur l'a
+  /// [recu], c'est desormais une correction.
+  void reprisPar(String seanceId, BrouillonPoint parti, {required bool recu}) {
+    final BrouillonPoint? b = state[seanceId];
+    if (b == null) return;
+    final bool change =
+        (b.note != null && b.note!.trim() != parti.note) ||
+        (b.page != null && b.page!.trim() != parti.page) ||
+        b.reponses.entries.any(
+          (MapEntry<String, ReponsePoint> e) =>
+              parti.reponses[e.key] != e.value,
+        );
+    if (!change) {
+      unawaited(effacer(seanceId));
+    } else {
+      unawaited(_reprendreAvec(seanceId, parti, correction: recu));
+    }
+  }
+
+  /// [parti] n'a pas pu s'ecrire, le serveur avait deja un cahier : ce qui est
+  /// saisi ici reste, propose en correction. Rend vrai quand c'est garde.
+  Future<bool> proposerEnCorrection(String seanceId, BrouillonPoint parti) =>
+      _reprendreAvec(seanceId, parti, correction: true);
+
+  /// Les gestes de [parti], recouverts par ceux que la personne a repris.
+  Future<bool> _reprendreAvec(
+    String seanceId,
+    BrouillonPoint parti, {
+    required bool correction,
+  }) {
+    final BrouillonPoint? b = state[seanceId];
+    return garder(
+      seanceId,
+      BrouillonPoint(
+        correction: correction || (b?.correction ?? false),
+        reponses: <String, ReponsePoint>{...parti.reponses, ...?b?.reponses},
+        note: b?.note ?? parti.note,
+        page: b?.page ?? parti.page,
+      ),
+    );
+  }
+
+  /// La personne se deconnecte : plus rien ne s'ecrit sur l'appareil.
+  Future<void> fermer() async => _rayon?.fermer();
 }
 
 /// Les brouillons des points de fin de seance.
@@ -93,3 +220,15 @@ brouillonsPointProvider =
     NotifierProvider<BrouillonsPoint, Map<String, BrouillonPoint>>(
       BrouillonsPoint.new,
     );
+
+/// Vrai quand les gestes gardes sur l'appareil sont relus : la page du point
+/// attend cette lecture, pour ne jamais s'ouvrir sans eux.
+final FutureProvider<bool> brouillonsPretsProvider = FutureProvider<bool>((
+  Ref ref,
+) async {
+  ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+  // Le controleur existe avant qu'on lui demande.
+  ref.read(brouillonsPointProvider);
+  await ref.read(brouillonsPointProvider.notifier).pret;
+  return true;
+});

@@ -385,8 +385,8 @@ void main() {
           );
         });
 
-        testWidgets('$nom : le tiroir sans onglets ni ecriture, la phrase dit '
-            'ou ecrire', (WidgetTester tester) async {
+        testWidgets('$nom : le tiroir sans onglets, « Ecrire sur la page » et '
+            '« Tableau » en tete', (WidgetTester tester) async {
           await _monter(tester, theme: theme);
           await _ouvrirTiroir(tester);
           expect(find.byKey(TiroirCommandesTelephone.cle), findsOneWidget);
@@ -396,13 +396,14 @@ void main() {
             find.byKey(const ValueKey<String>('barre-outils-stylet')),
             findsNothing,
           );
-          // Tableau ferme : pas de ligne pour l'ouvrir.
+          // Directeur, 25/12/2026 : le tableau et l'ecriture s'ouvrent aussi
+          // debout.
           expect(
-            find.byKey(const ValueKey<String>('bouton-tableau')),
-            findsNothing,
+            find.byKey(const ValueKey<String>('bouton-tableau')).hitTestable(),
+            findsOneWidget,
           );
           expect(
-            find.text(t.salle.telephone.ecrireAilleurs).hitTestable(),
+            find.byKey(TiroirCommandesTelephone.cleEcrire).hitTestable(),
             findsOneWidget,
           );
           // Ranger le support reste a un geste.
@@ -560,7 +561,7 @@ void main() {
     await _monter(tester, taille: _ipad);
     await _ouvrirTiroir(tester);
     expect(find.byKey(TiroirCommandesTelephone.cleOnglets), findsOneWidget);
-    expect(find.text(t.salle.telephone.ecrireAilleurs), findsNothing);
+    expect(find.byKey(TiroirCommandesTelephone.cleEcrire), findsNothing);
     // La meme barre que le telephone, Pointeur compris.
     expect(_pointeur, findsOneWidget);
     expect(

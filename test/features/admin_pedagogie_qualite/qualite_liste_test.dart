@@ -1,131 +1,283 @@
-// Chaque cas monte le vrai ecran avec des anomalies ouvertes et verifie qu'il
-// rend sa liste sans exception, en LTR et en RTL.
-
-import 'dart:math' as math;
+// La page Qualite : une page a la fois, la plus recente d'abord, et les nombres
+// du serveur (directeur, 25/12/2026 : « parce que tu n'ajoutes pas la
+// pagination […] c'est presque partout »). Le vrai ecran, en LTR et en RTL.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/service_admin.dart'
+    show indicateursProvider;
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/filter_pill.dart';
+import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_qualite/qualite_page.dart';
 
 import '../../support/harnais.dart' show FauxServiceReseau;
+import '../../support/listes_par_pages.dart';
 import '../../support/sens_et_echelle.dart';
 
 AnomalieQualite _anomalie(
-  String id,
-  TypeAnomalieQualite type,
-  StatutControleQualite statut,
-) => AnomalieQualite(
+  String id, {
+  TypeAnomalieQualite type = TypeAnomalieQualite.rapportManquant,
+  StatutControleQualite statut = StatutControleQualite.ouvert,
+  String prenom = 'Amina',
+}) => AnomalieQualite(
   type: type,
   refId: id,
-  studentId: 's-$id',
-  studentPrenom: 'Mariam',
-  studentNom: 'Diallo',
+  studentId: type == TypeAnomalieQualite.rapportManquant ? null : 's-$id',
+  studentPrenom: type == TypeAnomalieQualite.rapportManquant ? null : prenom,
+  studentNom: null,
   teacherId: 't1',
-  teacherPrenom: 'Amina',
-  teacherNom: 'Diallo',
+  teacherPrenom: prenom,
+  teacherNom: null,
   depuis: DateTime(2026, 9, 20),
   controleStatut: statut,
   controleNote: null,
 );
 
-final List<AnomalieQualite> _anomalies = <AnomalieQualite>[
-  for (int i = 0; i < 6; i++)
-    _anomalie(
-      'r$i',
-      TypeAnomalieQualite.rapportManquant,
-      StatutControleQualite.ouvert,
-    ),
-  _anomalie(
-    'b1',
-    TypeAnomalieQualite.blocageSansSuivi,
-    StatutControleQualite.ouvert,
-  ),
+/// 45 seances sans point, un blocage, et une evaluation deja traitee, dans
+/// l'ordre du serveur.
+List<AnomalieQualite> _liste() => <AnomalieQualite>[
+  for (int i = 1; i <= 45; i++) _anomalie('r$i', prenom: 'Personne $i'),
+  _anomalie('b1', type: TypeAnomalieQualite.blocageSansSuivi, prenom: 'Bilal'),
   _anomalie(
     'e1',
-    TypeAnomalieQualite.evaluationEnRetard,
-    StatutControleQualite.traite,
+    type: TypeAnomalieQualite.evaluationEnRetard,
+    statut: StatutControleQualite.traite,
+    prenom: 'Evelyne',
   ),
 ];
 
-Widget _hote(TextDirection sens, double echelle) => ProviderScope(
-  overrides: [
-    serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-    anomaliesQualiteProvider.overrideWith((Ref _) async => _anomalies),
-  ],
-  child: TranslationProvider(
-    child: MaterialApp(
-      theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-      locale: AppLocale.fr.flutterLocale,
-      supportedLocales: AppLocaleUtils.supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: sensEtEchelle(direction: sens, echelle: echelle),
-      home: const QualitePage(),
+Future<FauxServiceQualite> _monter(
+  WidgetTester tester, {
+  FauxServiceQualite? service,
+  Size vue = const Size(1440, 900),
+  double echelle = 1,
+  TextDirection sens = TextDirection.ltr,
+  void Function()? surIndicateurs,
+}) async {
+  tester.view.physicalSize = vue;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final FauxServiceQualite faux = service ?? FauxServiceQualite(_liste());
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+        serviceQualiteProvider.overrideWithValue(faux),
+        if (surIndicateurs != null)
+          indicateursProvider.overrideWith((Ref _) async {
+            surIndicateurs();
+            throw StateError('sans importance ici');
+          }),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          locale: AppLocale.fr.flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: sensEtEchelle(direction: sens, echelle: echelle),
+          home: surIndicateurs == null
+              ? const QualitePage()
+              : Consumer(
+                  builder: (BuildContext _, WidgetRef ref, Widget? page) {
+                    ref.watch(indicateursProvider);
+                    return page!;
+                  },
+                  child: const QualitePage(),
+                ),
+        ),
+      ),
     ),
-  ),
-);
+  );
+  await tester.pumpAndSettle();
+  return faux;
+}
 
-List<ScrollableState> _defileursVerticaux(WidgetTester tester) => tester
-    .stateList<ScrollableState>(find.byType(Scrollable))
-    .where(
-      (ScrollableState s) =>
-          axisDirectionToAxis(s.axisDirection) == Axis.vertical,
-    )
-    .toList();
+/// Les nombres ecrits sur les trois vues.
+Map<String, int?> _comptes(WidgetTester tester) => <String, int?>{
+  for (final FilterPill f in tester.widgetList<FilterPill>(
+    find.byType(FilterPill),
+  ))
+    if (<String>[
+      t.admin.qualite.filtreToutes,
+      t.admin.qualite.filtreOuvertes,
+      t.admin.qualite.filtreTraitees,
+    ].contains(f.libelle))
+      f.libelle: f.compteur,
+};
+
+Future<void> _voir(WidgetTester tester, String vue) async {
+  final Finder puce = find.byWidgetPredicate(
+    (Widget w) => w is FilterPill && w.libelle == vue,
+  );
+  await tester.ensureVisible(puce);
+  await tester.tap(puce);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _toucher(WidgetTester tester, Finder cible) async {
+  await tester.ensureVisible(cible);
+  await tester.pumpAndSettle();
+  await tester.tap(cible);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
+  // A 390, en francais, « Ouvertes » se cachait sous « Plus, 1 ».
+  for (final (double largeur, double echelle) in <(double, double)>[
+    (390, 1),
+    (320, 2),
+  ]) {
+    testWidgets('la vue retenue se voit, a ${largeur.toInt()} px, texte a '
+        '${(echelle * 100).toInt()} %', (WidgetTester tester) async {
+      await _monter(tester, vue: Size(largeur, 844), echelle: echelle);
+      for (final String vue in <String>[
+        t.admin.qualite.filtreOuvertes,
+        t.admin.qualite.filtreTraitees,
+        t.admin.qualite.filtreToutes,
+      ]) {
+        await _voir(tester, vue);
+        final Rect puce = tester.getRect(
+          find.byWidgetPredicate(
+            (Widget w) => w is FilterPill && w.libelle == vue && w.retenue,
+          ),
+        );
+        expect(puce.left, greaterThanOrEqualTo(0), reason: vue);
+        expect(puce.right, lessThanOrEqualTo(largeur), reason: vue);
+      }
+      expect(find.textContaining(t.commun.filtres.plus), findsNothing);
+    });
+  }
+
+  group('une page a la fois', () {
+    testWidgets('« Ouvertes » montre vingt lignes et le nombre du serveur', (
+      WidgetTester tester,
+    ) async {
+      final FauxServiceQualite service = await _monter(tester);
+      expect(service.lues, <(VueQualite, String?)>[
+        (VueQualite.ouvertes, null),
+      ]);
+      expect(trancheMontree(tester), '1-20 sur 46');
+      expect(_comptes(tester), <String, int?>{
+        t.admin.qualite.filtreToutes: 47,
+        t.admin.qualite.filtreOuvertes: 46,
+        t.admin.qualite.filtreTraitees: 1,
+      });
+      // L'ordre du serveur, la premiere ligne en tete.
+      expect(find.text('Personne 1'), findsOneWidget);
+      expect(find.text('Personne 21'), findsNothing);
+      expect(find.text(t.admin.qualite.groupeRapportManquant), findsOneWidget);
+      expect(find.text(t.admin.qualite.groupeBlocageSansSuivi), findsNothing);
+    });
+
+    testWidgets('les fleches menent jusqu a la derniere ligne', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester);
+      await _toucher(tester, pageSuivante);
+      expect(trancheMontree(tester), '21-40 sur 46');
+      expect(find.text('Personne 21'), findsOneWidget);
+      await _toucher(tester, pageSuivante);
+      expect(trancheMontree(tester), '41-46 sur 46');
+      // Deux groupes sur la meme page, chacun sous son titre.
+      expect(find.text('Personne 45'), findsOneWidget);
+      expect(find.text(t.admin.qualite.groupeBlocageSansSuivi), findsOneWidget);
+      expect(find.text('Bilal'), findsOneWidget);
+      expect(pageSuivante, findsNothing);
+      await _toucher(tester, pagePrecedente);
+      expect(trancheMontree(tester), '21-40 sur 46');
+    });
+
+    testWidgets('changer de vue repart de sa premiere page', (
+      WidgetTester tester,
+    ) async {
+      final FauxServiceQualite service = await _monter(tester);
+      await _toucher(tester, pageSuivante);
+      await _voir(tester, t.admin.qualite.filtreToutes);
+      expect(service.lues.last, (VueQualite.toutes, null));
+      expect(trancheMontree(tester), '1-20 sur 47');
+      await _voir(tester, t.admin.qualite.filtreTraitees);
+      expect(find.text('Evelyne'), findsOneWidget);
+      expect(find.text(t.admin.qualite.statutTraite), findsOneWidget);
+      // Rien ne se traite deux fois.
+      expect(find.byType(MenuActions), findsNothing);
+    });
+  });
+
+  testWidgets('« Marquer traité » : la ligne part, les nombres suivent, le '
+      'tableau de bord se relit', (WidgetTester tester) async {
+    int lectures = 0;
+    final FauxServiceQualite service = await _monter(
+      tester,
+      surIndicateurs: () => lectures++,
+    );
+    expect(lectures, 1);
+    await _toucher(tester, find.byType(MenuActions).first);
+    await tester.tap(find.text(t.admin.qualite.actionTraiter));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Vu avec elle');
+    await tester.tap(
+      find.widgetWithText(ActionPrincipale, t.admin.qualite.traiterEnvoyer),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personne 1'), findsNothing);
+    expect(find.text('Personne 21'), findsOneWidget);
+    expect(trancheMontree(tester), '1-20 sur 45');
+    expect(_comptes(tester)[t.admin.qualite.filtreTraitees], 2);
+    expect(service.anomalies.first.controleNote, 'Vu avec elle');
+    expect(lectures, 2);
+  });
+
+  group('les vues vides', () {
+    testWidgets('rien d ouvert : tout va bien ; rien de traite : le dit', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, service: FauxServiceQualite(<AnomalieQualite>[]));
+      expect(find.text(t.admin.qualite.aucune), findsOneWidget);
+      expect(piedDeListe, findsNothing);
+      await _voir(tester, t.admin.qualite.filtreTraitees);
+      expect(find.text(t.admin.qualite.aucuneTraitee), findsOneWidget);
+      expect(find.text(t.admin.qualite.aucune), findsNothing);
+    });
+  });
+
   for (final Size vue in const <Size>[Size(320, 640), Size(1440, 900)]) {
     for (final double echelle in const <double>[1, 2]) {
       for (final TextDirection sens in TextDirection.values) {
-        testWidgets('Qualite avec anomalies ouvertes : ${vue.width.toInt()} '
-            'texte x${echelle.toInt()} ${sens.name}', (
+        testWidgets('${vue.width.toInt()} texte x${echelle.toInt()} '
+            '${sens.name} : une seule barre, chaque ligne se voit', (
           WidgetTester tester,
         ) async {
-          tester.view.physicalSize = vue;
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-
-          await tester.pumpWidget(_hote(sens, echelle));
-          await tester.pumpAndSettle();
-
+          await _monter(tester, vue: vue, echelle: echelle, sens: sens);
           expect(tester.takeException(), isNull);
-          // Le filtre par defaut (« Ouvertes ») montre la liste, pas
-          // l'etat vide : les groupes d'anomalies ouvertes sont la.
+          // La page defile entiere, jamais une liste dans un cadre.
           expect(
-            find.text(t.admin.qualite.groupeRapportManquant),
-            findsOneWidget,
+            tester
+                .stateList<ScrollableState>(find.byType(Scrollable))
+                .where(
+                  (ScrollableState s) =>
+                      axisDirectionToAxis(s.axisDirection) == Axis.vertical &&
+                      s.position.maxScrollExtent > 0,
+                ),
+            hasLength(1),
           );
-          expect(find.text(t.admin.qualite.aucune), findsNothing);
-
-          // La liste se parcourt jusqu'au dernier groupe ouvert : chaque
-          // defileur vertical (la page, puis la liste) avance pas a pas.
-          final Finder titre = find.text(
-            t.admin.qualite.groupeBlocageSansSuivi,
-          );
-          for (int pas = 0; pas < 200 && titre.evaluate().isEmpty; pas++) {
-            for (final ScrollableState s in _defileursVerticaux(tester)) {
-              final ScrollPosition p = s.position;
-              if (p.pixels < p.maxScrollExtent) {
-                p.jumpTo(math.min(p.pixels + 100, p.maxScrollExtent));
-                break;
-              }
-            }
-            await tester.pump();
-          }
-          expect(titre, findsOneWidget);
-          expect(tester.takeException(), isNull);
-
-          // « Toutes » montre aussi l'anomalie traitee, sans planter.
-          await tester.tap(find.textContaining(t.admin.qualite.filtreToutes));
+          await _toucher(tester, pageSuivante);
+          await _toucher(tester, pageSuivante);
+          await tester.ensureVisible(find.text('Bilal'));
           await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await _voir(tester, t.admin.qualite.filtreToutes);
           expect(tester.takeException(), isNull);
         });
       }

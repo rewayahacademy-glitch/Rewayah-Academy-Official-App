@@ -77,13 +77,15 @@ class _FeuilleEtat extends ConsumerState<_Feuille> {
       erreur = libelleRefusAbsence(MotifAbsenceRefusee.inconnu);
     }
     if (!mounted) return;
-    if (erreur == null) {
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? refus = erreur;
+    if (refus == null) {
       Navigator.of(context).pop(true);
       return;
     }
     setState(() {
       _envoi = false;
-      _erreur = erreur;
+      _erreur = refus;
     });
   }
 

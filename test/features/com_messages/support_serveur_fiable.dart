@@ -8,10 +8,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/communications_supabase.dart'
     show cleServeur;
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -61,11 +64,13 @@ class ServeurFiable
   /// Vrai : la lecture d'une page precedente echoue.
   bool pageEnEchec = false;
 
-  /// Prepare le fil, avec [anciens] messages fictifs deja echanges.
+  /// Prepare le fil, avec [anciens] messages fictifs deja echanges ; [suite]
+  /// allonge le texte de certains, pour que leurs hauteurs different.
   Future<void> preparer({
     int anciens = 0,
     AppLocale langue = AppLocale.fr,
     Set<int> avecPiece = const <int>{},
+    String Function(int numero)? suite,
   }) async {
     _modele = (await demo.fil(filId))!;
     soi = _modele.participants.firstWhere((Participant p) => p.estSoi);
@@ -77,7 +82,7 @@ class ServeurFiable
           auteur: i.isEven ? soi : autre,
           texte: langue == AppLocale.ar
               ? 'رسالة تجريبية $i'
-              : 'Message fictif $i',
+              : 'Message fictif $i${suite?.call(i) ?? ''}',
           envoyeLe: maintenantTest.subtract(Duration(minutes: 400 - i)),
           cleIdempotence: i.isEven ? 'cle-ancienne-$i' : null,
           piecesJointes: <PieceJointe>[
@@ -203,13 +208,16 @@ class ServeurFiable
   Future<void> marquerLu(String id) async {}
 }
 
-/// Monte le fil plein ecran (`FilEnPlace`, la page du telephone) sur [port].
+/// Monte le fil plein ecran (`FilEnPlace`, la page du telephone) sur [port] ;
+/// [avecAvis] : sous la couche des avis, comme dans l'application.
 Future<void> monterFilPleinEcran(
   WidgetTester tester, {
   required PortMessagesMetier port,
   Size taille = const Size(390, 844),
   AppLocale langue = AppLocale.fr,
   Brightness luminosite = Brightness.light,
+  bool avecAvis = false,
+  List<Override> surcharges = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -222,6 +230,7 @@ Future<void> monterFilPleinEcran(
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
         portMessagesMetierProvider.overrideWithValue(port),
         capaciteEcrireOuverteTest,
+        ...surcharges,
       ],
       child: TranslationProvider(
         child: MaterialApp(
@@ -234,6 +243,12 @@ Future<void> monterFilPleinEcran(
           locale: langue.flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: !avecAvis
+              ? null
+              : (BuildContext _, Widget? page) => CoucheAvis(
+                  avis: const <Widget>[BandeauAvisEphemere()],
+                  child: page!,
+                ),
           home: Scaffold(
             body: SafeArea(
               child: FilEnPlace(filId: ServeurFiable.filId, onReplier: () {}),

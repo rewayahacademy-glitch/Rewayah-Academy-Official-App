@@ -18,11 +18,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
-import '../reseau/service_reseau.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
@@ -32,6 +30,7 @@ import 'action_principale.dart';
 import 'app_bottom_sheet.dart';
 import 'halo_lumiere.dart';
 import 'lien_fleche.dart';
+import 'offline_banner.dart' show PendantLaCoupure;
 
 export 'halo_lumiere.dart' show NatureHalo;
 
@@ -176,10 +175,26 @@ class EtatHaloCompte {
   int get hashCode => Object.hash(nature, titre, detail, chemin, nombre);
 }
 
+/// Le nom lu du cercle Compte, partout ou il est : [compte] (« Compte »,
+/// « Profil »...), et ce qu'il porte ; un evenement d'abord, sinon la coupure du
+/// reseau.
+String nomLuDuCompte(
+  String compte, {
+  required EtatHaloCompte? etat,
+  required bool coupe,
+}) =>
+    etat?.nomAccessible(compte) ??
+    (coupe
+        ? t.com.messages.entete.avecAttention(
+            entete: compte,
+            attention: t.commun.etats.horsLigne.titre,
+          )
+        : compte);
+
 /// Le halo autour d'un cercle de [diametre] : la lumiere qui tourne puis la
 /// lueur fixe, la pastille d'etat sur le bord (cote fin, a gauche en arabe), et
 /// le retournement unique de [child] vers l'icone d'etat. Sans [etat], [child]
-/// seul.
+/// seul, et l'icone « hors ligne » tant que le reseau est coupe.
 ///
 /// Purement visuel : le nom lu est porte par le bouton qui l'entoure. Le halo
 /// ne retarde jamais un toucher : il ne recoit aucun geste.
@@ -323,8 +338,7 @@ class _EtatHaloCompte extends State<HaloCompte>
   @override
   Widget build(BuildContext context) {
     final EtatHaloCompte? etat = widget.etat;
-    if (etat == null) return widget.child;
-    final AppPalette palette = AppPalette.of(context);
+    if (etat == null && !widget.avecPastille) return widget.child;
     final double d = widget.diametre;
     final AnimationController? retournement = _retournement;
     return SizedBox.square(
@@ -335,12 +349,13 @@ class _EtatHaloCompte extends State<HaloCompte>
         children: <Widget>[
           // La lumiere : elle tourne, puis la lueur fixe la remplace
           // (HaloLumiere, un seul composant du core, arbitre par ecran).
-          HaloLumiere(
-            nature: etat.nature,
-            taille: Size.square(d),
-            apparition: widget.apparition,
-          ),
-          if (retournement == null)
+          if (etat != null)
+            HaloLumiere(
+              nature: etat.nature,
+              taille: Size.square(d),
+              apparition: widget.apparition,
+            ),
+          if (etat == null || retournement == null)
             widget.child
           else
             AnimatedBuilder(
@@ -353,7 +368,9 @@ class _EtatHaloCompte extends State<HaloCompte>
             PositionedDirectional(
               end: -HaloCompte.debordPastille,
               bottom: -HaloCompte.debordPastille,
-              child: _Pastille(etat: etat, cerclage: palette.surfaceRaised),
+              child: etat == null
+                  ? const PastilleHaloCompte.coupure()
+                  : PastilleHaloCompte(etat: etat),
             ),
         ],
       ),
@@ -466,28 +483,38 @@ class _Pastille extends StatelessWidget {
 /// contour, decision du directeur du 09/11).
 class PastilleHaloCompte extends StatelessWidget {
   /// Cree la pastille.
-  const PastilleHaloCompte({required EtatHaloCompte this.etat, super.key});
+  const PastilleHaloCompte({required EtatHaloCompte this.etat, super.key})
+    : _engrenage = false;
 
   /// Sans evenement, l'engrenage des reglages, en permanence, dit que le cercle
   /// abrite aussi le compte et les reglages. Un evenement prend sa place ;
   /// aucune alternance automatique.
-  const PastilleHaloCompte.reglages({super.key}) : etat = null;
+  const PastilleHaloCompte.reglages({super.key})
+    : etat = null,
+      _engrenage = true;
 
-  /// L'etat signale ; `null` : l'engrenage.
+  /// Pour un compte sans engrenage (la colonne de la tablette et de
+  /// l'ordinateur, la tuile du Mode Accessibilite, la barre du haut de la
+  /// direction) : l'icone « hors ligne » tant que le reseau est coupe, sinon
+  /// rien.
+  const PastilleHaloCompte.coupure({super.key})
+    : etat = null,
+      _engrenage = false;
+
+  /// L'etat signale, ou `null`.
   final EtatHaloCompte? etat;
+
+  /// Sans etat ni coupure, l'engrenage.
+  final bool _engrenage;
 
   @override
   Widget build(BuildContext context) {
     final AppColorPair cerclage = AppPalette.of(context).surfaceRaised;
     if (etat != null) return _Pastille(etat: etat, cerclage: cerclage);
-    // Sans evenement : l'engrenage, ou « hors ligne » tant que le reseau est
-    // coupe.
-    return Consumer(
-      builder: (BuildContext context, WidgetRef ref, Widget? _) => _Pastille(
-        etat: null,
-        cerclage: cerclage,
-        horsLigne: ref.watch(horsLigneProvider).value ?? false,
-      ),
+    return PendantLaCoupure(
+      builder: (BuildContext _, bool coupe) => coupe || _engrenage
+          ? _Pastille(etat: null, cerclage: cerclage, horsLigne: coupe)
+          : const SizedBox.shrink(),
     );
   }
 }

@@ -15,15 +15,18 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../gestion_eleves/page_curseur.dart';
 import '../tc_parcours/student_concern.dart';
 
 /// Le port.
 abstract interface class PortMessagesAcademie {
-  /// Les messages transmis sur [eleveId], du plus recent au plus ancien
-  /// (20 au plus). Nul : ceux que la personne connectee peut lire, sans
-  /// filtre d'eleve (l'eleve adulte : les siens seulement, le serveur le
-  /// borne).
-  Future<List<ResumeFamilleSignalement>> pourEleve(String? eleveId);
+  /// Les messages transmis sur [eleveId], du plus recent au plus ancien : la
+  /// page qui suit [curseur], trois a la fois. Sans eleve : ceux de la
+  /// personne connectee (l'eleve adulte), jamais ceux de ses enfants.
+  Future<PageCurseur<ResumeFamilleSignalement>> page({
+    String? eleveId,
+    String? curseur,
+  });
 }
 
 /// Le port : absent tant que `main.dart` ne le pose pas ; sans lui, la carte
@@ -31,16 +34,26 @@ abstract interface class PortMessagesAcademie {
 final Provider<PortMessagesAcademie?> portMessagesAcademieProvider =
     Provider<PortMessagesAcademie?>((Ref _) => null);
 
-/// Les messages d'un eleve (nul : les siens) ; `null` sans port.
-final FutureProviderFamily<List<ResumeFamilleSignalement>?, String?>
-messagesAcademieProvider =
-    FutureProvider.family<List<ResumeFamilleSignalement>?, String?>((
+/// Une page des messages d'un eleve (nul : les siens) ; `curseur` nul : la
+/// premiere.
+typedef PageDeMessages = ({String? eleveId, String? curseur});
+
+/// Les messages d'un eleve ; aucun sans port. La premiere page reste : la page
+/// qu'on rouvre la montre tout de suite. Les suivantes sont oubliees des
+/// qu'elles ne sont plus montrees.
+final FutureProviderFamily<
+  PageCurseur<ResumeFamilleSignalement>,
+  PageDeMessages
+>
+messagesAcademieProvider = FutureProvider.autoDispose
+    .family<PageCurseur<ResumeFamilleSignalement>, PageDeMessages>((
       Ref ref,
-      String? eleveId,
-    ) {
+      PageDeMessages page,
+    ) async {
+      if (page.curseur == null) ref.keepAlive();
       final PortMessagesAcademie? port = ref.watch(
         portMessagesAcademieProvider,
       );
-      if (port == null) return Future<List<ResumeFamilleSignalement>?>.value();
-      return port.pourEleve(eleveId);
+      return await port?.page(eleveId: page.eleveId, curseur: page.curseur) ??
+          const PageCurseur<ResumeFamilleSignalement>.vide();
     }, retry: (int _, Object _) => null);

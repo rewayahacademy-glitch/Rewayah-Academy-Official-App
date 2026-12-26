@@ -32,15 +32,11 @@ const SessionState _session = SessionState(
 
 final DateTime _maintenant = DateTime(2026, 11, 12, 18, 40);
 
-CahierEnRetard _retard(String id, DateTime debut) => CahierEnRetard(
+LigneATerminer _retard(String id, DateTime debut) => LigneATerminer(
   seanceId: id,
   debut: debut,
-  fin: debut.add(const Duration(minutes: 45)),
-  nbParticipants: 4,
-  heuresDeRetard: _maintenant.difference(debut).inHours,
   groupeId: 'g-an-nour',
-  groupeLibelle: 'An-Nour',
-  parSeance: true,
+  classe: 'An-Nour',
 );
 
 List<Override> _surcharges() => <Override>[
@@ -57,7 +53,8 @@ List<Override> _surcharges() => <Override>[
           groupeLibelle: 'An-Nour',
         ),
       ]
-      ..retardsRendus = <CahierEnRetard>[
+      ..parSeanceRendu = <String>{'an-nour-10', 'an-nour-12'}
+      ..aTerminerRendu = <LigneATerminer>[
         _retard('an-nour-10', DateTime(2026, 11, 10, 17, 30)),
         _retard('an-nour-12', DateTime(2026, 11, 12, 17, 30)),
       ],

@@ -702,7 +702,7 @@ void main() {
     expect(port.lus, <String>['eleve-moi']);
     expect(find.text(t.suiviPedagogique.titreSoi), findsOneWidget);
     expect(find.text(_complet.etapeNom), findsOneWidget);
-    expect(find.text(t.eleve.suivi.vide), findsOneWidget);
+    expect(find.text(t.historique.mois.avantLePremier), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

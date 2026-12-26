@@ -47,12 +47,12 @@ Widget? etatErreurAdministration(
 ) {
   if (erreur is CapaciteIndisponible) return null;
   if (horsLigne) {
-    // La page porte le bandeau hors ligne : le bloc dit seulement ce qui n'est
-    // pas charge.
+    // La page dit deja la coupure : le bloc dit seulement ce qui n'est pas
+    // charge.
     return VueEtatCommunication(
       etat: EtatCommunication.horsLigne,
       onReessayer: reessayer,
-      sousBandeau: true,
+      coupureDejaDite: true,
     );
   }
   return null;

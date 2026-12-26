@@ -44,8 +44,6 @@ const Set<String> _permises = <String>{
   // Le bandeau hors ligne des Communications, le bandeau lui-meme : son
   // message, generique ou propre a la page.
   'com.socle.composants.etats.horsLigne',
-  'com.annonces.administration.horsLigne',
-  'com.annonces.administration.moderation.horsLigne',
   'tc.bibliotheque.offline.indisponible',
   'tc.bibliotheque.action.telecharger',
   'tc.bibliotheque.message.telechargementImpossible',
@@ -265,21 +263,19 @@ void main() {
       'controleur.observation.echec',
       'controleur.echanges.echec',
       'enseignant.journee.erreurPartielle',
-      'enseignant.journee.erreurPartielleCahiers',
-      'enseignant.journee.erreurPartielleTout',
+      'enseignant.journee.erreurPartielleATerminer',
       'adulte.accueil.echec',
-      'adulte.historique.echec',
     ]) {
       expect(textes[cle], matches(formulation), reason: cle);
       expect(motifHorsLigne.hasMatch(textes[cle]!), isFalse, reason: cle);
     }
-    // Les trois echecs partiels de la Journee, poses sous le bandeau, ne
+    // Les echecs partiels de la Journee, poses sous le bandeau, ne
     // nomment ni la connexion ni le reseau, sous aucune forme (pas meme
     // « connexion instable »).
     for (final String cle in <String>[
       'enseignant.journee.erreurPartielle',
-      'enseignant.journee.erreurPartielleCahiers',
-      'enseignant.journee.erreurPartielleTout',
+      'enseignant.journee.erreurPartielleATerminer',
+      'enseignant.journee.erreurPartiellePlusieurs',
     ]) {
       expect(
         RegExp('connexion|réseau', caseSensitive: false).hasMatch(textes[cle]!),
@@ -342,7 +338,6 @@ void main() {
       'tc.observation.refus.indisponibleInvitation',
       'classe.entree.indisponible',
       'adulte.accueil.echec',
-      'adulte.historique.echec',
     ]) {
       expect(textes[cle], matches(formulationCauseProbable), reason: cle);
     }

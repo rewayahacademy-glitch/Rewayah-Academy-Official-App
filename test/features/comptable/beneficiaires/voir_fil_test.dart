@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
 import 'package:rewayah_academy/features/comptable/beneficiaires/fil_profil_paiement_page.dart';
 import 'package:rewayah_academy/features/comptable/beneficiaires/profil_paiement_page.dart';
@@ -24,6 +25,7 @@ import '../../../router/support_routeur.dart' show sessionActive;
 import '../../../support/demo/communications/com_messages_demo.dart';
 import '../../../support/demo/comptable/beneficiaires_demo.dart';
 import '../../../support/demo/comptable/socle_comptable_demo.dart';
+import '../../../support/ecrans_larges.dart';
 import '../../../support/harnais.dart';
 
 const String _ens01 = ProfilsBeneficiairesDemo.modifieRecemment;
@@ -64,13 +66,16 @@ final List<RouteBase> _routes = <RouteBase>[
 Future<void> _monter(
   WidgetTester tester,
   _Messages messages,
-  BrouillonsMemoire brouillons,
-) async {
-  fixerVueCapture(tester, const Size(390, 1800), 1);
+  BrouillonsMemoire brouillons, {
+  Size taille = const Size(390, 1800),
+  bool dansLeFil = false,
+}) async {
+  fixerVueCapture(tester, taille, 1);
+  final String profil = Routes.comptableBeneficiairePour(_ens01);
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     hoteRoutant(
-      depart: Routes.comptableBeneficiairePour(_ens01),
+      depart: dansLeFil ? '$profil/fil' : profil,
       routes: _routes,
       surcharges: <Override>[
         sourceSessionProvider.overrideWithValue(
@@ -124,4 +129,38 @@ void main() {
     expect(find.byType(FilProfilPaiementPage), findsNothing);
     expect(find.text(p.voirFilRefuse(nom: nom)), findsOneWidget);
   });
+
+  // Le clavier se referme : la liste reculait de sa hauteur, et le champ
+  // passait sous l'ecran (pilote, 25/12/2026).
+  for (final (Size taille, double clavier, double echelle)
+      in const <(Size, double, double)>[
+        (Size(740, 360), 180, 1),
+        (Size(740, 360), 180, 1.5),
+        (Size(667, 375), 200, 1),
+        (telephoneCouche, 200, 1.5),
+      ]) {
+    testWidgets('$taille, texte x $echelle : le clavier s ouvre puis se '
+        'referme, le champ se voit entier', (WidgetTester tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = echelle;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _monter(
+        tester,
+        _Messages(),
+        BrouillonsMemoire(),
+        taille: taille,
+        dansLeFil: true,
+      );
+      final Finder champ = find.byKey(FilDiscussion.champKey);
+      await tester.tap(champ);
+      await ouvrirClavier(tester, clavier);
+      expect(
+        tester.getRect(champ).bottom,
+        lessThanOrEqualTo(taille.height - clavier),
+      );
+      await fermerClavier(tester, clavier);
+      expect(tester.getRect(champ).top, greaterThanOrEqualTo(0));
+      expect(tester.getRect(champ).bottom, lessThanOrEqualTo(taille.height));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

@@ -155,6 +155,10 @@ const List<String> composantsDuCatalogue = <String>[
   'QrLien',
   // 05/10) : le choix du mois des vues chiffrees.
   'SelecteurMois',
+  // Un mois de cours, et une liste du serveur page par page (directeur,
+  // 25/12/2026 : « elle ne se finit jamais »).
+  'CalendrierMois',
+  'ListeParPages',
   'SelecteurNiveauProgramme',
   'SousNavigationDomaine',
   // Le selecteur de section unique, qui remplace les rangees d'onglets et de

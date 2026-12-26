@@ -214,7 +214,7 @@ class LectureDeLaBase(unittest.TestCase):
         # La place de chaque tuile au bureau (style calculé au build) n'entre pas dans la comparaison des mots.
         fiches = re.sub(r' style="--c: [^"]*"', "", cours[cours.index('class="fiches"'):])
         # Le montant se pose en grand dans sa propre balise ; la phrase de l'encart reste entiere une fois les balises otees.
-        self.assertIn(f'<li class="fiche__prix"><span class="fiche__montant">60{NBSP}$</span> par mois.</li>', fiches)
+        self.assertIn(f'<li class="fiche__prix"><span class="fiche__montant">60{NBSP}$</span> par mois.<span class="fiche__monnaie">Prix en dollars américains.', fiches)
         texte_fiches = re.sub(r"<[^>]+>", "", fiches)
         self.assertIn(f"60{NBSP}$ par mois.", texte_fiches)
         self.assertNotIn(f"55{NBSP}$ par mois", texte_fiches)

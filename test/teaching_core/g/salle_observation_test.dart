@@ -28,6 +28,9 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
+import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart'
+    show BarreCommandesTelephone;
 import 'package:rewayah_academy/features/tc_observation_ui/barre_commandes_observation.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/compteur_visite.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/ouverture_observation.dart';
@@ -335,6 +338,30 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'le parent, son telephone couche : il voit la seance, ne recoit '
+      'aucun outil de l enseignant, et quitte',
+      (WidgetTester tester) async {
+        for (final Size taille in const <Size>[
+          Size(844, 390),
+          Size(568, 320),
+          Size(640, 300),
+          Size(568, 256),
+        ]) {
+          final _Salle salle = await _entrerEnSalle(tester, taille: taille);
+          _publierParticipants(salle.moteur);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.byType(PanneauObservationTuteur), findsOneWidget);
+          expect(find.byType(BandeEcriture), findsNothing);
+          expect(find.byType(BarreCommandesTelephone), findsNothing);
+          await _verifierBarreAtteignable(tester, taille, EdgeInsets.zero);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+        }
+      },
+    );
 
     testWidgets('derniere visite : « Aucune visite restante pour cette '
         'seance »', (WidgetTester tester) async {

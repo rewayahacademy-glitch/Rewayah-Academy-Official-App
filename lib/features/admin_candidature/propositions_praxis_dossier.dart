@@ -252,14 +252,16 @@ class _EtatCarteProposition extends ConsumerState<_CarteProposition> {
           : t.admin.praxis.propositions.generique;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = refus;
     setState(() {
       _enCours = false;
-      _refus = refus;
-      _retour = refus == null
+      _refus = phrase;
+      _retour = phrase == null
           ? t.admin.praxis.propositions.fait(geste: _nomGeste(x.geste))
           : null;
     });
-    if (refus == null) {
+    if (phrase == null) {
       ref.invalidate(propositionsPraxisProvider);
       widget.onTraitee?.call();
     }
@@ -296,12 +298,14 @@ class _EtatCarteProposition extends ConsumerState<_CarteProposition> {
           : t.admin.praxis.propositions.generique;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = refus;
     setState(() {
       _enCours = false;
-      _refus = refus;
-      _retour = refus == null ? t.admin.praxis.propositions.ecartee : null;
+      _refus = phrase;
+      _retour = phrase == null ? t.admin.praxis.propositions.ecartee : null;
     });
-    if (refus == null) {
+    if (phrase == null) {
       ref.invalidate(propositionsPraxisProvider);
       widget.onTraitee?.call();
     }

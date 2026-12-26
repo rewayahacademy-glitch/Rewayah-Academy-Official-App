@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -329,12 +330,20 @@ class LecteurGroupe extends ConsumerWidget {
   final Widget Function(BuildContext context, LectureGroupe lecture) construire;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    source: groupeId,
+    valeurs: <AsyncValue<Object?>>[ref.watch(groupeProvider(groupeId))],
+    onReessayer: () => ref.invalidate(groupeProvider(groupeId)),
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final AsyncValue<GroupSummaryVM?> lecture = ref.watch(
       groupeProvider(groupeId),
     );
 
-    if (lecture.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(lecture)) {
       return EmptyState(
         message: LibellesGroupe.erreur,
         icone: AppIcons.avertissement,
@@ -366,7 +375,7 @@ class LecteurGroupe extends ConsumerWidget {
     final AsyncValue<SessionClockVM> flux = ref.watch(
       horlogeGroupeProvider(groupeId),
     );
-    final SessionClockVM? tic = flux.value;
+    final SessionClockVM? tic = valeurGardee(flux);
     final GroupSummaryVM identite = tic == null
         ? trouve
         : trouve.avecHorloge(tic);

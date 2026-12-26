@@ -26,6 +26,23 @@ class PageCurseur<T> {
       suivant = null,
       taille = 0;
 
+  /// La page de [toutes] qui suit [curseur], comme le serveur la rend : la
+  /// demonstration et les essais. Le curseur est le rang de la ligne suivante.
+  factory PageCurseur.enMemoire(
+    List<T> toutes, {
+    String? curseur,
+    int taille = 20,
+  }) {
+    final int debut = curseur == null ? 0 : int.parse(curseur);
+    final int fin = debut + taille;
+    return PageCurseur<T>(
+      lignes: List<T>.unmodifiable(toutes.skip(debut).take(taille)),
+      total: toutes.length,
+      suivant: fin < toutes.length ? '$fin' : null,
+      taille: taille,
+    );
+  }
+
   /// Lit la page JSON, chaque ligne par [ligne]. Une reponse qui n'est pas un
   /// objet est une erreur de format.
   factory PageCurseur.depuisJson(

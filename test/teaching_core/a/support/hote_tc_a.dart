@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 
+import '../../../support/harnais.dart' show coucheAvisDeTest;
 import '../faux/faux_reseau.dart';
 
 /// L'hote minimal d'un ecran d'Agent A.
@@ -30,11 +31,14 @@ Widget hoteTcA(
   Widget enfant, {
   List<Override> surcharges = const <Override>[],
   InterfaceMode mode = InterfaceMode.standard,
+  bool avis = false,
 }) => ProviderScope(
   overrides: surcharges,
   child: TranslationProvider(
     child: MaterialApp(
       theme: AppTheme.pour(mode, Brightness.light),
+      // [avis] : la couche des avis de l'application.
+      builder: avis ? coucheAvisDeTest : null,
       home: enfant,
     ),
   ),

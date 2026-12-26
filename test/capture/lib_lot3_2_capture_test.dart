@@ -45,7 +45,7 @@ const SessionState _session = SessionState(
 
 class _RetardsEnEchec extends FauxServiceEnseignant {
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async =>
+  Future<PageATerminer> aTerminer({String? curseur}) async =>
       throw StateError('cahiers en retard indisponibles');
 }
 

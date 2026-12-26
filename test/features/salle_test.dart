@@ -3434,34 +3434,119 @@ void main() {
     // A l'heure de la coupure, le serveur ferme la salle meme avec l'enseignant
     // ; il arrive sur son ecran de fin et le cahier, jamais sur « Retourner
     // dans la salle ».
-    testWidgets('FERMETURE-15 : salle coupee par le serveur, l enseignant '
-        'arrive sur son ecran de fin, sans retour dans la salle', (
-      WidgetTester tester,
-    ) async {
-      final _MoteurFermeture moteur = _MoteurFermeture();
-      final FauxServiceVideo video = FauxServiceVideo(
-        acces0: _acces('teacher'),
-      );
-      await _monterSalle(
-        tester,
-        surcharges: _surcharges(
-          video: video,
-          moteur: moteur,
-          preVol: FauxServicePreVol(),
-          role: AppRole.teacher,
-        ),
-      );
-      moteur.poser(EtatSalle.connecte);
-      await tester.pumpAndSettle();
-      moteur.salleFermee = true;
-      moteur.poser(EtatSalle.echec);
-      await tester.pumpAndSettle();
-      expect(find.byType(FinSeanceEnseignant), findsOneWidget);
-      expect(find.text(t.salle.retourner), findsNothing);
-      expect(find.text(t.salle.perdue), findsNothing);
-      expect(find.text(t.commun.reessayer), findsNothing);
-      expect(video.demandes, hasLength(1));
-    });
+    // Directeur, 25/12/2026 : le cahier « apparait quand c'est necessaire ».
+    for (final bool venu in <bool>[true, false]) {
+      testWidgets('FERMETURE-15 : salle coupee par le serveur, '
+          '${venu ? 'le cahier s ouvre tout seul' : 'personne n est venu : '
+                    'l ecran de fin, rien a ecrire'}, sans retour dans la '
+          'salle', (WidgetTester tester) async {
+        final _MoteurFermeture moteur = _MoteurFermeture();
+        final FauxServiceVideo video = FauxServiceVideo(
+          acces0: _acces('teacher'),
+        );
+        await _monterSalle(
+          tester,
+          retour: Routes.enseignantClasses,
+          surcharges: _surcharges(
+            video: video,
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+            presence: FauxServicePresence(
+              lignes: <PresenceParticipant>[
+                _presence(
+                  venu ? EtatPresence.presente : EtatPresence.absente,
+                  profilId: 'e1',
+                  prenom: 'Yasmine',
+                  entreLe: venu ? DateTime.now() : null,
+                ),
+              ],
+            ),
+          ),
+        );
+        moteur.poser(EtatSalle.connecte);
+        await tester.pumpAndSettle();
+        moteur.salleFermee = true;
+        moteur.poser(EtatSalle.echec);
+        await tester.pumpAndSettle();
+        expect(find.text('cahier de s1'), venu ? findsOneWidget : findsNothing);
+        expect(
+          find.byType(FinSeanceEnseignant),
+          venu ? findsNothing : findsOneWidget,
+        );
+        if (venu) {
+          // Il revient la ou la salle avait ete ouverte.
+          expect(
+            find.text('retour ${Routes.enseignantClasses}'),
+            findsOneWidget,
+          );
+        }
+        expect(find.text(t.salle.retourner), findsNothing);
+        expect(find.text(t.salle.perdue), findsNothing);
+        expect(find.text(t.commun.reessayer), findsNothing);
+        expect(video.demandes, hasLength(1));
+      });
+    }
+
+    // La seance finie ouvre le cahier ; un remplacant entre, un acces perdu, une
+    // seance annulee ou reportee ne l'ouvre pas.
+    for (final MotifServeurSalle motif in <MotifServeurSalle>[
+      MotifServeurSalle.terminee,
+      MotifServeurSalle.remplacantEntre,
+      MotifServeurSalle.accesPerdu,
+      MotifServeurSalle.annulee,
+      MotifServeurSalle.seanceReportee,
+    ]) {
+      testWidgets('CAHIER-FIABLE : connexion perdue apres l heure, refus '
+          '${motif.name}', (WidgetTester tester) async {
+        final DateTime fin = DateTime.now().toUtc().subtract(
+          const Duration(minutes: 20),
+        );
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        final FauxServiceVideo video = FauxServiceVideo(
+          acces0: _acces('teacher'),
+        );
+        await _monterSalle(
+          tester,
+          surcharges: <Override>[
+            ..._surcharges(
+              video: video,
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+              role: AppRole.teacher,
+              presence: FauxServicePresence(
+                lignes: <PresenceParticipant>[
+                  _presence(
+                    EtatPresence.presente,
+                    profilId: 'e1',
+                    prenom: 'Yasmine',
+                    entreLe: DateTime.now(),
+                  ),
+                ],
+              ),
+            ),
+            bornesSalleProvider.overrideWith(
+              (Ref _, CleBornesSalle _) => BornesChrono(
+                debutUtc: fin.subtract(const Duration(hours: 1)),
+                finPrevueUtc: fin,
+              ),
+            ),
+          ],
+        );
+        moteur.poser(EtatSalle.connecte);
+        await tester.pumpAndSettle();
+        video
+          ..motifARefuser = MotifRefusSalle.acces
+          ..detailARefuser = DetailRefusSalle(motif: motif, finUtc: fin);
+        moteur.poser(EtatSalle.echec);
+        await tester.pumpAndSettle();
+        expect(video.demandes, hasLength(2));
+        expect(
+          find.text('cahier de s1'),
+          motif == MotifServeurSalle.terminee ? findsOneWidget : findsNothing,
+        );
+      });
+    }
 
     AccesSalle accesAvecCoupure({
       required DateTime finPrevue,
@@ -3671,7 +3756,8 @@ void main() {
       await tester.pump(const Duration(seconds: 30) + margeCoupureLocale);
       await tester.pumpAndSettle();
       expect(moteur.fermeturesLocales, 1);
-      expect(find.byType(FinSeanceEnseignant), findsOneWidget);
+      expect(find.text('cahier de s1'), findsOneWidget);
+      expect(find.byType(FinSeanceEnseignant), findsNothing);
       expect(find.byKey(CoucheFinSeance.cleCoupure), findsNothing);
       expect(find.text(t.salle.retourner), findsNothing);
       // Plus rien ensuite.

@@ -1,11 +1,17 @@
 {
  "schema": 1,
- "source": "docs/current/pedagogie/REGLAGES.md, partie 1 bis : totaux décidés par le directeur le 14/10/2026. tests/test_programme.py compare chaque nombre à ce tableau : une durée changée là-bas et pas ici fait échouer les tests.",
+ "source": "docs/current/pedagogie/REGLAGES.md, partie 1 bis : totaux décidés par le directeur le 14/10/2026, répartition par étape arbitrée le 12/11/2026 (« etapes » : semaines prévues, dans l'ordre des tranches). tests/test_programme.py compare chaque nombre à ce tableau : une durée changée là-bas et pas ici fait échouer les tests.",
  "seances_par_semaine": 3,
  "tranches": [
   {"de": 6, "a": 9, "prevues": 37, "limite": 48},
   {"de": 10, "a": 13, "prevues": 28, "limite": 36},
   {"de": 14, "a": 17, "prevues": 24, "limite": 31},
   {"de": 18, "a": null, "prevues": 15, "limite": 20}
+ ],
+ "etapes": [
+  {"nom": "Les lettres", "prevues": [8, 6, 5, 3]},
+  {"nom": "Lire avec les voyelles", "prevues": [14, 11, 9, 6]},
+  {"nom": "Lire dans le Coran", "prevues": [8, 6, 5, 3]},
+  {"nom": "Les sourates courtes", "prevues": [7, 5, 5, 3]}
  ]
 }

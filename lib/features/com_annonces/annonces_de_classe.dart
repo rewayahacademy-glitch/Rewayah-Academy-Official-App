@@ -13,9 +13,11 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/vue_etat_communication.dart';
 import 'carte_annonce_classe.dart';
 import 'port_annonces.dart';
@@ -41,8 +43,10 @@ import 'port_annonces.dart';
 ///   ligne (`horsLigneProvider`, suivi), l'etat hors ligne a la place ;
 /// - aucune annonce : rien pour qui ne peut que lire ; pour qui peut publier,
 ///   « Publier une annonce » seul, sans titre, compteur ni phrase ;
-/// - des annonces : la section et une carte par annonce
-///   (`CarteAnnonceClasse`, sans « Ouvrir la Classe » : on y est deja).
+/// - des annonces : la section, trois cartes a la fois (`CarteAnnonceClasse`,
+///   sans « Ouvrir la Classe » : on y est deja) et le pied des listes
+///   (« 1-3 sur 8 ») : la page qui la porte ne s'allonge pas annonce apres
+///   annonce.
 ///
 /// **Contrat d'ecart, fixe par le socle** : l'emplacement n'est pas pose au
 /// meme endroit dans toutes les pages (en tete chez le tuteur, en fin de
@@ -162,18 +166,18 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
       return;
     }
     ref
-      ..invalidate(annoncesDeClasseProvider(widget.classeId))
+      ..invalidate(annoncesDeClasseProvider)
       ..invalidate(annonceProvider(annonce.id));
   }
 
   /// Le detail, en surface contextuelle (spec section 18) : le texte entier
   /// de l'annonce deja lue par la Classe, sans nouvelle lecture du port.
-  /// La feuille suit la liste de la Classe : une fois la lecture enregistree
-  /// et la Classe relue, son badge « A lire » tombe comme celui de la carte.
-  /// Tant que la Classe n'est pas relue (ou si l'annonce en a disparu),
-  /// l'instantane ouvert reste affiche.
+  /// La feuille suit la premiere page de la Classe : une fois la lecture
+  /// enregistree et la Classe relue, son badge « A lire » tombe comme celui de
+  /// la carte. Tant que la Classe n'est pas relue (ou si l'annonce n'y est
+  /// pas), l'instantane ouvert reste affiche, lu d'avance.
   Future<void> _lire(AnnonceClasse annonce) async {
-    final String classeId = widget.classeId;
+    final PageDAnnonces premiere = (classeId: widget.classeId, curseur: null);
     unawaited(_marquerLue(annonce));
     await AppBottomSheet.ouvrir<void>(
       context,
@@ -182,9 +186,9 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
         builder: (BuildContext _, WidgetRef ref, Widget? _) {
           final AnnonceClasse courante =
               ref
-                  .watch(annoncesDeClasseProvider(classeId))
+                  .watch(annoncesDeClasseProvider(premiere))
                   .value
-                  ?.annonces
+                  ?.lignes
                   .where((AnnonceClasse a) => a.id == annonce.id)
                   .firstOrNull ??
               annonce;
@@ -207,7 +211,7 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
   Widget build(BuildContext context) {
     ref.watch(monHorlogeProvider);
     final AsyncValue<AnnoncesDeLaClasse> valeur = ref.watch(
-      annoncesDeClasseProvider(widget.classeId),
+      annoncesDeClasseProvider((classeId: widget.classeId, curseur: null)),
     );
     final Widget? contenu = _contenu(context, valeur);
     if (contenu == null) return const SizedBox.shrink();
@@ -222,13 +226,12 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
   /// Le contenu de la section, ou `null` quand l'emplacement ne rend rien.
   Widget? _contenu(BuildContext context, AsyncValue<AnnoncesDeLaClasse> v) {
     final a = t.com.annonces;
-    // Une valeur deja la reste affichee pendant un rafraichissement.
-    if (v.hasValue && !v.hasError) {
-      return _annonces(context, v.requireValue);
-    }
+    if (v.error is CapaciteIndisponible) return null;
+    // Une valeur deja la reste affichee pendant un rafraichissement, et quand il
+    // echoue.
+    if (v.hasValue) return _annonces(context, v.requireValue);
     if (v.hasError) {
       final Object erreur = v.error!;
-      if (erreur is CapaciteIndisponible) return null;
       final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -240,8 +243,7 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
           VueEtatCommunication.depuisErreur(
             erreur,
             horsLigne: horsLigne,
-            onReessayer: () =>
-                ref.invalidate(annoncesDeClasseProvider(widget.classeId)),
+            onReessayer: () => ref.invalidate(annoncesDeClasseProvider),
           ),
         ],
       );
@@ -249,38 +251,56 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
     return null;
   }
 
-  Widget? _annonces(BuildContext context, AnnoncesDeLaClasse vue) {
+  /// [premiere] : la premiere page, et ce que la personne peut faire.
+  Widget? _annonces(BuildContext context, AnnoncesDeLaClasse premiere) {
     final a = t.com.annonces;
-    final bool publier = vue.peut(CapaciteAnnonces.publier);
-    if (vue.annonces.isEmpty && !publier) return null;
+    final bool publier = premiere.peut(CapaciteAnnonces.publier);
+    final bool vide = premiere.lignes.isEmpty;
+    if (vide && !publier) return null;
+    final String classeId = widget.classeId;
     final String? retour = _retour;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Des annonces independantes : des cartes detachees, separees de 16
-        // (K-55), jamais collees.
-        if (vue.annonces.isNotEmpty) ...<Widget>[
-          SectionHeader(titre: a.section, compteur: vue.annonces.length),
-          Ecart.vMd,
-          PileCartes(
-            children: <Widget>[
-              for (final AnnonceClasse annonce in vue.annonces)
-                CarteAnnonceClasse(
-                  key: ValueKey<String>('annonce-${annonce.id}'),
-                  annonce: _vue(annonce),
-                  onLire: () => unawaited(_lire(annonce)),
-                  onMarquerLue: () => unawaited(_marquerLue(annonce)),
-                ),
-            ],
+        if (!vide)
+          ListeParPages<AnnoncesDeLaClasse>(
+            // Une Classe, ses pages.
+            key: ValueKey<String>('annonces-$classeId'),
+            lecture: (String? curseur) => annoncesDeClasseProvider((
+              classeId: classeId,
+              curseur: curseur,
+            )),
+            tete: (AnnoncesDeLaClasse? lue) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: SectionHeader(
+                titre: a.section,
+                compteur: (lue ?? premiere).total,
+              ),
+            ),
+            titreEchec: a.echec,
+            squelette: const Skeleton.liste(lignes: 3),
+            vide: const SizedBox.shrink(),
+            // Des annonces independantes : des cartes detachees, separees de
+            // 16 (K-55), jamais collees.
+            construire: (AnnoncesDeLaClasse page) => PileCartes(
+              children: <Widget>[
+                for (final AnnonceClasse annonce in page.lignes)
+                  CarteAnnonceClasse(
+                    key: ValueKey<String>('annonce-${annonce.id}'),
+                    annonce: _vue(annonce),
+                    onLire: () => unawaited(_lire(annonce)),
+                    onMarquerLue: () => unawaited(_marquerLue(annonce)),
+                  ),
+              ],
+            ),
           ),
-        ],
         if (retour != null) ...<Widget>[
           Ecart.vSm,
           LocalFeedback(message: retour, nature: NatureAvis.echec),
         ],
         if (publier) ...<Widget>[
-          if (vue.annonces.isNotEmpty) Ecart.vSm,
+          if (!vide) Ecart.vSm,
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: LienFleche(

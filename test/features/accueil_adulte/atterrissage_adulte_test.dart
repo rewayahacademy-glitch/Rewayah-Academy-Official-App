@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 
 import '../../router/support_routeur.dart' show lieu;
-import '../../support/demo/adulte_demo.dart';
 import 'support_accueil_adulte_route.dart';
 
 EtatDossier _titulaire(UsageTitulaire usage) => EtatDossier(
@@ -30,10 +29,7 @@ EtatDossier _titulaire(UsageTitulaire usage) => EtatDossier(
 );
 
 List<Override> _surcharges(UsageTitulaire usage) => <Override>[
-  ...surchargesAccueilAdulte(
-    accueil: Valeur(accueilDemo()),
-    historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-  ),
+  ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
   usageTitulaireProvider.overrideWith(
     (Ref _, String _) async => _titulaire(usage).usage,
   ),

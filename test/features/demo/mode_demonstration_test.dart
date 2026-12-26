@@ -300,7 +300,7 @@ void main() {
       expect(await conteneur.read(appareilsDuFoyerProvider.future), isEmpty);
       expect(await conteneur.read(parcoursFoyerProvider.future), isEmpty);
       expect(await conteneur.read(monFuseauProvider.future), 'Europe/Paris');
-      expect(await conteneur.read(seancesDuSuiviProvider.future), isEmpty);
+      expect(await conteneur.read(nombresDeCoursProvider.future), isEmpty);
       expect(await conteneur.read(mesGroupesProvider.future), hasLength(2));
     });
 
@@ -325,11 +325,18 @@ void main() {
       final PortHistoriqueObservations historique = conteneur.read(
         portHistoriqueObservationsProvider,
       );
-      expect(await historique.mesObservations(), hasLength(2));
-      expect(
-        await historique.mesObservations(enfantId: DonneesDemo.aichaId),
-        hasLength(1),
-      );
+      for (final String eleveId in <String>[
+        DonneesDemo.aichaId,
+        DonneesDemo.yusufId,
+      ]) {
+        final PageObservations page = await historique.page((
+          enfantId: eleveId,
+          groupeId: null,
+          depuis: null,
+          ouvertes: null,
+        ));
+        expect(page.lignes.single.enfantId, eleveId);
+      }
     });
   });
 }

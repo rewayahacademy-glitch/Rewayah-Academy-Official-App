@@ -1,6 +1,6 @@
 # Annex 4: visits, monitoring and recording
 
-*Version 2026-12-23, in force since 24/12/2026. Figures as set on 24/12/2026.*
+*Version 2026-12-25, ready but not yet in force. Figures as set on 24/12/2026.*
 
 This annex explains what we see, measure and keep during your sessions, and what rights you have. It is annex 4 to your agreement.
 

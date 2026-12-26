@@ -1,7 +1,6 @@
 // Doubles de l'observation tuteur (contrat K4) : politique, budgets, entrees
 // accordees et refusees, visites ouvertes et fermees, historique.
 
-import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:rewayah_academy/core/tc_observation/guardian_observation_policy.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_session_visit.dart';
 import 'package:rewayah_academy/core/tc_observation/port_historique_observations.dart';
@@ -123,15 +122,50 @@ class FauxHistoriqueObservations implements PortHistoriqueObservations {
   /// Les lignes lues, incompletes comprises.
   List<Map<String, dynamic>> lignes;
 
+  /// Le nom des classes fermees, que le serveur rend encore.
+  Map<String, String> classes = const <String, String>{};
+
+  /// Les demandes recues, dans l'ordre.
+  final List<(DemandeObservations, String?)> demandes =
+      <(DemandeObservations, String?)>[];
+
+  /// Jetee par la prochaine lecture d'une page, puis oubliee.
+  Object? echec;
+
+  /// Le temps que prend la lecture d'une page.
+  Duration? delai;
+
   @override
-  Future<List<ObservationsSeance>> mesObservations({
-    String? enfantId,
-    DateTimeRange? periode,
-  }) async => grouperObservations(lignes)
-      .where(
-        (ObservationsSeance o) => enfantId == null || o.enfantId == enfantId,
-      )
-      .toList();
+  Future<PageObservations> page(
+    DemandeObservations demande, {
+    String? curseur,
+  }) async {
+    demandes.add((demande, curseur));
+    if (delai case final Duration d) await Future<void>.delayed(d);
+    if (echec case final Object e) {
+      echec = null;
+      return Future<PageObservations>.error(e);
+    }
+    final Map<String, List<Map<String, dynamic>>> parClasse =
+        <String, List<Map<String, dynamic>>>{};
+    for (final Map<String, dynamic> l in lignes) {
+      parClasse
+          .putIfAbsent(l['groupe_id'] as String, () => <Map<String, dynamic>>[])
+          .add(l);
+    }
+    return PageObservations.enMemoire(
+      <ObservationsSeance>[
+        for (final MapEntry<String, List<Map<String, dynamic>>> c
+            in parClasse.entries)
+          ...grouperObservations(c.value, classe: classes[c.key]),
+      ]..sort(
+        (ObservationsSeance a, ObservationsSeance b) =>
+            b.premiereEntreeUtc.compareTo(a.premiereEntreeUtc),
+      ),
+      demande,
+      curseur: curseur,
+    );
+  }
 
   @override
   Future<ObservationsSeance?> detail({

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ import 'package:rewayah_academy/features/tc_espace_groupe/espace_groupe_page.dar
 
 import '../support/demo/classe_demo.dart';
 import '../support/harnais.dart';
+import '../support/relecture_ratee.dart' show refusServeur;
 
 const String _id = DonneesClasseDemo.groupeId;
 
@@ -103,6 +105,52 @@ void main() {
       expect(e?.emplacement?.estBouton, isTrue);
       expect(e?.rejoignable, isTrue);
     });
+
+    for (final String quoi in <String>['classe', 'horloge']) {
+      test('$quoi relue : une panne garde « Rejoindre », un refus le '
+          'retire', () async {
+        Object? erreur;
+        final SessionClockVM horloge = DonneesClasseDemo.horloge(
+          EtatDemoClasse.fenetreOuverte,
+        );
+        final ProviderContainer c = ProviderContainer(
+          retry: (int _, Object _) => null,
+          overrides: <Override>[
+            ..._surcharges(EtatDemoClasse.fenetreOuverte).skip(2),
+            groupeProvider(_id).overrideWith((Ref _) async {
+              final Object? e = quoi == 'classe' ? erreur : null;
+              // ignore: only_throw_errors
+              if (e != null) throw e;
+              return DonneesClasseDemo.groupe(EtatDemoClasse.fenetreOuverte)
+                  .avecHorloge(horloge);
+            }),
+            horlogeGroupeProvider(_id).overrideWith((Ref _) {
+              final Object? e = quoi == 'horloge' ? erreur : null;
+              return e == null
+                  ? Stream<SessionClockVM>.value(horloge)
+                  : Stream<SessionClockVM>.error(e);
+            }),
+          ],
+        );
+        addTearDown(c.dispose);
+        c.listen(entreeGroupeProvider(_cle), (_, _) {});
+        await pumpEventQueue();
+        bool rejoignable() =>
+            c.read(entreeGroupeProvider(_cle))?.rejoignable ?? false;
+        expect(rejoignable(), isTrue);
+        for (final (Object e, bool reste) in <(Object, bool)>[
+          (TimeoutException('reseau'), true),
+          (refusServeur, false),
+        ]) {
+          erreur = e;
+          c.invalidate(
+            quoi == 'classe' ? groupeProvider(_id) : horlogeGroupeProvider(_id),
+          );
+          await pumpEventQueue();
+          expect(rejoignable(), reste, reason: '$e');
+        }
+      });
+    }
 
     test('seances fermees : le bouton est retire, rien a rejoindre', () async {
       final ProviderContainer c = await _conteneur(

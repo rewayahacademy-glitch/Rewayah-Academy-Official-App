@@ -1,9 +1,17 @@
-import 'package:flutter/widgets.dart' show Size, SizedBox;
+import 'dart:io' show SocketException;
+
+import 'package:flutter/widgets.dart'
+    show Directionality, Size, SizedBox, TextDirection, Widget;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderContainer, ProviderScope, Ref;
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/tc_groupe/demonstration_groupes.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/groupes_supabase.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -11,6 +19,8 @@ import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
@@ -23,6 +33,7 @@ import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/annonces.dart';
 import '../../support/port_horloge_simule.dart';
+import '../../support/relecture_ratee.dart';
 import 'faux/faux_groupes.dart';
 import 'faux/faux_reseau.dart';
 import 'support/hote_tc_a.dart';
@@ -30,9 +41,10 @@ import 'support/hote_tc_a.dart';
 Future<void> _poser(
   WidgetTester tester, {
   List<Override> surcharges = const <Override>[],
+  bool avis = false,
 }) async {
   await tester.pumpWidget(
-    hoteTcA(const MesGroupesPage(), surcharges: surcharges),
+    hoteTcA(const MesGroupesPage(), surcharges: surcharges, avis: avis),
   );
   await tester.pump();
   await tester.pump();
@@ -54,6 +66,121 @@ void main() {
         expect(phrase.toLowerCase(), isNot(contains('offline')));
         expect(phrase, isNot(contains('غير متصل')), reason: phrase);
       }
+    }
+  });
+
+  // Le repli de fraicheur relit la page toutes les minutes : sur un reseau
+  // faible, une relecture ratee ne doit pas effacer ce qui est deja juste.
+  testWidgets('une relecture ratee garde la liste ; une premiere lecture '
+      'ratee dit l erreur', (WidgetTester tester) async {
+    bool panne = false;
+    final Override lecture = mesGroupesProvider.overrideWith((Ref ref) async {
+      if (panne) throw const SocketException('reseau');
+      return GroupesDemonstrationLocale().mesGroupes();
+    });
+    await avecLargeur(tester, largeurMobile, () async {
+      await _poser(
+        tester,
+        surcharges: <Override>[...surchargesDemonstration(), lecture],
+      );
+      expect(find.text('Classe Al-Fatiha'), findsOneWidget);
+      panne = true;
+      ProviderScope.containerOf(tester.element(find.byType(MesGroupesPage)))
+          .invalidate(mesGroupesProvider);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Classe Al-Fatiha'), findsOneWidget);
+      expect(find.text(LibellesGroupe.erreur), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await _poser(
+        tester,
+        surcharges: <Override>[...surchargesDemonstration(), lecture],
+      );
+      expect(find.text(LibellesGroupe.erreur), findsOneWidget);
+    });
+  });
+
+  testWidgets('une relecture en panne garde la liste, un refus la remplace', (
+    WidgetTester tester,
+  ) async {
+    Object? panne;
+    await avecLargeur(tester, largeurMobile, () async {
+      await _poser(
+        tester,
+        avis: true,
+        surcharges: <Override>[
+          ...surchargesDemonstration(),
+          mesGroupesProvider.overrideWith((Ref _) async {
+            final Object? erreur = panne;
+            // ignore: only_throw_errors
+            if (erreur != null) throw erreur;
+            return GroupesDemonstrationLocale().mesGroupes();
+          }),
+        ],
+      );
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(MesGroupesPage),
+        contenu: find.text('Classe Al-Fatiha'),
+        erreur: find.text(LibellesGroupe.erreur),
+        casser: (Object? e) => panne = e,
+        relire: (ProviderContainer c) => c.invalidate(mesGroupesProvider),
+      );
+    });
+  });
+
+  // CAPTURE_DIR=... : la panne qui dure, « Lu à 14:05 » et « Réessayer ».
+  group('captures, relecture ratee', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      testWidgets('lu a, ${langue.languageCode}', (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        bool panne = false;
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            child: hoteTcA(
+              Directionality(
+                textDirection: langue == AppLocale.ar
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                child: const CoucheAvis(
+                  avis: <Widget>[],
+                  child: MesGroupesPage(),
+                ),
+              ),
+              surcharges: <Override>[
+                ...surchargesDemonstration(),
+                mesGroupesProvider.overrideWith((Ref _) async {
+                  if (panne) throw const SocketException('reseau');
+                  return GroupesDemonstrationLocale().mesGroupes();
+                }),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        panne = true;
+        ProviderScope.containerOf(tester.element(find.byType(MesGroupesPage)))
+            .invalidate(mesGroupesProvider);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(AppDelais.lectureAncienne);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(AppMouvement.avisEntree);
+        await tester.pump(AppMouvement.avisEntree);
+        expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+        await capturerVue(tester, 'lu-a-390-${langue.languageCode}');
+      });
     }
   });
 
@@ -271,6 +398,49 @@ void main() {
           'teacher_id': 't1',
           'teacher_prenom': 'Aminata',
         });
+
+    testWidgets('horloge relue : une panne garde le bouton, un refus le '
+        'retire', (WidgetTester tester) async {
+      final DateTime debut = DateTime.utc(2026, 10, 30, 17);
+      final PortHorlogeSimule port = PortHorlogeSimule(
+        debutUtc: debut,
+        maintenant: () => debut.subtract(const Duration(minutes: 3)),
+      );
+      Object? erreur;
+      await tester.pumpWidget(
+        hoteTcA(
+          MesGroupesPage(onRejoindre: (_) {}),
+          surcharges: <Override>[
+            portGroupesProvider.overrideWithValue(
+              FauxPortGroupes(
+                groupes: <GroupSummaryVM>[classe('g', 'Classe Proche')],
+              ),
+            ),
+            horlogeClasseVivanteProvider.overrideWith((Ref _, String g) async* {
+              final Object? e = erreur;
+              // ignore: only_throw_errors
+              if (e != null) throw e;
+              yield await port.horlogeDe(groupeId: g);
+            }),
+            serviceReseauProvider.overrideWithValue(const FauxServiceReseau()),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      final ProviderContainer c = ProviderScope.containerOf(
+        tester.element(find.byType(MesGroupesPage)),
+      );
+      await horlogeRelue(
+        tester,
+        rejoindre: find.text(t.classe.entree.rejoindre),
+        relire: (Object e) {
+          erreur = e;
+          c.invalidate(horlogeClasseVivanteProvider);
+        },
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
 
     testWidgets('la plus proche en tete et seule mise en avant ; pas de '
         'Rejoindre a T-21, Rejoindre a T-20 pile, une lecture par carte a '

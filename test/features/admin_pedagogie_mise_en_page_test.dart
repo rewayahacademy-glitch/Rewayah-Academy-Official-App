@@ -31,6 +31,7 @@ import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import '../capture/outil_capture.dart';
 import '../support/aucun_mot_coupe.dart';
 import '../support/demo/mode_demonstration.dart';
+import '../support/listes_par_pages.dart' show FauxServiceQualite;
 import '../support/selecteur_section.dart';
 
 Future<void> _monter(
@@ -133,24 +134,26 @@ final List<Override> _listesRemplies = <Override>[
         ),
     ],
   ),
-  anomaliesQualiteProvider.overrideWith(
-    (Ref _) async => <AnomalieQualite>[
-      for (int i = 0; i < 6; i++)
-        AnomalieQualite(
-          type:
-              TypeAnomalieQualite.values[i % TypeAnomalieQualite.values.length],
-          refId: 'r$i',
-          studentId: 's$i',
-          studentPrenom: 'Maryam',
-          studentNom: 'Benali',
-          teacherId: 't1',
-          teacherPrenom: 'Youssef',
-          teacherNom: 'Haddad',
-          depuis: _jour,
-          controleStatut: StatutControleQualite.ouvert,
-          controleNote: null,
-        ),
-    ],
+  // La demonstration pose deja le service : la page seule est remplie.
+  pageQualiteProvider.overrideWith(
+    (Ref _, ({VueQualite vue, String? curseur}) cle) =>
+        FauxServiceQualite(<AnomalieQualite>[
+          for (int i = 0; i < 6; i++)
+            AnomalieQualite(
+              type: TypeAnomalieQualite
+                  .values[i % TypeAnomalieQualite.values.length],
+              refId: 'r$i',
+              studentId: 's$i',
+              studentPrenom: 'Maryam',
+              studentNom: 'Benali',
+              teacherId: 't1',
+              teacherPrenom: 'Youssef',
+              teacherNom: 'Haddad',
+              depuis: _jour,
+              controleStatut: StatutControleQualite.ouvert,
+              controleNote: null,
+            ),
+        ]).page(cle.vue, curseur: cle.curseur),
   ),
   versionsProgrammeProvider.overrideWith(
     (Ref _) async => <VersionProgramme>[

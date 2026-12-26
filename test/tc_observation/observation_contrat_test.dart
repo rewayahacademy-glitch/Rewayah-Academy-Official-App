@@ -431,7 +431,12 @@ void main() {
       addTearDown(conteneur.dispose);
 
       for (final Future<Object?> lecture in <Future<Object?>>[
-        conteneur.read(portHistoriqueObservationsProvider).mesObservations(),
+        conteneur.read(portHistoriqueObservationsProvider).page((
+          enfantId: 'e1',
+          groupeId: null,
+          depuis: null,
+          ouvertes: null,
+        )),
         conteneur
             .read(portHistoriqueObservationsAdminProvider)
             .rechercher(const FiltreObservationsAdmin()),

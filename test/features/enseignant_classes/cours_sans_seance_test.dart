@@ -156,8 +156,11 @@ void main() {
                 <Map<String, dynamic>>[_ligne(garcons.id)],
               ),
             ),
-            cahiersEnRetardProvider.overrideWith(
-              (Ref _) async => const <CahierEnRetard>[],
+            aTerminerProvider.overrideWith(
+              (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                const <LigneATerminer>[],
+                curseur: curseur,
+              ),
             ),
             portConciergeProvider.overrideWithValue(concierge),
           ],

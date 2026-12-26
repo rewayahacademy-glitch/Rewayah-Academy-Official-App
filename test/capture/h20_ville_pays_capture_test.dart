@@ -259,14 +259,13 @@ final List<Override> _journee = <Override>[
       ),
     ],
   ),
-  cahiersEnRetardProvider.overrideWith(
-    (Ref _) async => const <CahierEnRetard>[],
+  aTerminerProvider.overrideWith(
+    (Ref _, String? curseur) async =>
+        PageATerminer.enMemoire(const <LigneATerminer>[], curseur: curseur),
   ),
   pausePrevueProvider.overrideWith((Ref _, String _) async => null),
-  valeurRegleProvider((
-    profilId: 'p-teacher',
-    cle: CleRegle.pauseEntreCours,
-  )).overrideWith((Ref _) async => 10),
+  valeurRegleProvider((profilId: 'p-teacher', cle: CleRegle.pauseEntreCours))
+      .overrideWith((Ref _) async => 10),
   monEcartVillePaysProvider.overrideWith((Ref _) async => _ecart),
 ];
 
@@ -314,8 +313,7 @@ void main() {
       (AppLocale.fr, const Size(1440, 900)),
       (AppLocale.ar, const Size(1440, 900)),
     ]) {
-      final String suffixe =
-          '${taille.width.toInt()}_${langue.languageCode}';
+      final String suffixe = '${taille.width.toInt()}_${langue.languageCode}';
       final TextDirection sens = langue == AppLocale.ar
           ? TextDirection.rtl
           : TextDirection.ltr;
@@ -363,9 +361,7 @@ void main() {
           hoteCapture(const JourneePage(), surcharges: _journee),
         );
         await stabiliser(tester);
-        debugPrint(
-          'PNG ${await capturerVue(tester, 'h20_journee_$suffixe')}',
-        );
+        debugPrint('PNG ${await capturerVue(tester, 'h20_journee_$suffixe')}');
       });
 
       // 4. Le dossier, cote direction.

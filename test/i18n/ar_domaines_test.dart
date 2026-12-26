@@ -65,7 +65,9 @@ const Map<String, int> _domaines = <String, int>{
   'ficheEleve': 80,
   'parcours': 80,
   'eleveConnexion': 70,
-  'eleve': 55,
+  // `eleve.suivi` est retire avec la liste de « Ma classe » : ses cours se
+  // lisent dans `historique.mois`.
+  'eleve': 45,
   'presence': 20,
   'priere': 10,
   // L'avant-salle, de T-20 a T-5.

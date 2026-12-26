@@ -45,7 +45,6 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
-import '../../core/widgets/vue_etat_communication.dart';
 import '../suivi_foyer/filtres_historique.dart';
 import 'confirmation_envoi_annonce.dart';
 import 'port_annonces.dart';
@@ -450,9 +449,7 @@ class _PublieurAnnonceState extends ConsumerState<PublieurAnnonce> {
       child: PageShell(
         titre: t.com.annonces.simple.titre,
         onRetour: _retour,
-        bandeauHorsLigne: BandeauHorsLigneCommunication(
-          message: t.com.annonces.administration.horsLigne,
-        ),
+        mentionHorsLigne: true,
         // R-25 : Ctrl+Entree (Cmd+Entree) envoie depuis un champ ; Entree
         // garde le saut de ligne.
         child: raccourciEnvoi(

@@ -36,7 +36,8 @@ import 'package:rewayah_academy/features/journee/journee_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
-import '../features/historique/support_historique.dart' show monterHistorique;
+import '../features/historique/support_historique.dart'
+    show monterHistorique, seancesFoyerA, toucher;
 import '../fixtures/ped_apres/faux_partage_pedagogique.dart';
 import '../fixtures/tuteur/faux_classes_foyer.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart';
@@ -44,6 +45,7 @@ import '../fixtures/tuteur/foyers.dart';
 import '../router/support_routeur.dart' hide stabiliser;
 import '../support/demo/enseignant_demo.dart';
 import '../support/harnais.dart';
+import '../support/mois_de_cours.dart';
 import 'outil_capture.dart';
 
 const String _dossier = 'NAV-FAMILLE-ENSEIGNANT';
@@ -315,13 +317,8 @@ void main() {
           Routes.tuteurSuivi,
         );
         await _photo(tester, '3a_historique', largeur);
-        final Finder ligne = find.byKey(
-          const ValueKey<String>('seance-s-presente-foyer-a-eleve-1'),
-        );
-        await tester.ensureVisible(ligne);
-        await stabiliser(tester);
-        await tester.tap(ligne);
-        await stabiliser(tester);
+        await ouvrirCours(tester, seancesFoyerA.first);
+        await toucher(tester, find.text(t.historique.detailSeance));
         expect(find.byType(DetailSeancePage), findsOneWidget);
         await _photo(tester, '3b_compte_rendu', largeur);
         final Finder classe = find.text(

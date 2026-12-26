@@ -11,9 +11,14 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/gestes_salle.dart';
 import 'package:rewayah_academy/core/video/signal_rappel.dart';
@@ -25,7 +30,8 @@ import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
     show ChronoSalle, heureServeurConnueProvider;
 
 import '../../capture/outil_capture.dart';
-import '../../support/harnais.dart' show FauxMoteurSalle;
+import '../../support/harnais.dart'
+    show FauxMoteurFermeture, FauxMoteurSalle, FauxServicePresence;
 import '../../support/salle_chrono.dart';
 
 class _Cloche implements JoueurCloche {
@@ -53,9 +59,14 @@ Future<FauxMoteurSalle> _reduire(
   required String role,
   required DateTime Function() horloge,
   required _Cloche cloche,
+  // La couche des avis de l'application, et la presence des eleves.
+  bool avis = false,
+  bool venu = true,
 }) async {
-  fixerVueCapture(tester, const Size(390, 844), 2);
-  final FauxMoteurSalle moteur = FauxMoteurSalle();
+  fixerVueCapture(tester, const Size(390, 844), avis ? 1 : 2);
+  final FauxMoteurSalle moteur = avis
+      ? FauxMoteurFermeture()
+      : FauxMoteurSalle();
   final GoRouter routeur = GoRouter(
     initialLocation: Routes.salle,
     routes: <RouteBase>[
@@ -67,6 +78,11 @@ Future<FauxMoteurSalle> _reduire(
       GoRoute(
         path: Routes.eleve,
         builder: (BuildContext _, GoRouterState _) => const SizedBox.expand(),
+      ),
+      GoRoute(
+        path: Routes.pointSeancePour(':id'),
+        builder: (BuildContext _, GoRouterState etat) =>
+            Scaffold(body: Text('cahier de ${etat.pathParameters['id']}')),
       ),
     ],
   );
@@ -84,6 +100,7 @@ Future<FauxMoteurSalle> _reduire(
         maintenant: DateTime.utc(2026, 12, 18, 6),
         horloge: horloge,
         autres: <Override>[
+          horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
           signalRappelProvider.overrideWithValue(() {}),
           signalChronoProvider.overrideWithValue(() {}),
           portGestesSalleProvider.overrideWithValue(_Gestes()),
@@ -101,8 +118,20 @@ Future<FauxMoteurSalle> _reduire(
         child: MaterialApp.router(
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
           routerConfig: routeur,
-          builder: (BuildContext _, Widget? app) =>
-              BarreSeanceEnDirect(routeur: routeur, child: app!),
+          builder: (BuildContext _, Widget? app) {
+            final Widget page = BarreSeanceEnDirect(
+              routeur: routeur,
+              child: app!,
+            );
+            return avis
+                ? Overlay.wrap(
+                    child: CoucheAvis(
+                      avis: const <Widget>[BandeauAvisEphemere()],
+                      child: page,
+                    ),
+                  )
+                : page;
+          },
         ),
       ),
     ),
@@ -113,6 +142,12 @@ Future<FauxMoteurSalle> _reduire(
   await tester.pump(const Duration(seconds: 1));
   expect(find.byType(SallePage), findsNothing);
   expect(find.byKey(BarreSeanceEnDirect.cleIle), findsOneWidget);
+  if (!venu) {
+    (ProviderScope.containerOf(
+          tester.element(find.byType(BarreSeanceEnDirect)),
+        ).read(servicePresenceProvider) as FauxServicePresence).lignes =
+        const <PresenceParticipant>[];
+  }
   return moteur;
 }
 
@@ -285,6 +320,61 @@ void main() {
       await tester.pump();
       expect(moteur.departs, departsAvant + 1);
       expect(cloche.sonneries, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final (String role, bool venu) in const <(String, bool)>[
+    ('teacher', true),
+    ('teacher', false),
+    ('student', true),
+  ]) {
+    testWidgets('CAHIER-FIABLE, $role${venu ? '' : ', personne n est venu'} : '
+        'le cours finit pendant qu il est sur une autre page', (
+      WidgetTester tester,
+    ) async {
+      DateTime maintenant = _coupure.subtract(const Duration(seconds: 3));
+      await _reduire(
+        tester,
+        role: role,
+        horloge: () => maintenant,
+        cloche: _Cloche(),
+        avis: true,
+        venu: venu,
+      );
+      expect(find.text(t.pointSeance.finAilleurs), findsNothing);
+      maintenant = _coupure.add(margeCoupureLocale);
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      // On ne l'arrache pas a sa page.
+      expect(find.textContaining('cahier de'), findsNothing);
+      final Finder avis = find.text(t.pointSeance.finAilleurs);
+      if (role == 'student' || !venu) {
+        expect(avis, findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        return;
+      }
+      expect(avis, findsOneWidget);
+      if (dossierCapture != null) {
+        await capturerVue(tester, 'fin-ailleurs-390');
+      }
+      // Un avis court passe devant, puis il revient ; le temps ne l'emporte
+      // pas.
+      ProviderScope.containerOf(tester.element(find.byType(CoucheAvis)))
+          .read(avisEphemereProvider.notifier)
+          .dire('Un message');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(avis, findsNothing);
+      await tester.pump(AppMouvement.retourLocalMaintien);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(minutes: 10));
+      expect(avis, findsOneWidget);
+      await tester.tap(find.byKey(BandeauAvisEphemere.cleAnnuler));
+      await tester.pumpAndSettle();
+      expect(find.text('cahier de s1'), findsOneWidget);
+      expect(avis, findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
   }

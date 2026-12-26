@@ -8,8 +8,8 @@
 ///     le dit. Une cle d'idempotence est tiree pour un contenu donne : un
 ///     double appui, ou un nouvel essai apres une reponse perdue, ne met
 ///     jamais deux e-mails en file ; elle change des que le contenu change.
-///   * **Envois** : la file, filtree par statut, avec la relance d'un e-mail
-///     non envoye ou annule.
+///   * **Envois** : la file, vingt e-mails a la fois, filtree par statut, avec
+///     la relance d'un e-mail non envoye ou annule.
 ///   * **Adresses d'envoi** : les categories et l'alias dont chacune part, en
 ///     lecture seule.
 ///
@@ -31,6 +31,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_courriels.dart';
 import '../../core/capacites/port_langues_communication.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -53,6 +54,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/rangee_filtres.dart';
@@ -68,11 +70,15 @@ final courrielsCategoriesProvider =
       retry: (int _, Object _) => null,
     );
 
-/// La file d'envoi, lue au serveur, filtree par [StatutCourriel] (nul : tous).
+/// Une page de la file d'envoi, filtree par [StatutCourriel] (nul : tous).
 final courrielsFileProvider = FutureProvider.autoDispose
-    .family<List<CourrielSortant>, StatutCourriel?>(
-      (Ref ref, StatutCourriel? statut) =>
-          ref.watch(portCourrielsProvider).lister(statut: statut),
+    .family<
+      PageCurseur<CourrielSortant>,
+      ({StatutCourriel? statut, String? curseur})
+    >(
+      (Ref ref, ({StatutCourriel? statut, String? curseur}) page) => ref
+          .watch(portCourrielsProvider)
+          .page(statut: page.statut, curseur: page.curseur),
       retry: (int _, Object _) => null,
     );
 
@@ -647,9 +653,6 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
 
   Widget _sectionFile() {
     final f = t.courriels.admin.file;
-    final AsyncValue<List<CourrielSortant>> valeur = ref.watch(
-      courrielsFileProvider(_filtre),
-    );
     final RetourRelance? retour = _retourRelance;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -692,25 +695,28 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
             _messageRelance(retour),
             bon: retour == RetourRelance.relance,
           ),
-        BlocAsynchrone<List<CourrielSortant>>(
-          key: const ValueKey<String>('courriels-file-bloc'),
-          valeur: valeur,
+        ListeParPages<PageCurseur<CourrielSortant>>(
+          key: const ValueKey<String>('courriels-file'),
+          lecture: (String? curseur) =>
+              courrielsFileProvider((statut: _filtre, curseur: curseur)),
+          filtre: _filtre,
           squelette: const Skeleton.liste(lignes: 3),
-          onReessayer: () => ref.invalidate(courrielsFileProvider),
+          piedToujours: true,
+          titreEchec: f.sansDonnees,
           vide: EmptyState(
             key: const ValueKey<String>('courriels-file-vide'),
             message: f.vide,
             icone: AppIcons.rienAAfficher,
             registre: RegistreVide.subi,
           ),
-          erreurVersEtat: (Object e, VoidCallback? reessayer) => _etatErreur(
+          etatEchec: (Object e, VoidCallback? reessayer) => _etatErreur(
             e,
             reessayer,
             cle: 'courriels-file',
             erreur: f.erreur,
             sansDonnees: f.sansDonnees,
           ),
-          construire: (List<CourrielSortant> lus) {
+          construire: (PageCurseur<CourrielSortant> page) {
             final Map<String, String> libelles = <String, String>{
               for (final CategorieCourriel c
                   in ref.watch(courrielsCategoriesProvider).value ??
@@ -728,7 +734,7 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
             return PileCartes(
               key: const ValueKey<String>('courriels-file-contenu'),
               children: <Widget>[
-                for (final CourrielSortant x in lus)
+                for (final CourrielSortant x in page.lignes)
                   _CarteCourriel(
                     courriel: x,
                     libelleCategorie: libelles[x.categorie] ?? x.categorie,

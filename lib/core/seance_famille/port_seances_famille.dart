@@ -8,10 +8,15 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../capacites/capacite_indisponible.dart';
 import '../domain/enums.dart';
+import '../i18n/strings.g.dart' show LocaleSettings;
 import '../planning/service_planning.dart';
 import '../reseau/sondage_regulier.dart';
+import '../session/session_controleur.dart' show sessionProvider;
 import '../suivi/service_suivi.dart' show serviceSuiviProvider;
+import '../tc_horloge/mon_horloge.dart' show monHorlogeProvider;
+import '../tc_horloge/port_horloge_seance.dart';
 import '../tc_horloge/session_clock_vm.dart';
+import '../theme/app_delais.dart';
 import 'seance_famille.dart';
 
 /// Les seances du foyer, vues par la famille (contrat K2).
@@ -28,8 +33,9 @@ abstract interface class PortSeancesFamille {
   /// La derniere seance passee d'un eleve, annulee ou non tenue comprise.
   Future<SeanceFamille?> derniere(String eleveId);
 
-  /// Les seances du foyer, la plus recente d'abord, filtrees par eleve et par
-  /// periode (debut compris dans la periode).
+  /// Les seances du foyer du passe recent et a venir, la plus recente d'abord,
+  /// filtrees par eleve et par periode (debut compris dans la periode). Les
+  /// cours plus anciens se lisent un mois a la fois, dans `ServiceSuivi`.
   Future<List<SeanceFamille>> historique({
     String? eleveId,
     DateTimeRange? periode,
@@ -98,11 +104,13 @@ const Set<StatutSeance> _statutsClos = <StatutSeance>{
 
 /// La seance famille d'une ligne de `mes_seances_v`, sans horloge serveur.
 ///
-/// `mes_seances_v` ne porte ni `groupe_id`, ni titre ni photo d'enseignant :
-/// ces champs restent nuls, jamais devines.
+/// La Classe ([SeanceFamille.groupeId]) suit la seance jusqu'au billet : sans
+/// elle, l'enfant qui entre depuis l'appareil du parent perd la page retenue et
+/// le depassement regle de sa Classe.
 SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
   seanceId: seance.id,
   eleveId: seance.eleveId,
+  groupeId: seance.groupeId,
   debutUtc: seance.debut.toUtc(),
   finPrevueUtc: seance.fin.toUtc(),
   statutServeur: seance.statut,
@@ -225,6 +233,15 @@ SeanceFamille? derniereParmi(
   return retenue;
 }
 
+/// L'horloge d'une seance, avec les heures pour lesquelles elle a ete demandee.
+typedef _HorlogeLue = ({
+  DateTime debutUtc,
+  DateTime finUtc,
+  Object pourQui,
+  DateTime demandeeLe,
+  Future<SessionClockVM?> horloge,
+});
+
 /// L'adaptateur reel, sur les sources existantes.
 ///
 /// - Les seances : `mes_seances_v` par `ServicePlanning.seances()`, relue a
@@ -245,20 +262,31 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
   SeancesFamilleDepuisPlanning({
     required this._lireSeances,
     required this._horlogeAppareilUtc,
-    this._lireHistorique,
+    this._lireDerniere,
+    this._lireSeance,
     this._lireMaintenantServeur,
     this._lireHorloge,
+    this._pourQui,
     this.cadence = cadenceSeanceFamille,
   });
 
   final Future<List<Seance>> Function() _lireSeances;
   final DateTime Function() _horlogeAppareilUtc;
 
-  /// Les seances les plus recentes d'abord, au-dela de la fenetre de
+  /// La derniere seance finie d'un eleve, au-dela de la fenetre de
   /// [_lireSeances] ; sans elle, la fenetre seule.
-  final Future<List<Seance>> Function()? _lireHistorique;
+  final Future<Seance?> Function(String eleveId)? _lireDerniere;
+
+  /// Une seance precise, au-dela de la meme fenetre.
+  final Future<Seance?> Function(String seanceId, {String? eleveId})?
+  _lireSeance;
   final Future<DateTime> Function()? _lireMaintenantServeur;
   final Future<SessionClockVM?> Function(String seanceId)? _lireHorloge;
+
+  /// Pour qui l'horloge d'une seance est rendue : le compte, son fuseau et la
+  /// langue (ses heures et ses dates en dependent). `null`, ou une lecture qui
+  /// rend `null` : aucune horloge n'est gardee.
+  final Object? Function()? _pourQui;
 
   /// La cadence de [suivre]. Decidee ici, jamais par un widget.
   final Duration cadence;
@@ -268,25 +296,59 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     for (final Seance s in await _lireSeances()) seanceFamilleDepuis(s),
   ];
 
-  /// Les seances plus anciennes, sans celles de [deja].
-  Future<List<SeanceFamille>> _plusAnciennes(List<SeanceFamille> deja) async {
-    final Future<List<Seance>> Function()? lire = _lireHistorique;
-    if (lire == null) return const <SeanceFamille>[];
-    final Set<(String, String)> connues = <(String, String)>{
-      for (final SeanceFamille s in deja) (s.seanceId, s.eleveId),
-    };
-    return <SeanceFamille>[
-      for (final Seance s in await lire())
-        if (!connues.contains((s.id, s.eleveId))) seanceFamilleDepuis(s),
-    ];
-  }
-
   Future<SeanceFamille> _avecHorloge(SeanceFamille seance) async {
     final Future<SessionClockVM?> Function(String)? lire = _lireHorloge;
     if (lire == null) {
       return seance;
     }
-    return avecHorlogeServeur(seance, await lire(seance.seanceId));
+    try {
+      return avecHorlogeServeur(seance, await _horlogeGardee(seance, lire));
+    } on Object {
+      // L'horloge manque : la seance se montre quand meme, sans fenetre.
+      return seance;
+    }
+  }
+
+  /// Les horloges lues, par seance : la prochaine et la derniere, relues a
+  /// chaque signal, ne redemandent rien tant que la seance garde ses heures.
+  final Map<String, _HorlogeLue> _horloges = <String, _HorlogeLue>{};
+
+  Future<SessionClockVM?> _horlogeGardee(
+    SeanceFamille seance,
+    Future<SessionClockVM?> Function(String) lire,
+  ) {
+    final Object? pourQui = _pourQui?.call();
+    if (pourQui == null) return lire(seance.seanceId);
+    final DateTime maintenant = _horlogeAppareilUtc();
+    final _HorlogeLue? lue = _horloges[seance.seanceId];
+    if (lue != null &&
+        lue.pourQui == pourQui &&
+        lue.debutUtc == seance.debutUtc &&
+        lue.finUtc == seance.finPrevueUtc &&
+        maintenant.difference(lue.demandeeLe).abs() <
+            AppDelais.horlogeSeanceGardee) {
+      return lue.horloge;
+    }
+    final Future<SessionClockVM?> horloge = lire(seance.seanceId);
+    final _HorlogeLue neuve = (
+      debutUtc: seance.debutUtc,
+      finUtc: seance.finPrevueUtc,
+      pourQui: pourQui,
+      demandeeLe: maintenant,
+      horloge: horloge,
+    );
+    _horloges[seance.seanceId] = neuve;
+    void oublier() {
+      if (_horloges[seance.seanceId] == neuve) {
+        _horloges.remove(seance.seanceId);
+      }
+    }
+
+    // Rien n'est garde d'un echec ni d'une reponse vide.
+    horloge.then((SessionClockVM? h) {
+      if (h == null) oublier();
+    }, onError: (Object _) => oublier());
+    return horloge;
   }
 
   /// La reference de choix : l'horloge serveur si elle repond, sinon celle de
@@ -305,27 +367,30 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
 
   @override
   Future<SeanceFamille?> prochaine(String eleveId) async {
+    // Ensemble, pour ne pas attendre l'heure apres les seances.
+    final Future<DateTime> reference = _reference();
     final SeanceFamille? retenue = prochaineParmi(
       await _toutes(),
       eleveId: eleveId,
-      referenceUtc: await _reference(),
+      referenceUtc: await reference,
     );
     return retenue == null ? null : _avecHorloge(retenue);
   }
 
   @override
   Future<SeanceFamille?> derniere(String eleveId) async {
-    final List<SeanceFamille> recentes = await _toutes();
-    final DateTime reference = await _reference();
+    final Future<DateTime> reference = _reference();
+    final SeanceFamille? retenue = derniereParmi(
+      await _toutes(),
+      eleveId: eleveId,
+      referenceUtc: await reference,
+    );
+    if (retenue != null) return _avecHorloge(retenue);
     // Un eleve en pause depuis longtemps garde sa derniere seance.
-    final SeanceFamille? retenue =
-        derniereParmi(recentes, eleveId: eleveId, referenceUtc: reference) ??
-        derniereParmi(
-          await _plusAnciennes(recentes),
-          eleveId: eleveId,
-          referenceUtc: reference,
-        );
-    return retenue == null ? null : _avecHorloge(retenue);
+    final Seance? ancienne = await _lireDerniere?.call(eleveId);
+    return ancienne == null
+        ? null
+        : _avecHorloge(seanceFamilleDepuis(ancienne));
   }
 
   @override
@@ -339,8 +404,7 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     // ferait N appels) ; une seance passee se lit par son statut. Plafond :
     // une ligne sans statut clos reste `horaireIncertain` ; relever alors
     // l'horloge de la seule seance ouverte en detail, via [seance].
-    final List<SeanceFamille> recentes = await _toutes();
-    return <SeanceFamille>[...recentes, ...await _plusAnciennes(recentes)]
+    return (await _toutes())
         .where(
           (SeanceFamille s) =>
               (eleveId == null || s.eleveId == eleveId) &&
@@ -355,20 +419,19 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
 
   @override
   Future<SeanceFamille?> seance(String seanceId, {String? eleveId}) async {
-    SeanceFamille? dans(List<SeanceFamille> lues) {
-      for (final SeanceFamille s in lues) {
-        if (s.seanceId == seanceId &&
-            (eleveId == null || s.eleveId == eleveId)) {
-          return s;
-        }
+    for (final SeanceFamille s in await _toutes()) {
+      if (s.seanceId == seanceId && (eleveId == null || s.eleveId == eleveId)) {
+        return _avecHorloge(s);
       }
-      return null;
     }
-
-    final List<SeanceFamille> recentes = await _toutes();
-    final SeanceFamille? trouvee =
-        dans(recentes) ?? dans(await _plusAnciennes(recentes));
-    return trouvee == null ? null : _avecHorloge(trouvee);
+    final Seance? ancienne = await _lireSeance?.call(
+      seanceId,
+      eleveId: eleveId,
+    );
+    // La seance d'un autre enfant du foyer n'est pas celle demandee.
+    return ancienne == null || (eleveId != null && ancienne.eleveId != eleveId)
+        ? null
+        : _avecHorloge(seanceFamilleDepuis(ancienne));
   }
 
   @override
@@ -380,12 +443,17 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     const CapaciteIndisponible('DB-CRS-03'),
   );
 
+  /// La lecture de l'heure en cours : les profils d'un foyer, lus ensemble, la
+  /// partagent.
+  Future<DateTime>? _heureEnVol;
+
   @override
-  Future<DateTime> maintenantServeurUtc() {
+  Future<DateTime> maintenantServeurUtc() =>
+      _heureEnVol ??= _lireHeure().whenComplete(() => _heureEnVol = null);
+
+  Future<DateTime> _lireHeure() async {
     final Future<DateTime> Function()? lire = _lireMaintenantServeur;
-    if (lire == null) {
-      return Future<DateTime>.error(const CapaciteIndisponible('DB-TRV-07'));
-    }
+    if (lire == null) throw const CapaciteIndisponible('DB-TRV-07');
     return lire();
   }
 
@@ -434,20 +502,41 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
 
 /// Le port des seances employe par l'application.
 ///
-/// **Horloge serveur non branchee sur cette base** (dependance DB-TRV-07) :
-/// l'adaptateur `HorlogeSeanceSupabase` n'existe que dans le commit `33503fe`,
-/// dont la reprise (point P8, phase 0a) n'etait pas commitee quand ce contrat
-/// a ete pose. Le coordinateur branche ici `lireMaintenantServeur` et
-/// `lireHorloge` sur l'adaptateur reel une fois la reprise integree, et
-/// **jamais** sur `HorlogeSeanceDemonstration`. D'ici la, toute seance dont le
-/// statut ne tranche pas est en `horaireIncertain`.
+/// L'heure et la fenetre d'une seance viennent du serveur
+/// ([portHorlogeSeanceProvider]), lues au moment de l'appel, et attendues au
+/// plus [AppDelais.heureServeurMax] : une heure qui tarde vaut une heure
+/// absente, elle ne retient ni l'accueil ni l'attente de la salle. Une reponse
+/// tardive ne peut que retarder l'heure lue, jamais l'avancer.
 final Provider<PortSeancesFamille> portSeancesFamilleProvider =
     Provider<PortSeancesFamille>((Ref ref) {
       final ServicePlanning planning = ref.watch(servicePlanningProvider);
       return SeancesFamilleDepuisPlanning(
         lireSeances: planning.seances,
-        lireHistorique: () => ref.read(serviceSuiviProvider).seances(),
+        lireDerniere: (String eleveId) =>
+            ref.read(serviceSuiviProvider).derniere(eleveId),
+        lireSeance: (String id, {String? eleveId}) async =>
+            (await ref.read(serviceSuiviProvider).cours(id, eleveId: eleveId))
+                ?.seance,
         horlogeAppareilUtc: () => DateTime.now().toUtc(),
+        lireMaintenantServeur: () => ref
+            .read(portHorlogeSeanceProvider)
+            .maintenantServeurUtc()
+            .timeout(AppDelais.heureServeurMax),
+        lireHorloge: (String seanceId) => ref
+            .read(portHorlogeSeanceProvider)
+            .horlogeDe(groupeId: '', sessionId: seanceId)
+            .timeout(AppDelais.heureServeurMax),
+        pourQui: () {
+          try {
+            return (
+              ref.read(sessionProvider).profileId,
+              ref.read(monHorlogeProvider).value?.moi?.fuseau,
+              LocaleSettings.currentLocale,
+            );
+          } on Object {
+            return null;
+          }
+        },
       );
     });
 
