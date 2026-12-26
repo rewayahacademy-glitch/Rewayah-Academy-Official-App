@@ -71,7 +71,7 @@ SELECT public.pauses_eleve_lecture(pg_temp.u('e1')) -> 'mois_proposes' AS propos
 RESET ROLE;
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
-SELECT public.pause_exception_accorder(pg_temp.u('e1'), NULL, pg_temp.auj() + 5, 'Maladie soudaine');
+SELECT public.pause_exception_accorder(pg_temp.u('e1'), NULL, pg_temp.mois(1) - 1, 'Maladie soudaine');
 SELECT public.pauses_a_traiter() AS file \gset r4_
 RESET ROLE;
 SELECT pg_temp.vrai(:'r2_statut' = 'acceptee' AND pg_catalog.jsonb_array_length(:'r3_proposes'::jsonb) = 12

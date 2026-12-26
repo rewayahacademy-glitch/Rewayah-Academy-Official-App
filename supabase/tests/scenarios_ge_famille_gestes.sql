@@ -181,7 +181,8 @@ VALUES
 
 -- Une pause acceptee, a venir, du double de A (annulee par le retrait, elle ne revient pas avec l'inverse).
 INSERT INTO public.pauses_eleve (student_id, type, debut, fin, statut, acceptation, motif, decidee_par, decidee_par_nom)
-VALUES (pg_temp.p(42), 'exception', private.jour_academie() + 5, private.jour_academie() + 12,
+VALUES (pg_temp.p(42), 'exception', (private.fac_mois_courant() + interval '2 months')::date,
+        (private.fac_mois_courant() + interval '3 months - 1 day')::date,
         'acceptee', 'direction', 'Fixture pause', pg_temp.p(1), 'Direction Un');
 
 -- Le credit de 30 USD sur le compte de la titulaire de A, et une ligne de progression du double de B. Ces deux tables

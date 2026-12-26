@@ -281,6 +281,8 @@ isole scenarios_s2b_geste_paie.sql
 isole scenarios_s2c_une_seule_fois.sql
 isole scenarios_s2d_somme_verifiee.sql
 isole scenarios_s2e_dernier_jour.sql
+# Un mois en pause ne se paie pas (25/12) : facture, avance, dette, rappels, coupure, paie de l'enseignant ; compte toute la base.
+isole scenarios_pause_paiement.sql
 isole scenarios_s2f_apres_depart.sql
 # Choix « en classe » ou « cours individuel » (24/12, #1084) : la demande, le cours créé, les compteurs.
 scenarios_choix_individuel.sql
