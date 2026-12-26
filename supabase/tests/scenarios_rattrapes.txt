@@ -283,6 +283,7 @@ isole scenarios_s2d_somme_verifiee.sql
 isole scenarios_s2i_refus_banque.sql
 isole scenarios_s2j_refus_apres_solde.sql
 isole scenarios_s2k_contestation.sql
+isole scenarios_s2l_propre_remboursement.sql
 isole scenarios_s2e_dernier_jour.sql
 # Un mois en pause ne se paie pas (25/12) : facture, avance, dette, rappels, coupure, paie de l'enseignant ; compte toute la base.
 isole scenarios_pause_paiement.sql
