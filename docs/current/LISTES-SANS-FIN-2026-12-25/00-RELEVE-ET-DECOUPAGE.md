@@ -393,13 +393,15 @@ Relecture du pilote, 26/12 : et quand la relecture échoue aussi, sur un réseau
 
 - **Le résultat se lit en haut de l'écran**, même si la page a été quittée. Pour le profil d'un enfant, toute la fiche devenait
   « Impossible de charger ces informations » et la phrase ne se lisait jamais. La fiche reste, avec l'heure où elle a été lue.
+  Image, prise dans la version compilée : `enfant_suppression_sans_reponse`.
 - **Demande acceptée, relecture en échec** : la page montre la demande telle que l'académie vient de la confirmer, avec ses dates.
   Elle disait « Aucune demande en cours » et « Votre demande est enregistrée » ensemble.
 - **Évaluations et qualité** : « n'a pas pu être confirmé, vérifiez la liste », et plus « n'a pas abouti ». Un refus se dit en
   clair : l'évaluation a déjà un résultat, l'élève ou le niveau n'est plus disponible, le geste est réservé à la direction.
 - **Avis, e-mails, suppressions, évaluations, qualité** : une liste qui ne se relit pas après le geste dit aussitôt l'heure où elle
   a été lue. La phrase ne prétend plus « La liste est relue ».
-- Vingt-cinq essais neufs, trente-deux fautes posées, toutes refusées.
+- Vingt-neuf essais neufs, trente-deux fautes posées, toutes refusées. Chaque geste de ces pages est rejoué dans la version
+  compilée : réussi, refusé, réponse perdue, puis réponse perdue et plus rien ne se lit.
 
 ## Point 17 : un droit retiré ne laisse rien à l'écran
 
