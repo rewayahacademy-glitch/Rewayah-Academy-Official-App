@@ -59,7 +59,9 @@ abstract final class RoutesTcB {
   /// La taille choisie dans le livre, dans l'adresse.
   static const String parametreAge = 'age';
 
-  /// L'adresse du jeu d'une lecon : elle survit a un rechargement de la page.
+  /// L'adresse du jeu d'une lecon, qu'un lien peut ouvrir. Depuis le livre, le
+  /// jeu se pose par-dessus : le navigateur garde l'adresse du livre, et
+  /// recharger y ramene.
   static String versJeu(
     String resourceId, {
     required String lecon,

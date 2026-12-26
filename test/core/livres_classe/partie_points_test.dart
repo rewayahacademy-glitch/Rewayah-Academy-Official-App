@@ -141,7 +141,7 @@ void main() {
     );
   });
 
-  test('chaque lecon du livre a son jeu, avec des lettres deja montrees', () {
+  test('le jeu d\'une lecon : des lettres ecrites sur ses pages', () {
     Iterable<String> ecrits(List<OrdreDessin> ordres) sync* {
       for (final OrdreDessin o in ordres) {
         if (o is OrdreTexte) yield o.texte;
@@ -158,31 +158,34 @@ void main() {
         lettresDuJeu.keys.toSet(),
         reason: age.name,
       );
-      final Set<String> vues = <String>{};
-      String? faite;
+      // Sur les pages de cette lecon, pas d'une autre : l'alphabet est entier
+      // des la premiere, « deja montree » ne dirait rien.
+      final Map<String, Set<String>> ecrites = <String, Set<String>>{};
       for (final PageLue page in livre.pages('')) {
         final String? code = toutes[page.lieu.chapitre - 1].code;
         if (code == null) continue;
-        if (code != faite) {
-          // Le jeu d'une lecon ne montre que des lettres de ses pages, ou
-          // d'avant : on le relit quand toutes ses pages sont passees.
-          if (faite != null) {
-            expect(vues, containsAll(lettresDeLaLecon(faite)), reason: faite);
-          }
-          faite = code;
-        }
         for (final String s in ecrits(page.ordres)) {
-          vues.addAll(s.split('').where(formesDesLettres.containsKey));
+          (ecrites[code] ??= <String>{}).addAll(
+            s.split('').where(formesDesLettres.containsKey),
+          );
         }
+      }
+      for (final String code in lettresDuJeu.keys) {
         final List<String> jeu = lettresDeLaLecon(code);
-        expect(jeu, hasLength(3));
         expect(jeu.toSet(), hasLength(3), reason: code);
+        expect(ecrites[code], containsAll(jeu), reason: '${age.name}, $code');
         // Il y a au moins un point a remettre.
         expect(PartiePoints(jeu).total, greaterThan(0), reason: code);
       }
-      expect(vues, containsAll(lettresDeLaLecon(faite)), reason: faite);
-      expect(vues, formesDesLettres.keys.toSet());
     }
+    // Aucune lettre a points n'est oubliee.
+    expect(
+      lettresDuJeu.values.expand((String l) => l.split('')).toSet(),
+      containsAll(<String>[
+        for (final MapEntry<String, FormeLettre> l in formesDesLettres.entries)
+          if (l.value.nombre > 0) l.key,
+      ]),
+    );
     // Une adresse tapee a la main ouvre le premier jeu.
     expect(lettresDeLaLecon('Z9'), lettresDeLaLecon('L1'));
     expect(lettresDeLaLecon(null), lettresDeLaLecon('L1'));

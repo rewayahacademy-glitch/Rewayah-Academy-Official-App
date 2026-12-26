@@ -10,6 +10,8 @@ Directeur, 24/12/2026 : chaque support « en texte et en version jouée » ; « 
 
 Dans « Apprendre à lire », partie « Les lettres », la barre du bas porte **« Jouer »**. Un toucher ouvre le jeu de la leçon qu'on lit ; « Revenir au livre » ramène à la même page. L'ouverture du livre, l'annonce et la fin d'un chapitre n'ont pas de jeu : le bouton n'y est pas. Ailleurs (les trois autres parties, les autres livres), il n'y a pas de jeu, et la barre du bas ne change pas. Qui peut ouvrir le livre peut jouer ; un livre fermé ferme aussi son jeu.
 
+Ouvert depuis le livre, le jeu se pose par-dessus : recharger la page du navigateur ramène au livre, à la même page.
+
 Il ne se joue pas dans la salle : l'enseignant y partage les pages du livre.
 
 ## Ce qui s'y passe
@@ -22,8 +24,10 @@ Trois lettres de la leçon, avec leurs points. Les points s'en vont. On les reme
 | 14 à 17 ans | Khadija enlève les points et le met au défi. Il les remet de mémoire |
 | Adulte | On montre, on enlève, on remet. Vouvoiement |
 
-- **Une erreur se corrige.** La lettre fait non de la tête, une phrase dit quoi regarder (« dessus, ou dessous ? »), le point rentre à sa place. À la deuxième erreur, la main montre. Jamais de rouge, jamais de croix, jamais « raté ».
+- **Une erreur se corrige.** La lettre fait non de la tête, une phrase dit quoi regarder (« dessus, ou dessous ? »), le point rentre à sa place. À la deuxième erreur, la main montre, même quand il ne reste qu'un point à poser. Jamais de rouge, jamais de croix, jamais « raté ».
+- **Un point ne compte que s'il touche la lettre, ou la place éclairée de ses points.** Lâché plus loin, il revient sans un mot, et rien n'est noté. Si c'est le doigt qui touche la bonne place et le point qui est un peu au-dessus, il se pose (pilote, 26/12/2026).
 - **À la fin, on dit ce qui est vrai** : « Deux fenêtres allumées. Rejoue pour allumer la troisième. » Une lettre qui a demandé de l'aide porte « À renforcer », le mot des bilans de l'académie.
+- **Dans le phare, chaque lettre est entière, ses points compris** : la plus haute des trois donne sa taille aux deux autres. Ghayn y perdait son point et se lisait « 'ayn » (vu par le pilote le 26/12/2026) ; un essai mesure maintenant les 28 lettres sur l'image, fenêtre allumée et fenêtre éteinte.
 - **Une erreur pendant qu'on lui montre ne compte pas.**
 - **Ni chronomètre, ni points gagnés, ni classement, ni musique.**
 - **Aucune invocation, aucun nom d'Allah dans le jeu** (pilote, 24/12/2026, 11 h 33 UTC : pas dans un jeu sans les mots datés du directeur ; l'éternuement suffit à l'histoire). Un essai relit toutes les phrases des trois langues. La question est sur la page que relit le directeur ; s'il le veut, les paroles reviennent.
@@ -32,7 +36,9 @@ Trois lettres de la leçon, avec leurs points. Les points s'en vont. On les reme
 
 ## Quelles lettres
 
-Treize jeux, sur le nouveau plan d'« Apprendre à lire » (#1115, qui entre avec ce jeu) : les onze leçons des lettres, la page de l'alphabet, la révision. `lib/core/livres_classe/lettres_du_jeu.dart` les écrit une par une : des lettres qui se ressemblent (« jîm, ḥâ, khâ »). **Jamais une lettre que le livre n'a pas encore montrée** : un essai lit les lettres sur les pages du livre, dans l'ordre.
+Treize jeux, sur le nouveau plan d'« Apprendre à lire » (#1115, qui entre avec ce jeu) : les onze leçons des lettres, la page de l'alphabet, la révision. `lib/core/livres_classe/lettres_du_jeu.dart` les écrit une par une : des lettres qu'on confond (« jîm, ḥâ, khâ »). **Toutes sont écrites sur les pages de la leçon** : un essai les y cherche, leçon par leçon, aux trois âges. Ensemble, les treize jeux portent les quinze lettres à points.
+
+Corrigé le 26/12/2026 (pilote) : les leçons 8, 9 et 11 montraient ṣâd, ṭâ, ẓâ et noûn, qui ne sont pas sur leurs pages. La leçon 8 a maintenant ḍâd, ẓâ et yâ ; la 9, bâ, tâ et noûn ; la 11, fâ, qâf et wâw.
 
 Le dessin d'une lettre vient de la police du Coran, qui n'est ni modifiée ni redessinée : on cache ses points par-dessus, et on pose les nôtres, ronds. Un essai compare, lettre par lettre, l'image sans points à l'image de la police : pas un reste de point, pas un trait mangé.
 
@@ -54,6 +60,7 @@ Le dessin d'une lettre vient de la police du Coran, qui n'est ni modifiée ni re
 - **Une lettre qui attend se tient loin de la grande** : au moins un quart de sa taille. Côte à côte, deux lettres arabes trop proches se lisent comme une seule.
 - Un point se prend sur au moins 48 points d'écran, partout. Pris, il grossit, il a une ombre, il passe devant les mots ; à la souris, le curseur change. Au doigt, il se tient au-dessus du doigt.
 - On peut aussi toucher le dessus ou le dessous d'une lettre : le point suivant y va seul.
+- **Le second d'un double toucher ne compte pas** : au téléphone debout, celui de « Rejouer » tombait sur « J'ai regardé », et les lettres partaient avant d'être vues (pilote, 26/12/2026). Une phrase qui vient d'apparaître attend presque une demi-seconde avant de se laisser passer.
 - Au clavier et au lecteur d'écran, chaque lettre a deux places nommées : « Au-dessus de la lettre 1, bâ », « Au-dessous de la lettre 1, bâ ».
 - **Le lecteur d'écran dit ce que l'œil voit** : « bâ, un point dessous. tâ, deux points dessus. » Pendant que l'élève cherche, il ne dit que les noms : qu'une lettre n'ait pas de point, c'est à lui de le savoir. Une lettre réussie s'annonce, « tâ, deux points dessus : c'est juste », là où personne ne parle à l'écran (adolescent, adulte).
 - **Un bouton garde sa hauteur, plus que celle d'un doigt** (52 points) ; c'est son texte qui se resserre, sur une seule ligne. Les tailles du jeu viennent de l'écran : l'Interface guidée ne les change pas.
@@ -63,6 +70,7 @@ Le dessin d'une lettre vient de la police du Coran, qui n'est ni modifiée ni re
 - **Un appareil qui demande moins d'animations n'en a pas** : la mer et les nuages restent où ils sont ; le soleil change de place d'un coup, à chaque lettre ; rien ne saute, rien ne glisse ; la main ne passe pas, la place à viser s'éclaire. Vérifié le 24/12/2026 dans un vrai navigateur, sur 160 images d'une partie entière : une seule forme de la mer. Sans ce réglage, elle en prend quatre-vingt-douze.
 - **La main qui montre se couche** quand la consigne est juste sous la lettre : droite, elle en couvrait un mot.
 - Sur un téléphone couché, la consigne se lit dans le ciel : ni le soleil ni une étoile ne passent derrière elle.
+- **En arabe, le nom d'une lettre l'écrit avec son point (« جيم ») : il donnerait la réponse.** Pendant « بلا مساعدة », les noms se cachent ; chacun revient avec la réponse : la lettre faite, la main qui montre, ou « هذا الحرف بلا نقاط ». Tous sont là à la fin (pilote, 26/12/2026). En français et en anglais, un nom ne dit rien des points : il reste.
 - **En arabe** : le nom d'une lettre ou son numéro, dans une phrase, est isolé pour rester à sa place ; « الدرس 2 » tient sur une ligne, partout. Le piège à connaître ailleurs : un texte arabe mesuré sans largeur finie (dans un `FittedBox`) peut tomber sur deux lignes, parce que sa largeur est arrondie un dixième de point trop bas ; une largeur finie suffit.
 
 `test/features/livres_classe/plan_points_test.dart` relit les treize jeux sur trente-huit écrans, du plus petit téléphone (320 de large, même dans un navigateur) au grand écran : rien ne se touche, rien ne sort.
@@ -79,7 +87,7 @@ Le dessin d'une lettre vient de la police du Coran, qui n'est ni modifiée ni re
 | `lib/features/livres_classe/{scene,personnages,phare}_points.dart` | Ce qui se voit |
 | `lib/features/livres_classe/jeu_points_page.dart` | L'écran, et ses états : pas ouvert, pas joignable, en attente |
 
-Les phrases : `assets/i18n/*.i18n.json`, sous `livresClasse.jeuPoints`. Les essais : `test/core/livres_classe/partie_points_test.dart`, `test/features/livres_classe/{jeu,plan,paroles}_points_test.dart`, `lettre_sans_points_test.dart`.
+Les phrases : `assets/i18n/*.i18n.json`, sous `livresClasse.jeuPoints`. Les essais : `test/core/livres_classe/partie_points_test.dart`, `test/features/livres_classe/{jeu,plan,paroles,phare}_points_test.dart`, `lettre_sans_points_test.dart`.
 
 ## Les images
 
@@ -97,8 +105,9 @@ Les phrases : `assets/i18n/*.i18n.json`, sous `livresClasse.jeuPoints`. Les essa
 | 08 | Un adulte, sans aide |
 | 09 | Les deux plus petits écrans, aux trois âges : 320 sur 568 debout, 640 sur 360 couché |
 | 10 | En arabe, un enfant : il regarde, la main montre, la fin |
-| 11 | En arabe, un adulte : il regarde, sans aide, la fin |
+| 11 | En arabe, un adulte : il regarde ; sans aide, les noms se cachent ; la fin |
 | 12 | Une fenêtre large et basse (1280 sur 620), une petite tablette (600 sur 960) : les deux écrans corrigés le 24/12 au soir |
+| 13 | Le phare des leçons 4 et 10, une fenêtre éteinte, sur cinq écrans : ghayn, khâ et 'ayn entiers (26/12) |
 
 ## À relire par un enseignant
 

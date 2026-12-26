@@ -276,6 +276,9 @@ class MoteurPoints extends ChangeNotifier {
 
   double _temps = 0;
 
+  /// De combien la houle fait descendre une lettre, en cadratins.
+  static const double _creux = 9 / 330;
+
   /// 1 : chacune sur sa vague. 0 : toutes sur la meme, quand elles sont l'une
   /// sur l'autre, pour qu'on voie un seul dessin.
   final Ressort _vagues = Ressort(1, 6, 1);
@@ -403,7 +406,7 @@ class MoteurPoints extends ChangeNotifier {
   /// Montre comment poser un point sur la lettre [lettre] ; [fois] : combien de
   /// fois la main le refait.
   void montrer(int lettre, {int fois = 2}) {
-    final int? point = partie.libre;
+    final int? point = partie.aMontrer;
     if (point == null) return;
     final FormeLettre f = partie.formes[lettre];
     if (calme) {
@@ -417,9 +420,11 @@ class MoteurPoints extends ChangeNotifier {
     geste = GesteMontre(
       de: () => points[point].place,
       vers: () => lettres[lettre].point(x, y),
-      // Sans la houle : la main ne tremble pas.
-      couche: () =>
-          _plan.coucher(_placeLettre(lettre).dy + y * _tailleLettre(lettre)),
+      // Au creux de la vague, sans la suivre : la main ne tremble pas.
+      couche: () => _plan.coucher(
+        _placeLettre(lettre).dy +
+            (y + (berce ? _creux : 0)) * _tailleLettre(lettre),
+      ),
       fois: fois,
     );
     notifyListeners();
@@ -519,10 +524,13 @@ class MoteurPoints extends ChangeNotifier {
   /// Le doigt lache ; rend la place visee, ou `null`. C'est a l'histoire de
   /// poser le point, ou de le rendre ([rentrer]).
   PosePoint? lacher(Offset doigt, {required bool souris}) {
-    final PosePoint? ou =
-        zoneSous(_sousLeDoigt(doigt, souris: souris)) ?? zoneSous(doigt);
     vise = null;
-    return ou;
+    final PosePoint? point = zoneSous(_sousLeDoigt(doigt, souris: souris));
+    if (point != null) return point;
+    // Le doigt est sur la bonne place, et le point, au-dessus de lui, un peu
+    // plus haut : il se pose. Une erreur, elle, se voit : le point y touche.
+    final PosePoint? sous = zoneSous(doigt);
+    return sous != null && partie.attend(sous) ? sous : null;
   }
 
   /// Le point que tenait le doigt n'est plus tenu.
@@ -549,11 +557,25 @@ class MoteurPoints extends ChangeNotifier {
     );
   }
 
-  /// La lettre pas finie, et le cote, sous [p].
+  /// La place des points d'une lettre, de ce cote : ce qui s'eclaire quand on
+  /// en porte un.
+  Rect placeDesPoints(int lettre, ZonePoints zone) {
+    final LettrePoints l = lettres[lettre];
+    final (double x, double y) = partie.formes[lettre].place(zone, 1, 0);
+    final double em = l.taille.valeur;
+    return Rect.fromCenter(
+      center: l.point(x, y),
+      width: em * 0.5,
+      height: em * (zone == ZonePoints.dessus ? 0.34 : 0.26),
+    );
+  }
+
+  /// La lettre pas finie, et le cote, que touche un point tenu en [p] : le corps
+  /// de la lettre, ou la place de ses points. Plus loin, il ne repond a rien.
   PosePoint? zoneSous(Offset p) {
     if (entieres) return null;
     PosePoint? pres;
-    double au = double.infinity;
+    double au = _plan.rayon * grossi, milieu = double.infinity;
     for (final LettrePoints l in lettres) {
       if (partie.finie(l.rang) ||
           (arrangement == ArrangementPoints.seule && l.rang != devant)) {
@@ -561,23 +583,34 @@ class MoteurPoints extends ChangeNotifier {
       }
       final FormeLettre f = partie.formes[l.rang];
       final double k = l.taille.valeur;
-      final double x = (p.dx - l.place.dx) / k, y = (p.dy - l.place.dy) / k;
-      if (x < f.corps.$1 - 0.2 ||
-          x > f.corps.$3 + 0.2 ||
-          y < math.min(f.corps.$2, f.dessus.$2) - 0.34 ||
-          y > math.max(f.corps.$4, f.dessous.$2) + 0.3) {
-        continue;
-      }
-      final double d = (p.dx - l.place.dx).abs();
-      if (d >= au) continue;
-      au = d;
+      final Rect corps = Rect.fromLTRB(
+        l.place.dx + f.corps.$1 * k,
+        l.place.dy + f.corps.$2 * k,
+        l.place.dx + f.corps.$3 * k,
+        l.place.dy + f.corps.$4 * k,
+      );
+      final double d = <Rect>[
+        corps,
+        for (final ZonePoints z in ZonePoints.values) placeDesPoints(l.rang, z),
+      ].map((Rect r) => _ecart(r, p)).reduce(math.min);
+      final double m = (p.dx - l.place.dx).abs();
+      if (d > au || d == au && m >= milieu) continue;
+      (au, milieu) = (d, m);
       pres = (
         lettre: l.rang,
-        zone: y < f.seuil ? ZonePoints.dessus : ZonePoints.dessous,
+        zone: p.dy < l.place.dy + f.seuil * k
+            ? ZonePoints.dessus
+            : ZonePoints.dessous,
       );
     }
     return pres;
   }
+
+  /// De combien [p] est hors de [r].
+  static double _ecart(Rect r, Offset p) => Offset(
+    math.max(0, math.max(r.left - p.dx, p.dx - r.right)),
+    math.max(0, math.max(r.top - p.dy, p.dy - r.bottom)),
+  ).distance;
 
   // ───────── L'horloge ─────────
 
@@ -726,7 +759,7 @@ class MoteurPoints extends ChangeNotifier {
         l
           .._houle = Offset(
             math.sin(_temps * 0.55 + phase) * 5 * u,
-            math.sin(_temps * 1.35 + phase) * 9 * u,
+            math.sin(_temps * 1.35 + phase) * _creux * l.taille.valeur,
           )
           .._roulis = math.sin(_temps * 1.05 + phase * 1.7) * 2.6;
       }
@@ -863,6 +896,7 @@ class GesteMontre {
     t -= porte;
     if (t < _pose) {
       bout = b;
+      angle = couche();
       appui = 1 - _lisse(t / _pose);
       return true;
     }
