@@ -23,6 +23,8 @@ Dans « Juz 'Amma en grands mots », la barre du bas porte **« Écouter »**, �
 
 Aucun personnage, aucune musique, aucun point gagné. Le texte vient des pages du Coran de l'application, jamais retapé, avec sa police. Sans réseau, le texte reste et la page dit que le son n'arrive pas ; elle ne fait jamais semblant de lire.
 
+**Un appel, une alarme, un assistant vocal ferment le son ?** La lecture s'arrête au mot où elle en est, la page dit « Le son ne s'est pas ouvert », et un toucher la reprend. Aucun mot ne s'allume sans la voix, ni dans la suite des versets, ni quand on touche un mot. Ce que la page dit passe dans la barre du haut, à la place du titre : aucun mot n'est caché.
+
 ## La voix : d'où elle vient, et le droit de s'en servir
 
 - **Le cheikh Muhammad Siddîq al-Minshâwî, avec des enfants qui répètent** : mp3quran.net, « Rewayat Hafs A'n Assem - Educateur ». Le directeur l'a choisie le 22/12/2026.
@@ -47,6 +49,8 @@ Les ablutions entrent par le même chemin (`JOUER-LES-ABLUTIONS.md`), puis la pr
 
 - Les instants de chaque mot, relus un par un sur les fichiers entiers (1 262 phrases) ; ce que le navigateur en rend, comparé à l'original sur 122 passages : cinq millièmes de seconde d'écart au plus.
 - L'application construite comme en ligne, avec de vrais touchers : sept écrans, du petit téléphone à l'ordinateur, clair et sombre, élève, parent, enseignant, direction ; la flèche et le retour du navigateur ; une page lente, une page qui n'arrive pas. Une fois avec le vrai mp3quran.net.
+- Le son qui se ferme en pleine lecture, de trois façons (suspendu, fermé pour de bon, muet alors que l'appareil le dit ouvert), pendant un verset, pendant la place de l'élève, et sur un mot touché : zéro mot allumé en silence, la page le dit, la voix repart au toucher. Sans la correction du 26/12, le même essai est rouge : sept mots s'allumaient sans voix (`application/son-ferme.js`, branche `claude/supports-vivants`).
+- Chaque mot allumé reste visible un cinquième de seconde au moins ; un seul en avait besoin (83:19, « مَا »).
 - Le son dès le premier toucher, vérifié sur ce qui sort vraiment, pas sur ce qui s'affiche. Un iPhone n'ouvre le son qu'à la fin du toucher : la page l'attend, et s'il ne s'ouvre pas, elle demande de toucher encore.
 
 Les images : `docs/current/captures/E2E/ECOUTER-LE-CORAN/`.
