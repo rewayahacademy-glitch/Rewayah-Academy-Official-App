@@ -184,14 +184,12 @@ class _Mots extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final bool arabe = contientArabe(titre);
+    final TextStyle nu = textes.titleMedium ?? const TextStyle();
+    // Le Naskh n'a qu'une graisse : seul un titre latin s'epaissit.
     final TextStyle style = couleur.applyTo(
-      AppTypography.communication(
-        AppTypography.graisse(
-          textes.titleMedium ?? const TextStyle(),
-          FontWeight.w700,
-        ).copyWith(height: 1.15),
-        arabe: arabe,
-      ),
+      arabe
+          ? AppTypography.communication(nu, arabe: true)
+          : AppTypography.graisse(nu, FontWeight.w700).copyWith(height: 1.15),
     );
     final TextStyle petit = couleur.applyTo(
       (textes.labelMedium ?? const TextStyle()).copyWith(
