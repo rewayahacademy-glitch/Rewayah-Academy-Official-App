@@ -133,7 +133,6 @@ class ClasseListee {
     required this.groupe,
     this.seance,
     this.detail = const DetailClasse(),
-    this.cahierAValider = false,
     this.pointAEcrire = false,
   });
 
@@ -149,14 +148,8 @@ class ClasseListee {
   /// Niveau, langue, remplacement.
   final DetailClasse detail;
 
-  /// Vrai quand un cahier de seance de cette Classe n'est pas valide (K-45).
-  final bool cahierAValider;
-
   /// Vrai quand une seance de cette Classe attend son point de fin de seance.
   final bool pointAEcrire;
-
-  /// Vrai quand il reste quelque chose a ecrire apres un cours.
-  bool get aCompleter => pointAEcrire || cahierAValider;
 }
 
 /// 1. la Classe dont la seance est la plus proche, puis les suivantes dans
@@ -191,7 +184,6 @@ List<ClasseListee> classesTriees({
         groupe: g,
         seance: prochaines[g.id],
         detail: details[g.id] ?? const DetailClasse(),
-        cahierAValider: aTerminer?.classesCahier.contains(g.id) ?? false,
         pointAEcrire: aTerminer?.classesPoint.contains(g.id) ?? false,
       ),
   ];
@@ -856,18 +848,17 @@ class _CarteClasse extends ConsumerWidget {
                     Ecart.vSm,
                     Text(etape, style: doux),
                   ],
-                  if (classe.aCompleter ||
+                  if (classe.pointAEcrire ||
                       onOuvrir != null ||
                       pied != null) ...<Widget>[
                     Ecart.vMd,
                     const FiletCarte(),
                     Ecart.vMd,
-                    if (classe.aCompleter)
-                      _ResteAEcrire(point: classe.pointAEcrire),
-                    if (classe.aCompleter && pied != null) Ecart.vMd,
+                    if (classe.pointAEcrire) const _ResteAEcrire(),
+                    if (classe.pointAEcrire && pied != null) Ecart.vMd,
                     if (pied != null)
                       pied!
-                    else if (!classe.aCompleter)
+                    else if (!classe.pointAEcrire)
                       _OuvrirClasse(style: textes.labelLarge),
                   ],
                 ],
@@ -985,11 +976,10 @@ class _LigneClasse extends ConsumerWidget {
                     ),
                   Text(_joursEtHeure(classe, seances), style: doux),
                   Text(isolerSens(_effectif(classe)), style: doux),
-                  if (classe.aCompleter ||
+                  if (classe.pointAEcrire ||
                       classe.detail.remplacement) ...<Widget>[
                     Ecart.vXs,
                     MarquesClasse(
-                      cahierAValider: classe.cahierAValider,
                       pointAEcrire: classe.pointAEcrire,
                       remplacement: classe.detail.remplacement,
                     ),
@@ -1168,13 +1158,12 @@ class ClasseALaUne extends ConsumerWidget {
   }
 }
 
-/// Les marques d'une ligne de Mes Classes : le rappel « Cahier de transmission
-/// a valider » et la pastille « Remplacement ». Public pour que la galerie
+/// Les marques d'une ligne de Mes Classes : le rappel « Point de fin de seance a
+/// ecrire » et la pastille « Remplacement ». Public pour que la galerie
 /// montre le composant reel.
 class MarquesClasse extends StatelessWidget {
   /// Cree les marques ; au moins l'une des deux est vraie.
   const MarquesClasse({
-    required this.cahierAValider,
     required this.remplacement,
     super.key,
     this.pointAEcrire = false,
@@ -1187,15 +1176,12 @@ class MarquesClasse extends StatelessWidget {
   /// La seance de la Classe se tient.
   final bool enDirect;
 
-  /// Un cahier de la Classe attend sa validation (K-45).
-  final bool cahierAValider;
-
   /// La Classe est assuree en remplacement.
   final bool remplacement;
 
   @override
   Widget build(BuildContext context) => Wrap(
-    // Wrap, jamais Row : le mot « Cahier de transmission a valider » passe a la
+    // Wrap, jamais Row : le mot « Point de fin de seance a ecrire » passe a la
     // ligne et la pastille passe sous lui, au lieu de deborder a 320 px ou a
     // 200 % (lecon 8, K-41.6). La borne vient de `LigneRubrique`, qui mesure sa
     // ligne : plus de largeur fixe de 200, qui repliait la marque meme a 1280
@@ -1205,7 +1191,7 @@ class MarquesClasse extends StatelessWidget {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: <Widget>[
       if (enDirect) const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
-      if (pointAEcrire || cahierAValider) _ResteAEcrire(point: pointAEcrire),
+      if (pointAEcrire) const _ResteAEcrire(),
       if (remplacement)
         StatusPill(
           libelle: t.enseignant.classes.remplacement,
@@ -1215,26 +1201,19 @@ class MarquesClasse extends StatelessWidget {
   );
 }
 
-/// Ce qui reste a ecrire apres un cours (K-45) : le point de fin de seance, ou
-/// le cahier d'une seance qui n'attend pas de point. La pastille **et** le mot,
+/// Ce qui reste a ecrire apres un cours (K-45) : le point de fin de seance. La pastille **et** le mot,
 /// jamais la couleur seule (WCAG 1.4.1). Au ton calme, sans alarme. Lu une
 /// seule fois, par sa phrase complete.
 class _ResteAEcrire extends StatelessWidget {
-  const _ResteAEcrire({required this.point});
-
-  final bool point;
+  const _ResteAEcrire();
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final String phrase = point
-        ? t.enseignant.classes.rappelPoint
-        : t.enseignant.classes.rappelCahier;
+    final String phrase = t.enseignant.classes.rappelPoint;
     return Semantics(
-      key: ValueKey<String>(
-        point ? 'classes-point-a-ecrire' : 'classes-cahier-a-valider',
-      ),
+      key: const ValueKey<String>('classes-point-a-ecrire'),
       label: phrase,
       excludeSemantics: true,
       child: Row(
@@ -1242,12 +1221,10 @@ class _ResteAEcrire extends StatelessWidget {
         children: <Widget>[
           PointRappel(libelle: phrase),
           Ecart.hXs,
-          // Entre les mots, jamais dans « transmission » (lecon 8).
+          // Entre les mots, jamais dans un mot (lecon 8).
           Flexible(
             child: TexteSansCoupure(
-              point
-                  ? t.enseignant.classes.pointAFaire
-                  : t.enseignant.classes.cahierAValider,
+              t.enseignant.classes.pointAFaire,
               style: palette.inkMuted.applyTo(
                 textes.labelMedium ?? const TextStyle(),
               ),

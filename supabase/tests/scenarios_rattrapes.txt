@@ -319,3 +319,5 @@ isole scenarios_contrat_une_cloche.sql
 isole scenarios_contrat_a_faire.sql
 # Le contrat de l'enseignant, article 20 (25/12) : ce qu'il lit avant et après, ses annexes identiques.
 isole scenarios_contrat_enseignant_photo.sql
+# Une seule page de fin de séance (26/12) : la paie des deux chemins au centime, clore sans présent, présence corrigée.
+scenarios_une_seule_page_de_fin.sql

@@ -37,6 +37,27 @@ class SouratesClasseSupabase implements PortSouratesClasse {
   }
 
   @override
+  Future<void> valider({
+    required String groupeId,
+    required String eleveId,
+    required int numero,
+  }) async {
+    try {
+      await _client.rpc<void>(
+        'valider_sourate',
+        params: <String, Object?>{
+          'p_groupe': groupeId,
+          'p_eleve': eleveId,
+          'p_sourate': numero,
+        },
+      );
+    } on PostgrestException catch (e) {
+      if (e.code == '42501') throw const ValidationSourateRefusee();
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> retirer({
     required String eleveId,
     required int numero,

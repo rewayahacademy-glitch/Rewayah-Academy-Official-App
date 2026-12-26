@@ -495,13 +495,13 @@ SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) ->> 'page_arret' = '9', 
 RESET ROLE;
 ROLLBACK TO SAVEPOINT premier_envoi;
 RESET ROLE;
--- Personne de « présent », un seul en partie : l'envoi le refuse, la page ne le propose pas.
+-- Personne de « présent », un seul en partie : sa carte est proposée et part seule (26/12, une seule page de fin de séance).
 INSERT INTO public.session_presence_override(session_id, profile_id, etat, motif, decide_par)
 SELECT pg_temp.u('s2'), pg_temp.u(k), 'excusee', 'Excusé pour l''essai', pg_temp.u('a1') FROM pg_catalog.unnest(ARRAY['e1', 'e2']) k;
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
-SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) -> 'a_ajouter' = '[]'::jsonb
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) #>> '{a_ajouter,0,student_id}' = pg_temp.u('e3')::text
   AND pg_temp.cahier('s2', '{}', pg_catalog.jsonb_build_object(
-    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16')))) = 'point_seance_aucun_present', '12.23 aucun présent : rien n''est proposé, la règle du point ne change pas');
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16')))) = 'ok', '12.23 aucun présent : la carte du présent en partie part seule');
 RESET ROLE;
 ROLLBACK TO SAVEPOINT premier_envoi;
 RESET ROLE;

@@ -1907,9 +1907,6 @@ class FauxServiceEnseignant implements ServiceEnseignant {
   /// Les seances de [aTerminerRendu] dont le cahier libere sa propre paie.
   Set<String> parSeanceRendu = const <String>{};
 
-  /// Le brouillon rendu. Nul pour jouer une seance introuvable.
-  BrouillonCahier? brouillonRendu;
-
   /// Les cahiers deposes, dans l'ordre. C'est par eux qu'un test verifie
   /// **qu'une seule** ecriture part pour une cle donnee.
   final List<({String cle, String seanceId, Map<String, dynamic> contenu})>
@@ -1977,12 +1974,6 @@ class FauxServiceEnseignant implements ServiceEnseignant {
       curseur: curseur,
       parSeance: parSeanceRendu,
     );
-  }
-
-  @override
-  Future<BrouillonCahier?> brouillon(String seanceId) async {
-    await _preparer();
-    return brouillonRendu;
   }
 
   @override

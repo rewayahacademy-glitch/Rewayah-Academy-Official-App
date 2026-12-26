@@ -28,8 +28,6 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
-import 'package:rewayah_academy/features/cahier/vue_cahier.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 
 import '../features/support_form_l2.dart';
@@ -260,43 +258,6 @@ void main() {
         _sansCoupure(tester, find.byKey(cadreCapture));
         debugPrint(
           'PNG ${await capturer(tester, 'a_terminer_vide_320x2$suffixe')}',
-        );
-      });
-
-      testWidgets('cahier de transmission, titre, 320 x2, ${mode.name}', (
-        WidgetTester tester,
-      ) async {
-        fixerVueCapture(tester, const Size(320, 900), 1);
-        await tester.pumpWidget(
-          hoteCapture(
-            const CahierPage(
-              seanceId: DonneesEnseignantDemo.cahierDemoSeanceId,
-            ),
-            surcharges: <Override>[
-              ...surchargesCoquilleEnseignantDemo(EtatDemoEnseignant.nominal),
-              soumissionCahierProvider.overrideWithValue(
-                const SoumissionCahierDemo(),
-              ),
-              horlogeCahierProvider.overrideWithValue(
-                () => DonneesEnseignantDemo.maintenant,
-              ),
-              depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-            ],
-            themeMode: mode,
-            echelleTexte: 2,
-          ),
-        );
-        await stabiliser(tester);
-        expect(tester.takeException(), isNull);
-        // Le titre est « Cahier de transmission {deClasse} » (cahierLigne).
-        final Finder titre = find.textContaining(
-          t.enseignant.cahier.titre,
-          findRichText: true,
-        );
-        expect(titre, findsWidgets);
-        _sansCoupure(tester, titre.first);
-        debugPrint(
-          'PNG ${await capturer(tester, 'cahier_titre_320x2$suffixe')}',
         );
       });
 

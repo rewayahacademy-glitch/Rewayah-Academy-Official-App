@@ -448,16 +448,20 @@ class PartagePedagogiqueSupabase implements PortPartagePedagogique {
     auteur: texteNullableJson(j, 'auteur'),
   );
 
-  /// Decode `lire_cahier_admin`. Les rubriques de l'evaluation sont nommees
-  /// avec les mots de l'application ; une cle que l'on ne sait pas nommer est
-  /// ignoree plutot qu'affichee brute.
-  static CahierAdmin decoderCahierAdmin(
-    Object? brut, [
+  /// Les deux lettres a distinguer, sous le code que l'ancien cahier gardait.
+  static const Map<Object?, String> _lettresProches = <Object?, String>{
+    'sin_sad': '\u2067س\u00A0/\u00A0ص\u2069',
+    'ta_tah': '\u2067ت\u00A0/\u00A0ط\u2069',
+    'dhal_zay': '\u2067ذ\u00A0/\u00A0ز\u2069',
+    'ha_hah': '\u2067ه\u00A0/\u00A0ح\u2069',
+  };
+
+  /// Ce qu'un cahier dit d'un eleve ([eval], ses cles du serveur), avec les mots
+  /// de l'application.
+  static List<RubriqueInterne> rubriquesEvaluation(
+    Map<String, dynamic> eval, [
     LibellesPartagePedagogique libelles = const LibellesPartageSlang(),
   ]) {
-    final Map<String, dynamic> j = objetJson(brut, 'cahier');
-    final Map<String, dynamic> eval = objetJson(j['evaluation'], 'evaluation');
-    final Object? corrige = j['corrige_le'];
     final List<RubriqueInterne> rubriques = <RubriqueInterne>[];
     for (final String cle in const <String>[
       'performance',
@@ -475,6 +479,7 @@ class PartagePedagogiqueSupabase implements PortPartagePedagogique {
           v,
           cle,
         ).map((Object? p) => libelles.pointARenforcer(p! as String)).join(', '),
+        'point_phonetique' => _lettresProches[v] ?? v as String,
         _ => v as String,
       };
       if (texte.isNotEmpty) {
@@ -483,6 +488,20 @@ class PartagePedagogiqueSupabase implements PortPartagePedagogique {
         );
       }
     }
+    return rubriques;
+  }
+
+  /// Decode `lire_cahier_admin`. Les rubriques de l'evaluation sont nommees
+  /// avec les mots de l'application ; une cle que l'on ne sait pas nommer est
+  /// ignoree plutot qu'affichee brute.
+  static CahierAdmin decoderCahierAdmin(
+    Object? brut, [
+    LibellesPartagePedagogique libelles = const LibellesPartageSlang(),
+  ]) {
+    final Map<String, dynamic> j = objetJson(brut, 'cahier');
+    final Map<String, dynamic> eval = objetJson(j['evaluation'], 'evaluation');
+    final Object? corrige = j['corrige_le'];
+    final List<RubriqueInterne> rubriques = rubriquesEvaluation(eval, libelles);
     return CahierAdmin(
       seanceId: texteJson(j, 'seance_id'),
       eleveId: texteJson(j, 'eleve_id'),

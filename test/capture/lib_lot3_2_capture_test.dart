@@ -8,11 +8,9 @@
 // Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
@@ -23,13 +21,9 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
-import 'package:rewayah_academy/features/cahier/vue_cahier.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 
 import '../support/aucun_mot_coupe.dart';
-import '../support/demo/demo_enseignant_page.dart';
-import '../support/demo/enseignant_demo.dart';
 import '../support/harnais.dart';
 import 'outil_capture.dart';
 
@@ -47,32 +41,6 @@ class _RetardsEnEchec extends FauxServiceEnseignant {
   @override
   Future<PageATerminer> aTerminer({String? curseur}) async =>
       throw StateError('cahiers en retard indisponibles');
-}
-
-BrouillonCahier _brouillonAvecAya() {
-  final BrouillonCahier b = DonneesEnseignantDemo.brouillonCahier();
-  return BrouillonCahier(
-    seanceId: b.seanceId,
-    debut: b.debut,
-    fin: b.fin,
-    statut: b.statut,
-    dureeMinutes: b.dureeMinutes,
-    minutesInterruption: b.minutesInterruption,
-    dejaDepose: false,
-    groupeId: b.groupeId,
-    participants: <ParticipantBrouillon>[
-      const ParticipantBrouillon(
-        membre: MembreSeance(
-          studentId: 'e-aya',
-          identifiantImmuable: 'RA-AYA',
-          prenom: 'Aya',
-        ),
-        presence: EtatPresence.presente,
-      ),
-      b.participants.first,
-    ],
-    evenements: b.evenements,
-  );
 }
 
 typedef _Vue = ({String nom, Size taille, double echelle});
@@ -93,69 +61,6 @@ void main() {
         ThemeMode.dark,
       ]) {
         final String suffixe = '${vue.nom}_${mode.name}';
-
-        testWidgets('cahier, feuille Ajuster d\'Aya, $suffixe', (
-          WidgetTester tester,
-        ) async {
-          fixerVueCapture(tester, vue.taille, 1);
-          await tester.pumpWidget(
-            hoteCapture(
-              const CahierPage(
-                seanceId: DonneesEnseignantDemo.cahierDemoSeanceId,
-              ),
-              surcharges: <Override>[
-                ...surchargesCoquilleEnseignantDemo(EtatDemoEnseignant.nominal),
-                soumissionCahierProvider.overrideWithValue(
-                  const SoumissionCahierDemo(),
-                ),
-                horlogeCahierProvider.overrideWithValue(
-                  () => DonneesEnseignantDemo.maintenant,
-                ),
-                brouillonCahierProvider(
-                  DonneesEnseignantDemo.cahierDemoSeanceId,
-                ).overrideWith((Ref _) async => _brouillonAvecAya()),
-                depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-              ],
-              themeMode: mode,
-              echelleTexte: vue.echelle,
-            ),
-          );
-          await stabiliser(tester);
-          await tester.ensureVisible(find.text('Aya'));
-          await stabiliser(tester);
-          await tester.tap(find.text('Aya'));
-          await stabiliser(tester);
-          await tester.pump(const Duration(milliseconds: 700));
-          await stabiliser(tester);
-          expect(find.text("Objectif d'Aya"), findsOneWidget);
-          expect(find.text("Devoir d'Aya"), findsOneWidget);
-          final List<String> fautes = motsCoupes(
-            tester,
-            find.byType(FeuilleAjusterCahier),
-            traitDUnionPermis: true,
-          );
-          // La feuille seule (la page derriere porte un texte tronque a 320 x2, hors
-          // de cette etape). Les paires arabes isolees des makharij (U+2067) se coupent en deux
-          // lignes par conception (test cahier_en7c) : hors de cette etape.
-          fautes.removeWhere((String m) => m.contains('\u2067'));
-          if (fautes.isNotEmpty) {
-            debugPrint('FAUTES ${fautes.toSet().join(' | ')}');
-          }
-          expect(fautes, isEmpty, reason: 'Un mot coupe ou tronque');
-          // La feuille defile : une capture sur « Objectif », une sur « Devoir ».
-          await tester.ensureVisible(
-            find.byKey(const ValueKey<String>('cahier-objectif')),
-          );
-          await stabiliser(tester);
-          debugPrint('PNG ${await capturer(tester, 'cahier_aya_$suffixe')}');
-          await tester.ensureVisible(
-            find.byKey(const ValueKey<String>('cahier-devoir')),
-          );
-          await stabiliser(tester);
-          debugPrint(
-            'PNG ${await capturer(tester, 'cahier_aya_devoir_$suffixe')}',
-          );
-        });
 
         testWidgets('journee, echec des seuls cahiers, $suffixe', (
           WidgetTester tester,

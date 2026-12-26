@@ -274,7 +274,7 @@ class FinSeanceEnseignant extends StatelessWidget {
   /// Chevron, cloche, reglages, compte et rail (`onNaviguer`).
   final ActionsSeance actions;
 
-  /// Ouvre le cahier (`Routes.cahierPour`) ; « Reessayer » en cas d'echec.
+  /// Ouvre le cahier (`Routes.pointSeancePour`) ; « Reessayer » en cas d'echec.
   final VoidCallback? onOuvrirCahier;
   final VoidCallback? onRevenirJournee;
 
@@ -372,8 +372,8 @@ class FinSeanceEnseignant extends StatelessWidget {
   }
 }
 
-/// Ce que l'ecran de fin dit a l'enseignant : le point a ecrire, ou, si aucun
-/// eleve n'est venu, qu'il n'y a rien a ecrire.
+/// Ce que l'ecran de fin dit a l'enseignant : le point a ecrire, ou, si la
+/// seance n'est plus la sienne, qu'il n'y a rien a ecrire.
 String _phraseFin(VueSeance vue) => (vue.fin?.cahierACompleter ?? true)
     ? t.salle.fin.enseignant.phrase
     : t.salle.fin.enseignant.phraseSansEleve;

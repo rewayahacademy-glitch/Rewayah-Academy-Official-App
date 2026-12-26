@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/point_seance/brouillon_point.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/point_seance/cartes_cahier.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
 import '../../router/support_routeur.dart';
@@ -122,9 +123,12 @@ void main() {
     expect(find.text(t.pointSeance.refusPresents), findsOneWidget);
     expect(find.text('Chams'), findsNothing);
     expect(find.text('Eyüp'), findsWidgets);
-    expect(find.text('Revoir la page 13.'), findsOneWidget);
-
+    // Eyüp vient d'arriver : sa carte s'ouvre, rien ne part a sa place.
+    expect(find.byKey(CartesCahier.cleCarte('e5')), findsOneWidget);
+    expect(find.byKey(CartesCahier.cleEnvoyer), findsNothing);
     port.refus = null;
+    await relireLeCahier(tester);
+    expect(find.text('Revoir la page 13.'), findsOneWidget);
     await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(port.envois.single, <String, ReponsePoint>{

@@ -13,7 +13,6 @@ import 'package:rewayah_academy/core/enseignant/eleves_a_savoir.dart'
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
@@ -222,9 +221,9 @@ List<RouteBase> _routes() => <RouteBase>[
         Text('groupe:${etat.pathParameters['groupeId']}'),
   ),
   GoRoute(
-    path: '/enseignant/seance/:seanceId/cahier',
+    path: '/enseignant/seance/:seanceId/point',
     builder: (BuildContext _, GoRouterState etat) =>
-        Text('cahier:${etat.pathParameters['seanceId']}'),
+        Text('point:${etat.pathParameters['seanceId']}'),
   ),
 ];
 
@@ -1560,13 +1559,11 @@ void main() {
       EtatEntree etat,
       EtatCtaSeance cta, {
       EtatAbsence? absence,
-      bool parSeance = false,
     }) => emplacementJournee(
       ligne(etat),
       nomClasse: 'An-Nour',
       cta: cta,
       absence: absence,
-      parSeance: parSeance,
     );
 
     test(
@@ -1611,56 +1608,36 @@ void main() {
       expect(e.libelle, t.avantSalle.essayerBouton);
       expect(e.libelleLecteur, t.avantSalle.essayerLecteur(classe: 'An-Nour'));
       expect(e.essaiSeulement, isTrue);
-      // L'essai ne vaut que pour « Rejoindre » : le cahier reste le cahier.
+      // L'essai ne vaut que pour « Rejoindre » : le point reste le point.
       expect(
         emplacementJournee(
           ligne(EtatEntree.terminee),
           nomClasse: 'An-Nour',
-          cta: EtatCtaSeance.remplirCahier,
+          cta: EtatCtaSeance.remplirPoint,
           essaiSeulement: true,
         ).libelle,
-        t.enseignant.journee.remplirCahier,
+        t.pointSeance.ecrire,
       );
     });
 
     test(
-      'temps ecoule, cahier non depose : Remplir le cahier, obligatoire',
+      'temps ecoule, rien d ecrit : Ecrire le point, et la paie l attend',
       () {
         final EmplacementEntree e = pour(
           EtatEntree.terminee,
-          EtatCtaSeance.remplirCahier,
+          EtatCtaSeance.remplirPoint,
         );
         expect(e.estBouton, isTrue);
-        expect(e.libelle, t.enseignant.journee.remplirCahier);
-        expect(
-          e.detail,
-          t.enseignant.journee.cahierObligatoire(classe: "d'An-Nour"),
-        );
+        expect(e.libelle, t.pointSeance.ecrire);
+        expect(e.detail, t.pointSeance.paieAttend);
         expect(e.libelleLecteur, contains('An-Nour'));
       },
     );
 
-    test('CAHIER-C3-LISTE : seance soumise a la regle par seance, le rappel le dit', () {
+    test('point envoye : une ligne seule, le lien est rendu par la carte', () {
       final EmplacementEntree e = pour(
         EtatEntree.terminee,
-        EtatCtaSeance.remplirCahier,
-        parSeance: true,
-      );
-      expect(e.libelle, t.enseignant.journee.remplirCahier);
-      expect(
-        e.detail,
-        t.enseignant.journee.cahierObligatoireSeance(classe: "d'An-Nour"),
-      );
-      expect(
-        e.detail,
-        isNot(t.enseignant.journee.cahierObligatoire(classe: "d'An-Nour")),
-      );
-    });
-
-    test('cahier depose : une ligne seule, le lien est rendu par la carte', () {
-      final EmplacementEntree e = pour(
-        EtatEntree.terminee,
-        EtatCtaSeance.voirCahier,
+        EtatCtaSeance.voirPoint,
       );
       expect(e.estBouton, isFalse);
     });
@@ -1702,7 +1679,7 @@ void main() {
         emplacementJournee(
           prep,
           nomClasse: 'x',
-          cta: EtatCtaSeance.remplirCahier,
+          cta: EtatCtaSeance.remplirPoint,
         ),
         same(prep),
       );
@@ -1718,7 +1695,7 @@ void main() {
         emplacementJournee(
           reessai,
           nomClasse: 'x',
-          cta: EtatCtaSeance.remplirCahier,
+          cta: EtatCtaSeance.remplirPoint,
         ),
         same(reessai),
       );
@@ -1870,7 +1847,7 @@ void main() {
           enSalle: true,
         );
         expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
-        expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
+        expect(find.text(t.pointSeance.ecrire), findsNothing);
         expect(pastille, findsOneWidget);
         // Au-dela de la fin prevue, jamais un nombre negatif.
         expect(
@@ -1890,7 +1867,7 @@ void main() {
           statut: StatutSeance.enCours,
         );
         expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-        expect(find.text(t.enseignant.journee.remplirCahier), findsOneWidget);
+        expect(find.text(t.pointSeance.ecrire), findsOneWidget);
       },
     );
 
@@ -1902,11 +1879,8 @@ void main() {
         DateTime(2026, 9, 28, 18, 40),
         statut: StatutSeance.terminee,
       );
-      expect(find.text(t.enseignant.journee.remplirCahier), findsOneWidget);
-      expect(
-        find.text(t.enseignant.journee.cahierObligatoire(classe: "d'An-Nour")),
-        findsOneWidget,
-      );
+      expect(find.text(t.pointSeance.ecrire), findsOneWidget);
+      expect(find.text(t.pointSeance.paieAttend), findsOneWidget);
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
       expect(pastille, findsNothing);
     });
@@ -2000,7 +1974,7 @@ void main() {
       expect(find.text('salle:seance-creee:false:g-garcons'), findsOneWidget);
     });
 
-    testWidgets('Remplir le cahier ouvre le cahier de la seance', (
+    testWidgets('Ecrire le point ouvre le point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -2019,55 +1993,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.enseignant.journee.remplirCahier));
+      await tester.tap(find.text(t.pointSeance.ecrire));
       await tester.pumpAndSettle();
-      expect(find.text('cahier:an-nour'), findsOneWidget);
+      expect(find.text('point:an-nour'), findsOneWidget);
     });
 
-    // Le serveur dit que la seance suit la regle par seance
-    // (`recentes` de `enseignant_a_terminer_page`) ; la carte le dit, sans
-    // calcul.
-    for (final bool parSeance in <bool>[false, true]) {
-      testWidgets(
-        'Remplir le cahier, rappel ${parSeance ? 'par seance' : 'hebdomadaire'}',
-        (WidgetTester tester) async {
-          _fenetre(tester, const Size(390, 2400));
-          await tester.pumpWidget(
-            hoteRoutant(
-              depart: Routes.enseignantJournee,
-              routes: _routes(),
-              surcharges: _surcharges(
-                maintenant: DateTime(2026, 9, 28, 18, 40),
-                enseignant: FauxServiceEnseignant()
-                  ..seancesRendues = <SeanceEnseignant>[
-                    _anNour(statut: StatutSeance.terminee),
-                  ]
-                  ..parSeanceRendu = <String>{if (parSeance) 'an-nour'}
-                  ..aTerminerRendu = <LigneATerminer>[
-                    LigneATerminer(
-                      seanceId: 'an-nour',
-                      debut: DateTime(2026, 9, 28, 17, 30),
-                      groupeId: 'g-an-nour',
-                      classe: 'An-Nour',
-                    ),
-                  ],
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-          final String seance = t.enseignant.journee.cahierObligatoireSeance(
-            classe: "d'An-Nour",
-          );
-          final String semaine = t.enseignant.journee.cahierObligatoire(
-            classe: "d'An-Nour",
-          );
-          expect(find.text(seance), parSeance ? findsOneWidget : findsNothing);
-          expect(find.text(semaine), parSeance ? findsNothing : findsOneWidget);
-        },
-      );
-    }
-
-    testWidgets('cahier depose : Voir le cahier en lien, sans bouton plein', (
+    testWidgets('point envoye : le voir en lien, sans bouton plein', (
       WidgetTester tester,
     ) async {
       await carte(
@@ -2077,19 +2008,16 @@ void main() {
         depose: true,
       );
       final Finder lien = find.byKey(
-        const ValueKey<String>('journee-voir-cahier'),
+        const ValueKey<String>('journee-voir-point'),
       );
       expect(lien, findsOneWidget);
-      expect(
-        find.text(t.enseignant.journee.voirCahier(classe: "d'An-Nour")),
-        findsOneWidget,
-      );
-      expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
+      expect(find.text(t.pointSeance.voir), findsOneWidget);
+      expect(find.text(t.pointSeance.ecrire), findsNothing);
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
       expect(find.byType(ActionPrincipale), findsNothing);
     });
 
-    testWidgets('Voir le cahier ouvre le cahier de la seance', (
+    testWidgets('Voir le point ouvre le point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -2116,10 +2044,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.byKey(const ValueKey<String>('journee-voir-cahier')),
+        find.byKey(const ValueKey<String>('journee-voir-point')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('cahier:an-nour'), findsOneWidget);
+      expect(find.text('point:an-nour'), findsOneWidget);
     });
 
     testWidgets('l etat se rafraichit a la minute : la salle ouvre', (
@@ -2291,7 +2219,7 @@ void main() {
             'temps ecoule',
             DateTime(2026, 9, 28, 18, 40),
             StatutSeance.terminee,
-            t.enseignant.journee.remplirCahier,
+            t.pointSeance.ecrire,
           ),
         ];
     for (final (String, Size, double, Brightness) vue in vues) {
@@ -2378,7 +2306,7 @@ void main() {
   });
 
   group('ENS-02 : A terminer (K-45)', () {
-    testWidgets('trois cahiers au plus, une phrase qui aide, le point', (
+    testWidgets('trois seances au plus, une phrase qui aide, le point', (
       WidgetTester tester,
     ) async {
       await _ouvrir(
@@ -2393,30 +2321,24 @@ void main() {
           ],
       );
       expect(find.text(t.enseignant.journee.aTerminer), findsOneWidget);
-      expect(find.text(t.enseignant.journee.aTerminerAide), findsOneWidget);
+      expect(find.text(t.pointSeance.aTerminerAide), findsOneWidget);
       expect(find.byType(PointRappel), findsOneWidget);
       // Le plus ancien d'abord (Q9) : Al-Badr, le plus recent, attend « Voir tout ».
       expect(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Ikhlas')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-d')),
         findsOneWidget,
       );
       expect(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Fatiha')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-c')),
         findsOneWidget,
       );
       expect(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Badr')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-a')),
         findsNothing,
       );
     });
 
-    testWidgets('la ligne mene au cahier de la seance', (
+    testWidgets('la ligne mene au point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -2433,12 +2355,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Badr')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-a')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('cahier:a'), findsOneWidget);
+      expect(find.text('point:a'), findsOneWidget);
     });
 
     testWidgets('le point pulse quelques secondes, puis reste fixe', (

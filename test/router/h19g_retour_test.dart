@@ -33,7 +33,6 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/foyer/fiche_eleve_page.dart'
@@ -41,6 +40,7 @@ import 'package:rewayah_academy/features/foyer/fiche_eleve_page.dart'
 import 'package:rewayah_academy/features/notifications/cloche/annonces_cloche.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 import 'package:rewayah_academy/features/notifications/notifications_supabase_provider.dart';
+import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
 import '../features/historique/support_historique.dart'
     show monterHistorique, toucher;
@@ -83,7 +83,7 @@ String? _allume(WidgetTester tester) {
   return i == null ? null : barre.destinations[i].chemin;
 }
 
-/// Monte l'enseignant de demonstration (An-Nour, un cahier en retard).
+/// Monte l'enseignant de demonstration (An-Nour, une seance en attente).
 Future<GoRouter> _enseignant(
   WidgetTester tester,
   String depart, {
@@ -351,15 +351,15 @@ void main() {
   });
 
   group('Enseignant', () {
-    testWidgets('S2-1 et S2-2 : le cahier ouvert depuis « A terminer » : la '
+    testWidgets('S2-1 et S2-2 : le point ouvert depuis « A terminer » : la '
         'fleche recule a la liste, sans entree nouvelle ; le retour du '
-        'navigateur ne rouvre pas le cahier', (WidgetTester tester) async {
+        'navigateur ne rouvre pas le point', (WidgetTester tester) async {
       final NavigateurSimule navigateur = NavigateurSimule.installer(tester);
       final GoRouter r = await _enseignant(tester, Routes.enseignantJournee);
       unawaited(r.push<void>(Routes.enseignantATerminer));
       await stabiliser(tester);
       await toucher(tester, find.textContaining('Al-Badr').first);
-      expect(find.byType(CahierPage), findsOneWidget);
+      expect(find.byType(PointSeancePage), findsOneWidget);
       final int entrees = navigateur.entrees.length;
       final int rang = navigateur.rang;
 
@@ -367,7 +367,7 @@ void main() {
       await stabiliser(tester);
       // Avant H19-G : la Journee, par une entree nouvelle.
       expect(_ici(r), Routes.enseignantATerminer);
-      expect(find.byType(CahierPage), findsNothing);
+      expect(find.byType(PointSeancePage), findsNothing);
       expect(navigateur.reculsDemandes, 1);
       expect(navigateur.entrees, hasLength(entrees));
       expect(navigateur.rang, rang - 1);

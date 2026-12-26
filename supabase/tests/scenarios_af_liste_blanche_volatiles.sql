@@ -74,6 +74,14 @@ declare
     -- gardes que point_seance_envoyer, qu'elle appelle. Ce qu'elle ecrit en plus : public.point_seance_passages, les
     -- remarques de public.point_seance_eleves, l'identifiant d'envoi du journal. Un envoi rejoue n'ecrit rien.
     'cahier_envoyer(uuid,uuid,jsonb,jsonb,jsonb,text,integer,boolean)',
+    -- UNE SEULE PAGE DE FIN (26/12/2026) : ce que l'ancien cahier ecrivait, geste par geste. Qui peut appeler : un
+    -- enseignant (app_role() = 'teacher', app_account_valid()) qui tient la seance, ou la derniere seance de la classe ou
+    -- l'eleve etait inscrit ; 42501 sinon. Ce qu'elles ecrivent : une ligne de session_presence_override (jamais une
+    -- decision de la direction) et une ligne d'audit ; une ligne de sourates_validees ; une ligne de cahier_observations.
+    -- Aucune notification.
+    'point_presence_corriger(uuid,uuid,text)',
+    'valider_sourate(uuid,uuid,integer)',
+    'dire_pret_bilan(uuid,uuid,boolean)',
     -- « J'ai révisé » : l'élève pour sa dernière leçon, sa famille pour un cours manqué ; gardes par foyer.
     'lecon_revisee(uuid,uuid,boolean)',
     -- PAIE-SUITE (11/12/2026, P5 du guide de l'enseignant) : la direction fixe le montant minimum a partir duquel les

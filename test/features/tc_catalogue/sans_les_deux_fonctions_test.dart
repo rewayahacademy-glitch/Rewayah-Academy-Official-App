@@ -17,8 +17,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
-import 'package:rewayah_academy/core/coran/service_coran.dart'
-    show PositionLecture;
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
@@ -32,8 +30,6 @@ import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/preferences/stockage_lecture.dart';
-import 'package:rewayah_academy/core/presence/service_presence.dart'
-    show EtatPresence;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
@@ -50,7 +46,6 @@ import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart'
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/preparation_seance.dart';
 import 'package:rewayah_academy/features/fiche_groupe/projection_eleves_supabase.dart';
@@ -514,38 +509,6 @@ void main() {
           t.enseignant.eleve.travailReprise(
             page: t.tc.classe.fiche.page(page: 24).toLowerCase(),
           ),
-        ),
-        (
-          'le point de fin de seance',
-          const CahierPage(seanceId: 's1'),
-          FauxServiceEnseignant()
-            ..brouillonRendu = BrouillonCahier(
-              seanceId: 's1',
-              groupeId: 'g1',
-              debut: DateTime(2026, 12, 20, 17),
-              fin: DateTime(2026, 12, 20, 17, 45),
-              statut: StatutSeance.terminee,
-              dureeMinutes: 45,
-              minutesInterruption: 0,
-              dejaDepose: false,
-              participants: <ParticipantBrouillon>[
-                ParticipantBrouillon(
-                  membre: membreDeTest(),
-                  presence: EtatPresence.presente,
-                  suspensionPermise: true,
-                  entreLe: DateTime(2026, 12, 20, 17),
-                  derniereTraceLe: DateTime(2026, 12, 20, 17, 40),
-                  position: const PositionLecture(
-                    page: 24,
-                    sourate: 2,
-                    verset: 155,
-                  ),
-                ),
-              ],
-              evenements: const <EvenementSeance>[],
-            ),
-          find.text('Khadija'),
-          t.enseignant.cahier.position(sourate: '2', verset: '155'),
         ),
       ]) {
     testWidgets('$nom : la page s affiche comme avant, mot pour mot', (

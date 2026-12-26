@@ -14,7 +14,7 @@ const List<String> _aLaDemande = <String>[
   'features/studio/a_faire_page.dart',
   'features/studio/tache_page.dart',
   'features/studio/suivi_studio_page.dart',
-  'features/cahier/cahier_page.dart',
+  'features/point_seance/point_seance_page.dart',
   'features/fiche_groupe/fiche_groupe_page.dart',
   'features/revue_groupe/revue_groupe_page.dart',
   'features/parcours_offres/parcours_offres_page.dart',

@@ -1,6 +1,6 @@
 // Apres « Quitter la reunion », tant que la seance n'est pas close,
 // l'enseignant retourne dans la salle depuis la fin de seance et depuis le
-// cahier, avec une base locale saine comme en panne (le web avant D7).
+// point, avec une base locale saine comme en panne (le web avant D7).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,37 +12,29 @@ import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
+import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
+import '../router/support_routeur.dart';
 import '../support/demo/seance_demo.dart';
 import '../support/harnais.dart';
+import 'point_seance/faux_point_seance.dart';
 
 const String _seance = 's1';
 
 void _rien() {}
 void _aller(String _) {}
 
-BrouillonCahier _brouillon(DateTime debut) => BrouillonCahier(
-  seanceId: _seance,
-  debut: debut,
-  fin: debut.add(const Duration(minutes: 45)),
-  statut: StatutSeance.planifiee,
-  dureeMinutes: 45,
-  minutesInterruption: 0,
-  dejaDepose: false,
-  participants: const <ParticipantBrouillon>[],
-  evenements: const <EvenementSeance>[],
-);
-
-/// Le cahier de la seance, sur un vrai routeur : `/salle` note le billet recu.
-Future<List<BilletSalle?>> _monterCahier(
+/// Le point de la seance, sur un vrai routeur : `/salle` note le billet recu.
+Future<List<BilletSalle?>> _monterPoint(
   WidgetTester tester, {
   required DateTime debut,
   required bool baseEnPanne,
@@ -52,17 +44,16 @@ Future<List<BilletSalle?>> _monterCahier(
   addTearDown(tester.view.reset);
   final List<BilletSalle?> billets = <BilletSalle?>[];
   final FauxServiceEnseignant service = FauxServiceEnseignant()
-    ..brouillonRendu = _brouillon(debut)
     ..seancesRendues = <SeanceEnseignant>[
       seanceDeTest(debut: debut, groupeId: 'g1', groupeLibelle: 'Classe A'),
     ];
   final GoRouter routeur = GoRouter(
-    initialLocation: '/cahier',
+    initialLocation: '/point',
     routes: <RouteBase>[
       GoRoute(
-        path: '/cahier',
+        path: '/point',
         builder: (BuildContext _, GoRouterState _) =>
-            const CahierPage(seanceId: _seance),
+            const PointSeancePage(seanceId: _seance),
       ),
       GoRoute(
         path: Routes.salle,
@@ -76,7 +67,13 @@ Future<List<BilletSalle?>> _monterCahier(
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
+        sourceSessionProvider.overrideWithValue(
+          FausseSourceSession(sessionActive(AppRole.teacher)),
+        ),
         serviceEnseignantProvider.overrideWithValue(service),
+        portPointSeanceProvider.overrideWithValue(
+          FauxPointSeance(point: pointAFaireBrut()),
+        ),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
         if (baseEnPanne)
           // L'erreur exacte de drift sur le web sans ses options (D7).
@@ -137,15 +134,15 @@ void main() {
 
   for (final bool panne in <bool>[false, true]) {
     testWidgets(
-      'cahier, salle ouverte, base locale ${panne ? 'en panne' : 'saine'} : '
+      'point, salle ouverte, base locale ${panne ? 'en panne' : 'saine'} : '
       '« Retourner dans la salle » mene a la salle avec son billet',
       (WidgetTester tester) async {
-        final List<BilletSalle?> billets = await _monterCahier(
+        final List<BilletSalle?> billets = await _monterPoint(
           tester,
           debut: DateTime.now().subtract(const Duration(minutes: 5)),
           baseEnPanne: panne,
         );
-        final Finder lien = find.byKey(CahierPage.retourSalleKey);
+        final Finder lien = find.byKey(PointSeancePage.retourSalleKey);
         expect(lien, findsOneWidget);
         await tester.tap(lien);
         await tester.pumpAndSettle();
@@ -156,14 +153,14 @@ void main() {
     );
   }
 
-  testWidgets('cahier, seance close : aucun lien vers la salle', (
+  testWidgets('point, seance close : aucun lien vers la salle', (
     WidgetTester tester,
   ) async {
-    await _monterCahier(
+    await _monterPoint(
       tester,
       debut: DateTime.now().subtract(const Duration(hours: 3)),
       baseEnPanne: true,
     );
-    expect(find.byKey(CahierPage.retourSalleKey), findsNothing);
+    expect(find.byKey(PointSeancePage.retourSalleKey), findsNothing);
   });
 }

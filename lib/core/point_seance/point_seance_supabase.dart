@@ -93,6 +93,30 @@ class PointSeanceSupabase implements PortPointSeance {
     }
   }
 
+  @override
+  Future<void> corrigerPresence(
+    String seanceId, {
+    required String eleveId,
+    required String motif,
+  }) async {
+    try {
+      await _client
+          .rpc<void>(
+            'point_presence_corriger',
+            params: <String, Object?>{
+              'p_session_id': seanceId,
+              'p_eleve': eleveId,
+              'p_motif': motif,
+            },
+          )
+          .timeout(AppDelais.envoiMax);
+    } on PostgrestException catch (e) {
+      throw EchecPointSeance(refusDepuis(e.code, e.message));
+    } on Object {
+      throw const EchecPointSeance(RefusPoint.reseau);
+    }
+  }
+
   /// Le motif d'un refus du serveur.
   static RefusPoint refusDepuis(String? code, String message) {
     if (code == '42501') return RefusPoint.refuse;
@@ -107,6 +131,12 @@ class PointSeanceSupabase implements PortPointSeance {
     }
     if (message.contains('point_seance_aucun_present')) {
       return RefusPoint.aucunPresent;
+    }
+    if (message.contains('point_seance_deja_close')) {
+      return RefusPoint.dejaClose;
+    }
+    if (message.contains('presence_deja_decidee')) {
+      return RefusPoint.presenceDecidee;
     }
     if (message.contains('point_seance_page_hors_coran')) {
       return RefusPoint.pageHorsCoran;
