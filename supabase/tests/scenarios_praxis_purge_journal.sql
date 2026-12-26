@@ -28,7 +28,7 @@ INSERT INTO private.praxis_journal (outil, issue, texte_envoye, cree_le) VALUES
   ('ecrire', 'envoye', 'ancien 30 mois',      pg_catalog.clock_timestamp() - interval '30 months'),
   ('ecrire', 'envoye', 'garde 12 mois -1 h',  pg_catalog.clock_timestamp() - interval '12 months' + interval '1 hour'),
   -- La veille de ses douze mois. « 11 mois et 29 jours » en font plus de douze pendant tout le mois de fevrier.
-  ('ecrire', 'envoye', 'garde 11 mois 29 j',  pg_catalog.clock_timestamp() - interval '12 months' + interval '1 day'),
+  ('ecrire', 'envoye', 'garde 12 mois -1 j',  pg_catalog.clock_timestamp() - interval '12 months' + interval '1 day'),
   ('annoncer', 'envoye', 'garde recent',      pg_catalog.clock_timestamp() - interval '2 days');
 
 -- 1. Douze mois gardes, le reste efface.
@@ -40,7 +40,7 @@ SELECT pg_temp.vrai(private.praxis_purger_journal() = 3,
   'la purge rend 3 : les lignes de 13, 12 mois et un jour, et 30 mois');
 SELECT pg_temp.vrai(
   (SELECT pg_catalog.array_agg(j.texte_envoye ORDER BY j.texte_envoye) FROM private.praxis_journal j)
-    = ARRAY['garde 11 mois 29 j', 'garde 12 mois -1 h', 'garde recent'],
+    = ARRAY['garde 12 mois -1 h', 'garde 12 mois -1 j', 'garde recent'],
   'restent les trois lignes de moins de douze mois');
 
 -- 2. Rejouable ; une duree plus longue garde davantage.
