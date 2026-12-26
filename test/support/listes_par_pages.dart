@@ -7,7 +7,9 @@ import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/pied_de_liste.dart';
 
 /// La page de [toutes] qui suit [curseur].
@@ -28,6 +30,23 @@ Finder get pageSuivante => find.byKey(const ValueKey<String>('nav-suivant'));
 /// Voir [pageSuivante].
 Finder get pagePrecedente =>
     find.byKey(const ValueKey<String>('nav-precedent'));
+
+/// Revient du detail ouvert a sa liste. Au telephone, un message en haut couvre
+/// le bouton de retour : il se ferme d'abord.
+Future<void> revenirALaListe(WidgetTester tester) async {
+  final Finder croix = find.byKey(AvisFlottant.cleFermer);
+  if (croix.evaluate().isNotEmpty) {
+    await tester.tap(croix);
+    await tester.pumpAndSettle();
+  }
+  final Finder retour = find.byType(DisqueRetour);
+  await tester.ensureVisible(retour);
+  await tester.tap(retour);
+  await tester.pumpAndSettle();
+}
+
+/// Le message en haut de l'ecran.
+Finder avisEnHaut(String message) => find.widgetWithText(AvisFlottant, message);
 
 /// [n] seances debitees, la plus recente d'abord, chacune a son montant : « −1 »
 /// pour la premiere, « −45 » pour la quarante-cinquieme.

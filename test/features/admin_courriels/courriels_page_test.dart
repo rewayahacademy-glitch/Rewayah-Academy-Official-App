@@ -21,7 +21,6 @@ import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -120,9 +119,6 @@ Future<void> _monter(
   );
 }
 
-/// Le message en haut de l'ecran.
-Finder _enHaut(String message) => find.widgetWithText(AvisFlottant, message);
-
 Future<void> _taper(WidgetTester tester, Finder cible) async {
   await tester.ensureVisible(cible);
   await tester.pump();
@@ -133,14 +129,6 @@ Future<void> _taper(WidgetTester tester, Finder cible) async {
 /// Ouvre l'e-mail [id] depuis sa ligne.
 Future<void> _ouvrir(WidgetTester tester, String id) =>
     _taper(tester, find.byKey(CourrielsAdminPage.ligneKey(id)));
-
-/// Le retour de l'e-mail ouvert vers la liste. Au telephone, un message en haut
-/// couvre le bouton de retour : il se ferme d'abord.
-Future<void> _fermer(WidgetTester tester) async {
-  final Finder croix = find.byKey(AvisFlottant.cleFermer);
-  if (croix.evaluate().isNotEmpty) await _taper(tester, croix);
-  await _taper(tester, find.byType(DisqueRetour));
-}
 
 Finder _dansLaLigne(String id, String texte) => find.descendant(
   of: find.byKey(CourrielsAdminPage.ligneKey(id)),
@@ -528,7 +516,7 @@ void main() {
           ('c3', false),
           ('c4', true),
         ]) {
-          await _fermer(tester);
+          await revenirALaListe(tester);
           await _ouvrir(tester, id);
           expect(
             find.byKey(CourrielsAdminPage.reessayerKey),
@@ -659,7 +647,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        await _fermer(tester);
+        await revenirALaListe(tester);
       }
     });
 
@@ -776,7 +764,7 @@ void main() {
       await _taper(tester, pageSuivante);
       await _ouvrir(tester, 'c25');
       await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
-      await _fermer(tester);
+      await revenirALaListe(tester);
       expect(trancheMontree(tester), '21-30 sur 30');
       expect(
         find.descendant(
@@ -797,14 +785,14 @@ void main() {
         final int avant = p.lecturesFile;
         await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
         expect(p.relances, 1);
-        expect(_enHaut(a.file.retour.relance), findsOneWidget);
+        expect(avisEnHaut(a.file.retour.relance), findsOneWidget);
         expect(find.text(a.file.statut.enAttente), findsOneWidget);
         expect(p.lecturesFile, greaterThan(avant));
         expect(find.byKey(CourrielsAdminPage.reessayerKey), findsNothing);
         // Le message part seul ; l'e-mail, lui, dit toujours ou il en est.
         await tester.pump(AppMouvement.avisMaintien);
         await tester.pumpAndSettle();
-        expect(_enHaut(a.file.retour.relance), findsNothing);
+        expect(avisEnHaut(a.file.retour.relance), findsNothing);
         expect(find.text(a.file.statut.enAttente), findsOneWidget);
       },
     );
@@ -820,7 +808,7 @@ void main() {
         p.erreurListe = Exception('panne');
         await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
         expect(p.erreurListe, isNull, reason: 'la relecture a rate');
-        await _fermer(tester);
+        await revenirALaListe(tester);
         expect(_dansLaLigne('c2', a.file.statut.enAttente), findsOneWidget);
         expect(_dansLaLigne('c2', a.file.statut.echec), findsNothing);
       },
@@ -896,7 +884,7 @@ void main() {
           await _section(tester, a.sections.file);
           await _ouvrir(tester, 'c2');
           await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
-          await _fermer(tester);
+          await revenirALaListe(tester);
           p.reponse.complete();
           await laisser(tester);
           expect(
@@ -907,7 +895,7 @@ void main() {
             findsOneWidget,
           );
           expect(
-            _enHaut(confirmee ? a.file.retour.relance : a.file.retour.echec),
+            avisEnHaut(confirmee ? a.file.retour.relance : a.file.retour.echec),
             findsOneWidget,
           );
         },
@@ -950,14 +938,14 @@ void main() {
         await _ouvrir(tester, 'c2');
         await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
         expect(_relance(tester).enCours, isTrue);
-        await _fermer(tester);
+        await revenirALaListe(tester);
         await _ouvrir(tester, 'c4');
         expect(_relance(tester).enCours, isFalse);
         p.reponse.complete();
         await laisser(tester);
         expect(find.text(a.file.statut.annule), findsOneWidget);
         expect(find.byKey(CourrielsAdminPage.reessayerKey), findsOneWidget);
-        await _fermer(tester);
+        await revenirALaListe(tester);
         expect(_dansLaLigne('c2', a.file.statut.enAttente), findsOneWidget);
       },
     );
@@ -1118,7 +1106,7 @@ void main() {
             tester,
             exceptions: <String>{'awa@exemple.com'},
           );
-          await _fermer(tester);
+          await revenirALaListe(tester);
           await _section(tester, t.courriels.admin.sections.adresses);
           expect(tester.takeException(), isNull);
           verifierEcranSansMotCoupe(
@@ -1172,7 +1160,7 @@ void main() {
       expect(p.relances, 1);
       expect(p.lecturesFile, greaterThanOrEqualTo(avant));
       expect(
-        _enHaut(confirmee ? a.file.retour.relance : a.file.retour.echec),
+        avisEnHaut(confirmee ? a.file.retour.relance : a.file.retour.echec),
         findsOneWidget,
       );
     });

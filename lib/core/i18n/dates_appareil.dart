@@ -5,6 +5,7 @@
 // dependre d'une fonctionnalite.
 
 import 'isolat_bidi.dart' show enTeteArabe;
+import 'jour_du_mois.dart';
 import 'strings.g.dart';
 
 /// L'heure locale de l'appareil, « 13:45 ».
@@ -67,15 +68,16 @@ String jourCourt(DateTime local, DateTime maintenant) {
     maintenant.month,
     maintenant.day,
   ).difference(DateTime.utc(local.year, local.month, local.day)).inDays;
+  final String jour = jourDuMois(local.day);
   final String mois = t.historique.moisCourts[local.month - 1];
   return switch (ecart) {
     <= 0 => t.com.socle.lexique.aujourdhui,
     1 => t.com.socle.lexique.hier,
     _ when local.year == maintenant.year => enTeteArabe(
-      t.historique.dateCourteSansAnnee(jour: local.day, mois: mois),
+      t.historique.dateCourteSansAnnee(jour: jour, mois: mois),
     ),
     _ => enTeteArabe(
-      t.historique.dateCourte(jour: local.day, mois: mois, annee: local.year),
+      t.historique.dateCourte(jour: jour, mois: mois, annee: local.year),
     ),
   };
 }
