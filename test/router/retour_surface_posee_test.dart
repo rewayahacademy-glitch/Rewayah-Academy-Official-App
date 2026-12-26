@@ -1,8 +1,9 @@
 // Ce qu'un geste pose sur une page n'a pas d'adresse : une boite, un panneau,
 // une surface de lecture, un calendrier, une image en grand. Le retour du
 // NAVIGATEUR la referme d'abord, et la page reste dessous ; le retour suivant
-// quitte la page. Sur le vrai routeur, au telephone et a l'ordinateur : la page
-// changeait sous la boite, qui restait a l'ecran.
+// quitte la page. « Avancer » la referme aussi, et ouvre la page d'apres. Sur le
+// vrai routeur, au telephone et a l'ordinateur : la page changeait sous la boite,
+// qui restait a l'ecran.
 
 import 'dart:async';
 
@@ -83,20 +84,22 @@ final Map<String, void Function(BuildContext)> _surfaces =
       ),
     };
 
-/// Un espace : la page d'ou l'on vient et celle ou le geste se pose. Au bureau,
-/// une page couvre la fenetre ; chez la famille, elle vit dans son onglet, sous
-/// un second navigateur.
-typedef _Espace = ({AppRole role, String avant, String ici});
+/// Un espace : la page d'ou l'on vient, celle ou le geste se pose, et celle ou
+/// « Avancer » mene. Au bureau, une page couvre la fenetre ; chez la famille, elle
+/// vit dans son onglet, sous un second navigateur.
+typedef _Espace = ({AppRole role, String avant, String ici, String apres});
 
 const _Espace _bureau = (
   role: AppRole.admin,
   avant: Routes.admin,
   ici: Routes.adminOperationsAvis,
+  apres: Routes.adminOperationsCourriels,
 );
 const _Espace _famille = (
   role: AppRole.guardian,
   avant: Routes.tuteurAccueil,
   ici: Routes.tuteurFoyer,
+  apres: Routes.tuteurCompte,
 );
 
 Future<(GoRouter, NavigateurSimule)> _monter(
@@ -154,6 +157,32 @@ void main() {
         expect(routeur.state.matchedLocation, espace.avant);
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets(
+        '$ou, $nom : « Avancer » la referme et ouvre la page d apres',
+        (WidgetTester tester) async {
+          final (GoRouter routeur, NavigateurSimule navigateur) = await _monter(
+            tester,
+            vue,
+            espace: espace,
+          );
+          routeur.go(espace.apres);
+          await stabiliser(tester);
+          await navigateur.retour();
+          await stabiliser(tester);
+          expect(routeur.state.matchedLocation, espace.ici);
+          ouvrir(_page(tester));
+          await stabiliser(tester);
+          expect(find.byKey(_surface), findsOneWidget);
+
+          expect(await navigateur.avance(), isTrue);
+          await stabiliser(tester);
+          expect(find.byKey(_surface, skipOffstage: false), findsNothing);
+          expect(routeur.state.matchedLocation, espace.apres);
+          expect(navigateur.courante, espace.apres);
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   }
 
@@ -195,6 +224,51 @@ void main() {
     await stabiliser(tester);
     expect(find.byKey(_surface), findsNothing);
     expect(routeur.state.matchedLocation, Routes.adminOperationsAvis);
+  });
+
+  // Au bureau, la page qui s'en va emporte tout avec elle ; dans un onglet, elle
+  // reste montee.
+  testWidgets('dans un onglet, une question posee depuis une boite : « Avancer » retire les deux, '
+      'et la question repond non', (WidgetTester tester) async {
+    final (GoRouter routeur, NavigateurSimule navigateur) = await _monter(
+      tester,
+      const Size(1440, 900),
+      espace: _famille,
+    );
+    routeur.go(_famille.apres);
+    await stabiliser(tester);
+    await navigateur.retour();
+    await stabiliser(tester);
+    bool? reponse;
+    unawaited(
+      AppBottomSheet.ouvrir<void>(
+        _page(tester),
+        titre: 'Titre',
+        constructeur: (BuildContext boite) => TextButton(
+          key: _surface,
+          onPressed: () async => reponse = await ConfirmDestructive.demander(
+            boite,
+            question: 'Effacer ?',
+            consequence: 'Rien ne revient.',
+            libelleConfirmer: 'Effacer',
+            libelleAnnuler: 'Garder',
+          ),
+          child: const Text('Effacer...'),
+        ),
+      ),
+    );
+    await stabiliser(tester);
+    await tester.tap(find.byKey(_surface));
+    await stabiliser(tester);
+    expect(find.text('Effacer ?'), findsOneWidget);
+
+    await navigateur.avance();
+    await stabiliser(tester);
+    expect(find.text('Effacer ?', skipOffstage: false), findsNothing);
+    expect(find.byKey(_surface, skipOffstage: false), findsNothing);
+    expect(reponse, isFalse);
+    expect(routeur.state.matchedLocation, _famille.apres);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('une boite qui interdit sa fermeture reste, et la page ne change '

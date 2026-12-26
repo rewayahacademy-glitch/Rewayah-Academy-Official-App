@@ -42,8 +42,8 @@ typedef ChangementDEspace = ({String ici, String autre, Uri vers});
 /// - Aucune surface a l'ecran : rien n'est intercepte, sauf un retour qui
 ///   changerait de contexte (ci-dessous).
 /// - « Avancer » n'est pas un retour : la page d'apres revient, par-dessus le
-///   detail que celle-ci montre (`ListeSousDetail`), qu'on retrouve ensuite. Une
-///   feuille du bas se ferme, sans rien retenir.
+///   detail que celle-ci montre (`ListeSousDetail`), qu'on retrouve ensuite. Ce
+///   qu'un geste y a pose (une boite, un calendrier) part, sans rien retenir.
 ///
 /// H5-H6 (17/12/2026, STU-3 et FAM-6 ; arbitrage du pilote, 00-LIRE-D-ABORD
 /// §5.5 : « Le retour ne change jamais de contexte (profil, Studio) : on change
@@ -286,14 +286,11 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     // non, dans l'espace de la cible : le routeur l'ouvre (`go`).
     final bool avance = _vientDAvancer();
     if (adresseVenueDAilleurs(routeInformation.uri)) {
-      await FeuillesOuvertes.fermerFeuilleVisible(republier: false);
+      await FeuillesOuvertes.quitterLaPage();
       return false;
     }
     if (avance) {
-      await FeuillesOuvertes.fermerFeuilleVisible(
-        republier: false,
-        details: false,
-      );
+      await FeuillesOuvertes.quitterLaPage(details: false);
     } else if (await FeuillesOuvertes.fermerFeuilleVisible()) {
       return true;
     }
@@ -431,18 +428,12 @@ abstract final class FeuillesOuvertes {
   /// Le nombre de feuilles inscrites (tests).
   static int get nombre => _pile.length;
 
-  /// Inscrit une feuille, ou un [detail] pose sur sa page ; les retirer par
-  /// [FeuilleInscrite.retirer].
+  /// Inscrit une feuille ; la retirer par [FeuilleInscrite.retirer].
   static FeuilleInscrite inscrire({
     required BuildContext Function() contexte,
     required bool Function() enScene,
-    bool detail = false,
   }) {
-    final FeuilleInscrite f = FeuilleInscrite._(
-      contexte,
-      enScene,
-      detail: detail,
-    );
+    final FeuilleInscrite f = FeuilleInscrite._(contexte, enScene);
     _pile.add(f);
     return f;
   }
@@ -453,14 +444,9 @@ abstract final class FeuillesOuvertes {
   /// Android).
   ///
   /// [republier] faux (une adresse venue d'ailleurs, H19-E) : la nouvelle
-  /// adresse est celle a ouvrir, rien n'est remis dans le navigateur. [details]
-  /// faux (« Avancer ») : un detail pose sur sa page y reste ; ce qu'un geste a
-  /// pose par-dessus se ferme.
-  static Future<bool> fermerFeuilleVisible({
-    bool republier = true,
-    bool details = true,
-  }) async {
-    final NavigatorState? navigateur = _aReculer(details: details);
+  /// adresse est celle a ouvrir, rien n'est remis dans le navigateur.
+  static Future<bool> fermerFeuilleVisible({bool republier = true}) async {
+    final NavigatorState? navigateur = _aReculer();
     if (navigateur == null) return false;
     final Uri? adresse = GoRouter.maybeOf(navigateur.context)
         ?.routerDelegate
@@ -477,11 +463,33 @@ abstract final class FeuillesOuvertes {
     return true;
   }
 
+  /// Une autre page s'ouvre (« Avancer », une adresse venue d'ailleurs) : ce qu'un
+  /// geste a pose sur celle-ci part, sans animation. Dans un onglet quitte, une
+  /// sortie animee s'arreterait en route et se verrait au retour. Une surface qui
+  /// interdit sa fermeture reste. [details] vrai : sans rien par-dessus, le detail
+  /// ouvert sur la page se referme aussi.
+  static Future<void> quitterLaPage({bool details = true}) async {
+    NavigatorState? navigateur = _surfaceSansAdresse();
+    if (navigateur == null) {
+      if (details) await fermerFeuilleVisible(republier: false);
+      return;
+    }
+    while (navigateur != null) {
+      final Route<Object?> dessus = _dessus(navigateur)!;
+      if (dessus.popDisposition != RoutePopDisposition.pop) {
+        await navigateur.maybePop();
+        return;
+      }
+      navigateur.removeRoute(dessus);
+      navigateur = _surfaceSansAdresse();
+    }
+  }
+
   /// Le navigateur qui porte la surface du dessus ; `null` quand la page n'a rien
   /// par-dessus elle.
-  static NavigatorState? _aReculer({required bool details}) {
+  static NavigatorState? _aReculer() {
     for (final FeuilleInscrite f in _pile.reversed) {
-      if (!f._enScene() || (f._detail && !details)) continue;
+      if (!f._enScene()) continue;
       final BuildContext contexte = f._contexte();
       return contexte.mounted ? _duDessus(Navigator.of(contexte)) : null;
     }
@@ -497,18 +505,24 @@ abstract final class FeuillesOuvertes {
     NavigatorState? navigateur = pages?.navigatorKey.currentState;
     RouteMatchBase? page = pages?.currentConfiguration.matches.lastOrNull;
     while (navigateur != null) {
-      Route<Object?>? dessus;
-      navigateur.popUntil((Route<Object?> route) {
-        dessus = route;
-        return true;
-      });
+      final Route<Object?>? dessus = _dessus(navigateur);
       if (dessus == null) return null;
-      if (dessus?.settings is! Page<Object?>) return navigateur;
+      if (dessus.settings is! Page<Object?>) return navigateur;
       if (page is! ShellRouteMatch) return null;
       navigateur = page.navigatorKey.currentState;
       page = page.matches.lastOrNull;
     }
     return null;
+  }
+
+  /// La route du dessus de [navigateur].
+  static Route<Object?>? _dessus(NavigatorState navigateur) {
+    Route<Object?>? dessus;
+    navigateur.popUntil((Route<Object?> route) {
+      dessus = route;
+      return true;
+    });
+    return dessus;
   }
 
   /// Le navigateur a reculer : [navigateur], ou un plus haut quand une boite (une
@@ -528,11 +542,10 @@ abstract final class FeuillesOuvertes {
 
 /// Une feuille inscrite dans [FeuillesOuvertes].
 class FeuilleInscrite {
-  FeuilleInscrite._(this._contexte, this._enScene, {required this._detail});
+  FeuilleInscrite._(this._contexte, this._enScene);
 
   final BuildContext Function() _contexte;
   final bool Function() _enScene;
-  final bool _detail;
 
   /// Retire la feuille du registre (sans effet au second appel).
   void retirer() => FeuillesOuvertes._pile.remove(this);
