@@ -1537,12 +1537,17 @@ class FauxMoteurSalle
   /// La presentation attend la reponse du serveur / de la salle.
   Completer<void>? presentationEnAttente;
 
+  /// Vrai : l'enseignant voit sa page tout de suite, et l'envoi a la classe finit
+  /// apres, comme dans le vrai moteur.
+  bool voirAvantEnvoi = false;
+
   /// La presentation est refusee (erreur levee a l'appelant).
   Exception? presentationEchec;
 
   @override
   Future<void> presenterContenu(ContenuPresente contenu) async {
     contenusPresentesDemandes.add(contenu);
+    if (voirAvantEnvoi) publierContenu(contenu);
     await presentationEnAttente?.future;
     final Exception? echecPresentation = presentationEchec;
     if (echecPresentation != null) throw echecPresentation;
@@ -1554,7 +1559,7 @@ class FauxMoteurSalle
     if (acces == null || !acces.capacites.peutPublierDonnees) {
       return;
     }
-    publierContenu(contenu);
+    if (!voirAvantEnvoi) publierContenu(contenu);
   }
 
   @override

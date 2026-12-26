@@ -13,6 +13,7 @@
 //
 // Captures seulement avec CAPTURE_DIR.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -589,6 +590,90 @@ void main() {
       // Le pointeur s'efface seul : aucun minuteur ne reste.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
+    });
+
+    // Pilote, 26/12/2026 : « deux gestes, deux pages, et l'eleve arrive sur la
+    // bonne ».
+    testWidgets('deux tours coup sur coup : deux pages, un seul envoi a la '
+        'fois, et le dernier part toujours ; cachee, la page ne revient pas', (
+      WidgetTester tester,
+    ) async {
+      final SupportDeSalle demo = supportDemonstration();
+      final FauxMoteurSalle moteur = await _monter(
+        tester,
+        role: 'teacher',
+        taille: const Size(1440, 900),
+        supports: <SupportDeSalle>[demo],
+      );
+      moteur.voirAvantEnvoi = true;
+      await _toucherCle(tester, 'bibliotheque-deplier-${demo.id}');
+      int vues = 0;
+      List<int> parties() {
+        final List<int> p = <int>[
+          for (final ContenuPresente c in moteur.contenusPresentesDemandes.skip(
+            vues,
+          ))
+            c.estRetire ? 0 : c.page,
+        ];
+        vues = moteur.contenusPresentesDemandes.length;
+        return p;
+      }
+
+      Future<void> fleche(String libelle) async {
+        await tester.tap(find.bySemanticsLabel(libelle).last);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+
+      final String suivante = t.salle.seance.pageSuivante;
+      final String precedente = t.salle.seance.pagePrecedente;
+      expect(parties(), <int>[1]);
+      await fleche(suivante);
+      await fleche(suivante);
+      await tester.pumpAndSettle();
+      expect(parties(), <int>[2, 3]);
+      expect(_pageDemo(3), findsOneWidget);
+
+      // Le premier envoi dure : l'enseignant voit chaque page tout de suite, la
+      // classe recoit ensuite la derniere.
+      Completer<void> envoi = moteur.presentationEnAttente = Completer<void>();
+      await fleche(precedente);
+      await fleche(precedente);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(_pageDemo(1), findsOneWidget);
+      expect(parties(), <int>[2]);
+      moteur.presentationEnAttente = null;
+      envoi.complete();
+      await tester.pumpAndSettle();
+      expect(parties(), <int>[1]);
+      expect(_pageDemo(1), findsOneWidget);
+
+      // Un aller et un retour pendant l'envoi : la classe finit ou l'enseignant
+      // est.
+      envoi = moteur.presentationEnAttente = Completer<void>();
+      await fleche(suivante);
+      await fleche(suivante);
+      await fleche(precedente);
+      expect(parties(), <int>[2]);
+      moteur.presentationEnAttente = null;
+      envoi.complete();
+      await tester.pumpAndSettle();
+      expect(parties(), isEmpty, reason: 'elle y est deja');
+      expect(_pageDemo(2), findsOneWidget);
+
+      // « Cacher » pendant l'envoi : le tour en attente ne rend pas la page a la
+      // classe.
+      envoi = moteur.presentationEnAttente = Completer<void>();
+      await fleche(suivante);
+      await fleche(suivante);
+      expect(parties(), <int>[3]);
+      await tester.tap(find.text(t.salle.etagere.cacherPage).last);
+      await tester.pump();
+      moteur.presentationEnAttente = null;
+      envoi.complete();
+      await tester.pumpAndSettle();
+      expect(parties(), <int>[0]);
+      expect(_pageDemo(4), findsOneWidget, reason: 'elle reste a l enseignant');
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('un eleve dont l application ne connait pas le support voit '

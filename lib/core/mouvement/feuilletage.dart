@@ -59,7 +59,6 @@ abstract final class GesteDePage {
     required double chemin,
     required double vitesse,
     required double largeur,
-    double elan = GesteDePage.elan,
   }) {
     // Un toucher qui a tremble.
     if (chemin.abs() <= kTouchSlop) return 0;
@@ -313,6 +312,14 @@ class _Doigt {
   }
 }
 
+/// Un doigt mene la page d'un livre : il n'est plus a personne d'autre. Le retour
+/// depuis le bord de l'ecran (la coquille) l'ecoute ; sans cela, a la derniere
+/// page, qui ne bouge pas sous le doigt sur Android, il fermait le livre.
+class PageAuDoigt extends Notification {
+  /// Cree la notification.
+  const PageAuDoigt();
+}
+
 /// Les feuillets d'un livre, et celui ou l'on va : au milieu d'un tour, le geste
 /// suivant compte a partir de la.
 class Feuillets extends PageController {
@@ -482,6 +489,7 @@ class _FeuilletageEtat extends State<Feuilletage> with SousLeDoigt {
   @override
   bool prendre() {
     if (!_feuillets.hasClients) return false;
+    const PageAuDoigt().dispatch(context);
     _depuis = _feuillets._prendre();
     _tire = _feuillets.position.drag(
       DragStartDetails(kind: PointerDeviceKind.touch),

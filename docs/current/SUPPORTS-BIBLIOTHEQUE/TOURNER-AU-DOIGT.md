@@ -1,8 +1,8 @@
 # Tourner une page au doigt : les livres, le Coran, la page de la classe
 
-État au 26/12/2026 : écrit et essayé, **pas en ligne**.
+État au 26/12/2026 : **en ligne** depuis 20 h 38 (#1209). **La suite en classe**, écrite et essayée, n'est **pas en ligne** : voir plus bas.
 
-**Ce qui n'est pas prouvé** : personne ne l'a encore essayé sur un vrai iPad. Tout a été rejoué dans l'application construite, dans un navigateur réglé comme un iPad (tactile, reconnu comme tel par l'application), mais qui n'est pas Safari. Dans Safari, un glissé parti du bord même de l'écran appartient au navigateur : il peut encore quitter la page, et aucune application ne peut l'en empêcher.
+**Ce qui n'est pas prouvé** : personne ne l'a encore essayé sur un vrai iPad, et aucun enseignant dans une vraie classe. Tout a été rejoué dans l'application construite, dans un navigateur réglé comme un iPad (tactile, reconnu comme tel par l'application), mais qui n'est pas Safari. Dans Safari, un glissé parti du bord même de l'écran appartient au navigateur : il peut encore quitter la page, et aucune application ne peut l'en empêcher.
 
 Directeur, 26/12/2026, sur son iPad : « Il y a toujours des pages qui sont sautées. Et sur l'iPad, le toucher pour changer de page de gauche à droite marche parfois et parfois ça ne marche pas. »
 
@@ -16,6 +16,7 @@ Directeur, 26/12/2026, sur son iPad : « Il y a toujours des pages qui sont saut
 - **Un doigt qui monte ou descend ne tourne rien**, même s'il dérive un peu : la page défile, quand elle dépasse, ou ne bouge pas.
 - **Un simple toucher ne tourne que sur une flèche**, comme avant.
 - **En classe**, avec le stylet ou le pointeur en main, le doigt écrit ou montre ; sur une page agrandie, il la déplace.
+- **En classe, seule la zone de la page répond**, flèches comprises, et pas tout l'écran comme dans un livre : les panneaux (les élèves, la bibliothèque, les outils) gardent leurs gestes. C'est voulu (pilote, 26/12/2026).
 
 La même règle au téléphone, sur une tablette, dans les livres, dans le Coran (la page, le verset agrandi, le focus) et pour la page que l'enseignant montre à la classe. Rien ne change de place à l'écran. À la souris, rien ne change.
 
@@ -34,6 +35,21 @@ Rejouées une à une dans la version en ligne, avant de corriger.
 | 7 | Un doigt qui montait ou descendait tournait une page dès qu'il dérivait un peu : là aussi, une page « sautée » |
 
 En classe, une huitième chose : sur un iPad couché, ou un grand iPad, l'enseignant ne pouvait **jamais** tourner la page au doigt, seulement avec les flèches. Il le peut, d'une flèche à l'autre.
+
+## La suite en classe
+
+Demandée par le pilote le 26/12/2026, après sa relecture de #1209. Écrite et essayée, pas en ligne.
+
+| | Avant | Après |
+|---|---|---|
+| 1 | Deux gestes coup sur coup n'en comptaient qu'un, si le second partait moins d'un quart de seconde après | Deux gestes, deux pages, comme dans les livres : le second doigt tourne aussitôt la première page et emmène la suivante, qui vient sous lui |
+| 2 | Pendant qu'une page partait vers la classe, le tour suivant était jeté : sur une connexion lente, le second geste se perdait encore, une flèche touchée deux fois aussi | Un seul envoi à la fois, mais le dernier tour demandé part ensuite. L'enseignant voit sa page tout de suite, l'élève arrive sur la bonne. Si un envoi échoue, la classe n'a pas bougé et l'enseignant revient avec elle, avec sa phrase, comme avant |
+| 3 | Un geste court devait être trois fois plus vif que dans les livres | Le même geste partout. Le stylet et le pointeur n'en sont pas gênés : tant qu'ils sont en main, le doigt ne tourne rien |
+| 4 | Sur Android, à la dernière page d'un livre, un glissé parti du bord gauche fermait le livre ; sur iPad, non | Il reste ouvert partout. La flèche du haut reste la sortie |
+
+Le deuxième n'était pas dans la demande : sans lui, le premier n'était vrai qu'à moitié.
+
+**Ce qui bouge par rapport à l'application actuelle** : rien à l'écran, seulement ces quatre gestes.
 
 ## Avant, après
 
@@ -59,9 +75,12 @@ La même grille de gestes, rejouée par un robot dans les deux versions construi
 - 77 essais nouveaux : 69 dans les livres et le Coran, 8 dans la salle ; quatre tailles d'iPad, le téléphone debout et couché.
 - Les 9 741 essais des livres, du Coran, de la salle, de la navigation et de l'accessibilité : aucun échec.
 - Chaque cause remise exprès, une à une : l'essai qui la garde échoue à chaque fois.
+- **La suite en classe** : 19 essais nouveaux (la salle aux quatre tailles d'iPad, l'envoi qui dure, la dernière page sur Android et sur iPad), dix fautes remises exprès, toutes vues ; les 8 129 essais de la salle, des livres, du Coran et de la navigation : aucun échec. L'envoi a été essayé avec un serveur imité qui répond vite, tard, ou refuse ; pas avec une vraie classe.
 
 ## Où c'est écrit
 
 `lib/core/mouvement/feuilletage.dart` lit le doigt, une fois pour toutes ; le lecteur des livres (`lecteur_livre_page.dart`), le Coran (`vue_page_mushaf.dart`, `mushaf_page.dart`) et la page de la classe (`glisser_page.dart`) s'en servent, à la place des cinq lectures séparées d'avant. Les essais : `test/features/livres_classe/tourner_au_doigt_test.dart`, `test/features/salle_test.dart` (« iPad »), `test/features/salle_seance/glisser_page_test.dart`. Le robot : `outils/essai-comme-en-ligne/doigt/`, sur la branche `claude/supports-vivants`.
 
-Les images : `docs/current/captures/E2E/TOURNER-AU-DOIGT/`.
+La suite en classe : `glisser_page.dart` (le second doigt), `lib/features/salle/salle_page.dart` (`_tournerLaClasse`, l'envoi), `lib/core/router/app_router.dart` (le retour depuis le bord, qui écoute maintenant le doigt des livres) ; les essais dans les mêmes fichiers et `test/features/salle_partage_generique_test.dart`.
+
+Les images : `docs/current/captures/E2E/TOURNER-AU-DOIGT/` et `docs/current/captures/E2E/DOIGT-EN-SALLE/`.
