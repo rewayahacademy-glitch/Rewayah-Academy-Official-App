@@ -336,7 +336,7 @@ Demande du pilote, 25/12, sur le modèle des e-mails : la liste se parcourt, l'�
   état changé entre-temps : retour à la liste relue, qui dit la vérité. Refus de droit, ou hors ligne : l'élément reste ouvert.
 - **Au retour, même par le bouton du téléphone**, la page et la place sont gardées.
 - Scénario : `supabase/tests/scenarios_comptes_supprimes_par_pages.sql`, 13 contrôles, quinze fautes posées dans la base.
-  Trente-neuf fautes posées dans les deux pages, toutes refusées. Images : `docs/current/captures/E2E/listes-par-pages/`
+  Quarante-deux fautes posées dans les deux pages, toutes refusées. Images : `docs/current/captures/E2E/listes-par-pages/`
   (`direction_avis`, `avis_ouvert`, `direction_suppressions`, `suppression_ouverte`, `comptes_supprimes`).
 
 ## Point 15 : le retour du navigateur et ce qui est posé sur la page
@@ -350,7 +350,8 @@ calendrier, une image en grand ou une page posée par un geste, non.
 - **Une question posée depuis une boîte** se ferme la première, et répond non. Une surface qui interdit sa fermeture reste, comme
   avec le retour d'Android. Une alerte touchée ferme la boîte et ouvre sa page.
 - Essais : `test/router/retour_surface_posee_test.dart`, 31, sur le vrai routeur, au bureau et dans un onglet de la famille, à 390
-  et à 1440. Huit fautes posées, toutes refusées.
+  et à 1440. Huit fautes posées, toutes refusées. Et dans un vrai navigateur, Chromium, à 390 et à 1280 : la boîte « Refuser
+  l'avis » ouverte, le retour la referme et l'avis reste ; puis la liste, à sa place ; puis la page d'avant.
 
 ## Point 16 : une réponse perdue se vérifie
 
