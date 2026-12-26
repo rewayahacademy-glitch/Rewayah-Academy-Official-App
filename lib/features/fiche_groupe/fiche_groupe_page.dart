@@ -9,6 +9,7 @@ import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/communications/modeles_communication.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/absence_remplacement.dart';
+import '../../core/enseignant/cta_seance.dart' show pointSelonStatut;
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
@@ -751,9 +752,10 @@ class _Preparation extends ConsumerWidget {
     // Tant que son etat n'est pas connu, la ligne se tait.
     final EtatPoint point = derniere == null
         ? EtatPoint.horsRegle
-        : (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible).pour(
-            derniere.id,
-            derniere.debut,
+        : pointSelonStatut(
+            (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible)
+                .pour(derniere.id, derniere.debut),
+            derniere.statut,
           );
     final String? transmission = derniere == null || point == EtatPoint.inconnu
         ? null

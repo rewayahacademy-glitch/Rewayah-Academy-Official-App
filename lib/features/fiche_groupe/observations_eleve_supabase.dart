@@ -6,6 +6,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'observations_eleve.dart';
+import 'sourates_classe.dart' show ValidationSourateRefusee;
 
 /// Les observations lues sur Supabase.
 class ObservationsClasseSupabase implements PortObservationsClasse {
@@ -30,12 +31,20 @@ class ObservationsClasseSupabase implements PortObservationsClasse {
     required String groupeId,
     required String eleveId,
     required bool pret,
-  }) => _client.rpc<void>(
-    'dire_pret_bilan',
-    params: <String, Object?>{
-      'p_groupe': groupeId,
-      'p_eleve': eleveId,
-      'p_pret': pret,
-    },
-  );
+  }) async {
+    try {
+      await _client.rpc<void>(
+        'dire_pret_bilan',
+        params: <String, Object?>{
+          'p_groupe': groupeId,
+          'p_eleve': eleveId,
+          'p_pret': pret,
+        },
+      );
+    } on PostgrestException catch (e) {
+      // Un refus ne passera pas mieux dans un instant.
+      if (e.code == '42501') throw const ValidationSourateRefusee();
+      rethrow;
+    }
+  }
 }

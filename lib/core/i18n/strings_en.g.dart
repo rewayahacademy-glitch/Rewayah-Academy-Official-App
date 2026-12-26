@@ -23364,7 +23364,7 @@ class _Traductions$admin$groupes$cahiers$en extends Traductions$admin$groupes$ca
 	@override String get rubriqueTravail => 'Work to prepare';
 	@override String get rubriqueObjectif => 'Personal goal';
 	@override String get rubriqueSuite => 'Decided next step';
-	@override String get rubriqueMotif => 'Reason for the exception';
+	@override String get rubriqueMotif => 'Why this student is counted present';
 }
 
 // Path: admin.groupes.partage

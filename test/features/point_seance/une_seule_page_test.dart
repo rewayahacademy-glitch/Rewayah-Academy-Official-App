@@ -137,6 +137,84 @@ void main() {
     expect(find.byType(FeuilleBienLa), findsOneWidget);
   });
 
+  testWidgets(
+    '« il etait bien la », reponse perdue : la page se relit, sa carte '
+    'est la',
+    (WidgetTester tester) async {
+      final FauxPointSeance port = FauxPointSeance(point: pointSansPresent())
+        ..presencePerdue = true;
+      await _ouvrir(tester, port);
+      await _bienLa(tester, motif: t.motifs.presenceCorrigee.reseau);
+      expect(find.text(t.pointSeance.bienLa.echec), findsOneWidget);
+      Navigator.of(tester.element(find.byType(FeuilleBienLa))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(CartesCahier.cleCarte('e4')), findsOneWidget);
+      expect(find.text(t.pointSeance.personne), findsNothing);
+    },
+  );
+
+  testWidgets('la page date d avant une correction : jamais « une reponse pour '
+      '. », elle se relit', (WidgetTester tester) async {
+    final FauxPointSeance port = FauxPointSeance(point: pointSansPresent());
+    await _ouvrir(tester, port);
+    // La direction corrige : Dalia est l'eleve a ecouter.
+    port
+      ..refus = RefusPoint.eleveTireSansReponse
+      ..point = <String, Object?>{
+        ...pointSansPresent(),
+        'eleve_tire': 'e4',
+        'eleves': <Object?>[
+          <String, Object?>{
+            'student_id': 'e4',
+            'prenom': 'Dalia',
+            'tire': true,
+          },
+        ],
+        'hors_point': const <Object?>[],
+      };
+    await toucherVisible(tester, find.byKey(CartesCahier.cleEnvoyer));
+    await stabiliser(tester);
+    expect(find.text(t.cahierEleve.manqueReponse(prenom: '')), findsNothing);
+    expect(find.text(t.pointSeance.refusPresents), findsOneWidget);
+    expect(find.byKey(CartesCahier.cleCarte('e4')), findsOneWidget);
+    expect(port.envois, isEmpty);
+  });
+
+  testWidgets(
+    'd autres cartes confirmees, puis « il etait bien la » : sa carte '
+    's ouvre, rien ne part a sa place',
+    (WidgetTester tester) async {
+      final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
+      await _ouvrir(tester, port);
+      await repondre(tester, 'e1', ReponsePoint.acquis);
+      await relireLeCahier(tester);
+      expect(find.byKey(CartesCahier.cleEnvoyer), findsOneWidget);
+      await _bienLa(tester, motif: t.motifs.presenceCorrigee.retard);
+      await stabiliser(tester);
+      expect(find.byKey(CartesCahier.cleCarte('e4')), findsOneWidget);
+      expect(find.byKey(CartesCahier.cleEnvoyer), findsNothing);
+      await relireLeCahier(tester);
+      await toucherVisible(tester, find.byKey(CartesCahier.cleEnvoyer));
+      await stabiliser(tester);
+      expect(port.envois.single['e4'], ReponsePoint.aSuivi);
+    },
+  );
+
+  testWidgets('refuse car deja close : jamais « le delai est passe »', (
+    WidgetTester tester,
+  ) async {
+    final FauxPointSeance port = FauxPointSeance(point: pointSansPresent());
+    await _ouvrir(tester, port);
+    await tester.enterText(_cle('point-seance-note'), 'Personne ce soir');
+    port
+      ..refus = RefusPoint.dejaClose
+      ..point = pointSansPresent(closeLe: '2026-11-12T18:05:00Z');
+    await toucherVisible(tester, find.byKey(CartesCahier.cleEnvoyer));
+    await stabiliser(tester);
+    expect(_cle('point-seance-clos'), findsOneWidget);
+    expect(find.text(t.pointSeance.refusDelai), findsNothing);
+  });
+
   testWidgets('une absence excusee par la direction ne se touche pas', (
     WidgetTester tester,
   ) async {

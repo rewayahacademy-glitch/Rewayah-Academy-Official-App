@@ -135,6 +135,14 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   final Map<String, Set<RemarquePoint>> _remarques =
       <String, Set<RemarquePoint>>{};
   final Set<String> _confirmes = <String>{};
+
+  /// Les eleves devenus presents depuis que la page est ouverte ou gardee.
+  final Set<String> _nouveaux = <String>{};
+
+  /// Un eleve arrive apres coup, dont personne n'a encore vu la carte : rien ne
+  /// part a sa place.
+  bool _aConfirmer(String id) =>
+      _nouveaux.contains(id) && !_confirmes.contains(id) && !_point.envoye;
   final Set<String> _ajoutes = <String>{};
 
   /// Ce que le brouillon garde quand on relisait tout.
@@ -226,7 +234,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     _montrer(repris ? garde : null);
     // Un cahier envoye s'ouvre sur la relecture ; sinon la ou l'on etait.
     final List<ElevePoint> eleves = _eleves;
-    _ici = _point.envoye || !_modifiable || _autre != null || eleves.isEmpty
+    if (repris && garde.ici == _relectureIci && !garde.miennes) {
+      _nouveaux.addAll(<String>[
+        for (final ElevePoint e in eleves)
+          if (!_confirmes.contains(e.eleveId)) e.eleveId,
+      ]);
+    }
+    final ElevePoint? nouveau = _premierAConfirmer;
+    _ici = nouveau != null
+        ? nouveau.eleveId
+        : _point.envoye || !_modifiable || _autre != null || eleves.isEmpty
         ? null
         : repris &&
               (garde.ici == _relectureIci || _confirmes.length >= eleves.length)
@@ -250,6 +267,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       m.clear();
     }
     _confirmes.clear();
+    _nouveaux.clear();
     _ajoutes.clear();
     _remplies.clear();
     _modele = null;
@@ -322,11 +340,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     if (_ici != null && !eleves.any((ElevePoint e) => e.eleveId == _ici)) {
       _ici = eleves.isEmpty ? null : eleves.first.eleveId;
     }
-    // Personne n'etait present, et la presence d'un eleve vient d'etre
-    // corrigee : sa carte s'ouvre.
-    if (ancien.point.eleves.isEmpty && !_point.envoye && _ici == null) {
-      _ici = eleves.firstOrNull?.eleveId;
-    }
+    // La presence d'un eleve vient d'etre corrigee, d'ici ou par la direction :
+    // sa carte s'ouvre, a confirmer.
+    final Set<String> avant = <String>{
+      for (final ElevePoint e in ancien.point.eleves) e.eleveId,
+    };
+    _nouveaux.addAll(<String>[
+      for (final ElevePoint e in _point.eleves)
+        if (!avant.contains(e.eleveId)) e.eleveId,
+    ]);
+    _ici ??= _premierAConfirmer?.eleveId;
   }
 
   @override
@@ -600,18 +623,26 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   Future<void> _bienLa(EleveHorsPoint h) async {
     final PortPointSeance? port = ref.read(portPointSeanceProvider);
     if (_tropTot || _envoi || port == null) return;
+    // Sans reponse, ou refuse : le serveur a pu changer entre-temps.
+    bool aRelire = false;
     final bool fait = await demanderBienLa(
       context,
       prenom: h.prenom,
-      corriger: (String motif) => port.corrigerPresence(
-        _point.seanceId,
-        eleveId: h.eleveId!,
-        motif: motif,
-      ),
+      corriger: (String motif) async {
+        aRelire = true;
+        await port.corrigerPresence(
+          _point.seanceId,
+          eleveId: h.eleveId!,
+          motif: motif,
+        );
+      },
     );
     if (!mounted) return;
     _apresFeuille();
-    if (!fait) return;
+    if (!fait) {
+      if (aRelire) widget.onRelire();
+      return;
+    }
     ref
         .read(avisEphemereProvider.notifier)
         .reussite(t.pointSeance.bienLa.fait(prenom: h.prenom));
@@ -619,9 +650,11 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   }
 
   String _phraseRefus(RefusPoint refus) => switch (refus) {
-    RefusPoint.eleveTireSansReponse => t.cahierEleve.manqueReponse(
-      prenom: _sansReponse?.prenom ?? '',
-    ),
+    // L'eleve a ecouter n'est pas sur la page : elle date d'avant, elle se relit.
+    RefusPoint.eleveTireSansReponse => switch (_sansReponse) {
+      final ElevePoint e => t.cahierEleve.manqueReponse(prenom: e.prenom),
+      null => t.pointSeance.refusPresents,
+    },
     RefusPoint.delaiDepasse => t.pointSeance.refusDelai,
     RefusPoint.seanceNonTenue => t.pointSeance.nonTenue,
     RefusPoint.presentsChanges => t.pointSeance.refusPresents,
@@ -634,11 +667,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     RefusPoint.reseau => t.pointSeance.refusReseau,
   };
 
-  /// Le premier eleve sans reponse : celui qu'il fallait ecouter.
+  /// Le premier eleve arrive apres coup et pas encore confirme.
+  ElevePoint? get _premierAConfirmer =>
+      _eleves.where((ElevePoint e) => _aConfirmer(e.eleveId)).firstOrNull;
+
+  /// Le premier eleve sans reponse : celui qu'il fallait ecouter, ou un eleve
+  /// arrive apres coup.
   ElevePoint? get _sansReponse {
     final Map<String, ReponsePoint> reponses = _toutesReponses;
     for (final ElevePoint e in _eleves) {
-      if (reponses[e.eleveId] == null) return e;
+      if (reponses[e.eleveId] == null || _aConfirmer(e.eleveId)) return e;
     }
     return null;
   }
@@ -735,7 +773,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       }
       if (!mounted) return;
       setState(() => _echec = _phraseRefus(e.refus));
-      if (e.refus == RefusPoint.presentsChanges) widget.onRelire();
+      if (e.refus == RefusPoint.presentsChanges ||
+          e.refus == RefusPoint.eleveTireSansReponse) {
+        widget.onRelire();
+      }
     } on Object {
       if (mounted) setState(() => _echec = t.pointSeance.refusReseau);
     } finally {
@@ -861,6 +902,8 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     message: !_modifiable && _point.envoye && !_miennes
         // Le bandeau du point enregistre, juste dessous, dit deja le delai.
         ? ''
+        : _point.closeLe != null
+        ? t.pointSeance.clos
         : !_modifiable || _tropTard
         ? t.pointSeance.refusDelai
         : _miennes
@@ -1006,6 +1049,13 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 piecePassage(passages.last.passage) != null &&
                 _enGrand(context, place.maxWidth),
           ),
+          // La page s'est relue sur la carte d'un nouvel eleve : pourquoi se dit ici.
+          if (!seul && _aConfirmer(e.eleveId))
+            LocalFeedback(
+              message: _echec,
+              nature: NatureAvis.echec,
+              persistant: true,
+            ),
           if (seul) ...<Widget>[
             Ecart.vLg,
             LocalFeedback(
@@ -1187,6 +1237,8 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                   legende: close != null
                       ? ditDeLEleve(_point.ancien, e.eleveId) ??
                             t.pointSeance.bienLa.fait(prenom: e.prenom)
+                      : _aConfirmer(e.eleveId)
+                      ? t.cahierEleve.etats.aConfirmer
                       : _resume(
                           e,
                           reponses[e.eleveId],

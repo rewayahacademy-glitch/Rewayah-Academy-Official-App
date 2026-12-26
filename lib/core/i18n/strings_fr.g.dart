@@ -47302,8 +47302,8 @@ class Traductions$admin$groupes$cahiers$fr {
 	/// fr: 'Suite décidée'
 	String get rubriqueSuite => 'Suite décidée';
 
-	/// fr: 'Motif de l'exception'
-	String get rubriqueMotif => 'Motif de l\'exception';
+	/// fr: 'Pourquoi il est compté présent'
+	String get rubriqueMotif => 'Pourquoi il est compté présent';
 }
 
 // Path: admin.groupes.partage

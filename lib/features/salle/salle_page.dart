@@ -2273,15 +2273,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// **L'invariant du catalogue est tenu** : la sortie de `ENS-03` mene a
-  /// `ENS-04` (via CLV-10) et a rien d'autre. `go` et non `push` : la salle
-  /// ne doit rester sous aucune pile, l'ADR-005 lui interdit d'etre revenue
-  /// en arriere.
+  /// Ouvre le point de fin de seance, la seule page de fin. `go` et non `push` :
+  /// la salle ne doit rester sous aucune pile (ADR-005).
   ///
-  /// `go` ne leve rien pour une adresse inconnue : il afficherait la page
-  /// d'erreur du routeur. Le chemin est donc **verifie avant** d'y aller
-  /// ([cheminPointOuvrable]) ; sans seance ou sans route, CLV-10 reste
-  /// affiche avec son message et « Reessayer ».
+  /// `go` ne leve rien pour une adresse inconnue : le chemin est donc verifie
+  /// avant ([cheminPointOuvrable]). Sans seance ou sans route, l'ecran de fin
+  /// reste et dit d'ou le point s'ecrit (« A terminer »).
   void _ouvrirCahier() {
     final GoRouter routeur = GoRouter.of(context);
     final String? chemin = cheminPointOuvrable(
@@ -7221,9 +7218,6 @@ class _Impasse extends StatelessWidget {
 @visibleForTesting
 String? cheminPointOuvrable(RouteConfiguration routeur, String seanceId) {
   if (seanceId.isEmpty) return null;
-  // La sortie de la salle mene au point de fin de seance, qui remplace le
-  // cahier. Le cahier reste ouvert depuis « A terminer » et la carte de la
-  // seance.
   final String chemin = Routes.pointSeancePour(seanceId);
   return routeur.findMatch(Uri.parse(chemin)).isEmpty ? null : chemin;
 }

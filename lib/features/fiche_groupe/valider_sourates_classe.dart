@@ -16,6 +16,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/avatar_tile.dart';
+import '../../core/widgets/case_a_cocher.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/local_feedback.dart';
@@ -292,6 +293,16 @@ class _EtatFeuilleRecitation extends State<FeuilleRecitation> {
               libelle: t.cahierC3.pretBilan,
               legende: t.cahierC3.pretBilanDetail,
               cochee: _pret,
+              // La ligne entiere se touche ; la case, elle, le montre.
+              marque: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: CaseACocher(
+                    valeur: _pret,
+                    libelle: t.cahierC3.pretBilan,
+                    onChange: (bool _) {},
+                  ),
+                ),
+              ),
               onPress: () => setState(() => _pret = !_pret),
             ),
           ],

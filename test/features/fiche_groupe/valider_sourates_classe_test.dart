@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/fiche_groupe/observations_eleve.dart';
 import 'package:rewayah_academy/features/fiche_groupe/sourates_classe.dart';
 import 'package:rewayah_academy/features/fiche_groupe/valider_sourates_classe.dart';
@@ -124,7 +125,17 @@ void main() {
     expect(find.byKey(FeuilleRecitation.cleSourate(1)), findsNothing);
     expect(find.text(nomDeSourate(114)), findsOneWidget);
     await _toucher(tester, find.byKey(FeuilleRecitation.cleSourate(114)));
+    bool? coche() => tester
+        .widget<CaseACocher>(
+          find.descendant(
+            of: find.byKey(FeuilleRecitation.clePret),
+            matching: find.byType(CaseACocher),
+          ),
+        )
+        .valeur;
+    expect(coche(), isFalse);
     await _toucher(tester, find.byKey(FeuilleRecitation.clePret));
+    expect(coche(), isTrue, reason: 'ce qui est coche se voit');
     expect(port.validees, <int>{1}, reason: 'rien avant le bouton');
     await _toucher(tester, enregistrer);
     expect(port.validees, <int>{1, 114});
