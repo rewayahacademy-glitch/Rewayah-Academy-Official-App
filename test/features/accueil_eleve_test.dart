@@ -678,7 +678,7 @@ void main() {
     });
   });
 
-  // L'appareil de Hakim, 27/10/2026 : l'accueil s'ouvre a 16:15, la seance de
+  // L'appareil d'un eleve, 27/10/2026 : l'accueil s'ouvre a 16:15, la seance de
   // 16:00 n'est creee qu'a 16:19. Lue une seule fois, la liste ne la montrait
   // jamais : ni la carte de la classe, ni « Rejoindre ». Decision du directeur
   // du 29/10 : le temps reel d'abord, puis le retour dans l'application et une

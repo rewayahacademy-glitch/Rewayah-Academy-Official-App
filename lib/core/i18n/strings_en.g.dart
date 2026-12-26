@@ -3408,6 +3408,23 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'The correction period is over. To change an answer, write to the management.';
 	@override String get refusPresents => 'The list of students present has changed. The page was reloaded: check your answers, then send again.';
 	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
+	@override String get refusDejaEnvoye => 'This check has already been sent. Your answers here are kept: read them again, then save the correction if needed.';
+	@override String get pasGardeTitre => 'Nothing is being saved on this device';
+	@override String get pasGarde => 'Its storage is full or blocked. Send the check before you close this page.';
+	@override String get pasGardeEnvoi => 'Your check has not been sent yet, and this device could not save it. Keep the app open until it is sent.';
+	@override String get pasGardeLigne => 'Not sent yet: keep the app open';
+	@override String get ancien => 'This check has been waiting for several days. Read it again, then send it.';
+	@override String get ancienLigne => 'Written several days ago: open it to send it';
+	@override String get refusAutre => 'The server did not accept this check. Your answers are kept: try again, or write to the management.';
+	@override String get enRoute => 'Saved on this device. It will be sent on its own.';
+	@override String get enRouteLigne => 'Waiting to be sent: it will send itself';
+	@override String get departRefuse => 'An end-of-session check could not be sent. Your answers are kept: open it from “To finish”.';
+	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Your end-of-session check has been sent.',
+		other: 'Your ${n} end-of-session checks have been sent.',
+	);
+	@override String get finAilleurs => 'The session is over. Your end-of-session check is waiting.';
+	@override String get finAilleursOuvrir => 'Fill in the check';
 	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
 	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
 	@override String get aTerminerAide => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.';
@@ -4422,6 +4439,7 @@ class _Traductions$salle$reseau$en extends Traductions$salle$reseau$fr {
 	@override String get correct => 'Fair network';
 	@override String get faible => 'Weak network';
 	@override String get perdu => 'Network lost';
+	@override String get imageCoupee => 'Image off';
 	@override String onEntendMal({required Object prenom}) => '${prenom} may be hard to hear.';
 	@override String entendMal({required Object prenom}) => '${prenom} may be hearing poorly.';
 	@override String get onVousEntendMal => 'Your connection is weak: you may be hard to hear. Move closer to the Wi-Fi or close other apps.';
@@ -4546,7 +4564,7 @@ class _Traductions$salle$telephone$en extends Traductions$salle$telephone$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get ecrireAilleurs => 'To write on the page or open the board, use a tablet or a computer.';
+	@override String get ecrireSurLaPage => 'Write on the page';
 }
 
 // Path: salle.sortie
@@ -5011,6 +5029,8 @@ class _Traductions$salle$gestes$en extends Traductions$salle$gestes$fr {
 	@override String readmettreEchecTitre({required Object prenom}) => 'Letting ${prenom} back in is not confirmed';
 	@override String get pageEchecTitre => 'The page did not turn for the class';
 	@override String get pageEchec => 'The class stayed on the previous page. Try again in a moment.';
+	@override String get tailleEchecTitre => 'These pages did not load';
+	@override String get tailleEchec => 'The page and its size have not changed. Try again in a moment.';
 	@override String get partageEchecTitre => 'The page is not shared';
 	@override String get partageEchec => 'The class cannot see the page yet. Try again in a moment.';
 	@override String get cacherEchecTitre => 'The page is still visible';
@@ -5299,7 +5319,7 @@ class _Traductions$contrats$notifications$en extends Traductions$contrats$notifi
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String aSigner({required Object date}) => 'Your contract is ready: read it, then sign it before ${date}.';
+	@override String aSigner({required Object date}) => 'Sign your contract before ${date}.';
 	@override String get aSignerSansDate => 'Your contract is ready: read it, then sign it.';
 }
 
@@ -6345,9 +6365,9 @@ class _Traductions$ficheEleve$informations$en extends Traductions$ficheEleve$inf
 	@override String get trancheInconnue => 'Not known yet';
 	@override String get trancheNonLue => 'Not loaded';
 	@override String get photo => 'Photo';
-	@override String photoLegende({required Object dePrenom}) => 'A photo of ${dePrenom}\'s face. It is not an ID document. Their teacher, the students in their class and the management see it.';
-	@override String get photoLegendeSoi => 'A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.';
-	@override String get photoLegendeSoiTu => 'A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.';
+	@override String photoLegende({required Object dePrenom}) => 'A photo of ${dePrenom}\'s face. It is not an ID document. Their household, their teacher, the students in their class and the management can see it.';
+	@override String get photoLegendeSoi => 'A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.';
+	@override String get photoLegendeSoiTu => 'A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.';
 	@override String get photoAucune => 'No photo yet';
 	@override String get photoPresente => 'Photo saved';
 	@override String get choisir => 'Choose a photo';
@@ -10482,8 +10502,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 		one: '${n} student present out of ${total}.',
 		other: '${n} students present out of ${total}.',
 	);
-	@override String get seanceTermineeCahierAttend => 'The handover notebook is waiting for your information.';
-	@override String get seanceTermineeCahierDepose => 'Notebook submitted, thank you.';
+	@override String get seanceTermineeCahierAttend => 'Your end-of-session check is still to be written.';
+	@override String get seanceTermineeCahierDepose => 'Your end-of-session check has been sent.';
 	@override String seanceTermineePhrases({required Object premiere, required Object suite}) => '${premiere} ${suite}';
 	@override String get inconnu => 'This notification needs a more recent version of the app. Reload the page to read it.';
 	@override String get invitationEquipe => 'The management invites you to join its team.';
@@ -17380,7 +17400,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	@override String get precedent => 'Previous time slot';
 	@override String get suivant => 'Next time slot';
 	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.';
-	@override String phraseSeuil({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.';
+	@override String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'Enough requests (${nb} of ${seuil}), ${ens}.';
 	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.';
 	@override String get ouverture => 'To open';
 	@override String get taille => 'Class size';
@@ -17392,6 +17412,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	);
 	@override String get manqueFamille => 'Only one family asked for this time slot: the class is waiting for another family.';
 	@override String get manqueEnseignant => 'No teacher is free at this time slot.';
+	@override String get manqueEnseignantCreer => 'No teacher is free at this time slot. You can still create the class without a teacher.';
 	@override String get rienNeManque => 'Nothing is missing: the class can open.';
 	@override String get eleves => 'Students of this time slot';
 	@override String get elevesVide => 'No request for this time slot.';
@@ -17409,6 +17430,9 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 		one: '${n} applicant would fit once accepted: to be interviewed.',
 		other: '${n} applicants would fit once accepted: to be interviewed.',
 	);
+	@override String get aucunEnseignantLibre => 'no free teacher';
+	@override String get plusDe20Libres => 'more than 20 free teachers';
+	@override String get plusDe20Candidats => 'more than 20 applicants to interview';
 	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} free teacher',
 		other: '${n} free teachers',
@@ -17504,6 +17528,14 @@ class _Traductions$cy$notifications$en extends Traductions$cy$notifications$fr {
 	// Translations
 	@override String nouvellesDemandes({required Object nb}) => '${nb} new slot requests to handle.';
 	@override String get nouvelleDemande => 'A new slot request is waiting to be handled.';
+	@override String nouvelleDemandeSansActif({required Object candidats}) => 'A new slot request is waiting to be handled. No active teacher at that time: ${candidats}.';
+	@override String get nouvelleDemandeSansPersonne => 'A new slot request is waiting to be handled. No teacher and no applicant at that time.';
+	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} requests for the same slot, but no active teacher at that time: ${candidats}. You can still create the class without a teacher.';
+	@override String classePeutOuvrirSansPersonne({required Object nb}) => '${nb} requests for the same slot, but no teacher and no applicant at that time. You can still create the class without a teacher.';
+	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} slot has no active teacher.',
+		other: '${n} slots have no active teacher.',
+	);
 	@override String get classePeutOuvrir => 'A slot has enough requests: the class can open.';
 	@override String classePeutOuvrirNb({required Object nb}) => '${nb} requests for the same slot: the class can open.';
 	@override String demandeAttend({required Object heures}) => 'A request has been waiting to be taken on for more than ${heures} hours.';
@@ -25701,8 +25733,8 @@ class _Traductions$compte$tuteur$deconnexion$en extends Traductions$compte$tuteu
 	@override String get echec => 'Signing out did not complete. Try again in a moment.';
 	@override String get rapportsQuestion => 'Sign out anyway?';
 	@override String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} handover notebook is not sent. Signing out will lose it.',
-		other: '${n} handover notebooks are not sent. Signing out will lose them.',
+		one: '${n} end-of-session check or notebook is not sent. Signing out will lose it.',
+		other: '${n} end-of-session checks or notebooks are not sent. Signing out will lose them.',
 	);
 	@override String get rapportsConfirmer => 'Sign out anyway';
 	@override String get rapportsAnnuler => 'Cancel';
@@ -29236,7 +29268,6 @@ class _Traductions$com$annonces$administration$en extends Traductions$com$annonc
 	@override String get nouvelle => 'New announcement';
 	@override String get demo => 'Demo';
 	@override String get demoDetail => 'Demo data: no real figures.';
-	@override String get horsLigne => 'You are offline. Announcements cannot be refreshed.';
 	@override late final _Traductions$com$annonces$administration$indicateurs$en indicateurs = _Traductions$com$annonces$administration$indicateurs$en._(_root);
 	@override late final _Traductions$com$annonces$administration$publiees$en publiees = _Traductions$com$annonces$administration$publiees$en._(_root);
 	@override late final _Traductions$com$annonces$administration$planifiees$en planifiees = _Traductions$com$annonces$administration$planifiees$en._(_root);
@@ -37899,7 +37930,6 @@ class _Traductions$com$annonces$administration$moderation$en extends Traductions
 	@override String get restaure => 'Restored';
 	@override String get enregistree => 'Decision saved.';
 	@override String get nonConfirmee => 'This decision is not confirmed yet: it may not have reached Rewayah. Try again in a moment.';
-	@override String get horsLigne => 'You are offline. The moderation queue cannot be refreshed.';
 	@override String get indisponible => 'Moderation is not available yet. Come back later.';
 	@override String get videTitre => 'No content to review';
 	@override String get vide => 'Reports from the Teachers community arrive here.';

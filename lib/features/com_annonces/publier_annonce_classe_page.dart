@@ -77,11 +77,7 @@ class PublierAnnonceClassePage extends ConsumerWidget {
     Widget page(Widget corps) => PageShell(
       titre: titre,
       onRetour: retour,
-      // D-FUS-3 : seul le bandeau hors ligne des Communications, avec la
-      // phrase des annonces (COM-R-4 8.3-2).
-      bandeauHorsLigne: BandeauHorsLigneCommunication(
-        message: t.com.annonces.administration.horsLigne,
-      ),
+      mentionHorsLigne: true,
       child: corps,
     );
     if (classe.hasError) {
@@ -99,7 +95,7 @@ class PublierAnnonceClassePage extends ConsumerWidget {
                 erreur,
                 horsLigne: horsLigne,
                 onReessayer: () => ref.invalidate(annoncesDeClasseProvider),
-                sousBandeau: true,
+                coupureDejaDite: true,
               ),
       );
     }

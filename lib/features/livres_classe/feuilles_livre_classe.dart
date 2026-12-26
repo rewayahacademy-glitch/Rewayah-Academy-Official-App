@@ -40,8 +40,9 @@ class FeuilleReglagesLivre extends StatefulWidget {
   /// Le reglage a l'ouverture.
   final ReglageLivre reglage;
 
-  /// Appele a chaque choix.
-  final ValueChanged<ReglageLivre> onChange;
+  /// Appele a chaque choix ; rend le reglage qui vaut ensuite : celui d'avant
+  /// quand les pages ne sont pas arrivees.
+  final Future<ReglageLivre> Function(ReglageLivre choisi) onChange;
 
   /// La cle du choix de la taille.
   static const Key taillesKey = ValueKey<String>('livre-classe-tailles');
@@ -54,7 +55,7 @@ class FeuilleReglagesLivre extends StatefulWidget {
     BuildContext context, {
     required LivreClasse livre,
     required ReglageLivre reglage,
-    required ValueChanged<ReglageLivre> onChange,
+    required Future<ReglageLivre> Function(ReglageLivre choisi) onChange,
   }) => AppBottomSheet.ouvrir<void>(
     context,
     titre: t.eleve.coran.reglages,
@@ -72,9 +73,11 @@ class FeuilleReglagesLivre extends StatefulWidget {
 class _FeuilleReglagesLivreEtat extends State<FeuilleReglagesLivre> {
   late ReglageLivre _reglage = widget.reglage;
 
-  void _changer(ReglageLivre r) {
+  Future<void> _changer(ReglageLivre r) async {
     setState(() => _reglage = r);
-    widget.onChange(r);
+    final ReglageLivre vaut = await widget.onChange(r);
+    // Un autre choix, touche entre-temps, reste le dernier mot.
+    if (mounted && _reglage == r) setState(() => _reglage = vaut);
   }
 
   @override

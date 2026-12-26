@@ -41,6 +41,10 @@ ECRANS = {
     "pour-qui": ("pour_qui_{l}", 3, {"fr": (6, 282, 384, 620), "en": (6, 282, 384, 636), "ar": (6, 284, 384, 604)}, (380, 740)),
     "question-niveau": ("niveau_{l}", 3, {"fr": (6, 282, 384, 728), "en": (6, 306, 384, 751), "ar": (6, 284, 384, 696)}, (380, 740)),
     "apprendre-enseigner": ("garde_{l}", 3, {"fr": (6, 282, 384, 668), "en": (6, 282, 384, 632), "ar": (6, 280, 384, 595)}, (380, 740)),   # en arabe, les chadda du titre montent à 280
+    "accueil-adulte": ("accueil_adulte_{l}", 3, None, (390, 780)),   # un grand téléphone, 440 points : le chemin de Karim se lit en entier
+    "salle-adultes": ("salle_adultes_{l}", 3, None, (390, 780)),
+    "question-niveau-moi": ("niveau_moi_{l}", 3, {"fr": (6, 282, 384, 725.5), "en": (6, 306, 384, 749), "ar": (6, 280, 384, 693.5)}, (380, 740)),
+    "langue-poular": ("langue_poular_{l}", 3, {"fr": (6, 304, 406, 744.5), "en": (6, 306, 384, 785), "ar": (6, 280, 384, 703.5)}, (380, 740)),   # en français, un téléphone de 412 points : aucune rangée coupée
 }
 
 QUALITES = {"bibliotheque": 40}   # les couvertures sont très ornées : 45 Ko au lieu de 81, et la même netteté à l'œil

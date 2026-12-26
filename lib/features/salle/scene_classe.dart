@@ -314,6 +314,7 @@ class SceneClasse extends StatelessWidget {
                       ecart: couchee ? AppSpacing.sm : AppSpacing.lg,
                       coteMin: couchee ? SceneCouchee.coteMin : coteMinCadre,
                       pagesSurLeCote: couchee,
+                      enFile: SceneCouchee.enFileDe(context),
                       cadres: <EntreeGrille>[
                         for (final ParticipantSalle p in distants)
                           EntreeGrille(

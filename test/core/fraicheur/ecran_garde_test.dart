@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/fraicheur/lectures_vivantes.dart';
@@ -57,6 +58,11 @@ void main() {
         reason: refus,
       );
     }
+    expect(
+      erreurARemplacer(await _ratee(const PermissionInsuffisante('x'))),
+      isTrue,
+      reason: 'un droit retire',
+    );
     for (final Object panne in <Object>[
       TimeoutException('reseau'),
       _code('57014'),

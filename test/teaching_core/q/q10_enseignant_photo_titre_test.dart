@@ -50,8 +50,8 @@ Widget _carteGroupe(GroupSummaryVM g) => MaterialApp(
 /// n a pas encore de facade tant que la fusion i18n n a pas eu lieu).
 const Map<TitreEnseignant, (String, String)> _libelles =
     <TitreEnseignant, (String, String)>{
-      TitreEnseignant.sayyid: ('Sayyid', 'سيد'),
-      TitreEnseignant.sayyida: ('Sayyida', 'سيدة'),
+      TitreEnseignant.sayyid: ('Sayyid', 'السيد'),
+      TitreEnseignant.sayyida: ('Sayyida', 'السيدة'),
     };
 
 void main() {
@@ -59,8 +59,8 @@ void main() {
     test('les deux titres portent leur libelle francais et arabe', () {
       expect(_libelles[TitreEnseignant.sayyid]?.$1, 'Sayyid');
       expect(_libelles[TitreEnseignant.sayyida]?.$1, 'Sayyida');
-      expect(_libelles[TitreEnseignant.sayyid]?.$2, 'سيد');
-      expect(_libelles[TitreEnseignant.sayyida]?.$2, 'سيدة');
+      expect(_libelles[TitreEnseignant.sayyid]?.$2, 'السيد');
+      expect(_libelles[TitreEnseignant.sayyida]?.$2, 'السيدة');
       expect(TitreEnseignant.values, hasLength(2));
     });
 

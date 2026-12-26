@@ -11,6 +11,7 @@ import '../enseignant/service_enseignant.dart'
     show aTerminerProvider, seancesEnseignantProvider;
 import '../gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../presence/service_presence.dart' show CorrigePar;
+import 'lectures_cahier.dart';
 
 /// La reponse de l'enseignant pour un eleve present.
 enum ReponsePoint {
@@ -128,6 +129,7 @@ class PointSeance {
     this.pageArret,
     this.pageSalle = false,
     this.pageDepart,
+    this.lecture,
   });
 
   /// La seance.
@@ -174,6 +176,10 @@ class PointSeance {
   /// ete vu.
   final int? pageDepart;
 
+  /// La reponse du serveur, telle quelle : ce que l'appareil garde pour
+  /// rouvrir la page sans reseau.
+  final Object? lecture;
+
   /// Lit la reponse du serveur ; nulle si elle n'a pas la forme attendue.
   static PointSeance? depuisLecture(Object? lecture) {
     if (lecture is! Map) return null;
@@ -181,6 +187,7 @@ class PointSeance {
     final Object? id = lecture['session_id'];
     if (debut == null || id is! String) return null;
     return PointSeance(
+      lecture: lecture,
       seanceId: id,
       classe: lecture['classe'] as String? ?? '',
       debut: debut.toLocal(),
@@ -342,6 +349,13 @@ enum RefusPoint {
 
   /// La personne connectee n'est pas l'enseignant de la seance.
   refuse,
+
+  /// Un autre appareil a deja envoye ce point : rien n'est recouvert.
+  dejaEnvoye,
+
+  /// Le serveur a refuse pour une raison que l'application ne connait pas :
+  /// reessayer seul ne servirait a rien.
+  autre,
 
   /// Le serveur n'a pas repondu.
   reseau,
@@ -513,17 +527,22 @@ class HistoriqueSeances {
 
 /// Le point de fin de seance et l'historique des seances.
 abstract interface class PortPointSeance {
-  /// La page du point de [seanceId].
+  /// La page du point de [seanceId]. Une panne passagere leve
+  /// [RefusPoint.reseau].
   Future<PointSeance?> lire(String seanceId);
 
   /// Envoie le point (ou le corrige pendant le delai), avec la page ou la
   /// classe s'est arretee ([pageArret], nulle hors du mushaf). Leve
-  /// [EchecPointSeance] quand le serveur refuse.
+  /// [EchecPointSeance] quand le serveur refuse. [envoiId], le meme a chaque
+  /// nouvel essai : le serveur ne compte l'envoi qu'une fois. [correction] : la
+  /// personne corrige un point qu'elle sait envoye.
   Future<PointSeance?> envoyer(
     String seanceId,
     Map<String, ReponsePoint> reponses, {
     String? note,
     int? pageArret,
+    String? envoiId,
+    bool correction = false,
   });
 
   /// Les seances tenues de l'enseignant qui attendent leur point.
@@ -545,7 +564,7 @@ final FutureProviderFamily<PointSeance?, String> pointSeanceProvider =
     FutureProvider.family<PointSeance?, String>((Ref ref, String seanceId) {
       final PortPointSeance? port = ref.watch(portPointSeanceProvider);
       if (port == null) return Future<PointSeance?>.value();
-      return port.lire(seanceId);
+      return lirePointGarde(ref, port, seanceId);
     }, retry: (int _, Object _) => null);
 
 /// L'etat du point des seances recentes de l'enseignant ; sans port, aucune

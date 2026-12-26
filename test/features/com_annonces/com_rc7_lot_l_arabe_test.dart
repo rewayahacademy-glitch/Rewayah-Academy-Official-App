@@ -41,8 +41,6 @@ const List<String> _relues = <String>[
   'com.annonces.publieur.horsLigne',
   'com.annonces.demo.roles.admin',
   'com.socle.composants.etats.horsLigneBloc',
-  'com.annonces.administration.horsLigne',
-  'com.annonces.administration.moderation.horsLigne',
 ];
 
 Map<String, String> _aplatir(Map<String, dynamic> d, [String p = '']) {
@@ -71,7 +69,7 @@ void main() {
   final Map<String, String> fr = _lire('fr');
   final Map<String, String> ar = _lire('ar');
 
-  group('Les 28 libelles relus', () {
+  group('Les 26 libelles relus', () {
     for (final String cle in _relues) {
       test(cle, () {
         final String? arabe = ar[cle];

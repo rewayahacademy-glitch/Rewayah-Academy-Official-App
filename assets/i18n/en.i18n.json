@@ -468,6 +468,7 @@
       "correct": "Fair network",
       "faible": "Weak network",
       "perdu": "Network lost",
+      "imageCoupee": "Image off",
       "onEntendMal": "{prenom} may be hard to hear.",
       "entendMal": "{prenom} may be hearing poorly.",
       "onVousEntendMal": "Your connection is weak: you may be hard to hear. Move closer to the Wi-Fi or close other apps.",
@@ -566,7 +567,7 @@
       }
     },
     "telephone": {
-      "ecrireAilleurs": "To write on the page or open the board, use a tablet or a computer."
+      "ecrireSurLaPage": "Write on the page"
     },
     "sortie": {
       "reduire": "Minimize the room",
@@ -1280,6 +1281,8 @@
       "readmettreEchecTitre": "Letting {prenom} back in is not confirmed",
       "pageEchecTitre": "The page did not turn for the class",
       "pageEchec": "The class stayed on the previous page. Try again in a moment.",
+      "tailleEchecTitre": "These pages did not load",
+      "tailleEchec": "The page and its size have not changed. Try again in a moment.",
       "partageEchecTitre": "The page is not shared",
       "partageEchec": "The class cannot see the page yet. Try again in a moment.",
       "cacherEchecTitre": "The page is still visible",
@@ -1612,7 +1615,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Your contract is ready: read it, then sign it before {date}.",
+      "aSigner": "Sign your contract before {date}.",
       "aSignerSansDate": "Your contract is ready: read it, then sign it."
     },
     "direction": {
@@ -2715,9 +2718,9 @@
       "trancheInconnue": "Not known yet",
       "trancheNonLue": "Not loaded",
       "photo": "Photo",
-      "photoLegende": "A photo of {dePrenom}'s face. It is not an ID document. Their teacher, the students in their class and the management see it.",
-      "photoLegendeSoi": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
-      "photoLegendeSoiTu": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
+      "photoLegende": "A photo of {dePrenom}'s face. It is not an ID document. Their household, their teacher, the students in their class and the management can see it.",
+      "photoLegendeSoi": "A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.",
+      "photoLegendeSoiTu": "A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.",
       "photoAucune": "No photo yet",
       "photoPresente": "Photo saved",
       "choisir": "Choose a photo",
@@ -11046,8 +11049,8 @@
         "echec": "Signing out did not complete. Try again in a moment.",
         "rapportsQuestion": "Sign out anyway?",
         "rapportsConsequence(param=n)": {
-          "one": "{n} handover notebook is not sent. Signing out will lose it.",
-          "other": "{n} handover notebooks are not sent. Signing out will lose them."
+          "one": "{n} end-of-session check or notebook is not sent. Signing out will lose it.",
+          "other": "{n} end-of-session checks or notebooks are not sent. Signing out will lose them."
         },
         "rapportsConfirmer": "Sign out anyway",
         "rapportsAnnuler": "Cancel"
@@ -11498,8 +11501,8 @@
         "one": "{n} student present out of {total}.",
         "other": "{n} students present out of {total}."
       },
-      "seanceTermineeCahierAttend": "The handover notebook is waiting for your information.",
-      "seanceTermineeCahierDepose": "Notebook submitted, thank you.",
+      "seanceTermineeCahierAttend": "Your end-of-session check is still to be written.",
+      "seanceTermineeCahierDepose": "Your end-of-session check has been sent.",
       "seanceTermineePhrases": "{premiere} {suite}",
       "inconnu": "This notification needs a more recent version of the app. Reload the page to read it.",
       "invitationEquipe": "The management invites you to join its team.",
@@ -16336,7 +16339,6 @@
         "nouvelle": "New announcement",
         "demo": "Demo",
         "demoDetail": "Demo data: no real figures.",
-        "horsLigne": "You are offline. Announcements cannot be refreshed.",
         "indicateurs": {
           "titre": "Communications indicators",
           "publiees": "Announcements published",
@@ -16391,7 +16393,6 @@
           "restaure": "Restored",
           "enregistree": "Decision saved.",
           "nonConfirmee": "This decision is not confirmed yet: it may not have reached Rewayah. Try again in a moment.",
-          "horsLigne": "You are offline. The moderation queue cannot be refreshed.",
           "indisponible": "Moderation is not available yet. Come back later.",
           "videTitre": "No content to review",
           "vide": "Reports from the Teachers community arrive here.",
@@ -23259,7 +23260,7 @@
       "precedent": "Previous time slot",
       "suivant": "Next time slot",
       "phrasePret": "Ready to open: {nb} of {seuil} requests, {ens}.",
-      "phraseSeuil": "Enough requests ({nb} of {seuil}), no free teacher.",
+      "phraseSeuil": "Enough requests ({nb} of {seuil}), {ens}.",
       "phraseAttente": "Waiting for more requests: {nb} of {seuil}, {ens}.",
       "ouverture": "To open",
       "taille": "Class size",
@@ -23271,6 +23272,7 @@
       },
       "manqueFamille": "Only one family asked for this time slot: the class is waiting for another family.",
       "manqueEnseignant": "No teacher is free at this time slot.",
+      "manqueEnseignantCreer": "No teacher is free at this time slot. You can still create the class without a teacher.",
       "rienNeManque": "Nothing is missing: the class can open.",
       "eleves": "Students of this time slot",
       "elevesVide": "No request for this time slot.",
@@ -23288,6 +23290,9 @@
         "one": "{n} applicant would fit once accepted: to be interviewed.",
         "other": "{n} applicants would fit once accepted: to be interviewed."
       },
+      "aucunEnseignantLibre": "no free teacher",
+      "plusDe20Libres": "more than 20 free teachers",
+      "plusDe20Candidats": "more than 20 applicants to interview",
       "enseignantsLibres": {
         "one": "{n} free teacher",
         "other": "{n} free teachers"
@@ -23369,6 +23374,14 @@
     "notifications": {
       "nouvellesDemandes": "{nb} new slot requests to handle.",
       "nouvelleDemande": "A new slot request is waiting to be handled.",
+      "nouvelleDemandeSansActif": "A new slot request is waiting to be handled. No active teacher at that time: {candidats}.",
+      "nouvelleDemandeSansPersonne": "A new slot request is waiting to be handled. No teacher and no applicant at that time.",
+      "classePeutOuvrirSansActif": "{nb} requests for the same slot, but no active teacher at that time: {candidats}. You can still create the class without a teacher.",
+      "classePeutOuvrirSansPersonne": "{nb} requests for the same slot, but no teacher and no applicant at that time. You can still create the class without a teacher.",
+      "resumeSansActif": {
+        "one": "{n} slot has no active teacher.",
+        "other": "{n} slots have no active teacher."
+      },
       "classePeutOuvrir": "A slot has enough requests: the class can open.",
       "classePeutOuvrirNb": "{nb} requests for the same slot: the class can open.",
       "demandeAttend": "A request has been waiting to be taken on for more than {heures} hours.",
@@ -23835,6 +23848,23 @@
     "refusDelai": "The correction period is over. To change an answer, write to the management.",
     "refusPresents": "The list of students present has changed. The page was reloaded: check your answers, then send again.",
     "refusAcces": "This check belongs to the session's teacher. If that is you, sign in again, then try again.",
+    "refusDejaEnvoye": "This check has already been sent. Your answers here are kept: read them again, then save the correction if needed.",
+    "pasGardeTitre": "Nothing is being saved on this device",
+    "pasGarde": "Its storage is full or blocked. Send the check before you close this page.",
+    "pasGardeEnvoi": "Your check has not been sent yet, and this device could not save it. Keep the app open until it is sent.",
+    "pasGardeLigne": "Not sent yet: keep the app open",
+    "ancien": "This check has been waiting for several days. Read it again, then send it.",
+    "ancienLigne": "Written several days ago: open it to send it",
+    "refusAutre": "The server did not accept this check. Your answers are kept: try again, or write to the management.",
+    "enRoute": "Saved on this device. It will be sent on its own.",
+    "enRouteLigne": "Waiting to be sent: it will send itself",
+    "departRefuse": "An end-of-session check could not be sent. Your answers are kept: open it from “To finish”.",
+    "partis(param=n)": {
+      "one": "Your end-of-session check has been sent.",
+      "other": "Your {n} end-of-session checks have been sent."
+    },
+    "finAilleurs": "The session is over. Your end-of-session check is waiting.",
+    "finAilleursOuvrir": "Fill in the check",
     "refusReseau": "Sending is not confirmed. Send again in a moment.",
     "aFaireLigne": "End-of-session check {classe}",
     "aTerminerAide": "The end-of-session check takes less than 20 seconds. As long as it is missing, the month's pay waits.",

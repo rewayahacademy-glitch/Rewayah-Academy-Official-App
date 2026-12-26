@@ -1,7 +1,7 @@
 // Etats generiques des communications (spec sections 22 et 25), sur
-// EtatSysteme, Skeleton, BlocAsynchrone et OfflineBanner. Chaque etat se rend
-// avec le texte de la spec ; une capacite absente n'offre jamais « Reessayer »
-// ; le hors ligne suit horsLigneProvider.
+// EtatSysteme, Skeleton et BlocAsynchrone. Chaque etat se rend avec le texte de
+// la spec ; une capacite absente n'offre jamais « Reessayer » ; la coupure ne se
+// dit qu'une fois par page.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
+import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/vue_etat_communication.dart';
 
@@ -111,29 +112,65 @@ void main() {
     expect(find.text(e.permissionRefusee), findsOneWidget);
   });
 
-  group('BandeauHorsLigneCommunication suit le reseau', () {
-    for (final bool horsLigne in <bool>[true, false]) {
-      testWidgets(horsLigne ? 'hors ligne : bandeau' : 'en ligne : rien', (
-        WidgetTester tester,
-      ) async {
+  // Directeur, 12/12/2026 : le bandeau des Communications n'existe plus, la page
+  // dit la coupure sous son titre. COM-R-4 8.3-2 : un seul message hors ligne.
+  group('hors ligne, le bloc ne redit pas ce que la page dit', () {
+    const Widget bloc = VueEtatCommunication(etat: EtatCommunication.horsLigne);
+    for (final (String nom, Widget page, bool dite, bool mention)
+        in <(String, Widget, bool, bool)>[
+          (
+            'sous un titre qui la dit',
+            const PageShell(
+              titre: 'Titre',
+              mentionHorsLigne: true,
+              child: bloc,
+            ),
+            true,
+            true,
+          ),
+          (
+            'sous un titre qui ne la dit pas',
+            const PageShell(titre: 'Titre', child: bloc),
+            false,
+            false,
+          ),
+          (
+            'sans titre',
+            const PageShell(mentionHorsLigne: true, child: bloc),
+            false,
+            false,
+          ),
+          (
+            'la page la dit autrement',
+            const VueEtatCommunication(
+              etat: EtatCommunication.horsLigne,
+              coupureDejaDite: true,
+            ),
+            true,
+            false,
+          ),
+        ]) {
+      testWidgets(nom, (WidgetTester tester) async {
         await tester.pumpWidget(
           hoteTheme(
-            const BandeauHorsLigneCommunication(),
+            page,
             surcharges: [
               horsLigneProvider.overrideWith(
-                (Ref ref) => Stream<bool>.value(horsLigne),
+                (Ref ref) => Stream<bool>.value(true),
               ),
             ],
+            defilant: false,
           ),
         );
         await tester.pumpAndSettle();
+        expect(find.text(e.horsLigne), dite ? findsNothing : findsOneWidget);
         expect(
-          find.byType(OfflineBanner),
-          horsLigne ? findsOneWidget : findsNothing,
+          find.text(e.horsLigneBloc),
+          dite ? findsOneWidget : findsNothing,
         );
         expect(
-          find.text(e.horsLigne),
-          horsLigne ? findsOneWidget : findsNothing,
+          find.byKey(MentionHorsLigne.cle),
+          mention ? findsOneWidget : findsNothing,
         );
       });
     }

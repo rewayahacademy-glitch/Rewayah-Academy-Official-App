@@ -384,6 +384,66 @@ void main() {
       );
     });
 
+    testWidgets('place reservee trop etroite : les deux mots remplacent la '
+        'mention, jamais une visite en cours ; le texte garde sa taille', (
+      WidgetTester tester,
+    ) async {
+      for (final bool visite in <bool>[false, true]) {
+        final VueSeance vue = VueSeance(
+          role: RoleSeance.enseignant,
+          nomClasse: 'Classe',
+          nomEnseignant: 'Sayyida Amina',
+          initialesEnseignant: 'SA',
+          connexion: ConnexionSeance.reseauFaible,
+          reseauDansIle: true,
+          enregistrementConfirme: true,
+          visite: visite
+              ? const VisiteSeance(prenomEnfant: '', concerneMoi: false)
+              : null,
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            child: TranslationProvider(
+              child: MaterialApp(
+                theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                home: MediaQuery(
+                  data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+                  child: Scaffold(
+                    body: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: Builder(
+                        builder: (BuildContext context) => SizedBox(
+                          width: 288,
+                          height: LigneEtatSalle.hauteurReservee(
+                            context,
+                            vue,
+                            288,
+                          ),
+                          child: LigneEtatSalle(vue: vue, largeurReservee: 288),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byKey(LigneEtatSalle.cleMot), findsOneWidget);
+        expect(
+          find.text(t.salle.reseau.faible),
+          visite ? findsNothing : findsOneWidget,
+        );
+        expect(find.text(t.salle.bandeauPermanent), findsNothing);
+        expect(
+          find.text(t.salle.seance.parentsObservent(n: 1)),
+          visite ? findsOneWidget : findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     test('hors de /salle (galerie, anciennes compositions sans ile), le '
         'bandeau garde la phrase', () {
       final VueSeance vue = _vueEleve(
