@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_progression_famille.dart';
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
@@ -18,6 +19,9 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
+import 'package:rewayah_academy/core/passage/passage.dart';
+import 'package:rewayah_academy/core/point_seance/lecon_du_jour.dart';
+import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -53,6 +57,7 @@ import 'package:rewayah_academy/features/classe_tuteur/ressources_classe_page.da
 import 'package:rewayah_academy/features/classe_tuteur/travail_classe_page.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
 import 'package:rewayah_academy/features/com_messages/entree_messages_contexte.dart';
+import 'package:rewayah_academy/features/point_seance/carte_lecon.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
@@ -1213,6 +1218,72 @@ void main() {
           lessThanOrEqualTo(tester.getTopLeft(carte).dy),
         );
         expect(tester.widget<AnnoncesDeClasse>(annonces).ecartAvant, isNull);
+      });
+    }
+  });
+
+  group('une seule verite pour la famille', () {
+    testWidgets('travail a preparer : la lecon a relire, jamais « rien a '
+        'preparer »', (WidgetTester tester) async {
+      Future<void> ouvrir(LeconDuJour? lecon) => _monter(
+        tester,
+        depart: '${Routes.classeSousPage(_classe, 'travail')}?eleve=$_a1',
+        travail: AssignationsMemoire('enseignant-x'),
+        autres: <Override>[
+          leconDuJourProvider.overrideWith((Ref _, String _) async => lecon),
+        ],
+      );
+      await ouvrir(
+        LeconDuJour(
+          seanceId: 's1',
+          debut: DateTime(2026, 9, 27, 18),
+          passages: const <PassageCahier>[
+            PassageCahier(
+              Passage(
+                support: 'coran',
+                debut: Borne(1, ou: '112'),
+                fin: Borne(4, ou: '112'),
+              ),
+            ),
+          ],
+        ),
+      );
+      expect(find.byType(CarteLecon), findsOneWidget);
+      expect(find.text(t.classe.pageTravail.aucun), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await ouvrir(null);
+      expect(find.text(t.classe.pageTravail.aucun), findsOneWidget);
+    });
+
+    for (final (String nom, String chemin) in <(String, String)>[
+      ('page de la classe', Routes.classePour(_classe, eleveId: _a1)),
+      ('Planning', '${Routes.classeSousPage(_classe, 'planning')}?eleve=$_a1'),
+    ]) {
+      testWidgets('$nom : la seance reportee de cet enfant se dit, pas celle '
+          'd un autre', (WidgetTester tester) async {
+        Finder carte(String id) =>
+            find.byKey(ValueKey<String>('famille-seance-reportee-$id'));
+        ReportFamille report(String id, String eleve) => ReportFamille(
+          id: id,
+          classe: 'Classe $id',
+          debut: DateTime.utc(2026, 9, 27, 15),
+          eleves: <String>[eleve],
+        );
+        Future<void> ouvrir(List<ReportFamille> reports) => _monter(
+          tester,
+          depart: chemin,
+          autres: <Override>[
+            seancesReporteesFamilleProvider.overrideWith(
+              (Ref _) async => reports,
+            ),
+          ],
+        );
+        await ouvrir(<ReportFamille>[report('r1', _a1)]);
+        expect(carte('r1'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await ouvrir(<ReportFamille>[report('r2', 'un-autre')]);
+        expect(carte('r2'), findsNothing);
+        expect(tester.takeException(), isNull);
       });
     }
   });

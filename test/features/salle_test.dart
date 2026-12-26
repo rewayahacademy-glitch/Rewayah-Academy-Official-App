@@ -4423,6 +4423,32 @@ void main() {
   });
 
   group('La sortie volontaire', () {
+    for (final String? enfant in <String?>['e1', null]) {
+      testWidgets(
+        'elle porte l enfant pour qui le parent est entre : $enfant',
+        (WidgetTester tester) async {
+          final FauxServiceVideo video = FauxServiceVideo(
+            acces0: _acces('student'),
+          );
+          await _monterSalle(
+            tester,
+            eleveId: enfant,
+            surcharges: _surcharges(
+              video: video,
+              moteur: FauxMoteurSalle(),
+              preVol: FauxServicePreVol(),
+            ),
+          );
+          await tester.tap(_commande(t.salle.seance.sortir));
+          await tester.pumpAndSettle();
+          await tester.tap(_sortieQuitter);
+          await tester.pumpAndSettle();
+          expect(video.sorties, <String>[_seance]);
+          expect(video.sortiesPour, <String?>[enfant]);
+        },
+      );
+    }
+
     testWidgets('elle se confirme, et s annonce AVANT de se deconnecter', (
       WidgetTester tester,
     ) async {

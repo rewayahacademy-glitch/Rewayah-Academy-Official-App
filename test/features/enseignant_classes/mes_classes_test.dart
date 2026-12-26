@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/creneaux_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
@@ -454,6 +455,7 @@ void main() {
       double largeur = 390,
       double echelle = 1,
       Duration? ecartServeur = Duration.zero,
+      List<CreneauClasse>? creneaux,
     }) async {
       _fenetre(tester, Size(largeur, 1600));
       tester.platformDispatcher.textScaleFactorTestValue = echelle;
@@ -473,6 +475,10 @@ void main() {
                     ),
             ),
             maintenantJourneeProvider.overrideWithValue(horloge),
+            if (creneaux != null)
+              creneauxClasseProvider.overrideWith(
+                (Ref _, String _) async => creneaux,
+              ),
             groupesEnseignantProvider.overrideWith((Ref _) async => gs),
             seancesEnseignantProvider.overrideWith(
               (Ref _) async => seances(gs),
@@ -693,6 +699,28 @@ void main() {
       }
     });
 
+    // t0 est un lundi : la seance lue ce jour-la ne fait pas un jour de cours.
+    testWidgets('les jours et l heure sont ceux de la Classe, une seance '
+        'deplacee n y ajoute rien', (WidgetTester tester) async {
+      await monter(
+        tester,
+        () => t0.subtract(const Duration(days: 6)),
+        creneaux: const <CreneauClasse>[
+          (jour: 3, heure: 17, minute: 30, duree: null),
+          (jour: 6, heure: 17, minute: 30, duree: null),
+        ],
+      );
+      await tester.pump();
+      final String textes = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((Text w) => w.data ?? '')
+          .join('|')
+          .replaceAll(RegExp('[\u2066-\u2069\u00A0]'), ' ')
+          .replaceAll(RegExp(' +'), ' ');
+      expect(textes, contains('Mer · Sam · 17:30'));
+      expect(textes, isNot(contains('Lun ·')));
+    });
+
     testWidgets('la ligne : « jour heure · dans … », l effectif', (
       WidgetTester tester,
     ) async {
@@ -706,7 +734,8 @@ void main() {
       expect(textes.join('|'), contains('lundi 18:00'));
       // Les autres Classes : la pastille « jour heure » et les jours du cours.
       expect(textes.join('|'), contains('lundi 20:00'));
-      expect(textes.join('|'), contains('Lun · 20:00'));
+      // (l'horaire de la Classe, le jeudi, et non la seance de ce lundi).
+      expect(textes.join('|'), contains('Jeu · 17:00'));
       expect(textes.join('|'), contains('3 élèves'));
     });
 
