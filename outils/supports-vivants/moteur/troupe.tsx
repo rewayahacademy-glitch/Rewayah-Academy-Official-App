@@ -171,6 +171,8 @@ export class Troupe {
 
   /** Dit une réplique (ou un de ses morceaux). La promesse se tient juste avant la fin du dernier mot : la suite s'enchaîne comme dans la vie. */
   dire(etape: Etape, id: string, o: Dire = {}): Promise<void> {
+    // L'étape s'est fermée pendant que cette phrase attendait son tour derrière une réaction : elle ne se dit pas dans la suivante.
+    if (!etape.vivante) return etape.attend(new Promise<void>(() => {}));
     const genre = o.genre ?? "fil"; if (genre !== "reaction" && this.reaction) return etape.attend(this.reaction.then(() => this.dire(etape, id, o)));
     const r = this.repliques[id]; if (!r) { console.warn("réplique inconnue", id); return Promise.resolve(); }
     const js = jetons(r.texte), mesure = this.piste.repliques[id], me = mesure ?? estime(r, this.seLit), segs: [number, number][] = []; let d0 = 0;

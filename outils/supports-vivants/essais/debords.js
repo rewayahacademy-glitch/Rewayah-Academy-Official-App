@@ -15,5 +15,8 @@ module.exports = () => {
   // Deux choses à lire ne se couvrent pas : le texte de l'une et la boîte de l'autre.
   const T = [...BOITES, ...LIBRES].map((e) => ({ e, t: texte(e), c: BOITES.includes(e) ? e.getBoundingClientRect() : null })).filter((x) => x.t);
   for (const a of T) for (const b of T) { if (a === b || a.e.contains(b.e) || b.e.contains(a.e)) continue; const z = b.c ?? b.t, x = Math.min(a.t.right, z.right) - Math.max(a.t.left, z.left), y = Math.min(a.t.bottom, z.bottom) - Math.max(a.t.top, z.top); if (x > 3 && y > 4) L.push(`${nom(a.e)} est sous ${nom(b.e)} (${Math.round(x)} x ${Math.round(y)})`); }
+  // Un texte sans fond (les objectifs, l'écran de fin, la première image) ne passe pas sur un personnage. Les bords d'une arche sont ronds : un peu de jeu.
+  const A = [...document.querySelectorAll(".acteur .arche")].filter(vu).map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left + r.width * 0.05, right: r.right - r.width * 0.05, top: r.top + r.height * 0.12 }));
+  for (const e of tous(".buts li,.cloture > *,.depart h1,.depart p")) { const t = texte(e), b = e.tagName === "LI" ? e.getBoundingClientRect() : t; if (t && A.some((a) => Math.min(t.right, a.right) - Math.max(b.left, a.left) > 2 && t.bottom > a.top + 2)) L.push(`${nom(e)} est sur un personnage`); }
   return [...new Set(L)];
 };
