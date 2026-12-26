@@ -20,7 +20,7 @@ ce qui a changé, dans `apres/`. **Rien n'est encore essayé en production ni pa
 | 13 | Direction, accueil | Le journal montre un code brut, « seance_reportee_auto » | sans image | Corrigé pour treize gestes de la séance ; d'autres codes restent (candidatures, entre autres) |
 | 14 | Enseignant, à l'ouverture | Deux lectures refusées pour une classe fermée (invisible) | sans image | Corrigé |
 | 15 | Page de la classe, enseignant | Lit deux listes de la famille, toujours vides pour l'enseignant (invisible) | sans image | Non fait : sans effet à l'écran |
-| 16 | Salle, parent qui ouvre la salle pour son enfant | Les camarades n'ont pas de prénom | sans image | Corrigé ; demande la migration `20261226400600` |
+| 16 | Salle, parent qui ouvre la salle pour son enfant | Les camarades n'ont pas de prénom | sans image | « Élève » s'écrit sous un camarade ; les prénoms attendent une décision du directeur |
 
 Images 17 et 18 : une séance menée jusqu'au bout avec un élève dans la salle, sur un second appareil. L'enseignant quitte,
 l'élève lit qu'il peut quitter, le point de fin de séance s'ouvre.
