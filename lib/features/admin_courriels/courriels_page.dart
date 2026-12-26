@@ -34,6 +34,7 @@ import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_courriels.dart';
 import '../../core/capacites/port_langues_communication.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show tirageDePage;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart' show jourCourt;
 import '../../core/i18n/isolat_bidi.dart';
@@ -691,7 +692,11 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
             icone: AppIcons.reconnexion,
             libelle: f.actualiser,
             avecLibelle: true,
-            onPress: () => ref.invalidate(courrielsFileProvider),
+            onPress: () {
+              // Un geste de la personne : sans reponse, on le dit tout de suite.
+              tirageDePage.signaler();
+              ref.invalidate(courrielsFileProvider);
+            },
           ),
         ),
         Ecart.vLg,
