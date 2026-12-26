@@ -8,6 +8,7 @@ Demandé par le pilote le 26/12/2026 (4 h 17) : certains défauts ne se voient q
 4. `noms-des-boutons.js 8165 390 844 "role=teacher&compte=1&point=coran|^Acquis"` : les noms que lit un lecteur d'écran, pour écrire un parcours.
 
 5. `jouer-voix.js` (« Écouter », le Coran avec la voix) et `jouer-lecon.js` (« Jouer », une leçon) : les pages vivantes, sept écrans, quatre rôles. Ce qu'ils partagent : `page-vivante.js`. `VRAI=1` prend une fois le son chez ceux qui le publient. La leçon entière, jouée par le robot dans l'application : `CADRE`, dans `outils/supports-vivants/essais/robot.js`.
+6. **`doigt/`, tourner une page au doigt** (26/12/2026, #1209). Construire avec `SONDE=1 batir.sh …`, servir, puis `doigt/rejouer.sh 8165 <dossier des résultats>` : 1 501 gestes, dans un livre et dans le Coran, quatre iPad et deux téléphones ; `NON` au début d'une ligne : un geste faux. `suites.js 8165 820x1180 ablutions:enfants,coran:adultes,mushaf` : un livre entier au doigt puis aux flèches, la suite exacte des numéros. `cas.js` : la tablette qu'on tourne, la partie suivante lente ou absente ; `rouvrir.js` : le livre fermé puis rouvert ; `zones.js` : où le doigt tourne. Ce n'est pas Safari : le navigateur se fait seulement passer pour lui.
 
 L'adresse choisit la personne : `role=student|guardian|teacher|admin`, `compte=1` (un compte qui répond et garde la lecture ; un parent a deux enfants), `livre=<id>`, `age=enfants|adolescents|adultes`, `point=coran|priere|apprendre` (la fin de cours).
 
