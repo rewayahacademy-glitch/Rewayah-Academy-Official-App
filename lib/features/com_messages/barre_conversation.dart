@@ -19,12 +19,17 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/espace_travail_adaptatif.dart';
+import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/raccourci_tactile.dart';
 import 'avatar_participant.dart';
 import 'entete_fil_contexte.dart';
 import 'port_messages_metier.dart';
 
 /// La barre compacte d'une conversation ouverte.
+///
+/// Tant que le reseau est coupe, elle dit « Vous etes hors ligne » a la place du
+/// role ([MentionHorsLigne]) et ne se replie pas : plein ecran, la conversation
+/// n'a pas de cercle Compte pour le montrer.
 class BarreConversation extends StatelessWidget {
   /// Cree la barre du fil [fil]. [onRetour] : le retour vers la liste, ou
   /// `null` (ordinateur : la liste est deja a cote).
@@ -84,7 +89,8 @@ class BarreConversation extends StatelessWidget {
   /// debut (qui reste la fleche de la page plein ecran). `null` : aucune croix.
   final VoidCallback? onFermer;
 
-  /// Vrai quand la barre se replie : on remonte vers les anciens messages.
+  /// Vrai quand la barre se replie : on remonte vers les anciens messages. Elle
+  /// reste depliee tant qu'elle dit la coupure du reseau.
   final bool replie;
 
   /// La hauteur de la barre.
@@ -102,7 +108,9 @@ class BarreConversation extends StatelessWidget {
   static const ValueKey<String> cle = ValueKey<String>('barre-conversation');
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SelonLaCoupure(builder: _barre);
+
+  Widget _barre(BuildContext context, bool horsLigne) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final x = t.com.socle.composants.espace;
@@ -153,7 +161,12 @@ class BarreConversation extends StatelessWidget {
           key: cle,
           container: true,
           header: true,
-          label: noms,
+          label: horsLigne
+              ? t.com.messages.entete.avecAttention(
+                  entete: noms,
+                  attention: t.commun.etats.horsLigne.titre,
+                )
+              : noms,
           child: Row(
             children: <Widget>[
               if (retour != null)
@@ -187,6 +200,9 @@ class BarreConversation extends StatelessWidget {
                                 textes.bodySmall ?? const TextStyle(),
                               ),
                             ),
+                      lignePassagere: horsLigne
+                          ? const MentionHorsLigne()
+                          : null,
                       avatar: AvatarParticipant(
                         participant: gens.isEmpty ? null : gens.first,
                         repli: prenom,
@@ -244,7 +260,7 @@ class BarreConversation extends StatelessWidget {
     return ClipRect(
       child: AnimatedAlign(
         alignment: AlignmentDirectional.topStart,
-        heightFactor: replie ? 0 : 1,
+        heightFactor: replie && !horsLigne ? 0 : 1,
         duration: Mouvement.duree(context, Mouvement.moyen),
         curve: Mouvement.entree,
         // Une barre qui ne grandit pas au-dela de 150 % : a texte double, elle

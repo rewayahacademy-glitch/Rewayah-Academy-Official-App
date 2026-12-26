@@ -172,6 +172,9 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
     maintenantJourneeProvider.overrideWithValue(
       () => DonneesEnseignantDemo.maintenant,
     ),
+    heureEnseignantProvider.overrideWithValue(
+      () => DonneesEnseignantDemo.maintenant,
+    ),
     seancesEnseignantProvider.overrideWith((Ref _) async => seances),
     // Absence et remplacement : des reponses simulees qui ne quittent pas
     // l'appareil (K-28). Hors ligne, aucune reponse, donc aucun etat (E7).
@@ -193,7 +196,7 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
     offresCommunesProvider.overrideWith((Ref _) => remplacements.suivre()),
     // Classes : les quatre Classes, leur niveau, leur langue et le remplacement
     // d'Al-Fatiha. Le cahier non valide d'Al-Badr vient de
-    // `cahiersEnRetardProvider`, plus bas.
+    // `aTerminerProvider`, plus bas.
     groupesEnseignantProvider.overrideWith(
       (Ref _) async =>
           vide ? const <GroupeEnseignant>[] : DonneesEnseignantDemo.groupes(),
@@ -206,8 +209,11 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
           remplacement: c.remplacement,
         ),
     }),
-    cahiersEnRetardProvider.overrideWith(
-      (Ref _) async => DonneesEnseignantDemo.cahiersEnRetard(etat),
+    aTerminerProvider.overrideWith(
+      (Ref _, String? curseur) async => PageATerminer.enMemoire(
+        DonneesEnseignantDemo.aTerminer(etat),
+        curseur: curseur,
+      ),
     ),
     valeurRegleProvider((profilId: id, cle: CleRegle.pauseEntreCours))
         .overrideWith((Ref _) async => 10),

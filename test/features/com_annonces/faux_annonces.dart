@@ -29,6 +29,9 @@ class FauxAnnonces implements PortAnnonces {
   /// Le nombre de lectures d'une Classe.
   int lectures = 0;
 
+  /// Le curseur de chaque page demandee ; nul : la premiere.
+  final List<String?> curseurs = <String?>[];
+
   /// Les annonces dont la lecture a ete enregistree.
   final List<String> lues = <String>[];
 
@@ -47,15 +50,20 @@ class FauxAnnonces implements PortAnnonces {
       : a;
 
   @override
-  Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId) async {
+  Future<AnnoncesDeLaClasse> annoncesDeClasse(
+    String classeId, {
+    String? curseur,
+  }) async {
     lectures++;
+    curseurs.add(curseur);
     if (erreur case final Exception e) throw e;
-    return AnnoncesDeLaClasse(
-      annonces: <AnnonceClasse>[
+    return AnnoncesDeLaClasse.enMemoire(
+      <AnnonceClasse>[
         for (final AnnonceClasse a
             in parClasse[classeId] ?? const <AnnonceClasse>[])
           _vue(a),
       ],
+      curseur: curseur,
       capacites: capacites,
     );
   }

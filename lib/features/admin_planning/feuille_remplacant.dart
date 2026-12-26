@@ -101,9 +101,11 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
       resultat = null;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final ResultatDesignation? recu = resultat;
     setState(() {
       _envoi = false;
-      switch (resultat) {
+      switch (recu) {
         case ResultatDesignation.designe:
           _designe = choisi.nom;
         case ResultatDesignation.occupe:
@@ -127,12 +129,12 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
           _message = r.erreur;
       }
     });
-    if (resultat != ResultatDesignation.designe &&
-        resultat != ResultatDesignation.dejaPris &&
-        resultat != ResultatDesignation.seanceIndisponible &&
-        resultat != ResultatDesignation.sansEleve &&
-        resultat != ResultatDesignation.seanceTenue) {
-      if (resultat != null) {
+    if (recu != ResultatDesignation.designe &&
+        recu != ResultatDesignation.dejaPris &&
+        recu != ResultatDesignation.seanceIndisponible &&
+        recu != ResultatDesignation.sansEleve &&
+        recu != ResultatDesignation.seanceTenue) {
+      if (recu != null) {
         ref.invalidate(remplacantsPossiblesProvider(widget.seance.id));
       }
       return;

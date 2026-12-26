@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/theme/app_mouvement.dart';
+import '../../core/video/fermeture_salle.dart' show VeilleFermeture;
 import 'fin_seance_salle.dart';
 
 /// Ce que la fin de la seance montre a cet instant.
@@ -36,6 +37,10 @@ enum AfficheFinSeance {
 /// l'horloge de l'appareil non encore corrige.
 const Duration relectureHeureSautee = Duration(seconds: 5);
 
+/// Ce que le serveur dit de la salle au moment de la quitter : [sortir], ou le
+/// temps qui reste ([reste], `null` : il ne l'a pas dit, on redemandera).
+typedef AvantDeSortir = ({bool sortir, Duration? reste});
+
 /// La fin d'une seance, le temps de l'appel.
 class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// [maintenant] : l'heure du serveur (celle du chrono) ; [heureServeurConnue]
@@ -43,7 +48,9 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// : la cloche et ses marques ; [fermer] : la sortie locale du moteur (celle
   /// que la veille de fermeture emploie quand le serveur dit la seance finie) ;
   /// [heureConfirmee] : faux tant qu'un saut de l'horloge de l'appareil n'a pas
-  /// ete corrige par une relecture reussie de l'heure du serveur.
+  /// ete corrige par une relecture reussie de l'heure du serveur ;
+  /// [avantDeSortir] : ce que le serveur dit de la salle, demande juste avant la
+  /// sortie locale ; `null` (demonstration, tests) : la sortie suit l'heure.
   PiloteFinSeance({
     required this._seanceId,
     required DateTime Function() maintenant,
@@ -52,6 +59,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     required this._memoire,
     required this._sonnees,
     this._fermer,
+    this._avantDeSortir,
     bool Function()? heureConfirmee,
   }) : _horloge = maintenant,
        _heureConfirmee = heureConfirmee ?? _toujours {
@@ -68,12 +76,36 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   final MemoireCloches Function() _memoire;
   final Set<String> Function() _sonnees;
   final Future<void> Function()? _fermer;
+  final Future<AvantDeSortir> Function(bool demander)? _avantDeSortir;
 
   /// Les reactions de l'ecran a la sortie locale (la page de la salle, quand
   /// elle est montee) : appelees apres la sortie du moteur.
   final Set<VoidCallback> _apresCoupure = <VoidCallback>{};
 
-  FinDeSalle? _fin;
+  FinDeSalle? _finServie;
+
+  /// L'heure de fermeture que le serveur vient de dire, quand elle est plus
+  /// tard que celle servie a l'entree : elle la remplace.
+  DateTime? _coupureRepoussee;
+
+  /// Pas de nouvelle question au serveur avant cet instant.
+  DateTime? _prochaineQuestion;
+
+  /// Les demandes de suite auxquelles le serveur n'a rien repondu d'utile, et
+  /// quand lui redemander (`null` : plus du tout). Meme recul que la veille de
+  /// fermeture ([VeilleFermeture.reculApres]).
+  int _sansReponse = 0;
+  DateTime? _prochaineDemande;
+
+  FinDeSalle? get _fin {
+    final FinDeSalle? servie = _finServie;
+    final DateTime? repoussee = _coupureRepoussee;
+    final DateTime? coupure = servie?.coupureUtc;
+    if (servie == null || repoussee == null || coupure == null) return servie;
+    if (!repoussee.isAfter(coupure)) return servie;
+    return FinDeSalle(finPrevueUtc: servie.finPrevueUtc, coupureUtc: repoussee);
+  }
+
   bool _enseignant = false;
   bool _actif = false;
 
@@ -168,7 +200,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     if (_libere) return;
     final bool autreSeance = seanceId != _seanceId;
     if (!autreSeance &&
-        fin == _fin &&
+        fin == _finServie &&
         enseignant == _enseignant &&
         actif == _actif) {
       return;
@@ -178,12 +210,16 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
       _finieAnnoncee = false;
       _entreAvantFin = false;
       _coupureDemandee = false;
+      _coupureRepoussee = null;
+      _prochaineQuestion = null;
+      _sansReponse = 0;
+      _prochaineDemande = null;
       _phaseVue = null;
       _clocheMuette = false;
       _finieJusqua = null;
       _avertissementJusqua = null;
     }
-    _fin = fin;
+    _finServie = fin;
     _enseignant = enseignant;
     _actif = actif;
     evaluer();
@@ -284,6 +320,14 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
       }
     }
 
+    // L'heure du serveur corrige celle d'un appareil en avance : la seance
+    // n'est pas finie, la phrase s'efface et reviendra a la vraie heure.
+    if (!finPassee && _finieAnnoncee) {
+      _finieAnnoncee = false;
+      _finieJusqua = null;
+      _clocheMuette = false;
+    }
+
     // Revue du pilote du 04/12/2026 (point 1) : la cloche sonne une fois a
     // la fin prevue QUELLE QUE SOIT la phase ; l'annonce ecrite aussi, au
     // passage de la fin prevue ou a l'entree dans une salle deja finie (sans
@@ -320,9 +364,13 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     // d'elle-meme, une fois. Revue adverse (B) : seulement avec l'heure du
     // serveur.
     final bool heureServeur = _serveurConnu();
-    final DateTime? coupureLocale = heureServeur
+    DateTime? coupureLocale = heureServeur
         ? coupure?.add(margeCoupureLocale)
         : null;
+    if (_prochaineQuestion case final DateTime question
+        when coupureLocale?.isBefore(question) ?? false) {
+      coupureLocale = question;
+    }
     if (coupureLocale != null &&
         !maintenant.isBefore(coupureLocale) &&
         !_coupureDemandee) {
@@ -374,6 +422,43 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _sortir() async {
+    // Jamais une sortie sur la seule heure de cet appareil : le serveur peut
+    // avoir donne plus de temps depuis l'entree.
+    if (_avantDeSortir
+        case final Future<AvantDeSortir> Function(bool demander) lire) {
+      final String seance = _seanceId;
+      final DateTime? prochaine = _prochaineDemande;
+      final bool demander =
+          _sansReponse == 0 ||
+          (prochaine != null && !_maintenant().isBefore(prochaine));
+      final AvantDeSortir dit = await lire(demander);
+      if (_libere || seance != _seanceId) return;
+      if (!dit.sortir) {
+        final Duration? reste = dit.reste;
+        if (reste != null) {
+          _coupureRepoussee = _maintenant().add(reste);
+          _sansReponse = 0;
+          _prochaineDemande = null;
+        } else {
+          // Le lien se regarde ici, sans rien demander ; le serveur, lui, de
+          // moins en moins souvent, puis plus du tout.
+          if (demander) {
+            _sansReponse++;
+            final Duration? recul = VeilleFermeture.reculApres(
+              _sansReponse,
+              VeilleFermeture.ecartSansReponse,
+            );
+            _prochaineDemande = recul == null ? null : _maintenant().add(recul);
+          }
+          _prochaineQuestion = _maintenant().add(
+            VeilleFermeture.ecartSansReponse,
+          );
+        }
+        _coupureDemandee = false;
+        evaluer();
+        return;
+      }
+    }
     try {
       await _fermer?.call();
     } on Object catch (e) {

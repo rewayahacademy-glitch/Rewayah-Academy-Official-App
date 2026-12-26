@@ -280,8 +280,8 @@ class _FileModerationState extends ConsumerState<FileModeration> {
                 erreur,
                 horsLigne: ref.watch(horsLigneProvider).value ?? false,
                 onReessayer: _relire,
-                // La page porte le bandeau.
-                sousBandeau: true,
+                // La page dit deja la coupure.
+                coupureDejaDite: true,
               ),
       );
     }

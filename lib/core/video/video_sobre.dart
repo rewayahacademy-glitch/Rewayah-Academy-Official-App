@@ -56,6 +56,7 @@ class SceneVideo {
     this.vignettesSeulement = false,
     this.paroleDonnee,
     this.salleAffichee = true,
+    this.enfantObserve,
   });
 
   /// La scene ordinaire : rien de partage, la salle a l'ecran.
@@ -81,17 +82,28 @@ class SceneVideo {
   /// la camera s'arrete, aucune video n'est recue, la voix continue.
   final bool salleAffichee;
 
+  /// Pendant la visite d'un parent : l'enfant que le serveur a inscrit dans la
+  /// visite, le seul eleve dont ce parent recoit la camera. `null` : aucune
+  /// camera d'eleve.
+  final String? enfantObserve;
+
   @override
   bool operator ==(Object other) =>
       other is SceneVideo &&
       other.partage == partage &&
       other.vignettesSeulement == vignettesSeulement &&
       other.paroleDonnee == paroleDonnee &&
-      other.salleAffichee == salleAffichee;
+      other.salleAffichee == salleAffichee &&
+      other.enfantObserve == enfantObserve;
 
   @override
-  int get hashCode =>
-      Object.hash(partage, vignettesSeulement, paroleDonnee, salleAffichee);
+  int get hashCode => Object.hash(
+    partage,
+    vignettesSeulement,
+    paroleDonnee,
+    salleAffichee,
+    enfantObserve,
+  );
 
   @override
   String toString() =>
@@ -109,6 +121,9 @@ String? aLaParole({String? recitant, String? paroleDonnee}) {
   if (p != null && p.isNotEmpty) return p;
   return null;
 }
+
+/// Le role signe d'un parent en visite (`participant_role`, cote serveur).
+const String roleParentObservateur = 'guardian_observer';
 
 /// LA regle de reception : a quelle qualite la personne qui regarde (role
 /// [roleLocal]) recoit-elle la video de [identite] (role [roleDistant]) ?
@@ -128,7 +143,11 @@ String? aLaParole({String? recitant, String? paroleDonnee}) {
 ///    autre ») : un eleve qui a le support ou le tableau a l'ecran
 ///    ([vignettesSeulement]) ne recoit aucune video, ni de l'enseignant ni du
 ///    camarade qui a la parole. L'ecart D-VS-1 (le recitant garde sa video)
-///    ne vaut plus que pour l'enseignant, le tuteur et le controleur ;
+///    ne vaut plus que pour l'enseignant et le controleur ;
+/// 1 quater. un parent en visite ([roleParentObservateur]) : l'enseignant, et
+///    SON enfant ([enfantObserve]) : haute quand il a la parole, basse sinon.
+///    Aucune camera d'un autre eleve, qu'il recite ou non ; enfant inconnu,
+///    aucune camera d'eleve (MANDAT-OBS, 14/10/2026) ;
 /// 2. l'enseignant qui conduit : haute (sa camera, coupee pendant un
 ///    partage, ne publie que s'il l'a rallumee lui-meme) ;
 /// 3. l'eleve qui a la parole ([parole] : recite ou main levee acceptee) :
@@ -138,7 +157,7 @@ String? aLaParole({String? recitant, String? paroleDonnee}) {
 /// 5. support ou tableau a l'ecran ([vignettesSeulement]) : aucune ;
 /// 6. quelqu'un d'autre a la parole : aucune (« seule la video de l'eleve
 ///    qui a la parole est recue ») ;
-/// 7. sinon (l'enseignant, le tuteur, le controleur regardent la classe) :
+/// 7. sinon (l'enseignant, le controleur regardent la classe) :
 ///    basse.
 ///
 /// [plafond] borne le resultat : « audio seul » ou lien perdu (aucune),
@@ -148,6 +167,7 @@ QualiteVideoRecue qualiteVideoRecue({
   required String roleDistant,
   required String identite,
   required String? parole,
+  String? enfantObserve,
   bool vignettesSeulement = false,
   bool horsEcran = false,
   QualiteVideoRecue plafond = QualiteVideoRecue.haute,
@@ -161,6 +181,16 @@ QualiteVideoRecue qualiteVideoRecue({
     decision = QualiteVideoRecue.aucune;
   } else if (roleDistant == roleQuiConduit) {
     decision = QualiteVideoRecue.haute;
+  } else if (roleLocal == roleParentObservateur) {
+    final bool sonEnfant =
+        identite.isNotEmpty &&
+        identite == enfantObserve &&
+        roleDistant == AccesSalle.roleEleve;
+    decision = !sonEnfant
+        ? QualiteVideoRecue.aucune
+        : identite == parole
+        ? QualiteVideoRecue.haute
+        : QualiteVideoRecue.basse;
   } else if (parole != null && parole.isNotEmpty && identite == parole) {
     decision = QualiteVideoRecue.haute;
   } else if (roleLocal == AccesSalle.roleEleve) {

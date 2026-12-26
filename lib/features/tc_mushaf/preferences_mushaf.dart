@@ -387,6 +387,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
     // Un autre compte s'est connecte depuis : ces signets ne sont pas les siens.
     if (_profil() != _suffixe) return;
     _echange = true;
+    bool perdu = false;
     try {
       final PortSignets port = ref.read(portSignetsProvider);
       final Map<String, GesteSignet> envoyes = <String, GesteSignet>{
@@ -430,12 +431,14 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
     } on Object {
       // Hors ligne : ce que le compte a deja recu y est toujours.
       if (ref.mounted) state = state.avec(dansLeCompte: _enAttente.isEmpty);
-      _aRefaire = false;
+      perdu = true;
       _aLInstant.clear();
       _renvoyes.clear();
     } finally {
       _echange = false;
     }
+    // Hors du `catch` pour le compilateur web : tool/compilateur_web/garde.dart.
+    if (perdu) _aRefaire = false;
     if (_aRefaire && ref.mounted) {
       _aRefaire = false;
       await _echanger();

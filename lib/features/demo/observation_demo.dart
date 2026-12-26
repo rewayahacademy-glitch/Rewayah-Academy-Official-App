@@ -6,8 +6,6 @@
 // (`seanceNonActive`), et `observationTuteurReelleProvider` est force a faux
 // par `surchargesDemoTuteur`.
 
-import 'package:flutter/material.dart' show DateTimeRange;
-
 import '../../core/tc_observation/guardian_observation_policy.dart';
 import '../../core/tc_observation/guardian_session_visit.dart';
 import '../../core/tc_observation/port_historique_observations.dart';
@@ -128,14 +126,14 @@ class HistoriqueObservationsDemo implements PortHistoriqueObservations {
   const HistoriqueObservationsDemo();
 
   @override
-  Future<List<ObservationsSeance>> mesObservations({
-    String? enfantId,
-    DateTimeRange? periode,
-  }) async => grouperObservations(lignesVisitesDemo())
-      .where(
-        (ObservationsSeance o) => enfantId == null || o.enfantId == enfantId,
-      )
-      .toList();
+  Future<PageObservations> page(
+    DemandeObservations demande, {
+    String? curseur,
+  }) async => PageObservations.enMemoire(
+    grouperObservations(lignesVisitesDemo()),
+    demande,
+    curseur: curseur,
+  );
 
   @override
   Future<ObservationsSeance?> detail({

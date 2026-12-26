@@ -124,7 +124,7 @@ ORIGINE_APP = "https://" + DOMAINE_APP
 ALIAS_VERCEL = "rewayah-academy.vercel.app"
 # Les pages qu'une personne dit a voix haute, ou tape sans la langue (rewayahacademy.com/tarifs). Une liste exacte, jamais une regle
 # large : toute autre adresse sans langue part vers l'application. Aucune de celles-ci n'y existe (« avis » y existe : elle n'y est pas).
-PAGES_SANS_LANGUE = ("academie", "aide", "articles", "comment-ca-marche", "contact", "cours", "familles", "recrutement", "tarifs", "verifier")
+PAGES_SANS_LANGUE = ("academie", "adultes", "aide", "articles", "comment-ca-marche", "contact", "cours", "familles", "poular", "recrutement", "tarifs", "verifier")
 # REF-SUIVI (directeur, 22/11/2026) : l'organisation qui a envoye la famille (?ref=chingford-londres dans un courriel de
 # mosquee) est gardee 30 jours dans le navigateur (cle rw_ref, « ref|date »), la premiere gagne ; chaque lien vers la
 # connexion de l'application la porte alors. Sans stockage, le ref de l'adresse courante sert quand meme a cette page.
@@ -272,7 +272,7 @@ def poser_valeurs(tarifs: dict) -> None:
     regle = tarifs_mod.regle_visites(tarifs)
     langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"], tarifs_mod.offre_individuelle(tarifs),
                               {l: {"visites": visites_mod.clause(regle, l), "visites_article": visites_mod.clause(regle, l, article=True)}
-                               for l in langues_mod.NOMS})
+                               for l in langues_mod.NOMS}, programme_mod.valeurs())
     tarifs_mod.CLAUSES_VISITES = tuple(visites_mod.clause(r, "fr") for r in (tarifs_mod.VISITES_DECISION, regle))
 
 
@@ -330,7 +330,9 @@ def load_content() -> tuple[dict[str, dict], dict]:
                 raise ValueError(f"Article without a publication date (AAAA-MM-JJ): {route}")
             date.fromisoformat(page["date"])
             auteur = page.get("auteur") or {}
-            if not all(isinstance(auteur.get(c), str) and auteur.get(c) for c in ("nom", "role", "href")):
+            # Une personne signe avec son role ; un article de l'academie est signe de son nom, sans role (pilote, 25/12/2026).
+            attendus = ("nom", "href") if auteur.get("nom") == ACADEMIE else ("nom", "role", "href")
+            if set(auteur) != set(attendus) or not all(isinstance(auteur[c], str) and auteur[c] for c in attendus):
                 raise ValueError(f"Article without its author (nom, role, href): {route}")
             validate_link(auteur["href"], pages)
         validate_link(page["cta"]["href"], pages)
@@ -771,12 +773,16 @@ def temps_de_lecture(page: dict) -> int:
     return max(1, -(-mots // 200))
 
 
+ACADEMIE = "Rewayah Academy"
+
+
 def signature_article(page: dict, route: str = "") -> str:
     """Sous le titre d'un article : qui l'a ecrit (lien vers sa presentation), quand, et combien de temps il demande."""
     auteur = page.get("auteur")
     if not auteur:
         return ""
-    return (f'<p class="article-signature"><span>Par <a href="{esc(auteur["href"])}">{esc(auteur["nom"])}</a>, {esc(auteur["role"])}</span>'
+    qui, role = ("Par", f', {esc(auteur["role"])}') if auteur.get("role") else ("Un article de", "")
+    return (f'<p class="article-signature"><span>{qui} <a href="{esc(auteur["href"])}">{esc(auteur["nom"])}</a>{role}</span>'
             f'<span class="article-signature__meta"><time datetime="{esc(page["date"])}">{date_de_parution(route, page)}</time>'
             f' · {_t("Lecture :")} {duree_de_lecture(page)}</span></p>')
 
@@ -864,12 +870,18 @@ def corps_genere(section: dict, sid: str, tarifs: dict | None, today: date | Non
         return liste_articles()
     if section.get("generated") == "durees":
         return programme_mod.rendre_durees(esc, tarifs_mod.lie)
+    if section.get("generated") == "etapes":
+        formules = tarifs_mod.formules_editoriales()
+        return programme_mod.rendre_etapes(esc, tarifs_mod.lie, (formules["enfant"]["duree_minutes"], formules["adulte"]["duree_minutes"]),
+                                           _LANGUE["code"])
     if section.get("generated") == "phrase-durees":
         return f"<p>{texte_html(programme_mod.phrase_durees())}</p><p>{texte_html(programme_mod.PRUDENCE)}</p>"
     if section.get("generated"):
         if tarifs is None:
             raise ValueError(f"Section generated without tarifs: {sid}")
         rendu = tarifs_mod.rendre_tarifs_section(section["generated"], tarifs, today or date.today())
+        if section["generated"] == "fiche-adulte":
+            return rendu + carte_individuel(tarifs, publics=("Adulte",))
         return rendu + (carte_individuel(tarifs) if section["generated"] == "fiches-eleves" else "")
     return ""
 
@@ -899,7 +911,15 @@ def render_section(section: dict, number: int, tarifs: dict | None = None, today
         return (f'<section class="contact-ligne" id="{esc(sid)}" aria-labelledby="heading-{number}" data-revele-enfants>'
                 f'<h2 id="heading-{number}">{titre_html(titre)}</h2><div class="contact-ligne__corps">{corps}</div></section>')
     if gabarit == "parcours":
-        etapes = "".join(f'<li class="parcours__etape"><span>{texte_html(p)}</span></li>' for p in section.get("points", []))
+        # « semaines » : l'age ou commence une tranche ; chaque arche porte alors la duree prevue de son etape (content/programme.json).
+        points = section.get("points", [])
+        semaines = programme_mod.semaines_par_etape(section["semaines"]) if "semaines" in section else []
+        if semaines and len(semaines) != len(points):
+            raise ValueError(f"Section {sid}: one duration per stage, in the order of content/programme.json")
+        # « 3 semaines » se traduit d'un bloc (en arabe, le mot suit le nombre) ; seul le nombre est grand.
+        durees = [f'<span class="parcours__semaines">{re.sub(r"[0-9]+", r"<span>\g<0></span>", esc(_t(f"{n} semaines")))}</span>' for n in semaines]
+        etapes = "".join(f'<li class="parcours__etape">{duree}<span>{texte_html(p)}</span></li>'
+                         for p, duree in zip(points, durees or [""] * len(points)))
         return (f'<section class="section section--parcours" id="{esc(sid)}" aria-labelledby="heading-{number}">'
                 f'<div class="parcours__tete" data-revele-enfants><h2 id="heading-{number}">{titre_html(titre)}</h2>'
                 f'{paragraphes(section)}{liens_section(section)}</div><ol class="parcours" data-revele-enfants>{etapes}</ol></section>')
@@ -1021,7 +1041,8 @@ def liens_individuel() -> str:
     return lien_fleche(*(("Nous contacter", "/fr/contact") if _DEMANDE_INDIVIDUEL["v"] == "contact" else ("Commencer mon inscription", INSCRIPTION)))
 
 
-def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
+def carte_individuel(tarifs: dict, niveau: int = 3, publics: tuple[str, ...] = ("Enfant", "Adulte")) -> str:
+    """publics : la page des adultes ne montre que leur prix."""
     offre = tarifs_mod.offre_individuelle(tarifs)
     if not offre:
         return ""
@@ -1030,7 +1051,8 @@ def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
         f'<p class="individuel__prix"><span class="individuel__montant">{esc(tarifs_mod.fmt_montant(offre[cle], p["devise"]))}</span>'
         f'<span class="individuel__periode">par mois</span><span>{texte_html(public)}</span></p>'
         for cle, public in (("prixEnfantMineur", f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
-                            ("prixAdulteMineur", f"Adultes, {p['ageAdulte']} ans et plus")))
+                            ("prixAdulteMineur", f"Adultes, {p['ageAdulte']} ans et plus"))
+        if any(cle.startswith("prix" + q) for q in publics))
     rythme = langues_mod.remplir(_SEANCES_INDIVIDUEL.get(offre["seancesParSemaine"], _SEANCES_INDIVIDUEL_N))
     return f'''<article class="individuel" id="cours-individuel" aria-labelledby="individuel-titre" data-revele>
   <div class="individuel__texte">
@@ -1981,7 +2003,7 @@ def fil_ariane(route: str, page: dict, origin: str, image: str = "", tarifs: dic
         organisation = {"@type": "Organization", "name": "Rewayah Academy", "url": base + "/fr/"}
         auteur = page.get("auteur")
         personne = ({"@type": "Person", "name": auteur["nom"], "jobTitle": auteur["role"][:1].upper() + auteur["role"][1:],
-                     "url": base + auteur["href"], "worksFor": organisation} if auteur else organisation)
+                     "url": base + auteur["href"], "worksFor": organisation} if auteur and auteur.get("role") else organisation)
         donnees = {"@context": "https://schema.org", "@graph": [fil, {
             "@type": "Article", "headline": page["h1"], "description": page["description"], "inLanguage": _LANGUE["code"],
             "datePublished": page["date"], "dateModified": page["date"], "image": [image],

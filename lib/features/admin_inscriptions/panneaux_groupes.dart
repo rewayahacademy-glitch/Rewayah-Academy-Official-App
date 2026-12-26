@@ -171,9 +171,11 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         refuses += r.refuses;
         ok = ok || r.ok;
       }
+      // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+      final String? pourquoi = arret;
       final ResultatPlacements tout = ResultatPlacements(
         ok: ok,
-        code: refuses == 0 && arret == null
+        code: refuses == 0 && pourquoi == null
             ? 'fait'
             // Aucune demande n'est acceptee ici : le partiel a sa phrase.
             : (places == 0 ? 'aucun_place' : 'fait_partiel_groupe'),
@@ -191,7 +193,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
       }
       setState(() {
         _resultat = tout;
-        _arret = arret;
+        _arret = pourquoi;
         _nonEnvoyes = nonEnvoyes;
         _inconnus = inconnus;
         _refusesPaquet = refusesPaquet;

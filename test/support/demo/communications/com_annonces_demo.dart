@@ -35,7 +35,6 @@ import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
-import 'package:rewayah_academy/core/widgets/vue_etat_communication.dart';
 import 'package:rewayah_academy/features/com_annonces/administration_communications_page.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
 import 'package:rewayah_academy/features/com_annonces/file_moderation.dart';
@@ -520,21 +519,24 @@ class AnnoncesDemonstration implements PortAnnonces {
   /// serveur : une Classe dont l'audience est dans [cibles] peut recevoir une
   /// annonce.
   @override
-  Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId) async =>
-      AnnoncesDeLaClasse(
-        annonces: <AnnonceClasse>[
-          for (final AnnonceClasse a
-              in parClasse[classeId] ?? const <AnnonceClasse>[])
-            _vue(a),
-        ],
-        capacites: <CapaciteAnnonces>{
-          if (cibles.any(
-            (CibleAnnonce c) =>
-                c.nature == NatureCible.classe && c.classeId == classeId,
-          ))
-            CapaciteAnnonces.publier,
-        },
-      );
+  Future<AnnoncesDeLaClasse> annoncesDeClasse(
+    String classeId, {
+    String? curseur,
+  }) async => AnnoncesDeLaClasse.enMemoire(
+    <AnnonceClasse>[
+      for (final AnnonceClasse a
+          in parClasse[classeId] ?? const <AnnonceClasse>[])
+        _vue(a),
+    ],
+    curseur: curseur,
+    capacites: <CapaciteAnnonces>{
+      if (cibles.any(
+        (CibleAnnonce c) =>
+            c.nature == NatureCible.classe && c.classeId == classeId,
+      ))
+        CapaciteAnnonces.publier,
+    },
+  );
 
   @override
   Future<AnnonceClasse?> annonce(String id) async {
@@ -1051,7 +1053,8 @@ List<Override> surchargesAdministrationDemo({
     (Ref _, String? classeId) => annonces.ciblesPublication(classeId: classeId),
   ),
   annoncesDeClasseProvider.overrideWith(
-    (Ref _, String id) => annonces.annoncesDeClasse(id),
+    (Ref _, PageDAnnonces page) =>
+        annonces.annoncesDeClasse(page.classeId, curseur: page.curseur),
   ),
   portReglesAudienceProvider.overrideWithValue(regles),
   reglesAudienceProvider.overrideWith((Ref _) => regles.regles()),
@@ -1246,8 +1249,7 @@ class _ComAnnoncesDemoState extends State<ComAnnoncesDemo> {
           : classeId != null && libelleClasse != null
           ? PageShell(
               key: const ValueKey<String>('demo-espace-classe'),
-              // D-FUS-3 : seul le bandeau hors ligne des Communications.
-              bandeauHorsLigne: const BandeauHorsLigneCommunication(),
+              mentionHorsLigne: true,
               titre: libelleClasse,
               sousTitre: t.com.annonces.demo.detail,
               onRetour: () => GoRouter.of(context).go(

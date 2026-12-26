@@ -49,6 +49,11 @@ const Map<String, String> _memoiresLegitimes = <String, String>{
   // message. Elle part vide, aucune donnee fictive n'y est semee, et elle est
   // videe quand la personne connectee change.
   'BrouillonsMemoire': 'lib/core/communications/port_brouillons.dart',
+  // Le coffre du point de fin de seance : la valeur par defaut des essais et de
+  // la galerie. Elle part vide, aucune donnee fictive. En production, main.dart
+  // pose le vrai coffre de l'appareil : `coffre_pose_par_main_test.dart` tombe
+  // s'il cesse de le faire (l'ecran dirait « garde » sans que rien ne le soit).
+  'CoffreCahiersMemoire': 'lib/core/point_seance/coffre_cahiers.dart',
 };
 
 /// Dette connue : doubles encore servis sans condition a la production, par

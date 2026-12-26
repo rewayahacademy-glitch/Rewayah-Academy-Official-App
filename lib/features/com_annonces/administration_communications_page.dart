@@ -147,14 +147,7 @@ class _AdministrationCommunicationsPageState
     // tiendrait pas.
     return LayoutBuilder(
       builder: (BuildContext contexte, BoxConstraints contraintes) => PageShell(
-        // D-FUS-3 : seul le bandeau hors ligne des Communications.
-        // COM-R-4 8.3-2 : la phrase propre a l'onglet, pas « nouveaux
-        // messages ».
-        bandeauHorsLigne: BandeauHorsLigneCommunication(
-          message: widget.onglet == OngletCommunications.moderation
-              ? t.com.annonces.administration.moderation.horsLigne
-              : t.com.annonces.administration.horsLigne,
-        ),
+        mentionHorsLigne: true,
         titre: titreAdministrationCommunications(
           contexte,
           largeurPage: contraintes.maxWidth,
@@ -594,9 +587,7 @@ class _PublicationAdministration extends ConsumerWidget {
     return PageShell(
       titre: t.com.annonces.simple.titre,
       onRetour: onQuitter,
-      bandeauHorsLigne: BandeauHorsLigneCommunication(
-        message: t.com.annonces.administration.horsLigne,
-      ),
+      mentionHorsLigne: true,
       child: corps,
     );
   }
@@ -695,10 +686,7 @@ class ChargementPublieur extends ConsumerWidget {
     return PageShell(
       titre: titre,
       onRetour: onQuitter,
-      // D-FUS-3 : seul le bandeau hors ligne des Communications.
-      bandeauHorsLigne: BandeauHorsLigneCommunication(
-        message: t.com.annonces.administration.horsLigne,
-      ),
+      mentionHorsLigne: true,
       child: corps,
     );
   }

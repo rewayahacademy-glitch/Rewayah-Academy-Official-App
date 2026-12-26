@@ -48,7 +48,6 @@ import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire
 
 import '../../fixtures/tuteur/faux_classes_foyer.dart';
 import '../../router/support_routeur.dart';
-import '../../support/demo/adulte_demo.dart';
 import '../../support/harnais.dart';
 import '../accueil_adulte/support_accueil_adulte_route.dart'
     show Valeur, accueilDemo, surchargesAccueilAdulte;
@@ -111,10 +110,7 @@ List<Override> _appareil({FauxProfilsLocaux? profils, ServiceEnfant? enfant}) =>
 /// L'adulte titulaire, eleve autonome, inscrit [usage].
 List<Override> _adulteEleve({UsageTitulaire usage = UsageTitulaire.famille}) =>
     <Override>[
-      ...surchargesAccueilAdulte(
-        accueil: Valeur(accueilDemo()),
-        historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-      ),
+      ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
       portCapaciteEleveProvider.overrideWithValue(
         const PortCapaciteEleveFactice(autonomes: <String>{_moi}),
       ),

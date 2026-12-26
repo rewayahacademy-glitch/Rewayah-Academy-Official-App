@@ -222,7 +222,7 @@ class BentoVivant extends StatefulWidget {
   /// « Élèves à placer ».
   static const Key cleEleves = ValueKey<String>('vivant-eleves');
 
-  /// « Cahiers manquants ».
+  /// Les seances qui attendent encore le point de leur enseignant.
   static const Key cleCahiers = ValueKey<String>('vivant-cahiers');
 
   /// « Incidents (24 h) ».

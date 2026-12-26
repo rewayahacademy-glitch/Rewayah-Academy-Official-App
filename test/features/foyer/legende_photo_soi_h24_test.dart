@@ -84,7 +84,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('Son enseignant'), findsOneWidget);
+    expect(find.textContaining('Son foyer, son enseignant'), findsOneWidget);
     expect(find.textContaining('votre visage'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -96,13 +96,13 @@ void main() {
     expect(
       find.text(
         'Une photo de votre visage. Ce n\'est pas une pièce d\'identité. '
-        'Votre enseignant, les élèves de votre classe et la direction la '
+        'Votre foyer, votre enseignant, les élèves de votre classe et la direction la '
         'voient.',
       ),
       findsOneWidget,
     );
     expect(find.textContaining('Yacine'), findsNothing);
-    expect(find.textContaining('Son enseignant'), findsNothing);
+    expect(find.textContaining('son enseignant'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -113,7 +113,7 @@ void main() {
     expect(
       find.text(
         'Une photo de ton visage. Ce n\'est pas une pièce d\'identité. '
-        'Ton enseignant, les élèves de ta classe et la direction la voient.',
+        'Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.',
       ),
       findsOneWidget,
     );
