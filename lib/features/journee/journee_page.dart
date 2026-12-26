@@ -45,6 +45,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/accueil/signaux_accueils.dart';
+import '../../core/admin/port_seances_reportees.dart';
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/enseignant/carte_seance.dart';
@@ -552,10 +553,17 @@ class _Corps extends ConsumerWidget {
         salleOuverte: carte?.cta.etat == EtatCtaSeance.rejoindre,
         absentes: <String>{
           for (final SeanceEnseignant s in toutes)
-            if (_enseignantAbsent(
-              ref.watch(etatsAbsenceProvider)[s.id] ?? s.absence,
-            ))
+            if (s.statut == StatutSeance.enseignantAbsent ||
+                _enseignantAbsent(
+                  ref.watch(etatsAbsenceProvider)[s.id] ?? s.absence,
+                ))
               s.id,
+        },
+        reportees: <String>{
+          for (final SeanceReportee s
+              in ref.watch(mesSeancesReporteesProvider).value ??
+                  const <SeanceReportee>[])
+            s.seanceId,
         },
       ),
       aTerminer: switch (aTerminer.value) {
@@ -1597,7 +1605,12 @@ class _MaJournee extends ConsumerWidget {
     required this.maintenant,
     this.salleOuverte = false,
     this.absentes = const <String>{},
+    this.reportees = const <String>{},
   });
+
+  /// Les seances reportees : elles n'ont pas eu lieu, leur nouvelle date est
+  /// dite plus haut.
+  final Set<String> reportees;
 
   /// Une salle est encore ouverte : la journee n'est pas « donnee ».
   final bool salleOuverte;
@@ -1646,6 +1659,22 @@ class _MaJournee extends ConsumerWidget {
                 for (int i = 0; i < journee.length; i++) ...<Widget>[
                   if (i > 0) Ecart.vMd,
                   TimelineRow(entree: journee[i]),
+                  if (journee[i].seance case final Seance seance
+                      when seance.statut == StatutSeance.enseignantAbsent)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.xl + AppSpacing.md,
+                        top: AppSpacing.xs,
+                      ),
+                      child: Text(
+                        reportees.contains(seance.id)
+                            ? t.snt.salle.reporteeTitre
+                            : t.snt.regles.nonTenue,
+                        style: palette.inkMuted.applyTo(
+                          textes.bodyMedium ?? const TextStyle(),
+                        ),
+                      ),
+                    ),
                   // La seance finie porte son point ; le lien l'ouvre, pour le
                   // relire ou le corriger.
                   if (journee[i].seance case final Seance seance

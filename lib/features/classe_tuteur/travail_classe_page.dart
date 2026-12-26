@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/lecon_du_jour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
@@ -19,10 +20,12 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/bloc_seance.dart';
 import '../ma_classe_adulte/ma_classe_adulte_page.dart'
     show MaClasseAdulteVM, maClasseAdulteProvider;
+import '../point_seance/carte_lecon.dart';
 import 'contexte_classe.dart';
 import 'planning_classe_page.dart' show CleEleveClasse;
 
@@ -111,8 +114,13 @@ class TravailClassePage extends ConsumerWidget {
       context,
       repli: Routes.classePour(classeId, eleveId: eleveId),
     ),
-    construire: (ContexteClasse c) =>
-        _Travail(cle: (classeId: c.classeId, eleveId: c.eleveId)),
+    construire: (ContexteClasse c) => _Travail(
+      cle: (classeId: c.classeId, eleveId: c.eleveId),
+      // Le titulaire qui suit ses propres cours est l'eleve.
+      prenom: c.eleveId == ref.watch(sessionProvider).profileId
+          ? null
+          : c.eleve.prenom,
+    ),
   );
 }
 
@@ -151,23 +159,42 @@ class TravailAdultePage extends ConsumerWidget {
 }
 
 class _Travail extends ConsumerWidget {
-  const _Travail({required this.cle});
+  const _Travail({required this.cle, this.prenom});
 
   final CleEleveClasse cle;
 
+  /// L'enfant dont la famille lit le travail ; `null` : l'eleve lui-meme.
+  final String? prenom;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final String eleveId = cle.eleveId;
+    final AsyncValue<LeconDuJour?> lue = ref.watch(
+      leconDuJourProvider(eleveId),
+    );
     return LectureClasse<List<LearningAssignment>>(
       valeur: ref.watch(travailClasseProvider(cle)),
       phraseIndisponible: t.classe.pageTravail.indisponible,
       onReessayer: () => ref.invalidate(travailClasseProvider(cle)),
-      vide: EtatSysteme(
-        nature: NatureEtat.aucunResultat,
-        titre: t.classe.pageTravail.aucun,
-        phrase: t.classe.pageTravail.aucunDetail,
-      ),
-      construire: (List<LearningAssignment> travaux) =>
+      // Sans travail donne, la lecon a relire reste : jamais « Rien a preparer »
+      // au-dessus d'elle.
+      vide: lue.isLoading && !lue.hasValue
+          ? const Skeleton.liste(lignes: 2)
+          : lue.value == null
+          ? EtatSysteme(
+              nature: NatureEtat.aucunResultat,
+              titre: t.classe.pageTravail.aucun,
+              phrase: t.classe.pageTravail.aucunDetail,
+            )
+          : CarteLecon(eleveId: eleveId, prenom: prenom),
+      construire: (List<LearningAssignment> travaux) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          CarteLecon(eleveId: eleveId, prenom: prenom, ecartApres: Ecart.vLg),
           _Liste(travaux: travaux),
+        ],
+      ),
     );
   }
 }

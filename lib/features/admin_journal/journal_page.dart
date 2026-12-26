@@ -567,7 +567,7 @@ List<ColonneDonnees<EntreeJournal>> colonnesJournal() =>
       ),
       ColonneDonnees<EntreeJournal>(
         titre: t.admin.journal.colonneCible,
-        texte: (EntreeJournal e) => e.tableVisee,
+        texte: (EntreeJournal e) => libelleCible(e.tableVisee),
         flex: 3,
       ),
       ColonneDonnees<EntreeJournal>(
@@ -641,7 +641,152 @@ String libelleEvenement(String type) => switch (type) {
   'eleve_ajoute_groupe' => t.admin.journal.evenements.eleveAjouteClasse,
   'classe_creneau_modifie' => t.admin.journal.evenements.creneauClasseModifie,
   'presence_exception_cahier' => t.admin.journal.evenements.presenceCorrigee,
+  // Les gestes que le journal porte en production (releve du 26/12/2026).
+  'candidatures_liste' => t.admin.journal.gestes.candidaturesListe,
+  'candidature_exception_super_admin' =>
+    t.admin.journal.gestes.candidatureExceptionSuperAdmin,
+  'super_admin_hors_cote' => t.admin.journal.gestes.superAdminHorsCote,
+  'com_envoyer_message' => t.admin.journal.gestes.comEnvoyerMessage,
+  'famille_contact_lu' => t.admin.journal.gestes.familleContactLu,
+  'whatsapp_famille_lu' => t.admin.journal.gestes.whatsappFamilleLu,
+  'candidature_geste' => t.admin.journal.gestes.candidatureGeste,
+  'candidature_lecture_contact' =>
+    t.admin.journal.gestes.candidatureLectureContact,
+  'candidature_inscription' => t.admin.journal.gestes.candidatureInscription,
+  'candidature_effet_paiement' =>
+    t.admin.journal.gestes.candidatureEffetPaiement,
+  'candidature_nom_latin_confirme' =>
+    t.admin.journal.gestes.candidatureNomLatinConfirme,
+  'candidature_autres_competences_enregistrees' =>
+    t.admin.journal.gestes.candidatureAutresCompetencesEnregistrees,
+  'kyc_document_open' => t.admin.journal.gestes.kycDocumentOpen,
+  'lieu_enregistre' => t.admin.journal.gestes.lieuEnregistre,
+  'lieu_pays_confirme' => t.admin.journal.gestes.lieuPaysConfirme,
+  'priere_lieu_auto' => t.admin.journal.gestes.priereLieuAuto,
+  'enseignants_liste' => t.admin.journal.gestes.enseignantsListe,
+  'factures_mois_emises' => t.admin.journal.gestes.facturesMoisEmises,
+  'facture_nulle_close' => t.admin.journal.gestes.factureNulleClose,
+  'factures_couvertes_recalculees' =>
+    t.admin.journal.gestes.facturesCouvertesRecalculees,
+  'recharge_commandee' => t.admin.journal.gestes.rechargeCommandee,
+  'recharge_creditee' => t.admin.journal.gestes.rechargeCreditee,
+  'paiement_relance' => t.admin.journal.gestes.paiementRelance,
+  'paiement_demande' => t.admin.journal.gestes.paiementDemande,
+  'remboursement_stripe' => t.admin.journal.gestes.remboursementStripe,
+  'recu_emis' => t.admin.journal.gestes.recuEmis,
+  'tresorerie_ligne_fermee_decision_directeur' =>
+    t.admin.journal.gestes.tresorerieLigneFermeeDecisionDirecteur,
+  'tresorerie_ligne_fermee_installation' =>
+    t.admin.journal.gestes.tresorerieLigneFermeeInstallation,
+  'tarif_particulier_accorde' => t.admin.journal.gestes.tarifParticulierAccorde,
+  'bourse_retiree' => t.admin.journal.gestes.bourseRetiree,
+  'invitation_compte_autorise' =>
+    t.admin.journal.gestes.invitationCompteAutorise,
+  'invitation_compte_consomme' =>
+    t.admin.journal.gestes.invitationCompteConsomme,
+  'invitation_conjoint_creee' => t.admin.journal.gestes.invitationConjointCreee,
+  'invitation_enseignant_emise' =>
+    t.admin.journal.gestes.invitationEnseignantEmise,
+  'inviter_vitrine' => t.admin.journal.gestes.inviterVitrine,
+  'choix_carte_vitrine' => t.admin.journal.gestes.choixCarteVitrine,
+  'demande_creneau_contact_lu' =>
+    t.admin.journal.gestes.demandeCreneauContactLu,
+  'demande_horaire_retiree' => t.admin.journal.gestes.demandeHoraireRetiree,
+  'liens_promotion_crees' => t.admin.journal.gestes.liensPromotionCrees,
+  'compte_anonymise' => t.admin.journal.gestes.compteAnonymise,
+  'courriel_compte_change' => t.admin.journal.gestes.courrielCompteChange,
+  'corriger_nom' => t.admin.journal.gestes.corrigerNom,
+  'corriger_identite' => t.admin.journal.gestes.corrigerIdentite,
+  'identite_modifiee' => t.admin.journal.gestes.identiteModifiee,
+  'renseigner_genre_eleve' => t.admin.journal.gestes.renseignerGenreEleve,
+  'retirer_profil_eleve' => t.admin.journal.gestes.retirerProfilEleve,
+  'retirer_profil_double' => t.admin.journal.gestes.retirerProfilDouble,
+  'profil_eleve_titulaire_cree' =>
+    t.admin.journal.gestes.profilEleveTitulaireCree,
+  'profil_apprentissage_enregistre' =>
+    t.admin.journal.gestes.profilApprentissageEnregistre,
+  'admission_fiches_auto' => t.admin.journal.gestes.admissionFichesAuto,
+  'admission_contact' => t.admin.journal.gestes.admissionContact,
+  'prendre_en_charge' => t.admin.journal.gestes.prendreEnCharge,
+  'contacter_famille' => t.admin.journal.gestes.contacterFamille,
+  'demander_whatsapp_famille' => t.admin.journal.gestes.demanderWhatsappFamille,
+  'ajouter_whatsapp_famille' => t.admin.journal.gestes.ajouterWhatsappFamille,
+  'certificat_inscription_emis' =>
+    t.admin.journal.gestes.certificatInscriptionEmis,
+  'carte_membre_emise' => t.admin.journal.gestes.carteMembreEmise,
+  'papier_cree' => t.admin.journal.gestes.papierCree,
+  'liste_imprimee' => t.admin.journal.gestes.listeImprimee,
+  'engagement_imprime' => t.admin.journal.gestes.engagementImprime,
+  'contrat_mis_en_vigueur' => t.admin.journal.gestes.contratMisEnVigueur,
+  'accord_sorties_donne' => t.admin.journal.gestes.accordSortiesDonne,
+  'groupe_cree' => t.admin.journal.gestes.groupeCree,
+  'groupe_modifie' => t.admin.journal.gestes.groupeModifie,
+  'regler_classe' => t.admin.journal.gestes.reglerClasse,
+  'groupe_cloture' => t.admin.journal.gestes.groupeCloture,
+  'fermer_classe' => t.admin.journal.gestes.fermerClasse,
+  'classe_genre_regle' => t.admin.journal.gestes.classeGenreRegle,
+  'classe_creneau_retire' => t.admin.journal.gestes.classeCreneauRetire,
+  'placer_eleve' => t.admin.journal.gestes.placerEleve,
+  'eleve_retire_groupe' => t.admin.journal.gestes.eleveRetireGroupe,
+  'changer_enseignant_classe' => t.admin.journal.gestes.changerEnseignantClasse,
+  'enseignant_reaffecte_classe' =>
+    t.admin.journal.gestes.enseignantReaffecteClasse,
+  'entree_etape_datee' => t.admin.journal.gestes.entreeEtapeDatee,
+  'reglages_point_seance_fixes' =>
+    t.admin.journal.gestes.reglagesPointSeanceFixes,
+  'replacement_absence_declared' =>
+    t.admin.journal.gestes.replacementAbsenceDeclared,
+  'replacement_absence_auto' => t.admin.journal.gestes.replacementAbsenceAuto,
+  'student_concern_depose' => t.admin.journal.gestes.studentConcernDepose,
+  'student_concern_en_examen' => t.admin.journal.gestes.studentConcernEnExamen,
+  'mission_accordee' => t.admin.journal.gestes.missionAccordee,
+  'video_token_par_tuteur' => t.admin.journal.gestes.videoTokenParTuteur,
+  'salle_geste_readmettre' => t.admin.journal.gestes.salleGesteReadmettre,
   _ => type,
+};
+
+/// Ce sur quoi porte l'entree, en clair ; vide pour une table sans nom d'usage.
+String libelleCible(String table) => switch (table) {
+  'candidatures' => t.admin.journal.cibles.candidatures,
+  'kyc_documents' => t.admin.journal.cibles.kycDocuments,
+  'com_messages' => t.admin.journal.cibles.comMessages,
+  'households' => t.admin.journal.cibles.households,
+  'audit_logs' => t.admin.journal.cibles.auditLogs,
+  'video_token_grants' => t.admin.journal.cibles.videoTokenGrants,
+  'candidature_contacts' => t.admin.journal.cibles.candidatureContacts,
+  'lieux' => t.admin.journal.cibles.lieux,
+  'profiles' => t.admin.journal.cibles.profiles,
+  'prayer_settings' => t.admin.journal.cibles.prayerSettings,
+  'factures_mensuelles' => t.admin.journal.cibles.facturesMensuelles,
+  'invitations_candidat' ||
+  'invitations_enseignant' ||
+  'invitations_foyer' ||
+  'invitations_equipe' => t.admin.journal.cibles.invitationsCandidat,
+  'remplacements_preparation' ||
+  'remplacements_seance' => t.admin.journal.cibles.remplacementsPreparation,
+  'commandes_recharge' => t.admin.journal.cibles.commandesRecharge,
+  'salle_passages' ||
+  'sessions' ||
+  'seances_reportees' ||
+  'seances_sans_eleve' => t.admin.journal.cibles.sallePassages,
+  'tresorerie_a_reprendre' => t.admin.journal.cibles.tresorerieAReprendre,
+  'groupes' || 'groupe_membres' => t.admin.journal.cibles.groupes,
+  'documents_emis' => t.admin.journal.cibles.documentsEmis,
+  'bourses_eleves' => t.admin.journal.cibles.boursesEleves,
+  'student_profiles' ||
+  'eleves' ||
+  'eleve_etape_en_cours' => t.admin.journal.cibles.studentProfiles,
+  'retraits_comptes' || 'auth.users' => t.admin.journal.cibles.retraitsComptes,
+  'demandes_horaires_famille' ||
+  'matching_requests' => t.admin.journal.cibles.demandesHorairesFamille,
+  'accords_journal_sorties' => t.admin.journal.cibles.accordsJournalSorties,
+  'contrats_versions' => t.admin.journal.cibles.contratsVersions,
+  'student_concern' => t.admin.journal.cibles.studentConcern,
+  'private.mission_attributions' =>
+    t.admin.journal.cibles.privateMissionAttributions,
+  'liens_promotion' => t.admin.journal.cibles.liensPromotion,
+  'app_config' => t.admin.journal.cibles.appConfig,
+  _ => '',
 };
 
 /// Le libelle court d'un role, tel qu'il etait au moment du geste.
@@ -655,23 +800,15 @@ String libelleRole(String? role) => switch (role) {
   _ => t.admin.journal.roleAucun,
 };
 
-/// Le contenu libre d'une entree, en une ligne.
-///
-/// Borne a trois couples : le detail complet d'une entree n'a pas sa place dans
-/// une ligne de tableau dense, et une ligne qui double de hauteur selon son
-/// contenu n'est plus un tableau.
+/// Ce qu'une personne a ecrit en faisant le geste (son motif), en une ligne. Les
+/// autres champs sont des codes et des identifiants : ils restent en base.
 String resumeDetails(Map<String, dynamic> details) {
-  if (details.isEmpty) {
-    return '';
+  for (final String cle in const <String>['motif', 'raison', 'pourquoi']) {
+    final Object? valeur = details[cle];
+    // Un code n'a pas d'espace ; une phrase, si.
+    if (valeur is String && valeur.trim().contains(' ')) return valeur.trim();
   }
-  final List<String> couples = <String>[];
-  for (final MapEntry<String, dynamic> couple in details.entries) {
-    if (couples.length == 3) {
-      break;
-    }
-    couples.add('${couple.key} ${couple.value}');
-  }
-  return couples.join(' · ');
+  return '';
 }
 
 String _date(DateTime quand) =>

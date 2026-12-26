@@ -8994,6 +8994,8 @@ class _Traductions$admin$journal$ar extends Traductions$admin$journal$fr {
 	@override String get erreurSuite => 'تعذّرت قراءة المدخلات الأقدم.';
 	@override String get chargerSuite => 'تحميل المدخلات الأقدم';
 	@override String get fin => 'وصلت إلى أول مدخل في السجل.';
+	@override late final _Traductions$admin$journal$gestes$ar gestes = _Traductions$admin$journal$gestes$ar._(_root);
+	@override late final _Traductions$admin$journal$cibles$ar cibles = _Traductions$admin$journal$cibles$ar._(_root);
 	@override late final _Traductions$admin$journal$evenements$ar evenements = _Traductions$admin$journal$evenements$ar._(_root);
 }
 
@@ -9739,6 +9741,7 @@ class _Traductions$admin$planning$ar extends Traductions$admin$planning$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get statutReportee => 'مؤجلة';
 	@override late final _Traductions$admin$planning$o1$ar o1 = _Traductions$admin$planning$o1$ar._(_root);
 	@override String get titre => 'الجدول';
 	@override String get sousTitre => 'حصص الأسبوع في جميع الفصول، يومًا بيوم.';
@@ -27242,6 +27245,134 @@ class _Traductions$admin$programmes$contenu$ar extends Traductions$admin$program
 	@override String publierIncomplet({required Object etape}) => 'لم يتم النشر: المرحلة «⁨${etape}⁩» غير مكتملة. افتح أهدافها ومددها: يلزم من 3 إلى 5 أهداف ومدة لكل فئة عمرية.';
 }
 
+// Path: admin.journal.gestes
+class _Traductions$admin$journal$gestes$ar extends Traductions$admin$journal$gestes$fr {
+	_Traductions$admin$journal$gestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get candidaturesListe => 'الاطلاع على قائمة الترشيحات';
+	@override String get candidatureExceptionSuperAdmin => 'اطلاع الإدارة العامة على ترشيحات الجنس الآخر';
+	@override String get superAdminHorsCote => 'إجراء من الإدارة العامة على ترشيح من الجنس الآخر';
+	@override String get comEnvoyerMessage => 'إرسال رسالة';
+	@override String get familleContactLu => 'الاطلاع على بيانات التواصل لعائلة';
+	@override String get whatsappFamilleLu => 'الاطلاع على رقم واتساب لعائلة';
+	@override String get candidatureGeste => 'قرار بشأن ترشيح';
+	@override String get candidatureLectureContact => 'الاطلاع على بيانات التواصل لمترشح';
+	@override String get candidatureInscription => 'تسجيل مترشح';
+	@override String get candidatureEffetPaiement => 'تحديث دفعة مترشح';
+	@override String get candidatureNomLatinConfirme => 'تأكيد اسم مترشح بالحروف اللاتينية';
+	@override String get candidatureAutresCompetencesEnregistrees => 'حفظ مهارات أخرى لمترشح';
+	@override String get kycDocumentOpen => 'فتح وثيقة هوية';
+	@override String get lieuEnregistre => 'حفظ المدينة';
+	@override String get lieuPaysConfirme => 'تأكيد البلد';
+	@override String get priereLieuAuto => 'اختيار مدينة مواقيت الصلاة تلقائيًّا';
+	@override String get enseignantsListe => 'الاطلاع على قائمة المعلمين';
+	@override String get facturesMoisEmises => 'إصدار فواتير الشهر';
+	@override String get factureNulleClose => 'إغلاق فاتورة بلا مبلغ';
+	@override String get facturesCouvertesRecalculees => 'إعادة حساب الفواتير';
+	@override String get rechargeCommandee => 'بدء عملية دفع';
+	@override String get rechargeCreditee => 'استلام دفعة';
+	@override String get paiementRelance => 'إرسال تذكير بالدفع';
+	@override String get paiementDemande => 'طلب دفعة';
+	@override String get remboursementStripe => 'إرسال مبلغ مسترد';
+	@override String get recuEmis => 'إصدار وصل';
+	@override String get tresorerieLigneFermeeDecisionDirecteur => 'إغلاق بند في الخزينة بقرار من الإدارة';
+	@override String get tresorerieLigneFermeeInstallation => 'إغلاق بند في الخزينة عند الإعداد';
+	@override String get tarifParticulierAccorde => 'منح سعر خاص';
+	@override String get bourseRetiree => 'سحب منحة';
+	@override String get invitationCompteAutorise => 'السماح بحساب عبر دعوة';
+	@override String get invitationCompteConsomme => 'استخدام دعوة';
+	@override String get invitationConjointCreee => 'دعوة ولي الأمر الثاني';
+	@override String get invitationEnseignantEmise => 'دعوة معلم';
+	@override String get inviterVitrine => 'دعوة عائلة إلى اختيار موعد';
+	@override String get choixCarteVitrine => 'اختيار عائلة لموعد';
+	@override String get demandeCreneauContactLu => 'الاطلاع على بيانات التواصل لطلب موعد';
+	@override String get demandeHoraireRetiree => 'سحب طلب موعد';
+	@override String get liensPromotionCrees => 'إنشاء روابط ترويجية';
+	@override String get compteAnonymise => 'محو بيانات حساب';
+	@override String get courrielCompteChange => 'تغيير البريد الإلكتروني لحساب';
+	@override String get corrigerNom => 'تصحيح اسم';
+	@override String get corrigerIdentite => 'تصحيح بيانات الهوية';
+	@override String get identiteModifiee => 'تعديل بيانات الهوية';
+	@override String get renseignerGenreEleve => 'تحديد جنس طالب';
+	@override String get retirerProfilEleve => 'إزالة ملف طالب';
+	@override String get retirerProfilDouble => 'إزالة ملف مكرر';
+	@override String get profilEleveTitulaireCree => 'إنشاء ملف طالب بالغ';
+	@override String get profilApprentissageEnregistre => 'حفظ ملف التعلّم';
+	@override String get admissionFichesAuto => 'إنشاء ملفات التسجيل تلقائيًّا';
+	@override String get admissionContact => 'التواصل مع عائلة بشأن التسجيل';
+	@override String get prendreEnCharge => 'تولّي طلب';
+	@override String get contacterFamille => 'التواصل مع عائلة';
+	@override String get demanderWhatsappFamille => 'طلب رقم واتساب من عائلة';
+	@override String get ajouterWhatsappFamille => 'إضافة رقم واتساب لعائلة';
+	@override String get certificatInscriptionEmis => 'إصدار شهادة تسجيل';
+	@override String get carteMembreEmise => 'إصدار بطاقة عضوية';
+	@override String get papierCree => 'إصدار وثيقة';
+	@override String get listeImprimee => 'طباعة قائمة';
+	@override String get engagementImprime => 'طباعة تعهّد';
+	@override String get contratMisEnVigueur => 'بدء العمل بعقد';
+	@override String get accordSortiesDonne => 'الموافقة على تسجيل الخروج من التطبيق';
+	@override String get groupeCree => 'إنشاء فصل';
+	@override String get groupeModifie => 'تعديل فصل';
+	@override String get reglerClasse => 'تعديل إعدادات فصل';
+	@override String get groupeCloture => 'إغلاق فصل';
+	@override String get fermerClasse => 'طلب إغلاق فصل';
+	@override String get classeGenreRegle => 'تحديد جنس فصل';
+	@override String get classeCreneauRetire => 'إزالة موعد من فصل';
+	@override String get placerEleve => 'إدراج طالب في فصل';
+	@override String get eleveRetireGroupe => 'إخراج طالب من فصل';
+	@override String get changerEnseignantClasse => 'طلب تغيير معلم فصل';
+	@override String get enseignantReaffecteClasse => 'إسناد فصل إلى معلم آخر';
+	@override String get entreeEtapeDatee => 'تحديد تاريخ بدء مرحلة';
+	@override String get reglagesPointSeanceFixes => 'تعديل إعدادات ملخّص نهاية الحصة';
+	@override String get replacementAbsenceDeclared => 'إعلان غياب معلم';
+	@override String get replacementAbsenceAuto => 'رصد غياب معلم تلقائيًّا';
+	@override String get studentConcernDepose => 'استلام بلاغ';
+	@override String get studentConcernEnExamen => 'النظر في بلاغ';
+	@override String get missionAccordee => 'إسناد مهمة إلى أحد أعضاء الفريق';
+	@override String get videoTokenParTuteur => 'فتح ولي أمر القاعة لطفله';
+	@override String get salleGesteReadmettre => 'إعادة طالب إلى القاعة';
+}
+
+// Path: admin.journal.cibles
+class _Traductions$admin$journal$cibles$ar extends Traductions$admin$journal$cibles$fr {
+	_Traductions$admin$journal$cibles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get candidatures => 'ترشيح';
+	@override String get kycDocuments => 'وثيقة هوية';
+	@override String get comMessages => 'رسالة';
+	@override String get households => 'عائلة';
+	@override String get auditLogs => 'السجل';
+	@override String get videoTokenGrants => 'القاعة';
+	@override String get candidatureContacts => 'بيانات تواصل مترشح';
+	@override String get lieux => 'مدينة';
+	@override String get profiles => 'حساب';
+	@override String get prayerSettings => 'مواقيت الصلاة';
+	@override String get facturesMensuelles => 'فاتورة';
+	@override String get invitationsCandidat => 'دعوة';
+	@override String get remplacementsPreparation => 'استبدال';
+	@override String get commandesRecharge => 'دفعة';
+	@override String get sallePassages => 'حصة';
+	@override String get tresorerieAReprendre => 'الخزينة';
+	@override String get groupes => 'فصل';
+	@override String get documentsEmis => 'وثيقة';
+	@override String get boursesEleves => 'منحة أو سعر خاص';
+	@override String get studentProfiles => 'طالب';
+	@override String get retraitsComptes => 'حساب';
+	@override String get demandesHorairesFamille => 'طلب موعد';
+	@override String get accordsJournalSorties => 'موافقة عائلة';
+	@override String get contratsVersions => 'عقد';
+	@override String get studentConcern => 'بلاغ';
+	@override String get privateMissionAttributions => 'الفريق';
+	@override String get liensPromotion => 'رابط ترويجي';
+	@override String get appConfig => 'إعداد';
+}
+
 // Path: admin.journal.evenements
 class _Traductions$admin$journal$evenements$ar extends Traductions$admin$journal$evenements$fr {
 	_Traductions$admin$journal$evenements$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -27937,7 +28068,7 @@ class _Traductions$admin$planning$remplacement$ar extends Traductions$admin$plan
 	@override String get erreur => 'لم يتأكد التعيين: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';
 	@override String get bilanTitre => 'استبدالات الأسبوع';
 	@override String get bilanContexte => 'حسب المعلم الأصلي وحسب الفصل. يبقى إسناد الفصل إلى معلم آخر قرارًا للإدارة.';
-	@override String get bilanVide => 'لا غياب لأي معلم هذا الأسبوع.';
+	@override String get bilanVide => 'لم يُطلب أي بديل هذا الأسبوع.';
 	@override String bilanLigne({required Object titulaire, required Object classe}) => '⁨${titulaire}⁩ · ⁨${classe}⁩';
 	@override String bilanDetail({required Object seances, required Object remplacees, required Object sans}) => 'الحصص المعنية: ⁨${seances}⁩ · المستبدلة: ⁨${remplacees}⁩ · دون بديل: ⁨${sans}⁩';
 	@override String get bilanErreur => 'تعذرت قراءة استبدالات الأسبوع: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';

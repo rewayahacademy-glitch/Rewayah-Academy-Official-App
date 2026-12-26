@@ -54,7 +54,18 @@ import '../admin_planning/feuille_nouvelle_date.dart' show quandSeanceReportee;
 /// propre ecart au-dessus quand il a quelque chose a dire.
 class BlocSeancesReporteesFamille extends ConsumerWidget {
   /// Cree le bloc.
-  const BlocSeancesReporteesFamille({super.key, this.eleveId});
+  const BlocSeancesReporteesFamille({
+    super.key,
+    this.eleveId,
+    this.enTete = false,
+  });
+
+  /// En tete d'une page : l'ecart se pose dessous.
+  final bool enTete;
+
+  EdgeInsets get _ecart => enTete
+      ? const EdgeInsets.only(bottom: AppSpacing.lg)
+      : const EdgeInsets.only(top: AppSpacing.lg);
 
   /// L'eleve dont on lit les seances ; nul : toutes celles de la personne.
   final String? eleveId;
@@ -66,7 +77,7 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
     );
     if (lecture.hasError && !lecture.hasValue) {
       return Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        padding: _ecart,
         child: EtatSysteme(
           key: const ValueKey<String>('famille-seances-reportees-erreur'),
           nature: NatureEtat.echecServeur,
@@ -83,7 +94,7 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
     if (reports.isEmpty) return const SizedBox.shrink();
     final TextTheme textes = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: _ecart,
       child: PileCartes(
         key: const ValueKey<String>('famille-seances-reportees'),
         children: <Widget>[

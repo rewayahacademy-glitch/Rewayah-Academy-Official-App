@@ -460,18 +460,23 @@ void main() {
       expect(identifiantes.first.titre, t.admin.journal.colonneQuoi);
     });
 
-    test('le detail se borne a trois couples', () {
-      final String resume = resumeDetails(<String, dynamic>{
-        'a': 1,
-        'b': 2,
-        'c': 3,
-        'd': 4,
-      });
-
-      // Une ligne de tableau dense qui double de hauteur selon son contenu
-      // n'est plus un tableau.
-      expect(resume, 'a 1 · b 2 · c 3');
+    // 26/12/2026 : « session_id ... true » ne dit rien a la direction.
+    test('le detail ne montre que le motif ecrit, jamais un code', () {
+      expect(
+        resumeDetails(<String, dynamic>{
+          'session_id': 'x',
+          'actif': true,
+          'motif': 'La famille a demenage',
+        }),
+        'La famille a demenage',
+      );
+      expect(
+        resumeDetails(<String, dynamic>{'motif': 'exception_super_admin'}),
+        isEmpty,
+      );
       expect(resumeDetails(const <String, dynamic>{}), isEmpty);
+      expect(libelleCible('sessions'), t.admin.journal.cibles.sallePassages);
+      expect(libelleCible('table_du_futur'), isEmpty);
     });
 
     test(
