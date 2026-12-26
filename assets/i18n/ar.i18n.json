@@ -442,7 +442,8 @@
     "formats": {
       "dateHeure": "⁨{date}⁩ في ⁨{heure}⁩",
       "minutes": "⁨{minutes}⁩ د",
-      "pageSur": "الصفحة ⁨{page}⁩ من ⁨{total}⁩"
+      "pageSur": "الصفحة ⁨{page}⁩ من ⁨{total}⁩",
+      "jourHeure": "⁨{jour}⁩، ⁨{heure}⁩"
     },
     "roles": {
       "eleve": "طالب",
@@ -19121,7 +19122,6 @@
           "auto": "تلقائي",
           "manuel": "يدوي"
         },
-        "messageAuto": "رسالة تلقائية",
         "champs": {
           "destinataire": "إلى",
           "categorie": "الفئة",

@@ -87,6 +87,36 @@ class PageCurseur<T> {
 
   /// Vrai s'il reste une page apres celle-ci.
   bool get aSuite => suivant != null;
+
+  /// La meme page, chaque ligne passee par [change].
+  PageCurseur<T> changee(T Function(T ligne) change) => PageCurseur<T>(
+    lignes: List<T>.unmodifiable(lignes.map(change)),
+    total: total,
+    suivant: suivant,
+    taille: taille,
+  );
+}
+
+/// Ce qu'une liste montre de la page lue : elle, et ce que des gestes confirmes
+/// y ont deja change.
+///
+/// La verite d'un geste s'ecrit sur la ligne tout de suite (contrat du
+/// 13/12/2026) : la relecture peut tarder, ou rater. Des que le serveur rend une
+/// autre page, elle seule parle.
+class PageApresGestes<P extends PageCurseur<Object?>> {
+  P? _lue;
+  P? _vue;
+
+  /// Ce qu'il faut montrer de [lue].
+  P vue(P lue) {
+    if (!identical(lue, _lue)) _vue = _lue = lue;
+    return _vue!;
+  }
+
+  /// Un geste est confirme : [apres] rend la page telle qu'il la laisse.
+  void confirmer(P Function(P avant) apres) {
+    if (_vue case final P avant) _vue = apres(avant);
+  }
 }
 
 /// Une page d'une liste ou des lignes attendent un geste de la direction.
@@ -104,4 +134,13 @@ class PageAvecAttente<T> extends PageCurseur<T> {
   /// Le nombre de lignes qui attendent, sur toute la liste : le serveur les
   /// compte, celles des autres pages comprises.
   final int attendent;
+
+  /// La meme page, chaque ligne passee par [change] ; [decidees] n'attendent
+  /// plus.
+  @override
+  PageAvecAttente<T> changee(T Function(T ligne) change, {int decidees = 0}) =>
+      PageAvecAttente<T>(
+        super.changee(change),
+        attendent: attendent - decidees,
+      );
 }

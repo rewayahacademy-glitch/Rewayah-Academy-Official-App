@@ -106,6 +106,7 @@ import '../../../core/widgets/ligne_presence.dart';
 import '../../../core/widgets/ligne_transaction.dart';
 import '../../../core/widgets/lire_jusqu_en_bas.dart';
 import '../../../core/widgets/liste_par_pages.dart';
+import '../../../core/widgets/liste_sous_detail.dart';
 import '../../../core/widgets/local_feedback.dart';
 import '../../../core/widgets/lumiere_autour.dart';
 import '../../../core/widgets/marque_page.dart';
@@ -3910,6 +3911,27 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       EtatGalerie(
         'aucune ligne',
         (BuildContext _) => _listeParPages(_aucuneLigne),
+      ),
+    ],
+  ),
+  // Une liste et ce qu'elle ouvre : la liste reste dessous, a sa place.
+  EntreeGalerie(
+    nom: 'ListeSousDetail',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'la liste seule',
+        (BuildContext _) =>
+            ListeSousDetail(liste: _listeParPages(_troisLignes), detail: null),
+      ),
+      EtatGalerie(
+        'une ligne ouverte par-dessus',
+        (BuildContext _) => ListeSousDetail(
+          liste: _listeParPages(_troisLignes),
+          detail: const _SousMaterial(
+            child: LigneCleValeur(cle: 'Classe', valeur: 'An-Nour'),
+          ),
+        ),
       ),
     ],
   ),

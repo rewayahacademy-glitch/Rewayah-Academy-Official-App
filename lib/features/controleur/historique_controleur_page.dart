@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/gestion_eleves/page_curseur.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -31,13 +33,13 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/liste_par_pages.dart';
+import '../../core/widgets/liste_sous_detail.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
-import '../accueil_famille/bloc_seance.dart' show dateDeLAppareil;
 import '../suivi_foyer/composants_historique.dart'
     show CarteLignes, ColonneHistorique, LigneHistorique;
 import '../suivi_foyer/filtres_historique.dart'
@@ -46,7 +48,6 @@ import 'complement_rapport_page.dart';
 import 'compte_rendu_controle.dart';
 import 'compte_rendu_controle_page.dart' show LignesFaitsVisite;
 import 'historique_controleur.dart';
-import 'liste_sous_detail.dart';
 import 'observation_controle.dart';
 import 'observation_controle_page.dart';
 
@@ -103,6 +104,7 @@ class _HistoriqueControleurPageState
   bool _enComplement = false;
   FiltresHistorique<StatutRapport> _filtres =
       const FiltresHistorique<StatutRapport>();
+  final PageApresGestes<PageRapports> _gestes = PageApresGestes<PageRapports>();
 
   void _ouvrir(RapportControle r) {
     if (r.statut == StatutRapport.aTerminer) {
@@ -135,11 +137,12 @@ class _HistoriqueControleurPageState
   }
 
   // La nouvelle vue remplace l'ancienne a l'ecran ; le rapport d'origine n'est
-  // pas modifie (C10). La liste relit son nouveau statut.
+  // pas modifie (C10). La liste dit deja son nouveau statut, puis se relit.
   void _complementAjoute(RapportControle maj) {
     setState(() {
       _ouvert = maj;
       _enComplement = false;
+      _gestes.confirmer((PageRapports p) => p.avecRapport(maj));
     });
     ref.invalidate(rapportsControleurProvider);
   }
@@ -201,6 +204,7 @@ class _HistoriqueControleurPageState
           lecture: (String? curseur) =>
               rapportsControleurProvider((filtre: filtre, curseur: curseur)),
           filtre: filtre,
+          gestes: _gestes,
           squelette: const Skeleton.liste(),
           titreEchec: h.echec,
           tete: (PageRapports? derniere) =>
@@ -296,7 +300,7 @@ class _HistoriqueControleurPageState
 
   Widget _ligne(RapportControle r) {
     final h = t.controleur.historique;
-    final String date = dateDeLAppareil(chezMoi(r.debut));
+    final String date = dateAnneeAuBesoin(chezMoi(r.debut));
     // La duree ne s'affiche jamais seule ici, elle suit l'heure (« 18:00 · 12
     // min observees ») et la date de la phrase lue : insecable, sans ancre de
     // sens au milieu du libelle.
@@ -354,7 +358,7 @@ class _DetailRapport extends StatelessWidget {
     return PageShell(
       titre: h.titreDetail(
         classe: r.classe,
-        date: dateDeLAppareil(chezMoi(r.debut)),
+        date: dateAnneeAuBesoin(chezMoi(r.debut)),
       ),
       onRetour: onRetour,
       child: ColonneHistorique(
@@ -379,7 +383,7 @@ class _DetailRapport extends StatelessWidget {
                   cle: h.cleDate,
                   // Ordre et virgule traduisibles (revue CT-R m9).
                   valeur: h.dateHeure(
-                    date: dateDeLAppareil(chezMoi(r.debut)),
+                    date: dateAnneeAuBesoin(chezMoi(r.debut)),
                     heure: heureChezMoi(r.debut),
                   ),
                   chiffres: true,
@@ -453,7 +457,7 @@ class _DetailRapport extends StatelessWidget {
                     LigneCleValeur(
                       // Revue CT-R m4 : qui l'a ecrit, a cote de la date.
                       cle: h.dateHeureAuteur(
-                        date: dateDeLAppareil(chezMoi(c.date)),
+                        date: dateAnneeAuBesoin(chezMoi(c.date)),
                         heure: heureChezMoi(c.date),
                         auteur: c.auteur ?? t.controleur.echanges.auteurVous,
                       ),

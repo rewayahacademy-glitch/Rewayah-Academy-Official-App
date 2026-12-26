@@ -4451,6 +4451,7 @@ class _Traductions$commun$formats$ar extends Traductions$commun$formats$fr {
 	@override String dateHeure({required Object date, required Object heure}) => '⁨${date}⁩ في ⁨${heure}⁩';
 	@override String minutes({required Object minutes}) => '⁨${minutes}⁩ د';
 	@override String pageSur({required Object page, required Object total}) => 'الصفحة ⁨${page}⁩ من ⁨${total}⁩';
+	@override String jourHeure({required Object jour, required Object heure}) => '⁨${jour}⁩، ⁨${heure}⁩';
 }
 
 // Path: commun.roles
@@ -32278,7 +32279,6 @@ class _Traductions$courriels$admin$file$ar extends Traductions$courriels$admin$f
 	@override late final _Traductions$courriels$admin$file$filtre$ar filtre = _Traductions$courriels$admin$file$filtre$ar._(_root);
 	@override late final _Traductions$courriels$admin$file$statut$ar statut = _Traductions$courriels$admin$file$statut$ar._(_root);
 	@override late final _Traductions$courriels$admin$file$origine$ar origine = _Traductions$courriels$admin$file$origine$ar._(_root);
-	@override String get messageAuto => 'رسالة تلقائية';
 	@override late final _Traductions$courriels$admin$file$champs$ar champs = _Traductions$courriels$admin$file$champs$ar._(_root);
 	@override String get actualiser => 'تحديث';
 	@override String get reessayer => 'إعادتها إلى الطابور';

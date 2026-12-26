@@ -3840,6 +3840,7 @@ class _Traductions$commun$formats$en extends Traductions$commun$formats$fr {
 	@override String dateHeure({required Object date, required Object heure}) => '${date} at ${heure}';
 	@override String minutes({required Object minutes}) => '${minutes} min';
 	@override String pageSur({required Object page, required Object total}) => 'Page ${page} of ${total}';
+	@override String jourHeure({required Object jour, required Object heure}) => '${jour}, ${heure}';
 }
 
 // Path: commun.roles
@@ -30892,7 +30893,7 @@ class _Traductions$avis$admin$champs$en extends Traductions$avis$admin$champs$fr
 	@override String get lien => 'Link';
 	@override String get pays => 'Country';
 	@override String get depuis => 'With us since';
-	@override String get qualite => 'You are';
+	@override String get qualite => 'Written by';
 	@override String get depose => 'Submitted on';
 	@override String get accord => 'Publication agreement';
 	@override String get motif => 'Reason';
@@ -31080,7 +31081,6 @@ class _Traductions$courriels$admin$file$en extends Traductions$courriels$admin$f
 	@override late final _Traductions$courriels$admin$file$filtre$en filtre = _Traductions$courriels$admin$file$filtre$en._(_root);
 	@override late final _Traductions$courriels$admin$file$statut$en statut = _Traductions$courriels$admin$file$statut$en._(_root);
 	@override late final _Traductions$courriels$admin$file$origine$en origine = _Traductions$courriels$admin$file$origine$en._(_root);
-	@override String get messageAuto => 'Automatic message';
 	@override late final _Traductions$courriels$admin$file$champs$en champs = _Traductions$courriels$admin$file$champs$en._(_root);
 	@override String get actualiser => 'Reload';
 	@override String get reessayer => 'Queue again';

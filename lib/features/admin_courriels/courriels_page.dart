@@ -8,8 +8,9 @@
 ///     le dit. Une cle d'idempotence est tiree pour un contenu donne : un
 ///     double appui, ou un nouvel essai apres une reponse perdue, ne met
 ///     jamais deux e-mails en file ; elle change des que le contenu change.
-///   * **Envois** : la file, vingt e-mails a la fois, filtree par statut, avec
-///     la relance d'un e-mail non envoye ou annule.
+///   * **Envois** : la file, vingt e-mails a la fois, filtree par statut. Une
+///     ligne par e-mail (25/12/2026) ; la toucher l'ouvre, avec la relance d'un
+///     e-mail non envoye ou annule.
 ///   * **Adresses d'envoi** : les categories et l'alias dont chacune part, en
 ///     lecture seule.
 ///
@@ -27,12 +28,13 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/calendrier/libelles_calendrier.dart' show jourEnMots;
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_courriels.dart';
 import '../../core/capacites/port_langues_communication.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
-import '../../core/i18n/dates_appareil.dart';
+import '../../core/i18n/dates_appareil.dart' show jourCourt;
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -40,21 +42,25 @@ import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/bouton_outil.dart';
+import '../../core/widgets/champ_date.dart' show horlogeFormulairesProvider;
 import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/liste_par_pages.dart';
+import '../../core/widgets/liste_sous_detail.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/rangee_filtres.dart';
@@ -187,15 +193,14 @@ class CourrielsAdminPage extends ConsumerStatefulWidget {
   static Key filtreKey(StatutCourriel? s) =>
       ValueKey<String>('courriels-filtre-${s?.name ?? 'tous'}');
 
-  /// La carte de l'e-mail [id].
-  static Key carteKey(String id) => ValueKey<String>('courriel-$id');
+  /// La ligne de l'e-mail [id].
+  static Key ligneKey(String id) => ValueKey<String>('courriel-$id');
 
-  /// La ligne « Langue » de l'e-mail [id].
-  static Key langueKey(String id) => ValueKey<String>('courriel-langue-$id');
+  /// La langue de l'e-mail ouvert.
+  static const Key langueKey = ValueKey<String>('courriel-langue');
 
-  /// « Remettre en file » l'e-mail [id].
-  static Key reessayerKey(String id) =>
-      ValueKey<String>('courriel-reessayer-$id');
+  /// « Remettre en file » l'e-mail ouvert.
+  static const Key reessayerKey = ValueKey<String>('courriel-reessayer');
 
   /// La carte de la categorie [code].
   static Key categorieCarteKey(String code) =>
@@ -221,7 +226,11 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   bool _envoiEnCours = false;
   RetourEnvoi? _retour;
 
-  String? _relanceEnCours;
+  /// L'e-mail ouvert ; `null` : la page.
+  CourrielSortant? _ouvert;
+  final PageApresGestes<PageCurseur<CourrielSortant>> _gestes =
+      PageApresGestes<PageCurseur<CourrielSortant>>();
+  bool _relanceEnCours = false;
   RetourRelance? _retourRelance;
 
   late String _cle = _nouvelleCle();
@@ -325,6 +334,11 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
 
   // --- Envois -------------------------------------------------------------
 
+  void _ouvrir(CourrielSortant? c) => setState(() {
+    _ouvert = c;
+    _retourRelance = null;
+  });
+
   Future<void> _relancer(CourrielSortant c) async {
     // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
     // quittee (`ref` leverait une StateError).
@@ -332,13 +346,13 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
       context,
       listen: false,
     );
-    if (_relanceEnCours != null) return;
+    if (_relanceEnCours) return;
     if (_horsLigne) {
       setState(() => _retourRelance = RetourRelance.horsLigne);
       return;
     }
     setState(() {
-      _relanceEnCours = c.id;
+      _relanceEnCours = true;
       _retourRelance = null;
     });
     RetourRelance retour;
@@ -357,8 +371,16 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
     conteneur.invalidate(courrielsFileProvider);
     if (!mounted) return;
     setState(() {
-      _relanceEnCours = null;
+      _relanceEnCours = false;
       _retourRelance = retour;
+      if (retour == RetourRelance.relance) {
+        final CourrielSortant enFile = c.remisEnFile();
+        _ouvert = enFile;
+        _gestes.confirmer(
+          (PageCurseur<CourrielSortant> p) =>
+              p.changee((CourrielSortant x) => x.id == c.id ? enFile : x),
+        );
+      }
     });
   }
 
@@ -438,9 +460,23 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   @override
   Widget build(BuildContext context) {
     ref.watch(monHorlogeProvider);
-    final a = t.courriels.admin;
     // Suit le reseau pour que l'etat « sans donnees » se redessine.
     ref.watch(horsLigneProvider);
+    final CourrielSortant? ouvert = _ouvert;
+    return PopScope(
+      canPop: ouvert == null,
+      onPopInvokedWithResult: (bool fait, Object? _) {
+        if (!fait) _ouvrir(null);
+      },
+      child: ListeSousDetail(
+        liste: _page(),
+        detail: ouvert == null ? null : _detail(ouvert),
+      ),
+    );
+  }
+
+  Widget _page() {
+    final a = t.courriels.admin;
     return PageShell(
       entete: const SousNavigationDuDomaine(
         domaine: AdminDomaine.operations,
@@ -653,7 +689,8 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
 
   Widget _sectionFile() {
     final f = t.courriels.admin.file;
-    final RetourRelance? retour = _retourRelance;
+    final bool etroit = AppGabarit.de(context) == Gabarit.mobile;
+    final DateTime maintenant = ref.watch(horlogeFormulairesProvider)();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -689,17 +726,12 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
           ),
         ),
         Ecart.vLg,
-        if (retour != null)
-          _ligneRetour(
-            CourrielsAdminPage.retourRelanceKey,
-            _messageRelance(retour),
-            bon: retour == RetourRelance.relance,
-          ),
         ListeParPages<PageCurseur<CourrielSortant>>(
           key: const ValueKey<String>('courriels-file'),
           lecture: (String? curseur) =>
               courrielsFileProvider((statut: _filtre, curseur: curseur)),
           filtre: _filtre,
+          gestes: _gestes,
           squelette: const Skeleton.liste(lignes: 3),
           piedToujours: true,
           titreEchec: f.sansDonnees,
@@ -716,38 +748,162 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
             erreur: f.erreur,
             sansDonnees: f.sansDonnees,
           ),
-          construire: (PageCurseur<CourrielSortant> page) {
-            final Map<String, String> libelles = <String, String>{
-              for (final CategorieCourriel c
-                  in ref.watch(courrielsCategoriesProvider).value ??
-                      const <CategorieCourriel>[])
-                c.code: c.libelle,
-            };
-            // Le nom de la langue vient du serveur ; a defaut (liste absente
-            // ou en cours de lecture), le code lui-meme.
-            final Map<String, String> langues = <String, String>{
-              for (final LangueCommunication x
-                  in ref.watch(languesCommunicationProvider).value?.langues ??
-                      const <LangueCommunication>[])
-                x.code: x.libelle,
-            };
-            return PileCartes(
-              key: const ValueKey<String>('courriels-file-contenu'),
-              children: <Widget>[
-                for (final CourrielSortant x in page.lignes)
-                  _CarteCourriel(
-                    courriel: x,
-                    libelleCategorie: libelles[x.categorie] ?? x.categorie,
-                    libelleLangue: langues[x.langue] ?? x.langue,
-                    enCours: _relanceEnCours == x.id,
-                    occupe: _relanceEnCours != null,
-                    onReessayer: () => unawaited(_relancer(x)),
-                  ),
-              ],
-            );
-          },
+          construire: (PageCurseur<CourrielSortant> page) => GroupeReglages(
+            lignes: <LigneRubrique>[
+              for (final CourrielSortant x in page.lignes)
+                LigneRubrique(
+                  cle: CourrielsAdminPage.ligneKey(x.id),
+                  libelle: _objet(x),
+                  legende: <String>[
+                    isolerSens(x.destinataire),
+                    _quandCourt(x.envoyeLe ?? x.creeLe, maintenant),
+                  ].join(etroit ? '\n' : ' · '),
+                  // Envoye est l'ordinaire : la date suffit. La pastille montre
+                  // ce qui ne l'est pas encore, ou pas.
+                  marque: x.statut == StatutCourriel.envoye
+                      ? null
+                      : _pastille(x.statut),
+                  onPress: () => _ouvrir(x),
+                ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+
+  /// Ce que dit l'e-mail : son sujet ; pour un message automatique, qui n'en
+  /// montre pas, sa categorie.
+  String _objet(CourrielSortant x) => isolerSens(switch (x.sujet?.trim()) {
+    final String sujet when sujet.isNotEmpty => sujet,
+    _ => _categorieDe(x),
+  });
+
+  /// Le nom de la categorie, ou son code tant que le serveur ne l'a pas dit.
+  String _categorieDe(CourrielSortant x) =>
+      ref
+          .watch(courrielsCategoriesProvider)
+          .value
+          ?.where((CategorieCourriel c) => c.code == x.categorie)
+          .firstOrNull
+          ?.libelle ??
+      x.categorie;
+
+  static Widget _pastille(StatutCourriel statut) {
+    final s = t.courriels.admin.file.statut;
+    final (String libelle, TonEtat ton) = switch (statut) {
+      StatutCourriel.enAttente => (s.enAttente, TonEtat.neutre),
+      StatutCourriel.envoi => (s.envoi, TonEtat.accent),
+      StatutCourriel.envoye => (s.envoye, TonEtat.succes),
+      StatutCourriel.echec => (s.echec, TonEtat.avertissement),
+      StatutCourriel.annule => (s.annule, TonEtat.neutre),
+    };
+    return StatusPill(libelle: libelle, ton: ton);
+  }
+
+  /// L'e-mail ouvert : tout ce qu'on en sait, et la relance s'il n'est pas
+  /// parti.
+  Widget _detail(CourrielSortant x) {
+    final f = t.courriels.admin.file;
+    final RetourRelance? retour = _retourRelance;
+    final DateTime? envoye = x.envoyeLe;
+    final String erreur = x.derniereErreur?.trim() ?? '';
+    final String langue =
+        ref
+            .watch(languesCommunicationProvider)
+            .value
+            ?.langues
+            .where((LangueCommunication l) => l.code == x.langue)
+            .firstOrNull
+            ?.libelle ??
+        x.langue;
+    return PageShell(
+      titre: _objet(x),
+      onRetour: () => _ouvrir(null),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (retour != null)
+                _ligneRetour(
+                  CourrielsAdminPage.retourRelanceKey,
+                  _messageRelance(retour),
+                  bon: retour == RetourRelance.relance,
+                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _pastille(x.statut),
+              ),
+              Ecart.vLg,
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: AppSpacing.sm,
+                  children: <Widget>[
+                    LigneCleValeur(
+                      cle: f.champs.destinataire,
+                      valeur: isolerSens(x.destinataire),
+                    ),
+                    LigneCleValeur(
+                      cle: f.champs.categorie,
+                      valeur: isolerSens(_categorieDe(x)),
+                    ),
+                    LigneCleValeur(
+                      key: CourrielsAdminPage.langueKey,
+                      cle: f.champs.langue,
+                      valeur: isolerSens(langue),
+                    ),
+                    LigneCleValeur(
+                      cle: f.champs.origine,
+                      valeur: switch (x.origine) {
+                        OrigineCourriel.auto => f.origine.auto,
+                        OrigineCourriel.manuel => f.origine.manuel,
+                      },
+                    ),
+                    LigneCleValeur(
+                      cle: f.champs.creeLe,
+                      valeur: _quand(x.creeLe),
+                    ),
+                    if (envoye != null)
+                      LigneCleValeur(
+                        cle: f.champs.envoyeLe,
+                        valeur: _quand(envoye),
+                      ),
+                    if (x.tentatives > 0)
+                      LigneCleValeur(
+                        cle: f.champs.tentatives,
+                        valeur: '${x.tentatives}',
+                        chiffres: true,
+                      ),
+                    if (erreur.isNotEmpty)
+                      LigneCleValeur(
+                        cle: f.champs.motifEchec,
+                        valeur: isolerSens(erreur),
+                      ),
+                  ],
+                ),
+              ),
+              if (x.statut.peutReessayer) ...<Widget>[
+                Ecart.vLg,
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: ActionPrincipale(
+                    key: CourrielsAdminPage.reessayerKey,
+                    libelle: f.reessayer,
+                    pleineLargeur: false,
+                    enCours: _relanceEnCours,
+                    onPress: () => unawaited(_relancer(x)),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -795,142 +951,19 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
   }
 }
 
-String _dateHeure(DateTime d) =>
-    '${dateDeLAppareil(chezMoi(d))} · ${heureChezMoi(d)}';
-
-class _CarteCourriel extends StatelessWidget {
-  const _CarteCourriel({
-    required this.courriel,
-    required this.libelleCategorie,
-    required this.libelleLangue,
-    required this.enCours,
-    required this.occupe,
-    required this.onReessayer,
-  });
-
-  final CourrielSortant courriel;
-  final String libelleCategorie;
-  final String libelleLangue;
-  final bool enCours;
-  final bool occupe;
-  final VoidCallback onReessayer;
-
-  @override
-  Widget build(BuildContext context) {
-    final f = t.courriels.admin.file;
-    final CourrielSortant x = courriel;
-    final TextTheme textes = Theme.of(context).textTheme;
-    final String? sujet = x.sujet;
-    final String? erreur = x.derniereErreur;
-    final DateTime? envoye = x.envoyeLe;
-    return AppCard(
-      key: CourrielsAdminPage.carteKey(x.id),
-      entete: OverflowBar(
-        alignment: MainAxisAlignment.spaceBetween,
-        overflowAlignment: OverflowBarAlignment.start,
-        spacing: AppSpacing.sm,
-        overflowSpacing: AppSpacing.sm,
-        children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(
-              sujet != null && sujet.trim().isNotEmpty
-                  ? isolerSens(sujet.trim())
-                  : f.messageAuto,
-              style: textes.titleMedium,
-            ),
-          ),
-          switch (x.statut) {
-            StatutCourriel.enAttente => StatusPill(
-              libelle: f.statut.enAttente,
-              ton: TonEtat.neutre,
-            ),
-            StatutCourriel.envoi => StatusPill(
-              libelle: f.statut.envoi,
-              ton: TonEtat.accent,
-            ),
-            StatutCourriel.envoye => StatusPill(
-              libelle: f.statut.envoye,
-              ton: TonEtat.succes,
-            ),
-            StatutCourriel.echec => StatusPill(
-              libelle: f.statut.echec,
-              ton: TonEtat.avertissement,
-            ),
-            StatutCourriel.annule => StatusPill(
-              libelle: f.statut.annule,
-              ton: TonEtat.neutre,
-            ),
-          },
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          LigneCleValeur(
-            cle: f.champs.destinataire,
-            valeur: isolerSens(x.destinataire),
-          ),
-          Ecart.vSm,
-          LigneCleValeur(
-            cle: f.champs.categorie,
-            valeur: isolerSens(libelleCategorie),
-          ),
-          Ecart.vSm,
-          LigneCleValeur(
-            key: CourrielsAdminPage.langueKey(x.id),
-            cle: f.champs.langue,
-            valeur: isolerSens(libelleLangue),
-          ),
-          Ecart.vSm,
-          LigneCleValeur(
-            cle: f.champs.origine,
-            valeur: switch (x.origine) {
-              OrigineCourriel.auto => f.origine.auto,
-              OrigineCourriel.manuel => f.origine.manuel,
-            },
-          ),
-          Ecart.vSm,
-          LigneCleValeur(cle: f.champs.creeLe, valeur: _dateHeure(x.creeLe)),
-          if (envoye != null) ...<Widget>[
-            Ecart.vSm,
-            LigneCleValeur(cle: f.champs.envoyeLe, valeur: _dateHeure(envoye)),
-          ],
-          if (x.tentatives > 0) ...<Widget>[
-            Ecart.vSm,
-            LigneCleValeur(
-              cle: f.champs.tentatives,
-              valeur: '${x.tentatives}',
-              chiffres: true,
-            ),
-          ],
-          if (erreur != null && erreur.trim().isNotEmpty) ...<Widget>[
-            Ecart.vSm,
-            LigneCleValeur(
-              cle: f.champs.motifEchec,
-              valeur: isolerSens(erreur.trim()),
-            ),
-          ],
-          if (x.statut.peutReessayer && (enCours || !occupe)) ...<Widget>[
-            Ecart.vLg,
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ActionPrincipale(
-                key: CourrielsAdminPage.reessayerKey(x.id),
-                libelle: f.reessayer,
-                niveau: NiveauAction.secondaire,
-                pleineLargeur: false,
-                enCours: enCours,
-                onPress: enCours ? null : onReessayer,
-              ),
-            ),
-          ],
-        ],
-      ),
+/// « Hier, 18:13 », « 23 déc., 18:13 » : dans la liste. L'annee seulement si ce
+/// n'est pas celle-ci ; la date entiere est dans l'e-mail ouvert.
+String _quandCourt(DateTime d, DateTime maintenant) =>
+    t.commun.formats.jourHeure(
+      jour: jourCourt(chezMoi(d), chezMoi(maintenant)),
+      heure: heureChezMoi(d),
     );
-  }
-}
+
+/// « 23 octobre 2026 à 09:31 » : dans l'e-mail ouvert.
+String _quand(DateTime d) => t.commun.formats.dateHeure(
+  date: jourEnMots(chezMoi(d)),
+  heure: heureChezMoi(d),
+);
 
 class _CarteCategorie extends StatelessWidget {
   const _CarteCategorie({required this.categorie});

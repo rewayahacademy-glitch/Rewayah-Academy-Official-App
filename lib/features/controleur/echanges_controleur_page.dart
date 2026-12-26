@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/gestion_eleves/page_curseur.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -28,20 +29,19 @@ import '../../core/widgets/fil_discussion.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/liste_par_pages.dart';
+import '../../core/widgets/liste_sous_detail.dart';
 import '../../core/widgets/marque_staff.dart';
 import '../../core/widgets/page_conversation_plein_ecran.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
-import '../accueil_famille/bloc_seance.dart' show dateDeLAppareil;
 import '../com_messages/fil_libre.dart';
 import 'echanges_controleur.dart';
-import 'liste_sous_detail.dart';
 
 /// Le titre humain d'un fil : la Classe et la date de la mission.
 String titreFilEchange(ResumeFilEchange fil) => t.controleur.echanges.titreFil(
   classe: fil.classe,
-  date: dateDeLAppareil(chezMoi(fil.debutMission)),
+  date: dateAnneeAuBesoin(chezMoi(fil.debutMission)),
 );
 
 /// La page Echanges du controleur : la liste des fils, ou le fil ouvert.
@@ -123,7 +123,7 @@ class _EchangesControleurPageState
                   icone: AppIcons.discussion,
                   libelle: titreFilEchange(f),
                   legende: e.derniereActivite(
-                    date: dateDeLAppareil(chezMoi(f.derniereActivite)),
+                    date: dateAnneeAuBesoin(chezMoi(f.derniereActivite)),
                   ),
                   marque: _pastille(f.etat),
                   onPress: () => _ouvrir(f.missionId),
@@ -165,7 +165,7 @@ class _EchangesControleurPageState
                 texte: m.texte,
                 // Meme cle que l'Historique (revue CT-R m9).
                 horodatage: t.controleur.historique.dateHeure(
-                  date: dateDeLAppareil(chezMoi(m.date)),
+                  date: dateAnneeAuBesoin(chezMoi(m.date)),
                   heure: heureChezMoi(m.date),
                 ),
                 deSoi: m.auteur == AuteurEchange.controleur,
@@ -267,7 +267,7 @@ class _ContexteEpingle extends StatelessWidget {
           LigneCleValeur(cle: e.cleClasse, valeur: fil.classe),
           LigneCleValeur(
             cle: e.cleDate,
-            valeur: dateDeLAppareil(chezMoi(fil.debutMission)),
+            valeur: dateAnneeAuBesoin(chezMoi(fil.debutMission)),
           ),
           LigneCleValeur(
             cle: e.cleHeure,

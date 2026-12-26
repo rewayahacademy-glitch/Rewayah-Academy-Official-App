@@ -7440,6 +7440,9 @@ class Traductions$commun$formats$fr {
 
 	/// fr: 'Page {page} sur {total}'
 	String pageSur({required Object page, required Object total}) => 'Page ${page} sur ${total}';
+
+	/// fr: '{jour}, {heure}'
+	String jourHeure({required Object jour, required Object heure}) => '${jour}, ${heure}';
 }
 
 // Path: commun.roles
@@ -62624,8 +62627,8 @@ class Traductions$avis$admin$champs$fr {
 	/// fr: 'Avec nous depuis'
 	String get depuis => 'Avec nous depuis';
 
-	/// fr: 'Vous êtes'
-	String get qualite => 'Vous êtes';
+	/// fr: 'Auteur'
+	String get qualite => 'Auteur';
 
 	/// fr: 'Déposé le'
 	String get depose => 'Déposé le';
@@ -62997,10 +63000,6 @@ class Traductions$courriels$admin$file$fr {
 	late final Traductions$courriels$admin$file$filtre$fr filtre = Traductions$courriels$admin$file$filtre$fr.internal(_root);
 	late final Traductions$courriels$admin$file$statut$fr statut = Traductions$courriels$admin$file$statut$fr.internal(_root);
 	late final Traductions$courriels$admin$file$origine$fr origine = Traductions$courriels$admin$file$origine$fr.internal(_root);
-
-	/// fr: 'Message automatique'
-	String get messageAuto => 'Message automatique';
-
 	late final Traductions$courriels$admin$file$champs$fr champs = Traductions$courriels$admin$file$champs$fr.internal(_root);
 
 	/// fr: 'Actualiser'

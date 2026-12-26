@@ -11,7 +11,8 @@
     "formats": {
       "dateHeure": "{date} à {heure}",
       "minutes": "{minutes} min",
-      "pageSur": "Page {page} sur {total}"
+      "pageSur": "Page {page} sur {total}",
+      "jourHeure": "{jour}, {heure}"
     },
     "roles": {
       "eleve": "Élève",
@@ -18242,7 +18243,7 @@
         "lien": "Lien",
         "pays": "Pays",
         "depuis": "Avec nous depuis",
-        "qualite": "Vous êtes",
+        "qualite": "Auteur",
         "depose": "Déposé le",
         "accord": "Accord de publication",
         "motif": "Motif",
@@ -18404,7 +18405,6 @@
           "auto": "Automatique",
           "manuel": "Manuel"
         },
-        "messageAuto": "Message automatique",
         "champs": {
           "destinataire": "À",
           "categorie": "Catégorie",

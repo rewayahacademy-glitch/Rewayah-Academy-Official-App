@@ -69,6 +69,7 @@ Future<void> _monter(
   bool piedToujours = false,
   double avant = 120,
   Widget? Function(Object erreur, VoidCallback? reessayer)? etatEchec,
+  PageApresGestes<PageCurseur<String>>? gestes,
 }) async {
   tester.view.physicalSize = const Size(390, 700);
   tester.view.devicePixelRatio = 1;
@@ -93,6 +94,7 @@ Future<void> _monter(
                         ListeParPages<PageCurseur<String>>(
                           lecture: (String? c) => _page((filtre, c)),
                           filtre: filtre,
+                          gestes: gestes,
                           piedToujours: piedToujours,
                           titreEchec: 'La liste n a pas pu etre lue',
                           etatEchec: etatEchec,
@@ -358,6 +360,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ligne 41'), findsOneWidget);
     expect(trancheMontree(tester), '41-60 sur 65');
+  });
+
+  testWidgets('un geste confirme se lit sur sa ligne tout de suite, et meme '
+      'quand la relecture rate ; la page suivante du serveur a raison', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    final PageApresGestes<PageCurseur<String>> gestes =
+        PageApresGestes<PageCurseur<String>>();
+    await _monter(tester, gestes: gestes);
+    gestes.confirmer(
+      (PageCurseur<String> p) =>
+          p.changee((String l) => l == 'Ligne 2' ? 'Ligne 2, faite' : l),
+    );
+    // La relecture tarde : la ligne dit deja le geste.
+    _serveur.delai = const Duration(seconds: 1);
+    _relire(tester);
+    await tester.pump();
+    expect(find.text('Ligne 2, faite'), findsOneWidget);
+    expect(find.text('Ligne 2'), findsNothing);
+    // Elle rate : la ligne le dit encore.
+    _serveur.panne = StateError('panne');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 2, faite'), findsOneWidget);
+    expect(trancheMontree(tester), '1-20 sur 45');
+    // Le serveur repond enfin : ce qu'il dit l'emporte.
+    _serveur
+      ..panne = null
+      ..delai = null
+      ..listes['a']![1] = 'Ligne 2, autrement';
+    _relire(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 2, autrement'), findsOneWidget);
+    expect(find.text('Ligne 2, faite'), findsNothing);
+    // Un geste n'atteint que la page montree.
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 21'), findsOneWidget);
+    expect(find.text('Ligne 2, faite'), findsNothing);
   });
 
   testWidgets('une page videe ramene a la precedente', (

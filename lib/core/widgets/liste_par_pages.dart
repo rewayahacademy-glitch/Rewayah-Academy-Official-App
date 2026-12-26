@@ -31,7 +31,9 @@ import 'skeleton.dart';
 /// precedente ;
 /// - une page deja lue reste quand sa relecture echoue (la veille relit seule),
 /// en ligne comme hors ligne, sauf quand le serveur la refuse ; une page jamais
-/// lue le dit.
+/// lue le dit ;
+/// - un geste confirme se lit sur sa ligne sans attendre cette relecture
+/// ([gestes]).
 ///
 /// Aucun defilement propre : la liste est la page (DECISION-DEFILEMENT).
 class ListeParPages<P extends PageCurseur<Object?>>
@@ -45,6 +47,7 @@ class ListeParPages<P extends PageCurseur<Object?>>
     super.key,
     this.filtre,
     this.tete,
+    this.gestes,
     this.etatEchec,
     this.squelette = const Skeleton.liste(lignes: 5),
     this.piedToujours = false,
@@ -73,6 +76,10 @@ class ListeParPages<P extends PageCurseur<Object?>>
   /// Ce qui precede les lignes et reste pendant qu'une page arrive (des filtres
   /// et leurs comptes). Recoit la derniere page lue, `null` avant la premiere.
   final Widget Function(P? derniere)? tete;
+
+  /// Ce que des gestes confirmes ont deja change sur la page montree. L'ecran le
+  /// tient, y note le geste, puis se redessine.
+  final PageApresGestes<P>? gestes;
 
   /// La forme des lignes pendant la lecture.
   final Widget squelette;
@@ -148,13 +155,17 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
     _ => false,
   };
 
+  P _vue(P lue) => widget.gestes?.vue(lue) ?? lue;
+
   @override
   Widget build(BuildContext context) {
     final String? curseur = _curseurs.last;
     final FutureProvider<P> source = widget.lecture(curseur);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final AsyncValue<P> lecture = _sansPerdre(ref.watch(source));
-    final P? page = lecture.hasError ? null : lecture.value;
+    final P? page = lecture.hasError || !lecture.hasValue
+        ? null
+        : _vue(lecture.requireValue);
     if (page != null) {
       _derniere = page;
       _mesure = (total: page.total, taille: page.taille);
@@ -191,10 +202,10 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
                         onAction: reessayer,
                       )
                     : null),
-            construire: (P page) => page.lignes.isNotEmpty
-                ? widget.construire(page)
+            construire: (P lue) => lue.lignes.isNotEmpty
+                ? widget.construire(_vue(lue))
                 // La page precedente arrive.
-                : _videe(page)
+                : _videe(lue)
                 ? widget.squelette
                 : widget.vide,
           ),

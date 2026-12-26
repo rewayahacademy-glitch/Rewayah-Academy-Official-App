@@ -54,6 +54,7 @@ class _Historique implements PortHistorique {
     for (int n = 1; n <= 45; n++) _rapport(n),
   ];
   final List<(FiltreRapports, String?)> lus = <(FiltreRapports, String?)>[];
+  Error? panne;
 
   @override
   Future<PageRapports> rapports(
@@ -61,6 +62,7 @@ class _Historique implements PortHistorique {
     String? curseur,
   }) async {
     lus.add((filtre, curseur));
+    if (panne case final Error e) throw e;
     return PageRapports.enMemoire(tous, filtre, curseur: curseur);
   }
 
@@ -329,35 +331,47 @@ void main() {
       expect(port.lus, hasLength(lectures));
     });
 
-    testWidgets('un complement ajoute depuis la page 2 : la ligne a son nouvel '
-        'etat au retour', (WidgetTester tester) async {
-      await _historique(tester);
-      await _toucher(tester, pageSuivante);
-      await _toucher(tester, _ligne(38));
-      await _toucher(
-        tester,
-        find.byKey(HistoriqueControleurPage.complementKey),
+    for (final bool relue in <bool>[true, false]) {
+      testWidgets(
+        'un complement ajoute depuis la page 2, la relecture '
+        '${relue ? 'reussit' : 'rate'} : la ligne a son nouvel etat au retour',
+        (WidgetTester tester) async {
+          final _Historique port = await _historique(tester);
+          await _toucher(tester, pageSuivante);
+          await _toucher(tester, _ligne(38));
+          await _toucher(
+            tester,
+            find.byKey(HistoriqueControleurPage.complementKey),
+          );
+          await _toucher(tester, find.text(t.commun.continuer).last);
+          await tester.enterText(
+            find.byKey(ComplementRapportPage.texteKey),
+            'Un ajout.',
+          );
+          await tester.pump();
+          await _toucher(tester, find.text(t.commun.continuer).last);
+          if (!relue) port.panne = StateError('panne');
+          await _toucher(
+            tester,
+            find.text(t.controleur.complement.envoyer).last,
+          );
+          await _toucher(
+            tester,
+            find.text(t.controleur.complement.revenir).last,
+          );
+          expect(find.text('Un ajout.'), findsOneWidget);
+          await _toucher(tester, find.byType(DisqueRetour));
+          expect(trancheMontree(tester), '21-40 sur 45');
+          expect(
+            find.descendant(
+              of: _ligne(38),
+              matching: find.text(h.complementAjoute),
+            ),
+            findsOneWidget,
+          );
+        },
       );
-      await _toucher(tester, find.text(t.commun.continuer).last);
-      await tester.enterText(
-        find.byKey(ComplementRapportPage.texteKey),
-        'Un ajout.',
-      );
-      await tester.pump();
-      await _toucher(tester, find.text(t.commun.continuer).last);
-      await _toucher(tester, find.text(t.controleur.complement.envoyer).last);
-      await _toucher(tester, find.text(t.controleur.complement.revenir).last);
-      expect(find.text('Un ajout.'), findsOneWidget);
-      await _toucher(tester, find.byType(DisqueRetour));
-      expect(trancheMontree(tester), '21-40 sur 45');
-      expect(
-        find.descendant(
-          of: _ligne(38),
-          matching: find.text(h.complementAjoute),
-        ),
-        findsOneWidget,
-      );
-    });
+    }
   });
 
   group('les Echanges', () {

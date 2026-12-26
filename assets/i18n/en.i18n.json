@@ -11,7 +11,8 @@
     "formats": {
       "dateHeure": "{date} at {heure}",
       "minutes": "{minutes} min",
-      "pageSur": "Page {page} of {total}"
+      "pageSur": "Page {page} of {total}",
+      "jourHeure": "{jour}, {heure}"
     },
     "roles": {
       "eleve": "Student",
@@ -18254,7 +18255,7 @@
         "lien": "Link",
         "pays": "Country",
         "depuis": "With us since",
-        "qualite": "You are",
+        "qualite": "Written by",
         "depose": "Submitted on",
         "accord": "Publication agreement",
         "motif": "Reason",
@@ -18416,7 +18417,6 @@
           "auto": "Automatic",
           "manuel": "Manual"
         },
-        "messageAuto": "Automatic message",
         "champs": {
           "destinataire": "To",
           "categorie": "Category",

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -119,6 +120,11 @@ class _EchecPuisSucces implements PortEchanges {
   }
 }
 
+/// Le titre d'un fil : la classe et le jour de la demonstration, en septembre
+/// 2026 ; il dit son annee des qu'elle est passee.
+String _titre(String classe, int jour) =>
+    'Classe $classe · ${dateAnneeAuBesoin(DateTime(2026, 9, jour))}';
+
 void main() {
   testWidgets('Echanges -> un fil -> ecrire -> envoyer -> message affiche', (
     WidgetTester tester,
@@ -141,14 +147,14 @@ void main() {
     expect(find.text('Cet écran est en préparation.'), findsNothing);
 
     // Deux fils, titres « Classe · date », etat ecrit en mots.
-    expect(find.text('Classe Al-Ikhlas · Samedi 26 septembre'), findsOneWidget);
-    expect(find.text('Classe Al-Badr · Jeudi 24 septembre'), findsOneWidget);
+    expect(find.text(_titre('Al-Ikhlas', 26)), findsOneWidget);
+    expect(find.text(_titre('Al-Badr', 24)), findsOneWidget);
     expect(find.text(e.reponseRecue), findsOneWidget);
     expect(find.text(e.enAttente), findsOneWidget);
     // Aucun nom d'enseignant dans les titres (question 7).
     expect(find.textContaining('Ibrahim'), findsNothing);
 
-    await tester.tap(find.text('Classe Al-Badr · Jeudi 24 septembre'));
+    await tester.tap(find.text(_titre('Al-Badr', 24)));
     await _attendre(tester);
     // Contexte epingle, messages connus.
     expect(find.text(e.contexte), findsOneWidget);
@@ -198,7 +204,7 @@ void main() {
     expect(routeur.state.uri.queryParameters['fil'], mission);
     expect(find.byType(EchangesControleurPage), findsOneWidget);
     // Le fil de la mission An-Nour, contexte joint, sans recopie.
-    expect(find.text('Classe An-Nour · Lundi 28 septembre'), findsOneWidget);
+    expect(find.text(_titre('An-Nour', 28)), findsOneWidget);
     expect(find.text(t.controleur.echanges.contexte), findsOneWidget);
     expect(find.text('18:00'), findsOneWidget);
 

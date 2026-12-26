@@ -229,6 +229,25 @@ class PageRapports extends PageCurseur<RapportControle> {
 
   /// Le nombre de rapports de chaque statut.
   final Map<StatutRapport, int> comptes;
+
+  /// La meme page, [maj] a la place du rapport d'avant, les nombres compris.
+  PageRapports avecRapport(RapportControle maj) {
+    final StatutRapport? avant = lignes
+        .where((RapportControle r) => r.id == maj.id)
+        .firstOrNull
+        ?.statut;
+    return PageRapports(
+      changee((RapportControle r) => r.id == maj.id ? maj : r),
+      classes: classes,
+      comptes: <StatutRapport, int>{
+        for (final MapEntry<StatutRapport, int>(:StatutRapport key, :int value)
+            in comptes.entries)
+          key: avant == null
+              ? value
+              : value - (key == avant ? 1 : 0) + (key == maj.statut ? 1 : 0),
+      },
+    );
+  }
 }
 
 /// Le port de l'Historique.
