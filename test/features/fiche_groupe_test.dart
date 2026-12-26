@@ -7,11 +7,13 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
+import 'package:rewayah_academy/core/domain/enums.dart' show StatutSeance;
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -137,6 +139,79 @@ class _PositionFixe extends PositionRepriseAbsente {
 }
 
 void main() {
+  for (final StatutSeance statut in const <StatutSeance>[
+    StatutSeance.eleveAbsent,
+    StatutSeance.incidentTechnique,
+  ]) {
+    testWidgets('derniere seance ${statut.name} : la ligne mene a son point, '
+        'comme sur l accueil', (WidgetTester tester) async {
+      _fenetreHaute(tester);
+      final FauxServiceEnseignant enseignant = _avec()
+        ..seancesRendues = <SeanceEnseignant>[
+          seanceDeTest(
+            debut: DateTime.now().subtract(const Duration(days: 1)),
+            statut: statut,
+            groupeId: _groupeId,
+          ),
+        ];
+      await tester.pumpWidget(
+        hote(
+          const FicheGroupePage(groupeId: _groupeId),
+          surcharges: <Override>[
+            ..._surcharges(enseignant),
+            // Le serveur ne rend jamais l'etat du point de cette seance.
+            etatsPointsProvider.overrideWith(
+              (Ref _) async => EtatsPoints(
+                debut: DateTime.now().subtract(const Duration(days: 30)),
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(t.enseignant.ficheGroupe.pointAttendu), findsOneWidget);
+    });
+  }
+
+  testWidgets('un point manque a une seance d avant la derniere : c est lui '
+      'que la page dit, comme la carte de « Classes »', (
+    WidgetTester tester,
+  ) async {
+    _fenetreHaute(tester);
+    final DateTime hier = DateTime.now().subtract(const Duration(days: 1));
+    SeanceEnseignant tenue(String id, DateTime debut) => seanceDeTest(
+      id: id,
+      debut: debut,
+      statut: StatutSeance.terminee,
+      groupeId: _groupeId,
+    );
+    await tester.pumpWidget(
+      hote(
+        const FicheGroupePage(groupeId: _groupeId),
+        surcharges: <Override>[
+          ..._surcharges(
+            _avec()
+              ..seancesRendues = <SeanceEnseignant>[
+                tenue('ecrite', hier),
+                tenue('manque', hier.subtract(const Duration(days: 1))),
+              ],
+          ),
+          etatsPointsProvider.overrideWith(
+            (Ref _) async => EtatsPoints(
+              debut: hier.subtract(const Duration(days: 30)),
+              seances: const <String, EtatPoint>{
+                'ecrite': EtatPoint.envoye,
+                'manque': EtatPoint.aEcrire,
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(t.enseignant.ficheGroupe.pointAttendu), findsOneWidget);
+  });
+
   // Lot salle 3 : `mes_groupes_famille_v` ne rend rien a l'enseignant (le faux
   // du port rend `null`, comme la base) ; la carte lit l'horloge de la Classe
   // et propose « Rejoindre la salle » pendant une seance en cours.

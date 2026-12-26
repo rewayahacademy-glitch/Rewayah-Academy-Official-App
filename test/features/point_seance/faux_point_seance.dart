@@ -204,6 +204,9 @@ class FauxPointSeance implements PortPointSeance {
   /// Le refus leve quand la presence se corrige.
   RefusPoint? refusPresence;
 
+  /// La presence est corrigee, mais la reponse se perd.
+  bool presencePerdue = false;
+
   /// Les presences corrigees : l'eleve et son motif.
   final List<(String, String)> presences = <(String, String)>[];
 
@@ -236,6 +239,7 @@ class FauxPointSeance implements PortPointSeance {
           if (!identical(h, lui)) h,
       ],
     };
+    if (presencePerdue) throw const EchecPointSeance(RefusPoint.reseau);
   }
 
   @override

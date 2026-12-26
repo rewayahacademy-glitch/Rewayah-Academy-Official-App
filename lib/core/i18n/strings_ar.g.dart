@@ -26763,7 +26763,7 @@ class _Traductions$admin$groupes$cahiers$ar extends Traductions$admin$groupes$ca
 	@override String get rubriqueTravail => 'ما يجب تحضيره';
 	@override String get rubriqueObjectif => 'هدف شخصي';
 	@override String get rubriqueSuite => 'ما تقرر للمتابعة';
-	@override String get rubriqueMotif => 'سبب الاستثناء';
+	@override String get rubriqueMotif => 'سبب احتسابه حاضرًا';
 }
 
 // Path: admin.groupes.partage

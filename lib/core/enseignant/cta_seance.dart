@@ -145,7 +145,7 @@ CtaSeance ctaSeance({
       enDirect: true,
     ),
     PhaseSeance.terminee => CtaSeance(
-      etat: switch (_pointSelonStatut(point, statut)) {
+      etat: switch (pointSelonStatut(point, statut)) {
         EtatPoint.aEcrire || EtatPoint.inconnu => EtatCtaSeance.remplirPoint,
         EtatPoint.envoye => EtatCtaSeance.voirPoint,
         EtatPoint.sansPresent || EtatPoint.horsRegle =>
@@ -157,8 +157,9 @@ CtaSeance ctaSeance({
 }
 
 /// Eleve absent ou incident technique : le serveur ne rend jamais l'etat du
-/// point de cette seance ; « couverte ou non » suffit a le dire.
-EtatPoint _pointSelonStatut(EtatPoint point, StatutSeance? statut) =>
+/// point de cette seance ; « couverte ou non » suffit a le dire. Une seule regle
+/// pour l'accueil, « Classes » et la page de la classe.
+EtatPoint pointSelonStatut(EtatPoint point, StatutSeance? statut) =>
     point == EtatPoint.inconnu &&
         (statut == StatutSeance.eleveAbsent ||
             statut == StatutSeance.incidentTechnique)

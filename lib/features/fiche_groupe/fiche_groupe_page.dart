@@ -9,6 +9,7 @@ import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/communications/modeles_communication.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/absence_remplacement.dart';
+import '../../core/enseignant/cta_seance.dart' show pointSelonStatut;
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
@@ -731,6 +732,14 @@ DateTime? _prochaineSeance(List<SeanceEnseignant>? seances, String groupeId) {
   return retenue;
 }
 
+/// Le point de la seance [s] reste a ecrire.
+bool _pointManque(SeanceEnseignant s, EtatsPoints points) =>
+    switch (pointSelonStatut(points.pour(s.id, s.debut), s.statut)) {
+      EtatPoint.aEcrire => true,
+      EtatPoint.envoye || EtatPoint.inconnu => false,
+      EtatPoint.sansPresent || EtatPoint.horsRegle => s.attendSonCahier,
+    };
+
 /// La derniere seance terminee de la Classe [groupeId], dont le point
 /// reste a ecrire ([points]), comme le dit sa carte dans « Classes » ; sinon la
 /// derniere terminee ; `null` sans seance de ce genre.
@@ -739,8 +748,7 @@ SeanceEnseignant? _derniereATransmettre(
   String groupeId,
   EtatsPoints points,
 ) {
-  bool attendu(SeanceEnseignant s) =>
-      points.pour(s.id, s.debut) == EtatPoint.aEcrire;
+  bool attendu(SeanceEnseignant s) => _pointManque(s, points);
   SeanceEnseignant? retenue;
   for (final SeanceEnseignant s in seances ?? const <SeanceEnseignant>[]) {
     if (s.groupeId != groupeId || s.aCreer) continue;
@@ -788,11 +796,13 @@ class _Preparation extends ConsumerWidget {
     // Tant que son etat n'est pas connu, la ligne se tait.
     final EtatPoint point = derniere == null
         ? EtatPoint.horsRegle
-        : points.pour(derniere.id, derniere.debut);
+        : pointSelonStatut(
+            points.pour(derniere.id, derniere.debut),
+            derniere.statut,
+          );
     final String? transmission = derniere == null || point == EtatPoint.inconnu
         ? null
-        : point == EtatPoint.aEcrire ||
-              (point != EtatPoint.envoye && derniere.attendSonCahier)
+        : _pointManque(derniere, points)
         ? t.enseignant.ficheGroupe.pointAttendu
         : pointEnvoyeDe(ref, derniere.id, maintenant: DateTime.now());
 

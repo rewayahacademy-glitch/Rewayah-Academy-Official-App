@@ -71,6 +71,7 @@ class AncienCahierLu extends StatelessWidget {
       children: <Widget>[
         if (arret != null) ...<Widget>[
           SectionHeader(titre: t.pointSeance.arretTitre),
+          Ecart.vSm,
           Text(arret, key: const ValueKey<String>('ancien-cahier-arret')),
           Ecart.vXl,
         ],
