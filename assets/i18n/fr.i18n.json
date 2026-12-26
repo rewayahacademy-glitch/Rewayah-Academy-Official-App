@@ -1169,7 +1169,7 @@
       "retourAccueil": "Retour à l'accueil",
       "enseignant": {
         "cahierApresLeCours": "Après le cours",
-        "phraseAvantLaFin": "Le point de fin de séance s'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.",
+        "phraseAvantLaFin": "Le point de fin de séance s'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.",
         "terminee": "Terminée",
         "phrase": "Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.",
         "phraseSansEleve": "Vous n'avez rien à écrire pour cette séance.",
@@ -7946,7 +7946,7 @@
         "remplacementPret": "Remplaçant prêt",
         "remplacementPrevenu": "Alerte de remplacement envoyée",
         "seanceReporteeNouvelleDate": "Nouvelle date de séance fixée",
-        "seanceReporteeRelance": "Nouvelle date à choisir : rappel envoyé",
+        "seanceReporteeRelance": "Nouvelle date à choisir : rappel envoyé",
         "seanceSansEleve": "Séance sans élève",
         "seanceClotureeAuto": "Séance close d'office",
         "seanceReporteeAuto": "Séance reportée d'office",
@@ -18698,11 +18698,11 @@
     },
     "salle": {
       "reporteeTitre": "Séance reportée",
-      "reportee": "Cette séance n'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l'application."
+      "reportee": "Cette séance n'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l'application."
     },
     "planning": {
       "section": "Séances reportées",
-      "intro": "Ces séances n'ont pas eu lieu : l'enseignant n'est pas venu, ou il est sorti et personne n'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l'enseignant du cours.",
+      "intro": "Ces séances n'ont pas eu lieu : l'enseignant n'est pas venu, ou il est sorti et personne n'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l'enseignant du cours.",
       "ligne": "Séance reportée\u00a0: {classe}",
       "ligneQuand": "Prévue le {quand}",
       "fixer": "Fixer la nouvelle date",

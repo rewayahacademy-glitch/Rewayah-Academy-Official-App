@@ -749,8 +749,8 @@ void main() {
           AppRole.teacher,
           AppRole.admin,
         ]) ...<(AppRole, LivreClasse, String)>[
-          (r, LivreClasse.ablutions, 'Les mains'),
-          (r, LivreClasse.priere, 'Debout'),
+          (r, LivreClasse.ablutions, 'Partie 1\u00a0: Du début au visage'),
+          (r, LivreClasse.priere, 'Partie 1\u00a0: Debout'),
         ],
       ]) {
     testWidgets('${role.name} : du livre « ${livre.name} » a sa lecon jouee, '

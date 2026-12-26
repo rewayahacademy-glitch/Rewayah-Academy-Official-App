@@ -31313,7 +31313,7 @@ class Traductions$snt$salle$fr {
 	String get reporteeTitre => 'Séance reportée';
 
 	/// fr: 'Cette séance n'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l'application.'
-	String get reportee => 'Cette séance n\'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l\'application.';
+	String get reportee => 'Cette séance n\'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l\'application.';
 }
 
 // Path: snt.planning
@@ -31328,7 +31328,7 @@ class Traductions$snt$planning$fr {
 	String get section => 'Séances reportées';
 
 	/// fr: 'Ces séances n'ont pas eu lieu : l'enseignant n'est pas venu, ou il est sorti et personne n'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l'enseignant du cours.'
-	String get intro => 'Ces séances n\'ont pas eu lieu : l\'enseignant n\'est pas venu, ou il est sorti et personne n\'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l\'enseignant du cours.';
+	String get intro => 'Ces séances n\'ont pas eu lieu : l\'enseignant n\'est pas venu, ou il est sorti et personne n\'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l\'enseignant du cours.';
 
 	/// fr: 'Séance reportée : {classe}'
 	String ligne({required Object classe}) => 'Séance reportée : ${classe}';
@@ -41390,7 +41390,7 @@ class Traductions$salle$fin$enseignant$fr {
 	String get cahierApresLeCours => 'Après le cours';
 
 	/// fr: 'Le point de fin de séance s'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.'
-	String get phraseAvantLaFin => 'Le point de fin de séance s\'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.';
+	String get phraseAvantLaFin => 'Le point de fin de séance s\'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.';
 
 	/// fr: 'Terminée'
 	String get terminee => 'Terminée';
@@ -48894,7 +48894,7 @@ class Traductions$admin$journal$evenements$fr {
 	String get seanceReporteeNouvelleDate => 'Nouvelle date de séance fixée';
 
 	/// fr: 'Nouvelle date à choisir : rappel envoyé'
-	String get seanceReporteeRelance => 'Nouvelle date à choisir : rappel envoyé';
+	String get seanceReporteeRelance => 'Nouvelle date à choisir : rappel envoyé';
 
 	/// fr: 'Séance sans élève'
 	String get seanceSansEleve => 'Séance sans élève';

@@ -200,9 +200,9 @@ void main() {
     expect(ici.place!.page, page);
   });
 
-  test('une place dont la ligne vient d une autre taille : la premiere page '
-      'd une partie n en cache pas la ligne', () {
-    // Al-Fatiha, versets 5 a 7 : la page 2 des enfants, dans la page 1 des
+  test('une place dont la ligne vient d une autre taille : la page des adultes '
+      'n en cache pas la ligne', () {
+    // Al-Fatiha, versets 5 a 7 : la page 3 des enfants, dans la page 2 des
     // adultes, gardee en la regardant ainsi.
     final ReglageLivre enfants = _tailles.first, adultes = _tailles.last;
     final _Reseau reseau = _Reseau()
@@ -213,10 +213,10 @@ void main() {
       reglage: enfants,
       fichier: reseau.lire,
       redemander: reseau.demander,
-    )..aller(2, dans: enfants);
+    )..aller(3, dans: enfants);
     avant.choisir(adultes);
     final PlaceLivre gardee = PlaceLivre.depuis(avant.place!.garde)!;
-    expect(gardee.page, 1);
+    expect(gardee.page, 2);
     expect((gardee.lieu.debut, gardee.lieu.fin), (5, 7));
     final EndroitDuLecteur ici = EndroitDuLecteur(
       livre: LivreClasse.coran,
@@ -225,10 +225,10 @@ void main() {
       redemander: reseau.demander,
       place: gardee,
     )..choisir(adultes);
-    expect(ici.page, 1);
-    ici.choisir(enfants);
     expect(ici.page, 2);
-    expect(ici.place!.page, 2);
+    ici.choisir(enfants);
+    expect(ici.page, 3);
+    expect(ici.place!.page, 3);
   });
 
   test('chaque page de chaque taille se retrouve, apres une autre taille et le '
