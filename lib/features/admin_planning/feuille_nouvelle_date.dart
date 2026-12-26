@@ -193,12 +193,14 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
       ..invalidate(seancesReporteesProvider)
       ..invalidate(mesSeancesReporteesProvider)
       ..invalidate(planningSemaineProvider);
-    if (message == null) widget.apresFixee?.call(debut);
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = message;
+    if (phrase == null) widget.apresFixee?.call(debut);
     if (!mounted) return;
     setState(() {
       _envoi = false;
-      _message = message;
-      if (message == null) _fixee = debut;
+      _message = phrase;
+      if (phrase == null) _fixee = debut;
     });
   }
 

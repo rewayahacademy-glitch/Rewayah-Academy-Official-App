@@ -3805,14 +3805,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       envoye = false;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final bool reussi = envoye;
     setState(() {
       _envoiPartage = false;
-      _echecPartage = !envoye;
-      if (envoye) _cachePartage = false;
+      _echecPartage = !reussi;
+      if (reussi) _cachePartage = false;
     });
     // L'etat « Reessayer » reste sur l'objet ; l'avis en haut dit pourquoi, une
     // fois (regle 4).
-    if (!envoye) {
+    if (!reussi) {
       _gesteNonConfirme(
         'partage-echec',
         t.salle.gestes.partageEchecTitre,
@@ -3841,11 +3843,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       cachee = false;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final bool reussi = cachee;
     setState(() {
       _envoiPartage = false;
-      _cachePartage = cachee;
+      _cachePartage = reussi;
     });
-    if (!cachee) {
+    if (!reussi) {
       _gesteNonConfirme(
         'cacher-echec',
         t.salle.gestes.cacherEchecTitre,
