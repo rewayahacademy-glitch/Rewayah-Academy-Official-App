@@ -80,9 +80,9 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
 
   /// Ouvre le jeu d'une lecon, a la taille du livre ; `null` : ce livre n'en a
   /// pas. « Jouer » ne se montre que sur les pages qui ont un jeu : la partie
-  /// « Les lettres » (`lettres_du_jeu.dart`), et chaque page d'un livre dessine
-  /// qui se joue ([LivreClasse.seJoue]) : la lecon est alors le nom du geste,
-  /// tel que le livre l'ecrit.
+  /// « Les lettres » (`lettres_du_jeu.dart`), et les pages d'un livre dessine
+  /// qui se joue ([LivreClasse.seJoue], sauf [LivreClasse.sansJeu]) : la lecon
+  /// est alors le nom du geste, tel que le livre l'ecrit.
   final void Function(String lecon, AgeLivre age)? onJouer;
 
   /// Ouvre la sourate et le premier verset de la page, a ecouter et a repeter ;
@@ -454,6 +454,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     }
     if (_livre.seJoue) {
       final String geste = lu.chapitres(version)[lieu.chapitre].titre;
+      if (_livre.sansJeu.contains(geste)) return null;
       return _Geste(
         cle: LecteurLivrePage.jouerKey,
         libelle: t.livresClasse.jouer,

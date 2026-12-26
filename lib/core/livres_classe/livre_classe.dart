@@ -89,10 +89,19 @@ enum LivreClasse {
     pageVivante: 'ablutions.html',
   ),
 
-  /// La priere.
-  priere('c1a55e00-0000-4000-8000-000000000004', <PartieLivre>[
-    PartieLivre.priere,
-  ], dessine: true),
+  /// La priere. Sa lecon jouee fait une unite et le salut ; le reste s'apprend
+  /// dans le livre.
+  priere(
+    'c1a55e00-0000-4000-8000-000000000004',
+    <PartieLivre>[PartieLivre.priere],
+    dessine: true,
+    pageVivante: 'priere.html',
+    sansJeu: <String>{
+      'Le tachahhoud',
+      'La dernière assise',
+      'Les cinq prières',
+    },
+  ),
 
   /// Les invocations de tous les jours.
   invocations('c1a55e00-0000-4000-8000-000000000005', <PartieLivre>[
@@ -104,6 +113,7 @@ enum LivreClasse {
     this.parties, {
     this.dessine = false,
     this.pageVivante,
+    this.sansJeu = const <String>{},
   });
 
   /// Son document dans la Bibliotheque (`library_resource.id`), le meme en
@@ -122,6 +132,10 @@ enum LivreClasse {
   /// (`lib/core/pages_vivantes`) : le Coran s'y ecoute, un livre dessine s'y
   /// joue ; `null` : il n'en a pas encore.
   final String? pageVivante;
+
+  /// Les chapitres que sa lecon jouee ne fait pas, tels que le livre les ecrit :
+  /// « Jouer » ne s'y montre pas.
+  final Set<String> sansJeu;
 
   /// Sa page vivante s'ecoute, se repete et se recite de memoire.
   bool get sEcoute => pageVivante != null && !dessine;
