@@ -12,6 +12,8 @@
 //   page d'avant ;
 // - une seule barre de defilement, a 320 comme a 1280.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +65,7 @@ class _Historique implements PortHistorique {
     for (int n = 1; n <= 45; n++) _rapport(n),
   ];
   final List<(FiltreRapports, String?)> lus = <(FiltreRapports, String?)>[];
-  Error? panne;
+  Exception? panne;
 
   @override
   Future<PageRapports> rapports(
@@ -71,7 +73,7 @@ class _Historique implements PortHistorique {
     String? curseur,
   }) async {
     lus.add((filtre, curseur));
-    if (panne case final Error e) throw e;
+    if (panne case final Exception e) throw e;
     return PageRapports.enMemoire(tous, filtre, curseur: curseur);
   }
 
@@ -505,7 +507,7 @@ void main() {
           );
           await tester.pump();
           await _toucher(tester, find.text(t.commun.continuer).last);
-          if (!relue) port.panne = StateError('panne');
+          if (!relue) port.panne = TimeoutException('panne');
           await _toucher(
             tester,
             find.text(t.controleur.complement.envoyer).last,

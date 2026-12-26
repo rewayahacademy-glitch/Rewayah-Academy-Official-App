@@ -19,8 +19,11 @@ import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart';
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
@@ -30,6 +33,7 @@ import 'package:rewayah_academy/features/livres_classe/mode_du_livre.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/faux_ma_lecture.dart';
 import '../../support/livres_du_site.dart';
 
 const List<Size> _ecrans = <Size>[Size(390, 844), Size(1024, 768)];
@@ -65,20 +69,33 @@ LivreLu _lire(String nom) => _lus[nom] ??= LivreLu.depuisJson(
   ) as Map<String, Object?>,
 );
 
-MemoireLivresClasse get _memoire => MemoireLivresClasse(_appareil, 'moi');
-
-/// Ce qui est garde de la place dans [livre].
-Future<PlaceLivre?> _place(LivreClasse livre) => _memoire.place(livre);
-
-/// La personne a choisi [mode], et s'est arretee a [place].
-Future<void> _garder(
-  LivreClasse livre,
-  ReglageLivre mode,
-  PlaceLivre place,
-) async {
-  await _memoire.garderReglage(mode);
-  await _memoire.garderPlace(livre, place);
+/// Ce que le carnet du compte garde de la place dans [livre].
+Future<PlaceLivre?> _place(LivreClasse livre) async {
+  final Map<String, Object?> carnet = jsonDecode(
+    (await _appareil.lire('lecture.carnet.moi'))!,
+  ) as Map<String, Object?>;
+  return PlaceLivre.depuis(
+    LectureDe.enPlaces(
+      (carnet['moi']! as Map<String, Object?>)['places'],
+    )[livre.ressourceId]?.endroit,
+  );
 }
+
+/// Le compte a choisi [mode], et s'est arrete a [place].
+Future<void> _garder(LivreClasse livre, ReglageLivre mode, PlaceLivre place) =>
+    carnetSurAppareil(
+      _appareil,
+      LectureDe(
+        mode: mode.garde,
+        places: placesDe(<PlaceLecture>[
+          PlaceLecture(
+            ressource: livre.ressourceId,
+            le: DateTime.now().toUtc(),
+            endroit: place.garde,
+          ),
+        ]),
+      ),
+    );
 
 /// La page de [reglage] ou se lit ce que montre la page [page] de [depuis].
 int _memeEndroit(
@@ -105,6 +122,7 @@ Future<void> _ouvrir(
   required Size ecran,
   double texte = 1,
   ValueNotifier<bool>? ouvert,
+  FauxMaLecture? compte,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   fixerVueCapture(tester, ecran, 1);
@@ -121,7 +139,10 @@ Future<void> _ouvrir(
       echelleTexte: texte,
       surcharges: <Override>[
         feuilleEnseignantPermiseProvider.overrideWithValue(false),
-        memoireLivresClasseProvider.overrideWithValue(_memoire),
+        memoireLivresClasseProvider.overrideWithValue(
+          MemoireLivresClasse(_appareil, 'moi'),
+        ),
+        ...lecteurConnecte(compte: compte, appareil: _appareil),
         accesLivreClasseProvider.overrideWith(
           (Ref _, LivreClasse _) => _acces(),
         ),
@@ -233,40 +254,227 @@ void main() {
     final int adulte = _memeEndroit(LivreClasse.coran, lue, _enfants, _adultes);
     final int ado = _memeEndroit(LivreClasse.coran, lue, _enfants, _ados);
 
-    testWidgets('$ou : une taille qui n arrive pas ne se garde pas ; '
-        '« Reessayer » rend la meme ligne', (WidgetTester tester) async {
+    testWidgets('$ou : une taille choisie, arrivee ou non, ne change pas la '
+        'place ; « Reessayer » rend la meme ligne', (
+      WidgetTester tester,
+    ) async {
       await _lisait(LivreClasse.coran, lue);
+      final String gardee = (await _place(LivreClasse.coran))!.garde;
       await _ouvrir(tester, LivreClasse.coran, ecran: ecran);
       _coupes.add('coran-adolescents');
       await _ouvrirLeChoix(tester);
       await _choisir(tester, AgeLivre.adultes);
       await _attendre(tester);
       expect(_pages(tester), contains(adulte));
-      final String gardee = (await _place(LivreClasse.coran))!.garde;
-      expect(gardee, startsWith('coran|coran-adultes@'));
 
       await _choisir(tester, AgeLivre.adolescents);
       await _attendre(tester);
       expect(_reessayer, findsOneWidget);
       // Rien de faux ne se dit : pas de « page 1 » qu'on n'a pas ouverte.
       expect(find.textContaining('113'), findsNothing);
-      expect(
-        (await _place(LivreClasse.coran))!.garde,
-        gardee,
-        reason: 'la page d une taille pas arrivee s est gardee',
-      );
+      expect((await _place(LivreClasse.coran))!.garde, gardee);
 
-      // Le reseau revient : la meme ligne, et c'est elle qui se garde.
+      // Le reseau revient : la meme ligne.
       _coupes.clear();
       await tester.tap(_reessayer);
       await _attendre(tester);
       expect(_pages(tester), contains(ado));
-      final PlaceLivre apres = (await _place(LivreClasse.coran))!;
-      expect(apres.page, ado);
-      expect(apres.pages, startsWith('coran-adolescents@'));
       await _choisir(tester, AgeLivre.enfants);
       await _attendre(tester);
       expect(_pages(tester), contains(lue));
+      expect((await _place(LivreClasse.coran))!.garde, gardee);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (ReglageLivre mode, int page) in <(ReglageLivre, int)>[
+      (_adultes, adulte),
+      (_enfants, lue),
+    ]) {
+      for (final ReglageLivre compteDans in <ReglageLivre>[
+        _enfants,
+        _adultes,
+      ]) {
+        testWidgets('$ou : le compte repond tard, place comptee en '
+            '${compteDans.age.name}, livre montre en ${mode.age.name} : on va a '
+            'sa ligne, et rien ne s ecrit', (WidgetTester tester) async {
+          final int numero = compteDans == _enfants ? lue : adulte;
+          final VoletLivre volet = compteDans
+              .plan(LivreClasse.coran)
+              .voletDe(numero);
+          final Completer<void> reponse = Completer<void>();
+          final FauxMaLecture compte = FauxMaLecture(
+            moi: LectureDe(
+              mode: mode.garde,
+              places: placesDe(<PlaceLecture>[
+                PlaceLecture(
+                  ressource: LivreClasse.coran.ressourceId,
+                  le: DateTime.now().toUtc(),
+                  endroit: PlaceLivre(
+                    partie: volet.partie,
+                    pages: PlaceLivre.pagesDe(LivreClasse.coran, volet),
+                    page: numero,
+                    lieu:
+                        _lire(
+                              _enfants
+                                  .plan(LivreClasse.coran)
+                                  .voletDe(lue)
+                                  .fichier,
+                            )
+                            .page(
+                              '',
+                              lue -
+                                  _enfants
+                                      .plan(LivreClasse.coran)
+                                      .voletDe(lue)
+                                      .etat
+                                      .premier +
+                                  1,
+                            )
+                            .lieu,
+                  ).garde,
+                ),
+              ]),
+            ),
+          )..attente = reponse;
+          final ValueNotifier<bool> ouvert = ValueNotifier<bool>(true);
+          addTearDown(ouvert.dispose);
+          await _ouvrir(
+            tester,
+            LivreClasse.coran,
+            ecran: ecran,
+            ouvert: ouvert,
+            compte: compte,
+          );
+          expect(_pages(tester), contains(1));
+          reponse.complete();
+          await _attendre(tester);
+          expect(_pages(tester), contains(page));
+          await _attendre(tester);
+          ouvert.value = false;
+          await _attendre(tester);
+          expect(compte.envois, isEmpty);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    // Le serveur tarde a dire qu'on a le droit d'ouvrir le livre, ou son fichier
+    // tarde a venir ; le compte repond avant que le livre soit pret, ou apres.
+    for (final bool droit in <bool>[true, false]) {
+      for (final bool tot in <bool>[true, false]) {
+        testWidgets(
+          '$ou : ${droit ? 'le droit' : 'le fichier'} tarde, le compte '
+          'repond ${tot ? 'tot' : 'ensuite'} ; la page lue ailleurs se propose '
+          'une fois qu on voit le livre',
+          (WidgetTester tester) async {
+            const LivreClasse livre = LivreClasse.coran;
+            PlaceLecture page(int numero, Duration age) {
+              final VoletLivre volet = _enfants.plan(livre).voletDe(numero);
+              return PlaceLecture(
+                ressource: livre.ressourceId,
+                le: DateTime.now().toUtc().subtract(age),
+                endroit: PlaceLivre(
+                  partie: volet.partie,
+                  pages: PlaceLivre.pagesDe(livre, volet),
+                  page: numero,
+                  lieu: _lire(volet.fichier)
+                      .page('', numero - volet.etat.premier + 1)
+                      .lieu,
+                ).garde,
+              );
+            }
+
+            // La page 60 se lisait ici, sans reseau ; la 20, sur la tablette. Le
+            // livre se montre dans une autre taille : il faut son fichier pour s'y
+            // retrouver.
+            await carnetSurAppareil(
+              _appareil,
+              LectureDe(
+                mode: _adultes.garde,
+                places: placesDe(<PlaceLecture>[
+                  page(lue, const Duration(minutes: 5)).avec(aEnvoyer: true),
+                ]),
+              ),
+            );
+            final Completer<void> reponse = Completer<void>();
+            final FauxMaLecture compte = FauxMaLecture(
+              moi: LectureDe(
+                mode: _adultes.garde,
+                places: placesDe(<PlaceLecture>[
+                  page(20, const Duration(hours: 1)),
+                ]),
+              ),
+            )..attente = tot ? null : reponse;
+            final Completer<bool> arrive = Completer<bool>();
+            droit
+                ? _acces = () => arrive.future
+                : _lents['coran-adultes'] = arrive;
+            await _ouvrir(tester, livre, ecran: ecran, compte: compte);
+            if (!tot) reponse.complete();
+            for (int i = 0; i < 4; i++) {
+              await _attendre(tester);
+            }
+            expect(_pages(tester), isEmpty);
+
+            arrive.complete(true);
+            final Finder revenir = find
+                .text(
+                  t.salle.coranEleve.revenirPage(
+                    page: _memeEndroit(livre, 20, _enfants, _adultes),
+                  ),
+                )
+                .hitTestable();
+            await _attendre(tester);
+            expect(_pages(tester), contains(adulte));
+            expect(revenir, findsOneWidget);
+            await _attendre(tester);
+            await _attendre(tester);
+            expect(revenir, findsNothing, reason: 'elle s efface seule');
+            expect(compte.envois, isEmpty);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+
+    testWidgets('$ou : changer de taille ne retient pas la languette : elle '
+        's efface six secondes apres s etre montree', (
+      WidgetTester tester,
+    ) async {
+      const LivreClasse livre = LivreClasse.coran;
+      final VoletLivre volet = _enfants.plan(livre).voletDe(lue);
+      final Completer<void> reponse = Completer<void>();
+      final FauxMaLecture compte = FauxMaLecture(
+        moi: LectureDe(
+          mode: _enfants.garde,
+          places: placesDe(<PlaceLecture>[
+            PlaceLecture(
+              ressource: livre.ressourceId,
+              le: DateTime.now().toUtc(),
+              endroit: PlaceLivre(
+                partie: volet.partie,
+                pages: PlaceLivre.pagesDe(livre, volet),
+                page: lue,
+                lieu: _lire(volet.fichier)
+                    .page('', lue - volet.etat.premier + 1)
+                    .lieu,
+              ).garde,
+            ),
+          ]),
+        ),
+      )..attente = reponse;
+      await _ouvrir(tester, livre, ecran: ecran, compte: compte);
+      expect(_pages(tester), contains(1));
+      reponse.complete();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 200));
+      final Finder revenir = find.text(t.salle.coranEleve.revenirPage(page: 1));
+      expect(revenir, findsOneWidget);
+      await _ouvrirLeChoix(tester);
+      await _choisir(tester, AgeLivre.adultes);
+      await _attendre(tester);
+      expect(_pages(tester), contains(adulte));
+      expect(revenir, findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -347,7 +555,7 @@ void main() {
       await tester.tap(_reessayer);
       await _attendre(tester);
       expect(_pages(tester), contains(ado));
-      expect((await _place(LivreClasse.coran))!.page, ado);
+      expect((await _place(LivreClasse.coran))!.garde, gardee);
       expect(tester.takeException(), isNull);
     });
 
@@ -384,7 +592,7 @@ void main() {
       await _choisir(tester, AgeLivre.adultes);
       await _attendre(tester);
       expect(_pages(tester), contains(adulte));
-      expect((await _place(LivreClasse.coran))!.page, adulte);
+      expect((await _place(LivreClasse.coran))!.page, lue);
       expect(tester.takeException(), isNull);
     });
 
@@ -432,7 +640,13 @@ void main() {
       await tester.tap(find.bySemanticsLabel(t.livresClasse.fille));
       await _attendre(tester);
       expect(_pages(tester), contains(voulue));
-      expect((await _place(livre))!.page, voulue);
+      expect((await _place(livre))!.page, 2);
+      // La page suivante se garde dans l'edition d'aujourd'hui.
+      await tester.tap(find.bySemanticsLabel(t.eleve.coran.pageSuivante).first);
+      await _attendre(tester);
+      final PlaceLivre apres = (await _place(livre))!;
+      expect(apres.page, greaterThan(voulue));
+      expect(apres.pages, isNot(contains('00000000')));
       expect(tester.takeException(), isNull);
     });
 
@@ -644,8 +858,9 @@ void main() {
 
   // Les memes suites que `endroit_du_lecteur_test.dart`, moins nombreuses, avec
   // de vrais gestes : le doigt, les fleches, le choix de la taille, une feuille
-  // « Aller a » qui reste ouverte pendant que le reseau repond, le livre ferme
-  // et rouvert.
+  // « Aller a » qui reste ouverte pendant que le reseau repond, le livre quitte
+  // aussitot une page tournee, et rouvert. La verite est tenue a cote : elle ne se relit
+  // jamais dans ce que l'application a garde.
   for (final (String forme, Size ecran) in <(String, Size)>[
     ('telephone', const Size(390, 844)),
     ('telephone couche', const Size(844, 390)),
@@ -658,7 +873,7 @@ void main() {
       testWidgets('au hasard, ${livre.name}, $forme : toujours la meme ligne', (
         WidgetTester tester,
       ) async {
-        int montrees = 0, rouverts = 0, choisies = 0, sautees = 0;
+        int montrees = 0, rouverts = 0, choisies = 0, sautees = 0, proches = 0;
         for (int graine = 0; graine < 10; graine++) {
           final math.Random hasard = math.Random(graine);
           _appareil = StockagePreferencesMemoire();
@@ -694,8 +909,23 @@ void main() {
           final ValueNotifier<bool> ouvert = ValueNotifier<bool>(true);
           await _ouvrir(tester, livre, ecran: ecran, ouvert: ouvert);
 
+          // Vrai quand sa ligne est gardee avec elle : une place rouverte.
+          bool ligneGardee = true;
+          // La derniere verite dont la page a ete lue : la fermeture la garde.
+          (int, ReglageLivre) lue = (vraie, dans);
+
           int attendue(ReglageLivre r) =>
               r.age == dans.age ? vraie : _memeEndroit(livre, vraie, dans, r);
+          // Peut-on savoir a coup sur ou l'on est, dans [r] ?
+          bool seSait(ReglageLivre r) {
+            final VoletLivre v = dans.plan(livre).voletDe(vraie);
+            return ligneGardee ||
+                r.age == dans.age ||
+                vraie == v.etat.premier ||
+                (!_coupes.contains(v.fichier) &&
+                    (_lents[v.fichier]?.isCompleted ?? true));
+          }
+
           ReglageLivre montre() => tester
               .widgetList<PageLivreClasse>(find.byType(PageLivreClasse))
               .first
@@ -706,8 +936,19 @@ void main() {
             if (pages.isEmpty) return;
             montrees++;
             final ReglageLivre r = montre();
-            if (pages.contains(attendue(r))) return;
-            // Sa ligne n'a jamais pu se lire : une page proche.
+            if (seSait(r)) {
+              expect(pages, contains(attendue(r)), reason: dit('la page'));
+              if (find
+                  .byKey(PageLivreClasse.contenuKey)
+                  .evaluate()
+                  .isNotEmpty) {
+                lue = (vraie, dans);
+              }
+              return;
+            }
+            // Sa ligne ne peut pas se lire : une page proche, et la verite n'a
+            // pas change.
+            proches++;
             final VoletLivre v = r.plan(livre).voletDe(attendue(r));
             final int ecart = pages
                 .map((int p) => (p - attendue(r)).abs())
@@ -717,8 +958,16 @@ void main() {
               lessThanOrEqualTo(math.max(2, v.etat.pages ~/ 5)),
               reason: dit('page $pages, attendue ${attendue(r)}'),
             );
-            vraie = pages.first;
-            dans = r;
+          }
+
+          Future<void> fermerEtRouvrir() async {
+            (vraie, dans) = lue;
+            ligneGardee = true;
+            ouvert.value = false;
+            await tester.pump();
+            await tester.pump();
+            ouvert.value = true;
+            rouverts++;
           }
 
           verifier();
@@ -767,6 +1016,20 @@ void main() {
                 }
                 vraie = suivante;
                 dans = r;
+                ligneGardee = false;
+                if (ecran.height > 500 && hasard.nextInt(4) == 0) {
+                  // Quitter aussitot : la page qu'on vient de tourner est celle
+                  // ou l'on s'arrete, si elle est la.
+                  await tester.pump();
+                  await tester.pump(AppDelais.pageLue ~/ 4);
+                  final String nom = r.plan(livre).voletDe(vraie).fichier;
+                  if (!_coupes.contains(nom) &&
+                      (_lents[nom]?.isCompleted ?? true)) {
+                    lue = (vraie, dans);
+                  }
+                  suite.add('quitter aussitot, rouvrir');
+                  await fermerEtRouvrir();
+                }
               case 4 || 5:
                 if (find.byKey(BandeDuMode.agesKey).evaluate().isEmpty) {
                   await _ouvrirLeChoix(tester);
@@ -779,24 +1042,7 @@ void main() {
                 choisies++;
               case 6 when hasard.nextBool():
                 suite.add('fermer, rouvrir');
-                await _attendre(tester);
-                verifier();
-                // Une page pas encore lue ne s'est pas gardee : on revient a la
-                // derniere qui l'etait.
-                final PlaceLivre? gardee = await _place(livre);
-                ouvert.value = false;
-                await tester.pump();
-                ouvert.value = true;
-                final ReglageLivre? r = tailles
-                    .where(
-                      (ReglageLivre x) => gardee!.pages.startsWith(
-                        x.fichier(livre, gardee.partie),
-                      ),
-                    )
-                    .firstOrNull;
-                dans = r!;
-                vraie = gardee!.page;
-                rouverts++;
+                await fermerEtRouvrir();
               default:
                 // « Aller a », pendant que le reseau repond.
                 if (pages.isEmpty) continue;
@@ -820,6 +1066,7 @@ void main() {
                     .pop();
                 vraie = choisie;
                 dans = r;
+                ligneGardee = false;
                 sautees++;
             }
             await _attendre(tester);
@@ -843,7 +1090,9 @@ void main() {
         }
         expect(montrees, greaterThan(80));
         expect(choisies, greaterThan(15));
-        expect(sautees + rouverts, greaterThan(8));
+        expect(rouverts, greaterThan(3));
+        expect(sautees, greaterThan(3));
+        expect(proches, lessThan(montrees ~/ 4));
       });
     }
   }

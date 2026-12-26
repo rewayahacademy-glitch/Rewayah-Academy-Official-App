@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/tc_bibliotheque/couvertures_livres.dart';
 import 'package:rewayah_academy/core/widgets/image_livre.dart';
 
 import '../capture/outil_capture.dart';
@@ -18,9 +17,9 @@ import '../capture/outil_capture.dart';
 /// A appeler dans `setUpAll` : les couvertures du depot, au lieu du reseau.
 void vraiesCouverturesPourCapturer() {
   if (dossierCapture == null) return;
-  ImageLivre.imageDesTests = (CouvertureLivre c) =>
-      FileImage(File('web/livres/couvertures/${c.fichier}'));
-  addTearDown(() => ImageLivre.imageDesTests = null);
+  ImageDuSite.imageDesTests = (String chemin) =>
+      FileImage(File('web/livres/$chemin'));
+  addTearDown(() => ImageDuSite.imageDesTests = null);
 }
 
 /// L'ecran entier, dans `CAPTURE_DIR/<nom>.png`.

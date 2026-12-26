@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -950,14 +951,28 @@ void main() {
       },
     );
 
-    testWidgets('Actualiser relit la file', (tester) async {
+    testWidgets('Actualiser relit la file ; sans reponse, elle reste, et '
+        'l heure de sa lecture se dit tout de suite', (tester) async {
       final CourrielsDemonstration p = _port();
       await _monter(tester, p);
       await _section(tester, a.sections.file);
       expect(find.text(a.file.vide), findsOneWidget);
       p.file.add(_courriel());
       await _taper(tester, find.byKey(CourrielsAdminPage.actualiserKey));
-      expect(find.byKey(CourrielsAdminPage.ligneKey('c1')), findsOneWidget);
+      final Finder ligne = find.byKey(CourrielsAdminPage.ligneKey('c1'));
+      expect(ligne, findsOneWidget);
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
+
+      p.erreurListe = TimeoutException('reseau');
+      await tester.tap(find.byKey(CourrielsAdminPage.actualiserKey));
+      for (int i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(ligne, findsOneWidget);
+      expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+      await _taper(tester, find.byKey(CourrielsAdminPage.actualiserKey));
+      await laisser(tester);
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
     });
 
     testWidgets('chargement', (tester) async {

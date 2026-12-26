@@ -74,7 +74,7 @@ class _Reportees implements PortSeancesReportees {
 
   @override
   Future<PageCurseur<SeanceReportee>> lister({String? curseur}) async {
-    if (echec) throw StateError('lecture');
+    if (echec) throw TimeoutException('lecture');
     return pageDe<SeanceReportee>(
       seances ?? <SeanceReportee>[_reportee()],
       curseur: curseur,

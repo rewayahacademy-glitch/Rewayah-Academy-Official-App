@@ -206,7 +206,7 @@ class _EtatAccueilCandidat extends ConsumerState<AccueilCandidat> {
       ),
       Destination(
         libelle: o.academie,
-        icone: AppIcons.apprendre,
+        icone: AppIcons.classes,
         chemin: OngletCandidat.academie.chemin,
       ),
     ];
@@ -260,11 +260,7 @@ class _EtatAccueilCandidat extends ConsumerState<AccueilCandidat> {
         child: borne(
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              selecteur,
-              Ecart.vLg,
-              const AnnoncesCandidat(),
-            ],
+            children: <Widget>[selecteur, Ecart.vLg, const AnnoncesCandidat()],
           ),
         ),
       ),

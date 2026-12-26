@@ -3652,7 +3652,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           // La page retenue au serveur se dit « On reprend page N », pour le
           // titulaire comme pour le remplacant qui entre dans la salle.
           : t.cahierC1.onReprendPage(page: retenue),
-      couverture: CouvertureRessource.coran(t.salle.supports.coran),
+      couverture: const CouvertureRessource.coran(),
       pageArret: arret,
       // Dans l'etagere, toucher la couverture ouvre ET partage, une seule
       // action (pas d'apercu a part).
@@ -3995,13 +3995,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// La page ou rouvrir [support]. Un livre dont la taille ou les pages ont
-  /// change depuis se rouvre au meme endroit, pas au meme numero.
-  int? _pageRetenueDe(SupportDeSalle support) {
+  /// La page ou rouvrir [support], et si la Classe s'y etait bien arretee. Un
+  /// livre dont la taille ou les pages ont change depuis se rouvre au meme
+  /// endroit, pas au meme numero ; tant que cet endroit n'est pas trouve, ou si
+  /// son fichier n'arrive pas, il s'ouvre a son debut, et l'etagere le dit. Un
+  /// livre dessine a les memes pages dans tout reglage.
+  ({int page, bool connue})? _pageRetenueDe(SupportDeSalle support) {
     final PageRetenue? retenue = _retenueDe(support.id);
     if (retenue == null) return null;
     if (support is SupportLivreClasse && !support.memesPages(retenue.version)) {
-      return ref
+      final int? page =
+          support.pageRetenue(retenue.version, retenue.page) ??
+          ref
               .watch(
                 pageRetenueLivreProvider((
                   livre: support.livre,
@@ -4010,10 +4015,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                   reglage: support.reglage,
                 )),
               )
-              .value ??
-          support.borner(retenue.page);
+              .value;
+      return (page: page ?? support.borner(1), connue: page != null);
     }
-    return retenue.page > support.pages ? null : retenue.page;
+    return retenue.page > support.pages
+        ? null
+        : (page: retenue.page, connue: true);
   }
 
   /// La cle du reglage des livres : la Classe, sinon la seance.
@@ -4158,8 +4165,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     required int? partage,
     VoidCallback? onAllerA,
   }) {
-    final int? retenue = _pageRetenueDe(support);
-    final int? arret = partage ?? retenue;
+    final ({int page, bool connue})? retenue = _pageRetenueDe(support);
+    final int? arret = partage ?? retenue?.page;
     // Le serveur ne sait pas encore retenir la page de ce support (migration
     // non installee) : une phrase le dit, jamais une erreur.
     final bool nonRetenue = ref.watch(repriseSupportNonRetenueProvider);
@@ -4174,6 +4181,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       aValider: support.aValider,
       repere: support.repere,
       pageArret: arret,
+      auDebut: partage == null && !(retenue?.connue ?? true),
       // Ouvrir et partager, une seule action.
       onOuvrir: () => _ouvrirEtPartager(
         support.contenu(
