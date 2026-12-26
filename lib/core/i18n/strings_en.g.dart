@@ -5312,7 +5312,7 @@ class _Traductions$contrats$notifications$en extends Traductions$contrats$notifi
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String aSigner({required Object date}) => 'Your contract is ready: read it, then sign it before ${date}.';
+	@override String aSigner({required Object date}) => 'Sign your contract before ${date}.';
 	@override String get aSignerSansDate => 'Your contract is ready: read it, then sign it.';
 }
 
@@ -6358,9 +6358,9 @@ class _Traductions$ficheEleve$informations$en extends Traductions$ficheEleve$inf
 	@override String get trancheInconnue => 'Not known yet';
 	@override String get trancheNonLue => 'Not loaded';
 	@override String get photo => 'Photo';
-	@override String photoLegende({required Object dePrenom}) => 'A photo of ${dePrenom}\'s face. It is not an ID document. Their teacher, the students in their class and the management see it.';
-	@override String get photoLegendeSoi => 'A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.';
-	@override String get photoLegendeSoiTu => 'A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.';
+	@override String photoLegende({required Object dePrenom}) => 'A photo of ${dePrenom}\'s face. It is not an ID document. Their household, their teacher, the students in their class and the management can see it.';
+	@override String get photoLegendeSoi => 'A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.';
+	@override String get photoLegendeSoiTu => 'A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.';
 	@override String get photoAucune => 'No photo yet';
 	@override String get photoPresente => 'Photo saved';
 	@override String get choisir => 'Choose a photo';

@@ -10900,9 +10900,9 @@ class _Traductions$ficheEleve$informations$ar extends Traductions$ficheEleve$inf
 	@override String get trancheInconnue => 'غير معروفة بعد';
 	@override String get trancheNonLue => 'لم تُقرأ';
 	@override String get photo => 'الصورة';
-	@override String photoLegende({required Object dePrenom}) => 'صورة لوجه ⁨${dePrenom}⁩. ليست وثيقة هوية. يراها معلمه وطلاب فصله والإدارة.';
-	@override String get photoLegendeSoi => 'صورة لوجهك. ليست وثيقة هوية. يراها معلمك وطلاب فصلك والإدارة.';
-	@override String get photoLegendeSoiTu => 'صورة لوجهك. ليست وثيقة هوية. يراها معلمك وطلاب فصلك والإدارة.';
+	@override String photoLegende({required Object dePrenom}) => 'صورة لوجه ⁨${dePrenom}⁩. ليست وثيقة هوية. تراها أسرته ومعلمه وطلاب فصله والإدارة.';
+	@override String get photoLegendeSoi => 'صورة لوجهك. ليست وثيقة هوية. تراها أسرتك ومعلمك وطلاب فصلك والإدارة.';
+	@override String get photoLegendeSoiTu => 'صورة لوجهك. ليست وثيقة هوية. تراها أسرتك ومعلمك وطلاب فصلك والإدارة.';
 	@override String get photoAucune => 'لا صورة بعد';
 	@override String get photoPresente => 'الصورة محفوظة';
 	@override String get choisir => 'اختيار صورة';
@@ -11922,7 +11922,7 @@ class _Traductions$contrats$notifications$ar extends Traductions$contrats$notifi
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String aSigner({required Object date}) => 'عقدكم جاهز: اقرؤوه، ثم وقّعوه قبل ⁨${date}⁩.';
+	@override String aSigner({required Object date}) => 'وقّعوا عقدكم قبل ⁨${date}⁩.';
 	@override String get aSignerSansDate => 'عقدكم جاهز: اقرؤوه، ثم وقّعوه.';
 }
 
@@ -16056,8 +16056,8 @@ class _Traductions$suiviAttente$enseignant$ar extends Traductions$suiviAttente$e
 	// Translations
 	@override String get titre => 'معلمك';
 	@override String get titreSimple => 'معلمك';
-	@override String get sayyid => 'سيّد';
-	@override String get sayyida => 'سيّدة';
+	@override String get sayyid => 'السيد';
+	@override String get sayyida => 'السيدة';
 	@override String nomPlein({required Object prenom}) => '⁨${prenom}⁩';
 	@override String nomAvecTitre({required Object titre, required Object prenom}) => '⁧⁨${titre}⁩ ⁨${prenom}⁩⁩';
 	@override String get langue => 'لغة الدرس';
@@ -21892,8 +21892,8 @@ class _Traductions$tc$groupe$enseignant$ar extends Traductions$tc$groupe$enseign
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get sayyid => 'سيد';
-	@override String get sayyida => 'سيدة';
+	@override String get sayyid => 'السيد';
+	@override String get sayyida => 'السيدة';
 	@override String get photoManquante => 'الصورة مطلوبة';
 	@override String get photoManquanteDetail => 'لم تُسجَّل صورة المعلم بعد.';
 }
@@ -22940,7 +22940,7 @@ class _Traductions$tc$observation$visite$ar extends Traductions$tc$observation$v
 	@override String get reduire => 'تصغير';
 	@override String get cameraFermee => 'الكاميرا مغلقة';
 	@override String get pasEncoreLa => 'ليس في القاعة بعد';
-	@override String parle({required Object nom}) => 'الكلمة الآن لـ⁨${nom}⁩';
+	@override String parle({required Object nom}) => 'المتحدث الآن: ⁨${nom}⁩';
 	@override String get quitterQuestion => 'مغادرة الزيارة؟';
 	@override String quitterConsequence({required Object duree}) => 'بقي لك ⁨${duree}⁩. الزيارة التي تُغادَر قبل نهايتها تُحتسب زيارة كاملة: الوقت غير المستخدم لا يُرحَّل.';
 	@override String get quitterConsequenceSansTemps => 'الزيارة التي تُغادَر قبل نهايتها تُحتسب زيارة كاملة: الوقت غير المستخدم لا يُرحَّل.';
@@ -23298,7 +23298,7 @@ class _Traductions$com$messages$apercu$ar extends Traductions$com$messages$aperc
 	@override String get aucuneDecision => 'لا قرار حتى الآن';
 	@override String get voirDossier => 'عرض الملف كاملًا';
 	@override String get nonServi => 'غير متاح بعد';
-	@override String ouvrir({required Object nom}) => 'عرض الملف الشخصي لـ⁨${nom}⁩';
+	@override String ouvrir({required Object nom}) => 'عرض ملف ⁨${nom}⁩ الشخصي';
 }
 
 // Path: com.messages.direct
@@ -23626,7 +23626,7 @@ class _Traductions$com$vocal$demo$ar extends Traductions$com$vocal$demo$fr {
 	@override String get recu => 'رسالة صوتية واردة';
 	@override String get repondre => 'الرد في المحادثة';
 	@override String get envoyes => 'الرسائل الصوتية المرسلة';
-	@override String get auteurEnseignante => 'سيدة مريم، معلمة';
+	@override String get auteurEnseignante => 'السيدة مريم، معلمة';
 	@override String get auteurParent => 'أحمد، ولي أمر آدم';
 	@override String get messageRecu => 'السلام عليكم، هذه ملاحظاتي على تلاوة هذا الأسبوع.';
 	@override String get horodatage => 'اليوم، 10:28';
@@ -35790,8 +35790,8 @@ class _Traductions$tc$classe$entete$titreEnseignant$ar extends Traductions$tc$cl
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get sayyid => 'سيد';
-	@override String get sayyida => 'سيدة';
+	@override String get sayyid => 'السيد';
+	@override String get sayyida => 'السيدة';
 }
 
 // Path: tc.parcours.feedback.cours

@@ -1611,7 +1611,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le avant le {date}.",
+      "aSigner": "Signez votre contrat avant le {date}.",
       "aSignerSansDate": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le."
     },
     "direction": {
@@ -2714,9 +2714,9 @@
       "trancheInconnue": "Pas encore connue",
       "trancheNonLue": "Non lue",
       "photo": "Photo",
-      "photoLegende": "Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son enseignant, les élèves de sa classe et la direction la voient.",
-      "photoLegendeSoi": "Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre enseignant, les élèves de votre classe et la direction la voient.",
-      "photoLegendeSoiTu": "Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton enseignant, les élèves de ta classe et la direction la voient.",
+      "photoLegende": "Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son foyer, son enseignant, les élèves de sa classe et la direction la voient.",
+      "photoLegendeSoi": "Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre foyer, votre enseignant, les élèves de votre classe et la direction la voient.",
+      "photoLegendeSoiTu": "Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.",
       "photoAucune": "Pas encore de photo",
       "photoPresente": "Photo enregistrée",
       "choisir": "Choisir une photo",

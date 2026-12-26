@@ -1611,7 +1611,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Your contract is ready: read it, then sign it before {date}.",
+      "aSigner": "Sign your contract before {date}.",
       "aSignerSansDate": "Your contract is ready: read it, then sign it."
     },
     "direction": {
@@ -2714,9 +2714,9 @@
       "trancheInconnue": "Not known yet",
       "trancheNonLue": "Not loaded",
       "photo": "Photo",
-      "photoLegende": "A photo of {dePrenom}'s face. It is not an ID document. Their teacher, the students in their class and the management see it.",
-      "photoLegendeSoi": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
-      "photoLegendeSoiTu": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
+      "photoLegende": "A photo of {dePrenom}'s face. It is not an ID document. Their household, their teacher, the students in their class and the management can see it.",
+      "photoLegendeSoi": "A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.",
+      "photoLegendeSoiTu": "A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.",
       "photoAucune": "No photo yet",
       "photoPresente": "Photo saved",
       "choisir": "Choose a photo",

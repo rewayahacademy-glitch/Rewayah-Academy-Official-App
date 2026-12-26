@@ -980,8 +980,10 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'cahier_en_retard' => TypeNotification.changementSeance,
   'dossier_attribue' ||
   'studio' ||
-  'contrat_a_signer' ||
   'capacites_changees' => TypeNotification.decisionDossier,
+  // La phrase se suffit : « Decision sur un dossier » devant elle etait faux, et
+  // poussait la date limite hors de la ligne au telephone.
+  'contrat_a_signer' => TypeNotification.autre,
   'contact_masque' => TypeNotification.messageMetier,
   'fuite_signalee' => TypeNotification.evenementOperationnel,
   _ => TypeNotification.autre,

@@ -42,6 +42,9 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   dans le navigateur : l'élève restait bloqué, même avec un nouveau code. L'empreinte de l'appareil illisible se refait, un
   jeton illisible compte comme absent : il redemande un code et entre. Sur téléphone, rien ne change : une lecture qui échoue
   reste une erreur. **Reste** : la preuve en production, sur le navigateur d'un élève.
+- **LA CLOCHE DU CONTRAT À SIGNER** (pilote, 25/12/2026) : À LIVRER, branche `claude/cloche-contrat`, aucune migration. La
+  ligne ne commence plus par « Décision sur un dossier », et la date limite se lit sans ouvrir, à 320 comme à 390, en trois
+  langues (`docs/current/captures/E2E/cloche-contrat/`).
 - **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
   côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
   branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
@@ -62,6 +65,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   `20261226399600_nom_enseignant_initiale.sql` (suivi des demandes) et `20261226399700_nom_enseignant_messages.sql` (messages
   et annonces de classe). La famille, l'élève et le candidat ne reçoivent plus le nom entier ; la direction et les
   enseignants le gardent.
+- **PETITS TEXTES** (pilote, 25/12/2026) : À LIVRER, branche `claude/petits-textes`, aucune migration. En arabe, l'enseignant
+  s'appelle partout « السيد » ou « السيدة » ; la légende d'une photo dit que le foyer la voit aussi.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
