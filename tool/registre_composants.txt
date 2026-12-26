@@ -46,6 +46,7 @@ lib/core/widgets/comptable/resume_tresorerie.dart
 lib/core/widgets/confirm_destructive.dart
 lib/core/widgets/controle_anti_robot.dart
 lib/core/widgets/controle_segmente.dart
+lib/core/widgets/couverture_document.dart
 lib/core/widgets/couverture_support.dart
 lib/core/widgets/data_collection.dart
 lib/core/widgets/ecran_resultat.dart

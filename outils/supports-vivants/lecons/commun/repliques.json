@@ -1,0 +1,278 @@
+{
+ "tons": {
+  "enfant": [
+   "x1",
+   "x2",
+   "x4",
+   "x6"
+  ],
+  "adolescent": [
+   "x1",
+   "x2",
+   "x4",
+   "x6"
+  ],
+  "adulte": [
+   "x3",
+   "x5",
+   "x7"
+  ]
+ },
+ "scenes": {
+  "x1": [
+   {
+    "id": "x01",
+    "qui": "b",
+    "texte": "Ah bon ?",
+    "s": "surpris",
+    "e": "sourire"
+   },
+   {
+    "id": "x02",
+    "qui": "k",
+    "texte": "Eh oui !",
+    "s": "complice",
+    "e": "amuse"
+   },
+   {
+    "id": "x03",
+    "qui": "b",
+    "texte": "Oh là là…",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "x04",
+    "qui": "k",
+    "texte": "Chut, Bilal !",
+    "s": "complice",
+    "e": "gene"
+   },
+   {
+    "id": "x05",
+    "qui": "b",
+    "texte": "Pardon, pardon.",
+    "s": "gene",
+    "e": "amuse",
+    "g": "haussement"
+   }
+  ],
+  "x2": [
+   {
+    "id": "x10",
+    "qui": "b",
+    "texte": "On n'entend plus un bruit…",
+    "s": "interroge",
+    "e": "tendre"
+   },
+   {
+    "id": "x11",
+    "qui": "k",
+    "texte": "Chut ! On réfléchit.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "x12",
+    "qui": "b",
+    "texte": "Prends ton temps. Moi, il me faut toujours trois essais.",
+    "s": "tendre",
+    "e": "amuse"
+   },
+   {
+    "id": "x13",
+    "qui": "k",
+    "texte": "Regarde la main : elle te montre.",
+    "s": "invite",
+    "e": "tendre",
+    "g": "index"
+   }
+  ],
+  "x3": [
+   {
+    "id": "x20",
+    "qui": "b",
+    "texte": "Ah bon ?",
+    "s": "surpris",
+    "e": "sourire"
+   },
+   {
+    "id": "x21",
+    "qui": "k",
+    "texte": "Eh oui.",
+    "s": "complice",
+    "e": "amuse"
+   },
+   {
+    "id": "x22",
+    "qui": "b",
+    "texte": "Dois-je dire quelque chose ?",
+    "s": "interroge",
+    "e": "tendre"
+   },
+   {
+    "id": "x23",
+    "qui": "k",
+    "texte": "Surtout pas. On réfléchit.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "x24",
+    "qui": "k",
+    "texte": "Prenez votre temps. La main vous montre le geste.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "index"
+   }
+  ],
+  "x4": [
+   {
+    "id": "x30",
+    "qui": "k",
+    "texte": "Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "x31",
+    "qui": "b",
+    "texte": "Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.",
+    "s": "surpris plaisante:amuse",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "x32",
+    "qui": "k",
+    "texte": "Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x33",
+    "qui": "b",
+    "texte": "J'ai tout noté pour toi ! Enfin… presque tout.",
+    "s": "enthousiaste presque:gene",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "x34",
+    "qui": "k",
+    "texte": "C'est envoyé ! Ton enseignant le verra.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   }
+  ],
+  "x5": [
+   {
+    "id": "x40",
+    "qui": "k",
+    "texte": "Votre enseignant vous a laissé un travail à préparer. On commence ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "x41",
+    "qui": "k",
+    "texte": "Vous avez manqué ce cours. Nous allons le reprendre ensemble.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x42",
+    "qui": "b",
+    "texte": "Et sans nous presser.",
+    "s": "tendre",
+    "e": "sourire",
+    "vif": 1
+   },
+   {
+    "id": "x43",
+    "qui": "k",
+    "texte": "C'est envoyé. Votre enseignant le verra.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ],
+  "x6": [
+   {
+    "id": "x50",
+    "qui": "k",
+    "texte": "Touche la carte, et écoute. Autant de fois que tu veux.",
+    "s": "invite",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "x51",
+    "qui": "k",
+    "texte": "Maintenant, répète après lui.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x52",
+    "qui": "b",
+    "texte": "Les mots se cachent. Essaie de la dire sans regarder.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "x53",
+    "qui": "k",
+    "texte": "Elle est longue. On l'apprend en deux morceaux.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x54",
+    "qui": "k",
+    "texte": "Voilà. Celle-là, tu la sais.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ],
+  "x7": [
+   {
+    "id": "x60",
+    "qui": "k",
+    "texte": "Touchez la carte, et écoutez. Autant de fois que vous le voulez.",
+    "s": "invite",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "x61",
+    "qui": "k",
+    "texte": "Maintenant, répétez après lui.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x62",
+    "qui": "b",
+    "texte": "Les mots se cachent. Essayez de mémoire.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "x63",
+    "qui": "k",
+    "texte": "Elle est longue. Apprenons-la en deux morceaux.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x64",
+    "qui": "k",
+    "texte": "Voilà. Celle-là, vous la savez.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ]
+ }
+}

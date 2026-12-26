@@ -286,3 +286,5 @@ scenarios_espagnol_candidats.sql
 scenarios_choix_individuel.sql
 # Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.
 scenarios_avis_cours_individuel.sql
+# La place lue et l'affichage suivent la personne ; chez un parent, ceux de l'enfant ; regarder n'écrit rien (24/12).
+scenarios_reprendre.sql

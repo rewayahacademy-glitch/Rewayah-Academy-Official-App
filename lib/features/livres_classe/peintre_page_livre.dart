@@ -79,9 +79,13 @@ class PeintrePageLivre extends CustomPainter {
   }
 
   void _peindre(PeintureOrdre p, void Function(Paint pinceau) dessiner) {
-    if (p.fond >= 0) dessiner(Paint()..color = _couleurs[p.fond]);
+    if (p.fond >= 0) dessiner(_pinceauFond(p));
     if (p.trait >= 0) dessiner(_pinceauTrait(p));
   }
+
+  Paint _pinceauFond(PeintureOrdre p) => Paint()
+    ..color = _couleurs[p.fond]
+    ..shader = livre.degrades[p.fond]?.pinceau;
 
   Paint _pinceauTrait(PeintureOrdre p) => Paint()
     ..style = PaintingStyle.stroke
@@ -95,7 +99,7 @@ class PeintrePageLivre extends CustomPainter {
     final Path trace = livre.trace(o.trace);
     if (p.fond >= 0) {
       trace.fillType = o.pair ? PathFillType.evenOdd : PathFillType.nonZero;
-      canvas.drawPath(trace, Paint()..color = _couleurs[p.fond]);
+      canvas.drawPath(trace, _pinceauFond(p));
     }
     if (p.trait >= 0) {
       canvas.drawPath(

@@ -10,6 +10,7 @@ import 'package:rewayah_academy/core/tc_bibliotheque/couverture_ressource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/theme/app_color_pair.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
+import 'package:rewayah_academy/core/widgets/couverture_document.dart';
 import 'package:rewayah_academy/core/widgets/couverture_support.dart';
 import 'package:rewayah_academy/core/widgets/ornement_marque.dart';
 
@@ -22,9 +23,6 @@ double _contraste(Color a, Color b) {
 }
 
 const CouvertureRessource _lettres = CouvertureRessource(
-  indexTeinte: 0,
-  motif: MotifCouverture.lignes,
-  monogramme: 'L',
   type: TypeRessource.texteStructure,
 );
 
@@ -53,31 +51,12 @@ Future<void> _monter(
 void main() {
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  test('collection de l academie : les seuls violets de la marque, encre '
-      'blanche lisible (4,5:1 au moins)', () {
-    // Le violet profond de la marque est reserve a la couverture du Coran.
-    const List<int> marque = <int>[0xFF6538E4, 0xFF8652E6];
-    expect(
-      AppCouleursCouverture.academie
-          .map((AppColorPair p) => p.background.toARGB32())
-          .toList(),
-      marque,
-    );
-    for (final AppColorPair p in AppCouleursCouverture.academie) {
-      expect(_contraste(p.background, p.onBackground), greaterThan(4.5));
-    }
-  });
-
   test('couverture du Coran : aux couleurs de l academie (violet profond de '
       'la marque, qu aucun autre support ne porte), titre a 4,5:1 au moins, '
       'filet a 3:1 au moins, aucun fond parchemin', () {
     const AppColorPair coran = AppCouleursCouverture.coran;
     expect(coran.background.toARGB32(), 0xFF4E2983);
     expect(coran.onBackground.toARGB32(), 0xFFFFFFFF);
-    expect(
-      AppCouleursCouverture.academie.map((AppColorPair p) => p.background),
-      isNot(contains(coran.background)),
-    );
     expect(_contraste(coran.background, coran.onBackground), greaterThan(4.5));
     expect(
       _contraste(
@@ -100,7 +79,7 @@ void main() {
       tester,
       CouvertureSupport(
         titre: t.salle.supports.coran,
-        couverture: CouvertureRessource.coran(t.salle.supports.coran),
+        couverture: const CouvertureRessource.coran(),
       ),
     );
     expect(find.text('القرآن الكريم'), findsOneWidget);
@@ -110,22 +89,29 @@ void main() {
     semantique.dispose();
   });
 
-  testWidgets('un livre de l academie : titre, repere, ornement de la '
-      'marque, mention', (WidgetTester tester) async {
-    await _monter(
-      tester,
-      CouvertureSupport(
-        titre: t.salle.etagere.demo.lettres,
-        couverture: _lettres,
-        repere: t.salle.etagere.etape(numero: 1),
-        mention: t.salle.etagere.aValider,
-      ),
-    );
-    expect(find.text(t.salle.etagere.demo.lettres), findsOneWidget);
-    expect(find.text(t.salle.etagere.etape(numero: 1)), findsOneWidget);
-    expect(find.byType(OrnementMarque), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'un document : son titre, son repere et sa mention, dans le cadre '
+    'des documents',
+    (WidgetTester tester) async {
+      await _monter(
+        tester,
+        CouvertureSupport(
+          titre: t.salle.etagere.demo.lettres,
+          couverture: _lettres,
+          repere: t.salle.etagere.etape(numero: 1),
+          mention: t.salle.etagere.aValider,
+        ),
+      );
+      expect(
+        find.text(t.salle.etagere.demo.lettres, findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text(t.salle.etagere.etape(numero: 1)), findsOneWidget);
+      expect(find.text(t.salle.etagere.aValider), findsOneWidget);
+      expect(find.byType(CouvertureDocument), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final ThemeMode theme in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
     testWidgets('arabe, texte x2, 96 points de large, ${theme.name} : rien ne '
@@ -138,7 +124,7 @@ void main() {
             Expanded(
               child: CouvertureSupport(
                 titre: t.salle.supports.coran,
-                couverture: CouvertureRessource.coran(t.salle.supports.coran),
+                couverture: const CouvertureRessource.coran(),
               ),
             ),
             Expanded(

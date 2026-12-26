@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope, Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/livres/chargeur_livres.dart'
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/carnet_lecture.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/page_immersive.dart';
@@ -56,13 +57,6 @@ class _FauxCoran implements ServiceCoran {
   /// La page d'une reference « sourate:verset ».
   final Map<String, int> pagesDeReference;
 
-  /// **Ce qui doit rester vide** : l'invariant J2 interdit a la surface
-  /// enseignante d'ecrire une position de lecture, la sienne comprise.
-  final List<PositionLecture> positionsEcrites = <PositionLecture>[];
-
-  @override
-  Future<String?> editionCourante() async => 'edition-de-test';
-
   @override
   Future<List<Sourate>?> sourates() async => catalogue;
 
@@ -86,18 +80,6 @@ class _FauxCoran implements ServiceCoran {
   @override
   Future<int?> pageDe(int sourate, int verset) =>
       Future<int?>.value(pagesDeReference['$sourate:$verset']);
-
-  @override
-  Future<PositionLecture?> position(String profilId) async => null;
-
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async {
-    positionsEcrites.add(position);
-    return true;
-  }
 
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;
@@ -396,11 +378,10 @@ void main() {
     ) async {
       final FauxMoteurSalle moteur = FauxMoteurSalle();
       await moteur.rejoindre(_acces());
-      final _FauxCoran coran = _corpus();
 
       await _monter(
         tester,
-        surcharges: _surcharges(moteur: moteur, coran: coran),
+        surcharges: _surcharges(moteur: moteur, coran: _corpus()),
       );
 
       await tester.tap(find.text(t.salle.ouvrirCoran));
@@ -418,7 +399,14 @@ void main() {
       // La page vient de la conversion du socle, pas d'un calcul local.
       expect(envoye.page, 2);
       expect(moteur.dernierContenuPresente?.reference, '2:1');
-      expect(coran.positionsEcrites, isEmpty);
+      // L'invariant J2 : presenter une page a la classe n'ecrit la place de
+      // personne, celle de l'enseignant comprise.
+      expect(
+        ProviderScope.containerOf(
+          tester.element(find.byType(PanneauEnseignantSalle)),
+        ).read(carnetLectureProvider).moi.places,
+        isEmpty,
+      );
     });
 
     testWidgets('la page presentee est toujours identifiable', (

@@ -4,6 +4,9 @@ import '../../core/coran/service_coran.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
+import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/livres_classe/place_livre.dart';
+import '../../core/tc_bibliotheque/ma_lecture.dart';
 
 /// Les mots des livres de classe, ecrits une fois pour le lecteur et la salle.
 
@@ -94,12 +97,26 @@ String lieuDeLaPage(
   LivreLu livre,
   String version,
   PageLue page,
+) => lieuxDeLaPage(ref, partie, livre, version, page).first;
+
+/// Le meme endroit, du plus complet au plus court : la partie, la lecon et ses
+/// lignes ; la lecon et ses lignes ; la lecon seule. Ce qui ne tient pas dans
+/// l'en-tete se lit en haut de la page.
+List<String> lieuxDeLaPage(
+  WidgetRef ref,
+  PartieLivre partie,
+  LivreLu livre,
+  String version,
+  PageLue page,
 ) {
-  final String lieu = _lieu(ref, livre, version, page);
+  final (String lieu, String court) = _lieu(ref, livre, version, page);
   final String? volet = nomDuVolet(partie);
-  return volet == null || lieu.isEmpty
-      ? lieu
-      : t.livresClasse.dansLaPartie(partie: volet, lieu: lieu);
+  return <String>[
+    if (volet != null && lieu.isNotEmpty)
+      t.livresClasse.dansLaPartie(partie: volet, lieu: lieu),
+    lieu,
+    if (court != lieu) court,
+  ];
 }
 
 /// Ce qu'une lecon contient, dans la table du livre. Une sourate apprise en deux
@@ -117,26 +134,111 @@ String _versets(String sourate, int debut, int fin) => debut == fin
     ? t.livresClasse.verset(sourate: sourate, numero: debut)
     : t.livresClasse.versets(sourate: sourate, debut: debut, fin: fin);
 
-String _lieu(WidgetRef ref, LivreLu livre, String version, PageLue page) {
+/// L'endroit, entier puis court : « Lecon 10, lignes 10 a 13 », « Lecon 10 ».
+(String, String) _lieu(
+  WidgetRef ref,
+  LivreLu livre,
+  String version,
+  PageLue page,
+) {
   final LieuLivre l = page.lieu;
   final List<ChapitreLivre> table = livre.chapitres(version);
   if (livre.coran) {
-    return _versets(nomDeLaSourate(ref, l.chapitre), l.debut, l.fin);
+    final String sourate = nomDeLaSourate(ref, l.chapitre);
+    return (_versets(sourate, l.debut, l.fin), sourate);
   }
-  if (table.isEmpty) return '';
+  if (table.isEmpty) return ('', '');
   final ChapitreLivre? ici = l.debut > 0
       ? table.elementAtOrNull(l.chapitre - 1)
       : table.elementAtOrNull(l.chapitre);
   final String? code = ici?.code;
-  if (code == null) return ici?.titre ?? '';
+  // Une annonce, un petit texte : « Chapitre 7 : L'ecriture… » ; son titre est
+  // ecrit en grand sur la page.
+  if (code == null) {
+    final String titre = ici?.titre ?? '';
+    return (titre, titre.split(' : ').first);
+  }
   // Une lecon qui apprend une sourate se dit comme dans le Coran : la sourate,
   // avec le nom que la page ecrit, et ses versets.
   if (ici?.versets case (:final int premier, dernier: _)) {
-    return _versets(ici!.titre, premier + l.debut - 1, premier + l.fin - 1);
+    return (
+      _versets(ici!.titre, premier + l.debut - 1, premier + l.fin - 1),
+      ici.titre,
+    );
   }
   final String nom = nomDeLaSeance(code);
-  if (code == codeAlphabet || code == codeSourates) return nom;
-  return l.debut == l.fin
-      ? t.livresClasse.ligne(partie: nom, numero: l.debut)
-      : t.livresClasse.lignes(partie: nom, debut: l.debut, fin: l.fin);
+  if (code == codeAlphabet || code == codeSourates) return (nom, nom);
+  return (
+    l.debut == l.fin
+        ? t.livresClasse.ligne(partie: nom, numero: l.debut)
+        : t.livresClasse.lignes(partie: nom, debut: l.debut, fin: l.fin),
+    nom,
+  );
+}
+
+/// La page d'une place gardee (« Page 12 sur 139 ») ; `null` quand le livre a
+/// change de pages depuis, ou quand on ne la sait pas : un numero faux ne se
+/// montre pas.
+String? pageEnMots(WidgetRef ref, PlaceLecture? place) =>
+    switch (place == null ? null : numeroDeLaPlace(ref, place)) {
+      null => null,
+      (:final int page, :final int total) => t.commun.formats.pageSur(
+        page: page,
+        total: total,
+      ),
+    };
+
+/// La page d'une place gardee, et le nombre de pages de son document.
+({int page, int total})? numeroDeLaPlace(WidgetRef ref, PlaceLecture place) {
+  final LivreClasse? livre = LivreClasse.deRessource(place.ressource);
+  if (livre != null) return PlaceLivre.depuis(place.endroit)?.numero(livre);
+  if ((place.sourate, place.verset) case (
+    final int sourate,
+    final int verset,
+  )) {
+    final int? page =
+        place.page ??
+        ref
+            .watch(pageDuVersetProvider((sourate: sourate, verset: verset)))
+            .value;
+    return page == null ? null : (page: page, total: pagesMushafMedine);
+  }
+  return null;
+}
+
+/// L'endroit d'une place gardee, en mots : la lecon et ses lignes, la sourate et
+/// ses versets, le moment ; `null` quand on ne le sait pas. Le livre se lit pour
+/// le dire : il est alors pret a s'ouvrir.
+String? endroitEnMots(WidgetRef ref, PlaceLecture place) {
+  if ((place.sourate, place.verset) case (
+    final int sourate,
+    final int verset,
+  )) {
+    return _versets(nomDeLaSourate(ref, sourate), verset, verset);
+  }
+  final LivreClasse? livre = LivreClasse.deRessource(place.ressource);
+  final PlaceLivre? p = PlaceLivre.depuis(place.endroit);
+  if (livre == null || p == null) return null;
+  final LieuLivre l = p.lieu;
+  if (livre == LivreClasse.coran) {
+    return _versets(nomDeLaSourate(ref, l.chapitre), l.debut, l.fin);
+  }
+  // Une table d'avant ne range plus les memes lecons : la partie, sans plus.
+  final int? page = p.numero(livre)?.page;
+  final LivreLu? lu = page == null
+      ? null
+      : ref.watch(livreLuProvider(p.pages.split('@').first)).value;
+  if (lu == null || page == null) return nomDuVolet(p.partie);
+  final String version = const ReglageLivre().version(livre);
+  return lieuDeLaPage(
+    ref,
+    p.partie,
+    lu,
+    version,
+    // Un livre dessine se lit a la page : son moment d'avant avait un autre
+    // rang, si le plan a change depuis.
+    livre.dessine
+        ? lu.page(version, page)
+        : PageLue(ordres: const <OrdreDessin>[], lieu: l),
+  );
 }
