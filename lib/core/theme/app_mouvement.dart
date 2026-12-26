@@ -437,6 +437,9 @@ abstract final class AppMouvement {
   /// Un point mal pose reste le temps de le voir, puis rentre.
   static const Duration jeuRefus = Duration(milliseconds: 620);
 
+  /// Le second d'un double toucher : ce qui vient d'apparaitre ne le prend pas.
+  static const Duration jeuDoubleToucher = Duration(milliseconds: 400);
+
   /// Sans geste, la main remontre.
   static const Duration jeuMainRevient = Duration(seconds: 9);
 

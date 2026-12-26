@@ -151,8 +151,24 @@ class PartiePoints {
     return i < 0 ? null : i;
   }
 
+  /// Le point que la main montre : un point libre ; sinon le dernier pose, s'il
+  /// ne tient pas a une lettre finie. C'est celui qui va rentrer.
+  int? get aMontrer {
+    if (libre case final int p) return p;
+    final int? dernier = _ordre.lastOrNull;
+    return dernier == null || finie(_poses[dernier]!.lettre) ? null : dernier;
+  }
+
   /// Vrai quand la lettre a retrouve ses points.
   bool finie(int lettre) => _finies.contains(lettre);
+
+  /// Vrai quand un point pose la serait juste, ou en attendrait d'autres.
+  bool attend(PosePoint ou) {
+    final FormeLettre f = formes[ou.lettre];
+    return !finie(ou.lettre) &&
+        ou.zone == f.zone &&
+        points(ou.lettre, ou.zone).length < f.nombre;
+  }
 
   /// Vrai quand toutes les lettres ont retrouve leurs points.
   bool get terminee => !_poses.contains(null) && !_reste;

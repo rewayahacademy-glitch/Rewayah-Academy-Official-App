@@ -483,17 +483,9 @@ class _PeintreScene extends CustomPainter {
   /// Ou le point peut aller : au-dessus, au-dessous ; celle qu'on vise plus
   /// claire.
   void _zones(Canvas canvas, int lettre, ZonePoints visee) {
-    final LettrePoints l = moteur.lettres[lettre];
-    final FormeLettre f = moteur.partie.formes[lettre];
-    final double em = l.taille.valeur;
     for (final ZonePoints z in ZonePoints.values) {
-      final (double x, double y) = f.place(z, 1, 0);
       canvas.drawOval(
-        Rect.fromCenter(
-          center: l.point(x, y),
-          width: em * 0.5,
-          height: em * (z == ZonePoints.dessus ? 0.34 : 0.26),
-        ),
+        moteur.placeDesPoints(lettre, z),
         Paint()
           ..color = palette.lettre.withValues(alpha: z == visee ? 0.3 : 0.1),
       );

@@ -8,6 +8,7 @@ import '../../core/livres_classe/jeu_points_donnees.g.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/partie_points.dart';
+import '../../core/tc_bibliotheque/contenu_arabe.dart' show contientArabe;
 import '../../core/theme/app_mouvement.dart';
 import 'moteur_points.dart';
 
@@ -120,6 +121,7 @@ class HistoirePoints extends ChangeNotifier {
   final Map<int, int> _refus = <int, int>{};
 
   Completer<void>? _attente;
+  Timer? _neuf;
   Timer? _minuteur;
   Timer? _rappel;
   Timer? _efface;
@@ -128,6 +130,10 @@ class HistoirePoints extends ChangeNotifier {
 
   /// Vrai quand les points se prennent.
   bool get actif => _aLui;
+
+  /// Vrai quand une phrase vient d'apparaitre : le second d'un double toucher
+  /// etait pour ce qu'il y avait avant, a la meme place.
+  bool get _tropTot => _neuf?.isActive ?? false;
 
   /// Comment se tient [qui].
   DessinJeu poseDe(QuiPoints qui) {
@@ -157,12 +163,12 @@ class HistoirePoints extends ChangeNotifier {
 
   /// « J'ai bien regarde. »
   void vu() {
-    if (_moment == MomentPoints.voir) _reprendre();
+    if (_moment == MomentPoints.voir && !_tropTot) _reprendre();
   }
 
   /// Un toucher passe la phrase, quand ce n'est pas a l'eleve de jouer.
   void suite() {
-    if (_aLui || _replique == null) return;
+    if (_aLui || _replique == null || _tropTot) return;
     if (_moment == MomentPoints.voir || _moment == MomentPoints.fin) return;
     _reprendre();
   }
@@ -384,8 +390,12 @@ class HistoirePoints extends ChangeNotifier {
     _refus.clear();
     moteur
       ..ranger(ArrangementPoints.rangee)
-      ..nommer(tout: true)
       ..soleil = 0.78;
+    // En arabe, le nom ecrit la lettre avec ses points (« جيم ») : il donnerait
+    // la reponse. Il revient avec elle.
+    for (final (int i, String l) in moteur.partie.lettres.indexed) {
+      if (!contientArabe(nomDe(l))) moteur.nommer(lettre: i);
+    }
     _bilal = DessinJeu.bilalCalme;
     _khadija = DessinJeu.khadijaCalme;
     _replique = null;
@@ -402,7 +412,9 @@ class HistoirePoints extends ChangeNotifier {
   Future<void> _finir() async {
     _aLui = false;
     _consigne = null;
-    moteur.soleil = 1;
+    moteur
+      ..nommer(tout: true)
+      ..soleil = 1;
     await _attendre(AppMouvement.jeuJuste);
     final PartiePoints partie = moteur.partie;
     _resultat = <ResultatLettre>[
@@ -457,6 +469,7 @@ class HistoirePoints extends ChangeNotifier {
       _reprendre();
       return;
     }
+    moteur.nommer(lettre: lettre);
     if (age == AgeLivre.enfants) {
       final int i = _bravos++ % 3;
       final QuiPoints qui = i.isEven ? QuiPoints.khadija : QuiPoints.bilal;
@@ -495,8 +508,12 @@ class HistoirePoints extends ChangeNotifier {
       texte,
       qui == QuiPoints.khadija ? DessinJeu.khadijaParle : DessinJeu.bilalParle,
     );
-    if (fois >= 2 && moteur.partie.formes[lettre].nombre > 0) {
-      moteur.montrer(lettre, fois: 1);
+    if (moteur.partie.formes[lettre].nombre == 0) {
+      moteur.nommer(lettre: lettre);
+    } else if (fois >= 2) {
+      moteur
+        ..nommer(lettre: lettre)
+        ..montrer(lettre, fois: 1);
     }
   }
 
@@ -548,6 +565,10 @@ class HistoirePoints extends ChangeNotifier {
 
   void _afficher(RepliquePoints r) {
     _efface?.cancel();
+    if (r.texte != _replique?.texte) {
+      _neuf?.cancel();
+      _neuf = Timer(AppMouvement.jeuDoubleToucher, () {});
+    }
     _replique = r;
     notifyListeners();
   }
@@ -632,6 +653,7 @@ class HistoirePoints extends ChangeNotifier {
   void dispose() {
     _ferme = true;
     _couper();
+    _neuf?.cancel();
     _efface?.cancel();
     super.dispose();
   }

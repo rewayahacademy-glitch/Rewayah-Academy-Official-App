@@ -142,8 +142,19 @@ class _PeintrePhare extends CustomPainter {
   /// La hauteur d'un etage, dans le dessin.
   static const double _etage = 84;
 
-  /// La taille d'une lettre dans sa fenetre.
-  static const double _corps = 82;
+  /// La fenetre d'un etage, depuis le milieu de sa base.
+  static const Rect _fenetre = Rect.fromLTRB(-58, 7 - _etage, 58, 0);
+
+  /// Ce qui reste libre au-dessus et au-dessous d'une lettre : un point au bord
+  /// se perd dans le mur, et ghayn se lit « 'ayn ».
+  static const double _air = 5;
+
+  /// La taille des lettres : la plus grande ou toutes tiennent entieres dans
+  /// leur fenetre, points compris. La meme pour les trois, comme sur la page.
+  late final double _corps = resultat.fold(82, (double c, ResultatLettre r) {
+    final (double haut, double bas) = EcrituresPoints.etendue(r.lettre);
+    return math.min(c, (_fenetre.height - 2 * _air) / (bas - haut));
+  });
 
   @override
   bool shouldRepaint(_PeintrePhare ancien) =>
@@ -287,7 +298,7 @@ class _PeintrePhare extends CustomPainter {
       if (i >= resultat.length) continue;
       final ResultatLettre r = resultat[i];
       final double feu = r.sue ? _part(e) : 0;
-      final Rect f = Rect.fromLTRB(-58, y - _etage + 7, 58, y);
+      final Rect f = _fenetre.translate(0, y);
       canvas.drawRRect(
         RRect.fromRectAndCorners(
           f,
@@ -296,9 +307,11 @@ class _PeintrePhare extends CustomPainter {
         ),
         p..color = Color.lerp(_c[0], _c[6], feu)!,
       );
+      // Son dessin entier, points compris, au milieu de la fenetre.
+      final (double haut, double bas) = EcrituresPoints.etendue(r.lettre);
       canvas
         ..save()
-        ..translate(0, y - _ligne(r.lettre));
+        ..translate(0, f.center.dy - (haut + bas) / 2 * _corps);
       ecritures.peindreLettre(
         canvas,
         r.lettre,
@@ -335,13 +348,6 @@ class _PeintrePhare extends CustomPainter {
         p..color = _c[5],
       )
       ..drawCircle(const Offset(0, h - 139), 7, p..color = _c[4]);
-  }
-
-  /// La hauteur de la ligne d'une lettre dans sa fenetre : son dessin entier,
-  /// points compris, au milieu.
-  static double _ligne(String lettre) {
-    final (double haut, double bas) = EcrituresPoints.etendue(lettre);
-    return (_etage - 7) / 2 + (haut + bas) / 2 * _corps;
   }
 
   /// Le nom de l'etage ; dessous, « A renforcer » quand il est eteint.

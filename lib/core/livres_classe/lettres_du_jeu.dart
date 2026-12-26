@@ -4,10 +4,10 @@
 
 /// Les lettres du jeu de chaque lecon de « Les lettres », la premiere a droite.
 ///
-/// Celles de la lecon, avec leurs soeurs deja vues (meme corps, ou celles qu'on
-/// confond) ; une lecon sans point (kaf, lam) prend une lettre d'avant. Jamais
-/// une lettre que le livre n'a pas encore montree : l'essai le relit sur la
-/// table du livre.
+/// Toutes sont ecrites sur les pages de cette lecon : un essai les y cherche.
+/// On prend celles qu'on confond : le meme corps (« ج ح خ »), la meme dent au
+/// milieu d'un mot (« ب ت ن »), la meme tete ronde (« ف ق و »), un son proche
+/// (« ض ظ »). Ensemble, les treize jeux portent les quinze lettres a points.
 const Map<String, String> lettresDuJeu = <String, String>{
   'L1': 'بتث',
   'L2': 'جحخ',
@@ -17,10 +17,10 @@ const Map<String, String> lettresDuJeu = <String, String>{
   'L5': 'دذخ',
   'L6': 'رزذ',
   'L7': 'سشث',
-  'L8': 'صضش',
-  'L9': 'طظت',
+  'L8': 'ضظي',
+  'L9': 'بتن',
   'L10': 'عغخ',
-  'L11': 'منت',
+  'L11': 'فقو',
   'R1': 'قثي',
 };
 

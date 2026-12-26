@@ -156,20 +156,28 @@ Future<void> _glisser(
   bool doigt = false,
 }) async {
   final MoteurPoints m = _moteur(tester);
-  final Offset origine = tester.getTopLeft(find.byType(ScenePoints));
-  final int point = m.partie.libre!;
   final FormeLettre f = m.partie.formes[lettre];
   final int deja = m.partie.points(lettre, zone).length;
   final (double x, double y) = f.place(zone, deja + 1, deja);
+  await _porter(tester, m.lettres[lettre].point(x, y), doigt: doigt);
+}
+
+/// Porte un point libre jusqu'en [ou], sur la scene, et l'y lache.
+Future<void> _porter(
+  WidgetTester tester,
+  Offset ou, {
+  bool doigt = false,
+}) async {
+  final MoteurPoints m = _moteur(tester);
+  final Offset origine = tester.getTopLeft(find.byType(ScenePoints));
+  final int point = m.partie.libre!;
   final TestGesture g = await tester.startGesture(
     origine + m.points[point].place,
     kind: doigt ? PointerDeviceKind.touch : PointerDeviceKind.mouse,
   );
   await tester.pump(const Duration(milliseconds: 40));
   final Offset but =
-      origine +
-      m.lettres[lettre].point(x, y) +
-      (doigt ? Offset(0, m.plan.rayon + 14) : Offset.zero);
+      origine + ou + (doigt ? Offset(0, m.plan.rayon + 14) : Offset.zero);
   final Offset de = origine + m.points[point].place;
   for (int i = 1; i <= 6; i++) {
     await g.moveTo(Offset.lerp(de, but, i / 6)!);
@@ -188,16 +196,19 @@ Future<void> _remplir(WidgetTester tester, int i, {bool doigt = false}) async {
   }
 }
 
-/// Un toucher sur la scene, loin des lettres : il passe la phrase.
+/// Un toucher sur la scene, loin des lettres : il passe la phrase. Le temps de
+/// la lire : le second d'un double toucher, lui, ne compte pas.
 Future<void> _toucher(WidgetTester tester) async {
+  await _passer(tester, 440);
   final Offset scene = tester.getTopLeft(find.byType(ScenePoints));
   await tester.tapAt(scene + Offset(_moteur(tester).plan.taille.width / 2, 90));
   await tester.pump(const Duration(milliseconds: 40));
 }
 
-/// Joue l'histoire jusqu'a ce que ce soit a l'eleve, sans aide.
-Future<void> _jusquaSeul(WidgetTester tester) async {
-  await tester.tap(find.byKey(JeuPointsPage.vuKey));
+/// Joue l'histoire jusqu'a ce que ce soit a l'eleve, sans aide ; [vu] : il
+/// regarde encore ses lettres.
+Future<void> _jusquaSeul(WidgetTester tester, {bool vu = true}) async {
+  if (vu) await tester.tap(find.byKey(JeuPointsPage.vuKey));
   for (int n = 0; n < 600; n++) {
     await _passer(tester, 200);
     if (!_aToi(tester)) {
@@ -396,6 +407,47 @@ void main() {
       find.bySemanticsLabel('bâ, À renforcer. tâ, À renforcer. thâ'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('au dernier point aussi, la main montre', (
+    WidgetTester tester,
+  ) async {
+    // Kha est la derniere, et n'a qu'un point : mal pose, il n'en reste aucun
+    // de libre, et la main ne venait jamais.
+    for (final bool calme in <bool>[false, true]) {
+      await _ouvrir(tester, lecon: 'L2', calme: calme);
+      await _jusquaSeul(tester);
+      await _passer(tester, 700);
+      final MoteurPoints m = _moteur(tester);
+      bool montre() => calme
+          ? m.vise == (lettre: 2, zone: ZonePoints.dessus)
+          : m.geste != null;
+      await _remplir(tester, 0);
+      for (int fois = 1; fois <= 2; fois++) {
+        await _glisser(tester, 2, ZonePoints.dessous);
+        expect(m.partie.libre, isNull);
+        expect(montre(), fois == 2, reason: 'erreur $fois, calme $calme');
+        await _passer(tester, 700);
+        expect(m.partie.libre, 1);
+      }
+      if (!calme) {
+        // Elle prend le point la ou il est rentre, et va au bon endroit.
+        for (int k = 0; k < 80 && m.geste!.appui < 1; k++) {
+          await tester.pump(const Duration(milliseconds: 40));
+        }
+        expect(m.geste!.bout, within(distance: 12, from: m.plan.maison(1)));
+        final FormeLettre f = m.partie.formes[2];
+        final (double x, double y) = f.place(ZonePoints.dessus, 1, 0);
+        expect(
+          m.geste!.vers(),
+          within(distance: 1, from: m.lettres[2].point(x, y)),
+        );
+      }
+      await _remplir(tester, 2);
+      expect(m.partie.terminee, isTrue);
+      await _passer(tester, 2000);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('a la fin, ce qui est vrai : aucune, une, deux, puis toutes', (
@@ -739,6 +791,105 @@ void main() {
     await tester.pump(const Duration(milliseconds: 40));
     expect(m.partie.points(0, ZonePoints.dessous), <int>[pose]);
     expect(m.partie.sue(0), isTrue);
+  });
+
+  testWidgets('un point lache loin des lettres revient, et ne compte pas', (
+    WidgetTester tester,
+  ) async {
+    for (final (String ecran, bool doigt) in <(String, bool)>[
+      ('petit', true),
+      ('petit', false),
+      ('ordinateur-1280', false),
+    ]) {
+      await _ouvrir(tester, age: AgeLivre.adultes, ecran: ecran);
+      await _jusquaSeul(tester);
+      await _passer(tester, 900);
+      final MoteurPoints m = _moteur(tester);
+      // Au-dessus et au-dessous de chaque lettre, un peu plus loin que la place
+      // de ses points : du mauvais cote comme du bon.
+      for (int i = 0; i < 3; i++) {
+        for (final ZonePoints z in ZonePoints.values) {
+          final String quoi = '$ecran, lettre $i, ${z.name}, au doigt $doigt';
+          final Rect place = m.placeDesPoints(i, z);
+          final double air = m.plan.rayon * MoteurPoints.grossi + 4;
+          final bool attendu = m.partie.attend((lettre: i, zone: z));
+          await _porter(
+            tester,
+            z == ZonePoints.dessus
+                ? place.topCenter - Offset(0, air)
+                : place.bottomCenter + Offset(0, air),
+            doigt: doigt,
+          );
+          expect(_bulle(tester), isNull, reason: quoi);
+          expect(m.partie.sue(i) || !m.partie.finie(i), isTrue, reason: quoi);
+          // Le doigt, lui, touche la bonne place : le point s'y pose.
+          final bool pose = doigt && attendu && z == ZonePoints.dessus;
+          expect(m.partie.points(i, z).length, pose ? 1 : 0, reason: quoi);
+          if (pose) {
+            await _passer(tester, 600);
+            final int p = m.partie.points(i, z).single;
+            await tester.tapAt(
+              tester.getTopLeft(find.byType(ScenePoints)) + m.points[p].place,
+            );
+          }
+          await _passer(tester, 700);
+          expect(m.partie.libre, 0, reason: quoi);
+        }
+      }
+      // Rien n'a compte : la partie finit comme du premier coup.
+      for (int i = 0; i < 3; i++) {
+        await _remplir(tester, i);
+      }
+      await _passer(tester, 2000);
+      expect(_bulle(tester), '${_t.adulte.fin} ${_t.adulte.finTout}');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('un double toucher : le second ne passe pas ce qui vient '
+      'd\'apparaitre', (WidgetTester tester) async {
+    for (final AgeLivre age in AgeLivre.values) {
+      await _ouvrir(tester, age: age);
+      final MoteurPoints m = _moteur(tester);
+      Future<void> deuxFois(Offset ou) async {
+        await tester.tapAt(ou);
+        await _passer(tester, 160);
+        await tester.tapAt(ou);
+        await _passer(tester, 160);
+      }
+
+      // « J'ai regarde » : ce qui suit reste a voir et a lire.
+      await deuxFois(tester.getCenter(find.byKey(JeuPointsPage.vuKey)));
+      expect(find.byKey(JeuPointsPage.vuKey), findsNothing);
+      switch (age) {
+        case AgeLivre.enfants:
+          expect(_bulle(tester), _t.atchoum);
+          expect(m.entieres, isTrue, reason: 'il n\'a pas encore eternue');
+        case AgeLivre.adolescents:
+          expect(_bulle(tester), _t.adolescent.enlever);
+        case AgeLivre.adultes:
+          expect(_bulle(tester), _t.adulte.enlever);
+      }
+      await _jusquaSeul(tester, vu: false);
+      for (int i = 0; i < 3; i++) {
+        await _remplir(tester, i);
+      }
+      await _passer(tester, 2500);
+      // « Rejouer » : la ou il etait, il y a deja « J'ai regarde ».
+      final Offset ou =
+          tester.getRect(find.byKey(JeuPointsPage.rejouerKey)).bottomCenter -
+          const Offset(0, 8);
+      await deuxFois(ou);
+      final Finder regarde = find.byKey(JeuPointsPage.vuKey);
+      expect(tester.getRect(regarde).contains(ou), isTrue);
+      expect(m.entieres, isTrue);
+      // Le temps de lever le doigt, il repond.
+      await _passer(tester, 200);
+      await tester.tapAt(ou);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(regarde, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('une lettre sans point : on le dit, et on n\'en met pas', (
@@ -1198,6 +1349,60 @@ void main() {
     }
   });
 
+  testWidgets('en arabe, le nom d\'une lettre ne donne pas la reponse', (
+    WidgetTester tester,
+  ) async {
+    // « جيم » : le nom commence par la lettre, avec son point.
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      for (final AgeLivre age in AgeLivre.values) {
+        await _ouvrir(tester, age: age, lecon: 'L2');
+        final MoteurPoints m = _moteur(tester);
+        expect(m.partie.lettres, <String>['ج', 'ح', 'خ']);
+        expect(m.nommees, <int>{0, 1, 2}, reason: 'il regarde');
+        await _jusquaSeul(tester);
+        await _passer(tester, 700);
+        if (langue != AppLocale.ar) {
+          expect(m.nommees, <int>{0, 1, 2}, reason: langue.name);
+          await tester.pumpWidget(const SizedBox());
+          continue;
+        }
+        expect(m.nommees, isEmpty, reason: 'sans aide');
+        // Juste : le nom revient, avec les points.
+        await _remplir(tester, 0);
+        expect(m.nommees, <int>{0});
+        // Une erreur : qu'il cherche encore. A la deuxieme, la main montre.
+        await _glisser(tester, 2, ZonePoints.dessous);
+        expect(m.nommees, <int>{0});
+        await _passer(tester, 700);
+        await _glisser(tester, 2, ZonePoints.dessous);
+        expect(m.geste, isNotNull);
+        expect(m.nommees, <int>{0, 2});
+        await _passer(tester, 700);
+        // « Cette lettre n'a pas de point » : c'est dit.
+        await _glisser(tester, 1, ZonePoints.dessus);
+        expect(m.nommees, <int>{0, 1, 2});
+        await tester.pumpWidget(const SizedBox());
+        // Sans une erreur : la lettre sans point garde son secret jusqu'a la
+        // fin, et tous les noms y sont.
+        await _ouvrir(tester, age: age, lecon: 'L2');
+        final MoteurPoints n = _moteur(tester);
+        await _jusquaSeul(tester);
+        await _remplir(tester, 0);
+        expect(n.nommees, <int>{0});
+        await _remplir(tester, 2);
+        expect(n.nommees, <int>{0, 1, 2});
+        await _passer(tester, 2500);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
   testWidgets('moins d\'animations : rien ne bouge, tout se joue', (
     WidgetTester tester,
   ) async {
@@ -1280,7 +1485,7 @@ void main() {
 
     Future<void> entree() async {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 500));
     }
 
     await allerA(_t.adulte.vu);
