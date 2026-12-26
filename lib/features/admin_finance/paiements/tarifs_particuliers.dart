@@ -511,7 +511,7 @@ class _FeuilleTarifParticulierState
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (_aCorriger) ...<Widget>[
-          KeyedSubtree(key: _cleIssue, child: _issue().single),
+          KeyedSubtree(key: _cleIssue, child: _issue(garde).single),
           Ecart.vLg,
         ],
         if (saisie && r != null) ...<Widget>[
