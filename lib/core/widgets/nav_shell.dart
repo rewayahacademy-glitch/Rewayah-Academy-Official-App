@@ -12,6 +12,7 @@ import '../gestion_eleves/porte_bureau.dart' show EntreeEspace;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../magasin/version_magasin.dart';
+import '../mouvement/feuilletage.dart' show TourneLaPage;
 import '../nouveautes/nouveautes.dart';
 import '../preferences/preferences_locales.dart';
 import '../reseau/service_reseau.dart' show horsLigneProvider;
@@ -2081,25 +2082,28 @@ class _EtatAvecColonne extends ConsumerState<_AvecColonne> {
       children: <Widget>[
         NotificationListener<Notification>(
           onNotification: _regarder,
-          child: _Colonne(
-            cleCompte: _compte,
-            repliee: repliee,
-            // Guide : le nom reste toujours visible, meme sur le rail replie.
-            libellesDansLeRail: widget.libellesDansLeRail || widget.guide,
-            guide: widget.guide,
-            destinations: widget.destinations,
-            indexActif: widget.indexActif,
-            onAller: widget.onAller,
-            secondaires: widget.secondaires,
-            onAllerSecondaire: widget.onAllerSecondaire,
-            onBasculer: () => ref
-                .read(navigationReplieeProvider.notifier)
-                .choisir(repliee: !repliee),
-            halo: widget.halo,
-            onHaloTouche: widget.onHaloTouche,
-            onDeconnexion: widget.onDeconnexion,
-            entreeEspace: widget.entreeEspace,
-            contexte: widget.contexte,
+          // Un livre est ouvert a cote : le doigt qui part d'ici le tourne.
+          child: TourneLaPage(
+            child: _Colonne(
+              cleCompte: _compte,
+              repliee: repliee,
+              // Guide : le nom reste toujours visible, meme sur le rail replie.
+              libellesDansLeRail: widget.libellesDansLeRail || widget.guide,
+              guide: widget.guide,
+              destinations: widget.destinations,
+              indexActif: widget.indexActif,
+              onAller: widget.onAller,
+              secondaires: widget.secondaires,
+              onAllerSecondaire: widget.onAllerSecondaire,
+              onBasculer: () => ref
+                  .read(navigationReplieeProvider.notifier)
+                  .choisir(repliee: !repliee),
+              halo: widget.halo,
+              onHaloTouche: widget.onHaloTouche,
+              onDeconnexion: widget.onDeconnexion,
+              entreeEspace: widget.entreeEspace,
+              contexte: widget.contexte,
+            ),
           ),
         ),
         Expanded(
