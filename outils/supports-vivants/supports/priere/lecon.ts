@@ -46,10 +46,8 @@ export class Priere extends Support {
   protected aRenforcer() { return [...(this.rates > 2 ? ["les sept appuis"] : []), ...(this.presses > 4 ? ["mener chaque geste jusqu'au bout"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
   protected motDuBut(): [string, number] | null { return this.enfant ? ["pe37", 1] : this.vous ? ["pd17", 2] : ["pa16", 2]; }
   private depart(i: number): NomPosition { return (["debout", "poitrine", "incline", "accroupi", "prosterne", "assis", "debout"] as const)[Math.max(0, i)]; }
-  /** Le tapis et la niche : à la fin, on lit à leur place, et aucun trait ne passe dans les mots. */
-  private salle(oui: boolean) { this.monde.decor.querySelectorAll<SVGElement>(".tapis,.niche").forEach((x) => { x.style.transition = "opacity .25s"; x.style.opacity = oui ? "" : "0"; }); }
-  protected preparer(i: number) { this.salle(true); this.F?.fermer(); this.F = new Fidele(this.monde, [this.depart(i)]); this.F.c.o.pose(0); if (i !== 6 && i >= 0) this.F.c.vers({ o: 1 }); if (i > 0 && i < 6) this.T.mettre("k-seule"); }
-  protected fin() { this.salle(false); this.F.va(["assis"]); this.F.c.pose({ k: 0.62, y: 200 }); this.F.c.vers({ o: 1 }); }
+  protected preparer(i: number) { this.traits(".tapis,.niche", true); this.F?.fermer(); this.F = new Fidele(this.monde, [this.depart(i)]); this.F.c.o.pose(0); if (i !== 6 && i >= 0) this.F.c.vers({ o: 1 }); if (i > 0 && i < 6) this.T.mettre("k-seule"); }
+  protected fin() { this.traits(".tapis,.niche", false); this.F.va(["assis"]); this.F.c.pose({ k: 0.62, y: 200 }); this.F.c.vers({ o: 1 }); }
   protected premiere() { this.preparer(-1); this.F.va(["assis"]); this.F.c.vers({ o: 1 }); }
   arreter() { this.F?.fermer(); super.arreter(); }
   protected async scene(i: number) { return [this.debout, this.incline, this.redresse, this.prosterne, this.assis, this.salut, this.ordre][i].call(this); }

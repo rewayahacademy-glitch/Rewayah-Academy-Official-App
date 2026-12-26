@@ -51,6 +51,8 @@ export abstract class Support {
   protected premiere(): void { this.fin(); }
   /** Remet la scène à neuf avant une étape. */
   protected preparer(_i: number): void {}
+  /** Des traits du décor s'effacent à la fin : on lit à leur place, et aucun ne passe dans les mots. */
+  protected traits(lesquels: string, oui: boolean) { this.monde.decor.querySelectorAll<SVGElement>(lesquels).forEach((x) => { x.style.transition = "opacity .25s"; x.style.opacity = oui ? "" : "0"; }); }
 
   protected get enfant() { return this.ton === "enfant"; }
   protected get vous() { return this.ton === "adulte"; }

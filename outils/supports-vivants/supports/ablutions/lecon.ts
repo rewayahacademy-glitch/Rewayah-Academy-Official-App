@@ -20,7 +20,7 @@ export const decorEau = (m: Monde) => {
   // Rien ne dépasse sous la scène : c'est la place de la consigne.
   const coupe = "sc" + Math.round(Math.random() * 1e6); svg("rect", { x: -3000, y: -3000, width: 7000, height: 4000 }, svg("clipPath", { id: coupe }, m.defs)); [m.arriere, m.corps].forEach((g) => g.setAttribute("clip-path", `url(#${coupe})`));
   const d = m.decor, c = m.ton === "enfant" ? ["#7A48DA", "#8F60EA"] : m.ton === "adolescent" ? ["#25153F", "#33205A"] : ["#F1EAFB", "#E6DAF8"], a = (x: number, l: number, h: number, k: string) => svg("path", { d: `M${x - l / 2} 1000 V ${1000 - h + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${x + l / 2} ${1000 - h + l / 2} V 1000 Z`, fill: k }, d);
-  a(500, 1180, 1120, c[0]); a(-900, 900, 900, c[0]); a(1900, 900, 900, c[0]); for (const y of [250, 470, 690]) svg("path", { d: `M-60 ${y} H 1060`, stroke: c[1], "stroke-width": 5 }, d); svg("rect", { x: -6000, y: 1000, width: 13000, height: 6000, fill: m.theme.sol }, d);
+  a(500, 1180, 1120, c[0]); a(-900, 900, 900, c[0]); a(1900, 900, 900, c[0]); for (const y of [250, 470, 690]) svg("path", { class: "joint", d: `M-60 ${y} H 1060`, stroke: c[1], "stroke-width": 5 }, d); svg("rect", { x: -6000, y: 1000, width: 13000, height: 6000, fill: m.theme.sol }, d);
 };
 const G = (m: Monde, s: string, plan = m.corps) => { const g = svg("g", { class: "apparait" }, plan); g.innerHTML = s; return g; };
 /** Le lavabo et son robinet ; `x` : là où tombe l'eau. */
@@ -42,8 +42,9 @@ export class Ablutions extends Support {
   private oublis: Record<string, number> = {}; private nombreFaux = 0; private ordreFaux = 0;
   protected aRenforcer() { return [...(this.oublis.coude > 1 ? ["le coude"] : []), ...(this.oublis.talon > 1 ? ["le talon"] : []), ...(this.nombreFaux > 1 ? ["le nombre de fois"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
   protected motDuBut(n: number, tout: boolean): [string, number] | null { if (this.enfant) return tout ? null : ["we90", [0, 1, 3][n % 3]]; return this.vous ? (tout ? null : ["wd37", [2, 1][n % 2]]) : tout ? null : ["wa37", [0, 1][n % 2]]; }
-  protected preparer(i: number) { const b = this.T.a.b; b.lunettes = !(i >= 3 && i <= 6); b.calotte = i !== 5; b.joues = undefined; }
-  protected fin() { const m = this.monde; [0, 2, 3, 5].forEach((g, k) => { const c = new Corps(m, `<path d="${arche(200, 290)}" fill="${m.theme.carte}"/><g transform="translate(0 24)">${vignette(g, 170)}</g>`, { x: [860, 620, 380, 140][k], y: 700, k: 0.8, o: 0 }); setTimeout(() => c.vers({ y: 320, k: 1, o: 1 }), 80 + k * 90); }); }
+  protected preparer(i: number) { this.traits(".joint", true); const b = this.T.a.b; b.lunettes = !(i >= 3 && i <= 6); b.calotte = i !== 5; b.joues = undefined; }
+  protected premiere() { this.fin(); this.traits(".joint", true); }
+  protected fin() { this.traits(".joint", false); const m = this.monde; [0, 2, 3, 5].forEach((g, k) => { const c = new Corps(m, `<path d="${arche(200, 290)}" fill="${m.theme.carte}"/><g transform="translate(0 24)">${vignette(g, 170)}</g>`, { x: [860, 620, 380, 140][k], y: 700, k: 0.8, o: 0 }); setTimeout(() => c.vers({ y: 320, k: 1, o: 1 }), 80 + k * 90); }); }
   protected async scene(i: number) { return [this.intention, this.mains_, this.bouche, this.visage, this.bras, this.tete, this.pieds, this.parole_, this.ordre][i].call(this); }
   /** Une parole d'encouragement, au ton de chacun. */
   private bien(force = false) { this.bravo(["we90", 2], ["wa37", 2], ["wd36", 2], force); }
