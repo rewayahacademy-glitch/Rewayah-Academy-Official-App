@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>À relire par le directeur</title>
+<meta name="claude:search" content="Une page pour relire les textes arabes des livres de classe. En tête, ce qui attend encore : l'adhân, l'iqâma et la prosternation de récitation ; ce que disent les pages des sourates courtes, avec leurs sources ; les groupes de mots du Coran du livre des voyelles, par paquets de vingt, montrés avec le verset autour, et deux paroles dites à une femme. Ensuite, ce qui est décidé : les réponses du directeur et les décisions du pilote. Enfin, tous les textes des ablutions, de la prière et des invocations, avec leur dessin et leur source, et le sens en anglais. On peut signaler un texte à corriger et écrire pourquoi. Autres noms : relecture, validation des textes, liste de contrôle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..900&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
+<style>
+@font-face{font-family:UthmanicHafs;src:url(polices/UthmanicHafs-v-3.0.ttf) format("truetype");font-display:block}
+@font-face{font-family:Taha;src:url(polices/UthmanTahaNaskh-Regular.otf) format("opentype");font-display:block}
+:root{color-scheme:light;--violet:#4E2983;--accent:#6538E4;--pale:#EFE7FC;--encre:#110E20;--doux:#5D5668;--trait:#DDD3EE;--titre:"DM Sans",system-ui,sans-serif;--texte:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:#fff;color:var(--encre);font:500 16px/1.5 var(--texte);overflow-x:clip}
+.large{width:min(1120px,100%);margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+header button:focus-visible,header a:focus-visible,footer textarea:focus-visible{outline-color:#fff}header{background:var(--violet);color:#fff;padding-block:clamp(28px,6vw,52px) clamp(26px,5vw,44px)}
+h1{font:800 clamp(34px,8vw,52px)/1.05 var(--titre);margin:0;text-wrap:balance}
+header p{margin:14px 0 0;max-width:34em;font-size:17px;color:#EDE4FB}
+.compte{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:26px}.compte div{display:flex;align-items:baseline;gap:10px;font-weight:600}.compte b{font:800 40px/1 var(--titre)}
+#aller{margin-top:22px;border-color:#fff;background:#fff;color:var(--violet)}
+section{padding-block:26px 10px}
+h2{font:800 clamp(26px,6vw,34px)/1.1 var(--titre);margin:0 0 6px;color:var(--violet)}
+h2+p{margin:0 0 14px;color:var(--doux);max-width:44em}section>p svg{width:19px;height:19px;vertical-align:-4px;fill:none;stroke:#8B7BAA;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.texte{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;column-gap:14px;padding-block:13px 14px;border-top:1px solid var(--trait);align-items:start}
+.dessin{width:72px;height:92px;background:var(--pale);border-radius:36px 36px 9px 9px;overflow:hidden;padding:6px 6px 0}.dessin svg{display:block;width:100%;height:100%}
+.texte>.dessin{grid-row:1/span 4}.quand{grid-column:2;margin:0;font-weight:600;line-height:1.36;padding-top:3px}
+.ar{margin:0;font:400 clamp(29px,8vw,40px)/1.62 UthmanicHafs;direction:rtl;text-align:right;color:var(--encre);overflow-wrap:break-word}.ar i{display:inline-block;width:.34em}.ar i.ligne{display:block;width:auto;height:.12em}.texte>.ar{grid-column:2/-1}
+.ar.courant{font-family:Taha}.long>.ar{font-size:clamp(25px,6.8vw,33px)}
+.sens{grid-column:2/-1;margin:0 0 4px;color:var(--doux);font-size:15px;line-height:1.42}
+.source{grid-column:2/-1;margin:0;font-size:14px;line-height:1.42;color:var(--doux)}a{color:var(--accent);text-underline-offset:3px}
+.salla{font:400 1.4em/.6 Taha}.uni{white-space:nowrap}[data-sajda]>.ar{padding-top:.28em}
+/* Sans dessin (les invocations) : le texte prend toute la largeur. */
+.nu{grid-template-columns:minmax(0,1fr) 44px}.nu>.quand{grid-column:1}.nu>.ar,.nu>.sens,.nu>.source{grid-column:1/-1}
+button{font:600 16px/1.25 var(--texte);color:var(--encre);background:#fff;border:1.5px solid #B9A9D8;border-radius:12px;min-height:46px;padding:9px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.signal{width:44px;height:44px;min-height:44px;padding:0;border-color:transparent;background:none;display:grid;place-items:center;color:#8B7BAA;margin-top:-5px}.signal svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}.signal[aria-pressed=true]{background:#A53A17;border-color:#A53A17}
+.note{grid-column:1/-1;margin-top:10px}.note b{display:block;color:#A53A17;margin-bottom:6px}
+textarea{display:block;width:100%;min-height:84px;border:1.5px solid #B9A9D8;border-radius:12px;padding:12px;font:500 16px/1.45 var(--texte);color:inherit;background:#fff;resize:vertical}
+.gestes{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.gestes figure{margin:0;text-align:center}.gestes .dessin{width:100%;height:auto;aspect-ratio:1/1.02;border-radius:42px 42px 10px 10px}.gestes figcaption{font-weight:600;font-size:14.5px;line-height:1.3;margin-top:6px}.gestes span{display:block;color:var(--doux);font-weight:500}
+.question{border-top:1px solid var(--trait);padding-block:22px 28px}.question h3{margin:0 0 6px}.question .ar{color:var(--encre)}.choix-q{display:grid;gap:10px;margin:12px 0 10px;max-width:640px}.choix-q button{display:grid;gap:2px;text-align:left;justify-items:start;padding:14px 18px;border-radius:16px;height:auto;min-height:64px}.choix-q b{font-size:18px;line-height:1.35}.choix-q span{font-weight:500;font-size:15px}
+.choix-q.images{max-width:760px}.choix-q.images button{grid-template-columns:72px minmax(0,1fr);column-gap:14px;align-content:center}.choix-q.images .dessin{grid-row:1/span 2;background:#fff;width:72px;height:92px;border-radius:36px 36px 9px 9px}.choix-q.images button:not([aria-pressed=true]) .dessin{background:var(--pale)}.choix-q.images b{align-self:end}.choix-q.images span{align-self:start}
+.fini{border-top:1px solid var(--trait);padding-block:20px 26px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.fini span{color:var(--doux)}
+footer{background:var(--violet);color:#fff;padding-block:30px 40px;margin-top:20px}footer h2{color:#fff}footer p{margin:0 0 6px;max-width:44em;color:#EDE4FB}footer textarea{border-color:#fff;color:var(--encre);max-width:640px}
+.etat{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--encre);color:#fff;border-radius:12px;padding:10px 18px;font-weight:600;line-height:1.35;text-align:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
+.ou{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}.ou a{color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.fin-v{display:inline-flex;align-items:center;justify-content:center;width:1.36em;height:1.36em;border-radius:50%;box-shadow:inset 0 0 0 1px var(--accent);line-height:1;margin:3px 2px}
+/* Les livres de lecture : les noms des règles, et les mots pris dans un verset, lot par lot */
+h3{font:800 24px/1.15 var(--titre);margin:34px 0 6px;color:var(--violet)}h3~p{margin:0 0 12px;max-width:44em}
+.lot{border-top:1px solid var(--trait)}.lot summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:58px;padding-block:8px;cursor:pointer;list-style:none;font-size:17px}.lot summary::-webkit-details-marker{display:none}.lot summary::before{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2.4px 2.4px 0;transform:rotate(-45deg);margin-inline:4px 2px;flex:none}.lot[open] summary::before{transform:rotate(45deg)}.lot summary span{margin-left:auto;color:var(--doux);font-weight:600;font-size:15px}.lot em{font-style:normal;color:var(--accent)}.lot summary:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:10px}.lot>p{margin:0 0 10px;max-width:44em}
+.mots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 34px}.mots li{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:12px;align-content:start;align-items:start;border-top:1px solid var(--trait);padding-block:8px 12px}
+.mots .ar{font-size:27px;line-height:1.72;color:#857D94}.mots .ar b{font-weight:400;color:var(--encre)}.mots .ar i{width:auto;font:600 .7em/1 var(--texte)}.mots .signal{margin-top:2px}.mots .source,.porte-m{grid-column:1/-1}.porte-m{margin:0 0 3px;font-size:15px;line-height:1.42}.anglais .ar{color:var(--encre)}.anglais .ar i{width:.34em}.en{grid-column:1/-1;margin:2px 0 3px;font-weight:700;font-size:17px;line-height:1.4}.anglais .porte-m{margin:4px 0 0}
+/* Ce qui est décidé : le sujet, la réponse, ce qui est fait. Un livre déjà relu : replié. */
+.decisions{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 34px}.decisions li{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:12px;align-content:start;align-items:start;border-top:1px solid var(--trait);padding-block:12px 14px}.decisions p{margin:0}.decisions .sujet{font-weight:600;padding-top:3px}.decisions .rep{grid-column:1/-1;font:800 20px/1.25 var(--titre);color:var(--violet);margin-top:2px}.decisions .source{grid-column:1/-1;margin-top:3px}.decisions .ar{grid-column:1/-1;order:1;font-size:27px;line-height:1.7;margin-top:4px}
+.plie{border-top:1px solid var(--trait)}.plie>summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:58px;padding-block:8px;cursor:pointer;list-style:none;font-size:19px}.plie>summary::-webkit-details-marker{display:none}.plie>summary::before{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2.4px 2.4px 0;transform:rotate(-45deg);margin-inline:4px 2px;flex:none}.plie[open]>summary::before{transform:rotate(45deg)}.plie>summary span{margin-left:auto;color:var(--doux);font-weight:600;font-size:15px}.plie>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:10px}.plie>p{margin:0 0 12px;max-width:44em;color:var(--doux)}
+.phrases{grid-column:1/-1;list-style:none;margin:10px 0 4px;padding:0}.phrases li{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid var(--trait);padding-block:2px}.phrases li:first-child{border-top:0}.phrases span{flex:none;color:var(--doux);font-size:15px;font-weight:600}.phrases .ar{font-weight:400;font-size:clamp(27px,7.4vw,36px)}
+.versets{grid-column:2/-1;margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--doux)}.a-savoir{border-top:1px solid var(--trait);margin:0;padding-block:16px;max-width:44em}.suite{margin-block:6px 22px}
+@media(min-width:860px){
+.texte{grid-template-columns:104px minmax(0,1fr) minmax(0,1.2fr) 44px;column-gap:26px;padding-block:18px}.dessin{width:104px;height:132px;border-radius:52px 52px 11px 11px}.texte>.dessin{grid-row:1/span 3}
+.texte>.quand,.texte>.sens,.texte>.source{grid-column:2}.texte>.ar{grid-column:3;grid-row:1/span 3}.texte>.signal{grid-column:4;grid-row:1}.source{margin-top:4px}
+.nu{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px}.nu.texte>.quand,.nu.texte>.sens,.nu.texte>.source{grid-column:1}.nu>.ar{grid-column:2}.nu.texte>.signal{grid-column:3}
+.gestes{grid-template-columns:repeat(9,minmax(0,1fr))}.texte>.phrases{grid-column:3;grid-row:1/span 3;margin:0}.versets{grid-column:2/-1}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<header><div class="large"><h1>À relire par le directeur</h1><p>Merci. Vos réponses du 23 décembre sont dans les livres. Ce qui attend votre relecture est ici, avec ses sources. Nouveau : les paroles d'après la prière. Il reste aussi les mots du livre des voyelles.</p><div class="compte"><div><b id="n-g"><!--RESTE--></b><span id="t-g">groupes de mots à relire</span></div></div><button type="button" id="aller">Commencer</button><nav class="ou" aria-label="Aller à une partie"><a href="#appel">L'adhân</a><a href="#apres">Après la prière</a><a href="#sourates-courtes">Les sourates courtes</a><a href="#mots">Les mots</a><a href="#ablutions-plus">Les ablutions</a><a href="#nouveau">Deux paroles</a><a href="#lignes">Des lignes du Coran</a><a href="#decide">Ce qui est décidé</a><a href="#textes">Tous les textes</a></nav></div></header>
+<main class="large">
+<!--SECTIONS-->
+</main>
+<footer><div class="large"><h2>Autre chose à dire ?</h2><p>Le pilote lit vos réponses ici et les fait appliquer.</p><textarea id="mot" aria-label="Autre chose à dire" maxlength="3000"></textarea></div></footer>
+<p class="etat" id="etat" role="status" aria-live="polite" hidden></p>
+<script>
+{
+  const $ = (s, z = document) => z.querySelector(s), $$ = (s, z = document) => [...z.querySelectorAll(s)], notes = {};
+  let base = null, minuteur = 0, premiere = true; // premiere : au premier chargement seulement, ouvrir le paquet où l'on en est ; ensuite, rien ne s'ouvre ni ne se ferme tout seul
+  const dire = (t, long) => { const e = $("#etat"); e.textContent = t; e.hidden = false; clearTimeout(minuteur); minuteur = setTimeout(() => { e.hidden = true; }, long ? 6000 : 1600); };
+  const lots = $$(".lot"), relu = (l) => $(".suite", l).getAttribute("aria-pressed") === "true", dirLot = (l) => { const n = $$(".signal[aria-pressed=true]", l).length; $("summary em", l).textContent = (relu(l) ? ", relus" : "") + (n ? `, ${n} à corriger` : ""); };
+  /** Ce qui reste, en tête de page : le nombre de groupes des paquets pas encore relus. */
+  const compter = () => { const L = lots.filter((l) => !relu(l)), n = L.reduce((a, l) => a + Number(l.dataset.n), 0); $("#n-g").textContent = n; $("#t-g").textContent = n ? "groupes de mots à relire" : "groupe à relire : tout est relu"; $("#aller").hidden = !n; $("#aller").textContent = L.length === lots.length ? "Commencer" : "Continuer"; };
+  const ouvrir = (l) => { l.open = true; l.scrollIntoView({ block: "start", behavior: "auto" }); $("summary", l).focus({ preventScroll: true }); };
+  /** Ses corrections déjà appliquées dans les livres : jusqu'à cette heure-là, elles ne s'affichent plus « à corriger ». */
+  const FAITES = { "inv-2": "2026-12-23T21:08:00.000Z" };
+  // Une écriture à la fois par réponse ; si elle échoue, on le dit.
+  const files = {}, mots = (b) => (b.dataset.mots ? { mots: b.dataset.mots, ou: b.dataset.ou } : {});
+  /** Le champ « Dites ce qui ne va pas » d'un texte : il n'existe que si on l'a demandé. */
+  const champ = (b) => { const id = b.dataset.id; let t = document.getElementById("note-" + id); if (t) return t; const n = document.createElement("div"); n.className = "note"; n.innerHTML = '<b>À corriger</b><textarea maxlength="1500" aria-label="Ce qui ne va pas" placeholder="Dites ce qui ne va pas"></textarea>'; t = n.lastChild; t.id = "note-" + id; $$(".source", b.parentElement).at(-1).after(n); t.addEventListener("input", () => garder(id, t, { corriger: true, ...mots(b) })); return t; };
+  const ecrire = (id, valeur) => { if (!base) { dire("Pas enregistré : dites votre réponse au pilote.", true); return; } files[id] = (files[id] ?? Promise.resolve()).then(() => base.doc("relecture/" + id).set({ ...valeur, le: new Date().toISOString() })).then(() => dire("Enregistré"), () => dire("Pas enregistré. Touchez encore une fois.", true)); };
+  const presser = (b, oui) => b.setAttribute("aria-pressed", String(oui));
+  $("#aller").addEventListener("click", () => { const l = lots.find((x) => !relu(x)); if (l) ouvrir(l); });
+  const garder = (id, champ, autre = {}) => { clearTimeout(notes[id]); notes[id] = setTimeout(() => ecrire(id, { ...autre, note: champ.value.trim() }), 900); };
+  for (const b of $$(".signal")) b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true", t = champ(b); presser(b, oui); t.parentElement.hidden = !oui; if (oui) t.focus(); const l = b.closest(".lot"); if (l) dirLot(l); ecrire(b.dataset.id, { corriger: oui, note: t.value.trim(), ...mots(b) }); });
+  // Un paquet relu se ferme, et le premier paquet pas encore relu s'ouvre.
+  for (const l of lots) $(".suite", l).addEventListener("click", () => { const oui = !relu(l); presser($(".suite", l), oui); dirLot(l); compter(); ecrire(l.id, { relu: oui }); if (!oui) return; l.open = false; const i = lots.indexOf(l), s = [...lots.slice(i + 1), ...lots.slice(0, i)].find((x) => !relu(x)); if (s) ouvrir(s); else $("#ablutions-plus").scrollIntoView({ block: "start" }); });
+  for (const b of $$(".fini button")) b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true"; presser(b, oui); $("span", b.parentElement).hidden = !oui; ecrire(b.dataset.id, { relu: oui }); });
+  for (const b of $$(".choix-q button")) b.addEventListener("click", () => { $$("button", b.parentElement).forEach((x) => presser(x, x === b)); ecrire(b.dataset.q, { reponse: b.dataset.v, mots: $("b", b).textContent }); });
+  $("#mot").addEventListener("input", () => garder("mot", $("#mot")));
+  const remettre = (id, d) => {
+    if (id === "mot") { if (document.activeElement !== $("#mot")) $("#mot").value = d.note ?? ""; return; }
+    if (FAITES[id] && (d.le ?? "") <= FAITES[id]) return;
+    const q = $$(`.choix-q [data-q="${id}"]`); if (q.length) { q.forEach((x) => presser(x, x.dataset.v === d.reponse)); return; }
+    const s = $(`.signal[data-id="${id}"]`); if (s) { if (!d.corriger && !document.getElementById("note-" + id)) return; const t = champ(s); presser(s, !!d.corriger); t.parentElement.hidden = !d.corriger; if (document.activeElement !== t) t.value = d.note ?? ""; return; }
+    const l = lots.find((x) => x.id === id); if (l) { presser($(".suite", l), !!d.relu); return; }
+    const f = $(`.fini [data-id="${id}"]`); if (f) { presser(f, !!d.relu); $("span", f.parentElement).hidden = !d.relu; }
+  };
+  compter();
+  (async () => { try { base = await window.claude?.use?.("db"); } catch { base = null; } if (!base) { dire("Vos réponses ne peuvent pas être gardées ici. Dites-les au pilote.", true); return; } base.collection("relecture").onSnapshot((s) => { s.docs.forEach((d) => remettre(d.id, d.data())); compter(); lots.forEach(dirLot); if (premiere) { premiere = false; const i = lots.findIndex((l) => !relu(l)); lots.forEach((l, k) => { l.open = k === i; }); } }, () => dire("Vos réponses d'avant ne se chargent pas. Rouvrez la page.", true)); })();
+}
+</script>
+</body>
+</html>

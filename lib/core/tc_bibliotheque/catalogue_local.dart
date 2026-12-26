@@ -14,7 +14,7 @@ import 'resource_version.dart';
 /// relues, et aucun bucket Storage n'existe en dehors de `kyc` et `avatars`.
 ///
 /// Il n'est pas une maquette pour autant : c'est **le** point d'implementation
-/// des regles de tri, de recherche et de reprise, et il applique exactement
+/// des regles de tri et de recherche, et il applique exactement
 /// celles que la version Supabase devra appliquer. Le jour ou la table existe,
 /// c'est le corps des methodes qui change, pas leur contrat ni les ecrans.
 ///
@@ -27,20 +27,13 @@ class CatalogueLocal implements PortCatalogue {
     Map<String, List<String>> assignationsParGroupe =
         const <String, List<String>>{},
     List<String> ordreRecents = const <String>[],
-    ReprisLecture? reprise,
   }) : _ressources = List<LibraryResource>.of(ressources),
        _assignations = Map<String, List<String>>.of(assignationsParGroupe),
-       _recents = List<String>.of(ordreRecents),
-       // Un parametre nomme ne peut pas s'appeler `_reprise` : la forme que
-       // `prefer_initializing_formals` reclame est interdite par le langage
-       // des que le champ est prive.
-       // ignore: prefer_initializing_formals
-       _reprise = reprise;
+       _recents = List<String>.of(ordreRecents);
 
   final List<LibraryResource> _ressources;
   final Map<String, List<String>> _assignations;
   final List<String> _recents;
-  final ReprisLecture? _reprise;
 
   @override
   Future<List<RayonBibliotheque>> rayons() async => const <RayonBibliotheque>[
@@ -92,9 +85,6 @@ class CatalogueLocal implements PortCatalogue {
     RechercheCatalogue.filtrer(_ressources, filtre),
     requete,
   );
-
-  @override
-  Future<ReprisLecture?> derniereLecture() async => _reprise;
 
   LibraryResource? _parId(String id) {
     for (final LibraryResource r in _ressources) {

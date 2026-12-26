@@ -10,22 +10,28 @@ import 'vignette_ressource.dart';
 
 /// [d] avec ses mots dans la langue de la personne, sa couverture (par defaut
 /// selon le type, dessinee pour un livre de l'academie, ou la vignette deposee
-/// par-dessus) et son etat hors ligne : le meme document pour l'eleve, le parent
-/// et l'enseignant.
+/// par-dessus), son etat hors ligne, et ou l'on en est ([lecture]) : le meme
+/// document pour l'eleve, le parent et l'enseignant.
 ///
 /// Seule une copie gardee sur l'appareil se dit ; « a telecharger » et
 /// « indisponible » ne servent a personne ici.
-DocumentPlanche habillerDocument(DocumentPlanche d, EtatOffline? etat) {
+DocumentPlanche habillerDocument(
+  DocumentPlanche d,
+  EtatOffline? etat, {
+  String? lecture,
+}) {
   final CouvertureRessource? couverture = d.couverture;
+  final MotsDocument? mots = couverture == null
+      ? null
+      : motsDuDocument(
+          id: d.id,
+          type: couverture.type,
+          titre: d.titre,
+          description: d.description,
+        );
   return d.avec(
-    mots: couverture == null
-        ? null
-        : motsDuDocument(
-            id: d.id,
-            type: couverture.type,
-            titre: d.titre,
-            description: d.description,
-          ),
+    lecture: lecture,
+    mots: mots,
     horsLigne:
         etat == null ||
             etat == EtatOffline.aTelecharger ||
@@ -38,6 +44,7 @@ DocumentPlanche habillerDocument(DocumentPlanche d, EtatOffline? etat) {
     vignette: couverture == null
         ? null
         : VignetteRessource(
+            titre: mots?.titre ?? d.titre,
             couverture: couverture,
             // Les coins sont ceux que lui donne sa place (`VignetteDocument`).
             arrondi: BorderRadius.zero,

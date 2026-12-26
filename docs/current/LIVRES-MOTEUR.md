@@ -294,6 +294,11 @@ dans l'application (feuille « À propos de cette édition »).
   page, page d'un verset, début d'un juz viennent du livre `tanzil`. **Seules la position de lecture
   (`student_reading_position`) et l'identifiant de l'édition (`mushaf`, sa clé) restent en base** ; le client Supabase
   n'est demandé qu'à la première lecture de position.
+- **Une seule pagination, celle que l'écran montre (25/12/2026).** La page d'un verset et les versets d'une page viennent
+  de la mise en page de Médine : `lib/core/coran/pages_medine.g.dart`, généré par `tool/generer_pages_medine.dart` et
+  comparé à la mise en page par `test/core/coran/pages_medine_test.dart`. Le livre `tanzil` range son texte selon une
+  autre édition, où 56 versets sont sur la page d'à côté : ses pages ne servent qu'à trouver le texte dans les fichiers.
+  En base, `verset.page_numero` suit cette autre édition : elle ne dit pas la page où un verset se montre.
 - `LayoutMadina15` lit le livre `madina15` ; les noms des sourates et la basmala viennent avec la page
   (`LayoutPage.nomsSourates`, `basmala`). Les fichiers `lib/core/tc_coran/donnees/layout_madina_15*.g.dart` sont
   supprimés ; leur `LISEZMOI.md` devient `docs/current/coran/DONNEES-MUSHAF-MADINA-15.md`.

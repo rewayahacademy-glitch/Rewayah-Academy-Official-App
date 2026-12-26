@@ -677,9 +677,17 @@ bool _teachingCoreAutorise(String chemin, AppRole role) {
   // chacun voit reste decide par le serveur, ressource par ressource.
   if (_dansLeSousArbre(chemin, Routes.tcBibliotheque)) {
     // La direction ouvre un livre de classe depuis sa fiche, meme quand elle le
-    // retient encore ; elle garde sa propre page pour la Bibliotheque.
+    // retient encore, et son jeu avec lui ; elle garde sa propre page pour la
+    // Bibliotheque.
     if (role == AppRole.admin) {
-      return LivreClasse.deRessource(chemin.split('/').last) != null;
+      final String livre =
+          chemin
+              .substring(Routes.tcBibliotheque.length)
+              .split('/')
+              .skip(1)
+              .firstOrNull ??
+          '';
+      return LivreClasse.deRessource(livre) != null;
     }
     return role == AppRole.student ||
         role == AppRole.guardian ||

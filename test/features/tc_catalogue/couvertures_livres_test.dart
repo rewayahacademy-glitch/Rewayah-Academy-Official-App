@@ -22,7 +22,10 @@ import '../../capture/outil_capture.dart';
 
 String _id(int n) => 'c1a55e00-0000-4000-8000-${'$n'.padLeft(12, '0')}';
 
-File _fichier(CouvertureLivre c) => File('web/livres/couvertures/${c.fichier}');
+File _fichier(CouvertureLivre c) => File('web/livres/${c.image}');
+
+ImageProvider _surLeDisque(String chemin) =>
+    FileImage(File('web/livres/$chemin'));
 
 /// Lit et decode les images avant l'ecran, a la taille ou il les demande : le
 /// temps simule d'un test ne lit pas le disque.
@@ -33,7 +36,7 @@ Future<void> _lire(
 ) => tester.runAsync(() async {
   for (final CouvertureLivre c in livres) {
     final Completer<void> lue = Completer<void>();
-    ResizeImage(FileImage(_fichier(c)), width: ImageLivre.palier(pixels))
+    ResizeImage(FileImage(_fichier(c)), width: ImageDuSite.palier(pixels))
         .resolve(ImageConfiguration.empty)
         .addListener(
           ImageStreamListener(
@@ -45,6 +48,9 @@ Future<void> _lire(
   }
 });
 
+/// Le titre du document, pas celui de sa couverture dessinee.
+const String _titre = 'Le document';
+
 Future<void> _monter(
   WidgetTester tester, {
   required double largeur,
@@ -52,10 +58,8 @@ Future<void> _monter(
   bool avecImage = true,
   ThemeMode theme = ThemeMode.light,
 }) async {
-  ImageLivre.imageDesTests = avecImage
-      ? (CouvertureLivre c) => FileImage(_fichier(c))
-      : null;
-  addTearDown(() => ImageLivre.imageDesTests = null);
+  ImageDuSite.imageDesTests = avecImage ? _surLeDisque : null;
+  addTearDown(() => ImageDuSite.imageDesTests = null);
   fixerVueCapture(tester, Size(largeur * 4 + 100, largeur * 3 + 40), 2);
   if (avecImage) await _lire(tester, livres, largeur * 2);
   await tester.pumpWidget(
@@ -72,11 +76,9 @@ Future<void> _monter(
                   SizedBox(
                     width: largeur,
                     child: VignetteRessource(
+                      titre: _titre,
                       livre: c,
                       couverture: const CouvertureRessource(
-                        indexTeinte: 1,
-                        motif: MotifCouverture.lignes,
-                        monogramme: 'LC',
                         type: TypeRessource.lecon,
                       ),
                     ),
@@ -198,12 +200,12 @@ void main() {
   test('de la grille a la liste, la meme image decodee : passer de l une a '
       'l autre ne la recharge pas', () {
     for (final double densite in <double>[1, 2, 3]) {
-      final int liste = ImageLivre.palier(64 * densite);
+      final int liste = ImageDuSite.palier(64 * densite);
       // La largeur d'une couverture de la grille : telephone, tablette,
       // ordinateur.
       for (final double grille in <double>[128, 171, 240]) {
         if (grille * densite > 512) continue;
-        expect(ImageLivre.palier(grille * densite), liste);
+        expect(ImageDuSite.palier(grille * densite), liste);
       }
     }
   });
@@ -223,16 +225,19 @@ void main() {
       livres: <CouvertureLivre>[CouvertureLivre.apprendre],
       avecImage: false,
     );
-    expect(find.text('LC'), findsOneWidget);
-    expect(find.text(CouvertureLivre.apprendre.nom), findsNothing);
+    expect(find.text(_titre, findRichText: true), findsOneWidget);
+    expect(
+      find.text(CouvertureLivre.apprendre.nom, findRichText: true),
+      findsNothing,
+    );
   });
 
   testWidgets(
     'sur l etagere de la salle : la meme image ; un support a valider '
     'garde la couverture qui porte sa mention',
     (WidgetTester tester) async {
-      ImageLivre.imageDesTests = (CouvertureLivre c) => FileImage(_fichier(c));
-      addTearDown(() => ImageLivre.imageDesTests = null);
+      ImageDuSite.imageDesTests = _surLeDisque;
+      addTearDown(() => ImageDuSite.imageDesTests = null);
       Future<void> poser(String? mention) => tester.pumpWidget(
         hoteCapture(
           Center(
@@ -240,7 +245,7 @@ void main() {
               width: 120,
               child: CouvertureSupport(
                 titre: 'Coran',
-                couverture: CouvertureRessource.coran('Coran'),
+                couverture: const CouvertureRessource.coran(),
                 livre: CouvertureLivre.moushaf,
                 mention: mention,
               ),

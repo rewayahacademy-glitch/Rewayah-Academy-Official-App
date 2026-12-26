@@ -1,0 +1,686 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+
+import '../../core/i18n/strings.g.dart';
+import '../../core/livres_classe/jeu_points_donnees.g.dart';
+import '../../core/livres_classe/lettres_du_jeu.dart';
+import '../../core/livres_classe/livre_classe.dart';
+import '../../core/livres_classe/partie_points.dart';
+import '../../core/tc_bibliotheque/contenu_arabe.dart' show contientArabe;
+import '../../core/theme/app_mouvement.dart';
+import 'moteur_points.dart';
+
+/// Qui parle.
+enum QuiPoints {
+  /// Khadija, a gauche.
+  khadija,
+
+  /// Bilal, a droite.
+  bilal,
+}
+
+/// Les moments du jeu, dans l'ordre.
+enum MomentPoints {
+  /// On regarde les lettres et leurs points, aussi longtemps qu'on veut.
+  voir,
+
+  /// Les points s'en vont : Bilal eternue, ou Khadija les enleve.
+  histoire,
+
+  /// Une lettre a la fois, la main montre (enfants, la premiere fois).
+  guide,
+
+  /// Tous les points a remettre, sans aide.
+  seul,
+
+  /// Ce qui est su, ce qui reste a renforcer.
+  fin,
+}
+
+/// Une phrase de l'histoire.
+@immutable
+class RepliquePoints {
+  /// Cree une phrase.
+  const RepliquePoints(
+    this.qui,
+    this.texte, {
+    required this.pose,
+    this.touche = false,
+  });
+
+  /// Celui qui la dit.
+  final QuiPoints qui;
+
+  /// Ce qu'il dit.
+  final String texte;
+
+  /// Comment il se tient.
+  final DessinJeu pose;
+
+  /// Vrai : elle attend un toucher. Faux : elle passe seule.
+  final bool touche;
+}
+
+/// Ce que vaut une lettre a la fin de la partie.
+typedef ResultatLettre = ({String lettre, bool sue});
+
+/// L'histoire du jeu « Les points », reprise de la maquette que le directeur a
+/// vue le 22/12/2026 : des lettres entieres, les points qui s'en vont, et
+/// l'eleve qui les remet.
+///
+/// Trois manieres de la raconter, une par age : pour un enfant, Bilal eternue
+/// et les points s'envolent ; pour un adolescent, Khadija les enleve et le met
+/// au defi ; pour un adulte, on montre, on enleve, on remet. Ni chronometre, ni
+/// classement : une erreur se corrige, et la lettre se note « A renforcer ».
+///
+/// Elle ne garde rien sur l'appareil ni sur le serveur.
+class HistoirePoints extends ChangeNotifier {
+  /// Cree l'histoire pour cet [age], jouee sur [moteur].
+  HistoirePoints({
+    required this.age,
+    required this.moteur,
+    this.annoncer,
+    math.Random? hasard,
+  }) : _hasard = hasard ?? math.Random();
+
+  /// L'age du lecteur : la taille qu'il a choisie dans le livre.
+  final AgeLivre age;
+
+  /// La scene.
+  final MoteurPoints moteur;
+
+  /// Dit au lecteur d'ecran ce qu'aucune phrase n'ecrit.
+  final ValueChanged<String>? annoncer;
+
+  final math.Random _hasard;
+
+  /// Le moment.
+  MomentPoints get moment => _moment;
+  MomentPoints _moment = MomentPoints.voir;
+
+  /// La phrase affichee ; `null` : personne ne parle.
+  RepliquePoints? get replique => _replique;
+  RepliquePoints? _replique;
+
+  /// Ce que l'eleve doit faire ; `null` : rien.
+  String? get consigne => _consigne;
+  String? _consigne;
+
+  /// A la fin : chaque lettre, sue ou a renforcer. Vide avant.
+  List<ResultatLettre> get resultat => _resultat;
+  List<ResultatLettre> _resultat = const <ResultatLettre>[];
+
+  DessinJeu _bilal = DessinJeu.bilalCalme;
+  DessinJeu _khadija = DessinJeu.khadijaCalme;
+
+  bool _aLui = false;
+  int _tour = 0;
+  int _bravos = 0;
+  final Map<int, int> _refus = <int, int>{};
+
+  Completer<void>? _attente;
+  Timer? _neuf;
+  Timer? _minuteur;
+  Timer? _rappel;
+  Timer? _efface;
+  Timer? _rentre;
+  bool _ferme = false;
+
+  /// Vrai quand les points se prennent.
+  bool get actif => _aLui;
+
+  /// Vrai quand une phrase vient d'apparaitre : le second d'un double toucher
+  /// etait pour ce qu'il y avait avant, a la meme place.
+  bool get _tropTot => _neuf?.isActive ?? false;
+
+  /// Comment se tient [qui].
+  DessinJeu poseDe(QuiPoints qui) {
+    if (_replique case final RepliquePoints r when r.qui == qui) return r.pose;
+    return qui == QuiPoints.bilal ? _bilal : _khadija;
+  }
+
+  Traductions$livresClasse$jeuPoints$fr get _t => t.livresClasse.jeuPoints;
+
+  // ───────── Les gestes de l'eleve ─────────
+
+  /// L'histoire commence.
+  void commencer() => unawaited(_jouer(() => _raconter(premiere: true)));
+
+  /// Une autre partie, les memes lettres dans un autre ordre.
+  void rejouer() {
+    final List<String> avant = moteur.partie.lettres;
+    final List<String> ordre = <String>[...avant];
+    for (int i = 0; i < 12 && listEquals(ordre, avant); i++) {
+      ordre.shuffle(_hasard);
+    }
+    _refus.clear();
+    _resultat = const <ResultatLettre>[];
+    moteur.recommencer(ordre);
+    unawaited(_jouer(() => _raconter(premiere: false)));
+  }
+
+  /// « J'ai bien regarde. »
+  void vu() {
+    if (_moment == MomentPoints.voir && !_tropTot) _reprendre();
+  }
+
+  /// Un toucher passe la phrase, quand ce n'est pas a l'eleve de jouer.
+  void suite() {
+    if (_aLui || _replique == null || _tropTot) return;
+    if (_moment == MomentPoints.voir || _moment == MomentPoints.fin) return;
+    _reprendre();
+  }
+
+  /// Un point est lache : sur une lettre, ou a cote (`null`).
+  void deposer(int point, PosePoint? ou) {
+    if (!_aLui) {
+      moteur.suivrePartie();
+      return;
+    }
+    _rendreLesRefuses();
+    moteur.cacherMain();
+    if (_moment == MomentPoints.guide) _remontrerPlusTard();
+    final PartiePoints partie = moteur.partie;
+    if (ou == null) {
+      partie.rendre(point);
+      moteur.suivrePartie();
+      return;
+    }
+    final VerdictLettre v = partie.poser(point, ou.lettre, ou.zone);
+    moteur.suivrePartie();
+    switch (v) {
+      case VerdictLettre.juste:
+        _juste(ou.lettre);
+      case VerdictLettre.manque:
+        // Le bon cote : on continue, sans un mot.
+        _taire();
+      case VerdictLettre.place:
+      case VerdictLettre.deTrop:
+      case VerdictLettre.sansPoint:
+      case VerdictLettre.autre:
+        _refuser(ou.lettre, v);
+    }
+  }
+
+  /// Le premier point libre va sur cette lettre : le clavier, le lecteur
+  /// d'ecran.
+  void poserLeSuivant(int lettre, ZonePoints zone) {
+    final int? point = moteur.partie.libre;
+    if (point != null) deposer(point, (lettre: lettre, zone: zone));
+  }
+
+  // ───────── Le recit ─────────
+
+  Future<void> _raconter({required bool premiere}) async {
+    _moment = MomentPoints.voir;
+    _aLui = false;
+    _bilal = DessinJeu.bilalCalme;
+    _khadija = DessinJeu.khadijaCalme;
+    _consigne = null;
+    moteur
+      ..ranger(ArrangementPoints.rangee)
+      ..nommer(tout: true);
+    final (QuiPoints qui, String voir, DessinJeu pose) = switch (age) {
+      AgeLivre.enfants => (
+        QuiPoints.bilal,
+        _t.enfant.voir,
+        DessinJeu.bilalMontre,
+      ),
+      AgeLivre.adolescents => (
+        QuiPoints.khadija,
+        _t.adolescent.voir,
+        DessinJeu.khadijaMontre,
+      ),
+      AgeLivre.adultes => (
+        QuiPoints.bilal,
+        _t.adulte.voir,
+        DessinJeu.bilalMontre,
+      ),
+    };
+    _afficher(RepliquePoints(qui, voir, pose: pose));
+    await _attendre();
+    _moment = MomentPoints.histoire;
+    if (age == AgeLivre.enfants) {
+      await _eternuer();
+      if (premiere) {
+        await _decouvrir();
+        await _guider();
+        await _eternuer();
+      }
+      await _dire(
+        QuiPoints.khadija,
+        _t.enfant.encore,
+        pose: DessinJeu.khadijaMontre,
+      );
+    } else {
+      await _enlever(premiere: premiere);
+    }
+    _laisserFaire();
+  }
+
+  /// Bilal eternue : les points s'envolent.
+  Future<void> _eternuer() async {
+    _afficher(
+      RepliquePoints(QuiPoints.bilal, _t.atchoum, pose: DessinJeu.bilalAh),
+    );
+    await _attendre(AppMouvement.jeuInspire);
+    _khadija = DessinJeu.khadijaSurprise;
+    _afficher(
+      RepliquePoints(QuiPoints.bilal, _t.atchoum, pose: DessinJeu.bilalAtchoum),
+    );
+    moteur.envoler(vent: true);
+    await _attendre(AppMouvement.jeuEnvol);
+    _khadija = DessinJeu.khadijaCalme;
+  }
+
+  /// Sans leurs points, les lettres se confondent.
+  Future<void> _decouvrir() async {
+    _bilal = DessinJeu.bilalGene;
+    await _dire(
+      QuiPoints.khadija,
+      _t.enfant.envoles,
+      pose: DessinJeu.khadijaSurprise,
+    );
+    await _comparer(
+      QuiPoints.khadija,
+      pareilles: _t.enfant.pareilles,
+      perdues: _t.enfant.perdues,
+      pose: DessinJeu.khadijaParle,
+    );
+    _bilal = DessinJeu.bilalCalme;
+    moteur.ranger(ArrangementPoints.rangee);
+    await _dire(
+      QuiPoints.bilal,
+      _t.enfant.remettre,
+      pose: DessinJeu.bilalMontre,
+    );
+  }
+
+  /// Le meme dessin : l'une sur l'autre. Sinon, on ne les reconnait plus.
+  Future<void> _comparer(
+    QuiPoints qui, {
+    required String pareilles,
+    required String perdues,
+    required DessinJeu pose,
+  }) async {
+    final bool meme = memeCorps(moteur.partie.lettres);
+    if (meme) moteur.ranger(ArrangementPoints.superposees);
+    await _dire(qui, meme ? pareilles : perdues, pose: pose);
+  }
+
+  /// Une lettre a la fois, en grand : la consigne dit combien et ou, la main
+  /// montre, l'enfant le fait.
+  Future<void> _guider() async {
+    final PartiePoints partie = moteur.partie;
+    _moment = MomentPoints.guide;
+    for (int i = 0; i < partie.lettres.length; i++) {
+      final FormeLettre f = partie.formes[i];
+      final String nom = nomDe(partie.lettres[i]);
+      moteur
+        ..ranger(ArrangementPoints.seule, devant: i)
+        ..soleil = 0.18 * (i + 1);
+      final QuiPoints qui = i.isEven ? QuiPoints.khadija : QuiPoints.bilal;
+      final DessinJeu joie = i.isEven
+          ? DessinJeu.khadijaBravo
+          : DessinJeu.bilalBravo;
+      if (f.nombre == 0) {
+        moteur.nommer(lettre: i);
+        await _dire(qui, _t.sansPoint(nom: nom), pose: _calmeDe(qui));
+        continue;
+      }
+      _taire();
+      _consigne = _aPoser(partie.lettres[i], f);
+      _aLui = true;
+      notifyListeners();
+      moteur.montrer(i);
+      _remontrerPlusTard();
+      await _attendre();
+      _rappel?.cancel();
+      _consigne = null;
+      _aLui = false;
+      moteur
+        ..cacherMain()
+        ..nommer(lettre: i);
+      await _dire(
+        qui,
+        _t.cest(nom: nom),
+        pose: joie,
+        seul: AppMouvement.jeuJuste,
+      );
+    }
+    _moment = MomentPoints.histoire;
+    moteur.ranger(ArrangementPoints.rangee);
+  }
+
+  /// Adolescents et adultes : on enleve les points, sans eternuement.
+  Future<void> _enlever({required bool premiere}) async {
+    final bool ado = age == AgeLivre.adolescents;
+    final QuiPoints meneur = ado ? QuiPoints.khadija : QuiPoints.bilal;
+    final QuiPoints autre = ado ? QuiPoints.bilal : QuiPoints.khadija;
+    moteur.envoler(vent: false);
+    await _dire(
+      meneur,
+      ado ? _t.adolescent.enlever : _t.adulte.enlever,
+      pose: ado ? DessinJeu.khadijaParle : DessinJeu.bilalParle,
+      seul: premiere ? null : AppMouvement.jeuParole,
+    );
+    if (!premiere) return;
+    await _comparer(
+      autre,
+      pareilles: ado ? _t.adolescent.pareilles : _t.adulte.pareilles,
+      perdues: ado ? _t.adolescent.perdues : _t.adulte.perdues,
+      pose: ado ? DessinJeu.bilalGene : DessinJeu.khadijaParle,
+    );
+    moteur.ranger(ArrangementPoints.rangee);
+    if (ado) {
+      await _dire(
+        QuiPoints.khadija,
+        _t.adolescent.remettre,
+        pose: DessinJeu.khadijaMontre,
+      );
+    }
+  }
+
+  /// A l'eleve de jouer.
+  void _laisserFaire() {
+    _moment = MomentPoints.seul;
+    // Ce qu'il a rate pendant qu'on lui montrait ne compte pas.
+    _refus.clear();
+    moteur
+      ..ranger(ArrangementPoints.rangee)
+      ..soleil = 0.78;
+    // En arabe, le nom ecrit la lettre avec ses points (« جيم ») : il donnerait
+    // la reponse. Il revient avec elle.
+    for (final (int i, String l) in moteur.partie.lettres.indexed) {
+      if (!contientArabe(nomDe(l))) moteur.nommer(lettre: i);
+    }
+    _bilal = DessinJeu.bilalCalme;
+    _khadija = DessinJeu.khadijaCalme;
+    _replique = null;
+    _consigne = switch (age) {
+      AgeLivre.enfants => _t.enfant.consigne,
+      AgeLivre.adolescents => _t.adolescent.consigne,
+      AgeLivre.adultes => _t.adulte.consigne,
+    };
+    _aLui = true;
+    notifyListeners();
+  }
+
+  /// Tous les points sont remis.
+  Future<void> _finir() async {
+    _aLui = false;
+    _consigne = null;
+    moteur
+      ..nommer(tout: true)
+      ..soleil = 1;
+    await _attendre(AppMouvement.jeuJuste);
+    final PartiePoints partie = moteur.partie;
+    _resultat = <ResultatLettre>[
+      for (int i = 0; i < partie.lettres.length; i++)
+        (lettre: partie.lettres[i], sue: partie.sue(i)),
+    ];
+    _moment = MomentPoints.fin;
+    if (age == AgeLivre.enfants) moteur.ranger(ArrangementPoints.parties);
+    _bilal = DessinJeu.bilalBravo;
+    _khadija = DessinJeu.khadijaBravo;
+    _afficher(
+      RepliquePoints(
+        age == AgeLivre.adolescents ? QuiPoints.khadija : QuiPoints.bilal,
+        _bilan(_resultat.where((ResultatLettre r) => r.sue).length),
+        pose: age == AgeLivre.adolescents
+            ? DessinJeu.khadijaBravo
+            : DessinJeu.bilalBravo,
+      ),
+    );
+  }
+
+  /// Ce qui est vrai a la fin : tout est la, ou combien le sont, et ce qu'une
+  /// autre partie donnera. Ni note, ni « c'est rate ».
+  String _bilan(int sues) => switch (age) {
+    AgeLivre.enfants => switch (sues) {
+      0 => _t.enfant.finAucune,
+      1 => _t.enfant.finUne,
+      2 => _t.enfant.finDeux,
+      _ => '${_t.enfant.fin} ${_t.enfant.finTout}',
+    },
+    AgeLivre.adolescents => switch (sues) {
+      0 => _t.adolescent.finAucune,
+      1 => _t.adolescent.finUne,
+      2 => _t.adolescent.finDeux,
+      _ => '${_t.adolescent.fin} ${_t.adolescent.finTout}',
+    },
+    AgeLivre.adultes => switch (sues) {
+      0 => _t.adulte.finAucune,
+      1 => _t.adulte.finUne,
+      2 => _t.adulte.finDeux,
+      _ => '${_t.adulte.fin} ${_t.adulte.finTout}',
+    },
+  };
+
+  // ───────── Juste, ou pas encore ─────────
+
+  void _juste(int lettre) {
+    final LettrePoints l = moteur.lettres[lettre];
+    if (!moteur.calme) l.bondir(0.6);
+    moteur.eclabousser(l.place);
+    if (_moment == MomentPoints.guide) {
+      _reprendre();
+      return;
+    }
+    moteur.nommer(lettre: lettre);
+    if (age == AgeLivre.enfants) {
+      final int i = _bravos++ % 3;
+      final QuiPoints qui = i.isEven ? QuiPoints.khadija : QuiPoints.bilal;
+      _reagir(
+        qui,
+        <String>[_t.enfant.bravo, _t.enfant.exactement, _t.enfant.oeil][i],
+        i.isEven ? DessinJeu.khadijaBravo : DessinJeu.bilalBravo,
+        pour: AppMouvement.jeuJuste,
+      );
+    } else {
+      _taire();
+      // Personne ne parle : a l'ecran, les points changent de couleur ; le
+      // lecteur d'ecran, lui, le dit.
+      annoncer?.call(
+        _t.lus.juste(lettre: lueDe(moteur.partie.lettres[lettre])),
+      );
+      // Au clavier, une lettre faite n'a plus de place ou poser.
+      notifyListeners();
+    }
+    if (moteur.partie.terminee) unawaited(_jouer(_finir));
+  }
+
+  void _refuser(int lettre, VerdictLettre v) {
+    if (!moteur.calme) moteur.lettres[lettre].refuser();
+    _rentre = Timer(AppMouvement.jeuRefus, _rendreLesRefuses);
+    final int fois = _refus[lettre] = (_refus[lettre] ?? 0) + 1;
+    if (_moment == MomentPoints.guide) {
+      // La consigne dit deja quoi faire : la main le remontre.
+      moteur.montrer(lettre, fois: 1);
+      return;
+    }
+    moteur.partie.reprendre(lettre);
+    final (QuiPoints qui, String texte) = _pasEncore(v);
+    _reagir(
+      qui,
+      texte,
+      qui == QuiPoints.khadija ? DessinJeu.khadijaParle : DessinJeu.bilalParle,
+    );
+    if (moteur.partie.formes[lettre].nombre == 0) {
+      moteur.nommer(lettre: lettre);
+    } else if (fois >= 2) {
+      moteur
+        ..nommer(lettre: lettre)
+        ..montrer(lettre, fois: 1);
+    }
+  }
+
+  (QuiPoints, String) _pasEncore(VerdictLettre v) => switch (age) {
+    AgeLivre.enfants => switch (v) {
+      VerdictLettre.sansPoint => (QuiPoints.khadija, _t.enfant.sansPoint),
+      VerdictLettre.place => (QuiPoints.khadija, _t.enfant.place),
+      _ => (QuiPoints.bilal, _t.enfant.autre),
+    },
+    AgeLivre.adolescents => switch (v) {
+      VerdictLettre.sansPoint => (QuiPoints.khadija, _t.adolescent.sansPoint),
+      VerdictLettre.place => (QuiPoints.bilal, _t.adolescent.place),
+      _ => (QuiPoints.khadija, _t.adolescent.autre),
+    },
+    AgeLivre.adultes => switch (v) {
+      VerdictLettre.sansPoint => (QuiPoints.bilal, _t.adulte.sansPoint),
+      VerdictLettre.place => (QuiPoints.khadija, _t.adulte.place),
+      _ => (QuiPoints.khadija, _t.adulte.autre),
+    },
+  };
+
+  /// Les points mal poses rentrent dans la reserve.
+  void _rendreLesRefuses() {
+    _rentre?.cancel();
+    _rentre = null;
+    final PartiePoints partie = moteur.partie;
+    bool bouge = false;
+    for (int p = 0; p < partie.total; p++) {
+      final PosePoint? pose = partie.pose(p);
+      if (pose == null || partie.finie(pose.lettre)) continue;
+      final FormeLettre f = partie.formes[pose.lettre];
+      if (f.nombre > 0 && pose.zone == f.zone) continue;
+      partie.rendre(p);
+      bouge = true;
+    }
+    if (bouge) moteur.suivrePartie();
+  }
+
+  void _remontrerPlusTard() {
+    _rappel?.cancel();
+    _rappel = Timer(AppMouvement.jeuMainRevient, () {
+      if (_moment != MomentPoints.guide || !_aLui) return;
+      if (moteur.tenu == null) moteur.montrer(moteur.devant, fois: 1);
+      _remontrerPlusTard();
+    });
+  }
+
+  // ───────── Parler, attendre ─────────
+
+  void _afficher(RepliquePoints r) {
+    _efface?.cancel();
+    if (r.texte != _replique?.texte) {
+      _neuf?.cancel();
+      _neuf = Timer(AppMouvement.jeuDoubleToucher, () {});
+    }
+    _replique = r;
+    notifyListeners();
+  }
+
+  /// Une reponse a un geste : elle n'arrete pas le jeu.
+  void _reagir(QuiPoints qui, String texte, DessinJeu pose, {Duration? pour}) {
+    final RepliquePoints r = RepliquePoints(qui, texte, pose: pose);
+    _afficher(r);
+    if (pour == null) return;
+    _efface = Timer(pour, () {
+      if (identical(_replique, r)) _taire();
+    });
+  }
+
+  void _taire() {
+    _efface?.cancel();
+    if (_replique == null) return;
+    _replique = null;
+    notifyListeners();
+  }
+
+  /// Dit une phrase ; elle reste jusqu'au toucher, ou passe apres [seul].
+  Future<void> _dire(
+    QuiPoints qui,
+    String texte, {
+    required DessinJeu pose,
+    Duration? seul,
+  }) {
+    _afficher(RepliquePoints(qui, texte, pose: pose, touche: seul == null));
+    return _attendre(seul);
+  }
+
+  Future<void> _attendre([Duration? duree]) {
+    final Completer<void> c = _attente = Completer<void>();
+    if (duree != null) _minuteur = Timer(duree, _reprendre);
+    return c.future;
+  }
+
+  void _reprendre() {
+    _minuteur?.cancel();
+    final Completer<void>? c = _attente;
+    _attente = null;
+    c?.complete();
+  }
+
+  /// Joue un recit ; le precedent, s'il attendait encore, s'arrete la.
+  Future<void> _jouer(Future<void> Function() recit) async {
+    _couper();
+    final int tour = ++_tour;
+    try {
+      await recit();
+    } on _Arretee {
+      assert(_ferme || tour != _tour, 'un recit ne se coupe pas lui-meme');
+    }
+  }
+
+  void _couper() {
+    _minuteur?.cancel();
+    _rappel?.cancel();
+    _rentre?.cancel();
+    final Completer<void>? c = _attente;
+    _attente = null;
+    c?.completeError(const _Arretee());
+  }
+
+  /// La consigne d'une lettre : combien de points, et ou.
+  String _aPoser(String lettre, FormeLettre f) {
+    if (lettre == 'ج') return _t.poser.ventre1;
+    return switch ((f.zone, f.nombre)) {
+      (ZonePoints.dessus, 1) => _t.poser.dessus1,
+      (ZonePoints.dessus, 2) => _t.poser.dessus2,
+      (ZonePoints.dessus, _) => _t.poser.dessus3,
+      (ZonePoints.dessous, 1) => _t.poser.dessous1,
+      (ZonePoints.dessous, _) => _t.poser.dessous2,
+    };
+  }
+
+  static DessinJeu _calmeDe(QuiPoints qui) =>
+      qui == QuiPoints.bilal ? DessinJeu.bilalParle : DessinJeu.khadijaParle;
+
+  @override
+  void dispose() {
+    _ferme = true;
+    _couper();
+    _neuf?.cancel();
+    _efface?.cancel();
+    super.dispose();
+  }
+}
+
+/// Le nom d'une lettre, dans la langue de l'interface.
+String nomDe(String lettre) => t.livresClasse.jeuPoints.lettres[lettre] ?? '';
+
+/// Une lettre comme on la voit, pour le lecteur d'ecran : son nom, combien de
+/// points, et ou.
+String lueDe(String lettre) {
+  final String nom = nomDe(lettre);
+  final Traductions$livresClasse$jeuPoints$lus$fr lus =
+      t.livresClasse.jeuPoints.lus;
+  if (lettre == 'ج') return lus.ventre1(nom: nom);
+  final FormeLettre f = formesDesLettres[lettre]!;
+  return switch ((f.zone, f.nombre)) {
+    (_, 0) => lus.aucun(nom: nom),
+    (ZonePoints.dessus, 1) => lus.dessus1(nom: nom),
+    (ZonePoints.dessus, 2) => lus.dessus2(nom: nom),
+    (ZonePoints.dessus, _) => lus.dessus3(nom: nom),
+    (ZonePoints.dessous, 1) => lus.dessous1(nom: nom),
+    (ZonePoints.dessous, _) => lus.dessous2(nom: nom),
+  };
+}
+
+/// Le recit a ete repris au debut, ou l'ecran est ferme.
+class _Arretee implements Exception {
+  const _Arretee();
+}

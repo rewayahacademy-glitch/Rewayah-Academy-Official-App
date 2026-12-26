@@ -294,3 +294,5 @@ scenarios_paiement_a_verifier_avis.sql
 scenarios_paiement_a_verifier_retours.sql
 scenarios_paiement_a_verifier_suites.sql
 scenarios_paiement_a_verifier_verite.sql
+# La place lue et l'affichage suivent la personne ; chez un parent, ceux de l'enfant ; regarder n'écrit rien (24/12).
+scenarios_reprendre.sql

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +14,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/reagencement.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
+import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/tc_bibliotheque/content_position.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
@@ -28,6 +31,8 @@ import '../../core/widgets/page_shell.dart' show PreneuseDeTete;
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
+import '../livres_classe/libelles_livre_classe.dart' show pageEnMots;
+import 'carte_reprendre.dart';
 import 'carte_ressource.dart';
 import 'document_habille.dart';
 import 'libelles_bibliotheque.dart';
@@ -138,6 +143,15 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
   FiltreCatalogue _filtre = const FiltreCatalogue();
 
   @override
+  void initState() {
+    super.initState();
+    // Ce qui a ete lu sur un autre appareil depuis.
+    if (_commeEleve) {
+      unawaited(ref.read(carnetLectureProvider.notifier).relire());
+    }
+  }
+
+  @override
   void dispose() {
     _recherche.dispose();
     super.dispose();
@@ -160,7 +174,6 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
       recents: valeur?.recents ?? const <LibraryResource>[],
       pourGroupe: valeur?.pourGroupe ?? const <LibraryResource>[],
       etatsOffline: valeur?.etatsOffline ?? const <String, EtatOffline>{},
-      reprise: valeur?.reprise,
       horsLigne: horsLigne,
       requete: _requete,
       filtre: _filtre,
@@ -357,7 +370,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
         ];
       case EtatCatalogue.contenu:
         return <Widget>[
-          if (vue.reprise != null) ..._sectionReprise(context, vue),
+          if (_commeEleve && !vue.rechercheActive)
+            SliverToBoxAdapter(child: _reprendre(vue, tous)),
           ..._sectionRanges(context, vue, tous),
           for (final SectionCatalogue section in vue.sections)
             if (!_commeEleve)
@@ -375,27 +389,17 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
     }
   }
 
-  /// « Continuer » : une seule carte, celle qu'on reprend.
-  ///
-  /// Ce n'est pas une section permanente : elle n'existe que s'il y a
-  /// reellement quelque chose a reprendre (CONTRACTS section 2, invariant 4).
-  List<Widget> _sectionReprise(BuildContext context, VueCatalogue vue) {
-    final ReprisLecture reprise = vue.reprise!;
-    return <Widget>[
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: SectionHeader(titre: t.tc.bibliotheque.sections.continuer),
+  /// « Reprendre » : le dernier document lu, et chez un parent, avec qui il lit.
+  Widget _reprendre(VueCatalogue vue, List<LibraryResource> tous) =>
+      BlocReprendre(
+        documents: <DocumentPlanche>[
+          for (final LibraryResource r in tous) _document(vue, r),
+        ],
+        ouvrir: (DocumentPlanche d) async => widget.onChoisir(
+          tous.firstWhere((LibraryResource r) => r.id == d.id),
+          null,
         ),
-      ),
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.section),
-          child: _carte(context, vue, reprise.ressource, reprise.position),
-        ),
-      ),
-    ];
-  }
+      );
 
   /// Les supports ranges pendant la seance, avec leur point de reprise ;
   /// seulement ceux que le catalogue connait (une carte sans ressource n'aurait
@@ -547,6 +551,9 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
     final DocumentPlanche d = habillerDocument(
       documentDuCatalogue(r, RayonPlanche.documentsDesCours),
       aSonLecteur ? null : vue.etatsOffline[r.id],
+      lecture: _commeEleve
+          ? pageEnMots(ref, ref.watch(lectureProvider).places[r.id])
+          : null,
     );
     return _ouvrable(vue, r, aSonLecteur: aSonLecteur)
         ? d
