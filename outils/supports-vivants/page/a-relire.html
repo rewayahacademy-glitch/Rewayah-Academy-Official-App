@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>À relire par le directeur</title>
+<meta name="claude:search" content="Une page pour relire les livres de classe avant qu'ils entrent dans l'application. En tête, ce qu'« Apprendre à lire » attend pour sortir : quatre titres, dix petits textes et 44 phrases, en dix minutes.<!--META-JEU--> Puis onze points des trois livres dessinés (les ablutions, la prière, les invocations), chacun avec l'image de sa page, et cinq choix à trancher ; le reste d'« Apprendre à lire » ; et, repliés, tous les autres textes, avec leur source. On répond d'un toucher : « Je garde », « À changer », « Tout est bon », « Oui », « Non », « Autrement ». Autres noms : relecture, validation des textes, liste de contrôle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..900&family=Plus+Jakarta+Sans:wght@500..800&display=swap">
+<style>
+@font-face{font-family:UthmanicHafs;src:url(polices/UthmanicHafs-v-3.0.ttf) format("truetype");font-display:block}
+@font-face{font-family:Taha;src:url(polices/UthmanTahaNaskh-Regular.otf) format("opentype");font-display:block}
+:root{color-scheme:light;--p-second:#E3D6F8;--violet:#4E2983;--accent:#6538E4;--pale:#EFE7FC;--encre:#110E20;--doux:#5D5668;--trait:#DDD3EE;--titre:"DM Sans",system-ui,sans-serif;--texte:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:#fff;color:var(--encre);font:500 16px/1.5 var(--texte);overflow-x:clip}
+.large{width:min(1120px,100%);margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+header button:focus-visible,header a:focus-visible,footer textarea:focus-visible{outline-color:#fff}header{background:var(--violet);color:#fff;padding-block:clamp(28px,6vw,52px) clamp(26px,5vw,44px)}
+h1{font:800 clamp(34px,8vw,52px)/1.05 var(--titre);margin:0;text-wrap:balance}
+header p{margin:14px 0 0;max-width:34em;font-size:17px;color:#EDE4FB}
+.compte{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:18px}.compte a{display:grid;grid-template-columns:46px auto;align-items:center;gap:0 8px;color:#fff;font-weight:600;line-height:1.3;min-height:48px;text-decoration:none}.compte a:hover span{text-decoration:underline;text-underline-offset:3px}.compte b{font:800 34px/1 var(--titre)}
+#aller{margin-top:22px;border-color:#fff;background:#fff;color:var(--violet)}
+section{padding-block:26px 10px}
+h2{font:800 clamp(26px,6vw,34px)/1.1 var(--titre);margin:0 0 6px;color:var(--violet)}
+h2+p{margin:0 0 14px;color:var(--doux);max-width:44em}p svg{width:19px;height:19px;vertical-align:-4px;fill:none;stroke:#8B7BAA;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.texte{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;column-gap:14px;padding-block:13px 14px;border-top:1px solid var(--trait);align-items:start}
+.dessin{width:72px;height:92px;background:var(--pale);border-radius:36px 36px 9px 9px;overflow:hidden;padding:6px 6px 0}.dessin svg{display:block;width:100%;height:100%}
+.texte>.dessin{grid-row:1/span 4}.quand{grid-column:2;margin:0;font-weight:600;line-height:1.36;padding-top:3px}
+.ar{margin:0;font:400 clamp(29px,8vw,40px)/1.62 UthmanicHafs;direction:rtl;text-align:right;color:var(--encre);overflow-wrap:break-word}.ar i{display:inline-block;width:.34em}.ar i.ligne{display:block;width:auto;height:.12em}.texte>.ar{grid-column:2/-1}
+.ar.courant{font-family:Taha}.long>.ar{font-size:clamp(25px,6.8vw,33px)}
+.sens{grid-column:2/-1;margin:0 0 4px;color:var(--doux);font-size:15px;line-height:1.42}
+.source{grid-column:2/-1;margin:0;font-size:14px;line-height:1.42;color:var(--doux)}a{color:var(--accent);text-underline-offset:3px}
+.salla{font:400 1.4em/.6 Taha}.uni{white-space:nowrap}[data-sajda]>.ar{padding-top:.28em}
+/* Sans dessin (les invocations) : le texte prend toute la largeur. */
+.nu{grid-template-columns:minmax(0,1fr) 44px}.nu>.quand{grid-column:1}.nu>.ar,.nu>.sens,.nu>.source{grid-column:1/-1}
+button{font:600 16px/1.25 var(--texte);color:var(--encre);background:#fff;border:1.5px solid #B9A9D8;border-radius:12px;min-height:46px;padding:9px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.signal{width:44px;height:44px;min-height:44px;padding:0;border-color:transparent;background:none;display:grid;place-items:center;color:#8B7BAA;margin-top:-5px}.signal svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}.signal[aria-pressed=true]{background:#A53A17;border-color:#A53A17}
+.note{grid-column:1/-1;margin-top:10px}.note b{display:block;color:#A53A17;margin-bottom:6px}
+textarea{display:block;width:100%;min-height:84px;border:1.5px solid #B9A9D8;border-radius:12px;padding:12px;font:500 16px/1.45 var(--texte);color:inherit;background:#fff;resize:vertical}
+.gestes{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.gestes figure{margin:0;text-align:center}.gestes .dessin{width:100%;height:auto;aspect-ratio:1/1.02;border-radius:42px 42px 10px 10px}.gestes figcaption{font-weight:600;font-size:14.5px;line-height:1.3;margin-top:6px}.gestes span{display:block;color:var(--doux);font-weight:500}
+.question{border-top:1px solid var(--trait);padding-block:22px 28px}.question h3{margin:0 0 6px}.question .ar{color:var(--encre)}.choix-q{display:grid;gap:10px;margin:12px 0 10px;max-width:640px}.choix-q button{display:grid;gap:2px;text-align:left;justify-items:start;padding:14px 18px;border-radius:16px;height:auto;min-height:64px}.choix-q b{font-size:18px;line-height:1.35}.choix-q span{font-weight:500;font-size:15px}
+.choix-q.images{max-width:760px}.choix-q.images button{grid-template-columns:72px minmax(0,1fr);column-gap:14px;align-content:center}.choix-q.images .dessin{grid-row:1/span 2;background:#fff;width:72px;height:92px;border-radius:36px 36px 9px 9px}.choix-q.images button:not([aria-pressed=true]) .dessin{background:var(--pale)}.choix-q.images b{align-self:end}.choix-q.images span{align-self:start}
+.fini{border-top:1px solid var(--trait);padding-block:20px 26px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.fini span{color:var(--doux)}
+footer{background:var(--violet);color:#fff;padding-block:30px 40px;margin-top:20px}footer h2{color:#fff}footer p{margin:0 0 6px;max-width:44em;color:#EDE4FB}footer textarea{border-color:#fff;color:var(--encre);max-width:640px}
+.etat{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--encre);color:#fff;border-radius:12px;padding:10px 18px;font-weight:600;line-height:1.35;text-align:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
+.ou{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}.ou a{color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.fin-v{display:inline-flex;align-items:center;justify-content:center;width:1.36em;height:1.36em;border-radius:50%;box-shadow:inset 0 0 0 1px var(--accent);line-height:1;margin:3px 2px}
+/* Les livres de lecture : les noms des règles, et les mots pris dans un verset, lot par lot */
+h3{font:800 24px/1.15 var(--titre);margin:34px 0 6px;color:var(--violet)}h3~p{margin:0 0 12px;max-width:44em}
+.lot{border-top:1px solid var(--trait)}.lot summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:58px;padding-block:8px;cursor:pointer;list-style:none;font-size:17px}.lot summary::-webkit-details-marker{display:none}.lot summary::before{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2.4px 2.4px 0;transform:rotate(-45deg);margin-inline:4px 2px;flex:none}.lot[open] summary::before{transform:rotate(45deg)}.lot summary>span{margin-left:auto;color:var(--doux);font-weight:600;font-size:15px}.lot em{font-style:normal;color:var(--accent)}.lot summary:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:10px}.lot>p{margin:0 0 10px;max-width:44em}
+.mots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 34px}.mots li{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:12px;align-content:start;align-items:start;border-top:1px solid var(--trait);padding-block:8px 12px}
+.noms4 .trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}.noms4 .trois span{font-size:13px;color:var(--doux)}.noms4 .trois .ar{margin:0;font-size:clamp(23px,6.4vw,29px);text-align:left}
+.mots .ar{font-size:27px;line-height:1.72;color:#857D94}.mots .ar b{font-weight:400;color:var(--encre)}.mots .ar i{width:auto;font:600 .7em/1 var(--texte)}.mots .signal{margin-top:2px}.mots .source,.porte-m{grid-column:1/-1}.porte-m{margin:0 0 3px;font-size:15px;line-height:1.42}.anglais .ar,#lire-tout .ar{color:var(--encre)}.anglais .ar i{width:.34em}.en{grid-column:1/-1;margin:2px 0 3px;font-weight:700;font-size:17px;line-height:1.4}.anglais .porte-m{margin:4px 0 0}
+/* Ce qui est décidé : le sujet, la réponse, ce qui est fait. Un livre déjà relu : replié. */
+.decisions{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 34px}.decisions li{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:12px;align-content:start;align-items:start;border-top:1px solid var(--trait);padding-block:12px 14px}.decisions p{margin:0}.decisions .sujet{font-weight:600;padding-top:3px}.decisions .rep{grid-column:1/-1;font:800 20px/1.25 var(--titre);color:var(--violet);margin-top:2px}.decisions .source{grid-column:1/-1;margin-top:3px}.decisions .ar{grid-column:1/-1;order:1;font-size:27px;line-height:1.7;margin-top:4px}
+.plie{border-top:1px solid var(--trait)}.plie>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:58px;padding-block:8px;cursor:pointer;list-style:none;font-size:19px}.plie>summary::-webkit-details-marker{display:none}.plie>summary::before{content:"";width:9px;height:9px;border:solid var(--accent);border-width:0 2.4px 2.4px 0;transform:rotate(-45deg);margin-inline:4px 2px;flex:none}.plie[open]>summary::before{transform:rotate(45deg)}.plie>summary>span{margin-left:auto;color:var(--doux);font-weight:600;font-size:15px}.plie>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:10px}.plie>p{margin:0 0 12px;max-width:44em;color:var(--doux)}
+.page-vue{margin:12px 0 4px;max-width:460px;border:1px solid var(--trait);border-radius:14px;overflow:hidden}.page-vue svg{display:block;width:100%;height:auto}
+/* Un point d'un livre dessiné : la phrase, ce qu'il faut savoir, l'image de sa page, et deux réponses. */
+.vues{grid-template-columns:minmax(0,1fr)!important}.vues>li{padding-block:20px 28px!important}.vues .lieu{margin:0;font-size:15px;font-weight:600;color:var(--doux)}.vues .dit{font:800 21px/1.3 var(--titre)!important;color:var(--violet);margin:2px 0 6px!important;text-wrap:balance}.savoir{margin:0;max-width:40em}.vue{margin:14px 0 0;max-width:420px}.vue svg{display:block;width:100%;height:auto;border:1px solid var(--trait);border-radius:10px}.vue figcaption{margin-top:6px;font-size:14px;color:var(--doux)}.aussi{max-width:260px}.ici{fill:none;stroke:#A53A17;stroke-width:6}.rappel{font-weight:600;color:var(--encre)!important}
+@media(min-width:760px){.vues>li{display:grid!important;grid-template-columns:minmax(260px,340px) minmax(0,1fr);column-gap:40px;align-content:start}.vues>li>*{grid-column:2}.vues .vue{grid-column:1;grid-row:1/span 12;margin:0}.vues .aussi{grid-column:2;grid-row:auto;margin-top:16px;max-width:200px}.vues .deux{margin-top:0!important;width:100%}}
+/* Un choix : la question en peu de mots, ce que dirait la page, trois réponses, puis le détail replié. */
+.cinq{grid-template-columns:minmax(0,1fr)!important}.cinq>li{padding-block:20px 22px!important}.cinq h3{margin:0 0 4px;font-size:22px;text-wrap:balance}.projet{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:var(--pale);max-width:46em}.projet p{margin:0 0 8px}.projet p:last-child{margin:0}.projet .ar{font-size:clamp(25px,6.8vw,31px)!important}.cinq .deux{max-width:460px!important;margin:0 0 14px}.cinq .trois-r{grid-template-columns:1fr 1fr 1.35fr!important}.cinq .plie>summary{font-size:17px}.cinq .plie h4{display:block;font:800 18px/1.25 var(--titre);color:var(--violet);margin:14px 0 4px}.cinq .plie>p{margin:0 0 10px}.lettres{color:var(--encre);font-weight:600}.lignes .nom{margin:0;padding-top:5px;line-height:1.42}.lignes .nom b{font-weight:700}
+/* Une chose à trancher : ce qu'on lit, où c'est, et deux réponses. */
+.choisir{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 34px}@media(min-width:760px){.choisir.deux-c{grid-template-columns:1fr 1fr}}.choisir.mots-c>li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-content:space-between}.mots-c .ar{grid-column:2;grid-row:1/span 2}.mots-c .dit{grid-column:1;grid-row:1;align-self:end}.mots-c .source{grid-column:1;grid-row:2;align-self:start}.mots-c .deux,.mots-c .note{grid-column:1/-1}.choisir>li{display:flex;flex-direction:column;border-top:1px solid var(--trait);padding-block:12px 18px}.choisir .dit{margin:0;font-weight:600;line-height:1.4}.choisir .source{margin:2px 0 0}.choisir .ar{font-size:clamp(30px,8vw,36px)}
+.choisir .deux{margin-top:auto;padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px}.choisir .deux button{padding-inline:8px}.choisir [data-v=change][aria-pressed=true]{background:#A53A17;border-color:#A53A17}.choisir .note{margin-top:12px;max-width:420px}
+h4{font:800 19px/1.25 var(--titre);margin:16px 0 4px;color:var(--violet)}.choisir h4{margin:0 0 6px;display:flex;flex-direction:column;font:600 16px/1.4 var(--texte);color:var(--encre)}.choisir h4 span{font:400 clamp(32px,8.6vw,38px)/1.5 Taha;direction:rtl;text-align:right}
+/* Nos phrases : l'arabe, le français, « À changer » à côté de chacune, et une seule réponse pour toutes. */
+.choisir.seule{grid-template-columns:minmax(0,1fr)}.seule h4{display:block;font:700 15px/1.4 var(--texte);color:var(--doux);margin:16px 0 0}.seule h4:first-child{margin-top:0}.nos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 34px}.nos li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border-top:1px solid var(--trait);padding-block:4px 2px}.nos .ar{grid-column:1/-1;font-size:clamp(27px,7.4vw,31px);line-height:1.6}.nos p:not(.ar){margin:0;line-height:1.35}.nos .signal{width:auto;margin:0;padding:0 0 0 10px;font-size:15px;color:var(--accent)}.nos .signal[aria-pressed=true]{padding:0 12px;color:#fff}.nos .note{margin:4px 0 10px;max-width:none}.choisir .un{grid-template-columns:minmax(0,1fr);max-width:420px;padding-top:18px}.un button{min-height:56px;font-size:18px;font-weight:700;border-color:var(--accent);color:var(--accent)}.un button[aria-pressed=true]{color:#fff}
+/* La partie d'un jeu, image par image ; au-dessus, la page privée où l'on joue pour de vrai. */
+.jouer{display:inline-flex;align-items:center;justify-content:center;min-height:56px;min-width:min(100%,220px);padding-inline:28px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:18px;text-decoration:none}
+.partie{list-style:none;margin:14px 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,150px),1fr));gap:18px 14px}.partie img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--trait);background:var(--pale)}.partie p{margin:8px 0 0;font-size:15px;line-height:1.4}
+.recit{list-style:none;margin:0;padding:0}.recit li{border-top:1px dashed var(--trait);padding-block:4px 9px}.recit .ar{font-size:clamp(25px,6.8vw,29px);line-height:1.7}.recit p:last-child{margin:0;color:var(--doux);font-size:15px;line-height:1.42}
+.remarques{max-width:46em;padding-bottom:10px}.remarques p{margin:0 0 14px}.dedans{font:400 1.45em/1.2 UthmanicHafs;direction:rtl;unicode-bidi:isolate}.plie em{font-style:normal;color:var(--accent)}.plie .plie>summary{font-size:17px}.lot .suite:disabled{display:none}
+.phrases{grid-column:1/-1;list-style:none;margin:10px 0 4px;padding:0}.phrases li{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid var(--trait);padding-block:2px}.phrases li:first-child{border-top:0}.phrases span{flex:none;color:var(--doux);font-size:15px;font-weight:600}.phrases .ar{font-weight:400;font-size:clamp(27px,7.4vw,36px)}
+.versets{grid-column:2/-1;margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--doux)}.a-savoir{border-top:1px solid var(--trait);margin:0;padding-block:16px;max-width:44em}.suite{margin-block:6px 22px}
+@media(max-width:620px){.lot summary>span,.plie>summary>span{grid-column:2;margin:0}}
+@media(min-width:860px){
+.texte{grid-template-columns:104px minmax(0,1fr) minmax(0,1.2fr) 44px;column-gap:26px;padding-block:18px}.dessin{width:104px;height:132px;border-radius:52px 52px 11px 11px}.texte>.dessin{grid-row:1/span 3}
+.texte>.quand,.texte>.sens,.texte>.source{grid-column:2}.texte>.ar{grid-column:3;grid-row:1/span 3}.texte>.signal{grid-column:4;grid-row:1}.source{margin-top:4px}
+.nu{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px}.nu.texte>.quand,.nu.texte>.sens,.nu.texte>.source{grid-column:1}.nu>.ar{grid-column:2}.nu.texte>.signal{grid-column:3}
+.gestes{grid-template-columns:repeat(9,minmax(0,1fr))}.texte>.phrases{grid-column:3;grid-row:1/span 3;margin:0}.versets{grid-column:2/-1}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<header><div class="large"><h1>À relire par le directeur</h1><p id="t-g">Une seule chose presse : « Apprendre à lire » attend votre lecture pour sortir. Dix minutes au plus. Le reste peut attendre.</p><nav class="compte" aria-label="Ce qui vous attend"><a href="#sortie"><b data-reste="#sortie .lot"><!--SORTIE--></b><span>réponses avant la sortie d'« Apprendre à lire »</span></a><!--JEU--><a href="#dessines"><b data-reste="[id^=dessine-]"><!--DESSINES--></b><span>points dans les trois livres dessinés</span></a><a href="#choix"><b data-reste="#choix"><!--CHOIX--></b><span>choix, pour ce qui leur manque</span></a><a href="#lire"><b data-reste="#lire .lot"><!--LIRE--></b><span>lignes du reste d'« Apprendre à lire », sans urgence</span></a></nav><button type="button" id="aller">Commencer</button><nav class="ou" aria-label="Aller à une partie"><a href="#attend">Ce qui attend aussi</a><a href="#decide">Ce qui est décidé</a><a href="#textes">Tous les textes</a></nav></div></header>
+<main class="large">
+<!--SECTIONS-->
+</main>
+<footer><div class="large"><h2>Autre chose à dire ?</h2><p>Le pilote lit vos réponses ici et les fait appliquer.</p><textarea id="mot" aria-label="Autre chose à dire" maxlength="3000"></textarea></div></footer>
+<p class="etat" id="etat" role="status" aria-live="polite" hidden></p>
+<script>
+{
+  const $ = (s, z = document) => z.querySelector(s), $$ = (s, z = document) => [...z.querySelectorAll(s)], notes = {};
+  let base = null, minuteur = 0, premiere = true; // premiere : au premier chargement seulement, ouvrir le groupe où l'on en est ; ensuite, rien ne s'ouvre ni ne se ferme tout seul
+  const dire = (t, long) => { const e = $("#etat"); e.textContent = t; e.hidden = false; clearTimeout(minuteur); minuteur = setTimeout(() => { e.hidden = true; }, long ? 6000 : 1600); };
+  /** « Je garde », « À changer » : une chose à trancher, sa réponse, et ce qui reste dans son groupe et en tête de page. */
+  const lots = $$(".lot"), choses = (z = document) => $$(".choisir>li", z), reponse = (l) => $(".deux [aria-pressed=true]", l)?.dataset.v ?? "", reste = (z) => choses(z).filter((l) => !reponse(l));
+  /** Nos phrases : une seule réponse pour toutes ; ce qu'il a marqué « À changer » se compte à part. */
+  const marques = (l) => $$(".nos .signal[aria-pressed=true]", l).length;
+  const dirLot = (l) => { const N = $$(".nos li", l).length; if (N) { const n = marques(l), fait = !reste(l).length; $(".un button", l).textContent = n ? "Le reste est bon" : "Tout est bon"; $(".suite", l).hidden = true; $("summary em", l).textContent = (fait ? "relues" : `${N} phrases, une réponse`) + (n ? `, ${n} à changer` : ""); return; }
+    const r = reste(l).length, c = choses(l).filter((x) => reponse(x) === "change").length, b = $(".suite", l), dernier = !lots.some((x) => x !== l && reste(x).length), choix = l.id === "choix"; $("summary em", l).textContent = (r ? `${r} ${choix ? "à trancher" : "à relire"}` : choix ? "tranchés" : "relus") + (c ? `, ${c} à changer` : ""); b.hidden = choix && r > 0; b.textContent = r === choses(l).length ? "Je garde tout" : r ? "Je garde le reste" : "Ouvrir la suite"; b.disabled = !r && dernier; };
+  /** Le bas du bloc « Avant la sortie » : ce qui se passe maintenant, dès qu'il a répondu à tout. */
+  const dirSortie = () => { const S = $$("#sortie .lot"), fait = S.every((l) => !reste(l).length), n = S.reduce((a, l) => a + marques(l) + choses(l).filter((x) => reponse(x) === "change").length, 0), e = $("#sortie-fin"); e.hidden = !fait; if (fait) e.textContent = n ? `Merci. Vous avez tout lu. Nous corrigeons ce que vous avez marqué (${n}), puis le livre sort.` : "Merci. Vous avez tout lu : le livre n'attend plus rien de vous."; };
+  const compter = () => { const n = reste().length; lots.forEach(dirLot); dirSortie(); $$("[data-reste]").forEach((b) => { b.textContent = $$(b.dataset.reste).flatMap(reste).length; }); if (!n) $("#t-g").textContent = "Vous avez répondu à tout, merci."; $("#aller").hidden = !n; $("#aller").textContent = n === choses().length ? "Commencer" : "Continuer"; };
+  /** Ce qu'il a déjà relu, dit sur le titre replié. */
+  const dirPlis = () => $$(".plie").forEach((d) => { const F = $$(":scope>.fini button", d), e = $("summary em", d), n = $$(".signal[aria-pressed=true]", d).length; if (e) e.textContent = (F.length && F.every((b) => b.getAttribute("aria-pressed") === "true") ? ", relu" : "") + (n ? `, ${n} à corriger` : ""); });
+  const ouvrir = (l) => { l.open = true; l.scrollIntoView({ block: "start", behavior: "auto" }); $("summary", l).focus({ preventScroll: true }); };
+  /** Aller à une partie : ouvrir ce qui la tient fermée, puis s'y rendre. */
+  const montrer = (id) => { const e = document.getElementById(id); if (!e) return; for (let d = e; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true; e.scrollIntoView({ block: "start", behavior: "auto" }); };
+  for (const a of $$('a[href^="#"]')) a.addEventListener("click", (v) => { v.preventDefault(); montrer(a.hash.slice(1)); }); if (location.hash) montrer(location.hash.slice(1));
+  /** Ses corrections déjà appliquées dans les livres : jusqu'à cette heure-là, elles ne s'affichent plus « à corriger ». */
+  const FAITES = { "inv-2": "2026-12-23T21:08:00.000Z" };
+  // Une écriture à la fois par réponse ; si elle échoue, on le dit.
+  const files = {}, mots = (b) => (b.dataset.mots ? { mots: b.dataset.mots, ou: b.dataset.ou } : {});
+  /** Le champ « Dites ce qui ne va pas » d'un texte : il n'existe que si on l'a demandé. */
+  const champ = (b) => { const id = b.dataset.id; let t = document.getElementById("note-" + id); if (t) return t; const n = document.createElement("div"); n.className = "note"; n.innerHTML = '<b></b><textarea maxlength="1500" aria-label="Ce qui ne va pas" placeholder="Dites ce qui ne va pas"></textarea>'; n.firstChild.textContent = b.dataset.nom ?? "À corriger"; t = n.lastChild; t.id = "note-" + id; ($$(".source", b.parentElement).at(-1) ?? b.parentElement.lastElementChild).after(n); t.addEventListener("input", () => garder(id, t, { corriger: true, ...mots(b) })); return t; };
+  /** Le même champ, sous une réponse qui demande un mot de plus. */
+  const DIRE = { change: ["À changer", "Dites ce qu'il faut changer"], autre: ["Autrement", "Dites comment"] };
+  const champChoix = (l, v) => { let n = $(":scope>.note", l); if (!n) { n = document.createElement("div"); n.className = "note"; n.innerHTML = '<b></b><textarea maxlength="1500"></textarea>'; $(".deux", l).after(n); $("textarea", n).addEventListener("input", (e) => garder(l.dataset.id, e.target, { reponse: reponse(l), ...mots(l) })); } const t = $("textarea", n); $("b", n).textContent = DIRE[v][0]; t.placeholder = DIRE[v][1]; t.setAttribute("aria-label", DIRE[v][1]); return t; };
+  const poser = (l, v) => { $$(".deux button", l).forEach((b) => presser(b, b.dataset.v === v)); if (DIRE[v]) champChoix(l, v).parentElement.hidden = false; else if ($(":scope>.note", l)) $(":scope>.note", l).hidden = true; };
+  const repondre = (l, v) => { poser(l, v); ecrire(l.dataset.id, { reponse: v, note: DIRE[v] ? champChoix(l, v).value.trim() : "", ...mots(l) }); };
+  const ecrire = (id, valeur) => { if (!base) { dire("Pas enregistré : dites votre réponse au pilote.", true); return; } files[id] = (files[id] ?? Promise.resolve()).then(() => base.doc("relecture/" + id).set({ ...valeur, le: new Date().toISOString() })).then(() => dire("Enregistré"), () => dire("Pas enregistré. Touchez encore une fois.", true)); };
+  const presser = (b, oui) => b.setAttribute("aria-pressed", String(oui));
+  // « Commencer », « Continuer » : la première chose qui attend, dans l'ordre de la page ; un groupe s'ouvre, le jeu se montre.
+  const parties = $$(".lot,#jeu"); $("#aller").addEventListener("click", () => { const l = parties.find((x) => reste(x).length); if (!l) return; if (l.id === "jeu") montrer("jeu"); else ouvrir(l); });
+  const garder = (id, champ, autre = {}) => { clearTimeout(notes[id]); notes[id] = setTimeout(() => ecrire(id, { ...autre, note: champ.value.trim() }), 900); };
+  for (const b of $$(".signal")) b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true", t = champ(b); presser(b, oui); t.parentElement.hidden = !oui; if (oui) t.focus(); dirPlis(); compter(); ecrire(b.dataset.id, { corriger: oui, note: t.value.trim(), ...mots(b) }); });
+  // Toucher la même réponse une seconde fois l'enlève : un doigt qui glisse ne décide rien.
+  for (const l of choses()) for (const b of $$(".deux button", l)) b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.v; repondre(l, v); if (DIRE[v]) champChoix(l, v).focus(); compter(); });
+  // « Je garde tout » garde ce qui n'a pas de réponse, ferme le groupe et ouvre le suivant.
+  for (const l of lots) $(".suite", l).addEventListener("click", () => { reste(l).forEach((x) => repondre(x, "garde")); compter(); l.open = false; const i = lots.indexOf(l), s = [...lots.slice(i + 1), ...lots.slice(0, i)].find((x) => reste(x).length); if (s) ouvrir(s); else $("#attend").scrollIntoView({ block: "start" }); });
+  for (const b of $$(".fini button")) b.addEventListener("click", () => { const oui = b.getAttribute("aria-pressed") !== "true"; presser(b, oui); $("span", b.parentElement).hidden = !oui; dirPlis(); ecrire(b.dataset.id, { relu: oui }); });
+  for (const b of $$(".choix-q button")) b.addEventListener("click", () => { $$("button", b.parentElement).forEach((x) => presser(x, x === b)); ecrire(b.dataset.q, { reponse: b.dataset.v, mots: $("b", b).textContent }); });
+  $("#mot").addEventListener("input", () => garder("mot", $("#mot")));
+  const remettre = (id, d) => {
+    if (id === "mot") { if (document.activeElement !== $("#mot")) $("#mot").value = d.note ?? ""; return; }
+    if (FAITES[id] && (d.le ?? "") <= FAITES[id]) return;
+    const q = $$(`.choix-q [data-q="${id}"]`); if (q.length) { q.forEach((x) => presser(x, x.dataset.v === d.reponse)); return; }
+    const s = $(`.signal[data-id="${id}"]`); if (s) { if (!d.corriger && !document.getElementById("note-" + id)) return; const t = champ(s); presser(s, !!d.corriger); t.parentElement.hidden = !d.corriger; if (document.activeElement !== t) t.value = d.note ?? ""; return; }
+    const l = $(`.choisir>[data-id="${id}"]`); if (l) { poser(l, d.reponse ?? ""); if (DIRE[d.reponse] && document.activeElement !== champChoix(l, d.reponse)) champChoix(l, d.reponse).value = d.note ?? ""; return; }
+    const f = $(`.fini [data-id="${id}"]`); if (f) { presser(f, !!d.relu); $("span", f.parentElement).hidden = !d.relu; }
+  };
+  compter();
+  (async () => { try { base = await window.claude?.use?.("db"); } catch { base = null; } if (!base) { dire("Vos réponses ne peuvent pas être gardées ici. Dites-les au pilote.", true); return; } base.collection("relecture").onSnapshot((s) => { s.docs.forEach((d) => remettre(d.id, d.data())); compter(); dirPlis(); if (premiere) { premiere = false; const i = lots.findIndex((l) => reste(l).length); lots.forEach((l, k) => { l.open = k === i; }); } }, () => dire("Vos réponses d'avant ne se chargent pas. Rouvrez la page.", true)); })();
+}
+</script>
+</body>
+</html>

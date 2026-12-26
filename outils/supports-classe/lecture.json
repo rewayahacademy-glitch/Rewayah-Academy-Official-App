@@ -1,0 +1,575 @@
+{
+ "quoi": "« Apprendre à lire », chapitres 6 et 7 : les règles de la récitation, puis l'écriture du Mushaf et celle de tous les jours (onze leçons, cinq révisions). « ۝ » : le signe de fin de verset. Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ~ » : l'écriture de tous les jours (« _ » : une espace dans la même case) ; le reste, nos lettres et nos syllabes. O, C, T, F : la page d'ouverture, l'annonce d'un chapitre, un texte à lire, la fin d'un chapitre. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
+ "unites": [
+  {
+   "seance": 1,
+   "code": "C6",
+   "titre": "Les règles de la récitation",
+   "page": {
+    "court": "Les règles",
+    "signe": "بَا بِي بُو",
+    "resume": "On récite le Coran comme on l'a entendu. On allonge plus ou moins, on s'arrête à la fin du verset, et quelques lettres changent de son devant d'autres.",
+    "apprend": [
+     "Les allongements, et l'arrêt en fin de verset",
+     "Le noun sans voyelle, le tanwin et le mim",
+     "La nasalisation, la qalqala, le ra, le lam du nom d'Allah"
+    ],
+    "contient": "7 leçons, 2 révisions",
+    "eleve": {
+     "tu": "Écoute d'abord, puis imite. Le nom de la règle vient après.",
+     "vous": "Écoutez d'abord, puis imitez. Le nom de la règle vient après."
+    },
+    "enseignant": "Récitez la ligne, l'élève l'imite. On n'interroge pas sur le nom des règles."
+   },
+   "lignes": []
+  },
+  {
+   "seance": 2,
+   "code": "L37",
+   "titre": "L'allongement de deux temps",
+   "regle": "الْمَدُّ الطَّبِيعِيُّ",
+   "groupes": [
+    {
+     "de": 4,
+     "titre": "Des versets entiers"
+    }
+   ],
+   "lignes": [
+    "بَا بِي بُو",
+    "=قَالَ =قِيلَ =يَقُولُ",
+    "=هَٰذَا =بِهِۦ =لَهُۥ",
+    "=وَأَنَّهُۥ =هُوَ =أَضۡحَكَ =وَأَبۡكَىٰ",
+    "=وَأَنَّهُۥ =هُوَ =أَمَاتَ =وَأَحۡيَا",
+    "=وَأَنَّهُۥ =هُوَ =أَغۡنَىٰ =وَأَقۡنَىٰ",
+    "=رَفَعَ =سَمۡكَهَا =فَسَوَّىٰهَا"
+   ]
+  },
+  {
+   "seance": 3,
+   "code": "L38",
+   "titre": "Les allongements longs, et l'arrêt en fin de verset",
+   "regle": "الْمَدُّ الْفَرْعِيُّ",
+   "colonnes": [
+    1,
+    3
+   ],
+   "entete": [
+    "deux temps",
+    "plus long"
+   ],
+   "groupes": [
+    {
+     "de": 4,
+     "titre": "Devant une hamza"
+    },
+    {
+     "de": 5,
+     "titre": "Devant une lettre doublée"
+    },
+    {
+     "de": 6,
+     "titre": "À la fin du verset : le mot, puis sa fin quand on s'arrête",
+     "regle": "الْوَقْفُ"
+    },
+    {
+     "de": 10,
+     "titre": "Le signe de la fin d'un verset, et son numéro"
+    },
+    {
+     "de": 12,
+     "titre": "Des versets entiers"
+    }
+   ],
+   "lignes": [
+    "مَا مَآ",
+    "فِي فِيٓ",
+    "هُۥ هُۥٓ",
+    "=جَآءَ =ٱلسَّمَآءِ",
+    "=ٱلضَّآلِّينَ =دَآبَّةٍ",
+    "=ٱلۡعَٰلَمِينَ مِينۡ",
+    "=ٱلۡفَلَقِ لَقۡ",
+    "=بِرَحۡمَةٍ مَهۡ",
+    "=أَحَدًا دَا",
+    "۝١ ۝٢ ۝٣ ۝٤ ۝٥",
+    "۝٦ ۝٧ ۝٨ ۝٩ ۝١٠",
+    "=وَٱلسَّمَآءِ =ذَاتِ =ٱلۡبُرُوجِ",
+    "=إِنَّآ =أَعۡطَيۡنَٰكَ =ٱلۡكَوۡثَرَ"
+   ]
+  },
+  {
+   "seance": 4,
+   "code": "L39",
+   "titre": "Le noun sans voyelle et le tanwin : clair, ou fondu",
+   "regle": "النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ",
+   "colonnes": [
+    1,
+    2
+   ],
+   "entete": [
+    "clair",
+    "fondu"
+   ],
+   "groupes": [
+    {
+     "de": 3,
+     "titre": "Clair : la lettre d'après vient de la gorge"
+    },
+    {
+     "de": 5,
+     "titre": "Fondu : il passe dans la lettre d'après"
+    }
+   ],
+   "lignes": [
+    "نۡ ن",
+    "دٌ دࣱ",
+    "=مِنۡهُمۡ =يَنۡهَىٰ",
+    "=وَإِنَّكَ =لَعَلَىٰ =خُلُقٍ =عَظِيمࣲ",
+    "=مَرَجَ =ٱلۡبَحۡرَيۡنِ =يَلۡتَقِيَانِ",
+    "=بَيۡنَهُمَا =بَرۡزَخࣱ =لَّا =يَبۡغِيَانِ",
+    "=إِنَّ =ٱلۡمُتَّقِينَ =فِي =ظِلَٰلࣲ =وَعُيُونࣲ",
+    "=فَمَن =يَعۡمَلۡ =مِثۡقَالَ =ذَرَّةٍ =خَيۡرࣰا =يَرَهُۥ"
+   ]
+  },
+  {
+   "seance": 5,
+   "code": "L40",
+   "titre": "Le noun sans voyelle et le tanwin : changé, ou caché",
+   "groupes": [
+    {
+     "de": 2,
+     "titre": "Changé en mim : un petit mim le dit"
+    },
+    {
+     "de": 5,
+     "titre": "Caché : le son passe par le nez"
+    }
+   ],
+   "lignes": [
+    "نۢ دُۢ",
+    "=فَأَنۢبَتۡنَا =فِيهَا =حَبࣰّا",
+    "=لَآ =أُقۡسِمُ =بِهَٰذَا =ٱلۡبَلَدِ",
+    "=وَأَنتَ =حِلُّۢ =بِهَٰذَا =ٱلۡبَلَدِ",
+    "=فَٱصۡبِرۡ =صَبۡرࣰا =جَمِيلًا",
+    "=وَوَضَعۡنَا =عَنكَ =وِزۡرَكَ",
+    "=لَقَدۡ =خَلَقۡنَا =ٱلۡإِنسَٰنَ =فِيٓ =أَحۡسَنِ =تَقۡوِيمࣲ",
+    "=إِنَّآ =أَنزَلۡنَٰهُ =فِي =لَيۡلَةِ =ٱلۡقَدۡرِ"
+   ]
+  },
+  {
+   "seance": 6,
+   "code": "L41",
+   "titre": "Le mim sans voyelle, et la nasalisation",
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "Un noun ou un mim doublé : le son dure, par le nez",
+     "regle": "الشَّدَّةُ وَالْغُنَّةُ"
+    },
+    {
+     "de": 3,
+     "titre": "Le mim sans voyelle, clair"
+    },
+    {
+     "de": 4,
+     "titre": "Caché devant ب"
+    },
+    {
+     "de": 5,
+     "titre": "Fondu dans un autre mim"
+    }
+   ],
+   "lignes": [
+    "=إِنَّ =ثُمَّ",
+    "=إِنَّ =ٱلۡأَبۡرَارَ =لَفِي =نَعِيمࣲ",
+    "=أَلَمۡ =نَشۡرَحۡ =لَكَ =صَدۡرَكَ",
+    "=وَأَمۡدَدۡنَٰهُم =بِفَٰكِهَةࣲ =وَلَحۡمࣲ =مِّمَّا =يَشۡتَهُونَ",
+    "=لَهُمۡ =فِيهَا =فَٰكِهَةࣱ =وَلَهُم =مَّا =يَدَّعُونَ"
+   ]
+  },
+  {
+   "seance": 7,
+   "code": "R7",
+   "titre": "Des versets entiers",
+   "lignes": [
+    "=أَفَلَا =يَنظُرُونَ =إِلَى =ٱلۡإِبِلِ =كَيۡفَ =خُلِقَتۡ",
+    "=وَإِلَى =ٱلسَّمَآءِ =كَيۡفَ =رُفِعَتۡ",
+    "=وَإِلَى =ٱلۡجِبَالِ =كَيۡفَ =نُصِبَتۡ",
+    "=وَإِلَى =ٱلۡأَرۡضِ =كَيۡفَ =سُطِحَتۡ",
+    "=قَالَ =رَبِّ =ٱشۡرَحۡ =لِي =صَدۡرِي",
+    "=إِنَّ =ٱلۡمُتَّقِينَ =فِي =مَقَامٍ =أَمِينࣲ",
+    "=إِنَّا =كُلَّ =شَيۡءٍ =خَلَقۡنَٰهُ =بِقَدَرࣲ",
+    "=عَلَّمَ =ٱلۡإِنسَٰنَ =مَا =لَمۡ =يَعۡلَمۡ"
+   ]
+  },
+  {
+   "seance": 8,
+   "code": "L42",
+   "titre": "Deux lettres pareilles, ou proches",
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "On voit deux lettres, on entend la seconde, doublée"
+    },
+    {
+     "de": 6,
+     "titre": "Des versets entiers"
+    }
+   ],
+   "lignes": [
+    "بَلۡ رَ بَرَّ",
+    "إِذۡ ذَ إِذَّ",
+    "قَدۡ تَ قَتَّ",
+    "=أَرَدتُّمۡ =عُدتُّمۡ",
+    "=حَصَدتُّمۡ =تَوَاعَدتُّمۡ",
+    "=أَلَمۡ =نَجۡعَل =لَّهُۥ =عَيۡنَيۡنِ",
+    "=وَٱجۡعَل =لِّي =وَزِيرࣰا =مِّنۡ =أَهۡلِي",
+    "=وَلَقَد =تَّرَكۡنَٰهَآ =ءَايَةࣰ =فَهَلۡ =مِن =مُّدَّكِرࣲ"
+   ]
+  },
+  {
+   "seance": 9,
+   "code": "L43",
+   "titre": "La qalqala, le ra, le lam du nom d'Allah",
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "La qalqala : la lettre rebondit",
+     "regle": "الْقَلْقَلَةُ"
+    },
+    {
+     "de": 5,
+     "titre": "Le ra : épais, puis fin",
+     "regle": "التَّفْخِيمُ وَالتَّرْقِيقُ"
+    },
+    {
+     "de": 8,
+     "titre": "Le lam du nom d'Allah : épais, puis fin",
+     "regle": "لَامُ لَفْظِ الْجَلَالَةِ"
+    }
+   ],
+   "lignes": [
+    "أَقۡ أَطۡ أَبۡ",
+    "أَجۡ أَدۡ",
+    "=لَمۡ =يَلِدۡ =وَلَمۡ =يُولَدۡ",
+    "=قُلۡ =أَعُوذُ =بِرَبِّ =ٱلۡفَلَقِ",
+    "رَ رُ رِ",
+    "=رَجُلٌ =رِجَالࣱ",
+    "=سَلَٰمٌ =هِيَ =حَتَّىٰ =مَطۡلَعِ =ٱلۡفَجۡرِ",
+    "=ٱللَّهُ =لِلَّهِ",
+    "=ٱللَّهُمَّ =بِٱللَّهِ",
+    "=فَٱللَّهُ =فَلِلَّهِ",
+    "=بِسۡمِ =ٱللَّهِ =ٱلرَّحۡمَٰنِ =ٱلرَّحِيمِ",
+    "=ٱلۡحَمۡدُ =لِلَّهِ =رَبِّ =ٱلۡعَٰلَمِينَ"
+   ]
+  },
+  {
+   "seance": 10,
+   "code": "R8",
+   "titre": "Des passages",
+   "passages": [
+    1,
+    7,
+    11
+   ],
+   "lignes": [
+    "=أَلَمۡ =نَجۡعَلِ =ٱلۡأَرۡضَ =مِهَٰدࣰا",
+    "=وَٱلۡجِبَالَ =أَوۡتَادࣰا",
+    "=وَخَلَقۡنَٰكُمۡ =أَزۡوَٰجࣰا",
+    "=وَجَعَلۡنَا =نَوۡمَكُمۡ =سُبَاتࣰا",
+    "=وَجَعَلۡنَا =ٱلَّيۡلَ =لِبَاسࣰا",
+    "=وَجَعَلۡنَا =ٱلنَّهَارَ =مَعَاشࣰا",
+    "=ٱلَّذِي =خَلَقَنِي =فَهُوَ =يَهۡدِينِ",
+    "=وَٱلَّذِي =هُوَ =يُطۡعِمُنِي =وَيَسۡقِينِ",
+    "=وَإِذَا =مَرِضۡتُ =فَهُوَ =يَشۡفِينِ",
+    "=وَٱلَّذِي =يُمِيتُنِي =ثُمَّ =يُحۡيِينِ",
+    "=سُبۡحَٰنَ =رَبِّكَ =رَبِّ =ٱلۡعِزَّةِ =عَمَّا =يَصِفُونَ",
+    "=وَسَلَٰمٌ =عَلَى =ٱلۡمُرۡسَلِينَ",
+    "=وَٱلۡحَمۡدُ =لِلَّهِ =رَبِّ =ٱلۡعَٰلَمِينَ"
+   ]
+  },
+  {
+   "seance": 11,
+   "code": "F6",
+   "titre": "Fin du chapitre 6",
+   "page": {
+    "sais": {
+     "tu": [
+      "Tu allonges au bon endroit, et tu t'arrêtes à la fin du verset.",
+      "Tu entends quand le noun, le tanwin et le mim changent.",
+      "Tu lis des passages entiers."
+     ],
+     "vous": [
+      "Vous allongez au bon endroit, et vous vous arrêtez à la fin du verset.",
+      "Vous entendez quand le noun, le tanwin et le mim changent.",
+      "Vous lisez des passages entiers."
+     ]
+    },
+    "avant": "La révision 8 se lit verset par verset, en s'arrêtant à chacun.",
+    "suite": [
+     "Chapitre 7",
+     "L'écriture du Mushaf et l'écriture de tous les jours",
+     "On apprend les derniers signes du Mushaf."
+    ]
+   },
+   "lignes": []
+  },
+  {
+   "seance": 12,
+   "code": "C7",
+   "titre": "L'écriture du Mushaf et l'écriture de tous les jours",
+   "page": {
+    "court": "L'écriture",
+    "signe": "۝",
+    "resume": "Le Mushaf garde sa propre écriture. On apprend ses derniers signes, puis comment le même mot s'écrit dans un livre de tous les jours.",
+    "apprend": [
+     "Les signes d'arrêt",
+     "Les lettres qu'on dit sans les écrire, et celles qu'on écrit sans les dire",
+     "La hamza, au milieu et à la fin du mot"
+    ],
+    "contient": "4 leçons, 3 révisions",
+    "eleve": {
+     "tu": "Compare les deux colonnes : le mot est le même, seule l'écriture change.",
+     "vous": "Comparez les deux colonnes : le mot est le même, seule l'écriture change."
+    },
+    "enseignant": "L'écriture du Mushaf ne se corrige jamais. Montrez-la d'abord, puis celle de tous les jours."
+   },
+   "lignes": []
+  },
+  {
+   "seance": 13,
+   "code": "L44",
+   "titre": "Les signes d'arrêt",
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "Un petit jim : on s'arrête, ou on continue"
+    },
+    {
+     "de": 2,
+     "titre": "« Sala » : on peut s'arrêter, il vaut mieux continuer"
+    },
+    {
+     "de": 3,
+     "titre": "« Qala » : on peut continuer, il vaut mieux s'arrêter"
+    },
+    {
+     "de": 4,
+     "titre": "Un petit mim : on doit s'arrêter"
+    },
+    {
+     "de": 5,
+     "titre": "Trois points, deux fois : on s'arrête à l'un ou à l'autre"
+    },
+    {
+     "de": 6,
+     "titre": "Ce signe marque un verset de prosternation"
+    }
+   ],
+   "lignes": [
+    "=وَلَهُمۡ =فِيهَا =مَنَٰفِعُ =وَمَشَارِبُۚ =أَفَلَا =يَشۡكُرُونَ",
+    "=ٱدۡخُلُوهَا =بِسَلَٰمࣲۖ =ذَٰلِكَ =يَوۡمُ =ٱلۡخُلُودِ",
+    "=هُمۡ =دَرَجَٰتٌ =عِندَ =ٱللَّهِۗ =وَٱللَّهُ =بَصِيرُۢ =بِمَا =يَعۡمَلُونَ",
+    "=وَلَا =يَحۡزُنكَ =قَوۡلُهُمۡۘ =إِنَّ =ٱلۡعِزَّةَ =لِلَّهِ =جَمِيعًاۚ =هُوَ =ٱلسَّمِيعُ =ٱلۡعَلِيمُ",
+    "=ذَٰلِكَ =ٱلۡكِتَٰبُ =لَا =رَيۡبَۛ =فِيهِۛ =هُدࣰى =لِّلۡمُتَّقِينَ",
+    "۩"
+   ]
+  },
+  {
+   "seance": 14,
+   "code": "L45",
+   "titre": "Les lettres qu'on dit sans les écrire",
+   "colonnes": [
+    1,
+    9
+   ],
+   "entete": [
+    "dans le Mushaf",
+    "tous les jours"
+   ],
+   "groupes": [
+    {
+     "de": 8,
+     "titre": "Un alif qu'on écrit sans le dire"
+    }
+   ],
+   "lignes": [
+    "=ٱلصَّلَوٰةَ ~الصَّلَاةَ",
+    "=ٱلزَّكَوٰةَ ~الزَّكَاةَ",
+    "=ٱلۡحَيَوٰةِ ~الْحَيَاةِ",
+    "=كِتَٰبٌ ~كِتَابٌ",
+    "=هَٰذَا ~هَٰذَا",
+    "=ذَٰلِكَ ~ذَٰلِكَ",
+    "=ٱلَّيۡلِ ~اللَّيْلِ",
+    "=كَانُواْ ~كَانُوا",
+    "=أَنَا۠ ~أَنَا"
+   ]
+  },
+  {
+   "seance": 15,
+   "code": "L46",
+   "titre": "La hamza au milieu du mot",
+   "colonnes": [
+    1,
+    10
+   ],
+   "entete": [
+    "dans le Mushaf",
+    "tous les jours"
+   ],
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "Posée sur un alif"
+    },
+    {
+     "de": 4,
+     "titre": "Posée sur un waw"
+    },
+    {
+     "de": 6,
+     "titre": "Posée sur un ya"
+    },
+    {
+     "de": 9,
+     "titre": "Posée sur la ligne, dans le Mushaf"
+    }
+   ],
+   "lignes": [
+    "=سَأَلَ ~سَأَلَ",
+    "=ٱلرَّأۡسُ ~الرَّأْسُ",
+    "=يَأۡكُلُ ~يَأْكُلُ",
+    "=يُؤۡمِنُ ~يُؤْمِنُ",
+    "=فُؤَادُ ~فُؤَادُ",
+    "=ٱلذِّئۡبُ ~الذِّئْبُ",
+    "=سُئِلَ ~سُئِلَ",
+    "=أُوْلَٰٓئِكَ ~أُولَٰئِكَ",
+    "=شَيۡـࣰٔا ~شَيْئًا",
+    "=يَسۡـَٔلُونَكَ ~يَسْأَلُونَكَ"
+   ]
+  },
+  {
+   "seance": 16,
+   "code": "L47",
+   "titre": "La hamza à la fin du mot",
+   "colonnes": [
+    1,
+    9
+   ],
+   "entete": [
+    "dans le Mushaf",
+    "tous les jours"
+   ],
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "Seule, sur la ligne"
+    },
+    {
+     "de": 5,
+     "titre": "Posée sur un alif"
+    },
+    {
+     "de": 7,
+     "titre": "Posée sur un waw"
+    },
+    {
+     "de": 9,
+     "titre": "Posée sur un ya"
+    }
+   ],
+   "lignes": [
+    "=ٱلسَّمَآءِ ~السَّمَاءِ",
+    "=ٱلۡمَآءِ ~الْمَاءِ",
+    "=شَيۡءࣲ ~شَيْءٍ",
+    "=دِفۡءࣱ ~دِفْءٌ",
+    "=بَدَأَ ~بَدَأَ",
+    "=ٱقۡرَأۡ ~اقْرَأْ",
+    "=يَبۡدَؤُاْ ~يَبْدَأُ",
+    "=ٱمۡرُؤٌاْ ~امْرُؤٌ",
+    "=قُرِئَ ~قُرِئَ"
+   ]
+  },
+  {
+   "seance": 17,
+   "code": "R9",
+   "titre": "Des passages",
+   "passages": [
+    1,
+    5,
+    10
+   ],
+   "lignes": [
+    "=قَدۡ =أَفۡلَحَ =ٱلۡمُؤۡمِنُونَ",
+    "=ٱلَّذِينَ =هُمۡ =فِي =صَلَاتِهِمۡ =خَٰشِعُونَ",
+    "=وَٱلَّذِينَ =هُمۡ =عَنِ =ٱللَّغۡوِ =مُعۡرِضُونَ",
+    "=وَٱلَّذِينَ =هُمۡ =لِلزَّكَوٰةِ =فَٰعِلُونَ",
+    "=ٱلشَّمۡسُ =وَٱلۡقَمَرُ =بِحُسۡبَانࣲ",
+    "=وَٱلنَّجۡمُ =وَٱلشَّجَرُ =يَسۡجُدَانِ",
+    "=وَٱلسَّمَآءَ =رَفَعَهَا =وَوَضَعَ =ٱلۡمِيزَانَ",
+    "=أَلَّا =تَطۡغَوۡاْ =فِي =ٱلۡمِيزَانِ",
+    "=وَأَقِيمُواْ =ٱلۡوَزۡنَ =بِٱلۡقِسۡطِ =وَلَا =تُخۡسِرُواْ =ٱلۡمِيزَانَ",
+    "=لَا =تُحَرِّكۡ =بِهِۦ =لِسَانَكَ =لِتَعۡجَلَ =بِهِۦٓ",
+    "=إِنَّ =عَلَيۡنَا =جَمۡعَهُۥ =وَقُرۡءَانَهُۥ",
+    "=فَإِذَا =قَرَأۡنَٰهُ =فَٱتَّبِعۡ =قُرۡءَانَهُۥ",
+    "=ثُمَّ =إِنَّ =عَلَيۡنَا =بَيَانَهُۥ"
+   ]
+  },
+  {
+   "seance": 18,
+   "code": "R10",
+   "titre": "Des versets et des phrases",
+   "lignes": [
+    "=وَٱلَّذِينَ =هُمۡ =لِأَمَٰنَٰتِهِمۡ =وَعَهۡدِهِمۡ =رَٰعُونَ",
+    "=وَٱلَّذِينَ =هُمۡ =عَلَىٰ =صَلَوَٰتِهِمۡ =يُحَافِظُونَ",
+    "=أُوْلَٰٓئِكَ =هُمُ =ٱلۡوَٰرِثُونَ",
+    "=ٱلَّذِينَ =يَرِثُونَ =ٱلۡفِرۡدَوۡسَ =هُمۡ =فِيهَا =خَٰلِدُونَ",
+    "=وَأَقِيمُواْ =ٱلصَّلَوٰةَ =وَءَاتُواْ =ٱلزَّكَوٰةَ =وَٱرۡكَعُواْ =مَعَ =ٱلرَّٰكِعِينَ",
+    "=رَبَّنَا =ٱغۡفِرۡ =لِي =وَلِوَٰلِدَيَّ =وَلِلۡمُؤۡمِنِينَ =يَوۡمَ =يَقُومُ =ٱلۡحِسَابُ",
+    "=إِنَّا =نَحۡنُ =نَزَّلۡنَا =ٱلذِّكۡرَ =وَإِنَّا =لَهُۥ =لَحَٰفِظُونَ",
+    "=إِنَّ =ٱلَّذِينَ =ءَامَنُواْ =وَعَمِلُواْ =ٱلصَّٰلِحَٰتِ =سَيَجۡعَلُ =لَهُمُ =ٱلرَّحۡمَٰنُ =وُدࣰّا",
+    "=يَٰٓأَيُّهَا =ٱلَّذِينَ =ءَامَنُواْ =ٱذۡكُرُواْ =ٱللَّهَ =ذِكۡرࣰا =كَثِيرࣰا",
+    "=فَإِنَّ =مَعَ =ٱلۡعُسۡرِ =يُسۡرًا",
+    "=إِنَّ =مَعَ =ٱلۡعُسۡرِ =يُسۡرࣰا"
+   ]
+  },
+  {
+   "seance": 19,
+   "code": "R11",
+   "titre": "Des phrases dans l'écriture de tous les jours",
+   "lignes": [
+    "~الْهَوَاءُ_دَافِئٌ،_وَالسَّمَاءُ_زَرْقَاءُ.",
+    "~هَٰؤُلَاءِ_أَصْدِقَائِي،_وَأَنَا_مَعَهُمْ.",
+    "~لَعِبُوا_فِي_الْحَدِيقَةِ،_ثُمَّ_شَرِبُوا_الْمَاءَ.",
+    "~سَأَلَ_أَخِي_سُؤَالًا_عَنِ_الْبِئْرِ_الْقَدِيمَةِ.",
+    "~جَاءَ_ضَيْفٌ_فِي_الْمَسَاءِ،_فَهَيَّأَ_أَبِي_الشَّايَ.",
+    "~بَدَأَ_الدَّرْسُ،_فَاقْرَأْ_بِهُدُوءٍ."
+   ]
+  },
+  {
+   "seance": 20,
+   "code": "F7",
+   "titre": "Fin du chapitre 7",
+   "page": {
+    "sais": {
+     "tu": [
+      "Tu reconnais les signes d'arrêt du Mushaf.",
+      "Tu lis la hamza, où qu'elle soit posée.",
+      "Tu lis dans le Mushaf, et dans un livre de tous les jours."
+     ],
+     "vous": [
+      "Vous reconnaissez les signes d'arrêt du Mushaf.",
+      "Vous lisez la hamza, où qu'elle soit posée.",
+      "Vous lisez dans le Mushaf, et dans un livre de tous les jours."
+     ]
+    },
+    "avant": "Une page du Mushaf se lit lentement, sans aide. C'est le but de ce livre.",
+    "suite": [
+     "Chapitre 8",
+     "Les sourates courtes",
+     "On lit les sourates des bases, puis on les récite."
+    ]
+   },
+   "lignes": []
+  }
+ ]
+}

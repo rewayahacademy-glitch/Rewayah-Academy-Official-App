@@ -1,0 +1,14 @@
+{
+  "apprendre": [
+    { "edition": 1, "pourquoi": "première édition", "reperes": [["L1",15],["L2",15],["A",1],["L3",18],["L4",13],["L5",11],["L6",5],["L7",13],["L8",11],["L9",5],["L10",13],["L11",11],["R1",10],["L12",11],["L13",10],["L14",9],["L15",10],["L16",9],["L17",10],["L18",9],["L19",7],["L20",9],["L21",9],["L22",7],["L23",7],["R2",11],["T1",1],["T2",1],["L24",8],["L25",10],["L26",11],["L27",10],["L28",10],["R3",6],["T3",1],["T4",1],["L29",11],["L30",10],["L31",10],["R4",10],["T5",1],["T6",1],["L32",11],["L33",11],["L34",11],["T7",1],["T8",1],["L35",11],["R5",6],["T9",1],["T10",1],["L36",10],["R6",10],["L37",7],["L38",13],["L39",8],["L40",8],["L41",5],["R7",8],["L42",8],["L43",12],["R8",13],["L44",6],["L45",9],["L46",10],["L47",9],["R9",13],["R10",11],["R11",6],["S",1],["L48",5],["L49",3],["R12",6],["L50",6],["N9",11],["L51",3],["R13",6],["L52",7],["L53",4],["R14",6],["L54",5],["N8",15],["L55",9],["R15",6],["L56",3],["L57",8],["R16",6],["L58",11],["L59",6],["R17",6],["L60",5],["L61",8],["R18",17]] }
+  ],
+  "ablutions": [
+    { "edition": 1, "pourquoi": "première édition", "reperes": [["bismillah",1],["mains",1],["bouche-nez",1],["visage",1],["bras-droit",1],["bras-gauche",1],["tete",1],["oreilles",1],["pied-droit",1],["pied-gauche",1],["attestation-1",1],["attestation-2",1],["tawwabin",1],["ordre",1]] }
+  ],
+  "priere": [
+    { "edition": 1, "pourquoi": "première édition", "reperes": [["debout",1],["takbir",1],["ouverture-1",1],["ouverture-2",1],["refuge",1],["basmala",1],["fatiha",1],["sourate",1],["ruku",1],["leve",1],["louange",1],["sujud",1],["pardon",1],["sujud-2",1],["deuxieme-unite",1],["tachahhoud-1",1],["tachahhoud-2",1],["tachahhoud-3",1],["tachahhoud-4",1],["unites-suivantes",1],["salat-1",1],["salat-2",1],["salat-3",1],["salat-4",1],["salut-droite",1],["salut-gauche",1],["cinq-prieres",1]] }
+  ],
+  "invocations": [
+    { "edition": 1, "pourquoi": "première édition", "reperes": [["table",1],["table-oubli",1],["table-finie",1],["saluer",1],["eternuer",1],["entendre",1],["repondre",1],["cadeau",1],["reveil",1],["nuit",1],["porte-fermee",1],["porte-ouverte",1],["maison-sortie",1],["maison-entree",1],["mosquee-entree",1],["mosquee-sortie",1],["colere",1],["parents",1],["livre",1]] }
+  ]
+}
