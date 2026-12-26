@@ -2814,15 +2814,21 @@ void main() {
       _cahier('d', 'Al-Ikhlas', 22),
     ];
     for (final int nombre in const <int>[2, 4]) {
-      for (final (double, double) cas in const <(double, double)>[
-        (320, 1),
-        (320, 2),
-        (390, 2),
-        (768, 1),
-        (768, 2),
+      // Les points de fin de seance, et les cahiers d'un cours sans present.
+      for (final (double, double, bool) cas in const <(double, double, bool)>[
+        (320, 1, false),
+        (320, 2, false),
+        (390, 2, false),
+        (768, 1, false),
+        (768, 2, false),
+        (320, 1, true),
+        (320, 2, true),
+        (390, 2, true),
+        (768, 2, true),
       ]) {
         for (final TextDirection sens in TextDirection.values) {
-          testWidgets('$nombre cahiers, ${cas.$1.toInt()} px, '
+          testWidgets('$nombre ${cas.$3 ? 'points' : 'cahiers'}, '
+              '${cas.$1.toInt()} px, '
               'texte x${cas.$2.toInt()}, ${sens.name}', (
             WidgetTester tester,
           ) async {

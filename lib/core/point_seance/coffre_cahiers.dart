@@ -69,17 +69,10 @@ class CoffreIllisible implements Exception {
 }
 
 /// Le coffre de cet appareil.
-CoffreCahiers coffreDeLAppareil() {
-  final StockageNavigateur? navigateur = stockageDuNavigateur();
-  if (navigateur == null) return CoffreCahiersTelephone();
-  final CoffreCahiersNavigateur coffre = CoffreCahiersNavigateur(navigateur);
-  try {
-    coffre.oublierLesVieux();
-  } on Object catch (erreur) {
-    journalDev('stockage du navigateur refuse : ${erreur.runtimeType}');
-  }
-  return coffre;
-}
+CoffreCahiers coffreDeLAppareil() => switch (stockageDuNavigateur()) {
+  final StockageNavigateur navigateur => CoffreCahiersNavigateur(navigateur),
+  null => CoffreCahiersTelephone(),
+};
 
 /// Le stockage d'un navigateur : des textes, par cle.
 abstract interface class StockageNavigateur {
@@ -127,10 +120,19 @@ class CoffreCahiersNavigateur implements CoffreCahiers {
 
   /// Une session expiree que personne ne rouvre ne laisse rien pour toujours :
   /// au-dela de [AppDelais.gardeNavigateurMax], tout s'efface, quel que soit le
-  /// compte.
-  void oublierLesVieux() {
+  /// compte. Les gestes et les envois de [connecte] restent : l'heure de
+  /// l'appareil peut etre fausse, et il est la pour les envoyer.
+  void oublierLesVieux({String? connecte}) {
+    final List<String> siens = <String>[
+      if (connecte != null)
+        for (final RayonCahier r in <RayonCahier>[
+          RayonCahier.brouillons,
+          RayonCahier.envois,
+        ])
+          _debut(connecte, r),
+    ];
     for (final String cle in _stockage.cles) {
-      if (!cle.startsWith(_racine)) continue;
+      if (!cle.startsWith(_racine) || siens.any(cle.startsWith)) continue;
       final int? jour = _lue(_stockage.lire(cle))?.$1;
       if (jour == null ||
           _aujourdhui - jour > AppDelais.gardeNavigateurMax.inDays) {
@@ -337,6 +339,22 @@ class CoffreCahiersMemoire implements CoffreCahiers {
 final Provider<CoffreCahiers> coffreCahiersProvider = Provider<CoffreCahiers>(
   (Ref _) => CoffreCahiersMemoire(),
 );
+
+/// Le menage du navigateur, une fois qu'on sait qui est la (ou que personne ne
+/// l'est) : voir [CoffreCahiersNavigateur.oublierLesVieux].
+final Provider<void> menageCahiersProvider = Provider<void>((Ref ref) {
+  final CoffreCahiers coffre = ref.watch(coffreCahiersProvider);
+  if (coffre is! CoffreCahiersNavigateur) return;
+  final (PorteAcces porte, String? personne) = ref.watch(
+    sessionProvider.select((SessionState s) => (s.porte, s.profileId)),
+  );
+  if (personne == null && porte != PorteAcces.deconnecte) return;
+  try {
+    coffre.oublierLesVieux(connecte: personne);
+  } on Object catch (erreur) {
+    journalDev('stockage du navigateur refuse : ${erreur.runtimeType}');
+  }
+});
 
 /// Une seance dans un rayon.
 typedef PlaceCoffre = (RayonCahier, String);

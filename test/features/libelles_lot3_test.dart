@@ -207,11 +207,11 @@ void main() {
       expect(find.text('À terminer'), findsOneWidget);
     });
 
-    test('la deconnexion parle des « cahiers de transmission »', () {
+    test('la deconnexion parle des « points de fin de seance »', () {
       expect(
         t.enseignant.profil.deconnexionConsequence,
-        'Votre journée, vos créneaux et vos cahiers de transmission restent '
-        'enregistrés. Il faudra un nouveau lien de connexion pour revenir.',
+        'Votre journée, vos créneaux et vos points de fin de séance '
+        'restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.',
       );
     });
 
