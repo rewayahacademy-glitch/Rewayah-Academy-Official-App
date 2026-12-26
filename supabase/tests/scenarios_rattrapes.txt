@@ -137,6 +137,7 @@ scenarios_moteurs_droits.sql
 scenarios_moteurs_parite.sql
 isole scenarios_moteurs_reference.sql
 scenarios_mouvements_et_paiements_par_pages.sql
+scenarios_mouvements_apres_rattachement.sql
 scenarios_nom_propre.sql
 isole scenarios_noms_classes.sql
 isole scenarios_nos_enseignants.sql
