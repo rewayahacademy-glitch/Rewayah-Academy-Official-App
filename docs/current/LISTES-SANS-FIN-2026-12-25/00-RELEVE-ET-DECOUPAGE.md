@@ -320,13 +320,15 @@ La relecture du pilote a trouvé un écran faux que les essais ordinaires ne voi
 voile gris couvrait la page (défaut du compilateur web, `../COMPILATEUR-WEB-2026-12-23.md`). Chaque geste de ce lot a donc été
 joué dans Chromium, sur l'application entière, avec un serveur d'essai qui répond oui, non, ou dont la réponse se perd :
 
-- **douze gestes, trois issues chacun**, la bonne phrase à chaque fois et rien dans la console : remettre un e-mail en file, en
-  écrire un, publier un avis, créer un lien, le fermer, supprimer un compte, le restaurer, planifier une évaluation, écrire son
-  résultat, l'annuler, marquer une anomalie traitée, fixer la nouvelle date d'une séance ;
+- **seize gestes**, la bonne phrase à chaque issue et rien dans la console : remettre un e-mail en file, en écrire un, publier un
+  avis, créer un lien, le fermer, supprimer un compte, le restaurer, planifier une évaluation, écrire son résultat, l'annuler,
+  marquer une anomalie traitée, fixer la nouvelle date d'une séance ; et chez la famille, demander la suppression de son compte,
+  y renoncer, supprimer le profil d'un enfant, déposer un avis sur le site ;
 - **« Fixer cette date »** avait le même défaut : la date était fixée, la ligne ne le disait pas ;
 - **une réponse perdue relit la liste** aussi dans Évaluations et Qualité : la phrase invite à vérifier, la liste gardait l'état
   d'avant ;
-- **le retour, puis « Avancer »**, ordinateur et téléphone ; **les paiements rouverts sans réseau**, au téléphone.
+- **le retour, puis « Avancer »**, avec un contrôle ouvert ou une boîte posée sur la page, ordinateur et téléphone ; **les
+  paiements rouverts sans réseau**, au téléphone.
 
 ## Retouches sur ces pages, vues en relisant les images (26/12)
 
@@ -366,9 +368,12 @@ calendrier, une image en grand ou une page posée par un geste, non.
 - **Une règle, écrite une fois** (`lib/core/navigation/retour_ferme_feuille.dart`) : ce qui est posé sur la page sans adresse à
   lui se referme d'abord, la page reste, le retour suivant la quitte. Rien à inscrire pour un écran à venir.
 - **Une question posée depuis une boîte** se ferme la première, et répond non. Une surface qui interdit sa fermeture reste, comme
-  avec le retour d'Android. Une alerte touchée ferme la boîte et ouvre sa page.
-- Essais : `test/router/retour_surface_posee_test.dart`, 31, sur le vrai routeur, au bureau et dans un onglet de la famille, à 390
-  et à 1440. Huit fautes posées, toutes refusées. Et dans un vrai navigateur, Chromium, à 390 et à 1280 : la boîte « Refuser
+  avec le retour d'Android.
+- **« Avancer », ou une alerte touchée**, ouvre une autre page : tout ce qui est posé sur celle-ci part, sans animation. Dans un
+  onglet de la famille, une boîte à moitié refermée restait dessous et se voyait un instant au retour. Le détail d'une liste, lui,
+  reste ouvert dessous.
+- Essais : `test/router/retour_surface_posee_test.dart`, 60, sur le vrai routeur, au bureau et dans un onglet de la famille, à 390
+  et à 1440. Onze fautes posées, toutes refusées. Et dans un vrai navigateur, Chromium, à 390 et à 1280 : la boîte « Refuser
   l'avis » ouverte, le retour la referme et l'avis reste ; puis la liste, à sa place ; puis la page d'avant.
 
 ## Point 16 : une réponse perdue se vérifie

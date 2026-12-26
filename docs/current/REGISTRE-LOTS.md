@@ -28,12 +28,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   compté depuis aujourd'hui, et non depuis le prochain cours : autour du 8 mars, il annonce un changement déjà passé quand la classe
   commence. On change le montage, jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au
   Nouvel An, une petite demande à part.
-- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : À LIVRER, cinq demandes, dans cet ordre :
-  #1187 (la base seule), #1185, #1191, #1196, puis `claude/listes-lignes`, qui porte aussi deux défauts trouvés en chemin : le
-  retour du navigateur sur ce qui est posé sur la page, et les réponses perdues. L'Historique se lit un mois à la fois ; les autres
-  listes, vingt lignes avec leur total. **Quatorze migrations, chacune avant l'application de sa demande** : `20261226398920`
-  (et `398910` seule, un autre jour, à une heure calme) ; `398930`, `398935`, `398940`, `398945`, `398955`, `398960`, `398965` ;
-  `398970`, `398975`, `398980` ; `398985`, `400310`. Fiche : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
+- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : À LIVRER, deux demandes : #1202, qui réunit
+  #1187, #1185 et #1191, puis #1196, qui porte aussi les avis et les suppressions en une ligne, et trois défauts trouvés en chemin :
+  le retour du navigateur sur ce qui est posé sur la page, les réponses perdues, et les gestes que la version compilée relisait de
+  travers. L'Historique se lit un mois à la fois ; les autres listes, vingt lignes avec leur total. **Quatorze migrations, chacune
+  avant l'application de sa demande** : `20261226398920` (et `398910` seule, un autre jour, à une heure calme) ; `398930`,
+  `398935`, `398940`, `398945`, `398955`, `398960`, `398965` ; `398970`, `398975`, `398980`, `398985`, `400310`. Fiche :
+  `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
   **Reste** : « À valider » de la finance, après les versements des enseignants, qui changent la même page. **Idée gardée**
   (pilote, 26/12, pas de base nouvelle pour l'instant) : la ligne d'un e-mail montre l'adresse et la catégorie ; la personne et
   l'objet réel demandent une migration et la fonction d'envoi.
@@ -60,7 +61,9 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **PETITS DÉFAUTS VUS EN CHEMIN** (26/12/2026) : À LIVRER, avec le prochain lot qui touche ces pages. (1) Une date écrite en entier
   dit « Vendredi 1 janvier », sans « 1er », et garde sa majuscule au milieu d'une phrase (« Demandée le Samedi 26 décembre », page
   « Mes données ») : `dateDeLAppareil`, vingt emplois. (2) Compte > Paiements, au téléphone : le montant passe sous la date quand le
-  mois est long, et change donc de place d'une ligne à l'autre.
+  mois est long, et change donc de place d'une ligne à l'autre. (3) `web/index.html` : l'écran d'ouverture écoute encore le réseau
+  après être parti ; une erreur dans la console à chaque coupure et à chaque retour, sans effet visible (`direLent`). Pas de suite
+  maintenant (pilote, 26/12).
 - **UNE RELECTURE QUI RATE NE REMPLACE PLUS UN ÉCRAN JUSTE** (pilote, 25/12/2026) : À LIVRER, branche
   `claude/relecture-ratee`, aucune migration, avant #1174. **Le plus grave, en ligne avant ce lot** : une seule relecture ratée faisait disparaître « Rejoindre la salle » chez la famille et chez l'élève adulte. Neuf écrans (mes classes, la classe chez la famille, l'élève et
   l'enseignant, la journée de l'enseignant, l'accueil de la famille, celui de l'élève adulte, « Ma classe » de l'élève) gardent ce qu'ils montrent quand le réseau manque, « Rejoindre » compris ; un
