@@ -12,6 +12,7 @@ import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/tc_outils/learning_assignment.dart';
 import '../../core/tc_outils/port_assignations.dart';
 import '../../core/tc_parcours/port_travail_a_venir.dart';
@@ -305,7 +306,7 @@ class _Ligne extends StatelessWidget {
                               Ecart.vXs,
                               Text(
                                 t.classe.pageTravail.echeance(
-                                  date: dateDeLAppareil(echeance.toLocal()),
+                                  date: dateDeLAppareil(chezMoi(echeance)),
                                 ),
                                 style: palette.inkMuted.applyTo(
                                   (large

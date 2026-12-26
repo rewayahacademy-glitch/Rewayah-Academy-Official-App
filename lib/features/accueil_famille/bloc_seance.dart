@@ -117,9 +117,12 @@ class AffichageSeance {
     final String? profil = foyer == null
         ? fuseauChezMoi(seance.debutUtc)
         : null;
-    final String? ville =
-        foyer?.libelleVille ??
-        (profil == null ? null : villeDuFuseauLibelle(profil));
+    // Une ville vide : l'heure de l'appareil, qui n'est pas dans sa ville.
+    final String? ville = foyer != null
+        ? (foyer.libelleVille.isEmpty ? null : foyer.libelleVille)
+        : profil == null
+        ? null
+        : villeDuFuseauLibelle(profil);
     return AffichageSeance._(
       etat: porte == null ? brut : etatDePhase(porte.phase),
       restant: porte == null

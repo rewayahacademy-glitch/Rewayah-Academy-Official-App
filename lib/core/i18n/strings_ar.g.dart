@@ -12096,7 +12096,7 @@ class _Traductions$inscription$usage$ar extends Traductions$inscription$usage$fr
 	@override String get moiExemple => 'عمرك 18 سنة أو أكثر وتتعلّم التلاوة لنفسك.';
 	@override String get familleExemple => 'تسجّل ياسمين، 9 سنوات، وبلال، 12 سنة.';
 	@override String get coursOuiExplication => 'تتابع أنت أيضًا دروسًا، إلى جانب دروس أقاربك.';
-	@override String get coursOuiExemple => 'يتابع أطفالك صفّهم وتتابع أنت صفّك.';
+	@override String get coursOuiExemple => 'يتابع أطفالك فصولهم وتتابع أنت فصلك.';
 	@override String get coursNonExplication => 'تسجّل أقاربك وتتابع تقدّمهم، دون دروس لك. يمكنك تغيير رأيك لاحقًا.';
 	@override String get coursNonExemple => 'تسجّل ابنتك وتتابع حصصها من حسابك.';
 	@override String get enseignantPostuler => 'هل ترغب في التدريس في أكاديمية الرواية؟';
@@ -15917,7 +15917,7 @@ class _Traductions$apprendre$programme$ar extends Traductions$apprendre$programm
 
 	// Translations
 	@override String get vide => 'تظهر المرحلة عند الالتحاق بفصل';
-	@override String get sansEtape => 'لا يظهر برنامجك بعد: لم تُنشر أي مرحلة لك. ستظهر هنا مع مسارها وأهدافها فور أن تضع الإدارة صفّك. لمعرفة المزيد، تواصل مع الإدارة.';
+	@override String get sansEtape => 'لا يظهر برنامجك بعد: لم تُنشر أي مرحلة لك. ستظهر هنا مع مسارها وأهدافها فور أن تحدّد الإدارة مرحلة فصلك. لمعرفة المزيد، تواصل مع الإدارة.';
 	@override String get titreProgramme => 'برنامج الأكاديمية';
 	@override String get votrePlace => 'سيحدّد معلّمك موضعك في البرنامج.';
 	@override String get datesEcole => 'مواعيد الأكاديمية';
@@ -34044,7 +34044,7 @@ class _Traductions$ge$vitrine$file$ar extends Traductions$ge$vitrine$file$fr {
 
 	// Translations
 	@override String get titre => 'الفصول التي اختارتها العائلات';
-	@override String get intro => 'كل سطر طالب اختارت عائلته فصلًا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الفصل قادرًا على استقباله.';
+	@override String get intro => 'كل سطر طالب اختارت عائلته فصلًا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الفصل، ويرفض الخادم إذا لم يعد الفصل قادرًا على استقباله.';
 	@override String get erreur => 'تعذّرت قراءة قائمة الفصول المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.';
 	@override String get vide => 'لا يوجد اختيار فصل في الانتظار';
 	@override String get videDetail => 'حين تختار عائلة فصلًا في الواجهة يصل اختيارها إلى هنا.';
@@ -42522,7 +42522,7 @@ class _Traductions$ge$equipe$capacites$rubriques$classes$placer$ar extends Tradu
 
 	// Translations
 	@override String get titre => 'توزيع طالب على فصل';
-	@override String get aide => 'توزيع طالب أو عدّة طلاب على صف، أو إخراج طالب منه دون مغادرة.';
+	@override String get aide => 'توزيع طالب أو عدّة طلاب على فصل، أو إخراج طالب منه دون مغادرة.';
 }
 
 // Path: ge.equipe.capacites.rubriques.classes.transferer
