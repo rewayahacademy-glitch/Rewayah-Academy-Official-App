@@ -39,11 +39,45 @@ String dateHeureDuGeste(DateTime instant) {
 
 /// La date de l'appareil avec son annee, au milieu d'une phrase : « lundi 14
 /// decembre 2026 », « Monday, December 14, 2026 ».
-String dateAnneeDansLaPhrase(DateTime local) {
+String dateAnneeDansLaPhrase(DateTime local) =>
+    dateDansLaPhrase(_dateAvecAnnee(local));
+
+/// La date d'une ligne qui peut remonter loin : « Lundi 21 septembre » cette
+/// annee, « Lundi 21 septembre 2025 » une autre. Une liste qui va jusqu'a son
+/// premier element ne laisse pas deviner l'annee.
+String dateAnneeAuBesoin(DateTime local) => local.year == DateTime.now().year
+    ? dateDeLAppareil(local)
+    : _dateAvecAnnee(local);
+
+String _dateAvecAnnee(DateTime local) {
   final String virgule = LocaleSettings.currentLocale == AppLocale.en
       ? ','
       : '';
-  return dateDansLaPhrase('${dateDeLAppareil(local)}$virgule ${local.year}');
+  return '${dateDeLAppareil(local)}$virgule ${local.year}';
+}
+
+/// Le jour d'une ligne de liste : « Aujourd'hui », « Hier », « 23 déc. », et
+/// « 23 déc. 2025 » pour une autre annee. Les deux instants sont deja a l'heure
+/// que l'ecran montre.
+String jourCourt(DateTime local, DateTime maintenant) {
+  // Des jours de calendrier, comptes en UTC : un passage a l'heure d'ete (une
+  // journee de 23 heures) ne fait pas d'« Hier » un « Aujourd'hui ».
+  final int ecart = DateTime.utc(
+    maintenant.year,
+    maintenant.month,
+    maintenant.day,
+  ).difference(DateTime.utc(local.year, local.month, local.day)).inDays;
+  final String mois = t.historique.moisCourts[local.month - 1];
+  return switch (ecart) {
+    <= 0 => t.com.socle.lexique.aujourdhui,
+    1 => t.com.socle.lexique.hier,
+    _ when local.year == maintenant.year => enTeteArabe(
+      t.historique.dateCourteSansAnnee(jour: local.day, mois: mois),
+    ),
+    _ => enTeteArabe(
+      t.historique.dateCourte(jour: local.day, mois: mois, annee: local.year),
+    ),
+  };
 }
 
 /// Une date placee au milieu d'une phrase (« le lundi 14 decembre »). En

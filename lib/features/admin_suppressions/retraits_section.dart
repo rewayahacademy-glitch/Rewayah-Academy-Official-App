@@ -446,7 +446,7 @@ class _CarteRetrait extends StatelessWidget {
           Ecart.vSm,
           LigneCleValeur(
             cle: a.supprimeLe,
-            valeur: dateDeLAppareil(r.retireLe),
+            valeur: dateAnneeAuBesoin(r.retireLe),
           ),
           Ecart.vSm,
           LigneCleValeur(
@@ -462,16 +462,19 @@ class _CarteRetrait extends StatelessWidget {
           ],
           Ecart.vSm,
           if (restaure != null)
-            LigneCleValeur(cle: a.restaureLe, valeur: dateDeLAppareil(restaure))
+            LigneCleValeur(
+              cle: a.restaureLe,
+              valeur: dateAnneeAuBesoin(restaure),
+            )
           else if (anonymise != null)
             LigneCleValeur(
               cle: a.anonymiseLe,
-              valeur: dateDeLAppareil(anonymise),
+              valeur: dateAnneeAuBesoin(anonymise),
             )
           else
             LigneCleValeur(
               cle: a.anonymisationPrevue,
-              valeur: dateDeLAppareil(r.anonymiserLe),
+              valeur: dateAnneeAuBesoin(r.anonymiserLe),
             ),
           if (enAttente) ...<Widget>[
             Ecart.vLg,
