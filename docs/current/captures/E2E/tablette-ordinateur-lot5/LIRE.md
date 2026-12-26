@@ -124,8 +124,10 @@ ouverte dans Chromium, un téléphone couché puis une tablette debout).
   Elle réessayait la tête fixe à chaque changement de fenêtre, et revenait donc à son début : elle garde sa forme jusqu'à ce que son
   corps tienne de nouveau. Et un clavier qui s'ouvre la mène à la case où l'on écrit ; un bandeau qui arrive ou l'appareil qui
   tourne l'y laissent si la ligne se voyait à l'image d'avant (`_champVisible`) : avant, tout ce qui lui prenait de la hauteur,
-  clavier ouvert, la ramenait à la case. Le bandeau « hors ligne » courant ne prend plus de hauteur depuis le 12/12 : seuls ceux des
-  annonces, des notifications et de la communauté en prennent encore, et l'alerte de la direction.
+  clavier ouvert, la ramenait à la case. Le bandeau « hors ligne » de la page commune ne prend plus de hauteur depuis le 12/12.
+  Phrase corrigée le 26/12 : elle oubliait les Messages et la conversation d'un paiement. À cette date, ceux des Messages, des
+  annonces, des notifications, de la communauté et de la conversation d'un paiement en prennent encore ; le lot 6 les retire.
+  L'alerte de la direction en prend toujours, et c'est voulu.
 - **L'alerte** (`lib/core/widgets/admin_shell.dart`). La zone du bandeau n'était posée que lorsqu'une alerte était ouverte : la page
   changeait de place dans l'arbre et elle était reconstruite. La zone est toujours posée, vide sans alerte. Même règle pour les icônes
   de tête, que la cloche des alertes peut envoyer sur leur propre rangée (un petit téléphone couché). Sans alerte, les images sont

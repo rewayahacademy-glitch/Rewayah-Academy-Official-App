@@ -16223,7 +16223,6 @@
         "nouvelle": "Nouvelle annonce",
         "demo": "Démonstration",
         "demoDetail": "Données de démonstration\u00a0: aucun chiffre réel.",
-        "horsLigne": "Vous êtes hors ligne. Les annonces ne peuvent pas être actualisées.",
         "indicateurs": {
           "titre": "Indicateurs des communications",
           "publiees": "Annonces publiées",
@@ -16278,7 +16277,6 @@
           "restaure": "Restauré",
           "enregistree": "Décision enregistrée.",
           "nonConfirmee": "Cette décision n'est pas encore confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-          "horsLigne": "Vous êtes hors ligne. La file de modération ne peut pas être actualisée.",
           "indisponible": "La modération n'est pas encore disponible. Revenez plus tard.",
           "videTitre": "Aucun contenu à examiner",
           "vide": "Les signalements de la Communauté enseignants arrivent ici.",

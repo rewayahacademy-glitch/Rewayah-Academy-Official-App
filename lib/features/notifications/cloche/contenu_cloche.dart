@@ -145,6 +145,11 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
   /// Le retour local d'un geste non confirme.
   String? _retour;
 
+  /// Vrai quand la surface s'est ouverte sans reseau, nul tant qu'on ne le sait
+  /// pas : la ligne qui date ce qui s'affiche garde sa place jusqu'a la
+  /// fermeture.
+  bool? _ouverteHorsLigne;
+
   /// Les notifications lues en plus, page par page.
   final List<NotificationTuteur> _plusNotifs = <NotificationTuteur>[];
   bool _finNotifs = false;
@@ -340,7 +345,9 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
         ? ref.watch(annoncesClocheProvider(true))
         : null;
     final Map<String, bool> fermetures = ref.watch(fermeturesClocheProvider);
-    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final bool? coupe = ref.watch(horsLigneProvider).value;
+    _ouverteHorsLigne ??= coupe;
+    final bool horsLigne = coupe ?? false;
 
     final bool notifsIndispo = valeur.error is CapaciteIndisponible;
     // Les lectures faites d'avance s'appliquent a la liste montree.
@@ -681,13 +688,24 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
           ),
         ),
         Ecart.vMd,
-        if (horsLigne && !echec) ...<Widget>[
+        // Le reseau qui coupe ou revient pendant la lecture ne pousse rien
+        // (directeur, 12/12/2026) : l'avis bref le dit, et la page sous son
+        // titre.
+        if (widget.forme != FormeCloche.page &&
+            (_ouverteHorsLigne ?? false) &&
+            !echec) ...<Widget>[
           Padding(
             padding: _marges,
-            child: Text(
-              c.horsLigne,
-              style: palette.inkMuted.applyTo(
-                textes.bodySmall ?? const TextStyle(),
+            child: Visibility(
+              visible: horsLigne,
+              maintainState: true,
+              maintainAnimation: true,
+              maintainSize: true,
+              child: Text(
+                c.horsLigne,
+                style: palette.inkMuted.applyTo(
+                  textes.bodySmall ?? const TextStyle(),
+                ),
               ),
             ),
           ),

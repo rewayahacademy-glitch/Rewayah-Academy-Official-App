@@ -1,19 +1,17 @@
 // On ecrit une annonce sur un telephone, clavier ouvert : le reseau tombe, ou
-// l'appareil tourne, et la ligne ou l'on ecrit se voit toujours. Le bandeau
-// « hors ligne » la poussait sous le clavier jusqu'a la lettre suivante.
-
-import 'dart:async';
+// l'appareil tourne, et la ligne ou l'on ecrit se voit toujours. A la coupure,
+// rien ne bouge (directeur, 12/12/2026 : « la barre du reseau coupe ne doit pas
+// pousser le contenu ») ; le bandeau « hors ligne » poussait cette ligne sous le
+// clavier jusqu'a la lettre suivante.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/reseau/service_reseau.dart';
-import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/features/com_annonces/administration_communications_page.dart';
 import 'package:rewayah_academy/features/com_annonces/publieur_annonce.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../support/coupure.dart';
 import '../../support/demo/communications/com_annonces_demo.dart';
 import '../../support/ecrans_larges.dart';
 import 'admin_banc.dart';
@@ -25,25 +23,20 @@ final Finder _texte = find.descendant(
   matching: find.byType(EditableText),
 );
 
-final Finder _bandeau = find.byWidgetPredicate(
-  (Widget w) => w is OfflineBanner && w.message != null,
-);
-
 /// Ouvre le publieur et ecrit huit lignes de son texte ; la derniere touche au
-/// clavier. Rend de quoi couper le reseau.
-Future<VoidCallback> _ecrire(
+/// clavier. Rend le reseau de la page.
+Future<ReseauPilote> _ecrire(
   WidgetTester tester, {
   required bool direction,
   required EcranClavier ecran,
 }) async {
-  final StreamController<bool> horsLigne = StreamController<bool>.broadcast();
-  addTearDown(horsLigne.close);
+  final ReseauPilote reseau = ReseauPilote();
   final List<Override> surcharges = <Override>[
     ...surchargesAdministrationDemo(
       annonces: annoncesBanc(),
       moderation: ModerationAdministrationDemo(maintenant: maintenantBanc),
     ),
-    horsLigneProvider.overrideWith((Ref _) => horsLigne.stream),
+    reseau.surcharge,
   ];
   if (direction) {
     await monterAdministration(
@@ -71,7 +64,7 @@ Future<VoidCallback> _ecrire(
     <String>[for (int i = 1; i <= 8; i++) 'Ligne $i'].join('\n'),
   );
   await tester.pumpAndSettle();
-  return () => horsLigne.add(true);
+  return reseau;
 }
 
 void main() {
@@ -86,22 +79,21 @@ void main() {
           '${ecran.taille.width.toInt()} : le réseau tombe', (
         WidgetTester tester,
       ) async {
-        final VoidCallback couperLeReseau = await _ecrire(
+        final ReseauPilote reseau = await _ecrire(
           tester,
           direction: direction,
           ecran: ecran,
         );
         final double bas = ecran.taille.height - ecran.clavier;
         verifierLigneVisible(tester, _texte, haut: 0, bas: bas);
+        final Map<String, Rect> avant = placesAffichees();
 
-        couperLeReseau();
-        await tester.pumpAndSettle();
-        verifierLigneVisible(
-          tester,
-          _texte,
-          haut: tester.getRect(_bandeau).bottom,
-          bas: bas,
-        );
+        await reseau.couper(tester);
+        verifierRienNeBouge(avant, placesAffichees(sauf: mentionHorsLigne));
+        verifierLigneVisible(tester, _texte, haut: 0, bas: bas);
+
+        await reseau.retablir(tester);
+        verifierRienNeBouge(avant, placesAffichees());
         expect(tester.takeException(), isNull);
       });
     }

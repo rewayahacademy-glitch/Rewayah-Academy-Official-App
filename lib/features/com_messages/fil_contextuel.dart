@@ -231,6 +231,9 @@ class _FilContextuelState extends State<FilContextuel>
 
   bool _surDefilement(ScrollNotification n) {
     if (n is! ScrollUpdateNotification || n.depth != 0) return false;
+    // La lecture descend a un message : la barre, en revenant, couvrirait son
+    // debut.
+    if (_defilement.rejoint) return false;
     final double delta = n.scrollDelta ?? 0;
     // Liste inversee : des pixels qui grandissent, ce sont les anciens messages.
     final bool replie =

@@ -19,8 +19,8 @@
 //
 // Etats (spec section 25) : chargement (squelette), contenu, vide (« Aucune
 // conversation pour le moment. »), erreur (« Reessayer »), hors ligne
-// (bandeau des communications, contenu deja lu garde ; sans contenu, l'etat
-// hors ligne et « Reessayer »), capacite indisponible (port neutre, sans
+// (dit par le titre ou l'en-tete du fil, contenu deja lu garde ; sans contenu,
+// l'etat et « Reessayer »), capacite indisponible (port neutre, sans
 // « Reessayer »), fil inaccessible (permission refusee, rien du fil n'est
 // rendu : R-COM-02), envoi en cours, envoi non confirme (R-COM-13), non lu
 // et action requise (badge).
@@ -42,7 +42,6 @@ import '../../core/router/retour_bureau.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
-import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/espace_travail_adaptatif.dart';
 import '../../core/widgets/page_conversation_plein_ecran.dart';
 import '../../core/widgets/page_shell.dart';
@@ -195,9 +194,8 @@ class MessagesPage extends StatelessWidget {
       );
     }
     return PageShell(
-      // D-FUS-3 : le corps pose le bandeau hors ligne des Communications ;
-      // pas de bandeau generique en plus.
-      bandeauHorsLigne: const SizedBox.shrink(),
+      // Un fil ouvert dit la coupure du reseau dans son en-tete.
+      mentionHorsLigne: filId == null,
       titre: t.com.messages.titre,
       onRetour: switch (cheminRetour) {
         final String chemin => () => unawaited(_retour(context, chemin)),
@@ -775,34 +773,19 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     final RechercheFilsControleur recherche = ref
         .watch(memoireMessagesProvider)
         .recherche;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // D-FUS-3 (05/10, choix a) : seul ce bandeau s'affiche ; la page
-        // retire le bandeau generique de `PageShell` (`reseau.horsLigne`,
-        // « l'envoi attendra »), car un message n'est pas mis en file : il
-        // passe en « non confirme » avec « Reessayer ».
-        if (horsLigne) ...<Widget>[
-          const BandeauHorsLigneCommunication(encadre: true),
-          Ecart.vLg,
-        ],
-        // Quand le temps reel tombe, la page se relit d'elle-meme sans rien
-        // afficher.
-        Expanded(
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints contraintes) =>
-                _espace(
-                  EspaceTravailAdaptatif.colonnesDe(
-                    context,
-                    contraintes.maxWidth,
-                    listeVoulue: largeurListeConversations,
-                  ),
-                  horsLigne,
-                  recherche,
-                ),
-          ),
+    // Quand le temps reel tombe, la page se relit d'elle-meme sans rien
+    // afficher. Hors ligne, un message n'est pas mis en file : il passe en « non
+    // confirme » avec « Reessayer ».
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints contraintes) => _espace(
+        EspaceTravailAdaptatif.colonnesDe(
+          context,
+          contraintes.maxWidth,
+          listeVoulue: largeurListeConversations,
         ),
-      ],
+        horsLigne,
+        recherche,
+      ),
     );
   }
 

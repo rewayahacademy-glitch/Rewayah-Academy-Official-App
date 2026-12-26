@@ -10,6 +10,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'badge_non_lu.dart';
+import 'offline_banner.dart';
 import 'pressable.dart';
 
 /// L'en-tete d'une page du tuteur : disque retour eventuel, titre, sous-titre,
@@ -42,6 +43,7 @@ class EntetePage extends StatelessWidget {
     this.onRetour,
     this.actions = const <Widget>[],
     this.focusTitre,
+    this.mentionHorsLigne = false,
   });
 
   /// Rend le titre focalisable par programme (hors parcours clavier) : une
@@ -64,6 +66,11 @@ class EntetePage extends StatelessWidget {
 
   /// Les actions a droite du titre.
   final List<Widget> actions;
+
+  /// Vrai sur une page qui dit elle-meme la coupure du reseau : « Vous etes hors
+  /// ligne » se lit sous le titre et son sous-titre tant qu'elle dure
+  /// ([HorsLigneSousLeTitre]), sans rien pousser.
+  final bool mentionHorsLigne;
 
   /// La part minimale de la largeur de l'en-tete laissee au titre quand
   /// retour et actions sont sur sa ligne ; en dessous, ils passent
@@ -96,21 +103,32 @@ class EntetePage extends StatelessWidget {
         (compact ? textes.bodyMedium : textes.bodyLarge) ?? const TextStyle();
 
     final TextStyle titreComplet = palette.inkStrong.applyTo(styleTitre);
-    final Widget titreW = titreFocalisable(
-      focusTitre,
-      // Entre les mots, jamais dans un mot (« Centre de com / mande », « Cahier
-      // de trans / mission »).
-      Semantics(
-        header: true,
-        child: MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: echelleTitre),
-          child: TexteSansCoupure(
-            titre,
-            key: EnteteCompact.titreKey,
-            style: titreComplet,
-            // « Classe Al- / Badr » a 320 en texte double ; en mode compact
-            // seulement (texte agrandi, vue basse).
-            nomsComposesEntiers: compact,
+    // La mention suit la derniere ligne ecrite : le sous-titre, sinon le titre.
+    final bool sansSousTitre = ligneSousTitre == null && sousTitre == null;
+    Widget suiviDeLaMention(Widget titre) => mentionHorsLigne && sansSousTitre
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[titre, const HorsLigneSousLeTitre()],
+          )
+        : titre;
+    final Widget titreW = suiviDeLaMention(
+      titreFocalisable(
+        focusTitre,
+        // Entre les mots, jamais dans un mot (« Centre de com / mande »,
+        // « Cahier de trans / mission »).
+        Semantics(
+          header: true,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: echelleTitre),
+            child: TexteSansCoupure(
+              titre,
+              key: EnteteCompact.titreKey,
+              style: titreComplet,
+              // « Classe Al- / Badr » a 320 en texte double ; en mode compact
+              // seulement (texte agrandi, vue basse).
+              nomsComposesEntiers: compact,
+            ),
           ),
         ),
       ),
@@ -135,6 +153,7 @@ class EntetePage extends StatelessWidget {
           ),
         ),
       ],
+      if (mentionHorsLigne && !sansSousTitre) const HorsLigneSousLeTitre(),
     ];
     final Widget? retour = onRetour == null
         ? null
@@ -307,17 +326,19 @@ class EntetePage extends StatelessWidget {
             // 4 : la place du titre compte.
             Ecart.hXs,
             Expanded(
-              child: titreFocalisable(
-                focusTitre,
-                Semantics(
-                  header: true,
-                  // Le titre entier, abrege ou non.
-                  label: titre,
-                  excludeSemantics: true,
-                  child: _TitreBarre(
-                    titre: titre,
-                    style: titreComplet,
-                    echelle: EnteteCompact.echelleBarre(context, styleTitre),
+              child: suiviDeLaMention(
+                titreFocalisable(
+                  focusTitre,
+                  Semantics(
+                    header: true,
+                    // Le titre entier, abrege ou non.
+                    label: titre,
+                    excludeSemantics: true,
+                    child: _TitreBarre(
+                      titre: titre,
+                      style: titreComplet,
+                      echelle: EnteteCompact.echelleBarre(context, styleTitre),
+                    ),
                   ),
                 ),
               ),

@@ -204,6 +204,8 @@ Future<GoRouter> monterMessagesPour(
   ThemeMode themeMode = ThemeMode.light,
   int anciens = 0,
   bool familles = false,
+  InterfaceMode interface = InterfaceMode.standard,
+  List<Override> surcharges = const <Override>[],
 }) => monterRouteur(
   tester,
   ouverte ? role.fil : role.liste,
@@ -212,10 +214,12 @@ Future<GoRouter> monterMessagesPour(
   echelle: echelle,
   direction: arabe ? TextDirection.rtl : null,
   themeMode: themeMode,
+  interface: interface,
   surcharges: <Override>[
     portMessagesMetierProvider.overrideWithValue(
       messagesParRole(role, anciens: anciens, familles: familles),
     ),
     capaciteEcrireOuverteTest,
+    ...surcharges,
   ],
 );

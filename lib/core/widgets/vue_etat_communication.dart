@@ -2,7 +2,7 @@
 // generiques », section 25 « Etats par ecran »).
 //
 // Aucun nouvel ecran d'etat : tout passe par `EtatSysteme` (bloc ou page),
-// `Skeleton`, `BlocAsynchrone` et `OfflineBanner`, avec les textes de la spec
+// `Skeleton` et `BlocAsynchrone`, avec les textes de la spec
 // (`com.socle.composants.etats.*`). Un ecran de communication ne recompose
 // donc ni son vide, ni son erreur, ni son hors ligne.
 //
@@ -17,12 +17,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
 import '../i18n/strings.g.dart';
-import '../reseau/service_reseau.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'bloc_asynchrone.dart';
 import 'etat_systeme.dart';
 import 'offline_banner.dart';
+import 'page_shell.dart';
 import 'skeleton.dart';
 
 /// Les etats qu'un ecran de communication rend hors de son contenu.
@@ -63,7 +63,7 @@ class VueEtatCommunication extends StatelessWidget {
     this.onReessayer,
     this.portee = PorteeEtat.bloc,
     this.dependance,
-    this.sousBandeau = false,
+    this.coupureDejaDite = false,
   });
 
   /// L'etat a rendre.
@@ -84,11 +84,11 @@ class VueEtatCommunication extends StatelessWidget {
   /// Ce qui manque, jamais affiche.
   final String? dependance;
 
-  /// Vrai quand la page porte deja [BandeauHorsLigneCommunication] : hors
-  /// ligne, le bloc dit seulement ce qui n'est pas charge, avec
-  /// « Reessayer », sans repeter la phrase du bandeau (COM-RC tour 6,
-  /// COM-R-4 8.3-2 : un seul message hors ligne par page).
-  final bool sousBandeau;
+  /// Vrai quand la page dit deja la coupure : hors ligne, le bloc dit seulement
+  /// ce qui n'est pas charge, avec « Reessayer », sans la redire (COM-R-4
+  /// 8.3-2 : un seul message hors ligne par page). Le titre de la page qui la dit
+  /// ([PageShell.mentionHorsLigne]) y suffit aussi, sans ce parametre.
+  final bool coupureDejaDite;
 
   /// La vue d'une lecture en echec (R-23) : une capacite absente
   /// (`CapaciteIndisponible`, port neutre) dit « pas encore disponible »,
@@ -100,7 +100,7 @@ class VueEtatCommunication extends StatelessWidget {
     bool horsLigne = false,
     VoidCallback? onReessayer,
     PorteeEtat portee = PorteeEtat.bloc,
-    bool sousBandeau = false,
+    bool coupureDejaDite = false,
   }) => erreur is CapaciteIndisponible
       ? VueEtatCommunication(
           key: key,
@@ -115,7 +115,7 @@ class VueEtatCommunication extends StatelessWidget {
               : EtatCommunication.erreur,
           onReessayer: onReessayer,
           portee: portee,
-          sousBandeau: sousBandeau,
+          coupureDejaDite: coupureDejaDite,
         );
 
   /// L'etat qui correspond a une erreur de lecture : une capacite absente
@@ -155,15 +155,21 @@ class VueEtatCommunication extends StatelessWidget {
         onAction: onReessayer,
         dependance: dependance,
       ),
-      EtatCommunication.horsLigne => EtatSysteme(
-        nature: NatureEtat.horsLigne,
-        portee: portee,
-        // Sous le bandeau : ce qui n'est pas charge, sans redire « hors
-        // ligne » (le titre de la nature le dirait une deuxieme fois).
-        titre: sousBandeau ? e.erreurTitre : null,
-        phrase: sousBandeau ? e.horsLigneBloc : e.horsLigne,
-        libelleAction: e.reessayer,
-        onAction: onReessayer,
+      EtatCommunication.horsLigne => SelonLaCoupure(
+        builder: (BuildContext ici, bool aDire) {
+          // Dite plus haut : ce qui n'est pas charge, sans redire « hors
+          // ligne » (le titre de la nature le dirait une deuxieme fois).
+          final bool dite =
+              coupureDejaDite || (aDire && PageShell.titreDitLaCoupure(ici));
+          return EtatSysteme(
+            nature: NatureEtat.horsLigne,
+            portee: portee,
+            titre: dite ? e.erreurTitre : null,
+            phrase: dite ? e.horsLigneBloc : e.horsLigne,
+            libelleAction: e.reessayer,
+            onAction: onReessayer,
+          );
+        },
       ),
       EtatCommunication.indisponible => EtatSysteme(
         nature: NatureEtat.indisponible,
@@ -179,40 +185,6 @@ class VueEtatCommunication extends StatelessWidget {
         dependance: dependance,
       ),
     };
-  }
-}
-
-/// Le bandeau hors ligne des communications : `OfflineBanner`, avec la
-/// phrase de la spec (« Les nouveaux messages ne peuvent pas etre
-/// actualises »), rendu seulement quand l'appareil est hors ligne. Le contenu
-/// deja lu reste affiche dessous.
-///
-/// COM-RC tour 6 (COM-R-4 8.3-2) : une page qui ne montre pas de messages
-/// (annonces, moderation) donne son propre [message].
-class BandeauHorsLigneCommunication extends ConsumerWidget {
-  /// Cree le bandeau.
-  const BandeauHorsLigneCommunication({
-    super.key,
-    this.encadre = false,
-    this.message,
-  });
-
-  /// Vrai : le bandeau suit les marges de la page.
-  final bool encadre;
-
-  /// La phrase propre a la page ; nulle : celle des messages (spec 22).
-  final String? message;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Tant que la reponse n'est pas la, l'appareil est repute en ligne, comme
-    // `OfflineBanner` : pas de bandeau qui clignote a la premiere image.
-    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    if (!horsLigne) return const SizedBox.shrink();
-    return OfflineBanner.message(
-      message: message ?? t.com.socle.composants.etats.horsLigne,
-      encadre: encadre,
-    );
   }
 }
 

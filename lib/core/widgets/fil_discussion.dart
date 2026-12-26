@@ -79,7 +79,12 @@ import 'dart:ui' show FlutterView;
 import 'package:flutter/foundation.dart'
     show ValueListenable, precisionErrorTolerance;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderSliverMultiBoxAdaptor;
+import 'package:flutter/rendering.dart'
+    show
+        RenderSliverList,
+        RenderSliverMultiBoxAdaptor,
+        SliverGeometry,
+        SliverMultiBoxAdaptorParentData;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -97,6 +102,8 @@ import '../communications/trace_envoi_image.dart';
 import '../fichiers/compression_image.dart';
 import '../fichiers/selecteur_image.dart';
 import '../fluidite/action_anticipee.dart';
+import '../fraicheur/avis_ephemere.dart';
+import '../fraicheur/avis_flottant.dart' show PorteeAvis;
 import '../i18n/dates_appareil.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
@@ -112,6 +119,7 @@ import '../theme/app_metriques.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import '../video/garde_fermeture.dart';
 import 'avatar_tile.dart' show AppAvatar;
 import 'bouton_icone.dart';
 import 'empty_state.dart';
@@ -702,6 +710,10 @@ class FilDiscussion extends StatefulWidget {
   /// separateurs de jour.
   final DateTime Function() horloge;
 
+  /// A cette distance de la fin au plus, on y est encore : un message recu fait
+  /// descendre jusqu'a lui. Plus haut, on lit : rien ne bouge.
+  static const double presDeLaFin = AppSpacing.xxxl * 2;
+
   /// La largeur sous laquelle [saisieReduite] s'applique (320 oui, 360 et
   /// 390 non).
   static const double largeurReduite = 360;
@@ -908,6 +920,16 @@ class _FilDiscussionState extends State<FilDiscussion>
   /// PE-D1 : la page precedente s'ajoute, le message lu est tenu a sa place.
   bool _lectureTenue = false;
 
+  /// On lit plus haut, et un message d'un autre est arrive dessous : le premier
+  /// qu'on n'a pas vu, jusqu'a ce que la fin de la conversation soit a l'ecran.
+  String? _premierNonVu;
+
+  /// Ou cela a ete dit, une seule fois jusque-la, meme si cinq messages arrivent.
+  AvisEphemereControleur? _avis;
+
+  /// Faux sous une autre page, ou dans un onglet cache : l'avis attend.
+  bool _aLEcran = true;
+
   /// Le panneau vocal occupe-t-il la saisie (R-04) ?
   bool _vocalOuvert = false;
 
@@ -1019,6 +1041,10 @@ class _FilDiscussionState extends State<FilDiscussion>
   void didChangeDependencies() {
     final bool avait = tetePage != null;
     super.didChangeDependencies();
+    _aLEcran = TickerMode.valuesOf(context).enabled;
+    if (_premierNonVu != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _direPlusBas());
+    }
     if ((tetePage != null) != avait) {
       // La liste gagne ou perd la tete en haut : la fin du fil reste a
       // l'ecran.
@@ -1094,8 +1120,12 @@ class _FilDiscussionState extends State<FilDiscussion>
       final double distanceDuBas = widget.pleinEcran
           ? p.pixels
           : p.maxScrollExtent - p.pixels;
-      if (p.hasContentDimensions && distanceDuBas <= AppSpacing.xxxl * 2) {
+      if (p.hasContentDimensions &&
+          distanceDuBas <= FilDiscussion.presDeLaFin) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(true));
+      } else {
+        _premierNonVu ??= _premierRecu(ancien.messages);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _direPlusBas());
       }
     }
     if (ancien.demandeSaisieVisible != widget.demandeSaisieVisible) {
@@ -1105,6 +1135,70 @@ class _FilDiscussionState extends State<FilDiscussion>
         if (_saisieDansListe) _allerEnBas(false);
       });
     }
+  }
+
+  /// Le premier des messages arrives a la fin qui n'est pas de soi, ou `null`.
+  String? _premierRecu(List<MessageFil> avant) {
+    final Set<String> connus = <String>{for (final MessageFil m in avant) m.id};
+    return widget.messages.reversed
+        .takeWhile((MessageFil m) => !connus.contains(m.id))
+        .where((MessageFil m) => !m.deSoi)
+        .lastOrNull
+        ?.id;
+  }
+
+  /// La lecture n'a pas bouge : un avis dit qu'un message est arrive plus bas.
+  /// Le toucher y mene. Rien pendant une seance (directeur, 23/12/2026).
+  void _direPlusBas() {
+    if (!mounted || _premierNonVu == null || _avis != null) return;
+    if (!_aLEcran || _defilement.descend || _finALEcran) return;
+    if (GardeFermeture.armee || !PorteeAvis.presente(context)) return;
+    final AvisEphemereControleur avis = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(avisEphemereProvider.notifier);
+    avis.dire(t.com.messages.direct.nouveau, onToucher: _allerAuNonVu);
+    _avis = avis;
+  }
+
+  /// Le bas du dernier message est a l'ecran.
+  bool get _finALEcran {
+    if (!_defilement.hasClients) return false;
+    final ScrollPosition p = _defilement.position;
+    if (widget.pleinEcran) {
+      return p.pixels <= _margeListe + precisionErrorTolerance;
+    }
+    final RenderSliverMultiBoxAdaptor? liste = _liste;
+    final RenderBox? derniere = liste?.lastChild;
+    return derniere != null &&
+        liste!.indexOf(derniere) ==
+            _rangeesAvant + _lignesMontrees.length - 1 &&
+        liste.childScrollOffset(derniere)! + derniere.size.height <=
+            p.pixels + p.viewportDimension + precisionErrorTolerance;
+  }
+
+  void _verifierVuApresImage() {
+    if (_premierNonVu == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_finALEcran) return;
+      _premierNonVu = null;
+      _avis?.retirer(_allerAuNonVu);
+      _avis = null;
+    });
+  }
+
+  /// Le toucher de l'avis : la lecture descend au premier message non vu, en
+  /// haut de l'ecran, ou jusqu'a la fin si tout ce qui le suit y tient.
+  void _allerAuNonVu() {
+    final RenderSliverMultiBoxAdaptor? liste = mounted ? _liste : null;
+    if (liste == null) return;
+    _defilement._vise = _premierNonVu;
+    liste.markNeedsLayout();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final double? but = _defilement._but;
+      _defilement._but = null;
+      _allerEnBas(true, 3, but);
+    });
   }
 
   /// PE-D1 : des messages sont arrives AVANT le premier deja connu (page
@@ -1252,6 +1346,7 @@ class _FilDiscussionState extends State<FilDiscussion>
     if (resteVersLesAnciens <= m.viewportDimension / 2) {
       _chargerAnciens();
     }
+    _verifierVuApresImage();
     return false;
   }
 
@@ -1333,6 +1428,11 @@ class _FilDiscussionState extends State<FilDiscussion>
       m.cancel();
     }
     _reseauListe?.close();
+    if (_avis case final AvisEphemereControleur avis) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => avis.retirer(_allerAuNonVu),
+      );
+    }
     // Un envoi encore en vol se termine (brouillon compris) ; plus personne
     // n'ecoute sa bulle.
     for (final _MessageLocal m in _locaux) {
@@ -1396,14 +1496,19 @@ class _FilDiscussionState extends State<FilDiscussion>
 
   bool get _vide => _champ.text.trim().isEmpty;
 
-  void _allerEnBas(bool anime, [int reprises = 3]) {
+  /// Mene la lecture a la fin de la conversation, ou a [but] s'il est plus haut.
+  void _allerEnBas(bool anime, [int reprises = 3, double? but]) {
     if (!mounted || !_defilement.hasClients) return;
     // Liste inversee (plein ecran) : le bas est le point zero, sans estimation
     // a rattraper.
     final bool inverse = widget.pleinEcran;
     final DefilementFil liste = _defilement;
-    final double fin = inverse ? 0 : liste.position.maxScrollExtent;
+    double finIci() => inverse
+        ? math.max(0, but ?? 0)
+        : math.min(but ?? double.infinity, liste.position.maxScrollExtent);
+    final double fin = finIci();
     final Duration duree = Mouvement.duree(context, Mouvement.moyen);
+    liste._rejoint = but != null && fin == but;
     if (anime && duree > Duration.zero) {
       // Arrivee la ou elle croyait finir, elle rejoint sa vraie fin ; arretee en
       // route par le doigt, elle reste sous lui. On le note pendant qu'elle
@@ -1412,8 +1517,12 @@ class _FilDiscussionState extends State<FilDiscussion>
       bool arrivee = false;
       void noter() {
         final ScrollPosition p = liste.position;
-        final double but = math.min(fin, p.maxScrollExtent);
-        arrivee = arrivee || p.pixels >= but - precisionErrorTolerance;
+        if (inverse) {
+          liste._aLaFin = p.pixels <= precisionErrorTolerance;
+          return;
+        }
+        final double ici = math.min(fin, p.maxScrollExtent);
+        arrivee = arrivee || p.pixels >= ici - precisionErrorTolerance;
       }
 
       liste._descentes++;
@@ -1422,14 +1531,18 @@ class _FilDiscussionState extends State<FilDiscussion>
         ..animateTo(fin, duration: duree, curve: Mouvement.entree).whenComplete(
           () {
             liste.removeListener(noter);
+            liste._rejoint = false;
             liste._descentes--;
             if (inverse || !mounted || !liste.hasClients) return;
             noter();
-            if (arrivee) _allerEnBas(false);
+            if (arrivee) _allerEnBas(false, 3, but);
           },
         );
     } else {
-      liste.jumpTo(fin);
+      liste
+        .._aLaFin = inverse && fin == 0
+        ..jumpTo(fin)
+        .._rejoint = false;
       // La liste est paresseuse : sa fin est estimee tant que les derniers
       // messages (cartes de pieces, lecteurs) ne sont pas mesures. On rejoint
       // la vraie une fois ceux-ci poses, et d'un coup : sautee trop loin, la
@@ -1437,8 +1550,9 @@ class _FilDiscussionState extends State<FilDiscussion>
       if (reprises > 0 && !inverse) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !_defilement.hasClients) return;
-          final ScrollPosition p = _defilement.position;
-          if (p.pixels != p.maxScrollExtent) _allerEnBas(false, reprises - 1);
+          if (_defilement.position.pixels != finIci()) {
+            _allerEnBas(false, reprises - 1, but);
+          }
         });
       }
     }
@@ -2113,6 +2227,7 @@ class _FilDiscussionState extends State<FilDiscussion>
       child: zoneSaisie(reduite: false),
     );
     final Widget? anciens = _rangeeAnciens(context);
+    final Map<String, int> rangs = _rangsGardes;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -2128,19 +2243,37 @@ class _FilDiscussionState extends State<FilDiscussion>
                 reverse: true,
                 slivers: <Widget>[
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.md,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: _margeListe),
                     // Construites au fur et a mesure du defilement ; la liste
                     // etant inversee, l'element 0 est le dernier message.
                     // PE-D1 : la rangee des messages precedents est la
                     // derniere, donc en haut ; une page qui s'ajoute la ne
                     // deplace pas la lecture (la liste est ancree en bas).
-                    sliver: SliverList.builder(
-                      itemCount: lignes.length + (anciens == null ? 0 : 1),
-                      itemBuilder: (BuildContext _, int i) => i < lignes.length
-                          ? _item(lignes, lignes.length - 1 - i)
-                          : anciens!,
+                    // Chaque message garde sa rangee quand un autre arrive
+                    // dessous : sans cela, toutes les bulles a l'ecran etaient
+                    // refaites, et rejouaient leur entree.
+                    sliver: _ListeTenue(
+                      key: _cleListe,
+                      inverse: true,
+                      lignes: lignes,
+                      rangs: rangs,
+                      defilement: _defilement,
+                      delegate: SliverChildBuilderDelegate(
+                        (BuildContext _, int i) {
+                          if (i == lignes.length) return anciens!;
+                          final int rang = lignes.length - 1 - i;
+                          final String? nom = lignes[rang].nom;
+                          return KeyedSubtree(
+                            key: nom == null || rangs[nom] != i
+                                ? null
+                                : ValueKey<String>(nom),
+                            child: _item(lignes, rang),
+                          );
+                        },
+                        childCount: lignes.length + (anciens == null ? 0 : 1),
+                        findChildIndexCallback: (Key cle) =>
+                            rangs[(cle as ValueKey<String>).value],
+                      ),
                     ),
                   ),
                 ],
@@ -2175,6 +2308,9 @@ class _FilDiscussionState extends State<FilDiscussion>
       ],
     );
   }
+
+  /// Plein ecran, la marge sous le dernier message (et au-dessus du premier).
+  static const double _margeListe = AppSpacing.md;
 
   /// Une ligne du fil, avec son ecart au-dessus : quatre points dans un
   /// groupe de messages rapproches, douze ailleurs. [apresEntete] : une
@@ -2494,6 +2630,10 @@ class _FilDiscussionState extends State<FilDiscussion>
     }
     if (lignes.isEmpty) lignes.add(const _Ligne.videLigne());
     _lignesGardees = lignes;
+    _rangsGardes = <String, int>{
+      for (final (int i, _Ligne l) in lignes.indexed)
+        ?l.nom: lignes.length - 1 - i,
+    };
     _messagesGardes = widget.messages;
     _empreinteGardee = empreinteLocaux;
     _auteurGarde = widget.afficherAuteur;
@@ -2502,6 +2642,9 @@ class _FilDiscussionState extends State<FilDiscussion>
   }
 
   List<_Ligne>? _lignesGardees;
+
+  /// Le rang de chaque message dans la liste inversee : zero, le dernier.
+  Map<String, int> _rangsGardes = const <String, int>{};
   List<MessageFil>? _messagesGardes;
   int? _empreinteGardee;
   bool? _auteurGarde;
@@ -2802,21 +2945,27 @@ class _FilDiscussionState extends State<FilDiscussion>
                     slivers: <Widget>[
                       // Les bulles se construisent au fil du defilement ;
                       // l'en-tete qui defile les precede.
-                      SliverList.builder(
+                      _ListeTenue(
                         key: _cleListe,
-                        itemCount: debut.length + lignes.length,
-                        itemBuilder: (BuildContext _, int i) => i < debut.length
-                            ? Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.md,
+                        inverse: false,
+                        lignes: lignes,
+                        rangs: _rangsGardes,
+                        defilement: _defilement,
+                        delegate: SliverChildBuilderDelegate(
+                          (BuildContext _, int i) => i < debut.length
+                              ? Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.md,
+                                  ),
+                                  child: debut[i],
+                                )
+                              : _item(
+                                  lignes,
+                                  i - debut.length,
+                                  apresEntete: debut.isNotEmpty,
                                 ),
-                                child: debut[i],
-                              )
-                            : _item(
-                                lignes,
-                                i - debut.length,
-                                apresEntete: debut.isNotEmpty,
-                              ),
+                          childCount: debut.length + lignes.length,
+                        ),
                       ),
                       SliverToBoxAdapter(
                         child: saisieDansListe
@@ -2923,6 +3072,251 @@ class DefilementFil extends ScrollController {
   /// Un message vient de partir ou d'arriver, la liste descend jusqu'a lui :
   /// rien ne l'arrete en route, sauf la personne.
   bool get descend => _descentes > 0;
+
+  /// La lecture vient d'etre menee a la fin de la conversation : la liste
+  /// inversee y repart du dernier message (voir [_RenduListeTenue]).
+  bool _aLaFin = false;
+
+  /// Le message que la lecture va rejoindre ; mesuree, la place ou elle s'arrete.
+  String? _vise;
+  double? _but;
+
+  /// La lecture descend a un message plus haut que la fin.
+  bool get rejoint => _rejoint;
+  bool _rejoint = false;
+}
+
+/// La liste des messages. Plein ecran, elle est inversee, ancree a sa fin : ce
+/// qui arrive, grandit ou disparait sous la lecture la poussait d'autant. Quand
+/// on lit plus haut que [FilDiscussion.presDeLaFin], le message lu garde sa
+/// place, dans l'image meme ou la conversation change.
+class _ListeTenue extends SliverList {
+  const _ListeTenue({
+    required super.delegate,
+    required this.inverse,
+    required this.lignes,
+    required this.rangs,
+    required this.defilement,
+    super.key,
+  });
+
+  final bool inverse;
+
+  /// Les lignes du fil, de la plus ancienne a la derniere.
+  final List<_Ligne> lignes;
+
+  /// Le rang de chaque message, compte depuis la fin : zero, le dernier.
+  final Map<String, int> rangs;
+  final DefilementFil defilement;
+
+  @override
+  RenderSliverList createRenderObject(BuildContext context) => _RenduListeTenue(
+    childManager: context as SliverMultiBoxAdaptorElement,
+    inverse: inverse,
+    lignes: lignes,
+    rangs: rangs,
+    defilement: defilement,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenduListeTenue rendu) =>
+      rendu.changer(lignes, rangs, defilement);
+}
+
+class _RenduListeTenue extends RenderSliverList {
+  _RenduListeTenue({
+    required super.childManager,
+    required this._inverse,
+    required this._lignes,
+    required this._rangs,
+    required this._defilement,
+  });
+
+  final bool _inverse;
+  List<_Ligne> _lignes;
+  Map<String, int> _rangs;
+  DefilementFil _defilement;
+
+  /// Les messages a l'ecran, du plus bas au plus haut, et la place du haut de
+  /// leur bulle dans la liste.
+  List<(String, double)> _lus = const <(String, double)>[];
+
+  void changer(
+    List<_Ligne> lignes,
+    Map<String, int> rangs,
+    DefilementFil defilement,
+  ) {
+    _defilement = defilement;
+    if (identical(lignes, _lignes)) return;
+    _lignes = lignes;
+    _rangs = rangs;
+    markNeedsLayout();
+  }
+
+  double get _lecture =>
+      constraints.precedingScrollExtent + constraints.scrollOffset;
+
+  @override
+  void performLayout() {
+    if (_viser()) return;
+    if (!_inverse) return super.performLayout();
+    _finir();
+    if (_tenir()) return;
+    super.performLayout();
+    if (geometry!.scrollOffsetCorrection case final double recalage) {
+      // La liste a deplace ses places d'autant, et repasse ici.
+      _lus = <(String, double)>[
+        for (final (String nom, double haut) in _lus) (nom, haut + recalage),
+      ];
+    } else if (!_tenir()) {
+      _lus = _aLEcran().toList();
+    }
+  }
+
+  /// La lecture va rejoindre [DefilementFil._vise] : les rangees qui l'en
+  /// separent sont mesurees, sa place est exacte. De plus loin qu'un ecran, elle
+  /// repart d'un ecran de la : descendre ne traverse pas toute la conversation.
+  /// Vrai si la lecture se recale.
+  bool _viser() {
+    final int? rang = _rangs[_defilement._vise];
+    _defilement._vise = null;
+    if (rang == null || firstChild == null) return false;
+    final int index = _inverse ? rang : childManager.childCount - 1 - rang;
+    final BoxConstraints boite = constraints.asBoxConstraints();
+    final double vue = constraints.viewportMainAxisExtent;
+    final RenderBox repere = firstChild!;
+    final double avant = childScrollOffset(repere)!;
+    // Inversee, sa fin est a zero : ce qui en separe est mesure, sur un ecran au
+    // plus. De plus loin, la liste repart de la fin, sans poser le reste.
+    double dessous = constraints.scrollOffset - avant;
+    for (
+      int i = _inverse ? indexOf(repere) : 0;
+      i > 0 && (i <= index || dessous <= vue);
+      i--
+    ) {
+      insertAndLayoutLeadingChild(boite, parentUsesSize: true);
+      dessous += paintExtentOf(firstChild!);
+    }
+    final bool loin = _inverse && indexOf(firstChild!) > 0;
+    if (loin) {
+      collectGarbage(childCount, 0);
+      addInitialChild();
+    }
+    if (loin || !_inverse) {
+      for (int i = indexOf(lastChild!); i < index; i++) {
+        insertAndLayoutChild(boite, after: lastChild, parentUsesSize: true);
+      }
+    }
+    double place = _inverse ? 0 : avant;
+    double? but;
+    for (RenderBox? r = firstChild; r != null; r = childAfter(r)) {
+      (r.parentData! as SliverMultiBoxAdaptorParentData).layoutOffset = place;
+      final double fin = place + _hauteur(r);
+      if (indexOf(r) == index) {
+        but =
+            constraints.precedingScrollExtent + (_inverse ? fin - vue : place);
+      }
+      place = fin;
+    }
+    double depart = loin
+        ? double.infinity
+        : _lecture + childScrollOffset(repere)! - avant;
+    // Deja plus bas que lui : on ne remonte pas, on va a la fin.
+    if (but != null && (_inverse ? but < depart : but > depart)) {
+      depart = _inverse
+          ? math.min(depart, math.max(0, but) + vue)
+          : math.max(depart, but - vue);
+      _defilement._but = but;
+    }
+    _lus = const <(String, double)>[];
+    if ((depart - _lecture).abs() <= precisionErrorTolerance) return false;
+    geometry = SliverGeometry(scrollOffsetCorrection: depart - _lecture);
+    return true;
+  }
+
+  /// Menee a la fin, la liste repart du dernier message : ceux qui sont arrives
+  /// pendant qu'on lisait plus haut n'ont pas tous ete mesures, zero n'etait pas
+  /// encore la fin.
+  void _finir() {
+    if (!_defilement._aLaFin) return;
+    _defilement._aLaFin = false;
+    final RenderBox? premiere = firstChild;
+    if (premiere == null || indexOf(premiere) == 0) return;
+    if (constraints.scrollOffset == 0) collectGarbage(childCount, 0);
+  }
+
+  /// Le message lu le plus bas reste ou il est : la premiere rangee posee prend
+  /// la place que cela lui donne. Vrai si elle ne peut pas la prendre (la fin de
+  /// la conversation est a zero) : c'est alors la lecture qui se recale.
+  bool _tenir() {
+    if (_lecture <= FilDiscussion.presDeLaFin || _defilement.descend) {
+      return false;
+    }
+    for (final (String nom, double haut) in _lus) {
+      RenderBox? premiere = _posee(_rangs[nom]);
+      if (premiere == null) continue;
+      final double ecartAvant = _ecartAvant(premiere);
+      double place = haut + ecartAvant - _hauteur(premiere);
+      RenderBox? avant = childBefore(premiere);
+      while (avant != null && indexOf(avant) == indexOf(premiere!) - 1) {
+        place -= _hauteur(avant);
+        premiere = avant;
+        avant = childBefore(premiere);
+      }
+      // Beaucoup de messages d'un coup laissent un trou entre les rangees du
+      // bas et celles qu'on lit : celles du bas seront reposees au besoin.
+      int perdues = 0;
+      for (; avant != null; avant = childBefore(avant)) {
+        perdues++;
+      }
+      collectGarbage(perdues, 0);
+      final double debut = indexOf(premiere!) == 0 ? 0 : math.max(0, place);
+      (premiere.parentData! as SliverMultiBoxAdaptorParentData).layoutOffset =
+          debut;
+      final double recalage = debut - place;
+      if (recalage.abs() <= precisionErrorTolerance) return false;
+      _lus = <(String, double)>[(nom, haut + recalage)];
+      geometry = SliverGeometry(
+        scrollOffsetCorrection: math.max(recalage, -_lecture),
+      );
+      return true;
+    }
+    return false;
+  }
+
+  RenderBox? _posee(int? rang) {
+    RenderBox? r = firstChild;
+    while (r != null && indexOf(r) != rang) {
+      r = childAfter(r);
+    }
+    return r;
+  }
+
+  double _hauteur(RenderBox r) {
+    r.layout(constraints.asBoxConstraints(), parentUsesSize: true);
+    return paintExtentOf(r);
+  }
+
+  /// L'ecart au-dessus de la bulle (`_item`) : il change avec sa voisine, le
+  /// haut de la bulle, lui, ne bouge pas.
+  double _ecartAvant(RenderBox r) {
+    final int rang = _lignes.length - 1 - indexOf(r);
+    return rang == 0 ? 0 : _lignes[rang].ecartAvant;
+  }
+
+  Iterable<(String, double)> _aLEcran() sync* {
+    final double bas = constraints.scrollOffset;
+    final double haut = bas + constraints.remainingPaintExtent;
+    for (RenderBox? r = firstChild; r != null; r = childAfter(r)) {
+      final double place = childScrollOffset(r)!;
+      final double fin = place + paintExtentOf(r);
+      if (place >= haut || indexOf(r) >= _lignes.length) return;
+      if (fin <= bas) continue;
+      if (_lignes[_lignes.length - 1 - indexOf(r)].nom case final String nom) {
+        yield (nom, fin - _ecartAvant(r));
+      }
+    }
+  }
 }
 
 /// Une ligne du fil, calculee une fois (voir `_lignesDuFil`) : un message, un
@@ -2966,6 +3360,10 @@ class _Ligne {
   final _MessageLocal? local;
   final String? jour;
   final bool vide;
+
+  /// Ce qui reste le meme d'un message : la bulle envoyee d'ici et sa copie
+  /// revenue du serveur n'en font qu'un.
+  String? get nom => message?.idLocal ?? message?.id ?? local?.id;
 
   /// L'espace au-dessus de la ligne.
   final double ecartAvant;

@@ -17,6 +17,7 @@ import 'package:rewayah_academy/features/com_annonces/administration_communicati
 import 'package:rewayah_academy/features/com_annonces/annonces_planifiees.dart';
 import 'package:rewayah_academy/features/com_annonces/file_moderation.dart';
 
+import '../../support/coupure.dart';
 import '../../support/demo/communications/com_annonces_demo.dart';
 import '../../support/garde_interface.dart';
 import 'admin_banc.dart';
@@ -436,15 +437,15 @@ void main() {
         surcharges: surchargesDemoSansAnnonces(moderation: _FileEnPanne()),
         horsLigne: true,
       );
-      // D-FUS-3 : le bandeau des Communications (plus le generique).
-      // COM-RC tour 6 (COM-R-4 8.3-2) : un seul message hors ligne, propre
-      // a la moderation ; la file dit seulement ce qui n'est pas charge.
+      // Directeur, 12/12/2026 : plus de bandeau, la mention sous le titre.
+      // COM-RC tour 6 (COM-R-4 8.3-2) : un seul message hors ligne ; la file
+      // dit seulement ce qui n'est pas charge.
       // Contre-preuve : a a1a33222, la phrase des « nouveaux messages »
       // paraissait deux fois.
       final e = t.com.socle.composants.etats;
       expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(find.text(e.horsLigne), findsNothing);
-      expect(find.text(m.horsLigne), findsOneWidget);
+      expect(mentionHorsLigne, findsOneWidget);
       expect(find.textContaining('hors ligne'), findsOneWidget);
       expect(find.text(e.horsLigneBloc), findsOneWidget);
       expect(find.text(e.reessayer), findsOneWidget);
