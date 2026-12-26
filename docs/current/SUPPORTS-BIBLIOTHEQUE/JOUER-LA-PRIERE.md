@@ -30,7 +30,7 @@ L'invocation d'ouverture, la demande de protection, « Âmîn », l'autre sourat
 | Changé | « Gloire à mon Seigneur, l'Immense », comme dans le texte ; la leçon disait « le Très Grand » |
 | Enlevé : juste, mais pas dans le texte relu | Bilal qui dit que dans la prière on ne parle pas, et ses plaisanteries sur son silence ; « sans se presser », « la tranquillité », et le moment où l'élève gardait le doigt posé sans bouger ; « c'est là qu'on est le plus près d'Allah » ; « chaque os retrouve sa place » ; « une seule parole à chaque position, c'est déjà beaucoup » |
 
-Le pilote montre ces changements au directeur, sur une page courte, avant la mise en ligne.
+Le pilote montre ces changements au directeur, sur une page courte, avant la mise en ligne : https://claude.ai/artifact/PQ4KY8GTMqJeehbB6PnGaG.
 
 ## Ce qui s'entend
 
@@ -38,16 +38,18 @@ Le pilote montre ces changements au directeur, sur une page courte, avant la mis
 - **Al-Fatiha** : le cheikh al-Minshâwî, chez mp3quran.net, à la même adresse que « Écouter » (`ECOUTER-LE-CORAN.md`).
 - **Le salut** : la seule bonne voix trouvée est celle d'un livret lu, chez IslamHouse. Leur règle permet de reprendre en citant la source, mais demande de voir avec l'auteur quand le contenu n'est pas d'eux et sert une activité payante. Elle n'est donc pas prise. Sa place attend la voix du directeur : deux secondes.
 - **Un appel, une alarme ferment le son ?** La voix s'arrête au mot où elle en est, la carte ou la page le dit, et un toucher la reprend. Aucun mot ne s'allume sans le lecteur.
-- Aucune voix de synthèse pour l'arabe, aucune musique.
+- **Pas de réseau ?** La carte dit « Le son n'arrive pas », garde son bouton, et ne compte rien. Le réseau revient : un seul toucher suffit.
+- Aucune voix de synthèse pour l'arabe, aucune musique. Pendant Al-Fatiha, rien ne se lit par-dessus le Coran.
 
-Ce que cela coûte : la page pèse 119 Ko sur le réseau ; les six paroles, 1,1 Mo, prises l'une après l'autre dans l'ordre de la leçon.
+Ce que cela coûte : la page pèse 120 Ko sur le réseau ; les six paroles, 1,1 Mo, prises l'une après l'autre dans l'ordre de la leçon.
 
 ## Ce qui a été essayé
 
 - Un robot joue la leçon entière aux trois âges, avec de vrais touchers, du plus petit téléphone à l'ordinateur ; puis à vitesse normale : trois minutes pour un enfant qui passe les cartes, aucune erreur, aucun personnage qui parle sur le lecteur.
 - L'application construite comme en ligne : sept écrans, clair et sombre, élève, parent, enseignant, direction ; la leçon s'ouvre au geste qu'on lisait, la flèche et le retour du navigateur ramènent au livre, une page lente a son retour.
 - Le son qui se ferme pendant une parole, pendant la place de l'élève, sur un mot touché, et pendant Al-Fatiha : zéro mot allumé en silence, et la voix repart au toucher.
-- Chaque phrase de Bilal et de Khadija tient dans sa bulle, à chaque âge, sur six écrans.
+- Chaque texte à sa place, à chaque âge, sur treize écrans, debout et couché, avec la place que l'application laisse vraiment : aucune phrase ne sort de sa bulle, aucun bouton ne couvre un texte, l'écran de fin compris.
+- Sans réseau, sur « Écouter », « Répéter » et « Par cœur » : rien ne se compte, aucun mot ne s'allume ; puis un seul toucher, et la voix part.
 - Les mots des six paroles, calés sur les fichiers entiers : deux centièmes de seconde d'écart au plus avec le premier calage.
 - Un essai de l'application relit le livre : chaque chapitre ouvre la leçon à son étape, ou n'a pas « Jouer ».
 

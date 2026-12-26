@@ -21,3 +21,4 @@ Rien d'autre ne change de place. En séance, rien ne change.
 | `04-petits-ecrans-attente.png` | Le plus petit téléphone (320 points de large), une page lente, et un téléphone couché |
 | `05-tablette-ordinateur-nuit.png` | L'enseignant sur une tablette, l'élève sur un ordinateur, le parent la nuit |
 | `06-adolescents-adultes.png` | Les couleurs et le scénario des 14 à 17 ans, puis des adultes |
+| `07-l-ecran-de-fin.png` | La fin de la leçon, sur le plus petit téléphone, sur un téléphone avec la barre du navigateur, et couché |
