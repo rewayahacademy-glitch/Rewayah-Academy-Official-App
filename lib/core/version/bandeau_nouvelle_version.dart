@@ -15,30 +15,30 @@ import 'nouvelle_version.dart';
 /// Vrai quand recharger couperait une seance ou perdrait sa saisie : la
 /// personne est dans la salle ([chemin] sous `/salle`), un appel est en cours
 /// ailleurs (salle reduite : la garde de fermeture est armee,
-/// [GardeFermeture.armee]), ou elle remplit le cahier de transmission d'une
-/// seance : un cahier non envoye, base de la paie de l'enseignant, serait
-/// perdu. Le cahier arme [GardeSaisie] tant qu'il est monte : ouvert par
-/// `GoRouter.push` depuis la Journee, son adresse n'est pas celle de la
-/// configuration du routeur. Son adresse (`Routes.cahierPour`) compte aussi,
-/// quand on y arrive par `go`, avant que la page soit montee.
+/// [GardeFermeture.armee]), ou elle ecrit le point de fin de seance, base de la
+/// paie de l'enseignant. Le point arme [GardeSaisie] tant qu'il est monte :
+/// ouvert par `GoRouter.push` depuis la Journee, son adresse n'est pas celle de
+/// la configuration du routeur. Son adresse (`Routes.pointSeancePour`) compte
+/// aussi, quand on y arrive par `go`, avant que la page soit montee.
 bool seanceEnCours(String chemin) =>
     GardeFermeture.armee ||
     GardeSaisie.armee ||
     chemin.startsWith('/salle') ||
-    _cahier.hasMatch(chemin);
+    _point.hasMatch(chemin);
 
 /// Vrai quand un appel est en cours (salle ouverte ou reduite) ou qu'un
-/// cahier est ouvert, quelle que soit l'adresse. Sert a l'ecran differe qui
+/// point est ouvert, quelle que soit l'adresse. Sert a l'ecran differe qui
 /// echoue a se charger : lui n'est pas monte, son adresse ne retient rien.
 bool seanceEnCoursAilleurs() => GardeFermeture.armee || GardeSaisie.armee;
 
-/// L'adresse du cahier de transmission : `Routes.cahierPour`.
-final RegExp _cahier = RegExp(
-  '^${RegExp.escape(Routes.enseignantSeance)}/[^/]+/cahier/?\$',
+/// L'adresse du point de fin de seance : `Routes.pointSeancePour`, et celle de
+/// l'ancien cahier, qui y mene.
+final RegExp _point = RegExp(
+  '^${RegExp.escape(Routes.enseignantSeance)}/[^/]+/(point|cahier)/?\$',
 );
 
 /// Ce qui change quand une seance commence ou finit : l'adresse ([routeur],
-/// le delegue du routeur), l'appel ([GardeFermeture.suivi]) et le cahier
+/// le delegue du routeur), l'appel ([GardeFermeture.suivi]) et le point
 /// ([GardeSaisie.suivi]).
 Listenable ecouteSeance(Listenable? routeur) => Listenable.merge(<Listenable?>[
   routeur,
@@ -58,7 +58,7 @@ Listenable ecouteSeance(Listenable? routeur) => Listenable.merge(<Listenable?>[
 /// - quand la personne le choisit, par « Mettre a jour maintenant » sur la
 /// ligne « Version de l'application » du Compte (`LigneMiseAJour`).
 ///
-/// Jamais pendant une seance ([enSeance] : salle, appel en cours, cahier),
+/// Jamais pendant une seance ([enSeance] : salle, appel en cours, point),
 /// jamais hors ligne : une mise a jour abandonnee se fera a la prochaine
 /// ouverture ou au prochain retour apres une absence.
 class MiseAJourSilencieuse extends ConsumerStatefulWidget {

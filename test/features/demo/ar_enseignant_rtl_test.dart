@@ -74,9 +74,7 @@ Future<void> _monter(
 }
 
 void main() {
-  late String titreFr;
   setUpAll(() async {
-    titreFr = t.enseignant.cahier.titre;
     if (dossierCapture != null) {
       await chargerPolicesDuDepot();
       // En capture, l'asynchrone reel ouvre la base locale (Aujourd'hui,
@@ -109,13 +107,4 @@ void main() {
       });
     }
   }
-
-  testWidgets('le cahier de transmission en arabe, plus en francais', (
-    WidgetTester tester,
-  ) async {
-    await _monter(tester, EcranDemoEnseignant.cahier);
-    expect(find.textContaining(t.enseignant.cahier.titre), findsWidgets);
-    expect(t.enseignant.cahier.titre, isNot(titreFr));
-    expect(find.textContaining(titreFr), findsNothing);
-  });
 }

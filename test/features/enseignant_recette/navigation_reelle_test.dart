@@ -38,10 +38,10 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/entete_compte.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_eleve_enseignant.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/photo_publique.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
 import 'package:rewayah_academy/features/revue_groupe/anomalies_revue.dart';
@@ -226,14 +226,14 @@ void main() {
     });
   });
 
-  group('ENS-04 : Aujourd hui ouvre le vrai Cahier de seance', () {
-    testWidgets('taper une ligne « A terminer » ouvre CahierPage', (
+  group('ENS-04 : Aujourd hui ouvre le vrai point de fin de seance', () {
+    testWidgets('taper une ligne « A terminer » ouvre PointSeancePage', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await monter(tester, Routes.enseignantJournee);
       expect(find.byType(JourneePage), findsOneWidget);
 
-      // Al-Badr, 26/09 : le seul cahier en retard de la demonstration
+      // Al-Badr, 26/09 : la seule seance en attente de la demonstration
       // (`DonneesEnseignantDemo.aTerminer`).
       final Finder ligneATerminer = find.textContaining('Al-Badr');
       await tester.ensureVisible(ligneATerminer.first);
@@ -242,9 +242,9 @@ void main() {
 
       expect(
         routeur.state.matchedLocation,
-        Routes.cahierPour('demo-seance-al-badr-2409'),
+        Routes.pointSeancePour('demo-seance-al-badr-2409'),
       );
-      expect(find.byType(CahierPage), findsOneWidget);
+      expect(find.byType(PointSeancePage), findsOneWidget);
     });
   });
 

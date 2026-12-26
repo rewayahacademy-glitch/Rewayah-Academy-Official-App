@@ -20,7 +20,7 @@ void main() {
     expect(deDevant('Al-Badr'), 'Al-Badr');
     expect(deDevant('Nour'), 'Nour');
     expect(
-      t.enseignant.journee.cahierLigne(classe: deDevant('Al-Badr')),
+      t.pointSeance.aFaireLigne(classe: deDevant('Al-Badr')),
       isNot(contains("d'")),
     );
   });

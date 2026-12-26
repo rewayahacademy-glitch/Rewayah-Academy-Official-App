@@ -142,7 +142,6 @@ import '../../features/attente_classe/suivi_attente_page.dart';
 import '../../features/avis_public/avis_public_page.dart'
     deferred as d_avis_public_page;
 import '../../features/bienvenue_enseignant/bienvenue_page.dart';
-import '../../features/cahier/cahier_page.dart' deferred as d_cahier_page;
 import '../../features/candidature/cadre_religieux_page.dart';
 import '../../features/candidature/candidature_page.dart'
     deferred as d_ma_candidature_page;
@@ -445,7 +444,6 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
   },
   AppRole.teacher: <String>{
     'd_salle_page',
-    'd_cahier_page',
     'd_fiche_groupe_page',
     'd_messages_page',
     'd_remplacements_page',
@@ -609,7 +607,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_tableau_de_bord_page', d_tableau_de_bord_page.loadLibrary),
   ('d_tirage_page', d_tirage_page.loadLibrary),
   ('d_tresorerie_page', d_tresorerie_page.loadLibrary),
-  ('d_cahier_page', d_cahier_page.loadLibrary),
   ('d_fiche_groupe_page', d_fiche_groupe_page.loadLibrary),
   ('d_studio_a_faire', d_studio_a_faire.loadLibrary),
   ('d_studio_tache', d_studio_tache.loadLibrary),
@@ -2225,7 +2222,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // ailleurs. Une pose s'atteint depuis un ecran puis se quitte.
       //
       // La forme des chemins est ecrite ici avec ses parametres, et calculee
-      // ailleurs par `Routes.cahierPour`, `groupePour` et `revuePour` : les
+      // ailleurs par `Routes.pointSeancePour`, `groupePour` et `revuePour` : les
       // deux doivent rester d'accord, et `test/router/redirection_test.dart`
       // mesure les deux cotes -- que chaque constructeur produise bien un
       // chemin sous `/enseignant`, et qu'un tuteur qui le demande reparte chez
@@ -2257,18 +2254,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      GoRouteSure(
+      // L'adresse de l'ancien cahier : un lien ou un onglet garde mene au point.
+      GoRoute(
         path: '${Routes.enseignantSeance}/:seanceId/cahier',
-        builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
-          chemin: etat.uri.path,
-          child: PageDifferee(
-            cle: 'd_cahier_page',
-            charger: d_cahier_page.loadLibrary,
-            construire: () => d_cahier_page.CahierPage(
-              seanceId: etat.pathParameters['seanceId'] ?? '',
-            ),
-          ),
-        ),
+        redirect: (BuildContext _, GoRouterState etat) => etat.uri
+            .replace(
+              path: Routes.pointSeancePour(
+                etat.pathParameters['seanceId'] ?? '',
+              ),
+            )
+            .toString(),
       ),
       GoRouteSure(
         path: '${Routes.enseignantGroupe}/:groupeId',

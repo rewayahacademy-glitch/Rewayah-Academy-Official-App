@@ -33,7 +33,7 @@ CtaSeance _cta(
 );
 
 void main() {
-  group('apres le cours : le point de fin de seance avant le cahier', () {
+  group('apres le cours : le point de fin de seance, toujours', () {
     final DateTime apres = DateTime(2026, 9, 28, 18, 40);
     EtatCtaSeance etat(
       EtatPoint point, {
@@ -70,9 +70,9 @@ void main() {
       );
     });
 
-    test('avant la regle : le cahier', () {
-      expect(etat(EtatPoint.horsRegle), EtatCtaSeance.remplirCahier);
-      expect(etat(EtatPoint.horsRegle, cahier: true), EtatCtaSeance.voirCahier);
+    test('avant la regle : le point aussi, ou le revoir', () {
+      expect(etat(EtatPoint.horsRegle), EtatCtaSeance.remplirPoint);
+      expect(etat(EtatPoint.horsRegle, cahier: true), EtatCtaSeance.voirPoint);
     });
 
     test('point attendu : le point, meme si un cahier est depose', () {
@@ -80,24 +80,24 @@ void main() {
       expect(etat(EtatPoint.aEcrire, cahier: true), EtatCtaSeance.remplirPoint);
     });
 
-    test('etat pas encore rendu : le point, jamais le cahier', () {
+    test('etat pas encore rendu : le point', () {
       expect(etat(EtatPoint.inconnu), EtatCtaSeance.remplirPoint);
     });
 
-    test('point envoye : le revoir ; le cahier seulement s il reste du', () {
+    test('point envoye : le revoir', () {
       expect(etat(EtatPoint.envoye, cahier: true), EtatCtaSeance.voirPoint);
-      expect(etat(EtatPoint.envoye), EtatCtaSeance.remplirCahier);
+      expect(etat(EtatPoint.envoye), EtatCtaSeance.voirPoint);
     });
 
-    test('personne present, eleve absent, incident : le cahier reste du', () {
-      expect(etat(EtatPoint.sansPresent), EtatCtaSeance.remplirCahier);
+    test('personne present, eleve absent, incident : le point', () {
+      expect(etat(EtatPoint.sansPresent), EtatCtaSeance.remplirPoint);
       for (final StatutSeance s in <StatutSeance>[
         StatutSeance.eleveAbsent,
         StatutSeance.incidentTechnique,
       ]) {
         expect(
           etat(EtatPoint.inconnu, statut: s),
-          EtatCtaSeance.remplirCahier,
+          EtatCtaSeance.remplirPoint,
           reason: s.name,
         );
       }
@@ -145,22 +145,22 @@ void main() {
       }
     });
 
-    test('temps ecoule, cahier non depose : Remplir le cahier', () {
+    test('temps ecoule, cahier non depose : Ecrire le point', () {
       final CtaSeance c = _cta(
         DateTime(2026, 9, 28, 18, 40),
         statut: StatutSeance.terminee,
       );
-      expect(c.etat, EtatCtaSeance.remplirCahier);
+      expect(c.etat, EtatCtaSeance.remplirPoint);
       expect(c.enDirect, isFalse);
     });
 
-    test('temps ecoule, cahier depose : Voir le cahier', () {
+    test('temps ecoule, cahier depose : Voir le point', () {
       final CtaSeance c = _cta(
         DateTime(2026, 9, 28, 18, 40),
         statut: StatutSeance.terminee,
         cahierDepose: true,
       );
-      expect(c.etat, EtatCtaSeance.voirCahier);
+      expect(c.etat, EtatCtaSeance.voirPoint);
     });
   });
 
@@ -184,13 +184,13 @@ void main() {
           DateTime(2026, 9, 28, 19, 30),
         ]) {
           final CtaSeance c = _cta(m, statut: StatutSeance.enCours);
-          expect(c.etat, EtatCtaSeance.remplirCahier, reason: '$m');
+          expect(c.etat, EtatCtaSeance.remplirPoint, reason: '$m');
           expect(c.enDirect, isFalse, reason: '$m');
         }
       },
     );
 
-    test('la salle se ferme : le bouton passe au cahier', () {
+    test('la salle se ferme : le bouton passe au point', () {
       // Dans la grace (18 h 29), le statut serveur decide ; a fin + grace
       // (18 h 30), S08 ferme meme un statut encore « en cours ».
       final DateTime m = DateTime(2026, 9, 28, 18, 29);
@@ -200,7 +200,7 @@ void main() {
       );
       expect(
         _cta(m, statut: StatutSeance.terminee).etat,
-        EtatCtaSeance.remplirCahier,
+        EtatCtaSeance.remplirPoint,
       );
     });
 
@@ -211,29 +211,29 @@ void main() {
       );
       expect(
         _cta(DateTime(2026, 9, 28, 18, 31), statut: null).etat,
-        EtatCtaSeance.remplirCahier,
+        EtatCtaSeance.remplirPoint,
       );
     });
   });
 
   group('ctaSeance : cas limites', () {
-    test('un cours clos en avance passe au cahier sans attendre la fin', () {
+    test('un cours clos en avance passe au point sans attendre la fin', () {
       final CtaSeance c = _cta(
         DateTime(2026, 9, 28, 17, 50),
         statut: StatutSeance.terminee,
       );
-      expect(c.etat, EtatCtaSeance.remplirCahier);
+      expect(c.etat, EtatCtaSeance.remplirPoint);
       expect(c.enDirect, isFalse);
     });
 
-    test('eleve absent et incident technique : le cahier reste du', () {
+    test('eleve absent et incident technique : le point est a ecrire', () {
       for (final StatutSeance s in <StatutSeance>[
         StatutSeance.eleveAbsent,
         StatutSeance.incidentTechnique,
       ]) {
         expect(
           _cta(DateTime(2026, 9, 28, 18, 40), statut: s).etat,
-          EtatCtaSeance.remplirCahier,
+          EtatCtaSeance.remplirPoint,
         );
       }
     });
@@ -370,7 +370,7 @@ void main() {
       );
     });
 
-    test('cahier depose et rien apres : Voir le cahier', () {
+    test('cahier depose et rien apres : Voir le point', () {
       final SeanceEnseignant finie = seance(
         'a',
         9,
@@ -454,7 +454,7 @@ void main() {
     );
   });
   group('cahier hebdomadaire (31/10/2026)', () {
-    test('semaine deja couverte : plus de Remplir le cahier, '
+    test('semaine deja couverte : plus de Ecrire le point, '
         'ni de cahier en attente', () {
       final SeanceEnseignant s = SeanceEnseignant.depuisJson(<String, dynamic>{
         'session_id': 's',
@@ -474,11 +474,11 @@ void main() {
           fenetreAcces: _fenetre,
           graceApresFin: _grace,
         ).etat,
-        EtatCtaSeance.voirCahier,
+        EtatCtaSeance.voirPoint,
       );
     });
 
-    test('semaine non couverte : Remplir le cahier, obligatoire', () {
+    test('semaine non couverte : Ecrire le point, obligatoire', () {
       final SeanceEnseignant s = SeanceEnseignant.depuisJson(<String, dynamic>{
         'session_id': 's',
         'started_at': _debut.toUtc().toIso8601String(),
@@ -495,7 +495,7 @@ void main() {
           fenetreAcces: _fenetre,
           graceApresFin: _grace,
         ).etat,
-        EtatCtaSeance.remplirCahier,
+        EtatCtaSeance.remplirPoint,
       );
     });
   });

@@ -8,12 +8,6 @@ import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 /// `D-06` interdit aux agents paralleles d'y toucher, et un faux partage entre
 /// deux chantiers serait modifie par les deux.
 class FauxServiceEnseignant implements ServiceEnseignant {
-  /// Ce que [brouillon] renverra.
-  BrouillonCahier? brouillonRendu;
-
-  /// Vrai quand la lecture du brouillon doit echouer, comme hors ligne.
-  bool lectureIndisponible = false;
-
   /// Vrai quand le depot d'un cahier doit echouer, comme hors ligne.
   bool envoiIndisponible = false;
 
@@ -21,14 +15,6 @@ class FauxServiceEnseignant implements ServiceEnseignant {
   final List<({String cle, String seanceId, Map<String, dynamic> contenu})>
   cahiersDeposes =
       <({String cle, String seanceId, Map<String, dynamic> contenu})>[];
-
-  @override
-  Future<BrouillonCahier?> brouillon(String seanceId) async {
-    if (lectureIndisponible) {
-      throw const _PanneReseau();
-    }
-    return brouillonRendu;
-  }
 
   @override
   Future<void> deposerCahier({

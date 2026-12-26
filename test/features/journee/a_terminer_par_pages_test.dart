@@ -104,8 +104,8 @@ void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   group('La page', () {
-    testWidgets('cinquante-sept seances : vingt a la fois, les points d abord, '
-        'le cahier a la fin', (WidgetTester tester) async {
+    testWidgets('cinquante-sept seances : vingt a la fois, les seances '
+        'avec presents d abord', (WidgetTester tester) async {
       final _Service service = _Service()..aTerminerRendu = _lignes(56);
       await _ouvrir(tester, service, route: Routes.enseignantATerminer);
       await stabiliser(tester);
@@ -121,9 +121,9 @@ void main() {
       expect(trancheMontree(tester), '41-57 sur 57');
       expect(_point('s56'), findsOneWidget);
       expect(
-        find.text(t.enseignant.journee.cahierLigne(classe: "d'Al-Ikhlas")),
+        _point('cahier'),
         findsOneWidget,
-        reason: 'le cahier, apres tous les points',
+        reason: 'la seance sans present, apres les autres',
       );
       expect(pageSuivante, findsNothing);
       expect(service.pages, <String?>[null, '20', '40']);
@@ -185,7 +185,7 @@ void main() {
       expect(_point('s26'), findsOneWidget);
     });
 
-    testWidgets('un cahier depose depuis la liste : au retour, la ligne n y '
+    testWidgets('un point envoye depuis la liste : au retour, la ligne n y '
         'est plus', (WidgetTester tester) async {
       final _Service service = _Service()..aTerminerRendu = _lignes(2);
       final GoRouter routeur = await _ouvrir(
@@ -194,14 +194,12 @@ void main() {
         route: Routes.enseignantATerminer,
       );
       await stabiliser(tester);
-      final Finder cahier = find.text(
-        t.enseignant.journee.cahierLigne(classe: "d'Al-Ikhlas"),
-      );
+      final Finder cahier = _point('cahier');
       await tester.tap(cahier);
       await stabiliser(tester);
       expect(
         routeur.routerDelegate.currentConfiguration.last.matchedLocation,
-        Routes.cahierPour('cahier'),
+        Routes.pointSeancePour('cahier'),
       );
       service.aTerminerRendu = <LigneATerminer>[
         for (final LigneATerminer l in _lignes(2))
@@ -213,38 +211,17 @@ void main() {
       expect(_montrees(tester), 2);
     });
 
-    testWidgets('un cahier que la premiere page ne porte pas : le nom de sa '
-        'classe et son jour', (WidgetTester tester) async {
+    testWidgets('sur une seule page, la plus ancienne en tete, meme sans '
+        'present', (WidgetTester tester) async {
       await _ouvrir(
         tester,
-        _Service()
-          ..aTerminerRendu = _lignes(56)
-          ..groupesRendus = <GroupeEnseignant>[
-            _classe('g-ancienne', 'An-Nour'),
-            _classe('g-cahier', 'Al-Ikhlas'),
-          ]
-          ..brouillonRendu = BrouillonCahier(
-            seanceId: 'cahier',
-            groupeId: 'g-cahier',
-            debut: DateTime(2026, 8, 1, 17),
-            fin: DateTime(2026, 8, 1, 18),
-            statut: StatutSeance.terminee,
-            dureeMinutes: 60,
-            minutesInterruption: 0,
-            dejaDepose: false,
-            participants: const <ParticipantBrouillon>[],
-            evenements: const <EvenementSeance>[],
-          ),
-        route: Routes.cahierPour('cahier'),
-        // Au large, le titre tient en entier.
-        taille: const Size(1280, 900),
+        _Service()..aTerminerRendu = _lignes(2),
+        route: Routes.enseignantATerminer,
       );
       await stabiliser(tester);
-      expect(
-        find.text(t.enseignant.journee.cahierLigne(classe: "d'Al-Ikhlas")),
-        findsOneWidget,
-      );
-      expect(find.textContaining('samedi 1 août à 17:00'), findsOneWidget);
+      double haut(String id) => tester.getTopLeft(_point(id)).dy;
+      expect(haut('cahier'), lessThan(haut('s1')));
+      expect(haut('s1'), lessThan(haut('s2')));
     });
 
     testWidgets('trois seances : toutes, sans pied', (
@@ -359,15 +336,15 @@ void main() {
         l.groupe.id: l,
     };
     expect(
-      <String, (bool, bool)>{
+      <String, bool>{
         for (final MapEntry<String, ClasseListee> e in lues.entries)
-          e.key: (e.value.pointAEcrire, e.value.cahierAValider),
+          e.key: e.value.pointAEcrire,
       },
-      <String, (bool, bool)>{
-        'g-ancienne': (true, false),
-        'g-recente': (true, false),
-        'g-cahier': (false, true),
-        'g-a-jour': (false, false),
+      <String, bool>{
+        'g-ancienne': true,
+        'g-recente': true,
+        'g-cahier': true,
+        'g-a-jour': false,
       },
     );
   });
@@ -429,7 +406,6 @@ void main() {
     expect(page.lignes.first.debut.toUtc(), DateTime.utc(2026, 12, 20, 17));
     expect((page.total, page.suivant, page.taille), (57, 'la-suite', 20));
     expect(page.classesPoint, <String>{'g1', 'g2'});
-    expect(page.classesCahier, <String>{'g2'});
     expect(page.recentes, <String, bool>{'s9': true, 's8': false});
     await service.aTerminer(curseur: page.suivant);
     expect(

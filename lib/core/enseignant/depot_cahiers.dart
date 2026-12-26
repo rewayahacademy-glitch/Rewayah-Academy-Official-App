@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../appairage/profils_locaux.dart' show baseLocaleProvider;
 import '../cache/db/app_database.dart';
 import '../cache/sync/file_rapports.dart';
-import 'modeles_enseignant.dart';
 import 'service_enseignant.dart';
 
 /// Ou vivent les cahiers en attente : la table drift `RapportsEnAttente`.
@@ -86,59 +85,21 @@ class DepotRapportsDrift implements DepotRapports {
   }
 }
 
-/// Ce qu'il est advenu d'un cahier qu'on vient de valider.
-enum SortCahier {
-  /// Parti, et le serveur l'a accepte.
-  envoye,
-
-  /// Enregistre localement, il partira au retour du reseau.
-  enFile,
-}
-
-/// La validation d'un cahier de transmission, hors ligne comprise.
+/// Le depart des anciens cahiers gardes sur l'appareil.
 ///
-/// **Le seul besoin d'ecriture hors ligne reel du produit.** Hors ligne, la
-/// validation enregistre localement et l'ecran dit « sera envoye des le retour
-/// du reseau », sans bloquer l'enseignant sur son cours suivant.
-///
-/// Deux garanties, qui ne reposent pas sur la meme chose :
-///
-/// 1. la cle d'idempotence est generee **une seule fois**, a la redaction, par
-///    `FileRapports.enregistrer`, et ne change jamais au rejeu. C'est ce qui
-///    permet a la contrainte d'unicite C9 de refuser un doublon en base ;
-/// 2. un verrou local empeche deux vidages concurrents. Ce verrou est une
-///    commodite : meme s'il sautait, la base trancherait.
+/// La page du cahier n'existe plus (une seule page de fin de seance, directeur,
+/// 26/12/2026) ; un cahier valide sans reseau avant la mise a jour part quand
+/// meme : la paie de la seance en depend. Sa cle d'idempotence ne change jamais,
+/// la contrainte d'unicite C9 refuse donc un doublon en base.
 class SoumissionCahier {
-  /// Cree le soumetteur : la file, son depot, puis le service qui envoie.
+  /// Cree le soumetteur : la file, puis le service qui envoie.
   ///
   /// Positionnel comme `FileRapports(depot)` et `ServiceEnseignantSupabase(client)`
   /// : c'est le patron du depot pour une dependance injectee.
-  const SoumissionCahier(this._file, this._depot, this._service);
+  const SoumissionCahier(this._file, this._service);
 
   final FileRapports _file;
-  final DepotRapports _depot;
   final ServiceEnseignant _service;
-
-  /// Valide un cahier : l'enregistre, puis tente de vider la file.
-  ///
-  /// Retourne [SortCahier.envoye] seulement quand **ce** cahier a quitte la
-  /// file. Se fier au nombre de rapports envoyes ne suffirait pas : un ancien
-  /// cahier parti pendant que le nouveau echoue donnerait un compte non nul et
-  /// l'ecran annoncerait a tort un envoi.
-  Future<SortCahier> soumettre(CahierARendre cahier) async {
-    final RapportEnAttente rapport = await _file.enregistrer(
-      sessionId: cahier.seanceId,
-      contenuJson: jsonEncode(cahier.versJson()),
-    );
-
-    await _file.vider(_envoyer);
-
-    final List<RapportEnAttente> restants = await _depot.enAttente();
-    final bool toujoursEnFile = restants.any(
-      (RapportEnAttente r) => r.cleIdempotence == rapport.cleIdempotence,
-    );
-    return toujoursEnFile ? SortCahier.enFile : SortCahier.envoye;
-  }
 
   /// Rejoue la file sans rien ecrire de nouveau. Rend le nombre de cahiers
   /// effectivement partis.
@@ -175,12 +136,11 @@ final Provider<FileRapports> fileRapportsProvider = Provider<FileRapports>(
   (Ref ref) => FileRapports(ref.watch(depotRapportsProvider)),
 );
 
-/// La validation d'un cahier, hors ligne comprise.
+/// Le depart des cahiers gardes.
 final Provider<SoumissionCahier> soumissionCahierProvider =
     Provider<SoumissionCahier>(
       (Ref ref) => SoumissionCahier(
         ref.watch(fileRapportsProvider),
-        ref.watch(depotRapportsProvider),
         ref.watch(serviceEnseignantProvider),
       ),
     );

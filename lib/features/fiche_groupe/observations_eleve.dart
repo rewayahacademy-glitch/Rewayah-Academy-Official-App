@@ -16,6 +16,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import 'sourates_classe.dart' show ValidationSourateRefusee;
+
 /// Ce que le dernier cahier a note pour un eleve.
 @immutable
 class ObservationsEleve {
@@ -46,6 +48,13 @@ abstract interface class PortObservationsClasse {
   Future<Map<String, ObservationsEleve>> observationsDeLaClasse(
     String groupeId,
   );
+
+  /// Dit que [eleveId] est pret pour le petit bilan, ou revient dessus.
+  Future<void> direPretBilan({
+    required String groupeId,
+    required String eleveId,
+    required bool pret,
+  });
 }
 
 /// Le port sans serveur (tests, page montee seule) : rien a lire.
@@ -58,6 +67,13 @@ class ObservationsClasseAbsentes implements PortObservationsClasse {
   Future<Map<String, ObservationsEleve>> observationsDeLaClasse(
     String groupeId,
   ) async => const <String, ObservationsEleve>{};
+
+  @override
+  Future<void> direPretBilan({
+    required String groupeId,
+    required String eleveId,
+    required bool pret,
+  }) async => throw const ValidationSourateRefusee();
 }
 
 /// Le port employe.

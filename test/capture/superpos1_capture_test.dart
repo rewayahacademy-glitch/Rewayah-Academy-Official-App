@@ -25,8 +25,6 @@ import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 
 import '../support/demo/controleur_demo.dart';
 import '../support/demo/demo_controleur_page.dart';
-import '../support/demo/demo_enseignant_page.dart';
-import '../support/demo/enseignant_demo.dart';
 import '../support/demo/mode_demonstration.dart';
 import '../support/demo/repere_demonstration.dart';
 import '../support/harnais.dart';
@@ -216,25 +214,6 @@ void main() {
         await _stabiliser(tester);
         debugPrint(
           'PNG ${await capturerVue(tester, 'superpos1_${_phase}_genre_$s')}',
-        );
-      });
-
-      testWidgets('cahier, clavier ouvert $s', (WidgetTester tester) async {
-        _vue(tester, c, clavier: 300);
-        final GoRouter routeur = GoRouter(
-          initialLocation: adresseDemoEnseignant(EcranDemoEnseignant.cahier),
-          routes: routesDemoEnseignant('dev'),
-        );
-        await tester.pumpWidget(_routeur(routeur, c));
-        await _stabiliser(tester);
-        final Finder champ = find.byKey(
-          const ValueKey<String>('cahier-reprise'),
-        );
-        await tester.ensureVisible(champ);
-        await tester.enterText(champ, 'Al-Mulk, verset 12');
-        await _stabiliser(tester);
-        debugPrint(
-          'PNG ${await capturerVue(tester, 'superpos1_${_phase}_cahier_$s')}',
         );
       });
     }

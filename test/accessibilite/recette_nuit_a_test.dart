@@ -81,7 +81,7 @@ void main() {
       Routes.enseignantNotifications,
       Routes.compte,
       Routes.tcGroupes,
-      Routes.cahierPour('inconnue'),
+      Routes.pointSeancePour('inconnue'),
       Routes.groupePour('inconnu'),
       Routes.revuePour('inconnu'),
       Routes.publierAnnoncePour('inconnu'),

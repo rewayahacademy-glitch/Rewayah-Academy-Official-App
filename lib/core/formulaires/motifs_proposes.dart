@@ -141,14 +141,6 @@ abstract final class MotifsProposes {
     t.motifs.presenceCorrigee.parErreur,
   ];
 
-  /// Excuser une absence.
-  static List<String> presenceExcusee() => <String>[
-    t.motifs.presenceExcusee.prevenue,
-    t.motifs.presenceExcusee.reseau,
-    t.motifs.presenceExcusee.conge,
-    t.motifs.presenceExcusee.familiale,
-  ];
-
   /// Phrases-types d'un signalement enseignant, par categorie (L7). La
   /// categorie se donne par sa valeur SQL (`pedagogique`, `presence`,
   /// `technique`, `changement`, `autre`) ; « autre » n'a pas de phrase-type,

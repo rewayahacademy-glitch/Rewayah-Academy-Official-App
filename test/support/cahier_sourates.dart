@@ -4,18 +4,8 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
-import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart'
-    show portCorpusCoranProvider;
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
-
-import '../capture/outil_capture.dart';
-import 'demo/demo_enseignant_page.dart';
-import 'demo/enseignant_demo.dart';
-import 'harnais.dart';
 
 /// Les sourates telles que la migration `0013` les insere.
 List<SourateVM> souratesDeLaMigration() {
@@ -73,31 +63,4 @@ class CorpusSourates implements PortCorpusCoran {
   @override
   Future<List<ResultatRechercheCoran>> rechercher(String requete) async =>
       const <ResultatRechercheCoran>[];
-}
-
-/// Monte le cahier de demonstration avec un corpus de sourates.
-Future<void> monterCahier(
-  WidgetTester tester,
-  PortCorpusCoran corpus, {
-  Size taille = const Size(390, 2200),
-  double densite = 1,
-  ThemeMode mode = ThemeMode.light,
-  double echelleTexte = 1,
-}) async {
-  fixerVueCapture(tester, taille, densite);
-  await tester.pumpWidget(
-    hoteCapture(
-      themeMode: mode,
-      echelleTexte: echelleTexte,
-      const CoquilleEnseignantDemo(
-        ecran: EcranDemoEnseignant.cahier,
-        etat: EtatDemoEnseignant.nominal,
-      ),
-      surcharges: <Override>[
-        depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-        portCorpusCoranProvider.overrideWithValue(corpus),
-      ],
-    ),
-  );
-  await stabiliser(tester);
 }

@@ -1696,14 +1696,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       });
       return;
     }
-    // Le cahier s'ouvre tout seul (directeur, 25/12/2026) ; l'ecran de fin ne
-    // reste que s'il n'y a rien a ecrire, ou s'il ne peut pas s'ouvrir.
-    // Un remplacant entre, un acces perdu, une seance annulee ou reportee n'est
-    // pas une fin de seance : l'ecran de fin seul.
-    final bool aEcrire =
-        ouvrirCahier &&
-        _pointAEcrire(ref.read(presenceSeanceProvider(widget.seanceId)).value);
-    if (aEcrire &&
+    // Le point s'ouvre tout seul (directeur, 25/12/2026), meme quand aucun
+    // eleve n'est venu : il clot la seance (26/12/2026). Un remplacant entre,
+    // un acces perdu, une seance annulee ou reportee n'est pas une fin de
+    // seance : l'ecran de fin seul.
+    if (ouvrirCahier &&
         cheminPointOuvrable(
               GoRouter.of(context).configuration,
               widget.seanceId,
@@ -1738,7 +1735,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               bornes: _bornesLues(watch: false),
             )?.finPrevueUtc ??
             ref.read(horlogeChronoProvider)(),
-        cahierACompleter: aEcrire,
+        cahierACompleter: ouvrirCahier,
       ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
@@ -1916,9 +1913,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             // Apres « Quitter », la seance continue.
             fin: FinSeance(
               finA: ref.read(horlogeChronoProvider)(),
-              cahierACompleter: _pointAEcrire(
-                ref.read(presenceSeanceProvider(widget.seanceId)).value,
-              ),
+              cahierACompleter: true,
               close: false,
             ),
           )
@@ -1976,14 +1971,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return bornes != null &&
         ref.read(horlogeChronoProvider)().isBefore(bornes.debutUtc);
   }
-
-  /// Un point de fin de seance est-il a ecrire ? Le serveur n'en attend un que
-  /// si un eleve au moins est venu. Presence illisible : oui, comme avant.
-  bool _pointAEcrire(List<PresenceParticipant>? presence) =>
-      presence == null ||
-      presence.any(
-        (PresenceParticipant p) => !p.estEnseignant && p.entreLe != null,
-      );
 
   /// La sortie du controleur, sans fenetre de confirmation (UX_REVIEW_08 n° 4 d
   /// : une sortie normale, sans consequence serieuse).

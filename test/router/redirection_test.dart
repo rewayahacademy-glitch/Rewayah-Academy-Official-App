@@ -49,7 +49,7 @@ void main() {
       // ne doit pas davantage atteindre un cahier de transmission qu'une
       // journee : le cahier porte des prenoms d'enfants.
       Routes.enseignantBienvenue,
-      Routes.cahierPour('s1'),
+      Routes.pointSeancePour('s1'),
       Routes.groupePour('g1'),
       Routes.revuePour('g1'),
       Routes.controleur,
@@ -373,7 +373,7 @@ void main() {
   group('Les ecrans hors barre de l enseignant vivent sous son prefixe', () {
     final List<String> poses = <String>[
       Routes.enseignantBienvenue,
-      Routes.cahierPour('seance-1'),
+      Routes.pointSeancePour('seance-1'),
       Routes.groupePour('groupe-1'),
       Routes.revuePour('groupe-1'),
       // Les pages du titulaire, depuis le Compte.

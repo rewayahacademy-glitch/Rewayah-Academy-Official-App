@@ -12,13 +12,13 @@
 /// | que la salle est ouverte : le cours deborde)   |                 |
 /// | salle fermee, point de fin de seance attendu   | [remplirPoint]  |
 /// | salle fermee, point envoye                     | [voirPoint]     |
-/// | sinon, cahier qui la couvre manquant (*)       | [remplirCahier] |
-/// | sinon, cahier qui la couvre depose (*)         | [voirCahier]    |
+/// | personne, ou seance d'avant la regle (*)       | [remplirPoint], |
+/// |                                                | puis [voirPoint]|
 /// | seance annulee ou enseignant absent            | [voirClasse]    |
 ///
-/// (*) La regle est celle du serveur (`private.cahier_semaine_couvert`) : le
-/// cahier de la semaine avant la coupure C3, le cahier de CETTE seance a
-/// partir d'elle (CAHIER-C3-LISTE, decision du directeur du 05/11).
+/// (*) Une seule page de fin de seance (directeur, 26/12/2026). La regle est
+/// celle du serveur (`private.cahier_semaine_couvert`) : un point, ou l'ancien
+/// cahier deja recu.
 library;
 
 import '../domain/enums.dart';
@@ -43,21 +43,14 @@ enum EtatCtaSeance {
   /// Point envoye : « Voir le point de fin de seance », en lien discret.
   voirPoint,
 
-  /// Temps ecoule, cahier non depose : « Remplir le cahier de transmission »
-  /// (obligatoire).
-  remplirCahier,
-
-  /// Cahier depose : « Voir le cahier », en lien discret.
-  voirCahier,
-
   /// La seance n'aura pas lieu : « Voir la Classe ».
   voirClasse;
 
   /// Il reste quelque chose a ecrire apres le cours.
-  bool get aCompleter => this == remplirPoint || this == remplirCahier;
+  bool get aCompleter => this == remplirPoint;
 
   /// Ce qui etait a ecrire apres le cours l'est.
-  bool get complete => this == voirPoint || this == voirCahier;
+  bool get complete => this == voirPoint;
 }
 
 /// L'etat du bouton, avec ce qu'il faut pour la pastille.
@@ -99,12 +92,10 @@ bool? salleOuverteSelon(StatutSeance? statut) => switch (statut) {
 /// [fenetreAcces] et [graceApresFin] sont les bornes de la base. [statut] est
 /// celui que la base a decide : il l'emporte sur l'heure quand il dit que la
 /// salle est ouverte (un cours qui deborde garde « Rejoindre la salle ») ou
-/// close (un cours termine en avance passe au cahier).
+/// close (un cours termine en avance passe a son point).
 ///
-/// [point] : ce que le serveur dit du point de fin de seance. Tant qu'il est
-/// attendu, ou que son etat n'est pas connu alors que la regle s'applique, le
-/// bouton mene au point : envoyer un cahier a sa place laisserait la paie en
-/// attente.
+/// [point] : ce que le serveur dit du point de fin de seance ; [cahierDepose] :
+/// un point ou un ancien cahier couvre deja la seance.
 CtaSeance ctaSeance({
   required DateTime maintenant,
   required DateTime debut,
@@ -156,19 +147,17 @@ CtaSeance ctaSeance({
     PhaseSeance.terminee => CtaSeance(
       etat: switch (_pointSelonStatut(point, statut)) {
         EtatPoint.aEcrire || EtatPoint.inconnu => EtatCtaSeance.remplirPoint,
-        // Le point ne tient lieu de cahier que si le reglage le dit : sinon
-        // le serveur attend encore le cahier.
-        EtatPoint.envoye when cahierDepose => EtatCtaSeance.voirPoint,
-        EtatPoint.envoye || EtatPoint.sansPresent || EtatPoint.horsRegle =>
-          cahierDepose ? EtatCtaSeance.voirCahier : EtatCtaSeance.remplirCahier,
+        EtatPoint.envoye => EtatCtaSeance.voirPoint,
+        EtatPoint.sansPresent || EtatPoint.horsRegle =>
+          cahierDepose ? EtatCtaSeance.voirPoint : EtatCtaSeance.remplirPoint,
       },
       enDirect: false,
     ),
   };
 }
 
-/// Eleve absent ou incident technique : le serveur n'attendra jamais de point
-/// pour cette seance ; un etat inconnu n'y mene donc pas, le cahier reste du.
+/// Eleve absent ou incident technique : le serveur ne rend jamais l'etat du
+/// point de cette seance ; « couverte ou non » suffit a le dire.
 EtatPoint _pointSelonStatut(EtatPoint point, StatutSeance? statut) =>
     point == EtatPoint.inconnu &&
         (statut == StatutSeance.eleveAbsent ||
@@ -225,7 +214,7 @@ CtaSeance ctaDeSeance(
 ///
 /// Dans l'ordre :
 /// 1. la seance dont la salle est ouverte (en cours, ou qui deborde) ;
-/// 2. la seance du jour dont le temps est ecoule et dont le point ou le cahier
+/// 2. la seance du jour dont le temps est ecoule et dont le point
 ///    manque (obligatoire : il passe avant la suivante, tant que la salle de la
 ///    suivante n'est pas ouverte) ;
 /// 3. la prochaine seance a venir ;

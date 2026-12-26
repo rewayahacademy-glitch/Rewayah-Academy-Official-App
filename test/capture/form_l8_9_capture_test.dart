@@ -10,11 +10,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
-import 'package:rewayah_academy/features/cahier/selecteur_reprise.dart';
 import 'package:rewayah_academy/features/profil_enseignant/declaration_choix.dart';
 
-import '../support/cahier_sourates.dart';
 import '../support/demo/demo_enseignant_page.dart';
 import '../support/demo/enseignant_demo.dart';
 import 'outil_capture.dart';
@@ -34,12 +31,8 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 }
 
 void main() {
-  group('Capture : FORM-L8 et FORM-L9', skip: sautSansCapture, () {
-    late List<SourateVM> sourates;
-    setUpAll(() async {
-      await chargerPolicesDuDepot();
-      sourates = souratesDeLaMigration();
-    });
+  group('Capture : FORM-L8', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
 
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       for (final (Size taille, double densite, double echelle, String nom)
@@ -85,73 +78,6 @@ void main() {
           expect(find.text('Arabe, Français, Poular'), findsOneWidget);
           // ignore: avoid_print
           print('PNG ${await capturer(tester, 'forml8_enregistre_$suffixe')}');
-        });
-
-        Future<void> monterCahierCapture(
-          WidgetTester tester, {
-          bool echoue = false,
-        }) => monterCahier(
-          tester,
-          CorpusSourates(sourates, echoue: echoue),
-          taille: taille,
-          densite: densite,
-          mode: mode,
-          echelleTexte: echelle,
-        );
-
-        testWidgets('forml9 champ $suffixe', (WidgetTester tester) async {
-          await monterCahierCapture(tester);
-          await tester.ensureVisible(find.byKey(ChampReprise.champKey));
-          await stabiliser(tester);
-          expect(tester.takeException(), isNull);
-          // ignore: avoid_print
-          print('PNG ${await capturer(tester, 'forml9_champ_$suffixe')}');
-        });
-
-        testWidgets('forml9 feuille $suffixe', (WidgetTester tester) async {
-          await monterCahierCapture(tester);
-          await _toucher(tester, find.byKey(ChampReprise.champKey));
-          await tester.enterText(
-            find.byKey(FeuilleReprise.rechercheKey),
-            'kahf',
-          );
-          await stabiliser(tester);
-          await _toucher(tester, find.byKey(FeuilleReprise.sourateKey(18)));
-          await _toucher(tester, find.byKey(FeuilleReprise.versetKey(10)));
-          FocusManager.instance.primaryFocus?.unfocus();
-          await stabiliser(tester);
-          // Le haut de la feuille : la recherche, la sourate retenue, le
-          // debut des versets.
-          await tester.ensureVisible(find.byKey(FeuilleReprise.rechercheKey));
-          await stabiliser(tester);
-          expect(tester.takeException(), isNull);
-          // ignore: avoid_print
-          print('PNG ${await capturer(tester, 'forml9_feuille_$suffixe')}');
-        });
-
-        testWidgets('forml9 retenue $suffixe', (WidgetTester tester) async {
-          await monterCahierCapture(tester);
-          await _toucher(tester, find.byKey(ChampReprise.champKey));
-          await tester.enterText(
-            find.byKey(FeuilleReprise.rechercheKey),
-            'kahf',
-          );
-          await stabiliser(tester);
-          await _toucher(tester, find.byKey(FeuilleReprise.sourateKey(18)));
-          await _toucher(tester, find.byKey(FeuilleReprise.versetKey(10)));
-          await _toucher(tester, find.byKey(FeuilleReprise.retenirKey));
-          await tester.ensureVisible(find.byKey(ChampReprise.champKey));
-          await stabiliser(tester);
-          // ignore: avoid_print
-          print('PNG ${await capturer(tester, 'forml9_retenue_$suffixe')}');
-        });
-
-        testWidgets('forml9 sans liste $suffixe', (WidgetTester tester) async {
-          await monterCahierCapture(tester, echoue: true);
-          await tester.ensureVisible(find.byKey(ChampReprise.champKey));
-          await stabiliser(tester);
-          // ignore: avoid_print
-          print('PNG ${await capturer(tester, 'forml9_sans_liste_$suffixe')}');
         });
       }
     }

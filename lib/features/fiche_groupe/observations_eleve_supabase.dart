@@ -24,4 +24,18 @@ class ObservationsClasseSupabase implements PortObservationsClasse {
     );
     return observationsDepuisReponse(brut);
   }
+
+  @override
+  Future<void> direPretBilan({
+    required String groupeId,
+    required String eleveId,
+    required bool pret,
+  }) => _client.rpc<void>(
+    'dire_pret_bilan',
+    params: <String, Object?>{
+      'p_groupe': groupeId,
+      'p_eleve': eleveId,
+      'p_pret': pret,
+    },
+  );
 }

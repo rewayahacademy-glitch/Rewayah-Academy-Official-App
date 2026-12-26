@@ -190,14 +190,6 @@ RELUS_A_LA_MAIN: dict[tuple[str, str], tuple[str, str]] = {
         "a",
         "ligne en attente (anneau et phrase dans la colonne d'etat)",
     ),
-    ("lib/features/cahier/cahier_page.dart", "_publierTransmission"): (
-        "a",
-        "suite interne de l'envoi du cahier, deja en attente sur son bouton",
-    ),
-    ("lib/features/cahier/cahier_page.dart", "_ajuster"): (
-        "a",
-        "la feuille du retrait d'une sourate porte l'attente (retrait_sourate.dart)",
-    ),
     ("lib/features/fiche_groupe/sourates_retirables_classe.dart", "_retirer"): (
         "a",
         "la feuille du retrait d'une sourate porte l'attente (retrait_sourate.dart)",
