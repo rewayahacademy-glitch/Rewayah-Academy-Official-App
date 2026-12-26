@@ -4,6 +4,8 @@
 // reprendre, les etats vide, refus et indisponible. 390 et 1440, un seul
 // bouton plein au plus.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -14,6 +16,7 @@ import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/features/admin_suppressions/retraits_section.dart';
@@ -63,7 +66,7 @@ class _Port implements PortRetraitsComptes {
   /// Les pages par etat ; la seconde page est rendue quand un curseur vient.
   Map<EtatRetraits, List<PageRetraits>> pages;
   Exception? erreur;
-  List<ResultatRestauration> Function(List<String>)? restauration;
+  FutureOr<List<ResultatRestauration>> Function(List<String>)? restauration;
   final List<(EtatRetraits, CurseurRetraits?)> lectures =
       <(EtatRetraits, CurseurRetraits?)>[];
   final List<List<String>> restaurations = <List<String>>[];
@@ -104,6 +107,7 @@ Future<void> _monter(
   WidgetTester tester,
   _Port port, {
   double largeur = 390,
+  ReseauQuiSeCoupe? reseau,
   List<Override> plus = const <Override>[],
 }) async {
   await monterRecrutement(
@@ -122,6 +126,7 @@ Future<void> _monter(
       portRetraitsComptesProvider.overrideWithValue(port),
       ...plus,
     ],
+    reseau: reseau,
     largeur: largeur,
   );
   await laisser(tester);
@@ -174,6 +179,27 @@ void main() {
       );
     });
   }
+
+  testWidgets('le reseau se coupe pendant une restauration : non confirmee, '
+      'jamais « rien n est parti »', (tester) async {
+    final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+    final Completer<List<ResultatRestauration>> reponse =
+        Completer<List<ResultatRestauration>>();
+    final _Port port = _Port(<EtatRetraits, List<PageRetraits>>{
+      EtatRetraits.enCours: <PageRetraits>[
+        PageRetraits(lignes: <RetraitCompte>[_r('a')]),
+      ],
+    })..restauration = (List<String> _) => reponse.future;
+    await _monter(tester, port, reseau: reseau);
+    await tester.tap(find.byKey(RetraitsSection.restaurerKey('r-a')));
+    await laisser(tester);
+    reseau.couper();
+    reponse.completeError(Exception('coupure'));
+    await laisser(tester);
+    final a = t.admin.suppressions;
+    expect(find.text(a.retraits.refus.erreur), findsOneWidget);
+    expect(find.text(a.horsLigne), findsNothing);
+  });
 
   testWidgets('un retrait non restaurable dit pourquoi, sans bouton', (
     tester,

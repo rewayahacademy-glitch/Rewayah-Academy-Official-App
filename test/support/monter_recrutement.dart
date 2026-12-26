@@ -1,5 +1,7 @@
 // L'hote commun des tests du recrutement : un ecran dans un routeur minimal,
 // dont les destinations sont des temoins.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -13,6 +15,21 @@ import 'harnais.dart';
 import 'propositions_praxis_vides.dart';
 import 'travail_praxis_vide.dart';
 
+/// Un reseau qui se coupe et revient pendant l'essai.
+class ReseauQuiSeCoupe {
+  final StreamController<bool> _horsLigne = StreamController<bool>()
+    ..add(false);
+
+  /// Ce que l'application ecoute.
+  Stream<bool> get horsLigne => _horsLigne.stream;
+
+  /// L'appareil passe hors ligne.
+  void couper() => _horsLigne.add(true);
+
+  /// Le reseau revient.
+  void revenir() => _horsLigne.add(false);
+}
+
 /// Une destination qui ne dit que son nom.
 GoRoute temoin(String chemin) => GoRoute(
   path: chemin,
@@ -20,7 +37,8 @@ GoRoute temoin(String chemin) => GoRoute(
       Scaffold(body: Text('temoin:$chemin')),
 );
 
-/// Monte [chemin] (servi par [ecran]) avec les destinations [autres].
+/// Monte [chemin] (servi par [ecran]) avec les destinations [autres]. [reseau]
+/// change au fil de l'essai ; sans lui, [horsLigne] du debut a la fin.
 Future<void> monterRecrutement(
   WidgetTester tester, {
   required String chemin,
@@ -29,6 +47,7 @@ Future<void> monterRecrutement(
   List<RouteBase> routes = const <RouteBase>[],
   List<Override> surcharges = const <Override>[],
   bool horsLigne = false,
+  ReseauQuiSeCoupe? reseau,
   double largeur = 390,
   double hauteur = 3000,
   double echelle = 1,
@@ -57,7 +76,7 @@ Future<void> monterRecrutement(
       ],
       surcharges: <Override>[
         horsLigneProvider.overrideWith(
-          (Ref _) => Stream<bool>.value(horsLigne),
+          (Ref _) => reseau?.horsLigne ?? Stream<bool>.value(horsLigne),
         ),
         // Aucune proposition de Praxis, lecture qui reussit (le bloc du dossier
         // ne montre alors rien).

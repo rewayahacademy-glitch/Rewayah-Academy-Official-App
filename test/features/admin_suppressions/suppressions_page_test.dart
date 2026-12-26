@@ -5,7 +5,9 @@
 // sinon la raison le remplace ; le solde, les seances et le foyer sont dits
 // avant la confirmation ; la confirmation dit que l'acte est irreversible et
 // renoncer n'envoie rien ; chaque refus du serveur a sa phrase ; une coupure ne
-// pretend rien et relit la liste ; 320 px, texte x2, LTR et RTL.
+// pretend rien et relit la liste, meme quand le reseau est parti ; un geste ne
+// retire qu'une demande du nombre, meme quand on change de page avant la reponse
+// ; 320 px, texte x2, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -40,6 +42,9 @@ class _Port implements PortSuppressionsAdmin {
   Object? erreurTraitement;
   Object? erreurLecture;
   Completer<PageAvecAttente<DemandeSuppressionAdmin>>? retenue;
+
+  /// Tient la reponse d'un traitement : le serveur l'a deja ecrit.
+  Completer<void>? reponse;
   int lectures = 0;
   final List<String> traitees = <String>[];
 
@@ -74,6 +79,7 @@ class _Port implements PortSuppressionsAdmin {
           if (d.id == id) _traitee(d) else d,
       ];
     }
+    await reponse?.future;
     return resultat;
   }
 }
@@ -127,6 +133,7 @@ Future<void> _monter(
   WidgetTester tester,
   PortSuppressionsAdmin? port, {
   bool horsLigne = false,
+  ReseauQuiSeCoupe? reseau,
   double largeur = 390,
   double echelle = 1,
   TextDirection? direction,
@@ -145,6 +152,7 @@ Future<void> _monter(
     if (port != null) portSuppressionsAdminProvider.overrideWithValue(port),
   ],
   horsLigne: horsLigne,
+  reseau: reseau,
   largeur: largeur,
   echelle: echelle,
   direction: direction,
@@ -493,6 +501,22 @@ void main() {
       expect(find.text(a.echec), findsOneWidget);
       expect(find.text(a.traitee), findsNothing);
       expect(p.lectures, greaterThan(avant));
+    });
+
+    testWidgets('le reseau se coupe pendant l attente : non confirmee, jamais '
+        '« rien n est parti »', (tester) async {
+      final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+      final _Port p = _Port(<DemandeSuppressionAdmin>[_demande()])
+        ..reponse = Completer<void>();
+      await _monter(tester, p, reseau: reseau);
+      await _ouvrirConfirmation(tester);
+      await tester.tap(_confirmer());
+      await laisser(tester);
+      reseau.couper();
+      p.reponse!.completeError(Exception('coupure'));
+      await laisser(tester);
+      expect(find.text(a.echec), findsOneWidget);
+      expect(find.text(a.horsLigne), findsNothing);
     });
   });
 

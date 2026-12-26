@@ -518,5 +518,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
     expect(pagePrecedente, findsOneWidget);
+    Future<void> reseau({required bool coupe}) async {
+      _reseau.horsLigneRendu = coupe;
+      portee.invalidate(horsLigneProvider);
+      await tester.pumpAndSettle();
+    }
+
+    // Le reseau revient : la page montree se relit, sans geste, une fois.
+    final int lectures = _serveur.lues.length;
+    _serveur.panne = null;
+    await reseau(coupe: false);
+    expect(find.text('Ligne 21'), findsOneWidget);
+    expect(_serveur.lues, hasLength(lectures + 1));
+    // Une page lue n'est pas relue pour si peu, ni une page en echec quand le
+    // reseau s'en va.
+    await reseau(coupe: true);
+    await reseau(coupe: false);
+    expect(_serveur.lues, hasLength(lectures + 1));
+    _serveur.panne = StateError('panne');
+    portee.invalidate(_page);
+    await tester.pumpAndSettle();
+    expect(_serveur.lues, hasLength(lectures + 2));
+    await reseau(coupe: true);
+    expect(_serveur.lues, hasLength(lectures + 2));
   });
 }

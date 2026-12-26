@@ -320,8 +320,9 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     } on PermissionInsuffisante {
       retour = RetourAvisAdmin.refus;
     } on Object {
-      // La reponse a pu se perdre apres la decision : la liste est relue.
-      retour = _horsLigne ? RetourAvisAdmin.horsLigne : RetourAvisAdmin.echec;
+      // La reponse a pu se perdre apres la decision, reseau coupe compris : la
+      // liste est relue.
+      retour = RetourAvisAdmin.echec;
     }
     // Dans tous les cas la liste est relue : une decision dont la reponse s'est
     // perdue doit y apparaitre, jamais « non envoyee ».
@@ -380,7 +381,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     } on PermissionInsuffisante {
       retour = RetourLien.refus;
     } on Object {
-      retour = _horsLigne ? RetourLien.horsLigne : RetourLien.echecCreation;
+      retour = RetourLien.echecCreation;
     }
     // La liste est relue aussi apres un echec : un lien a pu etre cree.
     conteneur.invalidate(avisLiensProvider);
@@ -437,7 +438,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     } on PermissionInsuffisante {
       retour = RetourLien.refus;
     } on Object {
-      retour = _horsLigne ? RetourLien.horsLigne : RetourLien.echecFermeture;
+      retour = RetourLien.echecFermeture;
     }
     conteneur.invalidate(avisLiensProvider);
     if (!mounted) return;

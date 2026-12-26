@@ -6,7 +6,8 @@
 // consequence ; renoncer n'envoie rien ; chaque refus du serveur a sa phrase et
 // la liste est relue ; la creation d'un lien montre l'adresse complete une
 // seule fois, avec un bouton pour la copier ; fermer un lien demande une
-// confirmation ; 320 px, texte x2, francais et arabe, LTR et RTL.
+// confirmation ; un reseau coupe pendant l'attente ne fait jamais
+// dire que rien n'est parti ; 320 px, texte x2, francais et arabe, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -88,6 +89,7 @@ Future<void> _monter(
   WidgetTester tester,
   PortAvis? port, {
   bool horsLigne = false,
+  ReseauQuiSeCoupe? reseau,
   double largeur = 390,
   double echelle = 1,
   TextDirection? direction,
@@ -99,6 +101,7 @@ Future<void> _monter(
     if (port != null) portAvisProvider.overrideWithValue(port),
   ],
   horsLigne: horsLigne,
+  reseau: reseau,
   largeur: largeur,
   echelle: echelle,
   direction: direction,
@@ -259,6 +262,62 @@ void main() {
       expect(find.text(isolerSens('Avis 21')), findsNothing);
       expect(find.text(isolerSens('Avis 22')), findsOneWidget);
       expect(find.text(a.attente(n: 44)), findsOneWidget);
+    });
+  });
+
+  // Le serveur a peut-etre deja ecrit le geste : « rien n'est parti » serait
+  // faux.
+  group('le reseau se coupe pendant l attente : ce n est pas confirme', () {
+    Future<void> couper(
+      WidgetTester tester,
+      _ReponseEnAttente p,
+      ReseauQuiSeCoupe reseau,
+    ) async {
+      reseau.couper();
+      p.reponse.completeError(Exception('coupure'));
+      await laisser(tester);
+      expect(find.text(a.retour.horsLigne), findsNothing);
+    }
+
+    testWidgets('publier ; a son retour, la liste se relit et dit vrai', (
+      tester,
+    ) async {
+      final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+      final _ReponseEnAttente p = _ReponseEnAttente(avis: <AvisAdmin>[_avis()]);
+      await _monter(tester, p, reseau: reseau);
+      await _taper(tester, find.byKey(AvisAdminPage.publierKey('a1')));
+      await tester.tap(find.text(a.publier.action).last);
+      await laisser(tester);
+      p.erreurAvis = Exception('coupure');
+      await couper(tester, p, reseau);
+      expect(find.text(a.retour.echec), findsOneWidget);
+      expect(find.byKey(AvisAdminPage.publierKey('a1')), findsOneWidget);
+      reseau.revenir();
+      await laisser(tester);
+      expect(find.byKey(AvisAdminPage.publierKey('a1')), findsNothing);
+    });
+
+    testWidgets('creer un lien', (tester) async {
+      final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+      final _ReponseEnAttente p = _ReponseEnAttente();
+      await _monter(tester, p, reseau: reseau);
+      await _versLiens(tester);
+      await _ecrire(tester, AvisAdminPage.libelleKey, 'Familles');
+      await _taper(tester, find.byKey(AvisAdminPage.creerKey));
+      await couper(tester, p, reseau);
+      expect(find.text(a.liens.echecCreation), findsOneWidget);
+    });
+
+    testWidgets('fermer un lien', (tester) async {
+      final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+      final _ReponseEnAttente p = _ReponseEnAttente(liens: <LienAvis>[_lien()]);
+      await _monter(tester, p, reseau: reseau);
+      await _versLiens(tester);
+      await _taper(tester, find.byKey(AvisAdminPage.fermerKey('l1')));
+      await tester.tap(find.text(a.liens.fermerAction).last);
+      await laisser(tester);
+      await couper(tester, p, reseau);
+      expect(find.text(a.liens.fermeEchec), findsOneWidget);
     });
   });
 
@@ -780,6 +839,35 @@ void main() {
       }
     }
   });
+}
+
+/// Un port dont la reponse a un geste se fait attendre, ou se perd : le serveur
+/// l'a deja ecrit.
+class _ReponseEnAttente extends AvisDemonstration {
+  _ReponseEnAttente({super.avis, super.liens})
+    : super(maintenant: () => _maintenant);
+
+  final Completer<void> reponse = Completer<void>();
+
+  Future<T> _tenir<T>(Future<T> ecrit) async {
+    await reponse.future;
+    return ecrit;
+  }
+
+  @override
+  Future<void> moderer(String id, StatutAvis statut, {String? motif}) =>
+      _tenir(super.moderer(id, statut, motif: motif));
+
+  @override
+  Future<LienAvisCree> creerLien({
+    required String libelle,
+    required int jours,
+    required int avisMax,
+  }) =>
+      _tenir(super.creerLien(libelle: libelle, jours: jours, avisMax: avisMax));
+
+  @override
+  Future<void> fermerLien(String id) => _tenir(super.fermerLien(id));
 }
 
 /// Un port dont la lecture des avis attend.

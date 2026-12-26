@@ -8,8 +8,9 @@
 // e-mails a la fois avec le nombre de tous, une ligne par e-mail, et se filtre ;
 // une ligne s'ouvre, et se relance seulement si l'e-mail n'est pas parti ; la
 // reponse d'une relance n'ouvre ni ne ferme rien d'autre que son e-mail, et se
-// lit en haut de l'ecran ; les adresses d'envoi se lisent ; 320 px, texte x2,
-// francais et arabe, LTR et RTL.
+// lit en haut de l'ecran ; un reseau coupe pendant l'attente ne fait jamais dire
+// que rien n'est parti ; le retour du navigateur referme l'e-mail ouvert ; les
+// adresses d'envoi se lisent ; 320 px, texte x2, francais et arabe, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -90,6 +91,7 @@ Future<void> _monter(
   WidgetTester tester,
   PortCourriels? port, {
   bool horsLigne = false,
+  ReseauQuiSeCoupe? reseau,
   double largeur = 390,
   double echelle = 1,
   TextDirection? direction,
@@ -110,6 +112,7 @@ Future<void> _monter(
         portLanguesCommunicationProvider.overrideWithValue(langues),
     ],
     horsLigne: horsLigne,
+    reseau: reseau,
     largeur: largeur,
     echelle: echelle,
     direction: direction,
@@ -352,6 +355,23 @@ void main() {
       await _remplir(tester);
       await _envoyer(tester);
       expect(find.text(a.ecrire.retour.refus), findsOneWidget);
+    });
+
+    testWidgets('le reseau se coupe pendant l envoi : ce n est pas confirme, '
+        'jamais « rien n est parti »', (tester) async {
+      final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+      final Completer<void> attente = Completer<void>();
+      final CourrielsDemonstration p = _port()
+        ..retenueEnvoi = attente.future
+        ..erreurEnvoi = Exception('coupure');
+      await _monter(tester, p, reseau: reseau);
+      await _remplir(tester);
+      await _taper(tester, find.byKey(CourrielsAdminPage.envoyerKey));
+      reseau.couper();
+      attente.complete();
+      await laisser(tester);
+      expect(find.text(a.ecrire.retour.echec), findsOneWidget);
+      expect(find.text(a.ecrire.retour.horsLigne), findsNothing);
     });
 
     testWidgets('hors ligne : rien ne part', (tester) async {
@@ -893,6 +913,32 @@ void main() {
         },
       );
     }
+
+    testWidgets(
+      'le reseau se coupe pendant la relance : ce n est pas confirme, jamais '
+      '« rien n est parti » ; a son retour, la file se relit et dit vrai',
+      (tester) async {
+        final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+        final _RelanceEnAttente p = _RelanceEnAttente(courriels: file);
+        await _monter(tester, p, reseau: reseau);
+        await _section(tester, a.sections.file);
+        await _ouvrir(tester, 'c2');
+        await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
+        // La demande est arrivee, sa reponse se perd.
+        reseau.couper();
+        p
+          ..file[1] = _courriel(id: 'c2', statut: StatutCourriel.enAttente)
+          ..erreurListe = Exception('coupure')
+          ..reponse.completeError(Exception('coupure'));
+        await laisser(tester);
+        attendreAvisEchec(tester, a.file.retour.echec);
+        expect(find.text(a.file.retour.horsLigne), findsNothing);
+        expect(_dansLaLigne('c2', a.file.statut.echec), findsOneWidget);
+        reseau.revenir();
+        await laisser(tester);
+        expect(_dansLaLigne('c2', a.file.statut.enAttente), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'ouvrir un autre e-mail pendant la relance : il reste ouvert, et sa '

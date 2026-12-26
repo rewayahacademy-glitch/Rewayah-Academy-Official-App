@@ -292,9 +292,10 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
     } on PermissionInsuffisante {
       retour = RetourEnvoi.refus;
     } on Object {
-      // La reponse a pu se perdre apres la mise en file : la file est relue,
-      // et la meme cle rend la ligne deja creee si on recommence.
-      retour = _horsLigne ? RetourEnvoi.horsLigne : RetourEnvoi.echec;
+      // La reponse a pu se perdre apres la mise en file, reseau coupe compris :
+      // la file est relue, et la meme cle rend la ligne deja creee si on
+      // recommence.
+      retour = RetourEnvoi.echec;
     }
     conteneur.invalidate(courrielsFileProvider);
     if (!mounted) return;
@@ -344,7 +345,8 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
     } on PermissionInsuffisante {
       (apres, echec) = (c, r.refus);
     } on Object {
-      (apres, echec) = horsLigne() ? (c, r.horsLigne) : (null, r.echec);
+      // Reseau coupe compris : la demande etait peut-etre deja arrivee.
+      (apres, echec) = (null, r.echec);
     }
     // Dans tous les cas la file est relue : une relance dont la reponse s'est
     // perdue doit y apparaitre.

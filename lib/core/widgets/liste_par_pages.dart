@@ -32,6 +32,7 @@ import 'skeleton.dart';
 /// - une page deja lue reste quand sa relecture echoue (la veille relit seule),
 /// en ligne comme hors ligne, sauf quand le serveur la refuse ; une page jamais
 /// lue le dit ;
+/// - la page qu'une coupure du reseau a empeche de lire se relit a son retour ;
 /// - un geste confirme se lit sur sa ligne sans attendre cette relecture
 /// ([gestes]).
 ///
@@ -160,6 +161,13 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
     final String? curseur = _curseurs.last;
     final FutureProvider<P> source = widget.lecture(curseur);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    ref.listen<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? avant,
+      AsyncValue<bool> apres,
+    ) {
+      final bool revenu = (avant?.value ?? false) && apres.value == false;
+      if (revenu && ref.read(source).hasError) ref.invalidate(source);
+    });
     P vue(P lue) => widget.gestes?.vue(source, lue) ?? lue;
     final AsyncValue<P> lecture = _sansPerdre(ref.watch(source));
     final P? page = lecture.hasError || !lecture.hasValue

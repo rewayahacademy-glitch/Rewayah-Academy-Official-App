@@ -197,7 +197,7 @@ class _RetraitsSectionState extends ConsumerState<RetraitsSection> {
     } on PermissionInsuffisante {
       retour = t.admin.suppressions.refuse;
     } on Object {
-      retour = _horsLigne ? t.admin.suppressions.horsLigne : a.refus.erreur;
+      retour = a.refus.erreur;
     }
     // Dans tous les cas la liste est relue : une restauration dont la reponse
     // s'est perdue doit y apparaitre.

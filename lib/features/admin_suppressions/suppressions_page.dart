@@ -180,10 +180,9 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
     } on PermissionInsuffisante {
       retour = RetourSuppression.refuse;
     } on Object {
-      // La reponse a pu se perdre apres l'effacement : la liste est relue.
-      retour = _horsLigne
-          ? RetourSuppression.horsLigne
-          : RetourSuppression.echec;
+      // La reponse a pu se perdre apres l'effacement, reseau coupe compris : la
+      // liste est relue.
+      retour = RetourSuppression.echec;
     }
     // Dans tous les cas la liste est relue : une decision dont la reponse s'est
     // perdue doit y apparaitre traitee, jamais « non envoyee ».
