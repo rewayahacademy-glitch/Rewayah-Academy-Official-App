@@ -97,8 +97,11 @@ enum LivreClasse {
     dessine: true,
     pageVivante: 'priere.html',
     sansJeu: <String>{
+      'Partie 3\u00a0: Le tachahhoud',
       'Le tachahhoud',
+      'Révision 3',
       'La dernière assise',
+      'Révision 4',
       'Les cinq prières',
     },
   ),

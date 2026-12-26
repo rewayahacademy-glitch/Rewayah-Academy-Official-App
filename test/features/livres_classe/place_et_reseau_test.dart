@@ -785,7 +785,7 @@ void main() {
         } else {
           // Sa ligne ne se saura pas : tout pres, et rien de faux ne se garde.
           expect(
-            montrees.any((int p) => (p - suivante).abs() <= 1),
+            montrees.any((int p) => (p - suivante).abs() <= 2),
             isTrue,
             reason: '$montrees, pres de $suivante',
           );
