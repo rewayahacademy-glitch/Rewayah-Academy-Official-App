@@ -416,7 +416,6 @@ SELECT pg_temp.vrai(:'r9_court' = 'pause_preavis' AND :'r9_en_cours' = 'pause_pr
                     AND (SELECT statut FROM public.pauses_eleve WHERE id = (SELECT id FROM cp_ids WHERE cle = 'p_e1_m1')) = 'acceptee'
                     AND (SELECT acceptation FROM public.pauses_eleve WHERE id = (SELECT id FROM cp_ids WHERE cle = 'p_e1_m1')) = 'automatique',
   'preavis : un jour de moins que le reglage refuse, le jour limite accepte ; le mois en cours est refuse');
-SELECT pg_temp.fixer_preavis(7);
 SELECT pg_temp.vrai(
   (SELECT debut = pg_temp.mois(1) AND fin = (pg_temp.mois(2) - 1)
      FROM public.pauses_eleve WHERE id = (SELECT id FROM cp_ids WHERE cle = 'p_e1_m1')),
@@ -429,6 +428,9 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.essai(pg_catalog.format($q$SELECT pg_temp.demander('e1', 1)$q$)) AS doublon \gset r10_
 RESET ROLE;
 SELECT pg_temp.vrai(:'r10_doublon' = 'pause_deja_demandee', 'le meme mois ne se demande pas deux fois');
+-- Le preavis revient a 7 jours apres ce second essai, pas avant : dans la derniere semaine d'un mois, il refuserait la
+-- demande avant de voir qu'elle existe deja.
+SELECT pg_temp.fixer_preavis(7);
 
 -- Cumul sans double compte : une fermeture dans le mois de la pause.
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
