@@ -52,14 +52,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   compté depuis aujourd'hui, et non depuis le prochain cours : autour du 8 mars, il annonce un changement déjà passé quand la classe
   commence. On change le montage, jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au
   Nouvel An, une petite demande à part.
-- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : la première moitié est dans `main` depuis le
-  26/12 (#1202 : #1187, #1185 et #1191) ; À LIVRER, #1196, qui porte aussi les avis et les suppressions en une ligne, et
-  quatre défauts trouvés en chemin : le retour du navigateur sur ce qui est posé sur la page, les réponses perdues, les gestes
-  que la version compilée relisait de travers, et un droit retiré qui laissait les anciennes lignes à l'écran. L'Historique se
-  lit un mois à la fois ; les autres listes, vingt lignes avec leur total. **Quatorze migrations, chacune avant l'application
-  de sa demande** : `20261226398920` (et `398910` seule, un autre jour, à une heure calme) ; `398930`, `398935`, `398940`,
-  `398945`, `398955`, `398960`, `398965` ; `398970`, `398975`, `398980`, `398985`, `400310`. Fiche :
-  `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
+- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : LIVRÉ le 26/12 en deux demandes, #1202
+  (#1187, #1185 et #1191) puis #1196, qui porte aussi les avis et les suppressions en une ligne, et quatre défauts trouvés en
+  chemin : le retour du navigateur sur ce qui est posé sur la page, les réponses perdues, les gestes que la version compilée
+  relisait de travers, et un droit retiré qui laissait les anciennes lignes à l'écran. L'Historique se lit un mois à la fois ;
+  les autres listes, vingt lignes avec leur total. **Quatorze migrations, toutes installées le 26/12** : `20261226398910`,
+  `398920`, `398930`, `398935`, `398940`, `398945`, `398955`, `398960`, `398965` ; `398970`, `398975`, `398980`, `398985`,
+  `400310`. Fiche : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`. **Pas encore essayé par le directeur.**
   **Reste** : « À valider » de la finance, après les versements des enseignants, qui changent la même page. **Idée gardée**
   (pilote, 26/12, pas de base nouvelle pour l'instant) : la ligne d'un e-mail montre l'adresse et la catégorie ; la personne et
   l'objet réel demandent une migration et la fonction d'envoi.
@@ -67,6 +66,14 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   programmes, la progression, les diagnostics, les règles d'un élève, l'étape d'une classe et les réglages (`messageServeur` ;
   la règle est `phraseEnvoiRate`) ; une relecture ratée qui remplace encore la page, sur le compte du tuteur, les finances d'un
   profil, l'accès financier et le profil de l'enseignant (la règle est `erreurARemplacer`).
+  **Trois points mineurs de la dernière relecture** (pilote, 26/12 : au registre, rien à lancer). (1) Supprimer le profil d'un
+  enfant, réponse perdue et plus rien ne se lit : la phrase n'arrive que vers 22 s, le geste reste en attente jusque-là. La
+  relecture attend `AppDelais.requeteMax` (20 s, `supprimer_profil_eleve.dart`, `_encoreDansLeFoyer`) ; la ramener entre 5 et
+  8 s (`AppDelais.lectureConfirmationMax`, 8 s, existe déjà). (2) Même fiche, même panne : l'heure de lecture n'y paraît pas
+  avec la phrase. Mesuré sur la version compilée, elle vient 12 s après, parce que `profilsElevesFoyerProvider` refait ses trois
+  essais après ceux de `elevesDuFoyerProvider`. (3) Suppressions : si le droit est retiré pendant que la page est ouverte,
+  l'écran demande la double vérification au lieu de dire que l'accès est retiré. Les deux refus arrivent sous le même code,
+  `42501`, et l'adaptateur en fait un seul (`suppressions_admin_supabase.dart`). C'était déjà ainsi avant #1196.
 - **UN ENFANT QUI CHANGE DE FAMILLE EMPORTE LE SOLDE PAYÉ PAR L'ANCIENNE** (pilote, 26/12/2026) : À LIVRER, par la session du
   paiement. Le fait, prouvé sur une base locale par le vrai geste `rattacher_enfant_famille` : l'ancienne famille a payé, il
   reste 10,23 $ sur l'enfant ; après le changement, l'écran « Finances » du nouveau titulaire montre ces 10,23 $, et la
