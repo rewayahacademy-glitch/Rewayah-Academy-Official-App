@@ -17,3 +17,20 @@
    Le balayage du 23/12 ne l'avait pas vu. Dix-huit autres endroits avaient la même forme et tombaient juste par chance : ils sont corrigés aussi.
 9. **La garde** : `tool/compilateur_web/garde.dart`, jouée par `test/tool/compilateur_web_test.dart` sur tout `lib/`. Elle refuse la forme, même là où le
    compilateur tombe juste. Comparée au compilateur sur 24 800 fonctions tirées au hasard : aucune fonction fausse ne lui échappe. À retirer avec Dart 3.15.
+7. **Remède dès maintenant** : `final String? dite = lue;` après le `catch`, puis n'employer que `dite`. Vérifié au niveau 4. Ensuite, passer à la version stable qui portera Dart 3.15.
+8. **Balayé** : le JavaScript de `main` et de la PR 1082 au niveau 4, 2 945 fonctions asynchrones sur 3 547 et 711 `catch` sur 720. Aucun écran faux trouvé.
+9. **Juste par chance, à protéger** : `lib/features/absences_periode/feuille_absence_periode.dart`, la variable `erreur` de `_faire`.
+10. **Pas balayé** : le JavaScript des autres PR ouvertes ; leur code n'ajoute pas cette tournure.
+
+## Complété le 26/12/2026 : un détecteur exact, et la liste
+
+11. **La cause, lue dans la correction de l'équipe de Dart** : au passage d'un `try`, l'outil veut poser une seule fois une valeur constante (souvent `null`) qui sert plusieurs fois après. Il la pose à un endroit qu'il n'écrit jamais. Au succès, la variable n'est pas déclarée (la page plante), n'est jamais posée, ou garde un ancien objet. L'attente (`await`) n'y est pour rien.
+12. **La forme touchée** : une variable qui a sa valeur avant le `try`, qu'un `catch` change, lue directement après le `try`, puis prise par une fermeture (`setState`). Seulement lue, seulement prise, ou prise d'abord et lue ensuite : épargnée. Écrire `null` dans le `try` ne protège pas. Chaque forme est dans `tool/compilateur_web/exemples.dart`.
+13. **Le remède du point 7 tient** si la fermeture lit `dite` elle aussi. Une fonction à part qui rend le résultat protège aussi.
+14. **Le détecteur** : `tool/compilateur_web/chercher.sh` construit l'application comme la mise en ligne et nomme chaque fonction touchée, avec son endroit et le code que l'outil a écrit pour elle. Il ne devine pas : il lit le travail interne de l'outil officiel. `tool/compilateur_web/essai.sh` le vérifie en six secondes. Jouer l'écran ne suffit pas : une fonction touchée peut être juste par chance, jusqu'au prochain changement voisin.
+15. **Ce qui est en ligne** (`main`, dcbf72ddd) : 141 684 fonctions lues, paquets compris, trois touchées.
+    - `lib/features/admin_candidature/piece_decision.dart`, `_decider` : **fausse**. Après une décision réussie sur une pièce, le code relit la réponse « hors ligne » et se croit en échec : aucun message, et la page n'apprend pas la décision.
+    - `lib/features/absences_periode/feuille_absence_periode.dart`, `_faire` : juste par chance (le point 9).
+    - `lib/features/alertes/feuille_signalement.dart`, `_faire` : sans effet, la valeur oubliée ne sert que dans un cas impossible.
+16. **Les demandes de la Bibliothèque, réunies** (#1101, #1115, #1140, #1143, #1156, #1184, #1190, #1192) : aucune de plus.
+17. **Dernière version stable essayée** : Dart 3.14.5 (22/12/2026), toujours faux.
