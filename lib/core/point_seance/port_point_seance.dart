@@ -12,8 +12,6 @@ import '../enseignant/service_enseignant.dart'
     show cahiersEnRetardProvider, seancesEnseignantProvider;
 import '../passage/passage.dart';
 import '../presence/service_presence.dart' show CorrigePar;
-import '../session/session_controleur.dart';
-import '../session/session_state.dart';
 import 'lectures_cahier.dart';
 import 'passage_cahier.dart';
 
@@ -657,10 +655,7 @@ final FutureProviderFamily<PointSeance?, String> pointSeanceProvider =
 /// tout de suite, meme si la relecture rate.
 class PointsRecus extends Notifier<Set<String>> {
   @override
-  Set<String> build() {
-    ref.watch(sessionProvider.select((SessionState s) => s.profileId));
-    return const <String>{};
-  }
+  Set<String> build() => const <String>{};
 
   /// Le serveur a recu le point de [seanceId].
   void retenir(String seanceId) => state = <String>{...state, seanceId};
