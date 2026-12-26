@@ -2,7 +2,10 @@
 // Nouveau », un menu « ... » et une selection servis par le serveur (gestes,
 // gestesGroupables).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -39,7 +42,7 @@ class _FauxEnseignants implements PortEnseignants {
 
   final List<LigneEnseignant> lignes;
   final CompteursEnseignants? compteurs;
-  final Exception? erreur;
+  Exception? erreur;
   final List<_AppelEnseignants> appels = <_AppelEnseignants>[];
 
   @override
@@ -410,6 +413,31 @@ void main() {
         ),
       );
       expect(_cle('enseignants-indisponible'), findsOneWidget);
+    });
+
+    testWidgets('apres une premiere lecture : une panne garde la liste et ses '
+        'nombres, un droit retire les remplace', (tester) async {
+      final _FauxEnseignants port = _FauxEnseignants(_lignes());
+      await _monter(tester, port: port);
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byKey(EnseignantsPage.clePage)),
+      );
+      final double haut = tester.getTopLeft(find.text('Amina Diallo')).dy;
+      expect(find.byKey(EnseignantsPage.cleSansDossier), findsOneWidget);
+
+      port.erreur = TimeoutException('reseau');
+      conteneur.invalidate(pageEnseignantsProvider);
+      await laisser(tester);
+      expect(port.appels, hasLength(2));
+      expect(find.byKey(EnseignantsPage.cleSansDossier), findsOneWidget);
+      expect(tester.getTopLeft(find.text('Amina Diallo')).dy, haut);
+
+      port.erreur = const GenreLecteurInconnu();
+      conteneur.invalidate(pageEnseignantsProvider);
+      await laisser(tester);
+      expect(_cle('enseignants-genre-inconnu'), findsOneWidget);
+      expect(find.text('Amina Diallo'), findsNothing);
+      expect(find.byKey(EnseignantsPage.cleSansDossier), findsNothing);
     });
 
     testWidgets('aucun enseignant : l\'etat vide, sans bouton', (tester) async {

@@ -22,6 +22,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/gestes_candidature.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
@@ -35,6 +36,7 @@ import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/champ_date.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_candidature/blocs_candidature.dart';
+import 'package:rewayah_academy/features/admin_candidature/candidature_page.dart';
 import 'package:rewayah_academy/features/admin_candidature/dossier_trois_etages.dart';
 import 'package:rewayah_academy/features/admin_candidature/feuille_geste.dart';
 import 'package:rewayah_academy/features/admin_candidature/libelles_candidature.dart';
@@ -927,6 +929,44 @@ void main() {
         _port(erreurLire: (int _) => const GenreLecteurInconnu()),
       );
       expect(find.text(t.admin.candidatures.genreInconnu), findsOneWidget);
+    });
+
+    testWidgets('un droit retire apres une premiere lecture : ni le nom, ni '
+        'WhatsApp, ni le dossier ne restent ; une panne les garde', (
+      WidgetTester tester,
+    ) async {
+      for (final Object refus in <Object>[
+        const GenreLecteurInconnu(),
+        const CandidatureHorsPortee(),
+      ]) {
+        Object? erreur;
+        await _monter(tester, _port(erreurLire: (int _) => erreur));
+        final ProviderContainer conteneur = ProviderScope.containerOf(
+          tester.element(find.byKey(CandidatureDirectionPage.clePage)),
+        );
+        expect(find.text('Amina Diallo'), findsWidgets);
+        expect(find.byType(BoutonWhatsappDossier), findsOneWidget);
+
+        erreur = TimeoutException('reseau');
+        conteneur.invalidate(detailCandidatureProvider);
+        await laisser(tester);
+        expect(find.text('Amina Diallo'), findsWidgets, reason: '$refus');
+        expect(find.byType(BoutonWhatsappDossier), findsOneWidget);
+
+        erreur = refus;
+        conteneur.invalidate(detailCandidatureProvider);
+        await laisser(tester);
+        expect(find.text('Amina Diallo'), findsNothing, reason: '$refus');
+        expect(find.byType(BoutonWhatsappDossier), findsNothing);
+        expect(
+          find.text(
+            refus is GenreLecteurInconnu
+                ? t.admin.candidatures.genreInconnu
+                : t.admin.candidatures.detail.titreHorsPortee,
+          ),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('adresse tapee, sans identifiant : la reference est resolue', (

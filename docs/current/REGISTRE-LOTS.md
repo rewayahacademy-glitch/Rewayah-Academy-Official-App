@@ -42,12 +42,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   compté depuis aujourd'hui, et non depuis le prochain cours : autour du 8 mars, il annonce un changement déjà passé quand la classe
   commence. On change le montage, jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au
   Nouvel An, une petite demande à part.
-- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : À LIVRER, deux demandes : #1202, qui réunit
-  #1187, #1185 et #1191, puis #1196, qui porte aussi les avis et les suppressions en une ligne, et trois défauts trouvés en chemin :
-  le retour du navigateur sur ce qui est posé sur la page, les réponses perdues, et les gestes que la version compilée relisait de
-  travers. L'Historique se lit un mois à la fois ; les autres listes, vingt lignes avec leur total. **Quatorze migrations, chacune
-  avant l'application de sa demande** : `20261226398920` (et `398910` seule, un autre jour, à une heure calme) ; `398930`,
-  `398935`, `398940`, `398945`, `398955`, `398960`, `398965` ; `398970`, `398975`, `398980`, `398985`, `400310`. Fiche :
+- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : la première moitié est dans `main` depuis le
+  26/12 (#1202 : #1187, #1185 et #1191) ; À LIVRER, #1196, qui porte aussi les avis et les suppressions en une ligne, et
+  quatre défauts trouvés en chemin : le retour du navigateur sur ce qui est posé sur la page, les réponses perdues, les gestes
+  que la version compilée relisait de travers, et un droit retiré qui laissait les anciennes lignes à l'écran. L'Historique se
+  lit un mois à la fois ; les autres listes, vingt lignes avec leur total. **Quatorze migrations, chacune avant l'application
+  de sa demande** : `20261226398920` (et `398910` seule, un autre jour, à une heure calme) ; `398930`, `398935`, `398940`,
+  `398945`, `398955`, `398960`, `398965` ; `398970`, `398975`, `398980`, `398985`, `400310`. Fiche :
   `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
   **Reste** : « À valider » de la finance, après les versements des enseignants, qui changent la même page. **Idée gardée**
   (pilote, 26/12, pas de base nouvelle pour l'instant) : la ligne d'un e-mail montre l'adresse et la catégorie ; la personne et

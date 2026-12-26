@@ -12,6 +12,8 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../capacites/permission_insuffisante.dart' show RefusDuServeur;
+
 /// Les chiffres de la page, tels que le serveur les rend.
 @immutable
 class ChiffresAcademie {
@@ -239,7 +241,7 @@ abstract interface class PortChiffresAcademie {
 }
 
 /// Le serveur refuse : la page est reservee a la direction active.
-class ChiffresReserves implements Exception {
+class ChiffresReserves implements RefusDuServeur {
   /// Cree le refus.
   const ChiffresReserves();
 

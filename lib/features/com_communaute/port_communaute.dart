@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/capacites/permission_insuffisante.dart' show RefusDuServeur;
 import '../../core/communications/modeles_communication.dart';
 import '../../core/communications/port_pieces_jointes.dart';
 import '../../core/router/routes.dart';
@@ -196,7 +197,7 @@ class BrouillonPublication {
 /// Le serveur ne rend pas cette publication a la personne qui lit : retiree,
 /// masquee par la moderation, ou jamais autorisee. Un refus est une publication
 /// absente, jamais une publication vide.
-class PublicationIntrouvable implements Exception {
+class PublicationIntrouvable implements RefusDuServeur {
   /// Cree l'erreur.
   const PublicationIntrouvable(this.publicationId);
 

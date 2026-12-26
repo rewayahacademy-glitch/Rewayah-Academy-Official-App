@@ -6,15 +6,31 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/port_chiffres_academie.dart'
+    show ChiffresReserves;
+import 'package:rewayah_academy/core/candidature/gestes_candidature.dart'
+    show CandidatureHorsPortee, CandidatureIntrouvable;
+import 'package:rewayah_academy/core/candidature/port_candidatures_direction.dart'
+    as direction;
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
+import 'package:rewayah_academy/core/capacites/port_revue_dossiers.dart'
+    show CodeErreurRevue, ErreurRevueDossier;
+import 'package:rewayah_academy/core/dossier/service_validation.dart'
+    as validation;
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/fraicheur/lectures_vivantes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart'
+    show CapaciteManquante;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/recrutement/port_invitations_enseignant.dart'
+    show HorsLigne, NonAutorise;
 import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart'
     show lectureHorsLigne;
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart';
+import 'package:rewayah_academy/features/com_communaute/port_communaute.dart'
+    show PublicationIntrouvable;
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/harnais.dart';
@@ -58,13 +74,24 @@ void main() {
         reason: refus,
       );
     }
-    expect(
-      erreurARemplacer(await _ratee(const PermissionInsuffisante('x'))),
-      isTrue,
-      reason: 'un droit retire',
-    );
+    // Un refus que l'application a traduit, a la place du code du serveur.
+    for (final Object refus in <Object>[
+      const PermissionInsuffisante('x'),
+      const direction.GenreLecteurInconnu(),
+      const validation.GenreLecteurInconnu(),
+      const CandidatureHorsPortee(),
+      const CandidatureIntrouvable(),
+      const ErreurRevueDossier(CodeErreurRevue.interdit),
+      const ChiffresReserves(),
+      const CapaciteManquante(),
+      const NonAutorise(),
+      const PublicationIntrouvable('x'),
+    ]) {
+      expect(erreurARemplacer(await _ratee(refus)), isTrue, reason: '$refus');
+    }
     for (final Object panne in <Object>[
       TimeoutException('reseau'),
+      const HorsLigne(),
       _code('57014'),
       _code('PGRST301'),
       _code('503'),

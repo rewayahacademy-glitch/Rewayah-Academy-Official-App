@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../capacites/permission_insuffisante.dart';
 import '../fraicheur/ecran_garde.dart';
 import '../gestion_eleves/page_curseur.dart';
 import '../mouvement/hauteur_tenue.dart';
@@ -146,9 +145,7 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
   /// La regle de toutes les pages ([erreurARemplacer]) : une panne garde la page
   /// deja lue, un refus du serveur la remplace, un droit retire compris.
   AsyncValue<P> _aMontrer(AsyncValue<P> lue) => switch (lue.error) {
-    final Object refus
-        when lue.hasValue &&
-            (erreurARemplacer(lue) || refus is PermissionInsuffisante) =>
+    final Object refus when lue.hasValue && erreurARemplacer(lue) =>
       AsyncError<P>(refus, lue.stackTrace ?? StackTrace.empty),
     Object() when lue.hasValue => AsyncData<P>(lue.requireValue),
     _ => lue,

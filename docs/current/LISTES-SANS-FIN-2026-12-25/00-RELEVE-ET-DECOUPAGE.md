@@ -389,6 +389,20 @@ plus qu'avant l'envoi.
 - **Avis déposé sur le site** : « n'a pas pu être confirmé ».
 - Onze essais neufs, treize fautes posées, toutes refusées.
 
+## Point 17 : un droit retiré ne laisse rien à l'écran
+
+Une page déjà lue reste à l'écran quand sa relecture échoue ; seul un refus du serveur la remplace. Mais certains refus étaient pris
+pour des pannes, ceux que l'application met en mots avant de les montrer : la personne à qui on retirait un droit gardait les
+anciennes lignes. Trouvé par les contrôles de #1202, puis par le pilote, le 26/12.
+
+- **Un refus mis en mots reste un refus** (`RefusDuServeur`) : candidatures, dossier d'un candidat, entretiens à faire,
+  enseignants, dossiers à valider, chiffres de l'académie, équipe, contacts masqués, invitations, publication retirée.
+- **Ce qui entoure la liste part avec elle** : le nom du candidat et WhatsApp au-dessus de son dossier, les nombres et les filtres
+  des candidatures, les cases du recrutement et les noms des dossiers sur l'accueil de la direction.
+- **Une panne garde tout, à sa place.** Le nombre d'enseignants disparaissait et la liste remontait ; une publication de la
+  communauté recevait un second en-tête.
+- Huit essais, huit fautes posées, toutes refusées.
+
 ## Points 11 et 12 : le calendrier des cours
 
 La page validée par le directeur le 25/12 (« Le calendrier, c'est joli aussi ») est le modèle ; les images de la version

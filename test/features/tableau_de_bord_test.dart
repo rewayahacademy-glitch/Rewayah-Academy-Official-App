@@ -743,6 +743,31 @@ void main() {
       expect(find.text('2'), findsOneWidget);
       expect(find.text(t.admin.tableau.apercuErreur), findsOneWidget);
     });
+
+    testWidgets(
+      'la file refusee apres une premiere lecture : les noms partent, '
+      'le nombre reste celui du compteur',
+      (WidgetTester tester) async {
+        final FauxServiceValidation validation = FauxServiceValidation()
+          ..file = <DossierAValider>[_dossier(prenom: 'Exemple')];
+        await _monter(
+          tester,
+          admin: FauxServiceAdmin()
+            ..indicateursRendus = _indicateurs(dossiers: 2),
+          validation: validation,
+        );
+        final Finder nom = find.textContaining('Exemple');
+        expect(nom, findsOneWidget);
+
+        validation.erreurFile = const GenreLecteurInconnu();
+        ProviderScope.containerOf(tester.element(find.byType(BentoVivant)))
+            .invalidate(dossiersAValiderProvider);
+        await tester.pumpAndSettle();
+        expect(nom, findsNothing);
+        expect(find.text('2'), findsOneWidget);
+        expect(find.text(t.admin.tableau.apercuErreur), findsOneWidget);
+      },
+    );
   });
 
   group('DASH-ADM-1 : aucun mot coupe dans la grille', () {

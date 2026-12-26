@@ -20,6 +20,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../capacites/permission_insuffisante.dart' show RefusDuServeur;
 import 'modeles_candidature.dart';
 
 /// Un geste de la direction, avec le nom que lui donne `capacites_candidatures`
@@ -750,7 +751,7 @@ final class GesteNonConfirme extends RefusGeste {
 }
 
 /// La candidature n'existe pas, ou plus.
-class CandidatureIntrouvable implements Exception {
+class CandidatureIntrouvable implements RefusDuServeur {
   /// Cree l'erreur.
   const CandidatureIntrouvable();
 
@@ -760,7 +761,7 @@ class CandidatureIntrouvable implements Exception {
 
 /// La candidature est de l'autre cote (femmes ou hommes) : le serveur ne rend
 /// aucune donnee et trace la tentative.
-class CandidatureHorsPortee implements Exception {
+class CandidatureHorsPortee implements RefusDuServeur {
   /// Cree l'erreur.
   const CandidatureHorsPortee();
 

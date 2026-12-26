@@ -23,6 +23,7 @@ import '../../core/communications/port_brouillons.dart';
 import '../../core/communications/port_elements_enregistres.dart';
 import '../../core/fluidite/action_anticipee.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -316,8 +317,9 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
     final p = t.com.communaute.publication;
 
     // Tant que la publication n'est pas lue, l'en-tete n'existe pas : (i)
-    // garde sa rangee a part, au-dessus de l'etat (R-02 de l'espace).
-    final bool lueAvecValeur = lue.hasValue && !lue.hasError;
+    // garde sa rangee a part, au-dessus de l'etat (R-02 de l'espace). Une panne
+    // garde la publication, donc son en-tete.
+    final bool lueAvecValeur = valeurGardee(lue) != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
