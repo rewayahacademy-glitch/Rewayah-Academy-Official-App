@@ -255,11 +255,11 @@ abstract interface class ServiceCoran {
   /// un enseignant qui voulait presenter un verset n'avait aucune API, et une
   /// conversion faite a l'ecran aurait demande de charger les 604 pages.
   ///
-  /// La reponse se LIT dans la pagination de Tanzil (le premier verset de
-  /// chaque page, du sommaire du livre « tanzil », la meme que
-  /// `verset.page_numero` en base). Elle ne se calcule pas : la pagination
+  /// La reponse se LIT dans la mise en page de Medine, celle que l'ecran montre
+  /// (`premiersVersetsDesPagesMedine`). Elle ne se calcule pas : la pagination
   /// appartient a une edition, et une formule la ferait mentir des le premier
-  /// mushaf different.
+  /// mushaf different. `verset.page_numero`, en base, est celle d'une autre
+  /// edition : 56 versets y sont sur la page d'a cote.
   ///
   /// Rend `null` quand le verset n'existe pas ou que la lecture echoue -- « je
   /// ne sais pas », jamais « page 1 » : presenter la premiere page a une classe
