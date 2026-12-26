@@ -289,11 +289,13 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     // Dans tous les cas la liste est relue : une decision dont la reponse s'est
     // perdue doit y apparaitre, jamais « non envoyee ».
     conteneur.invalidate(avisAdminProvider);
-    echec == null ? enHaut.reussite(fait) : enHaut.echec(echec);
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = echec;
+    phrase == null ? enHaut.reussite(fait) : enHaut.echec(phrase);
     if (!mounted) return;
     setState(() {
       _enCours.remove(a.id);
-      if (echec == null) {
+      if (phrase == null) {
         _gestes.confirmer(
           (PageAvecAttente<AvisAdmin> p) => p.changee(
             (AvisAdmin x) => x.id == a.id ? decide : x,

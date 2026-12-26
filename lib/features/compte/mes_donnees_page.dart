@@ -299,14 +299,16 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
     } on Object {
       repondu = false;
     }
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final RetourDemande? rendu = retour;
     if (mounted) {
       setState(() {
         _demandeEnCours = false;
         _sansReponse = repondu ? null : voulu;
-        _rendre(retour);
+        _rendre(rendu);
       });
     }
-    if (retour != RetourDemande.refuse) {
+    if (rendu != RetourDemande.refuse) {
       conteneur.invalidate(situationSuppressionProvider);
     }
   }

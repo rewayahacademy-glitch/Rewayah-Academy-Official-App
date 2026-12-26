@@ -190,11 +190,13 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
     // Dans tous les cas la liste est relue : une decision dont la reponse s'est
     // perdue doit y apparaitre traitee, jamais « non envoyee ».
     conteneur.invalidate(suppressionsAdminProvider);
-    echec == null ? enHaut.reussite(a.traitee) : enHaut.echec(echec);
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = echec;
+    phrase == null ? enHaut.reussite(a.traitee) : enHaut.echec(phrase);
     if (!mounted) return;
     setState(() {
       _enCours.remove(d.id);
-      if (echec == null) {
+      if (phrase == null) {
         _demandes.confirmer(
           (PageAvecAttente<DemandeSuppressionAdmin> p) => p.changee(
             (DemandeSuppressionAdmin x) => x.id == d.id ? traitee : x,
@@ -253,13 +255,15 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
     conteneur
       ..invalidate(retraitsComptesProvider)
       ..read(personnesModifieesProvider.notifier).signaler();
-    echec == null
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = echec;
+    phrase == null
         ? enHaut.reussite(a.retraits.restaure(deNom: deDevant(nomRetrait(r))))
-        : enHaut.echec(echec);
+        : enHaut.echec(phrase);
     if (!mounted) return;
     setState(() {
       _enCours.remove(r.retraitId);
-      if (echec == null) {
+      if (phrase == null) {
         _classesQuittees[r.retraitId] = classes;
         _retraits.confirmer(
           (PageCurseur<RetraitCompte> p) => p.changee(
