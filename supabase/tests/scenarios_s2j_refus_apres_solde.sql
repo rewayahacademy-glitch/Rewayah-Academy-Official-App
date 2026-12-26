@@ -153,10 +153,10 @@ SELECT essai.vrai(vu LIKE 'compte '||coalesce(CASE WHEN etat='doit' THEN somme E
     '2b : '||concat_ws(' ',r,etat,somme,v,o)||', le mois reste annule, la somme attend : '||split_part(vu,' => ',1)) FROM dep ORDER BY n;
 SELECT essai.vrai(split_part(vu,' => ',2) LIKE 'compte '||CASE WHEN etat='a_jour' AND somme IS NOT NULL THEN 5500-somme ELSE 0 END||' |%' AND split_part(vu,' => ',2) ~ 'remboursee', '2c : '||concat_ws(' ',r,etat,somme,v,o)||', le renvoi solde : '||split_part(vu,' => ',2)) FROM dep ORDER BY n;
 
--- 3. Une contestation prend l'argent avant l'avis du remboursement : la direction est prevenue, une fois.
+-- 3. Une contestation prend l'argent avant l'avis du remboursement : depuis 20261226400410 le remboursement s'ecrit en entier, il n'y a plus rien a dire a la direction.
 SELECT essai.paye(30,'doit',2); INSERT INTO d SELECT 30,1,essai.rend(30,5500,'autre',false,1); SELECT essai.envoi(id,'l30'), essai.stripe(30,'l30',5500,id) FROM d WHERE n=30;
 SELECT essai.litige(30,'charge.dispute.created',5000,'needs_response'); SELECT essai.avis(30), essai.avis(30);
-SELECT essai.vrai(essai.court(30) LIKE '%envoyee%direction 1', '3 : le remboursement que l''application n''a pas pu ecrire en entier est dit a la direction, une fois : '||essai.court(30));
+SELECT essai.vrai(essai.court(30) LIKE 'compte 0,%remboursee%direction 0', '3 : le remboursement s''ecrit en entier malgre la contestation, la demande est close : '||essai.court(30));
 -- Un nouvel avis n'ecrit pas la demande une seconde fois (garde « deja ecrite » de fac_ecrire_demande, premiere partie).
 SELECT essai.litige(30,'charge.dispute.closed',5000,'won'); CREATE TEMP TABLE ecrit AS SELECT count(*) AS n FROM public.remboursements_paiement WHERE demande_id=(SELECT id FROM d WHERE n=30);
 SELECT essai.avis(30); SELECT essai.vrai((SELECT count(*) FROM public.remboursements_paiement WHERE demande_id=(SELECT id FROM d WHERE n=30)) = (SELECT n FROM ecrit) AND (SELECT n FROM ecrit) = 1, '3e : une demande deja ecrite ne s''ecrit pas deux fois');
