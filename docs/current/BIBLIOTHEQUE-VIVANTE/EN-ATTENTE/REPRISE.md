@@ -1,4 +1,4 @@
-# Reprendre ce lot (écrit le 26/12/2026 à 15 h 40 UTC)
+# Reprendre ce lot (écrit le 26/12/2026 à 20 h 10 UTC)
 
 Le directeur (5 h 50) : « livre-moi tous les lots, ce qui est commencé tu le termines vite avec économie ». Ordre du pilote : un lot à la fois, livrable en ligne à chaque fois.
 
@@ -6,12 +6,21 @@ Le directeur (5 h 50) : « livre-moi tous les lots, ce qui est commencé tu le t
 
 La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140), les couvertures (#1143), la page d'un verset (#1190), les flèches, le livre plein écran, le crayon, et le jeu « Les points » (#1101).
 
-## En cours
+## Le directeur, 26/12 à 16 h 40
+
+« Il y a toujours des pages qui sont sautées. Et sur l'iPad, le toucher pour changer de page […] marche parfois et parfois ça ne marche pas. […] Assure-toi juste que tu as tout rendu. […] Il faut déployer tout, il faut fusionner. »
+
+| Demande | Où elle en est |
+|---|---|
+| **#1209**, tourner une page au doigt (`claude/tourner-au-doigt`, a4b8c3845) | en brouillon, donnée au pilote à 19 h 29. Sept causes, aucune dans les livres. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/TOURNER-AU-DOIGT.md` (sur la branche). Le robot : `outils/essai-comme-en-ligne/doigt/`, ici. Reste : l'iPad du directeur |
+| **#1210**, les quatre livres refaits (`claude/livres-refaits`, 62c2f9fc9) | en brouillon, donnée au pilote vers 20 h 05 avec la liste des phrases retirées et gardées. Remplace #1107, #1120, #1131, #1132, #1133. Aucun conflit avec #1209 : construites et jouées ensemble. **Quand #1209 est fusionnée, y réunir main** ; quand #1210 l'est, réunir main dans cette branche-ci. Retirer une phrase : la corriger dans `structure-<livre>.json` ou `passages.json`, puis `outils/supports-classe/refaire-tout.sh <copie> <dossier de la page d'essai> <port libre>` (deux à trois minutes, tous les livres), puis les photos |
+
+## Les autres lots
 
 | Lot | Où il en est |
 |---|---|
 | a) Le Coran avec la voix, « Écouter », et b) les ablutions, « Jouer » | **en ligne depuis 12 h 42** (#1204, fusionnée par le pilote, bb6af34ad). Fiches : `docs/current/SUPPORTS-BIBLIOTHEQUE/ECOUTER-LE-CORAN.md`, `JOUER-LES-ABLUTIONS.md`. **Une réponse du directeur est attendue** : trois fois la bouche puis trois fois le nez, ou les deux ensemble, trois fois (sa page : https://claude.ai/artifact/D6zmk7n278EFjL2cFXF1RJ ; c'est `bouche()` dans `supports/ablutions/lecon.ts`) |
-| c) La prière, « Jouer » | #1205 (branche `claude/priere-jouee`), relue par le pilote, corrigée en un seul envoi : tête f9fae1624. Elle corrige aussi l'écran de fin des ablutions. Le directeur a sa page : https://claude.ai/artifact/PQ4KY8GTMqJeehbB6PnGaG. Rien en base. Fiche : `JOUER-LA-PRIERE.md`. Il manque la voix du salut (`REFERENCES-LECONS-VIVANTES.md`) |
+| c) La prière, « Jouer » | **en ligne depuis 17 h 20** (#1205, 864f33067). Elle corrige aussi l'écran de fin des ablutions. Le directeur a sa page : https://claude.ai/artifact/PQ4KY8GTMqJeehbB6PnGaG. Rien en base. Fiche : `JOUER-LA-PRIERE.md`. Il manque la voix du salut (`REFERENCES-LECONS-VIVANTES.md`) |
 | d) Les leçons de lettres | une seule existe, ب ت ث, prête (#1207, en brouillon, branche `claude/lettres-jouees`, tête 108d8dd66) et **sans bouton** : rien ne change à « Jouer » avant le film du jeu « Les points » ; ensuite, sur cette leçon du livre, « Jouer » montre deux lignes, « Les points » et « La leçon avec Bilal et Khadija » (accord du pilote, 26/12, 12 h 28). Fiche : `JOUER-LES-LETTRES.md`, avec ce qu'une leçon de plus demande. **Ne pas commencer d'autres lettres** : le directeur décide |
 
 **Les voix de Bilal et Khadija** ne vont pas dans ce dépôt, qui est public : c'est une consigne écrite (`ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`, partie 3, point 6). Le pilote pose la question au directeur (26/12). En attendant, ce qu'ils disent se lit dans leurs bulles. Si elles entrent un jour : d'abord réécrire les phrases où ils disent « au nom d'Allah » (`we08`, `wa05`, `wd05`…), une voix de synthèse ne le dit pas.
