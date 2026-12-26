@@ -1,0 +1,84 @@
+// Le vrai jeu « Les points », seul : ni compte, ni serveur. Une petite entree dit qui joue ; « Revenir au livre » y ramene.
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/domain/enums.dart';
+import 'core/i18n/strings.g.dart';
+import 'core/livres_classe/livre_classe.dart';
+import 'core/preferences/preferences_locales.dart';
+import 'core/theme/app_palette.dart';
+import 'core/theme/app_spacing.dart';
+import 'core/theme/app_theme.dart';
+import 'core/widgets/action_principale.dart';
+import 'features/livres_classe/acces_livres_classe.dart';
+import 'features/livres_classe/jeu_points_page.dart';
+import 'features/livres_classe/memoire_livres_classe.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    ProviderScope(
+      overrides: [
+        accesLivreClasseProvider.overrideWith((Ref _, LivreClasse l) async => true),
+        memoireLivresClasseProvider.overrideWithValue(MemoireLivresClasse(StockagePreferencesMemoire(), 'moi')),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          title: 'Le jeu « Les points »',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: const _QuiJoue(),
+        ),
+      ),
+    ),
+  );
+}
+
+class _QuiJoue extends StatefulWidget {
+  const _QuiJoue();
+
+  @override
+  State<_QuiJoue> createState() => _QuiJoueEtat();
+}
+
+class _QuiJoueEtat extends State<_QuiJoue> {
+  AgeLivre? _age;
+
+  @override
+  Widget build(BuildContext context) {
+    final AgeLivre? age = _age;
+    if (age != null) return JeuPointsPage(age: age, lecon: 'L1', onRetour: () => setState(() => _age = null));
+    final AppPalette p = AppPalette.of(context);
+    final TextTheme t = Theme.of(context).textTheme;
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text('Les points', textAlign: TextAlign.center, style: p.inkStrong.applyTo(t.headlineMedium!)),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text('Qui joue ?', textAlign: TextAlign.center, style: p.inkMuted.applyTo(t.titleMedium!)),
+                  const SizedBox(height: AppSpacing.xxl),
+                  for (final (String nom, AgeLivre a) in const <(String, AgeLivre)>[('Un enfant', AgeLivre.enfants), ('Un adolescent', AgeLivre.adolescents), ('Un adulte', AgeLivre.adultes)]) ...<Widget>[
+                    ActionPrincipale(libelle: nom, onPress: () => setState(() => _age = a)),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Text("C'est un essai\u00A0: rien n'est gardé.", textAlign: TextAlign.center, style: p.inkMuted.applyTo(t.bodyMedium!)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
