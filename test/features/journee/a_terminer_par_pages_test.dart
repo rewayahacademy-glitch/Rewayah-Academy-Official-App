@@ -12,6 +12,8 @@
 // - l'adaptateur demande une page et lit ce que le serveur ajoute.
 import 'dart:convert';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,7 +77,7 @@ class _Service extends FauxServiceEnseignant {
   @override
   Future<PageATerminer> aTerminer({String? curseur}) async {
     pages.add(curseur);
-    if (panne) throw StateError('panne');
+    if (panne) throw TimeoutException('panne');
     return super.aTerminer(curseur: curseur);
   }
 }
