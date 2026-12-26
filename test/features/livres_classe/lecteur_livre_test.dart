@@ -211,7 +211,7 @@ void main() {
     // Un livre sans jeu, ou un lecteur ouvert sans lui : rien ne change.
     await _ouvrir(tester, LivreClasse.apprendre);
     expect(bouton, findsNothing);
-    await _ouvrir(tester, LivreClasse.priere, onJouer: jouer);
+    await _ouvrir(tester, LivreClasse.invocations, onJouer: jouer);
     expect(bouton, findsNothing);
 
     for (final Size taille in <Size>[
@@ -399,6 +399,48 @@ void main() {
       "Dans l'ordre",
     ]);
   });
+
+  testWidgets(
+    '« Jouer » : dans la priere, aux gestes que la lecon fait, et pas '
+    'aux autres pages',
+    (WidgetTester tester) async {
+      final List<String> joues = <String>[];
+      final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
+      await _ouvrir(
+        tester,
+        LivreClasse.priere,
+        onJouer: (String geste, AgeLivre _) => joues.add(geste),
+      );
+      final List<int> sans = <int>[];
+      int page = 1;
+      while (true) {
+        if (bouton.evaluate().isEmpty) {
+          sans.add(page);
+        } else {
+          await tester.tap(bouton);
+        }
+        if (_suivante.evaluate().isEmpty) break;
+        await tester.tap(_suivante);
+        await tester.pumpAndSettle();
+        page++;
+      }
+      expect(page, 27);
+      // Le tachahhoud, la derniere assise, les cinq prieres : dans le livre.
+      expect(sans, <int>[16, 17, 18, 19, 21, 22, 23, 24, 27]);
+      expect(joues.toSet(), <String>{
+        'Debout',
+        "L'inclinaison",
+        'Le redressement',
+        'La prosternation',
+        "L'assise",
+        'La deuxième unité',
+        "S'il reste des unités",
+        'Le salut',
+      });
+      expect(joues, hasLength(18));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('« A dire » : dans la table, pour qui enseigne seulement', (
     WidgetTester tester,

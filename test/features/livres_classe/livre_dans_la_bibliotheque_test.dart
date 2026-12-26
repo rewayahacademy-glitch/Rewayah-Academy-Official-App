@@ -741,19 +741,25 @@ void main() {
     });
   }
 
-  for (final AppRole role in <AppRole>[
-    AppRole.student,
-    AppRole.guardian,
-    AppRole.teacher,
-    AppRole.admin,
-  ]) {
-    testWidgets('${role.name} : du livre des ablutions a sa lecon jouee, et '
-        'retour a la meme page', (WidgetTester tester) async {
+  for (final (AppRole role, LivreClasse livre, String geste)
+      in <(AppRole, LivreClasse, String)>[
+        for (final AppRole r in <AppRole>[
+          AppRole.student,
+          AppRole.guardian,
+          AppRole.teacher,
+          AppRole.admin,
+        ]) ...<(AppRole, LivreClasse, String)>[
+          (r, LivreClasse.ablutions, 'Les mains'),
+          (r, LivreClasse.priere, 'Debout'),
+        ],
+      ]) {
+    testWidgets('${role.name} : du livre « ${livre.name} » a sa lecon jouee, '
+        'et retour a la meme page', (WidgetTester tester) async {
       final FauxCadrePageVivante cadre = FauxCadrePageVivante();
       await _monter(
         tester,
         role,
-        '${Routes.tcBibliotheque}/${LivreClasse.ablutions.ressourceId}',
+        '${Routes.tcBibliotheque}/${livre.ressourceId}',
         <Override>[
           ..._bibliotheque(ressources: _rayon),
           cadrePageVivanteProvider.overrideWithValue(cadre),
@@ -764,10 +770,10 @@ void main() {
       await tester.tap(find.byKey(LecteurLivrePage.jouerKey));
       await attendreLeJeu(tester);
       expect(find.byType(PageVivanteLivre), findsOneWidget);
-      expect(cadre.pages.single.path, '/supports/ablutions.html');
+      expect(cadre.pages.single.path, '/supports/${livre.pageVivante}');
       expect(cadre.pages.single.queryParameters, <String, String>{
         'ton': 'enfant',
-        'moment': 'Les mains',
+        'moment': geste,
       });
       cadre.dire(MotPageVivante.arrivee);
       await tester.pump();
@@ -899,7 +905,7 @@ void main() {
     await _monter(
       tester,
       AppRole.student,
-      '${Routes.tcBibliotheque}/${LivreClasse.priere.ressourceId}/jouer',
+      '${Routes.tcBibliotheque}/${LivreClasse.invocations.ressourceId}/jouer',
       _bibliotheque(ressources: _rayon),
     );
     expect(find.byType(JeuPointsPage), findsNothing);
