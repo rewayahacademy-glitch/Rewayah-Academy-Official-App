@@ -61,11 +61,13 @@ class ServeurFiable
   /// Vrai : la lecture d'une page precedente echoue.
   bool pageEnEchec = false;
 
-  /// Prepare le fil, avec [anciens] messages fictifs deja echanges.
+  /// Prepare le fil, avec [anciens] messages fictifs deja echanges ; [suite]
+  /// allonge le texte de certains, pour que leurs hauteurs different.
   Future<void> preparer({
     int anciens = 0,
     AppLocale langue = AppLocale.fr,
     Set<int> avecPiece = const <int>{},
+    String Function(int numero)? suite,
   }) async {
     _modele = (await demo.fil(filId))!;
     soi = _modele.participants.firstWhere((Participant p) => p.estSoi);
@@ -77,7 +79,7 @@ class ServeurFiable
           auteur: i.isEven ? soi : autre,
           texte: langue == AppLocale.ar
               ? 'رسالة تجريبية $i'
-              : 'Message fictif $i',
+              : 'Message fictif $i${suite?.call(i) ?? ''}',
           envoyeLe: maintenantTest.subtract(Duration(minutes: 400 - i)),
           cleIdempotence: i.isEven ? 'cle-ancienne-$i' : null,
           piecesJointes: <PieceJointe>[

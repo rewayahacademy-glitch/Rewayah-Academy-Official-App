@@ -78,6 +78,14 @@ const List<String> autresConversations = <String>[
   'Amina Exemple',
 ];
 
+/// Les enfants des familles de la liste ([messagesParRole]) : le serveur nomme une
+/// famille par eux.
+const List<String> enfantsDesFamilles = <String>[
+  'Adam',
+  'Abdurrahman, Mohamed-Amine, Yasmine',
+  'Adam, Yasmine, Ilyes, Maryam, Omar',
+];
+
 const Participant _soi = Participant(
   id: 'soi',
   nomAffiche: 'Vous',
@@ -94,7 +102,7 @@ PieceJointe _document(String nom, EtatPieceJointe etat) => PieceJointe(
   peutOuvrir: etat == EtatPieceJointe.envoyee,
 );
 
-FilMetier _conversation(RoleMessages role) {
+FilMetier _conversation(RoleMessages role, {int anciens = 0}) {
   final Participant autre = role.interlocuteur;
   MessageCommunication message(
     int rang,
@@ -122,6 +130,12 @@ FilMetier _conversation(RoleMessages role) {
     ],
     participants: <Participant>[_soi, autre],
     messages: <MessageCommunication>[
+      for (int i = 1; i <= anciens; i++)
+        message(
+          i - anciens,
+          i.isEven ? _soi : autre,
+          'Message plus ancien, numéro $i.',
+        ),
       message(1, autre, 'Bonjour, voici la fiche pour la séance de jeudi.', [
         _document('Lecture_page_3.pdf', EtatPieceJointe.envoyee),
       ]),
@@ -135,10 +149,34 @@ FilMetier _conversation(RoleMessages role) {
   );
 }
 
-/// Les conversations de la liste, celle qui s'ouvre d'abord.
-FauxMessagesMetier messagesParRole(RoleMessages role) => FauxMessagesMetier(
+/// Les conversations de la liste, celle qui s'ouvre d'abord : trois messages,
+/// et [anciens] avant eux. Avec [familles], celles d'[enfantsDesFamilles] la
+/// suivent.
+FauxMessagesMetier messagesParRole(
+  RoleMessages role, {
+  int anciens = 0,
+  bool familles = false,
+}) => FauxMessagesMetier(
   fils: <FilMetier>[
-    _conversation(role),
+    _conversation(role, anciens: anciens),
+    if (familles)
+      for (final (int i, String enfants) in enfantsDesFamilles.indexed)
+        filAvec(
+          id: 'famille-$i',
+          autre: Participant(
+            id: 'foyer-$i',
+            nomAffiche: 'Famille',
+            fonction: enfants,
+          ),
+          objets: <ObjetLie>[
+            ObjetLie(
+              type: TypeObjetLie.classe,
+              id: 'classe-famille-$i',
+              libelle: 'Classe Al-Fajr',
+            ),
+          ],
+          attention: IndicateurAttention(nonLus: i),
+        ),
     for (final (int i, String nom) in autresConversations.indexed)
       filAvec(
         id: 'fil-${i + 2}',
@@ -164,6 +202,8 @@ Future<GoRouter> monterMessagesPour(
   double echelle = 1,
   bool arabe = false,
   ThemeMode themeMode = ThemeMode.light,
+  int anciens = 0,
+  bool familles = false,
 }) => monterRouteur(
   tester,
   ouverte ? role.fil : role.liste,
@@ -173,7 +213,9 @@ Future<GoRouter> monterMessagesPour(
   direction: arabe ? TextDirection.rtl : null,
   themeMode: themeMode,
   surcharges: <Override>[
-    portMessagesMetierProvider.overrideWithValue(messagesParRole(role)),
+    portMessagesMetierProvider.overrideWithValue(
+      messagesParRole(role, anciens: anciens, familles: familles),
+    ),
     capaciteEcrireOuverteTest,
   ],
 );
