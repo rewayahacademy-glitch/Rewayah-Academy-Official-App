@@ -30,6 +30,7 @@ import {
   parametres,
   parametresEchecRemboursement,
   parametresRemboursement,
+  reconnaitreDemandeDuRefus,
 } from '../stripe-webhook/index.ts'
 
 const SECRET = 'whsec_test_rewayah'
@@ -374,6 +375,37 @@ Deno.test('S2c : l avis porte tous les remboursements ; une liste trop courte ne
 })
 
 // PAY-UX (02/11/2026) : nom des lignes, fond du formulaire, nouveau depart.
+Deno.test('S2j : un refus qui nomme sa demande la fait reconnaitre d abord', async () => {
+  const demande = '22222222-2222-4222-8222-222222222222'
+  const avis = (metadata: unknown, amount: number | null = 3000) => ({
+    id: 'evt_f', type: 'refund.failed', livemode: true,
+    data: { object: { id: 're_1', object: 'refund', payment_intent: 'pi_1', amount, currency: 'usd', status: 'failed', metadata } },
+  })
+  const appels: [string, Record<string, unknown>][] = []
+  const jouer = (metadata: unknown, error: { code?: string; message?: string } | null = null, amount: number | null = 3000) => {
+    const e = avis(metadata, amount)
+    return reconnaitreDemandeDuRefus((fn, args) => {
+      appels.push([fn, args])
+      return Promise.resolve({ data: null, error })
+    }, e, parametresEchecRemboursement(e)!)
+  }
+  await jouer({ demande })
+  assertEquals(appels, [['remboursement_reconnaitre_stripe', {
+    p_remboursement: 're_1', p_demande: demande, p_paiement: 'pi_1', p_montant: 3000, p_environnement: 'live',
+  }]])
+  // Fait dans le tableau de bord, numero abime, somme inconnue : aucune question a la base.
+  for (const m of [null, undefined, {}, { demande: 'x' }, { demande: 4 }]) await jouer(m)
+  await jouer({ demande }, null, null)
+  assertEquals(appels.length, 1)
+  // La base d'avant : fonction absente ou fermee, le refus suit son chemin.
+  await jouer({ demande }, { code: 'PGRST202' })
+  await jouer({ demande }, { code: '42501' })
+  // Une panne remonte : Stripe renverra l'avis.
+  await assertRejects(() => jouer({ demande }, { message: 'x' }), Error, 'illisible')
+  // Les parametres du refus lui-meme ne changent pas : la base d'avant les comprend.
+  assertEquals(Object.keys(parametresEchecRemboursement(avis({ demande }))!).length, 9)
+})
+
 Deno.test('PAY-UX : le nom d une ligne dit ce qu on paie, jamais un prenom', () => {
   assertEquals(nomLigne({ prenom: 'H', mineur: 5500, formule: 'mois', mois: '2026-11-01' }), 'Mensualité de novembre 2026')
   assertEquals(nomLigne({ prenom: 'H', mineur: 5500, formule: 'mois', mois: '2027-04-01' }), 'Mensualité d’avril 2027')

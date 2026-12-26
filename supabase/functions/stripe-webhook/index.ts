@@ -286,6 +286,32 @@ export async function ecrireRemboursements(
   return String(data)
 }
 
+/// S2j (26/12/2026) : un refus peut arriver avant que l'application ait note
+/// l'identifiant du remboursement (la reponse de Stripe s'est perdue). La
+/// demande nommee par la metadonnee est alors reconnue d'abord, pour que le
+/// refus s'ecrive sur elle. Une base d'avant ce lot (fonction absente ou
+/// fermee) ne la connait pas : le refus suit son ancien chemin. Une panne
+/// remonte, et Stripe renvoie l'avis.
+export async function reconnaitreDemandeDuRefus(
+  base: AppelBase,
+  evenement: Stripe.Event | Record<string, unknown>,
+  x: Record<string, unknown>,
+): Promise<void> {
+  const objet = (evenement as { data?: { object?: { metadata?: Record<string, unknown> | null } } }).data?.object
+  const demande = objet?.metadata?.demande
+  if (typeof demande !== 'string' || !UUID.test(demande) || x.p_montant === null) return
+  const { error } = await base('remboursement_reconnaitre_stripe', {
+    p_remboursement: x.p_remboursement,
+    p_demande: demande,
+    p_paiement: x.p_paiement,
+    p_montant: x.p_montant,
+    p_environnement: x.p_environnement,
+  })
+  if (error && !fonctionAbsente(error) && error.code !== '42501') {
+    throw new Error(`base illisible : ${error.message ?? error.code ?? '?'}`)
+  }
+}
+
 /// CANAL-SUPPORTS (23/12/2026) : les parametres de `support_evenement_stripe`,
 /// pour un evenement du second compte (paiement, remboursement, contestation).
 /// Nul : un evenement sans effet sur un support.
@@ -383,6 +409,15 @@ if (import.meta.main) {
         return new Response('reessayer', { status: 500 })
       }
       if (vise) parametresAppel.p_profil = vise.profil
+    }
+
+    if (x) {
+      try {
+        await reconnaitreDemandeDuRefus((fn, args) => clientService().rpc(fn, args), evenement, x)
+      } catch (e) {
+        console.error('remboursement illisible', { evenement: x.p_evenement, erreur: (e as Error).message })
+        return new Response('reessayer', { status: 500 })
+      }
     }
 
     const { data, error } = await clientService().rpc(fonction, parametresAppel)
