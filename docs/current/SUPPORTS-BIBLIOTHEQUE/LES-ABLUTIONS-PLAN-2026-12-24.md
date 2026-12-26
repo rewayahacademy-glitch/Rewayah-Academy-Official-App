@@ -1,6 +1,6 @@
 # « Les ablutions » : le plan du livre et les phrases à relire
 
-24 décembre 2026. PR en brouillon, branche `claude/ablutions-structure`. **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Ce qui est commun aux trois livres illustrés (les règles, ce qui change avec l'âge, les places gardées, comment refaire les pages) : `LIVRES-ILLUSTRES-LE-PLAN-2026-12-24.md`.
+Écrit le 24/12/2026, réuni avec les trois autres livres refaits le 26/12 (branche `claude/livres-refaits`). **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Ce qui est commun aux trois livres illustrés (les règles, ce qui change avec l'âge, les places gardées, comment refaire les pages) : `LIVRES-ILLUSTRES-LE-PLAN-2026-12-24.md`.
 
 Le livre passe de 14 à 22 pages. Les 14 pages d'avant sont toutes là, dans leur ordre, sans un mot changé. Leur numéro change. Leurs tailles, et la personne dessinée, changent maintenant d'un âge à l'autre : c'est le travail de la session des supports, repris ici tel quel.
 
@@ -42,7 +42,7 @@ Le livre passe de 14 à 22 pages. Les 14 pages d'avant sont toutes là, dans leu
 - Les mains, jusqu'aux poignets
 - La bouche, le nez, puis tout le visage
 - À l'élève : Suivez le bleu sur le dessin, puis refaites le même chemin sur vous.
-- À l'enseignant : Montrez où l'eau s'arrête : aux poignets, au menton, aux oreilles.
+- À l'enseignant : Les mains, jusqu'aux poignets ; le visage, du haut du front au menton, d'une oreille à l'autre.
 
 **Page 7, « Révision 1 »**
 
@@ -93,13 +93,14 @@ Le livre passe de 14 à 22 pages. Les 14 pages d'avant sont toutes là, dans leu
 
 ## La relecture du directeur
 
-`outils/supports-vivants/page/ajout-ablutions/AJOUT.md` : ce qu'il y a à confirmer, et, pour chaque phrase qui parle de religion, la page du livre qui le dit déjà et sa source. La session des supports le met sur sa page de relecture ; elle en est le seul auteur.
+`outils/supports-vivants/page/ajout-ablutions/AJOUT.md` : ce qu'il y a à confirmer, et, pour chaque phrase qui parle de religion, la page du livre qui le dit déjà et sa source. Ces points sont sur sa page depuis le 24/12 ; il n'a pas encore répondu.
 
-## Trois choses à savoir
+## Quatre choses à savoir
 
-1. **« Au lavabo, jamais de caméra. »** (page 22, à l'enseignant) : l'agent n'a trouvé aucun texte de l'académie qui le dise ; il l'a ajouté pour protéger les enfants. À confirmer, ou à retirer.
-2. **La partie 1 de `CONTENU-PRIERE-ET-ABLUTIONS.md` (les ablutions) n'est toujours pas marquée relue par le directeur.** Le livre est pourtant en ligne depuis le matin du 24/12, avec ces mots. Cette PR n'en change aucun.
-3. **Ce qui manque de fond** (ce qui annule les ablutions, quand elles sont nécessaires) n'est pas dans ce lot : le directeur a décidé « sans fiqh détaillé ». La liste, avec les sources, est écrite à part pour qu'il tranche.
+1. **Une phrase changée le 26/12** (page 2, à l'enseignant). Elle disait où « l'eau s'arrête » ; elle redit maintenant les mots du texte relu, sans rien de plus. Pilote, 26/12/2026 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu ; sinon elle est retirée, ou laissée comme en ligne.
+2. **« Au lavabo, jamais de caméra. »** (page 22, à l'enseignant) : aucun texte de l'académie ne le dit ; ajouté pour protéger les enfants. Ce n'est pas une règle religieuse : elle reste, et le pilote le sait.
+3. **La partie 1 de `CONTENU-PRIERE-ET-ABLUTIONS.md` (les ablutions) n'est toujours pas marquée relue par le directeur.** Le livre est pourtant en ligne depuis le matin du 24/12, avec ces mots ; aucun n'a changé.
+4. **Ce qui manque de fond** (ce qui annule les ablutions, quand elles sont nécessaires) n'est pas dans ce lot : le directeur a décidé « sans fiqh détaillé ». La liste, avec les sources, est écrite à part pour qu'il tranche.
 
 ## Les images
 

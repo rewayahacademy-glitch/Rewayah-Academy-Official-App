@@ -14,10 +14,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-enfants-99e29ce1.json'),
+      source: SourceWeb('livres/classe-coran-enfants-de3d60c8.json'),
       empreinte:
-          '99e29ce173094ba94ac97418061824ff75f89ecc530b407cdadd85fa24108f04',
-      taille: 280588,
+          'de3d60c835a15791da82789ae640be9ef15d1f7fdc9cc545cfb236607e0e6f4e',
+      taille: 245591,
     ),
   ),
   'coran-adolescents': FichierLivre(
@@ -26,10 +26,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adolescents-1aeac721.json'),
+      source: SourceWeb('livres/classe-coran-adolescents-d2d2952e.json'),
       empreinte:
-          '1aeac7219fe874be336a9d7e16d2eb13ff652f3ba79450e1d4778c02a43007c2',
-      taille: 251519,
+          'd2d2952e64048647306dba48281ed7f25ba13611e6b1d3f0e168833f68fb788b',
+      taille: 233319,
     ),
   ),
   'coran-adultes': FichierLivre(
@@ -170,10 +170,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/sourates-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-adolescents-5b10d4bb.json'),
+      source: SourceWeb('livres/classe-sourates-adolescents-543c8b18.json'),
       empreinte:
-          '5b10d4bbedff4688fa8bb2610c3cf350bbad74ac823f7d34ac87b4f10b3ebaa6',
-      taille: 82581,
+          '543c8b1885fd3c2ddfbf7bad0bdf32788b3555ae96fb946a6c9cb1bd97ca9509',
+      taille: 82650,
     ),
   ),
   'sourates-adultes': FichierLivre(
@@ -194,10 +194,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/ablutions-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-enfants-h-bd99bced.json'),
+      source: SourceWeb('livres/classe-ablutions-enfants-h-d10a97b4.json'),
       empreinte:
-          'bd99bcede5a0559fd319b5cbfe6dc5381fba48b76b1b035d5db57f476f0f1a33',
-      taille: 100329,
+          'd10a97b406f52829af233e768120dc30a7f89eaefba8d5d1ed0182502dbaa0af',
+      taille: 100432,
     ),
   ),
   'ablutions-enfants-f': FichierLivre(
@@ -206,10 +206,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/ablutions-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-enfants-f-ab480d0d.json'),
+      source: SourceWeb('livres/classe-ablutions-enfants-f-7c740592.json'),
       empreinte:
-          'ab480d0db14e2715f94758ae36f2288da6c2ce530a64f73c1f6bf956fa2859d7',
-      taille: 101035,
+          '7c74059241c6e2ca417ccb8121487589d877faa34bbee4a4db8d9c2e86c67c64',
+      taille: 101158,
     ),
   ),
   'ablutions-adolescents-h': FichierLivre(
@@ -218,10 +218,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/ablutions-adolescents-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adolescents-h-cf7dac1e.json'),
+      source: SourceWeb('livres/classe-ablutions-adolescents-h-80247f77.json'),
       empreinte:
-          'cf7dac1e13929ff318322b4244760aa1b378026111fe968e53dcc346fb0b23ad',
-      taille: 98697,
+          '80247f776e38f43fea3715a1be71a09676c653cf5091101b6d1abc424de50bc7',
+      taille: 98823,
     ),
   ),
   'ablutions-adolescents-f': FichierLivre(
@@ -230,10 +230,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/ablutions-adolescents-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adolescents-f-e583f39f.json'),
+      source: SourceWeb('livres/classe-ablutions-adolescents-f-9e49b92d.json'),
       empreinte:
-          'e583f39f2524e5551947d4abe67fb7c827e2a03dd0140b1565c65d3ede14791a',
-      taille: 99358,
+          '9e49b92d40036a53885b03aa67c4a96f6ea85bf30c8c189e61086420b873b678',
+      taille: 99506,
     ),
   ),
   'ablutions-adultes-h': FichierLivre(
@@ -242,10 +242,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/ablutions-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adultes-h-ca5d0bf3.json'),
+      source: SourceWeb('livres/classe-ablutions-adultes-h-6c40ed8b.json'),
       empreinte:
-          'ca5d0bf30bfafddd3b6182e5e477d4e7b0e07fa3c414c286e1f1c227848abc5f',
-      taille: 97424,
+          '6c40ed8be6ea0e05d8141943eb2b88632b70ad68b971c0887b083fe2fd8ac9af',
+      taille: 97459,
     ),
   ),
   'ablutions-adultes-f': FichierLivre(
@@ -254,10 +254,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/ablutions-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adultes-f-b328c1df.json'),
+      source: SourceWeb('livres/classe-ablutions-adultes-f-e09d6cbb.json'),
       empreinte:
-          'b328c1df38b73519e3d1d649095c64296215754a639b064a746ed435161ab7eb',
-      taille: 98109,
+          'e09d6cbb360adaa712a6b022bf8e3f12d665c4742b0022ee916cff6b3ac4a530',
+      taille: 98164,
     ),
   ),
   'priere-enfants-h': FichierLivre(
@@ -266,10 +266,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/priere-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-enfants-h-7ec5020d.json'),
+      source: SourceWeb('livres/classe-priere-enfants-h-db9ee543.json'),
       empreinte:
-          '7ec5020d6b4d2506c4a135efaae4cc486b6d42a4522ec29e1c449c689b8cfbb6',
-      taille: 148009,
+          'db9ee54309b31e5f7e424500d9dd5303f616d93046727d855f36b68b6ba8c8ee',
+      taille: 147715,
     ),
   ),
   'priere-enfants-f': FichierLivre(
@@ -278,10 +278,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/priere-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-enfants-f-dd8c0c6f.json'),
+      source: SourceWeb('livres/classe-priere-enfants-f-129efeef.json'),
       empreinte:
-          'dd8c0c6f7d5b04f93204ccb09d302318e836dac8563816209fde1221a55035df',
-      taille: 137025,
+          '129efeef180325494021bccb7a0bdc713c1cc0cec641bacae3b550fd3f18a0c5',
+      taille: 136731,
     ),
   ),
   'priere-adolescents-h': FichierLivre(
@@ -290,10 +290,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/priere-adolescents-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adolescents-h-6396739e.json'),
+      source: SourceWeb('livres/classe-priere-adolescents-h-546847da.json'),
       empreinte:
-          '6396739ec1ed6304b7d44d116ad80a3aeb504613f3f2084ddefc3e17fa56cc5a',
-      taille: 144961,
+          '546847da025b15210e8db7bec1f1d833dca6d02c9885fa7f699cd8da6d8217a3',
+      taille: 144687,
     ),
   ),
   'priere-adolescents-f': FichierLivre(
@@ -302,10 +302,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/priere-adolescents-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adolescents-f-98464d02.json'),
+      source: SourceWeb('livres/classe-priere-adolescents-f-7c7b4ff8.json'),
       empreinte:
-          '98464d028e64083bfda08eeeca6fdbbc7785b017b0804e610ff015d7ac0a370f',
-      taille: 133943,
+          '7c7b4ff8aae5231bfe44ecd0ccd485a5a2fe1a6f33f5fb594d776010f32cc58e',
+      taille: 133669,
     ),
   ),
   'priere-adultes-h': FichierLivre(
@@ -314,10 +314,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/priere-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adultes-h-fbe0c1cc.json'),
+      source: SourceWeb('livres/classe-priere-adultes-h-bc840f0b.json'),
       empreinte:
-          'fbe0c1cc31643597b7c0cafac0b47d958dafc7508601ee91b94bcc19ac53c2ec',
-      taille: 142204,
+          'bc840f0b095ddc9aab138ae206b9846e6a46c1956522588f1fc8599653b411bf',
+      taille: 142090,
     ),
   ),
   'priere-adultes-f': FichierLivre(
@@ -326,10 +326,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/priere-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adultes-f-ce780a51.json'),
+      source: SourceWeb('livres/classe-priere-adultes-f-fbe34ee2.json'),
       empreinte:
-          'ce780a5130f527f312b60b07e6b7e697350dce49ce8634a154f7919eba7a6517',
-      taille: 130882,
+          'fbe34ee2c7247d1885aa4ff47a7a863e921039cae2e3ddbddb6e1b447e890325',
+      taille: 130768,
     ),
   ),
   'invocations-enfants-h': FichierLivre(
@@ -338,10 +338,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/invocations-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-enfants-h-2d1f8c36.json'),
+      source: SourceWeb('livres/classe-invocations-enfants-h-bd9a6bec.json'),
       empreinte:
-          '2d1f8c361ddabcc0d7ca59def960dd2d884343d27309b4f300cc96cac3e0e7c4',
-      taille: 126314,
+          'bd9a6bec1ac5a03ef40678f4f2dc2c396933e073e462b6ec71ac362d0b7e39b8',
+      taille: 126061,
     ),
   ),
   'invocations-enfants-f': FichierLivre(
@@ -350,10 +350,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/invocations-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-enfants-f-57b7b34d.json'),
+      source: SourceWeb('livres/classe-invocations-enfants-f-a4e379c0.json'),
       empreinte:
-          '57b7b34d02568bbc3c79e93924ee4b6e4019e4c0ff9ee0e42605562b502bd2da',
-      taille: 118056,
+          'a4e379c0e24c40d7fcb666f332825435e2fab7c5a5dac0b66acbc76c72a1f480',
+      taille: 117803,
     ),
   ),
   'invocations-adolescents-h': FichierLivre(
@@ -363,11 +363,11 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
       id: 'classe/invocations-adolescents-h',
       nature: NatureRessource.donnees,
       source: SourceWeb(
-        'livres/classe-invocations-adolescents-h-1f3b68b3.json',
+        'livres/classe-invocations-adolescents-h-2bf3179a.json',
       ),
       empreinte:
-          '1f3b68b36d09c88b63d3ee0a13e2504f6b6555719f5c81e340b49939a6d30683',
-      taille: 124885,
+          '2bf3179ac4968b62a0216e736ea34596d5f3f00512cbb145129953cdb5562962',
+      taille: 124605,
     ),
   ),
   'invocations-adolescents-f': FichierLivre(
@@ -377,11 +377,11 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
       id: 'classe/invocations-adolescents-f',
       nature: NatureRessource.donnees,
       source: SourceWeb(
-        'livres/classe-invocations-adolescents-f-3318d7a7.json',
+        'livres/classe-invocations-adolescents-f-21ea8b22.json',
       ),
       empreinte:
-          '3318d7a7cee1539d2eb4ff034d735dd583dbe10a91ecd384d28394f5d12f8fa7',
-      taille: 116633,
+          '21ea8b223943477ce431ce2e6271a000a61dd3cf59a6ff5f7a3aeca886c8dc31',
+      taille: 116353,
     ),
   ),
   'invocations-adultes-h': FichierLivre(
@@ -390,10 +390,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/invocations-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adultes-h-8c7be2b9.json'),
+      source: SourceWeb('livres/classe-invocations-adultes-h-38a6265b.json'),
       empreinte:
-          '8c7be2b90ee7d328d81f0a30618408ec263f880668aafe8c2afcab72a77c43d4',
-      taille: 123348,
+          '38a6265b8da39c0e1a1dae6ce459afd0673aa58c1d250e62ded78f906ba7abc4',
+      taille: 123130,
     ),
   ),
   'invocations-adultes-f': FichierLivre(
@@ -402,21 +402,13 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/invocations-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adultes-f-8af37d0d.json'),
+      source: SourceWeb('livres/classe-invocations-adultes-f-698e81cd.json'),
       empreinte:
-          '8af37d0d154e9da3507ebbb4f0da534a518bc38bc26f5caed70ebe57d5818f33',
-      taille: 114976,
+          '698e81cd1b4e0236b64fdb0469ca8e6541db6f27185eb1bd8d3583a05be0e02b',
+      taille: 114758,
     ),
   ),
 };
-
-/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
-/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
-/// ses fichiers d'avant, comme une place la retient
-/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
-/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
-const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
-pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};
 
 /// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
 /// partie et le rang de son ancienne lecon dans la table, puis ceux de la
@@ -486,4 +478,96 @@ const Set<String> empreintesDuPlanDAvant = <String>{
   '01c58a68',
   'a7d16647',
   '528bc951',
+};
+
+/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
+/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
+/// ses fichiers d'avant, comme une place la retient
+/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
+/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
+const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{
+  PartieLivre.ablutions: (
+    empreintes: <String>{
+      'e358d53f',
+      '24b7281e',
+      '620e8d41',
+      '9a300dcd',
+      '10d50304',
+      '11acdd1b',
+    },
+    pages: <int>[3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21],
+  ),
+
+  PartieLivre.priere: (
+    empreintes: <String>{
+      'a589b5a6',
+      '3ea68cd2',
+      'b1ed29be',
+      '4f44808c',
+      'b6330c60',
+      'fbb08590',
+    },
+    pages: <int>[
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      22,
+      23,
+      24,
+      25,
+      26,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      36,
+    ],
+  ),
+
+  PartieLivre.invocations: (
+    empreintes: <String>{
+      '5a841b1a',
+      '5e8b5d77',
+      'e3112c4f',
+      '08b928cf',
+      'a5f51b26',
+      '9d00fdfb',
+    },
+    pages: <int>[
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      23,
+      24,
+      25,
+      26,
+      27,
+    ],
+  ),
 };

@@ -1,6 +1,6 @@
 {
  "quoi": "Où les pages de « Juz 'Amma en grands mots » ne tournent pas (pilote, 24/12/2026 : « jamais un serment, une condition ou une question séparés de ce qu'ils portent »). Relu verset par verset, aux trois tailles. À RELIRE PAR LE DIRECTEUR. grands_mots.py et couts.py lisent ce fichier ; aucun verset n'y est écrit.",
- "rappel": true,
+ "rappel": false,
  "rappel_quoi": "Le verset montré une seconde fois, en gris, en haut de la page qui suit une coupe de `deux_pages`. `false` l'enlève partout, sans changer une ligne ni une fin de page : refaire ensuite les pages du livre (LISEZ-MOI.md).",
  "jamais_quoi": "Aucune page ne finit en chemin : ni après un verset, ni à un signe d'arrêt au milieu d'un verset. « Quant à celui qui… » reste aussi avec son « alors… » : ceux-là, le programme les trouve seul (grands_mots.py, `sans_reponse`).",
  "jamais": [

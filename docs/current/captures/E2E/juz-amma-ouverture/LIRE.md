@@ -7,7 +7,7 @@ Le vrai lecteur de l'application, avec les pages servies et les vraies polices, 
 | `01-ouverture-enfants` | La page qui ouvre le livre : Al-Fatiha et les huit parts, puis les consignes à l'élève et à l'enseignant |
 | `02-ouverture-adolescents`, `03-ouverture-adultes` | La même page, avec leurs mots (« vous ») et leurs numéros de page |
 | `04-ash-shams-premiere-page` | La page qui finit après le verset 6 ; en bas, « La phrase continue à la page suivante. » |
-| `05-ash-shams-seconde-page` | La page d'après : en haut, le premier verset en gris ; en bas, « Un rappel pour les yeux : on ne le récite pas. » |
+| `05-ash-shams-seconde-page` | La page d'après, versets 7 à 12. Le premier verset n'y est plus montré en gris : le directeur ne l'a pas confirmé (pilote, 26/12) |
 | `06-at-takwir-seconde-page` | La même chose pour At-Takwîr |
 | `07-at-takwir-adultes` | Chez les adultes, At-Takwîr 1 à 14 tient sur une page |
 

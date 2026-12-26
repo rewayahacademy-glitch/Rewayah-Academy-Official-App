@@ -1,6 +1,6 @@
 # Pour la page de relecture du directeur : les pages ajoutées à « Les invocations quotidiennes »
 
-24 décembre 2026. Vient de la branche `claude/invocations-structure`, PR encore en brouillon. **La session des supports est seule à publier cette page** (pilote, 24/12) : ce fichier lui donne le texte. À supprimer quand c'est intégré. Les clés ne servent encore nulle part.
+État au 26/12/2026 : ces points sont sur la page de relecture du directeur depuis le 24/12 au soir ; il n'a pas encore répondu. Le pilote a tranché le 26/12 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu. Ce qui a été retiré est dit ligne par ligne.
 
 ## Le plus important
 
@@ -14,8 +14,8 @@ Ce que le livre ne disait pas encore, ou pas ainsi.
 | :--- | :--- | :--- | :--- |
 | `s-inv-1` | 29 | Dix-neuf dessins qui se suivent. « Une journée entière, du réveil au coucher. À chaque dessin, dites la parole. » | L'ordre de cette journée est de l'agent : une mise en scène, pas une règle. Il est écrit plus bas. |
 | `s-inv-2` | 1 | Le livre a quatre parties : « À table », « Avec les autres », « À la maison », « À la mosquée et dans le cœur ». | La liste relue le 23/12 a six moments. Deux parties en réunissent deux : « Au lever et au coucher » avec « À la maison », « À la mosquée » avec « Dans le cœur ». L'ordre des paroles ne change pas. |
-| `s-inv-3` | 14 | « La journée commence et finit par une parole. Entre les deux, il y en a une à chaque porte. » | Une image pour retenir : la porte des toilettes et celle de la maison. Ce n'est pas une règle de plus. |
-| `s-inv-4` | 28 | « Quelles paroles commencent par le même mot ? » | Deux de ces paroles sont des versets : elles commencent par « Rabbi ». La question porte sur ce premier mot, dit à voix haute ; le verset n'est pas écrit sur la page. |
+| `s-inv-3` | 14 | ~~« La journée commence et finit par une parole. Entre les deux, il y en a une à chaque porte. »~~ | **Retirée le 26/12.** À la place : « Six paroles : au réveil, aux toilettes, en sortant de la maison, en rentrant, et avant de dormir. » |
+| `s-inv-4` | 28 | ~~« Quelles paroles commencent par le même mot ? »~~ | **Retirée le 26/12**, sans rien à la place. |
 | `s-inv-5` | 13 | Une réponse est cachée : « dites les trois paroles ». | La réponse à celui qui éternue. La forme dite à une femme est sur la page 10 ; elle attend encore sa relecture. |
 
 ## Ce que les pages ajoutées redisent
@@ -46,7 +46,6 @@ Rien de nouveau : la phrase, puis la page du livre qui le dit déjà, puis la so
 | 21 | « Quels dessins vont deux par deux ? » | Le réveil et le coucher ; entrer aux toilettes et en sortir ; sortir de la maison et y rentrer | 15, 16, 17, 18, 19, 20 |
 | 21 | « Laquelle de ces paroles dit-on aussi avant de manger ? » | Celle qu'on dit en rentrant à la maison : « Bismillâh » | 3, 20 |
 | 28 | « Que demande-t-on en entrant à la mosquée ? Et en sortant ? » | « ouvre-moi les portes de Ta miséricorde » ; « je Te demande de Ta grâce » | 23, 24 |
-| 28 | « Quelles paroles commencent par le même mot ? » | « Allâhumma » : entrer à la mosquée, en sortir. « Rabbi » : pour ses parents, pour le savoir | 23, 24, 26, 27 |
 
 ## Les paroles et les dessins repris
 

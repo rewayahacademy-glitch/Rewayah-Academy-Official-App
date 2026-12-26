@@ -26,7 +26,7 @@
         "resume": "On se tient debout, face à la Kaaba. On lève les mains, on dit « Allâhu akbar », puis on récite.",
         "apprend": ["« Allâhu akbar », en levant les mains", "Ce qu'on dit tout bas, avant Al-Fatiha", "Al-Fatiha, « Âmîn », puis une autre sourate"],
         "eleve": { "tu": "Commence par « Allâhu akbar » et « Âmîn » : ce sont les plus courtes.", "vous": "Commencez par « Allâhu akbar » et « Âmîn » : ce sont les plus courtes." },
-        "enseignant": "Al-Fatiha n'est pas écrite ici : faites-la réciter à sa place.",
+        "enseignant": "Al-Fatiha n'est pas écrite ici : elle ouvre « Juz 'Amma en grands mots ».",
         "revision": {
           "consignes": [{ "tu": "Deux paroles sont cachées : dis les quatre, dans l'ordre.", "vous": "Deux paroles sont cachées : dites les quatre, dans l'ordre." }],
           "questions": ["Avant ces paroles, que dit-on en levant les mains ?", "Après ces paroles, que récite-t-on ?", "Et quand on a fini Al-Fatiha, que dit-on ?"]
@@ -61,7 +61,7 @@
         "dit": "La dernière assise, puis le salut",
         "resume": "À la dernière assise, on dit le tachahhoud, on prie sur le Prophète ﷺ, puis on tourne la tête à droite et à gauche.",
         "apprend": ["La prière sur le Prophète ﷺ, en quatre temps", "Le salut, à droite puis à gauche"],
-        "eleve": { "tu": "Le troisième temps ressemble au premier, le quatrième au deuxième : trouve ce qui change.", "vous": "Le troisième temps ressemble au premier, le quatrième au deuxième : trouvez ce qui change." },
+        "eleve": { "tu": "Apprends un temps, puis relie-le à celui d'avant.", "vous": "Apprenez un temps, puis reliez-le à celui d'avant." },
         "enseignant": "Faites dire les deux moitiés l'une après l'autre : l'élève entend ce qui change.",
         "revision": {
           "consignes": [{ "tu": "Deux temps sont cachés : dis les quatre, dans l'ordre.", "vous": "Deux temps sont cachés : dites les quatre, dans l'ordre." }],
@@ -93,7 +93,7 @@
         "resume": "Stand facing the Kaaba. Raise your hands, say “Allâhu akbar”, then recite.",
         "apprend": ["“Allâhu akbar”, with raised hands", "What you say quietly, before Al-Fatiha", "Al-Fatiha, “Âmîn”, then another surah"],
         "eleve": "Start with “Allâhu akbar” and “Âmîn”. They are the shortest.",
-        "enseignant": "Al-Fatiha is not written here. Have it recited in its place.",
+        "enseignant": "Al-Fatiha is not written here. It opens the book of Juz 'Amma in large words.",
         "revision": {
           "consignes": ["Two of the four phrases are hidden. Say them all, in order."],
           "questions": ["Before these, what do you say as you raise your hands?", "After these, what do you recite?", "And when you finish Al-Fatiha, what do you say?"]
@@ -128,7 +128,7 @@
         "dit": "The last sitting, then the salam",
         "resume": "In the last sitting, say the tashahhud, send blessings upon the Prophet ﷺ, then turn your head to the right and to the left.",
         "apprend": ["Blessings upon the Prophet ﷺ, in four steps", "The salam, to the right, then to the left"],
-        "eleve": "Step three sounds like step one, and step four like step two. Find what changes.",
+        "eleve": "Learn one step, then join it to the one before.",
         "enseignant": "Have the two halves said one after the other, so the student hears what changes.",
         "revision": {
           "consignes": ["Two of the four steps are hidden. Say them all, in order."],

@@ -1,6 +1,6 @@
 # Pour la page de relecture du directeur : les pages ajoutées à « La prière »
 
-24 décembre 2026. Vient de la branche `claude/priere-structure`, PR encore en brouillon. **La session des supports est seule à publier cette page** (pilote, 24/12) : ce fichier lui donne le texte. À supprimer quand c'est intégré. Les clés ne servent encore nulle part.
+État au 26/12/2026 : ces points sont sur la page de relecture du directeur depuis le 24/12 au soir ; il n'a pas encore répondu. Le pilote a tranché le 26/12 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu. Ce qui a été retiré est dit ligne par ligne.
 
 ## Le plus important
 
@@ -13,8 +13,8 @@ Ce que le livre ne disait pas encore, ou pas ainsi.
 | Clé | Page | Ce qui est écrit, ou montré | Ce qu'il faut savoir |
 | :--- | :--- | :--- | :--- |
 | `s-pri-1` | 37 | Seize dessins qui se suivent : une prière de deux unités, du début au salut. « Une prière de deux unités, comme à l'aube. Faites chaque geste, et dites sa parole. » | Le livre ne montrait nulle part une prière entière sur une page. L'ordre est celui des pages 4 à 34. Deux gestes n'ont pas leur propre dessin ici : l'intention, debout, avant « Allâhu akbar » ; et debout après l'inclinaison, les mains sur la poitrine. L'ordre des seize dessins est écrit plus bas. |
-| `s-pri-2` | 28 | À l'élève : « Le troisième temps ressemble au premier, le quatrième au deuxième : trouvez ce qui change. » | Une aide pour retenir la prière sur le Prophète ﷺ. Elle est de l'agent ; elle ne change aucune parole. |
-| `s-pri-3` | 2 | À l'enseignant : « Al-Fatiha n'est pas écrite ici : faites-la réciter à sa place. » | Le livre dit seulement de la réciter (page 9). C'est une consigne de l'agent. |
+| `s-pri-2` | 28 | ~~À l'élève : « Le troisième temps ressemble au premier, le quatrième au deuxième : trouvez ce qui change. »~~ | **Retirée le 26/12.** À la place : « Apprenez un temps, puis reliez-le à celui d'avant. » |
+| `s-pri-3` | 2 | ~~À l'enseignant : « Al-Fatiha n'est pas écrite ici : faites-la réciter à sa place. »~~ | **Retirée le 26/12.** À la place : « Al-Fatiha n'est pas écrite ici : elle ouvre « Juz 'Amma en grands mots ». » |
 
 ## Ce que les pages ajoutées redisent
 

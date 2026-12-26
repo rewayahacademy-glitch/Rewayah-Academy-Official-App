@@ -1,10 +1,10 @@
 # Juz 'Amma en grands mots : la page qui ouvre le livre, et la fin de chaque page
 
-24 décembre 2026. PR en brouillon, branche `claude/juz-amma-ouverture`. **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Aucun mot du Coran n'a changé : chaque page est comparée au Mushaf de l'application, signe pour signe.
+Écrit le 24/12/2026, réuni avec les trois autres livres refaits le 26/12 (branche `claude/livres-refaits`). **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Aucun mot du Coran n'a changé : chaque page est comparée au Mushaf de l'application, signe pour signe.
 
 ## Ce qui change
 
-1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, trois à l'enseignant. Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi. Les noms des sourates s'y écrivent comme dans le vocabulaire de l'académie : « Al-Fatiha », « Al-Burûj », « An-Nâs » (pilote, 24/12). Ils se lisent dans la table des livres, et rien ne se compose si elle s'écarte du vocabulaire. L'en-tête du lecteur écrit encore « Al-Faatiha » : la table du Coran de l'application, écrite à l'anglaise, sera corrigée dans un lot à part, par la session des supports.
+1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, trois à l'enseignant. Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi. Les noms des sourates s'y écrivent comme dans le vocabulaire de l'académie : « Al-Fatiha », « Al-Burûj », « An-Nâs » (pilote, 24/12). Ils se lisent dans la table des livres, et rien ne se compose si elle s'écarte du vocabulaire.
 2. **Aucune page ne finit plus entre un serment, une condition ou une question, et ce qui vient après.** 29 fins de page étaient fautives, aux trois tailles : les coupes d'At-Takwîr et d'Ash-Shams, et 24 autres.
 3. **Les ornements du Moushaf** (PR #1107, qui s'éteint) sont dans ces pages : le nom de la sourate dans un médaillon, le numéro du verset dans une rosace, Al-Ikhlâs un verset par ligne chez les enfants.
 
@@ -25,13 +25,11 @@ La taille des adultes a été vérifiée sur l'image du vrai lecteur : le même 
 
 **Pourquoi après le verset 6.** Pour At-Takwîr, al-Qourtoubî (sur 81:6) dit que ce qui est dans ces versets peut se passer dans ce monde, comme des signes, et que ce qui vient après est au Jour de la Résurrection. Pour Ash-Shams, trois paires sont finies : le soleil et la lune, le jour et la nuit, le ciel et la terre.
 
-## Le verset montré en gris
+## Le verset montré en gris : retiré
 
-En haut de la seconde page, le premier verset du passage, plus petit, en gris, sans numéro et sans bande. En bas de la première : « La phrase continue à la page suivante. » En bas de la seconde : « Un rappel pour les yeux : on ne le récite pas. »
+La seconde page devait montrer, en gris, le premier verset du passage, avec « Un rappel pour les yeux : on ne le récite pas. » **Il n'y est pas** : le directeur ne l'a pas confirmé (pilote, 26/12/2026 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu ; sinon elle est retirée, ou laissée comme en ligne). Il reste une phrase, en bas de la première page : « La phrase continue à la page suivante. »
 
-- **C'est un dessin, pas un texte.** Un lecteur d'écran ne l'annonce pas : il dit la sourate et les versets de la page, puis ces versets, puis le numéro de la page, puis la phrase du bas. Un essai le prouve sur les fichiers servis.
-- **Il se retire par un seul réglage** : `"rappel": false`, dans `passages.json`. Il faut ensuite refaire les fichiers du livre ; aucune ligne, aucune fin de page ne change ailleurs. La phrase « La phrase continue… » reste.
-- **Le directeur n'a pas encore dit oui.** La question est prête pour sa page, avec l'image : le garder, ou l'enlever.
+Pour le remettre, si le directeur le demande : `"rappel": true`, dans `passages.json`, puis refaire les fichiers du livre. Aucune ligne, aucune fin de page ne change ailleurs.
 
 ## Le prix à payer
 
@@ -43,9 +41,9 @@ Pour que les pages finissent bien, quelques lignes finissent moins bien : **19 l
 - Celui qui ouvre le livre pour la première fois arrive sur la page d'ouverture.
 - Aucune donnée n'est effacée ; aucune migration.
 
-## Une ligne du lecteur
+## Ce que le lecteur fait de la page d'ouverture
 
-`lib/features/livres_classe/libelles_livre_classe.dart` : la page d'ouverture n'est dans aucune sourate ; sans cette ligne, l'en-tête lui en inventait une. Accord du pilote (24/12), avec son essai.
+Elle n'est dans aucune sourate. L'en-tête ne lui en invente pas, « Reprendre » non plus ; « Écouter » y ouvre Al-Fatiha.
 
 ## Les contrôles
 
@@ -62,10 +60,9 @@ La marche à suivre est dans `outils/supports-classe/LISEZ-MOI.md`. Deux choses 
 
 - **Les fichiers générés ne se fusionnent jamais à la main** (`couts.json`, `livres/*.json`, `web/livres/classe-*`, les fiches du catalogue) : si une autre branche des livres entre d'abord, on refait les nôtres.
 - **Le catalogue entier ne se refait pas depuis cette branche** : seules les six fiches de Juz 'Amma et des « Sourates courtes » viennent d'ici, copiées mot pour mot du fichier que le programme écrit. Les autres restent celles de `main`.
-- **La page que relit le directeur a un seul auteur, la session des supports** (pilote, 24/12) : deux auteurs sur une page où il coche des réponses, c'est le risque d'effacer ses réponses. Cette PR n'y touche pas. Le texte, l'image et le code à y ajouter sont dans `outils/supports-vivants/page/ajout-juz-amma/`.
+- **La page que relit le directeur a un seul auteur, la session des supports** (pilote, 24/12) : deux auteurs sur une page où il coche des réponses, c'est le risque d'effacer ses réponses. Ces points y sont depuis le 24/12.
 
 ## À décider par le directeur
 
-1. Le verset en gris : le garder, ou l'enlever.
-2. Trois endroits laissés tels quels : An-Nâzi'ât 5, Al-Inshiqâq 5, At-Takâthur 5.
-3. Le livre peut-il rappeler, à l'ouverture, qu'on demande la protection d'Allah avant de lire ? Rien n'est écrit : ce serait un texte de plus.
+1. Trois endroits laissés tels quels : An-Nâzi'ât 5, Al-Inshiqâq 5, At-Takâthur 5.
+2. Le livre peut-il rappeler, à l'ouverture, qu'on demande la protection d'Allah avant de lire ? Rien n'est écrit : ce serait un texte de plus.

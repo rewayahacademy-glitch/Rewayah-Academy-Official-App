@@ -17,6 +17,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/pages_vivantes/cadre_page_vivante.dart';
 
@@ -66,11 +67,19 @@ Map<String, Object?> _donnees(String page) {
 
 Map<String, Object?> _table(Object? x) => x! as Map<String, Object?>;
 
+/// Ses fichiers du catalogue, garcon et fille, aux trois ages : pas ceux d'avant,
+/// que le site garde une semaine.
 List<Map<String, Object?>> _livre(LivreClasse livre) => <Map<String, Object?>>[
-  for (final FileSystemEntity f in Directory('web/livres').listSync())
-    if (f is File &&
-        f.uri.pathSegments.last.startsWith('classe-${livre.name}-'))
-      jsonDecode(f.readAsStringSync()) as Map<String, Object?>,
+  for (final AgeLivre age in AgeLivre.values)
+    for (final bool femme in <bool>[false, true])
+      for (final VoletLivre v in ReglageLivre(
+        age: age,
+        femme: femme,
+      ).plan(livre).ouverts)
+        jsonDecode(
+          File('web/${(v.etat.ressource!.source as SourceWeb).chemin}')
+              .readAsStringSync(),
+        ) as Map<String, Object?>,
 ];
 
 void main() {
@@ -200,7 +209,7 @@ void main() {
           'ouvre, ou n a pas de jeu', () {
         final Map<String, Object?> moments = _table(lecon['moments']);
         final List<Map<String, Object?>> livres = _livre(x.key);
-        expect(livres.length, greaterThanOrEqualTo(6));
+        expect(livres, hasLength(6));
         for (final Map<String, Object?> livre in livres) {
           final List<Object?> chapitres =
               _table(_table(livre['versions'])['fr'])['chapitres']!

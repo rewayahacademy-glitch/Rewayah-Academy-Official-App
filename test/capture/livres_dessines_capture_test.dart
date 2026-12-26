@@ -17,14 +17,17 @@ import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart'
     show pagesDAvant;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../support/captures_livres.dart';
+import '../support/faux_ma_lecture.dart';
 import '../support/livres_du_site.dart';
 import 'outil_capture.dart';
 
@@ -107,19 +110,30 @@ void main() {
     ThemeMode theme,
   ) async {
     final PlaceLivre place = placeDe(livre, r, titre);
-    final MemoireLivresClasse memoire = MemoireLivresClasse(
-      StockagePreferencesMemoire(),
-      'moi',
+    final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(
+      appareil,
+      LectureDe(
+        mode: r.garde,
+        places: placesDe(<PlaceLecture>[
+          PlaceLecture(
+            ressource: livre.ressourceId,
+            le: DateTime.now(),
+            endroit: place.garde,
+          ),
+        ]),
+      ),
     );
-    await memoire.garderReglage(r);
-    await memoire.garderPlace(livre, place);
     await tester.pumpWidget(const SizedBox.shrink());
     fixerVueCapture(tester, taille, 1);
     await tester.pumpWidget(
       hoteCapture(
         LecteurLivrePage(livre: livre, onRetour: () {}),
         surcharges: <Override>[
-          memoireLivresClasseProvider.overrideWithValue(memoire),
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'moi'),
+          ),
+          ...lecteurConnecte(appareil: appareil),
           accesLivreClasseProvider.overrideWith(
             (Ref _, LivreClasse livre) async => true,
           ),

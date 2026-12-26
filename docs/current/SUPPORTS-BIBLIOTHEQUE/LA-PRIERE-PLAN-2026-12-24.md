@@ -1,6 +1,6 @@
 # « La prière » : le plan du livre et les phrases à relire
 
-24 décembre 2026. PR en brouillon, branche `claude/priere-structure`. **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Ce qui est commun aux trois livres illustrés (les règles, ce qui change avec l'âge, les places gardées, comment refaire les pages) : `LIVRES-ILLUSTRES-LE-PLAN-2026-12-24.md`.
+Écrit le 24/12/2026, réuni avec les trois autres livres refaits le 26/12 (branche `claude/livres-refaits`). **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Ce qui est commun aux trois livres illustrés (les règles, ce qui change avec l'âge, les places gardées, comment refaire les pages) : `LIVRES-ILLUSTRES-LE-PLAN-2026-12-24.md`.
 
 Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur le 23/12, sont toutes là, dans leur ordre, sans un mot changé. Leur numéro change. Leurs tailles, et la personne dessinée, changent maintenant d'un âge à l'autre : c'est le travail de la session des supports, repris ici tel quel.
 
@@ -18,7 +18,7 @@ Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur 
 
 **Les quatre révisions.** 1, 3 et 4 : quatre paroles dans leur ordre, dont deux cachées ; l'élève dit les quatre. 2 : trois gestes et trois paroles courtes ; l'élève donne à chaque geste sa parole. Une parole n'est jamais mélangée à une autre, coupée ou changée ; ses fins de ligne sont celles des pages du livre.
 
-**Al-Fatiha n'est pas écrite dans ce livre**, comme avant : la consigne à l'enseignant dit de la faire réciter à sa place. Aucun verset n'entre dans un exercice.
+**Al-Fatiha n'est pas écrite dans ce livre**, comme avant : la consigne à l'enseignant dit où elle est. Aucun verset n'entre dans un exercice.
 
 ## Les phrases nouvelles
 
@@ -46,7 +46,7 @@ Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur 
 - Ce qu'on dit tout bas, avant Al-Fatiha
 - Al-Fatiha, « Âmîn », puis une autre sourate
 - À l'élève : Commencez par « Allâhu akbar » et « Âmîn » : ce sont les plus courtes.
-- À l'enseignant : Al-Fatiha n'est pas écrite ici : faites-la réciter à sa place.
+- À l'enseignant : Al-Fatiha n'est pas écrite ici : elle ouvre « Juz 'Amma en grands mots ».
 
 **Page 11, « Révision 1 »**
 
@@ -90,7 +90,7 @@ Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur 
 - À la dernière assise, on dit le tachahhoud, on prie sur le Prophète ﷺ, puis on tourne la tête à droite et à gauche.
 - La prière sur le Prophète ﷺ, en quatre temps
 - Le salut, à droite puis à gauche
-- À l'élève : Le troisième temps ressemble au premier, le quatrième au deuxième : trouvez ce qui change.
+- À l'élève : Apprenez un temps, puis reliez-le à celui d'avant.
 - À l'enseignant : Faites dire les deux moitiés l'une après l'autre : l'élève entend ce qui change.
 
 **Page 35, « Révision 4 »**
@@ -108,7 +108,11 @@ Le livre passe de 27 à 37 pages. Les 27 pages d'avant, relues par le directeur 
 
 ## La relecture du directeur
 
-`outils/supports-vivants/page/ajout-priere/AJOUT.md` : ce qu'il y a à confirmer, et, pour chaque phrase qui parle de religion, la page du livre qui le dit déjà et sa source. La session des supports le met sur sa page de relecture ; elle en est le seul auteur.
+`outils/supports-vivants/page/ajout-priere/AJOUT.md` : ce qu'il y a à confirmer, et, pour chaque phrase qui parle de religion, la page du livre qui le dit déjà et sa source. Ces points sont sur sa page depuis le 24/12 ; il n'a pas encore répondu.
+
+**Deux phrases changées le 26/12** (page 2, à l'enseignant ; page 28, à l'élève) : l'une disait de faire réciter Al-Fatiha « à sa place », l'autre comparait les temps de la prière sur le Prophète ﷺ. Pilote, 26/12/2026 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu ; sinon elle est retirée, ou laissée comme en ligne.
+
+**La pratique complète suit le texte relu, sans rien sauter.** Seize dessins : les mains levées, les mains sur la poitrine, l'inclinaison, le redressement les mains levées, la prosternation, l'assise, la prosternation ; puis la deuxième unité, qui reprend « à partir d'Al-Fatiha », sans lever les mains ; puis le tachahhoud et le salut, à droite et à gauche.
 
 **Une question évitée exprès.** « Quelles paroles se disent trois fois ? » était dans la première version de la révision 2. Le livre montre « 3 fois » pour l'inclinaison et la prosternation ; mais le texte relu dit aussi que « Rabbi-ghfir lî » se répète « souvent trois fois ». Deux enseignants auraient répondu autrement : la question demande maintenant combien de fois on dit la parole 1 et la parole 2.
 

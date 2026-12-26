@@ -1,6 +1,6 @@
 # « Les invocations quotidiennes » : le plan du livre et les phrases à relire
 
-24 décembre 2026. PR en brouillon, branche `claude/invocations-structure`. **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Ce qui est commun aux trois livres illustrés (les règles, ce qui change avec l'âge, les places gardées, comment refaire les pages) : `LIVRES-ILLUSTRES-LE-PLAN-2026-12-24.md`.
+Écrit le 24/12/2026, réuni avec les trois autres livres refaits le 26/12 (branche `claude/livres-refaits`). **Personne n'a encore essayé ces pages sur un vrai téléphone, et aucun enseignant ne les a relues.** Ce qui est commun aux trois livres illustrés (les règles, ce qui change avec l'âge, les places gardées, comment refaire les pages) : `LIVRES-ILLUSTRES-LE-PLAN-2026-12-24.md`.
 
 Le livre passe de 19 à 29 pages. Les 19 pages d'avant sont toutes là, dans leur ordre, sans un mot changé. Leur numéro change. Leurs tailles, et la personne dessinée, changent maintenant d'un âge à l'autre : c'est le travail de la session des supports, repris ici tel quel. **Aucune invocation de plus.**
 
@@ -70,7 +70,7 @@ Le livre passe de 19 à 29 pages. Les 19 pages d'avant sont toutes là, dans leu
 
 **Page 14, « Partie 3 : À la maison »**
 
-- La journée commence et finit par une parole. Entre les deux, il y en a une à chaque porte.
+- Six paroles : au réveil, aux toilettes, en sortant de la maison, en rentrant, et avant de dormir.
 - Au réveil, et avant de dormir
 - Avant d'entrer aux toilettes, et en sortant
 - En sortant de la maison, et en rentrant
@@ -96,7 +96,6 @@ Le livre passe de 19 à 29 pages. Les 19 pages d'avant sont toutes là, dans leu
 
 - Que dit-on à chaque moment ? Dites la lettre, puis la parole.
 - Que demande-t-on en entrant à la mosquée ? Et en sortant ?
-- Quelles paroles commencent par le même mot ?
 
 **Page 29, « La pratique complète »**
 
@@ -107,7 +106,9 @@ Le livre passe de 19 à 29 pages. Les 19 pages d'avant sont toutes là, dans leu
 
 ## La relecture du directeur
 
-`outils/supports-vivants/page/ajout-invocations/AJOUT.md` : ce qu'il y a à confirmer, et, pour chaque phrase qui parle de religion, la page du livre qui le dit déjà et sa source. La session des supports le met sur sa page de relecture ; elle en est le seul auteur.
+`outils/supports-vivants/page/ajout-invocations/AJOUT.md` : ce qu'il y a à confirmer, et, pour chaque phrase qui parle de religion, la page du livre qui le dit déjà et sa source. Ces points sont sur sa page depuis le 24/12 ; il n'a pas encore répondu.
+
+**Une phrase changée et une question retirée le 26/12** (page 14, l'annonce ; page 28, « Quelles paroles commencent par le même mot ? »). Pilote, 26/12/2026 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu ; sinon elle est retirée, ou laissée comme en ligne.
 
 ## Ce qui n'est pas dans ce lot
 

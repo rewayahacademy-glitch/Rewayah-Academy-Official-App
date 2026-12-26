@@ -1,6 +1,6 @@
 # Pour la page de relecture du directeur : les pages ajoutées à « Les ablutions »
 
-24 décembre 2026. Vient de la branche `claude/ablutions-structure`, PR encore en brouillon. **La session des supports est seule à publier cette page** (pilote, 24/12) : ce fichier lui donne le texte. À supprimer quand c'est intégré. Les clés ne servent encore nulle part.
+État au 26/12/2026 : ces points sont sur la page de relecture du directeur depuis le 24/12 au soir ; il n'a pas encore répondu. Le pilote a tranché le 26/12 : une phrase ajoutée qui touche à la religion n'entre que si elle est dans un texte relu. Ce qui a été retiré est dit ligne par ligne.
 
 ## Le plus important
 
@@ -16,7 +16,7 @@ Ce que le livre ne disait pas encore, ou pas ainsi.
 | :--- | :--- | :--- | :--- |
 | `s-abl-1` | 22 | À l'enseignant : « Au lavabo, jamais de caméra. » | Une règle de pudeur et de protection, pas une règle des ablutions. L'agent l'a ajoutée : aucun texte de l'académie ne la disait. La garder, ou la retirer. |
 | `s-abl-2` | 22 | À l'enseignant : « L'élève sait ses ablutions quand il les fait en entier, dans l'ordre, sans aide. » | Le repère de l'enseignant. Le programme dit déjà que les ablutions sont vues en séance, en pratique ; il ne disait pas à quoi l'on voit que l'élève les sait. |
-| `s-abl-3` | 2 | À l'enseignant : « Montrez où l'eau s'arrête : aux poignets, au menton, aux oreilles. » | Le livre donne ces limites (pages 4 et 6). Le mot « s'arrête » est de l'agent. |
+| `s-abl-3` | 2 | ~~À l'enseignant : « Montrez où l'eau s'arrête : aux poignets, au menton, aux oreilles. »~~ | **Retirée le 26/12.** À la place, les mots du texte relu : « Les mains, jusqu'aux poignets ; le visage, du haut du front au menton, d'une oreille à l'autre. » |
 
 ## Ce que les pages ajoutées redisent
 

@@ -25,7 +25,7 @@
         "resume": "On commence dans le cœur, par l'intention, puis on dit « Bismillâh ». Ensuite viennent les trois premiers gestes.",
         "apprend": ["L'intention, puis la parole du début", "Les mains, jusqu'aux poignets", "La bouche, le nez, puis tout le visage"],
         "eleve": { "tu": "Suis le bleu sur le dessin, puis refais le même chemin sur toi.", "vous": "Suivez le bleu sur le dessin, puis refaites le même chemin sur vous." },
-        "enseignant": "Montrez où l'eau s'arrête : aux poignets, au menton, aux oreilles.",
+        "enseignant": "Les mains, jusqu'aux poignets ; le visage, du haut du front au menton, d'une oreille à l'autre.",
         "revision": {
           "consignes": [{ "tu": "Ces gestes sont mélangés. Dis les lettres dans l'ordre, puis refais les gestes.", "vous": "Ces gestes sont mélangés. Dites les lettres dans l'ordre, puis refaites les gestes." }],
           "questions": ["Que dit-on au tout début ?", "Combien de fois lave-t-on les mains ? Et le visage ?", "Avec quelle main prend-on l'eau pour la bouche et le nez ?"]
@@ -81,7 +81,7 @@
         "resume": "It begins in the heart, with the intention. Then you say “Bismillâh”, and the first three steps follow.",
         "apprend": ["The intention, then the opening words", "The hands, up to the wrists", "The mouth, the nose, then the whole face"],
         "eleve": "Follow the blue in the picture, then follow the same path on yourself.",
-        "enseignant": "Show where the water stops: the wrists, the chin, the ears.",
+        "enseignant": "The hands, up to the wrists; the face, from the top of the forehead to the chin, from one ear to the other.",
         "revision": {
           "consignes": ["These steps are mixed up. Say the letters in the right order, then do the steps."],
           "questions": ["What do you say at the very start?", "How many times do you wash your hands? And your face?", "Which hand takes the water for the mouth and nose?"]

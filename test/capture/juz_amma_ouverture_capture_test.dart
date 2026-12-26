@@ -14,8 +14,10 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart'
     show SourceWeb;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
@@ -23,6 +25,7 @@ import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dar
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../support/captures_livres.dart';
+import '../support/faux_ma_lecture.dart';
 import '../support/livres_du_site.dart';
 import 'outil_capture.dart';
 
@@ -87,12 +90,20 @@ void main() {
     ThemeMode theme,
   ) async {
     final PlaceLivre place = placeDe(age, verset);
-    final MemoireLivresClasse memoire = MemoireLivresClasse(
-      StockagePreferencesMemoire(),
-      'moi',
+    final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(
+      appareil,
+      LectureDe(
+        mode: ReglageLivre(age: age).garde,
+        places: placesDe(<PlaceLecture>[
+          PlaceLecture(
+            ressource: LivreClasse.coran.ressourceId,
+            le: DateTime.now(),
+            endroit: place.garde,
+          ),
+        ]),
+      ),
     );
-    await memoire.garderReglage(ReglageLivre(age: age));
-    await memoire.garderPlace(LivreClasse.coran, place);
     await tester.pumpWidget(const SizedBox.shrink());
     fixerVueCapture(tester, taille, 1);
     await tester.pumpWidget(
@@ -100,7 +111,10 @@ void main() {
         LecteurLivrePage(livre: LivreClasse.coran, onRetour: () {}),
         surcharges: <Override>[
           feuilleEnseignantPermiseProvider.overrideWithValue(true),
-          memoireLivresClasseProvider.overrideWithValue(memoire),
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'moi'),
+          ),
+          ...lecteurConnecte(appareil: appareil),
           accesLivreClasseProvider.overrideWith(
             (Ref _, LivreClasse livre) async => true,
           ),

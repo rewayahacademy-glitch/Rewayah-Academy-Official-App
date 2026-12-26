@@ -7,6 +7,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart'
+    show pagesDAvant;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/passage/reperes_livres.g.dart';
@@ -65,27 +67,45 @@ void main() {
     });
   }
 
-  test('un livre dessine : un repere par page, le meme a tout age', () {
-    for (final LivreClasse livre in LivreClasse.values.where(
-      (LivreClasse l) => l.dessine,
-    )) {
+  for (final LivreClasse livre in LivreClasse.values.where(
+    (LivreClasse l) => l.dessine,
+  )) {
+    test('${livre.name} : un repere par geste, sur sa page, a tout age', () {
       final PartieLivre partie = livre.parties.single;
-      final List<Repere> reperes = reperesDesLivres[livre]!.values.last;
-      expect(codesDesPages[partie], <String>[
-        for (final (String ou, _) in reperes) ou,
-      ]);
+      final List<String> codes = codesDesPages[partie]!;
+      final List<String> moments = momentsDesPages[partie]!;
+      final List<String> gestes = <String>[
+        for (final (String ou, _) in reperesDesLivres[livre]!.values.last) ou,
+      ];
+      // L'ouverture, les annonces et les revisions comptent parmi les pages, pas
+      // parmi les gestes : un travail deja donne s'ouvre sur la page d'avant,
+      // la ou elle est aujourd'hui.
+      expect(codes.where((String c) => c != sansGeste), gestes);
+      expect(<int>[
+        for (final String ou in gestes) codes.indexOf(ou) + 1,
+      ], pagesDAvant[partie]!.pages);
+      expect(moments, hasLength(codes.length));
+      expect(detailsDesPages[partie], hasLength(codes.length));
       for (final AgeLivre age in AgeLivre.values) {
         for (final bool femme in <bool>[false, true]) {
+          final VoletLivre v = ReglageLivre(
+            age: age,
+            femme: femme,
+          ).plan(livre).ouverts.single;
+          final LivreLu lu = _lu(v);
+          // Chaque page porte le titre que la table lui donne.
           expect(
-            ReglageLivre(age: age, femme: femme).plan(livre).pages,
-            reperes.length,
-            reason: '${livre.name} ${age.name}',
+            <String>[
+              for (int n = 1; n <= v.etat.pages; n++)
+                lu.chapitres('fr')[lu.page('fr', n).lieu.chapitre].titre,
+            ],
+            moments,
+            reason: '${age.name}, femme $femme',
           );
         }
       }
-      expect(momentsDesPages[partie], hasLength(reperes.length));
-    }
-  });
+    });
+  }
 
   test('la table de la base est la meme', () {
     const Map<String, LivreClasse> familles = <String, LivreClasse>{
