@@ -21,6 +21,7 @@ import '../../core/finance/dette_famille.dart';
 import '../../core/finance/explication_recharge.dart' show phraseAVerifier;
 import '../../core/finance/finances_profil.dart';
 import '../../core/finance/format_montant.dart';
+import '../../core/finance/pause_finances.dart';
 import '../../core/finance/periode_a_financer.dart';
 import '../../core/finance/politique_famille.dart';
 import '../../core/i18n/strings.g.dart';
@@ -78,6 +79,8 @@ bool aRecharger(FinancesProfil p) => switch (p.etat) {
   EtatFinancier.manque ||
   EtatFinancier.aRegulariser ||
   EtatFinancier.expire => true,
+  // Rien a payer pour le mois en pause ; une dette d'avant reste due.
+  EtatFinancier.pause => p.manque != null,
   _ => false,
 };
 
@@ -381,6 +384,9 @@ class BlocFinanceMembre extends ConsumerWidget {
   /// La finance rendue du profil.
   final FinancesProfil finance;
 
+  /// La phrase du mois en pause.
+  static const Key pauseKey = Key('foyer.finances.pause');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
@@ -400,14 +406,20 @@ class BlocFinanceMembre extends ConsumerWidget {
       finance.profilId,
     );
     final String? manque = switch (finance.manque) {
-      final m? when aVerifier == null && aRecharger(finance) => formaterMontant(
-        m,
-      ),
+      // En pause, la dette d'avant a sa propre phrase, plus bas.
+      final m?
+          when aVerifier == null &&
+              aRecharger(finance) &&
+              finance.etat != EtatFinancier.pause =>
+        formaterMontant(m),
       _ => null,
     };
     // Le mois que le debit attendu finance : la carte dit la meme chose que la
     // fiche Finances du meme enfant.
     final String? mois = moisAFinancer(finance);
+    final String? pause = aVerifier == null
+        ? messagePauseFinances(finance)
+        : phrasePauseFinances(finance);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -426,7 +438,8 @@ class BlocFinanceMembre extends ConsumerWidget {
                 essaisMax: essaisMax,
               ),
             // « Aucune période financée » se lirait comme une demande de payer.
-            if (aVerifier == null || finance.periode != null)
+            if (finance.periode != null ||
+                (aVerifier == null && finance.etat != EtatFinancier.pause))
               BadgePeriodeFinancee(periode: finance.periode),
           ],
         ),
@@ -444,6 +457,10 @@ class BlocFinanceMembre extends ConsumerWidget {
               Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
             ),
           ),
+        ],
+        if (pause != null) ...<Widget>[
+          Ecart.vXs,
+          Text(pause, key: pauseKey, style: note),
         ],
         // Le maximum lu, la pastille dit « Essai : n/max » ; sans politique
         // lue, le compteur seul, jamais un maximum suppose.

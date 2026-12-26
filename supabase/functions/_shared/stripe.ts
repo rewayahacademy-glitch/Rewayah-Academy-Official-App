@@ -72,6 +72,49 @@ export function parametresRemboursementDirection(d: {
   }
 }
 
+/// S2c (25/12/2026) : un refus certain de Stripe, ou une reponse perdue ?
+/// Certain : Stripe a repondu qu'il ne rend pas (4xx). Tout le reste (coupure,
+/// 5xx, 409 « la meme cle est en cours », 429, cle deja employee) laisse un
+/// doute : l'argent est peut-etre parti (docs.stripe.com/error-low-level).
+export function refusCertain(e: unknown): boolean {
+  const x = (e ?? {}) as { type?: unknown; rawType?: unknown; statusCode?: unknown }
+  const code = typeof x.statusCode === 'number' ? x.statusCode : 0
+  if (x.type === 'StripeIdempotencyError' || x.rawType === 'idempotency_error') return false
+  return code >= 400 && code < 500 && code !== 409 && code !== 429
+}
+
+/// Ce qu'on emploie de Stripe pour lire les remboursements d'un paiement.
+export interface ListeRemboursements {
+  refunds: {
+    list: (p: { payment_intent: string; limit: number; starting_after?: string }) => PromiseLike<{
+      data: unknown
+      has_more?: boolean
+    }>
+  }
+}
+
+/// S2c : tous les remboursements d'un paiement, page apres page. Une liste
+/// illisible ou sans fin leve une erreur : jamais une liste partielle.
+export async function tousLesRemboursements(
+  stripe: ListeRemboursements,
+  paiement: string,
+): Promise<Record<string, unknown>[]> {
+  const tous: Record<string, unknown>[] = []
+  for (let page = 0; page < 20; page++) {
+    const apres = tous.at(-1)?.id as string | undefined
+    const liste = await stripe.refunds.list({
+      payment_intent: paiement,
+      limit: 100,
+      ...(apres ? { starting_after: apres } : {}),
+    })
+    if (!Array.isArray(liste.data)) throw new Error('liste des remboursements illisible')
+    tous.push(...(liste.data as Record<string, unknown>[]))
+    if (liste.has_more !== true) return tous
+    if (liste.data.length === 0) break
+  }
+  throw new Error('liste des remboursements incomplete')
+}
+
 const fournisseurCrypto = Stripe.createSubtleCryptoProvider()
 
 /// Verifie l'en-tete `Stripe-Signature` et rend l'evenement ; leve une

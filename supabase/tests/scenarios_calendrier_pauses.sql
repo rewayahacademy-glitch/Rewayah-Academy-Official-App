@@ -537,15 +537,16 @@ SELECT pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_accorder
          pg_temp.u('e2'), pg_temp.auj() - 1, pg_temp.auj() + 9)) AS passe,
        pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_accorder(%L, %L, %L, 'Maladie soudaine')$q$,
          pg_temp.u('e2'), pg_temp.auj(), pg_temp.auj() - 1)) AS fin_avant \gset r19_
-INSERT INTO cp_ids VALUES ('p_e2_exc', public.pause_exception_accorder(pg_temp.u('e2'), NULL, pg_temp.auj() + 9, 'Maladie soudaine'));
+-- Une pause finit le dernier jour d'un mois (regle du 25/12/2026, 20261226400250).
+INSERT INTO cp_ids VALUES ('p_e2_exc', public.pause_exception_accorder(pg_temp.u('e2'), NULL, pg_temp.mois(1) - 1, 'Maladie soudaine'));
 RESET ROLE;
 SELECT pg_temp.vrai(:'r18_famille' = 'refus' AND :'r19_sans_motif' = 'pause_motif_requis'
                     AND :'r19_passe' = 'pause_debut_passe' AND :'r19_fin_avant' = 'pause_dates_invalides'
                     AND (SELECT statut || '/' || type || '/' || decidee_par_nom || '/' || (fin - debut + 1)
                            FROM public.pauses_eleve WHERE id = (SELECT id FROM cp_ids WHERE cle = 'p_e2_exc'))
-                        = 'acceptee/exception/Direction CP/10'
-                    AND pg_temp.recul('e2') = 10 AND pg_temp.limite('e2') = 66,
-  'pause d''exception : direction seule, motif, fin, nom, sans preavis, aujourd''hui au plus tot ; la date limite recule de la duree accordee (10 jours)');
+                        = 'acceptee/exception/Direction CP/' || (pg_temp.mois(1) - pg_temp.auj())
+                    AND pg_temp.recul('e2') = pg_temp.mois(1) - pg_temp.auj() AND pg_temp.limite('e2') = 56 + (pg_temp.mois(1) - pg_temp.auj()),
+  'pause d''exception : direction seule, motif, fin, nom, sans preavis, aujourd''hui au plus tot ; la date limite recule de la duree accordee');
 -- Elle n'use pas le droit de la famille : e2 garde ses deux mois sans accord particulier.
 SELECT pg_temp.qui(pg_temp.u('t1'), 'guardian', pg_temp.u('f1'));
 SET LOCAL ROLE authenticated;
@@ -569,7 +570,7 @@ SELECT pg_temp.vrai(
   AND private.eleve_en_pause_mois(pg_temp.u('e1'), pg_temp.mois(2))
   AND NOT private.eleve_en_pause_mois(pg_temp.u('e1'), pg_temp.mois(1))
   AND private.eleve_en_pause(pg_temp.u('e2'), pg_temp.auj())
-  AND NOT private.eleve_en_pause_mois(pg_temp.u('e2'), pg_temp.auj()),
+  AND private.eleve_en_pause_mois(pg_temp.u('e2'), pg_temp.auj()) = (pg_temp.auj() = pg_temp.mois(0)),
   'les lectures « en pause tel jour » et « en pause tel mois » (le mois entier) disent vrai pour les pauses acceptees seulement');
 
 -- ------------------------------------------------------------------
@@ -856,7 +857,7 @@ SELECT pg_temp.vrai(
 -- La reponse de la direction a e1 (refus puis acceptation du mois 4) est arrivee a t1 seulement.
 SELECT pg_temp.vrai(
   (SELECT pg_catalog.count(*) FROM public.notifications
-    WHERE destinataire = pg_temp.u('t1') AND evenement = 'pause_repondue') = 2
+    WHERE destinataire = pg_temp.u('t1') AND evenement = 'pause_repondue' AND params ->> 'type' IS DISTINCT FROM 'exception') = 2
   AND (SELECT pg_catalog.count(*) FROM public.notifications
         WHERE destinataire IN (pg_temp.u('e1'), pg_temp.u('e2')) AND evenement = 'pause_repondue') = 0
   AND (SELECT pg_catalog.count(*) FROM public.notifications
@@ -864,8 +865,13 @@ SELECT pg_temp.vrai(
           AND params ->> 'decision' = 'refusee' AND params ->> 'mois' = pg_catalog.to_char(pg_temp.mois(4), 'YYYY-MM')
           AND destination = '/tuteur' AND foyer_id = pg_temp.u('f1')) = 1
   AND (SELECT pg_catalog.count(*) FROM public.notifications
-        WHERE destinataire = pg_temp.u('t1') AND params ->> 'decision' = 'acceptee') = 1,
+        WHERE destinataire = pg_temp.u('t1') AND params ->> 'decision' = 'acceptee' AND params ->> 'type' IS DISTINCT FROM 'exception') = 1,
   'la reponse (refus, puis acceptation) arrive dans l''application du tuteur, pas de l''enfant ; mois et decision en parametres');
+-- Une pause d'exception s'annonce aussi au tuteur (20261226400250), avec ses deux dates, jamais son motif.
+SELECT pg_temp.vrai(
+  (SELECT count(*) > 0 AND bool_and(params ? 'debut' AND params ? 'fin' AND NOT params ? 'motif' AND destinataire = pg_temp.u('t1'))
+     FROM public.notifications WHERE evenement = 'pause_repondue' AND params ->> 'type' = 'exception' AND foyer_id = pg_temp.u('f1')),
+  'la pause d''exception s''annonce au tuteur, avec ses dates et sans son motif');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
 SELECT public.pause_decider((SELECT id FROM cp_ids WHERE cle = 'p_e9_m4'), true, 'Voyage de longue duree');
@@ -880,7 +886,8 @@ SELECT pg_temp.qui(pg_temp.u('t1'), 'guardian', pg_temp.u('f1'));
 SET LOCAL ROLE authenticated;
 SELECT (SELECT pg_catalog.count(*) FROM public.notifications WHERE evenement = 'pause_repondue') AS lues \gset r44_
 RESET ROLE;
-SELECT pg_temp.vrai(:'r44_lues'::int = 2, 'le tuteur lit ses deux reponses (RLS de la boite) et pas celles des autres');
+SELECT pg_temp.vrai(:'r44_lues'::int >= 2 AND :'r44_lues'::int = (SELECT count(*) FROM public.notifications
+                      WHERE evenement = 'pause_repondue' AND destinataire = pg_temp.u('t1')), 'le tuteur lit ses reponses (RLS de la boite) et pas celles des autres');
 
 -- L'evenement est dans la contrainte (fichier 20261123911000) ; push et courriel eteints.
 SELECT pg_temp.vrai(
@@ -989,27 +996,27 @@ SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_accorder(%L, %L, %L, 'Maladie soudaine')$q$,
          pg_temp.u('e4'), pg_temp.auj(), (pg_temp.auj() + interval '3 months' + interval '1 day')::date)) AS trop_longue \gset r61_
-SELECT public.pause_exception_accorder(pg_temp.u('e4'), NULL, (pg_temp.auj() + interval '3 months')::date, 'Interruption accordee') AS id \gset r62_
+SELECT public.pause_exception_accorder(pg_temp.u('e4'), NULL, pg_temp.mois(3) - 1, 'Interruption accordee') AS id \gset r62_
 RESET ROLE;
 SELECT pg_temp.vrai(:'r61_trop_longue' = 'pause_exception_trop_longue'
-                    AND (SELECT fin FROM public.pauses_eleve WHERE id = :'r62_id'::uuid) = (pg_temp.auj() + interval '3 months')::date,
-  'une pause d''exception dure 3 mois au plus (reglage) : un jour de plus est refuse, exactement 3 mois est accorde');
+                    AND (SELECT fin FROM public.pauses_eleve WHERE id = :'r62_id'::uuid) = pg_temp.mois(3) - 1,
+  'une pause d''exception dure 3 mois au plus (reglage) : un jour de plus est refuse, jusqu''a la fin du deuxieme mois suivant elle est accordee');
 SELECT pg_temp.qui(pg_temp.u('t2'), 'guardian', pg_temp.u('f2'));
 SET LOCAL ROLE authenticated;
-SELECT pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, :'r62_id'::uuid, pg_temp.auj() + 4)) AS famille \gset r63_
+SELECT pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, :'r62_id'::uuid, pg_temp.mois(1) - 1)) AS famille \gset r63_
 RESET ROLE;
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, :'r62_id'::uuid, pg_temp.auj() - 1)) AS passe,
-       pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, :'r62_id'::uuid, (pg_temp.auj() + interval '3 months')::date)) AS pas_plus_tot,
+       pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, :'r62_id'::uuid, pg_temp.mois(3) - 1)) AS pas_plus_tot,
        pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, (SELECT id FROM public.pauses_eleve WHERE student_id = pg_temp.u('e1') AND type = 'mois' LIMIT 1), pg_temp.auj() + 4)) AS un_mois,
-       pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, :'r62_id'::uuid, pg_temp.auj() + 4)) AS termine \gset r64_
+       pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_terminer(%L, %L)$q$, :'r62_id'::uuid, pg_temp.mois(1) - 1)) AS termine \gset r64_
 RESET ROLE;
 SELECT pg_temp.vrai(:'r63_famille' = 'refus' AND :'r64_passe' = 'pause_dates_invalides' AND :'r64_pas_plus_tot' = 'pause_dates_invalides'
                     AND :'r64_un_mois' = 'pause_introuvable' AND :'r64_termine' = 'ok'
                     AND (SELECT fin || '/' || fin_initiale || '/' || terminee_par_nom
                            FROM public.pauses_eleve WHERE id = :'r62_id'::uuid)
-                        = (pg_temp.auj() + 4) || '/' || (pg_temp.auj() + interval '3 months')::date || '/Direction CP',
+                        = (pg_temp.mois(1) - 1) || '/' || (pg_temp.mois(3) - 1) || '/Direction CP',
   'terminer une pause d''exception : direction seule, jamais dans le passe ni plus tard ; la fin d''origine et le geste sont gardes');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
@@ -1019,8 +1026,8 @@ SELECT public.pauses_a_traiter() -> 'regle' ->> 'exception_mois_max' AS regle_du
 RESET ROLE;
 SELECT pg_temp.vrai(:'r65_regle_duree' = '3' AND :'r65_terminables'::int >= 1,
   'la file de la direction dit la duree permise d''une exception (reglage) et quelles pauses se terminent plus tot');
-SELECT pg_temp.vrai(private.eleve_en_pause(pg_temp.u('e4'), pg_temp.auj() + 4)
-                    AND NOT private.eleve_en_pause(pg_temp.u('e4'), pg_temp.auj() + 5),
+SELECT pg_temp.vrai(private.eleve_en_pause(pg_temp.u('e4'), pg_temp.mois(1) - 1)
+                    AND NOT private.eleve_en_pause(pg_temp.u('e4'), pg_temp.mois(1)),
   'le fait « en pause » suit la nouvelle fin');
 
 -- ------------------------------------------------------------------
@@ -1045,7 +1052,7 @@ SELECT pg_temp.essai(pg_catalog.format($q$SELECT pg_temp.demander('e1', 9)$q$)) 
 RESET ROLE;
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
-SELECT pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_accorder(%L, NULL, %L, 'Maladie soudaine')$q$, pg_temp.u('e2'), pg_temp.auj() + 3)) AS exception,
+SELECT pg_temp.essai(pg_catalog.format($q$SELECT public.pause_exception_accorder(%L, NULL, %L, 'Maladie soudaine')$q$, pg_temp.u('e2'), pg_temp.mois(1) - 1)) AS exception,
        pg_catalog.jsonb_array_length(public.pauses_a_traiter() -> 'recentes') AS recentes \gset r13b_
 RESET ROLE;
 SELECT pg_temp.vrai(:'r13_refus' = 'pause_demande_fermee' AND :'r13_ouverte' = 'false' AND :'r13_nb_mois'::int = 0

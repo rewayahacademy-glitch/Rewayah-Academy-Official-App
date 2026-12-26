@@ -12,6 +12,8 @@ import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
+import 'package:rewayah_academy/core/finance/format_montant.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -99,6 +101,30 @@ void main() {
         expect(n.texte, isNull);
         expect(n.destination, _chezLeTuteur);
         expect(n.type, TypeNotification.accesFinance);
+      }
+    });
+
+    test('refusee par la banque : la phrase de la page du paiement', () {
+      for (final AppLocale langue in <AppLocale>[
+        AppLocale.fr,
+        AppLocale.ar,
+        AppLocale.en,
+      ]) {
+        LocaleSettings.setLocaleSync(langue);
+        final NotificationTuteur n = _lire(<String, dynamic>{
+          'portee': 'foyer',
+          'etat': 'echec',
+          'source_id': 'refus:7',
+          'montant_mineur': 4231,
+          'devise': 'USD',
+        }, destination: _chezLeTuteur);
+        expect(
+          n.titre,
+          t.ficheEleve.mouvements.suiviRemboursement.echec(
+            montant: formaterMontant(const Montant(4231, 'USD')),
+          ),
+        );
+        expect(n.destination, _chezLeTuteur);
       }
     });
 

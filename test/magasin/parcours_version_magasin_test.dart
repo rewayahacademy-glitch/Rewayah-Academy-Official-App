@@ -279,7 +279,7 @@ void main() {
       expect(
         lus.intersection(<String>{
           for (final EleveDuFoyer e in FoyersFictifs.foyerA)
-            phrasePause(e.prenom),
+            phraseAccesSuspendu(e.prenom),
         }),
         isNotEmpty,
       );
@@ -316,7 +316,7 @@ void main() {
         Routes.ficheEleveSousPage(enfant.id, 'acces'),
       );
       expect(lus, contains(t.magasin.acces.pastille));
-      expect(lus, contains(phrasePause(enfant.prenom)));
+      expect(lus, contains(phraseAccesSuspendu(enfant.prenom)));
     });
   });
 }

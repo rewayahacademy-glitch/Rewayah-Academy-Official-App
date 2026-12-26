@@ -89,13 +89,13 @@ String dateEcheance(DateTime date) {
 /// contrat K6) : le serveur fait deja foi, et une date passee ne se dit
 /// jamais valide.
 ///
-/// [enPause] (`accesEnPauseMagasin`) : la pause passe avant l'echeance.
+/// [suspendu] (`accesSuspenduMagasin`) : la suspension passe avant l'echeance.
 String statutAcces(
   ProfilEleveFoyer profil,
   DateTime maintenant, {
-  bool enPause = false,
+  bool suspendu = false,
 }) {
-  if (enPause) return t.magasin.acces.titre;
+  if (suspendu) return t.magasin.acces.titre;
   final DateTime? fin = profil.finAcces;
   return switch (etatAccesAffiche(
     finAcces: fin,
@@ -154,13 +154,13 @@ String legendeMembre({
   required DateTime maintenant,
   EtapeParcours? inscription,
   bool avecAcces = true,
-  bool enPause = false,
+  bool suspendu = false,
 }) {
   final String? classeLue = classe is _Classes || inscription == null
       ? texteClasse(classe)
       : libelleEtapeFiche(inscription);
-  if (!avecAcces && !enPause) return classeLue ?? '';
-  final String acces = statutAcces(profil, maintenant, enPause: enPause);
+  if (!avecAcces && !suspendu) return classeLue ?? '';
+  final String acces = statutAcces(profil, maintenant, suspendu: suspendu);
   return classeLue == null ? acces : '$classeLue · $acces';
 }
 

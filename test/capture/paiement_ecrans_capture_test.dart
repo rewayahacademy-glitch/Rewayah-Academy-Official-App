@@ -138,9 +138,12 @@ class _Eleves implements PortPaiementsSaisis {
 }
 
 class _Tarifs implements PortTarifsParticuliers {
-  const _Tarifs([this.remises = const <TarifParticulier>[]]);
+  const _Tarifs([this.remises = const <TarifParticulier>[], this.refus]);
 
   final List<TarifParticulier> remises;
+
+  /// La raison pour laquelle le serveur refuse ; nulle : il accorde.
+  final MotifRefusTarif? refus;
 
   @override
   Future<List<TarifParticulier>> liste() async => remises;
@@ -153,7 +156,12 @@ class _Tarifs implements PortTarifsParticuliers {
     required String motif,
     int? pourMille,
     Montant? montant,
-  }) async => null;
+  }) async {
+    if (refus case final MotifRefusTarif motifRefus) {
+      throw RefusTarif(motifRefus);
+    }
+    return null;
+  }
 
   @override
   Future<void> retirer({
@@ -744,6 +752,25 @@ void main() {
           );
         });
 
+        testWidgets('2 prix trop bas, $nom', (WidgetTester tester) async {
+          await _direction(
+            tester,
+            _sansFacture,
+            '2_trop_bas_${l}_$nom',
+            taille: taille,
+            geste: 'prix',
+            tarifs: const _Tarifs(
+              <TarifParticulier>[],
+              MotifRefusTarif.montantTropBas,
+            ),
+            saisies: const <(Key, String)>[
+              (FeuilleTarifParticulier.cleMontant, '0,20'),
+              (FeuilleTarifParticulier.cleRaison, 'Aide'),
+            ],
+            envoyer: true,
+          );
+        });
+
         testWidgets('3 une remise en cours, $nom', (WidgetTester tester) async {
           await _direction(
             tester,
@@ -752,6 +779,43 @@ void main() {
             taille: taille,
           );
         });
+
+        for (final (String cas, bool page, bool premier)
+            in <(String, bool, bool)>[
+              ('page_ouverte', true, false),
+              ('premier_mois', true, true),
+              ('deja_paye', false, false),
+            ]) {
+          for (final bool fait in <bool>[false, true]) {
+            final String nomFait = fait ? 'retire' : 'retirer';
+            testWidgets('3 $nomFait, $cas, $nom', (WidgetTester tester) async {
+              await _direction(
+                tester,
+                _prixEnCours,
+                '3_${nomFait}_${cas}_${l}_$nom',
+                taille: taille,
+                geste: 'retirer',
+                tarifs: _Tarifs(<TarifParticulier>[
+                  TarifParticulier(
+                    profilId: _prixEnCours.id,
+                    prenom: 'Bilal',
+                    nature: NatureTarif.prixSpecial,
+                    moisFin: DateTime(2027, 2),
+                    motif: 'Aide',
+                    prixGarde: PrixGarde(
+                      pageOuverte: page,
+                      premierMois: premier,
+                    ),
+                  ),
+                ]),
+                saisies: const <(Key, String)>[
+                  (FeuilleTarifParticulier.cleRaison, 'Fin de l’aide'),
+                ],
+                envoyer: fait,
+              );
+            });
+          }
+        }
 
         testWidgets('3 deja active, $nom', (WidgetTester tester) async {
           await _direction(

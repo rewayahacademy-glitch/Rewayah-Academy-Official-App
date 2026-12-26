@@ -175,6 +175,19 @@ FinancesProfil financesProfilJson(Object? brut) {
     essaisUtilises: essais as int?,
     manque: montantNullableJson(j['manque'], 'manque'),
     finConservation: fin == null ? null : dateJson(fin, 'finConservation'),
+    pause: _pauseJson(j['pause']),
+  );
+}
+
+/// Les mois en pause. La base d'avant ne rend pas la cle : aucune pause a dire.
+MoisEnPause? _pauseJson(Object? brut) {
+  if (brut == null) return null;
+  final Map<String, dynamic> p = objetJson(brut, 'pause');
+  final Object? reporte = p['reporteAu'];
+  return MoisEnPause(
+    debut: dateJson(p['debut'], 'debut'),
+    fin: dateJson(p['fin'], 'fin'),
+    reporteAu: reporte == null ? null : dateJson(reporte, 'reporteAu'),
   );
 }
 

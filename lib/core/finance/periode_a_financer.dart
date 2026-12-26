@@ -48,5 +48,8 @@ String? moisSuivantAPayer(FinancesProfil f) => switch (f.prochainDebit) {
 bool? resteAPayer(FinancesProfil f) {
   if (f.etat == EtatFinancier.enConfirmation) return false;
   if (f.manque != null) return true;
-  return moisRegle(f) ? moisSuivantAPayer(f) != null : null;
+  // En pause, ce mois ne se paie pas : seul le mois payable suivant compte.
+  return moisRegle(f) || f.etat == EtatFinancier.pause
+      ? moisSuivantAPayer(f) != null
+      : null;
 }

@@ -72,6 +72,10 @@ class ChoixPrixCours extends StatelessWidget {
 const int _prixMin = 1000;
 const int _prixMax = 100000;
 
+/// Un mois rendu par le serveur, avec son annee : plusieurs mois payes d'avance
+/// peuvent le repousser a l'annee d'apres.
+String _mois(DateTime d) => nomDuMois(d, avecAnnee: true);
+
 /// Les lignes du prix sur la page de la classe. Rien pour une classe de
 /// groupe qui n'aurait qu'une place : le serveur seul dit le format.
 class PrixCoursIndividuel extends ConsumerWidget {
@@ -140,7 +144,10 @@ class PrixCoursIndividuel extends ConsumerWidget {
         Ecart.vMd,
         if (cours.suivant case final suivant?) ...<Widget>[
           LigneCleValeur(
-            cle: i.prixSuivant(mois: nomDuMois(suivant.des)),
+            cle: switch (suivant.des) {
+              final DateTime des => i.prixSuivant(mois: _mois(des)),
+              null => i.prixApresPremierMois,
+            },
             valeur: i.horsTaxes(prix: formaterMontant(suivant.prix)),
             chiffres: true,
           ),
@@ -162,12 +169,17 @@ class PrixCoursIndividuel extends ConsumerWidget {
               libelle: i.changer,
               niveau: NiveauAction.secondaire,
               pleineLargeur: false,
-              onPress: () => AppBottomSheet.ouvrir<void>(
-                context,
-                titre: i.changer,
-                constructeur: (BuildContext _) =>
-                    _FeuillePrix(classeId: classeId, cours: cours),
-              ),
+              onPress: () {
+                // Une famille a pu ouvrir sa page de paiement depuis : le mois
+                // est relu avant d'etre annonce.
+                ref.invalidate(coursIndividuelProvider(classeId));
+                AppBottomSheet.ouvrir<void>(
+                  context,
+                  titre: i.changer,
+                  constructeur: (BuildContext _) =>
+                      _FeuillePrix(classeId: classeId, cours: cours),
+                );
+              },
             ),
           ),
           Ecart.vMd,
@@ -193,9 +205,13 @@ class _FeuillePrixEtat extends ConsumerState<_FeuillePrix> {
   bool _envoi = false;
   String? _erreur;
 
+  /// Le cours relu a l'ouverture de la feuille ; celui de la page en attendant.
+  CoursIndividuel _cours() =>
+      ref.read(coursIndividuelProvider(widget.classeId)).value ?? widget.cours;
+
   Future<void> _enregistrer() async {
     final i = t.admin.groupes.individuel;
-    if (_prix == _depart) {
+    if (_prix == _depart && !_cours().peutAvancer) {
       setState(() => _erreur = i.rienAChanger);
       return;
     }
@@ -221,13 +237,20 @@ class _FeuillePrixEtat extends ConsumerState<_FeuillePrix> {
   @override
   Widget build(BuildContext context) {
     final i = t.admin.groupes.individuel;
+    final CoursIndividuel cours =
+        ref.watch(coursIndividuelProvider(widget.classeId)).value ??
+        widget.cours;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          i.changerIntro(mois: nomDuMois(widget.cours.effetLe)),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+        Text(switch (cours.effetLe) {
+          final DateTime effet => i.changerIntro(mois: _mois(effet)),
+          null => i.changerIntroPremierMois,
+        }, style: Theme.of(context).textTheme.bodyMedium),
+        if (cours.pageOuverte && cours.effetLe != null) ...<Widget>[
+          Ecart.vSm,
+          Text(i.pageOuverte, style: Theme.of(context).textTheme.bodyMedium),
+        ],
         Ecart.vLg,
         ChoixPrixCours(
           depart: _depart,

@@ -244,7 +244,13 @@ RESET ROLE;
 SELECT pg_temp.vrai((pg_temp.garantie('21')).etat = 'a_rembourser', '3 : remboursement decide, pas encore fait : toujours a rembourser');
 SET LOCAL ROLE service_role;
 SELECT public.remboursement_resultat_stripe(current_setting('test.r21')::uuid, 're_fc_21', NULL);
-SELECT public.remboursement_solder_stripe('re_fc_21');
+-- S2c (25/12/2026) : une demande n'est « remboursee » qu'une fois l'avis de Stripe ecrit.
+SELECT pg_temp.vrai(NOT public.remboursement_solder_stripe('re_fc_21'), '3 : sans l''avis de Stripe, rien n''est solde');
+RESET ROLE;
+SELECT public.remboursement_evenement_stripe('evt_fc_21', 'charge.refunded', c.environnement, c.paiement_prestataire,
+  d.montant_mineur, 'usd', NULL, NULL, NULL, d.profile_id)
+  FROM public.remboursements_demandes d JOIN public.commandes_recharge c ON c.id = d.commande_id WHERE d.stripe_remboursement = 're_fc_21';
+SELECT pg_temp.vrai(public.remboursement_solder_stripe('re_fc_21'), '3 : l''avis ecrit, la demande est soldee');
 RESET ROLE;
 SELECT pg_temp.vrai((pg_temp.garantie('21')).etat = 'remboursee'
   AND (SELECT count(*) = 1 FROM public.garanties_demande_journal j

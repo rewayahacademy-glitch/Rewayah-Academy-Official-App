@@ -3715,6 +3715,7 @@ class Traductions$argent$fr {
 	late final Traductions$argent$moyen$fr moyen = Traductions$argent$moyen$fr.internal(_root);
 	late final Traductions$argent$soldes$fr soldes = Traductions$argent$soldes$fr.internal(_root);
 	late final Traductions$argent$acces$fr acces = Traductions$argent$acces$fr.internal(_root);
+	late final Traductions$argent$pause$fr pause = Traductions$argent$pause$fr.internal(_root);
 }
 
 // Path: remboursement
@@ -21508,6 +21509,18 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Votre pause d'un mois pour {mois} n'est pas acceptée. Le motif est dans l'application.'
 	String pauseRepondueRefuseeAdulte({required Object mois}) => 'Votre pause d\'un mois pour ${mois} n\'est pas acceptée. Le motif est dans l\'application.';
 
+	/// fr: 'Une pause {dePrenom} est accordée, du {du} au {au}. Sa place est gardée.'
+	String pauseRepondueException({required Object dePrenom, required Object du, required Object au}) => 'Une pause ${dePrenom} est accordée, du ${du} au ${au}. Sa place est gardée.';
+
+	/// fr: 'Une pause vous est accordée, du {du} au {au}. Votre place est gardée.'
+	String pauseRepondueExceptionAdulte({required Object du, required Object au}) => 'Une pause vous est accordée, du ${du} au ${au}. Votre place est gardée.';
+
+	/// fr: 'Le mois de {mois} est commencé : il reste dû.'
+	String pauseRepondueMoisDu({required Object mois}) => 'Le mois de ${mois} est commencé : il reste dû.';
+
+	/// fr: 'La somme déjà payée sert pour {mois}.'
+	String pauseRepondueReporte({required Object mois}) => 'La somme déjà payée sert pour ${mois}.';
+
 	/// fr: 'Une nouvelle demande de créneau a été reçue.'
 	String get demandeRecue => 'Une nouvelle demande de créneau a été reçue.';
 
@@ -28446,6 +28459,33 @@ class Traductions$argent$acces$fr {
 	String get pastilleReactive => 'Réactivé';
 }
 
+// Path: argent.pause
+class Traductions$argent$pause$fr {
+	Traductions$argent$pause$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'En pause du {du} au {au}. Rien à payer pour ce mois, la place est gardée.'
+	String unMois({required Object du, required Object au}) => 'En pause du ${du} au ${au}. Rien à payer pour ce mois, la place est gardée.';
+
+	/// fr: 'En pause du {du} au {au}. Rien à payer pour ces mois, la place est gardée.'
+	String plusieursMois({required Object du, required Object au}) => 'En pause du ${du} au ${au}. Rien à payer pour ces mois, la place est gardée.';
+
+	/// fr: 'En pause du {du} au {au}. La place est gardée.'
+	String sansArgent({required Object du, required Object au}) => 'En pause du ${du} au ${au}. La place est gardée.';
+
+	/// fr: 'Un mois en pause'
+	String get titre => 'Un mois en pause';
+
+	/// fr: 'La somme déjà payée sert pour {mois}.'
+	String reporte({required Object mois}) => 'La somme déjà payée sert pour ${mois}.';
+
+	/// fr: 'Il reste à payer {montant} pour un mois d'avant la pause.'
+	String dette({required Object montant}) => 'Il reste à payer ${montant} pour un mois d\'avant la pause.';
+}
+
 // Path: remboursement.journal
 class Traductions$remboursement$journal$fr {
 	Traductions$remboursement$journal$fr.internal(this._root);
@@ -33139,6 +33179,21 @@ class Traductions$calendrier$pauses$fr {
 	/// fr: 'Dernier jour de la pause'
 	String get exceptionFin => 'Dernier jour de la pause';
 
+	/// fr: 'Ce mois est commencé : il reste dû.'
+	String get moisDu => 'Ce mois est commencé : il reste dû.';
+
+	/// fr: 'Les mois entiers qui suivent ne se paient pas : choisissez alors le dernier jour d'un mois.'
+	String get moisSuivantsNonPayes => 'Les mois entiers qui suivent ne se paient pas : choisissez alors le dernier jour d\'un mois.';
+
+	/// fr: 'Ce mois ne se paiera pas.'
+	String get moisDemandeNonPaye => 'Ce mois ne se paiera pas.';
+
+	/// fr: 'Ce mois est déjà payé : la somme servira au mois suivant.'
+	String get moisDemandeDejaPaye => 'Ce mois est déjà payé : la somme servira au mois suivant.';
+
+	/// fr: 'Un mois d'avant n'est pas encore payé : il reste dû.'
+	String get detteAvant => 'Un mois d\'avant n\'est pas encore payé : il reste dû.';
+
 	/// fr: 'Accorder la pause'
 	String get exceptionEnregistrer => 'Accorder la pause';
 
@@ -33150,6 +33205,9 @@ class Traductions$calendrier$pauses$fr {
 
 	/// fr: 'L'élève reprend les cours après le dernier jour choisi. La fin d'origine et votre geste sont gardés ; les jours déjà passés restent comptés dans la date limite.'
 	String get terminerPhrase => 'L\'élève reprend les cours après le dernier jour choisi. La fin d\'origine et votre geste sont gardés ; les jours déjà passés restent comptés dans la date limite.';
+
+	/// fr: 'Après ce mois-ci, choisissez le dernier jour d'un mois.'
+	String get terminerFinDeMois => 'Après ce mois-ci, choisissez le dernier jour d\'un mois.';
 
 	/// fr: 'Dernier jour de la pause'
 	String get terminerChamp => 'Dernier jour de la pause';
@@ -33176,6 +33234,9 @@ class Traductions$pause$regle$fr {
 
 	/// fr: 'Une pause dure un mois civil entier, du premier au dernier jour du mois.'
 	String get moisEntier => 'Une pause dure un mois civil entier, du premier au dernier jour du mois.';
+
+	/// fr: 'Vous ne payez pas un mois de pause.'
+	String get sansPayer => 'Vous ne payez pas un mois de pause.';
 
 	/// fr: '(one) {Vous la demandez au moins {jours} jour avant le début du mois.} (other) {Vous la demandez au moins {jours} jours avant le début du mois.}'
 	String preavis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
@@ -39625,23 +39686,23 @@ class Traductions$magasin$acces$fr {
 	/// fr: 'Accès'
 	String get section => 'Accès';
 
-	/// fr: 'Accès en pause'
-	String get titre => 'Accès en pause';
+	/// fr: 'Accès suspendu'
+	String get titre => 'Accès suspendu';
 
-	/// fr: 'En pause'
-	String get pastille => 'En pause';
+	/// fr: 'Suspendu'
+	String get pastille => 'Suspendu';
 
-	/// fr: 'L'accès {dePrenom} est en pause. Un message vous a été envoyé.'
-	String tuteur({required Object dePrenom}) => 'L\'accès ${dePrenom} est en pause. Un message vous a été envoyé.';
+	/// fr: 'L'accès {dePrenom} est suspendu. Un message vous a été envoyé.'
+	String tuteur({required Object dePrenom}) => 'L\'accès ${dePrenom} est suspendu. Un message vous a été envoyé.';
 
-	/// fr: 'Votre accès est en pause. Un message vous a été envoyé.'
-	String get soi => 'Votre accès est en pause. Un message vous a été envoyé.';
+	/// fr: 'Votre accès est suspendu. Un message vous a été envoyé.'
+	String get soi => 'Votre accès est suspendu. Un message vous a été envoyé.';
 
-	/// fr: 'L'observation est fermée : l'accès de l'élève est en pause. Un message vous a été envoyé.'
-	String get observation => 'L\'observation est fermée : l\'accès de l\'élève est en pause. Un message vous a été envoyé.';
+	/// fr: 'L'observation est fermée : l'accès de l'élève est suspendu. Un message vous a été envoyé.'
+	String get observation => 'L\'observation est fermée : l\'accès de l\'élève est suspendu. Un message vous a été envoyé.';
 
-	/// fr: 'Les nouvelles demandes sont en pause. Un message vous a été envoyé.'
-	String get demande => 'Les nouvelles demandes sont en pause. Un message vous a été envoyé.';
+	/// fr: 'Les nouvelles demandes sont suspendues. Un message vous a été envoyé.'
+	String get demande => 'Les nouvelles demandes sont suspendues. Un message vous a été envoyé.';
 }
 
 // Path: magasin.notification
@@ -39652,8 +39713,8 @@ class Traductions$magasin$notification$fr {
 
 	// Translations
 
-	/// fr: 'Un accès est en pause. Un message vous a été envoyé.'
-	String get pause => 'Un accès est en pause. Un message vous a été envoyé.';
+	/// fr: 'Un accès est suspendu. Un message vous a été envoyé.'
+	String get pause => 'Un accès est suspendu. Un message vous a été envoyé.';
 
 	/// fr: 'L'accès est rétabli.'
 	String get retabli => 'L\'accès est rétabli.';
@@ -39673,8 +39734,8 @@ class Traductions$magasin$notification$fr {
 	/// fr: 'Inscription'
 	String get categorie => 'Inscription';
 
-	/// fr: 'Accès mis en pause ou rétabli, message de l'académie.'
-	String get categorieDetail => 'Accès mis en pause ou rétabli, message de l\'académie.';
+	/// fr: 'Accès suspendu ou rétabli, message de l'académie.'
+	String get categorieDetail => 'Accès suspendu ou rétabli, message de l\'académie.';
 }
 
 // Path: magasin.ordinateur
@@ -47523,6 +47584,15 @@ class Traductions$admin$groupes$individuel$fr {
 	/// fr: 'Le nouveau prix s'applique dès {mois}. Un mois déjà facturé garde son prix, et la part de l'enseignant suit le prix du mois.'
 	String changerIntro({required Object mois}) => 'Le nouveau prix s\'applique dès ${mois}. Un mois déjà facturé garde son prix, et la part de l\'enseignant suit le prix du mois.';
 
+	/// fr: 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu'elle est en train de payer.'
+	String get pageOuverte => 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu\'elle est en train de payer.';
+
+	/// fr: 'Le nouveau prix s'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l'enseignant suit le prix du mois.'
+	String get changerIntroPremierMois => 'Le nouveau prix s\'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l\'enseignant suit le prix du mois.';
+
+	/// fr: 'Prix après le premier mois'
+	String get prixApresPremierMois => 'Prix après le premier mois';
+
 	/// fr: 'Enregistrer le prix'
 	String get enregistrer => 'Enregistrer le prix';
 
@@ -51427,6 +51497,18 @@ class Traductions$admin$finance$tarifs$fr {
 
 	/// fr: 'Les prochaines factures {dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.'
 	String retirerPhrase({required Object dePrenom}) => 'Les prochaines factures ${dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.';
+
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix ce mois.'
+	String get gardePage => 'Une page de paiement ouverte garde l\'ancien prix ce mois.';
+
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix pour le premier mois.'
+	String get gardePagePremierMois => 'Une page de paiement ouverte garde l\'ancien prix pour le premier mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix ce mois.'
+	String get gardePaye => 'Le paiement déjà reçu garde l\'ancien prix ce mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix pour le premier mois.'
+	String get gardePayePremierMois => 'Le paiement déjà reçu garde l\'ancien prix pour le premier mois.';
 
 	/// fr: 'Retirer'
 	String get retirer => 'Retirer';
@@ -65037,6 +65119,12 @@ class Traductions$calendrier$pauses$refus$fr {
 
 	/// fr: 'Cette pause est déjà terminée ou n'est pas une pause d'exception.'
 	String get nonTerminable => 'Cette pause est déjà terminée ou n\'est pas une pause d\'exception.';
+
+	/// fr: 'La pause doit finir le dernier jour d'un mois : la règle pour un retour en cours de mois n'est pas encore décidée.'
+	String get finDeMois => 'La pause doit finir le dernier jour d\'un mois : la règle pour un retour en cours de mois n\'est pas encore décidée.';
+
+	/// fr: 'Plusieurs mois sont déjà payés d'avance : l'application ne sait pas encore décaler ce mois sans perte pour la famille. La pause n'est pas accordée.'
+	String get avancePlusieursMois => 'Plusieurs mois sont déjà payés d\'avance : l\'application ne sait pas encore décaler ce mois sans perte pour la famille. La pause n\'est pas accordée.';
 
 	/// fr: 'Cet élève est introuvable.'
 	String get eleveIntrouvable => 'Cet élève est introuvable.';

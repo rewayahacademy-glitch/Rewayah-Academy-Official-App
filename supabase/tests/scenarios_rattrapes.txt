@@ -274,6 +274,19 @@ scenarios_cl_s3.sql
 isole scenarios_priere_serveur.sql
 isole scenarios_contrats_remplacements.sql
 scenarios_espagnol_candidats.sql
+# Les remboursements (24/12) : la bonne somme, la demande de la famille, la décision de la direction.
+isole scenarios_s2a_somme_a_rendre.sql
+isole scenarios_s2b_demande.sql
+isole scenarios_s2b_geste_paie.sql
+isole scenarios_s2c_une_seule_fois.sql
+isole scenarios_s2d_somme_verifiee.sql
+isole scenarios_s2i_refus_banque.sql
+isole scenarios_s2j_refus_apres_solde.sql
+isole scenarios_s2k_contestation.sql
+isole scenarios_s2e_dernier_jour.sql
+# Un mois en pause ne se paie pas (25/12) : facture, avance, dette, rappels, coupure, paie de l'enseignant ; compte toute la base.
+isole scenarios_pause_paiement.sql
+isole scenarios_s2f_apres_depart.sql
 # Choix « en classe » ou « cours individuel » (24/12, #1084) : la demande, le cours créé, les compteurs.
 scenarios_choix_individuel.sql
 # Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.
@@ -285,6 +298,7 @@ scenarios_s1a_paie_prix_retire.sql
 scenarios_s1b_bonne_somme.sql
 scenarios_s1b_paie_individuel.sql
 scenarios_s1b_prix_individuel.sql
+scenarios_s1b_prix_minimum.sql
 scenarios_s1c_avance_couverte.sql
 scenarios_s1c_avis_paiement.sql
 scenarios_s1c_coupure.sql
@@ -296,3 +310,6 @@ scenarios_paiement_a_verifier_suites.sql
 scenarios_paiement_a_verifier_verite.sql
 # La place lue et l'affichage suivent la personne ; chez un parent, ceux de l'enfant ; regarder n'écrit rien (24/12).
 scenarios_reprendre.sql
+# Une page de paiement ouverte garde son prix (25/12).
+scenarios_prix_commande_ouverte.sql
+scenarios_prix_montre.sql

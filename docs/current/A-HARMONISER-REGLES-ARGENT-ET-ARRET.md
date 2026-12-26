@@ -22,6 +22,23 @@ jamais. »
 > Voir `DECISION-TARIFS-2026-10-18.md`, « Décisions du 23/11/2026 ». Les règles 3 et 4 (suppression encadrée, arrêt
 > temporaire effectif le mois suivant) restent à harmoniser.
 
+## Décision du 25/12/2026 : une séance se remplace, elle ne se rend pas en argent
+
+Le directeur, mot pour mot : « J'ai tranché sur cette question une dizaine de fois. On ne rembourse pas l'argent
+comptant mais on remplace la séance ultérieurement. »
+
+Ce que cela veut dire :
+
+- Hors des 14 jours légaux, aucune séance, manquée ou non tenue, ne se rend en argent. Elle se remplace plus tard.
+- Aucune somme n'est conseillée pour des séances. Quand l'académie arrête un cours, l'application montre les faits à la
+  direction (payé, séances suivies, manquées et restantes, mois à venir déjà payés) ; la direction saisit la somme,
+  entre zéro et ce qui a été payé et pas encore rendu. Rien ne part sans son geste.
+- Un mois payé et pas encore commencé reste rendu (directeur, 02/11/2026).
+- La rétractation de 14 jours ne change pas.
+
+L'article 8 du contrat famille est à préciser dans ce sens à sa prochaine version : le pilote écrit le texte, le
+directeur le signe.
+
 ## Règles décidées le 07/11 (la règle 1 est retirée le 23/11, voir ci-dessus)
 
 1. **Suppression d'un profil d'élève et argent.** Quand un mois est réservé (payé pour une
