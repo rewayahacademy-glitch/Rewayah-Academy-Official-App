@@ -253,7 +253,7 @@ void main() {
       await stabiliser(tester);
       expect(find.text('Quitter la séance\u00A0?'), findsOneWidget);
       await tester.tap(
-        find.text('Quitter et ouvrir le cahier de transmission'),
+        find.text('Quitter et écrire le point de fin de séance'),
       );
       await stabiliser(tester);
       expect(journal.quitter, 1);

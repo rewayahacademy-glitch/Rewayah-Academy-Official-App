@@ -574,7 +574,7 @@
       "reduireSemantique": "Réduire la salle\u00a0: la séance continue et vous entendez toujours la classe",
       "question": "Quitter la séance ?",
       "conduiteReduire": "Si vous quittez, vos élèves restent dans la salle sans vous. Réduisez plutôt la salle\u00a0: la classe continue de vous entendre, et vous revenez d'un appui sur «\u00a0Retourner dans la salle\u00a0».",
-      "conduite": "Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au cahier de transmission.",
+      "conduite": "Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au point de fin de séance.",
       "eleveReduire": "Vous sortez de l'appel. Vous pouvez revenir tant que la séance est ouverte. Pour entendre la classe sur un autre écran, réduisez plutôt la salle."
     },
     "retourner": "Retourner dans la salle",
@@ -871,8 +871,8 @@
       "quitterQuestion": "Quitter la séance\u00a0?",
       "quitterConsequence": "Vous pourrez revenir si la séance est encore ouverte.",
       "illustration": "Illustration du document",
-      "quitterCahierConsequence": "Vous passerez ensuite au cahier de transmission.",
-      "quitterCahier": "Quitter et ouvrir le cahier de transmission",
+      "quitterCahierConsequence": "Vous passerez ensuite au point de fin de séance.",
+      "quitterCahier": "Quitter et écrire le point de fin de séance",
       "rester": "Rester",
       "supports": "Bibliothèque",
       "reseau": "Réseau",
@@ -1218,7 +1218,7 @@
     "ouverteAilleurs": "Ce compte est déjà dans la salle sur un autre appareil",
     "ouverteAilleursDetail": "Quittez la salle sur l'autre appareil, ou touchez «\u00a0Réessayer\u00a0» pour la rejoindre ici\u00a0: l'autre appareil sortira de la salle.",
     "apresFin": {
-      "titreEnseignant": "Le cahier de transmission vous attend",
+      "titreEnseignant": "Le point de fin de séance vous attend",
       "detailEnseignant": "Il est prêt avec les informations de la séance.",
       "titreEleve": "Vous pouvez quitter la salle",
       "titreEleveTutoie": "Tu peux quitter la salle",
@@ -10493,7 +10493,7 @@
     "aucunCours": "Aucun cours aujourd'hui",
     "aucunCoursDetail": "Votre prochain cours apparaîtra ici.",
     "aucunCreneau": "Aucun créneau disponible pour le moment",
-    "aucunRapport": "Aucun cahier de transmission pour l'instant",
+    "aucunRapport": "Aucun point de fin de séance pour l'instant",
     "aucunAppareil": "Aucun appareil appairé"
   },
   "pin": {
@@ -11042,8 +11042,8 @@
         "echec": "La déconnexion n'a pas abouti. Réessayez dans un instant.",
         "rapportsQuestion": "Se déconnecter quand même\u00a0?",
         "rapportsConsequence(param=n)": {
-          "one": "{n} point ou cahier de séance n'est pas envoyé. Se déconnecter le perdra.",
-          "other": "{n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra."
+          "one": "{n} point de fin de séance n'est pas envoyé. Se déconnecter le perdra.",
+          "other": "{n} points de fin de séance ne sont pas envoyés. Se déconnecter les perdra."
         },
         "rapportsConfirmer": "Se déconnecter quand même",
         "rapportsAnnuler": "Annuler"
@@ -11488,6 +11488,8 @@
       "seanceTerminee": "Une séance est terminée.",
       "seanceTermineeDe": "La séance {deClasse} du {quand} est terminée.",
       "seanceTermineeTravail": "Travail à préparer\u00a0: {travail}",
+      "seanceTermineeLecon": "La leçon est prête : ouvrez-la avant le prochain cours.",
+      "seanceTermineeRattraper": "La leçon à rattraper est prête : ouvrez-la avant le prochain cours.",
       "seanceTermineeAucunTravail": "Aucun travail à préparer.",
       "seanceTermineePresents(plural, param=n)": {
         "one": "{n} élève présent sur {total}.",
@@ -12035,8 +12037,8 @@
         }
       },
       "remplacement": "Remplacement",
-      "rappelCahier": "Un cahier de transmission reste à valider",
-      "cahierAValider": "Cahier de transmission à valider",
+      "rappelCahier": "Un point de fin de séance reste à écrire",
+      "cahierAValider": "Point de fin de séance à écrire",
       "titreClasse": "Classe {nom}",
       "publicEnfants": "Enfants",
       "publicAdultes": "Adultes",
@@ -12081,7 +12083,7 @@
       "aFinirAvantDate": "{numero} {mois} {annee}, pour {prevue} semaines prévues",
       "aFinirEnSemaines": "En {limite} semaines au plus depuis le début de l'étape",
       "renforcerNotees": "Noté le {numero} {mois} {annee}",
-      "renforcerAucun": "Rien de noté à renforcer dans les cahiers de transmission de cette classe",
+      "renforcerAucun": "Rien de noté à renforcer dans les points de fin de séance de cette classe",
       "renforcerIllisible": "Les points à renforcer n'ont pas pu être lus. Réessayez.",
       "etapeNonPubliee": "Pas encore d'étape publiée pour cet élève",
       "etapeAttenteEntretien": "En attente de l'entretien de lecture avec la direction"
@@ -12220,8 +12222,8 @@
       "maJournee": "Ma journée",
       "aTerminer": "À terminer",
       "aTerminerVide": "Tous vos points de fin de séance sont faits.",
-      "aTerminerAide": "Le cahier de transmission aide vos élèves et vous permet d'ajuster le prochain cours.",
-      "rappelCahier": "Des cahiers de transmission attendent d'être terminés",
+      "aTerminerAide": "Le point de fin de séance aide vos élèves et vous permet d'ajuster le prochain cours.",
+      "rappelCahier": "Des points de fin de séance attendent d'être écrits",
       "cahierLigne": "Cahier de transmission {classe}",
       "cahierDetail": "Séance du {jour} {numero} {mois} à {heure}",
       "alertesUtiles": "Alertes utiles",
@@ -12281,8 +12283,8 @@
         "pasCetteFois": "Pas cette fois"
       },
       "cahiersEnvoyes(param=n)": {
-        "one": "{n} cahier de transmission envoyé",
-        "other": "{n} cahiers de transmission envoyés"
+        "one": "{n} point de fin de séance envoyé",
+        "other": "{n} points de fin de séance envoyés"
       },
       "sesEleves": {
         "absent": "Absent la dernière fois",
@@ -12550,7 +12552,7 @@
       "personnel": "Mes réglages",
       "deconnexionQuestion": "Se déconnecter de cet appareil\u00a0?",
       "deconnexionConfirmer": "Me déconnecter maintenant",
-      "deconnexionConsequence": "Votre journée, vos créneaux et vos cahiers de transmission restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.",
+      "deconnexionConsequence": "Votre journée, vos créneaux et vos points de fin de séance restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.",
       "erreur": "Votre profil n'a pas pu être lu. Réessayez dans un instant.",
       "vide": "Aucun profil enseignant",
       "videDetail": "Ce compte n'a pas de profil enseignant. Seule l'académie peut en créer un.",
@@ -12684,7 +12686,7 @@
       "revue": "Ouvrir la revue de la classe",
       "elevesTitre": "Élèves",
       "preparationTitre": "À préparer",
-      "cahierTitre": "Dernier cahier de transmission",
+      "cahierTitre": "Dernier point de fin de séance",
       "cahierEnvoye": "Envoyé",
       "cahierAttendu": "À compléter",
       "supportPrevu": "Support prévu",
@@ -12751,7 +12753,7 @@
       "totalDetail": "Ce que rapportent vos séances, hors autres revenus.",
       "aRecevoir": "À recevoir ce mois-ci",
       "aRecevoirDetail": "Les séances payées, hors attentes et hors autres revenus.",
-      "attenteCahierTotal": "En attente du cahier de transmission\u00a0: {montant}. Remplissez le cahier de transmission de la semaine pour le débloquer.",
+      "attenteCahierTotal": "En attente du point de fin de séance : {montant}. Écrivez le point de fin de séance de la semaine pour le débloquer.",
       "heuresAssurees": "Heures assurées",
       "heuresAssureesDetail": "Les séances du mois qui ont rapporté, à leur durée retenue.",
       "classesActives": "Classes",
@@ -12815,8 +12817,8 @@
       "partielle": "4. Une présence en partie compte",
       "partielleDetail": "Un élève présent pendant une partie de la séance est payé comme un élève présent.",
       "montantSeance": "Total de la séance",
-      "attenteCahier": "En attente du cahier de transmission de la semaine",
-      "attenteCahierDetail": "Rien ne vous est versé pour cette séance tant que le cahier de transmission de la semaine manque. Une fois ce cahier de transmission déposé, ce montant vous est versé.",
+      "attenteCahier": "En attente du point de fin de séance de la semaine",
+      "attenteCahierDetail": "Rien ne vous est versé pour cette séance tant que le point de fin de séance de la semaine manque. Une fois ce point envoyé, ce montant vous est versé.",
       "attenteDirection": "En attente de la direction",
       "attenteDirectionDetail": "La direction doit encore décider de la paie de cette séance\u00a0: aucun montant n'est encore fixé.",
       "attenteFonds": "Due, versement en attente",
@@ -13358,6 +13360,8 @@
         "integrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessaie\u00a0; si rien ne change, dis-le à ton enseignant.",
         "serveurEleveVous": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.",
         "integriteEleveVous": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "serveurEnseignant": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.",
+        "integriteEnseignant": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.",
         "inconnue": "Réessaie.",
         "inconnueVous": "Réessayez.",
         "horsLigne": "Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
@@ -19541,7 +19545,7 @@
         "refuse": "Refusé par les partenaires de Stripe\u00a0: un remboursement n'a pas abouti.",
         "soldeInsuffisant": "Solde Stripe insuffisant pendant 45 jours\u00a0: un remboursement n'a pas abouti."
       },
-      "cahierEnRetard": "Le cahier de transmission d'une séance attend vos informations."
+      "cahierEnRetard": "Le point de fin d'une séance attend vos réponses."
     },
     "gestes": {
       "examiner": "Examiner",
@@ -19552,7 +19556,7 @@
       "voirPaiement": "Voir le paiement",
       "validerCoordonnees": "Valider les coordonnées",
       "voirRemboursement": "Voir le remboursement",
-      "remplirCahier": "Remplir le cahier de transmission",
+      "remplirCahier": "Écrire le point",
       "rejoindreSalle": "Rejoindre la salle"
     },
     "reglages": {
@@ -23780,6 +23784,79 @@
       "nonRetourNom": "{enseignant} n'est pas revenu à la date annoncée\u00a0: la Classe {classe} est à confier à un autre enseignant."
     }
   },
+  "lecon": {
+    "titre": "Ma leçon",
+    "titreDe": "La leçon {dePrenom}",
+    "coursDu": "Cours du {date}",
+    "ouvrir": "Ouvrir la leçon",
+    "ouvrirRevision": "Ouvrir la révision",
+    "reviser": "À réviser aussi : {quoi}",
+    "suiviTu": "Tu as suivi le cours.",
+    "suiviVous": "Vous avez suivi le cours.",
+    "suiviDe": "{prenom} a suivi le cours.",
+    "renforcer": "À renforcer.",
+    "renforcerQuoi": "À renforcer : {quoi}.",
+    "relire": "À relire avant le prochain cours.",
+    "rattraper": "La leçon à rattraper avant le prochain cours.",
+    "jaiRevise": "J'ai révisé",
+    "jaiRattrape": "J'ai rattrapé ce cours",
+    "direRattrape": "{prenom} a rattrapé ce cours",
+    "reviseAujourdhui": "Révisé aujourd'hui.",
+    "reviseLe": "Révisé le {numero} {mois}.",
+    "reviseAujourdhuiDe": "{prenom} a révisé aujourd'hui.",
+    "reviseLeDe": "{prenom} a révisé le {numero} {mois}.",
+    "rattrapeLe": "Cours rattrapé le {numero} {mois}.",
+    "pasNote": "Ce n'est pas enregistré. Réessayez dans un instant.",
+    "pasNoteTu": "Ce n'est pas enregistré. Réessaie dans un instant.",
+    "illisible": "La leçon n'a pas pu être lue. Touchez pour relire.",
+    "illisibleTu": "La leçon n'a pas pu être lue. Touche pour relire."
+  },
+  "cahierEleve": {
+    "titre": "Point de fin de séance",
+    "etats": {
+      "confirme": "Confirmé",
+      "aConfirmer": "À confirmer"
+    },
+    "derniereFois": "Dernier arrêt : {ou}.",
+    "tire": "Il fallait l'écouter aujourd'hui sur un passage déjà vu.",
+    "choisirPassage": "Choisir le passage",
+    "quelDocument": "Quel document ?",
+    "changerDocument": "Changer de document",
+    "ajouterPassage": "Ajouter un autre passage",
+    "suiteLecon": "Suite de la leçon",
+    "revision": "Révision",
+    "revisionDe": "Révision : {quoi}",
+    "retirer": "Retirer",
+    "remarques": {
+      "lecture": "Lecture",
+      "prononciation": "Prononciation",
+      "memorisation": "Mémorisation"
+    },
+    "quoiRenforcer": "Quoi renforcer ? L'élève et sa famille le liront.",
+    "aRenforcerQuoi": "À renforcer : {quoi}",
+    "pourTous": "Même passage pour toute la classe",
+    "duLivre": "{livre}, {quoi}",
+    "manqueFin": "Touchez l'endroit où {prenom} s'est arrêté, ou retirez ce passage.",
+    "finManque": "Fin du passage à indiquer.",
+    "annulerPassage": "Annuler le changement",
+    "pourTousFait": "Même passage pour toute la classe.",
+    "garde": "{prenom} garde son passage.",
+    "gardent": "Gardent leur passage\u00a0: {prenoms}.",
+    "confirmerPuis": "Confirmer, puis {prenom}",
+    "confirmerRelire": "Confirmer et relire",
+    "relire": "Tout relire",
+    "manqueReponse": "Choisissez une réponse pour {prenom}.",
+    "enPartie": "Arrivé tard ou parti tôt : ajoutez sa carte si vous l'avez écouté.",
+    "ajouterCarte": "Ajouter la carte {dePrenom}",
+    "absentRecoit": "Absent. La leçon de la classe l'attend, à rattraper.",
+    "enPartieRecoit": "Présent en partie. La leçon de la classe l'attend, à rattraper.",
+    "presenceInconnue": "Présence pas encore connue.",
+    "pasEnregistre": "Changement pas encore enregistré.",
+    "sansPassage": "Aucun passage noté",
+    "envoyer": "Envoyer le point",
+    "paieAttend": "Tant que ce point manque, la paie du mois attend.",
+    "document": "Document"
+  },
   "pointSeance": {
     "voirLecteur": "Voir le point de fin de séance de la classe {classe}",
     "voir": "Voir le point de fin de séance",
@@ -23830,7 +23907,15 @@
     "refusDelai": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
     "refusPresents": "La liste des présents a changé. La page a été relue\u00a0: vérifiez vos réponses, puis envoyez de nouveau.",
     "refusAcces": "Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.",
-    "refusDejaEnvoye": "Ce point est déjà envoyé. Vos réponses d'ici sont gardées\u00a0: relisez-les, puis enregistrez la correction si besoin.",
+    "refusDejaEnvoye": "Ce point de fin de séance était déjà envoyé. Vos réponses d'ici ne sont pas envoyées. Elles sont gardées\u00a0: revoyez-les sur la page du point.",
+    "deCote": {
+      "titre": "Vos réponses d'ici ne sont pas envoyées",
+      "dejaEnvoye": "Ce point était déjà envoyé, d'un autre appareil par exemple. Cette page montre ce qui est enregistré.",
+      "revoir": "Revoir mes réponses",
+      "miennes": "Vos réponses, pas envoyées",
+      "remplace": "Si vous enregistrez la correction, elles remplacent ce qui est enregistré.",
+      "revenir": "Voir ce qui est enregistré"
+    },
     "pasGardeTitre": "Rien n'est gardé sur cet appareil",
     "pasGarde": "Son stockage est plein ou bloqué. Envoyez le point avant de fermer cette page.",
     "pasGardeEnvoi": "Votre point n'est pas encore envoyé, et cet appareil n'a pas pu le garder. Laissez l'application ouverte jusqu'à son envoi.",
@@ -23882,6 +23967,7 @@
     "travailCible": "Avant le prochain cours\u00a0: revoir ce qui a été vu au cours du {numero} {mois}.",
     "travailRelire": "Avant le prochain cours\u00a0: relire ce qui a été vu.",
     "deuxDeSuite": "«\u00a0À renforcer\u00a0» à deux points de fin de séance de suite.",
+    "aRattraper": "À rattraper : {quoi}",
     "date": "{jour} {numero} {mois}",
     "inconnu": "Présence pas encore connue",
     "sansPoint": "Point de fin de séance pas encore fait",
@@ -25181,5 +25267,35 @@
       "matiereSecondaireEnfant": "La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations\u00a0; avec la révision de la lecture et l'adab",
       "matiereSecondaire": "Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab"
     }
+  },
+  "passage": {
+    "sourate": "Sourate {nom}",
+    "verset": "verset {n}",
+    "versets": "versets {debut} à {fin}",
+    "ligne": "ligne {n}",
+    "lignes": "lignes {debut} à {fin}",
+    "page": "page {n}",
+    "pages": "pages {debut} à {fin}",
+    "jusqua": "{debut}, jusqu'à {fin}",
+    "texte": "Texte à lire\u00a0: {titre}",
+    "debut": "Début",
+    "fin": "Fin",
+    "bout": "{bout}\u00a0: {ou}",
+    "aideVersets": "Glissez un des deux ronds, ou touchez un verset.",
+    "aideLignes": "Glissez un des deux ronds, ou touchez une ligne.",
+    "aideGestes": "Glissez un des deux ronds, ou touchez un geste.",
+    "aideInvocations": "Glissez un des deux ronds, ou touchez une invocation.",
+    "aCommence": "A commencé à",
+    "sEstArrete": "S'est arrêté à",
+    "finVerset": "Touchez le verset où l'élève s'est arrêté.",
+    "finLigne": "Touchez la ligne où l'élève s'est arrêté.",
+    "finGeste": "Touchez le geste où l'élève s'est arrêté.",
+    "finInvocation": "Touchez l'invocation où l'élève s'est arrêté.",
+    "autreEndroit": "Choisir un autre endroit",
+    "ouCommence": "Où l'élève a-t-il commencé ?",
+    "livreChange": "Ce livre a changé depuis cette leçon.",
+    "livreChangeDetail": "Elle n'y est peut-être plus à la même place.",
+    "livreNouveau": "Ce livre a changé.",
+    "livreNouveauDetail": "Rechargez l'application pour voir cette leçon."
   }
 }

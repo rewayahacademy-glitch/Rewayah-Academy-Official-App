@@ -145,6 +145,8 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
 	@override late final _Traductions$guidePrime$en guidePrime = _Traductions$guidePrime$en._(_root);
 	@override late final _Traductions$absencePeriode$en absencePeriode = _Traductions$absencePeriode$en._(_root);
+	@override late final _Traductions$lecon$en lecon = _Traductions$lecon$en._(_root);
+	@override late final _Traductions$cahierEleve$en cahierEleve = _Traductions$cahierEleve$en._(_root);
 	@override late final _Traductions$pointSeance$en pointSeance = _Traductions$pointSeance$en._(_root);
 	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
@@ -162,6 +164,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$livresClasse$en livresClasse = _Traductions$livresClasse$en._(_root);
 	@override late final _Traductions$reprendre$en reprendre = _Traductions$reprendre$en._(_root);
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
+	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
 }
 
 // Path: commun
@@ -1209,7 +1212,7 @@ class _Traductions$vide$en extends Traductions$vide$fr {
 	@override String get aucunCours => 'No class today';
 	@override String get aucunCoursDetail => 'Your next class will appear here.';
 	@override String get aucunCreneau => 'No slot available for now';
-	@override String get aucunRapport => 'No handover notebook yet';
+	@override String get aucunRapport => 'No end-of-session check yet';
 	@override String get aucunAppareil => 'No paired device';
 }
 
@@ -3352,6 +3355,86 @@ class _Traductions$absencePeriode$en extends Traductions$absencePeriode$fr {
 	@override late final _Traductions$absencePeriode$notifications$en notifications = _Traductions$absencePeriode$notifications$en._(_root);
 }
 
+// Path: lecon
+class _Traductions$lecon$en extends Traductions$lecon$fr {
+	_Traductions$lecon$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'My lesson';
+	@override String titreDe({required Object dePrenom}) => '${dePrenom}\'s lesson';
+	@override String coursDu({required Object date}) => 'Class of ${date}';
+	@override String get ouvrir => 'Open the lesson';
+	@override String get ouvrirRevision => 'Open the revision';
+	@override String reviser({required Object quoi}) => 'Also to revise: ${quoi}';
+	@override String get suiviTu => 'You followed the class.';
+	@override String get suiviVous => 'You followed the class.';
+	@override String suiviDe({required Object prenom}) => '${prenom} followed the class.';
+	@override String get renforcer => 'Needs reinforcing.';
+	@override String renforcerQuoi({required Object quoi}) => 'Needs reinforcing: ${quoi}.';
+	@override String get relire => 'To read again before the next class.';
+	@override String get rattraper => 'The lesson to catch up on before the next class.';
+	@override String get jaiRevise => 'I have revised';
+	@override String get jaiRattrape => 'I have caught up on this class';
+	@override String direRattrape({required Object prenom}) => '${prenom} has caught up on this class';
+	@override String get reviseAujourdhui => 'Revised today.';
+	@override String reviseLe({required Object mois, required Object numero}) => 'Revised on ${mois} ${numero}.';
+	@override String reviseAujourdhuiDe({required Object prenom}) => '${prenom} revised today.';
+	@override String reviseLeDe({required Object prenom, required Object mois, required Object numero}) => '${prenom} revised on ${mois} ${numero}.';
+	@override String rattrapeLe({required Object mois, required Object numero}) => 'Class caught up on ${mois} ${numero}.';
+	@override String get pasNote => 'This was not saved. Try again in a moment.';
+	@override String get pasNoteTu => 'This was not saved. Try again in a moment.';
+	@override String get illisible => 'The lesson could not be read. Tap to try again.';
+	@override String get illisibleTu => 'The lesson could not be read. Tap to try again.';
+}
+
+// Path: cahierEleve
+class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
+	_Traductions$cahierEleve$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'End-of-session check';
+	@override late final _Traductions$cahierEleve$etats$en etats = _Traductions$cahierEleve$etats$en._(_root);
+	@override String derniereFois({required Object ou}) => 'Last time: stopped at ${ou}.';
+	@override String get tire => 'The one to listen to today, on a passage already studied.';
+	@override String get choisirPassage => 'Choose the passage';
+	@override String get quelDocument => 'Which document?';
+	@override String get changerDocument => 'Change document';
+	@override String get ajouterPassage => 'Add another passage';
+	@override String get suiteLecon => 'More of the lesson';
+	@override String get revision => 'Revision';
+	@override String revisionDe({required Object quoi}) => 'Revision: ${quoi}';
+	@override String get retirer => 'Remove';
+	@override late final _Traductions$cahierEleve$remarques$en remarques = _Traductions$cahierEleve$remarques$en._(_root);
+	@override String get quoiRenforcer => 'What needs work? The student and the family will read it.';
+	@override String aRenforcerQuoi({required Object quoi}) => 'Needs reinforcing: ${quoi}';
+	@override String get pourTous => 'Same passage for the whole class';
+	@override String duLivre({required Object livre, required Object quoi}) => '${livre}, ${quoi}';
+	@override String manqueFin({required Object prenom}) => 'Touch the place where ${prenom} stopped, or remove this passage.';
+	@override String get finManque => 'Passage end not set.';
+	@override String get annulerPassage => 'Undo the change';
+	@override String get pourTousFait => 'Same passage for the whole class.';
+	@override String garde({required Object prenom}) => '${prenom} keeps their own passage.';
+	@override String gardent({required Object prenoms}) => 'These keep their own passage: ${prenoms}.';
+	@override String confirmerPuis({required Object prenom}) => 'Confirm, then ${prenom}';
+	@override String get confirmerRelire => 'Confirm and review';
+	@override String get relire => 'Review everything';
+	@override String manqueReponse({required Object prenom}) => 'Choose an answer for ${prenom}.';
+	@override String get enPartie => 'Came late or left early: add a card if you listened to them.';
+	@override String ajouterCarte({required Object dePrenom}) => 'Add a card for ${dePrenom}';
+	@override String get absentRecoit => 'Absent. The class lesson is waiting, to catch up on.';
+	@override String get enPartieRecoit => 'Present for part of the class. The class lesson is waiting, to catch up on.';
+	@override String get presenceInconnue => 'Attendance not known yet.';
+	@override String get pasEnregistre => 'Change not saved yet.';
+	@override String get sansPassage => 'No passage noted';
+	@override String get envoyer => 'Send the check';
+	@override String get paieAttend => 'As long as this check is missing, the month\'s pay waits.';
+	@override String get document => 'Document';
+}
+
 // Path: pointSeance
 class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	_Traductions$pointSeance$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -3408,7 +3491,8 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'The correction period is over. To change an answer, write to the management.';
 	@override String get refusPresents => 'The list of students present has changed. The page was reloaded: check your answers, then send again.';
 	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
-	@override String get refusDejaEnvoye => 'This check has already been sent. Your answers here are kept: read them again, then save the correction if needed.';
+	@override String get refusDejaEnvoye => 'This check had already been sent. Your answers here have not been sent. They are kept: look at them on the check\'s page.';
+	@override late final _Traductions$pointSeance$deCote$en deCote = _Traductions$pointSeance$deCote$en._(_root);
 	@override String get pasGardeTitre => 'Nothing is being saved on this device';
 	@override String get pasGarde => 'Its storage is full or blocked. Send the check before you close this page.';
 	@override String get pasGardeEnvoi => 'Your check has not been sent yet, and this device could not save it. Keep the app open until it is sent.';
@@ -3452,6 +3536,7 @@ class _Traductions$historiqueSeances$en extends Traductions$historiqueSeances$fr
 	@override String travailCible({required Object mois, required Object numero}) => 'Before the next class: review what was studied in the class on ${mois} ${numero}.';
 	@override String get travailRelire => 'Before the next class: reread what was studied.';
 	@override String get deuxDeSuite => '“Needs reinforcing” at two end-of-session checks in a row.';
+	@override String aRattraper({required Object quoi}) => 'To catch up on: ${quoi}';
 	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour}, ${mois} ${numero}';
 	@override String get inconnu => 'Attendance not known yet';
 	@override String get sansPoint => 'End-of-session check not done yet';
@@ -3860,6 +3945,43 @@ class _Traductions$programmeBases$en extends Traductions$programmeBases$fr {
 	@override late final _Traductions$programmeBases$bases2$en bases2 = _Traductions$programmeBases$bases2$en._(_root);
 	@override late final _Traductions$programmeBases$bases3$en bases3 = _Traductions$programmeBases$bases3$en._(_root);
 	@override late final _Traductions$programmeBases$bases4$en bases4 = _Traductions$programmeBases$bases4$en._(_root);
+}
+
+// Path: passage
+class _Traductions$passage$en extends Traductions$passage$fr {
+	_Traductions$passage$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String sourate({required Object nom}) => 'Surah ${nom}';
+	@override String verset({required Object n}) => 'verse ${n}';
+	@override String versets({required Object debut, required Object fin}) => 'verses ${debut} to ${fin}';
+	@override String ligne({required Object n}) => 'line ${n}';
+	@override String lignes({required Object debut, required Object fin}) => 'lines ${debut} to ${fin}';
+	@override String page({required Object n}) => 'page ${n}';
+	@override String pages({required Object debut, required Object fin}) => 'pages ${debut} to ${fin}';
+	@override String jusqua({required Object debut, required Object fin}) => '${debut}, to ${fin}';
+	@override String texte({required Object titre}) => 'Text to read: ${titre}';
+	@override String get debut => 'Start';
+	@override String get fin => 'End';
+	@override String bout({required Object bout, required Object ou}) => '${bout}: ${ou}';
+	@override String get aideVersets => 'Drag either of the two dots, or tap a verse.';
+	@override String get aideLignes => 'Drag either of the two dots, or tap a line.';
+	@override String get aideGestes => 'Drag either of the two dots, or tap a step.';
+	@override String get aideInvocations => 'Drag either of the two dots, or tap an invocation.';
+	@override String get aCommence => 'Started at';
+	@override String get sEstArrete => 'Stopped at';
+	@override String get finVerset => 'Tap the verse where the student stopped.';
+	@override String get finLigne => 'Tap the line where the student stopped.';
+	@override String get finGeste => 'Tap the step where the student stopped.';
+	@override String get finInvocation => 'Tap the invocation where the student stopped.';
+	@override String get autreEndroit => 'Choose another place';
+	@override String get ouCommence => 'Where did the student start?';
+	@override String get livreChange => 'This book has changed since this lesson.';
+	@override String get livreChangeDetail => 'The lesson may no longer be in the same place.';
+	@override String get livreNouveau => 'This book has changed.';
+	@override String get livreNouveauDetail => 'Reload the app to see this lesson.';
 }
 
 // Path: commun.langue
@@ -4581,7 +4703,7 @@ class _Traductions$salle$sortie$en extends Traductions$salle$sortie$fr {
 	@override String get reduireSemantique => 'Minimize the room: the session continues and you still hear the class';
 	@override String get question => 'Leave the session?';
 	@override String get conduiteReduire => 'If you leave, your students stay in the room without you. Minimize the room instead: the class can still hear you, and you come back with one tap on "Return to the room".';
-	@override String get conduite => 'If you leave, your students stay in the room without you. You will then move on to the handover notebook.';
+	@override String get conduite => 'If you leave, your students stay in the room without you. You will then move on to the end-of-session check.';
 	@override String get eleveReduire => 'You are leaving the call. You can come back as long as the session is open. To hear the class on another screen, minimize the room instead.';
 }
 
@@ -4871,8 +4993,8 @@ class _Traductions$salle$seance$en extends Traductions$salle$seance$fr {
 	@override String get quitterQuestion => 'Leave the session?';
 	@override String get quitterConsequence => 'You can come back if the session is still open.';
 	@override String get illustration => 'Document illustration';
-	@override String get quitterCahierConsequence => 'You will then move on to the handover notebook.';
-	@override String get quitterCahier => 'Leave and open the handover notebook';
+	@override String get quitterCahierConsequence => 'You will then move on to the end-of-session check.';
+	@override String get quitterCahier => 'Leave and write the end-of-session check';
 	@override String get rester => 'Stay';
 	@override String get supports => 'Library';
 	@override String get reseau => 'Network';
@@ -4948,7 +5070,7 @@ class _Traductions$salle$apresFin$en extends Traductions$salle$apresFin$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titreEnseignant => 'The handover notebook is waiting for you';
+	@override String get titreEnseignant => 'The end-of-session check is waiting for you';
 	@override String get detailEnseignant => 'It is ready with the session\'s information.';
 	@override String get titreEleve => 'You can leave the room';
 	@override String get titreEleveTutoie => 'You can leave the room';
@@ -10498,6 +10620,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get seanceTerminee => 'A session has ended.';
 	@override String seanceTermineeDe({required Object deClasse, required Object quand}) => 'The session ${deClasse} on ${quand} has ended.';
 	@override String seanceTermineeTravail({required Object travail}) => 'Work to prepare: ${travail}';
+	@override String get seanceTermineeLecon => 'The lesson is ready: open it before the next class.';
+	@override String get seanceTermineeRattraper => 'The lesson to catch up on is ready: open it before the next class.';
 	@override String get seanceTermineeAucunTravail => 'No work to prepare.';
 	@override String seanceTermineePresents({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} student present out of ${total}.',
@@ -10992,8 +11116,8 @@ class _Traductions$enseignant$classes$en extends Traductions$enseignant$classes$
 	@override String quand({required Object jour, required Object heure, required Object reste}) => '${jour} ${heure} · ${reste}';
 	@override late final _Traductions$enseignant$classes$reste$en reste = _Traductions$enseignant$classes$reste$en._(_root);
 	@override String get remplacement => 'Replacement';
-	@override String get rappelCahier => 'A handover notebook remains to be approved';
-	@override String get cahierAValider => 'Handover notebook to approve';
+	@override String get rappelCahier => 'An end-of-session check is still to be written';
+	@override String get cahierAValider => 'End-of-session check to write';
 	@override String titreClasse({required Object nom}) => 'Class ${nom}';
 	@override String get publicEnfants => 'Children';
 	@override String get publicAdultes => 'Adults';
@@ -11053,7 +11177,7 @@ class _Traductions$enseignant$eleve$en extends Traductions$enseignant$eleve$fr {
 	@override String aFinirAvantDate({required Object mois, required Object numero, required Object annee, required Object prevue}) => '${mois} ${numero}, ${annee}, for ${prevue} planned weeks';
 	@override String aFinirEnSemaines({required Object limite}) => 'In ${limite} weeks at most from the start of the stage';
 	@override String renforcerNotees({required Object mois, required Object numero, required Object annee}) => 'Noted on ${mois} ${numero}, ${annee}';
-	@override String get renforcerAucun => 'Nothing noted to reinforce in this class\'s handover notebooks';
+	@override String get renforcerAucun => 'Nothing noted to reinforce in this class\'s end-of-session checks';
 	@override String get renforcerIllisible => 'The points to reinforce could not be loaded. Try again.';
 	@override String get etapeNonPubliee => 'No stage published yet for this student';
 	@override String get etapeAttenteEntretien => 'Waiting for the reading interview with the management';
@@ -11216,8 +11340,8 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get maJournee => 'My day';
 	@override String get aTerminer => 'To finish';
 	@override String get aTerminerVide => 'All your end-of-session checks are done.';
-	@override String get aTerminerAide => 'The handover notebook helps your students and lets you adjust the next class.';
-	@override String get rappelCahier => 'Handover notebooks are waiting to be finished';
+	@override String get aTerminerAide => 'The end-of-session check helps your students and lets you adjust the next class.';
+	@override String get rappelCahier => 'End-of-session checks are waiting to be written';
 	@override String cahierLigne({required Object classe}) => 'Handover notebook ${classe}';
 	@override String cahierDetail({required Object jour, required Object mois, required Object numero, required Object heure}) => 'Session on ${jour}, ${mois} ${numero} at ${heure}';
 	@override String get alertesUtiles => 'Useful alerts';
@@ -11253,8 +11377,8 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override late final _Traductions$enseignant$journee$absence$en absence = _Traductions$enseignant$journee$absence$en._(_root);
 	@override late final _Traductions$enseignant$journee$remplacement$en remplacement = _Traductions$enseignant$journee$remplacement$en._(_root);
 	@override String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} handover notebook sent',
-		other: '${n} handover notebooks sent',
+		one: '${n} end-of-session check sent',
+		other: '${n} end-of-session checks sent',
 	);
 	@override late final _Traductions$enseignant$journee$sesEleves$en sesEleves = _Traductions$enseignant$journee$sesEleves$en._(_root);
 	@override String effectif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
@@ -11510,7 +11634,7 @@ class _Traductions$enseignant$profil$en extends Traductions$enseignant$profil$fr
 	@override String get personnel => 'My settings';
 	@override String get deconnexionQuestion => 'Sign out of this device?';
 	@override String get deconnexionConfirmer => 'Sign me out now';
-	@override String get deconnexionConsequence => 'Your day, your slots and your handover notebooks stay saved. You will need a new sign-in link to come back.';
+	@override String get deconnexionConsequence => 'Your day, your slots and your end-of-session checks stay saved. You will need a new sign-in link to come back.';
 	@override String get erreur => 'Your profile could not be loaded. Try again in a moment.';
 	@override String get vide => 'No teacher profile';
 	@override String get videDetail => 'This account has no teacher profile. Only the academy can create one.';
@@ -11653,7 +11777,7 @@ class _Traductions$enseignant$ficheGroupe$en extends Traductions$enseignant$fich
 	@override String get revue => 'Open the class review';
 	@override String get elevesTitre => 'Students';
 	@override String get preparationTitre => 'To prepare';
-	@override String get cahierTitre => 'Last handover notebook';
+	@override String get cahierTitre => 'Last end-of-session check';
 	@override String get cahierEnvoye => 'Sent';
 	@override String get cahierAttendu => 'To complete';
 	@override String get supportPrevu => 'Planned material';
@@ -11705,7 +11829,7 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String get totalDetail => 'What your sessions earn, excluding other income.';
 	@override String get aRecevoir => 'To receive this month';
 	@override String get aRecevoirDetail => 'Paid sessions, excluding those on hold and other income.';
-	@override String attenteCahierTotal({required Object montant}) => 'Waiting for the handover notebook: ${montant}. Fill in the week\'s handover notebook to release it.';
+	@override String attenteCahierTotal({required Object montant}) => 'Waiting for the end-of-session check: ${montant}. Write the week\'s end-of-session check to release it.';
 	@override String get heuresAssurees => 'Hours taught';
 	@override String get heuresAssureesDetail => 'The month\'s sessions that earned, at their retained length.';
 	@override String get classesActives => 'Classes';
@@ -11769,8 +11893,8 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String get partielle => '4. A partial attendance counts';
 	@override String get partielleDetail => 'A student present for part of the session is paid as a present student.';
 	@override String get montantSeance => 'Session total';
-	@override String get attenteCahier => 'Waiting for the week\'s handover notebook';
-	@override String get attenteCahierDetail => 'Nothing is paid to you for this session while the week\'s handover notebook is missing. Once this handover notebook is submitted, this amount is paid to you.';
+	@override String get attenteCahier => 'Waiting for the week\'s end-of-session check';
+	@override String get attenteCahierDetail => 'Nothing is paid to you for this session while the week\'s end-of-session check is missing. Once it is sent, this amount is paid to you.';
 	@override String get attenteDirection => 'Waiting for the management';
 	@override String get attenteDirectionDetail => 'The management has yet to decide the pay for this session: no amount is set yet.';
 	@override String get attenteFonds => 'Due, payment pending';
@@ -15311,7 +15435,7 @@ class _Traductions$push1$evenements$en extends Traductions$push1$evenements$fr {
 	@override String get remboursementDemande => 'A refund is requested.';
 	@override String get remboursementEchec => 'A refund did not go through.';
 	@override late final _Traductions$push1$evenements$remboursementEchecCause$en remboursementEchecCause = _Traductions$push1$evenements$remboursementEchecCause$en._(_root);
-	@override String get cahierEnRetard => 'A session\'s handover notebook is waiting for your information.';
+	@override String get cahierEnRetard => 'The check for one of your sessions is waiting for your answers.';
 }
 
 // Path: push1.gestes
@@ -15329,7 +15453,7 @@ class _Traductions$push1$gestes$en extends Traductions$push1$gestes$fr {
 	@override String get voirPaiement => 'See the payment';
 	@override String get validerCoordonnees => 'Approve the details';
 	@override String get voirRemboursement => 'See the refund';
-	@override String get remplirCahier => 'Fill in the handover notebook';
+	@override String get remplirCahier => 'Write the check';
 	@override String get rejoindreSalle => 'Join the room';
 }
 
@@ -17947,6 +18071,44 @@ class _Traductions$absencePeriode$notifications$en extends Traductions$absencePe
 	@override String annuleeNom({required Object enseignant, required Object depart, required Object retour}) => '${enseignant} cancels their absence from ${depart} to ${retour}.';
 	@override String get nonRetour => 'A teacher did not come back on the announced date: their Class is to be given to another teacher.';
 	@override String nonRetourNom({required Object enseignant, required Object classe}) => '${enseignant} did not come back on the announced date: class ${classe} is to be given to another teacher.';
+}
+
+// Path: cahierEleve.etats
+class _Traductions$cahierEleve$etats$en extends Traductions$cahierEleve$etats$fr {
+	_Traductions$cahierEleve$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get confirme => 'Confirmed';
+	@override String get aConfirmer => 'To confirm';
+}
+
+// Path: cahierEleve.remarques
+class _Traductions$cahierEleve$remarques$en extends Traductions$cahierEleve$remarques$fr {
+	_Traductions$cahierEleve$remarques$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get lecture => 'Reading';
+	@override String get prononciation => 'Pronunciation';
+	@override String get memorisation => 'Memorization';
+}
+
+// Path: pointSeance.deCote
+class _Traductions$pointSeance$deCote$en extends Traductions$pointSeance$deCote$fr {
+	_Traductions$pointSeance$deCote$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Your answers here have not been sent';
+	@override String get dejaEnvoye => 'This check had already been sent, perhaps from another device. This page shows what is on record.';
+	@override String get revoir => 'See my answers';
+	@override String get miennes => 'Your answers, not sent';
+	@override String get remplace => 'If you save the correction, they replace what is on record.';
+	@override String get revenir => 'See what is on record';
 }
 
 // Path: pointSeance.revenus
@@ -25730,8 +25892,8 @@ class _Traductions$compte$tuteur$deconnexion$en extends Traductions$compte$tuteu
 	@override String get echec => 'Signing out did not complete. Try again in a moment.';
 	@override String get rapportsQuestion => 'Sign out anyway?';
 	@override String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} end-of-session check or notebook is not sent. Signing out will lose it.',
-		other: '${n} end-of-session checks or notebooks are not sent. Signing out will lose them.',
+		one: '${n} end-of-session check is not sent. Signing out will lose it.',
+		other: '${n} end-of-session checks are not sent. Signing out will lose them.',
 	);
 	@override String get rapportsConfirmer => 'Sign out anyway';
 	@override String get rapportsAnnuler => 'Cancel';
@@ -26741,6 +26903,8 @@ class _Traductions$tc$coran$echecPage$en extends Traductions$tc$coran$echecPage$
 	@override String get integrite => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.';
 	@override String get serveurEleveVous => 'The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.';
 	@override String get integriteEleveVous => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.';
+	@override String get serveurEnseignant => 'The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell the management.';
+	@override String get integriteEnseignant => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.';
 	@override String get inconnue => 'Try again.';
 	@override String get inconnueVous => 'Try again.';
 	@override String get horsLigne => 'Pages already opened stay readable. This one will open by itself when the network comes back.';

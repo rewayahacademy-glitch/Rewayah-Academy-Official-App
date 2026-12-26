@@ -158,6 +158,10 @@ Future<GoRouter> monterRouteur(
   PlanFil? planFil,
   // Un faux de l'authentification fourni par le test.
   ServiceAuth? auth,
+  // Le foyer, pour l'accueil de la famille.
+  ServiceAppairage? appairage,
+  // La couche des avis, comme `RewayahApp` : leurs boutons se touchent.
+  bool avis = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -170,6 +174,7 @@ Future<GoRouter> monterRouteur(
           source ?? FausseSourceSession(sessionActive(AppRole.guardian)),
           enseignant: enseignant,
           auth: auth,
+          appairage: appairage,
         ),
         // Le port K6 est branche sur Supabase en production (revue C, M2) :
         // le routeur des tests transverses garde l'etat « pas encore relie ».
@@ -186,7 +191,9 @@ Future<GoRouter> monterRouteur(
               theme: AppTheme.pour(interface, Brightness.light),
               darkTheme: AppTheme.pour(interface, Brightness.dark),
               themeMode: themeMode,
-              builder: planFil == null
+              builder: avis
+                  ? coucheAvisDeTest
+                  : planFil == null
                   ? sensEtEchelle(direction: direction, echelle: echelle)
                   : (BuildContext contexte, Widget? enfant) =>
                         ContexteFilAriane(
