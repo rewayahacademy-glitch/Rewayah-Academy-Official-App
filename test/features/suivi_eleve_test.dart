@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -17,6 +18,7 @@ import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 import '../router/support_routeur.dart' show sessionActive;
 import '../support/harnais.dart';
 import '../support/mois_de_cours.dart';
+import '../support/relecture_ratee.dart';
 import 'point_seance/faux_point_seance.dart';
 
 final DateTime _maintenant = DateTime(2026, 9, 13, 10, 30);
@@ -84,6 +86,7 @@ Future<void> _monter(
   double echelle = 1,
   TextDirection sens = TextDirection.ltr,
   Map<String, Object?>? points,
+  bool avis = false,
 }) async {
   await tester.pumpWidget(
     hote(
@@ -107,6 +110,7 @@ Future<void> _monter(
             FauxPointSeance(historiqueRendu: points),
           ),
       ],
+      avis: avis,
     ),
   );
   await tester.pump();
@@ -299,6 +303,24 @@ void main() {
       await tester.tap(find.text(t.commun.etats.actions.reessayer));
       await tester.pumpAndSettle();
       expect(coursOuvert('s1'), findsOneWidget);
+    });
+
+    testWidgets('une relecture en panne garde le mois, un refus le '
+        'remplace', (WidgetTester tester) async {
+      _fenetre(tester);
+      final FauxServiceSuivi suivi = _suivi(
+        seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
+      );
+      await _monter(tester, suivi, avis: true);
+      await tester.pumpAndSettle();
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(SuiviElevePage),
+        contenu: coursOuvert('s1'),
+        erreur: find.text(t.historique.mois.echec),
+        casser: (Object? e) => suivi.erreurAJeter = e,
+        relire: (ProviderContainer c) => c.invalidate(moisDeCoursProvider),
+      );
     });
   });
 
