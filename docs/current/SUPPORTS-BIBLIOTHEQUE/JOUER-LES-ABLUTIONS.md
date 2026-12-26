@@ -1,6 +1,6 @@
 # « Jouer » : les ablutions avec Bilal et Khadija
 
-État au 26/12/2026 : écrit et essayé, **pas en ligne**. C'est la leçon de la page « Du cours à la maison » (directeur, 22/12/2026 : « j'aime bien l'idée. Il faut juste pousser à fond […] j'aime aussi l'interaction entre les deux frères »).
+État : **en ligne** depuis le 26/12/2026, 12 h 42 (#1204). C'est la leçon de la page « Du cours à la maison » (directeur, 22/12/2026 : « j'aime bien l'idée. Il faut juste pousser à fond […] j'aime aussi l'interaction entre les deux frères »).
 
 **Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; **Bilal et Khadija n'ont pas encore leur voix**, ce qu'ils disent se lit dans leurs bulles.
 
@@ -52,6 +52,7 @@ L'application lui dit l'âge choisi et le geste qu'on lisait ; ni nom, ni compte
 - Un robot joue la leçon entière aux trois âges, avec de vrais touchers, sur cinq écrans ; puis, à vitesse normale, à l'intérieur de l'application construite comme en ligne : six minutes et demie pour un enfant, aucune erreur, et « Terminer » ramène au livre.
 - L'application construite comme en ligne : sept écrans, du petit téléphone à l'ordinateur, clair et sombre, élève, parent, enseignant, direction ; la page tournée jusqu'à « Les bras », la flèche et le retour du navigateur, une page lente. Les trois paroles, une fois, avec le vrai archive.org : chacune s'entend en entier, mot après mot.
 - **Chaque texte à sa place**, à treize tailles d'écran, debout et couché, avec la largeur et la hauteur que l'application laisse vraiment : aucune phrase ne sort de sa bulle, aucun bouton ne couvre un texte, l'écran de fin compris. Trouvé et corrigé ainsi le 26/12 : sur un petit téléphone, et sur tout téléphone couché, les boutons de la fin couvraient « À refaire demain, trois minutes » (`application/bulles.js`, `essais/debords.js`).
+- L'écran de fin **au pire cas**, tous les gestes et toutes les paroles à renforcer : la version mise en ligne avec #1204 passait encore sous les boutons (relecteur, 26/12). Avec #1205, la liste se raccourcit d'elle-même (« et 3 autres »), et recommence quand on tourne le téléphone.
 - Le son qui se ferme pendant une parole, pendant la place de l'élève, et sur un mot touché : zéro mot allumé en silence, et la voix repart au toucher (le même essai que pour le Coran, `application/son-ferme.js`).
 - Sans réseau, sur « Écouter », « Répéter » et « Par cœur » : rien ne se compte, aucun mot ne s'allume ; puis le réseau revient, un seul toucher, la voix part. Sur la page d'avant, le même essai est rouge six fois sur six.
 - Les phrases de Bilal et de Khadija et chaque consigne, relues une à une contre le texte validé, aux trois âges.

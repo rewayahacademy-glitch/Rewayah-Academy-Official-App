@@ -14,9 +14,9 @@ Directeur, 22/12/2026 : « tout ça doit être illustré » ; « tu cherches à 
 
 ## Ce qu'on y fait
 
-Sept étapes : debout, l'inclinaison, le redressement, la prosternation, l'assise et la seconde prosternation, le salut, puis tout remettre dans l'ordre. **L'élève mène le corps de Bilal du doigt**, d'une position à l'autre ; il trouve les sept appuis de la prosternation ; à chaque position, il apprend sa parole. Debout, il lit Al-Fatiha dans les pages du Coran en grands mots, et l'écoute verset par verset. Pendant les positions, personne ne plaisante. « Allâhu akbar » se dit à chaque changement de position, les mains levées ou non, comme dans le texte.
+Sept étapes : debout, l'inclinaison, le redressement, la prosternation, l'assise et la seconde prosternation, le salut, puis tout remettre dans l'ordre. L'ordre à remettre est celui du texte, sans rien sauter : debout, on s'incline, on se redresse, on se prosterne, on s'assoit, on se prosterne encore, et, « après le tachahhoud », le salut. Les deux prosternations se ressemblent : l'une vaut l'autre. **L'élève mène le corps de Bilal du doigt**, d'une position à l'autre ; il trouve les sept appuis de la prosternation ; à chaque position, il apprend sa parole. Debout, il lit Al-Fatiha dans les pages du Coran en grands mots, et l'écoute verset par verset. Pendant les positions, personne ne plaisante. « Allâhu akbar » se dit à chaque changement de position, les mains levées ou non, comme dans le texte.
 
-**Rien de religieux qui ne soit pas dans le texte relu par le directeur** (`docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md`), même juste (pilote, 26/12/2026). Les gestes, les paroles et leur sens y sont pris au mot près ; chaque phrase de Bilal et de Khadija a été relue contre lui.
+**Rien de religieux qui ne soit pas dans le texte relu par le directeur** (`docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md`), même juste (pilote, 26/12/2026). Les gestes, les paroles et leur sens y sont pris au mot près ; chaque phrase de Bilal et de Khadija a été relue contre lui. Les dessins aussi : une fois redressé, le texte ne dit pas où vont les mains ; la leçon ne le dit pas et ne le dessine pas. Elle montre le dos qui se relève et les mains levées comme au début, puis la parole « Rabbanâ wa laka-l-hamd » seule, sans dessin.
 
 ## Ce qu'elle laisse au livre
 
@@ -26,9 +26,9 @@ L'invocation d'ouverture, la demande de protection, « Âmîn », l'autre sourat
 
 | | |
 |---|---|
-| Ajouté | « Allâhu akbar » à chaque changement de position ; « Sami'a-llâhu liman hamidah » aussi pour les enfants ; « après le tachahhoud », avant le salut |
-| Changé | « Gloire à mon Seigneur, l'Immense », comme dans le texte ; la leçon disait « le Très Grand » |
-| Enlevé : juste, mais pas dans le texte relu | Bilal qui dit que dans la prière on ne parle pas, et ses plaisanteries sur son silence ; « sans se presser », « la tranquillité », et le moment où l'élève gardait le doigt posé sans bouger ; « c'est là qu'on est le plus près d'Allah » ; « chaque os retrouve sa place » ; « une seule parole à chaque position, c'est déjà beaucoup » |
+| Ajouté | « Allâhu akbar » à chaque changement de position ; « Sami'a-llâhu liman hamidah » aussi pour les enfants ; « après le tachahhoud », avant le salut ; « sans lever les mains », avant la prosternation, aux trois âges ; dans l'ordre à remettre, le redressement et la seconde prosternation |
+| Changé | « Gloire à mon Seigneur, l'Immense », comme dans le texte ; la leçon disait « le Très Grand ». « Face à la qibla », le mot du texte. « Les mains sur les genoux », à l'inclinaison, aux trois âges |
+| Enlevé : juste, mais pas dans le texte relu | Bilal qui dit que dans la prière on ne parle pas, et ses plaisanteries sur son silence ; « sans se presser », « la tranquillité », et le moment où l'élève gardait le doigt posé sans bouger ; « c'est là qu'on est le plus près d'Allah » ; « chaque os retrouve sa place » ; « une seule parole à chaque position, c'est déjà beaucoup ». Après la relecture du 26/12 : « les mains sur la poitrine » une fois redressé, et « la tête au niveau du dos ». **Le livre en ligne porte encore ces deux précisions** ; la leçon, non |
 
 Le pilote montre ces changements au directeur, sur une page courte, avant la mise en ligne : https://claude.ai/artifact/PQ4KY8GTMqJeehbB6PnGaG.
 
@@ -48,7 +48,8 @@ Ce que cela coûte : la page pèse 120 Ko sur le réseau ; les six paroles, 1,1 
 - Un robot joue la leçon entière aux trois âges, avec de vrais touchers, du plus petit téléphone à l'ordinateur ; puis à vitesse normale : trois minutes pour un enfant qui passe les cartes, aucune erreur, aucun personnage qui parle sur le lecteur.
 - L'application construite comme en ligne : sept écrans, clair et sombre, élève, parent, enseignant, direction ; la leçon s'ouvre au geste qu'on lisait, la flèche et le retour du navigateur ramènent au livre, une page lente a son retour.
 - Le son qui se ferme pendant une parole, pendant la place de l'élève, sur un mot touché, et pendant Al-Fatiha : zéro mot allumé en silence, et la voix repart au toucher.
-- Chaque texte à sa place, à chaque âge, sur treize écrans, debout et couché, avec la place que l'application laisse vraiment : aucune phrase ne sort de sa bulle, aucun bouton ne couvre un texte, l'écran de fin compris.
+- Chaque texte à sa place, à chaque âge, sur treize écrans, debout et couché, avec la place que l'application laisse vraiment : aucune phrase ne sort de sa bulle, aucun bouton ne couvre un texte, aucun texte ne passe sur un personnage. L'écran de fin est mesuré **au pire cas** : tous les gestes et toutes les paroles à renforcer. La liste se raccourcit d'elle-même (« et 3 autres ») et ne passe plus sous les boutons.
+- Quitter une étape au milieu d'une phrase, à chaque étape et à chaque âge : aucune erreur, et la phrase qui attendait son tour ne se dit pas dans l'étape suivante.
 - Sans réseau, sur « Écouter », « Répéter » et « Par cœur » : rien ne se compte, aucun mot ne s'allume ; puis un seul toucher, et la voix part.
 - Les mots des six paroles, calés sur les fichiers entiers : deux centièmes de seconde d'écart au plus avec le premier calage.
 - Un essai de l'application relit le livre : chaque chapitre ouvre la leçon à son étape, ou n'a pas « Jouer ».

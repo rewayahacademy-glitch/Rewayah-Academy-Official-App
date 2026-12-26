@@ -1,6 +1,6 @@
 # « Écouter » : le Coran avec la voix d'un cheikh
 
-État au 26/12/2026 : écrit et essayé, **pas en ligne**. C'est la page que le directeur a gardée le 22/12/2026 (« Du cours à la maison ») : il touche « Écouter », le cheikh al-Minshâwî lit, chaque mot s'allume quand il le dit.
+État : **en ligne** depuis le 26/12/2026, 12 h 42 (#1204). C'est la page que le directeur a gardée le 22/12/2026 (« Du cours à la maison ») : il touche « Écouter », le cheikh al-Minshâwî lit, chaque mot s'allume quand il le dit.
 
 **Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant n'a écouté les 38 sourates d'un bout à l'autre ; les mots de la page sont en français seulement.
 
