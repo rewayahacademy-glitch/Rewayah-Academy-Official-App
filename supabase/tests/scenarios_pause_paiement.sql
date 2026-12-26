@@ -377,6 +377,18 @@ BEGIN
 END $$;
 
 ALTER TABLE public.sessions DISABLE TRIGGER sessions_tresorerie_timestamps;
+-- 25. Ce que la direction lit avant son geste : la regle est en service, et une demande dont le mois est commence le dit.
+CREATE FUNCTION essai.c25() RETURNS void LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  INSERT INTO public.pauses_eleve(student_id,type,debut,fin,statut,demandee_par,repondre_avant)
+  VALUES (essai.eleve(1),'mois',essai.m(0),essai.fin(0),'demandee',essai.titulaire(1),current_date),
+         (essai.eleve(1),'mois',essai.m(1),essai.fin(1),'demandee',essai.titulaire(1),current_date+1);
+  PERFORM essai.dir(); v := public.pauses_a_traiter();
+  PERFORM essai.egal(v->'regle'->>'mois_entier_non_paye','true','regle en service');
+  PERFORM essai.egal((SELECT string_agg(x->>'mois_commence',' ' ORDER BY x->>'debut') FROM jsonb_array_elements(v->'a_traiter') x),'true false','mois commence, mois a venir');
+END $$;
+
 DO $$
 DECLARE i int; v text; v_rouges text := ''; n int := 0;
 BEGIN
@@ -392,7 +404,7 @@ BEGIN
     UPDATE public.groupe_membres SET joined_at=essai.m(-4) WHERE student_id=essai.eleve(i);
   END LOOP;
   PERFORM essai.creer_eleve(8,1,'a_jour','offert');
-  FOR i IN 1..24 LOOP
+  FOR i IN 1..25 LOOP
     BEGIN
       EXECUTE 'SELECT essai.c'||lpad(i::text,2,'0')||'()';
       RAISE EXCEPTION 'cas_vert';
@@ -404,4 +416,4 @@ BEGIN
 END $$;
 ROLLBACK;
 \o
-SELECT 'PAUSE ET PAIEMENT : 24 cas verts' AS bilan;
+SELECT 'PAUSE ET PAIEMENT : 25 cas verts' AS bilan;

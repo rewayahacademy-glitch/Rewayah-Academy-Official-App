@@ -86,7 +86,12 @@ $a$,
                 WHERE e.profile_id = p_eleve_id AND e.annule_le IS NULL AND e.nb_mois > 1 AND v_debut >= e.mois_debut
                   AND v_debut < (e.mois_debut + pg_catalog.make_interval(months => e.nb_mois))::date);
 $a$]]),
-    ('public.pauses_a_traiter()', '3fc6cc8878766c9c7dff6d6964ec965d', '2f75351bcf657f85d9e376b457907deb', ARRAY[
+    ('public.pauses_a_traiter()', '3fc6cc8878766c9c7dff6d6964ec965d', '908af0679c0a369965efeb568ed19077', ARRAY[
+      [$a$      'exception_mois_max', public.app_config_int('pause.exception_mois_max', 3)),
+    'a_traiter'$a$,
+       $a$      'exception_mois_max', public.app_config_int('pause.exception_mois_max', 3),
+      'mois_entier_non_paye', true),  -- PAUSE : l'application le lit avant de le dire
+    'a_traiter'$a$],
       [$a$               'en_retard', p.repondre_avant < private.jour_academie(),
 $a$,
        $a$               'en_retard', p.repondre_avant < private.jour_academie(),
