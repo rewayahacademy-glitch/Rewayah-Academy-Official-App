@@ -9,6 +9,8 @@
 .depart-b .choix{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 9px;text-align:left}.depart-b .ic{grid-row:span 2}.depart-b .t:last-child{grid-row:span 2}.depart-b .sous{font:650 14px/1.15 var(--texte);opacity:.85}
 @media (max-width:359px),(max-height:460px){.depart-b .ic{display:none}.depart-b .choix{grid-template-columns:auto;padding:6px 13px;text-align:center}.depart-b .t{white-space:nowrap}}
 
+/* Le plus petit téléphone : quatre lignes tiennent dans la bulle (application/bulles.js) */
+@media (max-width:359px){.bulle{font-size:16px;line-height:1.15;padding:5px 14px}}
 /* Un téléphone couché : tout se lit entre les deux personnages, sur deux lignes */
 @media (max-height:519px) and (min-aspect-ratio:13/10){
   .depart p{top:50%}.depart-b .sous{white-space:nowrap}

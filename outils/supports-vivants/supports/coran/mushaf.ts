@@ -11,7 +11,7 @@ import { icone, NomIcone } from "../../moteur/icones";
 import { retenir, retenu } from "../../moteur/memoire";
 import { Recitation, taireRecitation } from "../../moteur/recitation";
 import type { Donnees } from "../../moteur/support";
-import { bruit, sonPret } from "../../moteur/voix";
+import { bruit, SonFerme, sonOuvert, sonPret, veiller } from "../../moteur/voix";
 import { chiffre, LATIN, mettreEnPages, Mot, Page, plusLarge, Sourate } from "./pages";
 
 type Fond = "papier" | "blanc" | "nuit"; type Qui = "cheikh" | "moi" | "enfants";
@@ -32,7 +32,7 @@ export class Mushaf {
     const C = el("div", "commandes-m"), bouton = (k: keyof Mushaf["B"], f: () => void) => { const b = el("button", `cmd-m ${k}`); b.type = "button"; b.addEventListener("click", f); C.append(b); this.B[k] = b; };
     bouton("avant", () => this.voisin(-1)); bouton("fois", () => { this.garder({ fois: FOIS[(FOIS.indexOf(this.o.fois) + 1) % FOIS.length] }); this.peindre(); }); bouton("joue", () => (this.joue || this.charge ? this.arreter() : void this.ecouter())); bouton("cache", () => this.cacher(!this.cache)); bouton("apres", () => this.voisin(1));
     if (fin) { const b = el("button", "choix fort fin-lecture"); b.type = "button"; b.append(el("span", "", fin.t)); b.insertAdjacentHTML("beforeend", icone("suite")); b.addEventListener("click", () => { bruit("appui-1"); this.arreter(); fin.f(); }); rangee.append(b); }
-    this.bas.append(this.avis, rangee, C); this.d.append(this.livre, this.bas); hote.append(this.d); this.vie.apres(() => this.d.remove()); this.doigt();
+    /* Ce que la page dit passe dans la barre du haut, à la place du titre : aucun mot n'est caché. */ (document.querySelector(".haut:not(.rang)") ?? this.bas).append(this.avis); this.vie.apres(() => this.avis.remove()); this.bas.append(rangee, C); this.d.append(this.livre, this.bas); hote.append(this.d); this.vie.apres(() => this.d.remove()); this.doigt();
     this.vie.ecoute(document, "visibilitychange", () => { if (document.hidden) this.arreter(); }); this.vie.ecoute(document, "keydown", (e: KeyboardEvent) => this.touche(e));
     this.taille = new ResizeObserver(() => { clearTimeout(this.depose); this.depose = setTimeout(() => this.composer(), 60); }); this.taille.observe(this.livre); void document.fonts?.load("60px UthmanicHafs", "ب").then(() => this.composer()).catch(() => {}); this.composer();
   }
@@ -87,16 +87,19 @@ export class Mushaf {
 
   // ───────── Écouter ─────────
   private dire(t: string) { this.avis.textContent = t; this.avis.classList.remove("dit"); void this.avis.offsetWidth; this.avis.classList.add("dit"); }
-  private arreter() { this.f.finir(); this.f = new Etape(); this.joue = this.charge = false; taireRecitation(); this.vue?.mots.forEach((x) => x.b.classList.remove("dit", "aussi")); this.d.classList.remove("a-toi"); try { this.veille?.release?.(); } catch { /* sans effet */ } this.veille = null; if (this.vie.vivante) this.peindre(); }
+  /** Le son est fermé, ou vient de se fermer (un appel, une alarme) : on s'arrête là, rien ne s'allume plus, et on le dit. */
+  private ferme(quoi: string) { this.arreter(); this.dire(`Le son ne s'est pas ouvert. ${this.vous ? "Touchez" : "Touche"} encore ${quoi}.`); }
+  private absent() { this.arreter(); this.dire(`Le son n'arrive pas. Le texte, lui, est entier\u00a0: ${this.vous ? "réessayez" : "réessaie"} dans un instant.`); }
+  private arreter() { this.f.finir(); this.f = new Etape(); this.joue = this.charge = false; taireRecitation(); this.vue?.mots.forEach((x) => x.b.classList.remove("dit", "aussi", "attend")); this.d.classList.remove("a-toi"); try { this.veille?.release?.(); } catch { /* sans effet */ } this.veille = null; if (this.vie.vivante) this.peindre(); }
   /** Le mot qui s'entend s'allume ; s'il est sur une autre page, la page tourne. Caché, il se découvre : on vérifie sa récitation. */
   private allume(v: number, classe: string) { return (k: number | null) => { if (k !== null && !this.vue?.mots.some((x) => x.m.v === v && x.m.i === k)) { const i = this.rang(this.pageDe(v, k)); if (i !== this.i) this.montrer(i, Math.sign(i - this.i)); } this.vue?.mots.forEach((x) => { const oui = x.m.v === v && x.m.i === k; x.b.classList.toggle(classe, oui); if (oui) x.b.classList.remove("cache"); }); }; }
   private async ecouter() {
     this.arreter(); const g = this.f; this.charge = true; this.peindre(); bruit("appui-1", 0.6); void (async () => { try { this.veille = await (navigator as any).wakeLock?.request?.("screen"); } catch { /* sans effet */ } })();
     try {
-      if (!(await g.attend(sonPret()))) { this.arreter(); this.dire(this.vous ? "Le son ne s'est pas ouvert. Touchez encore « Écouter »." : "Le son ne s'est pas ouvert. Touche encore « Écouter »."); return; }
+      if (!(await g.attend(sonPret()))) throw new SonFerme();
       for (;;) {
         const v = this.o.v, R = this.R?.s === this.o.s ? this.R : await g.attend(Recitation.de(this.o.s)); if (R) this.R = R;
-        const la = R && (await g.attend(Promise.race([R.preparer([v]), new Promise<boolean>((r) => setTimeout(() => r(false), 15000))]))); if (!R || !la) { this.arreter(); this.dire(`Le son n'arrive pas. Le texte, lui, est entier : ${this.vous ? "réessayez" : "réessaie"} dans un instant.`); return; }
+        const la = R && (await g.attend(Promise.race([R.preparer([v]), new Promise<boolean>((r) => setTimeout(() => r(false), 15000))]))); if (!R || !la) { this.absent(); return; }
         this.charge = false; this.joue = true; void R.preparer([v + 1]);
         for (let n = 1; ; n++) {
           this.peindre(n); for (const x of R.phrases(v)) { await R.cheikh(g, v, x, this.allume(v, "dit")); if (this.o.qui === "enfants" && x.entiere) await R.enfants(g, v, x, this.allume(v, "aussi")); else if (this.o.qui === "moi") await this.aMoi(g, v, x.n + x.de, R.mesure(x)); }
@@ -105,13 +108,13 @@ export class Mushaf {
         if (!this.o.suite || v >= this.S.v.length) break; await g.pause(0.35); this.aller(v + 1);
       }
       this.arreter();
-    } catch (x) { if (!(x instanceof Saut)) { console.error(x); this.arreter(); } }
+    } catch (x) { if (x instanceof SonFerme) this.ferme("«\u00a0Écouter\u00a0»"); else if (!(x instanceof Saut)) { console.error(x); this.arreter(); } }
   }
   /** « Le cheikh, puis moi » : la même phrase, en silence, un peu plus lentement ; les mots s'allument pour guider. */
   private async aMoi(g: Etape, v: number, de: number, x: { duree: number; mots: number[] }) { await g.pause(0.2); this.d.classList.add("a-toi"); this.peindre(-1); const t0 = maintenant(), k = this.vous ? 1.12 : 1.25, A = this.allume(v, "aussi"); let vu = -1; const f = chaque(() => { const t = (maintenant() - t0) / k; let j = -1; x.mots.forEach((d, q) => { if (d <= t) j = q; }); if (j !== vu) { vu = j; A(j < 0 ? null : de + j); } }); g.apres(f); await g.pause(x.duree * k + 0.3); f(); A(null); this.d.classList.remove("a-toi"); this.peindre(); }
 
   // ───────── Cacher les mots ─────────
-  private cacher(oui: boolean) { bruit("appui-1", 0.6); this.arreter(); this.cache = oui; this.vue?.mots.forEach((x) => x.b.classList.toggle("cache", oui)); this.dire(oui ? (this.vous ? "Récitez. Un mot vous échappe ? Touchez-le. Pour vérifier, écoutez." : "Récite. Un mot t'échappe ? Touche-le. Pour vérifier, écoute.") : ""); this.peindre(); }
+  private cacher(oui: boolean) { bruit("appui-1", 0.6); this.arreter(); this.cache = oui; this.vue?.mots.forEach((x) => x.b.classList.toggle("cache", oui)); this.dire(oui ? (this.vous ? "Récitez. Un mot vous échappe\u00a0? Touchez\u2011le. Pour vérifier, écoutez." : "Récite. Un mot t'échappe\u00a0? Touche\u2011le. Pour vérifier, écoute.") : ""); this.peindre(); }
 
   // ───────── Le doigt : un toucher choisit et fait entendre le mot ; un glissé tourne la page ─────────
   private doigt() {
@@ -131,8 +134,9 @@ export class Mushaf {
   }
   private toucher(x: Element | null) {
     const f = x?.closest<HTMLElement>(".fin-m"), b = x?.closest(".mot-m"), p = f ? null : this.vue?.mots.find((y) => y.b === b); if (f) { this.arreter(); this.garder({ v: Number(f.dataset.v) }); this.marquer(); this.peindre(); void this.ecouter(); return; } if (!p) return;
-    const etait = this.joue; this.arreter(); if (p.m.v !== this.o.v) { this.garder({ v: p.m.v }); this.marquer(); this.peindre(); if (etait) { void this.ecouter(); return; } } p.b.classList.remove("cache"); p.b.classList.add("dit"); const v = p.m.v, R = this.R, g = this.f;
-    void (async () => { try { await g.attend(sonPret()); if (R?.s === this.o.s && !R.pret(v)) await g.attend(R.preparer([v])); const d = R?.s === this.o.s ? R.mot(v, p.m.i) : 0; await g.pause(Math.max(0.35, d)); p.b.classList.remove("dit"); } catch { p.b.classList.remove("dit"); } })();
+    const etait = this.joue; this.arreter(); if (p.m.v !== this.o.v) { this.garder({ v: p.m.v }); this.marquer(); this.peindre(); if (etait) { void this.ecouter(); return; } } p.b.classList.remove("cache"); const v = p.m.v, g = this.f, c = p.b.classList;
+    // Il s'allume avec sa voix, pas avant : tant qu'elle arrive, il pâlit ; si elle ne vient pas, la page le dit.
+    void (async () => { try { if (!(await g.attend(sonPret()))) { this.ferme("le mot"); return; } const R = this.R?.s === this.o.s ? this.R : await g.attend(Recitation.de(this.o.s)); if (R && !R.pret(v)) { c.add("attend"); await g.attend(R.preparer([v])); c.remove("attend"); } const d = R?.mot(v, p.m.i) ?? 0; if (!d) { if (sonOuvert()) this.absent(); else this.ferme("le mot"); return; } c.add("dit"); const garde = veiller(() => this.ferme("le mot")); g.apres(garde); await g.pause(Math.max(0.35, d)); garde(); } catch { /* on a touché autre chose */ } finally { c.remove("dit", "attend"); } })();
   }
   private touche(e: KeyboardEvent) { if (this.d.querySelector(".tiroir-m") || (e.target as HTMLElement)?.closest?.("textarea,input")) return; const k = e.key; if (k === "ArrowLeft") this.tourner(1); else if (k === "ArrowRight") this.tourner(-1); else if (k === "ArrowDown") this.voisin(1); else if (k === "ArrowUp") this.voisin(-1); else if (k === " " && !(e.target as HTMLElement)?.closest?.("button")) { if (this.joue) this.arreter(); else void this.ecouter(); } else return; e.preventDefault(); }
 

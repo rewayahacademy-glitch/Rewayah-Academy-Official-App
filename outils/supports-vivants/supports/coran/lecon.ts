@@ -12,7 +12,7 @@ import { retenir } from "../../moteur/memoire";
 import { Recitation, taireRecitation } from "../../moteur/recitation";
 import type { Monde } from "../../moteur/scene";
 import { But, Retour, Support } from "../../moteur/support";
-import { bruit } from "../../moteur/voix";
+import { bruit, SonFerme, sonPret } from "../../moteur/voix";
 import { Mushaf } from "./mushaf";
 import { chiffre, LATIN, mettreEnPages, Mot, Page, paysage, Sourate, TAILLE, themeDe } from "./pages";
 
@@ -83,7 +83,7 @@ export class Coran extends Support {
         if (temps === "ecoute") { await this.ecouter(f, C, N, R!, v, quand, saute); faits.add("ecoute"); temps = "lit"; v = V[0]; saute = false; }
         else if (temps === "lit") { await this.lire(f, C, N, R, v); faits.add("lit"); temps = "recite"; v = V[0]; saute = false; }
         else { const n = await this.reciter(f, C, N, i, R, saute ? v : null); if (saute) { const w = V[V.indexOf(v) + 1]; if (w === undefined) break; v = w; continue; } if (n > 1 && (this.aides[i] ?? 0) < 2 && (await this.recommencer(f, n))) continue; break; }
-      } catch (x) { if (!(x instanceof Saut) || !E.vivante || !ordre) throw x; }
+      } catch (x) { if (x instanceof SonFerme && E.vivante) { this.avouer(undefined, undefined, true); ordre = { temps: "lit" }; } else if (!(x instanceof Saut) || !E.vivante || !ordre) throw x; }
       finally { f.finir(); this.T.recueillir(false); this.guide(null); this.consigne(null); C.d.classList.remove("a-ecouter", "eclaire"); C.mots.forEach((x) => x.b.classList.remove("tour", "dit", "aussi", "ici", "lu", "cache-g", "vu-g", "appel")); }
       const o = ordre as Ordre | null; if (!o) continue; if (o.temps) { temps = o.temps; saute = false; v = temps === "ecoute" ? v : V[0]; if (temps === "ecoute" && !(R && (await E.attend(pret)))) { this.avouer(); temps = "lit"; } }
       const w = o.verset ?? (o.pas ? v + o.pas : null); if (w !== null) { saute = true; if (V.includes(w)) v = w; else { this.depart = { temps, v: w }; void this.aller(i + (o.pas ?? 1)); throw new Saut(); } }
@@ -92,6 +92,7 @@ export class Coran extends Support {
   }
   /** On écoute : le cheikh dit la phrase, chaque mot s'allume à l'instant où il le dit ; puis on la répète, au même rythme. Personne d'autre ne parle. */
   private async ecouter(f: Etape, C: PageC, N: ReturnType<Coran["commandes"]>, R: Recitation, v0: number, quand: (v: number) => void, saute: boolean) {
+    if (!(await f.attend(sonPret()))) throw new SonFerme();
     if (!Coran.explique && !saute) { Coran.explique = true; await f.attend(this.dit("ce10", "ca07", null)); if (this.enfant && !this.demande) { await f.attend(this.dit("ce11", null, null)); await f.attend(this.dit("ce12", null, null)); } } this.T.cacher(); this.T.recueillir(true);
     const M = C.mots, V = [...new Set(M.map((x) => x.m.v))], compter = () => N.met(this.fois ? "Répéter" : "Sans fin", null, this.fois !== 1, () => { bruit("appui-1"); this.fois = FOIS[(FOIS.indexOf(this.fois) + 1) % FOIS.length]; compter(); }, this.fois ? `${this.fois} fois` : "∞"); compter(); C.d.classList.add("a-ecouter"); let reprend: number | null = null;
     f.ecoute(C.d, "pointerdown", (e: PointerEvent) => { const b = (e.target as HTMLElement).closest(".mot-g"), x = M.find((y) => y.b === b); if (!x) return; this.agit(); reprend = V.indexOf(x.m.v); taireRecitation(); });
@@ -116,7 +117,7 @@ export class Coran extends Support {
   private async lire(f: Etape, C: PageC, N: ReturnType<Coran["commandes"]>, R: Recitation | null, v0: number) {
     const M = C.mots, debut = Math.max(0, M.findIndex((x) => x.m.v === v0)); this.lance("ce03", "ca02", null); this.consigne("Lis du doigt, en partant de la droite.", "Lisez du doigt, en partant de la droite."); let n = debut, dit = 0; const { p, ok } = promesse(), zone = (b: HTMLElement) => { const q = this.endroit(b); return { x: q.x, y: q.y + 8 }; };
     const suivant = () => M.forEach((x, k) => x.b.classList.toggle("ici", k === n)); suivant(); this.guide(() => (n < M.length ? ["glisser", M.slice(n, n + 3).map((x) => zone(x.b))] : null), 1.6); C.peindre(debut / M.length);
-    N.met("L'entendre", "ecoute", false, () => { const v = M[Math.min(n, M.length - 1)].m.v; void (async () => { if (!R?.pret(v)) { this.avouer(); return; } this.T.taire(); for (const x of R.phrases(v)) await R.cheikh(f, v, x, (k) => M.forEach((y) => y.b.classList.toggle("dit", y.m.v === v && y.m.i === k))); })().catch(() => {}); });
+    N.met("L'entendre", "ecoute", false, () => { const v = M[Math.min(n, M.length - 1)].m.v; void (async () => { if (!R?.pret(v)) { this.avouer(); return; } this.T.taire(); for (const x of R.phrases(v)) await R.cheikh(f, v, x, (k) => M.forEach((y) => y.b.classList.toggle("dit", y.m.v === v && y.m.i === k))); })().catch((x) => { if (x instanceof SonFerme) this.avouer(undefined, undefined, true); }); });
     const allume = () => { const x = M[n]; x.b.classList.add("lu"); bruit(["tic-1", "tic-2", "tic-3"][n % 3], 0.8); n++; C.peindre(n / M.length); suivant(); if (n >= M.length) { fin(); ok(); } };
     const touche = (e: PointerEvent, bas: boolean) => { const b = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest(".mot-g"); if (!b) return; const k = M.findIndex((x) => x.b === b); if (k === n) allume(); else if (bas && k < n) { if (R?.mot(M[k].m.v, M[k].m.i)) this.T.taire(); } else if (bas && k > n) { M[n].b.classList.remove("appel"); void M[n].b.offsetWidth; M[n].b.classList.add("appel"); if (dit++ === 0) this.reagit("ce08", null, null); } };
     const a = f.ecoute(C.t, "pointerdown", (e: PointerEvent) => { this.agit(); touche(e, true); }), b = f.ecoute(C.t, "pointermove", (e: PointerEvent) => { if (e.buttons || e.pointerType === "touch") { this.agit(); touche(e, false); } }), fin = () => { a(); b(); };

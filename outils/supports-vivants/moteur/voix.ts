@@ -1,8 +1,9 @@
 /**
  * Le son d'une leçon : un seul fichier de voix par ton (on n'en charge qu'un), un petit fichier de bruits, et les mesures de chaque
- * réplique (mots, lèvres, force). Sans son (coupé, bloqué, pas chargé), tout avance au même rythme, en silence, avec le texte.
+ * réplique (mots, lèvres, force). Sans son (coupé, bloqué, pas chargé), Bilal et Khadija avancent au même rythme, en silence, avec leur texte.
+ * La voix d'un vrai lecteur, elle, ne s'avance jamais en silence : `sonOuvert` avant chaque phrase, `veiller` pendant, et `SonFerme` s'il se ferme.
  */
-import { maintenant } from "./base";
+import { chaque, maintenant } from "./base";
 import { decoder as decoderSans, passages, prendre } from "./passage";
 
 export type Mesure = {
@@ -24,21 +25,37 @@ const REPERE = 0.1;
 const decalageDe = (t: AudioBuffer) => { const d = t.getChannelData(0), n = Math.min(d.length, Math.round(0.3 * t.sampleRate)); for (let i = 0; i < n; i++) if (Math.abs(d[i]) > 0.3) return i / t.sampleRate - REPERE; return 0; };
 export const son = { coupe: false, /** La planche de la classe ne fait aucun bruit : c'est l'enseignant qui parle. */ planche: false };
 
-/** À appeler dans un toucher : les téléphones n'autorisent le son qu'après un geste. */
+/** Le son est-il ouvert ? Un appel, une alarme, un assistant vocal peuvent le fermer à tout moment, et la page, elle, reste à l'écran. */
+export const sonOuvert = () => ctx?.state === "running";
+/** À appeler dans un toucher : les téléphones n'autorisent le son qu'après un geste. Un son que l'appareil a fermé pour de bon s'ouvre à neuf ; ce qui est déjà chargé sert encore. */
 export const reveiller = () => {
-  if (ctx?.state === "running") return;
+  if (sonOuvert()) return;
   try {
     // iPhone : le son doit sortir même quand le bouton « silencieux » est mis, comme une vidéo.
     const nav = navigator as any; if (nav.audioSession) nav.audioSession.type = "playback";
-    if (!ctx) { const A = window.AudioContext || (window as any).webkitAudioContext; if (!A) return; ctx = new A(); gain = ctx.createGain(); gain.connect(ctx.destination); bruits_ = ctx.createGain(); bruits_.connect(gain); }
-    if (ctx.state !== "running") void ctx.resume();
+    if (!ctx || ctx.state === "closed") { const A = window.AudioContext || (window as any).webkitAudioContext; if (!A) return; ctx = new A(); gain = ctx.createGain(); gain.gain.value = son.coupe ? 0 : 1; gain.connect(ctx.destination); bruits_ = ctx.createGain(); bruits_.connect(gain); }
+    if (ctx.state !== "running") void (ctx.resume() as Promise<void> | undefined)?.catch(() => {});
     const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start();
   } catch { /* pas de son : la leçon marche en silence */ }
 };
 /** Le premier toucher vient d'ouvrir le son : un téléphone met un instant à le donner. On l'attend (une seconde et demie au plus), pour ne jamais dire un verset en silence. */
-export const sonPret = async () => { reveiller(); for (let i = 0; i < 100 && ctx && ctx.state !== "running"; i++) await new Promise((r) => setTimeout(r, 15)); return ctx?.state === "running"; };
+export const sonPret = async () => { reveiller(); for (let i = 0; i < 100 && ctx && !sonOuvert(); i++) await new Promise((r) => setTimeout(r, 15)); return sonOuvert(); };
+/** L'heure du son : elle s'arrête quand il se tait. Les mots d'un lecteur s'allument à cette heure-là, pas à celle de la page. */
+export const heureDuSon = () => ctx?.currentTime ?? 0;
+/** Le son s'est fermé : rien ne s'allume plus, et on le dit. Jamais un verset, ni une parole, en silence. */
+export class SonFerme extends Error {}
+/**
+ * À poser quand la voix d'un vrai lecteur part : `ferme` est appelée, une fois, dès que le son se ferme ; ou dès que son horloge ne bouge plus depuis
+ * une seconde, car un appareil peut dire « ouvert » un son que plus personne n'entend. Rend de quoi ne plus surveiller.
+ */
+export const veiller = (ferme: () => void) => {
+  let t = -1, vu = 0; const stop = chaque(() => {
+    const c = ctx, ici = maintenant(); if (c && c.state === "running") { if (c.currentTime !== t) { t = c.currentTime; vu = ici; return; } if (ici - vu < 1) return; ctx = null; void c.close().catch(() => {}); }
+    stop(); ferme();
+  }); return stop;
+};
 export const couper = (oui: boolean) => { son.coupe = oui; if (gain && ctx) gain.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.03); };
-document.addEventListener("visibilitychange", () => { if (ctx && !document.hidden && ctx.state === "suspended") void ctx.resume(); });
+document.addEventListener("visibilitychange", () => { if (ctx && !document.hidden && ctx.state === "suspended") void ctx.resume().catch(() => {}); });
 
 /** Les passages d'une longue lecture (passage.ts) : les derniers versets entendus (« 112:1 ») restent en mémoire, les autres s'en vont ; une parole, elle, reste. Un passage demandé deux fois ne se prend qu'une. */
 const GARDES = 8, recents: string[] = [], enRoute = new Map<string, Promise<boolean>>();

@@ -39,20 +39,37 @@ if (veut("coran")) {
  * Les leçons jouées. `paroles` : celles que la leçon apprend ; chacune a sa voix, mot par mot ; `aLire` : celles qui attendent encore la leur, la carte le dit.
  * `avant` : ce qui vient avant, la phrase du livre, mot pour mot ; `portee` : ce que la leçon ne fait pas, quand le livre en dit plus.
  * `moments` : chaque chapitre du livre, tel qu'il l'écrit, et l'étape de la leçon où « Jouer » l'ouvre (un essai de l'application relit les livres).
- * `ecrit` : ici, leurs phrases se lisent ; elles disent le sens d'une parole avec les mots du livre. `coran` : les sourates qu'on y récite.
+ * `ecrit` : ici, leurs phrases se lisent ; elles disent les gestes et le sens des paroles avec les mots du texte relu par le directeur (CONTENU-PRIERE-ET-ABLUTIONS.md).
+ * `coran` : les sourates qu'on y récite.
  */
+const AK = "On dit «\u00a0Allâhu akbar\u00a0»";
 const LECONS = {
   ablutions: { titre: "Les ablutions", avant: "Avant, on enlève ce qui empêche l'eau de toucher la peau, comme le vernis à ongles ou la colle.", paroles: ["bismillah", "attestation", "tawwabin"],
-    moments: { "Au début": 0, "Les mains": 1, "La bouche et le nez": 2, "Le visage": 3, "Les bras": 4, "La tête": 5, "Les oreilles": 5, "Les pieds": 6, "À la fin": 7, "Dans l'ordre": 8 } },
+    moments: { "Au début": 0, "Les mains": 1, "La bouche et le nez": 2, "Le visage": 3, "Les bras": 4, "La tête": 5, "Les oreilles": 5, "Les pieds": 6, "À la fin": 7, "Dans l'ordre": 8 },
+    ecrit: { we50: "La tête, maintenant : une seule fois ! On part du front, on va jusqu'au bas des cheveux… et on revient.", we60: "Et pour finir, les pieds. Le droit, puis le gauche, chevilles comprises.", we83: "Et les pieds, chevilles comprises !", wd16: "La tête : un seul passage, du front au bas des cheveux, et retour. Puis les oreilles." } },
   priere: { titre: "La prière", avant: "On fait l'intention dans son cœur, sans la dire.", portee: "Ici, une unité (rak'a) et le salut\u00a0; le reste est dans le livre.", paroles: ["takbir", "ruku", "leve", "louange", "sujud", "pardon", "salut"], aLire: ["salut"], coran: [1],
     moments: { "Debout": 0, "L'inclinaison": 1, "Le redressement": 2, "La prosternation": 3, "L'assise": 4, "La deuxième unité": 0, "S'il reste des unités": 0, "Le salut": 5 },
-    ecrit: { pe11: "On dit trois fois : gloire à mon Seigneur, l'Immense.", pe14: "On dit : notre Seigneur, à Toi la louange.", pe23: "On dit trois fois : gloire à mon Seigneur, le Très-Haut." } },
+    // Rien de religieux qui ne soit pas dans le texte relu, même juste (pilote, 26/12/2026) : ni le silence, ni la tranquillité, ni « au plus près d'Allah ».
+    ecrit: {
+      pe02: "Je suis prêt. Je te suis !", pe03: "Sans rien oublier ?", pe04: "Rien du tout ! Enfin… aide-moi quand même.",
+      pe10: `${AK} en levant les mains, et on s'incline. Le dos bien droit, les mains sur les genoux.`, pe11: "On dit trois fois : gloire à mon Seigneur, l'Immense.", pe12: "Encore un peu. Son dos doit être bien droit.",
+      pe13: "On se relève en levant les mains. Puis on reste debout, les mains sur la poitrine.", pe14: "On dit : notre Seigneur, à Toi la louange.", pe15: "Pas encore. Relève-le jusqu'en haut.",
+      pe20: `${AK}, et on se prosterne. Sept parties du corps touchent le sol. Tu les trouves ?`, pe22: "Le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds.", pe23: "On dit trois fois : gloire à mon Seigneur, le Très-Haut.",
+      pe24: `${AK}, et on s'assoit. On dit : Seigneur, pardonne-moi.`, pe25: `${AK}, et on se prosterne encore une fois, pareil.`, pe30: "À la fin, après le tachahhoud, on tourne la tête à droite, puis à gauche. C'est le salut.",
+      pe32: "Très bien ! Chaque geste à sa place.", pe33: "C'est grâce à mon guide !", pe39: "Et moi, je m'entraîne encore !",
+      pa02: "Et moi, je te suis, geste après geste.", pa04: `${AK} en levant les mains, et on s'incline : le dos droit, la tête au niveau du dos.`, pa05: "On se redresse en levant les mains. Puis on reste debout, les mains sur la poitrine.",
+      pa06: `${AK}, sans lever les mains, et on se prosterne. Sept appuis. Trouve-les tous.`, pa07: `${AK}, et on s'assoit. Puis on se prosterne une seconde fois.`, pa08: "Et après le tachahhoud, le salut : à droite, puis à gauche.", pa11: "Propre. Chaque geste à sa place.", pa12: "Avec un bon guide, c'est plus facile.",
+      pd02: "Et je vous suis, geste après geste.", pd04: `${AK} en levant les mains, et on s'incline : le dos droit, les mains sur les genoux.`, pd05: "On se redresse en levant les mains, puis on les repose sur la poitrine.",
+      pd06: `${AK}, sans lever les mains, et on se prosterne, sur sept appuis. Touchez-les.`, pd07: `${AK}, on s'assoit, on demande pardon, et l'on se prosterne une seconde fois.`, pd08: "Et pour finir, après le tachahhoud, le salut : à droite, puis à gauche.",
+      pd11: "On apprend une parole à la fois. Les autres sont dans le livre.", pd12: "Et le livre s'ouvre quand on veut.", pd13: "C'est cela, Bilal.", pd16: "C'est exact. La suite est dans le livre : le tachahhoud, puis la dernière assise.",
+    } },
 };
 const P = JSON.parse(lis("lecons/paroles-entieres.json")), textes = Object.fromEntries([...lis("moteur/paroles.ts").matchAll(/^ {2}(\w+): \{ ar: "([^"]+)"/gm)].map(([, n, ar]) => [n, ar])), { bruits } = JSON.parse(lis("lecons/e1-l02/mesures.json")), illustres = JSON.parse(lis("../supports-classe/illustres.json"));
 for (const [id, L] of Object.entries(LECONS)) if (veut(id)) {
   const paroles = {}; for (const n of L.paroles) { const x = P.paroles[`p-${n}`]; if (!x && L.aLire?.includes(n)) continue; if (!x || x.mots.length !== textes[n]?.split(" ").length) throw new Error(`${id} : la parole « ${n} » n'a pas sa voix, mot par mot`); paroles[`p-${n}`] = x; }
   // Les phrases de Bilal et de Khadija, sans ce qui ne sert qu'à fabriquer une voix.
   const dites = Object.fromEntries(Object.keys(repliques(id).tons).map((ton) => [ton, Object.fromEntries(lignes(id, ton).map(({ de, scene, dit, son, ...l }) => [l.id, L.ecrit?.[l.id] ? { ...l, texte: L.ecrit[l.id] } : l]))])), sources = { [P.source]: JSON.parse(lis("lecons/lecteur.json")).sources[P.source] };
+  for (const n of Object.keys(L.ecrit ?? {})) { const x = Object.values(dites).map((d) => d[n]).find(Boolean); if (!x || x.texte !== L.ecrit[n]) throw new Error(`${id} : la phrase « ${n} » n'existe pas`); }
   if (L.avant && !illustres.livres[id].pages.some((p) => p.note === L.avant || p.geste.includes(L.avant))) throw new Error(`${id} : « ${L.avant} » n'est plus la phrase du livre`);
   const petits = { ...bruits, fichier: `data:audio/mp4;base64,${readFileSync(join(ici, "bruits.m4a")).toString("base64")}`, poids: 0 };
   const C = L.coran && sourates(L.coran), donnees = { fatiha: C?.sourates[0].v ?? [], mot: "", verset: { fr: "", ref: "" }, mots: {}, coran: C?.sourates ?? [] };

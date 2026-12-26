@@ -36,7 +36,7 @@ export class Priere extends Support {
   protected imageDe(n: NomParole) { const [p, f] = ({ takbir: ["mains", 0], ruku: ["incline", 0], leve: ["poitrine", 0], louange: ["poitrine", 0], sujud: ["prosterne", 0], pardon: ["assis", 0], salut: ["assis", 1] } as Partial<Record<NomParole, [NomPosition, number]>>)[n] ?? ["debout", 0]; return dessinCorps(POSITIONS[p as NomPosition], f as number); }
   protected autres() { return [{ t: "Al-Fatiha", sous: "Debout, à chaque unité de prière.", v: "fatiha", f: () => this.fatiha("Les paroles") }]; }
   private F!: Fidele; private presses = 0; private rates = 0; private ordreFaux = 0; protected sobre = true;
-  protected aRenforcer() { return [...(this.rates > 2 ? ["les sept appuis"] : []), ...(this.presses > 4 ? ["la tranquillité"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
+  protected aRenforcer() { return [...(this.rates > 2 ? ["les sept appuis"] : []), ...(this.presses > 4 ? ["mener chaque geste jusqu'au bout"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
   protected motDuBut(): [string, number] | null { return this.enfant ? ["pe37", 1] : this.vous ? ["pd17", 2] : ["pa16", 2]; }
   private depart(i: number): NomPosition { return (["debout", "poitrine", "incline", "poitrine", "prosterne", "assis", "debout"] as const)[Math.max(0, i)]; }
   protected preparer(i: number) { this.F?.fermer(); this.F = new Fidele(this.monde, [this.depart(i)]); this.F.c.o.pose(0); if (i !== 6 && i >= 0) this.F.c.vers({ o: 1 }); if (i > 0 && i < 6) this.T.mettre("k-seule"); }
@@ -63,14 +63,6 @@ export class Priere extends Support {
   }
   /** Les paroles arrivent : la carte prend la place, avec la position dessinée dans un coin ; l'élève la garde aussi longtemps qu'il veut. */
   private async dire(nom: NomParole, fois?: number) { const image = dessinCorps(this.F.position(), this.F.face.x); this.F.c.vers({ o: 0 }); await this.e.pause(0.14); await this.parole(nom, { fois, image }); this.F.c.vers({ o: 1, k: 1, y: 500 }); await this.e.pause(0.15); }
-  /** On reste immobile : le doigt posé, le temps que chaque os retrouve sa place. */
-  private async tenir(secondes: number) {
-    const m = this.monde, F = this.F, c = () => points(F.position()).epaule, g = svg("g", { class: "apparait" }, m.devant), L = 2 * Math.PI * 92; svg("circle", { r: 92, fill: "none", stroke: m.theme.filet, "stroke-width": 16 }, g); const a = svg("circle", { r: 92, fill: "none", stroke: m.theme.accent, "stroke-width": 16, "stroke-linecap": "round", transform: "rotate(-90)", "stroke-dasharray": `${L}`, "stroke-dashoffset": L }, g), place = c(); g.setAttribute("transform", `translate(${place.x} ${place.y + 60})`); this.e.apres(() => g.remove());
-    this.consigne("Pose ton doigt sur lui, et ne bouge plus.", "Posez le doigt sur lui, et ne bougez plus."); this.guide(() => ["tenir", [{ x: place.x, y: place.y + 60 }]], 1); const { p, ok } = promesse(); let tient = false, k = 0, dit = 0;
-    const f = chaque((_, dt) => { k = Math.max(0, Math.min(1, k + (tient ? dt / secondes : -dt * 1.6))); a.setAttribute("stroke-dashoffset", String(L * (1 - k))); if (k >= 1) { f(); lache(); ok(); } }); this.e.apres(f);
-    const lache = m.prise(this.e, { bas: (q) => { if (Math.hypot(q.x - place.x, q.y - place.y - 60) > 240) return; tient = true; bruit("appui-1", 0.6); return true; }, haut: () => { tient = false; if (k > 0.1 && k < 1) { this.presses++; if (dit++ < 1) this.reagit("pe15", "pa16", "pd17", this.enfant ? {} : { seg: 3 }); } } });
-    await this.e.attend(p); this.guide(null); this.consigne(null); bruit("pose-1", 1.1); g.remove();
-  }
 
   // ═════════ 0. Debout ═════════
   private async debout() {
@@ -88,7 +80,7 @@ export class Priere extends Support {
   private async incline() { this.lance("pe10", "pa04", "pd04"); await this.mener(["poitrine", "mains", "incline"], "tete", { tu: "Glisse, et incline-le jusqu'au bout.", vous: "Glissez, et inclinez-le jusqu'au bout.", trop: () => void this.reagit("pe12", "pa16", "pd17", this.enfant ? {} : { seg: this.vous ? 1 : 0 }) }); this.monde.rond(points(this.F.position(1)).epaule, this.monde.theme.accent, 60, 200); this.lance("pe11", null, null); await this.dire("ruku"); }
 
   // ═════════ 2. Le redressement ═════════
-  private async redresse() { this.lance("pe13", "pa05", "pd05"); await this.mener(["incline", "mains", "poitrine"], "tete", { tu: "Relève-le, doucement.", vous: "Relevez-le, doucement.", trop: () => void this.reagit("pe15", "pa16", "pd17", this.enfant ? {} : { seg: 3 }) }); if (!this.enfant) await this.dire("leve"); await this.tenir(this.enfant ? 1.8 : 2.2); this.lance("pe14", null, null); await this.dire("louange"); }
+  private async redresse() { this.lance("pe13", "pa05", "pd05"); await this.mener(["incline", "mains", "poitrine"], "tete", { tu: "Relève-le jusqu'en haut.", vous: "Relevez-le jusqu'en haut.", trop: () => void this.reagit("pe15", "pa16", "pd17", this.enfant ? {} : { seg: 3 }) }); await this.dire("leve"); this.lance("pe14", null, null); await this.dire("louange"); }
 
   // ═════════ 3. La prosternation : sept appuis ═════════
   private async prosterne() {
@@ -102,7 +94,7 @@ export class Priere extends Support {
 
   // ═════════ 4. L'assise, puis la seconde prosternation ═════════
   private async assis() {
-    this.lance("pe24", "pa07", "pd07"); await this.mener(["prosterne", "assis"], "tete", { tu: "Fais-le asseoir, bien calme.", vous: "Faites-le asseoir, bien calme." }); await this.dire("pardon");
+    this.lance("pe24", "pa07", "pd07"); await this.mener(["prosterne", "assis"], "tete", { tu: "Fais-le asseoir.", vous: "Faites-le asseoir." }); await this.dire("pardon");
     this.lance("pe25", null, null); await this.mener(["assis", "prosterne"], "tete", { tu: "Et une deuxième prosternation.", vous: "Et une seconde prosternation." }); await this.dire("sujud"); await this.but(1, this.presses < 7); this.F.va(["prosterne", "assis"]); this.F.c.vers({ o: 1 }); this.F.s.w = 6; this.F.s.c = 1; await this.e.pause(0.9);
   }
 
