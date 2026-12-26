@@ -28,6 +28,8 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
+import 'package:rewayah_academy/features/livres_classe/libelles_livre_classe.dart'
+    show titreLivreClasse;
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
@@ -299,7 +301,7 @@ void main() {
       );
       expect(bouton.hitTestable(), findsOneWidget, reason: '$taille');
       await tester.tap(bouton);
-      // La premiere page est Al-Fatiha.
+      // La premiere page ouvre le livre : on ecoute la premiere sourate.
       expect(ouverts, <(int, int, AgeLivre)>[(1, 1, AgeLivre.enfants)]);
       expect(tester.takeException(), isNull, reason: '$taille');
       await capturerLivre(
@@ -367,7 +369,9 @@ void main() {
       );
       expect(bouton.hitTestable(), findsOneWidget, reason: '$taille');
       await tester.tap(bouton);
-      expect(joues, <(String, AgeLivre)>[('Au début', AgeLivre.enfants)]);
+      expect(joues, <(String, AgeLivre)>[
+        ('Avant de commencer', AgeLivre.enfants),
+      ]);
       expect(tester.takeException(), isNull, reason: '$taille');
     }
 
@@ -375,7 +379,7 @@ void main() {
     joues.clear();
     _appareil = StockagePreferencesMemoire();
     await _ouvrir(tester, LivreClasse.ablutions, onJouer: jouer);
-    for (int page = 1; page <= 14; page++) {
+    for (int page = 1; page <= 22; page++) {
       if (page > 1) {
         await tester.tap(_suivante);
         await tester.pumpAndSettle();
@@ -383,20 +387,28 @@ void main() {
       await tester.tap(bouton);
     }
     expect(joues.map(((String, AgeLivre) j) => j.$1), <String>[
+      'Avant de commencer',
+      'Partie 1\u00a0: Du début au visage',
       'Au début',
       'Les mains',
       'La bouche et le nez',
       'Le visage',
+      'Révision 1',
+      'Partie 2\u00a0: Des bras aux pieds',
       'Les bras',
       'Les bras',
       'La tête',
       'Les oreilles',
       'Les pieds',
       'Les pieds',
+      'Révision 2',
+      'Partie 3\u00a0: Quand on a fini',
       'À la fin',
       'À la fin',
       'À la fin',
+      'Révision 3',
       "Dans l'ordre",
+      'La pratique complète',
     ]);
   });
 
@@ -424,20 +436,28 @@ void main() {
         await tester.pumpAndSettle();
         page++;
       }
-      expect(page, 27);
-      // Le tachahhoud, la derniere assise, les cinq prieres : dans le livre.
-      expect(sans, <int>[16, 17, 18, 19, 21, 22, 23, 24, 27]);
+      expect(page, 37);
+      // Le tachahhoud et la derniere assise, avec leurs revisions, et les cinq
+      // prieres : dans le livre.
+      expect(sans, <int>[21, 22, 23, 24, 25, 27, 29, 30, 31, 32, 35, 36]);
       expect(joues.toSet(), <String>{
+        'Avant de commencer',
+        'Partie 1\u00a0: Debout',
         'Debout',
+        'Révision 1',
+        "Partie 2\u00a0: S'incliner, se prosterner",
         "L'inclinaison",
         'Le redressement',
         'La prosternation',
         "L'assise",
         'La deuxième unité',
+        'Révision 2',
         "S'il reste des unités",
+        'Partie 4\u00a0: La fin de la prière',
         'Le salut',
+        'La pratique complète',
       });
-      expect(joues, hasLength(18));
+      expect(joues, hasLength(25));
       expect(tester.takeException(), isNull);
     },
   );
@@ -963,6 +983,32 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('le Coran en grands mots s ouvre sur sa page d ouverture : elle '
+      'n est dans aucune sourate, et l en-tete ne lui en invente pas', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, LivreClasse.coran);
+    expect(_pages(tester), <int>[1]);
+    // Le titre, puis une ligne vide : la page ne bouge pas a la suivante.
+    expect(_entete(tester).split(' | ').take(2), <String>[
+      titreLivreClasse(LivreClasse.coran),
+      '',
+    ]);
+    final SemanticsHandle semantique = tester.ensureSemantics();
+    final Finder page = find.byKey(PageLivreClasse.contenuKey).hitTestable();
+    expect(tester.getSemantics(page).label, isNot(contains('0')));
+    // La page d'apres est la premiere d'Al-Fatiha.
+    await tester.tap(_suivante);
+    await tester.pumpAndSettle();
+    expect(_pages(tester), <int>[2]);
+    expect(
+      _entete(tester),
+      contains(t.livresClasse.versets(sourate: 'Al-Fatiha', debut: 1, fin: 4)),
+    );
+    semantique.dispose();
     expect(tester.takeException(), isNull);
   });
 

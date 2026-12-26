@@ -144,6 +144,9 @@ String _versets(String sourate, int debut, int fin) => debut == fin
   final LieuLivre l = page.lieu;
   final List<ChapitreLivre> table = livre.chapitres(version);
   if (livre.coran) {
+    // La page qui ouvre le livre n'est dans aucune sourate : elle n'a que son
+    // numero.
+    if (l.chapitre == 0) return ('', '');
     final String sourate = nomDeLaSourate(ref, l.chapitre);
     return (_versets(sourate, l.debut, l.fin), sourate);
   }
@@ -152,11 +155,12 @@ String _versets(String sourate, int debut, int fin) => debut == fin
       ? table.elementAtOrNull(l.chapitre - 1)
       : table.elementAtOrNull(l.chapitre);
   final String? code = ici?.code;
-  // Une annonce, un petit texte : « Chapitre 7 : L'ecriture… » ; son titre est
-  // ecrit en grand sur la page.
+  // Une annonce, un petit texte : « Chapitre 7 : L'ecriture… », « Partie 2 : Des
+  // bras aux pieds » (l'espace y est parfois insecable) ; son titre est ecrit en
+  // grand sur la page.
   if (code == null) {
     final String titre = ici?.titre ?? '';
-    return (titre, titre.split(' : ').first);
+    return (titre, titre.split(RegExp(r'\s: ')).first);
   }
   // Une lecon qui apprend une sourate se dit comme dans le Coran : la sourate,
   // avec le nom que la page ecrit, et ses versets.
@@ -221,6 +225,8 @@ String? endroitEnMots(WidgetRef ref, PlaceLecture place) {
   if (livre == null || p == null) return null;
   final LieuLivre l = p.lieu;
   if (livre == LivreClasse.coran) {
+    // La page qui ouvre le livre n'est dans aucune sourate.
+    if (l.chapitre == 0) return null;
     return _versets(nomDeLaSourate(ref, l.chapitre), l.debut, l.fin);
   }
   // Une table d'avant ne range plus les memes lecons : la partie, sans plus.

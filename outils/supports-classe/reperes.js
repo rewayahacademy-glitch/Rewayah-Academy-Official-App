@@ -12,7 +12,8 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
 const [, , adresse, racine, ...reste] = process.argv, neuve = reste.includes("--nouvelle-edition") ? reste[reste.indexOf("--nouvelle-edition") + 1] : null, GARDE = path.join(__dirname, "reperes.json");
 /** La famille de repères de chaque livre, telle que la base la nomme (accord avec la session de l'application, 25/12/2026). « Juz 'Amma en grands mots » est de la famille du Coran : la base en a déjà les versets. */
 const FAMILLES = { apprendre: "lire", ablutions: "ablutions", priere: "priere", invocations: "invocations" }, PARTIES = ["lettres", "voyelles", "lecture", "sourates"], AGES = ["enfants", "adolescents", "adultes"];
-/** Un livre dessiné : une page, un code. La parole de la page le nomme, sinon son dessin ; ici, les pages que ni l'un ni l'autre ne suffit à reconnaître. */
+/** Un livre dessiné : un geste, une page, un code. La parole du geste le nomme, sinon son dessin ; ici, ceux que ni l'un ni l'autre ne suffit à reconnaître. Les pages sans geste (l'ouverture, l'annonce d'une partie, une révision, la pratique) ne se
+ * donnent pas : elles ne sont pas des repères, mais elles comptent parmi les pages. En ajouter ou en ôter une ne demande donc pas de nouvelle édition. */
 const NOMMEES = { priere: { "Debout|poitrine|amin": "fatiha", "Debout|poitrine|": "sourate", "La prosternation|prosterne|sujud": "sujud-2", "La deuxième unité|unite|": "deuxieme-unite", "S'il reste des unités|leve|takbir": "unites-suivantes", "Le salut|droite|salut": "salut-droite", "Le salut|gauche|salut": "salut-gauche", "Les cinq prières|unites|": "cinq-prieres" } };
 const nommee = (livre, p) => NOMMEES[livre]?.[`${p.moment}|${p.dessin}|${p.parole ?? ""}`], codeDe = (livre, p) => nommee(livre, p) ?? (livre === "invocations" ? p.dessin : p.parole || p.dessin);
 /** Huit pages de suite s'appellent « Debout » : ce qui distingue une page des autres du même moment. Sa parole, en lettres latines, ou sa phrase, telles que le livre les écrit ; sans « on dit : », qui annonce la parole. */
@@ -22,13 +23,14 @@ const stop = (t) => { console.log("ARRÊT : " + t); process.exit(1); };
 
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); await p.goto(adresse); await p.waitForFunction(() => window.__classe);
-  const { U, S, T, I } = await p.evaluate(([PARTIES, AGES]) => { const L = window.__classe, U = {}, S = {}, T = {}; for (const g of PARTIES) for (const a of AGES) { L.genre = g; L.age = a; U[`${g} ${a}`] = L.unites.map((u) => [u.code, u.lignes.length]); if (a === "enfants") for (const u of L.unites) { if (u.sourate) S[u.code] = [u.sourate, u.versets[0]]; if (/^T\d+$/.test(u.code)) T[u.code] = u.titre; } } return { U, S, T, I: Object.fromEntries(Object.entries(L.C.illustres.livres).map(([k, v]) => [k, v.pages.map(({ moment, dessin, parole, geste }) => ({ moment, dessin, parole, geste, lit: L.C.illustres.paroles[parole]?.lit }))])) }; }, [PARTIES, AGES]); await b.close();
+  const { U, S, T, I, F } = await p.evaluate(([PARTIES, AGES]) => { const L = window.__classe, U = {}, S = {}, T = {}; for (const g of PARTIES) for (const a of AGES) { L.genre = g; L.age = a; U[`${g} ${a}`] = L.unites.map((u) => [u.code, u.lignes.length]); if (a === "enfants") for (const u of L.unites) { if (u.sourate) S[u.code] = [u.sourate, u.versets[0]]; if (/^T\d+$/.test(u.code)) T[u.code] = u.titre; } } return { U, S, T, I: Object.fromEntries(Object.entries(L.C.illustres.livres).map(([k, v]) => [k, v.pages.map(({ moment, dessin, parole, geste }) => ({ moment, dessin, parole, geste, lit: L.C.illustres.paroles[parole]?.lit }))])), F: Object.fromEntries(Object.keys(L.C.illustres.livres).map((k) => { L.genre = k; L.langue = "fr"; return [k, L.PI.map((f) => ({ moment: f.moment, geste: f.neuve ? null : f.k }))]; })) }; }, [PARTIES, AGES]); await b.close();
   for (const g of PARTIES) for (const a of AGES) if (JSON.stringify(U[`${g} ${a}`]) !== JSON.stringify(U[`${g} enfants`])) stop(`« ${g} » n'a pas les mêmes leçons ou les mêmes lignes en ${a}`);
   /** Une ouverture, une annonce, une fin de chapitre ne se donnent pas à lire. Un petit texte (T), le tableau des lettres (A) et celui des sourates (S) se prennent entiers. */
   const lecons = PARTIES.flatMap((g) => U[`${g} enfants`]).filter(([, n]) => n > 0).map(([c, n]) => [c, /^(T\d+|A|S)$/.test(c) ? 1 : n]);
   const jour = { apprendre: lecons, ...Object.fromEntries(Object.entries(I).map(([l, P]) => [l, P.map((x) => [codeDe(l, x), 1])])) };
   for (const [l, R] of Object.entries(jour)) { const C = R.map(([c]) => c); if (new Set(C).size !== C.length) stop(`« ${l} » : deux repères ont le même code (${C.filter((c, i) => C.indexOf(c) !== i)})`); for (const [c, n] of R) if (!/^[A-Za-z0-9-]{1,24}$/.test(c) || !(n >= 1)) stop(`« ${l} » : repère illisible, ${c} ${n}`); }
   for (const [l, P] of Object.entries(I)) { const D = P.map((x) => `${x.moment} : ${detailDe(l, x)}`), deux = D.filter((d, i) => D.indexOf(d) !== i); if (deux.length) stop(`« ${l} » : deux pages se disent de la même façon (${deux})`); }
+  for (const [l, P] of Object.entries(I)) { const K = F[l].filter((f) => f.geste !== null); if (K.length !== P.length || K.some((f, i) => f.geste !== i || f.moment !== P[i].moment)) stop(`« ${l} » : les pages ne montrent pas ses gestes un à un, dans l'ordre`); }
   const garde = fs.existsSync(GARDE) ? JSON.parse(fs.readFileSync(GARDE, "utf8")) : {};
   for (const [l, R] of Object.entries(jour)) {
     const E = (garde[l] ??= []), d = E.at(-1); if (d && JSON.stringify(d.reperes) === JSON.stringify(R)) continue;
@@ -59,9 +61,13 @@ ${Object.entries(garde).map(([l, E]) => `  LivreClasse.${l}: <int, List<Repere>>
 const Map<PartieLivre, List<String>> codesDesLecons = <PartieLivre, List<String>>{
 ${PARTIES.map((g) => `  PartieLivre.${g}: <String>[${liste(U[`${g} enfants`], ([c]) => `'${c}'`)}],\n`).join("")}};
 
-/// Le code de chaque page d'un livre dessine : les memes a tout age.
+/// Une page sans geste, dans [codesDesPages] : l'ouverture, l'annonce d'une
+/// partie, une revision. Elle ne se donne pas.
+const String sansGeste = '.';
+
+/// Le code du geste de chaque page d'un livre dessine : les memes a tout age.
 const Map<PartieLivre, List<String>> codesDesPages = <PartieLivre, List<String>>{
-${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(jour[l], ([c]) => `'${c}'`)}],\n`).join("")}};
+${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(F[l], (f) => (f.geste === null ? "sansGeste" : `'${jour[l][f.geste][0]}'`))}],\n`).join("")}};
 
 /// Les lecons qui apprennent une sourate : son numero, et le verset de leur
 /// premiere ligne.
@@ -74,12 +80,13 @@ ${Object.entries(T).map(([c, x]) => `  '${c}': ${mot(x)},\n`).join("")}};
 
 /// Le moment de chaque page d'un livre dessine, tel que le livre l'ecrit.
 const Map<PartieLivre, List<String>> momentsDesPages = <PartieLivre, List<String>>{
-${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(I[l], (x) => mot(x.moment))}],\n`).join("")}};
+${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(F[l], (f) => mot(f.moment))}],\n`).join("")}};
 
 /// Ce qui distingue une page des autres du meme moment : sa parole, en lettres
-/// latines, ou le debut de sa phrase, tels que le livre les ecrit.
+/// latines, ou le debut de sa phrase, tels que le livre les ecrit ; rien pour une
+/// page sans geste.
 const Map<PartieLivre, List<String>> detailsDesPages = <PartieLivre, List<String>>{
-${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(I[l], (x) => mot(detailDe(l, x)))}],\n`).join("")}};
+${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(F[l], (f) => (f.geste === null ? "''" : mot(detailDe(l, I[l][f.geste]))))}],\n`).join("")}};
 `);
   fs.writeFileSync(path.join(racine, "tool/reperes_des_livres.csv"), "famille,edition,ordre,ou,rangs\n" + Object.entries(garde).flatMap(([l, E]) => E.flatMap((e) => e.reperes.map(([c, n], i) => `${FAMILLES[l]},${e.edition},${i + 1},${c},${n}\n`))).join(""));
   console.log(Object.entries(garde).map(([l, E]) => `${l} : édition ${E.at(-1).edition}, ${E.at(-1).reperes.length} repères, ${E.at(-1).reperes.reduce((s, [, n]) => s + n, 0)} rangs`).join(" ; "));

@@ -24,6 +24,7 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `moteur/studio.tsx`, `trouvees.tsx` | Le studio où le lecteur enregistre ; les vraies voix trouvées, à écouter. |
 | `moteur/classe.ts` | **Les pages pour la classe**, à feuilleter aux trois tailles : sept livres, sans jeu et sans son. Ils sont composés dans `outils/supports-classe/`. |
 | `moteur/illustre.ts` | Une page illustrée : un geste, un dessin, une parole. Un dessin de 1000 sur 1700, le même partout. |
+| `moteur/structure.ts` | L'ouverture d'un livre illustré, l'annonce d'une partie, sa révision, la pratique complète. Les phrases sont dans `outils/supports-classe/structure-<livre>.json`. |
 | `supports/classe/` | Les dessins de ces pages : `gestes.ts` (les ablutions), `figures.ts` (les postures de la prière, sans visage, en quatre versions), `moments.ts` (les dix-neuf moments des invocations). |
 | `supports/<support>/` | `lecon.ts` (l'élève), `planche.ts` (l'enseignant), et ses dessins. La liste : `supports/index.ts`. |
 | `supports/coran/mushaf.ts` | **Le Coran aux grands mots, seulement le texte.** Il sert aussi à la Fatiha de la prière. |
@@ -57,7 +58,8 @@ PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale 
 node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
 node essais/apprendre.js <adresse>            # quarante et une situations d'élève : réécouter dix fois, bloquer sur un mot, aller au verset 5, perdre la connexion…
 node essais/ecrans.js <adresse>               # sept écrans, 38 sourates, trois grandeurs : aucun mot coupé, aucun bouton hors de vue
-node essais/classe.js <adresse>               # les sept livres de classe sur sept écrans (961 pages de texte, 1440 pages illustrées, et les pages de garde) : aucun mot coupé, le Coran entier, les mêmes lignes partout, et sur une page anglaise aucun mot français
+node essais/classe.js <adresse>               # les sept livres de classe sur sept écrans (les pages de texte, les pages illustrées, et les pages de garde) : aucun mot coupé, le Coran entier, les mêmes lignes partout, et sur une page anglaise aucun mot français
+node essais/structure.js <adresse>           # l'ouverture, les annonces, les révisions et la pratique des livres illustrés : rien de plus que ce qui est relu, et chaque numéro de page est le bon
 node essais/traits.mjs                       # sans page : chaque mot du Mushaf entier et de nos paroles, aucun trait ailleurs qu'entre deux lettres
 node essais/couverture.js <adresse>          # la page de garde de chaque livre : avancer, revenir, sauter, changer d'âge, et retrouver l'endroit
 node essais/a-relire.js <adresse de la page à relire>   # répondre, changer d'avis, signaler un texte, rouvrir ; et la vérité si rien ne s'enregistre

@@ -10,7 +10,7 @@
  * Moushaf de l'application, les autres des livres.
  */
 import { annonce, fin, ouverture, texte } from "./annonces";
-import { assiette, BAS, BD, BG, boite, c, cadre, coins, DR, enTete, fenetre, G, haute, hautTete, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TEXTE, TITRE, ARABE, COURANTE, tete, teteFine, trait, versetsDe } from "./dessin";
+import { assiette, BAS, BD, BG, boite, c, cadre, coins, DR, enTete, fenetre, G, haute, hautTete, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, parole, phrase, pied, pleine, posee, r2, rect, reperes, rond, rosace, t, taillePour, TEXTE, TITRE, ARABE, COURANTE, tete, teteFine, trait, versetsDe } from "./dessin";
 import { allonger, Ecriture, mesurer, Place, ramasser, Traits } from "./ligne";
 import type { Age, Classe, Lecture, Sourate, Unite } from "./classe";
 import { dessin, Langue, Livre3, livreEn, NOMS } from "./illustre";
@@ -19,8 +19,8 @@ import type { Qui } from "../supports/classe/figures";
 // ───────── Le Coran ─────────
 /** La taille des mots du Coran, en millièmes de la largeur de la page. La page d'aujourd'hui, avec ses quinze lignes : 50. */
 export const CORAN: Record<Age, number> = { enfants: 133, adolescents: 110, adultes: 90 };
-/** Où commencent les lignes : sous le nom de la sourate et la basmala, sous son nom seul (Al-Fatiha), ou en haut d'une page qui suit. Puis la hauteur d'une ligne, en cadratins : la plus serrée, la plus aérée. */
-export const HAUTS = { basmala: 414, nom: 208, suite: 104 }, PAS = [1.62, 2.02] as const;
+/** Où commencent les lignes : sous le nom de la sourate et la basmala, sous son nom seul (Al-Fatiha), en haut d'une page qui suit, ou sous le rappel qu'elle porte. Puis la hauteur d'une ligne, en cadratins : la plus serrée, la plus aérée. */
+export const HAUTS = { basmala: 414, nom: 208, suite: 104, rappel: 200 }, PAS = [1.62, 2.02] as const;
 const blanc = 14; // entre deux bandes
 
 /** Les morceaux d'une ligne du Coran : [verset, premier mot, dernier mot exclu], à la suite. La marque ferme le verset, et reste près de son dernier mot. */
@@ -35,19 +35,31 @@ const finDeSourate = (S: Sourate, l: number[]) => l.at(-3) === S.v.length && l.a
 export const auMilieu = (S: Sourate, l: number[]) => S.s === 112 && l.length === 3 && l[0] === 2 && l[1] === 0 && l[2] === 2;
 /** Le plus grand blanc d'une dernière ligne, en cadratins, avant de la poser au milieu : dans le Coran, puis pour la dernière rangée d'un verset, dans un livre de lecture. */
 export const COURTE = { coran: 0.55, phrase: 1 };
-/** `lecon` : la même page, ligne pour ligne, dans « Les sourates courtes » : la leçon en haut, à la place du juz ; et les endroits où deux règles s'entendent (`marques`), dits au bas de la page. */
-export const pageCoran = (S: Sourate, L: number[][], { em, debut, n, lecon, marques = {} }: { em: number; debut: boolean; n: number; lecon?: string; marques?: Record<string, [number, ...Endroit][]> }) => {
-  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + (lecon ? t(lecon, G, y, debut ? 24 : 30, c.surFort, { a: "start", f: TITRE, g: 700 }) : t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" })), vues = new Set<number>(), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc, E = L.map((l) => morceaux(S, l)), base = h / 2 + assiette(E.flatMap((X) => X.flatMap((m) => m.mot ?? [])), h, em);
+/** Un verset rappelé : son contour, et sa largeur, en millièmes de cadratin (outils/supports-classe/rappels.py). */
+export type Rappel = { large: number; trace: string };
+/**
+ * En haut de la page qui suit une coupe (pilote, 24/12/2026 : « deux pages dont la seconde reprend en tête, en plus clair, le début du serment : rappel visuel, pas une répétition récitée ») : le premier verset de la suite, plus
+ * petit, plus clair, sans bande et sans numéro ; puis trois points, et un filet. C'est un dessin, pas un texte : ce verset est à sa place une page plus tôt, et un lecteur d'écran ne doit pas le lire ici.
+ */
+const TAILLE_RAPPEL = 60, rappeler = ({ large, trace }: Rappel) => {
+  const l = (large * TAILLE_RAPPEL) / 1000, d = 500 + (l + 92) / 2; let z = `<g data-dessin="rappel" transform="translate(${r2(d - l)} 160) scale(${TAILLE_RAPPEL / 1000})"><path d="${trace}" fill="${c.pale}"/></g>`; for (let i = 0; i < 3; i++) z += rond(d - l - 40 - i * 24, 146, 4.5, c.pale);
+  return z + trait(G, 190, DR, 190, c.filet, 2.4);
+};
+/** Au bas des deux pages d'une coupe, hors du cadre du Coran, après les versets (pilote, 24/12/2026) : sur la première, que la phrase n'est pas finie ; sur la seconde, ce qu'est le rappel. */
+const AU_BAS = { suite: ["La phrase continue", "à la page suivante."], rappel: ["Un rappel pour les yeux :", "on ne le récite pas."] }, direAuBas = (q: keyof typeof AU_BAS) => AU_BAS[q].map((x, i) => t(x, G, 1636 + i * 40, 34, c.doux, { a: "start" })).join("");
+/** `rappel` : le verset à rappeler en haut de la page, quand elle suit une coupe. `tourne` : la page finit à cette coupe, et la phrase continue sur la suivante. `lecon` : la même page, ligne pour ligne, dans « Les sourates courtes » : la leçon en haut, à la place du juz ; et les endroits où deux règles s'entendent (`marques`), dits au bas de la page. */
+export const pageCoran = (S: Sourate, L: number[][], { em, debut, n, rappel, tourne, lecon, marques = {} }: { em: number; debut: boolean; n: number; rappel?: Rappel; tourne?: boolean; lecon?: string; marques?: Record<string, [number, ...Endroit][]> }) => {
+  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + (lecon ? t(lecon, G, y, debut ? 24 : 30, c.surFort, { a: "start", f: TITRE, g: 700 }) : t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" })), vues = new Set<number>(), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : rappel ? HAUTS.rappel : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc, E = L.map((l) => morceaux(S, l)), base = h / 2 + assiette(E.flatMap((X) => X.flatMap((m) => m.mot ?? [])), h, em);
   let s = ""; if (debut) {
     s += haut(190, 60) + enTete(nom, 111);
     if (S.basmala) s += parole(S.basmala, G, DR, 328, 114, ARABE);
-  } else s += haut(84, 58);
+  } else s += haut(84, 58) + (rappel ? rappeler(rappel) : "");
   L.forEach((l, i) => {
     const y = y0 + i * pas, P = pleine(E[i], G, DR, em, finDeSourate(S, l) || auMilieu(S, l) ? COURTE.coran : undefined); s += fondsVersets(P, y, h, em, 30);
     if (lecon) for (const v of new Set(P.map((p) => p.v!))) for (const r of [8, 9]) { const M = (marques[`${S.s}:${v}`] ?? []).filter((m) => m[0] === r).map((m) => m.slice(1) as Endroit), z = M.length ? surligner(M, P.filter((p) => p.v === v), G, y + base, em, r === 9 ? c.long : c.regle) : ""; if (z) vues.add(r); s += z; }
     s += posee(P, G, y + base, em);
   });
-  return s + pied(n, n === 1 ? "fr" : undefined) + legende(vues);
+  return s + pied(n, debut && S.s === 1 ? "fr" : undefined) + (tourne ? direAuBas("suite") : rappel ? direAuBas("rappel") : "") + legende(vues);
 };
 /** Au bas de la page d'une sourate : ce que dit chaque couleur. Elle ne se dit que si on la voit. */
 const legende = (vues: Set<number>) => ([[8, c.regle, "noun ou tanwin"], [9, c.long, "allongement long"]] as const).filter(([r]) => vues.has(r)).map(([r, coul, m]) => (r === 8 ? rect(G, 1626, 30, 30, coul, 6) + t(m, G + 44, 1650, 25, c.doux, { a: "start" }) : rect(DR - 30, 1626, 30, 30, coul, 6) + t(m, DR - 44, 1650, 25, c.doux, { a: "end" }))).join("");
@@ -237,38 +249,64 @@ export const pageLue = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: 
 
 // ───────── Les livres illustrés ─────────
 /** La plus grande taille d'une parole, par âge ; une parole d'un ou deux mots peut la dépasser, pour aller elle aussi d'un bord à l'autre (`composer.ts`). */
-export const PAROLE: Record<Age, number> = { enfants: 128, adolescents: 116, adultes: 102 };
+export const PAROLE: Record<Age, number> = { enfants: 134, adolescents: 108, adultes: 86 };
+/**
+ * Ce que l'âge change dans une page illustrée, dès la première (directeur, 24/12/2026 : « quand tu cliques entre les différents types d'affichage, rien ne change sur l'écran » ; pilote, le même jour : les pages sont
+ * refaites, aucun mot ne change). Les plus petits lisent les plus grands mots ; le dessin prend la place qui reste, donc il grandit quand les mots rapetissent. `large` : la part de la page que remplit une ligne de la
+ * parole. Toutes les lignes d'une page gardent la même longueur, mais une ligne plus courte a des mots plus petits : sans cela, une parole longue avait la même taille pour tous. `plancher` : la parole ne descend
+ * jamais plus bas ; sa ligne s'allonge d'abord (`composer.ts`).
+ */
+export const MISE: Record<Age, { titre: [number, number, number, number]; phrase: number; avant: number; passage: number; note: number; lit: number; sens: number; large: number; plancher: number }> = {
+  enfants: { titre: [60, 50, 52, 1], phrase: 58, avant: 47, passage: 38, note: 36, lit: 41, sens: 38, large: 1, plancher: 94 },
+  adolescents: { titre: [52, 44, 45, 0.92], phrase: 47, avant: 39, passage: 33, note: 32, lit: 37, sens: 34, large: 0.89, plancher: 80 },
+  adultes: { titre: [46, 38, 39, 0.84], phrase: 39, avant: 33, passage: 29, note: 29, lit: 33, sens: 31, large: 0.78, plancher: 68 },
+};
+/** Le titre du haut : sur une ligne, sinon sur deux, jamais plus ; aussi grand que l'âge le permet, et toujours un cran plus petit qu'à l'âge d'avant, même quand c'est la place qui commande. `titre` : la plus grande taille sur une ligne, la plus petite, la plus grande sur deux, la part de la place. */
+const titreDe = (dit: string, place: number, [un, moins, deux, part]: [number, number, number, number]): [number, string[]] => {
+  const seul = Math.floor(Math.min(un, (part * 100 * place) / largeur(dit, 100, TITRE, 700))); if (seul >= moins) return [seul, [dit]]; const enDeux = (k: number) => lignesDe(dit, place, k, { f: TITRE, g: 700 });
+  let k = 52; while (k > 24 && enDeux(k).length > 2) k--; const T = Math.min(deux, Math.floor(part * k)); return [T, enDeux(T)];
+};
+/** Où commence et où finit une ligne de la parole, qui remplit cette part de la page. */
+export const bordsParole = (part: number): [number, number] => { const l = ((DR - G) * part) / 2, m = (G + DR) / 2; return [m - l, m + l]; };
 const FOIS: Record<Langue, string[]> = { fr: ["", "une fois", "", "trois fois"], en: ["", "once", "", "three times"] };
 const goutte = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -17 C 10 -5, 11 2, 11 4 A 11 11 0 1 1 -11 4 C -11 2, -10 -5, 0 -17 Z" fill="#86D0FF" stroke="#2F86C5" stroke-width="2.4"/></g>`;
 /** « trois fois » : autant de gouttes, ou de ronds, puis les mots. */
 const fois = (n: number, eau: boolean, langue: Langue, cx: number, y: number) => { const m = FOIS[langue][n], l = largeur(m, 34, undefined, 700), p = 40, x = cx - (n * p + 12 + l) / 2; return Array.from({ length: n }, (_, i) => (eau ? goutte(x + p * (i + 0.5), y - 9, 1.05) : rond(x + p * (i + 0.5), y - 12, 12, c.accent))).join("") + t(m, x + n * p + 12, y, 34, c.encre, { a: "start", g: 700 }); };
-/** Un dessin dans son cadre : debout sur le bas du cadre, aussi grand que possible. */
-const image = (n: string, q: Qui, langue: Langue, x: number, y: number, l: number, h: number) => { const { svg, vue } = dessin(n, q, langue), [vx, vy, vl, vh] = vue, k = Math.min(l / vl, h / vh); return `<g data-dessin="1" transform="translate(${(x + (l - vl * k) / 2 - vx * k).toFixed(2)} ${(y + h - vh * k - vy * k).toFixed(2)}) scale(${k.toFixed(4)})">${svg}</g>`; };
-const forme = (n: string, q: Qui) => { const [, , l, h] = dessin(n, q).vue; return l / h; };
+/** Un dessin dans son cadre : debout sur le bas du cadre, aussi grand que possible. `monte` : la part du vide qui passe sous lui, pour une scène qui a son propre sol. */
+export const image = (n: string, q: Qui, langue: Langue, x: number, y: number, l: number, haut: number, monte = 0) => { const { svg, vue } = dessin(n, q, langue), [vx, vy, vl, vh] = vue, k = Math.min(l / vl, haut / vh), h = haut - (haut - vh * k) * monte; return `<g data-dessin="1" transform="translate(${(x + (l - vl * k) / 2 - vx * k).toFixed(2)} ${(y + h - vh * k - vy * k).toFixed(2)}) scale(${k.toFixed(4)})">${svg}</g>`; };
+export const forme = (n: string, q: Qui) => { const [, , l, h] = dessin(n, q).vue; return l / h; };
 
-export const pageIllustree = (I: Classe["illustres"], livre: Livre3, langue: Langue, i: number, age: Age, q: Qui, lire: boolean) => {
-  const { titre, pages } = livreEn(I, livre, langue), P = pages[i], W = DR - G, e = 14, y0 = 180, eau = livre === "ablutions", court = livre === "invocations"; let s = "";
+/** Le dessin garde au moins un cinquième de la page. */
+export const DESSIN_MIN = 330;
+/** Avec « Lecture et sens », une parole longue ne laissait presque rien au dessin : elle prend alors les coupes de l'âge au-dessus, moins de lignes, toujours aussi longues ; le reste de la page ne change pas. */
+/** `i` : le rang de la page parmi celles d'`illustres.json` ; `n` : son numéro dans le livre, avec les pages de structure. */
+export const pageIllustree = (I: Classe["illustres"], livre: Livre3, langue: Langue, i: number, age: Age, q: Qui, lire: boolean, n = i + 1) => {
+  const ages = (["enfants", "adolescents", "adultes"] as Age[]).slice(["enfants", "adolescents", "adultes"].indexOf(age)), toutes = ages.map((coupes) => () => mettre(I, livre, langue, i, age, q, lire, coupes, n)); let mieux = toutes[0]();
+  for (const suivante of toutes.slice(1)) { if (mieux.dessin >= DESSIN_MIN) break; const p = suivante(); if (p.dessin > mieux.dessin) mieux = p; } return mieux.page;
+};
+const mettre = (I: Classe["illustres"], livre: Livre3, langue: Langue, i: number, age: Age, q: Qui, lire: boolean, coupes: Age, n: number) => {
+  const { titre, pages } = livreEn(I, livre, langue), P = pages[i], M = MISE[age], W = DR - G, e = 14, y0 = 180, eau = livre === "ablutions", court = livre === "invocations"; let s = "";
   // En haut : dans les invocations, ce que l'on fait (« Au réveil, on dit : ») ; ailleurs, le moment, et la phrase vient sous le dessin.
-  const place = W - largeur(titre, 28) - 40, dit = court ? P.geste : P.moment, T0 = [52, 48, 44].find((k) => largeur(dit, k, TITRE, 700) <= place) ?? 38, L0 = T0 > 38 ? [dit] : lignesDe(dit, place, 38, { f: TITRE, g: 700 }); s += rect(0, 0, LARGE, 160, c.fort) + phrase(L0, G, 80 + T0 * 0.37 - ((L0.length - 1) * T0 * 1.25) / 2, T0, c.surFort, { a: "start", f: TITRE, g: 700 }, 1.25) + t(titre, DR, 98, 28, c.douxFort, { a: "end" });
+  const place = W - largeur(titre, 28) - 40, dit = court ? P.geste : P.moment, [T0, L0] = titreDe(dit, place, M.titre); s += rect(0, 0, LARGE, 160, c.fort) + phrase(L0, G, 80 + T0 * 0.37 - ((L0.length - 1) * T0 * 1.25) / 2, T0, c.surFort, { a: "start", f: TITRE, g: 700 }, 1.25) + t(titre, DR, 98, 28, c.douxFort, { a: "end" });
   type Bloc = { h: number; dessine: (y: number, h: number) => string }; const H: Bloc[] = [], boiteTexte = (L: { l: string[]; T: number; coul: string; o?: Parameters<typeof t>[5]; avant?: number }[], plus = 0, bas?: (y: number) => string, marge = 28): Bloc => { const h = L.reduce((n, x) => n + x.l.length * x.T * 1.32 + (x.avant ?? 0), 0) + 2 * marge + plus; return { h, dessine: (y, H1) => { let z = rect(BG, y, BD - BG, H1, c.autre, 30), k = y + (H1 - h) / 2 + marge; for (const x of L) { k += x.avant ?? 0; z += phrase(x.l, 500, k + x.T * 0.94, x.T, x.coul, x.o, 1.32); k += x.l.length * x.T * 1.32; } return z + (bas?.(k) ?? ""); } }; };
-  if (P.passage) { const ar = I.paroles.takbir.ar, L = lignesDe(P.passage, 560, 33); H.push({ h: 112, dessine: (y, h) => rect(BG, y, BD - BG, h, c.autre, 30) + rect(650, y + 10, BD - 660, h - 20, c.bande, 22) + phrase(L, G + 8, y + h / 2 + 12 - ((L.length - 1) * 42) / 2, 33, c.encre, { a: "start" }, 1.27) + parole(ar, 678, BD - 38, milieu(y, h, 66, ar.split(" "), COURANTE), 66) }); }
+  if (P.passage) { const ar = I.paroles.takbir.ar, k = M.passage, em = 2 * k, x = 650 + (66 - em) * 2, L = lignesDe(P.passage, x - G - 40, k); H.push({ h: Math.max(em * 1.7, L.length * k * 1.27 + 40), dessine: (y, h) => rect(BG, y, BD - BG, h, c.autre, 30) + rect(x, y + 10, BD - x - 10, h - 20, c.bande, 22) + phrase(L, G + 8, y + h / 2 + k * 0.36 - ((L.length - 1) * k * 1.27) / 2, k, c.encre, { a: "start" }, 1.27) + parole(ar, x + 28, BD - 38, milieu(y, h, em, ar.split(" "), COURANTE), em) }); }
   const seul = P.dessin === "ordre" || P.dessin === "unites", iDessin = H.length; H.push({ h: 0, dessine: () => "" });
-  if (!court) { const T = P.parole ? 38 : 46, L = lignesDe(P.geste, W - 24, T), f = !P.parole && P.fois; H.push(boiteTexte([{ l: L, T, coul: c.encre }], f ? 58 : 0, f ? (y) => fois(f, eau, langue, 500, y + 44) : undefined, P.parole ? 20 : 32)); }
+  if (!court) { const T = P.parole ? M.avant : M.phrase, L = lignesDe(P.geste, W - 24, T), f = !P.parole && P.fois; H.push(boiteTexte([{ l: L, T, coul: c.encre }], f ? 58 : 0, f ? (y) => fois(f, eau, langue, 500, y + 44) : undefined, P.parole ? 20 : 32)); }
   const texteBas: Parameters<typeof boiteTexte>[0] = []; let femme: Bloc | null = null;
   if (P.parole) {
-    const R = I.paroles[P.parole], L = R.lignes[age][1].map((l) => l.replace(/\s+/g, " ").trim()), em = R.lignes[age][0], f = R.coran ? ARABE : COURANTE; // une demande qui est un verset du Coran garde l'écriture du Moushaf
-    L.forEach((l) => H.push({ h: em * 1.5 + 34, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + parole(l, G, DR, milieu(y, h, em, l.split(" "), f), em, f) }));
+    const R = I.paroles[P.parole], [em0, coupees, part0] = R.lignes[coupes], L = coupees.map((l) => l.replace(/\s+/g, " ").trim()), k0 = coupes === age ? 1 : Math.max(1, M.large / part0), em = em0 * k0, [g0, d0] = bordsParole(part0 * k0), f = R.coran ? ARABE : COURANTE; // une demande qui est un verset du Coran garde l'écriture du Moushaf
+    L.forEach((l) => H.push({ h: em * 1.5 + 34, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + parole(l, g0, d0, milieu(y, h, em, l.split(" "), f), em, f) }));
     if (P.fois) H.push({ h: 58, dessine: (y, h) => fois(P.fois!, eau, langue, 500, y + h / 2 + 12) });
-    if (P.noteAr) { const ar = P.noteAr, m = Math.min(92, taillePour([ar], 420, 92)); femme = { h: 134, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + t(P.note!, G + 8, y + h / 2 + 11, 33, c.encre, { a: "start" }) + parole(ar, DR - 10 - 430, DR - 10, milieu(y, h, m, ar.split(" "), COURANTE), m) }; H.push(femme); }
-    if (lire) texteBas.push({ l: lignesDe(R.lit, W - 40, 38), T: 38, coul: c.accent }, { l: lignesDe(langue === "fr" ? R.fr : I.en.paroles[P.parole].sens, W - 40, 35, { g: 500 }), T: 35, coul: c.encre, o: { g: 500 }, avant: 8 }); if (lire && P.noteLit) texteBas.push({ l: lignesDe(`${P.note} ${P.noteLit}`, W - 40, 33), T: 33, coul: c.accent, avant: 10 });
+    if (P.noteAr) { const ar = P.noteAr, m = taillePour([ar], 420 * M.large, 2.8 * M.passage); femme = { h: 4 * M.passage, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + t(P.note!, G + 8, y + h / 2 + 11, M.passage, c.encre, { a: "start" }) + parole(ar, DR - 10 - 430, DR - 10, milieu(y, h, m, ar.split(" "), COURANTE), m) }; H.push(femme); }
+    if (lire) texteBas.push({ l: lignesDe(R.lit, W - 40, M.lit), T: M.lit, coul: c.accent }, { l: lignesDe(langue === "fr" ? R.fr : I.en.paroles[P.parole].sens, W - 40, M.sens, { g: 500 }), T: M.sens, coul: c.encre, o: { g: 500 }, avant: 8 }); if (lire && P.noteLit) texteBas.push({ l: lignesDe(`${P.note} ${P.noteLit}`, W - 40, 33), T: 33, coul: c.accent, avant: 10 });
   }
-  if (P.note && !P.noteAr) texteBas.push({ l: lignesDe(P.note, W - 40, 31, { g: 500 }), T: 31, coul: c.doux, o: { g: 500 }, avant: texteBas.length ? 12 : 0 }); if (texteBas.length) H.push(boiteTexte(texteBas));
-  // Le dessin prend la place qui reste, sans dépasser sa propre forme ; s'il en reste encore, les bandes et les textes respirent.
-  const pris = H.reduce((n, b) => n + b.h, 0) + e * (H.length - 1), reste = BAS - y0 - pris, plein = seul ? 1e4 : W / forme(P.dessin, q) + 56, hd = Math.min(reste, Math.max(plein, 520)), libre = (reste - hd) / (H.length - 1 || 1);
-  H[iDessin] = { h: hd, dessine: (y, h) => (P.dessin === "unites" ? cinqPrieres(I, langue, y, h) : P.dessin === "ordre" ? neufGestes(I, q, langue, y, h) : fenetre(BG, y, BD - BG, h, [34, 34, 34, 34], c.lavis, image(P.dessin, q, langue, G, y + 14, W, h - 14))) };
-  let y = y0; H.forEach((b, k) => { const h = b.h + (k === iDessin ? 0 : Math.min(60, libre)); s += b.dessine(y, h); y += h + e; }); return s + pied(i + 1, i ? undefined : langue);
+  if (P.note && !P.noteAr) texteBas.push({ l: lignesDe(P.note, W - 40, M.note, { g: 500 }), T: M.note, coul: c.doux, o: { g: 500 }, avant: texteBas.length ? 12 : 0 }); if (texteBas.length) H.push(boiteTexte(texteBas));
+  // Le dessin prend la place qui reste, sans dépasser sa propre forme ; s'il en reste encore, les bandes et les textes respirent, puis le cadre du dessin monte jusqu'en haut : aucune page ne finit sur un vide.
+  const pris = H.reduce((n, b) => n + b.h, 0) + e * (H.length - 1), reste = BAS - y0 - pris, plein = seul ? 1e4 : W / forme(P.dessin, q) + 56, juste = Math.min(reste, Math.max(plein, 520)), libre = Math.min(60, (reste - juste) / (H.length - 1 || 1)), hd = reste - libre * (H.length - 1);
+  H[iDessin] = { h: hd, dessine: (y, h) => (P.dessin === "unites" ? cinqPrieres(I, langue, age, y, h) : P.dessin === "ordre" ? neufGestes(I, q, langue, y, h) : fenetre(BG, y, BD - BG, h, [34, 34, 34, 34], c.lavis, image(P.dessin, q, langue, G, y + 14, W, h - 14, court && P.dessin !== "eternuer" ? 0.4 : 0))) };
+  let y = y0; H.forEach((b, k) => { const h = b.h + (k === iDessin ? 0 : libre); s += b.dessine(y, h); y += h + e; }); return { page: s + pied(n, i ? undefined : langue), dessin: hd };
 };
 /** Les cinq prières : un rond par unité. Le nom français, puis le nom arabe en lettres latines, dessous. */
-const cinqPrieres = (I: Classe["illustres"], langue: Langue, y: number, h: number) => { const e = 14, p = Math.min(204, (h - 4 * e) / 5); return I.unites.map(([nom, latin, n], i) => { const Y = y + i * (p + e), m = Y + p / 2; return rect(BG, Y, BD - BG, p, i % 2 ? c.autre : c.bande, 30) + t(langue === "fr" ? nom : I.en.unites[i], G + 14, m - 4, 44, c.encre, { a: "start", f: TITRE, g: 700 }) + t(latin, G + 14, m + 44, 31, c.doux, { a: "start" }) + Array.from({ length: n }, (_, k) => rond(590 + k * 54, m, 18, c.accent)).join("") + t(String(n), DR - 34, m + 21, 60, c.surLavis, { f: TITRE, g: 700 }); }).join(""); };
+const cinqPrieres = (I: Classe["illustres"], langue: Langue, age: Age, y: number, h: number) => { const e = 14, p = (h - 4 * e) / 5, k = MISE[age].passage / 33; return I.unites.map(([nom, latin, n], i) => { const Y = y + i * (p + e), m = Y + p / 2; return rect(BG, Y, BD - BG, p, i % 2 ? c.autre : c.bande, 30) + t(langue === "fr" ? nom : I.en.unites[i], G + 14, m - 4, 44 * k, c.encre, { a: "start", f: TITRE, g: 700 }) + t(latin, G + 14, m + 44 * k, 31 * k, c.doux, { a: "start" }) + Array.from({ length: n }, (_, k) => rond(590 + k * 54, m, 18, c.accent)).join("") + t(String(n), DR - 34, m + 21 * k, 60 * k, c.surLavis, { f: TITRE, g: 700 }); }).join(""); };
 /** Les neuf gestes des ablutions, dans l'ordre : le dessin de chaque page, en petit. */
 const neufGestes = (I: Classe["illustres"], q: Qui, langue: Langue, y: number, h: number) => { const e = 14, l = (BD - BG - 2 * e) / 3, p = (h - 2 * e) / 3, N = NOMS[langue]; return I.livres.ablutions.pages.filter((x) => x.dessin in N).map((x, i) => { const X = BG + (i % 3) * (l + e), Y = y + Math.floor(i / 3) * (p + e), n = x.fois ?? 0; return fenetre(X, Y, l, p - 92, [26, 26, 0, 0], c.lavis, image(x.dessin, q, langue, X + 12, Y + 10, l - 24, p - 102)) + coins(X, Y + p - 92, l, 92, [0, 0, 26, 26], c.bande) + t(`${i + 1}. ${N[x.dessin]}`, X + l / 2, Y + p - 54, 28, c.encre, { g: 700 }) + Array.from({ length: n }, (_, k) => goutte(X + l / 2 + (k - (n - 1) / 2) * 34, Y + p - 22, 0.8)).join(""); }).join(""); };
