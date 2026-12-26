@@ -1,8 +1,9 @@
 // Le reseau coupe, puis revient, pendant qu'une conversation est ouverte. Rien ne
 // bouge (directeur, 12/12/2026 : « la barre du reseau coupe ne doit pas pousser le
 // contenu ») : ni les messages, ni la case d'ecriture, dont la ligne reste au-
-// dessus du clavier. Tant que dure la coupure, la tete de la conversation dit
-// « Vous etes hors ligne » dans une ligne qu'elle a deja.
+// dessus du clavier. Tant que dure la coupure, le cercle Compte porte l'icone « hors
+// ligne » ; la ou on ne le voit pas, la tete de la conversation dit « Vous etes
+// hors ligne » dans une ligne qu'elle a deja.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -145,7 +146,14 @@ void main() {
             taille: ecran.taille,
             clavier: clavier,
           ), reglage: reglage);
-          await verifierCoupureEnConversation(tester, reseau, clavier: clavier);
+          expect(
+            await verifierCoupureEnConversation(
+              tester,
+              reseau,
+              clavier: clavier,
+            ),
+            _cercleVu(role, ecran.taille, clavier, reglage.interface),
+          );
         });
       }
     }
@@ -272,3 +280,16 @@ void main() {
 
 /// Vrai la ou la conversation est une page a elle.
 bool conversationAuTelephone(Size taille) => taille.width < 600;
+
+/// Vrai la ou on voit le cercle Compte, qui dit alors la coupure : a cote de la
+/// page. Le clavier passe devant lui, sauf a la direction ; sur un telephone
+/// couche, en Mode Accessibilite, il est plus bas que la fenetre.
+bool _cercleVu(
+  RoleMessages role,
+  Size taille,
+  double clavier,
+  InterfaceMode interface,
+) =>
+    !conversationAuTelephone(taille) &&
+    (clavier == 0 || role == RoleMessages.direction) &&
+    !(taille.height < 600 && interface == InterfaceMode.enfant);

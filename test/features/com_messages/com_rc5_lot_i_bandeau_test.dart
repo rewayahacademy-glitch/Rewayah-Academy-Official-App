@@ -5,8 +5,8 @@
 // Ce signal n'est plus un bandeau (directeur, 12/12/2026 : « la barre du reseau
 // coupe ne doit pas pousser le contenu ») : « Vous etes hors ligne » dans
 // l'en-tete de la conversation ou sous le titre de la page, ou l'icone du cercle
-// Compte la ou la barre du bas la montre. Que rien ne bouge a la coupure ni au
-// retour : `coupure_sans_bouger_test.dart` et
+// Compte la ou on le voit. Que rien ne bouge a la coupure ni au retour :
+// `coupure_sans_bouger_test.dart` et
 // `test/core/reseau/coupure_des_pages_test.dart`.
 
 import 'package:flutter/widgets.dart';
@@ -58,7 +58,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await annonces.monterAdministration(tester, horsLigne: true);
-      _unSeulSignal();
+      _unSeulSignal(auCercle: true);
     });
 
     testWidgets('Publier une annonce de Classe', (WidgetTester tester) async {

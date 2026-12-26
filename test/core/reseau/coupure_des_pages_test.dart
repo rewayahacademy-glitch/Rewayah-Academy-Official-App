@@ -3,17 +3,14 @@
 // Notifications, Communaute, et la liste des messages. Rien n'y bouge (directeur,
 // 12/12/2026 : « la barre du reseau coupe ne doit pas pousser le contenu »). Tant
 // que dure la coupure, elle se dit a un seul endroit : l'icone du cercle Compte la
-// ou il la montre, sinon une ligne sous le titre, dans l'espace deja vide.
+// ou on le voit, sinon une ligne sous le titre, dans l'espace deja vide.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
-import 'package:rewayah_academy/core/widgets/halo_compte.dart';
-import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/features/com_annonces/administration_communications_page.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
@@ -27,19 +24,6 @@ import '../../support/demo/communications/com_annonces_demo.dart'
 import '../../support/ecrans_larges.dart';
 import '../../support/messages_par_role.dart';
 
-/// Ce qui dit la coupure, tant qu'elle dure.
-enum _Dit {
-  /// L'icone « hors ligne » du cercle Compte, dans la barre du bas.
-  cercle,
-
-  /// « Vous etes hors ligne », sous le titre.
-  titre,
-
-  /// Ni l'un ni l'autre : la page n'a pas de titre, et le bouton du compte de la
-  /// direction ne porte pas encore l'icone.
-  avisSeul,
-}
-
 /// Une page, et comment elle s'ouvre.
 typedef _Page = ({
   String nom,
@@ -51,10 +35,10 @@ typedef _Page = ({
     required bool arabe,
   })
   ouvrir,
-  _Dit Function(Size taille) dit,
+  // Vrai quand c'est le cercle Compte qui dit la coupure, faux quand c'est le
+  // titre de la page.
+  bool Function(Size taille, double echelle) auCercle,
 });
-
-bool _telephone(Size taille) => taille.width < 600;
 
 List<Override> _direction(ReseauPilote reseau) => <Override>[
   ...surchargesAdministrationDemo(
@@ -81,7 +65,7 @@ final List<_Page> _pages = <_Page>[
           echelleTexte: echelle,
           arabe: arabe,
         ),
-    dit: (Size taille) => _telephone(taille) ? _Dit.avisSeul : _Dit.titre,
+    auCercle: (Size _, double _) => true,
   ),
   (
     nom: 'Nouvelle annonce de la direction',
@@ -105,9 +89,10 @@ final List<_Page> _pages = <_Page>[
             find.byKey(AdministrationCommunicationsPage.cleNouvelle),
           );
         },
-    dit: (Size _) => _Dit.titre,
+    auCercle: (Size _, double _) => true,
   ),
   (
+    // Montee seule, sans coquille : aucun cercle Compte autour d'elle.
     nom: "Annonce d'une Classe",
     ouvrir:
         (
@@ -123,7 +108,7 @@ final List<_Page> _pages = <_Page>[
           echelleTexte: echelle,
           arabe: arabe,
         ),
-    dit: (Size _) => _Dit.titre,
+    auCercle: (Size _, double _) => false,
   ),
   (
     // Le cercle Compte y porte un evenement (une notification a lire).
@@ -144,7 +129,7 @@ final List<_Page> _pages = <_Page>[
           echelle: echelle,
           autres: <Override>[reseau.surcharge],
         ),
-    dit: (Size _) => _Dit.titre,
+    auCercle: (Size _, double _) => false,
   ),
   (
     nom: 'Communauté',
@@ -162,7 +147,9 @@ final List<_Page> _pages = <_Page>[
           arabe: arabe,
           autres: <Override>[reseau.surcharge],
         ),
-    dit: (Size taille) => _telephone(taille) ? _Dit.cercle : _Dit.titre,
+    // Telephone couche, texte agrandi : le cercle est plus bas que la fenetre.
+    auCercle: (Size taille, double echelle) =>
+        taille.height > 600 || echelle == 1,
   ),
   (
     nom: 'Liste des messages',
@@ -182,49 +169,31 @@ final List<_Page> _pages = <_Page>[
           arabe: arabe,
           surcharges: <Override>[reseau.surcharge],
         ),
-    dit: (Size taille) => _telephone(taille) ? _Dit.cercle : _Dit.titre,
+    auCercle: (Size _, double _) => true,
   ),
 ];
 
-/// La roue du cercle Compte, que l'icone « hors ligne » remplace un moment.
-final Finder _pastille = find.byKey(HaloCompte.pastilleReglagesKey);
-
-/// La coupure, puis le retour, sur la page affichee ; [dit] : ce qui le dit.
+/// La coupure, puis le retour, sur la page affichee ; [auCercle] : le cercle
+/// Compte la dit, et non le titre.
 Future<void> _verifierLaCoupure(
   WidgetTester tester,
-  ReseauPilote reseau,
-  _Dit dit,
-) async {
+  ReseauPilote reseau, {
+  required bool auCercle,
+}) async {
   // Le cercle Compte se retourne a l'arrivee d'un evenement.
   await tester.pump(AppMouvement.retournementHalo);
   await tester.pump();
   expect(mentionHorsLigne, findsNothing);
-  final Map<String, Rect> avant = placesAffichees(sauf: _pastille);
+  expect(coupureAuCercle, findsNothing);
+  final Map<String, Rect> avant = placesAffichees();
   expect(avant, isNotEmpty);
 
   await reseau.couper(tester);
-  final Map<String, Rect> pendant = placesAffichees(
-    sauf: find.byWidgetPredicate(
-      (Widget w) =>
-          w.key == HaloCompte.pastilleReglagesKey ||
-          w.key == MentionHorsLigne.cle,
-    ),
-  );
-  verifierRienNeBouge(avant, pendant);
-  expect(coupureAuCercle, dit == _Dit.cercle ? findsOneWidget : findsNothing);
-  expect(mentionHorsLigne, dit == _Dit.titre ? findsOneWidget : findsNothing);
-  if (dit == _Dit.titre) {
-    final Rect mention = tester.getRect(mentionHorsLigne);
-    final Rect ecran = Offset.zero & tester.view.physicalSize;
-    expect(ecran.expandToInclude(mention), ecran);
-    verifierNeRecouvreRien(
-      mention,
-      placesAffichees(sauf: mentionHorsLigne, rognees: true),
-    );
-  }
+  verifierRienNeBouge(avant, placesAffichees());
+  expect(verifierUnSeulSigne(tester), auCercle);
 
   await reseau.retablir(tester);
-  verifierRienNeBouge(avant, placesAffichees(sauf: _pastille));
+  verifierRienNeBouge(avant, placesAffichees());
   expect(mentionHorsLigne, findsNothing);
   expect(coupureAuCercle, findsNothing);
   expect(tester.takeException(), isNull);
@@ -264,7 +233,11 @@ void main() {
                 echelle: echelle,
                 arabe: arabe,
               );
-              await _verifierLaCoupure(tester, reseau, page.dit(taille));
+              await _verifierLaCoupure(
+                tester,
+                reseau,
+                auCercle: page.auCercle(taille, echelle),
+              );
             },
           );
         }
@@ -272,29 +245,8 @@ void main() {
     });
   }
 
-  testWidgets('Mode Accessibilité, au téléphone : le cercle Compte y est une '
-      "tuile sans icône d'état, le titre dit la coupure", (
-    WidgetTester tester,
-  ) async {
-    final ReseauPilote reseau = ReseauPilote();
-    await monterMessagesPour(
-      tester,
-      RoleMessages.famille,
-      ouverte: false,
-      taille: telephone,
-      interface: InterfaceMode.enfant,
-      surcharges: <Override>[reseau.surcharge],
-    );
-    await _verifierLaCoupure(tester, reseau, _Dit.titre);
-  });
-
   group('La cloche ouverte :', () {
     final Finder ligne = find.text(t.notifications.cloche.horsLigne);
-    final Finder signaux = find.byWidgetPredicate(
-      (Widget w) =>
-          w.key == HaloCompte.pastilleReglagesKey ||
-          (w is Text && w.data == t.notifications.cloche.horsLigne),
-    );
 
     for (final Size taille in const <Size>[
       telephone,
@@ -321,11 +273,11 @@ void main() {
       testWidgets('$taille, le réseau coupe pendant la lecture : la liste ne '
           'bouge pas', (WidgetTester tester) async {
         final ReseauPilote reseau = await ouvrir(tester, coupe: false);
-        final Map<String, Rect> avant = placesAffichees(sauf: signaux);
+        final Map<String, Rect> avant = placesAffichees(sauf: ligne);
         await reseau.couper(tester);
-        verifierRienNeBouge(avant, placesAffichees(sauf: signaux));
+        verifierRienNeBouge(avant, placesAffichees(sauf: ligne));
         await reseau.retablir(tester);
-        verifierRienNeBouge(avant, placesAffichees(sauf: signaux));
+        verifierRienNeBouge(avant, placesAffichees(sauf: ligne));
         expect(tester.takeException(), isNull);
       });
 
@@ -342,13 +294,13 @@ void main() {
               )
               .visible;
           expect(dite(), isTrue);
-          final Map<String, Rect> avant = placesAffichees(sauf: signaux);
+          final Map<String, Rect> avant = placesAffichees(sauf: ligne);
           await reseau.retablir(tester);
           expect(dite(), isFalse);
-          verifierRienNeBouge(avant, placesAffichees(sauf: signaux));
+          verifierRienNeBouge(avant, placesAffichees(sauf: ligne));
           await reseau.couper(tester);
           expect(dite(), isTrue);
-          verifierRienNeBouge(avant, placesAffichees(sauf: signaux));
+          verifierRienNeBouge(avant, placesAffichees(sauf: ligne));
           expect(tester.takeException(), isNull);
         },
       );

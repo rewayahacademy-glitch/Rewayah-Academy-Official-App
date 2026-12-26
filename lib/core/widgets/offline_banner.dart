@@ -100,21 +100,50 @@ class CoupureDiteAuCercle extends InheritedWidget {
   /// Marque le sous-arbre.
   const CoupureDiteAuCercle({
     required this.dite,
+    this.enBas = true,
     required super.child,
     super.key,
   });
 
-  /// Vrai quand le cercle porterait l'icone : il est la, et aucun evenement ne
+  /// Vrai quand le cercle porterait l'icone : on le voit, et aucun evenement ne
   /// lui prend sa place.
   final bool dite;
 
-  /// Vrai quand le cercle au-dessus de [context] dit la coupure.
-  static bool de(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<CoupureDiteAuCercle>()?.dite ??
-      false;
+  /// Le cercle est en bas de l'ecran, ou le clavier passe devant lui ; faux chez
+  /// la direction : au telephone il est dans la barre du haut, sinon au pied d'une
+  /// colonne qui se raccourcit au-dessus du clavier.
+  final bool enBas;
+
+  /// Vrai quand le cercle au-dessus de [context] dit la coupure, le [clavier]
+  /// ouvert ou non.
+  static bool de(BuildContext context, {required bool clavier}) {
+    final CoupureDiteAuCercle? ici = context
+        .dependOnInheritedWidgetOfExactType<CoupureDiteAuCercle>();
+    return ici != null && ici.dite && !(clavier && ici.enBas);
+  }
 
   @override
-  bool updateShouldNotify(CoupureDiteAuCercle ancien) => dite != ancien.dite;
+  bool updateShouldNotify(CoupureDiteAuCercle ancien) =>
+      dite != ancien.dite || enBas != ancien.enBas;
+}
+
+/// Dit a [builder] si le reseau de l'appareil est coupe. Hors de toute
+/// ProviderScope (galerie, test de composant), en ligne.
+class PendantLaCoupure extends StatelessWidget {
+  /// Cree l'ecoute.
+  const PendantLaCoupure({required this.builder, super.key});
+
+  /// Le contenu ; `coupe` : l'appareil est hors ligne, en ce moment.
+  final Widget Function(BuildContext context, bool coupe) builder;
+
+  @override
+  Widget build(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() == null
+      ? builder(context, false)
+      : Consumer(
+          builder: (BuildContext ici, WidgetRef ref, Widget? _) =>
+              builder(ici, ref.watch(horsLigneProvider).value ?? false),
+        );
 }
 
 /// Dit a [builder] si c'est a la tete de la page, ou de la conversation, de dire
@@ -162,20 +191,12 @@ class _EtatSelonLaCoupure extends State<SelonLaCoupure>
   }
 
   @override
-  Widget build(BuildContext context) {
-    // Hors de toute ProviderScope (galerie, test de composant), en ligne.
-    if (context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() ==
-        null) {
-      return widget.builder(context, false);
-    }
-    return Consumer(
-      builder: (BuildContext ici, WidgetRef ref, Widget? _) {
-        final bool coupe = ref.watch(horsLigneProvider).value ?? false;
-        final bool auCercle = CoupureDiteAuCercle.de(ici) && !_clavier;
-        return widget.builder(ici, coupe && !auCercle);
-      },
-    );
-  }
+  Widget build(BuildContext context) => PendantLaCoupure(
+    builder: (BuildContext ici, bool coupe) => widget.builder(
+      ici,
+      coupe && !CoupureDiteAuCercle.de(ici, clavier: _clavier),
+    ),
+  );
 }
 
 /// « Vous etes hors ligne », en toutes lettres, dans une ligne que la tete a
