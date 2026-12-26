@@ -13,3 +13,5 @@
 }
 /* Une tablette : la course et ses ronds se voient d'un peu plus loin. */
 @media (min-width:700px) and (min-height:900px){.couloir{grid-template-columns:78px minmax(0,1fr);font-size:20px}.barre{height:26px}.barre i,.jauge i{width:20px;height:20px}}
+/* À la fin, la lettre à renforcer se lit en premier : deux fois la taille des mots, sans écarter les lignes. */
+.revoir bdi{vertical-align:-.38em;margin:-.42em .02em}.revoir .lettre-ronde{display:block;width:2.1em;height:2.06em}
