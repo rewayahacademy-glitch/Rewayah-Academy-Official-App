@@ -166,11 +166,13 @@ Future<GoRouter> monterCompte(
 }
 
 /// Monte un ecran seul, avec le vrai theme et la locale de l'application.
+/// [avis] : la couche des avis de l'application, ou les resultats se lisent.
 Future<void> monterEcran(
   WidgetTester tester,
   Widget ecran, {
   List<Override> surcharges = const <Override>[],
   Size taille = const Size(390, 844),
+  bool avis = false,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -185,6 +187,7 @@ Future<void> monterEcran(
             locale: TranslationProvider.of(context).flutterLocale,
             supportedLocales: AppLocaleUtils.supportedLocales,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            builder: avis ? coucheAvisDeTest : null,
             home: ecran,
           ),
         ),

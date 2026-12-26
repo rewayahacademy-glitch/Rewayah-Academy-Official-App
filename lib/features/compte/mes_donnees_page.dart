@@ -7,6 +7,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_mes_donnees.dart';
 import '../../core/finance/format_montant.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -71,22 +72,7 @@ final Provider<bool> mesDonneesDisponiblesProvider = Provider.autoDispose<bool>(
 /// La longueur maximale du motif (le serveur refuse au-dela).
 const int motifLongueurMax = 500;
 
-/// Ce que dit la ligne sous « Telecharger une copie ».
-enum RetourCopie {
-  /// Le fichier est enregistre.
-  reussi,
-
-  /// La copie n'a pas pu etre preparee.
-  echec,
-
-  /// Pas de reseau.
-  horsLigne,
-
-  /// Le serveur refuse ce compte.
-  refuse,
-}
-
-/// Ce que dit la ligne sous la demande de suppression.
+/// Ce qu'est devenue la demande de suppression, dit en haut de l'ecran.
 enum RetourDemande {
   /// La demande est enregistree.
   envoyee,
@@ -171,16 +157,6 @@ class MesDonneesPage extends ConsumerStatefulWidget {
   /// Le champ du motif.
   static const Key motifKey = ValueKey<String>('mes-donnees-motif');
 
-  /// La ligne qui dit ce qu'est devenue la copie.
-  static const Key retourCopieKey = ValueKey<String>(
-    'mes-donnees-retour-copie',
-  );
-
-  /// La ligne qui dit ce qu'est devenue la demande.
-  static const Key retourDemandeKey = ValueKey<String>(
-    'mes-donnees-retour-demande',
-  );
-
   /// La ligne « aucune demande en cours ».
   static const Key aucuneDemandeKey = ValueKey<String>(
     'mes-donnees-aucune-demande',
@@ -197,8 +173,10 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
   final TextEditingController _motif = TextEditingController();
   bool _copieEnCours = false;
   bool _demandeEnCours = false;
-  RetourCopie? _retourCopie;
-  RetourDemande? _retourDemande;
+
+  /// La demande telle que l'academie vient de la confirmer (`null` : annulee),
+  /// tant que la situation n'est pas relue.
+  ({DemandeSuppression? demande})? _confirmee;
 
   /// Ce que la personne a demande, quand la reponse s'est perdue : c'est
   /// peut-etre fait. La page relit la situation avant de le dire, et ne montre
@@ -211,20 +189,27 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
     super.dispose();
   }
 
-  bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
+  /// Pris avant une attente : le geste va au bout, et son resultat se dit, meme si
+  /// la page est quittee.
+  ProviderContainer get _portee =>
+      ProviderScope.containerOf(context, listen: false);
+
+  static bool _horsLigne(ProviderContainer portee) =>
+      portee.read(horsLigneProvider).value ?? false;
 
   Future<void> _telecharger() async {
     if (_copieEnCours) return;
-    setState(() {
-      _copieEnCours = true;
-      _retourCopie = null;
-    });
-    RetourCopie? retour;
+    final c = t.compte.donnees.copie;
+    final ProviderContainer portee = _portee;
+    final AvisEphemereControleur avis = portee.read(
+      avisEphemereProvider.notifier,
+    )..nouvelEssai();
+    setState(() => _copieEnCours = true);
     try {
-      final CopieDonnees copie = await ref
+      final CopieDonnees copie = await portee
           .read(portMesDonneesProvider)
           .exporter();
-      final String? destination = await ref
+      final String? destination = await portee
           .read(portEnregistrementFichierProvider)
           .enregistrerCopie(
             octets: copie.octets,
@@ -232,17 +217,13 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
             typeMime: 'application/json',
           );
       // Une annulation n'est pas une erreur : aucun message.
-      retour = destination == null ? null : RetourCopie.reussi;
+      if (destination != null) avis.reussite(c.reussi);
     } on PermissionInsuffisante {
-      retour = RetourCopie.refuse;
+      avis.echec(c.refuse);
     } on Object {
-      retour = _horsLigne ? RetourCopie.horsLigne : RetourCopie.echec;
+      avis.echec(_horsLigne(portee) ? c.horsLigne : c.echec);
     }
-    if (!mounted) return;
-    setState(() {
-      _copieEnCours = false;
-      _retourCopie = retour;
-    });
+    if (mounted) setState(() => _copieEnCours = false);
   }
 
   Future<void> _demander(SituationSuppression situation) async {
@@ -268,54 +249,72 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
     );
   }
 
-  Future<void> _annuler() =>
-      _agir((PortMesDonnees port) => port.annuler(), RetourDemande.annulee);
+  Future<void> _annuler() => _agir((PortMesDonnees port) async {
+    await port.annuler();
+    return null;
+  }, RetourDemande.annulee);
 
+  /// [action] rend la demande telle que l'academie la confirme, `null` une fois
+  /// annulee.
   Future<void> _agir(
-    Future<void> Function(PortMesDonnees port) action,
+    Future<DemandeSuppression?> Function(PortMesDonnees port) action,
     RetourDemande voulu,
   ) async {
     if (_demandeEnCours) return;
-    if (_horsLigne) {
-      setState(() => _retourDemande = RetourDemande.horsLigne);
+    final ProviderContainer portee = _portee;
+    final AvisEphemereControleur avis = portee.read(
+      avisEphemereProvider.notifier,
+    )..nouvelEssai();
+    if (_horsLigne(portee)) {
+      _rendre(avis, RetourDemande.horsLigne);
       return;
     }
-    // Pris avant l'attente : la situation se relit meme si la page est quittee.
-    final ProviderContainer conteneur = ProviderScope.containerOf(
-      context,
-      listen: false,
-    );
-    setState(() {
-      _demandeEnCours = true;
-      _retourDemande = null;
-    });
+    setState(() => _demandeEnCours = true);
+    ({DemandeSuppression? demande})? confirmee;
     RetourDemande? retour;
-    bool repondu = true;
     try {
-      await action(conteneur.read(portMesDonneesProvider));
+      confirmee = (demande: await action(portee.read(portMesDonneesProvider)));
       retour = voulu;
     } on PermissionInsuffisante {
       retour = RetourDemande.refuse;
     } on Object {
-      repondu = false;
+      // La reponse s'est perdue : c'est peut-etre fait.
     }
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final RetourDemande? rendu = retour;
     if (mounted) {
       setState(() {
         _demandeEnCours = false;
-        _sansReponse = repondu ? null : voulu;
-        _rendre(rendu);
+        _sansReponse = rendu == null ? voulu : null;
+        _confirmee = confirmee ?? _confirmee;
       });
     }
+    if (rendu != null) {
+      _rendre(avis, rendu);
+    } else if (!mounted) {
+      avis.echec(t.compte.donnees.suppression.sansReponse);
+    }
     if (rendu != RetourDemande.refuse) {
-      conteneur.invalidate(situationSuppressionProvider);
+      portee.invalidate(situationSuppressionProvider);
     }
   }
 
-  void _rendre(RetourDemande? retour) {
-    _retourDemande = retour;
-    if (retour == RetourDemande.envoyee) _motif.clear();
+  /// Dit en haut de l'ecran ce qu'est devenue la demande.
+  void _rendre(AvisEphemereControleur avis, RetourDemande retour) {
+    if (mounted && retour == RetourDemande.envoyee) _motif.clear();
+    final s = t.compte.donnees.suppression;
+    switch (retour) {
+      case RetourDemande.envoyee:
+        avis.reussite(s.demandeEnvoyee);
+      case RetourDemande.annulee:
+        avis.reussite(s.demandeAnnulee);
+      case RetourDemande.echec:
+        avis.echec(s.echec);
+      case RetourDemande.horsLigne:
+        avis.echec(s.horsLigne);
+      case RetourDemande.refuse:
+        avis.echec(s.refuse);
+    }
   }
 
   /// Relit la situation d'une demande restee sans reponse.
@@ -323,19 +322,22 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
     if (_sansReponse != null) ref.invalidate(situationSuppressionProvider);
   }
 
-  /// La situation relue dit si la demande restee sans reponse a abouti.
+  /// La situation relue fait foi : elle remplace celle que la page gardait, et dit
+  /// si la demande restee sans reponse a abouti.
   void _conclure(AsyncValue<SituationSuppression> lue) {
+    if (lue.isLoading || lue.hasError) return;
     final RetourDemande? voulu = _sansReponse;
-    if (voulu == null || lue.isLoading || lue.hasError) return;
-    final bool enCours = lue.requireValue.demande != null;
+    if (voulu == null && _confirmee == null) return;
     setState(() {
       _sansReponse = null;
-      _rendre(
-        enCours == (voulu == RetourDemande.envoyee)
-            ? voulu
-            : RetourDemande.echec,
-      );
+      _confirmee = null;
     });
+    if (voulu == null) return;
+    final bool enCours = lue.requireValue.demande != null;
+    _rendre(
+      ref.read(avisEphemereProvider.notifier),
+      enCours == (voulu == RetourDemande.envoyee) ? voulu : RetourDemande.echec,
+    );
   }
 
   void _retour() {
@@ -379,7 +381,7 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            _CarteCopie(retour: _retourCopie),
+            const _CarteCopie(),
             Ecart.vLg,
             AppCard(
               child: _sansReponse != null
@@ -394,10 +396,7 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
                           ref.invalidate(situationSuppressionProvider),
                       erreurVersEtat: (Object erreur, VoidCallback? reessayer) {
                         if (erreur is PermissionInsuffisante) {
-                          return _Message(
-                            texte: d.suppression.refuse,
-                            echec: true,
-                          );
+                          return _Alerte(d.suppression.refuse);
                         }
                         return horsLigne && erreur is! CapaciteIndisponible
                             ? EtatSysteme.sansDonnees(
@@ -406,14 +405,19 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
                               )
                             : null;
                       },
-                      construire: (SituationSuppression s) => _CarteSuppression(
-                        situation: s,
-                        motif: _motif,
-                        enCours: _demandeEnCours,
-                        retour: _retourDemande,
-                        onDemander: () => unawaited(_demander(s)),
-                        onAnnuler: () => unawaited(_annuler()),
-                      ),
+                      construire: (SituationSuppression s) {
+                        final ({DemandeSuppression? demande})? confirmee =
+                            _confirmee;
+                        return _CarteSuppression(
+                          situation: confirmee == null
+                              ? s
+                              : s.avecDemande(confirmee.demande),
+                          motif: _motif,
+                          enCours: _demandeEnCours,
+                          onDemander: () => unawaited(_demander(s)),
+                          onAnnuler: () => unawaited(_annuler()),
+                        );
+                      },
                     ),
             ),
           ],
@@ -436,34 +440,26 @@ class _Titre extends StatelessWidget {
   );
 }
 
-/// Une ligne de retour, lue par le lecteur d'ecran des qu'elle apparait.
-class _Message extends StatelessWidget {
-  const _Message({required this.texte, required this.echec, this.cle});
+/// Ce que la carte dit a la place de son contenu, lu par le lecteur d'ecran des
+/// qu'il apparait.
+class _Alerte extends StatelessWidget {
+  const _Alerte(this.texte);
 
   final String texte;
-  final bool echec;
-  final Key? cle;
 
   @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    return Semantics(
-      liveRegion: true,
-      child: Text(
-        texte,
-        key: cle,
-        style: (echec ? palette.inkAlert : palette.inkStrong).applyTo(
-          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      texte,
+      style: AppPalette.of(context).inkAlert
+          .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle()),
+    ),
+  );
 }
 
 class _CarteCopie extends StatelessWidget {
-  const _CarteCopie({required this.retour});
-
-  final RetourCopie? retour;
+  const _CarteCopie();
 
   @override
   Widget build(BuildContext context) {
@@ -472,7 +468,6 @@ class _CarteCopie extends StatelessWidget {
     final TextStyle attenue = palette.inkMuted.applyTo(
       Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
     );
-    final RetourCopie? r = retour;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,19 +478,6 @@ class _CarteCopie extends StatelessWidget {
           Text(c.intro),
           Ecart.vSm,
           Text(c.exclus, style: attenue),
-          if (r != null) ...<Widget>[
-            Ecart.vLg,
-            _Message(
-              cle: MesDonneesPage.retourCopieKey,
-              echec: r != RetourCopie.reussi,
-              texte: switch (r) {
-                RetourCopie.reussi => c.reussi,
-                RetourCopie.echec => c.echec,
-                RetourCopie.horsLigne => c.horsLigne,
-                RetourCopie.refuse => c.refuse,
-              },
-            ),
-          ],
         ],
       ),
     );
@@ -519,11 +501,7 @@ class _SansReponse extends StatelessWidget {
       children: <Widget>[
         _Titre(s.titre),
         Ecart.vSm,
-        _Message(
-          cle: MesDonneesPage.retourDemandeKey,
-          echec: true,
-          texte: s.sansReponse,
-        ),
+        _Alerte(s.sansReponse),
         Ecart.vLg,
         LienFleche(
           key: MesDonneesPage.verifierKey,
@@ -541,7 +519,6 @@ class _CarteSuppression extends StatelessWidget {
     required this.situation,
     required this.motif,
     required this.enCours,
-    required this.retour,
     required this.onDemander,
     required this.onAnnuler,
   });
@@ -549,7 +526,6 @@ class _CarteSuppression extends StatelessWidget {
   final SituationSuppression situation;
   final TextEditingController motif;
   final bool enCours;
-  final RetourDemande? retour;
   final VoidCallback onDemander;
   final VoidCallback onAnnuler;
 
@@ -562,7 +538,6 @@ class _CarteSuppression extends StatelessWidget {
       textes.bodyMedium ?? const TextStyle(),
     );
     final DemandeSuppression? demande = situation.demande;
-    final RetourDemande? r = retour;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -636,23 +611,6 @@ class _CarteSuppression extends StatelessWidget {
             // place de la fleche, aucun second envoi.
             enCours: enCours,
             onPress: onDemander,
-          ),
-        ],
-        if (r != null) ...<Widget>[
-          Ecart.vLg,
-          _Message(
-            cle: MesDonneesPage.retourDemandeKey,
-            echec:
-                r == RetourDemande.echec ||
-                r == RetourDemande.horsLigne ||
-                r == RetourDemande.refuse,
-            texte: switch (r) {
-              RetourDemande.envoyee => s.demandeEnvoyee,
-              RetourDemande.annulee => s.demandeAnnulee,
-              RetourDemande.echec => s.echec,
-              RetourDemande.horsLigne => s.horsLigne,
-              RetourDemande.refuse => s.refuse,
-            },
           ),
         ],
       ],

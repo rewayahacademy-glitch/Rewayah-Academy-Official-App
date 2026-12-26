@@ -57,7 +57,7 @@ import '../fixtures/tuteur/faux_observation.dart';
 import '../router/support_routeur.dart' show sessionActive, surchargesRouteur;
 import '../support/demo/mode_demonstration.dart';
 import '../support/harnais.dart'
-    show FausseSourceSession, FauxServiceEnseignant;
+    show FausseSourceSession, FauxServiceEnseignant, coucheAvisDeTest;
 import '../support/listes_par_pages.dart';
 import '../support/selecteur_section.dart';
 import 'outil_capture.dart';
@@ -84,6 +84,7 @@ Future<void> _monter(
   required Size taille,
   AppLocale langue = AppLocale.fr,
   List<Override> plus = const <Override>[],
+  bool avis = false,
 }) async {
   masquerRubanDebug();
   await tester.runAsync(() => LocaleSettings.setLocale(langue));
@@ -105,6 +106,8 @@ Future<void> _monter(
                 locale: TranslationProvider.of(context).flutterLocale,
                 supportedLocales: AppLocaleUtils.supportedLocales,
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                // Les resultats d'un geste, en haut de l'ecran.
+                builder: avis ? coucheAvisDeTest : null,
                 routerConfig: routeur,
               );
             },
@@ -148,7 +151,7 @@ class _DemandeSansReponse implements PortMesDonnees {
   }
 
   @override
-  Future<void> demander({String? motif}) async {
+  Future<DemandeSuppression> demander({String? motif}) async {
     final DateTime le = DateTime(2026, 12, 26, 10);
     _demande = DemandeSuppression(
       id: 'd1',
@@ -837,6 +840,7 @@ void main() {
           taille: Size(largeur, etroit ? 1250 : 900),
           langue: langue,
           plus: <Override>[portMesDonneesProvider.overrideWithValue(port)],
+          avis: true,
         );
         await tester.tap(find.byKey(MesDonneesPage.demanderKey));
         await stabiliser(tester);
