@@ -117,6 +117,7 @@ scenarios_journal_sorties.sql
 scenarios_juz_nombre_exact.sql
 scenarios_lettre_candidats.sql
 scenarios_listes_direction_par_pages.sql
+scenarios_comptes_supprimes_par_pages.sql
 scenarios_lot1a_seuil.sql
 isole scenarios_lot1b_moteur.sql
 scenarios_lot3_eleves.sql
