@@ -204,7 +204,7 @@ void main() {
       depart: Routes.enseignantJournee,
       enseignant: service,
       autres: <Override>[
-        maintenantJourneeProvider.overrideWithValue(
+        heureEnseignantProvider.overrideWithValue(
           () => DateTime(2026, 11, 12, 20),
         ),
       ],

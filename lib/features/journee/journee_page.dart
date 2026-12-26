@@ -56,6 +56,7 @@ import '../../core/enseignant/eleves_a_savoir.dart'
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart'
@@ -118,8 +119,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/timeline_row.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider;
-import '../accueil_famille/bascule_serveur.dart'
-    show heureServeurParAncre, serveurAuMoment;
+import '../accueil_famille/bascule_serveur.dart' show heureDejaServeur;
 import '../admin_candidature/entretiens_du_jour.dart';
 import '../admin_equipe_direction/bandeau_invitation_equipe.dart';
 import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
@@ -154,6 +154,19 @@ const int maximumRemplacements = 3;
 /// demonstration (`/demo/enseignant`) la fixe au lundi 28 septembre 2026.
 final Provider<DateTime Function()> maintenantJourneeProvider =
     Provider<DateTime Function()>((Ref _) => DateTime.now);
+
+/// L'heure ou l'enseignant agit : celle du serveur des qu'elle est lue, a
+/// defaut celle de l'appareil ([maintenantJourneeProvider]).
+///
+/// Aujourd'hui, le halo, Mes classes et les remplacements la lisent : un
+/// telephone en retard d'une heure disait « Preparer » a l'heure du cours, un
+/// telephone en avance disait la seance terminee.
+final Provider<DateTime Function()> heureEnseignantProvider =
+    Provider<DateTime Function()>((Ref ref) {
+      final DateTime Function() appareil = ref.watch(maintenantJourneeProvider);
+      final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
+      return ancre == null ? appareil : () => ancre.a(appareil()).toLocal();
+    });
 
 /// **La file des cahiers se rejoue ici** (L2-03) : une fois a l'ouverture,
 /// apres le premier rendu, puis a chaque retour du reseau (hors ligne vers en
@@ -211,7 +224,7 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
 
   @override
   Widget build(BuildContext context) {
-    final DateTime Function() lire = ref.watch(maintenantJourneeProvider);
+    final DateTime Function() lire = ref.watch(heureEnseignantProvider);
     // Les heures de la page passent par `heureChezMoi`, qui lit le fuseau du
     // profil pose par [monHorlogeProvider]. La page ecoute ce provider
     // elle-meme : quand le fuseau arrive apres son premier rendu, elle se
@@ -244,7 +257,7 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
       entreesServeur: <DateTime>[
         for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
       ],
-      heureServeur: heureServeurParAncre(ancre),
+      heureServeur: heureDejaServeur(ancre),
       constructeur: (DateTime maintenant) => PageShell(
         titre: t.enseignant.journee.titre,
         // Sans fuseau de profil lu, les heures sont celles de l'appareil :
@@ -290,7 +303,13 @@ class _Corps extends ConsumerWidget {
   final DateTime maintenant;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    valeurs: <AsyncValue<Object?>>[ref.watch(seancesEnseignantProvider)],
+    onReessayer: () => ref.invalidate(seancesEnseignantProvider),
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final String? monId = ref.watch(sessionProvider).profileId;
     if (monId == null) return const _Squelette();
 
@@ -317,7 +336,8 @@ class _Corps extends ConsumerWidget {
         );
     if (premiereCharge) return const _Squelette();
 
-    if (seances.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(seances)) {
       return EmptyState(
         message: t.enseignant.journee.erreur,
         icone: AppIcons.avertissement,
@@ -503,7 +523,7 @@ class _Corps extends ConsumerWidget {
           for (final OffreRemplacement o in confirmes)
             if (o.seanceId != carte?.seance.id) o,
         ]),
-        horloge: ref.watch(maintenantJourneeProvider),
+        horloge: ref.watch(heureEnseignantProvider),
         rejoindre: (String seance, String groupe) =>
             entrerEnSalle(GoRouter.of(context), seance, groupe),
       ),
@@ -1037,10 +1057,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
       carte!.cta,
       debut: cours.debut,
       maintenantAppareil: maintenant,
-      maintenantServeur: serveurAuMoment(
-        ref.watch(ancreServeurMesureeProvider).value,
-        maintenant,
-      ),
+      // Deja l'heure du serveur, quand elle est lue.
+      maintenantServeur: maintenant,
     );
     final bool enCours = cta.enDirect;
     final bool terminee = cta.etat.aCompleter || cta.etat.complete;
@@ -1931,7 +1949,7 @@ class ListeAlertesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DateTime maintenant = ref.watch(maintenantJourneeProvider)();
+    final DateTime maintenant = ref.watch(heureEnseignantProvider)();
     final AsyncValue<List<SeanceEnseignant>> seances = ref.watch(
       seancesEnseignantProvider,
     );

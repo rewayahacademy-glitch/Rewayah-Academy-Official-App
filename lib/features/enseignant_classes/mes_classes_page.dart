@@ -52,13 +52,12 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider;
-import '../accueil_famille/bascule_serveur.dart'
-    show heureServeurParAncre, serveurAuMoment;
+import '../accueil_famille/bascule_serveur.dart' show heureDejaServeur;
 import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
 import '../attente_classe/entree_presentation_classes.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
-    show entrerEnSalle, maintenantJourneeProvider;
+    show entrerEnSalle, heureEnseignantProvider;
 import '../suivi_eleve/entree_bibliotheque.dart';
 
 /// Ce que `mes_groupes_v` ne porte pas encore d'une Classe : son niveau, sa
@@ -275,7 +274,7 @@ class MesClassesPage extends ConsumerWidget {
       // debut, fin) et a chaque minute, sans recharger. T-5 a l'heure du
       // serveur, lue dans l'ancre (une seule lecture par session).
       final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
-      final DateTime Function() lire = ref.watch(maintenantJourneeProvider);
+      final DateTime Function() lire = ref.watch(heureEnseignantProvider);
       final List<DateTime> bascules = <DateTime>[
         for (final SeanceEnseignant s in seances)
           ...basculesSeance(
@@ -290,7 +289,7 @@ class MesClassesPage extends ConsumerWidget {
         entreesServeur: <DateTime>[
           for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
         ],
-        heureServeur: heureServeurParAncre(ancre),
+        heureServeur: heureDejaServeur(ancre),
         constructeur: (DateTime maintenant) {
           final List<ClasseListee> lignes = classesTriees(
             groupes: groupes.requireValue,
@@ -1123,7 +1122,7 @@ class ClasseALaUne extends ConsumerWidget {
             brut,
             debut: s0.debut,
             maintenantAppareil: maintenant,
-            maintenantServeur: serveurAuMoment(ancre, maintenant),
+            maintenantServeur: maintenant,
           );
     final bool enDirect = cta?.enDirect ?? false;
     final SeanceEnseignant? seance = classe.seance;

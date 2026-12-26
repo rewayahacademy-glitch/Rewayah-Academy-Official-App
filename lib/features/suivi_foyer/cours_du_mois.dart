@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/i18n/dates_appareil.dart' show jourDuCours;
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
@@ -199,7 +200,8 @@ class _CoursDuMoisEtat extends ConsumerState<CoursDuMois> {
       ref.watch(moisDeCoursProvider(cle)),
       horsLigne: horsLigne,
     );
-    final MoisDeCours? lu = lecture.value;
+    // Une panne garde le mois lu ; un refus du serveur le retire, signes compris.
+    final MoisDeCours? lu = valeurGardee(lecture);
     if (lu != null) {
       _premier = lu.premier;
       _dernier = lu.dernier;

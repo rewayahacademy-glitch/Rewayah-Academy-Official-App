@@ -210,6 +210,7 @@ mixin AncreHorlogeServeur<T extends ConsumerStatefulWidget>
   Timer? _minuteur;
   DateTime? _ancre;
   DateTime? _appareilALAncre;
+  Stopwatch? _chrono;
 
   /// L'horloge de l'appareil, **pour mesurer un ecoulement seulement**.
   DateTime Function() get horlogeAppareil;
@@ -254,11 +255,18 @@ mixin AncreHorlogeServeur<T extends ConsumerStatefulWidget>
           mesure != null && mesure.serveurUtc == ancre
           ? mesure.depuisReception(ref.read(horlogeAppareilProvider)())
           : Duration.zero;
+      _chrono = mesure?.serveurUtc == ancre ? mesure?.chrono : null;
       _appareilALAncre = horlogeAppareil().subtract(
         depuisReception.isNegative ? Duration.zero : depuisReception,
       );
     }
-    return ancre.add(horlogeAppareil().difference(_appareilALAncre!));
+    // Le chronometre, jamais l'horloge murale quand elle recule ou saute de peu
+    // ([AncreServeur.depuisReception]).
+    return AncreServeur(
+      serveurUtc: ancre,
+      appareil: _appareilALAncre!,
+      chrono: _chrono,
+    ).a(horlogeAppareil());
   }
 }
 

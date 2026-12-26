@@ -172,6 +172,9 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
     maintenantJourneeProvider.overrideWithValue(
       () => DonneesEnseignantDemo.maintenant,
     ),
+    heureEnseignantProvider.overrideWithValue(
+      () => DonneesEnseignantDemo.maintenant,
+    ),
     seancesEnseignantProvider.overrideWith((Ref _) async => seances),
     // Absence et remplacement : des reponses simulees qui ne quittent pas
     // l'appareil (K-28). Hors ligne, aucune reponse, donc aucun etat (E7).

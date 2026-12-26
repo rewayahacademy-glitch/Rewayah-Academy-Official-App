@@ -100,7 +100,7 @@ Widget _ligne(NotificationTuteur n, double echelle) => MediaQuery(
     body: SingleChildScrollView(
       child: LigneNotification(
         notification: n,
-        maintenant: DateTime(2026, 10, 5),
+        maintenant: DateTime.now(),
         onPress: () {},
       ),
     ),

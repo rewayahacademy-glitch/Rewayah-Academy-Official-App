@@ -67,7 +67,7 @@ import '../journee/journee_page.dart'
     show
         dateLisible,
         entrerEnSalle,
-        maintenantJourneeProvider,
+        heureEnseignantProvider,
         trierRemplacements;
 
 /// « Remplacement urgent : mardi 29 septembre 18:00 ».
@@ -247,7 +247,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
     return CarteRemplacement(
       offre: o,
       date: dateLisible(o.debut),
-      horloge: ref.watch(maintenantJourneeProvider),
+      horloge: ref.watch(heureEnseignantProvider),
       niveauPorte: principale
           ? NiveauAction.principale
           : NiveauAction.secondaire,
@@ -411,7 +411,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
             ).indexed)
               _CarteUrgente(
                 offre: o,
-                maintenant: ref.watch(maintenantJourneeProvider)(),
+                maintenant: ref.watch(heureEnseignantProvider)(),
                 principale: i == 0,
                 enCours: _enCours.contains(o.seanceId),
                 sansReponse: _sansReponse.contains(o.seanceId),
@@ -436,7 +436,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
             ).indexed)
               _CarteUrgente(
                 offre: o,
-                maintenant: ref.watch(maintenantJourneeProvider)(),
+                maintenant: ref.watch(heureEnseignantProvider)(),
                 preparation: true,
                 principale: ouvertes.isEmpty && i == 0,
                 enCours: _enCours.contains(o.seanceId),
