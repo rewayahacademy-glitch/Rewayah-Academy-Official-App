@@ -10,9 +10,8 @@
 // premiere page ne la porte pas (la plus ancienne vient en tete) ;
 // - Mes classes dit quelles classes attendent, meme au-dela de vingt ;
 // - l'adaptateur demande une page et lit ce que le serveur ajoute.
-import 'dart:convert';
-
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
