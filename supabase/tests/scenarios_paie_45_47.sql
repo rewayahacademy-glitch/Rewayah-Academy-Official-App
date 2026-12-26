@@ -148,9 +148,11 @@ SELECT pg_temp.u(x.id), x.mat, x.role::public.app_role,
 INSERT INTO public.student_profiles(profile_id, student_type, interface_mode)
 SELECT pg_temp.u(x), 'minor'::public.student_type, 'standard'::public.interface_mode
   FROM unnest(ARRAY['e1','e2','e3','e4','e5','e6']) AS x;
+-- Les classes a 3 h, jamais a 8 h : au debut d'un mois, les seances posees plus bas (les douze premiers jours, 8 h) sont
+-- encore a venir, et tombaient sur la classe materialisee le meme jour (25/12/2026).
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
- (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 6, 'An-Nour P45', 1, 8, 'Europe/Paris'),
- (pg_temp.u('c2'), pg_temp.u('b1'), 'adulte', 6, 'Al-Fajr P45', 2, 8, 'Europe/Paris');
+ (pg_temp.u('c1'), pg_temp.u('b1'), 'enfant', 6, 'An-Nour P45', 1, 3, 'Europe/Paris'),
+ (pg_temp.u('c2'), pg_temp.u('b1'), 'adulte', 6, 'Al-Fajr P45', 2, 3, 'Europe/Paris');
 
 -- Le mois : e1, e2, e4 payes (financee, total positif) ; e3 financee a zero ;
 -- e5 a financer ; e6 aucune facture. Le mois passe : aucune facture (l'ancien
