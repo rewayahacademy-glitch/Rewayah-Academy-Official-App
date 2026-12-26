@@ -59,13 +59,10 @@ class NavigateurSimule {
         if (appel.method == 'routeInformationUpdated') {
           final Map<Object?, Object?> args =
               appel.arguments as Map<Object?, Object?>;
-          navigateur._publier(
-            (
-              adresse: '${args['uri'] ?? args['location']}',
-              etat: args['state'],
-            ),
-            remplacer: args['replace'] == true,
-          );
+          navigateur._publier((
+            adresse: '${args['uri'] ?? args['location']}',
+            etat: args['state'],
+          ), remplacer: args['replace'] == true);
         }
         return null;
       },
@@ -73,7 +70,8 @@ class NavigateurSimule {
     final bool Function() reculOrigine = reculerHistorique;
     final bool Function() avanceOrigine = RetourFermeFeuille.avancerHistorique;
     reculerHistorique = navigateur._reculerDepuisLApplication;
-    RetourFermeFeuille.avancerHistorique = navigateur._avancerDepuisLApplication;
+    RetourFermeFeuille.avancerHistorique =
+        navigateur._avancerDepuisLApplication;
     addTearDown(() {
       reculerHistorique = reculOrigine;
       RetourFermeFeuille.avancerHistorique = avanceOrigine;
@@ -83,6 +81,14 @@ class NavigateurSimule {
       );
     });
     return navigateur;
+  }
+
+  /// [installer], et l'observateur que `lib/main.dart` pose avant le routeur : le
+  /// retour referme d'abord ce qui est ouvert sur la page.
+  static NavigateurSimule avecFeuilles(WidgetTester tester) {
+    RetourFermeFeuille.installer();
+    addTearDown(RetourFermeFeuille.desinstaller);
+    return installer(tester);
   }
 
   void _publier(EntreeNavigateur entree, {required bool remplacer}) {

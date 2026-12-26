@@ -2,12 +2,13 @@
 ///
 /// Deux sections (`SelecteurSection`) :
 ///
-///   * **Avis** : la liste, filtree par statut, avec tous les champs. Pour un
-///     avis en attente, « Publier » et « Refuser » ; pour un avis publie,
-///     « Retirer ». Refuser et retirer demandent un motif (propose, puis
-///     « Autre ») dans une feuille qui redit la consequence ; publier passe
-///     par une confirmation. **La direction ne modifie jamais le texte** : il
-///     n'existe aucun champ de modification.
+///   * **Avis** : la liste, filtree par statut, une ligne par avis (26/12/2026) :
+///     l'auteur, le debut du texte, l'etat. La toucher l'ouvre : il se lit en
+///     entier, avec tous les champs, puis se decide. Pour un avis en attente,
+///     « Publier » et « Refuser » ; pour un avis publie, « Retirer ». Refuser et
+///     retirer demandent un motif (propose, puis « Autre ») dans une feuille qui
+///     redit la consequence ; publier passe par une confirmation. **La direction
+///     ne modifie jamais le texte** : il n'existe aucun champ de modification.
 ///   * **Liens** : creer un lien de collecte (nom, duree en jours, nombre
 ///     maximal d'avis), voir son adresse complete **une seule fois**, lister
 ///     les liens et en fermer un.
@@ -28,6 +29,7 @@ import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_avis.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
@@ -51,8 +53,10 @@ import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/liste_par_pages.dart';
+import '../../core/widgets/liste_sous_detail.dart';
 import '../../core/widgets/note_etoiles.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
@@ -92,54 +96,6 @@ enum SectionAvis {
   liens,
 }
 
-/// Ce que dit la ligne en haut des avis apres un geste.
-enum RetourAvisAdmin {
-  /// L'avis est publie.
-  publie,
-
-  /// L'avis est refuse.
-  refuse,
-
-  /// L'avis est retire.
-  retire,
-
-  /// L'avis n'est plus dans l'etat attendu.
-  etatChange,
-
-  /// L'avis n'existe plus.
-  introuvable,
-
-  /// Le motif manque.
-  motifManque,
-
-  /// Le serveur refuse cette personne.
-  refus,
-
-  /// La decision n'est pas confirmee.
-  echec,
-
-  /// Pas de reseau : rien n'est parti.
-  horsLigne,
-}
-
-/// Ce que dit la ligne en haut des liens apres un geste.
-enum RetourLien {
-  /// Le lien est ferme.
-  ferme,
-
-  /// La creation n'est pas confirmee.
-  echecCreation,
-
-  /// La fermeture n'est pas confirmee.
-  echecFermeture,
-
-  /// Le serveur refuse cette personne.
-  refus,
-
-  /// Pas de reseau : rien n'est parti.
-  horsLigne,
-}
-
 /// L'ecran « Avis ».
 class AvisAdminPage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
@@ -151,18 +107,12 @@ class AvisAdminPage extends ConsumerStatefulWidget {
   /// Le choix de la section.
   static const Key sectionsKey = ValueKey<String>('avis-admin-sections');
 
-  /// La ligne qui dit ce qu'est devenu le dernier geste sur un avis.
-  static const Key retourKey = ValueKey<String>('avis-admin-retour');
-
-  /// La ligne qui dit ce qu'est devenu le dernier geste sur un lien.
-  static const Key retourLienKey = ValueKey<String>('avis-admin-retour-lien');
-
   /// Le filtre « statut » de la liste.
   static Key filtreKey(StatutAvis? s) =>
       ValueKey<String>('avis-admin-filtre-${s?.name ?? 'tous'}');
 
-  /// La carte de l'avis [id].
-  static Key carteKey(String id) => ValueKey<String>('avis-admin-$id');
+  /// La ligne de l'avis [id] ; la toucher l'ouvre.
+  static Key ligneKey(String id) => ValueKey<String>('avis-admin-$id');
 
   /// « Publier » l'avis [id].
   static Key publierKey(String id) => ValueKey<String>('avis-publier-$id');
@@ -214,11 +164,13 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   SectionAvis _section = SectionAvis.avis;
   StatutAvis? _filtre = StatutAvis.enAttente;
 
-  String? _enCours;
-  RetourAvisAdmin? _retour;
+  /// L'avis ouvert ; `null` : la page.
+  AvisAdmin? _ouvert;
+
+  /// Les avis et les liens dont le geste attend sa reponse.
+  final Set<String> _enCours = <String>{};
   final PageApresGestes<PageAvecAttente<AvisAdmin>> _gestes =
       PageApresGestes<PageAvecAttente<AvisAdmin>>();
-  RetourLien? _retourLien;
 
   final TextEditingController _libelle = TextEditingController();
   final TextEditingController _jours = TextEditingController(text: '90');
@@ -232,6 +184,14 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
 
   bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
 
+  /// Le conteneur et l'avis en haut, pris avant l'attente d'un geste : la liste
+  /// est relue, et le resultat se lit, meme si la page a ete quittee (`ref`
+  /// leverait une StateError).
+  (ProviderContainer, AvisEphemereControleur) _avantAttente() => (
+    ProviderScope.containerOf(context, listen: false),
+    ref.read(avisEphemereProvider.notifier),
+  );
+
   @override
   void dispose() {
     _libelle.dispose();
@@ -242,8 +202,9 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
 
   // --- Avis ---------------------------------------------------------------
 
+  void _ouvrir(AvisAdmin? a) => setState(() => _ouvert = a);
+
   Future<void> _publier(AvisAdmin a) async {
-    if (_enCours != null) return;
     final p = t.avis.admin.publier;
     final bool oui = await ConfirmDestructive.demander(
       context,
@@ -253,11 +214,10 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
       libelleAnnuler: p.rester,
     );
     if (!oui || !mounted) return;
-    await _moderer(a, StatutAvis.publie, null);
+    await _moderer(a, StatutAvis.publie, fait: t.avis.admin.retour.publie);
   }
 
   Future<void> _decider(AvisAdmin a, StatutAvis statut) async {
-    if (_enCours != null) return;
     final bool refus = statut == StatutAvis.refuse;
     final i = t.avis.admin;
     final String? motif = await AppBottomSheet.ouvrir<String>(
@@ -283,64 +243,66 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
       ),
     );
     if (motif == null || !mounted) return;
-    await _moderer(a, statut, motif);
+    await _moderer(
+      a,
+      statut,
+      motif: motif,
+      fait: refus ? i.retour.refuse : i.retour.retire,
+    );
   }
 
-  Future<void> _moderer(AvisAdmin a, StatutAvis statut, String? motif) async {
-    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
-    // quittee (`ref` leverait une StateError).
-    final ProviderContainer conteneur = ProviderScope.containerOf(
-      context,
-      listen: false,
-    );
+  Future<void> _moderer(
+    AvisAdmin a,
+    StatutAvis statut, {
+    required String fait,
+    String? motif,
+  }) async {
+    final (ProviderContainer conteneur, AvisEphemereControleur enHaut) =
+        _avantAttente();
+    final r = t.avis.admin.retour;
     // Hors ligne, rien ne part.
     if (_horsLigne) {
-      setState(() => _retour = RetourAvisAdmin.horsLigne);
+      enHaut.echec(r.horsLigne);
       return;
     }
-    setState(() {
-      _enCours = a.id;
-      _retour = null;
-    });
-    RetourAvisAdmin retour;
+    setState(() => _enCours.add(a.id));
+    final AvisAdmin decide = a.decide(statut, le: _maintenant(), motif: motif);
+    // L'avis tel que la reponse le laisse ; `null` : seule la liste relue le
+    // sait.
+    AvisAdmin? apres = decide;
+    String? echec;
     try {
       await ref.read(portAvisProvider).moderer(a.id, statut, motif: motif);
-      retour = switch (statut) {
-        StatutAvis.publie => RetourAvisAdmin.publie,
-        StatutAvis.refuse => RetourAvisAdmin.refuse,
-        StatutAvis.retire => RetourAvisAdmin.retire,
-        StatutAvis.enAttente => RetourAvisAdmin.echec,
-      };
     } on ModerationAvisRefusee catch (e) {
-      retour = switch (e.raison) {
-        RefusModeration.introuvable => RetourAvisAdmin.introuvable,
-        RefusModeration.etatChange => RetourAvisAdmin.etatChange,
-        RefusModeration.motifManquant => RetourAvisAdmin.motifManque,
+      (apres, echec) = switch (e.raison) {
+        RefusModeration.introuvable => (null, r.introuvable),
+        RefusModeration.etatChange => (null, r.etatChange),
+        RefusModeration.motifManquant => (a, r.motifManque),
       };
     } on PermissionInsuffisante {
-      retour = RetourAvisAdmin.refus;
+      (apres, echec) = (a, r.refus);
     } on Object {
       // La reponse a pu se perdre apres la decision, reseau coupe compris : la
       // liste est relue.
-      retour = RetourAvisAdmin.echec;
+      (apres, echec) = (null, r.echec);
     }
     // Dans tous les cas la liste est relue : une decision dont la reponse s'est
     // perdue doit y apparaitre, jamais « non envoyee ».
     conteneur.invalidate(avisAdminProvider);
+    echec == null ? enHaut.reussite(fait) : enHaut.echec(echec);
     if (!mounted) return;
     setState(() {
-      _enCours = null;
-      _retour = retour;
-      if (_retourBon(retour)) {
+      _enCours.remove(a.id);
+      if (echec == null) {
         _gestes.confirmer(
           (PageAvecAttente<AvisAdmin> p) => p.changee(
-            (AvisAdmin x) => x.id == a.id
-                ? x.decide(statut, le: _maintenant(), motif: motif)
-                : x,
+            (AvisAdmin x) => x.id == a.id ? decide : x,
             attend: (AvisAdmin x) => x.statut == StatutAvis.enAttente,
           ),
         );
       }
+      // La liste, ou un autre avis, ouverts pendant l'attente le restent.
+      if (_ouvert?.id == a.id) _ouvert = apres;
     });
   }
 
@@ -352,43 +314,37 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _creer() async {
-    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
-    // quittee (`ref` leverait une StateError).
-    final ProviderContainer conteneur = ProviderScope.containerOf(
-      context,
-      listen: false,
-    );
     if (_creationEnCours) return;
+    final (ProviderContainer conteneur, AvisEphemereControleur enHaut) =
+        _avantAttente();
+    final r = t.avis.admin.retour;
     final String libelle = _libelle.text.trim();
     final int? jours = _entier(_jours, 1, 365);
     final int? max = _entier(_max, 1, 2000);
-    setState(() {
-      _creationTentee = true;
-      _retourLien = null;
-    });
+    setState(() => _creationTentee = true);
     if (libelle.isEmpty || jours == null || max == null) return;
     if (_horsLigne) {
-      setState(() => _retourLien = RetourLien.horsLigne);
+      enHaut.echec(r.horsLigne);
       return;
     }
     setState(() => _creationEnCours = true);
     LienAvisCree? cree;
-    RetourLien? retour;
+    String? echec;
     try {
       cree = await ref
           .read(portAvisProvider)
           .creerLien(libelle: libelle, jours: jours, avisMax: max);
     } on PermissionInsuffisante {
-      retour = RetourLien.refus;
+      echec = r.refus;
     } on Object {
-      retour = RetourLien.echecCreation;
+      echec = t.avis.admin.liens.echecCreation;
     }
     // La liste est relue aussi apres un echec : un lien a pu etre cree.
     conteneur.invalidate(avisLiensProvider);
+    if (echec != null) enHaut.echec(echec);
     if (!mounted) return;
     setState(() {
       _creationEnCours = false;
-      _retourLien = retour;
       if (cree != null) {
         _cree = cree;
         _copie = false;
@@ -407,13 +363,10 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _fermer(LienAvis l) async {
-    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
-    // quittee (`ref` leverait une StateError).
-    final ProviderContainer conteneur = ProviderScope.containerOf(
-      context,
-      listen: false,
-    );
+    final (ProviderContainer conteneur, AvisEphemereControleur enHaut) =
+        _avantAttente();
     final f = t.avis.admin.liens;
+    final r = t.avis.admin.retour;
     final bool oui = await ConfirmDestructive.demander(
       context,
       question: f.fermerQuestion(nom: l.libelle),
@@ -424,48 +377,25 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     );
     if (!oui || !mounted) return;
     if (_horsLigne) {
-      setState(() => _retourLien = RetourLien.horsLigne);
+      enHaut.echec(r.horsLigne);
       return;
     }
-    setState(() {
-      _enCours = l.id;
-      _retourLien = null;
-    });
-    RetourLien retour;
+    setState(() => _enCours.add(l.id));
+    String? echec;
     try {
       await ref.read(portAvisProvider).fermerLien(l.id);
-      retour = RetourLien.ferme;
     } on PermissionInsuffisante {
-      retour = RetourLien.refus;
+      echec = r.refus;
     } on Object {
-      retour = RetourLien.echecFermeture;
+      echec = f.fermeEchec;
     }
     conteneur.invalidate(avisLiensProvider);
+    echec == null ? enHaut.reussite(f.fermeOk) : enHaut.echec(echec);
     if (!mounted) return;
-    setState(() {
-      _enCours = null;
-      _retourLien = retour;
-    });
+    setState(() => _enCours.remove(l.id));
   }
 
   // --- Rendu --------------------------------------------------------------
-
-  Widget _ligneRetour(Key cle, String message, {required bool bon}) {
-    final AppPalette palette = AppPalette.of(context);
-    return Semantics(
-      liveRegion: true,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-        child: Text(
-          message,
-          key: cle,
-          style: (bon ? palette.inkStrong : palette.inkAlert).applyTo(
-            Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget? _etatErreur(
     Object e,
@@ -507,9 +437,18 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
 
   @override
   Widget build(BuildContext context) {
-    final a = t.avis.admin;
     // Suit le reseau pour que l'etat « sans donnees » se redessine.
     ref.watch(horsLigneProvider);
+    final AvisAdmin? ouvert = _ouvert;
+    return ListeSousDetail(
+      onRetour: () => _ouvrir(null),
+      liste: _page(),
+      detail: ouvert == null ? null : _detail(ouvert),
+    );
+  }
+
+  Widget _page() {
+    final a = t.avis.admin;
     return PageShell(
       entete: const SousNavigationDuDomaine(
         domaine: AdminDomaine.operations,
@@ -554,29 +493,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
 
   // --- Section Avis -------------------------------------------------------
 
-  String _messageAvis(RetourAvisAdmin r) {
-    final a = t.avis.admin.retour;
-    return switch (r) {
-      RetourAvisAdmin.publie => a.publie,
-      RetourAvisAdmin.refuse => a.refuse,
-      RetourAvisAdmin.retire => a.retire,
-      RetourAvisAdmin.etatChange => a.etatChange,
-      RetourAvisAdmin.introuvable => a.introuvable,
-      RetourAvisAdmin.motifManque => a.motifManque,
-      RetourAvisAdmin.refus => a.refus,
-      RetourAvisAdmin.echec => a.echec,
-      RetourAvisAdmin.horsLigne => a.horsLigne,
-    };
-  }
-
-  bool _retourBon(RetourAvisAdmin r) =>
-      r == RetourAvisAdmin.publie ||
-      r == RetourAvisAdmin.refuse ||
-      r == RetourAvisAdmin.retire;
-
   Widget _sectionAvis() {
     final a = t.avis.admin;
-    final RetourAvisAdmin? retour = _retour;
     final TextTheme textes = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -601,12 +519,6 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
           ],
         ),
         Ecart.vLg,
-        if (retour != null)
-          _ligneRetour(
-            AvisAdminPage.retourKey,
-            _messageAvis(retour),
-            bon: _retourBon(retour),
-          ),
         ListeParPages<PageAvecAttente<AvisAdmin>>(
           key: const ValueKey<String>('avis-admin-bloc'),
           lecture: (String? curseur) =>
@@ -637,18 +549,15 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
                 Text(a.attente(n: page.attendent), style: textes.titleMedium),
                 Ecart.vLg,
               ],
-              PileCartes(
-                children: <Widget>[
+              GroupeReglages(
+                lignes: <LigneRubrique>[
                   for (final AvisAdmin x in page.lignes)
-                    _CarteAvis(
-                      avis: x,
-                      enCours: _enCours == x.id,
-                      occupe: _enCours != null,
-                      onPublier: () => unawaited(_publier(x)),
-                      onRefuser: () =>
-                          unawaited(_decider(x, StatutAvis.refuse)),
-                      onRetirer: () =>
-                          unawaited(_decider(x, StatutAvis.retire)),
+                    LigneRubrique(
+                      cle: AvisAdminPage.ligneKey(x.id),
+                      libelle: isolerSens(x.nomAffiche),
+                      legende: isolerSens(_debut(x.texte)),
+                      marque: _pastille(x.statut),
+                      onPress: () => _ouvrir(x),
                     ),
                 ],
               ),
@@ -659,23 +568,51 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     );
   }
 
-  // --- Section Liens ------------------------------------------------------
-
-  String _messageLien(RetourLien r) {
-    final f = t.avis.admin.liens;
-    return switch (r) {
-      RetourLien.ferme => f.fermeOk,
-      RetourLien.echecCreation => f.echecCreation,
-      RetourLien.echecFermeture => f.fermeEchec,
-      RetourLien.refus => t.avis.admin.retour.refus,
-      RetourLien.horsLigne => t.avis.admin.retour.horsLigne,
+  static Widget _pastille(StatutAvis statut) {
+    final s = t.avis.admin.statut;
+    final (String libelle, TonEtat ton) = switch (statut) {
+      StatutAvis.enAttente => (s.enAttente, TonEtat.avertissement),
+      StatutAvis.publie => (s.publie, TonEtat.succes),
+      StatutAvis.refuse => (s.refuse, TonEtat.neutre),
+      StatutAvis.retire => (s.retire, TonEtat.neutre),
     };
+    return StatusPill(libelle: libelle, ton: ton);
   }
+
+  /// L'avis ouvert : il se lit en entier, puis se decide.
+  Widget _detail(AvisAdmin x) => PageShell(
+    titre: isolerSens(x.nomAffiche),
+    onRetour: () => _ouvrir(null),
+    child: Align(
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _pastille(x.statut),
+            ),
+            Ecart.vLg,
+            _CarteAvis(
+              avis: x,
+              enCours: _enCours.contains(x.id),
+              onPublier: () => unawaited(_publier(x)),
+              onRefuser: () => unawaited(_decider(x, StatutAvis.refuse)),
+              onRetirer: () => unawaited(_decider(x, StatutAvis.retire)),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  // --- Section Liens ------------------------------------------------------
 
   Widget _sectionLiens() {
     final f = t.avis.admin.liens;
     final AsyncValue<List<LienAvis>> valeur = ref.watch(avisLiensProvider);
-    final RetourLien? retour = _retourLien;
     final LienAvisCree? cree = _cree;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -683,12 +620,6 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
         if (cree != null) ...<Widget>[_encadreCree(cree), Ecart.vXl],
         _formulaireCreation(),
         Ecart.vXl,
-        if (retour != null)
-          _ligneRetour(
-            AvisAdminPage.retourLienKey,
-            _messageLien(retour),
-            bon: retour == RetourLien.ferme,
-          ),
         BlocAsynchrone<List<LienAvis>>(
           key: const ValueKey<String>('liens-bloc'),
           valeur: valeur,
@@ -714,8 +645,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
                 _CarteLien(
                   lien: l,
                   maintenant: _maintenant(),
-                  enCours: _enCours == l.id,
-                  occupe: _enCours != null,
+                  enCours: _enCours.contains(l.id),
                   onFermer: () => unawaited(_fermer(l)),
                 ),
             ],
@@ -867,11 +797,19 @@ String _qualite(QualiteAvis q) => switch (q) {
   QualiteAvis.eleveAdulte => t.avis.form.qualite.eleveAdulte,
 };
 
+/// Le debut du texte, sur la ligne, coupe entre deux mots et sans la ponctuation
+/// qui le finirait. L'avis ouvert donne le texte entier.
+String _debut(String texte) {
+  final String uni = texte.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (uni.characters.length <= 90) return uni;
+  final RegExp dernierMot = RegExp(r'[\s.,;:،؛]*\s\S*$');
+  return '${uni.characters.take(90).string.replaceFirst(dernierMot, '')}…';
+}
+
 class _CarteAvis extends StatelessWidget {
   const _CarteAvis({
     required this.avis,
     required this.enCours,
-    required this.occupe,
     required this.onPublier,
     required this.onRefuser,
     required this.onRetirer,
@@ -879,7 +817,6 @@ class _CarteAvis extends StatelessWidget {
 
   final AvisAdmin avis;
   final bool enCours;
-  final bool occupe;
   final VoidCallback onPublier;
   final VoidCallback onRefuser;
   final VoidCallback onRetirer;
@@ -898,37 +835,6 @@ class _CarteAvis extends StatelessWidget {
     final bool peutPublier = x.statut == StatutAvis.enAttente;
     final bool peutRetirer = x.statut == StatutAvis.publie;
     return AppCard(
-      key: AvisAdminPage.carteKey(x.id),
-      entete: OverflowBar(
-        alignment: MainAxisAlignment.spaceBetween,
-        overflowAlignment: OverflowBarAlignment.start,
-        spacing: AppSpacing.sm,
-        overflowSpacing: AppSpacing.sm,
-        children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(isolerSens(x.nomAffiche), style: textes.titleMedium),
-          ),
-          switch (x.statut) {
-            StatutAvis.enAttente => StatusPill(
-              libelle: a.statut.enAttente,
-              ton: TonEtat.avertissement,
-            ),
-            StatutAvis.publie => StatusPill(
-              libelle: a.statut.publie,
-              ton: TonEtat.succes,
-            ),
-            StatutAvis.refuse => StatusPill(
-              libelle: a.statut.refuse,
-              ton: TonEtat.neutre,
-            ),
-            StatutAvis.retire => StatusPill(
-              libelle: a.statut.retire,
-              ton: TonEtat.neutre,
-            ),
-          },
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -943,7 +849,7 @@ class _CarteAvis extends StatelessWidget {
             Ecart.vXs,
           ],
           // Le texte, tel que la personne l'a ecrit : jamais modifiable ici.
-          Text(isolerSens(x.texte), style: textes.bodyMedium),
+          Text(isolerSens(x.texte), style: textes.bodyLarge),
           Ecart.vLg,
           LigneCleValeur(cle: a.champs.qualite, valeur: _qualite(x.qualite)),
           Ecart.vSm,
@@ -990,8 +896,7 @@ class _CarteAvis extends StatelessWidget {
               valeur: isolerSens(motif.trim()),
             ),
           ],
-          // Pendant une decision, les autres gestes ne sont pas rendus.
-          if ((peutPublier || peutRetirer) && (enCours || !occupe)) ...<Widget>[
+          if (peutPublier || peutRetirer) ...<Widget>[
             Ecart.vLg,
             OverflowBar(
               alignment: MainAxisAlignment.start,
@@ -1039,14 +944,12 @@ class _CarteLien extends StatelessWidget {
     required this.lien,
     required this.maintenant,
     required this.enCours,
-    required this.occupe,
     required this.onFermer,
   });
 
   final LienAvis lien;
   final DateTime maintenant;
   final bool enCours;
-  final bool occupe;
   final VoidCallback onFermer;
 
   @override
@@ -1095,7 +998,7 @@ class _CarteLien extends StatelessWidget {
             f.cree(date: dateDansLaPhrase(dateAnneeAuBesoin(l.creeLe))),
             style: textes.bodySmall,
           ),
-          if (l.actif && (enCours || !occupe)) ...<Widget>[
+          if (l.actif) ...<Widget>[
             Ecart.vLg,
             Align(
               alignment: AlignmentDirectional.centerStart,
