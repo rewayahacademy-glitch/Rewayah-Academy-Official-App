@@ -16,7 +16,9 @@
 8. **Un écran faux était en ligne** (26/12/2026) : valider ou refuser la pièce d'un candidat sur sa fiche. Le serveur enregistrait, l'écran ne disait rien.
    Le balayage du 23/12 ne l'avait pas vu. Dix-huit autres endroits avaient la même forme et tombaient juste par chance : ils sont corrigés aussi.
 9. **La garde** : `tool/compilateur_web/garde.dart`, jouée par `test/tool/compilateur_web_test.dart` sur tout `lib/`. Elle refuse la forme, même là où le
-   compilateur tombe juste. Comparée au compilateur sur 24 800 fonctions tirées au hasard : aucune fonction fausse ne lui échappe. À retirer avec Dart 3.15.
+   compilateur tombe juste. Comparée au compilateur sur 24 800 fonctions tirées au hasard. Quatre formes lui échappent, aucune
+   trouvée dans `lib/` le 26/12/2026 : un type simple derrière un `typedef` ; une `extension type` sur un texte ; un champ changé
+   dans le `catch`, puis lu par une méthode ; un champ statique écrit par sa classe (`S.s = …`). À retirer avec Dart 3.15.
 7. **Remède dès maintenant** : `final String? dite = lue;` après le `catch`, puis n'employer que `dite`. Vérifié au niveau 4. Ensuite, passer à la version stable qui portera Dart 3.15.
 8. **Balayé** : le JavaScript de `main` et de la PR 1082 au niveau 4, 2 945 fonctions asynchrones sur 3 547 et 711 `catch` sur 720. Aucun écran faux trouvé.
 9. **Juste par chance, à protéger** : `lib/features/absences_periode/feuille_absence_periode.dart`, la variable `erreur` de `_faire`.
