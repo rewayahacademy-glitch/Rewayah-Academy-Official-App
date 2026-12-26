@@ -571,7 +571,7 @@ SELECT essai.vrai(NOT (essai.raison(essai.direction(format('SELECT public.rembou
 SELECT essai.direction(format('SELECT to_jsonb(public.enregistrer_paiement(%L,5500,''USD'',''essai'',gen_random_uuid()))', essai.eleve(44)));
 INSERT INTO q SELECT 'v45', essai.regler(45,'cs_s2b_45');
 SELECT essai.vieillir(essai.c('v45'), 40);
-CREATE FUNCTION essai.lire(p text) RETURNS jsonb LANGUAGE sql AS $$ SELECT essai.direction('SELECT coalesce(jsonb_agg(to_jsonb(x)), ''[]'') FROM public.' || p || ' x') $$;
+CREATE FUNCTION essai.lire(p text) RETURNS jsonb LANGUAGE sql AS $$ SELECT essai.direction('SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text), ''[]'') FROM public.' || p || ' x') $$;
 SELECT essai.vrai(essai.lire('remboursement_eleves_remboursables()')::text !~ essai.eleve(44)::text AND essai.lire(format('remboursement_paiements_eleve(%L)', essai.eleve(44))) = '[]'::jsonb, '14 : l''application d''avant ne propose pas un paiement note a la main');
 SELECT essai.vrai(essai.lire('remboursement_eleves_remboursables(true)')::text ~ essai.eleve(44)::text AND essai.lire('remboursement_eleves_remboursables(true)')::text ~ essai.eleve(45)::text
   AND essai.lire('remboursement_eleves_remboursables(true)')::text !~ essai.eleve(25)::text, '14 : la nouvelle : tout ce qui reste, rien de ce qui est rendu');
