@@ -23332,6 +23332,9 @@ class _Traductions$admin$groupes$individuel$en extends Traductions$admin$groupes
 	@override String parHeure({required Object montant}) => '${montant} per hour taught';
 	@override String get changer => 'Change the price';
 	@override String changerIntro({required Object mois}) => 'The new price applies from ${mois}. A month already billed keeps its price, and the teacher\'s share follows the price of the month.';
+	@override String get pageOuverte => 'The family has a payment page open at the current price. The months they are paying for now keep that price.';
+	@override String get changerIntroPremierMois => 'The new price applies after the first month of classes. That first month keeps the current price, which the family has paid or is paying now. The teacher\'s share follows the price of the month.';
+	@override String get prixApresPremierMois => 'Price after the first month';
 	@override String get enregistrer => 'Save the price';
 	@override String get rienAChanger => 'Nothing has changed: choose another price.';
 	@override String get prixRefuse => 'This price was not accepted. Nothing has changed.';
@@ -24886,6 +24889,10 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 	@override String get inconnuPhrase => 'We do not know whether it is recorded. Reopen the list before trying again.';
 	@override String retirerTitre({required Object prenom}) => 'Remove for ${prenom}';
 	@override String retirerPhrase({required Object dePrenom}) => '${dePrenom}\'s next invoices will return to the normal price. Invoices already issued do not change.';
+	@override String get gardePage => 'A payment page is still open, so the old price applies this month.';
+	@override String get gardePagePremierMois => 'A payment page is still open, so the old price applies to the first month.';
+	@override String get gardePaye => 'We have already received a payment, so the old price applies this month.';
+	@override String get gardePayePremierMois => 'We have already received a payment, so the old price applies to the first month.';
 	@override String get retirer => 'Remove';
 	@override String get retireTitre => 'Removed';
 	@override String reporterTitre({required Object dePrenom}) => 'Postpone ${dePrenom}\'s payment';

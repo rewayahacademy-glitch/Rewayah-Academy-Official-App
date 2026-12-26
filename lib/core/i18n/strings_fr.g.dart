@@ -47401,6 +47401,15 @@ class Traductions$admin$groupes$individuel$fr {
 	/// fr: 'Le nouveau prix s'applique dès {mois}. Un mois déjà facturé garde son prix, et la part de l'enseignant suit le prix du mois.'
 	String changerIntro({required Object mois}) => 'Le nouveau prix s\'applique dès ${mois}. Un mois déjà facturé garde son prix, et la part de l\'enseignant suit le prix du mois.';
 
+	/// fr: 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu'elle est en train de payer.'
+	String get pageOuverte => 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu\'elle est en train de payer.';
+
+	/// fr: 'Le nouveau prix s'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l'enseignant suit le prix du mois.'
+	String get changerIntroPremierMois => 'Le nouveau prix s\'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l\'enseignant suit le prix du mois.';
+
+	/// fr: 'Prix après le premier mois'
+	String get prixApresPremierMois => 'Prix après le premier mois';
+
 	/// fr: 'Enregistrer le prix'
 	String get enregistrer => 'Enregistrer le prix';
 
@@ -51305,6 +51314,18 @@ class Traductions$admin$finance$tarifs$fr {
 
 	/// fr: 'Les prochaines factures {dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.'
 	String retirerPhrase({required Object dePrenom}) => 'Les prochaines factures ${dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.';
+
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix ce mois.'
+	String get gardePage => 'Une page de paiement ouverte garde l\'ancien prix ce mois.';
+
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix pour le premier mois.'
+	String get gardePagePremierMois => 'Une page de paiement ouverte garde l\'ancien prix pour le premier mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix ce mois.'
+	String get gardePaye => 'Le paiement déjà reçu garde l\'ancien prix ce mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix pour le premier mois.'
+	String get gardePayePremierMois => 'Le paiement déjà reçu garde l\'ancien prix pour le premier mois.';
 
 	/// fr: 'Retirer'
 	String get retirer => 'Retirer';

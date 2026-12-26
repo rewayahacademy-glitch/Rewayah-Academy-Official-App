@@ -294,3 +294,6 @@ scenarios_paiement_a_verifier_avis.sql
 scenarios_paiement_a_verifier_retours.sql
 scenarios_paiement_a_verifier_suites.sql
 scenarios_paiement_a_verifier_verite.sql
+# Une page de paiement ouverte garde son prix (25/12).
+scenarios_prix_commande_ouverte.sql
+scenarios_prix_montre.sql
