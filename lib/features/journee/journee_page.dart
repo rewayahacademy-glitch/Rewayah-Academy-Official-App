@@ -904,7 +904,6 @@ EmplacementEntree emplacementJournee(
   required String nomClasse,
   required EtatCtaSeance cta,
   EtatAbsence? absence,
-  bool parSeance = false,
   bool essaiSeulement = false,
   Duration? retard,
 }) {
@@ -955,22 +954,6 @@ EmplacementEntree emplacementJournee(
       t.pointSeance.voirLecteur(classe: nomClasse),
       null,
     ),
-    EtatCtaSeance.remplirCahier => (
-      t.enseignant.journee.remplirCahier,
-      t.enseignant.journee.remplirCahierLecteur(classe: nomClasse),
-      // A partir de la coupure (le serveur le dit par `par_seance`), le cahier
-      // se remplit apres chaque seance.
-      parSeance
-          ? t.enseignant.journee.cahierObligatoireSeance(
-              classe: deDevant(nomClasse),
-            )
-          : t.enseignant.journee.cahierObligatoire(classe: deDevant(nomClasse)),
-    ),
-    EtatCtaSeance.voirCahier => (
-      t.enseignant.journee.voirCahier(classe: deDevant(nomClasse)),
-      t.enseignant.journee.voirCahierLecteur(classe: nomClasse),
-      null,
-    ),
     EtatCtaSeance.voirClasse => (
       t.enseignant.journee.voirClasse,
       t.enseignant.journee.voirClasseLecteur(classe: nomClasse),
@@ -978,8 +961,7 @@ EmplacementEntree emplacementJournee(
     ),
   };
   if (voulu.complete) {
-    // Une ligne seule : le lien « Voir le point » (ou le cahier) est rendu par
-    // la carte.
+    // Une ligne seule : le lien « Voir le point » est rendu par la carte.
     return EmplacementEntree(
       role: base.role,
       etat: EtatEntree.terminee,
@@ -1148,9 +1130,6 @@ class _CarteProchaineSeance extends ConsumerWidget {
       essaiSeulement: cta.essaiSeulement,
       absence: absence,
       retard: retard,
-      // La regle de CETTE seance, rendue par le serveur.
-      parSeance:
-          ref.watch(aTerminerProvider(null)).value?.recentes[cours.id] ?? false,
     );
     // Le temps se lit en tete de la carte, a cote de l'heure : la phrase au-
     // dessus du bouton ne le redit pas.
@@ -1352,49 +1331,31 @@ class _CarteProchaineSeance extends ConsumerWidget {
                                 },
                               ),
                       ),
-                    // Point ou cahier envoye, le revoir est un lien discret,
+                    // Point envoye, le revoir est un lien discret,
                     // jamais un bouton plein (K-56).
                     if (cta.etat.complete &&
                         !emplacement.reessayer &&
                         absence == null) ...<Widget>[
                       Ecart.vSm,
                       // Ce que la seance porte : l'envoi et son heure.
-                      if (cta.etat == EtatCtaSeance.voirPoint) ...<Widget>[
-                        Text(
-                          pointEnvoyeDe(ref, cours.id, maintenant: maintenant),
-                          key: const ValueKey<String>('journee-point-envoye'),
-                        ),
-                        Ecart.vSm,
-                      ],
+                      Text(
+                        pointEnvoyeDe(ref, cours.id, maintenant: maintenant),
+                        key: const ValueKey<String>('journee-point-envoye'),
+                      ),
+                      Ecart.vSm,
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: cta.etat == EtatCtaSeance.voirPoint
-                            ? LienFleche(
-                                key: const ValueKey<String>(
-                                  'journee-voir-point',
-                                ),
-                                libelle: t.pointSeance.voir,
-                                libelleSemantique: t.pointSeance.voirLecteur(
-                                  classe: nom,
-                                ),
-                                onPress: () => unawaited(
-                                  GoRouter.of(context).push<void>(
-                                    Routes.pointSeancePour(cours.id),
-                                  ),
-                                ),
-                              )
-                            : LienFleche(
-                                key: const ValueKey<String>(
-                                  'journee-voir-cahier',
-                                ),
-                                libelle: t.enseignant.journee.voirCahier(
-                                  classe: deDevant(nom),
-                                ),
-                                onPress: () => unawaited(
-                                  GoRouter.of(context)
-                                      .push<void>(Routes.cahierPour(cours.id)),
-                                ),
-                              ),
+                        child: LienFleche(
+                          key: const ValueKey<String>('journee-voir-point'),
+                          libelle: t.pointSeance.voir,
+                          libelleSemantique: t.pointSeance.voirLecteur(
+                            classe: nom,
+                          ),
+                          onPress: () => unawaited(
+                            GoRouter.of(context)
+                                .push<void>(Routes.pointSeancePour(cours.id)),
+                          ),
+                        ),
                       ),
                     ],
                   ],
@@ -1407,8 +1368,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
     );
   }
 
-  /// Ou mene le bouton unique : le point de fin de seance, le cahier, sinon la
-  /// Classe (sa preparation).
+  /// Ou mene le bouton unique : le point de fin de seance, sinon la Classe (sa
+  /// preparation).
   Future<void> _agir(
     BuildContext context,
     WidgetRef ref,
@@ -1421,14 +1382,6 @@ class _CarteProchaineSeance extends ConsumerWidget {
         emplacement.libelle == t.pointSeance.ecrire) {
       await routeur.push<void>(Routes.pointSeancePour(cours.id));
       if (context.mounted) relireApresPoint(ref.invalidate);
-      return;
-    }
-    if (emplacement.libelle == t.enseignant.journee.remplirCahier) {
-      await routeur.push<void>(Routes.cahierPour(cours.id));
-      if (context.mounted) {
-        ref.invalidate(aTerminerProvider);
-        ref.invalidate(seancesEnseignantProvider);
-      }
       return;
     }
     final String? idGroupe = cours.groupeId;
@@ -1783,7 +1736,7 @@ class _ATerminer extends ConsumerWidget {
     this.lumiere,
   });
 
-  /// La premiere page : les points d'abord, la seance la plus ancienne en tete.
+  /// La premiere page : la seance la plus ancienne en tete.
   final PageATerminer premiere;
 
   /// La lumiere « a preparer », ou `null`.
@@ -1798,7 +1751,6 @@ class _ATerminer extends ConsumerWidget {
     final AppPalette palette = AppPalette.of(context);
     // Doc 04 §11.4 et §33 n. 9 : du plus ancien au plus recent, trois au
     // plus ; au-dela, « Voir tout » ouvre la liste complete.
-    final bool desPoints = premiere.lignes.first.point;
     final Widget entete = Wrap(
       alignment: WrapAlignment.spaceBetween,
       spacing: AppSpacing.xs,
@@ -1824,9 +1776,7 @@ class _ATerminer extends ConsumerWidget {
             Ecart.hXs,
             PointRappel(
               key: const ValueKey<String>('journee-point-rappel'),
-              libelle: desPoints
-                  ? t.pointSeance.rappel
-                  : t.enseignant.journee.rappelCahier,
+              libelle: t.pointSeance.rappel,
             ),
           ],
         ),
@@ -1877,9 +1827,7 @@ class _ATerminer extends ConsumerWidget {
           ),
         Ecart.vXs,
         Text(
-          desPoints
-              ? t.pointSeance.aTerminerAide
-              : t.enseignant.journee.aTerminerAide,
+          t.pointSeance.aTerminerAide,
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
           ),
@@ -1888,7 +1836,9 @@ class _ATerminer extends ConsumerWidget {
         LumiereAutour(
           nature: lumiere,
           child: _LignesATerminer(
-            lignes: premiere.lignes.take(maximumATerminer),
+            lignes: premiere.lignes
+                .take(maximumATerminer)
+                .toList(growable: false),
             enFile: enFile,
           ),
         ),
@@ -2099,33 +2049,22 @@ class _EchecLecture extends ConsumerWidget {
   }
 }
 
-/// Une ligne par seance ; l'appui ouvre son point ou son cahier.
+/// Une ligne par seance ; l'appui ouvre son point de fin de seance, qu'il y ait
+/// eu des presents ou non (une seule page, directeur, 26/12/2026).
 class _LignesATerminer extends ConsumerWidget {
-  _LignesATerminer({
-    required Iterable<LigneATerminer> lignes,
-    required this.enFile,
-  }) : points = <LigneATerminer>[
-         for (final LigneATerminer l in lignes)
-           if (l.point) l,
-       ],
-       cahiers = <LigneATerminer>[
-         for (final LigneATerminer l in lignes)
-           if (!l.point) l,
-       ];
+  const _LignesATerminer({required this.lignes, required this.enFile});
 
-  /// Les seances qui attendent leur point de fin de seance, en tete.
-  final List<LigneATerminer> points;
+  /// Les seances, dans l'ordre du serveur.
+  final List<LigneATerminer> lignes;
 
-  /// Celles qui attendent leur cahier.
-  final List<LigneATerminer> cahiers;
-
-  /// Les seances dont le cahier valide attend l'envoi (file locale).
+  /// Celles dont un ancien cahier, valide sans reseau, attend l'envoi.
   final Set<String> enFile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Confirmes sans reseau : ils partiront seuls, la ligne reste jusque-la.
-    final Map<String, EnvoiCahier> enRoute = points.isEmpty
+    final Map<String, EnvoiCahier> enRoute =
+        ref.watch(portPointSeanceProvider) == null
         ? const <String, EnvoiCahier>{}
         : ref.watch(envoisCahierProvider);
     final Set<PlaceCoffre> pasGardes = enRoute.isEmpty
@@ -2133,7 +2072,7 @@ class _LignesATerminer extends ConsumerWidget {
         : ref.watch(pasGardesProvider);
     return GroupeReglages(
       lignes: <LigneRubrique>[
-        for (final LigneATerminer point in points)
+        for (final LigneATerminer point in lignes)
           LigneRubrique(
             cle: ValueKey<String>('a-terminer-point-${point.seanceId}'),
             icone: AppIcons.suivi,
@@ -2147,7 +2086,11 @@ class _LignesATerminer extends ConsumerWidget {
                       : enRoute[point.seanceId]!.ancien
                       ? t.pointSeance.ancienLigne
                       : t.pointSeance.enRouteLigne
+                : enFile.contains(point.seanceId)
+                ? t.pointSeance.enRouteLigne
                 : t.enseignant.journee.cahierDetail(
+                    // Le jour, comme l'heure, au fuseau du profil : jamais le
+                    // jour de l'appareil avec l'heure du profil.
                     jour: jourDansLaPhrase(chezMoi(point.debut).weekday),
                     numero: '${chezMoi(point.debut).day}',
                     mois: t.commun.dates.mois[chezMoi(point.debut).month - 1],
@@ -2157,36 +2100,9 @@ class _LignesATerminer extends ConsumerWidget {
               // `push` : au retour, la liste se relit et la ligne disparait.
               await GoRouter.of(context)
                   .push<void>(Routes.pointSeancePour(point.seanceId));
-              if (context.mounted) relireApresPoint(ref.invalidate);
-            },
-          ),
-        for (final LigneATerminer cahier in cahiers)
-          LigneRubrique(
-            icone: AppIcons.cahier,
-            nomComposeEntier: true,
-            libelle: t.enseignant.journee.cahierLigne(
-              classe: deDevant(_nomClasse(cahier.classe)),
-            ),
-            legende: enFile.contains(cahier.seanceId)
-                ? t.enseignant.cahier.enFileTitre
-                : t.enseignant.journee.cahierDetail(
-                    // Le jour, comme l'heure, au fuseau du profil : jamais le
-                    // jour de l'appareil avec l'heure du profil.
-                    jour: jourDansLaPhrase(chezMoi(cahier.debut).weekday),
-                    numero: '${chezMoi(cahier.debut).day}',
-                    mois: t.commun.dates.mois[chezMoi(cahier.debut).month - 1],
-                    heure: _hhmm(cahier.debut),
-                  ),
-            onPress: () async {
-              // `push` et non `go` : au retour, la file se relit et la
-              // ligne disparait d'elle-meme.
-              await GoRouter.of(context)
-                  .push<void>(Routes.cahierPour(cahier.seanceId));
-              if (context.mounted) {
-                ref.invalidate(aTerminerProvider);
-                ref.invalidate(seancesEnseignantProvider);
-                ref.invalidate(cahiersEnFileProvider);
-              }
+              if (!context.mounted) return;
+              relireApresPoint(ref.invalidate);
+              ref.invalidate(cahiersEnFileProvider);
             },
           ),
       ],

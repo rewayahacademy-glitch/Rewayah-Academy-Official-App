@@ -163,7 +163,7 @@ void main() {
             // En vraies polices : a 1280 x2, la marque (passee sous la legende)
             // tient sur une seule ligne.
             final RenderParagraph p = tester.renderObject<RenderParagraph>(
-              find.text(t.enseignant.classes.cahierAValider),
+              find.text(t.enseignant.classes.pointAFaire),
             );
             expect(<int>{
               for (final TextBox b in p.getBoxesForSelection(

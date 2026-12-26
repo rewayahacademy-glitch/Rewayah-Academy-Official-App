@@ -172,11 +172,35 @@ au serveur le dit sur sa ligne.
 de document, envoyer, corriger, réseau coupé puis revenu (parti seul, une fois), « J'ai révisé » puis « Annuler » chez l'élève
 et l'élève adulte ; aucune erreur dans la console. Pas encore essayé sur un vrai téléphone.
 
-**L'ancien cahier** ne se montre que lorsque le serveur l'attend et refuse le point : aucun élève présent assez longtemps. Il
-garde là son ancien nom. Relevé en production le 25/12/2026 : aucune séance d'avant la règle n'attend de cahier.
+**Une seule page de fin de séance** (directeur, 26/12/2026 ; migration `20261226400500`, essai
+`scenarios_une_seule_page_de_fin.sql`). L'ancien cahier restait ouvert quand aucun élève n'avait été présent assez longtemps :
+c'est lui que le directeur a eu à 16 h 36. Il est supprimé ; son adresse mène au point.
+
+| Séance | Ce que la page montre | Ce qui part |
+| :--- | :--- | :--- |
+| Des présents | les cartes | comme avant |
+| Personne assez longtemps, « élève absent », « panne » | une phrase, les absents, la note, « Envoyer le point » | le point, sans réponse |
+| Un présent en partie, seul | « Ajouter la carte » | sa carte |
+| Close par un ancien cahier | « Point envoyé » et sa date | rien : `point_seance_deja_close` |
+| Annulée, reportée, enseignant absent | « Cette séance n'a pas eu lieu » | rien |
+
+Ce que l'ancien envoi écrivait, et qui l'écrit maintenant :
+
+| Avant, `lesson_reports` | Maintenant |
+| :--- | :--- |
+| la paie de la séance, « À terminer » | la ligne de `point_seance` (`private.point_seance_couvre`) |
+| « il était bien là », avec un motif | `point_presence_corriger`, depuis la ligne de l'absent ; même table, même droit, même trace, même paie |
+| les sourates récitées | `valider_sourate`, page de la classe, à côté de leur retrait |
+| « Prêt pour le petit bilan » | `dire_pret_bilan`, dans la même feuille ; lu par la fiche de l'élève |
+| les points à renforcer, la page d'arrêt | les remarques et les passages du point |
+| l'avis « séance terminée » à la famille | rien : en attente du directeur (`cahier.avis_famille`) |
+
+Une séance sans présent ne retient toujours pas le versement du mois : `private.point_seance_attendu` n'a pas changé. Un ancien
+cahier validé sans réseau avant la mise à jour part encore seul. Le réglage « le point tient lieu de cahier » ne doit plus
+être éteint : l'enseignant n'a plus d'autre page.
 
 **Les mots** (pilote, 25/12/2026) : « Point de fin de séance » partout, en trois langues ; plus aucun « cahier de transmission »
 chez l'enseignant, avis et courriel compris. Les écrans de la direction ne changent pas ici.
 
 **Pas encore** : choisir un document, un audio ou une vidéo comme leçon (s'ils sont proposés par le serveur, ils se disent et
-s'envoient, sans page à ouvrir) ; le calendrier de l'élève (étape 5) ; le ménage de l'ancien formulaire (étape 6).
+s'envoient, sans page à ouvrir) ; le calendrier de l'élève (étape 5).

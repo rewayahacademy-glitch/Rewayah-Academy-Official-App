@@ -64,6 +64,34 @@ Map<String, Object?> pointUnSeulPresent({bool envoye = false}) {
   };
 }
 
+/// La meme seance quand personne n'est reste assez longtemps ; [partiel] : Dalia
+/// est restee dix minutes ; [closeLe] : l'ancien cahier l'avait deja close.
+Map<String, Object?> pointSansPresent({
+  bool partiel = false,
+  String? closeLe,
+}) => <String, Object?>{
+  ...pointAFaireBrut(page: null),
+  'eleve_tire': null,
+  'close_le': closeLe,
+  'peut_envoyer': closeLe == null,
+  'eleves': const <Object?>[],
+  'a_ajouter': <Object?>[
+    if (partiel) <String, Object?>{'student_id': 'e4', 'prenom': 'Dalia'},
+  ],
+  'hors_point': <Object?>[
+    <String, Object?>{
+      'student_id': 'e4',
+      'prenom': 'Dalia',
+      'presence': partiel ? 'partielle' : 'absente',
+    },
+    <String, Object?>{
+      'student_id': 'e5',
+      'prenom': 'Elias',
+      'presence': 'excusee',
+    },
+  ],
+};
+
 /// L'historique d'un eleve « A renforcer » ; [academie] : avec la note, le
 /// tirage et « deux de suite » (enseignant, direction).
 Map<String, Object?> historiqueBrut({bool academie = false}) =>
@@ -172,6 +200,43 @@ class FauxPointSeance implements PortPointSeance {
 
   /// Les pages d'arret recues.
   final List<int?> pages = <int?>[];
+
+  /// Le refus leve quand la presence se corrige.
+  RefusPoint? refusPresence;
+
+  /// Les presences corrigees : l'eleve et son motif.
+  final List<(String, String)> presences = <(String, String)>[];
+
+  @override
+  Future<void> corrigerPresence(
+    String seanceId, {
+    required String eleveId,
+    required String motif,
+  }) async {
+    if (refusPresence != null) throw EchecPointSeance(refusPresence!);
+    presences.add((eleveId, motif));
+    // Comme le serveur : il passe des absents aux presents.
+    final Map<String, Object?> brut = point!;
+    final Map<Object?, Object?> lui = (brut['hors_point']! as List<Object?>)
+        .cast<Map<Object?, Object?>>()
+        .firstWhere((Map<Object?, Object?> h) => h['student_id'] == eleveId);
+    point = <String, Object?>{
+      ...brut,
+      'eleves': <Object?>[
+        ...brut['eleves']! as List<Object?>,
+        <String, Object?>{
+          'student_id': eleveId,
+          'prenom': lui['prenom'],
+          'tire': false,
+          'reponse': 'a_suivi',
+        },
+      ],
+      'hors_point': <Object?>[
+        for (final Object? h in brut['hors_point']! as List<Object?>)
+          if (!identical(h, lui)) h,
+      ],
+    };
+  }
 
   @override
   Future<PointSeance?> lire(String seanceId) async {

@@ -383,6 +383,7 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
         brouillonsPointProvider.notifier,
       );
       if (e.refus == RefusPoint.dejaEnvoye ||
+          e.refus == RefusPoint.dejaClose ||
           e.refus == RefusPoint.delaiDepasse) {
         rendu = await brouillons.mettreDeCote(
           envoi.seanceId,

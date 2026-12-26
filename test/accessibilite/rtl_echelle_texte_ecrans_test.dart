@@ -15,11 +15,11 @@ import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/dossier/selecteur_fichier.dart';
 import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
-import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
@@ -37,7 +37,6 @@ import 'package:rewayah_academy/features/appareils/ajouter_enfant_page.dart';
 import 'package:rewayah_academy/features/appareils/appairage_page.dart';
 import 'package:rewayah_academy/features/appareils/appareils_page.dart';
 import 'package:rewayah_academy/features/bienvenue_enseignant/bienvenue_page.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/connexion/connexion_page.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/dossier/accords_page.dart';
@@ -48,9 +47,11 @@ import 'package:rewayah_academy/features/eleve_connexion/eleve_connexion_page.da
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/inscription/inscription_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/revue_groupe/revue_groupe_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
+import '../features/point_seance/faux_point_seance.dart';
 import '../support/faux_demandes_creneaux.dart';
 import '../support/harnais.dart';
 import '../support/horloge_fictive.dart';
@@ -440,37 +441,31 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
       ],
     ),
   ),
-  _EcranAVerifier(
-    'ENS-04 (cahier)',
-    (TextDirection d, double e) => hote(
-      _enveloppe(
-        const CahierPage(seanceId: 'seance-1'),
-        direction: d,
-        echelleTexte: e,
-      ),
-      surcharges: <Override>[
-        sourceSessionProvider.overrideWithValue(
-          FausseSourceSession(_sessionEnseignant),
+  for (final bool personne in <bool>[false, true])
+    _EcranAVerifier(
+      'ENS-04 (point de fin de seance, ${personne ? 'personne' : 'presents'})',
+      (TextDirection d, double e) => hote(
+        _enveloppe(
+          const PointSeancePage(seanceId: 's1'),
+          direction: d,
+          echelleTexte: e,
         ),
-        serviceEnseignantProvider.overrideWithValue(
-          FauxServiceEnseignant()
-            ..brouillonRendu = BrouillonCahier(
-              seanceId: 'seance-1',
-              debut: _horlogeFixe,
-              fin: _horlogeFixe.add(const Duration(minutes: 45)),
-              statut: StatutSeance.terminee,
-              dureeMinutes: 45,
-              minutesInterruption: 0,
-              dejaDepose: false,
-              participants: const <ParticipantBrouillon>[],
-              evenements: const <EvenementSeance>[],
+        surcharges: <Override>[
+          sourceSessionProvider.overrideWithValue(
+            FausseSourceSession(_sessionEnseignant),
+          ),
+          serviceEnseignantProvider.overrideWithValue(FauxServiceEnseignant()),
+          portPointSeanceProvider.overrideWithValue(
+            FauxPointSeance(
+              point: personne
+                  ? pointSansPresent(partiel: true)
+                  : pointAFaireBrut(),
             ),
-        ),
-        depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-      ],
+          ),
+          serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+        ],
+      ),
     ),
-  ),
   _EcranAVerifier(
     'ENS-07 (fiche groupe)',
     (TextDirection d, double e) => hote(

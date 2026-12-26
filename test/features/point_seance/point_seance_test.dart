@@ -320,14 +320,15 @@ void main() {
       expect(_cle('point-seance-envoyer'), findsNothing);
     });
 
-    testWidgets('aucun present : pas de point a faire', (
+    testWidgets('aucun present : la page clot la seance', (
       WidgetTester tester,
     ) async {
       await _ouvrir(
         tester,
         FauxPointSeance(point: pointAFaireBrut()..['eleves'] = <Object?>[]),
       );
-      expect(_cle('point-seance-vide'), findsOneWidget);
+      expect(_cle('point-seance-personne'), findsOneWidget);
+      expect(_cle('point-seance-envoyer'), findsOneWidget);
     });
 
     for (final Size taille in const <Size>[Size(320, 2200), Size(1440, 1400)]) {

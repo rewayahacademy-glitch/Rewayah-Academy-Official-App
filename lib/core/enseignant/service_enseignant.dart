@@ -46,10 +46,6 @@ abstract interface class ServiceEnseignant {
   /// seance ou leur cahier, la page qui suit [curseur].
   Future<PageATerminer> aTerminer({String? curseur});
 
-  /// Tout ce que le systeme sait deja d'une seance. `null` quand la seance est
-  /// introuvable.
-  Future<BrouillonCahier?> brouillon(String seanceId);
-
   /// Depose un cahier de transmission.
   ///
   /// [cleIdempotence] est generee **une seule fois, a la redaction**, par
@@ -131,18 +127,6 @@ class ServiceEnseignantSupabase implements ServiceEnseignant {
           params: <String, Object?>{'p_curseur': curseur},
         ),
       );
-
-  @override
-  Future<BrouillonCahier?> brouillon(String seanceId) async {
-    final Object? reponse = await _client.rpc<Object?>(
-      'brouillon_cahier',
-      params: <String, dynamic>{'p_session_id': seanceId},
-    );
-    if (reponse is! Map<String, dynamic>) {
-      return null;
-    }
-    return BrouillonCahier.depuisJson(reponse);
-  }
 
   @override
   Future<void> deposerCahier({
@@ -258,10 +242,3 @@ final FutureProviderFamily<PageATerminer, String?> aTerminerProvider =
           ? gardeeUneFoisLue(ref, aTerminerProvider(null), page)
           : page;
     });
-
-/// Le brouillon prerempli du cahier d'une seance.
-final FutureProviderFamily<BrouillonCahier?, String> brouillonCahierProvider =
-    FutureProvider.family<BrouillonCahier?, String>(
-      (Ref ref, String seanceId) =>
-          ref.watch(serviceEnseignantProvider).brouillon(seanceId),
-    );

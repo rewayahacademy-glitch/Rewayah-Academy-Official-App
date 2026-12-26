@@ -29,13 +29,13 @@ import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/features/bienvenue_enseignant/bienvenue_page.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/com_messages/messages_page.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/journee/absence_remplacement_vue.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
 import 'package:rewayah_academy/features/remplacements/remplacements_page.dart';
 import 'package:rewayah_academy/features/revue_groupe/revue_groupe_page.dart';
@@ -154,7 +154,7 @@ void main() {
       Routes.enseignantClasses: MesClassesPage,
       Routes.groupePour('groupe-1'): FicheGroupePage,
       Routes.revuePour('groupe-1'): RevueGroupePage,
-      Routes.cahierPour('seance-1'): CahierPage,
+      Routes.pointSeancePour('seance-1'): PointSeancePage,
     };
 
     for (final MapEntry<String, Type> etape in etapes.entries) {
@@ -275,24 +275,24 @@ void main() {
     testWidgets('une pose ne fait pas apparaitre la barre', (
       WidgetTester tester,
     ) async {
-      await monter(tester, Routes.cahierPour('seance-1'));
+      await monter(tester, Routes.pointSeancePour('seance-1'));
 
-      // Le cahier est l'ecran de SORTIE de seance : une barre de navigation y
+      // Le point est l'ecran de SORTIE de seance : une barre de navigation y
       // offrirait de partir ailleurs sans avoir depose son compte rendu. Il
       // vit donc hors de la coquille, et aucune destination ne s'y affiche.
       expect(find.byType(NavigationBar), findsNothing);
       expect(find.byType(NavigationRail), findsNothing);
-      expect(find.byType(CahierPage), findsOneWidget);
+      expect(find.byType(PointSeancePage), findsOneWidget);
     });
   });
 
   group('La garde tient sur les poses comme sur les destinations', () {
-    testWidgets('un tuteur qui demande le cahier voit l acces refuse', (
+    testWidgets('un tuteur qui demande le point voit l acces refuse', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await monter(
         tester,
-        Routes.cahierPour('seance-1'),
+        Routes.pointSeancePour('seance-1'),
         avec: surcharges(role: AppRole.guardian),
       );
 
@@ -300,7 +300,7 @@ void main() {
       // (mandat Tuteur V1 section 8).
       expect(routeur.state.matchedLocation, Routes.accesRefuse);
       expect(find.byType(PageAccesRefuse), findsOneWidget);
-      expect(find.byType(CahierPage), findsNothing);
+      expect(find.byType(PointSeancePage), findsNothing);
     });
 
     testWidgets('un enseignant en attente de KYC ne voit aucune pose', (

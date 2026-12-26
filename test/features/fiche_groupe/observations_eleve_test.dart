@@ -29,6 +29,13 @@ class _Port implements PortObservationsClasse {
     lues.add(groupeId);
     return reponse();
   }
+
+  @override
+  Future<void> direPretBilan({
+    required String groupeId,
+    required String eleveId,
+    required bool pret,
+  }) => throw UnimplementedError('hors du test');
 }
 
 Future<void> _fiche(WidgetTester tester, _Port port) async {

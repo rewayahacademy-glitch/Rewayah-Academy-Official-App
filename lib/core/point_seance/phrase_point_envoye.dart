@@ -31,7 +31,10 @@ String pointEnvoyeDe(
   WidgetRef ref,
   String seanceId, {
   required DateTime maintenant,
-}) => phrasePointEnvoye(
-  ref.watch(pointSeanceProvider(seanceId)).value?.envoyeLe,
-  maintenant: maintenant,
-);
+}) {
+  final PointSeance? point = ref.watch(pointSeanceProvider(seanceId)).value;
+  return phrasePointEnvoye(
+    point?.envoyeLe ?? point?.closeLe,
+    maintenant: maintenant,
+  );
+}

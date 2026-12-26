@@ -1,6 +1,6 @@
 // Apres le cours, le gros bouton de l'enseignant ouvre le point de fin de
-// seance, dont depend le versement du mois ; le cahier reste pour les seances
-// que la regle ne concerne pas.
+// seance, avec ou sans present, avant ou apres la regle : une seule page
+// (directeur, 26/12/2026).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -12,7 +12,6 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/point_seance/phrase_point_envoye.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
@@ -64,18 +63,12 @@ Future<GoRouter> _accueil(
 }
 
 void main() {
-  // Un seul mot pour les deux depuis le 25/12/2026 (« point de fin de seance »)
-  // : c'est la page ouverte qui dit lequel.
   final Finder ecrire = find.text(t.pointSeance.ecrire);
-  Future<void> ouvreLePoint(WidgetTester tester, {required bool point}) async {
-    final Finder bouton = point
-        ? ecrire
-        : find.text(t.enseignant.journee.remplirCahier);
-    expect(bouton, findsOneWidget);
-    await tester.tap(bouton);
+  Future<void> ouvreLePoint(WidgetTester tester) async {
+    expect(ecrire, findsOneWidget);
+    await tester.tap(ecrire);
     await stabiliser(tester);
-    expect(find.byType(PointSeancePage), point ? findsOneWidget : findsNothing);
-    expect(find.byType(CahierPage), point ? findsNothing : findsOneWidget);
+    expect(find.byType(PointSeancePage), findsOneWidget);
   }
 
   testWidgets('point attendu : le bouton le dit et ouvre le point, puis '
@@ -86,7 +79,7 @@ void main() {
     );
     final FauxServiceEnseignant service = _service();
     final GoRouter routeur = await _accueil(tester, port, service);
-    await ouvreLePoint(tester, point: true);
+    await ouvreLePoint(tester);
 
     // Le point part : le serveur le compte comme cahier. L'enseignant ne
     // touche pas « Retour » : la page se ferme seule.
@@ -129,14 +122,14 @@ void main() {
     expect(find.byType(PointSeancePage), findsOneWidget);
   });
 
-  testWidgets('etats illisibles : le bouton mene au point, jamais au cahier', (
+  testWidgets('etats illisibles : le bouton mene au point', (
     WidgetTester tester,
   ) async {
     await _accueil(tester, FauxPointSeance(erreurListe: true), _service());
-    await ouvreLePoint(tester, point: true);
+    await ouvreLePoint(tester);
   });
 
-  testWidgets('seance d avant la regle : le cahier', (
+  testWidgets('seance d avant la regle : le point aussi', (
     WidgetTester tester,
   ) async {
     await _accueil(
@@ -149,10 +142,10 @@ void main() {
       ),
       _service(),
     );
-    await ouvreLePoint(tester, point: false);
+    await ouvreLePoint(tester);
   });
 
-  testWidgets('personne present : pas de point, le cahier reste du', (
+  testWidgets('personne present : le point, pour clore la seance', (
     WidgetTester tester,
   ) async {
     await _accueil(
@@ -162,7 +155,7 @@ void main() {
       ),
       _service(),
     );
-    await ouvreLePoint(tester, point: false);
+    await ouvreLePoint(tester);
   });
 
   testWidgets('la Classe porte « Point envoyé » et son heure, et ouvre le '

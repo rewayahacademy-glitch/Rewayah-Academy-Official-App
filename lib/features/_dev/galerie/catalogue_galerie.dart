@@ -4861,7 +4861,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
               libelle: 'Al-Badr',
               legende: 'Niveau 2 · Français · 3 élèves\nMardi à 18:00',
               onPress: _rien,
-              marque: MarquesClasse(cahierAValider: true, remplacement: true),
+              marque: MarquesClasse(pointAEcrire: true, remplacement: true),
             ),
           ],
         ),

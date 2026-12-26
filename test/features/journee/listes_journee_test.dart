@@ -378,7 +378,7 @@ void main() {
       ],
     );
     expect(
-      find.text(t.enseignant.journee.cahierLigne(classe: "d'An-Nour")),
+      find.text(t.pointSeance.aFaireLigne(classe: "d'An-Nour")),
       findsNWidgets(2),
     );
     expect(find.textContaining(' 3 '), findsOneWidget);

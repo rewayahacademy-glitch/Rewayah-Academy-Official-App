@@ -37,6 +37,7 @@ import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/version/garde_saisie.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/app_card.dart';
@@ -55,6 +56,7 @@ import '../livres_classe/libelles_livre_classe.dart';
 import '../passage/cadre_passage.dart' show CadreDuPassage;
 import '../passage/mots_du_passage.dart';
 import 'corps_et_bas_colle.dart';
+import 'feuille_bien_la.dart';
 import 'piece_passage.dart';
 import 'piste_cartes.dart';
 
@@ -163,6 +165,9 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   /// Le serveur vient de dire que le delai est passe ; la page relue le dira
   /// aussi.
   bool _tropTard = false;
+
+  /// Tant que le point est ouvert, aucune mise a jour ne recharge la page.
+  final void Function() _rendreGarde = GardeSaisie.armer();
 
   Timer? _secondAppui;
   bool _sansGarder = false;
@@ -316,10 +321,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     if (_ici != null && !eleves.any((ElevePoint e) => e.eleveId == _ici)) {
       _ici = eleves.isEmpty ? null : eleves.first.eleveId;
     }
+    // Personne n'etait present, et la presence d'un eleve vient d'etre
+    // corrigee : sa carte s'ouvre.
+    if (ancien.point.eleves.isEmpty && !_point.envoye && _ici == null) {
+      _ici = eleves.firstOrNull?.eleveId;
+    }
   }
 
   @override
   void dispose() {
+    _rendreGarde();
     _secondAppui?.cancel();
     _feuilleFermee?.cancel();
     _note.dispose();
@@ -583,6 +594,29 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     return e.eleveId;
   });
 
+  /// « Il etait bien la » : le serveur corrige la presence de [h], puis la page
+  /// se relit avec sa carte.
+  Future<void> _bienLa(EleveHorsPoint h) async {
+    final PortPointSeance? port = ref.read(portPointSeanceProvider);
+    if (_tropTot || _envoi || port == null) return;
+    final bool fait = await demanderBienLa(
+      context,
+      prenom: h.prenom,
+      corriger: (String motif) => port.corrigerPresence(
+        _point.seanceId,
+        eleveId: h.eleveId!,
+        motif: motif,
+      ),
+    );
+    if (!mounted) return;
+    _apresFeuille();
+    if (!fait) return;
+    ref
+        .read(avisEphemereProvider.notifier)
+        .reussite(t.pointSeance.bienLa.fait(prenom: h.prenom));
+    widget.onRelire();
+  }
+
   String _phraseRefus(RefusPoint refus) => switch (refus) {
     RefusPoint.eleveTireSansReponse => t.cahierEleve.manqueReponse(
       prenom: _sansReponse?.prenom ?? '',
@@ -590,11 +624,12 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     RefusPoint.delaiDepasse => t.pointSeance.refusDelai,
     RefusPoint.seanceNonTenue => t.pointSeance.nonTenue,
     RefusPoint.presentsChanges => t.pointSeance.refusPresents,
-    RefusPoint.aucunPresent => t.pointSeance.aucunPresent,
+    RefusPoint.aucunPresent => t.pointSeance.refusReseau,
     RefusPoint.pageHorsCoran => t.pointSeance.refusAutre,
     RefusPoint.refuse => t.pointSeance.refusAcces,
     RefusPoint.dejaEnvoye => t.pointSeance.refusDejaEnvoye,
-    RefusPoint.autre => t.pointSeance.refusAutre,
+    RefusPoint.dejaClose => t.pointSeance.clos,
+    RefusPoint.presenceDecidee || RefusPoint.autre => t.pointSeance.refusAutre,
     RefusPoint.reseau => t.pointSeance.refusReseau,
   };
 
@@ -687,6 +722,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       // d'ici sont de cote, la page le dit (`_deCote`) ; l'avis du haut n'est
       // qu'un echo, qui reste quand la page se relit.
       if (e.refus == RefusPoint.dejaEnvoye ||
+          e.refus == RefusPoint.dejaClose ||
           e.refus == RefusPoint.delaiDepasse) {
         portee.read(avisEphemereProvider.notifier).echec(_phraseRefus(e.refus));
         portee.invalidate(pointSeanceProvider(seanceId));
@@ -936,10 +972,6 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
 
   Widget _carte(BuildContext context, ElevePoint e) {
     final List<PassageCahier> passages = _passagesDe(e);
-    final List<ElevePoint> partiels = <ElevePoint>[
-      for (final ElevePoint x in _point.aAjouter)
-        if (!_ajoutes.contains(x.eleveId)) x,
-    ];
     final bool seul = _eleves.length == 1 && !_point.envoye;
     final TextStyle doux = AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodyMedium!);
@@ -991,26 +1023,54 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             ),
             Text(t.cahierEleve.paieAttend, style: doux),
           ],
-          if (partiels.isNotEmpty) ...<Widget>[
-            Ecart.vXl,
-            Text(t.cahierEleve.enPartie, style: doux),
-            for (final ElevePoint x in partiels)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: LienFleche(
-                  key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
-                  libelle: t.cahierEleve.ajouterCarte(
-                    dePrenom: deDevant(x.prenom),
-                  ),
-                  alignerEnDebut: true,
-                  onPress: () => _ajouterEleve(x),
-                ),
-              ),
-          ],
+          ..._partiels(doux),
         ],
       ),
     );
   }
+
+  /// Ceux dont la carte vient si l'enseignant les a ecoutes.
+  List<Widget> _partiels(TextStyle doux) {
+    final List<ElevePoint> partiels = <ElevePoint>[
+      for (final ElevePoint x in _point.aAjouter)
+        if (!_ajoutes.contains(x.eleveId)) x,
+    ];
+    return <Widget>[
+      if (partiels.isNotEmpty) ...<Widget>[
+        Ecart.vXl,
+        Text(t.cahierEleve.enPartie, style: doux),
+        for (final ElevePoint x in partiels)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
+              libelle: t.cahierEleve.ajouterCarte(dePrenom: deDevant(x.prenom)),
+              alignerEnDebut: true,
+              onPress: () => _ajouterEleve(x),
+            ),
+          ),
+      ],
+    ];
+  }
+
+  /// L'enseignant peut dire que [h] etait bien la : la direction n'a pas decide,
+  /// et le point se change encore.
+  bool _corrigeable(EleveHorsPoint h) =>
+      _modifiable &&
+      h.eleveId != null &&
+      h.presence != PresencePoint.excusee &&
+      h.presence != PresencePoint.presente;
+
+  /// Ce que la ligne de [h] dit. Personne n'etait present : aucune lecon ne
+  /// l'attend.
+  String _dire(EleveHorsPoint h) => switch (h.presence) {
+    PresencePoint.presente => t.pointSeance.bienLa.fait(prenom: h.prenom),
+    PresencePoint.absente || PresencePoint.excusee =>
+      _eleves.isEmpty ? t.pointSeance.absent : t.cahierEleve.absentRecoit,
+    PresencePoint.partielle =>
+      _eleves.isEmpty ? t.pointSeance.enPartie : t.cahierEleve.enPartieRecoit,
+    PresencePoint.inconnue => t.cahierEleve.presenceInconnue,
+  };
 
   /// Ouvre la carte de [e] ; apres le delai, la ligne se lit seulement.
   VoidCallback? _ouvrir(ElevePoint e) {
@@ -1044,11 +1104,25 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     final ElevePoint? sansReponse = _sansReponse;
     final TextStyle doux = AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodyMedium!);
+    final DateTime? close = _point.closeLe;
+    final bool personne = _eleves.isEmpty;
+    final List<EleveHorsPoint> hors = <EleveHorsPoint>[
+      for (final EleveHorsPoint h in _point.horsPoint)
+        if (!_eleves.any((ElevePoint e) => e.eleveId == h.eleveId)) h,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (_point.envoye && !_miennes) ...<Widget>[
+        if (close != null) ...<Widget>[
+          BandeauAttention(
+            key: const ValueKey<String>('point-seance-clos'),
+            ton: TonEtat.succes,
+            titre: phrasePointEnvoye(close, maintenant: DateTime.now()),
+            message: t.pointSeance.clos,
+          ),
+          Ecart.vXl,
+        ] else if (_point.envoye && !_miennes) ...<Widget>[
           BandeauAttention(
             key: const ValueKey<String>('point-seance-envoye'),
             ton: TonEtat.succes,
@@ -1072,36 +1146,52 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           ),
           Ecart.vXl,
         ],
-        SectionHeader(titre: t.cahierEleve.relire),
-        Ecart.vMd,
-        GroupeReglages(
-          lignes: <LigneRubrique>[
-            for (final ElevePoint e in _eleves)
-              LigneRubrique(
-                cle: ValueKey<String>('cahier-ligne-${e.eleveId}'),
-                meneur: AvatarTile(prenom: e.prenom),
-                libelle: e.prenom,
-                legende: _resume(
-                  e,
-                  reponses[e.eleveId],
-                  pasEnregistre: _pasEnregistre(e, enRoute),
-                ),
-                onPress: _ouvrir(e),
-              ),
-            for (final EleveHorsPoint h in _point.horsPoint)
-              if (!_eleves.any((ElevePoint e) => e.eleveId == h.eleveId))
+        if (personne) ...<Widget>[
+          Text(
+            t.pointSeance.personne,
+            key: const ValueKey<String>('point-seance-personne'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (_modifiable && !_point.envoye) ...<Widget>[
+            Ecart.vSm,
+            Text(t.pointSeance.personneAide),
+          ],
+          if (hors.isNotEmpty) Ecart.vXl,
+        ] else ...<Widget>[
+          SectionHeader(titre: t.cahierEleve.relire),
+          Ecart.vMd,
+        ],
+        if (!personne || hors.isNotEmpty)
+          GroupeReglages(
+            lignes: <LigneRubrique>[
+              for (final ElevePoint e in _eleves)
                 LigneRubrique(
+                  cle: ValueKey<String>('cahier-ligne-${e.eleveId}'),
+                  meneur: AvatarTile(prenom: e.prenom),
+                  libelle: e.prenom,
+                  legende: _resume(
+                    e,
+                    reponses[e.eleveId],
+                    pasEnregistre: _pasEnregistre(e, enRoute),
+                  ),
+                  onPress: _ouvrir(e),
+                ),
+              for (final EleveHorsPoint h in hors)
+                LigneRubrique(
+                  cle: ValueKey<String>('point-hors-${h.eleveId}'),
                   meneur: AvatarTile(prenom: h.prenom),
                   libelle: h.prenom,
-                  legende: switch (h.presence) {
-                    PresencePoint.absente ||
-                    PresencePoint.excusee => t.cahierEleve.absentRecoit,
-                    PresencePoint.partielle => t.cahierEleve.enPartieRecoit,
-                    _ => t.cahierEleve.presenceInconnue,
-                  },
+                  legende: _dire(h),
+                  onPress: _corrigeable(h) ? () => unawaited(_bienLa(h)) : null,
                 ),
-          ],
-        ),
+            ],
+          ),
+        if (hors.any(_corrigeable)) ...<Widget>[
+          Ecart.vMd,
+          Text(t.pointSeance.bienLa.invitation, style: doux),
+        ],
+        // Sans carte ouverte, c'est ici qu'on en ajoute une.
+        if (_modifiable && (personne || _point.envoye)) ..._partiels(doux),
         if (_modifiable) ...<Widget>[
           Ecart.vXl,
           ZoneSaisie(
@@ -1139,7 +1229,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           if (!_point.envoye) ...<Widget>[
             Ecart.vMd,
             // Guide de l'enseignant, partie 5 (P7) : dit avant l'envoi.
-            Text(t.cahierEleve.paieAttend, style: doux),
+            Text(
+              personne ? t.pointSeance.paieSeance : t.cahierEleve.paieAttend,
+              style: doux,
+            ),
           ],
         ] else if (_note.text.isNotEmpty) ...<Widget>[
           Ecart.vLg,

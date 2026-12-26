@@ -88,11 +88,6 @@ void main() {
         ),
         null,
       ),
-      (
-        'L12-point-fin-seance',
-        () => const CoquilleEnseignantDemo(ecran: EcranDemoEnseignant.cahier),
-        null,
-      ),
     ];
     for (final (String nom, Size taille) in tailles) {
       for (final ThemeMode mode in <ThemeMode>[

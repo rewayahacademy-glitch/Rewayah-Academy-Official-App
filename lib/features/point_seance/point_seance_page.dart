@@ -1,12 +1,19 @@
 // La page du cahier de la seance : la lecture, ses etats, le retour. Les cartes
 // sont dans `cartes_cahier.dart`. Le serveur decide de tout (presents, tirage,
 // delai, proposition). Guide de l'enseignant, partie 5 : tant que ce cahier
-// manque, la paie du mois attend ; la page le dit avant l'envoi.
+// manque, la paie du mois attend ; la page le dit avant l'envoi. Une seule page,
+// avec ou sans eleve present (directeur, 26/12/2026) : l'ancien cahier n'existe
+// plus.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/controle/service_controle.dart' show graceApresFin;
+import '../../core/enseignant/cta_seance.dart';
+import '../../core/enseignant/modeles_enseignant.dart' show SeanceEnseignant;
+import '../../core/enseignant/service_enseignant.dart'
+    show seancesEnseignantProvider;
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -14,12 +21,17 @@ import '../../core/point_seance/brouillon_point.dart';
 import '../../core/point_seance/envois_cahier.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/tc_horloge/port_horloge_seance.dart'
+    show depassementClasseProvider;
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import 'cartes_cahier.dart';
@@ -33,6 +45,9 @@ class PointSeancePage extends ConsumerWidget {
 
   /// La seance.
   final String seanceId;
+
+  /// Le lien « Retourner dans la salle » (D10).
+  static const Key retourSalleKey = ValueKey<String>('point-retour-salle');
 
   void _retour(BuildContext context) {
     final GoRouter routeur = GoRouter.of(context);
@@ -48,6 +63,50 @@ class PointSeancePage extends ConsumerWidget {
     } else {
       retourBureau(context, repli: Routes.enseignantJournee);
     }
+  }
+
+  /// Le lien « Retourner dans la salle », tant que la salle de cette seance est
+  /// ouverte (meme calcul que la carte de la Journee) ; `null` sinon.
+  Widget? _retourSalle(BuildContext context, WidgetRef ref) {
+    final SeanceEnseignant? seance = ref
+        .watch(seancesEnseignantProvider)
+        .value
+        ?.where((SeanceEnseignant s) => s.id == seanceId)
+        .firstOrNull;
+    if (seance == null ||
+        ctaDeSeance(
+              seance,
+              DateTime.now(),
+              fenetreAcces: seuilOuvertureSalle,
+              graceApresFin: graceApresFin,
+              graceDe: (String? g) => ref.watch(depassementClasseProvider(g)),
+            ).etat !=
+            EtatCtaSeance.rejoindre) {
+      return null;
+    }
+    return LienFleche(
+      key: retourSalleKey,
+      libelle: t.salle.retourner,
+      alignerEnDebut: true,
+      onPress: () {
+        final GoRouter routeur = GoRouter.of(context);
+        routeur.go(
+          Routes.salle,
+          extra: BilletSalle(
+            sessionId: seanceId,
+            emisA: DateTime.now(),
+            groupeId: seance.groupeId,
+            retour: cheminRetourValide(
+              routeur
+                  .routeInformationProvider
+                  .value
+                  .uri
+                  .queryParameters['retour'],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -85,18 +144,15 @@ class PointSeancePage extends ConsumerWidget {
               onAction: relire,
             );
     } else if (!point.tenue) {
+      // Finie et pourtant pas tenue : annulee, reportee, ou sans enseignant.
+      final bool passee = point.fin?.isBefore(DateTime.now()) ?? false;
       corps = EmptyState(
         key: const ValueKey<String>('point-seance-non-tenue'),
-        message: t.pointSeance.nonTenueTitre,
-        invitation: t.pointSeance.nonTenue,
+        message: passee
+            ? t.pointSeance.pasLieuTitre
+            : t.pointSeance.nonTenueTitre,
+        invitation: passee ? t.pointSeance.pasLieu : t.pointSeance.nonTenue,
         icone: AppIcons.attente,
-        registre: RegistreVide.subi,
-      );
-    } else if (point.eleves.isEmpty) {
-      corps = EmptyState(
-        key: const ValueKey<String>('point-seance-vide'),
-        message: t.pointSeance.aucunPresent,
-        icone: AppIcons.suivi,
         registre: RegistreVide.subi,
       );
     } else {
@@ -114,6 +170,7 @@ class PointSeancePage extends ConsumerWidget {
 
     return PageShell(
       titre: t.pointSeance.titre,
+      entete: _retourSalle(context, ref),
       sousTitre: point == null
           ? null
           : t.pointSeance.sousTitre(
