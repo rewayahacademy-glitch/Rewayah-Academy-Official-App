@@ -3507,6 +3507,27 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
 	@override String get refusPresents => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.';
 	@override String get refusAcces => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.';
+	@override String get refusDejaEnvoye => 'هذا الملخّص مُرسَل من قبل. إجاباتك هنا محفوظة: راجعها، ثم احفظ التصحيح عند الحاجة.';
+	@override String get pasGardeTitre => 'لا شيء يُحفظ على هذا الجهاز';
+	@override String get pasGarde => 'مساحة التخزين ممتلئة أو محجوبة. أرسل الملخّص قبل إغلاق هذه الصفحة.';
+	@override String get pasGardeEnvoi => 'لم يُرسَل ملخّصك بعد، ولم يتمكّن هذا الجهاز من حفظه. أبقِ التطبيق مفتوحًا إلى أن يُرسَل.';
+	@override String get pasGardeLigne => 'لم يُرسَل بعد: أبقِ التطبيق مفتوحًا';
+	@override String get ancien => 'هذا الملخّص ينتظر منذ عدة أيام. راجعه ثم أرسله.';
+	@override String get ancienLigne => 'كُتب منذ عدة أيام: افتحه لإرساله';
+	@override String get refusAutre => 'لم يقبل الخادم هذا الملخّص. إجاباتك محفوظة: أعد المحاولة أو اكتب إلى الإدارة.';
+	@override String get enRoute => 'الملخّص محفوظ على هذا الجهاز، وسيُرسَل وحده.';
+	@override String get enRouteLigne => 'بانتظار الإرسال، وسيُرسَل وحده';
+	@override String get departRefuse => 'تعذّر إرسال ملخّص نهاية حصة. إجاباتك محفوظة: افتحه من «للإنهاء».';
+	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'أُرسلت ملخّصات نهاية الحصص.',
+		one: 'أُرسل ملخّص نهاية الحصة.',
+		two: 'أُرسل ملخّصا نهاية الحصة.',
+		few: 'أُرسلت ⁨${n}⁩ ملخّصات لنهاية الحصص.',
+		many: 'أُرسل ⁨${n}⁩ ملخّصًا لنهاية الحصص.',
+		other: 'أُرسل ⁨${n}⁩ ملخّص لنهاية الحصص.',
+	);
+	@override String get finAilleurs => 'انتهت الحصة، وملخّصها بانتظارك.';
+	@override String get finAilleursOuvrir => 'كتابة الملخّص';
 	@override String get refusReseau => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.';
 	@override String aFaireLigne({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩';
 	@override String get aFaireIllisible => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.';
@@ -18702,12 +18723,12 @@ class _Traductions$pointSeance$direction$ar extends Traductions$pointSeance$dire
 	@override String get statut => 'بانتظار الملخّص';
 	@override String get source => 'ملخّص نهاية الحصة لم يُكتب';
 	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».',
-		one: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبه المعلّم من «للإتمام».',
-		two: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين. يكتبها المعلّم من «للإتمام».',
-		few: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص. يكتبها المعلّم من «للإتمام».',
-		many: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».',
-		other: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإتمام».',
+		zero: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإنهاء».',
+		one: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبه المعلّم من «للإنهاء».',
+		two: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصتين. يكتبها المعلّم من «للإنهاء».',
+		few: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصص. يكتبها المعلّم من «للإنهاء».',
+		many: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإنهاء».',
+		other: 'الصرف معلَّق: ينقص ملخّص نهاية الحصة لـ⁨${n}⁩ حصة. يكتبها المعلّم من «للإنهاء».',
 	);
 	@override String get wise => 'ملخّص نهاية حصة ناقص، صرف الشهر معلَّق';
 	@override String get noter => 'لا يُصرف هذا الشهر بعد: ينقص ملخّص نهاية حصة. سجّل الصرف حين يكتبه المعلّم.';
@@ -21531,12 +21552,12 @@ class _Traductions$compte$tuteur$deconnexion$ar extends Traductions$compte$tuteu
 	@override String get echec => 'لم يكتمل تسجيل الخروج. تحقّق من اتصالك، ثم أعد المحاولة.';
 	@override String get rapportsQuestion => 'تسجيل الخروج رغم ذلك؟';
 	@override String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'لا دفتر متابعة بانتظار الإرسال.',
-		one: 'دفتر متابعة واحد لم يُرسَل. تسجيل الخروج سيفقده.',
-		two: 'دفترا متابعة لم يُرسَلا. تسجيل الخروج سيفقدهما.',
-		few: '⁨${n}⁩ دفاتر متابعة لم تُرسَل. تسجيل الخروج سيفقدها.',
-		many: '⁨${n}⁩ دفتر متابعة لم يُرسَل. تسجيل الخروج سيفقدها.',
-		other: '⁨${n}⁩ دفتر متابعة لم يُرسَل. تسجيل الخروج سيفقدها.',
+		zero: 'لا شيء بانتظار الإرسال.',
+		one: 'ملخّص حصة أو دفتر متابعة واحد لم يُرسَل. تسجيل الخروج سيفقده.',
+		two: 'بقي اثنان من ملخّصات الحصص أو دفاتر المتابعة بلا إرسال. تسجيل الخروج سيفقدهما.',
+		few: '⁨${n}⁩ من ملخّصات الحصص ودفاتر المتابعة لم تُرسَل. تسجيل الخروج سيفقدها.',
+		many: '⁨${n}⁩ من ملخّصات الحصص ودفاتر المتابعة لم تُرسَل. تسجيل الخروج سيفقدها.',
+		other: '⁨${n}⁩ من ملخّصات الحصص ودفاتر المتابعة لم تُرسَل. تسجيل الخروج سيفقدها.',
 	);
 	@override String get rapportsConfirmer => 'تسجيل الخروج رغم ذلك';
 	@override String get rapportsAnnuler => 'إلغاء';
@@ -35703,7 +35724,7 @@ class _Traductions$salle$fin$enseignant$recharge1$ar extends Traductions$salle$f
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get erreurCahier => 'لا يُفتح ملخّص نهاية الحصة من هذه الشاشة. عُد إلى يومك، وستكتبه من «للإتمام».';
+	@override String get erreurCahier => 'لا يُفتح ملخّص نهاية الحصة من هذه الشاشة. عُد إلى يومك، وستكتبه من «للإنهاء».';
 }
 
 // Path: enseignant.journee.absence.etats

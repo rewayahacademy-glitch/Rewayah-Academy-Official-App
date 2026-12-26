@@ -250,13 +250,15 @@ void main() {
         'permet de renvoyer', (WidgetTester tester) async {
       final FauxPointSeance faux = FauxPointSeance(
         point: pointUnSeulPresent(),
-        refus: RefusPoint.reseau,
+        // Un refus : une simple panne se garde et repart seule
+        // (`cahier_fiable_test.dart`).
+        refus: RefusPoint.autre,
       );
       await _ouvrir(tester, faux);
       await _choisir(tester, 'e1', t.pointSeance.acquis);
       await stabiliser(tester);
       expect(find.byType(PointSeancePage), findsOneWidget);
-      expect(find.text(t.pointSeance.refusReseau), findsWidgets);
+      expect(find.text(t.pointSeance.refusAutre), findsWidgets);
       faux.refus = null;
       await tester.ensureVisible(_cle('point-seance-envoyer'));
       await tester.tap(_cle('point-seance-envoyer'));

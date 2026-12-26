@@ -6657,6 +6657,51 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.'
 	String get refusAcces => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.';
 
+	/// fr: 'Ce point est déjà envoyé. Vos réponses d'ici sont gardées : relisez-les, puis enregistrez la correction si besoin.'
+	String get refusDejaEnvoye => 'Ce point est déjà envoyé. Vos réponses d\'ici sont gardées : relisez-les, puis enregistrez la correction si besoin.';
+
+	/// fr: 'Rien n'est gardé sur cet appareil'
+	String get pasGardeTitre => 'Rien n\'est gardé sur cet appareil';
+
+	/// fr: 'Son stockage est plein ou bloqué. Envoyez le point avant de fermer cette page.'
+	String get pasGarde => 'Son stockage est plein ou bloqué. Envoyez le point avant de fermer cette page.';
+
+	/// fr: 'Votre point n'est pas encore envoyé, et cet appareil n'a pas pu le garder. Laissez l'application ouverte jusqu'à son envoi.'
+	String get pasGardeEnvoi => 'Votre point n\'est pas encore envoyé, et cet appareil n\'a pas pu le garder. Laissez l\'application ouverte jusqu\'à son envoi.';
+
+	/// fr: 'Pas encore envoyé : laissez l'application ouverte'
+	String get pasGardeLigne => 'Pas encore envoyé : laissez l\'application ouverte';
+
+	/// fr: 'Ce point attend depuis plusieurs jours. Relisez-le, puis envoyez-le.'
+	String get ancien => 'Ce point attend depuis plusieurs jours. Relisez-le, puis envoyez-le.';
+
+	/// fr: 'Préparé il y a plusieurs jours : ouvrez-le pour l'envoyer'
+	String get ancienLigne => 'Préparé il y a plusieurs jours : ouvrez-le pour l\'envoyer';
+
+	/// fr: 'Le serveur n'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.'
+	String get refusAutre => 'Le serveur n\'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.';
+
+	/// fr: 'Point gardé sur cet appareil. Il partira tout seul.'
+	String get enRoute => 'Point gardé sur cet appareil. Il partira tout seul.';
+
+	/// fr: 'En attente d'envoi : il partira tout seul'
+	String get enRouteLigne => 'En attente d\'envoi : il partira tout seul';
+
+	/// fr: 'Un point de fin de séance n'est pas parti. Vos réponses sont gardées : ouvrez-le depuis « À terminer ».'
+	String get departRefuse => 'Un point de fin de séance n\'est pas parti. Vos réponses sont gardées : ouvrez-le depuis « À terminer ».';
+
+	/// fr: '(one) {Votre point de fin de séance est envoyé.} (other) {Vos {n} points de fin de séance sont envoyés.}'
+	String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Votre point de fin de séance est envoyé.',
+		other: 'Vos ${n} points de fin de séance sont envoyés.',
+	);
+
+	/// fr: 'La séance est terminée. Le point de fin de séance vous attend.'
+	String get finAilleurs => 'La séance est terminée. Le point de fin de séance vous attend.';
+
+	/// fr: 'Écrire le point'
+	String get finAilleursOuvrir => 'Écrire le point';
+
 	/// fr: 'L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.'
 	String get refusReseau => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.';
 
@@ -52606,10 +52651,10 @@ class Traductions$compte$tuteur$deconnexion$fr {
 	/// fr: 'Se déconnecter quand même ?'
 	String get rapportsQuestion => 'Se déconnecter quand même ?';
 
-	/// fr: '(one) {{n} cahier de transmission n'est pas envoyé. Se déconnecter le perdra.} (other) {{n} cahiers de transmission ne sont pas envoyés. Se déconnecter les perdra.}'
+	/// fr: '(one) {{n} point ou cahier de séance n'est pas envoyé. Se déconnecter le perdra.} (other) {{n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra.}'
 	String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} cahier de transmission n\'est pas envoyé. Se déconnecter le perdra.',
-		other: '${n} cahiers de transmission ne sont pas envoyés. Se déconnecter les perdra.',
+		one: '${n} point ou cahier de séance n\'est pas envoyé. Se déconnecter le perdra.',
+		other: '${n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra.',
 	);
 
 	/// fr: 'Se déconnecter quand même'
