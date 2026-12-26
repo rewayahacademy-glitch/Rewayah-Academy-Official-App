@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_planning_direction.dart';
 import '../../core/admin/port_seances_reportees.dart';
+import '../../core/gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_spacing.dart';
@@ -190,6 +191,7 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
     // la feuille s'est fermee pendant l'attente ou que la reponse s'est perdue.
     // H18 : la journee de l'enseignant relit ses seances reportees.
     conteneur
+      ..invalidate(pagesGardeesProvider(seancesReporteesProvider))
       ..invalidate(seancesReporteesProvider)
       ..invalidate(mesSeancesReporteesProvider)
       ..invalidate(planningSemaineProvider);

@@ -58,5 +58,7 @@ messagesAcademieProvider = FutureProvider.autoDispose
           Future<PageCurseur<ResumeFamilleSignalement>>.value(
             const PageCurseur<ResumeFamilleSignalement>.vide(),
           );
-      return page.curseur == null ? gardeeUneFoisLue(ref, lecture) : lecture;
+      return page.curseur == null
+          ? gardeeUneFoisLue(ref, messagesAcademieProvider(page), lecture)
+          : lecture;
     }, retry: (int _, Object _) => null);

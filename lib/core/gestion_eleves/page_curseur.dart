@@ -8,6 +8,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart'
+    show ProviderFamily, ProviderListenable, ProviderOrFamily;
 
 /// Une page de [lignes].
 @immutable
@@ -98,16 +100,52 @@ class PageCurseur<T> {
   );
 }
 
-/// La [lecture] d'une premiere page, qui reste en memoire une fois lue : l'ecran
-/// rouvert la montre tout de suite.
+/// La [lecture] de la premiere [page] d'une liste, qui reste en memoire une fois
+/// lue : l'ecran rouvert la montre tout de suite, meme sans reseau, et la veille
+/// ne la relit pas tant que personne ne la regarde.
+Future<P> gardeeUneFoisLue<P>(
+  Ref ref,
+  FutureProvider<P> page,
+  Future<P> lecture,
+) async {
+  final P lue = await lecture;
+  if (ref.mounted) ref.read(pagesGardeesProvider(page.from))._garder(page);
+  return lue;
+}
+
+/// Ce qui garde en memoire les premieres pages d'une liste ([gardeeUneFoisLue]).
 ///
-/// Une fois lue seulement. Apres une relecture ratee, la page d'avant ne dit
-/// peut-etre plus la verite (un geste a change une de ses lignes) : elle s'oublie
-/// des qu'elle n'est plus montree, et se relit quand on y revient.
-Future<P> gardeeUneFoisLue<P>(Ref ref, Future<P> lecture) async {
-  final P page = await lecture;
-  if (ref.mounted) ref.keepAlive();
-  return page;
+/// Un geste qui change la liste l'invalide avec elle : si la relecture rate, la
+/// page d'avant ne dit plus la verite, et s'oublie des qu'elle n'est plus montree.
+/// La prochaine lecture reussie la garde de nouveau.
+final ProviderFamily<PagesGardees, ProviderOrFamily?> pagesGardeesProvider =
+    Provider.family<PagesGardees, ProviderOrFamily?>((
+      Ref ref,
+      ProviderOrFamily? _,
+    ) {
+      final PagesGardees pages = PagesGardees._(ref.container);
+      ref.onDispose(pages._relacher);
+      return pages;
+    });
+
+/// Les pages gardees d'une liste : un abonnement en pause chacune.
+class PagesGardees {
+  PagesGardees._(this._portee);
+
+  final ProviderContainer _portee;
+  final Map<ProviderListenable<Object?>, ProviderSubscription<Object?>>
+  _tenues = <ProviderListenable<Object?>, ProviderSubscription<Object?>>{};
+
+  void _garder(ProviderListenable<Object?> page) =>
+      _tenues[page] ??= _portee.listen<Object?>(page, (Object? _, Object? _) {})
+        ..pause();
+
+  void _relacher() {
+    for (final ProviderSubscription<Object?> tenue in _tenues.values) {
+      tenue.close();
+    }
+    _tenues.clear();
+  }
 }
 
 /// Ce qu'une liste montre des pages lues : elles, et ce que des gestes confirmes

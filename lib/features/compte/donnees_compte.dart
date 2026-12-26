@@ -75,7 +75,9 @@ paiementsFoyerProvider = FutureProvider.autoDispose
       final Future<PageCurseur<PaiementFoyer>> page = ref
           .watch(portPaiementsFoyerProvider)
           .historique(curseur: curseur);
-      return curseur == null ? gardeeUneFoisLue(ref, page) : page;
+      return curseur == null
+          ? gardeeUneFoisLue(ref, paiementsFoyerProvider(null), page)
+          : page;
     });
 
 /// Les soldes des beneficiaires du foyer, pour le titulaire.
