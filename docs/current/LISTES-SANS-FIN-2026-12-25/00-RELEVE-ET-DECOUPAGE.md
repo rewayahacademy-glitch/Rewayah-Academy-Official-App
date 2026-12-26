@@ -234,9 +234,11 @@ téléphone, en cartes de huit lignes ; il en faut trois (mesuré).
 - **La date est courte** (pilote, 25/12) : « Hier, 18:13 », « 23 déc., 18:13 » ; l'année quand ce n'est pas celle-ci. La date
   entière est dans l'e-mail ouvert.
 - **La toucher l'ouvre** : destinataire, catégorie, langue, origine, dates, essais, dernière erreur, et « Remettre en file ».
-  Rien de ce que disait la carte n'a disparu. Au retour, même par le bouton du téléphone, la page et la place sont gardées.
+  Rien de ce que disait la carte n'a disparu. Au retour, par la flèche, le bouton du téléphone ou celui du navigateur, la page
+  et la place sont gardées ; le retour suivant quitte la page.
 - **« Remettre en file » dit son résultat en haut de l'écran**, comme partout. Revenir à la liste, ou ouvrir un autre e-mail,
-  avant la réponse : on y reste. Résultat inconnu : retour à la liste, relue, qui dit où en est l'e-mail.
+  avant la réponse : on y reste. Résultat inconnu, réseau coupé compris : « La remise en file n'est pas confirmée », jamais
+  « Rien n'est parti », et retour à la liste, relue, qui dit où en est l'e-mail.
 - **Un message automatique porte le nom de sa catégorie** (« Facturation »), au lieu de « Message automatique » vingt fois.
 
 **Reste** : la ligne montre l'adresse, pas le nom, et la catégorie, pas l'objet réel. Le nom est connu de la base, mais la lecture
@@ -250,7 +252,9 @@ migration et la fonction d'envoi.
 - **Ouvrir un contrôle, puis revenir** : la même page, à la même place, sans relire (`ListeSousDetail`, partagé avec les e-mails).
 - **Échanges** : la liste recevait tous les messages de tous les fils pour n'en montrer que la date du dernier. Elle reçoit la
   date ; un fil lit ses messages quand on l'ouvre. Arrivé par une notification, on ne lit que ce fil. Le retour du téléphone
-  ferme le fil, comme celui de l'écran ; il quittait la page.
+  et celui du navigateur ferment le fil, comme celui de l'écran ; ils quittaient la page.
+- **« Écrire à l'administration »**, depuis un contrôle, ouvre toujours la conversation de ce contrôle : dès qu'on avait déjà
+  visité Échanges, c'était la liste. Le retour du navigateur rend le contrôle.
 - **La fin d'une visite** lisait tous les rapports pour en trouver un ; elle lit celui de sa séance.
 - **Les mêmes personnes, le même journal d'accès** : un contrôleur ne lit que les siens, connecté en deux étapes.
 - **Le temps**, avec 645 contrôles : 150 ms pour les rapports et 200 pour les fils, comme avant, parce que le droit se vérifie
@@ -287,11 +291,17 @@ Après « Marquer traité », si la liste n'arrivait pas à se relire, la ligne 
 geste. Demande du pilote, 25/12, au nom du contrat du 13/12 : la vérité d'un geste s'écrit sur l'objet.
 
 - **La ligne et les nombres changent dès que le serveur a confirmé** ; la liste se relit ensuite, et c'est elle qui parle.
-- **Un geste refusé ou non confirmé ne change rien** : la ligne reste ce qu'elle était, et la phrase dit pourquoi.
+- **Le geste reste écrit sur sa page** quand on en montre une autre et qu'on revient, jusqu'à ce que le serveur rende cette page
+  de nouveau. Une date fixée ne se redemande plus : ni après une relecture ratée, ni au planning rouvert, ni quand la feuille
+  s'est fermée avant la réponse.
+- **Le nombre ne baisse qu'une fois**, même quand on change de page avant la réponse.
+- **Un geste refusé ou non confirmé ne change rien** : la ligne reste ce qu'elle était, et la phrase dit pourquoi. Le réseau
+  coupé pendant l'attente ne fait plus dire « Rien n'est parti » : le serveur a peut-être déjà tout écrit. La page qu'une
+  coupure a empêché de relire se relit à son retour.
 - **Sept listes** : Qualité, avis, suppressions d'un compte, évaluations (résultat, annulation), séances à reprogrammer,
   e-mails, Historique du contrôleur.
 - Écrit une fois, dans `ListeParPages` (`PageApresGestes`). Trente-quatre fautes posées exprès, gestes et ligne des e-mails,
-  toutes refusées.
+  puis quarante autres à la relecture du 26/12, toutes refusées.
 
 **Reste** : « À terminer » de l'enseignant. Au retour du point de fin de séance, si la liste ne se relit pas, la séance y reste
 jusqu'à la lecture suivante ; l'ouvrir montre le point envoyé. Le point appartient à un autre lot.
