@@ -177,7 +177,9 @@ class GardePassage extends Notifier<EtatGardePassage> {
       if (controleur.pilote(moteur) && controleur.tient(seance)) {
         await controleur.quitter();
       } else {
-        await ref.read(serviceVideoProvider).annoncerSortie(seance);
+        await ref
+            .read(serviceVideoProvider)
+            .annoncerSortie(seance, eleveId: moteur.accesCourant?.eleveId);
         await moteur.quitter();
       }
     } finally {

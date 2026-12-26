@@ -1304,7 +1304,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       await _session.quitter();
       return;
     }
-    await ref.read(serviceVideoProvider).annoncerSortie(widget.seanceId);
+    await ref
+        .read(serviceVideoProvider)
+        .annoncerSortie(widget.seanceId, eleveId: widget.eleveId);
     await _moteur.quitter();
   }
 

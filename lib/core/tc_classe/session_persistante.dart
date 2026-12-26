@@ -640,6 +640,7 @@ class ControleurSessionPersistante
       // premier et inscrire une deconnexion.
       final Future<void> annonce = _serviceVideo.annoncerSortie(
         cours.sessionId,
+        eleveId: cours.eleveId,
       );
       _annonceSortie = annonce;
       await annonce;
@@ -898,6 +899,6 @@ class _ServiceVideoDiffere implements ServiceVideo {
       _lire().acces(seanceId, eleveId: eleveId);
 
   @override
-  Future<void> annoncerSortie(String seanceId) =>
-      _lire().annoncerSortie(seanceId);
+  Future<void> annoncerSortie(String seanceId, {String? eleveId}) =>
+      _lire().annoncerSortie(seanceId, eleveId: eleveId);
 }
