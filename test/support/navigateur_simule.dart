@@ -69,12 +69,16 @@ class NavigateurSimule {
     );
     final bool Function() reculOrigine = reculerHistorique;
     final bool Function() avanceOrigine = RetourFermeFeuille.avancerHistorique;
+    final int? Function() rangOrigine = RetourFermeFeuille.rangCourant;
     reculerHistorique = navigateur._reculerDepuisLApplication;
     RetourFermeFeuille.avancerHistorique =
         navigateur._avancerDepuisLApplication;
+    RetourFermeFeuille.rangCourant = () =>
+        navigateur.rang < 0 ? null : navigateur.rang;
     addTearDown(() {
       reculerHistorique = reculOrigine;
       RetourFermeFeuille.avancerHistorique = avanceOrigine;
+      RetourFermeFeuille.rangCourant = rangOrigine;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.navigation,
         null,

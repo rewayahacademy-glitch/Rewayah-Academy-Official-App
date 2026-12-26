@@ -16,8 +16,10 @@ ALTER TABLE public.politique_paie_effet ENABLE TRIGGER politique_paie_effet_immu
 CREATE FUNCTION essai.seance_id(n int, i int) RETURNS uuid LANGUAGE sql IMMUTABLE AS
 $$ SELECT ('ab00000'||i||'-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 -- Une seance d'une heure du foyer n, le jour donne : l'enseignante est la, l'eleve ou non ; puis la cloture, qui ecrit la paie.
+-- Elle se tient a 18 h (temps universel), apres les heures des classes (8 h a 15 h a Paris) : a 8 h, elle tombait sur la
+-- seance que la classe fait naitre elle-meme ce jour-la, des que ce jour etait a moins de quelques semaines.
 CREATE FUNCTION essai.tenir(n int, i int, p_jour date, p_present boolean) RETURNS void LANGUAGE plpgsql AS $$
-DECLARE v_s uuid := essai.seance_id(n,i); v_d timestamptz := p_jour + interval '8 hours';
+DECLARE v_s uuid := essai.seance_id(n,i); v_d timestamptz := p_jour + interval '18 hours';
 BEGIN
   INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
   VALUES (v_s, essai.prof(n), v_d, v_d + interval '1 hour', 'planned', essai.classe(n));

@@ -634,6 +634,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Rejoindre la salle ».
   DateTime? _avantSalle;
 
+  /// Le serveur vient de dire « pas encore ouverte » alors que l'heure connue
+  /// disait le contraire : elle est en doute jusqu'a sa relecture.
+  bool _heureEnDoute = false;
+
   /// Une entree est en cours : un second appel concurrent a [_entrer] est
   /// ignore, un seul jeton est demande.
   bool _entreeEnCours = false;
@@ -1516,6 +1520,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         if (ancreLue) {
           maintenant = _maintenantServeur();
           ref.invalidate(ancreServeurMesureeProvider);
+          _heureEnDoute = true;
+          unawaited(
+            ref.read(ancreServeurMesureeProvider.future).whenComplete(() {
+              if (mounted) setState(() => _heureEnDoute = false);
+            }),
+          );
         } else {
           final AncreServeur? ancre = await ref.read(
             ancreServeurMesureeProvider.future,
@@ -3805,14 +3815,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       envoye = false;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final bool reussi = envoye;
     setState(() {
       _envoiPartage = false;
-      _echecPartage = !envoye;
-      if (envoye) _cachePartage = false;
+      _echecPartage = !reussi;
+      if (reussi) _cachePartage = false;
     });
     // L'etat « Reessayer » reste sur l'objet ; l'avis en haut dit pourquoi, une
     // fois (regle 4).
-    if (!envoye) {
+    if (!reussi) {
       _gesteNonConfirme(
         'partage-echec',
         t.salle.gestes.partageEchecTitre,
@@ -3841,11 +3853,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       cachee = false;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final bool reussi = cachee;
     setState(() {
       _envoiPartage = false;
-      _cachePartage = cachee;
+      _cachePartage = reussi;
     });
-    if (!cachee) {
+    if (!reussi) {
       _gesteNonConfirme(
         'cacher-echec',
         t.salle.gestes.cacherEchecTitre,
@@ -4477,6 +4491,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ouvertureUtc: ouverture ?? AvantSalle.ouverteMaintenant,
         testerMateriel: apercu,
         entree: entree,
+        heureEnDoute: _heureEnDoute,
         // R-12 : le nom de la Classe, sous le titre de l'avant-salle.
         nomClasse: _nomClasse(
           ref,

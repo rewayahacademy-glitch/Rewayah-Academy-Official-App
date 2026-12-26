@@ -33,8 +33,10 @@ import '../../core/tc_classe/port_session_persistante.dart';
 import '../../core/tc_classe/session_persistante.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
+import '../../core/video/fermeture_salle.dart' show FinDefinitiveSalle;
 import '../../core/video/gestes_salle.dart';
 import '../../core/video/publication_differee.dart' show roleQuiConduit;
+import '../../core/video/service_video.dart';
 import '../../core/video/signal_rappel.dart';
 import '../../core/video/video_session_provider.dart';
 import '../../core/widgets/marque_staff.dart';
@@ -569,6 +571,40 @@ SeanceVivante creerSeanceVivante({
   return seance;
 }
 
+/// L'heure de la fermeture est passee sur cet appareil : faut-il quitter la
+/// salle ? Oui si le serveur la dit fermee pour de bon, ou si le lien avec elle
+/// est perdu et qu'il ne donne pas de temps. Non tant qu'il en donne ; non plus
+/// s'il se tait alors que le lien tient : lui seul ferme alors la salle.
+///
+/// [demander] faux : le serveur vient de se taire ; il n'est redemande que si le
+/// lien est perdu.
+Future<AvantDeSortir> demanderAvantDeSortir({
+  required ServiceVideo service,
+  required AccesSalle acces,
+  required VideoSessionProvider moteur,
+  bool demander = true,
+}) async {
+  if (service is! VerificationSalle) return (sortir: true, reste: null);
+  bool lienTenu() => switch (moteur.etatCourant) {
+    EtatSalle.connecte || EtatSalle.instable || EtatSalle.retabli => true,
+    _ => false,
+  };
+  if (!demander && lienTenu()) return (sortir: false, reste: null);
+  try {
+    final int? reste = await (service as VerificationSalle)
+        .verifierSalle(acces)
+        .timeout(AppDelais.heureServeurMax);
+    if (reste != null && reste > 0) {
+      return (sortir: false, reste: Duration(seconds: reste));
+    }
+  } on FinDefinitiveSalle {
+    return (sortir: true, reste: null);
+  } on Object catch (e) {
+    journalDev('le serveur ne dit rien de la salle : $e');
+  }
+  return (sortir: !lienTenu(), reste: null);
+}
+
 /// La fin servie a l'entree ([finDeSalle]) le prepare ; la page de la salle le
 /// precise (bornes des listes, salle tenue ou non).
 PiloteFinSeance creerPiloteFinSeance({
@@ -585,6 +621,12 @@ PiloteFinSeance creerPiloteFinSeance({
     cloche: () => lire(joueurClocheProvider),
     memoire: () => lire(memoireClochesProvider),
     sonnees: () => lire(clochesSonneesProvider),
+    avantDeSortir: (bool demander) => demanderAvantDeSortir(
+      demander: demander,
+      service: lire(serviceVideoProvider),
+      acces: acces,
+      moteur: moteur,
+    ),
     fermer: () async {
       if (moteur case final FermetureParLeServeur fermeture) {
         await fermeture.fermerLocalement();

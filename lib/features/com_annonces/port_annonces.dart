@@ -389,7 +389,9 @@ annoncesDeClasseProvider = FutureProvider.autoDispose
       final Future<AnnoncesDeLaClasse> lecture = ref
           .watch(portAnnoncesProvider)
           .annoncesDeClasse(page.classeId, curseur: page.curseur);
-      return page.curseur == null ? gardeeUneFoisLue(ref, lecture) : lecture;
+      return page.curseur == null
+          ? gardeeUneFoisLue(ref, annoncesDeClasseProvider(page), lecture)
+          : lecture;
     });
 
 /// Une annonce, par son identifiant.

@@ -114,7 +114,9 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
           : s.dejaRetire;
     }
     if (!mounted) return;
-    if (message == null || message == s.dejaRetire) {
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = message;
+    if (phrase == null || phrase == s.dejaRetire) {
       // Le profil n'existe plus dans le foyer : relu, et la page y revient.
       // L'attente s'arrete avec le geste (H11) : la page s'en va.
       setState(() => _enCours = false);
@@ -124,7 +126,7 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
     }
     setState(() {
       _enCours = false;
-      _message = message;
+      _message = phrase;
     });
   }
 

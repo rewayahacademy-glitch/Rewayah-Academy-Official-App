@@ -41,6 +41,9 @@ typedef ChangementDEspace = ({String ici, String autre, Uri vers});
 ///   retour suivant mene a l'onglet precedent.
 /// - Aucune surface a l'ecran : rien n'est intercepte, sauf un retour qui
 ///   changerait de contexte (ci-dessous).
+/// - « Avancer » n'est pas un retour : la page d'apres revient, par-dessus le
+///   detail que celle-ci montre (`ListeSousDetail`), qu'on retrouve ensuite. Une
+///   feuille du bas se ferme, sans rien retenir.
 ///
 /// H5-H6 (17/12/2026, STU-3 et FAM-6 ; arbitrage du pilote, 00-LIRE-D-ABORD
 /// §5.5 : « Le retour ne change jamais de contexte (profil, Studio) : on change
@@ -137,6 +140,36 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   static bool Function(Uri cible) adresseVenueDAilleurs =
       historique.adresseVenueDAilleurs;
 
+  /// Le rang de l'entree courante du navigateur ; `null` hors du web. Remplacable
+  /// dans un test.
+  @visibleForTesting
+  static int? Function() rangCourant = historique.rangDansLeNavigateur;
+
+  /// Le rang de l'entree que l'application montre. Le navigateur donne son retour
+  /// et « Avancer » par le meme evenement : seul le rang d'arrivee dit le sens.
+  static int? _rangMontre;
+
+  /// Une adresse vient de changer : le routeur la publie a la fin de l'image, et
+  /// le navigateur la numerote juste apres.
+  static void _noterLeRang() {
+    if (rangCourant() == null) return;
+    final WidgetsBinding moteur = WidgetsBinding.instance;
+    moteur.addPostFrameCallback((Duration _) {
+      moteur
+        ..addPostFrameCallback((Duration _) => _rangMontre = rangCourant())
+        ..scheduleFrame();
+    });
+  }
+
+  /// Vrai quand le navigateur vient d'avancer. Sans rang connu : faux, la regle
+  /// du retour.
+  static bool _vientDAvancer() {
+    final int? arrivee = rangCourant();
+    final int? montre = _rangMontre;
+    _rangMontre = arrivee;
+    return arrivee != null && montre != null && arrivee > montre;
+  }
+
   /// Avance d'une entree dans l'historique du navigateur (le retour refuse y
   /// ramene) ; `false` hors du web. Remplacable dans un test.
   @visibleForTesting
@@ -176,6 +209,7 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   /// une page commune garde celui d'ou l'on vient. H19-E : passer d'un
   /// contexte a un autre s'annonce ; la connexion oublie tout.
   static void noterAdresse(Uri adresse) {
+    _noterLeRang();
     if (adresse.path == Routes.connexion ||
         adresse.path.startsWith('${Routes.connexion}/')) {
       _oublierLaVisite();
@@ -233,6 +267,7 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     _renvoiVers = null;
     _gardeLue = false;
     _contexteVu = null;
+    _rangMontre = null;
     _dernieresAdresses.clear();
     onglet.ecrireDansOnglet(cleGarde, null);
   }
@@ -249,11 +284,19 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     // H19-E (S1-1) : lue avant toute attente, la sonde ne vaut que pour
     // cette arrivee. Une alerte touchee ouvre sa cible, feuille ouverte ou
     // non, dans l'espace de la cible : le routeur l'ouvre (`go`).
+    final bool avance = _vientDAvancer();
     if (adresseVenueDAilleurs(routeInformation.uri)) {
       await FeuillesOuvertes.fermerFeuilleVisible(republier: false);
       return false;
     }
-    if (await FeuillesOuvertes.fermerFeuilleVisible()) return true;
+    if (avance) {
+      await FeuillesOuvertes.fermerFeuilleVisible(
+        republier: false,
+        details: false,
+      );
+    } else if (await FeuillesOuvertes.fermerFeuilleVisible()) {
+      return true;
+    }
     return _garderLeContexte(routeInformation.uri);
   }
 
@@ -388,12 +431,18 @@ abstract final class FeuillesOuvertes {
   /// Le nombre de feuilles inscrites (tests).
   static int get nombre => _pile.length;
 
-  /// Inscrit une feuille ; la retirer par [FeuilleInscrite.retirer].
+  /// Inscrit une feuille, ou un [detail] pose sur sa page ; les retirer par
+  /// [FeuilleInscrite.retirer].
   static FeuilleInscrite inscrire({
     required BuildContext Function() contexte,
     required bool Function() enScene,
+    bool detail = false,
   }) {
-    final FeuilleInscrite f = FeuilleInscrite._(contexte, enScene);
+    final FeuilleInscrite f = FeuilleInscrite._(
+      contexte,
+      enScene,
+      detail: detail,
+    );
     _pile.add(f);
     return f;
   }
@@ -404,9 +453,14 @@ abstract final class FeuillesOuvertes {
   /// Android).
   ///
   /// [republier] faux (une adresse venue d'ailleurs, H19-E) : la nouvelle
-  /// adresse est celle a ouvrir, rien n'est remis dans le navigateur.
-  static Future<bool> fermerFeuilleVisible({bool republier = true}) async {
-    final NavigatorState? navigateur = _aReculer();
+  /// adresse est celle a ouvrir, rien n'est remis dans le navigateur. [details]
+  /// faux (« Avancer ») : un detail pose sur sa page y reste ; ce qu'un geste a
+  /// pose par-dessus se ferme.
+  static Future<bool> fermerFeuilleVisible({
+    bool republier = true,
+    bool details = true,
+  }) async {
+    final NavigatorState? navigateur = _aReculer(details: details);
     if (navigateur == null) return false;
     final Uri? adresse = GoRouter.maybeOf(navigateur.context)
         ?.routerDelegate
@@ -425,9 +479,9 @@ abstract final class FeuillesOuvertes {
 
   /// Le navigateur qui porte la surface du dessus ; `null` quand la page n'a rien
   /// par-dessus elle.
-  static NavigatorState? _aReculer() {
+  static NavigatorState? _aReculer({required bool details}) {
     for (final FeuilleInscrite f in _pile.reversed) {
-      if (!f._enScene()) continue;
+      if (!f._enScene() || (f._detail && !details)) continue;
       final BuildContext contexte = f._contexte();
       return contexte.mounted ? _duDessus(Navigator.of(contexte)) : null;
     }
@@ -474,10 +528,11 @@ abstract final class FeuillesOuvertes {
 
 /// Une feuille inscrite dans [FeuillesOuvertes].
 class FeuilleInscrite {
-  FeuilleInscrite._(this._contexte, this._enScene);
+  FeuilleInscrite._(this._contexte, this._enScene, {required this._detail});
 
   final BuildContext Function() _contexte;
   final bool Function() _enScene;
+  final bool _detail;
 
   /// Retire la feuille du registre (sans effet au second appel).
   void retirer() => FeuillesOuvertes._pile.remove(this);

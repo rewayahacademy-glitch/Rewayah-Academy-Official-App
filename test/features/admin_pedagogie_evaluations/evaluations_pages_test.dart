@@ -2,6 +2,8 @@
 // nombres du serveur (directeur, 25/12/2026 : « parce que tu n'ajoutes pas la
 // pagination […] c'est presque partout »). Le vrai ecran, en LTR et en RTL.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,13 +66,27 @@ class _Service extends FauxEvaluationsFormL2 {
 
   List<EvaluationAdmin> toutes;
   final List<(VueEvaluations, String?)> lues = <(VueEvaluations, String?)>[];
-  Error? panne;
+  Exception? panne;
 
   @override
   Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async {
     lues.add((vue, curseur));
-    if (panne case final Error e) throw e;
+    if (panne case final Exception e) throw e;
     return pageEvaluationsDe(toutes, vue, curseur: curseur);
+  }
+
+  /// Tient la reponse d'un geste deja ecrit.
+  Completer<void>? reponse;
+
+  /// Ecrit le geste, puis repond, ou perd la reponse ([reponsePerdue]).
+  Future<void> _ecrire(String id, StatutEvaluation statut) async {
+    final int n = int.parse(id.substring(1));
+    toutes = <EvaluationAdmin>[
+      for (final EvaluationAdmin e in toutes)
+        e.id == id ? _evaluation(n, statut) : e,
+    ];
+    await reponse?.future;
+    if (reponsePerdue) throw TimeoutException('reponse perdue');
   }
 
   @override
@@ -78,13 +94,11 @@ class _Service extends FauxEvaluationsFormL2 {
     required String evaluationId,
     required ResultatEvaluation resultat,
     String? notes,
-  }) async {
-    final int n = int.parse(evaluationId.substring(1));
-    toutes = <EvaluationAdmin>[
-      for (final EvaluationAdmin e in toutes)
-        e.id == evaluationId ? _evaluation(n, StatutEvaluation.realisee) : e,
-    ];
-  }
+  }) => _ecrire(evaluationId, StatutEvaluation.realisee);
+
+  @override
+  Future<void> annuler({required String evaluationId, required String motif}) =>
+      _ecrire(evaluationId, StatutEvaluation.annulee);
 }
 
 Future<_Service> _monter(
@@ -224,7 +238,7 @@ void main() {
           find.text(annulee ? e.actionAnnuler : e.actionEnregistrerResultat),
         );
         await tester.pumpAndSettle();
-        service.panne = StateError('panne');
+        service.panne = TimeoutException('panne');
         if (annulee) {
           await _toucher(
             tester,
@@ -258,6 +272,71 @@ void main() {
           e.filtreAnnulees: annulee ? 6 : 5,
           e.filtreCertifications: 3,
         });
+      },
+    );
+  }
+
+  for (final bool annulee in <bool>[false, true]) {
+    testWidgets(
+      '${annulee ? 'une annulation' : 'un resultat'} dont la reponse se perd : '
+      'la phrase invite a verifier, et la liste dit ce que le serveur a garde, '
+      'meme si la feuille s est fermee pendant l attente',
+      (WidgetTester tester) async {
+        final _Service service = await _monter(tester);
+        service.reponsePerdue = true;
+        final Finder envoyer = find.widgetWithText(
+          ActionPrincipale,
+          annulee ? e.annulerEnvoyer : e.resultatEnvoyer,
+        );
+        Future<void> remplir() async {
+          await _toucher(tester, find.byType(MenuActions).first);
+          await tester.tap(
+            find.text(annulee ? e.actionAnnuler : e.actionEnregistrerResultat),
+          );
+          await tester.pumpAndSettle();
+          await _toucher(
+            tester,
+            find
+                .text(
+                  annulee
+                      ? MotifsProposes.annulationEvaluation().first
+                      : e.resultatReussi,
+                )
+                .last,
+          );
+        }
+
+        await remplir();
+        await _toucher(tester, envoyer);
+        final String Function({required String message}) phrase = annulee
+            ? e.annulerErreur
+            : e.resultatErreur;
+        expect(
+          find.text(phrase(message: t.commun.sansReponse)),
+          findsOneWidget,
+        );
+        expect(_comptes(tester)[e.filtrePlanifiees], 24);
+        expect(
+          find.text(annulee ? e.statutAnnulee : e.statutRealisee),
+          findsOneWidget,
+        );
+        Navigator.of(tester.element(envoyer)).pop();
+        await tester.pumpAndSettle();
+
+        // La feuille fermee avant la reponse.
+        service.reponse = Completer<void>();
+        await remplir();
+        await tester.tap(envoyer);
+        await tester.pump();
+        Navigator.of(tester.element(envoyer)).pop();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(envoyer, findsNothing);
+        expect(_comptes(tester)[e.filtrePlanifiees], 24);
+        service.reponse!.complete();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(_comptes(tester)[e.filtrePlanifiees], 23);
       },
     );
   }

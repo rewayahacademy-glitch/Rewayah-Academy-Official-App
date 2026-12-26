@@ -241,7 +241,9 @@ seancesReporteesProvider = FutureProvider.autoDispose
           Future<PageCurseur<SeanceReportee>>.value(
             const PageCurseur<SeanceReportee>.vide(),
           );
-      return curseur == null ? gardeeUneFoisLue(ref, page) : page;
+      return curseur == null
+          ? gardeeUneFoisLue(ref, seancesReporteesProvider(null), page)
+          : page;
     }, retry: (int _, Object _) => null);
 
 /// Les seances reportees de l'enseignant connecte ; `null` sans port.

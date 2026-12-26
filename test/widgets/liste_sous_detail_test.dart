@@ -65,6 +65,10 @@ class _PageEtat extends State<_Page> {
               ),
               child: const Text('Demander'),
             ),
+            TextButton(
+              onPressed: () => GoRouter.of(context).go('/liste/fil'),
+              child: const Text('Écrire'),
+            ),
           ],
         ),
         null => null,
@@ -110,6 +114,13 @@ Future<(GoRouter, NavigateurSimule)> _monter(
                 builder: (BuildContext _, GoRouterState etat) => _Page(
                   ouvert: int.tryParse(etat.uri.queryParameters['ligne'] ?? ''),
                 ),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'fil',
+                    builder: (BuildContext _, GoRouterState _) =>
+                        const Scaffold(body: Text('Le fil')),
+                  ),
+                ],
               ),
             ],
           ),
@@ -117,6 +128,15 @@ Future<(GoRouter, NavigateurSimule)> _monter(
       ),
     ],
   );
+  // Comme `routeurProvider` : chaque adresse montree est notee.
+  final GoRouterDelegate pages = routeur.routerDelegate;
+  void noter() =>
+      RetourFermeFeuille.noterAdresse(pages.currentConfiguration.uri);
+  pages.addListener(noter);
+  addTearDown(() {
+    pages.removeListener(noter);
+    RetourFermeFeuille.oublier();
+  });
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[sansPersonneConnectee()],
@@ -205,6 +225,67 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    '« Avancer » rouvre la page ouverte depuis le detail, qui attend dessous ; '
+    'une question posee entre-temps se ferme',
+    (WidgetTester tester) async {
+      final (GoRouter routeur, NavigateurSimule navigateur) = await _monter(
+        tester,
+      );
+      Future<void> avancer() async {
+        expect(await navigateur.avance(), isTrue);
+        await tester.pumpAndSettle();
+      }
+
+      await _aller(tester, routeur, '/liste');
+      await _toucher(tester, 'Ligne 2');
+      await _toucher(tester, 'Écrire');
+      expect(find.text('Le fil'), findsOneWidget);
+      await _retour(tester, navigateur);
+      expect(find.text('Détail 2'), findsOneWidget);
+
+      await avancer();
+      expect(find.text('Le fil'), findsOneWidget);
+      expect(navigateur.courante, '/liste/fil');
+      await _retour(tester, navigateur);
+      expect(find.text('Détail 2'), findsOneWidget);
+
+      await _toucher(tester, 'Demander');
+      await avancer();
+      expect(find.text('Le fil'), findsOneWidget);
+      expect(find.text('Question', skipOffstage: false), findsNothing);
+      await _retour(tester, navigateur);
+      expect(find.text('Détail 2'), findsOneWidget);
+
+      // Le retour garde sa regle : le detail, puis la page.
+      await _retour(tester, navigateur);
+      expect(find.text('Ligne 2'), findsOneWidget);
+      expect(find.text('Détail 2'), findsNothing);
+      await _retour(tester, navigateur);
+      expect(find.text('Accueil'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('le detail reste ouvert pendant que l adresse de sa page change deux fois : '
+      'le retour le referme encore', (WidgetTester tester) async {
+    final (GoRouter routeur, NavigateurSimule navigateur) = await _monter(
+      tester,
+    );
+    await _aller(tester, routeur, '/liste');
+    await _toucher(tester, 'Ligne 2');
+    await _toucher(tester, 'Écrire');
+    await _retour(tester, navigateur);
+    await _aller(tester, routeur, '/liste?vue=2');
+    await _aller(tester, routeur, '/liste?vue=3');
+    expect(find.text('Détail 2'), findsOneWidget);
+
+    await _retour(tester, navigateur);
+    expect(find.text('Détail 2'), findsNothing);
+    expect(find.text('Ligne 2'), findsOneWidget);
+    expect(navigateur.courante, '/liste?vue=3');
+  });
 
   testWidgets(
     'un detail laisse ouvert dans un onglet quitte n intercepte rien, et '

@@ -21,6 +21,7 @@ import '../../core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille;
 import '../../core/domain/enums.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/gestion_eleves/classes_attente_foyer.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
@@ -885,6 +886,7 @@ class _CorpsAccueilA extends ConsumerWidget {
       ).toString(),
     );
     final Widget carte = CarteClasseSeance(
+      key: ValueKey<String>('carte-classe-$eleveId'),
       profil: profil,
       classe: classe,
       seance: seanceAffichee,
@@ -1176,7 +1178,8 @@ class _CorpsAccueilA extends ConsumerWidget {
     final String? photo = ref.watch(photoPersonneProvider(p.eleveId)).value;
     final e = t.tuteur.accueil.etatCourt;
 
-    if (seance.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(seance)) {
       return ProfilSelectionnable(
         id: p.eleveId,
         prenom: p.prenom,

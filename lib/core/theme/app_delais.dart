@@ -127,6 +127,16 @@ abstract final class AppDelais {
 
   static const Duration relectureAncreMin = Duration(seconds: 5);
 
+  /// Au-dela, l'heure du serveur est tenue pour absente (elle se relit apres
+  /// [relectureAncreMin]), et une salle dont l'heure de fermeture est passee
+  /// n'attend plus la confirmation du serveur. Valeur proposee, non mesuree.
+  static const Duration heureServeurMax = Duration(seconds: 5);
+
+  /// Le temps pendant lequel l'horloge d'une seance dont ni le debut ni la fin
+  /// n'ont change n'est pas redemandee : un signal du serveur fait relire toutes
+  /// les familles d'une Classe a la fois. Valeur proposee, non mesuree.
+  static const Duration horlogeSeanceGardee = Duration(minutes: 10);
+
   /// L'attente maximale entre deux relectures de l'heure du serveur.
   static const Duration relectureAncreMax = Duration(minutes: 2);
 
@@ -173,6 +183,10 @@ abstract final class AppDelais {
   /// C3 PHOTOS DU CHAT : un age de depot illisible (reseau, base) est relu
   /// apres ce delai.
   static const Duration relectureAgeDepot = Duration(minutes: 1);
+
+  /// Au-dela, une page qui ne se relit plus dit l'heure de sa derniere lecture
+  /// (pilote, 25/12/2026).
+  static const Duration lectureAncienne = Duration(minutes: 3);
 
   /// C3 PHOTOS DU CHAT : apres la borne d'une image complete ([depotImageMax]),
   /// sa place dans la file est rendue au plus tard apres ce delai, meme si

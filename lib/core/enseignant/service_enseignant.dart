@@ -254,7 +254,9 @@ final FutureProviderFamily<PageATerminer, String?> aTerminerProvider =
       final Future<PageATerminer> page = ref
           .watch(serviceEnseignantProvider)
           .aTerminer(curseur: curseur);
-      return curseur == null ? gardeeUneFoisLue(ref, page) : page;
+      return curseur == null
+          ? gardeeUneFoisLue(ref, aTerminerProvider(null), page)
+          : page;
     });
 
 /// Le brouillon prerempli du cahier d'une seance.

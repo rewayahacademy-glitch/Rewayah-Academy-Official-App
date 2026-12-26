@@ -270,10 +270,13 @@ class VeilleFermeture {
   /// L'ecart avant la prochaine demande quand la derniere n'a rien appris :
   /// [base], puis le double a chaque fois, jamais plus de [plafondRecul] ;
   /// `null` (ne plus demander) apres [demandesSansReponseMax] demandes.
-  Duration? _recul(Duration base) {
-    if (_sansReponse >= demandesSansReponseMax) return null;
+  Duration? _recul(Duration base) => reculApres(_sansReponse, base);
+
+  /// Le meme recul, pour une autre demande faite au serveur a la fermeture.
+  static Duration? reculApres(int sansReponse, Duration base) {
+    if (sansReponse >= demandesSansReponseMax) return null;
     Duration ecart = base;
-    for (int i = 1; i < _sansReponse && ecart < plafondRecul; i++) {
+    for (int i = 1; i < sansReponse && ecart < plafondRecul; i++) {
       ecart *= 2;
     }
     return ecart > plafondRecul ? plafondRecul : ecart;

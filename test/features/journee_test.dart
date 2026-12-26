@@ -67,6 +67,7 @@ import '../support/garde_interface.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
+import '../support/relecture_ratee.dart';
 import 'installer/fausse_installation.dart';
 
 const String _monId = 't1';
@@ -261,6 +262,7 @@ Future<void> _ouvrir(
   FauxServiceReseau? reseau,
   DateTime? maintenant,
   Size taille = const Size(390, 2400),
+  bool avis = false,
   List<Override> autres = const <Override>[],
 }) async {
   _fenetre(tester, taille);
@@ -278,6 +280,7 @@ Future<void> _ouvrir(
         ),
         ...autres,
       ],
+      avis: avis,
     ),
   );
   await tester.pumpAndSettle();
@@ -1324,6 +1327,23 @@ void main() {
       expect(find.text(t.enseignant.journee.alertesUtiles), findsNothing);
     });
 
+    testWidgets('une relecture en panne garde la journee, un refus la '
+        'remplace', (WidgetTester tester) async {
+      final FauxServiceEnseignant enseignant = _avecUneSeance(
+        FauxServiceEnseignant(),
+      );
+      await _ouvrir(tester, enseignant: enseignant, avis: true);
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(JourneePage),
+        contenu: find.textContaining('An-Nour'),
+        erreur: find.text(t.enseignant.journee.erreur),
+        casser: (Object? e) => enseignant.erreurLecture = e,
+        relire: (ProviderContainer c) =>
+            c.invalidate(seancesEnseignantProvider),
+      );
+    });
+
     testWidgets('erreur : une phrase, et de quoi relire', (
       WidgetTester tester,
     ) async {
@@ -2170,6 +2190,42 @@ void main() {
           );
           expect(find.text(t.avantSalle.essayerBouton), findsNothing);
         }
+      });
+    }
+
+    // Relecture de #1165 (M3) : sans l'enseignant, pas de cours. L'heure du
+    // serveur decide du bouton ; sans elle, celle de l'appareil.
+    for (final (String cas, Duration ecart, bool lue, bool bouton)
+        in const <(String, Duration, bool, bool)>[
+          ('en retard d une heure', Duration(hours: 1), true, true),
+          ('en avance de trois heures', Duration(hours: -3), true, true),
+          ('en retard, serveur muet', Duration(hours: 1), false, false),
+          ('a l heure, serveur muet', Duration.zero, false, true),
+        ]) {
+      testWidgets('telephone $cas, deux minutes avant le cours : « Rejoindre '
+          'la salle » ${bouton ? 'est la' : 'attend l heure de l appareil'}', (
+        WidgetTester tester,
+      ) async {
+        final DateTime debut = _anNour().debut;
+        final DateTime serveur = debut.subtract(const Duration(minutes: 2));
+        _fenetre(tester, const Size(390, 2400));
+        await tester.pumpWidget(
+          hote(
+            const JourneePage(),
+            surcharges: _surcharges(
+              horloge: () => serveur.subtract(ecart),
+              ecartServeur: lue ? ecart : null,
+              enseignant: FauxServiceEnseignant()
+                ..groupesRendus = DonneesEnseignantDemo.groupes()
+                ..seancesRendues = <SeanceEnseignant>[_anNour()],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(t.enseignant.journee.rejoindreSalle),
+          bouton ? findsOneWidget : findsNothing,
+        );
       });
     }
 

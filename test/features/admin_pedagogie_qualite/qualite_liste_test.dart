@@ -2,6 +2,8 @@
 // du serveur (directeur, 25/12/2026 : « parce que tu n'ajoutes pas la
 // pagination […] c'est presque partout »). Le vrai ecran, en LTR et en RTL.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +55,24 @@ List<AnomalieQualite> _liste() => <AnomalieQualite>[
     prenom: 'Evelyne',
   ),
 ];
+
+/// Le serveur ecrit le geste, puis sa reponse se perd ; [reponse] la tient.
+class _ReponsePerdue extends FauxServiceQualite {
+  _ReponsePerdue(super.anomalies);
+
+  Completer<void>? reponse;
+
+  @override
+  Future<void> traiter({
+    required TypeAnomalieQualite type,
+    required String refId,
+    String? note,
+  }) async {
+    await super.traiter(type: type, refId: refId, note: note);
+    await reponse?.future;
+    throw TimeoutException('reponse perdue');
+  }
+}
 
 Future<FauxServiceQualite> _monter(
   WidgetTester tester, {
@@ -305,7 +325,7 @@ void main() {
     await _toucher(tester, find.byType(MenuActions).first);
     await tester.tap(find.text(t.admin.qualite.actionTraiter));
     await tester.pumpAndSettle();
-    service.erreur = StateError('panne');
+    service.erreur = TimeoutException('panne');
     await tester.tap(
       find.widgetWithText(ActionPrincipale, t.admin.qualite.traiterEnvoyer),
     );
@@ -319,6 +339,51 @@ void main() {
       t.admin.qualite.filtreOuvertes: 45,
       t.admin.qualite.filtreTraitees: 2,
     });
+  });
+
+  testWidgets('« Marquer traité » dont la reponse se perd : la phrase invite a '
+      'verifier, la liste et le tableau de bord sont relus', (
+    WidgetTester tester,
+  ) async {
+    int lectures = 0;
+    final _ReponsePerdue service = _ReponsePerdue(_liste());
+    await _monter(tester, service: service, surIndicateurs: () => lectures++);
+    final Finder envoyer = find.widgetWithText(
+      ActionPrincipale,
+      t.admin.qualite.traiterEnvoyer,
+    );
+    Future<void> ouvrir() async {
+      await _toucher(tester, find.byType(MenuActions).first);
+      await tester.tap(find.text(t.admin.qualite.actionTraiter));
+      await tester.pumpAndSettle();
+    }
+
+    await ouvrir();
+    await tester.tap(envoyer);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(t.admin.qualite.traiterErreur(message: t.commun.sansReponse)),
+      findsOneWidget,
+    );
+    expect(_comptes(tester)[t.admin.qualite.filtreOuvertes], 45);
+    expect(lectures, 2);
+    Navigator.of(tester.element(envoyer)).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Personne 1'), findsNothing);
+
+    // La feuille fermee avant la reponse.
+    service.reponse = Completer<void>();
+    await ouvrir();
+    await tester.tap(envoyer);
+    await tester.pump();
+    Navigator.of(tester.element(envoyer)).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(envoyer, findsNothing);
+    service.reponse!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(_comptes(tester)[t.admin.qualite.filtreOuvertes], 44);
   });
 
   group('les vues vides', () {

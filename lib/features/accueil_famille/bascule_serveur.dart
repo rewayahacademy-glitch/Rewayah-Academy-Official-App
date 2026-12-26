@@ -40,6 +40,15 @@ HeureServeur? heureServeurParAncre(AncreServeur? ancre) => ancre == null
 
 final Expando<HeureServeur> _lectures = Expando<HeureServeur>();
 
+/// Comme [heureServeurParAncre], pour un ecran dont l'horloge est deja a
+/// l'heure du serveur : la corriger deux fois la fausserait. Une fonction par
+/// ancre, pour que le minuteur se rearme quand elle change.
+HeureServeur? heureDejaServeur(AncreServeur? ancre) => ancre == null
+    ? null
+    : _dejaServeur[ancre] ??= (DateTime maintenant) => maintenant.toUtc();
+
+final Expando<HeureServeur> _dejaServeur = Expando<HeureServeur>();
+
 /// Les eleves [eleveIds] : leur ecran se refait a T-5 pile de leur prochaine
 /// seance (Accueil famille, Classe du tuteur, halo du foyer). Le debut est
 /// celui que l'ecran affiche deja (seance du foyer, horloge de la Classe,

@@ -3,10 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
-import '../capacites/capacite_indisponible.dart';
 import '../capacites/permission_insuffisante.dart';
+import '../fraicheur/ecran_garde.dart';
 import '../gestion_eleves/page_curseur.dart';
 import '../mouvement/hauteur_tenue.dart';
 import '../reseau/etat_sans_donnees.dart';
@@ -29,9 +28,10 @@ import 'skeleton.dart';
 /// fleche de retour reste ;
 /// - une page videe (sa derniere ligne vient d'etre traitee) ramene a la
 /// precedente ;
-/// - une page deja lue reste quand sa relecture echoue (la veille relit seule),
-/// en ligne comme hors ligne, sauf quand le serveur la refuse ; une page jamais
-/// lue le dit ;
+/// - une page deja lue reste quand sa relecture tombe en panne (la veille relit
+/// seule), en ligne comme hors ligne, et dit son heure si la panne dure
+/// ([LectureAncienne]) ; un refus du serveur la remplace ; une page jamais lue le
+/// dit ;
 /// - la page qu'une coupure du reseau a empeche de lire se relit a son retour ;
 /// - un geste confirme se lit sur sa ligne sans attendre cette relecture
 /// ([gestes]).
@@ -143,33 +143,37 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
   bool _videe(P page) =>
       page.lignes.isEmpty && page.suivant == null && _curseurs.length > 1;
 
-  /// Une relecture qui echoue garde la page deja lue : la veille relit seule, et
-  /// personne n'a rien demande. Un droit retire ou une fonction absente se dit.
-  AsyncValue<P> _sansPerdre(AsyncValue<P> lue) =>
-      lue.hasError && lue.hasValue && !_refus(lue.error)
-      ? AsyncData<P>(lue.requireValue)
-      : lue;
-
-  static bool _refus(Object? erreur) => switch (erreur) {
-    PermissionInsuffisante() || CapaciteIndisponible() => true,
-    PostgrestException(:final String? code) => code == '42501',
-    _ => false,
+  /// La regle de toutes les pages ([erreurARemplacer]) : une panne garde la page
+  /// deja lue, un refus du serveur la remplace, un droit retire compris.
+  AsyncValue<P> _aMontrer(AsyncValue<P> lue) => switch (lue.error) {
+    final Object refus
+        when lue.hasValue &&
+            (erreurARemplacer(lue) || refus is PermissionInsuffisante) =>
+      AsyncError<P>(refus, lue.stackTrace ?? StackTrace.empty),
+    Object() when lue.hasValue => AsyncData<P>(lue.requireValue),
+    _ => lue,
   };
 
   @override
   Widget build(BuildContext context) {
     final String? curseur = _curseurs.last;
     final FutureProvider<P> source = widget.lecture(curseur);
+    final AsyncValue<P> rendue = ref.watch(source);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     ref.listen<AsyncValue<bool>>(horsLigneProvider, (
       AsyncValue<bool>? avant,
       AsyncValue<bool> apres,
     ) {
       final bool revenu = (avant?.value ?? false) && apres.value == false;
-      if (revenu && ref.read(source).hasError) ref.invalidate(source);
+      if (!revenu) return;
+      final AsyncValue<P> ici = ref.read(source);
+      // La veille vient peut-etre de la relire : une seule demande. Une relance
+      // automatique qui attend son tour, elle, n'attend plus.
+      final bool dejaRelue = ici.isLoading && !identical(ici, rendue);
+      if (ici.hasError && !dejaRelue) ref.invalidate(source);
     });
     P vue(P lue) => widget.gestes?.vue(source, lue) ?? lue;
-    final AsyncValue<P> lecture = _sansPerdre(ref.watch(source));
+    final AsyncValue<P> lecture = _aMontrer(rendue);
     final P? page = lecture.hasError || !lecture.hasValue
         ? null
         : vue(lecture.requireValue);
@@ -184,7 +188,7 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
         });
       }
     }
-    return Column(
+    final Widget liste = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -219,6 +223,13 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
         ),
         ?_pied(page),
       ],
+    );
+    return LectureAncienne(
+      // Un refus a deja sa phrase, a la place des lignes.
+      valeurs: <AsyncValue<Object?>>[if (!lecture.hasError) rendue],
+      source: (widget.filtre, curseur),
+      onReessayer: () => ref.invalidate(source),
+      child: liste,
     );
   }
 
