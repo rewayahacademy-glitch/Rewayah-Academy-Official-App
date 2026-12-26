@@ -141,6 +141,12 @@ class _PortFiche implements PortFicheEleveDirection {
   @override
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
       ResultatDemandePaiement.demandee;
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 class _FauxConseils extends FauxConseils {
