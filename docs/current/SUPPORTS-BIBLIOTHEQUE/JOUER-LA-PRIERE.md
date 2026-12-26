@@ -4,6 +4,8 @@
 
 **Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; Bilal et Khadija se lisent, ils n'ont pas encore leur voix ; **le salut final n'a pas de lecteur** : la carte le dit, et l'élève le lit.
 
+**Pas encore de version pour les filles et les femmes** : dans le livre, les dessins changent ; ici, c'est toujours Bilal que l'élève mène.
+
 Directeur, 22/12/2026 : « tout ça doit être illustré » ; « tu cherches à simplifier pour les débutants » ; « La prière aussi se fait selon la manière de Ahl Sunnah, pas d'autre manière ».
 
 ## Où elle est, et ce qu'elle ne fait pas
@@ -12,21 +14,41 @@ Directeur, 22/12/2026 : « tout ça doit être illustré » ; « tu cherches à 
 
 ## Ce qu'on y fait
 
-Sept étapes : debout, l'inclinaison, le redressement, la prosternation, l'assise et la seconde prosternation, le salut, puis tout remettre dans l'ordre. **L'élève mène le corps de Bilal du doigt**, d'une position à l'autre, sans se presser ; il trouve les sept appuis de la prosternation ; à chaque position, il apprend sa parole. Debout, il lit Al-Fatiha dans les pages du Coran en grands mots, et l'écoute verset par verset. Pendant les positions, personne ne plaisante.
+Sept étapes : debout, l'inclinaison, le redressement, la prosternation, l'assise et la seconde prosternation, le salut, puis tout remettre dans l'ordre. **L'élève mène le corps de Bilal du doigt**, d'une position à l'autre ; il trouve les sept appuis de la prosternation ; à chaque position, il apprend sa parole. Debout, il lit Al-Fatiha dans les pages du Coran en grands mots, et l'écoute verset par verset. Pendant les positions, personne ne plaisante. « Allâhu akbar » se dit à chaque changement de position, les mains levées ou non, comme dans le texte.
 
-Le déroulé est celui du livret du cheikh Ibn Baz, comme le livre. **Les paroles et leur sens sont ceux du livre relu par le directeur le 23/12/2026**, au mot près : « l'Immense », « le Très-Haut » ; l'ancienne leçon disait autrement.
+**Rien de religieux qui ne soit pas dans le texte relu par le directeur** (`docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md`), même juste (pilote, 26/12/2026). Les gestes, les paroles et leur sens y sont pris au mot près ; chaque phrase de Bilal et de Khadija a été relue contre lui.
+
+## Ce qu'elle laisse au livre
+
+L'invocation d'ouverture, la demande de protection, « Âmîn », l'autre sourate, la deuxième unité, le nombre d'unités de chaque prière, le tachahhoud et la prière sur le Prophète ﷺ. C'est la règle du directeur du 22/12 : « tu cherches à simplifier pour les débutants ». Avant le salut, Khadija dit « après le tachahhoud » : l'élève sait qu'il y a autre chose avant.
+
+## Ce qui a changé depuis la leçon gardée le 22/12
+
+| | |
+|---|---|
+| Ajouté | « Allâhu akbar » à chaque changement de position ; « Sami'a-llâhu liman hamidah » aussi pour les enfants ; « après le tachahhoud », avant le salut |
+| Changé | « Gloire à mon Seigneur, l'Immense », comme dans le texte ; la leçon disait « le Très Grand » |
+| Enlevé : juste, mais pas dans le texte relu | Bilal qui dit que dans la prière on ne parle pas, et ses plaisanteries sur son silence ; « sans se presser », « la tranquillité », et le moment où l'élève gardait le doigt posé sans bouger ; « c'est là qu'on est le plus près d'Allah » ; « chaque os retrouve sa place » ; « une seule parole à chaque position, c'est déjà beaucoup » |
+
+Le pilote montre ces changements au directeur, sur une page courte, avant la mise en ligne.
 
 ## Ce qui s'entend
 
 - **Six paroles sur sept** : Hamad ad-Durayhim, qui lit Hisn al-Muslim, à la même adresse que les ablutions (archive.org, domaine public). « Allâhu akbar » y est un peu sourd : l'application relève les aigus au moment de le jouer, le fichier ne change pas.
 - **Al-Fatiha** : le cheikh al-Minshâwî, chez mp3quran.net, à la même adresse que « Écouter » (`ECOUTER-LE-CORAN.md`).
 - **Le salut** : la seule bonne voix trouvée est celle d'un livret lu, chez IslamHouse. Leur règle permet de reprendre en citant la source, mais demande de voir avec l'auteur quand le contenu n'est pas d'eux et sert une activité payante. Elle n'est donc pas prise. Sa place attend la voix du directeur : deux secondes.
+- **Un appel, une alarme ferment le son ?** La voix s'arrête au mot où elle en est, la carte ou la page le dit, et un toucher la reprend. Aucun mot ne s'allume sans le lecteur.
 - Aucune voix de synthèse pour l'arabe, aucune musique.
 
 Ce que cela coûte : la page pèse 119 Ko sur le réseau ; les six paroles, 1,1 Mo, prises l'une après l'autre dans l'ordre de la leçon.
 
 ## Ce qui a été essayé
 
-IMAGES
+- Un robot joue la leçon entière aux trois âges, avec de vrais touchers, du plus petit téléphone à l'ordinateur ; puis à vitesse normale : trois minutes pour un enfant qui passe les cartes, aucune erreur, aucun personnage qui parle sur le lecteur.
+- L'application construite comme en ligne : sept écrans, clair et sombre, élève, parent, enseignant, direction ; la leçon s'ouvre au geste qu'on lisait, la flèche et le retour du navigateur ramènent au livre, une page lente a son retour.
+- Le son qui se ferme pendant une parole, pendant la place de l'élève, sur un mot touché, et pendant Al-Fatiha : zéro mot allumé en silence, et la voix repart au toucher.
+- Chaque phrase de Bilal et de Khadija tient dans sa bulle, à chaque âge, sur six écrans.
+- Les mots des six paroles, calés sur les fichiers entiers : deux centièmes de seconde d'écart au plus avec le premier calage.
+- Un essai de l'application relit le livre : chaque chapitre ouvre la leçon à son étape, ou n'a pas « Jouer ».
 
 Les images : `docs/current/captures/E2E/JOUER-LA-PRIERE/`.
