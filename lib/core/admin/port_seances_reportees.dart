@@ -228,19 +228,20 @@ final Provider<PortSeancesReportees?> portSeancesReporteesProvider =
     Provider<PortSeancesReportees?>((Ref _) => null);
 
 /// Les seances reportees, la page qui suit ce curseur (`null` : la premiere) ;
-/// aucune sans port. La premiere reste : le planning rouvert la montre tout de
-/// suite.
+/// aucune sans port. La premiere reste une fois lue : le planning rouvert la
+/// montre tout de suite.
 final FutureProviderFamily<PageCurseur<SeanceReportee>, String?>
 seancesReporteesProvider = FutureProvider.autoDispose
     .family<PageCurseur<SeanceReportee>, String?>((Ref ref, String? curseur) {
-      if (curseur == null) ref.keepAlive();
       final PortSeancesReportees? port = ref.watch(
         portSeancesReporteesProvider,
       );
-      return port?.lister(curseur: curseur) ??
+      final Future<PageCurseur<SeanceReportee>> page =
+          port?.lister(curseur: curseur) ??
           Future<PageCurseur<SeanceReportee>>.value(
             const PageCurseur<SeanceReportee>.vide(),
           );
+      return curseur == null ? gardeeUneFoisLue(ref, page) : page;
     }, retry: (int _, Object _) => null);
 
 /// Les seances reportees de l'enseignant connecte ; `null` sans port.

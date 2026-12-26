@@ -395,11 +395,71 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ligne 2, autrement'), findsOneWidget);
     expect(find.text('Ligne 2, faite'), findsNothing);
-    // Un geste n'atteint que la page montree.
+    // Un geste ne change que la page de sa ligne.
     await _toucher(tester, pageSuivante);
     await tester.pumpAndSettle();
     expect(find.text('Ligne 21'), findsOneWidget);
     expect(find.text('Ligne 2, faite'), findsNothing);
+  });
+
+  test('un geste reste ecrit sur sa page, meme confirme depuis une autre, '
+      'jusqu a ce que le serveur la rende de nouveau', () {
+    PageCurseur<String> page(List<String> lignes) => pageDe<String>(lignes);
+    final PageCurseur<String> une = page(<String>['a', 'b']);
+    final PageCurseur<String> deux = page(<String>['c']);
+    final PageApresGestes<PageCurseur<String>> gestes =
+        PageApresGestes<PageCurseur<String>>();
+    expect(gestes.vue('une', une), same(une));
+    expect(gestes.vue('deux', deux), same(deux));
+    gestes.confirmer(
+      (PageCurseur<String> p) =>
+          p.changee((String l) => l == 'a' ? 'a, fait' : l),
+    );
+    expect(gestes.vue('deux', deux).lignes, <String>['c']);
+    expect(gestes.vue('une', une).lignes, <String>['a, fait', 'b']);
+    final PageCurseur<String> relue = page(<String>['a, autrement', 'b']);
+    expect(gestes.vue('une', relue), same(relue));
+  });
+
+  test('une premiere page gardee l est une fois lue ; apres une relecture '
+      'ratee, elle s oublie et se relit au retour', () async {
+    int lectures = 0;
+    bool panne = false;
+    final FutureProvider<int> premiere = FutureProvider.autoDispose<int>((
+      Ref ref,
+    ) {
+      lectures++;
+      return gardeeUneFoisLue(
+        ref,
+        panne ? Future<int>.error(StateError('panne')) : Future<int>.value(1),
+      );
+    }, retry: (int _, Object _) => null);
+    final ProviderContainer portee = ProviderContainer();
+    addTearDown(portee.dispose);
+    Future<void> montrer({bool relire = false}) async {
+      final ProviderSubscription<AsyncValue<int>> ecran = portee.listen(
+        premiere,
+        (AsyncValue<int>? _, AsyncValue<int> _) {},
+        onError: (Object _, StackTrace _) {},
+      );
+      await pumpEventQueue();
+      if (relire) portee.invalidate(premiere);
+      await pumpEventQueue();
+      ecran.close();
+      await pumpEventQueue();
+    }
+
+    await montrer();
+    await montrer();
+    expect(lectures, 1, reason: 'gardee');
+    panne = true;
+    await montrer(relire: true);
+    expect(lectures, 2, reason: 'la relecture a rate');
+    panne = false;
+    await montrer();
+    expect(lectures, 3, reason: 'relue au retour');
+    await montrer();
+    expect(lectures, 3, reason: 'gardee de nouveau');
   });
 
   testWidgets('une page videe ramene a la precedente', (

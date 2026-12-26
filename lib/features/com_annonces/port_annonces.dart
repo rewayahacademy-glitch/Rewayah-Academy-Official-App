@@ -380,16 +380,16 @@ final Provider<PortAnnonces> portAnnoncesProvider = Provider<PortAnnonces>(
 /// Une page des annonces d'une Classe ; `curseur` nul : la premiere.
 typedef PageDAnnonces = ({String classeId, String? curseur});
 
-/// Les annonces d'une Classe. La premiere page reste : la page d'une Classe
-/// qu'on rouvre la montre tout de suite. Les suivantes sont oubliees des
-/// qu'elles ne sont plus montrees.
+/// Les annonces d'une Classe. La premiere page reste une fois lue : la page
+/// d'une Classe qu'on rouvre la montre tout de suite. Les suivantes sont
+/// oubliees des qu'elles ne sont plus montrees.
 final FutureProviderFamily<AnnoncesDeLaClasse, PageDAnnonces>
 annoncesDeClasseProvider = FutureProvider.autoDispose
     .family<AnnoncesDeLaClasse, PageDAnnonces>((Ref ref, PageDAnnonces page) {
-      if (page.curseur == null) ref.keepAlive();
-      return ref
+      final Future<AnnoncesDeLaClasse> lecture = ref
           .watch(portAnnoncesProvider)
           .annoncesDeClasse(page.classeId, curseur: page.curseur);
+      return page.curseur == null ? gardeeUneFoisLue(ref, lecture) : lecture;
     });
 
 /// Une annonce, par son identifiant.

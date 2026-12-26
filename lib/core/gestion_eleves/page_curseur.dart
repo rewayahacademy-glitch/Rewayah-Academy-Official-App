@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Une page de [lignes].
 @immutable
@@ -97,26 +98,46 @@ class PageCurseur<T> {
   );
 }
 
-/// Ce qu'une liste montre de la page lue : elle, et ce que des gestes confirmes
+/// La [lecture] d'une premiere page, qui reste en memoire une fois lue : l'ecran
+/// rouvert la montre tout de suite.
+///
+/// Une fois lue seulement. Apres une relecture ratee, la page d'avant ne dit
+/// peut-etre plus la verite (un geste a change une de ses lignes) : elle s'oublie
+/// des qu'elle n'est plus montree, et se relit quand on y revient.
+Future<P> gardeeUneFoisLue<P>(Ref ref, Future<P> lecture) async {
+  final P page = await lecture;
+  if (ref.mounted) ref.keepAlive();
+  return page;
+}
+
+/// Ce qu'une liste montre des pages lues : elles, et ce que des gestes confirmes
 /// y ont deja change.
 ///
 /// La verite d'un geste s'ecrit sur la ligne tout de suite (contrat du
-/// 13/12/2026) : la relecture peut tarder, ou rater. Des que le serveur rend une
-/// autre page, elle seule parle.
+/// 13/12/2026) : la relecture peut tarder, ou rater. Elle y reste quand on tourne
+/// la page et qu'on revient ; des que le serveur rend de nouveau cette page, elle
+/// seule parle.
 class PageApresGestes<P extends PageCurseur<Object?>> {
-  P? _lue;
-  P? _vue;
+  /// Chaque page montree : comme le serveur l'a rendue, et comme les gestes l'ont
+  /// laissee.
+  final Map<Object, ({P lue, P vue})> _pages = <Object, ({P lue, P vue})>{};
 
-  /// Ce qu'il faut montrer de [lue].
-  P vue(P lue) {
-    if (!identical(lue, _lue)) _vue = _lue = lue;
-    return _vue!;
+  /// Ce qu'il faut montrer de [lue], que [source] a rendue.
+  P vue(Object source, P lue) {
+    if (_pages[source] case final ({P lue, P vue}) connue
+        when identical(connue.lue, lue)) {
+      return connue.vue;
+    }
+    _pages[source] = (lue: lue, vue: lue);
+    return lue;
   }
 
-  /// Un geste est confirme : [apres] rend la page telle qu'il la laisse.
-  void confirmer(P Function(P avant) apres) {
-    if (_vue case final P avant) _vue = apres(avant);
-  }
+  /// Un geste est confirme : [apres] rend une page telle qu'il la laisse, la meme
+  /// si elle n'a pas sa ligne. Il vaut pour toutes les pages montrees : on a pu
+  /// en changer pendant l'attente.
+  void confirmer(P Function(P avant) apres) => _pages.updateAll(
+    (Object _, ({P lue, P vue}) p) => (lue: p.lue, vue: apres(p.vue)),
+  );
 }
 
 /// Une page d'une liste ou des lignes attendent un geste de la direction.

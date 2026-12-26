@@ -170,6 +170,10 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
       minutes ~/ 60,
       minutes % 60,
     );
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     setState(() {
       _envoi = true;
       _message = null;
@@ -182,21 +186,20 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
     } on Object {
       message = p.erreur;
     }
+    // La section et le planning relisent ce que le serveur a retenu, meme quand
+    // la feuille s'est fermee pendant l'attente ou que la reponse s'est perdue.
+    // H18 : la journee de l'enseignant relit ses seances reportees.
+    conteneur
+      ..invalidate(seancesReporteesProvider)
+      ..invalidate(mesSeancesReporteesProvider)
+      ..invalidate(planningSemaineProvider);
+    if (message == null) widget.apresFixee?.call(debut);
     if (!mounted) return;
     setState(() {
       _envoi = false;
       _message = message;
       if (message == null) _fixee = debut;
     });
-    if (message == null) {
-      // La section et le planning relisent ce que le serveur a retenu.
-      // H18 : la journee de l'enseignant relit ses seances reportees.
-      ref
-        ..invalidate(seancesReporteesProvider)
-        ..invalidate(mesSeancesReporteesProvider)
-        ..invalidate(planningSemaineProvider);
-      widget.apresFixee?.call(debut);
-    }
   }
 
   @override

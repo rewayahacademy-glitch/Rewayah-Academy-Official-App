@@ -10,7 +10,12 @@
 // - « Fixer la nouvelle date » : le jour au calendrier, l'heure au menu, la
 // date part au serveur a l'heure de l'appareil ; la confirmation dit la date ;
 // un refus de chevauchement nomme la classe en conflit ;
+// - une date fixee n'est jamais redemandee : ni quand la relecture rate puis
+// qu'on tourne la page, quitte ou rouvre le planning, ni quand la feuille se
+// ferme pendant l'attente ;
 // - un seul bouton plein dans la feuille ; 320 px et texte a 200 %.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +66,9 @@ class _Reportees implements PortSeancesReportees {
   List<SeanceReportee>? seances;
   final NouvelleDateRefusee? refus;
   bool echec;
+
+  /// Tient la reponse du serveur, une fois la date ecrite.
+  Completer<void>? attente;
   final List<({String report, DateTime debut})> envois =
       <({String report, DateTime debut})>[];
 
@@ -85,6 +93,7 @@ class _Reportees implements PortSeancesReportees {
     seances = seances
         ?.where((SeanceReportee s) => s.id != reportId)
         .toList(growable: false);
+    await attente?.future;
     return 's-nouvelle';
   }
 
@@ -137,8 +146,11 @@ Future<void> _monter(
   await _laisser(tester);
 }
 
-Future<void> _ouvrirFeuille(WidgetTester tester) async {
-  final Finder ligne = find.text(t.snt.planning.ligne(classe: 'Alif'));
+Future<void> _ouvrirFeuille(
+  WidgetTester tester, [
+  String classe = 'Alif',
+]) async {
+  final Finder ligne = find.text(t.snt.planning.ligne(classe: classe));
   await tester.ensureVisible(ligne);
   await tester.tap(ligne);
   await _laisser(tester);
@@ -386,6 +398,96 @@ void main() {
       await _laisser(tester);
       expect(section, findsNothing);
       expect(find.text(p.section), findsNothing);
+    });
+
+    // Fixe la date de la premiere seance ; la relecture qui suit rate.
+    Future<void> fixerSansRelire(WidgetTester tester, _Reportees port) async {
+      await _ouvrirFeuille(tester, 'Classe 1');
+      await _choisirJourEtHeure(tester);
+      port.echec = true;
+      await _confirmer(tester);
+      await tester.binding.handlePopRoute();
+      await _laisser(tester);
+      expect(
+        find.textContaining(
+          p.fixee(quand: quandSeanceReportee(DateTime(2030, 1, 15, 18))),
+        ),
+        findsOneWidget,
+      );
+      port.echec = false;
+    }
+
+    testWidgets('une date fixee, la relecture rate : la page suivante puis le '
+        'retour ne la redemandent pas', (WidgetTester tester) async {
+      final _Reportees port = sept();
+      await _monter(tester, port: port);
+      await fixerSansRelire(tester, port);
+      await tourner(tester, pageSuivante);
+      await tourner(tester, pagePrecedente);
+      final Finder premiere = find.byKey(
+        const ValueKey<String>('seance-reportee-r-1'),
+      );
+      expect(
+        find.descendant(
+          of: premiere,
+          matching: find.textContaining(
+            p.fixee(quand: quandSeanceReportee(DateTime(2030, 1, 15, 18))),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: premiere, matching: find.textContaining(p.fixer)),
+        findsNothing,
+      );
+      expect(port.envois, hasLength(1));
+      // Le planning relu, elle quitte la liste.
+      ProviderScope.containerOf(tester.element(find.byType(PlanningPage)))
+          .invalidate(seancesReporteesProvider);
+      await _laisser(tester);
+      expect(ligne(1), findsNothing);
+    });
+
+    testWidgets('... ni le planning quitte puis rouvert', (
+      WidgetTester tester,
+    ) async {
+      final _Reportees port = sept();
+      await _monter(tester, port: port);
+      await fixerSansRelire(tester, port);
+      final NavigatorState navigateur = tester.state<NavigatorState>(
+        find.byType(Navigator),
+      );
+      for (final Widget page in <Widget>[
+        const SizedBox.shrink(),
+        PlanningPage(semaineInitiale: _lundi),
+      ]) {
+        unawaited(
+          navigateur.pushReplacement<void, void>(
+            MaterialPageRoute<void>(builder: (BuildContext _) => page),
+          ),
+        );
+        await _laisser(tester);
+      }
+      expect(ligne(1), findsNothing);
+      expect(ligne(2), findsOneWidget);
+    });
+
+    testWidgets('... ni la feuille fermee avant la reponse', (
+      WidgetTester tester,
+    ) async {
+      final _Reportees port = sept()..attente = Completer<void>();
+      await _monter(tester, port: port);
+      await _ouvrirFeuille(tester, 'Classe 1');
+      await _choisirJourEtHeure(tester);
+      await _confirmer(tester);
+      await tester.binding.handlePopRoute();
+      await _laisser(tester);
+      expect(find.text(p.feuilleTitre), findsNothing);
+      expect(ligne(1), findsOneWidget);
+      port.attente!.complete();
+      await _laisser(tester);
+      expect(ligne(1), findsNothing);
+      expect(ligne(2), findsOneWidget);
     });
 
     testWidgets('une relecture en echec garde les seances montrees', (

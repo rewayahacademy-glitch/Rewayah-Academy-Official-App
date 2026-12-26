@@ -155,17 +155,16 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
     _ => false,
   };
 
-  P _vue(P lue) => widget.gestes?.vue(lue) ?? lue;
-
   @override
   Widget build(BuildContext context) {
     final String? curseur = _curseurs.last;
     final FutureProvider<P> source = widget.lecture(curseur);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    P vue(P lue) => widget.gestes?.vue(source, lue) ?? lue;
     final AsyncValue<P> lecture = _sansPerdre(ref.watch(source));
     final P? page = lecture.hasError || !lecture.hasValue
         ? null
-        : _vue(lecture.requireValue);
+        : vue(lecture.requireValue);
     if (page != null) {
       _derniere = page;
       _mesure = (total: page.total, taille: page.taille);
@@ -203,7 +202,7 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
                       )
                     : null),
             construire: (P lue) => lue.lignes.isNotEmpty
-                ? widget.construire(_vue(lue))
+                ? widget.construire(vue(lue))
                 // La page precedente arrive.
                 : _videe(lue)
                 ? widget.squelette

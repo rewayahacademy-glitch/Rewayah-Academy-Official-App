@@ -38,9 +38,9 @@ final Provider<PortMessagesAcademie?> portMessagesAcademieProvider =
 /// premiere.
 typedef PageDeMessages = ({String? eleveId, String? curseur});
 
-/// Les messages d'un eleve ; aucun sans port. La premiere page reste : la page
-/// qu'on rouvre la montre tout de suite. Les suivantes sont oubliees des
-/// qu'elles ne sont plus montrees.
+/// Les messages d'un eleve ; aucun sans port. La premiere page reste une fois
+/// lue : la page qu'on rouvre la montre tout de suite. Les suivantes sont
+/// oubliees des qu'elles ne sont plus montrees.
 final FutureProviderFamily<
   PageCurseur<ResumeFamilleSignalement>,
   PageDeMessages
@@ -49,11 +49,14 @@ messagesAcademieProvider = FutureProvider.autoDispose
     .family<PageCurseur<ResumeFamilleSignalement>, PageDeMessages>((
       Ref ref,
       PageDeMessages page,
-    ) async {
-      if (page.curseur == null) ref.keepAlive();
+    ) {
       final PortMessagesAcademie? port = ref.watch(
         portMessagesAcademieProvider,
       );
-      return await port?.page(eleveId: page.eleveId, curseur: page.curseur) ??
-          const PageCurseur<ResumeFamilleSignalement>.vide();
+      final Future<PageCurseur<ResumeFamilleSignalement>> lecture =
+          port?.page(eleveId: page.eleveId, curseur: page.curseur) ??
+          Future<PageCurseur<ResumeFamilleSignalement>>.value(
+            const PageCurseur<ResumeFamilleSignalement>.vide(),
+          );
+      return page.curseur == null ? gardeeUneFoisLue(ref, lecture) : lecture;
     }, retry: (int _, Object _) => null);

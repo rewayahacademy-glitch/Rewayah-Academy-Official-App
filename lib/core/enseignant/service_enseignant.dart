@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/page_curseur.dart' show gardeeUneFoisLue;
 import '../planning/cours_du_moment.dart';
 import '../planning/fenetre_seances.dart';
 import 'modeles_enseignant.dart';
@@ -243,15 +244,17 @@ membresGroupeEnseignantProvider =
     );
 
 /// Une page de « A terminer » de l'enseignant connecte ; curseur nul : la
-/// premiere, celle de l'accueil. Elle reste ; les suivantes sont oubliees des
-/// qu'elles ne sont plus montrees.
+/// premiere, celle de l'accueil. Elle reste une fois lue ; les suivantes sont
+/// oubliees des qu'elles ne sont plus montrees.
 final FutureProviderFamily<PageATerminer, String?> aTerminerProvider =
     FutureProvider.autoDispose.family<PageATerminer, String?>((
       Ref ref,
       String? curseur,
     ) {
-      if (curseur == null) ref.keepAlive();
-      return ref.watch(serviceEnseignantProvider).aTerminer(curseur: curseur);
+      final Future<PageATerminer> page = ref
+          .watch(serviceEnseignantProvider)
+          .aTerminer(curseur: curseur);
+      return curseur == null ? gardeeUneFoisLue(ref, page) : page;
     });
 
 /// Le brouillon prerempli du cahier d'une seance.

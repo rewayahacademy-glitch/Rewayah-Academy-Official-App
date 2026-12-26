@@ -65,15 +65,17 @@ final FutureProvider<List<AccesBeneficiaire>> accesFoyerProvider =
     });
 
 /// L'historique des paiements du foyer, la page qui suit ce curseur (`null` :
-/// la premiere). La premiere reste : la page qu'on rouvre la montre tout de
-/// suite, et le dernier recu s'y trouve. Les suivantes sont oubliees des
+/// la premiere). La premiere reste une fois lue : la page qu'on rouvre la montre
+/// tout de suite, et le dernier recu s'y trouve. Les suivantes sont oubliees des
 /// qu'elles ne sont plus montrees.
 final FutureProviderFamily<PageCurseur<PaiementFoyer>, String?>
 paiementsFoyerProvider = FutureProvider.autoDispose
     .family<PageCurseur<PaiementFoyer>, String?>((Ref ref, String? curseur) {
-      if (curseur == null) ref.keepAlive();
       surveillerPersonneConnectee(ref);
-      return ref.watch(portPaiementsFoyerProvider).historique(curseur: curseur);
+      final Future<PageCurseur<PaiementFoyer>> page = ref
+          .watch(portPaiementsFoyerProvider)
+          .historique(curseur: curseur);
+      return curseur == null ? gardeeUneFoisLue(ref, page) : page;
     });
 
 /// Les soldes des beneficiaires du foyer, pour le titulaire.
