@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
@@ -9,12 +10,15 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:webrtc_interface/webrtc_interface.dart' as rtc;
 
 /// Un acces d'eleve, valable une heure.
-AccesSalle accesBanc({String jeton = 'jeton.entree'}) => AccesSalle(
+AccesSalle accesBanc({
+  String jeton = 'jeton.entree',
+  String role = 'student',
+}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',
   jeton: jeton,
   nomSalle: 'r_0123456789abcdef0123456789abcdef',
   fournisseur: FournisseurVideo.cloud,
-  role: 'student',
+  role: role,
   capacites: const CapacitesSalle(
     peutPublier: true,
     peutPublierVideo: false,
@@ -53,6 +57,10 @@ class BancMoteur {
   /// La derniere salle creee.
   FausseSalle get salle => salles.last;
 
+  /// Les personnes deja dans la salle a chaque connexion (neuves a chaque
+  /// fois, comme le SDK).
+  Map<String, FauxDistant> Function() dejaLa = () => <String, FauxDistant>{};
+
   /// Les jetons presentes, dans l'ordre.
   final List<String> jetons = <String>[];
 
@@ -83,6 +91,26 @@ class FausseSalle extends lk.Room {
 
   int connexions = 0;
 
+  /// Les reglages de la derniere connexion ; `null` : ceux du SDK.
+  lk.ConnectOptions? reglages;
+
+  /// Les autres personnes de la salle, par identite.
+  final Map<String, FauxDistant> distants = <String, FauxDistant>{};
+
+  @override
+  UnmodifiableMapView<String, lk.RemoteParticipant> get remoteParticipants =>
+      UnmodifiableMapView<String, lk.RemoteParticipant>(distants);
+
+  /// Quelqu'un publie une piste, comme le SDK : l'evenement part AVANT que la
+  /// personne nouvelle soit rangee dans la salle. L'abonnement automatique de
+  /// LiveKit est rejoue quand il est demande.
+  void publier(FauxDistant qui, FausseDistante piste) {
+    qui.pistes[piste.sid] = piste;
+    if (reglages?.autoSubscribe ?? true) piste.recevoir();
+    emettre(lk.TrackPublishedEvent(participant: qui, publication: piste));
+    distants[qui.identity] = qui;
+  }
+
   /// Vrai des que la fermeture est demandee.
   bool fermee = false;
 
@@ -98,7 +126,9 @@ class FausseSalle extends lk.Room {
     lk.FastConnectOptions? fastConnectOptions,
   }) async {
     connexions++;
+    reglages = connectOptions;
     _banc.jetons.add(token);
+    distants.addAll(_banc.dejaLa());
     await _banc.connexionEnAttente?.future;
     if (_banc.connexionImpossible) {
       // ignore: only_throw_errors
@@ -140,6 +170,128 @@ class FausseSalle extends lk.Room {
       ),
     );
   }
+}
+
+/// Une autre personne de la salle, reduite a ce que le moteur en lit.
+class FauxDistant implements lk.RemoteParticipant {
+  FauxDistant(this.identity, this.role);
+
+  @override
+  final String identity;
+
+  /// Son role signe.
+  final String role;
+
+  final Map<String, FausseDistante> pistes = <String, FausseDistante>{};
+
+  @override
+  String get name => '';
+
+  @override
+  String? get metadata => '{"role":"$role"}';
+
+  @override
+  bool get isSpeaking => false;
+
+  @override
+  double get audioLevel => 0;
+
+  @override
+  lk.ConnectionQuality get connectionQuality => lk.ConnectionQuality.good;
+
+  @override
+  Map<String, lk.RemoteTrackPublication> get trackPublications => pistes;
+
+  @override
+  List<lk.RemoteTrackPublication<lk.RemoteVideoTrack>>
+  get videoTrackPublications =>
+      pistes.values.whereType<FausseDistante<lk.RemoteVideoTrack>>().toList();
+
+  @override
+  List<lk.RemoteTrackPublication<lk.RemoteAudioTrack>>
+  get audioTrackPublications =>
+      pistes.values.whereType<FausseDistante<lk.RemoteAudioTrack>>().toList();
+
+  @override
+  bool isMicrophoneEnabled() => audioTrackPublications.isNotEmpty;
+
+  @override
+  bool isCameraEnabled() => videoTrackPublications.isNotEmpty;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Une piste publiee par quelqu'un d'autre : elle retient si elle a jamais ete
+/// recue.
+class FausseDistante<T extends lk.RemoteTrack>
+    implements lk.RemoteTrackPublication<T> {
+  FausseDistante(this.sid, this.kind);
+
+  /// Un micro.
+  static FausseDistante<lk.RemoteAudioTrack> micro(String sid) =>
+      FausseDistante<lk.RemoteAudioTrack>(sid, lk.TrackType.AUDIO);
+
+  /// Une camera.
+  static FausseDistante<lk.RemoteVideoTrack> camera(String sid) =>
+      FausseDistante<lk.RemoteVideoTrack>(sid, lk.TrackType.VIDEO);
+
+  @override
+  final String sid;
+
+  @override
+  final lk.TrackType kind;
+
+  @override
+  bool subscribed = false;
+
+  /// Vrai des que la piste a ete recue, meme un instant.
+  bool dejaRecue = false;
+
+  /// Les demandes d'abonnement qui se perdent en route.
+  int demandesPerdues = 0;
+
+  int demandes = 0;
+
+  /// La piste arrive.
+  void recevoir() {
+    subscribed = true;
+    dejaRecue = true;
+  }
+
+  @override
+  Future<void> subscribe() async {
+    demandes++;
+    if (demandesPerdues > 0) {
+      demandesPerdues--;
+      return;
+    }
+    recevoir();
+  }
+
+  @override
+  Future<void> unsubscribe() async => subscribed = false;
+
+  @override
+  T? get track => null;
+
+  @override
+  bool get muted => false;
+
+  @override
+  lk.TrackSource get source => kind == lk.TrackType.AUDIO
+      ? lk.TrackSource.microphone
+      : lk.TrackSource.camera;
+
+  @override
+  lk.VideoQuality videoQuality = lk.VideoQuality.HIGH;
+
+  @override
+  Future<void> setVideoQuality(lk.VideoQuality newValue) async =>
+      videoQuality = newValue;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Le participant local, reduit a ce que le moteur en lit.
