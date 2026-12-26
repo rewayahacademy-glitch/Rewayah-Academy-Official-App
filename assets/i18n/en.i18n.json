@@ -11366,6 +11366,10 @@
       "pauseRepondueAccepteeAdulte": "Your one-month pause is accepted for {mois}. Your deadline moves back by the same amount. Your place is kept.",
       "pauseRepondueRefusee": "{dePrenom}'s one-month pause for {mois} is not accepted. The reason is in the app.",
       "pauseRepondueRefuseeAdulte": "Your one-month pause for {mois} is not accepted. The reason is in the app.",
+      "pauseRepondueException": "{dePrenom} has been granted a break from {du} to {au}. Their place is kept.",
+      "pauseRepondueExceptionAdulte": "You have been granted a break from {du} to {au}. Your place is kept.",
+      "pauseRepondueMoisDu": "{mois} has already started, so it is still owed.",
+      "pauseRepondueReporte": "What you have already paid will cover {mois}.",
       "demandeRecue": "A new time slot request has been received.",
       "demandePresentation": "A standard display request has been received.",
       "coursIndividuelPret": "We have found a teacher: your private lessons are ready.",
@@ -15255,6 +15259,14 @@
       "suspenduPaiementAdulte": "This month's payment has not been received. You can no longer join your sessions. Your space stays open to see your profile, your history and to pay.",
       "pastilleSuspendu": "Suspended",
       "pastilleReactive": "Reactivated"
+    },
+    "pause": {
+      "unMois": "On a break from {du} to {au}. There is nothing to pay for this month, and the place is kept.",
+      "plusieursMois": "On a break from {du} to {au}. There is nothing to pay for these months, and the place is kept.",
+      "sansArgent": "On a break from {du} to {au}. The place is kept.",
+      "titre": "A month on a break",
+      "reporte": "What you have already paid will cover {mois}.",
+      "dette": "{montant} is still owed for a month before the break."
     }
   },
   "remboursement": {
@@ -20241,10 +20253,16 @@
       "exceptionDuree": "It lasts {mois} months at most; beyond that, you grant a new break.",
       "exceptionMotifAide": "One word is enough (illness, interruption). No health details.",
       "exceptionFin": "Last day of the break",
+      "moisDu": "This month has already started, so it is still owed.",
+      "moisSuivantsNonPayes": "Any full month after it is free of charge: in that case, pick the last day of a month.",
+      "moisDemandeNonPaye": "There will be nothing to pay for this month.",
+      "moisDemandeDejaPaye": "This month has already been paid for: the money will cover the next one.",
+      "detteAvant": "An earlier month has not been paid yet and is still owed.",
       "exceptionEnregistrer": "Grant the break",
       "terminerAction": "End the break",
       "terminerTitre": "End the exceptional break",
       "terminerPhrase": "The student resumes classes after the last day chosen. The original end and your action are kept; days already past stay counted in the deadline.",
+      "terminerFinDeMois": "For a date after this month, pick the last day of a month.",
       "terminerChamp": "Last day of the break",
       "terminerEnvoyer": "End the break",
       "finInitiale": "Original end: {date}",
@@ -20256,6 +20274,8 @@
         "datesInvalides": "The last day must be today or later, within a year.",
         "exceptionTropLongue": "An exceptional break lasts {mois} months at most. Shorten it; you can then grant a new one.",
         "nonTerminable": "This break is already ended or is not an exceptional break.",
+        "finDeMois": "The break has to end on the last day of a month: there is no rule yet for coming back partway through one.",
+        "avancePlusieursMois": "Several months are already paid in advance, and the app can't yet move this one without the family losing out. The break has not been granted.",
         "eleveIntrouvable": "This student cannot be found.",
         "nonAutorise": "Only the management can decide on a break.",
         "inconnu": "The decision is not confirmed: the request may not have reached Rewayah. Try again in a moment."
@@ -20271,6 +20291,7 @@
     "regleTitre": "The rule",
     "regle": {
       "moisEntier": "A break lasts a whole calendar month, from the first to the last day of the month.",
+      "sansPayer": "You don't pay for a month on a break.",
       "preavis(plural, param=jours)": {
         "one": "You request it at least {jours} day before the start of the month.",
         "other": "You request it at least {jours} days before the start of the month."
@@ -24896,22 +24917,22 @@
   "magasin": {
     "acces": {
       "section": "Access",
-      "titre": "Access on hold",
-      "pastille": "On hold",
-      "tuteur": "{dePrenom}'s access is on hold. We have sent you a message.",
-      "soi": "Your access is on hold. We have sent you a message.",
-      "observation": "You can't observe this class: the student's access is on hold. We have sent you a message.",
-      "demande": "New requests are on hold. We have sent you a message."
+      "titre": "Access suspended",
+      "pastille": "Suspended",
+      "tuteur": "{dePrenom}'s access is suspended. We have sent you a message.",
+      "soi": "Your access is suspended. We have sent you a message.",
+      "observation": "You can't observe this class: the student's access is suspended. We have sent you a message.",
+      "demande": "New requests are suspended for now. We have sent you a message."
     },
     "notification": {
-      "pause": "Access is on hold. We have sent you a message.",
+      "pause": "Access has been suspended. We have sent you a message.",
       "retabli": "Access is back.",
       "courriel": "The academy has written to you about your enrolment. Check your email.",
       "direction": "There is an update for the management. Read it on a computer.",
       "montantAilleurs": "Check the amount on a computer.",
       "geste": "Read the message",
       "categorie": "Enrolment",
-      "categorieDetail": "Access put on hold or restored, messages from the academy."
+      "categorieDetail": "Access suspended or restored, messages from the academy."
     },
     "ordinateur": {
       "titre": "Your workspace opens on a computer",

@@ -6,7 +6,7 @@
 // la place est gardee, la date limite de l'etape recule. Toutes ces valeurs
 // viennent du serveur (`app_config`), jamais d'ici. Les mois proposes disent
 // ceux qui vont a la direction. Le serveur decide et refuse ; l'ecran dit.
-// Pedagogie seulement : rien d'argent.
+// D'argent, une seule phrase : un mois de pause ne se paie pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +18,7 @@ import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
@@ -276,6 +277,11 @@ class _PausePageEtat extends ConsumerState<PausePage> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(r.moisEntier, style: textes.bodyMedium),
+              // La version des magasins ne parle jamais d'argent.
+              if (!VersionMagasin.active) ...<Widget>[
+                Ecart.vSm,
+                Text(r.sansPayer, style: textes.bodyMedium),
+              ],
               Ecart.vSm,
               Text(
                 LibellesGroupe.insecable(r.preavis(jours: regle.preavisJours)),

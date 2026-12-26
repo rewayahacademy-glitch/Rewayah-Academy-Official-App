@@ -1959,6 +1959,7 @@ class _Traductions$argent$en extends Traductions$argent$fr {
 	@override late final _Traductions$argent$moyen$en moyen = _Traductions$argent$moyen$en._(_root);
 	@override late final _Traductions$argent$soldes$en soldes = _Traductions$argent$soldes$en._(_root);
 	@override late final _Traductions$argent$acces$en acces = _Traductions$argent$acces$en._(_root);
+	@override late final _Traductions$argent$pause$en pause = _Traductions$argent$pause$en._(_root);
 }
 
 // Path: remboursement
@@ -10334,6 +10335,10 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String pauseRepondueAccepteeAdulte({required Object mois}) => 'Your one-month pause is accepted for ${mois}. Your deadline moves back by the same amount. Your place is kept.';
 	@override String pauseRepondueRefusee({required Object dePrenom, required Object mois}) => '${dePrenom}\'s one-month pause for ${mois} is not accepted. The reason is in the app.';
 	@override String pauseRepondueRefuseeAdulte({required Object mois}) => 'Your one-month pause for ${mois} is not accepted. The reason is in the app.';
+	@override String pauseRepondueException({required Object dePrenom, required Object du, required Object au}) => '${dePrenom} has been granted a break from ${du} to ${au}. Their place is kept.';
+	@override String pauseRepondueExceptionAdulte({required Object du, required Object au}) => 'You have been granted a break from ${du} to ${au}. Your place is kept.';
+	@override String pauseRepondueMoisDu({required Object mois}) => '${mois} has already started, so it is still owed.';
+	@override String pauseRepondueReporte({required Object mois}) => 'What you have already paid will cover ${mois}.';
 	@override String get demandeRecue => 'A new time slot request has been received.';
 	@override String get demandePresentation => 'A standard display request has been received.';
 	@override String get coursIndividuelPret => 'We have found a teacher: your private lessons are ready.';
@@ -13524,6 +13529,21 @@ class _Traductions$argent$acces$en extends Traductions$argent$acces$fr {
 	@override String get pastilleReactive => 'Reactivated';
 }
 
+// Path: argent.pause
+class _Traductions$argent$pause$en extends Traductions$argent$pause$fr {
+	_Traductions$argent$pause$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String unMois({required Object du, required Object au}) => 'On a break from ${du} to ${au}. There is nothing to pay for this month, and the place is kept.';
+	@override String plusieursMois({required Object du, required Object au}) => 'On a break from ${du} to ${au}. There is nothing to pay for these months, and the place is kept.';
+	@override String sansArgent({required Object du, required Object au}) => 'On a break from ${du} to ${au}. The place is kept.';
+	@override String get titre => 'A month on a break';
+	@override String reporte({required Object mois}) => 'What you have already paid will cover ${mois}.';
+	@override String dette({required Object montant}) => '${montant} is still owed for a month before the break.';
+}
+
 // Path: remboursement.journal
 class _Traductions$remboursement$journal$en extends Traductions$remboursement$journal$fr {
 	_Traductions$remboursement$journal$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -15917,10 +15937,16 @@ class _Traductions$calendrier$pauses$en extends Traductions$calendrier$pauses$fr
 	@override String exceptionDuree({required Object mois}) => 'It lasts ${mois} months at most; beyond that, you grant a new break.';
 	@override String get exceptionMotifAide => 'One word is enough (illness, interruption). No health details.';
 	@override String get exceptionFin => 'Last day of the break';
+	@override String get moisDu => 'This month has already started, so it is still owed.';
+	@override String get moisSuivantsNonPayes => 'Any full month after it is free of charge: in that case, pick the last day of a month.';
+	@override String get moisDemandeNonPaye => 'There will be nothing to pay for this month.';
+	@override String get moisDemandeDejaPaye => 'This month has already been paid for: the money will cover the next one.';
+	@override String get detteAvant => 'An earlier month has not been paid yet and is still owed.';
 	@override String get exceptionEnregistrer => 'Grant the break';
 	@override String get terminerAction => 'End the break';
 	@override String get terminerTitre => 'End the exceptional break';
 	@override String get terminerPhrase => 'The student resumes classes after the last day chosen. The original end and your action are kept; days already past stay counted in the deadline.';
+	@override String get terminerFinDeMois => 'For a date after this month, pick the last day of a month.';
 	@override String get terminerChamp => 'Last day of the break';
 	@override String get terminerEnvoyer => 'End the break';
 	@override String finInitiale({required Object date}) => 'Original end: ${date}';
@@ -15936,6 +15962,7 @@ class _Traductions$pause$regle$en extends Traductions$pause$regle$fr {
 
 	// Translations
 	@override String get moisEntier => 'A break lasts a whole calendar month, from the first to the last day of the month.';
+	@override String get sansPayer => 'You don\'t pay for a month on a break.';
 	@override String preavis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
 		one: 'You request it at least ${jours} day before the start of the month.',
 		other: 'You request it at least ${jours} days before the start of the month.',
@@ -19186,12 +19213,12 @@ class _Traductions$magasin$acces$en extends Traductions$magasin$acces$fr {
 
 	// Translations
 	@override String get section => 'Access';
-	@override String get titre => 'Access on hold';
-	@override String get pastille => 'On hold';
-	@override String tuteur({required Object dePrenom}) => '${dePrenom}\'s access is on hold. We have sent you a message.';
-	@override String get soi => 'Your access is on hold. We have sent you a message.';
-	@override String get observation => 'You can\'t observe this class: the student\'s access is on hold. We have sent you a message.';
-	@override String get demande => 'New requests are on hold. We have sent you a message.';
+	@override String get titre => 'Access suspended';
+	@override String get pastille => 'Suspended';
+	@override String tuteur({required Object dePrenom}) => '${dePrenom}\'s access is suspended. We have sent you a message.';
+	@override String get soi => 'Your access is suspended. We have sent you a message.';
+	@override String get observation => 'You can\'t observe this class: the student\'s access is suspended. We have sent you a message.';
+	@override String get demande => 'New requests are suspended for now. We have sent you a message.';
 }
 
 // Path: magasin.notification
@@ -19201,14 +19228,14 @@ class _Traductions$magasin$notification$en extends Traductions$magasin$notificat
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get pause => 'Access is on hold. We have sent you a message.';
+	@override String get pause => 'Access has been suspended. We have sent you a message.';
 	@override String get retabli => 'Access is back.';
 	@override String get courriel => 'The academy has written to you about your enrolment. Check your email.';
 	@override String get direction => 'There is an update for the management. Read it on a computer.';
 	@override String get montantAilleurs => 'Check the amount on a computer.';
 	@override String get geste => 'Read the message';
 	@override String get categorie => 'Enrolment';
-	@override String get categorieDetail => 'Access put on hold or restored, messages from the academy.';
+	@override String get categorieDetail => 'Access suspended or restored, messages from the academy.';
 }
 
 // Path: magasin.ordinateur
@@ -32139,6 +32166,8 @@ class _Traductions$calendrier$pauses$refus$en extends Traductions$calendrier$pau
 	@override String get datesInvalides => 'The last day must be today or later, within a year.';
 	@override String exceptionTropLongue({required Object mois}) => 'An exceptional break lasts ${mois} months at most. Shorten it; you can then grant a new one.';
 	@override String get nonTerminable => 'This break is already ended or is not an exceptional break.';
+	@override String get finDeMois => 'The break has to end on the last day of a month: there is no rule yet for coming back partway through one.';
+	@override String get avancePlusieursMois => 'Several months are already paid in advance, and the app can\'t yet move this one without the family losing out. The break has not been granted.';
 	@override String get eleveIntrouvable => 'This student cannot be found.';
 	@override String get nonAutorise => 'Only the management can decide on a break.';
 	@override String get inconnu => 'The decision is not confirmed: the request may not have reached Rewayah. Try again in a moment.';

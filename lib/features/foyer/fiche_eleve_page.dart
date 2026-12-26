@@ -36,7 +36,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/selecteur_couleur_profil.dart';
 import '../../core/widgets/skeleton.dart';
-import '../acces_finance/acces_finance.dart' show accesEnPauseMagasin;
+import '../acces_finance/acces_finance.dart' show accesSuspenduMagasin;
 import '../appareils/liste_appareils_eleve.dart' show EncartAppareils;
 import '../carte_membre/ligne_carte_membre.dart';
 import '../compte/ligne_matricule.dart';
@@ -673,7 +673,7 @@ class ParametresEleve extends ConsumerWidget {
             legende: statutAcces(
               profil,
               maintenant,
-              enPause: accesEnPauseMagasin(ref, profil.eleveId),
+              suspendu: accesSuspenduMagasin(ref, profil.eleveId),
             ),
             onPress: () => onAller(sousPage('acces')),
           ),

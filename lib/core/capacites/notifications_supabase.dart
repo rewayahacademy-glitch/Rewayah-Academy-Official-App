@@ -759,6 +759,11 @@ const Set<String> motsNotification = <String>{
   // La reponse a une demande de pause, et le mois.
   'decision',
   'mois',
+  // Une pause d'exception et ses jours ; le mois ou passe une somme payee.
+  'type',
+  'debut',
+  'fin',
+  'reporte',
 };
 
 /// Les nombres qu'une notification peut dire.
@@ -796,6 +801,8 @@ const Set<String> drapeauxNotification = <String>{
   'a_verifier',
   // Une fois ce paiement verifie : rien ne reste a payer.
   'a_jour',
+  // Le mois en pause etait commence : il reste du.
+  'mois_du',
 };
 
 /// Les parametres composes, lus un par un sous leur forme exacte.

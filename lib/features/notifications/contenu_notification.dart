@@ -999,14 +999,48 @@ String _pauseRepondue(Map<String, dynamic> params) {
   final bool acceptee = params['decision'] == 'acceptee';
   final String prenom = '${params['prenom'] ?? ''}'.trim();
   final String mois = moisDepuisCle(params['mois']) ?? '';
-  if (prenom.isEmpty) {
-    return acceptee
-        ? evenements.pauseRepondueAccepteeAdulte(mois: mois)
-        : evenements.pauseRepondueRefuseeAdulte(mois: mois);
+  if (!acceptee) {
+    return prenom.isEmpty
+        ? evenements.pauseRepondueRefuseeAdulte(mois: mois)
+        : evenements.pauseRepondueRefusee(
+            dePrenom: deDevant(prenom),
+            mois: mois,
+          );
   }
-  return acceptee
-      ? evenements.pauseRepondueAcceptee(dePrenom: deDevant(prenom), mois: mois)
-      : evenements.pauseRepondueRefusee(dePrenom: deDevant(prenom), mois: mois);
+  // Une pause d'exception que la direction accorde : ses dates.
+  final DateTime? debut = jourDepuisSql(params['debut']);
+  final DateTime? fin = jourDepuisSql(params['fin']);
+  final String reponse;
+  if (params['type'] == 'exception' && debut != null && fin != null) {
+    final String du = jourEnMots(debut);
+    final String au = jourEnMots(fin);
+    reponse = prenom.isEmpty
+        ? evenements.pauseRepondueExceptionAdulte(du: du, au: au)
+        : evenements.pauseRepondueException(
+            dePrenom: deDevant(prenom),
+            du: du,
+            au: au,
+          );
+  } else {
+    reponse = prenom.isEmpty
+        ? evenements.pauseRepondueAccepteeAdulte(mois: mois)
+        : evenements.pauseRepondueAcceptee(
+            dePrenom: deDevant(prenom),
+            mois: mois,
+          );
+  }
+  // Ce que devient l'argent, quand le serveur le dit ; jamais dans la version
+  // des magasins.
+  if (VersionMagasin.active) return reponse;
+  final String? reporte = moisDepuisCle(params['reporte']);
+  return <String>[
+    reponse,
+    if (params['mois_du'] == true && mois.isNotEmpty)
+      evenements.pauseRepondueMoisDu(mois: mois)
+    else if (params['mois_du'] == false)
+      t.pause.regle.sansPayer,
+    if (reporte != null) evenements.pauseRepondueReporte(mois: reporte),
+  ].join(' ');
 }
 
 /// La fermeture de l'academie, dite a la famille, a l'adulte et a l'enseignant
