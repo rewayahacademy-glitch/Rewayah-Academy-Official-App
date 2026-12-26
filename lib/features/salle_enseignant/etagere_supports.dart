@@ -585,16 +585,14 @@ class _Legende extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.xs,
       children: <Widget>[
-        // Une couverture dessinee porte le nom du livre en petits caracteres :
-        // il s'ecrit ici a la taille des textes de la personne.
-        if (CouvertureLivre.de(id: support.id, type: support.couverture.type) !=
-            null)
-          Text(
-            support.titre,
-            style: palette.inkStrong.applyTo(
-              textes.titleSmall ?? const TextStyle(),
-            ),
+        // Une couverture porte le titre en petits caracteres : il s'ecrit ici a
+        // la taille des textes de la personne.
+        Text(
+          support.titre,
+          style: palette.inkStrong.applyTo(
+            textes.titleSmall ?? const TextStyle(),
           ),
+        ),
         Text(switch ((support.pageArret, support.partage)) {
           (final int page, true) => t.salle.etagere.classeVoit(page: page),
           (final int page, false) => t.salle.etagere.reprise(page: page),

@@ -6,28 +6,27 @@ import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
 
-/// La couverture dessinee et, dans sa bande vide, le nom du livre. Tant que
-/// l'image n'est pas la, ou si elle ne vient pas, rien n'est peint : la
-/// couverture par defaut reste, sans nom pose dessus.
-class ImageLivre extends StatelessWidget {
-  /// Cree l'image du livre.
-  const ImageLivre({required this.livre, super.key});
+/// Une image du site (`web/livres/`), decodee a la taille ou elle se montre.
+/// Tant qu'elle n'est pas la, ou si elle ne vient pas, rien n'est peint : ce qui
+/// est dessous reste.
+class ImageDuSite extends StatelessWidget {
+  /// Cree l'image.
+  const ImageDuSite(this.chemin, {super.key, this.dessus});
 
-  /// Le livre.
-  final CouvertureLivre livre;
+  /// Le chemin de l'image, sous `web/livres/`.
+  final String chemin;
+
+  /// Ce qui se pose dessus, seulement quand elle est la.
+  final Widget Function(BuildContext context, Size carte)? dessus;
 
   /// L'image lue sur le disque dans les tests (ils n'ont pas de site).
   @visibleForTesting
-  static ImageProvider Function(CouvertureLivre livre)? imageDesTests;
+  static ImageProvider Function(String chemin)? imageDesTests;
 
-  /// En dessous, le nom ferait moins de six points : la bande vide passe pour
-  /// un ornement.
-  static const double largeurMinimaleDuNom = 110;
-
-  /// La largeur decodee, par paliers : l'image fait 1500 points de large, on
-  /// n'en garde que ce qui se montre. Une couverture de la grille et la meme
-  /// dans la liste tombent sur le meme palier : passer de l'une a l'autre ne la
-  /// recharge pas.
+  /// La largeur decodee, par paliers : une image fait 900 ou 1500 points de
+  /// large, on n'en garde que ce qui se montre. Une couverture de la grille et
+  /// la meme dans la liste tombent sur le meme palier : passer de l'une a
+  /// l'autre ne la recharge pas.
   @visibleForTesting
   static int palier(double points) => points <= 512
       ? 512
@@ -37,9 +36,9 @@ class ImageLivre extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Uri? adresse = livre.adresse;
+    final Uri? adresse = adresseImageDuSite(chemin);
     final ImageProvider? source =
-        imageDesTests?.call(livre) ??
+        imageDesTests?.call(chemin) ??
         (adresse == null ? null : NetworkImage(adresse.toString()));
     if (source == null) return const SizedBox.shrink();
     return LayoutBuilder(
@@ -59,14 +58,37 @@ class ImageLivre extends StatelessWidget {
                       fit: StackFit.expand,
                       children: <Widget>[
                         image,
-                        if (c.maxWidth >= largeurMinimaleDuNom)
-                          _nom(context, c.maxWidth, c.maxHeight),
+                        ?dessus?.call(context, Size(c.maxWidth, c.maxHeight)),
                       ],
                     ),
         );
       },
     );
   }
+}
+
+/// La couverture dessinee et, dans sa bande vide, le nom du livre. Tant que
+/// l'image n'est pas la, ou si elle ne vient pas, la couverture par defaut
+/// reste, sans nom pose dessus.
+class ImageLivre extends StatelessWidget {
+  /// Cree l'image du livre.
+  const ImageLivre({required this.livre, super.key});
+
+  /// Le livre.
+  final CouvertureLivre livre;
+
+  /// En dessous, le nom ferait moins de six points : la bande vide passe pour
+  /// un ornement.
+  static const double largeurMinimaleDuNom = 110;
+
+  @override
+  Widget build(BuildContext context) => ImageDuSite(
+    livre.image,
+    dessus: (BuildContext context, Size carte) =>
+        carte.width < largeurMinimaleDuNom
+        ? const SizedBox.shrink()
+        : _nom(context, carte.width, carte.height),
+  );
 
   Widget _nom(BuildContext context, double largeur, double hauteur) {
     final AppPalette palette = AppPalette.of(context);

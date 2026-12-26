@@ -13,11 +13,11 @@ import '../../core/tc_bibliotheque/catalogue_local.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
 import '../../core/tc_bibliotheque/port_catalogue.dart';
+import '../../core/widgets/couverture_document.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../tc_catalogue/libelles_bibliotheque.dart';
 import '../tc_catalogue/routes_tc_b.dart';
-import '../tc_catalogue/vignette_ressource.dart';
 import 'contexte_classe.dart';
 
 /// Les ressources de la classe, telles que le serveur les laisse voir.
@@ -93,7 +93,7 @@ class _Ressources extends ConsumerWidget {
           lignes: <LigneRubrique>[
             for (final LibraryResource r in ressources)
               LigneRubrique(
-                icone: VignetteRessource.iconeDe(r.resourceType),
+                icone: CouvertureDocument.signeDe(r.resourceType),
                 libelle: r.title,
                 legende: libelleTypeRessource(r.resourceType),
                 onPress: () => GoRouter.of(context).go(
