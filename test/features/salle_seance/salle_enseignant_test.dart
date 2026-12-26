@@ -262,7 +262,7 @@ void main() {
     await tester.tap(find.byTooltip('Quitter'));
     await _attendre(tester);
     expect(
-      find.text('Quitter et ouvrir le cahier de transmission'),
+      find.text('Quitter et écrire le point de fin de séance'),
       findsOneWidget,
     );
     // Spec CLV-06, textes exacts : « Rester », jamais « Annuler ».

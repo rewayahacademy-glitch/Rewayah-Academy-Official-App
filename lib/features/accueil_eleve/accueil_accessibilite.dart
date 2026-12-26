@@ -53,6 +53,7 @@ import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../cartes_eleve/carte_chemin.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
+import '../point_seance/carte_lecon.dart';
 import '../tc_espace_groupe/carte_session.dart';
 import '../tc_espace_groupe/emplacements_groupe.dart';
 import '../tc_mes_groupes/photo_enseignant.dart';
@@ -202,6 +203,7 @@ class AccueilAccessibilite extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (tu != null) CarteLecon(tutoiement: tu, ecartApres: Ecart.vXl),
         if (enfantAvecChemin(ref) case final String eleve
             when tu != null) ...<Widget>[
           // Un adulte est vouvoye, ici aussi.

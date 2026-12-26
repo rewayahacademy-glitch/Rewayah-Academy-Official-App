@@ -36,6 +36,7 @@ import '../../core/offres/port_suivi_demandes.dart'
 import '../../core/offres/service_offres.dart'
     show parcoursFoyerProvider, reglesAcademieProvider;
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
+import '../../core/point_seance/lecon_du_jour.dart' show leconDuJourProvider;
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
@@ -85,6 +86,7 @@ import '../foyer/bandeau_a_verifier.dart' show paiementAVerifierDe;
 import '../foyer/foyer_second_adulte.dart';
 import '../foyer/invitation_conjoint.dart' show invitationRecueProvider;
 import '../installer/installer_page.dart' show LienInstallerApplication;
+import '../point_seance/carte_lecon.dart';
 import '../suivi_foyer/bloc_compte_rendu.dart' show compteRenduFamilleProvider;
 import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
@@ -973,8 +975,14 @@ class _CorpsAccueilA extends ConsumerWidget {
                 if (a != aRevoir && (reprise == null || a.intention != null)) a,
             ],
     );
+    // Jamais un titre seul : sans classe connue, rien a lire ; sans travail,
+    // quand la carte de la lecon dit deja quoi revoir, rien a ajouter.
+    final bool aucun = autres?.value?.isEmpty ?? false;
     final bool autresTravaux =
-        aRevoir == null || (autres?.value?.isNotEmpty ?? false);
+        autres != null &&
+        (aRevoir == null
+            ? !(aucun && ref.watch(leconDuJourProvider(eleveId)).value != null)
+            : autres.value?.isNotEmpty ?? false);
     final Widget preparation = ListePreparation(
       travail: autres,
       onVoirTout: ouvrirTravail,
@@ -1048,6 +1056,14 @@ class _CorpsAccueilA extends ConsumerWidget {
                   ? null
                   : lumierePourFamille(signaux, MotifFamille.cahier)),
           child: carte,
+        ),
+        // Sa lecon, telle que l'enfant l'ouvre ; rien sans lecon.
+        CarteLecon(
+          eleveId: eleveId,
+          // Le titulaire qui suit ses propres cours est l'eleve : il dit
+          // lui-meme qu'il a revise.
+          prenom: titulaire ? null : profil.prenom,
+          ecartAvant: Ecart.vXl,
         ),
         // Une seance que personne n'a donnee, et sa nouvelle date, sous la
         // carte de la seance ; rien sinon.

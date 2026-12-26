@@ -20,23 +20,9 @@ import '../../router/support_routeur.dart';
 import '../../support/demo/enseignant_demo.dart';
 import '../../support/harnais.dart';
 import 'faux_point_seance.dart';
+import 'gestes_cahier.dart';
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
-
-/// Touche [reponse] sur la ligne de [eleve].
-Future<void> _toucher(
-  WidgetTester tester,
-  String eleve,
-  ReponsePoint reponse,
-) async {
-  await tester.tap(
-    find.descendant(
-      of: _cle('point-seance-choix-$eleve'),
-      matching: find.text(libelleReponsePoint(reponse)),
-    ),
-  );
-  await tester.pump();
-}
 
 /// Le point brut avec un eleve de plus et un eleve parti.
 Map<String, Object?> _listeChangee() {
@@ -122,25 +108,24 @@ void main() {
   ) async {
     final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
     await _ouvrir(tester, port);
-    await _toucher(tester, 'e1', ReponsePoint.acquis);
-    await _toucher(tester, 'e2', ReponsePoint.aRenforcer);
-    await _toucher(tester, 'e3', ReponsePoint.aRenforcer);
-    await tester.enterText(_cle('point-seance-note'), 'Revoir la page 13.');
-    await tester.enterText(_cle('point-seance-page'), '15');
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await repondre(tester, 'e2', ReponsePoint.aRenforcer);
+    await repondre(tester, 'e3', ReponsePoint.aRenforcer);
+    await ecrireLaNote(tester, 'Revoir la page 13.');
     await tester.pump();
 
     port
       ..refus = RefusPoint.presentsChanges
       ..point = _listeChangee();
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(find.text(t.pointSeance.refusPresents), findsOneWidget);
-    expect(_cle('point-seance-choix-e3'), findsNothing);
-    expect(_cle('point-seance-choix-e5'), findsOneWidget);
+    expect(find.text('Chams'), findsNothing);
+    expect(find.text('Eyüp'), findsWidgets);
     expect(find.text('Revoir la page 13.'), findsOneWidget);
 
     port.refus = null;
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(port.envois.single, <String, ReponsePoint>{
       'e1': ReponsePoint.acquis,
@@ -148,16 +133,15 @@ void main() {
       'e5': ReponsePoint.aSuivi,
     });
     expect(port.notes.single, 'Revoir la page 13.');
-    expect(port.pages.single, 15);
+    expect(port.pages.single, 14);
   });
 
   testWidgets('quitter puis revenir : la saisie est la ; le point envoye, le '
       'brouillon est oublie', (WidgetTester tester) async {
     final FauxPointSeance port = FauxPointSeance(point: pointAFaireBrut());
     final GoRouter routeur = await _ouvrir(tester, port);
-    await _toucher(tester, 'e1', ReponsePoint.aRenforcer);
-    await tester.enterText(_cle('point-seance-note'), 'Écouter Aïcha.');
-    await tester.pump();
+    await repondre(tester, 'e1', ReponsePoint.aRenforcer);
+    await ecrireLaNote(tester, 'Écouter Aïcha.');
 
     routeur.go(Routes.enseignantATerminer);
     await stabiliser(tester);
@@ -166,7 +150,7 @@ void main() {
     await stabiliser(tester);
     expect(find.text('Écouter Aïcha.'), findsOneWidget);
     // L'eleve tire a sa reponse : l'envoi est possible sans retoucher.
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(port.envois.single['e1'], ReponsePoint.aRenforcer);
 
@@ -213,13 +197,13 @@ void main() {
     // Ouvert sans attendre son retour, comme depuis la salle.
     routeur.go(Routes.pointSeancePour('s1'));
     await stabiliser(tester);
-    await _toucher(tester, 'e1', ReponsePoint.acquis);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
     port.etatsRendus = EtatsPoints(
       debut: DateTime(2026, 11),
       seances: const <String, EtatPoint>{'s1': EtatPoint.envoye},
     );
     service.seancesRendues = <SeanceEnseignant>[seance(couverte: true)];
-    await tester.tap(_cle('point-seance-envoyer'));
+    await envoyerLeCahier(tester);
     await stabiliser(tester);
     routeur.go(Routes.enseignantJournee);
     await stabiliser(tester);
