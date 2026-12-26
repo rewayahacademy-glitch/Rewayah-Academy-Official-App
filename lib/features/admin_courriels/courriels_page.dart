@@ -852,6 +852,7 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
                   child: ActionPrincipale(
                     key: CourrielsAdminPage.reessayerKey,
                     libelle: f.reessayer,
+                    niveau: NiveauAction.secondaire,
                     pleineLargeur: false,
                     enCours: _relances.contains(x.id),
                     onPress: () => unawaited(_relancer(x)),

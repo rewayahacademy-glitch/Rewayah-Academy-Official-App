@@ -124,25 +124,42 @@ class _SectionSeancesReporteesEtat
                   Ecart.vMd,
                 ],
               ),
-        construire: (PageCurseur<SeanceReportee> page) => CarteLignes(
-          lignes: <Widget>[
-            for (final SeanceReportee s in page.lignes)
-              SettingRow(
-                key: ValueKey<String>('seance-reportee-${s.id}'),
-                title: p.ligne(classe: s.classe),
-                description: <String>[
-                  p.ligneQuand(quand: quandSeanceReportee(s.debut)),
-                  libelleEnseignantPlanning(s.enseignant),
-                  if (s.fixee case final DateTime date)
-                    p.fixee(quand: quandSeanceReportee(date))
-                  else ...<String>[?phraseProposition(s), p.fixer],
-                ].join('\n'),
-                lien: s.fixee == null,
-                onPress: s.fixee == null ? () => _fixer(s) : null,
-              ),
-          ],
-        ),
+        construire: (PageCurseur<SeanceReportee> page) =>
+            CarteLignes(lignes: <Widget>[...page.lignes.map(_ligne)]),
       ),
+    );
+  }
+
+  /// La toucher ouvre le choix de la date ; une fois fixee, la ligne le dit et
+  /// n'attend plus rien.
+  Widget _ligne(SeanceReportee s) {
+    final p = t.snt.planning;
+    final Key cle = ValueKey<String>('seance-reportee-${s.id}');
+    final String titre = p.ligne(classe: s.classe);
+    final List<String> seance = <String>[
+      p.ligneQuand(quand: quandSeanceReportee(s.debut)),
+      libelleEnseignantPlanning(s.enseignant),
+    ];
+    if (s.fixee case final DateTime date) {
+      return SettingRow(
+        key: cle,
+        title: titre,
+        description: <String>[
+          ...seance,
+          p.fixee(quand: quandSeanceReportee(date)),
+        ].join('\n'),
+      );
+    }
+    return SettingRow(
+      key: cle,
+      title: titre,
+      description: <String>[
+        ...seance,
+        ?phraseProposition(s),
+        p.fixer,
+      ].join('\n'),
+      lien: true,
+      onPress: () => _fixer(s),
     );
   }
 }
