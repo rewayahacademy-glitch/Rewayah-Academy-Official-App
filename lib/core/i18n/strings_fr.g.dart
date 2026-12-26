@@ -291,6 +291,12 @@ class Traductions$reseau$fr {
 	/// fr: 'Réseau rétabli'
 	String get retabli => 'Réseau rétabli';
 
+	/// fr: 'Lu à {heure}'
+	String luA({required Object heure}) => 'Lu à ${heure}';
+
+	/// fr: 'Lu avant {heure}'
+	String luAvant({required Object heure}) => 'Lu avant ${heure}';
+
 	/// fr: 'Synchronisation impossible'
 	String get syncImpossible => 'Synchronisation impossible';
 }

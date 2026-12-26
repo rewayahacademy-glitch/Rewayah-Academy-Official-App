@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
@@ -60,7 +61,8 @@ import 'package:rewayah_academy/features/tc_observation_ui/entree_observation_pa
 import '../../fixtures/tuteur/faux_observation.dart';
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 import '../../router/support_routeur.dart';
-import '../../support/harnais.dart' show hoteRoutant;
+import '../../support/harnais.dart' show coucheAvisDeTest, hoteRoutant;
+import '../../support/relecture_ratee.dart';
 import 'support_classe.dart';
 
 const String _a1 = eleveA1;
@@ -82,6 +84,7 @@ Future<GoRouter> _monter(
   bool horsLigne = false,
   bool seancesIndisponibles = false,
   Size taille = const Size(390, 844),
+  bool avis = false,
   List<Override> autres = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
@@ -108,6 +111,7 @@ Future<GoRouter> _monter(
             routeur = ref.read(routeurProvider);
             return MaterialApp.router(
               theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              builder: avis ? coucheAvisDeTest : null,
               routerConfig: routeur,
             );
           },
@@ -158,6 +162,26 @@ Finder _rubrique(String libelle) => find.descendant(
 String _lieu(GoRouter routeur) => routeur.state.uri.toString();
 
 void main() {
+  testWidgets('une relecture en panne garde la seance de la classe, un refus '
+      'la remplace', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      depart: Routes.classePour(_classe, eleveId: _a1),
+      avis: true,
+    );
+    final FauxSeancesFamille faux = ProviderScope.containerOf(
+      tester.element(find.byType(ClasseTuteurPage)),
+    ).read(portSeancesFamilleProvider) as FauxSeancesFamille;
+    await panneGardeRefusRemplace(
+      tester,
+      page: find.byType(ClasseTuteurPage),
+      contenu: find.text(LibellesGroupe.dansMinutes(10)),
+      erreur: find.text(t.classe.seance.illisible),
+      casser: (Object? e) => faux.erreurAJeter = e,
+      relire: (ProviderContainer c) => c.invalidate(prochaineSeanceProvider),
+    );
+  });
+
   group('Classe : parcours touches depuis la barre de navigation', () {
     testWidgets('la classe dit l enseignant, la seance et ses rubriques ; '
         'le disque retour ramene a l Accueil', (WidgetTester tester) async {

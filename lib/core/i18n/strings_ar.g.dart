@@ -338,6 +338,8 @@ class _Traductions$reseau$ar extends Traductions$reseau$fr {
 	@override String get horsLigne => 'لا شبكة. ما هو معروض يبقى قابلًا للاطلاع.';
 	@override String get coupe => 'انقطعت الشبكة';
 	@override String get enAttenteEnvoi => 'سيُرسل بمجرد عودة الشبكة';
+	@override String luA({required Object heure}) => 'آخر قراءة عند ⁨${heure}⁩';
+	@override String luAvant({required Object heure}) => 'آخر قراءة قبل ⁨${heure}⁩';
 	@override String get syncImpossible => 'تعذّرت المزامنة';
 }
 

@@ -1,9 +1,11 @@
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/carte_seance.dart';
 import 'package:rewayah_academy/core/enseignant/cta_seance.dart';
@@ -13,6 +15,7 @@ import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
+import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_color_pair.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
@@ -26,8 +29,10 @@ import 'package:rewayah_academy/features/journee/journee_page.dart'
     show maintenantJourneeProvider;
 import 'package:rewayah_academy/features/notifications/halo_salle.dart';
 
+import '../fixtures/tuteur/faux_classes_foyer.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart';
 import '../support/harnais.dart';
+import '../support/relecture_ratee.dart' show refusServeur;
 
 const ProfilEleveFoyer _yasmine = ProfilEleveFoyer(
   eleveId: 'e1',
@@ -224,6 +229,81 @@ void main() {
       final DateTime tot = _debut.subtract(const Duration(minutes: 18));
       expect(c.read(salleOuverteDuFoyerProvider(tot)), isNull);
     });
+
+    for (final String quoi in <String>['seance', 'classe', 'horloge']) {
+      test('$quoi relue : une panne garde « Rejoindre », un refus le '
+          'retire', () async {
+        Object? erreur;
+        Object? siC(String q) => quoi == q ? erreur : null;
+        final SessionClockVM horloge = SessionClockVM.depuisFenetre(
+          fenetre: FenetreSeance(
+            debutUtc: _debut,
+            finPrevueUtc: _debut.add(const Duration(minutes: 45)),
+            fenetreAcces: const Duration(minutes: 20),
+            graceApresFin: const Duration(minutes: 15),
+          ),
+          maintenantServeurUtc: _debut,
+          horlogeUtilisateur: const HorlogeAffichee(
+            fuseauIana: 'UTC',
+            libelleVille: 'UTC',
+            heureLocaleRendue: '18:00',
+            dateLocaleRendue: 'Mercredi 11 novembre',
+          ),
+        );
+        final ProviderContainer c = ProviderContainer(
+          retry: (int _, Object _) => null,
+          overrides: <Override>[
+            prochaineSeanceProvider('e1').overrideWith((Ref _) async {
+              final Object? e = siC('seance');
+              // ignore: only_throw_errors
+              if (e != null) throw e;
+              return quoi == 'seance'
+                  ? seanceFictive(eleveId: 'e1', debutUtc: _debut, statut: null)
+                  : null;
+            }),
+            classeDeLEleveProvider('e1').overrideWith((Ref _) async {
+              final Object? e = siC('classe');
+              // ignore: only_throw_errors
+              if (e != null) throw e;
+              return quoi == 'seance'
+                  ? null
+                  : ClasseFoyer(eleveId: 'e1', classe: classeFictive());
+            }),
+            horlogeClasseVivanteProvider.overrideWith((Ref _, _) {
+              final Object? e = siC('horloge');
+              return e == null
+                  ? Stream<SessionClockVM?>.value(horloge)
+                  : Stream<SessionClockVM?>.error(e);
+            }),
+            accesEleveProvider('e1').overrideWith(
+              (Ref _) => const AsyncData<AccesBeneficiaire?>(null),
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+        final CleSalleEleve cle = (eleveId: 'e1', maintenantServeurUtc: _debut);
+        c.listen(salleDeLEleveProvider(cle), (_, _) {});
+        await pumpEventQueue();
+        expect(c.read(salleDeLEleveProvider(cle)).rejoignable, isTrue);
+        for (final (Object e, bool reste) in <(Object, bool)>[
+          (TimeoutException('reseau'), true),
+          (refusServeur, false),
+        ]) {
+          erreur = e;
+          c.invalidate(switch (quoi) {
+            'seance' => prochaineSeanceProvider('e1'),
+            'classe' => classeDeLEleveProvider('e1'),
+            _ => horlogeClasseVivanteProvider,
+          });
+          await pumpEventQueue();
+          expect(
+            c.read(salleDeLEleveProvider(cle)).rejoignable,
+            reste,
+            reason: '$e',
+          );
+        }
+      });
+    }
 
     // Revue adverse : seance du jour pas encore creee, la Classe ouvre la porte
     // par son horloge des T-20 ; le halo vert ne s'allume qu'a T-5, et jamais

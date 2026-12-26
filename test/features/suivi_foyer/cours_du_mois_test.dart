@@ -1,6 +1,8 @@
 // « Ses cours », un mois a la fois : la page ne s'allonge plus cours apres
 // cours (directeur, 25/12/2026 : « elle ne se finit jamais »).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -31,6 +33,7 @@ import '../../router/support_routeur.dart' show stabiliser;
 import '../../support/annee_de_cours.dart';
 import '../../support/harnais.dart';
 import '../../support/mois_de_cours.dart';
+import '../../support/relecture_ratee.dart' show refusServeur;
 
 const String _eleve = 'essai-eleve-1';
 
@@ -505,6 +508,46 @@ void main() {
       await stabiliser(tester);
       expect(find.text(t.historique.mois.echec), findsNothing);
       expect(find.byKey(CoursDuMois.jourKey), findsOneWidget);
+    });
+
+    testWidgets('relecture en panne : le mois et ses signes restent ; refus : '
+        'ils partent, et Reessayer les rend', (WidgetTester tester) async {
+      final FauxServiceSuivi suivi = await _monter(tester);
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(CoursDuMois)),
+      );
+      Future<void> relireAvec(Object? erreur) async {
+        suivi.erreurAJeter = erreur;
+        conteneur.invalidate(moisDeCoursProvider);
+        await stabiliser(tester);
+      }
+
+      bool signes() => tester
+          .widget<CalendrierMois>(find.byType(CalendrierMois))
+          .marques
+          .isNotEmpty;
+      final Finder cours = coursOuvert('s-0-2026-12-25');
+      final Finder echec = find.text(t.historique.mois.echec);
+
+      expect(cours, findsOneWidget);
+      expect(signes(), isTrue);
+      await relireAvec(TimeoutException('reseau'));
+      expect(cours, findsOneWidget);
+      expect(signes(), isTrue);
+      expect(echec, findsNothing);
+
+      await relireAvec(refusServeur);
+      expect(echec, findsOneWidget);
+      expect(cours, findsNothing);
+      expect(signes(), isFalse);
+      expect(find.byType(LegendeMois), findsNothing);
+
+      suivi.erreurAJeter = null;
+      await tester.tap(find.text(t.commun.etats.actions.reessayer));
+      await stabiliser(tester);
+      expect(cours, findsOneWidget);
+      expect(signes(), isTrue);
+      expect(echec, findsNothing);
     });
 
     testWidgets(

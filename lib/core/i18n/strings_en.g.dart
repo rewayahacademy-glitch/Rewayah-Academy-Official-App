@@ -243,6 +243,8 @@ class _Traductions$reseau$en extends Traductions$reseau$fr {
 	@override String get coupe => 'Network lost';
 	@override String get enAttenteEnvoi => 'Will be sent as soon as the network is back';
 	@override String get retabli => 'Network restored';
+	@override String luA({required Object heure}) => 'Last read at ${heure}';
+	@override String luAvant({required Object heure}) => 'Last read before ${heure}';
 	@override String get syncImpossible => 'Sync not possible';
 }
 

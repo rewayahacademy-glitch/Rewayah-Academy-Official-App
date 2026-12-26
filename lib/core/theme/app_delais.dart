@@ -174,6 +174,10 @@ abstract final class AppDelais {
   /// apres ce delai.
   static const Duration relectureAgeDepot = Duration(minutes: 1);
 
+  /// Au-dela, une page qui ne se relit plus dit l'heure de sa derniere lecture
+  /// (pilote, 25/12/2026).
+  static const Duration lectureAncienne = Duration(minutes: 3);
+
   /// C3 PHOTOS DU CHAT : apres la borne d'une image complete ([depotImageMax]),
   /// sa place dans la file est rendue au plus tard apres ce delai, meme si
   /// l'appel ne finit jamais.
