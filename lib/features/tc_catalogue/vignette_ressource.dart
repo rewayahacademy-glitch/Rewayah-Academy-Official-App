@@ -58,6 +58,7 @@ class VignetteRessource extends StatelessWidget {
               titre: titre,
               couverture: couverture,
               livre: livre,
+              aSonImage: image != null,
             ),
             ?image,
           ],

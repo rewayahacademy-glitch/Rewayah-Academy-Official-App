@@ -323,6 +323,102 @@ void main() {
     },
   );
 
+  testWidgets('un nom de fichier se lit : il passe a la ligne apres ses signes, '
+      'ou s abrege ; jamais minuscule', (WidgetTester tester) async {
+    // Entier, ou abrege.
+    const Map<String, bool> noms = <String, bool>{
+      'Compte_rendu_reunion_parents.pdf': true,
+      'Regles-du-tajwid-resume.v2.pdf': true,
+      'شرح_الدرس_الأول_للأطفال.pdf': true,
+      'Anticonstitutionnellement': true,
+      'IMG_20261224_183045_HDR_version_finale_corrigee_relue_par_la_direction_'
+              'de_l_academie.jpeg':
+          false,
+      'a8f5f167f44f4964e6c998dee827110c5e1f7a90': false,
+      'Leçon 3 a8f5f167f44f4964e6c998dee827110c5e1f7a90': false,
+    };
+    for (final double largeur in _largeurs) {
+      await _monter(tester, <Widget>[
+        for (final String t in noms.keys)
+          CouvertureDocument(
+            key: ValueKey<String>(t),
+            titre: t,
+            type: TypeRessource.pdf,
+          ),
+      ], largeur: largeur);
+      noms.forEach((String nom, bool entier) {
+        final String raison = '$nom, $largeur';
+        final Finder c = find.byKey(ValueKey<String>(nom));
+        final RenderParagraph p = _paragraphe(tester, c);
+        final Rect carte = tester.getRect(c);
+        final Rect mots = p.localToGlobal(Offset.zero) & p.size;
+        expect(
+          mots.left,
+          greaterThanOrEqualTo(carte.left + largeur * 0.15 - 1),
+        );
+        expect(mots.right, lessThanOrEqualTo(carte.right - largeur * 0.15 + 1));
+        expect(mots.height, lessThanOrEqualTo(carte.height * 0.39));
+        expect(
+          p.text.style!.fontSize,
+          greaterThanOrEqualTo(
+            largeur * 0.067 * (nom == 'Anticonstitutionnellement' ? 0.75 : 1) -
+                0.01,
+          ),
+          reason: raison,
+        );
+        // Ce qui se lit, sans les coupures invisibles.
+        final String peint = p.text.toPlainText();
+        final String lu = peint.replaceAll('\u200B', '');
+        expect(lu, entier ? nom : endsWith('…'), reason: raison);
+        if (!entier) {
+          final String debut = lu.substring(0, lu.length - 1);
+          expect(nom, startsWith(debut), reason: raison);
+          expect(debut.length, greaterThan(12), reason: raison);
+        }
+        // Aucune ligne ne coupe un morceau.
+        for (final RegExpMatch m in RegExp('[^ \u200B]+').allMatches(peint)) {
+          final List<double> milieux = <double>[
+            for (final ui.TextBox b in p.getBoxesForSelection(
+              TextSelection(baseOffset: m.start, extentOffset: m.end),
+            ))
+              (b.top + b.bottom) / 2,
+          ];
+          expect(
+            milieux.reduce(math.max) - milieux.reduce(math.min),
+            lessThan(p.text.style!.fontSize! * 0.6),
+            reason: '$raison : « ${m[0]} » est coupe',
+          );
+        }
+      });
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('les retours a la ligne d un titre colle ne comptent pas', (
+    WidgetTester tester,
+  ) async {
+    const List<String> titres = <String>[
+      'Les règles du tajwid pour bien commencer',
+      '\n Les règles\n\ndu\ttajwid\n pour   bien\r\ncommencer \n',
+    ];
+    await _monter(tester, <Widget>[
+      for (final String t in titres)
+        CouvertureDocument(
+          key: ValueKey<String>(t),
+          titre: t,
+          type: TypeRessource.pdf,
+        ),
+    ], largeur: 171);
+    final List<RenderParagraph> p = <RenderParagraph>[
+      for (final String t in titres)
+        _paragraphe(tester, find.byKey(ValueKey<String>(t))),
+    ];
+    expect(p[0].text.toPlainText(), titres[0]);
+    expect(p[1].text.toPlainText(), titres[0]);
+    expect(p[1].text.style!.fontSize, p[0].text.style!.fontSize);
+    expect(p[1].size, p[0].size);
+  });
+
   testWidgets('petite, elle n ecrit rien : la couleur et le signe ; sans titre '
       'non plus', (WidgetTester tester) async {
     await _monter(tester, <Widget>[
@@ -338,6 +434,31 @@ void main() {
     ], largeur: 160);
     expect(find.byType(Icon), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la direction a depose une image : la couleur et le signe '
+      'l attendent, sans cadre a charger ni titre', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, <Widget>[
+      for (final TypeRessource t in _types)
+        CouvertureDocument(titre: 'Lettres', type: t, aSonImage: true),
+    ], largeur: 171);
+    expect(find.byType(ImageDuSite), findsNothing);
+    expect(find.text('Lettres', findRichText: true), findsNothing);
+    for (final TypeRessource t in _types) {
+      final Finder signe = find.byIcon(CouvertureDocument.signeDe(t).repos);
+      expect(
+        tester.getCenter(signe),
+        within(
+          distance: 1,
+          from: tester.getCenter(
+            find.ancestor(of: signe, matching: find.byType(CouvertureDocument)),
+          ),
+        ),
+        reason: t.name,
+      );
+    }
   });
 
   testWidgets('l agrandissement des textes de la personne ne la deborde pas', (

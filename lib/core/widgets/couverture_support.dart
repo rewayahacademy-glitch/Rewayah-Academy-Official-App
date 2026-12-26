@@ -43,6 +43,7 @@ class CouvertureSupport extends StatelessWidget {
     this.mention,
     this.repere,
     this.livre,
+    this.aSonImage = false,
     super.key,
   });
 
@@ -64,6 +65,9 @@ class CouvertureSupport extends StatelessWidget {
   /// couverture ci-dessous des que son image est la. Un support a valider garde
   /// la couverture qui porte sa mention.
   final CouvertureLivre? livre;
+
+  /// Vrai quand une image deposee par la direction arrive par-dessus.
+  final bool aSonImage;
 
   /// Le rapport largeur sur hauteur : celui d'un livre, jamais un carre.
   static const double rapport = 3 / 4;
@@ -95,6 +99,7 @@ class CouvertureSupport extends StatelessWidget {
                       titre: titre,
                       type: couverture.type,
                       livre: mention == null ? livre : null,
+                      aSonImage: aSonImage,
                       repere: repere,
                       mention: mention,
                     ),
