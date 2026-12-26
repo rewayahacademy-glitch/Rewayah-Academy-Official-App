@@ -39,7 +39,7 @@
 }
 /* Un petit téléphone couché : une bulle plus large, donc moins haute ; à côté de la parole, les mots des boutons sans leur dessin */
 @media (max-height:519px) and (max-width:699px) and (min-aspect-ratio:13/10){
-  .cloture{top:47%;left:3%;right:3%}
+  .cloture{top:47%;left:3%;right:3%}.buts{left:-3%;right:-3%;gap:3px 8px}
   .bulle:not(.libre),.consigne{max-width:66%!important}.temps{gap:2px}.un-temps{font-size:13.5px;padding:4px 1px}
   .actions-i{gap:6px}.actions-i .choix{font-size:15px;padding:4px 6px}.actions-i .choix:not(:only-child) .ic{display:none}.quand-i{font-size:14px;line-height:1.22;gap:8px}.quand-i svg{height:46px;max-width:60px}.quand-i:has(.sans-voix-i) svg{display:none}
 }

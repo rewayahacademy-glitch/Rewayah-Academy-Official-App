@@ -13,10 +13,17 @@ import { dessinCorps, enChemin, NomPosition, points, Position, POSITIONS } from 
 export const MOMENTS = ["Debout", "On s'incline", "On se redresse", "On se prosterne", "On s'assoit", "Le salut", "Dans l'ordre"];
 /** La salle : une niche vers la Kaaba, le tapis, le sol. */
 export const decorSalle = (m: Monde) => {
-  const d = m.decor, c = m.ton === "enfant" ? ["#7A48DA", "#6C3DCB", "#C9AEFF", "#8F60EA"] : m.ton === "adolescent" ? ["#25153F", "#1E1034", "#8257D6", "#33205A"] : ["#F1EAFB", "#E4D8F8", "#BA98FB", "#E6DAF8"], a = (x: number, l: number, h: number, k: string) => svg("path", { d: `M${x - l / 2} 862 V ${862 - h + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${x + l / 2} ${862 - h + l / 2} V 862 Z`, fill: k }, d);
-  a(500, 1180, 1000, c[0]); a(-900, 900, 800, c[0]); a(1900, 900, 800, c[0]); a(836, 250, 560, c[1]); a(836, 190, 500, c[3]);
+  const d = m.decor, c = m.ton === "enfant" ? ["#7A48DA", "#6C3DCB", "#C9AEFF", "#8F60EA"] : m.ton === "adolescent" ? ["#25153F", "#1E1034", "#8257D6", "#33205A"] : ["#F1EAFB", "#E4D8F8", "#BA98FB", "#E6DAF8"], a = (x: number, l: number, h: number, k: string, nom = "") => svg("path", { ...(nom ? { class: nom } : {}), d: `M${x - l / 2} 862 V ${862 - h + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${x + l / 2} ${862 - h + l / 2} V 862 Z`, fill: k }, d);
+  a(500, 1180, 1000, c[0]); a(-900, 900, 800, c[0]); a(1900, 900, 800, c[0]); a(836, 250, 560, c[1], "niche"); a(836, 190, 500, c[3], "niche");
   svg("rect", { x: -6000, y: 862, width: 13000, height: 6000, fill: m.theme.sol }, d); const t = svg("g", { class: "tapis" }, d); svg("rect", { x: 330, y: 856, width: 610, height: 15, rx: 7, fill: c[2] }, t); for (let i = 0; i < 6; i++) { svg("path", { d: `M${326 - i * 0.1} ${859 + i * 2} h -14`, stroke: c[2], "stroke-width": 1.6 }, t); svg("path", { d: `M941 ${859 + i * 2} h 14`, stroke: c[2], "stroke-width": 1.6 }, t); }
 };
+
+/**
+ * Le redressement : le dos qui se relève, les mains qui montent (texte relu, 2.3). Ce que font les mains une fois debout, le texte ne le dit pas : aucun
+ * dessin ne l'affirme (relecteur, 26/12/2026).
+ */
+const REDRESSE = ["incline", "mains"] as const, EN_CHEMIN = 0.6;
+const SE_REDRESSE = () => dessinCorps(enChemin([...REDRESSE], EN_CHEMIN)) + '<path d="M812 520 V 300 M756 356 L 812 296 L 868 356" fill="none" stroke="#8652E6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>';
 
 /** Le corps vivant : une suite de positions, et où il en est. */
 export class Fidele {
@@ -30,17 +37,19 @@ export class Fidele {
 
 export class Priere extends Support {
   readonly moments = MOMENTS;
-  readonly buts: But[] = [{ nom: "Les sept appuis", etape: 3 }, { nom: "Guider chaque position", etape: 4 }, { nom: "Une parole à chaque position", etape: 5 }, { nom: "Le bon ordre", etape: 6 }];
-  /** Une parole par position : elles s'apprennent pendant les gestes, et toutes seules (« Les paroles »). */
+  readonly buts: But[] = [{ nom: "Les sept appuis", etape: 3 }, { nom: "Guider chaque position", etape: 4 }, { nom: "Les paroles", etape: 5 }, { nom: "Le bon ordre", etape: 6 }];
+  /** Les paroles de l'unité : elles s'apprennent pendant les gestes, et toutes seules (« Les paroles »). */
   readonly paroles: NomParole[] = ["takbir", "ruku", "leve", "louange", "sujud", "pardon", "salut"]; protected titreParoles = "Les paroles de la prière";
-  protected imageDe(n: NomParole) { const [p, f] = ({ takbir: ["mains", 0], ruku: ["incline", 0], leve: ["poitrine", 0], louange: ["poitrine", 0], sujud: ["prosterne", 0], pardon: ["assis", 0], salut: ["assis", 1] } as Partial<Record<NomParole, [NomPosition, number]>>)[n] ?? ["debout", 0]; return dessinCorps(POSITIONS[p as NomPosition], f as number); }
+  protected imageDe(n: NomParole) { const p = ({ takbir: "mains", ruku: "incline", leve: "leve", sujud: "prosterne", pardon: "assis", salut: "assis" } as Partial<Record<NomParole, NomPosition | "leve">>)[n]; return p && (p === "leve" ? SE_REDRESSE() : dessinCorps(POSITIONS[p], n === "salut" ? 1 : 0)); }
   protected autres() { return [{ t: "Al-Fatiha", sous: "Debout, à chaque unité de prière.", v: "fatiha", f: () => this.fatiha("Les paroles") }]; }
   private F!: Fidele; private presses = 0; private rates = 0; private ordreFaux = 0; protected sobre = true;
   protected aRenforcer() { return [...(this.rates > 2 ? ["les sept appuis"] : []), ...(this.presses > 4 ? ["mener chaque geste jusqu'au bout"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
   protected motDuBut(): [string, number] | null { return this.enfant ? ["pe37", 1] : this.vous ? ["pd17", 2] : ["pa16", 2]; }
-  private depart(i: number): NomPosition { return (["debout", "poitrine", "incline", "poitrine", "prosterne", "assis", "debout"] as const)[Math.max(0, i)]; }
-  protected preparer(i: number) { this.F?.fermer(); this.F = new Fidele(this.monde, [this.depart(i)]); this.F.c.o.pose(0); if (i !== 6 && i >= 0) this.F.c.vers({ o: 1 }); if (i > 0 && i < 6) this.T.mettre("k-seule"); }
-  protected fin() { this.F.va(["assis"]); this.F.c.pose({ k: 0.62, y: 200 }); this.F.c.vers({ o: 1 }); }
+  private depart(i: number): NomPosition { return (["debout", "poitrine", "incline", "accroupi", "prosterne", "assis", "debout"] as const)[Math.max(0, i)]; }
+  /** Le tapis et la niche : à la fin, on lit à leur place, et aucun trait ne passe dans les mots. */
+  private salle(oui: boolean) { this.monde.decor.querySelectorAll<SVGElement>(".tapis,.niche").forEach((x) => { x.style.transition = "opacity .25s"; x.style.opacity = oui ? "" : "0"; }); }
+  protected preparer(i: number) { this.salle(true); this.F?.fermer(); this.F = new Fidele(this.monde, [this.depart(i)]); this.F.c.o.pose(0); if (i !== 6 && i >= 0) this.F.c.vers({ o: 1 }); if (i > 0 && i < 6) this.T.mettre("k-seule"); }
+  protected fin() { this.salle(false); this.F.va(["assis"]); this.F.c.pose({ k: 0.62, y: 200 }); this.F.c.vers({ o: 1 }); }
   protected premiere() { this.preparer(-1); this.F.va(["assis"]); this.F.c.vers({ o: 1 }); }
   arreter() { this.F?.fermer(); super.arreter(); }
   protected async scene(i: number) { return [this.debout, this.incline, this.redresse, this.prosterne, this.assis, this.salut, this.ordre][i].call(this); }
@@ -62,7 +71,7 @@ export class Priere extends Support {
     await this.e.attend(p); this.guide(null); this.consigne(null); suit(); g.remove(); souffle(0.05, 0.5, 400, 700); bruit("pose-3", 0.8); await this.e.pause(0.3);
   }
   /** Les paroles arrivent : la carte prend la place, avec la position dessinée dans un coin ; l'élève la garde aussi longtemps qu'il veut. */
-  private async dire(nom: NomParole, fois?: number) { const image = dessinCorps(this.F.position(), this.F.face.x); this.F.c.vers({ o: 0 }); await this.e.pause(0.14); await this.parole(nom, { fois, image }); this.F.c.vers({ o: 1, k: 1, y: 500 }); await this.e.pause(0.15); }
+  private async dire(nom: NomParole, fois?: number, image: string | undefined = dessinCorps(this.F.position(), this.F.face.x)) { this.F.c.vers({ o: 0 }); await this.e.pause(0.14); await this.parole(nom, { fois, ...(image ? { image } : {}) }); this.F.c.vers({ o: 1, k: 1, y: 500 }); await this.e.pause(0.15); }
 
   // ═════════ 0. Debout ═════════
   private async debout() {
@@ -80,11 +89,15 @@ export class Priere extends Support {
   private async incline() { this.lance("pe10", "pa04", "pd04"); await this.mener(["poitrine", "mains", "incline"], "tete", { tu: "Glisse, et incline-le jusqu'au bout.", vous: "Glissez, et inclinez-le jusqu'au bout.", trop: () => void this.reagit("pe12", "pa16", "pd17", this.enfant ? {} : { seg: this.vous ? 1 : 0 }) }); this.monde.rond(points(this.F.position(1)).epaule, this.monde.theme.accent, 60, 200); this.lance("pe11", null, null); await this.dire("ruku"); }
 
   // ═════════ 2. Le redressement ═════════
-  private async redresse() { this.lance("pe13", "pa05", "pd05"); await this.mener(["incline", "mains", "poitrine"], "tete", { tu: "Relève-le jusqu'en haut.", vous: "Relevez-le jusqu'en haut.", trop: () => void this.reagit("pe15", "pa16", "pd17", this.enfant ? {} : { seg: 3 }) }); await this.dire("leve"); this.lance("pe14", null, null); await this.dire("louange"); }
+  private async redresse() {
+    this.lance("pe13", "pa05", "pd05"); await this.mener([...REDRESSE], "tete", { tu: "Relève-le jusqu'en haut.", vous: "Relevez-le jusqu'en haut.", trop: () => void this.reagit("pe15", "pa16", "pd17", this.enfant ? {} : { seg: 3 }) }); await this.dire("leve");
+    // Une fois debout : la parole seule. À la fin, ce qu'il vient de faire.
+    this.F.va([...REDRESSE], EN_CHEMIN); this.lance("pe14", null, null); await this.dire("louange", undefined, "");
+  }
 
   // ═════════ 3. La prosternation : sept appuis ═════════
   private async prosterne() {
-    const m = this.monde, F = this.F; this.lance("pe20", "pa06", "pd06"); await this.mener(["poitrine", "accroupi", "genoux", "prosterne"], "tete", { tu: "Accompagne-le jusqu'au sol.", vous: "Accompagnez-le jusqu'au sol.", trop: () => void this.reagit("pe37", "pa16", "pd17", { seg: this.enfant ? 2 : 3 }) });
+    const m = this.monde, F = this.F; this.lance("pe20", "pa06", "pd06"); await this.mener(["accroupi", "genoux", "prosterne"], "tete", { tu: "Accompagne-le jusqu'au sol.", vous: "Accompagnez-le jusqu'au sol.", trop: () => void this.reagit("pe37", "pa16", "pd17", { seg: this.enfant ? 2 : 3 }) });
     // Le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds.
     const Z = [{ x: 846, y: 836, r: 74, n: 1, t: "le front, avec le nez" }, { x: 742, y: 850, r: 56, n: 2, t: "les deux mains" }, { x: 590, y: 834, r: 64, n: 2, t: "les deux genoux" }, { x: 446, y: 846, r: 60, n: 2, t: "le bout des deux pieds" }], g = svg("g", {}, m.devant), pastilles = Array.from({ length: 7 }, (_, i) => svg("circle", { cx: 800 - i * 100, cy: 210, r: 30, fill: "none", stroke: m.theme.accent, "stroke-width": 8, class: "perle" }, g)); this.e.apres(() => g.remove()); const nom = el("p", "but-dit appui", ""); this.mains.append(nom); this.e.apres(() => nom.remove());
     this.consigne("Trouve les sept appuis : touche-les.", "Touchez les sept appuis."); this.guide(() => { const z = Z.find((q) => !(q as { f?: boolean }).f); return z ? ["toucher", [z]] : null; }, 4); let n = 0, k = 0;
@@ -110,11 +123,25 @@ export class Priere extends Support {
   }
 
   // ═════════ 6. Dans l'ordre ═════════
+  /**
+   * L'ordre du texte relu, sans rien sauter (relecteur, 26/12/2026) : le redressement est entre l'inclinaison et la prosternation (2.3), l'assise entre les
+   * deux prosternations (2.5) ; puis, après le tachahhoud, le salut (2.8).
+   */
   private async ordre() {
-    const m = this.monde, L: { p: NomPosition; f: number; n: string }[] = [{ p: "mains", f: 0, n: "Debout" }, { p: "incline", f: 0, n: "On s'incline" }, { p: "prosterne", f: 0, n: "On se prosterne" }, { p: "assis", f: 0, n: "On s'assoit" }, { p: "assis", f: 1, n: "Le salut" }], melange = [2, 4, 0, 3, 1], X = [770, 500, 230, 640, 360];
-    this.sobre = false; this.lance("pe34", "pa13", "pd14"); this.consigne("Touche les positions dans l'ordre.", "Touchez les positions dans l'ordre."); const cartes = melange.map((g, j) => { const c = new Corps(m, `<path d="${arche(250, 300)}" fill="${m.theme.carte}" ${this.vous ? `stroke="${m.theme.filet}" stroke-width="5"` : ""}/><g transform="translate(-118 -92) scale(.236)">${dessinCorps(POSITIONS[L[g].p], L[g].f)}</g>`, { x: X[j], y: 1200, k: 0.8 }); setTimeout(() => c.vers({ y: j < 3 ? 470 : 800, k: 1 }), j * 70); return { c, g }; });
-    const places = L.map((_, j) => new Corps(m, `<path d="${arche(130, 160)}" fill="${m.theme.filet}"/><text class="latin" text-anchor="middle" y="28" font-size="68" fill="${m.theme.encre}" opacity=".6">${j + 1}</text>`, { x: 860 - j * 180, y: -140 })); places.forEach((p, j) => setTimeout(() => p.vers({ y: 150 }), j * 50)); let n = 0, faux = 0; this.guide(() => ["toucher", [cartes.find((x) => x.g === n)!.c.p]], 7);
-    await this.e.attend(new Promise<void>((ok) => { const lache = m.prise(this.e, { bas: (q) => { const x = cartes.find((k) => k.g >= n && Math.abs(q.x - k.c.p.x) < 131 && Math.abs(q.y - k.c.p.y) < 156); if (!x) return; bruit("appui-1"); if (x.g !== n) { faux++; this.ordreFaux++; x.c.refuse(); this.reagit(faux % 2 ? "pe35" : "pe36", "pa14", "pd15"); if (faux > 1) cartes.find((k) => k.g === n)?.c.bondit(1); return true; } const p = places[n]; x.c.vers({ x: p.x.c, y: p.y.c, k: 0.5 }, 15, 0.75); m.corps.appendChild(x.c.g); bruit("pose-1", 1.2); m.eclat({ x: p.x.c, y: 110 }, 5, undefined, 0.6); n++; if (n >= 5) { lache(); ok(); } return true; } }); }));
+    const m = this.monde, D = (p: NomPosition, f = 0) => dessinCorps(POSITIONS[p], f), L = [{ d: D("mains"), n: "Debout" }, { d: D("incline"), n: "On s'incline" }, { d: SE_REDRESSE(), n: "On se redresse" }, { d: D("prosterne"), n: "On se prosterne" }, { d: D("assis"), n: "On s'assoit" }, { d: D("prosterne"), n: "On se prosterne encore" }, { d: D("assis", 1), n: "Le salut" }];
+    const melange = [3, 6, 1, 4, 0, 5, 2], X = [875, 625, 375, 125, 750, 500, 250], N = L.length; this.sobre = false; this.lance("pe34", "pa13", "pd14"); this.consigne("Touche les gestes dans l'ordre.", "Touchez les gestes dans l'ordre.");
+    const cartes = melange.map((g, j) => { const c = new Corps(m, `<path d="${arche(222, 264)}" fill="${m.theme.carte}" ${this.vous ? `stroke="${m.theme.filet}" stroke-width="5"` : ""}/><g class="geste">${L[g].d}</g>`, { x: X[j], y: 1200, k: 0.8 }); /* le dessin remplit la carte, posé sur son bord */ const q = c.g.querySelector<SVGGElement>(".geste")!, b = q.getBBox(), k = Math.min(196 / b.width, 206 / b.height); q.setAttribute("transform", `translate(${(-(b.x + b.width / 2) * k).toFixed(1)} ${(122 - (b.y + b.height) * k).toFixed(1)}) scale(${k.toFixed(3)})`); setTimeout(() => c.vers({ y: j < 4 ? 452 : 734, k: 1 }), j * 70); return { c, g, mise: false }; });
+    const places = L.map((_, j) => new Corps(m, `<path d="${arche(118, 146)}" fill="${m.theme.filet}"/><text class="latin" text-anchor="middle" y="26" font-size="62" fill="${m.theme.encre}" opacity=".6">${j + 1}</text>`, { x: 914 - j * 138, y: -140 })); places.forEach((p, j) => setTimeout(() => p.vers({ y: 168 }), j * 50));
+    let n = 0, faux = 0; const la = () => cartes.find((k) => !k.mise && k.g === n)!; this.guide(() => ["toucher", [la().c.p]], 7);
+    await this.e.attend(new Promise<void>((ok) => {
+      const lache = m.prise(this.e, { bas: (q) => {
+        const x = cartes.find((k) => !k.mise && Math.abs(q.x - k.c.p.x) < 117 && Math.abs(q.y - k.c.p.y) < 138); if (!x) return; bruit("appui-1");
+        // Les deux prosternations se ressemblent : l'une vaut l'autre.
+        if (x.g !== n && L[x.g].d === L[n].d) { la().g = x.g; x.g = n; }
+        if (x.g !== n) { faux++; this.ordreFaux++; x.c.refuse(); this.reagit(faux % 2 ? "pe35" : "pe36", "pa14", "pd15"); if (faux > 1) la().c.bondit(1); return true; }
+        const p = places[n]; x.mise = true; x.c.vers({ x: p.x.c, y: p.y.c, k: 0.52 }, 15, 0.75); m.corps.appendChild(x.c.g); bruit("pose-1", 1.2); m.eclat({ x: p.x.c, y: 130 }, 5, undefined, 0.6); const dit = L[n++].n; this.consigne(n === N ? null : n === N - 1 ? `${dit}. Et à la fin, après le tachahhoud\u00a0?` : `${dit}. Et\u00a0après\u00a0?`); if (n === N) { lache(); ok(); } return true;
+      } });
+    }));
     this.guide(null); this.consigne(null); await this.e.pause(0.4); cartes.forEach((k) => k.c.vers({ o: 0 })); places.forEach((p) => p.vers({ o: 0 })); await this.e.pause(0.2); await this.but(3, this.ordreFaux < 4); await this.dit("pe38", "pa15", "pd16"); await this.dit("pe39", null, null);
   }
 }
