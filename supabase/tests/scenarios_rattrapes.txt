@@ -285,3 +285,5 @@ scenarios_reprendre.sql
 scenarios_cahier_par_eleve.sql
 # La visite d'un parent (25/12, #1173) : son budget, et une visite ouverte pour avoir un jeton.
 scenarios_visite_parent_jeton.sql
+# Le nom de l'enseignant (25/12) : la famille lit le prénom et l'initiale, la direction le nom entier.
+scenarios_nom_enseignant_lecteur.sql

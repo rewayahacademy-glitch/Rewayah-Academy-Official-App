@@ -57,6 +57,11 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   `captures/E2E/SALLE-TABLEAU-DEBOUT/`). **Reste** : un essai sur un vrai téléphone.
 - **GRANDS TÉLÉPHONES COUCHÉS** (`claude/grands-telephones-couches`, jamais poussée) : ABANDONNÉ (pilote, 25/12/2026),
   remplacé par le tableau sur téléphone couché, qui montre plus d'élèves.
+- **LA FAMILLE LIT L'ENSEIGNANT PAR SON PRÉNOM ET SON INITIALE** (pilote, 25/12/2026 ; règle du 18/12,
+  `H21-FICHE-ENSEIGNANT.md`) : À LIVRER, branche `claude/nom-enseignant-initiale`, **deux migrations** :
+  `20261226399600_nom_enseignant_initiale.sql` (suivi des demandes) et `20261226399700_nom_enseignant_messages.sql` (messages
+  et annonces de classe). La famille, l'élève et le candidat ne reçoivent plus le nom entier ; la direction et les
+  enseignants le gardent.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
