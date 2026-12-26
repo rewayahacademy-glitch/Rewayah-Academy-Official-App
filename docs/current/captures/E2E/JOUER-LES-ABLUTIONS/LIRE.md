@@ -16,8 +16,9 @@ Rien d'autre ne change de place. En séance, rien ne change.
 | Image | Ce qu'elle montre |
 | :-- | :-- |
 | `01-telephone.png` | Le livre, à « Les bras » ; la leçon, qui s'ouvre aux bras ; le geste ; le retour, à la même page |
-| `02-la-lecon-entiere.png` | La leçon d'un enfant, du début à la fin : l'intention, « Bismillâh », les mains, l'eau qu'on ne gaspille pas, la bouche, le visage, les bras, la tête, les pieds, l'attestation, l'ordre, la fin |
+| `02-la-lecon-entiere.png` | La leçon d'un enfant, du début à la fin : l'intention, « Bismillâh », les mains, le robinet qu'on ferme un peu, la bouche, le visage, les bras, la tête, les pieds, l'attestation, l'ordre, la fin |
 | `03-les-paroles.png` | « Les paroles », sans les gestes : la liste, écouter, répéter, réciter de mémoire. « Lâ ilâha illa-llâh » ne se coupe jamais au bout d'une ligne |
 | `04-petits-ecrans-attente.png` | Le plus petit téléphone (320 points de large), un téléphone couché, et une page lente : l'attente a son retour |
 | `05-tablette-ordinateur-nuit.png` | L'enseignant sur une tablette, l'élève sur un ordinateur, le parent la nuit |
 | `06-adolescents-adultes.png` | Les couleurs et le scénario des 14 à 17 ans, puis des adultes |
+| `07-l-ecran-de-fin.png` | La fin de la leçon, sur le plus petit téléphone, sur un téléphone avec la barre du navigateur, et couché : les boutons ne couvrent plus ce qu'on lit (corrigé le 26/12) |
