@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_delais.dart';
+import 'passage_cahier.dart';
 import 'port_point_seance.dart';
 
 /// Le point de fin de seance servi par Supabase.
@@ -18,15 +19,20 @@ class PointSeanceSupabase implements PortPointSeance {
 
   @override
   Future<PointSeance?> lire(String seanceId) async {
+    Future<Object?> lecture(String fonction) => _client
+        .rpc<Object?>(
+          fonction,
+          params: <String, Object?>{'p_session_id': seanceId},
+        )
+        .timeout(AppDelais.envoiMax);
     try {
-      return PointSeance.depuisLecture(
-        await _client
-            .rpc<Object?>(
-              'point_seance_lire',
-              params: <String, Object?>{'p_session_id': seanceId},
-            )
-            .timeout(AppDelais.envoiMax),
-      );
+      try {
+        return PointSeance.depuisLecture(await lecture('cahier_lire'));
+      } on PostgrestException catch (e) {
+        // Le serveur n'a pas encore les passages : le point seul se lit.
+        if (e.code != 'PGRST202' && e.code != '42883') rethrow;
+        return PointSeance.depuisLecture(await lecture('point_seance_lire'));
+      }
     } on PostgrestException catch (e) {
       if (!passager(e.code)) rethrow;
       throw const EchecPointSeance(RefusPoint.reseau);
@@ -44,6 +50,10 @@ class PointSeanceSupabase implements PortPointSeance {
     int? pageArret,
     String? envoiId,
     bool correction = false,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
   }) async {
     final Map<String, Object?> point = <String, Object?>{
       'p_session_id': seanceId,
@@ -63,6 +73,8 @@ class PointSeanceSupabase implements PortPointSeance {
               ...point,
               'p_envoi': envoiId,
               'p_correction': correction,
+              'p_passages': passagesEnJson(passages),
+              'p_remarques': remarquesEnJson(remarques),
             },
           ),
         );

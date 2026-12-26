@@ -605,14 +605,14 @@ export const TEXTES: Record<string, Ligne> = {
   },
   cahier_en_retard: {
     fr: (p) => estStaff(p)
-      ? 'Un cahier de séance est en retard : consultez-le dans l\'application.'
-      : 'Le cahier d\'une séance attend d\'être rempli : complétez-le dans l\'application.',
+      ? 'Un point de fin de séance est en retard : consultez-le dans l\'application.'
+      : 'Le point de fin d\'une séance attend d\'être écrit : ouvrez-le dans l\'application.',
     ar: (p) => estStaff(p)
-      ? 'دفتر حصة متأخر: اطّلعوا عليه في التطبيق.'
-      : 'دفتر إحدى الحصص لم يُملأ بعد: أكملوه في التطبيق.',
+      ? 'ملخّص إحدى الحصص متأخر: اطّلعوا عليه في التطبيق.'
+      : 'ملخّص إحدى حصصكم لم يُكتب بعد: افتحوه في التطبيق.',
     en: (p) => estStaff(p)
-      ? 'A session notebook is late: see it in the app.'
-      : 'The notebook of a session is waiting to be filled in: complete it in the app.',
+      ? 'An end-of-session check is late: see it in the app.'
+      : 'The check for one of your sessions is waiting to be written: open it in the app.',
   },
 
   // PUSH-TEXTES (07/11/2026) : le recrutement. Les mots viennent des

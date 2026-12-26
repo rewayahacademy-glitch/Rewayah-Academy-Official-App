@@ -47,6 +47,32 @@ void main() {
     );
   });
 
+  test('la fin d une seance dit la lecon prete, ou a rattraper ; sans eleve '
+      'present, aucun point demande', () {
+    final Map<String, String> phrases = <String, String>{
+      'prete': t.notifications.evenements.seanceTermineeLecon,
+      'a_rattraper': t.notifications.evenements.seanceTermineeRattraper,
+    };
+    for (final MapEntry<String, String> e in phrases.entries) {
+      expect(
+        _titre('seance_terminee', <String, dynamic>{
+          'portee': 'foyer',
+          'lecon': e.key,
+        }),
+        contains(e.value),
+      );
+    }
+    expect(
+      _titre('seance_terminee', <String, dynamic>{
+        'portee': 'classe',
+        'presents': 1,
+        'inscrits': 3,
+        'sans_point': true,
+      }),
+      isNot(contains(t.notifications.evenements.seanceTermineeCahierAttend)),
+    );
+  });
+
   test('une fermeture dit ses dates et la premiere seance', () {
     final String titre = _titre('fermeture_annoncee', <String, dynamic>{
       'du': '2026-12-28',

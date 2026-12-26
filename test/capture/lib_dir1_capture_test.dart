@@ -254,7 +254,7 @@ void main() {
         );
         await stabiliser(tester);
         expect(
-          find.text('Tous vos cahiers de transmission sont terminés.'),
+          find.text('Tous vos points de fin de séance sont envoyés.'),
           findsOneWidget,
         );
         _sansCoupure(tester, find.byKey(cadreCapture));

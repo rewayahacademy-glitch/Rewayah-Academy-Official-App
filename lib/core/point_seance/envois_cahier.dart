@@ -24,6 +24,7 @@ import '../theme/app_delais.dart';
 import 'brouillon_point.dart';
 import 'coffre_cahiers.dart';
 import 'lectures_cahier.dart';
+import 'passage_cahier.dart';
 import 'port_point_seance.dart';
 
 /// Un cahier confirme, garde jusqu'a ce que le serveur l'ait recu.
@@ -39,7 +40,19 @@ class EnvoiCahier {
     this.note,
     this.page,
     this.avant = const <String>[],
+    this.passages = const <String, List<PassageCahier>>{},
+    this.remarques = const <String, Set<RemarquePoint>>{},
+    this.ajoutes = const <String>{},
   });
+
+  /// Les passages, par eleve.
+  final Map<String, List<PassageCahier>> passages;
+
+  /// Ce qui est a renforcer, par eleve.
+  final Map<String, Set<RemarquePoint>> remarques;
+
+  /// Les presents en partie dont la carte est dans l'envoi.
+  final Set<String> ajoutes;
 
   /// Tire une fois, a la confirmation ; le meme a chaque essai.
   final String id;
@@ -91,6 +104,12 @@ class EnvoiCahier {
       },
       note: json['note'] as String?,
       page: (json['page'] as num?)?.toInt(),
+      passages: passagesParEleve(json['passages']),
+      remarques: remarquesParEleve(json['remarques']),
+      ajoutes: <String>{
+        if (json['ajoutes'] case final List<Object?> noms)
+          for (final Object? n in noms) '$n',
+      },
     );
   }
 
@@ -106,6 +125,9 @@ class EnvoiCahier {
     },
     'note': ?note,
     'page': ?page,
+    'passages': passagesEnJson(passages),
+    'remarques': remarquesEnJson(remarques),
+    'ajoutes': <String>[...ajoutes],
   };
 
   /// Ce que l'enseignant retrouve en rouvrant la page avant le depart.
@@ -113,7 +135,10 @@ class EnvoiCahier {
     correction: correction,
     reponses: reponses,
     note: note ?? '',
-    page: page == null ? '' : '$page',
+    passages: passages,
+    remarques: remarques,
+    ajoutes: ajoutes,
+    confirmes: <String>{...reponses.keys},
   );
 }
 
@@ -221,20 +246,19 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
     required bool correction,
     String? note,
     int? page,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
+    Set<String> ajoutes = const <String>{},
   }) async {
     final RayonGarde? rayon = _rayon;
     await pret;
     // Lu avant l'attente : un essai en vol qui arrive quitte la file.
     final EnvoiCahier? avant = state[seanceId];
-    SortEnvoi? sortAvant;
-    try {
-      sortAvant = await _enCours[seanceId];
-    } on EchecPointSeance {
-      // Il a dit son refus a qui l'attendait.
-    }
-    if (!_encore(rayon)) throw const EchecPointSeance(RefusPoint.reseau);
     // Celui d'avant est arrive pendant l'attente : celui-ci le corrige.
-    final bool arrive = sortAvant is EnvoiRecu;
+    final bool arrive = await _enVolArrive(seanceId);
+    if (!_encore(rayon)) throw const EchecPointSeance(RefusPoint.reseau);
     final EnvoiCahier envoi = EnvoiCahier(
       id: const Uuid().v4(),
       seanceId: seanceId,
@@ -243,6 +267,9 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       le: DateTime.now(),
       note: note,
       page: page,
+      passages: passages,
+      remarques: remarques,
+      ajoutes: ajoutes,
       avant: <String>[
         if (avant != null && !arrive) ...<String>[...avant.avant, avant.id],
       ],
@@ -266,6 +293,32 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       );
     }
     return sort;
+  }
+
+  /// Attend l'essai en vol de [seanceId] ; vrai si le serveur l'a recu.
+  Future<bool> _enVolArrive(String seanceId) async {
+    try {
+      return await _enCours[seanceId] is EnvoiRecu;
+    } on EchecPointSeance {
+      // Il a dit son refus a qui l'attendait.
+      return false;
+    }
+  }
+
+  /// Envoie [envoi] ; un envoi qu'il remplace est deja arrive : il le corrige.
+  Future<PointSeance?> _remettre(
+    EnvoiCahier envoi,
+    Future<PointSeance?> Function(String id, {required bool correction}) essai,
+  ) async {
+    try {
+      return await essai(envoi.id, correction: envoi.correction);
+    } on EchecPointSeance catch (e) {
+      if (e.refus != RefusPoint.dejaEnvoye ||
+          !await _unDAvantEstArrive(envoi, essai)) {
+        rethrow;
+      }
+      return await essai(envoi.id, correction: true);
+    }
   }
 
   Future<SortEnvoi> _essayer(EnvoiCahier envoi, {bool seul = false}) {
@@ -297,21 +350,14 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
             pageArret: envoi.page,
             envoiId: id,
             correction: correction,
+            passages: envoi.passages,
+            remarques: envoi.remarques,
           )
           .timeout(AppDelais.envoiMax);
     }
 
     try {
-      PointSeance? recu;
-      try {
-        recu = await essai(envoi.id, correction: envoi.correction);
-      } on EchecPointSeance catch (e) {
-        if (e.refus != RefusPoint.dejaEnvoye ||
-            !await _unDAvantEstArrive(envoi, essai)) {
-          rethrow;
-        }
-        recu = await essai(envoi.id, correction: true);
-      }
+      final PointSeance? recu = await _remettre(envoi, essai);
       if (!_encore(rayon)) {
         // Recu pour la personne d'avant : seul son rayon l'oublie.
         _effacer(rayon, envoi);
@@ -331,14 +377,17 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       if (!_encore(rayon)) return const EnvoiGarde();
       bool rendu = true;
       // Refuse : les gestes reviennent a la personne avant que l'envoi
-      // s'efface. Ce qu'elle a repris depuis l'emporte.
+      // s'efface. Ce qu'elle a repris depuis l'emporte. Quand le serveur a deja
+      // un point, ou n'en prend plus, ils attendent de cote.
       final BrouillonsPoint brouillons = ref.read(
         brouillonsPointProvider.notifier,
       );
-      if (e.refus == RefusPoint.dejaEnvoye) {
-        rendu = await brouillons.proposerEnCorrection(
+      if (e.refus == RefusPoint.dejaEnvoye ||
+          e.refus == RefusPoint.delaiDepasse) {
+        rendu = await brouillons.mettreDeCote(
           envoi.seanceId,
           envoi.versBrouillon(),
+          correction: envoi.correction || e.refus == RefusPoint.dejaEnvoye,
         );
       } else if (seul) {
         rendu = await brouillons.garder(

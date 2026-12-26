@@ -114,9 +114,12 @@ class PanneauEnseignantSalle extends ConsumerWidget {
   }
 }
 
-/// Le choix d'un endroit du Coran dans la salle (sourate, verset), ou `null` si
-/// rien n'est choisi : la meme feuille « Aller a » que le lecteur (sourates,
-/// juz, signets, recherche), ouverte sur la sourate de [pageEnCours].
+/// Le choix d'un endroit du Coran (sourate, verset), ou `null` si rien n'est
+/// choisi : la meme feuille « Aller a » que le lecteur (sourates, juz, signets,
+/// recherche), ouverte sur la sourate de [pageEnCours].
+///
+/// Dans la salle, il se presente ; sous un autre [titre] (le cahier de fin de
+/// seance), il se choisit seulement.
 ///
 /// Elle rend une reference, pas une page : c'est le presentateur qui situe
 /// « 2:1 » dans le mushaf. Une page ou un juz choisi rend le premier verset de
@@ -124,6 +127,7 @@ class PanneauEnseignantSalle extends ConsumerWidget {
 Future<({int sourate, int verset})?> choisirVersetCoran(
   BuildContext context, {
   int? pageEnCours,
+  String? titre,
 }) async {
   final ProviderContainer lecteurs = ProviderScope.containerOf(
     context,
@@ -133,12 +137,15 @@ Future<({int sourate, int verset})?> choisirVersetCoran(
   int? page;
   await FeuilleNavigationCoran.ouvrir(
     context,
-    titre: t.enseignant.salle.bibliotheque,
+    titre: titre ?? t.enseignant.salle.bibliotheque,
     pageEnCours: pageEnCours,
     souratesIndisponibles: t.enseignant.salle.souratesIndisponiblesDetail,
     // Le libelle parle dit l'ACTE : ici, presenter le debut de cette sourate.
-    libelleSourate: (Sourate sourate) =>
-        t.enseignant.salle.presenterSourate(deSourate: deDevant(sourate.nom)),
+    libelleSourate: titre != null
+        ? null
+        : (Sourate sourate) => t.enseignant.salle.presenterSourate(
+            deSourate: deDevant(sourate.nom),
+          ),
     onVerset: (int s, int v, int _) => verset = (sourate: s, verset: v),
     onAller: (int p) => page = p,
   );

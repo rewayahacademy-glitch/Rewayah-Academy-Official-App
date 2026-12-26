@@ -575,7 +575,7 @@
       "reduireSemantique": "Minimize the room: the session continues and you still hear the class",
       "question": "Leave the session?",
       "conduiteReduire": "If you leave, your students stay in the room without you. Minimize the room instead: the class can still hear you, and you come back with one tap on \"Return to the room\".",
-      "conduite": "If you leave, your students stay in the room without you. You will then move on to the handover notebook.",
+      "conduite": "If you leave, your students stay in the room without you. You will then move on to the end-of-session check.",
       "eleveReduire": "You are leaving the call. You can come back as long as the session is open. To hear the class on another screen, minimize the room instead."
     },
     "retourner": "Return to the room",
@@ -872,8 +872,8 @@
       "quitterQuestion": "Leave the session?",
       "quitterConsequence": "You can come back if the session is still open.",
       "illustration": "Document illustration",
-      "quitterCahierConsequence": "You will then move on to the handover notebook.",
-      "quitterCahier": "Leave and open the handover notebook",
+      "quitterCahierConsequence": "You will then move on to the end-of-session check.",
+      "quitterCahier": "Leave and write the end-of-session check",
       "rester": "Stay",
       "supports": "Library",
       "reseau": "Network",
@@ -1219,7 +1219,7 @@
     "ouverteAilleurs": "This account is already in the room on another device",
     "ouverteAilleursDetail": "Leave the room on the other device, or tap \"Try again\" to join it here: the other device will leave the room.",
     "apresFin": {
-      "titreEnseignant": "The handover notebook is waiting for you",
+      "titreEnseignant": "The end-of-session check is waiting for you",
       "detailEnseignant": "It is ready with the session's information.",
       "titreEleve": "You can leave the room",
       "titreEleveTutoie": "You can leave the room",
@@ -10498,7 +10498,7 @@
     "aucunCours": "No class today",
     "aucunCoursDetail": "Your next class will appear here.",
     "aucunCreneau": "No slot available for now",
-    "aucunRapport": "No handover notebook yet",
+    "aucunRapport": "No end-of-session check yet",
     "aucunAppareil": "No paired device"
   },
   "pin": {
@@ -11049,8 +11049,8 @@
         "echec": "Signing out did not complete. Try again in a moment.",
         "rapportsQuestion": "Sign out anyway?",
         "rapportsConsequence(param=n)": {
-          "one": "{n} end-of-session check or notebook is not sent. Signing out will lose it.",
-          "other": "{n} end-of-session checks or notebooks are not sent. Signing out will lose them."
+          "one": "{n} end-of-session check is not sent. Signing out will lose it.",
+          "other": "{n} end-of-session checks are not sent. Signing out will lose them."
         },
         "rapportsConfirmer": "Sign out anyway",
         "rapportsAnnuler": "Cancel"
@@ -11496,6 +11496,8 @@
       "seanceTerminee": "A session has ended.",
       "seanceTermineeDe": "The session {deClasse} on {quand} has ended.",
       "seanceTermineeTravail": "Work to prepare: {travail}",
+      "seanceTermineeLecon": "The lesson is ready: open it before the next class.",
+      "seanceTermineeRattraper": "The lesson to catch up on is ready: open it before the next class.",
       "seanceTermineeAucunTravail": "No work to prepare.",
       "seanceTermineePresents(plural, param=n)": {
         "one": "{n} student present out of {total}.",
@@ -12049,8 +12051,8 @@
         }
       },
       "remplacement": "Replacement",
-      "rappelCahier": "A handover notebook remains to be approved",
-      "cahierAValider": "Handover notebook to approve",
+      "rappelCahier": "An end-of-session check is still to be written",
+      "cahierAValider": "End-of-session check to write",
       "titreClasse": "Class {nom}",
       "publicEnfants": "Children",
       "publicAdultes": "Adults",
@@ -12095,7 +12097,7 @@
       "aFinirAvantDate": "{mois} {numero}, {annee}, for {prevue} planned weeks",
       "aFinirEnSemaines": "In {limite} weeks at most from the start of the stage",
       "renforcerNotees": "Noted on {mois} {numero}, {annee}",
-      "renforcerAucun": "Nothing noted to reinforce in this class's handover notebooks",
+      "renforcerAucun": "Nothing noted to reinforce in this class's end-of-session checks",
       "renforcerIllisible": "The points to reinforce could not be loaded. Try again.",
       "etapeNonPubliee": "No stage published yet for this student",
       "etapeAttenteEntretien": "Waiting for the reading interview with the management"
@@ -12237,8 +12239,8 @@
       "maJournee": "My day",
       "aTerminer": "To finish",
       "aTerminerVide": "All your end-of-session checks are done.",
-      "aTerminerAide": "The handover notebook helps your students and lets you adjust the next class.",
-      "rappelCahier": "Handover notebooks are waiting to be finished",
+      "aTerminerAide": "The end-of-session check helps your students and lets you adjust the next class.",
+      "rappelCahier": "End-of-session checks are waiting to be written",
       "cahierLigne": "Handover notebook {classe}",
       "cahierDetail": "Session on {jour}, {mois} {numero} at {heure}",
       "alertesUtiles": "Useful alerts",
@@ -12298,8 +12300,8 @@
         "pasCetteFois": "Not this time"
       },
       "cahiersEnvoyes(param=n)": {
-        "one": "{n} handover notebook sent",
-        "other": "{n} handover notebooks sent"
+        "one": "{n} end-of-session check sent",
+        "other": "{n} end-of-session checks sent"
       },
       "sesEleves": {
         "absent": "Missed the last session",
@@ -12567,7 +12569,7 @@
       "personnel": "My settings",
       "deconnexionQuestion": "Sign out of this device?",
       "deconnexionConfirmer": "Sign me out now",
-      "deconnexionConsequence": "Your day, your slots and your handover notebooks stay saved. You will need a new sign-in link to come back.",
+      "deconnexionConsequence": "Your day, your slots and your end-of-session checks stay saved. You will need a new sign-in link to come back.",
       "erreur": "Your profile could not be loaded. Try again in a moment.",
       "vide": "No teacher profile",
       "videDetail": "This account has no teacher profile. Only the academy can create one.",
@@ -12701,7 +12703,7 @@
       "revue": "Open the class review",
       "elevesTitre": "Students",
       "preparationTitre": "To prepare",
-      "cahierTitre": "Last handover notebook",
+      "cahierTitre": "Last end-of-session check",
       "cahierEnvoye": "Sent",
       "cahierAttendu": "To complete",
       "supportPrevu": "Planned material",
@@ -12768,7 +12770,7 @@
       "totalDetail": "What your sessions earn, excluding other income.",
       "aRecevoir": "To receive this month",
       "aRecevoirDetail": "Paid sessions, excluding those on hold and other income.",
-      "attenteCahierTotal": "Waiting for the handover notebook: {montant}. Fill in the week's handover notebook to release it.",
+      "attenteCahierTotal": "Waiting for the end-of-session check: {montant}. Write the week's end-of-session check to release it.",
       "heuresAssurees": "Hours taught",
       "heuresAssureesDetail": "The month's sessions that earned, at their retained length.",
       "classesActives": "Classes",
@@ -12832,8 +12834,8 @@
       "partielle": "4. A partial attendance counts",
       "partielleDetail": "A student present for part of the session is paid as a present student.",
       "montantSeance": "Session total",
-      "attenteCahier": "Waiting for the week's handover notebook",
-      "attenteCahierDetail": "Nothing is paid to you for this session while the week's handover notebook is missing. Once this handover notebook is submitted, this amount is paid to you.",
+      "attenteCahier": "Waiting for the week's end-of-session check",
+      "attenteCahierDetail": "Nothing is paid to you for this session while the week's end-of-session check is missing. Once it is sent, this amount is paid to you.",
       "attenteDirection": "Waiting for the management",
       "attenteDirectionDetail": "The management has yet to decide the pay for this session: no amount is set yet.",
       "attenteFonds": "Due, payment pending",
@@ -13377,6 +13379,8 @@
         "integrite": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
         "serveurEleveVous": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.",
         "integriteEleveVous": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
+        "serveurEnseignant": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell the management.",
+        "integriteEnseignant": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.",
         "inconnue": "Try again.",
         "inconnueVous": "Try again.",
         "horsLigne": "Pages already opened stay readable. This one will open by itself when the network comes back.",
@@ -19559,7 +19563,7 @@
         "refuse": "Declined by Stripe's partners: a refund did not go through.",
         "soldeInsuffisant": "Stripe balance insufficient for 45 days: a refund did not go through."
       },
-      "cahierEnRetard": "A session's handover notebook is waiting for your information."
+      "cahierEnRetard": "The check for one of your sessions is waiting for your answers."
     },
     "gestes": {
       "examiner": "Review",
@@ -19570,7 +19574,7 @@
       "voirPaiement": "See the payment",
       "validerCoordonnees": "Approve the details",
       "voirRemboursement": "See the refund",
-      "remplirCahier": "Fill in the handover notebook",
+      "remplirCahier": "Write the check",
       "rejoindreSalle": "Join the room"
     },
     "reglages": {
@@ -23798,6 +23802,79 @@
       "nonRetourNom": "{enseignant} did not come back on the announced date: class {classe} is to be given to another teacher."
     }
   },
+  "lecon": {
+    "titre": "My lesson",
+    "titreDe": "{dePrenom}'s lesson",
+    "coursDu": "Class of {date}",
+    "ouvrir": "Open the lesson",
+    "ouvrirRevision": "Open the revision",
+    "reviser": "Also to revise: {quoi}",
+    "suiviTu": "You followed the class.",
+    "suiviVous": "You followed the class.",
+    "suiviDe": "{prenom} followed the class.",
+    "renforcer": "Needs reinforcing.",
+    "renforcerQuoi": "Needs reinforcing: {quoi}.",
+    "relire": "To read again before the next class.",
+    "rattraper": "The lesson to catch up on before the next class.",
+    "jaiRevise": "I have revised",
+    "jaiRattrape": "I have caught up on this class",
+    "direRattrape": "{prenom} has caught up on this class",
+    "reviseAujourdhui": "Revised today.",
+    "reviseLe": "Revised on {mois} {numero}.",
+    "reviseAujourdhuiDe": "{prenom} revised today.",
+    "reviseLeDe": "{prenom} revised on {mois} {numero}.",
+    "rattrapeLe": "Class caught up on {mois} {numero}.",
+    "pasNote": "This was not saved. Try again in a moment.",
+    "pasNoteTu": "This was not saved. Try again in a moment.",
+    "illisible": "The lesson could not be read. Tap to try again.",
+    "illisibleTu": "The lesson could not be read. Tap to try again."
+  },
+  "cahierEleve": {
+    "titre": "End-of-session check",
+    "etats": {
+      "confirme": "Confirmed",
+      "aConfirmer": "To confirm"
+    },
+    "derniereFois": "Last time: stopped at {ou}.",
+    "tire": "The one to listen to today, on a passage already studied.",
+    "choisirPassage": "Choose the passage",
+    "quelDocument": "Which document?",
+    "changerDocument": "Change document",
+    "ajouterPassage": "Add another passage",
+    "suiteLecon": "More of the lesson",
+    "revision": "Revision",
+    "revisionDe": "Revision: {quoi}",
+    "retirer": "Remove",
+    "remarques": {
+      "lecture": "Reading",
+      "prononciation": "Pronunciation",
+      "memorisation": "Memorization"
+    },
+    "quoiRenforcer": "What needs work? The student and the family will read it.",
+    "aRenforcerQuoi": "Needs reinforcing: {quoi}",
+    "pourTous": "Same passage for the whole class",
+    "duLivre": "{livre}, {quoi}",
+    "manqueFin": "Touch the place where {prenom} stopped, or remove this passage.",
+    "finManque": "Passage end not set.",
+    "annulerPassage": "Undo the change",
+    "pourTousFait": "Same passage for the whole class.",
+    "garde": "{prenom} keeps their own passage.",
+    "gardent": "These keep their own passage: {prenoms}.",
+    "confirmerPuis": "Confirm, then {prenom}",
+    "confirmerRelire": "Confirm and review",
+    "relire": "Review everything",
+    "manqueReponse": "Choose an answer for {prenom}.",
+    "enPartie": "Came late or left early: add a card if you listened to them.",
+    "ajouterCarte": "Add a card for {dePrenom}",
+    "absentRecoit": "Absent. The class lesson is waiting, to catch up on.",
+    "enPartieRecoit": "Present for part of the class. The class lesson is waiting, to catch up on.",
+    "presenceInconnue": "Attendance not known yet.",
+    "pasEnregistre": "Change not saved yet.",
+    "sansPassage": "No passage noted",
+    "envoyer": "Send the check",
+    "paieAttend": "As long as this check is missing, the month's pay waits.",
+    "document": "Document"
+  },
   "pointSeance": {
     "voirLecteur": "See the end-of-session check of class {classe}",
     "voir": "See the end-of-session check",
@@ -23848,7 +23925,15 @@
     "refusDelai": "The correction period is over. To change an answer, write to the management.",
     "refusPresents": "The list of students present has changed. The page was reloaded: check your answers, then send again.",
     "refusAcces": "This check belongs to the session's teacher. If that is you, sign in again, then try again.",
-    "refusDejaEnvoye": "This check has already been sent. Your answers here are kept: read them again, then save the correction if needed.",
+    "refusDejaEnvoye": "This check had already been sent. Your answers here have not been sent. They are kept: look at them on the check's page.",
+    "deCote": {
+      "titre": "Your answers here have not been sent",
+      "dejaEnvoye": "This check had already been sent, perhaps from another device. This page shows what is on record.",
+      "revoir": "See my answers",
+      "miennes": "Your answers, not sent",
+      "remplace": "If you save the correction, they replace what is on record.",
+      "revenir": "See what is on record"
+    },
     "pasGardeTitre": "Nothing is being saved on this device",
     "pasGarde": "Its storage is full or blocked. Send the check before you close this page.",
     "pasGardeEnvoi": "Your check has not been sent yet, and this device could not save it. Keep the app open until it is sent.",
@@ -23900,6 +23985,7 @@
     "travailCible": "Before the next class: review what was studied in the class on {mois} {numero}.",
     "travailRelire": "Before the next class: reread what was studied.",
     "deuxDeSuite": "“Needs reinforcing” at two end-of-session checks in a row.",
+    "aRattraper": "To catch up on: {quoi}",
     "date": "{jour}, {mois} {numero}",
     "inconnu": "Attendance not known yet",
     "sansPoint": "End-of-session check not done yet",
@@ -25196,5 +25282,35 @@
       "matiereSecondaireEnfant": "The surahs already started (An-Nas, Al-Falaq, Al-Ikhlas), then the words of the prayer and the ablutions, then supplications; with reading revision and adab",
       "matiereSecondaire": "The words of the prayer and the ablutions until they are confirmed, then reading revision, supplications and adab"
     }
+  },
+  "passage": {
+    "sourate": "Surah {nom}",
+    "verset": "verse {n}",
+    "versets": "verses {debut} to {fin}",
+    "ligne": "line {n}",
+    "lignes": "lines {debut} to {fin}",
+    "page": "page {n}",
+    "pages": "pages {debut} to {fin}",
+    "jusqua": "{debut}, to {fin}",
+    "texte": "Text to read: {titre}",
+    "debut": "Start",
+    "fin": "End",
+    "bout": "{bout}: {ou}",
+    "aideVersets": "Drag either of the two dots, or tap a verse.",
+    "aideLignes": "Drag either of the two dots, or tap a line.",
+    "aideGestes": "Drag either of the two dots, or tap a step.",
+    "aideInvocations": "Drag either of the two dots, or tap an invocation.",
+    "aCommence": "Started at",
+    "sEstArrete": "Stopped at",
+    "finVerset": "Tap the verse where the student stopped.",
+    "finLigne": "Tap the line where the student stopped.",
+    "finGeste": "Tap the step where the student stopped.",
+    "finInvocation": "Tap the invocation where the student stopped.",
+    "autreEndroit": "Choose another place",
+    "ouCommence": "Where did the student start?",
+    "livreChange": "This book has changed since this lesson.",
+    "livreChangeDetail": "The lesson may no longer be in the same place.",
+    "livreNouveau": "This book has changed.",
+    "livreNouveauDetail": "Reload the app to see this lesson."
   }
 }

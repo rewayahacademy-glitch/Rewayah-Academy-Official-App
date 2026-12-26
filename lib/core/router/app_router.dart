@@ -4484,6 +4484,7 @@ class _CoquilleSecondaire extends ConsumerWidget {
             onAller: aller,
             secondaires: secondairesPour(role: effectif),
             onAllerSecondaire: aller,
+            masquerBarreBasse: Routes.estTacheFocalisee(chemin ?? ''),
             // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
             libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
             onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
