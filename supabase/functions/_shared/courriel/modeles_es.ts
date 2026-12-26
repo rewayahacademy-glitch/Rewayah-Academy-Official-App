@@ -4,7 +4,7 @@
 import { APP } from './gabarit.ts'
 import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
+import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
@@ -387,6 +387,21 @@ const MODELES: Record<string, Fabrique> = {
     'Realizar el pago', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'El acceso se ha restablecido', 'El acceso se ha restablecido',
     'Se ha recibido el pago: el acceso a la clase se ha restablecido.', 'Abrir la aplicación', '/tuteur/foyer/recharge'),
+  // PAIEMENT A VERIFIER (25/12/2026) : la somme recue n'est pas celle demandee ; puis la verification est terminee.
+  paiement_a_verifier: (d) => avis(d, 'Estamos comprobando su pago', 'Estamos comprobando su pago',
+    'El importe recibido no es el que correspondía. No pague otra vez: la dirección lo está comprobando y le avisará.',
+    'Abrir la aplicación', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => {
+    const s = soldeVerifie(d, PAROLE.locale)
+    const suite = s === null ? 'Consulte en la aplicación si queda algo por pagar.'
+      : s.reste === null && s.frais === null ? 'No queda nada por pagar para los alumnos de este pago.'
+      : [s.reste === null ? null : s.date === null ? `Quedan ${s.reste} por pagar.`
+          : `Quedan ${s.reste} por pagar, a más tardar el ${s.date}. Pasado ese día, el acceso a las clases se suspende hasta que se pague.`,
+        s.frais === null ? null : `La familia debe además ${s.frais}.`].filter((x) => x !== null).join(' ')
+    return avis(d, 'Su pago ya está comprobado', 'Su pago ya está comprobado',
+      `La dirección ha comprobado su pago. ${suite}`,
+      'Abrir la aplicación', '/tuteur/foyer/recharge')
+  },
   paiement_recu: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'Se ha recibido el pago', 'Se ha recibido el pago',
@@ -412,7 +427,8 @@ const MODELES: Record<string, Fabrique> = {
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise }, PAROLE.locale)
     return avis(d, 'La impugnación está cerrada', 'La impugnación está cerrada',
-      d.issue === 'gagne' ? 'El banco dio la razón a la academia: el pago se restablece y el acceso vuelve en cuanto el mes vuelva a estar pagado.'
+      d.issue === 'gagne' && d.a_verifier === true ? 'El banco dio la razón a la academia: hemos recuperado el dinero de este pago y el acceso a las clases vuelve a estar abierto.'
+        : d.issue === 'gagne' ? 'El banco dio la razón a la academia: el pago se restablece y el acceso vuelve en cuanto el mes vuelva a estar pagado.'
         : f === null ? 'El banco le dio la razón: el pago se trata como un reembolso total. Los gastos de la impugnación se añaden al saldo de la familia.'
         : `El banco le dio la razón: el pago se trata como un reembolso total. Los gastos de la impugnación (${f}) se añaden al saldo de la familia.`,
       'Abrir la aplicación', '/tuteur/compte/paiements')

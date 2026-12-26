@@ -53,6 +53,9 @@ enum PaiementFichePartage {
 
   /// L'acces est ferme faute de paiement.
   enRetard,
+
+  /// Un paiement est arrive, la direction le verifie.
+  aVerifier,
 }
 
 /// La presence d'une seance passee.
@@ -270,10 +273,11 @@ class FichePartage {
               corrigePar: s.corrigePar,
             ),
       ],
-      paiement: switch (fiche.paiement?.etat) {
+      paiement: switch (fiche.paiement?.etatLu) {
         EtatPaiementEleve.paye => PaiementFichePartage.regle,
         EtatPaiementEleve.aPayer => PaiementFichePartage.aRegler,
         EtatPaiementEleve.enRetard => PaiementFichePartage.enRetard,
+        EtatPaiementEleve.aVerifier => PaiementFichePartage.aVerifier,
         EtatPaiementEleve.exonere || null => null,
       },
       emiseLe: maintenant,

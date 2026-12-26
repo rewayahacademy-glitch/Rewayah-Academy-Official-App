@@ -745,10 +745,13 @@ class _ListeMembres extends ConsumerWidget {
       // (R1-10).
       final LienFleche? action = finance == null
           ? null
-          : aRecharger(finance) && (aPayer(ref, finance) ?? false)
+          : aRecharger(finance) &&
+                (payerEnAttente(ref, finance) ||
+                    (aPayer(ref, finance) ?? false))
           ? LienFleche(
               key: FoyerPage.rechargerPourKey(profil.eleveId),
               libelle: t.foyer.finances.recharger,
+              enCours: payerEnAttente(ref, finance),
               libelleSemantique: t.foyer.finances.rechargerPour(
                 prenom: profil.prenom,
               ),

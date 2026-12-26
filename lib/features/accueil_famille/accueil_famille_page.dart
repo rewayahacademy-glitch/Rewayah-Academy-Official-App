@@ -16,6 +16,7 @@ import '../../core/admission/profils_demande.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/capacites/consentements_supabase.dart'
     show accordsTitulaireProvider;
+import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/capacites/port_classes_foyer.dart';
 import '../../core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille;
@@ -79,6 +80,7 @@ import '../cartes_eleve/carte_chemin.dart';
 import '../cartes_eleve/carte_rendez_vous.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
 import '../classe_tuteur/rejoindre_avec_eleve.dart';
+import '../foyer/bandeau_a_verifier.dart' show paiementAVerifierDe;
 import '../foyer/foyer_second_adulte.dart';
 import '../foyer/invitation_conjoint.dart' show invitationRecueProvider;
 import '../installer/installer_page.dart' show LienInstallerApplication;
@@ -771,9 +773,16 @@ class _CorpsAccueilA extends ConsumerWidget {
       )),
     );
     final SeanceFamille? seanceOuverte = salle.seance;
+    final AccesBeneficiaire? acces = ref
+        .watch(accesEleveProvider(eleveId))
+        .value;
     final BandeauPlace? bandeauPlace = BandeauPlace.pour(
-      ref.watch(accesEleveProvider(eleveId)).value,
+      acces,
       prenom: profil.prenom,
+      // Lu seulement quand le bandeau inviterait a payer.
+      aVerifier: acces?.place == EtatPlace.suspenduPaiement
+          ? paiementAVerifierDe(ref, eleveId)
+          : null,
     );
     final bool rejoindre = salle.parSeance;
     final SessionClockVM? horlogeClasse = salle.horlogeClasse;

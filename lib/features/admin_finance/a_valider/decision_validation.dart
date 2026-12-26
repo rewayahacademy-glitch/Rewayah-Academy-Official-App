@@ -20,6 +20,8 @@ import 'package:flutter_riverpod/misc.dart'
     show FutureProviderFamily, ProviderOrFamily;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/capacites/port_paiements_saisis.dart'
+    show MotifRefusPaiement, RefusPaiement, phraseRefusAVerifier;
 import '../../../core/capacites/port_validations_finance.dart';
 import '../../../core/comptable/modeles_comptable.dart';
 import '../../../core/comptable/statuts_comptable.dart';
@@ -155,6 +157,7 @@ class _FeuilleDecisionValidationState
   DecisionValidation? _enCours;
   DemandeValidation? _rendue;
   MotifRefusDecision? _refus;
+  MotifRefusPaiement? _refusPaiement;
   bool _change = false;
 
   @override
@@ -218,6 +221,14 @@ class _FeuilleDecisionValidationState
           _erreurMotif = t.comptable.validation.refusMotif;
         }
         if (refus.motif == MotifRefusDecision.dejaDecidee) _change = true;
+      });
+    } on RefusPaiement catch (refus) {
+      // La saisie porte la reference d'un paiement a verifier : rien n'est
+      // compte, et la demande attend toujours.
+      if (!mounted) return;
+      setState(() {
+        _refusPaiement = refus.motif;
+        _phase = _Phase.refusee;
       });
     } on Object {
       if (!mounted) return;
@@ -300,7 +311,7 @@ class _FeuilleDecisionValidationState
             message: switch (_refus) {
               MotifRefusDecision.demandeurNePeutPasValider => v.refusDemandeur,
               MotifRefusDecision.dejaDecidee => v.refusDejaDecidee,
-              _ => v.refusMotif,
+              _ => phraseRefusAVerifier(_refusPaiement) ?? v.refusMotif,
             },
             ton: TonEtat.alerte,
           ),
