@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
+import '../theme/app_delais.dart';
 import 'port_veille.dart';
 
 /// La veille servie par Supabase Realtime.
@@ -24,6 +25,19 @@ class VeilleSupabase implements PortVeille {
   /// Chaque ecoute ouvre son propre canal : le nom porte un rang pour que deux
   /// ecoutes successives (retour du reseau) ne se confondent jamais.
   int _rang = 0;
+
+  @override
+  Future<bool> serveurRepond() async {
+    try {
+      await _client
+          .rpc<dynamic>('maintenant_serveur')
+          .timeout(AppDelais.requeteMax);
+      return true;
+    } on Object catch (e) {
+      journalDev('Veille : le serveur ne repond pas (${e.runtimeType})');
+      return false;
+    }
+  }
 
   @override
   Stream<SignalVeille> ecouter() {
@@ -44,7 +58,8 @@ class VeilleSupabase implements PortVeille {
             },
           );
         }
-        canal = c.subscribe((RealtimeSubscribeStatus statut, Object? erreur) {
+        canal = c;
+        c.subscribe((RealtimeSubscribeStatus statut, Object? erreur) {
           if (flux.isClosed) return;
           if (statut == RealtimeSubscribeStatus.subscribed) {
             // Jointure ou rejointure : tout est a relire.
@@ -52,10 +67,12 @@ class VeilleSupabase implements PortVeille {
           } else if (erreur != null) {
             journalDev('Veille de fraicheur : ${statut.name}, $erreur');
           }
-          // Erreur ou delai depasse : transmis a la veille, qui le dit a la
-          // supervision. La fermeture voulue (`closed`) ne compte pas.
+          // Erreur, delai depasse, ou fermeture par le serveur : transmis a la
+          // veille, qui le dit a la supervision et prend le relais. La
+          // fermeture voulue ne compte pas : elle a d'abord oublie le canal.
           if (statut == RealtimeSubscribeStatus.channelError ||
-              statut == RealtimeSubscribeStatus.timedOut) {
+              statut == RealtimeSubscribeStatus.timedOut ||
+              (statut == RealtimeSubscribeStatus.closed && canal != null)) {
             flux.addError(ErreurCanalVeille(statut.name));
           }
         });

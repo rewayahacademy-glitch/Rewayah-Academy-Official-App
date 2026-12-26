@@ -41,6 +41,9 @@ class _SourcePilotee implements SourceSession {
 }
 
 class _VeillePilotee implements PortVeille {
+  @override
+  Future<bool> serveurRepond() async => true;
+
   final List<StreamController<SignalVeille>> ecoutes =
       <StreamController<SignalVeille>>[];
 

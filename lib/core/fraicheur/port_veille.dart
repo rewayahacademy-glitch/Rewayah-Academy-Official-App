@@ -66,14 +66,15 @@ final class CanalRejoint extends SignalVeille {
   const CanalRejoint();
 }
 
-/// Le canal temps reel est en erreur ou n'a pas repondu a temps. Arrive comme
+/// Le canal temps reel est en erreur, n'a pas repondu a temps, ou a ete ferme
+/// par le serveur. Arrive comme
 /// erreur du flux d'[PortVeille.ecouter] ; ne porte que le nom de l'etat,
 /// jamais de donnee.
 final class ErreurCanalVeille implements Exception {
   /// Cree l'erreur.
   const ErreurCanalVeille(this.statut);
 
-  /// Le nom de l'etat du canal (`channelError`, `timedOut`).
+  /// Le nom de l'etat du canal (`channelError`, `timedOut`, `closed`).
   final String statut;
 
   @override
@@ -86,6 +87,11 @@ abstract interface class PortVeille {
   /// des [tablesVeillees] que la RLS laisse voir. La veille se ferme quand
   /// l'ecoute est annulee. Un abonnement par appel : rien n'est partage.
   Stream<SignalVeille> ecouter();
+
+  /// Vrai si le serveur repond a une lecture minuscule. Le repli la demande
+  /// avant de relire : sur un reseau trop faible, une relecture ratee
+  /// remplacerait un ecran juste par une erreur. Ne leve jamais.
+  Future<bool> serveurRepond();
 }
 
 /// Une veille qui ne signale rien : tests, galerie, demonstration, et tout
@@ -96,6 +102,9 @@ class VeilleMuette implements PortVeille {
 
   @override
   Stream<SignalVeille> ecouter() => const Stream<SignalVeille>.empty();
+
+  @override
+  Future<bool> serveurRepond() async => false;
 }
 
 /// Le port de veille employe par l'application. Par defaut **muet** (aucun

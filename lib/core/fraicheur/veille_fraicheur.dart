@@ -4,6 +4,7 @@
 // reabonne et relit tout (ligne 2).
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -105,6 +106,7 @@ import '../tc_horloge/port_horloge_seance.dart' show horlogeGroupeProvider;
 import '../theme/app_delais.dart';
 import 'generation_veille.dart';
 import 'port_veille.dart';
+import 'relectures_accueil.dart' show aleaRelecture;
 
 /// Les lectures de chaque famille : ce que la veille invalide quand le
 /// serveur signale un changement. **Toute nouvelle lecture des classes ou des
@@ -253,6 +255,11 @@ void invaliderFamille(Ref ref, FamilleLecture famille) {
   }
 }
 
+/// Le hasard des relectures de repli, fixe dans les tests.
+final Provider<math.Random> hasardVeilleProvider = Provider<math.Random>(
+  (Ref ref) => math.Random(),
+);
+
 /// La veille de fraicheur. **Montee par `RewayahApp` seulement**, comme les
 /// persistances : un ecran teste seul n'ouvre aucun canal.
 ///
@@ -261,6 +268,15 @@ void invaliderFamille(Ref ref, FamilleLecture famille) {
 /// invalide les lectures de sa famille ; les ecrans qui les regardent relisent
 /// sous RLS, et l'objectif mesurable de la fiche (a jour en moins de 3 s sur
 /// l'autre appareil, sans geste) tient a la latence du serveur.
+///
+/// REPLI (25/12/2026) : un reseau qui refuse le temps reel laissait un ecran
+/// ouvert sans nouvelle d'une seance annulee ou deplacee. Tant que le canal est
+/// absent, et seulement alors, les memes familles se relisent toutes les
+/// [AppDelais.repliFraicheur] : ecran vu, appareil en ligne, et serveur qui
+/// repond ([PortVeille.serveurRepond]). Une seule relecture prevue a la fois ;
+/// le canal rejoint l'annule et relit ce qui a ete manque, a un instant tire au
+/// hasard : une panne du temps reel finit pour tous en meme temps. Un canal ferme ou en erreur est rouvert, de plus en plus
+/// tard ([AppDelais.reouvertureCanalMin] a [AppDelais.reouvertureCanalMax]).
 final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   final String? profil = ref.watch(
     sessionProvider.select((SessionState s) => s.profileId),
@@ -277,6 +293,20 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   // tout de suite.
   bool visible = visibilite.visible;
   bool aRelireAuRetour = false;
+  // Le canal n'est pas (ou plus) rejoint : le repli prend le relais.
+  bool canalAbsent = false;
+  Timer? repli;
+  Timer? fenetreRetour;
+  bool retourEnAttente = false;
+  Timer? reouverture;
+  Timer? stable;
+  // La relecture d'un canal retrouve, decalee d'un appareil a l'autre.
+  Timer? retrouve;
+  bool dejaJoint = false;
+  bool reouvrirAuRetour = false;
+  Duration attenteReouverture = AppDelais.reouvertureCanalMin;
+  final math.Random hasard = ref.watch(hasardVeilleProvider);
+  bool ferme = false;
   // Une fois par ouverture de l'application : la suite n'apprend rien.
   bool dejaDit = false;
 
@@ -286,12 +316,56 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
     }
   }
 
+  bool horsLigne() => ref.read(horsLigneProvider).value ?? false;
+
+  void arreterRepli() {
+    repli?.cancel();
+    repli = null;
+  }
+
+  // Un canal qui echoue en boucle ne repousse pas le tic deja prevu.
+  void armerRepli() {
+    if (repli != null || !canalAbsent || !visible || horsLigne()) return;
+    late final Timer minuteur;
+    minuteur = Timer(AppDelais.repliFraicheur + aleaRelecture(hasard), () async {
+      final bool repond = await port.serveurRepond();
+      // Entre-temps, le canal a rejoint, l'ecran est cache, le reseau perdu
+      // ou la session fermee : ce tic ne vaut plus. Les trois premiers relisent
+      // a leur tour ; une session fermee n'a plus rien a relire.
+      if (ferme || !identical(repli, minuteur)) return;
+      repli = null;
+      if (repond) toutRelire();
+      armerRepli();
+    });
+    repli = minuteur;
+  }
+
+  // Des retours repetes : une relecture tout de suite, puis au plus une par
+  // fenetre ; la derniere n'est pas perdue.
+  void relireAuRetour() {
+    if (fenetreRetour != null) {
+      retourEnAttente = true;
+      return;
+    }
+    toutRelire();
+    fenetreRetour = Timer(AppDelais.retourFraicheurMin, () {
+      fenetreRetour = null;
+      if (!retourEnAttente) return;
+      retourEnAttente = false;
+      if (visible) {
+        relireAuRetour();
+      } else {
+        aRelireAuRetour = true;
+      }
+    });
+  }
+
   void surveiller(String statut) {
     if (dejaDit || nonRejointe != null || !Supervision.ecoutee) return;
     nonRejointe = Timer(AppDelais.veilleNonRejointe, () {
       nonRejointe = null;
       // Cachee ou hors ligne, l'absence du canal est normale.
-      if (!visible || (ref.read(horsLigneProvider).value ?? false)) return;
+      if (!visible || horsLigne()) return;
       dejaDit = true;
       Supervision.signaler(
         categorie: 'veille',
@@ -304,22 +378,77 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
     });
   }
 
-  void ouvrir() {
+  late final void Function() ouvrir;
+
+  // Un canal ferme par le serveur ne se rejoint jamais seul, et un canal que le
+  // serveur dit en erreur peut rester joint sans plus rien livrer : sans
+  // nouvelle jointure, on en ouvre un autre, de plus en plus tard.
+  void rouvrirPlusTard() {
+    if (reouverture != null) return;
+    final Duration delai = attenteReouverture;
+    final Duration double = delai * 2;
+    attenteReouverture = double > AppDelais.reouvertureCanalMax
+        ? AppDelais.reouvertureCanalMax
+        : double;
+    reouverture = Timer(delai + aleaRelecture(hasard), () {
+      reouverture = null;
+      // Hors ligne, le retour du reseau rouvre ; cachee, le retour a l'ecran.
+      if (horsLigne()) return;
+      if (visible) {
+        ouvrir();
+      } else {
+        reouvrirAuRetour = true;
+      }
+    });
+  }
+
+  ouvrir = () {
+    reouverture?.cancel();
+    reouverture = null;
+    reouvrirAuRetour = false;
     unawaited(abonnement?.cancel());
-    // Appareil de Hakim : le temps reel ne l'a pas prevenu, sans trace. Un
+    // 27/10/2026 : le temps reel n'avait pas prevenu un appareil, sans trace. Un
     // canal qui ne se rejoint pas se dit desormais a la supervision, avec le
     // role seulement (jamais une personne). Sans supervision demarree (tests,
     // poste sans DSN), rien a prevenir.
     nonRejointe?.cancel();
     nonRejointe = null;
     surveiller('ouverture');
+    // Un tic deja prevu garde son heure : des reouvertures repetees ne le
+    // repoussent pas.
+    canalAbsent = true;
+    armerRepli();
     abonnement = port.ecouter().listen(
       (SignalVeille signal) {
         if (signal is CanalRejoint) {
           nonRejointe?.cancel();
           nonRejointe = null;
+          final bool perdu = dejaJoint && canalAbsent;
+          dejaJoint = true;
+          canalAbsent = false;
+          reouverture?.cancel();
+          reouverture = null;
+          reouvrirAuRetour = false;
+          // L'attente ne repart de zero qu'apres un canal reste joint : un
+          // canal qui se joint et tombe en boucle ne fait pas tout relire.
+          stable ??= Timer(AppDelais.rejointeMessagesMin, () {
+            stable = null;
+            attenteReouverture = AppDelais.reouvertureCanalMin;
+          });
+          arreterRepli();
           if (!visible) {
             aRelireAuRetour = true;
+            return;
+          }
+          if (perdu) {
+            retrouve ??= Timer(aleaRelecture(hasard), () {
+              retrouve = null;
+              if (visible) {
+                toutRelire();
+              } else {
+                aRelireAuRetour = true;
+              }
+            });
             return;
           }
         }
@@ -331,22 +460,48 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
         journalDev('Veille de fraicheur en erreur : ${erreur.runtimeType}');
         // Un telephone qui se met en veille coupe le canal, qui se rejoint
         // seul : seul un canal qui reste coupe se dit a la supervision.
-        if (erreur is ErreurCanalVeille) surveiller(erreur.statut);
+        if (erreur is ErreurCanalVeille) {
+          surveiller(erreur.statut);
+          canalAbsent = true;
+          armerRepli();
+          stable?.cancel();
+          stable = null;
+          rouvrirPlusTard();
+        }
+      },
+      // Un port muet (tests, demonstration) n'a rien a relayer.
+      onDone: () {
+        canalAbsent = false;
+        arreterRepli();
       },
     );
-  }
+  };
 
   ouvrir();
   final StreamSubscription<bool> vue = visibilite.changements().listen((
     bool v,
   ) {
     visible = v;
-    if (v && aRelireAuRetour) {
-      aRelireAuRetour = false;
-      toutRelire();
+    if (!v) {
+      // Cachee, plus aucun tic ; sans canal, le retour relit une fois.
+      arreterRepli();
+      if (canalAbsent) aRelireAuRetour = true;
+      return;
     }
+    if (aRelireAuRetour) {
+      aRelireAuRetour = false;
+      relireAuRetour();
+    }
+    if (reouvrirAuRetour) ouvrir();
+    armerRepli();
   });
   ref.onDispose(() {
+    ferme = true;
+    arreterRepli();
+    fenetreRetour?.cancel();
+    reouverture?.cancel();
+    stable?.cancel();
+    retrouve?.cancel();
     nonRejointe?.cancel();
     unawaited(vue.cancel());
     unawaited(abonnement?.cancel());
@@ -360,6 +515,12 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   ) {
     final bool etaitHorsLigne = avant?.value ?? false;
     final bool estHorsLigne = apres.value ?? false;
+    if (estHorsLigne) {
+      arreterRepli();
+      // Le retour du reseau relit deja tout.
+      retrouve?.cancel();
+      retrouve = null;
+    }
     if (etaitHorsLigne && !estHorsLigne) {
       ouvrir();
       if (visible) {
