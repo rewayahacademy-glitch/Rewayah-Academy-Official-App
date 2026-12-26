@@ -437,7 +437,7 @@ void main() {
         surcharges: surchargesDemoSansAnnonces(moderation: _FileEnPanne()),
         horsLigne: true,
       );
-      // Directeur, 12/12/2026 : plus de bandeau, la mention sous le titre.
+      // Directeur, 12/12/2026 : plus de bandeau, l'icone du cercle Compte.
       // COM-RC tour 6 (COM-R-4 8.3-2) : un seul message hors ligne ; la file
       // dit seulement ce qui n'est pas charge.
       // Contre-preuve : a a1a33222, la phrase des « nouveaux messages »
@@ -445,8 +445,8 @@ void main() {
       final e = t.com.socle.composants.etats;
       expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(find.text(e.horsLigne), findsNothing);
-      expect(mentionHorsLigne, findsOneWidget);
-      expect(find.textContaining('hors ligne'), findsOneWidget);
+      expect(coupureAuCercle, findsOneWidget);
+      expect(find.textContaining('hors ligne'), findsNothing);
       expect(find.text(e.horsLigneBloc), findsOneWidget);
       expect(find.text(e.reessayer), findsOneWidget);
     });

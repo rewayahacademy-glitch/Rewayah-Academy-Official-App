@@ -14,6 +14,7 @@ import '../icons/app_icons.dart';
 import '../magasin/version_magasin.dart';
 import '../nouveautes/nouveautes.dart';
 import '../preferences/preferences_locales.dart';
+import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../router/routes.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_gabarit.dart';
@@ -32,7 +33,7 @@ import 'halo_compte.dart';
 import 'halo_lumiere.dart' show ArbitreLumieres;
 import 'indicateur_liquide.dart';
 import 'menu_actions.dart';
-import 'offline_banner.dart' show CoupureDiteAuCercle;
+import 'offline_banner.dart' show CoupureDiteAuCercle, PendantLaCoupure;
 import 'page_shell.dart' show FondDeCoquille, NavigationDeCoquille;
 import 'pressable.dart';
 
@@ -647,14 +648,8 @@ class NavShell extends StatelessWidget {
       // La barre basse est une sortie visible ; `PageShell` n'y ajoute pas de
       // disque retour de repli.
       return NavigationDeCoquille(
-        // Le cercle Compte porte l'icone « hors ligne » pendant la coupure, sauf
-        // la tuile du Mode Accessibilite, qui n'a pas de pastille, et sauf quand
-        // un evenement a pris sa place.
         child: CoupureDiteAuCercle(
-          dite:
-              !enGuide &&
-              halo == null &&
-              destinations.any((Destination d) => d.compte),
+          dite: _compteLibre,
           child: _CoquilleBarreBasse(
             guide: enGuide,
             destinations: destinations,
@@ -689,10 +684,16 @@ class NavShell extends StatelessWidget {
         onDeconnexion: onDeconnexion,
         entreeEspace: entreeEspace,
         contexte: contexte,
+        compteLibre: _compteLibre,
         child: child,
       ),
     );
   }
+
+  /// Le cercle Compte est la, et aucun evenement n'a pris sa place : pendant une
+  /// coupure du reseau, il porte l'icone « hors ligne ».
+  bool get _compteLibre =>
+      halo == null && destinations.any((Destination d) => d.compte);
 }
 
 /// Le contenu et la barre basse flottante, sur telephone.
@@ -1819,12 +1820,13 @@ class _CercleCompte extends StatelessWidget {
                         repli: destination.libelle,
                         diametre: AppAvatar.petit,
                       ),
-                      if (etat != null)
-                        PositionedDirectional(
-                          end: -AppSpacing.sm,
-                          top: -AppSpacing.xs,
-                          child: PastilleHaloCompte(etat: etat),
-                        ),
+                      PositionedDirectional(
+                        end: -AppSpacing.sm,
+                        top: -AppSpacing.xs,
+                        child: etat == null
+                            ? const PastilleHaloCompte.coupure()
+                            : PastilleHaloCompte(etat: etat),
+                      ),
                     ],
                   ),
                   Ecart.vXs,
@@ -1888,25 +1890,29 @@ class _CercleCompte extends StatelessWidget {
     return Semantics(
       container: true,
       selected: actif,
-      child: Pressable(
-        onPress: etat == null
-            ? () => onAller(destination.chemin)
-            : () {
-                onHaloTouche?.call(etat);
-                toucherHalo(
-                  context,
-                  etat: etat,
-                  cheminCompte: destination.chemin,
-                  onAller: onAller,
-                );
-              },
-        libelleSemantique: etat == null
-            ? destination.libelle
-            : etat.nomAccessible(destination.libelle),
-        arrondiFocus: guide
-            ? _metriques(context).arrondi
-            : AppRadius.arrondiFull,
-        child: ExcludeSemantics(child: dessin),
+      child: PendantLaCoupure(
+        builder: (BuildContext _, bool coupe) => Pressable(
+          onPress: etat == null
+              ? () => onAller(destination.chemin)
+              : () {
+                  onHaloTouche?.call(etat);
+                  toucherHalo(
+                    context,
+                    etat: etat,
+                    cheminCompte: destination.chemin,
+                    onAller: onAller,
+                  );
+                },
+          libelleSemantique: nomLuDuCompte(
+            destination.libelle,
+            etat: etat,
+            coupe: coupe,
+          ),
+          arrondiFocus: guide
+              ? _metriques(context).arrondi
+              : AppRadius.arrondiFull,
+          child: ExcludeSemantics(child: dessin),
+        ),
       ),
     );
   }
@@ -2000,7 +2006,7 @@ class _OngletBarreGuide extends StatelessWidget {
 /// de 256, mot-symbole, libelles) : par defaut selon la largeur, repliee sur
 /// tablette et depliee sur bureau ; le bouton de repli en fait un **choix de
 /// cet appareil** (`navigationReplieeProvider`, persiste par `RewayahApp`).
-class _AvecColonne extends ConsumerWidget {
+class _AvecColonne extends ConsumerStatefulWidget {
   const _AvecColonne({
     required this.gabarit,
     required this.destinations,
@@ -2010,6 +2016,7 @@ class _AvecColonne extends ConsumerWidget {
     required this.onAllerSecondaire,
     required this.libellesDansLeRail,
     required this.guide,
+    required this.compteLibre,
     required this.child,
     this.halo,
     this.onHaloTouche,
@@ -2031,34 +2038,69 @@ class _AvecColonne extends ConsumerWidget {
   final void Function(String chemin)? onAllerSecondaire;
   final bool libellesDansLeRail;
   final bool guide;
+
+  /// Le cercle Compte peut porter l'icone « hors ligne ».
+  final bool compteLibre;
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AvecColonne> createState() => _EtatAvecColonne();
+}
+
+class _EtatAvecColonne extends ConsumerState<_AvecColonne> {
+  final GlobalKey _compte = GlobalKey();
+
+  /// Le cercle Compte se voit au pied de la colonne, pastille comprise. Plus
+  /// haute que la fenetre (un telephone couche, un texte agrandi), la colonne
+  /// defile, et il peut etre plus bas.
+  bool _compteVu = true;
+
+  bool _regarder(Notification n) {
+    final BuildContext? cercle = _compte.currentContext;
+    if (cercle != null &&
+        (n is ScrollMetricsNotification || n is ScrollUpdateNotification)) {
+      final RenderBox boite = cercle.findRenderObject()! as RenderBox;
+      final RenderBox vue =
+          Scrollable.of(cercle).context.findRenderObject()! as RenderBox;
+      final double bas = boite
+          .localToGlobal(boite.size.bottomLeft(Offset.zero), ancestor: vue)
+          .dy;
+      final bool vu = bas + HaloCompte.debordPastille <= vue.size.height;
+      if (vu != _compteVu) setState(() => _compteVu = vu);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final bool? choix = ref.watch(navigationReplieeProvider);
-    final bool repliee = choix ?? gabarit == Gabarit.tablette;
+    final bool repliee = choix ?? widget.gabarit == Gabarit.tablette;
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
 
     return Row(
       children: <Widget>[
-        _Colonne(
-          repliee: repliee,
-          // Guide : le nom reste toujours visible, meme sur le rail replie.
-          libellesDansLeRail: libellesDansLeRail || guide,
-          guide: guide,
-          destinations: destinations,
-          indexActif: indexActif,
-          onAller: onAller,
-          secondaires: secondaires,
-          onAllerSecondaire: onAllerSecondaire,
-          onBasculer: () => ref
-              .read(navigationReplieeProvider.notifier)
-              .choisir(repliee: !repliee),
-          halo: halo,
-          onHaloTouche: onHaloTouche,
-          onDeconnexion: onDeconnexion,
-          entreeEspace: entreeEspace,
-          contexte: contexte,
+        NotificationListener<Notification>(
+          onNotification: _regarder,
+          child: _Colonne(
+            cleCompte: _compte,
+            repliee: repliee,
+            // Guide : le nom reste toujours visible, meme sur le rail replie.
+            libellesDansLeRail: widget.libellesDansLeRail || widget.guide,
+            guide: widget.guide,
+            destinations: widget.destinations,
+            indexActif: widget.indexActif,
+            onAller: widget.onAller,
+            secondaires: widget.secondaires,
+            onAllerSecondaire: widget.onAllerSecondaire,
+            onBasculer: () => ref
+                .read(navigationReplieeProvider.notifier)
+                .choisir(repliee: !repliee),
+            halo: widget.halo,
+            onHaloTouche: widget.onHaloTouche,
+            onDeconnexion: widget.onDeconnexion,
+            entreeEspace: widget.entreeEspace,
+            contexte: widget.contexte,
+          ),
         ),
         Expanded(
           // La colonne consomme l'encart de son cote (debut de lecture) : le
@@ -2070,11 +2112,14 @@ class _AvecColonne extends ConsumerWidget {
           child: Semantics(
             container: true,
             explicitChildNodes: true,
-            child: MediaQuery.removePadding(
-              context: context,
-              removeLeft: !rtl,
-              removeRight: rtl,
-              child: child,
+            child: CoupureDiteAuCercle(
+              dite: widget.compteLibre && _compteVu,
+              child: MediaQuery.removePadding(
+                context: context,
+                removeLeft: !rtl,
+                removeRight: rtl,
+                child: widget.child,
+              ),
             ),
           ),
         ),
@@ -2085,6 +2130,7 @@ class _AvecColonne extends ConsumerWidget {
 
 class _Colonne extends StatelessWidget {
   const _Colonne({
+    required this.cleCompte,
     required this.repliee,
     required this.libellesDansLeRail,
     required this.guide,
@@ -2101,6 +2147,8 @@ class _Colonne extends StatelessWidget {
     this.contexte,
   });
 
+  /// Posee sur le cercle Compte ([PiedComptePanneau.cleCercle]).
+  final Key cleCompte;
   final EtatHaloCompte? halo;
   final void Function(EtatHaloCompte halo)? onHaloTouche;
   final VoidCallback? onDeconnexion;
@@ -2168,6 +2216,7 @@ class _Colonne extends StatelessWidget {
               ? MediaQuery.of(context)
               : MediaQuery.of(context).copyWith(textScaler: commune),
           child: PiedComptePanneau(
+            cleCercle: cleCompte,
             destination: destinations[iCompte],
             actif: iCompte == indexActif,
             repliee: repliee,
@@ -2544,8 +2593,11 @@ class PiedComptePanneau extends ConsumerWidget {
     this.onDeconnexion,
     this.entreeEspace,
     this.contexte,
+    this.cleCercle,
   });
 
+  /// La cle du cercle, pour que la coquille sache si on le voit.
+  final Key? cleCercle;
   final Destination destination;
   final bool actif;
   final bool repliee;
@@ -2581,6 +2633,7 @@ class PiedComptePanneau extends ConsumerWidget {
     final double diametre = guide ? AppAvatar.moyen : AppAvatar.petit;
 
     final Widget photo = HaloCompte(
+      key: cleCercle,
       etat: etat,
       diametre: diametre,
       child: AvatarCompte(repli: destination.libelle, diametre: diametre),
@@ -2629,9 +2682,11 @@ class PiedComptePanneau extends ConsumerWidget {
         ),
     ];
 
-    final String quoi = etat == null
-        ? destination.libelle
-        : etat.nomAccessible(destination.libelle);
+    final String quoi = nomLuDuCompte(
+      destination.libelle,
+      etat: etat,
+      coupe: ref.watch(horsLigneProvider).value ?? false,
+    );
     final String libelleLu = contexte == null
         ? '$nom, $quoi'
         : '$nom, $contexte, $quoi';

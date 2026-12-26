@@ -68,12 +68,50 @@ final Finder coupureAuCercle = find.descendant(
   ),
 );
 
+/// Les deux signes de la coupure, et l'engrenage que l'icone du cercle Compte
+/// remplace.
+final Finder _signes = find.byWidgetPredicate(
+  (Widget w) =>
+      w.key == HaloCompte.pastilleReglagesKey || w.key == MentionHorsLigne.cle,
+);
+
+/// La coupure se dit a un seul endroit, et on le voit au-dessus du clavier, haut
+/// de [clavier] : l'icone du cercle Compte, sinon la mention, dans un espace
+/// vide. Rend vrai quand c'est le cercle. [tete] : ce qui porte la mention, et a
+/// pu defiler avec elle dans une fenetre trop basse.
+bool verifierUnSeulSigne(
+  WidgetTester tester, {
+  double clavier = 0,
+  Finder? tete,
+}) {
+  final Size vue = tester.view.physicalSize;
+  final Rect ecran = Offset.zero & Size(vue.width, vue.height - clavier);
+  bool seVoit(Finder signe) =>
+      ecran.expandToInclude(tester.getRect(signe)) == ecran;
+  final bool auCercle =
+      coupureAuCercle.evaluate().isNotEmpty &&
+      seVoit(find.byKey(HaloCompte.pastilleReglagesKey));
+  expect(mentionHorsLigne, auCercle ? findsNothing : findsOneWidget);
+  if (!auCercle) {
+    expect(seVoit(mentionHorsLigne) || (tete != null && !seVoit(tete)), isTrue);
+    verifierNeRecouvreRien(
+      tester.getRect(mentionHorsLigne),
+      placesAffichees(rognees: true),
+    );
+  }
+  return auCercle;
+}
+
 /// Chaque texte, icone et champ affiche, hors de [sauf], et sa place. Un texte
 /// ecrit deux fois compte deux fois, dans l'ordre de la page. Ce qu'un
 /// `Visibility` garde sans le montrer n'en fait pas partie, ni ce qui a defile
-/// hors de sa liste ; [rognees] : la part seulement que la liste en montre.
+/// hors de sa liste ; [rognees] : la part seulement que la liste en montre. Les
+/// signes de la coupure n'en font jamais partie ([verifierUnSeulSigne]).
 Map<String, Rect> placesAffichees({Finder? sauf, bool rognees = false}) {
-  final Set<Element> dehors = sauf?.evaluate().toSet() ?? const <Element>{};
+  final Set<Element> dehors = <Element>{
+    ..._signes.evaluate(),
+    ...?sauf?.evaluate(),
+  };
   final Map<String, int> rangs = <String, int>{};
   final Map<String, Rect> places = <String, Rect>{};
   final Finder affiches = find.byWidgetPredicate(
@@ -143,9 +181,11 @@ final Finder teteConversation = find.byWidgetPredicate(
 );
 
 /// La coupure, puis le retour, dans la conversation affichee, le clavier haut de
-/// [clavier] : rien ne bouge, la ligne ou l'on ecrit se voit toujours, et la tete
-/// dit « Vous etes hors ligne » dans une ligne qu'elle a deja, a l'oreille aussi.
-Future<void> verifierCoupureEnConversation(
+/// [clavier] : rien ne bouge, la ligne ou l'on ecrit se voit toujours. Le cercle
+/// Compte porte l'icone la ou on le voit ; sinon la tete dit « Vous etes hors
+/// ligne » dans une ligne qu'elle a deja, a l'oreille aussi. Rend vrai quand c'est
+/// le cercle.
+Future<bool> verifierCoupureEnConversation(
   WidgetTester tester,
   ReseauPilote reseau, {
   double clavier = 0,
@@ -164,17 +204,23 @@ Future<void> verifierCoupureEnConversation(
   expect(tester.getRect(teteConversation), tete);
   expect(tester.getRect(champ), placeDuChamp);
   _verifierLaLigneEcrite(tester, clavier);
-  expect(mentionHorsLigne, findsOneWidget);
-  final Rect mention = tester.getRect(mentionHorsLigne);
-  expect(tete.expandToInclude(mention), tete);
-  expect(_hauteurDesLettres(tester), greaterThanOrEqualTo(12));
-  verifierNeRecouvreRien(
-    mention,
-    placesAffichees(sauf: mentionHorsLigne, rognees: true),
+  final bool auCercle = verifierUnSeulSigne(
+    tester,
+    clavier: clavier,
+    tete: teteConversation,
   );
+  if (auCercle) {
+    verifierRienNeBouge(avant, placesAffichees());
+  } else {
+    expect(tete.expandToInclude(tester.getRect(mentionHorsLigne)), tete);
+    expect(_hauteurDesLettres(tester), greaterThanOrEqualTo(12));
+  }
   expect(
-    tester.getSemantics(teteConversation).label,
-    contains(t.commun.etats.horsLigne.titre),
+    tester
+        .getSemantics(teteConversation)
+        .label
+        .contains(t.commun.etats.horsLigne.titre),
+    !auCercle,
   );
 
   await reseau.retablir(tester);
@@ -186,6 +232,7 @@ Future<void> verifierCoupureEnConversation(
     isNot(contains(t.commun.etats.horsLigne.titre)),
   );
   expect(tester.takeException(), isNull);
+  return auCercle;
 }
 
 /// La ligne ou l'on ecrit se voit au-dessus du clavier, haut de [clavier].

@@ -89,7 +89,7 @@ void main() {
         final Map<String, Rect> avant = placesAffichees();
 
         await reseau.couper(tester);
-        verifierRienNeBouge(avant, placesAffichees(sauf: mentionHorsLigne));
+        verifierRienNeBouge(avant, placesAffichees());
         verifierLigneVisible(tester, _texte, haut: 0, bas: bas);
 
         await reseau.retablir(tester);

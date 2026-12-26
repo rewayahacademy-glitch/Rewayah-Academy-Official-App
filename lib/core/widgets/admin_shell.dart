@@ -25,10 +25,12 @@ import 'avatar_nom.dart';
 import 'bascule_theme.dart';
 import 'brand_logo.dart';
 import 'entete_page.dart';
+import 'halo_compte.dart' show HaloCompte, PastilleHaloCompte, nomLuDuCompte;
 import 'halo_lumiere.dart' show ArbitreLumieres;
 import 'lien_fleche.dart';
 import 'menu_actions.dart';
 import 'nav_shell.dart' show BoutonPanneau, Destination, PiedComptePanneau;
+import 'offline_banner.dart' show CoupureDiteAuCercle, PendantLaCoupure;
 import 'page_shell.dart';
 import 'pressable.dart';
 
@@ -374,7 +376,10 @@ class AdminShell extends StatelessWidget {
         // Sous 600, la barre mobile tient deja le haut de l'ecran (et sa marge
         // de securite) : le bandeau se pose sous elle.
         sousBarre: chrome == ChromeNavigation.barreBasse,
-        child: page,
+        // Pendant une coupure du reseau, le compte porte l'icone « hors ligne »,
+        // et se voit toujours : dans la barre du haut au telephone, sinon au
+        // pied de la colonne, que le `Scaffold` tient au-dessus du clavier.
+        child: CoupureDiteAuCercle(dite: true, enBas: false, child: page),
       );
     }
 
@@ -1693,26 +1698,50 @@ class _BoutonIcone extends StatelessWidget {
     required this.icone,
     required this.libelle,
     required this.onPress,
+    this.versLeCompte = false,
   });
 
   final IconData icone;
   final String libelle;
   final VoidCallback onPress;
 
+  /// Ce bouton mene au compte : comme le cercle des autres roles, il porte
+  /// l'icone « hors ligne » tant que le reseau est coupe.
+  final bool versLeCompte;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    return Pressable(
-      onPress: onPress,
-      libelleSemantique: libelle,
-      arrondiFocus: AppRadius.arrondiFull,
-      child: ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: AppTouchTarget.standard,
-          child: Center(
-            child: IconTheme(
-              data: palette.inkMuted.asIconTheme(size: AppSpacing.xxl),
-              child: Icon(icone),
+    final Widget dessin = IconTheme(
+      data: palette.inkMuted.asIconTheme(size: AppSpacing.xxl),
+      child: Icon(icone),
+    );
+    return PendantLaCoupure(
+      builder: (BuildContext _, bool coupe) => Pressable(
+        onPress: onPress,
+        libelleSemantique: nomLuDuCompte(
+          libelle,
+          etat: null,
+          coupe: versLeCompte && coupe,
+        ),
+        arrondiFocus: AppRadius.arrondiFull,
+        child: ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: AppTouchTarget.standard,
+            child: Center(
+              child: !versLeCompte
+                  ? dessin
+                  : Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        dessin,
+                        const PositionedDirectional(
+                          end: -HaloCompte.diametrePastille / 2,
+                          bottom: -HaloCompte.diametrePastille / 2,
+                          child: PastilleHaloCompte.coupure(),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),
@@ -1733,6 +1762,7 @@ class _BoutonCompte extends StatelessWidget {
     icone: AppIcons.profil.repos,
     libelle: t.nav.compte,
     onPress: onCompte,
+    versLeCompte: true,
   );
 }
 
@@ -1911,6 +1941,8 @@ class _BarreMobileState extends State<_BarreMobile> {
               icone: AppIcons.menu.repos,
               libelle: t.nav.admin.menu,
               onPress: () => Scaffold.of(contexte).openDrawer(),
+              // Sans place dans la barre, le compte est dans le menu.
+              versLeCompte: !compte,
             ),
           ),
           ecart,
