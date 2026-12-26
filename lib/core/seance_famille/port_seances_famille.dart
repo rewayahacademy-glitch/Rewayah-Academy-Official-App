@@ -379,12 +379,11 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
 
   @override
   Future<SeanceFamille?> derniere(String eleveId) async {
-    final Future<DateTime> heure = _reference();
-    final List<SeanceFamille> recentes = await _toutes();
+    final Future<DateTime> reference = _reference();
     final SeanceFamille? retenue = derniereParmi(
-      recentes,
+      await _toutes(),
       eleveId: eleveId,
-      referenceUtc: await heure,
+      referenceUtc: await reference,
     );
     if (retenue != null) return _avecHorloge(retenue);
     // Un eleve en pause depuis longtemps garde sa derniere seance.
