@@ -371,7 +371,6 @@ void main() {
     final p = t.admin.finance.reglagesPaie.point;
     expect(find.text(p.titre), findsOneWidget);
     expect(find.text(p.resume(heures: 24, n: 1)), findsOneWidget);
-    expect(find.text(p.cahierOui), findsOneWidget);
     await tester.tap(find.byKey(BlocReglagesPaie.cleChangerPoint));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -380,8 +379,6 @@ void main() {
         matching: find.byKey(ChoixNombre.clePlus),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(FeuillePointSeance.cleCahier));
     await tester.pumpAndSettle();
     final Finder bouton = find.byKey(FeuillePointSeance.cleConfirmer);
     await tester.ensureVisible(bouton);
@@ -392,9 +389,10 @@ void main() {
     expect(port.gestesPoint, hasLength(1));
     expect(port.gestesPoint.single.modifiableHeures, 25);
     expect(port.gestesPoint.single.aSuiviParSemaine, 1);
-    expect(port.gestesPoint.single.tientLieuDeCahier, isFalse);
+    // La valeur lue repart telle quelle : elle ne se choisit plus.
+    expect(port.gestesPoint.single.tientLieuDeCahier, isTrue);
+    expect(find.byType(Switch), findsNothing);
     expect(find.byKey(FeuillePointSeance.cleConfirmer), findsNothing);
-    expect(find.text(p.cahierNon), findsOneWidget);
   });
 
   testWidgets('sans serveur, aucun bloc', (WidgetTester tester) async {

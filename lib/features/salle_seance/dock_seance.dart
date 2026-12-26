@@ -70,8 +70,8 @@ enum FondBoutonAppel {
 /// Quitter la seance, apres confirmation : le dock (Quitter) et l'icone de
 /// sortie de l'en-tete guide passent par la meme question.
 ///
-/// Enseignant ([cahier], celui qui conduit la seance) : « Quitter et ouvrir le
-/// cahier », la suite est le cahier de transmission (S l.861-863). Jamais «
+/// Enseignant ([cahier], celui qui conduit la seance), le cours fini
+/// ([coursFini]) : « Quitter et ecrire le point », la suite est le cahier de transmission (S l.861-863). Jamais «
 /// Terminer pour tous » ni « Prolonger ». Le rail enseignant passe aussi par
 /// cette question.
 ///
@@ -85,9 +85,11 @@ Future<void> confirmerQuitterSeance(
   BuildContext context,
   VoidCallback quitter, {
   bool cahier = false,
+  bool coursFini = false,
   VoidCallback? reduire,
 }) async {
-  final String libelleQuitter = cahier
+  // Avant la fin du cours, le point ne s'ecrit pas encore : ne pas le promettre.
+  final String libelleQuitter = cahier && coursFini
       ? t.salle.seance.quitterCahier
       : t.salle.seance.sortir;
   if (reduire == null) {
@@ -97,7 +99,9 @@ Future<void> confirmerQuitterSeance(
       // Celui qui conduit : ses eleves restent sans lui, dit en premier.
       // L'eleve : « Vous pourrez revenir si la seance est encore ouverte. »
       consequence: cahier
-          ? t.salle.sortie.conduite
+          ? (coursFini
+                ? t.salle.sortie.conduite
+                : t.salle.sortie.conduiteAvantLaFin)
           : t.salle.seance.quitterConsequence,
       libelleConfirmer: cahier ? libelleQuitter : t.salle.quitter,
       libelleAnnuler: cahier ? t.salle.seance.rester : null,
@@ -590,6 +594,7 @@ class DockSeance extends StatelessWidget {
             context,
             quitter,
             cahier: vue.quitterOuvreCahier,
+            coursFini: vue.apresLaFin,
             // `onRetour` n'est donne par `/salle` que si l'appel continue hors
             // de l'ecran ; la question propose alors de reduire la salle plutot
             // que d'en sortir (jamais en Interface guidee, voir

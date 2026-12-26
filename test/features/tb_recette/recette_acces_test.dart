@@ -236,12 +236,12 @@ void main() {
         // ; la consequence pour les eleves dite avant le choix ; aucune action
         // sur la classe (ni terminer, ni prolonger).
         expect(find.text(t.salle.seance.rester), findsOneWidget);
-        expect(find.text(t.salle.seance.quitterCahier), findsOneWidget);
+        expect(find.text(t.salle.seance.sortir), findsOneWidget);
         expect(find.text(t.salle.sortie.reduire), findsOneWidget);
         expect(find.text(t.salle.sortie.conduiteReduire), findsOneWidget);
         expect(find.textContaining('erminer'), findsNothing);
         expect(find.textContaining('rolonger'), findsNothing);
-        await tester.tap(find.text(t.salle.seance.quitterCahier));
+        await tester.tap(find.text(t.salle.seance.sortir));
         await stabiliser(tester);
         expect(tester.takeException(), isNull);
         // La demonstration n'a pas de cahier : la sortie ramene a la liste.

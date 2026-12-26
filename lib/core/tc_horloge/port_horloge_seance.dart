@@ -86,6 +86,12 @@ final StreamProviderFamily<SessionClockVM, String> horlogeGroupeProvider =
           ref.watch(portHorlogeSeanceProvider).suivre(groupeId: groupeId),
     );
 
+/// La Classe dont le depassement sert pour une seance finie a [fin] : `null`
+/// quand elle est finie depuis un jour. Elle ne se rejoint plus, et sa Classe
+/// peut etre fermee ou tenue par un autre : le serveur refuserait la lecture.
+String? classePourDepassement(String? groupeId, DateTime fin) =>
+    DateTime.now().difference(fin) > const Duration(days: 1) ? null : groupeId;
+
 /// Le depassement reglé par la direction pour une Classe (le meme que celui de
 /// la salle, `horloge_classe`), ou la valeur de repli de core tant qu'il n'est
 /// pas lu ou que la seance n'a pas de Classe. Toute carte qui propose un acces

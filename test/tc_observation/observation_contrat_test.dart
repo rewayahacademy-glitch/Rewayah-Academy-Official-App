@@ -256,7 +256,13 @@ void main() {
       }
       expect(vus, <MotifIndisponibilite>{
         MotifIndisponibilite.presenceEnVerification,
+        // Lue, et pas encore entre : « L'observation attend l'arrivee ».
+        MotifIndisponibilite.enfantAbsent,
       });
+      expect(
+        _motif(_dispo(presence: EtatPresence.enAttente)),
+        MotifIndisponibilite.enfantAbsent,
+      );
       expect(
         _dispo(presence: EtatPresence.inconnu),
         isA<ObservationIndisponible>(),

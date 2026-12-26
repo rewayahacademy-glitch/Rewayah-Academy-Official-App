@@ -571,6 +571,7 @@
       "ecrireSurLaPage": "Write on the page"
     },
     "sortie": {
+      "conduiteAvantLaFin": "If you leave, your students stay in the room without you. You will write the end-of-session check once the class is over.",
       "reduire": "Minimize the room",
       "reduireNom": "Minimize",
       "reduireSemantique": "Minimize the room: the session continues and you still hear the class",
@@ -1167,6 +1168,9 @@
       "titreGuidee": "The session is over.",
       "retourAccueil": "Back to home",
       "enseignant": {
+        "sortie": "Left at",
+        "cahierApresLeCours": "After the class",
+        "phraseAvantLaFin": "You write the end-of-session check once the class is over, from “To finish”. As long as the room is open, you can come back in.",
         "terminee": "Ended",
         "phrase": "The end-of-session check is waiting for you. As long as it is missing, the month's pay waits.",
         "phraseSansEleve": "You have nothing to write for this session.",
@@ -6766,8 +6770,8 @@
       "observationErreur": "The setting could not be saved.",
       "observationCapaciteAbsente": "This setting is not available yet. Trying again will change nothing: an app update must be installed first.",
       "cahiers": {
-        "lien": "See the class handover notebooks",
-        "titre": "Class handover notebooks",
+        "lien": "See the class's earlier notebooks",
+        "titre": "Earlier class notebooks",
         "aide": "Read-only. Each opening of a notebook is written in the audit log, with your name.",
         "filtre": "Status",
         "filtreTous": "All statuses",
@@ -6793,7 +6797,7 @@
       "partage": {
         "titre": "Sharing of teaching reports",
         "interrupteur": "Share automatically with families",
-        "aide": "Families see the shareable observations once the notebook is validated. Internal notes stay private.",
+        "aide": "Families see the shareable observations once the end-of-session check is sent. Internal notes stay private.",
         "priorite": "Student exception → class → Default setting",
         "gererExceptions": "Manage individual exceptions",
         "indisponible": "The sharing setting is not available yet.",
@@ -7841,6 +7845,19 @@
       "chargerSuite": "Load older entries",
       "fin": "You have gone back to the first entry of the log.",
       "evenements": {
+        "presenceCorrigee": "Attendance corrected by the teacher",
+        "creneauClasseModifie": "Class schedule changed",
+        "eleveAjouteClasse": "Student added to a class",
+        "secondAppareil": "Second device requested in the room",
+        "microCoupe": "Microphone muted in the room",
+        "remplacementPris": "Session taken by a replacement",
+        "remplacementPret": "Replacement ready",
+        "remplacementPrevenu": "Replacement alert sent",
+        "seanceReporteeNouvelleDate": "New session date set",
+        "seanceReporteeRelance": "Reminder sent: new date to choose",
+        "seanceSansEleve": "Session with no student",
+        "seanceClotureeAuto": "Session closed automatically",
+        "seanceReporteeAuto": "Session postponed automatically",
         "observationEntree": "Observation visit started",
         "observationSortie": "Observation visit ended",
         "observationPolitiqueGroupeModifiee": "Class observation rules changed"
@@ -9156,8 +9173,6 @@
         "point": {
           "titre": "End-of-session check-in",
           "resume": "Can be corrected {heures} h after sending · \"Followed\" counts at most {n} times a week",
-          "cahierOui": "Replaces the session notebook",
-          "cahierNon": "Does not replace the session notebook",
           "changer": "Change the check-in settings",
           "intro": "These settings apply to all classes, for check-ins sent from now on.",
           "heures": "Time to correct a sent check-in",
@@ -9170,8 +9185,6 @@
           "aSuiviValeur": "{n} a week",
           "aSuiviMoins": "One time less",
           "aSuiviPlus": "One time more",
-          "cahier": "The check-in replaces the notebook",
-          "cahierDetail": "A session that has its check-in no longer waits for its notebook.",
           "confirmer": "Apply the settings",
           "attente": "Sending the settings…",
           "erreurValeur": "Rewayah refused these settings: a value is out of range. Check the time (1 to 168 h) and \"Followed\" (0 to 7).",
@@ -11928,7 +11941,6 @@
       "ligneFuseau": "{heure} ({fuseau}) · {duree}",
       "aucune": "No upcoming session for now",
       "aucuneDetail": "{dePrenom}'s next sessions will appear here as soon as they are scheduled.",
-      "habituelIndisponible": "The class's usual days are not shown here yet: only sessions already scheduled appear.",
       "indisponible": "The class schedule is not yet linked to this space."
     },
     "pageTravail": {
@@ -12651,7 +12663,7 @@
       "totalDetail": "What your sessions earn, excluding other income.",
       "aRecevoir": "To receive this month",
       "aRecevoirDetail": "Paid sessions, excluding those on hold and other income.",
-      "attenteCahierTotal": "Waiting for the end-of-session check: {montant}. Write the week's end-of-session check to release it.",
+      "attenteCahierTotal": "Waiting for the end-of-session check: {montant}. Write the missing checks to release this amount.",
       "heuresAssurees": "Hours taught",
       "heuresAssureesDetail": "The month's sessions that earned, at their retained length.",
       "classesActives": "Classes",
@@ -12715,8 +12727,8 @@
       "partielle": "4. A partial attendance counts",
       "partielleDetail": "A student present for part of the session is paid as a present student.",
       "montantSeance": "Session total",
-      "attenteCahier": "Waiting for the week's end-of-session check",
-      "attenteCahierDetail": "Nothing is paid to you for this session while the week's end-of-session check is missing. Once it is sent, this amount is paid to you.",
+      "attenteCahier": "Waiting for the end-of-session check",
+      "attenteCahierDetail": "Nothing is paid to you for this session while its end-of-session check is missing. Once it is sent, this amount is paid to you.",
       "attenteDirection": "Waiting for the management",
       "attenteDirectionDetail": "The management has yet to decide the pay for this session: no amount is set yet.",
       "attenteFonds": "Due, payment pending",
@@ -18699,11 +18711,11 @@
     },
     "salle": {
       "reporteeTitre": "Session postponed",
-      "reportee": "No teacher joined the room in time: the session is postponed. The new date will be announced in the app."
+      "reportee": "This session could not be held: it is postponed. The new date will be announced in the app."
     },
     "planning": {
       "section": "Postponed sessions",
-      "intro": "No teacher joined the room in time. Set the new date of each session: it will be held with the usual teacher.",
+      "intro": "These sessions did not take place: the teacher did not come, or left and no one took over. Set the new date for each one: it will be held with the class teacher.",
       "ligne": "Postponed session: {classe}",
       "ligneQuand": "Planned for {quand}",
       "fixer": "Set the new date",
@@ -24294,7 +24306,7 @@
     "famille": {
       "titre": "Session postponed · New date to come",
       "titreFixee": "Session postponed · New date set",
-      "aVenir": "The session on {quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.",
+      "aVenir": "The session on {quand} could not be held. The new date will be written here as soon as it is set.",
       "fixee": "The session on {quand} did not take place. It will take place on {nouvelle}, with the usual teacher: date set by {qui} on {le}.",
       "quiEnseignant": "the teacher",
       "quiDirection": "the management",

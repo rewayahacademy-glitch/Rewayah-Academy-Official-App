@@ -34,7 +34,6 @@ String _enTete(String mot) =>
 /// Le debut [utc] a l'heure murale que le serveur a rendue ([heure], [date]) :
 /// l'heure et le jour viennent ainsi de la meme source, jamais de l'appareil.
 /// `null` quand l'heure ne se lit pas.
-@visibleForTesting
 DateTime? debutMural(DateTime utc, {required String heure, String? date}) {
   final RegExpMatch? m = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(heure);
   if (m == null) return null;
@@ -70,7 +69,6 @@ DateTime? debutMural(DateTime utc, {required String heure, String? date}) {
 /// [debutUtc]). Le fuseau de la personne donne son decalage de MAINTENANT, qui
 /// n'est pas celui du cours quand l'heure change entre les deux ; si l'heure
 /// affichee n'est pas la sienne, le decalage du cours.
-@visibleForTesting
 DateTime maintenantMural(
   DateTime maintenantUtc, {
   required DateTime debutUtc,
@@ -154,13 +152,7 @@ class EnTeteRendezVous extends StatelessWidget {
     final DateTime? ici = debut == null || maintenantUtc == null
         ? null
         : maintenantMural(maintenantUtc!, debutUtc: debutUtc, debut: debut);
-    final int jours = ici == null
-        ? 0
-        : DateTime.utc(
-            debut!.year,
-            debut.month,
-            debut.day,
-          ).difference(DateTime.utc(ici.year, ici.month, ici.day)).inDays;
+    final int jours = ici == null ? 0 : LibellesGroupe.joursCivils(ici, debut!);
     final bool aujourdhui = ici != null && jours == 0;
     final String jour = debut == null
         ? (date ?? '')

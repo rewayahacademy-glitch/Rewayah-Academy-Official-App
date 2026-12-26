@@ -204,7 +204,7 @@ void main() {
           expect(find.text(t.salle.sortie.question), findsWidgets);
           expect(find.text(t.salle.sortie.conduiteReduire), findsOneWidget);
           expect(find.text(t.salle.sortie.reduire), findsOneWidget);
-          expect(find.text(t.salle.seance.quitterCahier), findsOneWidget);
+          expect(find.text(t.salle.seance.sortir), findsOneWidget);
           expect(find.text(t.salle.seance.rester), findsOneWidget);
           verifierUnSeulBoutonPlein(tester);
           await tester.tap(
@@ -252,8 +252,8 @@ void main() {
         avecReduire: false,
       );
       expect(find.text(t.salle.sortie.reduire), findsNothing);
-      expect(find.text(t.salle.sortie.conduite), findsOneWidget);
-      await tester.tap(find.text(t.salle.seance.quitterCahier));
+      expect(find.text(t.salle.sortie.conduiteAvantLaFin), findsOneWidget);
+      await tester.tap(find.text(t.salle.seance.sortir));
       await stabiliser(tester);
       expect(faits, <String>['quitter']);
     });

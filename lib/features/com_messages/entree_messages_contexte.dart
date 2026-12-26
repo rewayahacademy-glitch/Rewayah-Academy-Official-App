@@ -522,9 +522,11 @@ class _EntreeMessagesContexteState
           };
     final String? fonction = p.fonction;
     final bool enOuverture = _ouverture == c.cle;
+    // « Ecrire a #Ra_staff » nomme deja l'equipe : dessous, l'objet, jamais le
+    // meme mot une seconde fois.
     final String legende = enOuverture
         ? e.ouverture
-        : nommee
+        : nommee || (c.nature == NatureInterlocuteur.administration)
         ? (fonction ?? c.objet.libelle)
         : fonction == null
         ? p.nomAffiche

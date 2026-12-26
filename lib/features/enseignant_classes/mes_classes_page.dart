@@ -29,7 +29,7 @@ import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
-    show depassementClasseProvider;
+    show classePourDepassement, depassementClasseProvider;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -272,7 +272,11 @@ class MesClassesPage extends ConsumerWidget {
           ...basculesSeance(
             s.debut,
             s.fin,
-            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+            grace: ref.watch(
+              depassementClasseProvider(
+                classePourDepassement(s.groupeId, s.fin),
+              ),
+            ),
           ),
       ];
       corps = (double largeurMin) => CadenceSeance(

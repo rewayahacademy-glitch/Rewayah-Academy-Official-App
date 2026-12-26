@@ -571,6 +571,7 @@
       "ecrireSurLaPage": "Écrire sur la page"
     },
     "sortie": {
+      "conduiteAvantLaFin": "Si vous quittez, vos élèves restent dans la salle sans vous. Vous écrirez le point de fin de séance une fois le cours fini.",
       "reduire": "Réduire la salle",
       "reduireNom": "Réduire",
       "reduireSemantique": "Réduire la salle\u00a0: la séance continue et vous entendez toujours la classe",
@@ -1167,6 +1168,9 @@
       "titreGuidee": "La séance est terminée.",
       "retourAccueil": "Retour à l'accueil",
       "enseignant": {
+        "sortie": "Sortie",
+        "cahierApresLeCours": "Après le cours",
+        "phraseAvantLaFin": "Le point de fin de séance s'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.",
         "terminee": "Terminée",
         "phrase": "Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.",
         "phraseSansEleve": "Vous n'avez rien à écrire pour cette séance.",
@@ -6766,8 +6770,8 @@
       "observationErreur": "Le réglage n'a pas pu être enregistré.",
       "observationCapaciteAbsente": "Ce réglage n'est pas encore disponible. Réessayer n'y changera rien\u00a0: une mise à jour de l'application doit d'abord être installée.",
       "cahiers": {
-        "lien": "Voir les cahiers de la classe",
-        "titre": "Cahiers de la classe",
+        "lien": "Voir les anciens cahiers de la classe",
+        "titre": "Anciens cahiers de la classe",
         "aide": "Lecture seule. Chaque ouverture d'un cahier est inscrite au journal d'audit, avec votre nom.",
         "filtre": "État",
         "filtreTous": "Tous les états",
@@ -6793,7 +6797,7 @@
       "partage": {
         "titre": "Partage des comptes rendus pédagogiques",
         "interrupteur": "Partager automatiquement avec les familles",
-        "aide": "Les familles voient les observations partageables après validation du cahier. Les notes internes restent privées.",
+        "aide": "Les familles voient les observations partageables une fois le point de fin de séance envoyé. Les notes internes restent privées.",
         "priorite": "Exception élève → classe → Réglage par défaut",
         "gererExceptions": "Gérer les exceptions individuelles",
         "indisponible": "Le réglage de partage n'est pas encore disponible.",
@@ -7934,6 +7938,19 @@
       "chargerSuite": "Charger les entrées plus anciennes",
       "fin": "Vous êtes remonté jusqu'à la première entrée du journal.",
       "evenements": {
+        "presenceCorrigee": "Présence corrigée par l'enseignant",
+        "creneauClasseModifie": "Horaire d'une classe modifié",
+        "eleveAjouteClasse": "Élève ajouté à une classe",
+        "secondAppareil": "Second appareil demandé dans la salle",
+        "microCoupe": "Micro coupé dans la salle",
+        "remplacementPris": "Séance prise par un remplaçant",
+        "remplacementPret": "Remplaçant prêt",
+        "remplacementPrevenu": "Alerte de remplacement envoyée",
+        "seanceReporteeNouvelleDate": "Nouvelle date de séance fixée",
+        "seanceReporteeRelance": "Nouvelle date à choisir : rappel envoyé",
+        "seanceSansEleve": "Séance sans élève",
+        "seanceClotureeAuto": "Séance close d'office",
+        "seanceReporteeAuto": "Séance reportée d'office",
         "observationEntree": "Visite d'observation commencée",
         "observationSortie": "Visite d'observation terminée",
         "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées"
@@ -9249,8 +9266,6 @@
         "point": {
           "titre": "Point de fin de séance",
           "resume": "Corrigeable {heures} h après l'envoi · «\u00a0A suivi\u00a0» compte au plus {n} fois par semaine",
-          "cahierOui": "Tient lieu de cahier",
-          "cahierNon": "Ne remplace pas le cahier",
           "changer": "Changer les réglages du point",
           "intro": "Ces réglages valent pour toutes les classes, pour les points envoyés à partir de maintenant.",
           "heures": "Délai de correction d'un point envoyé",
@@ -9263,8 +9278,6 @@
           "aSuiviValeur": "{n} par semaine",
           "aSuiviMoins": "Une fois de moins",
           "aSuiviPlus": "Une fois de plus",
-          "cahier": "Le point tient lieu de cahier",
-          "cahierDetail": "Une séance qui a son point n'attend plus son cahier.",
           "confirmer": "Appliquer les réglages",
           "attente": "Envoi des réglages…",
           "erreurValeur": "Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et «\u00a0A suivi\u00a0» (0 à 7).",
@@ -11919,7 +11932,6 @@
       "ligneFuseau": "{heure} ({fuseau}) · {duree}",
       "aucune": "Aucune séance à venir pour l'instant",
       "aucuneDetail": "Les prochaines séances {dePrenom} apparaîtront ici dès qu'elles seront programmées.",
-      "habituelIndisponible": "Les jours habituels de la classe ne sont pas encore affichés ici\u00a0: seules les séances déjà programmées apparaissent.",
       "indisponible": "Le planning de la classe n'est pas encore relié à cet espace."
     },
     "pageTravail": {
@@ -12639,7 +12651,7 @@
       "totalDetail": "Ce que rapportent vos séances, hors autres revenus.",
       "aRecevoir": "À recevoir ce mois-ci",
       "aRecevoirDetail": "Les séances payées, hors attentes et hors autres revenus.",
-      "attenteCahierTotal": "En attente du point de fin de séance : {montant}. Écrivez le point de fin de séance de la semaine pour le débloquer.",
+      "attenteCahierTotal": "En attente du point de fin de séance\u00a0: {montant}. Écrivez les points qui manquent pour débloquer cette somme.",
       "heuresAssurees": "Heures assurées",
       "heuresAssureesDetail": "Les séances du mois qui ont rapporté, à leur durée retenue.",
       "classesActives": "Classes",
@@ -12703,8 +12715,8 @@
       "partielle": "4. Une présence en partie compte",
       "partielleDetail": "Un élève présent pendant une partie de la séance est payé comme un élève présent.",
       "montantSeance": "Total de la séance",
-      "attenteCahier": "En attente du point de fin de séance de la semaine",
-      "attenteCahierDetail": "Rien ne vous est versé pour cette séance tant que le point de fin de séance de la semaine manque. Une fois ce point envoyé, ce montant vous est versé.",
+      "attenteCahier": "En attente du point de fin de séance",
+      "attenteCahierDetail": "Rien ne vous est versé pour cette séance tant que son point de fin de séance manque. Une fois ce point envoyé, ce montant vous est versé.",
       "attenteDirection": "En attente de la direction",
       "attenteDirectionDetail": "La direction doit encore décider de la paie de cette séance\u00a0: aucun montant n'est encore fixé.",
       "attenteFonds": "Due, versement en attente",
@@ -18687,11 +18699,11 @@
     },
     "salle": {
       "reporteeTitre": "Séance reportée",
-      "reportee": "Aucun enseignant n'a rejoint la salle à temps\u00a0: la séance est reportée. La nouvelle date sera annoncée dans l'application."
+      "reportee": "Cette séance n'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l'application."
     },
     "planning": {
       "section": "Séances reportées",
-      "intro": "Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance\u00a0: elle se tiendra avec l'enseignant du cours.",
+      "intro": "Ces séances n'ont pas eu lieu : l'enseignant n'est pas venu, ou il est sorti et personne n'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l'enseignant du cours.",
       "ligne": "Séance reportée\u00a0: {classe}",
       "ligneQuand": "Prévue le {quand}",
       "fixer": "Fixer la nouvelle date",
@@ -24282,7 +24294,7 @@
     "famille": {
       "titre": "Séance reportée · Nouvelle date à venir",
       "titreFixee": "Séance reportée · Nouvelle date fixée",
-      "aVenir": "La séance du {quand} n'a pas eu lieu\u00a0: aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
+      "aVenir": "La séance du {quand} n'a pas pu se tenir. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
       "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant du cours\u00a0: date fixée par {qui} le {le}.",
       "quiEnseignant": "l'enseignant",
       "quiDirection": "la direction",

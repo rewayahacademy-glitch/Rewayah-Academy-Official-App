@@ -35,6 +35,7 @@ class SeanceReportee {
     required this.fin,
     required this.fuseau,
     required this.enseignant,
+    this.groupeId,
     this.proposee,
     this.echeance,
     this.relanceLe,
@@ -47,6 +48,9 @@ class SeanceReportee {
 
   /// La seance non tenue.
   final String seanceId;
+
+  /// La classe ; nulle si le serveur ne la dit pas.
+  final String? groupeId;
 
   /// Le nom de la classe.
   final String classe;
@@ -95,6 +99,7 @@ class SeanceReportee {
     fin: fin,
     fuseau: fuseau,
     enseignant: enseignant,
+    groupeId: groupeId,
     fixee: date,
   );
 }
