@@ -348,14 +348,16 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
       // Reseau coupe compris : la demande etait peut-etre deja arrivee.
       (apres, echec) = (null, r.echec);
     }
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = echec;
     // Dans tous les cas la file est relue : une relance dont la reponse s'est
     // perdue doit y apparaitre.
     conteneur.invalidate(courrielsFileProvider);
-    echec == null ? avis.reussite(r.relance) : avis.echec(echec);
+    phrase == null ? avis.reussite(r.relance) : avis.echec(phrase);
     if (!mounted) return;
     setState(() {
       _relances.remove(c.id);
-      if (echec == null) {
+      if (phrase == null) {
         _gestes.confirmer(
           (PageCurseur<CourrielSortant> p) => p.changee(
             (CourrielSortant x) => x.id == c.id ? c.remisEnFile() : x,
