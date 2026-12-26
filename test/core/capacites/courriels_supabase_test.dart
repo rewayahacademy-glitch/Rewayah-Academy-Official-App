@@ -6,6 +6,7 @@ import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/courriels_supabase.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _Faux {
@@ -99,17 +100,34 @@ void main() {
     );
   });
 
-  test('lister : filtre, limite et decodage', () async {
+  Map<String, Object?> pageBrute(List<Object?> lignes) => <String, Object?>{
+    'lignes': lignes,
+    'total': 123,
+    'suivant': 'la-suite',
+    'taille': 20,
+  };
+
+  test('page : statut, suite et decodage', () async {
     final _Faux faux = _Faux(
-      (_, _) => <Object?>[_ligne(), _ligne(statut: 'echec')],
+      (_, _) => pageBrute(<Object?>[_ligne(), _ligne(statut: 'echec')]),
     );
-    final List<CourrielSortant> l = await _adaptateur(faux)
-        .lister(statut: StatutCourriel.echec, limite: 50);
-    expect(faux.appels.single.$1, 'admin_courriels_lister');
-    expect(faux.appels.single.$2, <String, dynamic>{
-      'p_statut': 'echec',
-      'p_limite': 50,
-    });
+    final PageCurseur<CourrielSortant> premiere = await _adaptateur(faux)
+        .page();
+    expect((premiere.total, premiere.taille), (123, 20));
+    await _adaptateur(faux)
+        .page(statut: StatutCourriel.echec, curseur: premiere.suivant);
+    expect(
+      <String>{for (final (String f, _) in faux.appels) f},
+      <String>{'admin_courriels_page'},
+    );
+    expect(
+      <Object?>[for (final (_, Map<String, dynamic>? p) in faux.appels) p],
+      <Object?>[
+        <String, dynamic>{'p_statut': null, 'p_curseur': null},
+        <String, dynamic>{'p_statut': 'echec', 'p_curseur': 'la-suite'},
+      ],
+    );
+    final List<CourrielSortant> l = premiere.lignes;
     expect(l, hasLength(2));
     expect(l.first.statut, StatutCourriel.envoye);
     expect(l.first.envoyeLe, isNotNull);
@@ -119,13 +137,24 @@ void main() {
   });
 
   test(
-    'lister : rien vaut une liste vide, un statut inconnu est refuse',
+    'page : une reponse illisible ou un statut inconnu est refuse',
     () async {
-      expect(await _adaptateur(_Faux((_, _) => null)).lister(), isEmpty);
+      for (final Object? brut in <Object?>[
+        null,
+        pageBrute(<Object?>[_ligne(statut: 'perdu')]),
+      ]) {
+        await expectLater(
+          _adaptateur(_Faux((_, _) => brut)).page(),
+          throwsA(isA<FormatException>()),
+        );
+      }
       await expectLater(
-        _adaptateur(_Faux((_, _) => <Object?>[_ligne(statut: 'perdu')]))
-            .lister(),
-        throwsA(isA<FormatException>()),
+        _adaptateur(_Faux((_, _) => throw _pg('42501'))).page(),
+        throwsA(isA<PermissionInsuffisante>()),
+      );
+      await expectLater(
+        _adaptateur(_Faux((_, _) => throw _pg('PGRST202'))).page(),
+        throwsA(isA<CapaciteIndisponible>()),
       );
     },
   );

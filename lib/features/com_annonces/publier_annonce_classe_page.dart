@@ -67,19 +67,16 @@ class PublierAnnonceClassePage extends ConsumerWidget {
     }
 
     final String titre = t.com.socle.navigation.provisoire.publierAnnonceTitre;
+    // Ce que la personne peut faire dans cette Classe.
     final AsyncValue<AnnoncesDeLaClasse> classe = ref.watch(
-      annoncesDeClasseProvider(groupeId),
+      annoncesDeClasseProvider((classeId: groupeId, curseur: null)),
     );
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final p = t.com.annonces.publieur;
     Widget page(Widget corps) => PageShell(
       titre: titre,
       onRetour: retour,
-      // D-FUS-3 : seul le bandeau hors ligne des Communications, avec la
-      // phrase des annonces (COM-R-4 8.3-2).
-      bandeauHorsLigne: BandeauHorsLigneCommunication(
-        message: t.com.annonces.administration.horsLigne,
-      ),
+      mentionHorsLigne: true,
       child: corps,
     );
     if (classe.hasError) {
@@ -96,9 +93,8 @@ class PublierAnnonceClassePage extends ConsumerWidget {
             : VueEtatCommunication.depuisErreur(
                 erreur,
                 horsLigne: horsLigne,
-                onReessayer: () =>
-                    ref.invalidate(annoncesDeClasseProvider(groupeId)),
-                sousBandeau: true,
+                onReessayer: () => ref.invalidate(annoncesDeClasseProvider),
+                coupureDejaDite: true,
               ),
       );
     }
@@ -136,7 +132,7 @@ class PublierAnnonceClassePage extends ConsumerWidget {
             horloge: horloge,
             onQuitter: retour,
             onConfirmee: (AnnonceConfirmee _) =>
-                ref.invalidate(annoncesDeClasseProvider(groupeId)),
+                ref.invalidate(annoncesDeClasseProvider),
           ),
     );
   }

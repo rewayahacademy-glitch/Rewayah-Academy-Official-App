@@ -25,7 +25,6 @@ import '../../core/widgets/badge_non_lu.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pressable.dart';
-import '../../core/widgets/vue_etat_communication.dart';
 import '../suivi_foyer/composants_historique.dart';
 import '../suivi_foyer/filtres_historique.dart';
 import 'cloche/contenu_cloche.dart';
@@ -64,8 +63,7 @@ class NotificationsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final GoRouter routeur = GoRouter.of(context);
     return PageShell(
-      // D-FUS-3 : seul le bandeau hors ligne des Communications.
-      bandeauHorsLigne: const BandeauHorsLigneCommunication(),
+      mentionHorsLigne: true,
       titre: t.notifications.titre,
       onRetour:
           onRetour ?? () => retourBureau(context, repli: Routes.tuteurAccueil),

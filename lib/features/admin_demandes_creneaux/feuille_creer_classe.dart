@@ -19,6 +19,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/menu_filtre.dart';
+import 'dossier_creneau.dart' show phraseEnseignantsCreneau;
 import 'feuilles_demande.dart';
 import 'libelles_demandes_creneaux.dart';
 
@@ -113,7 +114,15 @@ class _EtatCreerClasse extends ConsumerState<FeuilleCreerClasse> {
         ),
         Ecart.vLg,
         if (g.enseignantsPossibles > 0) ...<Widget>[
-          contexteFeuille(context, k.possibles(n: g.enseignantsPossibles)),
+          contexteFeuille(
+            context,
+            g.candidatsARecevoir > 0
+                ? phraseEnseignantsCreneau(
+                    g.enseignantsActifs,
+                    candidats: g.candidatsARecevoir,
+                  )
+                : k.possibles(n: g.enseignantsActifs),
+          ),
           Ecart.vSm,
         ],
         Align(

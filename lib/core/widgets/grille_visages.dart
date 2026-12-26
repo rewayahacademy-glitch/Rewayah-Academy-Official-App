@@ -298,6 +298,7 @@ class GrilleVisages extends StatefulWidget {
     this.largeurMax = largeurMaxCadre,
     this.coteMin = coteMinCadre,
     this.pagesSurLeCote = false,
+    this.enFile = false,
   });
 
   /// Les cadres, dans l'ordre de lecture.
@@ -317,6 +318,13 @@ class GrilleVisages extends StatefulWidget {
 
   /// Vrai : les fleches des pages sont a cote de la grille, pas dessous.
   final bool pagesSurLeCote;
+
+  /// Vrai : quand tous ne tiennent pas, une seule rangee qu'on fait glisser du
+  /// doigt, au lieu des pages (telephone debout, sous le tableau).
+  final bool enFile;
+
+  /// La cle de la rangee qui glisse.
+  static const Key cleFile = ValueKey<String>('grille-visages-file');
 
   /// La cle de la grille (tests, captures).
   static const Key cle = ValueKey<String>('grille-visages');
@@ -558,8 +566,36 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
             ],
           );
         }
+        if (widget.enFile) return _file(place, rapport, reduit: reduit);
         return _paginee(contexte, d, place, sens, reduit: reduit);
       },
+    );
+  }
+
+  /// Une rangee qui glisse : deux visages et le debut du troisieme, qui dit
+  /// qu'il y en a d'autres.
+  Widget _file(Size place, double rapport, {required bool reduit}) {
+    _pagesAvant = 1;
+    final double largeur = math.min(
+      place.height * rapport,
+      (place.width - 2 * widget.ecart) / 2.4,
+    );
+    return Center(
+      child: SizedBox(
+        height: largeur / rapport,
+        child: ListView.separated(
+          key: GrilleVisages.cleFile,
+          scrollDirection: Axis.horizontal,
+          itemCount: _poses.length,
+          separatorBuilder: (BuildContext _, int _) =>
+              SizedBox(width: widget.ecart),
+          itemBuilder: (BuildContext _, int i) => SizedBox(
+            key: _poses[i].cle,
+            width: largeur,
+            child: _anime(_poses[i], reduit: reduit),
+          ),
+        ),
+      ),
     );
   }
 

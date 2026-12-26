@@ -2279,3 +2279,62 @@ l'entrée sans geste ») sans l'effacer.
   croix d'un panneau, dessous, répond (vaut pour toute annonce de la salle sans lien).
 
 **Limite.** Rien de cela n'est essayé en production ni par le directeur.
+
+## D-048 (25/12/2026). L'enseignant, son téléphone couché : une bande de chaque côté, rien sur la page
+
+Le directeur : « le problème ce n'est pas que le tableau et les outils soient là (d'ailleurs on peut le garder pour
+mobile). Le problème c'est son affichage, tellement bordélique, tout s'affiche dans tous les sens sans aucun ordre
+logique. » Disposition vue et retenue par le pilote sur images, le même jour ; montrée au directeur.
+
+- **Frontière exacte** : plus large que haut, moins de 1024 points de large **et** moins de 480 de haut. Un grand
+  téléphone (844, 932) quitte la mise en page de l'ordinateur, pour toute la salle. Une tablette (600 de haut et plus) et
+  un ordinateur ne changent pas ; seule une fenêtre d'ordinateur réduite sous ces deux mesures à la fois la reçoit.
+- **Devant le tableau ou une page** : au début, le temps, une case (l'élève qui récite, ou le Pointeur en main), micro,
+  caméra, « Plus », quitter ; à la fin, l'écriture seule, couleur et épaisseur derrière un bouton. La page prend toute la
+  hauteur et ne bouge pas quand on prend un outil. L'enseignant ne s'y voit pas.
+- **Exception datée à la règle du 11/12/2026** (« tout s'efface ensemble ») : ces deux bandes restent visibles, car elles
+  ne couvrent rien. La règle demeure au téléphone debout, sur tablette en portrait et chez l'élève.
+- **« Plus »** porte ce qui n'a pas de place (fermer le tableau, élèves, voir la classe, Pointeur, réduire la salle) ;
+  ouvert, la bande de l'écriture s'efface et la page le referme d'un toucher, sans trait.
+- **Ce qui se dit en haut de la page** (message de la caméra, fin de la séance) y reste huit secondes ; le compte de la
+  dernière minute et une connexion perdue y restent.
+- **Moins de 320 de haut** (téléphone couché dans un navigateur, barre d'adresse affichée) : cinq cases de 48 par bande au
+  lieu de six, rien de coupé jusqu'à 256. « Tout effacer » passe sur la carte de la couleur ; la case de l'élève qui récite
+  s'en va, et « Plus » pose et repose le Pointeur. Le temps reste.
+- **Ce que dit l'île** (« X récite », la pause) s'ouvre à côté de la bande, au-dessus de la page : le micro reste libre.
+  Un message de la caméra se redit à chaque nouvel essai refusé.
+- **Validée par le directeur** le 25/12/2026, sur images : « Pour les maquettes, je valide. »
+- Le lot « grands téléphones couchés » est abandonné : cette disposition fait mieux (8 élèves visibles sur 8, au lieu de 3).
+
+**Limites.** Tourner le téléphone pendant un trait garde ce qui est tracé ; la suite du même geste est perdue, il faut
+reposer le doigt. Rien de tout cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
+
+## D-049 (25/12/2026). L'enseignant, son téléphone debout : le tableau et l'écriture s'ouvrent aussi
+
+Le directeur : « le tableau lorsqu'il n'est pas couché. Actuellement, on ne peut pas l'activer. Quand le téléphone est en
+vertical, il n'y a pas d'action pour activer le tableau. On doit le mettre en horizontal pour voir l'action. C'est pas
+bon. » **Remplace**, pour le téléphone, la règle du 11/11/2026 (« ni écriture ni ouverture du tableau ; utilisez une tablette
+ou un ordinateur ») ; la phrase est retirée.
+
+- **« Plus »** porte en tête « Écrire sur la page » (une page est ouverte) et « Tableau ». Ouvrir le tableau met le stylo en
+  main et referme le menu ; « Fermer le tableau » repose le stylo.
+- **De haut en bas** : le temps dans sa rangée, le tableau en 16:9 sur toute la largeur, une seule rangée d'outils (les mêmes
+  que couché, dans le même ordre, couleur et épaisseur derrière un bouton), les élèves dans la place libre, la barre de
+  l'appel à sa place de toujours. Rien sur le tableau. Pour écrire sur une page, elle prend la place du tableau et des élèves.
+- **Les visages** rapetissent jusqu'à leur place sans sauter, et la barre ne bouge jamais (pilote, 25/12/2026). Quand ils ne
+  tiennent pas tous (320 de large, texte doublé), une seule rangée qu'on fait glisser du doigt.
+- **Le réseau tombe, le tableau ne bouge pas** (pilote, 25/12/2026) : « Reconnexion », « Image coupée » ou « Réseau
+  faible » s'écrit dans une place toujours réservée sous le temps, à la taille du reste du texte. Sur le tableau, la phrase
+  entière se lit huit secondes sous les outils ; **sur une page du Coran, rien ne se pose** : les deux mots suffisent, le
+  lecteur d'écran lit la phrase. Quand « Visite de contrôle possible. » ne tient pas à côté (texte doublé), les deux mots la
+  remplacent à l'écran le temps de le dire, et le lecteur d'écran la lit toujours. **Une visite en cours reste toujours
+  écrite**, pendant la pause aussi ; le réseau n'a alors que son point.
+  Le texte de la mention ne se raccourcit jamais (ADR-011). Le message de la caméra a un fond opaque.
+- **Ce qui se dit** (caméra, connexion) se pose sous les outils. La carte du trait aussi ; à 320 de large, elle passe sur la
+  barre le temps du choix. « X récite » et la pause s'ouvrent depuis le temps et couvrent le haut du tableau huit secondes.
+- **Toucher l'outil tenu** le repose : la page se lit et se tourne de nouveau. Tant qu'on écrit, le doigt ne tourne pas la page.
+- **Tourner le téléphone** garde tout, dans les deux sens : l'outil, la couleur, le menu, et le trait commencé continue sous le
+  doigt (la limite écrite en D-048 disparaît).
+- La tablette (600 et plus) ne change pas.
+
+**Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.

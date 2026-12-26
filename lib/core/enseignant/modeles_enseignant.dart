@@ -11,6 +11,7 @@ import '../admin/service_groupes.dart' show TypePublicGroupe;
 import '../capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../coran/service_coran.dart' show PositionLecture;
 import '../domain/enums.dart';
+import '../gestion_eleves/page_curseur.dart';
 import '../planning/service_planning.dart' show Creneau, numeroDeSeance;
 import '../presence/service_presence.dart' show EtatPresence;
 import '../seance_annulee/motif_annulation.dart';
@@ -351,39 +352,28 @@ class GroupeEnseignant {
   bool get complet => nbMembres >= seuilMax;
 }
 
-/// Une seance terminee dont le cahier manque.
-///
-/// C'est la file que `ENS-02` affiche sous « rapports en attente », et dont une
-/// ligne disparait d'elle-meme des que le cahier est depose.
+/// Une seance tenue qui attend son point de fin de seance, ou son cahier : une
+/// ligne de « A terminer », qui disparait d'elle-meme une fois le point envoye
+/// ou le cahier depose.
 @immutable
-class CahierEnRetard {
-  /// Cree une ligne de retard.
-  const CahierEnRetard({
+class LigneATerminer {
+  /// Cree une ligne.
+  const LigneATerminer({
     required this.seanceId,
     required this.debut,
-    required this.fin,
-    required this.nbParticipants,
-    required this.heuresDeRetard,
+    this.point = false,
     this.groupeId,
-    this.groupeLibelle,
-    this.echeance,
-    this.parSeance = false,
+    this.classe,
   });
 
-  /// Lit une ligne de `mes_rapports_en_attente()`.
-  factory CahierEnRetard.depuisJson(Map<String, dynamic> json) =>
-      CahierEnRetard(
-        seanceId: json['session_id'] as String,
-        debut:
-            DateTime.tryParse(json['started_at'] as String? ?? '')?.toLocal() ??
-            DateTime.now(),
-        fin:
-            DateTime.tryParse(json['ended_at'] as String? ?? '')?.toLocal() ??
-            DateTime.now(),
-        nbParticipants: (json['nb_participants'] as num?)?.toInt() ?? 0,
-        heuresDeRetard: (json['heures_de_retard'] as num?)?.toInt() ?? 0,
+  /// Lit une ligne de `enseignant_a_terminer_page()`.
+  factory LigneATerminer.depuisJson(Map<String, Object?> json) =>
+      LigneATerminer(
+        seanceId: json['session_id']! as String,
+        debut: DateTime.parse('${json['debut']}').toLocal(),
+        point: json['geste'] == 'point',
         groupeId: json['groupe_id'] as String?,
-        groupeLibelle: json['groupe_libelle'] as String?,
+        classe: json['classe'] as String?,
       );
 
   /// La seance concernee.
@@ -392,48 +382,105 @@ class CahierEnRetard {
   /// Quand elle a commence.
   final DateTime debut;
 
-  /// Quand elle s'est terminee.
-  final DateTime fin;
+  /// Vrai : elle attend son point de fin de seance. Faux : son cahier.
+  final bool point;
 
-  /// Combien d'eleves elle comptait.
-  final int nbParticipants;
-
-  /// Depuis combien d'heures le cahier manque.
-  final int heuresDeRetard;
-
-  /// Le groupe, s'il y en avait un.
+  /// La Classe, s'il y en avait une.
   final String? groupeId;
 
-  /// Le nom du groupe, s'il y en avait un.
-  final String? groupeLibelle;
+  /// Le nom de la Classe, s'il y en avait une.
+  final String? classe;
+}
 
-  /// L'echeance du rappel : fin de la seance plus `cahier.echeance_heures` (24
-  /// h). Un rappel, sans effet sur la paie. Nulle tant que le serveur ne la
-  /// rend pas.
-  final DateTime? echeance;
+/// Une page de « A terminer » : les points d'abord, puis les cahiers, la seance
+/// la plus ancienne en tete (l'ordre du serveur).
+@immutable
+class PageATerminer extends PageCurseur<LigneATerminer> {
+  /// Cree la page.
+  const PageATerminer({
+    required super.lignes,
+    required super.total,
+    required super.suivant,
+    required super.taille,
+    this.classesPoint = const <String>{},
+    this.classesCahier = const <String>{},
+    this.recentes = const <String, bool>{},
+  });
 
-  /// Vrai quand la seance suit la regle PAR SEANCE : son cahier libere sa paie.
-  /// Rendu par le serveur ; faux tant qu'il ne le rend pas (regle de la
-  /// semaine).
-  final bool parSeance;
+  /// Lit la reponse de `enseignant_a_terminer_page()`.
+  factory PageATerminer.depuisJson(Object? json) {
+    final PageCurseur<LigneATerminer> page =
+        PageCurseur<LigneATerminer>.depuisJson(json, LigneATerminer.depuisJson);
+    final Map<Object?, Object?> tout = json! as Map<Object?, Object?>;
+    Set<String> classes(String geste) => <String>{
+      if (tout['classes'] case final Map<Object?, Object?> c)
+        for (final MapEntry<Object?, Object?> e in c.entries)
+          if (e.value case final Map<Object?, Object?> v when v[geste] == true)
+            '${e.key}',
+    };
+    return PageATerminer(
+      lignes: page.lignes,
+      total: page.total,
+      suivant: page.suivant,
+      taille: page.taille,
+      classesPoint: classes('point'),
+      classesCahier: classes('cahier'),
+      recentes: <String, bool>{
+        if (tout['recentes'] case final Map<Object?, Object?> r)
+          for (final MapEntry<Object?, Object?> e in r.entries)
+            '${e.key}': e.value == true,
+      },
+    );
+  }
 
-  /// La meme ligne avec ce que `mes_cahiers_echeances` rend pour elle.
-  CahierEnRetard avecEcheance({DateTime? echeance, required bool parSeance}) =>
-      CahierEnRetard(
-        seanceId: seanceId,
-        debut: debut,
-        fin: fin,
-        nbParticipants: nbParticipants,
-        heuresDeRetard: heuresDeRetard,
-        groupeId: groupeId,
-        groupeLibelle: groupeLibelle,
-        echeance: echeance,
-        parSeance: parSeance,
+  /// La page de [toutes] qui suit [curseur], comme le serveur la rend : la
+  /// demonstration et les essais. [parSeance] : les seances dont le cahier
+  /// libere sa propre paie.
+  factory PageATerminer.enMemoire(
+    List<LigneATerminer> toutes, {
+    String? curseur,
+    Set<String> parSeance = const <String>{},
+  }) {
+    final List<LigneATerminer> tries = List<LigneATerminer>.of(toutes)
+      ..sort(
+        (LigneATerminer a, LigneATerminer b) => a.point == b.point
+            ? a.debut.compareTo(b.debut)
+            : a.point
+            ? -1
+            : 1,
       );
+    final PageCurseur<LigneATerminer> page =
+        PageCurseur<LigneATerminer>.enMemoire(tries, curseur: curseur);
+    return PageATerminer(
+      lignes: page.lignes,
+      total: page.total,
+      suivant: page.suivant,
+      taille: page.taille,
+      classesPoint: <String>{
+        for (final LigneATerminer l in toutes)
+          if (l.point) ?l.groupeId,
+      },
+      classesCahier: <String>{
+        for (final LigneATerminer l in toutes)
+          if (!l.point) ?l.groupeId,
+      },
+      recentes: <String, bool>{
+        for (final LigneATerminer l in toutes)
+          l.seanceId: parSeance.contains(l.seanceId),
+      },
+    );
+  }
 
-  /// Vrai au dela de vingt-quatre heures : c'est le seuil a partir duquel la
-  /// Journee parle de retard et non plus d'attente.
-  bool get enRetard => heuresDeRetard >= 24;
+  /// Les Classes dont une seance attend son point.
+  final Set<String> classesPoint;
+
+  /// Les Classes dont une seance attend son cahier.
+  final Set<String> classesCahier;
+
+  /// Les seances de moins de deux jours qui attendent encore : la premiere page
+  /// ne les porte pas forcement, la plus ancienne venant en tete. Vrai : son
+  /// cahier libere sa propre paie ; faux : la regle de la semaine.
+  final Map<String, bool> recentes;
 }
 
 /// L'unite de curriculum d'un eleve, quand le programme existe.

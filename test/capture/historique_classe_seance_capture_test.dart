@@ -1,4 +1,4 @@
-// Liste et detail, a 390x844 @3 et 1440x900 @1, en francais et en arabe.
+// Le mois et le detail, a 390x844 @3 et 1440x900 @1, en francais et en arabe.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
 // fixtures isolees, aucune classe courante (`avecClasses: false`).
@@ -13,9 +13,14 @@ import '../features/historique/support_historique.dart';
 import '../fixtures/tuteur/foyers.dart';
 import 'outil_capture.dart';
 
-final Map<String, String> _noms = <String, String>{
-  for (final Seance s in seancesFoyerA) s.id: 'An-Nour (close)',
-};
+/// Les cours d'une classe close : son nom est lu avec chaque seance.
+final List<Seance> _seances = <Seance>[
+  for (final (String id, int jours) in <(String, int)>[
+    ('s-presente', 2),
+    ('s-retard', 4),
+  ])
+    seanceFictive(id: id, ilYAJours: jours, classeNom: 'An-Nour (close)'),
+];
 
 void main() {
   group('Capture : classe de la seance (point 4)', skip: sautSansCapture, () {
@@ -26,7 +31,7 @@ void main() {
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
     final List<(String, String)> ecrans = <(String, String)>[
-      ('liste', Routes.tuteurSuivi),
+      ('mois', Routes.tuteurSuivi),
       (
         'detail',
         '${Routes.seancePour('s-presente')}?eleve=${FoyersFictifs.a1.id}',
@@ -59,7 +64,7 @@ void main() {
               taille: null,
               cadre: cadreCapture,
               avecClasses: false,
-              nomsClasses: _noms,
+              seances: _seances,
             );
             expect(find.text(t.historique.classeInconnue), findsNothing);
             expect(tester.takeException(), isNull);

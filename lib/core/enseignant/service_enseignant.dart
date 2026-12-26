@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../observabilite/journal_dev.dart';
 import '../planning/cours_du_moment.dart';
 import '../planning/fenetre_seances.dart';
 import 'modeles_enseignant.dart';
@@ -23,7 +22,7 @@ import 'modeles_enseignant.dart';
 abstract interface class ServiceEnseignant {
   /// Les seances de l'enseignant, une entree par seance : le passe recent et
   /// tout le futur ([debutFenetreSeances]). Un cahier ou un point plus ancien
-  /// se lit dans [cahiersEnRetard] et « A terminer », jamais ici.
+  /// se lit dans [aTerminer], jamais ici.
   ///
   /// Distinct de `ServicePlanning.seances()`, qui passe par `mes_seances_v` et
   /// rend une ligne par eleve : pour un cours de groupe, la meme seance y
@@ -42,8 +41,9 @@ abstract interface class ServiceEnseignant {
   /// Les membres actifs d'un de ses groupes.
   Future<List<MembreSeance>> membresDuGroupe(String groupeId);
 
-  /// Les seances terminees dont le cahier manque, la plus ancienne d'abord.
-  Future<List<CahierEnRetard>> cahiersEnRetard();
+  /// « A terminer » : les seances tenues qui attendent leur point de fin de
+  /// seance ou leur cahier, la page qui suit [curseur].
+  Future<PageATerminer> aTerminer({String? curseur});
 
   /// Tout ce que le systeme sait deja d'une seance. `null` quand la seance est
   /// introuvable.
@@ -123,43 +123,13 @@ class ServiceEnseignantSupabase implements ServiceEnseignant {
   }
 
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async {
-    final List<dynamic> reponse = await _client.rpc<List<dynamic>>(
-      'mes_rapports_en_attente',
-    );
-    final List<CahierEnRetard> lignes = reponse
-        .map(
-          (dynamic ligne) =>
-              CahierEnRetard.depuisJson(ligne as Map<String, dynamic>),
-        )
-        .toList(growable: false);
-    // L'echeance du rappel et la regle de chaque ligne. Tant que la migration
-    // n'est pas installee, la lecture echoue : la liste reste lue, regle de la
-    // semaine (rien n'est invente).
-    final Map<String, (DateTime?, bool)> echeances =
-        <String, (DateTime?, bool)>{};
-    try {
-      final List<dynamic> e = await _client.rpc<List<dynamic>>(
-        'mes_cahiers_echeances',
+  Future<PageATerminer> aTerminer({String? curseur}) async =>
+      PageATerminer.depuisJson(
+        await _client.rpc<Object?>(
+          'enseignant_a_terminer_page',
+          params: <String, Object?>{'p_curseur': curseur},
+        ),
       );
-      for (final dynamic ligne in e) {
-        final Map<String, dynamic> m = ligne as Map<String, dynamic>;
-        echeances[m['session_id'] as String] = (
-          DateTime.tryParse(m['echeance'] as String? ?? '')?.toLocal(),
-          m['par_seance'] as bool? ?? false,
-        );
-      }
-    } on Object catch (erreur) {
-      journalDev('echeances des cahiers indisponibles : ${erreur.runtimeType}');
-    }
-    return <CahierEnRetard>[
-      for (final CahierEnRetard l in lignes)
-        if (echeances[l.seanceId] case (final DateTime? d, final bool p))
-          l.avecEcheance(echeance: d, parSeance: p)
-        else
-          l,
-    ];
-  }
 
   @override
   Future<BrouillonCahier?> brouillon(String seanceId) async {
@@ -272,11 +242,17 @@ membresGroupeEnseignantProvider =
           ref.watch(serviceEnseignantProvider).membresDuGroupe(groupeId),
     );
 
-/// Les cahiers en retard de l'enseignant connecte.
-final FutureProvider<List<CahierEnRetard>> cahiersEnRetardProvider =
-    FutureProvider<List<CahierEnRetard>>(
-      (Ref ref) => ref.watch(serviceEnseignantProvider).cahiersEnRetard(),
-    );
+/// Une page de « A terminer » de l'enseignant connecte ; curseur nul : la
+/// premiere, celle de l'accueil. Elle reste ; les suivantes sont oubliees des
+/// qu'elles ne sont plus montrees.
+final FutureProviderFamily<PageATerminer, String?> aTerminerProvider =
+    FutureProvider.autoDispose.family<PageATerminer, String?>((
+      Ref ref,
+      String? curseur,
+    ) {
+      if (curseur == null) ref.keepAlive();
+      return ref.watch(serviceEnseignantProvider).aTerminer(curseur: curseur);
+    });
 
 /// Le brouillon prerempli du cahier d'une seance.
 final FutureProviderFamily<BrouillonCahier?, String> brouillonCahierProvider =

@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/navigation/retour_ferme_feuille.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -21,6 +22,8 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/session/atterrissage_adulte.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
+import 'package:rewayah_academy/core/suivi/port_messages_academie.dart';
+import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
@@ -37,10 +40,10 @@ import '../../capture/outil_capture.dart'
 import '../../fixtures/tuteur/faux_classes_foyer.dart';
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 import '../../router/support_routeur.dart';
-import '../../support/demo/adulte_demo.dart';
 import '../../support/harnais.dart';
 import '../accueil_adulte/support_accueil_adulte_route.dart'
     show Valeur, accueilDemo, surchargesAccueilAdulte;
+import '../historique/support_historique.dart' show toucherDestination;
 
 /// Le profil eleve du titulaire : l'identifiant de son propre compte.
 const String _titulaireId = 'p-guardian';
@@ -73,12 +76,14 @@ Future<GoRouter> _monter(
   ThemeMode theme = ThemeMode.light,
   String depart = Routes.tuteurAccueil,
   UsageTitulaire usage = UsageTitulaire.famille,
+  List<EleveDuFoyer> profils = const <EleveDuFoyer>[_titulaire, _enfant],
+  List<Override> enPlus = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final FauxServiceAppairage appairage = FauxServiceAppairage()
-    ..elevesRendus = const <EleveDuFoyer>[_titulaire, _enfant]
+    ..elevesRendus = profils
     ..appareilsRendus = <AppareilAppaire>[];
   late GoRouter routeur;
   await tester.pumpWidget(
@@ -88,10 +93,7 @@ Future<GoRouter> _monter(
           FausseSourceSession(sessionActive(AppRole.guardian)),
           appairage: appairage,
         ),
-        ...surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
         portCapaciteEleveProvider.overrideWithValue(
           PortCapaciteEleveFactice(
             autonomes: autonome ? <String>{_titulaireId} : <String>{},
@@ -102,6 +104,7 @@ Future<GoRouter> _monter(
         portClassesFoyerProvider.overrideWithValue(
           FauxClassesFoyer(classes: const <ClasseFoyer>[]),
         ),
+        ...enPlus,
       ],
       child: TranslationProvider(
         child: RepaintBoundary(
@@ -150,6 +153,30 @@ Future<void> _choisir(WidgetTester tester, String prenom) async {
 }
 
 Finder get _lien => find.byKey(AccueilFamillePage.espaceEleveKey);
+
+/// Un message de l'academie sur l'enfant, aucun sur les autres.
+class _Messages implements PortMessagesAcademie {
+  const _Messages();
+
+  @override
+  Future<PageCurseur<ResumeFamilleSignalement>> page({
+    String? eleveId,
+    String? curseur,
+  }) async => PageCurseur<ResumeFamilleSignalement>.enMemoire(
+    <ResumeFamilleSignalement>[
+      if (eleveId == _enfantId)
+        ResumeFamilleSignalement(
+          concernId: 'message-1',
+          categorie: CategorieSignalement.pedagogique,
+          message: 'Zoe relit la page 12.',
+          transmisA: CibleTransmission.tuteurDuMineur,
+          transmisLeUtc: DateTime.utc(2030, 1, 9, 12),
+        ),
+    ],
+    curseur: curseur,
+    taille: 3,
+  );
+}
 
 void main() {
   group('Sous le profil du titulaire, et nulle part ailleurs', () {
@@ -233,13 +260,50 @@ void main() {
       expect(find.byType(AccueilFamillePage), findsOneWidget);
     });
 
-    testWidgets('« Moi » : l espace d eleve, sans retour', (
+    testWidgets('« Moi », sans enfant : l espace d eleve, sans retour', (
       WidgetTester tester,
     ) async {
-      final GoRouter routeur = await _monter(tester, usage: UsageTitulaire.moi);
+      final GoRouter routeur = await _monter(
+        tester,
+        usage: UsageTitulaire.moi,
+        profils: const <EleveDuFoyer>[_titulaire],
+      );
       expect(lieu(routeur), Routes.eleveAdulte);
       expect(find.byKey(retourAccueilFamilleKey), findsNothing);
     });
+
+    // Inscrit pour lui-meme, il a ajoute un enfant : ce que l'academie ecrit
+    // sur l'enfant ne se lit que dans l'Historique de la famille.
+    testWidgets(
+      '« Moi », puis un enfant ajoute : de son accueil a l Historique '
+      'de l enfant, ou sont ses messages',
+      (WidgetTester tester) async {
+        final GoRouter routeur = await _monter(
+          tester,
+          usage: UsageTitulaire.moi,
+          enPlus: <Override>[
+            portMessagesAcademieProvider.overrideWithValue(const _Messages()),
+          ],
+        );
+        expect(lieu(routeur), Routes.eleveAdulte);
+
+        final Finder retour = find.byKey(retourAccueilFamilleKey);
+        await tester.ensureVisible(retour);
+        await stabiliser(tester);
+        await tester.tap(retour);
+        await stabiliser(tester);
+        expect(find.byType(AccueilFamillePage), findsOneWidget);
+
+        await toucherDestination(tester, t.nav.tuteur.suivi);
+        await stabiliser(tester);
+        expect(lieu(routeur), Routes.tuteurSuivi);
+        await _choisir(tester, 'Zoe');
+        expect(
+          find.byKey(const ValueKey<String>('message-academie-message-1')),
+          findsOneWidget,
+        );
+      },
+    );
 
     for (final ({TextDirection sens, double echelle, double largeur}) cas
         in <({TextDirection sens, double echelle, double largeur})>[

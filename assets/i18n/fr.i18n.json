@@ -317,6 +317,8 @@
     "coupe": "Réseau coupé",
     "enAttenteEnvoi": "Sera envoyé dès le retour du réseau",
     "retabli": "Réseau rétabli",
+    "luA": "Lu à {heure}",
+    "luAvant": "Lu avant {heure}",
     "syncImpossible": "Synchronisation impossible"
   },
   "etat": {
@@ -465,6 +467,7 @@
       "correct": "Réseau correct",
       "faible": "Réseau faible",
       "perdu": "Réseau perdu",
+      "imageCoupee": "Image coupée",
       "onEntendMal": "On entend peut-être mal {prenom}.",
       "entendMal": "{prenom} entend peut-être mal.",
       "onVousEntendMal": "Votre connexion est faible\u00a0: on vous entend peut-être mal. Rapprochez-vous du Wi-Fi ou fermez les autres applications.",
@@ -563,7 +566,7 @@
       }
     },
     "telephone": {
-      "ecrireAilleurs": "Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur."
+      "ecrireSurLaPage": "Écrire sur la page"
     },
     "sortie": {
       "reduire": "Réduire la salle",
@@ -1277,6 +1280,8 @@
       "readmettreEchecTitre": "Retour en salle non confirmé pour {prenom}",
       "pageEchecTitre": "La page n'a pas tourné pour la classe",
       "pageEchec": "La classe est restée sur la page d'avant. Essayez de nouveau dans un instant.",
+      "tailleEchecTitre": "Ces pages ne sont pas arrivées",
+      "tailleEchec": "La page et la taille n'ont pas changé. Réessayez dans un instant.",
       "partageEchecTitre": "La page n'est pas partagée",
       "partageEchec": "La classe ne voit pas encore la page. Réessayez dans un instant.",
       "cacherEchecTitre": "La page est toujours visible",
@@ -1609,7 +1614,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le avant le {date}.",
+      "aSigner": "Signez votre contrat avant le {date}.",
       "aSignerSansDate": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le."
     },
     "direction": {
@@ -2712,9 +2717,9 @@
       "trancheInconnue": "Pas encore connue",
       "trancheNonLue": "Non lue",
       "photo": "Photo",
-      "photoLegende": "Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son enseignant, les élèves de sa classe et la direction la voient.",
-      "photoLegendeSoi": "Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre enseignant, les élèves de votre classe et la direction la voient.",
-      "photoLegendeSoiTu": "Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton enseignant, les élèves de ta classe et la direction la voient.",
+      "photoLegende": "Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son foyer, son enseignant, les élèves de sa classe et la direction la voient.",
+      "photoLegendeSoi": "Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre foyer, votre enseignant, les élèves de votre classe et la direction la voient.",
+      "photoLegendeSoiTu": "Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.",
       "photoAucune": "Pas encore de photo",
       "photoPresente": "Photo enregistrée",
       "choisir": "Choisir une photo",
@@ -6390,7 +6395,7 @@
       "dossiersDetail": "Ouvrir la file, le plus ancien en premier.",
       "demandesDetail": "Familles et enseignants attendent une réponse.",
       "foyers": "Élèves à placer",
-      "rapports": "Cahiers manquants",
+      "rapports": "Points de fin de séance manquants",
       "incidents": "Incidents (24 h)",
       "comptes": "Accès échus",
       "incidentsEtAcces": "Incidents et accès",
@@ -7393,14 +7398,14 @@
     },
     "qualite": {
       "titre": "Qualité",
-      "intro": "Les anomalies pédagogiques détectées\u00a0: rapports manquants, blocages sans suivi, évaluations en retard.",
+      "intro": "Les anomalies pédagogiques détectées : points de fin de séance manquants, blocages sans suivi, évaluations en retard.",
       "erreur": "Les anomalies n'ont pas pu être lues. Réessayez dans un instant.",
       "aucune": "Aucune anomalie détectée",
-      "aucuneDetail": "Tout est à jour\u00a0: rapports rédigés, blocages suivis, évaluations à l'heure.",
+      "aucuneDetail": "Tout est à jour : points de fin de séance envoyés, blocages suivis, évaluations à l'heure.",
       "filtreToutes": "Toutes",
       "filtreOuvertes": "Ouvertes",
       "filtreTraitees": "Traitées",
-      "groupeRapportManquant": "Rapports de séance manquants",
+      "groupeRapportManquant": "Points de fin de séance manquants",
       "groupeBlocageSansSuivi": "Blocages sans suivi",
       "groupeEvaluationEnRetard": "Évaluations en retard",
       "colonnePersonne": "Concerne",
@@ -7418,7 +7423,9 @@
       "depuisJours(param=jours)": {
         "one": "{jours} jour",
         "other": "{jours} jours"
-      }
+      },
+      "aucuneTraitee": "Rien n'a encore été marqué traité",
+      "aucuneTraiteeDetail": "Ce que vous marquez traité reste ici."
     },
     "regles": {
       "titre": "Règles",
@@ -11035,8 +11042,8 @@
         "echec": "La déconnexion n'a pas abouti. Réessayez dans un instant.",
         "rapportsQuestion": "Se déconnecter quand même\u00a0?",
         "rapportsConsequence(param=n)": {
-          "one": "{n} cahier de transmission n'est pas envoyé. Se déconnecter le perdra.",
-          "other": "{n} cahiers de transmission ne sont pas envoyés. Se déconnecter les perdra."
+          "one": "{n} point ou cahier de séance n'est pas envoyé. Se déconnecter le perdra.",
+          "other": "{n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra."
         },
         "rapportsConfirmer": "Se déconnecter quand même",
         "rapportsAnnuler": "Annuler"
@@ -11148,7 +11155,19 @@
     "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
-    "suite": "Afficher la suite",
+    "mois": {
+      "sesCours": "Ses cours",
+      "mesCours": "Mes cours",
+      "precedent": "Mois précédent",
+      "suivant": "Mois suivant",
+      "jour": "Cours du {date}",
+      "vide": "Aucun cours en {mois}.",
+      "annuleOuNonTenu": "Cours annulé ou non tenu",
+      "retardOuPartielle": "Retard ou présence partielle",
+      "dernier": "Dernier cours : {date}",
+      "echec": "Les cours de ce mois n'ont pas pu être chargés",
+      "avantLePremier": "Vos séances s'afficheront ici après votre premier cours."
+    },
     "titre": "Historique",
     "detailSeance": "Détail de la séance",
     "segments": {
@@ -11204,7 +11223,6 @@
     "table": {
       "date": "Date",
       "classe": "Classe",
-      "presence": "Présence",
       "statut": "Statut"
     },
     "retour": "Retour à l'historique",
@@ -11221,11 +11239,7 @@
     "seances": {
       "videTitre": "Aucune séance passée",
       "videPhrase": "Les séances passées {dePrenom} s'afficheront ici.",
-      "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici.",
-      "filtreVideTitre": "Aucune séance ne correspond",
-      "filtreVidePhrase": "Changez les filtres pour retrouver les autres séances.",
-      "ouvrir": "Séance du {date}, {classe}, {etat}",
-      "etatAvecMotif": "{etat}\u00a0: {motif}"
+      "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici."
     },
     "observations": {
       "indisponibleTitre": "Historique des observations indisponible",
@@ -11244,8 +11258,8 @@
       "terminee": "Terminée",
       "nonRefermee": "Sortie non enregistrée",
       "eleveInconnu": "Élève",
-      "tronquee": "Seules les visites les plus récentes sont affichées.",
-      "ouvrir": "Observations du {date}, {classe}, {etat}"
+      "ouvrir": "Observations du {date}, {classe}, {etat}",
+      "echec": "Les observations n'ont pas pu être chargées"
     },
     "seance": {
       "titreSansClasse": "Séance du {date}",
@@ -11479,8 +11493,8 @@
         "one": "{n} élève présent sur {total}.",
         "other": "{n} élèves présents sur {total}."
       },
-      "seanceTermineeCahierAttend": "Le cahier de transmission attend vos informations.",
-      "seanceTermineeCahierDepose": "Cahier déposé, merci.",
+      "seanceTermineeCahierAttend": "Votre point de fin de séance est à écrire.",
+      "seanceTermineeCahierDepose": "Votre point de fin de séance est envoyé.",
       "seanceTermineePhrases": "{premiere} {suite}",
       "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire.",
       "invitationEquipe": "La direction vous invite à rejoindre son équipe.",
@@ -11618,25 +11632,6 @@
       "source": "Texte du Coran\u00a0: Tanzil Project",
       "sourceLien": "tanzil.net",
       "edition": "Mushaf de Médine, riwaya Hafs"
-    },
-    "suivi": {
-      "colonneDate": "Date",
-      "colonneCours": "Cours",
-      "colonneEnseignant": "Enseignant",
-      "colonneEtat": "Présence",
-      "cours": "Cours de Coran",
-      "moi": "Ma présence",
-      "aujourdhui": "Aujourd'hui, {heure}",
-      "hier": "Hier, {heure}",
-      "date": "{date}, {heure}",
-      "annule": "Cours annulé",
-      "nonTenu": "Cours non tenu",
-      "vide": "Aucun cours pour l'instant",
-      "videDetail": "Vos cours s'afficheront ici, du plus récent au plus ancien, avec votre présence.",
-      "erreur": "Le suivi n'a pas pu être lu. Réessayez dans un instant.",
-      "tronquee": "Les {nombre} cours les plus récents sont affichés.",
-      "fin": "{nombre} cours au suivi.",
-      "finUn": "1 cours au suivi."
     }
   },
   "tuteur": {
@@ -12174,8 +12169,7 @@
       "horsLigne": "La photo pourra être envoyée quand la connexion reviendra."
     },
     "journee": {
-      "erreurPartiellePlusieurs": "Une partie de cette page n'a pas pu être chargée\u00a0: horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.",
-      "erreurPartiellePoints": "Vos points de fin de séance à écrire n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
+      "erreurPartiellePlusieurs": "Les horaires de prière, vos pauses et ce qui reste à terminer n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
       "lancer": "Lancer le cours",
       "preflight": "Vérifier avant le cours",
       "titre": "Aujourd'hui",
@@ -12210,7 +12204,6 @@
       "preflightIndisponible": "La vérification du matériel n'a pas abouti. Réessayez avant de lancer le cours.",
       "lancerHorsLigne": "Le cours pourra être lancé quand la connexion reviendra.",
       "erreurPartielle": "Les horaires de prière et vos pauses n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
-      "erreurPartielleTout": "Les horaires de prière, vos pauses et vos cahiers de transmission à terminer n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
       "pasEncoreRejoint": "{eleve} n'a pas encore rejoint la salle.",
       "coupureDetectee": "{eleve} a perdu la connexion.",
       "revenusDetail": "Votre rémunération estimée du mois, classe par classe.",
@@ -12226,9 +12219,7 @@
       "prochaineSeance": "Prochaine séance",
       "maJournee": "Ma journée",
       "aTerminer": "À terminer",
-      "aTerminerVide": "Tous vos cahiers de transmission sont terminés.",
-      "aTerminerSansDonnees": "Les cahiers de transmission à terminer n'ont pas pu être lus.",
-      "aTerminerErreur": "Les cahiers de transmission à terminer n'ont pas pu être lus. Réessayez dans un instant.",
+      "aTerminerVide": "Tous vos points de fin de séance sont faits.",
       "aTerminerAide": "Le cahier de transmission aide vos élèves et vous permet d'ajuster le prochain cours.",
       "rappelCahier": "Des cahiers de transmission attendent d'être terminés",
       "cahierLigne": "Cahier de transmission {classe}",
@@ -12289,7 +12280,6 @@
         "assurer": "Assurer ce remplacement",
         "pasCetteFois": "Pas cette fois"
       },
-      "erreurPartielleCahiers": "Vos cahiers de transmission à terminer n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
       "cahiersEnvoyes(param=n)": {
         "one": "{n} cahier de transmission envoyé",
         "other": "{n} cahiers de transmission envoyés"
@@ -12338,7 +12328,9 @@
       "effectif(param=nombre)": {
         "one": "{nombre} élève",
         "other": "{nombre} élèves"
-      }
+      },
+      "aTerminerEchec": "Ce qui reste à terminer n'a pas pu être chargé",
+      "erreurPartielleATerminer": "Ce qui reste à terminer n'a pas pu être chargé : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant."
     },
     "remplacements": {
       "titre": "Remplacements",
@@ -14105,11 +14097,7 @@
       "echec": "Votre prochaine séance et vos dernières séances n'ont pas pu être chargées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "historique": {
-      "titre": "Mes séances passées",
-      "sansDonnees": "Vos séances passées n'ont pas pu être chargées",
-      "echec": "Vos séances passées n'ont pas pu être chargées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "vide": "Aucune séance passée pour le moment.",
-      "videDetail": "Vos séances s'afficheront ici après votre premier cours."
+      "titre": "Mes séances passées"
     },
     "maClasse": {
       "aPropos": "À propos de cette classe",
@@ -16332,7 +16320,6 @@
         "nouvelle": "Nouvelle annonce",
         "demo": "Démonstration",
         "demoDetail": "Données de démonstration\u00a0: aucun chiffre réel.",
-        "horsLigne": "Vous êtes hors ligne. Les annonces ne peuvent pas être actualisées.",
         "indicateurs": {
           "titre": "Indicateurs des communications",
           "publiees": "Annonces publiées",
@@ -16387,7 +16374,6 @@
           "restaure": "Restauré",
           "enregistree": "Décision enregistrée.",
           "nonConfirmee": "Cette décision n'est pas encore confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-          "horsLigne": "Vous êtes hors ligne. La file de modération ne peut pas être actualisée.",
           "indisponible": "La modération n'est pas encore disponible. Revenez plus tard.",
           "videTitre": "Aucun contenu à examiner",
           "vide": "Les signalements de la Communauté enseignants arrivent ici.",
@@ -16498,7 +16484,8 @@
           "controleurReponse": "Réponse de l'Administration à votre rapport"
         }
       },
-      "titre": "Annonces"
+      "titre": "Annonces",
+      "echec": "Les annonces de la classe n'ont pas pu être chargées"
     }
   },
   "comptable": {
@@ -18793,7 +18780,8 @@
       "intro": "La direction vous a transmis ces messages sur {prenom}.",
       "introSoi": "La direction vous a transmis ces messages.",
       "transmisLe": "Transmis le {date}",
-      "erreur": "Les messages de l'académie n'ont pas pu être lus\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
+      "erreur": "Les messages de l'académie n'ont pas pu être lus\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
+      "echec": "Les messages de l'académie n'ont pas pu être chargés"
     },
     "notifications": {
       "message": "\u2066@:commun.staff.designation\u2069 vous a écrit.",
@@ -23254,7 +23242,7 @@
       "precedent": "Créneau précédent",
       "suivant": "Créneau suivant",
       "phrasePret": "Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.",
-      "phraseSeuil": "Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.",
+      "phraseSeuil": "Assez de demandes ({nb} sur {seuil}), {ens}.",
       "phraseAttente": "En attente d'autres demandes : {nb} sur {seuil}, {ens}.",
       "ouverture": "Pour ouvrir",
       "taille": "Taille de la classe",
@@ -23266,6 +23254,7 @@
       },
       "manqueFamille": "Une seule famille a demandé ce créneau : la classe attend une autre famille.",
       "manqueEnseignant": "Aucun enseignant n'est libre sur ce créneau.",
+      "manqueEnseignantCreer": "Aucun enseignant n'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.",
       "rienNeManque": "Rien ne manque : la classe peut ouvrir.",
       "eleves": "Les élèves du créneau",
       "elevesVide": "Aucune demande sur ce créneau.",
@@ -23283,6 +23272,9 @@
         "one": "{n} candidat conviendrait une fois admis : à recevoir en entretien.",
         "other": "{n} candidats conviendraient une fois admis : à recevoir en entretien."
       },
+      "aucunEnseignantLibre": "aucun enseignant libre",
+      "plusDe20Libres": "plus de 20 enseignants libres",
+      "plusDe20Candidats": "plus de 20 candidats à recevoir",
       "enseignantsLibres": {
         "one": "{n} enseignant libre",
         "other": "{n} enseignants libres"
@@ -23364,6 +23356,14 @@
     "notifications": {
       "nouvellesDemandes": "{nb} nouvelles demandes de créneaux à traiter.",
       "nouvelleDemande": "Une nouvelle demande de créneau est à traiter.",
+      "nouvelleDemandeSansActif": "Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure\u00a0: {candidats}.",
+      "nouvelleDemandeSansPersonne": "Une nouvelle demande de créneau est à traiter. Aucun enseignant ni candidat à cette heure.",
+      "classePeutOuvrirSansActif": "{nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure\u00a0: {candidats}. La classe peut quand même se créer sans enseignant.",
+      "classePeutOuvrirSansPersonne": "{nb} demandes sur un même créneau, mais aucun enseignant ni candidat à cette heure. La classe peut quand même se créer sans enseignant.",
+      "resumeSansActif": {
+        "one": "{n} créneau sans enseignant actif.",
+        "other": "{n} créneaux sans enseignant actif."
+      },
       "classePeutOuvrir": "Un créneau a assez de demandes\u00a0: la classe peut ouvrir.",
       "classePeutOuvrirNb": "{nb} demandes sur un même créneau\u00a0: la classe peut ouvrir.",
       "demandeAttend": "Une demande attend sa prise en charge depuis plus de {heures} heures.",
@@ -23830,9 +23830,25 @@
     "refusDelai": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
     "refusPresents": "La liste des présents a changé. La page a été relue\u00a0: vérifiez vos réponses, puis envoyez de nouveau.",
     "refusAcces": "Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.",
+    "refusDejaEnvoye": "Ce point est déjà envoyé. Vos réponses d'ici sont gardées\u00a0: relisez-les, puis enregistrez la correction si besoin.",
+    "pasGardeTitre": "Rien n'est gardé sur cet appareil",
+    "pasGarde": "Son stockage est plein ou bloqué. Envoyez le point avant de fermer cette page.",
+    "pasGardeEnvoi": "Votre point n'est pas encore envoyé, et cet appareil n'a pas pu le garder. Laissez l'application ouverte jusqu'à son envoi.",
+    "pasGardeLigne": "Pas encore envoyé\u00a0: laissez l'application ouverte",
+    "ancien": "Ce point attend depuis plusieurs jours. Relisez-le, puis envoyez-le.",
+    "ancienLigne": "Préparé il y a plusieurs jours\u00a0: ouvrez-le pour l'envoyer",
+    "refusAutre": "Le serveur n'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.",
+    "enRoute": "Point gardé sur cet appareil. Il partira tout seul.",
+    "enRouteLigne": "En attente d'envoi\u00a0: il partira tout seul",
+    "departRefuse": "Un point de fin de séance n'est pas parti. Vos réponses sont gardées : ouvrez-le depuis « À terminer ».",
+    "partis(param=n)": {
+      "one": "Votre point de fin de séance est envoyé.",
+      "other": "Vos {n} points de fin de séance sont envoyés."
+    },
+    "finAilleurs": "La séance est terminée. Le point de fin de séance vous attend.",
+    "finAilleursOuvrir": "Écrire le point",
     "refusReseau": "L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.",
     "aFaireLigne": "Point de fin de séance {classe}",
-    "aFaireIllisible": "Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.",
     "aTerminerAide": "Le point de fin de séance prend moins de 20 secondes. Tant qu'il manque, la paie du mois attend.",
     "rappel": "Des points de fin de séance attendent d'être écrits",
     "revenus": {

@@ -73,7 +73,7 @@ final Provider<PortAccueilAccessibilite> portAccueilAccessibiliteProvider =
 /// Relue a chaque signal de la veille temps reel sur les classes ou les
 /// seances (`veille_fraicheur.dart`, par [generationVeilleProvider]) et, en
 /// secours, toutes les [AppDelais.relectureAccueil] par l'ecran qui la montre
-/// (appareil de Hakim, 27/10/2026 : une seance creee apres l'ouverture de
+/// (appareil d'un eleve, 27/10/2026 : une seance creee apres l'ouverture de
 /// l'ecran n'y apparaissait jamais).
 final FutureProvider<DonneesAccueilAccessibilite>
 donneesAccueilAccessibiliteProvider =

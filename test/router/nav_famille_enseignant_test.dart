@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/fil_ariane.dart';
@@ -27,7 +28,6 @@ import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
-import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
@@ -55,8 +55,6 @@ import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_pag
 import 'package:rewayah_academy/features/revenus_enseignant/entree_revenus.dart';
 import 'package:rewayah_academy/features/revenus_enseignant/revenus_enseignant_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
-import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart'
-    show filtresSeancesProvider;
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
 import '../capture/outil_capture.dart'
@@ -70,7 +68,7 @@ import '../parcours/faux_service_offres.dart' show apprenantDeTest;
 import '../support/cloche.dart';
 import '../support/demo/enseignant_demo.dart';
 import '../support/harnais.dart';
-import '../support/rangee_plus.dart';
+import '../support/mois_de_cours.dart';
 import '../support/tarifs_faux.dart';
 import 'support_routeur.dart';
 
@@ -181,8 +179,7 @@ Future<void> _glisserDuBord(WidgetTester tester, {bool droite = false}) async {
   await stabiliser(tester);
 }
 
-Finder _ligneHistorique(String seanceId) =>
-    find.byKey(ValueKey<String>('seance-$seanceId-$_a1'));
+Seance _cours(String id) => seancesFoyerA.firstWhere((Seance s) => s.id == id);
 
 Future<void> _detailsDerniereSeance(WidgetTester tester) =>
     toucher(tester, find.text(t.tuteur.accueil.detailsSeance));
@@ -524,7 +521,7 @@ void main() {
 
     // H19-F (S1-08) : la demande de l'adresse est relue a chaque ouverture.
     testWidgets('H19-F S1-08 : Suivi deja ouvert sur A1 ; « Historique » de la '
-        'Classe de A2 montre A2 et sa classe', (WidgetTester tester) async {
+        'Classe de A2 montre A2', (WidgetTester tester) async {
       final GoRouter routeur = await _famille(
         tester,
         depart: Routes.tuteurSuivi,
@@ -542,63 +539,48 @@ void main() {
       await stabiliser(tester);
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       expect(_choisi(tester), _a2);
-      final ProviderContainer conteneur = ProviderScope.containerOf(
-        tester.element(find.byType(SuiviFoyerPage)),
-      );
-      expect(conteneur.read(filtresSeancesProvider).classeId, 'classe-b');
       expect(routeur.state.uri.path, Routes.tuteurSuivi);
       expect(routeur.state.uri.queryParameters['eleve'], _a2);
     });
 
-    testWidgets('NAV-05 : Historique filtre et defile -> une seance -> '
-        'retour : memes filtres, meme position', (WidgetTester tester) async {
-      final GoRouter routeur = await _famille(
-        tester,
-        depart: Routes.tuteurSuivi,
-        taille: const Size(390, 600),
-      );
-      await ouvrirMenuFiltre(
-        tester,
-        find.byWidgetPredicate(
-          (Widget w) =>
-              w is MenuFiltre && w.libelle == t.historique.filtres.periode,
-        ),
-      );
-      await tester.tap(find.text(t.historique.filtres.septJours).last);
-      await stabiliser(tester);
-      await fermerPlus(tester);
-      expect(_ligneHistorique('s-non-tenue'), findsNothing);
-      final Finder cible = _ligneHistorique('s-coupure');
-      await tester.ensureVisible(cible);
-      await stabiliser(tester);
-      final ScrollableState page = tester.state<ScrollableState>(
-        find
-            .descendant(
-              of: find.byType(SuiviFoyerPage),
-              matching: find.byType(Scrollable),
+    testWidgets(
+      'NAV-05 : Historique, un cours ouvert et la page defilee -> son '
+      'detail -> retour : meme mois, meme jour, meme position',
+      (WidgetTester tester) async {
+        final GoRouter routeur = await _famille(
+          tester,
+          depart: Routes.tuteurSuivi,
+          taille: const Size(390, 600),
+        );
+        await ouvrirCours(tester, _cours('s-coupure'));
+        final DateTime mois = moisMontre(tester);
+        final Finder cible = find.text(t.historique.detailSeance);
+        await tester.ensureVisible(cible);
+        await stabiliser(tester);
+        double position() => tester
+            .state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byType(SuiviFoyerPage),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
             )
-            .first,
-      );
-      final double avant = page.position.pixels;
-      expect(avant, greaterThan(0), reason: 'la liste a defile');
-      await tester.tap(cible);
-      await stabiliser(tester);
-      expect(find.byType(DetailSeancePage), findsOneWidget);
-      await _retour(tester);
-      expect(find.byType(SuiviFoyerPage), findsOneWidget);
-      expect(routeur.state.uri.path, Routes.tuteurSuivi);
-      final ScrollableState apres = tester.state<ScrollableState>(
-        find
-            .descendant(
-              of: find.byType(SuiviFoyerPage),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      expect((apres.position.pixels - avant).abs(), lessThanOrEqualTo(72));
-      expect(_ligneHistorique('s-non-tenue'), findsNothing);
-      expect(_ligneHistorique('s-coupure'), findsOneWidget);
-    });
+            .position
+            .pixels;
+        final double avant = position();
+        expect(avant, greaterThan(0), reason: 'la page a defile');
+        await tester.tap(cible);
+        await stabiliser(tester);
+        expect(find.byType(DetailSeancePage), findsOneWidget);
+        await _retour(tester);
+        expect(find.byType(SuiviFoyerPage), findsOneWidget);
+        expect(routeur.state.uri.path, Routes.tuteurSuivi);
+        expect((position() - avant).abs(), lessThanOrEqualTo(72));
+        expect(moisMontre(tester), mois);
+        expect(coursOuvert('s-coupure'), findsOneWidget);
+      },
+    );
 
     testWidgets('NAV-06 : Historique -> compte rendu -> sa classe ; retour, '
         'compte rendu ; retour, Historique', (WidgetTester tester) async {
@@ -607,7 +589,8 @@ void main() {
         depart: Routes.tuteurSuivi,
         taille: const Size(390, 1800),
       );
-      await toucher(tester, _ligneHistorique('s-presente'));
+      await ouvrirCours(tester, _cours('s-presente'));
+      await toucher(tester, find.text(t.historique.detailSeance));
       expect(find.byType(DetailSeancePage), findsOneWidget);
       // « Voir la progression » : la page de la classe de l'enfant.
       await toucher(
@@ -653,7 +636,8 @@ void main() {
         tester,
         depart: Routes.tuteurSuivi,
       );
-      await toucher(tester, _ligneHistorique('s-presente'));
+      await ouvrirCours(tester, _cours('s-presente'));
+      await toucher(tester, find.text(t.historique.detailSeance));
       expect(find.byType(DetailSeancePage), findsOneWidget);
       await toucherDestination(tester, t.nav.tuteur.accueil);
       expect(find.byType(AccueilFamillePage), findsOneWidget);

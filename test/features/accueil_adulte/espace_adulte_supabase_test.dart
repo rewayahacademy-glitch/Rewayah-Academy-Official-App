@@ -5,7 +5,6 @@ import 'package:rewayah_academy/core/tc_horloge/horloge_supabase.dart'
     show dateRendue;
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_adulte/espace_adulte_supabase.dart';
-import 'package:rewayah_academy/features/accueil_adulte/historique_seances_adulte_page.dart';
 import 'package:rewayah_academy/features/ma_classe_adulte/ma_classe_adulte_page.dart';
 
 void main() {
@@ -66,7 +65,7 @@ void main() {
     });
   });
 
-  test('sans adaptateur, les trois lectures restent indisponibles', () async {
+  test('sans adaptateur, les deux lectures restent indisponibles', () async {
     final ProviderContainer c = ProviderContainer();
     addTearDown(c.dispose);
     await expectLater(
@@ -75,10 +74,6 @@ void main() {
     );
     await expectLater(
       c.read(maClasseAdulteProvider.future),
-      throwsA(isA<CapaciteIndisponible>()),
-    );
-    await expectLater(
-      c.read(historiqueSeancesAdulteProvider.future),
       throwsA(isA<CapaciteIndisponible>()),
     );
   });

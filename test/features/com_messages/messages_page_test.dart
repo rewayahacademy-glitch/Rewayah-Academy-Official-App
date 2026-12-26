@@ -23,6 +23,7 @@ import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart'
 import 'package:rewayah_academy/features/com_messages/recherche_fils.dart';
 import 'package:rewayah_academy/features/com_vocal/lecteur_vocal.dart';
 
+import '../../support/coupure.dart';
 import '../../support/demo/communications/com_messages_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/echec_bulle.dart';
@@ -465,7 +466,9 @@ void main() {
       expect(port.clesRecues.first, port.clesRecues.last);
     });
 
-    testWidgets('hors ligne : bandeau des communications, contenu garde, '
+    // Directeur, 12/12/2026 : « la barre du reseau coupe ne doit pas pousser le
+    // contenu ». L'en-tete de la conversation le dit, sans bandeau.
+    testWidgets("hors ligne : dit dans l'en-tete, contenu garde, "
         'envoi non confirme', (WidgetTester tester) async {
       await monterMessages(
         tester,
@@ -476,7 +479,8 @@ void main() {
         depart: cheminFilTest('fil-adam'),
         horsLigne: true,
       );
-      expect(find.text(t.com.socle.composants.etats.horsLigne), findsOneWidget);
+      expect(mentionHorsLigne, findsOneWidget);
+      expect(find.text(t.com.socle.composants.etats.horsLigne), findsNothing);
       expect(find.byType(FilDiscussion), findsOneWidget);
       await tester.enterText(find.byKey(FilDiscussion.champKey), 'Bonjour');
       await tester.pump();
@@ -564,6 +568,8 @@ void main() {
       expect(port.lecturesListe, 2);
     });
 
+    // Le titre de la page dit la coupure (directeur, 12/12/2026) ; le bloc dit
+    // seulement ce qui manque (COM-R-4 8.3-2 : un seul message hors ligne).
     testWidgets('hors ligne sans contenu : l etat hors ligne et '
         '« Reessayer »', (WidgetTester tester) async {
       await monterMessages(
@@ -571,8 +577,13 @@ void main() {
         port: FauxMessagesMetier()..erreurListe = Exception('reseau'),
         horsLigne: true,
       );
+      expect(mentionHorsLigne, findsOneWidget);
+      expect(find.textContaining('hors ligne'), findsOneWidget);
+      expect(
+        find.text(t.com.socle.composants.etats.horsLigneBloc),
+        findsWidgets,
+      );
       expect(find.text(t.com.socle.composants.etats.reessayer), findsWidgets);
-      expect(find.text(t.com.socle.composants.etats.horsLigne), findsWidgets);
     });
 
     testWidgets('port neutre : « pas encore disponible », sans Reessayer', (

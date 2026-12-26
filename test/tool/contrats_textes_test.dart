@@ -24,6 +24,21 @@ final RegExp _pose = RegExp(
 final RegExp _empreintes = RegExp(
   r"\('([a-z_]+)', '(fr|en|ar)',\s*'([0-9a-f]{32})' \|\| '([0-9a-f]{32})',\s*'([0-9a-f]{32})' \|\| '([0-9a-f]{32})'\)",
 );
+
+/// Une correction courte : la version nouvelle se copie de la precedente avec une
+/// phrase changee. La langue, la phrase d'avant, celle d'apres, et l'empreinte du
+/// texte entier avant puis apres.
+final RegExp _retouche = RegExp(
+  r"\('(fr|en|ar)',\s*\$avant\$(.*?)\$avant\$,\s*\$apres\$(.*?)\$apres\$,\s*"
+  r"'([0-9a-f]{32})' \|\| '([0-9a-f]{32})',\s*'([0-9a-f]{32})' \|\| '([0-9a-f]{32})'\)",
+  dotAll: true,
+);
+
+/// Une annexe recopiee sans changement avec le contrat de l'enseignant : la
+/// sorte, la langue, et l'empreinte de son texte.
+final RegExp _annexe = RegExp(
+  r"\('([a-z_]+)', '(fr|en|ar)',\s*'([0-9a-f]{32})' \|\| '([0-9a-f]{32})'\)",
+);
 final RegExp _signe = RegExp(r"'(.)', U&'\\([0-9A-F]{4})'\)");
 final RegExp _invisible = RegExp(
   '[\u00a0\u202f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]',
@@ -42,8 +57,9 @@ String _empreinte(String s) => sha256.convert(utf8.encode(s)).toString();
 
 void main() {
   // Les textes reecrits du 23/12/2026, puis le contrat de la famille du
-  // 24/12/2026, seul. Une nouvelle version ecrit une nouvelle serie, et cette
-  // liste la suit : le dernier texte pose est celui du modele.
+  // 24/12/2026, seul. Le 25/12/2026, une phrase change dans chaque contrat. Une
+  // nouvelle version ecrit une nouvelle serie ou une retouche, et cette liste la
+  // suit : le dernier texte pose est celui du modele.
   const List<String> series = <String>[
     '_contrats_textes_b',
     '_contrat_famille_c',
@@ -55,10 +71,17 @@ void main() {
           .where((File f) => series.any(f.path.contains))
           .toList()
         ..sort((File a, File b) => a.path.compareTo(b.path));
+  // Chaque retouche, et le contrat dont une phrase change.
+  const Map<String, String> retouches = <String, String>{
+    'supabase/migrations/20261226399000_contrat_famille_prenom_et_photo.sql':
+        'family_service_contract',
+    'supabase/migrations/20261226399300_contrat_enseignant_prenom_et_photo.sql':
+        'teacher_service_contract',
+  };
 
   test('chaque morceau est court et ne cache aucun caractere invisible', () {
     expect(morceaux, isNotEmpty);
-    for (final File f in morceaux) {
+    for (final File f in <File>[...morceaux, ...retouches.keys.map(File.new)]) {
       expect(f.lengthSync(), lessThanOrEqualTo(33000), reason: f.path);
       expect(_invisible.hasMatch(f.readAsStringSync()), isFalse);
     }
@@ -66,7 +89,7 @@ void main() {
 
   test(
     'les derniers textes poses sont ceux des modeles, une fois par serie, et '
-    'chaque morceau porte leurs empreintes',
+    'chaque morceau ou retouche porte leurs empreintes',
     () {
       final Set<String> vus = <String>{};
       final Map<String, (String, String)> derniers =
@@ -102,6 +125,38 @@ void main() {
           ici.add(cle);
         }
         expect(attendues.keys.toSet(), ici, reason: f.path);
+      }
+      for (final MapEntry<String, String> r in retouches.entries) {
+        final String sql = File(r.key).readAsStringSync();
+        final List<RegExpMatch> phrases = _retouche.allMatches(sql).toList();
+        expect(
+          <String?>[for (final RegExpMatch m in phrases) m[1]],
+          <String>['fr', 'en', 'ar'],
+          reason: r.key,
+        );
+        for (final RegExpMatch m in phrases) {
+          final String cle = '${r.value}.${m[1]}';
+          final (String corps, String points) = derniers[cle]!;
+          expect(_empreinte(corps), '${m[4]}${m[5]}', reason: '$cle avant');
+          expect(corps.split(m[2]!), hasLength(2), reason: '$cle une fois');
+          final String neuf = corps.replaceFirst(m[2]!, m[3]!);
+          expect(_empreinte(neuf), '${m[6]}${m[7]}', reason: '$cle apres');
+          derniers[cle] = (neuf, points);
+        }
+        // Les annexes de l'enseignant portent le numero de son contrat : les
+        // neuf se recopient avec lui, sans qu'une lettre change.
+        final Map<String, String> annexes = <String, String>{
+          for (final RegExpMatch m in _annexe.allMatches(sql))
+            '${m[1]}.${m[2]}': '${m[3]}${m[4]}',
+        };
+        expect(
+          annexes,
+          hasLength(r.value == 'teacher_service_contract' ? 9 : 0),
+          reason: r.key,
+        );
+        for (final MapEntry<String, String> a in annexes.entries) {
+          expect(_empreinte(derniers[a.key]!.$1), a.value, reason: a.key);
+        }
       }
       expect(derniers, hasLength(_modeles.length * 3));
       for (final MapEntry<String, (String, String)> e in derniers.entries) {

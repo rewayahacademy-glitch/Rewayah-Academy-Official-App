@@ -21,3 +21,4 @@ Rien d'autre ne change de place. En séance, rien ne change.
 | `04-telephone-couche.png` | Un téléphone couché : le bouton est en haut |
 | `05-reglages-par-coeur-a-toi-sans-son.png` | « Lire à ma façon » ; les mots cachés ; « À toi », après le cheikh ; sans réseau |
 | `06-page-lente-page-absente.png` | L'attente et son retour ; la page qui se découvre ; la page qui n'arrive pas ; « Réessayer » |
+| `07-un-appel-la-consigne.png` | Un appel pendant un verset : la lecture s'arrête, la page le dit, à la place du titre ; la consigne de « Cacher », au même endroit : aucun mot n'est caché ; un appel pendant une parole des ablutions |

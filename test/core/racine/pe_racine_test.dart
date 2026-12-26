@@ -27,6 +27,7 @@ import 'package:rewayah_academy/core/widgets/selection_racine.dart';
 import 'package:rewayah_academy/core/widgets/zone_saisie.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/annonces.dart';
 
 /// Une version nouvelle, deja vue.
 class _VersionNouvelle extends SurveillanceVersion {
@@ -274,6 +275,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(t.reseau.coupe), findsNothing);
     });
+
+    testWidgets(
+      "le retour du reseau se dit au lecteur d'ecran, une fois, apres "
+      'une coupure seulement',
+      (WidgetTester tester) async {
+        final List<String> dites = ecouterAnnonces(tester);
+        final StreamController<bool> reseau = StreamController<bool>();
+        addTearDown(reseau.close);
+        await tester.pumpWidget(
+          hoteCapture(
+            _ecran(avis: const <Widget>[BandeauAvisEphemere()]),
+            surcharges: <Override>[
+              horsLigneProvider.overrideWith((Ref _) => reseau.stream),
+            ],
+          ),
+        );
+        reseau.add(false);
+        await tester.pumpAndSettle();
+        expect(dites, isEmpty);
+        // L'avis de la coupure, une zone vivante, se lit de lui-meme.
+        reseau.add(true);
+        await tester.pumpAndSettle();
+        expect(dites, isEmpty);
+        reseau.add(false);
+        await tester.pumpAndSettle();
+        expect(dites, <String>[t.reseau.retabli]);
+        reseau.add(false);
+        await tester.pumpAndSettle();
+        expect(dites, hasLength(1));
+        // Rien ne s'affiche : ce qui disait la coupure s'en va.
+        expect(find.text(t.reseau.retabli), findsNothing);
+        expect(find.text(t.reseau.coupe), findsNothing);
+      },
+    );
 
     testWidgets('l\'avis se ferme en le glissant vers le haut', (
       WidgetTester tester,
