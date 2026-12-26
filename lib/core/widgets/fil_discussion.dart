@@ -3183,16 +3183,30 @@ class _RenduListeTenue extends RenderSliverList {
     if (rang == null || firstChild == null) return false;
     final int index = _inverse ? rang : childManager.childCount - 1 - rang;
     final BoxConstraints boite = constraints.asBoxConstraints();
+    final double vue = constraints.viewportMainAxisExtent;
     final RenderBox repere = firstChild!;
     final double avant = childScrollOffset(repere)!;
-    RenderBox? posee = repere;
-    while (posee != null &&
-        (_inverse ? indexOf(firstChild!) > 0 : indexOf(lastChild!) < index)) {
-      posee = _inverse
-          ? insertAndLayoutLeadingChild(boite, parentUsesSize: true)
-          : insertAndLayoutChild(boite, after: lastChild, parentUsesSize: true);
+    // Inversee, sa fin est a zero : ce qui en separe est mesure, sur un ecran au
+    // plus. De plus loin, la liste repart de la fin, sans poser le reste.
+    double dessous = constraints.scrollOffset - avant;
+    for (
+      int i = _inverse ? indexOf(repere) : 0;
+      i > 0 && (i <= index || dessous <= vue);
+      i--
+    ) {
+      insertAndLayoutLeadingChild(boite, parentUsesSize: true);
+      dessous += paintExtentOf(firstChild!);
     }
-    final double vue = constraints.viewportMainAxisExtent;
+    final bool loin = _inverse && indexOf(firstChild!) > 0;
+    if (loin) {
+      collectGarbage(childCount, 0);
+      addInitialChild();
+    }
+    if (loin || !_inverse) {
+      for (int i = indexOf(lastChild!); i < index; i++) {
+        insertAndLayoutChild(boite, after: lastChild, parentUsesSize: true);
+      }
+    }
     double place = _inverse ? 0 : avant;
     double? but;
     for (RenderBox? r = firstChild; r != null; r = childAfter(r)) {
@@ -3204,7 +3218,9 @@ class _RenduListeTenue extends RenderSliverList {
       }
       place = fin;
     }
-    double depart = _lecture + childScrollOffset(repere)! - avant;
+    double depart = loin
+        ? double.infinity
+        : _lecture + childScrollOffset(repere)! - avant;
     // Deja plus bas que lui : on ne remonte pas, on va a la fin.
     if (but != null && (_inverse ? but < depart : but > depart)) {
       depart = _inverse

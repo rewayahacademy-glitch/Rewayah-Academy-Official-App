@@ -31,6 +31,27 @@ MessageFil _message(int i, {bool deSoi = false}) => MessageFil(
   deSoi: deSoi,
 );
 
+/// Le meme, qui note quand sa rangee est dessinee.
+class _MessageNote extends MessageFil {
+  _MessageNote(MessageFil m, this.dessinees)
+    : super(
+        id: m.id,
+        auteur: m.auteur,
+        texte: m.texte,
+        horodatage: m.horodatage,
+        instant: m.instant,
+        deSoi: m.deSoi,
+      );
+
+  final Set<String> dessinees;
+
+  @override
+  String get texte {
+    dessinees.add(id);
+    return super.texte;
+  }
+}
+
 /// Une conversation sous la couche des avis, dont l'essai tient les messages.
 class _Fil {
   _Fil(
@@ -397,6 +418,28 @@ void main() {
       expect(fil.haut(161), inInclusiveRange(0, 48));
     });
   }
+
+  testWidgets('$_debout : de tout en haut, le toucher ne dessine pas toute la '
+      'conversation', (WidgetTester tester) async {
+    final Set<String> dessinees = <String>{};
+    final _Fil fil = await _ouvrir(tester, _debout);
+    fil.messages = <MessageFil>[
+      for (int i = 1; i <= 160; i++)
+        _MessageNote(_message(i, deSoi: i.isEven), dessinees),
+    ];
+    await fil.montrer();
+    for (int i = 0; i < 40 && !fil.seLit(1); i++) {
+      fil.position.jumpTo(fil.position.maxScrollExtent);
+      await fil.attendre(3);
+    }
+    await fil.recevoir(<MessageFil>[_message(161)]);
+    dessinees.clear();
+    await fil.toucher();
+    expect(fil.seLit(161), isTrue);
+    expect(fil.reste, moreOrLessEquals(0, epsilon: 0.01));
+    // Un ecran depuis la lecture, un ecran avant la fin.
+    expect(dessinees.length, inInclusiveRange(1, 40));
+  });
 
   for (final Size taille in const <Size>[_debout, _tablette]) {
     testWidgets('$taille : deja plus bas que le premier non vu, le toucher ne '
