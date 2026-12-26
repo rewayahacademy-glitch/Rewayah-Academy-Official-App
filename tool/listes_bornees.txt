@@ -91,6 +91,7 @@ supabase:points_seance_a_faire | sans LIMIT | inerte | L'application d'avant, et
 lib/core/planning/service_planning.dart | lireParPages(mes_seances_v) | borne | Trente jours passés et les séances à venir ; l'historique se lit par mois
 lib/core/enseignant/service_enseignant.dart | lireParPages(mes_seances_enseignant_v) | borne | Trente jours passés et les séances à venir
 supabase:historique_du_mois | sans LIMIT | borne | Un mois au plus, vérifié par le serveur
+supabase:coran_lu_avec_un_parent | sans LIMIT | borne | Les élèves d'une classe : ceux dont la page du Coran a été lue avec un parent
 supabase:indicateurs_admin | sans LIMIT | borne | Une seule ligne de nombres
 supabase:indicateurs_direction | sans LIMIT | borne | Une seule ligne de nombres
 lib/core/admin/service_admin.dart | rpc('indicateurs_admin') sans limite | borne | Une seule ligne de nombres
