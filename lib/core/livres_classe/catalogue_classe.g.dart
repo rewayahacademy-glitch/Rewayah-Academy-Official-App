@@ -3,7 +3,7 @@
 // relus sur les fichiers par test/core/livres_classe/catalogue_classe_test.dart.
 
 import '../livres/ressource_livre.dart';
-import 'livre_classe.dart' show FichierLivre;
+import 'livre_classe.dart' show FichierLivre, PartieLivre;
 
 /// Les fichiers des livres de classe : un par partie et par taille ; pour un
 /// livre dessine, un par taille et par personne.
@@ -229,74 +229,74 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   ),
   'priere-enfants-h': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-enfants-h-a589b5a6.json'),
+      source: SourceWeb('livres/classe-priere-enfants-h-7ec5020d.json'),
       empreinte:
-          'a589b5a69aa50e78b6f500e592e81b14962e2c6c66a28f872609a86631f76a76',
-      taille: 86022,
+          '7ec5020d6b4d2506c4a135efaae4cc486b6d42a4522ec29e1c449c689b8cfbb6',
+      taille: 148009,
     ),
   ),
   'priere-enfants-f': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-enfants-f-3ea68cd2.json'),
+      source: SourceWeb('livres/classe-priere-enfants-f-dd8c0c6f.json'),
       empreinte:
-          '3ea68cd26481721ebcb32e9d07f8744310a65f13ac424d32d0cd01e7fd819741',
-      taille: 75997,
+          'dd8c0c6f7d5b04f93204ccb09d302318e836dac8563816209fde1221a55035df',
+      taille: 137025,
     ),
   ),
   'priere-adolescents-h': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adolescents-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adolescents-h-b1ed29be.json'),
+      source: SourceWeb('livres/classe-priere-adolescents-h-6396739e.json'),
       empreinte:
-          'b1ed29be7d51d61a72b3dcd05e1b54e8a32befccb6009adf2f5b86b9d7421b7d',
-      taille: 85789,
+          '6396739ec1ed6304b7d44d116ad80a3aeb504613f3f2084ddefc3e17fa56cc5a',
+      taille: 144961,
     ),
   ),
   'priere-adolescents-f': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adolescents-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adolescents-f-4f44808c.json'),
+      source: SourceWeb('livres/classe-priere-adolescents-f-98464d02.json'),
       empreinte:
-          '4f44808c70fced7e9bcb52cfdbaf0aa8a460c8be87738bd2d7db61fccaac4ea5',
-      taille: 75764,
+          '98464d028e64083bfda08eeeca6fdbbc7785b017b0804e610ff015d7ac0a370f',
+      taille: 133943,
     ),
   ),
   'priere-adultes-h': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adultes-h-b6330c60.json'),
+      source: SourceWeb('livres/classe-priere-adultes-h-fbe0c1cc.json'),
       empreinte:
-          'b6330c60575efe4affb18d564404ce2593ca9a48f919c430b2da954c043deecb',
-      taille: 85232,
+          'fbe0c1cc31643597b7c0cafac0b47d958dafc7508601ee91b94bcc19ac53c2ec',
+      taille: 142204,
     ),
   ),
   'priere-adultes-f': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adultes-f-fbb08590.json'),
+      source: SourceWeb('livres/classe-priere-adultes-f-ce780a51.json'),
       empreinte:
-          'fbb0859099d934c8fe17d170894225c473e5c6000829460a0e5da6ed68a256b3',
-      taille: 74832,
+          'ce780a5130f527f312b60b07e6b7e697350dce49ce8634a154f7919eba7a6517',
+      taille: 130882,
     ),
   ),
   'invocations-enfants-h': FichierLivre(
@@ -374,5 +374,53 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
           '9d00fdfb68be35c5b9b0f08a4980f5740507d69fdbb2210e5af8d6219a1c4809',
       taille: 57912,
     ),
+  ),
+};
+
+/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
+/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
+/// ses fichiers d'avant, comme une place la retient
+/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
+/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
+const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{
+  PartieLivre.priere: (
+    empreintes: <String>{
+      'a589b5a6',
+      '3ea68cd2',
+      'b1ed29be',
+      '4f44808c',
+      'b6330c60',
+      'fbb08590',
+    },
+    pages: <int>[
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      22,
+      23,
+      24,
+      25,
+      26,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      36,
+    ],
   ),
 };

@@ -1,0 +1,1 @@
+{ "name": "supports-vivants", "private": true, "version": "1.0.0", "description": "Les leçons vivantes de Rewayah Academy : moteur et page d'essai", "dependencies": { "preact": "10.24.3" }, "devDependencies": { "esbuild": "0.24.0", "typescript": "5.6.3" } }

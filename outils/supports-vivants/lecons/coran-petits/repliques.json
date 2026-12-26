@@ -1,0 +1,153 @@
+{
+ "tons": {
+  "enfant": [
+   "ce1"
+  ],
+  "adolescent": [
+   "ca1"
+  ]
+ },
+ "scenes": {
+  "ce1": [
+   {
+    "id": "ce01",
+    "qui": "k",
+    "texte": "Voici un Coran aux très grands mots, juste pour toi.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "ce02",
+    "qui": "b",
+    "texte": "Même moi, je peux lire sans mes lunettes !",
+    "s": "surpris",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "ce03",
+    "qui": "k",
+    "texte": "Pose ton doigt sur le premier mot, à droite, et lis. Chaque mot que tu lis s'allume.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "ce04",
+    "qui": "k",
+    "texte": "Et maintenant, les mots se cachent. Récite, puis touche pour vérifier.",
+    "s": "tendre",
+    "e": "surpris"
+   },
+   {
+    "id": "ce05",
+    "qui": "b",
+    "texte": "Tout doucement. On a le temps.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "ce06",
+    "qui": "k",
+    "texte": "Toute la page ! Qu'Allah la garde dans ton cœur.",
+    "s": "touche",
+    "e": "touche"
+   },
+   {
+    "id": "ce07",
+    "qui": "k",
+    "texte": "Encore une fois, et elle sera à toi.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "ce08",
+    "qui": "k",
+    "texte": "On commence toujours à droite.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "ce09",
+    "qui": "b",
+    "texte": "Celui-là se cache encore ? On le relit ensemble.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "ce10",
+    "qui": "k",
+    "texte": "Écoute bien le cheikh. Après lui, répète avec les enfants.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "ce11",
+    "qui": "b",
+    "texte": "Moi aussi, je peux répéter ?",
+    "s": "complice",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "ce12",
+    "qui": "k",
+    "texte": "Bien sûr. Mais d'abord, on écoute.",
+    "s": "tendre",
+    "e": "amuse",
+    "vif": 1
+   }
+  ],
+  "ca1": [
+   {
+    "id": "ca01",
+    "qui": "k",
+    "texte": "De grands mots, et quelques lignes par page. De quoi apprendre vraiment.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "ca02",
+    "qui": "k",
+    "texte": "Lis du doigt, de droite à gauche.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "ca03",
+    "qui": "b",
+    "texte": "Maintenant, de mémoire. Les mots se cachent : touche seulement si tu bloques.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "ca04",
+    "qui": "k",
+    "texte": "Cette page est sue. On passe à la suivante ?",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "ca05",
+    "qui": "b",
+    "texte": "Moi, je relis toujours celle d'avant.",
+    "s": "tendre",
+    "e": "sourire",
+    "vif": 1
+   },
+   {
+    "id": "ca06",
+    "qui": "k",
+    "texte": "Reprends-la une fois. C'est comme ça qu'elle reste.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "ca07",
+    "qui": "b",
+    "texte": "Écoute d'abord le cheikh. Puis c'est à toi, au même rythme.",
+    "s": "invite",
+    "e": "tendre"
+   }
+  ]
+ }
+}
