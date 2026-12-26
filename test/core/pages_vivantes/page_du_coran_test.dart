@@ -132,32 +132,35 @@ void main() {
     },
   );
 
-  test('la voix se lit chez qui la publie, a une seule adresse ; aucun son dans '
-      'le depot', () {
-    expect(
-      RegExp('<meta name="recitation" content="([^"]+)">')
+  test(
+    'la voix se lit chez qui la publie, a une seule adresse ; aucun son dans '
+    'le depot',
+    () {
+      expect(
+        RegExp('<meta name="recitation" content="([^"]+)">')
+            .allMatches(page)
+            .single
+            .group(1),
+        'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/',
+      );
+      // Le poids de chaque lecture : une lecture qui change ne se joue pas.
+      for (final MapEntry<String, Object?> e in voix.entries) {
+        final Map<String, Object?> f =
+            (e.value! as Map<String, Object?>)['f']! as Map<String, Object?>;
+        expect(f['o'], greaterThan(100000), reason: e.key);
+      }
+      final Set<String> hotes = RegExp('https?://([a-z0-9.-]+)')
           .allMatches(page)
-          .single
-          .group(1),
-      'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/',
-    );
-    // Le poids de chaque lecture : une lecture qui change ne se joue pas.
-    for (final MapEntry<String, Object?> e in voix.entries) {
-      final Map<String, Object?> f =
-          (e.value! as Map<String, Object?>)['f']! as Map<String, Object?>;
-      expect(f['o'], greaterThan(100000), reason: e.key);
-    }
-    final Set<String> hotes = RegExp('https?://([a-z0-9.-]+)')
-        .allMatches(page)
-        .map((RegExpMatch m) => m.group(1)!)
-        .toSet();
-    expect(hotes, <String>{'cdn.mp3quran.net'});
-    for (final FileSystemEntity f in Directory(
-      _dossier,
-    ).listSync(recursive: true)) {
-      expect(f.path, isNot(matches(r'\.(mp3|mp4|m4a|ogg|wav|webm|aac)$')));
-    }
-  });
+          .map((RegExpMatch m) => m.group(1)!)
+          .toSet();
+      expect(hotes, <String>{'cdn.mp3quran.net'});
+      for (final FileSystemEntity f in Directory(
+        _dossier,
+      ).listSync(recursive: true)) {
+        expect(f.path, isNot(matches(r'\.(mp3|mp4|m4a|ogg|wav|webm|aac)$')));
+      }
+    },
+  );
 
   test('ses polices sont celles que l application sert', () {
     final Iterable<RegExpMatch> polices = RegExp(
