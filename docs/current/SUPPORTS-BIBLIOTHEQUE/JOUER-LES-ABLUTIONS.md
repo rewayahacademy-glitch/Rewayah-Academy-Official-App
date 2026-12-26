@@ -32,7 +32,9 @@ Les gestes sont ceux du livre, déjà en ligne, et du cheikh Ibn Baz (Majmû' Fa
 - **L'eau, les touchers** : de petits bruits faits par nous, dans la page. Le haut-parleur, en haut, coupe tout.
 - **Les voix de Bilal et Khadija** ne sont pas dans la page : une consigne écrite interdit toute voix dans ce dépôt, qui est public. Le pilote pose la question au directeur. Avant de les mettre, réécrire les phrases où ils disent « au nom d'Allah » : une voix de synthèse ne le dit pas.
 
-Ce que cela coûte : la page pèse 115 Ko sur le réseau.
+« Lâ ilâha illa-llâh » reste toujours sur une seule ligne : la négation ne se sépare pas de ce qui la suit.
+
+Ce que cela coûte : la page pèse 116 Ko sur le réseau ; les trois paroles, un demi-mégaoctet.
 
 ## Comment c'est fait
 
@@ -42,8 +44,8 @@ L'application lui dit l'âge choisi et le geste qu'on lisait ; ni nom, ni compte
 
 ## Ce qui a été essayé
 
-- Un robot joue la leçon entière aux trois âges, avec de vrais touchers, sur cinq écrans ; puis à l'intérieur de l'application construite comme en ligne.
-- L'application construite comme en ligne : sept écrans, du petit téléphone à l'ordinateur, clair et sombre, élève, parent, enseignant, direction ; la page tournée jusqu'à « Les bras », la flèche et le retour du navigateur, une page lente. Une fois avec le vrai archive.org.
+- Un robot joue la leçon entière aux trois âges, avec de vrais touchers, sur cinq écrans ; puis, à vitesse normale, à l'intérieur de l'application construite comme en ligne : six minutes et demie pour un enfant, aucune erreur, et « Terminer » ramène au livre.
+- L'application construite comme en ligne : sept écrans, du petit téléphone à l'ordinateur, clair et sombre, élève, parent, enseignant, direction ; la page tournée jusqu'à « Les bras », la flèche et le retour du navigateur, une page lente. Les trois paroles, une fois, avec le vrai archive.org : chacune s'entend en entier, mot après mot.
 - Les mots de chaque parole, recalés sur les fichiers entiers : deux centièmes de seconde d'écart au plus avec le premier calage.
 
 Les images : `docs/current/captures/E2E/JOUER-LES-ABLUTIONS/`.
