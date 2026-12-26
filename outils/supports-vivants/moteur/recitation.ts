@@ -3,6 +3,7 @@
  * il s'allume à l'instant où il est dit. Les sons se chargent page par page, un peu d'avance, et restent prêts en mémoire.
  */
 import { chaque, Etape, maintenant } from "./base";
+import { Entier, nommer } from "./passage";
 import { charger, jouerTampon, lecteurParle, lecteurSeTait, Lecture, lire, pret, taireLecteur } from "./voix";
 
 /** Une phrase : le rang de son premier mot dans le verset, les mots [début, fin] du cheikh, le passage des enfants, et leurs mots. Après une pause, le
@@ -14,6 +15,16 @@ export type Presentes = Record<string, { n: number; poids: number }>;
 let presentes: Presentes = {}, maison: (id: string) => AudioBuffer | null = () => null; const fiches = new Map<number, Promise<Recitation | null>>(); let enCours: Lecture | null = null, toutes: Promise<Record<string, Fiche>> | null = null;
 /** `aLaMaison` : le verset enregistré par le lecteur de l'académie, s'il existe ; il prend alors la place du cheikh. */
 export const relierCoran = (p: Presentes, aLaMaison: (id: string) => AudioBuffer | null) => { presentes = p; maison = aLaMaison; };
+/** Dans l'application : les lectures entières, chez qui les publie, et leurs repères (passage.ts). Un verset est un passage, demandé quand il sert. `ou` : la seule adresse des lectures. */
+export type Entieres = Record<string, { f: Omit<Entier, "u">; v: Record<string, Phrase[]> }>;
+export const relierEntieres = (E: Entieres, ou: string) => {
+  const F: Record<string, Fiche> = {}; presentes = {};
+  for (const [s, { f, v }] of Object.entries(E)) {
+    const x: Fiche = (F[s] = { f: [], v: {} }); presentes[s] = { n: 1, poids: f.o };
+    for (const [k, p] of Object.entries(v)) { const T = p.flatMap((y) => [...y.m.flat(), ...y.e, ...(y.k ?? []).flat(), ...(y.z ? [y.z] : [])]); x.v[k] = { f: x.f.length, p }; x.f.push([nommer(`${s}:${k}`, { f: { ...f, u: `${ou}${s.padStart(3, "0")}.mp3` }, a: Math.min(...T), b: Math.max(...T) + 0.4 }), 0]); }
+  }
+  toutes = Promise.resolve(F);
+};
 export const taireRecitation = () => { if (!enCours) return; enCours.arreter(0, 0.12); enCours = null; lecteurSeTait(); };
 export const recitee = (s: number) => !!presentes[s];
 

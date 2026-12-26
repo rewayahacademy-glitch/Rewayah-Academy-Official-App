@@ -109,7 +109,7 @@ Le mot « découpage » n'y est pas. Mais deux points restent ouverts : l'acadé
 al-Minshâwî chez IslamHouse.** La même lecture, celle où des enfants répètent, existe en entier (114 sourates) sur mp3quran.net (« Rewayat Hafs A'n Assem - Educateur », dossier `muhammad-minshawi/r3`), dont la règle est
 sans condition : « الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع » (tous les droits sont ouverts à tous ; tout visiteur ou développeur a le droit d'utiliser tout contenu ou lien du site).
 Comparé le 23/12 : les 38 sourates y sont ; pour la plupart, le fichier dure deux secondes de plus, le silence du début ou de la fin (Al-Fatiha, 87, 88 et 100 : l'écart est autre) ; les repères de temps seront donc à refaire.
-**Et on ne découpe pas** : le fichier reste entier, l'application commence et s'arrête au bon moment. Ce n'est pas l'avis d'un juriste ; un mot à mp3quran.net, avant l'ouverture, coûterait peu.
+**Et on ne découpe pas** : le fichier reste entier, l'application commence et s'arrête au bon moment. **C'est fait le 26/12/2026** (« Écouter », demande #1203) : les 38 sourates se lisent chez mp3quran.net, un passage à la fois, et les instants de chaque mot sont recalés sur leurs fichiers entiers (1 262 phrases relues, une seule corrigée : la basmala de la sourate 92). Ce n'est pas l'avis d'un juriste ; un mot à mp3quran.net, avant l'ouverture, coûterait peu.
 
 **mp3quran.net**, page « confidentialité » (https://www.mp3quran.net/ar/privacy), lue le 22/12/2026 : « All rights are available to everyone, and we allow any
 visitor or developer to copy any material ». **La preuve, à garder** : relue le 23/12/2026, la même phrase est en bas de la page, en arabe et en anglais ; les archives du Web

@@ -11,7 +11,7 @@ import { icone, NomIcone } from "../../moteur/icones";
 import { retenir, retenu } from "../../moteur/memoire";
 import { Recitation, taireRecitation } from "../../moteur/recitation";
 import type { Donnees } from "../../moteur/support";
-import { bruit } from "../../moteur/voix";
+import { bruit, sonPret } from "../../moteur/voix";
 import { chiffre, LATIN, mettreEnPages, Mot, Page, plusLarge, Sourate } from "./pages";
 
 type Fond = "papier" | "blanc" | "nuit"; type Qui = "cheikh" | "moi" | "enfants";
@@ -50,6 +50,8 @@ export class Mushaf {
   }
   /** La page où se trouve ce mot. */
   private pageDe(v: number, k = 0) { const i = this.P.findIndex((p) => p.some((l) => l.some((m) => m.v === v && m.i >= k))); return Math.max(0, i < 0 ? this.P.findIndex((p) => p.some((l) => l.some((m) => m.v === v))) : i); }
+  /** Ce que ce feuillet montre : la sourate, la taille, et ses mots. Les pages se refont quand la police arrive ; le même numéro ne dit pas les mêmes mots. */
+  private marque(r: number) { const M = this.P.slice(r, r + this.n).flat(2); return `${this.S.s}-${this.em.toFixed(1)}-${M[0]?.v}.${M[0]?.i}-${M.length}`; }
   private rang(i: number) { return this.n === 2 ? i - (i % 2) : i; }
   private feuillet(i: number, S = this.S, P = this.P) {
     const d = el("div", `feuillet-m ${this.n > 1 ? "double" : ""}`), mots: Place[] = [];
@@ -58,8 +60,8 @@ export class Mushaf {
   }
   /** Montre cette page ; `sens` : 1, elle vient de la gauche (la suite) ; -1, de la droite. */
   private montrer(i: number, sens: number, deja: HTMLElement | null = null) {
-    const r = this.rang(Math.max(0, Math.min(this.P.length - 1, i))), avant = this.vue; if (avant && avant.i === r && !sens && !deja && avant.d.dataset.s === `${this.S.s}-${this.em.toFixed(1)}`) { this.marquer(); return; }
-    const V = this.feuillet(r); V.d.dataset.s = `${this.S.s}-${this.em.toFixed(1)}`; this.vue = V; this.i = r; if (this.cache) V.mots.forEach((x) => x.b.classList.add("cache")); deja?.remove(); this.livre.append(V.d);
+    const r = this.rang(Math.max(0, Math.min(this.P.length - 1, i))), avant = this.vue; if (avant && avant.i === r && !sens && !deja && avant.d.dataset.s === this.marque(r)) { this.marquer(); return; }
+    const V = this.feuillet(r); V.d.dataset.s = this.marque(r); this.vue = V; this.i = r; if (this.cache) V.mots.forEach((x) => x.b.classList.add("cache")); deja?.remove(); this.livre.append(V.d);
     if (avant) { if (!sens || calme) avant.d.remove(); else { const de = deja ? deja.style.transform : `translateX(${-sens * 100}%)`; V.d.style.transform = de; void V.d.offsetWidth; V.d.classList.add("glisse"); avant.d.classList.add("glisse"); V.d.style.transform = "translateX(0)"; avant.d.style.transform = `translateX(${sens * 100}%)`; const x = avant.d; setTimeout(() => x.remove(), 300); setTimeout(() => V.d.classList.remove("glisse"), 300); } }
     this.marquer(); this.numero.textContent = this.n === 2 && r + 1 < this.P.length ? `Pages ${r + 1} et ${r + 2} sur ${this.P.length}` : `Page ${r + 1} sur ${this.P.length}`;
   }
@@ -91,9 +93,10 @@ export class Mushaf {
   private async ecouter() {
     this.arreter(); const g = this.f; this.charge = true; this.peindre(); bruit("appui-1", 0.6); void (async () => { try { this.veille = await (navigator as any).wakeLock?.request?.("screen"); } catch { /* sans effet */ } })();
     try {
+      if (!(await g.attend(sonPret()))) { this.arreter(); this.dire(this.vous ? "Le son ne s'est pas ouvert. Touchez encore « Écouter »." : "Le son ne s'est pas ouvert. Touche encore « Écouter »."); return; }
       for (;;) {
         const v = this.o.v, R = this.R?.s === this.o.s ? this.R : await g.attend(Recitation.de(this.o.s)); if (R) this.R = R;
-        const la = R && (await g.attend(Promise.race([R.preparer([v]), new Promise<boolean>((r) => setTimeout(() => r(false), 15000))]))); if (!R || !la) { this.arreter(); this.dire("Le son n'arrive pas. Le texte, lui, est entier : réessayez dans un instant."); return; }
+        const la = R && (await g.attend(Promise.race([R.preparer([v]), new Promise<boolean>((r) => setTimeout(() => r(false), 15000))]))); if (!R || !la) { this.arreter(); this.dire(`Le son n'arrive pas. Le texte, lui, est entier : ${this.vous ? "réessayez" : "réessaie"} dans un instant.`); return; }
         this.charge = false; this.joue = true; void R.preparer([v + 1]);
         for (let n = 1; ; n++) {
           this.peindre(n); for (const x of R.phrases(v)) { await R.cheikh(g, v, x, this.allume(v, "dit")); if (this.o.qui === "enfants" && x.entiere) await R.enfants(g, v, x, this.allume(v, "aussi")); else if (this.o.qui === "moi") await this.aMoi(g, v, x.n + x.de, R.mesure(x)); }
@@ -129,7 +132,7 @@ export class Mushaf {
   private toucher(x: Element | null) {
     const f = x?.closest<HTMLElement>(".fin-m"), b = x?.closest(".mot-m"), p = f ? null : this.vue?.mots.find((y) => y.b === b); if (f) { this.arreter(); this.garder({ v: Number(f.dataset.v) }); this.marquer(); this.peindre(); void this.ecouter(); return; } if (!p) return;
     const etait = this.joue; this.arreter(); if (p.m.v !== this.o.v) { this.garder({ v: p.m.v }); this.marquer(); this.peindre(); if (etait) { void this.ecouter(); return; } } p.b.classList.remove("cache"); p.b.classList.add("dit"); const v = p.m.v, R = this.R, g = this.f;
-    void (async () => { try { if (R?.s === this.o.s && !R.pret(v)) await g.attend(R.preparer([v])); const d = R?.s === this.o.s ? R.mot(v, p.m.i) : 0; await g.pause(Math.max(0.35, d)); p.b.classList.remove("dit"); } catch { p.b.classList.remove("dit"); } })();
+    void (async () => { try { await g.attend(sonPret()); if (R?.s === this.o.s && !R.pret(v)) await g.attend(R.preparer([v])); const d = R?.s === this.o.s ? R.mot(v, p.m.i) : 0; await g.pause(Math.max(0.35, d)); p.b.classList.remove("dit"); } catch { p.b.classList.remove("dit"); } })();
   }
   private touche(e: KeyboardEvent) { if (this.d.querySelector(".tiroir-m") || (e.target as HTMLElement)?.closest?.("textarea,input")) return; const k = e.key; if (k === "ArrowLeft") this.tourner(1); else if (k === "ArrowRight") this.tourner(-1); else if (k === "ArrowDown") this.voisin(1); else if (k === "ArrowUp") this.voisin(-1); else if (k === " " && !(e.target as HTMLElement)?.closest?.("button")) { if (this.joue) this.arreter(); else void this.ecouter(); } else return; e.preventDefault(); }
 

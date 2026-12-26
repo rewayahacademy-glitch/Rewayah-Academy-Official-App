@@ -34,6 +34,7 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `voix/` | La fabrication des voix, le calage du Coran (`caler_coran.py`), l'assemblage. |
 | `page/` | La page que le directeur ouvre. `donnees.mjs` vérifie le Coran (38 sourates, 571 versets) et chaque mot arabe des paroles. |
 | `essais/` | L'élève-robot, les deux appareils, le studio. |
+| `application/` | **Les pages que l'application sert** : un seul fichier par page, sans aucun son dedans (`web/supports/`). |
 
 ## Les maquettes des pages intérieures (23/12/2026)
 
@@ -65,6 +66,19 @@ node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une ph
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
 node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt
 ```
+
+## Les pages que l'application sert
+
+```
+npm ci
+node application/construire.mjs <copie de l'application>              # écrit <copie>/web/supports/*.html ; s'arrête si un mot n'a pas son instant
+node application/essai.js <copie> <lectures entières> <images>        # la page seule, jouée comme un élève : sept écrans, le vrai son, sans réseau
+node application/justesse.js                                          # ce que le navigateur rend d'un passage, comparé à l'original (puis justesse.py)
+bash ../essai-comme-en-ligne/batir.sh …                               # l'application construite comme en ligne, puis jouer-voix.js
+```
+
+La page du Coran demande à mp3quran.net le passage d'un verset, dans le fichier entier (`moteur/passage.ts`) : rien n'est découpé, rien n'est copié. L'adresse est une ligne de `application/coran.html` (`recitation`).
+Les instants de chaque mot dans les fichiers entiers : `voix/coran/entiers.py` écrit `lecons/coran-entier.json`. Les fichiers entiers ne vont jamais dans ce dépôt.
 
 ## Faire les voix de Bilal et Khadija
 

@@ -1,0 +1,21 @@
+@font-face{font-family:UthmanicHafs;src:url(../assets/assets/fonts/UthmanicHafs-v-3.0.ttf) format("truetype");font-display:block}
+@font-face{font-family:"DM Sans";src:url(../assets/assets/fonts/DMSans-Variable.ttf) format("truetype");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(../assets/assets/fonts/PlusJakartaSans-Variable.ttf) format("truetype");font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--violet:#8652E6;--encre:#110E20;--toile:#F8F7FA;--accent:#6538E4;--titre:"DM Sans",system-ui,sans-serif;--texte:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--toile);color:var(--encre);--mot:#110E20;font:500 17px/1.5 var(--texte);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body[data-ton=enfant]{background:var(--violet);--mot:#fff}body[data-ton=adolescent]{background:#1C1130;--mot:#fff}body[data-sombre]{background:#16161E;--mot:#FBF6EA}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ic,.haut svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ar{font-family:UthmanicHafs,serif;font-weight:400}
+#coran{position:fixed;inset:0;user-select:none;-webkit-user-select:none}
+.haut{position:fixed;left:0;right:0;top:0;height:54px;padding:6px 8px 0;display:flex;align-items:center;gap:4px;z-index:7;color:var(--mot)}
+.haut>button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;flex:none;color:inherit}.haut svg{width:25px;height:25px}
+.titre-h{flex:1;display:flex;justify-content:center;min-width:0}
+#son .onde{transition:opacity .2s}#son .barre{opacity:0}#son.coupe .onde{opacity:0}#son.coupe .barre{opacity:1}
+#attente{position:fixed;inset:0;margin:0;display:grid;place-items:center;font:700 18px/1.2 var(--titre);color:var(--mot);background:inherit;pointer-events:none}
+[data-ton=adulte] .titre-m{background:#E6DAF8}body[data-sombre] .titre-m{background:rgba(255,255,255,.14)}
+@keyframes apparait{from{opacity:0}}@keyframes tourne{to{transform:rotate(1turn)}}
+/* « Aller à », sur un téléphone : le nom latin seul sur sa ligne, le nom arabe dessous, à droite ; un nom long ne touche plus l'autre. */
+#coran .liste-m b{grid-column:1/-1}#coran .liste-m .ar{grid-row:2;grid-column:2;line-height:1.15}#coran .liste-m .nb{grid-row:2;grid-column:1}
+/* Un message passe en haut, sous la barre, comme partout dans l'application ; en bas, il cachait la dernière ligne. */
+#coran .avis-m{position:fixed;top:60px;bottom:auto}

@@ -8,6 +8,13 @@ mkdir -p "$VERS/.dart_tool"; cd "$DE"; [ -z "$(git status --short | head -1)" ] 
 cp -r lib assets web tool test pubspec.yaml pubspec.lock analysis_options.yaml .metadata .flutter-plugins-dependencies "$VERS/"
 cp .dart_tool/package_config.json .dart_tool/package_graph.json .dart_tool/version "$VERS/.dart_tool/"; [ -d .dart_tool/pub ] && cp -r .dart_tool/pub "$VERS/.dart_tool/"
 cp "$ICI/entree.dart.txt" "$VERS/test/zz_entree_essai.dart"
+# Une copie sans le cahier par eleve (#1184) : la fin de cours garde la lecon d'avant.
+[ -f "$VERS/lib/core/passage/suite_reperes.dart" ] || python3 -I - "$VERS/test/zz_entree_essai.dart" <<'P'
+import sys
+p = sys.argv[1]; t = open(p, encoding='utf8').read(); i, j = t.index("/// ?point=coran|priere"), t.index("/// ?compte=1")
+t = t[:i] + "Map<String, Object?> _cahier(String _) => pointAFaireBrut(page: 4);\n\n" + t[j:]
+open(p, 'w', encoding='utf8').write(t.replace("import 'package:rewayah_academy/core/passage/suite_reperes.dart';\n", ""))
+P
 # La base locale des essais (drift, natif) n'existe pas dans un navigateur : personne ne s'en sert dans ces parcours.
 python3 -I - "$VERS/test/support/harnais.dart" <<'P'
 import sys

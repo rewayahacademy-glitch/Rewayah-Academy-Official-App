@@ -3,6 +3,7 @@
  * réplique (mots, lèvres, force). Sans son (coupé, bloqué, pas chargé), tout avance au même rythme, en silence, avec le texte.
  */
 import { maintenant } from "./base";
+import { passages, prendre } from "./passage";
 
 export type Mesure = {
   /** Début dans le fichier et durée, en secondes. */
@@ -25,6 +26,7 @@ export const son = { coupe: false, /** La planche de la classe ne fait aucun bru
 
 /** À appeler dans un toucher : les téléphones n'autorisent le son qu'après un geste. */
 export const reveiller = () => {
+  if (ctx?.state === "running") return;
   try {
     // iPhone : le son doit sortir même quand le bouton « silencieux » est mis, comme une vidéo.
     const nav = navigator as any; if (nav.audioSession) nav.audioSession.type = "playback";
@@ -33,11 +35,22 @@ export const reveiller = () => {
     const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start();
   } catch { /* pas de son : la leçon marche en silence */ }
 };
+/** Le premier toucher vient d'ouvrir le son : un téléphone met un instant à le donner. On l'attend (une seconde et demie au plus), pour ne jamais dire un verset en silence. */
+export const sonPret = async () => { reveiller(); for (let i = 0; i < 100 && ctx && ctx.state !== "running"; i++) await new Promise((r) => setTimeout(r, 15)); return ctx?.state === "running"; };
 export const couper = (oui: boolean) => { son.coupe = oui; if (gain && ctx) gain.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.03); };
 document.addEventListener("visibilitychange", () => { if (ctx && !document.hidden && ctx.state === "suspended") void ctx.resume(); });
 
+/** Les passages d'une longue lecture (passage.ts) : les derniers entendus restent en mémoire, les autres s'en vont. Un passage demandé deux fois ne se prend qu'une. */
+const GARDES = 8, recents: string[] = [], enRoute = new Map<string, Promise<boolean>>();
+const passage = (nom: string): Promise<boolean> => {
+  const i = recents.indexOf(nom); if (i >= 0) recents.splice(i, 1); recents.push(nom); if (tampons.has(nom)) return Promise.resolve(true);
+  if (!enRoute.has(nom)) enRoute.set(nom, prendre(passages.get(nom)!, ctx).then(({ son: s, t0 }) => { tampons.set(nom, s); decalages.set(nom, -t0); while (recents.length > GARDES) { const x = recents.shift()!; tampons.delete(x); decalages.delete(x); } return true; }).catch((e) => { console.warn("son absent :", nom, e); return false; }).finally(() => enRoute.delete(nom)));
+  return enRoute.get(nom)!;
+};
+
 /** Charge un fichier de son en montrant où il en est (0 à 1). Rend faux si le son ne vient pas. */
 export const charger = async (url: string, poids: number, avance: (k: number) => void = () => {}): Promise<boolean> => {
+  if (passages.has(url)) return passage(url);
   if (tampons.has(url)) { avance(1); return true; }
   const lis = async (frais?: boolean) => {
     const r = await fetch(url, frais ? { cache: "reload" } : undefined); if (!r.ok) throw new Error(String(r.status));
