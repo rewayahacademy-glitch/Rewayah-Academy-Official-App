@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/capacites/port_avis.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -34,8 +35,10 @@ import 'package:rewayah_academy/core/suivi/port_messages_academie.dart';
 import 'package:rewayah_academy/core/tc_observation/port_historique_observations.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/features/admin_avis/avis_page.dart';
 import 'package:rewayah_academy/features/admin_courriels/courriels_page.dart';
+import 'package:rewayah_academy/features/admin_suppressions/retraits_section.dart';
 import 'package:rewayah_academy/features/admin_suppressions/suppressions_page.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
 import 'package:rewayah_academy/features/compte/donnees_compte.dart';
@@ -441,9 +444,14 @@ List<DemandeSuppressionAdmin> _suppressions({required bool arabe}) =>
             _ => StatutSuppression.traitee,
           },
           matricule: 'RA-26-${4100 + i * 37}',
-          prenom: (arabe ? _enseignantsArabes : _enseignants)[i % 7],
+          prenom: i > 2 && i % 4 != 0
+              ? ''
+              : (arabe ? _enseignantsArabes : _enseignants)[i % 7],
           nom: '',
           role: AppRole.guardian,
+          motif: i == 0
+              ? (arabe ? 'سننتقل إلى مدينة أخرى.' : 'Nous déménageons.')
+              : null,
           delaiJours: 14,
           demandeeLe: DateTime(2026, 12, 20 - i),
           echeanceLe: DateTime(2027, 1, 3 - i),
@@ -453,6 +461,46 @@ List<DemandeSuppressionAdmin> _suppressions({required bool arabe}) =>
           elevesDuFoyer: i < 3 ? 1 + i : 0,
         ),
     ];
+
+const List<String> _textesAvis = <String>[
+  'Ma fille attend son cours avec impatience. Au début, elle confondait '
+      'plusieurs lettres ; aujourd\'hui, elle lit une page entière sans '
+      's\'arrêter, et elle veut me la relire le soir. L\'enseignante est '
+      'patiente et nous dit après chaque séance ce qu\'il faut revoir.',
+  'Les cours sont réguliers et les enseignants sont patients.',
+  'Je travaille tard et la classe du soir me convient. Je lis enfin sans '
+      'chercher chaque lettre.',
+  'Deux de mes enfants suivent les cours, chacun dans sa classe, à des heures '
+      'qui vont à toute la famille.',
+  'Le point envoyé après la séance est court et clair.',
+];
+const List<String> _textesAvisArabes = <String>[
+  'تنتظر ابنتي درسها بشوق. كانت تخلط بين بعض الحروف في البداية، وهي اليوم '
+      'تقرأ صفحة كاملة دون توقف وتحب أن تعيدها عليّ في المساء. المعلمة صبورة، '
+      'وتخبرنا بعد كل حصة بما ينبغي أن نراجعه.',
+  'الدروس منتظمة والمعلمون صبورون.',
+  'أعمل إلى وقت متأخر، والفصل المسائي يناسبني. صرت أقرأ دون أن أتوقف عند كل '
+      'حرف.',
+  'اثنان من أبنائي يتابعان الدروس، كل واحد في فصله، في أوقات تناسب الأسرة.',
+  'الملخص الذي يصلنا بعد الحصة قصير وواضح.',
+];
+
+/// 34 comptes supprimes, le plus recent d'abord, a restaurer pendant le delai.
+List<RetraitCompte> _retraits({required bool arabe}) => <RetraitCompte>[
+  for (int i = 0; i < 34; i++)
+    RetraitCompte(
+      retraitId: 'c$i',
+      profilId: 'p$i',
+      matricule: 'RA-26-${3100 + i * 53}',
+      nom: (arabe ? _enseignantsArabes : _enseignants)[i % 7],
+      role: i % 3 == 1 ? AppRole.guardian : AppRole.student,
+      source: i % 4 == 0 ? SourceRetrait.tuteur : SourceRetrait.direction,
+      motif: i == 0 ? null : (arabe ? 'حساب مكرر' : 'Compte en double'),
+      retireLe: DateTime(2026, 12, 24 - i ~/ 2),
+      anonymiserLe: DateTime(2027, 1, 23 - i ~/ 2),
+      restaurable: i != 5,
+    ),
+];
 
 List<AvisAdmin> _avis({required bool arabe}) => <AvisAdmin>[
   for (int i = 0; i < 47; i++)
@@ -464,9 +512,7 @@ List<AvisAdmin> _avis({required bool arabe}) => <AvisAdmin>[
       pays: 'FR',
       depuis: DateTime(2026, 9),
       note: 4 + i % 2,
-      texte: arabe
-          ? 'الدروس منتظمة والمعلمون صبورون.'
-          : 'Les cours sont réguliers et les enseignants sont patients.',
+      texte: (arabe ? _textesAvisArabes : _textesAvis)[i % 5],
       accordPublicLe: DateTime(2026, 12, 20),
       statut: StatutAvis.enAttente,
       deposeLe: DateTime(2026, 12, 25 - i),
@@ -750,9 +796,9 @@ void main() {
             (
               'suppressions',
               Routes.adminPersonnesSuppressions,
-              etroit ? 1900 : 1500,
+              etroit ? 2700 : 2000,
             ),
-            ('avis', Routes.adminOperationsAvis, etroit ? 1900 : 1500),
+            ('avis', Routes.adminOperationsAvis, etroit ? 3400 : 2300),
             (
               'evaluations',
               Routes.adminPedagogieEvaluations,
@@ -779,6 +825,10 @@ void main() {
                   attendent: 3,
                 ),
               ),
+              retraitsComptesProvider.overrideWith(
+                (Ref _, ({EtatRetraits etat, String? curseur}) cle) async =>
+                    pageDe(_retraits(arabe: arabe), curseur: cle.curseur),
+              ),
               avisAdminProvider.overrideWith(
                 (Ref _, ({StatutAvis? statut, String? curseur}) cle) async =>
                     PageAvecAttente(
@@ -797,6 +847,27 @@ void main() {
             ],
           );
           await _png(tester, 'direction_${page}_$nom');
+          if (page == 'avis') {
+            await tester.tap(find.byKey(AvisAdminPage.ligneKey('a0')));
+            await stabiliser(tester);
+            await _png(tester, 'avis_ouvert_$nom');
+          }
+          if (page == 'suppressions') {
+            await tester.tap(find.byKey(SuppressionsPage.ligneKey('d0')));
+            await stabiliser(tester);
+            await _png(tester, 'suppression_ouverte_$nom');
+            await tester.tap(find.byType(DisqueRetour));
+            await stabiliser(tester);
+            await choisirSection(
+              tester,
+              t.admin.suppressions.retraits.sectionSupprimes,
+            );
+            await stabiliser(tester);
+            await _png(tester, 'comptes_supprimes_$nom');
+            await tester.tap(find.byKey(RetraitsSection.ligneKey('c0')));
+            await stabiliser(tester);
+            await _png(tester, 'compte_supprime_ouvert_$nom');
+          }
         });
       }
     }

@@ -89,8 +89,8 @@ Comptes, classes et dossiers montrent déjà une page à la fois, mais l'applica
 ## Découpage
 
 Un commit par point. Une première demande porte 1, 2, 11 et 12 (#1185) ; une seconde, qui part d'elle, 7, 3, 4, 5, 6 et le
-contrôle renforcé (#1191) ; une troisième, qui part de la seconde, 9, 10, 8, la ligne des e-mails et 13 (pilote, 25/12). Une
-quatrième suivra : « Avis » et « Suppressions » en une ligne.
+contrôle renforcé (#1191) ; une troisième, qui part de la seconde, 9, 10, 8, la ligne des e-mails et 13 (#1196) ; une quatrième,
+qui part de la troisième, 14 et la fin de 8 (`claude/listes-lignes`).
 
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
@@ -101,12 +101,13 @@ quatrième suivra : « Avis » et « Suppressions » en une ligne.
 | 5 | « À terminer » de l'enseignant : vingt séances à la fois, avec le nombre de toutes | Écrit et essayé, à mettre en ligne : installer 398960 avant l'application |
 | 6 | E-mails de la direction : vingt envois à la fois, avec le nombre de tous ; puis une ligne par e-mail, qui s'ouvre au toucher | Écrit et essayé, à mettre en ligne : installer 398965 avant l'application ; la ligne n'installe rien |
 | 7 | Une seule règle pour la paie, « À terminer », Qualité et le tableau de bord ; Qualité vingt lignes à la fois, la plus récente d'abord | Écrit et essayé, à mettre en ligne : installer 398930, puis 398935 et 398940, avant l'application |
-| 8 | Historique et Échanges du contrôleur : vingt à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398980 avant l'application |
+| 8 | Historique et Échanges du contrôleur : vingt à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398980 avant l'application ; 400310, avec la quatrième demande, vérifie le droit une seule fois |
 | 9 | Mouvements et paiements de la famille : vingt à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398970 avant l'application |
 | 10 | Séances à reprogrammer (trois à la fois), suppressions, avis et évaluations (vingt) | Écrit et essayé, à mettre en ligne : installer 398975 avant l'application. « À valider » de la finance : après les versements des enseignants, qui changent la même page (pilote, 25/12) |
 | 11 | Le mois chez la famille | Écrit et essayé, à mettre en ligne |
 | 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Écrit et essayé, à mettre en ligne |
 | 13 | Un geste réussi se lit tout de suite sur sa ligne, même quand la liste n'a pas pu se relire (pilote, 25/12) | Écrit et essayé, à mettre en ligne ; rien à installer |
+| 14 | Avis et suppressions : une ligne chacun, tout se décide dans l'élément ouvert ; les comptes supprimés vingt à la fois (pilote, 25/12) | Écrit et essayé, à mettre en ligne : installer 398985 avant l'application |
 
 ## Point 2 : les temps de lecture
 
@@ -257,10 +258,11 @@ migration et la fonction d'envoi.
   visité Échanges, c'était la liste. Le retour du navigateur rend le contrôle.
 - **La fin d'une visite** lisait tous les rapports pour en trouver un ; elle lit celui de sa séance.
 - **Les mêmes personnes, le même journal d'accès** : un contrôleur ne lit que les siens, connecté en deux étapes.
-- **Le temps**, avec 645 contrôles : 150 ms pour les rapports et 200 pour les fils, comme avant, parce que le droit se vérifie
-  contrôle par contrôle. Ce qui voyage passe de 370 et 1 180 Ko à 12 et 5.
-- Scénario : `supabase/tests/scenarios_controleur_par_pages.sql`, 26 contrôles. Trente fautes posées dans la base et vingt et
-  une dans l'écran, toutes refusées.
+- **Le temps** : ce qui voyage passe de 370 et 1 180 Ko à 12 et 5, avec 645 contrôles. Le droit se vérifiait contrôle par
+  contrôle ; il se vérifie une fois (400310, 26/12) : 800 ms puis 20, avec 5 000 contrôles. Le scénario compare l'ancienne règle
+  et la nouvelle pour chaque sorte de personne.
+- Scénarios : `supabase/tests/scenarios_controleur_par_pages.sql`, 26 contrôles, et `scenarios_controleur_droit_une_fois.sql`, 6.
+  Quarante-cinq fautes posées dans la base et vingt et une dans l'écran, toutes refusées.
 
 ## Point 9 : les mouvements et les paiements de la famille
 
@@ -316,8 +318,24 @@ jusqu'à la lecture suivante ; l'ouvrir montre le point envoyé. Le point appart
 - **« jusqu'au Samedi 2 janvier »** perd sa majuscule (suppressions, liens d'avis).
 - **Avis** : la direction lisait « Vous êtes : Parent ou tuteur » ; elle lit « Auteur ».
 
-**Ce qui vient ensuite** (pilote, 25/12) : « Avis » et « Suppressions » en une ligne, comme les e-mails, dans une quatrième demande.
-Un avis se lit en entier avant de pouvoir être accepté ou refusé ; aucun geste depuis la ligne d'une suppression.
+## Point 14 : les avis et les suppressions, une ligne chacun
+
+Demande du pilote, 25/12, sur le modèle des e-mails : la liste se parcourt, l'élément s'ouvre, et c'est là qu'on décide.
+
+- **Avis** : l'auteur, le début du texte, l'état. « Publier », « Refuser » et « Retirer » sont dans l'avis ouvert, sous le texte
+  entier : on ne peut plus décider sans l'avoir eu sous les yeux. Ce texte est écrit à la taille d'une lecture, un peu plus grand.
+- **Demandes de suppression** : la personne, « Suppression du compte », son rôle, la date et l'état. Aucun geste sur la ligne : le
+  motif, ce qui reste dû et les enfants du foyer se lisent dans le dossier, avec « Traiter la demande ».
+- **Comptes supprimés** : la même ligne, vingt à la fois, avec leur nombre. « Afficher plus de comptes supprimés » disparaît. Une
+  fois un élève restauré, son dossier dit combien de classes il a quittées : elles se reprennent à la main.
+- **Un nom effacé** laisse son matricule sur la ligne, pour distinguer deux demandes traitées.
+- **Le résultat d'un geste** se lit en haut de l'écran, comme partout, et l'élément ouvert dit son nouvel état. Résultat inconnu, ou
+  état changé entre-temps : retour à la liste relue, qui dit la vérité. Refus de droit, ou hors ligne : l'élément reste ouvert.
+- **Au retour, même par le bouton du téléphone**, la page et la place sont gardées.
+- **Une date courte dit « 1er janv. »**, jamais « 1 janv. ».
+- Scénario : `supabase/tests/scenarios_comptes_supprimes_par_pages.sql`, 13 contrôles, quinze fautes posées dans la base.
+  Trente-neuf fautes posées dans les deux pages, toutes refusées. Images : `docs/current/captures/E2E/listes-par-pages/`
+  (`direction_avis`, `avis_ouvert`, `direction_suppressions`, `suppression_ouverte`, `comptes_supprimes`).
 
 ## Points 11 et 12 : le calendrier des cours
 

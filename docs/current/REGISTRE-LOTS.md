@@ -14,7 +14,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
-- **LES ESSAIS DE LA BASE QUI DÉPENDENT DU JOUR** (pilote, 25/12/2026) : À LIVRER, trois demandes. Certains essais rougissent
+- **LES ESSAIS DE LA BASE QUI DÉPENDENT DU JOUR** (pilote, 25/12/2026) : À LIVRER, quatre demandes. Certains essais rougissent
   selon la date : le contrôle bloque alors toute mise en ligne, sans que rien ne soit cassé. (1) #1189, deux essais. (2) #1195,
   vingt essais et **une migration, à installer avant le 1er janvier 2027** : `20261226398950_pause_le_premier_du_mois.sql`. Le
   1er du mois, une demande de pause restée sans réponse ne s'accepte plus : la règle était écrite, annuler la suivait, accepter
@@ -22,7 +22,31 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   `horloge_annonces`, `restes_cl`, `horaires_minutes`, `horloge_correctifs`, `horloge_lieu_b`, `priere_serveur`, et la nuit du
   31 octobre `cours_du_moment`, `horloge_classe_concierge_tuteur`, `seances_cloche_concierge`. Avec eux, l'étiquette « garde 11
   mois 29 j » de `scenarios_praxis_purge_journal.sql`, qui vaut douze mois moins un jour depuis #1195. On change le montage,
-  jamais ce qui est vérifié.
+  jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au Nouvel An, une petite demande
+  à part.
+- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : À LIVRER, cinq demandes, dans cet ordre :
+  #1187 (la base seule), #1185, #1191, #1196, puis `claude/listes-lignes`. L'Historique se lit un mois à la fois ; les autres
+  listes, vingt lignes avec leur total. **Quatorze migrations, chacune avant l'application de sa demande** : `20261226398920`
+  (et `398910` seule, un autre jour, à une heure calme) ; `398930`, `398935`, `398940`, `398945`, `398955`, `398960`, `398965` ;
+  `398970`, `398975`, `398980` ; `398985`, `400310`. Fiche : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
+  **Reste** : « À valider » de la finance, après les versements des enseignants, qui changent la même page. **Idée gardée**
+  (pilote, 26/12, pas de base nouvelle pour l'instant) : la ligne d'un e-mail montre l'adresse et la catégorie ; la personne et
+  l'objet réel demandent une migration et la fonction d'envoi.
+- **UN ENFANT QUI CHANGE DE FAMILLE EMPORTE LE SOLDE PAYÉ PAR L'ANCIENNE** (pilote, 26/12/2026) : À LIVRER, par la session du
+  paiement. Le fait, prouvé sur une base locale par le vrai geste `rattacher_enfant_famille` : l'ancienne famille a payé, il
+  reste 10,23 $ sur l'enfant ; après le changement, l'écran « Finances » du nouveau titulaire montre ces 10,23 $, et la
+  facturation les compte pour ses mois à lui. Une dette passerait de même. Les deux calculs prennent toutes les écritures de
+  l'enfant, sans regarder à quelle famille est le portefeuille : `private.bf1_finance_profil` et `private.fac_solde_profil`
+  (`20261017171000`). La liste des mouvements a déjà sa règle (`20261226400300`, son scénario par le même geste), gardée à
+  part : seule, elle montrerait une liste vide à côté d'un solde. Les trois partent ensemble. **À décider avec** : ce que
+  devient le reste payé par l'ancienne famille.
+- **LA PAUSE D'UN ÉLÈVE NE TOUCHE À AUCUNE SÉANCE** (pilote, 25 et 26/12/2026) : À LIVRER, forme acceptée, pas encore écrite.
+  **À mettre en ligne AVANT d'ouvrir les pauses aux familles, avec la facture.** Aujourd'hui les séances restent et d'autres se
+  créent ; l'enseignant n'est pas prévenu ; s'il ne vient pas, les alertes partent, la famille en pause lit qu'on cherche un
+  remplaçant, et la séance est reportée (essai local). La forme : quand tous les élèves d'une classe sont en pause un jour, ses
+  séances sont mises de côté comme pour une fermeture, et rétablies si la pause est annulée ou raccourcie ; une séance déjà
+  commencée prend le chemin de la suspension, avec le motif « en pause ». Dans un groupe qui continue, l'élève en pause se lit
+  « En pause », jamais « Absent ». Numéros gardés : `20261226400320` à `400390`.
 - **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
   côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
   branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
