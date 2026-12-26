@@ -206,6 +206,11 @@ RESET ROLE;
 INSERT INTO public.wallets(id, household_id, currency) VALUES
  ('bf100000-0000-4000-8000-000000000901','bf100000-0000-4000-8000-0000000000f1','USD'),
  ('bf100000-0000-4000-8000-000000000903','bf100000-0000-4000-8000-0000000000f3','USD');
+-- Yasmine est en classe sans facture : son premier mois se calcule sur les cours qui restent (S1b), donc il depassait
+-- ses 2800 en debut de mois et les couvrait ensuite. Ce mois lui est offert : elle ne doit rien, quel que soit le jour.
+INSERT INTO public.bourses_eleves(profile_id, pour_mille, mois_debut, mois_fin, motif, accordee_par)
+VALUES ('bf100000-0000-4000-8000-0000000000e1', 1000, private.fac_mois_courant(), private.fac_mois_courant(),
+        'BF1 : le mois en cours offert', 'bf100000-0000-4000-8000-0000000000a1');
 -- Foyer 1 : Yasmine (e1) credit confirme 5000, debit 1200, remboursement 1000
 -- du credit (herite du beneficiaire) ; Bilal (e2) credit 3000 en confirmation
 -- et correction -500 ; le titulaire (d1, profil adulte) debit 700 ; une

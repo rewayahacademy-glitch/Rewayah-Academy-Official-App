@@ -33,13 +33,16 @@ ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commercial
 -- a venir) gardent leur date mais jamais avant le 2 du mois. `date_effet` est unique et verifiee ligne par ligne :
 -- v1.0.0 -> mois precedent heurtait v2.0.0 en decembre ; v2.0.0 -> 1er du mois heurtait v2.1.0 quand la base est
 -- construite un 1er, ou v2.2.0 en decembre. On sort donc toutes les dates du siecle, puis on place les finales.
+-- Des v2.3.0 (1,90 USD pour un enfant au lieu de 1,99, au 1er janvier 2027), une version n'arrive qu'au mois suivant : les
+-- montants verifies ici sont ceux d'avant, quel que soit le jour ou le scenario est joue (25/12/2026).
 UPDATE public.politiques_commerciales SET date_effet = date_effet - 36500;
 UPDATE public.politiques_commerciales p
    SET date_effet = CASE p.version
          WHEN 'v1.0.0' THEN (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
          WHEN 'v2.0.0' THEN date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date
          ELSE greatest(p.date_effet + 36500,
-                       date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date + 1
+                       (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)
+                        + CASE WHEN p.version IN ('v2.1.0', 'v2.2.0') THEN interval '0' ELSE interval '1 month' END)::date + 1
                        + (SELECT count(*)::int FROM public.politiques_commerciales q
                            WHERE q.version NOT IN ('v1.0.0', 'v2.0.0') AND q.date_effet < p.date_effet)) END;
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;

@@ -47,13 +47,15 @@ SET CONSTRAINTS ALL IMMEDIATE;
 -- sa paie anticipee au 1er decembre par GUIDE-PRIME, toute autre a venir) sortent du siecle, avec leur date de paie
 -- anticipee : sans cela, v2.0.0 placee au 1er du mois heurtait `politiques_commerciales_date_effet_key` (v2.2.0 en
 -- decembre), et la paie du mois aurait ete celle de v2.3.0. Annule a la fin comme tout le reste.
+-- Le mois du scenario est celui d'il y a neuf jours : les seances des neuf premiers jours sont toujours passees, meme quand
+-- il est joue au debut d'un mois (25/12/2026).
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
 UPDATE public.politiques_commerciales SET date_effet = date_effet + 36500;
 UPDATE public.politiques_commerciales
-   SET date_effet = date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date
+   SET date_effet = date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date - 9)::date
  WHERE version = 'v2.0.0';
 UPDATE public.politiques_commerciales
-   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
+   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date - 9) - interval '1 month')::date
  WHERE version = 'v1.0.0';
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 ALTER TABLE public.politique_paie_effet DISABLE TRIGGER politique_paie_effet_immuable;
@@ -70,7 +72,7 @@ BEGIN
 END $$;
 
 CREATE FUNCTION pg_temp.mois() RETURNS date LANGUAGE sql AS
-  $$ SELECT date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date $$;
+  $$ SELECT date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date - 9)::date $$;
 CREATE FUNCTION pg_temp.u(p text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT ('b9100000-0000-4000-8000-0000000000' || p)::uuid $$;
 CREATE FUNCTION pg_temp.d(p_seance text) RETURNS timestamptz LANGUAGE sql AS
@@ -117,10 +119,12 @@ SELECT pg_temp.u(x), 'minor'::public.student_type, 'standard'::public.interface_
 -- Jour des classes : trois et quatre jours apres aujourd'hui (heure de Paris), jamais le jour meme. Avec un jour
 -- fixe (lundi 8 h), la classe materialisee le jour meme chevauchait s69 (« maintenant ») chaque lundi entre
 -- 6 h 20 et 8 h 20 UTC, et le scenario devenait rouge pour toutes les PR a cette heure-la (14/12/2026).
+-- Et a 3 h, jamais a 8 h : au debut d'un mois, les seances posees plus bas (les neuf premiers jours, 8 h) sont encore a
+-- venir, et tombaient sur la classe materialisee le meme jour (25/12/2026).
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
 SELECT pg_temp.u(x.id), pg_temp.u('b1'), x.public_, 6, x.libelle,
        ((extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris'))::int - 1 + x.decalage) % 7) + 1,
-       8, 'Europe/Paris'
+       3, 'Europe/Paris'
   FROM (VALUES ('c1', 'enfant', 'An-Nour PFE', 3), ('c2', 'adulte', 'Al-Fajr PFE', 4))
        AS x(id, public_, libelle, decalage);
 
