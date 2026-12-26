@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
@@ -131,8 +132,9 @@ class PublierAnnonceClassePage extends ConsumerWidget {
             peutProgrammer: peutProgrammer,
             horloge: horloge,
             onQuitter: retour,
-            onConfirmee: (AnnonceConfirmee _) =>
-                ref.invalidate(annoncesDeClasseProvider),
+            onConfirmee: (AnnonceConfirmee _) => ref
+              ..invalidate(pagesGardeesProvider(annoncesDeClasseProvider))
+              ..invalidate(annoncesDeClasseProvider),
           ),
     );
   }

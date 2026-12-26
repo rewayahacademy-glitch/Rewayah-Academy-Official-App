@@ -11,7 +11,9 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../gestion_eleves/page_curseur.dart';
 import 'creation_classe_refusee.dart' show ConflitHoraire;
 
 /// Une seance reportee, sans nouvelle date.
@@ -37,6 +39,7 @@ class SeanceReportee {
     this.echeance,
     this.relanceLe,
     this.preavisHeures,
+    this.fixee,
   });
 
   /// L'identifiant du report (la ligne `seances_reportees`).
@@ -76,8 +79,24 @@ class SeanceReportee {
   /// la direction) ; nul pour la direction.
   final int? preavisHeures;
 
+  /// La nouvelle date, que la direction vient de fixer : la ligne la dit en
+  /// attendant que la liste se relise sans elle. Jamais rendue par le serveur.
+  final DateTime? fixee;
+
   /// La duree de la seance, que la nouvelle garde.
   Duration get duree => fin.difference(debut);
+
+  /// La meme seance, sa nouvelle date fixee.
+  SeanceReportee avecDate(DateTime date) => SeanceReportee(
+    id: id,
+    seanceId: seanceId,
+    classe: classe,
+    debut: debut,
+    fin: fin,
+    fuseau: fuseau,
+    enseignant: enseignant,
+    fixee: date,
+  );
 }
 
 /// Pourquoi le serveur a refuse la nouvelle date.
@@ -184,9 +203,9 @@ class ReportFamille {
 
 /// Le port.
 abstract interface class PortSeancesReportees {
-  /// Les seances reportees sans nouvelle date (100 au plus, les plus
-  /// anciennes d'abord).
-  Future<List<SeanceReportee>> lister();
+  /// Les seances reportees sans nouvelle date, les plus anciennes d'abord, trois
+  /// a la fois : la page qui suit [curseur].
+  Future<PageCurseur<SeanceReportee>> lister({String? curseur});
 
   /// Fixe la nouvelle date de [reportId] a [debut] ; rend l'identifiant de
   /// la nouvelle seance. Leve [NouvelleDateRefusee] sur un refus du serveur.
@@ -208,14 +227,23 @@ abstract interface class PortSeancesReportees {
 final Provider<PortSeancesReportees?> portSeancesReporteesProvider =
     Provider<PortSeancesReportees?>((Ref _) => null);
 
-/// Les seances reportees ; `null` sans port.
-final FutureProvider<List<SeanceReportee>?> seancesReporteesProvider =
-    FutureProvider<List<SeanceReportee>?>((Ref ref) {
+/// Les seances reportees, la page qui suit ce curseur (`null` : la premiere) ;
+/// aucune sans port. La premiere reste une fois lue : le planning rouvert la
+/// montre tout de suite.
+final FutureProviderFamily<PageCurseur<SeanceReportee>, String?>
+seancesReporteesProvider = FutureProvider.autoDispose
+    .family<PageCurseur<SeanceReportee>, String?>((Ref ref, String? curseur) {
       final PortSeancesReportees? port = ref.watch(
         portSeancesReporteesProvider,
       );
-      if (port == null) return Future<List<SeanceReportee>?>.value();
-      return port.lister();
+      final Future<PageCurseur<SeanceReportee>> page =
+          port?.lister(curseur: curseur) ??
+          Future<PageCurseur<SeanceReportee>>.value(
+            const PageCurseur<SeanceReportee>.vide(),
+          );
+      return curseur == null
+          ? gardeeUneFoisLue(ref, seancesReporteesProvider(null), page)
+          : page;
     }, retry: (int _, Object _) => null);
 
 /// Les seances reportees de l'enseignant connecte ; `null` sans port.

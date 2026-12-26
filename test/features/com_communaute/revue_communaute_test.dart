@@ -9,7 +9,10 @@
 // - La recherche n'interroge pas le port a chaque frappe et ne fait pas
 // clignoter le flux.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/moderation.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -43,6 +46,9 @@ class _PortEspion implements PortCommunaute {
   /// Vrai : l'envoi echoue (accuse perdu).
   bool echecEnvoi = true;
 
+  /// Ce que la lecture d'une publication jette, ou `null`.
+  Exception? erreurPublication;
+
   @override
   Future<CapacitesCommunaute> capacites() => _memoire.capacites();
 
@@ -62,8 +68,11 @@ class _PortEspion implements PortCommunaute {
   }
 
   @override
-  Future<PublicationCommunaute> publication(String publicationId) =>
-      _memoire.publication(publicationId);
+  Future<PublicationCommunaute> publication(String publicationId) {
+    final Exception? e = erreurPublication;
+    if (e != null) throw e;
+    return _memoire.publication(publicationId);
+  }
 
   @override
   Future<List<ReponseCommunaute>> reponses(String publicationId) =>
@@ -165,6 +174,33 @@ void main() {
       );
       expect(find.text(c.vide), findsOneWidget);
       expect(find.text(c.videToutes), findsNothing);
+    });
+  });
+
+  group('publication relue', () {
+    testWidgets('une panne ne bouge rien ; masquee par la moderation, la '
+        'publication quitte l ecran', (WidgetTester tester) async {
+      final _PortEspion port = _PortEspion(memoireDemo());
+      await monterCommunaute(tester, port: port);
+      await taper(tester, find.byKey(FluxPublications.cleCarte('pub-heure')));
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(PublicationDetail)),
+      );
+      final Finder contenu = find.byKey(PublicationDetail.cleDefilement);
+      final Rect place = tester.getRect(contenu);
+      expect(find.byType(RangeeEnteteEspace), findsOneWidget);
+
+      port.erreurPublication = TimeoutException('reseau');
+      conteneur.invalidate(publicationCommunauteProvider);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(contenu), place);
+      expect(find.byType(RangeeEnteteEspace), findsOneWidget);
+
+      port.erreurPublication = const PublicationIntrouvable('pub-heure');
+      conteneur.invalidate(publicationCommunauteProvider);
+      await tester.pumpAndSettle();
+      expect(contenu, findsNothing);
+      expect(find.text(c.publication.introuvableTitre), findsOneWidget);
     });
   });
 

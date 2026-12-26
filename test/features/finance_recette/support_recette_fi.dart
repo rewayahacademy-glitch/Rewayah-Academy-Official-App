@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
@@ -485,9 +486,12 @@ class PaiementsEspionFi extends PaiementsFoyerFinanceDemo {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) {
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) {
     lectures.add('mouvements $profilId');
-    return super.mouvements(profilId);
+    return super.mouvements(profilId, curseur: curseur);
   }
 
   @override
@@ -497,9 +501,9 @@ class PaiementsEspionFi extends PaiementsFoyerFinanceDemo {
   }
 
   @override
-  Future<List<PaiementFoyer>> historique() {
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) {
     lectures.add('historique');
-    return super.historique();
+    return super.historique(curseur: curseur);
   }
 
   @override

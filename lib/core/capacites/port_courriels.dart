@@ -122,6 +122,21 @@ class CourrielSortant {
   /// La langue dans laquelle l'e-mail part : celle de son destinataire, fixee
   /// par le serveur a la mise en file.
   final String langue;
+
+  /// Le meme e-mail, remis en file : les essais repartent de zero, l'erreur
+  /// s'efface.
+  CourrielSortant remisEnFile() => CourrielSortant(
+    id: id,
+    categorie: categorie,
+    modele: modele,
+    destinataire: destinataire,
+    origine: origine,
+    statut: StatutCourriel.enAttente,
+    tentatives: 0,
+    creeLe: creeLe,
+    sujet: sujet,
+    langue: langue,
+  );
 }
 
 /// Une categorie et l'adresse d'ou elle part.

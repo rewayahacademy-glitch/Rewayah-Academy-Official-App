@@ -1098,16 +1098,16 @@ List<Override> _surchargesAppReelle() => <Override>[
         rosterVisiteSupabase(Supabase.instance.client, seanceId),
   ),
   // Le releve automatique de la visite : celui du rapport que le serveur cree a
-  // la fin de la seance (`controleur_lister_rapports`). Avant la fin, aucun
+  // la fin de la seance (`controleur_rapports_page`). Avant la fin, aucun
   // rapport : l'ecran dit que le releve n'est pas encore recu.
   faitsVisiteProvider.overrideWith((Ref ref, String seanceId) async {
-    final List<RapportControle> rapports = await ref
-        .watch(portHistoriqueProvider)
-        .rapports();
-    for (final RapportControle r in rapports) {
-      if (r.seanceId == seanceId) return r.faits;
-    }
-    return null;
+    final PageRapports page = await ref.watch(portHistoriqueProvider).rapports((
+      depuis: null,
+      classe: null,
+      statut: null,
+      seanceId: seanceId,
+    ));
+    return page.lignes.firstOrNull?.faits;
   }),
   portSupportProvider.overrideWithValue(
     SupportSupabase(Supabase.instance.client),

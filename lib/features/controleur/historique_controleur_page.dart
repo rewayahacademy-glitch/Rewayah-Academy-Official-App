@@ -13,13 +13,12 @@
 // Aucun serveur (K-28) : le port par defaut echoue, la demonstration le
 // remplace.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
+import '../../core/gestion_eleves/page_curseur.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -30,17 +29,17 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/liste_par_pages.dart';
+import '../../core/widgets/liste_sous_detail.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
-import '../accueil_famille/bloc_seance.dart' show dateDeLAppareil;
 import '../suivi_foyer/composants_historique.dart'
     show CarteLignes, ColonneHistorique, LigneHistorique;
 import '../suivi_foyer/filtres_historique.dart'
@@ -100,43 +99,12 @@ class HistoriqueControleurPage extends ConsumerStatefulWidget {
 }
 
 class _HistoriqueControleurPageState
-    extends ConsumerState<HistoriqueControleurPage>
-    with RelitAuTirage {
-  AsyncValue<List<RapportControle>> _liste =
-      const AsyncValue<List<RapportControle>>.loading();
+    extends ConsumerState<HistoriqueControleurPage> {
   RapportControle? _ouvert;
   bool _enComplement = false;
   FiltresHistorique<StatutRapport> _filtres =
       const FiltresHistorique<StatutRapport>();
-
-  @override
-  void initState() {
-    super.initState();
-    _charger();
-  }
-
-  @override
-  void relireAuTirage() => unawaited(_charger(silencieux: true));
-
-  /// [silencieux] : la liste deja lue reste affichee, un echec la garde.
-  Future<void> _charger({bool silencieux = false}) async {
-    if (!silencieux) {
-      setState(
-        () => _liste = const AsyncValue<List<RapportControle>>.loading(),
-      );
-    }
-    final AsyncValue<List<RapportControle>> v = await AsyncValue.guard(
-      () async =>
-          <RapportControle>[
-            ...await ref.read(portHistoriqueProvider).rapports(),
-          ]..sort(
-            (RapportControle a, RapportControle b) =>
-                b.debut.compareTo(a.debut),
-          ),
-    );
-    if (!mounted || (silencieux && v.hasError && _liste.hasValue)) return;
-    setState(() => _liste = v);
-  }
+  final PageApresGestes<PageRapports> _gestes = PageApresGestes<PageRapports>();
 
   void _ouvrir(RapportControle r) {
     if (r.statut == StatutRapport.aTerminer) {
@@ -168,86 +136,98 @@ class _HistoriqueControleurPageState
     setState(() => _ouvert = r);
   }
 
-  // La nouvelle vue remplace l'ancienne a l'ecran ; le rapport d'origine
-  // n'est pas modifie (C10).
-  void _complementAjoute(RapportControle maj) => setState(() {
-    _ouvert = maj;
-    _enComplement = false;
-    _liste = _liste.whenData(
-      (List<RapportControle> l) => <RapportControle>[
-        for (final RapportControle x in l) x.id == maj.id ? maj : x,
-      ],
-    );
-  });
+  // La nouvelle vue remplace l'ancienne a l'ecran ; le rapport d'origine n'est
+  // pas modifie (C10). La liste dit deja son nouveau statut, puis se relit.
+  void _complementAjoute(RapportControle maj) {
+    setState(() {
+      _ouvert = maj;
+      _enComplement = false;
+      _gestes.confirmer((PageRapports p) => p.avecRapport(maj));
+    });
+    ref.invalidate(rapportsControleurProvider);
+  }
 
   // Revue CT-R m3 : le Detail et le Complement sont des etats internes ; le
   // retour systeme (Android, navigateur) ne quitte pas l'Historique. Dans le
   // Complement, c'est sa propre PopScope qui recule d'une etape en gardant la
   // saisie ; ici, seul le detail se ferme.
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: _ouvert == null,
-    onPopInvokedWithResult: (bool fait, Object? _) {
-      ref.watch(monHorlogeProvider);
-      if (fait || _enComplement) return;
-      setState(() => _ouvert = null);
+  Widget build(BuildContext context) => ListeSousDetail(
+    onRetour: () {
+      if (!_enComplement) setState(() => _ouvert = null);
     },
-    child: _corps(context),
+    liste: _liste(),
+    detail: _detail(context),
   );
 
-  Widget _corps(BuildContext context) {
+  Widget? _detail(BuildContext context) {
     final RapportControle? r = _ouvert;
-    if (r != null && _enComplement) {
+    if (r == null) return null;
+    if (_enComplement) {
       return ComplementRapportPage(
         rapport: r,
         onRetour: () => setState(() => _enComplement = false),
         onTermine: _complementAjoute,
       );
     }
-    if (r != null) {
-      return _DetailRapport(
-        rapport: r,
-        onRetour: () => setState(() => _ouvert = null),
-        onComplement: () => setState(() => _enComplement = true),
-        onEcrireAdmin:
-            widget.onEcrireAdmin ??
-            (String mission) =>
-                GoRouter.of(context).go(Routes.controleurEcrireAdmin(mission)),
-      );
-    }
+    return _DetailRapport(
+      rapport: r,
+      onRetour: () => setState(() => _ouvert = null),
+      onComplement: () => setState(() => _enComplement = true),
+      onEcrireAdmin:
+          widget.onEcrireAdmin ??
+          (String mission) =>
+              GoRouter.of(context).go(Routes.controleurEcrireAdmin(mission)),
+    );
+  }
+
+  Widget _liste() {
+    ref.watch(monHorlogeProvider);
     final h = t.controleur.historique;
+    final DateTime? borne = _filtres.periode.debut(
+      chezMoi(widget.maintenant ?? DateTime.now()),
+    );
+    final FiltreRapports filtre = (
+      // Minuit a l'heure que l'ecran montre, comme les dates des lignes.
+      depuis: borne == null
+          ? null
+          : instantChezMoi(borne.year, borne.month, borne.day),
+      classe: _filtres.classeId,
+      statut: _filtres.statut,
+      seanceId: null,
+    );
     return PageShell(
       titre: h.titre,
       child: ColonneHistorique(
-        child: BlocAsynchrone<List<RapportControle>>(
-          valeur: _liste,
+        child: ListeParPages<PageRapports>(
+          lecture: (String? curseur) =>
+              rapportsControleurProvider((filtre: filtre, curseur: curseur)),
+          filtre: filtre,
+          gestes: _gestes,
           squelette: const Skeleton.liste(),
-          onReessayer: _charger,
-          estVide: (List<RapportControle> l) => l.isEmpty,
+          titreEchec: h.echec,
+          tete: (PageRapports? derniere) =>
+              derniere == null || derniere.classes.isEmpty
+              ? const SizedBox.shrink()
+              : _filtresEtNombre(derniere),
           vide: EmptyState(
-            message: h.vide,
+            message: _filtres.actifs ? h.videFiltres : h.vide,
             icone: AppIcons.historique,
             registre: RegistreVide.subi,
           ),
-          construire: _contenu,
+          construire: (PageRapports page) => CarteLignes(
+            lignes: <Widget>[
+              for (final RapportControle r in page.lignes) _ligne(r),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _contenu(List<RapportControle> tous) {
+  /// Les menus, remplis par le serveur, et le nombre de controles trouves.
+  Widget _filtresEtNombre(PageRapports derniere) {
     final h = t.controleur.historique;
-    final DateTime maintenant = widget.maintenant ?? DateTime.now();
-    final List<String> classes = <String>{
-      for (final RapportControle r in tous) r.classe,
-    }.toList()..sort();
-    final List<RapportControle> retenus = <RapportControle>[
-      for (final RapportControle r in tous)
-        if ((_filtres.classeId == null || r.classe == _filtres.classeId) &&
-            _filtres.periode.contient(r.debut, maintenant) &&
-            (_filtres.statut == null || r.statut == _filtres.statut))
-          r,
-    ];
     final TextStyle doux = AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodySmall ?? const TextStyle());
 
@@ -283,7 +263,7 @@ class _HistoriqueControleurPageState
                   valeur: null,
                   libelle: t.historique.filtres.toutesClasses,
                 ),
-                for (final String c in classes)
+                for (final String c in derniere.classes)
                   EntreeFiltre<String>(valeur: c, libelle: c),
               ],
               onChoix: (String? c) =>
@@ -298,9 +278,7 @@ class _HistoriqueControleurPageState
                   EntreeFiltre<StatutRapport>(
                     valeur: s,
                     libelle: libelleStatutRapport(s),
-                    compteur: tous
-                        .where((RapportControle r) => r.statut == s)
-                        .length,
+                    compteur: derniere.comptes[s],
                   ),
               ],
               onChoix: (StatutRapport? s) =>
@@ -312,28 +290,16 @@ class _HistoriqueControleurPageState
         // Le nombre de resultats, annonce une fois par changement de filtre.
         Semantics(
           liveRegion: true,
-          child: Text(h.resultats(n: retenus.length), style: doux),
+          child: Text(h.resultats(n: derniere.total), style: doux),
         ),
         Ecart.vSm,
-        if (retenus.isEmpty)
-          EmptyState(
-            message: h.videFiltres,
-            icone: AppIcons.historique,
-            registre: RegistreVide.subi,
-          )
-        else
-          CarteLignes(
-            lignes: <Widget>[
-              for (final RapportControle r in retenus) _ligne(r),
-            ],
-          ),
       ],
     );
   }
 
   Widget _ligne(RapportControle r) {
     final h = t.controleur.historique;
-    final String date = dateDeLAppareil(chezMoi(r.debut));
+    final String date = dateAnneeAuBesoin(chezMoi(r.debut));
     // La duree ne s'affiche jamais seule ici, elle suit l'heure (« 18:00 · 12
     // min observees ») et la date de la phrase lue : insecable, sans ancre de
     // sens au milieu du libelle.
@@ -391,7 +357,7 @@ class _DetailRapport extends StatelessWidget {
     return PageShell(
       titre: h.titreDetail(
         classe: r.classe,
-        date: dateDeLAppareil(chezMoi(r.debut)),
+        date: dateAnneeAuBesoin(chezMoi(r.debut)),
       ),
       onRetour: onRetour,
       child: ColonneHistorique(
@@ -416,7 +382,7 @@ class _DetailRapport extends StatelessWidget {
                   cle: h.cleDate,
                   // Ordre et virgule traduisibles (revue CT-R m9).
                   valeur: h.dateHeure(
-                    date: dateDeLAppareil(chezMoi(r.debut)),
+                    date: dateAnneeAuBesoin(chezMoi(r.debut)),
                     heure: heureChezMoi(r.debut),
                   ),
                   chiffres: true,
@@ -490,7 +456,7 @@ class _DetailRapport extends StatelessWidget {
                     LigneCleValeur(
                       // Revue CT-R m4 : qui l'a ecrit, a cote de la date.
                       cle: h.dateHeureAuteur(
-                        date: dateDeLAppareil(chezMoi(c.date)),
+                        date: dateAnneeAuBesoin(chezMoi(c.date)),
                         heure: heureChezMoi(c.date),
                         auteur: c.auteur ?? t.controleur.echanges.auteurVous,
                       ),

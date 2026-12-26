@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
+import '../capacites/permission_insuffisante.dart' show RefusDuServeur;
 
 /// L'etat d'une invitation, tel que le serveur le rend.
 enum EtatInvitation { active, utilisee, expiree, revoquee }
@@ -77,7 +78,7 @@ final class CompteExistant extends ErreurInvitation {
 }
 
 /// La personne connectee n'a pas la capacite d'inviter.
-final class NonAutorise extends ErreurInvitation {
+final class NonAutorise extends ErreurInvitation implements RefusDuServeur {
   /// Cree l'erreur.
   const NonAutorise();
 }

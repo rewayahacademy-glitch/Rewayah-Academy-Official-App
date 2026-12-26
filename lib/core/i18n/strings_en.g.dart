@@ -191,6 +191,7 @@ class _Traductions$commun$en extends Traductions$commun$fr {
 	@override String get reessayer => 'Try again';
 	@override String get chargement => 'Loading';
 	@override String get sansReponse => 'the answer did not arrive. Check whether it was saved before trying again.';
+	@override String get gesteReserve => 'Your account does not allow this: it is reserved for the management.';
 	@override late final _Traductions$commun$changementNonConfirme$en changementNonConfirme = _Traductions$commun$changementNonConfirme$en._(_root);
 	@override String get reussite => 'Done.';
 	@override late final _Traductions$commun$demonstration$en demonstration = _Traductions$commun$demonstration$en._(_root);
@@ -4007,6 +4008,7 @@ class _Traductions$commun$formats$en extends Traductions$commun$formats$fr {
 	@override String dateHeure({required Object date, required Object heure}) => '${date} at ${heure}';
 	@override String minutes({required Object minutes}) => '${minutes} min';
 	@override String pageSur({required Object page, required Object total}) => 'Page ${page} of ${total}';
+	@override String jourHeure({required Object jour, required Object heure}) => '${jour}, ${heure}';
 }
 
 // Path: commun.roles
@@ -6425,7 +6427,7 @@ class _Traductions$ficheEleve$supprimer$en extends Traductions$ficheEleve$suppri
 	@override String ligne({required Object dePrenom}) => 'Delete ${dePrenom}\'s profile';
 	@override String get legende => 'The profile leaves its classes and can no longer sign in.';
 	@override String question({required Object dePrenom}) => 'Delete ${dePrenom}\'s profile?';
-	@override String get consequence => 'The profile can no longer sign in, immediately, and leaves its classes. It is anonymised at the end of the retention period. To get it back before then, write to the management.';
+	@override String get consequence => 'The profile can no longer sign in, immediately, and leaves its classes. It is anonymised at the end of the retention period. To get it back before then, write to the management. Invoices and payments are kept.';
 	@override String confirmer({required Object prenom}) => 'Yes, delete ${prenom}';
 	@override String saisieLibelle({required Object prenom}) => 'To confirm, write the first name ${prenom}';
 	@override String saisieErreur({required Object prenom}) => 'That is not the first name ${prenom}. Write it to confirm the deletion.';
@@ -8550,7 +8552,7 @@ class _Traductions$admin$qualite$en extends Traductions$admin$qualite$fr {
 	@override String traiterTitre({required Object personne}) => 'Mark as handled: ${personne}';
 	@override String get champNote => 'Note (optional)';
 	@override String get traiterEnvoyer => 'Mark as handled';
-	@override String traiterErreur({required Object message}) => 'The handling did not go through: ${message}';
+	@override String get traiterErreur => 'We could not confirm that this was marked as handled. Check the list before trying again.';
 	@override String depuisJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
 		one: '${jours} day',
 		other: '${jours} days',
@@ -8770,16 +8772,18 @@ class _Traductions$admin$evaluations$en extends Traductions$admin$evaluations$fr
 	@override String get champType => 'Type';
 	@override String get champDatePrevue => 'Planned date';
 	@override String get planifierEnvoyer => 'Schedule';
-	@override String planifierErreur({required Object message}) => 'The scheduling did not go through: ${message}';
+	@override String get planifierErreur => 'We could not confirm that the assessment was scheduled. Check the list before trying again.';
+	@override String get planifierRefus => 'Nothing was scheduled: the student or the level you chose is no longer available. Change your choice.';
 	@override String get actionEnregistrerResultat => 'Record the result';
 	@override String get actionAnnuler => 'Cancel the assessment';
 	@override String resultatTitre({required Object deEleve}) => '${deEleve}\'s result';
 	@override String get champNotes => 'Notes (optional)';
 	@override String get resultatEnvoyer => 'Save';
-	@override String resultatErreur({required Object message}) => 'The saving did not go through: ${message}';
+	@override String get resultatErreur => 'We could not confirm that the result was saved. Check the list before trying again.';
+	@override String get dejaFaite => 'Nothing changed: this assessment already has a result, or it was cancelled.';
 	@override String annulerTitre({required Object deEleve}) => 'Cancel ${deEleve}\'s assessment';
 	@override String get annulerEnvoyer => 'Cancel';
-	@override String annulerErreur({required Object message}) => 'The cancellation did not go through: ${message}';
+	@override String get annulerErreur => 'We could not confirm the cancellation. Check the list before trying again.';
 	@override String get champMotif => 'Reason';
 	@override String get motifRequis => 'A reason is required, it is written in the audit log.';
 	@override String get journalisation => 'Each scheduling, result and cancellation is written in the audit log.';
@@ -9089,6 +9093,7 @@ class _Traductions$admin$suppressions$en extends Traductions$admin$suppressions$
 	@override String get echec => 'The decision could not be confirmed. Check the list before trying again.';
 	@override String get horsLigne => 'Nothing was sent: there is no network. Try again as soon as it returns.';
 	@override late final _Traductions$admin$suppressions$retraits$en retraits = _Traductions$admin$suppressions$retraits$en._(_root);
+	@override String get demande => 'Account deletion';
 }
 
 // Path: admin.ficheEleve
@@ -11971,7 +11976,7 @@ class _Traductions$controleur$historique$en extends Traductions$controleur$histo
 	@override String ligne({required Object date, required Object classe, required Object enseignant, required Object duree, required Object statut}) => '${date}, ${classe}, ${enseignant}, ${duree}, ${statut}';
 	@override String get vide => 'No review yet.';
 	@override String get videFiltres => 'No review matches these filters.';
-	@override String resultats({required Object n}) => 'Reviews shown: ${n}';
+	@override String resultats({required Object n}) => 'Reviews found: ${n}';
 	@override String titreDetail({required Object classe, required Object date}) => '${classe} · ${date}';
 	@override String get sectionMission => 'Class observed';
 	@override String get sectionObservation => 'Reviewer\'s observation';
@@ -11987,6 +11992,7 @@ class _Traductions$controleur$historique$en extends Traductions$controleur$histo
 	@override String get faitsIndisponibles => 'The automatic log of this visit (times, students present, reconnections) has not been received yet: the session has just ended or the connection was cut. It will appear here as soon as it is received. The rest of the report remains reliable.';
 	@override String motif({required Object motif}) => 'Reason: ${motif}';
 	@override String get ajouterComplement => 'Add an addendum';
+	@override String get echec => 'Your reviews could not be loaded';
 }
 
 // Path: controleur.complement
@@ -12163,6 +12169,7 @@ class _Traductions$controleur$echanges$en extends Traductions$controleur$echange
 	@override String get reessayer => 'Try again';
 	@override String nouveauMessage({required Object deAuteur, required Object texte}) => 'New message ${deAuteur}: ${texte}';
 	@override String contexteCompact({required Object heure}) => 'Context attached to your messages: session at ${heure}';
+	@override String get echecListe => 'Your exchanges could not be loaded';
 }
 
 // Path: controleur.demo
@@ -24089,7 +24096,7 @@ class _Traductions$admin$suppressions$retraits$en extends Traductions$admin$supp
 		other: 'They had left ${n} classes: they are not put back in them. Add them to a class from Classes.',
 	);
 	@override late final _Traductions$admin$suppressions$retraits$refus$en refus = _Traductions$admin$suppressions$retraits$refus$en._(_root);
-	@override String get voirPlus => 'Show more deleted accounts';
+	@override String get classesTitre => 'Not in a class for now';
 }
 
 // Path: admin.ficheEleve.introuvable
@@ -25766,6 +25773,8 @@ class _Traductions$compte$donnees$suppression$en extends Traductions$compte$donn
 	@override String get demandeAnnulee => 'Your request is cancelled. Your account stays open.';
 	@override String get echec => 'Your request did not go through. Your account has not changed. Try again in a moment.';
 	@override String get horsLigne => 'Your request was not sent. Make it again as soon as the network is back.';
+	@override String get sansReponse => 'No reply came back, the connection may have dropped. Check where your request stands before trying again.';
+	@override String get verifier => 'Check my request';
 	@override String get refuse => 'This account cannot request its deletion here.';
 }
 
@@ -26000,6 +26009,7 @@ class _Traductions$compte$tuteur$pagePaiements$en extends Traductions$compte$tut
 	@override String get statutEnConfirmation => 'Being confirmed';
 	@override String get refusTitre => 'Payments handled by the household account holder';
 	@override String get refusPhrase => 'Only the household account holder sees the payment history.';
+	@override String get echec => 'Your payments could not be loaded';
 }
 
 // Path: compte.tuteur.pagePreferences
@@ -31218,7 +31228,7 @@ class _Traductions$avis$admin$champs$en extends Traductions$avis$admin$champs$fr
 	@override String get lien => 'Link';
 	@override String get pays => 'Country';
 	@override String get depuis => 'With us since';
-	@override String get qualite => 'You are';
+	@override String get qualite => 'Written by';
 	@override String get depose => 'Submitted on';
 	@override String get accord => 'Publication agreement';
 	@override String get motif => 'Reason';
@@ -31308,7 +31318,7 @@ class _Traductions$avis$admin$retour$en extends Traductions$avis$admin$retour$fr
 	@override String get introuvable => 'This review no longer exists. The list is updated.';
 	@override String get motifManque => 'The reason is missing. Choose one.';
 	@override String get refus => 'Only the signed-in management can decide on a review.';
-	@override String get echec => 'The decision could not be confirmed. The list is reloaded: check the state of the review before trying again.';
+	@override String get echec => 'The decision could not be confirmed. Check the state of the review in the list before trying again.';
 	@override String get horsLigne => 'Nothing was sent: there is no network. Try again as soon as it is back.';
 }
 
@@ -31349,7 +31359,7 @@ class _Traductions$avis$admin$liens$en extends Traductions$avis$admin$liens$fr {
 	@override String get fermerAction => 'Close the link';
 	@override String get fermerRester => 'Change nothing';
 	@override String get fermeOk => 'The link is closed.';
-	@override String get fermeEchec => 'The closing is not confirmed. The list is reloaded: check the state of the link.';
+	@override String get fermeEchec => 'The closing is not confirmed. Check the state of the link in the list.';
 	@override String get vide => 'No links for now. Create one to collect reviews.';
 	@override String get erreur => 'The links could not be loaded. Try again.';
 	@override String get sansDonnees => 'The links could not be loaded';
@@ -31406,7 +31416,6 @@ class _Traductions$courriels$admin$file$en extends Traductions$courriels$admin$f
 	@override late final _Traductions$courriels$admin$file$filtre$en filtre = _Traductions$courriels$admin$file$filtre$en._(_root);
 	@override late final _Traductions$courriels$admin$file$statut$en statut = _Traductions$courriels$admin$file$statut$en._(_root);
 	@override late final _Traductions$courriels$admin$file$origine$en origine = _Traductions$courriels$admin$file$origine$en._(_root);
-	@override String get messageAuto => 'Automatic message';
 	@override late final _Traductions$courriels$admin$file$champs$en champs = _Traductions$courriels$admin$file$champs$en._(_root);
 	@override String get actualiser => 'Reload';
 	@override String get reessayer => 'Queue again';
@@ -38363,7 +38372,7 @@ class _Traductions$courriels$admin$file$retour$en extends Traductions$courriels$
 	// Translations
 	@override String get relance => 'Queued again. Sending within the minute.';
 	@override String get introuvable => 'This email no longer needs to be retried. The list is updated.';
-	@override String get echec => 'Queueing again is not confirmed. The list is reloaded: check the state of the email before trying again.';
+	@override String get echec => 'Queueing again is not confirmed. Check the state of the email in the list before trying again.';
 	@override String get refus => 'Only the signed-in management can retry an email.';
 	@override String get horsLigne => 'Nothing was sent: there is no network. Try again as soon as it is back.';
 }

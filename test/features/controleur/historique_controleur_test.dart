@@ -103,7 +103,10 @@ final RapportControle _parent = RapportControle(
 /// Un rapport envoye d'aujourd'hui, dans le filtre Periode par defaut.
 class _PortDuJour implements PortHistorique {
   @override
-  Future<List<RapportControle>> rapports() async => <RapportControle>[
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async => PageRapports.enMemoire(<RapportControle>[
     RapportControle(
       id: 'rapport-du-jour',
       missionId: 'mission-du-jour',
@@ -114,7 +117,7 @@ class _PortDuJour implements PortHistorique {
       statut: StatutRapport.envoye,
       choix: ChoixCompteRendu.rienASignaler,
     ),
-  ];
+  ], filtre);
 
   @override
   Future<ComplementRapport> ajouterComplement(
@@ -129,7 +132,10 @@ class _PortTemoin implements PortHistorique {
   final List<String> appels = <String>[];
 
   @override
-  Future<List<RapportControle>> rapports() async => <RapportControle>[];
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async => PageRapports.enMemoire(const <RapportControle>[], filtre);
 
   @override
   Future<ComplementRapport> ajouterComplement(

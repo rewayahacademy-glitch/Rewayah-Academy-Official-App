@@ -162,7 +162,8 @@ class _CarteNouvelleDateEtat extends ConsumerState<CarteNouvelleDate> {
       context,
       widget.seance,
       enseignant: true,
-      apresFixee: () => conteneur.invalidate(seancesEnseignantProvider),
+      apresFixee: (DateTime _) =>
+          conteneur.invalidate(seancesEnseignantProvider),
     );
   }
 

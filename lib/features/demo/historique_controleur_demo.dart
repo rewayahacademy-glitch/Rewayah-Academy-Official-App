@@ -1,7 +1,7 @@
 // L'Historique du controleur en demonstration : les trois rapports de
 // `DonneesControleurDemo.rapports`, completes de leurs faits, observation et
-// complements, en memoire. L'ajout d'un complement est simule : rien ne part
-// (K-28).
+// complements, en memoire. L'ajout d'un complement reste en memoire : rien ne
+// part (K-28).
 
 import '../../core/mouvement/mouvement.dart';
 import '../../core/tc_groupe/group_summary_vm.dart' show TitreEnseignant;
@@ -15,15 +15,28 @@ import 'controleur_demo.dart';
 /// Le port de demonstration : la lecture repond apres un court delai.
 class HistoriqueDemo implements PortHistorique {
   /// Cree le port.
-  const HistoriqueDemo();
+  HistoriqueDemo();
+
+  final Map<String, List<ComplementRapport>> _ajoutes =
+      <String, List<ComplementRapport>>{};
 
   @override
-  Future<List<RapportControle>> rapports() async {
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async {
     await Future<void>.delayed(Mouvement.maximum);
-    return <RapportControle>[
-      for (final RapportControleurDemo r in DonneesControleurDemo.rapports)
-        _rapport(r),
-    ];
+    return PageRapports.enMemoire(
+      <RapportControle>[
+        for (final RapportControleurDemo r in DonneesControleurDemo.rapports)
+          (_ajoutes[r.id] ?? const <ComplementRapport>[]).fold(
+            _rapport(r),
+            (RapportControle v, ComplementRapport c) => v.avecComplement(c),
+          ),
+      ],
+      filtre,
+      curseur: curseur,
+    );
   }
 
   /// Le complement de demonstration : date de l'instant, rien ne part.
@@ -34,7 +47,13 @@ class HistoriqueDemo implements PortHistorique {
     String? motif,
   }) async {
     await Future<void>.delayed(Mouvement.maximum);
-    return ComplementRapport(date: DateTime.now(), texte: texte, motif: motif);
+    final ComplementRapport ajoute = ComplementRapport(
+      date: DateTime.now(),
+      texte: texte,
+      motif: motif,
+    );
+    (_ajoutes[rapportId] ??= <ComplementRapport>[]).add(ajoute);
+    return ajoute;
   }
 
   static RapportControle _rapport(RapportControleurDemo r) {

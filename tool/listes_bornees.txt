@@ -26,18 +26,15 @@
 # Le serveur ne rend jamais plus de 1 000 lignes d'un coup, et ne le dit pas : « tout d'un coup » veut dire qu'au-delà, la fin
 # manque. Le plafond des dettes est passé de 9 à 36 le 25/12/2026, une seule fois, quand le contrôle a appris à voir les lectures
 # sans limite : ces listes existaient déjà.
-# plafond des dettes: 29
+# plafond des dettes: 25
 
 # À corriger : la liste grandit sans fin, ou se coupe sans le dire.
 lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
-lib/core/capacites/mes_finances_supabase.dart | 'p_limite': 50 | dette | Mouvements de l'élève adulte : 50
 lib/core/capacites/notifications_supabase.dart | .limit(plafondNonLues) | dette | Notifications non lues : 100
 lib/core/capacites/notifications_supabase.dart | .limit(plafondAFaire) | dette | Notifications « À faire » : 50
-lib/core/capacites/paiements_foyer_supabase.dart | 'p_limite': 50 | dette | Mouvements d'un enfant : 50
 lib/core/gestion_eleves/conseils_supabase.dart | 'p_taille': taille | dette | Enseignants possibles pour un créneau : 20
 lib/core/tc_parcours/signalement_supabase.dart | rpc('mes_student_concerns') sans limite | dette | Signalements d'un enseignant : tous, depuis le début
 lib/core/tc_outils/assignations_supabase.dart | .from('learning_assignment') sans limite | dette | Travail d'une classe : tous les travaux, depuis le début
-lib/features/controleur/echanges_controleur_supabase.dart | rpc('controleur_lister_fils') sans limite | dette | Échanges du contrôleur : tous les messages de tous les fils
 lib/core/admin/service_comptes.dart | rpc('comptes_admin') sans limite | dette | Comptes (direction) : toutes les personnes d'un coup
 lib/core/admin/service_comptes.dart | rpc('comptes_admin_par_role') sans limite | dette | Comptes (direction) : toutes les personnes d'un coup
 lib/core/admin/service_groupes.dart | rpc('groupes_admin') sans limite | dette | Classes (direction) : toutes d'un coup, fermées comprises
@@ -45,7 +42,6 @@ lib/core/admin/service_groupes.dart | rpc('groupes_admin_avec_minutes') sans lim
 lib/core/admin/personnes_proposables.dart | rpc('eleves_proposables_classe') sans limite | dette | Élèves à ajouter dans une classe (direction) : tous d'un coup
 lib/core/admin/service_progression.dart | rpc('progression_admin') sans limite | dette | Progression (direction) : tous les élèves d'un coup
 lib/core/admin/service_diagnostics.dart | rpc('diagnostics_a_traiter') sans limite | dette | Diagnostics (direction) : tous les élèves sans étape d'un coup
-lib/core/admin/service_evaluations.dart | rpc('evaluations_admin') sans limite | dette | Évaluations (direction) : toutes d'un coup, depuis le début
 lib/core/dossier/service_validation.dart | rpc('dossiers_a_valider') sans limite | dette | Dossiers à valider (direction) : tous d'un coup
 lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente') sans limite | dette | Dossiers en attente (direction) : tous d'un coup
 lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente_references') sans limite | dette | Dossiers en attente (direction) : tous d'un coup
@@ -88,6 +84,7 @@ lib/core/controle/service_controle.dart | .limit(plafondPlanningGlobal) | inerte
 lib/core/admin/service_admin.dart | rpc('demandes_en_attente') sans limite | inerte | Lue par la démonstration seulement
 supabase:anomalies_qualite | sans LIMIT | inerte | Praxis et l'application d'avant ; l'écran lit qualite_page
 supabase:mes_rapports_en_attente | sans LIMIT | inerte | L'application d'avant ; l'écran lit enseignant_a_terminer_page
+supabase:paiements_foyer | LIMIT 200 | inerte | L'application d'avant ; l'écran lit paiements_foyer_page
 supabase:points_seance_a_faire | sans LIMIT | inerte | L'application d'avant, et le repli si les états des séances ne sont pas installés ; l'écran lit enseignant_a_terminer_page
 
 # Ne peut pas grandir.

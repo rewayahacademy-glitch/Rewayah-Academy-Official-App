@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../gestion_eleves/page_curseur.dart';
 
 /// Le type d'une evaluation.
 enum TypeEvaluation {
@@ -82,6 +85,29 @@ enum ResultatEvaluation {
   };
 }
 
+/// Ce que la page montre.
+enum VueEvaluations {
+  /// Toutes, celles a venir d'abord.
+  toutes('toutes'),
+
+  /// Celles a venir.
+  planifiees('planifiees'),
+
+  /// Celles qui ont un resultat.
+  realisees('realisees'),
+
+  /// Celles qui n'ont pas eu lieu.
+  annulees('annulees'),
+
+  /// Celles qui valident un niveau ou un cycle.
+  certifications('certifications');
+
+  const VueEvaluations(this.valeurSql);
+
+  /// La valeur telle que `evaluations_page` l'attend.
+  final String valeurSql;
+}
+
 /// Une evaluation, vue par l'administration.
 ///
 /// **Une certification est une evaluation** de [TypeEvaluation.certification]
@@ -106,7 +132,7 @@ class EvaluationAdmin {
     required this.notes,
   });
 
-  /// Lit une ligne rendue par `evaluations_admin()`.
+  /// Lit une ligne rendue par `evaluations_page`.
   factory EvaluationAdmin.depuisJson(Map<String, dynamic> json) =>
       EvaluationAdmin(
         id: json['evaluation_id'] as String,
@@ -173,12 +199,109 @@ class EvaluationAdmin {
     ].whereType<String>().join(' ').trim();
     return complet.isEmpty ? identifiant : complet;
   }
+
+  /// La meme evaluation, une fois son resultat enregistre ou son annulation
+  /// faite.
+  EvaluationAdmin apres(
+    StatutEvaluation fait, {
+    DateTime? realiseeLe,
+    ResultatEvaluation? resultat,
+    String? notes,
+  }) => EvaluationAdmin(
+    id: id,
+    studentId: studentId,
+    identifiant: identifiant,
+    prenom: prenom,
+    nom: nom,
+    niveauId: niveauId,
+    niveauNomHumain: niveauNomHumain,
+    type: type,
+    statut: fait,
+    datePrevue: datePrevue,
+    dateRealisee: realiseeLe,
+    resultat: resultat,
+    notes: notes ?? this.notes,
+  );
+}
+
+/// Une page de la liste, et le nombre de lignes de chaque vue.
+@immutable
+class PageEvaluations extends PageCurseur<EvaluationAdmin> {
+  /// Cree une page.
+  const PageEvaluations({
+    required super.lignes,
+    required super.total,
+    required super.suivant,
+    required super.taille,
+    required this.comptes,
+  });
+
+  /// Lit la reponse de `evaluations_page`.
+  factory PageEvaluations.depuisJson(Object? json) {
+    final PageCurseur<EvaluationAdmin> page =
+        PageCurseur<EvaluationAdmin>.depuisJson(
+          json,
+          EvaluationAdmin.depuisJson,
+        );
+    final Object? comptes = json is Map ? json['comptes'] : null;
+    return PageEvaluations(
+      lignes: page.lignes,
+      total: page.total,
+      suivant: page.suivant,
+      taille: page.taille,
+      comptes: <VueEvaluations, int>{
+        if (comptes is Map)
+          for (final VueEvaluations v in VueEvaluations.values)
+            if (comptes[v.valeurSql] case final num n) v: n.toInt(),
+      },
+    );
+  }
+
+  /// Le nombre de lignes de chaque vue, compte par le serveur.
+  final Map<VueEvaluations, int> comptes;
+
+  /// La meme page une fois l'evaluation planifiee devenue [faite], ses nombres
+  /// compris. Une page que le geste ne touche pas (une autre page, ou celle que
+  /// le serveur a rendue depuis) garde les siens : il les compte deja.
+  PageEvaluations apresGeste(EvaluationAdmin faite) {
+    final bool attendait = lignes.any(
+      (EvaluationAdmin e) =>
+          e.id == faite.id && e.statut == StatutEvaluation.planifiee,
+    );
+    if (!attendait) return this;
+    return PageEvaluations(
+      lignes: <EvaluationAdmin>[
+        for (final EvaluationAdmin e in lignes) e.id == faite.id ? faite : e,
+      ],
+      total: total,
+      suivant: suivant,
+      taille: taille,
+      comptes: <VueEvaluations, int>{
+        for (final MapEntry<VueEvaluations, int>(
+              :VueEvaluations key,
+              :int value,
+            )
+            in comptes.entries)
+          key: switch (key) {
+            VueEvaluations.planifiees => value - 1,
+            VueEvaluations.realisees
+                when faite.statut == StatutEvaluation.realisee =>
+              value + 1,
+            VueEvaluations.annulees
+                when faite.statut == StatutEvaluation.annulee =>
+              value + 1,
+            _ => value,
+          },
+      },
+    );
+  }
 }
 
 /// La gestion des evaluations par l'administration.
 abstract interface class ServiceEvaluations {
-  /// Toutes les evaluations, planifiees d'abord puis les plus recentes.
-  Future<List<EvaluationAdmin>> toutes();
+  /// La page de [vue] qui suit [curseur] : celles a venir d'abord, puis les
+  /// plus recentes.
+  Future<PageEvaluations> page(VueEvaluations vue, {String? curseur});
 
   /// Planifie une evaluation.
   Future<String> planifier({
@@ -207,17 +330,16 @@ class ServiceEvaluationsSupabase implements ServiceEvaluations {
   final SupabaseClient _client;
 
   @override
-  Future<List<EvaluationAdmin>> toutes() async {
-    final List<dynamic> reponse = await _client.rpc<List<dynamic>>(
-      'evaluations_admin',
-    );
-    return reponse
-        .map(
-          (dynamic ligne) =>
-              EvaluationAdmin.depuisJson(ligne as Map<String, dynamic>),
-        )
-        .toList(growable: false);
-  }
+  Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async =>
+      PageEvaluations.depuisJson(
+        await _client.rpc<Object?>(
+          'evaluations_page',
+          params: <String, Object?>{
+            'p_vue': vue.valeurSql,
+            'p_curseur': curseur,
+          },
+        ),
+      );
 
   String _iso(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'
@@ -271,8 +393,15 @@ final Provider<ServiceEvaluations> serviceEvaluationsProvider =
       (Ref ref) => ServiceEvaluationsSupabase(Supabase.instance.client),
     );
 
-/// Les evaluations, pour l'ecran Admin > Pedagogie > Evaluations.
-final FutureProvider<List<EvaluationAdmin>> evaluationsProvider =
-    FutureProvider<List<EvaluationAdmin>>(
-      (Ref ref) => ref.watch(serviceEvaluationsProvider).toutes(),
+/// Une page de l'ecran Admin > Pedagogie > Evaluations. Oubliee des qu'elle
+/// n'est plus montree : la page d'avant se relit au lieu de mentir.
+final FutureProviderFamily<
+  PageEvaluations,
+  ({VueEvaluations vue, String? curseur})
+>
+pageEvaluationsProvider = FutureProvider.autoDispose
+    .family<PageEvaluations, ({VueEvaluations vue, String? curseur})>(
+      (Ref ref, ({VueEvaluations vue, String? curseur}) cle) => ref
+          .watch(serviceEvaluationsProvider)
+          .page(cle.vue, curseur: cle.curseur),
     );

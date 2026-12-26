@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin/service_comptes.dart' show EtatPiece;
+import '../capacites/permission_insuffisante.dart' show RefusDuServeur;
 import '../domain/enums.dart';
 
 /// Un dossier a valider, tel que `dossiers_en_attente()` le rend.
@@ -169,7 +170,7 @@ abstract interface class ServiceValidation {
 ///
 /// Un cas a part parce qu'il a une reponse precise a l'ecran : ce n'est pas une
 /// panne, c'est une information manquante que l'administrateur peut fournir.
-class GenreLecteurInconnu implements Exception {
+class GenreLecteurInconnu implements RefusDuServeur {
   /// Cree l'exception.
   const GenreLecteurInconnu();
 }

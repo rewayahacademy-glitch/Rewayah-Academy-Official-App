@@ -11,7 +11,8 @@
     "formats": {
       "dateHeure": "{date} at {heure}",
       "minutes": "{minutes} min",
-      "pageSur": "Page {page} of {total}"
+      "pageSur": "Page {page} of {total}",
+      "jourHeure": "{jour}, {heure}"
     },
     "roles": {
       "eleve": "Student",
@@ -39,6 +40,7 @@
     "reessayer": "Try again",
     "chargement": "Loading",
     "sansReponse": "the answer did not arrive. Check whether it was saved before trying again.",
+    "gesteReserve": "Your account does not allow this: it is reserved for the management.",
     "changementNonConfirme": {
       "reseau": "Change not confirmed: this device's connection is down or too slow. It is back as it was; try again when the connection returns.",
       "indisponible": "Change not confirmed: Rewayah cannot process it right now. It is back as it was; try again in a few minutes.",
@@ -2674,7 +2676,7 @@
       "ligne": "Delete {dePrenom}'s profile",
       "legende": "The profile leaves its classes and can no longer sign in.",
       "question": "Delete {dePrenom}'s profile?",
-      "consequence": "The profile can no longer sign in, immediately, and leaves its classes. It is anonymised at the end of the retention period. To get it back before then, write to the management.",
+      "consequence": "The profile can no longer sign in, immediately, and leaves its classes. It is anonymised at the end of the retention period. To get it back before then, write to the management. Invoices and payments are kept.",
       "confirmer": "Yes, delete {prenom}",
       "saisieLibelle": "To confirm, write the first name {prenom}",
       "saisieErreur": "That is not the first name {prenom}. Write it to confirm the deletion.",
@@ -7326,7 +7328,7 @@
       "traiterTitre": "Mark as handled: {personne}",
       "champNote": "Note (optional)",
       "traiterEnvoyer": "Mark as handled",
-      "traiterErreur": "The handling did not go through: {message}",
+      "traiterErreur": "We could not confirm that this was marked as handled. Check the list before trying again.",
       "depuisJours(param=jours)": {
         "one": "{jours} day",
         "other": "{jours} days"
@@ -7597,16 +7599,18 @@
       "champType": "Type",
       "champDatePrevue": "Planned date",
       "planifierEnvoyer": "Schedule",
-      "planifierErreur": "The scheduling did not go through: {message}",
+      "planifierErreur": "We could not confirm that the assessment was scheduled. Check the list before trying again.",
+      "planifierRefus": "Nothing was scheduled: the student or the level you chose is no longer available. Change your choice.",
       "actionEnregistrerResultat": "Record the result",
       "actionAnnuler": "Cancel the assessment",
       "resultatTitre": "{deEleve}'s result",
       "champNotes": "Notes (optional)",
       "resultatEnvoyer": "Save",
-      "resultatErreur": "The saving did not go through: {message}",
+      "resultatErreur": "We could not confirm that the result was saved. Check the list before trying again.",
+      "dejaFaite": "Nothing changed: this assessment already has a result, or it was cancelled.",
       "annulerTitre": "Cancel {deEleve}'s assessment",
       "annulerEnvoyer": "Cancel",
-      "annulerErreur": "The cancellation did not go through: {message}",
+      "annulerErreur": "We could not confirm the cancellation. Check the list before trying again.",
       "champMotif": "Reason",
       "motifRequis": "A reason is required, it is written in the audit log.",
       "journalisation": "Each scheduling, result and cancellation is written in the audit log.",
@@ -7993,8 +7997,9 @@
           "etatAvantInconnu": "This account was deleted before the app kept its previous state. It cannot be restored here.",
           "erreur": "The restoration could not be confirmed. Check the list before trying again."
         },
-        "voirPlus": "Show more deleted accounts"
-      }
+        "classesTitre": "Not in a class for now"
+      },
+      "demande": "Account deletion"
     },
     "ficheEleve": {
       "fil": "People",
@@ -10875,6 +10880,8 @@
         "demandeAnnulee": "Your request is cancelled. Your account stays open.",
         "echec": "Your request did not go through. Your account has not changed. Try again in a moment.",
         "horsLigne": "Your request was not sent. Make it again as soon as the network is back.",
+        "sansReponse": "No reply came back, the connection may have dropped. Check where your request stands before trying again.",
+        "verifier": "Check my request",
         "refuse": "This account cannot request its deletion here."
       }
     },
@@ -11124,7 +11131,8 @@
         "statutConfirme": "Confirmed",
         "statutEnConfirmation": "Being confirmed",
         "refusTitre": "Payments handled by the household account holder",
-        "refusPhrase": "Only the household account holder sees the payment history."
+        "refusPhrase": "Only the household account holder sees the payment history.",
+        "echec": "Your payments could not be loaded"
       },
       "pagePreferences": {
         "notifications": "Notifications",
@@ -12903,7 +12911,7 @@
       "ligne": "{date}, {classe}, {enseignant}, {duree}, {statut}",
       "vide": "No review yet.",
       "videFiltres": "No review matches these filters.",
-      "resultats": "Reviews shown: {n}",
+      "resultats": "Reviews found: {n}",
       "titreDetail": "{classe} · {date}",
       "sectionMission": "Class observed",
       "sectionObservation": "Reviewer's observation",
@@ -12918,7 +12926,8 @@
       "sansComplement": "No addendum.",
       "faitsIndisponibles": "The automatic log of this visit (times, students present, reconnections) has not been received yet: the session has just ended or the connection was cut. It will appear here as soon as it is received. The rest of the report remains reliable.",
       "motif": "Reason: {motif}",
-      "ajouterComplement": "Add an addendum"
+      "ajouterComplement": "Add an addendum",
+      "echec": "Your reviews could not be loaded"
     },
     "complement": {
       "bandeau": "This addendum will be added to the existing report.",
@@ -13066,7 +13075,8 @@
       "echec": "The sending is not confirmed: it may not have reached Rewayah. Your text is kept here; try again in a moment. If the problem continues, write to the administration.",
       "reessayer": "Try again",
       "nouveauMessage": "New message {deAuteur}: {texte}",
-      "contexteCompact": "Context attached to your messages: session at {heure}"
+      "contexteCompact": "Context attached to your messages: session at {heure}",
+      "echecListe": "Your exchanges could not be loaded"
     },
     "demo": {
       "titre": "Reviewer demo",
@@ -18354,7 +18364,7 @@
         "lien": "Link",
         "pays": "Country",
         "depuis": "With us since",
-        "qualite": "You are",
+        "qualite": "Written by",
         "depose": "Submitted on",
         "accord": "Publication agreement",
         "motif": "Reason",
@@ -18402,7 +18412,7 @@
         "introuvable": "This review no longer exists. The list is updated.",
         "motifManque": "The reason is missing. Choose one.",
         "refus": "Only the signed-in management can decide on a review.",
-        "echec": "The decision could not be confirmed. The list is reloaded: check the state of the review before trying again.",
+        "echec": "The decision could not be confirmed. Check the state of the review in the list before trying again.",
         "horsLigne": "Nothing was sent: there is no network. Try again as soon as it is back."
       },
       "liens": {
@@ -18441,7 +18451,7 @@
         "fermerAction": "Close the link",
         "fermerRester": "Change nothing",
         "fermeOk": "The link is closed.",
-        "fermeEchec": "The closing is not confirmed. The list is reloaded: check the state of the link.",
+        "fermeEchec": "The closing is not confirmed. Check the state of the link in the list.",
         "vide": "No links for now. Create one to collect reviews.",
         "erreur": "The links could not be loaded. Try again.",
         "sansDonnees": "The links could not be loaded"
@@ -18516,7 +18526,6 @@
           "auto": "Automatic",
           "manuel": "Manual"
         },
-        "messageAuto": "Automatic message",
         "champs": {
           "destinataire": "To",
           "categorie": "Category",
@@ -18535,7 +18544,7 @@
         "retour": {
           "relance": "Queued again. Sending within the minute.",
           "introuvable": "This email no longer needs to be retried. The list is updated.",
-          "echec": "Queueing again is not confirmed. The list is reloaded: check the state of the email before trying again.",
+          "echec": "Queueing again is not confirmed. Check the state of the email in the list before trying again.",
           "refus": "Only the signed-in management can retry an email.",
           "horsLigne": "Nothing was sent: there is no network. Try again as soon as it is back."
         }

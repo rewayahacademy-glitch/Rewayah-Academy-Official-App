@@ -38,6 +38,61 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **LES ESSAIS DE LA BASE QUI DÉPENDENT DU JOUR** (pilote, 25/12/2026) : À LIVRER, quatre demandes. Certains essais rougissent
+  selon la date : le contrôle bloque alors toute mise en ligne, sans que rien ne soit cassé. (1) #1189, deux essais. (2) #1195,
+  vingt essais et **une migration, à installer avant le 1er janvier 2027** : `20261226398950_pause_le_premier_du_mois.sql`. Le
+  1er du mois, une demande de pause restée sans réponse ne s'accepte plus : la règle était écrite, annuler la suivait, accepter
+  non. (3) **À écrire avant le 8 mars 2027** : neuf essais écrivent l'heure d'hiver en dur et rougiront avec l'heure d'été,
+  `horloge_annonces`, `restes_cl`, `horaires_minutes`, `horloge_correctifs`, `horloge_lieu_b`, `priere_serveur`, et la nuit du
+  31 octobre `cours_du_moment`, `horloge_classe_concierge_tuteur`, `seances_cloche_concierge`. Avec eux, l'étiquette « garde 11
+  mois 29 j » de `scenarios_praxis_purge_journal.sql`, qui vaut douze mois moins un jour depuis #1195 ; `horaires_minutes_classes`
+  et `cl_s2`, qui laissent un réglage changé derrière eux ; `absence_periode`, rouge le samedi en hiver, à réparer puis à ajouter à
+  la liste de `ci.yml`, qui ne le joue pas. **Une migration, accord du pilote du 26/12** : `20261226400380`. L'aperçu d'un horaire
+  (`apercu_offre_horaire`, `apercu_creneau_academie`, `apercu_creneau_academie_minutes`) annonce le prochain changement d'heure
+  compté depuis aujourd'hui, et non depuis le prochain cours : autour du 8 mars, il annonce un changement déjà passé quand la classe
+  commence. On change le montage, jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au
+  Nouvel An, une petite demande à part.
+- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : la première moitié est dans `main` depuis le
+  26/12 (#1202 : #1187, #1185 et #1191) ; À LIVRER, #1196, qui porte aussi les avis et les suppressions en une ligne, et
+  quatre défauts trouvés en chemin : le retour du navigateur sur ce qui est posé sur la page, les réponses perdues, les gestes
+  que la version compilée relisait de travers, et un droit retiré qui laissait les anciennes lignes à l'écran. L'Historique se
+  lit un mois à la fois ; les autres listes, vingt lignes avec leur total. **Quatorze migrations, chacune avant l'application
+  de sa demande** : `20261226398920` (et `398910` seule, un autre jour, à une heure calme) ; `398930`, `398935`, `398940`,
+  `398945`, `398955`, `398960`, `398965` ; `398970`, `398975`, `398980`, `398985`, `400310`. Fiche :
+  `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
+  **Reste** : « À valider » de la finance, après les versements des enseignants, qui changent la même page. **Idée gardée**
+  (pilote, 26/12, pas de base nouvelle pour l'instant) : la ligne d'un e-mail montre l'adresse et la catégorie ; la personne et
+  l'objet réel demandent une migration et la fonction d'envoi.
+  **À reprendre ailleurs, même défaut** (relecture du 26/12) : « n'a pas abouti : » suivi des mots bruts du serveur, sur les
+  programmes, la progression, les diagnostics, les règles d'un élève, l'étape d'une classe et les réglages (`messageServeur` ;
+  la règle est `phraseEnvoiRate`) ; une relecture ratée qui remplace encore la page, sur le compte du tuteur, les finances d'un
+  profil, l'accès financier et le profil de l'enseignant (la règle est `erreurARemplacer`).
+- **UN ENFANT QUI CHANGE DE FAMILLE EMPORTE LE SOLDE PAYÉ PAR L'ANCIENNE** (pilote, 26/12/2026) : À LIVRER, par la session du
+  paiement. Le fait, prouvé sur une base locale par le vrai geste `rattacher_enfant_famille` : l'ancienne famille a payé, il
+  reste 10,23 $ sur l'enfant ; après le changement, l'écran « Finances » du nouveau titulaire montre ces 10,23 $, et la
+  facturation les compte pour ses mois à lui. Une dette passerait de même. Les deux calculs prennent toutes les écritures de
+  l'enfant, sans regarder à quelle famille est le portefeuille : `private.bf1_finance_profil` et `private.fac_solde_profil`
+  (`20261017171000`). La liste des mouvements a déjà sa règle (`20261226400300`, son scénario par le même geste), gardée à
+  part : seule, elle montrerait une liste vide à côté d'un solde. Les trois partent ensemble. **À décider avec** : ce que
+  devient le reste payé par l'ancienne famille.
+- **LA PAUSE D'UN ÉLÈVE NE TOUCHE À AUCUNE SÉANCE** (pilote, 25 et 26/12/2026) : À LIVRER, forme acceptée, pas encore écrite.
+  **À mettre en ligne AVANT d'ouvrir les pauses aux familles, avec la facture.** Aujourd'hui les séances restent et d'autres se
+  créent ; l'enseignant n'est pas prévenu ; s'il ne vient pas, les alertes partent, la famille en pause lit qu'on cherche un
+  remplaçant, et la séance est reportée (essai local). La forme : quand tous les élèves d'une classe sont en pause un jour, ses
+  séances sont mises de côté comme pour une fermeture, et rétablies si la pause est annulée ou raccourcie ; une séance déjà
+  commencée prend le chemin de la suspension, avec le motif « en pause ». **Précisions du pilote, 26/12** : une séance déjà faite ne
+  bouge pas ; une séance reportée à une date de la pause est mise de côté avec les autres, et rétablie à la fin. Dans un groupe qui
+  continue, l'élève en pause se lit « En pause », jamais « Absent », dans le même lot : calendrier, absences répétées, et point de
+  fin de séance, où l'enseignant ne le voit pas comme un présent à confirmer. La paie est zéro pour lui : la session du paiement l'a
+  déjà écrit. Cours individuel : jamais « la classe » ; l'enseignant lit « Pas de cours du 1er au 31 janvier : votre élève est en
+  pause. » La direction lit, avant d'accepter une pause, le nombre de séances mises de côté. Numéros gardés : `20261226400320` à
+  `400370`.
+- **PETITS DÉFAUTS VUS EN CHEMIN** (26/12/2026) : À LIVRER, avec le prochain lot qui touche ces pages. (1) Une date écrite en entier
+  dit « Vendredi 1 janvier », sans « 1er », et garde sa majuscule au milieu d'une phrase (« Demandée le Samedi 26 décembre », page
+  « Mes données ») : `dateDeLAppareil`, vingt emplois. (2) Compte > Paiements, au téléphone : le montant passe sous la date quand le
+  mois est long, et change donc de place d'une ligne à l'autre. (3) `web/index.html` : l'écran d'ouverture écoute encore le réseau
+  après être parti ; une erreur dans la console à chaque coupure et à chaque retour, sans effet visible (`direLent`). Pas de suite
+  maintenant (pilote, 26/12).
 - **UNE RELECTURE QUI RATE NE REMPLACE PLUS UN ÉCRAN JUSTE** (pilote, 25/12/2026) : À LIVRER, branche
   `claude/relecture-ratee`, aucune migration, avant #1174. **Le plus grave, en ligne avant ce lot** : une seule relecture ratée faisait disparaître « Rejoindre la salle » chez la famille et chez l'élève adulte. Neuf écrans (mes classes, la classe chez la famille, l'élève et
   l'enseignant, la journée de l'enseignant, l'accueil de la famille, celui de l'élève adulte, « Ma classe » de l'élève) gardent ce qu'ils montrent quand le réseau manque, « Rejoindre » compris ; un

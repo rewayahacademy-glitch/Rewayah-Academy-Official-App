@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +11,8 @@ import '../../core/admin/service_evaluations.dart';
 import '../../core/admin/service_programme.dart';
 import '../../core/domain/enums.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show tirageDePage;
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -17,13 +21,12 @@ import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
-import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/champ_date.dart';
 import '../../core/widgets/champ_etiquete.dart';
-import '../../core/widgets/chargement_avec_delais.dart';
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/rangee_filtres.dart';
@@ -47,204 +50,201 @@ class EvaluationsPage extends ConsumerStatefulWidget {
   ConsumerState<EvaluationsPage> createState() => _EvaluationsPageEtat();
 }
 
-enum _Filtre { toutes, planifiees, realisees, annulees, certifications }
-
 class _EvaluationsPageEtat extends ConsumerState<EvaluationsPage> {
-  _Filtre _filtre = _Filtre.toutes;
+  VueEvaluations _vue = VueEvaluations.toutes;
+  final PageApresGestes<PageEvaluations> _gestes =
+      PageApresGestes<PageEvaluations>();
 
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AsyncValue<List<EvaluationAdmin>> evaluations = ref.watch(
-      evaluationsProvider,
-    );
-
-    return PageShell(
-      titre: t.admin.evaluations.titre,
-      entete: SousNavigationDomaine(onglets: ongletsPedagogie(), indexActif: 2),
-      // En cartes (telephone, tablette), l'introduction, les filtres et la
-      // liste defilent ensemble ; en tableau, la liste defile seule sous son
-      // en-tete colle.
-      defilante: !DataCollection.enTableau(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(t.admin.evaluations.intro, style: textes.bodyMedium),
-          Ecart.vLg,
-          ActionPrincipale(
-            libelle: t.admin.evaluations.planifier,
-            pleineLargeur: false,
-            niveau: NiveauAction.secondaire,
-            onPress: () => _ouvrirPlanification(context, ref),
-          ),
-          Ecart.vXl,
-          PlaceCollection(
-            child: BlocAsynchrone<List<EvaluationAdmin>>(
-              valeur: evaluations,
-              squelette: const SqueletteDansZone(
-                child: Skeleton.liste(lignes: 5),
-              ),
-              titreEchec: t.admin.evaluations.erreur,
-              onReessayer: () => ref.invalidate(evaluationsProvider),
-              construire: (List<EvaluationAdmin> v) => _Corps(
-                evaluations: v,
-                filtre: _filtre,
-                onFiltre: (_Filtre f) => setState(() => _filtre = f),
-                onEnregistrerResultat: (EvaluationAdmin e) =>
-                    _ouvrirResultat(context, ref, e),
-                onAnnuler: (EvaluationAdmin e) =>
-                    _ouvrirAnnulation(context, ref, e),
-              ),
-            ),
-          ),
-        ],
-      ),
+  /// [faite] n'est plus a venir : sa ligne le dit. La feuille relit la liste.
+  void _apres(EvaluationAdmin faite) {
+    if (!mounted) return;
+    setState(
+      () => _gestes.confirmer((PageEvaluations p) => p.apresGeste(faite)),
     );
   }
+
+  void _ouvrirResultat(EvaluationAdmin evaluation) => unawaited(
+    AppBottomSheet.ouvrir<void>(
+      context,
+      titre: t.admin.evaluations.resultatTitre(
+        deEleve: deDevant(evaluation.eleveLibelle),
+      ),
+      constructeur: (BuildContext _) =>
+          _FeuilleResultat(evaluation: evaluation, onEnregistre: _apres),
+    ),
+  );
+
+  void _ouvrirAnnulation(EvaluationAdmin evaluation) => unawaited(
+    AppBottomSheet.ouvrir<void>(
+      context,
+      titre: t.admin.evaluations.annulerTitre(
+        deEleve: deDevant(evaluation.eleveLibelle),
+      ),
+      constructeur: (BuildContext _) => _FeuilleMotif(
+        motifs: MotifsProposes.annulationEvaluation(),
+        libelleEnvoyer: t.admin.evaluations.annulerEnvoyer,
+        onEnvoyer: (String motif) => ref
+            .read(serviceEvaluationsProvider)
+            .annuler(evaluationId: evaluation.id, motif: motif),
+        sansReponse: t.admin.evaluations.annulerErreur,
+        onSucces: () => _apres(evaluation.apres(StatutEvaluation.annulee)),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => PageShell(
+    titre: t.admin.evaluations.titre,
+    entete: SousNavigationDomaine(onglets: ongletsPedagogie(), indexActif: 2),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          t.admin.evaluations.intro,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        Ecart.vLg,
+        ActionPrincipale(
+          libelle: t.admin.evaluations.planifier,
+          pleineLargeur: false,
+          niveau: NiveauAction.secondaire,
+          onPress: () => _ouvrirPlanification(context),
+        ),
+        Ecart.vXl,
+        ListeParPages<PageEvaluations>(
+          lecture: (String? curseur) =>
+              pageEvaluationsProvider((vue: _vue, curseur: curseur)),
+          filtre: _vue,
+          gestes: _gestes,
+          tete: _filtres,
+          titreEchec: t.admin.evaluations.erreur,
+          piedToujours: true,
+          vide: _vue == VueEvaluations.toutes
+              ? EmptyState(
+                  message: t.admin.evaluations.aucune,
+                  invitation: t.admin.evaluations.aucuneDetail,
+                  registre: RegistreVide.subi,
+                  icone: AppIcons.rienAAfficher,
+                )
+              : EmptyState(
+                  message: t.admin.evaluations.aucuneAvecCeFiltre,
+                  invitation: t.admin.evaluations.aucuneAvecCeFiltreDetail,
+                  registre: RegistreVide.subi,
+                  icone: AppIcons.rienAAfficher,
+                ),
+          construire: (PageEvaluations page) => _Tableau(
+            evaluations: page.lignes,
+            onEnregistrerResultat: _ouvrirResultat,
+            onAnnuler: _ouvrirAnnulation,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// Les vues et leur nombre, celui du serveur ; sans nombre tant qu'il n'a pas
+  /// repondu.
+  Widget _filtres(PageEvaluations? derniere) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    child: RangeeFiltres(
+      // Une seule vue retenue : elle se voit toujours, jamais sous « Plus ».
+      replier: false,
+      filtres: <Widget>[
+        for (final VueEvaluations v in VueEvaluations.values)
+          FilterPill(
+            libelle: _libelleVue(v),
+            compteur: derniere?.comptes[v],
+            retenue: _vue == v,
+            onPress: () => setState(() => _vue = v),
+          ),
+      ],
+    ),
+  );
 }
 
-class _Corps extends StatelessWidget {
-  const _Corps({
+String _libelleVue(VueEvaluations v) => switch (v) {
+  VueEvaluations.toutes => t.admin.evaluations.filtreToutes,
+  VueEvaluations.planifiees => t.admin.evaluations.filtrePlanifiees,
+  VueEvaluations.realisees => t.admin.evaluations.filtreRealisees,
+  VueEvaluations.annulees => t.admin.evaluations.filtreAnnulees,
+  VueEvaluations.certifications => t.admin.evaluations.filtreCertifications,
+};
+
+class _Tableau extends StatelessWidget {
+  const _Tableau({
     required this.evaluations,
-    required this.filtre,
-    required this.onFiltre,
     required this.onEnregistrerResultat,
     required this.onAnnuler,
   });
 
   final List<EvaluationAdmin> evaluations;
-  final _Filtre filtre;
-  final void Function(_Filtre filtre) onFiltre;
   final void Function(EvaluationAdmin evaluation) onEnregistrerResultat;
   final void Function(EvaluationAdmin evaluation) onAnnuler;
 
-  bool _correspond(EvaluationAdmin e, _Filtre f) => switch (f) {
-    _Filtre.toutes => true,
-    _Filtre.planifiees => e.statut == StatutEvaluation.planifiee,
-    _Filtre.realisees => e.statut == StatutEvaluation.realisee,
-    _Filtre.annulees => e.statut == StatutEvaluation.annulee,
-    _Filtre.certifications => e.type == TypeEvaluation.certification,
-  };
-
-  String _libelleFiltre(_Filtre f) => switch (f) {
-    _Filtre.toutes => t.admin.evaluations.filtreToutes,
-    _Filtre.planifiees => t.admin.evaluations.filtrePlanifiees,
-    _Filtre.realisees => t.admin.evaluations.filtreRealisees,
-    _Filtre.annulees => t.admin.evaluations.filtreAnnulees,
-    _Filtre.certifications => t.admin.evaluations.filtreCertifications,
-  };
-
   @override
-  Widget build(BuildContext context) {
-    final List<EvaluationAdmin> visibles = evaluations
-        .where((EvaluationAdmin e) => _correspond(e, filtre))
-        .toList(growable: false);
-
-    return ColonneCorps(
-      minimumEtire: DataCollection.minimumLisible(context),
-      children: <Widget>[
-        RangeeFiltres(
-          filtres: <Widget>[
-            for (final _Filtre f in _Filtre.values)
-              FilterPill(
-                libelle: _libelleFiltre(f),
-                compteur: evaluations
-                    .where((EvaluationAdmin e) => _correspond(e, f))
-                    .length,
-                retenue: filtre == f,
-                onPress: () => onFiltre(f),
-              ),
-          ],
+  Widget build(BuildContext context) => DataCollection<EvaluationAdmin>(
+    // Une section de la page, qui defile entiere.
+    defileSeule: false,
+    lignes: evaluations,
+    cle: (EvaluationAdmin e) => ValueKey<String>(e.id),
+    colonnes: <ColonneDonnees<EvaluationAdmin>>[
+      ColonneDonnees<EvaluationAdmin>(
+        titre: t.admin.evaluations.colonneEleve,
+        role: RoleColonne.identifiante,
+        flex: 2,
+        texte: (EvaluationAdmin e) => e.eleveLibelle,
+      ),
+      ColonneDonnees<EvaluationAdmin>(
+        titre: t.admin.evaluations.colonneNiveau,
+        texte: (EvaluationAdmin e) => texteProgramme(e.niveauNomHumain),
+      ),
+      ColonneDonnees<EvaluationAdmin>(
+        titre: t.admin.evaluations.colonneType,
+        texte: (EvaluationAdmin e) => _libelleType(e.type),
+      ),
+      ColonneDonnees<EvaluationAdmin>(
+        titre: t.admin.evaluations.colonneDatePrevue,
+        tabulaire: true,
+        texte: (EvaluationAdmin e) => _jour(e.datePrevue),
+      ),
+      ColonneDonnees<EvaluationAdmin>(
+        titre: t.admin.evaluations.colonneStatut,
+        texte: (EvaluationAdmin e) => _libelleStatut(e.statut),
+        rendu: (BuildContext _, EvaluationAdmin e) => StatusPill(
+          libelle: _libelleStatut(e.statut),
+          ton: switch (e.statut) {
+            StatutEvaluation.planifiee => TonEtat.avertissement,
+            StatutEvaluation.realisee => TonEtat.succes,
+            StatutEvaluation.annulee => TonEtat.neutre,
+          },
         ),
-        Ecart.vLg,
-        if (visibles.isEmpty)
-          EmptyState(
-            message: evaluations.isEmpty
-                ? t.admin.evaluations.aucune
-                : t.admin.evaluations.aucuneAvecCeFiltre,
-            invitation: evaluations.isEmpty
-                ? t.admin.evaluations.aucuneDetail
-                : t.admin.evaluations.aucuneAvecCeFiltreDetail,
-            registre: RegistreVide.subi,
-            icone: AppIcons.rienAAfficher,
+      ),
+      ColonneDonnees<EvaluationAdmin>(
+        titre: t.admin.evaluations.colonneResultat,
+        texte: (EvaluationAdmin e) =>
+            e.resultat == null ? '' : _libelleResultat(e.resultat!),
+      ),
+    ],
+    actionsLigne: (BuildContext _, EvaluationAdmin e) =>
+        e.statut == StatutEvaluation.planifiee
+        ? MenuActions(
+            points: true,
+            objet: e.eleveLibelle,
+            actions: <EntreeAction>[
+              EntreeAction(
+                libelle: t.admin.evaluations.actionEnregistrerResultat,
+                onChoix: () => onEnregistrerResultat(e),
+              ),
+              EntreeAction(
+                libelle: t.admin.evaluations.actionAnnuler,
+                destructif: true,
+                onChoix: () => onAnnuler(e),
+              ),
+            ],
           )
-        else
-          PlaceCollection(
-            child: DataCollection<EvaluationAdmin>(
-              defileAvecLaPage: !DataCollection.enTableau(context),
-              lignes: visibles,
-              cle: (EvaluationAdmin e) => ValueKey<String>(e.id),
-              colonnes: <ColonneDonnees<EvaluationAdmin>>[
-                ColonneDonnees<EvaluationAdmin>(
-                  titre: t.admin.evaluations.colonneEleve,
-                  role: RoleColonne.identifiante,
-                  flex: 2,
-                  texte: (EvaluationAdmin e) => e.eleveLibelle,
-                ),
-                ColonneDonnees<EvaluationAdmin>(
-                  titre: t.admin.evaluations.colonneNiveau,
-                  texte: (EvaluationAdmin e) =>
-                      texteProgramme(e.niveauNomHumain),
-                ),
-                ColonneDonnees<EvaluationAdmin>(
-                  titre: t.admin.evaluations.colonneType,
-                  texte: (EvaluationAdmin e) => _libelleType(e.type),
-                ),
-                ColonneDonnees<EvaluationAdmin>(
-                  titre: t.admin.evaluations.colonneDatePrevue,
-                  tabulaire: true,
-                  texte: (EvaluationAdmin e) => _jour(e.datePrevue),
-                ),
-                ColonneDonnees<EvaluationAdmin>(
-                  titre: t.admin.evaluations.colonneStatut,
-                  texte: (EvaluationAdmin e) => _libelleStatut(e.statut),
-                  rendu: (BuildContext _, EvaluationAdmin e) => StatusPill(
-                    libelle: _libelleStatut(e.statut),
-                    ton: switch (e.statut) {
-                      StatutEvaluation.planifiee => TonEtat.avertissement,
-                      StatutEvaluation.realisee => TonEtat.succes,
-                      StatutEvaluation.annulee => TonEtat.neutre,
-                    },
-                  ),
-                ),
-                ColonneDonnees<EvaluationAdmin>(
-                  titre: t.admin.evaluations.colonneResultat,
-                  texte: (EvaluationAdmin e) =>
-                      e.resultat == null ? '' : _libelleResultat(e.resultat!),
-                ),
-                ColonneDonnees<EvaluationAdmin>(
-                  titre: '',
-                  role: RoleColonne.aPart,
-                  flex: 0,
-                  // Vide a dessein, meme convention que
-                  // `admin_groupes/groupes_page.dart`.
-                  texte: (EvaluationAdmin _) => '',
-                  rendreMemeSiTexteVide: true,
-                  rendu: (BuildContext _, EvaluationAdmin e) =>
-                      e.statut == StatutEvaluation.planifiee
-                      ? MenuActions(
-                          objet: e.eleveLibelle,
-                          actions: <EntreeAction>[
-                            EntreeAction(
-                              libelle:
-                                  t.admin.evaluations.actionEnregistrerResultat,
-                              onChoix: () => onEnregistrerResultat(e),
-                            ),
-                            EntreeAction(
-                              libelle: t.admin.evaluations.actionAnnuler,
-                              destructif: true,
-                              onChoix: () => onAnnuler(e),
-                            ),
-                          ],
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+        : const SizedBox.shrink(),
+  );
 }
 
 String _libelleType(TypeEvaluation type) => switch (type) {
@@ -270,60 +270,31 @@ String _jour(DateTime quand) =>
     '${quand.day.toString().padLeft(2, '0')}/'
     '${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 
-void _ouvrirPlanification(BuildContext context, WidgetRef ref) {
+/// La liste, relue apres chaque geste, reussi ou non : une reponse perdue invite
+/// a verifier, la liste dit donc ce que le serveur a garde, ou l'heure ou elle a
+/// ete lue. Prise avant l'attente, elle vaut meme si la feuille s'est fermee.
+VoidCallback _relecture(BuildContext context) {
+  final ProviderContainer conteneur = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  return () {
+    tirageDePage.apresUnGeste();
+    conteneur.invalidate(pageEvaluationsProvider);
+  };
+}
+
+void _ouvrirPlanification(BuildContext context) {
   AppBottomSheet.ouvrir<void>(
     context,
     titre: t.admin.evaluations.planifierTitre,
-    constructeur: (BuildContext contexte) => _FeuillePlanification(
-      onCree: () => ref.invalidate(evaluationsProvider),
-    ),
-  );
-}
-
-void _ouvrirResultat(
-  BuildContext context,
-  WidgetRef ref,
-  EvaluationAdmin evaluation,
-) {
-  AppBottomSheet.ouvrir<void>(
-    context,
-    titre: t.admin.evaluations.resultatTitre(
-      deEleve: deDevant(evaluation.eleveLibelle),
-    ),
-    constructeur: (BuildContext contexte) => _FeuilleResultat(
-      evaluation: evaluation,
-      onEnregistre: () => ref.invalidate(evaluationsProvider),
-    ),
-  );
-}
-
-void _ouvrirAnnulation(
-  BuildContext context,
-  WidgetRef ref,
-  EvaluationAdmin evaluation,
-) {
-  AppBottomSheet.ouvrir<void>(
-    context,
-    titre: t.admin.evaluations.annulerTitre(
-      deEleve: deDevant(evaluation.eleveLibelle),
-    ),
-    constructeur: (BuildContext contexte) => _FeuilleMotif(
-      motifs: MotifsProposes.annulationEvaluation(),
-      libelleEnvoyer: t.admin.evaluations.annulerEnvoyer,
-      onEnvoyer: (String motif) => ref
-          .read(serviceEvaluationsProvider)
-          .annuler(evaluationId: evaluation.id, motif: motif),
-      messageErreur: t.admin.evaluations.annulerErreur,
-      onSucces: () => ref.invalidate(evaluationsProvider),
-    ),
+    constructeur: (BuildContext _) => const _FeuillePlanification(),
   );
 }
 
 /// Le formulaire de planification : eleve, niveau, type, date.
 class _FeuillePlanification extends ConsumerStatefulWidget {
-  const _FeuillePlanification({required this.onCree});
-
-  final VoidCallback onCree;
+  const _FeuillePlanification();
 
   @override
   ConsumerState<_FeuillePlanification> createState() =>
@@ -358,6 +329,7 @@ class _FeuillePlanificationEtat extends ConsumerState<_FeuillePlanification> {
       setState(() => _erreur = _manque);
       return;
     }
+    final VoidCallback relire = _relecture(context);
     setState(() {
       _envoi = true;
       _erreur = null;
@@ -371,15 +343,19 @@ class _FeuillePlanificationEtat extends ConsumerState<_FeuillePlanification> {
             type: _type,
             datePrevue: date,
           );
-      widget.onCree();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(
-        () => _erreur = t.admin.evaluations.planifierErreur(
-          message: messageServeur(erreur),
-        ),
-      );
+      if (mounted) {
+        setState(
+          () => _erreur = phraseEnvoiRate(
+            erreur,
+            sansReponse: t.admin.evaluations.planifierErreur,
+            refus: t.admin.evaluations.planifierRefus,
+          ),
+        );
+      }
     } finally {
+      relire();
       if (mounted) setState(() => _envoi = false);
     }
   }
@@ -509,7 +485,9 @@ class _FeuilleResultat extends StatefulWidget {
   });
 
   final EvaluationAdmin evaluation;
-  final VoidCallback onEnregistre;
+
+  /// Recoit l'evaluation, avec son resultat.
+  final ValueChanged<EvaluationAdmin> onEnregistre;
 
   @override
   State<_FeuilleResultat> createState() => _FeuilleResultatEtat();
@@ -541,27 +519,43 @@ class _FeuilleResultatEtat extends State<_FeuilleResultat> {
       signalerManque(context, message, champ: _focusResultat);
       return;
     }
+    final VoidCallback relire = _relecture(context);
     setState(() {
       _envoi = true;
       _erreur = null;
     });
+    final String? notes = _notes.text.trim().isEmpty
+        ? null
+        : _notes.text.trim();
     try {
       await ref
           .read(serviceEvaluationsProvider)
           .enregistrerResultat(
             evaluationId: widget.evaluation.id,
             resultat: resultat,
-            notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+            notes: notes,
           );
-      widget.onEnregistre();
-      if (mounted) Navigator.of(context).pop();
-    } catch (erreur) {
-      setState(
-        () => _erreur = t.admin.evaluations.resultatErreur(
-          message: messageServeur(erreur),
+      widget.onEnregistre(
+        widget.evaluation.apres(
+          StatutEvaluation.realisee,
+          realiseeLe: DateTime.now(),
+          resultat: resultat,
+          notes: notes,
         ),
       );
+      if (mounted) Navigator.of(context).pop();
+    } catch (erreur) {
+      if (mounted) {
+        setState(
+          () => _erreur = phraseEnvoiRate(
+            erreur,
+            sansReponse: t.admin.evaluations.resultatErreur,
+            refus: t.admin.evaluations.dejaFaite,
+          ),
+        );
+      }
     } finally {
+      relire();
       if (mounted) setState(() => _envoi = false);
     }
   }
@@ -626,7 +620,7 @@ class _FeuilleMotif extends StatefulWidget {
     required this.motifs,
     required this.libelleEnvoyer,
     required this.onEnvoyer,
-    required this.messageErreur,
+    required this.sansReponse,
     required this.onSucces,
   });
 
@@ -634,7 +628,9 @@ class _FeuilleMotif extends StatefulWidget {
   final List<String> motifs;
   final String libelleEnvoyer;
   final Future<void> Function(String motif) onEnvoyer;
-  final String Function({required String message}) messageErreur;
+
+  /// Ce qui se dit quand la reponse s'est perdue.
+  final String sansReponse;
   final VoidCallback onSucces;
 
   @override
@@ -659,6 +655,7 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
       setState(() => _motifManquant = true);
       return;
     }
+    final VoidCallback relire = _relecture(context);
     setState(() {
       _envoi = true;
       _erreur = null;
@@ -668,10 +665,17 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(
-        () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
-      );
+      if (mounted) {
+        setState(
+          () => _erreur = phraseEnvoiRate(
+            erreur,
+            sansReponse: widget.sansReponse,
+            refus: t.admin.evaluations.dejaFaite,
+          ),
+        );
+      }
     } finally {
+      relire();
       if (mounted) setState(() => _envoi = false);
     }
   }

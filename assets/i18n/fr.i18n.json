@@ -11,7 +11,8 @@
     "formats": {
       "dateHeure": "{date} à {heure}",
       "minutes": "{minutes} min",
-      "pageSur": "Page {page} sur {total}"
+      "pageSur": "Page {page} sur {total}",
+      "jourHeure": "{jour}, {heure}"
     },
     "roles": {
       "eleve": "Élève",
@@ -39,6 +40,7 @@
     "reessayer": "Réessayer",
     "chargement": "Chargement",
     "sansReponse": "la réponse n'est pas arrivée. Vérifiez si c'est enregistré avant de recommencer.",
+    "gesteReserve": "Votre compte ne permet pas ce geste\u00a0: il est réservé à la direction.",
     "changementNonConfirme": {
       "reseau": "Changement non confirmé\u00a0: la connexion de cet appareil est coupée ou trop lente. Il est revenu comme avant\u00a0; réessayez quand la connexion revient.",
       "indisponible": "Changement non confirmé\u00a0: Rewayah ne peut pas le traiter pour le moment. Il est revenu comme avant\u00a0; réessayez dans quelques minutes.",
@@ -7419,7 +7421,7 @@
       "traiterTitre": "Marquer traité\u00a0: {personne}",
       "champNote": "Note (optionnelle)",
       "traiterEnvoyer": "Marquer traité",
-      "traiterErreur": "Le traitement n'a pas abouti\u00a0: {message}",
+      "traiterErreur": "Le traitement n'a pas pu être confirmé. Vérifiez la liste avant de recommencer.",
       "depuisJours(param=jours)": {
         "one": "{jours} jour",
         "other": "{jours} jours"
@@ -7690,16 +7692,18 @@
       "champType": "Type",
       "champDatePrevue": "Date prévue",
       "planifierEnvoyer": "Planifier",
-      "planifierErreur": "La planification n'a pas abouti\u00a0: {message}",
+      "planifierErreur": "La planification n'a pas pu être confirmée. Vérifiez la liste avant de recommencer.",
+      "planifierRefus": "Rien n'a été planifié\u00a0: l'élève ou le niveau choisi n'est plus disponible. Changez votre choix.",
       "actionEnregistrerResultat": "Enregistrer le résultat",
       "actionAnnuler": "Annuler l'évaluation",
       "resultatTitre": "Résultat {deEleve}",
       "champNotes": "Notes (optionnelles)",
       "resultatEnvoyer": "Enregistrer",
-      "resultatErreur": "L'enregistrement n'a pas abouti\u00a0: {message}",
+      "resultatErreur": "L'enregistrement n'a pas pu être confirmé. Vérifiez la liste avant de recommencer.",
+      "dejaFaite": "Rien n'a changé\u00a0: cette évaluation a déjà un résultat, ou elle a été annulée.",
       "annulerTitre": "Annuler l'évaluation {deEleve}",
       "annulerEnvoyer": "Annuler",
-      "annulerErreur": "L'annulation n'a pas abouti\u00a0: {message}",
+      "annulerErreur": "L'annulation n'a pas pu être confirmée. Vérifiez la liste avant de recommencer.",
       "champMotif": "Motif",
       "motifRequis": "Un motif est requis, il s'inscrit au journal d'audit.",
       "journalisation": "Chaque planification, résultat et annulation est inscrit au journal d'audit.",
@@ -8086,8 +8090,9 @@
           "etatAvantInconnu": "Ce compte a été supprimé avant que l'application garde son état d'avant. Il ne peut pas être restauré ici.",
           "erreur": "La restauration n'a pas pu être confirmée. Vérifiez la liste avant de réessayer."
         },
-        "voirPlus": "Afficher plus de comptes supprimés"
-      }
+        "classesTitre": "Sans classe pour l'instant"
+      },
+      "demande": "Suppression du compte"
     },
     "ficheEleve": {
       "fil": "Personnes",
@@ -10872,6 +10877,8 @@
         "demandeAnnulee": "Votre demande est annulée. Votre compte reste ouvert.",
         "echec": "Votre demande n'a pas abouti. Votre compte n'a pas changé. Réessayez dans un instant.",
         "horsLigne": "Votre demande n'est pas partie. Refaites-la dès le retour du réseau.",
+        "sansReponse": "La réponse n'est pas arrivée, la connexion a peut-être été coupée. Vérifiez où en est votre demande avant de recommencer.",
+        "verifier": "Vérifier ma demande",
         "refuse": "Ce compte ne peut pas demander sa suppression ici."
       }
     },
@@ -11121,7 +11128,8 @@
         "statutConfirme": "Confirmé",
         "statutEnConfirmation": "En cours de confirmation",
         "refusTitre": "Paiements tenus par le titulaire du foyer",
-        "refusPhrase": "Seul le titulaire du foyer voit l'historique des paiements."
+        "refusPhrase": "Seul le titulaire du foyer voit l'historique des paiements.",
+        "echec": "Vos paiements n'ont pas pu être chargés"
       },
       "pagePreferences": {
         "notifications": "Notifications",
@@ -12891,7 +12899,7 @@
       "ligne": "{date}, {classe}, {enseignant}, {duree}, {statut}",
       "vide": "Aucun contrôle pour le moment.",
       "videFiltres": "Aucun contrôle ne correspond à ces filtres.",
-      "resultats": "Contrôles affichés\u00a0: {n}",
+      "resultats": "Contrôles trouvés : {n}",
       "titreDetail": "{classe} · {date}",
       "sectionMission": "Classe observée",
       "sectionObservation": "Observation du Contrôleur",
@@ -12906,7 +12914,8 @@
       "sansComplement": "Aucun complément.",
       "faitsIndisponibles": "Le relevé automatique de cette visite (heures, élèves présents, reconnexions) n'est pas encore reçu\u00a0: la séance vient de se terminer ou la connexion a été coupée. Il s'affichera ici dès sa réception. Le reste du rapport reste fiable.",
       "motif": "Motif\u00a0: {motif}",
-      "ajouterComplement": "Ajouter un complément"
+      "ajouterComplement": "Ajouter un complément",
+      "echec": "Vos contrôles n'ont pas pu être chargés"
     },
     "complement": {
       "bandeau": "Ce complément sera ajouté au rapport existant.",
@@ -13054,7 +13063,8 @@
       "echec": "L'envoi n'est pas confirmé\u00a0: il est possible qu'il ne soit pas parvenu jusqu'à Rewayah. Votre texte est gardé ici\u00a0; réessayez dans un instant. Si le problème continue, écrivez à l'administration.",
       "reessayer": "Réessayer",
       "nouveauMessage": "Nouveau message {deAuteur}\u00a0: {texte}",
-      "contexteCompact": "Contexte joint à vos messages\u00a0: séance de {heure}"
+      "contexteCompact": "Contexte joint à vos messages\u00a0: séance de {heure}",
+      "echecListe": "Vos échanges n'ont pas pu être chargés"
     },
     "demo": {
       "titre": "Démonstration contrôleur",
@@ -18342,7 +18352,7 @@
         "lien": "Lien",
         "pays": "Pays",
         "depuis": "Avec nous depuis",
-        "qualite": "Vous êtes",
+        "qualite": "Auteur",
         "depose": "Déposé le",
         "accord": "Accord de publication",
         "motif": "Motif",
@@ -18390,7 +18400,7 @@
         "introuvable": "Cet avis n'existe plus. La liste est mise à jour.",
         "motifManque": "Le motif manque. Choisissez-en un.",
         "refus": "Seule la direction connectée peut décider d'un avis.",
-        "echec": "La décision n'a pas pu être confirmée. La liste est relue\u00a0: vérifiez l'état de l'avis avant de recommencer.",
+        "echec": "La décision n'a pas pu être confirmée. Vérifiez l'état de l'avis dans la liste avant de recommencer.",
         "horsLigne": "Rien n'est parti\u00a0: le réseau est absent. Réessayez dès son retour."
       },
       "liens": {
@@ -18429,7 +18439,7 @@
         "fermerAction": "Fermer le lien",
         "fermerRester": "Ne rien changer",
         "fermeOk": "Le lien est fermé.",
-        "fermeEchec": "La fermeture n'est pas confirmée. La liste est relue\u00a0: vérifiez l'état du lien.",
+        "fermeEchec": "La fermeture n'est pas confirmée. Vérifiez l'état du lien dans la liste.",
         "vide": "Aucun lien pour le moment. Créez-en un pour recueillir des avis.",
         "erreur": "Les liens n'ont pas pu être chargés. Réessayez.",
         "sansDonnees": "Les liens n'ont pas pu être chargés"
@@ -18504,7 +18514,6 @@
           "auto": "Automatique",
           "manuel": "Manuel"
         },
-        "messageAuto": "Message automatique",
         "champs": {
           "destinataire": "À",
           "categorie": "Catégorie",
@@ -18523,7 +18532,7 @@
         "retour": {
           "relance": "Remis en file. Envoi dans la minute.",
           "introuvable": "Cet e-mail n'est plus à relancer. La liste est mise à jour.",
-          "echec": "La remise en file n'est pas confirmée. La liste est relue : vérifiez l'état de l'e-mail avant de recommencer.",
+          "echec": "La remise en file n'est pas confirmée. Vérifiez l'état de l'e-mail dans la liste avant de recommencer.",
           "refus": "Seule la direction connectée peut relancer un e-mail.",
           "horsLigne": "Rien n'est parti : le réseau est absent. Réessayez dès son retour."
         }

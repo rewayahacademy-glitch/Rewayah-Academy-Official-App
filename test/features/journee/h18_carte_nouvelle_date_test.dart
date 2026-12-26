@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -57,7 +58,8 @@ class _Port implements PortSeancesReportees {
   final List<DateTime> envois = <DateTime>[];
 
   @override
-  Future<List<SeanceReportee>> lister() async => const <SeanceReportee>[];
+  Future<PageCurseur<SeanceReportee>> lister({String? curseur}) async =>
+      const PageCurseur<SeanceReportee>.vide();
 
   @override
   Future<List<SeanceReportee>> mesReports() async {

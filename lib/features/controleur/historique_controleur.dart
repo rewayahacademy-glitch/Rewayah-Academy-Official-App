@@ -10,7 +10,10 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart'
+    show FutureProviderFamily, ProviderOrFamily;
 
+import '../../core/gestion_eleves/page_curseur.dart';
 import 'compte_rendu_controle.dart';
 import 'observation_controle.dart';
 
@@ -147,10 +150,111 @@ class RapportControle {
   );
 }
 
+/// Ce que l'Historique demande : des filtres, cherches dans tous les rapports.
+typedef FiltreRapports = ({
+  /// Le debut de la seance observee, au plus tot ; ou toujours.
+  DateTime? depuis,
+
+  /// Une classe, par son nom ; ou toutes.
+  String? classe,
+
+  /// Un statut, ou tous.
+  StatutRapport? statut,
+
+  /// Le rapport d'une seule seance.
+  String? seanceId,
+});
+
+/// Aucun filtre.
+const FiltreRapports tousLesRapports = (
+  depuis: null,
+  classe: null,
+  statut: null,
+  seanceId: null,
+);
+
+/// Une page de rapports, et de quoi remplir les menus de filtre : les classes et
+/// le nombre de chaque statut, comptes par le serveur sur tous les rapports.
+@immutable
+class PageRapports extends PageCurseur<RapportControle> {
+  /// Cree une page, sur une page deja lue.
+  PageRapports(
+    PageCurseur<RapportControle> page, {
+    required this.classes,
+    required this.comptes,
+  }) : super(
+         lignes: page.lignes,
+         total: page.total,
+         suivant: page.suivant,
+         taille: page.taille,
+       );
+
+  /// La meme page faite de rapports deja lus, avec les regles du serveur : la
+  /// demonstration et les essais.
+  factory PageRapports.enMemoire(
+    Iterable<RapportControle> tous,
+    FiltreRapports filtre, {
+    String? curseur,
+    int taille = 20,
+  }) {
+    final List<RapportControle> tries = tous.toList()
+      ..sort(
+        (RapportControle a, RapportControle b) => b.debut.compareTo(a.debut),
+      );
+    return PageRapports(
+      PageCurseur<RapportControle>.enMemoire(
+        <RapportControle>[
+          for (final RapportControle r in tries)
+            if ((filtre.classe ?? r.classe) == r.classe &&
+                (filtre.statut ?? r.statut) == r.statut &&
+                (filtre.seanceId ?? r.seanceId) == r.seanceId &&
+                !(filtre.depuis?.isAfter(r.debut) ?? false))
+              r,
+        ],
+        curseur: curseur,
+        taille: taille,
+      ),
+      classes: <String>{
+        for (final RapportControle r in tries) r.classe,
+      }.toList()..sort(),
+      comptes: <StatutRapport, int>{
+        for (final StatutRapport s in StatutRapport.values)
+          s: tries.where((RapportControle r) => r.statut == s).length,
+      },
+    );
+  }
+
+  /// Les classes de tous les rapports.
+  final List<String> classes;
+
+  /// Le nombre de rapports de chaque statut.
+  final Map<StatutRapport, int> comptes;
+
+  /// La meme page, [maj] a la place du rapport d'avant, les nombres compris.
+  PageRapports avecRapport(RapportControle maj) {
+    final StatutRapport? avant = lignes
+        .where((RapportControle r) => r.id == maj.id)
+        .firstOrNull
+        ?.statut;
+    return PageRapports(
+      changee((RapportControle r) => r.id == maj.id ? maj : r),
+      classes: classes,
+      comptes: <StatutRapport, int>{
+        for (final MapEntry<StatutRapport, int>(:StatutRapport key, :int value)
+            in comptes.entries)
+          key: avant == null
+              ? value
+              : value - (key == avant ? 1 : 0) + (key == maj.statut ? 1 : 0),
+      },
+    );
+  }
+}
+
 /// Le port de l'Historique.
 abstract interface class PortHistorique {
-  /// Les rapports du controleur, du plus recent au plus ancien.
-  Future<List<RapportControle>> rapports();
+  /// Les rapports du controleur, du plus recent au plus ancien : la page qui
+  /// suit [curseur].
+  Future<PageRapports> rapports(FiltreRapports filtre, {String? curseur});
 
   /// Ajoute un complement au rapport [rapportId] : seuls le contenu et le motif
   /// facultatif partent, jamais le rapport. Rend le complement date par le
@@ -168,8 +272,10 @@ class HistoriqueIndisponible implements PortHistorique {
   const HistoriqueIndisponible();
 
   @override
-  Future<List<RapportControle>> rapports() async =>
-      throw StateError('Aucun serveur branche (BR-1).');
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async => throw StateError('Aucun serveur branche (BR-1).');
 
   @override
   Future<ComplementRapport> ajouterComplement(
@@ -182,3 +288,18 @@ class HistoriqueIndisponible implements PortHistorique {
 /// Le port de l'Historique : neutre par defaut, remplace en demonstration.
 final Provider<PortHistorique> portHistoriqueProvider =
     Provider<PortHistorique>((Ref _) => const HistoriqueIndisponible());
+
+/// Une page de l'Historique. Oubliee des qu'elle n'est plus montree : la page
+/// d'avant se relit au lieu de mentir.
+final FutureProviderFamily<
+  PageRapports,
+  ({FiltreRapports filtre, String? curseur})
+>
+rapportsControleurProvider = FutureProvider.autoDispose
+    .family<PageRapports, ({FiltreRapports filtre, String? curseur})>(
+      (Ref ref, ({FiltreRapports filtre, String? curseur}) cle) => ref
+          .watch(portHistoriqueProvider)
+          .rapports(cle.filtre, curseur: cle.curseur),
+      dependencies: <ProviderOrFamily>[portHistoriqueProvider],
+      retry: (int _, Object _) => null,
+    );

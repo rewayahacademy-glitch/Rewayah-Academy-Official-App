@@ -2,6 +2,8 @@
 // du serveur (directeur, 25/12/2026 : « parce que tu n'ajoutes pas la
 // pagination […] c'est presque partout »). Le vrai ecran, en LTR et en RTL.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import 'package:rewayah_academy/core/admin/service_admin.dart'
     show indicateursProvider;
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -18,8 +21,9 @@ import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_qualite/qualite_page.dart';
 
-import '../../support/harnais.dart' show FauxServiceReseau;
+import '../../support/harnais.dart' show FauxServiceReseau, coucheAvisDeTest;
 import '../../support/listes_par_pages.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 import '../../support/sens_et_echelle.dart';
 
 AnomalieQualite _anomalie(
@@ -54,6 +58,24 @@ List<AnomalieQualite> _liste() => <AnomalieQualite>[
   ),
 ];
 
+/// Le serveur ecrit le geste, puis sa reponse se perd ; [reponse] la tient.
+class _ReponsePerdue extends FauxServiceQualite {
+  _ReponsePerdue(super.anomalies);
+
+  Completer<void>? reponse;
+
+  @override
+  Future<void> traiter({
+    required TypeAnomalieQualite type,
+    required String refId,
+    String? note,
+  }) async {
+    await super.traiter(type: type, refId: refId, note: note);
+    await reponse?.future;
+    throw TimeoutException('reponse perdue');
+  }
+}
+
 Future<FauxServiceQualite> _monter(
   WidgetTester tester, {
   FauxServiceQualite? service,
@@ -61,6 +83,7 @@ Future<FauxServiceQualite> _monter(
   double echelle = 1,
   TextDirection sens = TextDirection.ltr,
   void Function()? surIndicateurs,
+  bool avis = false,
 }) async {
   tester.view.physicalSize = vue;
   tester.view.devicePixelRatio = 1;
@@ -83,7 +106,9 @@ Future<FauxServiceQualite> _monter(
           locale: AppLocale.fr.flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          builder: sensEtEchelle(direction: sens, echelle: echelle),
+          builder: avis
+              ? coucheAvisDeTest
+              : sensEtEchelle(direction: sens, echelle: echelle),
           home: surIndicateurs == null
               ? const QualitePage()
               : Consumer(
@@ -214,6 +239,45 @@ void main() {
     });
   });
 
+  testWidgets(
+    'les colonnes restent droites, avec et sans menu ; au telephone le '
+    'menu est sur la ligne du nom',
+    (WidgetTester tester) async {
+      FauxServiceQualite deux() => FauxServiceQualite(<AnomalieQualite>[
+        _anomalie('r1', prenom: 'Personne 1'),
+        _anomalie(
+          'r2',
+          prenom: 'Personne 2',
+          statut: StatutControleQualite.traite,
+        ),
+      ]);
+      await _monter(tester, service: deux());
+      await _voir(tester, t.admin.qualite.filtreToutes);
+      // « Depuis » : la meme date pour les deux lignes, la meme colonne.
+      double debut(String personne) => tester
+          .getRect(
+            find.descendant(
+              of: find
+                  .ancestor(of: find.text(personne), matching: find.byType(Row))
+                  .first,
+              matching: find.textContaining(RegExp('jours')),
+            ),
+          )
+          .left;
+      expect(debut('Personne 1'), debut('Personne 2'));
+      expect(find.byType(MenuActions), findsOneWidget);
+
+      await _monter(tester, service: deux(), vue: const Size(390, 900));
+      await _voir(tester, t.admin.qualite.filtreToutes);
+      final Offset menu = tester.getCenter(find.byType(MenuActions));
+      expect(
+        (menu.dy - tester.getCenter(find.text('Personne 1')).dy).abs(),
+        lessThan(4),
+      );
+      expect(menu.dx, greaterThan(300));
+    },
+  );
+
   testWidgets('« Marquer traité » : la ligne part, les nombres suivent, le '
       'tableau de bord se relit', (WidgetTester tester) async {
     int lectures = 0;
@@ -237,6 +301,109 @@ void main() {
     expect(_comptes(tester)[t.admin.qualite.filtreTraitees], 2);
     expect(service.anomalies.first.controleNote, 'Vu avec elle');
     expect(lectures, 2);
+  });
+
+  test('« Marquer traité » ne change que les nombres d une page ou la ligne '
+      'etait encore ouverte : ailleurs, le serveur la compte deja', () async {
+    final FauxServiceQualite service = FauxServiceQualite(_liste());
+    final AnomalieQualite ligne = _anomalie('r1');
+    final PageQualite une = await service.page(VueQualite.toutes);
+    final PageQualite apres = une.apresTraitement(ligne);
+    expect(une.comptes[VueQualite.ouvertes], 46);
+    expect(apres.comptes[VueQualite.ouvertes], 45);
+    expect(apres.comptes[VueQualite.traitees], 2);
+    // On a tourne la page, ou elle a ete relue, avant la reponse.
+    for (final PageQualite autre in <PageQualite>[
+      await service.page(VueQualite.toutes, curseur: une.suivant),
+      apres,
+    ]) {
+      expect(autre.apresTraitement(ligne).comptes, autre.comptes);
+    }
+  });
+
+  testWidgets('« Marquer traité », mais la relecture rate : la ligne dit '
+      '« Traitée », sans geste, et les nombres suivent', (
+    WidgetTester tester,
+  ) async {
+    final FauxServiceQualite service = await _monter(tester);
+    expect(find.byType(MenuActions), findsNWidgets(20));
+    await _toucher(tester, find.byType(MenuActions).first);
+    await tester.tap(find.text(t.admin.qualite.actionTraiter));
+    await tester.pumpAndSettle();
+    service.erreur = TimeoutException('panne');
+    await tester.tap(
+      find.widgetWithText(ActionPrincipale, t.admin.qualite.traiterEnvoyer),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Personne 1'), findsOneWidget);
+    expect(find.text(t.admin.qualite.statutTraite), findsOneWidget);
+    expect(find.text(t.admin.qualite.statutOuvert), findsNWidgets(19));
+    expect(find.byType(MenuActions), findsNWidgets(19));
+    expect(_comptes(tester), <String, int?>{
+      t.admin.qualite.filtreToutes: 47,
+      t.admin.qualite.filtreOuvertes: 45,
+      t.admin.qualite.filtreTraitees: 2,
+    });
+  });
+
+  testWidgets('« Marquer traité » dont la reponse se perd : la phrase invite a '
+      'verifier, la liste et le tableau de bord sont relus', (
+    WidgetTester tester,
+  ) async {
+    int lectures = 0;
+    final _ReponsePerdue service = _ReponsePerdue(_liste());
+    await _monter(tester, service: service, surIndicateurs: () => lectures++);
+    final Finder envoyer = find.widgetWithText(
+      ActionPrincipale,
+      t.admin.qualite.traiterEnvoyer,
+    );
+    Future<void> ouvrir() async {
+      await _toucher(tester, find.byType(MenuActions).first);
+      await tester.tap(find.text(t.admin.qualite.actionTraiter));
+      await tester.pumpAndSettle();
+    }
+
+    await ouvrir();
+    await tester.tap(envoyer);
+    await tester.pumpAndSettle();
+    expect(find.text(t.admin.qualite.traiterErreur), findsOneWidget);
+    expect(_comptes(tester)[t.admin.qualite.filtreOuvertes], 45);
+    expect(lectures, 2);
+    Navigator.of(tester.element(envoyer)).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Personne 1'), findsNothing);
+
+    // La feuille fermee avant la reponse.
+    service.reponse = Completer<void>();
+    await ouvrir();
+    await tester.tap(envoyer);
+    await tester.pump();
+    Navigator.of(tester.element(envoyer)).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(envoyer, findsNothing);
+    service.reponse!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(_comptes(tester)[t.admin.qualite.filtreOuvertes], 44);
+  });
+
+  testWidgets('« Marquer traité » sans reponse, et la liste ne se relit plus : '
+      'elle dit l heure ou elle a ete lue', (WidgetTester tester) async {
+    final _ReponsePerdue service = _ReponsePerdue(_liste());
+    await _monter(tester, service: service, avis: true);
+    await _toucher(tester, find.byType(MenuActions).first);
+    await tester.tap(find.text(t.admin.qualite.actionTraiter));
+    await tester.pumpAndSettle();
+    expect(find.byKey(LectureAncienne.cle), findsNothing);
+    service.erreur = TimeoutException('panne');
+    await tester.tap(
+      find.widgetWithText(ActionPrincipale, t.admin.qualite.traiterEnvoyer),
+    );
+    await tester.pumpAndSettle();
+    await epuiserLesRelances(tester);
+    expect(find.text(t.admin.qualite.traiterErreur), findsOneWidget);
+    expect(find.byKey(LectureAncienne.cle), findsOneWidget);
   });
 
   group('les vues vides', () {

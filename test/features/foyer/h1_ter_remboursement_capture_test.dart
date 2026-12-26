@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -76,8 +77,11 @@ class _PaiementsAvecRemboursements implements PortPaiementsFoyer {
   );
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) async =>
-      _mouvements;
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async =>
+      PageCurseur<MouvementProfil>.enMemoire(_mouvements, curseur: curseur);
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) =>
@@ -90,7 +94,8 @@ class _PaiementsAvecRemboursements implements PortPaiementsFoyer {
   Future<FinancesFoyer> finances() => _demo.finances();
 
   @override
-  Future<List<PaiementFoyer>> historique() => _demo.historique();
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) =>
+      _demo.historique(curseur: curseur);
 
   @override
   Future<SoldesFoyer> soldes() => _demo.soldes();

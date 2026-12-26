@@ -16,6 +16,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidatures_direction.dart';
@@ -340,6 +341,39 @@ void main() {
       expect(find.text(t.admin.candidatures.genreInconnu), findsOneWidget);
       expect(find.byKey(CandidaturesPage.cleFiltres), findsNothing);
     });
+
+    testWidgets(
+      'apres une premiere lecture : une panne garde la liste, un droit '
+      'retire la remplace, ses nombres et ses commandes compris',
+      (tester) async {
+        Object? erreur;
+        await monterCandidatures(
+          tester,
+          port: FauxCandidaturesDirection(
+            lignes: _lignes(),
+            erreurLister: (int _) => erreur,
+          ),
+        );
+        final ProviderContainer conteneur = ProviderScope.containerOf(
+          tester.element(find.byKey(CandidaturesPage.clePage)),
+        );
+        expect(find.text('Amina Diallo'), findsOneWidget);
+        expect(find.byKey(CandidaturesPage.cleFiltres), findsOneWidget);
+
+        erreur = TimeoutException('reseau');
+        conteneur.invalidate(pageCandidaturesProvider);
+        await laisser(tester);
+        expect(find.text('Amina Diallo'), findsOneWidget);
+        expect(find.byKey(CandidaturesPage.cleFiltres), findsOneWidget);
+
+        erreur = const GenreLecteurInconnu();
+        conteneur.invalidate(pageCandidaturesProvider);
+        await laisser(tester);
+        expect(_cle('candidatures-genre-inconnu'), findsOneWidget);
+        expect(find.text('Amina Diallo'), findsNothing);
+        expect(find.byKey(CandidaturesPage.cleFiltres), findsNothing);
+      },
+    );
 
     testWidgets('exception du super-admin : un bandeau en tete, sinon rien', (
       tester,

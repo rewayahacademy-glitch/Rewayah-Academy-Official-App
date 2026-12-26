@@ -19,7 +19,9 @@ import '../router/routes.dart';
 typedef ChangementDEspace = ({String ici, String autre, Uri vers});
 
 /// RETOUR-FERME-FEUILLE (garde-cap, 12/11/2026) : le retour du NAVIGATEUR
-/// ferme d'abord la feuille du bas ouverte, au lieu de changer d'onglet.
+/// ferme d'abord ce qui est pose sur la page sans adresse a lui (une feuille du
+/// bas, une boite, un calendrier, une image en grand), au lieu de changer
+/// d'onglet dessous.
 ///
 /// Le retour Android le fait deja : `GoRouterDelegate.popRoute` appelle
 /// `maybePop` sur le navigateur de l'onglet, ou vit la feuille. Le retour du
@@ -33,12 +35,15 @@ typedef ChangementDEspace = ({String ici, String autre, Uri vers});
 /// un `go` ou un `push` de l'application ne passe jamais par le binding, les
 /// liens d'une feuille ne sont donc pas touches.
 ///
-/// - Une feuille est A L'ECRAN : elle se ferme (`maybePop`, qui respecte une
+/// - Une surface est A L'ECRAN : elle se ferme (`maybePop`, qui respecte une
 ///   `PopScope` qui l'interdit), l'onglet ne change pas, et l'adresse
 ///   courante est republiee dans le navigateur (`replace: false`) : le
 ///   retour suivant mene a l'onglet precedent.
-/// - Aucune feuille a l'ecran : rien n'est intercepte, sauf un retour qui
+/// - Aucune surface a l'ecran : rien n'est intercepte, sauf un retour qui
 ///   changerait de contexte (ci-dessous).
+/// - « Avancer » n'est pas un retour : la page d'apres revient, par-dessus le
+///   detail que celle-ci montre (`ListeSousDetail`), qu'on retrouve ensuite. Ce
+///   qu'un geste y a pose (une boite, un calendrier) part, sans rien retenir.
 ///
 /// H5-H6 (17/12/2026, STU-3 et FAM-6 ; arbitrage du pilote, 00-LIRE-D-ABORD
 /// §5.5 : « Le retour ne change jamais de contexte (profil, Studio) : on change
@@ -89,9 +94,13 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     FocusManager.instance.removeLateKeyEventHandler(EchapRecule.touche);
   }
 
-  /// L'adresse que l'application montre, posee par le routeur a sa creation
-  /// (`routeurProvider`) ; nulle : aucune garde de contexte.
-  static Uri? Function()? adresseCourante;
+  /// Le routeur de l'application, pose a sa creation (`routeurProvider`) : il dit
+  /// l'adresse montree et le navigateur qui la porte ; nul : aucune garde de
+  /// contexte.
+  static GoRouter? Function()? routeur;
+
+  static Uri? get _adresse =>
+      routeur?.call()?.routerDelegate.currentConfiguration.uri;
 
   /// Le dernier contexte montre ([contexteDe]) : une page commune (le
   /// Compte, la recherche) ouverte depuis le bureau reste dans le bureau, un
@@ -131,6 +140,36 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   static bool Function(Uri cible) adresseVenueDAilleurs =
       historique.adresseVenueDAilleurs;
 
+  /// Le rang de l'entree courante du navigateur ; `null` hors du web. Remplacable
+  /// dans un test.
+  @visibleForTesting
+  static int? Function() rangCourant = historique.rangDansLeNavigateur;
+
+  /// Le rang de l'entree que l'application montre. Le navigateur donne son retour
+  /// et « Avancer » par le meme evenement : seul le rang d'arrivee dit le sens.
+  static int? _rangMontre;
+
+  /// Une adresse vient de changer : le routeur la publie a la fin de l'image, et
+  /// le navigateur la numerote juste apres.
+  static void _noterLeRang() {
+    if (rangCourant() == null) return;
+    final WidgetsBinding moteur = WidgetsBinding.instance;
+    moteur.addPostFrameCallback((Duration _) {
+      moteur
+        ..addPostFrameCallback((Duration _) => _rangMontre = rangCourant())
+        ..scheduleFrame();
+    });
+  }
+
+  /// Vrai quand le navigateur vient d'avancer. Sans rang connu : faux, la regle
+  /// du retour.
+  static bool _vientDAvancer() {
+    final int? arrivee = rangCourant();
+    final int? montre = _rangMontre;
+    _rangMontre = arrivee;
+    return arrivee != null && montre != null && arrivee > montre;
+  }
+
   /// Avance d'une entree dans l'historique du navigateur (le retour refuse y
   /// ramene) ; `false` hors du web. Remplacable dans un test.
   @visibleForTesting
@@ -160,7 +199,7 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   /// Le contexte de la page montree, sinon le contexte retenu (une page
   /// commune) ; `null` sans routeur.
   static String? get contexteIci {
-    final Uri? ici = adresseCourante?.call();
+    final Uri? ici = _adresse;
     if (ici == null) return null;
     return contexteDe(ici.path) ?? contexteRetenu;
   }
@@ -170,6 +209,7 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   /// une page commune garde celui d'ou l'on vient. H19-E : passer d'un
   /// contexte a un autre s'annonce ; la connexion oublie tout.
   static void noterAdresse(Uri adresse) {
+    _noterLeRang();
     if (adresse.path == Routes.connexion ||
         adresse.path.startsWith('${Routes.connexion}/')) {
       _oublierLaVisite();
@@ -213,9 +253,9 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   /// pose par le routeur ; nul : aucun.
   static String? Function()? enfantChoisi;
 
-  /// Oublie l'adresse et le contexte (routeur detruit : deconnexion, tests).
+  /// Oublie le routeur et le contexte (routeur detruit : deconnexion, tests).
   static void oublier() {
-    adresseCourante = null;
+    routeur = null;
     enfantChoisi = null;
     personne = null;
     annoncer = null;
@@ -227,6 +267,7 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     _renvoiVers = null;
     _gardeLue = false;
     _contexteVu = null;
+    _rangMontre = null;
     _dernieresAdresses.clear();
     onglet.ecrireDansOnglet(cleGarde, null);
   }
@@ -243,16 +284,21 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     // H19-E (S1-1) : lue avant toute attente, la sonde ne vaut que pour
     // cette arrivee. Une alerte touchee ouvre sa cible, feuille ouverte ou
     // non, dans l'espace de la cible : le routeur l'ouvre (`go`).
+    final bool avance = _vientDAvancer();
     if (adresseVenueDAilleurs(routeInformation.uri)) {
-      await FeuillesOuvertes.fermerFeuilleVisible(republier: false);
+      await FeuillesOuvertes.quitterLaPage();
       return false;
     }
-    if (await FeuillesOuvertes.fermerFeuilleVisible()) return true;
+    if (avance) {
+      await FeuillesOuvertes.quitterLaPage(details: false);
+    } else if (await FeuillesOuvertes.fermerFeuilleVisible()) {
+      return true;
+    }
     return _garderLeContexte(routeInformation.uri);
   }
 
   bool _garderLeContexte(Uri cible) {
-    final Uri? ici = adresseCourante?.call();
+    final Uri? ici = _adresse;
     if (!gardeContextes || ici == null) return false;
     final String? retenu = contexteRetenu;
     final bool autreContexte = retourChangeDeContexte(
@@ -373,7 +419,9 @@ bool retourChangeDEnfant({required Uri cible, required String? choisi}) {
 /// Le registre des feuilles du bas ouvertes, chacune avec son contexte et
 /// sa presence a l'ecran. Une feuille y entre a son premier cadre et en sort
 /// a son demontage, quel que soit le chemin de fermeture (bouton, voile,
-/// glissement, navigateur retire) : le registre ne fuit pas.
+/// glissement, navigateur retire) : le registre ne fuit pas. Le detail qu'une
+/// liste ouvre sur sa propre page (`ListeSousDetail`) y entre aussi : il n'a pas
+/// d'adresse, et le retour du navigateur quitterait la page.
 abstract final class FeuillesOuvertes {
   static final List<FeuilleInscrite> _pile = <FeuilleInscrite>[];
 
@@ -390,25 +438,17 @@ abstract final class FeuillesOuvertes {
     return f;
   }
 
-  /// Ferme la feuille du dessus si elle est a l'ecran. Vrai quand une
-  /// feuille etait a l'ecran : le retour est alors consomme, meme si la
-  /// feuille interdit sa fermeture (comme un retour Android).
+  /// Ferme la surface du dessus : une feuille inscrite, ou ce qu'un geste a pose
+  /// sur la page sans adresse. Vrai quand il y en avait une a l'ecran : le retour
+  /// est alors consomme, meme si elle interdit sa fermeture (comme un retour
+  /// Android).
   ///
   /// [republier] faux (une adresse venue d'ailleurs, H19-E) : la nouvelle
   /// adresse est celle a ouvrir, rien n'est remis dans le navigateur.
   static Future<bool> fermerFeuilleVisible({bool republier = true}) async {
-    FeuilleInscrite? visible;
-    for (final FeuilleInscrite f in _pile.reversed) {
-      if (f._enScene()) {
-        visible = f;
-        break;
-      }
-    }
-    if (visible == null) return false;
-    final BuildContext contexte = visible._contexte();
-    if (!contexte.mounted) return false;
-    final NavigatorState navigateur = Navigator.of(contexte);
-    final Uri? adresse = GoRouter.maybeOf(contexte)
+    final NavigatorState? navigateur = _aReculer();
+    if (navigateur == null) return false;
+    final Uri? adresse = GoRouter.maybeOf(navigateur.context)
         ?.routerDelegate
         .currentConfiguration
         .uri;
@@ -421,6 +461,82 @@ abstract final class FeuillesOuvertes {
       );
     }
     return true;
+  }
+
+  /// Une autre page s'ouvre (« Avancer », une adresse venue d'ailleurs) : ce qu'un
+  /// geste a pose sur celle-ci part, sans animation. Dans un onglet quitte, une
+  /// sortie animee s'arreterait en route et se verrait au retour. Une surface qui
+  /// interdit sa fermeture reste. [details] vrai : sans rien par-dessus, le detail
+  /// ouvert sur la page se referme aussi.
+  static Future<void> quitterLaPage({bool details = true}) async {
+    NavigatorState? navigateur = _surfaceSansAdresse();
+    if (navigateur == null) {
+      if (details) await fermerFeuilleVisible(republier: false);
+      return;
+    }
+    while (navigateur != null) {
+      final Route<Object?> dessus = _dessus(navigateur)!;
+      if (dessus.popDisposition != RoutePopDisposition.pop) {
+        await navigateur.maybePop();
+        return;
+      }
+      navigateur.removeRoute(dessus);
+      navigateur = _surfaceSansAdresse();
+    }
+  }
+
+  /// Le navigateur qui porte la surface du dessus ; `null` quand la page n'a rien
+  /// par-dessus elle.
+  static NavigatorState? _aReculer() {
+    for (final FeuilleInscrite f in _pile.reversed) {
+      if (!f._enScene()) continue;
+      final BuildContext contexte = f._contexte();
+      return contexte.mounted ? _duDessus(Navigator.of(contexte)) : null;
+    }
+    return _surfaceSansAdresse();
+  }
+
+  /// Le navigateur dont la route du dessus n'est pas une page du routeur, de la
+  /// racine a l'onglet montre : une boite, un calendrier, une image en grand.
+  static NavigatorState? _surfaceSansAdresse() {
+    final GoRouterDelegate? pages = RetourFermeFeuille.routeur
+        ?.call()
+        ?.routerDelegate;
+    NavigatorState? navigateur = pages?.navigatorKey.currentState;
+    RouteMatchBase? page = pages?.currentConfiguration.matches.lastOrNull;
+    while (navigateur != null) {
+      final Route<Object?>? dessus = _dessus(navigateur);
+      if (dessus == null) return null;
+      if (dessus.settings is! Page<Object?>) return navigateur;
+      if (page is! ShellRouteMatch) return null;
+      navigateur = page.navigatorKey.currentState;
+      page = page.matches.lastOrNull;
+    }
+    return null;
+  }
+
+  /// La route du dessus de [navigateur].
+  static Route<Object?>? _dessus(NavigatorState navigateur) {
+    Route<Object?>? dessus;
+    navigateur.popUntil((Route<Object?> route) {
+      dessus = route;
+      return true;
+    });
+    return dessus;
+  }
+
+  /// Le navigateur a reculer : [navigateur], ou un plus haut quand une boite (une
+  /// confirmation, sur ordinateur) y couvre la page. Elle se ferme la premiere.
+  static NavigatorState _duDessus(NavigatorState navigateur) {
+    NavigatorState dessus = navigateur;
+    ModalRoute<Object?>? page = ModalRoute.of(navigateur.context);
+    while (page != null) {
+      final NavigatorState? plusHaut = page.navigator;
+      if (plusHaut == null) break;
+      if (!page.isCurrent) dessus = plusHaut;
+      page = ModalRoute.of(plusHaut.context);
+    }
+    return dessus;
   }
 }
 

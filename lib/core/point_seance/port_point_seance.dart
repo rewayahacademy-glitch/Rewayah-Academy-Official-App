@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../enseignant/service_enseignant.dart'
     show aTerminerProvider, seancesEnseignantProvider;
+import '../gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../passage/passage.dart';
 import '../presence/service_presence.dart' show CorrigePar;
 import 'lectures_cahier.dart';
@@ -651,6 +652,7 @@ final FutureProvider<EtatsPoints> etatsPointsProvider =
 /// seances. [invalider] est `ref.invalidate`.
 void relireApresPoint(void Function(ProviderOrFamily) invalider) {
   for (final ProviderOrFamily p in <ProviderOrFamily>[
+    pagesGardeesProvider(aTerminerProvider),
     aTerminerProvider,
     etatsPointsProvider,
     seancesEnseignantProvider,

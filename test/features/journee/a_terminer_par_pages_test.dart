@@ -10,6 +10,7 @@
 // premiere page ne la porte pas (la plus ancienne vient en tete) ;
 // - Mes classes dit quelles classes attendent, meme au-dela de vingt ;
 // - l'adaptateur demande une page et lit ce que le serveur ajoute.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -75,7 +76,7 @@ class _Service extends FauxServiceEnseignant {
   @override
   Future<PageATerminer> aTerminer({String? curseur}) async {
     pages.add(curseur);
-    if (panne) throw StateError('panne');
+    if (panne) throw TimeoutException('panne');
     return super.aTerminer(curseur: curseur);
   }
 }

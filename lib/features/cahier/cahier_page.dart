@@ -12,6 +12,7 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
@@ -787,6 +788,7 @@ class _CahierState extends ConsumerState<_Cahier> {
         return;
       }
       ref
+        ..invalidate(pagesGardeesProvider(aTerminerProvider))
         ..invalidate(aTerminerProvider)
         ..invalidate(cahiersEnFileProvider);
       if (sort == SortCahier.envoye) {

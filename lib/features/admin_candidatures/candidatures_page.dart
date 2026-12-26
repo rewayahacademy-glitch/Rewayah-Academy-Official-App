@@ -44,6 +44,7 @@ import '../../core/candidature/modeles_lot_candidatures.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
+import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -828,16 +829,22 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     if (valeur.hasValue && _filtre.estVide) {
       _totalToutes = valeur.requireValue.total;
     }
-    final PageCandidatures? reference = valeur.value ?? _derniere;
+    // Un refus du serveur (droit retire) : ni nombre ni commande ne restent
+    // au-dessus de sa phrase. Une panne, elle, garde la derniere lecture.
+    final Object? erreur = valeur.error;
+    final PageCandidatures? reference =
+        erreur != null && refusSansRelance(erreur)
+        ? null
+        : valeur.value ?? _derniere;
     final CapacitesCandidatures caps =
         ref.watch(capacitesCandidaturesProvider).value ??
         CapacitesCandidatures.aucune;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // Sans la lecture serveur (migration non installee, erreur), la carte ne
-    // s'affiche pas ; la derniere lecture reste.
-    final AttentesRecrutement? attentes = ref
-        .watch(attentesRecrutementProvider)
-        .value;
+    // Sans la lecture serveur (migration non installee, refus), la carte ne
+    // s'affiche pas ; apres une panne, la derniere lecture reste.
+    final AttentesRecrutement? attentes = valeurGardee(
+      ref.watch(attentesRecrutementProvider),
+    );
     final r = t.admin.candidatures;
 
     // Rien du tout dans la portee du lecteur (aucun filtre, zero candidature) :

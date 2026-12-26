@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
 import 'package:rewayah_academy/core/widgets/zone_saisie.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../support/harnais.dart';
 import '../support/stabiliser_borne.dart';
@@ -320,39 +321,74 @@ void main() {
   );
 
   group('Planifier une evaluation : l\'eleve se choisit dans la liste', () {
-    testWidgets('choisir l\'eleve, le niveau et la date planifie pour lui', (
-      WidgetTester tester,
-    ) async {
-      final FauxEvaluationsFormL2 evaluations = FauxEvaluationsFormL2();
-      await _monter(
-        tester,
-        const EvaluationsPage(),
-        surchargesFormL2(
-          comptes: FauxComptesFormL2(comptesFormL2),
-          evaluations: evaluations,
-        ),
-      );
-      await _presser(tester, find.text(t.admin.evaluations.planifier).first);
+    for (final bool perdue in <bool>[false, true]) {
+      testWidgets('choisir l\'eleve, le niveau et la date planifie pour lui'
+          '${perdue ? ' ; la reponse se perd : la liste est relue, la feuille '
+                    'reste et invite a verifier' : ''}', (
+        WidgetTester tester,
+      ) async {
+        final FauxEvaluationsFormL2 evaluations = FauxEvaluationsFormL2()
+          ..reponsePerdue = perdue;
+        await _monter(
+          tester,
+          const EvaluationsPage(),
+          surchargesFormL2(
+            comptes: FauxComptesFormL2(comptesFormL2),
+            evaluations: evaluations,
+          ),
+        );
+        await _presser(tester, find.text(t.admin.evaluations.planifier).first);
 
-      expect(find.byType(SelecteurPersonne), findsOneWidget);
-      await _presser(tester, find.text(t.admin.evaluations.planifierEnvoyer));
-      expect(find.text(t.admin.evaluations.manqueEleve), findsOneWidget);
+        expect(find.byType(SelecteurPersonne), findsOneWidget);
+        await _presser(tester, find.text(t.admin.evaluations.planifierEnvoyer));
+        expect(find.text(t.admin.evaluations.manqueEleve), findsOneWidget);
 
-      await _presser(tester, _carte('e-mariam'));
-      await _presser(tester, find.text(niveauFormL2.nomHumain));
-      // La date se choisit dans le calendrier, elle ne se tape plus.
-      await _presser(tester, find.byKey(const ValueKey<String>('champ-date')));
-      await tester.tap(find.text('15'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      await _presser(tester, find.text(t.admin.evaluations.planifierEnvoyer));
+        await _presser(tester, _carte('e-mariam'));
+        await _presser(tester, find.text(niveauFormL2.nomHumain));
+        // La date se choisit dans le calendrier, elle ne se tape plus.
+        await _presser(
+          tester,
+          find.byKey(const ValueKey<String>('champ-date')),
+        );
+        await tester.tap(find.text('15'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        if (perdue) {
+          // Le compte de l'eleve s'est ferme entre-temps.
+          const String brut =
+              "cet eleve n'existe pas ou son compte n'est pas valide";
+          evaluations.refus = const PostgrestException(
+            message: brut,
+            code: 'P0001',
+          );
+          await _presser(
+            tester,
+            find.text(t.admin.evaluations.planifierEnvoyer),
+          );
+          expect(find.text(t.admin.evaluations.planifierRefus), findsOneWidget);
+          expect(find.textContaining(brut), findsNothing);
+          evaluations
+            ..refus = null
+            ..lectures = 1;
+        }
+        await _presser(tester, find.text(t.admin.evaluations.planifierEnvoyer));
 
-      expect(evaluations.planifiees, hasLength(1));
-      expect(evaluations.planifiees.single.$1, 'e-mariam');
-      expect(evaluations.planifiees.single.$2, 'n1');
-      expect(evaluations.planifiees.single.$3, DateTime(2026, 10, 15));
-    });
+        expect(evaluations.planifiees, hasLength(1));
+        expect(evaluations.planifiees.single.$1, 'e-mariam');
+        expect(evaluations.planifiees.single.$2, 'n1');
+        expect(evaluations.planifiees.single.$3, DateTime(2026, 10, 15));
+        expect(evaluations.lectures, 2);
+        expect(
+          find.text(t.admin.evaluations.planifierErreur),
+          perdue ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byType(SelecteurPersonne),
+          perdue ? findsOneWidget : findsNothing,
+        );
+      });
+    }
   });
 
   group('Le composant borne la liste', () {

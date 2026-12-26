@@ -8,6 +8,7 @@ import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/capacites/retraits_comptes_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _Faux {
@@ -117,52 +118,52 @@ void main() {
   });
 
   group('lister', () {
-    test('lit une page, son curseur, et passe le curseur', () async {
+    test('lit une page, le nombre de tous, et passe le curseur', () async {
       final _Faux faux = _Faux(
         (_, _) => <String, Object?>{
           'lignes': <Object?>[_ligne()],
-          'suivant': <String, Object?>{
-            'apres_le': '2026-11-03T10:00:00+00:00',
-            'apres_id': 'r1',
-          },
+          'total': 45,
+          'suivant': 'suite',
+          'taille': 20,
         },
       );
       final PortRetraitsComptes port = RetraitsComptesSupabase.avecAppel(
         faux.call,
       );
-      final PageRetraits page = await port.lister();
-      expect(faux.appels.single.$1, 'retraits_comptes_lister');
+      final PageCurseur<RetraitCompte> page = await port.lister();
+      expect(faux.appels.single.$1, 'retraits_comptes_page');
       expect(faux.appels.single.$2, <String, dynamic>{
         'p_etat': 'en_cours',
-        'p_apres_le': null,
-        'p_apres_id': null,
+        'p_curseur': null,
       });
       final RetraitCompte l = page.lignes.single;
       expect(l.nom, 'Awa Bah');
       expect(l.role, AppRole.student);
       expect(l.source, SourceRetrait.direction);
       expect(l.restaurable, isTrue);
-      expect(page.suivant!.apresId, 'r1');
+      expect(page.total, 45);
 
-      await port.lister(etat: EtatRetraits.tous, apres: page.suivant);
+      await port.lister(etat: EtatRetraits.tous, curseur: page.suivant);
       expect(faux.appels.last.$2, <String, dynamic>{
         'p_etat': 'tous',
-        'p_apres_le': '2026-11-03T10:00:00.000Z',
-        'p_apres_id': 'r1',
+        'p_curseur': 'suite',
       });
     });
 
     test('sans suivant : derniere page', () async {
-      final PageRetraits page = await RetraitsComptesSupabase.avecAppel(
-        _Faux(
-          (_, _) => <String, Object?>{
-            'lignes': <Object?>[
-              _ligne(restaurable: false, anonymise: '2026-12-03T10:00:00Z'),
-            ],
-            'suivant': null,
-          },
-        ).call,
-      ).lister(etat: EtatRetraits.anonymises);
+      final PageCurseur<RetraitCompte> page =
+          await RetraitsComptesSupabase.avecAppel(
+            _Faux(
+              (_, _) => <String, Object?>{
+                'lignes': <Object?>[
+                  _ligne(restaurable: false, anonymise: '2026-12-03T10:00:00Z'),
+                ],
+                'total': 1,
+                'suivant': null,
+                'taille': 20,
+              },
+            ).call,
+          ).lister(etat: EtatRetraits.anonymises);
       expect(page.suivant, isNull);
       expect(page.lignes.single.anonymiseLe, isNotNull);
       expect(page.lignes.single.restaurable, isFalse);

@@ -11,11 +11,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
+import '../../core/gestion_eleves/page_curseur.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart' show sansEntreeNouvelle;
+import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -27,19 +31,20 @@ import '../../core/widgets/entete_page.dart' show EnteteCompact;
 import '../../core/widgets/fil_discussion.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/liste_par_pages.dart';
+import '../../core/widgets/liste_sous_detail.dart';
 import '../../core/widgets/marque_staff.dart';
 import '../../core/widgets/page_conversation_plein_ecran.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
-import '../accueil_famille/bloc_seance.dart' show dateDeLAppareil;
 import '../com_messages/fil_libre.dart';
 import 'echanges_controleur.dart';
 
 /// Le titre humain d'un fil : la Classe et la date de la mission.
-String titreFilEchange(FilEchange fil) => t.controleur.echanges.titreFil(
+String titreFilEchange(ResumeFilEchange fil) => t.controleur.echanges.titreFil(
   classe: fil.classe,
-  date: dateDeLAppareil(chezMoi(fil.debutMission)),
+  date: dateAnneeAuBesoin(chezMoi(fil.debutMission)),
 );
 
 /// La page Echanges du controleur : la liste des fils, ou le fil ouvert.
@@ -60,11 +65,9 @@ class EchangesControleurPage extends ConsumerStatefulWidget {
       _EchangesControleurPageState();
 }
 
-class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
-    with RelitAuTirage {
+class _EchangesControleurPageState
+    extends ConsumerState<EchangesControleurPage> {
   String? _mission;
-  AsyncValue<List<FilEchange>> _liste =
-      const AsyncValue<List<FilEchange>>.loading();
   AsyncValue<FilEchange> _fil = const AsyncValue<FilEchange>.loading();
 
   PortEchanges get _port => ref.read(portEchangesProvider);
@@ -72,27 +75,23 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
   @override
   void initState() {
     super.initState();
-    final String? m = widget.missionOuverte;
-    if (m != null) {
-      _ouvrir(m);
-    } else {
-      _chargerListe();
-    }
+    if (widget.missionOuverte case final String m) unawaited(_ouvrir(m));
   }
 
+  /// L'onglet garde cette page : une autre adresse ouvre son fil, et une adresse
+  /// sans fil referme celui de l'adresse d'avant.
   @override
-  void relireAuTirage() {
-    if (_mission == null) unawaited(_chargerListe(silencieux: true));
-  }
-
-  /// [silencieux] : la liste deja lue reste affichee, un echec la garde.
-  Future<void> _chargerListe({bool silencieux = false}) async {
-    if (!silencieux) {
-      setState(() => _liste = const AsyncValue<List<FilEchange>>.loading());
+  void didUpdateWidget(EchangesControleurPage ancienne) {
+    super.didUpdateWidget(ancienne);
+    final String? mission = widget.missionOuverte;
+    if (mission == ancienne.missionOuverte) return;
+    if (mission != null) {
+      unawaited(_ouvrir(mission));
+    } else if (_mission == ancienne.missionOuverte) {
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) _fermer();
+      });
     }
-    final AsyncValue<List<FilEchange>> v = await AsyncValue.guard(_port.fils);
-    if (!mounted || (silencieux && v.hasError && _liste.hasValue)) return;
-    setState(() => _liste = v);
   }
 
   Future<void> _ouvrir(String missionId) async {
@@ -106,16 +105,28 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
     if (mounted && _mission == missionId) setState(() => _fil = v);
   }
 
+  /// Un message envoye change l'etat du fil et sa place : la liste se relit.
+  /// L'adresse qui disait ce fil ne le dit plus.
   void _fermer() {
     setState(() => _mission = null);
-    _chargerListe();
+    ref.invalidate(filsControleurProvider);
+    if (widget.missionOuverte == null) return;
+    sansEntreeNouvelle(
+      context,
+      () => GoRouter.maybeOf(context)?.go(Routes.controleurEchanges),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     ref.watch(monHorlogeProvider);
     final String? mission = _mission;
-    return mission == null ? _vueListe() : _vueFil(mission);
+    return ListeSousDetail(
+      onRetour: _fermer,
+      liste: _vueListe(),
+      detail: mission == null ? null : _vueFil(mission),
+      detailParAdresse: mission == widget.missionOuverte,
+    );
   }
 
   Widget _vueListe() {
@@ -123,24 +134,23 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
     return PageShell(
       titre: e.titre,
       child: _borne(
-        BlocAsynchrone<List<FilEchange>>(
-          valeur: _liste,
+        ListeParPages<PageCurseur<ResumeFilEchange>>(
+          lecture: filsControleurProvider.call,
           squelette: const Skeleton.liste(),
-          onReessayer: _chargerListe,
-          estVide: (List<FilEchange> fils) => fils.isEmpty,
+          titreEchec: e.echecListe,
           vide: EmptyState(
             message: e.vide,
             icone: AppIcons.discussion,
             registre: RegistreVide.subi,
           ),
-          construire: (List<FilEchange> fils) => GroupeReglages(
+          construire: (PageCurseur<ResumeFilEchange> page) => GroupeReglages(
             lignes: <LigneRubrique>[
-              for (final FilEchange f in fils)
+              for (final ResumeFilEchange f in page.lignes)
                 LigneRubrique(
                   icone: AppIcons.discussion,
                   libelle: titreFilEchange(f),
                   legende: e.derniereActivite(
-                    date: dateDeLAppareil(chezMoi(f.derniereActivite)),
+                    date: dateAnneeAuBesoin(chezMoi(f.derniereActivite)),
                   ),
                   marque: _pastille(f.etat),
                   onPress: () => _ouvrir(f.missionId),
@@ -182,7 +192,7 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
                 texte: m.texte,
                 // Meme cle que l'Historique (revue CT-R m9).
                 horodatage: t.controleur.historique.dateHeure(
-                  date: dateDeLAppareil(chezMoi(m.date)),
+                  date: dateAnneeAuBesoin(chezMoi(m.date)),
                   heure: heureChezMoi(m.date),
                 ),
                 deSoi: m.auteur == AuteurEchange.controleur,
@@ -284,7 +294,7 @@ class _ContexteEpingle extends StatelessWidget {
           LigneCleValeur(cle: e.cleClasse, valeur: fil.classe),
           LigneCleValeur(
             cle: e.cleDate,
-            valeur: dateDeLAppareil(chezMoi(fil.debutMission)),
+            valeur: dateAnneeAuBesoin(chezMoi(fil.debutMission)),
           ),
           LigneCleValeur(
             cle: e.cleHeure,

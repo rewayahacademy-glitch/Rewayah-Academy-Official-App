@@ -59,6 +59,8 @@ scenarios_complement_et_formats.sql
 scenarios_complement_salle_examen.sql
 scenarios_contact_compte_admin.sql
 scenarios_contact_direction_enseignant.sql
+scenarios_controleur_par_pages.sql
+scenarios_controleur_droit_une_fois.sql
 scenarios_corriger_sourate.sql
 scenarios_deplacer_entretien.sql
 scenarios_depot_direct.sql
@@ -115,6 +117,8 @@ scenarios_invitations_candidats_importes.sql
 scenarios_journal_sorties.sql
 scenarios_juz_nombre_exact.sql
 scenarios_lettre_candidats.sql
+scenarios_listes_direction_par_pages.sql
+scenarios_comptes_supprimes_par_pages.sql
 scenarios_lot1a_seuil.sql
 isole scenarios_lot1b_moteur.sql
 scenarios_lot3_eleves.sql
@@ -134,6 +138,7 @@ isole scenarios_mix_s1.sql
 scenarios_moteurs_droits.sql
 scenarios_moteurs_parite.sql
 isole scenarios_moteurs_reference.sql
+scenarios_mouvements_et_paiements_par_pages.sql
 scenarios_nom_propre.sql
 isole scenarios_noms_classes.sql
 isole scenarios_nos_enseignants.sql

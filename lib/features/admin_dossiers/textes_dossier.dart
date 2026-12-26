@@ -1,6 +1,6 @@
 import '../../core/domain/enums.dart';
+import '../../core/i18n/dates_appareil.dart' show jourCourt;
 import '../../core/i18n/elision.dart';
-import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 
@@ -79,26 +79,7 @@ String dateRevue(DateTime? instant) {
 /// : la liste et le dossier disent la meme heure (L5).
 String quandDepuis(DateTime instant, DateTime maintenant) {
   final DateTime l = chezMoi(instant);
-  final DateTime m = chezMoi(maintenant);
-  // Des jours de calendrier, comptes en UTC : un passage a l'heure d'ete
-  // (une journee de 23 heures) ne fait pas d'« Hier » un « Aujourd'hui ».
-  final int ecart = DateTime.utc(
-    m.year,
-    m.month,
-    m.day,
-  ).difference(DateTime.utc(l.year, l.month, l.day)).inDays;
-  final String mois = t.historique.moisCourts[l.month - 1];
-  final String jour = switch (ecart) {
-    <= 0 => t.admin.traitement.groupeAujourdhui,
-    1 => t.admin.traitement.groupeHier,
-    _ when l.year == m.year => enTeteArabe(
-      t.historique.dateCourteSansAnnee(jour: l.day, mois: mois),
-    ),
-    _ => enTeteArabe(
-      t.historique.dateCourte(jour: l.day, mois: mois, annee: l.year),
-    ),
-  };
-  return '$jour · ${_heure(l)}';
+  return '${jourCourt(l, chezMoi(maintenant))} · ${_heure(l)}';
 }
 
 /// Le titre de la revue : « Dossier de/d'{nom} », ou « Dossier sans nom

@@ -18,6 +18,7 @@ import '../../core/candidature/port_prevenir_candidats.dart';
 import '../../core/capacites/revue_dossiers_depuis_validation.dart';
 import '../../core/dossier/service_validation.dart';
 import '../../core/fluidite/premier_contenu.dart';
+import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart'
@@ -147,6 +148,8 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
         secondaire && (valeurs?.dossiersAValider ?? 0) > 0
         ? ref.watch(dossiersAValiderProvider)
         : const AsyncLoading<List<DossierAValider>>();
+    // Un droit retire n'en laisse aucun nom.
+    final List<DossierAValider>? dossiersLus = valeurGardee(dossiers);
 
     // A lire une seule fois pour tout l'apercu : l'anciennete de chaque ligne
     // se dit en jours par rapport au meme instant, sinon une ligne cramee par
@@ -162,7 +165,7 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     final List<DossierAValider> plusAnciens = <DossierAValider>[
       for (final DossierAValider d
           in RevueDossiersDepuisValidation.enseignantsSeulement(
-            dossiers.value ?? const <DossierAValider>[],
+            dossiersLus ?? const <DossierAValider>[],
           ).toList()..sort(
             (DossierAValider a, DossierAValider b) =>
                 a.deposeLe.compareTo(b.deposeLe),
@@ -178,7 +181,7 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     // Le nombre de personnes de la page qu'ouvre la case, une seule definition
     // au serveur (`dossiers_a_valider`) ; le compteur (`indicateurs_direction`)
     // tant que la file n'est pas lue.
-    final int? dossiersAffiches = dossiers.hasValue
+    final int? dossiersAffiches = dossiersLus != null
         ? personnesVues.length
         : valeurs?.dossiersAValider;
 
@@ -275,7 +278,7 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     // faux) n'affiche pas sa case. Praxis dit le blocage du moment, calcule sur
     // ces seuls compteurs (`phrase_praxis`).
     final AttentesRecrutement? attentes = secondaire
-        ? ref.watch(attentesRecrutementProvider).value
+        ? valeurGardee(ref.watch(attentesRecrutementProvider))
         : null;
     final AsyncValue<EtatFileCourriels>? lectureCourriels = secondaire
         ? ref.watch(etatFileCourrielsProvider)
