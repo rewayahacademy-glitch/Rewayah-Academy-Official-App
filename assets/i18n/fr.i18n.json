@@ -12651,7 +12651,7 @@
       "totalDetail": "Ce que rapportent vos séances, hors autres revenus.",
       "aRecevoir": "À recevoir ce mois-ci",
       "aRecevoirDetail": "Les séances payées, hors attentes et hors autres revenus.",
-      "attenteCahierTotal": "En attente du point de fin de séance : {montant}. Écrivez les points qui manquent pour débloquer cette somme.",
+      "attenteCahierTotal": "En attente du point de fin de séance\u00a0: {montant}. Écrivez les points qui manquent pour débloquer cette somme.",
       "heuresAssurees": "Heures assurées",
       "heuresAssureesDetail": "Les séances du mois qui ont rapporté, à leur durée retenue.",
       "classesActives": "Classes",

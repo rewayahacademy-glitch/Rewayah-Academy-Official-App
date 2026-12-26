@@ -24786,7 +24786,7 @@ class Traductions$enseignant$revenus$fr {
 	String get aRecevoirDetail => 'Les séances payées, hors attentes et hors autres revenus.';
 
 	/// fr: 'En attente du point de fin de séance : {montant}. Écrivez les points qui manquent pour débloquer cette somme.'
-	String attenteCahierTotal({required Object montant}) => 'En attente du point de fin de séance : ${montant}. Écrivez les points qui manquent pour débloquer cette somme.';
+	String attenteCahierTotal({required Object montant}) => 'En attente du point de fin de séance : ${montant}. Écrivez les points qui manquent pour débloquer cette somme.';
 
 	/// fr: 'Heures assurées'
 	String get heuresAssurees => 'Heures assurées';
