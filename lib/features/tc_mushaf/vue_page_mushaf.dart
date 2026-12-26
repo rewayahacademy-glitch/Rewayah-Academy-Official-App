@@ -256,9 +256,19 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
         // ne montre jamais un cadre vide.
         allowImplicitScrolling: true,
         itemCount: _nombreFeuillets,
-        onPageChanged: (int feuillet) => ref
-            .read(lectureCoranProvider.notifier)
-            .allerA(_pageDe(feuillet), origine: OrigineNavigation.personnelle),
+        onPageChanged: (int feuillet) {
+          // Une page demandee d'ailleurs (« Aller a », la reprise, la classe) :
+          // le feuilletage la rejoint, personne ne l'a tournee.
+          if (_feuilletDe(ref.read(lectureCoranProvider).page) == feuillet) {
+            return;
+          }
+          ref
+              .read(lectureCoranProvider.notifier)
+              .allerA(
+                _pageDe(feuillet),
+                origine: OrigineNavigation.personnelle,
+              );
+        },
         // Une ouverture montee pendant le glisser, hors de la vue, se compose
         // au repos.
         itemBuilder: (BuildContext context, int feuillet) =>

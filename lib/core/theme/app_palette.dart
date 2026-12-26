@@ -1411,22 +1411,6 @@ abstract final class CouleursHalo {
 /// sombre** : une couverture est un objet, un livre pose sur l'etagere, elle ne
 /// change pas avec le theme (comme [AppPaletteCarte]).
 abstract final class AppCouleursCouverture {
-  /// La collection de l'academie : deux violets de la marque (registre M-16
-  /// et M-32 : `#6538E4`, `#8652E6`), encre blanche. Aucune valeur nouvelle :
-  /// accent (6,5:1), violet du logo (4,8:1). Une couverture prend une nuance
-  /// de la meme famille, jamais une couleur etrangere a la marque. Le violet
-  /// profond est reserve a la couverture du Coran ([coran]).
-  static const List<AppColorPair> academie = <AppColorPair>[
-    AppColorPair(
-      background: Color(0xFF6538E4),
-      onBackground: Color(0xFFFFFFFF),
-    ),
-    AppColorPair(
-      background: Color(0xFF8652E6),
-      onBackground: Color(0xFFFFFFFF),
-    ),
-  ];
-
   /// La couverture du Coran, **aux couleurs de l'academie** (directeur,
   /// 11/11/2026 : « la couleur de la couverture doit etre la couleur de la
   /// marque, la couleur de l'academie, pas autre chose ») : le violet profond
@@ -1434,6 +1418,72 @@ abstract final class AppCouleursCouverture {
   /// titre arabe en blanc (10,6:1). Aucune valeur nouvelle.
   static const AppColorPair coran = AppColorPair(
     background: Color(0xFF4E2983),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Les autres livres, puis les documents : le fond et l'encre du titre, **les
+  /// memes que dans leurs images** (`web/livres/couvertures/`, `cadres/`), en
+  /// clair comme en sombre. Tous viennent des encres d'identite de la palette ;
+  /// un document ne porte jamais la couleur d'un livre. Le titre s'y lit a 5:1
+  /// au moins (`test/widgets/couverture_document_test.dart`).
+  ///
+  /// Juz 'Amma en grands mots.
+  static const AppColorPair lavande = AppColorPair(
+    background: Color(0xFFDCCAFD),
+    onBackground: Color(0xFF4E2983),
+  );
+
+  /// Apprendre a lire.
+  static const AppColorPair terre = AppColorPair(
+    background: Color(0xFFA44422),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Les ablutions.
+  static const AppColorPair eau = AppColorPair(
+    background: Color(0xFF1F6B97),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// La priere.
+  static const AppColorPair vert = AppColorPair(
+    background: Color(0xFF197A5A),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Les invocations quotidiennes.
+  static const AppColorPair roi = AppColorPair(
+    background: Color(0xFF2444AE),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Un texte, un PDF, une lecon.
+  static const AppColorPair prune = AppColorPair(
+    background: Color(0xFF78194C),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Une image.
+  static const AppColorPair olive = AppColorPair(
+    background: Color(0xFF547217),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Un enregistrement.
+  static const AppColorPair magenta = AppColorPair(
+    background: Color(0xFFA92385),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Une video.
+  static const AppColorPair nuit = AppColorPair(
+    background: Color(0xFF0C0C3B),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Un lien.
+  static const AppColorPair or = AppColorPair(
+    background: Color(0xFF737318),
     onBackground: Color(0xFFFFFFFF),
   );
 
@@ -1556,4 +1606,157 @@ abstract final class AppPaletteFiche {
   /// theme de l'ecran (la fiche est sur papier ; une image exportee ne suit
   /// pas le theme).
   static AppPalette get portrait => AppPalette.claire();
+}
+
+/// Les couleurs de la scene du jeu « Les points » : celles de la maquette que
+/// le directeur a vue le 22/12/2026 (`outils/supports-vivants/moteur/scene.ts`,
+/// branche `claude/supports-vivants`), une scene par age.
+///
+/// **La scene est un dessin** : comme une page de livre ou la carte de partage,
+/// elle garde ses couleurs dans les deux themes. C'est l'age qui les choisit :
+/// [mer] pour un enfant, [nuit] pour un adolescent, [jour] pour un adulte. Ces
+/// valeurs sont posees ici parce que ce fichier est le seul a porter des couleurs
+/// litterales.
+enum AppPaletteJeu {
+  /// Un enfant : la mer, ses nuages et son soleil.
+  mer(
+    ciel: AppColorPair(
+      background: Color(0xFF8652E6),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    sol: AppColorPair(
+      background: Color(0xFF4E2983),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    fond: <Color>[
+      Color(0xFF7443D6),
+      Color(0xFF6636C6),
+      Color(0xFF5A2FB0),
+      Color(0xFFA07AF0),
+      Color(0xFF9A6CF0),
+      Color(0xFF61379F),
+    ],
+    lettre: Color(0xFFFFFFFF),
+    point: Color(0xFFFFFFFF),
+    accent: AppColorPair(
+      background: Color(0xFFDCCAFD),
+      onBackground: Color(0xFF110E20),
+    ),
+    bilal: AppColorPair(
+      background: Color(0xFF6538E4),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+  ),
+
+  /// Un adolescent : de grandes arches, la nuit.
+  nuit(
+    ciel: AppColorPair(
+      background: Color(0xFF1C1130),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    sol: AppColorPair(
+      background: Color(0xFF120A22),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    fond: <Color>[Color(0xFF25153F), Color(0xFF221339)],
+    lettre: Color(0xFFFFFFFF),
+    point: Color(0xFFDCCAFD),
+    accent: AppColorPair(
+      background: Color(0xFFBA98FB),
+      onBackground: Color(0xFF110E20),
+    ),
+    bilal: AppColorPair(
+      background: Color(0xFF5B34B4),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+  ),
+
+  /// Un adulte : les memes arches, en clair.
+  jour(
+    ciel: AppColorPair(
+      background: Color(0xFFF8F7FA),
+      onBackground: Color(0xFF110E20),
+    ),
+    sol: AppColorPair(
+      background: Color(0xFFE7DCF8),
+      onBackground: Color(0xFF110E20),
+    ),
+    fond: <Color>[Color(0xFFF1EAFB), Color(0xFFF4EFFB)],
+    lettre: Color(0xFF110E20),
+    point: Color(0xFF8652E6),
+    accent: AppColorPair(
+      background: Color(0xFF6538E4),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    bilal: AppColorPair(
+      background: Color(0xFF4E2983),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+  );
+
+  const AppPaletteJeu({
+    required this.ciel,
+    required this.sol,
+    required this.fond,
+    required this.lettre,
+    required this.point,
+    required this.accent,
+    required this.bilal,
+  });
+
+  /// Le fond de la scene, et l'encre lisible dessus.
+  final AppColorPair ciel;
+
+  /// Le sol, ou se tiennent Bilal et Khadija.
+  final AppColorPair sol;
+
+  /// Le decor : trois vagues, le soleil, les nuages et le bord du quai ; ou la
+  /// grande arche et ses voisines.
+  final List<Color> fond;
+
+  /// Une lettre.
+  final Color lettre;
+
+  /// Un point qui attend sa lettre.
+  final Color point;
+
+  /// Le nom d'une lettre, et ce qui la met en avant.
+  final AppColorPair accent;
+
+  /// Ce que dit Bilal, en violet ; Khadija parle en lavande ([khadija]).
+  final AppColorPair bilal;
+
+  /// Ce que dit Khadija : la lavande de la marque ; sur le sol clair des
+  /// adultes, celle de son arche, pour que la bulle s'en detache.
+  AppColorPair get khadija => this == jour
+      ? const AppColorPair(
+          background: archeKhadija,
+          onBackground: Color(0xFF110E20),
+        )
+      : lavande;
+
+  /// La lavande de la marque, et l'encre.
+  static const AppColorPair lavande = AppColorPair(
+    background: Color(0xFFDCCAFD),
+    onBackground: Color(0xFF110E20),
+  );
+
+  /// L'arche de Bilal.
+  static const Color archeBilal = Color(0xFF6538E4);
+
+  /// L'arche de Khadija.
+  static const Color archeKhadija = Color(0xFFC9AEFF);
+
+  /// Le phare de la fin : la nuit, la mer, le quai et son bord, les pierres
+  /// claires et les pierres violettes, une fenetre allumee, la grande lampe.
+  static const List<Color> phare = <Color>[
+    Color(0xFF2B1B5E),
+    Color(0xFF211248),
+    Color(0xFF46308A),
+    Color(0xFF7A5BD0),
+    Color(0xFFFBF8FF),
+    Color(0xFFA07AF0),
+    Color(0xFFFFD166),
+    Color(0xFFFFF0BF),
+  ];
 }

@@ -29,7 +29,7 @@ List<SupportBibliotheque> _supportsDemo(
     detail: arret != null
         ? t.cahierC1.onReprendPage(page: arret)
         : t.salle.supports.coranDetail,
-    couverture: CouvertureRessource.coran(t.salle.supports.coran),
+    couverture: const CouvertureRessource.coran(),
     onOuvrir: () => r.ouverts.add('coran'),
     pageArret: arret,
     partage: partage,
@@ -38,12 +38,7 @@ List<SupportBibliotheque> _supportsDemo(
     id: 'lettres',
     titre: t.salle.etagere.demo.lettres,
     detail: t.salle.etagere.demo.lettresDetail,
-    couverture: const CouvertureRessource(
-      indexTeinte: 0,
-      motif: MotifCouverture.lignes,
-      monogramme: 'L',
-      type: TypeRessource.texteStructure,
-    ),
+    couverture: const CouvertureRessource(type: TypeRessource.texteStructure),
     aValider: true,
     repere: t.salle.etagere.etape(numero: 1),
   ),
@@ -51,12 +46,7 @@ List<SupportBibliotheque> _supportsDemo(
     id: 'voyelles',
     titre: t.salle.etagere.demo.voyelles,
     detail: t.salle.etagere.demo.voyellesDetail,
-    couverture: const CouvertureRessource(
-      indexTeinte: 1,
-      motif: MotifCouverture.arcs,
-      monogramme: 'V',
-      type: TypeRessource.texteStructure,
-    ),
+    couverture: const CouvertureRessource(type: TypeRessource.texteStructure),
     aValider: true,
   ),
 ];

@@ -104,8 +104,8 @@ final Provider<PortEtatOffline> portEtatOfflineProvider =
 
 /// Ce dont un ecran de Bibliotheque a besoin, en une seule lecture.
 ///
-/// Une lecture unique et non quatre providers : les quatre sources doivent
-/// etre coherentes entre elles a l'instant ou la vue se compose. Quatre
+/// Une lecture unique et non trois providers : les trois sources doivent etre
+/// coherentes entre elles a l'instant ou la vue se compose. Trois
 /// `FutureProvider` independants afficheraient « Recents » a jour au-dessus
 /// d'un « Tous les supports » d'avant le dernier rafraichissement.
 @immutable
@@ -116,7 +116,6 @@ class DonneesCatalogue {
     required this.recents,
     required this.pourGroupe,
     required this.etatsOffline,
-    this.reprise,
   });
 
   /// Tous les supports visibles.
@@ -130,9 +129,6 @@ class DonneesCatalogue {
 
   /// L'etat hors ligne de chaque ressource citee.
   final Map<String, EtatOffline> etatsOffline;
-
-  /// « Continuer », quand il y a de quoi reprendre.
-  final ReprisLecture? reprise;
 }
 
 /// Les donnees de la Bibliotheque, pour un groupe donne ou sans groupe.
@@ -155,14 +151,14 @@ Future<DonneesCatalogue> lireDonneesCatalogue({
   required PortEtatOffline offline,
   String? groupeId,
 }) async {
-  // Les quatre lectures partent ensemble : l'attente est celle de la plus
+  // Les trois lectures partent ensemble : l'attente est celle de la plus
   // longue, plus leur somme.
-  // Des quatre lectures, une seule peut etre REFUSEE : cote serveur,
+  // Des trois lectures, une seule peut etre REFUSEE : cote serveur,
   // `ressources_du_groupe` (migration 0033) LEVE sur un groupe qui n'est
   // pas celui de l'appelant, elle ne rend pas une liste vide. Et le groupe
   // vient desormais de l'adresse (`?groupe=`), donc d'une valeur que
   // n'importe qui peut ecrire. Sans cette garde, un identifiant falsifie
-  // emporterait `tous`, `recents` et `reprise` avec lui : toute la
+  // emporterait `tous` et `recents` avec lui : toute la
   // Bibliotheque tomberait pour une seule section. La garde prend tout
   // echec, et pas seulement `EchecCatalogue` : aucun adaptateur serveur
   // n'est encore ecrit, et rien ne garantit la forme de ce qu'il levera.
@@ -177,19 +173,16 @@ Future<DonneesCatalogue> lireDonneesCatalogue({
             );
   final Future<List<LibraryResource>> lectureTous = catalogue.tous();
   final Future<List<LibraryResource>> lectureRecents = catalogue.recents();
-  final Future<ReprisLecture?> lectureReprise = catalogue.derniereLecture();
   // `Future.wait` rend l'erreur d'origine ; `(...).wait` l'enveloppe dans une
   // `ParallelWaitError`, que Riverpod ne relance jamais apres une coupure.
   await Future.wait(<Future<Object?>>[
     lectureTous,
     lectureRecents,
     lectureGroupe,
-    lectureReprise,
   ]);
   final List<LibraryResource> tous = await lectureTous;
   final List<LibraryResource> recents = await lectureRecents;
   final List<LibraryResource> pourGroupe = await lectureGroupe;
-  final ReprisLecture? reprise = await lectureReprise;
 
   // L'etat hors ligne se mesure une fois par ressource citee, pas une fois
   // par carte : la meme ressource apparait dans « Recents » et dans « Tous
@@ -199,7 +192,6 @@ Future<DonneesCatalogue> lireDonneesCatalogue({
       ...tous,
       ...recents,
       ...pourGroupe,
-      if (reprise != null) reprise.ressource,
     ])
       r.id,
   }.toList();
@@ -214,7 +206,6 @@ Future<DonneesCatalogue> lireDonneesCatalogue({
     recents: recents,
     pourGroupe: pourGroupe,
     etatsOffline: Map<String, EtatOffline>.unmodifiable(etats),
-    reprise: reprise,
   );
 }
 

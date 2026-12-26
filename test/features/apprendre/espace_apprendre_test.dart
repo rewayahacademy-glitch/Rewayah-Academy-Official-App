@@ -27,16 +27,16 @@ import 'package:rewayah_academy/core/router/fil_ariane.dart' show planFilPour;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
-import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart'
     show
         portCatalogueProvider,
         portEtatOfflineProvider,
         portVersionsRessourceProvider;
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart'
-    show EchecCatalogue, ReprisLecture;
+    show EchecCatalogue;
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart'
     show ResourceVersion;
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -74,14 +74,14 @@ import 'package:rewayah_academy/features/recherche/resolveur_cible.dart'
     show cheminPourCible;
 import 'package:rewayah_academy/features/suivi_eleve/entree_bibliotheque.dart';
 import 'package:rewayah_academy/features/tc_catalogue/bibliotheque_page.dart';
-import 'package:rewayah_academy/features/tc_catalogue/carte_ressource.dart'
-    show CarteRessource;
+import 'package:rewayah_academy/features/tc_catalogue/carte_reprendre.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart'
     show DetailRessourcePage;
 import 'package:rewayah_academy/features/tc_catalogue/routes_tc_b.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../router/support_routeur.dart' show lieu, sessionActive, stabiliser;
+import '../../support/faux_ma_lecture.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show hote;
 import '../../teaching_core/b/faux/faux_ports_b.dart' show EtatsFixes, version;
@@ -1074,7 +1074,7 @@ void main() {
     });
   });
 
-  group('« Continuer » et l\'etat hors ligne (le port du lot 3)', () {
+  group('« Reprendre » et l\'etat hors ligne (le port du lot 3)', () {
     LibraryResource ressource(
       String id, {
       TypeRessource type = TypeRessource.pdf,
@@ -1091,95 +1091,109 @@ void main() {
       currentVersionId: publiee ? 'v-$id' : null,
     );
 
-    ReprisLecture reprise(LibraryResource r) => ReprisLecture(
-      ressource: r,
-      position: ContentPosition.page(resourceId: r.id, page: 3),
-      vueLeUtc: DateTime.utc(2026, 11, 12, 10),
-    );
-
     List<Override> catalogue(
       List<LibraryResource> ressources, {
       LibraryResource? aReprendre,
+      FauxMaLecture? compte,
       Map<String, EtatOffline> etats = const <String, EtatOffline>{},
     }) => <Override>[
       portCatalogueProvider.overrideWithValue(
-        CatalogueLocal(
-          ressources: ressources,
-          reprise: aReprendre == null ? null : reprise(aReprendre),
-        ),
+        CatalogueLocal(ressources: ressources),
       ),
       portEtatOfflineProvider.overrideWithValue(EtatsFixes(etats)),
+      portMaLectureProvider.overrideWithValue(
+        compte ??
+            FauxMaLecture(
+              moi: LectureDe(
+                places: placesDe(<PlaceLecture>[
+                  if (aReprendre != null)
+                    PlaceLecture(ressource: aReprendre.id, le: DateTime.now()),
+                ]),
+              ),
+            ),
+      ),
     ];
 
-    testWidgets('un document a reprendre : « Continuer » en tete, avec la '
-        'carte de la Bibliotheque une ; il s\'ouvre par sa fiche', (
-      WidgetTester tester,
-    ) async {
-      final LibraryResource r = ressource('livre');
-      final GoRouter routeur = await monterApprendre(
-        tester,
-        profil: ProfilApprendre.mineurGuide,
-        autres: catalogue(<LibraryResource>[r], aReprendre: r),
-      );
-      final Finder bloc = find.byKey(ClesBibliotheque.continuer);
-      expect(bloc, findsOneWidget);
-      expect(
-        find.descendant(
-          of: bloc,
-          matching: find.text(t.tc.bibliotheque.sections.continuer),
-        ),
-        findsOneWidget,
-      );
-      final Finder carte = find.descendant(
-        of: bloc,
-        matching: find.byType(CarteRessource),
-      );
-      expect(carte, findsOneWidget);
-      // En tete : au-dessus de la planche.
-      expect(
-        tester.getTopLeft(bloc).dy,
-        lessThan(tester.getTopLeft(find.byType(PlancheDocuments)).dy),
-      );
-      // Un mineur : ni date ni duree (le moment de la derniere vue n'est
-      // jamais montre).
-      expect(find.textContaining('2026'), findsNothing);
-      expect(find.textContaining('12/11'), findsNothing);
-      await tester.tap(carte);
-      await stabiliser(tester);
-      expect(lieu(routeur), cheminFicheDocument('livre'));
-    });
+    final Finder carte = find.byKey(BlocReprendre.carteKey);
 
-    testWidgets('rien a reprendre : pas de « Continuer »', (
-      WidgetTester tester,
-    ) async {
+    testWidgets(
+      'un document deja ouvert : « Reprendre » en tete, au-dessus des '
+      'couvertures ; un appui le rouvre',
+      (WidgetTester tester) async {
+        final LibraryResource r = ressource('livre');
+        final GoRouter routeur = await monterApprendre(
+          tester,
+          profil: ProfilApprendre.mineurGuide,
+          autres: catalogue(<LibraryResource>[r], aReprendre: r),
+        );
+        expect(carte, findsOneWidget);
+        expect(find.text(t.reprendre.titre), findsOneWidget);
+        expect(
+          find.descendant(
+            of: carte,
+            matching: find.text(t.com.socle.lexique.aujourdhui),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.getBottomLeft(carte).dy,
+          lessThan(
+            tester
+                .getTopLeft(find.byKey(PlancheDocuments.cleDocument('livre')))
+                .dy,
+          ),
+        );
+        // Une seule personne lit : pas de rangee « Qui lit ? ».
+        expect(find.byKey(BlocReprendre.rangeeKey), findsNothing);
+        await tester.tap(carte);
+        await stabiliser(tester);
+        expect(lieu(routeur), cheminFicheDocument('livre'));
+      },
+    );
+
+    testWidgets('rien de commence : pas de carte', (WidgetTester tester) async {
       await monterApprendre(
         tester,
         profil: ProfilApprendre.mineurGuide,
         autres: catalogue(<LibraryResource>[ressource('livre')]),
       );
-      expect(find.byKey(ClesBibliotheque.continuer), findsNothing);
+      expect(carte, findsNothing);
+      expect(find.text(t.reprendre.titre), findsNothing);
     });
 
-    testWidgets('lecture de la reprise en echec : la Bibliotheque s\'affiche '
-        'sans elle', (WidgetTester tester) async {
+    testWidgets('un document que la personne ne voit plus : pas de carte', (
+      WidgetTester tester,
+    ) async {
       await monterApprendre(
         tester,
         profil: ProfilApprendre.mineurGuide,
-        autres: <Override>[
-          portCatalogueProvider.overrideWithValue(
-            _CatalogueRepriseEnPanne(<LibraryResource>[ressource('livre')]),
-          ),
-        ],
+        autres: catalogue(<LibraryResource>[
+          ressource('livre'),
+        ], aReprendre: ressource('parti')),
       );
-      expect(find.byKey(ClesBibliotheque.continuer), findsNothing);
+      expect(carte, findsNothing);
       expect(find.byKey(PlancheDocuments.cleDocument('livre')), findsOneWidget);
+    });
+
+    testWidgets('le compte ne repond pas : la Bibliotheque s\'affiche sans la '
+        'carte, et ne dit rien', (WidgetTester tester) async {
+      await monterApprendre(
+        tester,
+        profil: ProfilApprendre.mineurGuide,
+        autres: catalogue(<LibraryResource>[
+          ressource('livre'),
+        ], compte: FauxMaLecture()..panne = true),
+      );
+      expect(carte, findsNothing);
+      expect(find.byKey(PlancheDocuments.cleDocument('livre')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('le Coran a reprendre s\'ouvre dans son lecteur', (
       WidgetTester tester,
     ) async {
       final LibraryResource coran = ressource(
-        'coran-cat',
+        ressourceCoran,
         type: TypeRessource.quran,
       );
       final GoRouter routeur = await monterApprendre(
@@ -1187,12 +1201,7 @@ void main() {
         profil: ProfilApprendre.mineurGuide,
         autres: catalogue(<LibraryResource>[coran], aReprendre: coran),
       );
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(ClesBibliotheque.continuer),
-          matching: find.byType(CarteRessource),
-        ),
-      );
+      await tester.tap(carte);
       await stabiliser(tester);
       expect(lieu(routeur), Routes.eleveCoran);
     });
@@ -1207,21 +1216,18 @@ void main() {
         autres: catalogue(<LibraryResource>[r], aReprendre: r),
       );
       expect(
-        find.text(t.tc.bibliotheque.message.horsLigneNonTelecharge),
+        find.descendant(
+          of: carte,
+          matching: find.text(t.tc.bibliotheque.message.horsLigneNonTelecharge),
+        ),
         findsOneWidget,
       );
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(ClesBibliotheque.continuer),
-          matching: find.byType(CarteRessource),
-        ),
-        warnIfMissed: false,
-      );
+      await tester.tap(carte, warnIfMissed: false);
       await stabiliser(tester);
       expect(lieu(routeur), Routes.eleveApprendre);
     });
 
-    testWidgets('hors ligne, document telecharge : « Continuer » s\'ouvre', (
+    testWidgets('hors ligne, document telecharge : la carte s\'ouvre', (
       WidgetTester tester,
     ) async {
       final LibraryResource r = ressource('livre');
@@ -1235,12 +1241,7 @@ void main() {
           etats: <String, EtatOffline>{'livre': EtatOffline.telecharge},
         ),
       );
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(ClesBibliotheque.continuer),
-          matching: find.byType(CarteRessource),
-        ),
-      );
+      await tester.tap(carte);
       await stabiliser(tester);
       expect(lieu(routeur), cheminFicheDocument('livre'));
     });
@@ -3083,14 +3084,4 @@ class _CatalogueRayonsEnPanne extends CatalogueLocal {
   @override
   Future<List<RayonBibliotheque>> rayons() =>
       Future<List<RayonBibliotheque>>.error(const EchecCatalogue('hors ligne'));
-}
-
-/// Un catalogue dont la lecture de la reprise echoue (le reste se lit).
-class _CatalogueRepriseEnPanne extends CatalogueLocal {
-  _CatalogueRepriseEnPanne(List<LibraryResource> ressources)
-    : super(ressources: ressources);
-
-  @override
-  Future<ReprisLecture?> derniereLecture() =>
-      Future<ReprisLecture?>.error(const EchecCatalogue('hors ligne'));
 }

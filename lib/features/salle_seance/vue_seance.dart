@@ -482,8 +482,6 @@ class SupportDisponible {
     required this.rubrique,
     this.surTitre,
     this.type = TypeRessource.pdf,
-    this.teinte = 1,
-    this.monogramme = '',
     this.contenu,
   });
 
@@ -498,11 +496,8 @@ class SupportDisponible {
   final String detail;
   final RubriqueSupport rubrique;
 
-  /// La couverture (grammaire de `VignetteRessource`). Teinte >= 1 : la
-  /// teinte 0 est reservee au Coran.
+  /// Le type, qui choisit la couverture.
   final TypeRessource type;
-  final int teinte;
-  final String monogramme;
 
   /// Ce que la salle montre une fois le support ouvert. `null` : le support
   /// ne s'ouvre pas dans la salle (fonds de la Classe).

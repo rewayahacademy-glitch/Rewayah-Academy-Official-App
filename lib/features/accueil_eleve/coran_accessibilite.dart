@@ -97,6 +97,10 @@ class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite>
   EtatRepriseCoran _etatReprise = EtatRepriseCoran.recherche;
   bool _ouvert = false;
 
+  late final LectureCoran _lecture = ref
+      .read(portNavigationCoranProvider)
+      .ouvrir();
+
   @override
   void initState() {
     super.initState();
@@ -104,17 +108,23 @@ class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite>
   }
 
   @override
-  void relireAuTirage() => unawaited(_lireReprise());
+  void dispose() {
+    _lecture.fermer();
+    super.dispose();
+  }
+
+  @override
+  void relireAuTirage() {
+    _lecture.rouvrir();
+    unawaited(_lireReprise());
+  }
 
   /// La reprise vient du port existant : aucune position inventee. Un echec
   /// n'est plus avale en silence : il est dit, avec ce qu'il reste a faire.
   Future<void> _lireReprise() async {
     final PositionLecture? position;
     try {
-      position = await ref
-          .read(portNavigationCoranProvider)
-          .dernierePositionPersonnelle()
-          .timeout(_delaiReprise);
+      position = await _lecture.place.timeout(_delaiReprise);
     } on Object {
       if (mounted) setState(() => _etatReprise = EtatRepriseCoran.echec);
       return;
@@ -349,10 +359,21 @@ class _LecteurCoranAccessibiliteEtat
   static const Duration _delaiEnregistrement = Duration(seconds: 3);
 
   Timer? _enregistrement;
+  late final LectureCoran _lecture = ref
+      .read(portNavigationCoranProvider)
+      .ouvrir();
+
+  @override
+  void initState() {
+    super.initState();
+    // Le Coran s'ouvre avec l'ecran, pas a sa premiere page tournee.
+    _lecture;
+  }
 
   @override
   void dispose() {
     _enregistrement?.cancel();
+    _lecture.fermer();
     super.dispose();
   }
 
@@ -364,23 +385,19 @@ class _LecteurCoranAccessibiliteEtat
   }
 
   void _planifierEnregistrement() {
+    _lecture.tourner();
     _enregistrement?.cancel();
-    _enregistrement = Timer(_delaiEnregistrement, () {
-      unawaited(_enregistrer());
-    });
+    _enregistrement = Timer(_delaiEnregistrement, _enregistrer);
   }
 
-  Future<void> _enregistrer() async {
+  void _enregistrer() {
     final EtatLectureCoran etat = ref.read(lectureCoranProvider);
-    if (etat.origine != OrigineNavigation.personnelle) return;
     final PageMushafVM? vue = ref.read(pageMushafProvider(etat.page)).value;
     if (vue == null || !vue.aDuTexte) return;
-    await ref
-        .read(portNavigationCoranProvider)
-        .memoriserPositionPersonnelle(
-          positionDe(vue).avecZoom(etat.zoomLocal),
-          origine: OrigineNavigation.personnelle,
-        );
+    _lecture.garder((
+      position: positionDe(vue).avecZoom(etat.zoomLocal),
+      origine: etat.origine,
+    ));
   }
 
   void _zoomer(double delta) {

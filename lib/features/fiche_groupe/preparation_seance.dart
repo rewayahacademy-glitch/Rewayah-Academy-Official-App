@@ -123,12 +123,18 @@ class LigneProjectionEleve {
   const LigneProjectionEleve({
     required this.studentId,
     this.pageReprise,
+    this.avecUnParent = false,
     this.intentions = const <IntentionPedagogique>[],
   });
 
   /// Lit une ligne de `groupe_roster_enseignant` ; `null` si elle est
   /// illisible. Une intention inconnue est ecartee, jamais remplacee.
-  static LigneProjectionEleve? depuisJson(Object? brut) {
+  /// [avecUnParent] : les eleves dont la page a ete lue avec un parent
+  /// (`coran_lu_avec_un_parent`).
+  static LigneProjectionEleve? depuisJson(
+    Object? brut, {
+    Set<String> avecUnParent = const <String>{},
+  }) {
     if (brut is! Map) return null;
     final Object? id = brut['student_id'];
     if (id is! String || id.isEmpty) return null;
@@ -137,6 +143,7 @@ class LigneProjectionEleve {
     return LigneProjectionEleve(
       studentId: id,
       pageReprise: page is num && page > 0 ? page.toInt() : null,
+      avecUnParent: avecUnParent.contains(id),
       intentions: buts is List
           ? <IntentionPedagogique>[
               for (final Object? b in buts)
@@ -153,6 +160,11 @@ class LigneProjectionEleve {
 
   /// La derniere page du Coran ou l'eleve s'est arrete, ou nul.
   final int? pageReprise;
+
+  /// Vrai quand un parent lisait cette page avec lui, et qu'il n'a pas lu seul
+  /// depuis : l'enseignant ne la prend pas pour une lecture de l'eleve seul
+  /// (pilote, 24/12/2026).
+  final bool avecUnParent;
 
   /// Les intentions du travail donne encore a faire, trois au plus, dans
   /// l'ordre du serveur.
@@ -210,10 +222,15 @@ ProjectionEleve projectionDepuisLigne(LigneProjectionEleve ligne) {
     for (final IntentionPedagogique i in ligne.intentions.toSet())
       libelleIntentionParcours(i),
   ];
+  final mots = t.tc.classe.fiche;
   return ProjectionEleve(
-    pageReprise: ligne.pageReprise == null
-        ? null
-        : t.tc.classe.fiche.page(page: ligne.pageReprise!),
+    pageReprise: switch (ligne.pageReprise) {
+      null => null,
+      final int page when ligne.avecUnParent => mots.pageAvecUnParent(
+        page: page,
+      ),
+      final int page => mots.page(page: page),
+    },
     travailAPreparer: intentions.isEmpty
         ? null
         : intentions.join(LibellesGroupe.separateur),

@@ -8,19 +8,24 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/accessibilite/effacement_barre_basse.dart';
 import 'package:rewayah_academy/core/admin/modeles_bibliotheque_admin.dart';
 import 'package:rewayah_academy/core/admin/port_bibliotheque_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
     show horsLigneProvider;
+import 'package:rewayah_academy/core/router/app_router.dart'
+    show routeurProvider;
 import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
@@ -29,14 +34,27 @@ import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/barre_precedent_suivant.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart'
+    show DisqueRetour;
 import 'package:rewayah_academy/core/widgets/image_livre.dart';
+import 'package:rewayah_academy/core/widgets/nav_shell.dart' show NavShell;
 import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/catalogue/petite_couverture.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/libelles_bibliotheque.dart'
     show libelleType;
+import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
+import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/moteur_points.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/personnages_points.dart'
+    show PortraitPoints;
+import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
+import 'package:rewayah_academy/features/tc_catalogue/routes_tc_b.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
@@ -276,6 +294,184 @@ void main() {
     });
   }
 
+  // Pilote, 25/12/2026 : dans Safari, la barre du bas ne laissait a la page que
+  // les deux tiers de la largeur d'un iPhone ; « les lettres sont le but du
+  // livre ». [part] : ce que la page prend au moins de la largeur (avant : 69 %
+  // a 390 x 664, 55 % a 375 x 553, 58 % a 360 x 560).
+  group('au telephone, un livre ouvert prend tout l ecran', () {
+    final Finder barre = find.byKey(NavShell.barreBasseKey);
+    final Finder fleche = find.byType(DisqueRetour);
+
+    // Les vraies lettres : la hauteur de l'en-tete en depend.
+    setUpAll(chargerPolicesDuDepot);
+
+    for (final (Size taille, double part) in const <(Size, double)>[
+      (Size(390, 844), .97),
+      (Size(390, 664), .80),
+      (Size(375, 553), .66),
+      (Size(360, 640), .83),
+      (Size(360, 560), .70),
+      (Size(412, 732), .86),
+      (Size(320, 568), .80),
+      (Size(568, 320), .94),
+    ]) {
+      testWidgets(
+        '${taille.width.toInt()} x ${taille.height.toInt()} : la '
+        'barre du bas s efface ; la fleche du haut ramene, et la barre avec',
+        (WidgetTester tester) async {
+          final GoRouter r = await _monter(
+            tester,
+            AppRole.teacher,
+            Routes.tcBibliotheque,
+            _bibliotheque(),
+            taille: taille,
+          );
+          expect(barre, findsOneWidget);
+          await tester.scrollUntilVisible(
+            find.text('Apprendre a lire'),
+            80,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.ensureVisible(find.text('Apprendre a lire'));
+          await tester.pump();
+          await tester.tap(find.text('Apprendre a lire'));
+          await tester.pumpAndSettle();
+          expect(_chemin(r), adresse);
+          expect(barre, findsNothing);
+          final Rect page = tester.getRect(find.byType(PageLivreClasse).first);
+          expect(page.width / taille.width, greaterThanOrEqualTo(part));
+          // Couche, la page va jusqu'au bas de l'ecran ; debout, la rangee
+          // « Page N sur M ».
+          final Rect enBas = tester.getRect(
+            taille.width > taille.height
+                ? find.byType(PageView)
+                : find.byType(BarrePrecedentSuivant),
+          );
+          expect(taille.height - enBas.bottom, inInclusiveRange(0, 8));
+          final Rect retour = tester.getRect(fleche);
+          expect((Offset.zero & taille).contains(retour.topLeft), isTrue);
+          expect(retour.bottom, lessThan(80));
+          expect(fleche.hitTestable(), findsOneWidget);
+          await tester.tap(fleche);
+          await tester.pumpAndSettle();
+          expect(_chemin(r), Routes.tcBibliotheque);
+          expect(barre, findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('on tourne le telephone : elle ne revient pas ; un autre '
+        'document et le Coran la gardent', (WidgetTester tester) async {
+      const Size debout = Size(390, 664);
+      final GoRouter r = await _monter(
+        tester,
+        AppRole.teacher,
+        adresse,
+        _bibliotheque(ressources: <LibraryResource>[..._catalogue, ..._rayon]),
+        taille: debout,
+      );
+      await tester.pumpAndSettle();
+      expect(barre, findsNothing);
+      for (final Size ecran in <Size>[debout.flipped, debout]) {
+        tester.view.physicalSize = ecran;
+        await tester.pumpAndSettle();
+        expect(barre, findsNothing, reason: '$ecran');
+        expect(fleche.hitTestable(), findsOneWidget, reason: '$ecran');
+      }
+      for (final String autre in <String>['pdf', 'coran']) {
+        r.go('${Routes.tcBibliotheque}/$autre');
+        await stabiliser(tester);
+        expect(barre, findsOneWidget, reason: autre);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('un message s annonce en haut, par-dessus le livre ; puis la '
+        'fleche est la', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 664);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late WidgetRef lire;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            ...surchargesRouteur(
+              FausseSourceSession(sessionActive(AppRole.teacher)),
+            ),
+            ..._bibliotheque(),
+          ],
+          child: TranslationProvider(
+            child: Consumer(
+              builder: (BuildContext _, WidgetRef ref, Widget? _) {
+                lire = ref;
+                return MaterialApp.router(
+                  theme: AppTheme.pour(
+                    InterfaceMode.standard,
+                    Brightness.light,
+                  ),
+                  // Comme `RewayahApp` : les annonces, en haut de tout.
+                  builder: (BuildContext _, Widget? ecran) => CoucheAvis(
+                    avis: const <Widget>[BandeauAvisEphemere()],
+                    child: ecran!,
+                  ),
+                  routerConfig: ref.watch(routeurProvider),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await stabiliser(tester);
+      lire.read(routeurProvider).go(adresse);
+      await tester.pumpAndSettle();
+      expect(barre, findsNothing);
+      final String message = t.com.messages.direct.nouveau;
+      lire.read(avisEphemereProvider.notifier).dire(message);
+      await stabiliser(tester);
+      expect(find.text(message).hitTestable(), findsOneWidget);
+      expect(tester.getRect(find.text(message)).bottom, lessThan(80));
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsNothing);
+      expect(fleche.hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('sans fleche, la barre reste : elle est la seule sortie', (
+      WidgetTester tester,
+    ) async {
+      final ControleurBarreBasse coquille = ControleurBarreBasse();
+      addTearDown(coquille.dispose);
+      Future<void> ouvrir({required bool avecFleche}) async {
+        await tester.pumpWidget(
+          hoteCapture(
+            EffacementBarreBasse(
+              controleur: coquille,
+              child: LecteurLivrePage(
+                livre: _livre,
+                onRetour: avecFleche ? () {} : null,
+              ),
+            ),
+            surcharges: <Override>[
+              accesLivreClasseProvider.overrideWith(
+                (Ref _, LivreClasse _) async => true,
+              ),
+              feuilleEnseignantPermiseProvider.overrideWithValue(false),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await ouvrir(avecFleche: false);
+      expect(coquille.value, isFalse);
+      await ouvrir(avecFleche: true);
+      expect(coquille.value, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(coquille.value, isFalse);
+    });
+  });
+
   for (final AppRole role in <AppRole>[AppRole.teacher, AppRole.guardian]) {
     testWidgets('${role.name} : toucher le Coran ouvre son lecteur, et le '
         'retour ramene a la Bibliotheque', (WidgetTester tester) async {
@@ -352,6 +548,194 @@ void main() {
     expect(find.byType(LecteurLivrePage), findsNothing);
   });
 
+  // Le jeu bouge sans cesse (la mer, un clin d'oeil) : il ne « s'arrete » pas.
+  Future<void> attendreLeJeu(WidgetTester tester) async {
+    for (int i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final AppRole role in <AppRole>[
+    AppRole.student,
+    AppRole.guardian,
+    AppRole.teacher,
+    AppRole.admin,
+  ]) {
+    testWidgets('${role.name} : du livre au jeu, et retour a la meme page', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, role, adresse, _bibliotheque());
+      final Finder jouer = find.byKey(LecteurLivrePage.jouerKey);
+      // La page d'ouverture et l'annonce du chapitre 1 n'ont pas de jeu.
+      for (int i = 0; i < 2; i++) {
+        expect(jouer, findsNothing);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+      }
+      expect(jouer, findsOneWidget);
+      await tester.tap(jouer);
+      await attendreLeJeu(tester);
+      final JeuPointsPage jeu = tester.widget<JeuPointsPage>(
+        find.byType(JeuPointsPage),
+      );
+      expect((jeu.lecon, jeu.age), ('L1', AgeLivre.enfants));
+      expect(find.byType(ScenePoints), findsOneWidget);
+      await tester.tap(find.byKey(JeuPointsPage.retourKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(JeuPointsPage), findsNothing);
+      expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+      expect(jouer, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('le jeu s ouvre aussi par son adresse, et le retour mene au '
+      'livre', (WidgetTester tester) async {
+    final GoRouter r = await _monter(
+      tester,
+      AppRole.student,
+      RoutesTcB.versJeu(_livre.ressourceId, lecon: 'L5', age: AgeLivre.adultes),
+      _bibliotheque(),
+    );
+    await attendreLeJeu(tester);
+    expect(_chemin(r), '$adresse/jouer');
+    final ScenePoints scene = tester.widget<ScenePoints>(
+      find.byType(ScenePoints),
+    );
+    expect(scene.moteur.partie.lettres, <String>['د', 'ذ', 'خ']);
+    expect(scene.moteur.berce, isFalse);
+    await tester.tap(find.byKey(JeuPointsPage.retourKey));
+    await tester.pumpAndSettle();
+    expect(_chemin(r), adresse);
+    expect(find.byType(LecteurLivrePage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final Size taille in const <Size>[Size(390, 844), Size(320, 568)]) {
+    testWidgets(
+      'au telephone, $taille, le jeu prend tout l ecran, comme le livre '
+      'dont il vient ; la barre du bas revient quand on quitte le livre',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          AppRole.student,
+          adresse,
+          _bibliotheque(),
+          taille: taille,
+        );
+        final Finder barre = find.byKey(NavShell.barreBasseKey);
+        final Finder jouer = find.byKey(LecteurLivrePage.jouerKey);
+        for (int i = 0; i < 2; i++) {
+          await tester.fling(find.byType(PageView), const Offset(300, 0), 1200);
+          await tester.pumpAndSettle();
+        }
+        expect(barre, findsNothing);
+        await tester.tap(jouer);
+        await attendreLeJeu(tester);
+        void toutLEcran() {
+          expect(barre, findsNothing);
+          // Khadija et Bilal, au bord du bas.
+          expect(find.byType(PortraitPoints), findsNWidgets(2));
+          for (final Element p in find.byType(PortraitPoints).evaluate()) {
+            expect(
+              tester.getRect(find.byWidget(p.widget)).bottom,
+              closeTo(tester.view.physicalSize.height, 1),
+            );
+          }
+        }
+
+        toutLEcran();
+        final MoteurPoints partie = tester
+            .widget<ScenePoints>(find.byType(ScenePoints))
+            .moteur;
+        // Le telephone se couche, puis se redresse : la partie continue, et la
+        // barre ne revient pas.
+        for (final Size ecran in <Size>[taille.flipped, taille]) {
+          tester.view.physicalSize = ecran;
+          await attendreLeJeu(tester);
+          toutLEcran();
+          expect(
+            tester.widget<ScenePoints>(find.byType(ScenePoints)).moteur,
+            same(partie),
+          );
+        }
+        await tester.tap(find.byKey(JeuPointsPage.retourKey));
+        await tester.pumpAndSettle();
+        expect(find.byType(LecteurLivrePage), findsOneWidget);
+        expect(barre, findsNothing);
+        await tester.tap(find.byType(DisqueRetour));
+        await tester.pumpAndSettle();
+        expect(find.byType(LecteurLivrePage), findsNothing);
+        expect(barre, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('le jeu porte sa fleche : il efface la barre lui-meme, sans '
+      'livre dessous', (WidgetTester tester) async {
+    final ControleurBarreBasse coquille = ControleurBarreBasse();
+    addTearDown(coquille.dispose);
+    await tester.pumpWidget(
+      hoteCapture(
+        EffacementBarreBasse(
+          controleur: coquille,
+          child: JeuPointsPage(
+            age: AgeLivre.enfants,
+            lecon: 'L1',
+            onRetour: () {},
+          ),
+        ),
+        surcharges: <Override>[
+          accesLivreClasseProvider.overrideWith(
+            (Ref _, LivreClasse _) async => true,
+          ),
+        ],
+      ),
+    );
+    await attendreLeJeu(tester);
+    expect(find.byKey(JeuPointsPage.retourKey), findsOneWidget);
+    expect(coquille.value, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(coquille.value, isFalse);
+  });
+
+  testWidgets('une adresse incomplete ouvre le premier jeu ; un livre sans jeu '
+      'montre le livre', (WidgetTester tester) async {
+    await _monter(tester, AppRole.student, '$adresse/jouer', _bibliotheque());
+    await attendreLeJeu(tester);
+    final ScenePoints scene = tester.widget<ScenePoints>(
+      find.byType(ScenePoints),
+    );
+    expect(scene.moteur.partie.lettres, <String>['ب', 'ت', 'ث']);
+    expect(scene.moteur.berce, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _monter(
+      tester,
+      AppRole.student,
+      '${Routes.tcBibliotheque}/${LivreClasse.priere.ressourceId}/jouer',
+      _bibliotheque(ressources: _rayon),
+    );
+    expect(find.byType(JeuPointsPage), findsNothing);
+    expect(find.byType(LecteurLivrePage), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('un livre que la direction retient : son jeu aussi', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      AppRole.student,
+      '$adresse/jouer?lecon=L2',
+      _bibliotheque(ressources: <LibraryResource>[_catalogue.last]),
+    );
+    expect(find.byType(JeuPointsPage), findsOneWidget);
+    expect(find.byType(ScenePoints), findsNothing);
+    expect(find.text(t.tc.bibliotheque.introuvable.message), findsOneWidget);
+  });
+
   test('qui ouvre l adresse d un livre : la direction aussi, et elle '
       'seulement un livre', () {
     String? decision(AppRole role, String chemin) => deciderRedirection(
@@ -367,7 +751,13 @@ void main() {
         AppRole.teacher,
         AppRole.admin,
       ]) {
-        expect(decision(role, page), isNull, reason: '${role.name} ${l.name}');
+        for (final String chemin in <String>[page, '$page/jouer']) {
+          expect(
+            decision(role, chemin),
+            isNull,
+            reason: '${role.name} ${l.name}',
+          );
+        }
       }
       for (final AppRole role in <AppRole>[
         AppRole.accountant,
@@ -381,7 +771,18 @@ void main() {
       }
     }
     expect(decision(AppRole.admin, Routes.tcBibliotheque), isNotNull);
-    expect(decision(AppRole.admin, '${Routes.tcBibliotheque}/pdf'), isNotNull);
+    for (final String ailleurs in <String>[
+      'pdf',
+      'pdf/jouer',
+      'jouer',
+      'pdf/${_livre.ressourceId}',
+    ]) {
+      expect(
+        decision(AppRole.admin, '${Routes.tcBibliotheque}/$ailleurs'),
+        isNotNull,
+        reason: ailleurs,
+      );
+    }
   });
 
   group('la liste de la direction', () {

@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/apprendre/documents_apprendre.dart';
 import '../../core/domain/enums.dart';
-import '../../core/livres_classe/livre_classe.dart' show LivreClasse;
+import '../../core/livres_classe/livre_classe.dart' show AgeLivre, LivreClasse;
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/go_route_sure.dart';
@@ -12,6 +14,7 @@ import '../../core/router/page_differee.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
+import '../livres_classe/jeu_points_page.dart' deferred as d_jeu_points;
 import '../livres_classe/lecteur_livre_page.dart' deferred as d_lecteur_livre;
 import 'bibliotheque_page.dart';
 import 'detail_ressource_page.dart';
@@ -46,6 +49,30 @@ abstract final class RoutesTcB {
 
   /// Le chemin de la fiche d'une ressource donnee.
   static String versRessource(String resourceId) => '$bibliotheque/$resourceId';
+
+  /// Le jeu d'un livre, sous l'adresse du livre.
+  static const String segmentJeu = 'jouer';
+
+  /// La lecon du jeu (« L2 »), dans l'adresse.
+  static const String parametreLecon = 'lecon';
+
+  /// La taille choisie dans le livre, dans l'adresse.
+  static const String parametreAge = 'age';
+
+  /// L'adresse du jeu d'une lecon, qu'un lien peut ouvrir. Depuis le livre, le
+  /// jeu se pose par-dessus : le navigateur garde l'adresse du livre, et
+  /// recharger y ramene.
+  static String versJeu(
+    String resourceId, {
+    required String lecon,
+    required AgeLivre age,
+  }) => Uri(
+    path: '${versRessource(resourceId)}/$segmentJeu',
+    queryParameters: <String, String>{
+      parametreLecon: lecon,
+      parametreAge: age.name,
+    },
+  ).toString();
 
   /// L'adresse de la Bibliotheque vue depuis l'Espace d'un groupe.
   ///
@@ -99,6 +126,16 @@ List<RouteBase> routesTcB() => <RouteBase>[
           context,
           state.pathParameters[RoutesTcB.parametreRessource] ?? '',
         ),
+        routes: <RouteBase>[
+          GoRouteSure(
+            path: RoutesTcB.segmentJeu,
+            builder: (BuildContext context, GoRouterState state) => _jeu(
+              context,
+              state.pathParameters[RoutesTcB.parametreRessource] ?? '',
+              state.uri.queryParameters,
+            ),
+          ),
+        ],
       ),
     ],
   ),
@@ -118,6 +155,37 @@ Widget _ressource(BuildContext context, String resourceId) {
       key: ValueKey<LivreClasse>(livre),
       livre: livre,
       onRetour: () => _retourDuLivre(context),
+      onJouer: livre == LivreClasse.apprendre
+          ? (String lecon, AgeLivre age) => unawaited(
+              GoRouter.of(context)
+                  .push(RoutesTcB.versJeu(resourceId, lecon: lecon, age: age)),
+            )
+          : null,
+    ),
+  );
+}
+
+/// Le jeu d'« Apprendre a lire ». Un autre livre n'en a pas encore : son
+/// adresse montre le livre.
+Widget _jeu(
+  BuildContext context,
+  String resourceId,
+  Map<String, String> adresse,
+) {
+  if (LivreClasse.deRessource(resourceId) != LivreClasse.apprendre) {
+    return _ressource(context, resourceId);
+  }
+  final AgeLivre age =
+      AgeLivre.depuis(adresse[RoutesTcB.parametreAge]) ?? AgeLivre.enfants;
+  final String? lecon = adresse[RoutesTcB.parametreLecon];
+  return PageDifferee(
+    cle: 'routes_tc_b.d_jeu_points',
+    charger: d_jeu_points.loadLibrary,
+    construire: () => d_jeu_points.JeuPointsPage(
+      age: age,
+      lecon: lecon,
+      onRetour: () =>
+          retourBureau(context, repli: RoutesTcB.versRessource(resourceId)),
     ),
   );
 }
@@ -145,9 +213,10 @@ void _retourDuLivre(BuildContext context) {
   retourBureau(context, repli: bibliotheque);
 }
 
-/// Le lecteur des livres, charge a la demande.
+/// Le lecteur des livres et leur jeu, charges a la demande.
 final List<MorceauDiffere> morceauxDifferesTcB = <MorceauDiffere>[
   ('routes_tc_b.d_lecteur_livre', d_lecteur_livre.loadLibrary),
+  ('routes_tc_b.d_jeu_points', d_jeu_points.loadLibrary),
 ];
 
 /// Le groupe porte par l'adresse, ou `null` quand elle n'en porte pas.

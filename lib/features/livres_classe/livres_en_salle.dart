@@ -17,9 +17,13 @@ import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/catalogue_classe.g.dart'
+    show empreintesDuPlanDAvant, pagesDAvant;
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/livres_classe/place_livre.dart'
+    show EditionsDAvant, EndroitLivre, dansLePlanDuJour, pageDAvant;
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
 import '../../core/tc_bibliotheque/library_resource.dart' show TypeRessource;
 import '../salle_seance/actions_seance.dart' show GesteDocument;
@@ -43,14 +47,8 @@ class SupportLivreClasse extends SupportDeSalle {
         pages: reglage.plan(livre).dernier,
         largeurPage: 1000,
         hauteurPage: 1700,
-        // Ce qu'on voit tant que la couverture dessinee n'est pas la : elle se
-        // reconnait a l'identifiant du document.
-        couverture: CouvertureRessource(
-          indexTeinte: 1 + livre.index,
-          motif: MotifCouverture.lignes,
-          monogramme: '',
-          type: TypeRessource.lecon,
-        ),
+        // La couverture dessinee se reconnait a l'identifiant du document.
+        couverture: const CouvertureRessource(type: TypeRessource.lecon),
         page: (BuildContext _, int numero) => PageLivreClasse(
           key: ValueKey<String>('${livre.name}-${reglage.garde}-$numero'),
           livre: livre,
@@ -117,9 +115,32 @@ class SupportLivreClasse extends SupportDeSalle {
   /// Vrai quand la page retenue avec [garde] porte le meme numero ici.
   bool memesPages(String garde) => garde.split('@').first == version;
 
+  /// Le numero, ici, de la page [page] retenue avec [garde] ; `null` quand il
+  /// faut lire le livre pour le dire. Un livre dessine a les memes pages dans
+  /// tout reglage ; quand son plan a change depuis, il dit ou est passee chacune
+  /// ([pageDAvant]) : la version finit par le debut de l'empreinte.
+  int? pageRetenue(
+    String garde,
+    int page, {
+    EditionsDAvant editions = pagesDAvant,
+  }) {
+    if (memesPages(garde)) return page;
+    if (!livre.dessine) return null;
+    return borner(
+      pageDAvant(
+            livre.parties.single,
+            garde.split('-').last,
+            page,
+            editions: editions,
+          ) ??
+          page,
+    );
+  }
+
   /// L'endroit retenu avec une page ([versionRetenue]) ; `null` s'il n'y est
-  /// pas.
-  static ({PartieLivre partie, LieuLivre lieu})? endroitDe(String garde) {
+  /// pas. Retenu dans l'ancien plan d'« Apprendre a lire », il rend la lecon
+  /// qui enseigne aujourd'hui la meme chose.
+  static EndroitLivre? endroitDe(String garde) {
     final List<String> p = garde.split('@').last.split('.');
     final PartieLivre? partie = PartieLivre.values
         .where((PartieLivre x) => x.name == p.first)
@@ -128,7 +149,23 @@ class SupportLivreClasse extends SupportDeSalle {
       for (final String x in p.skip(1)) ?int.tryParse(x),
     ];
     if (partie == null || n.length != 3) return null;
-    return (partie: partie, lieu: LieuLivre(n[0], n[1], n[2]));
+    final LieuLivre lieu = LieuLivre(n[0], n[1], n[2]);
+    return _planDAvant(garde)
+        ? dansLePlanDuJour(partie, lieu)
+        : (partie: partie, lieu: lieu);
+  }
+
+  /// Vrai quand [garde] vient d'un livre de l'ancien plan : sa version finit
+  /// par le debut de l'empreinte de chacun de ses fichiers ([versionDe]).
+  static bool _planDAvant(String garde) {
+    final String debuts = garde.split('@').first.split('-').last;
+    return <String>[
+      for (int i = 0; i + 4 <= debuts.length; i += 4)
+        debuts.substring(i, i + 4),
+    ].any(
+      <String>{for (final String e in empreintesDuPlanDAvant) e.substring(0, 4)}
+          .contains,
+    );
   }
 
   @override
@@ -296,7 +333,7 @@ Future<int> pageAuMemeEndroit(
 Future<int> pageDuLieu(
   LivreClasse livre,
   ReglageLivre reglage,
-  ({PartieLivre partie, LieuLivre lieu}) endroit,
+  EndroitLivre endroit,
   Future<LivreLu> Function(String fichier) lire,
 ) async {
   final VoletLivre volet = reglage
@@ -318,20 +355,30 @@ typedef RetenueLivre = ({
 });
 
 /// La page ou rouvrir un livre dont la taille, ou la mise en page, a change
-/// depuis : le meme endroit.
-final FutureProviderFamily<int, RetenueLivre> pageRetenueLivreProvider =
-    FutureProvider.family<int, RetenueLivre>((Ref ref, RetenueLivre r) {
+/// depuis : le meme endroit. `null` : retenue sans son endroit, dans des pages
+/// que l'application n'a plus, elle ne dit pas ou l'on en etait, et son numero
+/// ouvrirait une autre lecon (pilote, 25/12/2026 : l'ancienne page 41 des lettres
+/// ouvrait la lecon 15).
+final FutureProviderFamily<int?, RetenueLivre> pageRetenueLivreProvider =
+    FutureProvider.family<int?, RetenueLivre>((Ref ref, RetenueLivre r) async {
       Future<LivreLu> lire(String fichier) =>
           ref.watch(livreLuProvider(fichier).future);
-      final ({PartieLivre partie, LieuLivre lieu})? endroit =
-          SupportLivreClasse.endroitDe(r.version);
-      return endroit != null
-          ? pageDuLieu(r.livre, r.reglage, endroit, lire)
-          : pageAuMemeEndroit(
+      final EndroitLivre? endroit = SupportLivreClasse.endroitDe(r.version);
+      if (endroit != null) return pageDuLieu(r.livre, r.reglage, endroit, lire);
+      final ReglageLivre de = SupportLivreClasse.reglageDe(
+        r.version,
+        sinon: r.reglage,
+      );
+      final bool encoreLa =
+          SupportLivreClasse.versionDe(r.livre, de) ==
+          r.version.split('@').first;
+      return r.livre.dessine || encoreLa
+          ? pageAuMemeEndroit(
               r.livre,
-              de: SupportLivreClasse.reglageDe(r.version, sinon: r.reglage),
+              de: de,
               vers: r.reglage,
               page: r.page,
               lire: lire,
-            );
+            )
+          : null;
     }, retry: (int _, Object _) => null);

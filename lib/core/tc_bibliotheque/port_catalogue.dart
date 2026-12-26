@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../tc_telechargement/port_etat_offline.dart';
-import 'content_position.dart';
 import 'library_resource.dart';
 
 /// Un filtre simple du catalogue (spec section 6.1).
@@ -78,30 +77,6 @@ class FiltreCatalogue {
   );
 }
 
-/// « Continuer » : la derniere ressource ouverte et la derniere position.
-@immutable
-class ReprisLecture {
-  /// Cree une reprise.
-  ///
-  /// Non `const` : l'assertion d'UTC lit un getter d'instance, qui ne
-  /// s'evalue pas a la compilation. L'invariant de temps l'emporte sur la
-  /// canonicalisation.
-  ReprisLecture({
-    required this.ressource,
-    required this.position,
-    required this.vueLeUtc,
-  }) : assert(vueLeUtc.isUtc, 'tout DateTime d un contrat est en UTC');
-
-  /// La ressource a reprendre.
-  final LibraryResource ressource;
-
-  /// Ou la reprendre.
-  final ContentPosition position;
-
-  /// Quand elle a ete vue pour la derniere fois, en UTC.
-  final DateTime vueLeUtc;
-}
-
 /// Le catalogue de la Bibliotheque (CONTRACTS section 4).
 ///
 /// **Une seule Bibliotheque.** Ce port sert hors classe et en classe ; il
@@ -128,9 +103,6 @@ abstract class PortCatalogue {
     String requete, {
     FiltreCatalogue? filtre,
   });
-
-  /// « Continuer » : derniere ressource et derniere position.
-  Future<ReprisLecture?> derniereLecture();
 
   /// Les rayons de la Bibliotheque, par ordre croissant, y compris un rayon
   /// sans document : la place du second rayon existe meme vide. Les intitules

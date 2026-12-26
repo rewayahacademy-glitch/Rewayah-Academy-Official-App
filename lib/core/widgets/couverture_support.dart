@@ -2,11 +2,9 @@
 //
 //
 // Deux maquettes, un seul composant :
-// - **la collection de l'academie** : les violets de la marque
-// ([AppCouleursCouverture.academie]), le dos, un filet blanc, un repere («
-// Etape 1 »), le titre dans la police des titres de l'application, l'ornement
-// de la marque en blanc. Ce qui distingue deux livres : le titre, le repere et
-// la nuance de violet, jamais une couleur etrangere ;
+// - **un livre ou un document** ([CouvertureDocument]) : la couleur du livre,
+// ou celle de la sorte de document, son titre, le cadre « Le jardin » (directeur,
+// 23/12/2026) ;
 // - **le Coran** : violet profond de la marque, double filet lavande,
 // medaillon, « القرآن الكريم » en arabe dans la police KFGQPC Uthman Taha
 // Naskh, l'edition dessous. Aucune marque de l'academie (ce n'est pas un livre
@@ -26,12 +24,11 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
-import 'brand_logo.dart' show FondLogo;
+import 'couverture_document.dart';
 import 'image_livre.dart';
-import 'ornement_marque.dart';
 
-/// La couverture d'un support : un livre de la collection de l'academie, ou
-/// la couverture standard du Coran.
+/// La couverture d'un support : un livre, un document, ou la couverture standard
+/// du Coran. La meme dans la Bibliotheque et sur l'etagere de la salle.
 ///
 /// **Aucune couleur n'est posee ici** : elles viennent de
 /// [AppCouleursCouverture], identiques en clair et en sombre (une couverture
@@ -46,6 +43,7 @@ class CouvertureSupport extends StatelessWidget {
     this.mention,
     this.repere,
     this.livre,
+    this.aSonImage = false,
     super.key,
   });
 
@@ -54,8 +52,7 @@ class CouvertureSupport extends StatelessWidget {
   /// son titre arabe).
   final String titre;
 
-  /// Le type (Coran ou non) et la nuance, calcules une fois pour toutes
-  /// ([CouvertureRessource]) : la meme ressource a toujours la meme couverture.
+  /// Ce qui choisit la couverture : le type du support.
   final CouvertureRessource couverture;
 
   /// Une mention courte sous le titre (« A valider »), ou `null`.
@@ -69,6 +66,9 @@ class CouvertureSupport extends StatelessWidget {
   /// la couverture qui porte sa mention.
   final CouvertureLivre? livre;
 
+  /// Vrai quand une image deposee par la direction arrive par-dessus.
+  final bool aSonImage;
+
   /// Le rapport largeur sur hauteur : celui d'un livre, jamais un carre.
   static const double rapport = 3 / 4;
 
@@ -77,17 +77,6 @@ class CouvertureSupport extends StatelessWidget {
 
   /// La part du blanc reprise par le dos et le filet de l'academie.
   static const double opaciteFilet = 0.36;
-
-  /// La paire d'une teinte de couverture du catalogue (`VignetteRessource`) :
-  /// l'index 0 est celui du Coran (`surfaceQuran`), les autres viennent de
-  /// `AppPalette.teintesIdentite` (decision D-18).
-  static AppColorPair teinteDe(AppPalette palette, int index) =>
-      index == 0 ? palette.surfaceQuran : palette.teinteCouverture(index - 1);
-
-  /// La nuance de la collection de l'academie, stable pour un support.
-  static AppColorPair nuanceAcademie(CouvertureRessource couverture) =>
-      AppCouleursCouverture.academie[couverture.indexTeinte %
-          AppCouleursCouverture.academie.length];
 
   /// Vrai pour la couverture du Coran.
   bool get coran => couverture.type == TypeRessource.quran;
@@ -106,12 +95,13 @@ class CouvertureSupport extends StatelessWidget {
             LayoutBuilder(
               builder: (BuildContext context, BoxConstraints c) => coran
                   ? _CouvertureCoran(largeur: c.maxWidth)
-                  : _CouvertureAcademie(
-                      largeur: c.maxWidth,
+                  : CouvertureDocument(
                       titre: titre,
+                      type: couverture.type,
+                      livre: mention == null ? livre : null,
+                      aSonImage: aSonImage,
                       repere: repere,
                       mention: mention,
-                      nuance: nuanceAcademie(couverture),
                     ),
             ),
             if (livre case final CouvertureLivre l when mention == null)
@@ -121,126 +111,6 @@ class CouvertureSupport extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Un livre de l'academie : violet de la marque, dos, filet blanc, repere,
-/// titre, ornement.
-class _CouvertureAcademie extends StatelessWidget {
-  const _CouvertureAcademie({
-    required this.largeur,
-    required this.titre,
-    required this.repere,
-    required this.mention,
-    required this.nuance,
-  });
-
-  final double largeur;
-  final String titre;
-  final String? repere;
-  final String? mention;
-  final AppColorPair nuance;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final Color filet = nuance.onBackground.withValues(
-      alpha: CouvertureSupport.opaciteFilet,
-    );
-    final double dos = largeur / 12;
-    final double marge = largeur / 16;
-    final String? repere = this.repere;
-    final String? mention = this.mention;
-    return DecoratedBox(
-      decoration: nuance.decoration(borderRadius: AppRadius.arrondiXs),
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          // Le dos du livre, au debut de la ligne (a droite en arabe).
-          PositionedDirectional(
-            start: 0,
-            top: 0,
-            bottom: 0,
-            width: dos,
-            child: ColoredBox(color: filet),
-          ),
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              dos + marge,
-              marge,
-              marge,
-              marge,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.fromBorderSide(BorderSide(color: filet)),
-                borderRadius: AppRadius.arrondiXs,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(marge),
-                child: _Ajuste(
-                  mots: titre,
-                  style: textes.titleMedium ?? const TextStyle(),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (repere != null) ...<Widget>[
-                        Text(
-                          repere,
-                          textAlign: TextAlign.center,
-                          style: nuance.applyTo(
-                            AppTypography.capitales(
-                              textes.labelSmall ?? const TextStyle(),
-                            ),
-                          ),
-                        ),
-                        Ecart.vSm,
-                      ],
-                      Text(
-                        titre,
-                        textAlign: TextAlign.center,
-                        style: nuance.applyTo(
-                          textes.titleMedium ?? const TextStyle(),
-                        ),
-                      ),
-                      Ecart.vMd,
-                      // M-14 et M-28 : l'ornement officiel, blanc sur le
-                      // violet de marque (README du logo : `blanc/` sur fond
-                      // violet). Le logo, lui, ne se pose jamais dans une
-                      // liste (README, « Placement »).
-                      const OrnementMarque(fond: FondLogo.violet),
-                      if (mention != null) ...<Widget>[
-                        Ecart.vSm,
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.fromBorderSide(
-                              BorderSide(color: nuance.onBackground),
-                            ),
-                            borderRadius: AppRadius.arrondiFull,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                              vertical: AppSpacing.xs,
-                            ),
-                            child: Text(
-                              mention,
-                              style: nuance.applyTo(
-                                textes.labelSmall ?? const TextStyle(),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

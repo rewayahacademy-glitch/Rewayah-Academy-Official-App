@@ -7,7 +7,6 @@ import '../../core/tc_telechargement/port_etat_offline.dart';
 
 /// Le titre d'une section du catalogue.
 String libelleSection(IdSectionCatalogue id) => switch (id) {
-  IdSectionCatalogue.continuer => t.tc.bibliotheque.sections.continuer,
   IdSectionCatalogue.pourCeGroupe => t.tc.bibliotheque.sections.pourCeGroupe,
   IdSectionCatalogue.recents => t.tc.bibliotheque.sections.recents,
   IdSectionCatalogue.tousLesSupports =>

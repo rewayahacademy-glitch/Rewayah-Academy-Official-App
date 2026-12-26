@@ -43,6 +43,7 @@ class SupportBibliotheque {
     required this.couverture,
     this.onOuvrir,
     this.pageArret,
+    this.auDebut = false,
     this.aValider = false,
     this.repere,
     this.note,
@@ -72,6 +73,17 @@ class SupportBibliotheque {
 
   /// La page ou la classe s'est arretee (ou celle qu'elle voit), ou `null`.
   final int? pageArret;
+
+  /// Ses pages ont change, et l'on ne sait pas, ou pas encore, ou la classe
+  /// s'etait arretee : [pageArret] est la premiere page, et une phrase le dit.
+  final bool auDebut;
+
+  /// Ou la classe en est, a la page [page] : ce qu'elle voit, ou s'est arretee.
+  String endroit(int page) => partage
+      ? t.salle.etagere.classeVoit(page: page)
+      : auDebut
+      ? t.salle.etagere.auDebut
+      : t.salle.etagere.reprise(page: page);
 
   /// Support de demonstration a valider par la direction : jamais presente
   /// comme officiel.
@@ -585,20 +597,17 @@ class _Legende extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.xs,
       children: <Widget>[
-        // Une couverture dessinee porte le nom du livre en petits caracteres :
-        // il s'ecrit ici a la taille des textes de la personne.
-        if (CouvertureLivre.de(id: support.id, type: support.couverture.type) !=
-            null)
-          Text(
-            support.titre,
-            style: palette.inkStrong.applyTo(
-              textes.titleSmall ?? const TextStyle(),
-            ),
+        // Une couverture porte le titre en petits caracteres : il s'ecrit ici a
+        // la taille des textes de la personne.
+        Text(
+          support.titre,
+          style: palette.inkStrong.applyTo(
+            textes.titleSmall ?? const TextStyle(),
           ),
-        Text(switch ((support.pageArret, support.partage)) {
-          (final int page, true) => t.salle.etagere.classeVoit(page: page),
-          (final int page, false) => t.salle.etagere.reprise(page: page),
-          (null, _) =>
+        ),
+        Text(switch (support.pageArret) {
+          final int page => support.endroit(page),
+          null =>
             support.onOuvrir == null
                 ? t.salle.etagere.nonOuvrable
                 : support.detail,
@@ -769,9 +778,7 @@ class _Dernier extends StatelessWidget {
                 ),
               ),
               Text(
-                support.partage
-                    ? t.salle.etagere.classeVoit(page: page)
-                    : t.salle.etagere.reprise(page: page),
+                support.endroit(page),
                 style: palette.inkMuted.applyTo(
                   textes.bodySmall ?? const TextStyle(),
                 ),

@@ -57,13 +57,10 @@ class _NavigationDemo implements PortNavigationCoran {
   Future<int?> pageDe(CibleCoran cible) async => null;
 
   @override
-  Future<PositionLecture?> dernierePositionPersonnelle() async => null;
-
-  @override
-  Future<bool> memoriserPositionPersonnelle(
-    PositionLecture position, {
-    required OrigineNavigation origine,
-  }) async => false;
+  LectureCoran ouvrir({
+    void Function(PositionLecture place)? asseoir,
+    void Function(PositionLecture place)? proposer,
+  }) => const _LectureDemo();
 
   @override
   Future<PositionLecture?> positionDeGroupe(String sessionId) async => null;
@@ -71,4 +68,30 @@ class _NavigationDemo implements PortNavigationCoran {
   @override
   Future<List<ResultatRechercheCoran>> rechercheRapide(String requete) async =>
       const <ResultatRechercheCoran>[];
+}
+
+/// Rien de commence, et rien ne se garde.
+class _LectureDemo implements LectureCoran {
+  const _LectureDemo();
+
+  @override
+  String? get enfant => null;
+
+  @override
+  Future<PositionLecture?> get place async => null;
+
+  @override
+  void tourner() {}
+
+  @override
+  bool garder(PageArretee page) => false;
+
+  @override
+  void envoyer() {}
+
+  @override
+  void rouvrir() {}
+
+  @override
+  void fermer([PageArretee? derniere]) {}
 }

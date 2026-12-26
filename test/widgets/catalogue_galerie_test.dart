@@ -78,6 +78,9 @@ const List<String> composantsDuCatalogue = <String>[
   // Section 2 : ce que la refonte a produit en chemin, hors liste d'origine.
   'MarquePage',
   'BrandLogo',
+  // La couverture d'un document sans image : le cadre des livres, son titre
+  // dedans (idee M).
+  'CouvertureDocument',
   // #Ra_staff : l'identite de l'equipe.
   'MarqueStaff',
   // L'ornement, signature discrete ; le separateur vit dans le meme fichier et

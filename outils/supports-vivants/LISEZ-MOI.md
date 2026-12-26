@@ -1,0 +1,113 @@
+# Les supports vivants : comment en faire un
+
+Sayyid Bilal et Sayyida Khadija accompagnent, et c'est **l'élève qui fait** : il pose les points, passe l'eau sur les bras, guide le corps dans la prière, lit
+le Coran du doigt. Quatre supports aujourd'hui : `lettres`, `ablutions`, `priere`, `coran`. Trois tons : enfant, adolescent, adulte.
+
+Un support a **deux visages et les mêmes étapes** : la **planche**, que l'enseignant montre en classe (sans un son), et la **leçon**, que l'élève ouvre chez lui
+à l'endroit exact où la classe s'est arrêtée.
+
+- La stratégie : `docs/current/SUPPORTS-BIBLIOTHEQUE/DU-COURS-A-LA-MAISON.md`.
+- Où on en est, ce que le directeur a choisi : `LECONS-VIVANTES-ETAT.md`. Ses paroles : `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`.
+- Les interactions, en mots et en mesures (avant, pendant, après ; les voix ; une parole à apprendre ; le Coran en texte) : `INTERACTIONS-SUPPORTS.md`.
+- Les sources religieuses, les études, le droit de se servir des voix : `REFERENCES-LECONS-VIVANTES.md` (même dossier).
+
+## Ce qu'il y a ici
+
+| Dossier | Rôle |
+| :--- | :--- |
+| `moteur/support.ts` | **Le socle de tous les supports** : les étapes, ce qu'on demande à l'élève, les objectifs (les portes), la parole à dire, la main qui montre, la fin, ce qui repart vers l'enseignant. Un support n'écrit que ses scènes. |
+| `moteur/troupe.tsx`, `Presentateur.tsx`, `visages.ts` | Les deux personnages et **la régie** : jamais deux voix à la fois ; la voix en cours va jusqu'à sa virgule, puis l'autre répond. `silence()` : attendre que personne ne parle. `recueillir()` : visages calmes pendant une récitation. |
+| `moteur/invocation.ts`, `paroles.ts` | **Une parole à apprendre** : écouter, répéter, par cœur. Le texte des neuf paroles, vérifié contre le document validé. |
+| `moteur/voix.ts`, `sons.ts`, `recitation.ts` | Le son. `sons.ts` : les sons du lecteur, prêts en mémoire. `recitation.ts` : le cheikh lit, chaque mot s'allume quand il le dit, les enfants répètent. |
+| `moteur/main.ts`, `scene.ts`, `gestes.ts` | La main qui montre ; le décor et les corps qui bougent ; les gestes communs. |
+| `moteur/planche.ts`, `direct.ts`, `demo.tsx` | La planche de l'enseignant ; ce que la classe partage en direct ; la démonstration à deux rôles. |
+| `moteur/studio.tsx`, `trouvees.tsx` | Le studio où le lecteur enregistre ; les vraies voix trouvées, à écouter. |
+| `moteur/classe.ts` | **Les pages pour la classe**, à feuilleter aux trois tailles : sept livres, sans jeu et sans son. Ils sont composés dans `outils/supports-classe/`. |
+| `moteur/illustre.ts` | Une page illustrée : un geste, un dessin, une parole. Un dessin de 1000 sur 1700, le même partout. |
+| `supports/classe/` | Les dessins de ces pages : `gestes.ts` (les ablutions), `figures.ts` (les postures de la prière, sans visage, en quatre versions), `moments.ts` (les dix-neuf moments des invocations). |
+| `supports/<support>/` | `lecon.ts` (l'élève), `planche.ts` (l'enseignant), et ses dessins. La liste : `supports/index.ts`. |
+| `supports/coran/mushaf.ts` | **Le Coran aux grands mots, seulement le texte.** Il sert aussi à la Fatiha de la prière. |
+| `supports/lettres/carnet.ts` | **Ce qui se remplit pendant une leçon de lettres** : le phare (enfant), le mot du Coran (adolescent), le tableau (adulte). Le scénario : `docs/current/SUPPORTS-BIBLIOTHEQUE/SCENARIO-LETTRES.md`. |
+| `lecons/<leçon>/repliques.py` | Ce qu'ils disent, scène par scène et ton par ton. Il écrit `repliques.json`. `lecons/commun` : ce qui sert partout. |
+| `lecons/<leçon>/mesures.json`, `lecteur-mesures.json` | Des nombres seulement : débuts, mots, lèvres. |
+| `lecons/lecteur.json` | **Les vraies voix** : d'où vient chaque son, où il commence, à qui le créditer. |
+| `voix/` | La fabrication des voix, le calage du Coran (`caler_coran.py`), l'assemblage. |
+| `page/` | La page que le directeur ouvre. `donnees.mjs` vérifie le Coran (38 sourates, 571 versets) et chaque mot arabe des paroles. |
+| `essais/` | L'élève-robot, les deux appareils, le studio. |
+
+## Les maquettes des pages intérieures (23/12/2026)
+
+`maquettes/pages.ts` dessine cinq pages (le Coran, les lettres, tout l'alphabet, les voyelles, une invocation) en trois propositions, claires et sombres. `moteur/ligne.ts` remplit une ligne d'un bord à
+l'autre : l'espace entre les mots, et l'allongement des liaisons, au dessin seulement ; ses règles sont écrites en tête du fichier. `node maquettes/photos.mjs <sortie>` fait les images ;
+`maquettes/page.html` est la page où le directeur choisit. Quand il aura choisi, la proposition retenue passe dans `moteur/classe.ts`, et ce dossier s'en va.
+
+## Refaire la page
+
+```
+npm ci
+bash voix/ranger.sh reprendre sortie          # reprend voix et lecteur du dépôt Hugging Face PRIVÉ (supports-2026-12/page/)
+node page/construire.mjs sortie               # sortie/ n'est jamais versionné
+```
+
+## L'essayer avant de la montrer
+
+```
+bash essais/tous.sh <adresse> <dossier>       # le robot fait ce que la main lui montre : s'il va au bout, la main montre juste
+PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale : jamais deux voix à la fois (PARLE=2 : il tape sans arrêt)
+node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
+node essais/apprendre.js <adresse>            # quarante et une situations d'élève : réécouter dix fois, bloquer sur un mot, aller au verset 5, perdre la connexion…
+node essais/ecrans.js <adresse>               # sept écrans, 38 sourates, trois grandeurs : aucun mot coupé, aucun bouton hors de vue
+node essais/classe.js <adresse>               # les sept livres de classe sur sept écrans (961 pages de texte, 1440 pages illustrées, et les pages de garde) : aucun mot coupé, le Coran entier, les mêmes lignes partout, et sur une page anglaise aucun mot français
+node essais/traits.mjs                       # sans page : chaque mot du Mushaf entier et de nos paroles, aucun trait ailleurs qu'entre deux lettres
+node essais/couverture.js <adresse>          # la page de garde de chaque livre : avancer, revenir, sauter, changer d'âge, et retrouver l'endroit
+node essais/a-relire.js <adresse de la page à relire>   # répondre, changer d'avis, signaler un texte, rouvrir ; et la vérité si rien ne s'enregistre
+node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une phrase, son coupé, départ : aucune erreur
+node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
+node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt
+```
+
+## Faire les voix de Bilal et Khadija
+
+```
+export ATELIER=/un/dossier/hors/du/depot
+bash voix/atelier.sh preparer <leçon>         # copie l'usine des vidéos, sans la modifier
+bash voix/atelier.sh voix <leçon> 3           # trois prises par scène
+bash voix/atelier.sh mesurer <leçon>          # choisit la meilleure prise, cale les mots et les lèvres
+python voix/rassembler.py <support> sortie    # un fichier par ton, et mesures.json
+bash voix/ranger.sh garder sortie             # tout ranger dans le dépôt privé
+```
+
+## Ajouter une vraie voix
+
+1. **Le droit d'abord** : la page qui le dit, son adresse, la date de lecture, dans `REFERENCES-LECONS-VIVANTES.md`. Pas de droit écrit, pas de voix.
+2. La source et l'extrait (début, fin) dans `lecons/lecteur.json`. Couper entre deux paroles, jamais dedans.
+3. `python voix/lecteur.py <dossier des sources> sortie`, puis `sortie` se range dans le dépôt privé. Une voix prise dans une pièce qui résonne : `net` et `aigus` dans
+   `lecteur.json`, et `NETTOYEUR=<deepfilter.onnx>` (`voix/nettoyer.py` dit où le prendre). Puis `python voix/caler_paroles.py sortie` : chaque mot s'allume quand il se dit.
+4. Pour le Coran, chaque mot se cale sur la voix du cheikh, et **on contrôle avant de s'en servir** (un fichier « sourate 86 » était la sourate 85) :
+
+   ```
+   bash voix/coran/prendre.sh <travail> 112                 # la lecture, le texte, les durées connues, les sons entendus, qui parle quand
+   python voix/caler_coran.py <travail> <travail>/texte.json <travail>/cale.json 112
+   python voix/coran/controler.py <travail>                 # quatre contrôles qui ne se connaissent pas
+   ```
+
+   `voix/lecteur.py` attend ce dossier sous `<dossier des sources>/coran`. Un autre lecteur se cale de la même façon : il suffit de poser ses fichiers
+   à la place. S'il n'y a pas d'enfants qui répètent, `caler_coran.py` est à adapter : il cherche chaque phrase deux fois.
+5. Un enseignant l'écoute. Tant que ce n'est pas fait, on le dit.
+
+## Les règles qui ne se discutent pas
+
+1. **La voix de synthèse ne dit jamais l'arabe**, et jamais de voix clonée. Un son qui manque se dit : « elle n'est pas encore enregistrée ».
+2. **Le Coran ne se retape pas** : il se lit dans `web/livres/madina15-*`, avec sa police, et seulement elle.
+3. **Aucune voix, aucune vidéo dans ce dépôt** : il est public.
+4. **On ne se moque jamais de l'élève.** Ce sont Bilal et Khadija qui se trompent. Ni note, ni classement ; à la fin : « acquis », ou « à renforcer ».
+5. **Rien ne descend jusqu'à la cheville** chez un homme ; la prière se fait comme le livret du cheikh Ibn Baz la décrit ; aucune plaisanterie pendant une position
+   ou une récitation ; aucun prophète, ange ou compagnon.
+6. Pour un débutant, **une seule chose à la fois** : une parole par position, trois ou quatre lignes par page.
+7. **Un seul son à la fois** : tout son du lecteur passe par `lecteurParle` (`moteur/voix.ts`), qui fait taire les personnages et les bruits, puis les laisse
+   reprendre ; et la régie ne laisse jamais deux personnages parler ensemble. Un support n'a rien à écrire pour cela. Une remarque pour rire : `remarque()`,
+   jamais `reagit()` (elle attend son tour, ou ne se dit pas).
+   **Dans un temps qu'un geste peut couper, tout s'attend sur la même étape** (`f.attend(…)`) : sinon l'ancien temps continue en cachette dans le nouveau.
+   **Un nom de style ne sert qu'à une chose** : `.ecoute` a servi deux fois, et la page du Coran rapetissait pendant la lecture. `essais/ecrans.js` surveille.
+8. **Rien ne recouvre une lettre.** Les points de nos leçons sont ronds (`arabeRond`, `Lettre`) ; ceux du Coran restent ceux de sa police.
+9. Les mots de Rewayah : compétence `mots-rewayah`. Pas de musique, pas de cloche.

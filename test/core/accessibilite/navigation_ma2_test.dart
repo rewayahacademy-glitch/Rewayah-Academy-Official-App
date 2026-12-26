@@ -46,21 +46,12 @@ Finder _nomme(Key forme, String libelle) => find.descendant(
 /// Un corpus vide : le Coran s'ouvre sans Supabase.
 class _CoranVide implements ServiceCoran {
   @override
-  Future<String?> editionCourante() async => 'edition-test';
-  @override
   Future<List<Sourate>?> sourates() async => const <Sourate>[];
   @override
   Future<PageCoran?> page(int numero) async =>
       PageCoran(numero: numero, versets: const <VersetCoran>[]);
   @override
   Future<int?> pageDe(int sourate, int verset) async => null;
-  @override
-  Future<PositionLecture?> position(String profilId) async => null;
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async => true;
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;
 }

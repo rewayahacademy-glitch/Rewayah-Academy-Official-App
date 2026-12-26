@@ -20,9 +20,6 @@ class _FauxServiceCoran implements ServiceCoran {
   final List<String> demandes = <String>[];
 
   @override
-  Future<String?> editionCourante() async => 'edition-test';
-
-  @override
   Future<List<Sourate>?> sourates() async => const <Sourate>[];
 
   @override
@@ -34,15 +31,6 @@ class _FauxServiceCoran implements ServiceCoran {
     demandes.add('$sourate:$verset');
     return pages['$sourate:$verset'];
   }
-
-  @override
-  Future<PositionLecture?> position(String profilId) async => null;
-
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async => true;
 
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;

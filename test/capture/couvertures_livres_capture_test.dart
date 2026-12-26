@@ -51,12 +51,12 @@ void main() {
     setUp(() {
       masquerRubanDebug();
       if (!avant) {
-        ImageLivre.imageDesTests = (CouvertureLivre c) =>
-            FileImage(File('web/livres/couvertures/${c.fichier}'));
+        ImageDuSite.imageDesTests = (String chemin) =>
+            FileImage(File('web/livres/$chemin'));
       }
     });
     tearDown(() {
-      ImageLivre.imageDesTests = null;
+      ImageDuSite.imageDesTests = null;
       LocaleSettings.setLocaleSync(AppLocale.fr);
     });
 
@@ -120,7 +120,7 @@ void main() {
                     id: 'coran',
                     titre: 'Coran',
                     detail: t.salle.etagere.jamaisOuvert,
-                    couverture: CouvertureRessource.coran('Coran'),
+                    couverture: const CouvertureRessource.coran(),
                     onOuvrir: () {},
                   ),
                   for (final (CouvertureLivre c, String nom) in _livres)

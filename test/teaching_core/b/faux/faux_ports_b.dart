@@ -101,10 +101,6 @@ class CatalogueEnEchec implements PortCatalogue {
   );
 
   @override
-  Future<ReprisLecture?> derniereLecture() =>
-      Future<ReprisLecture?>.error(const EchecCatalogue('lecture refusee'));
-
-  @override
   Future<List<RayonBibliotheque>> rayons() =>
       Future<List<RayonBibliotheque>>.error(
         const EchecCatalogue('lecture refusee'),
@@ -123,12 +119,7 @@ class CatalogueGroupeRefuse implements PortCatalogue {
   CatalogueGroupeRefuse({
     List<LibraryResource> ressources = const <LibraryResource>[],
     List<String> recents = const <String>[],
-    ReprisLecture? reprise,
-  }) : _vu = CatalogueLocal(
-         ressources: ressources,
-         ordreRecents: recents,
-         reprise: reprise,
-       );
+  }) : _vu = CatalogueLocal(ressources: ressources, ordreRecents: recents);
 
   final CatalogueLocal _vu;
 
@@ -154,9 +145,6 @@ class CatalogueGroupeRefuse implements PortCatalogue {
     String requete, {
     FiltreCatalogue? filtre,
   }) => _vu.rechercher(requete, filtre: filtre);
-
-  @override
-  Future<ReprisLecture?> derniereLecture() => _vu.derniereLecture();
 
   @override
   Future<List<RayonBibliotheque>> rayons() => _vu.rayons();
@@ -300,7 +288,6 @@ List<Override> surchargesCatalogue({
       const <String, List<ResourceVersion>>{},
   Map<String, List<String>> assignations = const <String, List<String>>{},
   List<String> recents = const <String>[],
-  ReprisLecture? reprise,
   Map<String, List<DownloadAsset>> artefacts =
       const <String, List<DownloadAsset>>{},
   Map<String, List<int>> octets = const <String, List<int>>{},
@@ -323,7 +310,6 @@ List<Override> surchargesCatalogue({
             ressources: ressources,
             assignationsParGroupe: assignations,
             ordreRecents: recents,
-            reprise: reprise,
           ),
     ),
     portVersionsRessourceProvider.overrideWithValue(

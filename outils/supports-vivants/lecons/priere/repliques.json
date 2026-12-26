@@ -1,0 +1,466 @@
+{
+ "tons": {
+  "enfant": [
+   "pe0",
+   "pe1",
+   "pe2",
+   "pe3",
+   "pe4"
+  ],
+  "adolescent": [
+   "pa1",
+   "pa2"
+  ],
+  "adulte": [
+   "pd1",
+   "pd2"
+  ]
+ },
+ "scenes": {
+  "pe0": [
+   {
+    "id": "pe01",
+    "qui": "k",
+    "texte": "Aujourd'hui, Bilal, c'est notre élève qui te guide. Pose ton doigt, et glisse : il bouge avec toi !",
+    "s": "enthousiaste",
+    "e": "surpris"
+   },
+   {
+    "id": "pe02",
+    "qui": "b",
+    "texte": "Je suis prêt. Et je ne dis plus un mot.",
+    "s": "sourire",
+    "e": "interroge"
+   },
+   {
+    "id": "pe03",
+    "qui": "k",
+    "texte": "Toi ? Plus un mot ?",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "pe04",
+    "qui": "b",
+    "texte": "Dans la prière, on ne bavarde pas. Même moi.",
+    "s": "tendre",
+    "e": "touche",
+    "g": "coeur",
+    "vif": 1
+   }
+  ],
+  "pe1": [
+   {
+    "id": "pe05",
+    "qui": "k",
+    "texte": "Debout, tourné vers la Kaaba. On lève les mains, et on dit : Allah est le plus grand.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe06",
+    "qui": "k",
+    "texte": "La main droite sur la gauche, sur la poitrine. Et on récite la Fatiha.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe10",
+    "qui": "k",
+    "texte": "On s'incline. Le dos bien droit, les mains sur les genoux.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe11",
+    "qui": "k",
+    "texte": "On dit trois fois : gloire à mon Seigneur, le Très Grand.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe13",
+    "qui": "k",
+    "texte": "On se relève, et on reste bien droit. Sans se presser.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe14",
+    "qui": "k",
+    "texte": "On dit : notre Seigneur, à toi la louange.",
+    "s": "grave",
+    "e": "grave"
+   }
+  ],
+  "pe2": [
+   {
+    "id": "pe20",
+    "qui": "k",
+    "texte": "On se prosterne. Sept parties du corps touchent le sol. Tu les trouves ?",
+    "s": "tendre",
+    "e": "grave"
+   },
+   {
+    "id": "pe21",
+    "qui": "k",
+    "texte": "Le front, avec le nez. | Les deux mains. | Les deux genoux. | Le bout des deux pieds.",
+    "dit": "Le front, avec le nez. Les deux mains. Les deux genoux. Le bout des deux pieds.",
+    "s": "tendre",
+    "e": "grave"
+   },
+   {
+    "id": "pe22",
+    "qui": "k",
+    "texte": "C'est là qu'on est le plus près d'Allah.",
+    "s": "touche",
+    "e": "touche"
+   },
+   {
+    "id": "pe23",
+    "qui": "k",
+    "texte": "On dit trois fois : gloire à mon Seigneur, le Très Haut.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe24",
+    "qui": "k",
+    "texte": "On s'assoit, bien calme. On dit : Seigneur, pardonne-moi.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe25",
+    "qui": "k",
+    "texte": "Et on se prosterne encore une fois, pareil.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pe30",
+    "qui": "k",
+    "texte": "À la fin, on tourne la tête à droite, puis à gauche. C'est le salut.",
+    "s": "grave",
+    "e": "grave"
+   }
+  ],
+  "pe3": [
+   {
+    "id": "pe31",
+    "qui": "b",
+    "texte": "Alors ? J'ai bien suivi ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "pe32",
+    "qui": "k",
+    "texte": "Très bien ! Et tu n'as pas parlé une seule fois. C'est un record.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "pe33",
+    "qui": "b",
+    "texte": "C'était le plus difficile.",
+    "s": "gene",
+    "e": "rire",
+    "vif": 1
+   },
+   {
+    "id": "pe34",
+    "qui": "k",
+    "texte": "À toi, maintenant : remets les gestes dans l'ordre. C'est toi le guide !",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "pe35",
+    "qui": "b",
+    "texte": "Attends… après, je fais quoi ?",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "pe36",
+    "qui": "k",
+    "texte": "Presque. Regarde ce qui vient juste avant.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "pe38",
+    "qui": "k",
+    "texte": "Ce soir, montre-le à quelqu'un chez toi.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "pe39",
+    "qui": "b",
+    "texte": "Et moi, j'ai le droit de reparler ?",
+    "s": "invite",
+    "e": "rire",
+    "vif": 1
+   }
+  ],
+  "pe4": [
+   {
+    "id": "pe37",
+    "qui": "k",
+    "texte": "Oui. | C'est ça. | Doucement. | Voilà.",
+    "dit": "Oui. C'est ça. Doucement. Voilà.",
+    "s": "tendre",
+    "e": "grave"
+   },
+   {
+    "id": "pe12",
+    "qui": "k",
+    "texte": "Encore un peu. Son dos doit être tout plat.",
+    "s": "tendre",
+    "e": "grave"
+   },
+   {
+    "id": "pe15",
+    "qui": "k",
+    "texte": "Pas encore. On attend qu'il soit bien droit.",
+    "s": "tendre",
+    "e": "grave"
+   }
+  ],
+  "pa1": [
+   {
+    "id": "pa01",
+    "qui": "k",
+    "texte": "Défi : guide Bilal, de la première position à la dernière. Sans te tromper.",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "pa02",
+    "qui": "b",
+    "texte": "Et moi, je me tais. C'est mon défi à moi.",
+    "s": "complice",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "pa03",
+    "qui": "k",
+    "texte": "Debout. Les mains se lèvent, puis se posent sur la poitrine, la droite sur la gauche.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pa04",
+    "qui": "k",
+    "texte": "On s'incline : le dos plat, et la tête au même niveau que le dos.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pa05",
+    "qui": "k",
+    "texte": "On se redresse, et on attend. Chaque os doit retrouver sa place.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pa06",
+    "qui": "k",
+    "texte": "On se prosterne. Sept appuis. Trouve-les tous.",
+    "s": "tendre",
+    "e": "grave"
+   },
+   {
+    "id": "pa07",
+    "qui": "k",
+    "texte": "On s'assoit, un instant de calme. Puis on se prosterne encore.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pa08",
+    "qui": "k",
+    "texte": "Et le salut : à droite, puis à gauche.",
+    "s": "grave",
+    "e": "grave"
+   }
+  ],
+  "pa2": [
+   {
+    "id": "pa10",
+    "qui": "b",
+    "texte": "Verdict ?",
+    "s": "invite",
+    "e": "reflexion"
+   },
+   {
+    "id": "pa11",
+    "qui": "k",
+    "texte": "Propre. Et silencieux, pour une fois.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "pa12",
+    "qui": "b",
+    "texte": "J'ai eu envie de parler au moins six fois.",
+    "s": "gene",
+    "e": "rire",
+    "vif": 1
+   },
+   {
+    "id": "pa13",
+    "qui": "k",
+    "texte": "Maintenant, l'ordre complet. De mémoire.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "pa14",
+    "qui": "b",
+    "texte": "Presque. Et juste avant ?",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "pa15",
+    "qui": "k",
+    "texte": "Sans une faute. Tu peux l'apprendre à quelqu'un.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "pa16",
+    "qui": "k",
+    "texte": "Plus bas. | Voilà. | C'est ça. | Doucement.",
+    "dit": "Plus bas. Voilà. C'est ça. Doucement.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "pd1": [
+   {
+    "id": "pd01",
+    "qui": "k",
+    "texte": "Voici une unité de prière, geste par geste. Glissez le doigt : Bilal vous suit.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "pd02",
+    "qui": "b",
+    "texte": "Et je garde le silence. Dans la prière, c'est la règle.",
+    "s": "tendre",
+    "e": "sourire"
+   },
+   {
+    "id": "pd03",
+    "qui": "k",
+    "texte": "Debout, face à la Kaaba. Les mains se lèvent, puis la droite se pose sur la gauche, sur la poitrine.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pd04",
+    "qui": "k",
+    "texte": "On s'incline : le dos plat, les mains sur les genoux, sans se presser.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pd05",
+    "qui": "k",
+    "texte": "On se redresse, et on attend que chaque os retrouve sa place.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pd06",
+    "qui": "k",
+    "texte": "On se prosterne, sur sept appuis. Touchez-les.",
+    "s": "tendre",
+    "e": "grave"
+   },
+   {
+    "id": "pd07",
+    "qui": "k",
+    "texte": "On s'assoit, on demande pardon, et l'on se prosterne une seconde fois.",
+    "s": "grave",
+    "e": "grave"
+   },
+   {
+    "id": "pd08",
+    "qui": "k",
+    "texte": "Et pour finir, le salut : à droite, puis à gauche.",
+    "s": "grave",
+    "e": "grave"
+   }
+  ],
+  "pd2": [
+   {
+    "id": "pd10",
+    "qui": "b",
+    "texte": "On croit souvent qu'il faut tout savoir pour commencer.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "pd11",
+    "qui": "k",
+    "texte": "Non. Pour débuter, une seule parole à chaque position. C'est déjà beaucoup.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "pd12",
+    "qui": "b",
+    "texte": "Et surtout, ne pas courir.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "pd13",
+    "qui": "k",
+    "texte": "C'est tout le secret, Bilal : la tranquillité.",
+    "s": "tendre",
+    "e": "touche",
+    "vif": 1
+   },
+   {
+    "id": "pd14",
+    "qui": "k",
+    "texte": "Remettez les positions dans l'ordre.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "pd15",
+    "qui": "b",
+    "texte": "Presque. Que fait-on juste avant ?",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "pd16",
+    "qui": "k",
+    "texte": "C'est exact. Vous pouvez suivre la prochaine prière.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "pd17",
+    "qui": "k",
+    "texte": "Oui. | Encore un peu. | C'est cela. | Doucement.",
+    "dit": "Oui. Encore un peu. C'est cela. Doucement.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ]
+ }
+}

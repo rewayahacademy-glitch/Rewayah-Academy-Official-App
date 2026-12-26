@@ -6,17 +6,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/admin/modeles_bibliotheque_admin.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/tc_bibliotheque/couverture_ressource.dart';
 import '../../../core/tc_bibliotheque/couvertures_livres.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/image_livre.dart';
 import '../../../core/widgets/raccourci_tactile.dart';
 import '../../tc_catalogue/vignette_ressource.dart';
 
 /// La petite couverture d'un document, dans la liste de la direction : la meme
-/// image que dans la Bibliotheque des familles pour le Coran et les livres de
-/// l'academie, l'icone du type pour les autres.
+/// que dans la Bibliotheque des familles.
 ///
 /// Toucher la couverture ouvre le livre (directeur, 23/12/2026 : « on clique sur
 /// une couverture et c'est ouvert ») ; toucher la ligne ouvre toujours sa fiche.
@@ -34,31 +31,17 @@ class PetiteCouverture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
     final CouvertureLivre? livre = CouvertureLivre.de(
       id: support.id,
       type: support.type,
     );
     final Widget image = SizedBox(
       width: AppTouchTarget.standard,
-      height: AppSpacing.respiration,
-      child: ClipRRect(
-        borderRadius: AppRadius.arrondiXs,
-        child: DecoratedBox(
-          decoration: palette.surfaceSunken.decoration(),
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              Center(
-                child: IconTheme(
-                  data: palette.inkMuted.asIconTheme(size: AppSpacing.xl),
-                  child: Icon(VignetteRessource.iconeDe(support.type).repos),
-                ),
-              ),
-              if (livre != null) ImageLivre(livre: livre),
-            ],
-          ),
-        ),
+      child: VignetteRessource(
+        titre: support.titre,
+        couverture: CouvertureRessource(type: support.type),
+        livre: livre,
+        compacte: true,
       ),
     );
     final bool coran = support.type == TypeRessource.quran;

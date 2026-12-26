@@ -12,6 +12,7 @@ import '../i18n/strings.g.dart';
 import '../livres/plateforme_livres_autre.dart'
     if (dart.library.js_interop) '../livres/plateforme_livres_web.dart'
     as plateforme;
+import 'couverture_ressource.dart';
 import 'library_resource.dart';
 
 /// Un livre qui a sa couverture dessinee.
@@ -58,10 +59,8 @@ enum CouvertureLivre {
     return null;
   }
 
-  /// L'adresse de l'image, ou `null` quand l'application ne connait pas son
-  /// site.
-  Uri? get adresse =>
-      plateforme.adresseFichierWeb('livres/couvertures/$fichier');
+  /// Le chemin de l'image, sous `web/livres/`.
+  String get image => 'couvertures/$fichier';
 
   /// Vrai quand la bande est claire : le nom s'y ecrit en violet.
   bool get bandeClaire => this == amma;
@@ -80,6 +79,23 @@ enum CouvertureLivre {
     };
   }
 }
+
+/// L'adresse d'une image du site, sous `web/livres/`, ou `null` quand
+/// l'application ne connait pas son site.
+Uri? adresseImageDuSite(String chemin) =>
+    plateforme.adresseFichierWeb('livres/$chemin');
+
+/// Le cadre d'un document de sorte [sorte] : celui des livres, a sa couleur, un
+/// medaillon vide, aucun mot (`outils/couvertures-documents/cadres.cjs`, sur la
+/// branche claude/supports-vivants). Le nom du fichier porte son empreinte.
+String cadreDocument(SorteDocument sorte) =>
+    'cadres/${switch (sorte) {
+      SorteDocument.document => 'document-f162e365.webp',
+      SorteDocument.image => 'image-e949785b.webp',
+      SorteDocument.audio => 'audio-53c1b4fd.webp',
+      SorteDocument.video => 'video-fb9fe826.webp',
+      SorteDocument.lien => 'lien-64b10989.webp',
+    }}';
 
 /// Les mots d'un document, dans la langue de la personne. Le serveur ne les
 /// porte qu'en francais, ou la direction les ecrit : ils y priment. En anglais

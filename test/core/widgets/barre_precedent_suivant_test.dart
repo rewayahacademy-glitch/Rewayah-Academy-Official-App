@@ -100,6 +100,53 @@ void main() {
     }
   }
 
+  for (final (double largeur, double echelle, bool dessous)
+      in <(double, double, bool)>[(480, 1, false), (320, 2, true)]) {
+    testWidgets(
+      'un geste a cote de la position, a ${largeur.toInt()} px, texte '
+      'x${echelle.toInt()} : ${dessous ? 'dessous' : 'sur la meme ligne'}, et '
+      'aucun mot coupe',
+      (WidgetTester tester) async {
+        const Key geste = ValueKey<String>('geste');
+        fixerVue(tester, Size(largeur, 640));
+        await tester.pumpWidget(
+          hoteTheme(
+            BarrePrecedentSuivant(
+              position: 'Page 12 sur 99',
+              libellePrecedent: 'Page précédente',
+              libelleSuivant: 'Page suivante',
+              onPrecedent: () {},
+              onSuivant: () {},
+              action: SizedBox(key: geste, width: 40 * echelle, height: 40),
+            ),
+            echelleTexte: echelle,
+            defilant: false,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final Rect position = tester.getRect(find.byKey(_pos));
+        final Rect bouton = tester.getRect(find.byKey(geste));
+        expect(bouton.top >= position.bottom, dessous);
+        expect(position.overlaps(bouton), isFalse);
+        // Entiere, sur une ligne.
+        final RenderParagraph texte = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byKey(_pos),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(texte.size.width, texte.getMaxIntrinsicWidth(double.infinity));
+        // Ensemble au milieu de la barre.
+        final Rect tout = position.expandToInclude(bouton);
+        expect(
+          (tout.center.dx - tester.getRect(find.byKey(_barreCle)).center.dx)
+              .abs(),
+          lessThanOrEqualTo(1),
+        );
+      },
+    );
+  }
+
   testWidgets('au debut, la fleche precedente disparait (pas grisee)', (
     WidgetTester tester,
   ) async {
