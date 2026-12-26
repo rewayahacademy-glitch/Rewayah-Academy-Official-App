@@ -1,4 +1,4 @@
-# Reprendre ce lot (écrit le 26/12/2026 à 7 h 20 UTC)
+# Reprendre ce lot (écrit le 26/12/2026 à 8 h 45 UTC)
 
 Le directeur (5 h 50) : « livre-moi tous les lots, ce qui est commencé tu le termines vite avec économie ». Ordre du pilote : un lot à la fois, livrable en ligne à chaque fois.
 
@@ -10,11 +10,12 @@ La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140)
 
 | Lot | Où il en est |
 |---|---|
-| a) Le Coran avec la voix, « Écouter » | #1203 en brouillon, tête e3997484d, prête. Rien en base. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/ECOUTER-LE-CORAN.md` (dans la demande) |
-| b) Les ablutions, « Jouer » | commencé : la même mécanique (`outils/supports-vivants/application/`, `LivreClasse.pageVivante`) |
-| c) La prière ; d) les autres leçons de lettres | après b) |
+| a) Le Coran avec la voix, « Écouter » | #1203, tête e3997484d, en relecture chez le pilote depuis 7 h 09 : ne rien y pousser sans son mot. Rien en base. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/ECOUTER-LE-CORAN.md` (dans la demande) |
+| b) Les ablutions, « Jouer » | écrite et essayée : branche `claude/ablutions-jouees`, posée sur #1203. Rien en base. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/JOUER-LES-ABLUTIONS.md` (dans la demande) |
+| c) La prière | commencée : la même mécanique (`outils/supports-vivants/application/`, « Ajouter une leçon » dans `LISEZ-MOI.md`). Six paroles sur sept ont leur vrai lecteur chez archive.org ; il manque un « salut » au droit clair |
+| d) Les autres leçons de lettres | après c) |
 
-**Les voix de Bilal et Khadija** (19 Mo) ne vont pas dans ce dépôt, qui est public. Un dossier public du stockage de l'application est demandé au pilote ; sans lui, ce qu'ils disent se lit dans leurs bulles.
+**Les voix de Bilal et Khadija** ne vont pas dans ce dépôt, qui est public : c'est une consigne écrite (`ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`, partie 3, point 6). Le pilote pose la question au directeur (26/12). En attendant, ce qu'ils disent se lit dans leurs bulles. Si elles entrent un jour : d'abord réécrire les phrases où ils disent « au nom d'Allah » (`we08`, `wa05`, `wd05`…), une voix de synthèse ne le dit pas.
 
 ## Ce qui attend le pilote
 

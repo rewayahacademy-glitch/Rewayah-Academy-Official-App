@@ -36,8 +36,7 @@ export class Coran extends Support {
   private static explique = false;
   /** Combien de fois chaque verset se répète (0 : sans fin), et où reprendre quand on change de page. */
   private fois = 1; private depart: { temps: Temps; v: number } | null = null; private mushaf: Mushaf | null = null;
-  /** Les étapes changent avec la sourate choisie. */
-  refaire: () => void = () => {};
+  readonly iconeSimple = "texte" as const; get joue() { return !this.vous; } get feuillete() { return !!this.sourate; }
   get moments() { return this.P.length ? this.P.map((_, i) => `Page ${i + 1}`) : ["Choisir"]; }
   get simple() { return "Seulement le texte"; }
   readonly buts: But[] = [];

@@ -5,8 +5,9 @@
  * Ces lectures ont un débit constant (vérifié image par image, voix/coran/entiers.py) : l'octet dit l'instant, au dix-millième de seconde. Si le fichier
  * a changé de poids, ses repères ne valent plus : le son est refusé, plutôt que d'allumer un mot pour un autre.
  */
-/** `u` l'adresse, `o` le poids entier, `h` l'octet de la première image, `d` le débit (bits par seconde), `e` les échantillons par seconde, `n` par image. */
-export type Entier = { u: string; o: number; h: number; d: number; e: number; n: number };
+/** `u` l'adresse, `o` le poids entier, `h` l'octet de la première image, `d` le débit (bits par seconde), `e` les échantillons par seconde, `n` par image.
+ *  `tout` : un petit fichier (une parole) se demande entier, d'une demande simple, puis on y prend le passage. */
+export type Entier = { u: string; o: number; h: number; d: number; e: number; n: number; tout?: boolean };
 export type Passage = { f: Entier; a: number; b: number };
 export const passages = new Map<string, Passage>();
 /** Range un passage sous un nom, que `charger` et `lire` (voix.ts) emploient comme l'adresse d'un fichier. */
@@ -15,7 +16,7 @@ export const nommer = (nom: string, p: Passage) => { passages.set(nom, p); retur
 const MARGE = 0.35, DELAI = 15000;
 let muet: BaseAudioContext | null = null;
 /** Décoder ne demande aucun geste : un contexte qui ne joue jamais suffit, et le premier « Écouter » part aussitôt. */
-const decoder = (brut: ArrayBuffer, c: BaseAudioContext | null) => new Promise<AudioBuffer>((ok, non) => {
+export const decoder = (brut: ArrayBuffer, c: BaseAudioContext | null) => new Promise<AudioBuffer>((ok, non) => {
   if (!c) { const O = (window as any).OfflineAudioContext || (window as any).webkitOfflineAudioContext; muet ??= new O(1, 1, 44100) as BaseAudioContext; }
   const p = (c ?? muet!).decodeAudioData(brut, ok, non); if (p && (p as any).catch) (p as any).catch(non);
 });
@@ -25,7 +26,7 @@ export const prendre = async ({ f, a, b }: Passage, contexte: BaseAudioContext |
   const parSeconde = f.d / 8, image = (f.n * parSeconde) / f.e, de = f.h + Math.max(0, Math.floor((a - MARGE) * parSeconde)), au = Math.min(f.o - 1, f.h + Math.ceil((b + MARGE) * parSeconde));
   const stop = typeof AbortController === "function" ? new AbortController() : null, garde = setTimeout(() => stop?.abort(), DELAI);
   try {
-    const r = await fetch(f.u, { headers: { Range: `bytes=${de}-${au}` }, ...(stop ? { signal: stop.signal } : {}) }); if (!r.ok) throw new Error(String(r.status));
+    const r = await fetch(f.u, { ...(f.tout ? {} : { headers: { Range: `bytes=${de}-${au}` } }), ...(stop ? { signal: stop.signal } : {}) }); if (!r.ok) throw new Error(String(r.status));
     const total = r.headers.get("Content-Range")?.split("/")[1]; if (r.status === 206 && total && Number(total) !== f.o) throw new Error("la lecture a changé");
     let x = new Uint8Array(await r.arrayBuffer()), debut = de; if (r.status !== 206) { if (x.length !== f.o) throw new Error("la lecture a changé"); x = x.slice(de, au + 1); }
     // Le début d'une image : son repère, et un autre juste une image plus loin.

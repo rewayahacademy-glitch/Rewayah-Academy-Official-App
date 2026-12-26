@@ -3,7 +3,7 @@
  * réplique (mots, lèvres, force). Sans son (coupé, bloqué, pas chargé), tout avance au même rythme, en silence, avec le texte.
  */
 import { maintenant } from "./base";
-import { passages, prendre } from "./passage";
+import { decoder as decoderSans, passages, prendre } from "./passage";
 
 export type Mesure = {
   /** Début dans le fichier et durée, en secondes. */
@@ -40,10 +40,10 @@ export const sonPret = async () => { reveiller(); for (let i = 0; i < 100 && ctx
 export const couper = (oui: boolean) => { son.coupe = oui; if (gain && ctx) gain.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.03); };
 document.addEventListener("visibilitychange", () => { if (ctx && !document.hidden && ctx.state === "suspended") void ctx.resume(); });
 
-/** Les passages d'une longue lecture (passage.ts) : les derniers entendus restent en mémoire, les autres s'en vont. Un passage demandé deux fois ne se prend qu'une. */
+/** Les passages d'une longue lecture (passage.ts) : les derniers versets entendus (« 112:1 ») restent en mémoire, les autres s'en vont ; une parole, elle, reste. Un passage demandé deux fois ne se prend qu'une. */
 const GARDES = 8, recents: string[] = [], enRoute = new Map<string, Promise<boolean>>();
 const passage = (nom: string): Promise<boolean> => {
-  const i = recents.indexOf(nom); if (i >= 0) recents.splice(i, 1); recents.push(nom); if (tampons.has(nom)) return Promise.resolve(true);
+  const i = recents.indexOf(nom); if (i >= 0) recents.splice(i, 1); if (nom.includes(":")) recents.push(nom); if (tampons.has(nom)) return Promise.resolve(true);
   if (!enRoute.has(nom)) enRoute.set(nom, prendre(passages.get(nom)!, ctx).then(({ son: s, t0 }) => { tampons.set(nom, s); decalages.set(nom, -t0); while (recents.length > GARDES) { const x = recents.shift()!; tampons.delete(x); decalages.delete(x); } return true; }).catch((e) => { console.warn("son absent :", nom, e); return false; }).finally(() => enRoute.delete(nom)));
   return enRoute.get(nom)!;
 };
@@ -65,8 +65,7 @@ export const charger = async (url: string, poids: number, avance: (k: number) =>
   try {
     // Un son qui n'a pas le poids annoncé vient d'une ancienne version, restée dans la mémoire du téléphone : on le redemande.
     let brut = await lis(); if (poids && brut.byteLength !== poids) brut = await lis(true);
-    if (!ctx) return false;
-    const c = ctx, t = await new Promise<AudioBuffer>((ok, non) => { const p = c.decodeAudioData(brut, ok, non); if (p && (p as any).catch) (p as any).catch(non); });
+    const t = await decoderSans(brut, ctx);
     tampons.set(url, t); decalages.set(url, decalageDe(t)); avance(1); return true;
   } catch (e) { console.warn("son absent :", url, e); avance(1); return false; }
 };

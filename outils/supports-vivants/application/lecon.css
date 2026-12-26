@@ -1,0 +1,10 @@
+@font-face{font-family:UthmanicHafs;src:url(../assets/assets/fonts/UthmanicHafs-v-3.0.ttf) format("truetype");font-display:block}
+@font-face{font-family:Taha;src:url(../assets/assets/fonts/UthmanTahaNaskh-Regular.otf) format("opentype");font-display:block}
+@font-face{font-family:"DM Sans";src:url(../assets/assets/fonts/DMSans-Variable.ttf) format("truetype");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(../assets/assets/fonts/PlusJakartaSans-Variable.ttf) format("truetype");font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--violet:#8652E6;--sol:#4E2983;--lilas:#DCCAFD;--pale:#EEE6FA;--encre:#110E20;--doux:#655E70;--toile:#F8F7FA;--accent:#6538E4;--titre:"DM Sans",system-ui,sans-serif;--texte:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--toile);color:var(--encre);font:500 17px/1.5 var(--texte);-webkit-text-size-adjust:100%}body[data-ton=enfant]{background:var(--violet)}body[data-ton=adolescent]{background:#1C1130}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #fff;outline-offset:3px}[data-ton=adulte] :focus-visible{outline-color:var(--accent)}
+[lang=ar],.ar,.invoc .ar,.invoc [lang=ar]{font-family:Taha,serif;font-weight:400}

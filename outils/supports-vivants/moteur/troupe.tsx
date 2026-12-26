@@ -107,6 +107,8 @@ export class Troupe {
   plan: Plan = { l: 390, h: 760, large: false, scene: { x: 0, y: 50, c: 380 }, bulle: { y: 430, h: 90, l: 360 } };
   cadre: Cadre = "sortis"; parleur: Qui = "k"; repliques: Record<string, Replique> = {}; piste: Piste = { fichier: "", repliques: {} };
   private voix: Record<Qui, Parole | null> = { k: null, b: null }; private montree: Parole | null = null; private reaction: Promise<void> | null = null; private courant = -1; private doigt: Pt | null = null; private doigtA = 0; private finBulle: ReturnType<typeof setTimeout> | undefined;
+  /** Aucune voix dans cette leçon : tout se lit dans les bulles, plus lentement qu'on ne parle, et la bouche reste au repos. */
+  seLit = false;
   constructor(hote: HTMLElement) {
     this.a = { k: new Acteur("k", this), b: new Acteur("b", this) }; this.calque.append(this.a.k.racine, this.a.b.racine);
     this.bulle.type = "button"; this.bulle.hidden = true; this.bulle.setAttribute("aria-live", "polite"); this.arabe.lang = "ar"; this.bulle.append(this.corpsBulle, this.arabe, this.pointe); this.bulle.title = "Toucher pour passer"; this.afaire.hidden = true; this.afaire.setAttribute("aria-live", "polite");
@@ -132,7 +134,7 @@ export class Troupe {
       if (large) {
         const marge = (l - scene.c) / 2; taille = Math.min(H * 0.7, marge * 1.42) * (parle ? 1 : 0.9); x = cote < 0 ? marge * 0.5 : l - marge * 0.5; y = H + taille * 0.03;
       } else {
-        const place = H - bulle.y - bulle.h; taille = borne(place * 1.04, 120, 380) * (parle ? 1 : 0.85); const ecart = Math.min(l * 0.26, taille * 0.62); x = l / 2 + cote * ecart; y = H + taille * 0.07;
+        const place = H - bulle.y - bulle.h; taille = borne(place * 1.04, 120, l >= 700 ? 520 : 380) * (parle ? 1 : 0.85); const ecart = Math.min(l * 0.26, taille * 0.62); x = l / 2 + cote * ecart; y = H + taille * 0.07;
       }
       if (this.cadre === "sortis" || this.plan.sans || (this.cadre === "k-seule" && q === "b")) y = H + taille * 1.2;
       if (this.cadre === "k-seule" && q === "k" && !large) x = l / 2;
@@ -171,7 +173,7 @@ export class Troupe {
   dire(etape: Etape, id: string, o: Dire = {}): Promise<void> {
     const genre = o.genre ?? "fil"; if (genre !== "reaction" && this.reaction) return etape.attend(this.reaction.then(() => this.dire(etape, id, o)));
     const r = this.repliques[id]; if (!r) { console.warn("réplique inconnue", id); return Promise.resolve(); }
-    const js = jetons(r.texte), mesure = this.piste.repliques[id], me = mesure ?? estime(r), segs: [number, number][] = []; let d0 = 0;
+    const js = jetons(r.texte), mesure = this.piste.repliques[id], me = mesure ?? estime(r, this.seLit), segs: [number, number][] = []; let d0 = 0;
     js.forEach((m, i) => { if (m === "|") { segs.push([d0, i]); d0 = i + 1; } }); segs.push([d0, js.length]);
     const [i0, i1] = o.seg != null ? segs[Math.min(o.seg, segs.length - 1)] : [0, js.length];
     const debut = o.seg != null && i0 > 0 ? Math.max(0, me.m[i0][0] - 0.06) : 0, fin = o.seg != null && i1 < js.length ? Math.min(me.d, (me.m[i1 - 1][1] + (me.m[i1 + 1]?.[0] ?? me.d)) / 2) : me.d;
@@ -247,7 +249,7 @@ export class Troupe {
   }
 }
 /** Sans mesure (voix pas encore prêtes) : un rythme estimé, pour que la leçon marche en silence. */
-const estime = (r: Replique): Mesure => {
-  const js = jetons(r.texte); let t = 0.05; const m: [number, number][] = js.map((x) => { const d = x === "|" ? 0 : 0.16 + x.length * 0.045, a = t; t += d; return [a, t]; });
-  const n = Math.ceil(t * 30) + 4; return { a: 0, d: t + 0.15, m, l: Array.from({ length: n }, (_, i) => "XEASO"[i % 5]).join(""), f: "6".repeat(n) };
+const estime = (r: Replique, seLit = false): Mesure => {
+  const js = jetons(r.texte), k = seLit ? { enfant: 1.7, adolescent: 1.25, adulte: 1.1 }[document.body.dataset.ton ?? ""] ?? 1.25 : 1; let t = 0.05; const m: [number, number][] = js.map((x) => { const d = x === "|" ? 0 : (0.16 + x.length * 0.045) * k, a = t; t += d; return [a, t]; }); if (seLit) t += 0.5;
+  const n = Math.ceil(t * 30) + 4; return { a: 0, d: t + 0.15, m, l: seLit ? "X".repeat(n) : Array.from({ length: n }, (_, i) => "XEASO"[i % 5]).join(""), f: (seLit ? "0" : "6").repeat(n) };
 };

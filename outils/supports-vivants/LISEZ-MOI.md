@@ -34,7 +34,8 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `voix/` | La fabrication des voix, le calage du Coran (`caler_coran.py`), l'assemblage. |
 | `page/` | La page que le directeur ouvre. `donnees.mjs` vérifie le Coran (38 sourates, 571 versets) et chaque mot arabe des paroles. |
 | `essais/` | L'élève-robot, les deux appareils, le studio. |
-| `application/` | **Les pages que l'application sert** : un seul fichier par page, sans aucun son dedans (`web/supports/`). |
+| `moteur/ouverte.ts` | **Une leçon ouverte** : le cadrage, la barre des étapes, le son. La page privée et l'application s'en servent toutes les deux. |
+| `application/` | **Les pages que l'application sert** : un seul fichier par page, sans aucune voix dedans (`web/supports/`). Le Coran (`coran.ts`), les leçons jouées (`lecon.ts`, un petit fichier par leçon dans `lecons/`). |
 
 ## Les maquettes des pages intérieures (23/12/2026)
 
@@ -71,13 +72,21 @@ node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste
 
 ```
 npm ci
-node application/construire.mjs <copie de l'application>              # écrit <copie>/web/supports/*.html ; s'arrête si un mot n'a pas son instant
+node application/construire.mjs <copie de l'application> [coran] [ablutions]   # écrit <copie>/web/supports/*.html ; s'arrête si un mot n'a pas son instant
 node application/essai.js <copie> <lectures entières> <images>        # la page seule, jouée comme un élève : sept écrans, le vrai son, sans réseau
 node application/justesse.js                                          # ce que le navigateur rend d'un passage, comparé à l'original (puis justesse.py)
-bash ../essai-comme-en-ligne/batir.sh …                               # l'application construite comme en ligne, puis jouer-voix.js
+APPLI=<dossier des paroles> node essais/robot.js http://127.0.0.1:8943/supports/ablutions.html ablutions enfant   # la leçon entière (application/serveur.js)
+bash ../essai-comme-en-ligne/batir.sh …                               # l'application construite comme en ligne, puis jouer-voix.js et jouer-lecon.js
 ```
 
 La page du Coran demande à mp3quran.net le passage d'un verset, dans le fichier entier (`moteur/passage.ts`) : rien n'est découpé, rien n'est copié. L'adresse est une ligne de `application/coran.html` (`recitation`).
+
+Une leçon jouée (`application/lecon.ts`) est la même que sur la page privée, sans les voix de Bilal et Khadija : ce dépôt est public, aucune voix n'y entre. Ce qu'ils disent se lit (`troupe.seLit`), au
+pas d'un lecteur de cet âge. Les paroles en arabe sont dites par le vrai lecteur, dans ses fichiers entiers, chez archive.org ; l'adresse est une ligne de `application/lecon.html` (`paroles`), et les instants
+de chaque mot sont dans `lecons/paroles-entieres.json`, écrit par `voix/paroles_entieres.py`. Les petits bruits (`bruits.m4a`) sont fabriqués par un programme à nous, `outils/video/serie-voix/bruitages.py` : aucun enregistrement.
+
+**Ajouter une leçon** : son nom dans `LECONS` (`application/construire.mjs`) avec le chapitre du livre et l'étape où il l'ouvre, un fichier dans `application/lecons/`, ses paroles dans `voix/paroles_entieres.py` ; puis, dans
+l'application, une ligne dans `LivreClasse.pageVivante`.
 Les instants de chaque mot dans les fichiers entiers : `voix/coran/entiers.py` écrit `lecons/coran-entier.json`. Les fichiers entiers ne vont jamais dans ce dépôt.
 
 ## Faire les voix de Bilal et Khadija

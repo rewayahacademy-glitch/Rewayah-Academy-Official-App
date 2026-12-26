@@ -36,8 +36,8 @@ export const vignette = (i: number, l: number): string => {
 
 export class Ablutions extends Support {
   readonly moments = MOMENTS;
-  /** Deux paroles : une au début, une à la fin. Elles s'apprennent dans la leçon, et toutes seules (« Les paroles »). */
-  readonly paroles: NomParole[] = ["bismillah", "attestation"]; protected titreParoles = "Les paroles des ablutions";
+  /** Une parole au début, deux à la fin (la seconde « dès le début », directeur, 23/12/2026). Elles s'apprennent dans la leçon, et toutes seules (« Les paroles »). */
+  readonly paroles: NomParole[] = ["bismillah", "attestation", "tawwabin"]; protected titreParoles = "Les paroles des ablutions";
   readonly buts: But[] = [{ nom: "Le bon nombre de fois", etape: 5 }, { nom: "Aucun endroit sec", etape: 6 }, { nom: "Les paroles", etape: 7 }, { nom: "Le bon ordre", etape: 8 }];
   private oublis: Record<string, number> = {}; private nombreFaux = 0; private ordreFaux = 0;
   protected aRenforcer() { return [...(this.oublis.coude > 1 ? ["le coude"] : []), ...(this.oublis.talon > 1 ? ["le talon"] : []), ...(this.nombreFaux > 1 ? ["le nombre de fois"] : []), ...(this.ordreFaux > 2 ? ["l'ordre"] : [])]; }
@@ -60,12 +60,12 @@ export class Ablutions extends Support {
 
   // ═════════ Laver : trois fois, et l'endroit qu'on oublie ═════════
   /** Trois passages. Le premier va partout ; les deux autres rincent. */
-  private async troisFois(z: ConstructorParameters<typeof Eau>[2], hote: SVGGElement, o: { piege?: string; oubli?: () => void; premier?: () => void; frotte?: (p: Pt) => void; rapide?: boolean; fixe?: boolean; dites?: (n: number) => void } = {}) {
-    const m = this.monde, E = new Eau(m, this.e, z, hote, !!o.fixe), C = compteur(m); let seul = true;
+  private async troisFois(z: ConstructorParameters<typeof Eau>[2], hote: SVGGElement, o: { piege?: string; oubli?: () => void; premier?: () => void; frotte?: (p: Pt) => void; rapide?: boolean; fixe?: boolean; dites?: (n: number) => void; /** Où se comptent les gouttes : là où ni le robinet ni la manche ne passent. */ gouttes?: number } = {}) {
+    const m = this.monde, X = o.gouttes ?? 890, E = new Eau(m, this.e, z, hote, !!o.fixe), C = compteur(m, 3, X); let seul = true;
     this.guide(() => ["frotter", E.chemin()], 0.7); seul = await E.passer({ piege: o.piege, oubli: () => { this.guide(null); o.oubli?.(); }, frotte: o.frotte, r: o.rapide ? 96 : 66, seuil: o.rapide ? 0.72 : 0.88 }); if (o.piege && !seul) this.oublis[o.piege] = (this.oublis[o.piege] ?? 0) + 1;
-    this.guide(null); C.met(1); bruit("pose-1", 1.2); m.eclat({ x: 890, y: 84 }, 5, EAU[m.ton], 0.6); o.premier?.(); (o.dites ?? ((n) => this.compte(n)))(1);
+    this.guide(null); C.met(1); bruit("pose-1", 1.2); m.eclat({ x: X, y: 84 }, 5, EAU[m.ton], 0.6); o.premier?.(); (o.dites ?? ((n) => this.compte(n)))(1);
     // Ce qu'il vient de laver reste mouillé sous ses yeux, le temps de le voir ; puis l'eau s'égoutte, et l'on sait qu'il faut recommencer.
-    for (let n = 2; n <= 3; n++) { await this.e.pause(0.85); this.consigne(n === 2 ? "Une deuxième fois !" : "Et la troisième !", n === 2 ? "Une deuxième fois." : "Et la troisième."); E.effacer(); this.guide(() => ["frotter", E.chemin()], 2.6); await E.passer({ r: 128, seuil: 0.62, frotte: o.frotte }); this.guide(null); C.met(n); bruit("pose-1", 1.2); m.eclat({ x: 890 - (n - 1) * 74, y: 84 }, 5, EAU[m.ton], 0.6); (o.dites ?? ((k) => this.compte(k)))(n); }
+    for (let n = 2; n <= 3; n++) { await this.e.pause(0.85); this.consigne(n === 2 ? "Une deuxième fois !" : "Et la troisième !", n === 2 ? "Une deuxième fois." : "Et la troisième."); E.effacer(); this.guide(() => ["frotter", E.chemin()], 2.6); await E.passer({ r: 128, seuil: 0.62, frotte: o.frotte }); this.guide(null); C.met(n); bruit("pose-1", 1.2); m.eclat({ x: X - (n - 1) * 74, y: 84 }, 5, EAU[m.ton], 0.6); (o.dites ?? ((k) => this.compte(k)))(n); }
     this.consigne(null); m.eclat({ x: 500, y: 520 }, 14, EAU[m.ton]); await this.e.pause(0.9); C.oter(); return seul;
   }
   /** « Une, deux, et trois ! » : l'un ou l'autre, jamais les deux. */
@@ -139,7 +139,7 @@ export class Ablutions extends Support {
       const L = lavabo(m, gauche ? 606 : 394, 120), d = D.bras(gauche, MANCHE, BORD), g = G(m, d.svg); L.filet.ouvrir(18); eau(0.5);
       this.consigne(gauche ? "Le bras gauche, maintenant." : "Lave le bras droit, de la main au coude.", gauche ? "Le bras gauche, maintenant." : "Lavez le bras droit, de la main au coude.");
       if (!gauche) this.lance("we40", "wa20", "wd15"); else this.lance("we43", null, null);
-      await this.troisFois(d, g, { piege: "coude", rapide: gauche, oubli: () => { this.consigne("Il manque un endroit. Lequel ?", "Il manque un endroit. Lequel ?"); if (this.enfant) void this.reagit("we41", null, null).then(() => (gauche ? undefined : this.reagit("we42", null, null))); else this.reagit(null, "wa21", "wd36", this.vous ? { seg: 2 } : {}); }, premier: () => { if (!gauche && !this.enfant && !this.vous && this.oublis.coude) this.reagit(null, "wa22", null); } });
+      await this.troisFois(d, g, { piege: "coude", rapide: gauche, gouttes: gauche ? 258 : 890, oubli: () => { this.consigne("Il manque un endroit. Lequel ?", "Il manque un endroit. Lequel ?"); if (this.enfant) void this.reagit("we41", null, null).then(() => (gauche ? undefined : this.reagit("we42", null, null))); else this.reagit(null, "wa21", "wd36", this.vous ? { seg: 2 } : {}); }, premier: () => { if (!gauche && !this.enfant && !this.vous && this.oublis.coude) this.reagit(null, "wa22", null); } });
       if (!gauche && this.enfant && !this.court) await this.dit("we44", null, null); L.filet.ouvrir(0); if (gauche) break; g.classList.add("disparait"); await this.e.pause(0.26); m.vider();
     }
   }
@@ -168,14 +168,14 @@ export class Ablutions extends Support {
     const m = this.monde; let bon = 0;
     for (const gauche of [false, true]) {
       const x = gauche ? 594 : 406, L = lavabo(m, x, 690), d = D.pied(gauche, MANCHE, BORD), g = G(m, d.svg); L.filet.ouvrir(18); eau(0.5); this.consigne(gauche ? "Le pied gauche." : "Lave le pied droit, jusqu'à la cheville.", gauche ? "Le pied gauche." : "Lavez le pied droit, jusqu'à la cheville."); if (!gauche) this.lance("we60", "wa26", "wd17"); let rit = false;
-      const seul = await this.troisFois(d, g, { piege: "talon", rapide: gauche, frotte: (p) => { if (this.enfant && !rit && !gauche && p.y > 780 && p.x < 620) { rit = true; this.T.a.b.sursaute(0.8); this.remarque("we61", null, null, {}, 1.6); } }, oubli: () => { this.consigne("Il reste un endroit sec. Trouve-le !", "Il reste un endroit sec. Le voyez-vous ?"); this.reagit(gauche ? "we92" : "we62", "wa37", gauche ? "wd36" : "wd18", gauche || !this.vous ? { seg: 2 } : {}); }, premier: () => { if (!gauche && this.oublis.talon) this.reagit("we63", "wa27", "wd19"); } }); if (seul) bon++;
+      const seul = await this.troisFois(d, g, { piege: "talon", rapide: gauche, gouttes: gauche ? 952 : 258, frotte: (p) => { if (this.enfant && !rit && !gauche && p.y > 780 && p.x < 620) { rit = true; this.T.a.b.sursaute(0.8); this.remarque("we61", null, null, {}, 1.6); } }, oubli: () => { this.consigne("Il reste un endroit sec. Trouve-le !", "Il reste un endroit sec. Le voyez-vous ?"); this.reagit(gauche ? "we92" : "we62", "wa37", gauche ? "wd36" : "wd18", gauche || !this.vous ? { seg: 2 } : {}); }, premier: () => { if (!gauche && this.oublis.talon) this.reagit("we63", "wa27", "wd19"); } }); if (seul) bon++;
       L.filet.ouvrir(0); if (gauche) break; g.classList.add("disparait"); await this.e.pause(0.26); m.vider();
     }
     await this.but(1, bon > 0); if (!this.enfant && !this.vous && !this.court) await this.dit(null, "wa28", null); if (this.vous) await this.dit(null, null, "wd30");
   }
 
   // ═════════ 7. L'attestation : la parole de la fin, morceau par morceau, autant de fois qu'il veut ═════════
-  private async parole_() { await this.dit("we70", "wa30", "wd31"); await this.parole("attestation"); await this.but(2, this.parolesDites(["bismillah", "attestation"])); }
+  private async parole_() { await this.dit("we70", "wa30", "wd31"); await this.parole("attestation"); await this.parole("tawwabin"); await this.but(2, this.parolesDites(this.paroles)); }
 
   // ═════════ 8. Tout dans l'ordre ═════════
   private async ordre() {
@@ -185,7 +185,7 @@ export class Ablutions extends Support {
     await this.e.attend(new Promise<void>((ok) => { const lache = m.prise(this.e, { bas: (q) => { const x = cartes.find((k) => k.g >= n && Math.abs(q.x - k.c.p.x) < l / 2 + 6 && Math.abs(q.y - k.c.p.y) < h / 2 + 6); if (!x) return; bruit("appui-1"); if (x.g !== n) { faux++; this.ordreFaux++; x.c.refuse(); this.reagit(x.g === 5 && n < 4 ? "we72" : "we73", "wa32", "wd33"); if (faux > 1) cartes.find((k) => k.g === n)?.c.bondit(1); return true; } const p = places[n]; x.c.vers({ x: p.x.c, y: p.y.c, k: 0.44 }, 15, 0.75); m.corps.appendChild(x.c.g); bruit("pose-1", 1.2); setTimeout(() => m.eclat({ x: p.x.c, y: 100 }, 5, undefined, 0.6), 200); n++; if (n < 6 && n % 2 === 0) this.bien(); if (n >= 6) { lache(); ok(); } return true; } }); }));
     this.guide(null); this.consigne(null); await this.e.pause(0.3); await this.dit("we74", null, null);
     // La comptine : les gestes s'allument au rythme des mots.
-    if (this.enfant) { const saute = (g: number) => () => { const x = cartes.find((k) => k.g === g)!.c; x.bondit(1.6); m.rond(x.p, m.theme.accent, 40, 130, 0.5); }; cartes.forEach((k) => k.c.vers({ x: X[k.g % 3], y: 430 + Math.floor(k.g / 3) * 320, k: 0.94 }, 10, 0.75)); places.forEach((p) => p.vers({ y: -140 })); await this.e.pause(0.5); await this.dit("we80", null, null, { surMot: { mains: saute(0), bouche: saute(1), nez: saute(1) } }); await this.dit("we81", null, null, { surMot: { visage: saute(2), bras: saute(3) } }); await this.dit("we82", null, null, { surMot: { tete: saute(4), oreilles: saute(4) } }); await this.dit("we83", null, null, { surMot: { pieds: saute(5) } }); await this.e.pause(0.4); }
+    if (this.enfant) { const saute = (g: number) => () => { const x = cartes.find((k) => k.g === g)!.c; x.bondit(1.6); m.rond(x.p, m.theme.accent, 40, 130, 0.5); }; cartes.forEach((k) => k.c.vers({ x: X[k.g % 3], y: 430 + Math.floor(k.g / 3) * 320, k: 0.94 }, 10, 0.75)); places.forEach((p) => p.vers({ y: -140, o: 0 })); await this.e.pause(0.5); await this.dit("we80", null, null, { surMot: { mains: saute(0), bouche: saute(1), nez: saute(1) } }); await this.dit("we81", null, null, { surMot: { visage: saute(2), bras: saute(3) } }); await this.dit("we82", null, null, { surMot: { tete: saute(4), oreilles: saute(4) } }); await this.dit("we83", null, null, { surMot: { pieds: saute(5) } }); await this.e.pause(0.4); }
     cartes.forEach((k) => k.c.vers({ o: 0 })); places.forEach((p) => p.vers({ o: 0 })); await this.e.pause(0.2); await this.but(3, this.ordreFaux <= 3); await this.dit("we76", "wa33", "wd34"); await this.dit(null, "wa34", null); await this.dit(null, "wa35", "wd35");
   }
 }

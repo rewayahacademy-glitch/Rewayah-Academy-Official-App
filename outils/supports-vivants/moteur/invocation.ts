@@ -15,6 +15,11 @@ import { NomParole, Parole, PAROLES } from "./paroles";
 import { lecteur } from "./sons";
 import { bruit } from "./voix";
 
+/** La négation et son exception se lisent d'un trait : « lâ ilâha illa-llâh » ne se coupe jamais au bout d'une ligne. */
+const TRAIT = "لَا إِلَٰهَ إِلَّا اللَّهُ";
+/** Un texte arabe à l'écran : la police du Coran n'a pas de virgule, la virgule prend donc une autre police ; `TRAIT` reste sur une ligne. Le texte ne change pas. */
+export const arabeEcrit = (t: string) => { const a = el("span", "ar"); a.lang = "ar"; a.dir = "rtl"; t.split(new RegExp(`(،|${TRAIT})`)).forEach((x) => a.append(x === "،" ? el("span", "virgule", x) : x === TRAIT ? el("span", "d-un-trait", x) : x)); return a; };
+
 export type Temps = "ecoute" | "repete" | "memoire";
 /** Ce que la carte demande à la leçon qui l'ouvre. */
 export type Hote = {
@@ -23,7 +28,7 @@ export type Hote = {
   /** Une phrase de Khadija ou de Bilal ; chacune ne se dit qu'une fois par leçon. Se tient quand elle est dite. */ dit: (quoi: "ecoute" | "repete" | "memoire" | "longue" | "sue") => Promise<void>;
   consigne: (tu: string | null, vous?: string | null, ecoute?: boolean) => void;
   /** La main montre ce bouton si l'élève reste sans rien faire. */ montre: (cible: (() => HTMLElement | null) | null, apres?: number) => void;
-  avouer: () => void;
+  avouer: (id: string) => void;
 };
 export type Bilan = { /** Combien de fois il l'a dite. */ dites: number; /** Il a essayé de mémoire. */ essaye: boolean; /** Dite de mémoire, sans regarder (ou presque). */ sue: boolean };
 type Reglage = { fois: number; /** En révision, on interroge d'abord : la carte s'ouvre les mots cachés. */ interroge?: boolean; /** Déjà rencontrée dans cette leçon : on commence par répéter. */ connue?: boolean; /** Le mot du bouton pour quitter la carte. */ fin?: string; /** On quitte la carte quand on l'a dite de mémoire (un travail à préparer, ou « Les paroles »). */ parCoeur?: boolean; /** Le geste pendant lequel on la dit, dessiné. */ image?: string };
@@ -39,6 +44,7 @@ export const apprendre = (H: Hote, nom: NomParole, o: Reglage): Promise<Bilan> =
   let ici: Temps = o.interroge ? "memoire" : o.connue ? "repete" : "ecoute", f = new Etape(), joue = false, entendue = 0, dites = 0, rang = 0, repetee = false, regardes = 0, verifiee = false, essaye = false, /** Sue au moins une fois ; et cette fois-ci. */ sue = false, juste = false, clos = false;
   // ───────── La feuille : l'arabe en grand, comment ça se lit, ce que ça veut dire ─────────
   ar.lang = "ar"; ar.dir = "rtl"; const M = mots.map((m, k) => { const b = el("button", "mot-i"), s = el("span"); b.type = "button"; m.split(/(،)/).forEach((x) => (x === "،" ? s.append(el("span", "virgule", "،")) : s.append(x))); b.append(s); b.addEventListener("click", () => toucher(k)); ar.append(b, " "); return b; });
+  const trait = mots.findIndex((_, k) => mots.slice(k, k + 4).join(" ") === TRAIT); if (trait >= 0) { const g = el("span", "d-un-trait"); M[trait].before(g); M.slice(trait, trait + 4).forEach((b) => g.append(b, " ")); }
   const ecrire = (z: HTMLElement, L: string[]) => { z.textContent = ""; L.forEach((x, k) => z.append(el("span", `part-${k}`, x), " ")); }; ecrire(tr, TR); ecrire(fr, FR);
   const T = (Object.keys(NOMS) as Temps[]).reduce((R, k) => { const b = el("button", "un-temps"); b.type = "button"; b.innerHTML = icone(NOMS[k][1]); b.append(el("span", "", NOMS[k][0])); b.addEventListener("click", () => { bruit("appui-1"); aller(k); }); choix.append(b); R[k] = b; return R; }, {} as Record<Temps, HTMLButtonElement>);
   choix.setAttribute("role", "group"); choix.setAttribute("aria-label", "Comment l'apprendre"); suite.forEach(() => points.append(el("i"))); pied.append(points, dit); dedans.append(ar, tr, fr); feuille.append(dedans); sortie.type = "button"; sortie.append(el("span", "", o.fin ?? "Continuer")); sortie.insertAdjacentHTML("beforeend", icone("suite"));
@@ -58,7 +64,7 @@ export const apprendre = (H: Hote, nom: NomParole, o: Reglage): Promise<Bilan> =
   const couper = () => { f.finir(); f = new Etape(); joue = false; lecteur.taire(); eteindre(); partie(null); d.classList.remove("a-toi"); };
   const suit = (g: Etape, temps: number[], de: number, classe: string, k = 1, a?: (j: number) => void) => { const t0 = maintenant(); let vu = -1; const stop = chaque(() => { const t = (maintenant() - t0) / k; let x = -1; for (let j = 0; j < temps.length && temps[j] <= t + 0.03; j++) x = j; if (x !== vu) { for (let j = vu + 1; j <= x; j++) a?.(de + j); vu = x; allume(classe, de + x); } }); g.apres(stop); return stop; };
   /** Le lecteur dit les mots `i` à `j`. Faux si sa voix n'est pas là. */
-  const lis = async (g: Etape, i: number, j: number, a?: (k: number) => void) => { const s = lecteur.dire(id, i, j, mots); if (!s) { H.avouer(); return false; } H.taire(); const stop = suit(g, s.mots, s.de, "dit", 1, a); await g.pause(s.d + 0.03); stop(); allume("dit", null); return true; };
+  const lis = async (g: Etape, i: number, j: number, a?: (k: number) => void) => { const s = lecteur.dire(id, i, j, mots); if (!s) { H.avouer(id); return false; } H.taire(); const stop = suit(g, s.mots, s.de, "dit", 1, a); await g.pause(s.d + 0.03); stop(); allume("dit", null); return true; };
   /** À toi : la même parole, au même rythme, un peu plus lent ; le bouton se remplit pendant ce temps. */
   const aToi = async (g: Etape, i: number, j: number) => { const r = lecteur.rythme(id, i, j, mots), k = H.vous ? 1.18 : 1.36, long = r.d * k + 0.45; d.classList.add("a-toi"); etat("À toi", "À vous", long); const stop = suit(g, r.mots, i, "aussi", k); await g.pause(long); stop(); allume("aussi", null); d.classList.remove("a-toi"); };
   /** Lance un moment qu'un geste peut couper. */
@@ -100,7 +106,7 @@ export const apprendre = (H: Hote, nom: NomParole, o: Reglage): Promise<Bilan> =
 /** « Les paroles », sans les gestes : la liste, et ce que chacune est devenue. Rend celle que l'élève choisit. */
 export const liste = (H: Pick<Hote, "e" | "mains">, noms: NomParole[], titre: string, etats: Record<string, "sue" | "renforcer">, plus: { t: string; sous: string; v: string }[] = []): Promise<NomParole | string> => {
   const { p, ok } = promesse<NomParole | string>(), d = el("section", "liste-i"), l = el("ul"); d.setAttribute("aria-label", titre); d.append(el("p", "", document.body.dataset.ton === "adulte" ? "Touchez une parole : écoutez-la, répétez-la, puis dites-la par cœur." : "Touche une parole : écoute-la, répète-la, puis dis-la par cœur."), l);
-  noms.forEach((n) => { const P: Parole = PAROLES[n], b = el("button", "ligne-i"), li = el("li"), a = el("span", "ar"); b.type = "button"; a.lang = "ar"; a.dir = "rtl"; P.ar.split(/(،)/).forEach((x) => (x === "،" ? a.append(el("span", "virgule", "،")) : a.append(x))); b.append(a, el("span", "fr", enDeux(P.fr).join(" ")), el("span", "quand-i", P.quand)); const s = etats[n]; if (s) b.append(el("span", `etat-i ${s}`, s === "sue" ? "Acquis" : "À renforcer")); b.addEventListener("click", () => { bruit("appui-1"); ok(n); }); li.append(b); l.append(li); });
+  noms.forEach((n) => { const P: Parole = PAROLES[n], b = el("button", "ligne-i"), li = el("li"); b.type = "button"; b.append(arabeEcrit(P.ar), el("span", "fr", enDeux(P.fr).join(" ")), el("span", "quand-i", P.quand)); const s = etats[n]; if (s) b.append(el("span", `etat-i ${s}`, s === "sue" ? "Acquis" : "À renforcer")); b.addEventListener("click", () => { bruit("appui-1"); ok(n); }); li.append(b); l.append(li); });
   plus.forEach((x) => { const b = el("button", "ligne-i"), li = el("li"); b.type = "button"; b.append(el("span", "fr", x.t), el("span", "quand-i", x.sous)); b.addEventListener("click", () => { bruit("appui-1"); ok(x.v); }); li.append(b); l.append(li); });
   H.mains.append(d); H.e.apres(() => d.remove()); return H.e.attend(p).then((x) => { d.remove(); return x; });
 };
