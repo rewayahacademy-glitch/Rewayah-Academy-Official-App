@@ -18,10 +18,11 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart'
     show SourceWeb;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart'
-    show LectureDe;
+    show LectureDe, PlaceLecture;
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
@@ -33,6 +34,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import '../../capture/outil_capture.dart';
 import '../../support/captures_livres.dart';
 import '../../support/faux_ma_lecture.dart';
+import '../../support/livre_partie_fermee.dart';
 import '../../support/livres_du_site.dart';
 
 const Size _telephone = Size(390, 844);
@@ -63,17 +65,36 @@ Future<void> _ouvrir(
   LivreClasse livre, {
   Size taille = _telephone,
   ThemeMode theme = ThemeMode.light,
+  void Function(String lecon, AgeLivre age)? onJouer,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   fixerVueCapture(tester, taille, 1);
   await tester.pumpWidget(
     hoteCapture(
-      LecteurLivrePage(livre: livre, onRetour: () {}),
+      LecteurLivrePage(livre: livre, onRetour: () {}, onJouer: onJouer),
       surcharges: _surcharges(),
       themeMode: theme,
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Un appareil neuf, ou « Apprendre a lire » s'est arrete a [place].
+Future<void> _gardee(PlaceLivre place) {
+  _appareil = StockagePreferencesMemoire();
+  return carnetSurAppareil(
+    _appareil,
+    LectureDe(
+      mode: const ReglageLivre().garde,
+      places: placesDe(<PlaceLecture>[
+        PlaceLecture(
+          ressource: LivreClasse.apprendre.ressourceId,
+          le: DateTime.now().toUtc(),
+          endroit: place.garde,
+        ),
+      ]),
+    ),
+  );
 }
 
 /// Les numeros des pages montrees.
@@ -130,6 +151,14 @@ Future<void> _tournerJusqua(WidgetTester tester, int numero) async {
   expect(_pages(tester), <int>[numero]);
 }
 
+/// Ce que la page montree dit d'elle-meme, en haut et au lecteur d'ecran : sa
+/// partie, et l'endroit.
+String _page(WidgetTester tester) => tester
+    .widgetList<Semantics>(find.byKey(PageLivreClasse.contenuKey).hitTestable())
+    .single
+    .properties
+    .label!;
+
 /// Ce que l'en-tete dit de l'endroit.
 String _entete(WidgetTester tester) => tester
     .widgetList<Text>(
@@ -163,6 +192,73 @@ void main() {
     _enseigne = false;
   });
 
+  testWidgets('« Jouer » : la ou un jeu existe, et nulle part ailleurs', (
+    WidgetTester tester,
+  ) async {
+    final List<(String, AgeLivre)> ouverts = <(String, AgeLivre)>[];
+    void jouer(String lecon, AgeLivre age) => ouverts.add((lecon, age));
+    final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
+    final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
+
+    // Un livre sans jeu, ou un lecteur ouvert sans lui : rien ne change.
+    await _ouvrir(tester, LivreClasse.apprendre);
+    expect(bouton, findsNothing);
+    await _ouvrir(tester, LivreClasse.priere, onJouer: jouer);
+    expect(bouton, findsNothing);
+
+    for (final Size taille in <Size>[
+      _telephone,
+      const Size(360, 640),
+      const Size(844, 390),
+      const Size(820, 1180),
+      const Size(1180, 820),
+      _ordinateur,
+      const Size(1440, 900),
+    ]) {
+      ouverts.clear();
+      await _gardee(
+        PlaceLivre(
+          partie: PartieLivre.lettres,
+          pages: PlaceLivre.pagesDe(
+            LivreClasse.apprendre,
+            _volet(plan, PartieLivre.lettres),
+          ),
+          page: 6,
+          lieu: const LieuLivre(4, 1, 5),
+        ),
+      );
+      await _ouvrir(
+        tester,
+        LivreClasse.apprendre,
+        taille: taille,
+        onJouer: jouer,
+      );
+      expect(_entete(tester), contains(t.livresClasse.lecon(numero: 2)));
+      expect(bouton.hitTestable(), findsOneWidget, reason: '$taille');
+      expect(tester.takeException(), isNull);
+      await tester.tap(bouton);
+      expect(ouverts, <(String, AgeLivre)>[('L2', AgeLivre.enfants)]);
+      await capturerLivre(
+        tester,
+        'jouer_${taille.width.toInt()}x${taille.height.toInt()}',
+      );
+    }
+
+    // La partie suivante n'a pas de jeu : la barre redevient ce qu'elle etait.
+    final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
+    await _gardee(
+      PlaceLivre(
+        partie: PartieLivre.lecture,
+        pages: PlaceLivre.pagesDe(LivreClasse.apprendre, lecture),
+        page: lecture.etat.premier,
+        lieu: const LieuLivre(1, 1, 4),
+      ),
+    );
+    await _ouvrir(tester, LivreClasse.apprendre, onJouer: jouer);
+    expect(_entete(tester), contains('Chapitre 6'));
+    expect(bouton, findsNothing);
+  });
+
   testWidgets('« A dire » : dans la table, pour qui enseigne seulement', (
     WidgetTester tester,
   ) async {
@@ -170,12 +266,17 @@ void main() {
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
     expect(find.byKey(FeuilleAllerALivre.aDireKey), findsNothing);
 
-    // La premiere page montre tout l'alphabet ; la lecon 1 vient apres.
+    // La premiere page ouvre le livre, la deuxieme annonce le chapitre 1 ; la
+    // lecon 1 vient apres.
     _enseigne = true;
     await _ouvrir(tester, LivreClasse.apprendre);
-    expect(_entete(tester), contains(t.livresClasse.toutAlphabet));
+    expect(_entete(tester), contains('Avant de commencer'));
     await tester.tap(_suivante);
     await tester.pumpAndSettle();
+    expect(_entete(tester), contains('Chapitre 1'));
+    await tester.tap(_suivante);
+    await tester.pumpAndSettle();
+    expect(_entete(tester), contains(t.livresClasse.lecon(numero: 1)));
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
     await _toucher(tester, find.byKey(FeuilleAllerALivre.aDireKey));
     expect(find.byType(FeuilleADire), findsOneWidget);
@@ -223,7 +324,7 @@ void main() {
     expect(_pages(tester), <int>[1]);
     expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
     expect(_entete(tester), contains(t.livresClasse.titres.apprendre));
-    expect(_entete(tester), contains(t.livresClasse.parties.lettres));
+    expect(_page(tester), contains(t.livresClasse.parties.lettres));
     await capturerLivre(tester, 'lecteur_390_apprendre_light');
 
     // Un livre arabe : la page suivante vient de la gauche.
@@ -244,40 +345,110 @@ void main() {
     expect(_pages(tester), <int>[2]);
   });
 
-  testWidgets('« Aller a » : les parties, la partie pas encore ouverte, puis '
-      'une lecon ; la page d avant saute la partie fermee', (
-    WidgetTester tester,
-  ) async {
-    await _ouvrir(tester, LivreClasse.apprendre);
-    final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
-    final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
-    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
-    expect(
-      find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.lettres)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.voyelles)),
-        matching: find.text(t.livresClasse.pasOuverte),
-      ),
-      findsOneWidget,
-    );
-    await capturerLivre(tester, 'lecteur_390_aller_a_light');
-    await _toucher(
-      tester,
-      find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
-    );
-    expect(_pages(tester), <int>[lecture.etat.premier]);
-    expect(_entete(tester), contains(t.livresClasse.parties.lecture));
-    await tester.tap(_precedente);
-    await tester.pumpAndSettle();
-    expect(_pages(tester), <int>[plan.volets.first.etat.dernier]);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    '« Aller a » : les quatre parties ouvertes, puis un chapitre ; la '
+    'page d avant est la derniere de la partie d avant',
+    (WidgetTester tester) async {
+      await _ouvrir(tester, LivreClasse.apprendre);
+      final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
+      final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
+      await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+      for (final PartieLivre p in LivreClasse.apprendre.parties) {
+        expect(
+          find.byKey(FeuilleAllerALivre.clePartie(p)),
+          findsOneWidget,
+          reason: p.name,
+        );
+      }
+      expect(find.text(t.livresClasse.pasOuverte), findsNothing);
+      // L'ouverture, l'annonce d'un chapitre, un petit texte, sa fin : chacun a sa
+      // ligne, dite par son nom.
+      for (final String nom in <String>[
+        'Avant de commencer',
+        'Chapitre 1 : Les lettres et les voyelles brèves',
+        'Texte à lire : Notre maison',
+        'Fin du chapitre 7',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(FeuilleAllerALivre),
+            matching: find.text(nom),
+          ),
+          findsOneWidget,
+          reason: nom,
+        );
+      }
+      await capturerLivre(tester, 'lecteur_390_aller_a_light');
+      await _toucher(
+        tester,
+        find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
+      );
+      expect(_pages(tester), <int>[lecture.etat.premier]);
+      expect(_page(tester), contains(t.livresClasse.parties.lecture));
+      await tester.tap(_precedente);
+      await tester.pumpAndSettle();
+      expect(_pages(tester), <int>[
+        _volet(plan, PartieLivre.voyelles).etat.dernier,
+      ]);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('« Les sourates courtes » : les dix-sept sourates d abord, puis '
-      'une lecon, dite comme dans le Coran ; la taille garde le verset', (
+  testWidgets(
+    '« Aller a » : une partie pas encore ouverte se voit, et n a rien '
+    'a toucher',
+    (WidgetTester tester) async {
+      const ReglageLivre reglage = ReglageAvecPartieFermee(
+        PartieLivre.voyelles,
+      );
+      fixerVueCapture(tester, _telephone, 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          Material(
+            child: SingleChildScrollView(
+              child: FeuilleAllerALivre(
+                livre: LivreClasse.apprendre,
+                reglage: reglage,
+                pageEnCours: 1,
+                onChoisir: (int _) {},
+              ),
+            ),
+          ),
+          surcharges: _surcharges(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final PlanLivre plan = reglage.plan(LivreClasse.apprendre);
+      expect(
+        find.descendant(
+          of: find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.voyelles)),
+          matching: find.text(t.livresClasse.pasOuverte),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(t.livresClasse.pasOuverte), findsOneWidget);
+      expect(
+        find.byKey(
+          FeuilleAllerALivre.cleEntree(
+            _volet(plan, PartieLivre.voyelles).etat.premier,
+          ),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.byKey(
+          FeuilleAllerALivre.cleEntree(
+            _volet(plan, PartieLivre.lecture).etat.premier,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('« Les sourates courtes » : leur annonce, les dix-sept sourates, '
+      'puis une lecon, dite comme dans le Coran ; la taille garde le verset', (
     WidgetTester tester,
   ) async {
     await _ouvrir(tester, LivreClasse.apprendre);
@@ -291,11 +462,14 @@ void main() {
     }
 
     await aller(sourates.etat.premier);
-    expect(_entete(tester), contains(t.livresClasse.parties.sourates));
+    expect(_page(tester), contains(t.livresClasse.parties.sourates));
+    expect(_page(tester), contains('Chapitre 8 : Les sourates courtes'));
+    expect(_entete(tester), contains('Chapitre 8'));
+    await aller(sourates.etat.premier + 1);
     expect(_entete(tester), contains(t.livresClasse.toutesSourates));
 
-    // La lecon 13 : Al-'Adiyat, a partir du verset 7.
-    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L13') - 1);
+    // La lecon 60 : Al-'Adiyat, a partir du verset 7.
+    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L60') - 1);
     final String versets = t.livresClasse.versets(
       sourate: "Al-'Âdiyât",
       debut: 7,
@@ -356,17 +530,17 @@ void main() {
       const ReglageLivre().plan(LivreClasse.apprendre),
       PartieLivre.lecture,
     );
-    // La lecon 3 de « Lire dans le Coran ».
+    // La lecon 39, au milieu de la troisieme partie.
     await _toucher(
       tester,
       find.byKey(
         FeuilleAllerALivre.cleEntree(
-          lecture.etat.premier + _pageDuChapitre(lecture, 'L3') - 1,
+          lecture.etat.premier + _pageDuChapitre(lecture, 'L39') - 1,
         ),
       ),
     );
     final String avant = _entete(tester);
-    expect(avant, contains(t.livresClasse.lecon(numero: 3)));
+    expect(avant, contains(t.livresClasse.lecon(numero: 39)));
 
     await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
     await tester.tap(find.text(t.livresClasse.tailles.adultes));
@@ -374,7 +548,7 @@ void main() {
     await capturerLivre(tester, 'lecteur_390_tailles_light');
     await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
     expect(find.byKey(LecteurLivrePage.modeKey), findsNothing);
-    expect(_entete(tester), contains(t.livresClasse.lecon(numero: 3)));
+    expect(_entete(tester), contains(t.livresClasse.lecon(numero: 39)));
     final int page = _pages(tester).single;
     expect(page, lessThan(lecture.etat.premier));
     expect(
@@ -483,6 +657,87 @@ void main() {
     await _tournerJusqua(tester, seconde);
     await _ouvrir(tester, LivreClasse.coran);
     expect(_pages(tester), <int>[seconde]);
+    expect(tester.takeException(), isNull);
+  });
+
+  // Le nouveau plan (24/12/2026) a change le rang de presque toutes les lecons :
+  // sans la table, l'eleve qui lisait la petite lettre rouvrirait l'alphabet
+  // attache, sans que rien ne le dise.
+  testWidgets('une place gardee dans l ancien plan rouvre la premiere page de '
+      'la lecon qui enseigne la meme chose', (WidgetTester tester) async {
+    const Map<PartieLivre, Map<AgeLivre, String>> avant =
+        <PartieLivre, Map<AgeLivre, String>>{
+          PartieLivre.lettres: <AgeLivre, String>{
+            AgeLivre.enfants: '2dbb948e',
+            AgeLivre.adolescents: '2651ae4a',
+            AgeLivre.adultes: '61e05cb8',
+          },
+          PartieLivre.lecture: <AgeLivre, String>{
+            AgeLivre.enfants: '488909af',
+            AgeLivre.adolescents: '807b0730',
+            AgeLivre.adultes: '159356b1',
+          },
+        };
+    for (final (PartieLivre partie, int rang, String code)
+        in <(PartieLivre, int, String)>[
+          (PartieLivre.lettres, 1, 'A'),
+          (PartieLivre.lettres, 14, 'L1'),
+          (PartieLivre.lettres, 23, 'L3'),
+          (PartieLivre.lettres, 24, 'L4'),
+          (PartieLivre.lettres, 25, 'L4'),
+          (PartieLivre.lecture, 2, 'L26'),
+          (PartieLivre.lecture, 4, 'L15'),
+          (PartieLivre.lecture, 7, 'L38'),
+          (PartieLivre.lecture, 15, 'R8'),
+        ]) {
+      for (final AgeLivre age in AgeLivre.values) {
+        // Avec l'empreinte des pages d'avant, et sans : les toutes premieres
+        // places ne la disaient pas.
+        for (final String empreinte in <String>[
+          '@${avant[partie]![age]}',
+          '',
+        ]) {
+          _appareil = StockagePreferencesMemoire();
+          await _appareil.ecrire(
+            'livresClasse.reglage.moi',
+            ReglageLivre(age: age).garde,
+          );
+          final String garde =
+              '${partie.name}|${partie.name}-${age.name}$empreinte'
+              '|60|$rang|3|6';
+          await _appareil.ecrire('livresClasse.place.apprendre.moi', garde);
+          await _ouvrir(tester, LivreClasse.apprendre);
+          final PlanLivre plan = ReglageLivre(age: age)
+              .plan(LivreClasse.apprendre);
+          final int page = _pages(tester).single;
+          final VoletLivre volet = plan.voletDe(page);
+          expect(
+            page,
+            volet.etat.premier + _pageDuChapitre(volet, code) - 1,
+            reason: garde,
+          );
+        }
+      }
+    }
+
+    // Une place d'aujourd'hui, au meme rang, ne bouge pas.
+    const ReglageLivre enfants = ReglageLivre();
+    _appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(_appareil, LectureDe(mode: enfants.garde));
+    final PlanLivre plan = enfants.plan(LivreClasse.apprendre);
+    final int ici =
+        _volet(plan, PartieLivre.lecture).etat.premier +
+        _pageDuChapitre(_volet(plan, PartieLivre.lecture), 'L39') -
+        1;
+    await _ouvrir(tester, LivreClasse.apprendre);
+    await _tournerJusqua(tester, ici);
+    expect(
+      await _appareil.lire('lecture.carnet.moi'),
+      contains('|$ici|4|'),
+      reason: 'le rang de la petite lettre',
+    );
+    await _ouvrir(tester, LivreClasse.apprendre);
+    expect(_pages(tester), <int>[ici]);
     expect(tester.takeException(), isNull);
   });
 
@@ -850,6 +1105,22 @@ void main() {
     _serveur = (LivreClasse _) => throw StateError('pas de reseau');
     await _ouvrir(tester, LivreClasse.priere);
     expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+  });
+
+  testWidgets('reseau coupe : la phrase vient tout de suite', (
+    WidgetTester tester,
+  ) async {
+    // Une vraie coupure est une exception, que Riverpod relance seul par
+    // defaut : l'ecran restait sur son attente jusqu'a la derniere relance.
+    int appels = 0;
+    _serveur = (LivreClasse _) {
+      appels++;
+      throw Exception('connexion coupee');
+    };
+    await _ouvrir(tester, LivreClasse.priere);
+    expect(find.text(t.tc.bibliotheque.indisponible.message), findsOneWidget);
+    await tester.pump(const Duration(minutes: 1));
+    expect(appels, 1);
   });
 
   testWidgets('un livre retire se ferme a la prochaine reponse du serveur', (

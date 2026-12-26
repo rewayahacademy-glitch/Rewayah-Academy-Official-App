@@ -27,6 +27,29 @@ int? pageDAvant(
   return sienne ? avant.pages[page - 1] : null;
 }
 
+/// Un endroit d'un livre : la partie, et le lieu dans cette partie.
+typedef EndroitLivre = ({PartieLivre partie, LieuLivre lieu});
+
+/// Ou retrouver une place gardee dans l'ancien plan d'« Apprendre a lire »
+/// (avant le 24/12/2026) : la premiere page de la lecon qui enseigne la meme
+/// chose, jamais plus loin que ce que l'eleve a deja lu ([placesDuPlanDAvant]).
+/// Sans cela, le livre ouvrirait, sans le dire, la lecon qui porte aujourd'hui
+/// le meme rang. Un endroit que le nouveau plan n'a pas deplace reste le meme.
+/// « Les sourates courtes » n'ont gagne que leur annonce, en tete : chaque lecon
+/// y a avance d'un rang, avec les memes lignes.
+EndroitLivre dansLePlanDuJour(PartieLivre partie, LieuLivre lieu) {
+  if (partie == PartieLivre.sourates) {
+    return (
+      partie: partie,
+      lieu: LieuLivre(lieu.chapitre + 1, lieu.debut, lieu.fin),
+    );
+  }
+  final (PartieLivre, int)? ici = placesDuPlanDAvant[partie]?[lieu.chapitre];
+  return ici == null
+      ? (partie: partie, lieu: lieu)
+      : (partie: ici.$1, lieu: LieuLivre(ici.$2, 1, 1));
+}
+
 /// L'endroit ou la personne s'est arretee dans un livre : la page, tant que le
 /// livre garde les memes pages, et le lieu (la lecon et la ligne, la sourate et
 /// le verset), pour la retrouver quand elles ont change : une autre taille, ou
@@ -55,14 +78,22 @@ class PlaceLivre {
     // Les deux regles, a la fin de « Lire dans le Coran » jusqu'au 24/12/2026,
     // se lisent depuis dans « Les sourates courtes » : une place d'avant ne dit
     // pas encore l'empreinte de ses pages.
-    final int? regle = partie == PartieLivre.lecture && !p[1].contains('@')
+    final String? empreinte = p[1].split('@').elementAtOrNull(1);
+    final int? regle = partie == PartieLivre.lecture && empreinte == null
         ? _reglesDeplacees[n[1]]
         : null;
+    final EndroitLivre la = regle != null
+        ? (partie: PartieLivre.sourates, lieu: LieuLivre(regle, n[2]!, n[3]!))
+        : (partie: partie, lieu: LieuLivre(n[1]!, n[2]!, n[3]!));
+    final EndroitLivre ici =
+        empreinte == null || empreintesDuPlanDAvant.contains(empreinte)
+        ? dansLePlanDuJour(la.partie, la.lieu)
+        : la;
     return PlaceLivre(
-      partie: regle == null ? partie : PartieLivre.sourates,
+      partie: ici.partie,
       pages: p[1],
       page: n[0]!,
-      lieu: LieuLivre(regle ?? n[1]!, n[2]!, n[3]!),
+      lieu: ici.lieu,
     );
   }
 

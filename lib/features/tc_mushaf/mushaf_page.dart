@@ -1085,6 +1085,16 @@ class _Entete extends ConsumerWidget {
     final Sourate? sourate = vue == null || vue!.sections.isEmpty
         ? null
         : vue!.sections.first.sourate;
+    final List<String> ou = <String>[
+      t.commun.formats.pageSur(
+        page: '${vue?.numero ?? 1}',
+        total: '${vue?.nombrePages ?? pagesMushafMedine}',
+      ),
+      if (vue?.juzNumero != null) t.eleve.coran.juz(juz: '${vue!.juzNumero}'),
+      // Les rendus a versets : la reference passe ici, plus devant chaque
+      // verset.
+      if (mode != ModeRenduCoran.mushaf) ?plageVersets(vue),
+    ];
 
     final Widget titre = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1098,17 +1108,12 @@ class _Entete extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xs),
         SousTitreDeLecture(
           enfant: enfant,
-          lieu: <String>[
-            t.commun.formats.pageSur(
-              page: '${vue?.numero ?? 1}',
-              total: '${vue?.nombrePages ?? pagesMushafMedine}',
-            ),
-            if (vue?.juzNumero != null)
-              t.eleve.coran.juz(juz: '${vue!.juzNumero}'),
-            // Les rendus a versets : la reference passe ici, plus devant chaque
-            // verset.
-            if (mode != ModeRenduCoran.mushaf) ?plageVersets(vue),
-          ].join(enfant == null ? ' . ' : SousTitreDeLecture.entre),
+          lieux: <String>[
+            for (int n = ou.length; n > 0; n--)
+              ou
+                  .take(n)
+                  .join(enfant == null ? ' . ' : SousTitreDeLecture.entre),
+          ],
         ),
       ],
     );

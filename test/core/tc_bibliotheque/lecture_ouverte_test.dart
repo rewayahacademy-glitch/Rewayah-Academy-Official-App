@@ -36,7 +36,8 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/sous_titre_lecture.dart';
 
-import '../../capture/outil_capture.dart' show fixerVueCapture, hoteCapture;
+import '../../capture/outil_capture.dart'
+    show chargerPolicesDuDepot, fixerVueCapture, hoteCapture;
 import '../../support/faux_ma_lecture.dart';
 import '../../support/livres_du_site.dart';
 import '../../teaching_core/c/faux/faux_corpus_coran.dart';
@@ -287,6 +288,8 @@ Future<String> _disque([String profil = 'moi']) async =>
     await _appareil.lire('lecture.carnet.$profil') ?? '';
 
 void main() {
+  // L'en-tete se mesure avec les vraies polices : « Avec Aicha » y tient.
+  setUpAll(chargerPolicesDuDepot);
   servirLeTexteDuCoran();
   setUp(() {
     _appareil = StockagePreferencesMemoire();

@@ -1,0 +1,844 @@
+{
+ "tons": {
+  "enfant": [
+   "we0",
+   "we1",
+   "we2",
+   "we3",
+   "we4",
+   "we5",
+   "we6",
+   "we7",
+   "we8",
+   "we9"
+  ],
+  "adolescent": [
+   "wa1",
+   "wa2",
+   "wa3",
+   "wa4"
+  ],
+  "adulte": [
+   "wd1",
+   "wd2",
+   "wd3"
+  ]
+ },
+ "scenes": {
+  "we0": [
+   {
+    "id": "we01",
+    "qui": "b",
+    "texte": "C'est bientôt l'heure de la prière. Je vais faire mes ablutions. Tu viens m'aider ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "we02",
+    "qui": "k",
+    "texte": "Quatre missions : le bon ordre, le bon nombre, aucun endroit sec… et les paroles.",
+    "s": "enthousiaste",
+    "e": "interroge",
+    "g": "index"
+   },
+   {
+    "id": "we03",
+    "qui": "b",
+    "texte": "Aucun endroit sec ? Facile ! Je saute dans la rivière !",
+    "s": "enthousiaste",
+    "e": "surpris",
+    "g": "ouvertes",
+    "vif": 1
+   },
+   {
+    "id": "we04",
+    "qui": "k",
+    "texte": "Non, Bilal. Doucement, et dans l'ordre.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "we05",
+    "qui": "k",
+    "texte": "D'abord, l'intention. Elle est où, l'intention ? Touche !",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "we06",
+    "qui": "b",
+    "texte": "Dans mon cœur ! C'est lui qui décide, sans faire de bruit.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "coeur"
+   },
+   {
+    "id": "we08",
+    "qui": "k",
+    "texte": "Ensuite, on dit : au nom d'Allah. En arabe, comme le lecteur.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "we1": [
+   {
+    "id": "we10",
+    "qui": "b",
+    "texte": "Les mains, d'abord. Frotte-les avec ton doigt !",
+    "s": "enthousiaste",
+    "e": "sourire",
+    "g": "ouvertes"
+   },
+   {
+    "id": "we11",
+    "qui": "b",
+    "texte": "Brrr, elle est froide !",
+    "s": "surpris",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "we12",
+    "qui": "k",
+    "texte": "Jusqu'aux poignets. Et on recommence : trois fois.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "we13",
+    "qui": "b",
+    "texte": "Une ! | Deux ! | Et trois !",
+    "dit": "Une ! Deux ! Et trois !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "we14",
+    "qui": "k",
+    "texte": "Une fois. | Deux fois. | Trois fois : c'est complet !",
+    "dit": "Une fois. Deux fois. Trois fois : c'est complet !",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "we15",
+    "qui": "k",
+    "texte": "Bilal, ferme un peu le robinet. On ne gaspille pas l'eau, même pour les ablutions.",
+    "s": "complice",
+    "e": "gene"
+   },
+   {
+    "id": "we16",
+    "qui": "b",
+    "texte": "Oups. Voilà : un petit filet, ça suffit.",
+    "s": "gene voila:sourire",
+    "e": "sourire",
+    "vif": 1
+   },
+   {
+    "id": "we17",
+    "qui": "b",
+    "texte": "Il y a de l'eau partout… Surtout, ne dis rien à Khadija.",
+    "s": "gene",
+    "e": "complice"
+   },
+   {
+    "id": "we18",
+    "qui": "k",
+    "texte": "J'ai tout entendu, Bilal.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   }
+  ],
+  "we2": [
+   {
+    "id": "we20",
+    "qui": "k",
+    "texte": "Un peu d'eau dans la bouche. Fais-la tourner avec ton doigt !",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "we21",
+    "qui": "b",
+    "texte": "Et hop, je la recrache… pas sur toi, promis !",
+    "s": "amuse",
+    "e": "surpris"
+   },
+   {
+    "id": "we22",
+    "qui": "k",
+    "texte": "Puis le nez. On aspire un peu d'eau, et on souffle.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "we23",
+    "qui": "b",
+    "texte": "Ah… ah… Non. C'est bon. J'ai failli éternuer.",
+    "s": "surpris bon:gene",
+    "e": "surpris bon:amuse"
+   },
+   {
+    "id": "we24",
+    "qui": "k",
+    "texte": "Ouf ! La dernière fois, tous les points se sont envolés.",
+    "s": "amuse",
+    "e": "gene",
+    "vif": 1
+   }
+  ],
+  "we3": [
+   {
+    "id": "we30",
+    "qui": "k",
+    "texte": "Le visage ! Mais d'abord, Bilal… tes lunettes.",
+    "s": "complice",
+    "e": "surpris"
+   },
+   {
+    "id": "we31",
+    "qui": "b",
+    "texte": "Oh ! Je me disais bien que l'eau était floue.",
+    "s": "gene",
+    "e": "rire",
+    "vif": 1
+   },
+   {
+    "id": "we32",
+    "qui": "k",
+    "texte": "Du haut du front jusqu'au menton, et d'une oreille à l'autre.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "we33",
+    "qui": "b",
+    "texte": "Et là, sur le côté ? C'est encore tout sec !",
+    "s": "interroge",
+    "e": "sourire"
+   },
+   {
+    "id": "we34",
+    "qui": "b",
+    "texte": "Khadija ? Tu es où ? Sans mes lunettes, je ne vois plus rien.",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "we35",
+    "qui": "k",
+    "texte": "Juste à côté de toi, Bilal.",
+    "s": "rire",
+    "e": "surpris",
+    "vif": 1
+   }
+  ],
+  "we4": [
+   {
+    "id": "we40",
+    "qui": "k",
+    "texte": "Le bras droit d'abord. De la main… jusqu'au coude.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "we41",
+    "qui": "b",
+    "texte": "Hé, ne t'arrête pas ! Et mon coude ?",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "we42",
+    "qui": "k",
+    "texte": "Le coude aussi ! Il fait partie du bras.",
+    "s": "sourire",
+    "e": "sourire",
+    "g": "index",
+    "vif": 1
+   },
+   {
+    "id": "we43",
+    "qui": "k",
+    "texte": "Puis le bras gauche, pareil.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "we44",
+    "qui": "b",
+    "texte": "Toujours la droite en premier. Même quand je mets mes chaussures !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   }
+  ],
+  "we5": [
+   {
+    "id": "we50",
+    "qui": "k",
+    "texte": "La tête, maintenant : une seule fois ! On part du front, on va jusqu'à la nuque… et on revient.",
+    "s": "sourire",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "we51",
+    "qui": "b",
+    "texte": "J'ai dit une seule fois ! Tu vas me décoiffer.",
+    "s": "surpris",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "we52",
+    "qui": "k",
+    "texte": "Avec quels cheveux, Bilal ?",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "we53",
+    "qui": "k",
+    "texte": "Et les oreilles, avec les doigts mouillés : dedans, et derrière.",
+    "s": "sourire",
+    "e": "tendre"
+   }
+  ],
+  "we6": [
+   {
+    "id": "we60",
+    "qui": "k",
+    "texte": "Et pour finir, les pieds. Le droit, puis le gauche, jusqu'à la cheville.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "we61",
+    "qui": "b",
+    "texte": "Hi hi hi ! Arrête, ça chatouille !",
+    "s": "rire",
+    "e": "rire"
+   },
+   {
+    "id": "we62",
+    "qui": "k",
+    "texte": "Attention, il reste un endroit sec. Tu le trouves ?",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "we63",
+    "qui": "b",
+    "texte": "Mon talon ! C'est toujours lui qu'on oublie.",
+    "s": "surpris",
+    "e": "sourire",
+    "vif": 1
+   }
+  ],
+  "we7": [
+   {
+    "id": "we70",
+    "qui": "k",
+    "texte": "C'est fini ! On dit l'attestation, comme le lecteur.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "we71",
+    "qui": "b",
+    "texte": "Maintenant, remets mes ablutions dans l'ordre. Moi, j'ai tout mélangé.",
+    "s": "gene",
+    "e": "amuse",
+    "g": "haussement"
+   },
+   {
+    "id": "we72",
+    "qui": "b",
+    "texte": "Les pieds en premier ? Non : les pieds attendent la fin !",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "we73",
+    "qui": "k",
+    "texte": "Presque. Qu'est-ce qui vient juste avant ?",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "we74",
+    "qui": "b",
+    "texte": "Et voilà, tout est dans l'ordre. Merci, chef !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "we76",
+    "qui": "k",
+    "texte": "Tu sais faire les ablutions. Montre-les à quelqu'un chez toi !",
+    "s": "enthousiaste",
+    "e": "sourire",
+    "g": "ouvertes"
+   }
+  ],
+  "we8": [
+   {
+    "id": "we80",
+    "qui": "b",
+    "texte": "Les mains, la bouche, le nez !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "we81",
+    "qui": "k",
+    "texte": "Le visage et les deux bras !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "we82",
+    "qui": "b",
+    "texte": "La tête, une fois, et les oreilles !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "we83",
+    "qui": "k",
+    "texte": "Et les pieds, jusqu'à la cheville !",
+    "s": "enthousiaste",
+    "e": "rire"
+   }
+  ],
+  "we9": [
+   {
+    "id": "we90",
+    "qui": "k",
+    "texte": "Oui ! | Exactement ! | Encore un peu ! | C'est ça !",
+    "dit": "Oui ! Exactement ! Encore un peu ! C'est ça !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "we91",
+    "qui": "b",
+    "texte": "Ah, ça rafraîchit ! | Continue ! | Là aussi ! | Merci !",
+    "dit": "Ah, ça rafraîchit ! Continue ! Là aussi ! Merci !",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "we92",
+    "qui": "k",
+    "texte": "Il reste un petit endroit sec. Cherche bien !",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "we93",
+    "qui": "b",
+    "texte": "Dans ma bouche ? Non : l'intention, ça ne se dit pas. Cherche encore.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "wa1": [
+   {
+    "id": "wa01",
+    "qui": "b",
+    "texte": "Les ablutions ? Je les fais cinq fois par jour. Je n'oublie jamais rien.",
+    "s": "complice",
+    "e": "interroge"
+   },
+   {
+    "id": "wa02",
+    "qui": "k",
+    "texte": "Jamais rien ? Très bien. On te regarde. Et toi, cherche ses erreurs.",
+    "s": "complice",
+    "e": "surpris",
+    "vif": 1
+   },
+   {
+    "id": "wa03",
+    "qui": "k",
+    "texte": "Première question. Avant l'eau, il faut l'intention. Elle est où ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "wa04",
+    "qui": "b",
+    "texte": "Dans le cœur. Ça ne se dit pas, ça se décide.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "coeur",
+    "vif": 1
+   },
+   {
+    "id": "wa05",
+    "qui": "k",
+    "texte": "Et on commence au nom d'Allah. En arabe, avec le lecteur.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "wa2": [
+   {
+    "id": "wa10",
+    "qui": "k",
+    "texte": "Les mains. C'est toi qui comptes : trois fois. Pas quatre.",
+    "s": "invite",
+    "e": "sourire",
+    "g": "index"
+   },
+   {
+    "id": "wa11",
+    "qui": "b",
+    "texte": "Stop ! Trois, ça suffit. Tu vas vider le robinet.",
+    "s": "surpris",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "wa12",
+    "qui": "k",
+    "texte": "La bouche, puis le nez. Trois fois aussi.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "wa13",
+    "qui": "b",
+    "texte": "Attention, ça éclabousse !",
+    "s": "amuse",
+    "e": "surpris"
+   },
+   {
+    "id": "wa14",
+    "qui": "k",
+    "texte": "Le visage : du front au menton, d'une oreille à l'autre. Et sans les lunettes, Bilal.",
+    "s": "complice",
+    "e": "gene"
+   },
+   {
+    "id": "wa15",
+    "qui": "b",
+    "texte": "C'est pour ça que tout était flou…",
+    "s": "gene",
+    "e": "rire",
+    "vif": 1
+   }
+  ],
+  "wa3": [
+   {
+    "id": "wa20",
+    "qui": "b",
+    "texte": "Les bras. Le droit, le gauche. Fini !",
+    "s": "complice",
+    "e": "reflexion"
+   },
+   {
+    "id": "wa21",
+    "qui": "k",
+    "texte": "Fini ? Regarde bien. Il manque un endroit.",
+    "s": "invite",
+    "e": "surpris",
+    "vif": 1
+   },
+   {
+    "id": "wa22",
+    "qui": "b",
+    "texte": "Le coude… D'accord. Une erreur. Une seule.",
+    "s": "gene",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "wa23",
+    "qui": "b",
+    "texte": "La tête. Une fois, deux fois…",
+    "s": "sourire",
+    "e": "surpris"
+   },
+   {
+    "id": "wa24",
+    "qui": "k",
+    "texte": "Stop ! La tête, c'est combien de fois ?",
+    "s": "surpris",
+    "e": "gene"
+   },
+   {
+    "id": "wa25",
+    "qui": "b",
+    "texte": "Une seule. Bon… ça fait deux erreurs. Arrêtez de compter.",
+    "s": "gene",
+    "e": "rire",
+    "vif": 1
+   },
+   {
+    "id": "wa26",
+    "qui": "k",
+    "texte": "Et les pieds ? Cherche encore. Il y en a une troisième.",
+    "s": "complice",
+    "e": "surpris"
+   },
+   {
+    "id": "wa27",
+    "qui": "b",
+    "texte": "Mon talon ! Toujours lui.",
+    "s": "surpris",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "wa28",
+    "qui": "k",
+    "texte": "Jamais rien, disait-il.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   }
+  ],
+  "wa4": [
+   {
+    "id": "wa30",
+    "qui": "k",
+    "texte": "On finit par l'attestation, avec le lecteur.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "wa31",
+    "qui": "k",
+    "texte": "Maintenant, tout dans l'ordre. Sans aide.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "wa32",
+    "qui": "b",
+    "texte": "Presque. Qu'est-ce qui vient avant ?",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "wa33",
+    "qui": "k",
+    "texte": "Parfait. Tu pourrais lui donner des cours.",
+    "s": "complice",
+    "e": "surpris"
+   },
+   {
+    "id": "wa34",
+    "qui": "b",
+    "texte": "Je prends ! Demain, même heure ?",
+    "s": "enthousiaste",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "wa35",
+    "qui": "k",
+    "texte": "Refais-les pour de vrai, avant ta prochaine prière.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "wa36",
+    "qui": "b",
+    "texte": "C'est ça. | Exact. | Encore un peu. | Et de trois.",
+    "dit": "C'est ça. Exact. Encore un peu. Et de trois.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "wa37",
+    "qui": "k",
+    "texte": "Oui. | Voilà. | Pas encore partout. | C'est complet.",
+    "dit": "Oui. Voilà. Pas encore partout. C'est complet.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ],
+  "wd1": [
+   {
+    "id": "wd01",
+    "qui": "k",
+    "texte": "Les ablutions, on les refait des centaines de fois par an. Autant bien les apprendre, une bonne fois.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "wd02",
+    "qui": "b",
+    "texte": "Quatre gestes sont dans un seul verset du Coran. Les autres viennent de la sunna.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "presente"
+   },
+   {
+    "id": "wd03",
+    "qui": "k",
+    "texte": "Tout commence par l'intention. Où se trouve-t-elle ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "wd04",
+    "qui": "b",
+    "texte": "Dans le cœur, oui. Elle ne se prononce pas.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "coeur"
+   },
+   {
+    "id": "wd05",
+    "qui": "k",
+    "texte": "Puis : au nom d'Allah. En arabe, avec le lecteur.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "wd2": [
+   {
+    "id": "wd10",
+    "qui": "k",
+    "texte": "Les mains, trois fois. Lavez-les du doigt.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "wd11",
+    "qui": "b",
+    "texte": "La bouche et le nez, trois fois.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "wd12",
+    "qui": "k",
+    "texte": "Le visage : du front au menton, d'une oreille à l'autre.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "wd13",
+    "qui": "b",
+    "texte": "Un instant, j'enlève mes lunettes. On les oublie souvent.",
+    "s": "gene",
+    "e": "complice"
+   },
+   {
+    "id": "wd14",
+    "qui": "k",
+    "texte": "Bilal, surtout.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "wd15",
+    "qui": "b",
+    "texte": "Le bras droit, puis le gauche. Et le coude, toujours compris.",
+    "s": "sourire",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "wd16",
+    "qui": "k",
+    "texte": "La tête : un seul passage, du front à la nuque, et retour. Puis les oreilles.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "wd17",
+    "qui": "b",
+    "texte": "Enfin les pieds, chevilles comprises.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "wd18",
+    "qui": "k",
+    "texte": "Il reste un endroit sec. Le voyez-vous ?",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "wd19",
+    "qui": "b",
+    "texte": "Le talon ! On l'oublie si facilement.",
+    "s": "surpris",
+    "e": "sourire",
+    "vif": 1
+   }
+  ],
+  "wd3": [
+   {
+    "id": "wd30",
+    "qui": "k",
+    "texte": "Une fois suffit, trois fois, c'est complet. Mais jamais un endroit oublié.",
+    "s": "sourire",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "wd31",
+    "qui": "b",
+    "texte": "On termine par l'attestation de foi, avec le lecteur.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "wd32",
+    "qui": "k",
+    "texte": "Remettez les gestes dans l'ordre.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "wd33",
+    "qui": "b",
+    "texte": "Presque. Quel geste vient juste avant ?",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "wd34",
+    "qui": "k",
+    "texte": "C'est exact. Et c'est à vous, pour toujours.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "wd35",
+    "qui": "b",
+    "texte": "Refaites-les avant votre prochaine prière. L'eau, cette fois, sera vraie.",
+    "s": "amuse",
+    "e": "sourire"
+   },
+   {
+    "id": "wd36",
+    "qui": "k",
+    "texte": "Oui. | C'est cela. | Encore un endroit. | C'est complet.",
+    "dit": "Oui. C'est cela. Encore un endroit. C'est complet.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "wd37",
+    "qui": "b",
+    "texte": "Un peu plus haut. | Voilà. | Très bien. | Et de trois.",
+    "dit": "Un peu plus haut. Voilà. Très bien. Et de trois.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ]
+ }
+}
