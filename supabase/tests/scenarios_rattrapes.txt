@@ -283,3 +283,5 @@ scenarios_avis_cours_individuel.sql
 scenarios_reprendre.sql
 # Le cahier par élève, étape 1 (25/12) : passages, envoi rejoué, proposition, absent, remplaçant, avis.
 scenarios_cahier_par_eleve.sql
+# La visite d'un parent (25/12, #1173) : son budget, et une visite ouverte pour avoir un jeton.
+scenarios_visite_parent_jeton.sql
