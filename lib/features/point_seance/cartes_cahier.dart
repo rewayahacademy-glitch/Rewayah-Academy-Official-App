@@ -267,6 +267,20 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     _secondAppui = Timer(AppDelais.secondAppui, () {});
   }
 
+  /// Une feuille vient de se fermer : la page n'entend rien, le temps d'un double
+  /// appui. Le second traversait la feuille et notait un eleve hors de l'ecran.
+  bool _sourde = false;
+  Timer? _feuilleFermee;
+
+  void _apresFeuille() {
+    if (!mounted) return;
+    _feuilleFermee?.cancel();
+    setState(() => _sourde = true);
+    _feuilleFermee = Timer(AppDelais.secondAppui, () {
+      if (mounted) setState(() => _sourde = false);
+    });
+  }
+
   bool get _tropTot => _secondAppui?.isActive ?? false;
 
   /// Le point que le serveur a deja se relit : rien ne part sans l'avoir montre.
@@ -307,6 +321,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   @override
   void dispose() {
     _secondAppui?.cancel();
+    _feuilleFermee?.cancel();
     _note.dispose();
     super.dispose();
   }
@@ -724,74 +739,77 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
         : null;
     final int rang = _rang;
     final List<ElevePoint> eleves = _eleves;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (attente != null) ...<Widget>[
-          BandeauAttention(
-            key: const ValueKey<String>('point-seance-en-route'),
-            ton: TonEtat.avertissement,
-            titre: enRoute == null
-                ? t.pointSeance.pasGardeTitre
-                : t.enseignant.cahier.enFileTitre,
-            message: attente,
-          ),
-          Ecart.vXl,
-        ],
-        if (_autre != null) ...<Widget>[_deCote(), Ecart.vXl],
-        if (_modifiable) ...<Widget>[
-          SelecteurProfils(
-            profils: <ProfilSelectionnable>[
-              for (final ElevePoint e in _eleves)
-                ProfilSelectionnable(
-                  id: e.eleveId,
-                  prenom: e.prenom,
-                  etat: _confirme(e.eleveId)
-                      ? t.cahierEleve.etats.confirme
-                      : t.cahierEleve.etats.aConfirmer,
-                  point: _confirme(e.eleveId)
-                      ? PointStatut.succes
-                      : PointStatut.neutre,
+    return AbsorbPointer(
+      absorbing: _sourde,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (attente != null) ...<Widget>[
+            BandeauAttention(
+              key: const ValueKey<String>('point-seance-en-route'),
+              ton: TonEtat.avertissement,
+              titre: enRoute == null
+                  ? t.pointSeance.pasGardeTitre
+                  : t.enseignant.cahier.enFileTitre,
+              message: attente,
+            ),
+            Ecart.vXl,
+          ],
+          if (_autre != null) ...<Widget>[_deCote(), Ecart.vXl],
+          if (_modifiable) ...<Widget>[
+            SelecteurProfils(
+              profils: <ProfilSelectionnable>[
+                for (final ElevePoint e in _eleves)
+                  ProfilSelectionnable(
+                    id: e.eleveId,
+                    prenom: e.prenom,
+                    etat: _confirme(e.eleveId)
+                        ? t.cahierEleve.etats.confirme
+                        : t.cahierEleve.etats.aConfirmer,
+                    point: _confirme(e.eleveId)
+                        ? PointStatut.succes
+                        : PointStatut.neutre,
+                  ),
+              ],
+              selectionId: _ici,
+              onSelection: (String id) =>
+                  _aller(_eleves.indexWhere((ElevePoint e) => e.eleveId == id)),
+            ),
+            Ecart.vLg,
+          ],
+          // Une carte a la fois, qui suit le doigt. La page seule defile, et le
+          // bouton reste a portee.
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints place) =>
+                CorpsEtBasColle(
+                  couvre: !_enGrand(context, place.maxWidth),
+                  corps: PisteCartes(
+                    key: _piste,
+                    rang: rang < 0 ? eleves.length : rang,
+                    // Apres la derniere carte, on relit tout.
+                    nombre: _modifiable && eleves.isNotEmpty
+                        ? eleves.length + 1
+                        : 1,
+                    cle: (int i) => !_modifiable || i >= eleves.length
+                        ? const ValueKey<String>('cahier-relecture')
+                        : CartesCahier.cleCarte(eleves[i].eleveId),
+                    carte: (BuildContext context, int i) =>
+                        !_modifiable || i >= eleves.length
+                        ? _Borne(
+                            largeur: AppPage.largeurReglages,
+                            child: _relecture(context, enRoute),
+                          )
+                        : _carte(context, eleves[i]),
+                    onRang: _aller,
+                  ),
+                  bas: rang < 0
+                      ? const SizedBox.shrink()
+                      : _bas(context, eleves[rang]),
                 ),
-            ],
-            selectionId: _ici,
-            onSelection: (String id) =>
-                _aller(_eleves.indexWhere((ElevePoint e) => e.eleveId == id)),
           ),
-          Ecart.vLg,
         ],
-        // Une carte a la fois, qui suit le doigt. La page seule defile, et le
-        // bouton reste a portee.
-        LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints place) =>
-              CorpsEtBasColle(
-                couvre: !_enGrand(context, place.maxWidth),
-                corps: PisteCartes(
-                  key: _piste,
-                  rang: rang < 0 ? eleves.length : rang,
-                  // Apres la derniere carte, on relit tout.
-                  nombre: _modifiable && eleves.isNotEmpty
-                      ? eleves.length + 1
-                      : 1,
-                  cle: (int i) => !_modifiable || i >= eleves.length
-                      ? const ValueKey<String>('cahier-relecture')
-                      : CartesCahier.cleCarte(eleves[i].eleveId),
-                  carte: (BuildContext context, int i) =>
-                      !_modifiable || i >= eleves.length
-                      ? _Borne(
-                          largeur: AppPage.largeurReglages,
-                          child: _relecture(context, enRoute),
-                        )
-                      : _carte(context, eleves[i]),
-                  onRang: _aller,
-                ),
-                bas: rang < 0
-                    ? const SizedBox.shrink()
-                    : _bas(context, eleves[rang]),
-              ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -938,6 +956,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             remarques: _remarquesDe(e),
             cleReponses: e.eleveId == _ici ? _reponsesIci : null,
             onPassages: (List<PassageCahier> p) => _poserPassages(e, p),
+            onFeuilleFermee: _apresFeuille,
             onAnnuler: (_avant[e.eleveId] ?? const <Object>[]).isEmpty
                 ? null
                 : () => _annulerPassages(e),
@@ -1175,6 +1194,7 @@ class _CarteEleve extends ConsumerWidget {
     required this.reponse,
     required this.remarques,
     required this.onPassages,
+    required this.onFeuilleFermee,
     required this.onReponse,
     required this.onRemarque,
     required this.onPourTous,
@@ -1206,6 +1226,9 @@ class _CarteEleve extends ConsumerWidget {
   final ReponsePoint? reponse;
   final Set<RemarquePoint> remarques;
   final ValueChanged<List<PassageCahier>> onPassages;
+
+  /// Une feuille de la carte s'est fermee, avec ou sans choix.
+  final VoidCallback onFeuilleFermee;
   final ValueChanged<ReponsePoint> onReponse;
   final ValueChanged<RemarquePoint> onRemarque;
   final VoidCallback? onPourTous;
@@ -1254,7 +1277,7 @@ class _CarteEleve extends ConsumerWidget {
               ),
           ],
         ),
-      );
+      ).whenComplete(onFeuilleFermee);
 
   /// Le passage [i] vient d'un autre document ; sans passage, c'est le premier.
   Future<void> _changerDocument(
@@ -1334,7 +1357,7 @@ class _CarteEleve extends ConsumerWidget {
           ),
         ],
       ),
-    ),
+    ).whenComplete(onFeuilleFermee),
   );
 
   @override

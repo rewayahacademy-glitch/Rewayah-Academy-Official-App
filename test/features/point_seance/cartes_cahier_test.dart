@@ -26,6 +26,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
     show pageMushafProvider;
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
 import 'package:rewayah_academy/features/passage/passage_livre.dart';
 import 'package:rewayah_academy/features/passage/surface_passage.dart';
@@ -286,6 +287,45 @@ void main() {
           debut: Borne(17, ou: '2'),
         ),
       );
+    },
+  );
+
+  testWidgets(
+    'un double appui sur un document ne touche pas la carte dessous',
+    (WidgetTester tester) async {
+      for (final int ms in <int>[60, 120, 200]) {
+        final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+        await _ouvrir(tester, port, taille: const Size(390, 844));
+        await ouvrirCarte(tester, 'e2');
+        final Finder document = _cle('cahier-document-coran');
+        final Finder reponse = find.descendant(
+          of: _cle('point-seance-choix-e2'),
+          matching: find.text(t.pointSeance.aRenforcer),
+        );
+        await toucherVisible(tester, _cle('cahier-changer-document'));
+        await tester.pumpAndSettle();
+        // La reponse passe sous la ligne du document.
+        final ScrollPosition page = Scrollable.of(
+          tester.element(find.byType(CartesCahier)),
+        ).position;
+        final Offset la = tester.getCenter(document);
+        page.jumpTo(page.pixels + tester.getCenter(reponse).dy - la.dy);
+        await tester.pump();
+        final Offset doigt = Offset(tester.getCenter(reponse).dx, la.dy);
+        expect(tester.getCenter(reponse).dy, closeTo(la.dy, 1));
+        await tester.tapAt(doigt);
+        await tester.pump(Duration(milliseconds: ms));
+        await tester.tapAt(doigt);
+        await tester.pumpAndSettle();
+        expect(document, findsNothing);
+        expect(_cle('cahier-remarque-lecture'), findsNothing, reason: '$ms ms');
+        // Un appui voulu, ensuite, compte.
+        await tester.pump(AppDelais.secondAppui);
+        await toucherVisible(tester, reponse);
+        expect(_cle('cahier-remarque-lecture'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+      }
     },
   );
 
