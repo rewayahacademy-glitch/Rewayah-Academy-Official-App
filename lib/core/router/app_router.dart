@@ -703,8 +703,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
   // `invitation-compte` est appelee avec lui.
   retenirInvitationDepuisAdresse(Uri.base);
 
-  // La garde des contextes du retour du navigateur lit l'adresse que ce routeur
-  // montre, et le dernier contexte ou il est passe (`RetourFermeFeuille`).
+  // Le retour du navigateur lit ce que ce routeur montre : l'adresse, la surface
+  // posee sur la page, et le dernier contexte ou il est passe
+  // (`RetourFermeFeuille`).
   GoRouter? cree;
   void noter() {
     final GoRouter? r = cree;
@@ -715,8 +716,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     }
   }
 
-  RetourFermeFeuille.adresseCourante = () =>
-      cree?.routerDelegate.currentConfiguration.uri;
+  RetourFermeFeuille.routeur = () => cree;
   RetourFermeFeuille.enfantChoisi = () => ref.read(selectionEleveProvider);
   RetourFermeFeuille.personne = () => ref.read(sessionProvider).profileId;
   // H19-E (regle 2 du compte rendu H19E-ESPACES) : un changement d'espace
