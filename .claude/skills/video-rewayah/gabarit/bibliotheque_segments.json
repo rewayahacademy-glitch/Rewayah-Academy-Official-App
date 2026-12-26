@@ -1,0 +1,20 @@
+{
+  "_doc": "Plans longs calmes du directeur (règle du 29/11/2026 : « un plan long qui ne fait pas de gestes, on laisse tourner »). Un plan = un passage continu des prises, face caméra, yeux ouverts qui clignent, bouche fermée, sans main dans le cadre, sans regard vers le bas ni vers l'iPad, sans geste. 'prise' est la clé du tableau 'prises' ; 'de' et 'a' sont en secondes de la prise ; 'qualite' : bon | moyen ; 'note' : ce qu'on y voit. Relevé du 29/11/2026 : l'analyse MediaPipe (tête de face, pas de regard bas) puis chaque passage regardé image par image (planches à 2 i/s). LE PLUS LONG PASSAGE PROPRE FAIT 5 s (la règle en demande 10 à 20) : voir SKILL.md §5 ter. Toute vraie prise future d'écoute neutre de plus de 10 s s'ajoute ici en premier.",
+  "prises": {
+    "A": "VID_20261129_234730",
+    "B": "VID_20261129_235155",
+    "C": "VID_20261129_235357",
+    "D": "VID_20261129_235539"
+  },
+  "plans": [
+    {"id": "L01", "prise": "C", "de": 87.9, "a": 92.9, "qualite": "bon", "note": "le plus long : tête droite, clignements, regard qui descend un peu à la fin"},
+    {"id": "L02", "prise": "B", "de": 0.0, "a": 4.8, "qualite": "bon", "note": "neutre, puis un sourire très doux à partir de 3 s"},
+    {"id": "L03", "prise": "D", "de": 27.9, "a": 32.4, "qualite": "moyen", "note": "tête un peu penchée, regard grave, pensif mais fixe"},
+    {"id": "L04", "prise": "B", "de": 41.2, "a": 45.4, "qualite": "moyen", "note": "deux petits hochements de la tête, regard un peu bas"},
+    {"id": "L05", "prise": "D", "de": 0.0, "a": 4.1, "qualite": "bon", "note": "neutre attentif, tête haute, début de prise"},
+    {"id": "L06", "prise": "C", "de": 24.5, "a": 28.5, "qualite": "bon", "note": "neutre attentif, clignements, l'un des plus nets"},
+    {"id": "L07", "prise": "C", "de": 56.6, "a": 60.5, "qualite": "moyen", "note": "regard un peu bas, tête droite"},
+    {"id": "L08", "prise": "D", "de": 47.0, "a": 50.4, "qualite": "bon", "note": "neutre attentif, très stable"},
+    {"id": "L09", "prise": "D", "de": 59.6, "a": 62.9, "qualite": "moyen", "note": "tête un peu tournée (10 degrés), regard calme"}
+  ]
+}

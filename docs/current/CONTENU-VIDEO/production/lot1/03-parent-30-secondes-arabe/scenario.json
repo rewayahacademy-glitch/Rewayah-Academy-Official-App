@@ -1,0 +1,511 @@
+{
+ "serie": "Parent, 30 secondes",
+ "titre": "Transmettre l'arabe quand on ne le parle pas à la maison : 3 gestes simples",
+ "numero": "Épisode 1",
+ "sources": [
+  {
+   "type": "Site",
+   "titre": "Heritage Learners: A Guide for Parents",
+   "auteur": "ACTFL, guide adapté du National Heritage Language Resource Center (UCLA)",
+   "reference": "consulté le 29/11/2026",
+   "url": "actfl.org/advocacy-and-public-education/heritage-learners-guide-for-parents"
+  }
+ ],
+ "repliques": [
+  {
+   "id": "01",
+   "texte": "Pas d'arabe chez vous ?",
+   "en": "No Arabic at home?",
+   "ar": "العربيةُ غائبةٌ عن بيتكم؟",
+   "prononce": "Pas d'arabe chez vous ?"
+  },
+  {
+   "id": "02",
+   "texte": "Voici trois gestes simples, même sans parler arabe.",
+   "en": "Three easy things you can do, | even if you don't speak it.",
+   "ar": [
+    "ثلاث خطواتٍ بسيطة،",
+    {
+     "texte": "حتى لو كنتم لا تتحدثون العربية.",
+     "quand": "02+1.9"
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "texte": "Un : mettez de l'arabe dans la maison. Des livres, des histoires à écouter.",
+   "en": "One: bring Arabic into the house. | Books, stories to listen to.",
+   "ar": [
+    "الأولى: أدخلوا العربية إلى البيت؛",
+    {
+     "texte": "كتبٌ وقصصٌ مسموعة.",
+     "quand": "03+3.0"
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "texte": "Deux : laissez-le rencontrer l'arabe vivant. D'autres familles, des proches, un appel vidéo.",
+   "en": "Two: let them meet living Arabic. | Other families, relatives, a video call.",
+   "ar": [
+    "الثانية: دعوه يلتقي بالعربية الحيّة،",
+    {
+     "texte": "في أسرٍ أخرى،",
+     "quand": "04+3.3"
+    },
+    {
+     "texte": "وبين الأقارب،",
+     "quand": "04+4.3"
+    },
+    {
+     "texte": "وفي مكالمة فيديو.",
+     "quand": "04+5.1"
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "texte": "Trois : félicitez ce qu'il sait dire. Un enfant critiqué ou moqué finit par éviter la langue.",
+   "en": "Three: celebrate what they can say. | A child who is criticized or mocked | ends up avoiding the language.",
+   "ar": [
+    "الثالثة: افرحوا بما يقوله الطفل،",
+    {
+     "texte": "فالطفل الذي يُنتقد أو يُسخَر منه",
+     "quand": "05+2.4"
+    },
+    {
+     "texte": "ينفر من اللغة.",
+     "quand": "05+4.5"
+    }
+   ],
+   "prononce": "Trois, félicitez ce qu'il sait dire. Un enfant critiqué ou moqué finit par éviter la langue."
+  },
+  {
+   "id": "06",
+   "texte": "Les spécialistes le disent : plus l'enfant l'entend et l'emploie, plus il progresse.",
+   "en": "Language specialists say it: | the more a child hears it and uses it, | the more it grows.",
+   "ar": [
+    "يقول المختصّون في اللغات:",
+    {
+     "texte": "كلما سمعها الطفل",
+     "quand": "06+2.0"
+    },
+    {
+     "texte": "واستعملها أكثر،",
+     "quand": "06+3.3"
+    },
+    {
+     "texte": "ازداد تقدّمه فيها.",
+     "quand": "06+4.4"
+    }
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "decor": "duo",
+   "repliques": [
+    "01",
+    "02"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
+    }
+   ],
+   "praxis": {
+    "entree": true,
+    "actions": [
+     {
+      "quand": "01+0.2",
+      "action": "geste",
+      "geste": "cherche",
+      "duree": 1.3
+     },
+     {
+      "quand": "02+0.1",
+      "action": "geste",
+      "geste": "compte",
+      "duree": 1.1
+     },
+     {
+      "quand": "02+1.4",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
+     },
+     {
+      "quand": "02+3.0",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.3
+     },
+     {
+      "quand": "02+3.0",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.1
+     }
+    ]
+   },
+   "directeur": {
+    "de": 0.0,
+    "a": 7.767,
+    "vitesse": 1.018,
+    "miroir": true
+   },
+   "titre": {
+    "fin": "Arabe à la maison :",
+    "fort": "3 gestes",
+    "quand": "02+0.3"
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "03"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "feuillets",
+     "n": 5,
+     "zone": [
+      60,
+      520,
+      1020,
+      860
+     ],
+     "echelle": 0.6
+    },
+    {
+     "type": "nuages",
+     "y": 540,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "03+0.1",
+      "action": "geste",
+      "geste": "un",
+      "duree": 1.0
+     },
+     {
+      "quand": "03+1.3",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.3
+     },
+     {
+      "quand": "03+2.6",
+      "action": "bras_ouverts",
+      "duree": 1.2
+     },
+     {
+      "quand": "03+4.1",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.2
+     }
+    ]
+   },
+   "titre": {
+    "fin": "Geste 1",
+    "fort": "De l'arabe chez soi",
+    "petit": true,
+    "quand": "03+0.2"
+   }
+  },
+  {
+   "decor": "visuel",
+   "repliques": [
+    "04"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "ondes",
+     "x": 800,
+     "y": 640,
+     "r": 340
+    },
+    {
+     "type": "foule",
+     "x": 430,
+     "y": 1060,
+     "n": 4,
+     "l": 560,
+     "h": 190
+    },
+    {
+     "type": "passant",
+     "x": 160,
+     "y": 1060,
+     "h": 210,
+     "sens": 1,
+     "vitesse": 45,
+     "de": 120,
+     "a": 380,
+     "porte": "panier"
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "04+0.05",
+      "action": "geste",
+      "geste": "compte",
+      "duree": 1.0
+     },
+     {
+      "quand": "04+1.3",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.3
+     },
+     {
+      "quand": "04+3.6",
+      "action": "geste",
+      "geste": "envoie",
+      "duree": 1.0
+     }
+    ]
+   },
+   "titre": {
+    "fin": "Geste 2",
+    "fort": "L'arabe vivant",
+    "petit": true,
+    "quand": "04+0.2"
+   }
+  },
+  {
+   "decor": "duo",
+   "repliques": [
+    "05"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "feuilles",
+     "n": 6,
+     "zone": [
+      0,
+      200,
+      1000,
+      1000
+     ]
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "05+0.1",
+      "action": "geste",
+      "geste": "applaudit",
+      "duree": 1.2
+     },
+     {
+      "quand": "05+2.4",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.2
+     },
+     {
+      "quand": "05+2.4",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.1
+     }
+    ]
+   },
+   "directeur": {
+    "de": 7.767,
+    "a": 10.767,
+    "vitesse": 0.968,
+    "miroir": true
+   },
+   "titre": {
+    "fin": "Geste 3",
+    "fort": "Féliciter",
+    "quand": "05+0.2"
+   },
+   "coupe_a": "05+3.0"
+  },
+  {
+   "decor": "praxis",
+   "repliques": [],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "feuilles",
+     "n": 6,
+     "zone": [
+      0,
+      200,
+      1000,
+      1000
+     ]
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "05+3.8",
+      "action": "expression",
+      "expression": "reflexion",
+      "duree": 1.1
+     }
+    ]
+   },
+   "titre": {
+    "fin": "Geste 3",
+    "fort": "Féliciter",
+    "quand": -1.0
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "06"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 560,
+     "vitesse": 55
+    },
+    {
+     "type": "feuilles",
+     "n": 6,
+     "zone": [
+      60,
+      640,
+      1020,
+      1000
+     ]
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    }
+   ],
+   "praxis": {
+    "actions": [
+     {
+      "quand": "06+0.1",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.3
+     },
+     {
+      "quand": "06+1.8",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.4
+     },
+     {
+      "quand": "06+3.5",
+      "action": "fier",
+      "duree": 0.8
+     }
+    ]
+   },
+   "cartes": [
+    {
+     "type": "fait",
+     "sur": "Langues familiales",
+     "texte": "Plus l'enfant *entend* et *emploie* sa langue, plus il progresse.",
+     "source": "ACTFL, guide pour les parents",
+     "quand": "06+0.4",
+     "position": "haut"
+    }
+   ]
+  },
+  {
+   "decor": "fin",
+   "duree_min": 4.6,
+   "praxis": {
+    "actions": [
+     {
+      "quand": 0.05,
+      "action": "geste",
+      "geste": "salut",
+      "duree": 1.2
+     },
+     {
+      "quand": 0.05,
+      "action": "expression",
+      "expression": "joie",
+      "duree": 1.4
+     },
+     {
+      "quand": 1.5,
+      "action": "regarder",
+      "cible": "sources",
+      "duree": 1.2
+     },
+     {
+      "quand": 2.7,
+      "action": "bras_ouverts",
+      "duree": 1.1
+     },
+     {
+      "quand": 3.8,
+      "action": "geste",
+      "geste": "chapeau",
+      "duree": 0.9
+     }
+    ]
+   },
+   "fin_video": {
+    "appel": "Un geste à la fois."
+   }
+  }
+ ]
+}
