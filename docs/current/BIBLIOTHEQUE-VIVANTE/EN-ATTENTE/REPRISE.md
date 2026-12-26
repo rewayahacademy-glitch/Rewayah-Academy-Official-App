@@ -16,7 +16,7 @@ Le directeur veut finir et économiser. Cette session se repose, sans ronde. Le 
 
 ## Au réveil
 
-1. **Le directeur a lu l'arabe** : ses réponses sont sur sa page (« À relire par le directeur », collection `relecture`). Corriger avec `outils/supports-classe/refaire.sh` et la marche à suivre `docs/current/SUPPORTS-BIBLIOTHEQUE/CORRIGER-UN-MOT-DU-LIVRE.md`. Une seule poussée, au mot du pilote. Si une ligne s'ajoute ou s'enlève : prévenir le pilote et la session de l'application en même temps.
+1. **Le directeur a lu l'arabe** : ses réponses sont sur sa page (« À relire par le directeur », collection `relecture`). Corriger avec `outils/supports-classe/refaire.sh` et la marche à suivre `docs/current/BIBLIOTHEQUE-VIVANTE/CORRIGER-UN-MOT-DU-LIVRE.md`. Une seule poussée, au mot du pilote. Si une ligne s'ajoute ou s'enlève : prévenir le pilote et la session de l'application en même temps.
 2. **#1115 après #1140 et #1143** : la réunion est déjà écrite. `ea9b5523d` réunit #1115, #1140 et #1190 (il est dans la branche `claude/jeu-des-points`). Avec #1143 en plus, un seul fichier se croise, l'étagère de la Bibliothèque : sa version réunie est dans `claude/reunion-essai` (95d21f7cb), avec toutes les autres demandes.
 3. **Les flèches, le livre plein écran et le crayon** : prêts, `845c386a7` (dans la branche `claude/jeu-des-points`). La demande s'ouvre après #1115 ; son texte est ici, `demande-fleches.md`.
 4. **#1192**, de la session de l'application : un défaut bloquant lui a été donné le 26/12 à 5 h 33 (« Le Coran » à la fin d'un cours, l'écran se vide). À revoir dans sa prochaine tête.
