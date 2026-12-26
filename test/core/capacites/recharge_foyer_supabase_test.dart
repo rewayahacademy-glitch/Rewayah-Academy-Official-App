@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/formulaire_paiement.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
+import 'package:rewayah_academy/core/finance/situation_paiement.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -101,6 +102,29 @@ void main() {
       expect(b.single.montantsProposes, hasLength(4));
     },
   );
+
+  test('beneficiaires : le paiement a verifier, ses sommes telles quelles ; '
+      'sans la cle, rien', () async {
+    expect(
+      (await _port(
+        rpc: jsonDecode(_beneficiaires),
+      ).beneficiaires()).single.aVerifier,
+      isNull,
+    );
+    final List<dynamic> brut = jsonDecode(_beneficiaires) as List<dynamic>;
+    (brut.single as Map<String, dynamic>)['aVerifier'] = <String, dynamic>{
+      'reference': 'RWY-TEST-7',
+      'depuis': '2026-12-24T10:00:00+00:00',
+      'demande': <String, dynamic>{'mineur': 5500, 'devise': 'USD'},
+      'recu': <String, dynamic>{'mineur': 4000, 'devise': 'EUR'},
+    };
+    final PaiementAVerifier p = (await _port(
+      rpc: brut,
+    ).beneficiaires()).single.aVerifier!;
+    expect(p.reference, 'RWY-TEST-7');
+    expect(p.demande, const Montant(5500, 'USD'));
+    expect(p.recu, const Montant(4000, 'EUR'));
+  });
 
   test('beneficiaires : le trimestre et l annee se lisent avec leur '
       'formule, le mois en montant', () async {
@@ -346,6 +370,56 @@ void main() {
     );
     expect(s.etat, EtatPaiement.aVerifier);
     expect(s.motif, t.adulte.recharge.source.motifs.montantIncoherent);
+  });
+
+  test('la verification : ouverte, sans la cle, puis terminee', () {
+    SuiviPaiement lire(Map<String, dynamic>? verification) {
+      final Map<String, dynamic> j = jsonDecode(
+        _echec.replaceFirst('paiement_refuse', 'montant_incoherent'),
+      ) as Map<String, dynamic>;
+      return suiviPaiementJson(<String, dynamic>{
+        ...j,
+        'verification': ?verification,
+      });
+    }
+
+    expect(lire(null).etat, EtatPaiement.aVerifier);
+    expect(
+      lire(const <String, dynamic>{'issue': null}).etat,
+      EtatPaiement.aVerifier,
+    );
+    final SuiviPaiement clos = lire(const <String, dynamic>{
+      'issue': 'motif',
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+      'date_limite': '2027-01-10',
+    });
+    expect(clos.etat, EtatPaiement.verifie);
+    expect(clos.verification!.issue, 'motif');
+    expect(clos.verification!.situation.aJour, isFalse);
+    expect(clos.verification!.situation.reste, const Montant(5500, 'USD'));
+    expect(clos.verification!.situation.avant, DateTime(2027, 1, 10));
+    // Conteste aupres de la banque : plus « ne payez pas », ce qui reste se lit.
+    final SuiviPaiement conteste = lire(const <String, dynamic>{
+      'issue': 'contestation',
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+      'frais_mineur': 1500,
+      'date_limite': null,
+    });
+    expect(conteste.etat, EtatPaiement.verifie);
+    expect(conteste.verification!.issue, 'contestation');
+    expect(conteste.verification!.situation.reste, const Montant(5500, 'USD'));
+    expect(conteste.verification!.situation.frais, const Montant(1500, 'USD'));
+    expect(conteste.verification!.situation.avant, isNull);
+    // a_jour absent : rien n'est affirme.
+    final SituationPaiement muette = lire(const <String, dynamic>{
+      'issue': 'compte',
+    }).verification!.situation;
+    expect(muette.aJour, isNull);
+    expect(muette.reste, isNull);
   });
 
   test('chaque etat de la base se lit, un etat inconnu est refuse', () {

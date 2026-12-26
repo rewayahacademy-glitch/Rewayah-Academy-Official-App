@@ -129,10 +129,15 @@ class ProfilServeur {
     this.suivant = 0,
     this.verse = 0,
     this.accesOffertJusquA,
+    this.aVerifier,
   });
 
   final String id;
   final String prenom;
+
+  /// Le paiement a verifier, comme le serveur l'ecrit ; `null` : la cle est
+  /// absente, comme dans la base d'avant les migrations du lot.
+  final Map<String, Object?>? aVerifier;
 
   /// Ce qui est du pour decembre 2026 ; zero : decembre est regle.
   int du;
@@ -147,7 +152,11 @@ class ProfilServeur {
   final String? accesOffertJusquA;
 
   /// Le seul montant que le serveur propose, ou zero.
-  int get propose => du > 0 ? du : suivant - verse;
+  int get propose => aVerifier != null
+      ? 0
+      : du > 0
+      ? du
+      : suivant - verse;
 
   /// La reponse de `recharge_beneficiaires` pour ce profil.
   Map<String, Object?> json() => <String, Object?>{
@@ -156,9 +165,11 @@ class ProfilServeur {
     'cleAvatar': null,
     'solde': montantJson(verse),
     'etat': 'en_classe',
+    'aVerifier': ?aVerifier,
     'rang': 1,
     'tarif': montantJson(5500),
     'montantSuggere': du > 0 ? montantJson(du) : null,
+    // Pendant une verification, rien n'est propose ; le montant suggere reste.
     'montantsProposes': <Object?>[if (propose > 0) montantJson(propose)],
     'formules': <Object?>[
       if (propose > 0)
@@ -244,6 +255,15 @@ Map<String, Object?> montantJson(int mineur) => <String, Object?>{
   'devise': 'USD',
 };
 
+/// Un paiement a verifier (`aVerifier`) : 40 $ recus au lieu de 55 $.
+/// [recu] `null` : la somme recue est inconnue.
+Map<String, Object?> aVerifierJson({int? recu = 4000}) => <String, Object?>{
+  'reference': 'RWY-TEST-7',
+  'depuis': '2026-12-24T10:00:00Z',
+  'demande': montantJson(5500),
+  'recu': recu == null ? null : montantJson(recu),
+};
+
 /// Le serveur : ses profils, ce qu'il a recu, et l'etat de la commande.
 class ServeurPaiement {
   ServeurPaiement(this.profils, {this.formulaire = false});
@@ -265,6 +285,9 @@ class ServeurPaiement {
 
   /// L'etat de la commande, tel que le serveur l'ecrit.
   String etat = 'awaiting_confirmation';
+
+  /// L'objet `verification` de la page de resultat ; `null` : la cle manque.
+  Map<String, Object?>? verification;
 
   /// Le motif d'une commande echouee, en code.
   String? motif;
@@ -377,6 +400,7 @@ class ServeurPaiement {
           'commandeId': p!['p_commande'],
           'etat': etat,
           'motif': motif,
+          'verification': ?verification,
           'moyen': etat == 'completed' ? 'web_stripe' : null,
           'reference': 'RWY-TEST',
           'date': '2026-12-24T10:00:00+00:00',
@@ -461,9 +485,10 @@ List<Override> surchargesPaiement(
   ServeurPaiement serveur, {
   required Stream<bool> Function() horsLigne,
   PortPaiementsFoyer? finances,
+  AppRole role = AppRole.guardian,
 }) => <Override>[
   ...surchargesRouteur(
-    FausseSourceSession(sessionActive(AppRole.guardian)),
+    FausseSourceSession(sessionActive(role)),
     appairage: FauxServiceAppairage()
       ..elevesRendus = <EleveDuFoyer>[
         for (final ProfilServeur p in serveur.profils)

@@ -180,6 +180,7 @@ class _Corps extends ConsumerWidget {
             prenom: f.prenom ?? '',
             nom: f.libelle.isEmpty ? isolerSens(f.matricule) : f.libelle,
             paiement: paiement,
+            enfant: f.tranche == 'enfant',
           ),
           Ecart.vXxl,
         ],
