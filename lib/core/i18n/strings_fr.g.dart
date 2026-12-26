@@ -24810,8 +24810,8 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Les séances payées, hors attentes et hors autres revenus.'
 	String get aRecevoirDetail => 'Les séances payées, hors attentes et hors autres revenus.';
 
-	/// fr: 'En attente du point de fin de séance : {montant}. Écrivez le point de fin de séance de la semaine pour le débloquer.'
-	String attenteCahierTotal({required Object montant}) => 'En attente du point de fin de séance : ${montant}. Écrivez le point de fin de séance de la semaine pour le débloquer.';
+	/// fr: 'En attente du point de fin de séance : {montant}. Écrivez les points qui manquent pour débloquer cette somme.'
+	String attenteCahierTotal({required Object montant}) => 'En attente du point de fin de séance : ${montant}. Écrivez les points qui manquent pour débloquer cette somme.';
 
 	/// fr: 'Heures assurées'
 	String get heuresAssurees => 'Heures assurées';
@@ -24990,11 +24990,11 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Total de la séance'
 	String get montantSeance => 'Total de la séance';
 
-	/// fr: 'En attente du point de fin de séance de la semaine'
-	String get attenteCahier => 'En attente du point de fin de séance de la semaine';
+	/// fr: 'En attente du point de fin de séance'
+	String get attenteCahier => 'En attente du point de fin de séance';
 
-	/// fr: 'Rien ne vous est versé pour cette séance tant que le point de fin de séance de la semaine manque. Une fois ce point envoyé, ce montant vous est versé.'
-	String get attenteCahierDetail => 'Rien ne vous est versé pour cette séance tant que le point de fin de séance de la semaine manque. Une fois ce point envoyé, ce montant vous est versé.';
+	/// fr: 'Rien ne vous est versé pour cette séance tant que son point de fin de séance manque. Une fois ce point envoyé, ce montant vous est versé.'
+	String get attenteCahierDetail => 'Rien ne vous est versé pour cette séance tant que son point de fin de séance manque. Une fois ce point envoyé, ce montant vous est versé.';
 
 	/// fr: 'En attente de la direction'
 	String get attenteDirection => 'En attente de la direction';
@@ -41385,6 +41385,9 @@ class Traductions$salle$fin$enseignant$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Sortie'
+	String get sortie => 'Sortie';
 
 	/// fr: 'Après le cours'
 	String get cahierApresLeCours => 'Après le cours';

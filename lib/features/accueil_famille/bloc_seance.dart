@@ -23,6 +23,8 @@ import '../../core/widgets/selecteur_profils.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_groupes/genre_classe_libelles.dart'
     show libellePublicClasseSql;
+import '../cartes_eleve/carte_rendez_vous.dart'
+    show debutMural, maintenantMural;
 
 export '../../core/i18n/dates_appareil.dart'
     show dateDeLAppareil, heureDeLAppareil;
@@ -46,7 +48,7 @@ class AffichageSeance {
     required this.duree,
     required this.dureeEnPhrase,
     this.heureClasse,
-    this.debutAppareil,
+    this.debutAffiche,
     this.groupeId,
     this.debutUtc,
     this.horlogeFoyer,
@@ -141,10 +143,11 @@ class AffichageSeance {
       date: foyer?.dateLocaleRendue ?? dateDeLAppareil(local),
       duree: LibellesGroupe.dureeSeule(seance.dureePrevue),
       dureeEnPhrase: LibellesGroupe.dureeLisible(seance.dureePrevue),
-      // « Demain à 18:00 » se dit a l'heure de l'appareil : seulement quand
-      // c'est aussi celle de la ligne du dessus, jamais contre l'heure du
-      // foyer rendue par le serveur.
-      debutAppareil: foyer == null ? local : null,
+      debutAffiche: debutMural(
+        seance.debutUtc,
+        heure: foyer?.heureLocaleRendue ?? heureDeLAppareil(local),
+        date: foyer?.dateLocaleRendue ?? dateDeLAppareil(local),
+      ),
       // Le delai d'ouverture de la salle n'est jamais ecrit en dur : la
       // fenetre rendue par le serveur pour la seance, sinon celle de
       // l'horloge de la classe, sinon la constante unique alignee sur
@@ -313,22 +316,34 @@ class AffichageSeance {
   /// L'heure de la classe, deja rendue par le serveur.
   final HorlogeAffichee? horlogeClasse;
 
-  /// Le debut a l'heure de l'appareil, quand c'est l'heure affichee ; sinon
-  /// `null`, et le compte a rebours ne dit pas « Demain à ».
-  final DateTime? debutAppareil;
+  /// Le debut a l'heure affichee ([heure]) : « Demain à » et les jours du compte
+  /// a rebours se lisent a cette heure-la, comme sur la carte du rendez-vous.
+  final DateTime? debutAffiche;
+
+  /// L'instant de lecture, a la meme heure que [debutAffiche].
+  DateTime? get _maintenantAffiche {
+    final DateTime? utc = debutUtc;
+    final DateTime? debut = debutAffiche;
+    final Duration? r = restant;
+    return utc == null || debut == null || r == null
+        ? null
+        : maintenantMural(utc.subtract(r), debutUtc: utc, debut: debut);
+  }
+
+  String get _compte => LibellesGroupe.compteARebours(
+    restant!,
+    debut: debutAffiche,
+    maintenant: _maintenantAffiche,
+    heureRendue: heure,
+  );
 
   /// La ligne d'etat, sous l'heure : « Cours dans 3 h 28 », « Seance en
   /// direct », « Seance toujours en direct »... **Jamais de nombre negatif.**
   String get ligneEtat => switch (etat) {
-    EtatSeanceFamille.aVenir =>
-      restant == null
-          ? _texteIncertain
-          : LibellesGroupe.compteARebours(restant!, debut: debutAppareil),
+    EtatSeanceFamille.aVenir => restant == null ? _texteIncertain : _compte,
     // Une salle ouverte se dit ouverte, meme sans compte a rebours.
     EtatSeanceFamille.salleOuverte =>
-      restant == null
-          ? LibellesGroupe.salleOuverteCourt
-          : LibellesGroupe.compteARebours(restant!, debut: debutAppareil),
+      restant == null ? LibellesGroupe.salleOuverteCourt : _compte,
     // « Séance en direct » seulement quand le serveur dit l'enseignant en
     // classe ; autrement, l'heure du cours est la, c'est tout ce qui est sur.
     EtatSeanceFamille.enDirect =>
@@ -419,7 +434,7 @@ class AffichageSeance {
       EtatSeanceFamille.prolongee => LibellesGroupe.enDirect,
       EtatSeanceFamille.salleOuverte =>
         essaiSeulement ? t.avantSalle.phaseCourt : e.salleOuverte,
-      EtatSeanceFamille.aVenir => _dans(restant),
+      EtatSeanceFamille.aVenir => _dans(),
       EtatSeanceFamille.annulee ||
       EtatSeanceFamille.annuleeTardive => e.annulee,
       EtatSeanceFamille.nonTenue || EtatSeanceFamille.reportee => e.nonTenue,
@@ -445,17 +460,20 @@ class AffichageSeance {
     EtatSeanceFamille.horaireIncertain => PointStatut.neutre,
   };
 
-  static String _dans(Duration? restant) {
+  String _dans() {
     final e = t.tuteur.accueil.etatCourt;
+    final Duration? restant = this.restant;
     if (restant == null) {
       return e.prevue;
     }
     // Le formateur unique (directeur, 30/10/2026), avec les mots courts du
-    // selecteur : sans debut, au-dela du jour, « Dans 4 j ». COM-RC tour 7
+    // selecteur : au-dela du jour, « Dans 4 j ». COM-RC tour 7
     // (lot L) : arrondi au superieur, comme l'heure affichee ; jamais moins
     // d'une minute.
     return LibellesGroupe.compteAReboursAvec(
       restant,
+      debut: debutAffiche,
+      maintenant: _maintenantAffiche,
       textes: (
         imminent: () => LibellesGroupe.insecable(e.dansMinutes(minutes: 1)),
         minutes: (int m) => LibellesGroupe.insecable(e.dansMinutes(minutes: m)),

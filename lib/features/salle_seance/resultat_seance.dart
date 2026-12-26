@@ -752,7 +752,12 @@ class _CarteRecapitulatif extends StatelessWidget {
         ),
       _LigneRecap(
         icone: AppIcons.horloge,
-        haut: Text(t.salle.fin.enseignant.fin, style: simple),
+        haut: Text(
+          fin.coursFini
+              ? t.salle.fin.enseignant.fin
+              : t.salle.fin.enseignant.sortie,
+          style: simple,
+        ),
         bas: Text(DepuisSalle.heureDite(fin.finA), style: fort),
       ),
       _LigneRecap(

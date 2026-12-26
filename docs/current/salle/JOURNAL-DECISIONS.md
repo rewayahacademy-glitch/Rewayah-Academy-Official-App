@@ -2338,15 +2338,3 @@ ou un ordinateur ») ; la phrase est retirée.
 - La tablette (600 et plus) ne change pas.
 
 **Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
-
-## D-050 (26/12/2026). Le parent qui ouvre la salle pour son enfant lit les prénoms des camarades
-
-Le pilote, 26/12/2026 : oui, par une petite migration, avec une garde stricte. **Complète** D-040, qui réserve la liste des
-camarades à l'élève et reste vraie pour `camarades_classe_eleve`.
-
-- **Qui** : seulement le tuteur d'un élève inscrit à cette séance, seulement pour la salle ouverte au nom de l'enfant.
-- **Quoi** : exactement ce que l'élève reçoit déjà, rien de plus (`camarades_seance_enfant`, migration `20261226400600`).
-- **Refusés** : le tuteur d'une autre classe, un tuteur retiré, la visite du parent. La visite garde sa règle : l'image de
-  l'enseignant et celle de son enfant.
-
-**Limite.** Essayé sur une base locale, pas en production.

@@ -11729,7 +11729,7 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String get totalDetail => 'What your sessions earn, excluding other income.';
 	@override String get aRecevoir => 'To receive this month';
 	@override String get aRecevoirDetail => 'Paid sessions, excluding those on hold and other income.';
-	@override String attenteCahierTotal({required Object montant}) => 'Waiting for the end-of-session check: ${montant}. Write the week\'s end-of-session check to release it.';
+	@override String attenteCahierTotal({required Object montant}) => 'Waiting for the end-of-session check: ${montant}. Write the missing checks to release this amount.';
 	@override String get heuresAssurees => 'Hours taught';
 	@override String get heuresAssureesDetail => 'The month\'s sessions that earned, at their retained length.';
 	@override String get classesActives => 'Classes';
@@ -11793,8 +11793,8 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String get partielle => '4. A partial attendance counts';
 	@override String get partielleDetail => 'A student present for part of the session is paid as a present student.';
 	@override String get montantSeance => 'Session total';
-	@override String get attenteCahier => 'Waiting for the week\'s end-of-session check';
-	@override String get attenteCahierDetail => 'Nothing is paid to you for this session while the week\'s end-of-session check is missing. Once it is sent, this amount is paid to you.';
+	@override String get attenteCahier => 'Waiting for the end-of-session check';
+	@override String get attenteCahierDetail => 'Nothing is paid to you for this session while its end-of-session check is missing. Once it is sent, this amount is paid to you.';
 	@override String get attenteDirection => 'Waiting for the management';
 	@override String get attenteDirectionDetail => 'The management has yet to decide the pay for this session: no amount is set yet.';
 	@override String get attenteFonds => 'Due, payment pending';
@@ -20236,6 +20236,7 @@ class _Traductions$salle$fin$enseignant$en extends Traductions$salle$fin$enseign
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get sortie => 'Left at';
 	@override String get cahierApresLeCours => 'After the class';
 	@override String get phraseAvantLaFin => 'You write the end-of-session check once the class is over, from “To finish”. As long as the room is open, you can come back in.';
 	@override String get terminee => 'Ended';

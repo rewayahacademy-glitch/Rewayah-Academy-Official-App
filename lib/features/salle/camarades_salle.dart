@@ -8,7 +8,6 @@
 // relier l'identite LiveKit (le profil) au prenom rendu.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import 'annuaire_seance.dart' show CamaradeSeance;
 
@@ -18,13 +17,6 @@ abstract interface class PortCamaradesSalle {
   /// prenom seul. Vide quand le serveur ne rend rien (pas de Classe, lecture
   /// pas encore installee).
   Future<List<CamaradeSeance>> camarades();
-
-  /// Les memes, quand le parent a ouvert la salle [seanceId] pour son enfant
-  /// [eleveId] ; vide quand le serveur refuse ou ne la connait pas encore.
-  Future<List<CamaradeSeance>> camaradesDeLEnfant({
-    required String seanceId,
-    required String eleveId,
-  });
 }
 
 /// Hors production (demonstration, tests) : aucun prenom.
@@ -34,12 +26,6 @@ class CamaradesSalleAbsents implements PortCamaradesSalle {
 
   @override
   Future<List<CamaradeSeance>> camarades() async => const <CamaradeSeance>[];
-
-  @override
-  Future<List<CamaradeSeance>> camaradesDeLEnfant({
-    required String seanceId,
-    required String eleveId,
-  }) async => const <CamaradeSeance>[];
 }
 
 /// Le port, surcharge en production par `CamaradesSalleSupabase`.
@@ -52,22 +38,6 @@ final Provider<PortCamaradesSalle> portCamaradesSalleProvider =
 final FutureProvider<List<CamaradeSeance>> camaradesSalleProvider =
     FutureProvider<List<CamaradeSeance>>(
       (Ref ref) => ref.watch(portCamaradesSalleProvider).camarades(),
-      retry: (int _, Object _) => null,
-    );
-
-/// Les camarades de l'enfant pour qui le parent a ouvert la salle.
-final FutureProviderFamily<
-  List<CamaradeSeance>,
-  ({String seanceId, String eleveId})
->
-camaradesEnfantProvider =
-    FutureProvider.family<
-      List<CamaradeSeance>,
-      ({String seanceId, String eleveId})
-    >(
-      (Ref ref, ({String seanceId, String eleveId}) cle) => ref
-          .watch(portCamaradesSalleProvider)
-          .camaradesDeLEnfant(seanceId: cle.seanceId, eleveId: cle.eleveId),
       retry: (int _, Object _) => null,
     );
 

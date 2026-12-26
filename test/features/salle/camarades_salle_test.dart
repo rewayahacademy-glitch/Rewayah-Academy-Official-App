@@ -49,29 +49,20 @@ import '../../teaching_core/e/faux/faux_classe.dart';
 
 const String _seance = 's1';
 
-/// Le port des camarades, comme le serveur le rendrait a l'eleve e1, ou a son
-/// parent qui a ouvert la salle pour lui ([parent]).
+/// Le port des camarades, comme le serveur le rendrait a l'eleve e1.
 class _Camarades implements PortCamaradesSalle {
-  const _Camarades({required this.parent});
+  const _Camarades({this.parent = false});
 
+  /// Le compte du parent : le serveur refuse, la salle ne demande pas.
   final bool parent;
 
-  static const List<CamaradeSeance> _classe = <CamaradeSeance>[
-    (id: 'e2', prenom: 'Ilyes'),
-    (id: 'e3', prenom: 'Sara'),
-  ];
-
   @override
-  Future<List<CamaradeSeance>> camarades() async =>
-      parent ? const <CamaradeSeance>[] : _classe;
-
-  @override
-  Future<List<CamaradeSeance>> camaradesDeLEnfant({
-    required String seanceId,
-    required String eleveId,
-  }) async => parent && seanceId == _seance && eleveId == 'e1'
-      ? _classe
-      : const <CamaradeSeance>[];
+  Future<List<CamaradeSeance>> camarades() async => parent
+      ? fail('le parent ne demande pas les prenoms')
+      : const <CamaradeSeance>[
+          (id: 'e2', prenom: 'Ilyes'),
+          (id: 'e3', prenom: 'Sara'),
+        ];
 }
 
 AccesSalle _acces(String role) => AccesSalle(
@@ -299,11 +290,7 @@ void main() {
     });
   });
 
-  for (final _Regard regard in <_Regard>[
-    _Regard.enfant,
-    _Regard.adulte,
-    _Regard.parent,
-  ]) {
+  for (final _Regard regard in <_Regard>[_Regard.enfant, _Regard.adulte]) {
     for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
       testWidgets('eleve ${regard.name} ${taille.width.toInt()} : prenoms, '
           'video du recitant et de l\'enseignant, photo des autres', (
@@ -323,6 +310,17 @@ void main() {
       });
     }
   }
+
+  testWidgets('le parent qui ouvre la salle pour son enfant : « Eleve » sous '
+      'un camarade, jamais son prenom', (WidgetTester tester) async {
+    await _monter(tester, _Regard.parent);
+    expect(tester.takeException(), isNull);
+    for (final String id in <String>['e2', 'e3']) {
+      expect(_cadre(tester, id).nom, t.salle.roleEleve);
+      expect(_cadre(tester, id).prenom, isEmpty);
+    }
+    expect(_cadre(tester, 'e1').nom, t.salle.vousMeme);
+  });
 
   testWidgets('eleve : sans recitation, aucun camarade en video', (
     WidgetTester tester,
