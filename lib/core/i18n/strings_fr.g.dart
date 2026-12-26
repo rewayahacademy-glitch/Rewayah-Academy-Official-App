@@ -4604,8 +4604,8 @@ class Traductions$cahierSourates$fr {
 	/// fr: 'C'est enregistré.'
 	String get enregistre => 'C\'est enregistré.';
 
-	/// fr: 'Vous pourrez valider ses sourates après une séance avec cet élève.'
-	String get validerRefus => 'Vous pourrez valider ses sourates après une séance avec cet élève.';
+	/// fr: 'Vous pourrez le faire après une séance avec cet élève.'
+	String get validerRefus => 'Vous pourrez le faire après une séance avec cet élève.';
 
 	/// fr: 'Tout n'est pas enregistré. Réessayez dans un instant.'
 	String get validerEchec => 'Tout n\'est pas enregistré. Réessayez dans un instant.';
@@ -37203,6 +37203,9 @@ class Traductions$pointSeance$bienLa$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Nous n'avons pas eu la réponse : la présence est peut-être déjà corrigée. Fermez cette feuille, la page vous le dira.'
+	String get sansReponse => 'Nous n\'avons pas eu la réponse : la présence est peut-être déjà corrigée. Fermez cette feuille, la page vous le dira.';
 
 	/// fr: 'Un élève compté absent était bien là ? Touchez son nom.'
 	String get invitation => 'Un élève compté absent était bien là ? Touchez son nom.';

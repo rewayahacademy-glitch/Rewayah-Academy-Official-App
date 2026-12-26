@@ -899,8 +899,9 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   Widget _deCote() => BandeauAttention(
     key: CartesCahier.cleDeCote,
     titre: _miennes ? t.pointSeance.deCote.miennes : t.pointSeance.deCote.titre,
-    message: !_modifiable && _point.envoye && !_miennes
-        // Le bandeau du point enregistre, juste dessous, dit deja le delai.
+    message:
+        !_modifiable && !_miennes && (_point.envoye || _point.closeLe != null)
+        // Le bandeau du point, juste dessous, dit deja pourquoi.
         ? ''
         : _point.closeLe != null
         ? t.pointSeance.clos

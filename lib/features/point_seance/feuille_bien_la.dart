@@ -87,10 +87,11 @@ class _EtatFeuilleBienLa extends State<FeuilleBienLa> {
           prenom: widget.prenom,
         ),
         RefusPoint.refuse => t.pointSeance.refusAcces,
+        RefusPoint.reseau => t.pointSeance.bienLa.sansReponse,
         _ => t.pointSeance.bienLa.echec,
       };
     } on Object {
-      echec = t.pointSeance.bienLa.echec;
+      echec = t.pointSeance.bienLa.sansReponse;
     }
     if (!mounted) return;
     setState(() {
