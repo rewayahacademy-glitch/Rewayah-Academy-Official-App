@@ -741,6 +741,96 @@ void main() {
     });
   }
 
+  for (final AppRole role in <AppRole>[
+    AppRole.student,
+    AppRole.guardian,
+    AppRole.teacher,
+    AppRole.admin,
+  ]) {
+    testWidgets('${role.name} : du livre des ablutions a sa lecon jouee, et '
+        'retour a la meme page', (WidgetTester tester) async {
+      final FauxCadrePageVivante cadre = FauxCadrePageVivante();
+      await _monter(
+        tester,
+        role,
+        '${Routes.tcBibliotheque}/${LivreClasse.ablutions.ressourceId}',
+        <Override>[
+          ..._bibliotheque(ressources: _rayon),
+          cadrePageVivanteProvider.overrideWithValue(cadre),
+        ],
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(LecteurLivrePage.jouerKey));
+      await attendreLeJeu(tester);
+      expect(find.byType(PageVivanteLivre), findsOneWidget);
+      expect(cadre.pages.single.path, '/supports/ablutions.html');
+      expect(cadre.pages.single.queryParameters, <String, String>{
+        'ton': 'enfant',
+        'moment': 'Les mains',
+      });
+      cadre.dire(MotPageVivante.arrivee);
+      await tester.pump();
+      cadre.dire(MotPageVivante.retour);
+      await tester.pumpAndSettle();
+      expect(find.byType(PageVivanteLivre), findsNothing);
+      expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('la lecon jouee s ouvre aussi par son adresse ; elle ne s ecoute '
+      'pas, et la voix ne se joue pas', (WidgetTester tester) async {
+    final FauxCadrePageVivante cadre = FauxCadrePageVivante();
+    final List<Override> surcharges = <Override>[
+      ..._bibliotheque(ressources: _rayon),
+      cadrePageVivanteProvider.overrideWithValue(cadre),
+    ];
+    final String ablutions = LivreClasse.ablutions.ressourceId;
+    final GoRouter r = await _monter(
+      tester,
+      AppRole.student,
+      RoutesTcB.versJeu(ablutions, lecon: 'Les pieds', age: AgeLivre.adultes),
+      surcharges,
+    );
+    await attendreLeJeu(tester);
+    expect(_chemin(r), '${Routes.tcBibliotheque}/$ablutions/jouer');
+    expect(cadre.pages.single.queryParameters, <String, String>{
+      'ton': 'adulte',
+      'moment': 'Les pieds',
+    });
+    cadre.dire(MotPageVivante.retour);
+    await tester.pumpAndSettle();
+    expect(_chemin(r), '${Routes.tcBibliotheque}/$ablutions');
+
+    // Sans geste : elle s'ouvre a son debut.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _monter(
+      tester,
+      AppRole.student,
+      '${Routes.tcBibliotheque}/$ablutions/jouer?lecon=',
+      surcharges,
+    );
+    await attendreLeJeu(tester);
+    expect(cadre.pages.last.queryParameters, <String, String>{'ton': 'enfant'});
+
+    for (final String chemin in <String>[
+      '$ablutions/ecouter',
+      '${LivreClasse.coran.ressourceId}/jouer',
+    ]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _monter(
+        tester,
+        AppRole.student,
+        '${Routes.tcBibliotheque}/$chemin',
+        surcharges,
+      );
+      expect(find.byType(PageVivanteLivre), findsNothing, reason: chemin);
+      expect(find.byType(LecteurLivrePage), findsWidgets, reason: chemin);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('la voix s ouvre aussi par son adresse ; un livre qui n en a pas '
       'montre ses pages', (WidgetTester tester) async {
     final FauxCadrePageVivante cadre = FauxCadrePageVivante();

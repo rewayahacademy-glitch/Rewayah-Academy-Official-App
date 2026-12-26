@@ -23,9 +23,9 @@ import 'memoire_livres_classe.dart';
 /// (directeur, 22/12/2026, « garder » ; pilote, 26/12/2026 : « telle quelle,
 /// servie comme fichiers de l'application »).
 ///
-/// On l'ouvre depuis le livre, par « Ecouter ». Qui peut ouvrir le livre peut
-/// l'ecouter : le serveur le dit, comme pour le lecteur
-/// ([accesLivreClasseProvider]). La page a sa barre et son retour des qu'elle
+/// On l'ouvre depuis le livre : « Ecouter » pour le Coran, « Jouer » pour un livre
+/// dessine. Qui peut ouvrir le livre peut l'ouvrir : le serveur le dit, comme
+/// pour le lecteur ([accesLivreClasseProvider]). La page a sa barre et son retour des qu'elle
 /// arrive ; avant, et si elle n'arrive pas, l'ecran a les siens.
 class PageVivanteLivre extends ConsumerStatefulWidget {
   /// Cree la page vivante de [livre].
@@ -110,7 +110,7 @@ class _PageVivanteLivreEtat extends ConsumerState<PageVivanteLivre> {
         AgeLivre.adolescents => 'adolescent',
         AgeLivre.adultes => 'adulte',
       },
-      if (_sombre) 'sombre': '1',
+      if (_sombre && widget.livre.sEcoute) 'sombre': '1',
       ...widget.endroit,
     });
   }
@@ -159,7 +159,9 @@ class _PageVivanteLivreEtat extends ConsumerState<PageVivanteLivre> {
     final bool ouvert = acces.value ?? _dejaOuvert;
     final AppPalette palette = AppPalette.of(context);
     // Le haut de la page touche la barre de l'appareil : la meme couleur.
-    final AppColorPair surface = refuse || panne || _sombre
+    // Une lecon jouee a ses couleurs, celles de l'age, le jour comme la nuit.
+    final AppColorPair surface =
+        refuse || panne || (_sombre && widget.livre.sEcoute)
         ? palette.surfaceCanvas
         : switch (widget.age) {
             AgeLivre.enfants => AppPaletteJeu.mer,
@@ -207,9 +209,13 @@ class _PageVivanteLivreEtat extends ConsumerState<PageVivanteLivre> {
                     key: ValueKey<int>(_essai),
                     child: cadre.ouvrir(
                       page: _page!,
-                      titre: t.livresClasse.ecouterDetail(
-                        livre: titreLivreClasse(widget.livre),
-                      ),
+                      titre: widget.livre.seJoue
+                          ? t.livresClasse.jouerLivre(
+                              livre: titreLivreClasse(widget.livre),
+                            )
+                          : t.livresClasse.ecouterDetail(
+                              livre: titreLivreClasse(widget.livre),
+                            ),
                       surMot: _recevoir,
                       surAbsente: _manquer,
                     ),

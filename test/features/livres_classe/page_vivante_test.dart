@@ -42,6 +42,7 @@ Future<FauxCadrePageVivante> _ouvrir(
   AgeLivre age = AgeLivre.enfants,
   ThemeMode theme = ThemeMode.light,
   Map<String, String> endroit = const <String, String>{'s': '112', 'v': '1'},
+  LivreClasse livre = LivreClasse.coran,
   FauxCadrePageVivante? cadre,
   bool sansCadre = false,
 }) async {
@@ -50,7 +51,7 @@ Future<FauxCadrePageVivante> _ouvrir(
   await tester.pumpWidget(
     hoteCapture(
       PageVivanteLivre(
-        livre: LivreClasse.coran,
+        livre: livre,
         age: age,
         endroit: endroit,
         onRetour: () => _retours++,
@@ -133,6 +134,44 @@ void main() {
       expect(cadre.pages.single.path, '/supports/coran.html');
       expect(cadre.pages.single.query, attendu);
       expect(cadre.titre, contains("Juz 'Amma"));
+    }
+  });
+
+  testWidgets('une lecon jouee s ouvre au geste du livre, avec les couleurs de '
+      'l age, le jour comme la nuit', (WidgetTester tester) async {
+    for (final (AgeLivre age, String ton) in <(AgeLivre, String)>[
+      (AgeLivre.enfants, 'enfant'),
+      (AgeLivre.adolescents, 'adolescent'),
+      (AgeLivre.adultes, 'adulte'),
+    ]) {
+      final List<Color?> fonds = <Color?>[];
+      for (final ThemeMode theme in <ThemeMode>[
+        ThemeMode.light,
+        ThemeMode.dark,
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        final FauxCadrePageVivante cadre = await _ouvrir(
+          tester,
+          livre: LivreClasse.ablutions,
+          age: age,
+          theme: theme,
+          endroit: const <String, String>{'moment': "Dans l'ordre"},
+        );
+        expect(cadre.pages.single.path, '/supports/ablutions.html');
+        expect(cadre.pages.single.queryParameters, <String, String>{
+          'ton': ton,
+          'moment': "Dans l'ordre",
+        });
+        expect(cadre.titre, contains('Bilal'));
+        expect(cadre.titre, contains('Les ablutions'));
+        fonds.add(
+          tester
+              .widgetList<ColoredBox>(find.byType(ColoredBox))
+              .map((ColoredBox b) => b.color)
+              .firstOrNull,
+        );
+      }
+      expect(fonds.first, fonds.last, reason: ton);
     }
   });
 

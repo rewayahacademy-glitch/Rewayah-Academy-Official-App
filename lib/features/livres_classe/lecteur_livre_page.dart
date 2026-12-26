@@ -80,7 +80,9 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
 
   /// Ouvre le jeu d'une lecon, a la taille du livre ; `null` : ce livre n'en a
   /// pas. « Jouer » ne se montre que sur les pages qui ont un jeu : la partie
-  /// « Les lettres » (`lettres_du_jeu.dart`).
+  /// « Les lettres » (`lettres_du_jeu.dart`), et chaque page d'un livre dessine
+  /// qui se joue ([LivreClasse.seJoue]) : la lecon est alors le nom du geste,
+  /// tel que le livre l'ecrit.
   final void Function(String lecon, AgeLivre age)? onJouer;
 
   /// Ouvre la sourate et le premier verset de la page, a ecouter et a repeter ;
@@ -434,10 +436,8 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   _Geste? _geste(EndroitDuLecteur ici, int page) {
     final void Function(String, AgeLivre)? jouer = widget.onJouer;
     final void Function(LieuLivre, AgeLivre)? ecouter = widget.onEcouter;
-    if (ecouter == null &&
-        (jouer == null || ici.partie != PartieLivre.lettres)) {
-      return null;
-    }
+    final bool joue = _livre.seJoue || ici.partie == PartieLivre.lettres;
+    if (ecouter == null && (jouer == null || !joue)) return null;
     final VoletLivre volet = ici.volet;
     final LivreLu? lu = _fichier(volet.fichier).value;
     if (lu == null) return null;
@@ -450,6 +450,15 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         libelle: t.livresClasse.ecouter,
         detail: t.livresClasse.ecouterDetail(livre: titreLivreClasse(_livre)),
         onPress: () => ecouter(lieu, age),
+      );
+    }
+    if (_livre.seJoue) {
+      final String geste = lu.chapitres(version)[lieu.chapitre].titre;
+      return _Geste(
+        cle: LecteurLivrePage.jouerKey,
+        libelle: t.livresClasse.jouer,
+        detail: t.livresClasse.jouerLivre(livre: titreLivreClasse(_livre)),
+        onPress: () => jouer!(geste, age),
       );
     }
     final String? lecon = lu.chapitres(version)[lieu.chapitre - 1].code;

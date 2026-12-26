@@ -41,7 +41,7 @@ L'application le montre dans un cadre (`lib/core/pages_vivantes/`), sur le site 
 
 Elle ne dit rien pendant vingt secondes ? L'écran le dit : « Cette page n'est pas arrivée », et « Réessayer ». Le retour est là dès la première image.
 
-Les ablutions, la prière et les autres leçons entreront par le même chemin : un fichier dans `web/supports/`, et une ligne dans `LivreClasse.pageVivante`.
+Les ablutions entrent par le même chemin (`JOUER-LES-ABLUTIONS.md`), puis la prière et les autres leçons : un fichier dans `web/supports/`, et une ligne dans `LivreClasse.pageVivante`.
 
 ## Ce qui a été essayé
 

@@ -324,6 +324,82 @@ void main() {
     }
   });
 
+  testWidgets('« Jouer » : sur chaque page des ablutions, au geste qu elle '
+      'montre', (WidgetTester tester) async {
+    final List<(String, AgeLivre)> joues = <(String, AgeLivre)>[];
+    void jouer(String geste, AgeLivre age) => joues.add((geste, age));
+    final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
+
+    // Un lecteur ouvert sans lui (la salle) : rien ne change. Un livre dessine
+    // qui ne se joue pas encore n'a pas le bouton.
+    await _ouvrir(tester, LivreClasse.ablutions);
+    expect(bouton, findsNothing);
+    await _ouvrir(tester, LivreClasse.invocations, onJouer: jouer);
+    expect(bouton, findsNothing);
+
+    for (final (Size taille, double texte) in <(Size, double)>[
+      (const Size(320, 568), 1),
+      (const Size(360, 640), 2),
+      (const Size(844, 390), 1),
+      (const Size(820, 1180), 1),
+      (const Size(1180, 820), 1),
+      (_ordinateur, 1),
+      (const Size(1440, 900), 1),
+    ]) {
+      joues.clear();
+      _appareil = StockagePreferencesMemoire();
+      await _ouvrir(
+        tester,
+        LivreClasse.ablutions,
+        taille: taille,
+        onJouer: jouer,
+        echelleTexte: texte,
+      );
+      // Tres grand texte sur un petit telephone : la premiere fois, le livre
+      // demande les dessins (garcon ou fille), et l'ensemble defile.
+      if (texte > 1) {
+        await tester.ensureVisible(bouton);
+        await tester.pumpAndSettle();
+      }
+      await capturerLivre(
+        tester,
+        'jouer_ablutions_${taille.width.toInt()}x${taille.height.toInt()}',
+      );
+      expect(bouton.hitTestable(), findsOneWidget, reason: '$taille');
+      await tester.tap(bouton);
+      expect(joues, <(String, AgeLivre)>[('Au début', AgeLivre.enfants)]);
+      expect(tester.takeException(), isNull, reason: '$taille');
+    }
+
+    // Page apres page, au telephone : le geste suit.
+    joues.clear();
+    _appareil = StockagePreferencesMemoire();
+    await _ouvrir(tester, LivreClasse.ablutions, onJouer: jouer);
+    for (int page = 1; page <= 14; page++) {
+      if (page > 1) {
+        await tester.tap(_suivante);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(bouton);
+    }
+    expect(joues.map(((String, AgeLivre) j) => j.$1), <String>[
+      'Au début',
+      'Les mains',
+      'La bouche et le nez',
+      'Le visage',
+      'Les bras',
+      'Les bras',
+      'La tête',
+      'Les oreilles',
+      'Les pieds',
+      'Les pieds',
+      'À la fin',
+      'À la fin',
+      'À la fin',
+      "Dans l'ordre",
+    ]);
+  });
+
   testWidgets('« A dire » : dans la table, pour qui enseigne seulement', (
     WidgetTester tester,
   ) async {

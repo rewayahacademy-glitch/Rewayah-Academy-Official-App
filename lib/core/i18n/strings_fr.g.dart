@@ -7398,6 +7398,9 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jouer avec les points des lettres'
 	String get jouerDetail => 'Jouer avec les points des lettres';
 
+	/// fr: 'Jouer avec Bilal et Khadija : {livre}'
+	String jouerLivre({required Object livre}) => 'Jouer avec Bilal et Khadija : ${livre}';
+
 	/// fr: 'Écouter'
 	String get ecouter => 'Écouter';
 
