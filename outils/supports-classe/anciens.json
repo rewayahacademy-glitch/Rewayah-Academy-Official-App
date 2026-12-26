@@ -1,0 +1,16 @@
+{
+ "quoi": "Les fichiers de web/livres que l'application d'avant le 25/12/2026 demande encore : une application restee ouverte les lit jusqu'a ce qu'elle se recharge ; sans eux, elle dirait « Cette page n'est pas arrivee » (pilote, 25/12/2026). A retirer le 01/01/2027 : les fichiers, puis leurs noms ici.",
+ "retirer": "2027-01-01",
+ "fichiers": [
+  "a-dire-440e9cfa.json",
+  "classe-lecture-adolescents-807b0730.json",
+  "classe-lecture-adultes-159356b1.json",
+  "classe-lecture-enfants-488909af.json",
+  "classe-lettres-adolescents-2651ae4a.json",
+  "classe-lettres-adultes-61e05cb8.json",
+  "classe-lettres-enfants-2dbb948e.json",
+  "classe-sourates-adolescents-a7d16647.json",
+  "classe-sourates-adultes-528bc951.json",
+  "classe-sourates-enfants-01c58a68.json"
+ ]
+}

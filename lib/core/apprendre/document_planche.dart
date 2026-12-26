@@ -104,6 +104,7 @@ class DocumentPlanche {
     this.horsLigne,
     this.raisonIndisponible,
     this.motsDeLApplication = false,
+    this.lecture,
   });
 
   /// Son identifiant, stable (cle des widgets et des tests).
@@ -141,17 +142,23 @@ class DocumentPlanche {
   /// (telecharge, en cours, en cache), ou `null` : rien a dire.
   final HorsLigneDocument? horsLigne;
 
+  /// Ou l'on en est dans ce document (« Page 12 sur 139 »), ou `null` : il n'est
+  /// pas commence, ou l'on ne sait pas le dire.
+  final String? lecture;
+
   /// Pourquoi le document ne s'ouvre pas maintenant, en une phrase ; `null` :
   /// il s'ouvre.
   final String? raisonIndisponible;
 
   /// Ce document avec ses mots dans la langue de la personne, sa vignette
-  /// complete, son etat hors ligne et ce qui l'empeche de s'ouvrir.
+  /// complete, son etat hors ligne, ou l'on en est, et ce qui l'empeche de
+  /// s'ouvrir.
   DocumentPlanche avec({
     MotsDocument? mots,
     Widget? vignette,
     HorsLigneDocument? horsLigne,
     String? raisonIndisponible,
+    String? lecture,
   }) => DocumentPlanche(
     id: id,
     titre: mots?.titre ?? titre,
@@ -165,6 +172,7 @@ class DocumentPlanche {
     aVignetteDeposee: aVignetteDeposee,
     horsLigne: horsLigne ?? this.horsLigne,
     raisonIndisponible: raisonIndisponible ?? this.raisonIndisponible,
+    lecture: lecture ?? this.lecture,
   );
 
   /// La couverture calculee d'un document, pour la vignette par defaut d'un

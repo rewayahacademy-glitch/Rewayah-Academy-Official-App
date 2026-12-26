@@ -1191,12 +1191,13 @@ abstract final class AppIcons {
     IconData(0xe46a, fontFamily: _actif),
   );
 
-
-  /// La destination « Apprendre » de la barre de l'eleve : Phosphor
-  /// `graduation-cap` (0xe62c).
+  /// La destination « Apprendre » de la barre de l'eleve : Phosphor `pencil-line`
+  /// (0xe3b2, present dans Regular et Fill, inutilise ; `notebook` est deja le cahier
+  /// de transmission). La toque (0xe62c) reste a « Ma classe » et le livre ouvert au
+  /// Coran : une icone, un sens.
   static const AppIcon apprendre = AppIcon._(
-    IconData(0xe62c, fontFamily: _repos),
-    IconData(0xe62c, fontFamily: _actif),
+    IconData(0xe3b2, fontFamily: _repos),
+    IconData(0xe3b2, fontFamily: _actif),
   );
 
   /// Affichage en grille : Phosphor `squares-four` (0xe464).

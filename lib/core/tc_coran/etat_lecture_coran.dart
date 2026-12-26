@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../coran/service_coran.dart';
+import '../tc_bibliotheque/carnet_lecture.dart';
 import '../tc_bibliotheque/content_range.dart';
+import '../tc_bibliotheque/ma_lecture.dart';
 import '../tc_etat_partage/shared_content_state.dart';
 import 'page_mushaf_vm.dart';
 import 'port_navigation_coran.dart';
@@ -131,11 +133,42 @@ class EtatLectureCoran {
 /// Le lecteur courant, sur cet appareil.
 ///
 /// La persistance de la position personnelle n'est **pas** ici : elle passe par
-/// [PortNavigationCoran.memoriserPositionPersonnelle], qui refuse d'ecrire une
-/// page tournee par la classe. Le controleur ne fait que porter l'etat.
+/// [LectureCoran.garder], qui refuse d'ecrire une page tournee par la classe. Le
+/// controleur ne fait que porter l'etat.
 class ControleurLectureCoran extends Notifier<EtatLectureCoran> {
+  bool _demandee = false;
+
+  /// Le Coran s'ouvre a la derniere page lue (pilote, 24/12/2026), quand on la
+  /// sait deja ; sinon la page du lecteur y va des qu'elle arrive. Un parent qui
+  /// choisit un autre lecteur repart de la place de celui-ci ; la liste de ses
+  /// enfants, qui arrive pendant qu'il lit, ne change pas la page.
   @override
-  EtatLectureCoran build() => const EtatLectureCoran.ouverture();
+  EtatLectureCoran build() {
+    _demandee = false;
+    final String? lecteur = ref.watch(choixDuLecteurProvider);
+    final PlaceLecture? place = ref
+        .read(carnetLectureProvider)
+        .de(lecteur)
+        .places[ressourceCoran];
+    return EtatLectureCoran.ouverture(
+      page: place?.page ?? 1,
+      zoom: place?.zoom ?? 1,
+    );
+  }
+
+  /// Une page demandee avant d'ouvrir le Coran (une sourate du chemin) : il
+  /// s'ouvre la, et la derniere page lue ne la remplace pas.
+  void demander(int page) {
+    _demandee = true;
+    allerA(page, origine: OrigineNavigation.ouverture);
+  }
+
+  /// Vrai quand la page a ete demandee. L'ecran qui l'ouvre le demande une fois.
+  bool prendreLaDemande() {
+    final bool demandee = _demandee;
+    _demandee = false;
+    return demandee;
+  }
 
   /// Ouvre une page.
   void allerA(int page, {required OrigineNavigation origine}) {

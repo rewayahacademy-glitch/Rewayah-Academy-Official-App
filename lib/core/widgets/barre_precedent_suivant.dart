@@ -41,11 +41,16 @@ class BarrePrecedentSuivant extends StatelessWidget {
     this.colonne = false,
     this.actives = true,
     this.encrePosition,
+    this.action,
     super.key,
   });
 
   /// La position courante, au centre (« 12 / 604 »).
   final String position;
+
+  /// Un geste de la page ouverte, a cote de la position (« Jouer » dans un
+  /// livre de lettres). `null` : rien ne change.
+  final Widget? action;
 
   /// Ce que le lecteur d'ecran annonce pour la position (« Page 12 sur 604 »).
   /// Par defaut, [position].
@@ -157,7 +162,21 @@ class BarrePrecedentSuivant extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: centre,
+              child: action == null
+                  ? centre
+                  // Cote a cote ; l'une sous l'autre quand le texte agrandi ne
+                  // laisse plus sa largeur a la position. Elle tient alors sur
+                  // une ligne : la hauteur va a la page ouverte.
+                  : Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.md,
+                      runSpacing: AppSpacing.sm,
+                      children: <Widget>[
+                        FittedBox(fit: BoxFit.scaleDown, child: centre),
+                        action!,
+                      ],
+                    ),
             ),
           )
         else
@@ -205,6 +224,7 @@ class FlecheRonde extends StatelessWidget {
     this.cleDisque,
     this.actives = true,
     this.cote,
+    this.marge = EdgeInsets.zero,
   });
 
   /// La cle du disque : presente seulement quand la fleche est rendue (une
@@ -226,34 +246,46 @@ class FlecheRonde extends StatelessWidget {
   /// Le cote du disque ; par defaut la cible tactile du mode d'interface.
   final double? cote;
 
+  /// De la place autour du disque, qui repond aussi au doigt : un disque plus
+  /// petit que la cible tactile la garde.
+  final EdgeInsetsGeometry marge;
+
   @override
   Widget build(BuildContext context) {
     final double dimension = cote ?? AppMetriques.of(context).cibleTactile;
     final VoidCallback? action = onPress;
     // La place reste reservee : la position ne bouge pas, l'autre fleche non
     // plus.
-    if (action == null) return SizedBox.square(dimension: dimension);
+    if (action == null) {
+      return Padding(
+        padding: marge,
+        child: SizedBox.square(dimension: dimension),
+      );
+    }
     final AppPalette palette = AppPalette.of(context);
     return Pressable(
       onPress: action,
       actif: actives,
       libelleSemantique: libelle,
       arrondiFocus: AppRadius.arrondiFull,
-      child: SizedBox.square(
-        key: cleDisque,
-        dimension: dimension,
-        child: DecoratedBox(
-          decoration: palette.surfaceRaised.decoration(
-            borderRadius: AppRadius.arrondiFull,
-            side: palette.borderResting.asBorderSide(),
-          ),
-          child: Center(
-            child: IconTheme(
-              data: (actives ? palette.inkStrong : palette.inkMuted)
-                  .asIconTheme(size: AppSpacing.xxl),
-              child: Transform.flip(
-                flipX: retourne,
-                child: Icon(AppIcons.suivant.repos),
+      child: Padding(
+        padding: marge,
+        child: SizedBox.square(
+          key: cleDisque,
+          dimension: dimension,
+          child: DecoratedBox(
+            decoration: palette.surfaceRaised.decoration(
+              borderRadius: AppRadius.arrondiFull,
+              side: palette.borderResting.asBorderSide(),
+            ),
+            child: Center(
+              child: IconTheme(
+                data: (actives ? palette.inkStrong : palette.inkMuted)
+                    .asIconTheme(size: AppSpacing.xxl),
+                child: Transform.flip(
+                  flipX: retourne,
+                  child: Icon(AppIcons.suivant.repos),
+                ),
               ),
             ),
           ),

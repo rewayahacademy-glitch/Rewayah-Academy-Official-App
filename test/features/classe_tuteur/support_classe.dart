@@ -180,9 +180,6 @@ class FauxCatalogueClasse implements PortCatalogue {
   }) async => ressources;
 
   @override
-  Future<ReprisLecture?> derniereLecture() async => null;
-
-  @override
   Future<List<RayonBibliotheque>> rayons() async => const <RayonBibliotheque>[];
 }
 
