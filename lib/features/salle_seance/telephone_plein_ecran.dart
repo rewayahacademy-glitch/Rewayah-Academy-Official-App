@@ -636,6 +636,19 @@ Widget? pageSalle(
             ),
           ),
   );
+  final Widget papier = SizedBox.fromSize(
+    size: boite,
+    child: Padding(
+      padding: marges,
+      child: Theme(
+        data: AppTheme.pour(
+          InterfaceMode.standard,
+          Theme.of(context).brightness,
+        ),
+        child: const PapierPageSalle(),
+      ),
+    ),
+  );
   // Ordinateur : les grandes fleches de page dans les marges vides a cote de la
   // page, quand elles y tiennent : elles ne prennent rien a la page.
   return !telephone &&
@@ -646,14 +659,24 @@ Widget? pageSalle(
           // La page garde sa boite : chaque fleche prend son cote.
           width: boite.width + 2 * coteFlechesSalle,
           height: boite.height,
-          child: PageAvecFlechesMushaf(
-            key: const ValueKey<String>('fleches-page-salle'),
-            libellePrecedente: t.salle.seance.pagePrecedente,
-            libelleSuivante: t.salle.seance.pageSuivante,
-            onPrecedente: precedente,
-            onSuivante: suivante,
-            cote: coteFlechesSalle,
-            focusAuto: false,
+          // Une tablette la tourne aussi au doigt, d'une fleche a l'autre ; page
+          // agrandie, le doigt la deplace.
+          child: GlisserPage(
+            key: const ValueKey<String>('glisser-page-salle'),
+            onPrecedente: zoom <= 1 ? precedente : null,
+            onSuivante: zoom <= 1 ? suivante : null,
+            cle: support.page,
+            papier: papier,
+            autour: (Widget page) => PageAvecFlechesMushaf(
+              key: const ValueKey<String>('fleches-page-salle'),
+              libellePrecedente: t.salle.seance.pagePrecedente,
+              libelleSuivante: t.salle.seance.pageSuivante,
+              onPrecedente: precedente,
+              onSuivante: suivante,
+              cote: coteFlechesSalle,
+              focusAuto: false,
+              child: page,
+            ),
             child: page,
           ),
         )
@@ -672,19 +695,7 @@ Widget? pageSalle(
           // La page partie reste dehors jusqu'a l'arrivee de la suivante ; la
           // feuille qui arrive a la taille, la marge et le papier de la page.
           cle: support.page,
-          papier: SizedBox.fromSize(
-            size: boite,
-            child: Padding(
-              padding: marges,
-              child: Theme(
-                data: AppTheme.pour(
-                  InterfaceMode.standard,
-                  Theme.of(context).brightness,
-                ),
-                child: const PapierPageSalle(),
-              ),
-            ),
-          ),
+          papier: papier,
           child: page,
         )
       // L'eleve suit la page de la classe ; il ne la tourne pas. Un glissement
