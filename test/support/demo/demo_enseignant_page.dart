@@ -14,7 +14,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/port_revenus_enseignant.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/absence_remplacement.dart';
-import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
@@ -46,8 +45,6 @@ import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/features/bienvenue_enseignant/bienvenue_page.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
-import 'package:rewayah_academy/features/cahier/vue_cahier.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/demo/doubles_demo.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
@@ -114,7 +111,6 @@ String libelleEcranDemoEnseignant(EcranDemoEnseignant ecran) => switch (ecran) {
   EcranDemoEnseignant.classes => t.nav.enseignant.classes,
   EcranDemoEnseignant.disponibilites => t.nav.enseignant.creneaux,
   EcranDemoEnseignant.premiersPas => t.enseignant.bienvenue.titre,
-  EcranDemoEnseignant.cahier => t.enseignant.cahier.titre,
   EcranDemoEnseignant.profil => t.nav.enseignant.profil,
   EcranDemoEnseignant.revenus => t.enseignant.revenus.titre,
 };
@@ -450,20 +446,7 @@ class CoquilleEnseignantDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Premiers pas : un flux d'activation, sans barre ni destination active
-    // (00_MAQUETTES planche 1, R4). Cahier de seance : l'ecran de sortie de
-    // seance, sans barre (planche 4, R5). Aucune ecriture ne part (K-28).
-    if (ecran == EcranDemoEnseignant.cahier) {
-      return ProviderScope(
-        key: ValueKey<EtatDemoEnseignant>(etat),
-        overrides: <Override>[
-          ...surchargesCoquilleEnseignantDemo(etat),
-          ...surchargesCahierDemo(etat),
-        ],
-        child: const RepereDemonstration(
-          child: CahierPage(seanceId: DonneesEnseignantDemo.cahierDemoSeanceId),
-        ),
-      );
-    }
+    // (00_MAQUETTES planche 1, R4). Aucune ecriture ne part (K-28).
     if (ecran == EcranDemoEnseignant.premiersPas) {
       return ProviderScope(
         key: ValueKey<EtatDemoEnseignant>(etat),
@@ -525,56 +508,12 @@ class CoquilleEnseignantDemo extends StatelessWidget {
               ),
             ),
             // Rendu plus haut, hors de la coquille.
-            EcranDemoEnseignant.premiersPas ||
-            EcranDemoEnseignant.cahier => const SizedBox.shrink(),
+            EcranDemoEnseignant.premiersPas => const SizedBox.shrink(),
           },
         ),
       ),
     );
   }
-}
-
-/// Les surcharges du cahier de demonstration : le brouillon d'Al-Badr, une
-/// soumission fictive et l'horloge de la demonstration.
-///
-/// Situation `vide` : aucun constat. Situation `horsLigne` : le cahier reste en
-/// file, et l'ecran dit « En attente d'envoi », jamais « Cahier enregistre ».
-List<Override> surchargesCahierDemo(
-  EtatDemoEnseignant etat, {
-  bool deja = false,
-}) => <Override>[
-  brouillonCahierProvider(DonneesEnseignantDemo.cahierDemoSeanceId)
-      .overrideWith(
-        (Ref _) async => etat == EtatDemoEnseignant.vide
-            ? null
-            : DonneesEnseignantDemo.brouillonCahier(deja: deja),
-      ),
-  soumissionCahierProvider.overrideWithValue(
-    SoumissionCahierDemo(enFile: etat == EtatDemoEnseignant.horsLigne),
-  ),
-  horlogeCahierProvider.overrideWithValue(
-    () => DonneesEnseignantDemo.maintenant,
-  ),
-];
-
-/// La soumission de la demonstration : rien ne part. Le sort n'arrive
-/// qu'apres la reponse simulee, jamais avant (E7).
-class SoumissionCahierDemo implements SoumissionCahier {
-  /// Cree la soumission ; [enFile] simule une file hors ligne.
-  const SoumissionCahierDemo({this.enFile = false});
-
-  /// Vrai quand le cahier reste en file locale.
-  final bool enFile;
-
-  @override
-  Future<SortCahier> soumettre(CahierARendre cahier) =>
-      Future<SortCahier>.delayed(
-        Mouvement.maximum,
-        () => enFile ? SortCahier.enFile : SortCahier.envoye,
-      );
-
-  @override
-  Future<int> rejouer() async => 0;
 }
 
 /// La declaration de la demonstration : pays et langues gardes en memoire,

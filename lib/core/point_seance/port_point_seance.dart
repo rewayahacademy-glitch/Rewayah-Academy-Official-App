@@ -172,6 +172,9 @@ class PointSeance {
     required this.eleves,
     this.aAjouter = const <ElevePoint>[],
     this.horsPoint = const <EleveHorsPoint>[],
+    this.fin,
+    this.closeLe,
+    this.ancien,
     this.envoyeLe,
     this.modifiableJusqua,
     this.note,
@@ -189,6 +192,16 @@ class PointSeance {
 
   /// Le debut de la seance.
   final DateTime debut;
+
+  /// Sa fin, si elle est connue.
+  final DateTime? fin;
+
+  /// Quand l'ancien cahier a clos cette seance : elle n'attend plus rien, et rien
+  /// ne s'y ecrit plus. Nul sinon.
+  final DateTime? closeLe;
+
+  /// Ce que cet ancien cahier disait, tel que le serveur l'a garde ; nul sinon.
+  final Map<String, Object?>? ancien;
 
   /// La seance est tenue : le point peut se faire.
   final bool tenue;
@@ -246,6 +259,12 @@ class PointSeance {
       tenue: lecture['tenue'] == true,
       envoye: lecture['envoye'] == true,
       peutEnvoyer: lecture['peut_envoyer'] == true,
+      fin: DateTime.tryParse('${lecture['fin']}')?.toLocal(),
+      closeLe: DateTime.tryParse('${lecture['close_le']}')?.toLocal(),
+      ancien: switch (lecture['ancien']) {
+        final Map<Object?, Object?> a => a.cast<String, Object?>(),
+        _ => null,
+      },
       envoyeLe: DateTime.tryParse('${lecture['envoye_le']}')?.toLocal(),
       modifiableJusqua: DateTime.tryParse('${lecture['modifiable_jusqua']}')
           ?.toLocal(),
@@ -312,7 +331,7 @@ enum EtatPoint {
   /// Le point est envoye.
   envoye,
 
-  /// Personne n'etait present : pas de point a faire, le cahier reste du.
+  /// Personne n'etait present : le point se fait en un toucher.
   sansPresent,
 
   /// La regle s'applique, mais le serveur n'a pas encore rendu l'etat de cette
@@ -392,8 +411,14 @@ enum RefusPoint {
   /// La liste des presents a change depuis l'ouverture de la page.
   presentsChanges,
 
-  /// Personne n'etait present.
+  /// Personne n'etait present, et le serveur n'accepte pas encore ce point.
   aucunPresent,
+
+  /// L'ancien cahier a deja clos cette seance.
+  dejaClose,
+
+  /// La direction a deja decide de la presence de cet eleve.
+  presenceDecidee,
 
   /// La page d'arret n'est pas une page du Coran (1 a 604).
   pageHorsCoran,
@@ -614,6 +639,14 @@ abstract interface class PortPointSeance {
         const <String, List<PassageCahier>>{},
     Map<String, Set<RemarquePoint>> remarques =
         const <String, Set<RemarquePoint>>{},
+  });
+
+  /// « Il etait bien la » : [eleveId], compte absent ou present en partie, a
+  /// suivi la seance. [motif] est lu par la direction. Leve [EchecPointSeance].
+  Future<void> corrigerPresence(
+    String seanceId, {
+    required String eleveId,
+    required String motif,
   });
 
   /// Les seances tenues de l'enseignant qui attendent leur point.

@@ -60,18 +60,17 @@ void main() {
           lignes.map((ClasseListee l) => l.groupe.libelle).toList(),
           <String>['An-Nour', 'Al-Badr', 'Al-Ikhlas'],
         );
-        // Le cahier du 24 septembre d'Al-Badr n'est pas valide (K-45).
+        // La seance du 24 septembre d'Al-Badr attend son point (K-45).
         expect(
           lignes
-              .where((ClasseListee l) => l.cahierAValider)
+              .where((ClasseListee l) => l.pointAEcrire)
               .map((ClasseListee l) => l.groupe.libelle),
           <String>['Al-Badr'],
         );
       },
     );
 
-    test('une seance qui attend son point : la Classe le reclame, pas son '
-        'cahier', () {
+    test('une seance qui attend son point : la Classe le reclame', () {
       final LigneATerminer due = DonneesEnseignantDemo.aTerminer(
         EtatDemoEnseignant.nominal,
       ).single;
@@ -90,7 +89,6 @@ void main() {
         details: const <String, DetailClasse>{},
         maintenant: DonneesEnseignantDemo.maintenant,
       );
-      expect(lignes.where((ClasseListee l) => l.cahierAValider), isEmpty);
       expect(
         lignes
             .where((ClasseListee l) => l.pointAEcrire)
@@ -324,7 +322,7 @@ void main() {
 
             expect(tester.takeException(), isNull);
             // Le mot entier, lisible, a cote du point, et la pastille.
-            final Finder mot = find.text(t.enseignant.classes.cahierAValider);
+            final Finder mot = find.text(t.enseignant.classes.pointAFaire);
             expect(mot, findsOneWidget);
             expect(
               find.widgetWithText(

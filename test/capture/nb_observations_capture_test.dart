@@ -34,6 +34,13 @@ class _Port implements PortObservationsClasse {
       ),
     };
   }
+
+  @override
+  Future<void> direPretBilan({
+    required String groupeId,
+    required String eleveId,
+    required bool pret,
+  }) => throw UnimplementedError('hors du test');
 }
 
 bool langueArabe = false;

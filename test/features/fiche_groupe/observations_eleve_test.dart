@@ -8,11 +8,18 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_eleve_enseignant.dart';
 import 'package:rewayah_academy/features/fiche_groupe/observations_eleve.dart';
+import 'package:rewayah_academy/features/fiche_groupe/observations_eleve_supabase.dart';
+import 'package:rewayah_academy/features/fiche_groupe/sourates_classe.dart'
+    show ValidationSourateRefusee;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show PostgrestException, SupabaseClient;
 
 import '../../support/harnais.dart';
 
@@ -29,6 +36,13 @@ class _Port implements PortObservationsClasse {
     lues.add(groupeId);
     return reponse();
   }
+
+  @override
+  Future<void> direPretBilan({
+    required String groupeId,
+    required String eleveId,
+    required bool pret,
+  }) => throw UnimplementedError('hors du test');
 }
 
 Future<void> _fiche(WidgetTester tester, _Port port) async {
@@ -192,6 +206,28 @@ void main() {
     expect(find.byKey(BlocObservationsEleve.echecKey), findsNothing);
     await tester.pump(const Duration(seconds: 2));
     expect(find.byKey(BlocObservationsEleve.videKey), findsOneWidget);
+  });
+
+  test('« pret » refuse pour de bon : un refus, jamais une panne', () async {
+    Future<void> dire(int statut, String code) => ObservationsClasseSupabase(
+      SupabaseClient(
+        'https://exemple.supabase.co',
+        'cle',
+        httpClient: MockClient(
+          (http.Request r) async => http.Response(
+            '{"code":"$code","message":"observation refusee"}',
+            statut,
+            headers: const <String, String>{'content-type': 'application/json'},
+            request: r,
+          ),
+        ),
+      ),
+    ).direPretBilan(groupeId: 'g1', eleveId: 'e1', pret: true);
+    await expectLater(
+      dire(403, '42501'),
+      throwsA(isA<ValidationSourateRefusee>()),
+    );
+    await expectLater(dire(500, 'XX000'), throwsA(isA<PostgrestException>()));
   });
 
   test("l'application reelle lit le serveur, jamais le port absent", () {

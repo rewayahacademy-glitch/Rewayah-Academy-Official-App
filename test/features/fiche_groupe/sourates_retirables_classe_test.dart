@@ -62,6 +62,13 @@ class _Port implements PortSouratesClasse {
         e.key: <int, DateTime?>{...e.value}..remove(numero),
     };
   }
+
+  @override
+  Future<void> valider({
+    required String groupeId,
+    required String eleveId,
+    required int numero,
+  }) => throw UnimplementedError('hors du test');
 }
 
 Future<void> _monter(

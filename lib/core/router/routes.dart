@@ -719,15 +719,8 @@ abstract final class Routes {
   /// Racine des ecrans contextuels d'une seance.
   static const String enseignantSeance = '/enseignant/seance';
 
-  /// Le cahier de transmission d'une seance.
-  ///
-  /// **Ecran de sortie obligatoire de seance**, pas un onglet : on y arrive en
-  /// quittant la salle, et la Journee le rappelle tant qu'il manque.
-  static String cahierPour(String seanceId) =>
-      '$enseignantSeance/$seanceId/cahier';
-
-  /// Le point de fin de seance : la page courte de l'enseignant apres la
-  /// seance. On y arrive en quittant la salle, et la liste « A terminer » la
+  /// Le point de fin de seance : la seule page de l'enseignant apres la seance,
+  /// avec ou sans eleve present (directeur, 26/12/2026). On y arrive en quittant la salle, et la liste « A terminer » la
   /// rappelle tant qu'il manque (guide de l'enseignant, partie 5 : la paie du
   /// mois l'attend).
   static String pointSeancePour(String seanceId) =>

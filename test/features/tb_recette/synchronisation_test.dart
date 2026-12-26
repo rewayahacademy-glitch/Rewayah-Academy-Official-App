@@ -1121,7 +1121,6 @@ void main() {
       'classe.cartes.enregistree':
           'carte de classe enregistree (ar « حُفظ » traduit « enregistre »)',
       'enseignant.photo.succes': 'photo de profil enregistree',
-      'enseignant.cahier.depose': 'cahier de transmission depose',
       'enseignant.profil.enregistre': 'profil enregistre',
       'enseignant.creneaux.heureEnregistree': 'heure de creneau enregistree',
       'ficheEleve.informations.succes': 'photo de la fiche eleve enregistree',

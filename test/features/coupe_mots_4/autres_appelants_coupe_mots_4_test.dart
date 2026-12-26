@@ -19,7 +19,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_dossier.dart';
-import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -43,10 +42,7 @@ import 'package:rewayah_academy/features/tc_observation_ui/choix_entree_observat
 import 'package:rewayah_academy/features/tc_observation_ui/module_reglages_observation.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/options_entree_observation.dart';
 
-import '../../capture/outil_capture.dart' show stabiliser;
 import '../../support/demo/cartes_classe_demo.dart';
-import '../../support/demo/demo_enseignant_page.dart';
-import '../../support/demo/enseignant_demo.dart';
 import '../../support/harnais.dart';
 import '../../teaching_core/h/support/faux_feedback.dart';
 import 'support_coupe_mots_4.dart';
@@ -169,29 +165,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(RecapitulatifEtape.cleVous), findsOneWidget);
         expect(find.byKey(const Key('inscription-genre')), findsOneWidget);
-        verifierCartesDeChoixEntieres(tester);
-      });
-
-      testWidgets('$cas : cahier de l enseignant', (WidgetTester tester) async {
-        await monterCoupeMots4(
-          tester,
-          () => const CoquilleEnseignantDemo(
-            ecran: EcranDemoEnseignant.cahier,
-            etat: EtatDemoEnseignant.nominal,
-          ),
-          langue: langue,
-          interface: interface,
-          surcharges: <Override>[
-            depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-          ],
-        );
-        final Finder eleve = find.text('Nour');
-        await tester.ensureVisible(eleve);
-        await stabiliser(tester);
-        await tester.tap(eleve);
-        await stabiliser(tester);
-        await tester.pump(const Duration(milliseconds: 700));
-        await stabiliser(tester);
         verifierCartesDeChoixEntieres(tester);
       });
 

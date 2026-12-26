@@ -15,79 +15,18 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
-import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
-import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/widgets/point_rappel.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
-import 'package:rewayah_academy/features/cahier/vue_cahier.dart';
 import 'package:rewayah_academy/features/dossier/depot_piece_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/photo_publique.dart';
 
 import '../capture/outil_capture.dart';
 import '../support/demo/demo_enseignant_page.dart';
 import '../support/demo/enseignant_demo.dart';
-import '../support/harnais.dart';
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
-
-Future<void> _toucher(WidgetTester tester, Finder cible) async {
-  await tester.ensureVisible(cible);
-  await stabiliser(tester);
-  await tester.tap(cible);
-  await stabiliser(tester);
-  await tester.pump(const Duration(milliseconds: 700));
-  await stabiliser(tester);
-}
-
-/// Le brouillon de la demonstration, avec Aya (prenom a voyelle) avant Nour.
-BrouillonCahier _brouillonAvecAya() {
-  final BrouillonCahier b = DonneesEnseignantDemo.brouillonCahier();
-  return BrouillonCahier(
-    seanceId: b.seanceId,
-    debut: b.debut,
-    fin: b.fin,
-    statut: b.statut,
-    dureeMinutes: b.dureeMinutes,
-    minutesInterruption: b.minutesInterruption,
-    dejaDepose: false,
-    groupeId: b.groupeId,
-    participants: <ParticipantBrouillon>[
-      const ParticipantBrouillon(
-        membre: MembreSeance(
-          studentId: 'e-aya',
-          identifiantImmuable: 'RA-AYA',
-          prenom: 'Aya',
-        ),
-        presence: EtatPresence.presente,
-      ),
-      b.participants.first,
-    ],
-    evenements: b.evenements,
-  );
-}
-
-Future<void> _monterCahier(WidgetTester tester) async {
-  fixerVueCapture(tester, const Size(390, 2400), 1);
-  await tester.pumpWidget(
-    hoteCapture(
-      const CoquilleEnseignantDemo(
-        ecran: EcranDemoEnseignant.cahier,
-        etat: EtatDemoEnseignant.nominal,
-      ),
-      surcharges: <Override>[
-        depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-      ],
-    ),
-  );
-  await stabiliser(tester);
-}
 
 void main() {
   test('elision : « de » et « que » devant une voyelle ou un h', () {
@@ -102,91 +41,7 @@ void main() {
     expect(queDevant('Bilal'), 'que Bilal');
   });
 
-  group('LIB-OBJ-1 : le cahier, depuis la vraie coquille', () {
-    testWidgets("Aya : « Objectif d'Aya », « qu'Aya », « Devoir d'Aya »", (
-      WidgetTester tester,
-    ) async {
-      // Le brouillon d'Aya remplace celui de la demonstration : la coquille
-      // ne propose pas ce prenom, on monte donc la page elle-meme.
-      fixerVueCapture(tester, const Size(390, 2400), 1);
-      await tester.pumpWidget(
-        hoteCapture(
-          const CahierPage(seanceId: DonneesEnseignantDemo.cahierDemoSeanceId),
-          surcharges: <Override>[
-            ...surchargesCoquilleEnseignantDemo(EtatDemoEnseignant.nominal),
-            soumissionCahierProvider.overrideWithValue(
-              const SoumissionCahierDemo(),
-            ),
-            horlogeCahierProvider.overrideWithValue(
-              () => DonneesEnseignantDemo.maintenant,
-            ),
-            brouillonCahierProvider(DonneesEnseignantDemo.cahierDemoSeanceId)
-                .overrideWith((Ref _) async => _brouillonAvecAya()),
-            depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-          ],
-        ),
-      );
-      await stabiliser(tester);
-      await _toucher(tester, find.text('Aya'));
-
-      expect(find.text("Objectif d'Aya"), findsOneWidget);
-      expect(
-        find.text(
-          "Ce qu'Aya doit atteindre, dans le cadre du programme de "
-          "l'académie.",
-        ),
-        findsOneWidget,
-      );
-      expect(find.text("Devoir d'Aya"), findsOneWidget);
-      expect(find.textContaining('de Aya'), findsNothing);
-      expect(find.textContaining('que Aya'), findsNothing);
-    });
-
-    testWidgets('Nour : « Objectif de Nour », « que Nour », « Devoir de '
-        'Nour »', (WidgetTester tester) async {
-      await _monterCahier(tester);
-      await _toucher(tester, find.text('Nour'));
-      expect(find.text('Objectif de Nour'), findsOneWidget);
-      expect(
-        find.text(
-          'Ce que Nour doit atteindre, dans le cadre du programme de '
-          "l'académie.",
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Devoir de Nour'), findsOneWidget);
-    });
-  });
-
   group('LIB-CAHIER-1 : « cahier de transmission »', () {
-    testWidgets('cahier-intro : pastille « Obligatoire », sous-titre et '
-        'description', (WidgetTester tester) async {
-      await _monterCahier(tester);
-      final Finder intro = _cle('cahier-intro');
-      expect(intro, findsOneWidget);
-      expect(
-        find.descendant(
-          of: _cle('cahier-obligatoire'),
-          matching: find.text('Obligatoire'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: intro,
-          matching: find.text(t.enseignant.cahier.sousTitre),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: intro,
-          matching: find.text(t.enseignant.cahier.description),
-        ),
-        findsOneWidget,
-      );
-    });
-
     testWidgets('journee-cahier-obligatoire : la pastille de « À terminer »', (
       WidgetTester tester,
     ) async {
