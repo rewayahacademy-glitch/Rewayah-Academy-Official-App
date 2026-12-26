@@ -137,17 +137,14 @@ class _Contenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // L'enseignant se lit sur la ligne de seance du foyer (meme lecture que
-    // l'Historique) ; absent de la fenetre lue, il n'est pas affiche.
-    final List<Seance> seances =
-        ref.watch(seancesDuSuiviProvider).value ?? const <Seance>[];
-    Seance? seance;
-    for (final Seance s in seances) {
-      if (s.id == observations.seanceId &&
-          (seance == null || s.eleveId == observations.enfantId)) {
-        seance = s;
-      }
-    }
+    // L'enseignant se lit sur la seance elle-meme ; illisible, il n'est pas
+    // affiche.
+    final Seance? seance = ref
+        .watch(
+          coursDuSuiviProvider((observations.seanceId, observations.enfantId)),
+        )
+        .value
+        ?.seance;
     final Duration? total = observations.dureeTotaleConfirmee;
     final DateTime premiere = premiereEntree(observations);
 

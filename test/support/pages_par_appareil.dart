@@ -32,7 +32,7 @@ import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.da
 
 import '../capture/outil_capture.dart' show fixerVueCapture, hoteCapture;
 import '../features/historique/support_historique.dart'
-    show libellePartielle23, monterHistorique;
+    show libellePartielle23, monterHistorique, seancesFoyerA;
 import '../fixtures/tuteur/faux_classes_foyer.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart';
 import '../router/support_routeur.dart' hide stabiliser;
@@ -44,6 +44,7 @@ import 'ecrans_roles.dart' show monterEcranRouteur;
 import 'harnais.dart' show FausseSourceSession;
 import 'listes_direction_demo.dart';
 import 'messages_par_role.dart';
+import 'mois_de_cours.dart' show ouvrirCours;
 import 'monter_admin_demo.dart';
 
 /// Une page, et comment on l'ouvre.
@@ -179,6 +180,9 @@ enum PageParAppareil {
           plan: planFilPour(sessionActive(AppRole.guardian)),
           autres: _famille(),
         );
+        // Le cours coupe en route, ouvert dans le calendrier : la presence la
+        // plus longue a ecrire, quel que soit le jour de l'essai.
+        if (this == suiviFamille) await ouvrirCours(tester, seancesFoyerA[2]);
       case classesEnseignant:
         fixerVueCapture(tester, taille, 1);
         await tester.pumpWidget(

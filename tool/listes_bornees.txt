@@ -1,0 +1,49 @@
+# Les lectures qui s'arrêtent à un nombre fixe, sans page suivante dans le même appel.
+# Règle : DECISION-LISTES-2026-10-23.md, §5 quinquies (directeur, 25/12/2026). Une liste ne se coupe jamais sans le dire.
+# Vérifié par : flutter test test/garde/listes_bornees_test.dart
+#
+# Une ligne par lecture : chemin | limite telle qu'elle est écrite | sorte | ce que la personne voit.
+# Pour une fonction du serveur écrite depuis le 25/12/2026 : supabase:nom_de_la_fonction | LIMIT 200 | sorte | ...
+#
+# Les sortes :
+#   suite    la première page d'une liste qui a une suite (« Voir plus », flèches)
+#   extrait  quelques lignes choisies, avec un accès à toute la liste
+#   choix    les propositions d'un champ : la personne tape plus de lettres
+#   lot      un geste par paquets, pas une liste
+#   inerte   aucun écran ne la lit
+#   dette    coupée sans le dire : à corriger. Ces lignes ne font que partir, et le plafond baisse avec elles.
+#
+# Le plus souvent, la bonne réponse n'est pas d'ajouter une ligne ici : c'est de lire page par page (PiedDeListe) avec
+# un total rendu par le serveur. Une lecture qui suit ses pages n'a rien à écrire dans ce fichier.
+# plafond des dettes: 9
+
+lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
+lib/core/capacites/courriels_supabase.dart | 'p_limite': limite | dette | Courriels (direction) : 100
+lib/core/capacites/mes_finances_supabase.dart | 'p_limite': 50 | dette | Mouvements de l'élève adulte : 50
+lib/core/capacites/notifications_supabase.dart | .limit(plafondNonLues) | dette | Notifications non lues : 100
+lib/core/capacites/notifications_supabase.dart | .limit(plafondAFaire) | dette | Notifications « À faire » : 50
+lib/core/capacites/paiements_foyer_supabase.dart | 'p_limite': 50 | dette | Mouvements d'un enfant : 50
+lib/core/gestion_eleves/conseils_supabase.dart | 'p_taille': taille | dette | Enseignants possibles pour un créneau : 20
+lib/core/suivi/messages_academie_supabase.dart | .limit(20) | dette | Messages de l'académie : 20
+lib/core/tc_observation/historique_observations_supabase.dart | .limit(plafond) | dette | Observations de la famille : 200 visites, et « Période » ne cherche que dans ces 200
+
+lib/core/capacites/notifications_supabase.dart | .limit(PortPagesNotifications.taillePage) | suite | Notifications lues : « Voir plus »
+lib/core/capacites/notifications_supabase.dart | .limit(limite) | suite | Notifications lues, pages suivantes
+lib/features/com_messages/messages_metier_supabase.dart | 'p_limite': PortPagesFils.taillePage | suite | Conversations : première page, puis PiedDeListe
+lib/features/com_messages/messages_metier_supabase.dart | 'p_limite': PortPagesFil.taillePage | suite | Messages d'une conversation : les plus anciens se lisent en remontant
+
+lib/core/capacites/paiements_foyer_supabase.dart | 'p_limite': limite | extrait | Trois derniers mouvements, lien vers tous
+lib/features/accueil_adulte/espace_adulte_supabase.dart | 'p_limite': limite | extrait | Trois dernières séances de l'élève adulte, « Voir tout » ouvre le mois
+lib/core/tc_bibliotheque/catalogue_supabase.dart | 'p_limite': limite.clamp(1, 50) | extrait | Derniers documents, la Bibliothèque les a tous
+lib/core/tc_outils/assignations_supabase.dart | 'p_limite': maximum | extrait | Trois travaux les plus urgents
+lib/core/tc_outils/assignations_supabase.dart | .limit(limite) | extrait | Travaux ouverts, sans limite quand la page les montre tous
+
+lib/core/lieu/lieu_supabase.dart | 'p_limite': 20 | choix | Villes proposées
+lib/core/lieu/ville_pays.dart | 'p_limite': 12 | choix | Villes d'un pays proposées
+lib/features/admin_observations/annuaire_observations.dart | .limit(propositions) | choix | Personnes proposées
+
+lib/core/candidature/invitations_personnelles_supabase.dart | 'p_limite': limite | lot | Un envoi, le nombre est dit avant et après
+lib/core/candidature/prevenir_candidats_supabase.dart | 'p_limite': limite | lot | Un envoi, le nombre est dit avant et après
+lib/core/journal/service_journal.dart | 'p_limite': limite | lot | Vérification de la chaîne du journal
+
+lib/core/controle/service_controle.dart | .limit(plafondPlanningGlobal) | inerte | Lue par la démonstration seulement

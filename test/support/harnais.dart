@@ -35,6 +35,7 @@ import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/lieu_priere.dart';
 import 'package:rewayah_academy/core/priere/pause_prevue.dart';
@@ -47,6 +48,7 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart'
     show NatureEchecEntree, essayerEntree;
@@ -1750,46 +1752,47 @@ class FauxServiceControle implements ServiceControle {
   }
 }
 
-/// Le suivi du foyer, en memoire.
+/// Le suivi d'une famille ou d'un eleve, en memoire : le serveur en petit.
 ///
-/// **Ses deux lectures echouent separement, et c'est tout l'interet du faux.**
-/// `TUT-06` lit les cours d'un cote et la presence de l'autre : une presence
-/// indisponible doit laisser l'historique lisible, avec des etats « inconnu »,
-/// la ou une lecture de cours impossible vide l'ecran. Un faux qui ne saurait
-/// echouer qu'en bloc ne permettrait pas de distinguer les deux.
+/// Il rend les cours FINIS a l'instant [maintenant], par eleve et par mois,
+/// comme `public.historique_du_mois`. Une seance sans eleve est a tout le
+/// monde.
 class FauxServiceSuivi implements ServiceSuivi {
   /// Cree le faux.
   FauxServiceSuivi({
     this.seancesRendues = const <Seance>[],
     this.presencesRendues = const <PresenceParticipant>[],
+    this.pointsRendus = const <SeancePassee>[],
+    this.maintenant = DateTime.now,
   });
 
-  /// Les cours que la lecture rend.
+  /// Les seances que le serveur connait, dans n'importe quel ordre.
   List<Seance> seancesRendues;
 
-  /// Les lignes de presence rendues. `null` signifie « indisponible ».
+  /// Les lignes de presence. `null` : la presence d'un cours precis est
+  /// illisible (`presenceLue` faux).
   List<PresenceParticipant>? presencesRendues;
 
-  /// Ce que la prochaine lecture de cours doit jeter, s'il y a lieu.
+  /// Les points de fin de seance.
+  List<SeancePassee> pointsRendus;
+
+  /// L'horloge du serveur.
+  DateTime Function() maintenant;
+
+  /// Ce que la prochaine lecture doit jeter, s'il y a lieu.
   Object? erreurAJeter;
 
-  /// Combien de temps la lecture des cours met a repondre.
-  ///
-  /// Nul par defaut, pour la meme raison qu'a [FauxServiceControle] : sans
-  /// delai, l'ecran n'est en chargement pendant aucune frame et l'etat
-  /// squelette serait impossible a mesurer.
+  /// Combien de temps une lecture met a repondre. Nul par defaut : sans delai,
+  /// l'ecran n'est en chargement pendant aucune image.
   Duration? delai;
 
-  /// Combien de fois les cours ont ete lus.
-  int lectures = 0;
+  /// Les mois lus, dans l'ordre.
+  final List<CleMoisDeCours> moisLus = <CleMoisDeCours>[];
 
-  /// Le nombre de pages demande a chaque lecture.
-  final List<int> pagesDemandees = <int>[];
+  /// Combien de mois ont ete lus.
+  int get lectures => moisLus.length;
 
-  @override
-  Future<List<Seance>> seances({String? eleveId, int pages = 1}) async {
-    lectures++;
-    pagesDemandees.add(pages);
+  Future<void> _repondre() async {
     final Duration? attente = delai;
     if (attente != null) {
       await Future<void>.delayed(attente);
@@ -1799,12 +1802,80 @@ class FauxServiceSuivi implements ServiceSuivi {
       // ignore: only_throw_errors
       throw erreur;
     }
-    return seancesRendues;
+  }
+
+  CoursFini _cours(Seance s) => CoursFini(
+    seance: s,
+    presence: presencesRendues
+        ?.where(
+          (PresenceParticipant p) =>
+              p.seanceId == s.id && p.profilId == s.eleveId,
+        )
+        .firstOrNull,
+    presenceLue: presencesRendues != null,
+    point: pointsRendus
+        .where((SeancePassee p) => p.seanceId == s.id)
+        .firstOrNull,
+  );
+
+  List<Seance> _finies(String eleveId) => <Seance>[
+    for (final Seance s in seancesRendues)
+      if ((s.eleveId == eleveId || s.eleveId.isEmpty) &&
+          !s.fin.isAfter(maintenant()))
+        s,
+  ]..sort((Seance a, Seance b) => a.debut.compareTo(b.debut));
+
+  @override
+  Future<MoisDeCours> mois(CleMoisDeCours cle) async {
+    moisLus.add(cle);
+    await _repondre();
+    final List<Seance> finies = _finies(cle.eleveId);
+    return MoisDeCours(
+      premier: finies.firstOrNull?.debut,
+      dernier: finies.lastOrNull?.debut,
+      cours: <CoursFini>[
+        for (final Seance s in finies)
+          if (chezMoi(s.debut) case final DateTime d
+              when d.year == cle.annee && d.month == cle.mois)
+            _cours(s),
+      ],
+    );
   }
 
   @override
-  Future<List<PresenceParticipant>?> presences({int pages = 1}) async =>
-      presencesRendues;
+  Future<Map<String, int>> nombres() async {
+    await _repondre();
+    return <String, int>{
+      for (final String e in <String>{
+        for (final Seance s in seancesRendues) s.eleveId,
+      })
+        if (_finies(e).where((Seance s) => s.eleveId == e).length
+            case final int n when n > 0)
+          e: n,
+    };
+  }
+
+  @override
+  Future<Seance?> derniere(String eleveId) async {
+    await _repondre();
+    return _finies(eleveId).lastOrNull;
+  }
+
+  @override
+  Future<CoursFini?> cours(String seanceId, {String? eleveId}) async {
+    await _repondre();
+    final List<Seance> lues = <Seance>[
+      for (final Seance s in seancesRendues)
+        if (s.id == seanceId) s,
+    ];
+    if (lues.isEmpty) return null;
+    return _cours(
+      lues.firstWhere(
+        (Seance s) => s.eleveId == eleveId,
+        orElse: () => lues.first,
+      ),
+    );
+  }
 }
 
 /// Le service du role Enseignant, en memoire.

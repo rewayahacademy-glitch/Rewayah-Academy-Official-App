@@ -95,6 +95,7 @@ import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/port_horloge_simule.dart';
 import '../support/progression_factice.dart';
+import '../support/relecture_ratee.dart';
 import '../teaching_core/a/faux/faux_groupes.dart' show PortHorlogeMuet;
 
 /// Le premier profil retenu : « Élève A1 » (tri par prenom, contrat K1).
@@ -286,6 +287,7 @@ Future<GoRouter> _monter(
   // Le port des seances de l'application, lu sur ce planning, au lieu du faux.
   ServicePlanning? planning,
   double echelle = 1,
+  bool avis = false,
   TextDirection? direction,
   ThemeMode theme = ThemeMode.light,
   // Un faux des offres et du parcours fourni par le test.
@@ -341,7 +343,7 @@ Future<GoRouter> _monter(
               themeMode: theme,
               // Sans echelle ni sens demandes, l'application reste telle quelle.
               builder: echelle == 1 && direction == null
-                  ? null
+                  ? (avis ? coucheAvisDeTest : null)
                   : (BuildContext c, Widget? app) => MediaQuery(
                       data: MediaQuery.of(c)
                           .copyWith(textScaler: TextScaler.linear(echelle)),
@@ -1101,6 +1103,44 @@ void main() {
       expect(find.byKey(CarteClasseSeance.voirClasseKey), findsOneWidget);
       // « Reessayer » est dans la carte : elle ne s'ouvre pas d'un appui.
       expect(find.byKey(CarteClasseSeance.appuiCarteKey), findsNothing);
+    });
+
+    testWidgets('une relecture en panne garde la seance, un refus la '
+        'remplace', (WidgetTester tester) async {
+      await _monter(tester, depart: Routes.tuteurAccueil, avis: true);
+      final FauxSeancesFamille faux = ProviderScope.containerOf(
+        tester.element(find.byType(AccueilFamillePage)),
+      ).read(portSeancesFamilleProvider) as FauxSeancesFamille;
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(AccueilFamillePage),
+        contenu: find.text(t.avantSalle.phaseCourt),
+        erreur: find.text(t.tuteur.accueil.seanceIllisible),
+        casser: (Object? e) => faux.erreurAJeter = e,
+        relire: (ProviderContainer c) => c.invalidate(prochaineSeanceProvider),
+      );
+    });
+
+    testWidgets('sous chaque prenom : une panne garde l etat et « Rejoindre », '
+        'un refus le dit', (WidgetTester tester) async {
+      await _monter(tester, depart: Routes.tuteurAccueil);
+      final ProviderContainer c = ProviderScope.containerOf(
+        tester.element(find.byType(AccueilFamillePage)),
+      );
+      final FauxSeancesFamille faux =
+          c.read(portSeancesFamilleProvider) as FauxSeancesFamille;
+      final Finder illisible = find.text(t.tuteur.accueil.etatCourt.illisible);
+      faux.erreurAJeter = TimeoutException('reseau');
+      c.invalidate(prochaineSeanceProvider);
+      await stabiliser(tester);
+      expect(illisible, findsNothing);
+      final Finder rejoindre = find.byKey(AccueilFamillePage.rejoindreKey);
+      expect(rejoindre, findsOneWidget);
+      faux.erreurAJeter = refusServeur;
+      c.invalidate(prochaineSeanceProvider);
+      await stabiliser(tester);
+      expect(illisible, findsWidgets);
+      expect(rejoindre, findsNothing);
     });
 
     testWidgets('classe inconnue : la carte n est pas un lien', (

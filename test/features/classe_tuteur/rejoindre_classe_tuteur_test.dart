@@ -24,6 +24,7 @@ import 'package:rewayah_academy/features/classe_tuteur/rejoindre_avec_eleve.dart
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 
 import '../../router/support_routeur.dart';
+import '../../support/relecture_ratee.dart';
 import 'support_classe.dart';
 
 const String _a1 = eleveA1;
@@ -61,6 +62,7 @@ Future<void> _monter(
   required bool ouverte,
   required ConciergeMemoire concierge,
   Duration? avant,
+  Stream<SessionClockVM?> Function(SessionClockVM horloge)? lire,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -71,8 +73,10 @@ Future<void> _monter(
     ProviderScope(
       overrides: <Override>[
         ...surchargesClasse(seances: const <SeanceFamille>[]),
-        horlogeClasseVivanteProvider(_classe)
-            .overrideWith((Ref _) => Stream<SessionClockVM?>.value(horloge)),
+        horlogeClasseVivanteProvider(_classe).overrideWith(
+          (Ref _) =>
+              lire?.call(horloge) ?? Stream<SessionClockVM?>.value(horloge),
+        ),
         portConciergeProvider.overrideWithValue(concierge),
       ],
       child: TranslationProvider(
@@ -131,6 +135,36 @@ void main() {
     expect(tester.widget<SallePage>(salle).seanceId, _rendue);
     expect(tester.widget<SallePage>(salle).eleveId, _a1);
   });
+
+  testWidgets(
+    'horloge de la classe relue : une panne garde le bouton, un refus '
+    'le retire',
+    (WidgetTester tester) async {
+      Object? erreur;
+      await _monter(
+        tester,
+        depart: classe,
+        ouverte: true,
+        concierge: ConciergeMemoire(),
+        lire: (SessionClockVM h) => switch (erreur) {
+          null => Stream<SessionClockVM?>.value(h),
+          final Object e => Stream<SessionClockVM?>.error(e),
+        },
+      );
+      final Finder bouton = find.byKey(BoutonRejoindreClasseAvecEleve.cle);
+      final ProviderContainer c = ProviderScope.containerOf(
+        tester.element(bouton),
+      );
+      await horlogeRelue(
+        tester,
+        rejoindre: bouton,
+        relire: (Object e) {
+          erreur = e;
+          c.invalidate(horlogeClasseVivanteProvider(_classe));
+        },
+      );
+    },
+  );
 
   testWidgets('C1-FENETRE : carte de la Classe et Accueil du tuteur, a T-4 le '
       'bouton redevient « Rejoindre la salle avec {prenom} »', (

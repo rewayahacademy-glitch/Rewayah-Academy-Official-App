@@ -30,6 +30,7 @@ import '../../fixtures/tuteur/foyers.dart';
 import '../../router/support_routeur.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
+import '../../support/mois_de_cours.dart';
 import '../historique/support_historique.dart';
 
 /// La reponse de `ma_progression` pour un eleve a l'etape 2. [masquee] : telle
@@ -128,12 +129,9 @@ void _aucuneDate(WidgetTester tester) {
   expect(find.text(s.depuis), findsNothing);
   expect(find.textContaining('semaines'), findsNothing);
   // Aucune date, quel que soit l'an : ni annee a quatre chiffres, ni mois.
-  expect(find.textContaining(RegExp(r'\b(19|20)\d\d\b')), findsNothing);
+  expect(horsDesCours(RegExp(r'\b(19|20)\d\d\b')), findsNothing);
   for (final String mois in t.commun.dates.mois) {
-    expect(
-      find.textContaining(RegExp('\\d{1,2}[\\s\u00a0]+$mois')),
-      findsNothing,
-    );
+    expect(horsDesCours(RegExp('\\d{1,2}[\\s\u00a0]+$mois')), findsNothing);
   }
 }
 

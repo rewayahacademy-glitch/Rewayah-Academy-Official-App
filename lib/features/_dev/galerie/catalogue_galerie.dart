@@ -56,6 +56,7 @@ import '../../../core/widgets/bouton_icone.dart';
 import '../../../core/widgets/bouton_outil.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/cadre_visage.dart';
+import '../../../core/widgets/calendrier_mois.dart';
 import '../../../core/widgets/carte_groupee.dart';
 import '../../../core/widgets/carte_lignes.dart';
 import '../../../core/widgets/carte_piece_jointe.dart';
@@ -3842,6 +3843,55 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
+  // Un mois de cours : chaque jour porte une couleur, un signe et un mot.
+  EntreeGalerie(
+    nom: 'CalendrierMois',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'un mois de cours, un jour ouvert, et sa legende',
+        (BuildContext _) => _SousMaterial(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              CalendrierMois(
+                mois: DateTime(2026, 10),
+                marques: <int, List<MarqueJour>>{
+                  5: <MarqueJour>[_marquePresence],
+                  7: <MarqueJour>[_marqueAbsence],
+                  9: <MarqueJour>[_marquePresence, _marqueAbsence],
+                },
+                choisi: DateTime(2026, 10, 7),
+                onJour: _moisIgnore,
+                libellePrecedent: 'Mois précédent',
+                libelleSuivant: 'Mois suivant',
+                onPrecedent: _rien,
+                onSuivant: _rien,
+              ),
+              LegendeMois(<(MarqueJour, int)>[
+                (_marquePresence, 2),
+                (_marqueAbsence, 2),
+              ]),
+            ],
+          ),
+        ),
+      ),
+      EtatGalerie(
+        'un mois sans cours, le premier',
+        (BuildContext _) => _SousMaterial(
+          child: CalendrierMois(
+            mois: DateTime(2026, 9),
+            marques: const <int, List<MarqueJour>>{},
+            onJour: _moisIgnore,
+            libellePrecedent: 'Mois précédent',
+            libelleSuivant: 'Mois suivant',
+            onSuivant: _rien,
+          ),
+        ),
+      ),
+    ],
+  ),
   // FI-Q18 (a) : le choix du mois d'une vue chiffree. Il ne propose que les
   // mois rendus par la source ; le bouton dit toujours le mois retenu.
   EntreeGalerie(
@@ -5356,6 +5406,18 @@ const List<PersonneProposee> _personnesExemple = <PersonneProposee>[
 ];
 
 void _moisIgnore(DateTime mois) {}
+
+final MarqueJour _marquePresence = MarqueJour(
+  ton: TonEtat.succes,
+  signe: AppIcons.messageEnvoye.repos,
+  mot: 'Présence',
+);
+
+final MarqueJour _marqueAbsence = MarqueJour(
+  ton: TonEtat.alerte,
+  signe: AppIcons.fermer.repos,
+  mot: 'Absence',
+);
 
 void _codeIgnore(String code) {}
 

@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../accessibilite/texte_sans_coupure.dart';
 import '../i18n/isolat_bidi.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_color_pair.dart';
@@ -38,8 +39,10 @@ class BarrePrecedentSuivant extends StatelessWidget {
     this.garderPlace = true,
     this.onSuivant,
     this.etendue = true,
+    this.colonne = false,
     this.actives = true,
     this.encrePosition,
+    this.motsEntiers = false,
     super.key,
   });
 
@@ -72,6 +75,11 @@ class BarrePrecedentSuivant extends StatelessWidget {
   /// Faux : la barre se resserre autour de son contenu (pastille de la salle).
   final bool etendue;
 
+  /// Vrai : l'une sous l'autre, la position entre les deux (la colonne des
+  /// pages d'un telephone couche). Quand la hauteur manque, la position cede sa
+  /// place aux fleches ; le lecteur d'ecran la dit toujours.
+  final bool colonne;
+
   /// Faux : la commande est momentanement inactive (reconnexion, envoi en
   /// cours). Une fleche qui a un rappel reste PRESENTE, inerte et attenuee : la
   /// barre ne change pas de forme sans explication. C'est different de la borne
@@ -84,11 +92,21 @@ class BarrePrecedentSuivant extends StatelessWidget {
   /// `inkStrong`.
   final AppColorPair? encrePosition;
 
+  /// Vrai : un mot trop long pour sa place se reduit au lieu de se couper («
+  /// Septembre » entre deux fleches, a 320 px et texte x2). Faux : la position
+  /// passe a la ligne telle quelle (un numero n'a pas de mot long).
+  final bool motsEntiers;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final double cible = AppMetriques.of(context).cibleTactile;
     final bool arabe = Directionality.of(context) == TextDirection.rtl;
+    const Key cle = ValueKey<String>('nav-position');
+    final TextStyle style =
+        (encrePosition?.applyTo ?? palette.inkStrong.applyTo)(
+          Theme.of(context).textTheme.titleSmall ?? const TextStyle(),
+        );
     final Widget centre = Semantics(
       label: positionSemantique ?? position,
       excludeSemantics: true,
@@ -98,17 +116,23 @@ class BarrePrecedentSuivant extends StatelessWidget {
       // redigee en toutes lettres garde le sens de sa langue.
       child: Directionality(
         textDirection: sensDuTexte(position) ?? TextDirection.ltr,
-        child: Text(
-          position,
-          key: const ValueKey<String>('nav-position'),
-          textAlign: TextAlign.center,
-          style: (encrePosition?.applyTo ?? palette.inkStrong.applyTo)(
-            Theme.of(context).textTheme.titleSmall ?? const TextStyle(),
-          ),
-        ),
+        child: motsEntiers
+            ? TexteSansCoupure(
+                position,
+                key: cle,
+                textAlign: TextAlign.center,
+                style: style,
+              )
+            : Text(
+                position,
+                key: cle,
+                textAlign: TextAlign.center,
+                style: style,
+              ),
       ),
     );
-    return Row(
+    return Flex(
+      direction: colonne ? Axis.vertical : Axis.horizontal,
       key: const ValueKey<String>('nav-precedent-suivant'),
       mainAxisSize: etendue ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -124,7 +148,29 @@ class BarrePrecedentSuivant extends StatelessWidget {
             retourne: !arabe,
             cote: cible,
           ),
-        if (etendue)
+        if (colonne)
+          Flexible(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final double ligne =
+                    MediaQuery.textScalerOf(context).scale(AppSpacing.xl) +
+                    2 * AppSpacing.sm;
+                return c.maxHeight < ligne
+                    ? Semantics(
+                        label: positionSemantique ?? position,
+                        liveRegion: true,
+                        child: SizedBox(height: c.maxHeight),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: centre,
+                      );
+              },
+            ),
+          )
+        else if (etendue)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

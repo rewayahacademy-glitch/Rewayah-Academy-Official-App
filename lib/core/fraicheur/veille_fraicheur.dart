@@ -95,7 +95,6 @@ import '../salle_attente/port_salle_attente.dart'
 import '../seance_famille/port_seances_famille.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
-import '../suivi/groupes_seances.dart';
 import '../suivi/ma_progression.dart' show maProgressionProvider;
 import '../suivi/service_suivi.dart';
 import '../tc_groupe/port_groupes.dart';
@@ -122,7 +121,6 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.invalidate(accueilAdulteProvider),
     (Ref ref) => ref.invalidate(groupesEnseignantProvider),
     (Ref ref) => ref.invalidate(membresGroupeEnseignantProvider),
-    (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
     // Un profil retire par la direction quitte ses classes ; une session
     // deja ouverte le montrait jusqu'a la reconnexion. Relus aussi au
     // retour sur un onglet ou dans l'application, et a « tirer pour
@@ -134,9 +132,11 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
   ],
   FamilleLecture.seances: <void Function(Ref)>[
-    (Ref ref) => ref.invalidate(seancesDeMonSuiviProvider),
-    (Ref ref) => ref.invalidate(seancesDuSuiviProvider),
-    (Ref ref) => ref.invalidate(presenceDuSuiviProvider),
+    // L'historique : le mois montre, le nombre de cours de chaque enfant, le
+    // cours ouvert. Seul ce qui est a l'ecran se relit.
+    (Ref ref) => ref.invalidate(moisDeCoursProvider),
+    (Ref ref) => ref.invalidate(nombresDeCoursProvider),
+    (Ref ref) => ref.invalidate(coursDuSuiviProvider),
     (Ref ref) => ref.invalidate(prochaineSeanceProvider),
     (Ref ref) => ref.invalidate(derniereSeanceProvider),
     // « La derniere fois », la page ou l'on reprend et le chemin : ce que le
@@ -153,7 +153,6 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     // et « A terminer » le disent sans geste.
     (Ref ref) => ref.invalidate(pointsAFaireProvider),
     (Ref ref) => ref.invalidate(etatsPointsProvider),
-    (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
     (Ref ref) => ref.invalidate(accueilAdulteProvider),
     (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
   ],

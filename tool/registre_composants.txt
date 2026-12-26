@@ -24,6 +24,7 @@ lib/core/widgets/bouton_icone.dart
 lib/core/widgets/bouton_outil.dart
 lib/core/widgets/brand_logo.dart
 lib/core/widgets/cadre_visage.dart
+lib/core/widgets/calendrier_mois.dart
 lib/core/widgets/carte_groupee.dart
 lib/core/widgets/carte_lignes.dart
 lib/core/widgets/carte_piece_jointe.dart

@@ -317,6 +317,8 @@
     "coupe": "Réseau coupé",
     "enAttenteEnvoi": "Sera envoyé dès le retour du réseau",
     "retabli": "Réseau rétabli",
+    "luA": "Lu à {heure}",
+    "luAvant": "Lu avant {heure}",
     "syncImpossible": "Synchronisation impossible"
   },
   "etat": {
@@ -11083,7 +11085,19 @@
     "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
-    "suite": "Afficher la suite",
+    "mois": {
+      "sesCours": "Ses cours",
+      "mesCours": "Mes cours",
+      "precedent": "Mois précédent",
+      "suivant": "Mois suivant",
+      "jour": "Cours du {date}",
+      "vide": "Aucun cours en {mois}.",
+      "annuleOuNonTenu": "Cours annulé ou non tenu",
+      "retardOuPartielle": "Retard ou présence partielle",
+      "dernier": "Dernier cours : {date}",
+      "echec": "Les cours de ce mois n'ont pas pu être chargés",
+      "avantLePremier": "Vos séances s'afficheront ici après votre premier cours."
+    },
     "titre": "Historique",
     "detailSeance": "Détail de la séance",
     "segments": {
@@ -11139,7 +11153,6 @@
     "table": {
       "date": "Date",
       "classe": "Classe",
-      "presence": "Présence",
       "statut": "Statut"
     },
     "retour": "Retour à l'historique",
@@ -11156,11 +11169,7 @@
     "seances": {
       "videTitre": "Aucune séance passée",
       "videPhrase": "Les séances passées {dePrenom} s'afficheront ici.",
-      "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici.",
-      "filtreVideTitre": "Aucune séance ne correspond",
-      "filtreVidePhrase": "Changez les filtres pour retrouver les autres séances.",
-      "ouvrir": "Séance du {date}, {classe}, {etat}",
-      "etatAvecMotif": "{etat}\u00a0: {motif}"
+      "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici."
     },
     "observations": {
       "indisponibleTitre": "Historique des observations indisponible",
@@ -11546,25 +11555,6 @@
       "source": "Texte du Coran\u00a0: Tanzil Project",
       "sourceLien": "tanzil.net",
       "edition": "Mushaf de Médine, riwaya Hafs"
-    },
-    "suivi": {
-      "colonneDate": "Date",
-      "colonneCours": "Cours",
-      "colonneEnseignant": "Enseignant",
-      "colonneEtat": "Présence",
-      "cours": "Cours de Coran",
-      "moi": "Ma présence",
-      "aujourdhui": "Aujourd'hui, {heure}",
-      "hier": "Hier, {heure}",
-      "date": "{date}, {heure}",
-      "annule": "Cours annulé",
-      "nonTenu": "Cours non tenu",
-      "vide": "Aucun cours pour l'instant",
-      "videDetail": "Vos cours s'afficheront ici, du plus récent au plus ancien, avec votre présence.",
-      "erreur": "Le suivi n'a pas pu être lu. Réessayez dans un instant.",
-      "tronquee": "Les {nombre} cours les plus récents sont affichés.",
-      "fin": "{nombre} cours au suivi.",
-      "finUn": "1 cours au suivi."
     }
   },
   "tuteur": {
@@ -14033,11 +14023,7 @@
       "echec": "Votre prochaine séance et vos dernières séances n'ont pas pu être chargées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "historique": {
-      "titre": "Mes séances passées",
-      "sansDonnees": "Vos séances passées n'ont pas pu être chargées",
-      "echec": "Vos séances passées n'ont pas pu être chargées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "vide": "Aucune séance passée pour le moment.",
-      "videDetail": "Vos séances s'afficheront ici après votre premier cours."
+      "titre": "Mes séances passées"
     },
     "maClasse": {
       "aPropos": "À propos de cette classe",
@@ -20352,7 +20338,7 @@
       "femme": "Une femme",
       "garcon": "Un garçon",
       "fille": "Une fille",
-      "reponse": "Merci. Les classes sont formées par genre."
+      "reponse": "Merci, c'est noté."
     },
     "famille": {
       "ditEncore": "Voici {prenom}. Passons à l’enfant suivant.",
@@ -22763,6 +22749,7 @@
   "vitrine": {
     "elevesAuPlus": "{n} élèves au plus",
     "avecAutres": "En classe, avec d'autres élèves",
+    "peutEtreMixte": "peut être mixte",
     "titre": "Choisir un créneau",
     "publicGarcons": "Garçons",
     "publicFilles": "Filles",

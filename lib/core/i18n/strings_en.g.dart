@@ -243,6 +243,8 @@ class _Traductions$reseau$en extends Traductions$reseau$fr {
 	@override String get coupe => 'Network lost';
 	@override String get enAttenteEnvoi => 'Will be sent as soon as the network is back';
 	@override String get retabli => 'Network restored';
+	@override String luA({required Object heure}) => 'Last read at ${heure}';
+	@override String luAvant({required Object heure}) => 'Last read before ${heure}';
 	@override String get syncImpossible => 'Sync not possible';
 }
 
@@ -1549,7 +1551,7 @@ class _Traductions$historique$en extends Traductions$historique$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get suite => 'Show more';
+	@override late final _Traductions$historique$mois$en mois = _Traductions$historique$mois$en._(_root);
 	@override String get titre => 'History';
 	@override String get detailSeance => 'Session details';
 	@override late final _Traductions$historique$segments$en segments = _Traductions$historique$segments$en._(_root);
@@ -1642,7 +1644,6 @@ class _Traductions$eleve$en extends Traductions$eleve$fr {
 	// Translations
 	@override late final _Traductions$eleve$accueil$en accueil = _Traductions$eleve$accueil$en._(_root);
 	@override late final _Traductions$eleve$coran$en coran = _Traductions$eleve$coran$en._(_root);
-	@override late final _Traductions$eleve$suivi$en suivi = _Traductions$eleve$suivi$en._(_root);
 }
 
 // Path: tuteur
@@ -2963,6 +2964,7 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	// Translations
 	@override String elevesAuPlus({required Object n}) => '${n} students at most';
 	@override String get avecAutres => 'In a class, with other students';
+	@override String get peutEtreMixte => 'may be mixed';
 	@override String get titre => 'Choose a slot';
 	@override String get publicGarcons => 'Boys';
 	@override String get publicFilles => 'Girls';
@@ -10062,6 +10064,26 @@ class _Traductions$compte$tuteur$en extends Traductions$compte$tuteur$fr {
 	@override late final _Traductions$compte$tuteur$pageLegal$en pageLegal = _Traductions$compte$tuteur$pageLegal$en._(_root);
 }
 
+// Path: historique.mois
+class _Traductions$historique$mois$en extends Traductions$historique$mois$fr {
+	_Traductions$historique$mois$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sesCours => 'Past sessions';
+	@override String get mesCours => 'My past sessions';
+	@override String get precedent => 'Previous month';
+	@override String get suivant => 'Next month';
+	@override String jour({required Object date}) => 'Session on ${date}';
+	@override String vide({required Object mois}) => 'No sessions in ${mois}.';
+	@override String get annuleOuNonTenu => 'Class cancelled or not held';
+	@override String get retardOuPartielle => 'Late or partial attendance';
+	@override String dernier({required Object date}) => 'Last session: ${date}';
+	@override String get echec => 'This month\'s sessions could not be loaded';
+	@override String get avantLePremier => 'Your sessions will appear here after your first class.';
+}
+
 // Path: historique.segments
 class _Traductions$historique$segments$en extends Traductions$historique$segments$fr {
 	_Traductions$historique$segments$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -10129,7 +10151,6 @@ class _Traductions$historique$table$en extends Traductions$historique$table$fr {
 	// Translations
 	@override String get date => 'Date';
 	@override String get classe => 'Class';
-	@override String get presence => 'Attendance';
 	@override String get statut => 'Status';
 }
 
@@ -10159,10 +10180,6 @@ class _Traductions$historique$seances$en extends Traductions$historique$seances$
 	@override String get videTitre => 'No past sessions';
 	@override String videPhrase({required Object dePrenom}) => '${dePrenom}\'s past sessions will appear here.';
 	@override String get videPhraseFoyer => 'The past sessions of the student profiles will appear here.';
-	@override String get filtreVideTitre => 'No session matches';
-	@override String get filtreVidePhrase => 'Change the filters to find the other sessions.';
-	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'Session on ${date}, ${classe}, ${etat}';
-	@override String etatAvecMotif({required Object etat, required Object motif}) => '${etat}: ${motif}';
 }
 
 // Path: historique.observations
@@ -10575,32 +10592,6 @@ class _Traductions$eleve$coran$en extends Traductions$eleve$coran$fr {
 	@override String get source => 'Quran text: Tanzil Project';
 	@override String get sourceLien => 'tanzil.net';
 	@override String get edition => 'Madinah Mushaf, Hafs riwaya';
-}
-
-// Path: eleve.suivi
-class _Traductions$eleve$suivi$en extends Traductions$eleve$suivi$fr {
-	_Traductions$eleve$suivi$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get colonneDate => 'Date';
-	@override String get colonneCours => 'Class';
-	@override String get colonneEnseignant => 'Teacher';
-	@override String get colonneEtat => 'Attendance';
-	@override String get cours => 'Quran class';
-	@override String get moi => 'My attendance';
-	@override String aujourdhui({required Object heure}) => 'Today, ${heure}';
-	@override String hier({required Object heure}) => 'Yesterday, ${heure}';
-	@override String date({required Object date, required Object heure}) => '${date}, ${heure}';
-	@override String get annule => 'Class cancelled';
-	@override String get nonTenu => 'Class not held';
-	@override String get vide => 'No class yet';
-	@override String get videDetail => 'Your classes will appear here, from the most recent to the oldest, with your attendance.';
-	@override String get erreur => 'The tracking could not be loaded. Try again in a moment.';
-	@override String tronquee({required Object nombre}) => 'The ${nombre} most recent classes are shown.';
-	@override String fin({required Object nombre}) => '${nombre} classes in the tracking.';
-	@override String get finUn => '1 class in the tracking.';
 }
 
 // Path: tuteur.accueil
@@ -12374,10 +12365,6 @@ class _Traductions$adulte$historique$en extends Traductions$adulte$historique$fr
 
 	// Translations
 	@override String get titre => 'My past sessions';
-	@override String get sansDonnees => 'Your past sessions could not be loaded';
-	@override String get echec => 'Your past sessions could not be loaded: your request may not have reached Rewayah. Try again in a moment.';
-	@override String get vide => 'No past sessions for now.';
-	@override String get videDetail => 'Your sessions will appear here after your first class.';
 }
 
 // Path: adulte.maClasse
@@ -16146,7 +16133,7 @@ class _Traductions$onboarding$genre$en extends Traductions$onboarding$genre$fr {
 	@override String get femme => 'A woman';
 	@override String get garcon => 'A boy';
 	@override String get fille => 'A girl';
-	@override String get reponse => 'Thank you. Classes are formed by gender.';
+	@override String get reponse => 'Thank you, got it.';
 }
 
 // Path: onboarding.famille

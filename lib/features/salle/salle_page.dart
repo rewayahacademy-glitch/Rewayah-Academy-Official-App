@@ -7078,7 +7078,9 @@ class _Impasse extends StatelessWidget {
     // d'un ecran resultat (`AppPage.largeurEtatVide`, celle d'EcranResultat) ;
     // a 1280, « Reessayer » prenait toute la largeur de la fenetre.
     return Center(
-      child: Padding(
+      // Telephone couche, texte agrandi : « Reessayer » passait sous l'ecran ;
+      // la page defile.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         // SALLE-1B et C7-BUGS 4 : une fenetre centree a la largeur d'un ecran
         // resultat, jamais deux boutons etires sur un ordinateur.
