@@ -1,14 +1,15 @@
 // Joue une partie entière au doigt, aux trois âges, dans un navigateur qui refuse tout ce qui n'est pas dans la page, comme une page privée. Rien ne doit être demandé ailleurs, rien ne doit échouer.
 //   node essai.js <dossier de la page> [dossier d'images]
+// MOTEUR=plein : avec le moteur de dessin que chargent Safari (donc tout iPhone) et Firefox ; sans lui, celui de Chrome.
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
-const [page, images] = process.argv.slice(2), TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json" };
+const [page, images] = process.argv.slice(2), plein = process.env.MOTEUR === "plein", TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json" };
 const REGLES = "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'self'";
 // Le nombre de points, et leur côté : ceux de la leçon 1.
 const POINTS = { "bâ": ["dessous", 1], "tâ": ["dessus", 2], "thâ": ["dessus", 3] };
 (async () => {
   const serveur = http.createServer((q, r) => {
-    const f = path.join(page, decodeURIComponent(q.url.split("?")[0]).replace(/^\/p\/abc\//, "") || "index.html"), vu = q.url.startsWith("/p/abc/") && f.startsWith(path.join(page)) && fs.existsSync(f) && fs.statSync(f).isFile();
-    r.writeHead(vu ? 200 : 404, { "Content-Type": TYPES[path.extname(f)] ?? "application/octet-stream", "Content-Security-Policy": REGLES }); r.end(vu ? fs.readFileSync(f) : "");
+    const f = path.join(page, decodeURIComponent(q.url.split("?")[0]).replace(/^\/p\/abc\//, "") || "index.html"), vu = q.url.startsWith("/p/abc/") && f.startsWith(path.join(page)) && fs.existsSync(f) && fs.statSync(f).isFile() && !(plein && f.includes("/chromium/"));
+    r.writeHead(vu ? 200 : 404, { "Content-Type": TYPES[path.extname(f)] ?? "application/octet-stream", "Content-Security-Policy": REGLES }); const lu = vu ? fs.readFileSync(f) : ""; r.end(plein && f.endsWith("flutter_bootstrap.js") ? String(lu).replace("canvasKitBaseUrl: 'canvaskit/'", "$&, canvasKitVariant: 'full'") : lu);
   }).listen(0, "127.0.0.1"); await new Promise((f) => serveur.once("listening", f));
   const adresse = `http://127.0.0.1:${serveur.address().port}`, b = await chromium.launch(); let fautes = 0; const dit = (ok, t) => { if (!ok) fautes++; console.log(ok ? "  oui " : "  NON ", t); };
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, locale: "fr-FR" })).newPage(), ailleurs = [], erreurs = [];
