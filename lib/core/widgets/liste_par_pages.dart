@@ -160,16 +160,22 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
   Widget build(BuildContext context) {
     final String? curseur = _curseurs.last;
     final FutureProvider<P> source = widget.lecture(curseur);
+    final AsyncValue<P> rendue = ref.watch(source);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     ref.listen<AsyncValue<bool>>(horsLigneProvider, (
       AsyncValue<bool>? avant,
       AsyncValue<bool> apres,
     ) {
       final bool revenu = (avant?.value ?? false) && apres.value == false;
-      if (revenu && ref.read(source).hasError) ref.invalidate(source);
+      if (!revenu) return;
+      final AsyncValue<P> ici = ref.read(source);
+      // La veille vient peut-etre de la relire : une seule demande. Une relance
+      // automatique qui attend son tour, elle, n'attend plus.
+      final bool dejaRelue = ici.isLoading && !identical(ici, rendue);
+      if (ici.hasError && !dejaRelue) ref.invalidate(source);
     });
     P vue(P lue) => widget.gestes?.vue(source, lue) ?? lue;
-    final AsyncValue<P> lecture = _sansPerdre(ref.watch(source));
+    final AsyncValue<P> lecture = _sansPerdre(rendue);
     final P? page = lecture.hasError || !lecture.hasValue
         ? null
         : vue(lecture.requireValue);

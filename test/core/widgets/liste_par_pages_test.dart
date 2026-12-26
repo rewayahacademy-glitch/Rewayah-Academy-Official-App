@@ -58,8 +58,22 @@ late _Serveur _serveur;
 final FutureProviderFamily<PageCurseur<String>, (String, String?)> _page =
     FutureProvider.autoDispose.family<PageCurseur<String>, (String, String?)>(
       (Ref _, (String, String?) cle) => _serveur.lire(cle.$1, cle.$2),
-      retry: (int _, Object _) => null,
+      retry: (int _, Object _) => _relance,
     );
+
+/// L'attente avant la relance automatique d'une lecture ratee ; `null` : aucune.
+Duration? _relance;
+
+/// La veille de l'application : au retour du reseau, elle relit elle aussi la
+/// page.
+final Provider<void> _veille = Provider<void>((Ref ref) {
+  ref.listen<AsyncValue<bool>>(horsLigneProvider, (
+    AsyncValue<bool>? avant,
+    AsyncValue<bool> apres,
+  ) {
+    if ((avant?.value ?? false) && apres.value == false) ref.invalidate(_page);
+  });
+});
 
 final ValueNotifier<String> _filtre = ValueNotifier<String>('a');
 late FauxServiceReseau _reseau;
@@ -70,6 +84,7 @@ Future<void> _monter(
   double avant = 120,
   Widget? Function(Object erreur, VoidCallback? reessayer)? etatEchec,
   PageApresGestes<PageCurseur<String>>? gestes,
+  bool veille = false,
 }) async {
   tester.view.physicalSize = const Size(390, 700);
   tester.view.devicePixelRatio = 1;
@@ -87,6 +102,13 @@ Future<void> _monter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  if (veille)
+                    Consumer(
+                      builder: (BuildContext _, WidgetRef ref, Widget? _) {
+                        ref.watch(_veille);
+                        return const SizedBox.shrink();
+                      },
+                    ),
                   SizedBox(height: avant, child: const Text('Le haut')),
                   ValueListenableBuilder<String>(
                     valueListenable: _filtre,
@@ -557,5 +579,68 @@ void main() {
     expect(_serveur.lues, hasLength(lectures + 2));
     await reseau(coupe: true);
     expect(_serveur.lues, hasLength(lectures + 2));
+  });
+
+  for (final bool avant in <bool>[true, false]) {
+    testWidgets('au retour du reseau, une seule demande, meme quand la veille '
+        'relit aussi (${avant ? 'avant' : 'apres'} la liste)', (
+      WidgetTester tester,
+    ) async {
+      _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)})
+        ..panne = StateError('reseau');
+      await _monter(tester, veille: avant);
+      final ProviderContainer portee = ProviderScope.containerOf(
+        tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
+      );
+      if (!avant) portee.listen<void>(_veille, (_, _) {});
+      _reseau.horsLigneRendu = true;
+      portee.invalidate(horsLigneProvider);
+      await tester.pumpAndSettle();
+      expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
+
+      final int lectures = _serveur.lues.length;
+      _serveur
+        ..panne = null
+        ..delai = const Duration(milliseconds: 300);
+      _reseau.horsLigneRendu = false;
+      portee.invalidate(horsLigneProvider);
+      await tester.pumpAndSettle();
+      expect(find.text('Ligne 1'), findsOneWidget);
+      expect(_serveur.lues, hasLength(lectures + 1));
+    });
+  }
+
+  testWidgets('au retour du reseau, une relance automatique en attente part '
+      'tout de suite, une fois', (WidgetTester tester) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    final ProviderContainer portee = ProviderScope.containerOf(
+      tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
+    );
+    // Rien ne se pose pendant l'attente d'une relance : « Reessayer » tourne.
+    Future<void> laisserFaire() async {
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    _relance = const Duration(seconds: 8);
+    addTearDown(() => _relance = null);
+    _serveur.panne = StateError('reseau');
+    _reseau.horsLigneRendu = true;
+    portee.invalidate(horsLigneProvider);
+    await _toucher(tester, pageSuivante);
+    await laisserFaire();
+    expect(find.text('Ligne 21'), findsNothing);
+
+    final int lectures = _serveur.lues.length;
+    _serveur.panne = null;
+    _reseau.horsLigneRendu = false;
+    portee.invalidate(horsLigneProvider);
+    await laisserFaire();
+    expect(find.text('Ligne 21'), findsOneWidget);
+    expect(_serveur.lues, hasLength(lectures + 1));
+    await tester.pump(const Duration(seconds: 10));
+    expect(_serveur.lues, hasLength(lectures + 1));
   });
 }
