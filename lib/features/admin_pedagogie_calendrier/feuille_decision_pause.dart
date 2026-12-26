@@ -11,6 +11,7 @@ import '../../core/offres/tranche_age.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/champ_date.dart' show horlogeFormulairesProvider;
 import '../../core/widgets/champ_etiquete.dart';
 
 // ---------------------------------------------------------------------------
@@ -90,6 +91,12 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
     final p = t.calendrier.pauses;
     final DemandePauseDirection d = widget.demande;
     final TextTheme textes = Theme.of(context).textTheme;
+    final DateTime jour = ref.watch(horlogeFormulairesProvider)();
+    final DateTime aujourdhui = DateTime(jour.year, jour.month, jour.day);
+    // Le mois est commence depuis au moins un jour : le serveur ne l'accepte
+    // plus. Le jour meme, il l'accepte encore, et le mois reste du.
+    final bool tropTard = d.debut.isBefore(aujourdhui);
+    final bool commence = d.moisCommence ?? !d.debut.isAfter(aujourdhui);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -103,6 +110,14 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
         if (d.cohorte != null) ...<Widget>[
           Ecart.vSm,
           Text(libelleTranche(d.cohorte!), style: textes.bodyMedium),
+        ],
+        if (tropTard || commence) ...<Widget>[
+          Ecart.vSm,
+          Text(
+            tropTard ? p.refus.debutPasse : p.moisDu,
+            key: const ValueKey<String>('pause-decision-argent'),
+            style: textes.bodyMedium,
+          ),
         ],
         Ecart.vLg,
         ChampEtiquete(
@@ -123,13 +138,15 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
           ),
         ],
         Ecart.vLg,
-        ActionPrincipale(
-          key: const ValueKey<String>('pause-accepter'),
-          libelle: p.accepter,
-          enCours: _envoi,
-          onPress: () => _decider(accepter: true),
-        ),
-        Ecart.vMd,
+        if (!tropTard) ...<Widget>[
+          ActionPrincipale(
+            key: const ValueKey<String>('pause-accepter'),
+            libelle: p.accepter,
+            enCours: _envoi,
+            onPress: () => _decider(accepter: true),
+          ),
+          Ecart.vMd,
+        ],
         ActionPrincipale(
           key: const ValueKey<String>('pause-refuser'),
           libelle: p.refusEnvoyer,

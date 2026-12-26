@@ -387,6 +387,8 @@ BEGIN
   PERFORM essai.dir(); v := public.pauses_a_traiter();
   PERFORM essai.egal(v->'regle'->>'mois_entier_non_paye','true','regle en service');
   PERFORM essai.egal((SELECT string_agg(x->>'mois_commence',' ' ORDER BY x->>'debut') FROM jsonb_array_elements(v->'a_traiter') x),'true false','mois commence, mois a venir');
+  PERFORM public.pause_decider((SELECT id FROM public.pauses_eleve WHERE student_id=essai.eleve(1) AND debut=essai.m(1)),true,NULL);
+  PERFORM essai.egal((SELECT params->>'mois_du' FROM public.notifications WHERE evenement='pause_repondue' AND destinataire=essai.titulaire(1)),'false','la famille lit que ce mois ne se paie pas');
 END $$;
 
 DO $$

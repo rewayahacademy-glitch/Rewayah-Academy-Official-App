@@ -91,6 +91,8 @@ String messageRefusDecisionPause(MotifRefusPause motif, {int? moisMax}) {
     MotifRefusPause.exceptionTropLongue =>
       moisMax == null ? r.datesInvalides : r.exceptionTropLongue(mois: moisMax),
     MotifRefusPause.nonTerminable => r.nonTerminable,
+    MotifRefusPause.finDeMois => r.finDeMois,
+    MotifRefusPause.avancePlusieursMois => r.avancePlusieursMois,
     MotifRefusPause.eleveIntrouvable => r.eleveIntrouvable,
     MotifRefusPause.nonAutorise => r.nonAutorise,
     _ => r.inconnu,

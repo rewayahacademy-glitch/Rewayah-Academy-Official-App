@@ -5,6 +5,7 @@ import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/capacites/port_recharge_foyer.dart' show PaiementAVerifier;
 import '../../core/finance/explication_recharge.dart' show phraseAVerifier;
 import '../../core/finance/finances_profil.dart';
+import '../../core/finance/pause_finances.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/magasin/version_magasin.dart';
@@ -112,6 +113,9 @@ class AccesComptePage extends ConsumerWidget {
     final bool verifie = aVerifier != null && a.place != EtatPlace.liberee;
     final bool liberee = a.place.ferme && !verifie;
     final String? place = phrasePlace(a, prenom: a.prenom);
+    // Un mois en pause se dit avant l'echeance ; une place liberee ou un manque
+    // passent avant.
+    final String? pause = messagePauseFinances(finance);
     return LigneRubrique(
       icone: AppIcons.profil,
       libelle: a.prenom,
@@ -121,7 +125,7 @@ class AccesComptePage extends ConsumerWidget {
           ? place
           : regulariser
           ? messageRegularisation(finance!)
-          : place ?? _echeance(a),
+          : pause ?? place ?? _echeance(a),
       controle: verifie
           ? const PastilleAVerifier()
           : liberee
@@ -133,6 +137,8 @@ class AccesComptePage extends ConsumerWidget {
             )
           : regulariser
           ? const PastilleFinanciere(etat: EtatFinancier.aRegulariser)
+          : finance?.etat == EtatFinancier.pause
+          ? const PastilleFinanciere(etat: EtatFinancier.pause)
           : a.place == EtatPlace.reactivee
           ? StatusPill(
               libelle: t.argent.acces.pastilleReactive,

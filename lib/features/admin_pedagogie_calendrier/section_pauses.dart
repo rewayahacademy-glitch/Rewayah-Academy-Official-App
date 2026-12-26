@@ -2,8 +2,8 @@
 // mois sur douze) qu'elle accepte ou refuse, les decisions recentes, et la
 // pause d'exception (maladie soudaine, interruption accordee : motif, date de
 // fin, son nom). Une demande dans la regle est acceptee seule par le serveur et
-// n'apparait pas ici. Pedagogie seulement : la date limite recule, la place est
-// gardee ; rien d'argent.
+// n'apparait pas ici. La date limite recule, la place est gardee ;
+// chaque feuille dit ce qui reste a payer avant le geste.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

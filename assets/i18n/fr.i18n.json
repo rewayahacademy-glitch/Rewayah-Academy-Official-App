@@ -11363,6 +11363,10 @@
       "pauseRepondueAccepteeAdulte": "Votre pause d'un mois est acceptée pour {mois}. Votre date limite recule d'autant. Votre place est gardée.",
       "pauseRepondueRefusee": "La pause d'un mois {dePrenom} pour {mois} n'est pas acceptée. Le motif est dans l'application.",
       "pauseRepondueRefuseeAdulte": "Votre pause d'un mois pour {mois} n'est pas acceptée. Le motif est dans l'application.",
+      "pauseRepondueException": "Une pause {dePrenom} est accordée, du {du} au {au}. Sa place est gardée.",
+      "pauseRepondueExceptionAdulte": "Une pause vous est accordée, du {du} au {au}. Votre place est gardée.",
+      "pauseRepondueMoisDu": "Le mois de {mois} est commencé\u00a0: il reste dû.",
+      "pauseRepondueReporte": "La somme déjà payée sert pour {mois}.",
       "demandeRecue": "Une nouvelle demande de créneau a été reçue.",
       "demandePresentation": "Une demande de présentation standard a été reçue.",
       "coursIndividuelPret": "Un enseignant est trouvé\u00a0: votre cours individuel est prêt.",
@@ -15243,6 +15247,14 @@
       "suspenduPaiementAdulte": "Le paiement du mois n'est pas reçu. Vous ne pouvez plus rejoindre vos séances. Votre espace reste ouvert pour voir votre profil, votre historique et payer.",
       "pastilleSuspendu": "Suspendu",
       "pastilleReactive": "Réactivé"
+    },
+    "pause": {
+      "unMois": "En pause du {du} au {au}. Rien à payer pour ce mois, la place est gardée.",
+      "plusieursMois": "En pause du {du} au {au}. Rien à payer pour ces mois, la place est gardée.",
+      "sansArgent": "En pause du {du} au {au}. La place est gardée.",
+      "titre": "Un mois en pause",
+      "reporte": "La somme déjà payée sert pour {mois}.",
+      "dette": "Il reste à payer {montant} pour un mois d'avant la pause."
     }
   },
   "remboursement": {
@@ -20229,10 +20241,13 @@
       "exceptionDuree": "Elle dure {mois} mois au plus\u00a0; au-delà, vous accordez une nouvelle pause.",
       "exceptionMotifAide": "Un mot suffit (maladie, interruption). Aucun détail de santé.",
       "exceptionFin": "Dernier jour de la pause",
+      "moisDu": "Ce mois est commencé\u00a0: il reste dû.",
+      "moisSuivantsNonPayes": "Les mois entiers qui suivent ne se paient pas\u00a0: choisissez alors le dernier jour d'un mois.",
       "exceptionEnregistrer": "Accorder la pause",
       "terminerAction": "Terminer la pause",
       "terminerTitre": "Terminer la pause d'exception",
       "terminerPhrase": "L'élève reprend les cours après le dernier jour choisi. La fin d'origine et votre geste sont gardés\u00a0; les jours déjà passés restent comptés dans la date limite.",
+      "terminerFinDeMois": "Après ce mois-ci, choisissez le dernier jour d'un mois.",
       "terminerChamp": "Dernier jour de la pause",
       "terminerEnvoyer": "Terminer la pause",
       "finInitiale": "Fin d'origine\u00a0: {date}",
@@ -20244,6 +20259,8 @@
         "datesInvalides": "Le dernier jour doit être aujourd'hui ou après, à moins d'un an.",
         "exceptionTropLongue": "Une pause d'exception dure {mois} mois au plus. Raccourcissez-la\u00a0; vous pourrez en accorder une nouvelle ensuite.",
         "nonTerminable": "Cette pause est déjà terminée ou n'est pas une pause d'exception.",
+        "finDeMois": "La pause doit finir le dernier jour d'un mois\u00a0: la règle pour un retour en cours de mois n'est pas encore décidée.",
+        "avancePlusieursMois": "Plusieurs mois sont déjà payés d'avance\u00a0: l'application ne sait pas encore décaler ce mois sans perte pour la famille. La pause n'est pas accordée.",
         "eleveIntrouvable": "Cet élève est introuvable.",
         "nonAutorise": "Seule la direction peut décider d'une pause.",
         "inconnu": "La décision n'est pas confirmée\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
@@ -20259,6 +20276,7 @@
     "regleTitre": "La règle",
     "regle": {
       "moisEntier": "Une pause dure un mois civil entier, du premier au dernier jour du mois.",
+      "sansPayer": "Vous ne payez pas un mois de pause.",
       "preavis(plural, param=jours)": {
         "one": "Vous la demandez au moins {jours} jour avant le début du mois.",
         "other": "Vous la demandez au moins {jours} jours avant le début du mois."
@@ -24884,22 +24902,22 @@
   "magasin": {
     "acces": {
       "section": "Accès",
-      "titre": "Accès en pause",
-      "pastille": "En pause",
-      "tuteur": "L'accès {dePrenom} est en pause. Un message vous a été envoyé.",
-      "soi": "Votre accès est en pause. Un message vous a été envoyé.",
-      "observation": "L'observation est fermée\u00a0: l'accès de l'élève est en pause. Un message vous a été envoyé.",
-      "demande": "Les nouvelles demandes sont en pause. Un message vous a été envoyé."
+      "titre": "Accès suspendu",
+      "pastille": "Suspendu",
+      "tuteur": "L'accès {dePrenom} est suspendu. Un message vous a été envoyé.",
+      "soi": "Votre accès est suspendu. Un message vous a été envoyé.",
+      "observation": "L'observation est fermée\u00a0: l'accès de l'élève est suspendu. Un message vous a été envoyé.",
+      "demande": "Les nouvelles demandes sont suspendues. Un message vous a été envoyé."
     },
     "notification": {
-      "pause": "Un accès est en pause. Un message vous a été envoyé.",
+      "pause": "Un accès est suspendu. Un message vous a été envoyé.",
       "retabli": "L'accès est rétabli.",
       "courriel": "L'académie vous a écrit au sujet de votre inscription. Lisez vos e-mails.",
       "direction": "Une information attend la direction. Elle se lit sur ordinateur.",
       "montantAilleurs": "Le montant se lit sur ordinateur.",
       "geste": "Lire le message",
       "categorie": "Inscription",
-      "categorieDetail": "Accès mis en pause ou rétabli, message de l'académie."
+      "categorieDetail": "Accès suspendu ou rétabli, message de l'académie."
     },
     "ordinateur": {
       "titre": "Votre espace s'ouvre sur ordinateur",

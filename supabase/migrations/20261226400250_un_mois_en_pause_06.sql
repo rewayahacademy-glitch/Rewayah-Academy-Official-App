@@ -42,7 +42,7 @@ DECLARE
   k integer;
 BEGIN
   FOR r IN SELECT * FROM (VALUES
-    ('private.pause_notifier_reponse(uuid)', '4777a61b8d26177cf3d2c949eddf5385', '29db41c11332c66c0b807d14441f3311', ARRAY[
+    ('private.pause_notifier_reponse(uuid)', '4777a61b8d26177cf3d2c949eddf5385', '1b80bef4ed61d77ca08cd47c755ef61e', ARRAY[
       [$a$  v_prenom text;
   r record;
 $a$,
@@ -65,7 +65,7 @@ $a$],
       [$a$                'prenom', CASE WHEN v_type = 'minor' THEN v_prenom END),
 $a$,
        $a$                'prenom', CASE WHEN v_type = 'minor' THEN v_prenom END)
-              || CASE WHEN v_du THEN pg_catalog.jsonb_build_object('mois_du', true) ELSE '{}'::jsonb END
+              || CASE WHEN p.statut = 'acceptee' THEN pg_catalog.jsonb_build_object('mois_du', v_du) ELSE '{}'::jsonb END
               || CASE WHEN v_report IS NOT NULL
                       THEN pg_catalog.jsonb_build_object('reporte', pg_catalog.to_char(v_report, 'YYYY-MM')) ELSE '{}'::jsonb END
               || CASE WHEN p.type = 'exception' THEN pg_catalog.jsonb_build_object('type', 'exception',
