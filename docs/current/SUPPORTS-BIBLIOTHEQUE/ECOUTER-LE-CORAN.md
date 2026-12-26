@@ -1,6 +1,6 @@
 # « Écouter » : le Coran avec la voix d'un cheikh
 
-État au 26/12/2026 : écrit et essayé, **pas en ligne**. C'est la page que le directeur a gardée le 22/12/2026 (« Du cours à la maison ») : il touche « Écouter », le cheikh al-Minshâwî lit, chaque mot s'allume quand il le dit.
+État : **en ligne** depuis le 26/12/2026, 12 h 42 (#1204). C'est la page que le directeur a gardée le 22/12/2026 (« Du cours à la maison ») : il touche « Écouter », le cheikh al-Minshâwî lit, chaque mot s'allume quand il le dit.
 
 **Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant n'a écouté les 38 sourates d'un bout à l'autre ; les mots de la page sont en français seulement.
 
@@ -43,7 +43,7 @@ L'application le montre dans un cadre (`lib/core/pages_vivantes/`), sur le site 
 
 Elle ne dit rien pendant vingt secondes ? L'écran le dit : « Cette page n'est pas arrivée », et « Réessayer ». Le retour est là dès la première image.
 
-Les ablutions entrent par le même chemin (`JOUER-LES-ABLUTIONS.md`), puis la prière et les autres leçons : un fichier dans `web/supports/`, et une ligne dans `LivreClasse.pageVivante`.
+Les ablutions (`JOUER-LES-ABLUTIONS.md`) et la prière (`JOUER-LA-PRIERE.md`) entrent par le même chemin, puis les autres leçons : un fichier dans `web/supports/`, et une ligne dans `LivreClasse.pageVivante`.
 
 ## Ce qui a été essayé
 
