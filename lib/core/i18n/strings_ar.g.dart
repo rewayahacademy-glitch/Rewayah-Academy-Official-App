@@ -27549,6 +27549,7 @@ class _Traductions$admin$ficheEleve$progression$ar extends Traductions$admin$fic
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get aucuneEnClasse => 'لا مرحلة بعد: ينتظر الطالب مقابلة القراءة، أو لم تُحدَّد مرحلة فصله بعد.';
 	@override String get titre => 'التقدّم';
 	@override String get aucune => 'لا مرحلة بعد: الطالب ليس في أي فصل، أو ينتظر مقابلة القراءة.';
 	@override String get etape => 'المرحلة الحالية';

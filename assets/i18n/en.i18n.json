@@ -8189,6 +8189,7 @@
         "dernieres": "Latest sessions"
       },
       "progression": {
+        "aucuneEnClasse": "No stage yet: the student is waiting for their reading interview, or no stage has been chosen for their class.",
         "titre": "Progress",
         "aucune": "No stage yet: the student is in no class, or is waiting for the reading interview.",
         "etape": "Current stage",

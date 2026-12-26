@@ -128,4 +128,5 @@ final FutureProviderFamily<List<CreneauClasse>, String> creneauxClasseProvider =
     FutureProvider.family<List<CreneauClasse>, String>(
       (Ref ref, String groupeId) =>
           ref.watch(serviceCreneauxClasseProvider).lister(groupeId),
+      retry: (int _, Object _) => null,
     );

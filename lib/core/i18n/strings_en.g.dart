@@ -24229,6 +24229,7 @@ class _Traductions$admin$ficheEleve$progression$en extends Traductions$admin$fic
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get aucuneEnClasse => 'No stage yet: the student is waiting for their reading interview, or no stage has been chosen for their class.';
 	@override String get titre => 'Progress';
 	@override String get aucune => 'No stage yet: the student is in no class, or is waiting for the reading interview.';
 	@override String get etape => 'Current stage';

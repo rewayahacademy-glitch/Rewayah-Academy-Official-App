@@ -8282,6 +8282,7 @@
         "dernieres": "Dernières séances"
       },
       "progression": {
+        "aucuneEnClasse": "Pas encore d'étape\u00a0: l'élève attend son entretien de lecture, ou l'étape de sa classe n'est pas choisie.",
         "titre": "Progression",
         "aucune": "Pas encore d'étape : l'élève n'est dans aucune classe, ou attend son entretien de lecture.",
         "etape": "Étape en cours",

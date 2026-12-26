@@ -49520,6 +49520,9 @@ class Traductions$admin$ficheEleve$progression$fr {
 
 	// Translations
 
+	/// fr: 'Pas encore d'étape : l'élève attend son entretien de lecture, ou l'étape de sa classe n'est pas choisie.'
+	String get aucuneEnClasse => 'Pas encore d\'étape : l\'élève attend son entretien de lecture, ou l\'étape de sa classe n\'est pas choisie.';
+
 	/// fr: 'Progression'
 	String get titre => 'Progression';
 
