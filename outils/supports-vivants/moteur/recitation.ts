@@ -1,0 +1,63 @@
+/**
+ * La récitation d'une sourate par un vrai cheikh : il lit, des enfants répètent. Chaque mot est calé sur sa voix (voix/caler_coran.py) :
+ * il s'allume à l'instant où il est dit. Les sons se chargent page par page, un peu d'avance, et restent prêts en mémoire.
+ */
+import { chaque, Etape, maintenant } from "./base";
+import { charger, jouerTampon, lecteurParle, lecteurSeTait, Lecture, lire, pret, taireLecteur } from "./voix";
+
+/** Une phrase : le rang de son premier mot dans le verset, les mots [début, fin] du cheikh, le passage des enfants, et leurs mots. Après une pause, le
+ *  cheikh reprend parfois quelques mots : deux phrases d'un même verset peuvent donc se recouvrir. `j` : il a lu le verset d'après dans le même souffle, et dans ce second verset `z` dit où les enfants reprennent le tout. */
+type Phrase = { i: number; m: [number, number][]; e: [number, number]; k?: [number, number][]; j?: 1; z?: number };
+type Fiche = { f: [string, number][]; v: Record<string, { f: number; p: Phrase[] }> };
+/** Ce que la page sait d'avance : les sourates présentes, et leur poids. */
+export type Presentes = Record<string, { n: number; poids: number }>;
+let presentes: Presentes = {}, maison: (id: string) => AudioBuffer | null = () => null; const fiches = new Map<number, Promise<Recitation | null>>(); let enCours: Lecture | null = null, toutes: Promise<Record<string, Fiche>> | null = null;
+/** `aLaMaison` : le verset enregistré par le lecteur de l'académie, s'il existe ; il prend alors la place du cheikh. */
+export const relierCoran = (p: Presentes, aLaMaison: (id: string) => AudioBuffer | null) => { presentes = p; maison = aLaMaison; };
+export const taireRecitation = () => { if (!enCours) return; enCours.arreter(0, 0.12); enCours = null; lecteurSeTait(); };
+export const recitee = (s: number) => !!presentes[s];
+
+export class Recitation {
+  /** La récitation de la sourate `s`, ou rien si elle n'est pas là. */
+  static de(s: number): Promise<Recitation | null> {
+    if (!presentes[s]) return Promise.resolve(null);
+    toutes ??= fetch("lecteur/coran.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))); toutes.catch(() => { toutes = null; });
+    if (!fiches.has(s)) fiches.set(s, toutes.then((F) => (F[s] ? new Recitation(s, F[s]) : null)).catch(() => { fiches.delete(s); return null; }));
+    return fiches.get(s)!;
+  }
+  private constructor(readonly s: number, private F: Fiche) {}
+  a(v: number) { return !!this.F.v[v]; }
+  private url(v: number) { return this.F.f[this.F.v[v].f][0]; }
+  pret(v: number) { return this.a(v) && pret(this.url(v)); }
+  /** Charge les sons de ces versets ; vrai si tous sont là. */
+  async preparer(versets: number[]) { const L = [...new Set(versets.filter((v) => this.a(v)).map((v) => this.F.v[v].f))]; const R = await Promise.all(L.map((k) => charger(this.F.f[k][0], this.F.f[k][1]))); return R.every(Boolean); }
+  /** Les phrases du verset (le cheikh coupe les plus longs), bornées aux mots `de` à `a` compris. */
+  phrases(v: number, de = 0, a = 1e9) {
+    const R: { p: Phrase; de: number; a: number; n: number; entiere: boolean }[] = []; for (const p of this.F.v[v]?.p ?? []) { const x = Math.max(0, de - p.i), y = Math.min(p.m.length - 1, a - p.i); if (y >= x) R.push({ p, de: x, a: y, n: p.i, entiere: x === 0 && y === p.m.length - 1 }); }
+    // Un verset partagé entre deux pages : le bout de phrase déjà dit par une autre phrase ne se redit pas.
+    return R.filter((x, k) => x.entiere || !R.some((y, j) => j !== k && y.n + y.de <= x.n + x.de && y.n + y.a >= x.n + x.a && (y.a - y.de > x.a - x.de || j > k)));
+  }
+
+  /** Joue un passage, et dit à chaque instant quel mot s'entend (`null` : aucun). Se termine avec le son, ou dès qu'on le fait taire. */
+  private async passage(e: Etape, v: number, a: number, b: number, mots: [number, number][], n: number, allume: (i: number | null) => void) {
+    if (!this.pret(v)) return false; taireRecitation(); const L = (enCours = lire(this.url(v), `v-${this.s}-${v}`, a, 0, Math.max(0.05, b - a))); lecteurParle("cheikh", b - a); let vu = -1;
+    const f = chaque(() => { const t = a + L.temps() + 0.03; let i = -1; for (let k = 0; k < mots.length && mots[k][0] <= t; k++) i = k; if (i !== vu) { vu = i; if (i >= 0) allume(n + i); } }); const fin = () => { f(); L.arreter(0, 0.12); if (enCours === L) enCours = null; }; e.apres(fin);
+    await e.attend(L.fin); fin(); allume(null); return true;
+  }
+  /** Ce verset est-il dit par le lecteur de l'académie ? */
+  aLaMaison(v: number) { return !!maison(`v-${this.s}-${v}`); }
+  /** Le verset dit par le lecteur de l'académie : les mots s'allument au rythme du cheikh, étiré ou resserré à la durée de ce lecteur. */
+  private async deLAcademie(e: Etape, b: AudioBuffer, x: ReturnType<Recitation["phrases"]>[number], allume: (i: number | null) => void) {
+    taireRecitation(); const t0 = maintenant(), M = this.mesure(x), k = b.duration / (M.duree + 0.2); jouerTampon(b); let vu = -1; const f = chaque(() => { const t = (maintenant() - t0) / k; let i = -1; M.mots.forEach((d, j) => { if (d <= t) i = j; }); if (i !== vu) { vu = i; if (i >= 0) allume(x.n + x.de + i); } }); const fin = () => { f(); taireLecteur(); }; e.apres(fin); await e.pause(b.duration + 0.05); fin(); allume(null); return true;
+  }
+  /** Le cheikh dit la phrase (ou le lecteur de l'académie, s'il a enregistré ce verset). */
+  cheikh(e: Etape, v: number, x: ReturnType<Recitation["phrases"]>[number], allume: (i: number | null) => void) { const { p, de, a } = x, b = x.entiere && this.F.v[v].p.length === 1 ? maison(`v-${this.s}-${v}`) : null; if (b) return this.deLAcademie(e, b, x, allume); return this.passage(e, v, p.m[de][0] - 0.07, this.bout(p, a), p.m.slice(de, a + 1), x.n + de, allume); }
+  /** Où le cheikh s'arrête après le mot `a` : à la fin de sa phrase, sa voix peut durer jusqu'à ce que les enfants commencent. */
+  private bout(p: Phrase, a: number) { return a < p.m.length - 1 ? Math.min(p.m[a][1] + 0.3, p.m[a + 1][0] - 0.05) : p.j ? p.m[a][1] + 0.05 : Math.max(p.m[a][1] - 0.1, (p.z ?? p.e[0]) - 0.08); }
+  /** Les enfants la répètent. */
+  enfants(e: Etape, v: number, x: ReturnType<Recitation["phrases"]>[number], allume: (i: number | null) => void) { const { p } = x; return this.passage(e, v, p.e[0] - 0.06, p.e[1] + (p.j ? 0.05 : 0.35), p.k ?? [], x.n, allume); }
+  /** Combien de temps dure la phrase du cheikh, pour laisser la même place à celui qui répète, et l'instant de chaque mot. */
+  mesure(x: ReturnType<Recitation["phrases"]>[number]) { const { p, de, a } = x, d = p.m[de][0]; return { duree: this.bout(p, a) - d, mots: p.m.slice(de, a + 1).map((m) => m[0] - d) }; }
+  /** Un seul mot, à l'instant du toucher. */
+  mot(v: number, i: number) { const x = this.phrases(v, i, i).pop(); if (!x || !this.pret(v)) return 0; taireRecitation(); const m = x.p.m[x.de], s = x.p.m[x.de + 1], a = m[0] - 0.05, b = Math.max(m[1] + 0.06, s ? Math.min(s[0] - 0.05, m[1] + 1.5) : this.bout(x.p, x.de)); enCours = lire(this.url(v), `m-${this.s}-${v}-${i}`, a, 0, b - a); lecteurParle("mot", b - a); return b - a; }
+}

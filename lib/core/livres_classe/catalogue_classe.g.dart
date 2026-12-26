@@ -3,7 +3,7 @@
 // relus sur les fichiers par test/core/livres_classe/catalogue_classe_test.dart.
 
 import '../livres/ressource_livre.dart';
-import 'livre_classe.dart' show FichierLivre;
+import 'livre_classe.dart' show FichierLivre, PartieLivre;
 
 /// Les fichiers des livres de classe : un par partie et par taille ; pour un
 /// livre dessine, un par taille et par personne.
@@ -301,78 +301,118 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   ),
   'invocations-enfants-h': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-enfants-h-5a841b1a.json'),
+      source: SourceWeb('livres/classe-invocations-enfants-h-2d1f8c36.json'),
       empreinte:
-          '5a841b1a609fe137f3508f29adb6ff3c6f866cdb4d6cc5fa4ad8d80ab5fd6954',
-      taille: 66435,
+          '2d1f8c361ddabcc0d7ca59def960dd2d884343d27309b4f300cc96cac3e0e7c4',
+      taille: 126314,
     ),
   ),
   'invocations-enfants-f': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-enfants-f-5e8b5d77.json'),
+      source: SourceWeb('livres/classe-invocations-enfants-f-57b7b34d.json'),
       empreinte:
-          '5e8b5d77efeaf80c856d97397ea9b7e57ab1af18682074ff0e8f8ccd655c6e0c',
-      taille: 58241,
+          '57b7b34d02568bbc3c79e93924ee4b6e4019e4c0ff9ee0e42605562b502bd2da',
+      taille: 118056,
     ),
   ),
   'invocations-adolescents-h': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adolescents-h',
       nature: NatureRessource.donnees,
       source: SourceWeb(
-        'livres/classe-invocations-adolescents-h-e3112c4f.json',
+        'livres/classe-invocations-adolescents-h-1f3b68b3.json',
       ),
       empreinte:
-          'e3112c4f891915bc343c25b3f355069e59fa4e05ff936c9b7564fc6204de9e13',
-      taille: 66343,
+          '1f3b68b36d09c88b63d3ee0a13e2504f6b6555719f5c81e340b49939a6d30683',
+      taille: 124885,
     ),
   ),
   'invocations-adolescents-f': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adolescents-f',
       nature: NatureRessource.donnees,
       source: SourceWeb(
-        'livres/classe-invocations-adolescents-f-08b928cf.json',
+        'livres/classe-invocations-adolescents-f-3318d7a7.json',
       ),
       empreinte:
-          '08b928cfd4626ef0a8ae4768b3ee6c2808a48803cb2897e2d67f307a599002bf',
-      taille: 58145,
+          '3318d7a7cee1539d2eb4ff034d735dd583dbe10a91ecd384d28394f5d12f8fa7',
+      taille: 116633,
     ),
   ),
   'invocations-adultes-h': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adultes-h-a5f51b26.json'),
+      source: SourceWeb('livres/classe-invocations-adultes-h-8c7be2b9.json'),
       empreinte:
-          'a5f51b263ebb16667db3e65ea88419577c20ed67ddaab3744b62182e7c2acd34',
-      taille: 66263,
+          '8c7be2b90ee7d328d81f0a30618408ec263f880668aafe8c2afcab72a77c43d4',
+      taille: 123348,
     ),
   ),
   'invocations-adultes-f': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adultes-f-9d00fdfb.json'),
+      source: SourceWeb('livres/classe-invocations-adultes-f-8af37d0d.json'),
       empreinte:
-          '9d00fdfb68be35c5b9b0f08a4980f5740507d69fdbb2210e5af8d6219a1c4809',
-      taille: 57912,
+          '8af37d0d154e9da3507ebbb4f0da534a518bc38bc26f5caed70ebe57d5818f33',
+      taille: 114976,
     ),
+  ),
+};
+
+/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
+/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
+/// ses fichiers d'avant, comme une place la retient
+/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
+/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
+const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{
+  PartieLivre.invocations: (
+    empreintes: <String>{
+      '5a841b1a',
+      '5e8b5d77',
+      'e3112c4f',
+      '08b928cf',
+      'a5f51b26',
+      '9d00fdfb',
+    },
+    pages: <int>[
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      23,
+      24,
+      25,
+      26,
+      27,
+    ],
   ),
 };
