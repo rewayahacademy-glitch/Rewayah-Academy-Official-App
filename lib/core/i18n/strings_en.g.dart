@@ -160,6 +160,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$studio$en studio = _Traductions$studio$en._(_root);
 	@override late final _Traductions$magasin$en magasin = _Traductions$magasin$en._(_root);
 	@override late final _Traductions$livresClasse$en livresClasse = _Traductions$livresClasse$en._(_root);
+	@override late final _Traductions$reprendre$en reprendre = _Traductions$reprendre$en._(_root);
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
 }
 
@@ -3804,6 +3805,24 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get fille => 'A girl';
 	@override String get homme => 'A man';
 	@override String get femme => 'A woman';
+}
+
+// Path: reprendre
+class _Traductions$reprendre$en extends Traductions$reprendre$fr {
+	_Traductions$reprendre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Resume';
+	@override String get qui => 'Who is reading?';
+	@override String get moi => 'Me';
+	@override String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day ago',
+		other: '${n} days ago',
+	);
+	@override String get avecUnParent => 'Read with a parent';
+	@override String get revenir => 'Back to where I was';
 }
 
 // Path: programmeBases
@@ -26408,7 +26427,6 @@ class _Traductions$tc$bibliotheque$sections$en extends Traductions$tc$bibliotheq
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get continuer => 'Continue';
 	@override String get pourCeGroupe => 'For this class';
 	@override String get groupe => 'Documents to display';
 	@override String get recents => 'Recent';
@@ -26994,6 +27012,7 @@ class _Traductions$tc$classe$fiche$en extends Traductions$tc$classe$fiche$fr {
 	@override String get presenceRecente => 'Recent attendance';
 	@override String get travailActuel => 'Current work';
 	@override String page({required Object page}) => 'Page ${page} reached';
+	@override String pageAvecUnParent({required Object page}) => 'Page ${page} reached, read with a parent';
 	@override String pageClasse({required Object page}) => 'Class page: ${page}';
 	@override String travailEnCours({required Object nombre}) => '${nombre} item(s)';
 	@override String assiduite({required Object presences, required Object total}) => '${presences} / ${total} classes';

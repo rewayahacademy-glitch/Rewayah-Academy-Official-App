@@ -162,6 +162,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$studio$fr studio = Traductions$studio$fr.internal(_root);
 	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
 	late final Traductions$livresClasse$fr livresClasse = Traductions$livresClasse$fr.internal(_root);
+	late final Traductions$reprendre$fr reprendre = Traductions$reprendre$fr.internal(_root);
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 }
 
@@ -7393,6 +7394,36 @@ class Traductions$livresClasse$fr {
 
 	/// fr: 'Une femme'
 	String get femme => 'Une femme';
+}
+
+// Path: reprendre
+class Traductions$reprendre$fr {
+	Traductions$reprendre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Reprendre'
+	String get titre => 'Reprendre';
+
+	/// fr: 'Qui lit ?'
+	String get qui => 'Qui lit ?';
+
+	/// fr: 'Moi'
+	String get moi => 'Moi';
+
+	/// fr: '(one) {Il y a {n} jour} (other) {Il y a {n} jours}'
+	String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Il y a ${n} jour',
+		other: 'Il y a ${n} jours',
+	);
+
+	/// fr: 'Lu avec un parent'
+	String get avecUnParent => 'Lu avec un parent';
+
+	/// fr: 'Revenir où j'étais'
+	String get revenir => 'Revenir où j\'étais';
 }
 
 // Path: programmeBases
@@ -54100,9 +54131,6 @@ class Traductions$tc$bibliotheque$sections$fr {
 
 	// Translations
 
-	/// fr: 'Continuer'
-	String get continuer => 'Continuer';
-
 	/// fr: 'Pour cette classe'
 	String get pourCeGroupe => 'Pour cette classe';
 
@@ -55204,6 +55232,9 @@ class Traductions$tc$classe$fiche$fr {
 
 	/// fr: 'Page {page} atteinte'
 	String page({required Object page}) => 'Page ${page} atteinte';
+
+	/// fr: 'Page {page} atteinte, lue avec un parent'
+	String pageAvecUnParent({required Object page}) => 'Page ${page} atteinte, lue avec un parent';
 
 	/// fr: 'Page de la classe : {page}'
 	String pageClasse({required Object page}) => 'Page de la classe : ${page}';

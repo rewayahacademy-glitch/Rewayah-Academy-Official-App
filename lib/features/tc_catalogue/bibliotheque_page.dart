@@ -66,7 +66,7 @@ class _BibliothequeEtat extends ConsumerState<BibliothequePage> {
       return;
     }
     setState(() => _enOuverture = r.id);
-    final bool ouvert = await ouvrirVersion(ref, version);
+    final bool ouvert = await ouvrirVersion(ref, version, ressource: r.id);
     if (!mounted) return;
     setState(() => _enOuverture = null);
     if (!ouvert) _details(r);

@@ -4,6 +4,9 @@ import '../../core/coran/service_coran.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
+import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/livres_classe/place_livre.dart';
+import '../../core/tc_bibliotheque/ma_lecture.dart';
 
 /// Les mots des livres de classe, ecrits une fois pour le lecteur et la salle.
 
@@ -139,4 +142,68 @@ String _lieu(WidgetRef ref, LivreLu livre, String version, PageLue page) {
   return l.debut == l.fin
       ? t.livresClasse.ligne(partie: nom, numero: l.debut)
       : t.livresClasse.lignes(partie: nom, debut: l.debut, fin: l.fin);
+}
+
+/// La page d'une place gardee (« Page 12 sur 139 ») ; `null` quand le livre a
+/// change de pages depuis, ou quand on ne la sait pas : un numero faux ne se
+/// montre pas.
+String? pageEnMots(WidgetRef ref, PlaceLecture? place) {
+  if (place == null) return null;
+  final LivreClasse? livre = LivreClasse.deRessource(place.ressource);
+  final ({int page, int total})? n;
+  if (livre != null) {
+    n = PlaceLivre.depuis(place.endroit)?.numero(livre);
+  } else if ((place.sourate, place.verset) case (
+    final int sourate,
+    final int verset,
+  )) {
+    final int? page =
+        place.page ??
+        ref
+            .watch(pageDuVersetProvider((sourate: sourate, verset: verset)))
+            .value;
+    n = page == null ? null : (page: page, total: pagesMushafMedine);
+  } else {
+    n = null;
+  }
+  return n == null
+      ? null
+      : t.commun.formats.pageSur(page: n.page, total: n.total);
+}
+
+/// L'endroit d'une place gardee, en mots : la lecon et ses lignes, la sourate et
+/// ses versets, le moment ; `null` quand on ne le sait pas. Le livre se lit pour
+/// le dire : il est alors pret a s'ouvrir.
+String? endroitEnMots(WidgetRef ref, PlaceLecture place) {
+  if ((place.sourate, place.verset) case (
+    final int sourate,
+    final int verset,
+  )) {
+    return _versets(nomDeLaSourate(ref, sourate), verset, verset);
+  }
+  final LivreClasse? livre = LivreClasse.deRessource(place.ressource);
+  final PlaceLivre? p = PlaceLivre.depuis(place.endroit);
+  if (livre == null || p == null) return null;
+  final LieuLivre l = p.lieu;
+  if (livre == LivreClasse.coran) {
+    return _versets(nomDeLaSourate(ref, l.chapitre), l.debut, l.fin);
+  }
+  // Une table d'avant ne range plus les memes lecons : la partie, sans plus.
+  final int? page = p.numero(livre)?.page;
+  final LivreLu? lu = page == null
+      ? null
+      : ref.watch(livreLuProvider(p.pages.split('@').first)).value;
+  if (lu == null || page == null) return nomDuVolet(p.partie);
+  final String version = const ReglageLivre().version(livre);
+  return lieuDeLaPage(
+    ref,
+    p.partie,
+    lu,
+    version,
+    // Un livre dessine se lit a la page : son moment d'avant avait un autre
+    // rang, si le plan a change depuis.
+    livre.dessine
+        ? lu.page(version, page)
+        : PageLue(ordres: const <OrdreDessin>[], lieu: l),
+  );
 }

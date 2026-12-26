@@ -193,6 +193,9 @@ class FeuilleAllerALivre extends ConsumerWidget {
   /// Appele avec la page choisie ; la feuille se ferme.
   final ValueChanged<int> onChoisir;
 
+  /// La cle de la ligne « Revenir ou j'etais ».
+  static const Key revenirKey = ValueKey<String>('livre-classe-revenir');
+
   /// La cle de la ligne « A dire par l'enseignant ».
   static const Key aDireKey = ValueKey<String>('livre-classe-a-dire');
 
@@ -204,36 +207,51 @@ class FeuilleAllerALivre extends ConsumerWidget {
   static Key clePartie(PartieLivre partie) =>
       ValueKey<String>('livre-classe-partie-${partie.name}');
 
-  /// Ouvre la feuille. [onADire] ouvre la feuille « A dire » de l'enseignant ;
-  /// `null` : la personne n'en a pas. Sa ligne reste au-dessus de la table : une
-  /// table qui s'ouvre au milieu ne la cache pas.
+  /// Ouvre la feuille. [avantLeSaut] : l'endroit quitte par cette feuille, en
+  /// mots ; [onRevenir] y ramene. [onADire] ouvre la feuille « A dire » de
+  /// l'enseignant ; `null` : la personne n'en a pas. Leurs lignes restent
+  /// au-dessus de la table : une table qui s'ouvre au milieu ne les cache pas.
   static Future<void> ouvrir(
     BuildContext context, {
     required LivreClasse livre,
     required ReglageLivre reglage,
     required int? pageEnCours,
     required ValueChanged<int> onChoisir,
+    String? avantLeSaut,
+    VoidCallback? onRevenir,
     VoidCallback? onADire,
   }) => AppBottomSheet.ouvrir<void>(
     context,
     titre: t.tc.coran.navigation.titre,
     hauteurPleine: true,
-    enteteFixe: onADire == null
+    enteteFixe: avantLeSaut == null && onADire == null
         ? null
-        : (BuildContext feuille) => CarteLignes(
-            lignes: <Widget>[
-              SettingRow(
-                key: aDireKey,
-                icon: AppIcons.bulle,
-                title: t.livresClasse.aDireTitre,
-                lien: true,
-                onPress: () {
-                  Navigator.of(feuille).pop();
-                  onADire();
-                },
-              ),
-            ],
-          ),
+        : (BuildContext feuille) {
+            VoidCallback puis(VoidCallback? geste) => () {
+              Navigator.of(feuille).pop();
+              geste?.call();
+            };
+            return CarteLignes(
+              lignes: <Widget>[
+                if (avantLeSaut != null)
+                  SettingRow(
+                    key: revenirKey,
+                    icon: AppIcons.historique,
+                    title: t.reprendre.revenir,
+                    description: avantLeSaut,
+                    onPress: puis(onRevenir),
+                  ),
+                if (onADire != null)
+                  SettingRow(
+                    key: aDireKey,
+                    icon: AppIcons.bulle,
+                    title: t.livresClasse.aDireTitre,
+                    lien: true,
+                    onPress: puis(onADire),
+                  ),
+              ],
+            );
+          },
     constructeur: (BuildContext _) => FeuilleAllerALivre(
       livre: livre,
       reglage: reglage,

@@ -13166,7 +13166,6 @@
         "disponibilite": "Disponibilité"
       },
       "sections": {
-        "continuer": "Continuer",
         "pourCeGroupe": "Pour cette classe",
         "groupe": "Documents à afficher",
         "recents": "Récents",
@@ -13641,6 +13640,7 @@
         "presenceRecente": "Présence récente",
         "travailActuel": "Travail actuel",
         "page": "Page {page} atteinte",
+        "pageAvecUnParent": "Page {page} atteinte, lue avec un parent",
         "pageClasse": "Page de la classe\u00a0: {page}",
         "travailEnCours": "{nombre} élément(s)",
         "assiduite": "{presences} / {total} cours",
@@ -24863,6 +24863,17 @@
     "fille": "Une fille",
     "homme": "Un homme",
     "femme": "Une femme"
+  },
+  "reprendre": {
+    "titre": "Reprendre",
+    "qui": "Qui lit\u00a0?",
+    "moi": "Moi",
+    "ilYa(plural)": {
+      "one": "Il y a {n} jour",
+      "other": "Il y a {n} jours"
+    },
+    "avecUnParent": "Lu avec un parent",
+    "revenir": "Revenir où j'étais"
   },
   "programmeBases": {
     "niveau": "Les bases",

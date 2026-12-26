@@ -3992,7 +3992,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final PageRetenue? retenue = _retenueDe(support.id);
     if (retenue == null) return null;
     if (support is SupportLivreClasse && !support.memesPages(retenue.version)) {
-      return ref
+      return support.pageRetenue(retenue.version, retenue.page) ??
+          ref
               .watch(
                 pageRetenueLivreProvider((
                   livre: support.livre,
