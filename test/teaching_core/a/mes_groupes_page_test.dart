@@ -399,6 +399,49 @@ void main() {
           'teacher_prenom': 'Aminata',
         });
 
+    testWidgets('horloge relue : une panne garde le bouton, un refus le '
+        'retire', (WidgetTester tester) async {
+      final DateTime debut = DateTime.utc(2026, 10, 30, 17);
+      final PortHorlogeSimule port = PortHorlogeSimule(
+        debutUtc: debut,
+        maintenant: () => debut.subtract(const Duration(minutes: 3)),
+      );
+      Object? erreur;
+      await tester.pumpWidget(
+        hoteTcA(
+          MesGroupesPage(onRejoindre: (_) {}),
+          surcharges: <Override>[
+            portGroupesProvider.overrideWithValue(
+              FauxPortGroupes(
+                groupes: <GroupSummaryVM>[classe('g', 'Classe Proche')],
+              ),
+            ),
+            horlogeClasseVivanteProvider.overrideWith((Ref _, String g) async* {
+              final Object? e = erreur;
+              // ignore: only_throw_errors
+              if (e != null) throw e;
+              yield await port.horlogeDe(groupeId: g);
+            }),
+            serviceReseauProvider.overrideWithValue(const FauxServiceReseau()),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      final ProviderContainer c = ProviderScope.containerOf(
+        tester.element(find.byType(MesGroupesPage)),
+      );
+      await horlogeRelue(
+        tester,
+        rejoindre: find.text(t.classe.entree.rejoindre),
+        relire: (Object e) {
+          erreur = e;
+          c.invalidate(horlogeClasseVivanteProvider);
+        },
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('la plus proche en tete et seule mise en avant ; pas de '
         'Rejoindre a T-21, Rejoindre a T-20 pile, une lecture par carte a '
         'l affichage puis une a la bascule', (WidgetTester tester) async {

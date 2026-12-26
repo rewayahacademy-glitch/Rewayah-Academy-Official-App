@@ -68,3 +68,23 @@ Future<void> panneGardeRefusRemplace(
   expect(erreur, findsNothing, reason: 'Reessayer relit');
   expect(ancienne, findsNothing);
 }
+
+/// L'horloge d'une classe relue : une panne garde le bouton [rejoindre], un refus
+/// du serveur le retire. [relire] pose l'erreur et relit.
+Future<void> horlogeRelue(
+  WidgetTester tester, {
+  required Finder rejoindre,
+  required void Function(Object erreur) relire,
+}) async {
+  expect(rejoindre, findsOneWidget, reason: 'premiere lecture');
+  for (final (Object erreur, Matcher attendu) in <(Object, Matcher)>[
+    (TimeoutException('reseau'), findsOneWidget),
+    (refusServeur, findsNothing),
+  ]) {
+    relire(erreur);
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(rejoindre, attendu, reason: '$erreur');
+  }
+}

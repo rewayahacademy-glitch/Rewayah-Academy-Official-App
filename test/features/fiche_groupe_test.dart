@@ -161,6 +161,7 @@ void main() {
       ),
     );
     final List<String> entrees = <String>[];
+    Object? erreur;
     await tester.pumpWidget(
       hote(
         FicheGroupePage(groupeId: _groupeId, onPreparer: entrees.add),
@@ -168,8 +169,12 @@ void main() {
           ..._surcharges(_avec()),
           horlogeClasseLueProvider(_groupeId)
               .overrideWith((Ref _) async => enCours),
-          horlogeGroupeProvider(_groupeId)
-              .overrideWith((Ref _) => Stream<SessionClockVM>.value(enCours)),
+          horlogeGroupeProvider(_groupeId).overrideWith(
+            (Ref _) => switch (erreur) {
+              null => Stream<SessionClockVM>.value(enCours),
+              final Object e => Stream<SessionClockVM>.error(e),
+            },
+          ),
         ],
       ),
     );
@@ -185,6 +190,18 @@ void main() {
     await tester.tap(bouton);
     await tester.pumpAndSettle();
     expect(entrees, <String>['seance-en-cours']);
+    // Relue : la lecture ponctuelle d'avant ne remplace pas un refus.
+    final ProviderContainer c = ProviderScope.containerOf(
+      tester.element(find.byType(FicheGroupePage)),
+    );
+    await horlogeRelue(
+      tester,
+      rejoindre: bouton,
+      relire: (Object e) {
+        erreur = e;
+        c.invalidate(horlogeGroupeProvider(_groupeId));
+      },
+    );
   });
 
   testWidgets('enseignant, aucune seance ni occurrence : « Aucune seance '
