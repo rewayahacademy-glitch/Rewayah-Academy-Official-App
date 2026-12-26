@@ -8,6 +8,14 @@ Chaque ligne a **un seul statut et sa preuve** :
   posée sur #1192, aucune migration. Un point confirmé par le serveur quitte « À terminer » tout de suite, même si la
   relecture rate. L'enseignant lit « a révisé » sur la fiche de l'élève. À 320 de large, « Al-Baqara » ne se coupe plus
   sous la page. Images : `captures/E2E/CAHIER-REVISE/`. **Reste** : la preuve en production.
+- **AVANT D'ALLUMER L'AVIS « LA LEÇON EST PRÊTE » AUX FAMILLES** (`cahier.avis_famille`, coupé ; relecture de la base par
+  le pilote, 26/12/2026) : À FAIRE, petite demande à part, rien de commencé. **Ne pas allumer avant ces points** :
+  1. la correction d'une séance d'avant l'allumage ne doit rien envoyer (aujourd'hui, elle préviendrait la famille) ;
+  2. l'avis n'a ni texte push (`seance_terminee` est dans `SANS_TEXTE_CONNU`) ni courriel à lui : écrire « La leçon est
+     prête », avec le prénom, dans les cinq langues ;
+  3. l'ancien avis « séance terminée » n'est pas coupé par cette clé : la famille ne doit pas recevoir les deux ;
+  4. les textes push et courriel de `cahier_en_retard` ne servent pas encore : aucune fonction ne l'envoie. C'est le
+     rappel du point en retard à l'enseignant (accord du pilote, 25/12/2026), à écrire, coupé lui aussi au départ.
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 2, LES CARTES ET LA LEÇON COLORIÉE** (directeur, 25/12/2026, maquette validée à 14 h 16 UTC) :
   À LIVRER, branche `claude/cahier-cartes`, après #1188, #1184 et #1186. L'enseignant confirme une carte par élève ; l'élève et
   sa famille ouvrent la leçon déjà coloriée, l'absent la rattrape, « J'ai révisé » se voit par la famille. Migrations
