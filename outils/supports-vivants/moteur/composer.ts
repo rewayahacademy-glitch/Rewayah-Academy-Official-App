@@ -6,12 +6,12 @@
  */
 import { motsDuTexte, TEXTES } from "./annonces";
 import { ARABE, BAS, boite, COURANTE, DR, G, pleine } from "./dessin";
-import { auMilieu, CORAN, COURTE, enTable, finVerset, HAUTS, Lu, morceaux, notre, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs, seule, traitsDe } from "./feuilles";
+import { auMilieu, bordsParole, CORAN, COURTE, enTable, finVerset, HAUTS, Lu, MISE, morceaux, notre, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs, seule, traitsDe } from "./feuilles";
 import { derniere, Ecriture, ramasser, remplir, Traits } from "./ligne";
 import type { Age, Lecture, Sourate, Unite } from "./classe";
 
-/** Ce que coûte une ligne qui finit sur chaque mot, verset par verset ; et une page. -1 : jamais. */
-export type Couts = { coran: Record<string, { l: number[][]; p: number[][] }>; phrases: Record<string, Record<string, number[]>>; paroles: Record<string, number[]> };
+/** Ce que coûte une ligne qui finit sur chaque mot, verset par verset ; et une page. -1 : jamais. `r` : une suite de serments, ou de « quand… », plus longue qu'une page d'enfant : son premier verset, celui après lequel la page peut tourner, celui qui répond. `c` : à cet âge, le verset qui ferme la première page, comme en ligne (passages.json, `en_ligne`). */
+export type Couts = { coran: Record<string, { l: number[][]; p: number[][]; r?: [number, number, number]; c?: Partial<Record<Age, number>> }>; phrases: Record<string, Record<string, number[]>>; paroles: Record<string, number[]> };
 type Pleine = { cout: number; blanc: number; traits: number; fort: boolean };
 
 /** Ce que coûte un mot seul sur sa ligne, au milieu d'une sourate : il se pose au centre, et la page n'est plus d'un bord à l'autre. */
@@ -40,15 +40,21 @@ const DEPUIS: Record<string, number> = { "enfants 79": 0.84, "enfants 81": 0.8 }
 const CHANGER = 60;
 /** Une sourate apprise en deux leçons (PROGRAMME-SEANCE-PAR-SEANCE.md, étape 4) : la seconde ouvre une page, dans le Coran aux grands mots aussi. Un verset est alors à la même place dans les deux livres. */
 const OUVRE: Record<number, number> = { 100: 7 };
-/** Une sourate, page par page : pour toute la sourate à la fois, le partage le plus calme. `T` : les tailles permises, en parts de la taille de l'âge. */
-export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age, T = Array.from({ length: age === "enfants" ? 10 : 8 }, (_, i) => (age === "enfants" ? 0.88 : 0.92) + i / 50)) => {
-  const seule = TAILLES[`${age} ${S.s}`], depuis0 = DEPUIS[`${age} ${S.s}`]; if (seule) T = [seule]; else if (depuis0) T = [...Array.from({ length: Math.round((T[0] - depuis0) * 50) }, (_, i) => depuis0 + i / 50), ...T];
-  const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
+/** Une suite trop longue pour une page à la taille de l'âge (`K.r`) : tant que ses mots y gardent au moins cette part de la taille de l'âge, elle reste entière (pilote, 24/12/2026). En dessous, la page serait nettement plus petite que ses voisines, dans un livre « en grands mots » : elle tourne alors à la seule place juste, et la suivante en rappelle le début. */
+const MOINDRE_TAILLE_ENTIERE = 4 / 5;
+/** Une sourate, page par page. La suite qui ne tient pas toujours sur une page est d'abord essayée entière, puis coupée une fois, avec son rappel. */
+export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age): ReturnType<typeof partager> => { if (!K.r) return partager(S, K, age); try { return partager(S, K, age, true); } catch { return partager(S, K, age); } };
+/** Pour toute la sourate à la fois, le partage le plus calme. `entiere` : la suite `K.r` ne se coupe pas ; la page qui la porte, et elle seule, peut descendre jusqu'à `MOINDRE_TAILLE_ENTIERE`. */
+const partager = (S: Sourate, K: Couts["coran"][string], age: Age, entiere = false) => {
+  let T = Array.from({ length: age === "enfants" ? 10 : 8 }, (_, i) => (age === "enfants" ? 0.88 : 0.92) + i / 50); const normale = T[0], bas = entiere ? Array.from({ length: Math.round((normale - MOINDRE_TAILLE_ENTIERE) * 100) }, (_, i) => MOINDRE_TAILLE_ENTIERE + i / 100) : [];
+  const seule = TAILLES[`${age} ${S.s}`], depuis0 = entiere ? 0 : DEPUIS[`${age} ${S.s}`]; T = [...bas, ...T]; if (seule) T = [seule]; else if (depuis0) T = [...Array.from({ length: Math.round((T[0] - depuis0) * 50) }, (_, i) => depuis0 + i / 50), ...T];
+  const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0, K.c?.[age]], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
   const mur = M.findIndex((m) => m.v === OUVRE[S.s]); // aucune page ne passe par-dessus ce mot
+  const apresVerset = (v?: number) => M.findIndex((m) => m.v === v && m.fin) + 1, tourne = entiere ? 0 : apresVerset(K.r?.[1]), portee = entiere ? [M.findIndex((m) => m.v === K.r![0]), apresVerset(K.r![2])] : null; // la seule place où la suite trop longue peut se couper ; ou les mots qu'elle prend, quand elle reste entière
   const bout = (i: number) => (UN_PAR_LIGNE.has(`${age} ${S.s}`) ? M.findIndex((m, k) => k >= i && m.fin) + 1 : 0); // là où une ligne doit finir, quand chaque verset a la sienne
   const coupe = (i: number, j: number) => { const l: number[] = []; for (let k = i; k < j; k++) { const m = M[k]; if (!l.length || l.at(-3) !== m.v) l.push(m.v, m.i, m.i + 1); else l[l.length - 1] = m.i + 1; } return l; };
   const ligne = (t: number, i: number, j: number) => { const cle = i * 1000 + j, large = (DR - G) / ems[t]; if (!memo[t].has(cle)) memo[t].set(cle, j === N || auMilieu(S, coupe(i, j)) ? juger(morceaux(S, coupe(i, j)), large, COURTE.coran, 4) : juger(morceaux(S, coupe(i, j)), large, undefined, SEUL)); return memo[t].get(cle)!; };
-  const fin = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.l[m.v - 1][m.i]; }, page = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.p[m.v - 1][m.i]; };
+  const fin = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.l[m.v - 1][m.i]; }, page = (j: number) => { const m = M[j - 1]; return j === N || (m.v === K.c?.[age] && m.fin) ? 0 : j === tourne ? 4 : K.p[m.v - 1][m.i]; };
   // F[i][t] : la meilleure suite depuis le mot i, quand la page qui commence là est à la taille t.
   const F: (Suite | null)[][] = Array.from({ length: N + 1 }, () => T.map(() => null)); F[N] = T.map(() => ({ cout: 0, pages: [] }));
   const apres = (j: number, t: number): Suite | null => { if (j === N) return F[N][t]; let m: Suite | null = null; F[j].forEach((f, q) => { if (!f) return; const k = f.cout + CHANGER * Math.abs(T[q] - T[t]); if (!m || k < m.cout) m = { cout: k, pages: f.pages }; }); return m; };
@@ -58,15 +64,15 @@ export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age, T
       const suite: typeof ici = new Map();
       for (const [a, x] of ici) for (let b = a + 1; b <= (i < mur ? mur : N); b++) { if (bout(a) && b !== bout(a)) continue; const l = ligne(t, a, b); if (!l) { if (b > a + 1) break; continue; } if (fin(b) < 0) continue; const k = x.cout + (l.cout + 2.2 * Math.max(0, 1 - T[t])) / T[t] + fin(b) * 2, y = suite.get(b); if (!y || k < y.cout) suite.set(b, { cout: k, L: [...x.L, [a, b]] }); }
       const pas = place / r / em, vide = Math.max(0, 1 - PAS[1] / pas), serre = Math.max(0, 1.72 - pas);
-      for (const [b, x] of suite) { const p = page(b), f = apres(b, t); if (p < 0 || !f || (choisie && (M[b - 1].v !== choisie || !M[b - 1].fin))) continue; const k = x.cout + f.cout + 0.8 + p * 0.5 + serre * 8 + (b === N ? 0.6 : 26) * vide * vide * (i ? 1 : 2) + [0, 5, 1.5][r <= 2 && N > 12 ? r : 0]; if (!mieux || k < mieux.cout) mieux = { cout: k, pages: [{ em, L: x.L }, ...f.pages] }; }
+      for (const [b, x] of suite) { const p = page(b), f = apres(b, t); if (p < 0 || !f || (choisie && (M[b - 1].v !== choisie || !M[b - 1].fin)) || (portee && T[t] < normale && (i > portee[0] || b < portee[1]))) continue; const k = x.cout + f.cout + 0.8 + p * 0.5 + serre * 8 + (b === N ? 0.6 : 26) * vide * vide * (i ? 1 : 2) + [0, 5, 1.5][r <= 2 && N > 12 ? r : 0]; if (!mieux || k < mieux.cout) mieux = { cout: k, pages: [{ em, L: x.L }, ...f.pages] }; }
       ici = suite;
     }
     return mieux;
   };
-  for (let i = N - 1; i > 0; i--) if (page(i) >= 0) T.forEach((_, t) => { F[i][t] = depuis(i, t, HAUTS.suite); });
+  for (let i = N - 1; i > 0; i--) if (page(i) >= 0) T.forEach((_, t) => { F[i][t] = depuis(i, t, i === tourne ? HAUTS.rappel : HAUTS.suite); });
   let tout: Suite | null = null; T.forEach((k, t) => { const f = k < petite ? null : depuis(0, t, S.basmala ? HAUTS.basmala : HAUTS.nom, choisie); if (f && (!tout || f.cout < tout.cout)) tout = f; }); if (!tout) throw new Error(`${S.s}, ${age} : aucune page possible`);
   const P = (tout as Suite).pages, faibles: LigneFaible[] = [], lignes = P.flatMap((p) => p.L.map(([a, b]) => ({ a, b, l: ligne(ems.indexOf(p.em), a, b)! }))); for (const { a, b, l } of lignes) if (l.blanc > 0.8 || l.traits > 6) faibles.push({ ou: `${S.s}:${M[a].v}`, blanc: +l.blanc.toFixed(2), traits: l.traits, mots: M.slice(a, b).map((m) => m.mot + (m.fin ? " ۝" : "")).join(" ") });
-  return { cout: (tout as Suite).cout, pages: P.map((p) => ({ em: p.em, L: p.L.map(([a, b]) => coupe(a, b)) })), faibles, lignes: lignes.length, blancs: lignes.map((x) => x.l.blanc), traits: lignes.map((x) => x.l.traits) };
+  return { cout: (tout as Suite).cout, pages: P.map((p) => ({ em: p.em, L: p.L.map(([a, b]) => coupe(a, b)), ...(tourne && p.L[0][0] === tourne ? { rappel: [K.r![0], 0, S.v[K.r![0] - 1].split(" ").length] } : {}) })), faibles, lignes: lignes.length, blancs: lignes.map((x) => x.l.blanc), traits: lignes.map((x) => x.l.traits) };
 };
 
 type Rangees = { cout: number; c: number[]; blancs: number[]; forts: boolean[] };
@@ -136,16 +142,20 @@ export const composerLu = (livre: Lu, age: Age, unites: Unite[], K: Record<strin
   }
   return { P, debuts, rangees, tailles, faibles, ...(Object.keys(coran).length ? { coran } : {}) };
 };
-/** Où une parole va à la ligne, et sa taille, un peu plus grande quand ses lignes sont courtes : les lignes les plus pleines, aux pauses de la parole quand c'est possible. `K` : ce que coûte une ligne qui finit sur chaque mot (`-1` : jamais ; négatif ailleurs qu'à -1 : une pause). */
+/** Où une parole va à la ligne, et sa taille, un peu plus grande quand ses lignes sont courtes : les lignes les plus pleines, aux pauses de la parole quand c'est possible. `K` : ce que coûte une ligne qui finit sur chaque mot (`-1` : jamais ; négatif ailleurs qu'à -1 : une pause). Une parole est courte : un mot qui attend sa suite, ou un mot seul sur sa ligne sans pause devant lui, y coûtent plus cher que des mots un peu plus petits. */
 export const composerParole = (mots: string[], K: number[], age: Age, f: Ecriture) => {
+  // Une longue parole d'une seule ligne deviendrait trop petite pour cet âge : sa ligne s'allonge alors, jusqu'aux bords de la page.
+  for (let part = MISE[age].large; ; part = Math.min(1, part + 0.02)) { const m = composerLarge(mots, K, age, f, part); if (m.em >= MISE[age].plancher || part === 1) return { ...m, part: Math.round(part * 100) / 100 }; }
+};
+const composerLarge = (mots: string[], K: number[], age: Age, f: Ecriture, part: number) => {
   const N = mots.length, max = N < 3 ? PAROLE[age] * 1.5 : PAROLE[age], haut = N < 3 ? max * 1.2 : max * 1.3; let mieux: { cout: number; em: number; L: string[]; blancs: number[] } | null = null;
-  for (let em = haut; em >= max * 0.76; em -= 1) {
-    const large = (DR - G) / em, memo = new Map<string, { cout: number; c: number[]; blancs: number[] } | null>();
+  for (let em = haut; em >= max * 0.7; em -= 1) {
+    const [g0, d0] = bordsParole(part), large = (d0 - g0) / em, memo = new Map<string, { cout: number; c: number[]; blancs: number[] } | null>();
     const suite = (a: number, n: number): { cout: number; c: number[]; blancs: number[] } | null => {
       if (a === N) return { cout: 0, c: [], blancs: [] }; if (n === 4) return null; const cle = `${a} ${n}`; if (memo.has(cle)) return memo.get(cle)!; let m: { cout: number; c: number[]; blancs: number[] } | null = null;
-      for (let b = a + 1; b <= N; b++) { const E = mots.slice(a, b).map((mot) => ({ mot })); let l = juger(E, large, undefined, 60, f); if (l && l.blanc > 1 && b === N && E.length > 1) { const r = ramasser(E, large, f), v = r.P[0].x - (r.P[r.P.length - 1].x - r.P[r.P.length - 1].large); l = { cout: 3 + 14 * (1 - v / large), blanc: r.blanc, traits: r.traits, fort: false }; } if (!l) { if (b > a + 1) break; continue; } if (b < N && K[b - 1] === -1) continue; const q = suite(b, n + 1), cout = (N === 1 ? 0 : l.cout) + (b < N ? K[b - 1] : 0) + 0.7; if (q && (!m || cout + q.cout < m.cout)) m = { cout: cout + q.cout, c: [b, ...q.c], blancs: [l.blanc, ...q.blancs] }; }
+      for (let b = a + 1; b <= N; b++) { const E = mots.slice(a, b).map((mot) => ({ mot })); let l = juger(E, large, undefined, 60, f); if (l && l.blanc > 1 && b === N && E.length > 1) { const r = ramasser(E, large, f), v = r.P[0].x - (r.P[r.P.length - 1].x - r.P[r.P.length - 1].large); l = { cout: 3 + 14 * (1 - v / large), blanc: r.blanc, traits: r.traits, fort: false }; } if (!l) { if (b > a + 1) break; continue; } if (b < N && K[b - 1] === -1) continue; const q = suite(b, n + 1), cout = (N === 1 ? 0 : l.cout) + (b < N ? K[b - 1] * (K[b - 1] > 0 ? 3 : 1) : 0) + (N > 2 && b === a + 1 && (!a || (b === N && K[a - 1] >= 0)) ? 8 : 0) + 0.7; if (q && (!m || cout + q.cout < m.cout)) m = { cout: cout + q.cout, c: [b, ...q.c], blancs: [l.blanc, ...q.blancs] }; }
       memo.set(cle, m); return m;
-    }; const r = suite(0, 0); if (!r || (em > PAROLE.enfants && r.c.length > 1)) continue; const cout = r.cout + (em < max ? 18 : 3) * Math.abs(1 - em / max); // sur deux lignes, plus grand prendrait la place du dessin
+    }; const r = suite(0, 0); if (!r || (em > PAROLE[age] && r.c.length > 1)) continue; const cout = r.cout + (em < max ? 18 : 3) * Math.abs(1 - em / max); // sur deux lignes, plus grand prendrait la place du dessin
     if (!mieux || cout < mieux.cout) { let a = 0; mieux = { cout, em: Math.round(em), L: r.c.map((b) => { const l = mots.slice(a, b).join(" "); a = b; return l; }), blancs: r.blancs }; }
   }
   if (!mieux) throw new Error(`cette parole ne tient pas : ${mots.join(" ")}`); return mieux;

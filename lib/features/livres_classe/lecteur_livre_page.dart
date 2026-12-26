@@ -443,9 +443,13 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     final LivreLu? lu = _fichier(volet.fichier).value;
     if (lu == null) return null;
     final String version = ici.reglage.version(_livre);
-    final LieuLivre lieu = lu.page(version, page - volet.etat.premier + 1).lieu;
+    LieuLivre lieuDe(int page) =>
+        lu.page(version, page - volet.etat.premier + 1).lieu;
+    LieuLivre lieu = lieuDe(page);
     final AgeLivre age = ici.reglage.age;
     if (ecouter != null) {
+      // La page qui ouvre le livre n'est dans aucune sourate : la premiere.
+      if (lieu.chapitre == 0) lieu = lieuDe(page + 1);
       return _Geste(
         cle: LecteurLivrePage.ecouterKey,
         libelle: t.livresClasse.ecouter,
