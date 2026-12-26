@@ -3,10 +3,12 @@
 --      élève absent puis séance « élève absent » ; le témoin (3) ne corrige rien. Même montant, même ligne de présence.
 --   B. personne n'est venu : la page s'envoie sans réponse, couvre la paie, quitte « À terminer », et ne se paie pas deux fois ;
 --      « élève absent » et « panne » aussi ; rejouer le même envoi n'écrit rien de plus ;
---   C. une séance close par l'ancien cahier reste close : la page le dit, l'envoi est refusé ;
+--   C. une séance close par l'ancien cahier reste close : la page le dit et le rend à relire, l'envoi est refusé ; pareil pour
+--      une séance d'avant la règle du point, avec un présent ; après la règle, avec un présent, le point est encore attendu ;
 --   D. private.point_seance_attendu n'a pas bougé : une séance sans présent ne retient jamais le mois ;
 --   E. un présent en partie, seul, reçoit sa carte ;
---   F. « il était bien là » : motif, élève de la séance, droit, décision de la direction jamais remplacée ;
+--   F. « il était bien là » : motif, élève de la séance, droit (le titulaire remplacé ne l'a plus, son remplaçant l'a),
+--      décision de la direction jamais remplacée ;
 --   G. la sourate validée, retirée, validée de nouveau ; « prêt pour le bilan » dit puis retiré ;
 --   H. rien ne part vers une famille ni un élève ; anon n'exécute rien.
 \set ON_ERROR_STOP 1
@@ -129,6 +131,20 @@ SELECT essai.vrai(pg_temp.ancien(7, 1, NULL) = 'ok' AND NOT pg_temp.attend(7, 1)
 SELECT essai.vrai(pg_temp.lire(7, 1) ->> 'close_le' IS NOT NULL AND NOT (pg_temp.lire(7, 1) ->> 'peut_envoyer')::boolean, 'C la page dit close');
 SELECT essai.vrai(pg_temp.envoyer(7, 1) = 'point_seance_deja_close', 'C l''envoi est refusé');
 SELECT essai.vrai(NOT EXISTS (SELECT 1 FROM public.point_seance WHERE session_id = essai.seance_id(7, 1)), 'C rien n''est écrit');
+-- Avant la règle du point (il y a 50 jours), l'élève était là et l'ancien cahier est parti.
+SELECT essai.tenir(7, 2, pg_temp.jour(50), true), essai.tenir(7, 3, pg_temp.jour(50), true), essai.tenir(7, 4, pg_temp.jour(5), true);
+SELECT essai.vrai(pg_temp.ancien(7, i, NULL) = 'ok', 'C l''ancien cahier part') FROM unnest(ARRAY[2, 4]) i;
+CREATE TEMP TABLE paie_c AS SELECT pg_temp.paie(7, 2) AS paie;
+SELECT essai.vrai(jsonb_array_length(pg_temp.lire(7, 2) -> 'eleves') = 1 AND pg_temp.lire(7, 2) ->> 'close_le' IS NOT NULL
+  AND NOT (pg_temp.lire(7, 2) ->> 'peut_envoyer')::boolean, 'C avant la règle, avec un présent : close');
+SELECT essai.vrai(pg_temp.lire(7, 2) #>> '{ancien,eleves,0,student_id}' = essai.eleve(7)::text, 'C l''ancien cahier se relit');
+SELECT essai.vrai(pg_temp.envoyer(7, 2) = 'point_seance_deja_close', 'C avant la règle : l''envoi est refusé');
+SELECT essai.vrai(NOT EXISTS (SELECT 1 FROM public.point_seance WHERE session_id = essai.seance_id(7, 2)), 'C avant la règle : rien n''est écrit');
+SELECT essai.vrai((SELECT paie FROM paie_c) = pg_temp.paie(7, 2), 'C avant la règle : la paie ne bouge pas');
+SELECT essai.vrai(pg_temp.lire(7, 3) ->> 'close_le' IS NULL AND pg_temp.lire(7, 3) -> 'ancien' = 'null'
+  AND (pg_temp.lire(7, 3) ->> 'peut_envoyer')::boolean, 'C avant la règle, sans ancien cahier : la page s''écrit');
+SELECT essai.vrai(pg_temp.lire(7, 4) ->> 'close_le' IS NULL AND (pg_temp.lire(7, 4) ->> 'peut_envoyer')::boolean
+  AND private.point_seance_attendu(essai.seance_id(7, 4)), 'C après la règle, avec un présent : le point est attendu, l''ancien cahier n''y suffit pas');
 
 -- D. Le mois ne se bloque pas -------------------------------------------------------------------------------------------------
 SELECT essai.tenir(8, 1, pg_temp.jour(3), false), essai.tenir(8, 2, pg_temp.jour(4), true);
@@ -160,6 +176,13 @@ VALUES (essai.seance_id(8, 1), essai.eleve(8), 'excusee', 'Prévenue', 'a0000000
 SELECT essai.vrai(pg_temp.corriger(8, 1, 'Là') = 'presence_deja_decidee', 'F refusé, déjà décidé');
 SELECT essai.vrai((SELECT etat = 'excusee' AND motif = 'Prévenue' FROM public.session_presence_override WHERE session_id = essai.seance_id(8, 1)),
   'F la décision de la direction reste');
+-- Remplacé : c'est le remplaçant qui a tenu la séance, lui seul corrige.
+SELECT essai.tenir(9, 2, pg_temp.jour(4), false);
+INSERT INTO public.remplacements_seance (session_id, evenement, enseignant_titulaire_id, enseignant_remplacant_id, acteur_id, cle_idempotence)
+VALUES (essai.seance_id(9, 2), 'remplacement_pris', essai.prof(9), essai.prof(1), essai.prof(1), gen_random_uuid());
+SELECT essai.vrai(pg_temp.corriger(9, 2, 'Là') = 'refus', 'F le titulaire remplacé : refusé');
+SELECT essai.vrai(pg_temp.prof(1, format('SELECT public.point_presence_corriger(%L, %L, ''Là'')', essai.seance_id(9, 2), essai.eleve(9))) = 'ok',
+  'F son remplaçant : accepté');
 SELECT essai.vrai(pg_temp.corriger(2, 1, 'Autre motif') = 'ok', 'F redire');
 SELECT essai.vrai((SELECT count(*) = 1 AND min(motif) = 'Autre motif' FROM public.session_presence_override WHERE session_id = essai.seance_id(2, 1)),
   'F redire change le motif, sans doublon');

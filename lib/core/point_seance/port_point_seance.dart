@@ -174,6 +174,7 @@ class PointSeance {
     this.horsPoint = const <EleveHorsPoint>[],
     this.fin,
     this.closeLe,
+    this.ancien,
     this.envoyeLe,
     this.modifiableJusqua,
     this.note,
@@ -195,9 +196,12 @@ class PointSeance {
   /// Sa fin, si elle est connue.
   final DateTime? fin;
 
-  /// Quand l'ancien cahier a clos cette seance sans present : elle n'attend plus
-  /// rien, et rien ne s'y ecrit plus. Nul sinon.
+  /// Quand l'ancien cahier a clos cette seance : elle n'attend plus rien, et rien
+  /// ne s'y ecrit plus. Nul sinon.
   final DateTime? closeLe;
+
+  /// Ce que cet ancien cahier disait, tel que le serveur l'a garde ; nul sinon.
+  final Map<String, Object?>? ancien;
 
   /// La seance est tenue : le point peut se faire.
   final bool tenue;
@@ -257,6 +261,10 @@ class PointSeance {
       peutEnvoyer: lecture['peut_envoyer'] == true,
       fin: DateTime.tryParse('${lecture['fin']}')?.toLocal(),
       closeLe: DateTime.tryParse('${lecture['close_le']}')?.toLocal(),
+      ancien: switch (lecture['ancien']) {
+        final Map<Object?, Object?> a => a.cast<String, Object?>(),
+        _ => null,
+      },
       envoyeLe: DateTime.tryParse('${lecture['envoye_le']}')?.toLocal(),
       modifiableJusqua: DateTime.tryParse('${lecture['modifiable_jusqua']}')
           ?.toLocal(),

@@ -98,13 +98,20 @@ class SouratesAValiderClasse extends ConsumerWidget {
               noms[a]!.toLowerCase().compareTo(noms[b]!.toLowerCase()),
         );
     if (lues.hasError && !lues.hasValue) {
-      return GroupeReglages(
-        lignes: <LigneRubrique>[
-          LigneRubrique(
-            cle: const ValueKey<String>('sourates-valider-erreur'),
-            libelle: t.cahierSourates.titre,
-            legende: t.souratesRetirables.erreur,
-            onPress: () => ref.invalidate(souratesClasseProvider(groupeId)),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ?ecartAvant,
+          GroupeReglages(
+            lignes: <LigneRubrique>[
+              LigneRubrique(
+                cle: const ValueKey<String>('sourates-valider-erreur'),
+                libelle: t.cahierSourates.titre,
+                legende: t.souratesRetirables.erreur,
+                onPress: () => ref.invalidate(souratesClasseProvider(groupeId)),
+              ),
+            ],
           ),
         ],
       );
@@ -129,23 +136,34 @@ class SouratesAValiderClasse extends ConsumerWidget {
                   if (observations?[id]?.pretBilan ?? false)
                     t.cahierC3.pretBilan,
                 ].join('\n'),
-                // Sans « pret » lu, la feuille le dirait a tort.
-                onPress: horsLigne || observations == null
-                    ? null
-                    : () => unawaited(
-                        _ouvrir(
-                          context,
-                          ref,
-                          id,
-                          lues.requireValue[id]!,
-                          observations[id]?.pretBilan ?? false,
-                        ),
-                      ),
+                onPress: _choisir(
+                  context,
+                  ref,
+                  id,
+                  lues.requireValue[id]!,
+                  observations,
+                  horsLigne: horsLigne,
+                ),
               ),
           ],
         ),
       ],
     );
+  }
+
+  /// Ouvre la feuille de l'eleve [id] ; nul hors ligne, ou tant que « pret »
+  /// n'est pas lu : la feuille le dirait a tort.
+  VoidCallback? _choisir(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    List<SourateBases> sourates,
+    Map<String, ObservationsEleve>? observations, {
+    required bool horsLigne,
+  }) {
+    if (horsLigne || observations == null) return null;
+    final bool pret = observations[id]?.pretBilan ?? false;
+    return () => unawaited(_ouvrir(context, ref, id, sourates, pret));
   }
 
   static String _ouEnEstIl(List<SourateBases> sourates) {
@@ -247,6 +265,7 @@ class _EtatFeuilleRecitation extends State<FeuilleRecitation> {
         else ...<Widget>[
           Text(t.cahierSourates.aide),
           Ecart.vMd,
+          // Choix de formulaire, pas un filtre : les sourates recitees.
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,

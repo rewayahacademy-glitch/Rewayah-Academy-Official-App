@@ -621,7 +621,7 @@ void main() {
         'lib/features/journee/journee_page.dart',
         'lib/features/accueil_eleve/accueil_eleve_page.dart',
         'lib/features/accueil_eleve/accueil_eleve_selon_presentation.dart',
-        'lib/features/cahier/cahier_page.dart',
+        'lib/features/point_seance/point_seance_page.dart',
         'lib/features/fiche_groupe/fiche_groupe_page.dart',
         'lib/features/classe_tuteur/rejoindre_avec_eleve.dart',
         'lib/features/salle_seance/barre_seance_en_direct.dart',
@@ -631,7 +631,7 @@ void main() {
         final String source = File(f).readAsStringSync();
         expect(
           RegExp(
-            r'extra: BilletSalle\([\s\S]{0,500}?retour: (cheminCourant|retourDuCahier)',
+            r'extra: BilletSalle\([\s\S]{0,500}?retour: (cheminCourant|cheminRetourValide)',
           ).hasMatch(source),
           isTrue,
           reason: f,
@@ -3435,11 +3435,14 @@ void main() {
     // ; il arrive sur son ecran de fin et le cahier, jamais sur « Retourner
     // dans la salle ».
     // Directeur, 25/12/2026 : le cahier « apparait quand c'est necessaire ».
+    // Depuis le 26/12/2026 il l'est aussi quand personne n'est venu : c'est le
+    // point qui clot la seance.
     for (final bool venu in <bool>[true, false]) {
       testWidgets('FERMETURE-15 : salle coupee par le serveur, '
-          '${venu ? 'le cahier s ouvre tout seul' : 'personne n est venu : '
-                    'l ecran de fin, rien a ecrire'}, sans retour dans la '
-          'salle', (WidgetTester tester) async {
+          '${venu ? 'un eleve est venu' : 'personne n est venu'} : le point '
+          's ouvre tout seul, sans retour dans la salle', (
+        WidgetTester tester,
+      ) async {
         final _MoteurFermeture moteur = _MoteurFermeture();
         final FauxServiceVideo video = FauxServiceVideo(
           acces0: _acces('teacher'),
@@ -3469,18 +3472,10 @@ void main() {
         moteur.salleFermee = true;
         moteur.poser(EtatSalle.echec);
         await tester.pumpAndSettle();
-        expect(find.text('cahier de s1'), venu ? findsOneWidget : findsNothing);
-        expect(
-          find.byType(FinSeanceEnseignant),
-          venu ? findsNothing : findsOneWidget,
-        );
-        if (venu) {
-          // Il revient la ou la salle avait ete ouverte.
-          expect(
-            find.text('retour ${Routes.enseignantClasses}'),
-            findsOneWidget,
-          );
-        }
+        expect(find.text('cahier de s1'), findsOneWidget);
+        expect(find.byType(FinSeanceEnseignant), findsNothing);
+        // Il revient la ou la salle avait ete ouverte.
+        expect(find.text('retour ${Routes.enseignantClasses}'), findsOneWidget);
         expect(find.text(t.salle.retourner), findsNothing);
         expect(find.text(t.salle.perdue), findsNothing);
         expect(find.text(t.commun.reessayer), findsNothing);

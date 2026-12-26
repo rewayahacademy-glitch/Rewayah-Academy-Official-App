@@ -614,13 +614,13 @@ void main() {
   final List<_EcranAVerifier> ecrans = _ecrans();
 
   test(
-    'vingt-deux ecrans reels sont couverts, un par identifiant du catalogue',
+    'vingt-trois ecrans reels sont couverts, un par identifiant du catalogue',
     () {
       // Garde-fou : un ecran ajoute au catalogue sans entree ici passerait
       // inapercu, comme `catalogue_galerie_test.dart` le fait deja pour les
       // composants.
-      expect(ecrans.length, 22);
-      expect(ecrans.map((_EcranAVerifier e) => e.nom).toSet().length, 22);
+      expect(ecrans.length, 23);
+      expect(ecrans.map((_EcranAVerifier e) => e.nom).toSet().length, 23);
     },
   );
 

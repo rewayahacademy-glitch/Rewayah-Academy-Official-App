@@ -16,12 +16,14 @@ import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
+import '../router/support_routeur.dart';
 import '../support/demo/seance_demo.dart';
 import '../support/harnais.dart';
 import 'point_seance/faux_point_seance.dart';
@@ -65,6 +67,9 @@ Future<List<BilletSalle?>> _monterPoint(
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
+        sourceSessionProvider.overrideWithValue(
+          FausseSourceSession(sessionActive(AppRole.teacher)),
+        ),
         serviceEnseignantProvider.overrideWithValue(service),
         portPointSeanceProvider.overrideWithValue(
           FauxPointSeance(point: pointAFaireBrut()),

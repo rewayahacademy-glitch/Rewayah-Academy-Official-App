@@ -4,9 +4,10 @@
 -- l'ancien envoi déclenchait passe par elle, et l'ancienne page disparaît de l'application.
 --   1. Le point s'envoie sans aucun présent, et pour une séance « élève absent » ou « panne » : la même ligne de
 --      public.point_seance, qui couvre déjà la paie (private.point_seance_couvre) et sort la séance d'« À terminer ».
---      Une séance déjà close par un ancien cahier reste close : l'envoi est refusé.
---   2. public.point_presence_corriger : « il était bien là », avec un motif ; même table, même droit, même trace que le
---      déclencheur private.cahier_appliquer_exceptions, qui reste pour les cahiers gardés hors ligne.
+--      Une séance déjà close par un ancien cahier reste close : l'envoi est refusé, et la page rend ce cahier à lire.
+--   2. public.point_presence_corriger : « il était bien là », avec un motif ; même table et même trace que le déclencheur
+--      private.cahier_appliquer_exceptions, qui reste pour les cahiers gardés hors ligne. Seul l'enseignant qui a tenu la
+--      séance le peut. Une paie déjà écrite (l'absent au mois payé, compté pour moitié) ne bouge pas après ce geste, comme avant.
 --   3. public.valider_sourate et public.dire_pret_bilan : ce que l'ancien cahier écrivait de l'élève, depuis la page de la classe.
 -- Inchangé : private.point_seance_attendu (une séance sans présent ne fait jamais attendre le versement du mois), toute la
 -- règle de paie, l'ancien envoi (lesson_reports et ses déclencheurs). Rien ne part vers une famille.
@@ -38,7 +39,8 @@ $function$;
 COMMENT ON FUNCTION private.point_seance_ouvrable(uuid) IS
   'La séance a une page de fin : tenue, ou finie sur « élève absent » ou « panne ». Lue par la page et l''envoi, jamais par la paie. Privée.';
 
--- Close par un ancien cahier : aucun point, aucun présent, un cahier déposé. La date de ce cahier, sinon null.
+-- Close par un ancien cahier : un cahier déposé, aucun point, et la paie n'en attend pas (personne n'est venu, ou la séance
+-- date d'avant la règle du point : private.point_seance_attendu). La date de ce cahier, sinon null.
 CREATE OR REPLACE FUNCTION private.point_seance_close_avant(p_session uuid)
 RETURNS timestamptz
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
@@ -47,10 +49,10 @@ AS $function$
     FROM public.lesson_reports lr
    WHERE lr.session_id = p_session AND lr.deleted_at IS NULL
      AND NOT EXISTS (SELECT 1 FROM public.point_seance pt WHERE pt.session_id = p_session)
-     AND NOT EXISTS (SELECT 1 FROM private.point_seance_presents(p_session));
+     AND NOT private.point_seance_attendu(p_session);
 $function$;
 COMMENT ON FUNCTION private.point_seance_close_avant(uuid) IS
-  'Quand l''ancien cahier a clos une séance sans présent et sans point ; null sinon. Privée.';
+  'Quand l''ancien cahier a clos une séance sans point et dont la paie n''attend pas de point ; null sinon. Privée.';
 
 DO $corps$
 DECLARE
@@ -66,6 +68,10 @@ BEGIN
     ('private.point_seance_etat(uuid,boolean)',
      $a$    'peut_envoyer', coalesce(p_peut_ecrire AND v_tenue$a$,
      $n$    'close_le', v_close,
+    -- Ce que l'enseignant avait écrit dans cet ancien cahier, à relire.
+    'ancien', CASE WHEN v_close IS NOT NULL THEN (
+      SELECT lr.content FROM public.lesson_reports lr WHERE lr.session_id = p_session AND lr.deleted_at IS NULL
+       ORDER BY lr.created_at DESC, lr.id LIMIT 1) END,
     'peut_envoyer', coalesce(p_peut_ecrire AND v_tenue AND v_close IS NULL$n$),
     ('public.point_seance_envoyer(uuid,jsonb,text,integer)',
      $a$  IF NOT private.point_seance_tenue(p_session_id) THEN$a$,
@@ -73,7 +79,7 @@ BEGIN
     ('public.point_seance_envoyer(uuid,jsonb,text,integer)',
      $a$    IF NOT EXISTS (SELECT 1 FROM private.point_seance_presents(p_session_id)) THEN
       RAISE EXCEPTION 'point_seance_aucun_present' USING errcode = '22023';$a$,
-     $n$    -- Sans aucun présent, le point clôt la séance ; un ancien cahier l'a peut-être déjà fait.
+     $n$    -- Le point clôt la séance, même sans présent ; un ancien cahier l'a peut-être déjà fait.
     IF private.point_seance_close_avant(p_session_id) IS NOT NULL THEN
       RAISE EXCEPTION 'point_seance_deja_close' USING errcode = '22023';$n$),
     -- Un élève présent en partie reçoit sa carte même quand personne d'autre n'est là.
@@ -125,11 +131,10 @@ DECLARE
   v_user uuid := auth.uid();
   v_motif text := nullif(pg_catalog.btrim(coalesce(p_motif, '')), '');
 BEGIN
-  -- La garde du déclencheur de l'ancien cahier, pour l'enseignant.
+  -- Qui a tenu la séance, comme pour l'envoi : le titulaire remplacé n'en décide plus.
   IF NOT coalesce(v_user IS NOT NULL AND p_session_id IS NOT NULL AND p_eleve IS NOT NULL
                   AND public.app_account_valid() AND public.app_role() = 'teacher'
-                  AND (public.session_belongs_to_teacher(p_session_id, v_user)
-                       OR private.c29_enseignant_effectif_session(p_session_id) = v_user), false) THEN
+                  AND private.point_seance_enseignant(p_session_id) = v_user, false) THEN
     RAISE EXCEPTION 'ExceptionNonAutorisee' USING ERRCODE = '42501';
   END IF;
   IF v_motif IS NULL OR pg_catalog.char_length(v_motif) > 500 THEN
@@ -160,8 +165,9 @@ BEGIN
 END;
 $function$;
 COMMENT ON FUNCTION public.point_presence_corriger(uuid, uuid, text) IS
-  'L''enseignant de la séance dit qu''un élève était bien là, avec un motif : session_presence_override (corrigee_manuel), que '
-  'lisent la présence, l''historique et la paie. Même droit et même trace que l''ancien cahier. Ne remplace jamais une décision de la direction.';
+  'L''enseignant qui a tenu la séance dit qu''un élève était bien là, avec un motif : session_presence_override (corrigee_manuel), '
+  'que lisent la présence, l''historique et la paie à venir. Une paie déjà écrite ne bouge pas. Même trace que l''ancien cahier. '
+  'Ne remplace jamais une décision de la direction.';
 
 -- 3. Ce que l'enseignant dit d'un élève, depuis la page de la classe -----------------------------------------------------------
 -- La séance qui porte la validation : la dernière commencée de la classe où l'élève était inscrit et que cette personne a tenue.

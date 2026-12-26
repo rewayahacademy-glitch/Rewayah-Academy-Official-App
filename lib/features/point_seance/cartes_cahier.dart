@@ -55,6 +55,7 @@ import '../../core/widgets/zone_saisie.dart';
 import '../livres_classe/libelles_livre_classe.dart';
 import '../passage/cadre_passage.dart' show CadreDuPassage;
 import '../passage/mots_du_passage.dart';
+import 'ancien_cahier_lu.dart';
 import 'corps_et_bas_colle.dart';
 import 'feuille_bien_la.dart';
 import 'piece_passage.dart';
@@ -1072,6 +1073,12 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     PresencePoint.inconnue => t.cahierEleve.presenceInconnue,
   };
 
+  /// Rouvre la presence de [h] ; nul quand le serveur ne le permet pas.
+  VoidCallback? _corriger(EleveHorsPoint h) {
+    if (!_corrigeable(h)) return null;
+    return () => unawaited(_bienLa(h));
+  }
+
   /// Ouvre la carte de [e] ; apres le delai, la ligne se lit seulement.
   VoidCallback? _ouvrir(ElevePoint e) {
     if (!_modifiable) return null;
@@ -1122,6 +1129,8 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             message: t.pointSeance.clos,
           ),
           Ecart.vXl,
+          if (_point.ancien case final Map<String, Object?> a)
+            AncienCahierLu(ancien: a),
         ] else if (_point.envoye && !_miennes) ...<Widget>[
           BandeauAttention(
             key: const ValueKey<String>('point-seance-envoye'),
@@ -1158,7 +1167,11 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           ],
           if (hors.isNotEmpty) Ecart.vXl,
         ] else ...<Widget>[
-          SectionHeader(titre: t.cahierEleve.relire),
+          SectionHeader(
+            titre: close == null
+                ? t.cahierEleve.relire
+                : t.pointSeance.presentsTitre,
+          ),
           Ecart.vMd,
         ],
         if (!personne || hors.isNotEmpty)
@@ -1169,11 +1182,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                   cle: ValueKey<String>('cahier-ligne-${e.eleveId}'),
                   meneur: AvatarTile(prenom: e.prenom),
                   libelle: e.prenom,
-                  legende: _resume(
-                    e,
-                    reponses[e.eleveId],
-                    pasEnregistre: _pasEnregistre(e, enRoute),
-                  ),
+                  // Close par l'ancien cahier : ce qu'il disait, jamais une
+                  // reponse que personne n'a donnee.
+                  legende: close != null
+                      ? ditDeLEleve(_point.ancien, e.eleveId) ??
+                            t.pointSeance.bienLa.fait(prenom: e.prenom)
+                      : _resume(
+                          e,
+                          reponses[e.eleveId],
+                          pasEnregistre: _pasEnregistre(e, enRoute),
+                        ),
                   onPress: _ouvrir(e),
                 ),
               for (final EleveHorsPoint h in hors)
@@ -1181,8 +1199,11 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                   cle: ValueKey<String>('point-hors-${h.eleveId}'),
                   meneur: AvatarTile(prenom: h.prenom),
                   libelle: h.prenom,
-                  legende: _dire(h),
-                  onPress: _corrigeable(h) ? () => unawaited(_bienLa(h)) : null,
+                  legende: <String>[
+                    _dire(h),
+                    ?ditDeLEleve(_point.ancien, h.eleveId),
+                  ].join('\n'),
+                  onPress: _corriger(h),
                 ),
             ],
           ),

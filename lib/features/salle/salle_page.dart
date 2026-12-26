@@ -1697,8 +1697,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     // Le point s'ouvre tout seul (directeur, 25/12/2026), meme quand aucun
-    // eleve n'est venu : il clot la seance (26/12/2026). Un remplacant entre, un acces perdu, une seance annulee ou reportee n'est
-    // pas une fin de seance : l'ecran de fin seul.
+    // eleve n'est venu : il clot la seance (26/12/2026). Un remplacant entre,
+    // un acces perdu, une seance annulee ou reportee n'est pas une fin de
+    // seance : l'ecran de fin seul.
     if (ouvrirCahier &&
         cheminPointOuvrable(
               GoRouter.of(context).configuration,

@@ -179,6 +179,43 @@ void main() {
     expect(find.text(t.pointSeance.bienLa.invitation), findsNothing);
   });
 
+  testWidgets('close avec des presents : l ancien cahier se relit, aucune '
+      'reponse inventee', (WidgetTester tester) async {
+    await _ouvrir(
+      tester,
+      FauxPointSeance(
+        point: <String, Object?>{
+          ...pointAFaireBrut(),
+          'peut_envoyer': false,
+          'close_le': '2026-11-12T18:05:00Z',
+          'ancien': <String, Object?>{
+            'version': 1,
+            'position_reprise': 'Page 3 du Coran',
+            'page_reprise': 3,
+            'eleves': <Object?>[
+              <String, Object?>{'student_id': 'e1', 'confirme': true},
+              <String, Object?>{
+                'student_id': 'e2',
+                'confirme': true,
+                'point_phonetique': 'sin_sad',
+                'travail_maison': 'Relire la page 3',
+                'performance': 'inconnue',
+              },
+            ],
+          },
+        },
+      ),
+    );
+    expect(_cle('point-seance-clos'), findsOneWidget);
+    expect(find.text('Page 3 du Coran'), findsOneWidget);
+    expect(find.textContaining('Relire la page 3'), findsOneWidget);
+    expect(find.textContaining('س'), findsOneWidget);
+    expect(find.textContaining('sin_sad'), findsNothing);
+    expect(find.textContaining(t.pointSeance.aSuivi), findsNothing);
+    expect(find.text(t.cahierEleve.sansPassage), findsNothing);
+    expect(find.byKey(CartesCahier.cleEnvoyer), findsNothing);
+  });
+
   testWidgets('une seance finie qui n a pas eu lieu ne dit pas « pas '
       'terminee »', (WidgetTester tester) async {
     await _ouvrir(
