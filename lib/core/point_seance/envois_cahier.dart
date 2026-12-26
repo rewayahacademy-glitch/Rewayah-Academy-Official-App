@@ -377,14 +377,17 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       if (!_encore(rayon)) return const EnvoiGarde();
       bool rendu = true;
       // Refuse : les gestes reviennent a la personne avant que l'envoi
-      // s'efface. Ce qu'elle a repris depuis l'emporte.
+      // s'efface. Ce qu'elle a repris depuis l'emporte. Quand le serveur a deja
+      // un point, ou n'en prend plus, ils attendent de cote.
       final BrouillonsPoint brouillons = ref.read(
         brouillonsPointProvider.notifier,
       );
-      if (e.refus == RefusPoint.dejaEnvoye) {
-        rendu = await brouillons.proposerEnCorrection(
+      if (e.refus == RefusPoint.dejaEnvoye ||
+          e.refus == RefusPoint.delaiDepasse) {
+        rendu = await brouillons.mettreDeCote(
           envoi.seanceId,
           envoi.versBrouillon(),
+          correction: envoi.correction || e.refus == RefusPoint.dejaEnvoye,
         );
       } else if (seul) {
         rendu = await brouillons.garder(

@@ -2,6 +2,8 @@
 // deja rempli d'apres la seance, un toucher par eleve suffit ; ce qui part est ce
 // que l'enseignant a vu.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -21,6 +23,9 @@ import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
+    show pageMushafProvider;
+import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
 import 'package:rewayah_academy/features/passage/passage_livre.dart';
 import 'package:rewayah_academy/features/passage/surface_passage.dart';
@@ -105,6 +110,7 @@ Future<GoRouter> _ouvrir(
   TextDirection? direction,
   ThemeMode theme = ThemeMode.light,
   bool avis = false,
+  List<Override> surcharges = const <Override>[],
 }) async {
   final GoRouter routeur = await monterRouteur(
     tester,
@@ -122,6 +128,7 @@ Future<GoRouter> _ouvrir(
       // 2:17 a 2:24 : la page 4.
       pageDuVersetProvider.overrideWith((Ref _, _) async => 4),
       if (coffre != null) coffreCahiersProvider.overrideWithValue(coffre),
+      ...surcharges,
     ],
   );
   await stabiliser(tester);
@@ -239,6 +246,46 @@ void main() {
       expect(livre.edition, editionDuJour(LivreClasse.apprendre));
       expect(livre.debut, const Borne(1, ou: 'L1'));
       expect(livre.complet, isFalse);
+    },
+  );
+
+  testWidgets(
+    'la lecon est dans un livre, la page du Coran pas encore lue : un '
+    'toucher sur « Le Coran » ferme la feuille et ouvre la page de la classe',
+    (WidgetTester tester) async {
+      final Map<String, Object?> brut = cahierBrut();
+      for (final Object? e in brut['eleves']! as List<Object?>) {
+        (e! as Map<String, Object?>)['propose'] = <String, Object?>{
+          'support': LivreClasse.apprendre.ressourceId,
+          'debut': <String, Object?>{'ou': 'L1', 'rang': 1},
+        };
+      }
+      await _ouvrir(
+        tester,
+        FauxPointSeance(point: brut),
+        surcharges: <Override>[
+          pageMushafProvider.overrideWith(
+            (Ref _, _) => Completer<PageMushafVM>().future,
+          ),
+        ],
+      );
+      expect(find.byType(PassageLivre), findsOneWidget);
+      await toucherVisible(tester, _cle('cahier-changer-document'));
+      await stabiliser(tester);
+      await tester.tap(_cle('cahier-document-coran'));
+      // Un second toucher, dans l'elan, ne ferme rien de plus.
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(_cle('cahier-document-coran'), warnIfMissed: false);
+      await stabiliser(tester);
+      expect(_cle('cahier-document-coran'), findsNothing);
+      expect(find.byType(PointSeancePage), findsOneWidget);
+      expect(
+        tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
+        const Passage(
+          support: supportCoran,
+          debut: Borne(17, ou: '2'),
+        ),
+      );
     },
   );
 

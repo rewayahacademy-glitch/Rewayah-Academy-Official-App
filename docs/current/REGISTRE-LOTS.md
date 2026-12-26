@@ -10,6 +10,10 @@ Chaque ligne a **un seul statut et sa preuve** :
   `20261226399845` et `399860`. L'avis aux familles est écrit et coupé. Contrat et essais :
   `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`, images : `captures/E2E/CAHIER-CARTES/`. **Reste** : la preuve du
   directeur en production, puis les étapes 5 et 6.
+  **À savoir (26/12/2026)** : un adulte qui quitte sa classe n'ouvre plus sa dernière leçon depuis son accueil ;
+  `web/index.html` (`direLent`) écrit une erreur dans la console quand le réseau change, sans effet pour la personne. Deux
+  phrases d'échec peuvent s'effacer si la relecture échoue aussi, hors de ce lot : `reglage_partage.dart:190` et
+  `reglages_push.dart:258`.
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LA FIABILITÉ** (directeur, 25/12/2026 : « Il ne faudrait pas que ça marche seulement un
   jour sur 2 ») : À LIVRER, branche `claude/cahier-fiabilite`, posée sur la précédente (**#1183 et #1188
   s'installent avant sa fusion**). Le cahier s'ouvre tout seul à la fin de la séance ; chaque geste est gardé

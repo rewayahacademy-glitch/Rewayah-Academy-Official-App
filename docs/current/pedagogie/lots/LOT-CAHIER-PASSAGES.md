@@ -161,6 +161,13 @@ confirme pas : l'avis dit ce qui manque.
 **Téléphone couché, pas encore** (relecture du 26/12/2026) : tenir le rond au bas de l'écran ne fait pas avancer la page si la
 dernière ligne du passage est hors de vue ; un glissement parti tout en bas de la carte ne change pas de carte.
 
+**Un point refusé** (déjà envoyé d'un autre appareil, ou délai passé ; pilote, 26/12/2026) : la page montre ce que le serveur a
+et dit que les réponses d'ici ne sont pas envoyées. « Revoir mes réponses » les montre, « Voir ce qui est enregistré » y
+revient ; aucune des deux versions ne se perd, même application fermée. Elles ne remplacent le point enregistré que si
+l'enseignant les a revues puis enregistre la correction. Un bouton qui vient d'apparaître ignore le second d'un double appui.
+Corriger à la main le point enregistré, puis l'enregistrer, oublie les réponses mises de côté. Une carte changée et pas encore
+au serveur le dit sur sa ligne.
+
 **Dans le navigateur, construit comme en production** (26/12/2026, faux serveur local) : même passage puis « Annuler », changer
 de document, envoyer, corriger, réseau coupé puis revenu (parti seul, une fois), « J'ai révisé » puis « Annuler » chez l'élève
 et l'élève adulte ; aucune erreur dans la console. Pas encore essayé sur un vrai téléphone.

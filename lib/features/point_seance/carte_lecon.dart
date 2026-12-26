@@ -92,6 +92,9 @@ class CarteLecon extends ConsumerStatefulWidget {
 }
 
 class _EtatCarteLecon extends ConsumerState<CarteLecon> {
+  /// Ce que l'avis du haut a dit de cette lecon.
+  String? _avisFaite;
+
   /// Le rang du passage ouvert.
   int? _ouvert;
 
@@ -118,6 +121,12 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
     final PortLecon? port = ref.read(portLeconProvider);
     if (port == null) return;
     final int rang = ++_rang;
+    // Annule depuis la carte : l'avis qui disait le contraire part aussitot.
+    if (!revisee &&
+        _avisFaite != null &&
+        ref.read(avisEphemereProvider) == _avisFaite) {
+      ref.read(avisEphemereProvider.notifier).effacer();
+    }
     setState(() {
       _voulu = (seance: lecon.seanceId, revisee: revisee);
       _echec = null;
@@ -173,7 +182,7 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
     ref
         .read(avisEphemereProvider.notifier)
         .reussite(
-          _faiteLe(lecon, DateTime.now()),
+          _avisFaite = _faiteLe(lecon, DateTime.now()),
           libelleAnnuler: t.commun.annuler,
           onAnnuler: () {
             if (mounted && _eleveId == eleve) {

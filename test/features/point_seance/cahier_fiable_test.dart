@@ -27,6 +27,7 @@ import 'package:rewayah_academy/core/session/deconnexion.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
+import 'package:rewayah_academy/features/point_seance/cartes_cahier.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
@@ -74,9 +75,11 @@ class _Appareil {
     String? profil,
     Size taille = const Size(390, 2400),
     TextDirection? direction,
+    bool avis = false,
   }) async {
     final GoRouter routeur = await monterRouteur(
       tester,
+      avis: avis,
       chemin ?? Routes.pointSeancePour('s1'),
       source: FausseSourceSession(
         profil == null
@@ -193,7 +196,7 @@ void main() {
     await stabiliser(tester);
     unawaited(routeur.push<void>(Routes.pointSeancePour('s1')));
     await stabiliser(tester);
-    final Finder pasParti = find.textContaining(t.cahierEleve.passagePasEnvoye);
+    final Finder pasParti = find.textContaining(t.cahierEleve.pasEnregistre);
     await relireLeCahier(tester);
     expect(_cle('cahier-ligne-e2'), findsOneWidget);
     expect(pasParti, findsNothing);
@@ -267,8 +270,16 @@ void main() {
       expect(port.essais.single.correction, isFalse);
       expect(_cle('point-seance-envoye'), findsOneWidget);
       expect(appareil.coffre.contenu.keys.single, contains('/brouillons/'));
-      // Il l'enregistre : la, il corrige.
+      // La page montre ce que le serveur a, et le dit ; rien a envoyer tant que
+      // les siennes ne sont pas revues.
+      expect(find.byKey(CartesCahier.cleDeCote), findsOneWidget);
+      expect(find.text(t.pointSeance.deCote.titre), findsOneWidget);
+      expect(_cle('point-seance-envoyer'), findsNothing);
+      // Il les revoit, puis enregistre : la, il corrige.
       port.refus = null;
+      await toucherVisible(tester, find.byKey(CartesCahier.cleEchanger));
+      expect(find.text(t.pointSeance.deCote.miennes), findsOneWidget);
+      expect(_cle('point-seance-envoye'), findsNothing);
       await envoyerLeCahier(tester);
       await stabiliser(tester);
       expect(port.essais.last.correction, isTrue);
@@ -276,6 +287,134 @@ void main() {
       expect(appareil.coffre.contenu, isEmpty);
     },
   );
+
+  testWidgets(
+    'deja envoye d un autre appareil, avec la vraie couche des avis : '
+    'la phrase reste, un double appui ne recouvre rien, les siennes se '
+    'revoient et ne se perdent pas',
+    (WidgetTester tester) async {
+      final _Appareil appareil = _Appareil();
+      final Map<String, Object?> deLautre = cahierBrut(envoye: true);
+      final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+      await appareil.ouvrir(tester, port, avis: true);
+      await repondre(tester, 'e1', ReponsePoint.acquis);
+      await repondre(tester, 'e3', ReponsePoint.aRenforcer);
+      await relireLeCahier(tester);
+      port
+        ..refus = RefusPoint.dejaEnvoye
+        ..point = deLautre;
+      final Finder envoyer = find.byKey(CartesCahier.cleEnvoyer);
+      await tester.ensureVisible(envoyer);
+      await tester.pump();
+      final Offset la = tester.getCenter(envoyer);
+      await tester.tapAt(la);
+      port.refus = null;
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+        await tester.tapAt(la);
+      }
+      await stabiliser(tester);
+      await tester.pump(const Duration(seconds: 8));
+      expect(port.essais, hasLength(1));
+      // En haut, et dans la page.
+      expect(find.text(t.pointSeance.refusDejaEnvoye), findsOneWidget);
+      expect(find.text(t.pointSeance.deCote.titre), findsOneWidget);
+      expect(find.byType(PointSeancePage), findsOneWidget);
+      // Ce que le serveur a : Chams « A suivi ».
+      Finder ligne(String e, String mots) => find.descendant(
+        of: _cle('cahier-ligne-$e'),
+        matching: find.textContaining(mots),
+      );
+      expect(ligne('e3', t.pointSeance.aSuivi), findsOneWidget);
+      expect(find.textContaining(t.cahierEleve.pasEnregistre), findsNothing);
+
+      // L'application fermee, elles attendent encore.
+      await appareil.fermer(tester);
+      await appareil.ouvrir(tester, port, avis: true);
+      expect(find.text(t.pointSeance.deCote.titre), findsOneWidget);
+      // Un double appui sur « Revoir » n'y revient pas aussitot.
+      final Finder revoir = find.byKey(CartesCahier.cleEchanger);
+      await tester.ensureVisible(revoir);
+      await tester.tap(revoir);
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.tap(revoir);
+      await stabiliser(tester);
+      expect(find.text(t.pointSeance.deCote.miennes), findsOneWidget);
+      expect(ligne('e3', t.pointSeance.aRenforcer), findsOneWidget);
+      expect(ligne('e3', t.cahierEleve.pasEnregistre), findsOneWidget);
+      // Revenir a ce qui est enregistre, puis encore aux siennes : rien ne se perd.
+      await toucherVisible(tester, revoir);
+      expect(ligne('e3', t.pointSeance.aSuivi), findsOneWidget);
+      await toucherVisible(tester, revoir);
+      await envoyerLeCahier(tester);
+      await stabiliser(tester);
+      expect(port.essais.last.correction, isTrue);
+      expect(port.envois.single['e3'], ReponsePoint.aRenforcer);
+      expect(appareil.coffre.contenu, isEmpty);
+    },
+  );
+
+  testWidgets('delai passe : la page montre le serveur, dit que rien n est '
+      'parti, et laisse relire les siennes', (WidgetTester tester) async {
+    final _Appareil appareil = _Appareil();
+    final FauxPointSeance port = FauxPointSeance(
+      point: cahierBrut(envoye: true),
+    );
+    await appareil.ouvrir(tester, port, avis: true);
+    await repondre(tester, 'e3', ReponsePoint.aRenforcer);
+    port
+      ..refus = RefusPoint.delaiDepasse
+      ..point = <String, Object?>{
+        ...cahierBrut(envoye: true),
+        'peut_envoyer': false,
+      };
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    await tester.pump(const Duration(seconds: 8));
+    expect(port.envois, isEmpty);
+    expect(find.text(t.pointSeance.deCote.titre), findsOneWidget);
+    expect(find.text(t.pointSeance.refusDelai), findsNWidgets(2));
+    expect(find.textContaining(t.cahierEleve.pasEnregistre), findsNothing);
+    await toucherVisible(tester, find.byKey(CartesCahier.cleEchanger));
+    expect(
+      find.descendant(
+        of: _cle('cahier-ligne-e3'),
+        matching: find.textContaining(t.pointSeance.aRenforcer),
+      ),
+      findsOneWidget,
+    );
+    expect(_cle('point-seance-envoyer'), findsNothing);
+  });
+
+  testWidgets('reponse changee pendant l attente : dite « pas enregistree », '
+      'encore apres le depart de l ancienne', (WidgetTester tester) async {
+    final _Appareil appareil = _Appareil();
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    final GoRouter routeur = await appareil.ouvrir(tester, port);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await appareil.couper(tester, port, vraiment: true);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    routeur.go(Routes.enseignantATerminer);
+    await stabiliser(tester);
+    unawaited(routeur.push<void>(Routes.pointSeancePour('s1')));
+    await stabiliser(tester);
+    await repondre(tester, 'e3', ReponsePoint.aRenforcer);
+    await relireLeCahier(tester);
+    final Finder dit = find.descendant(
+      of: _cle('cahier-ligne-e3'),
+      matching: find.textContaining(t.cahierEleve.pasEnregistre),
+    );
+    expect(dit, findsOneWidget);
+    await appareil.couper(tester, port, vraiment: false);
+    expect(port.envois, hasLength(1));
+    expect(_cle('point-seance-en-route'), findsNothing);
+    expect(dit, findsOneWidget);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.envois.last['e3'], ReponsePoint.aRenforcer);
+    expect(port.essais.last.correction, isTrue);
+  });
 
   testWidgets(
     'parti sans la personne et refuse : ses reponses lui reviennent',

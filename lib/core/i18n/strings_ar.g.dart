@@ -3525,7 +3525,7 @@ class _Traductions$cahierEleve$ar extends Traductions$cahierEleve$fr {
 	@override String get absentRecoit => 'غائب. درس الفصل بانتظاره ليستدركه.';
 	@override String get enPartieRecoit => 'حضر جزءًا من الحصة. درس الفصل بانتظاره ليستدركه.';
 	@override String get presenceInconnue => 'الحضور غير معروف بعد.';
-	@override String get passagePasEnvoye => 'لم يُرسل هذا المقطع الجديد بعد.';
+	@override String get pasEnregistre => 'تغيير لم يُحفظ بعد.';
 	@override String get sansPassage => 'لم يُسجَّل أي مقطع';
 	@override String get envoyer => 'إرسال الملخّص';
 	@override String get paieAttend => 'ما دام هذا الملخّص ناقصًا، يبقى راتب الشهر معلَّقًا.';
@@ -3588,7 +3588,8 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
 	@override String get refusPresents => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.';
 	@override String get refusAcces => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.';
-	@override String get refusDejaEnvoye => 'هذا الملخّص مُرسَل من قبل. إجاباتك هنا محفوظة: راجعها، ثم احفظ التصحيح عند الحاجة.';
+	@override String get refusDejaEnvoye => 'هذا الملخّص مُرسَل من قبل، وإجاباتك هنا لم تُرسَل. هي محفوظة، ويمكنك مراجعتها في صفحة الملخّص.';
+	@override late final _Traductions$pointSeance$deCote$ar deCote = _Traductions$pointSeance$deCote$ar._(_root);
 	@override String get pasGardeTitre => 'لا شيء يُحفظ على هذا الجهاز';
 	@override String get pasGarde => 'مساحة التخزين ممتلئة أو محجوبة. أرسل الملخّص قبل إغلاق هذه الصفحة.';
 	@override String get pasGardeEnvoi => 'لم يُرسَل ملخّصك بعد، ولم يتمكّن هذا الجهاز من حفظه. أبقِ التطبيق مفتوحًا إلى أن يُرسَل.';
@@ -18830,6 +18831,21 @@ class _Traductions$cahierEleve$remarques$ar extends Traductions$cahierEleve$rema
 	@override String get lecture => 'القراءة';
 	@override String get prononciation => 'النطق';
 	@override String get memorisation => 'الحفظ';
+}
+
+// Path: pointSeance.deCote
+class _Traductions$pointSeance$deCote$ar extends Traductions$pointSeance$deCote$fr {
+	_Traductions$pointSeance$deCote$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إجاباتك هنا لم تُرسَل';
+	@override String get dejaEnvoye => 'سبق إرسال هذا الملخّص، ربما من جهاز آخر. تعرض هذه الصفحة ما هو مسجَّل.';
+	@override String get revoir => 'مراجعة إجاباتي';
+	@override String get miennes => 'إجاباتك، ولم تُرسَل';
+	@override String get remplace => 'إن حفظت التصحيح حلّت محلّ ما هو مسجَّل.';
+	@override String get revenir => 'عرض ما هو مسجَّل';
 }
 
 // Path: pointSeance.revenus

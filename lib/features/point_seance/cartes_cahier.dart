@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/coran/corpus_tanzil.dart' show premierVersetDeLaPage;
 import '../../core/fraicheur/avis_ephemere.dart'
     show AvisEphemereControleur, avisEphemereProvider;
 import '../../core/i18n/elision.dart';
@@ -28,10 +29,8 @@ import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/suivi/texte_programme.dart';
-import '../../core/tc_coran/moteur_mushaf.dart';
-import '../../core/tc_coran/page_mushaf_vm.dart';
-import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, heureChezMoi;
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_elevation.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -113,6 +112,12 @@ class CartesCahier extends ConsumerStatefulWidget {
   /// Voir [cleConfirmer].
   static const Key clePourTous = ValueKey<String>('cahier-pour-tous');
 
+  /// Le bandeau des reponses mises de cote.
+  static const Key cleDeCote = ValueKey<String>('cahier-de-cote');
+
+  /// Son lien : les revoir, ou revenir a ce qui est enregistre.
+  static const Key cleEchanger = ValueKey<String>('cahier-de-cote-echanger');
+
   /// La carte de l'eleve [id].
   static Key cleCarte(String id) => ValueKey<String>('cahier-carte-$id');
 
@@ -149,6 +154,19 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   final Map<String, List<List<PassageCahier>>> _avant =
       <String, List<List<PassageCahier>>>{};
 
+  /// Les reponses mises de cote : celles d'ici, que le serveur a refusees, ou,
+  /// quand la page les montre ([_miennes]), ce qui se changeait sur le point
+  /// enregistre.
+  BrouillonPoint? _autre;
+  bool _miennes = false;
+
+  /// Le serveur vient de dire que le delai est passe ; la page relue le dira
+  /// aussi.
+  bool _tropTard = false;
+
+  Timer? _secondAppui;
+  bool _sansGarder = false;
+
   late final TextEditingController _note;
   bool _envoi = false;
   String? _echec;
@@ -166,12 +184,22 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   @override
   void initState() {
     super.initState();
+    _note = TextEditingController();
+    _reprendre();
+    _note.addListener(_noteChangee);
+    if (_point.envoye || _autre != null) _laisserPasserLeSecondAppui();
+  }
+
+  /// La page repart de ce que l'appareil garde pour ce point, sinon de ce que le
+  /// serveur a.
+  void _reprendre() {
     final EnvoiCahier? envoi = ref.read(envoisCahierProvider)[_point.seanceId];
     final BrouillonPoint? garde =
         ref.read(brouillonsPointProvider)[_point.seanceId] ??
         envoi?.versBrouillon();
-    // Prepare comme neuf sur un cahier deja envoye d'ailleurs : ce qui est au
-    // serveur fait foi. Une correction, elle, se montre toujours.
+    // Prepare comme neuf sur un cahier deja envoye d'ailleurs, ou le delai
+    // passe : ce qui est au serveur fait foi, et le reste attend de cote. Une
+    // correction, elle, se montre toujours.
     final bool repris =
         garde != null &&
         _modifiable &&
@@ -179,18 +207,20 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             garde.correction ||
             (envoi?.avant.isNotEmpty ?? false));
     if (repris) {
-      _reponses.addAll(garde.reponses);
-      _passages.addAll(garde.passages);
-      _remarques.addAll(garde.remarques);
-      _confirmes.addAll(garde.confirmes);
-      _ajoutes.addAll(garde.ajoutes);
+      _autre = garde.deCote;
+      _miennes = garde.miennes;
+    } else {
+      _miennes = false;
+      final BrouillonPoint? autre = garde == null || garde.miennes
+          ? garde
+          : garde.deCote ?? garde;
+      // Encore en route, il n'est pas refuse.
+      _autre = envoi == null && (autre?.repond ?? false) ? autre : null;
     }
-    _note = TextEditingController(
-      text: (repris ? garde.note : null) ?? _point.note ?? '',
-    )..addListener(_noteChangee);
+    _montrer(repris ? garde : null);
     // Un cahier envoye s'ouvre sur la relecture ; sinon la ou l'on etait.
     final List<ElevePoint> eleves = _eleves;
-    _ici = _point.envoye || !_modifiable || eleves.isEmpty
+    _ici = _point.envoye || !_modifiable || _autre != null || eleves.isEmpty
         ? null
         : repris &&
               (garde.ici == _relectureIci || _confirmes.length >= eleves.length)
@@ -201,6 +231,66 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 orElse: () => eleves.first,
               )
               .eleveId;
+  }
+
+  /// Les gestes de [b] a la place de ceux de la page ; `null` : aucun.
+  void _montrer(BrouillonPoint? b) {
+    for (final Map<String, Object?> m in <Map<String, Object?>>[
+      _reponses,
+      _passages,
+      _remarques,
+      _avant,
+    ]) {
+      m.clear();
+    }
+    _confirmes.clear();
+    _ajoutes.clear();
+    _remplies.clear();
+    _modele = null;
+    _echec = null;
+    if (b != null) {
+      _reponses.addAll(b.reponses);
+      _passages.addAll(b.passages);
+      _remarques.addAll(b.remarques);
+      _ajoutes.addAll(b.ajoutes);
+      _confirmes.addAll(b.confirmes);
+    }
+    _sansGarder = true;
+    _note.text = b?.note ?? _point.note ?? '';
+    _sansGarder = false;
+  }
+
+  /// Le bouton qui vient d'apparaitre ne prend pas le second d'un double appui :
+  /// il etait pour celui d'avant.
+  void _laisserPasserLeSecondAppui() {
+    _secondAppui?.cancel();
+    _secondAppui = Timer(AppDelais.secondAppui, () {});
+  }
+
+  bool get _tropTot => _secondAppui?.isActive ?? false;
+
+  /// Le point que le serveur a deja se relit : rien ne part sans l'avoir montre.
+  bool get _attendLeServeur =>
+      _autre != null &&
+      !_point.envoye &&
+      (ref.read(brouillonsPointProvider)[_point.seanceId]?.correction ?? false);
+
+  /// Montre les reponses mises de cote a la place de celles de la page, qui
+  /// prennent leur place : aucune des deux ne se perd.
+  void _echanger() {
+    if (_tropTot || _envoi) return;
+    final BrouillonPoint autre = _autre!;
+    setState(() {
+      final BrouillonPoint ici = _brouillon(seul: true);
+      _miennes = !_miennes;
+      _autre = ici;
+      _montrer(autre);
+      // Revues, pas confirmees : elles ne sont pas enregistrees.
+      _confirmes.clear();
+      _ici = null;
+    });
+    _laisserPasserLeSecondAppui();
+    _garder();
   }
 
   @override
@@ -216,6 +306,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
 
   @override
   void dispose() {
+    _secondAppui?.cancel();
     _note.dispose();
     super.dispose();
   }
@@ -245,41 +336,61 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
 
   /// Quelque chose differe de ce que le serveur a deja : sans changement, une
   /// correction n'est pas proposee, et le meme cahier ne repart pas.
-  bool get _change {
-    final Map<String, ReponsePoint> reponses = _toutesReponses;
-    return _ajoutes.isNotEmpty ||
-        _note.text.trim() != (_point.note ?? '').trim() ||
-        _point.eleves.any(
-          (ElevePoint e) =>
-              reponses[e.eleveId] != e.reponse ||
-              !listEquals(passagesComplets(_passagesDe(e)), e.passages) ||
-              !setEquals(_remarquesDe(e), e.remarques),
-        );
-  }
+  bool get _change =>
+      _ajoutes.isNotEmpty ||
+      _note.text.trim() != (_point.note ?? '').trim() ||
+      _point.eleves.any(_differeDuServeur);
+
+  bool _differeDuServeur(ElevePoint e) =>
+      _differe(e, e.reponse, e.passages, e.remarques);
+
+  bool _differe(
+    ElevePoint e,
+    ReponsePoint? reponse,
+    List<PassageCahier> passages,
+    Set<RemarquePoint> remarques,
+  ) =>
+      _toutesReponses[e.eleveId] != reponse ||
+      !listEquals(passagesComplets(_passagesDe(e)), passages) ||
+      !setEquals(_remarquesDe(e), remarques);
+
+  /// Ce que la carte de [e] montre n'est ni au serveur, ni dans l'envoi
+  /// [enRoute].
+  bool _pasEnregistre(ElevePoint e, EnvoiCahier? enRoute) => enRoute != null
+      ? _differe(
+          e,
+          enRoute.reponses[e.eleveId],
+          enRoute.passages[e.eleveId] ?? const <PassageCahier>[],
+          enRoute.remarques[e.eleveId] ?? const <RemarquePoint>{},
+        )
+      : _point.envoye && _differeDuServeur(e);
 
   void _garder() {
     if (!_modifiable) return;
     unawaited(
       ref
           .read(brouillonsPointProvider.notifier)
-          .garder(
-            _point.seanceId,
-            BrouillonPoint(
-              correction: _point.envoye,
-              reponses: Map<String, ReponsePoint>.of(_reponses),
-              note: _note.text == (_point.note ?? '') ? null : _note.text,
-              passages: Map<String, List<PassageCahier>>.of(_passages),
-              remarques: Map<String, Set<RemarquePoint>>.of(_remarques),
-              confirmes: Set<String>.of(_confirmes),
-              ajoutes: Set<String>.of(_ajoutes),
-              ici: _ici ?? _relectureIci,
-            ),
-          ),
+          .garder(_point.seanceId, _brouillon()),
     );
   }
 
+  /// Les gestes de la page ; [seul] : sans ceux mis de cote.
+  BrouillonPoint _brouillon({bool seul = false}) => BrouillonPoint(
+    correction: _point.envoye,
+    reponses: Map<String, ReponsePoint>.of(_reponses),
+    note: _note.text == (_point.note ?? '') ? null : _note.text,
+    passages: Map<String, List<PassageCahier>>.of(_passages),
+    remarques: Map<String, Set<RemarquePoint>>.of(_remarques),
+    confirmes: Set<String>.of(_confirmes),
+    ajoutes: Set<String>.of(_ajoutes),
+    ici: _ici ?? _relectureIci,
+    deCote: seul ? null : _autre,
+    miennes: !seul && _miennes,
+  );
+
   /// Une note changee suffit a proposer la correction.
   void _noteChangee() {
+    if (_sansGarder) return;
     setState(() {});
     _garder();
   }
@@ -482,7 +593,8 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   }
 
   Future<void> _envoyer() async {
-    if (_envoi || ref.read(portPointSeanceProvider) == null) return;
+    if (_envoi || _tropTot || _attendLeServeur) return;
+    if (ref.read(portPointSeanceProvider) == null) return;
     if (_point.envoye && !_change) return;
     if (_eleves.any(_manqueFin)) return;
     // Lu avant l'attente : le cahier recu ne doit plus etre reclame, meme si la
@@ -556,20 +668,22 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
         fermer();
       }
     } on EchecPointSeance catch (e) {
-      // Deja envoye : ce que le serveur a fait foi.
-      if (e.refus == RefusPoint.dejaEnvoye) {
-        portee
-            .read(avisEphemereProvider.notifier)
-            .echec(t.pointSeance.refusDejaEnvoye);
+      // Deja envoye, ou trop tard : ce que le serveur a fait foi. Les reponses
+      // d'ici sont de cote, la page le dit (`_deCote`) ; l'avis du haut n'est
+      // qu'un echo, qui reste quand la page se relit.
+      if (e.refus == RefusPoint.dejaEnvoye ||
+          e.refus == RefusPoint.delaiDepasse) {
+        portee.read(avisEphemereProvider.notifier).echec(_phraseRefus(e.refus));
         portee.invalidate(pointSeanceProvider(seanceId));
         relireApresPoint(portee.invalidate);
+        if (mounted && e.refus == RefusPoint.delaiDepasse) {
+          setState(() => _tropTard = true);
+        }
+        return;
       }
       if (!mounted) return;
       setState(() => _echec = _phraseRefus(e.refus));
-      if (e.refus == RefusPoint.presentsChanges ||
-          e.refus == RefusPoint.delaiDepasse) {
-        widget.onRelire();
-      }
+      if (e.refus == RefusPoint.presentsChanges) widget.onRelire();
     } on Object {
       if (mounted) setState(() => _echec = t.pointSeance.refusReseau);
     } finally {
@@ -583,6 +697,18 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       envoisCahierProvider.select(
         (Map<String, EnvoiCahier> e) => e[_point.seanceId],
       ),
+    );
+    // Refuses pendant que la page est ouverte, avec ou sans la personne : la
+    // page revient a ce que le serveur a.
+    ref.listen<BrouillonPoint?>(
+      brouillonsPointProvider.select(
+        (Map<String, BrouillonPoint> b) => b[_point.seanceId]?.deCote,
+      ),
+      (BrouillonPoint? _, BrouillonPoint? autre) {
+        if (autre == null || identical(autre, _autre)) return;
+        setState(_reprendre);
+        _laisserPasserLeSecondAppui();
+      },
     );
     final Set<PlaceCoffre> pasGardes = ref.watch(pasGardesProvider);
     final String? attente = _envoi
@@ -613,6 +739,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           ),
           Ecart.vXl,
         ],
+        if (_autre != null) ...<Widget>[_deCote(), Ecart.vXl],
         if (_modifiable) ...<Widget>[
           SelecteurProfils(
             profils: <ProfilSelectionnable>[
@@ -620,10 +747,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 ProfilSelectionnable(
                   id: e.eleveId,
                   prenom: e.prenom,
-                  etat: _confirmes.contains(e.eleveId) || _point.envoye
+                  etat: _confirme(e.eleveId)
                       ? t.cahierEleve.etats.confirme
                       : t.cahierEleve.etats.aConfirmer,
-                  point: _confirmes.contains(e.eleveId) || _point.envoye
+                  point: _confirme(e.eleveId)
                       ? PointStatut.succes
                       : PointStatut.neutre,
                 ),
@@ -667,6 +794,34 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       ],
     );
   }
+
+  bool _confirme(String id) =>
+      _confirmes.contains(id) || (_point.envoye && !_miennes);
+
+  /// Les reponses d'ici que le serveur n'a pas : la page le dit, et mene des unes
+  /// aux autres.
+  Widget _deCote() => BandeauAttention(
+    key: CartesCahier.cleDeCote,
+    titre: _miennes ? t.pointSeance.deCote.miennes : t.pointSeance.deCote.titre,
+    message: !_modifiable && _point.envoye && !_miennes
+        // Le bandeau du point enregistre, juste dessous, dit deja le delai.
+        ? ''
+        : !_modifiable || _tropTard
+        ? t.pointSeance.refusDelai
+        : _miennes
+        ? t.pointSeance.deCote.remplace
+        : t.pointSeance.deCote.dejaEnvoye,
+    action: _attendLeServeur
+        ? null
+        : LienFleche(
+            key: CartesCahier.cleEchanger,
+            libelle: _miennes
+                ? t.pointSeance.deCote.revenir
+                : t.pointSeance.deCote.revoir,
+            alignerEnDebut: true,
+            onPress: _echanger,
+          ),
+  );
 
   /// Le bouton de la carte, colle au bas de l'ecran tant qu'elle depasse.
   Widget _bas(BuildContext context, ElevePoint e) {
@@ -841,8 +996,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   /// Ouvre la carte de [e] ; apres le delai, la ligne se lit seulement.
   VoidCallback? _ouvrir(ElevePoint e) {
     if (!_modifiable) return null;
-    return () =>
-        _aller(_eleves.indexWhere((ElevePoint x) => x.eleveId == e.eleveId));
+    return () {
+      if (_tropTot) return;
+      _aller(_eleves.indexWhere((ElevePoint x) => x.eleveId == e.eleveId));
+    };
   }
 
   /// Le bouton plein de l'ecran, le seul : confirmer, ou envoyer.
@@ -872,7 +1029,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (_point.envoye) ...<Widget>[
+        if (_point.envoye && !_miennes) ...<Widget>[
           BandeauAttention(
             key: const ValueKey<String>('point-seance-envoye'),
             ton: TonEtat.succes,
@@ -889,7 +1046,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 : t.pointSeance.envoyeFige,
           ),
           Ecart.vXl,
-        ] else if (!_modifiable) ...<Widget>[
+        ] else if (!_modifiable && !_miennes) ...<Widget>[
           Text(
             t.pointSeance.pasEncoreEnvoye,
             key: const ValueKey<String>('point-seance-pas-envoye'),
@@ -908,13 +1065,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 legende: _resume(
                   e,
                   reponses[e.eleveId],
-                  // Change pendant l'attente : ce qui partira est l'ancien.
-                  pasParti:
-                      enRoute != null &&
-                      !listEquals(
-                        passagesComplets(_passagesDe(e)),
-                        enRoute.passages[e.eleveId] ?? const <PassageCahier>[],
-                      ),
+                  pasEnregistre: _pasEnregistre(e, enRoute),
                 ),
                 onPress: _ouvrir(e),
               ),
@@ -960,7 +1111,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 onPress: () => _aller(_eleves.indexOf(sansReponse)),
               ),
             )
-          else if (!_point.envoye || _change)
+          else if ((!_point.envoye || _change) && !_attendLeServeur)
             _action(
               CartesCahier.cleEnvoyer,
               _point.envoye ? t.pointSeance.corriger : t.cahierEleve.envoyer,
@@ -971,9 +1122,9 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             // Guide de l'enseignant, partie 5 (P7) : dit avant l'envoi.
             Text(t.cahierEleve.paieAttend, style: doux),
           ],
-        ] else if ((_point.note ?? '').isNotEmpty) ...<Widget>[
+        ] else if (_note.text.isNotEmpty) ...<Widget>[
           Ecart.vLg,
-          Text(t.historiqueSeances.noteDe(note: _point.note!)),
+          Text(t.historiqueSeances.noteDe(note: _note.text)),
         ],
       ],
     );
@@ -983,18 +1134,18 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   String _resume(
     ElevePoint e,
     ReponsePoint? reponse, {
-    required bool pasParti,
+    required bool pasEnregistre,
   }) => <String>[
     for (final PassageCahier p in passagesComplets(_passagesDe(e)))
       p.revision
           ? t.cahierEleve.revisionDe(quoi: passageEnEntier(p.passage))
           : passageEnEntier(p.passage),
-    if (pasParti) t.cahierEleve.passagePasEnvoye,
     if (_sansFin(e))
       t.cahierEleve.finManque
     else if (_passagesDe(e).isEmpty)
       t.cahierEleve.sansPassage,
     if (reponse != null) phraseReponsePoint(reponse, _remarquesDe(e)),
+    if (pasEnregistre) t.cahierEleve.pasEnregistre,
   ].join('\n');
 }
 
@@ -1061,34 +1212,22 @@ class _CarteEleve extends ConsumerWidget {
 
   /// Un passage de depart dans le Coran : le premier verset de la page montree
   /// en classe, sinon le debut du Coran.
-  Future<Passage> _depart(WidgetRef ref) async {
-    final int? page = pageMontree;
-    if (page != null) {
-      try {
-        final PageMushafVM vue = await ref.read(
-          pageMushafProvider(page).future,
-        );
-        for (final SectionLigne ligne in vue.lignes) {
-          for (final SegmentVersetLigne s in ligne.segments) {
-            return Passage(
-              support: supportCoran,
-              debut: Borne(s.ayah, ou: '${s.sourate}'),
-            );
-          }
-        }
-      } on Object {
-        // La page ne s'est pas lue : on part du debut du Coran.
-      }
-    }
-    return const Passage(
+  ///
+  /// Rien n'attend : une page que personne n'affiche ne se compose pas (Riverpod
+  /// 3), et la feuille restait ouverte (26/12/2026).
+  Passage _depart() {
+    final ({int sourate, int verset}) premier = premierVersetDeLaPage(
+      pageMontree ?? 1,
+    );
+    return Passage(
       support: supportCoran,
-      debut: Borne(1, ou: '1'),
+      debut: Borne(premier.verset, ou: '${premier.sourate}'),
     );
   }
 
   /// Le document du passage : le Coran, ou un de nos livres, ouvert a son debut ;
   /// `null` quand la personne referme sans choisir.
-  Future<Passage?> _choisirDocument(BuildContext context, WidgetRef ref) =>
+  Future<Passage?> _choisirDocument(BuildContext context) =>
       AppBottomSheet.ouvrir<Passage>(
         context,
         titre: t.cahierEleve.quelDocument,
@@ -1098,10 +1237,7 @@ class _CarteEleve extends ConsumerWidget {
               cle: const ValueKey<String>('cahier-document-coran'),
               icone: AppIcons.coran,
               libelle: t.eleve.coran.titre,
-              onPress: () async {
-                final Passage depart = await _depart(ref);
-                if (feuille.mounted) Navigator.of(feuille).pop(depart);
-              },
+              onPress: () => Navigator.of(feuille).pop(_depart()),
             ),
             for (final LivreClasse livre in LivreClasse.values)
               LigneRubrique(
@@ -1126,7 +1262,7 @@ class _CarteEleve extends ConsumerWidget {
     WidgetRef ref, {
     int? i,
   }) async {
-    final Passage? choisi = await _choisirDocument(context, ref);
+    final Passage? choisi = await _choisirDocument(context);
     if (choisi == null) return;
     if (i == null) {
       onPassages(<PassageCahier>[PassageCahier(choisi)]);
@@ -1164,7 +1300,7 @@ class _CarteEleve extends ConsumerWidget {
   }) async {
     final Passage? depart =
         (revision ? null : _suiteDeLaLecon()) ??
-        await _choisirDocument(context, ref);
+        await _choisirDocument(context);
     if (depart == null) return;
     onPassages(<PassageCahier>[
       ...passages,

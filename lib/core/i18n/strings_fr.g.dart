@@ -6687,8 +6687,8 @@ class Traductions$cahierEleve$fr {
 	/// fr: 'Présence pas encore connue.'
 	String get presenceInconnue => 'Présence pas encore connue.';
 
-	/// fr: 'Ce nouveau passage n'est pas encore envoyé.'
-	String get passagePasEnvoye => 'Ce nouveau passage n\'est pas encore envoyé.';
+	/// fr: 'Changement pas encore enregistré.'
+	String get pasEnregistre => 'Changement pas encore enregistré.';
 
 	/// fr: 'Aucun passage noté'
 	String get sansPassage => 'Aucun passage noté';
@@ -6858,8 +6858,10 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.'
 	String get refusAcces => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.';
 
-	/// fr: 'Ce point est déjà envoyé. Vos réponses d'ici sont gardées : relisez-les, puis enregistrez la correction si besoin.'
-	String get refusDejaEnvoye => 'Ce point est déjà envoyé. Vos réponses d\'ici sont gardées : relisez-les, puis enregistrez la correction si besoin.';
+	/// fr: 'Ce point de fin de séance était déjà envoyé. Vos réponses d'ici ne sont pas envoyées. Elles sont gardées : revoyez-les sur la page du point.'
+	String get refusDejaEnvoye => 'Ce point de fin de séance était déjà envoyé. Vos réponses d\'ici ne sont pas envoyées. Elles sont gardées : revoyez-les sur la page du point.';
+
+	late final Traductions$pointSeance$deCote$fr deCote = Traductions$pointSeance$deCote$fr.internal(_root);
 
 	/// fr: 'Rien n'est gardé sur cet appareil'
 	String get pasGardeTitre => 'Rien n\'est gardé sur cet appareil';
@@ -37466,6 +37468,33 @@ class Traductions$cahierEleve$remarques$fr {
 
 	/// fr: 'Mémorisation'
 	String get memorisation => 'Mémorisation';
+}
+
+// Path: pointSeance.deCote
+class Traductions$pointSeance$deCote$fr {
+	Traductions$pointSeance$deCote$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vos réponses d'ici ne sont pas envoyées'
+	String get titre => 'Vos réponses d\'ici ne sont pas envoyées';
+
+	/// fr: 'Ce point était déjà envoyé, d'un autre appareil par exemple. Cette page montre ce qui est enregistré.'
+	String get dejaEnvoye => 'Ce point était déjà envoyé, d\'un autre appareil par exemple. Cette page montre ce qui est enregistré.';
+
+	/// fr: 'Revoir mes réponses'
+	String get revoir => 'Revoir mes réponses';
+
+	/// fr: 'Vos réponses, pas envoyées'
+	String get miennes => 'Vos réponses, pas envoyées';
+
+	/// fr: 'Si vous enregistrez la correction, elles remplacent ce qui est enregistré.'
+	String get remplace => 'Si vous enregistrez la correction, elles remplacent ce qui est enregistré.';
+
+	/// fr: 'Voir ce qui est enregistré'
+	String get revenir => 'Voir ce qui est enregistré';
 }
 
 // Path: pointSeance.revenus

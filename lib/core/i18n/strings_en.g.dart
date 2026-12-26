@@ -3426,7 +3426,7 @@ class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
 	@override String get absentRecoit => 'Absent. The class lesson is waiting, to catch up on.';
 	@override String get enPartieRecoit => 'Present for part of the class. The class lesson is waiting, to catch up on.';
 	@override String get presenceInconnue => 'Attendance not known yet.';
-	@override String get passagePasEnvoye => 'This new passage has not been sent yet.';
+	@override String get pasEnregistre => 'Change not saved yet.';
 	@override String get sansPassage => 'No passage noted';
 	@override String get envoyer => 'Send the check';
 	@override String get paieAttend => 'As long as this check is missing, the month\'s pay waits.';
@@ -3489,7 +3489,8 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'The correction period is over. To change an answer, write to the management.';
 	@override String get refusPresents => 'The list of students present has changed. The page was reloaded: check your answers, then send again.';
 	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
-	@override String get refusDejaEnvoye => 'This check has already been sent. Your answers here are kept: read them again, then save the correction if needed.';
+	@override String get refusDejaEnvoye => 'This check had already been sent. Your answers here have not been sent. They are kept: look at them on the check\'s page.';
+	@override late final _Traductions$pointSeance$deCote$en deCote = _Traductions$pointSeance$deCote$en._(_root);
 	@override String get pasGardeTitre => 'Nothing is being saved on this device';
 	@override String get pasGarde => 'Its storage is full or blocked. Send the check before you close this page.';
 	@override String get pasGardeEnvoi => 'Your check has not been sent yet, and this device could not save it. Keep the app open until it is sent.';
@@ -18057,6 +18058,21 @@ class _Traductions$cahierEleve$remarques$en extends Traductions$cahierEleve$rema
 	@override String get lecture => 'Reading';
 	@override String get prononciation => 'Pronunciation';
 	@override String get memorisation => 'Memorization';
+}
+
+// Path: pointSeance.deCote
+class _Traductions$pointSeance$deCote$en extends Traductions$pointSeance$deCote$fr {
+	_Traductions$pointSeance$deCote$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Your answers here have not been sent';
+	@override String get dejaEnvoye => 'This check had already been sent, perhaps from another device. This page shows what is on record.';
+	@override String get revoir => 'See my answers';
+	@override String get miennes => 'Your answers, not sent';
+	@override String get remplace => 'If you save the correction, they replace what is on record.';
+	@override String get revenir => 'See what is on record';
 }
 
 // Path: pointSeance.revenus

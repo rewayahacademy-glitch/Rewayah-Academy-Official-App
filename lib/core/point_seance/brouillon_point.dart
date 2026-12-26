@@ -28,7 +28,17 @@ class BrouillonPoint {
     this.confirmes = const <String>{},
     this.ajoutes = const <String>{},
     this.ici,
+    this.deCote,
+    this.miennes = false,
   });
+
+  /// L'autre version des reponses, quand le serveur a refuse celles d'ici : la
+  /// page en montre une, celle-ci attend. Rien ne se perd sans le dire.
+  final BrouillonPoint? deCote;
+
+  /// Avec [deCote], vrai : ce brouillon porte les reponses refusees, et
+  /// [deCote] ce que la personne a change sur le point enregistre.
+  final bool miennes;
 
   /// Les passages poses, par eleve.
   final Map<String, List<PassageCahier>> passages;
@@ -72,6 +82,8 @@ class BrouillonPoint {
       confirmes: _noms(json['confirmes']),
       ajoutes: _noms(json['ajoutes']),
       ici: json['ici'] as String?,
+      deCote: depuisJson(json['de_cote']),
+      miennes: json['miennes'] == true,
     );
   }
 
@@ -93,17 +105,21 @@ class BrouillonPoint {
     'confirmes': <String>[...confirmes],
     'ajoutes': <String>[...ajoutes],
     'ici': ?ici,
+    'de_cote': ?deCote?.versJson(),
+    if (miennes) 'miennes': true,
   };
 
   /// Rien n'a ete touche.
   bool get vide =>
-      reponses.isEmpty &&
-      note == null &&
-      passages.isEmpty &&
-      remarques.isEmpty &&
-      confirmes.isEmpty &&
-      ajoutes.isEmpty &&
-      ici == null;
+      !repond && confirmes.isEmpty && ici == null && deCote == null;
+
+  /// Porte quelque chose a envoyer, au-dela d'une carte ouverte.
+  bool get repond =>
+      reponses.isNotEmpty ||
+      (note ?? '').isNotEmpty ||
+      passages.isNotEmpty ||
+      remarques.isNotEmpty ||
+      ajoutes.isNotEmpty;
 }
 
 /// Vrai quand [reponse] peut etre donnee pour [eleve] : l'eleve tire et les
@@ -192,6 +208,8 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
             confirmes: brouillon.confirmes,
             ajoutes: brouillon.ajoutes,
             ici: brouillon.ici,
+            deCote: brouillon.deCote,
+            miennes: brouillon.miennes,
           );
     _touches.add(seanceId);
     state = <String, BrouillonPoint>{...state, seanceId: garde};
@@ -239,36 +257,49 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
     }
   }
 
-  /// [parti] n'a pas pu s'ecrire, le serveur avait deja un cahier : ce qui est
-  /// saisi ici reste, propose en correction. Rend vrai quand c'est garde.
-  Future<bool> proposerEnCorrection(String seanceId, BrouillonPoint parti) =>
-      _reprendreAvec(seanceId, parti, correction: true);
+  /// Le serveur refuse [parti] : il a deja un point, ou le delai est passe. Ce
+  /// qui est saisi ici se met de cote, la page montre ce que le serveur a. Rend
+  /// vrai quand c'est garde.
+  Future<bool> mettreDeCote(
+    String seanceId,
+    BrouillonPoint parti, {
+    required bool correction,
+  }) => garder(
+    seanceId,
+    BrouillonPoint(
+      correction: correction,
+      deCote: _avec(seanceId, parti, correction: correction),
+    ),
+  );
+
+  Future<bool> _reprendreAvec(
+    String seanceId,
+    BrouillonPoint parti, {
+    required bool correction,
+  }) => garder(seanceId, _avec(seanceId, parti, correction: correction));
 
   /// Les gestes de [parti], recouverts par ceux que la personne a repris.
-  Future<bool> _reprendreAvec(
+  BrouillonPoint _avec(
     String seanceId,
     BrouillonPoint parti, {
     required bool correction,
   }) {
     final BrouillonPoint? b = state[seanceId];
-    return garder(
-      seanceId,
-      BrouillonPoint(
-        correction: correction || (b?.correction ?? false),
-        reponses: <String, ReponsePoint>{...parti.reponses, ...?b?.reponses},
-        note: b?.note ?? parti.note,
-        passages: <String, List<PassageCahier>>{
-          ...parti.passages,
-          ...?b?.passages,
-        },
-        remarques: <String, Set<RemarquePoint>>{
-          ...parti.remarques,
-          ...?b?.remarques,
-        },
-        confirmes: b?.confirmes ?? parti.confirmes,
-        ajoutes: <String>{...parti.ajoutes, ...?b?.ajoutes},
-        ici: b?.ici,
-      ),
+    return BrouillonPoint(
+      correction: correction || (b?.correction ?? false),
+      reponses: <String, ReponsePoint>{...parti.reponses, ...?b?.reponses},
+      note: b?.note ?? parti.note,
+      passages: <String, List<PassageCahier>>{
+        ...parti.passages,
+        ...?b?.passages,
+      },
+      remarques: <String, Set<RemarquePoint>>{
+        ...parti.remarques,
+        ...?b?.remarques,
+      },
+      confirmes: b?.confirmes ?? parti.confirmes,
+      ajoutes: <String>{...parti.ajoutes, ...?b?.ajoutes},
+      ici: b?.ici,
     );
   }
 

@@ -217,6 +217,25 @@ void main() {
     expect(find.text(deHier), findsOneWidget);
   });
 
+  testWidgets(
+    '« Annuler » sur la carte : l avis du haut ne dit plus « revise »',
+    (WidgetTester tester) async {
+      await _carte(tester, FauxLecon(leconBrute()));
+      await tester.tap(find.byKey(CarteLecon.cleOuvrir));
+      await stabiliser(tester);
+      await tester.ensureVisible(find.byKey(CarteLecon.cleRevise));
+      await tester.tap(find.byKey(CarteLecon.cleRevise));
+      await stabiliser(tester);
+      String? avis() =>
+          ProviderScope.containerOf(tester.element(find.byType(CarteLecon)))
+              .read(avisEphemereProvider);
+      expect(avis(), t.lecon.reviseAujourdhui);
+      await tester.tap(find.byKey(CarteLecon.cleAnnuler));
+      await tester.pump();
+      expect(avis(), isNull);
+    },
+  );
+
   testWidgets('l avis du haut propose « Annuler », et vaut encore quand la '
       'carte n est plus la', (WidgetTester tester) async {
     for (final bool partie in <bool>[false, true]) {
