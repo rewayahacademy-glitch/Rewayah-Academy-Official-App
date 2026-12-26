@@ -173,8 +173,8 @@
         "many": "الطلاب الحاضرون: ⁨{n}⁩ من أصل ⁨{total}⁩.",
         "other": "الطلاب الحاضرون: ⁨{n}⁩ من أصل ⁨{total}⁩."
       },
-      "seanceTermineeCahierAttend": "دفتر المتابعة بانتظار معلوماتك.",
-      "seanceTermineeCahierDepose": "أُودع دفتر المتابعة، شكرًا.",
+      "seanceTermineeCahierAttend": "بقي أن تكتب ملخّص نهاية الحصة.",
+      "seanceTermineeCahierDepose": "أُرسل ملخّص نهاية الحصة.",
       "seanceTermineePhrases": "⁨{premiere}⁩ ⁨{suite}⁩",
       "inconnu": "يحتاج هذا الإشعار إلى نسخة أحدث من التطبيق. أعد تحميل الصفحة لقراءته.",
       "invitationEquipe": "تدعوك الإدارة للانضمام إلى فريقها.",

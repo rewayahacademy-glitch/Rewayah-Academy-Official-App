@@ -10468,8 +10468,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 		one: '${n} student present out of ${total}.',
 		other: '${n} students present out of ${total}.',
 	);
-	@override String get seanceTermineeCahierAttend => 'The handover notebook is waiting for your information.';
-	@override String get seanceTermineeCahierDepose => 'Notebook submitted, thank you.';
+	@override String get seanceTermineeCahierAttend => 'Your end-of-session check is still to be written.';
+	@override String get seanceTermineeCahierDepose => 'Your end-of-session check has been sent.';
 	@override String seanceTermineePhrases({required Object premiere, required Object suite}) => '${premiere} ${suite}';
 	@override String get inconnu => 'This notification needs a more recent version of the app. Reload the page to read it.';
 	@override String get invitationEquipe => 'The management invites you to join its team.';

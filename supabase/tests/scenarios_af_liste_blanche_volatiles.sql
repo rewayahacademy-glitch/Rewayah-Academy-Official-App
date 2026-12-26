@@ -70,6 +70,10 @@ declare
     -- presents seulement), public.point_seance_journal, et la page d'arret dans public.classe_position_reprise (sauf
     -- si une seance plus recente l'a deplacee). Aucune notification. Relue par l'agent.
     'point_seance_envoyer(uuid,jsonb,text,integer)',
+    -- CAHIER-PAR-ELEVE (25/12/2026) : l'enseignant envoie ou corrige le cahier d'une seance, passages compris. Memes
+    -- gardes que point_seance_envoyer, qu'elle appelle. Ce qu'elle ecrit en plus : public.point_seance_passages, les
+    -- remarques de public.point_seance_eleves, l'identifiant d'envoi du journal. Un envoi rejoue n'ecrit rien.
+    'cahier_envoyer(uuid,uuid,jsonb,jsonb,jsonb,text,integer,boolean)',
     -- PAIE-SUITE (11/12/2026, P5 du guide de l'enseignant) : la direction fixe le montant minimum a partir duquel les
     -- gains de remplacement sont verses. Qui peut appeler : admin (app_role() = 'admin', app_account_valid()). Ce
     -- qu'elle ecrit : une ligne de public.paie_minimum_remplacement (mois en cours ou a venir, jamais un mois passe,

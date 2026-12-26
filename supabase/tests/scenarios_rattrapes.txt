@@ -281,3 +281,5 @@ scenarios_choix_individuel.sql
 scenarios_avis_cours_individuel.sql
 # La place lue et l'affichage suivent la personne ; chez un parent, ceux de l'enfant ; regarder n'écrit rien (24/12).
 scenarios_reprendre.sql
+# Le cahier par élève, étape 1 (25/12) : passages, envoi rejoué, proposition, absent, remplaçant, avis.
+scenarios_cahier_par_eleve.sql

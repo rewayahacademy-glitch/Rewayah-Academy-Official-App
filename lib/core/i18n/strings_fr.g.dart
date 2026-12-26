@@ -21808,11 +21808,11 @@ class Traductions$notifications$evenements$fr {
 		other: '${n} élèves présents sur ${total}.',
 	);
 
-	/// fr: 'Le cahier de transmission attend vos informations.'
-	String get seanceTermineeCahierAttend => 'Le cahier de transmission attend vos informations.';
+	/// fr: 'Votre point de fin de séance est à écrire.'
+	String get seanceTermineeCahierAttend => 'Votre point de fin de séance est à écrire.';
 
-	/// fr: 'Cahier déposé, merci.'
-	String get seanceTermineeCahierDepose => 'Cahier déposé, merci.';
+	/// fr: 'Votre point de fin de séance est envoyé.'
+	String get seanceTermineeCahierDepose => 'Votre point de fin de séance est envoyé.';
 
 	/// fr: '{premiere} {suite}'
 	String seanceTermineePhrases({required Object premiere, required Object suite}) => '${premiere} ${suite}';

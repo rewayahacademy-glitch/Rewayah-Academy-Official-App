@@ -11420,8 +11420,8 @@
         "one": "{n} student present out of {total}.",
         "other": "{n} students present out of {total}."
       },
-      "seanceTermineeCahierAttend": "The handover notebook is waiting for your information.",
-      "seanceTermineeCahierDepose": "Notebook submitted, thank you.",
+      "seanceTermineeCahierAttend": "Your end-of-session check is still to be written.",
+      "seanceTermineeCahierDepose": "Your end-of-session check has been sent.",
       "seanceTermineePhrases": "{premiere} {suite}",
       "inconnu": "This notification needs a more recent version of the app. Reload the page to read it.",
       "invitationEquipe": "The management invites you to join its team.",
