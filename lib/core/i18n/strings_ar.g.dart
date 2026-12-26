@@ -3525,6 +3525,7 @@ class _Traductions$cahierEleve$ar extends Traductions$cahierEleve$fr {
 	@override String get absentRecoit => 'غائب. درس الفصل بانتظاره ليستدركه.';
 	@override String get enPartieRecoit => 'حضر جزءًا من الحصة. درس الفصل بانتظاره ليستدركه.';
 	@override String get presenceInconnue => 'الحضور غير معروف بعد.';
+	@override String get passagePasEnvoye => 'لم يُرسل هذا المقطع الجديد بعد.';
 	@override String get sansPassage => 'لم يُسجَّل أي مقطع';
 	@override String get envoyer => 'إرسال الملخّص';
 	@override String get paieAttend => 'ما دام هذا الملخّص ناقصًا، يبقى راتب الشهر معلَّقًا.';

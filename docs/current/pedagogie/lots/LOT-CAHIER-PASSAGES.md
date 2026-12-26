@@ -137,8 +137,9 @@ puis Bilal » ; tout relire ; « Envoyer le point ». « Même passage pour tout
 « révision », jamais la réponse, et garde les cartes déjà confirmées en le disant. « Changer de document » passe du Coran à un
 de nos livres. Un seul élève : sa carte s'envoie directement (sa réponse, puis « Envoyer » : deux touchers au lieu d'un).
 
-**L'élève et sa famille** (`carte_lecon.dart`, un seul composant) : accueil de l'élève, accueil accessible, accueil de la
-famille pour l'enfant choisi. La leçon s'ouvre sur place, coloriée. Sans leçon, rien. L'historique dit, cours par cours, les
+**L'élève et sa famille** (`carte_lecon.dart`, un seul composant) : accueil de l'élève, accueil accessible, accueil de
+l'élève adulte, accueil de la famille pour l'enfant choisi (le titulaire qui suit ses propres cours y dit lui-même « J'ai
+révisé »). La leçon s'ouvre sur place, coloriée. Sans leçon, rien. L'historique dit, cours par cours, les
 passages, la remarque, et ce qui reste à rattraper.
 
 **« J'ai révisé »** : table `lecon_revisions`, une ligne par élève, par séance et par jour ; aucune ligne n'est supprimée. Le geste s'annule, dans l'avis du haut et sur la carte ; une révision d'un autre jour reste vraie. La date ne vaut que pour la leçon telle qu'elle est : corrigée, ou la carte d'un absent ajoutée après coup, elle est à revoir. Le geste se voit tout de
@@ -152,8 +153,17 @@ suite ; s'il n'est pas enregistré, le bouton revient et le dit. La direction et
 largeur ou d'un lancer ; en arabe, dans l'autre sens. En changeant de carte, on arrive en haut de la suivante. Le bouton
 reste au bas de l'écran ; au téléphone, il prend la place de la barre du bas. Un geste vertical qui part d'à côté d'un rond
 fait défiler la page ; sur le rond lui-même, il le déplace. « Annuler le changement » revient au passage d'avant.
-« Même passage pour toute la classe » ne touche pas une carte déjà changée, le dit, et s'annule. Un passage sans fin ne se
+« Même passage pour toute la classe » ne touche pas une carte déjà changée, confirmée ou notée, le dit, et s'annule ;
+« Annuler » ne défait que les cartes auxquelles l'enseignant n'a pas touché depuis. Un doigt qui part puis revient ne choisit
+aucun verset. Un passage changé pendant que le point attend le réseau : la ligne de l'élève dit qu'il n'est pas encore envoyé. Un passage sans fin ne se
 confirme pas : l'avis dit ce qui manque.
+
+**Téléphone couché, pas encore** (relecture du 26/12/2026) : tenir le rond au bas de l'écran ne fait pas avancer la page si la
+dernière ligne du passage est hors de vue ; un glissement parti tout en bas de la carte ne change pas de carte.
+
+**Dans le navigateur, construit comme en production** (26/12/2026, faux serveur local) : même passage puis « Annuler », changer
+de document, envoyer, corriger, réseau coupé puis revenu (parti seul, une fois), « J'ai révisé » puis « Annuler » chez l'élève
+et l'élève adulte ; aucune erreur dans la console. Pas encore essayé sur un vrai téléphone.
 
 **L'ancien cahier** ne se montre que lorsque le serveur l'attend et refuse le point : aucun élève présent assez longtemps. Il
 garde là son ancien nom. Relevé en production le 25/12/2026 : aucune séance d'avant la règle n'attend de cahier.

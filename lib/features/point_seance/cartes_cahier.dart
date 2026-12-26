@@ -140,6 +140,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   /// Les cartes que « Meme passage » a remplies : l'enseignant n'y a rien fait.
   final Set<String> _remplies = <String>{};
 
+  /// La carte dont le passage vient d'etre donne a la classe, tant que
+  /// l'enseignant ne l'a pas retouchee.
+  String? _modele;
+
   /// Les passages d'avant chaque changement, par eleve : « Annuler le
   /// changement ».
   final Map<String, List<List<PassageCahier>>> _avant =
@@ -293,18 +297,29 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
         (_avant[e.eleveId] ??= <List<PassageCahier>>[]).add(_passagesDe(e));
         _passages[e.eleveId] = passages;
         _confirmes.remove(e.eleveId);
-        _remplies.remove(e.eleveId);
+        _aLui(e.eleveId);
       });
 
   void _annulerPassages(ElevePoint e) => _changer(() {
     _passages[e.eleveId] = _avant[e.eleveId]!.removeLast();
     _confirmes.remove(e.eleveId);
+    _aLui(e.eleveId);
   });
 
-  void _repondre(String eleve, ReponsePoint reponse) =>
-      _changer(() => _reponses[eleve] = reponse);
+  /// L'enseignant vient de toucher la carte [id] : « Meme passage pour toute la
+  /// classe » ne la remplit plus, et son « Annuler » ne la defait plus.
+  void _aLui(String id) {
+    _remplies.remove(id);
+    if (_modele == id) _modele = null;
+  }
+
+  void _repondre(String eleve, ReponsePoint reponse) => _changer(() {
+    _reponses[eleve] = reponse;
+    _aLui(eleve);
+  });
 
   void _remarquer(ElevePoint e, RemarquePoint r) => _changer(() {
+    _aLui(e.eleveId);
     final Set<RemarquePoint> suite = Set<RemarquePoint>.of(_remarquesDe(e));
     suite.contains(r) ? suite.remove(r) : suite.add(r);
     _remarques[e.eleveId] = <RemarquePoint>{
@@ -347,6 +362,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     final String ici = _eleves[rang].eleveId;
     _ouvrirCarte(() {
       _confirmes.add(ici);
+      _aLui(ici);
       return _suivant(ici)?.eleveId;
     });
   }
@@ -387,6 +403,8 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     final Set<String> rempliesAvant = Set<String>.of(_remplies);
     _ouvrirCarte(() {
       _confirmes.add(modele.eleveId);
+      _aLui(modele.eleveId);
+      _modele = modele.eleveId;
       for (final ElevePoint e in _eleves) {
         if (e.eleveId == modele.eleveId || _touchee(e.eleveId)) continue;
         _passages[e.eleveId] = passages;
@@ -412,15 +430,22 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           onAnnuler: () {
             if (!mounted || _envoi) return;
             _ouvrirCarte(() {
-              _passages
-                ..clear()
-                ..addAll(passagesAvant);
-              _confirmes
-                ..clear()
-                ..addAll(confirmesAvant);
-              _remplies
-                ..clear()
-                ..addAll(rempliesAvant);
+              // Une carte touchee depuis garde ce que l'enseignant y a fait.
+              if (_modele == modele.eleveId &&
+                  !confirmesAvant.contains(_modele)) {
+                _confirmes.remove(_modele);
+              }
+              _modele = null;
+              for (final String id in _remplies.toList()) {
+                switch (passagesAvant[id]) {
+                  case final List<PassageCahier> avant:
+                    _passages[id] = avant;
+                  case null:
+                    _passages.remove(id);
+                }
+                if (!confirmesAvant.contains(id)) _confirmes.remove(id);
+                if (!rempliesAvant.contains(id)) _remplies.remove(id);
+              }
               return modele.eleveId;
             });
           },
@@ -629,7 +654,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                       !_modifiable || i >= eleves.length
                       ? _Borne(
                           largeur: AppPage.largeurReglages,
-                          child: _relecture(context),
+                          child: _relecture(context, enRoute),
                         )
                       : _carte(context, eleves[i]),
                   onRang: _aller,
@@ -837,7 +862,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     ),
   );
 
-  Widget _relecture(BuildContext context) {
+  Widget _relecture(BuildContext context, EnvoiCahier? enRoute) {
     final DateTime? jusqua = _point.modifiableJusqua;
     final Map<String, ReponsePoint> reponses = _toutesReponses;
     final ElevePoint? sansReponse = _sansReponse;
@@ -880,7 +905,17 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 cle: ValueKey<String>('cahier-ligne-${e.eleveId}'),
                 meneur: AvatarTile(prenom: e.prenom),
                 libelle: e.prenom,
-                legende: _resume(e, reponses[e.eleveId]),
+                legende: _resume(
+                  e,
+                  reponses[e.eleveId],
+                  // Change pendant l'attente : ce qui partira est l'ancien.
+                  pasParti:
+                      enRoute != null &&
+                      !listEquals(
+                        passagesComplets(_passagesDe(e)),
+                        enRoute.passages[e.eleveId] ?? const <PassageCahier>[],
+                      ),
+                ),
                 onPress: _ouvrir(e),
               ),
             for (final EleveHorsPoint h in _point.horsPoint)
@@ -945,11 +980,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
   }
 
   /// « Sourate An-Naba', versets 6 a 16. A suivi. »
-  String _resume(ElevePoint e, ReponsePoint? reponse) => <String>[
+  String _resume(
+    ElevePoint e,
+    ReponsePoint? reponse, {
+    required bool pasParti,
+  }) => <String>[
     for (final PassageCahier p in passagesComplets(_passagesDe(e)))
       p.revision
           ? t.cahierEleve.revisionDe(quoi: passageEnEntier(p.passage))
           : passageEnEntier(p.passage),
+    if (pasParti) t.cahierEleve.passagePasEnvoye,
     if (_sansFin(e))
       t.cahierEleve.finManque
     else if (_passagesDe(e).isEmpty)
@@ -1048,41 +1088,37 @@ class _CarteEleve extends ConsumerWidget {
 
   /// Le document du passage : le Coran, ou un de nos livres, ouvert a son debut ;
   /// `null` quand la personne referme sans choisir.
-  Future<Passage?> _choisirDocument(BuildContext context, WidgetRef ref) async {
-    Passage? choisi;
-    await AppBottomSheet.ouvrir<void>(
-      context,
-      titre: t.cahierEleve.quelDocument,
-      constructeur: (BuildContext feuille) => GroupeReglages(
-        lignes: <LigneRubrique>[
-          LigneRubrique(
-            cle: const ValueKey<String>('cahier-document-coran'),
-            icone: AppIcons.coran,
-            libelle: t.eleve.coran.titre,
-            onPress: () async {
-              choisi = await _depart(ref);
-              if (feuille.mounted) Navigator.of(feuille).pop();
-            },
-          ),
-          for (final LivreClasse livre in LivreClasse.values)
+  Future<Passage?> _choisirDocument(BuildContext context, WidgetRef ref) =>
+      AppBottomSheet.ouvrir<Passage>(
+        context,
+        titre: t.cahierEleve.quelDocument,
+        constructeur: (BuildContext feuille) => GroupeReglages(
+          lignes: <LigneRubrique>[
             LigneRubrique(
-              cle: ValueKey<String>('cahier-document-${livre.ressourceId}'),
-              icone: AppIcons.livreOuvert,
-              libelle: titreLivreClasse(livre),
-              onPress: () {
-                choisi = Passage(
-                  support: livre.ressourceId,
-                  edition: editionDuJour(livre),
-                  debut: SuiteDeReperes.de(livre.ressourceId)!.a(0)!,
-                );
-                Navigator.of(feuille).pop();
+              cle: const ValueKey<String>('cahier-document-coran'),
+              icone: AppIcons.coran,
+              libelle: t.eleve.coran.titre,
+              onPress: () async {
+                final Passage depart = await _depart(ref);
+                if (feuille.mounted) Navigator.of(feuille).pop(depart);
               },
             ),
-        ],
-      ),
-    );
-    return choisi;
-  }
+            for (final LivreClasse livre in LivreClasse.values)
+              LigneRubrique(
+                cle: ValueKey<String>('cahier-document-${livre.ressourceId}'),
+                icone: AppIcons.livreOuvert,
+                libelle: titreLivreClasse(livre),
+                onPress: () => Navigator.of(feuille).pop(
+                  Passage(
+                    support: livre.ressourceId,
+                    edition: editionDuJour(livre),
+                    debut: SuiteDeReperes.de(livre.ressourceId)!.a(0)!,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
 
   /// Le passage [i] vient d'un autre document ; sans passage, c'est le premier.
   Future<void> _changerDocument(

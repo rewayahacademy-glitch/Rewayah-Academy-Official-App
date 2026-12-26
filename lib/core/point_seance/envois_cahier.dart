@@ -256,15 +256,9 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
     await pret;
     // Lu avant l'attente : un essai en vol qui arrive quitte la file.
     final EnvoiCahier? avant = state[seanceId];
-    SortEnvoi? sortAvant;
-    try {
-      sortAvant = await _enCours[seanceId];
-    } on EchecPointSeance {
-      // Il a dit son refus a qui l'attendait.
-    }
-    if (!_encore(rayon)) throw const EchecPointSeance(RefusPoint.reseau);
     // Celui d'avant est arrive pendant l'attente : celui-ci le corrige.
-    final bool arrive = sortAvant is EnvoiRecu;
+    final bool arrive = await _enVolArrive(seanceId);
+    if (!_encore(rayon)) throw const EchecPointSeance(RefusPoint.reseau);
     final EnvoiCahier envoi = EnvoiCahier(
       id: const Uuid().v4(),
       seanceId: seanceId,
@@ -299,6 +293,32 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
       );
     }
     return sort;
+  }
+
+  /// Attend l'essai en vol de [seanceId] ; vrai si le serveur l'a recu.
+  Future<bool> _enVolArrive(String seanceId) async {
+    try {
+      return await _enCours[seanceId] is EnvoiRecu;
+    } on EchecPointSeance {
+      // Il a dit son refus a qui l'attendait.
+      return false;
+    }
+  }
+
+  /// Envoie [envoi] ; un envoi qu'il remplace est deja arrive : il le corrige.
+  Future<PointSeance?> _remettre(
+    EnvoiCahier envoi,
+    Future<PointSeance?> Function(String id, {required bool correction}) essai,
+  ) async {
+    try {
+      return await essai(envoi.id, correction: envoi.correction);
+    } on EchecPointSeance catch (e) {
+      if (e.refus != RefusPoint.dejaEnvoye ||
+          !await _unDAvantEstArrive(envoi, essai)) {
+        rethrow;
+      }
+      return await essai(envoi.id, correction: true);
+    }
   }
 
   Future<SortEnvoi> _essayer(EnvoiCahier envoi, {bool seul = false}) {
@@ -337,16 +357,7 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
     }
 
     try {
-      PointSeance? recu;
-      try {
-        recu = await essai(envoi.id, correction: envoi.correction);
-      } on EchecPointSeance catch (e) {
-        if (e.refus != RefusPoint.dejaEnvoye ||
-            !await _unDAvantEstArrive(envoi, essai)) {
-          rethrow;
-        }
-        recu = await essai(envoi.id, correction: true);
-      }
+      final PointSeance? recu = await _remettre(envoi, essai);
       if (!_encore(rayon)) {
         // Recu pour la personne d'avant : seul son rayon l'oublie.
         _effacer(rayon, envoi);
