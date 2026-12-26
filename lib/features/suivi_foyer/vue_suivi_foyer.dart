@@ -29,32 +29,6 @@ enum SortDuCours {
   tenu,
 }
 
-/// Un enfant du foyer, tel que la barre de filtres le pose.
-///
-/// Les facettes se derivent **de la lecture**, comme celles de `CTR-01` : un
-/// enfant qui n'a aucun cours dans la fenetre lue n'a pas de pilule, parce
-/// qu'une pilule qui ne mene qu'a une liste vide est une impasse construite a
-/// la main. L'ecran qui repond a « cet enfant n'a aucun cours » est `TUT-01`,
-/// avec sa phase « en recherche d'un enseignant ».
-@immutable
-class FacetteEnfant {
-  /// Cree une facette.
-  const FacetteEnfant({
-    required this.id,
-    required this.prenom,
-    required this.nombre,
-  });
-
-  /// L'identifiant de profil, celui que le filtre compare.
-  final String id;
-
-  /// Le prenom affiche.
-  final String prenom;
-
-  /// Combien de cours lui reviennent, filtre non applique.
-  final int nombre;
-}
-
 /// Un cours dans l'historique du foyer.
 @immutable
 class LigneSuivi {
@@ -66,6 +40,26 @@ class LigneSuivi {
     this.mesure,
     this.premieresHeures = false,
   });
+
+  /// La ligne d'un cours fini, a l'instant [maintenant].
+  ///
+  /// **Fonction pure**, comme `VuePresence.depuis` : le sort du cours et le
+  /// rapprochement de sa presence se verifient sans ecran, sans reseau et sans
+  /// base. Sans presence lue, la ligne porte l'inconnu, **jamais l'absence**
+  /// (invariant J3).
+  factory LigneSuivi.depuis(CoursFini cours, {required DateTime maintenant}) =>
+      LigneSuivi(
+        seance: cours.seance,
+        sort: sortDe(cours.seance),
+        presence: VuePresence.depuis(
+          ligne: cours.presence,
+          maintenant: maintenant,
+        ),
+        mesure: cours.presence,
+        premieresHeures: maintenant.isBefore(
+          cours.seance.fin.add(delaiVerificationPresence),
+        ),
+      );
 
   /// Le cours, tel que `mes_seances_v` l'expose.
   final Seance seance;
@@ -92,121 +86,6 @@ class LigneSuivi {
 
   /// Vrai quand l'etat de l'enfant a sa place sur cette ligne.
   bool get montrePresence => sort == SortDuCours.tenu;
-}
-
-/// Combien de temps apres la fin prevue une seance SANS MESURE se dit encore «
-/// En cours de verification ».
-///
-/// La presence est automatique : des que le serveur rend la mesure,
-/// l'Historique l'affiche. Sans mesure, la verification ne dure que ces
-/// premieres heures ; ensuite, « Presence pas encore connue ». Avant ce lot, la
-/// ligne restait en verification pour toujours.
-const Duration delaiVerificationPresence = Duration(minutes: 180);
-
-/// Le suivi du foyer, pret a afficher.
-///
-/// **Fonction pure**, comme `VuePlanning.depuis`, `VueSalle.depuis` et
-/// `VuePresence.depuis` : l'ordre des lignes, le sort de chaque cours, le
-/// rapprochement d'une presence a son cours et les facettes par enfant se
-/// verifient sans monter d'ecran, sans reseau et sans base.
-@immutable
-class VueSuiviFoyer {
-  /// Cree une vue.
-  const VueSuiviFoyer({
-    required this.lignes,
-    required this.enfants,
-    required this.total,
-    required this.tronquee,
-  });
-
-  /// Les lignes retenues par le filtre, dans l'ordre d'affichage.
-  final List<LigneSuivi> lignes;
-
-  /// Les enfants presents dans la lecture, par prenom.
-  final List<FacetteEnfant> enfants;
-
-  /// Le nombre de cours lus, avant tout filtre.
-  final int total;
-
-  /// Vrai quand la lecture a bute sur son plafond.
-  final bool tronquee;
-
-  /// Vrai quand aucune ligne ne passe le filtre alors que la lecture n'etait
-  /// pas vide : une impasse dont on sort, et non un foyer sans cours, qui est
-  /// simplement un foyer qui attend le sien.
-  bool get impasseDeFiltre => lignes.isEmpty && total > 0;
-
-  /// Construit la vue a partir de ce que la base a rendu.
-  ///
-  /// [presences] vaut `null` quand la lecture de la presence a echoue : toutes
-  /// les lignes portent alors l'inconnu, **jamais l'absence** (invariant J3).
-  /// L'historique reste lisible -- dates et enseignants viennent de l'autre
-  /// lecture, qui a peut-etre reussi.
-  static VueSuiviFoyer depuis({
-    required List<Seance> seances,
-    required List<PresenceParticipant>? presences,
-    required DateTime maintenant,
-    String? enfantId,
-    int plafond = plafondSuiviFoyer,
-  }) {
-    // Une seule table de correspondance pour toute la liste : sans elle,
-    // retrouver la presence d'un cours parmi deux cents lignes se paierait a
-    // chaque ligne rendue, et un ecran qui defile rend ses lignes plusieurs
-    // fois.
-    final Map<String, PresenceParticipant> parCours =
-        <String, PresenceParticipant>{};
-    for (final PresenceParticipant ligne
-        in presences ?? const <PresenceParticipant>[]) {
-      parCours['${ligne.seanceId}|${ligne.profilId}'] = ligne;
-    }
-
-    final List<LigneSuivi> toutes = <LigneSuivi>[
-      for (final Seance seance in seances)
-        LigneSuivi(
-          seance: seance,
-          sort: sortDe(seance),
-          presence: VuePresence.depuis(
-            ligne: parCours['${seance.id}|${seance.eleveId}'],
-            maintenant: maintenant,
-          ),
-          mesure: parCours['${seance.id}|${seance.eleveId}'],
-          premieresHeures: maintenant.isBefore(
-            seance.fin.add(delaiVerificationPresence),
-          ),
-        ),
-    ]..sort(_ordre);
-
-    final Map<String, FacetteEnfant> facettes = <String, FacetteEnfant>{};
-    for (final LigneSuivi ligne in toutes) {
-      final String id = ligne.seance.eleveId;
-      facettes[id] = FacetteEnfant(
-        id: id,
-        prenom: ligne.seance.elevePrenom,
-        nombre: (facettes[id]?.nombre ?? 0) + 1,
-      );
-    }
-
-    final List<FacetteEnfant> tries = facettes.values.toList()
-      ..sort((FacetteEnfant a, FacetteEnfant b) {
-        final int parPrenom = a.prenom.compareTo(b.prenom);
-        // L'identifiant departage : deux enfants d'un meme foyer peuvent
-        // partager un prenom, et une liste qui changerait d'ordre d'une lecture
-        // a l'autre est illisible.
-        return parPrenom != 0 ? parPrenom : a.id.compareTo(b.id);
-      });
-
-    return VueSuiviFoyer(
-      lignes: <LigneSuivi>[
-        for (final LigneSuivi ligne in toutes)
-          if (enfantId == null || ligne.seance.eleveId == enfantId) ligne,
-      ],
-      enfants: tries,
-      total: toutes.length,
-      // `>=` et non `==` : une lecture qui rendrait plus que le plafond est
-      // tronquee elle aussi, et le pied de liste doit le dire quand meme.
-      tronquee: seances.length >= plafond,
-    );
-  }
 
   /// Ce que le statut d'une seance dit de son sort.
   ///
@@ -227,18 +106,13 @@ class VueSuiviFoyer {
     }
     return SortDuCours.tenu;
   }
-
-  /// Le plus recent d'abord, et **rien d'autre**.
-  ///
-  /// L'ordre ne depend jamais de l'etat : un tri qui ferait remonter les
-  /// absences mettrait les lignes en mouvement d'une lecture a l'autre, et un
-  /// parent qui revient sur l'ecran ne retrouverait pas ce qu'il y avait laisse.
-  /// Le cours a venir le plus proche se trouve donc en tete par construction,
-  /// sans bloc dedie.
-  static int _ordre(LigneSuivi a, LigneSuivi b) {
-    final int parDebut = b.seance.debut.compareTo(a.seance.debut);
-    // L'identifiant departage deux cours de la meme heure -- une fratrie en a
-    // tres exactement autant que d'enfants.
-    return parDebut != 0 ? parDebut : a.seance.id.compareTo(b.seance.id);
-  }
 }
+
+/// Combien de temps apres la fin prevue une seance SANS MESURE se dit encore «
+/// En cours de verification ».
+///
+/// La presence est automatique : des que le serveur rend la mesure,
+/// l'Historique l'affiche. Sans mesure, la verification ne dure que ces
+/// premieres heures ; ensuite, « Presence pas encore connue ». Avant ce lot, la
+/// ligne restait en verification pour toujours.
+const Duration delaiVerificationPresence = Duration(minutes: 180);

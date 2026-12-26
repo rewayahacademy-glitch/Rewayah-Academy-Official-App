@@ -240,15 +240,16 @@ try {
     const rythme = await voir(a, motif(v.code, 'suiviPedagogique.dansLesTemps(param=ecoulees)', { ecoulees: sA, prevue: pA }, { debut: false, nombre: sA }), '2_eleve_rythme');
     verifier(!!rythme, `eleve : « Dans la durée prévue : ${sA} sur ${pA} »`);
     const lien = await trouverTexte(a.page, motif(v.code, 'presence.deconnectee', {}, { fin: true }), 3000);
-    const seance = await trouver(a.page, motif(v.code, 'eleve.suivi.cours', {}, { debut: false }), { delai: 8000 });
+    // Le dernier cours fini du mois est ouvert dans le calendrier (« Cours du … »).
+    const jour = echapper(nettoyer(cle(v.code, 'historique.mois.jour')).split('{')[0].trim());
+    const seance = await trouver(a.page, new RegExp(jour), { delai: 8000 });
     if (seance) await amenerEnVue(a.page, seance);
     await p.capture(a, '3_eleve_seance_finie');
-    verifier(!!seance, 'eleve : la seance finie est dans la liste');
+    verifier(!!seance, 'eleve : la seance finie est ouverte dans son mois');
     verifier(!lien, 'eleve : jamais « Lien coupé » sur la seance finie (etat en direct « deconnectee »)');
-    // Un cours a venir garde son etat en direct, jamais « Absence » (la mesure
-    // du serveur rend « absente » tant que le cours n'a pas eu lieu).
-    const aVenir = await trouverTexte(a.page, motif(v.code, 'presence.planifiee', {}, { debut: false }), 8000);
-    verifier(!!aVenir, `eleve : les cours a venir disent « ${nettoyer(cle(v.code, 'presence.planifiee'))} »`);
+    // Le mois ne montre que les cours finis : un cours a venir est sur l'Accueil.
+    const aVenir = await trouverTexte(a.page, motif(v.code, 'presence.planifiee', {}, { debut: false }), 3000);
+    verifier(!aVenir, 'eleve : aucun cours a venir dans son historique');
     await a.ctx.close();
 
     // 2. Le tuteur, pour son enfant.

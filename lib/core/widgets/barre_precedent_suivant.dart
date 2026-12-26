@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../accessibilite/texte_sans_coupure.dart';
 import '../i18n/isolat_bidi.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_color_pair.dart';
@@ -41,6 +42,7 @@ class BarrePrecedentSuivant extends StatelessWidget {
     this.colonne = false,
     this.actives = true,
     this.encrePosition,
+    this.motsEntiers = false,
     super.key,
   });
 
@@ -90,11 +92,21 @@ class BarrePrecedentSuivant extends StatelessWidget {
   /// `inkStrong`.
   final AppColorPair? encrePosition;
 
+  /// Vrai : un mot trop long pour sa place se reduit au lieu de se couper («
+  /// Septembre » entre deux fleches, a 320 px et texte x2). Faux : la position
+  /// passe a la ligne telle quelle (un numero n'a pas de mot long).
+  final bool motsEntiers;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final double cible = AppMetriques.of(context).cibleTactile;
     final bool arabe = Directionality.of(context) == TextDirection.rtl;
+    const Key cle = ValueKey<String>('nav-position');
+    final TextStyle style =
+        (encrePosition?.applyTo ?? palette.inkStrong.applyTo)(
+          Theme.of(context).textTheme.titleSmall ?? const TextStyle(),
+        );
     final Widget centre = Semantics(
       label: positionSemantique ?? position,
       excludeSemantics: true,
@@ -104,14 +116,19 @@ class BarrePrecedentSuivant extends StatelessWidget {
       // redigee en toutes lettres garde le sens de sa langue.
       child: Directionality(
         textDirection: sensDuTexte(position) ?? TextDirection.ltr,
-        child: Text(
-          position,
-          key: const ValueKey<String>('nav-position'),
-          textAlign: TextAlign.center,
-          style: (encrePosition?.applyTo ?? palette.inkStrong.applyTo)(
-            Theme.of(context).textTheme.titleSmall ?? const TextStyle(),
-          ),
-        ),
+        child: motsEntiers
+            ? TexteSansCoupure(
+                position,
+                key: cle,
+                textAlign: TextAlign.center,
+                style: style,
+              )
+            : Text(
+                position,
+                key: cle,
+                textAlign: TextAlign.center,
+                style: style,
+              ),
       ),
     );
     return Flex(

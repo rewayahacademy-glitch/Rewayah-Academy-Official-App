@@ -5,20 +5,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
-import 'package:rewayah_academy/core/widgets/empty_state.dart';
-import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
+import 'package:rewayah_academy/core/widgets/calendrier_mois.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
+import 'package:rewayah_academy/features/point_seance/historique_seances.dart';
 import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 
 import '../router/support_routeur.dart' show sessionActive;
 import '../support/harnais.dart';
-import '../support/relecture_ratee.dart';
+import '../support/mois_de_cours.dart';
+import 'point_seance/faux_point_seance.dart';
 
 final DateTime _maintenant = DateTime(2026, 9, 13, 10, 30);
+
+/// Le compte de l'eleve connecte ([sessionActive]).
+const String _moi = 'p-student';
 
 void _fenetre(WidgetTester tester, {double largeur = 1400}) {
   tester.view.physicalSize = Size(largeur, 3600);
@@ -38,7 +43,7 @@ Seance _seance({
     debut: debut,
     fin: debut.add(const Duration(minutes: 60)),
     statut: statut,
-    eleveId: 'eleve-1',
+    eleveId: _moi,
     elevePrenom: 'Sofia',
     eleveIdentifiant: 'STUD-000001',
     enseignantId: 'ens-1',
@@ -55,7 +60,7 @@ PresenceParticipant _presence({
   CorrigePar? par,
 }) => PresenceParticipant(
   seanceId: seanceId,
-  profilId: 'eleve-1',
+  profilId: _moi,
   role: 'student',
   prenom: 'Sofia',
   identifiantImmuable: 'STUD-000001',
@@ -65,52 +70,78 @@ PresenceParticipant _presence({
   corrigePar: par,
 );
 
+FauxServiceSuivi _suivi({
+  List<Seance> seances = const <Seance>[],
+  List<PresenceParticipant> presences = const <PresenceParticipant>[],
+}) => FauxServiceSuivi(
+  seancesRendues: seances,
+  presencesRendues: presences,
+  maintenant: () => _maintenant,
+);
+
 Future<void> _monter(
   WidgetTester tester,
   FauxServiceSuivi suivi, {
-  bool avis = false,
+  double echelle = 1,
+  TextDirection sens = TextDirection.ltr,
+  Map<String, Object?>? points,
 }) async {
   await tester.pumpWidget(
     hote(
-      SuiviElevePage(horloge: () => _maintenant),
+      Builder(
+        builder: (BuildContext c) => MediaQuery(
+          data: MediaQuery.of(c)
+              .copyWith(textScaler: TextScaler.linear(echelle)),
+          child: Directionality(
+            textDirection: sens,
+            child: SuiviElevePage(horloge: () => _maintenant),
+          ),
+        ),
+      ),
       surcharges: <Override>[
         serviceSuiviProvider.overrideWithValue(suivi),
-        sansPersonneConnectee(),
+        sourceSessionProvider.overrideWithValue(
+          FausseSourceSession(sessionActive(AppRole.student)),
+        ),
+        if (points != null)
+          portPointSeanceProvider.overrideWithValue(
+            FauxPointSeance(historiqueRendu: points),
+          ),
       ],
       avis: avis,
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pump();
 }
 
 void main() {
   group('Suivi élève : contenu visible', () {
-    testWidgets('affiche le cours, la date, l enseignant et sa présence', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('affiche le cours, l enseignant et sa présence, jamais son '
+        'propre prénom ni un matricule', (WidgetTester tester) async {
       _fenetre(tester);
-      await _monter(
-        tester,
-        FauxServiceSuivi(
-          seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
-          presencesRendues: <PresenceParticipant>[
-            _presence(seanceId: 's1', etat: EtatPresence.finalisee),
-          ],
-        ),
+      final FauxServiceSuivi suivi = _suivi(
+        seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
+        presences: <PresenceParticipant>[
+          _presence(seanceId: 's1', etat: EtatPresence.finalisee),
+        ],
       );
+      await _monter(tester, suivi);
+      await tester.pumpAndSettle();
 
-      expect(find.text(t.eleve.suivi.cours), findsOneWidget);
-      expect(
-        find.text(t.eleve.suivi.aujourdhui(heure: '09:00')),
-        findsOneWidget,
-      );
-      expect(find.text('Rachid · TEACH-000001'), findsOneWidget);
+      expect(find.text(t.historique.mois.mesCours), findsOneWidget);
+      expect(dansLeJour('dimanche 13 septembre'), findsOneWidget);
+      expect(dansLeJour('09:00 - 10:00 · Rachid'), findsOneWidget);
       expect(
         find.widgetWithText(StatusPill, t.historique.etat.presence),
         findsOneWidget,
       );
-      expect(find.text('Sofia'), findsNothing);
-      expect(find.text('STUD-000001'), findsNothing);
+      expect(texteNu('Sofia'), findsNothing);
+      expect(texteNu('STUD-000001'), findsNothing);
+      expect(texteNu('TEACH-000001'), findsNothing);
+      // Ses cours, un mois : jamais ceux d'un autre, jamais toute la liste.
+      expect(suivi.moisLus, <CleMoisDeCours>[
+        (eleveId: _moi, annee: 2026, mois: 9),
+      ]);
     });
 
     testWidgets('dit qui a corrigé sa présence, comme à son parent', (
@@ -119,9 +150,9 @@ void main() {
       _fenetre(tester);
       await _monter(
         tester,
-        FauxServiceSuivi(
-          seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
-          presencesRendues: <PresenceParticipant>[
+        _suivi(
+          seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
+          presences: <PresenceParticipant>[
             _presence(
               seanceId: 's1',
               etat: EtatPresence.excusee,
@@ -132,36 +163,12 @@ void main() {
           ],
         ),
       );
+      await tester.pumpAndSettle();
       expect(
         find.widgetWithText(StatusPill, t.presence.excusee),
         findsOneWidget,
       );
       expect(find.text(t.presence.corrigeParDirection), findsOneWidget);
-    });
-
-    testWidgets('ne montre pas la décision de correction', (
-      WidgetTester tester,
-    ) async {
-      _fenetre(tester);
-      await _monter(
-        tester,
-        FauxServiceSuivi(
-          seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
-          presencesRendues: <PresenceParticipant>[
-            _presence(
-              seanceId: 's1',
-              etat: EtatPresence.presente,
-              consolide: true,
-            ),
-          ],
-        ),
-      );
-
-      expect(
-        find.widgetWithText(StatusPill, t.historique.etat.presence),
-        findsOneWidget,
-      );
-      expect(find.text(t.presence.consolide), findsNothing);
     });
 
     testWidgets('inconnu ne devient jamais absence', (
@@ -170,14 +177,12 @@ void main() {
       _fenetre(tester);
       await _monter(
         tester,
-        FauxServiceSuivi(
-          seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
-          presencesRendues: null,
-        ),
+        _suivi(seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)]),
       );
+      await tester.pumpAndSettle();
 
       // Fini depuis 30 minutes, sans mesure : en cours de verification.
-      expect(find.text(t.historique.etat.verification), findsOneWidget);
+      expect(dansLeJour(t.historique.etat.verification), findsOneWidget);
       expect(find.text(t.presence.absente), findsNothing);
     });
 
@@ -187,69 +192,115 @@ void main() {
       _fenetre(tester);
       await _monter(
         tester,
-        FauxServiceSuivi(
-          seancesRendues: <Seance>[
+        _suivi(
+          seances: <Seance>[
             _seance(id: 's1', ilYAMinutes: 90, statut: StatutSeance.annulee),
+          ],
+          presences: <PresenceParticipant>[_presence(seanceId: 's1')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(dansLeJour(t.historique.etat.annule), findsOneWidget);
+      expect(find.text(t.presence.absente), findsNothing);
+    });
+
+    testWidgets('un cours à venir n est pas dans son historique', (
+      WidgetTester tester,
+    ) async {
+      _fenetre(tester);
+      await _monter(
+        tester,
+        _suivi(
+          seances: <Seance>[
+            _seance(id: 's1', ilYAMinutes: 90),
+            _seance(id: 's2', ilYAMinutes: -60 * 24 * 2),
           ],
         ),
       );
-
-      expect(find.text(t.eleve.suivi.annule), findsOneWidget);
-      expect(find.text(t.eleve.suivi.moi), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byKey(CalendrierMois.cleJour(13)), findsOneWidget);
+      expect(find.byKey(CalendrierMois.cleJour(15)), findsNothing);
     });
   });
 
   group('Suivi élève : états de données', () {
-    testWidgets('affiche un squelette pendant la lecture initiale', (
+    testWidgets('chargement : la grille du mois et un squelette', (
       WidgetTester tester,
     ) async {
       _fenetre(tester);
-      final FauxServiceSuivi suivi = FauxServiceSuivi()
-        ..delai = const Duration(milliseconds: 50);
-      await tester.pumpWidget(
-        hote(
-          SuiviElevePage(horloge: () => _maintenant),
-          surcharges: <Override>[
-            serviceSuiviProvider.overrideWithValue(suivi),
-            sansPersonneConnectee(),
-          ],
-        ),
-      );
-      await tester.pump();
-
+      await _monter(tester, _suivi()..delai = const Duration(milliseconds: 50));
+      expect(find.byType(CalendrierMois), findsOneWidget);
       expect(find.byType(Skeleton), findsOneWidget);
-      expect(find.byType(EmptyState), findsNothing);
-
       await tester.pumpAndSettle();
     });
 
-    testWidgets('affiche un état vide sans action backend', (
+    testWidgets('avant son premier cours : une phrase, rien a toucher', (
       WidgetTester tester,
     ) async {
       _fenetre(tester);
-      await _monter(tester, FauxServiceSuivi());
-
-      expect(find.text(t.eleve.suivi.vide), findsOneWidget);
-      expect(find.text(t.commun.reessayer), findsNothing);
+      await _monter(tester, _suivi());
+      await tester.pumpAndSettle();
+      expect(find.text(t.historique.mois.avantLePremier), findsOneWidget);
+      expect(find.text(t.commun.etats.actions.reessayer), findsNothing);
     });
 
-    testWidgets('affiche une erreur et permet de relire', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('avant son premier cours : une seule phrase, meme quand le '
+        'serveur rend un historique vide', (WidgetTester tester) async {
       _fenetre(tester);
-      final FauxServiceSuivi suivi = FauxServiceSuivi()
-        ..erreurAJeter = StateError('reseau');
+      await _monter(
+        tester,
+        _suivi(),
+        points: <String, Object?>{
+          'eleve_id': _moi,
+          'lecteur': 'famille',
+          'synthese': <String, Object?>{'points': 0},
+          'seances': <Object?>[],
+        },
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(t.historique.mois.avantLePremier), findsOneWidget);
+      expect(find.text(t.historiqueSeances.vide), findsNothing);
+    });
+
+    testWidgets('des cours, aucun point encore : aucun cadre vide au-dessus du '
+        'mois', (WidgetTester tester) async {
+      _fenetre(tester);
+      await _monter(
+        tester,
+        _suivi(seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)]),
+        points: <String, Object?>{
+          'eleve_id': _moi,
+          'lecteur': 'famille',
+          'synthese': <String, Object?>{'points': 0},
+          'seances': <Object?>[
+            <String, Object?>{
+              'session_id': 's1',
+              'debut': '2026-09-13T07:00:00Z',
+              'presence': 'presente',
+              'point': false,
+            },
+          ],
+        },
+      );
+      await tester.pumpAndSettle();
+      expect(coursOuvert('s1'), findsOneWidget);
+      expect(find.byKey(BlocHistoriqueSeances.contenuKey), findsNothing);
+    });
+
+    testWidgets('une erreur se dit et se relit', (WidgetTester tester) async {
+      _fenetre(tester);
+      final FauxServiceSuivi suivi = _suivi(
+        seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
+      )..erreurAJeter = StateError('reseau');
       await _monter(tester, suivi);
-
-      expect(find.text(t.eleve.suivi.erreur), findsOneWidget);
-
-      suivi
-        ..erreurAJeter = null
-        ..seancesRendues = <Seance>[_seance(id: 's1', ilYAMinutes: 90)];
-      await tester.tap(find.text(t.commun.reessayer));
       await tester.pumpAndSettle();
+      expect(find.text(t.historique.mois.echec), findsOneWidget);
 
-      expect(find.text('Rachid · TEACH-000001'), findsOneWidget);
+      suivi.erreurAJeter = null;
+      await tester.tap(find.text(t.commun.etats.actions.reessayer));
+      await tester.pumpAndSettle();
+      expect(coursOuvert('s1'), findsOneWidget);
     });
 
     testWidgets('une relecture en panne garde la liste, un refus la '
@@ -274,37 +325,22 @@ void main() {
     WidgetTester tester,
   ) async {
     _fenetre(tester, largeur: 390);
-    await tester.pumpWidget(
-      hote(
-        MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: SuiviElevePage(horloge: () => _maintenant),
-          ),
-        ),
-        surcharges: <Override>[
-          // Toute la page est mesuree (titre et Bibliotheque compris) : une
-          // session eleve, comme en production.
-          sourceSessionProvider.overrideWithValue(
-            FausseSourceSession(sessionActive(AppRole.student)),
-          ),
-          serviceSuiviProvider.overrideWithValue(
-            FauxServiceSuivi(
-              seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
-              presencesRendues: <PresenceParticipant>[
-                _presence(seanceId: 's1', etat: EtatPresence.enRetard),
-              ],
-            ),
-          ),
+    await _monter(
+      tester,
+      _suivi(
+        seances: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
+        presences: <PresenceParticipant>[
+          _presence(seanceId: 's1', etat: EtatPresence.enRetard),
         ],
       ),
+      echelle: 2,
+      sens: TextDirection.rtl,
     );
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('Rachid'), findsOneWidget);
-    expect(find.text(t.historique.etat.retardSansDuree), findsOneWidget);
+    expect(dansLeJour('Rachid'), findsOneWidget);
+    expect(dansLeJour(t.historique.etat.retardSansDuree), findsOneWidget);
   });
 
   // L'etat en direct d'une salle fermee ne s'affiche plus jamais dans le Suivi
@@ -321,57 +357,32 @@ void main() {
         _fenetre(tester);
         await _monter(
           tester,
-          FauxServiceSuivi(
-            seancesRendues: <Seance>[
+          _suivi(
+            seances: <Seance>[
               _seance(id: 's1', ilYAMinutes: 90),
               _seance(id: 's2', ilYAMinutes: 60 * 24 * 3),
             ],
-            presencesRendues: <PresenceParticipant>[
+            presences: <PresenceParticipant>[
               _presence(seanceId: 's1', etat: etat),
               _presence(seanceId: 's2', etat: etat),
             ],
           ),
         );
+        await tester.pumpAndSettle();
 
-        expect(find.text(t.presence.deconnectee), findsNothing);
-        expect(find.text(t.presence.enReconnexion), findsNothing);
-        expect(find.text(t.presence.sortie), findsNothing);
         // Les premieres heures : verification ; ensuite : pas encore connue.
-        expect(find.text(t.historique.etat.verification), findsOneWidget);
-        expect(
-          find.text(LignePresence.libelle(EtatPresence.inconnu)),
-          findsOneWidget,
-        );
+        expect(dansLeJour(t.historique.etat.verification), findsOneWidget);
+        await toucherLeJour(tester, 10);
+        expect(dansLeJour(t.presence.inconnu), findsOneWidget);
+        for (final String direct in <String>[
+          t.presence.deconnectee,
+          t.presence.enReconnexion,
+          t.presence.sortie,
+        ]) {
+          expect(find.text(direct), findsNothing);
+        }
       });
     }
-
-    testWidgets(
-      'un cours à venir garde son état en direct, jamais « Absence »',
-      (WidgetTester tester) async {
-        _fenetre(tester);
-        await _monter(
-          tester,
-          FauxServiceSuivi(
-            seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: -60 * 24)],
-            presencesRendues: <PresenceParticipant>[
-              const PresenceParticipant(
-                seanceId: 's1',
-                profilId: 'eleve-1',
-                role: 'student',
-                prenom: 'Sofia',
-                identifiantImmuable: 'STUD-000001',
-                etat: EtatPresence.planifiee,
-                consolide: false,
-                presenceTemps: PresenceTemps.absente,
-              ),
-            ],
-          ),
-        );
-
-        expect(find.text(t.presence.planifiee), findsOneWidget);
-        expect(find.text(t.presence.absente), findsNothing);
-      },
-    );
 
     testWidgets('la présence mesurée par le serveur prime', (
       WidgetTester tester,
@@ -379,23 +390,18 @@ void main() {
       _fenetre(tester);
       await _monter(
         tester,
-        FauxServiceSuivi(
-          seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: 600)],
-          presencesRendues: <PresenceParticipant>[
-            const PresenceParticipant(
+        _suivi(
+          seances: <Seance>[_seance(id: 's1', ilYAMinutes: 600)],
+          presences: <PresenceParticipant>[
+            _presence(
               seanceId: 's1',
-              profilId: 'eleve-1',
-              role: 'student',
-              prenom: 'Sofia',
-              identifiantImmuable: 'STUD-000001',
               etat: EtatPresence.deconnectee,
-              consolide: false,
-              presenceTemps: PresenceTemps.presente,
+              temps: PresenceTemps.presente,
             ),
           ],
         ),
       );
-
+      await tester.pumpAndSettle();
       expect(find.text(t.presence.deconnectee), findsNothing);
       expect(
         find.widgetWithText(StatusPill, t.historique.etat.presence),

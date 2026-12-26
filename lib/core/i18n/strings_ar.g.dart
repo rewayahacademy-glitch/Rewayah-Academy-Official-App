@@ -219,7 +219,7 @@ class _Traductions$historique$ar extends Traductions$historique$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get suite => 'عرض المزيد';
+	@override late final _Traductions$historique$mois$ar mois = _Traductions$historique$mois$ar._(_root);
 	@override List<String> get moisCourts => [
 		'يناير',
 		'فبراير',
@@ -590,7 +590,6 @@ class _Traductions$eleve$ar extends Traductions$eleve$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Traductions$eleve$suivi$ar suivi = _Traductions$eleve$suivi$ar._(_root);
 	@override late final _Traductions$eleve$accueil$ar accueil = _Traductions$eleve$accueil$ar._(_root);
 	@override late final _Traductions$eleve$coran$ar coran = _Traductions$eleve$coran$ar._(_root);
 }
@@ -4201,6 +4200,26 @@ class _Traductions$notifications$types$ar extends Traductions$notifications$type
 	@override String get autre => 'إشعار';
 }
 
+// Path: historique.mois
+class _Traductions$historique$mois$ar extends Traductions$historique$mois$fr {
+	_Traductions$historique$mois$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sesCours => 'الحصص السابقة';
+	@override String get mesCours => 'حصصي السابقة';
+	@override String get precedent => 'الشهر السابق';
+	@override String get suivant => 'الشهر التالي';
+	@override String jour({required Object date}) => 'حصة ⁨${date}⁩';
+	@override String vide({required Object mois}) => 'لا حصص في ⁨${mois}⁩.';
+	@override String get annuleOuNonTenu => 'درس ملغى أو لم يُعقد';
+	@override String get retardOuPartielle => 'تأخر أو حضور جزئي';
+	@override String dernier({required Object date}) => 'آخر حصة: ⁨${date}⁩';
+	@override String get echec => 'تعذّر تحميل حصص هذا الشهر';
+	@override String get avantLePremier => 'ستظهر حصصك هنا بعد درسك الأول.';
+}
+
 // Path: historique.compteRendu
 class _Traductions$historique$compteRendu$ar extends Traductions$historique$compteRendu$fr {
 	_Traductions$historique$compteRendu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -4298,7 +4317,6 @@ class _Traductions$historique$table$ar extends Traductions$historique$table$fr {
 	// Translations
 	@override String get date => 'التاريخ';
 	@override String get classe => 'الفصل';
-	@override String get presence => 'الحضور';
 	@override String get statut => 'الحالة';
 }
 
@@ -4328,10 +4346,6 @@ class _Traductions$historique$seances$ar extends Traductions$historique$seances$
 	@override String get videTitre => 'لا حصة ماضية';
 	@override String videPhrase({required Object dePrenom}) => 'ستظهر هنا الحصص الماضية لـ⁨${dePrenom}⁩.';
 	@override String get videPhraseFoyer => 'ستظهر هنا الحصص الماضية لملفات الطلاب.';
-	@override String get filtreVideTitre => 'لا حصة مطابقة';
-	@override String get filtreVidePhrase => 'غيّر عوامل التصفية لتجد الحصص الأخرى.';
-	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'حصة ⁨${date}⁩، ⁨${classe}⁩، ⁨${etat}⁩';
-	@override String etatAvecMotif({required Object etat, required Object motif}) => '⁨${etat}⁩: ⁨${motif}⁩';
 }
 
 // Path: historique.observations
@@ -6008,32 +6022,6 @@ class _Traductions$salle$releve$ar extends Traductions$salle$releve$fr {
 	@override String get adulte => 'أثناء الحصة، يدوّن التطبيق هل اتصال المعلم واتصال كل طالب بالغ جيد أم ضعيف أم مقطوع، وهل الميكروفون مفتوح في تلك اللحظة. لا يسجّل الصوت ولا الصورة، ولا يحتفظ بعنوان الاتصال. أما الطالب القاصر فلا يحتفظ بشيء عنه. يفيد هذا السجل في فهم ما حدث حين يُعترض على حصة. يُحفظ 180 يومًا ثم يُحذف. لا يقرؤه إلا الإدارة. يمكنك أن تطلب من الإدارة البيانات التي تخصك، وأن تعترض على هذا السجل.';
 	@override String get mineur => 'أثناء الحصة، يدوّن التطبيق هل اتصال معلمك جيد أم ضعيف أم مقطوع، وهل ميكروفونه مفتوح في تلك اللحظة. لا يسجّل الصوت ولا الصورة. أما اتصالك أنت فلا يحتفظ بشيء عنه. يُحفظ هذا السجل 180 يومًا ثم يُحذف. لا يقرؤه إلا الإدارة.';
 	@override String get guidee => 'أثناء الحصة، ينظر التطبيق هل اتصالك يعمل جيدًا. لا يسجّل صوتك ولا صورتك، ولا يحتفظ بشيء عن اتصالك.';
-}
-
-// Path: eleve.suivi
-class _Traductions$eleve$suivi$ar extends Traductions$eleve$suivi$fr {
-	_Traductions$eleve$suivi$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get colonneDate => 'التاريخ';
-	@override String get colonneCours => 'الدرس';
-	@override String get colonneEnseignant => 'المعلم';
-	@override String get colonneEtat => 'الحضور';
-	@override String get cours => 'درس القرآن';
-	@override String get moi => 'حضوري';
-	@override String aujourdhui({required Object heure}) => 'اليوم، ⁨${heure}⁩';
-	@override String hier({required Object heure}) => 'أمس، ⁨${heure}⁩';
-	@override String date({required Object date, required Object heure}) => '⁨${date}⁩، ⁨${heure}⁩';
-	@override String get annule => 'درس ملغى';
-	@override String get nonTenu => 'درس لم يُعقد';
-	@override String get vide => 'لا توجد دروس حتى الآن';
-	@override String get videDetail => 'ستظهر دروسك هنا من الأحدث إلى الأقدم مع حالة حضورك.';
-	@override String get erreur => 'تعذرت قراءة المتابعة. حاول مرة أخرى بعد قليل.';
-	@override String tronquee({required Object nombre}) => 'تظهر أحدث الدروس، وعددها ⁨${nombre}⁩.';
-	@override String fin({required Object nombre}) => 'عدد الدروس في المتابعة: ⁨${nombre}⁩.';
-	@override String get finUn => 'درس واحد في المتابعة.';
 }
 
 // Path: eleve.accueil
@@ -12457,10 +12445,6 @@ class _Traductions$adulte$historique$ar extends Traductions$adulte$historique$fr
 
 	// Translations
 	@override String get titre => 'حصصي الماضية';
-	@override String get echec => 'تعذّر تحميل حصصك الماضية: لم يستجب الخادم. أعد المحاولة بعد لحظة.';
-	@override String get vide => 'لا حصة ماضية حتى الآن.';
-	@override String get videDetail => 'ستظهر حصصك هنا بعد درسك الأول.';
-	@override String get sansDonnees => 'تعذّر تحميل حصصك السابقة';
 }
 
 // Path: adulte.maClasse

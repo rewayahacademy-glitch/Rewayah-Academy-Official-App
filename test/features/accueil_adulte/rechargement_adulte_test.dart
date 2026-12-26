@@ -30,7 +30,6 @@ import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart
 import 'package:rewayah_academy/features/accueil_adulte/routes_accueil_adulte.dart';
 
 import '../../router/support_routeur.dart';
-import '../../support/demo/adulte_demo.dart';
 import 'support_accueil_adulte_route.dart';
 
 /// Un port de capacite qui ne repond que quand le test le decide.
@@ -73,10 +72,7 @@ Future<(GoRouter, SourcePilotee)> _recharger(
         portClassesFoyerProvider.overrideWithValue(
           const ClassesFoyerIndisponible(),
         ),
-        ...surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
       ],
       child: TranslationProvider(
         child: Consumer(

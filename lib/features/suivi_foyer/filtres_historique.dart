@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
-import '../../core/planning/service_planning.dart';
 import '../../core/presence/presence_finie.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -112,7 +111,7 @@ enum StatutHistorique {
   /// Seance non tenue (enseignant absent, panne) : pas le fait de l'eleve.
   nonTenu;
 
-  /// Le libelle generique (menu « Statut »).
+  /// Le libelle generique, sans minutes (la legende du mois).
   String get libelle => switch (this) {
     StatutHistorique.presence => t.historique.etat.presence,
     StatutHistorique.retard => t.historique.etat.retardSansDuree,
@@ -337,58 +336,12 @@ class FiltresHistorique<S> {
   );
 }
 
-/// Les seances passees de l'eleve retenu, du plus recent au plus ancien.
-///
-/// « Passee » : la fin prevue est derriere nous. Une seance a venir ou en
-/// cours appartient a l'Accueil, pas a l'Historique.
-List<LigneSuivi> seancesPassees({
-  required List<Seance> seances,
-  required List<PresenceParticipant>? presences,
-  required DateTime maintenant,
-  required String? eleveId,
-}) => VueSuiviFoyer.depuis(
-  seances: seances,
-  presences: presences,
-  maintenant: maintenant,
-  enfantId: eleveId,
-).lignes.where((LigneSuivi l) => !l.seance.fin.isAfter(maintenant)).toList();
-
-/// Le nombre de seances passees par eleve (sous-libelle du selecteur).
-Map<String, int> seancesPasseesParEleve(
-  List<Seance> seances,
-  DateTime maintenant,
-) {
-  final Map<String, int> compte = <String, int>{};
-  for (final Seance s in seances) {
-    if (!s.fin.isAfter(maintenant)) {
-      compte[s.eleveId] = (compte[s.eleveId] ?? 0) + 1;
-    }
-  }
-  return compte;
-}
-
 /// « Aucune seance », « 1 seance », « 12 seances ».
 String nombreSeances(int n) => switch (n) {
   0 => t.historique.selecteur.aucune,
   1 => t.historique.selecteur.une,
   _ => t.historique.selecteur.plusieurs(n: n),
 };
-
-/// Applique les filtres aux seances. [classeDe] rend la classe d'une seance
-/// (`null` si inconnue).
-List<LigneSuivi> filtrerSeances(
-  List<LigneSuivi> lignes,
-  FiltresHistorique<StatutHistorique> filtres, {
-  required String? Function(String seanceId) classeDe,
-  required DateTime maintenant,
-}) => <LigneSuivi>[
-  for (final LigneSuivi l in lignes)
-    if ((filtres.classeId == null ||
-            classeDe(l.seance.id) == filtres.classeId) &&
-        filtres.periode.contient(l.seance.debut, maintenant) &&
-        (filtres.statut == null || statutDe(l) == filtres.statut))
-      l,
-];
 
 /// Applique les filtres aux observations.
 List<ObservationsSeance> filtrerObservations(

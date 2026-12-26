@@ -3047,9 +3047,7 @@ class Traductions$historique$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
-
-	/// fr: 'Afficher la suite'
-	String get suite => 'Afficher la suite';
+	late final Traductions$historique$mois$fr mois = Traductions$historique$mois$fr.internal(_root);
 
 	/// fr: 'Historique'
 	String get titre => 'Historique';
@@ -3226,7 +3224,6 @@ class Traductions$eleve$fr {
 	// Translations
 	late final Traductions$eleve$accueil$fr accueil = Traductions$eleve$accueil$fr.internal(_root);
 	late final Traductions$eleve$coran$fr coran = Traductions$eleve$coran$fr.internal(_root);
-	late final Traductions$eleve$suivi$fr suivi = Traductions$eleve$suivi$fr.internal(_root);
 }
 
 // Path: tuteur
@@ -20897,6 +20894,48 @@ class Traductions$compte$tuteur$fr {
 	late final Traductions$compte$tuteur$pageLegal$fr pageLegal = Traductions$compte$tuteur$pageLegal$fr.internal(_root);
 }
 
+// Path: historique.mois
+class Traductions$historique$mois$fr {
+	Traductions$historique$mois$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ses cours'
+	String get sesCours => 'Ses cours';
+
+	/// fr: 'Mes cours'
+	String get mesCours => 'Mes cours';
+
+	/// fr: 'Mois précédent'
+	String get precedent => 'Mois précédent';
+
+	/// fr: 'Mois suivant'
+	String get suivant => 'Mois suivant';
+
+	/// fr: 'Cours du {date}'
+	String jour({required Object date}) => 'Cours du ${date}';
+
+	/// fr: 'Aucun cours en {mois}.'
+	String vide({required Object mois}) => 'Aucun cours en ${mois}.';
+
+	/// fr: 'Cours annulé ou non tenu'
+	String get annuleOuNonTenu => 'Cours annulé ou non tenu';
+
+	/// fr: 'Retard ou présence partielle'
+	String get retardOuPartielle => 'Retard ou présence partielle';
+
+	/// fr: 'Dernier cours : {date}'
+	String dernier({required Object date}) => 'Dernier cours : ${date}';
+
+	/// fr: 'Les cours de ce mois n'ont pas pu être chargés'
+	String get echec => 'Les cours de ce mois n\'ont pas pu être chargés';
+
+	/// fr: 'Vos séances s'afficheront ici après votre premier cours.'
+	String get avantLePremier => 'Vos séances s\'afficheront ici après votre premier cours.';
+}
+
 // Path: historique.segments
 class Traductions$historique$segments$fr {
 	Traductions$historique$segments$fr.internal(this._root);
@@ -21007,9 +21046,6 @@ class Traductions$historique$table$fr {
 	/// fr: 'Classe'
 	String get classe => 'Classe';
 
-	/// fr: 'Présence'
-	String get presence => 'Présence';
-
 	/// fr: 'Statut'
 	String get statut => 'Statut';
 }
@@ -21060,18 +21096,6 @@ class Traductions$historique$seances$fr {
 
 	/// fr: 'Les séances passées des profils élèves s'afficheront ici.'
 	String get videPhraseFoyer => 'Les séances passées des profils élèves s\'afficheront ici.';
-
-	/// fr: 'Aucune séance ne correspond'
-	String get filtreVideTitre => 'Aucune séance ne correspond';
-
-	/// fr: 'Changez les filtres pour retrouver les autres séances.'
-	String get filtreVidePhrase => 'Changez les filtres pour retrouver les autres séances.';
-
-	/// fr: 'Séance du {date}, {classe}, {etat}'
-	String ouvrir({required Object date, required Object classe, required Object etat}) => 'Séance du ${date}, ${classe}, ${etat}';
-
-	/// fr: '{etat} : {motif}'
-	String etatAvecMotif({required Object etat, required Object motif}) => '${etat} : ${motif}';
 }
 
 // Path: historique.observations
@@ -22079,66 +22103,6 @@ class Traductions$eleve$coran$fr {
 
 	/// fr: 'Mushaf de Médine, riwaya Hafs'
 	String get edition => 'Mushaf de Médine, riwaya Hafs';
-}
-
-// Path: eleve.suivi
-class Traductions$eleve$suivi$fr {
-	Traductions$eleve$suivi$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Date'
-	String get colonneDate => 'Date';
-
-	/// fr: 'Cours'
-	String get colonneCours => 'Cours';
-
-	/// fr: 'Enseignant'
-	String get colonneEnseignant => 'Enseignant';
-
-	/// fr: 'Présence'
-	String get colonneEtat => 'Présence';
-
-	/// fr: 'Cours de Coran'
-	String get cours => 'Cours de Coran';
-
-	/// fr: 'Ma présence'
-	String get moi => 'Ma présence';
-
-	/// fr: 'Aujourd'hui, {heure}'
-	String aujourdhui({required Object heure}) => 'Aujourd\'hui, ${heure}';
-
-	/// fr: 'Hier, {heure}'
-	String hier({required Object heure}) => 'Hier, ${heure}';
-
-	/// fr: '{date}, {heure}'
-	String date({required Object date, required Object heure}) => '${date}, ${heure}';
-
-	/// fr: 'Cours annulé'
-	String get annule => 'Cours annulé';
-
-	/// fr: 'Cours non tenu'
-	String get nonTenu => 'Cours non tenu';
-
-	/// fr: 'Aucun cours pour l'instant'
-	String get vide => 'Aucun cours pour l\'instant';
-
-	/// fr: 'Vos cours s'afficheront ici, du plus récent au plus ancien, avec votre présence.'
-	String get videDetail => 'Vos cours s\'afficheront ici, du plus récent au plus ancien, avec votre présence.';
-
-	/// fr: 'Le suivi n'a pas pu être lu. Réessayez dans un instant.'
-	String get erreur => 'Le suivi n\'a pas pu être lu. Réessayez dans un instant.';
-
-	/// fr: 'Les {nombre} cours les plus récents sont affichés.'
-	String tronquee({required Object nombre}) => 'Les ${nombre} cours les plus récents sont affichés.';
-
-	/// fr: '{nombre} cours au suivi.'
-	String fin({required Object nombre}) => '${nombre} cours au suivi.';
-
-	/// fr: '1 cours au suivi.'
-	String get finUn => '1 cours au suivi.';
 }
 
 // Path: tuteur.accueil
@@ -26095,18 +26059,6 @@ class Traductions$adulte$historique$fr {
 
 	/// fr: 'Mes séances passées'
 	String get titre => 'Mes séances passées';
-
-	/// fr: 'Vos séances passées n'ont pas pu être chargées'
-	String get sansDonnees => 'Vos séances passées n\'ont pas pu être chargées';
-
-	/// fr: 'Vos séances passées n'ont pas pu être chargées : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
-	String get echec => 'Vos séances passées n\'ont pas pu être chargées : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
-
-	/// fr: 'Aucune séance passée pour le moment.'
-	String get vide => 'Aucune séance passée pour le moment.';
-
-	/// fr: 'Vos séances s'afficheront ici après votre premier cours.'
-	String get videDetail => 'Vos séances s\'afficheront ici après votre premier cours.';
 }
 
 // Path: adulte.maClasse

@@ -1,0 +1,137 @@
+# Les listes sans fin (25/12/2026)
+
+Ordre du directeur, 25/12/2026, sur la page Historique de la famille : « la forme de cette page-là est une bombe à
+retardement parce qu'elle ne se finit jamais. […] Et c'est presque partout sur cette interface. »
+
+La règle est écrite dans `DECISION-LISTES-2026-10-23.md`, §5 quinquies. Ce document dit où elle n'est pas tenue, ce que
+la personne voit aujourd'hui, et dans quel ordre on corrige. Une ligne sort d'ici quand sa correction est en production.
+
+## Deux défauts différents
+
+- **La liste sans fin** : tout est demandé et tout est affiché. La page s'allonge à chaque cours.
+- **La coupe muette** : la lecture s'arrête à 50, 100 ou 200 lignes et l'écran ne le dit pas. La personne croit avoir
+  tout vu. C'est le plus trompeur des deux.
+
+Un troisième vient s'y ajouter : le serveur ne rend jamais plus de 1 000 lignes d'une table, d'une vue ou d'une fonction
+à lignes (`supabase/config.toml`, `max_rows`). Une liste « sans limite » est donc elle aussi coupée sans le dire. Une
+fonction qui rend un seul objet n'est pas concernée.
+
+## Ce que donne une année de cours (essai, trois enfants)
+
+Mesuré sur des écrans d'essai, téléphone de 390 points de large, 457 cours :
+
+| Page | Avant | Par mois (validé par le directeur, 25/12) | Le mois le plus haut de l'année |
+| :--- | :--- | :--- | :--- |
+| Famille | 9,8 hauteurs d'écran, 20,2 en ouvrant tout | 1,8 | 1,9 |
+| Élève | 32,9 | 1,5 | 1,6 |
+| Adulte | 13,2 | 0,9 | 1,0 |
+
+Quand l'heure montrée est celle de l'appareil, une phrase le dit sous le calendrier : 28 points de plus (0,03 écran).
+
+L'épreuve reste dans les essais (`test/features/suivi_foyer/historique_d_un_an_test.dart`) : un an de cours et onze cours
+donnent la même hauteur, au point près.
+
+Le nombre de cours affiché devient faux : la famille lit 67 cours pour un enfant qui en a 153, parce que l'écran compte
+les lignes reçues.
+
+## Relevé
+
+« Coupe muette » : s'arrête sans le dire. « Sans fin » : tout est lu, tout est affiché.
+
+| Qui | Écran | Aujourd'hui | Où | Point |
+| :--- | :--- | :--- | :--- | :-: |
+| Famille, élève, adulte | Historique des cours | Sans fin par paquets, puis coupe à 200 ; écrit, à mettre en ligne | `suivi_foyer/cours_du_mois.dart` | 11, 12 |
+| Famille | Observations | Coupe muette à 200 visites ; « Période » ne cherche que dans ces 200 | `suivi_foyer/observations_page.dart`, `historique_observations_supabase.dart` | 3 |
+| Famille | Messages de l'académie | Coupe muette à 20, compteur compris | `carte_messages_academie.dart`, `messages_academie_supabase.dart` | 4 |
+| Famille, élève, enseignant | Annonces de la classe | Sans fin | `com_annonces/annonces_de_classe.dart`, `com_annonces_de_classe` | 4 |
+| Enseignant | « À terminer » | Points coupés à 200, cahiers sans fin, aucun total ; au-delà de 200 points, une séance passe pour un cahier | `journee/journee_page.dart`, `points_seance_a_faire`, `mes_rapports_en_attente` | 5 |
+| Direction | Courriels | Coupe muette à 100 | `admin_courriels/courriels_page.dart`, `admin_courriels_lister` | 6 |
+| Direction | Qualité | Tout est demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes manqueraient. Une séance dont le point est écrit y compte « rapport manquant » | `admin_pedagogie_qualite/qualite_page.dart`, `anomalies_qualite` | 7 |
+| Contrôleur | Rapports | Sans fin | `controleur/historique_controleur_page.dart`, `controleur_lister_rapports` | 8 |
+| Contrôleur | Échanges | Sans fin, tous les messages de tous les fils d'un coup | `controleur/echanges_controleur_page.dart`, `controleur_lister_fils` | 8 |
+| Famille, élève adulte | Mouvements | Coupe muette à 50 | `foyer/fiche/mouvements_page.dart`, `mouvements_profil_foyer`, `mes_mouvements_eleve` | 9 |
+| Famille | Paiements | Coupe muette à 200 | `compte/paiements_page.dart`, `paiements_foyer` | 9 |
+| Direction | Séances à reprogrammer | Coupe muette à 100 | `admin_planning/section_seances_reportees.dart`, `lister_seances_reportees` | 10 |
+| Direction | Suppressions | Coupe muette à 200 | `admin_suppressions/suppressions_page.dart`, `demandes_suppression_lister` | 10 |
+| Direction | « À valider » (finance), évaluations, avis | Sans fin | `a_valider_page.dart`, `evaluations_page.dart`, `avis_page.dart` | 10 |
+
+Relevées aussi, sans point attribué, parce qu'aucune n'approche de sa limite : notifications (100 non lues, 50
+« À faire »), questions posées à Praxis (100), objectifs (50), enseignants possibles pour un créneau (20), journal d'une
+famille (20), comptes rendus d'un élève (200), versements d'un enseignant (sans limite), dossiers à valider (page
+suivante par curseur, mais aucun total). Celles qui se coupent sans le dire sont comptées comme dettes dans
+`tool/listes_bornees.txt`.
+
+Déjà bien faites, à prendre pour modèle : `nos_enseignants_page`, `admin_classes/classes_page`, `inscriptions_page`,
+`comptes_page`, `messages_page` (toutes avec `PiedDeListe`), et les notifications lues (« Voir plus »).
+
+## Découpage
+
+Un commit par point. Une première demande porte 1, 2, 11 et 12 (#1185) ; une seconde, qui part d'elle, 7, 3, 4, 5, 6 et le
+contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
+
+| Point | Ce qui change | État |
+| :-: | :--- | :--- |
+| 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture coupée par `.limit(n)` ou `p_limite`. **Il ne garde pas assez** (relecture du 25/12) : passé sur l'ancienne page Historique, il ne trouve rien ; ni une lecture sans limite, ni des bornes fixes (`.range(0, 199)`), ni une fonction du serveur sans limite ne le font tomber | Règle relue ; essai à renforcer dans la seconde demande |
+| 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
+| 3 | Observations de la famille | À faire |
+| 4 | Annonces de la classe, puis messages de l'académie | À faire |
+| 5 | « À terminer » de l'enseignant | À faire |
+| 6 | Courriels de la direction | À faire |
+| 7 | Qualité : les plus récentes d'abord, et plus de faux « rapport manquant » | À faire ; une seule règle pour la paie, « À terminer », Qualité et le tableau de bord (pilote, 25/12) |
+| 8 | Rapports et échanges du contrôleur | À faire |
+| 9 | Mouvements et paiements de la famille | À faire |
+| 10 | Séances à reprogrammer, suppressions, « À valider », évaluations, avis | À faire |
+| 11 | Le mois chez la famille | Écrit et essayé, à mettre en ligne |
+| 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Écrit et essayé, à mettre en ligne |
+
+## Point 2 : les temps de lecture
+
+La vue qui rend les cours demandait le rôle, le foyer et le droit du contrôleur sur chaque couple cours-élève de toute
+l'académie, puis gardait ceux de la personne. Elle les demande maintenant une fois par lecture. Personne ne lit une ligne
+de plus ou de moins : 64 comptes et 18 450 lignes comparés avant et après, sur 60 jours de cours et des cas difficiles
+(élève parti, classe fermée, remplaçant, rôles masqués, compte suspendu, direction sans seconde étape), aucune différence.
+
+Académie d'essai d'un an : 20 classes, 3 127 cours, 12 508 présences attendues.
+
+| Lecture | Avant | Après |
+| :--- | :--- | :--- |
+| Accueil d'une famille (30 jours) | 256 ms | 5 ms |
+| Accueil d'un enseignant (30 jours) | 238 ms | 4 ms |
+| Historique d'une famille : les cours, puis les classes | 3 164 ms, puis 3 205 ms | 8 ms, puis 7 ms |
+| Historique d'une famille : les présences | 1 207 ms | 601 ms ; les écrans du point 11 ne la font plus |
+| Un mois d'un enfant, présences et points compris | n'existait pas | 40 à 50 ms, au premier mois comme au dernier |
+| Le nombre de cours de chaque enfant | compté sur les lignes reçues | 4 ms |
+
+Trois fonctions neuves lisent l'historique : `historique_du_mois` (un élève, un mois), `historique_par_eleve` (les nombres)
+et, en commun avec l'ancienne lecture, `private.historique_lignes`. Le scénario :
+`supabase/tests/scenarios_historique_du_mois.sql`.
+
+## Points 11 et 12 : le calendrier des cours
+
+La page validée par le directeur le 25/12 (« Le calendrier, c'est joli aussi ») est le modèle ; les images de la version
+écrite sont dans `docs/current/captures/E2E/historique-mois/`.
+
+- **Un seul composant** pour la famille, l'élève et l'élève adulte : `CoursDuMois`, sur `CalendrierMois`.
+- **Un mois lu à la fois.** Les flèches vont du premier cours au mois en cours ; les cours à venir restent sur l'Accueil.
+- **Jamais la couleur seule** : chaque jour porte une couleur, un signe et un mot, et la légende compte.
+- **Le jour touché** dit l'heure, la classe, l'enseignant, la présence, « À renforcer », la page, ce que l'enseignant a écrit
+  à la classe et la raison d'une annulation. Deux cours le même jour : les deux, chacun avec sa classe.
+- **Les bornes du mois suivent l'heure montrée** : en voyage, l'écran montre l'heure de l'appareil, et le mois aussi. Sans
+  cela, un cours du 30 se serait affiché le 30 du mois suivant.
+- **Un enfant ne voit jamais l'autre** : changer de cours ou d'enfant vide la page tout de suite, sans fondu.
+- **Rien ne saute** : pendant la lecture d'un mois, la légende et le jour touché gardent leur place, vides ; la carte perdait
+  161 points. La page ne raccourcit pas d'un mois à l'autre : au bas de la page, la flèche glissait de 270 points sous le doigt.
+- **Un petit téléphone** : à 320 points de large, une case fait 39 points sur 52. Le doigt posé juste à côté, sur un jour sans
+  cours, compte pour elle : 48 points, sans rien changer au dessin.
+- **L'heure de l'appareil se dit aux trois** : « Heures affichées à l'heure de cet appareil. », en voyage ou sans ville
+  choisie, comme chez la famille avant.
+- **Avant le premier cours, une seule phrase**, celle du calendrier ; et tant qu'aucun point n'est envoyé, aucun cadre vide
+  au-dessus du mois.
+- Un enfant de 6 à 9 ans voit ses jours de cours, comme avant ; la carte de sa progression reste sans date, et le serveur ne
+  lui rend aucun « À renforcer ».
+
+## Pour la suite
+
+La leçon coloriée (cahier par élève, autre lot) s'ouvrira depuis le jour touché du calendrier (`CoursDuMois.lecon`). Le
+passage lu par l'élève (support, début, fin) s'ajoute à la ligne d'un cours, dans `private.historique_lignes` : la lecture
+du mois et l'ancienne le rendent toutes les deux, sans changer de forme.

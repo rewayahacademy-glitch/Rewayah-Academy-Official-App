@@ -300,7 +300,7 @@ void main() {
       expect(await conteneur.read(appareilsDuFoyerProvider.future), isEmpty);
       expect(await conteneur.read(parcoursFoyerProvider.future), isEmpty);
       expect(await conteneur.read(monFuseauProvider.future), 'Europe/Paris');
-      expect(await conteneur.read(seancesDuSuiviProvider.future), isEmpty);
+      expect(await conteneur.read(nombresDeCoursProvider.future), isEmpty);
       expect(await conteneur.read(mesGroupesProvider.future), hasLength(2));
     });
 

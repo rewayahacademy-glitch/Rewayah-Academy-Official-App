@@ -61,6 +61,8 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/suivi/service_suivi.dart'
+    show serviceSuiviProvider;
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
@@ -81,6 +83,7 @@ import 'package:rewayah_academy/features/compte/donnees_compte.dart'
 import 'package:rewayah_academy/features/compte/informations_page.dart';
 import 'package:rewayah_academy/features/compte/paiements_page.dart';
 import 'package:rewayah_academy/features/compte/securite_page.dart';
+import 'package:rewayah_academy/features/demo/suivi_demo.dart';
 import 'package:rewayah_academy/features/foyer/creer_mon_profil_page.dart';
 import 'package:rewayah_academy/features/foyer/fiche_eleve_page.dart';
 import 'package:rewayah_academy/features/foyer/finances_foyer.dart'
@@ -950,16 +953,16 @@ class CoquilleAdulteDemo extends StatelessWidget {
             (Ref _) => Stream<bool>.value(reseauCoupe),
           ),
           // L'historique des seances passees : celui de la Classe An-Nour ; le
-          // second adulte garde le fournisseur reel, le reseau coupe fait
-          // echouer la lecture.
+          // second adulte garde le service reel, le reseau coupe fait echouer
+          // la lecture.
           if (vu == EcranDemoAdulte.seancesPassees)
             if (reseauCoupe)
-              historiqueSeancesAdulteProvider.overrideWith(
-                (Ref _) => Future<List<SeancePasseeAdulte>>.error(_reseauCoupe),
+              serviceSuiviProvider.overrideWithValue(
+                SuiviDemo(erreur: _reseauCoupe),
               )
             else if (vue == VueDemoAdulte.titulaire)
-              historiqueSeancesAdulteProvider.overrideWith(
-                (Ref _) async => DonneesAdulteDemo.historiqueSeances(),
+              serviceSuiviProvider.overrideWithValue(
+                SuiviDemo(finis: DonneesAdulteDemo.historiqueSeances()),
               ),
           // La cloche du second adulte : sa notification d'invitation, puis
           // l'invitation et sa reponse, ou rien n'est envoye. Sans invitation,

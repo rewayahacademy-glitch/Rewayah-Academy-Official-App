@@ -11088,7 +11088,19 @@
     "bureauRestreint": "Here is the first page you can open. The management can give you other rights."
   },
   "historique": {
-    "suite": "Show more",
+    "mois": {
+      "sesCours": "Past sessions",
+      "mesCours": "My past sessions",
+      "precedent": "Previous month",
+      "suivant": "Next month",
+      "jour": "Session on {date}",
+      "vide": "No sessions in {mois}.",
+      "annuleOuNonTenu": "Class cancelled or not held",
+      "retardOuPartielle": "Late or partial attendance",
+      "dernier": "Last session: {date}",
+      "echec": "This month's sessions could not be loaded",
+      "avantLePremier": "Your sessions will appear here after your first class."
+    },
     "titre": "History",
     "detailSeance": "Session details",
     "segments": {
@@ -11144,7 +11156,6 @@
     "table": {
       "date": "Date",
       "classe": "Class",
-      "presence": "Attendance",
       "statut": "Status"
     },
     "retour": "Back to the history",
@@ -11161,11 +11172,7 @@
     "seances": {
       "videTitre": "No past sessions",
       "videPhrase": "{dePrenom}'s past sessions will appear here.",
-      "videPhraseFoyer": "The past sessions of the student profiles will appear here.",
-      "filtreVideTitre": "No session matches",
-      "filtreVidePhrase": "Change the filters to find the other sessions.",
-      "ouvrir": "Session on {date}, {classe}, {etat}",
-      "etatAvecMotif": "{etat}: {motif}"
+      "videPhraseFoyer": "The past sessions of the student profiles will appear here."
     },
     "observations": {
       "indisponibleTitre": "Observation history unavailable",
@@ -11554,25 +11561,6 @@
       "source": "Quran text: Tanzil Project",
       "sourceLien": "tanzil.net",
       "edition": "Madinah Mushaf, Hafs riwaya"
-    },
-    "suivi": {
-      "colonneDate": "Date",
-      "colonneCours": "Class",
-      "colonneEnseignant": "Teacher",
-      "colonneEtat": "Attendance",
-      "cours": "Quran class",
-      "moi": "My attendance",
-      "aujourdhui": "Today, {heure}",
-      "hier": "Yesterday, {heure}",
-      "date": "{date}, {heure}",
-      "annule": "Class cancelled",
-      "nonTenu": "Class not held",
-      "vide": "No class yet",
-      "videDetail": "Your classes will appear here, from the most recent to the oldest, with your attendance.",
-      "erreur": "The tracking could not be loaded. Try again in a moment.",
-      "tronquee": "The {nombre} most recent classes are shown.",
-      "fin": "{nombre} classes in the tracking.",
-      "finUn": "1 class in the tracking."
     }
   },
   "tuteur": {
@@ -14047,11 +14035,7 @@
       "echec": "Your next session and your latest sessions could not be loaded: your request may not have reached Rewayah. Try again in a moment."
     },
     "historique": {
-      "titre": "My past sessions",
-      "sansDonnees": "Your past sessions could not be loaded",
-      "echec": "Your past sessions could not be loaded: your request may not have reached Rewayah. Try again in a moment.",
-      "vide": "No past sessions for now.",
-      "videDetail": "Your sessions will appear here after your first class."
+      "titre": "My past sessions"
     },
     "maClasse": {
       "aPropos": "About this class",
