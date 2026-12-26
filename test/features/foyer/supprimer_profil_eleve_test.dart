@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/widgets/confirm_destructive.dart';
 import 'package:rewayah_academy/features/foyer/supprimer_profil_eleve.dart';
 
 import '../../support/harnais.dart';
+import '../../support/monter_recrutement.dart' show ReseauQuiSeCoupe;
 
 class _Port implements PortRetraitsComptes {
   _Port(this.reponse);
@@ -64,6 +65,7 @@ Future<(_Port, List<String>)> _monter(
   WidgetTester tester,
   Future<ResultatSuppressionEnfant> Function() reponse, {
   bool horsLigne = false,
+  ReseauQuiSeCoupe? reseau,
   List<String> foyer = const <String>['e1'],
 }) async {
   final _Port port = _Port(reponse);
@@ -75,8 +77,8 @@ Future<(_Port, List<String>)> _monter(
       ),
       surcharges: <Override>[
         portRetraitsComptesProvider.overrideWithValue(port),
-        serviceReseauProvider.overrideWithValue(
-          FauxServiceReseau(horsLigneRendu: horsLigne),
+        horsLigneProvider.overrideWith(
+          (Ref _) => reseau?.horsLigne ?? Stream<bool>.value(horsLigne),
         ),
         // Le foyer tel que le serveur le rend maintenant.
         elevesDuFoyerProvider.overrideWith(
@@ -99,6 +101,12 @@ Future<(_Port, List<String>)> _monter(
 }
 
 Future<void> _confirmer(WidgetTester tester) async {
+  await _envoyer(tester);
+  await tester.pumpAndSettle();
+}
+
+/// La confirmation, jusqu'a l'envoi : la reponse peut se faire attendre.
+Future<void> _envoyer(WidgetTester tester) async {
   await tester.tap(find.text('Supprimer le profil de Yasmine'));
   await tester.pumpAndSettle();
   expect(find.text('Supprimer le profil de Yasmine ?'), findsWidgets);
@@ -109,7 +117,8 @@ Future<void> _confirmer(WidgetTester tester) async {
   );
   await tester.pump();
   await tester.tap(find.text('Oui, supprimer Yasmine'));
-  await tester.pumpAndSettle();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
@@ -252,6 +261,74 @@ void main() {
     await _confirmer(tester);
     expect(port.envois, isEmpty);
     expect(find.textContaining('le réseau est absent'), findsOneWidget);
+  });
+
+  // La reponse se perd apres l'envoi : le profil est peut-etre supprime.
+  group('reponse perdue', () {
+    const String verifier =
+        "La suppression n'a pas pu être confirmée. "
+        'Rouvrez le foyer pour vérifier avant de réessayer.';
+
+    testWidgets(
+      'reseau coupe pendant l envoi : jamais « rien n est parti », la '
+      'phrase dit ou verifier',
+      (tester) async {
+        final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+        final Completer<ResultatSuppressionEnfant> reponse =
+            Completer<ResultatSuppressionEnfant>();
+        final (_Port port, List<String> chemins) = await _monter(
+          tester,
+          () => reponse.future,
+          reseau: reseau,
+        );
+        await _envoyer(tester);
+        reseau.couper();
+        await tester.pump();
+        reponse.completeError(Exception('coupure'));
+        await tester.pumpAndSettle();
+        expect(port.envois, <String>['e1']);
+        expect(chemins, isEmpty);
+        expect(find.text(verifier), findsOneWidget);
+        expect(find.textContaining("Rien n'est parti"), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'reseau present, le profil n est plus au foyer : c est fait, la '
+      'page y revient',
+      (tester) async {
+        final (_, List<String> chemins) = await _monter(
+          tester,
+          () async => throw Exception('panne'),
+          foyer: const <String>[],
+        );
+        await _confirmer(tester);
+        expect(chemins.single, Routes.tuteurFoyer);
+        expect(find.byKey(SupprimerProfilEleve.messageKey), findsNothing);
+      },
+    );
+
+    testWidgets('reseau present, le profil est encore au foyer : la phrase '
+        'reste prudente', (tester) async {
+      final (_, List<String> chemins) = await _monter(
+        tester,
+        () async => throw Exception('panne'),
+      );
+      await _confirmer(tester);
+      expect(chemins, isEmpty);
+      expect(find.text(verifier), findsOneWidget);
+    });
+
+    testWidgets('page quittee pendant l envoi : aucune erreur', (tester) async {
+      final Completer<ResultatSuppressionEnfant> reponse =
+          Completer<ResultatSuppressionEnfant>();
+      await _monter(tester, () => reponse.future);
+      await _envoyer(tester);
+      await tester.pumpWidget(const SizedBox());
+      reponse.completeError(Exception('coupure'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 
   // H11 (directeur, 18/12/2026 : « les états de chargement partout ») :

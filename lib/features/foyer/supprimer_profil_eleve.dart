@@ -106,7 +106,12 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
     } on CapaciteIndisponible {
       message = s.indisponible;
     } on Object {
-      message = _horsLigne ? s.horsLigne : s.echec;
+      // La reponse s'est perdue : le profil est peut-etre supprime. Le foyer relu
+      // le dit ; sans reseau, la phrase dit ou verifier.
+      if (!mounted) return;
+      message = _horsLigne || await _encoreDansLeFoyer()
+          ? s.echec
+          : s.dejaRetire;
     }
     if (!mounted) return;
     if (message == null || message == s.dejaRetire) {

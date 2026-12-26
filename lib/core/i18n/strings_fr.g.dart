@@ -52371,6 +52371,12 @@ class Traductions$compte$donnees$suppression$fr {
 	/// fr: 'Votre demande n'est pas partie. Refaites-la dès le retour du réseau.'
 	String get horsLigne => 'Votre demande n\'est pas partie. Refaites-la dès le retour du réseau.';
 
+	/// fr: 'La réponse n'est pas arrivée, la connexion a peut-être été coupée. Vérifiez où en est votre demande avant de recommencer.'
+	String get sansReponse => 'La réponse n\'est pas arrivée, la connexion a peut-être été coupée. Vérifiez où en est votre demande avant de recommencer.';
+
+	/// fr: 'Vérifier ma demande'
+	String get verifier => 'Vérifier ma demande';
+
 	/// fr: 'Ce compte ne peut pas demander sa suppression ici.'
 	String get refuse => 'Ce compte ne peut pas demander sa suppression ici.';
 }

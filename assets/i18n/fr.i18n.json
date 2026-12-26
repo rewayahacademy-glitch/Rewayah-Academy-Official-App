@@ -10804,6 +10804,8 @@
         "demandeAnnulee": "Votre demande est annulée. Votre compte reste ouvert.",
         "echec": "Votre demande n'a pas abouti. Votre compte n'a pas changé. Réessayez dans un instant.",
         "horsLigne": "Votre demande n'est pas partie. Refaites-la dès le retour du réseau.",
+        "sansReponse": "La réponse n'est pas arrivée, la connexion a peut-être été coupée. Vérifiez où en est votre demande avant de recommencer.",
+        "verifier": "Vérifier ma demande",
         "refuse": "Ce compte ne peut pas demander sa suppression ici."
       }
     },

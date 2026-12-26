@@ -19,6 +19,7 @@ import 'package:rewayah_academy/core/admin/service_qualite.dart';
 import 'package:rewayah_academy/core/capacites/port_avis.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
+import 'package:rewayah_academy/core/capacites/port_mes_donnees.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
@@ -42,6 +43,7 @@ import 'package:rewayah_academy/features/admin_suppressions/retraits_section.dar
 import 'package:rewayah_academy/features/admin_suppressions/suppressions_page.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
 import 'package:rewayah_academy/features/compte/donnees_compte.dart';
+import 'package:rewayah_academy/features/compte/mes_donnees_page.dart';
 import 'package:rewayah_academy/features/controleur/compte_rendu_controle.dart';
 import 'package:rewayah_academy/features/controleur/echanges_controleur.dart';
 import 'package:rewayah_academy/features/controleur/historique_controleur.dart';
@@ -127,6 +129,42 @@ const List<String> _enseignants = <String>[
 const List<String> _enseignantsArabes = <String>[
   'إدريس', 'أمينة', 'يوسف', 'خديجة', 'بلال', 'سلمى', 'عمر', //
 ];
+
+/// Une demande de suppression enregistree par l'academie, dont la reponse
+/// n'arrive jamais jusqu'a l'appareil.
+class _DemandeSansReponse implements PortMesDonnees {
+  bool reponses = true;
+  DemandeSuppression? _demande;
+
+  @override
+  Future<SituationSuppression> situation() async {
+    if (!reponses) throw Exception('coupure');
+    return SituationSuppression(
+      delaiJours: 14,
+      montantsDus: const <Montant>[],
+      seancesAVenir: 0,
+      demande: _demande,
+    );
+  }
+
+  @override
+  Future<void> demander({String? motif}) async {
+    final DateTime le = DateTime(2026, 12, 26, 10);
+    _demande = DemandeSuppression(
+      id: 'd1',
+      delaiJours: 14,
+      demandeeLe: le,
+      echeanceLe: le.add(const Duration(days: 14)),
+    );
+    throw Exception('coupure');
+  }
+
+  @override
+  Future<void> annuler() => throw UnimplementedError();
+
+  @override
+  Future<CopieDonnees> exporter() => throw UnimplementedError();
+}
 
 /// 44 seances sans point, un blocage, une evaluation en retard.
 List<AnomalieQualite> _anomalies({bool arabe = false}) => <AnomalieQualite>[
@@ -789,6 +827,33 @@ void main() {
           await _png(tester, 'famille_${page}_$nom');
         });
       }
+
+      testWidgets('famille, reponse perdue $nom', (WidgetTester tester) async {
+        final _DemandeSansReponse port = _DemandeSansReponse();
+        await _monter(
+          tester,
+          surchargesDemoTuteur(environnement: 'staging'),
+          route: Routes.compteTuteurSousPage('mes-donnees'),
+          taille: Size(largeur, etroit ? 1250 : 900),
+          langue: langue,
+          plus: <Override>[portMesDonneesProvider.overrideWithValue(port)],
+        );
+        await tester.tap(find.byKey(MesDonneesPage.demanderKey));
+        await stabiliser(tester);
+        port.reponses = false;
+        await tester.tap(
+          find.text(t.compte.donnees.suppression.confirmerAction),
+        );
+        await stabiliser(tester);
+        // Les relances automatiques s'epuisent.
+        await tester.pump(const Duration(minutes: 1));
+        await tester.pump(const Duration(minutes: 1));
+        await _png(tester, 'demande_sans_reponse_$nom');
+        port.reponses = true;
+        await tester.tap(find.byKey(MesDonneesPage.verifierKey));
+        await stabiliser(tester);
+        await _png(tester, 'demande_verifiee_$nom');
+      });
 
       for (final (String page, String route, double haut)
           in <(String, String, double)>[

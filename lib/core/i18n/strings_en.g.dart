@@ -25480,6 +25480,8 @@ class _Traductions$compte$donnees$suppression$en extends Traductions$compte$donn
 	@override String get demandeAnnulee => 'Your request is cancelled. Your account stays open.';
 	@override String get echec => 'Your request did not go through. Your account has not changed. Try again in a moment.';
 	@override String get horsLigne => 'Your request was not sent. Make it again as soon as the network is back.';
+	@override String get sansReponse => 'No reply came back, the connection may have dropped. Check where your request stands before trying again.';
+	@override String get verifier => 'Check my request';
 	@override String get refuse => 'This account cannot request its deletion here.';
 }
 

@@ -94,10 +94,10 @@ enum RetourDemande {
   /// La demande est annulee.
   annulee,
 
-  /// L'action n'a pas abouti.
+  /// L'action n'a pas abouti : la situation relue le confirme.
   echec,
 
-  /// Pas de reseau.
+  /// Pas de reseau : rien n'est parti.
   horsLigne,
 
   /// Le serveur refuse ce compte.
@@ -165,6 +165,9 @@ class MesDonneesPage extends ConsumerStatefulWidget {
   /// Le lien qui annule la demande.
   static const Key annulerKey = ValueKey<String>('mes-donnees-annuler');
 
+  /// Le lien qui verifie une demande restee sans reponse.
+  static const Key verifierKey = ValueKey<String>('mes-donnees-verifier');
+
   /// Le champ du motif.
   static const Key motifKey = ValueKey<String>('mes-donnees-motif');
 
@@ -196,6 +199,11 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
   bool _demandeEnCours = false;
   RetourCopie? _retourCopie;
   RetourDemande? _retourDemande;
+
+  /// Ce que la personne a demande, quand la reponse s'est perdue : c'est
+  /// peut-etre fait. La page relit la situation avant de le dire, et ne montre
+  /// plus l'ancienne d'ici la.
+  RetourDemande? _sansReponse;
 
   @override
   void dispose() {
@@ -257,7 +265,6 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
     await _agir(
       (PortMesDonnees port) => port.demander(motif: motif),
       RetourDemande.envoyee,
-      apres: _motif.clear,
     );
   }
 
@@ -266,28 +273,66 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
 
   Future<void> _agir(
     Future<void> Function(PortMesDonnees port) action,
-    RetourDemande reussi, {
-    VoidCallback? apres,
-  }) async {
+    RetourDemande voulu,
+  ) async {
     if (_demandeEnCours) return;
+    if (_horsLigne) {
+      setState(() => _retourDemande = RetourDemande.horsLigne);
+      return;
+    }
+    // Pris avant l'attente : la situation se relit meme si la page est quittee.
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     setState(() {
       _demandeEnCours = true;
       _retourDemande = null;
     });
-    RetourDemande retour = reussi;
+    RetourDemande? retour;
+    bool repondu = true;
     try {
-      await action(ref.read(portMesDonneesProvider));
-      apres?.call();
-      ref.invalidate(situationSuppressionProvider);
+      await action(conteneur.read(portMesDonneesProvider));
+      retour = voulu;
     } on PermissionInsuffisante {
       retour = RetourDemande.refuse;
     } on Object {
-      retour = _horsLigne ? RetourDemande.horsLigne : RetourDemande.echec;
+      repondu = false;
     }
-    if (!mounted) return;
+    if (mounted) {
+      setState(() {
+        _demandeEnCours = false;
+        _sansReponse = repondu ? null : voulu;
+        _rendre(retour);
+      });
+    }
+    if (retour != RetourDemande.refuse) {
+      conteneur.invalidate(situationSuppressionProvider);
+    }
+  }
+
+  void _rendre(RetourDemande? retour) {
+    _retourDemande = retour;
+    if (retour == RetourDemande.envoyee) _motif.clear();
+  }
+
+  /// Relit la situation d'une demande restee sans reponse.
+  void _verifier() {
+    if (_sansReponse != null) ref.invalidate(situationSuppressionProvider);
+  }
+
+  /// La situation relue dit si la demande restee sans reponse a abouti.
+  void _conclure(AsyncValue<SituationSuppression> lue) {
+    final RetourDemande? voulu = _sansReponse;
+    if (voulu == null || lue.isLoading || lue.hasError) return;
+    final bool enCours = lue.requireValue.demande != null;
     setState(() {
-      _demandeEnCours = false;
-      _retourDemande = retour;
+      _sansReponse = null;
+      _rendre(
+        enCours == (voulu == RetourDemande.envoyee)
+            ? voulu
+            : RetourDemande.echec,
+      );
     });
   }
 
@@ -308,6 +353,14 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
       situationSuppressionProvider,
     );
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    ref
+      ..listen(
+        situationSuppressionProvider,
+        (_, AsyncValue<SituationSuppression> lue) => _conclure(lue),
+      )
+      ..listen(horsLigneProvider, (_, AsyncValue<bool> reseau) {
+        if (reseau.value == false) _verifier();
+      });
 
     return PageShell(
       titre: d.titre,
@@ -327,30 +380,39 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
             _CarteCopie(retour: _retourCopie),
             Ecart.vLg,
             AppCard(
-              child: BlocAsynchrone<SituationSuppression>(
-                valeur: lecture,
-                squelette: const Skeleton.liste(lignes: 3),
-                onReessayer: () => ref.invalidate(situationSuppressionProvider),
-                erreurVersEtat: (Object erreur, VoidCallback? reessayer) {
-                  if (erreur is PermissionInsuffisante) {
-                    return _Message(texte: d.suppression.refuse, echec: true);
-                  }
-                  return horsLigne && erreur is! CapaciteIndisponible
-                      ? EtatSysteme.sansDonnees(
-                          quoi: t.sansDonnees.mesDonnees,
-                          onAction: reessayer,
-                        )
-                      : null;
-                },
-                construire: (SituationSuppression s) => _CarteSuppression(
-                  situation: s,
-                  motif: _motif,
-                  enCours: _demandeEnCours,
-                  retour: _retourDemande,
-                  onDemander: () => unawaited(_demander(s)),
-                  onAnnuler: () => unawaited(_annuler()),
-                ),
-              ),
+              child: _sansReponse != null
+                  ? _SansReponse(
+                      enCours: lecture.isLoading,
+                      onVerifier: _verifier,
+                    )
+                  : BlocAsynchrone<SituationSuppression>(
+                      valeur: lecture,
+                      squelette: const Skeleton.liste(lignes: 3),
+                      onReessayer: () =>
+                          ref.invalidate(situationSuppressionProvider),
+                      erreurVersEtat: (Object erreur, VoidCallback? reessayer) {
+                        if (erreur is PermissionInsuffisante) {
+                          return _Message(
+                            texte: d.suppression.refuse,
+                            echec: true,
+                          );
+                        }
+                        return horsLigne && erreur is! CapaciteIndisponible
+                            ? EtatSysteme.sansDonnees(
+                                quoi: t.sansDonnees.mesDonnees,
+                                onAction: reessayer,
+                              )
+                            : null;
+                      },
+                      construire: (SituationSuppression s) => _CarteSuppression(
+                        situation: s,
+                        motif: _motif,
+                        enCours: _demandeEnCours,
+                        retour: _retourDemande,
+                        onDemander: () => unawaited(_demander(s)),
+                        onAnnuler: () => unawaited(_annuler()),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -434,6 +496,40 @@ class _CarteCopie extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Une demande restee sans reponse : ni « en cours », ni « aucune », la page ne
+/// le sait pas encore ; un seul geste, verifier.
+class _SansReponse extends StatelessWidget {
+  const _SansReponse({required this.enCours, required this.onVerifier});
+
+  final bool enCours;
+  final VoidCallback onVerifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = t.compte.donnees.suppression;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        _Titre(s.titre),
+        Ecart.vSm,
+        _Message(
+          cle: MesDonneesPage.retourDemandeKey,
+          echec: true,
+          texte: s.sansReponse,
+        ),
+        Ecart.vLg,
+        LienFleche(
+          key: MesDonneesPage.verifierKey,
+          libelle: s.verifier,
+          enCours: enCours,
+          onPress: onVerifier,
+        ),
+      ],
     );
   }
 }

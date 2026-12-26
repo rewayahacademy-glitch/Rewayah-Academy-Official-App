@@ -21379,6 +21379,8 @@ class _Traductions$compte$donnees$suppression$ar extends Traductions$compte$donn
 	@override String get demandeAnnulee => 'أُلغي طلبك. يبقى حسابك مفتوحًا.';
 	@override String get echec => 'لم يكتمل طلبك. لم يتغير حسابك. أعد المحاولة بعد لحظة.';
 	@override String get horsLigne => 'لم يُرسَل طلبك. أعد إرساله عند عودة الشبكة.';
+	@override String get sansReponse => 'لم يصلنا الرد، وربما انقطع الاتصال. تحقق من وضع طلبك قبل إعادة المحاولة.';
+	@override String get verifier => 'التحقق من طلبي';
 	@override String get refuse => 'لا يمكن لهذا الحساب طلب حذفه من هنا.';
 }
 
