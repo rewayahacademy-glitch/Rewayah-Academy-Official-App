@@ -1,0 +1,127 @@
+// Films des pages « Apprendre à l'âge adulte » et « Le Coran, expliqué en poular » du site public. Données de démonstration, aucune vraie personne.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/auth/service_auth.dart' show serviceAuthProvider;
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/offre_horaire.dart' show NiveauDeclare;
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart' show sourceSessionProvider;
+import 'package:rewayah_academy/core/tc_realtime/codec_message_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart' show MessagePedagogique;
+import 'package:rewayah_academy/core/tc_realtime/types_message.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/onboarding_donnees.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire_inscription.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire_page.dart';
+import 'package:rewayah_academy/features/salle/synchro_salle.dart' show typeParoleSalle;
+import '../support/adultes_site.dart';
+import '../support/foyer_site.dart';
+import '../support/harnais.dart';
+import '../support/pellicule.dart';
+import '../support/salle_site.dart';
+import 'outil_capture.dart';
+
+final TextDirection _sens = langueSite == 'ar' ? TextDirection.rtl : TextDirection.ltr;
+final String _cours = <String, String>{'ar': 'arabe', 'en': 'anglais', 'fr': 'francais'}[langueSite]!;
+const EdgeInsets _zone = EdgeInsets.only(top: 47, bottom: 34);
+
+void main() {
+  group('Film : site, pages', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    // Karim touche « Rejoindre », puis entre : la classe est là, l'enseignant parle.
+    testWidgets('accueil_adulte', (WidgetTester tester) async {
+      final Pellicule film = Pellicule(tester, 'accueil_adulte_$langueSite');
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      // Un grand téléphone : son chemin se lit en entier au-dessus de « Rejoindre ».
+      await monterAdulte(tester, vue: const Size(440, 956),
+        salle: surchargesSalleAdultes(moteur, debut: coursAdulteUtc, horloge: () => coursAdulteUtc.subtract(const Duration(minutes: 4)).add(film.ecoule)));
+      await filmer(tester, film.nom, film: film, (Pellicule f) async {
+        await f.toucher(find.byKey(AccueilAdultePage.rejoindreEpingleKey));
+        await f.tourner(1122);
+        await f.toucher(find.text(t.avantSalle.rejoindre));
+        for (int i = 0; i < 5; i++) { moteur..publier(classeSite(eleves: 4))..publierQualite(QualiteLien.bonne); await f.tourner(33); }
+        await f.tourner(627);
+        moteur.publier(classeSite(parle: 't1'));
+        await f.tourner(1254);
+      });
+    });
+
+    // L'enseignant parle, puis donne la parole à Karim ; il ouvre son micro et lit ; l'enseignant répond.
+    testWidgets('salle_adultes', (WidgetTester tester) async {
+      final Pellicule film = Pellicule(tester, 'salle_adultes_$langueSite');
+      final FauxMoteurSalle moteur = await monterSalleSite(tester, vue: const Size(390, 844), densite: 3, zone: _zone, ecoule: () => film.ecoule,
+        moi: motsAdultes.karim, camarades: motsAdultes.prenoms.sublist(1), minutes: 90);
+      moteur..publier(classeSite(parle: 't1'))..publierQualite(QualiteLien.bonne);
+      await tester.pumpAndSettle();
+      await filmer(tester, film.nom, film: film, (Pellicule f) async {
+        await f.tourner(264);
+        moteur.publier(classeSite());
+        moteur.recevoirDonnees(PaquetDonnees(sujet: sujetProtocolePedagogique,
+          charge: messageVersOctets(MessagePedagogique(type: typeParoleSalle, sessionId: 's1', emetteurProfilId: 't1',
+            charge: <String, dynamic>{'profil': 'e1', 'prenom': motsAdultes.karim}, emisLeUtc: DateTime.utc(2027, 1, 11, 17, 22))),
+          fiable: true, emetteurIdentite: 't1'));
+        await f.tourner(858);
+        await f.toucher(find.text(t.salle.gestes.ouvrirMicro));
+        await f.tourner(99);
+        for (final bool parle in <bool>[true, false, true]) { moteur.publier(classeSite(parle: parle ? 'e1' : null, micro: 'e1')); await f.tourner(396); }
+        moteur.publier(classeSite(parle: 't1', micro: 'e1')); await f.tourner(1122);
+      });
+    });
+
+    // Une réponse se choisit, la question suivante arrive. « Continuer » est sous la découpe du site.
+    for (final (String nom, String code, String langue) in <(String, String, String)>[('niveau_moi', 'niveau-0', _cours), ('langue_poular', 'langue', 'poular')]) {
+      testWidgets(nom, (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.values.byName(langueSite)));
+        effacerMemoireAppareil(clefQuestionnaire);
+        ecrireMemoireAppareil(clefQuestionnaire, QuestionnaireInscription(
+          commence: true, apprendre: true, pourQui: PourQui.moi, langue: langue, fuseau: motsSite.fuseau,
+          apprenants: <ApprenantQuestionnaire>[ApprenantQuestionnaire(prenom: motsAdultes.karim, titulaire: true, genre: Genre.homme, niveau: NiveauDeclare.debutLettres,
+            objectif: ObjectifOnboarding.priere)]).versTexte());
+        addTearDown(() => effacerMemoireAppareil(clefQuestionnaire));
+        // Toutes les langues, jusqu'à « Continuer ». En français, un téléphone un peu plus large : aucune rangée n'est coupée au bas de la découpe.
+        fixerVueCapture(tester, Size(nom == 'langue_poular' && langueSite == 'fr' ? 412 : 390, nom == 'niveau_moi' ? 1100 : 1700), 3, zoneSure: _zone);
+        await tester.pumpWidget(RepaintBoundary(key: cadreCapture, child: hoteRoutant(
+          depart: '${Routes.commencer}?etape=$code', direction: _sens,
+          surcharges: <Override>[sourceSessionProvider.overrideWithValue(FausseSourceSession()), serviceAuthProvider.overrideWithValue(FauxServiceAuth())],
+          routes: <RouteBase>[GoRoute(path: Routes.commencer, builder: (BuildContext _, GoRouterState etat) => QuestionnairePage(code: etat.uri.queryParameters['etape']))],
+        )));
+        await tester.pumpAndSettle();
+        final String ecran = nom == 'niveau_moi' ? 'question-niveau-moi' : 'langue-poular';
+        await filmer(tester, '${nom}_$langueSite', (Pellicule f) async {
+          // Le mot de Praxis change avec la réponse : sur plus ou moins de lignes, tout l'écran monte ou descend d'un coup. La découpe suit le titre.
+          double titre() => tester.getTopLeft(find.byWidgetPredicate((Widget w) => w is Semantics && (w.properties.header ?? false)).last).dy;
+          final double depart = titre();
+          double suivi = 0, marge = 0;
+          Future<void> suivre(int ms) async {
+            final int image = f.n;
+            await f.tourner(33);
+            final double ecart = titre() - depart + marge;
+            if ((ecart - suivi).abs() > 1) { f.repere.add('sauter $ecran $image ${ecart.toStringAsFixed(1)}'); suivi = ecart; }
+            await f.tourner(ms - 33);
+          }
+
+          if (nom == 'niveau_moi') {
+            await f.toucher(find.text(t.onboarding.niveau.moi.aide));   // pas un débutant : il reconnaît déjà les lettres
+            await suivre(924);
+            await f.toucher(find.text(t.commun.continuer));
+            await suivre(1386);
+          } else {
+            await f.toucher(find.text(t.commun.continuer));
+            marge = <String, double>{'fr': -6.5, 'en': 0, 'ar': -6}[langueSite]!;   // les rangées de la seconde question tombent un peu plus haut
+            await suivre(1155);
+            await f.toucher(find.text(<String, String>{'fr': 'Français', 'en': 'English', 'ar': 'العربية'}[langueSite]!));   // la langue qu'il comprend aussi
+            await suivre(1188);
+          }
+        });
+      });
+    }
+  });
+}

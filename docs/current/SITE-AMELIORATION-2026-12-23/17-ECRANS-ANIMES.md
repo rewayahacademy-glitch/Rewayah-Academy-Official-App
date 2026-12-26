@@ -35,6 +35,9 @@ meilleur pour les sites. »
 | Comment ça marche | 3. Vos jours et votre heure | On touche une place, on continue, on vérifie avant d'envoyer | 4,6 s | 145 Ko |
 | Comment ça marche | 4. Votre classe | Les jours passent, puis la salle est ouverte | 4,3 s | 73 Ko |
 | Recrutement | Votre candidature | On touche « Enseigner », la candidature s'ouvre, Praxis accueille | 4,1 s | 80 Ko |
+| Apprendre à l'âge adulte (fiche `28`) | En haut de la page | Karim touche « Rejoindre », lit « Votre caméra est fermée. Personne ne vous voit », puis entre ; à l'ordinateur, sa classe : l'enseignant lui donne la parole, il ouvre son micro et lit | 4,7 et 5,0 s | 142 et 99 Ko |
+| Apprendre à l'âge adulte | Vous savez déjà lire un peu ? | On change de réponse : « Je reconnais les lettres », la question suivante arrive | 3,9 s | 97 Ko |
+| Le Coran, expliqué en poular (fiche `28`) | En haut de la page | Le poular est choisi ; la question suivante propose une deuxième langue, on touche le français | 3,9 s | 121 Ko |
 
 Les mêmes films servent ailleurs : L'académie (la famille, et à l'ordinateur le compte rendu), Familles (le cours, puis le compte rendu, plus bas dans la page).
 

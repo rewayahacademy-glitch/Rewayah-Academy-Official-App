@@ -291,6 +291,64 @@
       "gabarit": "lecture",
       "cote": "gauche",
       "champ": "blanc"
+    },
+    "/fr/adultes": {
+      "image": "adultes-telephones",
+      "cote": "droite",
+      "champ": "lavande",
+      "haut": "gros-plan",
+      "fin": {
+        "titre": "Commencez par la première lettre.",
+        "phrase": "Quelques questions dans l’application, puis votre horaire. Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas.",
+        "label": "Commencer mon inscription",
+        "href": "/connexion",
+        "seuil": true,
+        "forme": "centre"
+      },
+      "figures": {
+        "depart": "adultes-niveau"
+      },
+      "pleine": [],
+      "parcours": [
+        "chemin"
+      ],
+      "bande": {
+        "apres": "rythme",
+        "phrase": "Après les bases, vous lisez tout le Coran, ou vous le mémorisez.",
+        "sous": "Un examen de fin des bases dit où vous en êtes. Votre enseignant vous conseille, et vous choisissez.",
+        "fond": "lavande"
+      },
+      "fonds": {
+        "en-bref": "prune"
+      }
+    },
+    "/fr/articles/combien-de-temps-pour-lire-le-coran": {
+      "gabarit": "lecture",
+      "cote": "gauche",
+      "champ": "blanc"
+    },
+    "/fr/poular": {
+      "image": "poular-langue",
+      "cote": "droite",
+      "champ": "lavande",
+      "haut": "gros-plan",
+      "fin": {
+        "titre": "Demandez une classe en poular.",
+        "phrase": "Quelques questions dans l’application ; quand elle vous demande la langue des explications, choisissez « Poular (peul) ».",
+        "label": "Commencer mon inscription",
+        "href": "/connexion",
+        "seuil": true,
+        "forme": "centre"
+      },
+      "bande": {
+        "apres": "cours",
+        "phrase": "Des cours, pas une traduction du Coran.",
+        "sous": "Vous ne trouverez ici ni traduction du Coran en poular, ni tafsir : seulement des cours, pour apprendre à le lire et à le réciter.",
+        "fond": "lavande"
+      },
+      "figures": {},
+      "pleine": [],
+      "fonds": {}
     }
   }
 }
