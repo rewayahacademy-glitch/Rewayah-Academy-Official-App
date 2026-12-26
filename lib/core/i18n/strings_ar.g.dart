@@ -9053,6 +9053,7 @@ class _Traductions$admin$suppressions$ar extends Traductions$admin$suppressions$
 	@override String get echec => 'تعذّر تأكيد القرار. تحقق من القائمة قبل إعادة المحاولة.';
 	@override String get horsLigne => 'لم يُرسَل شيء لأن الشبكة غائبة. أعد المحاولة عند عودتها.';
 	@override late final _Traductions$admin$suppressions$retraits$ar retraits = _Traductions$admin$suppressions$retraits$ar._(_root);
+	@override String get demande => 'حذف الحساب';
 }
 
 // Path: admin.ficheEleve
@@ -27116,7 +27117,7 @@ class _Traductions$admin$suppressions$retraits$ar extends Traductions$admin$supp
 		other: 'كان قد غادر ⁨${n}⁩ فصلًا: لم يُعَد إليها. أضفه إلى فصل من الفصول.',
 	);
 	@override late final _Traductions$admin$suppressions$retraits$refus$ar refus = _Traductions$admin$suppressions$retraits$refus$ar._(_root);
-	@override String get voirPlus => 'عرض مزيد من الحسابات المحذوفة';
+	@override String get classesTitre => 'ليس في أي فصل حاليًا';
 }
 
 // Path: admin.ficheEleve.introuvable

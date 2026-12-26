@@ -18451,6 +18451,9 @@ class Traductions$admin$suppressions$fr {
 	String get horsLigne => 'Rien n\'est parti : le réseau est absent. Réessayez dès son retour.';
 
 	late final Traductions$admin$suppressions$retraits$fr retraits = Traductions$admin$suppressions$retraits$fr.internal(_root);
+
+	/// fr: 'Suppression du compte'
+	String get demande => 'Suppression du compte';
 }
 
 // Path: admin.ficheEleve
@@ -48644,8 +48647,8 @@ class Traductions$admin$suppressions$retraits$fr {
 
 	late final Traductions$admin$suppressions$retraits$refus$fr refus = Traductions$admin$suppressions$retraits$refus$fr.internal(_root);
 
-	/// fr: 'Afficher plus de comptes supprimés'
-	String get voirPlus => 'Afficher plus de comptes supprimés';
+	/// fr: 'Sans classe pour l'instant'
+	String get classesTitre => 'Sans classe pour l\'instant';
 }
 
 // Path: admin.ficheEleve.introuvable

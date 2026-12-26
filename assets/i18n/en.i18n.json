@@ -7988,8 +7988,9 @@
           "etatAvantInconnu": "This account was deleted before the app kept its previous state. It cannot be restored here.",
           "erreur": "The restoration could not be confirmed. Check the list before trying again."
         },
-        "voirPlus": "Show more deleted accounts"
-      }
+        "classesTitre": "Not in a class for now"
+      },
+      "demande": "Account deletion"
     },
     "ficheEleve": {
       "fil": "People",

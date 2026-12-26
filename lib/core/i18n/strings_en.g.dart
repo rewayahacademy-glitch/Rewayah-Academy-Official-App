@@ -8919,6 +8919,7 @@ class _Traductions$admin$suppressions$en extends Traductions$admin$suppressions$
 	@override String get echec => 'The decision could not be confirmed. Check the list before trying again.';
 	@override String get horsLigne => 'Nothing was sent: there is no network. Try again as soon as it returns.';
 	@override late final _Traductions$admin$suppressions$retraits$en retraits = _Traductions$admin$suppressions$retraits$en._(_root);
+	@override String get demande => 'Account deletion';
 }
 
 // Path: admin.ficheEleve
@@ -23804,7 +23805,7 @@ class _Traductions$admin$suppressions$retraits$en extends Traductions$admin$supp
 		other: 'They had left ${n} classes: they are not put back in them. Add them to a class from Classes.',
 	);
 	@override late final _Traductions$admin$suppressions$retraits$refus$en refus = _Traductions$admin$suppressions$retraits$refus$en._(_root);
-	@override String get voirPlus => 'Show more deleted accounts';
+	@override String get classesTitre => 'Not in a class for now';
 }
 
 // Path: admin.ficheEleve.introuvable

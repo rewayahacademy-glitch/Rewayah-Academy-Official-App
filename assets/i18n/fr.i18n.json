@@ -8081,8 +8081,9 @@
           "etatAvantInconnu": "Ce compte a été supprimé avant que l'application garde son état d'avant. Il ne peut pas être restauré ici.",
           "erreur": "La restauration n'a pas pu être confirmée. Vérifiez la liste avant de réessayer."
         },
-        "voirPlus": "Afficher plus de comptes supprimés"
-      }
+        "classesTitre": "Sans classe pour l'instant"
+      },
+      "demande": "Suppression du compte"
     },
     "ficheEleve": {
       "fil": "Personnes",

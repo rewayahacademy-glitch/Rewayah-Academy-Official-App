@@ -10,6 +10,7 @@ import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
@@ -52,9 +53,9 @@ class _Port implements PortRetraitsComptes {
   }
 
   @override
-  Future<PageRetraits> lister({
+  Future<PageCurseur<RetraitCompte>> lister({
     EtatRetraits etat = EtatRetraits.enCours,
-    CurseurRetraits? apres,
+    String? curseur,
   }) => throw UnimplementedError();
 
   @override

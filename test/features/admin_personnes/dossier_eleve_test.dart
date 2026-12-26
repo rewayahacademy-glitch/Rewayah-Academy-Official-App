@@ -322,9 +322,9 @@ class _FauxRetraits implements PortRetraitsComptes {
   }
 
   @override
-  Future<PageRetraits> lister({
+  Future<PageCurseur<RetraitCompte>> lister({
     EtatRetraits etat = EtatRetraits.enCours,
-    CurseurRetraits? apres,
+    String? curseur,
   }) => throw UnimplementedError();
 
   @override

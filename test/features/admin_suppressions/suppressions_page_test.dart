@@ -1,26 +1,33 @@
 // L'ecran de la direction qui traite les demandes de suppression de compte.
 //
-// Ce que le test prouve : les cinq etats et le port absent ; le geste n'existe
-// que si le serveur dit le delai ecoule et qu'aucune seance n'est a venir,
-// sinon la raison le remplace ; le solde, les seances et le foyer sont dits
-// avant la confirmation ; la confirmation dit que l'acte est irreversible et
-// renoncer n'envoie rien ; chaque refus du serveur a sa phrase ; une coupure ne
-// pretend rien et relit la liste, meme quand le reseau est parti ; un geste ne
-// retire qu'une demande du nombre, meme quand on change de page avant la reponse
+// Ce que le test prouve : les cinq etats et le port absent ; une ligne par
+// demande (la personne, ce qui est demande, l'etat), sans geste ; dans le
+// dossier ouvert, le geste n'existe que si le serveur dit le delai ecoule et
+// qu'aucune seance n'est a venir, sinon la raison le remplace ; le solde, les
+// seances et le foyer sont dits avant la confirmation ; la confirmation dit que
+// l'acte est irreversible et renoncer n'envoie rien ; chaque refus du serveur a
+// sa phrase, en haut de l'ecran ; une coupure ne pretend rien et relit la liste,
+// meme quand le reseau est parti ; une reponse tardive n'ouvre ni ne ferme un
+// autre dossier, et ne retire qu'une demande du nombre
 // ; 320 px, texte x2, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
 import 'package:rewayah_academy/core/i18n/identifiant_insecable.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/champ_date.dart'
+    show horlogeFormulairesProvider;
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -29,6 +36,7 @@ import 'package:rewayah_academy/features/admin_suppressions/suppressions_page.da
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
+import '../../support/harnais.dart' show attendreAvisEchec;
 import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 
@@ -43,7 +51,7 @@ class _Port implements PortSuppressionsAdmin {
   Object? erreurLecture;
   Completer<PageAvecAttente<DemandeSuppressionAdmin>>? retenue;
 
-  /// Tient la reponse d'un traitement : le serveur l'a deja ecrit.
+  /// Tient la reponse d'un traitement, ou la perd : le serveur l'a deja ecrit.
   Completer<void>? reponse;
   int lectures = 0;
   final List<String> traitees = <String>[];
@@ -72,14 +80,14 @@ class _Port implements PortSuppressionsAdmin {
   Future<ResultatTraitementSuppression> traiter(String id) async {
     traitees.add(id);
     final Object? e = erreurTraitement;
-    if (e != null) return Future<ResultatTraitementSuppression>.error(e);
-    if (resultat == ResultatTraitementSuppression.traitee) {
+    if (e == null && resultat == ResultatTraitementSuppression.traitee) {
       demandes = <DemandeSuppressionAdmin>[
         for (final DemandeSuppressionAdmin d in demandes)
           if (d.id == id) _traitee(d) else d,
       ];
     }
     await reponse?.future;
+    if (e != null) return Future<ResultatTraitementSuppression>.error(e);
     return resultat;
   }
 }
@@ -149,6 +157,7 @@ Future<void> _monter(
     '/admin/personnes/import',
   ],
   surcharges: <Override>[
+    horlogeFormulairesProvider.overrideWithValue(() => DateTime(2026, 10, 19)),
     if (port != null) portSuppressionsAdminProvider.overrideWithValue(port),
   ],
   horsLigne: horsLigne,
@@ -156,17 +165,38 @@ Future<void> _monter(
   largeur: largeur,
   echelle: echelle,
   direction: direction,
+  avis: true,
 );
 
 final Finder _traiter = find.byKey(SuppressionsPage.traiterKey('d1'));
 final Finder _raison = find.byKey(SuppressionsPage.raisonKey('d1'));
-final Finder _retour = find.byKey(SuppressionsPage.retourKey);
+
+Finder _dansLaLigne(String id, String texte) => find.descendant(
+  of: find.byKey(SuppressionsPage.ligneKey(id)),
+  matching: find.textContaining(texte),
+);
+
+Future<void> _taper(WidgetTester tester, Finder cible) async {
+  await tester.ensureVisible(cible);
+  await tester.pump();
+  await tester.tap(cible);
+  await laisser(tester);
+}
+
+/// Ouvre le dossier de la demande [id] depuis sa ligne.
+Future<void> _ouvrir(WidgetTester tester, [String id = 'd1']) =>
+    _taper(tester, find.byKey(SuppressionsPage.ligneKey(id)));
 
 /// Le bouton destructif de la confirmation (le dernier du libelle).
 Finder _confirmer() => find.text(t.admin.suppressions.confirmerAction).last;
 
 Future<void> _ouvrirConfirmation(WidgetTester tester) async {
-  await tester.tap(_traiter);
+  await _ouvrir(tester);
+  await _taper(tester, _traiter);
+}
+
+Future<void> _confirmerTraitement(WidgetTester tester) async {
+  await tester.tap(_confirmer());
   await laisser(tester);
 }
 
@@ -174,13 +204,38 @@ void main() {
   final a = t.admin.suppressions;
 
   group('contenu', () {
-    testWidgets('qui, matricule, role, dates, motif ; le geste est ouvert', (
-      tester,
-    ) async {
+    testWidgets('une ligne par demande : la personne, ce qui est demande, '
+        'l etat ; aucun geste', (tester) async {
+      await _monter(
+        tester,
+        _Port(<DemandeSuppressionAdmin>[
+          _demande(motif: 'Nous partons'),
+          _demande(id: 'd2', prenom: 'Ali', delaiEcoule: false),
+        ]),
+      );
+      expect(_dansLaLigne('d1', 'Awa Bah'), findsOneWidget);
+      expect(_dansLaLigne('d1', a.demande), findsOneWidget);
+      expect(
+        _dansLaLigne('d1', '${t.admin.comptes.roleTuteur} · 1er oct.'),
+        findsOneWidget,
+      );
+      expect(_dansLaLigne('d1', a.etat.aTraiter), findsOneWidget);
+      expect(_dansLaLigne('d2', a.etat.enAttente), findsOneWidget);
+      expect(find.text(a.attente(n: 2)), findsOneWidget);
+      // Le reste attend le toucher, le geste d'abord.
+      expect(find.text('Nous partons'), findsNothing);
+      expect(find.text(a.traiter), findsNothing);
+      // Une liste de la direction dit toujours combien elle a de lignes.
+      expect(trancheMontree(tester), '1-2 sur 2');
+    });
+
+    testWidgets('le dossier : qui, matricule, role, dates, motif ; le geste '
+        'est ouvert', (tester) async {
       await _monter(
         tester,
         _Port(<DemandeSuppressionAdmin>[_demande(motif: 'Nous partons')]),
       );
+      await _ouvrir(tester);
       expect(find.textContaining('Awa Bah'), findsOneWidget);
       expect(
         find.textContaining(identifiantInsecable('RA-26-4817')),
@@ -188,12 +243,9 @@ void main() {
       );
       expect(find.text(t.admin.comptes.roleTuteur), findsOneWidget);
       expect(find.text('Nous partons'), findsOneWidget);
-      expect(find.text(a.attente(n: 1)), findsOneWidget);
       expect(find.text(a.etat.aTraiter), findsOneWidget);
       expect(_traiter, findsOneWidget);
       expect(_raison, findsNothing);
-      // Une liste de la direction dit toujours combien elle a de lignes.
-      expect(trancheMontree(tester), '1-1 sur 1');
       verifierUnSeulBoutonPlein(tester);
     });
 
@@ -204,6 +256,7 @@ void main() {
         tester,
         _Port(<DemandeSuppressionAdmin>[_demande(delaiEcoule: false)]),
       );
+      await _ouvrir(tester);
       expect(_traiter, findsNothing);
       expect(_raison, findsOneWidget);
       expect(find.text(a.etat.enAttente), findsOneWidget);
@@ -233,6 +286,7 @@ void main() {
           ),
         ]),
       );
+      await _ouvrir(tester);
       expect(find.text(a.seancesTitre), findsOneWidget);
       expect(find.text(a.seancesDetail(n: 2)), findsOneWidget);
       expect(_traiter, findsNothing);
@@ -251,6 +305,7 @@ void main() {
           ),
         ]),
       );
+      await _ouvrir(tester);
       expect(find.text(a.soldeTitre), findsOneWidget);
       expect(find.textContaining('45'), findsWidgets);
       expect(find.text(a.foyerTitre), findsOneWidget);
@@ -268,12 +323,16 @@ void main() {
           _demande(id: 'd3', statut: StatutSuppression.annulee, role: null),
         ]),
       );
-      expect(find.text(a.etat.traitee), findsOneWidget);
-      expect(find.text(a.etat.annulee), findsOneWidget);
-      expect(find.text(t.admin.comptes.roleInconnu), findsOneWidget);
-      expect(find.text(a.traiter), findsNothing);
+      expect(_dansLaLigne('d2', a.etat.traitee), findsOneWidget);
+      expect(_dansLaLigne('d3', a.etat.annulee), findsOneWidget);
+      expect(_dansLaLigne('d3', t.admin.comptes.roleInconnu), findsOneWidget);
       // Aucune demande en attente : pas de phrase de synthese.
       expect(find.textContaining(a.attente(n: 1)), findsNothing);
+      for (final String id in <String>['d2', 'd3']) {
+        await _ouvrir(tester, id);
+        expect(find.text(a.traiter), findsNothing);
+        await revenirALaListe(tester);
+      }
     });
   });
 
@@ -283,27 +342,21 @@ void main() {
       for (int i = 1; i <= 25; i++) _demande(id: 'd$i', prenom: 'Attend $i'),
       for (int i = 26; i <= 45; i++) _traitee(_demande(id: 'd$i')),
     ]);
-    Future<void> taper(Finder cible) async {
-      await tester.ensureVisible(cible);
-      await tester.pump();
-      await tester.tap(cible);
-      await laisser(tester);
-    }
-
     await _monter(tester, p);
     expect(trancheMontree(tester), '1-20 sur 45');
     expect(find.text(a.attente(n: 25)), findsOneWidget);
-    await taper(pageSuivante);
+    await _taper(tester, pageSuivante);
     expect(trancheMontree(tester), '21-40 sur 45');
     expect(find.textContaining('Attend 21'), findsOneWidget);
     expect(find.text(a.attente(n: 25)), findsOneWidget);
-    await taper(find.byKey(SuppressionsPage.traiterKey('d21')));
-    await tester.tap(_confirmer());
-    await laisser(tester);
+    await _ouvrir(tester, 'd21');
+    await _taper(tester, find.byKey(SuppressionsPage.traiterKey('d21')));
+    await _confirmerTraitement(tester);
     expect(p.traitees, <String>['d21']);
+    await revenirALaListe(tester);
     expect(trancheMontree(tester), '21-40 sur 45');
     expect(find.text(a.attente(n: 24)), findsOneWidget);
-    await taper(pageSuivante);
+    await _taper(tester, pageSuivante);
     expect(trancheMontree(tester), '41-45 sur 45');
     // Plus aucune sur cette page, et la phrase le dit encore.
     expect(find.text(a.attente(n: 24)), findsOneWidget);
@@ -346,7 +399,7 @@ void main() {
       await tester.tap(find.text(t.commun.reessayer));
       await laisser(tester);
       expect(p.lectures, greaterThan(avant));
-      expect(_traiter, findsOneWidget);
+      expect(find.byKey(SuppressionsPage.ligneKey('d1')), findsOneWidget);
     });
 
     testWidgets('hors ligne : ce qui manque est dit', (tester) async {
@@ -365,13 +418,13 @@ void main() {
         ..erreurLecture = const PermissionInsuffisante('x');
       await _monter(tester, p);
       expect(find.text(a.refuse), findsOneWidget);
-      expect(_traiter, findsNothing);
+      expect(find.byKey(SuppressionsPage.ligneKey('d1')), findsNothing);
     });
   });
 
   group('traitement', () {
-    testWidgets('traitee, mais la relecture rate : la demande dit quand meme '
-        '« Traitée », sans geste', (tester) async {
+    testWidgets('traitee, mais la relecture rate : le dossier et la ligne '
+        'disent quand meme « Traitée », sans le nom', (tester) async {
       final _Port p = _Port(<DemandeSuppressionAdmin>[
         _demande(motif: 'Nous partons'),
       ]);
@@ -379,15 +432,19 @@ void main() {
       await _ouvrirConfirmation(tester);
       p.erreurLecture = Exception('panne');
       final int avant = p.lectures;
-      await tester.tap(_confirmer());
-      await laisser(tester);
+      await _confirmerTraitement(tester);
       expect(p.lectures, greaterThan(avant));
       expect(find.text(a.etat.traitee), findsOneWidget);
       expect(find.text(a.etat.aTraiter), findsNothing);
       expect(_traiter, findsNothing);
-      expect(find.text(a.attente(n: 1)), findsNothing);
-      // Le motif s'efface avec le compte.
+      // Le nom et le motif s'effacent avec le compte.
+      expect(find.textContaining('Awa'), findsNothing);
+      expect(find.textContaining(a.retraits.nomEfface), findsOneWidget);
       expect(find.text('Nous partons'), findsNothing);
+      await revenirALaListe(tester);
+      expect(_dansLaLigne('d1', a.etat.traitee), findsOneWidget);
+      expect(_dansLaLigne('d1', a.retraits.nomEfface), findsOneWidget);
+      expect(find.text(a.attente(n: 1)), findsNothing);
     });
 
     testWidgets('refusee, et la relecture rate : la demande reste a traiter', (
@@ -398,11 +455,9 @@ void main() {
       await _monter(tester, p);
       await _ouvrirConfirmation(tester);
       p.erreurLecture = Exception('panne');
-      await tester.tap(_confirmer());
-      await laisser(tester);
-      expect(find.text(a.seancesRefus), findsOneWidget);
-      expect(find.text(a.etat.aTraiter), findsOneWidget);
-      expect(_traiter, findsOneWidget);
+      await _confirmerTraitement(tester);
+      attendreAvisEchec(tester, a.seancesRefus);
+      expect(_dansLaLigne('d1', a.etat.aTraiter), findsOneWidget);
     });
 
     testWidgets('la confirmation dit l irreversible, puis la liste est relue', (
@@ -424,13 +479,15 @@ void main() {
       expect(find.textContaining('45'), findsWidgets);
       expect(p.traitees, isEmpty);
       final int avant = p.lectures;
-      await tester.tap(_confirmer());
-      await laisser(tester);
+      await _confirmerTraitement(tester);
       expect(p.traitees, <String>['d1']);
       expect(p.lectures, greaterThan(avant));
-      expect(find.text(a.traitee), findsOneWidget);
+      expect(avisEnHaut(a.traitee), findsOneWidget);
       expect(find.text(a.etat.traitee), findsOneWidget);
       expect(_traiter, findsNothing);
+      // La liste relue porte le nom que le serveur donne a un compte efface.
+      await revenirALaListe(tester);
+      expect(_dansLaLigne('d1', 'Compte supprimé'), findsOneWidget);
     });
 
     testWidgets('renoncer : rien ne part', (tester) async {
@@ -440,7 +497,7 @@ void main() {
       await tester.tap(find.text(a.confirmerRester).last);
       await laisser(tester);
       expect(p.traitees, isEmpty);
-      expect(_retour, findsNothing);
+      expect(find.byType(AvisFlottant), findsNothing);
       expect(_traiter, findsOneWidget);
     });
 
@@ -448,10 +505,10 @@ void main() {
       final _Port p = _Port(<DemandeSuppressionAdmin>[_demande()]);
       await _monter(tester, p, horsLigne: true);
       await _ouvrirConfirmation(tester);
-      await tester.tap(_confirmer());
-      await laisser(tester);
+      await _confirmerTraitement(tester);
       expect(p.traitees, isEmpty);
-      expect(find.text(a.horsLigne), findsOneWidget);
+      attendreAvisEchec(tester, a.horsLigne);
+      expect(_traiter, findsOneWidget);
     });
 
     final Map<ResultatTraitementSuppression, String> refus =
@@ -470,11 +527,12 @@ void main() {
         await _monter(tester, p);
         await _ouvrirConfirmation(tester);
         final int avant = p.lectures;
-        await tester.tap(_confirmer());
-        await laisser(tester);
-        expect(find.text(phrase), findsOneWidget);
+        await _confirmerTraitement(tester);
+        attendreAvisEchec(tester, phrase);
         expect(find.text(a.traitee), findsNothing);
         expect(p.lectures, greaterThan(avant));
+        // Le dossier ouvert n'est plus sur : la liste relue dit ou il en est.
+        expect(find.byKey(SuppressionsPage.ligneKey('d1')), findsOneWidget);
       });
     });
 
@@ -485,9 +543,9 @@ void main() {
         ..erreurTraitement = const PermissionInsuffisante('x');
       await _monter(tester, p);
       await _ouvrirConfirmation(tester);
-      await tester.tap(_confirmer());
-      await laisser(tester);
-      expect(find.text(a.refuse), findsOneWidget);
+      await _confirmerTraitement(tester);
+      attendreAvisEchec(tester, a.refuse);
+      expect(_traiter, findsOneWidget);
     });
 
     testWidgets('coupure : non confirmee, la liste est relue', (tester) async {
@@ -496,11 +554,11 @@ void main() {
       await _monter(tester, p);
       await _ouvrirConfirmation(tester);
       final int avant = p.lectures;
-      await tester.tap(_confirmer());
-      await laisser(tester);
-      expect(find.text(a.echec), findsOneWidget);
+      await _confirmerTraitement(tester);
+      attendreAvisEchec(tester, a.echec);
       expect(find.text(a.traitee), findsNothing);
       expect(p.lectures, greaterThan(avant));
+      expect(_dansLaLigne('d1', a.etat.aTraiter), findsOneWidget);
     });
 
     testWidgets('le reseau se coupe pendant l attente : non confirmee, jamais '
@@ -510,13 +568,13 @@ void main() {
         ..reponse = Completer<void>();
       await _monter(tester, p, reseau: reseau);
       await _ouvrirConfirmation(tester);
-      await tester.tap(_confirmer());
-      await laisser(tester);
+      await _confirmerTraitement(tester);
       reseau.couper();
       p.reponse!.completeError(Exception('coupure'));
       await laisser(tester);
-      expect(find.text(a.echec), findsOneWidget);
+      expect(avisEnHaut(a.echec), findsOneWidget);
       expect(find.text(a.horsLigne), findsNothing);
+      expect(find.byKey(SuppressionsPage.ligneKey('d1')), findsOneWidget);
     });
 
     testWidgets('traitee, puis la page suivante avant la reponse : le nombre '
@@ -525,10 +583,9 @@ void main() {
         for (int i = 1; i <= 45; i++) _demande(id: 'd$i'),
       ])..reponse = Completer<void>();
       await _monter(tester, p);
-      await tester.ensureVisible(_traiter);
       await _ouvrirConfirmation(tester);
-      await tester.tap(_confirmer());
-      await laisser(tester);
+      await _confirmerTraitement(tester);
+      await revenirALaListe(tester);
       await tester.ensureVisible(pageSuivante);
       await tester.tap(pageSuivante);
       await laisser(tester);
@@ -542,6 +599,50 @@ void main() {
       expect(p.lectures, greaterThan(avant), reason: 'la relecture a rate');
       expect(find.text(a.attente(n: 44)), findsOneWidget);
     });
+
+    testWidgets('revenir a la liste et ouvrir un autre dossier pendant le '
+        'traitement : il reste ouvert', (tester) async {
+      final _Port p = _Port(<DemandeSuppressionAdmin>[
+        _demande(),
+        _demande(id: 'd2', prenom: 'Ali'),
+      ])..reponse = Completer<void>();
+      await _monter(tester, p);
+      await _ouvrirConfirmation(tester);
+      await _confirmerTraitement(tester);
+      expect(_bouton(tester, 'd1').enCours, isTrue);
+      await revenirALaListe(tester);
+      await _ouvrir(tester, 'd2');
+      expect(_bouton(tester, 'd2').enCours, isFalse);
+      p.reponse!.complete();
+      await laisser(tester);
+      expect(avisEnHaut(a.traitee), findsOneWidget);
+      expect(find.textContaining('Ali Bah'), findsOneWidget);
+      expect(find.text(a.etat.aTraiter), findsOneWidget);
+      await revenirALaListe(tester);
+      expect(_dansLaLigne('d1', a.etat.traitee), findsOneWidget);
+      expect(_dansLaLigne('d2', a.etat.aTraiter), findsOneWidget);
+    });
+
+    for (final bool confirme in <bool>[true, false]) {
+      testWidgets('quitter la page pendant le traitement '
+          '(${confirme ? 'traitee' : 'non confirme'}) : aucune erreur, le '
+          'resultat se lit', (tester) async {
+        final _Port p = _Port(<DemandeSuppressionAdmin>[_demande()])
+          ..reponse = Completer<void>();
+        if (!confirme) p.erreurTraitement = Exception('coupure');
+        await _monter(tester, p);
+        await _ouvrirConfirmation(tester);
+        await _confirmerTraitement(tester);
+        GoRouter.of(tester.element(find.byType(SuppressionsPage)))
+            .go('/admin/personnes/comptes');
+        await laisser(tester);
+        expect(find.byType(SuppressionsPage), findsNothing);
+        p.reponse!.complete();
+        await laisser(tester);
+        expect(tester.takeException(), isNull);
+        expect(avisEnHaut(confirme ? a.traitee : a.echec), findsOneWidget);
+      });
+    }
   });
 
   group('gabarits', () {
@@ -567,7 +668,17 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         verifierEcranSansMotCoupe(tester);
+        for (final String id in <String>['d1', 'd2']) {
+          await _ouvrir(tester, id);
+          expect(tester.takeException(), isNull);
+          verifierEcranSansMotCoupe(tester);
+          await revenirALaListe(tester);
+        }
       });
     }
   });
 }
+
+/// Le bouton « Traiter la demande » du dossier ouvert.
+ActionPrincipale _bouton(WidgetTester tester, String id) =>
+    tester.widget(find.byKey(SuppressionsPage.traiterKey(id)));

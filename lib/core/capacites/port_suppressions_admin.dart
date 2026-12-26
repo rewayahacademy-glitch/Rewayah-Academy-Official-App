@@ -122,14 +122,14 @@ class DemandeSuppressionAdmin {
   /// aucune seance a venir. Le serveur re-verifie tout.
   bool get traitable => enAttente && delaiEcoule && !seancesBloquantes;
 
-  /// La meme demande, traitee : son motif est efface avec le compte.
+  /// La meme demande, traitee : le nom et le motif s'effacent avec le compte.
   DemandeSuppressionAdmin traitee({required DateTime le}) =>
       DemandeSuppressionAdmin(
         id: id,
         statut: StatutSuppression.traitee,
         matricule: matricule,
-        prenom: prenom,
-        nom: nom,
+        prenom: '',
+        nom: '',
         delaiJours: delaiJours,
         demandeeLe: demandeeLe,
         echeanceLe: echeanceLe,
