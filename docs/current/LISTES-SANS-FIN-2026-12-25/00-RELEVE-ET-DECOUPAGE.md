@@ -89,7 +89,8 @@ Comptes, classes et dossiers montrent déjà une page à la fois, mais l'applica
 ## Découpage
 
 Un commit par point. Une première demande porte 1, 2, 11 et 12 (#1185) ; une seconde, qui part d'elle, 7, 3, 4, 5, 6 et le
-contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
+contrôle renforcé (#1191) ; une troisième, qui part de la seconde, 9, 10, 8, la ligne des e-mails et 13 (pilote, 25/12). Une
+quatrième suivra : « Avis » et « Suppressions » en une ligne.
 
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
@@ -98,13 +99,14 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 | 3 | Observations de la famille : vingt séances à la fois, les filtres cherchent partout, les nombres sont ceux du serveur | Écrit et essayé, à mettre en ligne : installer 398945 avant l'application |
 | 4 | Annonces de la classe et messages de l'académie : trois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398955 avant l'application |
 | 5 | « À terminer » de l'enseignant : vingt séances à la fois, avec le nombre de toutes | Écrit et essayé, à mettre en ligne : installer 398960 avant l'application |
-| 6 | E-mails de la direction : vingt envois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398965 avant l'application |
+| 6 | E-mails de la direction : vingt envois à la fois, avec le nombre de tous ; puis une ligne par e-mail, qui s'ouvre au toucher | Écrit et essayé, à mettre en ligne : installer 398965 avant l'application ; la ligne n'installe rien |
 | 7 | Une seule règle pour la paie, « À terminer », Qualité et le tableau de bord ; Qualité vingt lignes à la fois, la plus récente d'abord | Écrit et essayé, à mettre en ligne : installer 398930, puis 398935 et 398940, avant l'application |
-| 8 | Rapports et échanges du contrôleur | À faire |
-| 9 | Mouvements et paiements de la famille | À faire |
-| 10 | Séances à reprogrammer, suppressions, « À valider », évaluations, avis | À faire |
+| 8 | Historique et Échanges du contrôleur : vingt à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398980 avant l'application |
+| 9 | Mouvements et paiements de la famille : vingt à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398970 avant l'application |
+| 10 | Séances à reprogrammer (trois à la fois), suppressions, avis et évaluations (vingt) | Écrit et essayé, à mettre en ligne : installer 398975 avant l'application. « À valider » de la finance : après les versements des enseignants, qui changent la même page (pilote, 25/12) |
 | 11 | Le mois chez la famille | Écrit et essayé, à mettre en ligne |
 | 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Écrit et essayé, à mettre en ligne |
+| 13 | Un geste réussi se lit tout de suite sur sa ligne, même quand la liste n'a pas pu se relire (pilote, 25/12) | Écrit et essayé, à mettre en ligne ; rien à installer |
 
 ## Point 2 : les temps de lecture
 
@@ -225,8 +227,84 @@ Dans « Envois », vingt e-mails à la fois, « 1-20 sur 156 », jusqu'au plus a
 - Scénario : `supabase/tests/scenarios_courriels.sql`, seize contrôles de plus. Dix-huit fautes posées dans la base et neuf dans
   l'écran, toutes refusées.
 
-**Ensuite** : chaque e-mail est une carte de neuf lignes, et une page de vingt fait encore onze écrans de téléphone. Une ligne
-par e-mail, le détail au toucher (décidé par le pilote, 25/12), dans la demande des points 8, 9 et 10.
+**Une ligne par e-mail** (pilote, 25/12) : de quoi il parle, à qui, et quand. Vingt e-mails faisaient treize écrans de
+téléphone, en cartes de huit lignes ; il en faut trois (mesuré).
+
+- **Une pastille seulement si l'e-mail n'est pas parti** : « En file », « Non envoyé », « Annulé ». Un e-mail envoyé dit sa date.
+- **La date est courte** (pilote, 25/12) : « Hier, 18:13 », « 23 déc., 18:13 » ; l'année quand ce n'est pas celle-ci. La date
+  entière est dans l'e-mail ouvert.
+- **La toucher l'ouvre** : destinataire, catégorie, langue, origine, dates, essais, dernière erreur, et « Remettre en file ».
+  Rien de ce que disait la carte n'a disparu. Au retour, même par le bouton du téléphone, la page et la place sont gardées.
+- **Un message automatique porte le nom de sa catégorie** (« Facturation »), au lieu de « Message automatique » vingt fois.
+
+**Reste** : la ligne montre l'adresse, pas le nom, et la catégorie, pas l'objet réel. Le nom est connu de la base, mais la lecture
+ne le rend pas ; l'objet d'un message automatique est composé à l'envoi et n'est gardé nulle part. Les deux demandent une
+migration et la fonction d'envoi.
+
+## Point 8 : l'Historique et les Échanges du contrôleur
+
+- **Historique** : vingt contrôles, « Contrôles trouvés : 45 », « 1-20 sur 45 » et les flèches. « Période », « Classe » et
+  « État » cherchent dans tous les contrôles ; les classes du menu et le nombre de chaque état viennent du serveur.
+- **Ouvrir un contrôle, puis revenir** : la même page, à la même place, sans relire (`ListeSousDetail`, partagé avec les e-mails).
+- **Échanges** : la liste recevait tous les messages de tous les fils pour n'en montrer que la date du dernier. Elle reçoit la
+  date ; un fil lit ses messages quand on l'ouvre. Arrivé par une notification, on ne lit que ce fil.
+- **La fin d'une visite** lisait tous les rapports pour en trouver un ; elle lit celui de sa séance.
+- **Les mêmes personnes, le même journal d'accès** : un contrôleur ne lit que les siens, connecté en deux étapes.
+- **Le temps**, avec 645 contrôles : 150 ms pour les rapports et 200 pour les fils, comme avant, parce que le droit se vérifie
+  contrôle par contrôle. Ce qui voyage passe de 370 et 1 180 Ko à 12 et 5.
+- Scénario : `supabase/tests/scenarios_controleur_par_pages.sql`, 26 contrôles. Trente fautes posées dans la base et vingt et
+  une dans l'écran, toutes refusées.
+
+## Point 9 : les mouvements et les paiements de la famille
+
+- **« Mouvements »** s'arrêtait à cinquante lignes sans le dire. Vingt à la fois, « 1-20 sur 156 », jusqu'au premier, pour la
+  famille comme pour l'élève adulte.
+- **« Paiements »** en montrait jusqu'à deux cents d'un coup : la même page, les mêmes reçus, vingt à la fois.
+- **L'accueil des finances** garde ses trois derniers mouvements.
+- **Ce qu'est un paiement de la famille s'écrit une seule fois** : l'ancienne lecture et la nouvelle rendent les mêmes lignes.
+- **Le temps**, avec 40 000 mouvements dans l'académie : un enfant qui en a 400, 11 ms, puis 1 ; les paiements d'une famille,
+  98 ms, puis 12. Un index, celui des mouvements d'un portefeuille.
+- Scénario : `supabase/tests/scenarios_mouvements_et_paiements_par_pages.sql`, 27 contrôles.
+
+## Point 10 : quatre listes de la direction
+
+- **Séances à reprogrammer** : trois à la fois en tête du planning, avec le nombre de toutes. La lecture s'arrêtait à cent sans
+  le dire, et cherchait une date à proposer pour chacune ; elle la cherche pour les trois montrées.
+- **Suppressions d'un compte et avis** : vingt à la fois ; « N attendent votre décision » compte toute la liste.
+- **Évaluations** : vingt à la fois ; les nombres des cinq vues viennent du serveur, et la page défile entière.
+- **Décider sur la page 2 laisse sur la page 2.**
+- **Le temps** : 6 000 évaluations, 536 ms puis 7 ; 3 000 avis, 50 puis 2 ; 400 séances à reprogrammer, 60 puis 3 ;
+  3 200 demandes de suppression, 11 puis 7.
+- Scénario : `supabase/tests/scenarios_listes_direction_par_pages.sql`, 30 contrôles. Trente-cinq fautes posées dans la base et
+  dix-huit dans l'écran, toutes refusées.
+
+## Point 13 : un geste se lit tout de suite sur sa ligne
+
+Après « Marquer traité », si la liste n'arrivait pas à se relire, la ligne restait « Ouverte », avec son bouton : on refaisait le
+geste. Demande du pilote, 25/12, au nom du contrat du 13/12 : la vérité d'un geste s'écrit sur l'objet.
+
+- **La ligne et les nombres changent dès que le serveur a confirmé** ; la liste se relit ensuite, et c'est elle qui parle.
+- **Un geste refusé ou non confirmé ne change rien** : la ligne reste ce qu'elle était, et la phrase dit pourquoi.
+- **Sept listes** : Qualité, avis, suppressions d'un compte, évaluations (résultat, annulation), séances à reprogrammer,
+  e-mails, Historique du contrôleur.
+- Écrit une fois, dans `ListeParPages` (`PageApresGestes`). Vingt-six fautes posées exprès, gestes et ligne des e-mails, toutes
+  refusées.
+
+**Reste** : « À terminer » de l'enseignant. Au retour du point de fin de séance, si la liste ne se relit pas, la séance y reste
+jusqu'à la lecture suivante ; l'ouvrir montre le point envoyé. Le point appartient à un autre lot.
+
+## Retouches sur ces pages, vues en relisant les images (26/12)
+
+- **Évaluations et Qualité** : le menu d'une ligne va dans la colonne prévue par le tableau commun (`actionsLigne`). Il élargissait
+  sa seule ligne, et les colonnes des lignes sans menu tombaient à côté ; au téléphone, il ouvrait une ligne vide sous chaque carte.
+- **Mouvements** : le montant prend sa place, le libellé tout le reste. « Mensualité décembre 2026 » passait sur trois lignes à
+  côté d'un vide.
+- **Une date d'une autre année dit son année** : contrôleur, avis, suppressions. Ces listes vont maintenant jusqu'au début.
+- **« jusqu'au Samedi 2 janvier »** perd sa majuscule (suppressions, liens d'avis).
+- **Avis** : la direction lisait « Vous êtes : Parent ou tuteur » ; elle lit « Auteur ».
+
+**Ce qui vient ensuite** (pilote, 25/12) : « Avis » et « Suppressions » en une ligne, comme les e-mails, dans une quatrième demande.
+Un avis se lit en entier avant de pouvoir être accepté ou refusé ; aucun geste depuis la ligne d'une suppression.
 
 ## Points 11 et 12 : le calendrier des cours
 

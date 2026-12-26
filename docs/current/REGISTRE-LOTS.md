@@ -14,6 +14,15 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **LES ESSAIS DE LA BASE QUI DÉPENDENT DU JOUR** (pilote, 25/12/2026) : À LIVRER, trois demandes. Certains essais rougissent
+  selon la date : le contrôle bloque alors toute mise en ligne, sans que rien ne soit cassé. (1) #1189, deux essais. (2) #1195,
+  vingt essais et **une migration, à installer avant le 1er janvier 2027** : `20261226398950_pause_le_premier_du_mois.sql`. Le
+  1er du mois, une demande de pause restée sans réponse ne s'accepte plus : la règle était écrite, annuler la suivait, accepter
+  non. (3) **À écrire avant le 8 mars 2027** : neuf essais écrivent l'heure d'hiver en dur et rougiront avec l'heure d'été,
+  `horloge_annonces`, `restes_cl`, `horaires_minutes`, `horloge_correctifs`, `horloge_lieu_b`, `priere_serveur`, et la nuit du
+  31 octobre `cours_du_moment`, `horloge_classe_concierge_tuteur`, `seances_cloche_concierge`. Avec eux, l'étiquette « garde 11
+  mois 29 j » de `scenarios_praxis_purge_journal.sql`, qui vaut douze mois moins un jour depuis #1195. On change le montage,
+  jamais ce qui est vérifié.
 - **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
   côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
   branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
