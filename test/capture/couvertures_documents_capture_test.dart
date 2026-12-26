@@ -50,6 +50,11 @@ const List<(TypeRessource, String)> _planche = <(TypeRessource, String)>[
     'كتاب القراءة الأوّل: الحروف والحركات والكلمات القصيرة مع تمارين يومية للأطفال '
         'والكبار',
   ),
+  (TypeRessource.pdf, 'Compte_rendu_reunion_parents.pdf'),
+  (TypeRessource.image, 'IMG_20261224_183045_HDR_version_finale_corrigee.jpeg'),
+  (TypeRessource.audio, 'a8f5f167f44f4964e6c998dee827110c5e1f7a90'),
+  (TypeRessource.video, 'Bien tenir\n\nson stylo\n'),
+  (TypeRessource.lienExterne, 'Anticonstitutionnellement'),
 ];
 
 /// Le disque se lit hors du temps simule : on alterne les deux.
@@ -122,7 +127,7 @@ void main() {
       testWidgets('planche, ${largeur.toInt()}', (WidgetTester tester) async {
         fixerVueCapture(
           tester,
-          Size(largeur * 5 + 16 * 6, largeur * 8 / 3 + 16 * 3),
+          Size(largeur * 5 + 16 * 6, largeur * 4 + 16 * 4),
           2,
         );
         await tester.pumpWidget(

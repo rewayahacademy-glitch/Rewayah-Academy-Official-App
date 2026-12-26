@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../accessibilite/texte_sans_coupure.dart';
@@ -17,8 +19,9 @@ import 'image_livre.dart';
 /// [SorteDocument], et **son titre ecrit dedans**.
 ///
 /// Le titre est aussi grand que le cadre le permet, trois lignes au plus, aucun
-/// mot coupe ; plus long, il s'abrege en fin de mot. Il se lit dans sa langue et
-/// dans son sens, quelle que soit celle de l'application. Comme sur la
+/// mot coupe ; plus long, il s'abrege en fin de mot. Un nom de fichier passe a la
+/// ligne apres ses signes (« compte_rendu_decembre.pdf »). Il se lit dans sa
+/// langue et dans son sens, quelle que soit celle de l'application. Comme sur la
 /// couverture d'un livre, il fait partie de l'image : il ne suit pas
 /// l'agrandissement des textes et ne se choisit pas a la souris ; il est ecrit a
 /// cote, a la bonne taille.
@@ -32,6 +35,7 @@ class CouvertureDocument extends StatelessWidget {
     required this.type,
     super.key,
     this.livre,
+    this.aSonImage = false,
     this.repere,
     this.mention,
   });
@@ -45,6 +49,11 @@ class CouvertureDocument extends StatelessWidget {
   /// Le livre de l'academie dont l'image arrive : sa couleur est la avant elle,
   /// et le cadre des documents ne se charge pas pour rien.
   final CouvertureLivre? livre;
+
+  /// Vrai quand la direction a depose une image, qui arrive par-dessus : la
+  /// couleur et le signe l'attendent, sans cadre a charger ni titre qui
+  /// disparaitrait sous elle.
+  final bool aSonImage;
 
   /// Le repere dans le parcours (« Etape 1 »), au-dessus du titre, ou `null`.
   final String? repere;
@@ -97,13 +106,14 @@ class CouvertureDocument extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints c) {
         final double largeur = c.maxWidth;
         final double hauteur = c.maxHeight;
-        final bool petite = largeur < ImageLivre.largeurMinimaleDuNom;
+        // Une petite couverture n'ecrit rien : la couleur et le signe.
+        final bool nue = aSonImage || largeur < ImageLivre.largeurMinimaleDuNom;
         return DecoratedBox(
           decoration: couleur.decoration(borderRadius: AppRadius.arrondiXs),
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              // Le filet, avant l'image et sur une petite couverture.
+              // Le filet, avant le cadre ou a sa place.
               Padding(
                 padding: EdgeInsets.all(largeur / 20),
                 child: DecoratedBox(
@@ -116,25 +126,24 @@ class CouvertureDocument extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!petite && livre == null)
+              if (!nue && livre == null)
                 ImageDuSite(cadreDocument(SorteDocument.de(type))),
               if (livre == null)
                 PositionedDirectional(
                   start: 0,
                   end: 0,
                   top: 0,
-                  height: petite ? hauteur : hauteur * _hauteurDuSigne * 2,
+                  height: nue ? hauteur : hauteur * _hauteurDuSigne * 2,
                   child: Center(
                     child: Icon(
                       signeDe(type).repos,
                       color: couleur.onBackground,
                       size:
-                          largeur *
-                          (petite ? _tailleDuSigneSeul : _tailleDuSigne),
+                          largeur * (nue ? _tailleDuSigneSeul : _tailleDuSigne),
                     ),
                   ),
                 ),
-              if (!petite && titre.trim().isNotEmpty)
+              if (!nue && titre.trim().isNotEmpty)
                 PositionedDirectional(
                   start: largeur * 0.15,
                   end: largeur * 0.15,
@@ -182,6 +191,7 @@ class _Mots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    MesuresTexte.suivre(MediaQuery.textScalerOf(context));
     final TextTheme textes = Theme.of(context).textTheme;
     final bool arabe = contientArabe(titre);
     final TextStyle nu = textes.titleMedium ?? const TextStyle();
@@ -215,28 +225,28 @@ class _Mots extends StatelessWidget {
                 final TextDirection sens = commenceParArabe(titre)
                     ? TextDirection.rtl
                     : TextDirection.ltr;
-                final PoseDuTitre pose = poserTitre(
+                final TextStyle complet = DefaultTextStyle.of(context).style
+                    .merge(style);
+                final _Pose pose = _poser(
                   titre,
-                  style: DefaultTextStyle.of(context).style.merge(style),
+                  style: complet,
                   sens: sens,
                   largeur: c.maxWidth,
                   hauteur: c.maxHeight,
                   grande: carte * _grande,
                   petite: carte * _petite,
                 );
-                return Directionality(
-                  textDirection: sens,
-                  child: SizedBox(
-                    width: pose.largeur,
-                    child: TexteSansCoupure(
-                      titre,
-                      lignesAbrege: pose.entier
-                          ? null
-                          : CouvertureDocument.lignes,
-                      textAlign: TextAlign.center,
-                      style: style.copyWith(fontSize: pose.taille),
-                      dessine: true,
+                // Un `RichText` ne se choisit pas a la souris : copier la page
+                // ne donne pas le titre deux fois.
+                return SizedBox(
+                  width: pose.largeur,
+                  child: RichText(
+                    text: TextSpan(
+                      text: pose.texte,
+                      style: complet.copyWith(fontSize: pose.taille),
                     ),
+                    textAlign: TextAlign.center,
+                    textDirection: sens,
                   ),
                 );
               },
@@ -249,15 +259,14 @@ class _Mots extends StatelessWidget {
   }
 }
 
-/// La taille d'un titre, la largeur ou il passe a la ligne, et s'il y tient
-/// entier.
-typedef PoseDuTitre = ({double taille, double largeur, bool entier});
+/// Un titre pret a ecrire : ses mots, leur taille, et la largeur ou ils passent a
+/// la ligne.
+typedef _Pose = ({String texte, double taille, double largeur});
 
 /// Pose [titre] dans [largeur] sur [hauteur] : aussi grand que possible, trois
 /// lignes au plus, aucun mot coupe. Ses lignes sont a peu pres egales : pas de
 /// petit mot seul sur la derniere. A [petite], il s'abrege.
-@visibleForTesting
-PoseDuTitre poserTitre(
+_Pose _poser(
   String titre, {
   required TextStyle style,
   required TextDirection sens,
@@ -265,32 +274,42 @@ PoseDuTitre poserTitre(
   required double hauteur,
   required double grande,
   required double petite,
-}) => MesuresTexte.lire<PoseDuTitre>(
+}) => MesuresTexte.lire<_Pose>(
   ('titre', titre, style, sens, largeur, hauteur, grande, petite),
   () {
-    for (double taille = grande; ; taille *= 0.95) {
-      final bool derniere = taille <= petite;
-      final double t = derniere ? petite : taille;
-      final TextPainter p = MesuresTexte.peintre(
-        titre,
-        style.copyWith(fontSize: t),
-        sens,
-        TextScaler.noScaling,
-        maxLignes: CouvertureDocument.lignes,
-      )..layout();
-      // Le mot le plus long se mesure sans largeur.
-      final double mot = p.minIntrinsicWidth.ceilToDouble();
-      p.layout(maxWidth: largeur);
-      final bool tient =
-          mot <= largeur && !p.didExceedMaxLines && p.height <= hauteur;
-      if (!tient && !derniere) {
-        p.dispose();
-        continue;
+    TextPainter peintre(String texte, double taille) => MesuresTexte.peintre(
+      texte,
+      style.copyWith(fontSize: taille),
+      sens,
+      TextScaler.noScaling,
+      maxLignes: CouvertureDocument.lignes,
+    );
+    // Le morceau le plus long, a la plus petite taille. La mesure du moteur
+    // (`minIntrinsicWidth`) ne voit pas les coupures invisibles.
+    final Map<String, double> larges = <String, double>{};
+    double large(String texte) {
+      double l = 0;
+      for (final Match m in _mot.allMatches(texte)) {
+        l = math.max(
+          l,
+          larges[m[0]!] ??= () {
+            final TextPainter p = peintre(m[0]!, petite)..layout();
+            final double mot = p.width;
+            p.dispose();
+            return mot;
+          }(),
+        );
       }
-      double retenue = largeur;
-      if (tient) {
+      return l;
+    }
+
+    _Pose? tenir(String texte, double taille) {
+      final double mot = (large(texte) * taille / petite).ceilToDouble();
+      final TextPainter p = peintre(texte, taille)..layout(maxWidth: largeur);
+      _Pose? pose;
+      if (mot <= largeur && !p.didExceedMaxLines && p.height <= hauteur) {
         final int n = p.computeLineMetrics().length;
-        double trop = mot - 1;
+        double trop = mot - 1, retenue = largeur;
         while (n > 1 && retenue - trop > 1) {
           final double milieu = (retenue + trop) / 2;
           p.layout(maxWidth: milieu);
@@ -300,13 +319,90 @@ PoseDuTitre poserTitre(
             retenue = milieu;
           }
         }
+        pose = (texte: texte, taille: taille, largeur: retenue.ceilToDouble());
       }
       p.dispose();
-      return (
-        taille: mot > largeur ? t * largeur / mot : t,
-        largeur: retenue.ceilToDouble(),
-        entier: tient,
-      );
+      return pose;
     }
+
+    _Pose? auPlusGrand(String texte, {required double de, required double a}) {
+      for (double taille = de; taille > a; taille *= 0.95) {
+        if (tenir(texte, taille) case final _Pose pose) return pose;
+      }
+      return tenir(texte, a);
+    }
+
+    // Les retours a la ligne d'un titre colle ne comptent pas.
+    final String mots = titre.trim().replaceAll(_blancs, ' ');
+    if (auPlusGrand(mots, de: grande, a: petite) case final _Pose pose) {
+      return pose;
+    }
+    // Un mot plus large que le cadre, meme a la plus petite taille : il passe a
+    // la ligne apres ses signes, comme un nom de fichier.
+    final String morceaux = mots.replaceAllMapped(
+      _mot,
+      (Match m) => large(m[0]!) > largeur
+          ? m[0]!.replaceAllMapped(_signes, (Match s) => '${s[0]}$_coupure')
+          : m[0]!,
+    );
+    if (morceaux != mots) {
+      if (auPlusGrand(morceaux, de: grande, a: petite) case final _Pose pose) {
+        return pose;
+      }
+    }
+    final double plusLarge = large(morceaux);
+    // Un vrai mot, tres long (« Anticonstitutionnellement »), se resserre.
+    if (plusLarge > largeur && plusLarge * _serre <= largeur) {
+      final _Pose? pose = auPlusGrand(morceaux, de: petite, a: petite * _serre);
+      if (pose != null) return pose;
+    }
+    // Trop long : ses premiers mots, puis « … ». Un mot sans signe, plus large
+    // que le cadre, s'arrete ou il peut.
+    final List<int> fins = <int>[];
+    for (final Match m in _mot.allMatches(morceaux)) {
+      if (large(m[0]!) <= largeur) {
+        fins.add(m.end);
+        continue;
+      }
+      int fin = m.start;
+      for (final String signe in m[0]!.characters) {
+        fins.add(fin += signe.length);
+      }
+    }
+    String debut(int i) =>
+        '${morceaux.substring(0, fins[i]).replaceFirst(_finLegere, '')}\u2026';
+    // Le plus long debut qui tient : la recherche coupe en deux.
+    int bas = 0, haut = fins.length - 1;
+    while (bas < haut) {
+      final int milieu = (bas + haut + 1) ~/ 2;
+      if (tenir(debut(milieu), petite) != null) {
+        bas = milieu;
+      } else {
+        haut = milieu - 1;
+      }
+    }
+    return tenir(debut(bas), petite) ??
+        (texte: debut(bas), taille: petite, largeur: largeur);
   },
+);
+
+/// Ce qu'un vrai mot peut encore rapetisser, sous la plus petite taille d'un
+/// titre. Un mot plus long n'est pas un mot.
+const double _serre = 0.75;
+
+/// Une coupure de ligne permise, qui ne se voit pas (U+200B).
+const String _coupure = '\u200B';
+
+/// Les blancs ou une ligne se coupe : pas les espaces insecables.
+final RegExp _blancs = RegExp(r'[^\S\u00A0\u2007\u202F]+');
+
+/// Un mot, ou le morceau d'un nom de fichier.
+final RegExp _mot = RegExp('[^ $_coupure]+');
+
+/// Les signes d'un nom de fichier, quand une lettre les suit.
+final RegExp _signes = RegExp(r'[_.\-+=/\\]+(?=[^_.\-+=/\\])');
+
+/// Ce qui ne precede pas des points de suspension.
+final RegExp _finLegere = RegExp(
+  '[ \u00A0$_coupure,;:._+=/\\\\\u060C\u061B\u00B7-]+\$',
 );
