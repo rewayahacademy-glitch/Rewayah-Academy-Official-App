@@ -304,10 +304,12 @@
     "a_ecrire_dans_accord": "les mots du directeur, la date et l'heure ; tant que c'est vide, film.py refuse de poser cette version",
     "fichier": "tiktok-grand-debout.mp4",
     "secondes": 200.09,
-    "octets": 90570223,
-    "empreinte": "f557945f5c51a032",
-    "verifie": "26/12 à 6 h : voix réécoutée mot à mot, fin regardée image par image. Aucun nom de carte ni de service. DÉFAUT : la fin dit encore « Inscrivez votre enfant » ; la fabrique doit y mettre « Inscriptions : enfants et adultes » avant de la montrer au directeur",
-    "ne_pas": "ne pas supprimer ni renvoyer le film déjà sorti sans le choix du directeur"
+    "octets": 90578201,
+    "empreinte": "5c5f7108cd0411b2",
+    "verifie": "26/12 à 9 h 12 : aucun nom de carte ni de service, à la voix comme à l'écran ; la fin dit maintenant « Inscriptions : enfants et adultes ». Comparée à celle de la nuit : même son, seule cette ligne a changé (de 193,3 à 195,5 s)",
+    "ne_pas": "ne pas supprimer ni renvoyer le film déjà sorti sans le choix du directeur",
+    "jamais_plus": "f557945f5c51a032 (90570223 octets) : même film, mais la fin dit « Inscrivez votre enfant »",
+    "ou_la_prendre": "https://claude.ai/artifact/9p63PBssPkAhcg8jbdqCZD#tiktok (privée, faite par la fabrique : tous les films des parents, avec titres et textes)"
    }
   }
  ],
@@ -475,6 +477,20 @@
     ]
    }
   },
-  "espagnol": "inchangé le 25/12"
+  "espagnol": "inchangé (37a76af6578330cb) ; la fin dit encore « Inscriba a su hijo »",
+  "page": "https://claude.ai/artifact/9p63PBssPkAhcg8jbdqCZD : arabe, anglais, espagnol, TikTok en français (fabrique, 26/12 à 9 h 10)",
+  "arabe": {
+   "etat": "prêts le 26/12 à 8 h 58 ; couché pour YouTube et Facebook, debout sans le paiement pour TikTok",
+   "fichiers": {
+    "grand-ar-couche.mp4": [
+     94964128,
+     "204d46b904619ebe"
+    ],
+    "grand-ar-debout.mp4": [
+     94954650,
+     "f85d1f1d404f84f6"
+    ]
+   }
+  }
  }
 }

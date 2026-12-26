@@ -11,7 +11,8 @@ et dans le dépôt Hugging Face **privé** `rewayah/voix-rewayah`. Ne rien redem
   du directeur : elle n'a pas accès à la réserve privée, et nos messages ne lui arrivent pas (le pilote lui parle dans le document « PONT »).
 - **Ce qui n'était pas fait à ce moment-là** : « Et le lien ? » sur YouTube (lundi 28, 18 h 46) ; « Où va l'argent ? » sur TikTok (mardi 29), à remplacer par sa version sans les cartes si le directeur la garde, à mettre en brouillon sinon ; les films 14 et 24, à échanger s'il garde
   les nouveaux ; la suite après le 5 janvier (`plan.json`, 60 vidéos datées).
-- **La version TikTok du grand film** (`courts-parents/tiktok-grand-debout.mp4`, 3 min 20, empreinte `f557945f5c51a032`) ne nomme plus aucune carte, mais **sa fin dit encore « Inscrivez votre enfant »** : la fabrique doit la changer avant qu'on la montre au directeur.
+- **La version TikTok du grand film** (`courts-parents/tiktok-grand-debout.mp4`, 3 min 20, empreinte `5c5f7108cd0411b2`) ne nomme plus aucune carte et finit par « Inscriptions : enfants et adultes » (corrigée par la fabrique, vérifiée le 26/12 à 9 h 12). Elle n'attend plus que le « oui » du directeur. Jamais l'ancienne, `f557945f5c51a032`.
+- **Tous les films des parents, langue par langue, avec leurs titres et leurs textes** (arabe, anglais, espagnol, TikTok en français) : https://claude.ai/artifact/9p63PBssPkAhcg8jbdqCZD (privée, faite par la fabrique).
 - **Une session qui reprendrait la fabrication** : la compétence `videos-rewayah`, puis la suite de ce fichier. Tout le reste ici est l'historique.
 
 ## 00. État au 22/12/2026, soir (lire avant tout le reste)
