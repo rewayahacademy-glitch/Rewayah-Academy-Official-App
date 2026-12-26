@@ -90,7 +90,7 @@ Comptes, classes et dossiers montrent déjà une page à la fois, mais l'applica
 
 Un commit par point. Une première demande porte 1, 2, 11 et 12 (#1185) ; une seconde, qui part d'elle, 7, 3, 4, 5, 6 et le
 contrôle renforcé (#1191) ; une troisième, qui part de la seconde, 9, 10, 8, la ligne des e-mails et 13 (#1196) ; une quatrième,
-qui part de la troisième, 14 et la fin de 8 (`claude/listes-lignes`).
+qui part de la troisième, 14, la fin de 8, et deux défauts trouvés en chemin, 15 et 16 (`claude/listes-lignes`).
 
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
@@ -108,6 +108,8 @@ qui part de la troisième, 14 et la fin de 8 (`claude/listes-lignes`).
 | 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Écrit et essayé, à mettre en ligne |
 | 13 | Un geste réussi se lit tout de suite sur sa ligne, même quand la liste n'a pas pu se relire (pilote, 25/12) | Écrit et essayé, à mettre en ligne ; rien à installer |
 | 14 | Avis et suppressions : une ligne chacun, tout se décide dans l'élément ouvert ; les comptes supprimés vingt à la fois (pilote, 25/12) | Écrit et essayé, à mettre en ligne : installer 398985 avant l'application |
+| 15 | Le retour du navigateur referme d'abord ce qui est posé sur la page : boîte, calendrier, image en grand (pilote, 26/12) | Écrit et essayé, à mettre en ligne ; rien à installer |
+| 16 | Une réponse perdue se vérifie : trois écrans disaient « Rien n'est parti » alors que l'envoi était peut-être arrivé (pilote, 26/12) | Écrit et essayé, à mettre en ligne ; rien à installer |
 
 ## Point 2 : les temps de lecture
 
@@ -316,6 +318,7 @@ jusqu'à la lecture suivante ; l'ouvrir montre le point envoyé. Le point appart
   côté d'un vide.
 - **Une date d'une autre année dit son année** : contrôleur, avis, suppressions. Ces listes vont maintenant jusqu'au début.
 - **« jusqu'au Samedi 2 janvier »** perd sa majuscule (suppressions, liens d'avis).
+- **Une date courte dit « 1er janv. »**, jamais « 1 janv. ».
 - **Avis** : la direction lisait « Vous êtes : Parent ou tuteur » ; elle lit « Auteur ».
 
 ## Point 14 : les avis et les suppressions, une ligne chacun
@@ -332,10 +335,35 @@ Demande du pilote, 25/12, sur le modèle des e-mails : la liste se parcourt, l'�
 - **Le résultat d'un geste** se lit en haut de l'écran, comme partout, et l'élément ouvert dit son nouvel état. Résultat inconnu, ou
   état changé entre-temps : retour à la liste relue, qui dit la vérité. Refus de droit, ou hors ligne : l'élément reste ouvert.
 - **Au retour, même par le bouton du téléphone**, la page et la place sont gardées.
-- **Une date courte dit « 1er janv. »**, jamais « 1 janv. ».
 - Scénario : `supabase/tests/scenarios_comptes_supprimes_par_pages.sql`, 13 contrôles, quinze fautes posées dans la base.
   Trente-neuf fautes posées dans les deux pages, toutes refusées. Images : `docs/current/captures/E2E/listes-par-pages/`
   (`direction_avis`, `avis_ouvert`, `direction_suppressions`, `suppression_ouverte`, `comptes_supprimes`).
+
+## Point 15 : le retour du navigateur et ce qui est posé sur la page
+
+Sur ordinateur, une boîte, un calendrier ou une image en grand couvre la fenêtre entière. Le retour du navigateur changeait la
+page dessous, et la boîte restait à l'écran, sur une autre page. Au téléphone, une feuille du bas se refermait déjà ; un
+calendrier, une image en grand ou une page posée par un geste, non.
+
+- **Une règle, écrite une fois** (`lib/core/navigation/retour_ferme_feuille.dart`) : ce qui est posé sur la page sans adresse à
+  lui se referme d'abord, la page reste, le retour suivant la quitte. Rien à inscrire pour un écran à venir.
+- **Une question posée depuis une boîte** se ferme la première, et répond non. Une surface qui interdit sa fermeture reste, comme
+  avec le retour d'Android. Une alerte touchée ferme la boîte et ouvre sa page.
+- Essais : `test/router/retour_surface_posee_test.dart`, 31, sur le vrai routeur, au bureau et dans un onglet de la famille, à 390
+  et à 1440. Huit fautes posées, toutes refusées.
+
+## Point 16 : une réponse perdue se vérifie
+
+L'envoi part, le réseau se coupe, la réponse n'arrive pas : l'académie a peut-être tout enregistré. « Rien n'est parti » ne se dit
+plus qu'avant l'envoi.
+
+- **Demande de suppression d'un compte, ou son annulation** (« Mes données ») : la page ne montre plus l'ancienne situation. Elle
+  dit que la réponse n'est pas arrivée et ne propose qu'un geste, « Vérifier ma demande ». Au retour du réseau elle le fait seule,
+  puis dit si la demande est enregistrée. Images : `demande_sans_reponse`, `demande_verifiee`.
+- **Suppression du profil d'un enfant** : le foyer est relu. Le profil n'y est plus : c'est fait, la page y revient. Sinon, la
+  phrase dit de rouvrir le foyer avant de réessayer.
+- **Avis déposé sur le site** : « n'a pas pu être confirmé ».
+- Onze essais neufs, treize fautes posées, toutes refusées.
 
 ## Points 11 et 12 : le calendrier des cours
 

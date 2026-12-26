@@ -21,11 +21,16 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   non. (3) **À écrire avant le 8 mars 2027** : neuf essais écrivent l'heure d'hiver en dur et rougiront avec l'heure d'été,
   `horloge_annonces`, `restes_cl`, `horaires_minutes`, `horloge_correctifs`, `horloge_lieu_b`, `priere_serveur`, et la nuit du
   31 octobre `cours_du_moment`, `horloge_classe_concierge_tuteur`, `seances_cloche_concierge`. Avec eux, l'étiquette « garde 11
-  mois 29 j » de `scenarios_praxis_purge_journal.sql`, qui vaut douze mois moins un jour depuis #1195. On change le montage,
-  jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au Nouvel An, une petite demande
-  à part.
+  mois 29 j » de `scenarios_praxis_purge_journal.sql`, qui vaut douze mois moins un jour depuis #1195 ; `horaires_minutes_classes`
+  et `cl_s2`, qui laissent un réglage changé derrière eux ; `absence_periode`, rouge le samedi en hiver, à réparer puis à ajouter à
+  la liste de `ci.yml`, qui ne le joue pas. **Une migration, accord du pilote du 26/12** : `20261226400380`. L'aperçu d'un horaire
+  (`apercu_offre_horaire`, `apercu_creneau_academie`, `apercu_creneau_academie_minutes`) annonce le prochain changement d'heure
+  compté depuis aujourd'hui, et non depuis le prochain cours : autour du 8 mars, il annonce un changement déjà passé quand la classe
+  commence. On change le montage, jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au
+  Nouvel An, une petite demande à part.
 - **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : À LIVRER, cinq demandes, dans cet ordre :
-  #1187 (la base seule), #1185, #1191, #1196, puis `claude/listes-lignes`. L'Historique se lit un mois à la fois ; les autres
+  #1187 (la base seule), #1185, #1191, #1196, puis `claude/listes-lignes`, qui porte aussi deux défauts trouvés en chemin : le
+  retour du navigateur sur ce qui est posé sur la page, et les réponses perdues. L'Historique se lit un mois à la fois ; les autres
   listes, vingt lignes avec leur total. **Quatorze migrations, chacune avant l'application de sa demande** : `20261226398920`
   (et `398910` seule, un autre jour, à une heure calme) ; `398930`, `398935`, `398940`, `398945`, `398955`, `398960`, `398965` ;
   `398970`, `398975`, `398980` ; `398985`, `400310`. Fiche : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
@@ -45,8 +50,17 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   créent ; l'enseignant n'est pas prévenu ; s'il ne vient pas, les alertes partent, la famille en pause lit qu'on cherche un
   remplaçant, et la séance est reportée (essai local). La forme : quand tous les élèves d'une classe sont en pause un jour, ses
   séances sont mises de côté comme pour une fermeture, et rétablies si la pause est annulée ou raccourcie ; une séance déjà
-  commencée prend le chemin de la suspension, avec le motif « en pause ». Dans un groupe qui continue, l'élève en pause se lit
-  « En pause », jamais « Absent ». Numéros gardés : `20261226400320` à `400390`.
+  commencée prend le chemin de la suspension, avec le motif « en pause ». **Précisions du pilote, 26/12** : une séance déjà faite ne
+  bouge pas ; une séance reportée à une date de la pause est mise de côté avec les autres, et rétablie à la fin. Dans un groupe qui
+  continue, l'élève en pause se lit « En pause », jamais « Absent », dans le même lot : calendrier, absences répétées, et point de
+  fin de séance, où l'enseignant ne le voit pas comme un présent à confirmer. La paie est zéro pour lui : la session du paiement l'a
+  déjà écrit. Cours individuel : jamais « la classe » ; l'enseignant lit « Pas de cours du 1er au 31 janvier : votre élève est en
+  pause. » La direction lit, avant d'accepter une pause, le nombre de séances mises de côté. Numéros gardés : `20261226400320` à
+  `400370`.
+- **PETITS DÉFAUTS VUS EN CHEMIN** (26/12/2026) : À LIVRER, avec le prochain lot qui touche ces pages. (1) Une date écrite en entier
+  dit « Vendredi 1 janvier », sans « 1er », et garde sa majuscule au milieu d'une phrase (« Demandée le Samedi 26 décembre », page
+  « Mes données ») : `dateDeLAppareil`, vingt emplois. (2) Compte > Paiements, au téléphone : le montant passe sous la date quand le
+  mois est long, et change donc de place d'une ligne à l'autre.
 - **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
   côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
   branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
