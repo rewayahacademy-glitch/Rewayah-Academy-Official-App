@@ -165,7 +165,9 @@ export class Monde {
     this.svg.addEventListener("pointermove", (e) => { if (e.pointerId !== this.id) return; const p = (this.ou = pt(e)); this.actif?.bouge?.(p); this.auDoigt(p, { x: e.clientX, y: e.clientY }); });
     const fin = (e: PointerEvent) => { if (e.pointerId !== this.id) return; const a = this.actif; this.actif = null; this.id = -1; this.ou = null; a?.haut?.(pt(e)); }; this.svg.addEventListener("pointerup", fin); this.svg.addEventListener("pointercancel", fin);
   }
-  cadrer(l: number, h: number, x: number, y: number, c: number) { this.ox = x; this.oy = y; this.echelle = c / 1000; [this.svg, this.dessus].forEach((s) => s.setAttribute("viewBox", `0 0 ${l} ${h}`)); [this.monde, this.guide].forEach((g) => g.setAttribute("transform", `translate(${x} ${y}) scale(${c / 1000})`)); }
+  /** Les deux bords de ce qu'on voit, dans la scène : couché, et sur un ordinateur, on voit bien plus large qu'elle. Ce qui entre et ce qui part passe par là. */
+  bords: [number, number] = [0, 1000];
+  cadrer(l: number, h: number, x: number, y: number, c: number) { this.ox = x; this.oy = y; this.echelle = c / 1000; this.bords = [(-x * 1000) / c, ((l - x) * 1000) / c]; [this.svg, this.dessus].forEach((s) => s.setAttribute("viewBox", `0 0 ${l} ${h}`)); [this.monde, this.guide].forEach((g) => g.setAttribute("transform", `translate(${x} ${y}) scale(${c / 1000})`)); }
   /** Un geste fini ne répond plus, même si le doigt est encore posé. */
   prise(e: Etape, p: Prise) { this.prises.push(p); const f = () => { this.prises = this.prises.filter((q) => q !== p); if (this.actif === p) this.actif = null; }; e.apres(f); return f; }
   /** Le doigt est resté posé : le geste suivant le reprend, sans qu'il ait à se lever. */
