@@ -119,10 +119,12 @@ class _EtatDecisionPiece extends ConsumerState<DecisionPiece> {
       phraseEchec = _phrase(e, approuve: approuve);
     }
     if (!mounted) return;
-    if (phraseEchec != null) {
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? echec = phraseEchec;
+    if (echec != null) {
       setState(() {
         _enCours = false;
-        _echec = phraseEchec;
+        _echec = echec;
       });
       return;
     }

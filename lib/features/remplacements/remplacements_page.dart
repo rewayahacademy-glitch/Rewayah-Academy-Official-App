@@ -168,10 +168,12 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
       reponse = null;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final ResultatPret? recue = reponse;
     setState(() {
       _enCours.remove(id);
       _attente.remove(id);
-      switch (reponse) {
+      switch (recue) {
         case null:
           _sansReponse.add(id);
         case ResultatPret.dejaRetenu:
@@ -183,7 +185,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
       }
     });
     // Le serveur dit ce qui est retenu : le tableau se relit.
-    if (reponse != null) ref.invalidate(offresCommunesProvider);
+    if (recue != null) ref.invalidate(offresCommunesProvider);
   }
 
   Future<void> _prendre(PortRemplacements port, OffreRemplacement offre) async {
@@ -204,10 +206,12 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
       reponse = null;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final ResultatPriseRemplacement? recue = reponse;
     setState(() {
       _enCours.remove(id);
       _attente.remove(id);
-      switch (reponse) {
+      switch (recue) {
         case null:
           _sansReponse.add(id);
         case ResultatPriseRemplacement.dejaPrise:
@@ -224,7 +228,7 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
     });
     // La carte « Remplacement » de la Journee n'apparait que sur la
     // confirmation du serveur (E7), comme depuis l'Alerte utile.
-    if (reponse == ResultatPriseRemplacement.acceptee) {
+    if (recue == ResultatPriseRemplacement.acceptee) {
       // La seance est desormais la sienne : la Journee la montre, avec la porte
       // de la salle, sans attendre un rechargement.
       ref.invalidate(seancesEnseignantProvider);
