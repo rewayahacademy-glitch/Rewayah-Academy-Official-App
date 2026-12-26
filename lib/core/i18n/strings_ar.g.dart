@@ -2398,8 +2398,8 @@ class _Traductions$cahierSourates$ar extends Traductions$cahierSourates$fr {
 	@override String get aide => 'اختر السورة فقط إذا سمَّعها هذا الطالب حفظًا دون خطأ في كلمة. السورة المختارة تُعتمد.';
 	@override String dejaValidees({required Object n, required Object total}) => 'سور الأساسيات المعتمدة: ⁨${n}⁩ من ⁨${total}⁩';
 	@override String get toutes => 'اعتُمدت كل سور الأساسيات.';
-	@override String get enregistre => 'تم الحفظ.';
-	@override String get validerRefus => 'يمكنك اعتماد سور هذا الطالب بعد أن تعقد حصة معه.';
+	@override String get enregistre => 'سُجّل اختيارك.';
+	@override String get validerRefus => 'يمكنك ذلك بعد أن تعقد حصة مع هذا الطالب.';
 	@override String get validerEchec => 'لم يُحفَظ كل شيء. أعد المحاولة بعد لحظة.';
 	@override String get retirer => 'سحب';
 	@override String retirerQuestion({required Object nom}) => 'سحب ⁨${nom}⁩ من السور المعتمدة؟';
@@ -18750,6 +18750,7 @@ class _Traductions$pointSeance$bienLa$ar extends Traductions$pointSeance$bienLa$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get sansReponse => 'لم يصلنا الردّ، وربما صُحّح الحضور. أغلق هذه النافذة وستُظهر لك الصفحة ذلك.';
 	@override String get invitation => 'هل حضر فعلًا طالب سُجّل غائبًا؟ المس اسمه.';
 	@override String titre({required Object prenom}) => 'هل كان ⁨${prenom}⁩ حاضرًا؟';
 	@override String get aide => 'اذكر لماذا لم يُحتسب حضوره. ستقرأ الإدارة هذا السبب.';

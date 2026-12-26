@@ -18785,7 +18785,7 @@
     "dejaValidees": "Sourates des bases déjà validées\u00a0: {n} sur {total}",
     "toutes": "Toutes les sourates des bases sont validées.",
     "enregistre": "C'est enregistré.",
-    "validerRefus": "Vous pourrez valider ses sourates après une séance avec cet élève.",
+    "validerRefus": "Vous pourrez le faire après une séance avec cet élève.",
     "validerEchec": "Tout n'est pas enregistré. Réessayez dans un instant.",
     "retirer": "Retirer",
     "retirerQuestion": "Retirer {nom} des sourates validées ?",
@@ -23797,6 +23797,7 @@
     "pasLieuTitre": "Cette séance n'a pas eu lieu",
     "pasLieu": "Il n'y a pas de point à écrire. Si c'est une erreur, écrivez à la direction.",
     "bienLa": {
+      "sansReponse": "Nous n'avons pas eu la réponse : la présence est peut-être déjà corrigée. Fermez cette feuille, la page vous le dira.",
       "invitation": "Un élève compté absent était bien là\u00a0? Touchez son nom.",
       "titre": "{prenom} était bien là\u00a0?",
       "aide": "Dites pourquoi sa présence n'a pas été comptée. La direction lira ce motif.",

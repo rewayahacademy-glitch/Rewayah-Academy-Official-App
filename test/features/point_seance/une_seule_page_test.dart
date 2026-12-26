@@ -145,7 +145,8 @@ void main() {
         ..presencePerdue = true;
       await _ouvrir(tester, port);
       await _bienLa(tester, motif: t.motifs.presenceCorrigee.reseau);
-      expect(find.text(t.pointSeance.bienLa.echec), findsOneWidget);
+      expect(find.text(t.pointSeance.bienLa.sansReponse), findsOneWidget);
+      expect(find.text(t.pointSeance.bienLa.echec), findsNothing);
       Navigator.of(tester.element(find.byType(FeuilleBienLa))).pop();
       await tester.pumpAndSettle();
       expect(find.byKey(CartesCahier.cleCarte('e4')), findsOneWidget);
@@ -212,6 +213,8 @@ void main() {
     await toucherVisible(tester, find.byKey(CartesCahier.cleEnvoyer));
     await stabiliser(tester);
     expect(_cle('point-seance-clos'), findsOneWidget);
+    expect(find.text(t.pointSeance.clos), findsOneWidget, reason: 'une fois');
+    expect(find.byKey(CartesCahier.cleDeCote), findsOneWidget);
     expect(find.text(t.pointSeance.refusDelai), findsNothing);
   });
 

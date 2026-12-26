@@ -51,8 +51,12 @@ import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
 import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart'
-    show PointNormalise;
+    show AnnotationLayer, PointNormalise, TraitVectoriel;
+import 'package:rewayah_academy/core/tc_outils/etat_outils.dart'
+    show etatOutilsProvider;
 import 'package:rewayah_academy/core/tc_outils/port_annotations.dart';
+import 'package:rewayah_academy/core/tc_outils/port_dock_hote.dart'
+    show OutilDock;
 import 'package:rewayah_academy/core/tc_realtime/codec_message_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart'
     show MessagePedagogique;
@@ -1944,6 +1948,172 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(moteur.contenusPresentesDemandes.last.page, 43);
+      });
+    }
+
+    // Directeur, 26/12/2026, sur son iPad : « le toucher pour changer de page
+    // [...] marche parfois et parfois ca ne marche pas ». Debout, la page de la
+    // classe se tournait au doigt ; couchee, avec ses fleches, jamais.
+    Future<FauxMoteurSalle> salleIPad(WidgetTester tester, Size taille) async {
+      tester.view.physicalSize = taille;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: FauxServiceVideo(acces0: _acces('teacher')),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+          ),
+          ...surchargesMadina15(page: 43),
+          pageCoranProvider.overrideWith(
+            (Ref _, int n) async => PageCoran(
+              numero: n,
+              versets: <VersetCoran>[
+                VersetCoran(
+                  sourateNumero: 2,
+                  numero: 1,
+                  texte: 'verset',
+                  pageNumero: n,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+      await moteur.presenterContenu(_contenu());
+      await tester.pumpAndSettle();
+      return moteur;
+    }
+
+    for (final (Size taille, bool fleches) in const <(Size, bool)>[
+      (Size(820, 1180), false),
+      (Size(1180, 820), true),
+      (Size(1024, 1366), true),
+      (Size(1366, 1024), true),
+    ]) {
+      final String nom =
+          'iPad (${taille.width.toInt()} x '
+          '${taille.height.toInt()})';
+      final Finder zone = find.byKey(
+        fleches
+            ? const ValueKey<String>('fleches-page-salle')
+            : TelephonePleinEcran.clePage,
+      );
+      testWidgets('$nom : l enseignant tourne la page de la classe au doigt, '
+          'd une fleche a l autre, un pouce pose ou non', (
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurSalle moteur = await salleIPad(tester, taille);
+        final int depart = moteur.contenusPresentesDemandes.last.page;
+        final Rect z = tester.getRect(zone);
+        final double y = z.top + z.height * 0.4;
+        Future<int> glisser(double x, double dx, {int ms = 200}) async {
+          await tester.timedDragFrom(
+            Offset(x, y),
+            Offset(dx, 0),
+            Duration(milliseconds: ms),
+          );
+          await tester.pumpAndSettle();
+          return moteur.contenusPresentesDemandes.last.page;
+        }
+
+        expect(await glisser(z.center.dx - 80, 160), depart + 1);
+        // Du bord : la colonne de la fleche, quand il y en a une.
+        expect(await glisser(z.left + 12, 160), depart + 2);
+        expect(await glisser(z.right - 12, -160), depart + 1);
+        // Lent, deux centimetres.
+        expect(await glisser(z.center.dx - 80, 160, ms: 1200), depart + 2);
+        // Un pouce tient la tablette.
+        final TestGesture pouce = await tester.startGesture(
+          Offset(z.right - 14, z.top + z.height * 0.8),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(await glisser(z.center.dx - 80, 160), depart + 3);
+        await pouce.up();
+        await tester.pumpAndSettle();
+        expect(moteur.contenusPresentesDemandes.last.page, depart + 3);
+        if (fleches) {
+          await tester.tap(
+            find.bySemanticsLabel(RegExp(t.salle.seance.pagePrecedente)).first,
+          );
+          await tester.pumpAndSettle();
+          expect(moteur.contenusPresentesDemandes.last.page, depart + 2);
+        }
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('$nom : ecrire, agrandir la page ou descendre du doigt ne '
+          'tourne pas la page de la classe', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = await salleIPad(tester, taille);
+        final int depart = moteur.contenusPresentesDemandes.last.page;
+        // La page change de place quand la palette du stylet s'ouvre.
+        Rect page() => tester.getRect(find.byKey(PageCoranSalle.cle));
+        Future<void> glisser(Offset chemin) async {
+          await tester.timedDragFrom(
+            page().center - chemin / 2,
+            chemin,
+            const Duration(milliseconds: 200),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        for (final Offset chemin in const <Offset>[
+          Offset(0, 300),
+          Offset(40, 300),
+          Offset(-40, -300),
+          Offset(90, 300),
+        ]) {
+          await glisser(chemin);
+          expect(
+            moteur.contenusPresentesDemandes.last.page,
+            depart,
+            reason: '$chemin',
+          );
+        }
+
+        // Le stylet en main, le doigt ecrit.
+        final ProviderContainer salle = ProviderScope.containerOf(
+          tester.element(find.byType(SalleSeance)),
+        );
+        salle.read(etatOutilsProvider.notifier).choisirOutil(OutilDock.stylet);
+        await tester.pumpAndSettle();
+        await glisser(const Offset(200, 0));
+        expect(moteur.contenusPresentesDemandes.last.page, depart);
+        expect(<TraitVectoriel>[
+          for (final AnnotationLayer c in (salle.read(
+            portAnnotationsProvider,
+          ) as AnnotationsMemoire).couches)
+            ...c.traits,
+        ], hasLength(1));
+        salle.read(etatOutilsProvider.notifier).relacherOutil();
+        await tester.pumpAndSettle();
+
+        // Deux doigts qui s'ecartent agrandissent la page ; ensuite, le doigt
+        // la deplace.
+        final Rect avant = page();
+        final TestGesture a = await tester.startGesture(avant.center);
+        final TestGesture b = await tester.startGesture(
+          avant.center + const Offset(40, 0),
+        );
+        for (int i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          await a.moveBy(const Offset(-8, 0));
+          await b.moveBy(const Offset(8, 0));
+        }
+        await a.up();
+        await b.up();
+        await tester.pumpAndSettle();
+        final Rect agrandie = page();
+        expect(agrandie.height, greaterThan(avant.height * 1.5));
+        expect(moteur.contenusPresentesDemandes.last.page, depart);
+        await glisser(const Offset(-160, 0));
+        expect(page().left, lessThan(agrandie.left - 50));
+        expect(moteur.contenusPresentesDemandes.last.page, depart);
+        expect(tester.takeException(), isNull);
       });
     }
 

@@ -18797,7 +18797,7 @@
     "dejaValidees": "Foundation surahs already validated: {n} of {total}",
     "toutes": "All the foundation surahs are validated.",
     "enregistre": "Saved.",
-    "validerRefus": "You can validate this student's surahs once you have held a session with them.",
+    "validerRefus": "You can do this once you have held a session with this student.",
     "validerEchec": "Not everything was saved. Try again in a moment.",
     "retirer": "Remove",
     "retirerQuestion": "Remove {nom} from the validated surahs?",
@@ -23809,6 +23809,7 @@
     "pasLieuTitre": "This session did not take place",
     "pasLieu": "There is no check to write. If this is a mistake, write to the management.",
     "bienLa": {
+      "sansReponse": "We did not get an answer: the attendance may already be corrected. Close this sheet and the page will tell you.",
       "invitation": "Was a student marked absent actually there? Tap their name.",
       "titre": "Was {prenom} there?",
       "aide": "Say why the attendance was not counted. The management will read this reason.",

@@ -2441,7 +2441,7 @@ class _Traductions$cahierSourates$en extends Traductions$cahierSourates$fr {
 	@override String dejaValidees({required Object n, required Object total}) => 'Foundation surahs already validated: ${n} of ${total}';
 	@override String get toutes => 'All the foundation surahs are validated.';
 	@override String get enregistre => 'Saved.';
-	@override String get validerRefus => 'You can validate this student\'s surahs once you have held a session with them.';
+	@override String get validerRefus => 'You can do this once you have held a session with this student.';
 	@override String get validerEchec => 'Not everything was saved. Try again in a moment.';
 	@override String get retirer => 'Remove';
 	@override String retirerQuestion({required Object nom}) => 'Remove ${nom} from the validated surahs?';
@@ -17977,6 +17977,7 @@ class _Traductions$pointSeance$bienLa$en extends Traductions$pointSeance$bienLa$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get sansReponse => 'We did not get an answer: the attendance may already be corrected. Close this sheet and the page will tell you.';
 	@override String get invitation => 'Was a student marked absent actually there? Tap their name.';
 	@override String titre({required Object prenom}) => 'Was ${prenom} there?';
 	@override String get aide => 'Say why the attendance was not counted. The management will read this reason.';
