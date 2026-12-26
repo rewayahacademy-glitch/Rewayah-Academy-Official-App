@@ -8,6 +8,7 @@
 // qui comptent leurs appels.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 // Livre avec flutter_test, comme dans les autres essais.
 // ignore: depend_on_referenced_packages
@@ -58,6 +59,16 @@ class _SourcePilotee implements SourceSession {
 }
 
 class _VeillePilotee implements PortVeille {
+  /// Ce que le serveur repond au repli, et combien de fois il est interroge.
+  bool repond = true;
+  int sondes = 0;
+
+  @override
+  Future<bool> serveurRepond() async {
+    sondes++;
+    return repond;
+  }
+
   final List<StreamController<SignalVeille>> ecoutes =
       <StreamController<SignalVeille>>[];
 
@@ -87,6 +98,20 @@ class _ReseauPilote implements ServiceReseau {
 
   @override
   Stream<bool> horsLigne() => flux.stream;
+}
+
+/// Un hasard toujours nul.
+class _SansHasard implements math.Random {
+  const _SansHasard();
+
+  @override
+  int nextInt(int max) => 0;
+
+  @override
+  double nextDouble() => 0;
+
+  @override
+  bool nextBool() => false;
 }
 
 /// Une visibilite pilotee (vue par defaut).
@@ -617,6 +642,248 @@ void main() {
     await signaler(const ChangementTable('groupe_membres'));
 
     expect(classes.lectures, classesAvant + 1);
+  });
+
+  // Une heure sans temps reel : la page ouverte doit apprendre une seance
+  // annulee, sans jamais relire en plus du canal.
+  group('repli quand le canal est absent', () {
+    // Aucun hasard par defaut : chaque tic tombe a la minute.
+    void enTempsSimule(
+      void Function(
+        FakeAsync temps,
+        _VeillePilotee canal,
+        _VisibilitePilotee vue,
+        _ReseauPilote net,
+        int Function() lectures,
+      )
+      essai, {
+      math.Random hasard = const _SansHasard(),
+    }) => fakeAsync((FakeAsync temps) {
+      final StreamController<SessionState> qui =
+          StreamController<SessionState>.broadcast();
+      final _VeillePilotee canal = _VeillePilotee();
+      final _VisibilitePilotee vue = _VisibilitePilotee();
+      final _ReseauPilote net = _ReseauPilote();
+      final _SeancesComptees lues = _SeancesComptees();
+      final ProviderContainer app =
+          ProviderContainer(
+              overrides: <Override>[
+                portVisibiliteProvider.overrideWithValue(vue),
+                sourceSessionProvider.overrideWithValue(_SourcePilotee(qui)),
+                portVeilleProvider.overrideWithValue(canal),
+                serviceReseauProvider.overrideWithValue(net),
+                portSeancesFamilleProvider.overrideWithValue(lues),
+                hasardVeilleProvider.overrideWithValue(hasard),
+              ],
+            )
+            ..listen(veilleFraicheurProvider, (_, _) {})
+            ..listen(prochaineSeanceProvider('e1'), (_, _) {});
+      qui.add(const SessionState(resolue: true, profileId: 'p1'));
+      temps.elapse(const Duration(seconds: 1));
+      essai(temps, canal, vue, net, () => lues.lectures);
+      app.dispose();
+      expect(temps.pendingTimers, isEmpty, reason: 'minuterie oubliee');
+      unawaited(qui.close());
+      unawaited(vue.flux.close());
+      unawaited(net.flux.close());
+    });
+
+    test('canal rejoint : aucune relecture de plus, aucune sonde', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(seconds: 1));
+        final int avant = lectures();
+        temps.elapse(const Duration(hours: 1));
+        expect(lectures(), avant);
+        expect(canal.sondes, 0);
+      });
+    });
+
+    test('canal absent : une relecture par minute ; rejoint, plus aucune', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(seconds: 1));
+        final int avant = lectures();
+        // Le client retente et echoue toutes les dix secondes : le tic prevu
+        // n'est ni repousse ni double.
+        for (int i = 0; i < 18; i++) {
+          canal.ecoutes.last.addError(const ErreurCanalVeille('timedOut'));
+          temps.elapse(const Duration(seconds: 10));
+        }
+        expect(lectures(), avant + 3);
+
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(hours: 1));
+        expect(lectures(), avant + 4);
+        expect(canal.sondes, 3);
+      });
+    });
+
+    test('le hasard decale chaque relecture de 0 a 30 s, jamais avant la '
+        'minute', () {
+      final Set<int> instants = <int>{};
+      for (int graine = 0; graine < 5; graine++) {
+        enTempsSimule((temps, canal, vue, net, lectures) {
+          final int avant = lectures();
+          int s = 0;
+          while (lectures() == avant && s < 120) {
+            temps.elapse(const Duration(seconds: 1));
+            s++;
+          }
+          expect(s, inInclusiveRange(59, 91));
+          instants.add(s);
+        }, hasard: math.Random(graine));
+      }
+      expect(instants.length, greaterThan(2), reason: 'jamais tous ensemble');
+    });
+
+    test('le temps reel revient pour tous : chacun relit une fois, a son '
+        'instant', () {
+      final Set<int> instants = <int>{};
+      for (int graine = 0; graine < 5; graine++) {
+        enTempsSimule((temps, canal, vue, net, lectures) {
+          canal.signaler(const CanalRejoint());
+          temps.elapse(const Duration(minutes: 1));
+          canal.ecoutes.last.addError(const ErreurCanalVeille('timedOut'));
+          temps.elapse(const Duration(seconds: 1));
+          final int avant = lectures();
+          canal.signaler(const CanalRejoint());
+          int s = 0;
+          while (lectures() == avant && s < 60) {
+            temps.elapse(const Duration(seconds: 1));
+            s++;
+          }
+          expect(s, lessThanOrEqualTo(31));
+          instants.add(s);
+          temps.elapse(const Duration(hours: 1));
+          expect(lectures(), avant + 1);
+        }, hasard: math.Random(graine));
+      }
+      expect(instants.length, greaterThan(2), reason: 'jamais tous ensemble');
+    });
+
+    // Une erreur seule : le canal peut rester joint sans plus rien livrer, ou
+    // etre ferme par le serveur, que le client ne rejoint jamais seul.
+    for (final String statut in <String>['channelError', 'closed']) {
+      test('$statut sans nouvelle jointure : un autre canal s ouvre, et le '
+          'repli s arrete', () {
+        enTempsSimule((temps, canal, vue, net, lectures) {
+          canal.signaler(const CanalRejoint());
+          temps.elapse(const Duration(minutes: 5));
+          expect(canal.ecoutes, hasLength(1));
+          canal.ecoutes.last.addError(ErreurCanalVeille(statut));
+          temps.elapse(const Duration(seconds: 31));
+          expect(canal.ecoutes, hasLength(2));
+          expect(canal.fermees, 1);
+          canal.signaler(const CanalRejoint());
+          temps.elapse(const Duration(seconds: 1));
+          final int avant = lectures();
+          temps.elapse(const Duration(hours: 1));
+          expect(lectures(), avant);
+          expect(canal.sondes, 0);
+          expect(canal.ecoutes, hasLength(2));
+        });
+      });
+    }
+
+    test('le canal reste ferme : relectures a la minute, reouvertures de plus '
+        'en plus rares', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        for (int m = 0; m < 60; m++) {
+          canal.ecoutes.last.addError(const ErreurCanalVeille('closed'));
+          temps.elapse(const Duration(minutes: 1));
+        }
+        expect(lectures() - avant, inInclusiveRange(59, 61));
+        expect(canal.ecoutes.length, inInclusiveRange(5, 12));
+      });
+    });
+
+    test('des retours repetes a l ecran : au plus une relecture par 10 s, la '
+        'derniere jamais perdue', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        for (int i = 0; i < 10; i++) {
+          unawaited(vue.changer(false));
+          temps.elapse(const Duration(milliseconds: 200));
+          unawaited(vue.changer(true));
+          temps.elapse(const Duration(milliseconds: 200));
+        }
+        expect(lectures(), avant + 1);
+        temps.elapse(const Duration(seconds: 10));
+        expect(lectures(), avant + 2);
+      });
+    });
+
+    test('canal jamais rejoint depuis l ouverture : le repli prend', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        temps.elapse(const Duration(minutes: 2));
+        expect(lectures(), avant + 2);
+      });
+    });
+
+    test('ecran cache : rien ; au retour, une relecture puis la cadence', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        unawaited(vue.changer(false));
+        temps.elapse(const Duration(hours: 3));
+        expect(lectures(), avant);
+        expect(canal.sondes, 0);
+        unawaited(vue.changer(true));
+        temps.elapse(const Duration(seconds: 1));
+        expect(lectures(), avant + 1);
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant + 2);
+      });
+    });
+
+    test('hors ligne : rien ; le retour du reseau reprend', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        net.flux.add(true);
+        temps.flushMicrotasks();
+        final int avant = lectures();
+        temps.elapse(const Duration(hours: 1));
+        expect(lectures(), avant);
+        expect(canal.sondes, 0);
+        net.flux.add(false);
+        temps.elapse(const Duration(seconds: 1));
+        expect(lectures(), avant + 1);
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant + 2);
+      });
+    });
+
+    test('le temps reel revient, puis le reseau se coupe avant la relecture '
+        'decalee : rien hors ligne, une seule relecture au retour', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(minutes: 1));
+        canal.ecoutes.last.addError(const ErreurCanalVeille('timedOut'));
+        temps.elapse(const Duration(seconds: 1));
+        final int avant = lectures();
+        canal.signaler(const CanalRejoint());
+        net.flux.add(true);
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant);
+        net.flux.add(false);
+        temps.elapse(const Duration(seconds: 1));
+        expect(lectures(), avant + 1);
+      }, hasard: math.Random(1));
+    });
+
+    test('serveur muet : l ecran garde ce qu il montre', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        canal.repond = false;
+        temps.elapse(const Duration(minutes: 5));
+        expect(lectures(), avant);
+        expect(canal.sondes, 5, reason: 'une question par minute, pas plus');
+        canal.repond = true;
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant + 1);
+      });
+    });
   });
 
   test('famillesPourSignal est pure et complete', () {
