@@ -1,6 +1,6 @@
 # Le jeu « Les points »
 
-État au 24/12/2026 : écrit et essayé, **pas en ligne**. C'est le premier vrai jeu de l'application.
+État au 26/12/2026 : écrit et essayé, **pas en ligne**. C'est le premier vrai jeu de l'application. Il entre après le nouveau livre (#1115), d'où il s'ouvre.
 
 **Ce qui n'est pas prouvé** : personne n'y a joué sur un vrai téléphone ni une vraie tablette ; sa fluidité sur un appareil modeste est inconnue ; aucun enseignant n'a relu ses phrases ni les noms des lettres.
 
