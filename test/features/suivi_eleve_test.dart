@@ -108,7 +108,6 @@ Future<void> _monter(
             FauxPointSeance(historiqueRendu: points),
           ),
       ],
-      avis: avis,
     ),
   );
   await tester.pump();
@@ -301,23 +300,6 @@ void main() {
       await tester.tap(find.text(t.commun.etats.actions.reessayer));
       await tester.pumpAndSettle();
       expect(coursOuvert('s1'), findsOneWidget);
-    });
-
-    testWidgets('une relecture en panne garde la liste, un refus la '
-        'remplace', (WidgetTester tester) async {
-      _fenetre(tester);
-      final FauxServiceSuivi suivi = FauxServiceSuivi()
-        ..seancesRendues = <Seance>[_seance(id: 's1', ilYAMinutes: 90)];
-      await _monter(tester, suivi, avis: true);
-      await panneGardeRefusRemplace(
-        tester,
-        page: find.byType(SuiviElevePage),
-        contenu: find.text('Rachid · TEACH-000001'),
-        erreur: find.text(t.eleve.suivi.erreur),
-        casser: (Object? e) => suivi.erreurAJeter = e,
-        relire: (ProviderContainer c) =>
-            c.invalidate(seancesDeMonSuiviProvider),
-      );
     });
   });
 

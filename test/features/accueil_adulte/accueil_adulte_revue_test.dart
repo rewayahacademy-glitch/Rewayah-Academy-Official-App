@@ -97,9 +97,7 @@ void main() {
     final GoRouter routeur = await monterAccueilAdulteReel(
       tester,
       surcharges: <Override>[
-        ...surchargesAccueilAdulte(
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        ...surchargesAccueilAdulte(),
         accueilAdulteProvider.overrideWith(
           (Ref _) => panne
               ? Future<AccueilAdulteVM>.error(TimeoutException('reseau'))

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
 import '../../core/domain/enums.dart';
-import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
