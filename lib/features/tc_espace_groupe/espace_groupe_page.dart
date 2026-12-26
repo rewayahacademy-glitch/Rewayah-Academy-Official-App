@@ -331,6 +331,7 @@ class LecteurGroupe extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    source: groupeId,
     valeurs: <AsyncValue<Object?>>[ref.watch(groupeProvider(groupeId))],
     onReessayer: () => ref.invalidate(groupeProvider(groupeId)),
     child: _contenu(context, ref),
@@ -374,7 +375,7 @@ class LecteurGroupe extends ConsumerWidget {
     final AsyncValue<SessionClockVM> flux = ref.watch(
       horlogeGroupeProvider(groupeId),
     );
-    final SessionClockVM? tic = flux.value;
+    final SessionClockVM? tic = valeurGardee(flux);
     final GroupSummaryVM identite = tic == null
         ? trouve
         : trouve.avecHorloge(tic);

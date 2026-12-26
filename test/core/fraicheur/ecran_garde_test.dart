@@ -264,6 +264,69 @@ void main() {
       expect(ligne(tester).quand.isAfter(lue), isFalse);
     });
 
+    for (final bool nommee in <bool>[true, false]) {
+      testWidgets('d un enfant a l autre, deux relectures ratees : jamais '
+          'l heure du premier (${nommee ? 'source nommee' : 'sans nom'})', (
+        WidgetTester tester,
+      ) async {
+        bool panne = false;
+        final lire = FutureProvider.family<Object, String>((
+          Ref _,
+          String e,
+        ) async {
+          if (panne) throw TimeoutException('reseau');
+          return <String>[e];
+        }, retry: (int _, Object _) => null);
+        String eleve = 'a';
+        late StateSetter choisir;
+        late WidgetRef lecteur;
+        await tester.pumpWidget(
+          hote(
+            StatefulBuilder(
+              builder: (BuildContext _, StateSetter set) {
+                choisir = set;
+                return Consumer(
+                  builder: (BuildContext _, WidgetRef ref, Widget? _) {
+                    lecteur = ref;
+                    // B a deja ete lu, plus tot.
+                    ref.watch(lire('b'));
+                    return LectureAncienne(
+                      source: nommee ? eleve : null,
+                      valeurs: <AsyncValue<Object?>>[ref.watch(lire(eleve))],
+                      onReessayer: null,
+                      child: const Text('page'),
+                    );
+                  },
+                );
+              },
+            ),
+            avis: true,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        panne = true;
+        lecteur
+          ..invalidate(lire('a'))
+          ..invalidate(lire('b'));
+        await tester.pump(const Duration(milliseconds: 1));
+        await tester.pump();
+        await tester.pump(AppDelais.lectureAncienne);
+        await tester.pump();
+        expect(ligne(tester).exacte, isTrue);
+        final DateTime lueA = ligne(tester).quand;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        choisir(() => eleve = 'b');
+        await tester.pump();
+        await tester.pump(AppDelais.lectureAncienne);
+        await tester.pump();
+        expect(ligne(tester).exacte, isFalse);
+        expect(ligne(tester).quand.isAfter(lueA), isTrue);
+      });
+    }
+
     testWidgets('une valeur deja la a l ouverture : « lu avant »', (
       WidgetTester tester,
     ) async {

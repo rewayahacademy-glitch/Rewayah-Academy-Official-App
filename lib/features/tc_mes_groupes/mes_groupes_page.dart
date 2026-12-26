@@ -178,9 +178,9 @@ class _Grille extends ConsumerWidget {
           groupe.horloge != null
               ? groupe
               : groupe.avecHorloge(
-                  ref
-                      .watch(horlogeClasseVivanteProvider(groupe.groupeId))
-                      .value,
+                  valeurGardee(
+                    ref.watch(horlogeClasseVivanteProvider(groupe.groupeId)),
+                  ),
                 ),
       ],
     );

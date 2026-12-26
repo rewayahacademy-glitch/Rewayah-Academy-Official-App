@@ -89,6 +89,7 @@ class BlocAsynchrone<T> extends StatefulWidget {
     required this.valeur,
     required this.squelette,
     required this.construire,
+    this.source,
     super.key,
     this.onReessayer,
     this.vide,
@@ -121,6 +122,10 @@ class BlocAsynchrone<T> extends StatefulWidget {
 
   /// La valeur lue, telle que le provider la rend.
   final AsyncValue<T> valeur;
+
+  /// De qui parle [valeur], quand le meme bloc peut en changer
+  /// (`LectureAncienne.source`).
+  final Object? source;
 
   /// La forme du contenu pendant le chargement.
   final Widget squelette;
@@ -270,6 +275,7 @@ class _BlocAsynchroneState<T> extends State<BlocAsynchrone<T>> {
     return LectureAncienne(
       valeurs: <AsyncValue<Object?>>[widget.valeur],
       onReessayer: widget.onReessayer,
+      source: widget.source,
       child: BasculeEtat(
         etat: temps,
         child: pied == null || !echoue

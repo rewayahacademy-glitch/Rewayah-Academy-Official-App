@@ -30,6 +30,11 @@ bool _refus(Object erreur) => erreur is ProviderException
     ? _refus(erreur.exception)
     : refusSansRelance(erreur);
 
+/// Ce que [lecture] permet encore de montrer : sa derniere valeur, panne comprise ;
+/// `null` apres un refus ([erreurARemplacer]).
+T? valeurGardee<T>(AsyncValue<T?> lecture) =>
+    erreurARemplacer(lecture) ? null : lecture.value;
+
 /// [child] ; et quand sa relecture rate depuis plus de
 /// [AppDelais.lectureAncienne], ou tout de suite apres un geste de la personne
 /// (tirer la page, « Reessayer »), l'heure ou il a ete lu : une seance annulee
@@ -43,6 +48,7 @@ class LectureAncienne extends StatefulWidget {
     required this.valeurs,
     required this.onReessayer,
     required this.child,
+    this.source,
     super.key,
   });
 
@@ -51,6 +57,10 @@ class LectureAncienne extends StatefulWidget {
 
   /// Relit ; `null` : la ligne dit seulement l'heure.
   final VoidCallback? onReessayer;
+
+  /// De qui ou de quoi parlent [valeurs] (un eleve, une classe), quand la meme
+  /// place peut en changer : le suivi repart alors de zero.
+  final Object? source;
 
   /// Le contenu.
   final Widget child;
@@ -79,6 +89,12 @@ class _Suivie {
   /// Vrai si son chargement a ete vu a l'ecran : son arrivee l'est donc aussi.
   bool attendue = false;
 
+  /// Vrai quand [v] ne peut pas etre la suite de cette lecture.
+  bool autre(AsyncValue<Object?> v) =>
+      _lue &&
+      (v.isLoading || v.hasError) &&
+      (!v.hasValue || !identical(_valeur, v.value));
+
   /// Prend [v]. L'heure ne change que si une valeur nouvelle est arrivee,
   /// chargement fini ; jamais au depart d'une relecture ni a son echec.
   void suivre(AsyncValue<Object?> v, {required bool visible}) {
@@ -100,7 +116,7 @@ class _Suivie {
 }
 
 class _EtatLecture extends State<LectureAncienne> {
-  final DateTime _montee = DateTime.now();
+  DateTime _montee = DateTime.now();
   List<_Suivie> _suivies = <_Suivie>[];
   LecturesAnciennes? _couche;
   bool _visible = true;
@@ -137,6 +153,7 @@ class _EtatLecture extends State<LectureAncienne> {
   @override
   void didUpdateWidget(LectureAncienne ancien) {
     super.didUpdateWidget(ancien);
+    if (ancien.source != widget.source) _repartir();
     _suivre();
   }
 
@@ -146,6 +163,17 @@ class _EtatLecture extends State<LectureAncienne> {
     _depuis?.cancel();
     _couche?.retirer(this);
     super.dispose();
+  }
+
+  /// Autre source : rien de ce qui etait su ne vaut pour elle.
+  void _repartir() {
+    _suivies = <_Suivie>[];
+    _montee = DateTime.now();
+    _depuis?.cancel();
+    _depuis = null;
+    _ancienne = false;
+    _fermee = false;
+    _auGeste = null;
   }
 
   /// La personne demande une relecture : si elle rate, on le dit tout de suite.
@@ -161,6 +189,12 @@ class _EtatLecture extends State<LectureAncienne> {
 
   void _suivre() {
     final List<AsyncValue<Object?>> valeurs = widget.valeurs;
+    // Une relecture garde sa valeur : une autre, ou plus aucune, sans lecture
+    // finie, vient d'une autre source que la page n'a pas nommee.
+    if (_suivies.length == valeurs.length &&
+        _suivies.indexed.any(((int, _Suivie) s) => s.$2.autre(valeurs[s.$1]))) {
+      _repartir();
+    }
     if (_suivies.length != valeurs.length) {
       _suivies = <_Suivie>[
         for (final AsyncValue<Object?> v in valeurs)
