@@ -30,6 +30,12 @@ bool _refus(Object erreur) => erreur is ProviderException
     ? _refus(erreur.exception)
     : refusSansRelance(erreur);
 
+/// Vrai quand le serveur a refuse [lecture] (une panne n'est pas un refus).
+bool lectureRefusee(AsyncValue<Object?> lecture) => switch (lecture.error) {
+  final Object e => _refus(e),
+  null => false,
+};
+
 /// Ce que [lecture] permet encore de montrer : sa derniere valeur, panne comprise ;
 /// `null` apres un refus ([erreurARemplacer]).
 T? valeurGardee<T>(AsyncValue<T?> lecture) =>

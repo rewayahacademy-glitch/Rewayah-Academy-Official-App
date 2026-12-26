@@ -171,6 +171,22 @@ class CarteSeanceClasse extends ConsumerWidget {
     );
   }
 
+  /// La seance n'a pas pu etre lue ; [relire] nul : relire n'y changerait rien.
+  static List<Widget> _illisible(TextStyle style, {VoidCallback? relire}) =>
+      <Widget>[
+        Text(t.classe.seance.illisible, style: style),
+        if (relire != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              libelle: t.commun.reessayer,
+              onPress: relire,
+              niveau: NiveauAction.tertiaire,
+              pleineLargeur: false,
+            ),
+          ),
+      ];
+
   List<Widget> _seance(BuildContext context, WidgetRef ref) {
     // Lot (B), 02/11/2026 : seances fermees (paiement), aucun « Rejoindre »
     // pour cet enfant ; le serveur refuse de toute facon.
@@ -182,19 +198,10 @@ class CarteSeanceClasse extends ConsumerWidget {
     );
     // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
     if (erreurARemplacer(seance)) {
-      return <Widget>[
-        Text(t.classe.seance.illisible, style: discret),
-        if (seance.error is! CapaciteIndisponible)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ActionPrincipale(
-              libelle: t.commun.reessayer,
-              onPress: onReessayerSeance,
-              niveau: NiveauAction.tertiaire,
-              pleineLargeur: false,
-            ),
-          ),
-      ];
+      return _illisible(
+        discret,
+        relire: seance.error is CapaciteIndisponible ? null : onReessayerSeance,
+      );
     }
     if (!seance.hasValue) {
       return const <Widget>[Skeleton(hauteur: AppSpacing.respiration * 2)];
@@ -202,9 +209,10 @@ class CarteSeanceClasse extends ConsumerWidget {
     final SeanceFamille? laSeance = seance.value;
     // Concierge (a), tuteur : l'horloge de la Classe, tiree des creneaux meme
     // sans seance, ouvre la porte que la seance connue ne dit pas encore.
-    final SessionClockVM? horlogeClasse = valeurGardee(
-      ref.watch(horlogeClasseVivanteProvider(contexte.classeId)),
+    final AsyncValue<SessionClockVM?> lueHorloge = ref.watch(
+      horlogeClasseVivanteProvider(contexte.classeId),
     );
+    final SessionClockVM? horlogeClasse = valeurGardee(lueHorloge);
     if (laSeance == null) {
       if (!accesFerme && classeRejoignableSansSeance(horlogeClasse)) {
         return <Widget>[
@@ -216,6 +224,14 @@ class CarteSeanceClasse extends ConsumerWidget {
             essai: essaiSeulementSelonHorloge(horlogeClasse),
           ),
         ];
+      }
+      // Sans l'horaire, « aucune seance » serait une affirmation.
+      if (erreurARemplacer(lueHorloge)) {
+        return _illisible(
+          discret,
+          relire: () =>
+              ref.invalidate(horlogeClasseVivanteProvider(contexte.classeId)),
+        );
       }
       return <Widget>[
         Text(

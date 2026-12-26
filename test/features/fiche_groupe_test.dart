@@ -204,6 +204,46 @@ void main() {
     );
   });
 
+  testWidgets('enseignant, horloge vivante refusee des sa premiere lecture : '
+      'pas de « Rejoindre », meme si l autre lecture a reussi', (
+    WidgetTester tester,
+  ) async {
+    _fenetreHaute(tester);
+    final DateTime debut = DateTime.utc(2026, 10, 25, 18);
+    await tester.pumpWidget(
+      hote(
+        const FicheGroupePage(groupeId: _groupeId),
+        surcharges: <Override>[
+          ..._surcharges(_avec()),
+          horlogeClasseLueProvider(_groupeId).overrideWith(
+            (Ref _) async => SessionClockVM.depuisFenetre(
+              fenetre: FenetreSeance(
+                debutUtc: debut,
+                finPrevueUtc: debut.add(const Duration(minutes: 90)),
+                fenetreAcces: const Duration(minutes: 20),
+                graceApresFin: const Duration(minutes: 15),
+              ),
+              maintenantServeurUtc: debut.add(const Duration(minutes: 35)),
+              sessionId: 'seance-en-cours',
+              horlogeUtilisateur: const HorlogeAffichee(
+                fuseauIana: 'Europe/Paris',
+                libelleVille: 'Paris',
+                heureLocaleRendue: '19:00',
+                dateLocaleRendue: 'Dimanche 25 octobre',
+              ),
+            ),
+          ),
+          horlogeGroupeProvider(
+            _groupeId,
+          ).overrideWith((Ref _) => Stream<SessionClockVM>.error(refusServeur)),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
+    expect(find.text(t.classe.entree.indisponibleCourt), findsOneWidget);
+  });
+
   testWidgets('enseignant, aucune seance ni occurrence : « Aucune seance '
       'prevue »', (WidgetTester tester) async {
     _fenetreHaute(tester);

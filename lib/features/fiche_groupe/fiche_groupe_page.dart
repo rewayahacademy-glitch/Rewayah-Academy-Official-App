@@ -593,8 +593,8 @@ class _Seance extends ConsumerWidget {
     if (!flux.hasValue && !flux.hasError && !lue.hasValue && !lue.hasError) {
       return const SqueletteCarteSession();
     }
-    // Un refus de l'horloge vivante ne se remplace pas par la lecture d'avant.
-    final bool refusee = flux.hasValue && erreurARemplacer(flux);
+    // Un refus de l'horloge vivante ne se remplace pas par l'autre lecture.
+    final bool refusee = lectureRefusee(flux);
     final SessionClockVM? tic = refusee
         ? null
         : flux.value ?? valeurGardee(lue);

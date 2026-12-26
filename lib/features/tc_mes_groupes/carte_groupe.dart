@@ -49,7 +49,12 @@ class CarteGroupe extends StatelessWidget {
     this.attenteEntree,
     this.refusEntree,
     this.dominante = false,
+    this.onRelireSeance,
   });
+
+  /// Relit la prochaine seance. Non nul : elle n'a pas pu etre lue, la carte le
+  /// dit au lieu de « aucune seance ».
+  final VoidCallback? onRelireSeance;
 
   /// La Classe en cours ou la plus proche de la liste : la seule carte mise en
   /// avant.
@@ -99,6 +104,12 @@ class CarteGroupe extends StatelessWidget {
       libelleSemantique: LibellesGroupe.ouvrirGroupe(groupe.libelle),
       entete: _Entete(groupe: groupe),
       actions: switch (onRejoindre) {
+        _ when onRelireSeance != null => ActionPrincipale(
+          libelle: LibellesGroupe.reessayer,
+          niveau: NiveauAction.tertiaire,
+          pleineLargeur: false,
+          onPress: onRelireSeance,
+        ),
         final VoidCallback rejoindre
             when groupe.rejoindreOuvert && !rejoindreRetire =>
           _Rejoindre(
@@ -120,7 +131,14 @@ class CarteGroupe extends StatelessWidget {
         children: <Widget>[
           _Enseignant(groupe: groupe, urlPhotoEnseignant: urlPhotoEnseignant),
           Ecart.vLg,
-          if (horloge == null || groupe.prochaineSeance == null)
+          if (onRelireSeance != null)
+            Text(
+              t.classe.entree.indisponibleCourt,
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            )
+          else if (horloge == null || groupe.prochaineSeance == null)
             // L'etat reel de la base aujourd'hui, dit sans detour : un groupe
             // existe sans qu'aucune occurrence ait ete materialisee.
             MergeSemantics(
