@@ -21,6 +21,11 @@ ce qui a changé, dans `apres/`. **Rien n'est encore essayé en production ni pa
 | 14 | Enseignant, à l'ouverture | Deux lectures refusées pour une classe fermée (invisible) | sans image | Corrigé |
 | 15 | Page de la classe, enseignant | Lit deux listes de la famille, toujours vides pour l'enseignant (invisible) | sans image | Non fait : sans effet à l'écran |
 | 16 | Salle, parent qui ouvre la salle pour son enfant | Les camarades n'ont pas de prénom | sans image | « Élève » s'écrit sous un camarade ; les prénoms attendent une décision du directeur |
+| 17 | Page de la classe, enseignant, téléphone | Pendant un cours, la séance reportée passe avant « Rejoindre la salle » | relecture | Corrigé : la salle ouverte d'abord |
+| 18 | Famille | « Dans 2 j », « dans 3 jours », « dans 2 jours » pour le même cours | relecture | Corrigé : un seul compte, en jours du calendrier |
+| 19 | Salle, enseignant sorti avant la fin | « Fin 23:26 » | relecture | Corrigé : « Sortie » |
+| 20 | Mes revenus | « Point de fin de séance de la semaine » | relecture | Corrigé : le point de chaque séance |
+| 21 | Arabe | Trois mots pour « classe », et la carte de report au pluriel de politesse | relecture | Corrigé : « فصل » partout, et le singulier comme le reste |
 
-Images 17 et 18 : une séance menée jusqu'au bout avec un élève dans la salle, sur un second appareil. L'enseignant quitte,
+Dans `apres/`, les images 17 et 18 : une séance menée jusqu'au bout avec un élève dans la salle, sur un second appareil. L'enseignant quitte,
 l'élève lit qu'il peut quitter, le point de fin de séance s'ouvre.

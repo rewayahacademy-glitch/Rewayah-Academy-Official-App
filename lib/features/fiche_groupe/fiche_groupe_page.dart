@@ -362,18 +362,34 @@ class _CorpsState extends ConsumerState<_Corps> {
               .toLocal(),
     );
 
+    final bool salleOuverte =
+        ref.watch(
+          horlogeGroupeProvider(
+            groupe.id,
+          ).select((AsyncValue<SessionClockVM> h) => h.value?.rejoindreOuvert),
+        ) ??
+        ref.watch(
+          horlogeClasseLueProvider(
+            groupe.id,
+          ).select((AsyncValue<SessionClockVM?> h) => h.value?.rejoindreOuvert),
+        ) ??
+        false;
+    final Widget? report = blocNouvellesDates(ref, groupeId: groupe.id);
+
     // La Classe, dans l'ordre de lecture : seance, preparation, cartes,
     // progression, ressources.
     final List<Widget> classe = <Widget>[
+      // La salle ouverte passe devant tout le reste : « Rejoindre la salle »
+      // reste a l'ecran d'un telephone.
+      if (salleOuverte) ...<Widget>[seance, Ecart.vLg],
       // Les seances annulees qui tombent avant la prochaine seance, chacune
       // avec sa raison (la carte de seance lit l'horloge de la Classe, qui ne
       // rend jamais une seance annulee).
       SeancesAnnuleesClasse(groupeId: groupe.id, ecartApres: Ecart.vLg),
       // Une seance reportee se dit ici comme sur l'accueil, avec sa nouvelle date
       // a confirmer.
-      if (blocNouvellesDates(ref, groupeId: groupe.id)
-          case final Widget report) ...<Widget>[report, Ecart.vLg],
-      seance,
+      if (report != null) ...<Widget>[report, if (!salleOuverte) Ecart.vLg],
+      if (!salleOuverte) seance,
       preparation,
       // Les reglages rares sont derriere « Reglages de la classe » ; chacun
       // garde son contenu, sa capacite et ses regles (E-14).

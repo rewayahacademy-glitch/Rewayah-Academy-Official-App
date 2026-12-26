@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
@@ -33,6 +34,7 @@ import 'package:rewayah_academy/features/com_messages/entree_messages_contexte.d
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/preparation_seance.dart';
 import 'package:rewayah_academy/features/foyer/photo_eleve.dart';
+import 'package:rewayah_academy/features/journee/carte_nouvelle_date.dart';
 import 'package:rewayah_academy/features/revue_groupe/anomalies_revue.dart';
 import 'package:rewayah_academy/features/salle/position_reprise.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
@@ -242,6 +244,21 @@ void main() {
         FicheGroupePage(groupeId: _groupeId, onPreparer: entrees.add),
         surcharges: <Override>[
           ..._surcharges(_avec()),
+          // Un report attend sa date : il ne passe pas devant la salle ouverte.
+          mesSeancesReporteesProvider.overrideWith(
+            (Ref _) async => <SeanceReportee>[
+              SeanceReportee(
+                id: 'r1',
+                seanceId: 'reportee',
+                groupeId: _groupeId,
+                classe: 'Alif',
+                debut: debut.subtract(const Duration(days: 7)),
+                fin: debut.subtract(const Duration(days: 7, hours: -1)),
+                fuseau: 'Europe/Paris',
+                enseignant: '',
+              ),
+            ],
+          ),
           horlogeClasseLueProvider(_groupeId)
               .overrideWith((Ref _) async => enCours),
           horlogeGroupeProvider(_groupeId).overrideWith(
@@ -261,6 +278,10 @@ void main() {
       t.enseignant.journee.rejoindreSalle,
     );
     expect(bouton, findsOneWidget);
+    expect(
+      tester.getTopLeft(bouton).dy,
+      lessThan(tester.getTopLeft(find.byType(CarteNouvelleDate)).dy),
+    );
     await tester.ensureVisible(bouton);
     await tester.tap(bouton);
     await tester.pumpAndSettle();

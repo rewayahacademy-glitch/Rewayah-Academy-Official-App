@@ -203,6 +203,8 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text(t.salle.fin.enseignant.ouvrirCahier), findsNothing);
         expect(find.text(t.salle.fin.enseignant.phrase), findsNothing);
+        expect(find.text(t.salle.fin.enseignant.sortie), findsOneWidget);
+        expect(find.text(t.salle.fin.enseignant.fin), findsNothing);
         expect(
           find.text(t.salle.fin.enseignant.phraseAvantLaFin),
           findsOneWidget,
