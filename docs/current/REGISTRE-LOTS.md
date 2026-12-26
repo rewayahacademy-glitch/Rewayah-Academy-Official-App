@@ -8,6 +8,8 @@ Chaque ligne a **un seul statut et sa preuve** :
   posée sur #1192, aucune migration. Un point confirmé par le serveur quitte « À terminer » tout de suite, même si la
   relecture rate. L'enseignant lit « a révisé » sur la fiche de l'élève. À 320 de large, « Al-Baqara » ne se coupe plus
   sous la page. Images : `captures/E2E/CAHIER-REVISE/`. **Reste** : la preuve en production.
+  **À corriger ici (relecture de #1192, 26/12/2026), mineur** : au lecteur d'écran, tant qu'aucun passage n'est choisi, le
+  prénom, l'étape et « Choisir le passage » de la carte sont lus comme un seul bouton.
 - **AVANT D'ALLUMER L'AVIS « LA LEÇON EST PRÊTE » AUX FAMILLES** (`cahier.avis_famille`, coupé ; relecture de la base par
   le pilote, 26/12/2026) : À FAIRE, petite demande à part, rien de commencé. **Ne pas allumer avant ces points** :
   1. la correction d'une séance d'avant l'allumage ne doit rien envoyer (aujourd'hui, elle préviendrait la famille) ;
