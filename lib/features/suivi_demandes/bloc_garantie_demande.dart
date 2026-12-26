@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capacites/port_recharge_foyer.dart' show PaiementAVerifier;
 import '../../core/finance/format_montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/port_garantie_demande.dart';
@@ -36,6 +37,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
     show dateDansPhrase;
+import '../foyer/bandeau_a_verifier.dart';
 
 /// Le libelle court de l'etat, pour la pastille.
 String etatGarantie(EtatGarantie e) {
@@ -158,6 +160,9 @@ class BlocGarantieDemande extends ConsumerWidget {
                 prenom: prenom,
                 corps: corps,
                 discret: discret,
+                aVerifier: x.etat == EtatGarantie.aPayer && x.peutPayer
+                    ? paiementAVerifierDe(ref, eleveId)
+                    : null,
                 // H19-G (famille S2-08) : la recharge sait d'ou elle part.
                 onPayer: () {
                   final GoRouter? routeur = GoRouter.maybeOf(context);
@@ -187,6 +192,7 @@ class _Ligne extends StatelessWidget {
     required this.corps,
     required this.discret,
     required this.onPayer,
+    this.aVerifier,
   });
 
   final GarantieDemande garantie;
@@ -195,10 +201,15 @@ class _Ligne extends StatelessWidget {
   final TextStyle discret;
   final VoidCallback onPayer;
 
+  /// Le paiement de cet eleve que la direction verifie : le premier mois ne se
+  /// paie pas une seconde fois.
+  final PaiementAVerifier? aVerifier;
+
   @override
   Widget build(BuildContext context) {
     final g = t.suiviDemandes.garantie;
     final GarantieDemande x = garantie;
+    final PaiementAVerifier? verifie = aVerifier;
     // Un retrait ou une fermeture se dit deja dans la carte de la demande :
     // seules les raisons propres a l'argent s'ajoutent ici.
     final String? motif =
@@ -214,7 +225,9 @@ class _Ligne extends StatelessWidget {
       children: <Widget>[
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: StatusPill(libelle: etatGarantie(x.etat), ton: _ton(x.etat)),
+          child: verifie != null
+              ? const PastilleAVerifier()
+              : StatusPill(libelle: etatGarantie(x.etat), ton: _ton(x.etat)),
         ),
         Ecart.vSm,
         LigneCleValeur(
@@ -225,12 +238,18 @@ class _Ligne extends StatelessWidget {
         ),
         Ecart.vSm,
         if (motif != null) ...<Widget>[Text(motif, style: corps), Ecart.vSm],
-        Text(
-          phraseGarantie(x),
-          key: ValueKey<String>('garantie-phrase-${x.demandeId}'),
-          style: corps,
-        ),
-        if (x.etat == EtatGarantie.aPayer) ...<Widget>[
+        if (verifie != null)
+          BandeauAVerifier(
+            key: BandeauAVerifier.cle(x.demandeId),
+            paiement: verifie,
+          )
+        else
+          Text(
+            phraseGarantie(x),
+            key: ValueKey<String>('garantie-phrase-${x.demandeId}'),
+            style: corps,
+          ),
+        if (x.etat == EtatGarantie.aPayer && verifie == null) ...<Widget>[
           Ecart.vSm,
           Text(t.adulte.recharge.pourquoiPayer, style: discret),
           Ecart.vMd,

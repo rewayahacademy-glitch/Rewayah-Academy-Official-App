@@ -256,15 +256,23 @@ SELECT pg_temp.vrai(current_setting('test.t')::bigint > 0, '5 : la commande a un
 SELECT pg_temp.vrai(pg_temp.evt(current_setting('test.c1')::uuid, 'pi_pu_1', 'evt_pu_1',
   current_setting('test.t')::bigint + 500) = 'montant_incoherent',
   '5 : taxe eteinte, un total superieur au prix est refuse (comme avant)');
+-- Depuis 20261226390225, un paiement encaisse pour une autre somme ne se paie pas une seconde fois : la direction le clot
+-- avant le paiement suivant.
+SELECT pg_temp.qui(pg_temp.id('a1'), 'admin', NULL);
+SELECT public.paiement_a_verifier_clore(current_setting('test.c1')::uuid, 'essai verifie');
 SELECT set_config('test.c2', pg_temp.commande('00a002', 'pi_pu_2')::text, true);
 SELECT pg_temp.reglage('paiement.taxe_stripe_active', 'true'::jsonb);
 SELECT pg_temp.vrai(pg_temp.evt(current_setting('test.c2')::uuid, 'pi_pu_2', 'evt_pu_2',
   current_setting('test.t')::bigint - 1) = 'montant_incoherent',
   '5 : taxe allumee, un total inferieur au prix reste refuse');
+SELECT pg_temp.qui(pg_temp.id('a1'), 'admin', NULL);
+SELECT public.paiement_a_verifier_clore(current_setting('test.c2')::uuid, 'essai verifie');
 SELECT set_config('test.c3', pg_temp.commande('00a003', 'pi_pu_3')::text, true);
 SELECT pg_temp.vrai(pg_temp.evt(current_setting('test.c3')::uuid, 'pi_pu_3', 'evt_pu_3',
   current_setting('test.t')::bigint * 14 / 10) = 'montant_incoherent',
   '5 : taxe allumee, une taxe de 40 % est refusee (plafond de 30 %)');
+SELECT pg_temp.qui(pg_temp.id('a1'), 'admin', NULL);
+SELECT public.paiement_a_verifier_clore(current_setting('test.c3')::uuid, 'essai verifie');
 SELECT set_config('test.c4', pg_temp.commande('00a004', 'pi_pu_4')::text, true);
 SELECT pg_temp.vrai(pg_temp.evt(current_setting('test.c4')::uuid, 'pi_pu_4', 'evt_pu_4',
   current_setting('test.t')::bigint * 12 / 10) = 'credite',

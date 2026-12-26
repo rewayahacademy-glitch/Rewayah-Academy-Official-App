@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/gestion_eleves/page_curseur.dart';
 import 'compte_rendu_controle.dart';
 import 'historique_controleur.dart';
 import 'observation_controle.dart';
@@ -12,20 +13,21 @@ class HistoriqueControleurSupabase implements PortHistorique {
   final SupabaseClient _client;
 
   @override
-  Future<List<RapportControle>> rapports() async {
-    final Object? value = await _client.rpc<Object?>(
-      'controleur_lister_rapports',
-    );
-    if (value is! List) {
-      throw const FormatException('Liste de rapports invalide.');
-    }
-    return value
-        .map((Object? item) {
-          if (item is! Map) throw const FormatException('Rapport invalide.');
-          return _rapport(Map<String, dynamic>.from(item));
-        })
-        .toList(growable: false);
-  }
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async => pageRapportsDepuisJson(
+    await _client.rpc<Object?>(
+      'controleur_rapports_page',
+      params: <String, Object?>{
+        'p_depuis': filtre.depuis?.toUtc().toIso8601String(),
+        'p_classe': filtre.classe,
+        'p_statut': _statuts[filtre.statut],
+        'p_seance': filtre.seanceId,
+        'p_curseur': curseur,
+      },
+    ),
+  );
 
   @override
   Future<ComplementRapport> ajouterComplement(
@@ -55,6 +57,37 @@ class HistoriqueControleurSupabase implements PortHistorique {
   }
 }
 
+/// Un statut, tel que le serveur l'ecrit.
+const Map<StatutRapport, String> _statuts = <StatutRapport, String>{
+  StatutRapport.envoye: 'envoye',
+  StatutRapport.complementAjoute: 'complement_ajoute',
+  StatutRapport.aTerminer: 'a_terminer',
+};
+
+/// Lit une page de `controleur_rapports_page`. Pure, pour les tests.
+PageRapports pageRapportsDepuisJson(Object? json) {
+  final PageCurseur<RapportControle> page =
+      PageCurseur<RapportControle>.depuisJson(json, _rapport);
+  final Object? classes = json is Map ? json['classes'] : null;
+  final Object? comptes = json is Map ? json['comptes'] : null;
+  return PageRapports(
+    page,
+    classes: <String>[
+      if (classes is List)
+        for (final Object? c in classes)
+          if (c is String) c,
+    ],
+    comptes: <StatutRapport, int>{
+      for (final MapEntry<StatutRapport, String> s in _statuts.entries)
+        s.key: switch (comptes) {
+          final Map<Object?, Object?> m when m[s.value] is num =>
+            (m[s.value]! as num).toInt(),
+          _ => 0,
+        },
+    },
+  );
+}
+
 RapportControle _rapport(Map<String, dynamic> row) {
   final Object? brutPresents = row['presents'];
   final Object? brutComplements = row['complements'];
@@ -71,17 +104,15 @@ RapportControle _rapport(Map<String, dynamic> row) {
     enseignant: _string(row, 'enseignant'),
     // DRAPEAUX (04/11/2026) : la cle du contrat commun (ENS-PAYS-1_BR.md),
     // `teacher_country`, et non `pays_enseignant` qu'aucune migration ne
-    // rend. `controleur_lister_rapports()` ne rend encore aucun pays
-    // (production, lecture du 04/11) : nul jusqu'a ce qu'il le rende.
+    // rend. `controleur_rapports_page` ne rend encore aucun pays : nul jusqu'a
+    // ce qu'elle le rende.
     paysEnseignant: row['teacher_country'] as String?,
     debut: _date(row, 'debut'),
     dureeObservee: Duration(seconds: _integer(row, 'duree_observee_secondes')),
-    statut: switch (row['statut']) {
-      'envoye' => StatutRapport.envoye,
-      'complement_ajoute' => StatutRapport.complementAjoute,
-      'a_terminer' => StatutRapport.aTerminer,
-      _ => throw const FormatException('Statut de rapport inconnu.'),
-    },
+    statut: _statuts.keys.firstWhere(
+      (StatutRapport s) => _statuts[s] == row['statut'],
+      orElse: () => throw const FormatException('Statut de rapport inconnu.'),
+    ),
     faits: brutFaits == null
         ? null
         : _faits(Map<String, dynamic>.from(brutFaits as Map)),

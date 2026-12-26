@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
@@ -77,8 +79,7 @@ class FauxCorpusCoran implements PortCorpusCoran {
 
 /// Un `ServiceCoran` en memoire, pose sur le golden.
 ///
-/// Sert a tester l'adaptateur reel `CorpusDepuisServiceCoran` et la barriere
-/// d'ecriture de la position personnelle, sans Supabase.
+/// Sert a tester l'adaptateur reel `CorpusDepuisServiceCoran`, sans Supabase.
 class FauxServiceCoranGolden implements ServiceCoran {
   /// Cree le faux service.
   FauxServiceCoranGolden(this.reference);
@@ -88,15 +89,6 @@ class FauxServiceCoranGolden implements ServiceCoran {
 
   /// Mis a vrai pour que toutes les lectures rendent `null`.
   bool echoue = false;
-
-  /// Les positions ecrites, pour verifier ce qui a ete persiste.
-  final List<PositionLecture> ecritures = <PositionLecture>[];
-
-  /// La position deja enregistree, quand le test en pose une.
-  PositionLecture? positionEnregistree;
-
-  @override
-  Future<String?> editionCourante() async => echoue ? null : 'edition-de-test';
 
   @override
   Future<List<Sourate>?> sourates() async {
@@ -157,20 +149,6 @@ class FauxServiceCoranGolden implements ServiceCoran {
   }
 
   @override
-  Future<PositionLecture?> position(String profilId) async =>
-      positionEnregistree;
-
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async {
-    ecritures.add(position);
-    positionEnregistree = position;
-    return true;
-  }
-
-  @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async {
     if (echoue) {
       return null;
@@ -197,9 +175,11 @@ class FauxNavigationCoran implements PortNavigationCoran {
   /// La position de groupe rendue par le port.
   PositionLecture? groupe;
 
-  /// Les positions que l'ecran a demande d'ecrire, avec leur origine.
-  final List<({PositionLecture position, OrigineNavigation origine})>
-  ecritures = <({PositionLecture position, OrigineNavigation origine})>[];
+  /// Les pages que l'ecran a gardees, avec leur origine.
+  final List<PageArretee> ecritures = <PageArretee>[];
+
+  /// Sa place, telle que le Coran ouvert la rend.
+  Future<PositionLecture?> dernierePositionPersonnelle() async => personnelle;
 
   @override
   Future<int?> pageDe(CibleCoran cible) async => switch (cible) {
@@ -210,15 +190,16 @@ class FauxNavigationCoran implements PortNavigationCoran {
   };
 
   @override
-  Future<PositionLecture?> dernierePositionPersonnelle() async => personnelle;
-
-  @override
-  Future<bool> memoriserPositionPersonnelle(
-    PositionLecture position, {
-    required OrigineNavigation origine,
-  }) async {
-    ecritures.add((position: position, origine: origine));
-    return origine == OrigineNavigation.personnelle;
+  LectureCoran ouvrir({
+    void Function(PositionLecture place)? asseoir,
+    void Function(PositionLecture place)? proposer,
+  }) {
+    if (asseoir != null) {
+      scheduleMicrotask(() {
+        if (personnelle case final PositionLecture place) asseoir(place);
+      });
+    }
+    return _FausseLecture(this);
   }
 
   @override
@@ -227,6 +208,45 @@ class FauxNavigationCoran implements PortNavigationCoran {
   @override
   Future<List<ResultatRechercheCoran>> rechercheRapide(String requete) async =>
       const <ResultatRechercheCoran>[];
+}
+
+/// Le Coran ouvert, sans carnet : il garde ce qu'on lui donne, une fois une page
+/// tournee.
+class _FausseLecture implements LectureCoran {
+  _FausseLecture(this._navigation);
+
+  final FauxNavigationCoran _navigation;
+  bool _tournee = false;
+
+  @override
+  String? get enfant => null;
+
+  @override
+  Future<PositionLecture?> get place =>
+      _navigation.dernierePositionPersonnelle();
+
+  @override
+  void tourner() => _tournee = true;
+
+  @override
+  bool garder(PageArretee page) {
+    if (!_tournee || page.origine != OrigineNavigation.personnelle) {
+      return false;
+    }
+    _navigation.ecritures.add(page);
+    return true;
+  }
+
+  @override
+  void envoyer() {}
+
+  @override
+  void rouvrir() {}
+
+  @override
+  void fermer([PageArretee? derniere]) {
+    if (derniere != null) garder(derniere);
+  }
 }
 
 /// Une source de layout qui se dit fidele et rend de vraies lignes.

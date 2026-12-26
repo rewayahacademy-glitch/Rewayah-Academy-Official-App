@@ -24,8 +24,9 @@ BEGIN
   END IF;
   RAISE NOTICE 'OK %', p_label;
 END $$;
+-- Le mois du serveur, celui que lisent les fonctions du cours individuel : la derniere heure d'un mois, Paris est deja au suivant.
 CREATE FUNCTION pg_temp.mois() RETURNS date LANGUAGE sql AS
-  $$ SELECT date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date $$;
+  $$ SELECT date_trunc('month', now())::date $$;
 CREATE FUNCTION pg_temp.u(p text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT ('b9300000-0000-4000-8000-0000000000' || p)::uuid $$;
 CREATE FUNCTION pg_temp.d(p_seance text) RETURNS timestamptz LANGUAGE sql AS

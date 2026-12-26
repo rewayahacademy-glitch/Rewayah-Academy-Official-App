@@ -25,6 +25,25 @@ abstract final class AppDelais {
   /// page partie revient a sa place.
   static const Duration pageGlisseeSansReponse = Duration(seconds: 2);
 
+  /// Un livre s'ouvre a la place que le compte garde : il attend sa reponse ce
+  /// temps au plus, puis s'ouvre au debut.
+  static const Duration placeDuCompte = Duration(seconds: 2);
+
+  /// Quand l'appareil sait deja ou l'on en est, il ne l'attend que le temps que
+  /// l'ecran arrive : une page lue ailleurs se montre alors du premier coup.
+  /// (Duree de reseau, pas une animation : ecrite en microsecondes, la garde des
+  /// jetons reserve `milliseconds` au mouvement.)
+  static const Duration placeDejaSue = Duration(
+    microseconds: 300 * Duration.microsecondsPerMillisecond,
+  );
+
+  /// Une page restee ce temps sous les yeux est lue : sa place se garde. Une
+  /// page qu'on ne fait que passer, non.
+  static const Duration pageLue = Duration(seconds: 1);
+
+  /// La place lue part au compte apres ce temps sans autre page tournee.
+  static const Duration envoiDeLaPlace = Duration(seconds: 5);
+
   /// Au-dela, une requete sans reponse est tenue pour perdue : l'ecran passe a
   /// l'etat d'echec et propose de reessayer, une fois, jamais en boucle.
   ///
@@ -36,6 +55,24 @@ abstract final class AppDelais {
   /// : le serveur borne lui-meme ses calculs, seul un reseau perdu va
   /// jusque-la.
   static const Duration envoiMax = Duration(seconds: 30);
+
+  /// L'attente entre deux essais d'un cahier de fin de seance garde sur
+  /// l'appareil : le retour du reseau et le reveil de l'application le font
+  /// partir tout de suite ; ceci couvre un serveur qui ne repondait pas.
+  static const Duration nouvelEssaiCahier = Duration(minutes: 1);
+
+  /// Le temps laisse au coffre de l'appareil pour lire ou ecrire. Au-dela,
+  /// l'ecran et l'envoi continuent sans lui.
+  static const Duration coffreAppareil = Duration(seconds: 2);
+
+  /// Au-dela, un cahier garde sur l'appareil ne part plus tout seul :
+  /// l'enseignant le relit et l'envoie. Il a pu etre fait ailleurs, ou change de
+  /// sens.
+  static const Duration departSeulMax = Duration(days: 3);
+
+  /// Dans un navigateur, ce que personne n'a repris au bout de ce temps
+  /// s'efface : une session expiree jamais rouverte ne laisse rien derriere elle.
+  static const Duration gardeNavigateurMax = Duration(days: 30);
 
   /// Le temps laisse a la page pour partir (`pagehide`) apres un rechargement
   /// demande ; au-dela, l'ecran de mise a jour reste et dit « Le chargement est
@@ -107,6 +144,13 @@ abstract final class AppDelais {
     microseconds: 400 * Duration.microsecondsPerMillisecond,
   );
 
+  /// Le second d'un double appui : un bouton qui vient d'apparaitre sous le doigt
+  /// l'ignore. (Duree metier, pas une animation : voir
+  /// [seuilAttenteApresEchec].)
+  static const Duration secondAppui = Duration(
+    microseconds: 400 * Duration.microsecondsPerMillisecond,
+  );
+
   /// Au-dela, un lien qui part encore fait dire a Praxis que le reseau est lent
   /// (la situation « Reseau lent » de la maquette). Le meme seuil que
   /// [chargementProlonge].
@@ -126,6 +170,16 @@ abstract final class AppDelais {
   static const Duration aleaRelecture = Duration(seconds: 30);
 
   static const Duration relectureAncreMin = Duration(seconds: 5);
+
+  /// Au-dela, l'heure du serveur est tenue pour absente (elle se relit apres
+  /// [relectureAncreMin]), et une salle dont l'heure de fermeture est passee
+  /// n'attend plus la confirmation du serveur. Valeur proposee, non mesuree.
+  static const Duration heureServeurMax = Duration(seconds: 5);
+
+  /// Le temps pendant lequel l'horloge d'une seance dont ni le debut ni la fin
+  /// n'ont change n'est pas redemandee : un signal du serveur fait relire toutes
+  /// les familles d'une Classe a la fois. Valeur proposee, non mesuree.
+  static const Duration horlogeSeanceGardee = Duration(minutes: 10);
 
   /// L'attente maximale entre deux relectures de l'heure du serveur.
   static const Duration relectureAncreMax = Duration(minutes: 2);

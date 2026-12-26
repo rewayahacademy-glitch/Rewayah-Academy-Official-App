@@ -617,8 +617,8 @@ li, dd { text-wrap: wrap; }
   .section--large .section__titre { grid-column: 1 / span 5; }
   .section--large .section__corps { grid-column: 6 / span 7; }
   /* Les fiches de la decision prennent toute la largeur, sous leur titre. */
-  .section:has(.fiche + .fiche) .section__titre { grid-column: 1 / -1; grid-row: 1; position: static; }
-  .section:has(.fiche + .fiche) .section__corps { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  .section:has(.fiche + .fiche, .fiches-bloc) .section__titre { grid-column: 1 / -1; grid-row: 1; position: static; }
+  .section:has(.fiche + .fiche, .fiches-bloc) .section__corps { grid-column: 1 / -1; grid-row: 2; max-width: none; }
   .section--figure .section__grille { align-items: center; }
   .section--figure .section__texte { grid-column: 1 / span 6; grid-row: 1; }
   .section--figure .section__figure { grid-column: 7 / -1; grid-row: 1; justify-self: end; margin-top: 0; }
@@ -1739,6 +1739,8 @@ html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: '�
    les autres lignes a droite, sur la ligne de la septieme colonne. */
 .fiches-bloc .fiches:has(.fiche + .fiche) { grid-template-columns: minmax(0, 1fr); }
 .fiche__lignes li.fiche__prix { padding-inline-start: 0; font-family: inherit; font-size: var(--t-corps); font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.fiche__monnaie { display: block; margin-top: var(--e-2); max-width: 46ch; font-weight: 400; font-size: var(--t-petit); line-height: 1.5; color: var(--encre-douce); text-wrap: pretty; }
+html[lang="ar"] .fiche__monnaie { line-height: 1.8; }
 .fiche__montant { display: block; margin-bottom: var(--e-2); font-family: var(--police-titre); font-size: var(--t-affiche); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 @media (min-width: 840px) {
   .fiches-bloc .fiche__lignes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-6); grid-auto-flow: row dense; align-items: start; }
@@ -2985,6 +2987,7 @@ html[lang="ar"] :is(.enonce__texte, .bande-image__phrase, .bande-phrase__phrase,
 /* Grande phrase de l'accueil en arabe : les deux phrases arabes sont plus longues que les francaises ; elles passent a la
    ligne au lieu de deborder (le calcul « largeur / 16,4 » et le nowrap etaient faits pour le francais). */
 html[lang="ar"] .enonce__texte { font-size: clamp(28px, 4.2vw, 58px); line-height: 1.4; text-wrap: balance; }
+html[lang="ar"] :is(.bande-image__phrase, .bande-phrase__phrase) { line-height: 1.5; }   /* sur deux lignes, les voyelles de l'une touchaient les lettres de l'autre */
 html[lang="ar"] .enonce__texte span { white-space: normal; }
 @media (min-width: 840px) { html[lang="ar"] .enonce__texte span + span { margin-top: .25em; } }
 /* Dates du paiement : des mots dans une arche, a une taille qui y tient. */
@@ -3163,6 +3166,38 @@ html.auto .choix-langue { visibility: hidden; }
 }
 html[lang="ar"] .duree__prevues { font-family: var(--police-titre-arabe); letter-spacing: 0; }
 @media (forced-colors: active) { .duree__barre { border: 1px solid CanvasText; } .duree__barre span { background: CanvasText; } }
+
+/* Combien de semaines, etape par etape : un tableau pose sans cases ni bandes ; le total mene, la date limite et les heures suivent en
+   petit. Au telephone, cinq colonnes tiennent sans defiler : les ages se disent sur deux lignes. */
+.etapes-table { width: 100%; margin-top: var(--e-8); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.etapes-table caption { padding-bottom: var(--e-4); text-align: start; font-weight: 600; }
+.etapes-table th, .etapes-table td { padding: var(--e-3) var(--e-2); text-align: end; vertical-align: baseline; }
+.etapes-table tr > :first-child { padding-inline-start: 0; text-align: start; }
+.etapes-table tr > :last-child { padding-inline-end: 0; }
+.etapes-table thead th { font-size: var(--t-petit); font-weight: 500; line-height: 1.3; color: var(--encre-douce); vertical-align: bottom; }
+.etapes-table tbody th { font-weight: 500; line-height: 1.3; }
+.etapes-table tbody td { font-family: var(--police-titre); font-weight: 600; font-size: clamp(20px, 1.8vw, 26px); }
+.etapes-table tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.etapes-table .etapes__total { border-top-color: color-mix(in srgb, currentColor 45%, transparent); }
+.etapes-table .etapes__total th { font-weight: 700; }
+.etapes-table .etapes__total td { font-size: clamp(24px, 2.4vw, 34px); color: #6538E4; }
+.etapes-table .etapes__note :is(th, td) { font-family: inherit; font-size: var(--t-petit); font-weight: 500; color: var(--encre-douce); }
+@media (max-width: 599px) {
+  .etapes-table { table-layout: fixed; }
+  .etapes-table thead th:first-child { width: 31%; }
+  .etapes-table th, .etapes-table td { padding-inline: var(--e-1); }
+  .etapes-table thead th, .etapes-table .etapes__note :is(th, td) { font-size: clamp(13px, 4.1vw, 15px); }
+}
+/* Les arches des etapes portent leur duree : « 3 semaines », et le nom de l'etape dessous. */
+.parcours__semaines { display: block; font-weight: 500; font-size: var(--t-petit); }
+.parcours__semaines > span { font-family: var(--police-titre); font-weight: 600; font-size: clamp(30px, 4.2vw, 60px); line-height: 1; letter-spacing: -0.02em; }
+@media (max-width: 839px) {
+  .parcours__etape:has(.parcours__semaines) { align-items: baseline; justify-content: space-between; gap: var(--e-4); padding-block: var(--e-5); }
+  .parcours__semaines { order: 2; white-space: nowrap; }
+}
+@media (min-width: 840px) {
+  .parcours__etape:has(.parcours__semaines) { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: var(--e-3); }
+}
 
 /* Accueil au telephone : chaque etape montre son ecran, assez grand pour etre lu, puis son titre ; deux avis suffisent avant le
    lien vers tous les avis. */

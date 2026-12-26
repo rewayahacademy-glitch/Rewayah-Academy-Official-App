@@ -1,6 +1,6 @@
 # Annex 3: fees and payment
 
-*Version 2026-12-23, in force since 24/12/2026. Figures as set on 24/12/2026.*
+*Version 2026-12-25, ready but not yet in force. Figures as set on 24/12/2026.*
 
 This annex explains how your fees are worked out. It is annex 3 to your agreement and should be read with clauses 8 to 12. The figures are those that apply on the day you sign.
 

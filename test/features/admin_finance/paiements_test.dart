@@ -35,6 +35,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
+import 'package:rewayah_academy/core/widgets/section_header.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/factures_mois.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
@@ -56,6 +57,15 @@ const ElevePourPaiement _yasmine = ElevePourPaiement(
   nom: 'F1',
   matricule: 'RA-26-1203',
   resteAPayer: Montant(0, 'USD'),
+);
+
+const ElevePourPaiement _salma = ElevePourPaiement(
+  profilId: 'e3',
+  prenom: 'Salma',
+  nom: 'F2',
+  matricule: 'RA-26-7755',
+  resteAPayer: Montant(5500, 'USD'),
+  aVerifier: true,
 );
 
 /// L'etat financier rendu par le serveur.
@@ -294,6 +304,40 @@ void main() {
   final p = t.admin.finance.pai;
 
   group('liste', () {
+    testWidgets('un paiement a verifier : ni « a regulariser » ni la somme, et '
+        'la saisie dit de donner sa reference', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _hote(
+          _Port(liste: const <ElevePourPaiement>[_bilal, _salma, _yasmine]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final v = t.admin.ficheEleve.paiement.aVerifier;
+      final Finder ligne = find.byKey(PaiementsBloc.cleEleve('e3'));
+      expect(
+        find.descendant(of: ligne, matching: find.text(v.pastille)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: ligne, matching: find.textContaining('55')),
+        findsOneWidget,
+        reason: 'le matricule seul, jamais la somme',
+      );
+      // Le compteur « À régulariser » ne la compte pas non plus.
+      final Map<String, int?> compteurs = <String, int?>{
+        for (final SectionHeader h in tester.widgetList<SectionHeader>(
+          find.byType(SectionHeader),
+        ))
+          h.titre: h.compteur,
+      };
+      expect(compteurs[p.aRegulariser], 1);
+      expect(compteurs[v.pastille], 1);
+      // Le titre de sa section, puis sa ligne.
+      expect(find.text(v.pastille), findsNWidgets(2));
+      await _toucher(tester, ligne);
+      expect(find.text(v.saisieLibre), findsOneWidget);
+    });
+
     testWidgets('a regulariser puis a jour, montants rendus par la source', (
       WidgetTester tester,
     ) async {

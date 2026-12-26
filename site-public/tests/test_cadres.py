@@ -22,7 +22,7 @@ import build_site  # noqa: E402
 C = build_site.cadres_mod
 LANGUES = ("fr", "ar", "en", "es", "pt")
 APPLICATION = ("fr", "ar", "en")
-PAGES_AVEC_ECRANS = {"index", "cours", "familles", "comment-ca-marche", "academie", "recrutement"}
+PAGES_AVEC_ECRANS = {"index", "cours", "familles", "adultes", "poular", "comment-ca-marche", "academie", "recrutement"}
 
 
 class Compositions(unittest.TestCase):

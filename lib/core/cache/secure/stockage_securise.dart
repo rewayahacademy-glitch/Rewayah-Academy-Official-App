@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../appairage/code_local.dart';
+import '../../observabilite/journal_dev.dart';
 
 /// Les secrets locaux de l'appareil.
 ///
@@ -30,7 +32,8 @@ abstract interface class StockageSecurise {
   /// Efface le jeton d'un profil, sur revocation par le tuteur.
   Future<void> oublierAppareil(String profilId);
 
-  /// Lit l'empreinte du code d'un profil.
+  /// Lit l'empreinte du code d'un profil. Leve [CodePersonnelIllisible] quand ce
+  /// navigateur ne sait plus la dechiffrer : il y avait un code.
   Future<String?> empreintePin(String profilId);
 
   /// Ecrit l'empreinte du code d'un profil.
@@ -51,21 +54,48 @@ abstract interface class StockageSecurise {
   Future<String> empreinteAppareil();
 }
 
+/// Un code personnel existe, et ce navigateur ne sait plus le lire. En choisir
+/// un autre ouvrirait la connexion d'un eleve a qui prend l'appareil : il faut
+/// un nouveau code du parent.
+class CodePersonnelIllisible implements Exception {
+  /// Cree l'erreur.
+  const CodePersonnelIllisible();
+}
+
 /// Le coffre du systeme.
 class StockageSecuriseCoffre implements StockageSecurise {
   /// Cree le stockage.
-  const StockageSecuriseCoffre([FlutterSecureStorage? coffre])
-    : _coffre = coffre ?? const FlutterSecureStorage();
+  const StockageSecuriseCoffre([
+    FlutterSecureStorage? coffre,
+    this._navigateur = kIsWeb,
+  ]) : _coffre = coffre ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _coffre;
+  final bool _navigateur;
 
   static const String _prefixeJeton = 'jeton_appareil_';
   static const String _prefixeEmpreintePin = 'empreinte_pin_';
   static const String _cleEmpreinteAppareil = 'empreinte_appareil';
 
+  /// La valeur de [cle], ou `null` quand elle ne se dechiffre plus. Dans un
+  /// navigateur, deux onglets neufs ouverts ensemble tirent chacun une cle, et la
+  /// derniere rangee rend l'autre valeur illisible : laissee la, elle fermait la
+  /// connexion par code pour toujours, meme avec un nouveau code (25/12/2026).
+  /// Sur telephone, une lecture qui echoue est une panne : elle se dit, et rien
+  /// ne s'oublie.
+  Future<String?> _lire(String cle) async {
+    try {
+      return await _coffre.read(key: cle);
+    } on Object catch (erreur) {
+      if (!_navigateur) rethrow;
+      journalDev('coffre de l appareil illisible : ${erreur.runtimeType}');
+      return null;
+    }
+  }
+
   @override
   Future<String?> jetonAppareil(String profilId) =>
-      _coffre.read(key: '$_prefixeJeton$profilId');
+      _lire('$_prefixeJeton$profilId');
 
   @override
   Future<void> enregistrerJetonAppareil(String profilId, String jeton) =>
@@ -78,8 +108,14 @@ class StockageSecuriseCoffre implements StockageSecurise {
   }
 
   @override
-  Future<String?> empreintePin(String profilId) =>
-      _coffre.read(key: '$_prefixeEmpreintePin$profilId');
+  Future<String?> empreintePin(String profilId) async {
+    try {
+      return await _coffre.read(key: '$_prefixeEmpreintePin$profilId');
+    } on Object {
+      if (!_navigateur) rethrow;
+      throw const CodePersonnelIllisible();
+    }
+  }
 
   @override
   Future<void> enregistrerEmpreintePin(String profilId, String empreinte) =>
@@ -91,7 +127,7 @@ class StockageSecuriseCoffre implements StockageSecurise {
 
   @override
   Future<String> empreinteAppareil() async {
-    final String? existante = await _coffre.read(key: _cleEmpreinteAppareil);
+    final String? existante = await _lire(_cleEmpreinteAppareil);
     if (existante != null && existante.isNotEmpty) {
       return existante;
     }

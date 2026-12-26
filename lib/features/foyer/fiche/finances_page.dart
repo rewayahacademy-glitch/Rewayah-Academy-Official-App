@@ -7,12 +7,15 @@ import 'package:go_router/go_router.dart';
 import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_accents_profils.dart';
 import '../../../core/capacites/port_paiements_foyer.dart';
+import '../../../core/capacites/port_recharge_foyer.dart'
+    show PaiementAVerifier;
 import '../../../core/finance/finances_profil.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/mouvements_profil.dart';
 import '../../../core/finance/periode_a_financer.dart';
 import '../../../core/finance/politique_famille.dart';
 import '../../../core/foyer/selection_eleve.dart';
+import '../../../core/gestion_eleves/page_curseur.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
@@ -42,6 +45,7 @@ import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../compte/donnees_compte.dart' show paiementsFoyerProvider;
 import '../../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
+import '../bandeau_a_verifier.dart';
 import '../fiche_eleve_page.dart';
 import '../finances_foyer.dart';
 import '../ligne_membre.dart' show dateEcheance;
@@ -255,10 +259,10 @@ class _HistoriqueProfil extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
-    final AsyncValue<List<MouvementProfil>> lecture = ref.watch(
-      mouvementsProfilProvider(profil.eleveId),
-    );
-    void relire() => ref.invalidate(mouvementsProfilProvider(profil.eleveId));
+    final FutureProvider<PageCurseur<MouvementProfil>> source =
+        mouvementsProfilProvider((profilId: profil.eleveId, curseur: null));
+    final AsyncValue<PageCurseur<MouvementProfil>> lecture = ref.watch(source);
+    void relire() => ref.invalidate(source);
     final Object? erreur = lecture.hasError ? lecture.error : null;
     final Widget corps;
     if (erreur is CapaciteIndisponible) {
@@ -285,16 +289,15 @@ class _HistoriqueProfil extends ConsumerWidget {
             );
     } else if (!lecture.hasValue) {
       corps = const Skeleton.liste(lignes: nombreDernieresTransactions);
-    } else if (lecture.requireValue.isEmpty) {
+    } else if (lecture.requireValue.lignes.isEmpty) {
       corps = EtatSysteme(
         nature: NatureEtat.aucunResultat,
         titre: t.ficheEleve.mouvements.videTitre,
         phrase: t.ficheEleve.mouvements.videPhrase(prenom: profil.prenom),
       );
     } else {
-      final Iterable<MouvementProfil> derniers = lecture.requireValue.take(
-        nombreDernieresTransactions,
-      );
+      final Iterable<MouvementProfil> derniers = lecture.requireValue.lignes
+          .take(nombreDernieresTransactions);
       final SuiviDemandes suivi = SuiviDemandes.pourMouvements(ref, derniers);
       // Une seule carte a lignes fines : des contenus lies (K-55).
       corps = CarteGroupee(
@@ -599,9 +602,12 @@ class VueFinancesProfil extends ConsumerWidget {
         : null;
     final int? essais = finance.essaisUtilises;
     final ProchainDebit? debit = finance.prochainDebit;
-    final ({String titre, String message, TonEtat ton})? attention = _attention(
-      finance,
+    final PaiementAVerifier? aVerifier = paiementAVerifierDe(
+      ref,
+      finance.profilId,
     );
+    final ({String titre, String message, TonEtat ton})? attention =
+        aVerifier == null ? _attention(finance) : null;
     final bool bureau = AppGabarit.de(context) == Gabarit.desktop;
 
     final Widget identite = SurfaceFiche(
@@ -629,11 +635,14 @@ class VueFinancesProfil extends ConsumerWidget {
             runSpacing: AppSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              PastilleFinanciere(
-                etat: finance.etat,
-                essaisUtilises: essais,
-                essaisMax: essaisMax,
-              ),
+              if (aVerifier != null)
+                const PastilleAVerifier()
+              else
+                PastilleFinanciere(
+                  etat: finance.etat,
+                  essaisUtilises: essais,
+                  essaisMax: essaisMax,
+                ),
             ],
           ),
           // Le maximum lu, la pastille dit « Essai : n/max » ; sans politique
@@ -688,16 +697,22 @@ class VueFinancesProfil extends ConsumerWidget {
               ),
               // La periode financee, une seule fois a l'ecran : ici, dans la
               // vue financiere (revue 3 c, 3 d, 4 c), jamais sous l'identite.
-              Ecart.vSm,
-              BadgePeriodeFinancee(
-                key: FinancesElevePage.periodeKey,
-                periode: finance.periode,
-              ),
+              // Un paiement a verifier : « Aucune période financée » se lirait
+              // comme une demande de payer.
+              if (aVerifier == null || finance.periode != null) ...<Widget>[
+                Ecart.vSm,
+                BadgePeriodeFinancee(
+                  key: FinancesElevePage.periodeKey,
+                  periode: finance.periode,
+                ),
+              ],
               Ecart.vMd,
               // Periode en cours non financee : le debit attendu est celui du
               // mois a financer, jamais un « prochain débit » a une date
-              // passee.
-              if (debit != null && periodeNonFinancee(finance))
+              // passee. Paiement a verifier : aucune somme a venir.
+              if (aVerifier != null)
+                const SizedBox.shrink()
+              else if (debit != null && periodeNonFinancee(finance))
                 LigneCleValeur(
                   key: FinancesElevePage.debitKey,
                   cle: t.ficheEleve.finances.periodeAFinancer,
@@ -782,9 +797,11 @@ class VueFinancesProfil extends ConsumerWidget {
     final String libelle = moisSuivant == null
         ? libelleRecharger
         : libelleMoisSuivant(moisSuivant);
+    final bool attente = payerEnAttente(ref, finance);
     final Widget boutonRecharger = ActionPrincipale(
       key: FinancesElevePage.rechargerKey,
       libelle: libelle,
+      enCours: attente,
       libelleSemantique: rechargerNouveau
           ? libelleAvecNouveaute(libelle, true)
           : null,
@@ -819,7 +836,7 @@ class VueFinancesProfil extends ConsumerWidget {
     // Revue 3 g : « Recharger {prenom} » d'abord, 16 sous la note, puis
     // « Voir les mouvements » 8 dessous. Sur bureau a trois colonnes,
     // l'historique porte « Voir tout » : pas de second lien.
-    final bool payable = aPayer(ref, finance) ?? false;
+    final bool payable = attente || (aPayer(ref, finance) ?? false);
     final Widget actions = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -857,7 +874,12 @@ class VueFinancesProfil extends ConsumerWidget {
         PileCartes(
           children: <Widget>[
             if (!bureau) identite,
-            if (attention != null)
+            if (aVerifier != null)
+              BandeauAVerifier(
+                key: FinancesElevePage.bandeauKey,
+                paiement: aVerifier,
+              )
+            else if (attention != null)
               BandeauAttention(
                 key: FinancesElevePage.bandeauKey,
                 titre: attention.titre,
@@ -964,8 +986,8 @@ class _BandeauFaits extends StatelessWidget {
 }
 
 /// « Télécharger le reçu » : le recu du dernier paiement de la famille, precede
-/// de son ecart. Rien tant qu'aucun paiement n'a de recu : le bouton ne promet
-/// que ce qui existe.
+/// de son ecart. Rien tant qu'aucun de ses vingt derniers paiements n'a de recu
+/// : le bouton ne promet que ce qui existe, et « Paiements » les a tous.
 class BoutonRecu extends ConsumerWidget {
   /// Cree le bouton.
   const BoutonRecu({required this.bureau, super.key});
@@ -976,7 +998,8 @@ class BoutonRecu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     for (final PaiementFoyer p
-        in ref.watch(paiementsFoyerProvider).value ?? const <PaiementFoyer>[]) {
+        in ref.watch(paiementsFoyerProvider(null)).value?.lignes ??
+            const <PaiementFoyer>[]) {
       if (ouvertureDuRecu(context, ref, p) case final VoidCallback ouvrir) {
         return Padding(
           padding: const EdgeInsets.only(top: AppSpacing.lg),

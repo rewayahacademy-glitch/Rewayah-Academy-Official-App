@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 
-import '../features/cahier/sorties_cahier_test.dart';
 import '../features/journal_sorties/accord_sorties_page_test.dart';
 import '../features/suivi_foyer/sorties_detail_seance_test.dart';
 import '../fixtures/tuteur/foyers.dart';
@@ -128,24 +127,6 @@ void main() {
         tester,
         const Size(1440, 900),
         'journal_sorties_detail_1440_light',
-      );
-    });
-
-    testWidgets('journal_sorties_cahier_390_light', (
-      WidgetTester tester,
-    ) async {
-      await monterCahierAvecSorties(
-        tester,
-        troisSorties('e1'),
-        densite: 3,
-        cadreCapture: true,
-      );
-      await tester.ensureVisible(
-        find.textContaining(t.journalSorties.rapport.titre),
-      );
-      await stabiliser(tester);
-      debugPrint(
-        'PNG ${await capturer(tester, 'journal_sorties_cahier_390_light')}',
       );
     });
   });

@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -87,7 +88,8 @@ class _PortFinances implements PortPaiementsFoyer {
   Future<FinancesFoyer> finances() => lecture();
 
   @override
-  Future<List<PaiementFoyer>> historique() async => <PaiementFoyer>[];
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      const PageCurseur<PaiementFoyer>.vide();
 
   @override
   Future<PaiementFoyer?> detail(String id) async => null;
@@ -97,8 +99,10 @@ class _PortFinances implements PortPaiementsFoyer {
       const SoldesFoyer(beneficiaires: <SoldeBeneficiaire>[]);
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) async =>
-      <MouvementProfil>[];
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async => const PageCurseur<MouvementProfil>.vide();
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async =>
@@ -268,7 +272,13 @@ Future<GoRouter> _monter(
         if (recus != null)
           portDocumentsAttestesProvider.overrideWithValue(recus),
         if (paiements != null)
-          paiementsFoyerProvider.overrideWith((Ref _) async => paiements),
+          paiementsFoyerProvider.overrideWith(
+            (Ref _, String? curseur) async =>
+                PageCurseur<PaiementFoyer>.enMemoire(
+                  paiements,
+                  curseur: curseur,
+                ),
+          ),
         if (horsLigne)
           horsLigneProvider.overrideWith((Ref ref) => Stream<bool>.value(true)),
         if (avecFinances) ...<Override>[
@@ -940,28 +950,36 @@ void main() {
       });
     });
 
-    testWidgets('une somme due se paie tout de suite, sans demander la liste', (
-      WidgetTester tester,
-    ) async {
-      final ListeAPayer liste = ListeAPayer(
-        () => Completer<List<BeneficiaireRecharge>>().future,
-      );
-      await _monter(
-        tester,
-        jeu: JeuFoyerFinance.unProfil,
-        port: _PortFinances(
-          () async => _mariamEnEtat(
-            EtatFinancier.aRegulariser,
-            periodeFinancee: false,
-            manque: tarif,
+    // PAIEMENT-A-VERIFIER : les finances comptent encore comme due une somme
+    // deja recue ; seule la liste sait qu'elle est a verifier. La lecture en
+    // attente montre donc le bouton qui attend, sans rien ouvrir ; perdue, la
+    // somme due se paie comme avant.
+    for (final (String cas, Future<List<BeneficiaireRecharge>> Function() lire)
+        in <(String, Future<List<BeneficiaireRecharge>> Function())>[
+          ('en attente', () => Completer<List<BeneficiaireRecharge>>().future),
+          ('perdue', () => Future<List<BeneficiaireRecharge>>.error('panne')),
+        ]) {
+      testWidgets('une somme due, la liste $cas', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          port: _PortFinances(
+            () async => _mariamEnEtat(
+              EtatFinancier.aRegulariser,
+              periodeFinancee: false,
+              manque: tarif,
+            ),
           ),
-        ),
-        recharge: liste,
-        depart: _chemin(_mariam),
-      );
-      expect(payer, findsOneWidget);
-      expect(liste.lectures, 0);
-    });
+          recharge: ListeAPayer(lire),
+          depart: _chemin(_mariam),
+        );
+        expect(payer, findsOneWidget);
+        expect(
+          tester.widget<ActionPrincipale>(payer).enCours,
+          cas == 'en attente',
+        );
+      });
+    }
   });
 
   group('Les huit cas du lot F3', () {

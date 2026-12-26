@@ -71,8 +71,13 @@ class ChronoVivant extends StatefulWidget {
     this.pause,
     this.uneLigne = false,
     this.libelleAvant,
+    this.bref = false,
     super.key,
   });
+
+  /// Vrai (la bande etroite d'un telephone couche) : les chiffres seuls, sans
+  /// anneau ni mot ; l'annonce du lecteur d'ecran ne change pas.
+  final bool bref;
 
   /// SALLE-UX-1216 (directeur, 16/12/2026 : « la barre doit etre la avec
   /// l'ouverture de la seance, c'est le chrono qui doit attendre le debut
@@ -295,17 +300,23 @@ class _ChronoVivantEtat extends State<ChronoVivant>
     final Widget contenu = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SizedBox.square(
-          dimension: AppSpacing.xl,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: avancement),
-            duration: fondu,
-            builder: (BuildContext _, double valeur, Widget? _) => CustomPaint(
-              painter: _Anneau(avancement: valeur, couleur: paire.onBackground),
+        if (!widget.bref) ...<Widget>[
+          SizedBox.square(
+            dimension: AppSpacing.xl,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: avancement),
+              duration: fondu,
+              builder: (BuildContext _, double valeur, Widget? _) =>
+                  CustomPaint(
+                    painter: _Anneau(
+                      avancement: valeur,
+                      couleur: paire.onBackground,
+                    ),
+                  ),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         if (widget.libelleAvant case final String avant)
           Text(
             // Sur le web, le crenage negatif des grands titres fausse la mesure
@@ -332,7 +343,9 @@ class _ChronoVivantEtat extends State<ChronoVivant>
                 )
               : Flexible(child: Text(widget.libelleFini, style: style))
         else ...<Widget>[
-          if (enPause
+          if (widget.bref
+                  ? null
+                  : enPause
                   ? widget.libellePause
                   : chrono.finPrevueAtteinte
                   ? widget.libelleApresFin
@@ -384,8 +397,8 @@ class _ChronoVivantEtat extends State<ChronoVivant>
                   : paire.decoration(borderRadius: AppRadius.arrondiFull),
               padding: nu
                   ? EdgeInsets.zero
-                  : const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
+                  : EdgeInsets.symmetric(
+                      horizontal: widget.bref ? AppSpacing.xs : AppSpacing.md,
                       vertical: AppSpacing.sm,
                     ),
               // La capsule change de largeur quand les chiffres en gagnent ou

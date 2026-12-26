@@ -29,13 +29,13 @@ import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/features/bienvenue_enseignant/bienvenue_page.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/com_messages/messages_page.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/journee/absence_remplacement_vue.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
 import 'package:rewayah_academy/features/remplacements/remplacements_page.dart';
 import 'package:rewayah_academy/features/revue_groupe/revue_groupe_page.dart';
@@ -154,7 +154,7 @@ void main() {
       Routes.enseignantClasses: MesClassesPage,
       Routes.groupePour('groupe-1'): FicheGroupePage,
       Routes.revuePour('groupe-1'): RevueGroupePage,
-      Routes.cahierPour('seance-1'): CahierPage,
+      Routes.pointSeancePour('seance-1'): PointSeancePage,
     };
 
     for (final MapEntry<String, Type> etape in etapes.entries) {
@@ -275,24 +275,24 @@ void main() {
     testWidgets('une pose ne fait pas apparaitre la barre', (
       WidgetTester tester,
     ) async {
-      await monter(tester, Routes.cahierPour('seance-1'));
+      await monter(tester, Routes.pointSeancePour('seance-1'));
 
-      // Le cahier est l'ecran de SORTIE de seance : une barre de navigation y
+      // Le point est l'ecran de SORTIE de seance : une barre de navigation y
       // offrirait de partir ailleurs sans avoir depose son compte rendu. Il
       // vit donc hors de la coquille, et aucune destination ne s'y affiche.
       expect(find.byType(NavigationBar), findsNothing);
       expect(find.byType(NavigationRail), findsNothing);
-      expect(find.byType(CahierPage), findsOneWidget);
+      expect(find.byType(PointSeancePage), findsOneWidget);
     });
   });
 
   group('La garde tient sur les poses comme sur les destinations', () {
-    testWidgets('un tuteur qui demande le cahier voit l acces refuse', (
+    testWidgets('un tuteur qui demande le point voit l acces refuse', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await monter(
         tester,
-        Routes.cahierPour('seance-1'),
+        Routes.pointSeancePour('seance-1'),
         avec: surcharges(role: AppRole.guardian),
       );
 
@@ -300,7 +300,7 @@ void main() {
       // (mandat Tuteur V1 section 8).
       expect(routeur.state.matchedLocation, Routes.accesRefuse);
       expect(find.byType(PageAccesRefuse), findsOneWidget);
-      expect(find.byType(CahierPage), findsNothing);
+      expect(find.byType(PointSeancePage), findsNothing);
     });
 
     testWidgets('un enseignant en attente de KYC ne voit aucune pose', (
@@ -323,24 +323,26 @@ void main() {
   // « A terminer » a son adresse ; un rechargement Web ou un lien la garde, au
   // lieu d'une page poussee sans adresse.
   group('DASH-ENS-ROUTE : la liste « A terminer » a son adresse', () {
-    CahierEnRetard cahier(String id, String classe, int jour) => CahierEnRetard(
+    LigneATerminer cahier(String id, String classe, int jour) => LigneATerminer(
       seanceId: id,
       debut: DateTime(2026, 9, jour, 17),
-      fin: DateTime(2026, 9, jour, 17, 45),
-      nbParticipants: 3,
-      heuresDeRetard: 30,
       groupeId: 'g-$id',
-      groupeLibelle: classe,
+      classe: classe,
     );
-    final List<CahierEnRetard> quatre = <CahierEnRetard>[
+    final List<LigneATerminer> quatre = <LigneATerminer>[
       cahier('a', 'Al-Badr', 26),
       cahier('b', 'As-Salam', 25),
       cahier('c', 'Al-Fatiha', 23),
       cahier('d', 'Al-Ikhlas', 22),
     ];
 
-    List<Override> avecCahiers(List<CahierEnRetard> cahiers) => surcharges(
-      enseignant: FauxServiceEnseignant()..retardsRendus = cahiers,
+    // Un nom compose garde ses deux moities ensemble : une marque invisible
+    // peut suivre son trait d'union.
+    Finder nomDeClasse(String nom) =>
+        find.textContaining(RegExp(nom.replaceAll('-', '-\u2060?')));
+
+    List<Override> avecCahiers(List<LigneATerminer> cahiers) => surcharges(
+      enseignant: FauxServiceEnseignant()..aTerminerRendu = cahiers,
     );
 
     testWidgets('« Voir tout » ouvre l adresse, et la liste entiere', (
@@ -370,7 +372,7 @@ void main() {
         'Al-Fatiha',
         'Al-Ikhlas',
       ]) {
-        expect(find.textContaining(classe), findsWidgets);
+        expect(nomDeClasse(classe), findsWidgets);
       }
     });
 
@@ -384,7 +386,7 @@ void main() {
       );
       expect(routeur.state.matchedLocation, Routes.enseignantATerminer);
       expect(find.byType(ListeATerminerPage), findsOneWidget);
-      expect(find.textContaining('Al-Ikhlas'), findsWidgets);
+      expect(nomDeClasse('Al-Ikhlas'), findsWidgets);
       // Laisse expirer les minuteries courtes de la coquille (premiere image
       // ouverte sur une adresse profonde) avant le demontage.
       await tester.pump(const Duration(seconds: 5));
@@ -434,7 +436,7 @@ void main() {
       await monter(
         tester,
         Routes.enseignantATerminer,
-        avec: avecCahiers(const <CahierEnRetard>[]),
+        avec: avecCahiers(const <LigneATerminer>[]),
       );
       expect(find.text(t.enseignant.journee.aTerminerVide), findsOneWidget);
     });
@@ -448,14 +450,14 @@ void main() {
         Routes.enseignantATerminer,
         avec: <Override>[
           ...surcharges(),
-          cahiersEnRetardProvider.overrideWith((Ref _) async {
+          aTerminerProvider.overrideWith((Ref _, String? curseur) async {
             lectures++;
             if (lectures == 1) throw StateError('reseau');
-            return quatre;
+            return PageATerminer.enMemoire(quatre, curseur: curseur);
           }),
         ],
       );
-      expect(find.text(t.enseignant.journee.aTerminerErreur), findsOneWidget);
+      expect(find.text(t.enseignant.journee.aTerminerEchec), findsOneWidget);
       expect(find.text(t.enseignant.journee.aTerminerVide), findsNothing);
 
       await tester.tap(
@@ -463,7 +465,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(lectures, 2);
-      expect(find.textContaining('Al-Ikhlas'), findsWidgets);
+      expect(nomDeClasse('Al-Ikhlas'), findsWidgets);
       await tester.pump(const Duration(seconds: 5));
     });
   });

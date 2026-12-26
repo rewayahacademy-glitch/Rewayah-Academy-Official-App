@@ -35,7 +35,6 @@ import '../../capture/outil_capture.dart'
         sautSansCapture,
         stabiliser;
 import '../../router/support_routeur.dart' show lieu;
-import '../../support/demo/adulte_demo.dart';
 import '../../support/harnais.dart';
 import '../accueil_adulte/support_accueil_adulte_route.dart';
 import 'fausse_installation.dart';
@@ -271,10 +270,7 @@ void main() {
       depart: Routes.eleveAdulte,
       taille: taille,
       surcharges: <Override>[
-        ...surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
         appareil(lu: lu, mobile: mobile),
       ],
     );
@@ -318,10 +314,7 @@ void main() {
           tester,
           depart: Routes.eleveAdulte,
           surcharges: <Override>[
-            ...surchargesAccueilAdulte(
-              accueil: Valeur(accueilDemo()),
-              historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-            ),
+            ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
             appareil(),
           ],
         );
@@ -336,10 +329,7 @@ void main() {
           tester,
           depart: Routes.eleveAdulte,
           surcharges: <Override>[
-            ...surchargesAccueilAdulte(
-              accueil: Valeur(accueilDemo()),
-              historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-            ),
+            ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
             appareil(lu: EtatInstallation.ouverte),
           ],
         );
@@ -360,10 +350,7 @@ void main() {
             depart: Routes.eleveAdulte,
             taille: taille,
             surcharges: <Override>[
-              ...surchargesAccueilAdulte(
-                accueil: Valeur(accueilDemo()),
-                historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-              ),
+              ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
               appareil(mobile: mobile),
             ],
           );

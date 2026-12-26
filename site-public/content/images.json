@@ -505,6 +505,90 @@
           685
         ]
       }
+    },
+    "accueil-adulte": {
+      "alt": "L’accueil d’un élève adulte dans l’application : Karim, classe Bilal, enseignant Sayyid Ibrahim, cours à 20:00, dans 4 minutes. À revoir avant le cours : Al-Fatiha, versets 1 à 4. Son chemin : les lettres, étape 1 sur 4. Bouton « Rejoindre ».",
+      "largeurs": [
+        390,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          1695
+        ],
+        "ar": [
+          780,
+          1695
+        ],
+        "en": [
+          780,
+          1695
+        ]
+      }
+    },
+    "salle-adultes": {
+      "alt": "La salle de classe sur un téléphone : l’enseignant et trois élèves adultes, Omar, Daoud et Moussa, caméras éteintes.",
+      "largeurs": [
+        390,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          1688
+        ],
+        "ar": [
+          780,
+          1688
+        ],
+        "en": [
+          780,
+          1688
+        ]
+      }
+    },
+    "question-niveau-moi": {
+      "alt": "Une question de l’inscription, « Où en êtes-vous aujourd’hui ? » : je débute avec les lettres, je les reconnais, je lis lentement, ou je lis déjà le Coran.",
+      "largeurs": [
+        380,
+        740
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          868
+        ],
+        "ar": [
+          740,
+          809
+        ],
+        "en": [
+          740,
+          867
+        ]
+      }
+    },
+    "langue-poular": {
+      "alt": "Une question de l’inscription, « La langue des explications » : « Poular (peul) » est choisi, parmi le français, l’anglais, l’arabe, le hausa, le yoruba, le malinké, le soninké, le wolof, le bambara et le swahili.",
+      "largeurs": [
+        380,
+        740
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          815
+        ],
+        "ar": [
+          740,
+          829
+        ],
+        "en": [
+          740,
+          938
+        ]
+      }
     }
   }
 }

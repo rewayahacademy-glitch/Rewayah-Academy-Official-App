@@ -1,9 +1,9 @@
-// Le port des ecrans de l'eleve adulte : Accueil, Ma classe, historique des
-// seances.
+// Le port des ecrans de l'eleve adulte : Accueil, Ma classe. Son historique se
+// lit comme celui d'une famille, un mois a la fois (`ServiceSuivi`).
 //
-// Une seule interface pour les trois lectures, qui partagent la meme porte
+// Une seule interface pour les deux lectures, qui partagent la meme porte
 // serveur (`ma_capacite_eleve()`). Hors application reelle, le port rend
-// `CapaciteIndisponible`, comme les trois providers le faisaient avant ;
+// `CapaciteIndisponible`, comme les providers le faisaient avant ;
 // l'adaptateur Supabase est pose par `lib/main.dart`, et la demonstration
 // surcharge les providers eux-memes (K-28).
 
@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../ma_classe_adulte/ma_classe_adulte_page.dart' show MaClasseAdulteVM;
-import 'accueil_adulte_page.dart' show AccueilAdulteVM, SeancePasseeAdulte;
+import 'accueil_adulte_page.dart' show AccueilAdulteVM;
 
 /// Ce que les ecrans de l'eleve adulte lisent du serveur.
 abstract interface class PortEspaceAdulte {
@@ -20,9 +20,6 @@ abstract interface class PortEspaceAdulte {
 
   /// Ma classe : la Classe et ses participants.
   Future<MaClasseAdulteVM> maClasse();
-
-  /// Toutes les seances passees, les plus recentes d'abord.
-  Future<List<SeancePasseeAdulte>> historique();
 }
 
 /// Le port sans source : chaque lecture dit la capacite absente, avec le
@@ -41,12 +38,6 @@ class EspaceAdulteIndisponible implements PortEspaceAdulte {
   Future<MaClasseAdulteVM> maClasse() => Future<MaClasseAdulteVM>.error(
     const CapaciteIndisponible('ma_classe_eleve_adulte'),
   );
-
-  @override
-  Future<List<SeancePasseeAdulte>> historique() =>
-      Future<List<SeancePasseeAdulte>>.error(
-        const CapaciteIndisponible('historique_seances_eleve_adulte'),
-      );
 }
 
 /// Le port des ecrans de l'eleve adulte ; surcharge par `lib/main.dart`.

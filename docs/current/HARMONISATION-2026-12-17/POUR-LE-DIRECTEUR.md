@@ -522,6 +522,11 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 
 ## 6. Ce qui reste faux, et ce qui est en cours
 
+**Un paiement contesté sans réponse de la banque (25 décembre).** Quand une famille conteste un paiement auprès de sa
+banque, l'accès est suspendu jusqu'à la réponse. Si cette réponse n'arrive jamais, l'application ne sait pas encore fermer
+le dossier. Si un paiement contesté reste plus de trois mois sans réponse, dites-le au pilote. La correction vient après
+les remboursements.
+
 - **Le paiement d'un foyer (votre vidéo de 16 h 55)** : voici la logique d'aujourd'hui, profil par profil.
   - **Vous (Dyna)** : votre accès est offert de novembre à janvier, mais la facture de novembre (65 $) avait été faite
     quelques heures avant cet accès offert, et elle n'a jamais été annulée. La page vous réclame donc 65 $ tout en

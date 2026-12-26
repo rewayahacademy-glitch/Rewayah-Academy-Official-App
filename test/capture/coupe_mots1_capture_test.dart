@@ -126,9 +126,11 @@ void main() {
         (Ref _) async =>
             DonneesEnseignantDemo.seances(EtatDemoEnseignant.nominal),
       ),
-      cahiersEnRetardProvider.overrideWith(
-        (Ref _) async =>
-            DonneesEnseignantDemo.cahiersEnRetard(EtatDemoEnseignant.nominal),
+      aTerminerProvider.overrideWith(
+        (Ref _, String? curseur) async => PageATerminer.enMemoire(
+          DonneesEnseignantDemo.aTerminer(EtatDemoEnseignant.nominal),
+          curseur: curseur,
+        ),
       ),
       detailsClassesProvider.overrideWithValue(<String, DetailClasse>{
         badr.id: const DetailClasse(
@@ -161,7 +163,7 @@ void main() {
             // En vraies polices : a 1280 x2, la marque (passee sous la legende)
             // tient sur une seule ligne.
             final RenderParagraph p = tester.renderObject<RenderParagraph>(
-              find.text(t.enseignant.classes.cahierAValider),
+              find.text(t.enseignant.classes.pointAFaire),
             );
             expect(<int>{
               for (final TextBox b in p.getBoxesForSelection(

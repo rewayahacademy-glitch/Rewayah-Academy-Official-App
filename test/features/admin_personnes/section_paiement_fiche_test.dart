@@ -53,6 +53,12 @@ class _Port implements PortFicheEleveDirection {
     if (echec) throw StateError('reseau');
     return resultat ?? ResultatDemandePaiement.demandee;
   }
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 Future<void> _monter(

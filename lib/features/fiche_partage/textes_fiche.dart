@@ -118,6 +118,7 @@ String libellePaiement(PaiementFichePartage p) {
     PaiementFichePartage.regle => k.regle,
     PaiementFichePartage.aRegler => k.aRegler,
     PaiementFichePartage.enRetard => k.enRetard,
+    PaiementFichePartage.aVerifier => t.adulte.recharge.aVerifier.pastille,
   };
 }
 

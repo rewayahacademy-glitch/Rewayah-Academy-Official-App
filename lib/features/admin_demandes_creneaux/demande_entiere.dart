@@ -125,6 +125,8 @@ class CreneauDuGroupe {
   GroupeCreneau versGroupe(
     LigneDemandeCreneau ligne, {
     int enseignants = 0,
+    int? actifs,
+    int candidats = 0,
     int places = 0,
   }) => GroupeCreneau(
     cle: cle,
@@ -136,6 +138,8 @@ class CreneauDuGroupe {
     nbDemandes: nbDemandes,
     seuil: seuil,
     enseignantsPossibles: enseignants,
+    enseignantsActifs: actifs,
+    candidatsARecevoir: candidats,
     placesRestantes: places,
     seuilAtteint: seuilAtteint,
     familles: familles,
@@ -239,9 +243,11 @@ class DemandeEntiere {
     this.proposition = const <JourHeure>[],
     this.propositionFuseau,
     this.enseignantsDisponibles = 0,
+    int? enseignantsActifs,
+    this.candidatsARecevoir = 0,
     this.placesRestantes = 0,
     this.alerteHeures = 48,
-  });
+  }) : enseignantsActifs = enseignantsActifs ?? enseignantsDisponibles;
 
   /// Lit la reponse du serveur.
   factory DemandeEntiere.depuisJson(Map<String, dynamic> j) {
@@ -332,6 +338,8 @@ class DemandeEntiere {
       proposition: creneauDeProposition(contre),
       propositionFuseau: texte(contre['fuseau']),
       enseignantsDisponibles: entier(j['enseignants_disponibles']) ?? 0,
+      enseignantsActifs: entier(j['enseignants_actifs']),
+      candidatsARecevoir: entier(j['candidats_a_recevoir']) ?? 0,
       placesRestantes: entier(j['places_restantes']) ?? 0,
     );
   }
@@ -395,6 +403,17 @@ class DemandeEntiere {
 
   /// Les enseignants libres sur le creneau demande (un nombre).
   final int enseignantsDisponibles;
+
+  /// Les enseignants actifs parmi eux (le nombre entier pour un serveur qui ne
+  /// les separe pas).
+  final int enseignantsActifs;
+
+  /// Les candidats prets parmi eux, a recevoir en entretien.
+  final int candidatsARecevoir;
+
+  /// Seuls des candidats tiennent ce creneau : la suite est un entretien.
+  bool get attendUnEntretien =>
+      enseignantsActifs <= 0 && candidatsARecevoir > 0;
 
   /// Les places restantes sur ce creneau.
   final int placesRestantes;

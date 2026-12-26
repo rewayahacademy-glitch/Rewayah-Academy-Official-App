@@ -198,6 +198,36 @@ void main() {
       }
     });
 
+    // Decide le 04/12/2026 (ORCHESTRATION-2026-12-03.md : « une icône, un sens »
+    // ; « Apprendre » prend le crayon) ; pilote, 26/12/2026. Au telephone, hors de
+    // l'Interface guidee, seule la destination ouverte porte son nom : les autres
+    // ne se distinguent que par leur dessin. « Ma classe » et « Apprendre »
+    // avaient le meme.
+    test('aucune barre ne montre deux fois le meme dessin', () {
+      for (final AppRole role in AppRole.values) {
+        for (final InterfaceMode mode in InterfaceMode.values) {
+          for (final bool adulte in <bool>[
+            false,
+            if (role == AppRole.student) true,
+          ]) {
+            final List<int> dessins = <int>[
+              for (final Destination d in destinationsPour(
+                role: role,
+                mode: mode,
+                eleveAdulte: adulte,
+              ))
+                d.icone.repos.codePoint,
+            ];
+            expect(
+              dessins.toSet(),
+              hasLength(dessins.length),
+              reason: '${role.name}, ${mode.name}, adulte : $adulte',
+            );
+          }
+        }
+      }
+    });
+
     test('chaque destination porte un libelle et son icone', () {
       for (final AppRole role in AppRole.values) {
         for (final Destination destination in destinationsPour(

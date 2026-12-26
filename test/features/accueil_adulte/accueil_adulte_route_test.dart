@@ -13,9 +13,10 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
-import 'package:rewayah_academy/core/widgets/empty_state.dart';
+import 'package:rewayah_academy/core/widgets/calendrier_mois.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/grille_bento.dart';
@@ -35,6 +36,7 @@ import '../../support/cloche.dart';
 import '../../support/demo/adulte_demo.dart';
 import '../../support/garde_interface.dart';
 import '../../support/hors_ligne_une_fois.dart';
+import '../../support/mois_de_cours.dart';
 import '../../support/titre_de_page.dart';
 import 'support_accueil_adulte_route.dart';
 
@@ -65,10 +67,7 @@ void main() {
         'destination Accueil reste allumee', (WidgetTester tester) async {
       final GoRouter routeur = await monterAccueilAdulteReel(
         tester,
-        surcharges: surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        surcharges: surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
         depart: Routes.eleve,
       );
       expect(lieu(routeur), Routes.eleveAdulte);
@@ -90,10 +89,7 @@ void main() {
     ) async {
       final GoRouter routeur = await monterAccueilAdulteReel(
         tester,
-        surcharges: surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        surcharges: surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
         depart: Routes.eleve,
       );
       final NavShell barre = tester.widget<NavShell>(find.byType(NavShell));
@@ -136,10 +132,8 @@ void main() {
         'l\'Accueil', (WidgetTester tester) async {
       final GoRouter routeur = await monterAccueilAdulteReel(
         tester,
-        surcharges: surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        surcharges: surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
+        historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
         depart: Routes.eleve,
       );
       final Finder lien = _voirToutSeances();
@@ -155,18 +149,19 @@ void main() {
       expect(find.byType(HistoriqueSeancesAdultePage), findsOneWidget);
       expect(titreDePage(t.adulte.historique.titre), findsOneWidget);
       expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 0);
-      for (final SeancePasseeAdulte s
-          in DonneesAdulteDemo.historiqueSeances()) {
-        await tester.scrollUntilVisible(
-          find.text(s.dateRendue),
-          100,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text(s.dateRendue), findsOneWidget);
+      // Les cours de la demonstration sont passes : le mois ouvert est vide et
+      // mene au dernier.
+      await _toucher(tester, find.textContaining('Dernier cours'));
+      int absences = 0;
+      for (final CoursFini c in DonneesAdulteDemo.historiqueSeances()) {
+        await ouvrirCours(tester, c.seance);
+        expect(coursOuvert(c.seance.id), findsOneWidget);
+        absences += dansLeJour(t.presence.absente).evaluate().length;
       }
       // Une seule absence dans l'historique, comme dans les donnees.
-      expect(find.text(t.adulte.accueil.absence), findsOneWidget);
+      expect(absences, 1);
 
+      await tester.ensureVisible(find.byType(DisqueRetour));
       await tester.tap(find.byType(DisqueRetour));
       await stabiliserTest(tester);
       expect(lieu(routeur), Routes.eleveAdulte);
@@ -362,66 +357,21 @@ void main() {
   });
 
   group('Historique : etats sur la route reelle', () {
-    testWidgets('chargement : squelette de liste', (WidgetTester tester) async {
+    testWidgets('chargement : la grille du mois et un squelette', (
+      WidgetTester tester,
+    ) async {
       await monterAccueilAdulteReel(
         tester,
-        surcharges: surchargesAccueilAdulte(
-          historique: const Attente<List<SeancePasseeAdulte>>(),
-        ),
+        surcharges: surchargesAccueilAdulte(),
+        historique: const Attente<List<CoursFini>>(),
         depart: Routes.eleveAdulteSeances,
       );
+      expect(find.byType(CalendrierMois), findsOneWidget);
       expect(find.byType(Skeleton), findsOneWidget);
       expect(titreDePage(t.adulte.historique.titre), findsOneWidget);
     });
 
-    testWidgets('vide : phrase et detail, sans bouton', (
-      WidgetTester tester,
-    ) async {
-      await monterAccueilAdulteReel(
-        tester,
-        surcharges: surchargesAccueilAdulte(
-          historique: const Valeur(<SeancePasseeAdulte>[]),
-        ),
-        depart: Routes.eleveAdulteSeances,
-      );
-      expect(find.byType(EmptyState), findsOneWidget);
-      expect(find.text(t.adulte.historique.vide), findsOneWidget);
-      expect(find.text(t.adulte.historique.videDetail), findsOneWidget);
-      expect(find.byType(ActionPrincipale), findsNothing);
-    });
-
-    testWidgets('erreur (K-59) : « Reessayer » relit l\'historique', (
-      WidgetTester tester,
-    ) async {
-      await monterAccueilAdulteReel(
-        tester,
-        surcharges: surchargesAccueilAdulte(
-          historique: const Echec<List<SeancePasseeAdulte>>(),
-        ),
-        depart: Routes.eleveAdulteSeances,
-      );
-      expect(find.text(t.adulte.historique.echec), findsOneWidget);
-      expect(find.text(t.commun.etats.actions.reessayer), findsOneWidget);
-    });
-
-    testWidgets('hors ligne', (WidgetTester tester) async {
-      await monterAccueilAdulteReel(
-        tester,
-        surcharges: surchargesAccueilAdulte(
-          historique: const Echec<List<SeancePasseeAdulte>>(),
-          horsLigne: true,
-        ),
-        depart: Routes.eleveAdulteSeances,
-      );
-      expect(
-        find.byWidgetPredicate((Widget w) => _nature(w, NatureEtat.horsLigne)),
-        findsOneWidget,
-      );
-      // Le bandeau dit le reseau, le bloc dit ce qui manque.
-      expectSansDonnees(t.adulte.historique.sansDonnees);
-    });
-
-    testWidgets('production : indisponible, rien d\'invente', (
+    testWidgets('avant le premier cours : une phrase, sans bouton', (
       WidgetTester tester,
     ) async {
       await monterAccueilAdulteReel(
@@ -429,14 +379,38 @@ void main() {
         surcharges: surchargesAccueilAdulte(),
         depart: Routes.eleveAdulteSeances,
       );
+      expect(find.text(t.historique.mois.avantLePremier), findsOneWidget);
+      expect(find.byType(ActionPrincipale), findsNothing);
+      // L'heure est celle de cet appareil : dit a l'adulte aussi.
+      expect(find.text(t.historique.fuseauListe), findsOneWidget);
+    });
+
+    testWidgets('erreur (K-59) : « Reessayer » relit le mois', (
+      WidgetTester tester,
+    ) async {
+      await monterAccueilAdulteReel(
+        tester,
+        surcharges: surchargesAccueilAdulte(),
+        historique: const Echec<List<CoursFini>>(),
+        depart: Routes.eleveAdulteSeances,
+      );
+      expect(find.text(t.historique.mois.echec), findsOneWidget);
+      expect(find.text(t.commun.etats.actions.reessayer), findsOneWidget);
+    });
+
+    testWidgets('hors ligne', (WidgetTester tester) async {
+      await monterAccueilAdulteReel(
+        tester,
+        surcharges: surchargesAccueilAdulte(horsLigne: true),
+        historique: const Echec<List<CoursFini>>(),
+        depart: Routes.eleveAdulteSeances,
+      );
       expect(
-        find.byWidgetPredicate(
-          (Widget w) => _nature(w, NatureEtat.indisponible),
-        ),
+        find.byWidgetPredicate((Widget w) => _nature(w, NatureEtat.horsLigne)),
         findsOneWidget,
       );
-      expect(find.text(t.commun.etats.actions.reessayer), findsNothing);
-      expect(find.text(t.adulte.accueil.absence), findsNothing);
+      // Le bandeau dit le reseau, le bloc dit ce qui manque.
+      expectSansDonnees(t.historique.mois.echec);
     });
   });
 
@@ -474,12 +448,12 @@ void main() {
             taille: taille,
             echelle: echelle,
             direction: sens,
-            surcharges: surchargesAccueilAdulte(
-              historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-            ),
+            surcharges: surchargesAccueilAdulte(),
+            historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
             depart: Routes.eleveAdulteSeances,
           );
           expect(find.byType(HistoriqueSeancesAdultePage), findsOneWidget);
+          await _toucher(tester, find.textContaining('Dernier cours'));
           verifierEcranSansMotCoupe(tester);
           expect(tester.takeException(), isNull);
         });
@@ -496,8 +470,8 @@ void main() {
               direction: sens,
               surcharges: surchargesAccueilAdulte(
                 accueil: const Echec<AccueilAdulteVM>(),
-                historique: const Echec<List<SeancePasseeAdulte>>(),
               ),
+              historique: const Echec<List<CoursFini>>(),
               depart: depart,
             );
             verifierEcranSansMotCoupe(tester);
@@ -507,6 +481,13 @@ void main() {
       }
     }
   });
+}
+
+Future<void> _toucher(WidgetTester tester, Finder cible) async {
+  await tester.ensureVisible(cible);
+  await stabiliserTest(tester);
+  await tester.tap(cible);
+  await stabiliserTest(tester);
 }
 
 /// Laisse passer la navigation et les fondus.

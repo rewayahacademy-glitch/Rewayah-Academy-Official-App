@@ -29,9 +29,12 @@ void main() {
     final GoRoute racine = routes.first as GoRoute;
     expect(racine.path, RoutesTcB.bibliotheque);
     expect(racine.routes, hasLength(1));
+    final GoRoute ressource = racine.routes.first as GoRoute;
+    expect(ressource.path, ':${RoutesTcB.parametreRessource}');
+    // Le jeu d'un livre et sa page vivante vivent sous l'adresse du livre.
     expect(
-      (racine.routes.first as GoRoute).path,
-      ':${RoutesTcB.parametreRessource}',
+      <String>[for (final RouteBase r in ressource.routes) (r as GoRoute).path],
+      <String>[RoutesTcB.segmentJeu, RoutesTcB.segmentEcouter],
     );
   });
 

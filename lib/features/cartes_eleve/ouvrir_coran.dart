@@ -1,5 +1,5 @@
 // Ouvrir le Coran de l'application a une page. Ouvrir ne deplace pas le
-// marque-page du lecteur (`OrigineNavigation.ouverture`).
+// marque-page du lecteur (`ControleurLectureCoran.demander`).
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -13,7 +13,6 @@ import '../../core/session/session_state.dart';
 import '../../core/suivi/ma_progression.dart';
 import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import '../../core/tc_coran/etat_lecture_coran.dart';
-import '../../core/tc_coran/port_navigation_coran.dart';
 import 'carte_chemin.dart';
 
 /// L'enfant connecte dont l'accueil montre le chemin ; `null` tant que le
@@ -54,9 +53,7 @@ class CheminDeLEnfant extends ConsumerWidget {
 /// Ouvre le Coran a [page] : dans la barre de l'eleve, ou empile chez le
 /// parent, qui revient ainsi a son accueil.
 void ouvrirCoranALaPage(BuildContext context, WidgetRef ref, int page) {
-  ref
-      .read(lectureCoranProvider.notifier)
-      .allerA(page, origine: OrigineNavigation.ouverture);
+  ref.read(lectureCoranProvider.notifier).demander(page);
   final GoRouter routeur = GoRouter.of(context);
   final String chemin = ref.read(cheminLectureCoranProvider);
   if (chemin == Routes.eleveCoran) {

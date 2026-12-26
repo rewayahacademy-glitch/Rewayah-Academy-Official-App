@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capacites/port_acces_foyer.dart';
+import '../../../core/capacites/port_recharge_foyer.dart'
+    show PaiementAVerifier;
 import '../../../core/finance/finances_profil.dart';
 import '../../../core/foyer/selection_eleve.dart';
 import '../../../core/i18n/elision.dart';
@@ -14,6 +16,7 @@ import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/pastille_financiere.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../acces_finance/acces_finance.dart';
+import '../bandeau_a_verifier.dart';
 import '../fiche_eleve_page.dart';
 import '../foyer_page.dart';
 import '../ligne_membre.dart';
@@ -83,7 +86,13 @@ class _Acces extends ConsumerWidget {
     final FinancesProfil? finances = ref
         .watch(financesProfilProvider(profil.eleveId))
         .value;
-    final bool regulariser = aRegulariser(finances);
+    // Un paiement a verifier passe avant le manque, que les finances comptent
+    // encore : rien n'est a regulariser.
+    final PaiementAVerifier? aVerifier = paiementAVerifierDe(
+      ref,
+      profil.eleveId,
+    );
+    final bool regulariser = aVerifier == null && aRegulariser(finances);
     final AccesBeneficiaire? acces = ref
         .watch(accesEleveProvider(profil.eleveId))
         .value;
@@ -99,11 +108,17 @@ class _Acces extends ConsumerWidget {
     // L'etat de la place rendu par la source : la place liberee passe avant
     // tout, elle dit ce qui a change ; la reactivation ne masque ni un nouveau
     // manque ni des seances de nouveau fermees.
-    final BandeauPlace? place = BandeauPlace.pour(acces, prenom: profil.prenom);
+    final BandeauPlace? place = BandeauPlace.pour(
+      acces,
+      prenom: profil.prenom,
+      aVerifier: aVerifier,
+    );
     final Widget? bandeau = place?.avecEcrire ?? false
         ? AvecEcrireAcademie(bandeau: place!)
         : acces?.place.ferme ?? false
         ? place
+        : aVerifier != null
+        ? BandeauAVerifier(key: AccesElevePage.bandeauKey, paiement: aVerifier)
         : causeRendue
         ? BandeauAttention(
             key: AccesElevePage.bandeauKey,
@@ -211,6 +226,8 @@ class _Acces extends ConsumerWidget {
                         : t.argent.acces.pastilleSuspendu,
                     ton: TonEtat.avertissement,
                   )
+                else if (aVerifier != null)
+                  const PastilleAVerifier()
                 else if (regulariser)
                   const PastilleFinanciere(etat: EtatFinancier.aRegulariser)
                 else if (essai != null)
@@ -241,7 +258,9 @@ class _Acces extends ConsumerWidget {
         children: <Widget>[
           // A regulariser, l'eleve garde son compte et sa place : « ne peut
           // plus entrer dans Rewayah » serait faux.
-          if (etat == EtatAccesAffiche.expire && !regulariser)
+          if (etat == EtatAccesAffiche.expire &&
+              !regulariser &&
+              aVerifier == null)
             NoteFiche(t.ficheEleve.acces.expirePhrase(prenom: profil.prenom)),
           NoteFiche(t.ficheEleve.acces.detailIndisponible),
         ],

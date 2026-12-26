@@ -8,6 +8,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../gestion_eleves/page_curseur.dart';
 import 'capacite_indisponible.dart';
 
 /// Ou en est un e-mail de la file.
@@ -121,6 +122,21 @@ class CourrielSortant {
   /// La langue dans laquelle l'e-mail part : celle de son destinataire, fixee
   /// par le serveur a la mise en file.
   final String langue;
+
+  /// Le meme e-mail, remis en file : les essais repartent de zero, l'erreur
+  /// s'efface.
+  CourrielSortant remisEnFile() => CourrielSortant(
+    id: id,
+    categorie: categorie,
+    modele: modele,
+    destinataire: destinataire,
+    origine: origine,
+    statut: StatutCourriel.enAttente,
+    tentatives: 0,
+    creeLe: creeLe,
+    sujet: sujet,
+    langue: langue,
+  );
 }
 
 /// Une categorie et l'adresse d'ou elle part.
@@ -226,10 +242,11 @@ abstract interface class PortCourriels {
     String? profil,
   });
 
-  /// La file, la plus recente d'abord (`admin_courriels_lister`).
-  Future<List<CourrielSortant>> lister({
+  /// Une page de la file, la plus recente d'abord : celle qui suit [curseur]
+  /// (`admin_courriels_page`). [statut] nul : tous.
+  Future<PageCurseur<CourrielSortant>> page({
     StatutCourriel? statut,
-    int limite = 100,
+    String? curseur,
   });
 
   /// Remet en file un e-mail en echec ou annule (`admin_courriel_reessayer`).
@@ -261,10 +278,10 @@ class CourrielsIndisponibles implements PortCourriels {
   }) => Future<String>.error(_absente);
 
   @override
-  Future<List<CourrielSortant>> lister({
+  Future<PageCurseur<CourrielSortant>> page({
     StatutCourriel? statut,
-    int limite = 100,
-  }) => Future<List<CourrielSortant>>.error(_absente);
+    String? curseur,
+  }) => Future<PageCurseur<CourrielSortant>>.error(_absente);
 
   @override
   Future<void> reessayer(String id) => Future<void>.error(_absente);

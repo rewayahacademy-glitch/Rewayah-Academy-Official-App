@@ -10,6 +10,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -155,12 +156,18 @@ class _FauxEntretiens implements PortEntretiensAFaire {
 }
 
 class _Attentes implements PortAttentesRecrutement {
+  Exception? erreur;
+
   @override
-  Future<AttentesRecrutement> lire() async => const AttentesRecrutement(
-    parEtat: <EtatCandidature, Attente>{
-      EtatCandidature.entretienAPlanifier: Attente(nombre: 369),
-    },
-  );
+  Future<AttentesRecrutement> lire() async {
+    final Exception? e = erreur;
+    if (e != null) throw e;
+    return const AttentesRecrutement(
+      parEtat: <EtatCandidature, Attente>{
+        EtatCandidature.entretienAPlanifier: Attente(nombre: 369),
+      },
+    );
+  }
 }
 
 Finder _cle(String k) => find.byKey(ValueKey<String>(k));
@@ -179,6 +186,7 @@ Future<_FauxEntretiens> _monter(
   PortEntretiensAFaire? portPerso,
   String? depart,
   bool sansPort = false,
+  _Attentes? attentes,
 }) async {
   final _FauxEntretiens faux = _FauxEntretiens(
     rendre ?? (String? _) async => _premierePage(),
@@ -206,7 +214,9 @@ Future<_FauxEntretiens> _monter(
       ),
       if (!sansPort)
         portEntretiensAFaireProvider.overrideWithValue(portPerso ?? faux),
-      portAttentesRecrutementProvider.overrideWithValue(_Attentes()),
+      portAttentesRecrutementProvider.overrideWithValue(
+        attentes ?? _Attentes(),
+      ),
     ],
   );
   return faux;
@@ -489,6 +499,60 @@ void main() {
             throw const PermissionInsuffisante('entretiens_a_faire'),
       );
       expect(find.text(t.admin.candidatures.accesRefuse), findsOneWidget);
+    });
+
+    testWidgets(
+      'un droit retire apres une premiere lecture remplace la liste ; '
+      'une panne la garde',
+      (tester) async {
+        Object? erreur;
+        await _monter(
+          tester,
+          rendre: (String? _) async {
+            final Object? e = erreur;
+            // ignore: only_throw_errors
+            if (e != null) throw e;
+            return _premierePage();
+          },
+        );
+        final ProviderContainer conteneur = ProviderScope.containerOf(
+          tester.element(find.byKey(CandidaturesPage.clePage)),
+        );
+        expect(find.text('Candidate Numero1'), findsWidgets);
+
+        erreur = TimeoutException('reseau');
+        conteneur.invalidate(premierePageEntretiensProvider);
+        await laisser(tester);
+        expect(find.text('Candidate Numero1'), findsWidgets);
+
+        erreur = const GenreLecteurInconnu();
+        conteneur.invalidate(premierePageEntretiensProvider);
+        await laisser(tester);
+        expect(_cle('entretiens-premier-genre-inconnu'), findsOneWidget);
+        expect(find.text('Candidate Numero1'), findsNothing);
+      },
+    );
+
+    testWidgets('les nombres des files refuses apres une premiere lecture : le '
+        'lien n\'en dit plus ; une panne le garde', (tester) async {
+      final _Attentes attentes = _Attentes();
+      await _monter(tester, attentes: attentes);
+      final e = t.admin.candidatures.entretiensPremier;
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byKey(CandidaturesPage.clePage)),
+      );
+      expect(find.text(e.voirTous(n: 369)), findsOneWidget);
+
+      attentes.erreur = TimeoutException('reseau');
+      conteneur.invalidate(attentesRecrutementProvider);
+      await laisser(tester);
+      expect(find.text(e.voirTous(n: 369)), findsOneWidget);
+
+      attentes.erreur = const GenreLecteurInconnu();
+      conteneur.invalidate(attentesRecrutementProvider);
+      await laisser(tester);
+      expect(find.text(e.voirTous(n: 369)), findsNothing);
+      expect(find.text(e.voirTousSansNombre), findsOneWidget);
     });
 
     testWidgets('capacite indisponible : ni echec ni vide', (tester) async {

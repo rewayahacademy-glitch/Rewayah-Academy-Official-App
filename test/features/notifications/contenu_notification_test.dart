@@ -197,14 +197,49 @@ void main() {
               'cahier_depose': false,
             });
             expect(texte, contains(e.value[n]), reason: '${e.key} $n');
+            // Personne n'est venu : aucun point n'est attendu.
             expect(
-              texte,
-              contains(t.notifications.evenements.seanceTermineeCahierAttend),
+              texte.contains(
+                t.notifications.evenements.seanceTermineeCahierAttend,
+              ),
+              n > 0,
             );
           }
         }
       },
     );
+
+    test('enseignant, personne n est venu : aucun point n est reclame', () {
+      final String texte = texteSeanceTerminee(
+        <String, dynamic>{'presents': 0, 'inscrits': 3, 'cahier_depose': false},
+        'classe',
+        null,
+      );
+      expect(texte, contains('0 élève présent sur 3.'));
+      expect(
+        texte,
+        isNot(contains(t.notifications.evenements.seanceTermineeCahierAttend)),
+      );
+    });
+
+    test('enseignant, un eleve passe trop peu de temps : le serveur n attend '
+        'aucun point, l avis non plus', () {
+      final String texte = texteSeanceTerminee(
+        <String, dynamic>{
+          'presents': 1,
+          'inscrits': 3,
+          'cahier_depose': false,
+          'sans_point': true,
+        },
+        'classe',
+        null,
+      );
+      expect(texte, contains('1 élève présent sur 3.'));
+      expect(
+        texte,
+        isNot(contains(t.notifications.evenements.seanceTermineeCahierAttend)),
+      );
+    });
 
     test('enseignant : cahier deja depose', () {
       final String texte = titre(<String, dynamic>{
@@ -216,7 +251,7 @@ void main() {
       expect(
         texte,
         'La séance de Classe Al-Fajr du ${quandDepuis(base)!.replaceAll('\u00a0', ' ')} '
-        'est terminée. 2 élèves présents sur 2. Cahier déposé, merci.',
+        'est terminée. 2 élèves présents sur 2. Votre point de fin de séance est envoyé.',
       );
     });
 
@@ -266,7 +301,10 @@ void main() {
       final String titreEnseignant = enseignant.titre.replaceAll('\u00a0', ' ');
       expect(titreEnseignant, contains('Classe Al-Fajr'));
       expect(titreEnseignant, contains('1 élève présent sur 1.'));
-      expect(titreEnseignant, endsWith('Cahier déposé, merci.'));
+      expect(
+        titreEnseignant,
+        endsWith('Votre point de fin de séance est envoyé.'),
+      );
       expect(titreEnseignant, isNot(contains('0000')));
 
       final NotificationTuteur eleve = notificationDepuis(

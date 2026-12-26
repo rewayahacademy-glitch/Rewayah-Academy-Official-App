@@ -84,6 +84,7 @@ import 'zone_support.dart'
 bool salleOrdinateur(BuildContext context, VueSeance vue) =>
     pleinEcranSalle(context) &&
     vue.conduitLaSeance &&
+    !telephoneCouche(context) &&
     MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu;
 
 /// La largeur du panneau de gauche : la video de l'enseignant et ses Eleves.

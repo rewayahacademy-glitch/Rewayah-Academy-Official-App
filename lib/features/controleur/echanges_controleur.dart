@@ -11,6 +11,10 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart'
+    show FutureProviderFamily, ProviderOrFamily;
+
+import '../../core/gestion_eleves/page_curseur.dart';
 
 /// L'etat d'un fil.
 enum EtatFilEchange {
@@ -54,17 +58,18 @@ class MessageEchange {
   final DateTime date;
 }
 
-/// Un fil avec l'administration, rattache a une mission.
+/// Un fil avec l'administration, rattache a une mission : ce que la liste en
+/// montre.
 @immutable
-class FilEchange {
-  /// Cree le fil.
-  const FilEchange({
+class ResumeFilEchange {
+  /// Cree le resume.
+  const ResumeFilEchange({
     required this.id,
     required this.missionId,
     required this.classe,
     required this.debutMission,
     required this.etat,
-    required this.messages,
+    required this.dernierMessage,
   });
 
   /// Identifiant du fil.
@@ -82,18 +87,35 @@ class FilEchange {
   /// Etat du fil.
   final EtatFilEchange etat;
 
-  /// Les messages, du plus ancien au plus recent.
-  final List<MessageEchange> messages;
+  /// La date du dernier message ; nulle dans un fil sans message.
+  final DateTime? dernierMessage;
 
   /// La derniere activite : le dernier message, ou la mission.
-  DateTime get derniereActivite =>
-      messages.isEmpty ? debutMission : messages.last.date;
+  DateTime get derniereActivite => dernierMessage ?? debutMission;
+}
+
+/// Un fil ouvert, avec ses messages.
+@immutable
+class FilEchange extends ResumeFilEchange {
+  /// Cree le fil.
+  FilEchange({
+    required super.id,
+    required super.missionId,
+    required super.classe,
+    required super.debutMission,
+    required super.etat,
+    required this.messages,
+  }) : super(dernierMessage: messages.lastOrNull?.date);
+
+  /// Les messages, du plus ancien au plus recent.
+  final List<MessageEchange> messages;
 }
 
 /// Le port des echanges.
 abstract interface class PortEchanges {
-  /// Les fils du controleur, du plus recent au plus ancien.
-  Future<List<FilEchange>> fils();
+  /// Les fils du controleur, le dernier message d'abord : la page qui suit
+  /// [curseur].
+  Future<PageCurseur<ResumeFilEchange>> fils({String? curseur});
 
   /// Le fil canonique d'une mission, cree par le serveur s'il n'existe pas
   /// encore.
@@ -110,7 +132,7 @@ class EchangesIndisponibles implements PortEchanges {
   const EchangesIndisponibles();
 
   @override
-  Future<List<FilEchange>> fils() async =>
+  Future<PageCurseur<ResumeFilEchange>> fils({String? curseur}) async =>
       throw StateError('Aucun serveur branche (BR-1).');
 
   @override
@@ -126,3 +148,14 @@ class EchangesIndisponibles implements PortEchanges {
 final Provider<PortEchanges> portEchangesProvider = Provider<PortEchanges>(
   (Ref _) => const EchangesIndisponibles(),
 );
+
+/// Une page de fils, celle qui suit ce curseur (`null` : la premiere). Oubliee
+/// des qu'elle n'est plus montree.
+final FutureProviderFamily<PageCurseur<ResumeFilEchange>, String?>
+filsControleurProvider = FutureProvider.autoDispose
+    .family<PageCurseur<ResumeFilEchange>, String?>(
+      (Ref ref, String? curseur) =>
+          ref.watch(portEchangesProvider).fils(curseur: curseur),
+      dependencies: <ProviderOrFamily>[portEchangesProvider],
+      retry: (int _, Object _) => null,
+    );

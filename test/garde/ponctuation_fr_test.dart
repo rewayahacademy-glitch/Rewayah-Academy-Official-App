@@ -99,7 +99,8 @@ void main() {
         valeurs.firstWhere((MapEntry<String, String> e) => e.key == cle).value;
     for (final String cle in <String>[
       'adulte.accueil.echec',
-      'adulte.historique.echec',
+      // adulte.historique.echec : retiree avec la liste de l'historique.
+      'historique.mois.dernier',
       // tuteur.reglages.demandeMotif : retiree avec les anciens reglages de
       // l'enfant.
     ]) {

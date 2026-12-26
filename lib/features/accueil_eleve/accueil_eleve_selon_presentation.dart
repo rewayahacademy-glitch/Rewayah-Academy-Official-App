@@ -19,6 +19,8 @@ import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/theme/app_metriques.dart';
 import '../acces_finance/acces_finance.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show horlogeAppareilProvider;
 import 'accueil_accessibilite.dart';
 import 'accueil_eleve_page.dart';
 
@@ -31,7 +33,7 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(modeAccessibiliteActifProvider)) {
-      return const AccueilElevePage();
+      return AccueilElevePage(horloge: ref.watch(horlogeAppareilProvider));
     }
     void aller(String chemin) => GoRouter.of(context).go(chemin);
     // L'acces de l'eleve, borne a sa session : la meme regle que l'Accueil

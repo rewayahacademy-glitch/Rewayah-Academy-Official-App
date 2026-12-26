@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -52,7 +53,8 @@ class _Port implements PortSeancesReportees {
   final bool echec;
 
   @override
-  Future<List<SeanceReportee>> lister() async => const <SeanceReportee>[];
+  Future<PageCurseur<SeanceReportee>> lister({String? curseur}) async =>
+      const PageCurseur<SeanceReportee>.vide();
 
   @override
   Future<List<SeanceReportee>> mesReports() async => const <SeanceReportee>[];
@@ -84,15 +86,16 @@ Future<void> _monter(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: <Override>[portSeancesReporteesProvider.overrideWithValue(port)],
+      overrides: <Override>[
+        portSeancesReporteesProvider.overrideWithValue(port),
+      ],
       child: TranslationProvider(
         child: MaterialApp(
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (BuildContext context, Widget? enfant) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(echelle)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(echelle)),
             child: Directionality(textDirection: sens, child: enfant!),
           ),
           home: Scaffold(
@@ -188,8 +191,12 @@ void main() {
   for (final (String nom, Size taille, double echelle, TextDirection sens)
       in <(String, Size, double, TextDirection)>[
         ('320 px, texte a 200 %', const Size(320, 3000), 2, TextDirection.ltr),
-        ('1440 px, de droite a gauche', const Size(1440, 2000), 1,
-            TextDirection.rtl),
+        (
+          '1440 px, de droite a gauche',
+          const Size(1440, 2000),
+          1,
+          TextDirection.rtl,
+        ),
       ]) {
     testWidgets('lisible : $nom', (WidgetTester tester) async {
       await _monter(

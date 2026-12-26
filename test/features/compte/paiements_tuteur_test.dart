@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
@@ -28,6 +29,7 @@ import '../../capture/outil_capture.dart'
         sautSansCapture,
         stabiliser;
 import '../../fixtures/tuteur/faux_capacites.dart';
+import '../../support/listes_par_pages.dart';
 import 'support_compte.dart';
 
 final List<PaiementFoyer> _deux = <PaiementFoyer>[
@@ -51,10 +53,54 @@ final List<PaiementFoyer> _deux = <PaiementFoyer>[
 
 class _Refus extends FauxPaiementsFoyer {
   @override
-  Future<List<PaiementFoyer>> historique() => Future<List<PaiementFoyer>>.error(
-    const PostgrestException(message: 'refus', code: '42501'),
-  );
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) =>
+      Future<PageCurseur<PaiementFoyer>>.error(
+        const PostgrestException(message: 'refus', code: '42501'),
+      );
 }
+
+/// Une panne passagere : la premiere page se lit, puis plus rien.
+class _Panne extends FauxPaiementsFoyer {
+  _Panne({super.paiements});
+
+  bool enPanne = false;
+
+  @override
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) => enPanne
+      ? Future<PageCurseur<PaiementFoyer>>.error(
+          const PostgrestException(message: 'occupe', code: '57014'),
+        )
+      : super.historique(curseur: curseur);
+}
+
+/// [n] paiements, le plus recent d'abord.
+List<PaiementFoyer> _paiements(int n) => <PaiementFoyer>[
+  for (int i = 1; i <= n; i++)
+    PaiementFoyer(
+      id: '$i',
+      montantMineur: 5500,
+      devise: 'USD',
+      statutServeur: 'confirme',
+      date: DateTime.utc(2026, 11, 12, 9).subtract(Duration(days: i)),
+      justificatifDisponible: false,
+    ),
+];
+
+/// Les paiements montres, dans l'ordre.
+List<String> _montres(WidgetTester tester) => <String>[
+  for (final Element e
+      in find
+          .byWidgetPredicate(
+            (Widget w) => switch (w.key) {
+              ValueKey<String>(:final String value) => value.startsWith(
+                'paiement-',
+              ),
+              _ => false,
+            },
+          )
+          .evaluate())
+    (e.widget.key! as ValueKey<String>).value.substring('paiement-'.length),
+];
 
 final MonHorloge _kolkata = MonHorloge.lire(const <String, Object?>{
   'maintenant': '2026-11-12T12:00:00Z',
@@ -155,6 +201,58 @@ void main() {
         findsOneWidget,
       );
       expect(_texte(t.compte.tuteur.pagePaiements.justificatif), findsNothing);
+    });
+
+    // Directeur, 25/12/2026 : « elle ne se finit jamais. Les éléments
+    // s'entassent ».
+    testWidgets('45 paiements : vingt a la fois, et la suite se lit', (
+      WidgetTester tester,
+    ) async {
+      await monterCompte(
+        tester,
+        depart: Routes.compteTuteurSousPage('paiements'),
+        taille: const Size(390, 3000),
+        surcharges: _avec(FauxPaiementsFoyer(paiements: _paiements(45))),
+      );
+      final List<String> lus = <String>[];
+      for (final String tranche in <String>[
+        '1-20 sur 45',
+        '21-40 sur 45',
+        '41-45 sur 45',
+      ]) {
+        expect(trancheMontree(tester), tranche);
+        lus.addAll(_montres(tester));
+        if (tranche.startsWith('41')) {
+          expect(pageSuivante, findsNothing);
+        } else {
+          await tester.ensureVisible(pageSuivante);
+          await tester.tap(pageSuivante);
+          await tester.pumpAndSettle();
+        }
+      }
+      expect(lus, <String>[for (int i = 1; i <= 45; i++) '$i']);
+    });
+
+    testWidgets('une page qui manque le dit, et « Réessayer » la lit', (
+      WidgetTester tester,
+    ) async {
+      final _Panne port = _Panne(paiements: _paiements(45));
+      await monterCompte(
+        tester,
+        depart: Routes.compteTuteurSousPage('paiements'),
+        taille: const Size(390, 3000),
+        surcharges: _avec(port),
+      );
+      port.enPanne = true;
+      await tester.ensureVisible(pageSuivante);
+      await tester.tap(pageSuivante);
+      await tester.pumpAndSettle();
+      expect(_texte(t.compte.tuteur.pagePaiements.echec), findsOneWidget);
+      expect(trancheMontree(tester), '21-40 sur 45');
+      port.enPanne = false;
+      await tester.tap(_texte(t.commun.etats.actions.reessayer));
+      await tester.pumpAndSettle();
+      expect(_montres(tester).first, '21');
     });
 
     testWidgets('liste vide : « Aucun paiement enregistré »', (

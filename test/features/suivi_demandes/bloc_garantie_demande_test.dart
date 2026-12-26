@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/port_garantie_demande.dart';
@@ -52,6 +53,7 @@ Future<void> _monter(
   _Port port, {
   bool horsLigne = false,
   List<String>? ouvertes,
+  PaiementAVerifier? aVerifier,
 }) async {
   await tester.pumpWidget(
     hoteRoutant(
@@ -79,6 +81,16 @@ Future<void> _monter(
       ],
       surcharges: <Override>[
         portGarantieDemandeProvider.overrideWithValue(port),
+        beneficiairesRechargeProvider.overrideWith(
+          (Ref _) async => <BeneficiaireRecharge>[
+            BeneficiaireRecharge(
+              id: 'e1',
+              prenom: 'Yusuf',
+              montantsProposes: const <Montant>[Montant(5500, 'USD')],
+              aVerifier: aVerifier,
+            ),
+          ],
+        ),
         horsLigneProvider.overrideWith(
           (Ref _) => Stream<bool>.value(horsLigne),
         ),
@@ -89,6 +101,23 @@ Future<void> _monter(
 
 void main() {
   final g = t.suiviDemandes.garantie;
+
+  testWidgets('le premier mois est a verifier : dit, et plus rien a payer', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      _Port(() async => <GarantieDemande>[_g(EtatGarantie.aPayer)]),
+      aVerifier: PaiementAVerifier(
+        reference: 'RWY-TEST-7',
+        depuis: DateTime(2026, 12, 24),
+        demande: const Montant(5500, 'USD'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('RWY-TEST-7'), findsOneWidget);
+    expect(find.text(g.payer), findsNothing);
+  });
 
   test('la ligne du serveur se lit ; une ligne illisible est ecartee', () {
     final GarantieDemande? x = GarantieDemande.depuisJson(<String, Object?>{

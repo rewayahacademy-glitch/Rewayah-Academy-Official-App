@@ -401,16 +401,14 @@ void main() {
       expect(_lieu(routeur), Routes.classePour(_classe, eleveId: _a1));
     });
 
-    testWidgets('« Historique » ouvre l Historique filtre sur l eleve et la '
-        'classe', (WidgetTester tester) async {
+    testWidgets('« Historique » ouvre l Historique de l eleve', (
+      WidgetTester tester,
+    ) async {
       final GoRouter routeur = await _monter(tester);
       await _ouvrirLaClasse(tester);
 
       await _toucher(tester, _rubrique(t.classe.historique));
-      expect(
-        _lieu(routeur),
-        '${Routes.tuteurSuivi}?eleve=$_a1&classe=$_classe',
-      );
+      expect(_lieu(routeur), '${Routes.tuteurSuivi}?eleve=$_a1');
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 2);
     });
@@ -917,27 +915,6 @@ void main() {
       expect(find.text(t.classe.pagePlanning.indisponible), findsOneWidget);
       expect(find.text(t.classe.pagePlanning.aucune), findsNothing);
       expect(find.byType(DisqueRetour), findsOneWidget);
-    });
-
-    testWidgets('bureau 1440 : la precision sous la carte des seances, '
-        'alignee sur le titre (FINITION 22 b)', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        depart: '${Routes.classeSousPage(_classe, 'planning')}?eleve=$_a1',
-        taille: const Size(1440, 900),
-      );
-      final Offset titre = tester.getTopLeft(
-        find.text(t.classe.pagePlanning.prochaines),
-      );
-      final Offset precision = tester.getTopLeft(
-        find.text(t.classe.pagePlanning.habituelIndisponible),
-      );
-      final double basCarte = tester
-          .getBottomLeft(find.byType(AppCard).last)
-          .dy;
-      expect(precision.dx, closeTo(titre.dx, 1));
-      expect(precision.dy, greaterThan(basCarte));
-      expect(tester.takeException(), isNull);
     });
 
     testWidgets('bureau 1440 : la progression garde une largeur de lecture', (

@@ -29,6 +29,7 @@ import 'package:rewayah_academy/core/comptable/modeles_comptable.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -86,9 +87,13 @@ class _Remboursements implements PortRemboursementsDirection {
   final Completer<String>? attente;
   final List<String> cles = <String>[];
   final List<String> envois = <String>[];
+  int lectures = 0;
 
   @override
-  Future<Set<String>> elevesRemboursables() async => remboursables;
+  Future<Set<String>> elevesRemboursables() async {
+    lectures++;
+    return remboursables;
+  }
 
   @override
   Future<List<PaiementRemboursable>> paiements(String profilId) async =>
@@ -335,6 +340,139 @@ void main() {
     expect(port.cles, hasLength(1));
     expect(port.envois, <String>['d1', 'd1']);
     expect(find.byKey(FeuilleRemboursement.cleEnvoye), findsOneWidget);
+  });
+
+  group('la feuille se ferme pendant l’envoi : l’issue se dit en haut, une '
+      'fois, et la liste se relit', () {
+    /// Confirme, ferme la feuille, puis laisse le serveur repondre.
+    Future<(String?, NatureAvis)> fermer(
+      WidgetTester tester,
+      _Remboursements port, {
+      Object? refus,
+    }) async {
+      await _monter(tester, _hote(_Port(), remboursements: port));
+      await _ouvrirFeuille(tester);
+      await tester.tap(find.byKey(FeuilleRemboursement.cleConfirmer));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.finance.pai.rembOui));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final BuildContext feuille = tester.element(
+        find.byType(FeuilleRemboursement),
+      );
+      final ProviderContainer c = ProviderScope.containerOf(
+        tester.element(find.byType(PaiementsBloc)),
+      );
+      Navigator.of(feuille).pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(FeuilleRemboursement), findsNothing);
+      expect(c.read(avisEphemereProvider), isNull);
+      final int avant = port.lectures;
+      refus == null
+          ? port.attente!.complete('d1')
+          : port.attente!.completeError(refus);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(port.cles, hasLength(1));
+      expect(port.lectures, greaterThan(avant));
+      final (String?, NatureAvis) dit = (
+        c.read(avisEphemereProvider),
+        c.read(avisEphemereProvider.notifier).nature,
+      );
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      return dit;
+    }
+
+    for (final IssueRemboursement parti in <IssueRemboursement>[
+      IssueRemboursement.envoye,
+      IssueRemboursement.rembourse,
+    ]) {
+      testWidgets('parti (${parti.name})', (WidgetTester tester) async {
+        final p = t.admin.finance.pai;
+        final _Remboursements port = _Remboursements(
+          attente: Completer<String>(),
+          issues: <Object>[parti],
+        );
+        expect(await fermer(tester, port), (
+          '${p.rembEnvoyeTitre}. ${p.rembEnvoyePhrase}',
+          NatureAvis.reussite,
+        ));
+        expect(port.envois, <String>['d1']);
+      });
+    }
+
+    testWidgets('refuse par le prestataire', (WidgetTester tester) async {
+      final p = t.admin.finance.pai;
+      final _Remboursements port = _Remboursements(
+        attente: Completer<String>(),
+        issues: const <Object>[IssueRemboursement.refuse],
+      );
+      expect(await fermer(tester, port), (
+        '${p.rembRefuseTitre}. ${p.rembRefusePhrase}',
+        NatureAvis.echec,
+      ));
+      expect(port.envois, <String>['d1']);
+    });
+
+    testWidgets('refuse par la base : rien n’est enregistre, rien ne part', (
+      WidgetTester tester,
+    ) async {
+      final _Remboursements port = _Remboursements(
+        attente: Completer<String>(),
+      );
+      expect(
+        await fermer(
+          tester,
+          port,
+          refus: const RefusRemboursement(MotifRefusRemboursement.autre),
+        ),
+        (t.remboursement.direction.manque.panne, NatureAvis.echec),
+      );
+      expect(port.envois, isEmpty);
+    });
+
+    testWidgets('la fonction n’existe pas : rien n’a pu partir, et c’est dit', (
+      WidgetTester tester,
+    ) async {
+      final _Remboursements port = _Remboursements(
+        attente: Completer<String>(),
+      );
+      expect(
+        await fermer(tester, port, refus: const CapaciteIndisponible('essai')),
+        (t.remboursement.direction.manque.panne, NatureAvis.echec),
+      );
+      expect(port.envois, isEmpty);
+    });
+
+    for (final (String cas, bool aLaConfirmation) in <(String, bool)>[
+      ('a la confirmation', true),
+      ('a l’envoi', false),
+    ]) {
+      testWidgets('non confirme, coupe $cas : dit ou regarder, sans promettre '
+          'de reprise', (WidgetTester tester) async {
+        final _Remboursements port = _Remboursements(
+          attente: Completer<String>(),
+          issues: <Object>[Exception('coupure')],
+        );
+        final (String? dit, NatureAvis nature) = await fermer(
+          tester,
+          port,
+          refus: aLaConfirmation ? Exception('coupure') : null,
+        );
+        expect(
+          dit,
+          t.admin.finance.pai.rembInconnuFerme(
+            montant: _argent(4654),
+            prenom: 'Bilal',
+          ),
+        );
+        expect(nature, NatureAvis.echec);
+        expect(port.envois, hasLength(aLaConfirmation ? 0 : 1));
+      });
+    }
   });
 
   // La base note « refuse » aussi quand la reponse du prestataire s'est perdue ;

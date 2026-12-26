@@ -72,6 +72,7 @@ class _Carte extends StatelessWidget {
           SizedBox(
             width: AppSpacing.respiration,
             child: VignetteRessource(
+              titre: r.title,
               couverture: CouvertureRessource.pour(r),
               compacte: true,
             ),

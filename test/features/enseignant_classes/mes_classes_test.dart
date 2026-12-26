@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/point_rappel.dart';
@@ -52,8 +50,8 @@ void main() {
         final List<ClasseListee> lignes = classesTriees(
           groupes: DonneesEnseignantDemo.groupes().reversed.toList(),
           seances: DonneesEnseignantDemo.seances(EtatDemoEnseignant.nominal),
-          cahiers: DonneesEnseignantDemo.cahiersEnRetard(
-            EtatDemoEnseignant.nominal,
+          aTerminer: PageATerminer.enMemoire(
+            DonneesEnseignantDemo.aTerminer(EtatDemoEnseignant.nominal),
           ),
           details: const <String, DetailClasse>{},
           maintenant: DonneesEnseignantDemo.maintenant,
@@ -62,37 +60,35 @@ void main() {
           lignes.map((ClasseListee l) => l.groupe.libelle).toList(),
           <String>['An-Nour', 'Al-Badr', 'Al-Ikhlas'],
         );
-        // Le cahier du 24 septembre d'Al-Badr n'est pas valide (K-45).
+        // La seance du 24 septembre d'Al-Badr attend son point (K-45).
         expect(
           lignes
-              .where((ClasseListee l) => l.cahierAValider)
+              .where((ClasseListee l) => l.pointAEcrire)
               .map((ClasseListee l) => l.groupe.libelle),
           <String>['Al-Badr'],
         );
       },
     );
 
-    test('un point attendu l emporte : la Classe ne reclame pas aussi le '
-        'cahier de la meme seance', () {
-      final List<CahierEnRetard> cahiers =
-          DonneesEnseignantDemo.cahiersEnRetard(EtatDemoEnseignant.nominal);
-      final CahierEnRetard du = cahiers.single;
+    test('une seance qui attend son point : la Classe le reclame', () {
+      final LigneATerminer due = DonneesEnseignantDemo.aTerminer(
+        EtatDemoEnseignant.nominal,
+      ).single;
       final List<ClasseListee> lignes = classesTriees(
         groupes: DonneesEnseignantDemo.groupes(),
         seances: const <SeanceEnseignant>[],
-        cahiers: cahiers,
-        points: <PointAFaire>[
-          PointAFaire(
-            seanceId: du.seanceId,
-            groupeId: du.groupeId,
-            classe: 'Al-Badr',
-            debut: du.debut,
+        aTerminer: PageATerminer.enMemoire(<LigneATerminer>[
+          LigneATerminer(
+            seanceId: due.seanceId,
+            debut: due.debut,
+            point: true,
+            groupeId: due.groupeId,
+            classe: due.classe,
           ),
-        ],
+        ]),
         details: const <String, DetailClasse>{},
         maintenant: DonneesEnseignantDemo.maintenant,
       );
-      expect(lignes.where((ClasseListee l) => l.cahierAValider), isEmpty);
       expect(
         lignes
             .where((ClasseListee l) => l.pointAEcrire)
@@ -126,7 +122,7 @@ void main() {
             groupeId: g.id,
           ),
         ],
-        cahiers: const <CahierEnRetard>[],
+        aTerminer: null,
         details: const <String, DetailClasse>{},
         maintenant: m,
       );
@@ -302,9 +298,12 @@ void main() {
                       EtatDemoEnseignant.nominal,
                     ),
                   ),
-                  cahiersEnRetardProvider.overrideWith(
-                    (Ref _) async => DonneesEnseignantDemo.cahiersEnRetard(
-                      EtatDemoEnseignant.nominal,
+                  aTerminerProvider.overrideWith(
+                    (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                      DonneesEnseignantDemo.aTerminer(
+                        EtatDemoEnseignant.nominal,
+                      ),
+                      curseur: curseur,
                     ),
                   ),
                   detailsClassesProvider.overrideWithValue(
@@ -323,7 +322,7 @@ void main() {
 
             expect(tester.takeException(), isNull);
             // Le mot entier, lisible, a cote du point, et la pastille.
-            final Finder mot = find.text(t.enseignant.classes.cahierAValider);
+            final Finder mot = find.text(t.enseignant.classes.pointAFaire);
             expect(mot, findsOneWidget);
             expect(
               find.widgetWithText(
@@ -478,8 +477,11 @@ void main() {
             seancesEnseignantProvider.overrideWith(
               (Ref _) async => seances(gs),
             ),
-            cahiersEnRetardProvider.overrideWith(
-              (Ref _) async => const <CahierEnRetard>[],
+            aTerminerProvider.overrideWith(
+              (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                const <LigneATerminer>[],
+                curseur: curseur,
+              ),
             ),
           ],
         ),
@@ -571,6 +573,34 @@ void main() {
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
     });
 
+    // Relecture de #1165 (M3) : l'heure du serveur decide du bouton.
+    for (final (String cas, Duration ecart) in const <(String, Duration)>[
+      ('en retard d une heure', Duration(hours: 1)),
+      ('en avance de deux heures', Duration(hours: -2)),
+    ]) {
+      testWidgets('telephone $cas : « Rejoindre la salle », et la bascule de '
+          'fin a l heure du serveur', (WidgetTester tester) async {
+        DateTime serveur = t0.subtract(const Duration(minutes: 2));
+        await monter(
+          tester,
+          () => serveur.subtract(ecart),
+          ecartServeur: ecart,
+        );
+        await tester.pump();
+        expect(rejoindre, findsOneWidget);
+        serveur = t0;
+        await tester.pump(const Duration(minutes: 2));
+        expect(rejoindre, findsOneWidget);
+        expect(
+          find.descendant(of: une, matching: find.byType(PastilleEtatSeance)),
+          findsOneWidget,
+        );
+        serveur = t0.add(const Duration(minutes: 61));
+        await tester.pump(const Duration(minutes: 61));
+        expect(rejoindre, findsNothing);
+      });
+    }
+
     // Captures R3 de T-20 a T-5, fr et ar : « Rejoindre la salle » (remplace
     // l'essai de C1-FENETRE).
     group('SALLE-20-ENSEIGNANT : captures R3', skip: sautSansCapture, () {
@@ -615,8 +645,11 @@ void main() {
                   seancesEnseignantProvider.overrideWith(
                     (Ref _) async => seances(gs),
                   ),
-                  cahiersEnRetardProvider.overrideWith(
-                    (Ref _) async => const <CahierEnRetard>[],
+                  aTerminerProvider.overrideWith(
+                    (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                      const <LigneATerminer>[],
+                      curseur: curseur,
+                    ),
                   ),
                 ],
               ),
@@ -754,9 +787,10 @@ void main() {
                 (Ref _) async =>
                     DonneesEnseignantDemo.seances(EtatDemoEnseignant.nominal),
               ),
-              cahiersEnRetardProvider.overrideWith(
-                (Ref _) async => DonneesEnseignantDemo.cahiersEnRetard(
-                  EtatDemoEnseignant.nominal,
+              aTerminerProvider.overrideWith(
+                (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                  DonneesEnseignantDemo.aTerminer(EtatDemoEnseignant.nominal),
+                  curseur: curseur,
                 ),
               ),
               // Sans niveau ni langue (donnees de demonstration) : la
@@ -874,8 +908,11 @@ void main() {
             seancesEnseignantProvider.overrideWith(
               (Ref _) async => deuxCreneaux(),
             ),
-            cahiersEnRetardProvider.overrideWith(
-              (Ref _) async => const <CahierEnRetard>[],
+            aTerminerProvider.overrideWith(
+              (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                const <LigneATerminer>[],
+                curseur: curseur,
+              ),
             ),
           ],
         ),

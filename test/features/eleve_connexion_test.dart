@@ -68,12 +68,26 @@ class _ProfilsPlusieurs implements ProfilsLocaux {
   Future<void> oublier(String profilId) async {}
 }
 
+/// Un appareil qui garde le jeton, mais ne sait plus lire le code personnel.
+class _CodeIllisible extends FauxStockageSecurise {
+  _CodeIllisible(this.erreur) {
+    jetons['p1'] = 'jeton-valable';
+  }
+
+  final Object erreur;
+
+  @override
+  // ignore: only_throw_errors
+  Future<String?> empreintePin(String profilId) async => throw erreur;
+}
+
 /// Monte `/connexion/eleve` sur un petit routeur qui porte aussi la saisie
 /// du code, ou l'ecran renvoie un appareil sans profil.
 Future<GoRouter> _monter(
   WidgetTester tester,
   ProfilsLocaux profils, {
   Object? extra,
+  StockageSecurise? coffre,
 }) async {
   final GoRouter routeur = GoRouter(
     initialLocation: Routes.connexionEleve,
@@ -95,7 +109,9 @@ Future<GoRouter> _monter(
       routeur,
       surcharges: <Override>[
         profilsLocauxProvider.overrideWithValue(profils),
-        stockageSecuriseProvider.overrideWithValue(FauxStockageSecurise()),
+        stockageSecuriseProvider.overrideWithValue(
+          coffre ?? FauxStockageSecurise(),
+        ),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
         lecteurQrDisponibleProvider.overrideWithValue(true),
       ],
@@ -195,6 +211,52 @@ void main() {
       expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
       expect(find.byType(SaisieCodePage), findsNothing);
     });
+
+    testWidgets('code personnel illisible : jamais un nouveau code sans celui '
+        'du parent, le jeton est oublie', (WidgetTester tester) async {
+      final _CodeIllisible coffre = _CodeIllisible(
+        const CodePersonnelIllisible(),
+      );
+      await _monter(tester, _ProfilsConnus(), coffre: coffre);
+      await tester.tap(find.text('Aminata'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.eleveConnexion.pin.creer), findsNothing);
+      expect(
+        find.text(t.eleveConnexion.profils.jetonAbsent(dePrenom: "d'Aminata")),
+        findsOneWidget,
+      );
+      expect(coffre.jetons, isEmpty);
+    });
+
+    testWidgets('lecture en panne : on le dit, rien n est oublie ni propose', (
+      WidgetTester tester,
+    ) async {
+      final _CodeIllisible coffre = _CodeIllisible(StateError('coffre ferme'));
+      await _monter(tester, _ProfilsConnus(), coffre: coffre);
+      await tester.tap(find.text('Aminata'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.eleveConnexion.pin.creer), findsNothing);
+      expect(find.text(t.eleveConnexion.pin.echec), findsOneWidget);
+      expect(coffre.jetons, isNotEmpty);
+    });
+
+    testWidgets(
+      'code personnel illisible, code du parent donne : il en choisit '
+      'un nouveau',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          _ProfilsConnus(),
+          coffre: _CodeIllisible(const CodePersonnelIllisible()),
+          extra: const ProfilLocal(
+            id: 'p1',
+            prenom: 'Aminata',
+            identifiantImmuable: '',
+          ),
+        );
+        expect(find.text(t.eleveConnexion.pin.creer), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'le profil qui arrive de la saisie passe droit au code personnel, '

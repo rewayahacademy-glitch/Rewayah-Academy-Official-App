@@ -30,6 +30,12 @@ class _Port implements PortFicheEleveDirection {
   @override
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
       ResultatDemandePaiement.demandee;
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 final FicheEleveDirection _enfant = FicheEleveDirection.depuisJson(

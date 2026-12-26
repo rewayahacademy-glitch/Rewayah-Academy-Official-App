@@ -34,6 +34,7 @@ class LigneCleValeur extends StatelessWidget {
     this.meneur,
     this.valeurForte = false,
     this.valeurEnFin = false,
+    this.valeurSerree = false,
   });
 
   /// La marge au-dessus et au-dessous de la ligne : un bandeau de profil
@@ -77,6 +78,13 @@ class LigneCleValeur extends StatelessWidget {
   /// avant la valeur, pour que le montant reste au bord. Faux par defaut : les
   /// autres lignes gardent leur valeur au debut.
   final bool valeurEnFin;
+
+  /// Vrai pour une valeur courte a cote d'une cle longue : un montant et ce qui
+  /// s'est passe. La valeur prend sa largeur (trois cinquiemes au plus), la cle
+  /// tout le reste ; a parts fixes, « Mensualite decembre 2026 » passait sur
+  /// trois lignes a cote d'un vide. Faux par defaut : une fiche garde ses
+  /// valeurs sur une meme colonne.
+  final bool valeurSerree;
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +158,11 @@ class LigneCleValeur extends StatelessWidget {
       empilee: (double largeur) =>
           grandTexte || !_cleTientEnColonne(motLong, largeur),
       valeurEnFin: valeurEnFin,
+      ecartSerre: !valeurSerree
+          ? null
+          : complement == null
+          ? 0
+          : AppSpacing.sm,
       sens: Directionality.of(context),
       children: <Widget>[texteCle, blocValeur],
     );
@@ -185,29 +198,34 @@ class LigneCleValeur extends StatelessWidget {
 /// sur deux cinquiemes et la valeur sur trois, separees de `AppSpacing.lg` ;
 /// ou empilees quand [empilee] le dit pour la largeur recue : la cle, puis
 /// `AppSpacing.xs`, puis la valeur, au bord de debut, ou de fin avec
-/// [valeurEnFin]. Contrairement a un `LayoutBuilder`, il rend ses dimensions
-/// intrinseques.
+/// [valeurEnFin]. Avec [ecartSerre] (la place entre la valeur et son
+/// complement, que la largeur naturelle d'un `Wrap` ne compte pas), la valeur
+/// prend sa largeur et la cle le reste. Contrairement a un `LayoutBuilder`, il
+/// rend ses dimensions intrinseques.
 class _Disposition extends MultiChildRenderObjectWidget {
   const _Disposition({
     required this.empilee,
     required this.valeurEnFin,
+    required this.ecartSerre,
     required this.sens,
     required super.children,
   });
 
   final bool Function(double largeur) empilee;
   final bool valeurEnFin;
+  final double? ecartSerre;
   final TextDirection sens;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenduDisposition(empilee, valeurEnFin, sens);
+      _RenduDisposition(empilee, valeurEnFin, ecartSerre, sens);
 
   @override
   void updateRenderObject(BuildContext context, _RenduDisposition rendu) {
     rendu
       ..empilee = empilee
       ..valeurEnFin = valeurEnFin
+      ..ecartSerre = ecartSerre
       ..sens = sens;
   }
 }
@@ -218,7 +236,12 @@ class _RenduDisposition extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _DonneesDisposition>,
         RenderBoxContainerDefaultsMixin<RenderBox, _DonneesDisposition> {
-  _RenduDisposition(this._empilee, this._valeurEnFin, this._sens);
+  _RenduDisposition(
+    this._empilee,
+    this._valeurEnFin,
+    this._ecartSerre,
+    this._sens,
+  );
 
   static const double _ecartLigne = AppSpacing.lg;
   static const double _ecartPile = AppSpacing.xs;
@@ -236,6 +259,13 @@ class _RenduDisposition extends RenderBox
     markNeedsLayout();
   }
 
+  double? _ecartSerre;
+  set ecartSerre(double? valeur) {
+    if (valeur == _ecartSerre) return;
+    _ecartSerre = valeur;
+    markNeedsLayout();
+  }
+
   TextDirection _sens;
   set sens(TextDirection valeur) {
     if (valeur == _sens) return;
@@ -246,8 +276,16 @@ class _RenduDisposition extends RenderBox
   RenderBox get _cle => firstChild!;
   RenderBox get _valeur => lastChild!;
 
-  double _largeurCle(double w) => (w - _ecartLigne) * 2 / 5;
-  double _largeurValeur(double w) => (w - _ecartLigne) * 3 / 5;
+  double _largeurCle(double w) => w - _ecartLigne - _largeurValeur(w);
+  double _largeurValeur(double w) {
+    final double part = (w - _ecartLigne) * 3 / 5;
+    final double? ecart = _ecartSerre;
+    if (ecart == null) return part;
+    return math.min(
+      part,
+      (_valeur.getMaxIntrinsicWidth(double.infinity) + ecart).ceilToDouble(),
+    );
+  }
 
   @override
   void setupParentData(RenderBox child) {

@@ -110,7 +110,7 @@ void main() {
     }
 
     testWidgets('enseignant seul : a la coupure, la salle se quitte '
-        'd elle-meme et son ecran de fin s affiche', (
+        'd elle-meme et le cahier s ouvre tout seul', (
       WidgetTester tester,
     ) async {
       final SalleFin salle = await monterFin(
@@ -126,7 +126,9 @@ void main() {
             margeCoupureLocale +
             const Duration(seconds: 1),
       );
-      expect(find.byType(FinSeanceEnseignant), findsOneWidget);
+      // Presence pas encore lue : le cahier s'ouvre, comme apres « Quitter ».
+      expect(find.text('cahier-ouvert'), findsOneWidget);
+      expect(find.byType(FinSeanceEnseignant), findsNothing);
       expect(find.byKey(_micro), findsNothing);
     });
   });

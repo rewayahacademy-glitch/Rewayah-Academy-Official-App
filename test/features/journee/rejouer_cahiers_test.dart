@@ -18,7 +18,8 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart'
     show
         SoumissionCahier,
-        SortCahier,
+        depotRapportsProvider,
+        fileRapportsProvider,
         cahiersEnFileProvider,
         soumissionCahierProvider;
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
@@ -63,10 +64,6 @@ class _FauxSoumission implements SoumissionCahier {
     appels++;
     return _reponses.isEmpty ? 0 : _reponses.removeAt(0);
   }
-
-  @override
-  Future<SortCahier> soumettre(CahierARendre cahier) =>
-      throw UnimplementedError('hors du test');
 }
 
 class _ReseauPilote implements ServiceReseau {
@@ -103,8 +100,9 @@ List<Override> _surcharges({
   seancesEnseignantProvider.overrideWith(
     (Ref _) async => <SeanceEnseignant>[_seance],
   ),
-  cahiersEnRetardProvider.overrideWith(
-    (Ref _) async => const <CahierEnRetard>[],
+  aTerminerProvider.overrideWith(
+    (Ref _, String? curseur) async =>
+        PageATerminer.enMemoire(const <LigneATerminer>[], curseur: curseur),
   ),
   pausePrevueProvider.overrideWith((Ref _, String _) async => null),
   valeurRegleProvider((profilId: 'ens-1', cle: CleRegle.pauseEntreCours))
@@ -137,6 +135,44 @@ Future<void> _monter(
 }
 
 void main() {
+  // La page de l'ancien cahier n'existe plus : ceux qui attendaient sur
+  // l'appareil partent quand meme.
+  test('un cahier garde part avec la cle de sa redaction, une seule fois, son '
+      'contenu intact', () async {
+    final FauxServiceEnseignant service = FauxServiceEnseignant()
+      ..erreurDepot = Exception('reseau');
+    final FauxDepotRapports depot = FauxDepotRapports();
+    final ProviderContainer conteneur = ProviderContainer(
+      overrides: <Override>[
+        serviceEnseignantProvider.overrideWithValue(service),
+        depotRapportsProvider.overrideWithValue(depot),
+      ],
+    );
+    addTearDown(conteneur.dispose);
+    await conteneur
+        .read(fileRapportsProvider)
+        .enregistrer(
+          sessionId: 's1',
+          contenuJson: '{"version":1,"session_id":"s1","eleves":[]}',
+        );
+    final SoumissionCahier soumission = conteneur.read(
+      soumissionCahierProvider,
+    );
+    expect(await soumission.rejouer(), 0, reason: 'sans reseau');
+    final List<String> cles = depot.cles;
+    expect(cles, hasLength(1));
+
+    service.erreurDepot = null;
+    expect(await soumission.rejouer(), 1);
+    expect(service.cahiersDeposes.single.cle, cles.single);
+    expect(service.cahiersDeposes.single.contenu['version'], 1);
+    expect(service.cahiersDeposes.single.contenu['session_id'], 's1');
+
+    expect(await soumission.rejouer(), 0);
+    expect(service.cahiersDeposes, hasLength(1));
+    expect(depot.cles, isEmpty);
+  });
+
   testWidgets('a l ouverture, la file part une fois et le compte s affiche', (
     WidgetTester tester,
   ) async {
@@ -151,7 +187,7 @@ void main() {
       find.text(t.enseignant.journee.cahiersEnvoyes(n: 2)),
       findsOneWidget,
     );
-    expect(find.text('2 cahiers de transmission envoyés'), findsOneWidget);
+    expect(find.text('2 points de fin de séance envoyés'), findsOneWidget);
     expect(find.byType(LocalFeedback), findsOneWidget);
   });
 
@@ -196,7 +232,7 @@ void main() {
     }
 
     expect(soumission.appels, 2);
-    expect(find.text('1 cahier de transmission envoyé'), findsOneWidget);
+    expect(find.text('1 point de fin de séance envoyé'), findsOneWidget);
   });
 
   testWidgets('une reconstruction de la page ne rejoue pas une seconde fois', (

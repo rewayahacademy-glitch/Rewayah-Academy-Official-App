@@ -1,5 +1,5 @@
-// Captures de la languette « Revenir page N » du lecteur du Coran. Saute sans
-// CAPTURE_DIR.
+// Captures de la languette « Revenir page 1 » du Coran, ouvert a la derniere
+// page lue. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

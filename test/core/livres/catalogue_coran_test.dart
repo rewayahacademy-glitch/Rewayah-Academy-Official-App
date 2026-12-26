@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/livres_classe/feuille_enseignant_donnees.g.
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 
 import '../../../tool/corpus_tanzil_sql.dart';
+import '../../support/livres_du_site.dart' show fichiersDAvant;
 
 File _fichier(RessourceLivre r) =>
     File('web/${(r.source as SourceWeb).chemin}');
@@ -85,6 +86,8 @@ void main() {
       for (final FichierLivre f in fichiersLivresClasse.values)
         if (f.ressource case final RessourceLivre r) _fichier(r).path,
       _fichier(feuilleEnseignantClasse).path,
+      // Ceux que l'application d'avant demande encore, une semaine.
+      ...fichiersDAvant,
     };
     final Set<String> presents = <String>{
       for (final File f in Directory('web/livres').listSync().whereType<File>())

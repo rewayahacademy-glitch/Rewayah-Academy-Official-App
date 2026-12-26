@@ -182,12 +182,6 @@ void main() {
             nom: 'carte de groupe, 45 min',
             texte: LibellesGroupe.dureeCarte(const Duration(minutes: 45)),
           ),
-          (
-            nom: 'cahier, 45 min de cours',
-            texte: LibellesGroupe.valeurSeule(
-              t.enseignant.cahier.duree(minutes: '45'),
-            ),
-          ),
         ]) {
       test('${cas.nom} : « 45 » a gauche de « min »', () {
         final TextPainter p = TextPainter(
@@ -242,14 +236,6 @@ void main() {
                           cle: t.controleur.historique.cleDuree,
                           valeur: LibellesGroupe.valeurSeule(
                             t.controleur.historique.duree(minutes: 45),
-                          ),
-                        ),
-                        Text(
-                          LibellesGroupe.valeurSeule(
-                            t.enseignant.cahier.dureeEtInterruption(
-                              minutes: '45',
-                              interruption: '12',
-                            ),
                           ),
                         ),
                       ],

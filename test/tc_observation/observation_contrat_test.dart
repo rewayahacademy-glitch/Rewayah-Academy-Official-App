@@ -256,7 +256,13 @@ void main() {
       }
       expect(vus, <MotifIndisponibilite>{
         MotifIndisponibilite.presenceEnVerification,
+        // Lue, et pas encore entre : « L'observation attend l'arrivee ».
+        MotifIndisponibilite.enfantAbsent,
       });
+      expect(
+        _motif(_dispo(presence: EtatPresence.enAttente)),
+        MotifIndisponibilite.enfantAbsent,
+      );
       expect(
         _dispo(presence: EtatPresence.inconnu),
         isA<ObservationIndisponible>(),
@@ -431,7 +437,12 @@ void main() {
       addTearDown(conteneur.dispose);
 
       for (final Future<Object?> lecture in <Future<Object?>>[
-        conteneur.read(portHistoriqueObservationsProvider).mesObservations(),
+        conteneur.read(portHistoriqueObservationsProvider).page((
+          enfantId: 'e1',
+          groupeId: null,
+          depuis: null,
+          ouvertes: null,
+        )),
         conteneur
             .read(portHistoriqueObservationsAdminProvider)
             .rechercher(const FiltreObservationsAdmin()),

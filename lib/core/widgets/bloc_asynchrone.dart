@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../capacites/capacite_indisponible.dart';
+import '../capacites/permission_insuffisante.dart';
 import '../fraicheur/ecran_garde.dart';
 import '../i18n/strings.g.dart';
 import '../mouvement/bascule_etat.dart';
@@ -33,14 +34,16 @@ Duration? relanceBornee(int essai, Object erreur) {
   return AppDelais.relancesAutomatiques[essai];
 }
 
-/// Une erreur qu'une relance ne change pas : capacite absente, erreur de
-/// programme, echec d'un provider dont celui-ci depend (il se relance
-/// lui-meme), refus de la base (droit `42`, donnee `22`, contrainte `23`,
-/// garde `P0`) ou de son API (`PGRST`, `403`). Une coupure du reseau, un serveur
-/// occupe (`08`, `40`, `53`, `57`), un jeton a renouveler (`PGRST3`, le
+/// Une erreur qu'une relance ne change pas : capacite absente, refus du serveur
+/// deja traduit ([RefusDuServeur] : un droit retire, une fiche qui n'existe
+/// plus), erreur de programme, echec d'un provider dont celui-ci depend (il se
+/// relance lui-meme), refus de la base (droit `42`, donnee `22`, contrainte
+/// `23`, garde `P0`) ou de son API (`PGRST`, `403`). Une coupure du reseau, un
+/// serveur occupe (`08`, `40`, `53`, `57`), un jeton a renouveler (`PGRST3`, le
 /// client le renouvelle) ou une reponse sans code restent passagers.
 bool refusSansRelance(Object erreur) {
   if (erreur is CapaciteIndisponible ||
+      erreur is RefusDuServeur ||
       erreur is Error ||
       erreur is ProviderException) {
     return true;

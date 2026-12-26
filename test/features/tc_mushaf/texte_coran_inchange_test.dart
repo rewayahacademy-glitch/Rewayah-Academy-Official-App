@@ -130,16 +130,13 @@ int _pageLue(CorpusReference reference) => reference.pages
     .firstWhere((PageCorpus p) => p.versets.isNotEmpty && p.numero > 1)
     .numero;
 
-List<Override> _surcharges(CorpusReference reference) => <Override>[
+/// [page] : la derniere page lue par la personne, ou le lecteur s'ouvre.
+List<Override> _surcharges(CorpusReference reference, int page) => <Override>[
   portCorpusCoranProvider.overrideWithValue(FauxCorpusCoran(reference)),
   portLayoutMushafProvider.overrideWithValue(const LayoutLignesIndisponible()),
   portNavigationCoranProvider.overrideWithValue(
     FauxNavigationCoran(
-      personnelle: PositionLecture(
-        page: _pageLue(reference),
-        sourate: 1,
-        verset: 1,
-      ),
+      personnelle: PositionLecture(page: page, sourate: 1, verset: 1),
     ),
   ),
 ];
@@ -199,7 +196,7 @@ void main() {
           EcranAccessibiliteDemo(
             eleve: EleveDemoAccessibilite.idriss,
             destinationInitiale: EcranAccessibiliteDemo.indexCoran,
-            surchargesCoran: _surcharges(reference),
+            surchargesCoran: _surcharges(reference, _pageLue(reference)),
           ),
           racine,
           echelle,
@@ -219,7 +216,9 @@ void main() {
     });
   }
 
-  // Le lecteur standard (`MushafPage`), telephone et ecran large.
+  // Le lecteur standard (`MushafPage`), telephone et ecran large. Il s'ouvre a la
+  // derniere page lue (« Reprendre », 24/12/2026) : ici la page 1, celle de
+  // l'empreinte, que l'ancien code montrait toujours sur un telephone.
   for (final (String nom, Size taille, double echelle)
       in <(String, Size, double)>[
         ('standard_390_x1', const Size(390, 844), 1),
@@ -231,7 +230,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final ProviderContainer racine = ProviderContainer(
-        overrides: _surcharges(reference),
+        overrides: _surcharges(reference, 1),
       );
       addTearDown(racine.dispose);
       await tester.pumpWidget(_hote(const MushafPage(), racine, echelle));

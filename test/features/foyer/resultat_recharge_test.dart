@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/finance/formulaire_paiement.dart';
 import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
+import 'package:rewayah_academy/core/finance/situation_paiement.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -67,6 +68,8 @@ FauxServiceAppairage _foyer() =>
 class _PortEtat extends RechargeFoyerFinanceDemo {
   _PortEtat(this.etat, {this.motif, this.erreur, this.date}) : super(_jeu);
 
+  VerificationPaiement? verification;
+
   EtatPaiement etat;
   final String? motif;
   final DateTime? date;
@@ -86,6 +89,7 @@ class _PortEtat extends RechargeFoyerFinanceDemo {
       date: date ?? DonneesFinanceDemo.aujourdhui,
       moyen: RailPaiement.webStripe,
       motif: motif,
+      verification: verification,
       allocations: <AllocationProfil>[
         AllocationProfil(
           profilId: _mariam,
@@ -245,7 +249,7 @@ void _aucunSucces() {
 void main() {
   final String c1 = Routes.resultatRechargePour('c1');
 
-  group('les neuf etats, tels que le port les rend', () {
+  group('les dix etats, tels que le port les rend', () {
     for (final EtatPaiement etat in EtatPaiement.values) {
       testWidgets(etat.name, (WidgetTester tester) async {
         await _monter(
@@ -412,6 +416,10 @@ void main() {
           case EtatPaiement.aVerifier:
             expect(find.text(r.aVerifierTitre), findsOneWidget);
             expect(find.byKey(ResultatRechargePage.reessayerKey), findsNothing);
+            expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
+            _aucunSucces();
+          case EtatPaiement.verifie:
+            expect(find.text(r.verifieTitre), findsOneWidget);
             expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
             _aucunSucces();
           case EtatPaiement.annule:
@@ -596,6 +604,128 @@ void main() {
     );
     expect(find.byKey(RechargeFoyerPage.payerKey), findsNothing);
     _aucunSucces();
+  });
+
+  testWidgets('a verifier, puis termine pendant que la page est ouverte : '
+      '« Actualiser » relit, et « ne payez pas » disparait', (
+    WidgetTester tester,
+  ) async {
+    final r = t.adulte.recharge.resultat;
+    final _PortEtat port = _PortEtat(EtatPaiement.aVerifier);
+    final GoRouter routeur = await _monter(tester, depart: c1, port: port);
+    expect(find.text(r.aVerifierPhrase), findsOneWidget);
+    port
+      ..etat = EtatPaiement.verifie
+      ..verification = VerificationPaiement(
+        issue: 'motif',
+        situation: SituationPaiement(
+          aJour: false,
+          reste: DonneesFinanceDemo.usd(55),
+          avant: DateTime(2027, 1, 10),
+        ),
+      );
+    await _taper(tester, find.byKey(ResultatRechargePage.actualiserKey));
+    expect(find.text(r.aVerifierPhrase), findsNothing);
+    expect(find.text(r.verifieTitre), findsOneWidget);
+    expect(
+      find.textContaining('au plus tard le 10 janvier 2027'),
+      findsOneWidget,
+    );
+    expect(find.byKey(ResultatRechargePage.actualiserKey), findsNothing);
+    // Le chemin vers le paiement : la recharge.
+    await _taper(tester, find.byKey(ResultatRechargePage.payerKey));
+    expect(_lieu(routeur).path, Routes.tuteurFoyerRecharge);
+  });
+
+  for (final (String cas, SituationPaiement s, bool payer)
+      in <(String, SituationPaiement, bool)>[
+        ('a jour', const SituationPaiement(aJour: true), false),
+        ('non dit', const SituationPaiement(), true),
+      ]) {
+    testWidgets('verifie, $cas : la phrase est vraie, et « Payer » '
+        '${payer ? 'reste offert' : 'ne se propose pas'}', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        depart: c1,
+        port: _PortEtat(EtatPaiement.verifie)
+          ..verification = VerificationPaiement(issue: 'compte', situation: s),
+      );
+      final v = t.adulte.recharge.situation;
+      expect(find.textContaining(payer ? v.inconnue : v.aJour), findsOneWidget);
+      expect(find.textContaining(payer ? v.aJour : v.inconnue), findsNothing);
+      expect(
+        find.byKey(ResultatRechargePage.payerKey),
+        payer ? findsOneWidget : findsNothing,
+      );
+      verifierUnSeulBoutonPlein(tester);
+    });
+  }
+
+  testWidgets('conteste aupres de la banque : ni « ne payez pas », ni « '
+      'verification terminee » ; ce qui reste, « Payer », et la relecture', (
+    WidgetTester tester,
+  ) async {
+    final r = t.adulte.recharge.resultat;
+    final _PortEtat port = _PortEtat(EtatPaiement.verifie)
+      ..verification = VerificationPaiement(
+        issue: 'contestation',
+        situation: SituationPaiement(
+          aJour: false,
+          reste: DonneesFinanceDemo.usd(55),
+        ),
+      );
+    await _monter(tester, depart: c1, port: port);
+    expect(find.text(r.contesteTitre), findsOneWidget);
+    // Le serveur ne donne pas de date pendant une contestation, et ne dit rien
+    // de l'acces : la page non plus.
+    expect(
+      find.text(
+        '${r.contestePhrase} '
+        '${t.adulte.recharge.situation.reste(reste: formaterMontant(DonneesFinanceDemo.usd(55)))}',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('au plus tard'), findsNothing);
+    expect(find.textContaining('suspendu'), findsNothing);
+    expect(find.text(r.verifieTitre), findsNothing);
+    expect(find.text(r.aVerifierPhrase), findsNothing);
+    expect(find.byKey(ResultatRechargePage.payerKey), findsOneWidget);
+    verifierUnSeulBoutonPlein(tester);
+    // La banque a donne raison a la famille : la page l'apprend en se relisant.
+    port.verification = const VerificationPaiement(
+      issue: 'contestation_perdue',
+      situation: SituationPaiement(aJour: true),
+    );
+    await _taper(tester, find.byKey(ResultatRechargePage.actualiserKey));
+    expect(find.text(r.contesteTitre), findsNothing);
+    expect(find.textContaining(r.verifieReprise), findsOneWidget);
+    // Peut-etre une partie seulement, et le cas encore ouvert chez la direction.
+    expect(r.verifieReprise, contains("de l'argent sur ce paiement"));
+    expect(find.text(r.repriseTitre), findsOneWidget);
+    expect(find.text(r.verifieTitre), findsNothing);
+    expect(find.byKey(ResultatRechargePage.actualiserKey), findsNothing);
+  });
+
+  testWidgets('conteste, plus rien a payer : aucun « Payer », la page se relit '
+      'encore', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      depart: c1,
+      port: _PortEtat(EtatPaiement.verifie)
+        ..verification = const VerificationPaiement(
+          issue: 'contestation',
+          situation: SituationPaiement(aJour: true),
+        ),
+    );
+    expect(find.text(t.adulte.recharge.resultat.contesteTitre), findsOneWidget);
+    expect(
+      find.textContaining(t.adulte.recharge.situation.aJour),
+      findsOneWidget,
+    );
+    expect(find.byKey(ResultatRechargePage.payerKey), findsNothing);
+    expect(find.byKey(ResultatRechargePage.actualiserKey), findsOneWidget);
   });
 
   testWidgets('R8-05 : la ligne Date ecrit « 1er novembre 2026 »', (

@@ -58,10 +58,10 @@ void main() {
   late List<String> appels;
   Future<Object?> serveur(String f, Map<String, dynamic> p) async {
     appels.add('$f ${p['p_groupe_id']}');
-    if (f == 'com_annonces_de_classe') {
+    if (f == 'com_annonces_classe_page') {
       final bool c1 = p['p_groupe_id'] == _classe1;
       return <String, dynamic>{
-        'annonces': <Object>[
+        'lignes': <Object>[
           c1
               ? _annonce(
                   _b1,
@@ -76,6 +76,9 @@ void main() {
                   libelle: 'Al-Fatiha',
                 ),
         ],
+        'total': 1,
+        'suivant': null,
+        'taille': 3,
         'peut_publier': false,
       };
     }
@@ -111,10 +114,10 @@ void main() {
     );
     final AnnoncesDeLaClasse premiere = await port.annoncesDeClasse(_classe1);
     final AnnoncesDeLaClasse seconde = await port.annoncesDeClasse(_classe2);
-    expect(premiere.annonces.map((AnnonceClasse a) => a.id), <String>[_b1]);
-    expect(seconde.annonces.map((AnnonceClasse a) => a.id), <String>[_b2]);
-    expect(premiere.annonces.single.classe.id, _classe1);
-    expect(seconde.annonces.single.classe.id, _classe2);
+    expect(premiere.lignes.map((AnnonceClasse a) => a.id), <String>[_b1]);
+    expect(seconde.lignes.map((AnnonceClasse a) => a.id), <String>[_b2]);
+    expect(premiere.lignes.single.classe.id, _classe1);
+    expect(seconde.lignes.single.classe.id, _classe2);
   });
 
   test('une seule lecture par Classe, celle de la Classe', () async {
@@ -122,6 +125,6 @@ void main() {
       serveur,
       libelles: const _Libelles(),
     ).annoncesDeClasse(_classe1);
-    expect(appels, <String>['com_annonces_de_classe $_classe1']);
+    expect(appels, <String>['com_annonces_classe_page $_classe1']);
   });
 }

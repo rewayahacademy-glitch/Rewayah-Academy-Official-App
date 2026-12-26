@@ -29,6 +29,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/livre_classe.dart';
+import '../../core/livres_classe/livre_lu.dart' show LivreLu;
 import '../../core/livres_classe/livres_classe_providers.dart'
     show livreLuProvider;
 import '../../core/mouvement/passage_salle.dart';
@@ -634,6 +635,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Rejoindre la salle ».
   DateTime? _avantSalle;
 
+  /// Le serveur vient de dire « pas encore ouverte » alors que l'heure connue
+  /// disait le contraire : elle est en doute jusqu'a sa relecture.
+  bool _heureEnDoute = false;
+
   /// Une entree est en cours : un second appel concurrent a [_entrer] est
   /// ignore, un seul jeton est demande.
   bool _entreeEnCours = false;
@@ -1024,6 +1029,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// le message de la camera ; un nouvel essai le fait revenir s'il echoue
   /// encore.
   bool _erreurCameraFermee = false;
+
+  /// Les essais de la camera : chacun redit son message.
+  int _essaisCamera = 0;
 
   /// Lot salle 3 : le pre-vol sait qu'il n'y a aucune camera ; un appui sur «
   /// camera » dit la phrase existante sans rien demander au navigateur.
@@ -1516,6 +1524,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         if (ancreLue) {
           maintenant = _maintenantServeur();
           ref.invalidate(ancreServeurMesureeProvider);
+          _heureEnDoute = true;
+          unawaited(
+            ref.read(ancreServeurMesureeProvider.future).whenComplete(() {
+              if (mounted) setState(() => _heureEnDoute = false);
+            }),
+          );
         } else {
           final AncreServeur? ancre = await ref.read(
             ancreServeurMesureeProvider.future,
@@ -1656,10 +1670,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           _impasse != CauseImpasse.connexionPerdue) {
         return;
       }
-      final DateTime? fin = detail.motif == MotifServeurSalle.terminee
-          ? detail.finUtc
-          : null;
-      _montrerFin(role, fin);
+      final bool terminee = detail.motif == MotifServeurSalle.terminee;
+      _montrerFin(
+        role,
+        terminee ? detail.finUtc : null,
+        ouvrirCahier: terminee,
+      );
     } catch (erreur) {
       journalDev('verification de fin impossible : $erreur');
     } finally {
@@ -1671,13 +1687,26 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'eleve ; pour l'enseignant, l'ecran de fin puis le cahier, comme apres «
   /// Quitter ». [fin] est l'instant du serveur quand il l'a donne ; l'heure se
   /// forme au dessin.
-  void _montrerFin(RoleSalle role, DateTime? fin) {
+  void _montrerFin(RoleSalle role, DateTime? fin, {bool ouvrirCahier = true}) {
     if (!mounted) return;
     if (role == RoleSalle.eleve) {
       setState(() {
         _finServeur = fin;
         _sortieEleve = IssueSeance.terminee;
       });
+      return;
+    }
+    // Le point s'ouvre tout seul (directeur, 25/12/2026), meme quand aucun
+    // eleve n'est venu : il clot la seance (26/12/2026). Un remplacant entre,
+    // un acces perdu, une seance annulee ou reportee n'est pas une fin de
+    // seance : l'ecran de fin seul.
+    if (ouvrirCahier &&
+        cheminPointOuvrable(
+              GoRouter.of(context).configuration,
+              widget.seanceId,
+            ) !=
+            null) {
+      _ouvrirCahier();
       return;
     }
     final VueSeance? vue = DepuisSalle.vue(
@@ -1691,7 +1720,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       ),
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
-      monProfil: ref.read(sessionProvider).profileId,
+      monProfil: widget.eleveId ?? ref.read(sessionProvider).profileId,
       nomClasse: _nomClasse(ref, role, ecoute: false),
       // UX-043 : le serveur a dit la seance terminee. Revue adverse finale
       // du 04/12 (point 6) : l'heure dite est celle de la fin de la seance
@@ -1706,9 +1735,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               bornes: _bornesLues(watch: false),
             )?.finPrevueUtc ??
             ref.read(horlogeChronoProvider)(),
-        cahierACompleter: _pointAEcrire(
-          ref.read(presenceSeanceProvider(widget.seanceId)).value,
-        ),
+        cahierACompleter: ouvrirCahier,
       ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
@@ -1886,10 +1913,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             // Apres « Quitter », la seance continue.
             fin: FinSeance(
               finA: ref.read(horlogeChronoProvider)(),
-              cahierACompleter: _pointAEcrire(
-                ref.read(presenceSeanceProvider(widget.seanceId)).value,
-              ),
+              cahierACompleter: true,
               close: false,
+              coursFini: apresLaFin || _coursFini(),
             ),
           )
         : null;
@@ -1947,13 +1973,15 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ref.read(horlogeChronoProvider)().isBefore(bornes.debutUtc);
   }
 
-  /// Un point de fin de seance est-il a ecrire ? Le serveur n'en attend un que
-  /// si un eleve au moins est venu. Presence illisible : oui, comme avant.
-  bool _pointAEcrire(List<PresenceParticipant>? presence) =>
-      presence == null ||
-      presence.any(
-        (PresenceParticipant p) => !p.estEnseignant && p.entreLe != null,
-      );
+  /// La fin prevue du cours est passee, a l'horloge du chrono. Bornes inconnues :
+  /// vrai, le point reste propose et le serveur dit s'il est trop tot.
+  bool _coursFini() {
+    final DateTime? fin = finDeSalle(
+      acces: _acces,
+      bornes: _bornesLues(watch: false),
+    )?.finPrevueUtc;
+    return fin == null || !ref.read(horlogeChronoProvider)().isBefore(fin);
+  }
 
   /// La sortie du controleur, sans fenetre de confirmation (UX_REVIEW_08 n° 4 d
   /// : une sortie normale, sans consequence serieuse).
@@ -2256,15 +2284,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// **L'invariant du catalogue est tenu** : la sortie de `ENS-03` mene a
-  /// `ENS-04` (via CLV-10) et a rien d'autre. `go` et non `push` : la salle
-  /// ne doit rester sous aucune pile, l'ADR-005 lui interdit d'etre revenue
-  /// en arriere.
+  /// Ouvre le point de fin de seance, la seule page de fin. `go` et non `push` :
+  /// la salle ne doit rester sous aucune pile (ADR-005).
   ///
-  /// `go` ne leve rien pour une adresse inconnue : il afficherait la page
-  /// d'erreur du routeur. Le chemin est donc **verifie avant** d'y aller
-  /// ([cheminPointOuvrable]) ; sans seance ou sans route, CLV-10 reste
-  /// affiche avec son message et « Reessayer ».
+  /// `go` ne leve rien pour une adresse inconnue : le chemin est donc verifie
+  /// avant ([cheminPointOuvrable]). Sans seance ou sans route, l'ecran de fin
+  /// reste et dit d'ou le point s'ecrit (« A terminer »).
   void _ouvrirCahier() {
     final GoRouter routeur = GoRouter.of(context);
     final String? chemin = cheminPointOuvrable(
@@ -2578,6 +2603,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   );
 
   Future<void> _basculerCameraUneFois(bool ouverte) async {
+    if (!ouverte) _essaisCamera++;
     if (_erreurCameraFermee) setState(() => _erreurCameraFermee = false);
     if (!ouverte && ref.read(preVolProvider).value?.cameraDisponible == false) {
       setState(() => _cameraAbsente = true);
@@ -3233,6 +3259,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // Effacee des que la camera publie. L'appel recu ne passe plus ici (cette
       // couche se masque au telephone) ; il se dit en tete de la salle
       // ([CoucheAnnonceGeste]).
+      numeroAlerte: _essaisCamera,
       alerte: (moi?.camera ?? false) || _erreurCameraFermee
           ? null
           : _cameraAbsente
@@ -3642,7 +3669,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           // La page retenue au serveur se dit « On reprend page N », pour le
           // titulaire comme pour le remplacant qui entre dans la salle.
           : t.cahierC1.onReprendPage(page: retenue),
-      couverture: CouvertureRessource.coran(t.salle.supports.coran),
+      couverture: const CouvertureRessource.coran(),
       pageArret: arret,
       // Dans l'etagere, toucher la couverture ouvre ET partage, une seule
       // action (pas d'apercu a part).
@@ -3805,14 +3832,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       envoye = false;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final bool reussi = envoye;
     setState(() {
       _envoiPartage = false;
-      _echecPartage = !envoye;
-      if (envoye) _cachePartage = false;
+      _echecPartage = !reussi;
+      if (reussi) _cachePartage = false;
     });
     // L'etat « Reessayer » reste sur l'objet ; l'avis en haut dit pourquoi, une
     // fois (regle 4).
-    if (!envoye) {
+    if (!reussi) {
       _gesteNonConfirme(
         'partage-echec',
         t.salle.gestes.partageEchecTitre,
@@ -3841,11 +3870,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       cachee = false;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final bool reussi = cachee;
     setState(() {
       _envoiPartage = false;
-      _cachePartage = cachee;
+      _cachePartage = reussi;
     });
-    if (!cachee) {
+    if (!reussi) {
       _gesteNonConfirme(
         'cacher-echec',
         t.salle.gestes.cacherEchecTitre,
@@ -3981,13 +4012,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     );
   }
 
-  /// La page ou rouvrir [support]. Un livre dont la taille ou les pages ont
-  /// change depuis se rouvre au meme endroit, pas au meme numero.
-  int? _pageRetenueDe(SupportDeSalle support) {
+  /// La page ou rouvrir [support], et si la Classe s'y etait bien arretee. Un
+  /// livre dont la taille ou les pages ont change depuis se rouvre au meme
+  /// endroit, pas au meme numero ; tant que cet endroit n'est pas trouve, ou si
+  /// son fichier n'arrive pas, il s'ouvre a son debut, et l'etagere le dit. Un
+  /// livre dessine a les memes pages dans tout reglage.
+  ({int page, bool connue})? _pageRetenueDe(SupportDeSalle support) {
     final PageRetenue? retenue = _retenueDe(support.id);
     if (retenue == null) return null;
     if (support is SupportLivreClasse && !support.memesPages(retenue.version)) {
-      return ref
+      final int? page =
+          support.pageRetenue(retenue.version, retenue.page) ??
+          ref
               .watch(
                 pageRetenueLivreProvider((
                   livre: support.livre,
@@ -3996,10 +4032,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                   reglage: support.reglage,
                 )),
               )
-              .value ??
-          support.borner(retenue.page);
+              .value;
+      return (page: page ?? support.borner(1), connue: page != null);
     }
-    return retenue.page > support.pages ? null : retenue.page;
+    return retenue.page > support.pages
+        ? null
+        : (page: retenue.page, connue: true);
   }
 
   /// La cle du reglage des livres : la Classe, sinon la seance.
@@ -4073,54 +4111,91 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         context,
         livre: ouvert.livre,
         reglage: ouvert.reglage,
-        onChange: (ReglageLivre r) => unawaited(_reglerLivre(ouvert.livre, r)),
+        onChange: (ReglageLivre r) => _reglerLivre(ouvert.livre, r),
       );
 
   /// Le dernier reglage touche, pas encore a l'ecran ; `null` sinon.
   ReglageLivre? _reglageVoulu;
 
+  /// Le changement en route.
+  Future<ReglageLivre>? _reglageEnRoute;
+
+  static const String _tailleEchec = 'taille-echec';
+
   /// Le choix de l'enseignant vaut pour cette Classe, tout de suite et la
   /// prochaine fois. Le livre garde le meme endroit ; si la classe voit la meme
-  /// page, elle suit. De deux choix rapproches, le dernier reste.
-  Future<void> _reglerLivre(LivreClasse livre, ReglageLivre reglage) async {
-    ref.read(reglageDeClasseProvider(_cleReglage).notifier).choisir(reglage);
+  /// page, elle suit. De deux choix rapproches, le dernier reste. Rend le
+  /// reglage qui vaut ensuite : celui d'avant quand ces pages n'arrivent pas.
+  Future<ReglageLivre> _reglerLivre(LivreClasse livre, ReglageLivre reglage) {
     _reglageVoulu = reglage;
-    await _unALaFois('reglage-livre', () async {
-      while (_reglageVoulu != null) {
-        final ReglageLivre vers = _reglageVoulu!;
-        _reglageVoulu = null;
-        await _appliquerReglage(livre, vers);
-        if (!mounted) return;
-      }
-    });
+    return _reglageEnRoute ??= _suivreLeChoix(livre)
+        .whenComplete(() => _reglageEnRoute = null);
   }
 
-  Future<void> _appliquerReglage(LivreClasse livre, ReglageLivre vers) async {
-    ContenuPresente? classe() => ref.read(contenuPresenteProvider).value;
-    final List<SupportDeSalle> connus = ref.read(supportsDeSalleProvider);
-    final ContenuPresente? lue = _lecture ?? classe();
-    final SupportDeSalle? ouvert = lue == null
-        ? null
-        : supportDeSalleDe(lue, connus);
-    if (lue == null || ouvert is! SupportLivreClasse || ouvert.livre != livre) {
-      return;
-    }
-    final SupportLivreClasse nouveau = SupportLivreClasse(livre, vers);
-    if (nouveau.version == ouvert.version) return;
-    int page = nouveau.borner(lue.page);
-    try {
-      page = await pageAuMemeEndroit(
-        livre,
-        de: ouvert.reglage,
-        vers: vers,
-        page: lue.page,
-        lire: (String fichier) => ref.read(livreLuProvider(fichier).future),
+  Future<ReglageLivre> _suivreLeChoix(LivreClasse livre) async {
+    ReglageLivre vers, ici;
+    do {
+      vers = _reglageVoulu!;
+      _reglageVoulu = null;
+      ici = await _appliquerReglage(livre, vers);
+    } while (mounted && _reglageVoulu != null);
+    if (mounted && ici != vers) {
+      _gesteNonConfirme(
+        _tailleEchec,
+        t.salle.gestes.tailleEchecTitre,
+        t.salle.gestes.tailleEchec,
       );
-    } on Object catch (erreur) {
-      // Le livre n'est pas arrive : la page le dira, avec « Reessayer ».
-      journalDev('meme endroit introuvable : $erreur');
     }
-    if (!mounted) return;
+    return ici;
+  }
+
+  Future<ReglageLivre> _appliquerReglage(
+    LivreClasse livre,
+    ReglageLivre vers,
+  ) async {
+    ContenuPresente? classe() => ref.read(contenuPresenteProvider).value;
+    Future<LivreLu> lire(String fichier) {
+      // Un fichier qui n'etait pas arrive se redemande.
+      if (ref.read(livreLuProvider(fichier)).hasError) {
+        ref.invalidate(livreLuProvider(fichier));
+      }
+      return ref.read(livreLuProvider(fichier).future);
+    }
+
+    final SupportLivreClasse nouveau = SupportLivreClasse(livre, vers);
+    final List<SupportDeSalle> connus = ref.read(supportsDeSalleProvider);
+    ContenuPresente? lue;
+    int page;
+    // Une page tournee pendant l'attente : on repart d'elle.
+    do {
+      lue = _lecture ?? classe();
+      final SupportDeSalle? ouvert = lue == null
+          ? null
+          : supportDeSalleDe(lue, connus);
+      if (lue == null ||
+          ouvert is! SupportLivreClasse ||
+          ouvert.livre != livre ||
+          ouvert.version == nouveau.version) {
+        _retenirReglage(vers);
+        return vers;
+      }
+      try {
+        page = await pageAuMemeEndroit(
+          livre,
+          de: ouvert.reglage,
+          vers: vers,
+          page: lue.page,
+          lire: lire,
+        );
+        // La page est la avant de prendre la place de l'autre.
+        await lire(vers.plan(livre).voletDe(page).fichier);
+      } on Object catch (erreur) {
+        journalDev('taille pas arrivee : $erreur');
+        return ouvert.reglage;
+      }
+      if (!mounted) return vers;
+    } while (!_memePage(lue, _lecture ?? classe()));
+    _retenirReglage(vers);
     final ContenuPresente? voit = classe();
     final bool suit =
         voit != null &&
@@ -4132,9 +4207,26 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       presentePar: ref.read(sessionProvider).profileId ?? '',
       emisLe: DateTime.now(),
     );
-    setState(() => _lecture = la);
+    setState(() {
+      _lecture = la;
+      // L'avis d'un essai d'avant ne dit plus vrai.
+      if (_annonce?.cle == const ValueKey<String>(_tailleEchec)) {
+        _annonce = null;
+      }
+    });
     if (suit) await _partagerLue(la);
+    return vers;
   }
+
+  /// Vrai quand [a] et [b] montrent la meme page du meme document.
+  static bool _memePage(ContenuPresente a, ContenuPresente? b) =>
+      b != null &&
+      a.support == b.support &&
+      a.version == b.version &&
+      a.page == b.page;
+
+  void _retenirReglage(ReglageLivre reglage) =>
+      ref.read(reglageDeClasseProvider(_cleReglage).notifier).choisir(reglage);
 
   /// Un support de la salle sur l'etagere, avec le meme mecanisme que le Coran.
   /// La couverture l'ouvre pour l'enseignant seul, a la page que la classe voit
@@ -4144,8 +4236,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     required int? partage,
     VoidCallback? onAllerA,
   }) {
-    final int? retenue = _pageRetenueDe(support);
-    final int? arret = partage ?? retenue;
+    final ({int page, bool connue})? retenue = _pageRetenueDe(support);
+    final int? arret = partage ?? retenue?.page;
     // Le serveur ne sait pas encore retenir la page de ce support (migration
     // non installee) : une phrase le dit, jamais une erreur.
     final bool nonRetenue = ref.watch(repriseSupportNonRetenueProvider);
@@ -4160,6 +4252,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       aValider: support.aValider,
       repere: support.repere,
       pageArret: arret,
+      auDebut: partage == null && !(retenue?.connue ?? true),
       // Ouvrir et partager, une seule action.
       onOuvrir: () => _ouvrirEtPartager(
         support.contenu(
@@ -4477,6 +4570,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ouvertureUtc: ouverture ?? AvantSalle.ouverteMaintenant,
         testerMateriel: apercu,
         entree: entree,
+        heureEnDoute: _heureEnDoute,
         // R-12 : le nom de la Classe, sous le titre de l'avant-salle.
         nomClasse: _nomClasse(
           ref,
@@ -4534,7 +4628,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // besoin du role, et un `ref.read` au moment du clic trouverait le provider
     // encore en chargement s'il n'avait jamais ete observe. La sortie tomberait
     // alors sur la racine, qui redirige, au lieu de l'accueil du role.
-    final String? monProfil = ref.watch(sessionProvider).profileId;
+    // Dans l'appel : l'eleve pour qui le tuteur a ouvert la salle, sinon la
+    // personne connectee. Sa presence et son nom sont les siens, jamais ceux du
+    // tuteur, qui n'est pas dans la seance.
+    final String? monProfil =
+        widget.eleveId ?? ref.watch(sessionProvider).profileId;
 
     // La preparation de l'enseignant, avant toute connexion. « Entrer dans la
     // classe » lance l'entree existante.
@@ -4706,8 +4804,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // ».
     final RoleSalle roleSalle = RoleSalle.depuis(_acces?.role);
     final List<CamaradeSeance> camarades = <CamaradeSeance>[
+      // Le compte de l'eleve, ou celui du parent qui a ouvert la salle pour lui.
       if (roleSalle == RoleSalle.eleve)
-        ...?ref.watch(camaradesSalleProvider).value,
+        ...?(switch (widget.eleveId) {
+          null => ref.watch(camaradesSalleProvider),
+          final String enfant => ref.watch(
+            camaradesEnfantProvider((
+              seanceId: widget.seanceId,
+              eleveId: enfant,
+            )),
+          ),
+        }).value,
       if (ref.watch(
         sessionProvider.select((SessionState s) => s.eleveAutonome),
       ))
@@ -4767,6 +4874,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // montent tous cette meme salle.
     final bool monTuteurObserve =
         vue.role == RoleSalle.eleve &&
+        // Depuis le compte du tuteur, le serveur refuse la question.
+        widget.eleveId == null &&
         (ref.watch(monTuteurObserveProvider(widget.seanceId)).value ?? false);
 
     // **L'annonce a l'enseignant, ici.** C'est la seule salle d'enseignant, ou
@@ -5495,11 +5604,11 @@ class _ErreurCamera extends StatelessWidget {
     final String cause = navigateur == null
         ? t.salle.cameraEchecAbsente
         : causeEchecCamera(navigateur);
-    // L'erreur de camera est une pilule translucente sous la ligne d'etat, dans
-    // la couche qui se masque, jamais un bloc qui pousse la page. Ce qui
+    // L'erreur de camera est une carte opaque (elle passe sur des visages)
+    // sous la ligne d'etat, dans la couche qui se masque, jamais un bloc qui pousse la page. Ce qui
     // manque, la cause et quoi faire (K-59) ; le message du navigateur va a la
     // supervision, pas a l'ecran.
-    final TextStyle style = palette.piluleSalle.applyTo(
+    final TextStyle style = palette.surfaceRaised.applyTo(
       textes.bodySmall ?? const TextStyle(),
     );
     // Le message et sa croix sont deux noeuds : le message s'annonce, la
@@ -5511,7 +5620,7 @@ class _ErreurCamera extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.sm),
         child: DecoratedBox(
-          decoration: palette.piluleSalle.decoration(
+          decoration: palette.surfaceRaised.decoration(
             borderRadius: AppRadius.arrondiLg,
           ),
           child: Padding(
@@ -5533,7 +5642,7 @@ class _ErreurCamera extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             t.salle.cameraEchec,
-                            style: palette.piluleSalle.applyTo(
+                            style: palette.surfaceRaised.applyTo(
                               textes.labelMedium ?? const TextStyle(),
                             ),
                           ),
@@ -7135,9 +7244,6 @@ class _Impasse extends StatelessWidget {
 @visibleForTesting
 String? cheminPointOuvrable(RouteConfiguration routeur, String seanceId) {
   if (seanceId.isEmpty) return null;
-  // La sortie de la salle mene au point de fin de seance, qui remplace le
-  // cahier. Le cahier reste ouvert depuis « A terminer » et la carte de la
-  // seance.
   final String chemin = Routes.pointSeancePour(seanceId);
   return routeur.findMatch(Uri.parse(chemin)).isEmpty ? null : chemin;
 }

@@ -10,6 +10,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart';
 import '../../core/livres/polices_livres.dart';
 import '../../core/mouvement/attente_apres_echec.dart';
+import '../../core/mouvement/feuilletage.dart';
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/metrique_texte_coran.dart';
@@ -18,7 +19,6 @@ import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_coran/port_navigation_coran.dart';
 import '../../core/theme/app_color_pair.dart';
-import '../../core/theme/app_defilement.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -203,7 +203,7 @@ class _Feuilleteur extends ConsumerStatefulWidget {
 }
 
 class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
-  late final PageController _controleur = PageController(
+  late final Feuillets _controleur = Feuillets(
     initialPage: _feuilletDe(widget.pageCourante),
   );
 
@@ -231,49 +231,37 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
       lectureCoranProvider.select((EtatLectureCoran e) => e.page),
       (int? _, int page) {
         final int cible = _feuilletDe(page);
-        if (!_controleur.hasClients || _controleur.page?.round() == cible) {
-          return;
-        }
-        _controleur.jumpToPage(cible);
+        if (!_controleur.hasClients || _controleur.but == cible) return;
+        _controleur.aller(cible);
       },
     );
 
-    // La physique native du feuilletage (`AppDefilement.feuilletage`), et une
-    // ouverture montee pendant le glisser hors de la vue composee au repos
-    // (`PageConstruiteAuRepos`).
-    return AppDefilement.feuilletage(context, child: _pages(context));
-  }
-
-  Widget _pages(BuildContext context) {
-    return Directionality(
-      // Le sens de lecture appartient au document, pas a l'application : on
-      // tourne les pages d'un mushaf de la droite vers la gauche, meme quand
-      // l'interface autour est en francais.
-      textDirection: TextDirection.rtl,
-      child: PageView.builder(
-        controller: _controleur,
-        // Les pages voisines sont preparees avant le geste : tourner une page
-        // ne montre jamais un cadre vide.
-        allowImplicitScrolling: true,
-        itemCount: _nombreFeuillets,
-        onPageChanged: (int feuillet) => ref
+    return Feuilletage(
+      feuillets: _controleur,
+      nombre: _nombreFeuillets,
+      onTourne: (int feuillet) {
+        // Une page demandee d'ailleurs (« Aller a », la reprise, la classe) : le
+        // feuilletage la rejoint, personne ne l'a tournee.
+        if (_feuilletDe(ref.read(lectureCoranProvider).page) == feuillet) {
+          return;
+        }
+        ref
             .read(lectureCoranProvider.notifier)
-            .allerA(_pageDe(feuillet), origine: OrigineNavigation.personnelle),
-        // Une ouverture montee pendant le glisser, hors de la vue, se compose
-        // au repos.
-        itemBuilder: (BuildContext context, int feuillet) =>
-            PageConstruiteAuRepos(
-              controleur: _controleur,
-              feuillet: feuillet,
-              child: OuvertureMushaf(
-                pageDeDroite: _pageDe(feuillet),
-                doublePage: widget.doublePage,
-                gouttiere: widget.gouttiere,
-                papier: widget.lecteur,
-                bornesEnMarge: widget.bornesEnMarge,
-                onVerset: widget.onVerset,
-              ),
-            ),
+            .allerA(_pageDe(feuillet), origine: OrigineNavigation.personnelle);
+      },
+      // Une ouverture montee pendant le glisser, hors de la vue, se compose au
+      // repos.
+      feuillet: (BuildContext context, int feuillet) => PageConstruiteAuRepos(
+        controleur: _controleur,
+        feuillet: feuillet,
+        child: OuvertureMushaf(
+          pageDeDroite: _pageDe(feuillet),
+          doublePage: widget.doublePage,
+          gouttiere: widget.gouttiere,
+          papier: widget.lecteur,
+          bornesEnMarge: widget.bornesEnMarge,
+          onVerset: widget.onVerset,
+        ),
       ),
     );
   }

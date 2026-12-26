@@ -115,7 +115,7 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
             GoRouter.of(contexte).push<void>(Routes.eleveAdulteTravail),
           ),
           // Le retour a l'Accueil famille, pour le tuteur qui suit aussi des
-          // cours (jamais pour un compte « Moi » : le routeur l'y renverrait).
+          // cours, et pour le compte « Moi » qui a ajoute un enfant.
           // Entre depuis la famille (`retour`), il y revient, sans que la
           // redirection le renvoie ici.
           onRetourAccueilFamille: _retourFamille(

@@ -83,18 +83,24 @@ void main() {
   });
 
   test('lus par le moteur, page par page, les memes 6 236 versets', () {
-    final List<VersetSql> lus = <VersetSql>[
-      for (final PageCoran p in pages)
-        for (final VersetCoran v in p.versets)
+    final List<VersetCoran> versets = <VersetCoran>[
+      for (final PageCoran p in pages) ...p.versets,
+    ];
+    expect(versets, hasLength(6236));
+    // Le texte, dans l'ordre. La page, elle, est celle que l'ecran montre
+    // (`pages_medine_test.dart`), pas celle de la migration.
+    expect(
+      empreinteVersets(<VersetSql>[
+        for (final (int i, VersetCoran v) in versets.indexed)
           (
             sourate: v.sourateNumero,
             numero: v.numero,
-            page: p.numero,
+            page: migration.versets[i].page,
             texte: v.texte,
           ),
-    ];
-    expect(lus, hasLength(6236));
-    expect(empreinteVersets(lus), _empreinteDuTexte);
+      ]),
+      _empreinteDuTexte,
+    );
     for (final PageCoran p in pages) {
       expect(p.versets, isNotEmpty, reason: 'page ${p.numero}');
       expect(p.juzNumero, migration.juzDesPages[p.numero - 1]);
@@ -122,10 +128,16 @@ void main() {
     expect(sommaire.juzDesPages, migration.juzDesPages);
   });
 
-  test('la page de chacun des 6 236 versets est celle de la migration', () {
+  test('56 versets ne sont pas a la page de la migration, qui suit une autre '
+      'edition : une page a cote, jamais plus', () {
+    int ailleurs = 0;
     for (final VersetSql v in migration.versets) {
-      expect(sommaire.pageDe(v.sourate, v.numero), v.page, reason: '$v');
+      final int page = sommaire.pageDe(v.sourate, v.numero)!;
+      if (page == v.page) continue;
+      ailleurs++;
+      expect((page - v.page).abs(), 1, reason: '$v');
     }
+    expect(ailleurs, 56);
     expect(sommaire.pageDe(0, 1), isNull);
     expect(sommaire.pageDe(115, 1), isNull);
     expect(sommaire.pageDe(1, 8), isNull);

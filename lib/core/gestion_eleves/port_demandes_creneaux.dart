@@ -509,13 +509,15 @@ class GroupeCreneau {
     this.nbDemandes = 0,
     required this.seuil,
     this.enseignantsPossibles = 0,
+    int? enseignantsActifs,
+    this.candidatsARecevoir = 0,
     this.placesRestantes = 0,
     this.pretAOuvrir = false,
     this.seuilAtteint = false,
     this.familles,
     this.creerPossible = false,
     this.tailleClasse,
-  });
+  }) : enseignantsActifs = enseignantsActifs ?? enseignantsPossibles;
 
   /// Lit un groupe du serveur.
   factory GroupeCreneau.depuisJson(Map<String, dynamic> j) {
@@ -537,6 +539,12 @@ class GroupeCreneau {
       nbDemandes: entier('nb_demandes'),
       seuil: entier('seuil'),
       enseignantsPossibles: entier('enseignants_possibles'),
+      // Un serveur d'avant 20261226398000 ne rend pas les deux parts : le
+      // nombre entier en tient lieu, comme avant.
+      enseignantsActifs: j['enseignants_actifs'] is num
+          ? entier('enseignants_actifs')
+          : null,
+      candidatsARecevoir: entier('candidats_a_recevoir'),
       placesRestantes: entier('places_restantes'),
       pretAOuvrir: j['pret_a_ouvrir'] == true,
       seuilAtteint: j['seuil_atteint'] == true,
@@ -591,14 +599,24 @@ class GroupeCreneau {
   /// Le minimum d'ouverture, celui du serveur (reglage groupe.minimum_lancement).
   final int seuil;
 
-  /// Les enseignants libres sur ce creneau (un nombre).
+  /// Ceux qui tiennent ce creneau, enseignants actifs et candidats prets
+  /// ensemble : le nombre de la vitrine et des places, jamais montre seul.
   final int enseignantsPossibles;
+
+  /// Les enseignants actifs, libres sur ce creneau.
+  final int enseignantsActifs;
+
+  /// Les candidats prets qui le tiendraient, a recevoir en entretien.
+  final int candidatsARecevoir;
 
   /// Les places restantes.
   final int placesRestantes;
 
-  /// Assez de demandes et au moins un enseignant.
+  /// Assez de demandes et au moins un enseignant ou un candidat pret.
   final bool pretAOuvrir;
+
+  /// Assez de demandes et au moins un enseignant actif : « Prete a ouvrir ».
+  bool get pretAvecActif => pretAOuvrir && enseignantsActifs > 0;
 
   /// Assez de demandes.
   final bool seuilAtteint;

@@ -140,6 +140,7 @@ bool _peutChanger(EtatPaiement etat) => switch (etat) {
   EtatPaiement.termine ||
   EtatPaiement.echec ||
   EtatPaiement.aVerifier ||
+  EtatPaiement.verifie ||
   EtatPaiement.annule ||
   EtatPaiement.perime => false,
 };
@@ -198,6 +199,9 @@ class ResultatRechargePage extends ConsumerStatefulWidget {
 
   /// « Recommencer la recharge » (annule, perime).
   static const Key recommencerKey = Key('resultat.recommencer');
+
+  /// « Payer », apres une verification qui laisse quelque chose a payer.
+  static const Key payerKey = Key('resultat.payer');
 
   /// Le retour aux paiements du foyer.
   static const Key revenirKey = Key('resultat.revenir');
@@ -619,6 +623,25 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
   }
 }
 
+/// Le paiement est conteste aupres de la banque : la verification n'est pas
+/// terminee, et l'eleve doit payer en attendant.
+bool _conteste(SuiviPaiement s) => s.verification?.issue == 'contestation';
+
+/// Ce que la verification a donne, puis ce qui reste a payer.
+String _phraseVerifie(VerificationPaiement? v) {
+  final r = t.adulte.recharge.resultat;
+  return <String>[
+    ?switch (v?.issue) {
+      'compte' => r.verifieCompte,
+      'rendu' => r.verifieRendu,
+      'contestation_perdue' => r.verifieReprise,
+      'contestation' => r.contestePhrase,
+      _ => null,
+    },
+    phraseSituation(v?.situation ?? const SituationPaiement()),
+  ].join(' ');
+}
+
 /// Le rendu d'un etat rendu par la source.
 class _ContenuResultat extends ConsumerWidget {
   const _ContenuResultat({
@@ -708,6 +731,22 @@ class _ContenuResultat extends ConsumerWidget {
             titre: r.aVerifierTitre,
             phrase: r.aVerifierPhrase,
           ),
+          EtatPaiement.verifie when _conteste(suivi) => (
+            icone: AppIcons.avertissement,
+            ton: TonEtat.avertissement,
+            titre: r.contesteTitre,
+            phrase: _phraseVerifie(suivi.verification),
+          ),
+          EtatPaiement.verifie => (
+            icone: AppIcons.succes,
+            ton: TonEtat.accent,
+            // Perdue pour une partie, la direction n'a pas toujours clos : la
+            // verification n'est pas dite terminee.
+            titre: suivi.verification?.issue == 'contestation_perdue'
+                ? r.repriseTitre
+                : r.verifieTitre,
+            phrase: _phraseVerifie(suivi.verification),
+          ),
           EtatPaiement.annule => (
             icone: AppIcons.annuler,
             ton: TonEtat.neutre,
@@ -722,7 +761,21 @@ class _ContenuResultat extends ConsumerWidget {
           ),
         };
     final bool termine = etat == EtatPaiement.termine;
-    final bool enCours = _peutChanger(etat);
+    // Une verification ou une contestation se termine sans que cette page
+    // l'apprenne seule : elle se relit, sans etre guettee.
+    final bool enCours =
+        _peutChanger(etat) ||
+        etat == EtatPaiement.aVerifier ||
+        (etat == EtatPaiement.verifie && _conteste(suivi));
+    // Verifie : rien a payer se dit seulement si le serveur l'a dit. Une somme
+    // connue mene d'abord au paiement ; inconnue, le chemin reste offert.
+    final SituationPaiement? situation = suivi.verification?.situation;
+    final bool aPayer =
+        situation?.reste != null ||
+        situation?.frais != null ||
+        situation?.aJour == false;
+    final bool peutPayer =
+        etat == EtatPaiement.verifie && (aPayer || situation?.aJour != true);
     Widget titre(String texte) => Semantics(
       header: true,
       child: Text(
@@ -824,6 +877,11 @@ class _ContenuResultat extends ConsumerWidget {
             libelle: t.adulte.recharge.verifier,
             geste: reprendre,
           ),
+          EtatPaiement.verifie when aPayer => (
+            cle: ResultatRechargePage.payerKey,
+            libelle: t.adulte.recharge.payerSeul,
+            geste: () => onReprendre(const <String, Montant>{}),
+          ),
           // En cours : aucun « Payer », seulement le retour (ne pas payer
           // deux fois).
           _ => (
@@ -843,6 +901,13 @@ class _ContenuResultat extends ConsumerWidget {
             libelle: r.changerMoyen,
             geste: reprendre,
           ),
+          EtatPaiement.verifie when peutPayer && !aPayer => (
+            cle: ResultatRechargePage.payerKey,
+            libelle: t.adulte.recharge.payerSeul,
+            geste: () => onReprendre(const <String, Montant>{}),
+          ),
+          EtatPaiement.verifie when !aPayer => null,
+          EtatPaiement.verifie ||
           EtatPaiement.preparation ||
           EtatPaiement.annule ||
           EtatPaiement.perime => (

@@ -3,6 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
+import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
@@ -26,11 +27,24 @@ void main() {
         'sorte': 'teacher_service_contract',
         'avant': '2027-01-05',
       }),
-      'Votre contrat est prêt\u00a0: lisez-le, puis signez-le avant le 5 janvier 2027.',
+      'Signez votre contrat avant le 5 janvier 2027.',
     );
     expect(
       titre(const <String, dynamic>{}),
       t.contrats.notifications.aSignerSansDate,
+    );
+  });
+
+  test('aucun mot de rangement ne passe devant la phrase', () {
+    // « Decision sur un dossier : Votre contrat est pret » etait faux.
+    expect(
+      notificationDepuis(const <String, dynamic>{
+        'id': 'n1',
+        'evenement': 'contrat_a_signer',
+        'params': <String, dynamic>{},
+        'cree_le': '2026-12-22T10:00:00Z',
+      }, titrePour: contenuNotificationPour).type,
+      TypeNotification.autre,
     );
   });
 

@@ -18,14 +18,14 @@ import '../../core/tc_groupe/group_home_vm.dart' show RoleEspaceGroupe;
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/emplacement_entree.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
-    show depassementClasseProvider;
+    show classePourDepassement, depassementClasseProvider;
 import '../../core/widgets/halo_compte.dart';
 import '../accueil_adulte/accueil_adulte_page.dart' show accueilAdulteProvider;
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
 import '../accueil_famille/salle_rejoignable.dart';
 import '../journee/journee_page.dart'
-    show maintenantJourneeProvider, rejoindreSeanceEnseignant;
+    show heureEnseignantProvider, rejoindreSeanceEnseignant;
 import '../tc_espace_groupe/entree_groupe.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 
@@ -116,19 +116,23 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
     return CadenceSeance(
-      lire: ref.watch(maintenantJourneeProvider),
+      lire: ref.watch(heureEnseignantProvider),
       instants: <DateTime>[
         for (final SeanceEnseignant s in seances)
           ...basculesSeance(
             s.debut,
             s.fin,
-            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+            grace: ref.watch(
+              depassementClasseProvider(
+                classePourDepassement(s.groupeId, s.fin),
+              ),
+            ),
           ),
       ],
       entreesServeur: <DateTime>[
         for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
       ],
-      heureServeur: heureServeurParAncre(ancre),
+      heureServeur: heureDejaServeur(ancre),
       constructeur: (DateTime maintenant) =>
           _avec(_haloEnseignant(ref, maintenant, ancre)),
     );
@@ -173,7 +177,7 @@ EtatHaloCompte? _haloEnseignant(
     carte.cta,
     debut: carte.seance.debut,
     maintenantAppareil: instant,
-    maintenantServeur: serveurAuMoment(ancre, instant),
+    maintenantServeur: instant,
   ).essaiSeulement) {
     return null;
   }

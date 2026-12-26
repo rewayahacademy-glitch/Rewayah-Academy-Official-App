@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations_page.dart';
 
+import '../support/listes_par_pages.dart' show pageEvaluationsDe;
 import 'outil_capture.dart';
 
 final DateTime _jour = DateTime(2026, 11, 10);
@@ -50,12 +51,13 @@ void main() {
           hoteCapture(
             const EvaluationsPage(),
             surcharges: <Override>[
-              evaluationsProvider.overrideWith(
-                (Ref _) async => <EvaluationAdmin>[
-                  _evaluation(0, ResultatEvaluation.reussi),
-                  _evaluation(1, ResultatEvaluation.aRevoir),
-                  _evaluation(2, ResultatEvaluation.echec),
-                ],
+              pageEvaluationsProvider.overrideWith(
+                (Ref _, ({VueEvaluations vue, String? curseur}) cle) async =>
+                    pageEvaluationsDe(<EvaluationAdmin>[
+                      _evaluation(0, ResultatEvaluation.reussi),
+                      _evaluation(1, ResultatEvaluation.aRevoir),
+                      _evaluation(2, ResultatEvaluation.echec),
+                    ], cle.vue),
               ),
             ],
           ),

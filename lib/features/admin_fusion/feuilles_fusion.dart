@@ -187,18 +187,20 @@ class _FeuilleFusionEtat extends ConsumerState<FeuilleFusion> {
       resultat = null;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final ResultatFusion? recu = resultat;
     setState(() {
       _envoi = false;
-      switch (resultat) {
+      switch (recu) {
         case null:
           _message = t.admin.fusion.fusionNonConfirmee;
         case FusionRefusee(:final String motif):
           _message = t.admin.fusion.fusionRefusee(motif: motif);
         case FusionFaite() || FusionDejaFaite():
-          _resultat = resultat;
+          _resultat = recu;
       }
     });
-    if (resultat is FusionFaite || resultat is FusionDejaFaite) _relire(ref);
+    if (recu is FusionFaite || recu is FusionDejaFaite) _relire(ref);
   }
 
   @override
@@ -455,22 +457,24 @@ class _FeuilleTransfertEtat extends ConsumerState<FeuilleTransfert> {
       resultat = null;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final ResultatTransfert? recu = resultat;
     setState(() {
       _envoi = false;
-      switch (resultat) {
+      switch (recu) {
         case null:
           _message = t.admin.fusion.transfertNonConfirme;
         case TransfertRefuse():
           _message = libelleRefusTransfert(
-            resultat,
+            recu,
             prenom: eleve.prenom,
             cible: cible.nom,
           );
         case TransfertFait() || TransfertDejaFait():
-          _resultat = resultat;
+          _resultat = recu;
       }
     });
-    if (resultat is TransfertFait || resultat is TransfertDejaFait) {
+    if (recu is TransfertFait || recu is TransfertDejaFait) {
       _relire(ref);
     }
   }

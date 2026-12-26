@@ -9,6 +9,7 @@ import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/communications/modeles_communication.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/absence_remplacement.dart';
+import '../../core/enseignant/cta_seance.dart' show pointSelonStatut;
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
@@ -58,6 +59,7 @@ import '../com_messages/entree_messages_contexte.dart';
 import '../enseignant_classes/mes_classes_page.dart' show teinteClasse;
 import '../foyer/photo_eleve.dart' show PhotoEleve;
 import '../journee/absence_remplacement_vue.dart' show PanneauOffreRemplacement;
+import '../journee/carte_nouvelle_date.dart';
 import '../journee/journee_page.dart' show dateLisible;
 import '../revue_groupe/anomalies_revue.dart';
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
@@ -70,6 +72,7 @@ import 'fiche_eleve_enseignant.dart';
 import 'preparation_seance.dart';
 import 'seances_annulees_classe.dart';
 import 'sourates_retirables_classe.dart';
+import 'valider_sourates_classe.dart';
 
 /// **Une pose, jamais une destination.** Elle s'ouvre depuis la Journee, par la
 /// carte de seance, et vit donc hors de la coquille de navigation : elle porte
@@ -346,12 +349,17 @@ class _CorpsState extends ConsumerState<_Corps> {
     // quand elle est lue, devient l'echeance proposee.
     final Widget cartes = BlocCartesClasse(
       groupeId: groupe.id,
-      prochaineSeance: ref
-          .watch(groupeProvider(groupe.id))
-          .value
-          ?.prochaineSeance
-          ?.debutUtc
-          .toLocal(),
+      prochaineSeance:
+          _prochaineSeance(
+            ref.watch(seancesEnseignantProvider).value,
+            groupe.id,
+          ) ??
+          ref
+              .watch(groupeProvider(groupe.id))
+              .value
+              ?.prochaineSeance
+              ?.debutUtc
+              .toLocal(),
     );
 
     // La Classe, dans l'ordre de lecture : seance, preparation, cartes,
@@ -361,6 +369,10 @@ class _CorpsState extends ConsumerState<_Corps> {
       // avec sa raison (la carte de seance lit l'horloge de la Classe, qui ne
       // rend jamais une seance annulee).
       SeancesAnnuleesClasse(groupeId: groupe.id, ecartApres: Ecart.vLg),
+      // Une seance reportee se dit ici comme sur l'accueil, avec sa nouvelle date
+      // a confirmer.
+      if (blocNouvellesDates(ref, groupeId: groupe.id)
+          case final Widget report) ...<Widget>[report, Ecart.vLg],
       seance,
       preparation,
       // Les reglages rares sont derriere « Reglages de la classe » ; chacun
@@ -381,6 +393,15 @@ class _CorpsState extends ConsumerState<_Corps> {
         ],
       ),
       if (_reglagesOuverts) ...<Widget>[
+        // Les sourates recitees se valident ici, et « Pret pour le petit bilan ».
+        SouratesAValiderClasse(
+          groupeId: groupe.id,
+          ecartAvant: Ecart.vSection,
+          noms: <String, String>{
+            for (final MembreSeance m in membres.requireValue)
+              m.studentId: m.prenom ?? m.identifiantImmuable,
+          },
+        ),
         // Les sourates que l'enseignant a validees dans les 24 dernieres heures
         // se retirent ici aussi ; rien quand il n'y en a pas (le serveur en
         // decide, jamais le role).
@@ -696,12 +717,38 @@ class _Seance extends ConsumerWidget {
       );
 }
 
-/// La derniere seance terminee de la Classe [groupeId], dont le cahier est
-/// depose, couvert par la semaine ou attendu ; `null` sans seance de ce genre.
+/// Le debut de la prochaine seance prevue de la Classe [groupeId], ou `null`.
+DateTime? _prochaineSeance(List<SeanceEnseignant>? seances, String groupeId) {
+  final DateTime maintenant = DateTime.now();
+  DateTime? retenue;
+  for (final SeanceEnseignant s in seances ?? const <SeanceEnseignant>[]) {
+    if (s.groupeId != groupeId ||
+        s.statut != StatutSeance.planifiee ||
+        !s.debut.isAfter(maintenant)) {
+      continue;
+    }
+    if (retenue == null || s.debut.isBefore(retenue)) retenue = s.debut;
+  }
+  return retenue;
+}
+
+/// Le point de la seance [s] reste a ecrire.
+bool _pointManque(SeanceEnseignant s, EtatsPoints points) =>
+    switch (pointSelonStatut(points.pour(s.id, s.debut), s.statut)) {
+      EtatPoint.aEcrire => true,
+      EtatPoint.envoye || EtatPoint.inconnu => false,
+      EtatPoint.sansPresent || EtatPoint.horsRegle => s.attendSonCahier,
+    };
+
+/// La derniere seance terminee de la Classe [groupeId], dont le point
+/// reste a ecrire ([points]), comme le dit sa carte dans « Classes » ; sinon la
+/// derniere terminee ; `null` sans seance de ce genre.
 SeanceEnseignant? _derniereATransmettre(
   List<SeanceEnseignant>? seances,
   String groupeId,
+  EtatsPoints points,
 ) {
+  bool attendu(SeanceEnseignant s) => _pointManque(s, points);
   SeanceEnseignant? retenue;
   for (final SeanceEnseignant s in seances ?? const <SeanceEnseignant>[]) {
     if (s.groupeId != groupeId || s.aCreer) continue;
@@ -711,7 +758,12 @@ SeanceEnseignant? _derniereATransmettre(
         s.statut == StatutSeance.eleveAbsent ||
         s.statut == StatutSeance.incidentTechnique;
     if (!terminee) continue;
-    if (retenue == null || s.fin.isAfter(retenue.fin)) retenue = s;
+    if (retenue == null ||
+        (attendu(s) == attendu(retenue)
+            ? s.fin.isAfter(retenue.fin)
+            : attendu(s))) {
+      retenue = s;
+    }
   }
   return retenue;
 }
@@ -733,32 +785,26 @@ class _Preparation extends ConsumerWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
 
-    // La transmission de la derniere seance de la Classe, lue sur les seances
-    // de l'enseignant (le serveur dit si son cahier est depose) ; « En attente
-    // d'envoi » tant qu'il reste sur cet appareil.
+    // Le point de la derniere seance de la Classe.
+    final EtatsPoints points =
+        ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible;
     final SeanceEnseignant? derniere = _derniereATransmettre(
       ref.watch(seancesEnseignantProvider).value,
       groupeId,
+      points,
     );
-    // Le point de fin de seance tient lieu de cahier quand la regle s'applique.
     // Tant que son etat n'est pas connu, la ligne se tait.
     final EtatPoint point = derniere == null
         ? EtatPoint.horsRegle
-        : (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible).pour(
-            derniere.id,
-            derniere.debut,
+        : pointSelonStatut(
+            points.pour(derniere.id, derniere.debut),
+            derniere.statut,
           );
-    final bool parPoint =
-        point == EtatPoint.aEcrire || point == EtatPoint.envoye;
     final String? transmission = derniere == null || point == EtatPoint.inconnu
         ? null
-        : point == EtatPoint.aEcrire
+        : _pointManque(derniere, points)
         ? t.enseignant.ficheGroupe.pointAttendu
-        : point == EtatPoint.envoye
-        ? pointEnvoyeDe(ref, derniere.id, maintenant: DateTime.now())
-        : derniere.attendSonCahier
-        ? t.enseignant.ficheGroupe.cahierAttendu
-        : t.enseignant.ficheGroupe.cahierEnvoye;
+        : pointEnvoyeDe(ref, derniere.id, maintenant: DateTime.now());
 
     final List<(AppIcon, String, String?)> candidates =
         <(AppIcon, String, String?)>[
@@ -781,17 +827,11 @@ class _Preparation extends ConsumerWidget {
             t.enseignant.ficheGroupe.objectif,
             preparation?.objectif,
           ),
-          (
-            parPoint ? AppIcons.suivi : AppIcons.cahier,
-            parPoint
-                ? t.enseignant.ficheGroupe.pointTitre
-                : t.enseignant.ficheGroupe.cahierTitre,
-            transmission,
-          ),
+          (AppIcons.suivi, t.enseignant.ficheGroupe.pointTitre, transmission),
         ];
-    // Le point envoye se relit, et se corrige dans son delai.
+    // Le point s'ecrit d'ici ; envoye, il se relit et se corrige.
     final Map<AppIcon, VoidCallback> ouvertures = <AppIcon, VoidCallback>{
-      if (derniere != null && point == EtatPoint.envoye)
+      if (derniere != null)
         AppIcons.suivi: () => unawaited(
           GoRouter.of(context).push<void>(Routes.pointSeancePour(derniere.id)),
         ),

@@ -1,8 +1,7 @@
 // La lecture des reponses du catalogue lecteur du serveur
-// (`bibliotheque_catalogue_lecteur`, `_recents_lecteur`, `_reprise_lecteur`).
+// (`bibliotheque_catalogue_lecteur`, `_recents_lecteur`).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_supabase.dart';
-import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_etat_offline.dart';
@@ -80,60 +79,6 @@ void main() {
       expect(
         () => CatalogueSupabase.manifestes(<String, dynamic>{}),
         throwsFormatException,
-      );
-    });
-  });
-
-  group('N4 : reprise', () {
-    test('rien a reprendre : null', () {
-      expect(CatalogueSupabase.reprise(null), isNull);
-    });
-
-    test('une page : position et date en UTC', () {
-      final ReprisLecture? r = CatalogueSupabase.reprise(<String, dynamic>{
-        'ressource': _manifeste('r-1'),
-        'position': <String, dynamic>{
-          'type_ancrage': 'page',
-          'resource_version_id': 'v-1',
-          'page': 12,
-          'sourate': null,
-          'ayah': null,
-          'section_id': null,
-          'fraction': null,
-        },
-        'vue_le': '2026-11-03T20:15:00+00:00',
-      });
-      expect(r, isNotNull);
-      expect(r!.ressource.id, 'r-1');
-      expect(r.position.typeAncrage, TypeAncrage.page);
-      expect(r.position.page, 12);
-      expect(r.position.resourceVersionId, 'v-1');
-      expect(r.vueLeUtc.isUtc, isTrue);
-      expect(r.vueLeUtc, DateTime.utc(2026, 11, 3, 20, 15));
-    });
-
-    test('un verset : sourate et ayah', () {
-      final ReprisLecture? r = CatalogueSupabase.reprise(<String, dynamic>{
-        'ressource': _manifeste('r-2', type: 'quran'),
-        'position': <String, dynamic>{
-          'type_ancrage': 'ayah',
-          'sourate': 2,
-          'ayah': 255,
-        },
-        'vue_le': '2026-11-03T20:15:00Z',
-      });
-      expect(r!.position.sourate, 2);
-      expect(r.position.ayah, 255);
-    });
-
-    test('une position incomplete ne fabrique pas de reprise', () {
-      expect(
-        CatalogueSupabase.reprise(<String, dynamic>{
-          'ressource': _manifeste('r-1'),
-          'position': <String, dynamic>{'type_ancrage': 'page'},
-          'vue_le': '2026-11-03T20:15:00Z',
-        }),
-        isNull,
       );
     });
   });

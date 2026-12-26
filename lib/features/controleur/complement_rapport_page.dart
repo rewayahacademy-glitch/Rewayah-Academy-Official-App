@@ -22,6 +22,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
@@ -37,7 +38,6 @@ import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../../core/widgets/zone_saisie.dart';
-import '../accueil_famille/bloc_seance.dart' show dateDeLAppareil;
 import 'historique_controleur.dart';
 
 /// Le motif d'un complement (libelles provisoires, D4 : absents du doc 08).
@@ -355,7 +355,7 @@ class _ComplementRapportPageState extends ConsumerState<ComplementRapportPage> {
           cle: c.cleRapport,
           valeur: c.rapportInchange(
             classe: r.classe,
-            date: dateDeLAppareil(chezMoi(r.debut)),
+            date: dateAnneeAuBesoin(chezMoi(r.debut)),
           ),
         ),
         LigneCleValeur(

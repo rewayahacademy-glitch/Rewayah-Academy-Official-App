@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
 import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/admin/seances_reportees_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -32,6 +33,7 @@ import 'package:rewayah_academy/features/admin_planning/section_seances_reportee
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
 
 import '../../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
+import '../../support/listes_par_pages.dart' show pageDe;
 import 'session_direction.dart';
 
 final DateTime _aujourdhui = DateTime(2030, 1, 10, 9);
@@ -69,7 +71,8 @@ class _Reportees implements PortSeancesReportees {
   final List<DateTime> envois = <DateTime>[];
 
   @override
-  Future<List<SeanceReportee>> lister() async => seances;
+  Future<PageCurseur<SeanceReportee>> lister({String? curseur}) async =>
+      pageDe<SeanceReportee>(seances, curseur: curseur, taille: 3);
 
   @override
   Future<String> fixer({

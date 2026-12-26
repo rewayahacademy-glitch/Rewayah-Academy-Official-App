@@ -48,20 +48,11 @@ import '../support/harnais.dart';
 /// Un Coran sans corpus : le garde mesure la page, pas sa lecture.
 class _CoranMuet implements ServiceCoran {
   @override
-  Future<String?> editionCourante() async => null;
-  @override
   Future<List<Sourate>?> sourates() async => null;
   @override
   Future<PageCoran?> page(int numero) async => null;
   @override
   Future<int?> pageDe(int sourate, int verset) async => null;
-  @override
-  Future<PositionLecture?> position(String profilId) async => null;
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async => false;
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;
 }

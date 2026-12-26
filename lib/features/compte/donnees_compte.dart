@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/capacites/port_identite_titulaire.dart';
@@ -6,6 +7,7 @@ import '../../core/capacites/port_paiements_foyer.dart';
 import '../../core/capacites/port_profil_eleve_titulaire.dart';
 import '../../core/capacites/port_support.dart';
 import '../../core/domain/enums.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/strings.g.dart';
@@ -62,11 +64,20 @@ final FutureProvider<List<AccesBeneficiaire>> accesFoyerProvider =
       return ref.watch(portAccesFoyerProvider).acces();
     });
 
-/// L'historique des paiements du foyer.
-final FutureProvider<List<PaiementFoyer>> paiementsFoyerProvider =
-    FutureProvider<List<PaiementFoyer>>((Ref ref) {
+/// L'historique des paiements du foyer, la page qui suit ce curseur (`null` :
+/// la premiere). La premiere reste une fois lue : la page qu'on rouvre la montre
+/// tout de suite, et le dernier recu s'y trouve. Les suivantes sont oubliees des
+/// qu'elles ne sont plus montrees.
+final FutureProviderFamily<PageCurseur<PaiementFoyer>, String?>
+paiementsFoyerProvider = FutureProvider.autoDispose
+    .family<PageCurseur<PaiementFoyer>, String?>((Ref ref, String? curseur) {
       surveillerPersonneConnectee(ref);
-      return ref.watch(portPaiementsFoyerProvider).historique();
+      final Future<PageCurseur<PaiementFoyer>> page = ref
+          .watch(portPaiementsFoyerProvider)
+          .historique(curseur: curseur);
+      return curseur == null
+          ? gardeeUneFoisLue(ref, paiementsFoyerProvider(null), page)
+          : page;
     });
 
 /// Les soldes des beneficiaires du foyer, pour le titulaire.

@@ -286,6 +286,23 @@ abstract final class AppTypography {
     );
   }
 
+  /// Le nom d'une lettre arabe dans la scene du jeu « Les points », compose une
+  /// fois puis mis a l'echelle. En Plus Jakarta Sans : DM Sans n'a pas les
+  /// lettres pointees (« ṣâd », « ḥâ »).
+  static TextStyle nomDeLettre({
+    required double taille,
+    required Color couleur,
+  }) => _corps(taille, 1.25, FontWeight.w700).copyWith(color: couleur);
+
+  /// Un titre ou peut se lire le nom d'une lettre arabe : ce que DM Sans n'a
+  /// pas (« ṣ », « ḥ ») se prend dans Plus Jakarta Sans.
+  static TextStyle avecNomsDeLettres(TextStyle titre) => titre.copyWith(
+    fontFamilyFallback: const <String>[
+      AppFontFamily.corps,
+      ...AppFontFamily.repli,
+    ],
+  );
+
   /// Le texte de la page du Mushaf de Medine, en UthmanicHafs, avec la police
   /// des documents en repli pour les glyphes qu'elle porte.
   static TextStyle mushaf15L({double taille = 100, double interligne = 1}) {

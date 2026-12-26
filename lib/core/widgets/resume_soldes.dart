@@ -22,6 +22,7 @@ class ResumeSoldes extends StatelessWidget {
     super.key,
     this.action,
     this.note,
+    this.aPayerRemplace,
   });
 
   /// La synthese rendue par la source.
@@ -35,6 +36,10 @@ class ResumeSoldes extends StatelessWidget {
   /// La note sous [action] dans le 4e bloc (maquette 05) ; jamais sur
   /// telephone, ou la phrase sous le total suffit.
   final String? note;
+
+  /// Ce qui se lit a la place de la somme « À payer ce mois », quand elle
+  /// compte encore un paiement deja recu ; `null` : la somme.
+  final String? aPayerRemplace;
 
   /// La largeur d'un indicateur pose en ligne, a texte 100 % : sous quatre
   /// fois cette largeur (fois l'echelle du texte), la synthese s'empile.
@@ -70,6 +75,7 @@ class ResumeSoldes extends StatelessWidget {
       total: synthese.profils,
     );
     final Widget? actionPosee = action;
+    final String? remplace = aPayerRemplace;
     final String? notePosee = note;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
@@ -93,7 +99,12 @@ class ResumeSoldes extends StatelessWidget {
           );
           final Widget aPayer = indicateur(
             t.argent.soldes.aPayer,
-            MontantArgent(synthese.aPayerCeMois, taille: TailleMontant.titre),
+            remplace == null
+                ? MontantArgent(
+                    synthese.aPayerCeMois,
+                    taille: TailleMontant.titre,
+                  )
+                : Text(remplace, style: styleValeur),
           );
           final Widget profils = indicateur(
             t.argent.soldes.profilsFinances,
@@ -145,8 +156,8 @@ class ResumeSoldes extends StatelessWidget {
             Ecart.vMd,
             LigneCleValeur(
               cle: t.argent.soldes.aPayer,
-              valeur: formaterMontant(synthese.aPayerCeMois),
-              chiffres: true,
+              valeur: remplace ?? formaterMontant(synthese.aPayerCeMois),
+              chiffres: remplace == null,
               valeurEnFin: true,
             ),
             LigneCleValeur(

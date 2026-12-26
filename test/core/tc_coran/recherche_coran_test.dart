@@ -170,7 +170,6 @@ void main() {
       corpus: CorpusTanzil(
         chargeur: ChargeurLivres(depot: DepotLivresMemoire()),
       ),
-      client: () => throw StateError('aucune requete en base'),
     ),
   );
   Future<List<String>> chercher(String requete) async => <String>[

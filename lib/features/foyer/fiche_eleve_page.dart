@@ -7,9 +7,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_accents_profils.dart';
+import '../../core/capacites/port_recharge_foyer.dart' show PaiementAVerifier;
 import '../../core/domain/enums.dart';
 import '../../core/finance/finances_profil.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/ecran_garde.dart'
+    show erreurARemplacer, valeurGardee;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -39,6 +42,7 @@ import '../acces_finance/acces_finance.dart' show accesEnPauseMagasin;
 import '../appareils/liste_appareils_eleve.dart' show EncartAppareils;
 import '../carte_membre/ligne_carte_membre.dart';
 import '../compte/ligne_matricule.dart';
+import 'bandeau_a_verifier.dart' show paiementAVerifierDe;
 import 'finances_foyer.dart';
 import 'foyer_page.dart';
 import 'ligne_membre.dart';
@@ -94,11 +98,12 @@ class PageFiche extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // La source d'abord, comme le Foyer : K1 attend `elevesDuFoyerProvider`
     // et resterait en chargement pendant les nouvelles tentatives de
-    // Riverpod sans exposer l'echec.
+    // Riverpod sans exposer l'echec. Une panne garde la fiche deja lue ; un
+    // refus la remplace ([erreurARemplacer]).
     final AsyncValue<List<EleveDuFoyer>> source = ref.watch(
       elevesDuFoyerProvider,
     );
-    final AsyncValue<List<ProfilEleveFoyer>> profils = source.hasError
+    final AsyncValue<List<ProfilEleveFoyer>> profils = erreurARemplacer(source)
         ? AsyncValue<List<ProfilEleveFoyer>>.error(
             source.error!,
             source.stackTrace ?? StackTrace.empty,
@@ -107,12 +112,9 @@ class PageFiche extends ConsumerWidget {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
 
     ProfilEleveFoyer? profil;
-    if (profils.hasValue && !profils.hasError) {
-      for (final ProfilEleveFoyer p in profils.requireValue) {
-        if (p.eleveId == eleveId) {
-          profil = p;
-        }
-      }
+    for (final ProfilEleveFoyer p
+        in valeurGardee(profils) ?? const <ProfilEleveFoyer>[]) {
+      if (p.eleveId == eleveId) profil = p;
     }
 
     final Widget corps;
@@ -681,6 +683,7 @@ class ParametresEleve extends ConsumerWidget {
             if (legendeFinances(
                   ref.watch(financesFoyerProvider),
                   profil.eleveId,
+                  aVerifier: paiementAVerifierDe(ref, profil.eleveId),
                 )
                 case final ({String? legende}) finances)
               LigneRubrique(
@@ -779,18 +782,22 @@ String? legendeCouleur(
 /// n'est lu et quand la source n'existe pas (`CapaciteIndisponible` :
 /// production, second adulte) ; sinon sa legende, l'etat financier lu, ou
 /// `null` quand la lecture a echoue ou ne rend pas ce profil (la sous-page
-/// dit pourquoi).
+/// dit pourquoi). Un paiement a verifier ([aVerifier]) passe avant l'etat, qui
+/// compte encore le mois comme du.
 ({String? legende})? legendeFinances(
   AsyncValue<FinancesFoyer> lecture,
-  String profilId,
-) {
+  String profilId, {
+  PaiementAVerifier? aVerifier,
+}) {
   if (lecture.hasError) {
     return lecture.error is CapaciteIndisponible ? null : (legende: null);
   }
   if (!lecture.hasValue) return null;
   final FinancesProfil? finance = financesParProfil(lecture)[profilId];
   return (
-    legende: finance == null
+    legende: aVerifier != null
+        ? t.adulte.recharge.aVerifier.pastille
+        : finance == null
         ? null
         : PastilleFinanciere.libelleDe(finance.etat),
   );

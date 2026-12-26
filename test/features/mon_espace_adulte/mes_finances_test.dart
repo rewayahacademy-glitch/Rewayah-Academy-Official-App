@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -53,6 +54,7 @@ import '../../support/demo/demo_adulte_page.dart';
 import '../../support/demo/finance_demo.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show sansPersonneConnectee;
+import '../../support/listes_par_pages.dart';
 import '../foyer/support_serveur_paiement.dart' show ListeAPayer;
 
 /// La finance de Mamadou, adulte seul, telle que la demonstration la rend.
@@ -84,11 +86,14 @@ class _PaiementsFoyerEspion implements PortPaiementsFoyer {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) async {
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async {
     appels.add('mouvements $profilId');
-    return DonneesFinanceDemo.mouvements(
-      JeuFoyerFinance.tousFinances,
-      profilId,
+    return PageCurseur<MouvementProfil>.enMemoire(
+      DonneesFinanceDemo.mouvements(JeuFoyerFinance.tousFinances, profilId),
+      curseur: curseur,
     );
   }
 
@@ -102,9 +107,9 @@ class _PaiementsFoyerEspion implements PortPaiementsFoyer {
   }
 
   @override
-  Future<List<PaiementFoyer>> historique() async {
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async {
     appels.add('historique');
-    return <PaiementFoyer>[];
+    return const PageCurseur<PaiementFoyer>.vide();
   }
 
   @override
@@ -128,10 +133,11 @@ class _PortMesFinances implements PortMesFinances {
   Future<FinancesProfil?> finances() => lecture();
 
   @override
-  Future<List<MouvementProfil>> mouvements() =>
-      lectureMouvements?.call() ??
-      Future<List<MouvementProfil>>.value(
-        DonneesFinanceDemo.mouvementsAdulte(_mamadou),
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) async =>
+      PageCurseur<MouvementProfil>.enMemoire(
+        await lectureMouvements?.call() ??
+            DonneesFinanceDemo.mouvementsAdulte(_mamadou),
+        curseur: curseur,
       );
 }
 
@@ -516,6 +522,27 @@ void main() {
     onMouvements: () {},
   );
   final Widget mouvements = MesMouvementsPage(onRetour: () {});
+
+  testWidgets('mes mouvements : vingt a la fois, et la suite se lit', (
+    WidgetTester tester,
+  ) async {
+    await monterPage(
+      tester,
+      mouvements,
+      port: _PortMesFinances(
+        () async => _mamadou,
+        lectureMouvements: () async => mouvementsEnNombre(45),
+      ),
+      dimension: const Size(390, 3000),
+    );
+    expect(find.byType(LigneTransaction), findsNWidgets(20));
+    expect(trancheMontree(tester), '1-20 sur 45');
+    await toucher(tester, pageSuivante);
+    await toucher(tester, pageSuivante);
+    expect(find.byType(LigneTransaction), findsNWidgets(5));
+    expect(trancheMontree(tester), '41-45 sur 45');
+    expect(pageSuivante, findsNothing);
+  });
 
   group('Etats de Mes finances', () {
     testWidgets('chargement : squelette, puis contenu', (

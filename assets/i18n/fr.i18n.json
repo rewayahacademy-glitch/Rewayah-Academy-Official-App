@@ -11,7 +11,8 @@
     "formats": {
       "dateHeure": "{date} à {heure}",
       "minutes": "{minutes} min",
-      "pageSur": "Page {page} sur {total}"
+      "pageSur": "Page {page} sur {total}",
+      "jourHeure": "{jour}, {heure}"
     },
     "roles": {
       "eleve": "Élève",
@@ -39,6 +40,7 @@
     "reessayer": "Réessayer",
     "chargement": "Chargement",
     "sansReponse": "la réponse n'est pas arrivée. Vérifiez si c'est enregistré avant de recommencer.",
+    "gesteReserve": "Votre compte ne permet pas ce geste\u00a0: il est réservé à la direction.",
     "changementNonConfirme": {
       "reseau": "Changement non confirmé\u00a0: la connexion de cet appareil est coupée ou trop lente. Il est revenu comme avant\u00a0; réessayez quand la connexion revient.",
       "indisponible": "Changement non confirmé\u00a0: Rewayah ne peut pas le traiter pour le moment. Il est revenu comme avant\u00a0; réessayez dans quelques minutes.",
@@ -467,6 +469,7 @@
       "correct": "Réseau correct",
       "faible": "Réseau faible",
       "perdu": "Réseau perdu",
+      "imageCoupee": "Image coupée",
       "onEntendMal": "On entend peut-être mal {prenom}.",
       "entendMal": "{prenom} entend peut-être mal.",
       "onVousEntendMal": "Votre connexion est faible\u00a0: on vous entend peut-être mal. Rapprochez-vous du Wi-Fi ou fermez les autres applications.",
@@ -499,6 +502,7 @@
       },
       "intro": "Touchez un document\u00a0: il s'ouvre et la classe le voit.",
       "reprise": "La classe s'était arrêtée page {page}.",
+      "auDebut": "Les pages de ce livre ont changé\u00a0: il s'ouvre au début.",
       "jamaisOuvert": "Pas encore ouvert dans cette classe.",
       "nonOuvrable": "Ce document ne s'ouvre pas encore dans la salle. La direction prépare son contenu.",
       "aValider": "À valider",
@@ -564,15 +568,16 @@
       }
     },
     "telephone": {
-      "ecrireAilleurs": "Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur."
+      "ecrireSurLaPage": "Écrire sur la page"
     },
     "sortie": {
+      "conduiteAvantLaFin": "Si vous quittez, vos élèves restent dans la salle sans vous. Vous écrirez le point de fin de séance une fois le cours fini.",
       "reduire": "Réduire la salle",
       "reduireNom": "Réduire",
       "reduireSemantique": "Réduire la salle\u00a0: la séance continue et vous entendez toujours la classe",
       "question": "Quitter la séance ?",
       "conduiteReduire": "Si vous quittez, vos élèves restent dans la salle sans vous. Réduisez plutôt la salle\u00a0: la classe continue de vous entendre, et vous revenez d'un appui sur «\u00a0Retourner dans la salle\u00a0».",
-      "conduite": "Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au cahier de transmission.",
+      "conduite": "Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au point de fin de séance.",
       "eleveReduire": "Vous sortez de l'appel. Vous pouvez revenir tant que la séance est ouverte. Pour entendre la classe sur un autre écran, réduisez plutôt la salle."
     },
     "retourner": "Retourner dans la salle",
@@ -869,8 +874,8 @@
       "quitterQuestion": "Quitter la séance\u00a0?",
       "quitterConsequence": "Vous pourrez revenir si la séance est encore ouverte.",
       "illustration": "Illustration du document",
-      "quitterCahierConsequence": "Vous passerez ensuite au cahier de transmission.",
-      "quitterCahier": "Quitter et ouvrir le cahier de transmission",
+      "quitterCahierConsequence": "Vous passerez ensuite au point de fin de séance.",
+      "quitterCahier": "Quitter et écrire le point de fin de séance",
       "rester": "Rester",
       "supports": "Bibliothèque",
       "reseau": "Réseau",
@@ -1163,9 +1168,11 @@
       "titreGuidee": "La séance est terminée.",
       "retourAccueil": "Retour à l'accueil",
       "enseignant": {
+        "cahierApresLeCours": "Après le cours",
+        "phraseAvantLaFin": "Le point de fin de séance s'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.",
         "terminee": "Terminée",
         "phrase": "Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.",
-        "phraseSansEleve": "Aucun élève n'est venu\u00a0: vous n'avez rien à écrire.",
+        "phraseSansEleve": "Vous n'avez rien à écrire pour cette séance.",
         "recapitulatif": "Récapitulatif de la séance",
         "fin": "Fin",
         "connectes": {
@@ -1216,7 +1223,7 @@
     "ouverteAilleurs": "Ce compte est déjà dans la salle sur un autre appareil",
     "ouverteAilleursDetail": "Quittez la salle sur l'autre appareil, ou touchez «\u00a0Réessayer\u00a0» pour la rejoindre ici\u00a0: l'autre appareil sortira de la salle.",
     "apresFin": {
-      "titreEnseignant": "Le cahier de transmission vous attend",
+      "titreEnseignant": "Le point de fin de séance vous attend",
       "detailEnseignant": "Il est prêt avec les informations de la séance.",
       "titreEleve": "Vous pouvez quitter la salle",
       "titreEleveTutoie": "Tu peux quitter la salle",
@@ -1278,6 +1285,8 @@
       "readmettreEchecTitre": "Retour en salle non confirmé pour {prenom}",
       "pageEchecTitre": "La page n'a pas tourné pour la classe",
       "pageEchec": "La classe est restée sur la page d'avant. Essayez de nouveau dans un instant.",
+      "tailleEchecTitre": "Ces pages ne sont pas arrivées",
+      "tailleEchec": "La page et la taille n'ont pas changé. Réessayez dans un instant.",
       "partageEchecTitre": "La page n'est pas partagée",
       "partageEchec": "La classe ne voit pas encore la page. Réessayez dans un instant.",
       "cacherEchecTitre": "La page est toujours visible",
@@ -1610,7 +1619,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le avant le {date}.",
+      "aSigner": "Signez votre contrat avant le {date}.",
       "aSignerSansDate": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le."
     },
     "direction": {
@@ -2713,9 +2722,9 @@
       "trancheInconnue": "Pas encore connue",
       "trancheNonLue": "Non lue",
       "photo": "Photo",
-      "photoLegende": "Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son enseignant, les élèves de sa classe et la direction la voient.",
-      "photoLegendeSoi": "Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre enseignant, les élèves de votre classe et la direction la voient.",
-      "photoLegendeSoiTu": "Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton enseignant, les élèves de ta classe et la direction la voient.",
+      "photoLegende": "Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son foyer, son enseignant, les élèves de sa classe et la direction la voient.",
+      "photoLegendeSoi": "Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre foyer, votre enseignant, les élèves de votre classe et la direction la voient.",
+      "photoLegendeSoiTu": "Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.",
       "photoAucune": "Pas encore de photo",
       "photoPresente": "Photo enregistrée",
       "choisir": "Choisir une photo",
@@ -6391,7 +6400,7 @@
       "dossiersDetail": "Ouvrir la file, le plus ancien en premier.",
       "demandesDetail": "Familles et enseignants attendent une réponse.",
       "foyers": "Élèves à placer",
-      "rapports": "Cahiers manquants",
+      "rapports": "Points de fin de séance manquants",
       "incidents": "Incidents (24 h)",
       "comptes": "Accès échus",
       "incidentsEtAcces": "Incidents et accès",
@@ -6760,8 +6769,8 @@
       "observationErreur": "Le réglage n'a pas pu être enregistré.",
       "observationCapaciteAbsente": "Ce réglage n'est pas encore disponible. Réessayer n'y changera rien\u00a0: une mise à jour de l'application doit d'abord être installée.",
       "cahiers": {
-        "lien": "Voir les cahiers de la classe",
-        "titre": "Cahiers de la classe",
+        "lien": "Voir les anciens cahiers de la classe",
+        "titre": "Anciens cahiers de la classe",
         "aide": "Lecture seule. Chaque ouverture d'un cahier est inscrite au journal d'audit, avec votre nom.",
         "filtre": "État",
         "filtreTous": "Tous les états",
@@ -6782,12 +6791,12 @@
         "rubriqueTravail": "Travail à préparer",
         "rubriqueObjectif": "Objectif personnel",
         "rubriqueSuite": "Suite décidée",
-        "rubriqueMotif": "Motif de l'exception"
+        "rubriqueMotif": "Pourquoi il est compté présent"
       },
       "partage": {
         "titre": "Partage des comptes rendus pédagogiques",
         "interrupteur": "Partager automatiquement avec les familles",
-        "aide": "Les familles voient les observations partageables après validation du cahier. Les notes internes restent privées.",
+        "aide": "Les familles voient les observations partageables une fois le point de fin de séance envoyé. Les notes internes restent privées.",
         "priorite": "Exception élève → classe → Réglage par défaut",
         "gererExceptions": "Gérer les exceptions individuelles",
         "indisponible": "Le réglage de partage n'est pas encore disponible.",
@@ -7394,14 +7403,14 @@
     },
     "qualite": {
       "titre": "Qualité",
-      "intro": "Les anomalies pédagogiques détectées\u00a0: rapports manquants, blocages sans suivi, évaluations en retard.",
+      "intro": "Les anomalies pédagogiques détectées : points de fin de séance manquants, blocages sans suivi, évaluations en retard.",
       "erreur": "Les anomalies n'ont pas pu être lues. Réessayez dans un instant.",
       "aucune": "Aucune anomalie détectée",
-      "aucuneDetail": "Tout est à jour\u00a0: rapports rédigés, blocages suivis, évaluations à l'heure.",
+      "aucuneDetail": "Tout est à jour : points de fin de séance envoyés, blocages suivis, évaluations à l'heure.",
       "filtreToutes": "Toutes",
       "filtreOuvertes": "Ouvertes",
       "filtreTraitees": "Traitées",
-      "groupeRapportManquant": "Rapports de séance manquants",
+      "groupeRapportManquant": "Points de fin de séance manquants",
       "groupeBlocageSansSuivi": "Blocages sans suivi",
       "groupeEvaluationEnRetard": "Évaluations en retard",
       "colonnePersonne": "Concerne",
@@ -7415,11 +7424,13 @@
       "traiterTitre": "Marquer traité\u00a0: {personne}",
       "champNote": "Note (optionnelle)",
       "traiterEnvoyer": "Marquer traité",
-      "traiterErreur": "Le traitement n'a pas abouti\u00a0: {message}",
+      "traiterErreur": "Le traitement n'a pas pu être confirmé. Vérifiez la liste avant de recommencer.",
       "depuisJours(param=jours)": {
         "one": "{jours} jour",
         "other": "{jours} jours"
-      }
+      },
+      "aucuneTraitee": "Rien n'a encore été marqué traité",
+      "aucuneTraiteeDetail": "Ce que vous marquez traité reste ici."
     },
     "regles": {
       "titre": "Règles",
@@ -7684,16 +7695,18 @@
       "champType": "Type",
       "champDatePrevue": "Date prévue",
       "planifierEnvoyer": "Planifier",
-      "planifierErreur": "La planification n'a pas abouti\u00a0: {message}",
+      "planifierErreur": "La planification n'a pas pu être confirmée. Vérifiez la liste avant de recommencer.",
+      "planifierRefus": "Rien n'a été planifié\u00a0: l'élève ou le niveau choisi n'est plus disponible. Changez votre choix.",
       "actionEnregistrerResultat": "Enregistrer le résultat",
       "actionAnnuler": "Annuler l'évaluation",
       "resultatTitre": "Résultat {deEleve}",
       "champNotes": "Notes (optionnelles)",
       "resultatEnvoyer": "Enregistrer",
-      "resultatErreur": "L'enregistrement n'a pas abouti\u00a0: {message}",
+      "resultatErreur": "L'enregistrement n'a pas pu être confirmé. Vérifiez la liste avant de recommencer.",
+      "dejaFaite": "Rien n'a changé\u00a0: cette évaluation a déjà un résultat, ou elle a été annulée.",
       "annulerTitre": "Annuler l'évaluation {deEleve}",
       "annulerEnvoyer": "Annuler",
-      "annulerErreur": "L'annulation n'a pas abouti\u00a0: {message}",
+      "annulerErreur": "L'annulation n'a pas pu être confirmée. Vérifiez la liste avant de recommencer.",
       "champMotif": "Motif",
       "motifRequis": "Un motif est requis, il s'inscrit au journal d'audit.",
       "journalisation": "Chaque planification, résultat et annulation est inscrit au journal d'audit.",
@@ -7924,6 +7937,19 @@
       "chargerSuite": "Charger les entrées plus anciennes",
       "fin": "Vous êtes remonté jusqu'à la première entrée du journal.",
       "evenements": {
+        "presenceCorrigee": "Présence corrigée par l'enseignant",
+        "creneauClasseModifie": "Horaire d'une classe modifié",
+        "eleveAjouteClasse": "Élève ajouté à une classe",
+        "secondAppareil": "Second appareil demandé dans la salle",
+        "microCoupe": "Micro coupé dans la salle",
+        "remplacementPris": "Séance prise par un remplaçant",
+        "remplacementPret": "Remplaçant prêt",
+        "remplacementPrevenu": "Alerte de remplacement envoyée",
+        "seanceReporteeNouvelleDate": "Nouvelle date de séance fixée",
+        "seanceReporteeRelance": "Nouvelle date à choisir : rappel envoyé",
+        "seanceSansEleve": "Séance sans élève",
+        "seanceClotureeAuto": "Séance close d'office",
+        "seanceReporteeAuto": "Séance reportée d'office",
         "observationEntree": "Visite d'observation commencée",
         "observationSortie": "Visite d'observation terminée",
         "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées"
@@ -8080,8 +8106,9 @@
           "etatAvantInconnu": "Ce compte a été supprimé avant que l'application garde son état d'avant. Il ne peut pas être restauré ici.",
           "erreur": "La restauration n'a pas pu être confirmée. Vérifiez la liste avant de réessayer."
         },
-        "voirPlus": "Afficher plus de comptes supprimés"
-      }
+        "classesTitre": "Sans classe pour l'instant"
+      },
+      "demande": "Suppression du compte"
     },
     "ficheEleve": {
       "fil": "Personnes",
@@ -8185,6 +8212,69 @@
         "demandePhrase": "La facture du mois est émise et la famille est prévenue.",
         "rienTitre": "Rien à payer",
         "rienPhrase": "Aucune facture ne reste à payer ce mois-ci.",
+        "aVerifier": {
+          "titre": "Paiements à vérifier",
+          "pastille": "À vérifier",
+          "ouvert": "Paiement {reference} à vérifier depuis le {depuis}\u00a0: {recu} reçus au lieu de {demande}.",
+          "ouvertSansSomme": "Paiement {reference} à vérifier depuis le {depuis}\u00a0: la somme reçue ne correspond pas aux {demande} demandés.",
+          "essai": "Paiement d'essai, sans argent réel.",
+          "traite": "Déjà rendu\u00a0: {rendu}. Déjà compté\u00a0: {compte}. Reste\u00a0: {reste}.",
+          "traiteSansReste": "Déjà rendu\u00a0: {rendu}. Déjà compté\u00a0: {compte}. Reste inconnu.",
+          "rendu": "Paiement {reference} remboursé en entier le {le}.",
+          "renduSansDate": "Paiement {reference} remboursé en entier.",
+          "compte": "Paiement {reference} compté sur le solde par {par}, le {le}.",
+          "compteSansNom": "Paiement {reference} compté sur le solde le {le}.",
+          "compteRendu": "Rendu\u00a0: {rendu}. Encore sur le solde\u00a0: {compte}.",
+          "motif": "Paiement {reference} clos par {par}, le {le}\u00a0: {motif}",
+          "motifSansNom": "Paiement {reference} clos le {le}\u00a0: {motif}",
+          "motifReste": "{reste} de ce paiement ne sont ni rendus ni comptés sur un solde.",
+          "motifSansReste": "Ce qui restait de ce paiement n'est ni rendu ni compté sur un solde.",
+          "closBanque": "Paiement {reference} clos le {le} : la banque a repris l'argent.",
+          "aJourEleve": "Plus rien à payer pour cet élève.",
+          "resteEleve": "Reste à payer pour cet élève : {reste}.",
+          "resteEleveAvant": "Reste à payer pour cet élève : {reste}, au plus tard le {date}.",
+          "rouvert": "La banque a refusé le remboursement le {le}.",
+          "conteste": "La famille conteste ce paiement auprès de sa banque depuis le {le} ({montant}).",
+          "contestePerdu": "Contestation perdue le {le}\u00a0: la banque a repris {montant}.",
+          "soldeInchange": "Aucun solde n'a été changé.",
+          "sortiDuSolde": "Cet argent n'est plus sur le solde.",
+          "compterConteste": "Tant que la banque n'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.",
+          "comptePerdu": "Après une contestation perdue, ce paiement ne se compte plus sur le solde.",
+          "compterInconnu": "La somme reçue est inconnue : elle ne se compte pas sur le solde.",
+          "contesteGagne": "Contestation gagnée le {le}.",
+          "enquete": "La banque pose une question sur ce paiement depuis le {le} ({montant}).",
+          "enqueteClose": "La question de la banque est close depuis le {le}.",
+          "doublePossible": "Remboursé en entier, et {montant} saisis pour cette famille sans la référence de ce paiement. Vérifier que ce n'est pas le même argent, puis clore.",
+          "doubleOuvertTitre": "C'est peut-être le même argent",
+          "doubleOuvert": "{montant} déjà saisis pour cette famille sans la référence de ce paiement : c'est peut-être le même argent. Vérifiez avant de compter.",
+          "doubleAutre": "{montant} saisis aussi pour cette famille sans la référence de ce paiement : c'est peut-être le même argent. À vérifier, puis à clore.",
+          "saisieLibre": "Un paiement de cette famille est à vérifier. Si c'est le même argent, saisissez sa référence.",
+          "sansGarantieEnfant": "Cet enfant n'a pas encore de classe : aucune alerte ne rappellera l'échéance de sa demande.",
+          "sansGarantieEleve": "Cet élève n'a pas encore de classe : aucune alerte ne rappellera l'échéance de sa demande.",
+          "compter": "Compter sur le solde",
+          "compterAide": "Ajouter au solde ce qui reste de ce paiement\u00a0: {reste}.",
+          "reste": "Reste de ce paiement",
+          "referencePaiement": "Référence du paiement",
+          "montantAide": "Prérempli avec ce qui reste de ce paiement.",
+          "clore": "Clore avec un motif",
+          "cloreAide": "Le mois redevient à payer. Rien n'est remboursé ni ajouté au solde.",
+          "cloreAideSansDette": "Rien n'est remboursé ni ajouté au solde.",
+          "cloreAideDouble": "Dire comment c'est réglé. Rien n'est remboursé ni ajouté au solde.",
+          "cloreFait": "Ce paiement est clos.",
+          "demandePhrase": "Un paiement est à vérifier\u00a0: la famille n'est pas relancée.",
+          "refus": {
+            "droits": "Seule la direction peut clore ce paiement.",
+            "motif": "Écrivez un motif, de 5 à 500 caractères.",
+            "contestation": "La famille conteste ce paiement auprès de sa banque, ou la banque a repris de l'argent dessus : il ne se compte pas sur le solde.",
+            "clotureContestee": "La famille conteste ce paiement : attendez la décision de la banque, puis clôturez.",
+            "introuvable": "Ce paiement n'est plus à vérifier.",
+            "autreFamille": "Cette référence est celle d'une autre famille.",
+            "dejaVerifie": "Ce paiement est déjà vérifié.",
+            "autreDevise": "Ce paiement est arrivé dans une autre devise\u00a0: rendez-le, puis clôturez avec un motif.",
+            "plusQueReste": "Il reste {reste} de ce paiement.",
+            "plusQueResteInconnu": "C'est plus que ce qui reste de ce paiement. La direction lit le reste dans le dossier de l'élève."
+          }
+        },
         "echecTitre": "Demande non confirmée",
         "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer."
       }
@@ -9175,8 +9265,6 @@
         "point": {
           "titre": "Point de fin de séance",
           "resume": "Corrigeable {heures} h après l'envoi · «\u00a0A suivi\u00a0» compte au plus {n} fois par semaine",
-          "cahierOui": "Tient lieu de cahier",
-          "cahierNon": "Ne remplace pas le cahier",
           "changer": "Changer les réglages du point",
           "intro": "Ces réglages valent pour toutes les classes, pour les points envoyés à partir de maintenant.",
           "heures": "Délai de correction d'un point envoyé",
@@ -9189,8 +9277,6 @@
           "aSuiviValeur": "{n} par semaine",
           "aSuiviMoins": "Une fois de moins",
           "aSuiviPlus": "Une fois de plus",
-          "cahier": "Le point tient lieu de cahier",
-          "cahierDetail": "Une séance qui a son point n'attend plus son cahier.",
           "confirmer": "Appliquer les réglages",
           "attente": "Envoi des réglages…",
           "erreurValeur": "Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et «\u00a0A suivi\u00a0» (0 à 7).",
@@ -9303,6 +9389,7 @@
         "rembAucun": "Aucun paiement à rembourser pour cet élève.",
         "rembRienMaintenant": "Rien à rendre pour l'instant\u00a0: un paiement est déjà rendu, en cours de remboursement, ou contesté auprès de la banque.",
         "rembErreur": "Le remboursement n'a pas pu être confirmé. Réessayez\u00a0: il ne partira qu'une fois.",
+        "rembInconnuFerme": "Nous ne savons pas si le remboursement de {montant} à {prenom} est parti. Regardez chez le prestataire de paiement avant de recommencer. S'il est déjà enregistré ici, «\u00a0Rembourser\u00a0» ne le propose plus.",
         "rembRefusePhrase": "Le prestataire de paiement l'a refusé, ou sa réponse n'est pas arrivée. Rouvrez «\u00a0Rembourser\u00a0» dans quelques minutes\u00a0: ce qui est déjà rendu y sera compté.",
         "rembRefuseTitre": "Remboursement non confirmé",
         "rembEnvoyePhrase": "Il apparaîtra au solde de l'élève quand le prestataire de paiement l'aura confirmé.",
@@ -10423,7 +10510,7 @@
     "aucunCours": "Aucun cours aujourd'hui",
     "aucunCoursDetail": "Votre prochain cours apparaîtra ici.",
     "aucunCreneau": "Aucun créneau disponible pour le moment",
-    "aucunRapport": "Aucun cahier de transmission pour l'instant",
+    "aucunRapport": "Aucun point de fin de séance pour l'instant",
     "aucunAppareil": "Aucun appareil appairé"
   },
   "pin": {
@@ -10802,6 +10889,8 @@
         "demandeAnnulee": "Votre demande est annulée. Votre compte reste ouvert.",
         "echec": "Votre demande n'a pas abouti. Votre compte n'a pas changé. Réessayez dans un instant.",
         "horsLigne": "Votre demande n'est pas partie. Refaites-la dès le retour du réseau.",
+        "sansReponse": "La réponse n'est pas arrivée, la connexion a peut-être été coupée. Vérifiez où en est votre demande avant de recommencer.",
+        "verifier": "Vérifier ma demande",
         "refuse": "Ce compte ne peut pas demander sa suppression ici."
       }
     },
@@ -10972,8 +11061,8 @@
         "echec": "La déconnexion n'a pas abouti. Réessayez dans un instant.",
         "rapportsQuestion": "Se déconnecter quand même\u00a0?",
         "rapportsConsequence(param=n)": {
-          "one": "{n} cahier de transmission n'est pas envoyé. Se déconnecter le perdra.",
-          "other": "{n} cahiers de transmission ne sont pas envoyés. Se déconnecter les perdra."
+          "one": "{n} point de fin de séance n'est pas envoyé. Se déconnecter le perdra.",
+          "other": "{n} points de fin de séance ne sont pas envoyés. Se déconnecter les perdra."
         },
         "rapportsConfirmer": "Se déconnecter quand même",
         "rapportsAnnuler": "Annuler"
@@ -11051,7 +11140,8 @@
         "statutConfirme": "Confirmé",
         "statutEnConfirmation": "En cours de confirmation",
         "refusTitre": "Paiements tenus par le titulaire du foyer",
-        "refusPhrase": "Seul le titulaire du foyer voit l'historique des paiements."
+        "refusPhrase": "Seul le titulaire du foyer voit l'historique des paiements.",
+        "echec": "Vos paiements n'ont pas pu être chargés"
       },
       "pagePreferences": {
         "notifications": "Notifications",
@@ -11085,7 +11175,19 @@
     "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
-    "suite": "Afficher la suite",
+    "mois": {
+      "sesCours": "Ses cours",
+      "mesCours": "Mes cours",
+      "precedent": "Mois précédent",
+      "suivant": "Mois suivant",
+      "jour": "Cours du {date}",
+      "vide": "Aucun cours en {mois}.",
+      "annuleOuNonTenu": "Cours annulé ou non tenu",
+      "retardOuPartielle": "Retard ou présence partielle",
+      "dernier": "Dernier cours : {date}",
+      "echec": "Les cours de ce mois n'ont pas pu être chargés",
+      "avantLePremier": "Vos séances s'afficheront ici après votre premier cours."
+    },
     "titre": "Historique",
     "detailSeance": "Détail de la séance",
     "segments": {
@@ -11141,7 +11243,6 @@
     "table": {
       "date": "Date",
       "classe": "Classe",
-      "presence": "Présence",
       "statut": "Statut"
     },
     "retour": "Retour à l'historique",
@@ -11158,11 +11259,7 @@
     "seances": {
       "videTitre": "Aucune séance passée",
       "videPhrase": "Les séances passées {dePrenom} s'afficheront ici.",
-      "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici.",
-      "filtreVideTitre": "Aucune séance ne correspond",
-      "filtreVidePhrase": "Changez les filtres pour retrouver les autres séances.",
-      "ouvrir": "Séance du {date}, {classe}, {etat}",
-      "etatAvecMotif": "{etat}\u00a0: {motif}"
+      "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici."
     },
     "observations": {
       "indisponibleTitre": "Historique des observations indisponible",
@@ -11181,8 +11278,8 @@
       "terminee": "Terminée",
       "nonRefermee": "Sortie non enregistrée",
       "eleveInconnu": "Élève",
-      "tronquee": "Seules les visites les plus récentes sont affichées.",
-      "ouvrir": "Observations du {date}, {classe}, {etat}"
+      "ouvrir": "Observations du {date}, {classe}, {etat}",
+      "echec": "Les observations n'ont pas pu être chargées"
     },
     "seance": {
       "titreSansClasse": "Séance du {date}",
@@ -11329,6 +11426,8 @@
       "accesSuspenduPaiement": "Un accès est suspendu\u00a0: le paiement du mois n'est pas reçu.",
       "accesRetabliPaiement": "L'accès est rétabli\u00a0: le paiement est reçu.",
       "paiementRecu": "Le paiement est reçu. Le solde est à jour.",
+      "paiementAVerifier": "Votre paiement est à vérifier. Ne payez pas une seconde fois\u00a0: la direction s'en occupe.",
+      "paiementVerifie": "Paiement vérifié. {situation}",
       "accesSuspenduRemboursement": "Votre mois est remboursé\u00a0: l'accès est suspendu.",
       "accesSuspenduLitige": "Un accès est suspendu\u00a0: un paiement est contesté auprès de la banque.",
       "remboursementEffectue": "Un remboursement est fait. Le solde est à jour.",
@@ -11338,10 +11437,15 @@
       "remboursementRefuse": "Remboursement refusé\u00a0: {motif}",
       "remboursementRefuseSansMotif": "Remboursement refusé.",
       "litigeOuvert": "Un paiement est contesté auprès de la banque. L'accès est suspendu pendant l'examen.",
+      "litigeOuvertAVerifier": "Un paiement que nous vérifions est contesté auprès de la banque.",
       "litigeOuvertDirection": "Une famille conteste un paiement auprès de sa banque.",
+      "litigeOuvertAVerifierDirection": "Une famille conteste un paiement à vérifier. Voyez le dossier de l'élève.",
       "litigeClosGagne": "La contestation est close\u00a0: la banque a donné raison à l'académie.",
       "litigeClosPerdu": "La contestation est close\u00a0: le paiement est remboursé, les frais vont au solde du foyer.",
+      "litigeClosAVerifier": "La contestation est close : la banque a repris de l'argent sur ce paiement.",
+      "litigeClosAVerifierFrais": "La contestation est close : la banque a repris de l'argent sur ce paiement, et les frais vont au solde du foyer.",
       "litigeClosDirection": "Une contestation de paiement est close.",
+      "litigeClosAVerifierDirection": "La contestation d'un paiement à vérifier est close. Voyez le dossier de l'élève.",
       "enseignantAffecteSoi": "Un enseignant a été affecté à votre classe.",
       "toutEstPret": "Tout est prêt\u00a0: consultez le suivi de votre demande.",
       "toutEstPretSoi": "Tout est prêt\u00a0: votre classe, votre enseignant et votre premier cours sont confirmés.",
@@ -11404,13 +11508,15 @@
       "seanceTerminee": "Une séance est terminée.",
       "seanceTermineeDe": "La séance {deClasse} du {quand} est terminée.",
       "seanceTermineeTravail": "Travail à préparer\u00a0: {travail}",
+      "seanceTermineeLecon": "La leçon est prête : ouvrez-la avant le prochain cours.",
+      "seanceTermineeRattraper": "La leçon à rattraper est prête : ouvrez-la avant le prochain cours.",
       "seanceTermineeAucunTravail": "Aucun travail à préparer.",
       "seanceTermineePresents(plural, param=n)": {
         "one": "{n} élève présent sur {total}.",
         "other": "{n} élèves présents sur {total}."
       },
-      "seanceTermineeCahierAttend": "Le cahier de transmission attend vos informations.",
-      "seanceTermineeCahierDepose": "Cahier déposé, merci.",
+      "seanceTermineeCahierAttend": "Votre point de fin de séance est à écrire.",
+      "seanceTermineeCahierDepose": "Votre point de fin de séance est envoyé.",
       "seanceTermineePhrases": "{premiere} {suite}",
       "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire.",
       "invitationEquipe": "La direction vous invite à rejoindre son équipe.",
@@ -11548,25 +11654,6 @@
       "source": "Texte du Coran\u00a0: Tanzil Project",
       "sourceLien": "tanzil.net",
       "edition": "Mushaf de Médine, riwaya Hafs"
-    },
-    "suivi": {
-      "colonneDate": "Date",
-      "colonneCours": "Cours",
-      "colonneEnseignant": "Enseignant",
-      "colonneEtat": "Présence",
-      "cours": "Cours de Coran",
-      "moi": "Ma présence",
-      "aujourdhui": "Aujourd'hui, {heure}",
-      "hier": "Hier, {heure}",
-      "date": "{date}, {heure}",
-      "annule": "Cours annulé",
-      "nonTenu": "Cours non tenu",
-      "vide": "Aucun cours pour l'instant",
-      "videDetail": "Vos cours s'afficheront ici, du plus récent au plus ancien, avec votre présence.",
-      "erreur": "Le suivi n'a pas pu être lu. Réessayez dans un instant.",
-      "tronquee": "Les {nombre} cours les plus récents sont affichés.",
-      "fin": "{nombre} cours au suivi.",
-      "finUn": "1 cours au suivi."
     }
   },
   "tuteur": {
@@ -11844,7 +11931,6 @@
       "ligneFuseau": "{heure} ({fuseau}) · {duree}",
       "aucune": "Aucune séance à venir pour l'instant",
       "aucuneDetail": "Les prochaines séances {dePrenom} apparaîtront ici dès qu'elles seront programmées.",
-      "habituelIndisponible": "Les jours habituels de la classe ne sont pas encore affichés ici\u00a0: seules les séances déjà programmées apparaissent.",
       "indisponible": "Le planning de la classe n'est pas encore relié à cet espace."
     },
     "pageTravail": {
@@ -11970,8 +12056,6 @@
         }
       },
       "remplacement": "Remplacement",
-      "rappelCahier": "Un cahier de transmission reste à valider",
-      "cahierAValider": "Cahier de transmission à valider",
       "titreClasse": "Classe {nom}",
       "publicEnfants": "Enfants",
       "publicAdultes": "Adultes",
@@ -12016,7 +12100,7 @@
       "aFinirAvantDate": "{numero} {mois} {annee}, pour {prevue} semaines prévues",
       "aFinirEnSemaines": "En {limite} semaines au plus depuis le début de l'étape",
       "renforcerNotees": "Noté le {numero} {mois} {annee}",
-      "renforcerAucun": "Rien de noté à renforcer dans les cahiers de transmission de cette classe",
+      "renforcerAucun": "Rien de noté à renforcer dans les points de fin de séance de cette classe",
       "renforcerIllisible": "Les points à renforcer n'ont pas pu être lus. Réessayez.",
       "etapeNonPubliee": "Pas encore d'étape publiée pour cet élève",
       "etapeAttenteEntretien": "En attente de l'entretien de lecture avec la direction"
@@ -12104,8 +12188,7 @@
       "horsLigne": "La photo pourra être envoyée quand la connexion reviendra."
     },
     "journee": {
-      "erreurPartiellePlusieurs": "Une partie de cette page n'a pas pu être chargée\u00a0: horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.",
-      "erreurPartiellePoints": "Vos points de fin de séance à écrire n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
+      "erreurPartiellePlusieurs": "Les horaires de prière, vos pauses et ce qui reste à terminer n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
       "lancer": "Lancer le cours",
       "preflight": "Vérifier avant le cours",
       "titre": "Aujourd'hui",
@@ -12140,7 +12223,6 @@
       "preflightIndisponible": "La vérification du matériel n'a pas abouti. Réessayez avant de lancer le cours.",
       "lancerHorsLigne": "Le cours pourra être lancé quand la connexion reviendra.",
       "erreurPartielle": "Les horaires de prière et vos pauses n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
-      "erreurPartielleTout": "Les horaires de prière, vos pauses et vos cahiers de transmission à terminer n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
       "pasEncoreRejoint": "{eleve} n'a pas encore rejoint la salle.",
       "coupureDetectee": "{eleve} a perdu la connexion.",
       "revenusDetail": "Votre rémunération estimée du mois, classe par classe.",
@@ -12156,12 +12238,7 @@
       "prochaineSeance": "Prochaine séance",
       "maJournee": "Ma journée",
       "aTerminer": "À terminer",
-      "aTerminerVide": "Tous vos cahiers de transmission sont terminés.",
-      "aTerminerSansDonnees": "Les cahiers de transmission à terminer n'ont pas pu être lus.",
-      "aTerminerErreur": "Les cahiers de transmission à terminer n'ont pas pu être lus. Réessayez dans un instant.",
-      "aTerminerAide": "Le cahier de transmission aide vos élèves et vous permet d'ajuster le prochain cours.",
-      "rappelCahier": "Des cahiers de transmission attendent d'être terminés",
-      "cahierLigne": "Cahier de transmission {classe}",
+      "aTerminerVide": "Tous vos points de fin de séance sont faits.",
       "cahierDetail": "Séance du {jour} {numero} {mois} à {heure}",
       "alertesUtiles": "Alertes utiles",
       "avantDeRentrer": "Avant de rentrer",
@@ -12182,12 +12259,6 @@
       "rejoindreSalle": "Rejoindre la salle",
       "commenceDepuis": "Votre cours a commencé il y a {duree}.",
       "rejoindreSalleLecteur": "Rejoindre la salle de la classe {classe}",
-      "remplirCahier": "Remplir le cahier de transmission",
-      "remplirCahierLecteur": "Remplir le cahier de transmission de la classe {classe}",
-      "cahierObligatoire": "Obligatoire\u00a0: le cahier de transmission {classe} se remplit une fois par semaine pour chaque élève.",
-      "cahierObligatoireSeance": "Obligatoire\u00a0: le cahier de transmission {classe} se remplit après chaque séance, pour chaque élève.",
-      "voirCahier": "Voir le cahier de transmission {classe}",
-      "voirCahierLecteur": "Voir le cahier de transmission de la classe {classe}",
       "voirClasse": "Voir la classe",
       "voirClasseLecteur": "Voir la classe {classe}",
       "aucuneSeance": "Aucune séance à venir",
@@ -12219,10 +12290,9 @@
         "assurer": "Assurer ce remplacement",
         "pasCetteFois": "Pas cette fois"
       },
-      "erreurPartielleCahiers": "Vos cahiers de transmission à terminer n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour\u00a0: elles n'en dépendent pas. Réessayez dans un instant.",
       "cahiersEnvoyes(param=n)": {
-        "one": "{n} cahier de transmission envoyé",
-        "other": "{n} cahiers de transmission envoyés"
+        "one": "{n} point de fin de séance envoyé",
+        "other": "{n} points de fin de séance envoyés"
       },
       "sesEleves": {
         "absent": "Absent la dernière fois",
@@ -12268,7 +12338,9 @@
       "effectif(param=nombre)": {
         "one": "{nombre} élève",
         "other": "{nombre} élèves"
-      }
+      },
+      "aTerminerEchec": "Ce qui reste à terminer n'a pas pu être chargé",
+      "erreurPartielleATerminer": "Ce qui reste à terminer n'a pas pu être chargé : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant."
     },
     "remplacements": {
       "titre": "Remplacements",
@@ -12322,80 +12394,12 @@
       "sansDroitPresentation": "Votre accès à cette séance ne permet pas de présenter un contenu."
     },
     "cahier": {
-      "repriseNonEnregistree": "Le cahier de transmission est bien envoyé, mais la page où reprendre n'est pas enregistrée. Notez-la à la prochaine séance.",
-      "titre": "Cahier de transmission",
       "obligatoire": "Obligatoire",
-      "sousTitre": "Après chaque séance",
-      "description": "Notez où en est chaque élève (sourate, verset, règle travaillée). Si un autre enseignant vous remplace, il reprend exactement là où la séance s'est arrêtée.",
-      "duree": "{minutes} min de cours",
-      "dureeEtInterruption": "{minutes} min de cours, dont {interruption} min d'interruption",
-      "unEleve": "1 élève",
-      "toutEstNominal": "Tout s'est passé comme prévu.",
-      "toutEstNominalDetail": "Validez, et votre journée continue.",
-      "exceptions": "À regarder",
-      "uneException": "1 élève demande un regard.",
-      "nominaux": "Rien à signaler",
-      "curriculumFige": "Le niveau et le programme sont ceux de l'académie\u00a0: ils ne se modifient pas depuis le cahier de transmission.",
-      "valider": "Valider le cahier de transmission",
-      "validerTout": "Tout est conforme, valider",
-      "validerSansConstat": "Déposer sans le constat",
-      "retourJournee": "Retour à ma journée",
-      "vide": "Le constat n'a pas pu être déduit",
-      "videDetail": "Aucune présence et aucun événement n'ont été relevés pour cette séance. Vous pouvez tout de même déposer le cahier de transmission.",
-      "introuvable": "Séance introuvable",
-      "introuvableDetail": "Cette séance n'est pas l'une des vôtres, ou le lien est incomplet. Revenez à votre journée pour choisir une séance.",
-      "erreur": "Le constat n'a pas pu être lu.",
-      "erreurDetail": "Réessayez, ou déposez le cahier de transmission sans le constat.",
-      "echecEnvoi": "L'envoi n'a pas été confirmé. Vérifiez avant de réessayer.",
-      "dejaDepose": "Le cahier de transmission de cette séance est déjà déposé.",
-      "dejaDeposeDetail": "Un cahier de transmission ne se dépose qu'une fois, et il ne se supprime pas d'ici.",
-      "depose": "Cahier de transmission enregistré",
-      "deposeDetail": "L'académie l'a reçu.",
       "enFileTitre": "En attente d'envoi",
-      "enFile": "Le cahier de transmission sera envoyé lorsque la connexion reviendra.",
-      "enFileDetail": "Le cahier de transmission sera envoyé lorsque la connexion reviendra.",
-      "enFileDetailHorsLigne": "Sans réseau, le cahier de transmission reste sur cet appareil et part dès que le réseau revient. Vous pouvez enchaîner sur votre cours suivant.",
-      "ajusterPour": "Ajuster · {eleve}",
-      "ajusterValider": "Enregistrer pour cet élève",
-      "exceptionConsignee": "Exception signalée",
       "pointPhonetique": "Point de prononciation",
-      "pointPhonetiqueDetail": "Une paire, pas un bilan. Laissez vide s'il n'y a rien à dire.",
-      "pointPhonetiqueNote": "Point de prononciation noté",
-      "objectif": "Objectif {deEleve}",
-      "objectifDetail": "Ce {queEleve} doit atteindre, dans le cadre du programme de l'académie.",
-      "travailMaison": "Devoir {deEleve}",
-      "travailMaisonDetail": "Ajustez la suggestion, ou laissez-la telle quelle.",
-      "travailMaisonSaisi": "Vous avez déjà noté ce devoir. Modifiez-le ou laissez-le tel quel.",
-      "suite": "La suite pour {eleve}",
       "suiteContinuer": "Continuer",
       "suiteRenforcer": "Renforcer",
       "suspendreNouveau": "Suspendre le nouveau",
-      "devoirPrecedent": "Devoir précédent\u00a0: {devoir}",
-      "devoirPlage": "Réviser la sourate {sourate}, versets {debut} à {fin}.",
-      "suspendreNouveauDetail": "La révision continue, rien de nouveau n'est ajouté pour cet élève.",
-      "position": "Lecture\u00a0: sourate {sourate}, verset {verset}",
-      "makhrajSinSad": "Sîn / Sâd (س / ص)",
-      "makhrajTaTah": "Tâ / Tâ emphatique (ت / ط)",
-      "makhrajDhalZay": "Dhâl / Zây (ذ / ز)",
-      "makhrajHaHah": "Hâ / Hâ' (ه / ح)",
-      "exceptionTitre": "Signaler une exception",
-      "exceptionCorriger": "Corriger la présence",
-      "exceptionExcuser": "Excuser l'absence",
-      "exceptionConfirmation": "Confirmer l'exception",
-      "exceptionMotif": "Motif",
-      "exceptionMotifRequis": "Le motif est obligatoire.",
-      "exceptionEnCours": "Enregistrement…",
-      "exceptionSucces": "Exception consignée. Elle partira avec le cahier de transmission.",
-      "exceptionErreur": "L'exception n'a pas pu être consignée.",
-      "exceptionHorsLigne": "Sans réseau, une exception ne peut pas être confirmée. Le cahier de transmission, lui, part quand même.",
-      "premierException": "Regardez d'abord l'élève signalé, puis validez.",
-      "premierExceptions": "Regardez d'abord les élèves signalés, puis validez.",
-      "premierReprise": "Indiquez d'abord où la classe s'est arrêtée, puis validez.",
-      "premierValider": "Tout est prêt\u00a0: validez le cahier de transmission.",
-      "statutPresents": "Présents {nombre}",
-      "statutAbsents": "Absents {nombre}",
-      "statutEnRetard": "En retard {nombre}",
-      "statutAConfirmer": "À confirmer {nombre}",
       "performance": "Performance",
       "faiblesses": "Faiblesses",
       "niveauARevoir": "À renforcer",
@@ -12407,47 +12411,7 @@
       "faiblesseGhunna": "Ghunna",
       "faiblesseWaqf": "Waqf",
       "faiblesseFluidite": "Fluidité",
-      "faiblesseMemorisation": "Mémorisation",
-      "niveauARevoirDetail": "La leçon est à reprendre à la prochaine séance.",
-      "niveauEnProgresDetail": "L'élève avance, quelques erreurs restent.",
-      "niveauAcquisDetail": "La leçon est sue, avec peu d'erreurs.",
-      "niveauMaitriseDetail": "La leçon est sue sans erreur, l'élève peut avancer.",
-      "faiblesseMakharijDetail": "La prononciation des lettres.",
-      "faiblesseMaddDetail": "Les allongements.",
-      "faiblesseGhunnaDetail": "Le son nasal.",
-      "faiblesseWaqfDetail": "Les arrêts.",
-      "faiblesseFluiditeDetail": "La lecture sans hésitation.",
-      "faiblesseMemorisationDetail": "La récitation de mémoire.",
-      "reprise": "Où la classe s'est arrêtée",
-      "repriseDetail": "C'est la position de reprise d'un remplaçant.",
-      "repriseProposee": "Sourate {sourate}, verset {verset}",
-      "repriseRequise": "Indiquez où la classe s'est arrêtée\u00a0: un remplaçant reprendra ici.",
-      "repriseChoisir": "Choisir la sourate et le verset",
-      "repriseConsigne": "Choisissez la sourate, puis le verset où la classe s'est arrêtée.",
-      "repriseRecherche": "Chercher une sourate par son nom ou son numéro",
-      "repriseSourate": "{numero}. {nom}",
-      "repriseVersets": "{n} versets",
-      "repriseRestantes": "Encore {n} sourates\u00a0: précisez la recherche.",
-      "repriseVerset": "Verset",
-      "repriseVersetBornes": "Entre 1 et {n}",
-      "repriseRetenir": "Retenir cette position",
-      "repriseIncomplete": "Choisissez la sourate puis le verset.",
-      "repriseAucune": "Aucune sourate ne correspond",
-      "repriseAucuneDetail": "Essayez un autre nom, ou son numéro de 1 à 114.",
-      "repriseSansListe": "La liste des sourates n'a pas pu être lue",
-      "repriseSansListeFeuille": "Fermez cette feuille\u00a0: le cahier de transmission vous laisse écrire la position, ou réessayez.",
-      "repriseSansListeDetail": "La liste des sourates n'a pas pu être lue\u00a0: écrivez la position de reprise, par exemple «\u00a0Sourate 18, verset 10\u00a0».",
-      "integrite": "Ce que vous écrivez ici engage votre parole. Les hommes ne peuvent pas le vérifier, mais Allah voit tout.",
-      "corriger": "Corriger le cahier de transmission",
-      "corrigeLe": "Corrigé le {date}",
-      "eleves(param=nombre)": {
-        "one": "{nombre} élève",
-        "other": "{nombre} élèves"
-      },
-      "plusieursExceptions(param=nombre)": {
-        "one": "{nombre} élève demande un regard.",
-        "other": "{nombre} élèves demandent un regard."
-      }
+      "faiblesseMemorisation": "Mémorisation"
     },
     "profil": {
       "titre": "Profil",
@@ -12488,7 +12452,7 @@
       "personnel": "Mes réglages",
       "deconnexionQuestion": "Se déconnecter de cet appareil\u00a0?",
       "deconnexionConfirmer": "Me déconnecter maintenant",
-      "deconnexionConsequence": "Votre journée, vos créneaux et vos cahiers de transmission restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.",
+      "deconnexionConsequence": "Votre journée, vos créneaux et vos points de fin de séance restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.",
       "erreur": "Votre profil n'a pas pu être lu. Réessayez dans un instant.",
       "vide": "Aucun profil enseignant",
       "videDetail": "Ce compte n'a pas de profil enseignant. Seule l'académie peut en créer un.",
@@ -12604,7 +12568,7 @@
       "pointAttendu": "À écrire",
       "pointTitre": "Dernier point de fin de séance",
       "reglagesClasse": "Réglages de la classe",
-      "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates à retirer",
+      "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates récitées",
       "reglagesDeplier": "Ouvrir",
       "reglagesReplier": "Replier",
       "creneauHebdo": "{jour} à {heure}, chaque semaine",
@@ -12622,9 +12586,6 @@
       "revue": "Ouvrir la revue de la classe",
       "elevesTitre": "Élèves",
       "preparationTitre": "À préparer",
-      "cahierTitre": "Dernier cahier de transmission",
-      "cahierEnvoye": "Envoyé",
-      "cahierAttendu": "À compléter",
       "supportPrevu": "Support prévu",
       "positionReprise": "Position de reprise",
       "objectif": "Objectif",
@@ -12689,7 +12650,7 @@
       "totalDetail": "Ce que rapportent vos séances, hors autres revenus.",
       "aRecevoir": "À recevoir ce mois-ci",
       "aRecevoirDetail": "Les séances payées, hors attentes et hors autres revenus.",
-      "attenteCahierTotal": "En attente du cahier de transmission\u00a0: {montant}. Remplissez le cahier de transmission de la semaine pour le débloquer.",
+      "attenteCahierTotal": "En attente du point de fin de séance : {montant}. Écrivez le point de fin de séance de la semaine pour le débloquer.",
       "heuresAssurees": "Heures assurées",
       "heuresAssureesDetail": "Les séances du mois qui ont rapporté, à leur durée retenue.",
       "classesActives": "Classes",
@@ -12753,8 +12714,8 @@
       "partielle": "4. Une présence en partie compte",
       "partielleDetail": "Un élève présent pendant une partie de la séance est payé comme un élève présent.",
       "montantSeance": "Total de la séance",
-      "attenteCahier": "En attente du cahier de transmission de la semaine",
-      "attenteCahierDetail": "Rien ne vous est versé pour cette séance tant que le cahier de transmission de la semaine manque. Une fois ce cahier de transmission déposé, ce montant vous est versé.",
+      "attenteCahier": "En attente du point de fin de séance de la semaine",
+      "attenteCahierDetail": "Rien ne vous est versé pour cette séance tant que le point de fin de séance de la semaine manque. Une fois ce point envoyé, ce montant vous est versé.",
       "attenteDirection": "En attente de la direction",
       "attenteDirectionDetail": "La direction doit encore décider de la paie de cette séance\u00a0: aucun montant n'est encore fixé.",
       "attenteFonds": "Due, versement en attente",
@@ -12827,7 +12788,7 @@
       "ligne": "{date}, {classe}, {enseignant}, {duree}, {statut}",
       "vide": "Aucun contrôle pour le moment.",
       "videFiltres": "Aucun contrôle ne correspond à ces filtres.",
-      "resultats": "Contrôles affichés\u00a0: {n}",
+      "resultats": "Contrôles trouvés : {n}",
       "titreDetail": "{classe} · {date}",
       "sectionMission": "Classe observée",
       "sectionObservation": "Observation du Contrôleur",
@@ -12842,7 +12803,8 @@
       "sansComplement": "Aucun complément.",
       "faitsIndisponibles": "Le relevé automatique de cette visite (heures, élèves présents, reconnexions) n'est pas encore reçu\u00a0: la séance vient de se terminer ou la connexion a été coupée. Il s'affichera ici dès sa réception. Le reste du rapport reste fiable.",
       "motif": "Motif\u00a0: {motif}",
-      "ajouterComplement": "Ajouter un complément"
+      "ajouterComplement": "Ajouter un complément",
+      "echec": "Vos contrôles n'ont pas pu être chargés"
     },
     "complement": {
       "bandeau": "Ce complément sera ajouté au rapport existant.",
@@ -12990,7 +12952,8 @@
       "echec": "L'envoi n'est pas confirmé\u00a0: il est possible qu'il ne soit pas parvenu jusqu'à Rewayah. Votre texte est gardé ici\u00a0; réessayez dans un instant. Si le problème continue, écrivez à l'administration.",
       "reessayer": "Réessayer",
       "nouveauMessage": "Nouveau message {deAuteur}\u00a0: {texte}",
-      "contexteCompact": "Contexte joint à vos messages\u00a0: séance de {heure}"
+      "contexteCompact": "Contexte joint à vos messages\u00a0: séance de {heure}",
+      "echecListe": "Vos échanges n'ont pas pu être chargés"
     },
     "demo": {
       "titre": "Démonstration contrôleur",
@@ -13177,7 +13140,6 @@
         "disponibilite": "Disponibilité"
       },
       "sections": {
-        "continuer": "Continuer",
         "pourCeGroupe": "Pour cette classe",
         "groupe": "Documents à afficher",
         "recents": "Récents",
@@ -13297,6 +13259,8 @@
         "integrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessaie\u00a0; si rien ne change, dis-le à ton enseignant.",
         "serveurEleveVous": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.",
         "integriteEleveVous": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "serveurEnseignant": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.",
+        "integriteEnseignant": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.",
         "inconnue": "Réessaie.",
         "inconnueVous": "Réessayez.",
         "horsLigne": "Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
@@ -13652,6 +13616,7 @@
         "presenceRecente": "Présence récente",
         "travailActuel": "Travail actuel",
         "page": "Page {page} atteinte",
+        "pageAvecUnParent": "Page {page} atteinte, lue avec un parent",
         "pageClasse": "Page de la classe\u00a0: {page}",
         "travailEnCours": "{nombre} élément(s)",
         "assiduite": "{presences} / {total} cours",
@@ -14035,11 +14000,7 @@
       "echec": "Votre prochaine séance et vos dernières séances n'ont pas pu être chargées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "historique": {
-      "titre": "Mes séances passées",
-      "sansDonnees": "Vos séances passées n'ont pas pu être chargées",
-      "echec": "Vos séances passées n'ont pas pu être chargées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "vide": "Aucune séance passée pour le moment.",
-      "videDetail": "Vos séances s'afficheront ici après votre premier cours."
+      "titre": "Mes séances passées"
     },
     "maClasse": {
       "aPropos": "À propos de cette classe",
@@ -14070,6 +14031,15 @@
       "montantPaye": "Montant payé",
       "total": "Total à payer",
       "payer": "Payer {montant}",
+      "situation": {
+        "aJour": "Il ne reste rien à payer pour les élèves de ce paiement.",
+        "reste": "Il reste {reste} à payer.",
+        "resteAvant": "Il reste {reste} à payer, au plus tard le {date}.",
+        "somme": "Il reste une somme à payer.",
+        "sommeAvant": "Il reste une somme à payer, au plus tard le {date}.",
+        "frais": "Frais de famille à payer : {frais}, sans date limite.",
+        "inconnue": "Voyez s'il reste quelque chose à payer."
+      },
       "horsLignePayer": "Vous pourrez payer quand la connexion sera revenue.",
       "paiementEchecTitre": "Le paiement n'a pas été confirmé.",
       "paiementEchecPhrase": "Vérifiez avant de réessayer.",
@@ -14223,6 +14193,13 @@
       "ajouter": "Ajouter {prenom} au paiement",
       "regularisationDe": "{prenom}\u00a0: {message}",
       "commandeRendue": "Le paiement est envoyé. Ne payez pas une seconde fois\u00a0: suivez son état.",
+      "aVerifier": {
+        "pastille": "À vérifier",
+        "somme": "Nous avons reçu {recu} au lieu de {demande}. Ne payez pas une seconde fois\u00a0: la direction vérifie.",
+        "reference": "Référence {reference} · depuis le {date}",
+        "fraisTitre": "Frais de votre famille",
+        "fraisPhrase": "Ces frais sont dans un paiement que la direction vérifie."
+      },
       "suivrePaiement": "Suivre le paiement",
       "resultat": {
         "formulaireTitre": "Payez ici, sans quitter l'application",
@@ -14258,6 +14235,13 @@
         "changerMoyen": "Changer de moyen de paiement",
         "aVerifierTitre": "Votre paiement est à vérifier",
         "aVerifierPhrase": "Ne payez pas une seconde fois\u00a0: la direction vérifie ce paiement.",
+        "verifieTitre": "La vérification de ce paiement est terminée",
+        "verifieCompte": "Ce paiement est compté sur votre solde.",
+        "verifieRendu": "Ce paiement vous a été remboursé.",
+        "verifieReprise": "Votre banque a repris de l'argent sur ce paiement.",
+        "repriseTitre": "La contestation de ce paiement est terminée",
+        "contesteTitre": "Ce paiement est contesté auprès de la banque",
+        "contestePhrase": "Il n'est pas compté sur votre solde tant que la banque n'a pas tranché.",
         "annuleTitre": "Paiement annulé",
         "annulePhrase": "Le paiement a été annulé avant sa confirmation. Rien n'a été payé. Vous pouvez recommencer avec la même sélection.",
         "perimeTitre": "Ce paiement n'a pas abouti",
@@ -14705,12 +14689,6 @@
       "retard": "Arrivée en retard",
       "appareil": "Connexion depuis un autre appareil",
       "parErreur": "Erreur de saisie"
-    },
-    "presenceExcusee": {
-      "prevenue": "Absence prévenue à l'avance",
-      "reseau": "Coupure réseau signalée",
-      "conge": "Jour férié ou congé",
-      "familiale": "Raison familiale"
     },
     "signalement": {
       "pedagogique": {
@@ -15410,6 +15388,7 @@
         "plusRien": "Il ne reste plus rien à rendre sur ce paiement.",
         "somme": "Écrivez la somme à rendre.",
         "dejaAccorde": "Un remboursement vient d'être accordé sur ce paiement\u00a0: votre décision n'est pas enregistrée. Relisez-le d'abord. S'il faut rendre une autre part, revenez dans quelques minutes.",
+        "inconnuFerme": "Nous n'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée\u00a0: rouvrez ce paiement ou cette demande pour le voir avant de recommencer.",
         "classeSeule": "Pour que l'élève quitte seulement sa classe, passez par son dossier.",
         "pasParti": "L'envoi n'a pas pu se faire cette fois. Réessayez dans un moment\u00a0: l'argent ne partira qu'une fois.",
         "verification": "La vérification n'a pas abouti. Réessayez dans un moment.",
@@ -16238,7 +16217,6 @@
         "nouvelle": "Nouvelle annonce",
         "demo": "Démonstration",
         "demoDetail": "Données de démonstration\u00a0: aucun chiffre réel.",
-        "horsLigne": "Vous êtes hors ligne. Les annonces ne peuvent pas être actualisées.",
         "indicateurs": {
           "titre": "Indicateurs des communications",
           "publiees": "Annonces publiées",
@@ -16293,7 +16271,6 @@
           "restaure": "Restauré",
           "enregistree": "Décision enregistrée.",
           "nonConfirmee": "Cette décision n'est pas encore confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-          "horsLigne": "Vous êtes hors ligne. La file de modération ne peut pas être actualisée.",
           "indisponible": "La modération n'est pas encore disponible. Revenez plus tard.",
           "videTitre": "Aucun contenu à examiner",
           "vide": "Les signalements de la Communauté enseignants arrivent ici.",
@@ -16404,7 +16381,8 @@
           "controleurReponse": "Réponse de l'Administration à votre rapport"
         }
       },
-      "titre": "Annonces"
+      "titre": "Annonces",
+      "echec": "Les annonces de la classe n'ont pas pu être chargées"
     }
   },
   "comptable": {
@@ -18257,7 +18235,7 @@
         "lien": "Lien",
         "pays": "Pays",
         "depuis": "Avec nous depuis",
-        "qualite": "Vous êtes",
+        "qualite": "Auteur",
         "depose": "Déposé le",
         "accord": "Accord de publication",
         "motif": "Motif",
@@ -18305,7 +18283,7 @@
         "introuvable": "Cet avis n'existe plus. La liste est mise à jour.",
         "motifManque": "Le motif manque. Choisissez-en un.",
         "refus": "Seule la direction connectée peut décider d'un avis.",
-        "echec": "La décision n'a pas pu être confirmée. La liste est relue\u00a0: vérifiez l'état de l'avis avant de recommencer.",
+        "echec": "La décision n'a pas pu être confirmée. Vérifiez l'état de l'avis dans la liste avant de recommencer.",
         "horsLigne": "Rien n'est parti\u00a0: le réseau est absent. Réessayez dès son retour."
       },
       "liens": {
@@ -18344,7 +18322,7 @@
         "fermerAction": "Fermer le lien",
         "fermerRester": "Ne rien changer",
         "fermeOk": "Le lien est fermé.",
-        "fermeEchec": "La fermeture n'est pas confirmée. La liste est relue\u00a0: vérifiez l'état du lien.",
+        "fermeEchec": "La fermeture n'est pas confirmée. Vérifiez l'état du lien dans la liste.",
         "vide": "Aucun lien pour le moment. Créez-en un pour recueillir des avis.",
         "erreur": "Les liens n'ont pas pu être chargés. Réessayez.",
         "sansDonnees": "Les liens n'ont pas pu être chargés"
@@ -18419,7 +18397,6 @@
           "auto": "Automatique",
           "manuel": "Manuel"
         },
-        "messageAuto": "Message automatique",
         "champs": {
           "destinataire": "À",
           "categorie": "Catégorie",
@@ -18438,7 +18415,7 @@
         "retour": {
           "relance": "Remis en file. Envoi dans la minute.",
           "introuvable": "Cet e-mail n'est plus à relancer. La liste est mise à jour.",
-          "echec": "La remise en file n'est pas confirmée. La liste est relue : vérifiez l'état de l'e-mail avant de recommencer.",
+          "echec": "La remise en file n'est pas confirmée. Vérifiez l'état de l'e-mail dans la liste avant de recommencer.",
           "refus": "Seule la direction connectée peut relancer un e-mail.",
           "horsLigne": "Rien n'est parti : le réseau est absent. Réessayez dès son retour."
         }
@@ -18699,7 +18676,8 @@
       "intro": "La direction vous a transmis ces messages sur {prenom}.",
       "introSoi": "La direction vous a transmis ces messages.",
       "transmisLe": "Transmis le {date}",
-      "erreur": "Les messages de l'académie n'ont pas pu être lus\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
+      "erreur": "Les messages de l'académie n'ont pas pu être lus\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
+      "echec": "Les messages de l'académie n'ont pas pu être chargés"
     },
     "notifications": {
       "message": "\u2066@:commun.staff.designation\u2069 vous a écrit.",
@@ -18720,11 +18698,11 @@
     },
     "salle": {
       "reporteeTitre": "Séance reportée",
-      "reportee": "Aucun enseignant n'a rejoint la salle à temps\u00a0: la séance est reportée. La nouvelle date sera annoncée dans l'application."
+      "reportee": "Cette séance n'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l'application."
     },
     "planning": {
       "section": "Séances reportées",
-      "intro": "Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance\u00a0: elle se tiendra avec l'enseignant du cours.",
+      "intro": "Ces séances n'ont pas eu lieu : l'enseignant n'est pas venu, ou il est sorti et personne n'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l'enseignant du cours.",
       "ligne": "Séance reportée\u00a0: {classe}",
       "ligneQuand": "Prévue le {quand}",
       "fixer": "Fixer la nouvelle date",
@@ -18797,12 +18775,7 @@
     "onReprendPage": "On reprend page\u00a0{page}"
   },
   "cahierC3": {
-    "arretPage": "La classe s'est arrêtée page\u00a0{page} du Mushaf.",
-    "arretAide": "C'est la dernière page présentée dans la salle. Si c'est juste, validez\u00a0; sinon, corrigez.",
-    "corriger": "Corriger l'endroit où la classe s'est arrêtée",
-    "positionPage": "Page\u00a0{page} du Mushaf",
     "renforcerTitre": "Points à renforcer",
-    "renforcerAide": "Touchez seulement l'objectif de l'étape que cet élève doit renforcer. Le reste vaut «\u00a0comme prévu\u00a0».",
     "pretBilan": "Prêt pour le petit bilan",
     "pretBilanDetail": "La direction planifie le petit bilan\u00a0; rien n'est automatique."
   },
@@ -18811,10 +18784,10 @@
     "aide": "Cochez une sourate seulement si cet élève l'a récitée de mémoire, sans erreur de mot. Une sourate cochée est validée.",
     "dejaValidees": "Sourates des bases déjà validées\u00a0: {n} sur {total}",
     "toutes": "Toutes les sourates des bases sont validées.",
-    "retirerTitre": "Cochée par erreur ?",
-    "retirerAide": "Une sourate que vous avez validée se retire pendant 24 heures.",
+    "enregistre": "C'est enregistré.",
+    "validerRefus": "Vous pourrez le faire après une séance avec cet élève.",
+    "validerEchec": "Tout n'est pas enregistré. Réessayez dans un instant.",
     "retirer": "Retirer",
-    "retirerLibelle": "Retirer {nom} des sourates validées",
     "retirerQuestion": "Retirer {nom} des sourates validées ?",
     "retirerConsequence": "Elle ne comptera plus comme validée pour cet élève.",
     "retirerMotif": "Motif (facultatif)",
@@ -19459,7 +19432,7 @@
         "refuse": "Refusé par les partenaires de Stripe\u00a0: un remboursement n'a pas abouti.",
         "soldeInsuffisant": "Solde Stripe insuffisant pendant 45 jours\u00a0: un remboursement n'a pas abouti."
       },
-      "cahierEnRetard": "Le cahier de transmission d'une séance attend vos informations."
+      "cahierEnRetard": "Le point de fin d'une séance attend vos réponses."
     },
     "gestes": {
       "examiner": "Examiner",
@@ -19470,7 +19443,7 @@
       "voirPaiement": "Voir le paiement",
       "validerCoordonnees": "Valider les coordonnées",
       "voirRemboursement": "Voir le remboursement",
-      "remplirCahier": "Remplir le cahier de transmission",
+      "remplirCahier": "Écrire le point",
       "rejoindreSalle": "Rejoindre la salle"
     },
     "reglages": {
@@ -23160,7 +23133,7 @@
       "precedent": "Créneau précédent",
       "suivant": "Créneau suivant",
       "phrasePret": "Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.",
-      "phraseSeuil": "Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.",
+      "phraseSeuil": "Assez de demandes ({nb} sur {seuil}), {ens}.",
       "phraseAttente": "En attente d'autres demandes : {nb} sur {seuil}, {ens}.",
       "ouverture": "Pour ouvrir",
       "taille": "Taille de la classe",
@@ -23172,6 +23145,7 @@
       },
       "manqueFamille": "Une seule famille a demandé ce créneau : la classe attend une autre famille.",
       "manqueEnseignant": "Aucun enseignant n'est libre sur ce créneau.",
+      "manqueEnseignantCreer": "Aucun enseignant n'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.",
       "rienNeManque": "Rien ne manque : la classe peut ouvrir.",
       "eleves": "Les élèves du créneau",
       "elevesVide": "Aucune demande sur ce créneau.",
@@ -23189,6 +23163,9 @@
         "one": "{n} candidat conviendrait une fois admis : à recevoir en entretien.",
         "other": "{n} candidats conviendraient une fois admis : à recevoir en entretien."
       },
+      "aucunEnseignantLibre": "aucun enseignant libre",
+      "plusDe20Libres": "plus de 20 enseignants libres",
+      "plusDe20Candidats": "plus de 20 candidats à recevoir",
       "enseignantsLibres": {
         "one": "{n} enseignant libre",
         "other": "{n} enseignants libres"
@@ -23270,6 +23247,14 @@
     "notifications": {
       "nouvellesDemandes": "{nb} nouvelles demandes de créneaux à traiter.",
       "nouvelleDemande": "Une nouvelle demande de créneau est à traiter.",
+      "nouvelleDemandeSansActif": "Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure\u00a0: {candidats}.",
+      "nouvelleDemandeSansPersonne": "Une nouvelle demande de créneau est à traiter. Aucun enseignant ni candidat à cette heure.",
+      "classePeutOuvrirSansActif": "{nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure\u00a0: {candidats}. La classe peut quand même se créer sans enseignant.",
+      "classePeutOuvrirSansPersonne": "{nb} demandes sur un même créneau, mais aucun enseignant ni candidat à cette heure. La classe peut quand même se créer sans enseignant.",
+      "resumeSansActif": {
+        "one": "{n} créneau sans enseignant actif.",
+        "other": "{n} créneaux sans enseignant actif."
+      },
       "classePeutOuvrir": "Un créneau a assez de demandes\u00a0: la classe peut ouvrir.",
       "classePeutOuvrirNb": "{nb} demandes sur un même créneau\u00a0: la classe peut ouvrir.",
       "demandeAttend": "Une demande attend sa prise en charge depuis plus de {heures} heures.",
@@ -23693,6 +23678,79 @@
       "nonRetourNom": "{enseignant} n'est pas revenu à la date annoncée\u00a0: la Classe {classe} est à confier à un autre enseignant."
     }
   },
+  "lecon": {
+    "titre": "Ma leçon",
+    "titreDe": "La leçon {dePrenom}",
+    "coursDu": "Cours du {date}",
+    "ouvrir": "Ouvrir la leçon",
+    "ouvrirRevision": "Ouvrir la révision",
+    "reviser": "À réviser aussi : {quoi}",
+    "suiviTu": "Tu as suivi le cours.",
+    "suiviVous": "Vous avez suivi le cours.",
+    "suiviDe": "{prenom} a suivi le cours.",
+    "renforcer": "À renforcer.",
+    "renforcerQuoi": "À renforcer : {quoi}.",
+    "relire": "À relire avant le prochain cours.",
+    "rattraper": "La leçon à rattraper avant le prochain cours.",
+    "jaiRevise": "J'ai révisé",
+    "jaiRattrape": "J'ai rattrapé ce cours",
+    "direRattrape": "{prenom} a rattrapé ce cours",
+    "reviseAujourdhui": "Révisé aujourd'hui.",
+    "reviseLe": "Révisé le {numero} {mois}.",
+    "reviseAujourdhuiDe": "{prenom} a révisé aujourd'hui.",
+    "reviseLeDe": "{prenom} a révisé le {numero} {mois}.",
+    "rattrapeLe": "Cours rattrapé le {numero} {mois}.",
+    "pasNote": "Ce n'est pas enregistré. Réessayez dans un instant.",
+    "pasNoteTu": "Ce n'est pas enregistré. Réessaie dans un instant.",
+    "illisible": "La leçon n'a pas pu être lue. Touchez pour relire.",
+    "illisibleTu": "La leçon n'a pas pu être lue. Touche pour relire."
+  },
+  "cahierEleve": {
+    "titre": "Point de fin de séance",
+    "etats": {
+      "confirme": "Confirmé",
+      "aConfirmer": "À confirmer"
+    },
+    "derniereFois": "Dernier arrêt : {ou}.",
+    "tire": "Il fallait l'écouter à ce cours, sur un passage déjà vu.",
+    "choisirPassage": "Choisir le passage",
+    "quelDocument": "Quel document ?",
+    "changerDocument": "Changer de document",
+    "ajouterPassage": "Ajouter un autre passage",
+    "suiteLecon": "Suite de la leçon",
+    "revision": "Révision",
+    "revisionDe": "Révision : {quoi}",
+    "retirer": "Retirer",
+    "remarques": {
+      "lecture": "Lecture",
+      "prononciation": "Prononciation",
+      "memorisation": "Mémorisation"
+    },
+    "quoiRenforcer": "Quoi renforcer ? L'élève et sa famille le liront.",
+    "aRenforcerQuoi": "À renforcer : {quoi}",
+    "pourTous": "Même passage pour toute la classe",
+    "duLivre": "{livre}, {quoi}",
+    "manqueFin": "Touchez l'endroit où {prenom} s'est arrêté, ou retirez ce passage.",
+    "finManque": "Fin du passage à indiquer.",
+    "annulerPassage": "Annuler le changement",
+    "pourTousFait": "Même passage pour toute la classe.",
+    "garde": "{prenom} garde son passage.",
+    "gardent": "Gardent leur passage\u00a0: {prenoms}.",
+    "confirmerPuis": "Confirmer, puis {prenom}",
+    "confirmerRelire": "Confirmer et relire",
+    "relire": "Tout relire",
+    "manqueReponse": "Choisissez une réponse pour {prenom}.",
+    "enPartie": "Arrivé tard ou parti tôt : ajoutez sa carte si vous l'avez écouté.",
+    "ajouterCarte": "Ajouter la carte {dePrenom}",
+    "absentRecoit": "Absent. La leçon de la classe l'attend, à rattraper.",
+    "enPartieRecoit": "Présent en partie. La leçon de la classe l'attend, à rattraper.",
+    "presenceInconnue": "Présence pas encore connue.",
+    "pasEnregistre": "Changement pas encore enregistré.",
+    "sansPassage": "Aucun passage noté",
+    "envoyer": "Envoyer le point",
+    "paieAttend": "Tant que ce point manque, la paie du mois attend.",
+    "document": "Document"
+  },
   "pointSeance": {
     "voirLecteur": "Voir le point de fin de séance de la classe {classe}",
     "voir": "Voir le point de fin de séance",
@@ -23737,15 +23795,56 @@
     "pasEncoreEnvoye": "L'enseignant n'a pas encore envoyé le point de cette séance.",
     "nonTenueTitre": "La séance n'est pas terminée",
     "nonTenue": "Le point se fait dès la fin de la séance. Revenez ici après le cours.",
-    "aucunPresent": "Aucun élève n'a été présent pendant au moins la moitié du cours. Il n'y a pas de point à faire pour cette séance.",
+    "personne": "Aucun élève n'est resté au moins la moitié du cours.",
+    "personneAide": "Il n'y a rien à noter. Envoyez le point\u00a0: la séance est close et quitte «\u00a0À terminer\u00a0».",
+    "paieSeance": "Tant que ce point manque, la paie de cette séance attend.",
+    "absent": "Absent",
+    "enPartie": "Présent en partie",
+    "clos": "Il ne se change plus ici. Pour corriger quelque chose, écrivez à la direction.",
+    "pasLieuTitre": "Cette séance n'a pas eu lieu",
+    "pasLieu": "Il n'y a pas de point à écrire. Si c'est une erreur, écrivez à la direction.",
+    "bienLa": {
+      "sansReponse": "Nous n'avons pas eu la réponse : la présence est peut-être déjà corrigée. Fermez cette feuille, la page vous le dira.",
+      "invitation": "Un élève compté absent était bien là\u00a0? Touchez son nom.",
+      "titre": "{prenom} était bien là\u00a0?",
+      "aide": "Dites pourquoi sa présence n'a pas été comptée. La direction lira ce motif.",
+      "confirmer": "Corriger la présence",
+      "fait": "{prenom} est compté présent.",
+      "dejaDecide": "La direction a déjà décidé pour {prenom}. Pour changer, écrivez-lui.",
+      "echec": "La présence n'est pas corrigée. Réessayez dans un instant."
+    },
     "erreur": "Le point de cette séance n'a pas pu être lu. Réessayez dans un instant.",
     "sansDonnees": "Le point de cette séance",
     "refusDelai": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
     "refusPresents": "La liste des présents a changé. La page a été relue\u00a0: vérifiez vos réponses, puis envoyez de nouveau.",
     "refusAcces": "Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.",
+    "refusDejaEnvoye": "Ce point de fin de séance était déjà envoyé. Vos réponses d'ici ne sont pas envoyées. Elles sont gardées\u00a0: revoyez-les sur la page du point.",
+    "deCote": {
+      "titre": "Vos réponses d'ici ne sont pas envoyées",
+      "dejaEnvoye": "Ce point était déjà envoyé, d'un autre appareil par exemple. Cette page montre ce qui est enregistré.",
+      "revoir": "Revoir mes réponses",
+      "miennes": "Vos réponses, pas envoyées",
+      "remplace": "Si vous enregistrez la correction, elles remplacent ce qui est enregistré.",
+      "revenir": "Voir ce qui est enregistré"
+    },
+    "pasGardeTitre": "Rien n'est gardé sur cet appareil",
+    "pasGarde": "Son stockage est plein ou bloqué. Envoyez le point avant de fermer cette page.",
+    "pasGardeEnvoi": "Votre point n'est pas encore envoyé, et cet appareil n'a pas pu le garder. Laissez l'application ouverte jusqu'à son envoi.",
+    "pasGardeLigne": "Pas encore envoyé\u00a0: laissez l'application ouverte",
+    "ancien": "Ce point attend depuis plusieurs jours. Relisez-le, puis envoyez-le.",
+    "ancienLigne": "Préparé il y a plusieurs jours\u00a0: ouvrez-le pour l'envoyer",
+    "refusAutre": "Le serveur n'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.",
+    "enRoute": "Point gardé sur cet appareil. Il partira tout seul.",
+    "enRouteLigne": "En attente d'envoi\u00a0: il partira tout seul",
+    "departRefuse": "Un point de fin de séance n'est pas parti. Vos réponses sont gardées : ouvrez-le depuis « À terminer ».",
+    "partis(param=n)": {
+      "one": "Votre point de fin de séance est envoyé.",
+      "other": "Vos {n} points de fin de séance sont envoyés."
+    },
+    "finAilleurs": "La séance est terminée. Le point de fin de séance vous attend.",
+    "finAilleursOuvrir": "Écrire le point",
     "refusReseau": "L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.",
     "aFaireLigne": "Point de fin de séance {classe}",
-    "aFaireIllisible": "Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.",
     "aTerminerAide": "Le point de fin de séance prend moins de 20 secondes. Tant qu'il manque, la paie du mois attend.",
     "rappel": "Des points de fin de séance attendent d'être écrits",
     "revenus": {
@@ -23779,6 +23878,7 @@
     "travailCible": "Avant le prochain cours\u00a0: revoir ce qui a été vu au cours du {numero} {mois}.",
     "travailRelire": "Avant le prochain cours\u00a0: relire ce qui a été vu.",
     "deuxDeSuite": "«\u00a0À renforcer\u00a0» à deux points de fin de séance de suite.",
+    "aRattraper": "À rattraper : {quoi}",
     "date": "{jour} {numero} {mois}",
     "inconnu": "Présence pas encore connue",
     "sansPoint": "Point de fin de séance pas encore fait",
@@ -23799,6 +23899,16 @@
       "souciTaches": "Un travail automatique de l'application échoue depuis une heure (courriels, alertes ou annonces). À faire vérifier aujourd'hui.",
       "souciCourriels": "Courriels qui ne partent pas\u00a0: {nombre}. À faire vérifier aujourd'hui.",
       "souciPaiements": "Un paiement annoncé par Stripe n'a pas pu être rattaché à une famille. Vérifiez-le dans Stripe et dans Finance.",
+      "souciVerification": {
+        "aVerifier": "Un paiement reçu n'est pas de la somme demandée. À vérifier dans le dossier.",
+        "aVerifierComptable": "Un paiement reçu n'est pas de la somme demandée. La direction le vérifie.",
+        "renduPeutEtreCompte": "Un paiement a été remboursé, et la même somme a été saisie pour cette famille. À vérifier dans le dossier.",
+        "renduPeutEtreCompteComptable": "Un paiement a été remboursé, et la même somme a été saisie pour cette famille. La direction le vérifie.",
+        "deuxFois": "Le même argent a peut-être été compté deux fois pour une famille. À vérifier dans le dossier.",
+        "deuxFoisComptable": "Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.",
+        "contestationSansReponse": "La banque n'a pas donné la fin d'une contestation. À vérifier dans le dossier.",
+        "contestationSansReponseComptable": "La banque n'a pas donné la fin d'une contestation. La direction le vérifie."
+      },
       "souciNotifications": "Notifications qui n'ont pas pu être écrites depuis hier\u00a0: {nombre}. À faire vérifier aujourd'hui.",
       "souciVisio": "Les cours du mois ont déjà utilisé {nombre}\u00a0% des minutes de visio du forfait. Une fois le forfait épuisé, plus personne n'entre en classe\u00a0: vérifiez-le."
     }
@@ -24190,7 +24300,7 @@
     "famille": {
       "titre": "Séance reportée · Nouvelle date à venir",
       "titreFixee": "Séance reportée · Nouvelle date fixée",
-      "aVenir": "La séance du {quand} n'a pas eu lieu\u00a0: aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
+      "aVenir": "La séance du {quand} n'a pas pu se tenir. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
       "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant du cours\u00a0: date fixée par {qui} le {le}.",
       "quiEnseignant": "l'enseignant",
       "quiDirection": "la direction",
@@ -24832,9 +24942,9 @@
       "invocations": "Les paroles de tous les jours, du réveil au coucher\u00a0: une par page."
     },
     "parties": {
-      "lettres": "Les lettres",
-      "voyelles": "Lire avec les voyelles",
-      "lecture": "Lire dans le Coran",
+      "lettres": "Les lettres et les voyelles brèves",
+      "voyelles": "De l'allongement à la chadda",
+      "lecture": "Les règles de récitation et l'écriture du Mushaf",
       "sourates": "Les sourates courtes"
     },
     "tailles": {
@@ -24884,7 +24994,139 @@
     "garcon": "Un garçon",
     "fille": "Une fille",
     "homme": "Un homme",
-    "femme": "Une femme"
+    "femme": "Une femme",
+    "jouer": "Jouer",
+    "jouerDetail": "Jouer avec les points des lettres",
+    "jouerLivre": "Jouer avec Bilal et Khadija\u00a0: {livre}",
+    "ecouter": "Écouter",
+    "ecouterDetail": "Écouter et répéter\u00a0: {livre}",
+    "jeuPoints": {
+      "titre": "Les points",
+      "fermer": "Revenir au livre",
+      "rejouer": "Rejouer",
+      "aToi": "À toi",
+      "aVous": "À vous",
+      "atchoum": "Ah… ah… atchoum !",
+      "enfant": {
+        "voir": "Voici tes trois lettres. Regarde bien leurs points.",
+        "vu": "J'ai bien regardé",
+        "envoles": "Mais, Bilal… les points ! Ils se sont envolés !",
+        "pareilles": "Sans leurs points, elles sont toutes pareilles !",
+        "perdues": "Sans les points, on confond les lettres !",
+        "remettre": "Il faut les remettre. Tu nous aides ?",
+        "encore": "Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !",
+        "consigne": "Remets les points, sans aide.",
+        "bravo": "Bravo !",
+        "exactement": "Exactement !",
+        "oeil": "Tu as l'œil !",
+        "place": "Regarde bien ses points : dessus, ou dessous ?",
+        "sansPoint": "Celle-ci n'a pas de point.",
+        "autre": "Compte bien : combien de points, et où ?",
+        "fin": "Tous les points sont revenus !",
+        "finTout": "Le phare est allumé en entier.",
+        "finDeux": "Deux fenêtres allumées. Rejoue pour allumer la troisième.",
+        "finUne": "Une fenêtre allumée. Rejoue pour allumer les deux autres.",
+        "finAucune": "Les fenêtres attendent encore. Rejoue pour les allumer."
+      },
+      "adolescent": {
+        "voir": "Voici trois lettres. Retiens leurs points.",
+        "vu": "C'est retenu",
+        "enlever": "Stop. J'enlève les points.",
+        "pareilles": "Hé ! Mais… c'est trois fois le même dessin !",
+        "perdues": "Hé ! Sans les points, on confond les lettres !",
+        "remettre": "Exactement. À toi de les remettre, de mémoire.",
+        "consigne": "Remets les points, sans aide.",
+        "place": "Le bon nombre, mais pas la bonne place.",
+        "sansPoint": "Cette lettre n'a pas de point.",
+        "autre": "Combien de points, et où ?",
+        "fin": "Tous les points sont revenus.",
+        "finTout": "De mémoire, sans aide : tu les as.",
+        "finDeux": "Deux lettres du premier coup. Rejoue pour la troisième.",
+        "finUne": "Une lettre du premier coup. Rejoue pour les deux autres.",
+        "finAucune": "Pas encore du premier coup. Rejoue : elles viendront."
+      },
+      "adulte": {
+        "voir": "Voici trois lettres. Regardez leurs points.",
+        "vu": "J'ai regardé",
+        "enlever": "Tout se joue dans les points. Je les enlève… à vous de les remettre.",
+        "pareilles": "La forme, elle, est trois fois la même.",
+        "perdues": "Sans les points, on confond les lettres.",
+        "consigne": "Remettez les points, sans aide.",
+        "place": "Le nombre est bon. Vérifiez la place.",
+        "sansPoint": "Cette lettre n'a pas de point.",
+        "autre": "Regardez la place, puis le nombre.",
+        "fin": "Tous les points sont revenus.",
+        "finTout": "Remis sans aide.",
+        "finDeux": "Deux lettres du premier coup. Rejouez pour la troisième.",
+        "finUne": "Une lettre du premier coup. Rejouez pour les deux autres.",
+        "finAucune": "Pas encore du premier coup. Rejouez : elles viendront."
+      },
+      "poser": {
+        "dessus1": "Mets un point dessus.",
+        "dessus2": "Mets deux points dessus.",
+        "dessus3": "Mets trois points dessus.",
+        "dessous1": "Mets un point dessous.",
+        "dessous2": "Mets deux points dessous.",
+        "ventre1": "Mets un point dans son ventre."
+      },
+      "lus": {
+        "dessus1": "{nom}, un point dessus",
+        "dessus2": "{nom}, deux points dessus",
+        "dessus3": "{nom}, trois points dessus",
+        "dessous1": "{nom}, un point dessous",
+        "dessous2": "{nom}, deux points dessous",
+        "ventre1": "{nom}, un point dans son ventre",
+        "aucun": "{nom}, sans point",
+        "juste": "{lettre}\u00a0: c'est juste."
+      },
+      "cest": "C'est {nom} !",
+      "sansPoint": "Celle-ci n'a pas de point : c'est {nom}.",
+      "zoneDessus": "Au-dessus de la lettre {rang}, {nom}",
+      "zoneDessous": "Au-dessous de la lettre {rang}, {nom}",
+      "lettres(map)": {
+        "ا": "alif",
+        "ء": "hamza",
+        "ب": "bâ",
+        "ت": "tâ",
+        "ث": "thâ",
+        "ج": "jîm",
+        "ح": "ḥâ",
+        "خ": "khâ",
+        "د": "dâl",
+        "ذ": "dhâl",
+        "ر": "râ",
+        "ز": "zây",
+        "س": "sîn",
+        "ش": "chîn",
+        "ص": "ṣâd",
+        "ض": "ḍâd",
+        "ط": "ṭâ",
+        "ظ": "ẓâ",
+        "ع": "'ayn",
+        "غ": "ghayn",
+        "ف": "fâ",
+        "ق": "qâf",
+        "ك": "kâf",
+        "ل": "lâm",
+        "م": "mîm",
+        "ن": "noûn",
+        "ه": "hâ",
+        "و": "wâw",
+        "ي": "yâ"
+      }
+    }
+  },
+  "reprendre": {
+    "titre": "Reprendre",
+    "qui": "Qui lit\u00a0?",
+    "moi": "Moi",
+    "ilYa(plural)": {
+      "one": "Il y a {n} jour",
+      "other": "Il y a {n} jours"
+    },
+    "avecUnParent": "Lu avec un parent",
+    "luAilleurs": "Lu ailleurs\u00a0: page\u00a0{page}",
+    "revenir": "Revenir où j'étais"
   },
   "programmeBases": {
     "niveau": "Les bases",
@@ -24936,5 +25178,35 @@
       "matiereSecondaireEnfant": "La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations\u00a0; avec la révision de la lecture et l'adab",
       "matiereSecondaire": "Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab"
     }
+  },
+  "passage": {
+    "sourate": "Sourate {nom}",
+    "verset": "verset {n}",
+    "versets": "versets {debut} à {fin}",
+    "ligne": "ligne {n}",
+    "lignes": "lignes {debut} à {fin}",
+    "page": "page {n}",
+    "pages": "pages {debut} à {fin}",
+    "jusqua": "{debut}, jusqu'à {fin}",
+    "texte": "Texte à lire\u00a0: {titre}",
+    "debut": "Début",
+    "fin": "Fin",
+    "bout": "{bout}\u00a0: {ou}",
+    "aideVersets": "Glissez un des deux ronds, ou touchez un verset.",
+    "aideLignes": "Glissez un des deux ronds, ou touchez une ligne.",
+    "aideGestes": "Glissez un des deux ronds, ou touchez un geste.",
+    "aideInvocations": "Glissez un des deux ronds, ou touchez une invocation.",
+    "aCommence": "A commencé à",
+    "sEstArrete": "S'est arrêté à",
+    "finVerset": "Touchez le verset où l'élève s'est arrêté.",
+    "finLigne": "Touchez la ligne où l'élève s'est arrêté.",
+    "finGeste": "Touchez le geste où l'élève s'est arrêté.",
+    "finInvocation": "Touchez l'invocation où l'élève s'est arrêté.",
+    "autreEndroit": "Choisir un autre endroit",
+    "ouCommence": "Où l'élève a-t-il commencé ?",
+    "livreChange": "Ce livre a changé depuis cette leçon.",
+    "livreChangeDetail": "Elle n'y est peut-être plus à la même place.",
+    "livreNouveau": "Ce livre a changé.",
+    "livreNouveauDetail": "Rechargez l'application pour voir cette leçon."
   }
 }

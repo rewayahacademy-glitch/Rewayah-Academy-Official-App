@@ -8,7 +8,7 @@
 
 import 'dart:async';
 
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -17,11 +17,15 @@ import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart';
 import 'package:rewayah_academy/core/cache/db/app_database.dart';
 import 'package:rewayah_academy/core/cache/sync/file_rapports.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
+import 'package:rewayah_academy/core/point_seance/coffre_cahiers.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/session/deconnexion.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
 
-import '../../support/harnais.dart' show FauxServiceAuth;
+import '../../router/support_routeur.dart' show sessionActive;
+import '../../support/harnais.dart' show FausseSourceSession, FauxServiceAuth;
 
 /// Une authentification qui note l'ordre des etapes et dont le serveur ne
 /// repond jamais : la sortie ne doit pas l'attendre.
@@ -204,6 +208,33 @@ Future<Map<String, int>> _lignes(AppDatabase base) async => <String, int>{
 };
 
 Future<bool> _jamaisDemande(int _) async => fail('confirmation inattendue');
+
+/// Un coffre abime (chaque appel leve) ou muet (aucun ne finit).
+class _CoffreCasse implements CoffreCahiers {
+  _CoffreCasse({required this.muet});
+
+  final bool muet;
+
+  Future<T> _rate<T>() =>
+      muet ? Completer<T>().future : Future<T>.error(StateError('illisible'));
+
+  @override
+  Future<Map<String, String>> lire(String p, RayonCahier r) => _rate();
+
+  @override
+  Future<void> ecrire(String p, RayonCahier r, String s, String? c) => _rate();
+
+  @override
+  Future<bool> effacerSi(
+    String p,
+    RayonCahier r,
+    String s,
+    bool Function(String) c,
+  ) => _rate();
+
+  @override
+  Future<void> vider(String p) => _rate();
+}
 
 void main() {
   late AppDatabase base;
@@ -528,6 +559,42 @@ void main() {
       expect(remises, 1);
     });
   });
+
+  for (final AppRole role in <AppRole>[
+    AppRole.teacher,
+    AppRole.student,
+    AppRole.guardian,
+    AppRole.admin,
+  ]) {
+    for (final bool muet in <bool>[false, true]) {
+      test('coffre du cahier ${muet ? 'muet' : 'abime'}, ${role.name} : la '
+          'deconnexion aboutit', () async {
+        final FauxServiceAuth auth = FauxServiceAuth();
+        final ProviderContainer conteneur = ProviderContainer(
+          overrides: <Override>[
+            sourceSessionProvider.overrideWithValue(
+              FausseSourceSession(sessionActive(role)),
+            ),
+            serviceAuthProvider.overrideWithValue(auth),
+            baseLocaleProvider.overrideWithValue(base),
+            depotRapportsProvider.overrideWithValue(_DepotMemoire()),
+            coffreCahiersProvider.overrideWithValue(_CoffreCasse(muet: muet)),
+          ],
+        );
+        addTearDown(conteneur.dispose);
+        conteneur.listen(sessionProvider, (_, _) {});
+        await Future<void>.delayed(Duration.zero);
+        expect(conteneur.read(sessionProvider).profileId, isNotNull);
+        expect(
+          await conteneur
+              .read(deconnexionProvider)
+              .executer(confirmerPerte: _jamaisDemande),
+          isTrue,
+        );
+        expect(auth.deconnexions, 1);
+      });
+    }
+  }
 
   test(
     'deconnexionProvider lit la base locale au moment du geste seulement',

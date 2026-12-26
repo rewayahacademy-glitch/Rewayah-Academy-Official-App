@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/vue_catalogue.dart';
@@ -14,7 +13,6 @@ VueCatalogue vue({
   List<LibraryResource> pourGroupe = const <LibraryResource>[],
   Map<String, EtatOffline> etats = const <String, EtatOffline>{},
   bool horsLigne = false,
-  ReprisLecture? reprise,
   String requete = '',
   FiltreCatalogue? filtre,
   bool chargement = false,
@@ -26,7 +24,6 @@ VueCatalogue vue({
   pourGroupe: pourGroupe,
   etatsOffline: etats,
   horsLigne: horsLigne,
-  reprise: reprise,
   requete: requete,
   filtre: filtre,
   chargement: chargement,
@@ -71,7 +68,7 @@ void main() {
       ressource(id: 'r3'),
     ];
 
-    test('hors classe : ce groupe, recents, tous les supports', () {
+    test('hors classe : ce groupe, puis tous les supports', () {
       final VueCatalogue v = vue(
         tous: trois,
         recents: <LibraryResource>[trois[1]],
@@ -80,7 +77,6 @@ void main() {
 
       expect(v.sections.map((SectionCatalogue s) => s.id), <IdSectionCatalogue>[
         IdSectionCatalogue.pourCeGroupe,
-        IdSectionCatalogue.recents,
         IdSectionCatalogue.tousLesSupports,
       ]);
     });
@@ -119,34 +115,35 @@ void main() {
     });
   });
 
-  group('Continuer : contextuel, jamais permanent', () {
-    final LibraryResource r = ressource(id: 'r1');
-    final ReprisLecture reprise = ReprisLecture(
-      ressource: r,
-      position: const ContentPosition.page(resourceId: 'r1', page: 12),
-      vueLeUtc: DateTime.utc(2026, 9, 19, 18),
-    );
+  group('Recents : en classe seulement, comme avant « Reprendre »', () {
+    List<String>? montres(int n, ContexteDecouverte contexte) {
+      final List<LibraryResource> tous = <LibraryResource>[
+        for (int i = 1; i <= n; i++) ressource(id: 'r$i'),
+      ];
+      return vue(
+            contexte: contexte,
+            tous: tous,
+            recents: tous.reversed.toList(),
+          ).sections
+          .where((SectionCatalogue s) => s.id == IdSectionCatalogue.recents)
+          .firstOrNull
+          ?.ressources
+          .map((LibraryResource r) => r.id)
+          .toList();
+    }
 
-    test('sans reprise, aucune section Continuer', () {
-      expect(vue(tous: <LibraryResource>[r]).reprise, isNull);
+    // Rien ne change en seance (pilote, 24/12/2026).
+    test('en classe, tous les derniers ouverts, meme d une courte liste', () {
+      expect(montres(3, ContexteDecouverte.enClasse), <String>[
+        'r3',
+        'r2',
+        'r1',
+      ]);
+      expect(montres(11, ContexteDecouverte.enClasse), hasLength(11));
     });
 
-    test('une reprise seule suffit a sortir du vide', () {
-      final VueCatalogue v = vue(reprise: reprise);
-
-      expect(v.etat, EtatCatalogue.contenu);
-      expect(v.reprise?.position.page, 12);
-    });
-
-    test('la reprise disparait pendant une recherche', () {
-      final VueCatalogue v = vue(
-        tous: <LibraryResource>[r],
-        reprise: reprise,
-        requete: 'Support',
-      );
-
-      expect(v.reprise, isNull);
-      expect(v.rechercheActive, isTrue);
+    test('hors classe, la carte « Reprendre » en tient lieu', () {
+      expect(montres(11, ContexteDecouverte.horsClasse), isNull);
     });
   });
 

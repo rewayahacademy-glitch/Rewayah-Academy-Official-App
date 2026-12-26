@@ -31,6 +31,7 @@ import '../../core/widgets/selecteur_mois.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_finance/paiements/tarifs_particuliers.dart';
+import 'paiements_a_verifier_fiche.dart';
 
 /// La section « Paiement » de la fiche de l'eleve [eleveId].
 class SectionPaiementFiche extends ConsumerStatefulWidget {
@@ -40,6 +41,7 @@ class SectionPaiementFiche extends ConsumerStatefulWidget {
     required this.prenom,
     required this.paiement,
     required this.nom,
+    this.enfant = false,
     super.key,
   });
 
@@ -62,6 +64,9 @@ class SectionPaiementFiche extends ConsumerStatefulWidget {
   /// `retirer`.
   static Key cleGeste(String nom) => ValueKey<String>('fiche-paiement-$nom');
 
+  /// Vrai pour un enfant.
+  final bool enfant;
+
   /// La cle de l'etat.
   static const Key cleEtat = ValueKey<String>('fiche-paiement-etat');
 
@@ -77,6 +82,9 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
   bool _enCours = false;
 
   PaiementFiche get _p => widget.paiement;
+
+  /// Un paiement est encore ouvert.
+  bool get _enVerification => _p.etatLu == EtatPaiementEleve.aVerifier;
 
   void _relire() => ref.invalidate(ficheEleveDirectionProvider(widget.eleveId));
 
@@ -168,6 +176,10 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
       EtatPaiementEleve.paye => (p.paye, TonEtat.succes),
       EtatPaiementEleve.enRetard => (p.enRetard, TonEtat.alerte),
       EtatPaiementEleve.exonere => (p.exonere, TonEtat.accent),
+      EtatPaiementEleve.aVerifier => (
+        p.aVerifier.pastille,
+        TonEtat.avertissement,
+      ),
     };
   }
 
@@ -208,7 +220,7 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
   Widget build(BuildContext context) {
     final p = t.admin.ficheEleve.paiement;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final (String, TonEtat) etat = _etat(_p.etat);
+    final (String, TonEtat) etat = _etat(_p.etatLu);
     final String? facture = _valeurFacture();
     final String? remise = _valeurRemise();
     Widget ligne(String cle, String valeur) => Padding(
@@ -249,6 +261,21 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
               ?(remise == null ? null : ligne(p.remise, remise)),
             ],
           ),
+          if (_p.aVerifier.isNotEmpty) ...<Widget>[
+            Ecart.vLg,
+            PaiementsAVerifierFiche(
+              eleveId: widget.eleveId,
+              prenom: _prenom,
+              paiements: _p.aVerifier,
+              enfant: widget.enfant,
+              // L'etat du serveur, sans la verification : ce qu'il redevient.
+              redevientAPayer:
+                  _p.etat == EtatPaiementEleve.aPayer ||
+                  _p.etat == EtatPaiementEleve.enRetard,
+              peutAgir: () => _peutAgir,
+              onRelire: _relire,
+            ),
+          ],
           if (_issue != _Issue.aucune) ...<Widget>[
             Ecart.vLg,
             switch (_issue) {
@@ -258,8 +285,12 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
                 ton: TonEtat.succes,
               ),
               _Issue.rien => BandeauAttention(
-                titre: p.rienTitre,
-                message: p.rienPhrase,
+                titre: _enVerification ? p.aVerifier.titre : p.rienTitre,
+                // Le serveur ne relance pas une famille dont il a deja l'argent :
+                // « Aucune facture ne reste a payer » serait faux.
+                message: _enVerification
+                    ? p.aVerifier.demandePhrase
+                    : p.rienPhrase,
                 ton: TonEtat.accent,
               ),
               _ => BandeauAttention(

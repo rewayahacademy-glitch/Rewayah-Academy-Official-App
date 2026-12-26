@@ -277,8 +277,6 @@ abstract final class DonneesSeanceDemo {
     detail: 'Support de cours · $_versionChapitre1',
     rubrique: RubriqueSupport.reprendre,
     type: TypeRessource.lecon,
-    teinte: 9,
-    monogramme: 'BM',
     contenu: support,
   );
 
@@ -291,8 +289,6 @@ abstract final class DonneesSeanceDemo {
       titre: 'Fiche de mémorisation',
       detail: 'PDF · 12 pages · v1.1',
       rubrique: RubriqueSupport.recent,
-      teinte: 25,
-      monogramme: 'FM',
       contenu: SupportSeance(
         chapitre: 'Chapitre 1',
         titre: 'Fiche de mémorisation',
@@ -311,8 +307,6 @@ abstract final class DonneesSeanceDemo {
       titre: 'Exercices – Chapitre 1',
       detail: 'PDF · 8 pages · v1.0',
       rubrique: RubriqueSupport.recent,
-      teinte: 3,
-      monogramme: 'EX',
       contenu: SupportSeance(
         chapitre: 'Chapitre 1',
         titre: 'Exercices – Chapitre 1',

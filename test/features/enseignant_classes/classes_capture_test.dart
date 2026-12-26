@@ -104,17 +104,15 @@ void main() {
       maintenantJourneeProvider.overrideWithValue(() => maintenant),
       groupesEnseignantProvider.overrideWith((Ref _) async => groupes()),
       seancesEnseignantProvider.overrideWith((Ref _) async => seances()),
-      cahiersEnRetardProvider.overrideWith(
-        (Ref _) async => <CahierEnRetard>[
-          CahierEnRetard(
-            seanceId: 'g-2-1',
-            debut: DateTime(2026, 9, 24, 17),
-            fin: DateTime(2026, 9, 24, 17, 45),
-            nbParticipants: 4,
-            heuresDeRetard: 40,
-            groupeId: 'g-2',
-          ),
-        ],
+      aTerminerProvider.overrideWith(
+        (Ref _, String? curseur) async =>
+            PageATerminer.enMemoire(<LigneATerminer>[
+              LigneATerminer(
+                seanceId: 'g-2-1',
+                debut: DateTime(2026, 9, 24, 17),
+                groupeId: 'g-2',
+              ),
+            ], curseur: curseur),
       ),
       membresGroupeEnseignantProvider.overrideWith(
         (Ref _, String id) async => <MembreSeance>[

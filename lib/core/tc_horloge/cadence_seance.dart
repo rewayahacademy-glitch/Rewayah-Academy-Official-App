@@ -110,6 +110,9 @@ class _CadenceSeanceEtat extends State<CadenceSeance> with CadenceSeanceEtat {
   @override
   void didUpdateWidget(CadenceSeance ancien) {
     super.didUpdateWidget(ancien);
+    // L'heure du serveur vient d'arriver, ou d'etre relue : l'ecran la montre
+    // tout de suite, pas a la minute suivante.
+    if (!identical(ancien.lire, widget.lire)) relireCadence();
     suivreBascules(
       widget.instants,
       serveur: widget.entreesServeur,
@@ -159,6 +162,12 @@ mixin CadenceSeanceEtat<T extends StatefulWidget> on State<T> {
     _heureServeur = heureServeur;
     _armeCadence = true;
     _armer();
+  }
+
+  /// L'horloge a change : l'heure se relit, et le minuteur se rearme sur elle.
+  void relireCadence() {
+    maintenantCadence = lireCadence();
+    if (_armeCadence) _armer();
   }
 
   static bool _memes(List<DateTime> a, List<DateTime> b) {

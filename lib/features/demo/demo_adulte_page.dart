@@ -51,6 +51,7 @@ import '../../core/finance/suivi_paiement.dart';
 import '../../core/foyer/port_creation_profil_eleve.dart';
 import '../../core/foyer/profil_eleve_brouillon.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/mouvement.dart';
@@ -62,6 +63,7 @@ import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/service_suivi.dart' show serviceSuiviProvider;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -104,6 +106,7 @@ import 'finance_demo.dart';
 import 'ma_progression_demo.dart';
 import 'mode_demonstration.dart';
 import 'repere_demonstration.dart';
+import 'suivi_demo.dart';
 
 /// Les ecrans de la demonstration. Les trois premiers sont les
 /// destinations de la coquille, dans leur ordre.
@@ -950,16 +953,16 @@ class CoquilleAdulteDemo extends StatelessWidget {
             (Ref _) => Stream<bool>.value(reseauCoupe),
           ),
           // L'historique des seances passees : celui de la Classe An-Nour ; le
-          // second adulte garde le fournisseur reel, le reseau coupe fait
-          // echouer la lecture.
+          // second adulte garde le service reel, le reseau coupe fait echouer
+          // la lecture.
           if (vu == EcranDemoAdulte.seancesPassees)
             if (reseauCoupe)
-              historiqueSeancesAdulteProvider.overrideWith(
-                (Ref _) => Future<List<SeancePasseeAdulte>>.error(_reseauCoupe),
+              serviceSuiviProvider.overrideWithValue(
+                SuiviDemo(erreur: _reseauCoupe),
               )
             else if (vue == VueDemoAdulte.titulaire)
-              historiqueSeancesAdulteProvider.overrideWith(
-                (Ref _) async => DonneesAdulteDemo.historiqueSeances(),
+              serviceSuiviProvider.overrideWithValue(
+                SuiviDemo(finis: DonneesAdulteDemo.historiqueSeances()),
               ),
           // La cloche du second adulte : sa notification d'invitation, puis
           // l'invitation et sa reponse, ou rien n'est envoye. Sans invitation,
@@ -1052,9 +1055,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
                     : Future<FinancesProfil?>.value(mesFinances),
               ),
               mesMouvementsProvider.overrideWith(
-                (Ref _) => reseauCoupe
-                    ? Future<List<MouvementProfil>>.error(_reseauCoupe)
-                    : MesFinancesDemo(mesFinances).mouvements(),
+                (Ref _, String? curseur) => reseauCoupe
+                    ? Future<PageCurseur<MouvementProfil>>.error(_reseauCoupe)
+                    : MesFinancesDemo(mesFinances).mouvements(curseur: curseur),
               ),
               portRechargeFoyerProvider.overrideWithValue(
                 RechargeAdulteDemo(mesFinances),
@@ -1599,9 +1602,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
                 ),
         ),
         paiementsFoyerProvider.overrideWith(
-          (Ref _) => reseauCoupe
-              ? Future<List<PaiementFoyer>>.error(_reseauCoupe)
-              : paiements.historique(),
+          (Ref _, String? curseur) => reseauCoupe
+              ? Future<PageCurseur<PaiementFoyer>>.error(_reseauCoupe)
+              : paiements.historique(curseur: curseur),
         ),
         // L'invitation : rien n'est envoye (K-28).
         portInvitationConjointProvider.overrideWithValue(_InvitationDemo(etat)),

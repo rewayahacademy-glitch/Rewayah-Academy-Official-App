@@ -33,6 +33,7 @@ import 'package:rewayah_academy/features/admin_pedagogie_progression/progression
 import 'package:rewayah_academy/features/admin_pedagogie_qualite/qualite_page.dart';
 
 import '../support/harnais.dart' show FauxServiceReseau;
+import '../support/listes_par_pages.dart' show FauxServiceQualite;
 import 'outil_capture.dart';
 
 typedef _Vue = ({
@@ -171,11 +172,11 @@ AnomalieQualite _anomalie(String id, TypeAnomalieQualite type, int jours) =>
     );
 
 final List<Override> _qualite = <Override>[
-  anomaliesQualiteProvider.overrideWith(
-    (Ref ref) async => <AnomalieQualite>[
+  serviceQualiteProvider.overrideWithValue(
+    FauxServiceQualite(<AnomalieQualite>[
       _anomalie('1', TypeAnomalieQualite.blocageSansSuivi, 8),
       _anomalie('2', TypeAnomalieQualite.evaluationEnRetard, 15),
-    ],
+    ]),
   ),
 ];
 

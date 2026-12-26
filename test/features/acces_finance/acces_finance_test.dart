@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -141,7 +142,8 @@ class _PaiementsEspion implements PortPaiementsFoyer {
   }
 
   @override
-  Future<List<PaiementFoyer>> historique() async => const <PaiementFoyer>[];
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      const PageCurseur<PaiementFoyer>.vide();
 
   @override
   Future<PaiementFoyer?> detail(String id) async => null;
@@ -150,8 +152,10 @@ class _PaiementsEspion implements PortPaiementsFoyer {
   Future<SoldesFoyer> soldes() => throw UnimplementedError();
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) async =>
-      const <MouvementProfil>[];
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async => const PageCurseur<MouvementProfil>.vide();
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async =>
@@ -1697,10 +1701,10 @@ void main() {
       for (int ouverture = 1; ouverture <= 2; ouverture++) {
         final ProviderSubscription<AsyncValue<FinancesProfil?>> f = conteneur
             .listen(mesFinancesProvider, (_, _) {});
-        final ProviderSubscription<AsyncValue<List<MouvementProfil>>> m =
-            conteneur.listen(mesMouvementsProvider, (_, _) {});
+        final ProviderSubscription<AsyncValue<PageCurseur<MouvementProfil>>> m =
+            conteneur.listen(mesMouvementsProvider(null), (_, _) {});
         await conteneur.read(mesFinancesProvider.future);
-        await conteneur.read(mesMouvementsProvider.future);
+        await conteneur.read(mesMouvementsProvider(null).future);
         expect(port.lecturesFinances, ouverture);
         expect(port.lecturesMouvements, ouverture);
         // L'ecran se ferme : plus personne ne regarde, la lecture part.
@@ -1775,8 +1779,8 @@ class _MesFinancesComptees implements PortMesFinances {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements() async {
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) async {
     lecturesMouvements++;
-    return const <MouvementProfil>[];
+    return const PageCurseur<MouvementProfil>.vide();
   }
 }

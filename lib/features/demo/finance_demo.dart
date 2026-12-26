@@ -44,6 +44,7 @@ import '../../core/finance/mouvements_profil.dart';
 import '../../core/finance/politique_commerciale.dart';
 import '../../core/finance/politique_famille.dart';
 import '../../core/finance/suivi_paiement.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 
 /// Les six jeux du foyer de demonstration.
 enum JeuFoyerFinance {
@@ -1628,8 +1629,7 @@ class PaiementsFoyerFinanceDemo implements PortPaiementsFoyer {
   @override
   Future<FinancesFoyer> finances() async => DonneesFinanceDemo.finances(jeu);
 
-  @override
-  Future<List<PaiementFoyer>> historique() async => <PaiementFoyer>[
+  List<PaiementFoyer> get _paiements => <PaiementFoyer>[
     for (int i = 0; i < DonneesFinanceDemo.paiementsDuMois(jeu); i++)
       PaiementFoyer(
         id: 'demo-fi-paiement-$i',
@@ -1643,16 +1643,25 @@ class PaiementsFoyerFinanceDemo implements PortPaiementsFoyer {
   ];
 
   @override
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      PageCurseur<PaiementFoyer>.enMemoire(_paiements, curseur: curseur);
+
+  @override
   Future<PaiementFoyer?> detail(String id) async {
-    for (final PaiementFoyer p in await historique()) {
+    for (final PaiementFoyer p in _paiements) {
       if (p.id == id) return p;
     }
     return null;
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) async =>
-      DonneesFinanceDemo.mouvements(jeu, profilId);
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async => PageCurseur<MouvementProfil>.enMemoire(
+    DonneesFinanceDemo.mouvements(jeu, profilId),
+    curseur: curseur,
+  );
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async =>
@@ -1681,8 +1690,7 @@ class PaiementsFoyerProfilsDemo implements PortPaiementsFoyer {
     paiementsDuMois: _recu == null ? 0 : 1,
   );
 
-  @override
-  Future<List<PaiementFoyer>> historique() async => <PaiementFoyer>[
+  List<PaiementFoyer> get _paiements => <PaiementFoyer>[
     if (_recu case final RecuPaiement r)
       PaiementFoyer(
         id: 'demo-fi-paiement-${r.reference}',
@@ -1695,16 +1703,25 @@ class PaiementsFoyerProfilsDemo implements PortPaiementsFoyer {
   ];
 
   @override
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      PageCurseur<PaiementFoyer>.enMemoire(_paiements, curseur: curseur);
+
+  @override
   Future<PaiementFoyer?> detail(String id) async {
-    for (final PaiementFoyer p in await historique()) {
+    for (final PaiementFoyer p in _paiements) {
       if (p.id == id) return p;
     }
     return null;
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) async =>
-      DonneesFinanceDemo.mouvementsDans(profils, profilId);
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async => PageCurseur<MouvementProfil>.enMemoire(
+    DonneesFinanceDemo.mouvementsDans(profils, profilId),
+    curseur: curseur,
+  );
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async =>
@@ -1814,8 +1831,11 @@ class MesFinancesDemo implements PortMesFinances {
   Future<FinancesProfil?> finances() async => finance;
 
   @override
-  Future<List<MouvementProfil>> mouvements() async =>
-      DonneesFinanceDemo.mouvementsAdulte(finance);
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) async =>
+      PageCurseur<MouvementProfil>.enMemoire(
+        DonneesFinanceDemo.mouvementsAdulte(finance),
+        curseur: curseur,
+      );
 }
 
 /// La recharge de l'eleve adulte autonome en demonstration : le MEME moteur que

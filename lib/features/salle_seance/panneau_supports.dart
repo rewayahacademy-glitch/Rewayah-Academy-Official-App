@@ -313,13 +313,8 @@ class _LigneSupport extends StatelessWidget {
             )
           : VignetteRessource(
               compacte: true,
-              couverture: CouvertureRessource(
-                indexTeinte: support.teinte,
-                motif: MotifCouverture
-                    .values[support.teinte % MotifCouverture.values.length],
-                monogramme: support.monogramme,
-                type: support.type,
-              ),
+              titre: support.titre,
+              couverture: CouvertureRessource(type: support.type),
             ),
     );
     final Widget corps = Padding(

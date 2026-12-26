@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
@@ -126,6 +125,72 @@ void main() {
     expect(noeud.label, contains('3e membre'));
     expect(noeud.label, contains(formaterMontant(const Montant(-500, 'USD'))));
     h.dispose();
+  });
+
+  // Page « Mouvements » au telephone, 25/12/2026 : le montant prenait trois
+  // cinquiemes de la ligne, « Mensualité décembre 2026 » passait sur trois.
+  for (final TextDirection sens in TextDirection.values) {
+    testWidgets('un mouvement laisse au libelle la place que le montant '
+        'n utilise pas, ${sens.name}', (WidgetTester tester) async {
+      const Widget ligne = LigneTransaction(
+        libelle: 'Mensualite decembre 2026',
+        date: '1er decembre 2026',
+        montant: Montant(-5500, 'USD'),
+      );
+      double hauteur() => tester.getSize(find.byType(LigneTransaction)).height;
+      await _monter(tester, ligne, largeur: 2000, sens: sens);
+      final double uneLigne = hauteur();
+      await _monter(tester, ligne, largeur: 560, sens: sens);
+      expect(hauteur(), uneLigne);
+      final Rect montant = tester.getRect(
+        find.text(formaterMontant(const Montant(-5500, 'USD'), signe: true)),
+      );
+      if (sens == TextDirection.ltr) {
+        expect(montant.right, 560 - 16);
+      } else {
+        expect(montant.left, 16);
+      }
+    });
+  }
+
+  testWidgets('un montant tres long garde ses trois cinquiemes, jamais plus', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      const LigneTransaction(
+        libelle: 'Avoir',
+        date: '1er mai',
+        montant: Montant(987654321098765, 'USD'),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    // 390, moins deux marges de 16 : la cle garde deux cinquiemes.
+    expect(
+      tester.getRect(find.byType(Wrap)).left,
+      greaterThanOrEqualTo(16 + (358 - 16) * 2 / 5),
+    );
+  });
+
+  testWidgets('le montant et sa pastille restent sur une ligne', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      const LigneTransaction(
+        libelle: 'Recharge',
+        date: '3 mai',
+        montant: Montant(5225, 'USD'),
+        statut: SizedBox(width: 60, height: 20, key: Key('pastille')),
+      ),
+      largeur: 560,
+    );
+    final Rect pastille = tester.getRect(find.byKey(const Key('pastille')));
+    final Rect montant = tester.getRect(
+      find.text(formaterMontant(const Montant(5225, 'USD'), signe: true)),
+    );
+    expect(pastille.right, lessThan(montant.left));
+    expect((pastille.center.dy - montant.center.dy).abs(), lessThan(4));
   });
 
   testWidgets('le total est au rang d un titre de carte', (

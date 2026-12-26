@@ -15,7 +15,9 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart' show prechargerLivresALaLecture;
+import '../../core/mouvement/feuilletage.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/tc_bibliotheque/sous_les_yeux.dart';
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/layout_lignes_indisponible.dart';
 import '../../core/tc_coran/layout_madina_15.dart';
@@ -25,14 +27,12 @@ import '../../core/tc_coran/navigation_coran.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_coran/port_navigation_coran.dart';
-import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_contour.dart';
 import '../../core/theme/app_defilement.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/action_principale.dart';
@@ -40,7 +40,6 @@ import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/entete_page.dart' show DisqueRetour;
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_immersive.dart';
 import '../../core/widgets/selecteur_section.dart';
@@ -50,9 +49,11 @@ import '../accueil_eleve/coran_accessibilite.dart'
     show AttributionCoranCompacte;
 import 'a_propos_edition.dart';
 import 'fleches_page_mushaf.dart';
+import 'languette_reprise.dart';
 import 'menu_verset_mushaf.dart';
 import 'navigation_coran_feuille.dart';
 import 'preferences_mushaf.dart';
+import 'sous_titre_lecture.dart';
 import 'textes_lecteur_coran.dart';
 import 'vue_focus_classe.dart';
 import 'vue_page_mushaf.dart';
@@ -199,7 +200,8 @@ class MushafPage extends ConsumerStatefulWidget {
   ConsumerState<MushafPage> createState() => _MushafPageEtat();
 }
 
-class _MushafPageEtat extends ConsumerState<MushafPage> {
+class _MushafPageEtat extends ConsumerState<MushafPage>
+    with SousLesYeux<MushafPage> {
   /// Le delai avant d'ecrire la position, une fois la page posee.
   ///
   /// Repris de l'ecran actuel : assez long pour qu'un feuilletage rapide
@@ -211,12 +213,35 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   PositionLecture? _positionPersonnelle;
   PositionLecture? _positionDeGroupe;
 
+  /// Le Coran ouvert : ou en est la personne, et ce qui s'en garde.
+  late final LectureCoran _lecture;
+
+  /// Vrai quand une page tournee n'est pas encore gardee.
+  bool _aGarder = false;
+
+  /// La page sous les yeux, et qui l'a tournee ; `null` tant qu'elle n'est pas
+  /// lue.
+  PageArretee? _lue;
+
+  /// Vrai quand le Coran s'est ouvert a une page demandee : la derniere page lue
+  /// ne la remplace pas, elle se propose.
+  bool _demandee = false;
+
+  /// Hors seance, la page que propose la languette : le debut quand le Coran
+  /// s'est ouvert plus loin, celle qu'on a quittee par « Aller a », ou celle
+  /// qu'on a lue sur un autre appareil.
+  int? _pageQuittee;
+
+  /// La page ou ramene la languette, ou `null`.
+  int? get _retour =>
+      widget.sessionId == null ? _pageQuittee : _positionPersonnelle?.page;
+
   /// Lot CORAN-ELEVE (cahier de la salle, §8 : « "Reprendre la lecture"
   /// [...] ne disparait jamais et est laid. Il devrait s'effacer seul apres
   /// quelques secondes. ») : la bande de reprise se pose par-dessus le haut
   /// de la page, sans la pousser, le temps de [AppMouvement.ilePassage],
   /// puis s'efface ; le signet de l'en-tete la rappelle d'un appui.
-  bool _repriseVisible = true;
+  bool _repriseVisible = false;
   Timer? _repriseMinuterie;
 
   void _montrerReprise() {
@@ -324,18 +349,45 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(_lirePositions());
+    _demandee = ref.read(lectureCoranProvider.notifier).prendreLaDemande();
+    _lecture = ref
+        .read(portNavigationCoranProvider)
+        .ouvrir(
+          asseoir: (PositionLecture ici) => montrer(() => _asseoir(ici)),
+          proposer: (PositionLecture la) => montrer(() => _proposer(la)),
+        );
+    if (widget.sessionId case final String session) {
+      unawaited(_lirePositionDeGroupe(session));
+    }
     // La page ouverte arrive seule (sa tranche) ; le reste du Coran suit en
     // tache de fond, au bon moment (sans effet dans les tests).
     prechargerLivresALaLecture(ref);
   }
 
   @override
+  void surQuitte() {
+    _enregistrer();
+    _lecture.envoyer();
+  }
+
+  @override
+  void surRetrouve() {
+    // Une page demandee pendant que le Coran attendait derriere un autre onglet :
+    // celle ou l'on en est reste a un geste.
+    _demandee = ref.read(lectureCoranProvider.notifier).prendreLaDemande();
+    if (_demandee) {
+      if (_positionPersonnelle case final PositionLecture place) {
+        setState(() => _pageQuittee = place.page);
+        _montrerReprise();
+      }
+    }
+    _lecture.rouvrir();
+  }
+
+  @override
   void dispose() {
-    // Une minuterie annulable, et annulee : un `Future.delayed` qui ecrirait
-    // apres la sortie de l'ecran enregistrerait une page que plus personne ne
-    // lit.
-    _enregistrement?.cancel();
+    // La page qu'on vient de tourner est celle ou l'on s'arrete.
+    _lecture.fermer(_prendre());
     _repriseMinuterie?.cancel();
     if (_versetTrouve?.isActive ?? false) {
       _versetTrouve?.cancel();
@@ -346,35 +398,66 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     super.dispose();
   }
 
-  Future<void> _lirePositions() async {
-    final PortNavigationCoran navigation = ref.read(
-      portNavigationCoranProvider,
+  /// Rien n'est tourne : le Coran s'ouvre ou en est la personne ([place]), comme
+  /// un livre. Le debut, ou la page qu'elle voyait, reste a un geste. En seance, il
+  /// ne bouge pas de lui-meme ; une page demandee reste.
+  void _asseoir(PositionLecture place) {
+    if (!mounted) return;
+    final int? sue = _positionPersonnelle?.page;
+    final int ici = ref.read(lectureCoranProvider).page;
+    // Elle y est deja : ce qu'on lui propose reste.
+    if (place.page == sue || sue != null && place.page == ici) return;
+    final ControleurLectureCoran lecture = ref.read(
+      lectureCoranProvider.notifier,
     );
-    final PositionLecture? personnelle = await navigation
-        .dernierePositionPersonnelle();
-    final String? session = widget.sessionId;
-    final PositionLecture? groupe = session == null
-        ? null
-        : await navigation.positionDeGroupe(session);
-    if (!mounted) {
-      return;
-    }
     setState(() {
-      _positionPersonnelle = personnelle;
-      _positionDeGroupe = groupe;
+      _positionPersonnelle = place;
+      if (_demandee || widget.sessionId != null) {
+        _pageQuittee = place.page;
+        return;
+      }
+      _pageQuittee = sue == null ? (place.page == 1 ? null : 1) : ici;
+      lecture.allerA(place.page, origine: OrigineNavigation.ouverture);
     });
+    // Le grossissement voyage avec la position depuis les `0007` : un lecteur qui
+    // a grossi son texte le retrouve grossi.
+    lecture.definirZoom(place.zoom);
     _montrerReprise();
-    if (personnelle != null) {
-      // Le grossissement voyage avec la position depuis les `0007` : un
-      // lecteur qui a grossi son texte le retrouve grossi.
-      ref.read(lectureCoranProvider.notifier).definirZoom(personnelle.zoom);
-    }
   }
 
-  void _allerA(int page, {required OrigineNavigation origine}) {
-    ref.read(lectureCoranProvider.notifier).allerA(page, origine: origine);
-    _planifierEnregistrement();
+  /// Une page est deja tournee, et celle-ci a ete lue ailleurs : elle se propose.
+  void _proposer(PositionLecture place) {
+    if (!mounted) return;
+    setState(() {
+      _positionPersonnelle = place;
+      _pageQuittee = place.page;
+    });
+    _montrerReprise();
   }
+
+  Future<void> _lirePositionDeGroupe(String session) async {
+    final PositionLecture? groupe = await ref
+        .read(portNavigationCoranProvider)
+        .positionDeGroupe(session);
+    if (!mounted || groupe == null) return;
+    setState(() => _positionDeGroupe = groupe);
+    _montrerReprise();
+  }
+
+  /// Une page choisie dans « Aller a », celle ou l'on est comprise : celle qu'on
+  /// quitte reste a un geste.
+  void _sauterA(int page) {
+    final int ici = ref.read(lectureCoranProvider).page;
+    if (page != ici) {
+      setState(() => _pageQuittee = ici);
+      _montrerReprise();
+    }
+    _allerA(page, origine: OrigineNavigation.personnelle);
+    _surPageTournee();
+  }
+
+  void _allerA(int page, {required OrigineNavigation origine}) =>
+      ref.read(lectureCoranProvider.notifier).allerA(page, origine: origine);
 
   /// Le temps ou un verset trouve par la recherche reste surligne.
   static const Duration _dureeVersetTrouve = Duration(seconds: 4);
@@ -384,7 +467,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   /// Ouvre la page du verset et le surligne un instant : on l'a cherche, on le
   /// trouve sans relire la page. Le debut d'une sourate se voit seul.
   void _allerAuVerset(int sourate, int verset, int page) {
-    _allerA(page, origine: OrigineNavigation.personnelle);
+    _sauterA(page);
     if (verset == 1) return;
     final ControleurVersetChoisi choisi = ref.read(
       versetChoisiMushafProvider.notifier,
@@ -396,37 +479,33 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     });
   }
 
-  void _planifierEnregistrement() {
-    _enregistrement?.cancel();
-    _enregistrement = Timer(_delaiEnregistrement, () {
-      unawaited(_enregistrer());
-    });
+  /// La personne a tourne une page : elle se garde si elle y reste, ou si elle
+  /// part.
+  void _surPageTournee() {
+    _lecture.tourner();
+    _planifierEnregistrement();
   }
 
-  Future<void> _enregistrer() async {
-    final EtatLectureCoran etat = ref.read(lectureCoranProvider);
-    // Deux barrieres, et les deux comptent. Ouvrir le Coran ne doit pas ecraser
-    // le marque-page par la page d'accueil ; et une page tournee par la classe
-    // ne doit jamais ecrire la position personnelle (invariant J2). La seconde
-    // est aussi tenue par le port, qui refuse d'ecrire : celle-ci evite l'appel
-    // inutile, elle ne le remplace pas.
-    if (etat.origine != OrigineNavigation.personnelle) {
-      return;
-    }
-    final PageMushafVM? vue = ref.read(pageMushafProvider(etat.page)).value;
-    if (vue == null || !vue.aDuTexte) {
-      return;
-    }
-    final PositionLecture position = positionDe(vue).avecZoom(etat.zoomLocal);
-    await ref
-        .read(portNavigationCoranProvider)
-        .memoriserPositionPersonnelle(
-          position,
-          origine: OrigineNavigation.personnelle,
-        );
-    if (mounted) {
-      setState(() => _positionPersonnelle = position);
-    }
+  void _planifierEnregistrement() {
+    _aGarder = true;
+    _enregistrement?.cancel();
+    _enregistrement = Timer(_delaiEnregistrement, _enregistrer);
+  }
+
+  /// La page a garder, s'il y en a une : elle est lue, et pas encore gardee.
+  PageArretee? _prendre() {
+    _enregistrement?.cancel();
+    return _aGarder ? _lue : null;
+  }
+
+  /// Ouvrir le Coran ne doit pas ecraser le marque-page par la page d'accueil, et
+  /// une page tournee par la classe ne doit jamais ecrire la position personnelle
+  /// (invariant J2) : c'est [LectureCoran.garder] qui le tient, pas l'ecran.
+  void _enregistrer() {
+    final PageArretee? page = _prendre();
+    if (page == null || !_lecture.garder(page)) return;
+    _aGarder = false;
+    setState(() => _positionPersonnelle = page.position);
   }
 
   /// Le tutoiement de l'eleve devant l'ecran : la meme regle que l'Accueil et
@@ -473,16 +552,36 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   }
 
   Widget _ecran(BuildContext context) {
+    // Une page tournee, au doigt, a la fleche ou par « Aller a », est lue : sa
+    // place se garde.
+    ref.listen<EtatLectureCoran>(lectureCoranProvider, (
+      EtatLectureCoran? avant,
+      EtatLectureCoran apres,
+    ) {
+      if (avant?.page == apres.page && avant?.origine == apres.origine) return;
+      // Celle qu'on quitte ne se garde pas a la place de celle qui arrive.
+      if (avant?.page != apres.page) _lue = null;
+      if (apres.origine == OrigineNavigation.personnelle) _surPageTournee();
+    });
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     final ModeRenduCoran mode = modeRenduOffert(etat.mode);
     final AsyncValue<PageMushafVM> page = ref.watch(
       pageMushafProvider(etat.page),
     );
     final PageMushafVM? vue = page.hasValue ? page.value : null;
+    final bool attendue = _lue == null;
+    _lue = vue == null || !vue.aDuTexte
+        ? null
+        : (
+            position: positionDe(vue).avecZoom(etat.zoomLocal),
+            origine: etat.origine,
+          );
+    // La page tournee arrive : son temps commence.
+    if (attendue && _lue != null && _aGarder) _planifierEnregistrement();
     // Une reprise qui mene ailleurs que la page ouverte (voir [_Reprises]).
+    final int? retour = _retour;
     final bool aReprise =
-        (_positionPersonnelle != null &&
-            _positionPersonnelle!.page != etat.page) ||
+        (retour != null && retour != etat.page) ||
         (_positionDeGroupe != null && _positionDeGroupe!.page != etat.page);
     final VoidCallback? retrouverReprise = aReprise && !_repriseVisible
         ? _montrerReprise
@@ -514,7 +613,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     void ouvrirNavigation() => unawaited(
       FeuilleNavigationCoran.ouvrir(
         context,
-        onAller: (int p) => _allerA(p, origine: OrigineNavigation.personnelle),
+        onAller: _sauterA,
         onVerset: _allerAuVerset,
         onAPropos: madina15
             ? () => unawaited(FeuilleAProposEdition.ouvrir(context))
@@ -555,6 +654,10 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
           _planifierEnregistrement();
         }
 
+        // En seance, chacun suit la classe : rien ne change.
+        final String? enfant = widget.sessionId == null
+            ? _lecture.enfant
+            : null;
         final Widget commandes = _Commandes(
           key: MushafPage.commandesKey,
           compact: compact,
@@ -576,6 +679,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
               : _avecRetour(
                   _Entete(
                     key: MushafPage.enteteKey,
+                    enfant: enfant,
                     vue: vue,
                     mode: mode,
                     deuxPages: deuxOffertes,
@@ -597,6 +701,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                 _avecRetour(
                   _EnteteCompact(
                     key: MushafPage.enteteKey,
+                    enfant: enfant,
                     vue: vue,
                     mode: mode,
                     deuxPages: deuxOffertes,
@@ -644,12 +749,16 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                         child: _repriseVisible && aReprise
                             ? _Reprises(
                                 key: MushafPage.repriseKey,
-                                personnelle: _positionPersonnelle,
+                                personnelle: retour,
                                 groupe: _positionDeGroupe,
                                 pageAffichee: etat.page,
                                 onReprendre: (int p) {
                                   _repriseMinuterie?.cancel();
-                                  setState(() => _repriseVisible = false);
+                                  // Le signet ramene d'ou l'on part.
+                                  setState(() {
+                                    _repriseVisible = false;
+                                    _pageQuittee = etat.page;
+                                  });
                                   _allerA(
                                     p,
                                     origine: OrigineNavigation.personnelle,
@@ -768,22 +877,25 @@ class _Corps extends StatelessWidget {
       final bool ouverture = mode == ModeRenduCoran.mushaf && deuxPages;
       final int? precedente = _precedente(deuxPages: ouverture);
       final int? suivante = _suivante(deuxPages: ouverture);
-      return PageAvecFlechesMushaf(
-        libellePrecedente: t.eleve.coran.pagePrecedente,
-        libelleSuivante: t.eleve.coran.pageSuivante,
-        onPrecedente: precedente == null ? null : () => onAller(precedente),
-        onSuivante: suivante == null ? null : () => onAller(suivante),
-        // Au doigt, une tablette se feuillette comme le telephone, les fleches
-        // en plus ; a la souris, le texte garde sa selection. La page du mushaf
-        // a deja son feuilletage.
-        child: mode == ModeRenduCoran.mushaf || !AppDefilement.tactile
-            ? rendu
-            : FeuilletageDesModes(
-                mode: mode,
-                page: page,
-                nombrePages: nombrePages,
-                onAller: onAller,
-              ),
+      // Un doigt pose dans la marge ou sur une fleche tourne aussi.
+      return TourneLaPage(
+        child: PageAvecFlechesMushaf(
+          libellePrecedente: t.eleve.coran.pagePrecedente,
+          libelleSuivante: t.eleve.coran.pageSuivante,
+          onPrecedente: precedente == null ? null : () => onAller(precedente),
+          onSuivante: suivante == null ? null : () => onAller(suivante),
+          // Au doigt, une tablette se feuillette comme le telephone, les fleches
+          // en plus ; a la souris, le texte garde sa selection. La page du mushaf
+          // a deja son feuilletage.
+          child: mode == ModeRenduCoran.mushaf || !AppDefilement.tactile
+              ? rendu
+              : FeuilletageDesModes(
+                  mode: mode,
+                  page: page,
+                  nombrePages: nombrePages,
+                  onAller: onAller,
+                ),
+        ),
       );
     }
     if (balayage) {
@@ -843,9 +955,7 @@ class FeuilletageDesModes extends StatefulWidget {
 }
 
 class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
-  late final PageController _controleur = PageController(
-    initialPage: widget.page - 1,
-  );
+  late final Feuillets _controleur = Feuillets(initialPage: widget.page - 1);
 
   @override
   void dispose() {
@@ -859,40 +969,31 @@ class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
     // Une navigation venue d'ailleurs (menu, reprise, classe) deplace le
     // feuilletage ; celle qui vient du glisser est deja en place.
     final int cible = widget.page - 1;
-    if (_controleur.hasClients && _controleur.page?.round() != cible) {
-      _controleur.jumpToPage(cible);
+    if (_controleur.hasClients && _controleur.but != cible) {
+      _controleur.aller(cible);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final TextDirection sens = Directionality.of(context);
-    // La physique native du feuilletage.
-    return AppDefilement.feuilletage(context, child: _pages(sens));
-  }
-
-  Widget _pages(TextDirection sens) {
-    return Directionality(
-      // Le sens de lecture appartient au document, pas a l'application.
-      textDirection: TextDirection.rtl,
-      child: PageView.builder(
-        controller: _controleur,
-        allowImplicitScrolling: true,
-        itemCount: widget.nombrePages,
-        onPageChanged: (int feuillet) => widget.onAller(feuillet + 1),
-        itemBuilder: (BuildContext context, int feuillet) => Directionality(
-          textDirection: sens,
-          child: switch (widget.mode) {
-            ModeRenduCoran.versetAgrandi => VueVersetAgrandi(
-              pageFeuilletee: feuillet + 1,
-              lecteur: true,
-            ),
-            ModeRenduCoran.focus => VueFocusClasse(
-              pageFeuilletee: feuillet + 1,
-            ),
-            ModeRenduCoran.mushaf => const VuePageMushaf(),
-          },
-        ),
+    return Feuilletage(
+      feuillets: _controleur,
+      nombre: widget.nombrePages,
+      onTourne: (int feuillet) {
+        // Une page demandee d'ailleurs : personne ne l'a tournee.
+        if (feuillet + 1 != widget.page) widget.onAller(feuillet + 1);
+      },
+      feuillet: (BuildContext context, int feuillet) => Directionality(
+        textDirection: sens,
+        child: switch (widget.mode) {
+          ModeRenduCoran.versetAgrandi => VueVersetAgrandi(
+            pageFeuilletee: feuillet + 1,
+            lecteur: true,
+          ),
+          ModeRenduCoran.focus => VueFocusClasse(pageFeuilletee: feuillet + 1),
+          ModeRenduCoran.mushaf => const VuePageMushaf(),
+        },
       ),
     );
   }
@@ -924,6 +1025,7 @@ String? plageVersets(PageMushafVM? vue) {
 /// de place a l'ecran.
 class _Entete extends ConsumerWidget {
   const _Entete({
+    required this.enfant,
     required this.vue,
     required this.mode,
     required this.deuxPages,
@@ -935,6 +1037,9 @@ class _Entete extends ConsumerWidget {
     this.onMarquePage,
     super.key,
   });
+
+  /// Voir [LectureCoran.enfant].
+  final String? enfant;
 
   /// Vrai quand « Deux pages » est offert ([MushafPage.deuxPagesOffertes]).
   final bool deuxPages;
@@ -970,6 +1075,16 @@ class _Entete extends ConsumerWidget {
     final Sourate? sourate = vue == null || vue!.sections.isEmpty
         ? null
         : vue!.sections.first.sourate;
+    final List<String> ou = <String>[
+      t.commun.formats.pageSur(
+        page: '${vue?.numero ?? 1}',
+        total: '${vue?.nombrePages ?? pagesMushafMedine}',
+      ),
+      if (vue?.juzNumero != null) t.eleve.coran.juz(juz: '${vue!.juzNumero}'),
+      // Les rendus a versets : la reference passe ici, plus devant chaque
+      // verset.
+      if (mode != ModeRenduCoran.mushaf) ?plageVersets(vue),
+    ];
 
     final Widget titre = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -981,21 +1096,14 @@ class _Entete extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          <String>[
-            t.commun.formats.pageSur(
-              page: '${vue?.numero ?? 1}',
-              total: '${vue?.nombrePages ?? pagesMushafMedine}',
-            ),
-            if (vue?.juzNumero != null)
-              t.eleve.coran.juz(juz: '${vue!.juzNumero}'),
-            // Les rendus a versets : la reference passe ici, plus devant chaque
-            // verset.
-            if (mode != ModeRenduCoran.mushaf) ?plageVersets(vue),
-          ].join(' . '),
-          style: palette.inkMuted.applyTo(
-            AppTypography.tabulaire(textes.bodySmall ?? const TextStyle()),
-          ),
+        SousTitreDeLecture(
+          enfant: enfant,
+          lieux: <String>[
+            for (int n = ou.length; n > 0; n--)
+              ou
+                  .take(n)
+                  .join(enfant == null ? ' . ' : SousTitreDeLecture.entre),
+          ],
         ),
       ],
     );
@@ -1100,6 +1208,7 @@ class _Entete extends ConsumerWidget {
 /// nom de la sourate. Taille plafonnee ([MushafPage.plafonner]).
 class _EnteteCompact extends StatefulWidget {
   const _EnteteCompact({
+    required this.enfant,
     required this.vue,
     required this.mode,
     required this.deuxPages,
@@ -1113,6 +1222,8 @@ class _EnteteCompact extends StatefulWidget {
     super.key,
   });
 
+  /// Voir [LectureCoran.enfant].
+  final String? enfant;
   final PageMushafVM? vue;
   final ModeRenduCoran mode;
 
@@ -1173,21 +1284,25 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
             Row(
               children: <Widget>[
                 Expanded(
-                  // Le nom de la sourate, sur une ligne, jamais coupe : au plus
-                  // etroit il se reduit.
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        sourate?.nom ?? t.eleve.coran.titre,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: palette.inkStrong.applyTo(
-                          textes.titleMedium ?? const TextStyle(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Le nom de la sourate, sur une ligne, jamais coupe : au
+                      // plus etroit il se reduit.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          sourate?.nom ?? t.eleve.coran.titre,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: palette.inkStrong.applyTo(
+                            textes.titleMedium ?? const TextStyle(),
+                          ),
                         ),
                       ),
-                    ),
+                      SousTitreDeLecture(enfant: widget.enfant),
+                    ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
@@ -1429,7 +1544,7 @@ class _Reprises extends StatelessWidget {
     required this.onFermer,
   });
 
-  final PositionLecture? personnelle;
+  final int? personnelle;
   final PositionLecture? groupe;
   final int pageAffichee;
   final void Function(int page) onReprendre;
@@ -1442,18 +1557,16 @@ class _Reprises extends StatelessWidget {
     final List<Widget> languettes = <Widget>[
       // La reprise ne se propose que si elle mene ailleurs : un bouton qui
       // ramene a la page deja ouverte est une promesse vide.
-      if (personnelle != null && personnelle!.page != pageAffichee)
-        _LanguetteReprise(
+      if (personnelle case final int page when page != pageAffichee)
+        LanguetteReprise(
           cle: MushafPage.languettePersonnelleKey,
-          libelle: t.salle.coranEleve.revenirPage(page: personnelle!.page),
-          libelleFermer: t.salle.coranEleve.fermerReprise(
-            page: personnelle!.page,
-          ),
-          onPress: () => onReprendre(personnelle!.page),
+          libelle: t.salle.coranEleve.revenirPage(page: page),
+          libelleFermer: t.salle.coranEleve.fermerReprise(page: page),
+          onPress: () => onReprendre(page),
           onFermer: onFermer,
         ),
       if (groupe != null && groupe!.page != pageAffichee)
-        _LanguetteReprise(
+        LanguetteReprise(
           cle: MushafPage.languetteClasseKey,
           libelle: t.salle.coranEleve.revenirPageClasse(page: groupe!.page),
           libelleFermer: t.salle.coranEleve.fermerReprise(page: groupe!.page),
@@ -1477,50 +1590,6 @@ class _Reprises extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: languettes,
-      ),
-    );
-  }
-}
-
-/// Une languette de reprise, sur une ligne : « Revenir page 30 » et une croix.
-/// Elle propose, elle ne teleporte pas ; la croix la ferme tout de suite.
-class _LanguetteReprise extends StatelessWidget {
-  const _LanguetteReprise({
-    required this.cle,
-    required this.libelle,
-    required this.libelleFermer,
-    required this.onPress,
-    required this.onFermer,
-  });
-
-  final Key cle;
-  final String libelle;
-  final String libelleFermer;
-  final VoidCallback onPress;
-  final VoidCallback onFermer;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final AppColorPair surface = palette.surfaceRaised;
-
-    return DecoratedBox(
-      decoration: surface.decoration(
-        borderRadius: AppRadius.arrondiFull,
-        side: palette.borderResting.asBorderSide(),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Flexible(
-            child: LienFleche(key: cle, libelle: libelle, onPress: onPress),
-          ),
-          BoutonIcone(
-            icone: AppIcons.fermer,
-            libelle: libelleFermer,
-            onPress: onFermer,
-          ),
-        ],
       ),
     );
   }

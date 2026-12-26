@@ -19,7 +19,7 @@ const EVENEMENTS = ['demande_recue', 'classe_validee', 'enseignant_affecte', 'to
   'remplacement_avertissement', 'remplacement_pre_alerte', 'remplacement_inutile',
   'titulaire_en_retard', 'remplacant_arrive',
   // Parcours 7 (03/11/2026, migration 20261103400000).
-  'paiement_recu',
+  'paiement_recu', 'paiement_a_verifier', 'paiement_verifie',
   // FN-115b (02/11/2026, migration 20261104300000).
   'remboursement_effectue', 'litige_ouvert', 'litige_clos',
   // SNT (03/11/2026, migration 20261106500001).
@@ -1000,4 +1000,34 @@ Deno.test('un cours individuel pret : jamais « classe », dans les cinq langues
       if (CLASSE[l]) assert(!CLASSE[l].test(seul), `${l} ${modele} : ${seul}`)
     }
   }
+})
+
+Deno.test('paiement a verifier : le courriel ne dit jamais que le solde est a jour, dans chaque langue', () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
+    const lire = (modele: string) => JSON.stringify(contenuPour({ modele, categorie: 'facturation',
+      essentielle: true, donnees: { portee: 'foyer' } }, l))
+    assert(new Set([lire('paiement_recu'), lire('paiement_a_verifier'), lire('paiement_verifie')]).size === 3, l)
+  }
+  const fr = JSON.stringify(contenuPour({ modele: 'paiement_a_verifier', categorie: 'facturation', essentielle: true,
+    donnees: { portee: 'foyer' } }))
+  assert(fr.includes('Ne payez pas une seconde fois') && !fr.includes('solde est à jour'), fr)
+})
+
+Deno.test('fin de verification : le courriel dit ce qui reste et jusqu\'a quand, jamais « a jour » sans le savoir', () => {
+  const lire = (l: 'fr' | 'ar' | 'en' | 'es' | 'pt', donnees: Record<string, unknown>, modele = 'paiement_verifie') =>
+    contenuPour({ modele, categorie: 'facturation', essentielle: true, donnees: { portee: 'foyer', devise: 'USD', ...donnees } }, l)
+      .blocs.map((b) => b.type === 'texte' ? b.texte : '').join(' ')
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
+    const cas = [{}, { a_jour: true, reste_mineur: 0, frais_mineur: 0 }, { a_jour: false, reste_mineur: 1500, frais_mineur: 0, date_limite: '2026-12-29' },
+      { a_jour: false, reste_mineur: 0, frais_mineur: 1500 }, { a_jour: false, reste_mineur: 1500, frais_mineur: 700, date_limite: '2026-12-29' }]
+    const textes = cas.map((d) => lire(l, d))
+    assert(new Set(textes).size === cas.length, `${l} : ${textes.join('\n')}`)
+    for (const t of textes) assert(!/undefined|null|NaN|à jour|up to date|al día|atualizado|محدَّث/.test(t), `${l} : ${t}`)
+    assert(lire(l, { issue: 'gagne', a_verifier: true }, 'litige_clos') !== lire(l, { issue: 'gagne' }, 'litige_clos'), l)
+  }
+  const reste = lire('fr', { a_jour: false, reste_mineur: 1500, frais_mineur: 0, date_limite: '2026-12-29' })
+  assert(/15,00/.test(reste) && reste.includes('29 décembre 2026') && !reste.includes('famille'), reste)
+  assert(lire('en', { a_jour: false, reste_mineur: 1500, date_limite: '2026-12-29' }).includes('$15.00'))
+  // Une somme ou une devise illisible : on renvoie a l'application, sans rien affirmer.
+  assert(lire('fr', { a_jour: false, reste_mineur: 1500, devise: 'nope' }) === lire('fr', {}))
 })

@@ -261,31 +261,28 @@ List<SupportBibliotheque> _demo() => <SupportBibliotheque>[
     id: 'coran',
     titre: t.salle.supports.coran,
     detail: t.cahierC1.onReprendPage(page: 42),
-    couverture: CouvertureRessource.coran(t.salle.supports.coran),
+    couverture: const CouvertureRessource.coran(),
     onOuvrir: () {},
     pageArret: 42,
   ),
-  for (final (String id, String titre, String detail, int nuance, int? etape)
-      in <(String, String, String, int, int?)>[
+  for (final (String id, String titre, String detail, int? etape)
+      in <(String, String, String, int?)>[
         (
           'lettres',
           t.salle.etagere.demo.lettres,
           t.salle.etagere.demo.lettresDetail,
-          0,
           1,
         ),
         (
           'voyelles',
           t.salle.etagere.demo.voyelles,
           t.salle.etagere.demo.voyellesDetail,
-          1,
           2,
         ),
         (
           'priere',
           t.salle.etagere.demo.priere,
           t.salle.etagere.demo.priereDetail,
-          2,
           null,
         ),
       ])
@@ -293,12 +290,7 @@ List<SupportBibliotheque> _demo() => <SupportBibliotheque>[
       id: id,
       titre: titre,
       detail: detail,
-      couverture: CouvertureRessource(
-        indexTeinte: nuance,
-        motif: MotifCouverture.lignes,
-        monogramme: titre.substring(0, 1),
-        type: TypeRessource.texteStructure,
-      ),
+      couverture: const CouvertureRessource(type: TypeRessource.texteStructure),
       aValider: true,
       repere: etape == null ? null : t.salle.etagere.etape(numero: etape),
     ),

@@ -141,6 +141,12 @@ class _PortFiche implements PortFicheEleveDirection {
   @override
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
       ResultatDemandePaiement.demandee;
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 class _FauxConseils extends FauxConseils {
@@ -322,9 +328,9 @@ class _FauxRetraits implements PortRetraitsComptes {
   }
 
   @override
-  Future<PageRetraits> lister({
+  Future<PageCurseur<RetraitCompte>> lister({
     EtatRetraits etat = EtatRetraits.enCours,
-    CurseurRetraits? apres,
+    String? curseur,
   }) => throw UnimplementedError();
 
   @override

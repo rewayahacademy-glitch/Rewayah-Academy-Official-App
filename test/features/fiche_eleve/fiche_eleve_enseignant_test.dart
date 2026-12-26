@@ -299,7 +299,7 @@ void main() {
   });
 
   group('Mes Classes : le point de rappel est double d un mot', () {
-    testWidgets('« Cahier a valider » a cote du point, lu une fois', (
+    testWidgets('« Point a faire » a cote du point, lu une fois', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 1200));
@@ -310,9 +310,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PointRappel), findsOneWidget);
-      expect(find.text(t.enseignant.classes.cahierAValider), findsOneWidget);
+      expect(find.text(t.enseignant.classes.pointAFaire), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp(t.enseignant.classes.rappelCahier)),
+        find.bySemanticsLabel(RegExp(t.enseignant.classes.rappelPoint)),
         findsWidgets,
       );
       semantique.dispose();

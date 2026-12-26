@@ -1,5 +1,6 @@
 // Un faux port pour les tests et les captures (donnees de demonstration).
 
+import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 
 /// La page d'un point a faire : la page 14 notee par la salle (le point
@@ -63,6 +64,34 @@ Map<String, Object?> pointUnSeulPresent({bool envoye = false}) {
   };
 }
 
+/// La meme seance quand personne n'est reste assez longtemps ; [partiel] : Dalia
+/// est restee dix minutes ; [closeLe] : l'ancien cahier l'avait deja close.
+Map<String, Object?> pointSansPresent({
+  bool partiel = false,
+  String? closeLe,
+}) => <String, Object?>{
+  ...pointAFaireBrut(page: null),
+  'eleve_tire': null,
+  'close_le': closeLe,
+  'peut_envoyer': closeLe == null,
+  'eleves': const <Object?>[],
+  'a_ajouter': <Object?>[
+    if (partiel) <String, Object?>{'student_id': 'e4', 'prenom': 'Dalia'},
+  ],
+  'hors_point': <Object?>[
+    <String, Object?>{
+      'student_id': 'e4',
+      'prenom': 'Dalia',
+      'presence': partiel ? 'partielle' : 'absente',
+    },
+    <String, Object?>{
+      'student_id': 'e5',
+      'prenom': 'Elias',
+      'presence': 'excusee',
+    },
+  ],
+};
+
 /// L'historique d'un eleve « A renforcer » ; [academie] : avec la note, le
 /// tirage et « deux de suite » (enseignant, direction).
 Map<String, Object?> historiqueBrut({bool academie = false}) =>
@@ -121,7 +150,6 @@ class FauxPointSeance implements PortPointSeance {
   FauxPointSeance({
     this.point,
     this.historiqueRendu,
-    this.aFaireRendus = const <PointAFaire>[],
     this.etatsRendus = const EtatsPoints(),
     this.erreurListe = false,
     this.erreurLecture = false,
@@ -134,13 +162,10 @@ class FauxPointSeance implements PortPointSeance {
   /// L'historique rendu (brut) ; nul : le serveur ne l'ouvre pas.
   Map<String, Object?>? historiqueRendu;
 
-  /// Les points a faire.
-  List<PointAFaire> aFaireRendus;
-
   /// La regle et l'etat des seances recentes.
   EtatsPoints etatsRendus;
 
-  /// Les lectures de l'accueil (points a faire, etats) echouent.
+  /// La lecture de l'etat des points echoue.
   bool erreurListe;
 
   /// La lecture echoue.
@@ -149,8 +174,26 @@ class FauxPointSeance implements PortPointSeance {
   /// Le refus leve a l'envoi.
   RefusPoint? refus;
 
+  /// Le serveur recoit l'envoi, mais sa reponse se perd (une fois par envoi).
+  bool reponsePerdue = false;
+
+  /// Chaque appel d'envoi, reussi ou non.
+  final List<({String? envoi, bool correction})> essais =
+      <({String? envoi, bool correction})>[];
+
+  /// Les identifiants deja recus.
+  final Set<String> recus = <String>{};
+
   /// Les envois recus.
   final List<Map<String, ReponsePoint>> envois = <Map<String, ReponsePoint>>[];
+
+  /// Les passages et les remarques du dernier appel.
+  Map<String, List<PassageCahier>> passagesRecus =
+      const <String, List<PassageCahier>>{};
+
+  /// Voir [passagesRecus].
+  Map<String, Set<RemarquePoint>> remarquesRecues =
+      const <String, Set<RemarquePoint>>{};
 
   /// Les notes recues.
   final List<String?> notes = <String?>[];
@@ -158,9 +201,53 @@ class FauxPointSeance implements PortPointSeance {
   /// Les pages d'arret recues.
   final List<int?> pages = <int?>[];
 
+  /// Le refus leve quand la presence se corrige.
+  RefusPoint? refusPresence;
+
+  /// La presence est corrigee, mais la reponse se perd.
+  bool presencePerdue = false;
+
+  /// Les presences corrigees : l'eleve et son motif.
+  final List<(String, String)> presences = <(String, String)>[];
+
+  @override
+  Future<void> corrigerPresence(
+    String seanceId, {
+    required String eleveId,
+    required String motif,
+  }) async {
+    if (refusPresence != null) throw EchecPointSeance(refusPresence!);
+    presences.add((eleveId, motif));
+    // Comme le serveur : il passe des absents aux presents.
+    final Map<String, Object?> brut = point!;
+    final Map<Object?, Object?> lui = (brut['hors_point']! as List<Object?>)
+        .cast<Map<Object?, Object?>>()
+        .firstWhere((Map<Object?, Object?> h) => h['student_id'] == eleveId);
+    point = <String, Object?>{
+      ...brut,
+      'eleves': <Object?>[
+        ...brut['eleves']! as List<Object?>,
+        <String, Object?>{
+          'student_id': eleveId,
+          'prenom': lui['prenom'],
+          'tire': false,
+          'reponse': 'a_suivi',
+        },
+      ],
+      'hors_point': <Object?>[
+        for (final Object? h in brut['hors_point']! as List<Object?>)
+          if (!identical(h, lui)) h,
+      ],
+    };
+    if (presencePerdue) throw const EchecPointSeance(RefusPoint.reseau);
+  }
+
   @override
   Future<PointSeance?> lire(String seanceId) async {
     if (erreurLecture) throw StateError('lecture');
+    if (refus == RefusPoint.reseau) {
+      throw const EchecPointSeance(RefusPoint.reseau);
+    }
     return PointSeance.depuisLecture(point);
   }
 
@@ -170,20 +257,40 @@ class FauxPointSeance implements PortPointSeance {
     Map<String, ReponsePoint> reponses, {
     String? note,
     int? pageArret,
+    String? envoiId,
+    bool correction = false,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
   }) async {
+    passagesRecus = passages;
+    remarquesRecues = remarques;
+    essais.add((envoi: envoiId, correction: correction));
+    if (reponsePerdue && envoiId != null && !recus.contains(envoiId)) {
+      recus.add(envoiId);
+      _recevoir(reponses, note, pageArret);
+      throw const EchecPointSeance(RefusPoint.reseau);
+    }
+    // Comme le serveur : le meme envoi ne compte qu'une fois.
+    if (envoiId != null && recus.contains(envoiId)) {
+      return PointSeance.depuisLecture(point);
+    }
     if (refus != null) throw EchecPointSeance(refus!);
-    envois.add(Map<String, ReponsePoint>.of(reponses));
-    notes.add(note);
-    pages.add(pageArret);
-    point = pointAFaireBrut(envoye: true, page: pageArret);
+    if (envoiId != null) recus.add(envoiId);
+    _recevoir(reponses, note, pageArret);
     return PointSeance.depuisLecture(point);
   }
 
-  @override
-  Future<List<PointAFaire>> aFaire() async {
-    if (erreurListe) throw StateError('points a faire');
-    return aFaireRendus;
+  void _recevoir(Map<String, ReponsePoint> reponses, String? note, int? page) {
+    envois.add(Map<String, ReponsePoint>.of(reponses));
+    notes.add(note);
+    pages.add(page);
+    point = pointAFaireBrut(envoye: true, page: page);
   }
+
+  @override
+  Future<List<PointAFaire>> aFaire() async => const <PointAFaire>[];
 
   @override
   Future<EtatsPoints> etats() async {

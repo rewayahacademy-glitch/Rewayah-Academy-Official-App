@@ -120,12 +120,14 @@ void main() {
     test('un paiement sans la cle reste tel quel ; un paiement rembourse '
         'porte son remboursement', () async {
       final PaiementsFoyerSupabase port = PaiementsFoyerSupabase.avecAppel(
-        (String f, Map<String, dynamic>? p) async => <Object?>[
-          _paiement(),
-          _paiement(_remb('demande')),
-        ],
+        (String f, Map<String, dynamic>? p) async => <String, Object?>{
+          'lignes': <Object?>[_paiement(), _paiement(_remb('demande'))],
+          'total': 2,
+          'suivant': null,
+          'taille': 20,
+        },
       );
-      final List<PaiementFoyer> l = await port.historique();
+      final List<PaiementFoyer> l = (await port.historique()).lignes;
       expect(l, hasLength(2));
       expect(l.first.id, '12');
       expect(l.first.montantMineur, 5500);

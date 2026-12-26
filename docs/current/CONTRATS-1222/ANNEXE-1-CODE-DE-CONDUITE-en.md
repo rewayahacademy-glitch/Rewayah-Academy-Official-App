@@ -1,6 +1,6 @@
 # Annex 1: code of conduct
 
-*Version 2026-12-23, in force since 24/12/2026. Figures as set on 24/12/2026.*
+*Version 2026-12-25, ready but not yet in force. Figures as set on 24/12/2026.*
 
 This code protects students, and it protects you as well. It is annex 1 to your agreement and forms part of it.
 

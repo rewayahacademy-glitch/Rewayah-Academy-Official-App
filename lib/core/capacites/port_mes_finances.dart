@@ -12,9 +12,11 @@
 // autonome, son seul profil comme beneficiaire (FI-BR-17).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../finance/finances_profil.dart';
 import '../finance/mouvements_profil.dart';
+import '../gestion_eleves/page_curseur.dart';
 import '../session/session_controleur.dart';
 import 'capacite_indisponible.dart';
 
@@ -25,9 +27,9 @@ abstract interface class PortMesFinances {
   /// etat), `null` quand aucune n'est encore rendue (pas encore inscrit).
   Future<FinancesProfil?> finances();
 
-  /// Les mouvements de ce seul profil, le plus recent d'abord : historique en
-  /// ajout seul, aucune ecriture exposee.
-  Future<List<MouvementProfil>> mouvements();
+  /// Les mouvements de ce seul profil, le plus recent d'abord, la page qui suit
+  /// [curseur] : historique en ajout seul, aucune ecriture exposee.
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur});
 }
 
 /// **Aucune source serveur a ce jour**.
@@ -40,8 +42,8 @@ class MesFinancesIndisponible implements PortMesFinances {
       Future<FinancesProfil?>.error(const CapaciteIndisponible('FI-BR-17'));
 
   @override
-  Future<List<MouvementProfil>> mouvements() =>
-      Future<List<MouvementProfil>>.error(
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) =>
+      Future<PageCurseur<MouvementProfil>>.error(
         const CapaciteIndisponible('FI-BR-17'),
       );
 }
@@ -59,10 +61,11 @@ final FutureProvider<FinancesProfil?> mesFinancesProvider =
       return ref.watch(portMesFinancesProvider).finances();
     });
 
-/// Mes mouvements, relus a chaque ouverture (`autoDispose`, comme
-/// [mesFinancesProvider]).
-final FutureProvider<List<MouvementProfil>> mesMouvementsProvider =
-    FutureProvider.autoDispose<List<MouvementProfil>>((Ref ref) {
+/// Mes mouvements, la page qui suit ce curseur (`null` : la premiere), relus a
+/// chaque ouverture (`autoDispose`, comme [mesFinancesProvider]).
+final FutureProviderFamily<PageCurseur<MouvementProfil>, String?>
+mesMouvementsProvider = FutureProvider.autoDispose
+    .family<PageCurseur<MouvementProfil>, String?>((Ref ref, String? curseur) {
       surveillerPersonneConnectee(ref);
-      return ref.watch(portMesFinancesProvider).mouvements();
+      return ref.watch(portMesFinancesProvider).mouvements(curseur: curseur);
     });

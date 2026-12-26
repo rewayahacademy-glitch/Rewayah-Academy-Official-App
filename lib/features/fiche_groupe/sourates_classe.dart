@@ -1,9 +1,9 @@
-// SOURATES : « l'enseignant coche la sourate au cahier ». Les 17 sourates des
+// SOURATES : l'enseignant valide la sourate sur la page de la Classe. Les 17 sourates des
 // bases de chaque eleve d'une Classe, avec celles deja validees, lues au
 // serveur (`sourates_bases_classe`, migration 20261122900000). La liste et son
 // ordre d'etude viennent du serveur (source unique) : rien n'est ecrit ici.
 //
-// Sans branchement (tests, demonstration), le port ne lit rien : le cahier ne
+// Sans branchement (tests, demonstration), le port ne lit rien : la page ne
 // propose aucune sourate, jamais une liste supposee.
 
 import 'package:flutter/foundation.dart';
@@ -47,6 +47,15 @@ abstract interface class PortSouratesClasse {
   /// migration 20261123820000).
   Future<Map<String, Map<int, DateTime?>>> souratesRetirables(String groupeId);
 
+  /// Valide la sourate [numero] pour [eleveId]. Leve [ValidationSourateRefusee]
+  /// quand le serveur refuse : cette personne n'a pas encore tenu de seance de la
+  /// Classe avec cet eleve.
+  Future<void> valider({
+    required String groupeId,
+    required String eleveId,
+    required int numero,
+  });
+
   /// Retire la sourate [numero] des sourates validees de [eleveId]. Leve
   /// [RetraitSourateRefuse] quand le serveur refuse (delai passe, autre
   /// auteur) ; toute autre erreur remonte telle quelle.
@@ -55,6 +64,12 @@ abstract interface class PortSouratesClasse {
     required int numero,
     String? motif,
   });
+}
+
+/// Le serveur refuse la validation (42501).
+class ValidationSourateRefusee implements Exception {
+  /// Cree le refus.
+  const ValidationSourateRefusee();
 }
 
 /// Le serveur refuse le retrait (42501) : le delai de 24 heures est passe, ou
@@ -78,6 +93,13 @@ class SouratesClasseAbsentes implements PortSouratesClasse {
   Future<Map<String, Map<int, DateTime?>>> souratesRetirables(
     String groupeId,
   ) async => const <String, Map<int, DateTime?>>{};
+
+  @override
+  Future<void> valider({
+    required String groupeId,
+    required String eleveId,
+    required int numero,
+  }) async => throw const ValidationSourateRefusee();
 
   @override
   Future<void> retirer({

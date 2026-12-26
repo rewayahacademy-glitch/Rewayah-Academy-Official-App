@@ -14,15 +14,18 @@ import 'package:rewayah_academy/core/tc_bibliotheque/contenu_arabe.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/vignettes_ressource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/vue_catalogue.dart';
 import 'package:rewayah_academy/core/tc_telechargement/download_asset.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_etat_offline.dart';
 import 'package:rewayah_academy/core/theme/app_typography.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
+import 'package:rewayah_academy/core/widgets/image_livre.dart';
 import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/tc_catalogue/bibliotheque_page.dart';
+import 'package:rewayah_academy/features/tc_catalogue/carte_ressource.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
 import 'package:rewayah_academy/features/tc_catalogue/surface_bibliotheque.dart';
 import 'package:rewayah_academy/features/tc_catalogue/vignette_ressource.dart';
@@ -57,6 +60,16 @@ Finder _documents() => find.byWidgetPredicate(
       (w.key! as ValueKey<String>).value.startsWith('planche-doc-') &&
       !(w.key! as ValueKey<String>).value.startsWith('planche-doc-a-venir'),
 );
+
+/// Un document dont la direction a depose l'image.
+class _UneImage implements PortVignettes {
+  const _UneImage();
+
+  static const String adresse = 'https://vignettes.exemple/r1.webp';
+
+  @override
+  Future<Uri?> urlDe(String resourceId) async => Uri.parse(adresse);
+}
 
 /// L'emplacement d'un livre a venir.
 Finder _aVenir(String age) =>
@@ -109,6 +122,63 @@ void main() {
         expect(find.text(t.tc.bibliotheque.offline.indisponible), findsNothing);
       },
     );
+
+    testWidgets('un document qui a une image la garde : dans la Bibliotheque, '
+        'sur sa carte et sur sa page', (WidgetTester tester) async {
+      fenetreTelephone(tester);
+      final LibraryResource r = ressource(
+        id: 'r1',
+        titre: 'Alphabet arabe',
+        aVignette: true,
+      );
+      for (final Widget page in <Widget>[
+        surface(),
+        Scaffold(body: CarteRessource(ressource: r, etatOffline: null)),
+        const DetailRessourcePage(resourceId: 'r1'),
+      ]) {
+        await tester.pumpWidget(
+          hoteB(
+            page,
+            surcharges: <Override>[
+              ...surchargesCatalogue(ressources: <LibraryResource>[r]),
+              portVignettesProvider.overrideWithValue(const _UneImage()),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        final String ou = '${page.runtimeType}';
+        final Finder vignette = find.byType(VignetteRessource);
+        Finder dedans(bool Function(Widget w) quoi) => find.descendant(
+          of: vignette,
+          matching: find.byWidgetPredicate(quoi),
+        );
+        final Finder image = dedans(
+          (Widget w) =>
+              w is Image &&
+              w.image is NetworkImage &&
+              (w.image as NetworkImage).url == _UneImage.adresse,
+        );
+        expect(image, findsOneWidget, reason: ou);
+        // D'un bord a l'autre, et devant tout le reste.
+        expect(tester.getRect(image), tester.getRect(vignette), reason: ou);
+        expect(
+          dedans((Widget w) => w is Icon || w is Image).evaluate().last.widget,
+          isA<Image>(),
+          reason: ou,
+        );
+        // Dessous, rien a charger, et pas de titre qui disparaitrait.
+        expect(dedans((Widget w) => w is ImageDuSite), findsNothing);
+        expect(
+          find.descendant(
+            of: vignette,
+            matching: find.text('Alphabet arabe', findRichText: true),
+          ),
+          findsNothing,
+          reason: ou,
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
 
     testWidgets('une copie gardee sur l appareil se dit, en un mot', (
       WidgetTester tester,
@@ -183,10 +253,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Aucune des deux n'a de `cover_asset`, et pourtant les deux portent un
-      // monogramme different : c'est le repli controle de la spec 6.1.
-      expect(find.text('PS'), findsOneWidget);
-      expect(find.text('SS'), findsOneWidget);
+      // Aucune des deux n'a de `cover_asset`, et pourtant on les distingue :
+      // chacune porte son titre, dans l'image (repli controle de la spec 6.1).
+      for (final String titre in <String>[
+        'Premier support',
+        'Second support',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(VignetteRessource),
+            matching: find.text(titre, findRichText: true),
+          ),
+          findsOneWidget,
+          reason: titre,
+        );
+      }
     });
 
     testWidgets('lecture en echec : un etat de panne, pas un catalogue vide', (
@@ -956,45 +1037,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.tc.bibliotheque.detail.sansVersion), findsOneWidget);
-    });
-  });
-
-  group('Continuer et Pour ce groupe', () {
-    testWidgets('la reprise ouvre la liste, avant les autres sections', (
-      WidgetTester tester,
-    ) async {
-      fenetreHaute(tester);
-      final LibraryResource r = ressource(id: 'r1', titre: 'Alphabet arabe');
-
-      await tester.pumpWidget(
-        hoteB(
-          surface(groupeId: 'g1'),
-          surcharges: surchargesCatalogue(
-            ressources: <LibraryResource>[
-              r,
-              ressource(id: 'r2'),
-            ],
-            assignations: <String, List<String>>{
-              'g1': <String>['r2'],
-            },
-            reprise: ReprisLecture(
-              ressource: r,
-              position: const ContentPosition.page(resourceId: 'r1', page: 12),
-              vueLeUtc: DateTime.utc(2026, 9, 19),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final double yContinuer = tester
-          .getTopLeft(find.text(t.tc.bibliotheque.sections.continuer))
-          .dy;
-      final double yGroupe = tester
-          .getTopLeft(find.text(t.tc.bibliotheque.sections.pourCeGroupe))
-          .dy;
-
-      expect(yContinuer, lessThan(yGroupe));
     });
   });
 

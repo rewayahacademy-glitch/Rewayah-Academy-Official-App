@@ -41,6 +41,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/enseignants/port_enseignants.dart'
     show pageEnseignantsProvider;
+import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -446,7 +447,8 @@ class _EtatCandidatureDirectionPage
         ref.watch(capacitesCandidaturesProvider).value ??
         CapacitesCandidatures.aucune;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final DetailCandidature? detail = valeur.value;
+    // Un droit retire : ni nom ni WhatsApp ne restent au-dessus du refus.
+    final DetailCandidature? detail = valeurGardee(valeur);
     final r = t.admin.candidatures;
     final FileDuDossier? file = _file;
     final VoisinsCandidature? voisins = file == null

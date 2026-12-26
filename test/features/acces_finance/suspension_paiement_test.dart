@@ -20,7 +20,9 @@ import 'package:rewayah_academy/core/capacites/acces_supabase.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
+import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -126,6 +128,29 @@ void main() {
         "Le paiement du mois n'est pas reçu. Yasmine ne peut plus rejoindre "
         'ses séances. Son espace reste ouvert pour voir son profil, son historique et payer.',
       );
+    });
+
+    testWidgets('un paiement a verifier : ni « Payer », ni « pas reçu »', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _hote(
+          BandeauPlace.pour(
+            _suspendu(),
+            prenom: 'Yasmine',
+            aVerifier: PaiementAVerifier(
+              reference: 'RWY-TEST-7',
+              depuis: DateTime(2026, 11, 3),
+              demande: const Montant(5500, 'USD'),
+              recu: const Montant(4000, 'USD'),
+            ),
+          )!,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(BandeauPlace.payerKey), findsNothing);
+      expect(find.textContaining("n'est pas reçu"), findsNothing);
+      expect(find.textContaining('Ne payez pas'), findsOneWidget);
     });
 
     testWidgets('voit le bandeau, le motif et le bouton Payer', (

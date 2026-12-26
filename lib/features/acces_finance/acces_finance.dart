@@ -29,7 +29,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/capacites/port_recharge_foyer.dart' show PaiementAVerifier;
 import '../../core/communications/modeles_communication.dart' show TypeObjetLie;
+import '../../core/finance/explication_recharge.dart' show phraseAVerifier;
 import '../../core/finance/finances_profil.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
@@ -293,13 +295,22 @@ String phrasePause(String? prenom) => prenom == null
 /// rendu. Le compte reste navigable : le bandeau s'ajoute, il ne ferme rien.
 class BandeauPlace extends StatelessWidget {
   /// Cree le bandeau ; [prenom] nul pour l'adulte autonome (« Votre place »).
-  const BandeauPlace({required this.acces, super.key, this.prenom});
+  const BandeauPlace({
+    required this.acces,
+    super.key,
+    this.prenom,
+    this.aVerifier,
+  });
 
   /// L'acces rendu, avec son etat de place.
   final AccesBeneficiaire acces;
 
   /// Le prenom de l'eleve, pour le tuteur.
   final String? prenom;
+
+  /// Le paiement que la direction verifie, ou `null` : une place suspendue
+  /// pour paiement ne propose alors pas de payer une seconde fois.
+  final PaiementAVerifier? aVerifier;
 
   /// La cle du bandeau « Accès suspendu ».
   static const Key suspenduKey = Key('acces.place.suspendu');
@@ -311,8 +322,13 @@ class BandeauPlace extends StatelessWidget {
   static const Key payerKey = Key('acces.place.payer');
 
   /// Le bandeau de [acces], `null` sans etat de place rendu.
-  static BandeauPlace? pour(AccesBeneficiaire? acces, {String? prenom}) =>
-      acces?.place == null ? null : BandeauPlace(acces: acces!, prenom: prenom);
+  static BandeauPlace? pour(
+    AccesBeneficiaire? acces, {
+    String? prenom,
+    PaiementAVerifier? aVerifier,
+  }) => acces?.place == null
+      ? null
+      : BandeauPlace(acces: acces!, prenom: prenom, aVerifier: aVerifier);
 
   /// Vrai : la page pose sous ce bandeau de quoi ecrire a l'academie
   /// ([AvecEcrireAcademie]). La page, pas le bandeau : la lumiere de l'accueil
@@ -324,8 +340,10 @@ class BandeauPlace extends StatelessWidget {
     final bool suspendu = acces.place.ferme;
     // Le paiement du mois manque : le tuteur (ou l'adulte autonome) peut le
     // regler d'ici, vers la recharge existante. Jamais montre a l'enfant.
-    final Widget? payer =
-        acces.place == EtatPlace.suspenduPaiement && !VersionMagasin.active
+    final bool pourPaiement =
+        acces.place == EtatPlace.suspenduPaiement && !VersionMagasin.active;
+    final PaiementAVerifier? verifie = pourPaiement ? aVerifier : null;
+    final Widget? payer = pourPaiement && verifie == null
         ? LienFleche(
             key: payerKey,
             libelle: t.adulte.recharge.payerSeul,
@@ -354,7 +372,9 @@ class BandeauPlace extends StatelessWidget {
                 ? t.magasin.acces.titre
                 : t.argent.acces.suspenduTitre)
           : t.argent.acces.reactiveTitre,
-      message: phrasePlace(acces, prenom: prenom) ?? '',
+      message: verifie != null
+          ? phraseAVerifier(verifie)
+          : phrasePlace(acces, prenom: prenom) ?? '',
       ton: suspendu ? TonEtat.avertissement : TonEtat.succes,
       action: payer,
     );

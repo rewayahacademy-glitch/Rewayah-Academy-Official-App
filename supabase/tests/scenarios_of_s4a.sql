@@ -101,6 +101,100 @@ DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; o uuid; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A-comptes', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+-- ===== A3. Toutes les saisons (20261226397000) : a La Mecque, l'heure ne change pas l'ete ; 18 h a Paris y est 20 h l'hiver et
+-- 19 h l'ete. Libre de 19 h a 21 h, un enseignant couvre toute l'annee et compte ; libre une saison, il ne compte pas.
+DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; v uuid; BEGIN
+  adm := pg_temp.admin();
+  PERFORM pg_temp.mk_offre(adm, 'enfant', 'francais', ARRAY[1, 3, 5], 18);
+  PERFORM pg_temp.recrute('female', ARRAY['francais']);                                                                  -- compte (Paris)
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '21:00'), 'Asia/Riyadh');       -- compte
+  v := pg_temp.mk_ens('female', ARRAY['francais'], 'Recrute');
+  PERFORM pg_temp.mk_dispo(v, ARRAY[1, 1, 3, 3, 5, 5], ARRAY[19, 20, 19, 20, 19, 20], 'Asia/Riyadh');                    -- compte (recrute)
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '20:00'), 'Asia/Riyadh');       -- l'ete seulement
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('20:00', '21:00'), 'Asia/Riyadh');       -- l'hiver seulement
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'],
+    '[{"jour":1,"debut":"19:00","fin":"21:00"},{"jour":3,"debut":"19:00","fin":"21:00"},{"jour":5,"debut":"20:00","fin":"21:00"}]'::jsonb,
+    'Asia/Riyadh');                                                                                                    -- le vendredi, l'hiver seulement
+  e := pg_temp.famille();
+  k := pg_temp.carte_a(pg_temp.vitrine(e), 1, 18);
+  PERFORM pg_temp.verifier((k ->> 'nb_enseignants')::integer = 3, 'nb_enseignants = 3 attendu : ' || coalesce(k ->> 'nb_enseignants', '-'));
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A3-toutes-les-saisons', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== A4. Un creneau que seule une candidate tient n'est pas demande dans le vide : la demande de la famille arrive a la direction
+-- (notification qui ouvre cette demande), et la candidate passe dans « Entretiens a faire en premier », ses heures couvertes.
+DO $cas$ DECLARE adm uuid; e uuid; k jsonb; c jsonb; en jsonb; did uuid;
+  vb jsonb := '{"creneaux":[{"jour":1,"heure":18},{"jour":3,"heure":18},{"jour":5,"heure":18}],"fuseau":"Europe/Paris"}'; BEGIN
+  adm := pg_temp.admin();
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '21:00'), 'Asia/Riyadh');
+  e := pg_temp.famille();
+  PERFORM pg_temp.photo(e);
+  k := pg_temp.carte_a(pg_temp.vitrine(e, vb), 1, 18);
+  PERFORM pg_temp.verifier((k ->> 'nb_enseignants')::integer = 1, 'une candidate prete tient le creneau : ' || coalesce(k::text, 'aucune carte'));
+  c := pg_temp.choisir(e, k ->> 'carte', gen_random_uuid(), vb);
+  PERFORM pg_temp.verifier(c ->> 'code' = 'demande_envoyee', 'la demande part : ' || c::text);
+  did := (c -> 'donnees' ->> 'demande')::uuid;
+  PERFORM pg_temp.verifier((SELECT count(*) FROM public.notifications n WHERE n.destinataire = adm AND n.evenement = 'creneaux_nouvelles_demandes'
+                              AND n.destination = '/admin/operations/demandes-creneaux/' || did::text) = 1, 'la direction est prevenue, la notification ouvre la demande');
+  -- Aucun enseignant actif, une candidate a recevoir : la cloche, la liste, la page de la demande et la famille (20261226398000).
+  PERFORM pg_temp.verifier((SELECT n.params -> 'actifs' = '0'::jsonb AND n.params -> 'candidats' = '1'::jsonb FROM public.notifications n
+                             WHERE n.destinataire = adm AND n.evenement = 'creneaux_nouvelles_demandes'), 'la cloche dit aucun actif, une candidate');
+  PERFORM set_config('request.jwt.claim.sub', adm::text, true);
+  PERFORM set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2',
+                       'app_metadata', pg_catalog.jsonb_build_object('role', 'admin'))::text, true);
+  en := public.entretiens_a_faire(10);
+  c := public.demandes_par_creneau_direction(NULL, 20) -> 'groupes' -> 0;
+  PERFORM pg_temp.verifier((c ->> 'enseignants_possibles')::integer = 1 AND (c ->> 'enseignants_actifs')::integer = 0
+                           AND (c ->> 'candidats_a_recevoir')::integer = 1, 'par creneau : ' || c::text);
+  c := public.demande_creneau_direction(did);
+  PERFORM pg_temp.verifier((c ->> 'enseignants_disponibles')::integer = 1 AND (c ->> 'enseignants_actifs')::integer = 0
+                           AND (c ->> 'candidats_a_recevoir')::integer = 1, 'la demande : ' || coalesce(c::text, '-'));
+  -- Le resume du matin compte ce creneau ; « la classe peut ouvrir » dit la meme verite.
+  UPDATE public.app_config SET value = pg_catalog.to_jsonb(extract(hour FROM (pg_catalog.now() AT TIME ZONE 'Europe/Paris'))::integer)
+   WHERE key = 'demandes_creneaux.resume_heure';
+  PERFORM private.cy_tache_horaire();
+  PERFORM pg_temp.verifier((SELECT n.params -> 'creneaux_sans_actif' = '1'::jsonb FROM public.notifications n
+                             WHERE n.destinataire = adm AND n.evenement = 'creneaux_resume_matin'), 'le resume du matin');
+  UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'groupe.minimum_lancement';
+  PERFORM private.cy_verifier_seuil(did);
+  PERFORM pg_temp.verifier((SELECT n.params -> 'actifs' = '0'::jsonb AND n.params -> 'candidats' = '1'::jsonb FROM public.notifications n
+                             WHERE n.destinataire = adm AND n.evenement = 'creneaux_classe_peut_ouvrir'), 'la classe peut ouvrir');
+  -- La famille ne lit rien de nouveau.
+  PERFORM pg_temp.verifier(k::text !~ 'actif|candidat', 'la carte de la famille ne change pas : ' || k::text);
+  PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(en -> 'lignes') = 1 AND en -> 'lignes' -> 0 -> 'principal' ->> 'couvertureHeures' = 'toutes'
+                           AND (en -> 'lignes' -> 0 ->> 'personnesDebloquees')::integer = 1, 'la candidate est a recevoir en premier : ' || (en -> 'totaux')::text);
+  -- Plus personne, ni enseignant ni candidate, ne tient le creneau : zero et zero, et le resume du matin le compte aussi.
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.candidatures SET genre = 'male';
+  UPDATE public.profiles SET gender = 'male' WHERE id IN (SELECT profile_id FROM public.candidatures);
+  DELETE FROM public.notifications;
+  DELETE FROM private.cy_seuils;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM private.cy_nouvelle_demande(did);
+  PERFORM private.cy_verifier_seuil(did);
+  PERFORM private.cy_tache_horaire();
+  PERFORM pg_temp.verifier((SELECT count(*) FROM public.notifications n WHERE n.destinataire = adm
+                              AND n.evenement IN ('creneaux_nouvelles_demandes', 'creneaux_classe_peut_ouvrir')
+                              AND n.params -> 'actifs' = '0'::jsonb AND n.params -> 'candidats' = '0'::jsonb) = 2, 'personne : les deux cloches le disent');
+  PERFORM pg_temp.verifier((SELECT n.params -> 'creneaux_sans_actif' = '1'::jsonb FROM public.notifications n
+                             WHERE n.destinataire = adm AND n.evenement = 'creneaux_resume_matin'), 'personne : le resume du matin compte le creneau');
+  -- Le calcul en panne : les trois notifications partent, sans nombre, avec leur phrase ordinaire.
+  CREATE OR REPLACE FUNCTION private.cy_enseignants_detail(p_demandes uuid[]) RETURNS jsonb LANGUAGE plpgsql STABLE AS
+    $panne$ BEGIN RAISE EXCEPTION 'panne provoquee'; END $panne$;
+  DELETE FROM public.notifications;
+  DELETE FROM private.cy_seuils;
+  PERFORM private.cy_nouvelle_demande(did);
+  PERFORM private.cy_verifier_seuil(did);
+  PERFORM private.cy_tache_horaire();
+  PERFORM pg_temp.verifier((SELECT count(*) FROM public.notifications n WHERE n.destinataire = adm
+                              AND n.evenement IN ('creneaux_nouvelles_demandes', 'creneaux_classe_peut_ouvrir', 'creneaux_resume_matin')
+                              AND NOT n.params ?| ARRAY['actifs', 'candidats']
+                              AND coalesce(n.params -> 'creneaux_sans_actif', '0'::jsonb) = '0'::jsonb) = 3, 'le calcul en panne ne retient aucune notification');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A4-demande-a-la-direction', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
 -- ===== A2. Une famille de garcons ne voit que des hommes ; la langue de la famille est celle de la carte
 DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; BEGIN
   adm := pg_temp.admin();

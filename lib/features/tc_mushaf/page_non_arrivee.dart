@@ -33,6 +33,10 @@ enum RegistrePageNonArrivee {
   /// non vers la direction.
   vouvoiementEleve,
 
+  /// L'enseignant qui ouvre une page hors de la salle (son cahier) :
+  /// vouvoiement, renvoye vers la direction.
+  enseignant,
+
   /// La salle, vue de qui presente la page : vouvoiement, « le cours continue »
   /// et « prevenez la direction ».
   salle,
@@ -61,12 +65,16 @@ RegistrePageNonArrivee registreSalle({
     : RegistrePageNonArrivee.salleEleve;
 
 /// Le registre du lecteur : celui de son enrobage (MA-TUTOIEMENT-1), sinon
-/// le tutoiement de la cle de base. Tout enrobage qui vouvoie est celui d'un
-/// eleve (revue du 04/12 : aucun lecteur ne vouvoie hors de l'eleve).
+/// le tutoiement de la cle de base. Un enrobage qui vouvoie est celui d'un eleve,
+/// ou celui du cahier de l'enseignant.
 RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
-    enrobage?.vouvoiement ?? false
-    ? RegistrePageNonArrivee.vouvoiementEleve
-    : RegistrePageNonArrivee.tutoiement;
+    switch (enrobage) {
+      TextesLecteurCoran(vouvoiement: true, pourEleve: true) =>
+        RegistrePageNonArrivee.vouvoiementEleve,
+      TextesLecteurCoran(vouvoiement: true) =>
+        RegistrePageNonArrivee.enseignant,
+      _ => RegistrePageNonArrivee.tutoiement,
+    };
 
 /// Le titre et la phrase d'une page qui n'est pas arrivee.
 ///
@@ -79,7 +87,9 @@ RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
   required RegistrePageNonArrivee registre,
 }) {
   final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
-  final bool vous = registre == RegistrePageNonArrivee.vouvoiementEleve;
+  final bool vous =
+      registre == RegistrePageNonArrivee.vouvoiementEleve ||
+      registre == RegistrePageNonArrivee.enseignant;
   if (horsLigne) {
     return registre.enSalle
         ? (
@@ -118,7 +128,8 @@ String phraseCausePage(
       RegistrePageNonArrivee.salle ||
       RegistrePageNonArrivee.salleEleve => e.salleAttendreReseau,
       RegistrePageNonArrivee.salleEleveTutoiement => e.eleveTuAttendreReseau,
-      RegistrePageNonArrivee.vouvoiementEleve => e.horsLigneVous,
+      RegistrePageNonArrivee.vouvoiementEleve ||
+      RegistrePageNonArrivee.enseignant => e.horsLigneVous,
       RegistrePageNonArrivee.tutoiement => e.horsLigne,
     };
   }
@@ -145,6 +156,12 @@ String phraseCausePage(
       CauseEchecPage.reseau => e.reseauVous,
       CauseEchecPage.serveur => e.serveurEleveVous,
       CauseEchecPage.integrite => e.integriteEleveVous,
+      CauseEchecPage.inconnue => e.inconnueVous,
+    },
+    RegistrePageNonArrivee.enseignant => switch (cause) {
+      CauseEchecPage.reseau => e.reseauVous,
+      CauseEchecPage.serveur => e.serveurEnseignant,
+      CauseEchecPage.integrite => e.integriteEnseignant,
       CauseEchecPage.inconnue => e.inconnueVous,
     },
     RegistrePageNonArrivee.tutoiement => switch (cause) {

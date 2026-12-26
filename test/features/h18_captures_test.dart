@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -50,6 +51,7 @@ import '../fixtures/tuteur/foyers.dart';
 import '../router/support_routeur.dart' hide stabiliser;
 import '../support/demo/enseignant_demo.dart';
 import '../support/harnais.dart';
+import '../support/listes_par_pages.dart' show pageDe;
 import 'admin_planning/session_direction.dart';
 
 // L'Aujourd'hui de l'enseignant : le lundi 28 septembre 2026, 16 h.
@@ -79,24 +81,29 @@ SeanceReportee _reportee({
 
 class _Port implements PortSeancesReportees {
   @override
-  Future<List<SeanceReportee>> lister() async => <SeanceReportee>[
-    _reportee(
-      id: 'd1',
-      classe: 'An-Nour',
-      debut: DateTime(2026, 9, 27, 18),
-      proposee: DateTime(2026, 10, 1, 18),
-      echeance: DateTime(2026, 9, 29, 18),
-      enseignant: 'Enseignant Demo',
-    ),
-    _reportee(
-      id: 'd2',
-      classe: 'Al-Fajr',
-      debut: DateTime(2026, 9, 22, 17),
-      proposee: DateTime(2026, 10, 2, 17),
-      relanceLe: DateTime(2026, 9, 24, 17),
-      enseignant: 'Enseignante Demo',
-    ),
-  ];
+  Future<PageCurseur<SeanceReportee>> lister({String? curseur}) async =>
+      pageDe<SeanceReportee>(
+        <SeanceReportee>[
+          _reportee(
+            id: 'd1',
+            classe: 'An-Nour',
+            debut: DateTime(2026, 9, 27, 18),
+            proposee: DateTime(2026, 10, 1, 18),
+            echeance: DateTime(2026, 9, 29, 18),
+            enseignant: 'Enseignant Demo',
+          ),
+          _reportee(
+            id: 'd2',
+            classe: 'Al-Fajr',
+            debut: DateTime(2026, 9, 22, 17),
+            proposee: DateTime(2026, 10, 2, 17),
+            relanceLe: DateTime(2026, 9, 24, 17),
+            enseignant: 'Enseignante Demo',
+          ),
+        ],
+        curseur: curseur,
+        taille: 3,
+      );
 
   @override
   Future<List<SeanceReportee>> mesReports() async => <SeanceReportee>[

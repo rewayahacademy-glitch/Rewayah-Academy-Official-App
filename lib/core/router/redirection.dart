@@ -8,6 +8,7 @@ import '../livres_classe/livre_classe.dart';
 import '../magasin/portes_magasin.dart';
 import '../magasin/version_magasin.dart';
 import '../session/session_state.dart';
+import 'adresse_selon_espace.dart';
 import 'billet_salle.dart';
 import 'chemin_retour.dart';
 import 'routes.dart';
@@ -494,6 +495,9 @@ String? deciderRedirection({
       // autres roles gardent le renvoi a leur racine d'avant le chantier :
       // leur navigation ne change pas sans decision du directeur (revue
       // phase 0, routes D3).
+      final String nue = cheminComplet ?? cheminDemande;
+      final String sienne = adresseSelonEspace(nue, eleveAdulte: () => adulte);
+      if (sienne != nue) return sienne;
       final String prefixe = Routes.prefixePour(role);
       if (_dansLeSousArbre(cheminDemande, prefixe)) {
         return null;
@@ -673,9 +677,17 @@ bool _teachingCoreAutorise(String chemin, AppRole role) {
   // chacun voit reste decide par le serveur, ressource par ressource.
   if (_dansLeSousArbre(chemin, Routes.tcBibliotheque)) {
     // La direction ouvre un livre de classe depuis sa fiche, meme quand elle le
-    // retient encore ; elle garde sa propre page pour la Bibliotheque.
+    // retient encore, et son jeu avec lui ; elle garde sa propre page pour la
+    // Bibliotheque.
     if (role == AppRole.admin) {
-      return LivreClasse.deRessource(chemin.split('/').last) != null;
+      final String livre =
+          chemin
+              .substring(Routes.tcBibliotheque.length)
+              .split('/')
+              .skip(1)
+              .firstOrNull ??
+          '';
+      return LivreClasse.deRessource(livre) != null;
     }
     return role == AppRole.student ||
         role == AppRole.guardian ||

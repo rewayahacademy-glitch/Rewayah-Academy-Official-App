@@ -1,11 +1,13 @@
 // Une ligne de la liste des conversations : la photo de 48 (ou les initiales),
 // le nom (en gras tant qu'il y a des non lus), l'apercu du dernier message sur
 // une ligne (plus fonce tant que la conversation n'est pas lue), l'heure en
-// haut cote fin et dessous la pastille violette du nombre de non lus. Au texte
-// agrandi, et dans une liste resserree a cote de la conversation (tablette
-// debout), l'heure passe sous le nom, qui prend deux lignes au besoin. Aucune
-// fleche ; la conversation ouverte est teintee. Le composant ne lit aucun role
-// ni aucun port : tout lui vient de l'ecran.
+// haut cote fin et dessous la pastille violette du nombre de non lus. Sur une
+// tablette et un ordinateur, le nom est entier, sur autant de lignes qu'il lui
+// en faut ; sur un telephone debout, il s'arrete a une ligne, a deux au texte
+// agrandi. L'heure passe sous lui au texte agrandi, et dans une liste resserree
+// a cote de la conversation (tablette debout). Aucune fleche ; la conversation
+// ouverte est teintee. Le composant ne lit aucun role ni aucun port : tout lui
+// vient de l'ecran.
 
 import 'package:flutter/material.dart';
 
@@ -14,6 +16,7 @@ import '../accessibilite/texte_agrandi.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_color_pair.dart';
+import '../theme/app_gabarit.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
@@ -88,11 +91,16 @@ class LigneConversation extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final bool aLire = nonLus > 0;
     final bool choisie = selectionnee ?? false;
-    // Cote a cote avec l'heure, le nom y etait coupe : il a toute la largeur,
-    // sur deux lignes s'il le faut, et l'heure passe dessous.
-    final bool nomEntier =
-        SeuilsTexteAgrandi.texteAgrandi(context) ||
-        EspaceTravailAdaptatif.listeResserree(context);
+    final bool texteAgrandi = SeuilsTexteAgrandi.texteAgrandi(context);
+    // Une famille est nommee avec ses enfants : un nom coupe en taisait. La ou la
+    // place existe, il est entier.
+    final int? lignesDuNom = AppGabarit.de(context) == Gabarit.mobile
+        ? (texteAgrandi ? 2 : 1)
+        : null;
+    // Cote a cote avec l'heure, il y prendrait plus de lignes : elle passe
+    // dessous.
+    final bool heureDessous =
+        texteAgrandi || EspaceTravailAdaptatif.listeResserree(context);
     // Plus fonce tant que la conversation n'est pas lue (encre forte), discret
     // une fois lue.
     final AppInkColor apercuEncre = aLire
@@ -100,8 +108,8 @@ class LigneConversation extends StatelessWidget {
         : palette.inkMuted;
     final Widget texteTitre = Text(
       titre,
-      maxLines: nomEntier ? 2 : 1,
-      overflow: TextOverflow.ellipsis,
+      maxLines: lignesDuNom,
+      overflow: lignesDuNom == null ? null : TextOverflow.ellipsis,
       // Le nom suit sa langue : un nom latin coupe a sa fin, jamais a son
       // debut, dans une interface arabe.
       textDirection: sensDuContenu(context, titre),
@@ -178,8 +186,16 @@ class LigneConversation extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        if (nomEntier) ...<Widget>[texteTitre, ?texteHeure] else
+                        if (heureDessous) ...<Widget>[
+                          texteTitre,
+                          ?texteHeure,
+                        ] else
                           Row(
+                            // L'heure se lit avec la premiere ligne du nom.
+                            crossAxisAlignment: lignesDuNom == null
+                                ? CrossAxisAlignment.baseline
+                                : CrossAxisAlignment.center,
+                            textBaseline: TextBaseline.alphabetic,
                             children: <Widget>[
                               Expanded(child: texteTitre),
                               if (texteHeure != null) ...<Widget>[

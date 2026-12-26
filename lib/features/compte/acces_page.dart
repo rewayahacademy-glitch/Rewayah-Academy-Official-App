@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/capacites/port_recharge_foyer.dart' show PaiementAVerifier;
+import '../../core/finance/explication_recharge.dart' show phraseAVerifier;
 import '../../core/finance/finances_profil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -18,6 +20,7 @@ import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../acces_finance/acces_finance.dart';
+import '../foyer/bandeau_a_verifier.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
 
@@ -71,7 +74,13 @@ class AccesComptePage extends ConsumerWidget {
               construire: (List<AccesBeneficiaire> acces) => GroupeReglages(
                 lignes: <LigneRubrique>[
                   for (final AccesBeneficiaire a in acces)
-                    _ligne(a, financeDe(a.eleveId)),
+                    _ligne(
+                      a,
+                      financeDe(a.eleveId),
+                      aVerifier: finances == null
+                          ? null
+                          : paiementAVerifierDe(ref, a.eleveId),
+                    ),
                 ],
               ),
             ),
@@ -88,22 +97,34 @@ class AccesComptePage extends ConsumerWidget {
     );
   }
 
-  static LigneRubrique _ligne(AccesBeneficiaire a, FinancesProfil? finance) {
+  /// [aVerifier] : le paiement que la direction verifie passe avant le manque,
+  /// que les finances comptent encore.
+  static LigneRubrique _ligne(
+    AccesBeneficiaire a,
+    FinancesProfil? finance, {
+    PaiementAVerifier? aVerifier,
+  }) {
     final String? essai = libelleEssai(a);
     final bool regulariser = aRegulariser(finance);
     // La place rendue par la source : liberee, elle passe avant le manque ;
     // reactivee, elle se dit tant qu'aucun manque n'est rendu.
-    final bool liberee = a.place.ferme;
+    // Suspendue pour ce paiement, elle ne demande pas de le refaire.
+    final bool verifie = aVerifier != null && a.place != EtatPlace.liberee;
+    final bool liberee = a.place.ferme && !verifie;
     final String? place = phrasePlace(a, prenom: a.prenom);
     return LigneRubrique(
       icone: AppIcons.profil,
       libelle: a.prenom,
-      legende: liberee
+      legende: verifie
+          ? phraseAVerifier(aVerifier)
+          : liberee
           ? place
           : regulariser
           ? messageRegularisation(finance!)
           : place ?? _echeance(a),
-      controle: liberee
+      controle: verifie
+          ? const PastilleAVerifier()
+          : liberee
           ? StatusPill(
               libelle: VersionMagasin.active
                   ? t.magasin.acces.pastille

@@ -13,7 +13,6 @@ import 'package:rewayah_academy/core/enseignant/eleves_a_savoir.dart'
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
@@ -195,14 +194,11 @@ SeanceEnseignant _anNour({StatutSeance statut = StatutSeance.planifiee}) =>
       groupeLibelle: 'An-Nour',
     );
 
-CahierEnRetard _cahier(String id, String classe, int jour) => CahierEnRetard(
+LigneATerminer _cahier(String id, String classe, int jour) => LigneATerminer(
   seanceId: id,
   debut: DateTime(2026, 9, jour, 17),
-  fin: DateTime(2026, 9, jour, 17, 45),
-  nbParticipants: 3,
-  heuresDeRetard: 30,
   groupeId: 'g-$id',
-  groupeLibelle: classe,
+  classe: classe,
 );
 
 List<RouteBase> _routes() => <RouteBase>[
@@ -225,9 +221,9 @@ List<RouteBase> _routes() => <RouteBase>[
         Text('groupe:${etat.pathParameters['groupeId']}'),
   ),
   GoRoute(
-    path: '/enseignant/seance/:seanceId/cahier',
+    path: '/enseignant/seance/:seanceId/point',
     builder: (BuildContext _, GoRouterState etat) =>
-        Text('cahier:${etat.pathParameters['seanceId']}'),
+        Text('point:${etat.pathParameters['seanceId']}'),
   ),
 ];
 
@@ -245,7 +241,7 @@ class _ConciergeQuiCree implements PortConcierge {
 /// Un service dont seule la lecture des cahiers en retard echoue.
 class _EnseignantRetardsEnEchec extends FauxServiceEnseignant {
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async =>
+  Future<PageATerminer> aTerminer({String? curseur}) async =>
       throw StateError('cahiers en retard indisponibles');
 }
 
@@ -1189,16 +1185,13 @@ void main() {
                     ..seancesRendues = <SeanceEnseignant>[
                       _anNour(statut: StatutSeance.terminee),
                     ]
-                    ..retardsRendus = <CahierEnRetard>[
-                      CahierEnRetard(
+                    ..parSeanceRendu = <String>{'an-nour'}
+                    ..aTerminerRendu = <LigneATerminer>[
+                      LigneATerminer(
                         seanceId: 'an-nour',
                         debut: DateTime(2026, 9, 28, 17, 30),
-                        fin: DateTime(2026, 9, 28, 18, 15),
-                        nbParticipants: 4,
-                        heuresDeRetard: 0,
                         groupeId: 'g-an-nour',
-                        groupeLibelle: 'An-Nour',
-                        parSeance: true,
+                        classe: 'An-Nour',
                       ),
                     ],
                 ),
@@ -1399,15 +1392,15 @@ void main() {
       const ValueKey<String>('journee-erreur-partielle'),
     );
 
-    testWidgets('seuls les cahiers en retard echouent : le texte les nomme, '
+    testWidgets('seul ce qui reste a terminer echoue : le texte le nomme, '
         'pas les prieres', (WidgetTester tester) async {
       await _ouvrir(tester, enseignant: _EnseignantRetardsEnEchec());
       expect(message, findsOneWidget);
       expect(
         tester.widget<Text>(message).data,
-        t.enseignant.journee.erreurPartielleCahiers,
+        t.enseignant.journee.erreurPartielleATerminer,
       );
-      expect(tester.widget<Text>(message).data, contains('cahiers'));
+      expect(tester.widget<Text>(message).data, contains('reste à terminer'));
       expect(tester.widget<Text>(message).data, isNot(contains('prière')));
       expect(tester.widget<Text>(message).data, isNot(contains('pauses')));
       expect(
@@ -1419,7 +1412,7 @@ void main() {
     });
 
     testWidgets('seuls les horaires de priere echouent : le texte les nomme, '
-        'pas les cahiers', (WidgetTester tester) async {
+        'pas ce qui reste a terminer', (WidgetTester tester) async {
       await _ouvrir(
         tester,
         enseignant: _avecUneSeance(FauxServiceEnseignant()),
@@ -1432,10 +1425,13 @@ void main() {
         t.enseignant.journee.erreurPartielle,
       );
       expect(tester.widget<Text>(message).data, contains('prière'));
-      expect(tester.widget<Text>(message).data, isNot(contains('cahiers')));
+      expect(
+        tester.widget<Text>(message).data,
+        isNot(contains('reste à terminer')),
+      );
     });
 
-    testWidgets('priere et cahiers echouent : le texte dit les deux', (
+    testWidgets('priere et reste a terminer echouent : le texte dit les deux', (
       WidgetTester tester,
     ) async {
       await _ouvrir(
@@ -1446,10 +1442,10 @@ void main() {
       );
       expect(
         tester.widget<Text>(message).data,
-        t.enseignant.journee.erreurPartielleTout,
+        t.enseignant.journee.erreurPartiellePlusieurs,
       );
       expect(tester.widget<Text>(message).data, contains('prière'));
-      expect(tester.widget<Text>(message).data, contains('cahiers'));
+      expect(tester.widget<Text>(message).data, contains('reste à terminer'));
     });
 
     testWidgets('tout est lu : aucun message d echec', (
@@ -1563,13 +1559,11 @@ void main() {
       EtatEntree etat,
       EtatCtaSeance cta, {
       EtatAbsence? absence,
-      bool parSeance = false,
     }) => emplacementJournee(
       ligne(etat),
       nomClasse: 'An-Nour',
       cta: cta,
       absence: absence,
-      parSeance: parSeance,
     );
 
     test(
@@ -1614,56 +1608,36 @@ void main() {
       expect(e.libelle, t.avantSalle.essayerBouton);
       expect(e.libelleLecteur, t.avantSalle.essayerLecteur(classe: 'An-Nour'));
       expect(e.essaiSeulement, isTrue);
-      // L'essai ne vaut que pour « Rejoindre » : le cahier reste le cahier.
+      // L'essai ne vaut que pour « Rejoindre » : le point reste le point.
       expect(
         emplacementJournee(
           ligne(EtatEntree.terminee),
           nomClasse: 'An-Nour',
-          cta: EtatCtaSeance.remplirCahier,
+          cta: EtatCtaSeance.remplirPoint,
           essaiSeulement: true,
         ).libelle,
-        t.enseignant.journee.remplirCahier,
+        t.pointSeance.ecrire,
       );
     });
 
     test(
-      'temps ecoule, cahier non depose : Remplir le cahier, obligatoire',
+      'temps ecoule, rien d ecrit : Ecrire le point, et la paie l attend',
       () {
         final EmplacementEntree e = pour(
           EtatEntree.terminee,
-          EtatCtaSeance.remplirCahier,
+          EtatCtaSeance.remplirPoint,
         );
         expect(e.estBouton, isTrue);
-        expect(e.libelle, t.enseignant.journee.remplirCahier);
-        expect(
-          e.detail,
-          t.enseignant.journee.cahierObligatoire(classe: "d'An-Nour"),
-        );
+        expect(e.libelle, t.pointSeance.ecrire);
+        expect(e.detail, t.pointSeance.paieAttend);
         expect(e.libelleLecteur, contains('An-Nour'));
       },
     );
 
-    test('CAHIER-C3-LISTE : seance soumise a la regle par seance, le rappel le dit', () {
+    test('point envoye : une ligne seule, le lien est rendu par la carte', () {
       final EmplacementEntree e = pour(
         EtatEntree.terminee,
-        EtatCtaSeance.remplirCahier,
-        parSeance: true,
-      );
-      expect(e.libelle, t.enseignant.journee.remplirCahier);
-      expect(
-        e.detail,
-        t.enseignant.journee.cahierObligatoireSeance(classe: "d'An-Nour"),
-      );
-      expect(
-        e.detail,
-        isNot(t.enseignant.journee.cahierObligatoire(classe: "d'An-Nour")),
-      );
-    });
-
-    test('cahier depose : une ligne seule, le lien est rendu par la carte', () {
-      final EmplacementEntree e = pour(
-        EtatEntree.terminee,
-        EtatCtaSeance.voirCahier,
+        EtatCtaSeance.voirPoint,
       );
       expect(e.estBouton, isFalse);
     });
@@ -1705,7 +1679,7 @@ void main() {
         emplacementJournee(
           prep,
           nomClasse: 'x',
-          cta: EtatCtaSeance.remplirCahier,
+          cta: EtatCtaSeance.remplirPoint,
         ),
         same(prep),
       );
@@ -1721,7 +1695,7 @@ void main() {
         emplacementJournee(
           reessai,
           nomClasse: 'x',
-          cta: EtatCtaSeance.remplirCahier,
+          cta: EtatCtaSeance.remplirPoint,
         ),
         same(reessai),
       );
@@ -1873,7 +1847,7 @@ void main() {
           enSalle: true,
         );
         expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
-        expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
+        expect(find.text(t.pointSeance.ecrire), findsNothing);
         expect(pastille, findsOneWidget);
         // Au-dela de la fin prevue, jamais un nombre negatif.
         expect(
@@ -1893,7 +1867,7 @@ void main() {
           statut: StatutSeance.enCours,
         );
         expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-        expect(find.text(t.enseignant.journee.remplirCahier), findsOneWidget);
+        expect(find.text(t.pointSeance.ecrire), findsOneWidget);
       },
     );
 
@@ -1905,11 +1879,8 @@ void main() {
         DateTime(2026, 9, 28, 18, 40),
         statut: StatutSeance.terminee,
       );
-      expect(find.text(t.enseignant.journee.remplirCahier), findsOneWidget);
-      expect(
-        find.text(t.enseignant.journee.cahierObligatoire(classe: "d'An-Nour")),
-        findsOneWidget,
-      );
+      expect(find.text(t.pointSeance.ecrire), findsOneWidget);
+      expect(find.text(t.pointSeance.paieAttend), findsOneWidget);
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
       expect(pastille, findsNothing);
     });
@@ -2003,7 +1974,7 @@ void main() {
       expect(find.text('salle:seance-creee:false:g-garcons'), findsOneWidget);
     });
 
-    testWidgets('Remplir le cahier ouvre le cahier de la seance', (
+    testWidgets('Ecrire le point ouvre le point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -2022,57 +1993,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.enseignant.journee.remplirCahier));
+      await tester.tap(find.text(t.pointSeance.ecrire));
       await tester.pumpAndSettle();
-      expect(find.text('cahier:an-nour'), findsOneWidget);
+      expect(find.text('point:an-nour'), findsOneWidget);
     });
 
-    // Le serveur dit que la seance suit la regle par seance
-    // (`mes_cahiers_echeances.par_seance`) ; la carte le dit, sans calcul.
-    for (final bool parSeance in <bool>[false, true]) {
-      testWidgets(
-        'Remplir le cahier, rappel ${parSeance ? 'par seance' : 'hebdomadaire'}',
-        (WidgetTester tester) async {
-          _fenetre(tester, const Size(390, 2400));
-          await tester.pumpWidget(
-            hoteRoutant(
-              depart: Routes.enseignantJournee,
-              routes: _routes(),
-              surcharges: _surcharges(
-                maintenant: DateTime(2026, 9, 28, 18, 40),
-                enseignant: FauxServiceEnseignant()
-                  ..seancesRendues = <SeanceEnseignant>[
-                    _anNour(statut: StatutSeance.terminee),
-                  ]
-                  ..retardsRendus = <CahierEnRetard>[
-                    CahierEnRetard(
-                      seanceId: 'an-nour',
-                      debut: DateTime(2026, 9, 28, 17, 30),
-                      fin: DateTime(2026, 9, 28, 18, 15),
-                      nbParticipants: 4,
-                      heuresDeRetard: 0,
-                      groupeId: 'g-an-nour',
-                      groupeLibelle: 'An-Nour',
-                      parSeance: parSeance,
-                    ),
-                  ],
-              ),
-            ),
-          );
-          await tester.pumpAndSettle();
-          final String seance = t.enseignant.journee.cahierObligatoireSeance(
-            classe: "d'An-Nour",
-          );
-          final String semaine = t.enseignant.journee.cahierObligatoire(
-            classe: "d'An-Nour",
-          );
-          expect(find.text(seance), parSeance ? findsOneWidget : findsNothing);
-          expect(find.text(semaine), parSeance ? findsNothing : findsOneWidget);
-        },
-      );
-    }
-
-    testWidgets('cahier depose : Voir le cahier en lien, sans bouton plein', (
+    testWidgets('point envoye : le voir en lien, sans bouton plein', (
       WidgetTester tester,
     ) async {
       await carte(
@@ -2082,19 +2008,16 @@ void main() {
         depose: true,
       );
       final Finder lien = find.byKey(
-        const ValueKey<String>('journee-voir-cahier'),
+        const ValueKey<String>('journee-voir-point'),
       );
       expect(lien, findsOneWidget);
-      expect(
-        find.text(t.enseignant.journee.voirCahier(classe: "d'An-Nour")),
-        findsOneWidget,
-      );
-      expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
+      expect(find.text(t.pointSeance.voir), findsOneWidget);
+      expect(find.text(t.pointSeance.ecrire), findsNothing);
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
       expect(find.byType(ActionPrincipale), findsNothing);
     });
 
-    testWidgets('Voir le cahier ouvre le cahier de la seance', (
+    testWidgets('Voir le point ouvre le point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -2121,10 +2044,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.byKey(const ValueKey<String>('journee-voir-cahier')),
+        find.byKey(const ValueKey<String>('journee-voir-point')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('cahier:an-nour'), findsOneWidget);
+      expect(find.text('point:an-nour'), findsOneWidget);
     });
 
     testWidgets('l etat se rafraichit a la minute : la salle ouvre', (
@@ -2198,6 +2121,42 @@ void main() {
       });
     }
 
+    // Relecture de #1165 (M3) : sans l'enseignant, pas de cours. L'heure du
+    // serveur decide du bouton ; sans elle, celle de l'appareil.
+    for (final (String cas, Duration ecart, bool lue, bool bouton)
+        in const <(String, Duration, bool, bool)>[
+          ('en retard d une heure', Duration(hours: 1), true, true),
+          ('en avance de trois heures', Duration(hours: -3), true, true),
+          ('en retard, serveur muet', Duration(hours: 1), false, false),
+          ('a l heure, serveur muet', Duration.zero, false, true),
+        ]) {
+      testWidgets('telephone $cas, deux minutes avant le cours : « Rejoindre '
+          'la salle » ${bouton ? 'est la' : 'attend l heure de l appareil'}', (
+        WidgetTester tester,
+      ) async {
+        final DateTime debut = _anNour().debut;
+        final DateTime serveur = debut.subtract(const Duration(minutes: 2));
+        _fenetre(tester, const Size(390, 2400));
+        await tester.pumpWidget(
+          hote(
+            const JourneePage(),
+            surcharges: _surcharges(
+              horloge: () => serveur.subtract(ecart),
+              ecartServeur: lue ? ecart : null,
+              enseignant: FauxServiceEnseignant()
+                ..groupesRendus = DonneesEnseignantDemo.groupes()
+                ..seancesRendues = <SeanceEnseignant>[_anNour()],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(t.enseignant.journee.rejoindreSalle),
+          bouton ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
     testWidgets('pas de bouton a T-21, le bouton a T-20 pile : le minuteur '
         'vise la bascule, pas la minute suivante', (WidgetTester tester) async {
       // Mes classes. Cours a 17:30 (_anNour), salle ouverte a 17:10. Monte a
@@ -2260,7 +2219,7 @@ void main() {
             'temps ecoule',
             DateTime(2026, 9, 28, 18, 40),
             StatutSeance.terminee,
-            t.enseignant.journee.remplirCahier,
+            t.pointSeance.ecrire,
           ),
         ];
     for (final (String, Size, double, Brightness) vue in vues) {
@@ -2347,14 +2306,14 @@ void main() {
   });
 
   group('ENS-02 : A terminer (K-45)', () {
-    testWidgets('trois cahiers au plus, une phrase qui aide, le point', (
+    testWidgets('trois seances au plus, une phrase qui aide, le point', (
       WidgetTester tester,
     ) async {
       await _ouvrir(
         tester,
         enseignant: FauxServiceEnseignant()
           ..groupesRendus = DonneesEnseignantDemo.groupes()
-          ..retardsRendus = <CahierEnRetard>[
+          ..aTerminerRendu = <LigneATerminer>[
             _cahier('a', 'Al-Badr', 26),
             _cahier('b', 'An-Nour', 24),
             _cahier('c', 'Al-Fatiha', 23),
@@ -2362,30 +2321,24 @@ void main() {
           ],
       );
       expect(find.text(t.enseignant.journee.aTerminer), findsOneWidget);
-      expect(find.text(t.enseignant.journee.aTerminerAide), findsOneWidget);
+      expect(find.text(t.pointSeance.aTerminerAide), findsOneWidget);
       expect(find.byType(PointRappel), findsOneWidget);
       // Le plus ancien d'abord (Q9) : Al-Badr, le plus recent, attend « Voir tout ».
       expect(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Ikhlas')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-d')),
         findsOneWidget,
       );
       expect(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Fatiha')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-c')),
         findsOneWidget,
       );
       expect(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Badr')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-a')),
         findsNothing,
       );
     });
 
-    testWidgets('la ligne mene au cahier de la seance', (
+    testWidgets('la ligne mene au point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -2396,18 +2349,16 @@ void main() {
           surcharges: _surcharges(
             enseignant: FauxServiceEnseignant()
               ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+              ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
           ),
         ),
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(
-          t.enseignant.journee.cahierLigne(classe: deDevant('Al-Badr')),
-        ),
+        find.byKey(const ValueKey<String>('a-terminer-point-a')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('cahier:a'), findsOneWidget);
+      expect(find.text('point:a'), findsOneWidget);
     });
 
     testWidgets('le point pulse quelques secondes, puis reste fixe', (
@@ -2420,7 +2371,7 @@ void main() {
           surcharges: _surcharges(
             enseignant: FauxServiceEnseignant()
               ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+              ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
           ),
         ),
       );
@@ -2451,7 +2402,7 @@ void main() {
           surcharges: _surcharges(
             enseignant: FauxServiceEnseignant()
               ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+              ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
           ),
         ),
       );
@@ -2717,7 +2668,7 @@ void main() {
       enseignant: FauxServiceEnseignant()
         ..groupesRendus = DonneesEnseignantDemo.groupes()
         ..seancesRendues = <SeanceEnseignant>[_anNour()]
-        ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+        ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
     );
 
     // Ma journee a droite de la carte, A terminer (rang 4) sous la carte, dans
@@ -2776,22 +2727,28 @@ void main() {
     // « Obligatoi/re »). On mesure tout le bloc (la `Column` de
     // « A terminer », qui existait deja avant le correctif), pas seulement
     // l'en-tete.
-    final List<CahierEnRetard> quatre = <CahierEnRetard>[
+    final List<LigneATerminer> quatre = <LigneATerminer>[
       _cahier('a', 'Al-Badr', 26),
       _cahier('b', 'As-Salam', 25),
       _cahier('c', 'Al-Fatiha', 23),
       _cahier('d', 'Al-Ikhlas', 22),
     ];
     for (final int nombre in const <int>[2, 4]) {
-      for (final (double, double) cas in const <(double, double)>[
-        (320, 1),
-        (320, 2),
-        (390, 2),
-        (768, 1),
-        (768, 2),
+      // Les points de fin de seance, et les cahiers d'un cours sans present.
+      for (final (double, double, bool) cas in const <(double, double, bool)>[
+        (320, 1, false),
+        (320, 2, false),
+        (390, 2, false),
+        (768, 1, false),
+        (768, 2, false),
+        (320, 1, true),
+        (320, 2, true),
+        (390, 2, true),
+        (768, 2, true),
       ]) {
         for (final TextDirection sens in TextDirection.values) {
-          testWidgets('$nombre cahiers, ${cas.$1.toInt()} px, '
+          testWidgets('$nombre ${cas.$3 ? 'points' : 'cahiers'}, '
+              '${cas.$1.toInt()} px, '
               'texte x${cas.$2.toInt()}, ${sens.name}', (
             WidgetTester tester,
           ) async {
@@ -2805,7 +2762,7 @@ void main() {
                   enseignant: FauxServiceEnseignant()
                     ..groupesRendus = DonneesEnseignantDemo.groupes()
                     ..seancesRendues = <SeanceEnseignant>[_anNour()]
-                    ..retardsRendus = quatre.take(nombre).toList(),
+                    ..aTerminerRendu = quatre.take(nombre).toList(),
                 ),
               ),
             );
@@ -2896,7 +2853,7 @@ void main() {
           ..seancesRendues = <SeanceEnseignant>[
             _anNour(statut: StatutSeance.enCours),
           ]
-          ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+          ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
         presence: FauxServicePresence(
           lignes: <PresenceParticipant>[
             _presence(etat: EtatPresence.absente, prenom: 'Maryam'),
@@ -2966,8 +2923,8 @@ void main() {
   // EA-HL-DOUBLE-1e : l'echec partiel ne redit pas le reseau sous le
   // bandeau (ni « connexion », ni « reseau », sans exception pour
   // « connexion instable »), dit une cause probable sans l'affirmer, que les
-  // seances affichees sont a jour, et EXACTEMENT ce qui a echoue : les
-  // cahiers seuls, les prieres et pauses seules, ou tout (repris de
+  // seances affichees sont a jour, et EXACTEMENT ce qui a echoue : ce qui
+  // reste a terminer seul, les prieres et pauses seules, ou tout (repris de
   // LIB-LOT3-2, revue adverse du 1e).
   group('Echec partiel : exact et sans redire le reseau (EA-HL-DOUBLE-1e)', () {
     for (final (String, bool, bool, String Function()) cas
@@ -2979,12 +2936,17 @@ void main() {
             () => t.enseignant.journee.erreurPartielle,
           ),
           (
-            'cahiers seuls',
+            'reste a terminer seul',
             false,
             true,
-            () => t.enseignant.journee.erreurPartielleCahiers,
+            () => t.enseignant.journee.erreurPartielleATerminer,
           ),
-          ('tout', true, true, () => t.enseignant.journee.erreurPartielleTout),
+          (
+            'tout',
+            true,
+            true,
+            () => t.enseignant.journee.erreurPartiellePlusieurs,
+          ),
         ]) {
       for (final bool horsLigne in <bool>[true, false]) {
         testWidgets('${cas.$1}, ${horsLigne ? 'hors ligne' : 'en ligne'}', (
@@ -3007,7 +2969,7 @@ void main() {
           expect(texte, cas.$4());
           // Ce qui n'a pas echoue n'est pas nomme.
           expect(texte.contains('prière'), cas.$2, reason: texte);
-          expect(texte.contains('cahiers'), cas.$3, reason: texte);
+          expect(texte.contains('reste à terminer'), cas.$3, reason: texte);
           expect(
             RegExp(
               'connexion|réseau|internet|service',
@@ -3148,8 +3110,8 @@ void main() {
           expect(
             find.text(
               panne.$2
-                  ? t.enseignant.journee.erreurPartielleTout
-                  : t.enseignant.journee.erreurPartielleCahiers,
+                  ? t.enseignant.journee.erreurPartiellePlusieurs
+                  : t.enseignant.journee.erreurPartielleATerminer,
             ),
             findsOneWidget,
           );
@@ -3226,16 +3188,13 @@ void main() {
               ..seancesRendues = <SeanceEnseignant>[
                 _anNour(statut: StatutSeance.terminee),
               ]
-              ..retardsRendus = <CahierEnRetard>[
-                CahierEnRetard(
+              ..parSeanceRendu = <String>{'an-nour'}
+              ..aTerminerRendu = <LigneATerminer>[
+                LigneATerminer(
                   seanceId: 'an-nour',
                   debut: DateTime(2026, 9, 28, 17, 30),
-                  fin: DateTime(2026, 9, 28, 18, 15),
-                  nbParticipants: 4,
-                  heuresDeRetard: 0,
                   groupeId: 'g-an-nour',
-                  groupeLibelle: 'An-Nour',
-                  parSeance: true,
+                  classe: 'An-Nour',
                 ),
               ],
           ),
@@ -3274,16 +3233,13 @@ void main() {
                     ..seancesRendues = <SeanceEnseignant>[
                       _anNour(statut: StatutSeance.terminee),
                     ]
-                    ..retardsRendus = <CahierEnRetard>[
-                      CahierEnRetard(
+                    ..parSeanceRendu = <String>{'an-nour'}
+                    ..aTerminerRendu = <LigneATerminer>[
+                      LigneATerminer(
                         seanceId: 'an-nour',
                         debut: DateTime(2026, 9, 28, 17, 30),
-                        fin: DateTime(2026, 9, 28, 18, 15),
-                        nbParticipants: 4,
-                        heuresDeRetard: 0,
                         groupeId: 'g-an-nour',
-                        groupeLibelle: 'An-Nour',
-                        parSeance: true,
+                        classe: 'An-Nour',
                       ),
                     ],
                 ),
@@ -3392,7 +3348,7 @@ class _PriereEnPanne extends FauxServicePriere {
 /// partiel « cahiers » de la Journee.
 class _CahiersEnPanne extends FauxServiceEnseignant {
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async =>
+  Future<PageATerminer> aTerminer({String? curseur}) async =>
       throw StateError('lecture des cahiers en retard impossible');
 }
 

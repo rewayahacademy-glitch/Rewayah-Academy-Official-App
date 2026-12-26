@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show clampDouble, listEquals;
+import 'package:flutter/foundation.dart'
+    show clampDouble, listEquals, precisionErrorTolerance;
 import 'package:flutter/gestures.dart'
     show
         GestureBinding,
@@ -93,6 +94,7 @@ class PageShell extends StatelessWidget {
     this.actionsCoquille = true,
     this.focusTitre,
     this.bandeauHorsLigne = const OfflineBanner(),
+    this.mentionHorsLigne = false,
     this.fond,
     this.bordABord = false,
     this.teteAvecLaListe = false,
@@ -123,17 +125,32 @@ class PageShell extends StatelessWidget {
   /// reste annonce comme en-tete au lecteur d'ecran. Exige `defilante: false`.
   final bool teteAvecLaListe;
 
-  /// Le bandeau hors ligne pose en tete de page, sans gouttiere. Par defaut,
-  /// le bandeau generique de l'application ([OfflineBanner], texte
-  /// `reseau.horsLigne`, « l'envoi attendra »).
-  ///
-  /// **D-FUS-3 (decision du directeur du 05/10, choix a ; revue COM-R,
-  /// R-03)** : les pages des Communications ne gardent que leur propre
-  /// bandeau, car aucun message n'y est mis en file. Elles passent ici
-  /// `BandeauHorsLigneCommunication` (meme place, meme rendu), ou
-  /// `SizedBox.shrink()` quand leur corps pose deja ce bandeau lui-meme
-  /// (Messages, Studio). Les autres ecrans ne changent pas.
+  /// Le bandeau hors ligne pose en tete de page, sans gouttiere. Par defaut
+  /// ([OfflineBanner] sans message), il n'a aucune hauteur (directeur, 12/12/2026
+  /// : « la barre du reseau coupe ne doit pas pousser le contenu ») ; la coupure
+  /// se dit par l'avis bref, puis par l'icone du cercle Compte.
   final Widget bandeauHorsLigne;
+
+  /// Vrai sur une page ou l'on doit savoir, tant qu'elle dure, que le reseau est
+  /// coupe (Annonces, Notifications, Communaute, liste des messages) : « Vous etes
+  /// hors ligne » se lit sous son titre la ou le cercle Compte ne le montre pas
+  /// ([HorsLigneSousLeTitre]), sans rien pousser. Sans titre ecrit ([titre] nul,
+  /// [teteAvecLaListe] avec un [entete]), rien.
+  final bool mentionHorsLigne;
+
+  /// Vrai quand la page autour de [context] dit la coupure sous son titre
+  /// ([mentionHorsLigne]) : son contenu ne la redit pas.
+  static bool titreDitLaCoupure(BuildContext context) {
+    final PageShell? page = context.findAncestorWidgetOfExactType<PageShell>();
+    return page != null &&
+        page.mentionHorsLigne &&
+        page.titre != null &&
+        !page._rangeeUnique;
+  }
+
+  /// La sous-navigation tient lieu de titre, sur la rangee du retour et des
+  /// actions ([teteAvecLaListe]).
+  bool get _rangeeUnique => teteAvecLaListe && entete != null;
 
   /// Le fond plein de la page, quand ce n'est pas le fond creme du theme : la
   /// surface de marque de la connexion. Le fond seul : les textes et les
@@ -295,9 +312,8 @@ class PageShell extends StatelessWidget {
     final bool compact = EnteteCompact.actif(context);
     final TextStyle styleTitreSimple =
         textes.headlineLarge ?? const TextStyle();
-    final bool rangeeUnique = teteAvecLaListe && entete != null;
     final List<Widget> tete = <Widget>[
-      if (rangeeUnique) ...<Widget>[
+      if (_rangeeUnique) ...<Widget>[
         // La sous-navigation tient lieu de titre, sur la rangee du retour et
         // des actions de la coquille.
         if (filPose != null) ...<Widget>[Ecart.vSm, filPose] else if (gabarit ==
@@ -375,8 +391,9 @@ class PageShell extends StatelessWidget {
             onRetour: retour,
             actions: actionsTete,
             focusTitre: focusTitre,
+            mentionHorsLigne: mentionHorsLigne,
           )
-        else
+        else ...<Widget>[
           // COUPE-MOTS-1 : un titre de page passe a la ligne entre ses mots,
           // jamais dans un mot (« Aujourd'hu / i » a 320 px, 200 %).
           // PAGESHELL-200-1e : a texte agrandi (ou vue basse), le titre
@@ -399,6 +416,8 @@ class PageShell extends StatelessWidget {
               ),
             ),
           ),
+          if (mentionHorsLigne) const HorsLigneSousLeTitre(),
+        ],
         Ecart.vXxl,
       ] else if (enteteRiche) ...<Widget>[
         // Sans titre, la page garde son disque retour et les actions de la
@@ -423,7 +442,7 @@ class PageShell extends StatelessWidget {
         // Bord a bord, le corps pose lui-meme son haut : une bande de fond
         // au-dessus de ses volets les couperait du haut de l'ecran.
         Ecart.vXxl,
-      if (entete != null && !rangeeUnique) ...<Widget>[
+      if (entete != null && !_rangeeUnique) ...<Widget>[
         entete!,
         if (enteteSecondaire == null) Ecart.vXl else Ecart.vLg,
       ],
@@ -947,17 +966,16 @@ class _BasculeState extends State<_Bascule> {
   /// Ce que les `ColonneCorps` du corps signalent leur manquer.
   final _ManqueCorps _manque = _ManqueCorps();
 
-  /// La page y passe en defilement global : la tete defile et le corps recoit
-  /// la hauteur qui lui manque. Une autre vue reessaie la tete fixe. A vue
-  /// egale, un corps qui tient de nouveau sous la tete fixe (un etat de
+  /// Vrai quand le corps ne tient pas sous la tete fixe : la page passe en
+  /// defilement global, la tete defile et le corps recoit la hauteur qui lui
+  /// manque. Un corps qui tient de nouveau sous la tete fixe (un etat de
   /// reconnexion qui se referme, la salle remplacee par le resultat de la
-  /// visite) en reprend d'abord la geometrie dans la meme image : le corps
-  /// recoit `vue - tete` et la page ne defile plus
-  /// ([_RenduTeteEtCorps.performLayout]).
-  (BoxConstraints, double)? _vueForcee;
-
-  /// La vue du dernier rendu.
-  (BoxConstraints, double)? _vueCourante;
+  /// visite, le clavier referme) en reprend d'abord la geometrie dans la meme
+  /// image : le corps recoit `vue - tete` et la page ne defile plus
+  /// ([_RenduTeteEtCorps.performLayout]). D'ici la, elle garde sa forme quand la
+  /// vue change : repasser par la tete fixe a chaque vue la ramenait a son
+  /// debut, et le clavier referme laissait le champ sous l'ecran.
+  bool _forcee = false;
 
   /// La meme dans toutes les branches : il y recoit la meme largeur et une
   /// hauteur libre.
@@ -966,8 +984,12 @@ class _BasculeState extends State<_Bascule> {
   /// La hauteur du complement a sa derniere mise en page (0 sans lui).
   double _hauteurComplement = 0;
 
-  /// La hauteur de la vue du dernier rendu.
+  /// La hauteur et la largeur de la vue du dernier rendu.
   double _hauteurVue = 0;
+  double _largeurVue = 0;
+
+  /// La hauteur du clavier au dernier rendu.
+  double _clavier = 0;
 
   /// Le mode mesure ([_modeMesure]) du dernier rendu.
   _Mode _modeAuRendu = _Mode.teteFixe;
@@ -1057,13 +1079,14 @@ class _BasculeState extends State<_Bascule> {
   /// [AppMouvement.plafond] apres la premiere demande, le plafond de toute
   /// animation du produit (une boite de dialogue s'est refermee bien avant).
   void _revenirTeteFixe() {
-    if (!mounted || _vueForcee == null || _vueCourante != _vueForcee) {
+    if (!mounted || !_forcee) {
       _debutReport = null;
       return;
     }
-    if (_manque.valeur() > _ManqueCorps.tolerance) {
-      // Une source remise en page apres la verification (deplacee avec le
-      // corps) dit qu'il lui manque encore de la hauteur.
+    if (!_manque.tient || _manque.valeur() > _ManqueCorps.tolerance) {
+      // Le corps n'y tient plus depuis (le clavier s'est rouvert), ou une
+      // source remise en page apres la verification (deplacee avec le corps)
+      // dit qu'il lui manque encore de la hauteur.
       _debutReport = null;
       return;
     }
@@ -1078,18 +1101,12 @@ class _BasculeState extends State<_Bascule> {
       }
     }
     _debutReport = null;
-    setState(() => _vueForcee = null);
+    setState(() => _forcee = false);
   }
 
   void _forcerDefilement() {
-    final (BoxConstraints, double)? courante = _vueCourante;
-    if (!mounted ||
-        widget.defilante ||
-        courante == null ||
-        courante == _vueForcee) {
-      return;
-    }
-    setState(() => _vueForcee = courante);
+    if (!mounted || widget.defilante || _forcee) return;
+    setState(() => _forcee = true);
   }
 
   static const int _imagesAuMoins = 4;
@@ -1101,16 +1118,71 @@ class _BasculeState extends State<_Bascule> {
   /// Vrai quand la fin de l'image montrera le champ.
   bool _suiviDemande = false;
 
-  /// Le clavier vient de prendre de la hauteur a la page. Flutter montre alors
-  /// une fois le champ ou l'on ecrit ; mais, sur un telephone couche, la page
-  /// change encore de forme aux images suivantes (sa tete se met a defiler, son
-  /// corps recoit ce qui lui manque, la liste revient a sa fin) et le laissait
-  /// sous le clavier. Il se montre donc jusqu'a ce qu'elle soit posee :
-  /// [AppMouvement.plafond], et [_imagesAuMoins], car un appareil lent peut
-  /// mettre plus longtemps a rendre la premiere. Ensuite, et des que le doigt
-  /// fait defiler, la page ne bouge plus que sous lui.
-  void _suivreLeChamp() {
+  /// Vrai quand le clavier a lance le suivi.
+  bool _suiviDuClavier = false;
+
+  /// Le champ de cette page ou l'on ecrit, ou `null`. Un champ retire de l'ecran
+  /// a cette image n'y a plus de place.
+  EditableTextState? _champEnSaisie() {
+    final BuildContext? lieu = FocusManager.instance.primaryFocus?.context;
+    if (lieu is! Element || !(lieu.renderObject?.attached ?? false)) {
+      return null;
+    }
+    final EditableTextState? champ = lieu
+        .findAncestorStateOfType<EditableTextState>();
+    return champ != null &&
+            champ.textEditingValue.selection.isValid &&
+            champ.context.findAncestorStateOfType<_BasculeState>() == this
+        ? champ
+        : null;
+  }
+
+  /// La ligne ou l'on ecrit, dans [champ].
+  static Rect _ligneEcrite(EditableTextState champ) => champ.renderEditable
+      .getLocalRectForCaret(champ.textEditingValue.selection.extent);
+
+  /// Vrai quand la derniere image montrait la ligne ou l'on ecrit, autant que la
+  /// page a de hauteur. Se lit avant la mise en page de la suivante.
+  bool _champVisible() {
+    final EditableTextState? champ = _champEnSaisie();
+    if (champ == null) return false;
+    final RenderEditable rendu = champ.renderEditable;
+    final Rect ligne = _ligneEcrite(champ);
+    final RenderObject? page = context.findRenderObject();
+    for (
+      RenderObject? vue = rendu.parent;
+      vue != null && vue != page;
+      vue = vue.parent
+    ) {
+      if (vue is! RenderAbstractViewport) continue;
+      final double hauteur = vue.paintBounds.height;
+      final Rect place = MatrixUtils.transformRect(
+        rendu.getTransformTo(vue),
+        ligne,
+      );
+      final double vu =
+          math.min(place.bottom, hauteur) - math.max(place.top, 0);
+      // `!` et non `<` : une liste qui garde le champ sans le montrer n'en
+      // donne pas la place (NaN).
+      if (!(vu >= math.min(ligne.height, hauteur) - precisionErrorTolerance)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Le clavier s'ouvre, ou la page change de place sous le champ (un bandeau
+  /// arrive, l'appareil tourne). Au clavier, Flutter montre une fois le champ ou
+  /// l'on ecrit ; mais, sur un telephone couche, la page change encore de forme
+  /// aux images suivantes (sa tete se met a defiler, son corps recoit ce qui lui
+  /// manque, la liste revient a sa fin) et le laissait sous le clavier. Il se
+  /// montre donc jusqu'a ce qu'elle soit posee : [_imagesAuMoins], car un
+  /// appareil lent peut mettre longtemps a rendre la premiere, et
+  /// [AppMouvement.plafond] au [clavier], qui monte. Ensuite, et des que le
+  /// doigt fait defiler, la page ne bouge plus que sous lui.
+  void _suivreLeChamp({required bool clavier}) {
     _imagesSuivies = 0;
+    _suiviDuClavier = clavier || _suiviDemande && _suiviDuClavier;
     if (_suiviDemande) return;
     _suiviDemande = true;
     SchedulerBinding.instance.addPostFrameCallback(_montrerLeChamp);
@@ -1122,17 +1194,12 @@ class _BasculeState extends State<_Bascule> {
     _imagesSuivies++;
     if (!mounted ||
         _imagesSuivies > _imagesAuMoins &&
-            image - _debutSuivi > AppMouvement.plafond) {
+            (!_suiviDuClavier || image - _debutSuivi > AppMouvement.plafond)) {
       return;
     }
-    final EditableTextState? champ = FocusManager.instance.primaryFocus?.context
-        ?.findAncestorStateOfType<EditableTextState>();
-    if (champ == null ||
-        champ.context.findAncestorStateOfType<_BasculeState>() != this) {
-      return;
-    }
-    final TextSelection curseur = champ.textEditingValue.selection;
-    if (!curseur.isValid) return;
+    final EditableTextState? champ = _champEnSaisie();
+    if (champ == null) return;
+    double place = _hauteurVue;
     // Une liste laissee au-dela de sa fin y revient d'un coup : en y glissant,
     // elle emportait le champ sous le clavier.
     for (
@@ -1142,6 +1209,9 @@ class _BasculeState extends State<_Bascule> {
     ) {
       final ScrollPosition position = zone.position;
       if (position.userScrollDirection != ScrollDirection.idle) return;
+      if (position.axis == Axis.vertical && position.hasViewportDimension) {
+        place = math.min(place, position.viewportDimension);
+      }
       if (position.hasContentDimensions && position.outOfRange) {
         position.jumpTo(
           clampDouble(
@@ -1152,15 +1222,27 @@ class _BasculeState extends State<_Bascule> {
         );
       }
     }
-    final RenderEditable rendu = champ.renderEditable;
-    // Deja a l'ecran, avec son air : rien ne bouge.
-    rendu.showOnScreen(
-      rect: champ.widget.scrollPadding.inflateRect(
-        rendu.getLocalRectForCaret(curseur.extent),
-      ),
+    final Rect ligne = _ligneEcrite(champ);
+    // Deja a l'ecran, avec son air : rien ne bouge. Une page plus basse que la
+    // ligne et son air (telephone couche, sous un bandeau) montre la ligne
+    // entiere, avec l'air qui reste.
+    final EdgeInsets air = champ.widget.scrollPadding;
+    final double reste = math.max(0, (place - ligne.height) / 2);
+    champ.renderEditable.showOnScreen(
+      rect: air
+          .copyWith(
+            top: math.min(air.top, reste),
+            bottom: math.min(air.bottom, reste),
+          )
+          .inflateRect(ligne),
     );
     _suiviDemande = true;
     SchedulerBinding.instance.addPostFrameCallback(_montrerLeChamp);
+    // Une page posee ne rend plus d'image : le suivi attendait la suivante, et
+    // ramenait au champ la page que la molette faisait defiler.
+    if (_imagesSuivies <= _imagesAuMoins) {
+      SchedulerBinding.instance.scheduleFrame();
+    }
   }
 
   /// AD-M4-DEFIL : le defileur d'une page defilante, recree a chaque bascule
@@ -1244,7 +1326,6 @@ class _BasculeState extends State<_Bascule> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[noyau, complement],
           );
-    final double echelle = MediaQuery.textScalerOf(context).scale(1);
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
         final double marge =
@@ -1282,19 +1363,25 @@ class _BasculeState extends State<_Bascule> {
               : corps;
         }
 
-        final (BoxConstraints, double) vue = (contraintes, echelle);
-        if (contraintes.maxHeight < _hauteurVue &&
-            View.of(context).viewInsets.bottom > 0) {
-          _suivreLeChamp();
+        // Le clavier mene au champ. Un bandeau ou une rotation l'y laissent s'il
+        // se voyait ; la page qu'on lit plus loin ne bouge pas.
+        final double clavier = View.of(context).viewInsets.bottom;
+        final bool moinsHaute = contraintes.maxHeight < _hauteurVue;
+        final bool ouvert = moinsHaute && clavier > _clavier;
+        if (ouvert ||
+            (moinsHaute || contraintes.maxWidth != _largeurVue) &&
+                _champVisible()) {
+          _suivreLeChamp(clavier: ouvert);
         }
-        _vueCourante = vue;
         _hauteurVue = contraintes.maxHeight;
+        _largeurVue = contraintes.maxWidth;
+        _clavier = clavier;
         final _Mode mesure = _modeMesure(contraintes.maxHeight);
         _modeAuRendu = mesure;
         final bool teteDefilante =
             widget.teteDefilante(contraintes.maxHeight) ||
             mesure == _Mode.defilementGlobal;
-        final bool forcee = !widget.defilante && vue == _vueForcee;
+        final bool forcee = _forcee && !widget.defilante;
         // Force seulement : une page dont la tete defile de toute facon
         // garde la regle de `_hauteurCorps`.
         _manque.forcee = forcee && !teteDefilante;
@@ -1698,6 +1785,7 @@ class _RenduTeteEtCorps extends RenderBox
       // remplissent la vue, la page ne defile plus, comme sous une tete
       // fixe.
       final double teteFixe = _hauteurVue - tete;
+      _manque.tient = false;
       if (_manque.forcee && teteFixe.isFinite && teteFixe > 0) {
         _corps.layout(BoxConstraints.tight(Size(largeur, teteFixe)));
         if (_manque.valeur() <= _ManqueCorps.tolerance) {
@@ -1772,8 +1860,13 @@ class _ManqueCorps {
   /// Vrai quand le retour a la tete fixe est deja demande pour cette image.
   bool _retourDemande = false;
 
+  /// Vrai quand le corps tenait sous la tete fixe a la derniere mise en page de
+  /// [rendu].
+  bool tient = false;
+
   /// Demande le retour a la tete fixe a la fin de l'image.
   void tientTeteFixe() {
+    tient = true;
     if (_retourDemande || surTientTeteFixe == null) {
       return;
     }

@@ -9,6 +9,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../finance/montant.dart';
+import 'capacite_indisponible.dart';
 import 'port_demandes_remboursement.dart';
 import 'rpc_finance_supabase.dart';
 
@@ -24,6 +25,9 @@ class DemandesRemboursementSupabase implements PortDemandesRemboursement {
   DemandesRemboursementSupabase.avecAppel(this._appel);
 
   final AppelRpc _appel;
+
+  /// La base a deja dit qu'elle n'a pas ce suivi.
+  bool _suiviAbsent = false;
 
   @override
   Future<PrevisionRemboursement> prevoir(String paiementId) async =>
@@ -55,14 +59,28 @@ class DemandesRemboursementSupabase implements PortDemandesRemboursement {
   );
 
   @override
-  Future<List<DemandeRemboursement>> mesDemandes() async =>
-      List<DemandeRemboursement>.unmodifiable(<DemandeRemboursement>[
-        for (final Object? d in listeJson(
-          await appelerRemboursement(_appel, 'mes_demandes_remboursement'),
-          'demandes',
-        ))
-          demandeRemboursementJson(d),
-      ]);
+  Future<List<DemandeRemboursement>> mesDemandes() async {
+    final Object? lues;
+    try {
+      lues = await appelerRemboursement(_appel, 'mes_demandes_remboursement');
+    } on CapaciteIndisponible {
+      _suiviAbsent = true;
+      rethrow;
+    } on RefusRemboursement {
+      // La fonction a repondu : elle est la.
+      _suiviAbsent = false;
+      rethrow;
+    } on Object {
+      // Une coupure ne cache rien quand il n'y a pas de suivi a lire.
+      if (_suiviAbsent) throw const CapaciteIndisponible(_dependance);
+      rethrow;
+    }
+    _suiviAbsent = false;
+    return List<DemandeRemboursement>.unmodifiable(<DemandeRemboursement>[
+      for (final Object? d in listeJson(lues, 'demandes'))
+        demandeRemboursementJson(d),
+    ]);
+  }
 }
 
 /// Appelle [fonction] et type ses refus. Partage avec la direction.
@@ -74,6 +92,8 @@ Future<Object?> appelerRemboursement(
   try {
     return await appelerFinance(appel, fonction, _dependance, params);
   } on PostgrestException catch (e) {
+    // Postgres ne connait pas la fonction : absente, elle n'a rien refuse.
+    if (e.code == '42883') throw const CapaciteIndisponible(_dependance);
     final RefusRemboursement? refus = refusRemboursement(e);
     if (refus == null) rethrow;
     throw refus;

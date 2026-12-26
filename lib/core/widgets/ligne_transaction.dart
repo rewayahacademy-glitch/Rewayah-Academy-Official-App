@@ -58,5 +58,6 @@ class LigneTransaction extends StatelessWidget {
     chiffres: true,
     complement: statut,
     valeurEnFin: true,
+    valeurSerree: true,
   );
 }

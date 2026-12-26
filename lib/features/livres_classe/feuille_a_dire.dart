@@ -226,6 +226,11 @@ final RegExp _arabe = RegExp(
   r'[\u0600-\u06FF\u08A0-\u08FF][\u0600-\u06FF\u08A0-\u08FF ]*',
 );
 
+/// Le soukoun de tous les jours, sur une consonne : le nom d'une regle n'est pas
+/// du Coran, son ya final garde ses deux points. Dans un mot du Mushaf, ce signe
+/// n'est que sur un alif ou un waw qu'on ne dit pas.
+final RegExp _tousLesJours = RegExp(r'[^\u0627\u0648]\u0652');
+
 TextSpan _mixte(String brut, TextStyle style) {
   final String texte = signesSurUneLettre(brut);
   final TextStyle grand = AppTypography.document(
@@ -242,7 +247,11 @@ TextSpan _mixte(String brut, TextStyle style) {
     suite.add(
       TextSpan(
         text: mot,
-        style: AppTypography.arabeContenu(grand).copyWith(color: style.color),
+        style:
+            (_tousLesJours.hasMatch(mot)
+                    ? grand
+                    : AppTypography.arabeContenu(grand))
+                .copyWith(color: style.color),
       ),
     );
     ici = m.start + mot.length;

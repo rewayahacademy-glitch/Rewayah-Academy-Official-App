@@ -245,14 +245,22 @@ void masquerRubanDebug() {
 /// Ecrit TOUTE la vue en PNG, sans cadre [cadreCapture] : pour capturer un
 /// ecran monte par le harnais d'un test existant. La vue doit etre a la densite
 /// 1 : la couche racine porte deja la mise a l'echelle de la densite.
-Future<String> capturerVue(WidgetTester tester, String nom) async {
+/// [finesse] : 2 pour une image qu'une personne regarde.
+Future<String> capturerVue(
+  WidgetTester tester,
+  String nom, {
+  double finesse = 1,
+}) async {
   assert(tester.view.devicePixelRatio == 1, 'capturerVue : densite 1 seule');
   final OffsetLayer couche =
       tester.binding.renderViews.first.debugLayer! as OffsetLayer;
   final Size taille = tester.view.physicalSize;
   final String chemin = cheminSortie(nom);
   await tester.runAsync(() async {
-    final ui.Image image = await couche.toImage(Offset.zero & taille);
+    final ui.Image image = await couche.toImage(
+      Offset.zero & taille,
+      pixelRatio: finesse,
+    );
     final ByteData? png = await image.toByteData(
       format: ui.ImageByteFormat.png,
     );

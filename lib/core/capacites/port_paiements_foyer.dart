@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../finance/finances_profil.dart';
 import '../finance/mouvements_profil.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'capacite_indisponible.dart';
 
 /// Un paiement du foyer, tel qu'une future source le rendra.
@@ -108,8 +109,9 @@ class SoldesFoyer {
 
 /// Les paiements du foyer (contrat K6).
 abstract interface class PortPaiementsFoyer {
-  /// L'historique des paiements.
-  Future<List<PaiementFoyer>> historique();
+  /// L'historique des paiements, le plus recent d'abord : la page qui suit
+  /// [curseur].
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur});
 
   /// Un paiement precis.
   Future<PaiementFoyer?> detail(String id);
@@ -125,9 +127,13 @@ abstract interface class PortPaiementsFoyer {
 
   /// Les mouvements du profil [profilId] : recharges, debits de periode, avoirs
   /// et remises, montants signes, statut et recu eventuel, dans l'ordre rendu
-  /// (le plus recent d'abord). Historique en ajout seul : aucune ecriture n'est
-  /// exposee. Pour le titulaire seulement (lecon 15).
-  Future<List<MouvementProfil>> mouvements(String profilId);
+  /// (le plus recent d'abord) ; la page qui suit [curseur]. Historique en ajout
+  /// seul : aucune ecriture n'est exposee. Pour le titulaire seulement (lecon
+  /// 15).
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  });
 
   /// Les [limite] derniers mouvements du foyer, tous profils confondus : liste
   /// arretee par la source, le plus recent d'abord, aucun tri ni agregat dans
@@ -143,9 +149,10 @@ class PaiementsFoyerIndisponible implements PortPaiementsFoyer {
   const PaiementsFoyerIndisponible();
 
   @override
-  Future<List<PaiementFoyer>> historique() => Future<List<PaiementFoyer>>.error(
-    const CapaciteIndisponible('DB-CPT-03'),
-  );
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) =>
+      Future<PageCurseur<PaiementFoyer>>.error(
+        const CapaciteIndisponible('DB-CPT-03'),
+      );
 
   @override
   Future<PaiementFoyer?> detail(String id) =>
@@ -160,10 +167,12 @@ class PaiementsFoyerIndisponible implements PortPaiementsFoyer {
       Future<FinancesFoyer>.error(const CapaciteIndisponible('FI-BR-03'));
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) =>
-      Future<List<MouvementProfil>>.error(
-        const CapaciteIndisponible('FI-BR-05'),
-      );
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) => Future<PageCurseur<MouvementProfil>>.error(
+    const CapaciteIndisponible('FI-BR-05'),
+  );
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) =>

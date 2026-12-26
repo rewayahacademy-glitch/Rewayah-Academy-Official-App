@@ -31,6 +31,8 @@ import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import '../capture/outil_capture.dart';
 import '../support/aucun_mot_coupe.dart';
 import '../support/demo/mode_demonstration.dart';
+import '../support/listes_par_pages.dart'
+    show FauxServiceQualite, pageEvaluationsDe;
 import '../support/selecteur_section.dart';
 
 Future<void> _monter(
@@ -113,44 +115,48 @@ final List<Override> _listesRemplies = <Override>[
         ),
     ],
   ),
-  evaluationsProvider.overrideWith(
-    (Ref _) async => <EvaluationAdmin>[
-      for (int i = 0; i < 6; i++)
-        EvaluationAdmin(
-          id: 'e$i',
-          studentId: 's$i',
-          identifiant: 'eleve-$i',
-          prenom: 'Maryam',
-          nom: 'Benali',
-          niveauId: 'n1',
-          niveauNomHumain: 'Lecture courante',
-          type: TypeEvaluation.values[i % TypeEvaluation.values.length],
-          statut: StatutEvaluation.values[i % StatutEvaluation.values.length],
-          datePrevue: _jour,
-          dateRealisee: null,
-          resultat: null,
-          notes: null,
-        ),
-    ],
+  pageEvaluationsProvider.overrideWith(
+    (Ref _, ({VueEvaluations vue, String? curseur}) cle) async =>
+        pageEvaluationsDe(<EvaluationAdmin>[
+          for (int i = 0; i < 6; i++)
+            EvaluationAdmin(
+              id: 'e$i',
+              studentId: 's$i',
+              identifiant: 'eleve-$i',
+              prenom: 'Maryam',
+              nom: 'Benali',
+              niveauId: 'n1',
+              niveauNomHumain: 'Lecture courante',
+              type: TypeEvaluation.values[i % TypeEvaluation.values.length],
+              statut:
+                  StatutEvaluation.values[i % StatutEvaluation.values.length],
+              datePrevue: _jour,
+              dateRealisee: null,
+              resultat: null,
+              notes: null,
+            ),
+        ], cle.vue),
   ),
-  anomaliesQualiteProvider.overrideWith(
-    (Ref _) async => <AnomalieQualite>[
-      for (int i = 0; i < 6; i++)
-        AnomalieQualite(
-          type:
-              TypeAnomalieQualite.values[i % TypeAnomalieQualite.values.length],
-          refId: 'r$i',
-          studentId: 's$i',
-          studentPrenom: 'Maryam',
-          studentNom: 'Benali',
-          teacherId: 't1',
-          teacherPrenom: 'Youssef',
-          teacherNom: 'Haddad',
-          depuis: _jour,
-          controleStatut: StatutControleQualite.ouvert,
-          controleNote: null,
-        ),
-    ],
+  // La demonstration pose deja le service : la page seule est remplie.
+  pageQualiteProvider.overrideWith(
+    (Ref _, ({VueQualite vue, String? curseur}) cle) =>
+        FauxServiceQualite(<AnomalieQualite>[
+          for (int i = 0; i < 6; i++)
+            AnomalieQualite(
+              type: TypeAnomalieQualite
+                  .values[i % TypeAnomalieQualite.values.length],
+              refId: 'r$i',
+              studentId: 's$i',
+              studentPrenom: 'Maryam',
+              studentNom: 'Benali',
+              teacherId: 't1',
+              teacherPrenom: 'Youssef',
+              teacherNom: 'Haddad',
+              depuis: _jour,
+              controleStatut: StatutControleQualite.ouvert,
+              controleNote: null,
+            ),
+        ]).page(cle.vue, curseur: cle.curseur),
   ),
   versionsProgrammeProvider.overrideWith(
     (Ref _) async => <VersionProgramme>[

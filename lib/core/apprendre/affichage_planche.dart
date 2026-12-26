@@ -1,10 +1,9 @@
-/// Grille ou liste, au choix de l'eleve, **garde sur l'appareil** (charte,
-/// partie 11).
+/// Grille ou liste, au choix de la personne (charte, partie 11) : garde **avec
+/// le compte** ([carnetLectureProvider]), donc le meme sur tous ses appareils.
 ///
-/// Meme stockage que les autres preferences d'affichage de l'appareil
-/// ([stockagePreferencesProvider], jamais sensible). Une lecture qui echoue ou
-/// une ecriture qui echoue laisse le choix en memoire : l'ecran marche, le
-/// choix ne survit simplement pas au prochain lancement.
+/// L'appareil garde aussi le dernier choix fait ici ([stockagePreferencesProvider],
+/// jamais sensible) : il vaut tant que le compte n'en a pas. Une lecture ou une
+/// ecriture qui echoue laisse le choix en memoire : l'ecran marche.
 library;
 
 import 'dart:async';
@@ -14,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../observabilite/journal_dev.dart';
 import '../preferences/preferences_locales.dart'
     show StockagePreferences, stockagePreferencesProvider;
+import '../tc_bibliotheque/carnet_lecture.dart';
 import 'document_planche.dart';
 
 /// La disposition des documents.
@@ -36,7 +36,7 @@ enum AffichagePlanche {
 /// La clef de la preference sur l'appareil.
 const String clefAffichagePlanche = 'apprendre.affichage';
 
-/// Le choix grille ou liste de cet appareil.
+/// Le choix grille ou liste de la personne connectee.
 final NotifierProvider<AffichagePlancheControleur, AffichagePlanche>
 affichagePlancheProvider =
     NotifierProvider<AffichagePlancheControleur, AffichagePlanche>(
@@ -49,6 +49,12 @@ class AffichagePlancheControleur extends Notifier<AffichagePlanche> {
 
   @override
   AffichagePlanche build() {
+    final AffichagePlanche? duCompte = AffichagePlanche.depuis(
+      ref.watch(
+        carnetLectureProvider.select((CarnetLecture c) => c.bibliotheque),
+      ),
+    );
+    if (duCompte != null) return duCompte;
     unawaited(_restaurer());
     return AffichagePlanche.grille;
   }
@@ -69,11 +75,15 @@ class AffichagePlancheControleur extends Notifier<AffichagePlanche> {
     }
   }
 
-  /// Choisit la disposition, tout de suite, puis l'ecrit sur l'appareil.
+  /// Choisit la disposition, tout de suite, puis la garde sur l'appareil et avec
+  /// le compte.
   void choisir(AffichagePlanche affichage) {
     if (affichage == state) return;
     _choisi = true;
     state = affichage;
+    ref
+        .read(carnetLectureProvider.notifier)
+        .choisirBibliotheque(affichage.name);
     unawaited(_ecrire(affichage));
   }
 

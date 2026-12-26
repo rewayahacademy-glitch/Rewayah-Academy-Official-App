@@ -267,6 +267,31 @@ class OptionPaiement {
   final List<RemiseNonAppliquee> nonAppliquees;
 }
 
+/// Un paiement recu d'une autre somme que celle demandee : la direction le
+/// verifie, et il ne se paie pas une seconde fois. Tout vient du serveur.
+@immutable
+class PaiementAVerifier {
+  /// Cree le paiement.
+  const PaiementAVerifier({
+    required this.reference,
+    required this.depuis,
+    required this.demande,
+    this.recu,
+  });
+
+  /// La reference du paiement, celle que la direction lit aussi.
+  final String reference;
+
+  /// Depuis quand il est a verifier.
+  final DateTime depuis;
+
+  /// La somme demandee.
+  final Montant demande;
+
+  /// La somme recue, ou `null` quand la source ne la connait pas.
+  final Montant? recu;
+}
+
 /// Un beneficiaire que le titulaire peut recharger (F10) : son prenom, sa
 /// photo (jamais celle du second adulte, Q4), son solde tel que rendu et les
 /// montants qu'il peut recevoir. Rien d'autre : ni Classe, ni niveau (F6).
@@ -289,6 +314,7 @@ class BeneficiaireRecharge {
     this.tarif,
     this.rang,
     this.limite,
+    this.aVerifier,
   });
 
   /// L'identifiant du profil eleve.
@@ -315,9 +341,14 @@ class BeneficiaireRecharge {
   /// plutot que saisi (K-57).
   final List<Montant> montantsProposes;
 
+  /// Le paiement de ce profil que la direction verifie, ou `null` (aucun, ou
+  /// une base qui ne le dit pas encore). Tant qu'il est la, rien n'est a payer
+  /// pour ce profil.
+  final PaiementAVerifier? aVerifier;
+
   /// Vrai quand la source lui propose un paiement ; sinon (acces offert, mois
-  /// deja payes, aucun creneau), il n'a rien a payer.
-  bool get payable => montantsProposes.isNotEmpty;
+  /// deja payes, aucun creneau, paiement a verifier), il n'a rien a payer.
+  bool get payable => aVerifier == null && montantsProposes.isNotEmpty;
 
   /// Le montant suggere (par exemple le manque du mois), l'un de
   /// [montantsProposes], ou `null` : rien n'est choisi d'avance.
@@ -576,6 +607,20 @@ final FutureProvider<List<BeneficiaireRecharge>> beneficiairesRechargeProvider =
       surveillerPersonneConnectee(ref);
       return ref.watch(portRechargeFoyerProvider).beneficiaires();
     });
+
+/// Le paiement a verifier de [profilId] dans [lecture], ou `null`. Une relecture
+/// manquee garde la derniere reponse connue : une panne ne rend pas un bouton
+/// de paiement.
+PaiementAVerifier? paiementAVerifier(
+  AsyncValue<List<BeneficiaireRecharge>> lecture, {
+  required String profilId,
+}) {
+  for (final BeneficiaireRecharge b
+      in lecture.value ?? const <BeneficiaireRecharge>[]) {
+    if (b.id == profilId) return b.aVerifier;
+  }
+  return null;
+}
 
 /// Ce que [lecture] propose de payer a [profilId], ou a toute la famille sans
 /// lui : un paiement (vrai), rien (faux), `null` tant que la source n'a pas

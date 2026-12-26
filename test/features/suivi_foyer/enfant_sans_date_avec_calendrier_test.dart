@@ -20,6 +20,7 @@ import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/harnais.dart';
+import '../../support/mois_de_cours.dart';
 
 /// La reponse de `ma_progression` d'un eleve a l'etape 2 pendant une fermeture de
 /// 20 jours et une pause acceptee : la date limite est reculee de 20 jours.
@@ -98,9 +99,9 @@ void _aucuneDateNiDuree(WidgetTester tester) {
   expect(find.textContaining('semaines'), findsNothing);
   // Le recul de la fermeture ou de la pause ne se dit pas non plus.
   expect(find.textContaining('20 jours'), findsNothing);
-  expect(find.textContaining(RegExp(r'\b(19|20)\d\d\b')), findsNothing);
+  expect(horsDesCours(RegExp(r'\b(19|20)\d\d\b')), findsNothing);
   for (final String mois in t.commun.dates.mois) {
-    expect(find.textContaining(RegExp('\\d{1,2}[\\s ]+$mois')), findsNothing);
+    expect(horsDesCours(RegExp('\\d{1,2}[\\s ]+$mois')), findsNothing);
   }
 }
 

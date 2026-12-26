@@ -30,18 +30,19 @@ ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commercial
 -- meme date (politiques_commerciales_date_effet_key) ; plus tard encore, v2.0.0 passait APRES
 -- v2.1.0. Les dates sont distinctes et ordonnees quelle que soit la date d'execution.
 -- Deux temps : la contrainte d'unicite se verifie ligne par ligne, une date finale peut tomber sur la
--- date encore portee par une autre version. D'abord trois dates provisoires distinctes, puis les finales.
-UPDATE public.politiques_commerciales
-   SET date_effet = CASE version WHEN 'v1.0.0' THEN DATE '1990-01-01' WHEN 'v2.0.0' THEN DATE '1990-01-02'
-                                 WHEN 'v2.1.0' THEN DATE '1990-01-03' WHEN 'v2.2.0' THEN DATE '1990-01-04'
-                                 ELSE date_effet END
- WHERE version IN ('v1.0.0', 'v2.0.0', 'v2.1.0', 'v2.2.0');
+-- date encore portee par une autre version. D'abord des dates provisoires distinctes, dans l'ordre, puis les finales.
+UPDATE public.politiques_commerciales p
+   SET date_effet = DATE '1990-01-01' + (SELECT count(*)::int FROM public.politiques_commerciales q WHERE q.date_effet < p.date_effet);
 UPDATE public.politiques_commerciales SET date_effet = (private.fac_aujourdhui() - 60) WHERE version = 'v1.0.0';
 UPDATE public.politiques_commerciales SET date_effet = (private.fac_aujourdhui() - 3) WHERE version = 'v2.0.0';
 UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() WHERE version = 'v2.1.0';
--- FAC-C-DATE (30/11/2026) : v2.2.0 (1er decembre 2026), si la base en porte une, passe au lendemain : ni sur la
--- date de v2.1.0 (« aujourd'hui », unique), ni en vigueur.
-UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() + 1 WHERE version = 'v2.2.0';
+-- FAC-C-DATE (30/11/2026) : les versions publiees apres v2.1.0 (v2.2.0 du 1er decembre 2026, v2.3.0 du 1er janvier 2027)
+-- passent aux jours qui viennent, dans leur ordre : ni sur une date prise ici (date_effet est unique), ni en vigueur.
+UPDATE public.politiques_commerciales p
+   SET date_effet = private.fac_aujourdhui() + 1
+                    + (SELECT count(*)::int FROM public.politiques_commerciales q
+                        WHERE q.version NOT IN ('v1.0.0', 'v2.0.0', 'v2.1.0') AND q.date_effet < p.date_effet)
+ WHERE p.version NOT IN ('v1.0.0', 'v2.0.0', 'v2.1.0');
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_aal text DEFAULT 'aal2') RETURNS void LANGUAGE plpgsql AS $$

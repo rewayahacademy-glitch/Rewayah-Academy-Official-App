@@ -34,6 +34,10 @@
       {
        "label": "Ver o espaço da família",
        "href": "/fr/familles"
+      },
+      {
+       "label": "Aprender o Alcorão em adulto",
+       "href": "/fr/adultes"
       }
      ]
     },
@@ -271,6 +275,171 @@
    "indexable": true,
    "status": "ready"
   },
+  "/fr/adultes": {
+   "title": "Aulas de Alcorão online para adultos principiantes | Rewayah",
+   "description": "Tem 18 anos ou mais e ainda não lê árabe? Três sessões por semana, o mesmo professor e uma turma de {ouverture} a {adultes} adultos. Começa-se pelas letras.",
+   "h1": "Aprender o Alcorão em adulto",
+   "intro": "Ainda não lê árabe, ou aprendeu e já se esqueceu? Começamos pela primeira letra, numa turma pequena de adultos.",
+   "sections": [
+    {
+     "id": "chemin",
+     "title": "Da primeira letra à leitura no Alcorão",
+     "paragraphs": [
+      "Um adulto que parte do zero passa por quatro etapas: são as bases. Prevemos {prevues_18} semanas. No fim, lê no Alcorão e recita dezassete suratas, de Al-Fatiha a Az-Zalzalah.",
+      "Al-Fatiha não fica à espera de que saiba ler: aprende-a logo na primeira semana, repetindo o que o professor recita. Seguem-se as palavras da oração.",
+      "Uma duração prevista não é uma promessa: depende da sua assiduidade. O prazo máximo é de {limite_18} semanas."
+     ],
+     "points": [
+      "As letras",
+      "Ler com vogais",
+      "Ler no Alcorão",
+      "As suratas curtas"
+     ],
+     "semaines": 18,
+     "links": [
+      {
+       "label": "Quanto tempo leva, etapa a etapa",
+       "href": "/fr/articles/combien-de-temps-pour-lire-le-coran"
+      }
+     ]
+    },
+    {
+     "id": "depart",
+     "title": "Já sabe ler um pouco?",
+     "paragraphs": [
+      "Diga-nos na inscrição. Pode estar a começar pelas letras, já as reconhecer, ler devagar ou já ler o Alcorão: partimos daí, e não se repete o que já sabe.",
+      "O professor confirma esse ponto de partida na primeira sessão."
+     ]
+    },
+    {
+     "id": "classe",
+     "title": "Uma turma pequena, só de adultos",
+     "paragraphs": [
+      "As aulas são em direto, por videochamada. São {adultes} no máximo, todos adultos, com o mesmo professor de sessão em sessão. Cada um lê quando chega a sua vez; o professor ouve e corrige.",
+      "Ler à frente dos outros intimida um pouco, ao princípio. O seu microfone e a sua câmara estão desligados quando entra: liga o microfone para ler.",
+      "Conforme o horário, uma turma de adultos pode ser mista, com homens e mulheres: a aplicação indica-lho antes de enviar o pedido."
+     ]
+    },
+    {
+     "id": "rythme",
+     "title": "Três sessões por semana, e um pouco todos os dias",
+     "paragraphs": [
+      "Uma sessão dura uma hora e meia, já com a pausa. Escolhe três dias e uma hora, sempre na hora da sua cidade; a partir daí, a turma mantém esse horário.",
+      "Entre uma sessão e outra, faz quinze a vinte minutos de revisão por dia. Ao todo, conte com cerca de seis horas e meia por semana."
+     ]
+    },
+    {
+     "id": "avant",
+     "title": "O que convém saber antes de se inscrever",
+     "points": [
+      "**Se faltar a uma sessão.** Põe-se em dia por sua conta antes da seguinte. A sessão não é reembolsada, porque o seu lugar continua reservado.",
+      "**A sua fotografia.** Pode acrescentar uma, se quiser. É vista pelo professor, pelos alunos da sua turma, pela sua família e pela direção.",
+      "**A língua.** É o aluno que escolhe a das explicações. Abre uma turma nessa língua quando há alunos suficientes a pedi-la e um professor disponível.",
+      "**O seu aparelho.** De preferência, um tablet ou um computador, porque a página do Alcorão se lê melhor. Um telemóvel também serve."
+     ],
+     "links": [
+      {
+       "label": "Como se inscrever, passo a passo",
+       "href": "/fr/comment-ca-marche"
+      },
+      {
+       "label": "Ajuda e perguntas frequentes",
+       "href": "/fr/aide"
+      }
+     ]
+    },
+    {
+     "id": "en-bref",
+     "title": "As aulas em poucas linhas",
+     "generated": "fiche-adulte"
+    }
+   ],
+   "cta": {
+    "label": "Inscreva-se já",
+    "href": "/connexion"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
+  "/fr/poular": {
+   "title": "Aulas de Alcorão em pular (fula, fulfulde), online | Rewayah",
+   "description": "Lê-se e recita-se em árabe; o professor explica em pular. Aulas de Alcorão online, em turma pequena, para crianças a partir dos 6 anos e para adultos.",
+   "h1": "Aulas de Alcorão explicadas em pular",
+   "intro": "O Alcorão lê-se e recita-se em árabe. Já o professor pode explicar tudo na língua que fala em sua casa.",
+   "sections": [
+    {
+     "id": "cours",
+     "title": "Lê-se em árabe, explica-se em pular",
+     "paragraphs": [
+      "O professor mostra uma letra, pede ao aluno que a repita e corrige. Quando explica alguma coisa, explica-a em pular.",
+      "«Ponha a língua mais atrás», «prolongue esta vogal», «pare aqui»: são indicações que se percebem à primeira na língua de casa. O aluno guarda toda a atenção para o Alcorão."
+     ]
+    },
+    {
+     "id": "langue",
+     "title": "Peça o pular na inscrição",
+     "paragraphs": [
+      "A aplicação pergunta-lhe em que língua quer as explicações: escolha «Pulaar (Fula)», ou «Poular (peul)» se lhe aparecer em francês. Encaminhamos o seu pedido para uma turma em pular assim que houver um professor disponível.",
+      "Pergunta-lhe também por uma segunda língua, se quiser indicá-la. Só serve se não houver nenhum professor disponível em pular.",
+      "Uma turma abre a partir de {ouverture} inscritos. O primeiro mês paga-se ao enviar o pedido; se a turma não chegar a abrir, devolvemos-lhe esse valor por inteiro."
+     ],
+     "links": [
+      {
+       "label": "Como se inscrever, passo a passo",
+       "href": "/fr/comment-ca-marche"
+      },
+      {
+       "label": "Ver preços",
+       "href": "/fr/tarifs"
+      }
+     ]
+    },
+    {
+     "id": "pour-qui",
+     "title": "Para o seu filho, ou para si",
+     "paragraphs": [
+      "As crianças começam aos 6 anos, numa turma de {ouverture} a {enfants} alunos; os adultos, numa turma de {ouverture} a {adultes}. Três sessões por semana, sempre com o mesmo professor.",
+      "O programa é o mesmo que nas outras línguas: as letras, a leitura com vogais, a leitura no Alcorão e, depois, as suratas curtas."
+     ],
+     "links": [
+      {
+       "label": "Para uma criança",
+       "href": "/fr/familles"
+      },
+      {
+       "label": "Para um adulto",
+       "href": "/fr/adultes"
+      }
+     ]
+    },
+    {
+     "id": "mot",
+     "title": "Pular, pulaar, fula, fulfulde",
+     "paragraphs": [
+      "São os nomes de uma mesma língua, que muda de região para região. Se receia não perceber o professor, escreva-nos antes de se inscrever e diga-nos de onde vem o seu pular."
+     ],
+     "links": [
+      {
+       "label": "Contactos",
+       "href": "/fr/contact"
+      }
+     ]
+    },
+    {
+     "id": "livres",
+     "title": "A aplicação e os livros",
+     "paragraphs": [
+      "A aplicação existe em francês, em árabe e em inglês. Os livros da turma são os mesmos para todos: o primeiro está em árabe, e os outros quatro são explicados em francês. O professor abre-os no ecrã e fala deles em pular."
+     ]
+    }
+   ],
+   "cta": {
+    "label": "Inscreva-se já",
+    "href": "/connexion"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
   "/fr/cours": {
    "title": "Aprender a ler o Alcorão online: o programa | Rewayah",
    "description": "Primeiro as letras árabes, depois ler e recitar o Alcorão e, para quem quiser, memorizá-lo. Aulas online para crianças a partir dos 6 anos e para adultos.",
@@ -297,6 +466,12 @@
      "paragraphs": [
       "Quem parte do zero e quem já sabe ler não começam no mesmo ponto: partimos do que o aluno sabe.",
       "Algumas perguntas na inscrição indicam por onde começar, e o professor confirma-o na primeira sessão. Uma criança nunca entra numa turma de adultos."
+     ],
+     "links": [
+      {
+       "label": "Aprender o Alcorão em adulto",
+       "href": "/fr/adultes"
+      }
      ]
     },
     {
@@ -305,7 +480,13 @@
      "paragraphs": [
       "Depende da idade e da assiduidade de cada aluno. Veja o que prevemos com três sessões por semana e o prazo máximo para cada idade."
      ],
-     "generated": "durees"
+     "generated": "durees",
+     "links": [
+      {
+       "label": "Quanto tempo leva, etapa a etapa",
+       "href": "/fr/articles/combien-de-temps-pour-lire-le-coran"
+      }
+     ]
     },
     {
      "id": "methode",
@@ -332,6 +513,10 @@
       {
        "label": "Ver preços",
        "href": "/fr/tarifs"
+      },
+      {
+       "label": "Aulas de Alcorão explicadas em pular",
+       "href": "/fr/poular"
       }
      ]
     },
@@ -617,6 +802,106 @@
    "cta": {
     "label": "Ler os artigos",
     "href": "#catalogue"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
+  "/fr/articles/combien-de-temps-pour-lire-le-coran": {
+   "title": "Quanto tempo leva aprender a ler o Alcorão? | Rewayah",
+   "description": "{prevues_18} semanas para um adulto principiante e de {prevues_14} a {prevues_6} para uma criança, conforme a idade, com três sessões por semana: o que prevemos, etapa a etapa.",
+   "h1": "Quanto tempo leva aprender a ler o Alcorão?",
+   "intro": "Depende da idade, do número de sessões e do que se faz entre uma e outra. Eis o tempo que prevemos para os nossos alunos, e o que sabem fazer no fim de cada etapa.",
+   "sections": [
+    {
+     "id": "reponse",
+     "title": "A resposta curta",
+     "paragraphs": [
+      "Com três sessões por semana, prevemos **{prevues_18} semanas** para um adulto que parte do zero. Uma criança precisa de mais: **{prevues_14}** dos 14 aos 17 anos, **{prevues_10}** dos 10 aos 13 e **{prevues_6}** dos 6 aos 9.",
+      "No fim, o aluno lê no Alcorão e recita de cor dezassete suratas, de Al-Fatiha a Az-Zalzalah. É a isto que chamamos as bases.",
+      "São durações previstas, nunca uma promessa. Cada aluno tem ainda um prazo máximo, mais alargado, para voltar ao que ainda não está seguro."
+     ]
+    },
+    {
+     "id": "etapes",
+     "title": "Quantas semanas leva cada etapa?",
+     "generated": "etapes",
+     "paragraphs": [
+      "Quem parte do zero passa por quatro etapas, sempre pela mesma ordem."
+     ]
+    },
+    {
+     "id": "savoir",
+     "title": "O que se sabe fazer no fim de cada etapa",
+     "points": [
+      "**As letras.** O aluno reconhece as 28 letras por qualquer ordem, no início, no meio e no fim de uma palavra, e pronuncia-as.",
+      "**Ler com vogais.** Lê as vogais breves e as longas e, depois, uma palavra inteira sem a soletrar.",
+      "**Ler no Alcorão.** Lê uma página do Alcorão seguindo os seus sinais, a um ritmo regular.",
+      "**As suratas curtas.** Recita dezassete de cor, sem se enganar numa palavra, e conserva as que aprendeu primeiro."
+     ]
+    },
+    {
+     "id": "un-mois",
+     "title": "Porque se lê, às vezes, «num mês»?",
+     "paragraphs": [
+      "Porque não se fala da mesma coisa. Num mês, ao nosso ritmo, um adulto já aprendeu as 28 letras e começa a lê-las com as suas vogais: é um belo começo. As nossas semanas vão mais longe: até ler uma página do Alcorão e recitar dezassete suratas."
+     ]
+    },
+    {
+     "id": "age",
+     "title": "Porque precisa uma criança de mais semanas do que um adulto?",
+     "paragraphs": [
+      "Primeiro, porque as sessões são mais curtas: uma hora até aos 17 anos, uma hora e meia depois. Veja a última linha da tabela, em horas de aula: um adulto e um adolescente ficam quase a par.",
+      "Depois, porque uma criança pequena aprende uma coisa de cada vez. Dos 6 aos 9 anos, ao princípio trabalha só a leitura; Al-Fatiha e as primeiras suratas chegam quando já lê com vogais. A partir dos 10 anos, Al-Fatiha aprende-se logo na primeira semana."
+     ]
+    },
+    {
+     "id": "rythme",
+     "title": "O que encurta o caminho, e o que o alonga",
+     "paragraphs": [
+      "**O número de sessões.** As bases de um adulto somam {seances_18} sessões. A três por semana, são {prevues_18} semanas. A uma por semana, essas mesmas {seances_18} sessões levam mais de dez meses, e cada uma começa pelo que se esqueceu.",
+      "**A revisão em casa.** Conte com uma hora por semana dos 6 aos 9 anos, uma hora e meia dos 10 aos 13 e duas horas a partir daí. Um quarto de hora por dia vale mais do que duas horas na véspera da aula.",
+      "**Alguém que corrija.** Várias letras árabes não existem em português. Sem ninguém a ouvir, podem repetir-se mal durante muito tempo sem se dar por isso; com um professor, o erro é corrigido antes de se tornar um hábito.",
+      "**As ausências.** Quem falta a uma sessão põe-se em dia por sua conta antes da seguinte. Se faltar a várias seguidas, toda a etapa se atrasa."
+     ]
+    },
+    {
+     "id": "par-coeur",
+     "title": "E para memorizar o Alcorão inteiro?",
+     "paragraphs": [
+      "É outro caminho, que começa depois das bases. Não anunciamos uma duração: depende do que cada um consegue aprender e rever todos os dias.",
+      "Uma conta dá uma ideia. O Alcorão impresso em Medina tem 604 páginas, quase todas de quinze linhas. Uma página nova por dia, sem um único dia de descanso: um ano e oito meses. Dez linhas por dia: dois anos e meio. Cinco linhas: cinco anos. A isto soma-se a revisão das páginas já aprendidas, que ocupa mais tempo a cada mês."
+     ]
+    },
+    {
+     "id": "source",
+     "title": "De onde vêm estas durações?",
+     "paragraphs": [
+      "Do nosso programa das bases, tal como o seguimos nas aulas: três sessões por semana, o mesmo professor, {enfants} crianças ou {adultes} adultos no máximo. São previsões, e não médias que tenhamos medido. Se a experiência nos ensinar outra coisa, corrigiremos esta página."
+     ],
+     "links": [
+      {
+       "label": "O programa, etapa a etapa",
+       "href": "/fr/cours"
+      },
+      {
+       "label": "Aprender o Alcorão em adulto",
+       "href": "/fr/adultes"
+      },
+      {
+       "label": "Ensinar o Alcorão ao seu filho",
+       "href": "/fr/articles/apprendre-le-coran-a-son-enfant"
+      }
+     ]
+    }
+   ],
+   "date": "2026-12-25",
+   "auteur": {
+    "nom": "Rewayah Academy",
+    "href": "/fr/academie"
+   },
+   "cta": {
+    "label": "Conhecer as aulas",
+    "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"

@@ -73,8 +73,12 @@ VALUES ('9f000000-0000-4000-8000-000000000020','minor','child');
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public)
 VALUES ('9f0000c0-0000-4000-8000-000000000001', '9f000000-0000-4000-8000-000000000001', 'enfant', 5,
         'ZER classe 1', 4, 19, 'Europe/Paris', 'indetermine');
+-- Un vendredi a venir, dans deux a trois semaines (la classe est du jeudi) : une seance passee ne recoit pas de pause, et
+-- une date en dur finit par passer.
 CREATE TEMP TABLE h AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.64, -13.58, DATE '2027-01-15',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.64, -13.58,
+                                  (SELECT j + 14 + (12 - pg_catalog.date_part('isodow', j)::int) % 7
+                                     FROM (SELECT (pg_catalog.now() AT TIME ZONE 'UTC')::date AS j) aujourdhui),
                                   'muslim_world_league', 'shafi', '{}');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 SELECT '9f0000e0-0000-4000-8000-000000000001', '9f000000-0000-4000-8000-000000000001',

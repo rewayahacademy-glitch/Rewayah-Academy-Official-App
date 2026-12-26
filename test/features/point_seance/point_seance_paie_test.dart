@@ -68,10 +68,7 @@ RevenusEnseignant _mois() {
     total: b.total,
     totalEstime: b.totalEstime,
     seances: b.seances,
-    versement: FenetreVersement(
-      du: DateTime(2027),
-      au: DateTime(2027, 1, 10),
-    ),
+    versement: FenetreVersement(du: DateTime(2027), au: DateTime(2027, 1, 10)),
     totalARecevoir: _usd(380),
     attentePoint: RevenusEnseignantSupabase.attentePointJson(_attenteBrute),
   );

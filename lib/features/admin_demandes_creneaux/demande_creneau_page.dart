@@ -45,6 +45,8 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart'
     show nombresLiesAuMotSuivant;
+import '../../core/candidature/port_candidatures_direction.dart'
+    show capacitesCandidaturesProvider;
 import '../../core/finance/format_montant.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
@@ -60,6 +62,7 @@ import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart' show Routes;
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
@@ -79,6 +82,8 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_admissions/ligne_whatsapp_direction.dart';
+import '../admin_candidatures/adresse_candidatures.dart'
+    show vueEntretiensPremier;
 import '../admin_regroupements/apercu_vitrine_feuille.dart';
 import '../foyer/photo_eleve.dart';
 import '../parcours_offres/libelles_parcours.dart' show libelleNiveau;
@@ -580,8 +585,12 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             ),
             LigneCleValeur(
               cle: t.cy.creneau.enseignants,
-              valeur: phraseEnseignantsCreneau(d.enseignantsDisponibles),
+              valeur: phraseEnseignantsCreneau(
+                d.enseignantsActifs,
+                candidats: d.candidatsARecevoir,
+              ),
             ),
+            if (d.attendUnEntretien) const _LienEntretiensPremier(),
           ],
         ),
       );
@@ -615,8 +624,12 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             LigneCleValeur(
               cle: t.cy.creneau.enseignants,
               // La meme phrase que la liste et le dossier du creneau.
-              valeur: phraseEnseignantsCreneau(d.enseignantsDisponibles),
+              valeur: phraseEnseignantsCreneau(
+                d.enseignantsActifs,
+                candidats: d.candidatsARecevoir,
+              ),
             ),
+            if (d.attendUnEntretien) const _LienEntretiensPremier(),
             LigneCleValeur(
               cle: t.cy.creneau.places,
               valeur: '${d.placesRestantes}',
@@ -624,7 +637,9 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             ),
             Ecart.vXs,
             Text(
-              g.creerPossible
+              g.creerPossible && d.enseignantsActifs <= 0
+                  ? t.cy.creneau.seuilAtteint
+                  : g.creerPossible
                   ? k.creerPossible
                   : g.familles <= 1
                   ? k.uneFamille
@@ -765,6 +780,8 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
           groupe: g.versGroupe(
             l,
             enseignants: d.enseignantsDisponibles,
+            actifs: d.enseignantsActifs,
+            candidats: d.candidatsARecevoir,
             places: d.placesRestantes,
           ),
         ),
@@ -919,6 +936,33 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Seuls des candidats tiennent ce creneau : « Entretiens a faire en premier »
+/// dit lequel recevoir.
+class _LienEntretiensPremier extends ConsumerWidget {
+  const _LienEntretiensPremier();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // La capacite du serveur, celle de la page ou il mene ; pas lue, pas de
+    // lien : il ouvrirait un refus.
+    final bool peutLire =
+        ref.watch(capacitesCandidaturesProvider).value?.peutLire ?? false;
+    if (!peutLire) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: LienFleche(
+        key: const ValueKey<String>('cy-detail-entretiens-premier'),
+        libelle: t.admin.candidatures.entretiensPremier.titre,
+        onPress: () => unawaited(
+          GoRouter.of(context).push(
+            '${Routes.adminPersonnesCandidatures}?vue=$vueEntretiensPremier',
+          ),
+        ),
       ),
     );
   }

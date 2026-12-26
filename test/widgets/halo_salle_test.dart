@@ -570,6 +570,58 @@ void main() {
       await tester.pump(const Duration(minutes: 14));
       expect(vu?.nature, NatureHalo.salle);
     });
+
+    // Relecture de #1165 (M3) : le cercle suit l'heure du serveur.
+    for (final Duration ecart in const <Duration>[
+      Duration(hours: 1),
+      Duration(hours: -2),
+    ]) {
+      testWidgets('telephone decale de ${ecart.inHours} h : le cercle est '
+          'allume deux minutes avant le cours', (WidgetTester tester) async {
+        final DateTime debut = DateTime(2026, 11, 11, 18);
+        final DateTime appareil = debut
+            .subtract(const Duration(minutes: 2))
+            .subtract(ecart);
+        EtatHaloCompte? vu;
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              ancreServeurMesureeProvider.overrideWith(
+                (Ref _) async => AncreServeur(
+                  serveurUtc: appareil.add(ecart).toUtc(),
+                  appareil: appareil,
+                ),
+              ),
+              maintenantJourneeProvider.overrideWithValue(() => appareil),
+              seancesEnseignantProvider.overrideWith(
+                (Ref _) async => <SeanceEnseignant>[
+                  SeanceEnseignant(
+                    id: 's1',
+                    debut: debut,
+                    fin: debut.add(const Duration(minutes: 45)),
+                    statut: StatutSeance.planifiee,
+                    nbParticipants: 3,
+                    cahierDepose: false,
+                    groupeId: 'g1',
+                  ),
+                ],
+              ),
+            ],
+            child: HaloVivant(
+              source: SourceSalle.journee,
+              notifications: null,
+              construire: (BuildContext _, EtatHaloCompte? halo) {
+                vu = halo;
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(vu?.nature, NatureHalo.salle);
+      });
+    }
   });
 }
 

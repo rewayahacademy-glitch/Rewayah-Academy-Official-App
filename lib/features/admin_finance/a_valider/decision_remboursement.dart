@@ -455,7 +455,10 @@ class GesteRemboursement extends ChangeNotifier {
       avisEphemereProvider.notifier,
     );
     final EtapeDite? dite = etapeDite(_demande, sue: _etapeSue);
-    if (message case final String m) {
+    if (inconnue) {
+      // « Verifier » a disparu avec la feuille.
+      avis.echec(t.remboursement.direction.manque.inconnuFerme);
+    } else if (message case final String m) {
       avis.echec(m);
     } else if (dite != null) {
       final String phrase = '${dite.titre}. ${dite.phrase}';

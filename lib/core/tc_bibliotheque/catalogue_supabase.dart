@@ -1,8 +1,8 @@
 // L'adaptateur Supabase du catalogue de la Bibliotheque, cote lecteur (N4).
 //
 // Lectures seulement, sur les fonctions de la migration 20261108200000
-// (`bibliotheque_catalogue_lecteur`, `bibliotheque_recents_lecteur`,
-// `bibliotheque_reprise_lecteur`) et sur `ressources_du_groupe` (0035). Le
+// (`bibliotheque_catalogue_lecteur`, `bibliotheque_recents_lecteur`) et sur
+// `ressources_du_groupe` (0035). La place lue est a part (`ma_lecture.dart`). Le
 // serveur rejoue la regle de lecture de `library_resource` (RLS en vigueur et
 // acces paye) : ce qui arrive ici est deja ce que l'appelant a le droit de
 // voir. Aucune URL signee, aucune cle de stockage ne transite ; la couverture
@@ -19,7 +19,6 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'content_position.dart';
 import 'library_resource.dart';
 import 'port_catalogue.dart';
 import 'recherche_catalogue.dart';
@@ -92,69 +91,6 @@ class CatalogueSupabase implements PortCatalogue {
         .toList(growable: false);
   }
 
-  /// La reprise rendue par `bibliotheque_reprise_lecteur`, ou `null`.
-  static ReprisLecture? reprise(Object? brut) {
-    if (brut is! Map) return null;
-    final Object? ressource = brut['ressource'];
-    final Object? position = brut['position'];
-    final Object? vueLe = brut['vue_le'];
-    if (ressource is! Map || position is! Map || vueLe is! String) {
-      return null;
-    }
-    final LibraryResource r = LibraryResource.depuisJson(
-      Map<String, dynamic>.from(ressource),
-    );
-    final ContentPosition? p = _position(r.id, position);
-    final DateTime? quand = DateTime.tryParse(vueLe)?.toUtc();
-    if (p == null || quand == null) return null;
-    return ReprisLecture(ressource: r, position: p, vueLeUtc: quand);
-  }
-
-  static ContentPosition? _position(
-    String resourceId,
-    Map<dynamic, dynamic> m,
-  ) {
-    final String? version = m['resource_version_id'] as String?;
-    switch (TypeAncrage.depuisSql(m['type_ancrage'] as String?)) {
-      case TypeAncrage.page:
-        final Object? page = m['page'];
-        if (page is! num) return null;
-        return ContentPosition.page(
-          resourceId: resourceId,
-          page: page.toInt(),
-          resourceVersionId: version,
-        );
-      case TypeAncrage.ayah:
-        final Object? sourate = m['sourate'];
-        final Object? ayah = m['ayah'];
-        if (sourate is! num || ayah is! num) return null;
-        return ContentPosition.ayah(
-          resourceId: resourceId,
-          sourate: sourate.toInt(),
-          ayah: ayah.toInt(),
-          resourceVersionId: version,
-        );
-      case TypeAncrage.section:
-        final Object? section = m['section_id'];
-        if (section is! String) return null;
-        return ContentPosition.section(
-          resourceId: resourceId,
-          sectionId: section,
-          resourceVersionId: version,
-        );
-      case TypeAncrage.fraction:
-        final Object? fraction = m['fraction'];
-        if (fraction is! num) return null;
-        return ContentPosition.fraction(
-          resourceId: resourceId,
-          fraction: fraction.toDouble(),
-          resourceVersionId: version,
-        );
-      case null:
-        return null;
-    }
-  }
-
   /// Tout le catalogue visible : le serveur rend des pages de
   /// [limiteCatalogueLecteur] documents (filtre `decalage`) ; on lit la page
   /// suivante tant que la precedente est pleine.
@@ -224,8 +160,4 @@ class CatalogueSupabase implements PortCatalogue {
     String requete, {
     FiltreCatalogue? filtre,
   }) async => RechercheCatalogue.chercher(await tous(filtre: filtre), requete);
-
-  @override
-  Future<ReprisLecture?> derniereLecture() async =>
-      reprise(await _rpc('bibliotheque_reprise_lecteur'));
 }

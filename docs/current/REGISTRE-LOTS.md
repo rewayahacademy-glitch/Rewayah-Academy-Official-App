@@ -4,6 +4,30 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **LE CAHIER PAR ÉLÈVE, ÉTAPE 2, LES CARTES ET LA LEÇON COLORIÉE** (directeur, 25/12/2026, maquette validée à 14 h 16 UTC) :
+  À LIVRER, branche `claude/cahier-cartes`, après #1188, #1184 et #1186. L'enseignant confirme une carte par élève ; l'élève et
+  sa famille ouvrent la leçon déjà coloriée, l'absent la rattrape, « J'ai révisé » se voit par la famille. Migrations
+  `20261226399845` et `399860`. L'avis aux familles est écrit et coupé. Contrat et essais :
+  `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`, images : `captures/E2E/CAHIER-CARTES/`. **Reste** : la preuve du
+  directeur en production, puis les étapes 5 et 6.
+  **À savoir (26/12/2026)** : un adulte qui quitte sa classe n'ouvre plus sa dernière leçon depuis son accueil ;
+  `web/index.html` (`direLent`) écrit une erreur dans la console quand le réseau change, sans effet pour la personne. Deux
+  phrases d'échec peuvent s'effacer si la relecture échoue aussi, hors de ce lot : `reglage_partage.dart:190` et
+  `reglages_push.dart:258`.
+- **LE CAHIER PAR ÉLÈVE, L'ÉLÈVE PRÉSENT EN PARTIE** (pilote, 25/12/2026) : À LIVRER, branche `claude/cahier-en-partie`,
+  posée sur la suivante, **une migration** `20261226399840`. L'enseignant peut ajouter la carte d'un élève arrivé tard ou
+  parti tôt ; ni sa présence ni la paie ne changent. **Reste** : le bouton, avec les cartes (étape 2).
+- **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LA FIABILITÉ** (directeur, 25/12/2026 : « Il ne faudrait pas que ça marche seulement un
+  jour sur 2 ») : À LIVRER, branche `claude/cahier-fiabilite`, posée sur la précédente (**#1183 et #1188
+  s'installent avant sa fusion**). Le cahier s'ouvre tout seul à la fin de la séance ; chaque geste est gardé
+  sur l'appareil ; réseau coupé, il part tout seul au retour, une seule fois. Règles :
+  `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`, images : `captures/E2E/CAHIER-FIABLE/`. **Reste** : l'étape 2.
+- **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LE SERVEUR** (directeur, 25/12/2026, demande n° 1, maquette validée à 14 h 16 UTC) : À
+  LIVRER, branche `claude/cahier-moteur`, **six migrations** `20261226399800` à `399830`, à installer dans l'ordre,
+  après `20261226398920` (l'historique du mois)
+  (contrat : `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`). Rien ne se voit, sauf l'avis de fin de cours, qui dit
+  le mot d'aujourd'hui et ne réclame plus un point envoyé. **Reste** : la fiabilité dans l'application (même étape), puis
+  l'étape 2 (les cartes et la leçon coloriée), les tables des livres (session des supports).
 - **LIVRÉ (#N)** ;
 - **REMPLACÉ par #N** (ou par le commit de `main` qui l'a remplacé) ;
 - **ABANDONNÉ** (avec la décision datée) ;
@@ -14,6 +38,68 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **LES ESSAIS DE LA BASE QUI DÉPENDENT DU JOUR** (pilote, 25/12/2026) : À LIVRER, quatre demandes. Certains essais rougissent
+  selon la date : le contrôle bloque alors toute mise en ligne, sans que rien ne soit cassé. (1) #1189, deux essais. (2) #1195,
+  vingt essais et **une migration, à installer avant le 1er janvier 2027** : `20261226398950_pause_le_premier_du_mois.sql`. Le
+  1er du mois, une demande de pause restée sans réponse ne s'accepte plus : la règle était écrite, annuler la suivait, accepter
+  non. (3) **À écrire avant le 8 mars 2027** : neuf essais écrivent l'heure d'hiver en dur et rougiront avec l'heure d'été,
+  `horloge_annonces`, `restes_cl`, `horaires_minutes`, `horloge_correctifs`, `horloge_lieu_b`, `priere_serveur`, et la nuit du
+  31 octobre `cours_du_moment`, `horloge_classe_concierge_tuteur`, `seances_cloche_concierge`. Avec eux, l'étiquette « garde 11
+  mois 29 j » de `scenarios_praxis_purge_journal.sql`, qui vaut douze mois moins un jour depuis #1195 ; `horaires_minutes_classes`
+  et `cl_s2`, qui laissent un réglage changé derrière eux ; `absence_periode`, rouge le samedi en hiver, à réparer puis à ajouter à
+  la liste de `ci.yml`, qui ne le joue pas. **Une migration, accord du pilote du 26/12** : `20261226400380`. L'aperçu d'un horaire
+  (`apercu_offre_horaire`, `apercu_creneau_academie`, `apercu_creneau_academie_minutes`) annonce le prochain changement d'heure
+  compté depuis aujourd'hui, et non depuis le prochain cours : autour du 8 mars, il annonce un changement déjà passé quand la classe
+  commence. On change le montage, jamais ce qui est vérifié. (4) **À fusionner avant le 31 décembre** : la suite des écrans jouée au
+  Nouvel An, une petite demande à part.
+- **LES LISTES SANS FIN** (directeur, 25/12/2026 : « elle ne se finit jamais ») : LIVRÉ le 26/12 en deux demandes, #1202
+  (#1187, #1185 et #1191) puis #1196, qui porte aussi les avis et les suppressions en une ligne, et quatre défauts trouvés en
+  chemin : le retour du navigateur sur ce qui est posé sur la page, les réponses perdues, les gestes que la version compilée
+  relisait de travers, et un droit retiré qui laissait les anciennes lignes à l'écran. L'Historique se lit un mois à la fois ;
+  les autres listes, vingt lignes avec leur total. **Quatorze migrations, toutes installées le 26/12** : `20261226398910`,
+  `398920`, `398930`, `398935`, `398940`, `398945`, `398955`, `398960`, `398965` ; `398970`, `398975`, `398980`, `398985`,
+  `400310`. Fiche : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`. **Pas encore essayé par le directeur.**
+  **Reste** : « À valider » de la finance, après les versements des enseignants, qui changent la même page. **Idée gardée**
+  (pilote, 26/12, pas de base nouvelle pour l'instant) : la ligne d'un e-mail montre l'adresse et la catégorie ; la personne et
+  l'objet réel demandent une migration et la fonction d'envoi.
+  **À reprendre ailleurs, même défaut** (relecture du 26/12) : « n'a pas abouti : » suivi des mots bruts du serveur, sur les
+  programmes, la progression, les diagnostics, les règles d'un élève, l'étape d'une classe et les réglages (`messageServeur` ;
+  la règle est `phraseEnvoiRate`) ; une relecture ratée qui remplace encore la page, sur le compte du tuteur, les finances d'un
+  profil, l'accès financier et le profil de l'enseignant (la règle est `erreurARemplacer`).
+  **Trois points mineurs de la dernière relecture** (pilote, 26/12 : au registre, rien à lancer). (1) Supprimer le profil d'un
+  enfant, réponse perdue et plus rien ne se lit : la phrase n'arrive que vers 22 s, le geste reste en attente jusque-là. La
+  relecture attend `AppDelais.requeteMax` (20 s, `supprimer_profil_eleve.dart`, `_encoreDansLeFoyer`) ; la ramener entre 5 et
+  8 s (`AppDelais.lectureConfirmationMax`, 8 s, existe déjà). (2) Même fiche, même panne : l'heure de lecture n'y paraît pas
+  avec la phrase. Mesuré sur la version compilée, elle vient 12 s après, parce que `profilsElevesFoyerProvider` refait ses trois
+  essais après ceux de `elevesDuFoyerProvider`. (3) Suppressions : si le droit est retiré pendant que la page est ouverte,
+  l'écran demande la double vérification au lieu de dire que l'accès est retiré. Les deux refus arrivent sous le même code,
+  `42501`, et l'adaptateur en fait un seul (`suppressions_admin_supabase.dart`). C'était déjà ainsi avant #1196.
+- **UN ENFANT QUI CHANGE DE FAMILLE EMPORTE LE SOLDE PAYÉ PAR L'ANCIENNE** (pilote, 26/12/2026) : À LIVRER, par la session du
+  paiement. Le fait, prouvé sur une base locale par le vrai geste `rattacher_enfant_famille` : l'ancienne famille a payé, il
+  reste 10,23 $ sur l'enfant ; après le changement, l'écran « Finances » du nouveau titulaire montre ces 10,23 $, et la
+  facturation les compte pour ses mois à lui. Une dette passerait de même. Les deux calculs prennent toutes les écritures de
+  l'enfant, sans regarder à quelle famille est le portefeuille : `private.bf1_finance_profil` et `private.fac_solde_profil`
+  (`20261017171000`). La liste des mouvements a déjà sa règle (`20261226400300`, son scénario par le même geste), gardée à
+  part : seule, elle montrerait une liste vide à côté d'un solde. Les trois partent ensemble. **À décider avec** : ce que
+  devient le reste payé par l'ancienne famille.
+- **LA PAUSE D'UN ÉLÈVE NE TOUCHE À AUCUNE SÉANCE** (pilote, 25 et 26/12/2026) : À LIVRER, forme acceptée, pas encore écrite.
+  **À mettre en ligne AVANT d'ouvrir les pauses aux familles, avec la facture.** Aujourd'hui les séances restent et d'autres se
+  créent ; l'enseignant n'est pas prévenu ; s'il ne vient pas, les alertes partent, la famille en pause lit qu'on cherche un
+  remplaçant, et la séance est reportée (essai local). La forme : quand tous les élèves d'une classe sont en pause un jour, ses
+  séances sont mises de côté comme pour une fermeture, et rétablies si la pause est annulée ou raccourcie ; une séance déjà
+  commencée prend le chemin de la suspension, avec le motif « en pause ». **Précisions du pilote, 26/12** : une séance déjà faite ne
+  bouge pas ; une séance reportée à une date de la pause est mise de côté avec les autres, et rétablie à la fin. Dans un groupe qui
+  continue, l'élève en pause se lit « En pause », jamais « Absent », dans le même lot : calendrier, absences répétées, et point de
+  fin de séance, où l'enseignant ne le voit pas comme un présent à confirmer. La paie est zéro pour lui : la session du paiement l'a
+  déjà écrit. Cours individuel : jamais « la classe » ; l'enseignant lit « Pas de cours du 1er au 31 janvier : votre élève est en
+  pause. » La direction lit, avant d'accepter une pause, le nombre de séances mises de côté. Numéros gardés : `20261226400320` à
+  `400370`.
+- **PETITS DÉFAUTS VUS EN CHEMIN** (26/12/2026) : À LIVRER, avec le prochain lot qui touche ces pages. (1) Une date écrite en entier
+  dit « Vendredi 1 janvier », sans « 1er », et garde sa majuscule au milieu d'une phrase (« Demandée le Samedi 26 décembre », page
+  « Mes données ») : `dateDeLAppareil`, vingt emplois. (2) Compte > Paiements, au téléphone : le montant passe sous la date quand le
+  mois est long, et change donc de place d'une ligne à l'autre. (3) `web/index.html` : l'écran d'ouverture écoute encore le réseau
+  après être parti ; une erreur dans la console à chaque coupure et à chaque retour, sans effet visible (`direLent`). Pas de suite
+  maintenant (pilote, 26/12).
 - **« LA SALLE EST OUVERTE », SUR TOUTES LES PAGES** (pilote, 25/12/2026) : À LIVRER, branche `claude/avis-salle-ouverte`,
   posée sur #1194, aucune migration. Un avis en haut, avec « Rejoindre », pour l'élève de tout âge, l'enseignant, le
   remplaçant et la famille (« Adam : la salle est ouverte » ; deux enfants, un seul avis et le choix). Une fois quand la
@@ -30,6 +116,14 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   repart de zéro ; le même compte qui revient garde tout. Un refus de la séance, de la classe ou de l'horloge retire
   « Rejoindre ». **Limite** : une relecture réussie qui rend exactement la même valeur n'avance pas l'heure (erreur du côté
   prudent). **Reste** : la preuve en production.
+- **CONNEXION PAR CODE, UNE ENTRÉE ILLISIBLE DU NAVIGATEUR SE REMPLACE** (pilote, 25/12/2026) : À LIVRER, branche
+  `claude/connexion-par-code`, aucune migration. Deux onglets neufs ouverts ensemble rendaient illisible ce que l'application garde
+  dans le navigateur : l'élève restait bloqué, même avec un nouveau code. L'empreinte de l'appareil illisible se refait, un
+  jeton illisible compte comme absent : il redemande un code et entre. Sur téléphone, rien ne change : une lecture qui échoue
+  reste une erreur. **Reste** : la preuve en production, sur le navigateur d'un élève.
+- **LA CLOCHE DU CONTRAT À SIGNER** (pilote, 25/12/2026) : À LIVRER, branche `claude/cloche-contrat`, aucune migration. La
+  ligne ne commence plus par « Décision sur un dossier », et la date limite se lit sans ouvrir, à 320 comme à 390, en trois
+  langues (`docs/current/captures/E2E/cloche-contrat/`).
 - **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
   côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
   branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
@@ -37,6 +131,21 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   La version du 23/12, qui portait la phrase fausse, est en vigueur depuis le 24/12 à 10 h 29 : installer ne la remplace pas,
   c'est la direction qui signe la nouvelle (Configuration, Contrats). Le contrat de l'enseignant ne bouge pas. **Reste** : le
   site dit encore « remplacée » (`site-public/content/pages.json`, `tarifs.json` et traductions) ; le copier du contrat.
+- **LE TABLEAU SUR TÉLÉPHONE COUCHÉ** (directeur, 25/12/2026 : « tout s'affiche dans tous les sens ») : À LIVRER, branche
+  `claude/tableau-telephone-couche`, aucune migration. Une bande de chaque côté, rien sur la page (journal D-048, images
+  dans `captures/E2E/SALLE-TABLEAU-COUCHE/`). Rien de coupé jusqu'à 256 de haut. **Reste** : un essai sur un vrai téléphone.
+- **LE TABLEAU, TÉLÉPHONE DEBOUT** (directeur, 25/12/2026 : « il n'y a pas d'action pour activer le tableau ») : À LIVRER,
+  branche `claude/tableau-telephone-debout`, posée sur la précédente, aucune migration (journal D-049, images dans
+  `captures/E2E/SALLE-TABLEAU-DEBOUT/`). **Reste** : un essai sur un vrai téléphone.
+- **GRANDS TÉLÉPHONES COUCHÉS** (`claude/grands-telephones-couches`, jamais poussée) : ABANDONNÉ (pilote, 25/12/2026),
+  remplacé par le tableau sur téléphone couché, qui montre plus d'élèves.
+- **LA FAMILLE LIT L'ENSEIGNANT PAR SON PRÉNOM ET SON INITIALE** (pilote, 25/12/2026 ; règle du 18/12,
+  `H21-FICHE-ENSEIGNANT.md`) : À LIVRER, branche `claude/nom-enseignant-initiale`, **deux migrations** :
+  `20261226399600_nom_enseignant_initiale.sql` (suivi des demandes) et `20261226399700_nom_enseignant_messages.sql` (messages
+  et annonces de classe). La famille, l'élève et le candidat ne reçoivent plus le nom entier ; la direction et les
+  enseignants le gardent.
+- **PETITS TEXTES** (pilote, 25/12/2026) : À LIVRER, branche `claude/petits-textes`, aucune migration. En arabe, l'enseignant
+  s'appelle partout « السيد » ou « السيدة » ; la légende d'une photo dit que le foyer la voit aussi.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
@@ -473,6 +582,7 @@ PRÉFÉRENCES-PAR-COMPTE de A.
 | Date | Dette | Statut | Preuve |
 | :-- | :-- | :-- | :-- |
 | 11/11 | TRANSITIONS (1) : focus sur le titre et annonce du lecteur d'écran au changement de page (WCAG 2.4.3), dans le core, une seule fois | À LIVRER (A) : absente de la branche livrée par le train (seule la dette 3 y est) | garde-cap : TRANSITIONS jugé CONFORME SOUS RÉSERVES ; relayé par le pilote le 11/11 |
+| 25/12 | VISITE DU PARENT, DEUX ENFANTS DANS LA MÊME CLASSE (relecture de la PR 1171) : quand deux enfants d'un même foyer sont dans la même classe, la visite n'en montre qu'un, choisi par le serveur sans ordre fixe (migration `0037`). À faire : le parent choisit l'enfant, ou la visite montre les deux | À LIVRER, sans ordre : ne pas coder sans le pilote | lecture du code, pas essayé en production |
 | 11/11 | TRANSITIONS (2) : position de défilement au retour, prouvée par un test sur une liste | À LIVRER (A) : absente de la branche livrée par le train (seule la dette 3 y est) | idem |
 | 11/11 | TRANSITIONS (3) : sur le web, tout retour est un fondu court (simplification acceptée, à écrire) | en production le 11/11 (`f30527be4`) (commits `b8904d668`, `8ba6a373a`) | idem |
 | 11/11 | NON-BRANCHÉ-ÉCHUS : suppression de `lib/core/capacites/port_capacite_payout.dart` (ligne échue de `tool/branchement_tolere.txt`) | en production le 11/11 (`f30527be4`) | `claude/non-branche-echus-travail` (`86840822c`), poussée le 11/11 ; CONFORME pour le garde-cap |
@@ -482,6 +592,8 @@ PRÉFÉRENCES-PAR-COMPTE de A.
 | 11/11 | C29-UNE-SOURCE (dette bornée) : `c29_attribuer_mission_controle` doit lire le plafond dans la dernière version de `controle_regles`, avec repli sur `app_config`, comme `lire_regles_tirage` ; lu en production le 11/11 : clé = 5, table vide, déclencheurs à 'O', donc aucune divergence aujourd'hui | en production le 11/11 (`f30527be4`) ; migration `20261123500000` installée | pilote, 11/11 (lecture de production faite par le pilote, relayée) |
 | 11/11 | AGE-SALLE : `portAgeEleveProvider` rend toujours « inconnu », donc un enfant est vouvoyé dans `/salle` ; à brancher sur `student_profiles.student_type` | À LIVRER (Fable, sa zone) | garde-cap, relayé par le pilote le 11/11 ; Fable prévenu |
 | 11/11 | CORRIGER-SOURATE : aujourd'hui, une sourate cochée par erreur est définitive ; proposition : l'enseignant auteur la retire dans un court délai, avec audit | DÉCIDÉ OUI (garde-cap, délégation du directeur, 11/11 au soir) : l'enseignant auteur retire une sourate cochée par erreur dans les 24 h, avec trace d'audit ; migration `20261123820000` ; codé par E : `claude/corriger-sourate-travail` (`2a7cef7e0`), CONFORME du garde-cap sous condition de la suite complète | garde-cap, relayé par le pilote le 11/11 ; verdict du garde-cap le 12/11 |
+| 25/12 | VISITE DU PARENT, ENTRÉE (relecture de la PR 1173) : `entrer_observation` doit lire son budget avec la même exigence stricte que le jeton | À LIVRER, sans ordre : ne pas coder sans le pilote | lecture du code |
+| 25/12 | VISITE DU PARENT, PAGE RECHARGÉE (relecture de la PR 1173) : une page rechargée pendant une visite dit « visite déjà ouverte » jusqu'à la coupure ; le parent devrait reprendre sa visite | À LIVRER, sans ordre : ne pas coder sans le pilote | lecture du code, pas essayé en production |
 | 12/11 | LANGUE-INFORMATIONS-EN-DUR : la page « Informations personnelles » (commune au tuteur et, depuis COMPTE-ENSEIGNANT-IDENTITE, à l'enseignant) écrit la langue de l'interface en dur (`t.compte.francais`, `informations_page.dart`) : « Français », et « الفرنسية » en arabe, quelle que soit la langue du compte ; `nomLangueCompte` (`lignes_compte.dart`) existe déjà | À LIVRER (A) : la page lit `nomLangueCompte(langueEffective(context))`, comme la ligne « Langue » des Préférences, sans nouveau texte ; présent dans le code, testé localement (fr et ar, le test arabe échoue sans le lot) ; ni sur staging ni en production | garde-cap, 12/11 ; `claude/langue-informations-travail` ; `test/features/compte/langue_informations_test.dart` ; captures `docs/current/captures/E2E/langue-informations/` |
 | 12/11 | FUSEAU-IDENTITE-PRO : la feuille « Identité professionnelle » du Compte de l'enseignant (`profil_enseignant_page.dart`, `_IdentiteProfessionnelle`) lit encore le fuseau par `monFuseauProvider` (`mon_fuseau()`, repli sur Europe/Paris) : un enseignant sans fuseau y voit Paris, une valeur inventée ; même défaut dans `creneaux/plages_disponibilite.dart` ; correctif : `monHorlogeProvider`, comme la page Informations depuis COMPTE-ENSEIGNANT-IDENTITE | CODÉ par E (voie A, décision du garde-cap du 12/11) : `claude/fuseau-identite-pro-travail` (`e1213da05`) ; l'enseignant règle lui-même son fuseau (ligne « Fuseau de mes cours », `maj_profil_enseignant(p_timezone)`) ; sans fuseau du profil, aucune disponibilité ne se pose ; suite complète en cours | relevé par E le 12/11 en codant COMPTE-ENSEIGNANT-IDENTITE ; décisions du garde-cap le 12/11 |
 | 12/11 | FUSEAU-LISTE-COMPLETE : la feuille du fuseau ne propose que les fuseaux du pays et les 8 fuseaux de l'application, sans décalage, plus le nom international en champ d'expert ; la liste complète (914 noms, `app_private.fuseaux_connus`) avec le décalage actuel (`private.fuseau_info`) demande une RPC de lecture paginée, donc une migration | À FAIRE (non daté, sans numéro réservé tant qu'aucun train n'est décidé) | garde-cap, 12/11 |
@@ -1702,6 +1814,15 @@ date	branche	PR	statut	commits hors main
 | 23/12 | COURS-INDIVIDUEL, LES RÉGLAGES (directeur, 23/12/2026 : « C'est 3 séances de 45 minutes max pour $79 pour enfants, 85 pour adultes » ; page `docs/current/COURS-INDIVIDUEL/02-REGLAGES.md` ; branche `claude/cours-individuel-reglages` ; migration `20261226260000_cours_individuel_tarifs.sql`, md5 `dbfc7f8774a5c31a66ebe4539ee5b9ea`, 0 DELETE, 0 DROP, 0 TRUNCATE) : prix adulte, séances par semaine et durée dans les Règles ; offre lue sans compte par le site (`tarifs_publics().individuel`) | **Migration non installée ; non prouvé par le directeur en production** |
 | 23/12 | CLASSE-DITE-CLAIREMENT (demande d'une famille qui croyait à un cours individuel ; directeur, 23/12/2026 ; constat PR 1084 ; branche `claude/classe-dite-clairement` ; aucune migration ; captures `docs/current/captures/E2E/CLASSE-DITE-CLAIREMENT/`) : le courriel « Vos classes sont prêtes » (cinq langues, à remettre en ligne avec `courriels-envoi`) et quatre phrases disent « en classe, avec d'autres élèves » (premier écran, votre chemin, fin de l'inscription, pourquoi payer) ; la carte d'un créneau et « Vérifiez avant d'envoyer » écrivent le nombre d'élèves au plus, lu dans le réglage ; une classe déjà ouverte n'écrit pas de nombre, sa taille peut différer du réglage | **En PR brouillon ; non prouvé par le directeur en production** |
 | 23/12 | AUTRE-CRENEAU, LA FAMILLE PEUT RÉPONDRE (défaut trouvé par le constat PR 1084 ; feu vert du pilote le 23/12 ; branche `claude/repondre-autre-creneau` ; migration `20261226270000_autre_creneau_reponse_lisible.sql`, md5 `0698a428a78f34180d7a7e8df6725051`, 0 DELETE, 0 DROP, 0 TRUNCATE, non installée ; captures `docs/current/captures/E2E/AUTRE-CRENEAU/`) : le message « Répondez dans l'application » ne menait à aucun écran de réponse ; la famille accepte ou refuse dans le suivi de sa demande et dans la liste, l'accueil dit qu'une réponse est attendue et avant quand ; l'enfant ne répond pas ; la réponse reste écrite sur la demande : qui, quand, quel créneau (avec la migration ; sans elle, un avis seulement) | **En PR brouillon ; non prouvé par le directeur en production** |
+| 25/12 | VISITE DU PARENT, BUDGET (pilote, 25/12/2026 ; PR 1173, branche `claude/visite-parent-serveur` ; migration `20261226399500_visite_parent_budget.sql`, 0 DELETE, 0 DROP, 0 TRUNCATE, à installer après la fusion, hors des heures de cours) : le budget d'une visite se lit pour la personne nommée ; dans le doute, la visite se refuse. Élève, enseignant, direction et contrôle inchangés. Scénario `scenarios_visite_parent_jeton.sql`. Rien n'est prouvé en production. |
 | 24/12 | PAGE-DES-PRIX (directeur, 23 et 24/12/2026 : « Cette page, elle doit être accessible aux familles » ; page `docs/current/PAGE-DES-PRIX-2026-12-24.md` ; branche `claude/page-des-prix-2412` ; migration `20261226310000_repartition_part_par_public.sql`, md5 `a972c0fa05c645ed5d40ccbea2c7f115`, 0 DELETE, 0 DROP, 0 TRUNCATE ; captures `docs/current/captures/E2E/PAGE-DES-PRIX/`) : lien au Foyer sur téléphone et dans le Compte ; chaque dépense nommée, sans montant ; part de l'enseignant 45 % enfant, 47 % adulte ; phrase « pas encore rentable » | **PR brouillon ; migration non installée ; non prouvé par le directeur en production** |
 | 24/12 | CONTRAT-DOUZE-MOIS (directeur, 23/12 : « Oui, ajoute la clause avec douze mois » ; branche `claude/contrat-douze-mois`, PR brouillon, migration `20261226370400_contrat_douze_mois.sql` à installer) : le contrat de l'enseignant dit 12 mois au lieu de 6 pour les cours payants proposés aux familles connues par l'académie. Seul le réglage change ; il se lit à l'ouverture et se fige à la signature. |
+| 25/12 | GARANTIE-DE-DEMANDE-APRES-VERIFICATION (limite connue du lot « paiement à vérifier », #1163 ; **à faire après les remboursements**) : quand la direction compte un paiement à vérifier pour un enfant qui a une demande mais pas encore de classe, aucune alerte ne rappelle l'échéance de sa demande. Il faut d'abord qu'un remboursement sache partir d'une somme comptée par la direction. En attendant, le dossier de l'enfant le dit avant de compter. |
+| 25/12 | CONTESTATION-SANS-REPONSE (limite connue du lot « paiement à vérifier », #1163 ; **à faire après les remboursements** ; accord du pilote, 25/12) : si l'avis de fin d'une contestation n'arrive jamais, l'accès reste suspendu et le dossier ne peut pas se clore. À faire : une alerte à la direction après un délai réglable (90 jours au départ, d'après Stripe : réponse de la banque en trois mois au plus) et « Clore avec un motif » rouvert passé ce délai. Un avis perdu ne se renvoie que pendant 15 jours depuis Stripe, 30 par sa ligne de commande. Le texte de l'alerte est déjà dans l'application ; elle ne part pas encore. |
 | 25/12 | ANDROID-MISE-A-JOUR (directeur, 25/12/2026 : « fais en sorte que l'app ait les mises à jour sans toujours devoir générer un nouveau fichier », puis « oui, prépare l'application Android avec Shorebird » ; page `docs/current/MAGASINS/ANDROID-MISE-A-JOUR.md` ; branche `claude/android-mise-a-jour`, aucune migration, aucun fichier de `lib/`) : un fichier Android signé construit par GitHub, puis des mises à jour silencieuses chaque soir | **PR #1167 OUVERTE, JAMAIS LANCÉ EN VRAI** : relu deux fois le 25/12, un bloquant corrigé (première identité Shorebird) ; essayé avec de faux outils seulement | attend du directeur : compte Shorebird, signature, trois secrets, pose du fichier de lancement |
+| 25/12 | ENSEIGNANTS, TOUTES SAISONS (pilote, 25/12/2026 ; PR 1169, remplace 1089 ; branche `claude/enseignants-toutes-saisons` ; migration `20261226397000_enseignants_toutes_saisons.sql`, 0 DELETE, 0 DROP, 0 TRUNCATE, à installer après la fusion) : « Choisir un créneau » oubliait un enseignant libre toute l'année quand il avait déclaré ses heures dans un fuseau sans heure d'été (La Mecque) ; il compte maintenant à chaque saison. Qui est compté ne change pas (`GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md` §3). Calcul plus rapide. **Lot séparé, pas commencé** : 1) les quatre semaines de référence ratent les semaines où deux pays n'ont pas encore changé d'heure (Le Caire et Paris, fin mars à fin avril), alors que le contrôle d'un changement de créneau lit 52 semaines ; 2) les absences d'un enseignant recruté ne sont pas lues par ce calcul, contre CYCLE §3 ; 3) un fuseau à la demi-heure n'est jamais compté. |
+| 25/12 | FUSEAUX PÉRIMÉS DE LA BASE (pilote, lu en production le 25/12/2026 ; rien à coder) : la base garde d'anciennes règles d'heure. Africa/Casablanca à +1 (le Maroc est à UTC+0 depuis le 20/09/2026), America/Vancouver à -8 (-7), America/Edmonton et America/Inuvik à -7 (-6), America/Winnipeg à -6 (-5). L'heure du serveur est donc fausse pour ces lieux, celle du navigateur peut être juste : les deux se contredisent. Aucune classe ni aucun foyer touché ce jour-là. Correction : mise à niveau de la base chez Supabase, geste du directeur. À proposer ensuite : signaler une inscription dans un fuseau dont l'heure du serveur diffère de celle de l'appareil. |
+| 26/12 | DOCUMENTS-SANS-IMAGE (idée M, oui du pilote le 24/12/2026 ; branche `claude/couvertures-des-documents`, PR #1143, au-dessus de #1140 ; aucune migration) : un document déposé sans image prend le cadre des livres, avec son titre dedans et une couleur par sorte de document. **Un piège, à ne pas attribuer à la lenteur des machines** : avec ce lot, les essais `duree_insecable_4` et `duree_insecable_5` ne finissaient plus (plus de 27 minutes, au lieu de 90 secondes). Ces deux gardes suivent une valeur de fonction en fonction ; dans `couverture_document.dart`, un style sorti de `AppTypography.graisse` passait dans `AppTypography.communication` ; la fonction `nom` de `dessin_carte.dart` appelle celle-ci, et la garde suivait alors chaque « .nom » de l'application. Corrigé par `17cb3bc8f` : un titre arabe ne passe plus par la graisse, rien ne change à l'œil. À retenir : si l'un de ces deux essais dépasse cinq minutes, chercher le dernier appel ajouté, pas la machine | **PR brouillon ; suite entière passée le 26/12, réunie avec tout ce qui attend (31 844 réussis, aucun échec) ; non prouvé par le directeur en production** |
+| 26/12 | CLAVIER-FIN-DE-PAGE (vu par le pilote en jouant au clavier, #1101 ; petite demande à part, sur son ordre) : dans le navigateur, sur ordinateur, une tabulation ne montre rien entre le dernier bouton d'une page et le menu de côté ; la suivante arrive sur « Accueil ». Ce n'est pas le jeu : relevé le 26/12 sur « Apprendre », sur un livre et sur le jeu, avec et sans lecteur d'écran, dans l'application construite pour le Web. Les essais ne le voient pas : hors du Web, la tabulation passe tout droit. Pour le revoir : à 1280 de large, Tab jusqu'au dernier bouton d'une page, puis encore deux fois. Piste, non vérifiée : le passage d'une page à la coquille (`TraversalEdgeBehavior.parentScope`, dans Flutter) lâche le focus avant de le rendre | **À LIVRER, pas commencé, aucun agent ; gêne légère, rien n'est bloqué** |
+| 26/12 | UNE-SEULE-PAGE-DE-FIN (directeur, 26/12/2026 : « sur le cahier de fin de séance, rien n'a changé sur l'application » ; branche `claude/une-seule-page-de-fin` ; migration `20261226400500`, 0 DELETE, 0 DROP, 0 TRUNCATE, à installer avant la fusion, touche la paie : relecture indépendante) : le point de fin de séance s'ouvre dans tous les cas, même sans élève présent, et l'ancien cahier est supprimé, son adresse redirigée. Contrat : `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`. **Reste au directeur** : l'avis « séance terminée » aux familles ; retirer ou garder le réglage « le point tient lieu de cahier ». |
+| 26/12 | SEANCE-ET-CLASSE (directeur, 26/12/2026 : « il y a beaucoup d'erreurs sur la séance, sur la classe » ; branche `claude/seance-et-classe` ; migration `20261226400600`, 0 DELETE, 0 DROP, 0 TRUNCATE, à installer après relecture indépendante) : la séance refaite au doigt comme enseignant, famille et direction ; seize défauts relevés, douze corrigés, un qui n'en était pas un, trois laissés (`docs/current/captures/E2E/SEANCE-ET-CLASSE/LISTE.md`). **Reste** : les autres codes bruts du journal de la direction ; la barre grise sous un seul livre (lot des livres) ; la page de la classe du côté de la famille dit à la fois « Séance terminée » et « Rejoindre la salle » pendant les minutes qui suivent la fin. |

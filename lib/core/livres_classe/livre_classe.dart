@@ -71,7 +71,7 @@ enum LivreClasse {
   /// Le Coran aux grands mots.
   coran('c1a55e00-0000-4000-8000-000000000001', <PartieLivre>[
     PartieLivre.coran,
-  ]),
+  ], pageVivante: 'coran.html'),
 
   /// Apprendre a lire : une partie par etape des bases.
   apprendre('c1a55e00-0000-4000-8000-000000000002', <PartieLivre>[
@@ -82,21 +82,39 @@ enum LivreClasse {
   ]),
 
   /// Les ablutions.
-  ablutions('c1a55e00-0000-4000-8000-000000000003', <PartieLivre>[
-    PartieLivre.ablutions,
-  ], dessine: true),
+  ablutions(
+    'c1a55e00-0000-4000-8000-000000000003',
+    <PartieLivre>[PartieLivre.ablutions],
+    dessine: true,
+    pageVivante: 'ablutions.html',
+  ),
 
-  /// La priere.
-  priere('c1a55e00-0000-4000-8000-000000000004', <PartieLivre>[
-    PartieLivre.priere,
-  ], dessine: true),
+  /// La priere. Sa lecon jouee fait une unite et le salut ; le reste s'apprend
+  /// dans le livre.
+  priere(
+    'c1a55e00-0000-4000-8000-000000000004',
+    <PartieLivre>[PartieLivre.priere],
+    dessine: true,
+    pageVivante: 'priere.html',
+    sansJeu: <String>{
+      'Le tachahhoud',
+      'La dernière assise',
+      'Les cinq prières',
+    },
+  ),
 
   /// Les invocations de tous les jours.
   invocations('c1a55e00-0000-4000-8000-000000000005', <PartieLivre>[
     PartieLivre.invocations,
   ], dessine: true);
 
-  const LivreClasse(this.ressourceId, this.parties, {this.dessine = false});
+  const LivreClasse(
+    this.ressourceId,
+    this.parties, {
+    this.dessine = false,
+    this.pageVivante,
+    this.sansJeu = const <String>{},
+  });
 
   /// Son document dans la Bibliotheque (`library_resource.id`), le meme en
   /// base et ici : c'est lui qui dit si la personne a le droit de le voir.
@@ -109,6 +127,21 @@ enum LivreClasse {
   /// fille, un homme et une femme. Ses phrases sont en francais ; l'anglais
   /// attend une relecture (pilote, 23/12/2026).
   final bool dessine;
+
+  /// Le fichier de sa page vivante, sous `web/supports/`
+  /// (`lib/core/pages_vivantes`) : le Coran s'y ecoute, un livre dessine s'y
+  /// joue ; `null` : il n'en a pas encore.
+  final String? pageVivante;
+
+  /// Les chapitres que sa lecon jouee ne fait pas, tels que le livre les ecrit :
+  /// « Jouer » ne s'y montre pas.
+  final Set<String> sansJeu;
+
+  /// Sa page vivante s'ecoute, se repete et se recite de memoire.
+  bool get sEcoute => pageVivante != null && !dessine;
+
+  /// Sa page vivante est une lecon jouee, geste apres geste.
+  bool get seJoue => pageVivante != null && dessine;
 
   /// Le livre du document [ressourceId], ou `null` : un document d'une autre
   /// nature.

@@ -21,6 +21,7 @@ import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/cloche.dart';
+import '../../support/coupure.dart';
 import '../historique/support_historique.dart';
 
 /// Des notifications en memoire, avec un compteur de lectures.
@@ -252,14 +253,17 @@ void main() {
       );
     });
 
-    testWidgets('hors ligne : le bandeau le dit, un seul (D-FUS-3)', (
+    testWidgets('hors ligne : dit une seule fois (D-FUS-3), sans bandeau', (
       WidgetTester tester,
     ) async {
       await _monter(tester, horsLigne: true);
       await _toucherCloche(tester);
-      // D-FUS-3 (05/10, choix a) : seul le bandeau des Communications.
+      // Directeur, 12/12/2026 : « la barre du reseau coupe ne doit pas pousser
+      // le contenu ». L'icone du cercle Compte le dit.
       expect(find.text(t.reseau.horsLigne), findsNothing);
-      expect(find.text(t.com.socle.composants.etats.horsLigne), findsOneWidget);
+      expect(find.text(t.com.socle.composants.etats.horsLigne), findsNothing);
+      expect(coupureAuCercle, findsOneWidget);
+      expect(mentionHorsLigne, findsNothing);
       expect(find.text(t.notifications.indisponibleTitre), findsOneWidget);
     });
 

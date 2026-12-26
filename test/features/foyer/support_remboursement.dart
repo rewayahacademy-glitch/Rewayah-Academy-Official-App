@@ -26,6 +26,7 @@ import 'package:rewayah_academy/core/capacites/rpc_finance_supabase.dart'
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -136,6 +137,9 @@ class ServeurRemboursement {
   /// La base d'avant : aucune de ces fonctions.
   bool fonctionsAbsentes = false;
 
+  /// Le code de cette absence : celui de l'API, ou celui de Postgres.
+  String codeAbsence = 'PGRST202';
+
   /// L'adaptateur de l'application, branche sur ce serveur.
   late final PortDemandesRemboursement port =
       DemandesRemboursementSupabase.avecAppel(_appeler);
@@ -153,8 +157,17 @@ class ServeurRemboursement {
     appels.add((fonction: fonction, params: params ?? <String, dynamic>{}));
     // Le journal existait deja dans la base d'avant.
     switch (fonction) {
-      case 'mouvements_profil_foyer' || 'mes_mouvements_eleve':
-        return jsonDecode(jsonEncode(mouvements));
+      case 'mouvements_profil_foyer_page' || 'mes_mouvements_eleve_page':
+        final PageCurseur<Object?> page = PageCurseur<Object?>.enMemoire(
+          mouvements,
+          curseur: params!['p_curseur'] as String?,
+        );
+        return copie(<String, Object?>{
+          'lignes': page.lignes,
+          'total': page.total,
+          'suivant': page.suivant,
+          'taille': page.taille,
+        });
       case 'derniers_mouvements_foyer':
         return <Object?>[
           for (final Object? m in mouvements.take(params!['p_limite'] as int))
@@ -166,7 +179,7 @@ class ServeurRemboursement {
         ];
     }
     if (fonctionsAbsentes) {
-      throw const PostgrestException(message: 'absente', code: 'PGRST202');
+      throw PostgrestException(message: 'absente', code: codeAbsence);
     }
     switch (fonction) {
       case 'remboursement_prevoir':
@@ -216,8 +229,10 @@ class _PaiementsDuServeur extends PaiementsFoyerFinanceDemo {
   final PortPaiementsFoyer _vrai;
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) =>
-      _vrai.mouvements(profilId);
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) => _vrai.mouvements(profilId, curseur: curseur);
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) =>

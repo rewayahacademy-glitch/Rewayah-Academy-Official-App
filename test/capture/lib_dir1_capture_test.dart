@@ -28,8 +28,6 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
-import 'package:rewayah_academy/features/cahier/cahier_page.dart';
-import 'package:rewayah_academy/features/cahier/vue_cahier.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 
 import '../features/support_form_l2.dart';
@@ -47,24 +45,21 @@ const SessionState _session = SessionState(
   lectureProfil: LectureProfil.presente,
 );
 
-CahierEnRetard _cahier(String id, String classe, int jour) => CahierEnRetard(
+LigneATerminer _cahier(String id, String classe, int jour) => LigneATerminer(
   seanceId: id,
   debut: DateTime(2026, 9, jour, 17),
-  fin: DateTime(2026, 9, jour, 17, 45),
-  nbParticipants: 3,
-  heuresDeRetard: 30,
   groupeId: 'g-$id',
-  groupeLibelle: classe,
+  classe: classe,
 );
 
-final List<CahierEnRetard> _quatre = <CahierEnRetard>[
+final List<LigneATerminer> _quatre = <LigneATerminer>[
   _cahier('a', 'Al-Badr', 26),
   _cahier('b', 'As-Salam', 25),
   _cahier('c', 'Al-Fatiha', 23),
   _cahier('d', 'Al-Ikhlas', 22),
 ];
 
-List<Override> _surchargesJournee(List<CahierEnRetard> retards) => <Override>[
+List<Override> _surchargesJournee(List<LigneATerminer> retards) => <Override>[
   sourceSessionProvider.overrideWithValue(FausseSourceSession(_session)),
   serviceEnseignantProvider.overrideWithValue(
     FauxServiceEnseignant()
@@ -77,7 +72,7 @@ List<Override> _surchargesJournee(List<CahierEnRetard> retards) => <Override>[
           groupeLibelle: 'An-Nour',
         ),
       ]
-      ..retardsRendus = retards,
+      ..aTerminerRendu = retards,
   ),
   serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
   serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
@@ -243,9 +238,12 @@ void main() {
           hoteCapture(
             const ListeATerminerPage(),
             surcharges: <Override>[
-              ..._surchargesJournee(const <CahierEnRetard>[]),
-              cahiersEnRetardProvider.overrideWith(
-                (Ref _) async => const <CahierEnRetard>[],
+              ..._surchargesJournee(const <LigneATerminer>[]),
+              aTerminerProvider.overrideWith(
+                (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                  const <LigneATerminer>[],
+                  curseur: curseur,
+                ),
               ),
             ],
             themeMode: mode,
@@ -254,49 +252,12 @@ void main() {
         );
         await stabiliser(tester);
         expect(
-          find.text('Tous vos cahiers de transmission sont terminés.'),
+          find.text('Tous vos points de fin de séance sont envoyés.'),
           findsOneWidget,
         );
         _sansCoupure(tester, find.byKey(cadreCapture));
         debugPrint(
           'PNG ${await capturer(tester, 'a_terminer_vide_320x2$suffixe')}',
-        );
-      });
-
-      testWidgets('cahier de transmission, titre, 320 x2, ${mode.name}', (
-        WidgetTester tester,
-      ) async {
-        fixerVueCapture(tester, const Size(320, 900), 1);
-        await tester.pumpWidget(
-          hoteCapture(
-            const CahierPage(
-              seanceId: DonneesEnseignantDemo.cahierDemoSeanceId,
-            ),
-            surcharges: <Override>[
-              ...surchargesCoquilleEnseignantDemo(EtatDemoEnseignant.nominal),
-              soumissionCahierProvider.overrideWithValue(
-                const SoumissionCahierDemo(),
-              ),
-              horlogeCahierProvider.overrideWithValue(
-                () => DonneesEnseignantDemo.maintenant,
-              ),
-              depotRapportsProvider.overrideWithValue(FauxDepotRapports()),
-            ],
-            themeMode: mode,
-            echelleTexte: 2,
-          ),
-        );
-        await stabiliser(tester);
-        expect(tester.takeException(), isNull);
-        // Le titre est « Cahier de transmission {deClasse} » (cahierLigne).
-        final Finder titre = find.textContaining(
-          t.enseignant.cahier.titre,
-          findRichText: true,
-        );
-        expect(titre, findsWidgets);
-        _sansCoupure(tester, titre.first);
-        debugPrint(
-          'PNG ${await capturer(tester, 'cahier_titre_320x2$suffixe')}',
         );
       });
 

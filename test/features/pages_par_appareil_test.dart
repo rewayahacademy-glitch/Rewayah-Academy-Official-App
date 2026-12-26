@@ -8,6 +8,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/accessibilite/texte_agrandi.dart';
+import 'package:rewayah_academy/core/theme/app_gabarit.dart';
 
 import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../support/ecrans_larges.dart';
@@ -15,15 +16,19 @@ import '../support/garde_coupe_mots_rendu.dart';
 import '../support/messages_par_role.dart';
 import '../support/pages_par_appareil.dart';
 
-/// Au texte normal : le grand telephone, trois tablettes debout, deux
-/// telephones couches.
+/// Au texte normal : le grand telephone, les tablettes debout et couchee, deux
+/// telephones couches, deux ordinateurs.
 const List<Size> _texteNormal = <Size>[
   Size(430, 932),
   Size(600, 960),
   Size(700, 1000),
+  tabletteDebout,
   Size(834, 1194),
   Size(667, 375),
   Size(932, 430),
+  tabletteCouchee,
+  ordinateur,
+  grandOrdinateur,
 ];
 
 /// Au texte agrandi de 30 et de 50 %.
@@ -34,19 +39,21 @@ const List<Size> _texteAgrandi = <Size>[
   ordinateur,
 ];
 
-/// Ce qui s'arrete au bout de sa ligne, par regle, dans la liste des Messages :
-/// l'apercu d'un message, la fonction d'une personne, et son nom entre le texte
-/// normal et 150 %.
-Set<String> _arretsVoulus(double echelle) => <String>{
+/// Ce qui s'arrete au bout de sa ligne, par regle, dans les Messages : l'apercu
+/// d'un message, et, sur un telephone debout seulement, le nom d'une personne et
+/// sa fonction.
+Set<String> _arretsVoulus(Size taille, double echelle) => <String>{
   for (final String texte in <String>[
     'Bonjour, une question sur la séance de jeudi.',
     "L'ancienne fiche ne sert plus.",
-    for (final RoleMessages role in RoleMessages.values) ...<String>[
-      '${role.interlocuteur.nomAffiche}, ${role.interlocuteur.fonction}',
-      role.interlocuteur.fonction!,
+    if (taille.width < AppGabarit.seuilTablette) ...<String>[
+      for (final RoleMessages role in RoleMessages.values) ...<String>[
+        '${role.interlocuteur.nomAffiche}, ${role.interlocuteur.fonction}',
+        role.interlocuteur.fonction!,
+      ],
+      if (echelle > 1 && echelle < SeuilsTexteAgrandi.echelle)
+        ...autresConversations,
     ],
-    if (echelle > 1 && echelle < SeuilsTexteAgrandi.echelle)
-      ...autresConversations,
   ])
     '$texte : tronque',
 };
@@ -88,7 +95,10 @@ void main() {
             tester,
             ligneVisuelleRtl: false,
           );
-          expect(defauts.toSet().difference(_arretsVoulus(echelle)), isEmpty);
+          expect(
+            defauts.toSet().difference(_arretsVoulus(taille, echelle)),
+            isEmpty,
+          );
           await _verifierLue(tester, page.temoin);
         });
       }

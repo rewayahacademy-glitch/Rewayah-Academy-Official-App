@@ -12,8 +12,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../livres_classe/livre_classe.dart';
 import '../reseau/service_reseau.dart';
 import '../tc_telechargement/port_telechargement.dart';
+import 'carnet_lecture.dart';
 import 'donnees_catalogue.dart' show portTelechargementProvider;
 import 'library_resource.dart';
+import 'ma_lecture.dart';
 import 'ouvreur_onglet.dart';
 
 /// Vrai pour un document qui a son lecteur dans l'application (un livre de
@@ -79,10 +81,17 @@ class CauseOuverture {
 final Provider<CauseOuverture> causeOuvertureProvider =
     Provider<CauseOuverture>((Ref _) => CauseOuverture());
 
-/// Ouvre la version [versionId] dans un nouvel onglet ; faux quand elle ne
-/// s'est pas ouverte : la page du document prend la suite et dit la cause
-/// ([causeOuvertureProvider]).
-Future<bool> ouvrirVersion(WidgetRef ref, String versionId) async {
+/// Ouvre la version [versionId] du document [ressource] dans un nouvel onglet ;
+/// faux quand elle ne s'est pas ouverte : la page du document prend la suite et
+/// dit la cause ([causeOuvertureProvider]).
+///
+/// Ouvert ailleurs, le document ne dit pas ou l'on en est : on retient qu'il a
+/// ete ouvert, et quand.
+Future<bool> ouvrirVersion(
+  WidgetRef ref,
+  String versionId, {
+  required String ressource,
+}) async {
   final OuvreurOnglet? ouvreur = ref.read(ouvreurOngletProvider);
   final PortTelechargement port = ref.read(portTelechargementProvider);
   if (ouvreur == null || !port.lienLectureServi) return false;
@@ -95,20 +104,31 @@ Future<bool> ouvrirVersion(WidgetRef ref, String versionId) async {
   if (ref.read(horsLigneProvider).value ?? false) {
     return rate(EchecOuverture.horsLigne);
   }
+  final LectureOuverte lecture = ref
+      .read(carnetLectureProvider.notifier)
+      .ouvrir(ressource);
+  bool reussi() {
+    lecture.tourner();
+    return true;
+  }
+
   // Sous le doigt, avant toute attente.
   final OngletEnAttente? onglet = ref.read(ongletEnAttenteProvider)();
   try {
     final Uri lien = await port.lienLecture(versionId);
     if (onglet == null) {
-      return ouvreur(lien) || rate(EchecOuverture.bloque);
+      return ouvreur(lien) ? reussi() : rate(EchecOuverture.bloque);
     }
     onglet.mener(lien);
-    return true;
+    return reussi();
   } on EchecArtefact {
     onglet?.fermer();
     return rate(EchecOuverture.indisponible);
   } on Object {
     onglet?.fermer();
     return rate(EchecOuverture.echec);
+  } finally {
+    // Rien ne se garde s'il ne s'est pas ouvert.
+    lecture.fermer(PlaceLecture(ressource: ressource, le: DateTime.now()));
   }
 }

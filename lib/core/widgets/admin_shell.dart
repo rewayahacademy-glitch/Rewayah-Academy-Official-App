@@ -25,10 +25,12 @@ import 'avatar_nom.dart';
 import 'bascule_theme.dart';
 import 'brand_logo.dart';
 import 'entete_page.dart';
+import 'halo_compte.dart' show HaloCompte, PastilleHaloCompte, nomLuDuCompte;
 import 'halo_lumiere.dart' show ArbitreLumieres;
 import 'lien_fleche.dart';
 import 'menu_actions.dart';
 import 'nav_shell.dart' show BoutonPanneau, Destination, PiedComptePanneau;
+import 'offline_banner.dart' show CoupureDiteAuCercle, PendantLaCoupure;
 import 'page_shell.dart';
 import 'pressable.dart';
 
@@ -351,34 +353,34 @@ class AdminShell extends StatelessWidget {
                   Theme.of(contexte).textTheme.headlineMedium?.fontSize ??
                       AppSpacing.xxl,
                 );
-                if (c.maxWidth - besoin >= _emTitreMinimum * em) {
-                  return pageAvec(actions);
-                }
+                final bool dessus = c.maxWidth - besoin < _emTitreMinimum * em;
+                // La cloche des alertes arrive apres la page, et peut les envoyer
+                // sur leur rangee : la page garde sa place dans l'arbre.
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    _RangeeActions(actions: actions),
+                    if (dessus) _RangeeActions(actions: actions),
                     Expanded(
                       child: MediaQuery.removePadding(
                         context: contexte,
-                        removeTop: true,
-                        child: pageAvec(const <Widget>[]),
+                        removeTop: dessus,
+                        child: pageAvec(dessus ? const <Widget>[] : actions),
                       ),
                     ),
                   ],
                 );
               },
             );
-      return switch (bandeau) {
-        null => page,
-        final Widget b => _ZoneBandeau(
-          bandeau: b,
-          // Sous 600, la barre mobile tient deja le haut de l'ecran (et sa
-          // marge de securite) : le bandeau se pose sous elle.
-          sousBarre: chrome == ChromeNavigation.barreBasse,
-          child: page,
-        ),
-      };
+      return _ZoneBandeau(
+        bandeau: bandeau,
+        // Sous 600, la barre mobile tient deja le haut de l'ecran (et sa marge
+        // de securite) : le bandeau se pose sous elle.
+        sousBarre: chrome == ChromeNavigation.barreBasse,
+        // Pendant une coupure du reseau, le compte porte l'icone « hors ligne »,
+        // et se voit toujours : dans la barre du haut au telephone, sinon au
+        // pied de la colonne, que le `Scaffold` tient au-dessus du clavier.
+        child: CoupureDiteAuCercle(dite: true, enBas: false, child: page),
+      );
     }
 
     // **Un seul `Scaffold`, quel que soit le gabarit.** La barre mobile porte
@@ -621,6 +623,9 @@ class _NombreBarre extends StatelessWidget {
 /// Le bandeau prend la gouttiere et la largeur bornee de la colonne de page
 /// (`PageShell`), pour s'aligner sur le titre. Sa hauteur ne depasse jamais la
 /// moitie de la vue : au-dela, il defile dans sa zone.
+///
+/// Posee meme sans [bandeau] : une alerte qui arrive ou qu'on traite ne remonte
+/// pas la page ouverte, qui perdait la lecture et le texte en cours de saisie.
 class _ZoneBandeau extends StatelessWidget {
   const _ZoneBandeau({
     required this.bandeau,
@@ -628,7 +633,7 @@ class _ZoneBandeau extends StatelessWidget {
     required this.child,
   });
 
-  final Widget bandeau;
+  final Widget? bandeau;
   final bool sousBarre;
   final Widget child;
 
@@ -642,41 +647,42 @@ class _ZoneBandeau extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints contraintes) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SafeArea(
-            top: !sousBarre,
-            bottom: false,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: contraintes.maxHeight * partMaximale,
-              ),
-              child: SingleChildScrollView(
-                child: Align(
-                  alignment: AlignmentDirectional.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppPage.largeurMaxContenu,
-                    ),
-                    child: Padding(
-                      // Directionnel : en arabe, la gouttiere de debut est a
-                      // droite. 8 sous le bandeau, avant la tete de la page.
-                      padding: EdgeInsetsDirectional.only(
-                        start: gouttiere,
-                        end: gouttiere,
-                        bottom: AppSpacing.sm,
+          if (bandeau != null)
+            SafeArea(
+              top: !sousBarre,
+              bottom: false,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: contraintes.maxHeight * partMaximale,
+                ),
+                child: SingleChildScrollView(
+                  child: Align(
+                    alignment: AlignmentDirectional.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppPage.largeurMaxContenu,
                       ),
-                      child: bandeau,
+                      child: Padding(
+                        // Directionnel : en arabe, la gouttiere de debut est a
+                        // droite. 8 sous le bandeau, avant la tete de la page.
+                        padding: EdgeInsetsDirectional.only(
+                          start: gouttiere,
+                          end: gouttiere,
+                          bottom: AppSpacing.sm,
+                        ),
+                        child: bandeau,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
           Expanded(
             // La marge de securite du haut est deja prise au-dessus du
             // bandeau : la page ne la reprend pas.
             child: MediaQuery.removePadding(
               context: context,
-              removeTop: !sousBarre,
+              removeTop: bandeau != null && !sousBarre,
               child: child,
             ),
           ),
@@ -1692,26 +1698,50 @@ class _BoutonIcone extends StatelessWidget {
     required this.icone,
     required this.libelle,
     required this.onPress,
+    this.versLeCompte = false,
   });
 
   final IconData icone;
   final String libelle;
   final VoidCallback onPress;
 
+  /// Ce bouton mene au compte : comme le cercle des autres roles, il porte
+  /// l'icone « hors ligne » tant que le reseau est coupe.
+  final bool versLeCompte;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    return Pressable(
-      onPress: onPress,
-      libelleSemantique: libelle,
-      arrondiFocus: AppRadius.arrondiFull,
-      child: ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: AppTouchTarget.standard,
-          child: Center(
-            child: IconTheme(
-              data: palette.inkMuted.asIconTheme(size: AppSpacing.xxl),
-              child: Icon(icone),
+    final Widget dessin = IconTheme(
+      data: palette.inkMuted.asIconTheme(size: AppSpacing.xxl),
+      child: Icon(icone),
+    );
+    return PendantLaCoupure(
+      builder: (BuildContext _, bool coupe) => Pressable(
+        onPress: onPress,
+        libelleSemantique: nomLuDuCompte(
+          libelle,
+          etat: null,
+          coupe: versLeCompte && coupe,
+        ),
+        arrondiFocus: AppRadius.arrondiFull,
+        child: ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: AppTouchTarget.standard,
+            child: Center(
+              child: !versLeCompte
+                  ? dessin
+                  : Stack(
+                      clipBehavior: Clip.none,
+                      children: <Widget>[
+                        dessin,
+                        const PositionedDirectional(
+                          end: -HaloCompte.diametrePastille / 2,
+                          bottom: -HaloCompte.diametrePastille / 2,
+                          child: PastilleHaloCompte.coupure(),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),
@@ -1732,6 +1762,7 @@ class _BoutonCompte extends StatelessWidget {
     icone: AppIcons.profil.repos,
     libelle: t.nav.compte,
     onPress: onCompte,
+    versLeCompte: true,
   );
 }
 
@@ -1910,6 +1941,8 @@ class _BarreMobileState extends State<_BarreMobile> {
               icone: AppIcons.menu.repos,
               libelle: t.nav.admin.menu,
               onPress: () => Scaffold.of(contexte).openDrawer(),
+              // Sans place dans la barre, le compte est dans le menu.
+              versLeCompte: !compte,
             ),
           ),
           ecart,

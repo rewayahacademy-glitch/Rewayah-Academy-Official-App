@@ -1,12 +1,13 @@
 // Adaptateur FI-BR-17 : les finances de l'eleve adulte sur son seul profil,
-// lues par `mes_finances_eleve` et `mes_mouvements_eleve` (migration
-// 20261017160100). Aucun identifiant n'est envoye : le serveur lit le profil
-// de la session et refuse tout autre appelant (42501).
+// lues par `mes_finances_eleve` et `mes_mouvements_eleve_page` (migrations
+// 20261017160100 et 20261226398970). Aucun identifiant n'est envoye : le serveur
+// lit le profil de la session et refuse tout autre appelant (42501).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../finance/finances_profil.dart';
 import '../finance/mouvements_profil.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'port_mes_finances.dart';
 import 'rpc_finance_supabase.dart';
 
@@ -35,12 +36,14 @@ class MesFinancesSupabase implements PortMesFinances {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements() async => mouvementsJson(
-    await appelerFinance(
-      _appel,
-      'mes_mouvements_eleve',
-      _dependance,
-      <String, dynamic>{'p_limite': 50},
-    ),
-  );
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) async =>
+      pageFinanceJson(
+        await appelerFinance(
+          _appel,
+          'mes_mouvements_eleve_page',
+          _dependance,
+          <String, dynamic>{'p_curseur': curseur},
+        ),
+        mouvementProfilJson,
+      );
 }

@@ -10,11 +10,15 @@ import 'package:go_router/go_router.dart';
 import '../../core/enseignant/modeles_enseignant.dart' show SeanceEnseignant;
 import '../../core/enseignant/service_enseignant.dart'
     show seancesEnseignantProvider;
+import '../../core/fraicheur/avis_ephemere.dart'
+    show AvisEphemereControleur, avisEphemereProvider;
 import '../../core/fraicheur/avis_flottant.dart' show RepereNavigationHaut;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
+import '../../core/point_seance/envois_cahier.dart' show cleAvisCahier;
+import '../../core/presence/service_presence.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
@@ -26,6 +30,7 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/chrono_seance.dart' show BornesChrono;
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -208,6 +213,54 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
     setState(() {});
   }
 
+  /// La seance vient de finir et l'enseignant est sur une autre page : on ne
+  /// l'arrache pas a ce qu'il fait, un avis y reste, qui ouvre le cahier
+  /// (directeur, 25/12/2026 : « apparaitre quand c'est necessaire »). Rien si
+  /// aucun eleve n'est venu ; presence illisible : l'avis vient quand meme.
+  Future<void> _appelFini(
+    EtatSessionPersistante? avant,
+    EtatSessionPersistante? apres,
+  ) async {
+    final SessionEnCours? cours = avant?.cours;
+    if (cours == null ||
+        apres == null ||
+        apres.cours != null ||
+        !(avant?.acces?.capacites.peutModerer ?? false) ||
+        _dansLaSalle(widget.routeur)) {
+      return;
+    }
+    final VideoSessionProvider moteur = ref.read(moteurSalleProvider);
+    if (moteur is! FermetureParLeServeur ||
+        !(moteur as FermetureParLeServeur).salleFermee) {
+      return;
+    }
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    final GoRouter routeur = widget.routeur;
+    List<PresenceParticipant>? presence;
+    try {
+      presence = await ref
+          .read(servicePresenceProvider)
+          .presence(cours.sessionId)
+          .timeout(AppDelais.requeteMax);
+    } on Object catch (erreur) {
+      journalDev('presence illisible a la fin : ${erreur.runtimeType}');
+    }
+    if (presence != null &&
+        !presence.any(
+          (PresenceParticipant p) => !p.estEnseignant && p.entreLe != null,
+        )) {
+      return;
+    }
+    avis.attendre(
+      t.pointSeance.finAilleurs,
+      cle: cleAvisCahier(cours.sessionId),
+      libelle: t.pointSeance.finAilleursOuvrir,
+      geste: () => unawaited(
+        routeur.push<void>(Routes.pointSeancePour(cours.sessionId)),
+      ),
+    );
+  }
+
   /// Un billet neuf : celui de l'entree a pu expirer pendant la seance,
   /// l'appel, lui, continue. `retour` : l'ecran ou l'on est, pour que « Quitter
   /// » y ramene.
@@ -226,6 +279,13 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
   @override
   Widget build(BuildContext context) {
     final GoRouter routeur = widget.routeur;
+    ref.listen<AsyncValue<EtatSessionPersistante>>(
+      etatSessionProvider,
+      (
+        AsyncValue<EtatSessionPersistante>? avant,
+        AsyncValue<EtatSessionPersistante> apres,
+      ) => unawaited(_appelFini(avant?.value, apres.value)),
+    );
     final AsyncValue<EtatSessionPersistante> lecture = ref.watch(
       etatSessionProvider,
     );

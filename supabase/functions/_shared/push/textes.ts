@@ -405,6 +405,18 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'وصلت الدفعة: أُعيد الوصول إلى الفصل.',
     en: 'The payment has arrived: access to the class is restored.',
   },
+  // PAIEMENT A VERIFIER (25/12/2026) : Stripe a encaisse une autre somme que celle demandee ; la famille ne paie pas deux
+  // fois. Puis la verification est terminee.
+  paiement_a_verifier: {
+    fr: 'Votre paiement est à vérifier : ne payez pas une seconde fois, la direction s\'en occupe.',
+    ar: 'لا تدفعوا مرة ثانية: وصلنا مبلغ من دفعتكم، والإدارة تتحقق منه.',
+    en: 'Please don\'t pay again: we are checking the payment you made.',
+  },
+  paiement_verifie: {
+    fr: 'La vérification de votre paiement est terminée : voyez dans l\'application s\'il reste à payer.',
+    ar: 'انتهينا من التحقق من دفعتكم: انظروا في التطبيق هل بقي عليكم شيء.',
+    en: 'We have finished checking your payment: see in the app if anything is left to pay.',
+  },
   paiement_recu: {
     fr: (p) => estStaff(p)
       ? 'Un paiement est arrivé : consultez-le dans l\'application.'
@@ -593,14 +605,14 @@ export const TEXTES: Record<string, Ligne> = {
   },
   cahier_en_retard: {
     fr: (p) => estStaff(p)
-      ? 'Un cahier de séance est en retard : consultez-le dans l\'application.'
-      : 'Le cahier d\'une séance attend d\'être rempli : complétez-le dans l\'application.',
+      ? 'Un point de fin de séance est en retard : consultez-le dans l\'application.'
+      : 'Le point de fin d\'une séance attend d\'être écrit : ouvrez-le dans l\'application.',
     ar: (p) => estStaff(p)
-      ? 'دفتر حصة متأخر: اطّلعوا عليه في التطبيق.'
-      : 'دفتر إحدى الحصص لم يُملأ بعد: أكملوه في التطبيق.',
+      ? 'ملخّص إحدى الحصص متأخر: اطّلعوا عليه في التطبيق.'
+      : 'ملخّص إحدى حصصكم لم يُكتب بعد: افتحوه في التطبيق.',
     en: (p) => estStaff(p)
-      ? 'A session notebook is late: see it in the app.'
-      : 'The notebook of a session is waiting to be filled in: complete it in the app.',
+      ? 'An end-of-session check is late: see it in the app.'
+      : 'The check for one of your sessions is waiting to be written: open it in the app.',
   },
 
   // PUSH-TEXTES (07/11/2026) : le recrutement. Les mots viennent des
@@ -690,9 +702,9 @@ export const TEXTES: Record<string, Ligne> = {
     en: 'A new slot request is waiting to be handled: review it in the app.',
   },
   creneaux_classe_peut_ouvrir: {
-    fr: 'Un créneau a assez de demandes : la classe peut ouvrir, consultez-le dans l\'application.',
-    ar: 'لموعدٍ طلبات كافية ويمكن فتح الفصل: اطّلعوا عليه في التطبيق.',
-    en: 'A slot has enough requests: the class can open, see it in the app.',
+    fr: 'Un créneau a assez de demandes : la classe peut se créer, même sans enseignant. Consultez-le dans l\'application.',
+    ar: 'لموعدٍ طلبات كافية، ويمكن إنشاء الفصل حتى من دون معلم: اطّلعوا عليه في التطبيق.',
+    en: 'A slot has enough requests: the class can be created, even without a teacher. See it in the app.',
   },
   creneaux_demande_attend: {
     fr: 'Une ou plusieurs demandes de créneau attendent leur prise en charge : ouvrez la liste dans l\'application.',

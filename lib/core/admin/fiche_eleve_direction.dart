@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../finance/montant.dart';
+import '../finance/situation_paiement.dart';
 import '../presence/service_presence.dart' show CorrigePar, PresenceTemps;
 
 /// Le tuteur dont depend un eleve.
@@ -319,8 +320,8 @@ class AdmissionFiche {
       source == null;
 }
 
-/// L'etat de paiement d'un eleve, tel que le serveur le deduit : quatre mots,
-/// jamais calcules ici.
+/// L'etat de paiement d'un eleve, tel que le serveur le deduit, jamais calcule
+/// ici.
 enum EtatPaiementEleve {
   /// Une facture attend, ou rien n'a encore ete paye.
   aPayer,
@@ -332,7 +333,10 @@ enum EtatPaiementEleve {
   enRetard,
 
   /// L'acces est offert (remise de 100 %).
-  exonere;
+  exonere,
+
+  /// Un paiement de l'eleve est a verifier : il passe avant « À payer ».
+  aVerifier;
 
   /// Lit le mot du serveur ; `aPayer` quand il est inconnu (jamais un faux
   /// « paye »).
@@ -340,6 +344,7 @@ enum EtatPaiementEleve {
     'paye' => EtatPaiementEleve.paye,
     'en_retard' => EtatPaiementEleve.enRetard,
     'exonere' => EtatPaiementEleve.exonere,
+    'a_verifier' => EtatPaiementEleve.aVerifier,
     _ => EtatPaiementEleve.aPayer,
   };
 }
@@ -399,6 +404,266 @@ class RemiseFiche {
   final String? devise;
 }
 
+/// Une contestation de la famille aupres de sa banque.
+@immutable
+class ContestationFiche {
+  /// Cree la contestation.
+  const ContestationFiche({
+    required this.statut,
+    required this.montant,
+    required this.ouverteLe,
+    this.closeLe,
+  });
+
+  /// Lit la contestation ; `null` sans elle, ou illisible.
+  static ContestationFiche? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final String? statut = _texte(json['statut']);
+    final Object? mineur = json['montant_mineur'];
+    final String? devise = _texte(json['devise']);
+    final DateTime? ouverte = _instant(json['ouvert_le']);
+    if (statut == null || mineur is! num || devise == null || ouverte == null) {
+      return null;
+    }
+    return ContestationFiche(
+      statut: statut,
+      montant: Montant(mineur.toInt(), devise),
+      ouverteLe: ouverte,
+      closeLe: _instant(json['clos_le']),
+    );
+  }
+
+  /// `enquete`, `ouvert`, `gagne`, `perdu` ou `enquete_close`.
+  final String statut;
+
+  /// La somme contestee.
+  final Montant montant;
+
+  /// Depuis quand.
+  final DateTime ouverteLe;
+
+  /// Quand la banque a tranche, ou `null`.
+  final DateTime? closeLe;
+}
+
+/// Un paiement recu d'une autre somme que celle demandee. Toutes les sommes
+/// viennent du serveur ; aucune ne se recalcule ici.
+@immutable
+class PaiementAVerifierFiche {
+  /// Cree le paiement.
+  const PaiementAVerifierFiche({
+    required this.commandeId,
+    required this.reference,
+    required this.depuis,
+    required this.demande,
+    this.essai = false,
+    this.recu,
+    this.rendu,
+    this.compte,
+    this.reste,
+    this.doublePossible,
+    this.rouvertLe,
+    this.contestation,
+    this.closLe,
+    this.closComment,
+    this.closPar,
+    this.closMotif,
+    this.peutEtreCompte = false,
+    this.refusCompte,
+    this.issue,
+    this.situation = const SituationPaiement(),
+    this.sansGarantie = false,
+  });
+
+  /// Lit un element de `paiement.a_verifier` ; `null` s'il est illisible.
+  static PaiementAVerifierFiche? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final String? commande = _texte(json['commande_id']);
+    final String? reference = _texte(json['reference']);
+    final DateTime? depuis = _instant(json['depuis']);
+    final Object? demande = json['demande_mineur'];
+    final String? devise = _texte(json['devise']);
+    if (commande == null ||
+        reference == null ||
+        depuis == null ||
+        demande is! num ||
+        devise == null) {
+      return null;
+    }
+    // Ce qui est rendu et ce qui reste sont dans la devise recue.
+    final String deviseRecue = _texte(json['recu_devise']) ?? devise;
+    Montant? montant(String cle, String d) => switch (json[cle]) {
+      final num v => Montant(v.toInt(), d),
+      _ => null,
+    };
+    Montant? positif(String cle, String d) => switch (montant(cle, d)) {
+      final Montant m when m.mineur > 0 => m,
+      _ => null,
+    };
+    return PaiementAVerifierFiche(
+      commandeId: commande,
+      reference: reference,
+      depuis: depuis,
+      demande: Montant(demande.toInt(), devise),
+      essai: json['essai'] == true,
+      recu: _texte(json['recu_devise']) == null
+          ? null
+          : montant('recu_mineur', deviseRecue),
+      rendu: montant('rendu_mineur', deviseRecue),
+      compte: montant('compte_mineur', devise),
+      reste: montant('reste_mineur', deviseRecue),
+      doublePossible: positif('double_possible_mineur', deviseRecue),
+      rouvertLe: _instant(json['rouvert_le']),
+      contestation: ContestationFiche.depuisJson(json['contestation']),
+      closLe: _instant(json['clos_le']),
+      closComment: _texte(json['clos_comment']),
+      closPar: _texte(json['clos_par']),
+      closMotif: _texte(json['clos_motif']),
+      peutEtreCompte: json['peut_etre_compte'] == true,
+      refusCompte: _texte(json['refus_compte']),
+      issue: _texte(json['issue']),
+      situation: SituationPaiement.depuisJson(Map<String, dynamic>.from(json)),
+      sansGarantie: json['sans_garantie'] == true,
+    );
+  }
+
+  /// La commande, pour la clore.
+  final String commandeId;
+
+  /// La reference que la famille, la direction et Stripe lisent.
+  final String reference;
+
+  /// Depuis quand il est a verifier.
+  final DateTime depuis;
+
+  /// La somme demandee.
+  final Montant demande;
+
+  /// Vrai pour un paiement d'essai, sans argent reel.
+  final bool essai;
+
+  /// La somme recue, ou `null` quand elle est inconnue.
+  final Montant? recu;
+
+  /// Ce qui est deja rendu.
+  final Montant? rendu;
+
+  /// Ce qui est encore sur le solde pour ce paiement : une somme rendue en sort.
+  final Montant? compte;
+
+  /// Ce qui reste, dit par le serveur ; `null` : inconnu, jamais zero.
+  final Montant? reste;
+
+  /// Une somme saisie pour la famille sans la reference de ce paiement,
+  /// peut-etre le meme argent, ou `null`.
+  final Montant? doublePossible;
+
+  /// Quand la banque a refuse le remboursement, ou `null`.
+  final DateTime? rouvertLe;
+
+  /// La contestation de la famille, ou `null`.
+  final ContestationFiche? contestation;
+
+  /// Quand il a ete clos, ou `null` : ouvert.
+  final DateTime? closLe;
+
+  /// `rendu`, `compte`, `motif` ou `conteste`.
+  final String? closComment;
+
+  /// Qui l'a clos ; `null` sous masquage d'identite.
+  final String? closPar;
+
+  /// Pourquoi il a ete clos.
+  final String? closMotif;
+
+  /// Vrai quand le serveur accepte de le compter sur le solde.
+  final bool peutEtreCompte;
+
+  /// Pourquoi le serveur refuse de le compter : `contestation`, `clos`,
+  /// `essai`, `devise`, `somme_inconnue`, ou `null`.
+  final String? refusCompte;
+
+  /// Comment il a ete clos, ou `null` : ouvert, ou non dit ([issueLue]).
+  final String? issue;
+
+  /// Ce qui reste a payer pour l'eleve du dossier, une fois clos.
+  final SituationPaiement situation;
+
+  /// Vrai quand l'eleve n'a pas de classe : aucune alerte ne rappellera
+  /// l'echeance de sa demande.
+  final bool sansGarantie;
+
+  /// Vrai tant que personne ne l'a clos.
+  bool get ouvert => closLe == null;
+
+  /// Vrai tant que l'eleve ne doit rien payer a cause de lui. Comme le serveur
+  /// (`pav_ouvert`) : ni un essai, ni un argent que la banque retient ou a
+  /// repris.
+  bool get enVerification =>
+      ouvert && !essai && !conteste && contestation?.statut != 'perdu';
+
+  /// Ce qui peut encore etre compte sur le solde, ou `null` : le serveur ne le
+  /// permet pas, ne le dit pas, ou l'argent est tenu par la banque.
+  Montant? get aCompter => switch (reste) {
+    final Montant r
+        when ouvert &&
+            peutEtreCompte &&
+            !conteste &&
+            contestation?.statut != 'perdu' &&
+            recu != null &&
+            r.devise == demande.devise &&
+            r.mineur > 0 =>
+      r,
+    _ => null,
+  };
+
+  /// La famille conteste ce paiement, la banque n'a pas tranche : ni compter, ni
+  /// clore.
+  bool get conteste => contestation?.statut == 'ouvert';
+
+  /// Comment il a ete clos : `compte`, `rendu`, `motif`, `contestation_perdue`,
+  /// ou `null` quand il est ouvert. Une contestation, en cours ou perdue pour une
+  /// partie, ne dit pas comment il a ete clos : sa phrase est a part
+  /// ([contestation]).
+  String? get issueLue => ouvert
+      ? null
+      : switch (issue) {
+          null || 'contestation' || 'contestation_perdue' =>
+            closComment == 'conteste' ? 'contestation_perdue' : closComment,
+          final String i => i,
+        };
+
+  /// Vrai quand la direction a quelque chose a clore.
+  bool get aClore => !conteste && (ouvert || doublePossible != null);
+}
+
+/// Pourquoi le serveur refuse de clore un paiement a verifier.
+enum MotifRefusCloture {
+  /// La personne n'est pas de la direction.
+  droits,
+
+  /// Le motif est trop court ou trop long.
+  motif,
+
+  /// Ce paiement n'est plus a verifier.
+  introuvable,
+
+  /// La famille le conteste : la banque tranche d'abord.
+  contestation,
+}
+
+/// Le serveur a refuse de clore : rien n'a change.
+class RefusCloture implements Exception {
+  /// Cree le refus.
+  const RefusCloture(this.motif);
+
+  /// La raison.
+  final MotifRefusCloture motif;
+
+  @override
+  String toString() => 'RefusCloture(${motif.name})';
+}
+
 /// Le paiement de l'eleve, lu avec la fiche.
 @immutable
 class PaiementFiche {
@@ -409,6 +674,7 @@ class PaiementFiche {
     this.facture,
     this.remise,
     this.tropPercu,
+    this.aVerifier = const <PaiementAVerifierFiche>[],
   });
 
   /// Lit le bloc `paiement` ; nul quand le serveur ne le rend pas (serveur
@@ -449,6 +715,10 @@ class PaiementFiche {
       facture: facture,
       remise: remise,
       tropPercu: _tropPercu(json['trop_percu']),
+      aVerifier: <PaiementAVerifierFiche>[
+        if (json['a_verifier'] case final List<Object?> liste)
+          for (final Object? v in liste) ?PaiementAVerifierFiche.depuisJson(v),
+      ],
     );
   }
 
@@ -460,11 +730,22 @@ class PaiementFiche {
     return mineur > 0 && devise != null ? Montant(mineur, devise) : null;
   }
 
+  /// Les paiements recus d'une autre somme que celle demandee, ouverts d'abord ;
+  /// vide quand il n'y en a pas, ou d'un serveur qui ne les rend pas encore.
+  final List<PaiementAVerifierFiche> aVerifier;
+
   /// Ce que la famille a paye en trop et qu'il reste a lui rendre, ou `null`.
   final Montant? tropPercu;
 
   /// L'etat, deduit par le serveur.
   final EtatPaiementEleve etat;
+
+  /// L'etat que tout ecran affiche : un paiement encore ouvert passe avant
+  /// « À payer », qui le contredirait ; clos, il rend l'etat du serveur.
+  EtatPaiementEleve get etatLu =>
+      aVerifier.any((PaiementAVerifierFiche v) => v.enVerification)
+      ? EtatPaiementEleve.aVerifier
+      : etat;
 
   /// Vrai quand un paiement confirme a deja credite l'eleve (le delai de
   /// remboursement de 14 jours part de ce premier paiement).
@@ -705,6 +986,9 @@ class FicheEleveDirection {
   ].whereType<String>().where((String s) => s.isNotEmpty).join(' ');
 }
 
+DateTime? _instant(Object? v) =>
+    v is String ? DateTime.tryParse(v)?.toLocal() : null;
+
 String? _texte(Object? v) {
   if (v is! String) return null;
   final String s = v.trim();
@@ -730,6 +1014,15 @@ abstract interface class PortFicheEleveDirection {
   /// (`demander_paiement_maintenant`). Leve si le serveur refuse ou ne
   /// repond pas : l'ecran dit alors « non confirmee », jamais « non envoyee ».
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId);
+
+  /// Clot un paiement a verifier avec [motif] (`paiement_a_verifier_clore`).
+  /// Rend vrai si cet appel l'a clos, faux s'il l'etait deja. Leve
+  /// [RefusCloture] quand le serveur refuse ; toute autre erreur laisse
+  /// l'issue inconnue.
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  });
 }
 
 /// La source de la fiche, posee par `main.dart` ; `null` hors production.

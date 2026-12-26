@@ -12,7 +12,7 @@
 //     LUMIERE 3, arbitrage du pilote du 11/11/2026) -> urgent. Un eleve entre
 //     en retard est dans la salle : il n'allume rien. « Excusee » et les
 //     derogations de la direction sont exclues par le serveur ;
-//   - cahier a remplir : `mes_rapports_en_attente()` -> a preparer ;
+//   - point ou cahier a remplir : `enseignant_a_terminer_page()` -> a preparer ;
 //   - les messages sont hors de ce lot.
 // * direction :
 //   - signalement prioritaire : `signalements_ouverts_direction()`, gravite

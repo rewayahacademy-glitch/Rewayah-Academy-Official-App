@@ -3,7 +3,7 @@
 //
 // La regle du moteur, sans SDK : un eleve ne s'abonne qu'a la camera de
 // l'enseignant et a celle du camarade qui recite ; le son n'est jamais
-// desabonne. L'enseignant et l'observateur recoivent les eleves en couche
+// desabonne. L'enseignant et le controleur recoivent les eleves en couche
 // basse, et seulement celui qui a la parole quand quelqu'un l'a
 // (`test/core/video/video_sobre_test.dart` pour tous les cas de LA politique).
 
@@ -88,6 +88,7 @@ Future<void> _aligner(
   List<_Piste> pistes, {
   required String roleLocal,
   String? recitant,
+  String? enfantObserve,
   bool videoSuspendue = false,
 }) => accorderAbonnementsVideo(
   qualite: (PisteDistante p) => qualiteVideoRecue(
@@ -95,6 +96,7 @@ Future<void> _aligner(
     roleDistant: p.role,
     identite: p.identite,
     parole: recitant,
+    enfantObserve: enfantObserve,
     plafond: videoSuspendue
         ? QualiteVideoRecue.aucune
         : QualiteVideoRecue.haute,
@@ -229,10 +231,88 @@ void main() {
     });
   });
 
-  group('l\'enseignant et l\'observateur (VIDEO-SOBRE, 03/12/2026)', () {
+  // MANDAT-OBS : le parent en visite voit l'enseignant et SON enfant. Les autres
+  // cameras ne sont pas seulement cachees : son appareil ne les recoit pas.
+  group('le parent en visite', () {
+    const String parent = 'guardian_observer';
+
+    Future<Map<String, QualiteVideoRecue>> recues({
+      String? enfant,
+      String? recitant,
+    }) async {
+      final List<_Piste> pistes = _salle();
+      await _aligner(
+        pistes,
+        roleLocal: parent,
+        enfantObserve: enfant,
+        recitant: recitant,
+      );
+      _sonIntact(pistes);
+      return <String, QualiteVideoRecue>{
+        for (final _Piste p in pistes)
+          if (p.estVideo && p.abonnee) p.identite: p.qualite,
+      };
+    }
+
+    test('l\'enseignant et son enfant, aucun autre', () async {
+      expect(await recues(enfant: 'e3'), <String, QualiteVideoRecue>{
+        't1': QualiteVideoRecue.haute,
+        'e3': QualiteVideoRecue.basse,
+      });
+    });
+
+    test('un camarade recite : sa camera n\'est pas recue', () async {
+      expect(
+        await recues(enfant: 'e3', recitant: 'e2'),
+        <String, QualiteVideoRecue>{
+          't1': QualiteVideoRecue.haute,
+          'e3': QualiteVideoRecue.basse,
+        },
+      );
+    });
+
+    test('son enfant recite : en haute', () async {
+      expect(
+        await recues(enfant: 'e3', recitant: 'e3'),
+        <String, QualiteVideoRecue>{
+          't1': QualiteVideoRecue.haute,
+          'e3': QualiteVideoRecue.haute,
+        },
+      );
+    });
+
+    test('enfant inconnu, vide ou absent : aucune camera d\'eleve', () async {
+      for (final String? enfant in <String?>[null, '', 'e9']) {
+        expect(
+          await recues(enfant: enfant, recitant: 'e2'),
+          <String, QualiteVideoRecue>{'t1': QualiteVideoRecue.haute},
+          reason: '$enfant',
+        );
+      }
+    });
+
+    test('un role illisible ou un autre adulte n\'est jamais recu', () {
+      for (final String role in <String>['', 'admin_visible', parent]) {
+        for (final String identite in <String>['x', 'e3', '']) {
+          expect(
+            qualiteVideoRecue(
+              roleLocal: parent,
+              roleDistant: role,
+              identite: identite,
+              parole: identite,
+              enfantObserve: 'e3',
+            ),
+            QualiteVideoRecue.aucune,
+            reason: '$role/$identite',
+          );
+        }
+      }
+    });
+  });
+
+  group('l\'enseignant et le controleur (VIDEO-SOBRE, 03/12/2026)', () {
     for (final String role in <String>[
       'teacher',
-      'guardian_observer',
       'masked_controller',
       'admin_masked',
     ]) {

@@ -70,6 +70,20 @@ declare
     -- presents seulement), public.point_seance_journal, et la page d'arret dans public.classe_position_reprise (sauf
     -- si une seance plus recente l'a deplacee). Aucune notification. Relue par l'agent.
     'point_seance_envoyer(uuid,jsonb,text,integer)',
+    -- CAHIER-PAR-ELEVE (25/12/2026) : l'enseignant envoie ou corrige le cahier d'une seance, passages compris. Memes
+    -- gardes que point_seance_envoyer, qu'elle appelle. Ce qu'elle ecrit en plus : public.point_seance_passages, les
+    -- remarques de public.point_seance_eleves, l'identifiant d'envoi du journal. Un envoi rejoue n'ecrit rien.
+    'cahier_envoyer(uuid,uuid,jsonb,jsonb,jsonb,text,integer,boolean)',
+    -- UNE SEULE PAGE DE FIN (26/12/2026) : ce que l'ancien cahier ecrivait, geste par geste. Qui peut appeler : un
+    -- enseignant (app_role() = 'teacher', app_account_valid()) qui tient la seance, ou la derniere seance de la classe ou
+    -- l'eleve etait inscrit ; 42501 sinon. Ce qu'elles ecrivent : une ligne de session_presence_override (jamais une
+    -- decision de la direction) et une ligne d'audit ; une ligne de sourates_validees ; une ligne de cahier_observations.
+    -- Aucune notification.
+    'point_presence_corriger(uuid,uuid,text)',
+    'valider_sourate(uuid,uuid,integer)',
+    'dire_pret_bilan(uuid,uuid,boolean)',
+    -- « J'ai révisé » : l'élève pour sa dernière leçon, sa famille pour un cours manqué ; gardes par foyer.
+    'lecon_revisee(uuid,uuid,boolean)',
     -- PAIE-SUITE (11/12/2026, P5 du guide de l'enseignant) : la direction fixe le montant minimum a partir duquel les
     -- gains de remplacement sont verses. Qui peut appeler : admin (app_role() = 'admin', app_account_valid()). Ce
     -- qu'elle ecrit : une ligne de public.paie_minimum_remplacement (mois en cours ou a venir, jamais un mois passe,
@@ -139,6 +153,8 @@ declare
     -- service_role : hors de cette liste.
     -- PAIEMENT-UNIFIE P5 (23/11) : demander le paiement d'un eleve maintenant ; garde private.fac_direction().
     'demander_paiement_maintenant(uuid)',
+    -- PAIEMENT A VERIFIER (25/12/2026) : garde private.fac_direction() (role ET compte valide), motif obligatoire, journal.
+    'paiement_a_verifier_clore(uuid,text)',
     -- PAIEMENT-FAMILLE-ACCES D7 (23/11) : la direction reconnait le reglement d'une dette de famille ; garde role admin et app_account_valid(), motif obligatoire, trace log_sensitive_access.
     'regler_dette_famille(uuid,text)',
     -- SALLE-SECOND-APPAREIL (23/11) : un profil, un appareil a la fois dans une seance. Gardes : private.salle_peut_agir_pour (soi-meme ou
@@ -334,6 +350,11 @@ declare
     'controleur_fil_de_mission(uuid)',
     'controleur_lister_fils()',
     'controleur_lister_rapports()',
+    -- LISTES-SANS-FIN (25/12/2026) : les memes lectures, vingt a la fois. Qui peut appeler : la direction, ou un controleur dont la
+    -- capacite court, connectes en deux etapes (private.b12_exiger_lecture). Ce qu'elles ecrivent : une ligne du journal d'acces
+    -- (log_sensitive_access), comme les deux d'avant. Relues par l'agent.
+    'controleur_fils_page(text,integer)',
+    'controleur_rapports_page(timestamp with time zone,text,text,uuid,text,integer)',
     'creer_classe_depuis_regroupement(uuid,uuid,text)',
     'creer_code_appairage(uuid)',
     'creer_groupe(uuid,text,text,smallint,smallint,smallint,text,smallint)',
@@ -1100,7 +1121,12 @@ declare
     'contrat_mettre_en_vigueur(text,text,text,text)',
     -- SIGNETS DU MOUSHAF (20261226290000, 23/12) : chacun n'ecrit que ses propres signets (app_user_id(), compte valide,
     -- aucun identifiant recu), pages et versets qui existent, 200 gestes au plus par appel. Aucun effacement.
-    'signets_mushaf(jsonb)'
+    'signets_mushaf(jsonb)',
+    -- REPRENDRE (20261226400000, 24/12) : chacun n'ecrit que ses places de lecture et son affichage, ou ceux d'un eleve
+    -- mineur de son foyer pour un tuteur (private.lecture_lecteur, compte valide, foyer lu dans le jeton) ; documents que
+    -- l'appelant voit, versets qui existent, endroit au format de l'application (aucun texte libre), 50 au plus par appel.
+    -- Sans rien recevoir, elle ne fait que lire. Aucun effacement.
+    'ma_lecture(jsonb,text,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

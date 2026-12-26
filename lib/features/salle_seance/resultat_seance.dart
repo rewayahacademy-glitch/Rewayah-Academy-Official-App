@@ -274,7 +274,7 @@ class FinSeanceEnseignant extends StatelessWidget {
   /// Chevron, cloche, reglages, compte et rail (`onNaviguer`).
   final ActionsSeance actions;
 
-  /// Ouvre le cahier (`Routes.cahierPour`) ; « Reessayer » en cas d'echec.
+  /// Ouvre le cahier (`Routes.pointSeancePour`) ; « Reessayer » en cas d'echec.
   final VoidCallback? onOuvrirCahier;
   final VoidCallback? onRevenirJournee;
 
@@ -372,10 +372,12 @@ class FinSeanceEnseignant extends StatelessWidget {
   }
 }
 
-/// Ce que l'ecran de fin dit a l'enseignant : le point a ecrire, ou, si aucun
-/// eleve n'est venu, qu'il n'y a rien a ecrire.
+/// Ce que l'ecran de fin dit a l'enseignant : le point a ecrire, ou, si la
+/// seance n'est plus la sienne, qu'il n'y a rien a ecrire.
 String _phraseFin(VueSeance vue) => (vue.fin?.cahierACompleter ?? true)
-    ? t.salle.fin.enseignant.phrase
+    ? ((vue.fin?.coursFini ?? true)
+          ? t.salle.fin.enseignant.phrase
+          : t.salle.fin.enseignant.phraseAvantLaFin)
     : t.salle.fin.enseignant.phraseSansEleve;
 
 class _CorpsFin extends StatelessWidget {
@@ -396,6 +398,13 @@ class _CorpsFin extends StatelessWidget {
   final VoidCallback? onRevenirJournee;
   final bool cahierIndisponible;
 
+  /// Avant la fin du cours, le serveur n'accepte pas encore le point : aucun
+  /// bouton qui y menerait.
+  VoidCallback? get _ouvrir =>
+      cahierIndisponible || !(vue.fin?.coursFini ?? true)
+      ? null
+      : onOuvrirCahier;
+
   @override
   Widget build(BuildContext context) {
     if (bureau) return _bureau(context);
@@ -404,7 +413,7 @@ class _CorpsFin extends StatelessWidget {
     // Un cahier introuvable dans les routes le reste ; « Reessayer » refaisait
     // la meme recherche, sans effet. Le geste disparait, la phrase dit ou le
     // cahier se remplit.
-    final VoidCallback? ouvrir = cahierIndisponible ? null : onOuvrirCahier;
+    final VoidCallback? ouvrir = _ouvrir;
     final VoidCallback? revenir = onRevenirJournee;
     // Desktop : le titre des images, plus grand.
     final TextStyle? styleTitre = AppGabarit.de(context) == Gabarit.desktop
@@ -516,7 +525,7 @@ class _CorpsFin extends StatelessWidget {
     // Un cahier introuvable dans les routes le reste ; « Reessayer » refaisait
     // la meme recherche, sans effet. Le geste disparait, la phrase dit ou le
     // cahier se remplit.
-    final VoidCallback? ouvrir = cahierIndisponible ? null : onOuvrirCahier;
+    final VoidCallback? ouvrir = _ouvrir;
     final VoidCallback? revenir = onRevenirJournee;
     final VoidCallback? retourner = onRetournerSalle;
     final String libelleCahier = cahierIndisponible
@@ -762,8 +771,10 @@ class _CarteRecapitulatif extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: StatusPill(
               key: const ValueKey<String>('fin-cahier-a-completer'),
-              libelle: t.salle.fin.enseignant.cahierACompleter,
-              ton: TonEtat.avertissement,
+              libelle: fin.coursFini
+                  ? t.salle.fin.enseignant.cahierACompleter
+                  : t.salle.fin.enseignant.cahierApresLeCours,
+              ton: fin.coursFini ? TonEtat.avertissement : TonEtat.neutre,
             ),
           ),
         ),

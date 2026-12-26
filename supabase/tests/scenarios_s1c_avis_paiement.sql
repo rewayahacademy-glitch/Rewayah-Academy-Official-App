@@ -24,7 +24,8 @@ CREATE FUNCTION pg_temp.famille(p int) RETURNS bigint LANGUAGE sql AS $$
    WHERE x.evenement='paiement_echoue' AND x.params->>'portee'='foyer' $$;
 CREATE FUNCTION pg_temp.direction(p int) RETURNS bigint LANGUAGE sql AS $$
   SELECT count(*) FROM public.notifications x JOIN c ON c.id::text = x.params->>'commande_id' AND c.n = p
-   WHERE x.evenement='paiement_echoue' AND x.destinataire='a0000000-0000-4000-8000-000000000001' $$;
+   -- Depuis 20261226390230, un paiement encaisse pour une autre somme l'alerte par « application_souci ».
+   WHERE x.evenement IN ('paiement_echoue','application_souci') AND x.destinataire='a0000000-0000-4000-8000-000000000001' $$;
 CREATE FUNCTION pg_temp.pushes(p int) RETURNS bigint LANGUAGE sql AS $$
   SELECT count(*) FROM public.push_sortants f WHERE f.evenement='paiement_echoue' AND f.destinataire IN (essai.titulaire(p),essai.second(p),essai.eleve(p)) $$;
 CREATE FUNCTION pg_temp.courriels(p int) RETURNS bigint LANGUAGE sql AS $$

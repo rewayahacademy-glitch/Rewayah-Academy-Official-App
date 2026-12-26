@@ -112,6 +112,7 @@ class PageMushafVM {
     required this.lignes,
     required this.nombreLignes,
     required this.ratioLargeurSurHauteur,
+    this._juz,
     this.hizb,
     this.rubDansHizb,
     this.quartsDebutes = const <int>[],
@@ -166,6 +167,7 @@ class PageMushafVM {
       nombreLignes: layout?.nombreLignes ?? GeometrieMushaf.lignesParPage,
       ratioLargeurSurHauteur:
           layout?.ratioLargeurSurHauteur ?? GeometrieMushaf.ratioCadreTexte,
+      juz: lignesReelles ? layout.juz : null,
       hizb: lignesReelles ? layout.hizb : null,
       rubDansHizb: lignesReelles ? layout.rubDansHizb : null,
       quartsDebutes: lignesReelles ? layout.quartsDebutes : const <int>[],
@@ -196,6 +198,8 @@ class PageMushafVM {
 
   /// La proportion du cadre de texte.
   final double ratioLargeurSurHauteur;
+
+  final int? _juz;
 
   /// Le hizb du premier verset de la page (1 a 60), quand l'edition le dit.
   final int? hizb;
@@ -236,8 +240,10 @@ class PageMushafVM {
   /// Le contenu de la page, decoupe par sourate.
   List<SectionSourate> get sections => lecteur.sections;
 
-  /// Le juz de la page, quand il est connu.
-  int? get juzNumero => lecteur.juzNumero;
+  /// Le juz de la page, quand il est connu : celui de l'edition montree, comme le
+  /// hizb ecrit a cote. Le texte vient d'une autre edition, qui commence le juz 4
+  /// un verset plus loin.
+  int? get juzNumero => _juz ?? lecteur.juzNumero;
 
   /// Le nombre de pages de l'edition.
   int get nombrePages => lecteur.nombrePages;

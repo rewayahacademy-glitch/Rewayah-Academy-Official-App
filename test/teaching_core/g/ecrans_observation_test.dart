@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/tc_observation/vue_budget_observation.dart'
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/core/video/video_sobre.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/choix_entree_observation.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/entree_observation_page.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/indicateur_observation.dart';
@@ -59,6 +60,29 @@ ParticipantSalle _personne({
   parle: false,
   qualite: QualiteLien.bonne,
 );
+
+/// Le faux moteur qui retient aussi l'enfant observe, avec le nombre d'entrees
+/// deja faites a ce moment-la.
+class _MoteurSobre extends FauxMoteurClasse implements VideoSobreDeLaSalle {
+  final List<(String?, int)> scenes = <(String?, int)>[];
+  SceneVideo _scene = SceneVideo.ordinaire;
+
+  @override
+  SceneVideo get sceneVideo => _scene;
+
+  @override
+  void reglerSceneVideo(SceneVideo scene) {
+    _scene = scene;
+    scenes.add((scene.enfantObserve, entrees.length));
+  }
+
+  @override
+  RaisonCoupureCamera? get raisonCoupureCamera => null;
+
+  @override
+  Stream<RaisonCoupureCamera?> get coupureCameraChange =>
+      const Stream<RaisonCoupureCamera?>.empty();
+}
 
 void main() {
   group('Le choix d\'entree, par role', () {
@@ -737,6 +761,17 @@ void main() {
         expect(find.text('enfant-3'), findsNothing);
       },
     );
+
+    testWidgets('le moteur apprend l\'enfant inscrit par le serveur, une fois '
+        'dans la salle', (WidgetTester tester) async {
+      final _MoteurSobre moteur = _MoteurSobre();
+      await entrerEnVisite(
+        tester,
+        moteur: moteur,
+        video: FauxServiceVideoClasse(acces0: accesDe('guardian_observer')),
+      );
+      expect(moteur.scenes, <(String?, int)>[('enfant-1', 1)]);
+    });
 
     testWidgets('un jeton d\'un autre role n\'ouvre aucune salle', (
       WidgetTester tester,

@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -53,6 +54,7 @@ import '../../router/support_routeur.dart';
 import '../../support/demo/finance_demo.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
+import '../../support/listes_par_pages.dart';
 
 /// Le 4 octobre 2026 a midi, dans le mois de reference de la demonstration.
 final DateTime _maintenant = DateTime(2026, 10, 4, 12);
@@ -82,8 +84,13 @@ class _PortMouvements implements PortPaiementsFoyer {
   final Future<List<MouvementProfil>> Function(String profilId) lecture;
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) =>
-      lecture(profilId);
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async => PageCurseur<MouvementProfil>.enMemoire(
+    await lecture(profilId),
+    curseur: curseur,
+  );
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async =>
@@ -94,7 +101,8 @@ class _PortMouvements implements PortPaiementsFoyer {
       DonneesFinanceDemo.finances(JeuFoyerFinance.unARegulariser);
 
   @override
-  Future<List<PaiementFoyer>> historique() async => <PaiementFoyer>[];
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      const PageCurseur<PaiementFoyer>.vide();
 
   @override
   Future<PaiementFoyer?> detail(String id) async => null;
@@ -789,6 +797,110 @@ void main() {
         );
       });
     }
+  });
+
+  // Directeur, 25/12/2026 : « elle ne se finit jamais. Les éléments
+  // s'entassent ».
+  group('Vingt mouvements a la fois', () {
+    for (final (double largeur, Key vue) in <(double, Key)>[
+      (390, MouvementsElevePage.listeKey),
+      (1440, MouvementsElevePage.tableauKey),
+    ]) {
+      testWidgets('${largeur.toInt()} : 45 mouvements en trois pages, chacun '
+          'une fois, et la page ne s allonge plus', (
+        WidgetTester tester,
+      ) async {
+        final List<MouvementProfil> tous = mouvementsEnNombre(45);
+        await _monter(
+          tester,
+          port: _PortMouvements((_) async => tous),
+          depart: _chemin(_mariam),
+          taille: Size(largeur, 3000),
+        );
+        final List<String> lus = <String>[];
+        double? hauteur;
+        for (final String tranche in <String>[
+          '1-20 sur 45',
+          '21-40 sur 45',
+          '41-45 sur 45',
+        ]) {
+          expect(trancheMontree(tester), tranche);
+          lus.addAll(<String>[
+            for (final MouvementProfil m in tous)
+              if (find
+                  .descendant(
+                    of: find.byKey(vue),
+                    matching: find.text(
+                      formaterMontant(m.montant, signe: true),
+                    ),
+                  )
+                  .evaluate()
+                  .isNotEmpty)
+                m.id,
+          ]);
+          // Une date plus longue (« septembre ») peut passer a la ligne.
+          final double h = tester.getSize(find.byKey(vue)).height;
+          hauteur ??= h;
+          expect(h, lessThan(hauteur * 1.1));
+          if (tranche.startsWith('41')) {
+            expect(pageSuivante, findsNothing);
+          } else {
+            await _toucher(tester, pageSuivante);
+          }
+        }
+        expect(lus, <String>[for (final MouvementProfil m in tous) m.id]);
+        await _toucher(tester, pagePrecedente);
+        expect(trancheMontree(tester), '21-40 sur 45');
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('vingt mouvements ou moins : aucun pied', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        port: _PortMouvements((_) async => mouvementsEnNombre(20)),
+        depart: _chemin(_mariam),
+        taille: const Size(390, 3000),
+      );
+      expect(find.byType(LigneTransaction), findsNWidgets(20));
+      expect(piedDeListe, findsNothing);
+    });
+
+    testWidgets('changer de personne repart de sa premiere page', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _monter(
+        tester,
+        port: _PortMouvements(
+          (String id) async => mouvementsEnNombre(id == _ibrahim ? 30 : 45),
+        ),
+        depart: _chemin(_mariam),
+        taille: const Size(390, 3000),
+      );
+      await _toucher(tester, pageSuivante);
+      expect(trancheMontree(tester), '21-40 sur 45');
+      await _toucher(tester, find.byKey(MouvementsElevePage.filtreKey));
+      await _toucher(tester, find.text('Ibrahim').last);
+      expect(lieu(routeur), _chemin(_ibrahim));
+      expect(trancheMontree(tester), '1-20 sur 30');
+    });
+
+    testWidgets('les finances du profil montrent les trois derniers, sans '
+        'pied', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        port: _PortMouvements((_) async => mouvementsEnNombre(45)),
+        depart: Routes.ficheEleveSousPage(_mariam, 'finances'),
+        taille: const Size(1440, 1600),
+      );
+      expect(_montantsAffiches(tester), <String>[
+        for (final MouvementProfil m in mouvementsEnNombre(3))
+          formaterMontant(m.montant, signe: true),
+      ]);
+      expect(piedDeListe, findsNothing);
+    });
   });
 
   group('Etats', () {

@@ -335,6 +335,41 @@ void main() {
       );
     });
 
+    test(
+      'un paiement a verifier : jamais « À régler » ; clos, l etat revient',
+      () {
+        FichePartage de(String? closLe) => FichePartage.depuis(
+          fiche: FicheEleveDirection.depuisJson(<String, dynamic>{
+            'identite': const <String, dynamic>{'id': 'e1', 'prenom': 'Maryam'},
+            'paiement': <String, dynamic>{
+              'etat': 'a_payer',
+              'a_verifier': <Object>[
+                <String, dynamic>{
+                  'commande_id': 'c1',
+                  'reference': 'RWY-TEST-7',
+                  'depuis': '2026-12-24T10:00:00Z',
+                  'demande_mineur': 5500,
+                  'devise': 'USD',
+                  'clos_le': closLe,
+                },
+              ],
+            },
+          })!,
+          phase: PhaseEleve.enClasse,
+          maintenant: maintenant,
+        )!;
+        expect(de(null).paiement, PaiementFichePartage.aVerifier);
+        expect(
+          libellePaiement(PaiementFichePartage.aVerifier),
+          t.adulte.recharge.aVerifier.pastille,
+        );
+        expect(
+          de('2026-12-25T10:00:00Z').paiement,
+          PaiementFichePartage.aRegler,
+        );
+      },
+    );
+
     test('sans classe : ni classe ni horaire', () {
       final FichePartage f = fichePour(PhaseEleve.accepteSansClasse);
       expect(f.situation, SituationFiche.sansClasse);
@@ -1186,6 +1221,12 @@ class _PortFiche implements PortFicheEleveDirection {
   @override
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
       ResultatDemandePaiement.demandee;
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 /// Les surcharges de la page pour les captures : donnees fictives, rien

@@ -250,6 +250,8 @@ import 'core/pause_seance/port_pause_seance.dart';
 import 'core/photos/photo_personne.dart';
 import 'core/photos/photos_supabase.dart';
 import 'core/phrase_classe/port_phrase_classe.dart';
+import 'core/point_seance/coffre_cahiers.dart';
+import 'core/point_seance/lecon_du_jour.dart';
 import 'core/point_seance/point_seance_supabase.dart';
 import 'core/point_seance/port_point_seance.dart';
 import 'core/preferences/preferences_compte.dart' show portThemeCompteProvider;
@@ -287,6 +289,7 @@ import 'core/tc_bibliotheque/catalogue_supabase.dart';
 import 'core/tc_bibliotheque/donnees_catalogue.dart';
 import 'core/tc_bibliotheque/etapes_programme.dart';
 import 'core/tc_bibliotheque/etapes_programme_supabase.dart';
+import 'core/tc_bibliotheque/ma_lecture.dart';
 import 'core/tc_bibliotheque/versions_supabase.dart';
 import 'core/tc_bibliotheque/vignettes_ressource.dart';
 import 'core/tc_bibliotheque/vignettes_supabase.dart';
@@ -608,6 +611,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   portPointSeanceProvider.overrideWithValue(
     PointSeanceSupabase(Supabase.instance.client),
   ),
+  // La derniere lecon de l'eleve, et « J'ai revise » (migration 20261226399860).
+  portLeconProvider.overrideWithValue(LeconSupabase(Supabase.instance.client)),
+  // Les gestes de l'enseignant et ses envois en attente, gardes sur l'appareil.
+  coffreCahiersProvider.overrideWithValue(coffreDeLAppareil()),
   // Le reglage de la direction (heures de revision, repetitions estimees),
   // dans la feuille du contenu d'une etape.
   portReglagesProgressionProvider.overrideWithValue(
@@ -693,6 +700,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Les signets du Moushaf suivent la personne sur tous ses appareils.
   portSignetsProvider.overrideWithValue(
     SignetsSupabase(Supabase.instance.client),
+  ),
+  // La place lue et l'affichage aussi (`ma_lecture`, 20261226400100).
+  portMaLectureProvider.overrideWithValue(
+    MaLectureSupabase(Supabase.instance.client),
   ),
   // L'enseignant envoie sa photo publique, qui remplace l'envoi non branche de
   // photo_publique.dart.
@@ -1087,16 +1098,16 @@ List<Override> _surchargesAppReelle() => <Override>[
         rosterVisiteSupabase(Supabase.instance.client, seanceId),
   ),
   // Le releve automatique de la visite : celui du rapport que le serveur cree a
-  // la fin de la seance (`controleur_lister_rapports`). Avant la fin, aucun
+  // la fin de la seance (`controleur_rapports_page`). Avant la fin, aucun
   // rapport : l'ecran dit que le releve n'est pas encore recu.
   faitsVisiteProvider.overrideWith((Ref ref, String seanceId) async {
-    final List<RapportControle> rapports = await ref
-        .watch(portHistoriqueProvider)
-        .rapports();
-    for (final RapportControle r in rapports) {
-      if (r.seanceId == seanceId) return r.faits;
-    }
-    return null;
+    final PageRapports page = await ref.watch(portHistoriqueProvider).rapports((
+      depuis: null,
+      classe: null,
+      statut: null,
+      seanceId: seanceId,
+    ));
+    return page.lignes.firstOrNull?.faits;
   }),
   portSupportProvider.overrideWithValue(
     SupportSupabase(Supabase.instance.client),

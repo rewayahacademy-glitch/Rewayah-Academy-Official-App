@@ -77,6 +77,7 @@ import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart';
 import 'package:rewayah_academy/features/demo/identite/matricule_demo.dart';
 import 'package:rewayah_academy/features/demo/recherche/moteurs_demo_recherche.dart';
 import 'package:rewayah_academy/features/demo/recherche/resolution_ra_demo.dart';
+import 'package:rewayah_academy/features/demo/suivi_demo.dart';
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/moteurs_familles_eleves.dart';
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/port_resolution_ra.dart';
 
@@ -277,7 +278,7 @@ List<Override> surchargesDemoTuteur({
     // Le suivi des demandes du foyer de demonstration, et les notifications de
     // ses transitions (foyer de demonstration seulement).
     if (!avecDossier && eleves == null) ...surchargesSuiviDemandesDemo(),
-    seancesDuSuiviProvider.overrideWith((Ref ref) async => const <Seance>[]),
+    serviceSuiviProvider.overrideWithValue(const SuiviDemo()),
     mesGroupesProvider.overrideWith(
       (Ref ref) async => avecDossier
           ? const <GroupSummaryVM>[]

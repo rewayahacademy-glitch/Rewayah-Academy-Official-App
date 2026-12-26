@@ -7,6 +7,7 @@
 // Jamais branche en production : `lib/main.dart` y met `CourrielsSupabase`.
 
 import '../../../core/capacites/port_courriels.dart';
+import '../../../core/gestion_eleves/page_curseur.dart';
 
 /// Les e-mails sortants tenus en memoire.
 class CourrielsDemonstration implements PortCourriels {
@@ -134,20 +135,19 @@ class CourrielsDemonstration implements PortCourriels {
   }
 
   @override
-  Future<List<CourrielSortant>> lister({
+  Future<PageCurseur<CourrielSortant>> page({
     StatutCourriel? statut,
-    int limite = 100,
+    String? curseur,
   }) {
     lecturesFile++;
     final Object? e = erreurListe;
     erreurListe = null;
-    if (e != null) return Future<List<CourrielSortant>>.error(e);
-    return Future<List<CourrielSortant>>.value(
-      List<CourrielSortant>.unmodifiable(
-        file
-            .where((CourrielSortant x) => statut == null || x.statut == statut)
-            .take(limite),
-      ),
+    if (e != null) return Future<PageCurseur<CourrielSortant>>.error(e);
+    return Future<PageCurseur<CourrielSortant>>.value(
+      PageCurseur<CourrielSortant>.enMemoire(<CourrielSortant>[
+        for (final CourrielSortant x in file)
+          if (statut == null || x.statut == statut) x,
+      ], curseur: curseur),
     );
   }
 

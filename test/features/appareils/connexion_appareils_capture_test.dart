@@ -31,7 +31,6 @@ import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appar
 
 import '../../capture/outil_capture.dart';
 import '../../router/support_routeur.dart' hide stabiliser;
-import '../../support/demo/adulte_demo.dart';
 import '../../support/harnais.dart';
 import '../accueil_adulte/support_accueil_adulte_route.dart'
     show Valeur, accueilDemo, surchargesAccueilAdulte;
@@ -144,10 +143,7 @@ Future<void> _monter(
     ProviderScope(
       overrides: <Override>[
         ...surchargesRouteur(source, appairage: appairage),
-        ...surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
         portCapaciteEleveProvider.overrideWithValue(
           const PortCapaciteEleveFactice(autonomes: <String>{'p-guardian'}),
         ),

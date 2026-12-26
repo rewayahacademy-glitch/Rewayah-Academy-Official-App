@@ -332,6 +332,44 @@ void main() {
       expect(find.text(t.remboursement.erreurSuivi), findsNothing);
     });
 
+    for (final String code in <String>['PGRST202', '42883']) {
+      testWidgets('la fonction n existe pas encore ($code) : aucune phrase, '
+          'meme quand une relecture est ensuite coupee', (
+        WidgetTester tester,
+      ) async {
+        final ServeurRemboursement serveur = ServeurRemboursement()
+          ..fonctionsAbsentes = true
+          ..codeAbsence = code;
+        await ouvrirPaiements(tester, serveur);
+        expect(find.byType(SuiviIllisible), findsNothing);
+        expect(_ligne(), findsOneWidget);
+
+        serveur
+          ..fonctionsAbsentes = false
+          ..echecDemandes = TimeoutException('sans reponse');
+        final int avant = serveur.recus('mes_demandes_remboursement').length;
+        final ProviderContainer c = ProviderScope.containerOf(
+          tester.element(_ligne()),
+        )..invalidate(mesDemandesRemboursementProvider);
+        await tester.pumpAndSettle();
+        expect(
+          serveur.recus('mes_demandes_remboursement').length,
+          greaterThan(avant),
+        );
+        expect(find.byType(SuiviIllisible), findsNothing);
+
+        // Installee depuis : lue une fois, sa coupure se dit de nouveau.
+        serveur.echecDemandes = null;
+        c.invalidate(mesDemandesRemboursementProvider);
+        await tester.pumpAndSettle();
+        serveur.echecDemandes = TimeoutException('sans reponse');
+        c.invalidate(mesDemandesRemboursementProvider);
+        await tester.pumpAndSettle();
+        expect(find.text(t.remboursement.erreurSuivi), findsOneWidget);
+        expect(find.byKey(ClesRemboursement.relireSuivi), findsOneWidget);
+      });
+    }
+
     testWidgets('la meme coupure sur la base d avant : « Reessayer » relit, et '
         'la page redevient celle d avant', (WidgetTester tester) async {
       final ServeurRemboursement serveur = ServeurRemboursement()

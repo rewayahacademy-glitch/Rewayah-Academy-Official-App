@@ -21,6 +21,8 @@ import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/documents/documents_attestes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -352,6 +354,13 @@ Future<void> _application(
                 supportedLocales: AppLocaleUtils.supportedLocales,
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
                 routerConfig: routeur,
+                // L'avis en haut de l'ecran, pose comme dans l'application.
+                builder: (BuildContext _, Widget? page) => Overlay.wrap(
+                  child: CoucheAvis(
+                    avis: const <Widget>[BandeauAvisEphemere()],
+                    child: page!,
+                  ),
+                ),
               );
             },
           ),
@@ -1080,6 +1089,37 @@ void main() {
           '59_avant_rien',
           avant: (ServeurDirection s) => avant(s, rendu: 5500),
         );
+        // La feuille fermee pendant l'envoi : l'issue se dit en haut.
+        for (final (String nom, EnvoiServeur issue)
+            in const <(String, EnvoiServeur)>[
+              ('61_avant_ferme_parti', EnvoiServeur.envoye),
+              ('62_avant_ferme_refuse', EnvoiServeur.refuse),
+              ('63_avant_ferme_inconnu', EnvoiServeur.indisponible),
+            ]) {
+          // Cree dans l'essai : son horloge est la sienne.
+          late Completer<void> attente;
+          rendre(
+            nom,
+            avant: (ServeurDirection s) {
+              avant(s);
+              s
+                ..suites = <EnvoiServeur>[issue]
+                ..attenteEnvoi = attente = Completer<void>();
+            },
+            gestes: (WidgetTester tester) async {
+              await _toucher(
+                tester,
+                find.byKey(FeuilleRemboursement.cleConfirmer),
+              );
+              await _toucher(tester, find.text(t.admin.finance.pai.rembOui));
+              Navigator.of(tester.element(find.byType(FeuilleRemboursement)))
+                  .pop();
+              await stabiliser(tester);
+              attente.complete();
+              await stabiliser(tester);
+            },
+          );
+        }
         // La banque retient l'argent : rien a rendre avant sa reponse.
         rendre(
           '60_contestee',

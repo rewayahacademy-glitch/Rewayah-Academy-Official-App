@@ -29,6 +29,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/enseignants/modeles_enseignants.dart';
 import '../../core/enseignants/port_enseignants.dart';
+import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/i18n/isolat_bidi.dart' show enchainer;
 import '../../core/i18n/strings.g.dart';
@@ -853,7 +854,7 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
     final AsyncValue<PageEnseignants> valeur = ref.watch(
       pageEnseignantsProvider(_requete),
     );
-    final PageEnseignants? reference = valeur.asData?.value;
+    final PageEnseignants? reference = valeurGardee(valeur);
     if (reference != null) _compteurs = reference.compteurs;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final CapacitesCandidatures caps =

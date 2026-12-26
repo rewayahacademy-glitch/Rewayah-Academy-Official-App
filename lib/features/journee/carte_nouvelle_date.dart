@@ -40,11 +40,15 @@ import '../admin_planning/feuille_nouvelle_date.dart';
 /// Les cartes des seances reportees de l'enseignant, ou `null` quand il n'y
 /// a rien a dire (aucun port, premiere lecture, aucune seance reportee). Une
 /// lecture en echec le dit, avec « Réessayer » (K-59).
-Widget? blocNouvellesDates(WidgetRef ref) {
+///
+/// [groupeId] : sur la page de cette classe, ses reports seulement, et une
+/// lecture en echec s'y tait (l'accueil la dit deja).
+Widget? blocNouvellesDates(WidgetRef ref, {String? groupeId}) {
   final AsyncValue<List<SeanceReportee>?> lecture = ref.watch(
     mesSeancesReporteesProvider,
   );
   if (lecture.hasError && !lecture.hasValue) {
+    if (groupeId != null) return null;
     return EtatSysteme(
       key: const ValueKey<String>('journee-nouvelle-date-erreur'),
       nature: NatureEtat.echecServeur,
@@ -52,8 +56,10 @@ Widget? blocNouvellesDates(WidgetRef ref) {
       onAction: () => ref.invalidate(mesSeancesReporteesProvider),
     );
   }
-  final List<SeanceReportee> seances =
-      lecture.value ?? const <SeanceReportee>[];
+  final List<SeanceReportee> seances = <SeanceReportee>[
+    for (final SeanceReportee s in lecture.value ?? const <SeanceReportee>[])
+      if (groupeId == null || s.groupeId == groupeId) s,
+  ];
   if (seances.isEmpty) return null;
   if (seances.length == 1) return CarteNouvelleDate(seance: seances.single);
   return _PlusieursReportees(seances: seances);
@@ -138,14 +144,16 @@ class _CarteNouvelleDateEtat extends ConsumerState<CarteNouvelleDate> {
       message = t.snt.planning.erreur;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = message;
     setState(() {
       _envoi = false;
-      _message = message;
-      if (message == null) _fixee = proposee;
+      _message = phrase;
+      if (phrase == null) _fixee = proposee;
     });
     // La journee relit ses seances : la nouvelle y entre. La carte garde la
     // verite du geste jusqu'a la prochaine lecture de la page.
-    if (message == null) ref.invalidate(seancesEnseignantProvider);
+    if (phrase == null) ref.invalidate(seancesEnseignantProvider);
   }
 
   void _choisir() {
@@ -160,7 +168,8 @@ class _CarteNouvelleDateEtat extends ConsumerState<CarteNouvelleDate> {
       context,
       widget.seance,
       enseignant: true,
-      apresFixee: () => conteneur.invalidate(seancesEnseignantProvider),
+      apresFixee: (DateTime _) =>
+          conteneur.invalidate(seancesEnseignantProvider),
     );
   }
 

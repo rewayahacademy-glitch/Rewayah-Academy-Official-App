@@ -23,14 +23,13 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
-import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/routes.dart';
 import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
-    show depassementClasseProvider;
+    show classePourDepassement, depassementClasseProvider;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -53,13 +52,12 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider;
-import '../accueil_famille/bascule_serveur.dart'
-    show heureServeurParAncre, serveurAuMoment;
+import '../accueil_famille/bascule_serveur.dart' show heureDejaServeur;
 import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
 import '../attente_classe/entree_presentation_classes.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
-    show entrerEnSalle, maintenantJourneeProvider, sansPointAEcrire;
+    show entrerEnSalle, heureEnseignantProvider;
 import '../suivi_eleve/entree_bibliotheque.dart';
 
 /// Ce que `mes_groupes_v` ne porte pas encore d'une Classe : son niveau, sa
@@ -135,7 +133,6 @@ class ClasseListee {
     required this.groupe,
     this.seance,
     this.detail = const DetailClasse(),
-    this.cahierAValider = false,
     this.pointAEcrire = false,
   });
 
@@ -151,14 +148,8 @@ class ClasseListee {
   /// Niveau, langue, remplacement.
   final DetailClasse detail;
 
-  /// Vrai quand un cahier de seance de cette Classe n'est pas valide (K-45).
-  final bool cahierAValider;
-
   /// Vrai quand une seance de cette Classe attend son point de fin de seance.
   final bool pointAEcrire;
-
-  /// Vrai quand il reste quelque chose a ecrire apres un cours.
-  bool get aCompleter => pointAEcrire || cahierAValider;
 }
 
 /// 1. la Classe dont la seance est la plus proche, puis les suivantes dans
@@ -171,10 +162,9 @@ class ClasseListee {
 List<ClasseListee> classesTriees({
   required List<GroupeEnseignant> groupes,
   required List<SeanceEnseignant> seances,
-  required List<CahierEnRetard> cahiers,
+  required PageATerminer? aTerminer,
   required Map<String, DetailClasse> details,
   required DateTime maintenant,
-  List<PointAFaire> points = const <PointAFaire>[],
 }) {
   final Map<String, SeanceEnseignant> prochaines = <String, SeanceEnseignant>{};
   for (final SeanceEnseignant s in seances) {
@@ -188,23 +178,13 @@ List<ClasseListee> classesTriees({
     final SeanceEnseignant? deja = prochaines[id];
     if (deja == null || s.debut.isBefore(deja.debut)) prochaines[id] = s;
   }
-  // Une seance dont le point est attendu n'attend pas aussi son cahier.
-  final Set<String?> aValider = <String?>{
-    for (final CahierEnRetard c in sansPointAEcrire(cahiers, points))
-      c.groupeId,
-  };
-  final Set<String?> aPointer = <String?>{
-    for (final PointAFaire p in points) p.groupeId,
-  };
-
   final List<ClasseListee> lignes = <ClasseListee>[
     for (final GroupeEnseignant g in groupes)
       ClasseListee(
         groupe: g,
         seance: prochaines[g.id],
         detail: details[g.id] ?? const DetailClasse(),
-        cahierAValider: aValider.contains(g.id),
-        pointAEcrire: aPointer.contains(g.id),
+        pointAEcrire: aTerminer?.classesPoint.contains(g.id) ?? false,
       ),
   ];
   lignes.sort((ClasseListee a, ClasseListee b) {
@@ -269,10 +249,7 @@ class MesClassesPage extends ConsumerWidget {
       final List<SeanceEnseignant> seances =
           ref.watch(seancesEnseignantProvider).value ??
           const <SeanceEnseignant>[];
-      final List<CahierEnRetard> cahiers =
-          ref.watch(cahiersEnRetardProvider).value ?? const <CahierEnRetard>[];
-      final List<PointAFaire> points =
-          ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[];
+      final PageATerminer? aTerminer = ref.watch(aTerminerProvider(null)).value;
       final Map<String, DetailClasse> details = ref.watch(
         detailsClassesProvider,
       );
@@ -289,13 +266,17 @@ class MesClassesPage extends ConsumerWidget {
       // debut, fin) et a chaque minute, sans recharger. T-5 a l'heure du
       // serveur, lue dans l'ancre (une seule lecture par session).
       final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
-      final DateTime Function() lire = ref.watch(maintenantJourneeProvider);
+      final DateTime Function() lire = ref.watch(heureEnseignantProvider);
       final List<DateTime> bascules = <DateTime>[
         for (final SeanceEnseignant s in seances)
           ...basculesSeance(
             s.debut,
             s.fin,
-            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+            grace: ref.watch(
+              depassementClasseProvider(
+                classePourDepassement(s.groupeId, s.fin),
+              ),
+            ),
           ),
       ];
       corps = (double largeurMin) => CadenceSeance(
@@ -304,15 +285,14 @@ class MesClassesPage extends ConsumerWidget {
         entreesServeur: <DateTime>[
           for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
         ],
-        heureServeur: heureServeurParAncre(ancre),
+        heureServeur: heureDejaServeur(ancre),
         constructeur: (DateTime maintenant) {
           final List<ClasseListee> lignes = classesTriees(
             groupes: groupes.requireValue,
             seances: seances,
-            cahiers: cahiers,
+            aTerminer: aTerminer,
             details: details,
             maintenant: maintenant,
-            points: points,
           );
           bool enDirectDe(ClasseListee l, DateTime m) =>
               _cta(
@@ -872,18 +852,17 @@ class _CarteClasse extends ConsumerWidget {
                     Ecart.vSm,
                     Text(etape, style: doux),
                   ],
-                  if (classe.aCompleter ||
+                  if (classe.pointAEcrire ||
                       onOuvrir != null ||
                       pied != null) ...<Widget>[
                     Ecart.vMd,
                     const FiletCarte(),
                     Ecart.vMd,
-                    if (classe.aCompleter)
-                      _ResteAEcrire(point: classe.pointAEcrire),
-                    if (classe.aCompleter && pied != null) Ecart.vMd,
+                    if (classe.pointAEcrire) const _ResteAEcrire(),
+                    if (classe.pointAEcrire && pied != null) Ecart.vMd,
                     if (pied != null)
                       pied!
-                    else if (!classe.aCompleter)
+                    else if (!classe.pointAEcrire)
                       _OuvrirClasse(style: textes.labelLarge),
                   ],
                 ],
@@ -1001,11 +980,10 @@ class _LigneClasse extends ConsumerWidget {
                     ),
                   Text(_joursEtHeure(classe, seances), style: doux),
                   Text(isolerSens(_effectif(classe)), style: doux),
-                  if (classe.aCompleter ||
+                  if (classe.pointAEcrire ||
                       classe.detail.remplacement) ...<Widget>[
                     Ecart.vXs,
                     MarquesClasse(
-                      cahierAValider: classe.cahierAValider,
                       pointAEcrire: classe.pointAEcrire,
                       remplacement: classe.detail.remplacement,
                     ),
@@ -1138,7 +1116,7 @@ class ClasseALaUne extends ConsumerWidget {
             brut,
             debut: s0.debut,
             maintenantAppareil: maintenant,
-            maintenantServeur: serveurAuMoment(ancre, maintenant),
+            maintenantServeur: maintenant,
           );
     final bool enDirect = cta?.enDirect ?? false;
     final SeanceEnseignant? seance = classe.seance;
@@ -1184,13 +1162,12 @@ class ClasseALaUne extends ConsumerWidget {
   }
 }
 
-/// Les marques d'une ligne de Mes Classes : le rappel « Cahier de transmission
-/// a valider » et la pastille « Remplacement ». Public pour que la galerie
+/// Les marques d'une ligne de Mes Classes : le rappel « Point de fin de seance a
+/// ecrire » et la pastille « Remplacement ». Public pour que la galerie
 /// montre le composant reel.
 class MarquesClasse extends StatelessWidget {
   /// Cree les marques ; au moins l'une des deux est vraie.
   const MarquesClasse({
-    required this.cahierAValider,
     required this.remplacement,
     super.key,
     this.pointAEcrire = false,
@@ -1203,15 +1180,12 @@ class MarquesClasse extends StatelessWidget {
   /// La seance de la Classe se tient.
   final bool enDirect;
 
-  /// Un cahier de la Classe attend sa validation (K-45).
-  final bool cahierAValider;
-
   /// La Classe est assuree en remplacement.
   final bool remplacement;
 
   @override
   Widget build(BuildContext context) => Wrap(
-    // Wrap, jamais Row : le mot « Cahier de transmission a valider » passe a la
+    // Wrap, jamais Row : le mot « Point de fin de seance a ecrire » passe a la
     // ligne et la pastille passe sous lui, au lieu de deborder a 320 px ou a
     // 200 % (lecon 8, K-41.6). La borne vient de `LigneRubrique`, qui mesure sa
     // ligne : plus de largeur fixe de 200, qui repliait la marque meme a 1280
@@ -1221,7 +1195,7 @@ class MarquesClasse extends StatelessWidget {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: <Widget>[
       if (enDirect) const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
-      if (pointAEcrire || cahierAValider) _ResteAEcrire(point: pointAEcrire),
+      if (pointAEcrire) const _ResteAEcrire(),
       if (remplacement)
         StatusPill(
           libelle: t.enseignant.classes.remplacement,
@@ -1231,26 +1205,19 @@ class MarquesClasse extends StatelessWidget {
   );
 }
 
-/// Ce qui reste a ecrire apres un cours (K-45) : le point de fin de seance, ou
-/// le cahier d'une seance qui n'attend pas de point. La pastille **et** le mot,
+/// Ce qui reste a ecrire apres un cours (K-45) : le point de fin de seance. La pastille **et** le mot,
 /// jamais la couleur seule (WCAG 1.4.1). Au ton calme, sans alarme. Lu une
 /// seule fois, par sa phrase complete.
 class _ResteAEcrire extends StatelessWidget {
-  const _ResteAEcrire({required this.point});
-
-  final bool point;
+  const _ResteAEcrire();
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final String phrase = point
-        ? t.enseignant.classes.rappelPoint
-        : t.enseignant.classes.rappelCahier;
+    final String phrase = t.enseignant.classes.rappelPoint;
     return Semantics(
-      key: ValueKey<String>(
-        point ? 'classes-point-a-ecrire' : 'classes-cahier-a-valider',
-      ),
+      key: const ValueKey<String>('classes-point-a-ecrire'),
       label: phrase,
       excludeSemantics: true,
       child: Row(
@@ -1258,12 +1225,10 @@ class _ResteAEcrire extends StatelessWidget {
         children: <Widget>[
           PointRappel(libelle: phrase),
           Ecart.hXs,
-          // Entre les mots, jamais dans « transmission » (lecon 8).
+          // Entre les mots, jamais dans un mot (lecon 8).
           Flexible(
             child: TexteSansCoupure(
-              point
-                  ? t.enseignant.classes.pointAFaire
-                  : t.enseignant.classes.cahierAValider,
+              t.enseignant.classes.pointAFaire,
               style: palette.inkMuted.applyTo(
                 textes.labelMedium ?? const TextStyle(),
               ),

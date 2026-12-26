@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -100,23 +101,22 @@ void main() {
         Routes.enseignantATerminer,
         source: FausseSourceSession(sessionActive(AppRole.teacher)),
         taille: const Size(390, 900),
-        surcharges: _avec(
-          FauxPointSeance(
-            point: pointAFaireBrut(),
-            aFaireRendus: <PointAFaire>[
-              PointAFaire(
-                seanceId: 's1',
-                classe: 'An-Nour',
-                debut: DateTime(2026, 12, 9, 18),
-              ),
-              PointAFaire(
-                seanceId: 's2',
-                classe: 'Al-Fajr',
-                debut: DateTime(2026, 12, 10, 18),
-              ),
-            ],
-          ),
-        ),
+        enseignant: FauxServiceEnseignant()
+          ..aTerminerRendu = <LigneATerminer>[
+            LigneATerminer(
+              seanceId: 's1',
+              debut: DateTime(2026, 12, 9, 18),
+              point: true,
+              classe: 'An-Nour',
+            ),
+            LigneATerminer(
+              seanceId: 's2',
+              debut: DateTime(2026, 12, 10, 18),
+              point: true,
+              classe: 'Al-Fajr',
+            ),
+          ],
+        surcharges: _avec(FauxPointSeance(point: pointAFaireBrut())),
       );
       await tester.pump(const Duration(milliseconds: 600));
       debugPrint(
