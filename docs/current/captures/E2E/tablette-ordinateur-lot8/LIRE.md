@@ -1,7 +1,7 @@
 # Tablette et ordinateur, lot 8 : « lu », c'est quand on l'a vu (26/12/2026)
 
-> **EN COURS, NON FINI (26/12/2026)**, arrêté sur ordre du pilote. Ce qui reste est en tête de
-> `docs/current/UX_REVIEW_TABLETTE-ORDINATEUR-8.md`. Les images datent d'avant les deux dernières corrections de la liste.
+> Repris le 26/12/2026 au soir. Les images datent d'avant les deux dernières corrections de la liste ; ce qui a été revu depuis est en tête
+> de `docs/current/UX_REVIEW_TABLETTE-ORDINATEUR-8.md`.
 
 Ordre du pilote (25/12/2026) : un message compte comme lu quand il a été à l'écran, pas quand la conversation était ouverte. Le défaut
 a été trouvé en vérifiant le lot 6. Il vaut pour tous les appareils.

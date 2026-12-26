@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/eleves_a_savoir.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
@@ -25,7 +26,9 @@ import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
@@ -40,6 +43,7 @@ import 'package:rewayah_academy/features/journee/ses_eleves.dart'
 import 'package:rewayah_academy/features/salle_seance/avis_salle_ouverte.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
+import '../../fixtures/tuteur/faux_classes_foyer.dart';
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 import '../../router/support_routeur.dart';
 import '../../support/harnais.dart';
@@ -91,6 +95,9 @@ class _Banc {
   final _MoiEnSalle moi = _MoiEnSalle();
   Object? panne;
   AccesBeneficiaire? acces;
+
+  /// La prochaine seance connue est annulee ; la Classe en ouvre une autre.
+  DateTime? annulee;
   List<ProfilEleveFoyer> enfants = <ProfilEleveFoyer>[_enfant('e1', 'Adam')];
   BilletSalle? billet;
   late GoRouter routeur;
@@ -168,16 +175,39 @@ class _Banc {
             (Ref _, _) => const Duration(minutes: 10),
           ),
           profilsElevesFoyerProvider.overrideWith((Ref _) async => enfants),
+          horlogeClasseVivanteProvider.overrideWith(
+            (Ref _, _) => Stream<SessionClockVM?>.value(
+              SessionClockVM.depuisFenetre(
+                fenetre: FenetreSeance(
+                  debutUtc: _debut,
+                  finPrevueUtc: _debut.add(const Duration(minutes: 45)),
+                  fenetreAcces: const Duration(minutes: 20),
+                  graceApresFin: const Duration(minutes: 15),
+                ),
+                maintenantServeurUtc: heure,
+                horlogeUtilisateur: const HorlogeAffichee(
+                  fuseauIana: 'UTC',
+                  libelleVille: 'UTC',
+                  heureLocaleRendue: '18:00',
+                  dateLocaleRendue: 'Mercredi 11 novembre',
+                ),
+              ),
+            ),
+          ),
           for (final String e in <String>['e1', 'e2', 'p-guardian']) ...[
             prochaineSeanceProvider(e).overrideWith(
               (Ref _) async => seanceFictive(
                 seanceId: 's-$e',
                 eleveId: e,
-                debutUtc: _debut,
-                statut: null,
+                debutUtc: annulee ?? _debut,
+                statut: annulee == null ? null : StatutSeance.annulee,
               ),
             ),
-            classeDeLEleveProvider(e).overrideWith((Ref _) async => null),
+            classeDeLEleveProvider(e).overrideWith(
+              (Ref _) async => annulee == null
+                  ? null
+                  : ClasseFoyer(eleveId: e, classe: classeFictive()),
+            ),
             accesEleveProvider(e)
                 .overrideWith((Ref _) => AsyncData<AccesBeneficiaire?>(acces)),
           ],
@@ -361,6 +391,23 @@ void main() {
     expect(deux.billet?.sessionId, 's-e2');
     expect(deux.billet?.eleveId, 'e2');
   });
+
+  testWidgets(
+    'une seance annulee avant une autre : l avis dit l heure du cours '
+    'ouvert, pas « a commence »',
+    (WidgetTester tester) async {
+      final _Banc b = _Banc(_m4)
+        ..annulee = _debut.subtract(const Duration(minutes: 10));
+      await b.monter(tester, AppRole.guardian);
+      final String adam = prenomsEnPhrase(<String>['Adam']);
+      expect(find.text(t.avisSalle.ouvertePour(prenoms: adam)), findsOneWidget);
+      await b.avancer(tester, Duration.zero);
+      expect(
+        find.text(t.avisSalle.commencePour(prenoms: adam)),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('le titulaire qui suit ses cours n est pas nomme', (
     WidgetTester tester,

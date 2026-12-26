@@ -255,9 +255,11 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
         ref.watch(profilsElevesFoyerProvider).value ??
         const <ProfilEleveFoyer>[];
     if (eleves.isEmpty) return _rien();
-    // Le debut ne depend pas de l'instant : la salle le rend toujours.
-    DateTime? debutDe(SalleDeLEleve s) =>
-        s.seance?.debutUtc ?? s.horlogeClasse?.debutUtc;
+    // Le cours dont la salle est ouverte : quand la Classe l'ouvre, [seance]
+    // peut en etre une autre, annulee par exemple.
+    DateTime? debutDe(SalleDeLEleve s) => s.parClasse
+        ? s.horlogeClasse?.debutUtc ?? s.seance?.debutUtc
+        : s.seance?.debutUtc ?? s.horlogeClasse?.debutUtc;
     final List<SalleDeLEleve> salles = <SalleDeLEleve>[
       for (final ProfilEleveFoyer e in eleves)
         ref.watch(
@@ -268,7 +270,12 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
         ),
     ];
     return _aLHeure(
-      debuts: <DateTime>[for (final SalleDeLEleve s in salles) ?debutDe(s)],
+      debuts: <DateTime>[
+        for (final SalleDeLEleve s in salles) ...<DateTime>[
+          ?s.seance?.debutUtc,
+          ?s.horlogeClasse?.debutUtc,
+        ],
+      ],
       // La fin se voit a la minute pleine.
       lire: (WidgetRef r, DateTime _, DateTime? serveur) => <_Ouverte>[
         for (final ProfilEleveFoyer e in eleves)

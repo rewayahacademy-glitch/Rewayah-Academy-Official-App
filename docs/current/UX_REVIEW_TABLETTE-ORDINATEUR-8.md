@@ -1,12 +1,11 @@
 # UX_REVIEW_TABLETTE-ORDINATEUR-8 : « lu », c'est quand on l'a vu (26/12/2026)
 
-> **EN COURS, NON FINI (26/12/2026, 05 h 41 UTC, arrêté sur ordre du pilote).** Branche sans demande ouverte. Reste à faire, dans l'ordre :
-> 1. **Le « 1 » qui passe sur la liste, à côté** (tablette couchée, ordinateur, quand un message arrive dans la conversation qu'on lit à
->    sa fin) : vu dans Chromium, de 45 à 130 ms. Corrigé depuis dans le code (la liste attend la conversation ouverte, deux secondes au
->    plus) ; la correction tient dans les essais, elle n'a **pas** été revue dans un vrai navigateur.
-> 2. La suite entière sur ce code : **à rejouer** (arrêtée dans son premier paquet, sur douze). Ni l'analyse ni les contrôles de la tête.
-> 3. Les 17 cas dans Chromium et les images datent d'avant les deux dernières corrections de la liste : à rejouer.
-> 4. Puis ouvrir la demande, en brouillon, après #1161 et #1197.
+> **REPRIS LE 26/12/2026 AU SOIR**, réuni avec l'avis « La salle est ouverte » et le repli de fraîcheur (`claude/avis-salle-ouverte`).
+> Revu dans Chromium avec la vraie base locale, l'enseignant, à 390 et à 1024 : un message arrivé plus bas que l'écran reste non lu en
+> base, la liste le compte, et il devient lu à la réouverture. À 1024, trois messages reçus en bas de la conversation : aucun nombre n'est passé
+> sur sa ligne ; le nombre de l'onglet « Messages », lui, est passé un instant pour le premier. Le temps réel ne marche pas dans cette
+> base locale : les messages arrivaient par la relecture toutes les trente secondes. Les images et les 17 cas ci-dessous datent d'avant les deux
+> dernières corrections de la liste et n'ont pas été refaits.
 
 - **Ordre** : pilote, 25/12/2026, « « lu » seulement quand le message a été à l'écran, application au premier plan », dans l'application
   d'abord, la base plus tard et seulement si nécessaire ; l'essai prouve en premier que l'alerte ne se ferme plus tant que le message
