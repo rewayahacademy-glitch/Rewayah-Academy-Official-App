@@ -1,4 +1,4 @@
-# Reprendre ce lot (écrit le 26/12/2026 à 20 h 10 UTC)
+# Reprendre ce lot (écrit le 26/12/2026 à 21 h 50 UTC)
 
 Le directeur (5 h 50) : « livre-moi tous les lots, ce qui est commencé tu le termines vite avec économie ». Ordre du pilote : un lot à la fois, livrable en ligne à chaque fois.
 
@@ -12,8 +12,9 @@ La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140)
 
 | Demande | Où elle en est |
 |---|---|
-| **#1209**, tourner une page au doigt (`claude/tourner-au-doigt`, a4b8c3845) | en brouillon, donnée au pilote à 19 h 29. Sept causes, aucune dans les livres. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/TOURNER-AU-DOIGT.md` (sur la branche). Le robot : `outils/essai-comme-en-ligne/doigt/`, ici. Reste : l'iPad du directeur |
-| **#1210**, les quatre livres refaits (`claude/livres-refaits`, 62c2f9fc9) | en brouillon, donnée au pilote vers 20 h 05 avec la liste des phrases retirées et gardées. Remplace #1107, #1120, #1131, #1132, #1133. Aucun conflit avec #1209 : construites et jouées ensemble. **Quand #1209 est fusionnée, y réunir main** ; quand #1210 l'est, réunir main dans cette branche-ci. Retirer une phrase : la corriger dans `structure-<livre>.json` ou `passages.json`, puis `outils/supports-classe/refaire-tout.sh <copie> <dossier de la page d'essai> <port libre>` (deux à trois minutes, tous les livres), puis les photos |
+| **#1209**, tourner une page au doigt | **en ligne depuis 20 h 38** (d431252c0). Sept causes, aucune dans les livres. Fiche : `docs/current/SUPPORTS-BIBLIOTHEQUE/TOURNER-AU-DOIGT.md`. Le robot : `outils/essai-comme-en-ligne/doigt/`, ici. Reste : l'iPad du directeur |
+| **#1210**, les quatre livres refaits | **en ligne depuis 21 h 30** (e06a2daec) ; les 23 fichiers servis sont ceux relus. Remplace #1107, #1120, #1131, #1132, #1133, que le pilote peut fermer. Corriger une phrase : dans `structure-<livre>.json` ou `passages.json`, puis `outils/supports-classe/refaire-tout.sh <copie> <dossier de la page d'essai> <port libre>` (deux à trois minutes, tous les livres), puis les photos. Partir de `main`, jamais de cette branche-ci : elle n'a pas l'application d'aujourd'hui |
+| **#1211**, le doigt en classe, la suite (`claude/doigt-en-salle`, 55039d6c3) | en brouillon, sur `main` d'après #1210. Demandée par le pilote à 20 h 29 : deux gestes, deux pages ; un geste court ; Android, dernière page. Une cause de plus trouvée : un tour demandé pendant l'envoi était jeté. Reste : la relecture, la fusion |
 
 ## Les autres lots
 
@@ -35,7 +36,7 @@ La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140)
 
 ## Quand le directeur a lu l'arabe du livre
 
-Ses réponses sont sur sa page (« À relire par le directeur », collection `relecture`). Corriger avec `outils/supports-classe/refaire.sh` et la marche à suivre `docs/current/BIBLIOTHEQUE-VIVANTE/CORRIGER-UN-MOT-DU-LIVRE.md`. Une seule poussée, au mot du pilote. Si une ligne s'ajoute ou s'enlève : prévenir le pilote et la session de l'application en même temps.
+Ses réponses sont sur sa page (« À relire par le directeur », collection `relecture`), remise à jour le 26/12 à 21 h 41 : elle ne dit plus en attente ce qui est en ligne, et il n'y reste que six points sur les livres dessinés. Au 26/12, 21 h 50, il n'a rien répondu depuis le 23/12. Corriger avec `outils/supports-classe/refaire.sh` et la marche à suivre `docs/current/BIBLIOTHEQUE-VIVANTE/CORRIGER-UN-MOT-DU-LIVRE.md`. Une seule poussée, au mot du pilote. Si une ligne s'ajoute ou s'enlève : prévenir le pilote et la session de l'application en même temps.
 
 À lui proposer, maintenant que le livre est en ligne : l'image « un seul style » (`docs/current/SUPPORTS-BIBLIOTHEQUE/images/apprendre-un-seul-style.png`) ; la recette est ici, `un-seul-style.patch`.
 
