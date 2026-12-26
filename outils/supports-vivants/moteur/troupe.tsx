@@ -172,7 +172,7 @@ export class Troupe {
   /** Dit une réplique (ou un de ses morceaux). La promesse se tient juste avant la fin du dernier mot : la suite s'enchaîne comme dans la vie. */
   dire(etape: Etape, id: string, o: Dire = {}): Promise<void> {
     // L'étape s'est fermée pendant que cette phrase attendait son tour derrière une réaction : elle ne se dit pas dans la suivante.
-    if (!etape.vivante) return etape.attend(new Promise<void>(() => {}));
+    if (!etape.vivante) return etape.attend(new Promise<void>(() => {})); if (this.auRepos) return Promise.resolve();
     const genre = o.genre ?? "fil"; if (genre !== "reaction" && this.reaction) return etape.attend(this.reaction.then(() => this.dire(etape, id, o)));
     const r = this.repliques[id]; if (!r) { console.warn("réplique inconnue", id); return Promise.resolve(); }
     const js = jetons(r.texte), mesure = this.piste.repliques[id], me = mesure ?? estime(r, this.seLit), segs: [number, number][] = []; let d0 = 0;
@@ -239,6 +239,9 @@ export class Troupe {
   get parle() { return (["k", "b"] as Qui[]).some((q) => this.voix[q] && !this.voix[q]!.rendue && this.voix[q]!.genre !== "aparte"); }
   get repond() { return !!this.reaction; }
   cacher() { clearTimeout(this.finBulle); this.montree = null; this.bulle.hidden = true; this.voir(); }
+  private auRepos = false;
+  /** L'étape est finie et ses boutons sont là : celui qui parle finit sa phrase, sans bulle, et personne n'en commence une autre par-dessus. */
+  repos(oui: boolean) { this.auRepos = oui; if (!oui) return; (["k", "b"] as Qui[]).forEach((q) => { if (this.voix[q]?.entre) this.finirMot(q, 0); }); this.cacher(); }
 
   private pas(t: number, dt: number) {
     (["k", "b"] as Qui[]).forEach((q) => { const P = this.voix[q]; if (!P || P.l.attend) return; const tp = P.l.temps(); if (P.entre && tp >= P.de - 0.02) { const f = P.entre; P.entre = null; f(); } while (P.cles.length && P.cles[0][0] <= tp) P.cles.shift()![1](); if (!P.rendue && P.genre !== "aparte" && tp >= P.finMots - 0.14) { this.joueCles(P); P.rendue = true; P.ok(); } });

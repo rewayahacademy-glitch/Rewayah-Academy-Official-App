@@ -63,7 +63,7 @@ export abstract class Support {
 
   // ───────── Les étapes ─────────
   /** Tout s'arrête, la scène est vide : prêt pour une étape, ou pour les paroles seules. L'étape se ferme avant la voix : sinon, la phrase qui se tait ferait continuer l'ancienne étape dans la nouvelle. */
-  private vider() { this.e.finir(); this.T.taire(); lecteur.taire(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.T.a.b.langue.c = 0; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.modele = null; this.hate = null; this.voir("scene"); this.main ??= new Main(this.monde); this.main.cacher(); }
+  private vider() { this.e.finir(); this.T.taire(); lecteur.taire(); this.T.cacher(); this.T.repos(false); this.T.mettre("bas"); this.T.consigne(null); this.T.a.b.langue.c = 0; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.modele = null; this.hate = null; this.voir("scene"); this.main ??= new Main(this.monde); this.main.cacher(); }
   /** Une étape qui coule dans la suivante sans qu'on demande rien (les pages du Coran, qui ont leurs propres boutons). */
   protected enchaine(_i: number) { return false; }
   /** L'étape d'après, ou rien : la leçon, ou ce que l'enseignant a demandé, est finie. */
@@ -81,10 +81,10 @@ export abstract class Support {
    * reste sous ses yeux, il peut le refaire, et il sait ce qui vient. S'il ne touche à rien, la suite arrive seule ; pas pour l'adulte.
    */
   private async finEtape(n: number): Promise<"suite" | "refaire"> {
-    this.guide(null); this.consigne(null); this.T.cacher(); const c = this.boutons([{ v: "refaire", t: "Refaire", fort: false, ic: "encore" }, { v: "suite", t: "Continuer", sous: this.moments[n], ic: "suite" }], "bas apres"), b = c.boites.suite; let touche = false;
+    this.guide(null); this.consigne(null); this.T.repos(true); const c = this.boutons([{ v: "refaire", t: "Refaire", fort: false, ic: "encore" }, { v: "suite", t: "Continuer", sous: this.moments[n], ic: "suite" }], "bas apres"), b = c.boites.suite; let touche = false;
     this.e.ecoute(this.mains.parentElement!.parentElement!, "pointerdown", () => { touche = true; b.classList.remove("remplit"); }, { capture: true } as AddEventListenerOptions); const jamais = new Promise<never>(() => {});
     const seule = async (): Promise<"suite"> => { await this.T.silence(this.e, 9); await this.e.pause(0.5); if (touche) return jamais; b.style.setProperty("--d", "6s"); b.classList.add("remplit"); await this.e.pause(6); return touche ? jamais : "suite"; };
-    const r = await this.e.attend(this.vous || calme ? c.p : Promise.race([c.p, seule()])); this.T.taire(); c.oter(); await this.e.pause(0.12); return r;
+    const r = await this.e.attend(this.vous || calme ? c.p : Promise.race([c.p, seule()])); this.T.taire(); this.T.repos(false); c.oter(); await this.e.pause(0.12); return r;
   }
 
   // ───────── Sans les gestes ─────────
