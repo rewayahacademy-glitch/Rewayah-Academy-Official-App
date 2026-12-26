@@ -27,7 +27,8 @@ INSERT INTO private.praxis_journal (outil, issue, texte_envoye, cree_le) VALUES
   ('ecrire', 'envoye', 'ancien 12 mois +1 j', pg_catalog.clock_timestamp() - interval '12 months' - interval '1 day'),
   ('ecrire', 'envoye', 'ancien 30 mois',      pg_catalog.clock_timestamp() - interval '30 months'),
   ('ecrire', 'envoye', 'garde 12 mois -1 h',  pg_catalog.clock_timestamp() - interval '12 months' + interval '1 hour'),
-  ('ecrire', 'envoye', 'garde 11 mois 29 j',  pg_catalog.clock_timestamp() - interval '11 months' - interval '29 days'),
+  -- La veille de ses douze mois. « 11 mois et 29 jours » en font plus de douze pendant tout le mois de fevrier.
+  ('ecrire', 'envoye', 'garde 11 mois 29 j',  pg_catalog.clock_timestamp() - interval '12 months' + interval '1 day'),
   ('annoncer', 'envoye', 'garde recent',      pg_catalog.clock_timestamp() - interval '2 days');
 
 -- 1. Douze mois gardes, le reste efface.

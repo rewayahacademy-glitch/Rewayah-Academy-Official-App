@@ -181,21 +181,24 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('B-geste-puis-e
 END $cas$;
 
 -- ===== B2. La salle s'ouvre sur la seance de 18:30 (seance_a_rejoindre, a l'heure figee)
-DO $cas$ DECLARE adm uuid; t uuid; c uuid; v_s uuid; v_debut timestamptz; v_avant integer; BEGIN
+-- La classe a cours dans trois jours, a l'heure de Paris : un jour fixe (le vendredi) etait « en cours » une heure par semaine, et la
+-- salle rendait alors, a raison, la seance du jour au lieu de la prochaine.
+DO $cas$ DECLARE adm uuid; t uuid; c uuid; v_s uuid; v_debut timestamptz; v_avant integer;
+  v_jour integer := EXTRACT(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '3 days')::integer; BEGIN
   adm := pg_temp.admin();
   PERFORM pg_temp.redevenir_admin(adm);
   t := pg_temp.mk_ens('female', ARRAY['francais'], 'Salle');
-  c := pg_temp.feuille(t, '[{"jour":5,"heure":18,"minute":30,"duree":60}]');
+  c := pg_temp.feuille(t, pg_catalog.format('[{"jour":%s,"heure":18,"minute":30,"duree":60}]', v_jour));
   SELECT s.started_at INTO v_debut FROM public.sessions s WHERE s.groupe_id = c ORDER BY s.started_at LIMIT 1;
   v_avant := pg_temp.nb_seances(c);
-  -- L'instant de reference de la salle est now() : la premiere occurrence de vendredi 18:30 a venir est v_debut.
+  -- L'instant de reference de la salle est now() : la premiere occurrence de ce jour a 18:30 est v_debut.
   v_s := (pg_temp.q(pg_catalog.format('SELECT to_jsonb(public.seance_a_rejoindre(%L))', c)) #>> '{}')::uuid;
   PERFORM pg_temp.verifier(v_s IS NULL OR v_s = (SELECT s.id FROM public.sessions s WHERE s.groupe_id = c AND s.started_at = v_debut),
     'seance_a_rejoindre rend la seance de 18:30 ou rien (salle pas encore ouverte)');
   PERFORM pg_temp.verifier(pg_temp.nb_seances(c) = v_avant AND pg_temp.debuts(c) = ARRAY['18:30'],
     'aucune seance a 18:00 creee a cote : ' || pg_temp.debuts(c)::text);
-  PERFORM pg_temp.verifier(private.hmc_instant(5, 18, 30, 'Europe/Paris', 0, now()) = v_debut,
-    'le prochain vendredi 18:30 est la premiere seance posee');
+  PERFORM pg_temp.verifier(private.hmc_instant(v_jour, 18, 30, 'Europe/Paris', 0, now()) = v_debut,
+    'la prochaine occurrence a 18:30 est la premiere seance posee');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('B2-salle-18h30', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
