@@ -4,7 +4,7 @@
 // Il coupe la parole aux personnages pour aller vite. Sortie : le temps de chaque étape, puis FINI.
 //   PARLE=1 : il les laisse parler, agit pendant qu'ils parlent, et compte à la fin combien de fois un personnage a couvert le lecteur (règle du
 //   directeur, 22/12/2026 : quand la lettre parle, les personnages attendent). Un seul chevauchement est une erreur. PARLE=2 : il touche les lettres sans arrêt.
-//   APPLI=<dossier des paroles> : la page que l'application sert (adresse : http://127.0.0.1:8943/supports/ablutions.html, application/serveur.js) ; il touche « Commencer ».
+//   APPLI=<dossier des paroles> (et CORAN=<dossier des sourates entières>, si la leçon en récite une) : la page que l'application sert (adresse : http://127.0.0.1:8943/supports/ablutions.html, application/serveur.js) ; il touche « Commencer ».
 //   CADRE=<paramètres du livre> (avec APPLI) : dans l'application construite comme en ligne (outils/essai-comme-en-ligne) ; <adresse> : son port ; il touche « Jouer ».
 //   VUES=<dossier/nom> : une image toutes les deux ou trois secondes, pour regarder la leçon entière.   DIM=1280x800 : un autre écran.
 const { chromium } = require("playwright");
@@ -12,6 +12,7 @@ const { chromium } = require("playwright");
   const [url, support, ton, demande] = process.argv.slice(2), nom = `${support}-${ton}`, b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }), [LX, HX] = (process.env.DIM ?? "390x760").split("x").map(Number), CADRE = process.env.CADRE;
   const e = CADRE && await require("../../essai-comme-en-ligne/page-vivante").ouvreur(b, { port: url, D: ".", page: `${support}.html`, bouton: /^Jouer avec/ })(nom, LX, HX, CADRE), p = e ? e.p : await (await b.newContext({ viewport: { width: LX, height: HX }, hasTouch: true, isMobile: LX < 700 })).newPage(); let erreurs = 0, F = p, O = [0, 0];
   p.on("pageerror", (e) => { erreurs++; console.log("ERREUR", e.message.slice(0, 300)); }); p.on("console", (m) => { if (["error", "warning"].includes(m.type())) { erreurs++; console.log(m.type(), m.text().slice(0, 300)); } });
+  if (process.env.CORAN) await require("../application/serveur").poser(p.context(), process.env.CORAN);
   const APPLI = process.env.APPLI; if (APPLI) await p.context().route("https://archive.org/**", (r) => r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "audio/mpeg" }, path: require("path").join(APPLI, require("path").basename(new URL(r.request().url()).pathname)) }));
   if (e) { await e.jouer(); if (!(await e.venue(() => !!window.__lecon))) throw new Error("la leçon ne s'ouvre pas dans l'application"); F = e.cadre(); const h = await (await F.frameElement()).boundingBox(); O = [h.x, h.y]; } else await p.goto(APPLI ? `${url}?ton=${ton}` : url);
   await F.waitForSelector(APPLI ? ".depart-b .fort" : "#portes .porte");

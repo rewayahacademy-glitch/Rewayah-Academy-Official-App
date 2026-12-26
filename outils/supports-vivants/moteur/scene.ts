@@ -157,7 +157,7 @@ export class Monde {
   private prises: Prise[] = []; /** Le geste en cours, le doigt qui le fait, et où il est. */ private actif: Prise | null = null; private id = -1; private ou: Pt | null = null; private arret: () => void; private ciel: SVGRectElement; astre: SVGCircleElement | null = null;
   constructor(hote: HTMLElement, public ton: Ton, decor?: (m: Monde) => void) {
     this.theme = THEMES[ton]; this.svg = svg("svg", { class: "monde", "aria-hidden": "true" }, hote); this.defs = svg("defs", {}, this.svg); this.monde = svg("g", {}, this.svg);
-    this.decor = svg("g", { class: "decor" }, this.monde); this.arriere = svg("g", {}, this.monde); this.corps = svg("g", {}, this.monde); this.devant = svg("g", {}, this.monde); this.dessus = svg("svg", { class: "monde dessus", "aria-hidden": "true" }, hote); this.guide = svg("g", {}, this.dessus);
+    this.decor = svg("g", { class: "decor" }, this.monde); this.arriere = svg("g", {}, this.monde); this.corps = svg("g", { class: "corps" }, this.monde); this.devant = svg("g", {}, this.monde); this.dessus = svg("svg", { class: "monde dessus", "aria-hidden": "true" }, hote); this.guide = svg("g", {}, this.dessus);
     this.ciel = svg("rect", { x: -6000, y: -6000, width: 13000, height: 13000, fill: this.theme.ciel }, this.decor); this.ciel.style.transition = "fill 2.4s";
     if (decor) decor(this); else this.decorer(); this.arret = chaque((t, dt) => this.tous.forEach((c) => c.pas(t, dt)));
     const pt = (e: PointerEvent): Pt => { const r = this.svg.getBoundingClientRect(); return { x: (e.clientX - r.left - this.ox) / this.echelle, y: (e.clientY - r.top - this.oy) / this.echelle }; };

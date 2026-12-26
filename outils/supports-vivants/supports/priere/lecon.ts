@@ -41,6 +41,7 @@ export class Priere extends Support {
   private depart(i: number): NomPosition { return (["debout", "poitrine", "incline", "poitrine", "prosterne", "assis", "debout"] as const)[Math.max(0, i)]; }
   protected preparer(i: number) { this.F?.fermer(); this.F = new Fidele(this.monde, [this.depart(i)]); this.F.c.o.pose(0); if (i !== 6 && i >= 0) this.F.c.vers({ o: 1 }); if (i > 0 && i < 6) this.T.mettre("k-seule"); }
   protected fin() { this.F.va(["assis"]); this.F.c.pose({ k: 0.62, y: 200 }); this.F.c.vers({ o: 1 }); }
+  protected premiere() { this.preparer(-1); this.F.va(["assis"]); this.F.c.vers({ o: 1 }); }
   arreter() { this.F?.fermer(); super.arreter(); }
   protected async scene(i: number) { return [this.debout, this.incline, this.redresse, this.prosterne, this.assis, this.salut, this.ordre][i].call(this); }
 

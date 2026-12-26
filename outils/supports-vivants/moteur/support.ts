@@ -47,6 +47,8 @@ export abstract class Support {
   protected async avantLaFin(): Promise<void> {}
   /** Le dessin de la fin. */
   protected fin(): void {}
+  /** Le dessin de la première image, dans l'application, avant « Commencer ». */
+  protected premiere(): void { this.fin(); }
   /** Remet la scène à neuf avant une étape. */
   protected preparer(_i: number): void {}
 
@@ -248,7 +250,7 @@ export abstract class Support {
   }
   /** Le lecteur n'a pas encore enregistré ce son : on le dit une fois, simplement, et la leçon continue. */
   protected avouer(hp?: HTMLElement, id?: string) {
-    hp?.classList.add("tremble"); setTimeout(() => hp?.classList.remove("tremble"), 400); if (this.avoue) return; const perdue = !!id && lecteur.attendu(id); this.avoue = true; if (perdue) { void lecteur.preparer(); setTimeout(() => { this.avoue = false; }, 6000); }
+    hp?.classList.add("tremble"); setTimeout(() => hp?.classList.remove("tremble"), 400); if (this.avoue) return; const perdue = !!id && lecteur.attendu(id); this.avoue = true; if (perdue) { void lecteur.preparer(id); setTimeout(() => { this.avoue = false; }, 6000); }
     const s = el("p", "aveu", perdue ? `Ici, la voix du lecteur. Le son n'arrive pas : ${this.t("réessaie", "réessayez")} dans un instant.` : "Ici, la voix du lecteur. Elle n'est pas encore enregistrée."); this.mains.append(s); setTimeout(() => s.remove(), 3600);
   }
   /** Joue un son du lecteur au toucher ; dit la vérité s'il manque. Rend vrai s'il a été entendu. */

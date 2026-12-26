@@ -1,11 +1,11 @@
-// jouer-lecon.js <port> <dossier d'images> <dossier des paroles> [ablutions] : « Jouer », dans l'application construite comme en ligne. De vrais touchers,
+// jouer-lecon.js <port> <dossier d'images> <dossier des paroles> [ablutions|priere] : « Jouer », dans l'application construite comme en ligne. De vrais touchers,
 // à travers Flutter : le livre, la page tournée, la leçon qui s'ouvre au geste qu'on lisait, « Commencer », le retour (sa flèche, celle du navigateur), la
-// page lente. ENTIER=enfant|adolescent|adulte : le robot joue en plus la leçon entière, dans l'application (essais/robot.js, CADRE).
-// VRAI=1 : les paroles viennent vraiment d'archive.org (une fois suffit), au lieu du dossier.
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { ouvreur, ECRANS, pleine } = require('./page-vivante'); const [, , port, D, VOIX, quoi = 'ablutions'] = process.argv; fs.mkdirSync(D, { recursive: true });
-const LIVRES = { ablutions: { id: 'c1a55e00-0000-4000-8000-000000000003', bouton: /^Jouer avec Bilal et Khadija/, geste: 'Les bras', page: /Pages? 5 (et 6 )?sur 14/, etape: 4 } }, L = LIVRES[quoi];
+// page lente. La leçon entière, dans l'application : le robot (essais/robot.js, CADRE).
+// VRAI=1 : les voix viennent vraiment de chez qui les publie (une fois suffit), au lieu du dossier. CORAN=<dossier des sourates entières> : pour la prière.
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { poser } = require('../supports-vivants/application/serveur'), { ouvreur, ECRANS, pleine } = require('./page-vivante'); const [, , port, D, VOIX, quoi = 'ablutions'] = process.argv; fs.mkdirSync(D, { recursive: true });
+const LIVRES = { ablutions: { id: 'c1a55e00-0000-4000-8000-000000000003', geste: 'Les bras', page: /Pages? 5 (et 6 )?sur 14/, etape: 4 }, priere: { id: 'c1a55e00-0000-4000-8000-000000000004', geste: "On s'incline", page: /Pages? 9 (et 10 )?sur 27/, etape: 1 } }, L = { ...LIVRES[quoi], bouton: /^Jouer avec Bilal et Khadija/ };
 let fautes = 0; const vrai = (oui, q) => { if (!oui) fautes++; console.log(oui ? 'OUI ' : 'NON ', q); };
-const sons = (c, vu) => c.route('https://archive.org/**', (r) => { const f = path.join(VOIX, path.basename(new URL(r.request().url()).pathname)); vu.push(path.basename(f)); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'audio/mpeg' }, path: f }); }), PRET = () => !!window.__lecon && !!document.querySelector('.depart-b .fort');
+const sons = async (c, vu) => { if (process.env.CORAN) await poser(c, process.env.CORAN, vu); await c.route('https://archive.org/**', (r) => { const f = path.join(VOIX, path.basename(new URL(r.request().url()).pathname)); vu.push(path.basename(f)); return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'audio/mpeg' }, path: f }); }); }, PRET = () => !!window.__lecon && !!document.querySelector('.depart-b .fort');
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] }), ouvrir = ouvreur(b, { port, D, page: `${quoi}.html`, bouton: L.bouton, sons: process.env.VRAI ? null : sons });
   for (const [nom, W, H, role, plus] of ECRANS.slice(0, process.env.VRAI ? 1 : 99)) {

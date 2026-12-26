@@ -12,8 +12,11 @@ from huggingface_hub import snapshot_download
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI); import caler_coran as K
 SRC = sys.argv[1]; OU = "https://archive.org/download/mp3-smart-muzakir/"
 # Où la parole commence et finit dans son fichier, en secondes (avant : l'annonce du titre ; après : rien).
-EXTRAITS = {"bismillah": ("12.mp3", 5.5, 6.75), "attestation": ("13.mp3", 7.32, 16.98), "tawwabin": ("14.mp3", 1.15, 6.78)}
+EXTRAITS = {"bismillah": ("12.mp3", 5.5, 6.75), "attestation": ("13.mp3", 7.32, 16.98), "tawwabin": ("14.mp3", 1.15, 6.78),
+            "takbir": ("206.mp3", 30.98, 32.2), "ruku": ("33.mp3", 5.34, 7.72), "leve": ("38.mp3", 5.44, 7.65), "louange": ("39.mp3", 0.3, 2.5), "sujud": ("41.mp3", 4.9, 7.25), "pardon": ("48.mp3", 7.06, 8.45)}
 
+# Une voix publiée trop sourde : de combien de décibels l'application relève ses aigus, au moment de la jouer (le fichier ne change pas).
+AIGUS = {"takbir": 9}
 def images(f):
     """L'octet de la première image, le débit, les échantillons ; et la preuve que rien ne change d'une image à l'autre."""
     b = open(f, "rb").read(); i = 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127)) if b[:3] == b"ID3" else 0
@@ -39,6 +42,6 @@ for n, (f, a, b) in EXTRAITS.items():
     # Le premier calage, fait sur la version nettoyée, est plus sûr au bord d'un silence : on le garde quand les deux sont d'accord.
     V = avant.get(f"p-{n}", []); neuf = [p for p, _ in W]
     if len(V) == len(W) and max(abs(p[0] - q[0]) for p, q in zip(W, V)) < .25: W = V
-    S[f"p-{n}"] = {"u": f, "f": F, "a": a, "b": b, "g": round(g, 2), "mots": [[round(float(p), 2), round(float(q), 2)] for p, q in W]}
+    S[f"p-{n}"] = {"u": f, "f": F, "a": a, "b": b, "g": round(g, 2), **({"h": AIGUS[n]} if n in AIGUS else {}), "mots": [[round(float(p), 2), round(float(q), 2)] for p, q in W]}
     ecart = [round(p - q[0], 2) for p, q in zip(neuf, V)]; print(n.ljust(12), F, "entête" if entete else "", "note", round(note, 2), "force", round(g, 2), "\n   ", " ".join(f"{w}@{p:.2f}" for w, (p, _) in zip(M, W)), "| fin", round(W[-1][1], 2), "sur", round(d, 2), "| écart avec le premier calage", ecart)
 json.dump({"ou": OU, "source": "hisn", "paroles": S}, open(f"{ICI}/../lecons/paroles-entieres.json", "w"), ensure_ascii=False, separators=(",", ":"))

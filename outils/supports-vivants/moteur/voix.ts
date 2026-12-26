@@ -125,9 +125,10 @@ export const jouerTampon = (t: AudioBuffer, volume = 1): number => {
 };
 /** Le même geste, pour un son rangé dans un fichier déjà chargé : `a` son début, `d` sa durée. */
 export const pret = (url: string) => tampons.has(url);
-export const jouerExtrait = (url: string, a: number, d: number, volume = 1, doux = false): number => {
+/** `aigus` : de combien les aigus sont relevés (en décibels), pour une voix publiée trop sourde ; le fichier, lui, ne change pas. */
+export const jouerExtrait = (url: string, a: number, d: number, volume = 1, doux = false, aigus = 0): number => {
   const t = tampons.get(url); if (!t || !ctx || !gain || ctx.state !== "running") return 0; try { lecteurSrc?.stop(); } catch { /* déjà fini */ }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; bords(g, ctx, d, volume, doux); s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", d); return d;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; bords(g, ctx, d, volume, doux); if (aigus) { const f = ctx.createBiquadFilter(); f.type = "highshelf"; f.frequency.value = 2200; f.gain.value = aigus; s.connect(f); f.connect(g); } else s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", d); return d;
 };
 export const taireLecteur = () => { if (!lecteurSrc) return; try { lecteurSrc.stop(); } catch { /* déjà fini */ } lecteurSrc = null; lecteurSeTait(); };
 export const contexte = () => ctx;
