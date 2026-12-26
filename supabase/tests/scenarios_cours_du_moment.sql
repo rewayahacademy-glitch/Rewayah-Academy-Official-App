@@ -69,11 +69,13 @@ CREATE FUNCTION pg_temp.c(p_code text) RETURNS uuid
 LANGUAGE sql STABLE AS $$ SELECT id FROM hc_c WHERE code = p_code; $$;
 
 -- Le jour ISO et l'heure de maintenant, a Paris (les cours du jour).
+-- Le fuseau d'Alger, une heure devant l'UTC toute l'annee : a Paris, la nuit du retour a l'heure d'hiver, 02 h existe deux fois et
+-- « le cours de maintenant » n'a pas une seule heure.
 CREATE FUNCTION pg_temp.jour(p_decalage_jours int DEFAULT 0) RETURNS int
 LANGUAGE sql STABLE AS $$
-  SELECT extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + make_interval(days => p_decalage_jours))::int $$;
+  SELECT extract(isodow FROM (now() AT TIME ZONE 'Africa/Algiers') + make_interval(days => p_decalage_jours))::int $$;
 CREATE FUNCTION pg_temp.heure() RETURNS int
-LANGUAGE sql STABLE AS $$ SELECT extract(hour FROM now() AT TIME ZONE 'Europe/Paris')::int $$;
+LANGUAGE sql STABLE AS $$ SELECT extract(hour FROM now() AT TIME ZONE 'Africa/Algiers')::int $$;
 
 CREATE FUNCTION pg_temp.classe(p_code text, p_teacher text, p_jour int, p_heure int) RETURNS uuid
 LANGUAGE plpgsql AS $$
@@ -82,7 +84,7 @@ BEGIN
   INSERT INTO public.groupes
     (id, teacher_id, etat, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public)
   VALUES (v_id, pg_temp.t(p_teacher), 'active', 'adulte', 6, 'Horloge ' || p_code, p_jour, p_heure,
-          'Europe/Paris', 'indetermine');
+          'Africa/Algiers', 'indetermine');
   INSERT INTO hc_c VALUES (p_code, v_id);
   RETURN v_id;
 END $$;
@@ -96,8 +98,8 @@ SELECT x.code, ('a0c20000-0000-4000-8000-' || lpad(to_hex(x.n), 12, '0'))::uuid
 INSERT INTO auth.users (id, email)
 SELECT id, 'moment-' || lower(code) || '@example.test' FROM hc_t;
 INSERT INTO public.households (id, timezone) VALUES
-  ('a0c2b000-0000-4000-8000-000000000001', 'Europe/Paris'),
-  ('a0c2b000-0000-4000-8000-000000000002', 'Europe/Paris');
+  ('a0c2b000-0000-4000-8000-000000000001', 'Africa/Algiers'),
+  ('a0c2b000-0000-4000-8000-000000000002', 'Africa/Algiers');
 INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status, gender, household_id)
 SELECT t.id, 'MOMENT' || upper(right(t.id::text, 10)),
        (CASE WHEN t.code = 'admin' THEN 'admin' WHEN t.code LIKE 'x%' THEN 'student'
@@ -111,10 +113,10 @@ INSERT INTO public.student_profiles (profile_id, student_type, interface_mode)
 SELECT t.id, 'autonomous'::public.student_type, 'standard'::public.interface_mode
   FROM hc_t t WHERE t.code LIKE 'x%';
 INSERT INTO public.teacher_profiles (profile_id, country, languages, weekly_hours_cap, kyc_status, timezone_iana)
-SELECT t.id, 'FR', ARRAY['francais'], 40, 'approved', 'Europe/Paris'
+SELECT t.id, 'FR', ARRAY['francais'], 40, 'approved', 'Africa/Algiers'
   FROM hc_t t WHERE t.code LIKE 't%';
 INSERT INTO public.weekly_availability (profile_id, weekday, hour_local, timezone_iana)
-SELECT t.id, d, h, 'Europe/Paris'
+SELECT t.id, d, h, 'Africa/Algiers'
   FROM hc_t t CROSS JOIN generate_series(1, 7) d CROSS JOIN generate_series(0, 23) h
  WHERE t.code LIKE 't%';
 
@@ -123,7 +125,7 @@ SELECT t.id, d, h, 'Europe/Paris'
 SELECT pg_temp.classe('JOUR', 'tA', pg_temp.jour(0), pg_temp.heure());
 INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.c('JOUR'), pg_temp.t('xA'));
 CREATE TEMP TABLE hc_debut ON COMMIT DROP AS
-SELECT (date_trunc('hour', now() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS d;
+SELECT (date_trunc('hour', now() AT TIME ZONE 'Africa/Algiers') AT TIME ZONE 'Africa/Algiers') AS d;
 GRANT SELECT ON hc_debut TO authenticated;
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.sessions s, hc_debut
                                  WHERE s.groupe_id = pg_temp.c('JOUR') AND s.started_at = hc_debut.d),

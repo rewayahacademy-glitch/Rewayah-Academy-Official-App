@@ -269,7 +269,7 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('E-predicat-min
 END $cas$;
 
 -- ===== F. R-08 : modifier l'horaire d'une classe existante, a la minute
-DO $cas$ DECLARE adm uuid; t uuid; c uuid; n integer; v_code text; v_g record; BEGIN
+DO $cas$ DECLARE adm uuid; t uuid; c uuid; n integer; v_code text; v_g record; v_paris timestamp; BEGIN
   adm := pg_temp.admin();
   PERFORM pg_temp.redevenir_admin(adm);
   t := pg_temp.mk_ens('female', ARRAY['francais'], 'Horaire');
@@ -328,11 +328,13 @@ DO $cas$ DECLARE adm uuid; t uuid; c uuid; n integer; v_code text; v_g record; B
   PERFORM pg_temp.q(pg_catalog.format('SELECT public.ajouter_creneau_classe_fuseau(%L::uuid, 1, 17, 60, %L, 15)', c, 'Europe/Paris'));
   PERFORM pg_temp.verifier((SELECT gc.minute_local = 15 FROM public.groupe_creneaux gc WHERE gc.groupe_id = c AND gc.weekday = 1 AND gc.hour_local = 17),
     'ajouter_creneau_classe_fuseau : 17:15');
-  -- Heure saisie a Kolkata (UTC+5:30) : 22:30 donne 17:00 ou 18:00 a Paris, une minute entiere : acceptee.
+  -- Heure saisie a Kolkata (UTC+5:30, sans heure d'ete) : 22:30 donne 18:00 l'hiver et 19:00 l'ete a Paris, une minute entiere :
+  -- acceptee.
   PERFORM pg_temp.q(pg_catalog.format('SELECT public.ajouter_creneau_classe_fuseau(%L::uuid, 6, 22, 60, %L, 30)', c, 'Asia/Kolkata'));
+  v_paris := private.hmc_instant(6, 22, 30, 'Asia/Kolkata', 0, pg_catalog.now()) AT TIME ZONE 'Europe/Paris';
   PERFORM pg_temp.verifier((SELECT pg_catalog.count(*) = 1 AND pg_catalog.bool_and(gc.minute_local = 0) FROM public.groupe_creneaux gc
-                              WHERE gc.groupe_id = c AND gc.weekday IN (6, 7) AND gc.hour_local IN (16, 17, 18, 0, 1)),
-    'Kolkata 22:30 converti a l''heure de Paris, minute 0');
+                              WHERE gc.groupe_id = c AND gc.weekday = 6 AND gc.hour_local = pg_catalog.date_part('hour', v_paris)),
+    'Kolkata 22:30 converti a l''heure de Paris, minute 0 : ' || pg_catalog.to_char(v_paris, 'HH24:MI'));
   -- Retirer le creneau d'ancrage (mardi 18:45) : l'ancre passe sur un autre creneau et prend sa minute.
   PERFORM pg_temp.q(pg_catalog.format('SELECT public.retirer_creneau_classe_admin(%L::uuid, 2, 18, %L)', c, 'retrait de l''ancre'));
   SELECT g.minute_local AS m, g.hour_local AS h, g.weekday AS w INTO v_g FROM public.groupes g WHERE g.id = c;

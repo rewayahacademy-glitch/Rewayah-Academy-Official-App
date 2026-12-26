@@ -2380,12 +2380,13 @@ SELECT pg_temp.vrai((SELECT (j ->> 'seances')::int BETWEEN 51 AND 54 AND NOT (j 
   'Asia/Riyadh, Conakry : le creneau de 10 h (07 h UTC) ne croise rien, toute l''annee');
 SELECT pg_temp.vrai(10 = ANY (private.priere_heures_sans_priere('9e000000-0000-4000-8000-000000000001', 3, 'Asia/Riyadh', 60)),
   'Asia/Riyadh, Conakry : 10 h figure dans les heures sans priere');
--- Le meme instant, deux fuseaux : mercredi 10 h Riyadh = 08 h Paris l'hiver. Meme lecture, jour par jour.
+-- Le meme instant, deux fuseaux : mercredi 10 h Riyadh = 08 h Paris, les jours ou Paris est a l'heure d'hiver. Meme lecture,
+-- jour par jour.
 SELECT pg_temp.vrai((SELECT count(*) > 10 AND bool_and(a.zone IS NOT DISTINCT FROM b.zone AND a.priere IS NOT DISTINCT FROM b.priere)
                        FROM private.priere_projection('9e000000-0000-4000-8000-000000000001', 3, 10, 'Asia/Riyadh', 60) a
                        JOIN private.priere_projection('9e000000-0000-4000-8000-000000000001', 3, 8, 'Europe/Paris', 60) b
                          ON b.jour_local = a.jour_local
-                      WHERE a.jour_local < DATE '2027-03-01' OR a.jour_local > DATE '2027-11-15'),
+                      WHERE (a.jour_local + time '08:00') AT TIME ZONE 'Europe/Paris' = (a.jour_local + time '10:00') AT TIME ZONE 'Asia/Riyadh'),
   'meme instant reel (10 h Riyadh = 8 h Paris l''hiver) : la meme lecture, jour par jour, dans les deux fuseaux');
 -- Mardi 21 h Riyadh = 18 h UTC, 60 minutes : le Maghrib de Conakry (18 h 10 a 18 h 55 UTC) croise
 -- le creneau toute l'annee ; un creneau de Paris a l'heure equivalente l'hiver n'a pas ce schema.

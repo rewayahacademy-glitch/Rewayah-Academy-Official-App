@@ -104,6 +104,12 @@ CREATE FUNCTION pg_temp.heure_de(p_cartes jsonb, p_i integer) RETURNS text LANGU
          || '@' || (p_cartes -> (p_i - 1) -> 'source_creneaux' -> 0 ->> 'heure')
          || coalesce(':' || (p_cartes -> (p_i - 1) -> 'source_creneaux' -> 0 ->> 'minute'), '') $$;
 
+-- L'heure de 21:30 a Paris, cette semaine, a Saint-Jean de Terre-Neuve : 17 ; 18 entre le changement d'heure du Canada et celui
+-- de l'Europe (deux semaines en mars, une a l'automne).
+CREATE FUNCTION pg_temp.saint_jean() RETURNS integer LANGUAGE sql AS $$
+  SELECT pg_catalog.date_part('hour', (pg_catalog.date_trunc('week', private.jour_academie()::timestamp) + time '21:30')
+                                      AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'America/St_Johns')::integer $$;
+
 -- ===== 0. L'installation
 DO $cas$ DECLARE v_code text; l date[] := private.moteur_lundis(); BEGIN
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM information_schema.columns
@@ -128,7 +134,7 @@ DO $cas$ DECLARE v_code text; l date[] := private.moteur_lundis(); BEGIN
     'moteur_plat a la minute 0 = a l''heure');
   PERFORM pg_temp.verifier(private.moteur_chez(3, 21, 'Europe/Paris', 'America/New_York', 0) = private.moteur_chez(3, 21, 'Europe/Paris', 'America/New_York'),
     'moteur_chez a la minute 0 = a l''heure');
-  PERFORM pg_temp.verifier(private.moteur_chez(3, 21, 'Europe/Paris', 'America/St_Johns', 30) ->> 'heure' = '17'
+  PERFORM pg_temp.verifier(private.moteur_chez(3, 21, 'Europe/Paris', 'America/St_Johns', 30) ->> 'heure' = pg_temp.saint_jean()::text
     AND private.moteur_chez(3, 21, 'Europe/Paris', 'America/St_Johns', 30) ->> 'minute' = '0'
     AND private.moteur_chez(3, 21, 'Europe/Paris', 'America/St_Johns') ->> 'minute' = '30', '21:30 a Paris = 17:00 a Saint-Jean ; 21:00 = 16:30');
   RAISE EXCEPTION 'CAS_OK';
@@ -189,7 +195,7 @@ DO $cas$ DECLARE adm uuid; o uuid; e uuid; k jsonb; r jsonb; cel jsonb; BEGIN
   PERFORM pg_temp.verifier((SELECT bool_and((z ->> 'heure')::integer = 20 AND (z ->> 'minute')::integer = 30)
                               FROM pg_catalog.jsonb_array_elements(pg_temp.publique(r, k ->> 'jeton') -> 'creneaux') z), 'Londres : 20:30');
   r := pg_temp.vitrine(e, NULL, 'America/St_Johns', 24);
-  PERFORM pg_temp.verifier((SELECT bool_and((z ->> 'heure')::integer = 17 AND (z ->> 'minute')::integer = 0)
+  PERFORM pg_temp.verifier((SELECT bool_and((z ->> 'heure')::integer = pg_temp.saint_jean() AND (z ->> 'minute')::integer = 0)
                               FROM pg_catalog.jsonb_array_elements(pg_temp.publique(r, k ->> 'jeton') -> 'creneaux') z),
     'Saint-Jean : 17:00 : ' || coalesce((pg_temp.publique(r, k ->> 'jeton') -> 'creneaux')::text, 'carte absente'));
   PERFORM pg_temp.verifier(r::text !~* 'minute_locale|offre_id', 'aucun nom de colonne dans la vitrine');
@@ -280,14 +286,17 @@ DO $cas$ DECLARE adm uuid; o uuid; e uuid; e2 uuid; r jsonb; k text; k2 text; d 
   e := pg_temp.famille();
   PERFORM pg_temp.regler('vitrine.source_cellules', 'false'::jsonb);
   r := pg_temp.vitrine(e, NULL, 'America/St_Johns', 12);
-  k := (SELECT c ->> 'carte' FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c WHERE c -> 'creneaux' -> 0 ->> 'heure' = '17');
+  k := (SELECT c ->> 'carte' FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c WHERE c -> 'creneaux' -> 0 ->> 'heure' = pg_temp.saint_jean()::text);
   PERFORM pg_temp.verifier(k IS NOT NULL, 'la carte 17:00 chez la famille de Saint-Jean : ' || r::text);
   r := pg_temp.choisir(e, k, gen_random_uuid(), NULL, 'America/St_Johns');
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r ->> 'code' = 'demande_envoyee', 'demande envoyee : ' || r::text);
   SELECT x.* INTO d FROM public.demandes_horaires_famille x WHERE x.eleve_id = e AND x.etat = 'envoyee';
+  -- 17 h, jamais 16 ; a cheval sur un changement d'heure, celle du prochain cours de chaque jour.
   PERFORM pg_temp.verifier(d.source = 'offre' AND d.offre_id = o AND d.jours = ARRAY[1, 3, 5]::smallint[]
-    AND d.heures_locales = ARRAY[17, 17, 17]::smallint[] AND d.fuseau_iana = 'America/St_Johns',
-    'demande : 17 h chez la famille (21:30 a Paris), jamais 16 h : ' || d.heures_locales::text);
+    AND d.heures_locales = ARRAY(SELECT pg_catalog.date_part('hour', private.hmc_instant(x.j, 21, 30, 'Europe/Paris', 0, pg_catalog.now()) AT TIME ZONE 'America/St_Johns')::smallint
+                                   FROM pg_catalog.unnest(ARRAY[1, 3, 5]) WITH ORDINALITY x(j, o) ORDER BY x.o)
+    AND d.fuseau_iana = 'America/St_Johns',
+    'demande : l''heure du prochain cours chez la famille (21:30 a Paris) : ' || d.heures_locales::text);
   PERFORM pg_temp.verifier(d.minutes_locales IS NULL, '17:00 pile chez la famille : aucune minute : ' || coalesce(d.minutes_locales::text, 'NULL'));
   -- Un voeu personnalise a la minute : refuse, jamais ramene a l'heure.
   r := pg_temp.choisir(e, 'personnalise', gen_random_uuid(), '{"creneaux":[{"jour":2,"heure":17,"minute":30}]}', 'Europe/Paris');

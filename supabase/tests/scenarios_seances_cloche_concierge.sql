@@ -84,11 +84,13 @@ CREATE FUNCTION pg_temp.c(p_code text) RETURNS uuid
 LANGUAGE sql STABLE AS $$ SELECT id FROM cc_c WHERE code = p_code; $$;
 
 -- Le jour ISO et l'heure de maintenant, a Paris (les cours du jour).
+-- Le fuseau d'Alger, une heure devant l'UTC toute l'annee : a Paris, la nuit du retour a l'heure d'hiver, 02 h existe deux fois et
+-- « le cours de maintenant » n'a pas une seule heure.
 CREATE FUNCTION pg_temp.jour(p_decalage_jours int DEFAULT 0) RETURNS int
 LANGUAGE sql STABLE AS $$
-  SELECT extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + make_interval(days => p_decalage_jours))::int $$;
+  SELECT extract(isodow FROM (now() AT TIME ZONE 'Africa/Algiers') + make_interval(days => p_decalage_jours))::int $$;
 CREATE FUNCTION pg_temp.heure() RETURNS int
-LANGUAGE sql STABLE AS $$ SELECT extract(hour FROM now() AT TIME ZONE 'Europe/Paris')::int $$;
+LANGUAGE sql STABLE AS $$ SELECT extract(hour FROM now() AT TIME ZONE 'Africa/Algiers')::int $$;
 
 CREATE FUNCTION pg_temp.classe(p_code text, p_teacher text, p_jour int, p_heure int,
                                p_etat text DEFAULT 'active') RETURNS uuid
@@ -98,7 +100,7 @@ BEGIN
   INSERT INTO public.groupes
     (id, teacher_id, etat, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public)
   VALUES (v_id, pg_temp.t(p_teacher), p_etat, 'adulte', 6, 'Cloche ' || p_code, p_jour, p_heure,
-          'Europe/Paris', 'indetermine');
+          'Africa/Algiers', 'indetermine');
   INSERT INTO cc_c VALUES (p_code, v_id);
   RETURN v_id;
 END $$;
@@ -125,7 +127,7 @@ SELECT x.code, ('cc0c0000-0000-4000-8000-' || lpad(to_hex(x.n), 12, '0'))::uuid
                ('xA', 50), ('xB', 51), ('xautre', 52), ('xC', 53)) x(code, n);
 INSERT INTO auth.users (id, email)
 SELECT id, 'cloche-' || lower(code) || '@example.test' FROM cc_t;
-INSERT INTO public.households (id, timezone) VALUES ('cc0cb000-0000-4000-8000-000000000001', 'Europe/Paris');
+INSERT INTO public.households (id, timezone) VALUES ('cc0cb000-0000-4000-8000-000000000001', 'Africa/Algiers');
 INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status, gender, household_id)
 SELECT t.id, 'CLOCHE' || upper(right(t.id::text, 10)),
        (CASE WHEN t.code = 'admin' THEN 'admin' WHEN t.code LIKE 'x%' THEN 'student' ELSE 'teacher' END)::public.app_role,
@@ -137,10 +139,10 @@ INSERT INTO public.student_profiles (profile_id, student_type, interface_mode)
 SELECT t.id, 'autonomous'::public.student_type, 'standard'::public.interface_mode
   FROM cc_t t WHERE t.code LIKE 'x%';
 INSERT INTO public.teacher_profiles (profile_id, country, languages, weekly_hours_cap, kyc_status, timezone_iana)
-SELECT t.id, 'FR', ARRAY['francais'], 40, 'approved', 'Europe/Paris'
+SELECT t.id, 'FR', ARRAY['francais'], 40, 'approved', 'Africa/Algiers'
   FROM cc_t t WHERE t.code LIKE 't%';
 INSERT INTO public.weekly_availability (profile_id, weekday, hour_local, timezone_iana)
-SELECT t.id, d, h, 'Europe/Paris'
+SELECT t.id, d, h, 'Africa/Algiers'
   FROM cc_t t CROSS JOIN generate_series(1, 7) d CROSS JOIN generate_series(0, 23) h
  WHERE t.code LIKE 't%';
 
@@ -172,7 +174,7 @@ INSERT INTO cc_c VALUES ('ATTENTE', gen_random_uuid());
 INSERT INTO public.groupes
   (id, teacher_id, etat, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public)
 VALUES (pg_temp.c('ATTENTE'), NULL, 'en_attente_enseignant', 'adulte', 6, 'Cloche attente', pg_temp.jour(2), 14,
-        'Europe/Paris', 'indetermine');
+        'Africa/Algiers', 'indetermine');
 
 SELECT pg_temp.vrai(pg_temp.cloche() = 2, '(A) la cloche cree exactement les deux seances manquantes');
 SELECT pg_temp.vrai(
@@ -223,7 +225,7 @@ UPDATE public.sessions SET started_at = started_at - interval '400 days',
 INSERT INTO public.sessions (teacher_id, started_at, ended_at, session_type)
 SELECT pg_temp.t('tC'), d, d + interval '90 minutes', 'standard'
   FROM generate_series(0, 3) i,
-       LATERAL (SELECT public.instant_creneau(pg_temp.jour(3), 10, 'Europe/Paris', i) AS d) x;
+       LATERAL (SELECT public.instant_creneau(pg_temp.jour(3), 10, 'Africa/Algiers', i) AS d) x;
 -- (la cloche dans sa propre requete : un instantane ne voit pas ses ecritures)
 CREATE TEMP TABLE cc_n ON COMMIT DROP AS SELECT pg_temp.cloche() AS n;
 SELECT pg_temp.vrai((SELECT n FROM cc_n) = 4
@@ -251,7 +253,7 @@ SELECT pg_temp.vrai(
 SELECT pg_temp.classe('JOUR', 'tB', pg_temp.jour(0), pg_temp.heure());
 INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.c('JOUR'), pg_temp.t('xB'));
 CREATE TEMP TABLE cc_debut ON COMMIT DROP AS
-SELECT (date_trunc('hour', now() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS d;
+SELECT (date_trunc('hour', now() AT TIME ZONE 'Africa/Algiers') AT TIME ZONE 'Africa/Algiers') AS d;
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.sessions s, cc_debut
                                  WHERE s.groupe_id = pg_temp.c('JOUR') AND s.started_at = cc_debut.d),
   '(B) fixture : le cours du jour manque (materialiser part de la prochaine occurrence)');

@@ -428,29 +428,36 @@ BEGIN
 END
 $i5$;
 
--- Les instants reels des seances materialisees disent la meme chose : 17:00 puis
--- 16:00 a Conakry de part et d'autre du changement d'heure de Paris.
+-- Les instants reels des seances materialisees disent la meme chose, de part et d'autre du prochain changement
+-- d'heure de Paris : 17:00 a Conakry l'hiver, 16:00 l'ete.
 DO $i5b$
 DECLARE
   v_avant timestamptz;
   v_apres timestamptz;
-  v_transition timestamptz := '2027-03-28 01:00:00+00';
+  -- Le premier changement qui laisse une seance avant lui ; Paris est a une heure de Conakry l'hiver, a deux l'ete.
+  v_transition timestamptz;
+  v_ete boolean;
 BEGIN
-  UPDATE public.app_config SET value = '30'::jsonb WHERE key = 'matching_horizon_weeks';
+  SELECT x.t, x.ecart = interval '2 hours' INTO v_transition, v_ete
+    FROM (SELECT t, t AT TIME ZONE 'Europe/Paris' - t AT TIME ZONE 'Africa/Conakry' AS ecart,
+                 lag(t AT TIME ZONE 'Europe/Paris' - t AT TIME ZONE 'Africa/Conakry') OVER (ORDER BY t) AS avant
+            FROM pg_catalog.generate_series(pg_catalog.date_trunc('hour', now()) + interval '8 days', now() + interval '8 months', interval '1 hour') t) x
+   WHERE x.ecart <> x.avant ORDER BY x.t LIMIT 1;
+  UPDATE public.app_config SET value = '36'::jsonb WHERE key = 'matching_horizon_weeks';
   PERFORM public.materialiser_seances_groupe('d5000000-0000-4000-8000-0000000000a3');
   SELECT pg_catalog.max(s.started_at) FILTER (WHERE s.started_at < v_transition),
          pg_catalog.min(s.started_at) FILTER (WHERE s.started_at >= v_transition)
     INTO v_avant, v_apres
     FROM public.sessions s
    WHERE s.groupe_id = 'd5000000-0000-4000-8000-0000000000a3'
-     AND s.started_at > '2027-03-01 00:00:00+00'::timestamptz;
+     AND s.started_at > now();
   IF v_avant IS NULL OR v_apres IS NULL
-     OR pg_catalog.to_char(v_avant AT TIME ZONE 'Africa/Conakry', 'HH24:MI') <> '17:00'
-     OR pg_catalog.to_char(v_apres AT TIME ZONE 'Africa/Conakry', 'HH24:MI') <> '16:00' THEN
-    RAISE EXCEPTION 'HLC ROUGE : les seances reelles ne disent pas 17:00 puis 16:00 a Conakry (avant %, apres %)', v_avant, v_apres;
+     OR pg_catalog.to_char(v_avant AT TIME ZONE 'Africa/Conakry', 'HH24:MI') <> (CASE WHEN v_ete THEN '17:00' ELSE '16:00' END)
+     OR pg_catalog.to_char(v_apres AT TIME ZONE 'Africa/Conakry', 'HH24:MI') <> (CASE WHEN v_ete THEN '16:00' ELSE '17:00' END) THEN
+    RAISE EXCEPTION 'HLC ROUGE : les seances reelles ne disent pas 17:00 l''hiver et 16:00 l''ete a Conakry (avant %, apres %)', v_avant, v_apres;
   END IF;
   UPDATE public.app_config SET value = '0'::jsonb WHERE key = 'matching_horizon_weeks';
-  RAISE NOTICE 'HLC OK : les seances materialisees de la classe a Paris tombent a 17:00 puis 16:00 a Conakry, comme l''annonce';
+  RAISE NOTICE 'HLC OK : les seances materialisees de la classe a Paris tombent a 17:00 l''hiver et a 16:00 l''ete a Conakry, comme l''annonce';
 END
 $i5b$;
 
