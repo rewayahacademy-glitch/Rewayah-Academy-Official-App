@@ -432,7 +432,7 @@ void main() {
     });
   });
 
-  group('paiement : les neuf etats en demonstration (FI9)', () {
+  group('paiement : les dix etats en demonstration (FI9)', () {
     test('chaque etat a sa commande ; les soldes seulement a « termine »', () {
       for (final EtatPaiement e in EtatPaiement.values) {
         final SuiviPaiement s = DonneesFinanceDemo.suivi(
@@ -458,7 +458,7 @@ void main() {
         );
         expect(soldes, e == EtatPaiement.termine, reason: e.name);
       }
-      expect(EtatPaiement.values, hasLength(9));
+      expect(EtatPaiement.values, hasLength(10));
     });
 
     test('une commande inconnue n est jamais un succes', () {

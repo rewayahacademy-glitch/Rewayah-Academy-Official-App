@@ -127,6 +127,16 @@ export function montantLisible(d: Donnees, locale = 'fr-FR'): string | null {
   }
 }
 
+/// L'avis de fin de verification d'un paiement : ce qui reste a payer et jusqu'a quand, lu par le serveur a la cloture.
+/// Nul quand le serveur ne l'a pas dit : le modele renvoie alors a l'application, sans rien affirmer.
+export function soldeVerifie(d: Donnees, locale = 'fr-FR'): { reste: string | null; date: string | null; frais: string | null } | null {
+  if (d.a_jour === true) return { reste: null, date: null, frais: null }
+  const somme = (m: unknown) => typeof m === 'number' && m > 0 ? montantLisible({ montant_mineur: m, devise: d.devise }, locale) : null
+  const reste = somme(d.reste_mineur)
+  const frais = somme(d.frais_mineur)
+  return reste === null && frais === null ? null : { reste, date: reste === null ? null : dateLongue(d.date_limite, locale), frais }
+}
+
 /// COURRIELS-UX (UX-026, UX-030, 03/11/2026) : « heure de Paris » : la ville du
 /// fuseau `fuseau`, la meme que dans l'application (`villes_fuseau.ts`), dans
 /// la langue de `locale` ; nul quand le fuseau manque ou est illisible.

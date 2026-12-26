@@ -22,6 +22,8 @@ import '../../../core/icons/app_icons.dart';
 import '../../../core/navigation/retour_ferme_feuille.dart'
     show espaceAilleurs, ouvrirDans;
 import '../../../core/reseau/service_reseau.dart';
+import '../../../core/router/adresse_selon_espace.dart';
+import '../../../core/session/atterrissage_adulte.dart';
 import '../../../core/tc_bibliotheque/ouvreur_onglet.dart';
 import '../../../core/tc_horloge/mon_horloge.dart';
 import '../../../core/theme/app_gabarit.dart';
@@ -819,6 +821,15 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
     return dateCompacte(ici, maintenant);
   }
 
+  /// La page de l'avis, dans l'espace de la personne.
+  String? _destination(NotificationTuteur n) => switch (n.destination) {
+    final String d => adresseSelonEspace(
+      d,
+      eleveAdulte: () => ref.watch(atterrissageAdulteProvider),
+    ),
+    null => null,
+  };
+
   Widget _ligne(
     BuildContext context,
     ElementCloche e, {
@@ -828,7 +839,7 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
     switch (e) {
       case ElementNotification(:final NotificationTuteur notification):
         final NotificationTuteur n = notification;
-        final String? destination = n.destination;
+        final String? destination = _destination(n);
         final bool geste = n.aFaire && destination != null;
         // H19-E (regle 3, rapports H19 enseignant S1-2, direction S1-1 et
         // S1-2, famille S1-03) : une notification dont l'objet vit dans un
@@ -970,10 +981,11 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
         DetailNotification(
           key: ValueKey<String>('cloche-detail-${notification.id}'),
           notification: notification,
-          onOuvrir: notification.destination == null
-              ? null
-              : () => widget.naviguer(notification.destination!),
-          libelleOuvrir: switch (notification.destination) {
+          onOuvrir: switch (_destination(notification)) {
+            final String d => () => widget.naviguer(d),
+            null => null,
+          },
+          libelleOuvrir: switch (_destination(notification)) {
             final String d => switch (espaceAilleurs(d)) {
               final String racine => ouvrirDans(racine),
               null => null,

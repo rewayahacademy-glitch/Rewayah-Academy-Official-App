@@ -143,6 +143,8 @@ declare
     -- service_role : hors de cette liste.
     -- PAIEMENT-UNIFIE P5 (23/11) : demander le paiement d'un eleve maintenant ; garde private.fac_direction().
     'demander_paiement_maintenant(uuid)',
+    -- PAIEMENT A VERIFIER (25/12/2026) : garde private.fac_direction() (role ET compte valide), motif obligatoire, journal.
+    'paiement_a_verifier_clore(uuid,text)',
     -- PAIEMENT-FAMILLE-ACCES D7 (23/11) : la direction reconnait le reglement d'une dette de famille ; garde role admin et app_account_valid(), motif obligatoire, trace log_sensitive_access.
     'regler_dette_famille(uuid,text)',
     -- SALLE-SECOND-APPAREIL (23/11) : un profil, un appareil a la fois dans une seance. Gardes : private.salle_peut_agir_pour (soi-meme ou

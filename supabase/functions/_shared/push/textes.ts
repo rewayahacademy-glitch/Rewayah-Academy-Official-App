@@ -405,6 +405,18 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'وصلت الدفعة: أُعيد الوصول إلى الفصل.',
     en: 'The payment has arrived: access to the class is restored.',
   },
+  // PAIEMENT A VERIFIER (25/12/2026) : Stripe a encaisse une autre somme que celle demandee ; la famille ne paie pas deux
+  // fois. Puis la verification est terminee.
+  paiement_a_verifier: {
+    fr: 'Votre paiement est à vérifier : ne payez pas une seconde fois, la direction s\'en occupe.',
+    ar: 'لا تدفعوا مرة ثانية: وصلنا مبلغ من دفعتكم، والإدارة تتحقق منه.',
+    en: 'Please don\'t pay again: we are checking the payment you made.',
+  },
+  paiement_verifie: {
+    fr: 'La vérification de votre paiement est terminée : voyez dans l\'application s\'il reste à payer.',
+    ar: 'انتهينا من التحقق من دفعتكم: انظروا في التطبيق هل بقي عليكم شيء.',
+    en: 'We have finished checking your payment: see in the app if anything is left to pay.',
+  },
   paiement_recu: {
     fr: (p) => estStaff(p)
       ? 'Un paiement est arrivé : consultez-le dans l\'application.'
