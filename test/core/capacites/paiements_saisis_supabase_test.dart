@@ -66,6 +66,36 @@ void main() {
     expect(eleves.single.resteAPayer, const Montant(5000, 'USD'));
   });
 
+  test('a verifier : dit par la source ; sans la cle, comme avant', () {
+    Map<String, dynamic> ligne() =>
+        jsonDecode(_eleveServeur) as Map<String, dynamic>;
+    expect(elevePourPaiementJson(ligne()).aVerifier, isFalse);
+    expect(
+      elevePourPaiementJson(ligne()..['aVerifier'] = true).aVerifier,
+      isTrue,
+    );
+  });
+
+  test('enregistrer un paiement conteste : la vraie cause', () async {
+    await expectLater(
+      PaiementsSaisisSupabase.avecAppel(
+        (String _, Map<String, dynamic>? _) async =>
+            throw const PostgrestException(message: 'x', code: 'PV001'),
+      ).enregistrer(
+        profilId: 'e1',
+        montant: const Montant(4000, 'USD'),
+        cle: 'c',
+      ),
+      throwsA(
+        isA<RefusPaiement>().having(
+          (RefusPaiement r) => r.motif,
+          'motif',
+          MotifRefusPaiement.contestation,
+        ),
+      ),
+    );
+  });
+
   test('enregistrer : les parametres exacts, et l etat rendu', () async {
     Map<String, dynamic>? envoye;
     final PaiementsSaisisSupabase port = PaiementsSaisisSupabase.avecAppel((

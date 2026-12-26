@@ -137,6 +137,9 @@ class ServeurRemboursement {
   /// La base d'avant : aucune de ces fonctions.
   bool fonctionsAbsentes = false;
 
+  /// Le code de cette absence : celui de l'API, ou celui de Postgres.
+  String codeAbsence = 'PGRST202';
+
   /// L'adaptateur de l'application, branche sur ce serveur.
   late final PortDemandesRemboursement port =
       DemandesRemboursementSupabase.avecAppel(_appeler);
@@ -176,7 +179,7 @@ class ServeurRemboursement {
         ];
     }
     if (fonctionsAbsentes) {
-      throw const PostgrestException(message: 'absente', code: 'PGRST202');
+      throw PostgrestException(message: 'absente', code: codeAbsence);
     }
     switch (fonction) {
       case 'remboursement_prevoir':

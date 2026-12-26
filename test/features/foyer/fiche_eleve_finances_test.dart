@@ -950,28 +950,36 @@ void main() {
       });
     });
 
-    testWidgets('une somme due se paie tout de suite, sans demander la liste', (
-      WidgetTester tester,
-    ) async {
-      final ListeAPayer liste = ListeAPayer(
-        () => Completer<List<BeneficiaireRecharge>>().future,
-      );
-      await _monter(
-        tester,
-        jeu: JeuFoyerFinance.unProfil,
-        port: _PortFinances(
-          () async => _mariamEnEtat(
-            EtatFinancier.aRegulariser,
-            periodeFinancee: false,
-            manque: tarif,
+    // PAIEMENT-A-VERIFIER : les finances comptent encore comme due une somme
+    // deja recue ; seule la liste sait qu'elle est a verifier. La lecture en
+    // attente montre donc le bouton qui attend, sans rien ouvrir ; perdue, la
+    // somme due se paie comme avant.
+    for (final (String cas, Future<List<BeneficiaireRecharge>> Function() lire)
+        in <(String, Future<List<BeneficiaireRecharge>> Function())>[
+          ('en attente', () => Completer<List<BeneficiaireRecharge>>().future),
+          ('perdue', () => Future<List<BeneficiaireRecharge>>.error('panne')),
+        ]) {
+      testWidgets('une somme due, la liste $cas', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          port: _PortFinances(
+            () async => _mariamEnEtat(
+              EtatFinancier.aRegulariser,
+              periodeFinancee: false,
+              manque: tarif,
+            ),
           ),
-        ),
-        recharge: liste,
-        depart: _chemin(_mariam),
-      );
-      expect(payer, findsOneWidget);
-      expect(liste.lectures, 0);
-    });
+          recharge: ListeAPayer(lire),
+          depart: _chemin(_mariam),
+        );
+        expect(payer, findsOneWidget);
+        expect(
+          tester.widget<ActionPrincipale>(payer).enCours,
+          cas == 'en attente',
+        );
+      });
+    }
   });
 
   group('Les huit cas du lot F3', () {

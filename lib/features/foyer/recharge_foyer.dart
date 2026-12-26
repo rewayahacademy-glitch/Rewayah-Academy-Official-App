@@ -747,6 +747,17 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         phrase: t.adulte.recharge.indisponiblePhrase,
         dependance: erreur.dependance,
       );
+    } else if (erreur is PostgrestException && erreur.code == '42501') {
+      // Le second parent recoit aussi les avis de paiement : le serveur ne lui
+      // ouvre pas la liste, ce n'est pas une panne.
+      final (:String titre, :String phrase) = _phraseRefus(
+        CausePaiementRefuse.titulaire,
+      );
+      etat = EtatSysteme(
+        nature: NatureEtat.accesRefuse,
+        titre: titre,
+        phrase: phrase,
+      );
     } else if (sansDonneesHorsLigne(lecture, horsLigne: horsLigne)) {
       // Sans reseau ni beneficiaires deja lus : le bandeau de `PageShell` dit
       // le reseau, le bloc dit ce qui manque.
@@ -800,6 +811,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           );
     final Widget? bandeau = _bandeau(liste);
     final Widget? fraisDus = _carteFraisDus(liste);
+    // Des frais de famille dans un paiement a verifier ne sont plus dans la
+    // dette : la page dit ou ils sont, au lieu de se taire.
+    final bool fraisAVerifier =
+        ref.watch(detteFamilleProvider).value?.aVerifier ?? false;
     // Personne n'a rien a payer (acces offert, mois deja payes, aucun creneau)
     // et la famille ne doit rien : chaque ligne dit pourquoi, sans total, sans
     // moyen de paiement ni « Payer ».
@@ -823,6 +838,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (bandeau != null) ...<Widget>[bandeau, Ecart.vXl],
+            if (fraisAVerifier) ...<Widget>[
+              const BandeauFraisAVerifier(),
+              Ecart.vXl,
+            ],
             if (fraisDus != null) ...<Widget>[fraisDus, Ecart.vXl],
             profils,
             if (paiement != null) ...<Widget>[Ecart.vXl, paiement],
@@ -833,6 +852,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (fraisAVerifier) ...<Widget>[
+          const BandeauFraisAVerifier(),
+          Ecart.vXl,
+        ],
         if (fraisDus != null) ...<Widget>[fraisDus, Ecart.vXl],
         // Les trois colonnes de la maquette 07 : profils, aide, paiement.
         Row(
@@ -1054,7 +1077,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         <(BeneficiaireRecharge, FinancesProfil)>[
           for (final BeneficiaireRecharge b in liste)
             for (final FinancesProfil f in profils)
-              if (f.profilId == b.id && aRegulariser(f)) (b, f),
+              if (f.profilId == b.id && b.aVerifier == null && aRegulariser(f))
+                (b, f),
         ];
     if (aRegler.isEmpty) return null;
     return Column(
@@ -1108,7 +1132,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     };
     // Un seul choix (H22) : la ligne du montant dit deja ce qui est paye ;
     // « Montant suggere » la repetait sans rien a choisir.
-    final String? suggere = switch (_unSeulChoix(b) ? null : b.montantSuggere) {
+    final String? suggere = switch (_unSeulChoix(b) || b.aVerifier != null
+        ? null
+        : b.montantSuggere) {
       final Montant m => t.adulte.recharge.montantSuggere(
         montant: libelleMontant(b, m) ?? formaterMontant(m),
       ),
@@ -1233,6 +1259,14 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// raison pour laquelle rien n'est propose. `null` quand la source ne
   /// l'explique pas (demonstration d'avant).
   Widget? _explication(BeneficiaireRecharge b, {required bool coche}) {
+    // Un paiement a verifier dit tout : ni offre, ni limite, ni « rien a
+    // payer ».
+    if (b.aVerifier case final PaiementAVerifier p) {
+      return BandeauAVerifier(
+        key: RechargeFoyerPage.explicationDe(b.id),
+        paiement: p,
+      );
+    }
     final Widget? principale = _explicationPrincipale(b, coche: coche);
     // Pourquoi les mois d'avance s'arretent (bourse) ou n'existent pas (acces
     // offert), et « un seul mois avant le debut des cours » meme quand l'offre

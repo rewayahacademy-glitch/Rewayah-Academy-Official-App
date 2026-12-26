@@ -63,11 +63,12 @@ void main() {
   ) async {
     final ServeurPaiement serveur = _serveur();
     await _ouvrir(tester, serveur);
+    final int ouverture = serveur.lectures;
     // L'autre parent paie decembre pendant que la page est ouverte.
     serveur.regler(<String>[_mariam]);
     await toucher(tester, _case(_mariam));
 
-    expect(serveur.lectures, 2);
+    expect(serveur.lectures, ouverture + 1);
     expect(serveur.verifications, <List<(String, int)>>[
       <(String, int)>[(_mariam, 1875)],
       <(String, int)>[(_mariam, 4725)],
@@ -93,9 +94,10 @@ void main() {
   ) async {
     final ServeurPaiement serveur = _serveur()..refuseTout = true;
     await _ouvrir(tester, serveur);
+    final int ouverture = serveur.lectures;
     await toucher(tester, _case(_mariam));
 
-    expect(serveur.lectures, 2);
+    expect(serveur.lectures, ouverture + 1);
     expect(serveur.verifications, hasLength(1));
     expect(find.text(t.adulte.recharge.verificationEchecTitre), findsNothing);
     expect(find.text(t.adulte.recharge.refusTitre), findsOneWidget);
@@ -232,10 +234,11 @@ void main() {
       'Reessayer renvoie les choix gardes', (WidgetTester tester) async {
     final ServeurPaiement serveur = _serveur();
     await _ouvrir(tester, serveur);
+    final int ouverture = serveur.lectures;
     serveur.panneVerification = TimeoutException('coupure');
     await toucher(tester, _case(_mariam));
 
-    expect(serveur.lectures, 1);
+    expect(serveur.lectures, ouverture);
     expect(find.text(t.adulte.recharge.verificationEchecTitre), findsOneWidget);
     expect(find.text(t.adulte.recharge.refusTitre), findsNothing);
     serveur.panneVerification = null;
