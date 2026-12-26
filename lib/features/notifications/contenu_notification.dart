@@ -684,6 +684,11 @@ String _remboursementDecide(Map<String, dynamic> params) {
       ),
       null => e.remboursementRefuseSansMotif,
     },
+    // La banque a refuse l'envoi : la phrase de la page du paiement.
+    ('echec', final int m, final String devise) =>
+      t.ficheEleve.mouvements.suiviRemboursement.echec(
+        montant: formaterMontant(Montant(m, devise)),
+      ),
     _ => e.inconnu,
   };
 }
