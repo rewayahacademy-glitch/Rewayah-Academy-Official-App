@@ -128,8 +128,13 @@ class ChronoSalle extends StatefulWidget {
     this.onBasculer,
     this.libelleBasculer,
     this.signes = const <Widget>[],
+    this.bref = false,
     super.key,
   });
+
+  /// Repliee, la ligne n'a que ses chiffres ([ChronoVivant.bref]) : ni marques
+  /// ni signes. Depliee, elle dit tout.
+  final bool bref;
 
   /// Les marques posees par la salle (presence, recitation) ; la pause y est
   /// ajoutee ici, d'apres l'instant.
@@ -254,6 +259,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
   }
 
   DateTime _maintenant() => _horloge()().toUtc();
+
+  bool get _bref => widget.bref && !widget.deplie;
 
   bool _finSonnee = false;
 
@@ -460,7 +467,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
             chrono: chrono,
             annonce: d.chrono.annonceDebutA(heure: heure),
             libelleFini: d.chrono.tempsPrevuEcoule,
-            libelleAvant: d.chrono.debutA(heure: heure),
+            libelleAvant: _bref ? heure : d.chrono.debutA(heure: heure),
+            bref: _bref,
             uneLigne: true,
             surface: widget.surfaceCapsule,
             sobre: true,
@@ -534,6 +542,7 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
       libelleApresFin: d.chrono.apresFin,
       libellePause: d.chrono.pause,
       pause: comptePause,
+      bref: _bref,
       uneLigne: true,
       surface: widget.surfaceCapsule,
       sobre: widget.sobre,
@@ -570,12 +579,13 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           vivant,
-          if (!deplie)
+          if (!deplie && !_bref)
             for (final MarqueChrono m in marques) ...<Widget>[
               Ecart.hSm,
               lue(m, point(m)),
             ],
-          for (final Widget signe in widget.signes) ...<Widget>[
+          for (final Widget signe
+              in _bref ? const <Widget>[] : widget.signes) ...<Widget>[
             Ecart.hSm,
             signe,
           ],

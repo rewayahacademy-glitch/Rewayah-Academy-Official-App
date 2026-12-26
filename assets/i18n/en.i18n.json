@@ -467,6 +467,7 @@
       "correct": "Fair network",
       "faible": "Weak network",
       "perdu": "Network lost",
+      "imageCoupee": "Image off",
       "onEntendMal": "{prenom} may be hard to hear.",
       "entendMal": "{prenom} may be hearing poorly.",
       "onVousEntendMal": "Your connection is weak: you may be hard to hear. Move closer to the Wi-Fi or close other apps.",
@@ -564,7 +565,7 @@
       }
     },
     "telephone": {
-      "ecrireAilleurs": "To write on the page or open the board, use a tablet or a computer."
+      "ecrireSurLaPage": "Write on the page"
     },
     "sortie": {
       "reduire": "Minimize the room",

@@ -1025,6 +1025,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// encore.
   bool _erreurCameraFermee = false;
 
+  /// Les essais de la camera : chacun redit son message.
+  int _essaisCamera = 0;
+
   /// Lot salle 3 : le pre-vol sait qu'il n'y a aucune camera ; un appui sur «
   /// camera » dit la phrase existante sans rien demander au navigateur.
   bool _cameraAbsente = false;
@@ -2578,6 +2581,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   );
 
   Future<void> _basculerCameraUneFois(bool ouverte) async {
+    if (!ouverte) _essaisCamera++;
     if (_erreurCameraFermee) setState(() => _erreurCameraFermee = false);
     if (!ouverte && ref.read(preVolProvider).value?.cameraDisponible == false) {
       setState(() => _cameraAbsente = true);
@@ -3233,6 +3237,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // Effacee des que la camera publie. L'appel recu ne passe plus ici (cette
       // couche se masque au telephone) ; il se dit en tete de la salle
       // ([CoucheAnnonceGeste]).
+      numeroAlerte: _essaisCamera,
       alerte: (moi?.camera ?? false) || _erreurCameraFermee
           ? null
           : _cameraAbsente
@@ -5495,11 +5500,11 @@ class _ErreurCamera extends StatelessWidget {
     final String cause = navigateur == null
         ? t.salle.cameraEchecAbsente
         : causeEchecCamera(navigateur);
-    // L'erreur de camera est une pilule translucente sous la ligne d'etat, dans
-    // la couche qui se masque, jamais un bloc qui pousse la page. Ce qui
+    // L'erreur de camera est une carte opaque (elle passe sur des visages)
+    // sous la ligne d'etat, dans la couche qui se masque, jamais un bloc qui pousse la page. Ce qui
     // manque, la cause et quoi faire (K-59) ; le message du navigateur va a la
     // supervision, pas a l'ecran.
-    final TextStyle style = palette.piluleSalle.applyTo(
+    final TextStyle style = palette.surfaceRaised.applyTo(
       textes.bodySmall ?? const TextStyle(),
     );
     // Le message et sa croix sont deux noeuds : le message s'annonce, la
@@ -5511,7 +5516,7 @@ class _ErreurCamera extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.sm),
         child: DecoratedBox(
-          decoration: palette.piluleSalle.decoration(
+          decoration: palette.surfaceRaised.decoration(
             borderRadius: AppRadius.arrondiLg,
           ),
           child: Padding(
@@ -5533,7 +5538,7 @@ class _ErreurCamera extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             t.salle.cameraEchec,
-                            style: palette.piluleSalle.applyTo(
+                            style: palette.surfaceRaised.applyTo(
                               textes.labelMedium ?? const TextStyle(),
                             ),
                           ),

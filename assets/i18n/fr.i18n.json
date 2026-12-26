@@ -467,6 +467,7 @@
       "correct": "Réseau correct",
       "faible": "Réseau faible",
       "perdu": "Réseau perdu",
+      "imageCoupee": "Image coupée",
       "onEntendMal": "On entend peut-être mal {prenom}.",
       "entendMal": "{prenom} entend peut-être mal.",
       "onVousEntendMal": "Votre connexion est faible\u00a0: on vous entend peut-être mal. Rapprochez-vous du Wi-Fi ou fermez les autres applications.",
@@ -564,7 +565,7 @@
       }
     },
     "telephone": {
-      "ecrireAilleurs": "Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur."
+      "ecrireSurLaPage": "Écrire sur la page"
     },
     "sortie": {
       "reduire": "Réduire la salle",

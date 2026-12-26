@@ -4399,6 +4399,7 @@ class _Traductions$salle$reseau$en extends Traductions$salle$reseau$fr {
 	@override String get correct => 'Fair network';
 	@override String get faible => 'Weak network';
 	@override String get perdu => 'Network lost';
+	@override String get imageCoupee => 'Image off';
 	@override String onEntendMal({required Object prenom}) => '${prenom} may be hard to hear.';
 	@override String entendMal({required Object prenom}) => '${prenom} may be hearing poorly.';
 	@override String get onVousEntendMal => 'Your connection is weak: you may be hard to hear. Move closer to the Wi-Fi or close other apps.';
@@ -4522,7 +4523,7 @@ class _Traductions$salle$telephone$en extends Traductions$salle$telephone$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get ecrireAilleurs => 'To write on the page or open the board, use a tablet or a computer.';
+	@override String get ecrireSurLaPage => 'Write on the page';
 }
 
 // Path: salle.sortie
