@@ -301,9 +301,11 @@ class _ReglesEtat extends ConsumerState<_Regles> {
       resultat = null;
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final ResultatRegles? recu = resultat;
     setState(() {
       _envoi = false;
-      switch (resultat) {
+      switch (recu) {
         case null:
           _message = t.admin.tirage.nonConfirmees;
         case ReglesRefusees(:final String motif):
@@ -316,7 +318,7 @@ class _ReglesEtat extends ConsumerState<_Regles> {
           _cle = nouvelleCleEnvoi();
       }
     });
-    if (resultat is ReglesEnregistrees) ref.invalidate(reglesTirageProvider);
+    if (recu is ReglesEnregistrees) ref.invalidate(reglesTirageProvider);
   }
 
   Future<void> _ajouterCible() async {

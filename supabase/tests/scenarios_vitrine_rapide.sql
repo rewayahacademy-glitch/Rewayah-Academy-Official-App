@@ -1,4 +1,5 @@
--- La vitrine plus rapide (migration 20261226370700) : le nouveau calcul rend exactement ce que rendait l'ancien.
+-- La vitrine plus rapide (20261226370700), toutes les saisons (20261226397000) : le calcul installé rend exactement ce que rend
+-- le juge, l'ancien calcul avec la même règle des saisons écrite autrement.
 -- L'ancien est rejoué à côté (_vitrine_ancien_of_nombres_profil.sql) sur 200 candidats et 40 enseignants fictifs, avec des
 -- classes, des demi-heures, des durées de 45, 60 et 90 minutes, plusieurs fuseaux et langues, puis sur une semaine complète.
 -- Aucune durée n'est exigée : elles sont seulement écrites, une machine chargée ne fait pas tomber le scénario.

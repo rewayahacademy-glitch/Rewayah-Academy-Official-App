@@ -1,6 +1,6 @@
 # Contrat de prestation de services d'enseignement
 
-*Version 2026-12-23, en vigueur depuis le 24/12/2026. Les nombres sont ceux des réglages du 24/12/2026.*
+*Version 2026-12-25, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 24/12/2026.*
 
 ## Les points importants
 
@@ -195,7 +195,7 @@ Le programme, les documents et l'application de l'académie lui appartiennent. V
 
 Un support que vous avez créé reste à vous. Si vous le déposez dans l'application, vous permettez à l'académie de l'utiliser gratuitement avec ses élèves, même après la fin du contrat. Vous pouvez demander qu'on en retire votre nom.
 
-Les familles de vos classes voient votre nom et votre photo. L'académie ne s'en sert pas pour sa publicité sans votre accord écrit.
+Dans l'application, les familles et les élèves voient votre prénom, l'initiale de votre nom et votre photo, sur la page « Nos enseignants » et dans vos classes. Votre fiche, sur cette page, montre aussi votre bio, vos langues, le pays de votre fuseau horaire, votre parcours coranique, les âges auxquels vous enseignez et votre expérience avec les débutants ; vous pouvez la relire à tout moment. L'académie ne publie rien de cela hors de l'application, et ne s'en sert pas pour sa publicité, sans votre accord écrit.
 
 ### 21. Les familles
 
@@ -249,10 +249,10 @@ Ce contrat existe en français, en anglais et en arabe. Vous le signez dans la l
 
 Ces textes font partie du contrat. Vous les lisez avant de signer et vous pouvez les imprimer :
 
-- annexe 1 : le code de conduite, version 2026-12-23 ;
+- annexe 1 : le code de conduite, version 2026-12-25 ;
 - annexe 2 : le cadre religieux et pédagogique, version 2026-11-07 ;
-- annexe 3 : les conditions de rémunération, version 2026-12-23 ;
-- annexe 4 : l'information sur les visites, les mesures et l'enregistrement, version 2026-12-23.
+- annexe 3 : les conditions de rémunération, version 2026-12-25 ;
+- annexe 4 : l'information sur les visites, les mesures et l'enregistrement, version 2026-12-25.
 
 Si une annexe contredit le contrat, le contrat l'emporte.
 

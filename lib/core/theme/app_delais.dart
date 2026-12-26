@@ -56,6 +56,24 @@ abstract final class AppDelais {
   /// jusque-la.
   static const Duration envoiMax = Duration(seconds: 30);
 
+  /// L'attente entre deux essais d'un cahier de fin de seance garde sur
+  /// l'appareil : le retour du reseau et le reveil de l'application le font
+  /// partir tout de suite ; ceci couvre un serveur qui ne repondait pas.
+  static const Duration nouvelEssaiCahier = Duration(minutes: 1);
+
+  /// Le temps laisse au coffre de l'appareil pour lire ou ecrire. Au-dela,
+  /// l'ecran et l'envoi continuent sans lui.
+  static const Duration coffreAppareil = Duration(seconds: 2);
+
+  /// Au-dela, un cahier garde sur l'appareil ne part plus tout seul :
+  /// l'enseignant le relit et l'envoie. Il a pu etre fait ailleurs, ou change de
+  /// sens.
+  static const Duration departSeulMax = Duration(days: 3);
+
+  /// Dans un navigateur, ce que personne n'a repris au bout de ce temps
+  /// s'efface : une session expiree jamais rouverte ne laisse rien derriere elle.
+  static const Duration gardeNavigateurMax = Duration(days: 30);
+
   /// Le temps laisse a la page pour partir (`pagehide`) apres un rechargement
   /// demande ; au-dela, l'ecran de mise a jour reste et dit « Le chargement est
   /// lent… » avec « Recharger » (il ne se retire jamais de lui-meme : le
@@ -146,6 +164,16 @@ abstract final class AppDelais {
 
   static const Duration relectureAncreMin = Duration(seconds: 5);
 
+  /// Au-dela, l'heure du serveur est tenue pour absente (elle se relit apres
+  /// [relectureAncreMin]), et une salle dont l'heure de fermeture est passee
+  /// n'attend plus la confirmation du serveur. Valeur proposee, non mesuree.
+  static const Duration heureServeurMax = Duration(seconds: 5);
+
+  /// Le temps pendant lequel l'horloge d'une seance dont ni le debut ni la fin
+  /// n'ont change n'est pas redemandee : un signal du serveur fait relire toutes
+  /// les familles d'une Classe a la fois. Valeur proposee, non mesuree.
+  static const Duration horlogeSeanceGardee = Duration(minutes: 10);
+
   /// L'attente maximale entre deux relectures de l'heure du serveur.
   static const Duration relectureAncreMax = Duration(minutes: 2);
 
@@ -192,6 +220,10 @@ abstract final class AppDelais {
   /// C3 PHOTOS DU CHAT : un age de depot illisible (reseau, base) est relu
   /// apres ce delai.
   static const Duration relectureAgeDepot = Duration(minutes: 1);
+
+  /// Au-dela, une page qui ne se relit plus dit l'heure de sa derniere lecture
+  /// (pilote, 25/12/2026).
+  static const Duration lectureAncienne = Duration(minutes: 3);
 
   /// C3 PHOTOS DU CHAT : apres la borne d'une image complete ([depotImageMax]),
   /// sa place dans la file est rendue au plus tard apres ce delai, meme si

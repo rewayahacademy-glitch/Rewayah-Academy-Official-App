@@ -74,8 +74,11 @@ List<Override> _surcharges({
   portAnnoncesProvider.overrideWithValue(
     AnnoncesSupabase(
       (String f, Map<String, dynamic> _) async => switch (f) {
-        'com_annonces_de_classe' => <String, dynamic>{
-          'annonces': deLaClasse,
+        'com_annonces_classe_page' => <String, dynamic>{
+          'lignes': deLaClasse,
+          'total': deLaClasse.length,
+          'suivant': null,
+          'taille': 3,
           'peut_publier': true,
         },
         'com_annonces_academie' => <String, dynamic>{

@@ -702,9 +702,9 @@ export const TEXTES: Record<string, Ligne> = {
     en: 'A new slot request is waiting to be handled: review it in the app.',
   },
   creneaux_classe_peut_ouvrir: {
-    fr: 'Un créneau a assez de demandes : la classe peut ouvrir, consultez-le dans l\'application.',
-    ar: 'لموعدٍ طلبات كافية ويمكن فتح الفصل: اطّلعوا عليه في التطبيق.',
-    en: 'A slot has enough requests: the class can open, see it in the app.',
+    fr: 'Un créneau a assez de demandes : la classe peut se créer, même sans enseignant. Consultez-le dans l\'application.',
+    ar: 'لموعدٍ طلبات كافية، ويمكن إنشاء الفصل حتى من دون معلم: اطّلعوا عليه في التطبيق.',
+    en: 'A slot has enough requests: the class can be created, even without a teacher. See it in the app.',
   },
   creneaux_demande_attend: {
     fr: 'Une ou plusieurs demandes de créneau attendent leur prise en charge : ouvrez la liste dans l\'application.',

@@ -1,12 +1,15 @@
 // Telephone couche : « Plus » s'ouvrait presque vide, la video de l'enseignant
 // ecrasait le menu (pilote, 25/12/2026). Tout le menu s'atteint, en defilant une
-// seule liste, et la video revient a la fermeture.
+// seule liste. Depuis le tableau couche (directeur, 25/12/2026), sa video n'est
+// plus sur la page du tout, « Plus » s'ouvre contre la bande de l'appel, et la
+// bande de l'ecriture cede sa place le temps du menu.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/phrase_classe/port_phrase_classe.dart';
+import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart'
     show BoutonAppel;
 import 'package:rewayah_academy/features/salle_seance/panneau_bibliotheque_salle.dart';
@@ -15,10 +18,11 @@ import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart'
 
 import '../../capture/outil_capture.dart';
 import '../../support/salle_chrono.dart';
-import '../../support/scene_salle.dart';
 
 final Finder _menu = find.byKey(TiroirCommandesTelephone.cle);
 final Finder _capsule = find.byType(CapsuleVideoTelephone);
+final Finder _ecriture = find.byKey(BandeEcriture.cle);
+final Finder _appel = find.byKey(BarreCommandesTelephone.cle);
 
 /// Le serveur ouvre « Écrire à la classe ».
 class _Ecrire implements PortPhraseClasse {
@@ -73,25 +77,22 @@ void main() {
           // La page est la ; on couche le telephone.
           tester.view.physicalSize = taille;
           await tester.pumpAndSettle();
-          if (!commandesVisibles(tester)) {
-            await ramenerCommandes(tester, const Offset(10, 120));
-          }
-          expect(_capsule, findsOneWidget);
+          expect(_capsule, findsNothing);
+          expect(_ecriture, findsOneWidget);
           await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(_menu, findsOneWidget);
-          expect(_capsule, findsNothing);
+          expect(_ecriture, findsNothing);
           expect(_defile, findsOneWidget);
 
           final Rect zone = tester.getRect(_defile);
-          final double barre = tester
-              .getRect(find.byKey(BarreCommandesTelephone.clePlus))
-              .top;
+          final Rect barre = tester.getRect(_appel);
           // De quoi montrer au moins une ligne entiere.
           expect(zone.height, greaterThanOrEqualTo(48 * echelle));
           expect(zone.top, greaterThanOrEqualTo(0));
-          expect(zone.bottom, lessThanOrEqualTo(barre));
+          expect(zone.bottom, lessThanOrEqualTo(taille.height));
+          expect(zone.overlaps(barre), isFalse);
           if (dossierCapture != null) {
             await capturerVue(
               tester,
@@ -125,10 +126,7 @@ void main() {
           await tester.tap(find.byKey(PanneauSeance.cleReduire).first);
           await tester.pumpAndSettle();
           expect(_menu, findsNothing);
-          if (!commandesVisibles(tester)) {
-            await ramenerCommandes(tester, const Offset(10, 120));
-          }
-          expect(_capsule, findsOneWidget);
+          expect(_ecriture, findsOneWidget);
         });
       }
     }
@@ -175,9 +173,12 @@ void main() {
         );
         tester.view.physicalSize = taille;
         await tester.pumpAndSettle();
-        if (!commandesVisibles(tester)) {
-          await ramenerCommandes(tester, const Offset(10, 120));
-        }
+        await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(BarreCommandesTelephone.cleEleves),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(BarreCommandesTelephone.cleEleves));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -191,18 +192,16 @@ void main() {
         await tester.pumpAndSettle();
         expect(eleve.first.hitTestable(), findsOneWidget);
         expect(
-          tester.getRect(feuille).bottom,
-          lessThanOrEqualTo(
-            tester.getRect(find.byKey(BarreCommandesTelephone.clePlus)).top,
-          ),
+          tester.getRect(feuille).overlaps(tester.getRect(_appel)),
+          isFalse,
         );
       });
     }
   }
 
   for (final double echelle in const <double>[1, 1.3, 2]) {
-    testWidgets('enseignant, 840, texte x$echelle : la barre est sur le cote, '
-        'la Bibliotheque s ouvre avec ses documents', (
+    testWidgets('enseignant, 840, texte x$echelle : la meme salle que sur un '
+        'petit telephone, la Bibliotheque s ouvre avec ses documents', (
       WidgetTester tester,
     ) async {
       await monterSalleChrono(
@@ -213,10 +212,7 @@ void main() {
       );
       tester.view.physicalSize = const Size(840, 390);
       await tester.pumpAndSettle();
-      expect(find.byKey(BarreCommandesTelephone.clePlus), findsNothing);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('salle-bibliotheque')),
-      );
+      await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(

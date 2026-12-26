@@ -227,17 +227,19 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
       erreur = libelleRefusAbsence(MotifAbsenceRefusee.inconnu);
     }
     if (!mounted) return;
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? refus = erreur;
     setState(() {
       _envoi = false;
-      _erreur = erreur;
-      if (erreur == null) {
+      _erreur = refus;
+      if (refus == null) {
         _annoncee = true;
         _depart = null;
         _retour = null;
         _cle = const Uuid().v4();
       }
     });
-    if (erreur == null) ref.invalidate(mesAbsencesPeriodeProvider);
+    if (refus == null) ref.invalidate(mesAbsencesPeriodeProvider);
   }
 
   @override

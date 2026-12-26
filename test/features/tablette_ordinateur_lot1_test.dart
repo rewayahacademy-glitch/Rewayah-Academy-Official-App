@@ -54,8 +54,9 @@ import '../support/demo/enseignant_demo.dart' show EcranDemoEnseignant;
 import '../support/ecrans_larges.dart';
 import '../support/ecrans_roles.dart' show monterEcranRouteur;
 import '../support/harnais.dart' show FausseSourceSession;
+import '../support/mois_de_cours.dart';
 import 'historique/support_historique.dart'
-    show libellePartielle23, monterHistorique;
+    show libellePartielle23, monterHistorique, seancesFoyerA;
 
 /// Les largeurs de l'ordre, sans le telephone.
 const List<Size> _larges = <Size>[
@@ -475,6 +476,10 @@ void main() {
   testWidgets('Suivi, $tabletteDebout : « Presence partielle » et sa duree '
       'tiennent sur une ligne', (WidgetTester tester) async {
     await _famille(tester, Routes.tuteurSuivi, tabletteDebout);
+    await ouvrirCours(
+      tester,
+      seancesFoyerA.firstWhere((Seance s) => s.id == 's-coupure'),
+    );
     _surUneLigne(tester, find.text(libellePartielle23));
     expect(tester.takeException(), isNull);
   });

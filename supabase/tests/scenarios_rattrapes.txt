@@ -90,6 +90,7 @@ isole scenarios_ge_socle.sql
 scenarios_gestes_du_serveur.sql
 scenarios_guide_avis.sql
 scenarios_guide_commentaires.sql
+scenarios_historique_du_mois.sql
 scenarios_horaires_minutes.sql
 scenarios_horaires_minutes_classes.sql
 scenarios_horaires_minutes_fin.sql
@@ -191,6 +192,10 @@ scenarios_salle2_langues_entretien.sql
 scenarios_salle_20_enseignant.sql
 scenarios_salle_second_appareil.sql
 scenarios_seance_numero.sql
+scenarios_seances_a_terminer.sql
+scenarios_observations_par_pages.sql
+# LISTES-SANS-FIN, point 4 (25/12) : les annonces d'une classe et les messages de l'académie, trois à la fois.
+scenarios_annonces_et_messages_par_pages.sql
 scenarios_sec1_praxis.sql
 scenarios_sec1_praxis_ar7.sql
 scenarios_sec_garde_4.sql
@@ -296,3 +301,16 @@ scenarios_paiement_a_verifier_suites.sql
 scenarios_paiement_a_verifier_verite.sql
 # La place lue et l'affichage suivent la personne ; chez un parent, ceux de l'enfant ; regarder n'écrit rien (24/12).
 scenarios_reprendre.sql
+# Le cahier par élève, étape 1 (25/12) : passages, envoi rejoué, proposition, absent, remplaçant, avis.
+scenarios_cahier_par_eleve.sql
+# La visite d'un parent (25/12, #1173) : son budget, et une visite ouverte pour avoir un jeton.
+scenarios_visite_parent_jeton.sql
+# Le nom de l'enseignant (25/12) : la famille lit le prénom et l'initiale, la direction le nom entier.
+scenarios_nom_enseignant_lecteur.sql
+# Contrats (25/12, #1172) : ce que la famille lit avant et après, une version remplacée ne se signe plus ; une seule cloche.
+isole scenarios_contrat_famille_photo.sql
+isole scenarios_contrat_une_cloche.sql
+# La demande de contrat dans « À faire » (25/12) ; signer ferme la ligne.
+isole scenarios_contrat_a_faire.sql
+# Le contrat de l'enseignant, article 20 (25/12) : ce qu'il lit avant et après, ses annexes identiques.
+isole scenarios_contrat_enseignant_photo.sql

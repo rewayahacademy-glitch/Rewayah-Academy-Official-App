@@ -71,6 +71,46 @@ void main() {
     }
   });
 
+  // La barre d'etat d'une tablette : la page s'en ecarte, sauf si la coquille a
+  // deja pose quelque chose au-dessus d'elle.
+  for (final (String auDessus, double largeur, bool bandeau, double reste)
+      in const <(String, double, bool, double)>[
+        ('rien', 1200, false, 24),
+        ('le bandeau', 1200, true, 0),
+        ('les icones sur leur rangee', 600, false, 0),
+        ('le bandeau et les icones', 600, true, 0),
+        ('la barre du telephone', 599, false, 0),
+      ]) {
+    testWidgets('marge du haut, au-dessus de la page : $auDessus', (
+      WidgetTester tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      tester.view
+        ..physicalSize = Size(largeur, 900)
+        ..devicePixelRatio = 1
+        ..padding = const FakeViewPadding(top: 24);
+      double? marge;
+      await tester.pumpWidget(
+        hote(
+          AdminShell(
+            domaines: domainesAdmin(voitDirection: true),
+            domaineActif: AdminDomaine.accueil,
+            onAller: (_) {},
+            onCompte: () {},
+            bandeau: bandeau ? const Text('Alerte') : null,
+            child: Builder(
+              builder: (BuildContext page) {
+                marge = MediaQuery.paddingOf(page).top;
+                return const PageShell(child: SizedBox());
+              },
+            ),
+          ),
+        ),
+      );
+      expect(marge, reste);
+    });
+  }
+
   testWidgets('sur telephone, le tiroir s ouvre au bouton menu', (
     WidgetTester tester,
   ) async {

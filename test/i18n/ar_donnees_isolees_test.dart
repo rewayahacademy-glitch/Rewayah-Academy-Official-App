@@ -118,7 +118,7 @@ void main() {
     expect(segmentsLatinsBrouilles('21 sept. 2026'), isNotEmpty);
     expect(segmentsLatinsBrouilles('\u2068Chapitre 1 (x)\u2069'), isEmpty);
     expect(segmentsLatinsBrouilles('Pages 24 à 26'), isEmpty);
-    expect(segmentsLatinsBrouilles('سيدة Amina'), isEmpty);
+    expect(segmentsLatinsBrouilles('السيدة Amina'), isEmpty);
     expect(segmentsLatinsBrouilles('بقيت 32 دقيقة'), isEmpty);
     expect(segmentsLatinsBrouilles('درس · Bonnes manières'), isEmpty);
     expect(segmentsLatinsBrouilles('درس (les bonnes)'), isNotEmpty);

@@ -462,6 +462,12 @@ void main() {
       findsNothing,
     );
     expect(find.text(t.salle.etagere.ouvrir), findsNothing);
+    // Les gestes du telephone sont en tete ; l'etagere est dessous.
+    await tester.drag(
+      find.byKey(const ValueKey<String>('bouton-tableau')),
+      const Offset(0, -260),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
     expect(
       find.byKey(const ValueKey<String>('bibliotheque-support-coran')),
       findsOneWidget,

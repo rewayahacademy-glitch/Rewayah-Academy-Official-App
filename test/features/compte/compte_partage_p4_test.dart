@@ -18,9 +18,7 @@ import 'package:rewayah_academy/core/capacites/port_support.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/identite/port_matricule.dart';
-import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
-import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
@@ -440,12 +438,7 @@ void capturesP4() {
                       const PortCapaciteEleveFactice(autonomes: <String>{'p1'}),
                     ),
                   // « Ma classe » : aucune seance passee (donnees de test).
-                  seancesDeMonSuiviProvider.overrideWith(
-                    (Ref _) async => const <Seance>[],
-                  ),
-                  presenceDuSuiviProvider.overrideWith(
-                    (Ref _) async => const <PresenceParticipant>[],
-                  ),
+                  serviceSuiviProvider.overrideWithValue(FauxServiceSuivi()),
                   notificationsAutoriseesProvider.overrideWith(
                     (Ref _) async => true,
                   ),

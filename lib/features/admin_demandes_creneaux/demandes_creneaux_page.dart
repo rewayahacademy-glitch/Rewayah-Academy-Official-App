@@ -767,12 +767,12 @@ class _TableCreneaux extends StatelessWidget {
               Ecart.vXs,
               StatusPill(
                 key: ValueKey<String>('cy-creneau-etat-${g.cle}'),
-                libelle: g.pretAOuvrir
+                libelle: g.pretAvecActif
                     ? k.pret
                     : g.seuilAtteint
                     ? k.seuilAtteint
                     : k.enAttente,
-                ton: g.pretAOuvrir
+                ton: g.pretAvecActif
                     ? TonEtat.succes
                     : g.seuilAtteint
                     ? TonEtat.avertissement
@@ -821,8 +821,10 @@ class _TableCreneaux extends StatelessWidget {
           titre: k.enseignants,
           flex: 2,
           // La meme phrase que le dossier du creneau.
-          texte: (GroupeCreneau g) =>
-              phraseEnseignantsCreneau(g.enseignantsPossibles),
+          texte: (GroupeCreneau g) => phraseEnseignantsCreneau(
+            g.enseignantsActifs,
+            candidats: g.candidatsARecevoir,
+          ),
         ),
         ColonneDonnees<GroupeCreneau>(
           titre: k.places,
