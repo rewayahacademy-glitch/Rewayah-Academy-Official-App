@@ -1,6 +1,8 @@
 # Les vidéos courtes : où on en est (page pour le directeur)
 
-Mise à jour : 25/12/2026, au soir.
+Mise à jour : 26/12/2026, à 6 h.
+
+**Depuis ce matin, votre session des réseaux tient toutes les vidéos**, comme vous l'avez demandé. Rien ne change dans les sorties prévues. Tout ce qu'il lui faut est sur une seule page : https://claude.ai/artifact/Su3nTkQYkSCwVJbPyHQpvi. Pour une vidéo, écrivez-lui directement.
 
 ## Ce que vous avez à regarder, dans cet ordre
 
@@ -9,6 +11,8 @@ Mise à jour : 25/12/2026, au soir.
 2. **Quatre passages à écouter, une minute, avant mardi 29 décembre à 9 h** : https://claude.ai/artifact/96ZVp3S63AkHLGEPKrPXJe. La voix y dit « paix et salut sur lui ». Vous l'avez permis si c'est bien prononcé : c'est à
    votre oreille de le dire. Sans réponse, ces vidéos sortent aux dates prévues.
 3. **« Une seule sourate » (35)** : la phrase d'avant, ou la phrase corrigée. C'est tout en haut de votre page des vidéos : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH.
+
+4. **« Où va l'argent ? », pour TikTok, avant lundi 28 décembre à 19 h** : https://claude.ai/artifact/6L22oiGqr77m6HYKzTE8BT#tiktok-29. La même vidéo, sans le passage sur les cartes bancaires. Attendez l'essai de samedi soir : il dira si elle sert vraiment.
 
 ## Ce qui est vrai en premier
 

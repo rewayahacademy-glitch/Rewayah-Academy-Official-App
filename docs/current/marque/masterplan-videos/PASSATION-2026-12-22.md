@@ -3,6 +3,17 @@
 La session qui a produit les 11 vidéos s'arrête ici. Tout ce qu'il faut pour continuer est dans ce fichier, dans le dépôt
 et dans le dépôt Hugging Face **privé** `rewayah/voix-rewayah`. Ne rien redemander au directeur qui soit écrit ici.
 
+## LA SESSION DES RÉSEAUX TIENT TOUTES LES VIDÉOS (directeur, 26/12/2026, 5 h 50 UTC)
+
+**« tout ce qui est vidéo est laissé à la session de réseaux sociaux »**, dit au pilote. Ce qui est programmé part comme prévu, rien ne se supprime. La session « Vidéos Rewayah » est au repos, sans ronde : ses huit rappels sont éteints (pas effacés).
+
+- **La page unique : https://claude.ai/artifact/Su3nTkQYkSCwVJbPyHQpvi** (privée). Ce qui reste à faire avec les dates, les 48 sorties programmées jusqu'au 5 janvier avec leur film, le blocage de TikTok, la règle des voix, où prendre chaque film définitif, et 32 films à télécharger. La session des réseaux travaille sur l'ordinateur
+  du directeur : elle n'a pas accès à la réserve privée, et nos messages ne lui arrivent pas (le pilote lui parle dans le document « PONT »).
+- **Ce qui n'était pas fait à ce moment-là** : « Et le lien ? » sur YouTube (lundi 28, 18 h 46) ; « Où va l'argent ? » sur TikTok (mardi 29), à remplacer par sa version sans les cartes si le directeur la garde, à mettre en brouillon sinon ; les films 14 et 24, à échanger s'il garde
+  les nouveaux ; la suite après le 5 janvier (`plan.json`, 60 vidéos datées).
+- **La version TikTok du grand film** (`courts-parents/tiktok-grand-debout.mp4`, 3 min 20, empreinte `f557945f5c51a032`) ne nomme plus aucune carte, mais **sa fin dit encore « Inscrivez votre enfant »** : la fabrique doit la changer avant qu'on la montre au directeur.
+- **Une session qui reprendrait la fabrication** : la compétence `videos-rewayah`, puis la suite de ce fichier. Tout le reste ici est l'historique.
+
 ## 00. État au 22/12/2026, soir (lire avant tout le reste)
 
 **Le directeur a gardé les 78 premières vidéos (« Les vidéos, elles sont confirmées ») et a demandé trois choses : publier dès maintenant,

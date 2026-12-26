@@ -1,5 +1,7 @@
 # Passation à la session des réseaux (écrite le 24/12/2026, à jour le 25/12 à 9 h, valable jusqu'au 5 janvier ; heures de Guinée)
 
+**26/12/2026, 5 h 50, décision du directeur : « tout ce qui est vidéo est laissé à la session de réseaux sociaux ». Commence par la page unique, à jour : https://claude.ai/artifact/Su3nTkQYkSCwVJbPyHQpvi. Ci-dessous, partout où il est écrit que la session « Vidéos » crée, pose, retient ou vérifie, c'est maintenant toi. Les règles et les pièges (2 à 4, 10 à 18) restent vrais.**
+
 1. **Qui fait quoi.** Le directeur décide, le pilote arbitre, tu conduis les réseaux dans le navigateur du directeur. La session « Vidéos Rewayah » programme et relit aussi dans Buffer et Metricool, et ses messages ne t'arrivent pas (le pilote te parle dans le document « PONT » ; depuis la relève du 25/12, demandée par le directeur, c'est la session « Pilote des sessions Rewayah ») : **avant chaque geste, relis l'outil par date, et ne refais jamais ce qui y est déjà.**
 2. **Comptes.** Facebook : page RewayahAcademy. TikTok : @rewayah.academy. YouTube : Rewayah Academy. Instagram : @rewayahacademy. X : @rewayahA48452, relié à aucun outil. WhatsApp officiel : +44 20 4620 6465.
 3. **Buffer, gratuit** (Facebook, TikTok, YouTube) : dix publications d'avance par réseau, les trois files sont pleines ; un court YouTube par 24 heures (au-delà, l'envoi échoue), donc 24 heures et quelques minutes entre deux ; pas d'image à soi pour Facebook.
