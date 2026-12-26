@@ -1045,6 +1045,12 @@ export const MOTIFS_ARGENT: Record<string, Record<string, Record<LangueBase, str
       ar: 'لم توافق الإدارة على طلب الاسترداد: السبب في التطبيق.',
       en: 'Your refund was not approved: read the reason in the app.',
     },
+    // La banque a refuse l'envoi : l'argent n'est pas arrive.
+    echec: {
+      fr: 'Votre remboursement n\'a pas abouti, l\'académie s\'en occupe : voyez le détail dans l\'application.',
+      ar: 'لم يكتمل ردّ المبلغ إليكم، والأكاديمية تتولّى الأمر: التفاصيل في التطبيق.',
+      en: 'Your refund did not go through and the academy is taking care of it: see the details in the app.',
+    },
   },
 }
 

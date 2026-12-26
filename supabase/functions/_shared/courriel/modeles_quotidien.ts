@@ -44,7 +44,7 @@ const capacites = (d: Donnees) =>
   d.invitation === true ? 'invitation' : d.invitation_acceptee === true ? 'acceptee'
     : d.invitation_refusee === true ? 'refusee' : 'x'
 const decisionRemboursement = (d: Donnees) =>
-  d.etat === 'acceptee' || d.etat === 'refusee' ? d.etat : 'x'
+  d.etat === 'acceptee' || d.etat === 'refusee' || d.etat === 'echec' ? d.etat : 'x'
 const direction = (d: Donnees) => d.portee === 'direction' ? 'direction' : 'x'
 // H19-D (S2-7) : le lien ouvre le dossier du candidat (sa reference) ; sinon la liste, avec son bouton d'avant.
 const dossier = (d: Donnees) => ouvreUnDossier(d, '/admin/personnes/candidatures') ? 'dossier' : 'x'
@@ -476,26 +476,31 @@ export const QUOTIDIEN: Record<string, Entree> = {
         x: ['Un remboursement est demandé', 'Un remboursement est demandé', 'Un remboursement est demandé.', 'Ouvrir la finance'],
         acceptee: ['Votre remboursement est accepté', 'Votre remboursement est accepté', 'Votre demande de remboursement est acceptée. La somme et la suite sont dans l’application.', 'Voir la demande'],
         refusee: ['Votre remboursement n’est pas accepté', 'Votre remboursement n’est pas accepté', 'Votre demande de remboursement n’est pas acceptée. Le motif est dans l’application.', 'Voir le motif'],
+        echec: ['Votre remboursement n’a pas abouti', 'Votre remboursement n’a pas abouti', 'La banque n’a pas accepté l’envoi : l’argent n’est pas arrivé. L’académie s’en occupe. Le détail est dans l’application.', 'Voir le détail'],
       },
       en: {
         x: ['A refund is requested', 'A refund is requested', 'A refund is requested.', 'Open finance'],
         acceptee: ['Your refund has been approved', 'Your refund has been approved', 'Your refund request has been approved. The amount and what happens next are in the app.', 'See the request'],
         refusee: ['Your refund was not approved', 'Your refund was not approved', 'Your refund request was not approved. The reason is in the app.', 'See the reason'],
+        echec: ['Your refund did not go through', 'Your refund did not go through', 'The bank did not accept the transfer, so the money has not arrived. The academy is taking care of it. The details are in the app.', 'See the details'],
       },
       ar: {
         x: ['طُلب استرداد', 'طُلب استرداد', 'طُلب استرداد مبلغ.', 'فتح المالية'],
         acceptee: ['وافقنا على طلب الاسترداد', 'وافقنا على طلب الاسترداد', 'وافقت الإدارة على إعادة المبلغ إليكم. تجدون قيمته وما يلي ذلك في التطبيق.', 'عرض الطلب'],
         refusee: ['لم يُقبل طلب الاسترداد', 'لم يُقبل طلب الاسترداد', 'لم توافق الإدارة على إعادة المبلغ. تجدون السبب في التطبيق.', 'عرض السبب'],
+        echec: ['لم يكتمل ردّ المبلغ', 'لم يكتمل ردّ المبلغ', 'لم يقبل المصرف التحويل، فلم يصلكم المبلغ. الأكاديمية تتولّى الأمر، وتجدون التفاصيل في التطبيق.', 'عرض التفاصيل'],
       },
       es: {
         x: ['Se solicita un reembolso', 'Se solicita un reembolso', 'Se solicita un reembolso.', 'Abrir finanzas'],
         acceptee: ['Su reembolso está aceptado', 'Su reembolso está aceptado', 'Su solicitud de reembolso está aceptada. El importe y los siguientes pasos están en la aplicación.', 'Ver la solicitud'],
         refusee: ['Su reembolso no está aceptado', 'Su reembolso no está aceptado', 'Su solicitud de reembolso no está aceptada. El motivo está en la aplicación.', 'Ver el motivo'],
+        echec: ['Su reembolso no se ha completado', 'Su reembolso no se ha completado', 'El banco no aceptó el envío: el dinero no ha llegado. La academia se ocupa de ello. Los detalles están en la aplicación.', 'Ver los detalles'],
       },
       pt: {
         x: ['É pedido um reembolso', 'É pedido um reembolso', 'É pedido um reembolso.', 'Abrir as finanças'],
         acceptee: ['O seu reembolso foi aceite', 'O seu reembolso foi aceite', 'O seu pedido de reembolso foi aceite. O valor e os próximos passos estão na aplicação.', 'Ver o pedido'],
         refusee: ['O seu reembolso não foi aceite', 'O seu reembolso não foi aceite', 'O seu pedido de reembolso não foi aceite. O motivo está na aplicação.', 'Ver o motivo'],
+        echec: ['O seu reembolso não foi concluído', 'O seu reembolso não foi concluído', 'O banco não aceitou o envio: o dinheiro não chegou. A academia está a tratar do assunto. Os detalhes estão na aplicação.', 'Ver os detalhes'],
       },
     },
   },

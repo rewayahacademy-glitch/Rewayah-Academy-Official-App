@@ -1093,8 +1093,9 @@ Deno.test('S2b : le push dit le mois rembourse et la reponse a la demande, sans 
   for (const l of ['fr', 'ar', 'en']) {
     const textes = [t('acces_suspendu_paiement', 'foyer', l, 'remboursement'), t('acces_suspendu_paiement', 'foyer', l, null),
       t('remboursement_demande', 'foyer', l, 'acceptee'), t('remboursement_demande', 'foyer', l, 'refusee'),
+      t('remboursement_demande', 'foyer', l, 'echec'),
       t('remboursement_demande', 'foyer', l, null), t('remboursement_demande', 'direction', l, null)]
-    assertEquals(new Set(textes).size, 6, l)
+    assertEquals(new Set(textes).size, 7, l)
     for (const x of textes) assert(x.length <= 120 && !/[—–\d]/.test(x), x)
   }
   assert(t('acces_suspendu_paiement', 'foyer', 'fr', 'remboursement').startsWith('Votre mois est remboursé'))
