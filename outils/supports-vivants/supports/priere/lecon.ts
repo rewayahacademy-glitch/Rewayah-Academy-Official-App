@@ -19,10 +19,10 @@ export const decorSalle = (m: Monde) => {
 };
 
 /**
- * Le redressement : le dos qui se relève, les mains qui montent (texte relu, 2.3). Ce que font les mains une fois debout, le texte ne le dit pas : aucun
- * dessin ne l'affirme (relecteur, 26/12/2026).
+ * Le redressement : le dos qui se relève, les mains levées « comme au début » (texte relu, 2.3). Ce que font les mains une fois debout, le texte ne le dit
+ * pas : aucun dessin ne l'affirme (relecteur, 26/12/2026). Plus tôt dans le mouvement, elles passent devant la poitrine : on croirait qu'elles y restent.
  */
-const REDRESSE = ["incline", "mains"] as const, EN_CHEMIN = 0.6;
+const REDRESSE = ["incline", "mains"] as const, EN_CHEMIN = 0.8;
 const SE_REDRESSE = () => dessinCorps(enChemin([...REDRESSE], EN_CHEMIN)) + '<path d="M812 520 V 300 M756 356 L 812 296 L 868 356" fill="none" stroke="#8652E6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>';
 
 /** Le corps vivant : une suite de positions, et où il en est. */
@@ -126,7 +126,7 @@ export class Priere extends Support {
    * deux prosternations (2.5) ; puis, après le tachahhoud, le salut (2.8).
    */
   private async ordre() {
-    const m = this.monde, D = (p: NomPosition, f = 0) => dessinCorps(POSITIONS[p], f), L = [{ d: D("mains"), n: "Debout" }, { d: D("incline"), n: "On s'incline" }, { d: SE_REDRESSE(), n: "On se redresse" }, { d: D("prosterne"), n: "On se prosterne" }, { d: D("assis"), n: "On s'assoit" }, { d: D("prosterne"), n: "On se prosterne encore" }, { d: D("assis", 1), n: "Le salut" }];
+    const m = this.monde, D = (p: NomPosition, f = 0) => dessinCorps(POSITIONS[p], f), L = [{ d: D("debout"), n: "Debout" }, { d: D("incline"), n: "On s'incline" }, { d: SE_REDRESSE(), n: "On se redresse" }, { d: D("prosterne"), n: "On se prosterne" }, { d: D("assis"), n: "On s'assoit" }, { d: D("prosterne"), n: "On se prosterne encore" }, { d: D("assis", 1), n: "Le salut" }];
     const melange = [3, 6, 1, 4, 0, 5, 2], X = [875, 625, 375, 125, 750, 500, 250], N = L.length; this.sobre = false; this.lance("pe34", "pa13", "pd14"); this.consigne("Touche les gestes dans l'ordre.", "Touchez les gestes dans l'ordre.");
     const cartes = melange.map((g, j) => { const c = new Corps(m, `<path d="${arche(222, 264)}" fill="${m.theme.carte}" ${this.vous ? `stroke="${m.theme.filet}" stroke-width="5"` : ""}/><g class="geste">${L[g].d}</g>`, { x: X[j], y: 1200, k: 0.8 }); /* le dessin remplit la carte, posé sur son bord */ const q = c.g.querySelector<SVGGElement>(".geste")!, b = q.getBBox(), k = Math.min(196 / b.width, 206 / b.height); q.setAttribute("transform", `translate(${(-(b.x + b.width / 2) * k).toFixed(1)} ${(122 - (b.y + b.height) * k).toFixed(1)}) scale(${k.toFixed(3)})`); setTimeout(() => c.vers({ y: j < 4 ? 452 : 734, k: 1 }), j * 70); return { c, g, mise: false }; });
     const places = L.map((_, j) => new Corps(m, `<path d="${arche(118, 146)}" fill="${m.theme.filet}"/><text class="latin" text-anchor="middle" y="26" font-size="62" fill="${m.theme.encre}" opacity=".6">${j + 1}</text>`, { x: 914 - j * 138, y: -140 })); places.forEach((p, j) => setTimeout(() => p.vers({ y: 168 }), j * 50));
