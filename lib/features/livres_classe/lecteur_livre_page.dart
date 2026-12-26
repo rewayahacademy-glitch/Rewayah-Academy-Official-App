@@ -69,6 +69,7 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
     super.key,
     this.onRetour,
     this.onJouer,
+    this.onEcouter,
   });
 
   /// Le livre.
@@ -79,8 +80,14 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
 
   /// Ouvre le jeu d'une lecon, a la taille du livre ; `null` : ce livre n'en a
   /// pas. « Jouer » ne se montre que sur les pages qui ont un jeu : la partie
-  /// « Les lettres » (`lettres_du_jeu.dart`).
+  /// « Les lettres » (`lettres_du_jeu.dart`), et chaque page d'un livre dessine
+  /// qui se joue ([LivreClasse.seJoue]) : la lecon est alors le nom du geste,
+  /// tel que le livre l'ecrit.
   final void Function(String lecon, AgeLivre age)? onJouer;
+
+  /// Ouvre la sourate et le premier verset de la page, a ecouter et a repeter ;
+  /// `null` : ce livre ne s'ecoute pas.
+  final void Function(LieuLivre lieu, AgeLivre age)? onEcouter;
 
   /// La cle de la fleche de retour.
   static const Key retourKey = ValueKey<String>('livre-classe-retour');
@@ -96,6 +103,9 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
 
   /// La cle de « Jouer ».
   static const Key jouerKey = ValueKey<String>('livre-classe-jouer');
+
+  /// La cle de « Ecouter ».
+  static const Key ecouterKey = ValueKey<String>('livre-classe-ecouter');
 
   /// La cle du titre et du lieu.
   static const Key enteteKey = ValueKey<String>('livre-classe-entete');
@@ -423,18 +433,42 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   }
 
   /// Le jeu de la lecon ouverte ; `null` : cette page n'en a pas.
-  VoidCallback? _jeu(EndroitDuLecteur ici, int page) {
-    final void Function(String, AgeLivre)? ouvrir = widget.onJouer;
-    if (ouvrir == null || ici.partie != PartieLivre.lettres) return null;
+  _Geste? _geste(EndroitDuLecteur ici, int page) {
+    final void Function(String, AgeLivre)? jouer = widget.onJouer;
+    final void Function(LieuLivre, AgeLivre)? ecouter = widget.onEcouter;
+    final bool joue = _livre.seJoue || ici.partie == PartieLivre.lettres;
+    if (ecouter == null && (jouer == null || !joue)) return null;
     final VoletLivre volet = ici.volet;
     final LivreLu? lu = _fichier(volet.fichier).value;
     if (lu == null) return null;
     final String version = ici.reglage.version(_livre);
     final LieuLivre lieu = lu.page(version, page - volet.etat.premier + 1).lieu;
+    final AgeLivre age = ici.reglage.age;
+    if (ecouter != null) {
+      return _Geste(
+        cle: LecteurLivrePage.ecouterKey,
+        libelle: t.livresClasse.ecouter,
+        detail: t.livresClasse.ecouterDetail(livre: titreLivreClasse(_livre)),
+        onPress: () => ecouter(lieu, age),
+      );
+    }
+    if (_livre.seJoue) {
+      final String geste = lu.chapitres(version)[lieu.chapitre].titre;
+      return _Geste(
+        cle: LecteurLivrePage.jouerKey,
+        libelle: t.livresClasse.jouer,
+        detail: t.livresClasse.jouerLivre(livre: titreLivreClasse(_livre)),
+        onPress: () => jouer!(geste, age),
+      );
+    }
     final String? lecon = lu.chapitres(version)[lieu.chapitre - 1].code;
     if (!lettresDuJeu.containsKey(lecon)) return null;
-    final AgeLivre age = ici.reglage.age;
-    return () => ouvrir(lecon!, age);
+    return _Geste(
+      cle: LecteurLivrePage.jouerKey,
+      libelle: t.livresClasse.jouer,
+      detail: t.livresClasse.jouerDetail,
+      onPress: () => jouer!(lecon!, age),
+    );
   }
 
   /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
@@ -566,9 +600,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     };
     final bool couche = _telephoneCouche(context);
     final bool telephone = !AppGabarit.de(context).estLarge || couche;
-    final VoidCallback? jouer = ici == null || page == null
+    final _Geste? geste = ici == null || page == null
         ? null
-        : _jeu(ici, page);
+        : _geste(ici, page);
 
     return PageImmersive(
       registre: RegistreImmersif.lecture,
@@ -580,8 +614,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         demande: ici?.demande,
         page: page,
         enfant: enfant,
-        // Telephone couche : pas de barre en bas, « Jouer » monte ici.
-        onJouer: couche ? jouer : null,
+        // Telephone couche : pas de barre en bas, « Jouer » ou « Ecouter »
+        // monte ici.
+        geste: couche ? geste : null,
         onRetour: widget.onRetour,
         choixOuvert: _choixOuvert,
         onReglages: _basculerChoix,
@@ -662,14 +697,14 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
                         reglage: ici.reglage,
                         page: page,
                         onAller: _allerA,
-                        onJouer: jouer,
+                        geste: geste,
                       )
                     : _PagesEncadrees(
                         livre: _livre,
                         reglage: ici.reglage,
                         page: page,
                         onAller: _allerA,
-                        onJouer: jouer,
+                        geste: geste,
                       ),
               ),
             ),
@@ -677,17 +712,26 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   }
 }
 
-/// « Jouer » : les points des lettres de la page ouverte.
-class _Jouer extends StatelessWidget {
-  const _Jouer({required this.onPress});
+/// Ce que la page ouverte permet en plus de se lire : « Jouer » (les points de
+/// ses lettres), « Ecouter » (ses versets, et les repeter).
+class _Geste extends StatelessWidget {
+  const _Geste({
+    required this.cle,
+    required this.libelle,
+    required this.detail,
+    required this.onPress,
+  });
 
+  final Key cle;
+  final String libelle;
+  final String detail;
   final VoidCallback onPress;
 
   @override
   Widget build(BuildContext context) => ActionPrincipale(
-    key: LecteurLivrePage.jouerKey,
-    libelle: t.livresClasse.jouer,
-    libelleSemantique: t.livresClasse.jouerDetail,
+    key: cle,
+    libelle: libelle,
+    libelleSemantique: detail,
     compacte: true,
     pilule: true,
     pleineLargeur: false,
@@ -795,11 +839,11 @@ class _Entete extends ConsumerWidget {
     required this.onAllerA,
     required this.enfant,
     this.onRetour,
-    this.onJouer,
+    this.geste,
     super.key,
   });
 
-  final VoidCallback? onJouer;
+  final _Geste? geste;
   final LivreClasse livre;
 
   /// L'enfant avec qui un parent lit, ou `null`.
@@ -880,10 +924,7 @@ class _Entete extends ConsumerWidget {
             ],
           ),
         ),
-        if (onJouer case final VoidCallback jouer) ...<Widget>[
-          Ecart.hSm,
-          _Jouer(onPress: jouer),
-        ],
+        if (geste case final _Geste geste) ...<Widget>[Ecart.hSm, geste],
         if (r != null) ...<Widget>[
           Ecart.hSm,
           BoutonDuMode(
@@ -1130,11 +1171,11 @@ class _Feuilletage extends StatefulWidget {
     required this.reglage,
     required this.page,
     required this.onAller,
-    required this.onJouer,
+    required this.geste,
     super.key,
   });
 
-  final VoidCallback? onJouer;
+  final _Geste? geste;
   final LivreClasse livre;
   final ReglageLivre reglage;
   final int page;
@@ -1264,10 +1305,7 @@ class _FeuilletageEtat extends State<_Feuilletage> {
                 libelleSuivant: t.eleve.coran.pageSuivante,
                 onPrecedent: precedente,
                 onSuivant: suivante,
-                action: switch (widget.onJouer) {
-                  final VoidCallback jouer => _Jouer(onPress: jouer),
-                  null => null,
-                },
+                action: widget.geste,
               ),
             ),
           ),
@@ -1285,10 +1323,10 @@ class _PagesEncadrees extends StatelessWidget {
     required this.reglage,
     required this.page,
     required this.onAller,
-    required this.onJouer,
+    required this.geste,
   });
 
-  final VoidCallback? onJouer;
+  final _Geste? geste;
   final LivreClasse livre;
   final ReglageLivre reglage;
   final int page;
@@ -1354,7 +1392,7 @@ class _PagesEncadrees extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
         // « Jouer » demande une cible entiere : le pied s'ouvre un peu.
-        final double pied = onJouer == null
+        final double pied = geste == null
             ? AppSpacing.xxxl
             : AppSpacing.titreEcran;
         final double hauteur = c.maxHeight - pied;
@@ -1434,9 +1472,9 @@ class _PagesEncadrees extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (onJouer case final VoidCallback jouer) ...<Widget>[
+                  if (geste case final _Geste geste) ...<Widget>[
                     Ecart.hMd,
-                    _Jouer(onPress: jouer),
+                    geste,
                   ],
                 ],
               ),

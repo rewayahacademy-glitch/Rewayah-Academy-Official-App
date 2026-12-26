@@ -26485,6 +26485,9 @@
     "femme": "امرأة",
     "jouer": "العب",
     "jouerDetail": "العب بنقاط الحروف",
+    "jouerLivre": "العب مع بلال وخديجة: ⁨{livre}⁩",
+    "ecouter": "استمع",
+    "ecouterDetail": "استمع وكرّر: ⁨{livre}⁩",
     "jeuPoints": {
       "titre": "النقاط",
       "fermer": "العودة إلى الكتاب",
