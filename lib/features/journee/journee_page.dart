@@ -1836,7 +1836,7 @@ class _ATerminer extends ConsumerWidget {
         LumiereAutour(
           nature: lumiere,
           child: _LignesATerminer(
-            lignes: premiere.lignes
+            lignes: _parDate(premiere)
                 .take(maximumATerminer)
                 .toList(growable: false),
             enFile: enFile,
@@ -1878,7 +1878,7 @@ class ListeATerminerPage extends ConsumerWidget {
               icone: AppIcons.cahier,
             ),
             construire: (PageATerminer page) =>
-                _LignesATerminer(lignes: page.lignes, enFile: enFile),
+                _LignesATerminer(lignes: _parDate(page), enFile: enFile),
           ),
         ),
       ),
@@ -2049,12 +2049,21 @@ class _EchecLecture extends ConsumerWidget {
   }
 }
 
+/// La plus ancienne d'abord : le serveur range a part les seances sans present,
+/// ce qu'une liste de dates ne dit pas. Au-dela d'une page, son ordre reste : une
+/// ligne ne change pas de place quand la suite arrive.
+List<LigneATerminer> _parDate(PageATerminer page) => page.total > page.taille
+    ? page.lignes
+    : (List<LigneATerminer>.of(page.lignes)..sort(
+        (LigneATerminer a, LigneATerminer b) => a.debut.compareTo(b.debut),
+      ));
+
 /// Une ligne par seance ; l'appui ouvre son point de fin de seance, qu'il y ait
 /// eu des presents ou non (une seule page, directeur, 26/12/2026).
 class _LignesATerminer extends ConsumerWidget {
   const _LignesATerminer({required this.lignes, required this.enFile});
 
-  /// Les seances, dans l'ordre du serveur.
+  /// Les seances, dans l'ordre a montrer.
   final List<LigneATerminer> lignes;
 
   /// Celles dont un ancien cahier, valide sans reseau, attend l'envoi.

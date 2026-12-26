@@ -2646,7 +2646,7 @@
       "pointAttendu": "بانتظار الكتابة",
       "pointTitre": "آخر ملخّص لنهاية الحصة",
       "reglagesClasse": "إعدادات الفصل",
-      "reglagesClasseDetail": "الاستراحة أثناء الحصة، بطاقات الفصل، السور المراد سحبها",
+      "reglagesClasseDetail": "الاستراحة أثناء الحصة، بطاقات الفصل، السور التي سُمّعت",
       "reglagesDeplier": "فتح",
       "reglagesReplier": "طيّ",
       "elevesTitre": "الطلاب",
@@ -24990,7 +24990,7 @@
       "aConfirmer": "للتأكيد"
     },
     "derniereFois": "توقّف في المرة السابقة عند ⁨{ou}⁩.",
-    "tire": "هو من نستمع إليه اليوم في مقطع سبقت دراسته.",
+    "tire": "كان ينبغي أن تسمعه في هذه الحصة في مقطع سبق أن دُرس.",
     "choisirPassage": "اختيار المقطع",
     "quelDocument": "أي وثيقة؟",
     "changerDocument": "تغيير الوثيقة",

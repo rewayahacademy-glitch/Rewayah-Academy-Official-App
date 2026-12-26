@@ -6592,8 +6592,8 @@ class Traductions$cahierEleve$fr {
 	/// fr: 'Dernier arrêt : {ou}.'
 	String derniereFois({required Object ou}) => 'Dernier arrêt : ${ou}.';
 
-	/// fr: 'Il fallait l'écouter aujourd'hui sur un passage déjà vu.'
-	String get tire => 'Il fallait l\'écouter aujourd\'hui sur un passage déjà vu.';
+	/// fr: 'Il fallait l'écouter à ce cours, sur un passage déjà vu.'
+	String get tire => 'Il fallait l\'écouter à ce cours, sur un passage déjà vu.';
 
 	/// fr: 'Choisir le passage'
 	String get choisirPassage => 'Choisir le passage';
@@ -24639,8 +24639,8 @@ class Traductions$enseignant$ficheGroupe$fr {
 	/// fr: 'Réglages de la classe'
 	String get reglagesClasse => 'Réglages de la classe';
 
-	/// fr: 'Pause pendant la séance, cartes de la classe, sourates à retirer'
-	String get reglagesClasseDetail => 'Pause pendant la séance, cartes de la classe, sourates à retirer';
+	/// fr: 'Pause pendant la séance, cartes de la classe, sourates récitées'
+	String get reglagesClasseDetail => 'Pause pendant la séance, cartes de la classe, sourates récitées';
 
 	/// fr: 'Ouvrir'
 	String get reglagesDeplier => 'Ouvrir';

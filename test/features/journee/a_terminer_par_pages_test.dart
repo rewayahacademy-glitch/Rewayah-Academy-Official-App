@@ -104,8 +104,8 @@ void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   group('La page', () {
-    testWidgets('cinquante-sept seances : vingt a la fois, les points d abord, '
-        'le cahier a la fin', (WidgetTester tester) async {
+    testWidgets('cinquante-sept seances : vingt a la fois, les seances '
+        'avec presents d abord', (WidgetTester tester) async {
       final _Service service = _Service()..aTerminerRendu = _lignes(56);
       await _ouvrir(tester, service, route: Routes.enseignantATerminer);
       await stabiliser(tester);
@@ -121,9 +121,9 @@ void main() {
       expect(trancheMontree(tester), '41-57 sur 57');
       expect(_point('s56'), findsOneWidget);
       expect(
-        find.text(t.pointSeance.aFaireLigne(classe: "d'Al-Ikhlas")),
+        _point('cahier'),
         findsOneWidget,
-        reason: 'le cahier, apres tous les points',
+        reason: 'la seance sans present, apres les autres',
       );
       expect(pageSuivante, findsNothing);
       expect(service.pages, <String?>[null, '20', '40']);
@@ -185,7 +185,7 @@ void main() {
       expect(_point('s26'), findsOneWidget);
     });
 
-    testWidgets('un cahier depose depuis la liste : au retour, la ligne n y '
+    testWidgets('un point envoye depuis la liste : au retour, la ligne n y '
         'est plus', (WidgetTester tester) async {
       final _Service service = _Service()..aTerminerRendu = _lignes(2);
       final GoRouter routeur = await _ouvrir(
@@ -194,9 +194,7 @@ void main() {
         route: Routes.enseignantATerminer,
       );
       await stabiliser(tester);
-      final Finder cahier = find.text(
-        t.pointSeance.aFaireLigne(classe: "d'Al-Ikhlas"),
-      );
+      final Finder cahier = _point('cahier');
       await tester.tap(cahier);
       await stabiliser(tester);
       expect(
@@ -211,6 +209,19 @@ void main() {
       await stabiliser(tester);
       expect(cahier, findsNothing);
       expect(_montrees(tester), 2);
+    });
+
+    testWidgets('sur une seule page, la plus ancienne en tete, meme sans '
+        'present', (WidgetTester tester) async {
+      await _ouvrir(
+        tester,
+        _Service()..aTerminerRendu = _lignes(2),
+        route: Routes.enseignantATerminer,
+      );
+      await stabiliser(tester);
+      double haut(String id) => tester.getTopLeft(_point(id)).dy;
+      expect(haut('cahier'), lessThan(haut('s1')));
+      expect(haut('s1'), lessThan(haut('s2')));
     });
 
     testWidgets('trois seances : toutes, sans pied', (

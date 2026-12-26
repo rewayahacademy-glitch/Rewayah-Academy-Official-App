@@ -13,7 +13,6 @@ import 'package:rewayah_academy/core/enseignant/eleves_a_savoir.dart'
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
@@ -222,9 +221,9 @@ List<RouteBase> _routes() => <RouteBase>[
         Text('groupe:${etat.pathParameters['groupeId']}'),
   ),
   GoRoute(
-    path: '/enseignant/seance/:seanceId/cahier',
+    path: '/enseignant/seance/:seanceId/point',
     builder: (BuildContext _, GoRouterState etat) =>
-        Text('cahier:${etat.pathParameters['seanceId']}'),
+        Text('point:${etat.pathParameters['seanceId']}'),
   ),
 ];
 
@@ -1975,7 +1974,7 @@ void main() {
       expect(find.text('salle:seance-creee:false:g-garcons'), findsOneWidget);
     });
 
-    testWidgets('Remplir le cahier ouvre le cahier de la seance', (
+    testWidgets('Ecrire le point ouvre le point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -1996,7 +1995,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.pointSeance.ecrire));
       await tester.pumpAndSettle();
-      expect(find.text('cahier:an-nour'), findsOneWidget);
+      expect(find.text('point:an-nour'), findsOneWidget);
     });
 
     testWidgets('point envoye : le voir en lien, sans bouton plein', (
@@ -2048,7 +2047,7 @@ void main() {
         find.byKey(const ValueKey<String>('journee-voir-point')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('cahier:an-nour'), findsOneWidget);
+      expect(find.text('point:an-nour'), findsOneWidget);
     });
 
     testWidgets('l etat se rafraichit a la minute : la salle ouvre', (
@@ -2307,7 +2306,7 @@ void main() {
   });
 
   group('ENS-02 : A terminer (K-45)', () {
-    testWidgets('trois cahiers au plus, une phrase qui aide, le point', (
+    testWidgets('trois seances au plus, une phrase qui aide, le point', (
       WidgetTester tester,
     ) async {
       await _ouvrir(
@@ -2326,20 +2325,20 @@ void main() {
       expect(find.byType(PointRappel), findsOneWidget);
       // Le plus ancien d'abord (Q9) : Al-Badr, le plus recent, attend « Voir tout ».
       expect(
-        find.text(t.pointSeance.aFaireLigne(classe: deDevant('Al-Ikhlas'))),
+        find.byKey(const ValueKey<String>('a-terminer-point-d')),
         findsOneWidget,
       );
       expect(
-        find.text(t.pointSeance.aFaireLigne(classe: deDevant('Al-Fatiha'))),
+        find.byKey(const ValueKey<String>('a-terminer-point-c')),
         findsOneWidget,
       );
       expect(
-        find.text(t.pointSeance.aFaireLigne(classe: deDevant('Al-Badr'))),
+        find.byKey(const ValueKey<String>('a-terminer-point-a')),
         findsNothing,
       );
     });
 
-    testWidgets('la ligne mene au cahier de la seance', (
+    testWidgets('la ligne mene au point de la seance', (
       WidgetTester tester,
     ) async {
       _fenetre(tester, const Size(390, 2400));
@@ -2356,10 +2355,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(t.pointSeance.aFaireLigne(classe: deDevant('Al-Badr'))),
+        find.byKey(const ValueKey<String>('a-terminer-point-a')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('cahier:a'), findsOneWidget);
+      expect(find.text('point:a'), findsOneWidget);
     });
 
     testWidgets('le point pulse quelques secondes, puis reste fixe', (

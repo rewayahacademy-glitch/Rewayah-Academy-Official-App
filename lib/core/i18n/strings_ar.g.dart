@@ -3493,7 +3493,7 @@ class _Traductions$cahierEleve$ar extends Traductions$cahierEleve$fr {
 	@override String get titre => 'ملخّص نهاية الحصة';
 	@override late final _Traductions$cahierEleve$etats$ar etats = _Traductions$cahierEleve$etats$ar._(_root);
 	@override String derniereFois({required Object ou}) => 'توقّف في المرة السابقة عند ⁨${ou}⁩.';
-	@override String get tire => 'هو من نستمع إليه اليوم في مقطع سبقت دراسته.';
+	@override String get tire => 'كان ينبغي أن تسمعه في هذه الحصة في مقطع سبق أن دُرس.';
 	@override String get choisirPassage => 'اختيار المقطع';
 	@override String get quelDocument => 'أي وثيقة؟';
 	@override String get changerDocument => 'تغيير الوثيقة';
@@ -6567,7 +6567,7 @@ class _Traductions$enseignant$ficheGroupe$ar extends Traductions$enseignant$fich
 	@override String get pointAttendu => 'بانتظار الكتابة';
 	@override String get pointTitre => 'آخر ملخّص لنهاية الحصة';
 	@override String get reglagesClasse => 'إعدادات الفصل';
-	@override String get reglagesClasseDetail => 'الاستراحة أثناء الحصة، بطاقات الفصل، السور المراد سحبها';
+	@override String get reglagesClasseDetail => 'الاستراحة أثناء الحصة، بطاقات الفصل، السور التي سُمّعت';
 	@override String get reglagesDeplier => 'فتح';
 	@override String get reglagesReplier => 'طيّ';
 	@override String get elevesTitre => 'الطلاب';

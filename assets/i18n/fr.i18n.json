@@ -12557,7 +12557,7 @@
       "pointAttendu": "À écrire",
       "pointTitre": "Dernier point de fin de séance",
       "reglagesClasse": "Réglages de la classe",
-      "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates à retirer",
+      "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates récitées",
       "reglagesDeplier": "Ouvrir",
       "reglagesReplier": "Replier",
       "creneauHebdo": "{jour} à {heure}, chaque semaine",
@@ -23694,7 +23694,7 @@
       "aConfirmer": "À confirmer"
     },
     "derniereFois": "Dernier arrêt : {ou}.",
-    "tire": "Il fallait l'écouter aujourd'hui sur un passage déjà vu.",
+    "tire": "Il fallait l'écouter à ce cours, sur un passage déjà vu.",
     "choisirPassage": "Choisir le passage",
     "quelDocument": "Quel document ?",
     "changerDocument": "Changer de document",

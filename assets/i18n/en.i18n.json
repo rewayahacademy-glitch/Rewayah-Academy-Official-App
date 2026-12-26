@@ -12569,7 +12569,7 @@
       "pointAttendu": "To write",
       "pointTitre": "Last end-of-session check",
       "reglagesClasse": "Class settings",
-      "reglagesClasseDetail": "Break during the session, class cards, surahs to withdraw",
+      "reglagesClasseDetail": "Break during the session, class cards, surahs recited",
       "reglagesDeplier": "Open",
       "reglagesReplier": "Close",
       "creneauHebdo": "{jour} at {heure}, every week",
@@ -23706,7 +23706,7 @@
       "aConfirmer": "To confirm"
     },
     "derniereFois": "Last time: stopped at {ou}.",
-    "tire": "The one to listen to today, on a passage already studied.",
+    "tire": "They were due to be heard in this class, on a passage already covered.",
     "choisirPassage": "Choose the passage",
     "quelDocument": "Which document?",
     "changerDocument": "Change document",

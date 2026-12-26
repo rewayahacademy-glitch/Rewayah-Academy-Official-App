@@ -3394,7 +3394,7 @@ class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
 	@override String get titre => 'End-of-session check';
 	@override late final _Traductions$cahierEleve$etats$en etats = _Traductions$cahierEleve$etats$en._(_root);
 	@override String derniereFois({required Object ou}) => 'Last time: stopped at ${ou}.';
-	@override String get tire => 'The one to listen to today, on a passage already studied.';
+	@override String get tire => 'They were due to be heard in this class, on a passage already covered.';
 	@override String get choisirPassage => 'Choose the passage';
 	@override String get quelDocument => 'Which document?';
 	@override String get changerDocument => 'Change document';
@@ -11652,7 +11652,7 @@ class _Traductions$enseignant$ficheGroupe$en extends Traductions$enseignant$fich
 	@override String get pointAttendu => 'To write';
 	@override String get pointTitre => 'Last end-of-session check';
 	@override String get reglagesClasse => 'Class settings';
-	@override String get reglagesClasseDetail => 'Break during the session, class cards, surahs to withdraw';
+	@override String get reglagesClasseDetail => 'Break during the session, class cards, surahs recited';
 	@override String get reglagesDeplier => 'Open';
 	@override String get reglagesReplier => 'Close';
 	@override String creneauHebdo({required Object jour, required Object heure}) => '${jour} at ${heure}, every week';
