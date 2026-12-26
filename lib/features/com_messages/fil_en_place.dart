@@ -117,14 +117,12 @@ class _FilEnPlaceState extends ConsumerState<FilEnPlace> {
     );
     if (!mounted || widget.filId != id) return;
     setState(() => _fil = lu);
-    if (lu.value != null) {
-      _filAffiche.ouvrir(id);
-      unawaited(_marquerLu(id));
-    }
+    if (lu.value != null) _filAffiche.ouvrir(id);
   }
 
   /// Un signal du serveur relit le fil sans squelette ; un echec garde ce
-  /// qui est montre. Un message arrive a l'ecran est marque lu.
+  /// qui est montre. Un message arrive est marque lu quand il est vu, pas avant
+  /// ([FilContextuel.onVu]).
   Future<void> _relireEnDirect() async {
     final String id = widget.filId;
     final FilMetier? avant = _fil.value;
@@ -135,14 +133,7 @@ class _FilEnPlaceState extends ConsumerState<FilEnPlace> {
     if (!mounted || widget.filId != id) return;
     final FilMetier? fil = lu.value;
     if (fil == null || fil.id != id) return;
-    // PE-D1 : le fil rendu n'est que sa page la plus recente ; un message
-    // arrive se lit au dernier message, pas au nombre.
-    final bool nouveau =
-        fil.messages.isNotEmpty &&
-        (avant.messages.isEmpty ||
-            fil.messages.last.id != avant.messages.last.id);
     setState(() => _fil = AsyncValue<FilMetier?>.data(fil));
-    if (nouveau) unawaited(_marquerLu(id));
   }
 
   Future<void> _marquerLu(String id) async {
@@ -249,6 +240,7 @@ class _FilEnPlaceState extends ConsumerState<FilEnPlace> {
           ),
           _ => null,
         },
+        onVu: () => unawaited(_marquerLu(fil.id)),
         images: imagesDuFil(ref, fil.id).source,
         onAimer: imagesDuFil(ref, fil.id).aimer,
         onEnvoyerImage: imagesDuFil(ref, fil.id).envoyer,

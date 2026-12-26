@@ -290,6 +290,15 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
   /// relance la lecture).
   final Map<String, ActionAnticipee> _lectures = <String, ActionAnticipee>{};
 
+  /// Les fils ou un message a ete vu pendant que leur lecture partait : elle
+  /// repart ensuite, il resterait non lu.
+  final Set<String> _vusEntreTemps = <String>{};
+
+  /// Les lectures de la liste, comptees a leur depart, et la derniere montree :
+  /// une reponse partie avant elle ne la remplace pas.
+  int _listesParties = 0;
+  int _listeMontree = 0;
+
   /// La liste lue par pages de 50 (`PortPagesFils`, `com_lister_fils_resume`).
   /// Les pages deja lues, le curseur qui suit chacune (`null` : derniere page),
   /// et la page montree. Un port sans pages (demonstration, faux) rend tout en
@@ -421,10 +430,15 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
   }
 
   /// Un signal du serveur (message recu, lecture faite ailleurs) relit la liste
-  /// et le fil ouvert, sans squelette ; un echec garde ce qui est montre. Un
-  /// message arrive dans le fil ouvert est marque lu, puisqu'il est a l'ecran.
-  Future<void> _relireEnDirect() async {
-    unawaited(_chargerListe(silencieux: true));
+  /// et le fil ouvert, sans squelette ; un echec garde ce qui est montre. La
+  /// liste se montre apres le fil : un message qui s'y voit est deja marque lu,
+  /// et sa ligne ne porte pas un nombre pour un instant.
+  Future<void> _relireEnDirect() =>
+      _chargerListe(silencieux: true, apres: _relireFil());
+
+  /// Relit le fil ouvert ; fini quand il est a l'ecran. Un message arrive y est
+  /// marque lu quand il est vu, pas avant ([FilContextuel.onVu]).
+  Future<void> _relireFil() async {
     final String? id = widget.filId;
     final FilMetier? avant = _fil.value;
     if (id == null || avant == null || avant.id != id) return;
@@ -434,19 +448,19 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     if (!mounted || widget.filId != id) return;
     final FilMetier? fil = lu.value;
     if (fil == null || fil.id != id) return;
-    // PE-D1 : le fil rendu n'est que sa page la plus recente ; un message
-    // arrive se lit au dernier message, pas au nombre.
-    final bool nouveau =
-        fil.messages.isNotEmpty &&
-        (avant.messages.isEmpty ||
-            fil.messages.last.id != avant.messages.last.id);
     setState(() => _fil = AsyncValue<FilMetier?>.data(fil));
-    if (nouveau) unawaited(_marquerLu(id));
+    await WidgetsBinding.instance.endOfFrame;
   }
 
   /// Lit la liste. [silencieux] : relecture apres une action (lu, envoi),
   /// la liste deja montree reste en place, et un echec ne l'efface pas.
-  Future<void> _chargerListe({bool silencieux = false}) async {
+  /// [apres] : ce que la liste lue attend pour se montrer, au plus
+  /// [AppDelais.attenteFilOuvert].
+  Future<void> _chargerListe({
+    bool silencieux = false,
+    Future<void>? apres,
+  }) async {
+    final int numero = ++_listesParties;
     // Les lectures deja confirmees au depart de cette relecture sont dans la
     // reponse du serveur ; elles cessent d'etre affichees d'avance quand elle
     // arrive.
@@ -479,8 +493,10 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
               if (estFilMetier(f)) f,
           ];
         });
-    if (!mounted) return;
+    await apres?.timeout(AppDelais.attenteFilOuvert, onTimeout: () {});
+    if (!mounted || numero < _listeMontree) return;
     if (silencieux && lue.hasError) return;
+    _listeMontree = numero;
     if (lue.value case final List<ResumeFil> fils) {
       ref.read(memoireMessagesProvider)
         ..liste = fils
@@ -689,10 +705,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     );
     if (!mounted || widget.filId != id) return;
     setState(() => _fil = lu);
-    if (lu.value != null) {
-      _filAffiche.ouvrir(id);
-      unawaited(_marquerLu(id));
-    }
+    if (lu.value != null) _filAffiche.ouvrir(id);
   }
 
   /// Le badge du fil tombe tout de suite, puis `com_marquer_lu` part.
@@ -702,7 +715,10 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
   /// relance la lecture (« Reessayer » n'apparait que si la personne agit
   /// encore).
   Future<void> _marquerLu(String id) async {
-    if (_lectures[id]?.etat == EtatAnticipe.enCours) return;
+    if (_lectures[id]?.etat == EtatAnticipe.enCours) {
+      _vusEntreTemps.add(id);
+      return;
+    }
     _lectures.remove(id)?.dispose();
     final ActionAnticipee lecture = ActionAnticipee(
       nature: NatureAction.instantanee,
@@ -714,6 +730,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     });
     setState(() => _lectures[id] = lecture);
     final bool lu = await lecture.tenter();
+    if (mounted && _vusEntreTemps.remove(id)) return _marquerLu(id);
     if (!lu) {
       // Le badge revient : rien n'est affirme.
       if (mounted) setState(() => _lectures.remove(id)?.dispose());
@@ -948,6 +965,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       // PE-D1 : les messages plus anciens se chargent en remontant, si le port
       // sait lire par pages.
       memoire: _memoireDe(fil),
+      onVu: () => unawaited(_marquerLu(fil.id)),
       onRetour: widget.onRetourFil,
       pleinEcran: widget.pleinEcran,
       images: imagesDuFil(ref, fil.id).source,

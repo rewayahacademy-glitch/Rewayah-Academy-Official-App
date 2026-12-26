@@ -14,6 +14,8 @@
 // fil, ou sous le titre avec l'etat hors ligne si rien n'est lu), capacite
 // indisponible (port neutre de production, sans « Reessayer »), fil refuse.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,12 +95,13 @@ class _FilProfilPaiementPageEtat extends ConsumerState<FilProfilPaiementPage> {
     );
     if (!mounted || widget.beneficiaireId != id) return;
     setState(() => _fil = lu);
-    if (lu.value case final FilMetier fil) {
-      try {
-        await _port.marquerLu(fil.id);
-      } on Object {
-        // Le badge reste tel quel : rien n'est affirme.
-      }
+  }
+
+  Future<void> _marquerLu(String id) async {
+    try {
+      await _port.marquerLu(id);
+    } on Object {
+      // Le badge reste tel quel : rien n'est affirme.
     }
   }
 
@@ -170,6 +173,7 @@ class _FilProfilPaiementPageEtat extends ConsumerState<FilProfilPaiementPage> {
           false,
       onEnvoyer: (String texte, String cle) =>
           _port.envoyer(fil.id, texte, cle),
+      onVu: () => unawaited(_marquerLu(fil.id)),
       onRetour: _retour,
       pleinEcran: pleinEcran,
     );

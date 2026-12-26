@@ -188,6 +188,11 @@ abstract final class AppDelais {
   /// fin de la fenetre.
   static const Duration regroupementMessages = Duration(seconds: 2);
 
+  /// La liste des conversations se montre apres la conversation ouverte, relue
+  /// en meme temps : un message vu n'y passe pas pour non lu. Si la conversation
+  /// tarde, la liste ne l'attend pas plus longtemps.
+  static const Duration attenteFilOuvert = Duration(seconds: 2);
+
   /// Courte a dessein : une lecture partie avant un changement du serveur ne
   /// doit pas servir un appel arrive apres lui. (Duree metier, pas une
   /// animation : ecrite en microsecondes, la garde des jetons reserve

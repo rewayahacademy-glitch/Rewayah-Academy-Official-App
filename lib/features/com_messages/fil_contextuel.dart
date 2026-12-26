@@ -76,12 +76,17 @@ class FilContextuel extends StatefulWidget {
     this.barreFixe = false,
     this.onPlusAnciens,
     this.memoire,
+    this.onVu,
   });
 
   /// PE-D1 : la memoire des messages de la conversation, partagee avec le
   /// panneau de contexte (« Fichiers partages ») ; `null` : le fil a la sienne,
   /// qui lit les pages anciennes par [onPlusAnciens].
   final MemoirePagesFil? memoire;
+
+  /// Le dernier message recu vient d'etre vu ([FilDiscussion.onVu]) : la page le
+  /// marque lu, jamais avant.
+  final VoidCallback? onVu;
 
   /// PE-D1 (chargement par pages) : les messages qui precedent le message
   /// [avantId] (le plus ancien montre), ou `null` : le fil rendu est entier.
@@ -410,6 +415,7 @@ class _FilContextuelState extends State<FilContextuel>
             child: FilDiscussion(
               plusAnciens: _plusAnciens,
               recalage: _memoire.recalages,
+              onVu: widget.onVu,
               onPlusAnciens: _litParPages ? _chargerAnciens : null,
               pleinEcran: true,
               afficherAuteur: _estGroupe,
@@ -487,6 +493,7 @@ class _FilContextuelState extends State<FilContextuel>
       return FilDiscussion(
         plusAnciens: _plusAnciens,
         recalage: _memoire.recalages,
+        onVu: widget.onVu,
         onPlusAnciens: _litParPages ? _chargerAnciens : null,
         afficherAuteur: _estGroupe,
         prendTeteDePage: _prendTete,
@@ -509,6 +516,7 @@ class _FilContextuelState extends State<FilContextuel>
     return FilDiscussion(
       plusAnciens: _plusAnciens,
       recalage: _memoire.recalages,
+      onVu: widget.onVu,
       onPlusAnciens: _litParPages ? _chargerAnciens : null,
       afficherAuteur: _estGroupe,
       prendTeteDePage: _prendTete,

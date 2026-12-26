@@ -99,6 +99,7 @@ import '../communications/phrases_images.dart';
 import '../communications/port_brouillons.dart';
 import '../communications/texte_contact_masque.dart';
 import '../communications/trace_envoi_image.dart';
+import '../communications/visibilite_onglet.dart';
 import '../fichiers/compression_image.dart';
 import '../fichiers/selecteur_image.dart';
 import '../fluidite/action_anticipee.dart';
@@ -533,6 +534,7 @@ class FilDiscussion extends StatefulWidget {
     this.onPlusAnciens,
     this.delaisReessai = delaisReessaiParDefaut,
     this.recalage = 0,
+    this.onVu,
   }) : assert(
          lectureSeule != null || onEnvoyer != null || onEnvoyerMessage != null,
          'FilDiscussion demande onEnvoyer, onEnvoyerMessage ou lectureSeule.',
@@ -602,6 +604,12 @@ class FilDiscussion extends StatefulWidget {
   /// combler l'ecart) : la lecture se cale alors sur le dernier message, la
   /// ou la personne retrouve le fil, et la rangee du haut ramene la suite.
   final int recalage;
+
+  /// Le dernier message recu vient d'etre vu : sa fin a ete a l'ecran, ou la
+  /// conversation, deja en bas, descend jusqu'a lui ; l'application au premier
+  /// plan. Dit une fois a l'ouverture, puis une fois par arrivee ; tant qu'on
+  /// lit plus haut, il attend.
+  final VoidCallback? onVu;
 
   /// Les attentes par defaut : trois essais de plus, en douze secondes.
   static const List<Duration> delaisReessaiParDefaut = <Duration>[
@@ -930,6 +938,10 @@ class _FilDiscussionState extends State<FilDiscussion>
   /// Faux sous une autre page, ou dans un onglet cache : l'avis attend.
   bool _aLEcran = true;
 
+  /// L'application est-elle vue ? Cachee, ce qui arrive attend son retour.
+  PortVisibilite? _visibilite;
+  StreamSubscription<bool>? _retours;
+
   /// Le panneau vocal occupe-t-il la saisie (R-04) ?
   bool _vocalOuvert = false;
 
@@ -980,6 +992,16 @@ class _FilDiscussionState extends State<FilDiscussion>
     WidgetsBinding.instance.addPostFrameCallback((_) => _lireMiniatures());
     _champ.addListener(_auChangement);
     _noeudChamp.addListener(_auFocusChamp);
+    if (widget.onVu != null) {
+      final PortVisibilite visibilite = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(portVisibiliteProvider);
+      _visibilite = visibilite;
+      _retours = visibilite.changements().listen(
+        (bool _) => _verifierVuApresImage(),
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _allerEnBas(false);
       _montrerSaisie();
@@ -1045,6 +1067,7 @@ class _FilDiscussionState extends State<FilDiscussion>
     if (_premierNonVu != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _direPlusBas());
     }
+    _verifierVuApresImage();
     if ((tetePage != null) != avait) {
       // La liste gagne ou perd la tete en haut : la fin du fil reste a
       // l'ecran.
@@ -1095,6 +1118,7 @@ class _FilDiscussionState extends State<FilDiscussion>
       _lireMiniatures();
       _accueillirAnciens(ancien.messages);
       _rapprocherParCle();
+      _verifierVuApresImage();
     }
     if (ancien.recalage != widget.recalage) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(false));
@@ -1122,7 +1146,12 @@ class _FilDiscussionState extends State<FilDiscussion>
           : p.maxScrollExtent - p.pixels;
       if (p.hasContentDimensions &&
           distanceDuBas <= FilDiscussion.presDeLaFin) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(true));
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _allerEnBas(true);
+          // Sans attendre la fin de la descente : a cote, la ligne de la
+          // conversation montrerait un message non lu pendant ce temps.
+          _direVu();
+        });
       } else {
         _premierNonVu ??= _premierRecu(ancien.messages);
         WidgetsBinding.instance.addPostFrameCallback((_) => _direPlusBas());
@@ -1177,14 +1206,36 @@ class _FilDiscussionState extends State<FilDiscussion>
             p.pixels + p.viewportDimension + precisionErrorTolerance;
   }
 
+  /// Le dernier message recu, vide si personne d'autre n'a ecrit.
+  String get _dernierRecu =>
+      widget.messages.reversed
+          .where((MessageFil m) => !m.deSoi)
+          .firstOrNull
+          ?.id ??
+      '';
+
+  /// La fin de la conversation est-elle a l'ecran ? Tout y est alors vu.
   void _verifierVuApresImage() {
-    if (_premierNonVu == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_finALEcran) return;
-      _premierNonVu = null;
-      _avis?.retirer(_allerAuNonVu);
-      _avis = null;
-    });
+    if (_premierNonVu == null && _defilement._vu == _dernierRecu) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted && _finALEcran) _direVu();
+      })
+      ..scheduleFrame();
+  }
+
+  /// L'avis se retire, et le dernier message recu est vu ([FilDiscussion.onVu]),
+  /// sauf sous une autre page ou quand l'application est cachee : au retour.
+  void _direVu() {
+    if (!mounted) return;
+    _premierNonVu = null;
+    _avis?.retirer(_allerAuNonVu);
+    _avis = null;
+    final String dernier = _dernierRecu;
+    if (_defilement._vu == dernier || !_aLEcran) return;
+    if (!(_visibilite?.visible ?? true)) return;
+    _defilement._vu = dernier;
+    widget.onVu?.call();
   }
 
   /// Le toucher de l'avis : la lecture descend au premier message non vu, en
@@ -1428,6 +1479,7 @@ class _FilDiscussionState extends State<FilDiscussion>
       m.cancel();
     }
     _reseauListe?.close();
+    unawaited(_retours?.cancel());
     if (_avis case final AvisEphemereControleur avis) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => avis.retirer(_allerAuNonVu),
@@ -3076,6 +3128,10 @@ class DefilementFil extends ScrollController {
   /// La lecture vient d'etre menee a la fin de la conversation : la liste
   /// inversee y repart du dernier message (voir [_RenduListeTenue]).
   bool _aLaFin = false;
+
+  /// Le dernier message recu que l'on a vu, ou `null` : rien encore. Ici, il
+  /// survit au fil refait sous une autre forme (l'ecriture s'ouvre apres coup).
+  String? _vu;
 
   /// Le message que la lecture va rejoindre ; mesuree, la place ou elle s'arrete.
   String? _vise;
