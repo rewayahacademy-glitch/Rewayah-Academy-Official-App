@@ -1411,22 +1411,6 @@ abstract final class CouleursHalo {
 /// sombre** : une couverture est un objet, un livre pose sur l'etagere, elle ne
 /// change pas avec le theme (comme [AppPaletteCarte]).
 abstract final class AppCouleursCouverture {
-  /// La collection de l'academie : deux violets de la marque (registre M-16
-  /// et M-32 : `#6538E4`, `#8652E6`), encre blanche. Aucune valeur nouvelle :
-  /// accent (6,5:1), violet du logo (4,8:1). Une couverture prend une nuance
-  /// de la meme famille, jamais une couleur etrangere a la marque. Le violet
-  /// profond est reserve a la couverture du Coran ([coran]).
-  static const List<AppColorPair> academie = <AppColorPair>[
-    AppColorPair(
-      background: Color(0xFF6538E4),
-      onBackground: Color(0xFFFFFFFF),
-    ),
-    AppColorPair(
-      background: Color(0xFF8652E6),
-      onBackground: Color(0xFFFFFFFF),
-    ),
-  ];
-
   /// La couverture du Coran, **aux couleurs de l'academie** (directeur,
   /// 11/11/2026 : « la couleur de la couverture doit etre la couleur de la
   /// marque, la couleur de l'academie, pas autre chose ») : le violet profond
@@ -1434,6 +1418,72 @@ abstract final class AppCouleursCouverture {
   /// titre arabe en blanc (10,6:1). Aucune valeur nouvelle.
   static const AppColorPair coran = AppColorPair(
     background: Color(0xFF4E2983),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Les autres livres, puis les documents : le fond et l'encre du titre, **les
+  /// memes que dans leurs images** (`web/livres/couvertures/`, `cadres/`), en
+  /// clair comme en sombre. Tous viennent des encres d'identite de la palette ;
+  /// un document ne porte jamais la couleur d'un livre. Le titre s'y lit a 5:1
+  /// au moins (`test/widgets/couverture_document_test.dart`).
+  ///
+  /// Juz 'Amma en grands mots.
+  static const AppColorPair lavande = AppColorPair(
+    background: Color(0xFFDCCAFD),
+    onBackground: Color(0xFF4E2983),
+  );
+
+  /// Apprendre a lire.
+  static const AppColorPair terre = AppColorPair(
+    background: Color(0xFFA44422),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Les ablutions.
+  static const AppColorPair eau = AppColorPair(
+    background: Color(0xFF1F6B97),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// La priere.
+  static const AppColorPair vert = AppColorPair(
+    background: Color(0xFF197A5A),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Les invocations quotidiennes.
+  static const AppColorPair roi = AppColorPair(
+    background: Color(0xFF2444AE),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Un texte, un PDF, une lecon.
+  static const AppColorPair prune = AppColorPair(
+    background: Color(0xFF78194C),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Une image.
+  static const AppColorPair olive = AppColorPair(
+    background: Color(0xFF547217),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Un enregistrement.
+  static const AppColorPair magenta = AppColorPair(
+    background: Color(0xFFA92385),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Une video.
+  static const AppColorPair nuit = AppColorPair(
+    background: Color(0xFF0C0C3B),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// Un lien.
+  static const AppColorPair or = AppColorPair(
+    background: Color(0xFF737318),
     onBackground: Color(0xFFFFFFFF),
   );
 

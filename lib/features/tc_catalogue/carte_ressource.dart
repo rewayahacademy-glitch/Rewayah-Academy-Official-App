@@ -91,6 +91,7 @@ class CarteRessource extends StatelessWidget {
     final Widget vignette = SizedBox(
       width: largeur,
       child: VignetteRessource(
+        titre: _mots.titre,
         couverture: CouvertureRessource.pour(ressource),
         livre: CouvertureLivre.de(
           id: ressource.id,

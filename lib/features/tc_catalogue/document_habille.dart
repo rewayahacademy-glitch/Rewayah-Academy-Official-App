@@ -21,16 +21,17 @@ DocumentPlanche habillerDocument(
   String? lecture,
 }) {
   final CouvertureRessource? couverture = d.couverture;
+  final MotsDocument? mots = couverture == null
+      ? null
+      : motsDuDocument(
+          id: d.id,
+          type: couverture.type,
+          titre: d.titre,
+          description: d.description,
+        );
   return d.avec(
     lecture: lecture,
-    mots: couverture == null
-        ? null
-        : motsDuDocument(
-            id: d.id,
-            type: couverture.type,
-            titre: d.titre,
-            description: d.description,
-          ),
+    mots: mots,
     horsLigne:
         etat == null ||
             etat == EtatOffline.aTelecharger ||
@@ -43,6 +44,7 @@ DocumentPlanche habillerDocument(
     vignette: couverture == null
         ? null
         : VignetteRessource(
+            titre: mots?.titre ?? d.titre,
             couverture: couverture,
             // Les coins sont ceux que lui donne sa place (`VignetteDocument`).
             arrondi: BorderRadius.zero,

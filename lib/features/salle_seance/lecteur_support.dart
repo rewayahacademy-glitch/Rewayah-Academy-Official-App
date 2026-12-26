@@ -231,12 +231,7 @@ SupportDeSalle supportDemonstration() => SupportDeSalle(
   pages: pagesSupportDemonstration,
   largeurPage: PageDemonstration.largeur.round(),
   hauteurPage: PageDemonstration.hauteur.round(),
-  couverture: const CouvertureRessource(
-    indexTeinte: 0,
-    motif: MotifCouverture.lignes,
-    monogramme: 'L',
-    type: TypeRessource.texteStructure,
-  ),
+  couverture: const CouvertureRessource(type: TypeRessource.texteStructure),
   detail: t.salle.support.demoDetail,
   repere: t.salle.etagere.etape(numero: 1),
   aValider: true,
