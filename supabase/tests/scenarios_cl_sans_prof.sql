@@ -339,6 +339,11 @@ BEGIN
                      'D7b2 l''affectation est notee, et aucune seance de la classe n''est d''avant elle');
   v_mois := pg_catalog.date_trunc('month', v_premiere AT TIME ZONE private.bf1_fuseau_comptable())::date;
   PERFORM set_config('session_replication_role', 'replica', true);
+  -- Le dernier jour du mois, apres midi, aucun creneau du mois ne reste : l'affectation se lit alors la veille.
+  IF NOT EXISTS (SELECT 1 FROM private.rch_seances_mois(v_quot, v_mois) s WHERE s.debut >= v_premiere) THEN
+    v_premiere := v_premiere - interval '1 day';
+    UPDATE private.cl_affectations_enseignant SET affecte_le = v_premiere WHERE groupe_id = v_quot;
+  END IF;
   UPDATE public.groupe_membres SET joined_at = (v_mois::timestamp AT TIME ZONE private.bf1_fuseau_comptable())
    WHERE groupe_id = v_quot AND student_id = e7;
   PERFORM set_config('session_replication_role', 'origin', true);

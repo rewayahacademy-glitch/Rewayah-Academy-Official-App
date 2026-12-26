@@ -1178,10 +1178,11 @@ UPDATE public.groupe_membres SET left_at = pg_catalog.now(), left_by = pg_temp.u
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES (pg_temp.u('c11'), pg_temp.u('e2'), pg_catalog.now());
 SELECT pg_temp.vrai(pg_temp.recul('e2') = :'r15_r0'::int AND pg_temp.limite('e2') = :'r15_l0'::int,
   'B1b : quitter une classe dont la fermeture a venir comptait ne fait PAS reculer la date limite en arriere (recul et limite inchanges)');
--- Les fermetures publiees APRES le changement reculent la date normalement.
+-- Les fermetures publiees APRES le changement reculent la date normalement. A 25 et 26 jours : jamais dans la pause de
+-- e2, qui commence dans deux mois (31 jours apres le 29 janvier ou le 31 mai, elle a commence : un jour ne compte qu'une fois).
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
-SELECT pg_temp.fermer('c11_ferme', 'autre', 30, 31, 'classe', NULL, 'c11');
+SELECT pg_temp.fermer('c11_ferme', 'autre', 25, 26, 'classe', NULL, 'c11');
 SELECT pg_temp.publier('c11_ferme', true);
 RESET ROLE;
 SELECT pg_temp.vrai(pg_temp.recul('e2') = :'r15_r0'::int + 2 AND pg_temp.limite('e2') = :'r15_l0'::int + 2,
