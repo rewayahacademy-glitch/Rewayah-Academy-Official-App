@@ -132,15 +132,20 @@ void main() {
     },
   );
 
-  test('la voix se lit chez qui la publie ; aucun son dans le depot', () {
+  test('la voix se lit chez qui la publie, a une seule adresse ; aucun son dans '
+      'le depot', () {
+    expect(
+      RegExp('<meta name="recitation" content="([^"]+)">')
+          .allMatches(page)
+          .single
+          .group(1),
+      'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/',
+    );
+    // Le poids de chaque lecture : une lecture qui change ne se joue pas.
     for (final MapEntry<String, Object?> e in voix.entries) {
       final Map<String, Object?> f =
           (e.value! as Map<String, Object?>)['f']! as Map<String, Object?>;
-      expect(
-        f['u'],
-        'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/'
-        '${e.key.padLeft(3, '0')}.mp3',
-      );
+      expect(f['o'], greaterThan(100000), reason: e.key);
     }
     final Set<String> hotes = RegExp('https?://([a-z0-9.-]+)')
         .allMatches(page)
