@@ -4,6 +4,10 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **LE CAHIER PAR ÉLÈVE, SUITE DE L'ÉTAPE 2** (pilote, 25/12/2026) : À LIVRER, branche `claude/cahier-revise-enseignant`,
+  posée sur #1192, aucune migration. Un point confirmé par le serveur quitte « À terminer » tout de suite, même si la
+  relecture rate. L'enseignant lit « a révisé » sur la fiche de l'élève. À 320 de large, « Al-Baqara » ne se coupe plus
+  sous la page. Images : `captures/E2E/CAHIER-REVISE/`. **Reste** : la preuve en production.
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 2, LES CARTES ET LA LEÇON COLORIÉE** (directeur, 25/12/2026, maquette validée à 14 h 16 UTC) :
   À LIVRER, branche `claude/cahier-cartes`, après #1188, #1184 et #1186. L'enseignant confirme une carte par élève ; l'élève et
   sa famille ouvrent la leçon déjà coloriée, l'absent la rattrape, « J'ai révisé » se voit par la famille. Migrations
