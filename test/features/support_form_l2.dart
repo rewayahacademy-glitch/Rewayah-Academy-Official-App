@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/admin/personnes_proposables.dart';
@@ -313,15 +315,23 @@ class FauxEvaluationsFormL2 implements ServiceEvaluations {
   final List<(String, String, DateTime)> planifiees =
       <(String, String, DateTime)>[];
 
+  /// Les pages lues.
+  int lectures = 0;
+
+  /// Le geste est ecrit, puis sa reponse se perd.
+  bool reponsePerdue = false;
+
   @override
-  Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async =>
-      const PageEvaluations(
-        lignes: <EvaluationAdmin>[],
-        total: 0,
-        suivant: null,
-        taille: 20,
-        comptes: <VueEvaluations, int>{},
-      );
+  Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async {
+    lectures++;
+    return const PageEvaluations(
+      lignes: <EvaluationAdmin>[],
+      total: 0,
+      suivant: null,
+      taille: 20,
+      comptes: <VueEvaluations, int>{},
+    );
+  }
 
   @override
   Future<String> planifier({
@@ -331,6 +341,7 @@ class FauxEvaluationsFormL2 implements ServiceEvaluations {
     required DateTime datePrevue,
   }) async {
     planifiees.add((studentId, niveauId, datePrevue));
+    if (reponsePerdue) throw TimeoutException('reponse perdue');
     return 'ev1';
   }
 

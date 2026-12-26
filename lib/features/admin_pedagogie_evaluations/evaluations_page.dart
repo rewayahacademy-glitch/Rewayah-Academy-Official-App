@@ -54,13 +54,12 @@ class _EvaluationsPageEtat extends ConsumerState<EvaluationsPage> {
   final PageApresGestes<PageEvaluations> _gestes =
       PageApresGestes<PageEvaluations>();
 
-  /// [faite] n'est plus a venir : sa ligne le dit, puis la liste se relit.
+  /// [faite] n'est plus a venir : sa ligne le dit. La feuille relit la liste.
   void _apres(EvaluationAdmin faite) {
     if (!mounted) return;
     setState(
       () => _gestes.confirmer((PageEvaluations p) => p.apresGeste(faite)),
     );
-    ref.invalidate(pageEvaluationsProvider);
   }
 
   void _ouvrirResultat(EvaluationAdmin evaluation) => unawaited(
@@ -109,7 +108,7 @@ class _EvaluationsPageEtat extends ConsumerState<EvaluationsPage> {
           libelle: t.admin.evaluations.planifier,
           pleineLargeur: false,
           niveau: NiveauAction.secondaire,
-          onPress: () => _ouvrirPlanification(context, ref),
+          onPress: () => _ouvrirPlanification(context),
         ),
         Ecart.vXl,
         ListeParPages<PageEvaluations>(
@@ -270,21 +269,28 @@ String _jour(DateTime quand) =>
     '${quand.day.toString().padLeft(2, '0')}/'
     '${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 
-void _ouvrirPlanification(BuildContext context, WidgetRef ref) {
+/// La liste, relue apres chaque geste, reussi ou non : une reponse perdue invite
+/// a verifier, la liste dit donc ce que le serveur a garde. Prise avant
+/// l'attente, elle vaut meme si la feuille s'est fermee.
+VoidCallback _relecture(BuildContext context) {
+  final ProviderContainer conteneur = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  return () => conteneur.invalidate(pageEvaluationsProvider);
+}
+
+void _ouvrirPlanification(BuildContext context) {
   AppBottomSheet.ouvrir<void>(
     context,
     titre: t.admin.evaluations.planifierTitre,
-    constructeur: (BuildContext contexte) => _FeuillePlanification(
-      onCree: () => ref.invalidate(pageEvaluationsProvider),
-    ),
+    constructeur: (BuildContext _) => const _FeuillePlanification(),
   );
 }
 
 /// Le formulaire de planification : eleve, niveau, type, date.
 class _FeuillePlanification extends ConsumerStatefulWidget {
-  const _FeuillePlanification({required this.onCree});
-
-  final VoidCallback onCree;
+  const _FeuillePlanification();
 
   @override
   ConsumerState<_FeuillePlanification> createState() =>
@@ -319,6 +325,7 @@ class _FeuillePlanificationEtat extends ConsumerState<_FeuillePlanification> {
       setState(() => _erreur = _manque);
       return;
     }
+    final VoidCallback relire = _relecture(context);
     setState(() {
       _envoi = true;
       _erreur = null;
@@ -332,15 +339,17 @@ class _FeuillePlanificationEtat extends ConsumerState<_FeuillePlanification> {
             type: _type,
             datePrevue: date,
           );
-      widget.onCree();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(
-        () => _erreur = t.admin.evaluations.planifierErreur(
-          message: messageServeur(erreur),
-        ),
-      );
+      if (mounted) {
+        setState(
+          () => _erreur = t.admin.evaluations.planifierErreur(
+            message: messageServeur(erreur),
+          ),
+        );
+      }
     } finally {
+      relire();
       if (mounted) setState(() => _envoi = false);
     }
   }
@@ -504,6 +513,7 @@ class _FeuilleResultatEtat extends State<_FeuilleResultat> {
       signalerManque(context, message, champ: _focusResultat);
       return;
     }
+    final VoidCallback relire = _relecture(context);
     setState(() {
       _envoi = true;
       _erreur = null;
@@ -529,12 +539,15 @@ class _FeuilleResultatEtat extends State<_FeuilleResultat> {
       );
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(
-        () => _erreur = t.admin.evaluations.resultatErreur(
-          message: messageServeur(erreur),
-        ),
-      );
+      if (mounted) {
+        setState(
+          () => _erreur = t.admin.evaluations.resultatErreur(
+            message: messageServeur(erreur),
+          ),
+        );
+      }
     } finally {
+      relire();
       if (mounted) setState(() => _envoi = false);
     }
   }
@@ -632,6 +645,7 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
       setState(() => _motifManquant = true);
       return;
     }
+    final VoidCallback relire = _relecture(context);
     setState(() {
       _envoi = true;
       _erreur = null;
@@ -641,10 +655,13 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(
-        () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
-      );
+      if (mounted) {
+        setState(
+          () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
+        );
+      }
     } finally {
+      relire();
       if (mounted) setState(() => _envoi = false);
     }
   }

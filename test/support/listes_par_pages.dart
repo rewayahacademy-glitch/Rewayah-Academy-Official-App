@@ -108,8 +108,8 @@ class FauxServiceQualite implements ServiceQualite {
   /// Chaque page demandee.
   final List<(VueQualite, String?)> lues = <(VueQualite, String?)>[];
 
-  /// Leve a la prochaine lecture.
-  Error? erreur;
+  /// Une panne, levee a chaque lecture tant qu'elle est posee.
+  Exception? erreur;
 
   List<AnomalieQualite> _dans(VueQualite vue) => <AnomalieQualite>[
     for (final AnomalieQualite a in anomalies)
@@ -124,7 +124,7 @@ class FauxServiceQualite implements ServiceQualite {
   @override
   Future<PageQualite> page(VueQualite vue, {String? curseur}) async {
     lues.add((vue, curseur));
-    if (erreur case final Error e) throw e;
+    if (erreur case final Exception e) throw e;
     final PageCurseur<AnomalieQualite> p = pageDe<AnomalieQualite>(
       _dans(vue),
       curseur: curseur,

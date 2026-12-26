@@ -52,8 +52,7 @@ class _QualitePageEtat extends ConsumerState<QualitePage> {
         onEnvoyer: (String? note) => ref
             .read(serviceQualiteProvider)
             .traiter(type: anomalie.type, refId: anomalie.refId, note: note),
-        // La ligne se dit traitee, passe dans « Traitées », et la case du
-        // tableau de bord baisse.
+        // La ligne se dit traitee et passe dans « Traitées ».
         onSucces: () {
           if (!mounted) return;
           setState(
@@ -61,9 +60,6 @@ class _QualitePageEtat extends ConsumerState<QualitePage> {
               (PageQualite p) => p.apresTraitement(anomalie),
             ),
           );
-          ref
-            ..invalidate(pageQualiteProvider)
-            ..invalidate(indicateursProvider);
         },
       ),
     ),
@@ -260,6 +256,11 @@ class _FeuilleTraitementEtat extends State<_FeuilleTraitement> {
   }
 
   Future<void> _envoyer() async {
+    // Pris avant l'attente : la feuille a pu se fermer.
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     setState(() {
       _envoi = true;
       _erreur = null;
@@ -271,12 +272,19 @@ class _FeuilleTraitementEtat extends State<_FeuilleTraitement> {
       widget.onSucces();
       if (mounted) Navigator.of(context).pop();
     } catch (erreur) {
-      setState(
-        () => _erreur = t.admin.qualite.traiterErreur(
-          message: messageServeur(erreur),
-        ),
-      );
+      if (mounted) {
+        setState(
+          () => _erreur = t.admin.qualite.traiterErreur(
+            message: messageServeur(erreur),
+          ),
+        );
+      }
     } finally {
+      // Meme sans reponse : la phrase invite a verifier, la liste et la case du
+      // tableau de bord disent donc ce que le serveur a garde.
+      conteneur
+        ..invalidate(pageQualiteProvider)
+        ..invalidate(indicateursProvider);
       if (mounted) setState(() => _envoi = false);
     }
   }
