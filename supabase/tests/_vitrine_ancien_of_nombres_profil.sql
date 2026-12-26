@@ -1,4 +1,5 @@
--- Le calcul d'avant 20261226370700 (empreinte 898a4104053f77d79356049da72a70b4), sous un autre nom : il sert de juge à scenarios_vitrine_rapide.sql.
+-- Le calcul d'avant 20261226370700 (empreinte 898a4104053f77d79356049da72a70b4), sous un autre nom, avec la règle « toutes les
+-- saisons » de 20261226397000 écrite d'une autre façon : il sert de juge à scenarios_vitrine_rapide.sql.
 CREATE OR REPLACE FUNCTION private.of_nombres_profil_ancien(p_genre text, p_cohorte text, p_cartes jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -140,11 +141,21 @@ BEGIN
     SELECT c.jour, c.h, c.tz, private.moteur_minutes_ref(v_lundis, c.jour, c.h, c.tz) AS mins
       FROM (SELECT DISTINCT p.jour, p.h, p.tz FROM ph p) c
   ),
+  libres AS MATERIALIZED (
+    SELECT DISTINCT h.pid, h.kind, u.w::integer AS w, u.m
+      FROM ph h JOIN cmin ON cmin.jour = h.jour AND cmin.h = h.h AND cmin.tz = h.tz
+      CROSS JOIN LATERAL pg_catalog.unnest(cmin.mins) WITH ORDINALITY u(m, w)
+  ),
+  -- Toutes les saisons (20261226397000), ecrit autrement que la fonction installee, pour la juger : pour chaque heure de seance
+  -- et chaque personne, aucune des semaines de reference n'est sans heure declaree.
   mt AS MATERIALIZED (
     SELECT DISTINCT s.jeton, p.pid, p.kind, s.i, s.k
       FROM csm s
-      JOIN cmin ON cmin.mins = s.mins
-      JOIN ph p ON p.jour = cmin.jour AND p.h = cmin.h AND p.tz = cmin.tz
+      JOIN (SELECT DISTINCT x.mins, q.pid, q.kind
+              FROM (SELECT DISTINCT c.mins FROM csm c) x CROSS JOIN (SELECT DISTINCT h.pid, h.kind FROM ph h) q
+             WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.generate_subscripts(x.mins, 1) w
+                                WHERE (q.pid, q.kind, w, x.mins[w]) NOT IN (SELECT l.pid, l.kind, l.w, l.m FROM libres l))) p
+        ON p.mins = s.mins
      WHERE p.kind = 'cand' OR s.k = 0 OR (s.k = 1 AND s.mi > 0)
   ),
   ok AS (

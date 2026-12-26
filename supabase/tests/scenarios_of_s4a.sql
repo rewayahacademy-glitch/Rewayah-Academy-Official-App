@@ -101,6 +101,52 @@ DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; o uuid; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A-comptes', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+-- ===== A3. Toutes les saisons (20261226397000) : a La Mecque, l'heure ne change pas l'ete ; 18 h a Paris y est 20 h l'hiver et
+-- 19 h l'ete. Libre de 19 h a 21 h, un enseignant couvre toute l'annee et compte ; libre une saison, il ne compte pas.
+DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; v uuid; BEGIN
+  adm := pg_temp.admin();
+  PERFORM pg_temp.mk_offre(adm, 'enfant', 'francais', ARRAY[1, 3, 5], 18);
+  PERFORM pg_temp.recrute('female', ARRAY['francais']);                                                                  -- compte (Paris)
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '21:00'), 'Asia/Riyadh');       -- compte
+  v := pg_temp.mk_ens('female', ARRAY['francais'], 'Recrute');
+  PERFORM pg_temp.mk_dispo(v, ARRAY[1, 1, 3, 3, 5, 5], ARRAY[19, 20, 19, 20, 19, 20], 'Asia/Riyadh');                    -- compte (recrute)
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '20:00'), 'Asia/Riyadh');       -- l'ete seulement
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('20:00', '21:00'), 'Asia/Riyadh');       -- l'hiver seulement
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'],
+    '[{"jour":1,"debut":"19:00","fin":"21:00"},{"jour":3,"debut":"19:00","fin":"21:00"},{"jour":5,"debut":"20:00","fin":"21:00"}]'::jsonb,
+    'Asia/Riyadh');                                                                                                    -- le vendredi, l'hiver seulement
+  e := pg_temp.famille();
+  k := pg_temp.carte_a(pg_temp.vitrine(e), 1, 18);
+  PERFORM pg_temp.verifier((k ->> 'nb_enseignants')::integer = 3, 'nb_enseignants = 3 attendu : ' || coalesce(k ->> 'nb_enseignants', '-'));
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A3-toutes-les-saisons', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== A4. Un creneau que seule une candidate tient n'est pas demande dans le vide : la demande de la famille arrive a la direction
+-- (notification qui ouvre cette demande), et la candidate passe dans « Entretiens a faire en premier », ses heures couvertes.
+DO $cas$ DECLARE adm uuid; e uuid; k jsonb; c jsonb; en jsonb; did uuid;
+  vb jsonb := '{"creneaux":[{"jour":1,"heure":18},{"jour":3,"heure":18},{"jour":5,"heure":18}],"fuseau":"Europe/Paris"}'; BEGIN
+  adm := pg_temp.admin();
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp3('19:00', '21:00'), 'Asia/Riyadh');
+  e := pg_temp.famille();
+  PERFORM pg_temp.photo(e);
+  k := pg_temp.carte_a(pg_temp.vitrine(e, vb), 1, 18);
+  PERFORM pg_temp.verifier((k ->> 'nb_enseignants')::integer = 1, 'une candidate prete tient le creneau : ' || coalesce(k::text, 'aucune carte'));
+  c := pg_temp.choisir(e, k ->> 'carte', gen_random_uuid(), vb);
+  PERFORM pg_temp.verifier(c ->> 'code' = 'demande_envoyee', 'la demande part : ' || c::text);
+  did := (c -> 'donnees' ->> 'demande')::uuid;
+  PERFORM pg_temp.verifier((SELECT count(*) FROM public.notifications n WHERE n.destinataire = adm AND n.evenement = 'creneaux_nouvelles_demandes'
+                              AND n.destination = '/admin/operations/demandes-creneaux/' || did::text) = 1, 'la direction est prevenue, la notification ouvre la demande');
+  PERFORM set_config('request.jwt.claim.sub', adm::text, true);
+  PERFORM set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', adm, 'role', 'authenticated', 'aal', 'aal2',
+                       'app_metadata', pg_catalog.jsonb_build_object('role', 'admin'))::text, true);
+  en := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(en -> 'lignes') = 1 AND en -> 'lignes' -> 0 -> 'principal' ->> 'couvertureHeures' = 'toutes'
+                           AND (en -> 'lignes' -> 0 ->> 'personnesDebloquees')::integer = 1, 'la candidate est a recevoir en premier : ' || (en -> 'totaux')::text);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('A4-demande-a-la-direction', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
 -- ===== A2. Une famille de garcons ne voit que des hommes ; la langue de la famille est celle de la carte
 DO $cas$ DECLARE adm uuid; e uuid; r jsonb; k jsonb; BEGIN
   adm := pg_temp.admin();
