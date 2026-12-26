@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../enseignant/service_enseignant.dart'
-    show cahiersEnRetardProvider, seancesEnseignantProvider;
+    show aTerminerProvider, seancesEnseignantProvider;
 import '../presence/service_presence.dart' show CorrigePar;
 import 'lectures_cahier.dart';
 
@@ -566,16 +566,6 @@ final FutureProviderFamily<PointSeance?, String> pointSeanceProvider =
       return lirePointGarde(ref, port, seanceId);
     }, retry: (int _, Object _) => null);
 
-/// Les points a faire de l'enseignant connecte ; vide sans port.
-final FutureProvider<List<PointAFaire>> pointsAFaireProvider =
-    FutureProvider<List<PointAFaire>>((Ref ref) {
-      final PortPointSeance? port = ref.watch(portPointSeanceProvider);
-      if (port == null) {
-        return Future<List<PointAFaire>>.value(const <PointAFaire>[]);
-      }
-      return port.aFaire();
-    }, retry: (int _, Object _) => null);
-
 /// L'etat du point des seances recentes de l'enseignant ; sans port, aucune
 /// regle (la demonstration garde le cahier).
 final FutureProvider<EtatsPoints> etatsPointsProvider =
@@ -590,9 +580,8 @@ final FutureProvider<EtatsPoints> etatsPointsProvider =
 /// seances. [invalider] est `ref.invalidate`.
 void relireApresPoint(void Function(ProviderOrFamily) invalider) {
   for (final ProviderOrFamily p in <ProviderOrFamily>[
-    pointsAFaireProvider,
+    aTerminerProvider,
     etatsPointsProvider,
-    cahiersEnRetardProvider,
     seancesEnseignantProvider,
   ]) {
     invalider(p);

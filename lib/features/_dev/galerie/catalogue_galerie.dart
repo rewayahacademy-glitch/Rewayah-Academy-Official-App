@@ -12,6 +12,7 @@ import '../../../core/finance/finances_profil.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/montant.dart';
 import '../../../core/finance/politique_commerciale.dart';
+import '../../../core/gestion_eleves/page_curseur.dart';
 import '../../../core/i18n/cle_audio.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -105,6 +106,7 @@ import '../../../core/widgets/ligne_moyen_paiement.dart';
 import '../../../core/widgets/ligne_presence.dart';
 import '../../../core/widgets/ligne_transaction.dart';
 import '../../../core/widgets/lire_jusqu_en_bas.dart';
+import '../../../core/widgets/liste_par_pages.dart';
 import '../../../core/widgets/local_feedback.dart';
 import '../../../core/widgets/lumiere_autour.dart';
 import '../../../core/widgets/marque_page.dart';
@@ -3903,6 +3905,25 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
+  // Une liste du serveur, page par page : ses lignes, son attente, son pied.
+  EntreeGalerie(
+    nom: 'ListeParPages',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'la premiere page',
+        (BuildContext _) => _listeParPages(_troisLignes),
+      ),
+      EtatGalerie(
+        'une page qui n a pas pu etre lue',
+        (BuildContext _) => _listeParPages(_pageEnPanne),
+      ),
+      EtatGalerie(
+        'aucune ligne',
+        (BuildContext _) => _listeParPages(_aucuneLigne),
+      ),
+    ],
+  ),
   // FI-Q18 (a) : le choix du mois d'une vue chiffree. Il ne propose que les
   // mois rendus par la source ; le bouton dit toujours le mois retenu.
   EntreeGalerie(
@@ -5429,6 +5450,40 @@ final MarqueJour _marqueAbsence = MarqueJour(
   signe: AppIcons.fermer.repos,
   mot: 'Absence',
 );
+
+final FutureProvider<PageCurseur<String>> _troisLignes =
+    FutureProvider<PageCurseur<String>>(
+      (Ref _) async => const PageCurseur<String>(
+        lignes: <String>['Première ligne', 'Deuxième ligne', 'Troisième ligne'],
+        total: 45,
+        suivant: '3',
+        taille: 3,
+      ),
+    );
+
+final FutureProvider<PageCurseur<String>> _pageEnPanne =
+    FutureProvider<PageCurseur<String>>(
+      (Ref _) async => throw StateError('demonstration'),
+    );
+
+final FutureProvider<PageCurseur<String>> _aucuneLigne =
+    FutureProvider<PageCurseur<String>>(
+      (Ref _) async => const PageCurseur<String>.vide(),
+    );
+
+Widget _listeParPages(FutureProvider<PageCurseur<String>> source) =>
+    _SousMaterial(
+      child: ListeParPages<PageCurseur<String>>(
+        lecture: (String? _) => source,
+        titreEchec: "La liste n'a pas pu être lue",
+        vide: const EmptyState(message: 'Aucune ligne'),
+        construire: (PageCurseur<String> page) => CarteLignes(
+          lignes: <Widget>[
+            for (final String l in page.lignes) SettingRow(title: l),
+          ],
+        ),
+      ),
+    );
 
 void _codeIgnore(String code) {}
 

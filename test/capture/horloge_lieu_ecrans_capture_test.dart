@@ -233,8 +233,11 @@ void main() {
                   ),
                 ],
               ),
-              cahiersEnRetardProvider.overrideWith(
-                (Ref _) async => const <CahierEnRetard>[],
+              aTerminerProvider.overrideWith(
+                (Ref _, String? curseur) async => PageATerminer.enMemoire(
+                  const <LigneATerminer>[],
+                  curseur: curseur,
+                ),
               ),
               pausePrevueProvider.overrideWith((Ref _, String _) async => null),
               valeurRegleProvider((

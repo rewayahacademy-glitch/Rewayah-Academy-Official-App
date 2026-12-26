@@ -73,8 +73,10 @@ class _AnnoncesEnAttente extends FauxAnnonces {
   final Completer<AnnoncesDeLaClasse> _jamais = Completer<AnnoncesDeLaClasse>();
 
   @override
-  Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId) =>
-      _jamais.future;
+  Future<AnnoncesDeLaClasse> annoncesDeClasse(
+    String classeId, {
+    String? curseur,
+  }) => _jamais.future;
 }
 
 final DateTime _hier = DateTime.now().subtract(const Duration(days: 1));

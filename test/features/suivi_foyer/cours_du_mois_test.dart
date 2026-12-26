@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/mouvement/hauteur_tenue.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -710,6 +711,55 @@ void main() {
         expect(moisMontre(tester), DateTime(2026, mois));
         expect(tester.getCenter(fleche).dy, sousLeDoigt, reason: '$mois');
       }
+    });
+
+    testWidgets('d un jour tres haut a un mois sans cours : la fleche ne bouge '
+        'pas, et la page rend sa hauteur', (WidgetTester tester) async {
+      // Trois cours le meme jour, chacun avec 400 points de plus (une longue
+      // raison depliee), puis novembre sans aucun cours.
+      await _monter(
+        tester,
+        auDessus: 500,
+        lecon: (_, _) => const SizedBox(height: 400),
+        suivi: _faux(<Seance>[
+          _seance('octobre', DateTime(2026, 10, 7, 9)),
+          for (final int heure in <int>[9, 14, 18])
+            _seance('a$heure', DateTime(2026, 12, 9, heure)),
+        ]),
+      );
+      final Finder fleche = find.byKey(const ValueKey<String>('nav-precedent'));
+      final ScrollPosition page = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      double vide() =>
+          tester.getSize(find.byType(HauteurUtile)).height -
+          (tester.renderObject(
+            find.byType(HauteurUtile),
+          ) as RenduHauteurUtile).child!.size.height;
+      page.jumpTo(tester.getCenter(fleche).dy - 150);
+      await tester.pump();
+      final double ici = page.pixels;
+      final double avant = page.maxScrollExtent;
+      expect(vide(), 0);
+
+      await tester.tap(fleche);
+      await stabiliser(tester);
+      expect(moisMontre(tester), DateTime(2026, 11));
+      expect(tester.getCenter(fleche).dy, 150);
+      expect(page.pixels, ici);
+      // Pas un point de plus que ce qui tient la fleche : la page finit ici.
+      expect(page.maxScrollExtent, ici);
+      expect(avant - ici, greaterThan(1000));
+
+      // Le doigt remonte la page, puis se leve : le vide part avec lui.
+      await tester.drag(find.byType(CoursDuMois), const Offset(0, 120));
+      await stabiliser(tester);
+      expect(page.maxScrollExtent, page.pixels);
+      expect(page.pixels, lessThan(ici));
+      await tester.drag(find.byType(CoursDuMois), const Offset(0, 600));
+      await stabiliser(tester);
+      expect(page.pixels, 0);
+      expect(vide(), 0);
     });
   });
 

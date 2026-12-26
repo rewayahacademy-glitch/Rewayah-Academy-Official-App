@@ -6394,7 +6394,7 @@
       "dossiersDetail": "Open the queue, oldest first.",
       "demandesDetail": "Families and teachers are waiting for an answer.",
       "foyers": "Students to place",
-      "rapports": "Missing handover notebooks",
+      "rapports": "Missing end-of-session checks",
       "incidents": "Incidents (24 h)",
       "comptes": "Expired access",
       "incidentsEtAcces": "Incidents and access",
@@ -7304,14 +7304,14 @@
     },
     "qualite": {
       "titre": "Quality",
-      "intro": "Teaching anomalies detected: missing reports, blockages with no follow-up, late assessments.",
+      "intro": "Teaching anomalies detected: missing end-of-session checks, blockages with no follow-up, late assessments.",
       "erreur": "The anomalies could not be read. Try again in a moment.",
       "aucune": "No anomaly detected",
-      "aucuneDetail": "Everything is up to date: reports written, blockages followed up, assessments on time.",
+      "aucuneDetail": "Everything is up to date: end-of-session checks sent, blockages followed up, assessments on time.",
       "filtreToutes": "All",
       "filtreOuvertes": "Open",
       "filtreTraitees": "Handled",
-      "groupeRapportManquant": "Missing session reports",
+      "groupeRapportManquant": "Missing end-of-session checks",
       "groupeBlocageSansSuivi": "Blockages with no follow-up",
       "groupeEvaluationEnRetard": "Late assessments",
       "colonnePersonne": "Concerns",
@@ -7329,7 +7329,9 @@
       "depuisJours(param=jours)": {
         "one": "{jours} day",
         "other": "{jours} days"
-      }
+      },
+      "aucuneTraitee": "Nothing has been marked as handled yet",
+      "aucuneTraiteeDetail": "Whatever you mark as handled stays here."
     },
     "regles": {
       "titre": "Rules",
@@ -11194,8 +11196,8 @@
       "terminee": "Ended",
       "nonRefermee": "Exit not recorded",
       "eleveInconnu": "Student",
-      "tronquee": "Only the most recent visits are shown.",
-      "ouvrir": "Observations on {date}, {classe}, {etat}"
+      "ouvrir": "Observations on {date}, {classe}, {etat}",
+      "echec": "Observations could not be loaded"
     },
     "seance": {
       "titreSansClasse": "Session on {date}",
@@ -12104,8 +12106,7 @@
       "horsLigne": "The photo can be sent when the connection is back."
     },
     "journee": {
-      "erreurPartiellePlusieurs": "Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.",
-      "erreurPartiellePoints": "Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
+      "erreurPartiellePlusieurs": "Prayer times, your breaks and what is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
       "lancer": "Start the class",
       "preflight": "Check before the class",
       "titre": "Today",
@@ -12143,7 +12144,6 @@
       "preflightIndisponible": "The equipment check did not complete. Try again before starting the class.",
       "lancerHorsLigne": "The class can be started when the connection is back.",
       "erreurPartielle": "Prayer times and your breaks could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
-      "erreurPartielleTout": "Prayer times, your breaks and your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
       "pasEncoreRejoint": "{eleve} has not joined the room yet.",
       "coupureDetectee": "{eleve} lost the connection.",
       "revenusDetail": "Your estimated pay for the month, class by class.",
@@ -12159,9 +12159,7 @@
       "prochaineSeance": "Next session",
       "maJournee": "My day",
       "aTerminer": "To finish",
-      "aTerminerVide": "All your handover notebooks are finished.",
-      "aTerminerSansDonnees": "The handover notebooks to finish could not be loaded.",
-      "aTerminerErreur": "The handover notebooks to finish could not be loaded. Try again in a moment.",
+      "aTerminerVide": "All your end-of-session checks are done.",
       "aTerminerAide": "The handover notebook helps your students and lets you adjust the next class.",
       "rappelCahier": "Handover notebooks are waiting to be finished",
       "cahierLigne": "Handover notebook {classe}",
@@ -12222,7 +12220,6 @@
         "assurer": "Take this replacement",
         "pasCetteFois": "Not this time"
       },
-      "erreurPartielleCahiers": "Your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
       "cahiersEnvoyes(param=n)": {
         "one": "{n} handover notebook sent",
         "other": "{n} handover notebooks sent"
@@ -12271,7 +12268,9 @@
       "effectif(param=nombre)": {
         "one": "{nombre} student",
         "other": "{nombre} students"
-      }
+      },
+      "aTerminerEchec": "What is left to finish could not be loaded",
+      "erreurPartielleATerminer": "What is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment."
     },
     "remplacements": {
       "titre": "Replacements",
@@ -16401,7 +16400,8 @@
           "controleurReponse": "Administration's reply to your report"
         }
       },
-      "titre": "Announcements"
+      "titre": "Announcements",
+      "echec": "The class announcements could not be loaded"
     }
   },
   "comptable": {
@@ -18696,7 +18696,8 @@
       "intro": "The management has passed on these messages about {prenom}.",
       "introSoi": "The management has passed on these messages to you.",
       "transmisLe": "Passed on on {date}",
-      "erreur": "The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment."
+      "erreur": "The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment.",
+      "echec": "The academy messages could not be loaded"
     },
     "notifications": {
       "message": "\u2066@:commun.staff.designation\u2069 has written to you.",
@@ -23764,7 +23765,6 @@
     "finAilleursOuvrir": "Fill in the check",
     "refusReseau": "Sending is not confirmed. Send again in a moment.",
     "aFaireLigne": "End-of-session check {classe}",
-    "aFaireIllisible": "The end-of-session checks to write could not be read. Tap to reload.",
     "aTerminerAide": "The end-of-session check takes less than 20 seconds. As long as it is missing, the month's pay waits.",
     "rappel": "End-of-session checks are waiting to be written",
     "revenus": {

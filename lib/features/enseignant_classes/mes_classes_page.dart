@@ -23,7 +23,6 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
-import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/routes.dart';
 import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
@@ -58,7 +57,7 @@ import '../admin_groupes/genre_classe_libelles.dart' show libellePublicClasse;
 import '../attente_classe/entree_presentation_classes.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
-    show entrerEnSalle, heureEnseignantProvider, sansPointAEcrire;
+    show entrerEnSalle, heureEnseignantProvider;
 import '../suivi_eleve/entree_bibliotheque.dart';
 
 /// Ce que `mes_groupes_v` ne porte pas encore d'une Classe : son niveau, sa
@@ -170,10 +169,9 @@ class ClasseListee {
 List<ClasseListee> classesTriees({
   required List<GroupeEnseignant> groupes,
   required List<SeanceEnseignant> seances,
-  required List<CahierEnRetard> cahiers,
+  required PageATerminer? aTerminer,
   required Map<String, DetailClasse> details,
   required DateTime maintenant,
-  List<PointAFaire> points = const <PointAFaire>[],
 }) {
   final Map<String, SeanceEnseignant> prochaines = <String, SeanceEnseignant>{};
   for (final SeanceEnseignant s in seances) {
@@ -187,23 +185,14 @@ List<ClasseListee> classesTriees({
     final SeanceEnseignant? deja = prochaines[id];
     if (deja == null || s.debut.isBefore(deja.debut)) prochaines[id] = s;
   }
-  // Une seance dont le point est attendu n'attend pas aussi son cahier.
-  final Set<String?> aValider = <String?>{
-    for (final CahierEnRetard c in sansPointAEcrire(cahiers, points))
-      c.groupeId,
-  };
-  final Set<String?> aPointer = <String?>{
-    for (final PointAFaire p in points) p.groupeId,
-  };
-
   final List<ClasseListee> lignes = <ClasseListee>[
     for (final GroupeEnseignant g in groupes)
       ClasseListee(
         groupe: g,
         seance: prochaines[g.id],
         detail: details[g.id] ?? const DetailClasse(),
-        cahierAValider: aValider.contains(g.id),
-        pointAEcrire: aPointer.contains(g.id),
+        cahierAValider: aTerminer?.classesCahier.contains(g.id) ?? false,
+        pointAEcrire: aTerminer?.classesPoint.contains(g.id) ?? false,
       ),
   ];
   lignes.sort((ClasseListee a, ClasseListee b) {
@@ -268,10 +257,7 @@ class MesClassesPage extends ConsumerWidget {
       final List<SeanceEnseignant> seances =
           ref.watch(seancesEnseignantProvider).value ??
           const <SeanceEnseignant>[];
-      final List<CahierEnRetard> cahiers =
-          ref.watch(cahiersEnRetardProvider).value ?? const <CahierEnRetard>[];
-      final List<PointAFaire> points =
-          ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[];
+      final PageATerminer? aTerminer = ref.watch(aTerminerProvider(null)).value;
       final Map<String, DetailClasse> details = ref.watch(
         detailsClassesProvider,
       );
@@ -308,10 +294,9 @@ class MesClassesPage extends ConsumerWidget {
           final List<ClasseListee> lignes = classesTriees(
             groupes: groupes.requireValue,
             seances: seances,
-            cahiers: cahiers,
+            aTerminer: aTerminer,
             details: details,
             maintenant: maintenant,
-            points: points,
           );
           bool enDirectDe(ClasseListee l, DateTime m) =>
               _cta(

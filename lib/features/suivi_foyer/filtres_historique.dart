@@ -6,7 +6,6 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/presence/presence_finie.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
-import '../../core/tc_observation/guardian_session_visit.dart';
 import '../../core/tc_observation/port_historique_observations.dart';
 import '../../core/widgets/ligne_presence.dart';
 import '../../core/widgets/status_pill.dart';
@@ -286,18 +285,13 @@ enum StatutObservation {
 
 /// Le statut d'un groupe de visites.
 StatutObservation statutObservationDe(ObservationsSeance observations) =>
-    observations.visites.any((GuardianSessionVisit v) => v.enCours)
+    observations.ouverte
     ? StatutObservation.sortieNonEnregistree
     : StatutObservation.terminee;
 
-/// La premiere entree d'un groupe de visites, en heure de l'appareil.
-DateTime premiereEntree(ObservationsSeance observations) => observations.visites
-    .map((GuardianSessionVisit v) => v.enteredAtUtc)
-    .reduce((DateTime a, DateTime b) => a.isBefore(b) ? a : b)
-    .toLocal();
-
-/// Les filtres de l'Historique : classe, periode, statut. [S] est le type de
-/// statut du segment ([StatutHistorique] ou [StatutObservation]).
+/// Les filtres d'une liste de l'Historique : classe, periode, statut. [S] est
+/// le type de statut de la liste ([StatutObservation], ou celui des rapports
+/// d'un controleur). Les cours, eux, se lisent par mois.
 @immutable
 class FiltresHistorique<S> {
   /// Cree des filtres.
@@ -342,19 +336,6 @@ String nombreSeances(int n) => switch (n) {
   1 => t.historique.selecteur.une,
   _ => t.historique.selecteur.plusieurs(n: n),
 };
-
-/// Applique les filtres aux observations.
-List<ObservationsSeance> filtrerObservations(
-  List<ObservationsSeance> groupes,
-  FiltresHistorique<StatutObservation> filtres, {
-  required DateTime maintenant,
-}) => <ObservationsSeance>[
-  for (final ObservationsSeance o in groupes)
-    if ((filtres.classeId == null || o.groupeId == filtres.classeId) &&
-        filtres.periode.contient(premiereEntree(o), maintenant) &&
-        (filtres.statut == null || statutObservationDe(o) == filtres.statut))
-      o,
-];
 
 // --- Mises en forme ---------------------------------------------------------
 

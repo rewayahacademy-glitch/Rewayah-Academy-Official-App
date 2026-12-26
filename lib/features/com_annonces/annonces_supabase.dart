@@ -16,6 +16,7 @@
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/communications/communications_supabase.dart';
 import '../../core/communications/modeles_communication.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import 'port_annonces.dart';
 import 'port_annonces_direction.dart';
 
@@ -39,28 +40,26 @@ class AnnoncesSupabase implements PortAnnonces {
   }
 
   @override
-  Future<AnnoncesDeLaClasse> annoncesDeClasse(String classeId) async {
+  Future<AnnoncesDeLaClasse> annoncesDeClasse(
+    String classeId, {
+    String? curseur,
+  }) async {
     if (!estUuid(classeId)) throw AnnoncesIndisponibles.manque;
     final Map<String, dynamic> v = objetJson(
-      await _lire('com_annonces_de_classe', <String, dynamic>{
+      await _lire('com_annonces_classe_page', <String, dynamic>{
         'p_groupe_id': classeId,
+        'p_curseur': curseur,
       }),
     );
-    final List<AnnonceClasse> annonces = <AnnonceClasse>[
-      for (final Map<String, dynamic> a in listeJson(v['annonces']))
-        annonceClasseJson(a, libelles),
-    ]..sort(_plusRecenteDabord);
-    return AnnoncesDeLaClasse(
-      annonces: List<AnnonceClasse>.unmodifiable(annonces),
+    return AnnoncesDeLaClasse.depuisPage(
+      PageCurseur<AnnonceClasse>.depuisJson(
+        v,
+        (Map<String, Object?> a) => annonceClasseJson(a, libelles),
+      ),
       capacites: <CapaciteAnnonces>{
         if (v['peut_publier'] == true) CapaciteAnnonces.publier,
       },
     );
-  }
-
-  static int _plusRecenteDabord(AnnonceClasse a, AnnonceClasse b) {
-    final int parDate = b.publieeLe.compareTo(a.publieeLe);
-    return parDate != 0 ? parDate : b.id.compareTo(a.id);
   }
 
   @override

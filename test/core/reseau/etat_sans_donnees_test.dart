@@ -263,20 +263,19 @@ void main() {
       'controleur.observation.echec',
       'controleur.echanges.echec',
       'enseignant.journee.erreurPartielle',
-      'enseignant.journee.erreurPartielleCahiers',
-      'enseignant.journee.erreurPartielleTout',
+      'enseignant.journee.erreurPartielleATerminer',
       'adulte.accueil.echec',
     ]) {
       expect(textes[cle], matches(formulation), reason: cle);
       expect(motifHorsLigne.hasMatch(textes[cle]!), isFalse, reason: cle);
     }
-    // Les trois echecs partiels de la Journee, poses sous le bandeau, ne
+    // Les echecs partiels de la Journee, poses sous le bandeau, ne
     // nomment ni la connexion ni le reseau, sous aucune forme (pas meme
     // « connexion instable »).
     for (final String cle in <String>[
       'enseignant.journee.erreurPartielle',
-      'enseignant.journee.erreurPartielleCahiers',
-      'enseignant.journee.erreurPartielleTout',
+      'enseignant.journee.erreurPartielleATerminer',
+      'enseignant.journee.erreurPartiellePlusieurs',
     ]) {
       expect(
         RegExp('connexion|réseau', caseSensitive: false).hasMatch(textes[cle]!),

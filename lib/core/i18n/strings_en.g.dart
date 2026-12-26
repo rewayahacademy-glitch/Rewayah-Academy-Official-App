@@ -3427,7 +3427,6 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get finAilleursOuvrir => 'Fill in the check';
 	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
 	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
-	@override String get aFaireIllisible => 'The end-of-session checks to write could not be read. Tap to reload.';
 	@override String get aTerminerAide => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.';
 	@override String get rappel => 'End-of-session checks are waiting to be written';
 	@override late final _Traductions$pointSeance$revenus$en revenus = _Traductions$pointSeance$revenus$en._(_root);
@@ -7972,7 +7971,7 @@ class _Traductions$admin$tableau$en extends Traductions$admin$tableau$fr {
 	@override String get dossiersDetail => 'Open the queue, oldest first.';
 	@override String get demandesDetail => 'Families and teachers are waiting for an answer.';
 	@override String get foyers => 'Students to place';
-	@override String get rapports => 'Missing handover notebooks';
+	@override String get rapports => 'Missing end-of-session checks';
 	@override String get incidents => 'Incidents (24 h)';
 	@override String get comptes => 'Expired access';
 	@override String get incidentsEtAcces => 'Incidents and access';
@@ -8400,14 +8399,14 @@ class _Traductions$admin$qualite$en extends Traductions$admin$qualite$fr {
 
 	// Translations
 	@override String get titre => 'Quality';
-	@override String get intro => 'Teaching anomalies detected: missing reports, blockages with no follow-up, late assessments.';
+	@override String get intro => 'Teaching anomalies detected: missing end-of-session checks, blockages with no follow-up, late assessments.';
 	@override String get erreur => 'The anomalies could not be read. Try again in a moment.';
 	@override String get aucune => 'No anomaly detected';
-	@override String get aucuneDetail => 'Everything is up to date: reports written, blockages followed up, assessments on time.';
+	@override String get aucuneDetail => 'Everything is up to date: end-of-session checks sent, blockages followed up, assessments on time.';
 	@override String get filtreToutes => 'All';
 	@override String get filtreOuvertes => 'Open';
 	@override String get filtreTraitees => 'Handled';
-	@override String get groupeRapportManquant => 'Missing session reports';
+	@override String get groupeRapportManquant => 'Missing end-of-session checks';
 	@override String get groupeBlocageSansSuivi => 'Blockages with no follow-up';
 	@override String get groupeEvaluationEnRetard => 'Late assessments';
 	@override String get colonnePersonne => 'Concerns';
@@ -8426,6 +8425,8 @@ class _Traductions$admin$qualite$en extends Traductions$admin$qualite$fr {
 		one: '${jours} day',
 		other: '${jours} days',
 	);
+	@override String get aucuneTraitee => 'Nothing has been marked as handled yet';
+	@override String get aucuneTraiteeDetail => 'Whatever you mark as handled stays here.';
 }
 
 // Path: admin.regles
@@ -10244,8 +10245,8 @@ class _Traductions$historique$observations$en extends Traductions$historique$obs
 	@override String get terminee => 'Ended';
 	@override String get nonRefermee => 'Exit not recorded';
 	@override String get eleveInconnu => 'Student';
-	@override String get tronquee => 'Only the most recent visits are shown.';
 	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'Observations on ${date}, ${classe}, ${etat}';
+	@override String get echec => 'Observations could not be loaded';
 }
 
 // Path: historique.seance
@@ -11146,8 +11147,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get erreurPartiellePlusieurs => 'Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.';
-	@override String get erreurPartiellePoints => 'Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
+	@override String get erreurPartiellePlusieurs => 'Prayer times, your breaks and what is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
 	@override String get lancer => 'Start the class';
 	@override String get preflight => 'Check before the class';
 	@override String get titre => 'Today';
@@ -11185,7 +11185,6 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get preflightIndisponible => 'The equipment check did not complete. Try again before starting the class.';
 	@override String get lancerHorsLigne => 'The class can be started when the connection is back.';
 	@override String get erreurPartielle => 'Prayer times and your breaks could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
-	@override String get erreurPartielleTout => 'Prayer times, your breaks and your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
 	@override String pasEncoreRejoint({required Object eleve}) => '${eleve} has not joined the room yet.';
 	@override String coupureDetectee({required Object eleve}) => '${eleve} lost the connection.';
 	@override String get revenusDetail => 'Your estimated pay for the month, class by class.';
@@ -11201,9 +11200,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get prochaineSeance => 'Next session';
 	@override String get maJournee => 'My day';
 	@override String get aTerminer => 'To finish';
-	@override String get aTerminerVide => 'All your handover notebooks are finished.';
-	@override String get aTerminerSansDonnees => 'The handover notebooks to finish could not be loaded.';
-	@override String get aTerminerErreur => 'The handover notebooks to finish could not be loaded. Try again in a moment.';
+	@override String get aTerminerVide => 'All your end-of-session checks are done.';
 	@override String get aTerminerAide => 'The handover notebook helps your students and lets you adjust the next class.';
 	@override String get rappelCahier => 'Handover notebooks are waiting to be finished';
 	@override String cahierLigne({required Object classe}) => 'Handover notebook ${classe}';
@@ -11240,7 +11237,6 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour}, ${mois} ${numero}';
 	@override late final _Traductions$enseignant$journee$absence$en absence = _Traductions$enseignant$journee$absence$en._(_root);
 	@override late final _Traductions$enseignant$journee$remplacement$en remplacement = _Traductions$enseignant$journee$remplacement$en._(_root);
-	@override String get erreurPartielleCahiers => 'Your handover notebooks to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
 	@override String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} handover notebook sent',
 		other: '${n} handover notebooks sent',
@@ -11250,6 +11246,8 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 		one: '${nombre} student',
 		other: '${nombre} students',
 	);
+	@override String get aTerminerEchec => 'What is left to finish could not be loaded';
+	@override String get erreurPartielleATerminer => 'What is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
 }
 
 // Path: enseignant.remplacements
@@ -13753,6 +13751,7 @@ class _Traductions$com$annonces$en extends Traductions$com$annonces$fr {
 	@override String get introuvablePhrase => 'It may have been withdrawn from the class. Go back to your notifications.';
 	@override late final _Traductions$com$annonces$demo$en demo = _Traductions$com$annonces$demo$en._(_root);
 	@override String get titre => 'Announcements';
+	@override String get echec => 'The class announcements could not be loaded';
 }
 
 // Path: comptable.nav
@@ -14943,6 +14942,7 @@ class _Traductions$d1ter$messages$en extends Traductions$d1ter$messages$fr {
 	@override String get introSoi => 'The management has passed on these messages to you.';
 	@override String transmisLe({required Object date}) => 'Passed on on ${date}';
 	@override String get erreur => 'The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment.';
+	@override String get echec => 'The academy messages could not be loaded';
 }
 
 // Path: d1ter.notifications

@@ -390,18 +390,37 @@ void main() {
     test('annonces de Classe et capacite publier', () async {
       final _Faux faux = _Faux()
         ..reponse = <String, dynamic>{
-          'annonces': <Object>[annonce],
+          'lignes': <Object>[annonce],
+          'total': 8,
+          'suivant': 'la-suite',
+          'taille': 3,
           'peut_publier': true,
         };
-      final AnnoncesDeLaClasse v = await AnnoncesSupabase(
+      final AnnoncesSupabase port = AnnoncesSupabase(
         faux.call,
         libelles: libelles,
-      ).annoncesDeClasse(_classe);
+      );
+      final AnnoncesDeLaClasse v = await port.annoncesDeClasse(_classe);
       expect(v.peut(CapaciteAnnonces.publier), isTrue);
-      expect(v.annonces.single.classe.libelle, 'Classe An-Nour');
-      expect(v.annonces.single.auteur!.nomAffiche, 'Sayyida Maryam');
-      expect(v.annonces.single.lue, isTrue);
-      expect(v.annonces.single.niveau, NiveauAttention.aLire);
+      expect(v.lignes.single.classe.libelle, 'Classe An-Nour');
+      expect(v.lignes.single.auteur!.nomAffiche, 'Sayyida Maryam');
+      expect(v.lignes.single.lue, isTrue);
+      expect(v.lignes.single.niveau, NiveauAttention.aLire);
+      // Une page, pas toutes : le total et la suite viennent du serveur, et le
+      // curseur lui revient tel quel.
+      expect((v.total, v.suivant, v.taille), (8, 'la-suite', 3));
+      await port.annoncesDeClasse(_classe, curseur: v.suivant);
+      expect(
+        <String>{for (final (String f, _) in faux.appels) f},
+        <String>{'com_annonces_classe_page'},
+      );
+      expect(
+        <Object?>[for (final (_, Map<String, dynamic> p) in faux.appels) p],
+        <Object?>[
+          <String, Object?>{'p_groupe_id': _classe, 'p_curseur': null},
+          <String, Object?>{'p_groupe_id': _classe, 'p_curseur': 'la-suite'},
+        ],
+      );
     });
 
     test(

@@ -14,8 +14,8 @@ import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_observation/port_historique_observations.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../accueil_famille/enfant_de_l_adresse.dart';
@@ -33,9 +33,8 @@ import 'filtres_historique.dart';
 /// la maquette n'est donc pas reproduit. Une visite sans sortie reste
 /// « Sortie non enregistree » (DB-OBS-03).
 ///
-/// Source : `guardian_session_visit` sous RLS (port K4). Tant que le
-/// coordinateur n'a pas branche l'adaptateur du lot (demande E-7), le port de
-/// production rend « indisponible » : l'ecran le dit, jamais une liste locale.
+/// Source : `guardian_session_visit` (port K4), vingt seances a la fois ; les
+/// filtres et les nombres sont ceux du serveur.
 class ObservationsPage extends ConsumerWidget {
   /// Cree la page.
   const ObservationsPage({super.key, this.horloge = DateTime.now});
@@ -110,134 +109,127 @@ class _Corps extends ConsumerWidget {
       );
     }
 
-    final AsyncValue<List<ObservationsSeance>> valeur = ref.watch(
-      mesObservationsProvider(retenu.eleveId),
+    final DateTime? borne = filtres.periode.debut(chezMoi(maintenant));
+    final DemandeObservations demande = (
+      enfantId: retenu.eleveId,
+      groupeId: filtres.classeId,
+      // Minuit a l'heure que l'ecran montre, comme les dates des lignes.
+      depuis: borne == null
+          ? null
+          : instantChezMoi(borne.year, borne.month, borne.day),
+      ouvertes: switch (filtres.statut) {
+        StatutObservation.terminee => false,
+        StatutObservation.sortieNonEnregistree => true,
+        null => null,
+      },
     );
-    if (valeur.error is CapaciteIndisponible) {
+    final AsyncValue<PageObservations> premiere = ref.watch(
+      pageObservationsProvider((demande: demande, curseur: null)),
+    );
+    if (premiere.error case final CapaciteIndisponible e) {
       return EtatSysteme(
         nature: NatureEtat.indisponible,
         titre: t.historique.observations.indisponibleTitre,
         phrase: t.historique.observations.indisponiblePhrase,
-        dependance: (valeur.error! as CapaciteIndisponible).dependance,
+        dependance: e.dependance,
       );
     }
-    return BlocAsynchrone<List<ObservationsSeance>>(
-      valeur: valeur,
-      squelette: const Skeleton.liste(lignes: 3),
-      onReessayer: () =>
-          ref.invalidate(mesObservationsProvider(retenu.eleveId)),
-      vide: EtatSysteme(
-        nature: NatureEtat.aucunResultat,
-        titre: t.historique.observations.videTitre,
-        phrase: t.historique.observations.videPhrase(
-          dePrenom: deDevant(retenu.prenom),
-        ),
-      ),
-      construire: (List<ObservationsSeance> groupes) => _Liste(
-        groupes: groupes,
-        eleve: retenu,
-        maintenant: maintenant,
-        filtres: filtres,
-        onFiltres: onFiltres,
-      ),
-    );
-  }
-}
-
-class _Liste extends ConsumerWidget {
-  const _Liste({
-    required this.groupes,
-    required this.eleve,
-    required this.maintenant,
-    required this.filtres,
-    required this.onFiltres,
-  });
-
-  final List<ObservationsSeance> groupes;
-  final ProfilEleveFoyer eleve;
-  final DateTime maintenant;
-  final FiltresHistorique<StatutObservation> filtres;
-  final ValueChanged<FiltresHistorique<StatutObservation>> onFiltres;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
     final Map<String, GroupSummaryVM> classes = ref.watch(
       classesCourantesProvider,
     );
-    final Map<String, String> classesPresentes = <String, String>{
-      for (final ObservationsSeance o in groupes)
-        if (classes[o.groupeId] case final GroupSummaryVM g)
-          g.groupeId: g.libelle,
-    };
-    final Map<StatutObservation, int> parStatut = <StatutObservation, int>{};
-    for (final ObservationsSeance o in groupes) {
-      parStatut.update(
-        statutObservationDe(o),
-        (int n) => n + 1,
-        ifAbsent: () => 1,
-      );
-    }
-    final List<ObservationsSeance> retenues = filtrerObservations(
-      groupes,
-      filtres,
-      maintenant: maintenant,
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        BarreFiltresHistorique<StatutObservation>(
-          filtres: filtres,
-          classes: classesPresentes,
-          statuts: <(StatutObservation, int)>[
-            for (final StatutObservation s in StatutObservation.values)
-              if (parStatut[s] case final int n) (s, n),
-          ],
-          onFiltres: onFiltres,
-        ),
-        Ecart.vLg,
-        if (retenues.isEmpty)
-          EtatSysteme(
-            nature: NatureEtat.aucunResultat,
-            titre: t.historique.observations.filtreVideTitre,
-            phrase: t.historique.observations.filtreVidePhrase,
-            onAction: () =>
-                onFiltres(const FiltresHistorique<StatutObservation>()),
-          )
-        else ...<Widget>[
-          ListeHistorique(
+        ListeParPages<PageObservations>(
+          // Un enfant, une liste : rien de l'un ne reste sous le nom de l'autre.
+          key: ValueKey<String>('observations-${retenu.eleveId}'),
+          lecture: (String? curseur) =>
+              pageObservationsProvider((demande: demande, curseur: curseur)),
+          filtre: demande,
+          squelette: const Skeleton.liste(lignes: 3),
+          titreEchec: t.historique.observations.echec,
+          tete: (PageObservations? derniere) =>
+              _filtres(derniere, classes) ?? const SizedBox.shrink(),
+          vide: filtres.actifs
+              ? EtatSysteme(
+                  nature: NatureEtat.aucunResultat,
+                  titre: t.historique.observations.filtreVideTitre,
+                  phrase: t.historique.observations.filtreVidePhrase,
+                  onAction: () =>
+                      onFiltres(const FiltresHistorique<StatutObservation>()),
+                )
+              : EtatSysteme(
+                  nature: NatureEtat.aucunResultat,
+                  titre: t.historique.observations.videTitre,
+                  phrase: t.historique.observations.videPhrase(
+                    dePrenom: deDevant(retenu.prenom),
+                  ),
+                ),
+          construire: (PageObservations page) => ListeHistorique(
             entetes: (
               date: t.historique.table.date,
               classe: t.historique.table.classe,
               statut: t.historique.table.statut,
             ),
             entrees: <EntreeHistorique>[
-              for (final ObservationsSeance o in retenues)
-                _ligne(context, o, classes[o.groupeId]),
+              for (final ObservationsSeance o in page.lignes)
+                _ligne(context, o, retenu, classes[o.groupeId]),
             ],
           ),
+        ),
+        // HEURES-PROFIL H4 (garde-cap, 12/11/2026) : les heures sont au fuseau
+        // du profil ; la mention ne dit l'appareil que s'il sert.
+        if ((premiere.value?.total ?? 0) > 0 &&
+            estHeureDeLAppareil(maintenant)) ...<Widget>[
           Ecart.vMd,
-          // HEURES-PROFIL H4 (garde-cap, 12/11/2026) : les heures sont au
-          // fuseau du profil ; la mention ne dit l'appareil que s'il sert.
-          if (estHeureDeLAppareil(DateTime.now()))
-            NoteHistorique(t.historique.fuseauListe),
+          NoteHistorique(t.historique.fuseauListe),
         ],
       ],
+    );
+  }
+
+  /// Les menus, remplis par le serveur ; aucun tant que rien n'est lu, ou que
+  /// l'enfant n'a aucune observation.
+  Widget? _filtres(
+    PageObservations? derniere,
+    Map<String, GroupSummaryVM> classes,
+  ) {
+    if (derniere == null || derniere.terminees + derniere.ouvertes == 0) {
+      return null;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: BarreFiltresHistorique<StatutObservation>(
+        filtres: filtres,
+        classes: <String, String>{
+          for (final MapEntry<String, String> c in derniere.classes.entries)
+            c.key: classes[c.key]?.libelle ?? c.value,
+        },
+        statuts: <(StatutObservation, int)>[
+          if (derniere.terminees > 0)
+            (StatutObservation.terminee, derniere.terminees),
+          if (derniere.ouvertes > 0)
+            (StatutObservation.sortieNonEnregistree, derniere.ouvertes),
+        ],
+        onFiltres: onFiltres,
+      ),
     );
   }
 
   EntreeHistorique _ligne(
     BuildContext context,
     ObservationsSeance o,
+    ProfilEleveFoyer eleve,
     GroupSummaryVM? classe,
   ) {
-    final String nom = classe?.libelle ?? t.historique.classeInconnue;
+    final String nom =
+        classe?.libelle ?? o.classe ?? t.historique.classeInconnue;
     final StatutObservation statut = statutObservationDe(o);
-    final DateTime entree = premiereEntree(o);
+    final DateTime entree = chezMoi(o.premiereEntreeUtc);
     return EntreeHistorique(
       cle: ValueKey<String>('observation-${o.seanceId}-${o.enfantId}'),
-      date: dateCourte(chezMoi(entree)),
+      date: dateCourte(entree),
       meta: resumeVisites(o),
       titre: nom,
       sousTitre: eleve.prenom,

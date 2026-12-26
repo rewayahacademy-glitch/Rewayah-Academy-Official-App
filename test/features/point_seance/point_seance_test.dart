@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
     show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -425,22 +426,21 @@ void main() {
     testWidgets('« A terminer » montre la seance et ouvre la page', (
       WidgetTester tester,
     ) async {
-      final FauxPointSeance faux = FauxPointSeance(
-        point: pointAFaireBrut(),
-        aFaireRendus: <PointAFaire>[
-          PointAFaire(
-            seanceId: 's1',
-            classe: 'An-Nour',
-            debut: DateTime(2026, 11, 12, 18),
-          ),
-        ],
-      );
       await monterRouteur(
         tester,
         Routes.enseignantATerminer,
         source: FausseSourceSession(sessionActive(AppRole.teacher)),
         taille: const Size(390, 1200),
-        surcharges: _avec(faux),
+        enseignant: FauxServiceEnseignant()
+          ..aTerminerRendu = <LigneATerminer>[
+            LigneATerminer(
+              seanceId: 's1',
+              debut: DateTime(2026, 11, 12, 18),
+              point: true,
+              classe: 'An-Nour',
+            ),
+          ],
+        surcharges: _avec(FauxPointSeance(point: pointAFaireBrut())),
       );
       await stabiliser(tester);
       expect(_cle('a-terminer-vide'), findsNothing);

@@ -10,7 +10,10 @@
 --      idempotent sur la cle ; categorie inconnue refusee ;
 --   6. le travailleur reserve, consigne un succes, un echec puis l'abandon au
 --      cinquieme essai ; la direction relance un echec ;
---   7. droits : aucun client sur la file ni sur les fonctions internes.
+--   7. droits : aucun client sur la file ni sur les fonctions internes ;
+--   8. la page de la direction (LISTES-SANS-FIN, 20261226398965) : vingt a la
+--      fois, le nombre de tous, aucun perdu ni montre deux fois, meme quand
+--      cinquante sont mis en file au meme instant ; jamais le texte.
 -- Tout est annule a la fin.
 \o /dev/null
 BEGIN;
@@ -197,6 +200,96 @@ SELECT pg_temp.vrai(NOT has_function_privilege('anon', 'public.courriel_enfiler(
 SELECT pg_temp.vrai((SELECT bool_and(c.relrowsecurity) FROM pg_class c
                       WHERE c.relname IN ('courriel_categories', 'courriels_sortants', 'courriel_desinscriptions',
                                           'courriel_jetons_desinscription')), '7 RLS active partout');
+
+-- 8. La page de la direction. Cinquante e-mails d'une annonce au meme instant, puis sept a la main ; trois annules.
+DELETE FROM public.courriels_sortants;
+INSERT INTO public.courriels_sortants(id, categorie, modele, destinataire_adresse, donnees, origine, statut, tentatives, cree_le,
+                                      envoye_le)
+SELECT ('c0e1a000-0000-4000-8000-' || pg_catalog.lpad(g::text, 12, '0'))::uuid, 'direction',
+       CASE WHEN g <= 50 THEN 'annonce' ELSE 'message_libre' END, 'p' || g || '@test.invalid',
+       pg_catalog.jsonb_build_object('sujet', 'Sujet ' || g, 'corps', 'Texte ' || g), CASE WHEN g <= 50 THEN 'auto' ELSE 'manuel' END,
+       CASE WHEN g IN (7, 52, 53) THEN 'annule' ELSE 'envoye' END, 1,
+       '2026-12-01 10:00:00.123456+00'::timestamptz + CASE WHEN g <= 50 THEN '0' ELSE g * interval '1 hour' END,
+       CASE WHEN g NOT IN (7, 52, 53) THEN '2026-12-05 10:00+00'::timestamptz END
+  FROM pg_catalog.generate_series(1, 57) g;
+
+-- Toutes les pages, l'une apres l'autre ; la ligne porte le rang de sa page.
+CREATE FUNCTION pg_temp.pages(p_statut text DEFAULT NULL, p_taille integer DEFAULT 20) RETURNS TABLE (page integer, rang bigint, ligne jsonb, total integer)
+LANGUAGE plpgsql AS $$
+DECLARE v jsonb; v_suivant text; v_page integer := 0;
+BEGIN
+  LOOP
+    v := public.admin_courriels_page(p_statut, v_suivant, p_taille);
+    v_page := v_page + 1;
+    RETURN QUERY SELECT v_page, x.n, x.l, (v ->> 'total')::integer FROM pg_catalog.jsonb_array_elements(v -> 'lignes') WITH ORDINALITY x(l, n);
+    v_suivant := v ->> 'suivant';
+    EXIT WHEN v_suivant IS NULL OR v_page > 9;
+    IF pg_catalog.jsonb_array_length(v -> 'lignes') = 0 THEN RAISE EXCEPTION 'ROUGE : 8 une page vide annonce une suite'; END IF;
+  END LOOP;
+END $$;
+CREATE FUNCTION pg_temp.refuse_code(p_sql text, p_code text, p_label text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLSTATE <> p_code THEN RAISE EXCEPTION 'ROUGE : % (% au lieu de %)', p_label, SQLSTATE, p_code; END IF;
+    RAISE NOTICE 'OK %', p_label;
+    RETURN;
+  END;
+  RAISE EXCEPTION 'ROUGE : % (accepte)', p_label;
+END $$;
+GRANT EXECUTE ON FUNCTION pg_temp.pages(text, integer), pg_temp.refuse_code(text, text, text) TO authenticated;
+CREATE TEMP TABLE attendus AS
+  SELECT s.id, s.statut, pg_catalog.row_number() OVER (ORDER BY s.cree_le DESC, s.id DESC) AS n FROM public.courriels_sortants s;
+GRANT SELECT ON attendus TO authenticated;
+
+SELECT pg_temp.qui('c0e10000-0000-4000-8000-0000000000a1', 'admin');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai((SELECT pg_catalog.array_agg(c ORDER BY page) = ARRAY[20, 20, 17]::bigint[]
+                       FROM (SELECT page, count(*) AS c FROM pg_temp.pages() GROUP BY page) x), '8 vingt a la fois, trois pages');
+SELECT pg_temp.vrai((SELECT bool_and(total = 57) FROM pg_temp.pages()), '8 chaque page dit le nombre de tous');
+SELECT pg_temp.vrai((SELECT pg_catalog.array_agg(c ORDER BY page) = ARRAY[19, 19, 19]::bigint[]
+                       FROM (SELECT page, count(*) AS c FROM pg_temp.pages(NULL, 19) GROUP BY page) x)
+                    AND public.admin_courriels_page('annule', NULL, 3) ->> 'suivant' IS NULL,
+                    '8 une derniere page pleine n annonce pas de suite');
+SELECT pg_temp.vrai((SELECT pg_catalog.array_agg((p.ligne ->> 'id')::uuid ORDER BY p.page, p.rang) FROM pg_temp.pages() p)
+                    = (SELECT pg_catalog.array_agg(a.id ORDER BY a.n) FROM attendus a),
+                    '8 le plus recent d abord, aucun perdu ni montre deux fois, meme mis en file au meme instant');
+SELECT pg_temp.vrai((SELECT pg_catalog.jsonb_object_agg(p.ligne ->> 'id', p.ligne) FROM pg_temp.pages() p)
+                    = (SELECT pg_catalog.jsonb_object_agg(x ->> 'id', x)
+                         FROM pg_catalog.jsonb_array_elements(public.admin_courriels_lister(NULL, 500)) x),
+                    '8 les memes lignes que l ancienne lecture, colonne par colonne');
+SELECT pg_temp.vrai((SELECT bool_and(NOT p.ligne ?| ARRAY['donnees', 'corps'] AND p.ligne::text NOT LIKE '%Texte%') FROM pg_temp.pages() p),
+                    '8 le texte de l e-mail n est jamais rendu');
+SELECT pg_temp.vrai((SELECT count(*) = 7 AND bool_and(p.ligne ->> 'modele' = 'message_libre') FROM pg_temp.pages() p
+                      WHERE p.ligne ->> 'sujet' IS NOT NULL), '8 le sujet : seulement pour un message ecrit a la main');
+SELECT pg_temp.vrai((SELECT pg_catalog.array_agg((p.ligne ->> 'id')::uuid ORDER BY p.rang) FROM pg_temp.pages('annule') p)
+                    = (SELECT pg_catalog.array_agg(a.id ORDER BY a.n) FROM attendus a WHERE a.statut = 'annule')
+                    AND (public.admin_courriels_page('annule') ->> 'total')::integer = 3, '8 un statut : ses lignes, son nombre');
+SELECT pg_temp.vrai(public.admin_courriels_page('echec') - 'taille' = '{"lignes": [], "total": 0, "suivant": null}'::jsonb,
+                    '8 un statut sans e-mail : aucune ligne, aucune suite');
+SELECT pg_temp.vrai((public.admin_courriels_page(NULL, NULL, 1000) ->> 'taille')::integer = 100
+                    AND (public.admin_courriels_page(NULL, NULL, 0) ->> 'taille')::integer = 1, '8 la taille d une page est bornee');
+SELECT pg_temp.refuse_code($$SELECT public.admin_courriels_page('parti')$$, '22023', '8 statut inconnu refuse');
+SELECT pg_temp.refuse_code($$SELECT public.admin_courriels_page(NULL, 'pas-un-curseur')$$, '22023', '8 curseur illisible refuse');
+SELECT set_config('test.suite', public.admin_courriels_page() ->> 'suivant', true);
+RESET ROLE;
+INSERT INTO public.courriels_sortants(id, categorie, modele, destinataire_adresse, origine, cree_le)
+VALUES ('c0e1a000-0000-4000-8000-000000000099', 'direction', 'annonce', 'p99@test.invalid', 'auto', '2026-12-20 10:00+00');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai((SELECT pg_catalog.array_agg((x.l ->> 'id')::uuid ORDER BY x.n)
+                       FROM pg_catalog.jsonb_array_elements(public.admin_courriels_page(NULL, current_setting('test.suite')) -> 'lignes')
+                            WITH ORDINALITY x(l, n))
+                    = (SELECT pg_catalog.array_agg(a.id ORDER BY a.n) FROM attendus a WHERE a.n BETWEEN 21 AND 40),
+                    '8 un e-mail arrive pendant la lecture : la page suivante ne glisse pas');
+SELECT pg_temp.qui('c0e10000-0000-4000-8000-0000000000b1', 'guardian');
+SELECT pg_temp.refuse_code($$SELECT public.admin_courriels_page()$$, '42501', '8 une famille : refus');
+SELECT pg_temp.qui('c0e10000-0000-4000-8000-0000000000a1', 'teacher');
+SELECT pg_temp.refuse_code($$SELECT public.admin_courriels_page()$$, '42501', '8 un enseignant : refus');
+RESET ROLE;
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM pg_catalog.unnest(ARRAY['anon', 'service_role', 'agent_ro']) r
+                                 WHERE pg_catalog.has_function_privilege(r, 'public.admin_courriels_page(text,text,integer)', 'EXECUTE')),
+                    '8 ni un visiteur, ni un travail du serveur, ni un agent');
 
 \o
 SELECT 'COURRIELS-1 : tous les controles sont verts' AS resultat;

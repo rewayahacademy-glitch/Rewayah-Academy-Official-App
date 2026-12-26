@@ -314,14 +314,14 @@ void main() {
     });
 
     test('les capacites sont fermees par defaut', () {
-      const AnnoncesDeLaClasse vue = AnnoncesDeLaClasse(
-        annonces: <AnnonceClasse>[],
+      final AnnoncesDeLaClasse vue = AnnoncesDeLaClasse.enMemoire(
+        const <AnnonceClasse>[],
       );
       expect(vue.peut(CapaciteAnnonces.publier), isFalse);
       expect(
-        const AnnoncesDeLaClasse(
-          annonces: <AnnonceClasse>[],
-          capacites: <CapaciteAnnonces>{CapaciteAnnonces.publier},
+        AnnoncesDeLaClasse.enMemoire(
+          const <AnnonceClasse>[],
+          capacites: const <CapaciteAnnonces>{CapaciteAnnonces.publier},
         ).peut(CapaciteAnnonces.publier),
         isTrue,
       );

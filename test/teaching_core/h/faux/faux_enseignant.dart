@@ -47,8 +47,8 @@ class FauxServiceEnseignant implements ServiceEnseignant {
   }
 
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async =>
-      const <CahierEnRetard>[];
+  Future<PageATerminer> aTerminer({String? curseur}) async =>
+      PageATerminer.enMemoire(const <LigneATerminer>[]);
 
   @override
   Future<List<GroupeEnseignant>> groupes() async => const <GroupeEnseignant>[];

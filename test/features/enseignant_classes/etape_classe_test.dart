@@ -28,9 +28,11 @@ List<Override> _surcharges(Map<String, DetailClasse> details) => <Override>[
   seancesEnseignantProvider.overrideWith(
     (Ref _) async => DonneesEnseignantDemo.seances(EtatDemoEnseignant.nominal),
   ),
-  cahiersEnRetardProvider.overrideWith(
-    (Ref _) async =>
-        DonneesEnseignantDemo.cahiersEnRetard(EtatDemoEnseignant.nominal),
+  aTerminerProvider.overrideWith(
+    (Ref _, String? curseur) async => PageATerminer.enMemoire(
+      DonneesEnseignantDemo.aTerminer(EtatDemoEnseignant.nominal),
+      curseur: curseur,
+    ),
   ),
   detailsClassesProvider.overrideWithValue(details),
 ];

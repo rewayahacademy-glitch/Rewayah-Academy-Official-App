@@ -195,14 +195,11 @@ SeanceEnseignant _anNour({StatutSeance statut = StatutSeance.planifiee}) =>
       groupeLibelle: 'An-Nour',
     );
 
-CahierEnRetard _cahier(String id, String classe, int jour) => CahierEnRetard(
+LigneATerminer _cahier(String id, String classe, int jour) => LigneATerminer(
   seanceId: id,
   debut: DateTime(2026, 9, jour, 17),
-  fin: DateTime(2026, 9, jour, 17, 45),
-  nbParticipants: 3,
-  heuresDeRetard: 30,
   groupeId: 'g-$id',
-  groupeLibelle: classe,
+  classe: classe,
 );
 
 List<RouteBase> _routes() => <RouteBase>[
@@ -245,7 +242,7 @@ class _ConciergeQuiCree implements PortConcierge {
 /// Un service dont seule la lecture des cahiers en retard echoue.
 class _EnseignantRetardsEnEchec extends FauxServiceEnseignant {
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async =>
+  Future<PageATerminer> aTerminer({String? curseur}) async =>
       throw StateError('cahiers en retard indisponibles');
 }
 
@@ -1189,16 +1186,13 @@ void main() {
                     ..seancesRendues = <SeanceEnseignant>[
                       _anNour(statut: StatutSeance.terminee),
                     ]
-                    ..retardsRendus = <CahierEnRetard>[
-                      CahierEnRetard(
+                    ..parSeanceRendu = <String>{'an-nour'}
+                    ..aTerminerRendu = <LigneATerminer>[
+                      LigneATerminer(
                         seanceId: 'an-nour',
                         debut: DateTime(2026, 9, 28, 17, 30),
-                        fin: DateTime(2026, 9, 28, 18, 15),
-                        nbParticipants: 4,
-                        heuresDeRetard: 0,
                         groupeId: 'g-an-nour',
-                        groupeLibelle: 'An-Nour',
-                        parSeance: true,
+                        classe: 'An-Nour',
                       ),
                     ],
                 ),
@@ -1399,15 +1393,15 @@ void main() {
       const ValueKey<String>('journee-erreur-partielle'),
     );
 
-    testWidgets('seuls les cahiers en retard echouent : le texte les nomme, '
+    testWidgets('seul ce qui reste a terminer echoue : le texte le nomme, '
         'pas les prieres', (WidgetTester tester) async {
       await _ouvrir(tester, enseignant: _EnseignantRetardsEnEchec());
       expect(message, findsOneWidget);
       expect(
         tester.widget<Text>(message).data,
-        t.enseignant.journee.erreurPartielleCahiers,
+        t.enseignant.journee.erreurPartielleATerminer,
       );
-      expect(tester.widget<Text>(message).data, contains('cahiers'));
+      expect(tester.widget<Text>(message).data, contains('reste à terminer'));
       expect(tester.widget<Text>(message).data, isNot(contains('prière')));
       expect(tester.widget<Text>(message).data, isNot(contains('pauses')));
       expect(
@@ -1419,7 +1413,7 @@ void main() {
     });
 
     testWidgets('seuls les horaires de priere echouent : le texte les nomme, '
-        'pas les cahiers', (WidgetTester tester) async {
+        'pas ce qui reste a terminer', (WidgetTester tester) async {
       await _ouvrir(
         tester,
         enseignant: _avecUneSeance(FauxServiceEnseignant()),
@@ -1432,10 +1426,13 @@ void main() {
         t.enseignant.journee.erreurPartielle,
       );
       expect(tester.widget<Text>(message).data, contains('prière'));
-      expect(tester.widget<Text>(message).data, isNot(contains('cahiers')));
+      expect(
+        tester.widget<Text>(message).data,
+        isNot(contains('reste à terminer')),
+      );
     });
 
-    testWidgets('priere et cahiers echouent : le texte dit les deux', (
+    testWidgets('priere et reste a terminer echouent : le texte dit les deux', (
       WidgetTester tester,
     ) async {
       await _ouvrir(
@@ -1446,10 +1443,10 @@ void main() {
       );
       expect(
         tester.widget<Text>(message).data,
-        t.enseignant.journee.erreurPartielleTout,
+        t.enseignant.journee.erreurPartiellePlusieurs,
       );
       expect(tester.widget<Text>(message).data, contains('prière'));
-      expect(tester.widget<Text>(message).data, contains('cahiers'));
+      expect(tester.widget<Text>(message).data, contains('reste à terminer'));
     });
 
     testWidgets('tout est lu : aucun message d echec', (
@@ -2028,7 +2025,8 @@ void main() {
     });
 
     // Le serveur dit que la seance suit la regle par seance
-    // (`mes_cahiers_echeances.par_seance`) ; la carte le dit, sans calcul.
+    // (`recentes` de `enseignant_a_terminer_page`) ; la carte le dit, sans
+    // calcul.
     for (final bool parSeance in <bool>[false, true]) {
       testWidgets(
         'Remplir le cahier, rappel ${parSeance ? 'par seance' : 'hebdomadaire'}',
@@ -2044,16 +2042,13 @@ void main() {
                   ..seancesRendues = <SeanceEnseignant>[
                     _anNour(statut: StatutSeance.terminee),
                   ]
-                  ..retardsRendus = <CahierEnRetard>[
-                    CahierEnRetard(
+                  ..parSeanceRendu = <String>{if (parSeance) 'an-nour'}
+                  ..aTerminerRendu = <LigneATerminer>[
+                    LigneATerminer(
                       seanceId: 'an-nour',
                       debut: DateTime(2026, 9, 28, 17, 30),
-                      fin: DateTime(2026, 9, 28, 18, 15),
-                      nbParticipants: 4,
-                      heuresDeRetard: 0,
                       groupeId: 'g-an-nour',
-                      groupeLibelle: 'An-Nour',
-                      parSeance: parSeance,
+                      classe: 'An-Nour',
                     ),
                   ],
               ),
@@ -2390,7 +2385,7 @@ void main() {
         tester,
         enseignant: FauxServiceEnseignant()
           ..groupesRendus = DonneesEnseignantDemo.groupes()
-          ..retardsRendus = <CahierEnRetard>[
+          ..aTerminerRendu = <LigneATerminer>[
             _cahier('a', 'Al-Badr', 26),
             _cahier('b', 'An-Nour', 24),
             _cahier('c', 'Al-Fatiha', 23),
@@ -2432,7 +2427,7 @@ void main() {
           surcharges: _surcharges(
             enseignant: FauxServiceEnseignant()
               ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+              ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
           ),
         ),
       );
@@ -2456,7 +2451,7 @@ void main() {
           surcharges: _surcharges(
             enseignant: FauxServiceEnseignant()
               ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+              ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
           ),
         ),
       );
@@ -2487,7 +2482,7 @@ void main() {
           surcharges: _surcharges(
             enseignant: FauxServiceEnseignant()
               ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+              ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
           ),
         ),
       );
@@ -2753,7 +2748,7 @@ void main() {
       enseignant: FauxServiceEnseignant()
         ..groupesRendus = DonneesEnseignantDemo.groupes()
         ..seancesRendues = <SeanceEnseignant>[_anNour()]
-        ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+        ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
     );
 
     // Ma journee a droite de la carte, A terminer (rang 4) sous la carte, dans
@@ -2812,7 +2807,7 @@ void main() {
     // « Obligatoi/re »). On mesure tout le bloc (la `Column` de
     // « A terminer », qui existait deja avant le correctif), pas seulement
     // l'en-tete.
-    final List<CahierEnRetard> quatre = <CahierEnRetard>[
+    final List<LigneATerminer> quatre = <LigneATerminer>[
       _cahier('a', 'Al-Badr', 26),
       _cahier('b', 'As-Salam', 25),
       _cahier('c', 'Al-Fatiha', 23),
@@ -2841,7 +2836,7 @@ void main() {
                   enseignant: FauxServiceEnseignant()
                     ..groupesRendus = DonneesEnseignantDemo.groupes()
                     ..seancesRendues = <SeanceEnseignant>[_anNour()]
-                    ..retardsRendus = quatre.take(nombre).toList(),
+                    ..aTerminerRendu = quatre.take(nombre).toList(),
                 ),
               ),
             );
@@ -2932,7 +2927,7 @@ void main() {
           ..seancesRendues = <SeanceEnseignant>[
             _anNour(statut: StatutSeance.enCours),
           ]
-          ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
+          ..aTerminerRendu = <LigneATerminer>[_cahier('a', 'Al-Badr', 26)],
         presence: FauxServicePresence(
           lignes: <PresenceParticipant>[
             _presence(etat: EtatPresence.absente, prenom: 'Maryam'),
@@ -3002,8 +2997,8 @@ void main() {
   // EA-HL-DOUBLE-1e : l'echec partiel ne redit pas le reseau sous le
   // bandeau (ni « connexion », ni « reseau », sans exception pour
   // « connexion instable »), dit une cause probable sans l'affirmer, que les
-  // seances affichees sont a jour, et EXACTEMENT ce qui a echoue : les
-  // cahiers seuls, les prieres et pauses seules, ou tout (repris de
+  // seances affichees sont a jour, et EXACTEMENT ce qui a echoue : ce qui
+  // reste a terminer seul, les prieres et pauses seules, ou tout (repris de
   // LIB-LOT3-2, revue adverse du 1e).
   group('Echec partiel : exact et sans redire le reseau (EA-HL-DOUBLE-1e)', () {
     for (final (String, bool, bool, String Function()) cas
@@ -3015,12 +3010,17 @@ void main() {
             () => t.enseignant.journee.erreurPartielle,
           ),
           (
-            'cahiers seuls',
+            'reste a terminer seul',
             false,
             true,
-            () => t.enseignant.journee.erreurPartielleCahiers,
+            () => t.enseignant.journee.erreurPartielleATerminer,
           ),
-          ('tout', true, true, () => t.enseignant.journee.erreurPartielleTout),
+          (
+            'tout',
+            true,
+            true,
+            () => t.enseignant.journee.erreurPartiellePlusieurs,
+          ),
         ]) {
       for (final bool horsLigne in <bool>[true, false]) {
         testWidgets('${cas.$1}, ${horsLigne ? 'hors ligne' : 'en ligne'}', (
@@ -3043,7 +3043,7 @@ void main() {
           expect(texte, cas.$4());
           // Ce qui n'a pas echoue n'est pas nomme.
           expect(texte.contains('prière'), cas.$2, reason: texte);
-          expect(texte.contains('cahiers'), cas.$3, reason: texte);
+          expect(texte.contains('reste à terminer'), cas.$3, reason: texte);
           expect(
             RegExp(
               'connexion|réseau|internet|service',
@@ -3184,8 +3184,8 @@ void main() {
           expect(
             find.text(
               panne.$2
-                  ? t.enseignant.journee.erreurPartielleTout
-                  : t.enseignant.journee.erreurPartielleCahiers,
+                  ? t.enseignant.journee.erreurPartiellePlusieurs
+                  : t.enseignant.journee.erreurPartielleATerminer,
             ),
             findsOneWidget,
           );
@@ -3262,16 +3262,13 @@ void main() {
               ..seancesRendues = <SeanceEnseignant>[
                 _anNour(statut: StatutSeance.terminee),
               ]
-              ..retardsRendus = <CahierEnRetard>[
-                CahierEnRetard(
+              ..parSeanceRendu = <String>{'an-nour'}
+              ..aTerminerRendu = <LigneATerminer>[
+                LigneATerminer(
                   seanceId: 'an-nour',
                   debut: DateTime(2026, 9, 28, 17, 30),
-                  fin: DateTime(2026, 9, 28, 18, 15),
-                  nbParticipants: 4,
-                  heuresDeRetard: 0,
                   groupeId: 'g-an-nour',
-                  groupeLibelle: 'An-Nour',
-                  parSeance: true,
+                  classe: 'An-Nour',
                 ),
               ],
           ),
@@ -3310,16 +3307,13 @@ void main() {
                     ..seancesRendues = <SeanceEnseignant>[
                       _anNour(statut: StatutSeance.terminee),
                     ]
-                    ..retardsRendus = <CahierEnRetard>[
-                      CahierEnRetard(
+                    ..parSeanceRendu = <String>{'an-nour'}
+                    ..aTerminerRendu = <LigneATerminer>[
+                      LigneATerminer(
                         seanceId: 'an-nour',
                         debut: DateTime(2026, 9, 28, 17, 30),
-                        fin: DateTime(2026, 9, 28, 18, 15),
-                        nbParticipants: 4,
-                        heuresDeRetard: 0,
                         groupeId: 'g-an-nour',
-                        groupeLibelle: 'An-Nour',
-                        parSeance: true,
+                        classe: 'An-Nour',
                       ),
                     ],
                 ),
@@ -3428,7 +3422,7 @@ class _PriereEnPanne extends FauxServicePriere {
 /// partiel « cahiers » de la Journee.
 class _CahiersEnPanne extends FauxServiceEnseignant {
   @override
-  Future<List<CahierEnRetard>> cahiersEnRetard() async =>
+  Future<PageATerminer> aTerminer({String? curseur}) async =>
       throw StateError('lecture des cahiers en retard impossible');
 }
 

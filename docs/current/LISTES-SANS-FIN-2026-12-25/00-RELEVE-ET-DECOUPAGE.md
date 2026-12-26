@@ -41,12 +41,12 @@ les lignes reçues.
 | Qui | Écran | Aujourd'hui | Où | Point |
 | :--- | :--- | :--- | :--- | :-: |
 | Famille, élève, adulte | Historique des cours | Sans fin par paquets, puis coupe à 200 ; écrit, à mettre en ligne | `suivi_foyer/cours_du_mois.dart` | 11, 12 |
-| Famille | Observations | Coupe muette à 200 visites ; « Période » ne cherche que dans ces 200 | `suivi_foyer/observations_page.dart`, `historique_observations_supabase.dart` | 3 |
-| Famille | Messages de l'académie | Coupe muette à 20, compteur compris | `carte_messages_academie.dart`, `messages_academie_supabase.dart` | 4 |
-| Famille, élève, enseignant | Annonces de la classe | Sans fin | `com_annonces/annonces_de_classe.dart`, `com_annonces_de_classe` | 4 |
-| Enseignant | « À terminer » | Points coupés à 200, cahiers sans fin, aucun total ; au-delà de 200 points, une séance passe pour un cahier | `journee/journee_page.dart`, `points_seance_a_faire`, `mes_rapports_en_attente` | 5 |
-| Direction | Courriels | Coupe muette à 100 | `admin_courriels/courriels_page.dart`, `admin_courriels_lister` | 6 |
-| Direction | Qualité | Tout est demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes manqueraient. Une séance dont le point est écrit y compte « rapport manquant » | `admin_pedagogie_qualite/qualite_page.dart`, `anomalies_qualite` | 7 |
+| Famille | Observations | S'arrêtait à 200 visites sans le dire, et « Période » ne cherchait que dans ces 200 ; écrit, à mettre en ligne | `suivi_foyer/observations_page.dart`, `mes_observations_page` | 3 |
+| Famille, élève adulte | Messages de l'académie | S'arrêtait à 20 sans le dire, compteur compris ; écrit, à mettre en ligne | `suivi_foyer/carte_messages_academie.dart`, `messages_academie_page` | 4 |
+| Famille, élève, enseignant | Annonces de la classe | Sans fin ; écrit, à mettre en ligne | `com_annonces/annonces_de_classe.dart`, `com_annonces_classe_page` | 4 |
+| Enseignant | « À terminer » | Tout d'un coup, aucun total ; écrit, à mettre en ligne | `journee/journee_page.dart`, `enseignant_a_terminer_page` | 5 |
+| Direction | E-mails, « Envois » | S'arrêtait à 100 sans le dire ; écrit, à mettre en ligne | `admin_courriels/courriels_page.dart`, `admin_courriels_page` | 6 |
+| Direction | Qualité | Tout était demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes auraient manqué ; écrit, à mettre en ligne | `admin_pedagogie_qualite/qualite_page.dart`, `qualite_page` | 7 |
 | Contrôleur | Rapports | Sans fin | `controleur/historique_controleur_page.dart`, `controleur_lister_rapports` | 8 |
 | Contrôleur | Échanges | Sans fin, tous les messages de tous les fils d'un coup | `controleur/echanges_controleur_page.dart`, `controleur_lister_fils` | 8 |
 | Famille, élève adulte | Mouvements | Coupe muette à 50 | `foyer/fiche/mouvements_page.dart`, `mouvements_profil_foyer`, `mes_mouvements_eleve` | 9 |
@@ -64,6 +64,28 @@ suivante par curseur, mais aucun total). Celles qui se coupent sans le dire sont
 Déjà bien faites, à prendre pour modèle : `nos_enseignants_page`, `admin_classes/classes_page`, `inscriptions_page`,
 `comptes_page`, `messages_page` (toutes avec `PiedDeListe`), et les notifications lues (« Voir plus »).
 
+## Le contrôle
+
+`test/garde/listes_bornees_test.dart` a d'abord laissé passer la page même que le directeur a critiquée (relecture du
+25/12). Il voit maintenant toute lecture sans page suivante, et tombe sur les deux lectures de cette ancienne page. Le
+registre, `tool/listes_bornees.txt`, dit pour chacune pourquoi elle a une fin, ou ce que la personne ne voit pas.
+
+En apprenant à voir, il a trouvé d'autres listes demandées tout d'un coup, qui ne sont pas dans le relevé ci-dessus. Aucune
+ne gêne aujourd'hui ; toutes grandissent avec l'académie :
+
+- **Direction** : comptes, classes (fermées comprises), élèves à placer, progression, diagnostics, dossiers en attente et à
+  valider, reprises de famille, demandes à regrouper, offres, lieux de prière, accès des agents, classes d'un filtre.
+- **Enseignant** : les travaux d'une classe, ses signalements.
+
+Comptes, classes et dossiers montrent déjà une page à la fois, mais l'application reçoit tout pour la montrer.
+
+**Ce qu'il ne voit toujours pas**, accepté par le pilote le 25/12 :
+
+- les fonctions du serveur d'avant le 25/12, quand l'application les appelle sans dire qu'elles rendent une liste.
+  L'application en nomme 150 qui rendent des lignes sans curseur. La plupart ne peuvent pas grandir (les élèves d'une classe,
+  un réglage) ; elles n'ont pas été relues une par une ;
+- un nombre que l'écran calcule sur les lignes reçues, comme les « 67 cours » de l'ancien Historique.
+
 ## Découpage
 
 Un commit par point. Une première demande porte 1, 2, 11 et 12 (#1185) ; une seconde, qui part d'elle, 7, 3, 4, 5, 6 et le
@@ -71,13 +93,13 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
-| 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture coupée par `.limit(n)` ou `p_limite`. **Il ne garde pas assez** (relecture du 25/12) : passé sur l'ancienne page Historique, il ne trouve rien ; ni une lecture sans limite, ni des bornes fixes (`.range(0, 199)`), ni une fonction du serveur sans limite ne le font tomber | Règle relue ; essai à renforcer dans la seconde demande |
+| 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture sans page suivante. Il tombe sur l'ancienne page Historique ; ce qu'il ne voit pas encore est écrit plus bas (« Le contrôle ») | Règle relue ; contrôle renforcé, à relire |
 | 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
-| 3 | Observations de la famille | À faire |
-| 4 | Annonces de la classe, puis messages de l'académie | À faire |
-| 5 | « À terminer » de l'enseignant | À faire |
-| 6 | Courriels de la direction | À faire |
-| 7 | Qualité : les plus récentes d'abord, et plus de faux « rapport manquant » | À faire ; une seule règle pour la paie, « À terminer », Qualité et le tableau de bord (pilote, 25/12) |
+| 3 | Observations de la famille : vingt séances à la fois, les filtres cherchent partout, les nombres sont ceux du serveur | Écrit et essayé, à mettre en ligne : installer 398945 avant l'application |
+| 4 | Annonces de la classe et messages de l'académie : trois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398955 avant l'application |
+| 5 | « À terminer » de l'enseignant : vingt séances à la fois, avec le nombre de toutes | Écrit et essayé, à mettre en ligne : installer 398960 avant l'application |
+| 6 | E-mails de la direction : vingt envois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398965 avant l'application |
+| 7 | Une seule règle pour la paie, « À terminer », Qualité et le tableau de bord ; Qualité vingt lignes à la fois, la plus récente d'abord | Écrit et essayé, à mettre en ligne : installer 398930, puis 398935 et 398940, avant l'application |
 | 8 | Rapports et échanges du contrôleur | À faire |
 | 9 | Mouvements et paiements de la famille | À faire |
 | 10 | Séances à reprogrammer, suppressions, « À valider », évaluations, avis | À faire |
@@ -106,6 +128,106 @@ Trois fonctions neuves lisent l'historique : `historique_du_mois` (un élève, u
 et, en commun avec l'ancienne lecture, `private.historique_lignes`. Le scénario :
 `supabase/tests/scenarios_historique_du_mois.sql`.
 
+## Point 7 : une seule règle pour ce qui reste à terminer
+
+Trois endroits comptaient chacun à leur façon. Accord du pilote, 25/12 : la règle de la paie et de « À terminer », lue partout ;
+les entretiens et les réunions n'y sont plus ; ce que la direction a marqué traité reste.
+
+| Qui | Avant | Maintenant |
+| :--- | :--- | :--- |
+| Enseignant, « À terminer » | La bonne règle, coupée à 200 points ; un entretien de recrutement pouvait y demander un cahier | La même règle, sans coupe, les séances de classe seulement |
+| Direction, Qualité | Cherchait l'ancien cahier : une séance dont le point est envoyé y passait pour un manque | Les mêmes séances que chez l'enseignant ; les trois nombres viennent du serveur |
+| Direction, tableau de bord | Comptait comme Qualité, séances traitées comprises | Le nombre qu'on trouve en l'ouvrant, dans « Ouvertes » |
+
+- **La règle** : `private.seances_a_terminer`. Elle appelle ce que la paie appelle déjà (`private.point_seance_attendu`,
+  `private.cahier_semaine_couvert`) et n'ajoute rien. La paie n'est pas touchée. Elle lit « un point envoyé », rien de plus fin :
+  le cahier par élève agrandit le point sans la changer.
+- **L'essai qui les tient ensemble** : `supabase/tests/scenarios_seances_a_terminer.sql`, 67 contrôles avec ceux du point 5.
+  Les trois comptes portent sur les mêmes séances, une par une ; quatorze fautes posées exprès sont refusées.
+- **Les mots** : « Points de fin de séance manquants » remplace « Cahiers manquants » et « Rapports de séance manquants ». Une
+  vue « Traitées » vide ne dit plus que tout est à jour.
+- **Le temps**, sur l'académie d'essai d'un an : Qualité 268 ms, puis 16 à 21 ; « À terminer » 15, puis 4 à 6 ; le tableau de
+  bord 5,6, puis 19 (il lit maintenant la vraie règle).
+
+**Où la règle et le relevé de paie ne disent pas la même chose** (relecture du pilote, 25/12 ; aucun argent en jeu) :
+
+- une séance « élève absent » reste « À terminer » tant que son cahier manque ; le relevé de paie ne la liste pas ;
+- avant le 12/11, un cahier valait pour la semaine : « À terminer » montre une ligne pour la semaine, le relevé marque chaque
+  séance en attente ;
+- un cahier déposé sans point : la séance est payée, et « À terminer » demande encore le point.
+
+**À revoir plus tard** : la lecture pour toute l'académie demanderait 4 à 5 secondes si 3 000 séances étaient en retard en même
+temps.
+
+`ListeParPages` (`lib/core/widgets/liste_par_pages.dart`) tient la page, l'attente, l'échec, le retour et la page vidée, une
+fois pour toutes les listes : les points 3 à 10 s'en servent. Une page déjà lue reste à l'écran quand sa relecture échoue, en
+ligne comme hors ligne ; seul un refus du serveur la remplace. Images : `docs/current/captures/E2E/listes-par-pages/`.
+
+## Point 3 : les observations de la famille
+
+- **Ce qui change pour un parent** : la page montre vingt séances observées, puis « 1-20 sur 47 » et les flèches. « Classe »,
+  « Période » et « Statut » cherchent dans toutes ses observations, plus seulement dans les 200 dernières visites.
+- **Une classe fermée garde son nom** ; elle s'affichait « Classe non disponible ».
+- **« 7 derniers jours » commence à minuit**, à l'heure que l'écran montre.
+- **La classe choisie pour un enfant ne filtre plus son frère** ; la période et le statut restent, comme avant.
+- **Chacun lit ses propres visites**, comme avant : ni celles de l'autre parent, ni celles d'un contrôleur.
+- Scénario : `supabase/tests/scenarios_observations_par_pages.sql`, 30 contrôles ; dix fautes posées exprès sont refusées.
+
+## Point 4 : les annonces de la classe et les messages de l'académie
+
+Les deux sont une section au milieu d'une autre page (la classe, l'Historique) : trois à la fois, puis « 1-3 sur 8 » et les
+flèches. La page qui les porte ne s'allonge plus annonce après annonce.
+
+- **Messages** : l'écran en lisait 20 et son compteur s'arrêtait à 20. Il dit le nombre de tous, et mène au dernier.
+- **Une annonce ou un message qui arrive se voit** quand on ouvre sa notification. La liste déjà lue une fois restait figée
+  jusqu'à la relance de l'application.
+- **Un adulte qui suit aussi ses enfants** ne lit sur sa page à lui que les messages qui le concernent ; ceux de ses enfants s'y
+  mêlaient, sans leur nom. Ils restent dans l'Historique, enfant par enfant.
+- **Une personne inscrite pour elle-même, puis qui ajoute un enfant**, n'avait sur son accueil aucune carte vers celui de sa
+  famille. Elle l'a dès que le foyer compte un enfant ; l'Historique est à un onglet de là.
+- **Le temps**, avec 20 000 messages et 20 000 annonces dans l'académie : l'adulte 354 ms, puis 0,5 ; un enfant 1 ms ; une
+  classe 3 ms.
+- **Le droit de lire n'a pas changé** : celui des annonces (`private.com_lit_classe`) et celui de la vue `concern_famille_v`,
+  qui ne rend ni la note interne ni la sécurité d'un enfant. L'essai lit les champs un par un, et la table elle-même.
+- **Un message d'une catégorie que l'appareil ne connaît pas** se lit, sous « Autre ». Il disparaissait, et la carte avec lui
+  quand il était seul.
+- **La page tournée se lit depuis le haut de l'écran**, même quand la section commence plus bas (`ListeParPages`).
+- Scénario : `supabase/tests/scenarios_annonces_et_messages_par_pages.sql`, 24 contrôles. Dix-sept fautes posées dans la base et
+  onze dans l'écran, toutes refusées.
+
+## Point 5 : « À terminer » de l'enseignant
+
+Vingt séances à la fois, « 1-20 sur 46 », puis les flèches. L'accueil en montre toujours trois, avec « Voir tout ».
+
+- **Une lecture au lieu de trois** (`enseignant_a_terminer_page`) : les points à écrire, les cahiers en attente et leurs
+  échéances. Les mêmes séances dans le même ordre : les points d'abord, puis les cahiers, la plus ancienne en tête.
+- **Ce que la première page ne porte pas reste su** : « Mes classes » dit toujours quelles classes attendent, et la grande
+  carte de l'accueil sait qu'une séance du jour est déjà rappelée dans la liste.
+- **Un cahier ancien, ouvert par son adresse**, garde le nom de sa classe.
+- **Une lecture ratée se dit en une phrase**, « Ce qui reste à terminer n'a pas pu être chargé », au lieu d'une pour les points
+  et une pour les cahiers.
+- **Le temps**, sur l'académie d'essai d'un an : 18 ms, puis 9. L'enseignant le plus en retard d'une académie où personne
+  n'écrit ses points (33 séances) : 231, puis 80.
+- Scénario : `supabase/tests/scenarios_seances_a_terminer.sql`, 67 contrôles avec ceux du point 7. Quinze fautes posées dans
+  la base et quinze dans l'écran, toutes refusées.
+
+Les trois anciennes lectures restent sur le serveur pour les applications déjà ouvertes.
+
+## Point 6 : les e-mails de la direction
+
+Dans « Envois », vingt e-mails à la fois, « 1-20 sur 156 », jusqu'au plus ancien. La page s'arrêtait à cent sans le dire.
+
+- **Chaque filtre dit son nombre** : « Non envoyés », « Annulés ». Changer de filtre repart de la première page.
+- **Remettre un e-mail en file** depuis la quatrième page : on y reste, et sa ligne dit « En file ».
+- **Une annonce met cinquante e-mails en file au même instant** : aucun ne se perd entre deux pages.
+- **Le droit et les colonnes n'ont pas changé** ; le texte d'un e-mail n'est toujours pas rendu.
+- **Le temps**, avec 60 000 e-mails : 11 ms au plus. Aucun index ajouté.
+- Scénario : `supabase/tests/scenarios_courriels.sql`, seize contrôles de plus. Dix-huit fautes posées dans la base et neuf dans
+  l'écran, toutes refusées.
+
+**Ensuite** : chaque e-mail est une carte de neuf lignes, et une page de vingt fait encore onze écrans de téléphone. Une ligne
+par e-mail, le détail au toucher (décidé par le pilote, 25/12), dans la demande des points 8, 9 et 10.
+
 ## Points 11 et 12 : le calendrier des cours
 
 La page validée par le directeur le 25/12 (« Le calendrier, c'est joli aussi ») est le modèle ; les images de la version
@@ -120,7 +242,9 @@ La page validée par le directeur le 25/12 (« Le calendrier, c'est joli aussi �
   cela, un cours du 30 se serait affiché le 30 du mois suivant.
 - **Un enfant ne voit jamais l'autre** : changer de cours ou d'enfant vide la page tout de suite, sans fondu.
 - **Rien ne saute** : pendant la lecture d'un mois, la légende et le jour touché gardent leur place, vides ; la carte perdait
-  161 points. La page ne raccourcit pas d'un mois à l'autre : au bas de la page, la flèche glissait de 270 points sous le doigt.
+  161 points. Au bas de la page, la flèche ne glisse plus sous le doigt (270 points avant) : la page garde juste le vide qu'il
+  faut, jusqu'à ce qu'on remonte (`HauteurUtile`). La première version gardait toute la hauteur d'un mois chargé, jusqu'à
+  1 100 points de vide sous le mois suivant (relecture du 25/12).
 - **Un petit téléphone** : à 320 points de large, une case fait 39 points sur 52. Le doigt posé juste à côté, sur un jour sans
   cours, compte pour elle : 48 points, sans rien changer au dessin.
 - **L'heure de l'appareil se dit aux trois** : « Heures affichées à l'heure de cet appareil. », en voyage ou sans ville

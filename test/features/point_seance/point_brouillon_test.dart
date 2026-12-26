@@ -238,7 +238,9 @@ void main() {
       enseignant: FauxServiceEnseignant()
         ..groupesRendus = DonneesEnseignantDemo.groupes(),
     );
-    final Finder phrase = find.text(t.enseignant.journee.erreurPartiellePoints);
+    final Finder phrase = find.text(
+      t.enseignant.journee.erreurPartielleATerminer,
+    );
     expect(phrase, findsOneWidget);
     port.erreurListe = false;
     await tester.tap(find.text(t.commun.reessayer).first);
