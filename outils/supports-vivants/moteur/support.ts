@@ -116,14 +116,17 @@ export abstract class Support {
   protected retour(): Retour { const L = this.butsDemandes(), P = this.paroles.filter((n) => this.bilans[n] && this.apprises[n] === "renforcer").map((n) => PAROLES[n].nom); return { renforcer: [...this.aRenforcer(), ...P], quoi: this.precise(), buts: L.filter((k) => this.atteints.has(k)).length, surButs: L.length }; }
   private butsDemandes() { return this.buts.map((_, k) => k).filter((k) => !this.demande || this.demande.etapes.includes(this.buts[k].etape)); }
 
-  /** « À renforcer : ث (l'écrire) » : la lettre dans son sens, et ce qui résiste en quelques mots. `n` : les premiers seulement, « et 3 autres ». */
-  private revoir(R: Retour, n = R.renforcer.length): HTMLElement {
-    const d = el("span", "revoir", "À renforcer : "), L = R.renforcer.slice(0, n), reste = R.renforcer.length - L.length, vus = new Set(R.renforcer.map((r) => R.quoi?.[r] ?? "")), mot = (r: string): string | HTMLElement => { if (!/[ء-ي]/.test(r)) return r.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»"); const b = el("bdi"); b.append(r.length === 1 ? lettreRonde(r) : arabeEcrit(r)); return b; };
-    L.forEach((r, i) => { if (i) d.append(!reste && i === L.length - 1 && L.length > 1 && !R.quoi ? " et " : ", "); d.append(mot(r)); if (vus.size > 1 && R.quoi?.[r]) d.append(` (${R.quoi[r]})`); }); if (vus.size === 1 && [...vus][0]) d.append(` (${[...vus][0]})`); if (reste) d.append(` et ${reste} ${reste > 1 ? "autres" : "autre"}`); d.append("."); return d;
+  /** « À renforcer : ث (l'écrire) » : la lettre dans son sens, et ce qui résiste en quelques mots. `n` : les premiers seulement, « et 3 autres » ; `quoi` nul : les noms seuls. */
+  private revoir(R: Retour, n = R.renforcer.length, quoi: Retour["quoi"] | null = R.quoi): HTMLElement {
+    const d = el("span", "revoir", "À renforcer : "), L = R.renforcer.slice(0, n), reste = R.renforcer.length - L.length, vus = new Set(R.renforcer.map((r) => quoi?.[r] ?? "")), mot = (r: string): string | HTMLElement => { if (!/[ء-ي]/.test(r)) return r.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»"); const b = el("bdi"); b.append(r.length === 1 ? lettreRonde(r) : arabeEcrit(r)); return b; };
+    L.forEach((r, i) => { if (i) d.append(!reste && i === L.length - 1 && L.length > 1 && !quoi ? " et " : ", "); d.append(mot(r)); if (vus.size > 1 && quoi?.[r]) d.append(` (${quoi[r]})`); }); if (vus.size === 1 && [...vus][0]) d.append(` (${[...vus][0]})`); if (reste) d.append(` et ${reste} ${reste > 1 ? "autres" : "autre"}`); d.append("."); return d;
   }
-  /** La liste tient entre le dessin et les boutons, sur tous les écrans : elle se raccourcit autant qu'il le faut, et recommence quand on tourne le téléphone. */
+  /**
+   * La liste tient entre le dessin et les boutons, sur tous les écrans : elle se raccourcit autant qu'il le faut (les précisions d'abord, les noms ensuite), et
+   * recommence quand on tourne le téléphone.
+   */
   private tient(s: HTMLElement, R: Retour) {
-    const ajuste = () => { const b = this.mains.querySelector<HTMLElement>(".rang:not(.part)"); if (!b || !s.isConnected) return; for (let n = R.renforcer.length; n > 0; n--) { s.querySelector(".revoir")!.replaceWith(this.revoir(R, n)); if (s.offsetTop + s.offsetHeight <= b.offsetTop - 4) break; } };
+    const ajuste = () => { const b = this.mains.querySelector<HTMLElement>(".rang:not(.part)"); if (!b || !s.isConnected) return; const N = R.renforcer.length; for (let k = R.quoi ? -1 : 0; k < N; k++) { s.querySelector(".revoir")!.replaceWith(this.revoir(R, N - Math.max(0, k), k < 0 ? R.quoi : null)); if (s.offsetTop + s.offsetHeight <= b.offsetTop - 4) break; } };
     if (!R.renforcer.length) return; ajuste(); addEventListener("resize", ajuste); this.e.apres(() => removeEventListener("resize", ajuste));
   }
   /** Tout ce que la classe a vu est fait : on le dit, on l'envoie, et on s'arrête là. La suite se découvre avec l'enseignant. */

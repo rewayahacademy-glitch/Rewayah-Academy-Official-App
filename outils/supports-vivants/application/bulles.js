@@ -27,7 +27,7 @@ const { chromium } = require("playwright"), { servir } = require("./serveur"), m
     for (const aRevoir of [false, true]) {
       await p.evaluate(async (x) => {
         const L = window.__lecon.lecon, T = window.__lecon.troupe; L.e.finir(); T.taire(); await new Promise((r) => setTimeout(r, 300)); T.taire(); T.cacher();
-        if (x) { for (const k of ["nombreFaux", "ordreFaux", "rates", "presses"]) if (k in L) L[k] = 99; if (L.oublis) Object.assign(L.oublis, { coude: 99, talon: 99 }); for (const n of L.paroles) { L.bilans[n] = { dites: 1, essaye: true, sue: false }; L.apprises[n] = "renforcer"; } } void L.bilan();
+        if (x) { for (const k of ["nombreFaux", "ordreFaux", "rates", "presses"]) if (k in L) L[k] = 99; if (L.oublis) Object.assign(L.oublis, { coude: 99, talon: 99 }); if (L.etat) for (const k in L.etat) L.etat[k] = L.etat[k].map((_, i) => (k === "ba" && i ? 0 : 1)); for (const n of L.paroles) { L.bilans[n] = { dites: 1, essaye: true, sue: false }; L.apprises[n] = "renforcer"; } } void L.bilan();
       }, aRevoir); await p.waitForTimeout(900); L.trop.push(...(await p.evaluate(mesurer)).map((x) => `fin : ${x}`)); if (aRevoir) liste = await p.evaluate(() => document.querySelector(".cloture .revoir")?.textContent ?? "");
     }
     if (L.trop.length) fautes++; console.log(L.trop.length ? "NON " : "OUI ", `${lecon} ${ton} ${w} x ${h} : ${L.n} phrases, la plus petite écrite à ${L.petite.toFixed(1)} px ; ${liste}${L.trop.length ? " ; " + L.trop.join(", ") : ""}`); await p.context().close();
