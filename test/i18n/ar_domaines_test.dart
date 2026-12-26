@@ -67,7 +67,9 @@ const Map<String, int> _domaines = <String, int>{
   'ficheEleve': 80,
   'parcours': 80,
   'eleveConnexion': 70,
-  'eleve': 55,
+  // `eleve.suivi` est retire avec la liste de « Ma classe » : ses cours se
+  // lisent dans `historique.mois`.
+  'eleve': 45,
   'presence': 20,
   'priere': 10,
   // L'avant-salle, de T-20 a T-5.
@@ -208,6 +210,8 @@ const Map<String, int> _domaines = <String, int>{
   'livresClasse': 40,
   // Le cahier par eleve : le passage d'une lecon, arabe des l'origine.
   'passage': 20,
+  // « Reprendre » : ou l'on en est de sa lecture, arabe des l'origine.
+  'reprendre': 6,
   // Les cartes « Le rendez-vous » et « Le chemin », arabe des l'origine.
   'cartesEleve': 35,
   // Le programme des bases, ecrit par le pilote le 24/12/2026.

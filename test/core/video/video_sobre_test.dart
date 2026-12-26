@@ -554,10 +554,9 @@ void main() {
           scene: scene,
           recitant: 'e3',
         );
-        expect(_recues(tuteur), <String, QualiteVideoRecue>{
-          't1': _h,
-          'e3': _h,
-        });
+        // Un parent en visite ne recoit pas la camera d'un autre eleve, meme
+        // quand il recite.
+        expect(_recues(tuteur), <String, QualiteVideoRecue>{'t1': _h});
       }
     });
 
@@ -1407,6 +1406,30 @@ void main() {
       await c.faire(() async {});
       c.remettre();
       expect(c.enAttente, isFalse);
+    });
+  });
+
+  group('le parent en visite, dans le moteur', () {
+    test('avant de connaitre l\'enfant, aucun eleve ; ensuite le sien seul ; '
+        'la sortie oublie l\'enfant', () async {
+      final LiveKitSessionProvider moteur = LiveKitSessionProvider();
+      final List<_Piste> pistes = _salle();
+      moteur.brancherPourTest(
+        acces: _acces('guardian_observer'),
+        camera: _CameraBloquee(),
+        pistes: () => pistes,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(paroleDonnee: 'e1'));
+      await _laisser();
+      expect(_recues(pistes), <String, QualiteVideoRecue>{'t1': _h});
+      moteur.reglerSceneVideo(
+        const SceneVideo(paroleDonnee: 'e1', enfantObserve: 'e2'),
+      );
+      await _laisser();
+      expect(_recues(pistes), <String, QualiteVideoRecue>{'t1': _h, 'e2': _b});
+      _sonIntact(pistes);
+      await moteur.quitter();
+      expect(moteur.sceneVideo.enfantObserve, isNull);
     });
   });
 

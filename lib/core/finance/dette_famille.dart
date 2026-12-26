@@ -53,7 +53,11 @@ class LigneDetteFamille {
 @immutable
 class DetteFamille {
   /// Cree la dette.
-  const DetteFamille({required this.lignes, this.total});
+  const DetteFamille({
+    required this.lignes,
+    this.total,
+    this.aVerifier = false,
+  });
 
   /// Aucune dette.
   static const DetteFamille aucune = DetteFamille(
@@ -65,6 +69,10 @@ class DetteFamille {
 
   /// Le total du serveur, `null` sans dette.
   final Montant? total;
+
+  /// Vrai quand des frais sont dans un paiement que la direction verifie : ils
+  /// ne sont plus dans [lignes], et ne se paient pas une seconde fois.
+  final bool aVerifier;
 
   /// Vrai quand au moins une dette reste a regler.
   bool get ouverte => lignes.isNotEmpty && total != null;
@@ -94,12 +102,19 @@ class DetteFamille {
         ),
       );
     }
-    if (lignes.isEmpty) return aucune;
+    // Absent d'une base qui ne le dit pas encore : faux.
+    final bool aVerifier = brut['a_verifier'] == true;
+    if (lignes.isEmpty) {
+      return aVerifier
+          ? const DetteFamille(lignes: <LigneDetteFamille>[], aVerifier: true)
+          : aucune;
+    }
     final Object? total = brut['total_mineur'];
     if (total is! int) throw const FormatException('dette: total');
     return DetteFamille(
       lignes: List<LigneDetteFamille>.unmodifiable(lignes),
       total: Montant(total, lignes.first.montant.devise),
+      aVerifier: aVerifier,
     );
   }
 }

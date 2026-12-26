@@ -288,7 +288,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                 ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement,
           );
 
-    // Appareil de Hakim (27/10/2026) : la veille temps reel reste la source ;
+    // Appareil d'un eleve (27/10/2026) : la veille temps reel reste la source ;
     // en secours, une relecture au retour dans l'application, puis une seule
     // programmee avant la seance connue et a son debut (aucune minuterie
     // fixe, decision du directeur du 29/10/2026).

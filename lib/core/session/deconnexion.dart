@@ -44,6 +44,26 @@ final Provider<void Function()> remiseAZeroProvider = Provider<void Function()>(
   (Ref ref) => () {},
 );
 
+/// Une session expiree ne passe pas par la deconnexion : la memoire de la
+/// personne restait, et le compte suivant, sur le meme appareil, voyait un
+/// instant ses classes, ou les gardait si sa premiere lecture ratait. Un autre
+/// compte repart de zero ; le meme compte, qui se reconnecte, garde tout.
+final Provider<void> memoireParCompteProvider = Provider<void>((Ref ref) {
+  String? dernier;
+  ref.listen<String?>(sessionProvider.select((SessionState s) => s.profileId), (
+    String? _,
+    String? personne,
+  ) {
+    if (personne == null) return;
+    final String? avant = dernier;
+    dernier = personne;
+    if (avant != null && avant != personne) {
+      // Apres la reponse a ce changement : la portee entiere se renouvelle.
+      scheduleMicrotask(ref.read(remiseAZeroProvider));
+    }
+  }, fireImmediately: true);
+});
+
 /// Vide les tables de la personne dans la base locale, en une transaction :
 /// seances a venir, ressources hors ligne, rapports en attente.
 /// `PreferenceLocale` (theme, repli de navigation, raccourcis) est un reglage

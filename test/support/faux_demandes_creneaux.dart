@@ -361,7 +361,10 @@ Map<String, Object?> creneauPretDeTest() => <String, Object?>{
   'nb_demandes': 4,
   'seuil': seuilDeTest,
   'taille_classe': 5,
-  'enseignants_possibles': 1,
+  // Un enseignant actif et un candidat pret : le serveur les separe.
+  'enseignants_possibles': 2,
+  'enseignants_actifs': 1,
+  'candidats_a_recevoir': 1,
   'places_restantes': 1,
   'pret_a_ouvrir': true,
   'seuil_atteint': true,

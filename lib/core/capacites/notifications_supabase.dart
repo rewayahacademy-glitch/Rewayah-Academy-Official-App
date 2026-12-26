@@ -50,6 +50,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   'paiement_relance',
   'acces_suspendu_paiement',
   'acces_retabli_paiement',
+  // Un paiement recu d'une autre somme que celle demandee, puis verifie.
+  'paiement_a_verifier',
+  'paiement_verifie',
   // Paiement recu par Stripe.
   'paiement_recu',
   // Remboursement et contestation d'un paiement. Demande : a la direction, puis
@@ -769,6 +772,10 @@ const Set<String> nombresNotification = <String>{
   'heures',
   'a_traiter',
   'nouvelles_24h',
+  // Un creneau que seuls des candidats tiennent (20261226398000).
+  'actifs',
+  'candidats',
+  'creneaux_sans_actif',
   'acceptees',
   'refusees',
   'nombre',
@@ -793,6 +800,10 @@ const Set<String> drapeauxNotification = <String>{
   'invitation',
   'invitation_acceptee',
   'invitation_refusee',
+  // Une contestation qui touche un paiement a verifier.
+  'a_verifier',
+  // Une fois ce paiement verifie : rien ne reste a payer.
+  'a_jour',
 };
 
 /// Les parametres composes, lus un par un sous leur forme exacte.
@@ -806,6 +817,10 @@ const Set<String> formesNotification = <String>{
   // La somme rendue et sa monnaie, pour l'avis d'un remboursement seulement.
   'montant_mineur',
   'devise',
+  // Ce qui reste a payer apres la verification d'un paiement, et les frais.
+  'reste_mineur',
+  'frais_mineur',
+  'date_limite',
 };
 
 Map<String, dynamic> _parametresAffichables(
@@ -865,8 +880,19 @@ Map<String, dynamic> _parametresAffichables(
     } else if (evenement == 'remboursement_demande' &&
         ((cle == 'montant_mineur' && brut is int) ||
             (cle == 'devise' && brut is String))) {
-      // La somme rendue, telle que le serveur l'ecrit. Aucun autre avis ne dit
-      // une somme : il n'en recoit pas.
+      // La somme rendue, telle que le serveur l'ecrit.
+      valeurs[cle] = brut;
+    } else if (evenement == 'paiement_verifie' &&
+        ((const <String>{'reste_mineur', 'frais_mineur'}.contains(cle) &&
+                brut is int) ||
+            (const <String>{'devise', 'date_limite'}.contains(cle) &&
+                brut is String))) {
+      // Ce qui reste a payer, tel que le serveur l'ecrit.
+      valeurs[cle] = brut;
+    } else if (evenement == 'litige_clos' &&
+        cle == 'frais_mineur' &&
+        brut is int) {
+      // Des frais de la banque : la phrase dit qu'il y en a, pas combien.
       valeurs[cle] = brut;
     }
   }
@@ -941,6 +967,8 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'candidature_en_pause' => TypeNotification.decisionDossier,
   'controle_mission_attribuee' => TypeNotification.mission,
   'controle_mission_non_controlee' => TypeNotification.evenementOperationnel,
+  'paiement_a_verifier' ||
+  'paiement_verifie' ||
   'paiement_relance' ||
   'acces_suspendu_paiement' ||
   'acces_retabli_paiement' ||
@@ -984,8 +1012,10 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'cahier_en_retard' => TypeNotification.changementSeance,
   'dossier_attribue' ||
   'studio' ||
-  'contrat_a_signer' ||
   'capacites_changees' => TypeNotification.decisionDossier,
+  // La phrase se suffit : « Decision sur un dossier » devant elle etait faux, et
+  // poussait la date limite hors de la ligne au telephone.
+  'contrat_a_signer' => TypeNotification.autre,
   'contact_masque' => TypeNotification.messageMetier,
   'fuite_signalee' => TypeNotification.evenementOperationnel,
   _ => TypeNotification.autre,

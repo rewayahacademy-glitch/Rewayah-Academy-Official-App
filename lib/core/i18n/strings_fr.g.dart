@@ -164,6 +164,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$studio$fr studio = Traductions$studio$fr.internal(_root);
 	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
 	late final Traductions$livresClasse$fr livresClasse = Traductions$livresClasse$fr.internal(_root);
+	late final Traductions$reprendre$fr reprendre = Traductions$reprendre$fr.internal(_root);
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
 }
@@ -293,6 +294,12 @@ class Traductions$reseau$fr {
 
 	/// fr: 'Réseau rétabli'
 	String get retabli => 'Réseau rétabli';
+
+	/// fr: 'Lu à {heure}'
+	String luA({required Object heure}) => 'Lu à ${heure}';
+
+	/// fr: 'Lu avant {heure}'
+	String luAvant({required Object heure}) => 'Lu avant ${heure}';
 
 	/// fr: 'Synchronisation impossible'
 	String get syncImpossible => 'Synchronisation impossible';
@@ -3044,9 +3051,7 @@ class Traductions$historique$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
-
-	/// fr: 'Afficher la suite'
-	String get suite => 'Afficher la suite';
+	late final Traductions$historique$mois$fr mois = Traductions$historique$mois$fr.internal(_root);
 
 	/// fr: 'Historique'
 	String get titre => 'Historique';
@@ -3223,7 +3228,6 @@ class Traductions$eleve$fr {
 	// Translations
 	late final Traductions$eleve$accueil$fr accueil = Traductions$eleve$accueil$fr.internal(_root);
 	late final Traductions$eleve$coran$fr coran = Traductions$eleve$coran$fr.internal(_root);
-	late final Traductions$eleve$suivi$fr suivi = Traductions$eleve$suivi$fr.internal(_root);
 }
 
 // Path: tuteur
@@ -6911,9 +6915,6 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Point de fin de séance {classe}'
 	String aFaireLigne({required Object classe}) => 'Point de fin de séance ${classe}';
 
-	/// fr: 'Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.'
-	String get aFaireIllisible => 'Les points de fin de séance à écrire n\'ont pas pu être lus. Touchez pour relire.';
-
 	/// fr: 'Le point de fin de séance prend moins de 20 secondes. Tant qu'il manque, la paie du mois attend.'
 	String get aTerminerAide => 'Le point de fin de séance prend moins de 20 secondes. Tant qu\'il manque, la paie du mois attend.';
 
@@ -7645,6 +7646,47 @@ class Traductions$livresClasse$fr {
 
 	/// fr: 'Une femme'
 	String get femme => 'Une femme';
+
+	/// fr: 'Jouer'
+	String get jouer => 'Jouer';
+
+	/// fr: 'Jouer avec les points des lettres'
+	String get jouerDetail => 'Jouer avec les points des lettres';
+
+	late final Traductions$livresClasse$jeuPoints$fr jeuPoints = Traductions$livresClasse$jeuPoints$fr.internal(_root);
+}
+
+// Path: reprendre
+class Traductions$reprendre$fr {
+	Traductions$reprendre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Reprendre'
+	String get titre => 'Reprendre';
+
+	/// fr: 'Qui lit ?'
+	String get qui => 'Qui lit ?';
+
+	/// fr: 'Moi'
+	String get moi => 'Moi';
+
+	/// fr: '(one) {Il y a {n} jour} (other) {Il y a {n} jours}'
+	String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Il y a ${n} jour',
+		other: 'Il y a ${n} jours',
+	);
+
+	/// fr: 'Lu avec un parent'
+	String get avecUnParent => 'Lu avec un parent';
+
+	/// fr: 'Lu ailleurs : page {page}'
+	String luAilleurs({required Object page}) => 'Lu ailleurs : page ${page}';
+
+	/// fr: 'Revenir où j'étais'
+	String get revenir => 'Revenir où j\'étais';
 }
 
 // Path: programmeBases
@@ -8806,6 +8848,9 @@ class Traductions$salle$reseau$fr {
 	/// fr: 'Réseau perdu'
 	String get perdu => 'Réseau perdu';
 
+	/// fr: 'Image coupée'
+	String get imageCoupee => 'Image coupée';
+
 	/// fr: 'On entend peut-être mal {prenom}.'
 	String onEntendMal({required Object prenom}) => 'On entend peut-être mal ${prenom}.';
 
@@ -9067,8 +9112,8 @@ class Traductions$salle$telephone$fr {
 
 	// Translations
 
-	/// fr: 'Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur.'
-	String get ecrireAilleurs => 'Pour écrire sur la page ou ouvrir le tableau, utilisez une tablette ou un ordinateur.';
+	/// fr: 'Écrire sur la page'
+	String get ecrireSurLaPage => 'Écrire sur la page';
 }
 
 // Path: salle.sortie
@@ -10051,6 +10096,12 @@ class Traductions$salle$gestes$fr {
 	/// fr: 'La classe est restée sur la page d'avant. Essayez de nouveau dans un instant.'
 	String get pageEchec => 'La classe est restée sur la page d\'avant. Essayez de nouveau dans un instant.';
 
+	/// fr: 'Ces pages ne sont pas arrivées'
+	String get tailleEchecTitre => 'Ces pages ne sont pas arrivées';
+
+	/// fr: 'La page et la taille n'ont pas changé. Réessayez dans un instant.'
+	String get tailleEchec => 'La page et la taille n\'ont pas changé. Réessayez dans un instant.';
+
 	/// fr: 'La page n'est pas partagée'
 	String get partageEchecTitre => 'La page n\'est pas partagée';
 
@@ -10620,8 +10671,8 @@ class Traductions$contrats$notifications$fr {
 
 	// Translations
 
-	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le avant le {date}.'
-	String aSigner({required Object date}) => 'Votre contrat est prêt : lisez-le, puis signez-le avant le ${date}.';
+	/// fr: 'Signez votre contrat avant le {date}.'
+	String aSigner({required Object date}) => 'Signez votre contrat avant le ${date}.';
 
 	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le.'
 	String get aSignerSansDate => 'Votre contrat est prêt : lisez-le, puis signez-le.';
@@ -12751,14 +12802,14 @@ class Traductions$ficheEleve$informations$fr {
 	/// fr: 'Photo'
 	String get photo => 'Photo';
 
-	/// fr: 'Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son enseignant, les élèves de sa classe et la direction la voient.'
-	String photoLegende({required Object dePrenom}) => 'Une photo du visage ${dePrenom}. Ce n\'est pas une pièce d\'identité. Son enseignant, les élèves de sa classe et la direction la voient.';
+	/// fr: 'Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son foyer, son enseignant, les élèves de sa classe et la direction la voient.'
+	String photoLegende({required Object dePrenom}) => 'Une photo du visage ${dePrenom}. Ce n\'est pas une pièce d\'identité. Son foyer, son enseignant, les élèves de sa classe et la direction la voient.';
 
-	/// fr: 'Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre enseignant, les élèves de votre classe et la direction la voient.'
-	String get photoLegendeSoi => 'Une photo de votre visage. Ce n\'est pas une pièce d\'identité. Votre enseignant, les élèves de votre classe et la direction la voient.';
+	/// fr: 'Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre foyer, votre enseignant, les élèves de votre classe et la direction la voient.'
+	String get photoLegendeSoi => 'Une photo de votre visage. Ce n\'est pas une pièce d\'identité. Votre foyer, votre enseignant, les élèves de votre classe et la direction la voient.';
 
-	/// fr: 'Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton enseignant, les élèves de ta classe et la direction la voient.'
-	String get photoLegendeSoiTu => 'Une photo de ton visage. Ce n\'est pas une pièce d\'identité. Ton enseignant, les élèves de ta classe et la direction la voient.';
+	/// fr: 'Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.'
+	String get photoLegendeSoiTu => 'Une photo de ton visage. Ce n\'est pas une pièce d\'identité. Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.';
 
 	/// fr: 'Pas encore de photo'
 	String get photoAucune => 'Pas encore de photo';
@@ -16225,8 +16276,8 @@ class Traductions$admin$tableau$fr {
 	/// fr: 'Élèves à placer'
 	String get foyers => 'Élèves à placer';
 
-	/// fr: 'Cahiers manquants'
-	String get rapports => 'Cahiers manquants';
+	/// fr: 'Points de fin de séance manquants'
+	String get rapports => 'Points de fin de séance manquants';
 
 	/// fr: 'Incidents (24 h)'
 	String get incidents => 'Incidents (24 h)';
@@ -17406,8 +17457,8 @@ class Traductions$admin$qualite$fr {
 	/// fr: 'Qualité'
 	String get titre => 'Qualité';
 
-	/// fr: 'Les anomalies pédagogiques détectées : rapports manquants, blocages sans suivi, évaluations en retard.'
-	String get intro => 'Les anomalies pédagogiques détectées : rapports manquants, blocages sans suivi, évaluations en retard.';
+	/// fr: 'Les anomalies pédagogiques détectées : points de fin de séance manquants, blocages sans suivi, évaluations en retard.'
+	String get intro => 'Les anomalies pédagogiques détectées : points de fin de séance manquants, blocages sans suivi, évaluations en retard.';
 
 	/// fr: 'Les anomalies n'ont pas pu être lues. Réessayez dans un instant.'
 	String get erreur => 'Les anomalies n\'ont pas pu être lues. Réessayez dans un instant.';
@@ -17415,8 +17466,8 @@ class Traductions$admin$qualite$fr {
 	/// fr: 'Aucune anomalie détectée'
 	String get aucune => 'Aucune anomalie détectée';
 
-	/// fr: 'Tout est à jour : rapports rédigés, blocages suivis, évaluations à l'heure.'
-	String get aucuneDetail => 'Tout est à jour : rapports rédigés, blocages suivis, évaluations à l\'heure.';
+	/// fr: 'Tout est à jour : points de fin de séance envoyés, blocages suivis, évaluations à l'heure.'
+	String get aucuneDetail => 'Tout est à jour : points de fin de séance envoyés, blocages suivis, évaluations à l\'heure.';
 
 	/// fr: 'Toutes'
 	String get filtreToutes => 'Toutes';
@@ -17427,8 +17478,8 @@ class Traductions$admin$qualite$fr {
 	/// fr: 'Traitées'
 	String get filtreTraitees => 'Traitées';
 
-	/// fr: 'Rapports de séance manquants'
-	String get groupeRapportManquant => 'Rapports de séance manquants';
+	/// fr: 'Points de fin de séance manquants'
+	String get groupeRapportManquant => 'Points de fin de séance manquants';
 
 	/// fr: 'Blocages sans suivi'
 	String get groupeBlocageSansSuivi => 'Blocages sans suivi';
@@ -17477,6 +17528,12 @@ class Traductions$admin$qualite$fr {
 		one: '${jours} jour',
 		other: '${jours} jours',
 	);
+
+	/// fr: 'Rien n'a encore été marqué traité'
+	String get aucuneTraitee => 'Rien n\'a encore été marqué traité';
+
+	/// fr: 'Ce que vous marquez traité reste ici.'
+	String get aucuneTraiteeDetail => 'Ce que vous marquez traité reste ici.';
 }
 
 // Path: admin.regles
@@ -21242,6 +21299,48 @@ class Traductions$compte$tuteur$fr {
 	late final Traductions$compte$tuteur$pageLegal$fr pageLegal = Traductions$compte$tuteur$pageLegal$fr.internal(_root);
 }
 
+// Path: historique.mois
+class Traductions$historique$mois$fr {
+	Traductions$historique$mois$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ses cours'
+	String get sesCours => 'Ses cours';
+
+	/// fr: 'Mes cours'
+	String get mesCours => 'Mes cours';
+
+	/// fr: 'Mois précédent'
+	String get precedent => 'Mois précédent';
+
+	/// fr: 'Mois suivant'
+	String get suivant => 'Mois suivant';
+
+	/// fr: 'Cours du {date}'
+	String jour({required Object date}) => 'Cours du ${date}';
+
+	/// fr: 'Aucun cours en {mois}.'
+	String vide({required Object mois}) => 'Aucun cours en ${mois}.';
+
+	/// fr: 'Cours annulé ou non tenu'
+	String get annuleOuNonTenu => 'Cours annulé ou non tenu';
+
+	/// fr: 'Retard ou présence partielle'
+	String get retardOuPartielle => 'Retard ou présence partielle';
+
+	/// fr: 'Dernier cours : {date}'
+	String dernier({required Object date}) => 'Dernier cours : ${date}';
+
+	/// fr: 'Les cours de ce mois n'ont pas pu être chargés'
+	String get echec => 'Les cours de ce mois n\'ont pas pu être chargés';
+
+	/// fr: 'Vos séances s'afficheront ici après votre premier cours.'
+	String get avantLePremier => 'Vos séances s\'afficheront ici après votre premier cours.';
+}
+
 // Path: historique.segments
 class Traductions$historique$segments$fr {
 	Traductions$historique$segments$fr.internal(this._root);
@@ -21352,9 +21451,6 @@ class Traductions$historique$table$fr {
 	/// fr: 'Classe'
 	String get classe => 'Classe';
 
-	/// fr: 'Présence'
-	String get presence => 'Présence';
-
 	/// fr: 'Statut'
 	String get statut => 'Statut';
 }
@@ -21405,18 +21501,6 @@ class Traductions$historique$seances$fr {
 
 	/// fr: 'Les séances passées des profils élèves s'afficheront ici.'
 	String get videPhraseFoyer => 'Les séances passées des profils élèves s\'afficheront ici.';
-
-	/// fr: 'Aucune séance ne correspond'
-	String get filtreVideTitre => 'Aucune séance ne correspond';
-
-	/// fr: 'Changez les filtres pour retrouver les autres séances.'
-	String get filtreVidePhrase => 'Changez les filtres pour retrouver les autres séances.';
-
-	/// fr: 'Séance du {date}, {classe}, {etat}'
-	String ouvrir({required Object date, required Object classe, required Object etat}) => 'Séance du ${date}, ${classe}, ${etat}';
-
-	/// fr: '{etat} : {motif}'
-	String etatAvecMotif({required Object etat, required Object motif}) => '${etat} : ${motif}';
 }
 
 // Path: historique.observations
@@ -21469,11 +21553,11 @@ class Traductions$historique$observations$fr {
 	/// fr: 'Élève'
 	String get eleveInconnu => 'Élève';
 
-	/// fr: 'Seules les visites les plus récentes sont affichées.'
-	String get tronquee => 'Seules les visites les plus récentes sont affichées.';
-
 	/// fr: 'Observations du {date}, {classe}, {etat}'
 	String ouvrir({required Object date, required Object classe, required Object etat}) => 'Observations du ${date}, ${classe}, ${etat}';
+
+	/// fr: 'Les observations n'ont pas pu être chargées'
+	String get echec => 'Les observations n\'ont pas pu être chargées';
 }
 
 // Path: historique.seance
@@ -21867,6 +21951,12 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Le paiement est reçu. Le solde est à jour.'
 	String get paiementRecu => 'Le paiement est reçu. Le solde est à jour.';
 
+	/// fr: 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s'en occupe.'
+	String get paiementAVerifier => 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s\'en occupe.';
+
+	/// fr: 'Paiement vérifié. {situation}'
+	String paiementVerifie({required Object situation}) => 'Paiement vérifié. ${situation}';
+
 	/// fr: 'Votre mois est remboursé : l'accès est suspendu.'
 	String get accesSuspenduRemboursement => 'Votre mois est remboursé : l\'accès est suspendu.';
 
@@ -21894,8 +21984,14 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Un paiement est contesté auprès de la banque. L'accès est suspendu pendant l'examen.'
 	String get litigeOuvert => 'Un paiement est contesté auprès de la banque. L\'accès est suspendu pendant l\'examen.';
 
+	/// fr: 'Un paiement que nous vérifions est contesté auprès de la banque.'
+	String get litigeOuvertAVerifier => 'Un paiement que nous vérifions est contesté auprès de la banque.';
+
 	/// fr: 'Une famille conteste un paiement auprès de sa banque.'
 	String get litigeOuvertDirection => 'Une famille conteste un paiement auprès de sa banque.';
+
+	/// fr: 'Une famille conteste un paiement à vérifier. Voyez le dossier de l'élève.'
+	String get litigeOuvertAVerifierDirection => 'Une famille conteste un paiement à vérifier. Voyez le dossier de l\'élève.';
 
 	/// fr: 'La contestation est close : la banque a donné raison à l'académie.'
 	String get litigeClosGagne => 'La contestation est close : la banque a donné raison à l\'académie.';
@@ -21903,8 +21999,17 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'La contestation est close : le paiement est remboursé, les frais vont au solde du foyer.'
 	String get litigeClosPerdu => 'La contestation est close : le paiement est remboursé, les frais vont au solde du foyer.';
 
+	/// fr: 'La contestation est close : la banque a repris de l'argent sur ce paiement.'
+	String get litigeClosAVerifier => 'La contestation est close : la banque a repris de l\'argent sur ce paiement.';
+
+	/// fr: 'La contestation est close : la banque a repris de l'argent sur ce paiement, et les frais vont au solde du foyer.'
+	String get litigeClosAVerifierFrais => 'La contestation est close : la banque a repris de l\'argent sur ce paiement, et les frais vont au solde du foyer.';
+
 	/// fr: 'Une contestation de paiement est close.'
 	String get litigeClosDirection => 'Une contestation de paiement est close.';
+
+	/// fr: 'La contestation d'un paiement à vérifier est close. Voyez le dossier de l'élève.'
+	String get litigeClosAVerifierDirection => 'La contestation d\'un paiement à vérifier est close. Voyez le dossier de l\'élève.';
 
 	/// fr: 'Un enseignant a été affecté à votre classe.'
 	String get enseignantAffecteSoi => 'Un enseignant a été affecté à votre classe.';
@@ -22430,66 +22535,6 @@ class Traductions$eleve$coran$fr {
 
 	/// fr: 'Mushaf de Médine, riwaya Hafs'
 	String get edition => 'Mushaf de Médine, riwaya Hafs';
-}
-
-// Path: eleve.suivi
-class Traductions$eleve$suivi$fr {
-	Traductions$eleve$suivi$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Date'
-	String get colonneDate => 'Date';
-
-	/// fr: 'Cours'
-	String get colonneCours => 'Cours';
-
-	/// fr: 'Enseignant'
-	String get colonneEnseignant => 'Enseignant';
-
-	/// fr: 'Présence'
-	String get colonneEtat => 'Présence';
-
-	/// fr: 'Cours de Coran'
-	String get cours => 'Cours de Coran';
-
-	/// fr: 'Ma présence'
-	String get moi => 'Ma présence';
-
-	/// fr: 'Aujourd'hui, {heure}'
-	String aujourdhui({required Object heure}) => 'Aujourd\'hui, ${heure}';
-
-	/// fr: 'Hier, {heure}'
-	String hier({required Object heure}) => 'Hier, ${heure}';
-
-	/// fr: '{date}, {heure}'
-	String date({required Object date, required Object heure}) => '${date}, ${heure}';
-
-	/// fr: 'Cours annulé'
-	String get annule => 'Cours annulé';
-
-	/// fr: 'Cours non tenu'
-	String get nonTenu => 'Cours non tenu';
-
-	/// fr: 'Aucun cours pour l'instant'
-	String get vide => 'Aucun cours pour l\'instant';
-
-	/// fr: 'Vos cours s'afficheront ici, du plus récent au plus ancien, avec votre présence.'
-	String get videDetail => 'Vos cours s\'afficheront ici, du plus récent au plus ancien, avec votre présence.';
-
-	/// fr: 'Le suivi n'a pas pu être lu. Réessayez dans un instant.'
-	String get erreur => 'Le suivi n\'a pas pu être lu. Réessayez dans un instant.';
-
-	/// fr: 'Les {nombre} cours les plus récents sont affichés.'
-	String tronquee({required Object nombre}) => 'Les ${nombre} cours les plus récents sont affichés.';
-
-	/// fr: '{nombre} cours au suivi.'
-	String fin({required Object nombre}) => '${nombre} cours au suivi.';
-
-	/// fr: '1 cours au suivi.'
-	String get finUn => '1 cours au suivi.';
 }
 
 // Path: tuteur.accueil
@@ -23622,11 +23667,8 @@ class Traductions$enseignant$journee$fr {
 
 	// Translations
 
-	/// fr: 'Une partie de cette page n'a pas pu être chargée : horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.'
-	String get erreurPartiellePlusieurs => 'Une partie de cette page n\'a pas pu être chargée : horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.';
-
-	/// fr: 'Vos points de fin de séance à écrire n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.'
-	String get erreurPartiellePoints => 'Vos points de fin de séance à écrire n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.';
+	/// fr: 'Les horaires de prière, vos pauses et ce qui reste à terminer n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.'
+	String get erreurPartiellePlusieurs => 'Les horaires de prière, vos pauses et ce qui reste à terminer n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.';
 
 	/// fr: 'Lancer le cours'
 	String get lancer => 'Lancer le cours';
@@ -23733,9 +23775,6 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'Les horaires de prière et vos pauses n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
 	String get erreurPartielle => 'Les horaires de prière et vos pauses n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
 
-	/// fr: 'Les horaires de prière, vos pauses et vos points de fin de séance à écrire n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
-	String get erreurPartielleTout => 'Les horaires de prière, vos pauses et vos points de fin de séance à écrire n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
-
 	/// fr: '{eleve} n'a pas encore rejoint la salle.'
 	String pasEncoreRejoint({required Object eleve}) => '${eleve} n\'a pas encore rejoint la salle.';
 
@@ -23781,14 +23820,8 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'À terminer'
 	String get aTerminer => 'À terminer';
 
-	/// fr: 'Tous vos points de fin de séance sont envoyés.'
-	String get aTerminerVide => 'Tous vos points de fin de séance sont envoyés.';
-
-	/// fr: 'Les points de fin de séance à écrire n'ont pas pu être lus.'
-	String get aTerminerSansDonnees => 'Les points de fin de séance à écrire n\'ont pas pu être lus.';
-
-	/// fr: 'Les points de fin de séance à écrire n'ont pas pu être lus. Réessayez dans un instant.'
-	String get aTerminerErreur => 'Les points de fin de séance à écrire n\'ont pas pu être lus. Réessayez dans un instant.';
+	/// fr: 'Tous vos points de fin de séance sont faits.'
+	String get aTerminerVide => 'Tous vos points de fin de séance sont faits.';
 
 	/// fr: 'Le point de fin de séance aide vos élèves et vous permet d'ajuster le prochain cours.'
 	String get aTerminerAide => 'Le point de fin de séance aide vos élèves et vous permet d\'ajuster le prochain cours.';
@@ -23895,9 +23928,6 @@ class Traductions$enseignant$journee$fr {
 	late final Traductions$enseignant$journee$absence$fr absence = Traductions$enseignant$journee$absence$fr.internal(_root);
 	late final Traductions$enseignant$journee$remplacement$fr remplacement = Traductions$enseignant$journee$remplacement$fr.internal(_root);
 
-	/// fr: 'Vos points de fin de séance à écrire n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
-	String get erreurPartielleCahiers => 'Vos points de fin de séance à écrire n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
-
 	/// fr: '(one) {{n} point de fin de séance envoyé} (other) {{n} points de fin de séance envoyés}'
 	String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		one: '${n} point de fin de séance envoyé',
@@ -23911,6 +23941,12 @@ class Traductions$enseignant$journee$fr {
 		one: '${nombre} élève',
 		other: '${nombre} élèves',
 	);
+
+	/// fr: 'Ce qui reste à terminer n'a pas pu être chargé'
+	String get aTerminerEchec => 'Ce qui reste à terminer n\'a pas pu être chargé';
+
+	/// fr: 'Ce qui reste à terminer n'a pas pu être chargé : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.'
+	String get erreurPartielleATerminer => 'Ce qui reste à terminer n\'a pas pu être chargé : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.';
 }
 
 // Path: enseignant.remplacements
@@ -26446,18 +26482,6 @@ class Traductions$adulte$historique$fr {
 
 	/// fr: 'Mes séances passées'
 	String get titre => 'Mes séances passées';
-
-	/// fr: 'Vos séances passées n'ont pas pu être chargées'
-	String get sansDonnees => 'Vos séances passées n\'ont pas pu être chargées';
-
-	/// fr: 'Vos séances passées n'ont pas pu être chargées : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
-	String get echec => 'Vos séances passées n\'ont pas pu être chargées : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
-
-	/// fr: 'Aucune séance passée pour le moment.'
-	String get vide => 'Aucune séance passée pour le moment.';
-
-	/// fr: 'Vos séances s'afficheront ici après votre premier cours.'
-	String get videDetail => 'Vos séances s\'afficheront ici après votre premier cours.';
 }
 
 // Path: adulte.maClasse
@@ -26560,6 +26584,8 @@ class Traductions$adulte$recharge$fr {
 
 	/// fr: 'Payer {montant}'
 	String payer({required Object montant}) => 'Payer ${montant}';
+
+	late final Traductions$adulte$recharge$situation$fr situation = Traductions$adulte$recharge$situation$fr.internal(_root);
 
 	/// fr: 'Vous pourrez payer quand la connexion sera revenue.'
 	String get horsLignePayer => 'Vous pourrez payer quand la connexion sera revenue.';
@@ -26702,6 +26728,8 @@ class Traductions$adulte$recharge$fr {
 
 	/// fr: 'Le paiement est envoyé. Ne payez pas une seconde fois : suivez son état.'
 	String get commandeRendue => 'Le paiement est envoyé. Ne payez pas une seconde fois : suivez son état.';
+
+	late final Traductions$adulte$recharge$aVerifier$fr aVerifier = Traductions$adulte$recharge$aVerifier$fr.internal(_root);
 
 	/// fr: 'Suivre le paiement'
 	String get suivrePaiement => 'Suivre le paiement';
@@ -29082,6 +29110,9 @@ class Traductions$com$annonces$fr {
 
 	/// fr: 'Annonces'
 	String get titre => 'Annonces';
+
+	/// fr: 'Les annonces de la classe n'ont pas pu être chargées'
+	String get echec => 'Les annonces de la classe n\'ont pas pu être chargées';
 }
 
 // Path: comptable.nav
@@ -31524,6 +31555,9 @@ class Traductions$d1ter$messages$fr {
 
 	/// fr: 'Les messages de l'académie n'ont pas pu être lus : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
 	String get erreur => 'Les messages de l\'académie n\'ont pas pu être lus : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
+
+	/// fr: 'Les messages de l'académie n'ont pas pu être chargés'
+	String get echec => 'Les messages de l\'académie n\'ont pas pu être chargés';
 }
 
 // Path: d1ter.notifications
@@ -36399,8 +36433,8 @@ class Traductions$cy$dossier$fr {
 	/// fr: 'Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.'
 	String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.';
 
-	/// fr: 'Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.'
-	String phraseSeuil({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.';
+	/// fr: 'Assez de demandes ({nb} sur {seuil}), {ens}.'
+	String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'Assez de demandes (${nb} sur ${seuil}), ${ens}.';
 
 	/// fr: 'En attente d'autres demandes : {nb} sur {seuil}, {ens}.'
 	String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.';
@@ -36428,6 +36462,9 @@ class Traductions$cy$dossier$fr {
 
 	/// fr: 'Aucun enseignant n'est libre sur ce créneau.'
 	String get manqueEnseignant => 'Aucun enseignant n\'est libre sur ce créneau.';
+
+	/// fr: 'Aucun enseignant n'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.'
+	String get manqueEnseignantCreer => 'Aucun enseignant n\'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.';
 
 	/// fr: 'Rien ne manque : la classe peut ouvrir.'
 	String get rienNeManque => 'Rien ne manque : la classe peut ouvrir.';
@@ -36467,6 +36504,15 @@ class Traductions$cy$dossier$fr {
 		one: '${n} candidat conviendrait une fois admis : à recevoir en entretien.',
 		other: '${n} candidats conviendraient une fois admis : à recevoir en entretien.',
 	);
+
+	/// fr: 'aucun enseignant libre'
+	String get aucunEnseignantLibre => 'aucun enseignant libre';
+
+	/// fr: 'plus de 20 enseignants libres'
+	String get plusDe20Libres => 'plus de 20 enseignants libres';
+
+	/// fr: 'plus de 20 candidats à recevoir'
+	String get plusDe20Candidats => 'plus de 20 candidats à recevoir';
 
 	/// fr: '(one) {{n} enseignant libre} (other) {{n} enseignants libres}'
 	String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -36622,6 +36668,24 @@ class Traductions$cy$notifications$fr {
 
 	/// fr: 'Une nouvelle demande de créneau est à traiter.'
 	String get nouvelleDemande => 'Une nouvelle demande de créneau est à traiter.';
+
+	/// fr: 'Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure : {candidats}.'
+	String nouvelleDemandeSansActif({required Object candidats}) => 'Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure : ${candidats}.';
+
+	/// fr: 'Une nouvelle demande de créneau est à traiter. Aucun enseignant ni candidat à cette heure.'
+	String get nouvelleDemandeSansPersonne => 'Une nouvelle demande de créneau est à traiter. Aucun enseignant ni candidat à cette heure.';
+
+	/// fr: '{nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure : {candidats}. La classe peut quand même se créer sans enseignant.'
+	String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure : ${candidats}. La classe peut quand même se créer sans enseignant.';
+
+	/// fr: '{nb} demandes sur un même créneau, mais aucun enseignant ni candidat à cette heure. La classe peut quand même se créer sans enseignant.'
+	String classePeutOuvrirSansPersonne({required Object nb}) => '${nb} demandes sur un même créneau, mais aucun enseignant ni candidat à cette heure. La classe peut quand même se créer sans enseignant.';
+
+	/// fr: '(one) {{n} créneau sans enseignant actif.} (other) {{n} créneaux sans enseignant actif.}'
+	String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} créneau sans enseignant actif.',
+		other: '${n} créneaux sans enseignant actif.',
+	);
 
 	/// fr: 'Un créneau a assez de demandes : la classe peut ouvrir.'
 	String get classePeutOuvrir => 'Un créneau a assez de demandes : la classe peut ouvrir.';
@@ -37576,6 +37640,8 @@ class Traductions$alertesServeur$notifications$fr {
 
 	/// fr: 'Un paiement annoncé par Stripe n'a pas pu être rattaché à une famille. Vérifiez-le dans Stripe et dans Finance.'
 	String get souciPaiements => 'Un paiement annoncé par Stripe n\'a pas pu être rattaché à une famille. Vérifiez-le dans Stripe et dans Finance.';
+
+	late final Traductions$alertesServeur$notifications$souciVerification$fr souciVerification = Traductions$alertesServeur$notifications$souciVerification$fr.internal(_root);
 
 	/// fr: 'Notifications qui n'ont pas pu être écrites depuis hier : {nombre}. À faire vérifier aujourd'hui.'
 	String souciNotifications({required Object nombre}) => 'Notifications qui n\'ont pas pu être écrites depuis hier : ${nombre}. À faire vérifier aujourd\'hui.';
@@ -40167,6 +40233,83 @@ class Traductions$livresClasse$tailles$fr {
 
 	/// fr: 'Adultes'
 	String get adultes => 'Adultes';
+}
+
+// Path: livresClasse.jeuPoints
+class Traductions$livresClasse$jeuPoints$fr {
+	Traductions$livresClasse$jeuPoints$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les points'
+	String get titre => 'Les points';
+
+	/// fr: 'Revenir au livre'
+	String get fermer => 'Revenir au livre';
+
+	/// fr: 'Rejouer'
+	String get rejouer => 'Rejouer';
+
+	/// fr: 'À toi'
+	String get aToi => 'À toi';
+
+	/// fr: 'À vous'
+	String get aVous => 'À vous';
+
+	/// fr: 'Ah… ah… atchoum !'
+	String get atchoum => 'Ah… ah… atchoum !';
+
+	late final Traductions$livresClasse$jeuPoints$enfant$fr enfant = Traductions$livresClasse$jeuPoints$enfant$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$adolescent$fr adolescent = Traductions$livresClasse$jeuPoints$adolescent$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$adulte$fr adulte = Traductions$livresClasse$jeuPoints$adulte$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$poser$fr poser = Traductions$livresClasse$jeuPoints$poser$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$lus$fr lus = Traductions$livresClasse$jeuPoints$lus$fr.internal(_root);
+
+	/// fr: 'C'est {nom} !'
+	String cest({required Object nom}) => 'C\'est ${nom} !';
+
+	/// fr: 'Celle-ci n'a pas de point : c'est {nom}.'
+	String sansPoint({required Object nom}) => 'Celle-ci n\'a pas de point : c\'est ${nom}.';
+
+	/// fr: 'Au-dessus de la lettre {rang}, {nom}'
+	String zoneDessus({required Object rang, required Object nom}) => 'Au-dessus de la lettre ${rang}, ${nom}';
+
+	/// fr: 'Au-dessous de la lettre {rang}, {nom}'
+	String zoneDessous({required Object rang, required Object nom}) => 'Au-dessous de la lettre ${rang}, ${nom}';
+
+	Map<String, String> get lettres => {
+		'ا': 'alif',
+		'ء': 'hamza',
+		'ب': 'bâ',
+		'ت': 'tâ',
+		'ث': 'thâ',
+		'ج': 'jîm',
+		'ح': 'ḥâ',
+		'خ': 'khâ',
+		'د': 'dâl',
+		'ذ': 'dhâl',
+		'ر': 'râ',
+		'ز': 'zây',
+		'س': 'sîn',
+		'ش': 'chîn',
+		'ص': 'ṣâd',
+		'ض': 'ḍâd',
+		'ط': 'ṭâ',
+		'ظ': 'ẓâ',
+		'ع': '\'ayn',
+		'غ': 'ghayn',
+		'ف': 'fâ',
+		'ق': 'qâf',
+		'ك': 'kâf',
+		'ل': 'lâm',
+		'م': 'mîm',
+		'ن': 'noûn',
+		'ه': 'hâ',
+		'و': 'wâw',
+		'ي': 'yâ',
+	};
 }
 
 // Path: programmeBases.bases1
@@ -49421,6 +49564,8 @@ class Traductions$admin$ficheEleve$paiement$fr {
 	/// fr: 'Aucune facture ne reste à payer ce mois-ci.'
 	String get rienPhrase => 'Aucune facture ne reste à payer ce mois-ci.';
 
+	late final Traductions$admin$ficheEleve$paiement$aVerifier$fr aVerifier = Traductions$admin$ficheEleve$paiement$aVerifier$fr.internal(_root);
+
 	/// fr: 'Demande non confirmée'
 	String get echecTitre => 'Demande non confirmée';
 
@@ -51426,6 +51571,9 @@ class Traductions$admin$finance$pai$fr {
 
 	/// fr: 'Le remboursement n'a pas pu être confirmé. Réessayez : il ne partira qu'une fois.'
 	String get rembErreur => 'Le remboursement n\'a pas pu être confirmé. Réessayez : il ne partira qu\'une fois.';
+
+	/// fr: 'Nous ne savons pas si le remboursement de {montant} à {prenom} est parti. Regardez chez le prestataire de paiement avant de recommencer. S'il est déjà enregistré ici, « Rembourser » ne le propose plus.'
+	String rembInconnuFerme({required Object montant, required Object prenom}) => 'Nous ne savons pas si le remboursement de ${montant} à ${prenom} est parti. Regardez chez le prestataire de paiement avant de recommencer. S\'il est déjà enregistré ici, « Rembourser » ne le propose plus.';
 
 	/// fr: 'Le prestataire de paiement l'a refusé, ou sa réponse n'est pas arrivée. Rouvrez « Rembourser » dans quelques minutes : ce qui est déjà rendu y sera compté.'
 	String get rembRefusePhrase => 'Le prestataire de paiement l\'a refusé, ou sa réponse n\'est pas arrivée. Rouvrez « Rembourser » dans quelques minutes : ce qui est déjà rendu y sera compté.';
@@ -54556,9 +54704,6 @@ class Traductions$tc$bibliotheque$sections$fr {
 
 	// Translations
 
-	/// fr: 'Continuer'
-	String get continuer => 'Continuer';
-
 	/// fr: 'Pour cette classe'
 	String get pourCeGroupe => 'Pour cette classe';
 
@@ -55667,6 +55812,9 @@ class Traductions$tc$classe$fiche$fr {
 	/// fr: 'Page {page} atteinte'
 	String page({required Object page}) => 'Page ${page} atteinte';
 
+	/// fr: 'Page {page} atteinte, lue avec un parent'
+	String pageAvecUnParent({required Object page}) => 'Page ${page} atteinte, lue avec un parent';
+
 	/// fr: 'Page de la classe : {page}'
 	String pageClasse({required Object page}) => 'Page de la classe : ${page}';
 
@@ -56599,6 +56747,36 @@ class Traductions$tc$parcours$postCours$fr {
 	String get envoye => 'Cours clôturé.';
 }
 
+// Path: adulte.recharge.situation
+class Traductions$adulte$recharge$situation$fr {
+	Traductions$adulte$recharge$situation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Il ne reste rien à payer pour les élèves de ce paiement.'
+	String get aJour => 'Il ne reste rien à payer pour les élèves de ce paiement.';
+
+	/// fr: 'Il reste {reste} à payer.'
+	String reste({required Object reste}) => 'Il reste ${reste} à payer.';
+
+	/// fr: 'Il reste {reste} à payer, au plus tard le {date}.'
+	String resteAvant({required Object reste, required Object date}) => 'Il reste ${reste} à payer, au plus tard le ${date}.';
+
+	/// fr: 'Il reste une somme à payer.'
+	String get somme => 'Il reste une somme à payer.';
+
+	/// fr: 'Il reste une somme à payer, au plus tard le {date}.'
+	String sommeAvant({required Object date}) => 'Il reste une somme à payer, au plus tard le ${date}.';
+
+	/// fr: 'Frais de famille à payer : {frais}, sans date limite.'
+	String frais({required Object frais}) => 'Frais de famille à payer : ${frais}, sans date limite.';
+
+	/// fr: 'Voyez s'il reste quelque chose à payer.'
+	String get inconnue => 'Voyez s\'il reste quelque chose à payer.';
+}
+
 // Path: adulte.recharge.formules
 class Traductions$adulte$recharge$formules$fr {
 	Traductions$adulte$recharge$formules$fr.internal(this._root);
@@ -56662,6 +56840,30 @@ class Traductions$adulte$recharge$explication$fr {
 
 	/// fr: 'Mois couverts'
 	String get moisCouverts => 'Mois couverts';
+}
+
+// Path: adulte.recharge.aVerifier
+class Traductions$adulte$recharge$aVerifier$fr {
+	Traductions$adulte$recharge$aVerifier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'À vérifier'
+	String get pastille => 'À vérifier';
+
+	/// fr: 'Nous avons reçu {recu} au lieu de {demande}. Ne payez pas une seconde fois : la direction vérifie.'
+	String somme({required Object recu, required Object demande}) => 'Nous avons reçu ${recu} au lieu de ${demande}. Ne payez pas une seconde fois : la direction vérifie.';
+
+	/// fr: 'Référence {reference} · depuis le {date}'
+	String reference({required Object reference, required Object date}) => 'Référence ${reference} · depuis le ${date}';
+
+	/// fr: 'Frais de votre famille'
+	String get fraisTitre => 'Frais de votre famille';
+
+	/// fr: 'Ces frais sont dans un paiement que la direction vérifie.'
+	String get fraisPhrase => 'Ces frais sont dans un paiement que la direction vérifie.';
 }
 
 // Path: adulte.recharge.resultat
@@ -56770,6 +56972,27 @@ class Traductions$adulte$recharge$resultat$fr {
 
 	/// fr: 'Ne payez pas une seconde fois : la direction vérifie ce paiement.'
 	String get aVerifierPhrase => 'Ne payez pas une seconde fois : la direction vérifie ce paiement.';
+
+	/// fr: 'La vérification de ce paiement est terminée'
+	String get verifieTitre => 'La vérification de ce paiement est terminée';
+
+	/// fr: 'Ce paiement est compté sur votre solde.'
+	String get verifieCompte => 'Ce paiement est compté sur votre solde.';
+
+	/// fr: 'Ce paiement vous a été remboursé.'
+	String get verifieRendu => 'Ce paiement vous a été remboursé.';
+
+	/// fr: 'Votre banque a repris de l'argent sur ce paiement.'
+	String get verifieReprise => 'Votre banque a repris de l\'argent sur ce paiement.';
+
+	/// fr: 'La contestation de ce paiement est terminée'
+	String get repriseTitre => 'La contestation de ce paiement est terminée';
+
+	/// fr: 'Ce paiement est contesté auprès de la banque'
+	String get contesteTitre => 'Ce paiement est contesté auprès de la banque';
+
+	/// fr: 'Il n'est pas compté sur votre solde tant que la banque n'a pas tranché.'
+	String get contestePhrase => 'Il n\'est pas compté sur votre solde tant que la banque n\'a pas tranché.';
 
 	/// fr: 'Paiement annulé'
 	String get annuleTitre => 'Paiement annulé';
@@ -58094,6 +58317,9 @@ class Traductions$remboursement$direction$manque$fr {
 
 	/// fr: 'Un remboursement vient d'être accordé sur ce paiement : votre décision n'est pas enregistrée. Relisez-le d'abord. S'il faut rendre une autre part, revenez dans quelques minutes.'
 	String get dejaAccorde => 'Un remboursement vient d\'être accordé sur ce paiement : votre décision n\'est pas enregistrée. Relisez-le d\'abord. S\'il faut rendre une autre part, revenez dans quelques minutes.';
+
+	/// fr: 'Nous n'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée : rouvrez ce paiement ou cette demande pour le voir avant de recommencer.'
+	String get inconnuFerme => 'Nous n\'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée : rouvrez ce paiement ou cette demande pour le voir avant de recommencer.';
 
 	/// fr: 'Pour que l'élève quitte seulement sa classe, passez par son dossier.'
 	String get classeSeule => 'Pour que l\'élève quitte seulement sa classe, passez par son dossier.';
@@ -59802,9 +60028,6 @@ class Traductions$com$annonces$administration$fr {
 
 	/// fr: 'Données de démonstration : aucun chiffre réel.'
 	String get demoDetail => 'Données de démonstration : aucun chiffre réel.';
-
-	/// fr: 'Vous êtes hors ligne. Les annonces ne peuvent pas être actualisées.'
-	String get horsLigne => 'Vous êtes hors ligne. Les annonces ne peuvent pas être actualisées.';
 
 	late final Traductions$com$annonces$administration$indicateurs$fr indicateurs = Traductions$com$annonces$administration$indicateurs$fr.internal(_root);
 	late final Traductions$com$annonces$administration$publiees$fr publiees = Traductions$com$annonces$administration$publiees$fr.internal(_root);
@@ -68931,6 +69154,39 @@ class Traductions$nosEnseignants$fiche$agesValeurs$fr {
 	String get adultes => 'adultes';
 }
 
+// Path: alertesServeur.notifications.souciVerification
+class Traductions$alertesServeur$notifications$souciVerification$fr {
+	Traductions$alertesServeur$notifications$souciVerification$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un paiement reçu n'est pas de la somme demandée. À vérifier dans le dossier.'
+	String get aVerifier => 'Un paiement reçu n\'est pas de la somme demandée. À vérifier dans le dossier.';
+
+	/// fr: 'Un paiement reçu n'est pas de la somme demandée. La direction le vérifie.'
+	String get aVerifierComptable => 'Un paiement reçu n\'est pas de la somme demandée. La direction le vérifie.';
+
+	/// fr: 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. À vérifier dans le dossier.'
+	String get renduPeutEtreCompte => 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. À vérifier dans le dossier.';
+
+	/// fr: 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. La direction le vérifie.'
+	String get renduPeutEtreCompteComptable => 'Un paiement a été remboursé, et la même somme a été saisie pour cette famille. La direction le vérifie.';
+
+	/// fr: 'Le même argent a peut-être été compté deux fois pour une famille. À vérifier dans le dossier.'
+	String get deuxFois => 'Le même argent a peut-être été compté deux fois pour une famille. À vérifier dans le dossier.';
+
+	/// fr: 'Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.'
+	String get deuxFoisComptable => 'Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.';
+
+	/// fr: 'La banque n'a pas donné la fin d'une contestation. À vérifier dans le dossier.'
+	String get contestationSansReponse => 'La banque n\'a pas donné la fin d\'une contestation. À vérifier dans le dossier.';
+
+	/// fr: 'La banque n'a pas donné la fin d'une contestation. La direction le vérifie.'
+	String get contestationSansReponseComptable => 'La banque n\'a pas donné la fin d\'une contestation. La direction le vérifie.';
+}
+
 // Path: fichePartage.feuille.situations
 class Traductions$fichePartage$feuille$situations$fr {
 	Traductions$fichePartage$feuille$situations$fr.internal(this._root);
@@ -69223,6 +69479,237 @@ class Traductions$documentsAttestes$demarches$versements$fr {
 
 	/// fr: 'Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu.'
 	String get mention => 'Ce relevé n\'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l\'académie a envoyé, pas ce que la banque a reçu.';
+}
+
+// Path: livresClasse.jeuPoints.enfant
+class Traductions$livresClasse$jeuPoints$enfant$fr {
+	Traductions$livresClasse$jeuPoints$enfant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voici tes trois lettres. Regarde bien leurs points.'
+	String get voir => 'Voici tes trois lettres. Regarde bien leurs points.';
+
+	/// fr: 'J'ai bien regardé'
+	String get vu => 'J\'ai bien regardé';
+
+	/// fr: 'Mais, Bilal… les points ! Ils se sont envolés !'
+	String get envoles => 'Mais, Bilal… les points ! Ils se sont envolés !';
+
+	/// fr: 'Sans leurs points, elles sont toutes pareilles !'
+	String get pareilles => 'Sans leurs points, elles sont toutes pareilles !';
+
+	/// fr: 'Sans les points, on confond les lettres !'
+	String get perdues => 'Sans les points, on confond les lettres !';
+
+	/// fr: 'Il faut les remettre. Tu nous aides ?'
+	String get remettre => 'Il faut les remettre. Tu nous aides ?';
+
+	/// fr: 'Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !'
+	String get encore => 'Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !';
+
+	/// fr: 'Remets les points, sans aide.'
+	String get consigne => 'Remets les points, sans aide.';
+
+	/// fr: 'Bravo !'
+	String get bravo => 'Bravo !';
+
+	/// fr: 'Exactement !'
+	String get exactement => 'Exactement !';
+
+	/// fr: 'Tu as l'œil !'
+	String get oeil => 'Tu as l\'œil !';
+
+	/// fr: 'Regarde bien ses points : dessus, ou dessous ?'
+	String get place => 'Regarde bien ses points : dessus, ou dessous ?';
+
+	/// fr: 'Celle-ci n'a pas de point.'
+	String get sansPoint => 'Celle-ci n\'a pas de point.';
+
+	/// fr: 'Compte bien : combien de points, et où ?'
+	String get autre => 'Compte bien : combien de points, et où ?';
+
+	/// fr: 'Tous les points sont revenus !'
+	String get fin => 'Tous les points sont revenus !';
+
+	/// fr: 'Le phare est allumé en entier.'
+	String get finTout => 'Le phare est allumé en entier.';
+
+	/// fr: 'Deux fenêtres allumées. Rejoue pour allumer la troisième.'
+	String get finDeux => 'Deux fenêtres allumées. Rejoue pour allumer la troisième.';
+
+	/// fr: 'Une fenêtre allumée. Rejoue pour allumer les deux autres.'
+	String get finUne => 'Une fenêtre allumée. Rejoue pour allumer les deux autres.';
+
+	/// fr: 'Les fenêtres attendent encore. Rejoue pour les allumer.'
+	String get finAucune => 'Les fenêtres attendent encore. Rejoue pour les allumer.';
+}
+
+// Path: livresClasse.jeuPoints.adolescent
+class Traductions$livresClasse$jeuPoints$adolescent$fr {
+	Traductions$livresClasse$jeuPoints$adolescent$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voici trois lettres. Retiens leurs points.'
+	String get voir => 'Voici trois lettres. Retiens leurs points.';
+
+	/// fr: 'C'est retenu'
+	String get vu => 'C\'est retenu';
+
+	/// fr: 'Stop. J'enlève les points.'
+	String get enlever => 'Stop. J\'enlève les points.';
+
+	/// fr: 'Hé ! Mais… c'est trois fois le même dessin !'
+	String get pareilles => 'Hé ! Mais… c\'est trois fois le même dessin !';
+
+	/// fr: 'Hé ! Sans les points, on confond les lettres !'
+	String get perdues => 'Hé ! Sans les points, on confond les lettres !';
+
+	/// fr: 'Exactement. À toi de les remettre, de mémoire.'
+	String get remettre => 'Exactement. À toi de les remettre, de mémoire.';
+
+	/// fr: 'Remets les points, sans aide.'
+	String get consigne => 'Remets les points, sans aide.';
+
+	/// fr: 'Le bon nombre, mais pas la bonne place.'
+	String get place => 'Le bon nombre, mais pas la bonne place.';
+
+	/// fr: 'Cette lettre n'a pas de point.'
+	String get sansPoint => 'Cette lettre n\'a pas de point.';
+
+	/// fr: 'Combien de points, et où ?'
+	String get autre => 'Combien de points, et où ?';
+
+	/// fr: 'Tous les points sont revenus.'
+	String get fin => 'Tous les points sont revenus.';
+
+	/// fr: 'De mémoire, sans aide : tu les as.'
+	String get finTout => 'De mémoire, sans aide : tu les as.';
+
+	/// fr: 'Deux lettres du premier coup. Rejoue pour la troisième.'
+	String get finDeux => 'Deux lettres du premier coup. Rejoue pour la troisième.';
+
+	/// fr: 'Une lettre du premier coup. Rejoue pour les deux autres.'
+	String get finUne => 'Une lettre du premier coup. Rejoue pour les deux autres.';
+
+	/// fr: 'Pas encore du premier coup. Rejoue : elles viendront.'
+	String get finAucune => 'Pas encore du premier coup. Rejoue : elles viendront.';
+}
+
+// Path: livresClasse.jeuPoints.adulte
+class Traductions$livresClasse$jeuPoints$adulte$fr {
+	Traductions$livresClasse$jeuPoints$adulte$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voici trois lettres. Regardez leurs points.'
+	String get voir => 'Voici trois lettres. Regardez leurs points.';
+
+	/// fr: 'J'ai regardé'
+	String get vu => 'J\'ai regardé';
+
+	/// fr: 'Tout se joue dans les points. Je les enlève… à vous de les remettre.'
+	String get enlever => 'Tout se joue dans les points. Je les enlève… à vous de les remettre.';
+
+	/// fr: 'La forme, elle, est trois fois la même.'
+	String get pareilles => 'La forme, elle, est trois fois la même.';
+
+	/// fr: 'Sans les points, on confond les lettres.'
+	String get perdues => 'Sans les points, on confond les lettres.';
+
+	/// fr: 'Remettez les points, sans aide.'
+	String get consigne => 'Remettez les points, sans aide.';
+
+	/// fr: 'Le nombre est bon. Vérifiez la place.'
+	String get place => 'Le nombre est bon. Vérifiez la place.';
+
+	/// fr: 'Cette lettre n'a pas de point.'
+	String get sansPoint => 'Cette lettre n\'a pas de point.';
+
+	/// fr: 'Regardez la place, puis le nombre.'
+	String get autre => 'Regardez la place, puis le nombre.';
+
+	/// fr: 'Tous les points sont revenus.'
+	String get fin => 'Tous les points sont revenus.';
+
+	/// fr: 'Remis sans aide.'
+	String get finTout => 'Remis sans aide.';
+
+	/// fr: 'Deux lettres du premier coup. Rejouez pour la troisième.'
+	String get finDeux => 'Deux lettres du premier coup. Rejouez pour la troisième.';
+
+	/// fr: 'Une lettre du premier coup. Rejouez pour les deux autres.'
+	String get finUne => 'Une lettre du premier coup. Rejouez pour les deux autres.';
+
+	/// fr: 'Pas encore du premier coup. Rejouez : elles viendront.'
+	String get finAucune => 'Pas encore du premier coup. Rejouez : elles viendront.';
+}
+
+// Path: livresClasse.jeuPoints.poser
+class Traductions$livresClasse$jeuPoints$poser$fr {
+	Traductions$livresClasse$jeuPoints$poser$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mets un point dessus.'
+	String get dessus1 => 'Mets un point dessus.';
+
+	/// fr: 'Mets deux points dessus.'
+	String get dessus2 => 'Mets deux points dessus.';
+
+	/// fr: 'Mets trois points dessus.'
+	String get dessus3 => 'Mets trois points dessus.';
+
+	/// fr: 'Mets un point dessous.'
+	String get dessous1 => 'Mets un point dessous.';
+
+	/// fr: 'Mets deux points dessous.'
+	String get dessous2 => 'Mets deux points dessous.';
+
+	/// fr: 'Mets un point dans son ventre.'
+	String get ventre1 => 'Mets un point dans son ventre.';
+}
+
+// Path: livresClasse.jeuPoints.lus
+class Traductions$livresClasse$jeuPoints$lus$fr {
+	Traductions$livresClasse$jeuPoints$lus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{nom}, un point dessus'
+	String dessus1({required Object nom}) => '${nom}, un point dessus';
+
+	/// fr: '{nom}, deux points dessus'
+	String dessus2({required Object nom}) => '${nom}, deux points dessus';
+
+	/// fr: '{nom}, trois points dessus'
+	String dessus3({required Object nom}) => '${nom}, trois points dessus';
+
+	/// fr: '{nom}, un point dessous'
+	String dessous1({required Object nom}) => '${nom}, un point dessous';
+
+	/// fr: '{nom}, deux points dessous'
+	String dessous2({required Object nom}) => '${nom}, deux points dessous';
+
+	/// fr: '{nom}, un point dans son ventre'
+	String ventre1({required Object nom}) => '${nom}, un point dans son ventre';
+
+	/// fr: '{nom}, sans point'
+	String aucun({required Object nom}) => '${nom}, sans point';
+
+	/// fr: '{lettre} : c'est juste.'
+	String juste({required Object lettre}) => '${lettre} : c\'est juste.';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -72436,6 +72923,164 @@ class Traductions$admin$suppressions$retraits$refus$fr {
 	String get erreur => 'La restauration n\'a pas pu être confirmée. Vérifiez la liste avant de réessayer.';
 }
 
+// Path: admin.ficheEleve.paiement.aVerifier
+class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
+	Traductions$admin$ficheEleve$paiement$aVerifier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Paiements à vérifier'
+	String get titre => 'Paiements à vérifier';
+
+	/// fr: 'À vérifier'
+	String get pastille => 'À vérifier';
+
+	/// fr: 'Paiement {reference} à vérifier depuis le {depuis} : {recu} reçus au lieu de {demande}.'
+	String ouvert({required Object reference, required Object depuis, required Object recu, required Object demande}) => 'Paiement ${reference} à vérifier depuis le ${depuis} : ${recu} reçus au lieu de ${demande}.';
+
+	/// fr: 'Paiement {reference} à vérifier depuis le {depuis} : la somme reçue ne correspond pas aux {demande} demandés.'
+	String ouvertSansSomme({required Object reference, required Object depuis, required Object demande}) => 'Paiement ${reference} à vérifier depuis le ${depuis} : la somme reçue ne correspond pas aux ${demande} demandés.';
+
+	/// fr: 'Paiement d'essai, sans argent réel.'
+	String get essai => 'Paiement d\'essai, sans argent réel.';
+
+	/// fr: 'Déjà rendu : {rendu}. Déjà compté : {compte}. Reste : {reste}.'
+	String traite({required Object rendu, required Object compte, required Object reste}) => 'Déjà rendu : ${rendu}. Déjà compté : ${compte}. Reste : ${reste}.';
+
+	/// fr: 'Déjà rendu : {rendu}. Déjà compté : {compte}. Reste inconnu.'
+	String traiteSansReste({required Object rendu, required Object compte}) => 'Déjà rendu : ${rendu}. Déjà compté : ${compte}. Reste inconnu.';
+
+	/// fr: 'Paiement {reference} remboursé en entier le {le}.'
+	String rendu({required Object reference, required Object le}) => 'Paiement ${reference} remboursé en entier le ${le}.';
+
+	/// fr: 'Paiement {reference} remboursé en entier.'
+	String renduSansDate({required Object reference}) => 'Paiement ${reference} remboursé en entier.';
+
+	/// fr: 'Paiement {reference} compté sur le solde par {par}, le {le}.'
+	String compte({required Object reference, required Object par, required Object le}) => 'Paiement ${reference} compté sur le solde par ${par}, le ${le}.';
+
+	/// fr: 'Paiement {reference} compté sur le solde le {le}.'
+	String compteSansNom({required Object reference, required Object le}) => 'Paiement ${reference} compté sur le solde le ${le}.';
+
+	/// fr: 'Rendu : {rendu}. Encore sur le solde : {compte}.'
+	String compteRendu({required Object rendu, required Object compte}) => 'Rendu : ${rendu}. Encore sur le solde : ${compte}.';
+
+	/// fr: 'Paiement {reference} clos par {par}, le {le} : {motif}'
+	String motif({required Object reference, required Object par, required Object le, required Object motif}) => 'Paiement ${reference} clos par ${par}, le ${le} : ${motif}';
+
+	/// fr: 'Paiement {reference} clos le {le} : {motif}'
+	String motifSansNom({required Object reference, required Object le, required Object motif}) => 'Paiement ${reference} clos le ${le} : ${motif}';
+
+	/// fr: '{reste} de ce paiement ne sont ni rendus ni comptés sur un solde.'
+	String motifReste({required Object reste}) => '${reste} de ce paiement ne sont ni rendus ni comptés sur un solde.';
+
+	/// fr: 'Ce qui restait de ce paiement n'est ni rendu ni compté sur un solde.'
+	String get motifSansReste => 'Ce qui restait de ce paiement n\'est ni rendu ni compté sur un solde.';
+
+	/// fr: 'Paiement {reference} clos le {le} : la banque a repris l'argent.'
+	String closBanque({required Object reference, required Object le}) => 'Paiement ${reference} clos le ${le} : la banque a repris l\'argent.';
+
+	/// fr: 'Plus rien à payer pour cet élève.'
+	String get aJourEleve => 'Plus rien à payer pour cet élève.';
+
+	/// fr: 'Reste à payer pour cet élève : {reste}.'
+	String resteEleve({required Object reste}) => 'Reste à payer pour cet élève : ${reste}.';
+
+	/// fr: 'Reste à payer pour cet élève : {reste}, au plus tard le {date}.'
+	String resteEleveAvant({required Object reste, required Object date}) => 'Reste à payer pour cet élève : ${reste}, au plus tard le ${date}.';
+
+	/// fr: 'La banque a refusé le remboursement le {le}.'
+	String rouvert({required Object le}) => 'La banque a refusé le remboursement le ${le}.';
+
+	/// fr: 'La famille conteste ce paiement auprès de sa banque depuis le {le} ({montant}).'
+	String conteste({required Object le, required Object montant}) => 'La famille conteste ce paiement auprès de sa banque depuis le ${le} (${montant}).';
+
+	/// fr: 'Contestation perdue le {le} : la banque a repris {montant}.'
+	String contestePerdu({required Object le, required Object montant}) => 'Contestation perdue le ${le} : la banque a repris ${montant}.';
+
+	/// fr: 'Aucun solde n'a été changé.'
+	String get soldeInchange => 'Aucun solde n\'a été changé.';
+
+	/// fr: 'Cet argent n'est plus sur le solde.'
+	String get sortiDuSolde => 'Cet argent n\'est plus sur le solde.';
+
+	/// fr: 'Tant que la banque n'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.'
+	String get compterConteste => 'Tant que la banque n\'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.';
+
+	/// fr: 'Après une contestation perdue, ce paiement ne se compte plus sur le solde.'
+	String get comptePerdu => 'Après une contestation perdue, ce paiement ne se compte plus sur le solde.';
+
+	/// fr: 'La somme reçue est inconnue : elle ne se compte pas sur le solde.'
+	String get compterInconnu => 'La somme reçue est inconnue : elle ne se compte pas sur le solde.';
+
+	/// fr: 'Contestation gagnée le {le}.'
+	String contesteGagne({required Object le}) => 'Contestation gagnée le ${le}.';
+
+	/// fr: 'La banque pose une question sur ce paiement depuis le {le} ({montant}).'
+	String enquete({required Object le, required Object montant}) => 'La banque pose une question sur ce paiement depuis le ${le} (${montant}).';
+
+	/// fr: 'La question de la banque est close depuis le {le}.'
+	String enqueteClose({required Object le}) => 'La question de la banque est close depuis le ${le}.';
+
+	/// fr: 'Remboursé en entier, et {montant} saisis pour cette famille sans la référence de ce paiement. Vérifier que ce n'est pas le même argent, puis clore.'
+	String doublePossible({required Object montant}) => 'Remboursé en entier, et ${montant} saisis pour cette famille sans la référence de ce paiement. Vérifier que ce n\'est pas le même argent, puis clore.';
+
+	/// fr: 'C'est peut-être le même argent'
+	String get doubleOuvertTitre => 'C\'est peut-être le même argent';
+
+	/// fr: '{montant} déjà saisis pour cette famille sans la référence de ce paiement : c'est peut-être le même argent. Vérifiez avant de compter.'
+	String doubleOuvert({required Object montant}) => '${montant} déjà saisis pour cette famille sans la référence de ce paiement : c\'est peut-être le même argent. Vérifiez avant de compter.';
+
+	/// fr: '{montant} saisis aussi pour cette famille sans la référence de ce paiement : c'est peut-être le même argent. À vérifier, puis à clore.'
+	String doubleAutre({required Object montant}) => '${montant} saisis aussi pour cette famille sans la référence de ce paiement : c\'est peut-être le même argent. À vérifier, puis à clore.';
+
+	/// fr: 'Un paiement de cette famille est à vérifier. Si c'est le même argent, saisissez sa référence.'
+	String get saisieLibre => 'Un paiement de cette famille est à vérifier. Si c\'est le même argent, saisissez sa référence.';
+
+	/// fr: 'Cet enfant n'a pas encore de classe : aucune alerte ne rappellera l'échéance de sa demande.'
+	String get sansGarantieEnfant => 'Cet enfant n\'a pas encore de classe : aucune alerte ne rappellera l\'échéance de sa demande.';
+
+	/// fr: 'Cet élève n'a pas encore de classe : aucune alerte ne rappellera l'échéance de sa demande.'
+	String get sansGarantieEleve => 'Cet élève n\'a pas encore de classe : aucune alerte ne rappellera l\'échéance de sa demande.';
+
+	/// fr: 'Compter sur le solde'
+	String get compter => 'Compter sur le solde';
+
+	/// fr: 'Ajouter au solde ce qui reste de ce paiement : {reste}.'
+	String compterAide({required Object reste}) => 'Ajouter au solde ce qui reste de ce paiement : ${reste}.';
+
+	/// fr: 'Reste de ce paiement'
+	String get reste => 'Reste de ce paiement';
+
+	/// fr: 'Référence du paiement'
+	String get referencePaiement => 'Référence du paiement';
+
+	/// fr: 'Prérempli avec ce qui reste de ce paiement.'
+	String get montantAide => 'Prérempli avec ce qui reste de ce paiement.';
+
+	/// fr: 'Clore avec un motif'
+	String get clore => 'Clore avec un motif';
+
+	/// fr: 'Le mois redevient à payer. Rien n'est remboursé ni ajouté au solde.'
+	String get cloreAide => 'Le mois redevient à payer. Rien n\'est remboursé ni ajouté au solde.';
+
+	/// fr: 'Rien n'est remboursé ni ajouté au solde.'
+	String get cloreAideSansDette => 'Rien n\'est remboursé ni ajouté au solde.';
+
+	/// fr: 'Dire comment c'est réglé. Rien n'est remboursé ni ajouté au solde.'
+	String get cloreAideDouble => 'Dire comment c\'est réglé. Rien n\'est remboursé ni ajouté au solde.';
+
+	/// fr: 'Ce paiement est clos.'
+	String get cloreFait => 'Ce paiement est clos.';
+
+	/// fr: 'Un paiement est à vérifier : la famille n'est pas relancée.'
+	String get demandePhrase => 'Un paiement est à vérifier : la famille n\'est pas relancée.';
+
+	late final Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr refus = Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr.internal(_root);
+}
+
 // Path: admin.comptes.retrait.raison
 class Traductions$admin$comptes$retrait$raison$fr {
 	Traductions$admin$comptes$retrait$raison$fr.internal(this._root);
@@ -75611,9 +76256,6 @@ class Traductions$com$annonces$administration$moderation$fr {
 	/// fr: 'Cette décision n'est pas encore confirmée : il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
 	String get nonConfirmee => 'Cette décision n\'est pas encore confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 
-	/// fr: 'Vous êtes hors ligne. La file de modération ne peut pas être actualisée.'
-	String get horsLigne => 'Vous êtes hors ligne. La file de modération ne peut pas être actualisée.';
-
 	/// fr: 'La modération n'est pas encore disponible. Revenez plus tard.'
 	String get indisponible => 'La modération n\'est pas encore disponible. Revenez plus tard.';
 
@@ -78514,6 +79156,45 @@ class Traductions$admin$candidatures$detail$talents$niveaux$fr {
 
 	/// fr: 'En fait son métier'
 	String get metier => 'En fait son métier';
+}
+
+// Path: admin.ficheEleve.paiement.aVerifier.refus
+class Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr {
+	Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Seule la direction peut clore ce paiement.'
+	String get droits => 'Seule la direction peut clore ce paiement.';
+
+	/// fr: 'Écrivez un motif, de 5 à 500 caractères.'
+	String get motif => 'Écrivez un motif, de 5 à 500 caractères.';
+
+	/// fr: 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris de l'argent dessus : il ne se compte pas sur le solde.'
+	String get contestation => 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris de l\'argent dessus : il ne se compte pas sur le solde.';
+
+	/// fr: 'La famille conteste ce paiement : attendez la décision de la banque, puis clôturez.'
+	String get clotureContestee => 'La famille conteste ce paiement : attendez la décision de la banque, puis clôturez.';
+
+	/// fr: 'Ce paiement n'est plus à vérifier.'
+	String get introuvable => 'Ce paiement n\'est plus à vérifier.';
+
+	/// fr: 'Cette référence est celle d'une autre famille.'
+	String get autreFamille => 'Cette référence est celle d\'une autre famille.';
+
+	/// fr: 'Ce paiement est déjà vérifié.'
+	String get dejaVerifie => 'Ce paiement est déjà vérifié.';
+
+	/// fr: 'Ce paiement est arrivé dans une autre devise : rendez-le, puis clôturez avec un motif.'
+	String get autreDevise => 'Ce paiement est arrivé dans une autre devise : rendez-le, puis clôturez avec un motif.';
+
+	/// fr: 'Il reste {reste} de ce paiement.'
+	String plusQueReste({required Object reste}) => 'Il reste ${reste} de ce paiement.';
+
+	/// fr: 'C'est plus que ce qui reste de ce paiement. La direction lit le reste dans le dossier de l'élève.'
+	String get plusQueResteInconnu => 'C\'est plus que ce qui reste de ce paiement. La direction lit le reste dans le dossier de l\'élève.';
 }
 
 // Path: admin.bibliotheque.import.simple.acces

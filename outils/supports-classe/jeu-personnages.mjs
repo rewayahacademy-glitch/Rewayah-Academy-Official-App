@@ -11,7 +11,7 @@ const ici = dirname(fileURLToPath(import.meta.url)), racine = join(ici, "../supp
 /** Une pose : le visage (visages.ts), où va la tête (vers le milieu de la scène), la bouche, le geste. Bilal se tient à droite et regarde à gauche ; Khadija, l'inverse. */
 const POSES = {
   "b-calme": { v: "tendre" }, "b-cligne": { v: "tendre", yeux: 0 }, "b-parle": { v: "invite", ouvre: 0.42 }, "b-montre": { v: "enthousiaste", ouvre: 0.4, geste: "ouvertes" },
-  "b-ah": { v: "surpris", ouvre: 0.55, haut: 0.62 }, "b-atchoum": { v: "surpris", yeux: 0, ouvre: 0.75, large: 0.62, haut: -0.95 }, "b-louange": { v: "tendre", ouvre: 0.2, geste: "coeur" }, "b-gene": { v: "gene", ouvre: 0.2, geste: "haussement" }, "b-bravo": { v: "rire", ouvre: 0.5 },
+  "b-ah": { v: "surpris", ouvre: 0.55, haut: 0.62 }, "b-atchoum": { v: "surpris", yeux: 0, ouvre: 0.75, large: 0.62, haut: -0.95 }, "b-gene": { v: "gene", ouvre: 0.2, geste: "haussement" }, "b-bravo": { v: "rire", ouvre: 0.5 },
   "k-calme": { v: "tendre" }, "k-cligne": { v: "tendre", yeux: 0 }, "k-parle": { v: "invite", ouvre: 0.42 }, "k-surprise": { v: "surpris", ouvre: 0.42 }, "k-montre": { v: "invite", ouvre: 0.36, geste: "index" }, "k-bravo": { v: "rire", ouvre: 0.5 },
 };
 const js = (await build({ stdin: { contents: `import { h, render } from "preact"; import { Presentateur } from "./moteur/Presentateur"; import { EXPRESSIONS } from "./moteur/visages"; window.__gens = { h, render, Presentateur, EXPRESSIONS };`, resolveDir: racine, loader: "ts" }, bundle: true, write: false, format: "iife", target: ["es2020"], jsx: "automatic", jsxImportSource: "preact", alias: { react: "preact/compat", "react/jsx-runtime": "preact/jsx-runtime" }, nodePaths: (process.env.NODE_PATH ?? "").split(":").filter(Boolean) })).outputFiles[0].text;

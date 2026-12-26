@@ -78,6 +78,9 @@ const List<String> composantsDuCatalogue = <String>[
   // Section 2 : ce que la refonte a produit en chemin, hors liste d'origine.
   'MarquePage',
   'BrandLogo',
+  // La couverture d'un document sans image : le cadre des livres, son titre
+  // dedans (idee M).
+  'CouvertureDocument',
   // #Ra_staff : l'identite de l'equipe.
   'MarqueStaff',
   // L'ornement, signature discrete ; le separateur vit dans le meme fichier et
@@ -152,6 +155,10 @@ const List<String> composantsDuCatalogue = <String>[
   'QrLien',
   // 05/10) : le choix du mois des vues chiffrees.
   'SelecteurMois',
+  // Un mois de cours, et une liste du serveur page par page (directeur,
+  // 25/12/2026 : « elle ne se finit jamais »).
+  'CalendrierMois',
+  'ListeParPages',
   'SelecteurNiveauProgramme',
   'SousNavigationDomaine',
   // Le selecteur de section unique, qui remplace les rangees d'onglets et de

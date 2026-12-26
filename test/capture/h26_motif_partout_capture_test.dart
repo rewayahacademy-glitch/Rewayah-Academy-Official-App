@@ -39,7 +39,9 @@ import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 
 import '../features/historique/support_historique.dart';
+import '../router/support_routeur.dart' show sessionActive;
 import '../support/harnais.dart';
+import '../support/mois_de_cours.dart';
 import '../teaching_core/a/faux/faux_groupes.dart' show PortHorlogeMuet;
 import '../teaching_core/e/faux/faux_classe.dart';
 import 'outil_capture.dart';
@@ -88,7 +90,7 @@ Seance _seanceEleve(
   debut: debut,
   fin: debut.add(const Duration(minutes: 45)),
   statut: statut,
-  eleveId: 'eleve-1',
+  eleveId: 'p-student',
   elevePrenom: 'Sofia',
   eleveIdentifiant: 'RA-26-0001',
   enseignantId: 'ens-1',
@@ -241,11 +243,10 @@ void main() {
             ],
           );
           await toucherDestination(tester, t.nav.tuteur.suivi);
-          final Finder ligne = find.byKey(
-            const ValueKey<String>('seance-s-annulee-foyer-a-eleve-1'),
+          await ouvrirCours(
+            tester,
+            seancesFoyerA.firstWhere((Seance s) => s.id == 's-annulee'),
           );
-          await tester.ensureVisible(ligne);
-          await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           debugPrint(
             'PNG ${await capturerVue(tester, '$_dossier/historique_famille_$suffixe')}',
@@ -283,16 +284,15 @@ void main() {
                         statut: StatutSeance.terminee,
                       ),
                     ],
-                    presencesRendues: const <PresenceParticipant>[],
+                    maintenant: () => maintenant,
                   ),
                 ),
-                sansPersonneConnectee(),
+                sourceSessionProvider.overrideWithValue(
+                  FausseSourceSession(sessionActive(AppRole.student)),
+                ),
               ],
             ),
           );
-          await tester.pumpAndSettle();
-          final Finder raison = find.byKey(cleRaisonSuiviEleve).first;
-          await tester.ensureVisible(raison);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           debugPrint(

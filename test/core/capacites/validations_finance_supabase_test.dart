@@ -533,4 +533,42 @@ void main() {
     expect(r.issue, IssuePaiement.refuse);
     expect(r.motifRefus, 'Justificatif manquant');
   });
+
+  test('valider une saisie refusee pour un paiement a verifier : la vraie '
+      'cause ; un autre 22023 reste une issue inconnue', () async {
+    Future<Object?> decider(String message, [String code = '22023']) async {
+      try {
+        await ValidationsFinanceSupabase.avecAppel(
+          (String _, Map<String, dynamic>? _) => Future<Object?>.error(
+            PostgrestException(message: message, code: code),
+          ),
+        ).decider(
+          demandeId: 'fd000000-0000-4000-8000-00000000d001',
+          decision: DecisionValidation.valider,
+          cleIdempotence: 'fd000000-0000-4000-8000-00000000d002',
+        );
+        return null;
+      } on Object catch (e) {
+        return e;
+      }
+    }
+
+    expect(
+      await decider('ce paiement est deja verifie'),
+      isA<RefusPaiement>().having(
+        (RefusPaiement r) => r.motif,
+        'motif',
+        MotifRefusPaiement.dejaVerifie,
+      ),
+    );
+    expect(await decider('autre chose'), isA<PostgrestException>());
+    expect(
+      await decider('x', 'PV001'),
+      isA<RefusPaiement>().having(
+        (RefusPaiement r) => r.motif,
+        'motif',
+        MotifRefusPaiement.contestation,
+      ),
+    );
+  });
 }

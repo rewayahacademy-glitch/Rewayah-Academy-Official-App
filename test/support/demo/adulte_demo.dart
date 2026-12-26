@@ -20,6 +20,9 @@ import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Seance;
+import 'package:rewayah_academy/core/presence/service_presence.dart'
+    show EtatPresence, PresenceParticipant, PresenceTemps;
+import 'package:rewayah_academy/core/suivi/service_suivi.dart' show CoursFini;
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
@@ -259,6 +262,7 @@ abstract final class DonneesAdulteDemo {
           enseignantId: DonneesClasseDemo.enseignant.enseignantId,
           enseignantPrenom: DonneesClasseDemo.enseignant.nomAffichage,
           enseignantIdentifiant: '',
+          classeNom: DonneesClasseDemo.classe,
         ),
       ),
   ];
@@ -266,32 +270,40 @@ abstract final class DonneesAdulteDemo {
   /// L'historique des seances passees : les trois dernieres seances, puis les
   /// lundis d'aout de la meme Classe. Une seule absence, comme dans les
   /// dernieres.
-  static List<SeancePasseeAdulte> historiqueSeances() => <SeancePasseeAdulte>[
-    ...dernieresSeances(),
-    for (final (int i, (int jour, String date)) in <(int, String)>[
-      (31, 'Lundi 31 août'),
-      (24, 'Lundi 24 août'),
-      (17, 'Lundi 17 août'),
-      (10, 'Lundi 10 août'),
-    ].indexed)
-      SeancePasseeAdulte(
-        dateRendue: date,
-        seance: Seance(
-          id: 'demo-seance-historique-$i',
+  static List<CoursFini> historiqueSeances() => <CoursFini>[
+    for (final SeancePasseeAdulte s in dernieresSeances())
+      _fini(s.seance, absence: s.absence),
+    for (final int jour in <int>[31, 24, 17, 10])
+      _fini(
+        Seance(
+          id: 'demo-seance-historique-$jour',
           debut: DateTime(2026, 8, jour, 18),
           fin: DateTime(2026, 8, jour, 18, 45),
           statut: null,
           eleveId: '',
           elevePrenom: DonneesClasseDemo.classe,
-          eleveIdentifiant: LibellesGroupe.enseignantNomme(
-            DonneesClasseDemo.enseignant,
-          ),
+          eleveIdentifiant: '',
           enseignantId: DonneesClasseDemo.enseignant.enseignantId,
           enseignantPrenom: DonneesClasseDemo.enseignant.nomAffichage,
           enseignantIdentifiant: '',
+          classeNom: DonneesClasseDemo.classe,
         ),
       ),
   ];
+
+  static CoursFini _fini(Seance seance, {bool absence = false}) => CoursFini(
+    seance: seance,
+    presence: PresenceParticipant(
+      seanceId: seance.id,
+      profilId: seance.eleveId,
+      role: 'student',
+      prenom: seance.elevePrenom,
+      identifiantImmuable: '',
+      etat: absence ? EtatPresence.absente : EtatPresence.presente,
+      consolide: false,
+      presenceTemps: absence ? PresenceTemps.absente : PresenceTemps.presente,
+    ),
+  );
 
   /// L'accueil de la personne qui regarde, ou `null` quand la demonstration n'a
   /// pas sa Classe.

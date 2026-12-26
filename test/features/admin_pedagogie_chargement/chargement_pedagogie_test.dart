@@ -200,8 +200,8 @@ void main() {
   testWidgets('qualite : 8 s expliquee, 20 s recuperable', (tester) async {
     final _Lectures l = _Lectures();
     await _monterPage(tester, const QualitePage(), <Override>[
-      anomaliesQualiteProvider.overrideWith(
-        (Ref _) => l.sansReponse<List<AnomalieQualite>>(),
+      pageQualiteProvider.overrideWith(
+        (Ref _, _) => l.sansReponse<PageQualite>(),
       ),
     ]);
     await _parcourir(tester, () => l.appels);
@@ -285,13 +285,20 @@ void main() {
   });
 
   testWidgets('le chargement qui aboutit ne dit jamais rien', (tester) async {
-    final Completer<List<AnomalieQualite>> c =
-        Completer<List<AnomalieQualite>>();
+    final Completer<PageQualite> c = Completer<PageQualite>();
     await _monterPage(tester, const QualitePage(), <Override>[
-      anomaliesQualiteProvider.overrideWith((Ref _) => c.future),
+      pageQualiteProvider.overrideWith((Ref _, _) => c.future),
     ]);
     await tester.pump(const Duration(seconds: 5));
-    c.complete(<AnomalieQualite>[]);
+    c.complete(
+      const PageQualite(
+        lignes: <AnomalieQualite>[],
+        total: 0,
+        suivant: null,
+        taille: 20,
+        comptes: <VueQualite, int>{},
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 30));
     expect(_prolonge, findsNothing);

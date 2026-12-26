@@ -12,6 +12,7 @@ import '../../../core/finance/finances_profil.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/montant.dart';
 import '../../../core/finance/politique_commerciale.dart';
+import '../../../core/gestion_eleves/page_curseur.dart';
 import '../../../core/i18n/cle_audio.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -56,6 +57,7 @@ import '../../../core/widgets/bouton_icone.dart';
 import '../../../core/widgets/bouton_outil.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/cadre_visage.dart';
+import '../../../core/widgets/calendrier_mois.dart';
 import '../../../core/widgets/carte_groupee.dart';
 import '../../../core/widgets/carte_lignes.dart';
 import '../../../core/widgets/carte_piece_jointe.dart';
@@ -73,6 +75,7 @@ import '../../../core/widgets/commande_salle.dart';
 import '../../../core/widgets/confirm_destructive.dart';
 import '../../../core/widgets/controle_anti_robot.dart';
 import '../../../core/widgets/controle_segmente.dart';
+import '../../../core/widgets/couverture_document.dart';
 import '../../../core/widgets/couverture_support.dart';
 import '../../../core/widgets/data_collection.dart';
 import '../../../core/widgets/ecran_resultat.dart';
@@ -103,6 +106,7 @@ import '../../../core/widgets/ligne_moyen_paiement.dart';
 import '../../../core/widgets/ligne_presence.dart';
 import '../../../core/widgets/ligne_transaction.dart';
 import '../../../core/widgets/lire_jusqu_en_bas.dart';
+import '../../../core/widgets/liste_par_pages.dart';
 import '../../../core/widgets/local_feedback.dart';
 import '../../../core/widgets/lumiere_autour.dart';
 import '../../../core/widgets/marque_page.dart';
@@ -2741,8 +2745,8 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // La couverture d'un support, livre de l'etagere de la salle. Les supports
-  // autres que le Coran sont des demonstrations « a valider ».
+  // La couverture d'un support, la meme dans la Bibliotheque et sur l'etagere
+  // de la salle.
   EntreeGalerie(
     nom: 'CouvertureSupport',
     famille: FamilleComposant.structure,
@@ -2753,20 +2757,17 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           width: AppSpacing.respiration * 2,
           child: CouvertureSupport(
             titre: t.salle.supports.coran,
-            couverture: CouvertureRessource.coran(t.salle.supports.coran),
+            couverture: const CouvertureRessource.coran(),
           ),
         ),
       ),
       EtatGalerie(
-        'collection de l academie, a valider : les lettres',
+        'un document a valider, avec son repere',
         (BuildContext _) => SizedBox(
           width: AppSpacing.respiration * 2,
           child: CouvertureSupport(
             titre: t.salle.etagere.demo.lettres,
             couverture: const CouvertureRessource(
-              indexTeinte: 3,
-              motif: MotifCouverture.lignes,
-              monogramme: 'L',
               type: TypeRessource.texteStructure,
             ),
             mention: t.salle.etagere.aValider,
@@ -2774,26 +2775,39 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
-      EtatGalerie(
-        'en arabe : le dos passe a droite',
-        (BuildContext _) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: SizedBox(
-            width: AppSpacing.respiration * 2,
-            child: CouvertureSupport(
-              titre: t.salle.etagere.demo.voyelles,
-              couverture: const CouvertureRessource(
-                indexTeinte: 9,
-                motif: MotifCouverture.arcs,
-                monogramme: 'V',
-                type: TypeRessource.texteStructure,
+    ],
+  ),
+
+  // Un document sans image : une couleur et un signe par sorte, le titre dans
+  // le cadre ; petite, la couleur et le signe.
+  EntreeGalerie(
+    nom: 'CouvertureDocument',
+    famille: FamilleComposant.structure,
+    etats: <EtatGalerie>[
+      for (final double largeur in const <double>[
+        AppSpacing.respiration * 2,
+        AppSpacing.respiration,
+      ])
+        for (final TypeRessource type in const <TypeRessource>[
+          TypeRessource.pdf,
+          TypeRessource.image,
+          TypeRessource.audio,
+          TypeRessource.video,
+          TypeRessource.lienExterne,
+        ])
+          EtatGalerie(
+            '${type.name}, ${largeur.toInt()}',
+            (BuildContext _) => SizedBox(
+              width: largeur,
+              child: AspectRatio(
+                aspectRatio: CouvertureSupport.rapport,
+                child: CouvertureDocument(
+                  titre: t.salle.etagere.demo.voyelles,
+                  type: type,
+                ),
               ),
-              mention: t.salle.etagere.aValider,
-              repere: t.salle.etagere.etape(numero: 2),
             ),
           ),
-        ),
-      ),
     ],
   ),
 
@@ -3839,6 +3853,74 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
             ],
           ),
         ),
+      ),
+    ],
+  ),
+  // Un mois de cours : chaque jour porte une couleur, un signe et un mot.
+  EntreeGalerie(
+    nom: 'CalendrierMois',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'un mois de cours, un jour ouvert, et sa legende',
+        (BuildContext _) => _SousMaterial(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              CalendrierMois(
+                mois: DateTime(2026, 10),
+                marques: <int, List<MarqueJour>>{
+                  5: <MarqueJour>[_marquePresence],
+                  7: <MarqueJour>[_marqueAbsence],
+                  9: <MarqueJour>[_marquePresence, _marqueAbsence],
+                },
+                choisi: DateTime(2026, 10, 7),
+                onJour: _moisIgnore,
+                libellePrecedent: 'Mois précédent',
+                libelleSuivant: 'Mois suivant',
+                onPrecedent: _rien,
+                onSuivant: _rien,
+              ),
+              LegendeMois(<(MarqueJour, int)>[
+                (_marquePresence, 2),
+                (_marqueAbsence, 2),
+              ]),
+            ],
+          ),
+        ),
+      ),
+      EtatGalerie(
+        'un mois sans cours, le premier',
+        (BuildContext _) => _SousMaterial(
+          child: CalendrierMois(
+            mois: DateTime(2026, 9),
+            marques: const <int, List<MarqueJour>>{},
+            onJour: _moisIgnore,
+            libellePrecedent: 'Mois précédent',
+            libelleSuivant: 'Mois suivant',
+            onSuivant: _rien,
+          ),
+        ),
+      ),
+    ],
+  ),
+  // Une liste du serveur, page par page : ses lignes, son attente, son pied.
+  EntreeGalerie(
+    nom: 'ListeParPages',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'la premiere page',
+        (BuildContext _) => _listeParPages(_troisLignes),
+      ),
+      EtatGalerie(
+        'une page qui n a pas pu etre lue',
+        (BuildContext _) => _listeParPages(_pageEnPanne),
+      ),
+      EtatGalerie(
+        'aucune ligne',
+        (BuildContext _) => _listeParPages(_aucuneLigne),
       ),
     ],
   ),
@@ -5356,6 +5438,52 @@ const List<PersonneProposee> _personnesExemple = <PersonneProposee>[
 ];
 
 void _moisIgnore(DateTime mois) {}
+
+final MarqueJour _marquePresence = MarqueJour(
+  ton: TonEtat.succes,
+  signe: AppIcons.messageEnvoye.repos,
+  mot: 'Présence',
+);
+
+final MarqueJour _marqueAbsence = MarqueJour(
+  ton: TonEtat.alerte,
+  signe: AppIcons.fermer.repos,
+  mot: 'Absence',
+);
+
+final FutureProvider<PageCurseur<String>> _troisLignes =
+    FutureProvider<PageCurseur<String>>(
+      (Ref _) async => const PageCurseur<String>(
+        lignes: <String>['Première ligne', 'Deuxième ligne', 'Troisième ligne'],
+        total: 45,
+        suivant: '3',
+        taille: 3,
+      ),
+    );
+
+final FutureProvider<PageCurseur<String>> _pageEnPanne =
+    FutureProvider<PageCurseur<String>>(
+      (Ref _) async => throw StateError('demonstration'),
+    );
+
+final FutureProvider<PageCurseur<String>> _aucuneLigne =
+    FutureProvider<PageCurseur<String>>(
+      (Ref _) async => const PageCurseur<String>.vide(),
+    );
+
+Widget _listeParPages(FutureProvider<PageCurseur<String>> source) =>
+    _SousMaterial(
+      child: ListeParPages<PageCurseur<String>>(
+        lecture: (String? _) => source,
+        titreEchec: "La liste n'a pas pu être lue",
+        vide: const EmptyState(message: 'Aucune ligne'),
+        construire: (PageCurseur<String> page) => CarteLignes(
+          lignes: <Widget>[
+            for (final String l in page.lignes) SettingRow(title: l),
+          ],
+        ),
+      ),
+    );
 
 void _codeIgnore(String code) {}
 

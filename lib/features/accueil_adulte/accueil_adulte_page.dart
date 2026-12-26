@@ -44,6 +44,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -179,9 +180,10 @@ final FutureProvider<AccueilAdulteVM> accueilAdulteProvider =
 /// un role, qui fait ouvrir `/eleve` sur l'Accueil adulte
 /// (`routes_accueil_adulte.dart`).
 ///
-/// Une lecture en echec ou indisponible la laisse fausse, meme apres une
-/// premiere lecture reussie : `/eleve` garde l'accueil de l'eleve, rien n'est
-/// suppose. Elle n'est lue que pour un compte « eleve autonome »
+/// Une premiere lecture en echec, ou un refus du serveur, la laisse fausse : `/eleve`
+/// garde l'accueil de l'eleve, rien n'est suppose. Une relecture qui tombe en
+/// panne la garde vraie : « Rejoindre » ne disparait pas sur un reseau faible
+/// ([erreurARemplacer]). Elle n'est lue que pour un compte « eleve autonome »
 /// (`SessionState.eleveAutonome`).
 final Provider<bool> capaciteAccueilAdulteProvider = Provider<bool>((Ref ref) {
   // L'adulte inscrit est un compte tuteur (`guardian`) ; c'est la capacite «
@@ -190,12 +192,8 @@ final Provider<bool> capaciteAccueilAdulteProvider = Provider<bool>((Ref ref) {
     sessionProvider.select((SessionState s) => s.eleveAutonome),
   );
   if (!autonome) return false;
-  // Une relecture en echec garde la valeur precedente (`hasValue` reste vrai) :
-  // sans `hasError`, la capacite resterait vraie apres l'echec. Une relecture
-  // en cours, elle, la garde vraie : pas de va-et-vient du routeur pendant «
-  // Reessayer ».
   final AsyncValue<AccueilAdulteVM> lecture = ref.watch(accueilAdulteProvider);
-  return lecture.hasValue && !lecture.hasError;
+  return lecture.hasValue && !erreurARemplacer(lecture);
 });
 
 /// L'accueil de l'eleve adulte : salutation et cloche, prochaine seance, «
@@ -322,7 +320,7 @@ class AccueilAdultePage extends ConsumerWidget {
             onNotifications: onNotifications,
           )
         : null;
-    final String? groupeId = lecture.hasError ? null : vue?.groupeId;
+    final String? groupeId = erreurARemplacer(lecture) ? null : vue?.groupeId;
     final EntreeCarte? entree = groupeId == null
         ? null
         : ref.watch(

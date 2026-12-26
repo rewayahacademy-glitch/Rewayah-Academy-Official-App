@@ -57,7 +57,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../fiche_groupe/etape_eleve.dart';
 import '../fiche_groupe/preparation_seance.dart'
-    show ProjectionEleve, projectionElevesProvider;
+    show ProjectionEleve, projectionElevesProvider, projectionsServeurProvider;
 import '../fiche_groupe/retrait_sourate.dart';
 import '../fiche_groupe/sourates_classe.dart';
 import '../foyer/photo_eleve.dart';
@@ -110,21 +110,30 @@ class CahierPage extends ConsumerWidget {
     final bool enFile =
         ref.watch(cahiersEnFileProvider).value?.contains(seanceId) ?? false;
 
-    // La Classe se lit dans la seance ou dans la ligne « A terminer » ; sinon,
-    // le titre generique reste.
+    // La Classe se lit dans la seance ou dans la ligne « A terminer » ; pour une
+    // seance plus ancienne que la premiere page, par le groupe de son brouillon.
+    // Sinon, le titre generique reste.
     SeanceEnseignant? seance;
     for (final SeanceEnseignant s
         in ref.watch(seancesEnseignantProvider).value ??
             const <SeanceEnseignant>[]) {
       if (s.id == seanceId) seance = s;
     }
-    CahierEnRetard? enRetard;
-    for (final CahierEnRetard c
-        in ref.watch(cahiersEnRetardProvider).value ??
-            const <CahierEnRetard>[]) {
-      if (c.seanceId == seanceId) enRetard = c;
-    }
-    final String? classe = seance?.groupeLibelle ?? enRetard?.groupeLibelle;
+    final LigneATerminer? ligne = ref
+        .watch(aTerminerProvider(null))
+        .value
+        ?.lignes
+        .where((LigneATerminer l) => l.seanceId == seanceId)
+        .firstOrNull;
+    final String? groupeId = lecture.value?.groupeId;
+    final String? classe =
+        seance?.groupeLibelle ??
+        ligne?.classe ??
+        (ref.watch(groupesEnseignantProvider).value ??
+                const <GroupeEnseignant>[])
+            .where((GroupeEnseignant g) => g.id == groupeId)
+            .firstOrNull
+            ?.libelle;
 
     // Tant que la salle de cette seance est ouverte (meme calcul que la carte
     // de la Journee, sans la base locale), l'enseignant sorti y retourne d'ici.
@@ -164,11 +173,11 @@ class CahierPage extends ConsumerWidget {
       vue: VueCahier.depuis(
         lecture: lecture,
         mesures: mesures,
-        seanceConnue: seance != null || enRetard != null || enFile,
+        seanceConnue: seance != null || ligne != null || enFile,
       ),
       enFile: enFile,
       classe: classe == null || classe.isEmpty ? null : classe,
-      debut: seance?.debut ?? enRetard?.debut,
+      debut: seance?.debut ?? ligne?.debut,
     );
   }
 }
@@ -670,6 +679,15 @@ class _CahierState extends ConsumerState<_Cahier> {
         participant: participant,
         brouillon: brouillon,
         decision: _decisions[eleveId] ?? DecisionEleve.preremplie(participant),
+        luAvecUnParent: switch (brouillon.groupeId) {
+          final String groupeId =>
+            ref
+                    .read(projectionsServeurProvider(groupeId))
+                    .value?[eleveId]
+                    ?.avecUnParent ??
+                false,
+          null => false,
+        },
         // Les objectifs de l'etape publiee de l'eleve, lus au serveur ; vide
         // quand aucune etape n'est publiee.
         objectifsEtape: switch (brouillon.groupeId) {
@@ -769,7 +787,7 @@ class _CahierState extends ConsumerState<_Cahier> {
         return;
       }
       ref
-        ..invalidate(cahiersEnRetardProvider)
+        ..invalidate(aTerminerProvider)
         ..invalidate(cahiersEnFileProvider);
       if (sort == SortCahier.envoye) {
         // Le cahier est parti ; la page de la classe le montre (la seance
@@ -1301,12 +1319,16 @@ class FeuilleAjusterCahier extends StatefulWidget {
     required this.participant,
     required this.brouillon,
     required this.decision,
+    this.luAvecUnParent = false,
     this.objectifsEtape = const <String>[],
     this.sourates = const <SourateBases>[],
     this.retirables = const <int, DateTime?>{},
     this.onRetirer,
     super.key,
   });
+
+  /// Vrai quand un parent lisait avec l'eleve la page que la feuille rappelle.
+  final bool luAvecUnParent;
 
   /// Les objectifs de l'etape de l'eleve, a toucher pour un point a renforcer.
   final List<String> objectifsEtape;
@@ -1408,10 +1430,13 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
         if (participant.position case final position?) ...<Widget>[
           Ecart.vSm,
           Text(
-            t.enseignant.cahier.position(
-              sourate: '${position.sourate}',
-              verset: '${position.verset}',
-            ),
+            <String>[
+              t.enseignant.cahier.position(
+                sourate: '${position.sourate}',
+                verset: '${position.verset}',
+              ),
+              if (widget.luAvecUnParent) t.reprendre.avecUnParent,
+            ].join(LibellesGroupe.separateur),
             style: discret,
           ),
         ],

@@ -17,8 +17,8 @@ import 'package:rewayah_academy/core/passage/reperes_livres.g.dart';
 import 'package:rewayah_academy/core/passage/suite_reperes.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
-import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/passage/cadre_passage.dart';
 import 'package:rewayah_academy/features/passage/passage_livre.dart';
@@ -26,6 +26,7 @@ import 'package:rewayah_academy/features/passage/surface_passage.dart';
 import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/faux_ma_lecture.dart';
 import '../../support/livres_du_site.dart';
 import 'carte_d_essai.dart';
 
@@ -283,18 +284,17 @@ void main() {
     testWidgets('sans reglage, celui que la personne garde pour ses livres', (
       WidgetTester tester,
     ) async {
-      final MemoireLivresClasse memoire = MemoireLivresClasse(
-        StockagePreferencesMemoire(),
-        'moi',
+      final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
+      final FauxMaLecture compte = FauxMaLecture();
+      await carnetSurAppareil(
+        appareil,
+        LectureDe(mode: const ReglageLivre(age: AgeLivre.adultes).garde),
       );
-      await memoire.garderReglage(const ReglageLivre(age: AgeLivre.adultes));
       await ouvrir(
         tester,
         lecon,
         reglage: null,
-        surcharges: <Override>[
-          memoireLivresClasseProvider.overrideWithValue(memoire),
-        ],
+        surcharges: lecteurConnecte(compte: compte, appareil: appareil),
       );
       expect(
         tester.widget<PageLivreClasse>(find.byType(PageLivreClasse)).reglage,

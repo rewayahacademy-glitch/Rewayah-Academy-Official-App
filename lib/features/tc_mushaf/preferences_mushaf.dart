@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/preferences/preferences_locales.dart';
+import '../../core/preferences/stockage_lecture.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_coran/signets_mushaf.dart';
+
+export '../../core/preferences/stockage_lecture.dart';
 
 /// L'affichage de la page du mushaf choisi par la personne : une page par
 /// ecran, ou deux pages en vis-a-vis la ou elles tiennent.
@@ -105,21 +108,6 @@ class PreferencesMushaf {
     dansLeCompte: dansLeCompte ?? this.dansLeCompte,
   );
 }
-
-/// Fabrique le stockage des reglages du lecteur a la place de celui de
-/// l'appareil (la suite de tests : `test/flutter_test_config.dart` pose une
-/// memoire neuve par conteneur, la base locale ne repond jamais sous test).
-@visibleForTesting
-StockagePreferences Function()? fabriqueStockageMushaf;
-
-/// Le stockage des reglages du lecteur : celui des preferences d'affichage
-/// de l'appareil ([stockagePreferencesProvider]).
-final Provider<StockagePreferences> stockageMushafProvider =
-    Provider<StockagePreferences>(
-      (Ref ref) =>
-          fabriqueStockageMushaf?.call() ??
-          ref.watch(stockagePreferencesProvider),
-    );
 
 /// La date donnee aux signets d'avant les dates : assez ancienne pour qu'un
 /// geste fait depuis, sur un autre appareil, l'emporte.
@@ -399,6 +387,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
     // Un autre compte s'est connecte depuis : ces signets ne sont pas les siens.
     if (_profil() != _suffixe) return;
     _echange = true;
+    bool perdu = false;
     try {
       final PortSignets port = ref.read(portSignetsProvider);
       final Map<String, GesteSignet> envoyes = <String, GesteSignet>{
@@ -442,12 +431,14 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
     } on Object {
       // Hors ligne : ce que le compte a deja recu y est toujours.
       if (ref.mounted) state = state.avec(dansLeCompte: _enAttente.isEmpty);
-      _aRefaire = false;
+      perdu = true;
       _aLInstant.clear();
       _renvoyes.clear();
     } finally {
       _echange = false;
     }
+    // Hors du `catch` pour le compilateur web : tool/compilateur_web/garde.dart.
+    if (perdu) _aRefaire = false;
     if (_aRefaire && ref.mounted) {
       _aRefaire = false;
       await _echanger();

@@ -1322,6 +1322,33 @@ void main() {
       );
     });
 
+    testWidgets('fermee, puis sans reponse : la phrase ne renvoie pas a un '
+        'bouton disparu', (WidgetTester tester) async {
+      final Completer<void> attente = Completer<void>();
+      final ServeurDirection serveur = await ouvrir(
+        tester,
+        _unPaiement()..attente = attente,
+      );
+      await toucher(tester, _raison(RaisonRemboursement.retractation));
+      await tester.tap(_agir);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(p.rembOui));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final ProviderContainer c = portee(tester);
+      Navigator.of(tester.element(find.byType(FeuilleRemboursement))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      serveur.echecDecision = Exception('coupe');
+      attente.complete();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(c.read(avisEphemereProvider), d.manque.inconnuFerme);
+      expect(serveur.recus('remboursement_rendre'), hasLength(1));
+      expect(serveur.envois, isEmpty);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('fermee pendant l’envoi : l’issue se dit en haut de l’ecran', (
       WidgetTester tester,
     ) async {

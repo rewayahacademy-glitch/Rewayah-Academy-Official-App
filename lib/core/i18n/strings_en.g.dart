@@ -162,6 +162,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$studio$en studio = _Traductions$studio$en._(_root);
 	@override late final _Traductions$magasin$en magasin = _Traductions$magasin$en._(_root);
 	@override late final _Traductions$livresClasse$en livresClasse = _Traductions$livresClasse$en._(_root);
+	@override late final _Traductions$reprendre$en reprendre = _Traductions$reprendre$en._(_root);
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
 	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
 }
@@ -246,6 +247,8 @@ class _Traductions$reseau$en extends Traductions$reseau$fr {
 	@override String get coupe => 'Network lost';
 	@override String get enAttenteEnvoi => 'Will be sent as soon as the network is back';
 	@override String get retabli => 'Network restored';
+	@override String luA({required Object heure}) => 'Last read at ${heure}';
+	@override String luAvant({required Object heure}) => 'Last read before ${heure}';
 	@override String get syncImpossible => 'Sync not possible';
 }
 
@@ -1552,7 +1555,7 @@ class _Traductions$historique$en extends Traductions$historique$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get suite => 'Show more';
+	@override late final _Traductions$historique$mois$en mois = _Traductions$historique$mois$en._(_root);
 	@override String get titre => 'History';
 	@override String get detailSeance => 'Session details';
 	@override late final _Traductions$historique$segments$en segments = _Traductions$historique$segments$en._(_root);
@@ -1645,7 +1648,6 @@ class _Traductions$eleve$en extends Traductions$eleve$fr {
 	// Translations
 	@override late final _Traductions$eleve$accueil$en accueil = _Traductions$eleve$accueil$en._(_root);
 	@override late final _Traductions$eleve$coran$en coran = _Traductions$eleve$coran$en._(_root);
-	@override late final _Traductions$eleve$suivi$en suivi = _Traductions$eleve$suivi$en._(_root);
 }
 
 // Path: tuteur
@@ -3509,7 +3511,6 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get finAilleursOuvrir => 'Fill in the check';
 	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
 	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
-	@override String get aFaireIllisible => 'The end-of-session checks to write could not be read. Tap to reload.';
 	@override String get aTerminerAide => 'The end-of-session check takes less than 20 seconds. As long as it is missing, the month\'s pay waits.';
 	@override String get rappel => 'End-of-session checks are waiting to be written';
 	@override late final _Traductions$pointSeance$revenus$en revenus = _Traductions$pointSeance$revenus$en._(_root);
@@ -3905,6 +3906,28 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get fille => 'A girl';
 	@override String get homme => 'A man';
 	@override String get femme => 'A woman';
+	@override String get jouer => 'Play';
+	@override String get jouerDetail => 'Play with the letters\' dots';
+	@override late final _Traductions$livresClasse$jeuPoints$en jeuPoints = _Traductions$livresClasse$jeuPoints$en._(_root);
+}
+
+// Path: reprendre
+class _Traductions$reprendre$en extends Traductions$reprendre$fr {
+	_Traductions$reprendre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Resume';
+	@override String get qui => 'Who is reading?';
+	@override String get moi => 'Me';
+	@override String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day ago',
+		other: '${n} days ago',
+	);
+	@override String get avecUnParent => 'Read with a parent';
+	@override String luAilleurs({required Object page}) => 'Read elsewhere: page ${page}';
+	@override String get revenir => 'Back to where I was';
 }
 
 // Path: programmeBases
@@ -4537,6 +4560,7 @@ class _Traductions$salle$reseau$en extends Traductions$salle$reseau$fr {
 	@override String get correct => 'Fair network';
 	@override String get faible => 'Weak network';
 	@override String get perdu => 'Network lost';
+	@override String get imageCoupee => 'Image off';
 	@override String onEntendMal({required Object prenom}) => '${prenom} may be hard to hear.';
 	@override String entendMal({required Object prenom}) => '${prenom} may be hearing poorly.';
 	@override String get onVousEntendMal => 'Your connection is weak: you may be hard to hear. Move closer to the Wi-Fi or close other apps.';
@@ -4661,7 +4685,7 @@ class _Traductions$salle$telephone$en extends Traductions$salle$telephone$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get ecrireAilleurs => 'To write on the page or open the board, use a tablet or a computer.';
+	@override String get ecrireSurLaPage => 'Write on the page';
 }
 
 // Path: salle.sortie
@@ -5126,6 +5150,8 @@ class _Traductions$salle$gestes$en extends Traductions$salle$gestes$fr {
 	@override String readmettreEchecTitre({required Object prenom}) => 'Letting ${prenom} back in is not confirmed';
 	@override String get pageEchecTitre => 'The page did not turn for the class';
 	@override String get pageEchec => 'The class stayed on the previous page. Try again in a moment.';
+	@override String get tailleEchecTitre => 'These pages did not load';
+	@override String get tailleEchec => 'The page and its size have not changed. Try again in a moment.';
 	@override String get partageEchecTitre => 'The page is not shared';
 	@override String get partageEchec => 'The class cannot see the page yet. Try again in a moment.';
 	@override String get cacherEchecTitre => 'The page is still visible';
@@ -5414,7 +5440,7 @@ class _Traductions$contrats$notifications$en extends Traductions$contrats$notifi
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String aSigner({required Object date}) => 'Your contract is ready: read it, then sign it before ${date}.';
+	@override String aSigner({required Object date}) => 'Sign your contract before ${date}.';
 	@override String get aSignerSansDate => 'Your contract is ready: read it, then sign it.';
 }
 
@@ -6460,9 +6486,9 @@ class _Traductions$ficheEleve$informations$en extends Traductions$ficheEleve$inf
 	@override String get trancheInconnue => 'Not known yet';
 	@override String get trancheNonLue => 'Not loaded';
 	@override String get photo => 'Photo';
-	@override String photoLegende({required Object dePrenom}) => 'A photo of ${dePrenom}\'s face. It is not an ID document. Their teacher, the students in their class and the management see it.';
-	@override String get photoLegendeSoi => 'A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.';
-	@override String get photoLegendeSoiTu => 'A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.';
+	@override String photoLegende({required Object dePrenom}) => 'A photo of ${dePrenom}\'s face. It is not an ID document. Their household, their teacher, the students in their class and the management can see it.';
+	@override String get photoLegendeSoi => 'A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.';
+	@override String get photoLegendeSoiTu => 'A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.';
 	@override String get photoAucune => 'No photo yet';
 	@override String get photoPresente => 'Photo saved';
 	@override String get choisir => 'Choose a photo';
@@ -8072,7 +8098,7 @@ class _Traductions$admin$tableau$en extends Traductions$admin$tableau$fr {
 	@override String get dossiersDetail => 'Open the queue, oldest first.';
 	@override String get demandesDetail => 'Families and teachers are waiting for an answer.';
 	@override String get foyers => 'Students to place';
-	@override String get rapports => 'Missing handover notebooks';
+	@override String get rapports => 'Missing end-of-session checks';
 	@override String get incidents => 'Incidents (24 h)';
 	@override String get comptes => 'Expired access';
 	@override String get incidentsEtAcces => 'Incidents and access';
@@ -8500,14 +8526,14 @@ class _Traductions$admin$qualite$en extends Traductions$admin$qualite$fr {
 
 	// Translations
 	@override String get titre => 'Quality';
-	@override String get intro => 'Teaching anomalies detected: missing reports, blockages with no follow-up, late assessments.';
+	@override String get intro => 'Teaching anomalies detected: missing end-of-session checks, blockages with no follow-up, late assessments.';
 	@override String get erreur => 'The anomalies could not be read. Try again in a moment.';
 	@override String get aucune => 'No anomaly detected';
-	@override String get aucuneDetail => 'Everything is up to date: reports written, blockages followed up, assessments on time.';
+	@override String get aucuneDetail => 'Everything is up to date: end-of-session checks sent, blockages followed up, assessments on time.';
 	@override String get filtreToutes => 'All';
 	@override String get filtreOuvertes => 'Open';
 	@override String get filtreTraitees => 'Handled';
-	@override String get groupeRapportManquant => 'Missing session reports';
+	@override String get groupeRapportManquant => 'Missing end-of-session checks';
 	@override String get groupeBlocageSansSuivi => 'Blockages with no follow-up';
 	@override String get groupeEvaluationEnRetard => 'Late assessments';
 	@override String get colonnePersonne => 'Concerns';
@@ -8526,6 +8552,8 @@ class _Traductions$admin$qualite$en extends Traductions$admin$qualite$fr {
 		one: '${jours} day',
 		other: '${jours} days',
 	);
+	@override String get aucuneTraitee => 'Nothing has been marked as handled yet';
+	@override String get aucuneTraiteeDetail => 'Whatever you mark as handled stays here.';
 }
 
 // Path: admin.regles
@@ -10203,6 +10231,26 @@ class _Traductions$compte$tuteur$en extends Traductions$compte$tuteur$fr {
 	@override late final _Traductions$compte$tuteur$pageLegal$en pageLegal = _Traductions$compte$tuteur$pageLegal$en._(_root);
 }
 
+// Path: historique.mois
+class _Traductions$historique$mois$en extends Traductions$historique$mois$fr {
+	_Traductions$historique$mois$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sesCours => 'Past sessions';
+	@override String get mesCours => 'My past sessions';
+	@override String get precedent => 'Previous month';
+	@override String get suivant => 'Next month';
+	@override String jour({required Object date}) => 'Session on ${date}';
+	@override String vide({required Object mois}) => 'No sessions in ${mois}.';
+	@override String get annuleOuNonTenu => 'Class cancelled or not held';
+	@override String get retardOuPartielle => 'Late or partial attendance';
+	@override String dernier({required Object date}) => 'Last session: ${date}';
+	@override String get echec => 'This month\'s sessions could not be loaded';
+	@override String get avantLePremier => 'Your sessions will appear here after your first class.';
+}
+
 // Path: historique.segments
 class _Traductions$historique$segments$en extends Traductions$historique$segments$fr {
 	_Traductions$historique$segments$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -10270,7 +10318,6 @@ class _Traductions$historique$table$en extends Traductions$historique$table$fr {
 	// Translations
 	@override String get date => 'Date';
 	@override String get classe => 'Class';
-	@override String get presence => 'Attendance';
 	@override String get statut => 'Status';
 }
 
@@ -10300,10 +10347,6 @@ class _Traductions$historique$seances$en extends Traductions$historique$seances$
 	@override String get videTitre => 'No past sessions';
 	@override String videPhrase({required Object dePrenom}) => '${dePrenom}\'s past sessions will appear here.';
 	@override String get videPhraseFoyer => 'The past sessions of the student profiles will appear here.';
-	@override String get filtreVideTitre => 'No session matches';
-	@override String get filtreVidePhrase => 'Change the filters to find the other sessions.';
-	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'Session on ${date}, ${classe}, ${etat}';
-	@override String etatAvecMotif({required Object etat, required Object motif}) => '${etat}: ${motif}';
 }
 
 // Path: historique.observations
@@ -10329,8 +10372,8 @@ class _Traductions$historique$observations$en extends Traductions$historique$obs
 	@override String get terminee => 'Ended';
 	@override String get nonRefermee => 'Exit not recorded';
 	@override String get eleveInconnu => 'Student';
-	@override String get tronquee => 'Only the most recent visits are shown.';
 	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'Observations on ${date}, ${classe}, ${etat}';
+	@override String get echec => 'Observations could not be loaded';
 }
 
 // Path: historique.seance
@@ -10492,6 +10535,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'Access is suspended: this month\'s payment has not been received.';
 	@override String get accesRetabliPaiement => 'Access is restored: the payment has been received.';
 	@override String get paiementRecu => 'The payment has been received. The balance is up to date.';
+	@override String get paiementAVerifier => 'Please don\'t pay again: we are checking the payment you made.';
+	@override String paiementVerifie({required Object situation}) => 'Payment checked. ${situation}';
 	@override String get accesSuspenduRemboursement => 'Your month was refunded: access is suspended.';
 	@override String get accesSuspenduLitige => 'Access is suspended: a payment is disputed with the bank.';
 	@override String get remboursementEffectue => 'A refund has been made. The balance is up to date.';
@@ -10501,10 +10546,15 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String remboursementRefuse({required Object motif}) => 'Refund declined: ${motif}';
 	@override String get remboursementRefuseSansMotif => 'Refund declined.';
 	@override String get litigeOuvert => 'A payment is disputed with the bank. Access is suspended during the review.';
+	@override String get litigeOuvertAVerifier => 'A payment we are checking is being disputed with the bank.';
 	@override String get litigeOuvertDirection => 'A family is disputing a payment with their bank.';
+	@override String get litigeOuvertAVerifierDirection => 'A family is disputing a payment that is being checked. See the student\'s file.';
 	@override String get litigeClosGagne => 'The dispute is closed: the bank ruled in the academy\'s favour.';
 	@override String get litigeClosPerdu => 'The dispute is closed: the payment is refunded, the fees go to the household balance.';
+	@override String get litigeClosAVerifier => 'The dispute is closed: the bank took back money from this payment.';
+	@override String get litigeClosAVerifierFrais => 'The dispute is closed: the bank took back money from this payment, and the fees go to the household balance.';
 	@override String get litigeClosDirection => 'A payment dispute is closed.';
+	@override String get litigeClosAVerifierDirection => 'The dispute over a payment being checked is closed. See the student\'s file.';
 	@override String get enseignantAffecteSoi => 'A teacher has been assigned to your class.';
 	@override String get toutEstPret => 'All set: see the tracking of your request.';
 	@override String get toutEstPretSoi => 'All set: your class, your teacher and your first class are confirmed.';
@@ -10718,32 +10768,6 @@ class _Traductions$eleve$coran$en extends Traductions$eleve$coran$fr {
 	@override String get source => 'Quran text: Tanzil Project';
 	@override String get sourceLien => 'tanzil.net';
 	@override String get edition => 'Madinah Mushaf, Hafs riwaya';
-}
-
-// Path: eleve.suivi
-class _Traductions$eleve$suivi$en extends Traductions$eleve$suivi$fr {
-	_Traductions$eleve$suivi$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get colonneDate => 'Date';
-	@override String get colonneCours => 'Class';
-	@override String get colonneEnseignant => 'Teacher';
-	@override String get colonneEtat => 'Attendance';
-	@override String get cours => 'Quran class';
-	@override String get moi => 'My attendance';
-	@override String aujourdhui({required Object heure}) => 'Today, ${heure}';
-	@override String hier({required Object heure}) => 'Yesterday, ${heure}';
-	@override String date({required Object date, required Object heure}) => '${date}, ${heure}';
-	@override String get annule => 'Class cancelled';
-	@override String get nonTenu => 'Class not held';
-	@override String get vide => 'No class yet';
-	@override String get videDetail => 'Your classes will appear here, from the most recent to the oldest, with your attendance.';
-	@override String get erreur => 'The tracking could not be loaded. Try again in a moment.';
-	@override String tronquee({required Object nombre}) => 'The ${nombre} most recent classes are shown.';
-	@override String fin({required Object nombre}) => '${nombre} classes in the tracking.';
-	@override String get finUn => '1 class in the tracking.';
 }
 
 // Path: tuteur.accueil
@@ -11259,8 +11283,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get erreurPartiellePlusieurs => 'Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.';
-	@override String get erreurPartiellePoints => 'Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
+	@override String get erreurPartiellePlusieurs => 'Prayer times, your breaks and what is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
 	@override String get lancer => 'Start the class';
 	@override String get preflight => 'Check before the class';
 	@override String get titre => 'Today';
@@ -11298,7 +11321,6 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get preflightIndisponible => 'The equipment check did not complete. Try again before starting the class.';
 	@override String get lancerHorsLigne => 'The class can be started when the connection is back.';
 	@override String get erreurPartielle => 'Prayer times and your breaks could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
-	@override String get erreurPartielleTout => 'Prayer times, your breaks and your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
 	@override String pasEncoreRejoint({required Object eleve}) => '${eleve} has not joined the room yet.';
 	@override String coupureDetectee({required Object eleve}) => '${eleve} lost the connection.';
 	@override String get revenusDetail => 'Your estimated pay for the month, class by class.';
@@ -11314,9 +11336,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get prochaineSeance => 'Next session';
 	@override String get maJournee => 'My day';
 	@override String get aTerminer => 'To finish';
-	@override String get aTerminerVide => 'All your end-of-session checks are sent.';
-	@override String get aTerminerSansDonnees => 'The end-of-session checks to write could not be loaded.';
-	@override String get aTerminerErreur => 'The end-of-session checks to write could not be loaded. Try again in a moment.';
+	@override String get aTerminerVide => 'All your end-of-session checks are done.';
 	@override String get aTerminerAide => 'The end-of-session check helps your students and lets you adjust the next class.';
 	@override String get rappelCahier => 'End-of-session checks are waiting to be written';
 	@override String cahierLigne({required Object classe}) => 'Handover notebook ${classe}';
@@ -11353,7 +11373,6 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour}, ${mois} ${numero}';
 	@override late final _Traductions$enseignant$journee$absence$en absence = _Traductions$enseignant$journee$absence$en._(_root);
 	@override late final _Traductions$enseignant$journee$remplacement$en remplacement = _Traductions$enseignant$journee$remplacement$en._(_root);
-	@override String get erreurPartielleCahiers => 'Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.';
 	@override String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} end-of-session check sent',
 		other: '${n} end-of-session checks sent',
@@ -11363,6 +11382,8 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 		one: '${nombre} student',
 		other: '${nombre} students',
 	);
+	@override String get aTerminerEchec => 'What is left to finish could not be loaded';
+	@override String get erreurPartielleATerminer => 'What is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.';
 }
 
 // Path: enseignant.remplacements
@@ -12517,10 +12538,6 @@ class _Traductions$adulte$historique$en extends Traductions$adulte$historique$fr
 
 	// Translations
 	@override String get titre => 'My past sessions';
-	@override String get sansDonnees => 'Your past sessions could not be loaded';
-	@override String get echec => 'Your past sessions could not be loaded: your request may not have reached Rewayah. Try again in a moment.';
-	@override String get vide => 'No past sessions for now.';
-	@override String get videDetail => 'Your sessions will appear here after your first class.';
 }
 
 // Path: adulte.maClasse
@@ -12579,6 +12596,7 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get montantPaye => 'Amount paid';
 	@override String get total => 'Total to pay';
 	@override String payer({required Object montant}) => 'Pay ${montant}';
+	@override late final _Traductions$adulte$recharge$situation$en situation = _Traductions$adulte$recharge$situation$en._(_root);
 	@override String get horsLignePayer => 'You will be able to pay when the connection is back.';
 	@override String get paiementEchecTitre => 'The payment was not confirmed.';
 	@override String get paiementEchecPhrase => 'Check before trying again.';
@@ -12629,6 +12647,7 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String ajouter({required Object prenom}) => 'Add ${prenom} to the payment';
 	@override String regularisationDe({required Object prenom, required Object message}) => '${prenom}: ${message}';
 	@override String get commandeRendue => 'The payment has been sent. Do not pay a second time: follow its status.';
+	@override late final _Traductions$adulte$recharge$aVerifier$en aVerifier = _Traductions$adulte$recharge$aVerifier$en._(_root);
 	@override String get suivrePaiement => 'Follow the payment';
 	@override late final _Traductions$adulte$recharge$resultat$en resultat = _Traductions$adulte$recharge$resultat$en._(_root);
 	@override late final _Traductions$adulte$recharge$source$en source = _Traductions$adulte$recharge$source$en._(_root);
@@ -13870,6 +13889,7 @@ class _Traductions$com$annonces$en extends Traductions$com$annonces$fr {
 	@override String get introuvablePhrase => 'It may have been withdrawn from the class. Go back to your notifications.';
 	@override late final _Traductions$com$annonces$demo$en demo = _Traductions$com$annonces$demo$en._(_root);
 	@override String get titre => 'Announcements';
+	@override String get echec => 'The class announcements could not be loaded';
 }
 
 // Path: comptable.nav
@@ -15060,6 +15080,7 @@ class _Traductions$d1ter$messages$en extends Traductions$d1ter$messages$fr {
 	@override String get introSoi => 'The management has passed on these messages to you.';
 	@override String transmisLe({required Object date}) => 'Passed on on ${date}';
 	@override String get erreur => 'The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment.';
+	@override String get echec => 'The academy messages could not be loaded';
 }
 
 // Path: d1ter.notifications
@@ -17499,7 +17520,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	@override String get precedent => 'Previous time slot';
 	@override String get suivant => 'Next time slot';
 	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.';
-	@override String phraseSeuil({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.';
+	@override String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'Enough requests (${nb} of ${seuil}), ${ens}.';
 	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.';
 	@override String get ouverture => 'To open';
 	@override String get taille => 'Class size';
@@ -17511,6 +17532,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	);
 	@override String get manqueFamille => 'Only one family asked for this time slot: the class is waiting for another family.';
 	@override String get manqueEnseignant => 'No teacher is free at this time slot.';
+	@override String get manqueEnseignantCreer => 'No teacher is free at this time slot. You can still create the class without a teacher.';
 	@override String get rienNeManque => 'Nothing is missing: the class can open.';
 	@override String get eleves => 'Students of this time slot';
 	@override String get elevesVide => 'No request for this time slot.';
@@ -17528,6 +17550,9 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 		one: '${n} applicant would fit once accepted: to be interviewed.',
 		other: '${n} applicants would fit once accepted: to be interviewed.',
 	);
+	@override String get aucunEnseignantLibre => 'no free teacher';
+	@override String get plusDe20Libres => 'more than 20 free teachers';
+	@override String get plusDe20Candidats => 'more than 20 applicants to interview';
 	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} free teacher',
 		other: '${n} free teachers',
@@ -17623,6 +17648,14 @@ class _Traductions$cy$notifications$en extends Traductions$cy$notifications$fr {
 	// Translations
 	@override String nouvellesDemandes({required Object nb}) => '${nb} new slot requests to handle.';
 	@override String get nouvelleDemande => 'A new slot request is waiting to be handled.';
+	@override String nouvelleDemandeSansActif({required Object candidats}) => 'A new slot request is waiting to be handled. No active teacher at that time: ${candidats}.';
+	@override String get nouvelleDemandeSansPersonne => 'A new slot request is waiting to be handled. No teacher and no applicant at that time.';
+	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} requests for the same slot, but no active teacher at that time: ${candidats}. You can still create the class without a teacher.';
+	@override String classePeutOuvrirSansPersonne({required Object nb}) => '${nb} requests for the same slot, but no teacher and no applicant at that time. You can still create the class without a teacher.';
+	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} slot has no active teacher.',
+		other: '${n} slots have no active teacher.',
+	);
 	@override String get classePeutOuvrir => 'A slot has enough requests: the class can open.';
 	@override String classePeutOuvrirNb({required Object nb}) => '${nb} requests for the same slot: the class can open.';
 	@override String demandeAttend({required Object heures}) => 'A request has been waiting to be taken on for more than ${heures} hours.';
@@ -18122,6 +18155,7 @@ class _Traductions$alertesServeur$notifications$en extends Traductions$alertesSe
 	@override String get souciTaches => 'An automatic task of the app has been failing for an hour (emails, alerts or announcements). To be checked today.';
 	@override String souciCourriels({required Object nombre}) => 'Emails that are not going out: ${nombre}. To be checked today.';
 	@override String get souciPaiements => 'A payment announced by Stripe could not be linked to a family. Check it in Stripe and in Finance.';
+	@override late final _Traductions$alertesServeur$notifications$souciVerification$en souciVerification = _Traductions$alertesServeur$notifications$souciVerification$en._(_root);
 	@override String souciNotifications({required Object nombre}) => 'Notifications that could not be written since yesterday: ${nombre}. To be checked today.';
 	@override String souciVisio({required Object nombre}) => 'This month\'s lessons have already used ${nombre}% of the video minutes in the plan. Once the plan runs out, nobody can enter a class: check it.';
 }
@@ -19476,6 +19510,61 @@ class _Traductions$livresClasse$tailles$en extends Traductions$livresClasse$tail
 	@override String get enfants => 'Ages 6 to 13';
 	@override String get adolescents => 'Ages 14 to 17';
 	@override String get adultes => 'Adults';
+}
+
+// Path: livresClasse.jeuPoints
+class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$jeuPoints$fr {
+	_Traductions$livresClasse$jeuPoints$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The dots';
+	@override String get fermer => 'Back to the book';
+	@override String get rejouer => 'Play again';
+	@override String get aToi => 'Your turn';
+	@override String get aVous => 'Your turn';
+	@override String get atchoum => 'Ah… ah… achoo!';
+	@override late final _Traductions$livresClasse$jeuPoints$enfant$en enfant = _Traductions$livresClasse$jeuPoints$enfant$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$adolescent$en adolescent = _Traductions$livresClasse$jeuPoints$adolescent$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$adulte$en adulte = _Traductions$livresClasse$jeuPoints$adulte$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$poser$en poser = _Traductions$livresClasse$jeuPoints$poser$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$lus$en lus = _Traductions$livresClasse$jeuPoints$lus$en._(_root);
+	@override String cest({required Object nom}) => 'This is ${nom}!';
+	@override String sansPoint({required Object nom}) => 'This one has no dot: it is ${nom}.';
+	@override String zoneDessus({required Object rang, required Object nom}) => 'Above letter ${rang}, ${nom}';
+	@override String zoneDessous({required Object rang, required Object nom}) => 'Below letter ${rang}, ${nom}';
+	@override Map<String, String> get lettres => {
+		'ا': 'alif',
+		'ء': 'hamza',
+		'ب': 'baa',
+		'ت': 'taa',
+		'ث': 'thaa',
+		'ج': 'jeem',
+		'ح': 'ḥaa',
+		'خ': 'khaa',
+		'د': 'daal',
+		'ذ': 'dhaal',
+		'ر': 'raa',
+		'ز': 'zaay',
+		'س': 'seen',
+		'ش': 'sheen',
+		'ص': 'ṣaad',
+		'ض': 'ḍaad',
+		'ط': 'ṭaa',
+		'ظ': 'ẓaa',
+		'ع': '\'ayn',
+		'غ': 'ghayn',
+		'ف': 'faa',
+		'ق': 'qaaf',
+		'ك': 'kaaf',
+		'ل': 'laam',
+		'م': 'meem',
+		'ن': 'noon',
+		'ه': 'haa',
+		'و': 'waaw',
+		'ي': 'yaa',
+	};
 }
 
 // Path: programmeBases.bases1
@@ -24158,6 +24247,7 @@ class _Traductions$admin$ficheEleve$paiement$en extends Traductions$admin$ficheE
 	@override String get demandePhrase => 'The month\'s invoice is issued and the family is notified.';
 	@override String get rienTitre => 'Nothing to pay';
 	@override String get rienPhrase => 'No invoice remains to be paid this month.';
+	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$en aVerifier = _Traductions$admin$ficheEleve$paiement$aVerifier$en._(_root);
 	@override String get echecTitre => 'Request not confirmed';
 	@override String get echecPhrase => 'We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again.';
 }
@@ -24958,6 +25048,7 @@ class _Traductions$admin$finance$pai$en extends Traductions$admin$finance$pai$fr
 	@override String get rembAucun => 'No payment to refund for this student.';
 	@override String get rembRienMaintenant => 'Nothing to refund for now: a payment has already been refunded, is being refunded, or is disputed with the bank.';
 	@override String get rembErreur => 'The refund could not be confirmed. Try again: it will go out only once.';
+	@override String rembInconnuFerme({required Object montant, required Object prenom}) => 'We can\'t tell whether the ${montant} refund to ${prenom} went out. Check with the payment provider before trying again. If it is already recorded here, “Refund” no longer offers it.';
 	@override String get rembRefusePhrase => 'The payment provider refused it, or its answer did not arrive. Open “Refund” again in a few minutes: anything already refunded will be counted.';
 	@override String get rembRefuseTitre => 'Refund not confirmed';
 	@override String get rembEnvoyePhrase => 'It will appear in the student\'s balance once the payment provider has confirmed it.';
@@ -26601,7 +26692,6 @@ class _Traductions$tc$bibliotheque$sections$en extends Traductions$tc$bibliotheq
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get continuer => 'Continue';
 	@override String get pourCeGroupe => 'For this class';
 	@override String get groupe => 'Documents to display';
 	@override String get recents => 'Recent';
@@ -27189,6 +27279,7 @@ class _Traductions$tc$classe$fiche$en extends Traductions$tc$classe$fiche$fr {
 	@override String get presenceRecente => 'Recent attendance';
 	@override String get travailActuel => 'Current work';
 	@override String page({required Object page}) => 'Page ${page} reached';
+	@override String pageAvecUnParent({required Object page}) => 'Page ${page} reached, read with a parent';
 	@override String pageClasse({required Object page}) => 'Class page: ${page}';
 	@override String travailEnCours({required Object nombre}) => '${nombre} item(s)';
 	@override String assiduite({required Object presences, required Object total}) => '${presences} / ${total} classes';
@@ -27664,6 +27755,22 @@ class _Traductions$tc$parcours$postCours$en extends Traductions$tc$parcours$post
 	@override String get envoye => 'Class closed.';
 }
 
+// Path: adulte.recharge.situation
+class _Traductions$adulte$recharge$situation$en extends Traductions$adulte$recharge$situation$fr {
+	_Traductions$adulte$recharge$situation$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aJour => 'There is nothing left to pay for the students in this payment.';
+	@override String reste({required Object reste}) => 'You still have ${reste} to pay.';
+	@override String resteAvant({required Object reste, required Object date}) => 'You still have ${reste} to pay, by ${date}.';
+	@override String get somme => 'You still have something to pay.';
+	@override String sommeAvant({required Object date}) => 'You still have something to pay, by ${date}.';
+	@override String frais({required Object frais}) => 'Family fees to pay: ${frais}, with no deadline.';
+	@override String get inconnue => 'Please check whether anything is left to pay.';
+}
+
 // Path: adulte.recharge.formules
 class _Traductions$adulte$recharge$formules$en extends Traductions$adulte$recharge$formules$fr {
 	_Traductions$adulte$recharge$formules$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -27706,6 +27813,20 @@ class _Traductions$adulte$recharge$explication$en extends Traductions$adulte$rec
 	@override String get moisCouverts => 'Months covered';
 }
 
+// Path: adulte.recharge.aVerifier
+class _Traductions$adulte$recharge$aVerifier$en extends Traductions$adulte$recharge$aVerifier$fr {
+	_Traductions$adulte$recharge$aVerifier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pastille => 'Being checked';
+	@override String somme({required Object recu, required Object demande}) => 'We received ${recu}; the amount due was ${demande}. Please don\'t pay again: we are looking into it.';
+	@override String reference({required Object reference, required Object date}) => 'Reference ${reference} · since ${date}';
+	@override String get fraisTitre => 'Your family\'s fees';
+	@override String get fraisPhrase => 'These fees are part of a payment we are checking.';
+}
+
 // Path: adulte.recharge.resultat
 class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$recharge$resultat$fr {
 	_Traductions$adulte$recharge$resultat$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -27746,6 +27867,13 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get changerMoyen => 'Change payment method';
 	@override String get aVerifierTitre => 'Your payment is being checked';
 	@override String get aVerifierPhrase => 'Do not pay a second time: the management is checking this payment.';
+	@override String get verifieTitre => 'This payment has been checked';
+	@override String get verifieCompte => 'This payment has been added to your balance.';
+	@override String get verifieRendu => 'This payment has been refunded to you.';
+	@override String get verifieReprise => 'Your bank took back money from this payment.';
+	@override String get repriseTitre => 'The dispute over this payment is closed';
+	@override String get contesteTitre => 'This payment is being disputed with the bank';
+	@override String get contestePhrase => 'It is not added to your balance while the bank is deciding.';
 	@override String get annuleTitre => 'Payment cancelled';
 	@override String get annulePhrase => 'The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.';
 	@override String get perimeTitre => 'This payment did not go through';
@@ -28460,6 +28588,7 @@ class _Traductions$remboursement$direction$manque$en extends Traductions$rembour
 	@override String get plusRien => 'Nothing is left to refund on this payment.';
 	@override String get somme => 'Enter the amount to refund.';
 	@override String get dejaAccorde => 'A refund has just been approved on this payment, so your decision was not saved. Check it first. If more needs to be refunded, come back in a few minutes.';
+	@override String get inconnuFerme => 'We couldn\'t confirm your decision. It may already be recorded: open this payment or request again to check before you start over.';
 	@override String get classeSeule => 'If the student only needs to leave the class, do it from their file.';
 	@override String get pasParti => 'The refund could not be sent this time. Try again in a moment: the money will only go out once.';
 	@override String get verification => 'The check did not go through. Try again in a moment.';
@@ -29296,7 +29425,6 @@ class _Traductions$com$annonces$administration$en extends Traductions$com$annonc
 	@override String get nouvelle => 'New announcement';
 	@override String get demo => 'Demo';
 	@override String get demoDetail => 'Demo data: no real figures.';
-	@override String get horsLigne => 'You are offline. Announcements cannot be refreshed.';
 	@override late final _Traductions$com$annonces$administration$indicateurs$en indicateurs = _Traductions$com$annonces$administration$indicateurs$en._(_root);
 	@override late final _Traductions$com$annonces$administration$publiees$en publiees = _Traductions$com$annonces$administration$publiees$en._(_root);
 	@override late final _Traductions$com$annonces$administration$planifiees$en planifiees = _Traductions$com$annonces$administration$planifiees$en._(_root);
@@ -34149,6 +34277,23 @@ class _Traductions$nosEnseignants$fiche$agesValeurs$en extends Traductions$nosEn
 	@override String get adultes => 'adults';
 }
 
+// Path: alertesServeur.notifications.souciVerification
+class _Traductions$alertesServeur$notifications$souciVerification$en extends Traductions$alertesServeur$notifications$souciVerification$fr {
+	_Traductions$alertesServeur$notifications$souciVerification$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aVerifier => 'A payment came in for the wrong amount. Check it in the file.';
+	@override String get aVerifierComptable => 'A payment came in for the wrong amount. The management is checking it.';
+	@override String get renduPeutEtreCompte => 'A payment was refunded, and the same amount was also entered for this family. Check it in the file.';
+	@override String get renduPeutEtreCompteComptable => 'A payment was refunded, and the same amount was also entered for this family. The management is checking it.';
+	@override String get deuxFois => 'The same money may have been counted twice for a family. Check it in the file.';
+	@override String get deuxFoisComptable => 'The same money may have been counted twice for a family. The management is checking it.';
+	@override String get contestationSansReponse => 'The bank has not said how a dispute ended. Check it in the file.';
+	@override String get contestationSansReponseComptable => 'The bank has not said how a dispute ended. The management is checking it.';
+}
+
 // Path: fichePartage.feuille.situations
 class _Traductions$fichePartage$feuille$situations$en extends Traductions$fichePartage$feuille$situations$fr {
 	_Traductions$fichePartage$feuille$situations$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -34307,6 +34452,113 @@ class _Traductions$documentsAttestes$demarches$versements$en extends Traductions
 	@override String get mobile => 'Mobile money';
 	@override String get autre => 'Other';
 	@override String get mention => 'This statement is not a payslip. The person named is self-employed and responsible for their own tax and social security contributions. It shows what the academy sent, not what the bank received.';
+}
+
+// Path: livresClasse.jeuPoints.enfant
+class _Traductions$livresClasse$jeuPoints$enfant$en extends Traductions$livresClasse$jeuPoints$enfant$fr {
+	_Traductions$livresClasse$jeuPoints$enfant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'Here are your three letters. Look closely at their dots.';
+	@override String get vu => 'I looked closely';
+	@override String get envoles => 'But, Bilal… the dots! They flew away!';
+	@override String get pareilles => 'Without their dots, they all look the same!';
+	@override String get perdues => 'Without the dots, we mix up the letters!';
+	@override String get remettre => 'We have to put them back. Will you help us?';
+	@override String get encore => 'Bilal! Again? All right. This time, captain, on your own!';
+	@override String get consigne => 'Put the dots back, on your own.';
+	@override String get bravo => 'Well done!';
+	@override String get exactement => 'Exactly!';
+	@override String get oeil => 'Good eye!';
+	@override String get place => 'Look closely at its dots: above, or below?';
+	@override String get sansPoint => 'This one has no dot.';
+	@override String get autre => 'Count again: how many dots, and where?';
+	@override String get fin => 'All the dots are back!';
+	@override String get finTout => 'The whole lighthouse is lit.';
+	@override String get finDeux => 'Two windows lit. Play again to light the third.';
+	@override String get finUne => 'One window lit. Play again to light the other two.';
+	@override String get finAucune => 'The windows are still waiting. Play again to light them.';
+}
+
+// Path: livresClasse.jeuPoints.adolescent
+class _Traductions$livresClasse$jeuPoints$adolescent$en extends Traductions$livresClasse$jeuPoints$adolescent$fr {
+	_Traductions$livresClasse$jeuPoints$adolescent$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'Here are three letters. Remember their dots.';
+	@override String get vu => 'Got it';
+	@override String get enlever => 'Stop. I\'m taking the dots away.';
+	@override String get pareilles => 'Hey! It\'s the same drawing three times!';
+	@override String get perdues => 'Hey! Without the dots, we mix up the letters!';
+	@override String get remettre => 'Exactly. Put them back from memory.';
+	@override String get consigne => 'Put the dots back, on your own.';
+	@override String get place => 'The right number, but not the right place.';
+	@override String get sansPoint => 'This letter has no dot.';
+	@override String get autre => 'How many dots, and where?';
+	@override String get fin => 'All the dots are back.';
+	@override String get finTout => 'From memory, on your own: you\'ve got them.';
+	@override String get finDeux => 'Two letters right first time. Play again for the third.';
+	@override String get finUne => 'One letter right first time. Play again for the other two.';
+	@override String get finAucune => 'Not right first time yet. Play again: they will come.';
+}
+
+// Path: livresClasse.jeuPoints.adulte
+class _Traductions$livresClasse$jeuPoints$adulte$en extends Traductions$livresClasse$jeuPoints$adulte$fr {
+	_Traductions$livresClasse$jeuPoints$adulte$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'Here are three letters. Look at their dots.';
+	@override String get vu => 'I have looked';
+	@override String get enlever => 'It is all in the dots. I\'ll take them away… you put them back.';
+	@override String get pareilles => 'The shape is the same all three times.';
+	@override String get perdues => 'Without the dots, the letters are easily mixed up.';
+	@override String get consigne => 'Put the dots back, on your own.';
+	@override String get place => 'The number is right. Check the place.';
+	@override String get sansPoint => 'This letter has no dot.';
+	@override String get autre => 'Look at the place, then the number.';
+	@override String get fin => 'All the dots are back.';
+	@override String get finTout => 'Put back on your own.';
+	@override String get finDeux => 'Two letters right first time. Play again for the third.';
+	@override String get finUne => 'One letter right first time. Play again for the other two.';
+	@override String get finAucune => 'Not right first time yet. Play again: they will come.';
+}
+
+// Path: livresClasse.jeuPoints.poser
+class _Traductions$livresClasse$jeuPoints$poser$en extends Traductions$livresClasse$jeuPoints$poser$fr {
+	_Traductions$livresClasse$jeuPoints$poser$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get dessus1 => 'Put one dot above.';
+	@override String get dessus2 => 'Put two dots above.';
+	@override String get dessus3 => 'Put three dots above.';
+	@override String get dessous1 => 'Put one dot below.';
+	@override String get dessous2 => 'Put two dots below.';
+	@override String get ventre1 => 'Put one dot in its belly.';
+}
+
+// Path: livresClasse.jeuPoints.lus
+class _Traductions$livresClasse$jeuPoints$lus$en extends Traductions$livresClasse$jeuPoints$lus$fr {
+	_Traductions$livresClasse$jeuPoints$lus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String dessus1({required Object nom}) => '${nom}, one dot above';
+	@override String dessus2({required Object nom}) => '${nom}, two dots above';
+	@override String dessus3({required Object nom}) => '${nom}, three dots above';
+	@override String dessous1({required Object nom}) => '${nom}, one dot below';
+	@override String dessous2({required Object nom}) => '${nom}, two dots below';
+	@override String ventre1({required Object nom}) => '${nom}, one dot in its belly';
+	@override String aucun({required Object nom}) => '${nom}, no dot';
+	@override String juste({required Object lettre}) => '${lettre}: that\'s right.';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -36146,6 +36398,65 @@ class _Traductions$admin$suppressions$retraits$refus$en extends Traductions$admi
 	@override String get erreur => 'The restoration could not be confirmed. Check the list before trying again.';
 }
 
+// Path: admin.ficheEleve.paiement.aVerifier
+class _Traductions$admin$ficheEleve$paiement$aVerifier$en extends Traductions$admin$ficheEleve$paiement$aVerifier$fr {
+	_Traductions$admin$ficheEleve$paiement$aVerifier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Payments to check';
+	@override String get pastille => 'To check';
+	@override String ouvert({required Object reference, required Object depuis, required Object recu, required Object demande}) => 'Payment ${reference} to check since ${depuis}: ${recu} received; the amount due was ${demande}.';
+	@override String ouvertSansSomme({required Object reference, required Object depuis, required Object demande}) => 'Payment ${reference} to check since ${depuis}: the amount received does not match the ${demande} due.';
+	@override String get essai => 'Test payment, no real money.';
+	@override String traite({required Object rendu, required Object compte, required Object reste}) => 'Refunded so far: ${rendu}. Added to the balance: ${compte}. Left: ${reste}.';
+	@override String traiteSansReste({required Object rendu, required Object compte}) => 'Refunded so far: ${rendu}. Added to the balance: ${compte}. Amount left unknown.';
+	@override String rendu({required Object reference, required Object le}) => 'Payment ${reference} was refunded in full on ${le}.';
+	@override String renduSansDate({required Object reference}) => 'Payment ${reference} was refunded in full.';
+	@override String compte({required Object reference, required Object par, required Object le}) => 'Payment ${reference} was added to the balance by ${par} on ${le}.';
+	@override String compteSansNom({required Object reference, required Object le}) => 'Payment ${reference} was added to the balance on ${le}.';
+	@override String compteRendu({required Object rendu, required Object compte}) => 'Refunded: ${rendu}. Still on the balance: ${compte}.';
+	@override String motif({required Object reference, required Object par, required Object le, required Object motif}) => 'Payment ${reference} was closed by ${par} on ${le}: ${motif}';
+	@override String motifSansNom({required Object reference, required Object le, required Object motif}) => 'Payment ${reference} was closed on ${le}: ${motif}';
+	@override String motifReste({required Object reste}) => '${reste} of this payment has been neither refunded nor added to a balance.';
+	@override String get motifSansReste => 'What was left of this payment has been neither refunded nor added to a balance.';
+	@override String closBanque({required Object reference, required Object le}) => 'Payment ${reference} was closed on ${le}: the bank took the money back.';
+	@override String get aJourEleve => 'Nothing left to pay for this student.';
+	@override String resteEleve({required Object reste}) => 'Still to pay for this student: ${reste}.';
+	@override String resteEleveAvant({required Object reste, required Object date}) => 'Still to pay for this student: ${reste}, by ${date}.';
+	@override String rouvert({required Object le}) => 'The bank turned down the refund on ${le}.';
+	@override String conteste({required Object le, required Object montant}) => 'The family has been disputing this payment with its bank since ${le} (${montant}).';
+	@override String contestePerdu({required Object le, required Object montant}) => 'Dispute lost on ${le}: the bank took back ${montant}.';
+	@override String get soldeInchange => 'No balance was changed.';
+	@override String get sortiDuSolde => 'That money is no longer on the balance.';
+	@override String get compterConteste => 'Until the bank has decided, it can be neither added to the balance nor closed.';
+	@override String get comptePerdu => 'After a lost dispute, this payment can no longer be added to the balance.';
+	@override String get compterInconnu => 'The amount received is unknown, so it cannot be added to the balance.';
+	@override String contesteGagne({required Object le}) => 'Dispute won on ${le}.';
+	@override String enquete({required Object le, required Object montant}) => 'The bank has been asking about this payment since ${le} (${montant}).';
+	@override String enqueteClose({required Object le}) => 'The bank\'s question was closed on ${le}.';
+	@override String doublePossible({required Object montant}) => 'Refunded in full, and ${montant} was entered for this family without this payment\'s reference. Make sure it is not the same money, then close it.';
+	@override String get doubleOuvertTitre => 'This may be the same money';
+	@override String doubleOuvert({required Object montant}) => '${montant} was already entered for this family without this payment\'s reference. It may be the same money: check before adding it to the balance.';
+	@override String doubleAutre({required Object montant}) => '${montant} was also entered for this family without this payment\'s reference. It may be the same money: check, then close it.';
+	@override String get saisieLibre => 'This family has a payment to check. If this is the same money, enter its reference.';
+	@override String get sansGarantieEnfant => 'This child has no class yet: no alert will remind you when their request is about to expire.';
+	@override String get sansGarantieEleve => 'This student has no class yet: no alert will remind you when their request is about to expire.';
+	@override String get compter => 'Add to the balance';
+	@override String compterAide({required Object reste}) => 'Add what is left of this payment to the balance: ${reste}.';
+	@override String get reste => 'Left of this payment';
+	@override String get referencePaiement => 'Payment reference';
+	@override String get montantAide => 'Filled in with what is left of this payment.';
+	@override String get clore => 'Close with a reason';
+	@override String get cloreAide => 'The month becomes due again. Nothing is refunded or added to the balance.';
+	@override String get cloreAideSansDette => 'Nothing is refunded or added to the balance.';
+	@override String get cloreAideDouble => 'Say how it was settled. Nothing is refunded or added to the balance.';
+	@override String get cloreFait => 'This payment is closed.';
+	@override String get demandePhrase => 'A payment is being checked: the family has not been reminded.';
+	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$refus$en refus = _Traductions$admin$ficheEleve$paiement$aVerifier$refus$en._(_root);
+}
+
 // Path: admin.comptes.retrait.raison
 class _Traductions$admin$comptes$retrait$raison$en extends Traductions$admin$comptes$retrait$raison$fr {
 	_Traductions$admin$comptes$retrait$raison$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -37777,7 +38088,6 @@ class _Traductions$com$annonces$administration$moderation$en extends Traductions
 	@override String get restaure => 'Restored';
 	@override String get enregistree => 'Decision saved.';
 	@override String get nonConfirmee => 'This decision is not confirmed yet: it may not have reached Rewayah. Try again in a moment.';
-	@override String get horsLigne => 'You are offline. The moderation queue cannot be refreshed.';
 	@override String get indisponible => 'Moderation is not available yet. Come back later.';
 	@override String get videTitre => 'No content to review';
 	@override String get vide => 'Reports from the Teachers community arrive here.';
@@ -39431,6 +39741,25 @@ class _Traductions$admin$candidatures$detail$talents$niveaux$en extends Traducti
 	@override String get debutant => 'Beginner';
 	@override String get experience => 'Has experience';
 	@override String get metier => 'Does it as a profession';
+}
+
+// Path: admin.ficheEleve.paiement.aVerifier.refus
+class _Traductions$admin$ficheEleve$paiement$aVerifier$refus$en extends Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr {
+	_Traductions$admin$ficheEleve$paiement$aVerifier$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get droits => 'Only the management can close this payment.';
+	@override String get motif => 'Write a reason, 5 to 500 characters long.';
+	@override String get contestation => 'The family is disputing this payment with its bank, or the bank took money back from it, so it cannot be added to the balance.';
+	@override String get clotureContestee => 'The family is disputing this payment: wait for the bank\'s decision, then close it.';
+	@override String get introuvable => 'This payment no longer needs checking.';
+	@override String get autreFamille => 'This reference belongs to another family.';
+	@override String get dejaVerifie => 'This payment has already been checked.';
+	@override String get autreDevise => 'This payment came in another currency: refund it, then close it with a reason.';
+	@override String plusQueReste({required Object reste}) => '${reste} is left of this payment.';
+	@override String get plusQueResteInconnu => 'This is more than what is left of this payment. The management can see what is left in the student\'s file.';
 }
 
 // Path: admin.bibliotheque.import.simple.acces

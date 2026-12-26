@@ -110,6 +110,7 @@ class Seance {
     this.classePublic,
     this.classeGenre,
     this.groupeId,
+    this.classeNom,
     this.aCreer = false,
     this.motifAnnulation,
   });
@@ -168,6 +169,10 @@ class Seance {
         ? null
         : json['teacher_country'] as String?,
     groupeId: json['groupe_id'] as String?,
+    classeNom: switch (json['groupe_libelle']) {
+      final String nom when nom.trim().isNotEmpty => nom.trim(),
+      _ => null,
+    },
     numero: numeroDeSeance(json['seance_numero']),
     classePublic: json['groupe_type_public'] as String?,
     classeGenre: json['groupe_genre'] as String?,
@@ -281,9 +286,12 @@ class Seance {
   /// Voir [classePublic].
   final String? classeGenre;
 
-  /// La Classe, connue seulement d'un [Seance.coursSansSeance] :
-  /// `mes_seances_v` ne la porte pas.
+  /// La Classe ; `null` pour une seance hors classe.
   final String? groupeId;
+
+  /// Le nom de la Classe au moment de la lecture, lu avec la seance : une
+  /// Classe quittee ou close garde son nom.
+  final String? classeNom;
 
   /// Vrai quand la seance n'existe pas encore en base ([id] n'est alors qu'un
   /// repere local) : « Rejoindre » passe par le concierge, qui la cree.

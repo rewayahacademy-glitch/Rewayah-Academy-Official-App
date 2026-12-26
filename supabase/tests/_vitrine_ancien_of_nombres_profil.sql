@@ -1,4 +1,5 @@
--- Le calcul d'avant 20261226370700 (empreinte 898a4104053f77d79356049da72a70b4), sous un autre nom : il sert de juge à scenarios_vitrine_rapide.sql.
+-- Le calcul d'avant 20261226370700 (empreinte 898a4104053f77d79356049da72a70b4), sous un autre nom, avec la règle « toutes les
+-- saisons » de 20261226397000 écrite d'une autre façon : il sert de juge à scenarios_vitrine_rapide.sql.
 CREATE OR REPLACE FUNCTION private.of_nombres_profil_ancien(p_genre text, p_cohorte text, p_cartes jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -140,11 +141,21 @@ BEGIN
     SELECT c.jour, c.h, c.tz, private.moteur_minutes_ref(v_lundis, c.jour, c.h, c.tz) AS mins
       FROM (SELECT DISTINCT p.jour, p.h, p.tz FROM ph p) c
   ),
+  libres AS MATERIALIZED (
+    SELECT DISTINCT h.pid, h.kind, u.w::integer AS w, u.m
+      FROM ph h JOIN cmin ON cmin.jour = h.jour AND cmin.h = h.h AND cmin.tz = h.tz
+      CROSS JOIN LATERAL pg_catalog.unnest(cmin.mins) WITH ORDINALITY u(m, w)
+  ),
+  -- Toutes les saisons (20261226397000), ecrit autrement que la fonction installee, pour la juger : pour chaque heure de seance
+  -- et chaque personne, aucune des semaines de reference n'est sans heure declaree.
   mt AS MATERIALIZED (
     SELECT DISTINCT s.jeton, p.pid, p.kind, s.i, s.k
       FROM csm s
-      JOIN cmin ON cmin.mins = s.mins
-      JOIN ph p ON p.jour = cmin.jour AND p.h = cmin.h AND p.tz = cmin.tz
+      JOIN (SELECT DISTINCT x.mins, q.pid, q.kind
+              FROM (SELECT DISTINCT c.mins FROM csm c) x CROSS JOIN (SELECT DISTINCT h.pid, h.kind FROM ph h) q
+             WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.generate_subscripts(x.mins, 1) w
+                                WHERE (q.pid, q.kind, w, x.mins[w]) NOT IN (SELECT l.pid, l.kind, l.w, l.m FROM libres l))) p
+        ON p.mins = s.mins
      WHERE p.kind = 'cand' OR s.k = 0 OR (s.k = 1 AND s.mi > 0)
   ),
   ok AS (
@@ -182,7 +193,7 @@ BEGIN
                        OR ((o.mins[r] - (s.mins[r] + s.mi)) % 10080 + 10080) % 10080 < s.duree)
   ),
   elig AS (
-    SELECT k.jeton, l.lang, k.pid
+    SELECT k.jeton, l.lang, k.pid, k.kind
       FROM ok k
       JOIN (SELECT pid, lang FROM cand_langs UNION ALL SELECT pid, lang FROM rec_langs) l ON l.pid = k.pid
       JOIN cartes c ON c.jeton = k.jeton
@@ -191,11 +202,18 @@ BEGIN
             OR EXISTS (SELECT 1 FROM rec_ok o WHERE o.pid = k.pid AND (o.place OR o.pid IS NOT DISTINCT FROM c.ens_carte)))
   ),
   cnt AS (
-    SELECT e.jeton, e.lang, pg_catalog.count(DISTINCT e.pid)::integer AS n FROM elig e GROUP BY e.jeton, e.lang
+    SELECT e.jeton, e.lang, pg_catalog.count(DISTINCT e.pid)::integer AS n,
+           pg_catalog.count(DISTINCT e.pid) FILTER (WHERE e.kind = 'rec')::integer AS nr,
+           pg_catalog.count(DISTINCT e.pid) FILTER (WHERE e.kind = 'cand')::integer AS nc
+      FROM elig e GROUP BY e.jeton, e.lang
   )
   SELECT coalesce(pg_catalog.jsonb_object_agg(c.jeton, pg_catalog.jsonb_build_object(
            'nb_enseignants', CASE WHEN c.langue IS NULL THEN NULL
                                   ELSE least(coalesce((SELECT n.n FROM cnt n WHERE n.jeton = c.jeton AND n.lang = c.langue), 0), 21) END,
+           'nb_actifs', CASE WHEN c.langue IS NOT NULL THEN
+              least(coalesce((SELECT n.nr FROM cnt n WHERE n.jeton = c.jeton AND n.lang = c.langue), 0), 21) END,
+           'nb_candidats', CASE WHEN c.langue IS NOT NULL THEN
+              least(coalesce((SELECT n.nc FROM cnt n WHERE n.jeton = c.jeton AND n.lang = c.langue), 0), 21) END,
            'nb_langues', (SELECT pg_catalog.count(*)::integer FROM cnt n WHERE n.jeton = c.jeton),
            'langues', coalesce((SELECT pg_catalog.jsonb_agg(n.lang ORDER BY n.lang) FROM cnt n WHERE n.jeton = c.jeton),
                                '[]'::jsonb))), '{}'::jsonb)

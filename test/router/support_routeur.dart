@@ -96,6 +96,7 @@ List<Override> surchargesRouteur(
   SourceSession source, {
   ServiceAppairage? appairage,
   ServiceSuivi? suivi,
+  ServicePlanning? planning,
   PortHorlogeSeance horloges = const PortHorlogeMuet(),
   // NIV1 : un faux des offres fourni par le test (sinon, un faux neuf).
   ServiceOffres? offres,
@@ -106,7 +107,7 @@ List<Override> surchargesRouteur(
 }) => <Override>[
   sourceSessionProvider.overrideWithValue(source),
   serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-  servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
+  servicePlanningProvider.overrideWithValue(planning ?? FauxServicePlanning()),
   serviceAppairageProvider.overrideWithValue(
     appairage ?? FauxServiceAppairage(),
   ),

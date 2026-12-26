@@ -29,6 +29,7 @@ import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/compte/carte_a_regler.dart';
 import 'package:rewayah_academy/features/suivi_foyer/composants_historique.dart';
 
+import '../../fixtures/tuteur/faux_observation.dart';
 import '../../router/support_routeur.dart' show stabiliser;
 import '../../support/demo/finance_demo.dart';
 import '../classe_tuteur/support_classe.dart';
@@ -151,20 +152,25 @@ void main() {
     });
   });
 
-  group('L7 historique : table au bureau, lignes au telephone', () {
+  group('L7 observations : table au bureau, lignes au telephone', () {
+    const Key ligne = ValueKey<String>(
+      'observation-s-presente-foyer-a-eleve-1',
+    );
+
     testWidgets('1280 : une table avec son en-tete, memes lignes', (
       WidgetTester tester,
     ) async {
       await monterHistorique(
         tester,
-        depart: Routes.tuteurSuivi,
+        depart: Routes.tuteurSuiviObservations,
         taille: const Size(1280, 800),
+        observations: FauxHistoriqueObservations(lignes: visitesFoyerA()),
       );
       expect(find.byKey(ListeHistorique.tableKey), findsOneWidget);
       for (final String libelle in <String>[
         t.historique.table.date,
         t.historique.table.classe,
-        t.historique.table.presence,
+        t.historique.table.statut,
       ]) {
         expect(
           find.descendant(
@@ -174,10 +180,7 @@ void main() {
           findsOneWidget,
         );
       }
-      expect(
-        find.byKey(const ValueKey<String>('seance-s-presente-foyer-a-eleve-1')),
-        findsOneWidget,
-      );
+      expect(find.byKey(ligne), findsOneWidget);
       expect(
         tester.getSize(find.byKey(ListeHistorique.tableKey)).width,
         lessThanOrEqualTo(800),
@@ -187,13 +190,14 @@ void main() {
     testWidgets('390 : les lignes de telephone, aucune table', (
       WidgetTester tester,
     ) async {
-      await monterHistorique(tester, depart: Routes.tuteurSuivi);
+      await monterHistorique(
+        tester,
+        depart: Routes.tuteurSuiviObservations,
+        observations: FauxHistoriqueObservations(lignes: visitesFoyerA()),
+      );
       expect(find.byKey(ListeHistorique.tableKey), findsNothing);
       expect(find.byType(EnteteTableHistorique), findsNothing);
-      expect(
-        find.byKey(const ValueKey<String>('seance-s-presente-foyer-a-eleve-1')),
-        findsOneWidget,
-      );
+      expect(find.byKey(ligne), findsOneWidget);
     });
   });
 

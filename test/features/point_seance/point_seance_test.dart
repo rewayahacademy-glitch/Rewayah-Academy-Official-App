@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
     show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -370,22 +371,21 @@ void main() {
     testWidgets('« A terminer » montre la seance et ouvre la page', (
       WidgetTester tester,
     ) async {
-      final FauxPointSeance faux = FauxPointSeance(
-        point: pointAFaireBrut(),
-        aFaireRendus: <PointAFaire>[
-          PointAFaire(
-            seanceId: 's1',
-            classe: 'An-Nour',
-            debut: DateTime(2026, 11, 12, 18),
-          ),
-        ],
-      );
       await monterRouteur(
         tester,
         Routes.enseignantATerminer,
         source: FausseSourceSession(sessionActive(AppRole.teacher)),
         taille: const Size(390, 1200),
-        surcharges: _avec(faux),
+        enseignant: FauxServiceEnseignant()
+          ..aTerminerRendu = <LigneATerminer>[
+            LigneATerminer(
+              seanceId: 's1',
+              debut: DateTime(2026, 11, 12, 18),
+              point: true,
+              classe: 'An-Nour',
+            ),
+          ],
+        surcharges: _avec(FauxPointSeance(point: pointAFaireBrut())),
       );
       await stabiliser(tester);
       expect(_cle('a-terminer-vide'), findsNothing);
@@ -421,7 +421,8 @@ void main() {
       );
       await stabiliser(tester);
       expect(find.byKey(BlocHistoriqueSeances.contenuKey), findsOneWidget);
-      expect(find.text(t.historiqueSeances.titre), findsOneWidget);
+      // La synthese seule : chaque cours se lit dans son jour, plus bas.
+      expect(find.text(t.historiqueSeances.titre), findsNothing);
       expect(
         find.text(
           t.historiqueSeances.aRenforcerDepuis(
@@ -436,7 +437,6 @@ void main() {
         find.textContaining(t.historiqueSeances.deuxDeSuite),
         findsNothing,
       );
-      expect(find.text(t.pointSeance.aRenforcer), findsNWidgets(2));
     });
 
     testWidgets('l etape se lit dans la langue de l application', (
@@ -487,35 +487,6 @@ void main() {
       );
       await stabiliser(tester);
       expect(find.byKey(BlocHistoriqueSeances.contenuKey), findsOneWidget);
-    });
-
-    testWidgets('ce que l enseignant a ecrit a la classe se relit, l absent '
-        'compris', (WidgetTester tester) async {
-      final Map<String, Object?> brut = historiqueBrut();
-      // La seance ou l'eleve etait absent, sans aucune reponse du point.
-      (brut['seances']! as List<Object?>)[1] = <String, Object?>{
-        'session_id': 's3',
-        'debut': '2026-11-10T17:00:00Z',
-        'presence': 'absente',
-        'point': true,
-        'phrases': <String>['Ouvrez la page 42.', 'Répétez après moi.'],
-      };
-      await monterRouteur(
-        tester,
-        Routes.eleveSuivi,
-        source: FausseSourceSession(sessionActive(AppRole.student)),
-        taille: const Size(390, 2400),
-        surcharges: _avec(FauxPointSeance(historiqueRendu: brut)),
-      );
-      await stabiliser(tester);
-      final Finder ligne = find.textContaining(
-        t.historiqueSeances.ecritClasse(n: 2),
-      );
-      expect(ligne, findsOneWidget);
-      await tester.tap(ligne);
-      await stabiliser(tester);
-      expect(find.text('\u2068Ouvrez la page 42.\u2069'), findsOneWidget);
-      expect(find.text('\u2068Répétez après moi.\u2069'), findsOneWidget);
     });
 
     testWidgets('lecture en echec : une ligne le dit et relit au toucher', (

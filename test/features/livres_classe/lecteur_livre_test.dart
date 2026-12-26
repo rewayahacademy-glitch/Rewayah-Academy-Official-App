@@ -18,9 +18,12 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart'
     show SourceWeb;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
-import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart'
+    show LectureDe, PlaceLecture;
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
@@ -30,6 +33,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/captures_livres.dart';
+import '../../support/faux_ma_lecture.dart';
 import '../../support/livre_partie_fermee.dart';
 import '../../support/livres_du_site.dart';
 
@@ -53,6 +57,7 @@ List<Override> _surcharges() => <Override>[
   accesLivreClasseProvider.overrideWith(
     (Ref _, LivreClasse livre) async => _serveur(livre),
   ),
+  ...lecteurConnecte(appareil: _appareil),
 ];
 
 Future<void> _ouvrir(
@@ -60,17 +65,36 @@ Future<void> _ouvrir(
   LivreClasse livre, {
   Size taille = _telephone,
   ThemeMode theme = ThemeMode.light,
+  void Function(String lecon, AgeLivre age)? onJouer,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   fixerVueCapture(tester, taille, 1);
   await tester.pumpWidget(
     hoteCapture(
-      LecteurLivrePage(livre: livre, onRetour: () {}),
+      LecteurLivrePage(livre: livre, onRetour: () {}, onJouer: onJouer),
       surcharges: _surcharges(),
       themeMode: theme,
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Un appareil neuf, ou « Apprendre a lire » s'est arrete a [place].
+Future<void> _gardee(PlaceLivre place) {
+  _appareil = StockagePreferencesMemoire();
+  return carnetSurAppareil(
+    _appareil,
+    LectureDe(
+      mode: const ReglageLivre().garde,
+      places: placesDe(<PlaceLecture>[
+        PlaceLecture(
+          ressource: LivreClasse.apprendre.ressourceId,
+          le: DateTime.now().toUtc(),
+          endroit: place.garde,
+        ),
+      ]),
+    ),
+  );
 }
 
 /// Les numeros des pages montrees.
@@ -122,7 +146,7 @@ Future<void> _tournerJusqua(WidgetTester tester, int numero) async {
   final PageView feuillets = tester.widget<PageView>(find.byType(PageView));
   feuillets.controller!.jumpToPage(numero - 1);
   await tester.pumpAndSettle();
-  await tester.pump(AppMouvement.preparationPagesVoisines);
+  await tester.pump(AppDelais.pageLue);
   await tester.pumpAndSettle();
   expect(_pages(tester), <int>[numero]);
 }
@@ -166,6 +190,73 @@ void main() {
     _appareil = StockagePreferencesMemoire();
     _serveur = (LivreClasse _) => true;
     _enseigne = false;
+  });
+
+  testWidgets('« Jouer » : la ou un jeu existe, et nulle part ailleurs', (
+    WidgetTester tester,
+  ) async {
+    final List<(String, AgeLivre)> ouverts = <(String, AgeLivre)>[];
+    void jouer(String lecon, AgeLivre age) => ouverts.add((lecon, age));
+    final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
+    final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
+
+    // Un livre sans jeu, ou un lecteur ouvert sans lui : rien ne change.
+    await _ouvrir(tester, LivreClasse.apprendre);
+    expect(bouton, findsNothing);
+    await _ouvrir(tester, LivreClasse.priere, onJouer: jouer);
+    expect(bouton, findsNothing);
+
+    for (final Size taille in <Size>[
+      _telephone,
+      const Size(360, 640),
+      const Size(844, 390),
+      const Size(820, 1180),
+      const Size(1180, 820),
+      _ordinateur,
+      const Size(1440, 900),
+    ]) {
+      ouverts.clear();
+      await _gardee(
+        PlaceLivre(
+          partie: PartieLivre.lettres,
+          pages: PlaceLivre.pagesDe(
+            LivreClasse.apprendre,
+            _volet(plan, PartieLivre.lettres),
+          ),
+          page: 6,
+          lieu: const LieuLivre(4, 1, 5),
+        ),
+      );
+      await _ouvrir(
+        tester,
+        LivreClasse.apprendre,
+        taille: taille,
+        onJouer: jouer,
+      );
+      expect(_entete(tester), contains(t.livresClasse.lecon(numero: 2)));
+      expect(bouton.hitTestable(), findsOneWidget, reason: '$taille');
+      expect(tester.takeException(), isNull);
+      await tester.tap(bouton);
+      expect(ouverts, <(String, AgeLivre)>[('L2', AgeLivre.enfants)]);
+      await capturerLivre(
+        tester,
+        'jouer_${taille.width.toInt()}x${taille.height.toInt()}',
+      );
+    }
+
+    // La partie suivante n'a pas de jeu : la barre redevient ce qu'elle etait.
+    final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
+    await _gardee(
+      PlaceLivre(
+        partie: PartieLivre.lecture,
+        pages: PlaceLivre.pagesDe(LivreClasse.apprendre, lecture),
+        page: lecture.etat.premier,
+        lieu: const LieuLivre(1, 1, 4),
+      ),
+    );
+    await _ouvrir(tester, LivreClasse.apprendre, onJouer: jouer);
+    expect(_entete(tester), contains('Chapitre 6'));
+    expect(bouton, findsNothing);
   });
 
   testWidgets('« A dire » : dans la table, pour qui enseigne seulement', (
@@ -530,8 +621,12 @@ void main() {
               'Le noun sans voyelle et le tanwin',
             ),
         ]) {
-      final MemoireLivresClasse memoire = MemoireLivresClasse(_appareil, 'moi');
-      await memoire.garderReglage(ReglageLivre(age: age));
+      // Ce que l'appareil gardait avant le carnet (24/12/2026).
+      _appareil = StockagePreferencesMemoire();
+      await _appareil.ecrire(
+        'livresClasse.reglage.moi',
+        ReglageLivre(age: age).garde,
+      );
       await _appareil.ecrire('livresClasse.place.${livre.name}.moi', garde);
       await _ouvrir(tester, livre);
       final (LieuLivre la, String titre) = _endroit(
@@ -548,7 +643,8 @@ void main() {
     // Tant que le livre garde ses pages, c'est la page meme qui se retrouve :
     // deux pages peuvent montrer le meme long verset.
     const ReglageLivre enfants = ReglageLivre();
-    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    _appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(_appareil, LectureDe(mode: enfants.garde));
     final PlanLivre plan = enfants.plan(LivreClasse.coran);
     final int seconde = <int>[
       for (int p = 2; p <= plan.dernier; p++)
@@ -601,11 +697,11 @@ void main() {
           '@${avant[partie]![age]}',
           '',
         ]) {
-          final MemoireLivresClasse memoire = MemoireLivresClasse(
-            _appareil,
-            'moi',
+          _appareil = StockagePreferencesMemoire();
+          await _appareil.ecrire(
+            'livresClasse.reglage.moi',
+            ReglageLivre(age: age).garde,
           );
-          await memoire.garderReglage(ReglageLivre(age: age));
           final String garde =
               '${partie.name}|${partie.name}-${age.name}$empreinte'
               '|60|$rang|3|6';
@@ -626,7 +722,8 @@ void main() {
 
     // Une place d'aujourd'hui, au meme rang, ne bouge pas.
     const ReglageLivre enfants = ReglageLivre();
-    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    _appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(_appareil, LectureDe(mode: enfants.garde));
     final PlanLivre plan = enfants.plan(LivreClasse.apprendre);
     final int ici =
         _volet(plan, PartieLivre.lecture).etat.premier +
@@ -634,10 +731,11 @@ void main() {
         1;
     await _ouvrir(tester, LivreClasse.apprendre);
     await _tournerJusqua(tester, ici);
-    final String garde = (await _appareil.lire(
-      'livresClasse.place.apprendre.moi',
-    ))!;
-    expect(garde, contains('|4|'), reason: 'le rang de la petite lettre');
+    expect(
+      await _appareil.lire('lecture.carnet.moi'),
+      contains('|$ici|4|'),
+      reason: 'le rang de la petite lettre',
+    );
     await _ouvrir(tester, LivreClasse.apprendre);
     expect(_pages(tester), <int>[ici]);
     expect(tester.takeException(), isNull);
@@ -1007,6 +1105,22 @@ void main() {
     _serveur = (LivreClasse _) => throw StateError('pas de reseau');
     await _ouvrir(tester, LivreClasse.priere);
     expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+  });
+
+  testWidgets('reseau coupe : la phrase vient tout de suite', (
+    WidgetTester tester,
+  ) async {
+    // Une vraie coupure est une exception, que Riverpod relance seul par
+    // defaut : l'ecran restait sur son attente jusqu'a la derniere relance.
+    int appels = 0;
+    _serveur = (LivreClasse _) {
+      appels++;
+      throw Exception('connexion coupee');
+    };
+    await _ouvrir(tester, LivreClasse.priere);
+    expect(find.text(t.tc.bibliotheque.indisponible.message), findsOneWidget);
+    await tester.pump(const Duration(minutes: 1));
+    expect(appels, 1);
   });
 
   testWidgets('un livre retire se ferme a la prochaine reponse du serveur', (

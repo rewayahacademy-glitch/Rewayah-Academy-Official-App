@@ -6,6 +6,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
+import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -45,6 +46,8 @@ void main() {
         );
       }
       expect(relanceBornee(0, const CapaciteIndisponible('x')), isNull);
+      expect(refusSansRelance(const PermissionInsuffisante('x')), isTrue);
+      expect(relanceBornee(0, const PermissionInsuffisante('x')), isNull);
       expect(relanceBornee(0, StateError('bogue')), isNull);
       expect(refusSansRelance(Exception('reseau')), isFalse);
     });

@@ -133,45 +133,56 @@ void main() {
       'a',
       _maintenant.subtract(const Duration(days: 90)),
     );
-    int historiques = 0;
+    int lectures = 0;
     SeancesFamilleDepuisPlanning port(List<Seance> fenetre) =>
         SeancesFamilleDepuisPlanning(
           lireSeances: () async => fenetre,
-          lireHistorique: () async {
-            historiques++;
-            return <Seance>[recente, ancienne];
+          lireDerniere: (String eleveId) async {
+            lectures++;
+            return eleveId == 'e1' ? ancienne : null;
+          },
+          lireSeance: (String id, {String? eleveId}) async {
+            lectures++;
+            return id == 'a' ? ancienne : null;
           },
           horlogeAppareilUtc: () => _maintenant,
         );
-    setUp(() => historiques = 0);
+    setUp(() => lectures = 0);
 
-    test('la prochaine ne lit jamais l historique', () async {
+    test('la prochaine se lit dans la fenetre seule', () async {
       final SeanceFamille? s = await port(<Seance>[recente]).prochaine('e1');
       expect(s?.seanceId, 'r');
-      expect(historiques, 0);
+      expect(lectures, 0);
     });
 
-    test(
-      'la derniere d un eleve en pause se retrouve dans l historique',
-      () async {
-        final SeanceFamille? s = await port(<Seance>[recente]).derniere('e1');
-        expect(s?.seanceId, 'a');
-        expect(historiques, 1);
-      },
-    );
-
-    test(
-      'l historique reunit les deux, sans doublon, le plus recent d abord',
-      () async {
-        final List<SeanceFamille> h = await port(<Seance>[recente])
-            .historique(eleveId: 'e1');
-        expect(h.map((SeanceFamille s) => s.seanceId), <String>['r', 'a']);
-      },
-    );
-
-    test('une seance ancienne s ouvre par son identifiant', () async {
-      final SeanceFamille? s = await port(<Seance>[recente]).seance('a');
+    test('la derniere d un eleve en pause se retrouve au-dela de la fenetre, '
+        'une ligne lue', () async {
+      final SeanceFamille? s = await port(<Seance>[recente]).derniere('e1');
       expect(s?.seanceId, 'a');
+      expect(lectures, 1);
+      expect(await port(<Seance>[recente]).derniere('e2'), isNull);
+    });
+
+    test('la derniere de la fenetre ne lit rien de plus', () async {
+      final Seance hier = _seance(
+        'h',
+        _maintenant.subtract(const Duration(days: 1)),
+      );
+      final SeanceFamille? s = await port(<Seance>[recente, hier])
+          .derniere('e1');
+      expect(s?.seanceId, 'h');
+      expect(lectures, 0);
+    });
+
+    test('une seance ancienne s ouvre par son identifiant, jamais celle d un '
+        'autre enfant', () async {
+      expect((await port(<Seance>[recente]).seance('a'))?.seanceId, 'a');
+      expect(
+        (await port(<Seance>[recente]).seance('a', eleveId: 'e1'))?.seanceId,
+        'a',
+      );
+      expect(await port(<Seance>[recente]).seance('a', eleveId: 'e2'), isNull);
+      expect(await port(<Seance>[recente]).seance('inconnue'), isNull);
     });
   });
 }

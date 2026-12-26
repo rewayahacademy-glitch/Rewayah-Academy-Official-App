@@ -145,6 +145,8 @@ declare
     -- service_role : hors de cette liste.
     -- PAIEMENT-UNIFIE P5 (23/11) : demander le paiement d'un eleve maintenant ; garde private.fac_direction().
     'demander_paiement_maintenant(uuid)',
+    -- PAIEMENT A VERIFIER (25/12/2026) : garde private.fac_direction() (role ET compte valide), motif obligatoire, journal.
+    'paiement_a_verifier_clore(uuid,text)',
     -- PAIEMENT-FAMILLE-ACCES D7 (23/11) : la direction reconnait le reglement d'une dette de famille ; garde role admin et app_account_valid(), motif obligatoire, trace log_sensitive_access.
     'regler_dette_famille(uuid,text)',
     -- SALLE-SECOND-APPAREIL (23/11) : un profil, un appareil a la fois dans une seance. Gardes : private.salle_peut_agir_pour (soi-meme ou
@@ -1106,7 +1108,12 @@ declare
     'contrat_mettre_en_vigueur(text,text,text,text)',
     -- SIGNETS DU MOUSHAF (20261226290000, 23/12) : chacun n'ecrit que ses propres signets (app_user_id(), compte valide,
     -- aucun identifiant recu), pages et versets qui existent, 200 gestes au plus par appel. Aucun effacement.
-    'signets_mushaf(jsonb)'
+    'signets_mushaf(jsonb)',
+    -- REPRENDRE (20261226400000, 24/12) : chacun n'ecrit que ses places de lecture et son affichage, ou ceux d'un eleve
+    -- mineur de son foyer pour un tuteur (private.lecture_lecteur, compte valide, foyer lu dans le jeton) ; documents que
+    -- l'appelant voit, versets qui existent, endroit au format de l'application (aucun texte libre), 50 au plus par appel.
+    -- Sans rien recevoir, elle ne fait que lire. Aucun effacement.
+    'ma_lecture(jsonb,text,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

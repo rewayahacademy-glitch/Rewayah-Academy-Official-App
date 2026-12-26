@@ -91,7 +91,6 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 
 **Révision 6 : des versets entiers.**
 - Ligne 3, « sabbihi-sma » : le ٱ ne se lit pas.
-- Lignes 3 et 10 : le Coran s'adresse au Prophète ﷺ.
 
 ## Les règles de récitation et l'écriture du Mushaf
 
@@ -104,7 +103,6 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 **Leçon 37 : l'allongement de deux temps.**
 - Nom de la règle, en haut de la page : « Brève ou longue », الْمَدُّ الطَّبِيعِيُّ.
 - Les petites lettres durent autant que les grandes (ligne 3).
-- Lignes 4 à 6, « c'est Lui » : Allah, nommé juste avant dans la sourate.
 
 **Leçon 38 : les allongements longs, et l'arrêt.**
 - Noms des règles : « Les allongements longs », الْمَدُّ الْفَرْعِيُّ (en haut de la page) ; « S'arrêter en fin de verset », الْوَقْفُ (au-dessus de la ligne 6).
@@ -148,7 +146,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - La page dit la sourate et ses versets, en haut. On s'arrête à chaque verset.
 
 **Leçon 44 : les signes d'arrêt.**
-- Ligne 4 : on s'arrête au petit mim. Sans l'arrêt, « la puissance est toute à Allah » semblerait être leur parole ; c'est celle d'Allah.
+- Ligne 4 : on s'arrête au petit mim.
 - Ligne 5 : on s'arrête à un seul des deux endroits, jamais aux deux.
 
 **Leçon 45 : les lettres qu'on dit sans les écrire.**
@@ -171,10 +169,9 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 
 **Dans tout le livre : un « la » court.** Dans « la-'alâ », « la-fî », « la-hâfizoûn », le « la » affirme : il se dit très court. Allongé, « lâ » voudrait dire « pas » (leçon 39, ligne 4 ; leçon 41, ligne 2 ; révision 10, ligne 7).
 
-**Dans tout le livre : qui parle ?** Quelques versets sont la parole de quelqu'un, ou s'adressent à quelqu'un. On le dit si l'élève le demande.
+**Dans tout le livre : qui parle ?** Quelques versets sont la parole de quelqu'un. On le dit si l'élève le demande.
 - Ibrâhîm : révision 8, lignes 7 à 10 ; révision 10, ligne 6.
 - Moûssâ : révision 7, ligne 5 ; leçon 42, ligne 7.
-- Au Prophète ﷺ : leçon 38, ligne 13 ; leçon 39, ligne 4 ; leçon 40, lignes 4 à 6 ; leçon 41, ligne 3 ; leçon 44, ligne 4 ; révision 9, lignes 10 à 13.
 
 ## Les sourates courtes
 

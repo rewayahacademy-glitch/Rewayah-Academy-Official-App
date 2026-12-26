@@ -1,16 +1,15 @@
-import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'port_historique_observations.dart';
 
 /// L'historique des observations du tuteur, lu dans `guardian_session_visit`
-/// sous RLS (contrat K4, lot E du chantier Tuteur V1).
+/// (contrat K4, lot E du chantier Tuteur V1).
 ///
-/// **Une seule source, aucune ecriture.** La policy de la table rend a
-/// l'observateur ses propres lignes (`0032_tc_catalogue.sql`, observateur =
-/// soi) : le client ne filtre rien par personne, il ne fait que restreindre
-/// par enfant et par periode. Le groupement par (seance, enfant) est celui de
-/// [grouperObservations], partage avec la consultation admin.
+/// **Une seule source, aucune ecriture.** Le serveur ne rend a l'observateur
+/// que ses propres lignes : la liste par `mes_observations_page`, vingt seances
+/// a la fois ; le detail d'une seance sous la RLS de la table. Le groupement
+/// par (seance, enfant) est celui de [grouperObservations], partage avec la
+/// consultation admin.
 ///
 /// **Ce que la table ne dit pas, l'ecran ne le dit pas** : le motif de fin
 /// ecrit par le serveur est toujours « sortie volontaire » (DB-OBS-04), il
@@ -27,39 +26,27 @@ class HistoriqueObservationsSupabase implements PortHistoriqueObservations {
 
   final SupabaseClient Function() _client;
 
-  /// Le nombre de visites lues d'un coup. Deux visites par seance au plus
-  /// (politique effective) : deux cents lignes couvrent au moins cent seances.
-  static const int plafond = 200;
-
   static const String _colonnes =
       'id, session_id, groupe_id, observateur_profile_id, role, '
       'enfant_profile_id, entered_at, left_at, duration_seconds, '
       'visit_number, policy_version, fin_de_visite';
 
   @override
-  Future<List<ObservationsSeance>> mesObservations({
-    String? enfantId,
-    DateTimeRange? periode,
-  }) async {
-    PostgrestFilterBuilder<List<Map<String, dynamic>>> requete = _client()
-        .from('guardian_session_visit')
-        .select(_colonnes)
-        .eq('role', 'guardian_observer');
-    if (enfantId != null) {
-      requete = requete.eq('enfant_profile_id', enfantId);
-    }
-    if (periode != null) {
-      requete = requete
-          .gte('entered_at', periode.start.toUtc().toIso8601String())
-          .lt('entered_at', periode.end.toUtc().toIso8601String());
-    }
-    // Le sens du tri s'ecrit (registre, section 1 ter bis) : les visites les
-    // plus recentes d'abord, pour que le plafond coupe les plus anciennes.
-    final List<Map<String, dynamic>> lignes = await requete
-        .order('entered_at', ascending: false)
-        .limit(plafond);
-    return grouperObservations(lignes);
-  }
+  Future<PageObservations> page(
+    DemandeObservations demande, {
+    String? curseur,
+  }) async => PageObservations.depuisJson(
+    await _client().rpc<Object?>(
+      'mes_observations_page',
+      params: <String, Object?>{
+        'p_enfant_id': demande.enfantId,
+        'p_groupe_id': demande.groupeId,
+        'p_depuis': demande.depuis?.toUtc().toIso8601String(),
+        'p_ouvertes': demande.ouvertes,
+        'p_curseur': curseur,
+      },
+    ),
+  );
 
   @override
   Future<ObservationsSeance?> detail({

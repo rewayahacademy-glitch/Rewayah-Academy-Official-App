@@ -324,6 +324,41 @@ def _familles_suivi(d: Cadre) -> None:
     d.carte("compte-rendu", 40, 254, 720)
 
 
+# --- Adultes et poular -------------------------------------------------------------------------------------------------------
+@scene("adultes-telephones", 1000, 1000)
+def _adultes_telephones(d: Cadre) -> None:
+    """L'accueil d'un eleve adulte, et sa classe : d'autres adultes, cameras eteintes."""
+    d.sur(VIOLET)
+    d.telephone(22, 252, 412, "salle-adultes", bas=1000, tour=1)
+    d.telephone(460, 78, 500, "accueil-adulte", bas=1000)   # assez haut pour que « Rejoindre », que le film touche, se voie en entier
+
+
+@scene("adultes-telephones", 1000, 1525, ecran="tel")
+def _adultes_telephones_tel(d: Cadre) -> None:
+    d.sur(VIOLET)
+    d.telephone(130, 160, 740, "accueil-adulte", bas=1525)
+
+
+@scene("adultes-niveau", 800, 1000)
+def _adultes_niveau(d: Cadre) -> None:
+    """La question du niveau, posee a celui qui s'inscrit lui-meme."""
+    d.fenetre(VIOLET)
+    d.carte("question-niveau-moi", 80, 940 - d.haut("question-niveau-moi", 640), 640)
+
+
+@scene("poular-langue", 1000, 1000)
+def _poular_langue(d: Cadre) -> None:
+    """La langue des explications : le poular est choisi."""
+    d.sur(VIOLET)
+    d.carte("langue-poular", 170, 90, 660)
+
+
+@scene("poular-langue", 800, 1040, ecran="tel")
+def _poular_langue_tel(d: Cadre) -> None:
+    d.sur(VIOLET)
+    d.carte("langue-poular", 80, 150, 640)
+
+
 # --- Comment ca marche ---------------------------------------------------------------------------------------------------
 @scene("etape-qui", 800, 1000)
 def _etape_qui(d: Cadre) -> None:

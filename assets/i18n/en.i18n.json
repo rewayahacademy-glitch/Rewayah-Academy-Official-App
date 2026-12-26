@@ -317,6 +317,8 @@
     "coupe": "Network lost",
     "enAttenteEnvoi": "Will be sent as soon as the network is back",
     "retabli": "Network restored",
+    "luA": "Last read at {heure}",
+    "luAvant": "Last read before {heure}",
     "syncImpossible": "Sync not possible"
   },
   "etat": {
@@ -465,6 +467,7 @@
       "correct": "Fair network",
       "faible": "Weak network",
       "perdu": "Network lost",
+      "imageCoupee": "Image off",
       "onEntendMal": "{prenom} may be hard to hear.",
       "entendMal": "{prenom} may be hearing poorly.",
       "onVousEntendMal": "Your connection is weak: you may be hard to hear. Move closer to the Wi-Fi or close other apps.",
@@ -563,7 +566,7 @@
       }
     },
     "telephone": {
-      "ecrireAilleurs": "To write on the page or open the board, use a tablet or a computer."
+      "ecrireSurLaPage": "Write on the page"
     },
     "sortie": {
       "reduire": "Minimize the room",
@@ -1277,6 +1280,8 @@
       "readmettreEchecTitre": "Letting {prenom} back in is not confirmed",
       "pageEchecTitre": "The page did not turn for the class",
       "pageEchec": "The class stayed on the previous page. Try again in a moment.",
+      "tailleEchecTitre": "These pages did not load",
+      "tailleEchec": "The page and its size have not changed. Try again in a moment.",
       "partageEchecTitre": "The page is not shared",
       "partageEchec": "The class cannot see the page yet. Try again in a moment.",
       "cacherEchecTitre": "The page is still visible",
@@ -1609,7 +1614,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Your contract is ready: read it, then sign it before {date}.",
+      "aSigner": "Sign your contract before {date}.",
       "aSignerSansDate": "Your contract is ready: read it, then sign it."
     },
     "direction": {
@@ -2712,9 +2717,9 @@
       "trancheInconnue": "Not known yet",
       "trancheNonLue": "Not loaded",
       "photo": "Photo",
-      "photoLegende": "A photo of {dePrenom}'s face. It is not an ID document. Their teacher, the students in their class and the management see it.",
-      "photoLegendeSoi": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
-      "photoLegendeSoiTu": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
+      "photoLegende": "A photo of {dePrenom}'s face. It is not an ID document. Their household, their teacher, the students in their class and the management can see it.",
+      "photoLegendeSoi": "A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.",
+      "photoLegendeSoiTu": "A photo of your face. It is not an ID document. Your household, your teacher, the students in your class and the management can see it.",
       "photoAucune": "No photo yet",
       "photoPresente": "Photo saved",
       "choisir": "Choose a photo",
@@ -6390,7 +6395,7 @@
       "dossiersDetail": "Open the queue, oldest first.",
       "demandesDetail": "Families and teachers are waiting for an answer.",
       "foyers": "Students to place",
-      "rapports": "Missing handover notebooks",
+      "rapports": "Missing end-of-session checks",
       "incidents": "Incidents (24 h)",
       "comptes": "Expired access",
       "incidentsEtAcces": "Incidents and access",
@@ -7300,14 +7305,14 @@
     },
     "qualite": {
       "titre": "Quality",
-      "intro": "Teaching anomalies detected: missing reports, blockages with no follow-up, late assessments.",
+      "intro": "Teaching anomalies detected: missing end-of-session checks, blockages with no follow-up, late assessments.",
       "erreur": "The anomalies could not be read. Try again in a moment.",
       "aucune": "No anomaly detected",
-      "aucuneDetail": "Everything is up to date: reports written, blockages followed up, assessments on time.",
+      "aucuneDetail": "Everything is up to date: end-of-session checks sent, blockages followed up, assessments on time.",
       "filtreToutes": "All",
       "filtreOuvertes": "Open",
       "filtreTraitees": "Handled",
-      "groupeRapportManquant": "Missing session reports",
+      "groupeRapportManquant": "Missing end-of-session checks",
       "groupeBlocageSansSuivi": "Blockages with no follow-up",
       "groupeEvaluationEnRetard": "Late assessments",
       "colonnePersonne": "Concerns",
@@ -7325,7 +7330,9 @@
       "depuisJours(param=jours)": {
         "one": "{jours} day",
         "other": "{jours} days"
-      }
+      },
+      "aucuneTraitee": "Nothing has been marked as handled yet",
+      "aucuneTraiteeDetail": "Whatever you mark as handled stays here."
     },
     "regles": {
       "titre": "Rules",
@@ -8091,6 +8098,69 @@
         "demandePhrase": "The month's invoice is issued and the family is notified.",
         "rienTitre": "Nothing to pay",
         "rienPhrase": "No invoice remains to be paid this month.",
+        "aVerifier": {
+          "titre": "Payments to check",
+          "pastille": "To check",
+          "ouvert": "Payment {reference} to check since {depuis}: {recu} received; the amount due was {demande}.",
+          "ouvertSansSomme": "Payment {reference} to check since {depuis}: the amount received does not match the {demande} due.",
+          "essai": "Test payment, no real money.",
+          "traite": "Refunded so far: {rendu}. Added to the balance: {compte}. Left: {reste}.",
+          "traiteSansReste": "Refunded so far: {rendu}. Added to the balance: {compte}. Amount left unknown.",
+          "rendu": "Payment {reference} was refunded in full on {le}.",
+          "renduSansDate": "Payment {reference} was refunded in full.",
+          "compte": "Payment {reference} was added to the balance by {par} on {le}.",
+          "compteSansNom": "Payment {reference} was added to the balance on {le}.",
+          "compteRendu": "Refunded: {rendu}. Still on the balance: {compte}.",
+          "motif": "Payment {reference} was closed by {par} on {le}: {motif}",
+          "motifSansNom": "Payment {reference} was closed on {le}: {motif}",
+          "motifReste": "{reste} of this payment has been neither refunded nor added to a balance.",
+          "motifSansReste": "What was left of this payment has been neither refunded nor added to a balance.",
+          "closBanque": "Payment {reference} was closed on {le}: the bank took the money back.",
+          "aJourEleve": "Nothing left to pay for this student.",
+          "resteEleve": "Still to pay for this student: {reste}.",
+          "resteEleveAvant": "Still to pay for this student: {reste}, by {date}.",
+          "rouvert": "The bank turned down the refund on {le}.",
+          "conteste": "The family has been disputing this payment with its bank since {le} ({montant}).",
+          "contestePerdu": "Dispute lost on {le}: the bank took back {montant}.",
+          "soldeInchange": "No balance was changed.",
+          "sortiDuSolde": "That money is no longer on the balance.",
+          "compterConteste": "Until the bank has decided, it can be neither added to the balance nor closed.",
+          "comptePerdu": "After a lost dispute, this payment can no longer be added to the balance.",
+          "compterInconnu": "The amount received is unknown, so it cannot be added to the balance.",
+          "contesteGagne": "Dispute won on {le}.",
+          "enquete": "The bank has been asking about this payment since {le} ({montant}).",
+          "enqueteClose": "The bank's question was closed on {le}.",
+          "doublePossible": "Refunded in full, and {montant} was entered for this family without this payment's reference. Make sure it is not the same money, then close it.",
+          "doubleOuvertTitre": "This may be the same money",
+          "doubleOuvert": "{montant} was already entered for this family without this payment's reference. It may be the same money: check before adding it to the balance.",
+          "doubleAutre": "{montant} was also entered for this family without this payment's reference. It may be the same money: check, then close it.",
+          "saisieLibre": "This family has a payment to check. If this is the same money, enter its reference.",
+          "sansGarantieEnfant": "This child has no class yet: no alert will remind you when their request is about to expire.",
+          "sansGarantieEleve": "This student has no class yet: no alert will remind you when their request is about to expire.",
+          "compter": "Add to the balance",
+          "compterAide": "Add what is left of this payment to the balance: {reste}.",
+          "reste": "Left of this payment",
+          "referencePaiement": "Payment reference",
+          "montantAide": "Filled in with what is left of this payment.",
+          "clore": "Close with a reason",
+          "cloreAide": "The month becomes due again. Nothing is refunded or added to the balance.",
+          "cloreAideSansDette": "Nothing is refunded or added to the balance.",
+          "cloreAideDouble": "Say how it was settled. Nothing is refunded or added to the balance.",
+          "cloreFait": "This payment is closed.",
+          "demandePhrase": "A payment is being checked: the family has not been reminded.",
+          "refus": {
+            "droits": "Only the management can close this payment.",
+            "motif": "Write a reason, 5 to 500 characters long.",
+            "contestation": "The family is disputing this payment with its bank, or the bank took money back from it, so it cannot be added to the balance.",
+            "clotureContestee": "The family is disputing this payment: wait for the bank's decision, then close it.",
+            "introuvable": "This payment no longer needs checking.",
+            "autreFamille": "This reference belongs to another family.",
+            "dejaVerifie": "This payment has already been checked.",
+            "autreDevise": "This payment came in another currency: refund it, then close it with a reason.",
+            "plusQueReste": "{reste} is left of this payment.",
+            "plusQueResteInconnu": "This is more than what is left of this payment. The management can see what is left in the student's file."
+          }
+        },
         "echecTitre": "Request not confirmed",
         "echecPhrase": "We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again."
       }
@@ -9209,6 +9279,7 @@
         "rembAucun": "No payment to refund for this student.",
         "rembRienMaintenant": "Nothing to refund for now: a payment has already been refunded, is being refunded, or is disputed with the bank.",
         "rembErreur": "The refund could not be confirmed. Try again: it will go out only once.",
+        "rembInconnuFerme": "We can't tell whether the {montant} refund to {prenom} went out. Check with the payment provider before trying again. If it is already recorded here, “Refund” no longer offers it.",
         "rembRefusePhrase": "The payment provider refused it, or its answer did not arrive. Open “Refund” again in a few minutes: anything already refunded will be counted.",
         "rembRefuseTitre": "Refund not confirmed",
         "rembEnvoyePhrase": "It will appear in the student's balance once the payment provider has confirmed it.",
@@ -11087,7 +11158,19 @@
     "bureauRestreint": "Here is the first page you can open. The management can give you other rights."
   },
   "historique": {
-    "suite": "Show more",
+    "mois": {
+      "sesCours": "Past sessions",
+      "mesCours": "My past sessions",
+      "precedent": "Previous month",
+      "suivant": "Next month",
+      "jour": "Session on {date}",
+      "vide": "No sessions in {mois}.",
+      "annuleOuNonTenu": "Class cancelled or not held",
+      "retardOuPartielle": "Late or partial attendance",
+      "dernier": "Last session: {date}",
+      "echec": "This month's sessions could not be loaded",
+      "avantLePremier": "Your sessions will appear here after your first class."
+    },
     "titre": "History",
     "detailSeance": "Session details",
     "segments": {
@@ -11143,7 +11226,6 @@
     "table": {
       "date": "Date",
       "classe": "Class",
-      "presence": "Attendance",
       "statut": "Status"
     },
     "retour": "Back to the history",
@@ -11160,11 +11242,7 @@
     "seances": {
       "videTitre": "No past sessions",
       "videPhrase": "{dePrenom}'s past sessions will appear here.",
-      "videPhraseFoyer": "The past sessions of the student profiles will appear here.",
-      "filtreVideTitre": "No session matches",
-      "filtreVidePhrase": "Change the filters to find the other sessions.",
-      "ouvrir": "Session on {date}, {classe}, {etat}",
-      "etatAvecMotif": "{etat}: {motif}"
+      "videPhraseFoyer": "The past sessions of the student profiles will appear here."
     },
     "observations": {
       "indisponibleTitre": "Observation history unavailable",
@@ -11183,8 +11261,8 @@
       "terminee": "Ended",
       "nonRefermee": "Exit not recorded",
       "eleveInconnu": "Student",
-      "tronquee": "Only the most recent visits are shown.",
-      "ouvrir": "Observations on {date}, {classe}, {etat}"
+      "ouvrir": "Observations on {date}, {classe}, {etat}",
+      "echec": "Observations could not be loaded"
     },
     "seance": {
       "titreSansClasse": "Session on {date}",
@@ -11331,6 +11409,8 @@
       "accesSuspenduPaiement": "Access is suspended: this month's payment has not been received.",
       "accesRetabliPaiement": "Access is restored: the payment has been received.",
       "paiementRecu": "The payment has been received. The balance is up to date.",
+      "paiementAVerifier": "Please don't pay again: we are checking the payment you made.",
+      "paiementVerifie": "Payment checked. {situation}",
       "accesSuspenduRemboursement": "Your month was refunded: access is suspended.",
       "accesSuspenduLitige": "Access is suspended: a payment is disputed with the bank.",
       "remboursementEffectue": "A refund has been made. The balance is up to date.",
@@ -11340,10 +11420,15 @@
       "remboursementRefuse": "Refund declined: {motif}",
       "remboursementRefuseSansMotif": "Refund declined.",
       "litigeOuvert": "A payment is disputed with the bank. Access is suspended during the review.",
+      "litigeOuvertAVerifier": "A payment we are checking is being disputed with the bank.",
       "litigeOuvertDirection": "A family is disputing a payment with their bank.",
+      "litigeOuvertAVerifierDirection": "A family is disputing a payment that is being checked. See the student's file.",
       "litigeClosGagne": "The dispute is closed: the bank ruled in the academy's favour.",
       "litigeClosPerdu": "The dispute is closed: the payment is refunded, the fees go to the household balance.",
+      "litigeClosAVerifier": "The dispute is closed: the bank took back money from this payment.",
+      "litigeClosAVerifierFrais": "The dispute is closed: the bank took back money from this payment, and the fees go to the household balance.",
       "litigeClosDirection": "A payment dispute is closed.",
+      "litigeClosAVerifierDirection": "The dispute over a payment being checked is closed. See the student's file.",
       "enseignantAffecteSoi": "A teacher has been assigned to your class.",
       "toutEstPret": "All set: see the tracking of your request.",
       "toutEstPretSoi": "All set: your class, your teacher and your first class are confirmed.",
@@ -11555,25 +11640,6 @@
       "source": "Quran text: Tanzil Project",
       "sourceLien": "tanzil.net",
       "edition": "Madinah Mushaf, Hafs riwaya"
-    },
-    "suivi": {
-      "colonneDate": "Date",
-      "colonneCours": "Class",
-      "colonneEnseignant": "Teacher",
-      "colonneEtat": "Attendance",
-      "cours": "Quran class",
-      "moi": "My attendance",
-      "aujourdhui": "Today, {heure}",
-      "hier": "Yesterday, {heure}",
-      "date": "{date}, {heure}",
-      "annule": "Class cancelled",
-      "nonTenu": "Class not held",
-      "vide": "No class yet",
-      "videDetail": "Your classes will appear here, from the most recent to the oldest, with your attendance.",
-      "erreur": "The tracking could not be loaded. Try again in a moment.",
-      "tronquee": "The {nombre} most recent classes are shown.",
-      "fin": "{nombre} classes in the tracking.",
-      "finUn": "1 class in the tracking."
     }
   },
   "tuteur": {
@@ -12114,8 +12180,7 @@
       "horsLigne": "The photo can be sent when the connection is back."
     },
     "journee": {
-      "erreurPartiellePlusieurs": "Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.",
-      "erreurPartiellePoints": "Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
+      "erreurPartiellePlusieurs": "Prayer times, your breaks and what is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
       "lancer": "Start the class",
       "preflight": "Check before the class",
       "titre": "Today",
@@ -12153,7 +12218,6 @@
       "preflightIndisponible": "The equipment check did not complete. Try again before starting the class.",
       "lancerHorsLigne": "The class can be started when the connection is back.",
       "erreurPartielle": "Prayer times and your breaks could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
-      "erreurPartielleTout": "Prayer times, your breaks and your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
       "pasEncoreRejoint": "{eleve} has not joined the room yet.",
       "coupureDetectee": "{eleve} lost the connection.",
       "revenusDetail": "Your estimated pay for the month, class by class.",
@@ -12169,9 +12233,7 @@
       "prochaineSeance": "Next session",
       "maJournee": "My day",
       "aTerminer": "To finish",
-      "aTerminerVide": "All your end-of-session checks are sent.",
-      "aTerminerSansDonnees": "The end-of-session checks to write could not be loaded.",
-      "aTerminerErreur": "The end-of-session checks to write could not be loaded. Try again in a moment.",
+      "aTerminerVide": "All your end-of-session checks are done.",
       "aTerminerAide": "The end-of-session check helps your students and lets you adjust the next class.",
       "rappelCahier": "End-of-session checks are waiting to be written",
       "cahierLigne": "Handover notebook {classe}",
@@ -12232,7 +12294,6 @@
         "assurer": "Take this replacement",
         "pasCetteFois": "Not this time"
       },
-      "erreurPartielleCahiers": "Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date: they do not depend on it. Try again in a moment.",
       "cahiersEnvoyes(param=n)": {
         "one": "{n} end-of-session check sent",
         "other": "{n} end-of-session checks sent"
@@ -12281,7 +12342,9 @@
       "effectif(param=nombre)": {
         "one": "{nombre} student",
         "other": "{nombre} students"
-      }
+      },
+      "aTerminerEchec": "What is left to finish could not be loaded",
+      "erreurPartielleATerminer": "What is left to finish could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment."
     },
     "remplacements": {
       "titre": "Replacements",
@@ -13190,7 +13253,6 @@
         "disponibilite": "Availability"
       },
       "sections": {
-        "continuer": "Continue",
         "pourCeGroupe": "For this class",
         "groupe": "Documents to display",
         "recents": "Recent",
@@ -13667,6 +13729,7 @@
         "presenceRecente": "Recent attendance",
         "travailActuel": "Current work",
         "page": "Page {page} reached",
+        "pageAvecUnParent": "Page {page} reached, read with a parent",
         "pageClasse": "Class page: {page}",
         "travailEnCours": "{nombre} item(s)",
         "assiduite": "{presences} / {total} classes",
@@ -14050,11 +14113,7 @@
       "echec": "Your next session and your latest sessions could not be loaded: your request may not have reached Rewayah. Try again in a moment."
     },
     "historique": {
-      "titre": "My past sessions",
-      "sansDonnees": "Your past sessions could not be loaded",
-      "echec": "Your past sessions could not be loaded: your request may not have reached Rewayah. Try again in a moment.",
-      "vide": "No past sessions for now.",
-      "videDetail": "Your sessions will appear here after your first class."
+      "titre": "My past sessions"
     },
     "maClasse": {
       "aPropos": "About this class",
@@ -14085,6 +14144,15 @@
       "montantPaye": "Amount paid",
       "total": "Total to pay",
       "payer": "Pay {montant}",
+      "situation": {
+        "aJour": "There is nothing left to pay for the students in this payment.",
+        "reste": "You still have {reste} to pay.",
+        "resteAvant": "You still have {reste} to pay, by {date}.",
+        "somme": "You still have something to pay.",
+        "sommeAvant": "You still have something to pay, by {date}.",
+        "frais": "Family fees to pay: {frais}, with no deadline.",
+        "inconnue": "Please check whether anything is left to pay."
+      },
       "horsLignePayer": "You will be able to pay when the connection is back.",
       "paiementEchecTitre": "The payment was not confirmed.",
       "paiementEchecPhrase": "Check before trying again.",
@@ -14238,6 +14306,13 @@
       "ajouter": "Add {prenom} to the payment",
       "regularisationDe": "{prenom}: {message}",
       "commandeRendue": "The payment has been sent. Do not pay a second time: follow its status.",
+      "aVerifier": {
+        "pastille": "Being checked",
+        "somme": "We received {recu}; the amount due was {demande}. Please don't pay again: we are looking into it.",
+        "reference": "Reference {reference} · since {date}",
+        "fraisTitre": "Your family's fees",
+        "fraisPhrase": "These fees are part of a payment we are checking."
+      },
       "suivrePaiement": "Follow the payment",
       "resultat": {
         "formulaireTitre": "Pay here, without leaving the app",
@@ -14273,6 +14348,13 @@
         "changerMoyen": "Change payment method",
         "aVerifierTitre": "Your payment is being checked",
         "aVerifierPhrase": "Do not pay a second time: the management is checking this payment.",
+        "verifieTitre": "This payment has been checked",
+        "verifieCompte": "This payment has been added to your balance.",
+        "verifieRendu": "This payment has been refunded to you.",
+        "verifieReprise": "Your bank took back money from this payment.",
+        "repriseTitre": "The dispute over this payment is closed",
+        "contesteTitre": "This payment is being disputed with the bank",
+        "contestePhrase": "It is not added to your balance while the bank is deciding.",
         "annuleTitre": "Payment cancelled",
         "annulePhrase": "The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.",
         "perimeTitre": "This payment did not go through",
@@ -15425,6 +15507,7 @@
         "plusRien": "Nothing is left to refund on this payment.",
         "somme": "Enter the amount to refund.",
         "dejaAccorde": "A refund has just been approved on this payment, so your decision was not saved. Check it first. If more needs to be refunded, come back in a few minutes.",
+        "inconnuFerme": "We couldn't confirm your decision. It may already be recorded: open this payment or request again to check before you start over.",
         "classeSeule": "If the student only needs to leave the class, do it from their file.",
         "pasParti": "The refund could not be sent this time. Try again in a moment: the money will only go out once.",
         "verification": "The check did not go through. Try again in a moment.",
@@ -16253,7 +16336,6 @@
         "nouvelle": "New announcement",
         "demo": "Demo",
         "demoDetail": "Demo data: no real figures.",
-        "horsLigne": "You are offline. Announcements cannot be refreshed.",
         "indicateurs": {
           "titre": "Communications indicators",
           "publiees": "Announcements published",
@@ -16308,7 +16390,6 @@
           "restaure": "Restored",
           "enregistree": "Decision saved.",
           "nonConfirmee": "This decision is not confirmed yet: it may not have reached Rewayah. Try again in a moment.",
-          "horsLigne": "You are offline. The moderation queue cannot be refreshed.",
           "indisponible": "Moderation is not available yet. Come back later.",
           "videTitre": "No content to review",
           "vide": "Reports from the Teachers community arrive here.",
@@ -16419,7 +16500,8 @@
           "controleurReponse": "Administration's reply to your report"
         }
       },
-      "titre": "Announcements"
+      "titre": "Announcements",
+      "echec": "The class announcements could not be loaded"
     }
   },
   "comptable": {
@@ -18714,7 +18796,8 @@
       "intro": "The management has passed on these messages about {prenom}.",
       "introSoi": "The management has passed on these messages to you.",
       "transmisLe": "Passed on on {date}",
-      "erreur": "The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment."
+      "erreur": "The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment.",
+      "echec": "The academy messages could not be loaded"
     },
     "notifications": {
       "message": "\u2066@:commun.staff.designation\u2069 has written to you.",
@@ -23175,7 +23258,7 @@
       "precedent": "Previous time slot",
       "suivant": "Next time slot",
       "phrasePret": "Ready to open: {nb} of {seuil} requests, {ens}.",
-      "phraseSeuil": "Enough requests ({nb} of {seuil}), no free teacher.",
+      "phraseSeuil": "Enough requests ({nb} of {seuil}), {ens}.",
       "phraseAttente": "Waiting for more requests: {nb} of {seuil}, {ens}.",
       "ouverture": "To open",
       "taille": "Class size",
@@ -23187,6 +23270,7 @@
       },
       "manqueFamille": "Only one family asked for this time slot: the class is waiting for another family.",
       "manqueEnseignant": "No teacher is free at this time slot.",
+      "manqueEnseignantCreer": "No teacher is free at this time slot. You can still create the class without a teacher.",
       "rienNeManque": "Nothing is missing: the class can open.",
       "eleves": "Students of this time slot",
       "elevesVide": "No request for this time slot.",
@@ -23204,6 +23288,9 @@
         "one": "{n} applicant would fit once accepted: to be interviewed.",
         "other": "{n} applicants would fit once accepted: to be interviewed."
       },
+      "aucunEnseignantLibre": "no free teacher",
+      "plusDe20Libres": "more than 20 free teachers",
+      "plusDe20Candidats": "more than 20 applicants to interview",
       "enseignantsLibres": {
         "one": "{n} free teacher",
         "other": "{n} free teachers"
@@ -23285,6 +23372,14 @@
     "notifications": {
       "nouvellesDemandes": "{nb} new slot requests to handle.",
       "nouvelleDemande": "A new slot request is waiting to be handled.",
+      "nouvelleDemandeSansActif": "A new slot request is waiting to be handled. No active teacher at that time: {candidats}.",
+      "nouvelleDemandeSansPersonne": "A new slot request is waiting to be handled. No teacher and no applicant at that time.",
+      "classePeutOuvrirSansActif": "{nb} requests for the same slot, but no active teacher at that time: {candidats}. You can still create the class without a teacher.",
+      "classePeutOuvrirSansPersonne": "{nb} requests for the same slot, but no teacher and no applicant at that time. You can still create the class without a teacher.",
+      "resumeSansActif": {
+        "one": "{n} slot has no active teacher.",
+        "other": "{n} slots have no active teacher."
+      },
       "classePeutOuvrir": "A slot has enough requests: the class can open.",
       "classePeutOuvrirNb": "{nb} requests for the same slot: the class can open.",
       "demandeAttend": "A request has been waiting to be taken on for more than {heures} hours.",
@@ -23851,7 +23946,6 @@
     "finAilleursOuvrir": "Fill in the check",
     "refusReseau": "Sending is not confirmed. Send again in a moment.",
     "aFaireLigne": "End-of-session check {classe}",
-    "aFaireIllisible": "The end-of-session checks to write could not be read. Tap to reload.",
     "aTerminerAide": "The end-of-session check takes less than 20 seconds. As long as it is missing, the month's pay waits.",
     "rappel": "End-of-session checks are waiting to be written",
     "revenus": {
@@ -23906,6 +24000,16 @@
       "souciTaches": "An automatic task of the app has been failing for an hour (emails, alerts or announcements). To be checked today.",
       "souciCourriels": "Emails that are not going out: {nombre}. To be checked today.",
       "souciPaiements": "A payment announced by Stripe could not be linked to a family. Check it in Stripe and in Finance.",
+      "souciVerification": {
+        "aVerifier": "A payment came in for the wrong amount. Check it in the file.",
+        "aVerifierComptable": "A payment came in for the wrong amount. The management is checking it.",
+        "renduPeutEtreCompte": "A payment was refunded, and the same amount was also entered for this family. Check it in the file.",
+        "renduPeutEtreCompteComptable": "A payment was refunded, and the same amount was also entered for this family. The management is checking it.",
+        "deuxFois": "The same money may have been counted twice for a family. Check it in the file.",
+        "deuxFoisComptable": "The same money may have been counted twice for a family. The management is checking it.",
+        "contestationSansReponse": "The bank has not said how a dispute ended. Check it in the file.",
+        "contestationSansReponseComptable": "The bank has not said how a dispute ended. The management is checking it."
+      },
       "souciNotifications": "Notifications that could not be written since yesterday: {nombre}. To be checked today.",
       "souciVisio": "This month's lessons have already used {nombre}% of the video minutes in the plan. Once the plan runs out, nobody can enter a class: check it."
     }
@@ -24991,7 +25095,136 @@
     "garcon": "A boy",
     "fille": "A girl",
     "homme": "A man",
-    "femme": "A woman"
+    "femme": "A woman",
+    "jouer": "Play",
+    "jouerDetail": "Play with the letters' dots",
+    "jeuPoints": {
+      "titre": "The dots",
+      "fermer": "Back to the book",
+      "rejouer": "Play again",
+      "aToi": "Your turn",
+      "aVous": "Your turn",
+      "atchoum": "Ah… ah… achoo!",
+      "enfant": {
+        "voir": "Here are your three letters. Look closely at their dots.",
+        "vu": "I looked closely",
+        "envoles": "But, Bilal… the dots! They flew away!",
+        "pareilles": "Without their dots, they all look the same!",
+        "perdues": "Without the dots, we mix up the letters!",
+        "remettre": "We have to put them back. Will you help us?",
+        "encore": "Bilal! Again? All right. This time, captain, on your own!",
+        "consigne": "Put the dots back, on your own.",
+        "bravo": "Well done!",
+        "exactement": "Exactly!",
+        "oeil": "Good eye!",
+        "place": "Look closely at its dots: above, or below?",
+        "sansPoint": "This one has no dot.",
+        "autre": "Count again: how many dots, and where?",
+        "fin": "All the dots are back!",
+        "finTout": "The whole lighthouse is lit.",
+        "finDeux": "Two windows lit. Play again to light the third.",
+        "finUne": "One window lit. Play again to light the other two.",
+        "finAucune": "The windows are still waiting. Play again to light them."
+      },
+      "adolescent": {
+        "voir": "Here are three letters. Remember their dots.",
+        "vu": "Got it",
+        "enlever": "Stop. I'm taking the dots away.",
+        "pareilles": "Hey! It's the same drawing three times!",
+        "perdues": "Hey! Without the dots, we mix up the letters!",
+        "remettre": "Exactly. Put them back from memory.",
+        "consigne": "Put the dots back, on your own.",
+        "place": "The right number, but not the right place.",
+        "sansPoint": "This letter has no dot.",
+        "autre": "How many dots, and where?",
+        "fin": "All the dots are back.",
+        "finTout": "From memory, on your own: you've got them.",
+        "finDeux": "Two letters right first time. Play again for the third.",
+        "finUne": "One letter right first time. Play again for the other two.",
+        "finAucune": "Not right first time yet. Play again: they will come."
+      },
+      "adulte": {
+        "voir": "Here are three letters. Look at their dots.",
+        "vu": "I have looked",
+        "enlever": "It is all in the dots. I'll take them away… you put them back.",
+        "pareilles": "The shape is the same all three times.",
+        "perdues": "Without the dots, the letters are easily mixed up.",
+        "consigne": "Put the dots back, on your own.",
+        "place": "The number is right. Check the place.",
+        "sansPoint": "This letter has no dot.",
+        "autre": "Look at the place, then the number.",
+        "fin": "All the dots are back.",
+        "finTout": "Put back on your own.",
+        "finDeux": "Two letters right first time. Play again for the third.",
+        "finUne": "One letter right first time. Play again for the other two.",
+        "finAucune": "Not right first time yet. Play again: they will come."
+      },
+      "poser": {
+        "dessus1": "Put one dot above.",
+        "dessus2": "Put two dots above.",
+        "dessus3": "Put three dots above.",
+        "dessous1": "Put one dot below.",
+        "dessous2": "Put two dots below.",
+        "ventre1": "Put one dot in its belly."
+      },
+      "lus": {
+        "dessus1": "{nom}, one dot above",
+        "dessus2": "{nom}, two dots above",
+        "dessus3": "{nom}, three dots above",
+        "dessous1": "{nom}, one dot below",
+        "dessous2": "{nom}, two dots below",
+        "ventre1": "{nom}, one dot in its belly",
+        "aucun": "{nom}, no dot",
+        "juste": "{lettre}: that's right."
+      },
+      "cest": "This is {nom}!",
+      "sansPoint": "This one has no dot: it is {nom}.",
+      "zoneDessus": "Above letter {rang}, {nom}",
+      "zoneDessous": "Below letter {rang}, {nom}",
+      "lettres(map)": {
+        "ا": "alif",
+        "ء": "hamza",
+        "ب": "baa",
+        "ت": "taa",
+        "ث": "thaa",
+        "ج": "jeem",
+        "ح": "ḥaa",
+        "خ": "khaa",
+        "د": "daal",
+        "ذ": "dhaal",
+        "ر": "raa",
+        "ز": "zaay",
+        "س": "seen",
+        "ش": "sheen",
+        "ص": "ṣaad",
+        "ض": "ḍaad",
+        "ط": "ṭaa",
+        "ظ": "ẓaa",
+        "ع": "'ayn",
+        "غ": "ghayn",
+        "ف": "faa",
+        "ق": "qaaf",
+        "ك": "kaaf",
+        "ل": "laam",
+        "م": "meem",
+        "ن": "noon",
+        "ه": "haa",
+        "و": "waaw",
+        "ي": "yaa"
+      }
+    }
+  },
+  "reprendre": {
+    "titre": "Resume",
+    "qui": "Who is reading?",
+    "moi": "Me",
+    "ilYa(plural)": {
+      "one": "{n} day ago",
+      "other": "{n} days ago"
+    },
+    "avecUnParent": "Read with a parent",
+    "luAilleurs": "Read elsewhere: page\u00a0{page}",
+    "revenir": "Back to where I was"
   },
   "programmeBases": {
     "niveau": "The basics",

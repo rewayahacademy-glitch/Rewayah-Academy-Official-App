@@ -52,14 +52,11 @@ final SeanceEnseignant _enDirect = SeanceEnseignant(
   groupeLibelle: 'Al-Badr',
 );
 
-CahierEnRetard _cahier(String id, String classe, int jour) => CahierEnRetard(
+LigneATerminer _cahier(String id, String classe, int jour) => LigneATerminer(
   seanceId: id,
   debut: DateTime(2026, 9, jour, 17),
-  fin: DateTime(2026, 9, jour, 17, 45),
-  nbParticipants: 3,
-  heuresDeRetard: 30,
   groupeId: 'g-$id',
-  groupeLibelle: classe,
+  classe: classe,
 );
 
 PresenceParticipant _eleve(String prenom, EtatPresence etat) =>
@@ -98,7 +95,7 @@ enum _Etat { chargement, contenu, vide, erreur, horsLigne }
 List<Override> _surcharges(
   _Etat etat, {
   _Etat? etatOffres,
-  List<CahierEnRetard>? cahiers,
+  List<LigneATerminer>? cahiers,
   bool preparation = false,
 }) {
   Future<T> lire<T>(T valeur) {
@@ -140,17 +137,20 @@ List<Override> _surcharges(
     serviceEnseignantProvider.overrideWithValue(FauxServiceEnseignant()),
     cahiersEnFileProvider.overrideWith((Ref _) async => const <String>{}),
     maintenantJourneeProvider.overrideWithValue(() => _maintenant),
-    cahiersEnRetardProvider.overrideWith(
-      (Ref _) => lire<List<CahierEnRetard>>(
-        cahiers ??
-            (vide
-                ? const <CahierEnRetard>[]
-                : <CahierEnRetard>[
-                    _cahier('a', 'Al-Badr', 26),
-                    _cahier('b', 'As-Salam', 25),
-                    _cahier('c', 'Al-Fatiha', 23),
-                    _cahier('d', 'Al-Ikhlas', 22),
-                  ]),
+    aTerminerProvider.overrideWith(
+      (Ref _, String? curseur) => lire<PageATerminer>(
+        PageATerminer.enMemoire(
+          cahiers ??
+              (vide
+                  ? const <LigneATerminer>[]
+                  : <LigneATerminer>[
+                      _cahier('a', 'Al-Badr', 26),
+                      _cahier('b', 'As-Salam', 25),
+                      _cahier('c', 'Al-Fatiha', 23),
+                      _cahier('d', 'Al-Ikhlas', 22),
+                    ]),
+          curseur: curseur,
+        ),
       ),
     ),
     seancesEnseignantProvider.overrideWith(
@@ -210,7 +210,7 @@ Future<void> _monter(
   ThemeMode mode = ThemeMode.light,
   InterfaceMode interface = InterfaceMode.standard,
   _Etat? etatOffres,
-  List<CahierEnRetard>? cahiers,
+  List<LigneATerminer>? cahiers,
   bool preparation = false,
 }) async {
   tester.view.physicalSize = Size(largeur, 3000);
@@ -372,9 +372,9 @@ void main() {
       direction: TextDirection.ltr,
       largeur: 390,
       echelle: 1,
-      cahiers: <CahierEnRetard>[
-        _cahier('s1', 'An-Nour', 3).avecEcheance(parSeance: true),
-        _cahier('s2', 'An-Nour', 5).avecEcheance(parSeance: true),
+      cahiers: <LigneATerminer>[
+        _cahier('s1', 'An-Nour', 3),
+        _cahier('s2', 'An-Nour', 5),
       ],
     );
     expect(
@@ -388,13 +388,15 @@ void main() {
   // Mineur 1 : sans reseau et sans valeur, la page dit « hors ligne », pas « le
   // serveur n'a pas repondu ».
   group('Sans reseau, une lecture ratee se dit hors ligne', () {
-    for (final (String, Widget, String, String) cas
-        in <(String, Widget, String, String)>[
+    // La phrase de l'echec serveur, quand elle n'est pas aussi celle du hors
+    // ligne ; puis ce qui manque.
+    for (final (String, Widget, String?, String) cas
+        in <(String, Widget, String?, String)>[
           (
             'A terminer',
             const ListeATerminerPage(),
-            t.enseignant.journee.aTerminerErreur,
-            t.enseignant.journee.aTerminerSansDonnees,
+            null,
+            t.enseignant.journee.aTerminerEchec,
           ),
           (
             'Alertes',
@@ -416,7 +418,9 @@ void main() {
           find.byType(EtatSysteme),
         );
         expect(etat.nature, NatureEtat.horsLigne);
-        expect(find.text(cas.$3), findsNothing);
+        if (cas.$3 case final String serveur) {
+          expect(find.text(serveur), findsNothing);
+        }
         expect(etat.onAction, isNotNull);
         // Le bloc dit ce qui manque, sans redire le reseau.
         expect(find.text(cas.$4), findsOneWidget);
@@ -438,7 +442,7 @@ void main() {
           tester.widget<EtatSysteme>(find.byType(EtatSysteme)).nature,
           NatureEtat.echecServeur,
         );
-        expect(find.text(cas.$3), findsOneWidget);
+        expect(find.text(cas.$3 ?? cas.$4), findsOneWidget);
       });
     }
   });

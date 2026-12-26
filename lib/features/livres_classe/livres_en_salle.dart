@@ -18,10 +18,12 @@ import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/catalogue_classe.g.dart'
-    show empreintesDuPlanDAvant;
+    show empreintesDuPlanDAvant, pagesDAvant;
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/livres_classe/place_livre.dart'
+    show EditionsDAvant, EndroitLivre, dansLePlanDuJour, pageDAvant;
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
 import '../../core/tc_bibliotheque/library_resource.dart' show TypeRessource;
 import '../salle_seance/actions_seance.dart' show GesteDocument;
@@ -45,14 +47,8 @@ class SupportLivreClasse extends SupportDeSalle {
         pages: reglage.plan(livre).dernier,
         largeurPage: 1000,
         hauteurPage: 1700,
-        // Ce qu'on voit tant que la couverture dessinee n'est pas la : elle se
-        // reconnait a l'identifiant du document.
-        couverture: CouvertureRessource(
-          indexTeinte: 1 + livre.index,
-          motif: MotifCouverture.lignes,
-          monogramme: '',
-          type: TypeRessource.lecon,
-        ),
+        // La couverture dessinee se reconnait a l'identifiant du document.
+        couverture: const CouvertureRessource(type: TypeRessource.lecon),
         page: (BuildContext _, int numero) => PageLivreClasse(
           key: ValueKey<String>('${livre.name}-${reglage.garde}-$numero'),
           livre: livre,
@@ -118,6 +114,28 @@ class SupportLivreClasse extends SupportDeSalle {
 
   /// Vrai quand la page retenue avec [garde] porte le meme numero ici.
   bool memesPages(String garde) => garde.split('@').first == version;
+
+  /// Le numero, ici, de la page [page] retenue avec [garde] ; `null` quand il
+  /// faut lire le livre pour le dire. Un livre dessine a les memes pages dans
+  /// tout reglage ; quand son plan a change depuis, il dit ou est passee chacune
+  /// ([pageDAvant]) : la version finit par le debut de l'empreinte.
+  int? pageRetenue(
+    String garde,
+    int page, {
+    EditionsDAvant editions = pagesDAvant,
+  }) {
+    if (memesPages(garde)) return page;
+    if (!livre.dessine) return null;
+    return borner(
+      pageDAvant(
+            livre.parties.single,
+            garde.split('-').last,
+            page,
+            editions: editions,
+          ) ??
+          page,
+    );
+  }
 
   /// L'endroit retenu avec une page ([versionRetenue]) ; `null` s'il n'y est
   /// pas. Retenu dans l'ancien plan d'« Apprendre a lire », il rend la lecon

@@ -96,6 +96,7 @@ Règles qui en découlent (elles ne se discutent plus écran par écran) :
 | Ordinateur, enseignant | le panneau des Élèves | chaque carte d'élève porte son cadre vivant (à la place de l'initiale) ; l'enseignant en tête ; panneau fermé : aucun visage, c'est son choix |
 | Ordinateur ou tablette large, élève | la bande de côté déjà réservée | l'enseignant, puis l'élève qui récite s'il y en a un |
 | Téléphone, élève | la vignette qu'on déplace et qu'on range (D-023) | un seul cadre : l'enseignant, toujours (c'est lui qui corrige ; le camarade qui récite s'entend) |
+| Téléphone **couché**, enseignant (D-048, 25/12/2026) | une case de la bande de l'appel, à côté de la page | l'élève qui récite, sinon rien ; l'enseignant ne se voit pas ; les autres sont dans « Plus », Élèves |
 | Téléphone, enseignant | la feuille « Élèves » et la capsule du haut | la capsule montre l'élève qui récite s'il y en a un, sinon lui-même |
 
 - La page garde **toute** sa taille : le ruban ne la réduit jamais (règle du directeur).

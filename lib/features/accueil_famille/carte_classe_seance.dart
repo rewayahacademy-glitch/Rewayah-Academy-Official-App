@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_classes_foyer.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
@@ -131,7 +132,7 @@ class CarteClasseSeance extends StatelessWidget {
             onReessayer: onReessayerSeance,
             onRecharger: onRecharger,
           ),
-          if (classe.hasError) ..._classeIllisible(context),
+          if (erreurARemplacer(classe)) ..._classeIllisible(context),
           LignesRendezVous(lignes: lignes),
           if (c != null || onVoirHistorique != null) ...<Widget>[
             Ecart.vLg,
@@ -160,7 +161,9 @@ class CarteClasseSeance extends StatelessWidget {
         ],
       ),
     );
-    if (c == null || classe.hasError || seance.hasError) return carte;
+    if (c == null || erreurARemplacer(classe) || erreurARemplacer(seance)) {
+      return carte;
+    }
     // Un appui sur la carte, hors de ses boutons, ouvre la classe : chaque
     // bouton garde le sien, l'appui ne passe pas au travers. Au lecteur d'ecran
     // et au clavier, c'est « Voir la classe » qui le dit, une seule fois.
@@ -226,14 +229,22 @@ class _Seance extends ConsumerWidget {
   final VoidCallback? onRecharger;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    source: profil.eleveId,
+    valeurs: <AsyncValue<Object?>>[seance],
+    onReessayer: onReessayer,
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle discret = palette.inkMuted.applyTo(
       textes.bodyMedium ?? const TextStyle(),
     );
 
-    if (seance.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste ; un refus, oui.
+    if (erreurARemplacer(seance)) {
       final bool indisponible = seance.error is CapaciteIndisponible;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

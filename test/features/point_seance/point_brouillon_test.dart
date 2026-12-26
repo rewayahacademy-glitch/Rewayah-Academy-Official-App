@@ -188,7 +188,7 @@ void main() {
       depart: Routes.enseignantJournee,
       enseignant: service,
       autres: <Override>[
-        maintenantJourneeProvider.overrideWithValue(
+        heureEnseignantProvider.overrideWithValue(
           () => DateTime(2026, 11, 12, 20),
         ),
       ],
@@ -222,7 +222,9 @@ void main() {
       enseignant: FauxServiceEnseignant()
         ..groupesRendus = DonneesEnseignantDemo.groupes(),
     );
-    final Finder phrase = find.text(t.enseignant.journee.erreurPartiellePoints);
+    final Finder phrase = find.text(
+      t.enseignant.journee.erreurPartielleATerminer,
+    );
     expect(phrase, findsOneWidget);
     port.erreurListe = false;
     await tester.tap(find.text(t.commun.reessayer).first);

@@ -2,164 +2,56 @@ import 'package:flutter/foundation.dart';
 
 import 'library_resource.dart';
 
-/// Le motif geometrique d'une couverture calculee.
-///
-/// Quatre motifs, pas un de plus : au dela, deux couvertures voisines
-/// cesseraient d'etre distinguables d'un coup d'oeil, ce qui est precisement
-/// le defaut que la spec reproche a l'existant.
-enum MotifCouverture {
-  /// Des lignes obliques.
-  lignes,
+/// La sorte d'un document, telle qu'on la reconnait : elle choisit la couleur,
+/// le cadre et le signe de sa couverture (pilote, 24/12/2026 : « une couleur par
+/// type de document plutôt qu'au hasard »).
+enum SorteDocument {
+  /// Un texte, un PDF, une lecon.
+  document,
 
-  /// Des arcs concentriques.
-  arcs,
+  /// Une image.
+  image,
 
-  /// Une grille.
-  grille,
+  /// Un enregistrement.
+  audio,
 
-  /// Des points.
-  points,
+  /// Une video.
+  video,
+
+  /// Un lien vers un autre site.
+  lien;
+
+  /// La sorte d'une ressource de type [type]. Le Coran a sa propre couverture :
+  /// il ne passe pas ici.
+  static SorteDocument de(TypeRessource type) => switch (type) {
+    TypeRessource.quran ||
+    TypeRessource.texteStructure ||
+    TypeRessource.pdf ||
+    TypeRessource.lecon => document,
+    TypeRessource.image => image,
+    TypeRessource.audio => audio,
+    TypeRessource.video => video,
+    TypeRessource.lienExterne => lien,
+  };
 }
 
-/// La couverture d'une ressource : celle qui existe, ou celle qui se calcule.
-///
-/// **Le repli est controle et deterministe**, pas une grille d'icones
-/// generiques identiques (spec section 6.1). Trois axes se combinent :
-///
-/// - la **teinte**, tiree d'un ensemble borne de surfaces du theme ;
-/// - le **motif**, l'un des quatre ;
-/// - le **monogramme**, tire du titre court.
-///
-/// Seize combinaisons de teinte et de motif, chacune portant un monogramme
-/// different : deux ressources se distinguent donc avant meme qu'on lise leur
-/// titre, et la meme ressource a **toujours** la meme couverture, sur tous les
-/// appareils et apres chaque redemarrage.
-///
-/// **Le Coran garde sa teinte.** L'index 0 lui est reserve : le theme porte
-/// deja une paire `surfaceQuran` qui n'est employee nulle part ailleurs, et un
-/// mushaf qui changerait de couleur d'un catalogue a l'autre perdrait le seul
-/// repere que l'eleve a avant de savoir lire le titre.
-///
-/// **La palette administree existe.** `AppPalette.teintesIdentite` (decision
-/// D-18, plan d'integration Teaching Core section 9.2) fournit 32 teintes
-/// verifiees, partagees avec celle des groupes -- un seul lot ferme les deux
-/// demandes.
+/// Ce qui choisit la couverture d'une ressource : son type. Le Coran et les cinq
+/// livres de l'academie ont la leur (`CouvertureLivre`), un document depose avec
+/// une image a la sienne ; tout autre document porte le cadre de sa
+/// [SorteDocument], avec son titre ecrit dedans. La meme ressource a toujours
+/// la meme couverture, sur tous les appareils.
 @immutable
 class CouvertureRessource {
   /// Cree une couverture.
-  const CouvertureRessource({
-    required this.indexTeinte,
-    required this.motif,
-    required this.monogramme,
-    required this.type,
-    this.cleAsset,
-  });
+  const CouvertureRessource({required this.type});
 
-  /// La couverture d'une ressource, calculee une fois pour toutes.
-  factory CouvertureRessource.pour(LibraryResource ressource) {
-    final int graine = empreinte(ressource.id);
-    final bool coran = ressource.resourceType == TypeRessource.quran;
+  /// La couverture de [ressource].
+  factory CouvertureRessource.pour(LibraryResource ressource) =>
+      CouvertureRessource(type: ressource.resourceType);
 
-    return CouvertureRessource(
-      cleAsset: ressource.coverAsset,
-      // Le Coran prend l'index reserve ; les autres se repartissent sur les
-      // teintes restantes.
-      indexTeinte: coran ? 0 : 1 + graine % (nombreTeintes - 1),
-      motif: MotifCouverture
-          .values[graine ~/ nombreTeintes % MotifCouverture.values.length],
-      monogramme: monogrammeDe(ressource),
-      type: ressource.resourceType,
-    );
-  }
+  /// La couverture du Coran, sans ressource de catalogue (la salle).
+  const CouvertureRessource.coran() : type = TypeRessource.quran;
 
-  /// La couverture du Coran de la salle, sans ressource de catalogue : la
-  /// teinte reservee au Coran, le monogramme de son [titre].
-  factory CouvertureRessource.coran(String titre) => CouvertureRessource(
-    indexTeinte: 0,
-    motif:
-        MotifCouverture.values[empreinte(titre) ~/
-            nombreTeintes %
-            MotifCouverture.values.length],
-    monogramme: _initiales(titre),
-    type: TypeRessource.quran,
-  );
-
-  /// Le nombre de teintes disponibles. L'index 0 est reserve au Coran, les
-  /// 32 suivantes sont celles d'`AppPalette.teintesIdentite`.
-  static const int nombreTeintes = 33;
-
-  /// La cle de la couverture deposee, quand il y en a une.
-  final String? cleAsset;
-
-  /// La teinte retenue, dans `0 .. nombreTeintes - 1`.
-  final int indexTeinte;
-
-  /// Le motif retenu.
-  final MotifCouverture motif;
-
-  /// Le monogramme, une ou deux lettres.
-  final String monogramme;
-
-  /// Le type de la ressource, qui choisit l'icone de coin.
+  /// Le type de la ressource.
   final TypeRessource type;
-
-  /// Vrai quand la couverture est calculee faute d'asset depose.
-  bool get calculee => cleAsset == null;
-
-  /// La graine de depart de [empreinte].
-  static const int graineEmpreinte = 5381;
-
-  /// L'empreinte stable d'une chaine, sur 32 bits.
-  ///
-  /// **Pas `String.hashCode`** : celui de Dart n'est pas garanti stable d'une
-  /// execution a l'autre ni d'une plateforme a l'autre, et une couverture qui
-  /// changerait de couleur au redemarrage ne serait plus un repere.
-  ///
-  /// Le meme support aurait donc une couverture sur le web et une autre sur
-  /// mobile. Le multiplicateur retenu, 33, borne le produit a environ 1,4 x
-  /// 10^11 : exact partout.
-  static int empreinte(String graine) {
-    int h = graineEmpreinte;
-    for (final int unite in graine.codeUnits) {
-      h = ((h * 33) ^ unite) & 0xffffffff;
-    }
-    return h;
-  }
-
-  /// Le monogramme d'une ressource : une ou deux initiales.
-  ///
-  /// La cascade de replis est volontairement complete, parce que chacun de ses
-  /// crans est un cas reel : un titre court vide, un titre entierement
-  /// ponctue, un titre en arabe sans espace. Le dernier cran tire une lettre
-  /// de l'identifiant plutot que de rendre un point d'interrogation, pour que
-  /// deux ressources sans titre ne portent pas la meme vignette.
-  static String monogrammeDe(LibraryResource ressource) {
-    for (final String source in <String>[
-      ressource.shortTitle,
-      ressource.title,
-    ]) {
-      final String m = _initiales(source);
-      if (m.isNotEmpty) return m;
-    }
-    final String secours = ressource.id.replaceAll(RegExp(r'[^0-9A-Za-z]'), '');
-    return secours.isEmpty
-        ? '?'
-        : secours.substring(0, secours.length < 2 ? 1 : 2).toUpperCase();
-  }
-
-  static String _initiales(String texte) {
-    final List<String> mots = texte
-        .split(RegExp(r'\s+'))
-        .where((String m) => m.trim().isNotEmpty)
-        .toList(growable: false);
-    final StringBuffer sortie = StringBuffer();
-    for (final String mot in mots) {
-      if (sortie.length >= 2) break;
-      // La premiere lettre du mot, pas son premier caractere : un titre qui
-      // commence par un guillemet ne doit pas produire un guillemet.
-      final Match? lettre = RegExp(r'\p{L}', unicode: true).firstMatch(mot);
-      if (lettre != null) sortie.write(mot.substring(lettre.start, lettre.end));
-    }
-    return sortie.toString().toUpperCase();
-  }
 }

@@ -32,6 +32,8 @@ import '../../capture/outil_capture.dart'
 import '../../router/support_routeur.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show attendreAvisEchec, coucheAvisDeTest;
+import '../../support/listes_par_pages.dart'
+    show pageSuivante, piedDeListe, trancheMontree;
 import 'faux_annonces.dart';
 import 'support_annonces.dart';
 
@@ -53,6 +55,29 @@ class _LectureTenue extends FauxAnnonces {
     await reponse.future;
     await super.marquerLue(annonceId);
   }
+}
+
+/// [n] annonces de la Classe : an1, an2...
+FauxAnnonces _huit(int n) => FauxAnnonces(
+  parClasse: <String, List<AnnonceClasse>>{
+    _classe: <AnnonceClasse>[
+      for (int i = 1; i <= n; i++) annonceDeTest(id: 'an$i'),
+    ],
+  },
+);
+
+/// Les annonces a l'ecran, dans l'ordre.
+List<String> _montrees(WidgetTester tester) => <String>[
+  for (final CarteAnnonceClasse c in tester.widgetList<CarteAnnonceClasse>(
+    find.byType(CarteAnnonceClasse),
+  ))
+    c.annonce.id,
+];
+
+Future<void> _tourner(WidgetTester tester) async {
+  await tester.ensureVisible(pageSuivante);
+  await tester.tap(pageSuivante);
+  await stabiliser(tester);
 }
 
 Future<GoRouter> _monter(
@@ -189,6 +214,104 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // LISTES-SANS-FIN, point 4 (directeur, 25/12/2026 : « elle ne se finit
+    // jamais »).
+    testWidgets('huit annonces : trois a la fois, le nombre de toutes, et la '
+        'page ne s allonge pas', (WidgetTester tester) async {
+      await _monter(tester, port: _huit(3));
+      final double trois = tester
+          .getSize(find.byKey(AnnoncesDeClasse.cleSection))
+          .height;
+      expect(piedDeListe, findsNothing, reason: 'tout tient');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      final FauxAnnonces port = _huit(8);
+      await _monter(tester, port: port);
+      expect(_montrees(tester), <String>['an1', 'an2', 'an3']);
+      expect(
+        tester.widget<SectionHeader>(find.byType(SectionHeader)).compteur,
+        8,
+      );
+      expect(trancheMontree(tester), '1-3 sur 8');
+      expect(
+        tester.getSize(find.byKey(AnnoncesDeClasse.cleSection)).height - trois,
+        lessThan(100),
+        reason: 'le pied seulement',
+      );
+
+      await _tourner(tester);
+      expect(_montrees(tester), <String>['an4', 'an5', 'an6']);
+      await _tourner(tester);
+      expect(_montrees(tester), <String>['an7', 'an8']);
+      expect(trancheMontree(tester), '7-8 sur 8');
+      expect(pageSuivante, findsNothing);
+      expect(port.curseurs, <String?>[null, '3', '6']);
+    });
+
+    testWidgets('lue sur la deuxieme page : on y reste, et l annonce est lue', (
+      WidgetTester tester,
+    ) async {
+      final FauxAnnonces port = _huit(8);
+      await _monter(tester, port: port);
+      await _tourner(tester);
+      expect(find.byType(BadgeNonLu), findsNWidgets(3));
+      final Finder marquer = find.byKey(CarteAnnonceClasse.cleMarquerLue).first;
+      await tester.ensureVisible(marquer);
+      await tester.tap(marquer);
+      await stabiliser(tester);
+      expect(port.lues, <String>['an4']);
+      expect(_montrees(tester), <String>['an4', 'an5', 'an6']);
+      expect(trancheMontree(tester), '4-6 sur 8');
+      expect(find.byType(BadgeNonLu), findsNWidgets(2));
+      expect(port.curseurs.skip(2).toSet(), <String?>{
+        null,
+        '3',
+      }, reason: 'le serveur a la lecture : tout ce qui est montre se relit');
+    });
+
+    testWidgets('une autre classe repart de ses premieres annonces', (
+      WidgetTester tester,
+    ) async {
+      final FauxAnnonces port = _huit(8)
+        ..parClasse['c2'] = <AnnonceClasse>[
+          for (int n = 1; n <= 5; n++)
+            annonceDeTest(id: 'autre$n', classeId: 'c2'),
+        ];
+      final ValueNotifier<String> classe = ValueNotifier<String>(_classe);
+      addTearDown(classe.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[portAnnoncesProvider.overrideWithValue(port)],
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: ValueListenableBuilder<String>(
+                    valueListenable: classe,
+                    builder: (BuildContext _, String id, Widget? _) =>
+                        AnnoncesDeClasse(classeId: id),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await stabiliser(tester);
+      // Les deux classes deja lues : la seconde s'affiche sans attendre.
+      for (final String id in <String>['c2', _classe]) {
+        classe.value = id;
+        await stabiliser(tester);
+      }
+      await _tourner(tester);
+      expect(trancheMontree(tester), '4-6 sur 8');
+      classe.value = 'c2';
+      await stabiliser(tester);
+      expect(_montrees(tester), <String>['autre1', 'autre2', 'autre3']);
+      expect(trancheMontree(tester), '1-3 sur 5');
+    });
+
     testWidgets('echec : la section dit l echec, « Reessayer » relit', (
       WidgetTester tester,
     ) async {
@@ -209,6 +332,20 @@ void main() {
       await stabiliser(tester);
       expect(port.lectures, greaterThan(avant));
       expect(find.byType(CarteAnnonceClasse), findsOneWidget);
+    });
+
+    testWidgets('une relecture qui echoue garde les annonces deja lues', (
+      WidgetTester tester,
+    ) async {
+      final FauxAnnonces port = _huit(8);
+      await _monter(tester, port: port);
+      port.erreur = Exception('refus');
+      ProviderScope.containerOf(tester.element(find.byType(AnnoncesDeClasse)))
+          .invalidate(annoncesDeClasseProvider);
+      await stabiliser(tester);
+      expect(_montrees(tester), <String>['an1', 'an2', 'an3']);
+      expect(trancheMontree(tester), '1-3 sur 8');
+      expect(find.text(t.com.socle.composants.etats.erreurTitre), findsNothing);
     });
 
     testWidgets('« Marquer comme lue » enregistre, puis la carte est relue '

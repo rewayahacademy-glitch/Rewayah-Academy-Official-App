@@ -14,7 +14,6 @@ import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
-import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
@@ -353,18 +352,15 @@ Seance _seancePassee(String eleveId, String prenom, {required int jours}) {
 List<Override> _surchargesSuiviFoyer() => <Override>[
   for (final Override o in surchargesDemoTuteur(environnement: 'staging'))
     // ignore: invalid_use_of_visible_for_testing_member
-    if (o.origin != seancesDuSuiviProvider &&
-        // ignore: invalid_use_of_visible_for_testing_member
-        o.origin != presenceDuSuiviProvider)
-      o,
-  seancesDuSuiviProvider.overrideWith(
-    (Ref _) async => <Seance>[
-      _seancePassee(DonneesDemo.yusufId, 'Yusuf', jours: 2),
-      _seancePassee(DonneesDemo.aichaId, 'Aïcha', jours: 3),
-    ],
-  ),
-  presenceDuSuiviProvider.overrideWith(
-    (Ref _) async => const <PresenceParticipant>[],
+    if (o.origin != serviceSuiviProvider) o,
+  serviceSuiviProvider.overrideWithValue(
+    FauxServiceSuivi(
+      seancesRendues: <Seance>[
+        _seancePassee(DonneesDemo.yusufId, 'Yusuf', jours: 2),
+        _seancePassee(DonneesDemo.aichaId, 'Aïcha', jours: 3),
+      ],
+      maintenant: () => maintenantPays,
+    ),
   ),
 ];
 

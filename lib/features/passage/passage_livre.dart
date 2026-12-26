@@ -15,6 +15,7 @@ import '../../core/mouvement/passage_salle.dart' show FonduAuChangement;
 import '../../core/passage/passage.dart';
 import '../../core/passage/reperes_livres.g.dart';
 import '../../core/passage/suite_reperes.dart';
+import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -24,7 +25,6 @@ import '../../core/widgets/etat_de_page.dart';
 import '../../core/widgets/skeleton.dart';
 import '../livres_classe/feuilles_livre_classe.dart';
 import '../livres_classe/libelles_livre_classe.dart';
-import '../livres_classe/memoire_livres_classe.dart';
 import '../livres_classe/page_livre_classe.dart';
 import '../tc_mushaf/police_mushaf.dart';
 import 'cadre_passage.dart';
@@ -146,10 +146,15 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
     derniere = null;
   }
 
+  /// La taille que la personne a choisie pour ses livres, telle que l'appareil la
+  /// garde : la page n'attend pas le compte. Regarder un passage n'ecrit rien.
   Future<void> _seSouvenir() async {
-    final ReglageLivre? garde = await ref
-        .read(memoireLivresClasseProvider)
-        .reglage();
+    final LectureOuverte lecture = ref
+        .read(carnetLectureProvider.notifier)
+        .ouvrir(_livre.ressourceId);
+    await lecture.surAppareil;
+    final ReglageLivre? garde = ReglageLivre.depuis(lecture.lecture.mode);
+    lecture.fermer();
     if (mounted) setState(() => _reglage ??= garde ?? const ReglageLivre());
   }
 

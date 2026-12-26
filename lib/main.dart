@@ -289,6 +289,7 @@ import 'core/tc_bibliotheque/catalogue_supabase.dart';
 import 'core/tc_bibliotheque/donnees_catalogue.dart';
 import 'core/tc_bibliotheque/etapes_programme.dart';
 import 'core/tc_bibliotheque/etapes_programme_supabase.dart';
+import 'core/tc_bibliotheque/ma_lecture.dart';
 import 'core/tc_bibliotheque/versions_supabase.dart';
 import 'core/tc_bibliotheque/vignettes_ressource.dart';
 import 'core/tc_bibliotheque/vignettes_supabase.dart';
@@ -699,6 +700,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Les signets du Moushaf suivent la personne sur tous ses appareils.
   portSignetsProvider.overrideWithValue(
     SignetsSupabase(Supabase.instance.client),
+  ),
+  // La place lue et l'affichage aussi (`ma_lecture`, 20261226400100).
+  portMaLectureProvider.overrideWithValue(
+    MaLectureSupabase(Supabase.instance.client),
   ),
   // L'enseignant envoie sa photo publique, qui remplace l'envoi non branche de
   // photo_publique.dart.

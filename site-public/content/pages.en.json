@@ -34,6 +34,10 @@
       {
        "label": "See the family space",
        "href": "/fr/familles"
+      },
+      {
+       "label": "Learning the Quran as an adult",
+       "href": "/fr/adultes"
       }
      ]
     },
@@ -271,6 +275,171 @@
    "indexable": true,
    "status": "ready"
   },
+  "/fr/adultes": {
+   "title": "Online Quran classes for adult beginners | Rewayah",
+   "description": "18 or over, and not reading Arabic yet? Three sessions a week with the same teacher, in a class of {ouverture} to {adultes} adults. We start with the letters.",
+   "h1": "Learning the Quran as an adult",
+   "intro": "You can’t read Arabic yet, or you have forgotten what you once knew? We start with the very first letter, in a small class of adults.",
+   "sections": [
+    {
+     "id": "chemin",
+     "title": "From the first letter to reading the Quran",
+     "paragraphs": [
+      "A complete beginner goes through four stages, which we call the basics. We plan {prevues_18} weeks for them. By the end, you can read from the Quran and recite seventeen surahs, from Al-Fatiha to Az-Zalzalah.",
+      "Al-Fatiha does not wait until you can read. You learn it in the very first week, repeating after your teacher. The words of the prayer come next.",
+      "This is a plan, not a promise: it depends on how regularly you attend. The deadline is {limite_18} weeks."
+     ],
+     "points": [
+      "The letters",
+      "Reading with vowel marks",
+      "Reading from the Quran",
+      "The short surahs"
+     ],
+     "semaines": 18,
+     "links": [
+      {
+       "label": "How long each stage takes",
+       "href": "/fr/articles/combien-de-temps-pour-lire-le-coran"
+      }
+     ]
+    },
+    {
+     "id": "depart",
+     "title": "Can you already read a little?",
+     "paragraphs": [
+      "Tell us when you enrol. You may be starting with the letters, able to recognise them, reading slowly, or already reading the Quran: that is where we begin, and you will not go back over what you know.",
+      "Your teacher checks this starting point at the first session."
+     ]
+    },
+    {
+     "id": "classe",
+     "title": "A small class, adults only",
+     "paragraphs": [
+      "Classes are live, by video. There are {adultes} of you at most, all adults, with the same teacher from one session to the next. Everyone reads in turn; the teacher listens and corrects.",
+      "Reading in front of other people can be daunting at first. Your microphone and camera are off when you come in, and you unmute to read.",
+      "Depending on the class times, an adult class may be mixed, with men and women: the app tells you before you send your request."
+     ]
+    },
+    {
+     "id": "rythme",
+     "title": "Three sessions a week, and a little every day",
+     "paragraphs": [
+      "A session lasts an hour and a half, break included. You choose three days and a time, shown in your local time, and the class then sticks to them.",
+      "Between sessions, you revise for fifteen to twenty minutes a day. In all, allow about six and a half hours a week."
+     ]
+    },
+    {
+     "id": "avant",
+     "title": "Good to know before you enrol",
+     "points": [
+      "**If you miss a session.** You catch up on your own before the next one. There is no refund, because your place is kept for you.",
+      "**Your photo.** You can add one if you like. Your teacher, the students in your class, your household and the academy can see it.",
+      "**Your language.** You choose the one you want for the explanations. A class opens in it once enough students ask for it and a teacher is available.",
+      "**Your device.** A tablet or a computer is best, because the page of the Quran is easier to read. A phone works too."
+     ],
+     "links": [
+      {
+       "label": "How to enrol, step by step",
+       "href": "/fr/comment-ca-marche"
+      },
+      {
+       "label": "Help and common questions",
+       "href": "/fr/aide"
+      }
+     ]
+    },
+    {
+     "id": "en-bref",
+     "title": "The class at a glance",
+     "generated": "fiche-adulte"
+    }
+   ],
+   "cta": {
+    "label": "Enrol now",
+    "href": "/connexion"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
+  "/fr/poular": {
+   "title": "Quran classes taught in Pulaar (Fula, Fulfulde) | Rewayah",
+   "description": "You read and recite in Arabic; the teacher explains in Pulaar. Online Quran classes in small groups, for children from age 6 and for adults.",
+   "h1": "Quran classes, explained in Pulaar",
+   "intro": "The Quran is read and recited in Arabic. Your teacher, though, can explain everything in the language you speak at home.",
+   "sections": [
+    {
+     "id": "cours",
+     "title": "Read in Arabic, explained in Pulaar",
+     "paragraphs": [
+      "The teacher shows a letter, has the student repeat it, and corrects. When something needs explaining, it is explained in Pulaar.",
+      "“Move your tongue further back”, “make that vowel longer”, “stop here”: you grasp these at once in the language you speak at home. The student can keep their attention on the Quran."
+     ]
+    },
+    {
+     "id": "langue",
+     "title": "Ask for Pulaar when you enrol",
+     "paragraphs": [
+      "The app asks which language you would like for the explanations: choose “Pulaar (Fula)”. We direct you to a class in Pulaar as soon as a teacher is available.",
+      "It also asks for a second language, if you would like to give one. We only use it if no teacher is available in Pulaar.",
+      "A class opens once {ouverture} students have enrolled. You pay for the first month when you send your request, and you get it back in full if the class does not open."
+     ],
+     "links": [
+      {
+       "label": "How to enrol, step by step",
+       "href": "/fr/comment-ca-marche"
+      },
+      {
+       "label": "See prices",
+       "href": "/fr/tarifs"
+      }
+     ]
+    },
+    {
+     "id": "pour-qui",
+     "title": "For your child, or for you",
+     "paragraphs": [
+      "Children start at 6, in a class of {ouverture} to {enfants} students; adults learn in a class of {ouverture} to {adultes}. Three sessions a week, always with the same teacher.",
+      "The programme is the same as in our other languages: the letters, reading with vowel marks, reading from the Quran, then the short surahs."
+     ],
+     "links": [
+      {
+       "label": "For a child",
+       "href": "/fr/familles"
+      },
+      {
+       "label": "For an adult",
+       "href": "/fr/adultes"
+      }
+     ]
+    },
+    {
+     "id": "mot",
+     "title": "Pulaar, Pular, Fula, Fulfulde",
+     "paragraphs": [
+      "These are names for one language, spoken differently from one region to the next. If you are worried you might not understand the teacher, write to us before you enrol and tell us where your Pulaar comes from."
+     ],
+     "links": [
+      {
+       "label": "Contact us",
+       "href": "/fr/contact"
+      }
+     ]
+    },
+    {
+     "id": "livres",
+     "title": "The app and the books",
+     "paragraphs": [
+      "The app is available in English, French and Arabic. Every class uses the same books: the first is in Arabic, and the other four are explained in French. The teacher opens them on screen and talks about them in Pulaar."
+     ]
+    }
+   ],
+   "cta": {
+    "label": "Enrol now",
+    "href": "/connexion"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
   "/fr/cours": {
    "title": "Learn to read the Quran online: the programme | Rewayah",
    "description": "Start with the Arabic letters, then read and recite the Quran, and go on to memorise it if you choose. Online classes for children from age 6 and for adults.",
@@ -297,6 +466,12 @@
      "paragraphs": [
       "A complete beginner and someone who can already read do not start in the same place: we start from what the student knows.",
       "A few questions at enrolment suggest a starting point, and the teacher confirms it at the first session. Children are never placed in a class for adults."
+     ],
+     "links": [
+      {
+       "label": "Learning the Quran as an adult",
+       "href": "/fr/adultes"
+      }
      ]
     },
     {
@@ -305,7 +480,13 @@
      "paragraphs": [
       "It depends on age, and on how regularly each student attends. Here is what we plan for, with three sessions a week, and the deadline for each age group."
      ],
-     "generated": "durees"
+     "generated": "durees",
+     "links": [
+      {
+       "label": "How long each stage takes",
+       "href": "/fr/articles/combien-de-temps-pour-lire-le-coran"
+      }
+     ]
     },
     {
      "id": "methode",
@@ -321,7 +502,7 @@
      "id": "groupes",
      "title": "Three sessions a week",
      "paragraphs": [
-      "You tell us which language you would like for the explanations: Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and others depending on our teachers. A class opens in your language once enough students ask for it and a teacher is available.",
+      "You tell us which language you would like for the explanations: Pulaar (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and others depending on our teachers. A class opens in your language once enough students ask for it and a teacher is available.",
       "You also choose three days and a time, shown in your local time. The class then sticks to them."
      ],
      "links": [
@@ -332,6 +513,10 @@
       {
        "label": "See prices",
        "href": "/fr/tarifs"
+      },
+      {
+       "label": "Quran classes, explained in Pulaar",
+       "href": "/fr/poular"
       }
      ]
     },
@@ -617,6 +802,106 @@
    "cta": {
     "label": "Read the articles",
     "href": "#catalogue"
+   },
+   "indexable": true,
+   "status": "ready"
+  },
+  "/fr/articles/combien-de-temps-pour-lire-le-coran": {
+   "title": "How long does it take to learn to read the Quran? | Rewayah",
+   "description": "{prevues_18} weeks for an adult beginner, {prevues_14} to {prevues_6} for a child depending on age, with three sessions a week: how long we plan for, stage by stage.",
+   "h1": "How long does it take to learn to read the Quran?",
+   "intro": "It depends on age, on the number of sessions, and on what happens between them. Here is how long we plan for our students, and what they can do at the end of each stage.",
+   "sections": [
+    {
+     "id": "reponse",
+     "title": "The short answer",
+     "paragraphs": [
+      "With three sessions a week, we plan **{prevues_18} weeks** for an adult starting from scratch. Children need longer: **{prevues_14}** at ages 14 to 17, **{prevues_10}** at ages 10 to 13, and **{prevues_6}** at ages 6 to 9.",
+      "By the end, the student can read from the Quran and recite seventeen surahs from memory, from Al-Fatiha to Az-Zalzalah. That is what we call the basics.",
+      "These are plans, never promises. Each student also has a later deadline, to leave time to go back over anything that is not yet secure."
+     ]
+    },
+    {
+     "id": "etapes",
+     "title": "How many weeks for each stage?",
+     "generated": "etapes",
+     "paragraphs": [
+      "A beginner goes through four stages, always in the same order."
+     ]
+    },
+    {
+     "id": "savoir",
+     "title": "What students can do at the end of each stage",
+     "points": [
+      "**The letters.** They recognise the 28 letters in any order, at the start, in the middle and at the end of a word, and can pronounce them.",
+      "**Reading with vowel marks.** They read the short vowels and the long ones, then a whole word without spelling it out.",
+      "**Reading from the Quran.** They read a page of the Quran at a steady pace, following its signs.",
+      "**The short surahs.** They recite seventeen of them from memory without getting a word wrong, and keep the ones they learned first."
+     ]
+    },
+    {
+     "id": "un-mois",
+     "title": "Why do some people say “in a month”?",
+     "paragraphs": [
+      "Because they do not mean the same thing. After a month at our pace, an adult has learned the 28 letters and is starting to read them with their vowels, which is a fine start. Our weeks go further: all the way to reading a page of the Quran and reciting seventeen surahs."
+     ]
+    },
+    {
+     "id": "age",
+     "title": "Why does a child need more weeks than an adult?",
+     "paragraphs": [
+      "First, because the sessions are shorter: an hour before the age of 18, an hour and a half after that. Look at the last row of the table, which counts hours of class: an adult and a teenager are almost level.",
+      "Second, because a young child learns one thing at a time. From 6 to 9, it is only reading at first; Al-Fatiha and the first surahs come once the child reads with vowel marks. From the age of 10, Al-Fatiha is learned in the very first week."
+     ]
+    },
+    {
+     "id": "rythme",
+     "title": "What shortens the road, and what makes it longer",
+     "paragraphs": [
+      "**The number of sessions.** For an adult, the basics take {seances_18} sessions. At three a week, that is {prevues_18} weeks. At one a week, the same {seances_18} sessions take more than ten months, and each one starts with what has been forgotten.",
+      "**Revision at home.** Allow an hour a week from 6 to 9, an hour and a half from 10 to 13, and two hours after that. A quarter of an hour every day does more good than two hours the night before class.",
+      "**Someone to correct you.** Several Arabic letters do not exist in English. On your own, you can mispronounce them for a long time without hearing it; with a teacher, a mistake is corrected before it becomes a habit.",
+      "**Absences.** If you miss a session, you catch up on your own before the next one. Miss several in a row, and the whole stage falls behind."
+     ]
+    },
+    {
+     "id": "par-coeur",
+     "title": "And to memorise the whole Quran?",
+     "paragraphs": [
+      "That is another journey, and it begins after the basics. We do not put a figure on it: it depends on how much each person can learn and revise every day.",
+      "A little arithmetic gives an idea. The Quran printed in Madinah has 604 pages, nearly all of them fifteen lines long. One new page a day, without a single day off, takes a year and eight months. Ten lines a day take two and a half years, and five lines take five. On top of that comes the revision of the pages already learned, which grows month after month."
+     ]
+    },
+    {
+     "id": "source",
+     "title": "Where do these figures come from?",
+     "paragraphs": [
+      "From our own programme for the basics, as we follow it in class: three sessions a week, the same teacher, {enfants} children or {adultes} adults at most. They are what we plan for, not averages we have measured. If experience teaches us otherwise, we will correct this page."
+     ],
+     "links": [
+      {
+       "label": "The programme, stage by stage",
+       "href": "/fr/cours"
+      },
+      {
+       "label": "Learning the Quran as an adult",
+       "href": "/fr/adultes"
+      },
+      {
+       "label": "Teaching your child the Quran",
+       "href": "/fr/articles/apprendre-le-coran-a-son-enfant"
+      }
+     ]
+    }
+   ],
+   "date": "2026-12-25",
+   "auteur": {
+    "nom": "Rewayah Academy",
+    "href": "/fr/academie"
+   },
+   "cta": {
+    "label": "See the classes",
+    "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"

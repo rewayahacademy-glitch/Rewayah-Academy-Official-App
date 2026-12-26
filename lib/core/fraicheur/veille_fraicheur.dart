@@ -28,6 +28,8 @@ import '../../features/classe_tuteur/contexte_classe.dart'
     show contexteClasseProvider;
 import '../../features/classe_tuteur/planning_classe_page.dart'
     show planningClasseProvider;
+import '../../features/com_annonces/port_annonces.dart'
+    show annoncesDeClasseProvider;
 import '../../features/com_annonces/port_annonces_direction.dart'
     show mesAnnoncesProvider;
 import '../../features/com_messages/non_lus_messages.dart'
@@ -88,7 +90,7 @@ import '../offres/service_offres.dart'
 import '../planning/service_planning.dart' show seancesProvider;
 import '../point_seance/lecon_du_jour.dart' show leconDuJourProvider;
 import '../point_seance/port_point_seance.dart'
-    show etatsPointsProvider, historiqueSeancesProvider, pointsAFaireProvider;
+    show etatsPointsProvider, historiqueSeancesProvider;
 import '../priere/service_priere.dart' show pausePrevueProvider;
 import '../reseau/service_reseau.dart';
 import '../salle_attente/port_salle_attente.dart'
@@ -96,8 +98,8 @@ import '../salle_attente/port_salle_attente.dart'
 import '../seance_famille/port_seances_famille.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
-import '../suivi/groupes_seances.dart';
 import '../suivi/ma_progression.dart' show maProgressionProvider;
+import '../suivi/port_messages_academie.dart' show messagesAcademieProvider;
 import '../suivi/service_suivi.dart';
 import '../tc_groupe/port_groupes.dart';
 import '../tc_horloge/port_horloge_seance.dart' show horlogeGroupeProvider;
@@ -123,7 +125,6 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.invalidate(accueilAdulteProvider),
     (Ref ref) => ref.invalidate(groupesEnseignantProvider),
     (Ref ref) => ref.invalidate(membresGroupeEnseignantProvider),
-    (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
     // Un profil retire par la direction quitte ses classes ; une session
     // deja ouverte le montrait jusqu'a la reconnexion. Relus aussi au
     // retour sur un onglet ou dans l'application, et a « tirer pour
@@ -135,9 +136,11 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
   ],
   FamilleLecture.seances: <void Function(Ref)>[
-    (Ref ref) => ref.invalidate(seancesDeMonSuiviProvider),
-    (Ref ref) => ref.invalidate(seancesDuSuiviProvider),
-    (Ref ref) => ref.invalidate(presenceDuSuiviProvider),
+    // L'historique : le mois montre, le nombre de cours de chaque enfant, le
+    // cours ouvert. Seul ce qui est a l'ecran se relit.
+    (Ref ref) => ref.invalidate(moisDeCoursProvider),
+    (Ref ref) => ref.invalidate(nombresDeCoursProvider),
+    (Ref ref) => ref.invalidate(coursDuSuiviProvider),
     (Ref ref) => ref.invalidate(prochaineSeanceProvider),
     (Ref ref) => ref.invalidate(derniereSeanceProvider),
     // « La derniere fois », la page ou l'on reprend et le chemin : ce que le
@@ -150,12 +153,10 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.invalidate(seancesEnseignantProvider),
     (Ref ref) => ref.invalidate(rosterSeanceProvider),
     (Ref ref) => ref.invalidate(elevesASavoirProvider),
-    (Ref ref) => ref.invalidate(cahiersEnRetardProvider),
     // Une seance qui se termine attend son point : le bouton de l'accueil
     // et « A terminer » le disent sans geste.
-    (Ref ref) => ref.invalidate(pointsAFaireProvider),
+    (Ref ref) => ref.invalidate(aTerminerProvider),
     (Ref ref) => ref.invalidate(etatsPointsProvider),
-    (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
     (Ref ref) => ref.invalidate(accueilAdulteProvider),
     (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
   ],
@@ -174,6 +175,11 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     // La famille l'apprend de meme (`remplacement_pris`) : l'enseignant de la
     // seance se relit.
     (Ref ref) => ref.invalidate(seancesProvider),
+    // Une annonce de la classe et un message de l'academie arrivent par une
+    // notification : la liste ou elle mene se relit, meme deja ouverte une
+    // fois.
+    (Ref ref) => ref.invalidate(annoncesDeClasseProvider),
+    (Ref ref) => ref.invalidate(messagesAcademieProvider),
   ],
 };
 

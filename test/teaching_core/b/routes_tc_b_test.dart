@@ -29,10 +29,10 @@ void main() {
     final GoRoute racine = routes.first as GoRoute;
     expect(racine.path, RoutesTcB.bibliotheque);
     expect(racine.routes, hasLength(1));
-    expect(
-      (racine.routes.first as GoRoute).path,
-      ':${RoutesTcB.parametreRessource}',
-    );
+    final GoRoute ressource = racine.routes.first as GoRoute;
+    expect(ressource.path, ':${RoutesTcB.parametreRessource}');
+    // Le jeu d'un livre vit sous l'adresse du livre.
+    expect((ressource.routes.single as GoRoute).path, RoutesTcB.segmentJeu);
   });
 
   test('le groupe se compose en requete, jamais en segment de chemin', () {

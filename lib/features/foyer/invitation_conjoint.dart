@@ -41,6 +41,7 @@ import '../../core/finance/formulaire_paiement.dart';
 import '../../core/finance/formulaire_stripe.dart';
 import '../../core/finance/montant.dart';
 import '../../core/finance/politique_commerciale.dart';
+import '../../core/finance/situation_paiement.dart';
 import '../../core/finance/suivi_paiement.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -86,11 +87,13 @@ import '../acces_finance/acces_finance.dart'
 import '../compte/donnees_compte.dart'
     show dateLongue, identiteTitulaireProvider;
 import '../juridique/textes_juridiques.dart' show TexteJuridique;
+import 'bandeau_a_verifier.dart' show BandeauAVerifier, BandeauFraisAVerifier;
 import 'finances_foyer.dart'
     show financesFoyerProvider, politiqueActiveProvider;
 import 'invitation_envoyee.dart';
 import 'ligne_membre.dart' show dateEcheance;
 import 'photo_eleve.dart';
+import 'phrase_situation.dart';
 import 'place_adulte.dart';
 
 // Le cote du second adulte partage les briques privees de cette page (titre,
