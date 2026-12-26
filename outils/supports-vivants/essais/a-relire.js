@@ -98,6 +98,8 @@ const { chromium } = require("playwright");
   if (jeu) {
     await p.click("#aller"); await p.waitForTimeout(60);
     dit(await p.evaluate(() => { const r = document.querySelector("#jeu").getBoundingClientRect(); return r.top > -5 && r.top < innerHeight / 2; }) && (await p.$$eval("#jeu img", (I) => Promise.all(I.map((i) => { i.loading = "eager"; return i.decode().then(() => i.naturalWidth > 400 && i.alt.length > 10, () => false); })))).join() === Array(8).fill(true).join(), "« Continuer » mène ensuite au jeu ; ses huit images s'affichent, chacune avec ses mots");
+    // « Jouer » (JEU_LIEN) : au-dessus de la première image, assez grand pour un pouce, vers une page privée, et nulle part ailleurs.
+    if (await p.$("#jeu .jouer")) dit(await p.evaluate(() => { const L = [...document.querySelectorAll("#jeu a")], r = L[0].getBoundingClientRect(), im = document.querySelector("#jeu img").getBoundingClientRect(); return L.length === 1 && L[0].textContent === "Jouer" && /^https:\/\/claude\.ai\/artifact\/[\w-]+$/.test(L[0].getAttribute("href")) && r.height >= 48 && r.width >= 150 && r.bottom < im.top && r.bottom < innerHeight; }), "« Jouer » se voit avant les images, sans défiler, et mène à la page privée du jeu");
     await p.click('.choisir>[data-id="jeu-points"] [data-v="oui"]'); await p.waitForTimeout(80); jeuVu = 1;
     dit(garde["jeu-points"]?.reponse === "oui" && garde["jeu-points"].mots === "Le jeu « Les points »" && (await compte()) === comptes(0, 11, 5, 30), "« Oui » pour le jeu est gardé, et le compte baisse");
   }
