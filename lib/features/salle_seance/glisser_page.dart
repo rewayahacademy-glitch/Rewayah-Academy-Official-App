@@ -20,6 +20,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/mouvement/feuilletage.dart';
 import '../../core/tc_outils/etat_outils.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -43,8 +44,13 @@ class GlisserPage extends ConsumerStatefulWidget {
     this.messageSansDroit,
     this.cle,
     this.papier,
+    this.autour,
     super.key,
   });
+
+  /// Ce qui entoure la page sans la suivre (ses fleches) : le doigt peut en
+  /// partir. `null` : la page seule.
+  final Widget Function(Widget page)? autour;
 
   /// L'identite de la page montree (son numero). Apres un tour, la page partie
   /// reste hors de la vue jusqu'a ce que [cle] change (la page suivante est la)
@@ -75,8 +81,9 @@ class GlisserPage extends ConsumerStatefulWidget {
   /// Le support se lit de droite a gauche (mushaf, livre de lecture arabe).
   final bool droiteAGauche;
 
-  /// La part de la largeur a parcourir pour tourner la page sans elan.
-  static const double seuilDistance = 0.18;
+  /// La part de la largeur a parcourir pour tourner la page sans elan : celle
+  /// des livres et du Coran.
+  static const double seuilDistance = GesteDePage.part;
 
   /// L'elan (points par seconde) qui tourne la page meme sur un geste court.
   static const double seuilElan = 320;
@@ -99,7 +106,7 @@ class GlisserPage extends ConsumerStatefulWidget {
 }
 
 class _GlisserPageEtat extends ConsumerState<GlisserPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, SousLeDoigt {
   /// Le decalage de la page, en points : suivi du doigt, puis anime.
   late final AnimationController _decalage = AnimationController.unbounded(
     vsync: this,
@@ -139,6 +146,7 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
   /// La largeur de la page, lue pendant le geste (jamais pendant la
   /// construction : la taille n'y est pas encore connue).
   double _largeur = 0;
+  final GlobalKey _boite = GlobalKey();
 
   /// Le rappel qu'un glissement de signe [versLaDroite] declenche.
   VoidCallback? _action({required bool versLaDroite}) =>
@@ -175,37 +183,37 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
     _enAttenteDeLaSuivante = false;
   }
 
-  void _commencer(DragStartDetails _) {
+  @override
+  bool prendre() {
     // Pendant la sortie, un nouveau doigt ne l'arrete pas.
-    if (_enAttenteDeLaSuivante) return;
+    if (_enAttenteDeLaSuivante) return false;
     // Un geste pendant un retour le reprend la ou il est.
     _decalage.stop();
+    _largeur = _boite.currentContext?.size?.width ?? 0;
+    return true;
   }
 
-  void _suivre(DragUpdateDetails d) {
-    if (_enAttenteDeLaSuivante) return;
-    _largeur = context.size?.width ?? 0;
-    final double voulu =
-        _decalage.value + (d.primaryDelta ?? 0) * GlisserPage.suivi;
+  @override
+  void suivre(double dx) {
+    final double voulu = _decalage.value + dx * GlisserPage.suivi;
     // La page ne suit pas le doigt vers un cote ou il n'y a rien.
     final bool permis = _action(versLaDroite: voulu > 0) != null;
     _decalage.value = permis ? voulu.clamp(-_largeur, _largeur) : 0;
   }
 
-  void _lacher(DragEndDetails d) {
-    if (_enAttenteDeLaSuivante) return;
+  @override
+  void lacher(double chemin, double vitesse) {
+    if (!mounted) return;
     final double largeur = _largeur;
-    final double decalage = _decalage.value;
-    final double elan = d.primaryVelocity ?? 0;
-    final bool assezLoin =
-        largeur > 0 && decalage.abs() >= largeur * GlisserPage.seuilDistance;
-    final bool assezVite =
-        elan.abs() >= GlisserPage.seuilElan &&
-        (elan > 0) == (decalage > 0) &&
-        decalage != 0;
-    final VoidCallback? action = assezLoin || assezVite
-        ? _action(versLaDroite: decalage > 0)
-        : null;
+    final int cote = GesteDePage.tourne(
+      chemin: chemin,
+      vitesse: vitesse,
+      largeur: largeur,
+      elan: GlisserPage.seuilElan,
+    );
+    final VoidCallback? action = cote == 0
+        ? null
+        : _action(versLaDroite: cote > 0);
     if (action == null || largeur <= 0) {
       _revenir();
       return;
@@ -215,7 +223,7 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
     // appelee qu'une fois la page sortie. Mouvement reduit : tout de suite.
     _enAttenteDeLaSuivante = true;
     final int jeton = ++_sortie;
-    final double cible = decalage > 0 ? largeur : -largeur;
+    final double cible = cote * largeur;
     _decalage
         .animateTo(
           cible,
@@ -256,7 +264,9 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
     final bool actif =
         !outilRetenu &&
         (widget.onPrecedente != null || widget.onSuivante != null);
-    if (!actif) {
+    // Avec ce qui l'entoure, l'arbre ne change pas quand on prend un outil : la
+    // page garde son etat.
+    if (!actif && widget.autour == null) {
       if (outilRetenu || widget.messageSansDroit == null) return widget.child;
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -288,25 +298,20 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
         ),
       );
     }
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onHorizontalDragStart: _commencer,
-      onHorizontalDragUpdate: _suivre,
-      onHorizontalDragEnd: _lacher,
-      onHorizontalDragCancel: () {
-        if (!_enAttenteDeLaSuivante) _revenir();
-      },
-      child: AnimatedBuilder(
-        animation: _decalage,
-        child: widget.child,
-        builder: (BuildContext context, Widget? page) {
-          final double d = _decalage.value;
-          final double largeur = _largeur;
-          return Stack(
-            // La page et la feuille ne debordent jamais de la boite de la
-            // page : on les voit glisser l'une contre l'autre, comme un
-            // feuilletage.
-            clipBehavior: Clip.hardEdge,
+    final Widget page = AnimatedBuilder(
+      animation: _decalage,
+      child: widget.child,
+      builder: (BuildContext context, Widget? page) {
+        final double d = _decalage.value;
+        final double largeur = _largeur;
+        return ClipRect(
+          // La page et la feuille ne debordent jamais de la boite de la
+          // page : on les voit glisser l'une contre l'autre, comme un
+          // feuilletage, entre les fleches quand il y en a.
+          clipBehavior: d == 0 ? Clip.none : Clip.hardEdge,
+          child: Stack(
+            key: _boite,
+            clipBehavior: Clip.none,
             children: <Widget>[
               Transform.translate(
                 key: GlisserPage.clePage,
@@ -323,9 +328,14 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
                   ),
                 ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
+    );
+    return DoigtQuiGlisse(
+      sous: () => actif ? this : null,
+      souris: widget.autour == null,
+      child: widget.autour?.call(page) ?? page,
     );
   }
 }
