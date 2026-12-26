@@ -72,6 +72,7 @@ class _ListeSousDetailEtat extends State<ListeSousDetail> {
       contexte: () => context,
       // Ni dans un onglet quitte, ni sous une page empilee.
       enScene: () => TickerMode.getValuesNotifier(context).value.enabled,
+      detail: true,
     );
   }
 

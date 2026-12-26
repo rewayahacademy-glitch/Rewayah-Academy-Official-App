@@ -358,6 +358,12 @@ void main() {
         await retour(tester, navigateur);
         expect(routeur.state.matchedLocation, Routes.controleurHistorique);
         expect(find.text(h.sectionMission), findsOneWidget);
+        // « Avancer » rouvre le fil, et le retour rend encore ce controle.
+        expect(await navigateur.avance(), isTrue);
+        await stabiliser(tester);
+        expect(find.text('Message 3'), findsOneWidget);
+        await retour(tester, navigateur);
+        expect(find.text(h.sectionMission), findsOneWidget);
 
         // Le fil referme par sa fleche : l'adresse ne le dit plus, sans entree
         // de plus dans l'historique du navigateur.

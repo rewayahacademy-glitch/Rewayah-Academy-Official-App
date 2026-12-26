@@ -59,24 +59,26 @@ class NavigateurSimule {
         if (appel.method == 'routeInformationUpdated') {
           final Map<Object?, Object?> args =
               appel.arguments as Map<Object?, Object?>;
-          navigateur._publier(
-            (
-              adresse: '${args['uri'] ?? args['location']}',
-              etat: args['state'],
-            ),
-            remplacer: args['replace'] == true,
-          );
+          navigateur._publier((
+            adresse: '${args['uri'] ?? args['location']}',
+            etat: args['state'],
+          ), remplacer: args['replace'] == true);
         }
         return null;
       },
     );
     final bool Function() reculOrigine = reculerHistorique;
     final bool Function() avanceOrigine = RetourFermeFeuille.avancerHistorique;
+    final int? Function() rangOrigine = RetourFermeFeuille.rangCourant;
     reculerHistorique = navigateur._reculerDepuisLApplication;
-    RetourFermeFeuille.avancerHistorique = navigateur._avancerDepuisLApplication;
+    RetourFermeFeuille.avancerHistorique =
+        navigateur._avancerDepuisLApplication;
+    RetourFermeFeuille.rangCourant = () =>
+        navigateur.rang < 0 ? null : navigateur.rang;
     addTearDown(() {
       reculerHistorique = reculOrigine;
       RetourFermeFeuille.avancerHistorique = avanceOrigine;
+      RetourFermeFeuille.rangCourant = rangOrigine;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.navigation,
         null,
