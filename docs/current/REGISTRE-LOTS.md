@@ -23,6 +23,11 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   repart de zéro ; le même compte qui revient garde tout. Un refus de la séance, de la classe ou de l'horloge retire
   « Rejoindre ». **Limite** : une relecture réussie qui rend exactement la même valeur n'avance pas l'heure (erreur du côté
   prudent). **Reste** : la preuve en production.
+- **CONNEXION PAR CODE, UNE ENTRÉE ILLISIBLE DU NAVIGATEUR SE REMPLACE** (pilote, 25/12/2026) : À LIVRER, branche
+  `claude/connexion-par-code`, aucune migration. Deux onglets neufs ouverts ensemble rendaient illisible ce que l'application garde
+  dans le navigateur : l'élève restait bloqué, même avec un nouveau code. L'empreinte de l'appareil illisible se refait, un
+  jeton illisible compte comme absent : il redemande un code et entre. Sur téléphone, rien ne change : une lecture qui échoue
+  reste une erreur. **Reste** : la preuve en production, sur le navigateur d'un élève.
 - **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
   côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
   branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
