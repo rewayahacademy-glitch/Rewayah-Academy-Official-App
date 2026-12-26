@@ -18750,7 +18750,7 @@ class _Traductions$pointSeance$bienLa$ar extends Traductions$pointSeance$bienLa$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get sansReponse => 'لم يصلنا الردّ، وربما صُحّح الحضور. أغلق هذه النافذة وستُظهر لك الصفحة ذلك.';
+	@override String get sansReponse => 'لم يصلنا الرد، وربما صُحّح الحضور. أغلق هذه النافذة وستُظهر لك الصفحة ذلك.';
 	@override String get invitation => 'هل حضر فعلًا طالب سُجّل غائبًا؟ المس اسمه.';
 	@override String titre({required Object prenom}) => 'هل كان ⁨${prenom}⁩ حاضرًا؟';
 	@override String get aide => 'اذكر لماذا لم يُحتسب حضوره. ستقرأ الإدارة هذا السبب.';
