@@ -428,6 +428,37 @@ void main() {
       );
     });
 
+    testWidgets('la date est fixee, mais la relecture rate : la ligne dit la '
+        'date, et ne se touche plus', (WidgetTester tester) async {
+      final _Reportees port = _Reportees();
+      await _monter(tester, port: port);
+      await _ouvrirFeuille(tester);
+      await _choisirJourEtHeure(tester);
+      port.echec = true;
+      await _confirmer(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final Finder ligne = find.byKey(
+        const ValueKey<String>('seance-reportee-r-1'),
+      );
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.textContaining(
+            p.fixee(quand: quandSeanceReportee(DateTime(2030, 1, 15, 18))),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: ligne, matching: find.textContaining(p.fixer)),
+        findsNothing,
+      );
+      await tester.tap(ligne);
+      await _laisser(tester);
+      expect(find.text(p.feuilleTitre), findsNothing);
+    });
+
     testWidgets('sans jour ni heure, la feuille le dit, rien ne part', (
       WidgetTester tester,
     ) async {

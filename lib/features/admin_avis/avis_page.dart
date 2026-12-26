@@ -216,6 +216,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
 
   String? _enCours;
   RetourAvisAdmin? _retour;
+  final PageApresGestes<PageAvecAttente<AvisAdmin>> _gestes =
+      PageApresGestes<PageAvecAttente<AvisAdmin>>();
   RetourLien? _retourLien;
 
   final TextEditingController _libelle = TextEditingController();
@@ -328,6 +330,16 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     setState(() {
       _enCours = null;
       _retour = retour;
+      if (_retourBon(retour)) {
+        _gestes.confirmer(
+          (PageAvecAttente<AvisAdmin> p) => p.changee(
+            (AvisAdmin x) => x.id == a.id
+                ? x.decide(statut, le: _maintenant(), motif: motif)
+                : x,
+            decidees: a.statut == StatutAvis.enAttente ? 1 : 0,
+          ),
+        );
+      }
     });
   }
 
@@ -599,6 +611,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
           lecture: (String? curseur) =>
               avisAdminProvider((statut: _filtre, curseur: curseur)),
           filtre: _filtre,
+          gestes: _gestes,
           squelette: const Skeleton.liste(lignes: 3),
           titreEchec: a.erreur,
           piedToujours: true,
@@ -741,7 +754,9 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
           ),
           Ecart.vSm,
           Text(
-            f.creeValable(date: dateDeLAppareil(cree.expireLe)),
+            f.creeValable(
+              date: dateDansLaPhrase(dateAnneeAuBesoin(cree.expireLe)),
+            ),
             style: textes.bodySmall,
           ),
           Ecart.vLg,
@@ -944,27 +959,27 @@ class _CarteAvis extends StatelessWidget {
           Ecart.vSm,
           LigneCleValeur(
             cle: a.champs.depose,
-            valeur: dateDeLAppareil(x.deposeLe),
+            valeur: dateAnneeAuBesoin(x.deposeLe),
           ),
           if (accord != null) ...<Widget>[
             Ecart.vSm,
             LigneCleValeur(
               cle: a.champs.accord,
-              valeur: dateDeLAppareil(accord),
+              valeur: dateAnneeAuBesoin(accord),
             ),
           ],
           if (modere != null) ...<Widget>[
             Ecart.vSm,
             LigneCleValeur(
               cle: a.champs.modere,
-              valeur: dateDeLAppareil(modere),
+              valeur: dateAnneeAuBesoin(modere),
             ),
           ],
           if (publie != null) ...<Widget>[
             Ecart.vSm,
             LigneCleValeur(
               cle: a.champs.publie,
-              valeur: dateDeLAppareil(publie),
+              valeur: dateAnneeAuBesoin(publie),
             ),
           ],
           if (motif != null && motif.trim().isNotEmpty) ...<Widget>[
@@ -1072,11 +1087,11 @@ class _CarteLien extends StatelessWidget {
           ),
           Ecart.vXs,
           Text(
-            f.fin(date: dateDeLAppareil(l.expireLe)),
+            f.fin(date: dateDansLaPhrase(dateAnneeAuBesoin(l.expireLe))),
             style: textes.bodySmall,
           ),
           Text(
-            f.cree(date: dateDeLAppareil(l.creeLe)),
+            f.cree(date: dateDansLaPhrase(dateAnneeAuBesoin(l.creeLe))),
             style: textes.bodySmall,
           ),
           if (l.actif && (enCours || !occupe)) ...<Widget>[

@@ -13,12 +13,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
+import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
+import 'package:rewayah_academy/core/capacites/port_avis.dart';
 import 'package:rewayah_academy/core/capacites/port_courriels.dart';
 import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
+import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -27,9 +34,17 @@ import 'package:rewayah_academy/core/suivi/port_messages_academie.dart';
 import 'package:rewayah_academy/core/tc_observation/port_historique_observations.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/admin_avis/avis_page.dart';
+import 'package:rewayah_academy/features/admin_courriels/courriels_page.dart';
+import 'package:rewayah_academy/features/admin_suppressions/suppressions_page.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
+import 'package:rewayah_academy/features/compte/donnees_compte.dart';
+import 'package:rewayah_academy/features/controleur/compte_rendu_controle.dart';
+import 'package:rewayah_academy/features/controleur/echanges_controleur.dart';
+import 'package:rewayah_academy/features/controleur/historique_controleur.dart';
 import 'package:rewayah_academy/features/demo/capacites/courriels_demonstration.dart';
 import 'package:rewayah_academy/features/demo/capacites/langues_communication_demonstration.dart';
+import 'package:rewayah_academy/features/foyer/fiche/mouvements_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
 
 import '../features/com_annonces/faux_annonces.dart';
@@ -328,6 +343,157 @@ List<LigneATerminer> _aTerminer({bool arabe = false}) {
   ];
 }
 
+const List<String> _classes = <String>['An-Nour', 'Al-Fajr', 'Al-Ikhlas'];
+const List<String> _classesArabes = <String>['النور', 'الفجر', 'الإخلاص'];
+
+/// 45 controles, un tous les trois jours ; le premier reste a terminer.
+List<RapportControle> _controles({required bool arabe}) => <RapportControle>[
+  for (int i = 0; i < 45; i++)
+    RapportControle(
+      id: 'r$i',
+      missionId: 'm$i',
+      classe: (arabe ? _classesArabes : _classes)[i % 3],
+      enseignant: (arabe ? _enseignantsArabes : _enseignants)[i % 7],
+      debut: DateTime.now().subtract(Duration(days: 1 + i * 3, hours: i % 4)),
+      dureeObservee: Duration(minutes: 12 + i % 9),
+      statut: switch (i) {
+        0 => StatutRapport.aTerminer,
+        4 || 11 => StatutRapport.complementAjoute,
+        _ => StatutRapport.envoye,
+      },
+      seanceId: 's$i',
+      choix: ChoixCompteRendu.rienASignaler,
+    ),
+];
+
+List<ResumeFilEchange> _fils({required bool arabe}) => <ResumeFilEchange>[
+  for (int i = 0; i < 45; i++)
+    ResumeFilEchange(
+      id: 'f$i',
+      missionId: 'm$i',
+      classe: (arabe ? _classesArabes : _classes)[i % 3],
+      debutMission: DateTime.now().subtract(Duration(days: 1 + i * 3)),
+      etat: i < 2 ? EtatFilEchange.reponseRecue : EtatFilEchange.enAttente,
+      dernierMessage: DateTime.now().subtract(Duration(days: i * 3, hours: 2)),
+    ),
+];
+
+/// Treize mois : une recharge, la mensualite, une remise, chaque mois.
+List<MouvementProfil> _mouvements() => <MouvementProfil>[
+  for (int i = 0; i < 39; i++)
+    MouvementProfil(
+      id: 'm$i',
+      date: DateTime(
+        2026,
+        12 - i ~/ 3,
+        i % 3 == 0 ? 3 : 1,
+        i % 3 == 0 ? 18 : 0,
+      ),
+      nature: switch (i % 3) {
+        0 => NatureMouvement.recharge,
+        1 => NatureMouvement.remise,
+        _ => NatureMouvement.debitPeriode,
+      },
+      montant: Montant(switch (i % 3) {
+        0 => 5225,
+        1 => 275,
+        _ => -5500,
+      }, 'USD'),
+      periode: i % 3 == 0 ? null : DateTime(2026, 12 - i ~/ 3),
+    ),
+];
+
+List<PaiementFoyer> _paiements() => <PaiementFoyer>[
+  for (int i = 0; i < 47; i++)
+    PaiementFoyer(
+      id: 'p$i',
+      montantMineur: i.isEven ? 10450 : 5225,
+      devise: 'USD',
+      statutServeur: 'confirme',
+      date: DateTime(2026, 12 - i, 3, 18, 5 + i % 50),
+      justificatifDisponible: true,
+    ),
+];
+
+List<SeanceReportee> _reportees({required bool arabe}) => <SeanceReportee>[
+  for (int i = 0; i < 7; i++)
+    SeanceReportee(
+      id: 'r$i',
+      seanceId: 's$i',
+      classe: (arabe ? _classesArabes : _classes)[i % 3],
+      debut: DateTime(2026, 12, 20 + i, 17).toUtc(),
+      fin: DateTime(2026, 12, 20 + i, 18).toUtc(),
+      fuseau: 'Europe/Paris',
+      enseignant: (arabe ? _enseignantsArabes : _enseignants)[i],
+      proposee: DateTime(2026, 12, 30, 17 + i % 3).toUtc(),
+      echeance: DateTime(2026, 12, 27 + i % 2, 17).toUtc(),
+    ),
+];
+
+List<DemandeSuppressionAdmin> _suppressions({required bool arabe}) =>
+    <DemandeSuppressionAdmin>[
+      for (int i = 0; i < 46; i++)
+        DemandeSuppressionAdmin(
+          id: 'd$i',
+          statut: switch (i) {
+            < 3 => StatutSuppression.enAttente,
+            _ when i % 4 == 0 => StatutSuppression.annulee,
+            _ => StatutSuppression.traitee,
+          },
+          matricule: 'RA-26-${4100 + i * 37}',
+          prenom: (arabe ? _enseignantsArabes : _enseignants)[i % 7],
+          nom: '',
+          role: AppRole.guardian,
+          delaiJours: 14,
+          demandeeLe: DateTime(2026, 12, 20 - i),
+          echeanceLe: DateTime(2027, 1, 3 - i),
+          annuleeLe: i > 2 && i % 4 == 0 ? DateTime(2026, 12, 22 - i) : null,
+          traiteeLe: i > 2 && i % 4 != 0 ? DateTime(2026, 12, 24 - i) : null,
+          delaiEcoule: i == 0,
+          elevesDuFoyer: i < 3 ? 1 + i : 0,
+        ),
+    ];
+
+List<AvisAdmin> _avis({required bool arabe}) => <AvisAdmin>[
+  for (int i = 0; i < 47; i++)
+    AvisAdmin(
+      id: 'a$i',
+      lienLibelle: arabe ? 'عائلات أكتوبر' : 'Familles octobre',
+      nomAffiche: (arabe ? _enseignantsArabes : _enseignants)[i % 7],
+      qualite: QualiteAvis.parent,
+      pays: 'FR',
+      depuis: DateTime(2026, 9),
+      note: 4 + i % 2,
+      texte: arabe
+          ? 'الدروس منتظمة والمعلمون صبورون.'
+          : 'Les cours sont réguliers et les enseignants sont patients.',
+      accordPublicLe: DateTime(2026, 12, 20),
+      statut: StatutAvis.enAttente,
+      deposeLe: DateTime(2026, 12, 25 - i),
+    ),
+];
+
+List<EvaluationAdmin> _evaluations({required bool arabe}) => <EvaluationAdmin>[
+  for (int i = 0; i < 64; i++)
+    EvaluationAdmin(
+      id: 'e$i',
+      studentId: 's$i',
+      identifiant: 'RA-26-${4100 + i}',
+      prenom: (arabe ? _enseignantsArabes : _enseignants)[i % 7],
+      nom: null,
+      niveauId: 'n',
+      niveauNomHumain: arabe ? 'القراءة' : 'Lecture',
+      type: i % 9 == 4
+          ? TypeEvaluation.certification
+          : TypeEvaluation.periodique,
+      statut: i < 12 ? StatutEvaluation.planifiee : StatutEvaluation.realisee,
+      datePrevue: DateTime(2027, 1, 12 - i),
+      dateRealisee: i < 12 ? null : DateTime(2027, 1, 12 - i),
+      resultat: i < 12 ? null : ResultatEvaluation.reussi,
+      notes: null,
+    ),
+];
+
 void main() {
   group('Listes par pages', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -448,7 +614,7 @@ void main() {
         await _direction(
           tester,
           route: Routes.adminOperationsCourriels,
-          taille: Size(taille.width, 1200),
+          taille: Size(taille.width, 2300),
           langue: langue,
           plus: <Override>[
             portCourrielsProvider.overrideWithValue(
@@ -461,10 +627,10 @@ void main() {
         );
         await choisirSection(tester, t.courriels.admin.sections.file);
         await stabiliser(tester);
-        await _png(tester, 'courriels_haut_$nom');
-        await tester.ensureVisible(pageSuivante);
+        await _png(tester, 'courriels_$nom');
+        await tester.tap(find.byKey(CourrielsAdminPage.ligneKey('c2')));
         await stabiliser(tester);
-        await _png(tester, 'courriels_bas_$nom');
+        await _png(tester, 'courriel_ouvert_$nom');
       });
 
       testWidgets('a terminer $nom', (WidgetTester tester) async {
@@ -499,6 +665,140 @@ void main() {
         );
         await _png(tester, 'tableau_$nom');
       });
+    }
+
+    for (final (String nom, double largeur, AppLocale langue)
+        in <(String, double, AppLocale)>[
+          ('390_fr', 390, AppLocale.fr),
+          ('390_ar', 390, AppLocale.ar),
+          ('1440_fr', 1440, AppLocale.fr),
+        ]) {
+      final bool arabe = langue == AppLocale.ar;
+      final bool etroit = largeur < 600;
+
+      for (final (String page, String route, double haut)
+          in <(String, String, double)>[
+            ('historique', Routes.controleurHistorique, etroit ? 2700 : 1900),
+            ('echanges', Routes.controleurEchanges, etroit ? 2500 : 1900),
+          ]) {
+        testWidgets('controleur, $page $nom', (WidgetTester tester) async {
+          await _monter(
+            tester,
+            surchargesRouteur(
+              FausseSourceSession(sessionActive(AppRole.controller)),
+            ),
+            route: route,
+            taille: Size(largeur, haut),
+            langue: langue,
+            plus: <Override>[
+              rapportsControleurProvider.overrideWith(
+                (Ref _, ({FiltreRapports filtre, String? curseur}) cle) async =>
+                    PageRapports.enMemoire(
+                      _controles(arabe: arabe),
+                      cle.filtre,
+                      curseur: cle.curseur,
+                    ),
+              ),
+              filsControleurProvider.overrideWith(
+                (Ref _, String? curseur) async =>
+                    pageDe(_fils(arabe: arabe), curseur: curseur),
+              ),
+            ],
+          );
+          await _png(tester, 'controleur_${page}_$nom');
+        });
+      }
+
+      for (final (String page, String route, double haut)
+          in <(String, String, double)>[
+            (
+              'mouvements',
+              Routes.ficheEleveSousPage(DonneesDemo.aichaId, 'mouvements'),
+              etroit ? 2300 : 1700,
+            ),
+            (
+              'paiements',
+              Routes.compteTuteurSousPage('paiements'),
+              etroit ? 2600 : 2300,
+            ),
+          ]) {
+        testWidgets('famille, $page $nom', (WidgetTester tester) async {
+          await _monter(
+            tester,
+            surchargesDemoTuteur(environnement: 'staging'),
+            route: route,
+            taille: Size(largeur, haut),
+            langue: langue,
+            plus: <Override>[
+              mouvementsProfilProvider.overrideWith(
+                (Ref _, PageDeMouvements page) async =>
+                    pageDe(_mouvements(), curseur: page.curseur),
+              ),
+              paiementsFoyerProvider.overrideWith(
+                (Ref _, String? curseur) async =>
+                    pageDe(_paiements(), curseur: curseur),
+              ),
+            ],
+          );
+          await _png(tester, 'famille_${page}_$nom');
+        });
+      }
+
+      for (final (String page, String route, double haut)
+          in <(String, String, double)>[
+            ('seances', Routes.adminOperationsPlanning, etroit ? 1500 : 1300),
+            (
+              'suppressions',
+              Routes.adminPersonnesSuppressions,
+              etroit ? 1900 : 1500,
+            ),
+            ('avis', Routes.adminOperationsAvis, etroit ? 1900 : 1500),
+            (
+              'evaluations',
+              Routes.adminPedagogieEvaluations,
+              etroit ? 2900 : 1700,
+            ),
+          ]) {
+        testWidgets('direction, $page $nom', (WidgetTester tester) async {
+          await _direction(
+            tester,
+            route: route,
+            taille: Size(largeur, haut),
+            langue: langue,
+            plus: <Override>[
+              seancesReporteesProvider.overrideWith(
+                (Ref _, String? curseur) async => pageDe(
+                  _reportees(arabe: arabe),
+                  curseur: curseur,
+                  taille: 3,
+                ),
+              ),
+              suppressionsAdminProvider.overrideWith(
+                (Ref _, String? curseur) async => PageAvecAttente(
+                  pageDe(_suppressions(arabe: arabe), curseur: curseur),
+                  attendent: 3,
+                ),
+              ),
+              avisAdminProvider.overrideWith(
+                (Ref _, ({StatutAvis? statut, String? curseur}) cle) async =>
+                    PageAvecAttente(
+                      pageDe(_avis(arabe: arabe), curseur: cle.curseur),
+                      attendent: 47,
+                    ),
+              ),
+              pageEvaluationsProvider.overrideWith(
+                (Ref _, ({VueEvaluations vue, String? curseur}) cle) async =>
+                    pageEvaluationsDe(
+                      _evaluations(arabe: arabe),
+                      cle.vue,
+                      curseur: cle.curseur,
+                    ),
+              ),
+            ],
+          );
+          await _png(tester, 'direction_${page}_$nom');
+        });
+      }
     }
   });
 }

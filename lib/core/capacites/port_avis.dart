@@ -323,6 +323,29 @@ class AvisAdmin {
 
   /// La publication.
   final DateTime? publieLe;
+
+  /// Le meme avis, apres la decision [decision].
+  AvisAdmin decide(
+    StatutAvis decision, {
+    required DateTime le,
+    String? motif,
+  }) => AvisAdmin(
+    id: id,
+    lienLibelle: lienLibelle,
+    nomAffiche: nomAffiche,
+    qualite: qualite,
+    pays: pays,
+    depuis: depuis,
+    note: note,
+    titre: titre,
+    texte: texte,
+    accordPublicLe: accordPublicLe,
+    statut: decision,
+    motif: motif,
+    deposeLe: deposeLe,
+    modereLe: le,
+    publieLe: decision == StatutAvis.publie ? le : publieLe,
+  );
 }
 
 /// Les avis (contrat de la migration 20261019120000).

@@ -199,6 +199,29 @@ class EvaluationAdmin {
     ].whereType<String>().join(' ').trim();
     return complet.isEmpty ? identifiant : complet;
   }
+
+  /// La meme evaluation, une fois son resultat enregistre ou son annulation
+  /// faite.
+  EvaluationAdmin apres(
+    StatutEvaluation fait, {
+    DateTime? realiseeLe,
+    ResultatEvaluation? resultat,
+    String? notes,
+  }) => EvaluationAdmin(
+    id: id,
+    studentId: studentId,
+    identifiant: identifiant,
+    prenom: prenom,
+    nom: nom,
+    niveauId: niveauId,
+    niveauNomHumain: niveauNomHumain,
+    type: type,
+    statut: fait,
+    datePrevue: datePrevue,
+    dateRealisee: realiseeLe,
+    resultat: resultat,
+    notes: notes ?? this.notes,
+  );
 }
 
 /// Une page de la liste, et le nombre de lignes de chaque vue.
@@ -236,6 +259,31 @@ class PageEvaluations extends PageCurseur<EvaluationAdmin> {
 
   /// Le nombre de lignes de chaque vue, compte par le serveur.
   final Map<VueEvaluations, int> comptes;
+
+  /// La meme page une fois l'evaluation planifiee devenue [faite], ses nombres
+  /// compris.
+  PageEvaluations apresGeste(EvaluationAdmin faite) => PageEvaluations(
+    lignes: <EvaluationAdmin>[
+      for (final EvaluationAdmin e in lignes) e.id == faite.id ? faite : e,
+    ],
+    total: total,
+    suivant: suivant,
+    taille: taille,
+    comptes: <VueEvaluations, int>{
+      for (final MapEntry<VueEvaluations, int>(:VueEvaluations key, :int value)
+          in comptes.entries)
+        key: switch (key) {
+          VueEvaluations.planifiees => value - 1,
+          VueEvaluations.realisees
+              when faite.statut == StatutEvaluation.realisee =>
+            value + 1,
+          VueEvaluations.annulees
+              when faite.statut == StatutEvaluation.annulee =>
+            value + 1,
+          _ => value,
+        },
+    },
+  );
 }
 
 /// La gestion des evaluations par l'administration.

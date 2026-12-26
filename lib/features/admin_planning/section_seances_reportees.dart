@@ -58,12 +58,37 @@ String? phraseProposition(SeanceReportee s) {
 }
 
 /// La section, ou rien.
-class SectionSeancesReportees extends ConsumerWidget {
+class SectionSeancesReportees extends ConsumerStatefulWidget {
   /// Cree la section.
   const SectionSeancesReportees({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SectionSeancesReportees> createState() =>
+      _SectionSeancesReporteesEtat();
+}
+
+class _SectionSeancesReporteesEtat
+    extends ConsumerState<SectionSeancesReportees> {
+  final PageApresGestes<PageCurseur<SeanceReportee>> _gestes =
+      PageApresGestes<PageCurseur<SeanceReportee>>();
+
+  void _fixer(SeanceReportee s) => ouvrirNouvelleDate(
+    context,
+    s,
+    apresFixee: (DateTime date) {
+      if (!mounted) return;
+      setState(
+        () => _gestes.confirmer(
+          (PageCurseur<SeanceReportee> p) => p.changee(
+            (SeanceReportee x) => x.id == s.id ? x.avecDate(date) : x,
+          ),
+        ),
+      );
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) {
     final p = t.snt.planning;
     final TextTheme textes = Theme.of(context).textTheme;
     final AsyncValue<PageCurseur<SeanceReportee>> premiere = ref.watch(
@@ -77,6 +102,7 @@ class SectionSeancesReportees extends ConsumerWidget {
       child: ListeParPages<PageCurseur<SeanceReportee>>(
         key: const ValueKey<String>('seances-reportees'),
         lecture: seancesReporteesProvider.call,
+        gestes: _gestes,
         squelette: const Skeleton.liste(lignes: 3),
         titreEchec: p.erreurLecture,
         etatEchec: (Object _, VoidCallback? reessayer) => EtatSysteme(
@@ -107,11 +133,12 @@ class SectionSeancesReportees extends ConsumerWidget {
                 description: <String>[
                   p.ligneQuand(quand: quandSeanceReportee(s.debut)),
                   libelleEnseignantPlanning(s.enseignant),
-                  ?phraseProposition(s),
-                  p.fixer,
+                  if (s.fixee case final DateTime date)
+                    p.fixee(quand: quandSeanceReportee(date))
+                  else ...<String>[?phraseProposition(s), p.fixer],
                 ].join('\n'),
-                lien: true,
-                onPress: () => ouvrirNouvelleDate(context, s),
+                lien: s.fixee == null,
+                onPress: s.fixee == null ? () => _fixer(s) : null,
               ),
           ],
         ),

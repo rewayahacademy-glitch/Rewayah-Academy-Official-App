@@ -120,6 +120,8 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
   SectionSuppressions _section = SectionSuppressions.demandes;
   String? _enCours;
   RetourSuppression? _retour;
+  final PageApresGestes<PageAvecAttente<DemandeSuppressionAdmin>> _gestes =
+      PageApresGestes<PageAvecAttente<DemandeSuppressionAdmin>>();
 
   bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
 
@@ -190,6 +192,15 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
     setState(() {
       _enCours = null;
       _retour = retour;
+      if (retour == RetourSuppression.traitee) {
+        _gestes.confirmer(
+          (PageAvecAttente<DemandeSuppressionAdmin> p) => p.changee(
+            (DemandeSuppressionAdmin x) =>
+                x.id == d.id ? x.traitee(le: DateTime.now()) : x,
+            decidees: 1,
+          ),
+        );
+      }
     });
   }
 
@@ -253,6 +264,7 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
                 ListeParPages<PageAvecAttente<DemandeSuppressionAdmin>>(
                   key: const ValueKey<String>('suppressions-bloc'),
                   lecture: suppressionsAdminProvider.call,
+                  gestes: _gestes,
                   squelette: const Skeleton.liste(lignes: 3),
                   titreEchec: a.erreur,
                   piedToujours: true,
@@ -431,15 +443,21 @@ class _CarteSuppression extends StatelessWidget {
           Ecart.vSm,
           LigneCleValeur(
             cle: a.demandeeLe,
-            valeur: dateDeLAppareil(d.demandeeLe),
+            valeur: dateAnneeAuBesoin(d.demandeeLe),
           ),
           if (annulee != null) ...<Widget>[
             Ecart.vSm,
-            LigneCleValeur(cle: a.annuleeLe, valeur: dateDeLAppareil(annulee)),
+            LigneCleValeur(
+              cle: a.annuleeLe,
+              valeur: dateAnneeAuBesoin(annulee),
+            ),
           ],
           if (traitee != null) ...<Widget>[
             Ecart.vSm,
-            LigneCleValeur(cle: a.traiteeLe, valeur: dateDeLAppareil(traitee)),
+            LigneCleValeur(
+              cle: a.traiteeLe,
+              valeur: dateAnneeAuBesoin(traitee),
+            ),
           ],
           if (motif != null && motif.trim().isNotEmpty) ...<Widget>[
             Ecart.vSm,
@@ -487,7 +505,9 @@ class _CarteSuppression extends StatelessWidget {
               )
             else if (!d.delaiEcoule)
               Text(
-                a.delaiEnCours(date: dateDeLAppareil(d.echeanceLe)),
+                a.delaiEnCours(
+                  date: dateDansLaPhrase(dateAnneeAuBesoin(d.echeanceLe)),
+                ),
                 key: SuppressionsPage.raisonKey(d.id),
                 style: corps,
               ),

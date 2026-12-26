@@ -41,7 +41,7 @@ void ouvrirNouvelleDate(
   BuildContext context,
   SeanceReportee seance, {
   bool enseignant = false,
-  VoidCallback? apresFixee,
+  ValueChanged<DateTime>? apresFixee,
 }) {
   unawaited(
     AppBottomSheet.ouvrir<void>(
@@ -114,9 +114,9 @@ class FeuilleNouvelleDate extends ConsumerStatefulWidget {
   /// Vrai quand l'enseignant de la classe choisit lui-meme.
   final bool enseignant;
 
-  /// Appele une fois la date fixee par le serveur (la journee de l'enseignant
-  /// relit ses seances) ; nul pour la direction.
-  final VoidCallback? apresFixee;
+  /// Appele avec la date que le serveur vient de fixer : la journee de
+  /// l'enseignant relit ses seances, la ligne de la direction dit sa date.
+  final ValueChanged<DateTime>? apresFixee;
 
   @override
   ConsumerState<FeuilleNouvelleDate> createState() =>
@@ -195,7 +195,7 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
         ..invalidate(seancesReporteesProvider)
         ..invalidate(mesSeancesReporteesProvider)
         ..invalidate(planningSemaineProvider);
-      widget.apresFixee?.call();
+      widget.apresFixee?.call(debut);
     }
   }
 

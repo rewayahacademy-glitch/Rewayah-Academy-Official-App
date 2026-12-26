@@ -157,6 +157,21 @@ class AnomalieQualite {
 
   /// Le nombre de jours entiers ecoules depuis [depuis].
   int joursDepuis(DateTime maintenant) => maintenant.difference(depuis).inDays;
+
+  /// La meme anomalie, marquee traitee.
+  AnomalieQualite traitee() => AnomalieQualite(
+    type: type,
+    refId: refId,
+    studentId: studentId,
+    studentPrenom: studentPrenom,
+    studentNom: studentNom,
+    teacherId: teacherId,
+    teacherPrenom: teacherPrenom,
+    teacherNom: teacherNom,
+    depuis: depuis,
+    controleStatut: StatutControleQualite.traite,
+    controleNote: controleNote,
+  );
 }
 
 /// Une page de la liste, et le nombre de lignes de chaque vue.
@@ -194,6 +209,26 @@ class PageQualite extends PageCurseur<AnomalieQualite> {
 
   /// Le nombre de lignes de chaque vue, compte par le serveur.
   final Map<VueQualite, int> comptes;
+
+  /// La meme page une fois [a] marquee traitee, ses nombres compris.
+  PageQualite apresTraitement(AnomalieQualite a) => PageQualite(
+    lignes: <AnomalieQualite>[
+      for (final AnomalieQualite l in lignes)
+        l.type == a.type && l.refId == a.refId ? l.traitee() : l,
+    ],
+    total: total,
+    suivant: suivant,
+    taille: taille,
+    comptes: <VueQualite, int>{
+      for (final MapEntry<VueQualite, int>(:VueQualite key, :int value)
+          in comptes.entries)
+        key: switch (key) {
+          VueQualite.toutes => value,
+          VueQualite.ouvertes => value - 1,
+          VueQualite.traitees => value + 1,
+        },
+    },
+  );
 }
 
 /// Le contrôle qualité pédagogique par l'administration.

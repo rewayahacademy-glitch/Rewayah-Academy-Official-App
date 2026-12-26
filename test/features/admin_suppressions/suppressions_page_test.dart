@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
 import 'package:rewayah_academy/core/i18n/identifiant_insecable.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
@@ -198,7 +199,16 @@ void main() {
       expect(_traiter, findsNothing);
       expect(_raison, findsOneWidget);
       expect(find.text(a.etat.enAttente), findsOneWidget);
-      expect(find.textContaining('15'), findsWidgets);
+      // Au milieu d'une phrase, le jour n'a pas de majuscule.
+      expect(
+        find.text(
+          a.delaiEnCours(
+            date: dateDansLaPhrase(dateAnneeAuBesoin(DateTime(2026, 10, 15))),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('jusqu\'au jeudi 15'), findsOneWidget);
     });
 
     testWidgets('des seances a venir : dites, et le geste n est pas rendu', (
@@ -352,6 +362,41 @@ void main() {
   });
 
   group('traitement', () {
+    testWidgets('traitee, mais la relecture rate : la demande dit quand meme '
+        '« Traitée », sans geste', (tester) async {
+      final _Port p = _Port(<DemandeSuppressionAdmin>[
+        _demande(motif: 'Nous partons'),
+      ]);
+      await _monter(tester, p);
+      await _ouvrirConfirmation(tester);
+      p.erreurLecture = Exception('panne');
+      final int avant = p.lectures;
+      await tester.tap(_confirmer());
+      await laisser(tester);
+      expect(p.lectures, greaterThan(avant));
+      expect(find.text(a.etat.traitee), findsOneWidget);
+      expect(find.text(a.etat.aTraiter), findsNothing);
+      expect(_traiter, findsNothing);
+      expect(find.text(a.attente(n: 1)), findsNothing);
+      // Le motif s'efface avec le compte.
+      expect(find.text('Nous partons'), findsNothing);
+    });
+
+    testWidgets('refusee, et la relecture rate : la demande reste a traiter', (
+      tester,
+    ) async {
+      final _Port p = _Port(<DemandeSuppressionAdmin>[_demande()])
+        ..resultat = ResultatTraitementSuppression.seancesAVenir;
+      await _monter(tester, p);
+      await _ouvrirConfirmation(tester);
+      p.erreurLecture = Exception('panne');
+      await tester.tap(_confirmer());
+      await laisser(tester);
+      expect(find.text(a.seancesRefus), findsOneWidget);
+      expect(find.text(a.etat.aTraiter), findsOneWidget);
+      expect(_traiter, findsOneWidget);
+    });
+
     testWidgets('la confirmation dit l irreversible, puis la liste est relue', (
       tester,
     ) async {

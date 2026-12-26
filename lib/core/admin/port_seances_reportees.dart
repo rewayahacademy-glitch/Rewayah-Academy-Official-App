@@ -39,6 +39,7 @@ class SeanceReportee {
     this.echeance,
     this.relanceLe,
     this.preavisHeures,
+    this.fixee,
   });
 
   /// L'identifiant du report (la ligne `seances_reportees`).
@@ -78,8 +79,24 @@ class SeanceReportee {
   /// la direction) ; nul pour la direction.
   final int? preavisHeures;
 
+  /// La nouvelle date, que la direction vient de fixer : la ligne la dit en
+  /// attendant que la liste se relise sans elle. Jamais rendue par le serveur.
+  final DateTime? fixee;
+
   /// La duree de la seance, que la nouvelle garde.
   Duration get duree => fin.difference(debut);
+
+  /// La meme seance, sa nouvelle date fixee.
+  SeanceReportee avecDate(DateTime date) => SeanceReportee(
+    id: id,
+    seanceId: seanceId,
+    classe: classe,
+    debut: debut,
+    fin: fin,
+    fuseau: fuseau,
+    enseignant: enseignant,
+    fixee: date,
+  );
 }
 
 /// Pourquoi le serveur a refuse la nouvelle date.

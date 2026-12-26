@@ -121,6 +121,24 @@ class DemandeSuppressionAdmin {
   /// Vrai quand le geste « Traiter » est ouvert : en attente, delai ecoule,
   /// aucune seance a venir. Le serveur re-verifie tout.
   bool get traitable => enAttente && delaiEcoule && !seancesBloquantes;
+
+  /// La meme demande, traitee : son motif est efface avec le compte.
+  DemandeSuppressionAdmin traitee({required DateTime le}) =>
+      DemandeSuppressionAdmin(
+        id: id,
+        statut: StatutSuppression.traitee,
+        matricule: matricule,
+        prenom: prenom,
+        nom: nom,
+        delaiJours: delaiJours,
+        demandeeLe: demandeeLe,
+        echeanceLe: echeanceLe,
+        delaiEcoule: false,
+        elevesDuFoyer: elevesDuFoyer,
+        role: role,
+        traiteeLe: le,
+        situation: situation,
+      );
 }
 
 /// La reponse du serveur au traitement d'une demande.

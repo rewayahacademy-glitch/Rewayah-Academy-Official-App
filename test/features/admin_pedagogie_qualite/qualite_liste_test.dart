@@ -214,6 +214,45 @@ void main() {
     });
   });
 
+  testWidgets(
+    'les colonnes restent droites, avec et sans menu ; au telephone le '
+    'menu est sur la ligne du nom',
+    (WidgetTester tester) async {
+      FauxServiceQualite deux() => FauxServiceQualite(<AnomalieQualite>[
+        _anomalie('r1', prenom: 'Personne 1'),
+        _anomalie(
+          'r2',
+          prenom: 'Personne 2',
+          statut: StatutControleQualite.traite,
+        ),
+      ]);
+      await _monter(tester, service: deux());
+      await _voir(tester, t.admin.qualite.filtreToutes);
+      // « Depuis » : la meme date pour les deux lignes, la meme colonne.
+      double debut(String personne) => tester
+          .getRect(
+            find.descendant(
+              of: find
+                  .ancestor(of: find.text(personne), matching: find.byType(Row))
+                  .first,
+              matching: find.textContaining(RegExp('jours')),
+            ),
+          )
+          .left;
+      expect(debut('Personne 1'), debut('Personne 2'));
+      expect(find.byType(MenuActions), findsOneWidget);
+
+      await _monter(tester, service: deux(), vue: const Size(390, 900));
+      await _voir(tester, t.admin.qualite.filtreToutes);
+      final Offset menu = tester.getCenter(find.byType(MenuActions));
+      expect(
+        (menu.dy - tester.getCenter(find.text('Personne 1')).dy).abs(),
+        lessThan(4),
+      );
+      expect(menu.dx, greaterThan(300));
+    },
+  );
+
   testWidgets('« Marquer traité » : la ligne part, les nombres suivent, le '
       'tableau de bord se relit', (WidgetTester tester) async {
     int lectures = 0;
@@ -237,6 +276,31 @@ void main() {
     expect(_comptes(tester)[t.admin.qualite.filtreTraitees], 2);
     expect(service.anomalies.first.controleNote, 'Vu avec elle');
     expect(lectures, 2);
+  });
+
+  testWidgets('« Marquer traité », mais la relecture rate : la ligne dit '
+      '« Traitée », sans geste, et les nombres suivent', (
+    WidgetTester tester,
+  ) async {
+    final FauxServiceQualite service = await _monter(tester);
+    expect(find.byType(MenuActions), findsNWidgets(20));
+    await _toucher(tester, find.byType(MenuActions).first);
+    await tester.tap(find.text(t.admin.qualite.actionTraiter));
+    await tester.pumpAndSettle();
+    service.erreur = StateError('panne');
+    await tester.tap(
+      find.widgetWithText(ActionPrincipale, t.admin.qualite.traiterEnvoyer),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Personne 1'), findsOneWidget);
+    expect(find.text(t.admin.qualite.statutTraite), findsOneWidget);
+    expect(find.text(t.admin.qualite.statutOuvert), findsNWidgets(19));
+    expect(find.byType(MenuActions), findsNWidgets(19));
+    expect(_comptes(tester), <String, int?>{
+      t.admin.qualite.filtreToutes: 47,
+      t.admin.qualite.filtreOuvertes: 45,
+      t.admin.qualite.filtreTraitees: 2,
+    });
   });
 
   group('les vues vides', () {

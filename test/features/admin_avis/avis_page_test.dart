@@ -339,6 +339,43 @@ void main() {
       expect(find.text(isolerSens('Awa B.')), findsNothing);
     });
 
+    testWidgets('publie, mais la relecture rate : l avis dit quand meme '
+        '« Publié », et n attend plus', (tester) async {
+      final AvisDemonstration p = _port(
+        avis: <AvisAdmin>[
+          _avis(),
+          _avis(id: 'a2', nom: 'Ali K.'),
+        ],
+      );
+      await _monter(tester, p);
+      expect(find.text(a.attente(n: 2)), findsOneWidget);
+      await _taper(tester, find.byKey(AvisAdminPage.publierKey('a1')));
+      p.erreurAvis = Exception('panne');
+      await tester.tap(find.text(a.publier.action).last);
+      await laisser(tester);
+      expect(p.erreurAvis, isNull, reason: 'la relecture a rate');
+      expect(find.text(isolerSens('Awa B.')), findsOneWidget);
+      expect(find.text(a.statut.publie), findsOneWidget);
+      expect(find.byKey(AvisAdminPage.publierKey('a1')), findsNothing);
+      expect(find.byKey(AvisAdminPage.publierKey('a2')), findsOneWidget);
+      expect(find.text(a.attente(n: 1)), findsOneWidget);
+    });
+
+    testWidgets('publication non confirmee, et la relecture rate : l avis '
+        'attend toujours', (tester) async {
+      final AvisDemonstration p = _port(avis: <AvisAdmin>[_avis()]);
+      await _monter(tester, p);
+      await _taper(tester, find.byKey(AvisAdminPage.publierKey('a1')));
+      p
+        ..erreurModeration = Exception('panne')
+        ..erreurAvis = Exception('panne');
+      await tester.tap(find.text(a.publier.action).last);
+      await laisser(tester);
+      expect(find.text(a.retour.echec), findsOneWidget);
+      expect(find.byKey(AvisAdminPage.publierKey('a1')), findsOneWidget);
+      expect(find.text(a.attente(n: 1)), findsOneWidget);
+    });
+
     testWidgets('publier, renoncer : rien ne part', (tester) async {
       final AvisDemonstration p = _port(avis: <AvisAdmin>[_avis()]);
       await _monter(tester, p);

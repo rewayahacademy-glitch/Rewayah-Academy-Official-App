@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -63,10 +64,12 @@ class _Service extends FauxEvaluationsFormL2 {
 
   List<EvaluationAdmin> toutes;
   final List<(VueEvaluations, String?)> lues = <(VueEvaluations, String?)>[];
+  Error? panne;
 
   @override
   Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async {
     lues.add((vue, curseur));
+    if (panne case final Error e) throw e;
     return pageEvaluationsDe(toutes, vue, curseur: curseur);
   }
 
@@ -208,6 +211,102 @@ void main() {
     expect(_comptes(tester)[e.filtrePlanifiees], 24);
     expect(_comptes(tester)[e.filtreRealisees], 16);
   });
+
+  for (final bool annulee in <bool>[false, true]) {
+    testWidgets(
+      '${annulee ? 'annulee' : 'resultat enregistre'}, mais la '
+      'relecture rate : la ligne le dit, sans geste, et les nombres suivent',
+      (WidgetTester tester) async {
+        final _Service service = await _monter(tester);
+        expect(find.byType(MenuActions), findsNWidgets(20));
+        await _toucher(tester, find.byType(MenuActions).first);
+        await tester.tap(
+          find.text(annulee ? e.actionAnnuler : e.actionEnregistrerResultat),
+        );
+        await tester.pumpAndSettle();
+        service.panne = StateError('panne');
+        if (annulee) {
+          await _toucher(
+            tester,
+            find.text(MotifsProposes.annulationEvaluation().first),
+          );
+          await _toucher(
+            tester,
+            find.widgetWithText(ActionPrincipale, e.annulerEnvoyer),
+          );
+        } else {
+          await tester.tap(find.text(e.resultatReussi).last);
+          await tester.pumpAndSettle();
+          await _toucher(
+            tester,
+            find.widgetWithText(ActionPrincipale, e.resultatEnvoyer),
+          );
+        }
+        expect(find.byType(MenuActions), findsNWidgets(19));
+        expect(
+          find.text(annulee ? e.statutAnnulee : e.statutRealisee),
+          findsOneWidget,
+        );
+        expect(
+          find.text(e.resultatReussi),
+          annulee ? findsNothing : findsOneWidget,
+        );
+        expect(_comptes(tester), <String, int?>{
+          e.filtreToutes: 45,
+          e.filtrePlanifiees: 24,
+          e.filtreRealisees: annulee ? 15 : 16,
+          e.filtreAnnulees: annulee ? 6 : 5,
+          e.filtreCertifications: 3,
+        });
+      },
+    );
+  }
+
+  // Images du 25/12/2026 : le menu elargissait sa seule ligne, et les colonnes
+  // des lignes sans menu tombaient a cote ; au telephone, il ouvrait une ligne
+  // vide sous chaque evaluation.
+  for (final TextDirection sens in TextDirection.values) {
+    testWidgets(
+      'les colonnes restent droites, avec et sans menu ; au telephone '
+      'le menu est sur la ligne du nom, ${sens.name}',
+      (WidgetTester tester) async {
+        final List<EvaluationAdmin> deux = <EvaluationAdmin>[
+          _evaluation(1, StatutEvaluation.planifiee),
+          _evaluation(2, StatutEvaluation.realisee),
+        ];
+        await _monter(tester, toutes: deux, sens: sens);
+        for (final String colonne in <String>[
+          'Lecture',
+          t.admin.evaluations.typePeriodique,
+          '12/10/2026',
+        ]) {
+          expect(find.text(colonne), findsNWidgets(2));
+          expect(
+            tester.getRect(find.text(colonne).at(0)).left,
+            tester.getRect(find.text(colonne).at(1)).left,
+            reason: colonne,
+          );
+        }
+        expect(find.byType(MenuActions), findsOneWidget);
+
+        await _monter(
+          tester,
+          toutes: deux,
+          sens: sens,
+          vue: const Size(390, 900),
+        );
+        final Offset menu = tester.getCenter(find.byType(MenuActions));
+        expect(
+          (menu.dy - tester.getCenter(find.text('Personne 1')).dy).abs(),
+          lessThan(4),
+        );
+        expect(
+          menu.dx,
+          sens == TextDirection.ltr ? greaterThan(300) : lessThan(90),
+        );
+      },
+    );
+  }
 
   testWidgets('aucune evaluation, et aucune dans cette vue : deux phrases', (
     WidgetTester tester,

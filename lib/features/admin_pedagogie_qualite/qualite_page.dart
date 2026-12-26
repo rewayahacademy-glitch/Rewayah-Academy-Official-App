@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_admin.dart' show indicateursProvider;
 import '../../core/admin/service_qualite.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/message_serveur.dart';
@@ -39,6 +42,32 @@ class QualitePage extends ConsumerStatefulWidget {
 
 class _QualitePageEtat extends ConsumerState<QualitePage> {
   VueQualite _vue = VueQualite.ouvertes;
+  final PageApresGestes<PageQualite> _gestes = PageApresGestes<PageQualite>();
+
+  void _ouvrirTraitement(AnomalieQualite anomalie) => unawaited(
+    AppBottomSheet.ouvrir<void>(
+      context,
+      titre: t.admin.qualite.traiterTitre(personne: anomalie.personneLibelle),
+      constructeur: (BuildContext _) => _FeuilleTraitement(
+        onEnvoyer: (String? note) => ref
+            .read(serviceQualiteProvider)
+            .traiter(type: anomalie.type, refId: anomalie.refId, note: note),
+        // La ligne se dit traitee, passe dans « Traitées », et la case du
+        // tableau de bord baisse.
+        onSucces: () {
+          if (!mounted) return;
+          setState(
+            () => _gestes.confirmer(
+              (PageQualite p) => p.apresTraitement(anomalie),
+            ),
+          );
+          ref
+            ..invalidate(pageQualiteProvider)
+            ..invalidate(indicateursProvider);
+        },
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => PageShell(
@@ -57,6 +86,7 @@ class _QualitePageEtat extends ConsumerState<QualitePage> {
           lecture: (String? curseur) =>
               pageQualiteProvider((vue: _vue, curseur: curseur)),
           filtre: _vue,
+          gestes: _gestes,
           tete: _filtres,
           titreEchec: t.admin.qualite.erreur,
           piedToujours: true,
@@ -87,11 +117,7 @@ class _QualitePageEtat extends ConsumerState<QualitePage> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Ecart.vSm,
-                _GroupeAnomalies(
-                  anomalies: g.$2,
-                  onTraiter: (AnomalieQualite a) =>
-                      _ouvrirTraitement(context, ref, a),
-                ),
+                _GroupeAnomalies(anomalies: g.$2, onTraiter: _ouvrirTraitement),
               ],
             ],
           ),
@@ -185,28 +211,20 @@ class _GroupeAnomalies extends StatelessWidget {
                 : TonEtat.avertissement,
           ),
         ),
-        ColonneDonnees<AnomalieQualite>(
-          titre: '',
-          role: RoleColonne.aPart,
-          flex: 0,
-          // Vide a dessein, meme convention que
-          // `admin_groupes/groupes_page.dart`.
-          texte: (AnomalieQualite _) => '',
-          rendreMemeSiTexteVide: true,
-          rendu: (BuildContext _, AnomalieQualite a) =>
-              a.controleStatut == StatutControleQualite.ouvert
-              ? MenuActions(
-                  objet: a.personneLibelle,
-                  actions: <EntreeAction>[
-                    EntreeAction(
-                      libelle: t.admin.qualite.actionTraiter,
-                      onChoix: () => onTraiter(a),
-                    ),
-                  ],
-                )
-              : const SizedBox.shrink(),
-        ),
       ],
+      actionsLigne: (BuildContext _, AnomalieQualite a) =>
+          a.controleStatut == StatutControleQualite.ouvert
+          ? MenuActions(
+              points: true,
+              objet: a.personneLibelle,
+              actions: <EntreeAction>[
+                EntreeAction(
+                  libelle: t.admin.qualite.actionTraiter,
+                  onChoix: () => onTraiter(a),
+                ),
+              ],
+            )
+          : const SizedBox.shrink(),
     );
   }
 }
@@ -218,27 +236,6 @@ String _depuis(int jours) => switch (jours) {
     t.admin.qualite.depuisJours(jours: j),
   ),
 };
-
-void _ouvrirTraitement(
-  BuildContext context,
-  WidgetRef ref,
-  AnomalieQualite anomalie,
-) {
-  AppBottomSheet.ouvrir<void>(
-    context,
-    titre: t.admin.qualite.traiterTitre(personne: anomalie.personneLibelle),
-    constructeur: (BuildContext contexte) => _FeuilleTraitement(
-      onEnvoyer: (String? note) => ref
-          .read(serviceQualiteProvider)
-          .traiter(type: anomalie.type, refId: anomalie.refId, note: note),
-      // La ligne passe dans « Traitées », et la case du tableau de bord
-      // baisse.
-      onSucces: () => ref
-        ..invalidate(pageQualiteProvider)
-        ..invalidate(indicateursProvider),
-    ),
-  );
-}
 
 /// Le formulaire de traitement : une note optionnelle, un bouton.
 class _FeuilleTraitement extends StatefulWidget {
