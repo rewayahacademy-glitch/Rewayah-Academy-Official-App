@@ -1,6 +1,6 @@
 # Contrat de la famille
 
-*Version 2026-12-24, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 24/12/2026.*
+*Version 2026-12-25, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 24/12/2026.*
 
 ## Les points importants
 
@@ -112,7 +112,7 @@ L'académie utilise ces informations pour donner les cours, suivre la progressio
 
 Suivre des cours de Coran peut révéler la religion d'une famille, une information que la loi protège spécialement. Votre accord vous est demandé à part, au moment de signer. Vous pouvez le retirer à tout moment ; l'académie ne pourra alors plus donner les cours.
 
-Les informations d'un enfant ne sont jamais publiques, ni montrées aux autres familles. Dans une classe, les élèves voient le prénom des autres.
+Les informations d'un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : les élèves y voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole.
 
 Vous pouvez demander à voir, corriger, effacer ou limiter ces informations : l'académie répond sous un mois. Vous pouvez aussi vous plaindre à l'autorité de votre pays ou, au Royaume-Uni, à l'ICO. Les factures et les paiements sont gardés 6 ans, comme le demande la loi comptable britannique. Le texte « Confidentialité » explique le reste.
 
