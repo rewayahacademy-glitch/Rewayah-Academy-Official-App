@@ -29,6 +29,7 @@ List<SeanceReportee> seancesReporteesDepuisJson(
           fin: fin.toUtc(),
           fuseau: l['fuseau'] as String? ?? 'UTC',
           enseignant: (l['enseignant'] as String? ?? '').trim(),
+          groupeId: l['groupe_id'] as String?,
           proposee: _instant(l['proposee']),
           echeance: _instant(l['echeance']),
           relanceLe: _instant(l['relance_le']),

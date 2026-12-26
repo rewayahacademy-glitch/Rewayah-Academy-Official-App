@@ -4702,6 +4702,7 @@ class _Traductions$salle$sortie$en extends Traductions$salle$sortie$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get conduiteAvantLaFin => 'If you leave, your students stay in the room without you. You will write the end-of-session check once the class is over.';
 	@override String get reduire => 'Minimize the room';
 	@override String get reduireNom => 'Minimize';
 	@override String get reduireSemantique => 'Minimize the room: the session continues and you still hear the class';
@@ -11013,7 +11014,6 @@ class _Traductions$classe$pagePlanning$en extends Traductions$classe$pagePlannin
 	@override String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '${heure} (${fuseau}) · ${duree}';
 	@override String get aucune => 'No upcoming session for now';
 	@override String aucuneDetail({required Object dePrenom}) => '${dePrenom}\'s next sessions will appear here as soon as they are scheduled.';
-	@override String get habituelIndisponible => 'The class\'s usual days are not shown here yet: only sessions already scheduled appear.';
 	@override String get indisponible => 'The class schedule is not yet linked to this space.';
 }
 
@@ -15004,7 +15004,7 @@ class _Traductions$snt$salle$en extends Traductions$snt$salle$fr {
 
 	// Translations
 	@override String get reporteeTitre => 'Session postponed';
-	@override String get reportee => 'No teacher joined the room in time: the session is postponed. The new date will be announced in the app.';
+	@override String get reportee => 'This session could not be held: it is postponed. The new date will be announced in the app.';
 }
 
 // Path: snt.planning
@@ -15015,7 +15015,7 @@ class _Traductions$snt$planning$en extends Traductions$snt$planning$fr {
 
 	// Translations
 	@override String get section => 'Postponed sessions';
-	@override String get intro => 'No teacher joined the room in time. Set the new date of each session: it will be held with the usual teacher.';
+	@override String get intro => 'These sessions did not take place: the teacher did not come, or left and no one took over. Set the new date for each one: it will be held with the class teacher.';
 	@override String ligne({required Object classe}) => 'Postponed session: ${classe}';
 	@override String ligneQuand({required Object quand}) => 'Planned for ${quand}';
 	@override String get fixer => 'Set the new date';
@@ -18494,7 +18494,7 @@ class _Traductions$h18$famille$en extends Traductions$h18$famille$fr {
 	// Translations
 	@override String get titre => 'Session postponed · New date to come';
 	@override String get titreFixee => 'Session postponed · New date set';
-	@override String aVenir({required Object quand}) => 'The session on ${quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.';
+	@override String aVenir({required Object quand}) => 'The session on ${quand} could not be held. The new date will be written here as soon as it is set.';
 	@override String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'The session on ${quand} did not take place. It will take place on ${nouvelle}, with the usual teacher: date set by ${qui} on ${le}.';
 	@override String get quiEnseignant => 'the teacher';
 	@override String get quiDirection => 'the management';
@@ -20220,6 +20220,8 @@ class _Traductions$salle$fin$enseignant$en extends Traductions$salle$fin$enseign
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get cahierApresLeCours => 'After the class';
+	@override String get phraseAvantLaFin => 'You write the end-of-session check once the class is over, from “To finish”. As long as the room is open, you can come back in.';
 	@override String get terminee => 'Ended';
 	@override String get phrase => 'The end-of-session check is waiting for you. As long as it is missing, the month\'s pay waits.';
 	@override String get phraseSansEleve => 'You have nothing to write for this session.';
@@ -23342,8 +23344,8 @@ class _Traductions$admin$groupes$cahiers$en extends Traductions$admin$groupes$ca
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get lien => 'See the class handover notebooks';
-	@override String get titre => 'Class handover notebooks';
+	@override String get lien => 'See the class\'s earlier notebooks';
+	@override String get titre => 'Earlier class notebooks';
 	@override String get aide => 'Read-only. Each opening of a notebook is written in the audit log, with your name.';
 	@override String get filtre => 'Status';
 	@override String get filtreTous => 'All statuses';
@@ -23376,7 +23378,7 @@ class _Traductions$admin$groupes$partage$en extends Traductions$admin$groupes$pa
 	// Translations
 	@override String get titre => 'Sharing of teaching reports';
 	@override String get interrupteur => 'Share automatically with families';
-	@override String get aide => 'Families see the shareable observations once the notebook is validated. Internal notes stay private.';
+	@override String get aide => 'Families see the shareable observations once the end-of-session check is sent. Internal notes stay private.';
 	@override String get priorite => 'Student exception → class → Default setting';
 	@override String get gererExceptions => 'Manage individual exceptions';
 	@override String get indisponible => 'The sharing setting is not available yet.';
@@ -23929,6 +23931,19 @@ class _Traductions$admin$journal$evenements$en extends Traductions$admin$journal
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get presenceCorrigee => 'Attendance corrected by the teacher';
+	@override String get creneauClasseModifie => 'Class schedule changed';
+	@override String get eleveAjouteClasse => 'Student added to a class';
+	@override String get secondAppareil => 'Second device requested in the room';
+	@override String get microCoupe => 'Microphone muted in the room';
+	@override String get remplacementPris => 'Session taken by a replacement';
+	@override String get remplacementPret => 'Replacement ready';
+	@override String get remplacementPrevenu => 'Replacement alert sent';
+	@override String get seanceReporteeNouvelleDate => 'New session date set';
+	@override String get seanceReporteeRelance => 'Reminder sent: new date to choose';
+	@override String get seanceSansEleve => 'Session with no student';
+	@override String get seanceClotureeAuto => 'Session closed automatically';
+	@override String get seanceReporteeAuto => 'Session postponed automatically';
 	@override String get observationEntree => 'Observation visit started';
 	@override String get observationSortie => 'Observation visit ended';
 	@override String get observationPolitiqueGroupeModifiee => 'Class observation rules changed';
@@ -36560,8 +36575,6 @@ class _Traductions$admin$finance$reglagesPaie$point$en extends Traductions$admin
 	// Translations
 	@override String get titre => 'End-of-session check-in';
 	@override String resume({required Object heures, required Object n}) => 'Can be corrected ${heures} h after sending · "Followed" counts at most ${n} times a week';
-	@override String get cahierOui => 'Replaces the session notebook';
-	@override String get cahierNon => 'Does not replace the session notebook';
 	@override String get changer => 'Change the check-in settings';
 	@override String get intro => 'These settings apply to all classes, for check-ins sent from now on.';
 	@override String get heures => 'Time to correct a sent check-in';
@@ -36574,8 +36587,6 @@ class _Traductions$admin$finance$reglagesPaie$point$en extends Traductions$admin
 	@override String aSuiviValeur({required Object n}) => '${n} a week';
 	@override String get aSuiviMoins => 'One time less';
 	@override String get aSuiviPlus => 'One time more';
-	@override String get cahier => 'The check-in replaces the notebook';
-	@override String get cahierDetail => 'A session that has its check-in no longer waits for its notebook.';
 	@override String get confirmer => 'Apply the settings';
 	@override String get attente => 'Sending the settings…';
 	@override String get erreurValeur => 'Rewayah refused these settings: a value is out of range. Check the time (1 to 168 h) and "Followed" (0 to 7).';

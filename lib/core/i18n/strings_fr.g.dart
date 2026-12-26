@@ -9146,6 +9146,9 @@ class Traductions$salle$sortie$fr {
 
 	// Translations
 
+	/// fr: 'Si vous quittez, vos élèves restent dans la salle sans vous. Vous écrirez le point de fin de séance une fois le cours fini.'
+	String get conduiteAvantLaFin => 'Si vous quittez, vos élèves restent dans la salle sans vous. Vous écrirez le point de fin de séance une fois le cours fini.';
+
 	/// fr: 'Réduire la salle'
 	String get reduire => 'Réduire la salle';
 
@@ -23115,9 +23118,6 @@ class Traductions$classe$pagePlanning$fr {
 	/// fr: 'Les prochaines séances {dePrenom} apparaîtront ici dès qu'elles seront programmées.'
 	String aucuneDetail({required Object dePrenom}) => 'Les prochaines séances ${dePrenom} apparaîtront ici dès qu\'elles seront programmées.';
 
-	/// fr: 'Les jours habituels de la classe ne sont pas encore affichés ici : seules les séances déjà programmées apparaissent.'
-	String get habituelIndisponible => 'Les jours habituels de la classe ne sont pas encore affichés ici : seules les séances déjà programmées apparaissent.';
-
 	/// fr: 'Le planning de la classe n'est pas encore relié à cet espace.'
 	String get indisponible => 'Le planning de la classe n\'est pas encore relié à cet espace.';
 }
@@ -31287,8 +31287,8 @@ class Traductions$snt$salle$fr {
 	/// fr: 'Séance reportée'
 	String get reporteeTitre => 'Séance reportée';
 
-	/// fr: 'Aucun enseignant n'a rejoint la salle à temps : la séance est reportée. La nouvelle date sera annoncée dans l'application.'
-	String get reportee => 'Aucun enseignant n\'a rejoint la salle à temps : la séance est reportée. La nouvelle date sera annoncée dans l\'application.';
+	/// fr: 'Cette séance n'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l'application.'
+	String get reportee => 'Cette séance n\'a pas pu se tenir : elle est reportée. La nouvelle date sera annoncée dans l\'application.';
 }
 
 // Path: snt.planning
@@ -31302,8 +31302,8 @@ class Traductions$snt$planning$fr {
 	/// fr: 'Séances reportées'
 	String get section => 'Séances reportées';
 
-	/// fr: 'Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l'enseignant du cours.'
-	String get intro => 'Aucun enseignant n\'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l\'enseignant du cours.';
+	/// fr: 'Ces séances n'ont pas eu lieu : l'enseignant n'est pas venu, ou il est sorti et personne n'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l'enseignant du cours.'
+	String get intro => 'Ces séances n\'ont pas eu lieu : l\'enseignant n\'est pas venu, ou il est sorti et personne n\'a pris sa place. Fixez la nouvelle date de chacune : elle se tiendra avec l\'enseignant du cours.';
 
 	/// fr: 'Séance reportée : {classe}'
 	String ligne({required Object classe}) => 'Séance reportée : ${classe}';
@@ -38191,8 +38191,8 @@ class Traductions$h18$famille$fr {
 	/// fr: 'Séance reportée · Nouvelle date fixée'
 	String get titreFixee => 'Séance reportée · Nouvelle date fixée';
 
-	/// fr: 'La séance du {quand} n'a pas eu lieu : aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.'
-	String aVenir({required Object quand}) => 'La séance du ${quand} n\'a pas eu lieu : aucun enseignant n\'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu\'elle sera fixée.';
+	/// fr: 'La séance du {quand} n'a pas pu se tenir. La nouvelle date sera écrite ici dès qu'elle sera fixée.'
+	String aVenir({required Object quand}) => 'La séance du ${quand} n\'a pas pu se tenir. La nouvelle date sera écrite ici dès qu\'elle sera fixée.';
 
 	/// fr: 'La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant du cours : date fixée par {qui} le {le}.'
 	String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'La séance du ${quand} n\'a pas eu lieu. Elle aura lieu le ${nouvelle}, avec l\'enseignant du cours : date fixée par ${qui} le ${le}.';
@@ -41357,6 +41357,12 @@ class Traductions$salle$fin$enseignant$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Après le cours'
+	String get cahierApresLeCours => 'Après le cours';
+
+	/// fr: 'Le point de fin de séance s'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.'
+	String get phraseAvantLaFin => 'Le point de fin de séance s\'écrit une fois le cours fini, depuis « À terminer ». Tant que la salle est ouverte, vous pouvez y revenir.';
 
 	/// fr: 'Terminée'
 	String get terminee => 'Terminée';
@@ -47236,11 +47242,11 @@ class Traductions$admin$groupes$cahiers$fr {
 
 	// Translations
 
-	/// fr: 'Voir les cahiers de la classe'
-	String get lien => 'Voir les cahiers de la classe';
+	/// fr: 'Voir les anciens cahiers de la classe'
+	String get lien => 'Voir les anciens cahiers de la classe';
 
-	/// fr: 'Cahiers de la classe'
-	String get titre => 'Cahiers de la classe';
+	/// fr: 'Anciens cahiers de la classe'
+	String get titre => 'Anciens cahiers de la classe';
 
 	/// fr: 'Lecture seule. Chaque ouverture d'un cahier est inscrite au journal d'audit, avec votre nom.'
 	String get aide => 'Lecture seule. Chaque ouverture d\'un cahier est inscrite au journal d\'audit, avec votre nom.';
@@ -47320,8 +47326,8 @@ class Traductions$admin$groupes$partage$fr {
 	/// fr: 'Partager automatiquement avec les familles'
 	String get interrupteur => 'Partager automatiquement avec les familles';
 
-	/// fr: 'Les familles voient les observations partageables après validation du cahier. Les notes internes restent privées.'
-	String get aide => 'Les familles voient les observations partageables après validation du cahier. Les notes internes restent privées.';
+	/// fr: 'Les familles voient les observations partageables une fois le point de fin de séance envoyé. Les notes internes restent privées.'
+	String get aide => 'Les familles voient les observations partageables une fois le point de fin de séance envoyé. Les notes internes restent privées.';
 
 	/// fr: 'Exception élève → classe → Réglage par défaut'
 	String get priorite => 'Exception élève → classe → Réglage par défaut';
@@ -48831,6 +48837,45 @@ class Traductions$admin$journal$evenements$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Présence corrigée par l'enseignant'
+	String get presenceCorrigee => 'Présence corrigée par l\'enseignant';
+
+	/// fr: 'Horaire d'une classe modifié'
+	String get creneauClasseModifie => 'Horaire d\'une classe modifié';
+
+	/// fr: 'Élève ajouté à une classe'
+	String get eleveAjouteClasse => 'Élève ajouté à une classe';
+
+	/// fr: 'Second appareil demandé dans la salle'
+	String get secondAppareil => 'Second appareil demandé dans la salle';
+
+	/// fr: 'Micro coupé dans la salle'
+	String get microCoupe => 'Micro coupé dans la salle';
+
+	/// fr: 'Séance prise par un remplaçant'
+	String get remplacementPris => 'Séance prise par un remplaçant';
+
+	/// fr: 'Remplaçant prêt'
+	String get remplacementPret => 'Remplaçant prêt';
+
+	/// fr: 'Alerte de remplacement envoyée'
+	String get remplacementPrevenu => 'Alerte de remplacement envoyée';
+
+	/// fr: 'Nouvelle date de séance fixée'
+	String get seanceReporteeNouvelleDate => 'Nouvelle date de séance fixée';
+
+	/// fr: 'Nouvelle date à choisir : rappel envoyé'
+	String get seanceReporteeRelance => 'Nouvelle date à choisir : rappel envoyé';
+
+	/// fr: 'Séance sans élève'
+	String get seanceSansEleve => 'Séance sans élève';
+
+	/// fr: 'Séance close d'office'
+	String get seanceClotureeAuto => 'Séance close d\'office';
+
+	/// fr: 'Séance reportée d'office'
+	String get seanceReporteeAuto => 'Séance reportée d\'office';
 
 	/// fr: 'Visite d'observation commencée'
 	String get observationEntree => 'Visite d\'observation commencée';
@@ -73161,12 +73206,6 @@ class Traductions$admin$finance$reglagesPaie$point$fr {
 	/// fr: 'Corrigeable {heures} h après l'envoi · « A suivi » compte au plus {n} fois par semaine'
 	String resume({required Object heures, required Object n}) => 'Corrigeable ${heures} h après l\'envoi · « A suivi » compte au plus ${n} fois par semaine';
 
-	/// fr: 'Tient lieu de cahier'
-	String get cahierOui => 'Tient lieu de cahier';
-
-	/// fr: 'Ne remplace pas le cahier'
-	String get cahierNon => 'Ne remplace pas le cahier';
-
 	/// fr: 'Changer les réglages du point'
 	String get changer => 'Changer les réglages du point';
 
@@ -73202,12 +73241,6 @@ class Traductions$admin$finance$reglagesPaie$point$fr {
 
 	/// fr: 'Une fois de plus'
 	String get aSuiviPlus => 'Une fois de plus';
-
-	/// fr: 'Le point tient lieu de cahier'
-	String get cahier => 'Le point tient lieu de cahier';
-
-	/// fr: 'Une séance qui a son point n'attend plus son cahier.'
-	String get cahierDetail => 'Une séance qui a son point n\'attend plus son cahier.';
 
 	/// fr: 'Appliquer les réglages'
 	String get confirmer => 'Appliquer les réglages';

@@ -5308,7 +5308,6 @@ class _Traductions$classe$pagePlanning$ar extends Traductions$classe$pagePlannin
 	@override String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '⁨${heure}⁩ (⁨${fuseau}⁩) · ⁨${duree}⁩';
 	@override String get aucune => 'لا حصص قادمة حتى الآن';
 	@override String aucuneDetail({required Object dePrenom}) => 'ستظهر هنا الحصص القادمة لـ⁨${dePrenom}⁩ بمجرد جدولتها.';
-	@override String get habituelIndisponible => 'الأيام المعتادة للفصل لا تظهر هنا بعد: تظهر فقط الحصص المجدولة.';
 	@override String get indisponible => 'جدول الفصل غير مربوط بهذه المساحة بعد.';
 }
 
@@ -5661,6 +5660,7 @@ class _Traductions$salle$sortie$ar extends Traductions$salle$sortie$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get conduiteAvantLaFin => 'إذا غادرت، يبقى طلابك في القاعة دونك. تكتب ملخّص نهاية الحصة بعد انتهائها.';
 	@override String get reduire => 'تصغير القاعة';
 	@override String get reduireNom => 'تصغير';
 	@override String get reduireSemantique => 'تصغير القاعة: تستمر الحصة وتبقى تسمع الفصل';
@@ -15357,7 +15357,7 @@ class _Traductions$snt$salle$ar extends Traductions$snt$salle$fr {
 
 	// Translations
 	@override String get reporteeTitre => 'حصة مؤجلة';
-	@override String get reportee => 'لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. سيُعلَن الموعد الجديد في التطبيق.';
+	@override String get reportee => 'تعذّر عقد هذه الحصة فأُجّلت. سيُعلن الموعد الجديد في التطبيق.';
 }
 
 // Path: snt.planning
@@ -15368,7 +15368,7 @@ class _Traductions$snt$planning$ar extends Traductions$snt$planning$fr {
 
 	// Translations
 	@override String get section => 'حصص مؤجلة';
-	@override String get intro => 'لم ينضمّ أي معلم إلى القاعة في الوقت المحدد. حدّدوا الموعد الجديد لكل حصة: ستُعقد مع المعلم المعتاد.';
+	@override String get intro => 'لم تُعقد هذه الحصص: لم يحضر المعلّم، أو خرج ولم يحلّ أحد مكانه. حدّد موعدًا جديدًا لكل حصة، ويقدّمها معلّم الفصل.';
 	@override String ligne({required Object classe}) => 'حصة مؤجلة: ⁨${classe}⁩';
 	@override String ligneQuand({required Object quand}) => 'كانت مقرّرة ⁨${quand}⁩';
 	@override String get fixer => 'تحديد الموعد الجديد';
@@ -19275,7 +19275,7 @@ class _Traductions$h18$famille$ar extends Traductions$h18$famille$fr {
 	// Translations
 	@override String get titre => 'حصة مؤجّلة · الموعد الجديد قريبًا';
 	@override String get titreFixee => 'حصة مؤجّلة · حُدّد الموعد الجديد';
-	@override String aVenir({required Object quand}) => 'لم تُعقد حصة ⁨${quand}⁩: لم ينضمّ أي معلم إلى القاعة في الوقت. سيُكتب الموعد الجديد هنا فور تحديده.';
+	@override String aVenir({required Object quand}) => 'تعذّر عقد حصة ⁨${quand}⁩. سيُكتب الموعد الجديد هنا فور تحديده.';
 	@override String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'لم تُعقد حصة ⁨${quand}⁩. ستُعقد في ⁨${nouvelle}⁩ مع المعلم المعتاد: حدّد الموعدَ ⁨${qui}⁩ في ⁨${le}⁩.';
 	@override String get quiEnseignant => 'المعلم';
 	@override String get quiDirection => 'الإدارة';
@@ -21197,6 +21197,8 @@ class _Traductions$salle$fin$enseignant$ar extends Traductions$salle$fin$enseign
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get cahierApresLeCours => 'بعد الحصة';
+	@override String get phraseAvantLaFin => 'تكتب ملخّص نهاية الحصة بعد انتهائها، من «للإنهاء». وما دامت القاعة مفتوحة يمكنك العودة إليها.';
 	@override String get terminee => 'منتهية';
 	@override String get phrase => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
 	@override String get phraseSansEleve => 'لا شيء عليك كتابته لهذه الحصة.';
@@ -26739,8 +26741,8 @@ class _Traductions$admin$groupes$cahiers$ar extends Traductions$admin$groupes$ca
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get lien => 'عرض دفاتر الفصل';
-	@override String get titre => 'دفاتر الفصل';
+	@override String get lien => 'عرض دفاتر الفصل السابقة';
+	@override String get titre => 'دفاتر الفصل السابقة';
 	@override String get aide => 'للقراءة فقط. تُسجَّل كل مرة يُفتح فيها دفتر في سجل التدقيق مع اسمك.';
 	@override String get filtre => 'الحالة';
 	@override String get filtreTous => 'كل الحالات';
@@ -26773,7 +26775,7 @@ class _Traductions$admin$groupes$partage$ar extends Traductions$admin$groupes$pa
 	// Translations
 	@override String get titre => 'مشاركة التقارير التربوية';
 	@override String get interrupteur => 'المشاركة التلقائية مع الأسر';
-	@override String get aide => 'ترى الأسر الملاحظات القابلة للمشاركة بعد اعتماد الدفتر. تبقى الملاحظات الداخلية خاصة.';
+	@override String get aide => 'ترى الأسر الملاحظات القابلة للمشاركة بعد إرسال ملخّص نهاية الحصة. وتبقى الملاحظات الداخلية خاصة.';
 	@override String get priorite => 'استثناء الطالب ← الفصل ← الإعداد الافتراضي';
 	@override String get gererExceptions => 'إدارة الاستثناءات الفردية';
 	@override String get indisponible => 'إعداد المشاركة غير متاح بعد.';
@@ -27245,6 +27247,19 @@ class _Traductions$admin$journal$evenements$ar extends Traductions$admin$journal
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get presenceCorrigee => 'تصحيح الحضور من المعلّم';
+	@override String get creneauClasseModifie => 'تغيير موعد فصل';
+	@override String get eleveAjouteClasse => 'إضافة طالب إلى فصل';
+	@override String get secondAppareil => 'طلب جهاز ثانٍ في القاعة';
+	@override String get microCoupe => 'كتم الميكروفون في القاعة';
+	@override String get remplacementPris => 'تولّى البديل الحصة';
+	@override String get remplacementPret => 'البديل جاهز';
+	@override String get remplacementPrevenu => 'إرسال تنبيه البديل';
+	@override String get seanceReporteeNouvelleDate => 'تحديد موعد جديد للحصة';
+	@override String get seanceReporteeRelance => 'تذكير باختيار الموعد الجديد';
+	@override String get seanceSansEleve => 'حصة لم يحضرها أي طالب';
+	@override String get seanceClotureeAuto => 'إغلاق الحصة تلقائيًّا';
+	@override String get seanceReporteeAuto => 'تأجيل الحصة تلقائيًّا';
 	@override String get observationEntree => 'بدأت زيارة متابعة';
 	@override String get observationSortie => 'انتهت زيارة متابعة';
 	@override String get observationPolitiqueGroupeModifiee => 'عُدِّلت قواعد متابعة الفصل';
@@ -37510,8 +37525,6 @@ class _Traductions$admin$finance$reglagesPaie$point$ar extends Traductions$admin
 	// Translations
 	@override String get titre => 'نقطة نهاية الحصة';
 	@override String resume({required Object heures, required Object n}) => 'يمكن تصحيحها خلال ⁨${heures}⁩ س بعد الإرسال · «تابَعَ» تُحتسب ⁨${n}⁩ مرة في الأسبوع على الأكثر';
-	@override String get cahierOui => 'تقوم مقام الدفتر';
-	@override String get cahierNon => 'لا تقوم مقام الدفتر';
 	@override String get changer => 'تغيير إعدادات النقطة';
 	@override String get intro => 'تسري هذه الإعدادات على كل الفصول، للنقاط المرسلة من الآن.';
 	@override String get heures => 'مهلة تصحيح نقطة مرسلة';
@@ -37524,8 +37537,6 @@ class _Traductions$admin$finance$reglagesPaie$point$ar extends Traductions$admin
 	@override String aSuiviValeur({required Object n}) => '⁨${n}⁩ في الأسبوع';
 	@override String get aSuiviMoins => 'مرة أقل';
 	@override String get aSuiviPlus => 'مرة أكثر';
-	@override String get cahier => 'النقطة تقوم مقام الدفتر';
-	@override String get cahierDetail => 'الحصة التي لها نقطة لا تنتظر دفترها بعد ذلك.';
 	@override String get confirmer => 'تطبيق الإعدادات';
 	@override String get attente => 'جارٍ إرسال الإعدادات…';
 	@override String get erreurValeur => 'رفضت أكاديمية الرواية هذه الإعدادات: إحدى القيم خارج حدودها. تحقّقوا من المهلة (1 إلى 168 ساعة) ومن «تابَعَ» (0 إلى 7).';

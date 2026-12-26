@@ -336,6 +336,7 @@ Future<void> _monterSalle(
   // Les captures de l'arche prennent la main des la premiere image (0 : aucune
   // image de plus apres le montage).
   int images = 10,
+  String? eleveId,
 }) async {
   await tester.pumpWidget(
     hoteRoutant(
@@ -351,6 +352,7 @@ Future<void> _monterSalle(
           builder: (BuildContext _, GoRouterState _) => SallePage(
             seanceId: _seance,
             groupeId: groupeId,
+            eleveId: eleveId,
             tutoiement: tutoiement,
             retour: retour,
           ),
@@ -544,7 +546,7 @@ void main() {
       );
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
       await tester.ensureVisible(
         find.text(t.salle.fin.enseignant.ouvrirCahier),
@@ -614,6 +616,34 @@ void main() {
       await tester.tap(find.text(t.salle.fin.retourClasse));
       await tester.pumpAndSettle();
       expect(find.text('classes eleve'), findsOneWidget);
+    });
+
+    testWidgets('26/12/2026 : le parent ouvre la salle pour son enfant, la '
+        'presence lue est celle de l enfant', (WidgetTester tester) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await _monterSalle(
+        tester,
+        eleveId: 'e1',
+        surcharges: _surcharges(
+          video: FauxServiceVideo(acces0: _acces('student')),
+          moteur: moteur,
+          preVol: FauxServicePreVol(),
+          role: AppRole.guardian,
+          presence: FauxServicePresence(
+            lignes: <PresenceParticipant>[
+              _presence(
+                EtatPresence.presente,
+                profilId: 'e1',
+                prenom: 'Yasmine',
+                entreLe: DateTime.now(),
+              ),
+            ],
+          ),
+        ),
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      expect(find.text(t.presence.inconnu), findsNothing);
     });
 
     test('SALF-03h : les huit entrees en salle passent `retour`', () {
@@ -4352,7 +4382,7 @@ void main() {
 
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
 
       expect(video.sorties, <String>[_seance]);
@@ -6182,7 +6212,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
       final int avant = moteur.contenusPresentesDemandes.length;
       await tester.tap(find.byKey(FinSeanceEnseignant.retourSalleKey));
@@ -6248,7 +6278,7 @@ void main() {
       // Sortir puis revenir : toujours ferme, rien ne repart seul.
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
       final int avant = moteur.contenusPresentesDemandes.length;
       await tester.tap(find.byKey(FinSeanceEnseignant.retourSalleKey));

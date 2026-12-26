@@ -310,13 +310,14 @@ void main() {
   });
 
   testWidgets('aucune ligne rendue (une seance de remplacement passee, par '
-      'exemple) : « Non renseigne », jamais une erreur', (
+      'exemple) : rien de vide, jamais une erreur', (
     WidgetTester tester,
   ) async {
     await _page(tester, _Port(const <String, LigneProjectionEleve>{}));
     expect(find.textContaining(_page24()), findsNothing);
     await _ouvrirFiche(tester);
-    expect(find.text(t.enseignant.eleve.nonRenseigne), findsWidgets);
+    expect(find.text(t.enseignant.eleve.nonRenseigne), findsNothing);
+    expect(find.text(t.enseignant.eleve.objectif), findsNothing);
     expect(find.text(t.compte.nonDisponible), findsNothing);
     expect(tester.takeException(), isNull);
   });

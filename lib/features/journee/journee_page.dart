@@ -91,7 +91,7 @@ import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/emplacement_entree.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
-    show depassementClasseProvider;
+    show classePourDepassement, depassementClasseProvider;
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -253,7 +253,11 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
           ...basculesSeance(
             s.debut,
             s.fin,
-            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+            grace: ref.watch(
+              depassementClasseProvider(
+                classePourDepassement(s.groupeId, s.fin),
+              ),
+            ),
           ),
       ],
       entreesServeur: <DateTime>[

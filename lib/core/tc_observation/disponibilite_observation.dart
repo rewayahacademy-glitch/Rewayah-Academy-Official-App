@@ -196,7 +196,11 @@ DisponibiliteObservation disponibiliteObservation({
   }
   if (!_presenceConfirmee(presenceEnfant)) {
     return ObservationIndisponible(
-      MotifIndisponibilite.presenceEnVerification,
+      // Lue, et l'enfant n'est pas encore la : c'est ce que la page dit deja
+      // au-dessus (« Pas encore arrive »). Rien n'est « en verification ».
+      presenceEnfant == EtatPresence.enAttente
+          ? MotifIndisponibilite.enfantAbsent
+          : MotifIndisponibilite.presenceEnVerification,
       visitesRestantes: restantes,
     );
   }

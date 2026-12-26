@@ -24,6 +24,9 @@ class CamaradesSalleSupabase implements PortCamaradesSalle {
   /// La lecture de ce lot.
   static const String fonction = 'camarades_classe_eleve';
 
+  /// Celle du parent qui a ouvert la salle pour son enfant (20261226400600).
+  static const String fonctionEnfant = 'camarades_seance_enfant';
+
   /// L'ancienne lecture, celle de l'eleve adulte (20261102700000).
   static const String fonctionAdulte = 'participants_classe_eleve_adulte';
 
@@ -39,6 +42,29 @@ class CamaradesSalleSupabase implements PortCamaradesSalle {
       return camaradesDepuisReponse(await _client.rpc<Object?>(fonctionAdulte));
     } on PostgrestException catch (erreur) {
       if (fonctionAbsente(erreur.code)) return const <CamaradeSeance>[];
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<CamaradeSeance>> camaradesDeLEnfant({
+    required String seanceId,
+    required String eleveId,
+  }) async {
+    try {
+      return camaradesDepuisReponse(
+        await _client.rpc<Object?>(
+          fonctionEnfant,
+          params: <String, Object?>{
+            'p_session_id': seanceId,
+            'p_eleve': eleveId,
+          },
+        ),
+      );
+    } on PostgrestException catch (erreur) {
+      if (erreur.code == '42501' || fonctionAbsente(erreur.code)) {
+        return const <CamaradeSeance>[];
+      }
       rethrow;
     }
   }

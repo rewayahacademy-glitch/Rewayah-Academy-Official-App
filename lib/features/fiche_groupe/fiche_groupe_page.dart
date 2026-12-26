@@ -58,6 +58,7 @@ import '../com_messages/entree_messages_contexte.dart';
 import '../enseignant_classes/mes_classes_page.dart' show teinteClasse;
 import '../foyer/photo_eleve.dart' show PhotoEleve;
 import '../journee/absence_remplacement_vue.dart' show PanneauOffreRemplacement;
+import '../journee/carte_nouvelle_date.dart';
 import '../journee/journee_page.dart' show dateLisible;
 import '../revue_groupe/anomalies_revue.dart';
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
@@ -347,12 +348,17 @@ class _CorpsState extends ConsumerState<_Corps> {
     // quand elle est lue, devient l'echeance proposee.
     final Widget cartes = BlocCartesClasse(
       groupeId: groupe.id,
-      prochaineSeance: ref
-          .watch(groupeProvider(groupe.id))
-          .value
-          ?.prochaineSeance
-          ?.debutUtc
-          .toLocal(),
+      prochaineSeance:
+          _prochaineSeance(
+            ref.watch(seancesEnseignantProvider).value,
+            groupe.id,
+          ) ??
+          ref
+              .watch(groupeProvider(groupe.id))
+              .value
+              ?.prochaineSeance
+              ?.debutUtc
+              .toLocal(),
     );
 
     // La Classe, dans l'ordre de lecture : seance, preparation, cartes,
@@ -362,6 +368,10 @@ class _CorpsState extends ConsumerState<_Corps> {
       // avec sa raison (la carte de seance lit l'horloge de la Classe, qui ne
       // rend jamais une seance annulee).
       SeancesAnnuleesClasse(groupeId: groupe.id, ecartApres: Ecart.vLg),
+      // Une seance reportee se dit ici comme sur l'accueil, avec sa nouvelle date
+      // a confirmer.
+      if (blocNouvellesDates(ref, groupeId: groupe.id)
+          case final Widget report) ...<Widget>[report, Ecart.vLg],
       seance,
       preparation,
       // Les reglages rares sont derriere « Reglages de la classe » ; chacun
@@ -706,12 +716,31 @@ class _Seance extends ConsumerWidget {
       );
 }
 
-/// La derniere seance terminee de la Classe [groupeId], dont le cahier est
-/// depose, couvert par la semaine ou attendu ; `null` sans seance de ce genre.
+/// Le debut de la prochaine seance prevue de la Classe [groupeId], ou `null`.
+DateTime? _prochaineSeance(List<SeanceEnseignant>? seances, String groupeId) {
+  final DateTime maintenant = DateTime.now();
+  DateTime? retenue;
+  for (final SeanceEnseignant s in seances ?? const <SeanceEnseignant>[]) {
+    if (s.groupeId != groupeId ||
+        s.statut != StatutSeance.planifiee ||
+        !s.debut.isAfter(maintenant)) {
+      continue;
+    }
+    if (retenue == null || s.debut.isBefore(retenue)) retenue = s.debut;
+  }
+  return retenue;
+}
+
+/// La derniere seance terminee de la Classe [groupeId], dont le point
+/// reste a ecrire ([points]), comme le dit sa carte dans « Classes » ; sinon la
+/// derniere terminee ; `null` sans seance de ce genre.
 SeanceEnseignant? _derniereATransmettre(
   List<SeanceEnseignant>? seances,
   String groupeId,
+  EtatsPoints points,
 ) {
+  bool attendu(SeanceEnseignant s) =>
+      points.pour(s.id, s.debut) == EtatPoint.aEcrire;
   SeanceEnseignant? retenue;
   for (final SeanceEnseignant s in seances ?? const <SeanceEnseignant>[]) {
     if (s.groupeId != groupeId || s.aCreer) continue;
@@ -721,7 +750,12 @@ SeanceEnseignant? _derniereATransmettre(
         s.statut == StatutSeance.eleveAbsent ||
         s.statut == StatutSeance.incidentTechnique;
     if (!terminee) continue;
-    if (retenue == null || s.fin.isAfter(retenue.fin)) retenue = s;
+    if (retenue == null ||
+        (attendu(s) == attendu(retenue)
+            ? s.fin.isAfter(retenue.fin)
+            : attendu(s))) {
+      retenue = s;
+    }
   }
   return retenue;
 }
@@ -744,17 +778,17 @@ class _Preparation extends ConsumerWidget {
     final AppPalette palette = AppPalette.of(context);
 
     // Le point de la derniere seance de la Classe.
+    final EtatsPoints points =
+        ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible;
     final SeanceEnseignant? derniere = _derniereATransmettre(
       ref.watch(seancesEnseignantProvider).value,
       groupeId,
+      points,
     );
     // Tant que son etat n'est pas connu, la ligne se tait.
     final EtatPoint point = derniere == null
         ? EtatPoint.horsRegle
-        : (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible).pour(
-            derniere.id,
-            derniere.debut,
-          );
+        : points.pour(derniere.id, derniere.debut);
     final String? transmission = derniere == null || point == EtatPoint.inconnu
         ? null
         : point == EtatPoint.aEcrire ||

@@ -14,7 +14,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/choix_nombre.dart';
-import '../../core/widgets/setting_row.dart';
 
 /// Ouvre la feuille des reglages du point ; vrai quand le serveur les a
 /// confirmes.
@@ -38,7 +37,7 @@ Future<bool> ouvrirReglagesPointSeance(
 }
 
 /// La feuille « Point de fin de seance » : deux nombres au pas a pas (jamais
-/// au clavier) et un interrupteur, puis « Appliquer les reglages ».
+/// au clavier), puis « Appliquer les reglages ».
 class FeuillePointSeance extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuillePointSeance({required this.reglages, super.key});
@@ -51,9 +50,6 @@ class FeuillePointSeance extends ConsumerStatefulWidget {
 
   /// La cle de « A suivi ».
   static const Key cleASuivi = ValueKey<String>('point-seance-a-suivi');
-
-  /// La cle de l'interrupteur du cahier.
-  static const Key cleCahier = ValueKey<String>('point-seance-cahier');
 
   /// La cle du bouton.
   static const Key cleConfirmer = ValueKey<String>('point-seance-confirmer');
@@ -71,7 +67,6 @@ class _FeuillePointSeanceEtat extends ConsumerState<FeuillePointSeance> {
     0,
     ReglagesPointSeance.parSemaineMax,
   );
-  late bool _cahier = widget.reglages.tientLieuDeCahier;
   String? _erreur;
   bool _envoi = false;
   Object? _reussite;
@@ -90,7 +85,9 @@ class _FeuillePointSeanceEtat extends ConsumerState<FeuillePointSeance> {
             ReglagesPointSeance(
               modifiableHeures: _heures,
               aSuiviParSemaine: _aSuivi,
-              tientLieuDeCahier: _cahier,
+              // L'ancien cahier n'a plus d'ecran : la valeur lue repart telle
+              // quelle, elle ne se choisit plus (directeur, 26/12/2026).
+              tientLieuDeCahier: widget.reglages.tientLieuDeCahier,
             ),
           );
       if (!mounted) return;
@@ -161,17 +158,6 @@ class _FeuillePointSeanceEtat extends ConsumerState<FeuillePointSeance> {
         ),
         Ecart.vXs,
         Text(p.aSuiviDetail, style: attenue),
-        Ecart.vLg,
-        SettingRow(
-          title: p.cahier,
-          description: p.cahierDetail,
-          nue: true,
-          controle: Switch.adaptive(
-            key: FeuillePointSeance.cleCahier,
-            value: _cahier,
-            onChanged: (bool v) => setState(() => _cahier = v),
-          ),
-        ),
         if (_erreur case final String e) ...<Widget>[
           Ecart.vMd,
           Text(

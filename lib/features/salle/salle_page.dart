@@ -1720,7 +1720,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       ),
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
-      monProfil: ref.read(sessionProvider).profileId,
+      monProfil: widget.eleveId ?? ref.read(sessionProvider).profileId,
       nomClasse: _nomClasse(ref, role, ecoute: false),
       // UX-043 : le serveur a dit la seance terminee. Revue adverse finale
       // du 04/12 (point 6) : l'heure dite est celle de la fin de la seance
@@ -1915,6 +1915,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               finA: ref.read(horlogeChronoProvider)(),
               cahierACompleter: true,
               close: false,
+              coursFini: apresLaFin || _coursFini(),
             ),
           )
         : null;
@@ -1970,6 +1971,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final BornesChrono? bornes = _bornesLues(watch: false);
     return bornes != null &&
         ref.read(horlogeChronoProvider)().isBefore(bornes.debutUtc);
+  }
+
+  /// La fin prevue du cours est passee, a l'horloge du chrono. Bornes inconnues :
+  /// vrai, le point reste propose et le serveur dit s'il est trop tot.
+  bool _coursFini() {
+    final DateTime? fin = finDeSalle(
+      acces: _acces,
+      bornes: _bornesLues(watch: false),
+    )?.finPrevueUtc;
+    return fin == null || !ref.read(horlogeChronoProvider)().isBefore(fin);
   }
 
   /// La sortie du controleur, sans fenetre de confirmation (UX_REVIEW_08 n° 4 d
@@ -4620,7 +4631,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // besoin du role, et un `ref.read` au moment du clic trouverait le provider
     // encore en chargement s'il n'avait jamais ete observe. La sortie tomberait
     // alors sur la racine, qui redirige, au lieu de l'accueil du role.
-    final String? monProfil = ref.watch(sessionProvider).profileId;
+    // Dans l'appel : l'eleve pour qui le tuteur a ouvert la salle, sinon la
+    // personne connectee. Sa presence et son nom sont les siens, jamais ceux du
+    // tuteur, qui n'est pas dans la seance.
+    final String? monProfil =
+        widget.eleveId ?? ref.watch(sessionProvider).profileId;
 
     // La preparation de l'enseignant, avant toute connexion. « Entrer dans la
     // classe » lance l'entree existante.
@@ -4792,8 +4807,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // ».
     final RoleSalle roleSalle = RoleSalle.depuis(_acces?.role);
     final List<CamaradeSeance> camarades = <CamaradeSeance>[
+      // Le compte de l'eleve, ou celui du parent qui a ouvert la salle pour lui.
       if (roleSalle == RoleSalle.eleve)
-        ...?ref.watch(camaradesSalleProvider).value,
+        ...?(switch (widget.eleveId) {
+          null => ref.watch(camaradesSalleProvider),
+          final String enfant => ref.watch(
+            camaradesEnfantProvider((
+              seanceId: widget.seanceId,
+              eleveId: enfant,
+            )),
+          ),
+        }).value,
       if (ref.watch(
         sessionProvider.select((SessionState s) => s.eleveAutonome),
       ))
@@ -4853,6 +4877,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // montent tous cette meme salle.
     final bool monTuteurObserve =
         vue.role == RoleSalle.eleve &&
+        // Depuis le compte du tuteur, le serveur refuse la question.
+        widget.eleveId == null &&
         (ref.watch(monTuteurObserveProvider(widget.seanceId)).value ?? false);
 
     // **L'annonce a l'enseignant, ici.** C'est la seule salle d'enseignant, ou
