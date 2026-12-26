@@ -43,6 +43,12 @@ Passage lire((String, int) debut, (String, int)? fin) =>
 
 Borne l(String ou, int rang) => Borne(rang, ou: ou);
 
+/// Les gestes d'un livre dessine, dans l'ordre : ni son ouverture, ni l'annonce
+/// d'une partie, ni une revision.
+List<String> _gestesDe(LivreClasse livre) => <String>[
+  for (final (String ou, _) in reperesDesLivres[livre]!.values.last) ou,
+];
+
 Future<EtatCarte> ouvrir(
   WidgetTester tester,
   Passage p, {
@@ -498,7 +504,7 @@ void main() {
       ]) {
         testWidgets('${livre.name}, $taille : aucune case ne se lit comme une '
             'autre, et la liste ne bouge pas', (WidgetTester tester) async {
-          final List<String> codes = codesDesPages[livre.parties.single]!;
+          final List<String> codes = _gestesDe(livre);
           Passage seul(String ou) => passage(livre, (ou, 1), (ou, 1));
           final EtatCarte carte = await ouvrir(
             tester,
@@ -657,7 +663,7 @@ void main() {
         '${livre.name} : le rond du dernier geste se reprend, celui du '
         'premier aussi',
         (WidgetTester tester) async {
-          final List<String> codes = codesDesPages[livre.parties.single]!;
+          final List<String> codes = _gestesDe(livre);
           final Passage entier = passage(
             livre,
             (codes.first, 1),
@@ -769,13 +775,13 @@ void main() {
       await ouvrir(tester, gestes, marque: false);
       expect(legende(tester, Bout.debut), 'Début : Les mains');
       expect(legende(tester, Bout.fin), 'Fin : Le visage');
-      expect(find.text('Page 2, Les mains'), findsOneWidget);
+      expect(find.text('Page 4, Les mains'), findsOneWidget);
       expect(find.bySemanticsLabel('Page précédente'), findsNothing);
       for (int i = 0; i < 2; i++) {
         await tester.tap(find.bySemanticsLabel('Page suivante'));
         await stabiliser(tester);
       }
-      expect(find.text('Page 4, Le visage'), findsOneWidget);
+      expect(find.text('Page 6, Le visage'), findsOneWidget);
       expect(find.bySemanticsLabel('Page suivante'), findsNothing);
     });
   });

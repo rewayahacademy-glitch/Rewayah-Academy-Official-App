@@ -14,10 +14,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-enfants-d5318a0a.json'),
+      source: SourceWeb('livres/classe-coran-enfants-02dff015.json'),
       empreinte:
-          'd5318a0ad4cccde2c70d1bcae5409a674040970124c3ff56d622cdcb7485402a',
-      taille: 239280,
+          '02dff015a121037d913a8b4546ce847ad3e7463590cd03309c17d4b7fc4538ab',
+      taille: 245429,
     ),
   ),
   'coran-adolescents': FichierLivre(
@@ -26,10 +26,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adolescents-d4b3a402.json'),
+      source: SourceWeb('livres/classe-coran-adolescents-9151bcec.json'),
       empreinte:
-          'd4b3a4024fbe323e85d46d7f563e7c59601c58b7744e671896d024bad5c80dcb',
-      taille: 226814,
+          '9151bcec1d493e1c57e9d833ac3841be140be593e0c8b38ee39b5abeb948982c',
+      taille: 233196,
     ),
   ),
   'coran-adultes': FichierLivre(
@@ -38,10 +38,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adultes-0ec47b97.json'),
+      source: SourceWeb('livres/classe-coran-adultes-757e3fd7.json'),
       empreinte:
-          '0ec47b974b854ed8b85e99f811746eca31e5e0295eff49ad8c44a64b9c4fd9f7',
-      taille: 216436,
+          '757e3fd7ae230253fad3fd9cbe20fc68baf865571d06e60c15dcacb6817610f3',
+      taille: 222752,
     ),
   ),
   'lettres-enfants': FichierLivre(
@@ -170,10 +170,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/sourates-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-adolescents-5b10d4bb.json'),
+      source: SourceWeb('livres/classe-sourates-adolescents-543c8b18.json'),
       empreinte:
-          '5b10d4bbedff4688fa8bb2610c3cf350bbad74ac823f7d34ac87b4f10b3ebaa6',
-      taille: 82581,
+          '543c8b1885fd3c2ddfbf7bad0bdf32788b3555ae96fb946a6c9cb1bd97ca9509',
+      taille: 82650,
     ),
   ),
   'sourates-adultes': FichierLivre(
@@ -190,233 +190,225 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   ),
   'ablutions-enfants-h': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-enfants-h-e358d53f.json'),
+      source: SourceWeb('livres/classe-ablutions-enfants-h-d10a97b4.json'),
       empreinte:
-          'e358d53fa966fcf9c9976c484f5a7a4b59f24b4f26221866699bdec7f36335c2',
-      taille: 55837,
+          'd10a97b406f52829af233e768120dc30a7f89eaefba8d5d1ed0182502dbaa0af',
+      taille: 100432,
     ),
   ),
   'ablutions-enfants-f': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-enfants-f-24b7281e.json'),
+      source: SourceWeb('livres/classe-ablutions-enfants-f-7c740592.json'),
       empreinte:
-          '24b7281e0778b3bb071c77ffa819f9c0ff5e3606a4c10bb335f84ff653cea6c3',
-      taille: 56592,
+          '7c74059241c6e2ca417ccb8121487589d877faa34bbee4a4db8d9c2e86c67c64',
+      taille: 101158,
     ),
   ),
   'ablutions-adolescents-h': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adolescents-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adolescents-h-620e8d41.json'),
+      source: SourceWeb('livres/classe-ablutions-adolescents-h-80247f77.json'),
       empreinte:
-          '620e8d419f0b65cfc31bf569e509e27498b7a0ffde11567dc96e444dc4d8198f',
-      taille: 55823,
+          '80247f776e38f43fea3715a1be71a09676c653cf5091101b6d1abc424de50bc7',
+      taille: 98823,
     ),
   ),
   'ablutions-adolescents-f': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adolescents-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adolescents-f-9a300dcd.json'),
+      source: SourceWeb('livres/classe-ablutions-adolescents-f-9e49b92d.json'),
       empreinte:
-          '9a300dcd6bcccfe5e8fd378331e83208f1aa43d5a58b9d27da121f76d8bd7b45',
-      taille: 56578,
+          '9e49b92d40036a53885b03aa67c4a96f6ea85bf30c8c189e61086420b873b678',
+      taille: 99506,
     ),
   ),
   'ablutions-adultes-h': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adultes-h-10d50304.json'),
+      source: SourceWeb('livres/classe-ablutions-adultes-h-6c40ed8b.json'),
       empreinte:
-          '10d503040b7b353c7586bbd419241dc305035b6e0c28d7673bb5fd6379a4c990',
-      taille: 55833,
+          '6c40ed8be6ea0e05d8141943eb2b88632b70ad68b971c0887b083fe2fd8ac9af',
+      taille: 97459,
     ),
   ),
   'ablutions-adultes-f': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adultes-f-11acdd1b.json'),
+      source: SourceWeb('livres/classe-ablutions-adultes-f-e09d6cbb.json'),
       empreinte:
-          '11acdd1b017033f112c3318cc20e2ba58a0b3118b04544e7f62ee7df3cfd3e3c',
-      taille: 56588,
+          'e09d6cbb360adaa712a6b022bf8e3f12d665c4742b0022ee916cff6b3ac4a530',
+      taille: 98164,
     ),
   ),
   'priere-enfants-h': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-enfants-h-a589b5a6.json'),
+      source: SourceWeb('livres/classe-priere-enfants-h-cf5d35db.json'),
       empreinte:
-          'a589b5a69aa50e78b6f500e592e81b14962e2c6c66a28f872609a86631f76a76',
-      taille: 86022,
+          'cf5d35dbc24498b0924609900585b35336a2319f980313e442ad35743d79bb94',
+      taille: 148633,
     ),
   ),
   'priere-enfants-f': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-enfants-f-3ea68cd2.json'),
+      source: SourceWeb('livres/classe-priere-enfants-f-b0f9a420.json'),
       empreinte:
-          '3ea68cd26481721ebcb32e9d07f8744310a65f13ac424d32d0cd01e7fd819741',
-      taille: 75997,
+          'b0f9a4203131455483742fc8fc0d0b991020d9de29fd825379a60abf4569932e',
+      taille: 137649,
     ),
   ),
   'priere-adolescents-h': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adolescents-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adolescents-h-b1ed29be.json'),
+      source: SourceWeb('livres/classe-priere-adolescents-h-afa7fd31.json'),
       empreinte:
-          'b1ed29be7d51d61a72b3dcd05e1b54e8a32befccb6009adf2f5b86b9d7421b7d',
-      taille: 85789,
+          'afa7fd31a784bfcb6f5226928b721b8eee06a5d6456fd5c72250e1bb6ccb2673',
+      taille: 145666,
     ),
   ),
   'priere-adolescents-f': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adolescents-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adolescents-f-4f44808c.json'),
+      source: SourceWeb('livres/classe-priere-adolescents-f-1322538b.json'),
       empreinte:
-          '4f44808c70fced7e9bcb52cfdbaf0aa8a460c8be87738bd2d7db61fccaac4ea5',
-      taille: 75764,
+          '1322538b93df3c9bbd9b6fea97280a396d319f456dbd072b9fbb0686ddcc234d',
+      taille: 134648,
     ),
   ),
   'priere-adultes-h': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adultes-h-b6330c60.json'),
+      source: SourceWeb('livres/classe-priere-adultes-h-cbaccfe9.json'),
       empreinte:
-          'b6330c60575efe4affb18d564404ce2593ca9a48f919c430b2da954c043deecb',
-      taille: 85232,
+          'cbaccfe915c5167cab318b565133191112ac29dd175495a3b25400e2e28e0464',
+      taille: 143077,
     ),
   ),
   'priere-adultes-f': FichierLivre(
     premier: 1,
-    pages: 27,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/priere-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-priere-adultes-f-fbb08590.json'),
+      source: SourceWeb('livres/classe-priere-adultes-f-34b3f02c.json'),
       empreinte:
-          'fbb0859099d934c8fe17d170894225c473e5c6000829460a0e5da6ed68a256b3',
-      taille: 74832,
+          '34b3f02c44b097c6465e1dbec6e37dab2399c4d97bb04766792be27992ab2ef4',
+      taille: 131755,
     ),
   ),
   'invocations-enfants-h': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-enfants-h-5a841b1a.json'),
+      source: SourceWeb('livres/classe-invocations-enfants-h-bd9a6bec.json'),
       empreinte:
-          '5a841b1a609fe137f3508f29adb6ff3c6f866cdb4d6cc5fa4ad8d80ab5fd6954',
-      taille: 66435,
+          'bd9a6bec1ac5a03ef40678f4f2dc2c396933e073e462b6ec71ac362d0b7e39b8',
+      taille: 126061,
     ),
   ),
   'invocations-enfants-f': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-enfants-f-5e8b5d77.json'),
+      source: SourceWeb('livres/classe-invocations-enfants-f-a4e379c0.json'),
       empreinte:
-          '5e8b5d77efeaf80c856d97397ea9b7e57ab1af18682074ff0e8f8ccd655c6e0c',
-      taille: 58241,
+          'a4e379c0e24c40d7fcb666f332825435e2fab7c5a5dac0b66acbc76c72a1f480',
+      taille: 117803,
     ),
   ),
   'invocations-adolescents-h': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adolescents-h',
       nature: NatureRessource.donnees,
       source: SourceWeb(
-        'livres/classe-invocations-adolescents-h-e3112c4f.json',
+        'livres/classe-invocations-adolescents-h-2bf3179a.json',
       ),
       empreinte:
-          'e3112c4f891915bc343c25b3f355069e59fa4e05ff936c9b7564fc6204de9e13',
-      taille: 66343,
+          '2bf3179ac4968b62a0216e736ea34596d5f3f00512cbb145129953cdb5562962',
+      taille: 124605,
     ),
   ),
   'invocations-adolescents-f': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adolescents-f',
       nature: NatureRessource.donnees,
       source: SourceWeb(
-        'livres/classe-invocations-adolescents-f-08b928cf.json',
+        'livres/classe-invocations-adolescents-f-21ea8b22.json',
       ),
       empreinte:
-          '08b928cfd4626ef0a8ae4768b3ee6c2808a48803cb2897e2d67f307a599002bf',
-      taille: 58145,
+          '21ea8b223943477ce431ce2e6271a000a61dd3cf59a6ff5f7a3aeca886c8dc31',
+      taille: 116353,
     ),
   ),
   'invocations-adultes-h': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adultes-h-a5f51b26.json'),
+      source: SourceWeb('livres/classe-invocations-adultes-h-38a6265b.json'),
       empreinte:
-          'a5f51b263ebb16667db3e65ea88419577c20ed67ddaab3744b62182e7c2acd34',
-      taille: 66263,
+          '38a6265b8da39c0e1a1dae6ce459afd0673aa58c1d250e62ded78f906ba7abc4',
+      taille: 123130,
     ),
   ),
   'invocations-adultes-f': FichierLivre(
     premier: 1,
-    pages: 19,
+    pages: 29,
     ressource: RessourceLivre(
       id: 'classe/invocations-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adultes-f-9d00fdfb.json'),
+      source: SourceWeb('livres/classe-invocations-adultes-f-698e81cd.json'),
       empreinte:
-          '9d00fdfb68be35c5b9b0f08a4980f5740507d69fdbb2210e5af8d6219a1c4809',
-      taille: 57912,
+          '698e81cd1b4e0236b64fdb0469ca8e6541db6f27185eb1bd8d3583a05be0e02b',
+      taille: 114758,
     ),
   ),
 };
-
-/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
-/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
-/// ses fichiers d'avant, comme une place la retient
-/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
-/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
-const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
-pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};
 
 /// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
 /// partie et le rang de son ancienne lecon dans la table, puis ceux de la
@@ -486,4 +478,96 @@ const Set<String> empreintesDuPlanDAvant = <String>{
   '01c58a68',
   'a7d16647',
   '528bc951',
+};
+
+/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
+/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
+/// ses fichiers d'avant, comme une place la retient
+/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
+/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
+const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{
+  PartieLivre.ablutions: (
+    empreintes: <String>{
+      'e358d53f',
+      '24b7281e',
+      '620e8d41',
+      '9a300dcd',
+      '10d50304',
+      '11acdd1b',
+    },
+    pages: <int>[3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21],
+  ),
+
+  PartieLivre.priere: (
+    empreintes: <String>{
+      'a589b5a6',
+      '3ea68cd2',
+      'b1ed29be',
+      '4f44808c',
+      'b6330c60',
+      'fbb08590',
+    },
+    pages: <int>[
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      22,
+      23,
+      24,
+      25,
+      26,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      36,
+    ],
+  ),
+
+  PartieLivre.invocations: (
+    empreintes: <String>{
+      '5a841b1a',
+      '5e8b5d77',
+      'e3112c4f',
+      '08b928cf',
+      'a5f51b26',
+      '9d00fdfb',
+    },
+    pages: <int>[
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      11,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      23,
+      24,
+      25,
+      26,
+      27,
+    ],
+  ),
 };
