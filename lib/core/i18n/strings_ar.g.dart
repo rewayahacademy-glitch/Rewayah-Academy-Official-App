@@ -293,6 +293,7 @@ class _Traductions$commun$ar extends Traductions$commun$fr {
 	@override String get fermer => 'إغلاق';
 	@override String get chargement => 'جارٍ التحميل';
 	@override String get sansReponse => 'لم يصل الرد. تحقّقوا هل تمّ الأمر قبل إعادة المحاولة.';
+	@override String get gesteReserve => 'حسابك لا يسمح بهذا الإجراء، فهو مخصّص للإدارة.';
 	@override late final _Traductions$commun$changementNonConfirme$ar changementNonConfirme = _Traductions$commun$changementNonConfirme$ar._(_root);
 	@override String get reussite => 'تمّ.';
 	@override late final _Traductions$commun$demonstration$ar demonstration = _Traductions$commun$demonstration$ar._(_root);
@@ -8659,7 +8660,7 @@ class _Traductions$admin$qualite$ar extends Traductions$admin$qualite$fr {
 	@override String traiterTitre({required Object personne}) => 'تعليم كمعالَج: ⁨${personne}⁩';
 	@override String get champNote => 'ملاحظة (اختيارية)';
 	@override String get traiterEnvoyer => 'تعليم كمعالَج';
-	@override String traiterErreur({required Object message}) => 'لم تكتمل المعالجة: ⁨${message}⁩';
+	@override String get traiterErreur => 'لم نتمكّن من تأكيد المعالجة. تحقّق من القائمة قبل إعادة المحاولة.';
 	@override String get aucuneTraitee => 'لم تُعالَج أي حالة بعد';
 	@override String get aucuneTraiteeDetail => 'كل ما تُعلِّمه كمعالَج يبقى هنا.';
 }
@@ -8888,16 +8889,18 @@ class _Traductions$admin$evaluations$ar extends Traductions$admin$evaluations$fr
 	@override String get champType => 'النوع';
 	@override String get champDatePrevue => 'التاريخ المقرر (يوم/شهر/سنة)';
 	@override String get planifierEnvoyer => 'جدولة';
-	@override String planifierErreur({required Object message}) => 'لم تكتمل الجدولة: ⁨${message}⁩';
+	@override String get planifierErreur => 'لم نتمكّن من تأكيد جدولة التقييم. تحقّق من القائمة قبل إعادة المحاولة.';
+	@override String get planifierRefus => 'لم يُجدوَل أي تقييم: الطالب أو المستوى المختار لم يعد متاحًا. غيّر اختيارك.';
 	@override String get actionEnregistrerResultat => 'حفظ النتيجة';
 	@override String get actionAnnuler => 'إلغاء التقييم';
 	@override String resultatTitre({required Object deEleve}) => 'نتيجة ⁨${deEleve}⁩';
 	@override String get champNotes => 'ملاحظات (اختيارية)';
 	@override String get resultatEnvoyer => 'حفظ';
-	@override String resultatErreur({required Object message}) => 'لم يكتمل الحفظ: ⁨${message}⁩';
+	@override String get resultatErreur => 'لم نتمكّن من تأكيد حفظ النتيجة. تحقّق من القائمة قبل إعادة المحاولة.';
+	@override String get dejaFaite => 'لم يتغيّر شيء: لهذا التقييم نتيجة مسجّلة، أو أنه أُلغي.';
 	@override String annulerTitre({required Object deEleve}) => 'إلغاء تقييم ⁨${deEleve}⁩';
 	@override String get annulerEnvoyer => 'إلغاء';
-	@override String annulerErreur({required Object message}) => 'لم يكتمل الإلغاء: ⁨${message}⁩';
+	@override String get annulerErreur => 'لم نتمكّن من تأكيد إلغاء التقييم. تحقّق من القائمة قبل إعادة المحاولة.';
 	@override String get champMotif => 'السبب';
 	@override String get motifRequis => 'السبب مطلوب، ويُدوَّن في سجل التدقيق.';
 	@override String get journalisation => 'تُدوَّن كل جدولة ونتيجة وإلغاء في سجل التدقيق.';
@@ -32522,7 +32525,7 @@ class _Traductions$avis$admin$retour$ar extends Traductions$avis$admin$retour$fr
 	@override String get introuvable => 'هذا الرأي لم يعد موجودًا. تم تحديث القائمة.';
 	@override String get motifManque => 'السبب ناقص. اختر سببًا.';
 	@override String get refus => 'الإدارة المتصلة وحدها تستطيع البت في رأي.';
-	@override String get echec => 'تعذّر تأكيد القرار. أُعيدت قراءة القائمة: تحقق من حالة الرأي قبل أن تحاول من جديد.';
+	@override String get echec => 'تعذّر تأكيد القرار. تحقق من حالة الرأي في القائمة قبل أن تحاول من جديد.';
 	@override String get horsLigne => 'لم يُرسل شيء: الشبكة غير متوفرة. أعد المحاولة عند عودتها.';
 }
 
@@ -32563,7 +32566,7 @@ class _Traductions$avis$admin$liens$ar extends Traductions$avis$admin$liens$fr {
 	@override String get fermerAction => 'إغلاق الرابط';
 	@override String get fermerRester => 'عدم تغيير شيء';
 	@override String get fermeOk => 'تم إغلاق الرابط.';
-	@override String get fermeEchec => 'لم يتأكد الإغلاق. أُعيدت قراءة القائمة: تحقق من حالة الرابط.';
+	@override String get fermeEchec => 'لم يتأكد الإغلاق. تحقق من حالة الرابط في القائمة.';
 	@override String get vide => 'لا توجد روابط حتى الآن. أنشئ رابطًا لجمع الآراء.';
 	@override String get erreur => 'تعذّر تحميل الروابط. أعد المحاولة.';
 	@override String get sansDonnees => 'تعذّر تحميل الروابط';
@@ -39805,7 +39808,7 @@ class _Traductions$courriels$admin$file$retour$ar extends Traductions$courriels$
 	// Translations
 	@override String get relance => 'أُعيدت إلى الطابور. الإرسال خلال دقيقة.';
 	@override String get introuvable => 'لم تعد هذه الرسالة قابلة لإعادة المحاولة. تم تحديث القائمة.';
-	@override String get echec => 'لم تتأكد إعادتها إلى الطابور. أُعيدت قراءة القائمة: تحقق من حالة الرسالة قبل أن تحاول من جديد.';
+	@override String get echec => 'لم تتأكد إعادتها إلى الطابور. تحقق من حالة الرسالة في القائمة قبل أن تحاول من جديد.';
 	@override String get refus => 'الإدارة المتصلة وحدها تستطيع إعادة إرسال رسالة.';
 	@override String get horsLigne => 'لم يُرسل شيء: الشبكة غير متوفرة. أعد المحاولة عند عودتها.';
 }

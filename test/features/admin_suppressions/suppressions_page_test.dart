@@ -13,6 +13,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,7 @@ import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
 import 'package:rewayah_academy/core/i18n/identifiant_insecable.dart';
@@ -39,6 +41,7 @@ import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show attendreAvisEchec;
 import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 
 /// Un port a l'etat modifiable : traiter fait passer la demande en traitee.
 class _Port implements PortSuppressionsAdmin {
@@ -413,6 +416,26 @@ void main() {
       expect(find.text(a.sansDonnees), findsOneWidget);
     });
 
+    // Relecture du pilote, 26/12/2026 : « le pied « 1-20 sur 42 » reste ».
+    testWidgets(
+      'droit retire apres une premiere lecture : ni lignes, ni nombre',
+      (tester) async {
+        final _Port p = _Port(<DemandeSuppressionAdmin>[
+          for (int i = 1; i <= 42; i++) _demande(id: 'd$i'),
+        ]);
+        await _monter(tester, p);
+        expect(trancheMontree(tester), '1-20 sur 42');
+        p.erreurLecture = const PermissionInsuffisante('x');
+        ProviderScope.containerOf(tester.element(find.byType(SuppressionsPage)))
+            .invalidate(suppressionsAdminProvider);
+        await laisser(tester);
+        expect(find.text(a.refuse), findsOneWidget);
+        expect(find.byKey(SuppressionsPage.ligneKey('d1')), findsNothing);
+        expect(piedDeListe, findsNothing);
+        expect(find.textContaining('42'), findsNothing);
+      },
+    );
+
     testWidgets('lecture refusee : une phrase, aucune action', (tester) async {
       final _Port p = _Port(<DemandeSuppressionAdmin>[])
         ..erreurLecture = const PermissionInsuffisante('x');
@@ -546,6 +569,20 @@ void main() {
       await _confirmerTraitement(tester);
       attendreAvisEchec(tester, a.refuse);
       expect(_traiter, findsOneWidget);
+    });
+
+    testWidgets('sans reponse, et la liste ne se relit plus : elle dit l heure '
+        'ou elle a ete lue', (tester) async {
+      final _Port p = _Port(<DemandeSuppressionAdmin>[_demande()])
+        ..erreurTraitement = Exception('coupure');
+      await _monter(tester, p);
+      await _ouvrirConfirmation(tester);
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
+      p.erreurLecture = TimeoutException('panne');
+      await _confirmerTraitement(tester);
+      await epuiserLesRelances(tester);
+      attendreAvisEchec(tester, a.echec);
+      expect(find.byKey(LectureAncienne.cle), findsOneWidget);
     });
 
     testWidgets('coupure : non confirmee, la liste est relue', (tester) async {

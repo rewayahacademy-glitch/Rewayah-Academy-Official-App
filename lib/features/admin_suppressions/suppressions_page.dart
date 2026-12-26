@@ -28,6 +28,7 @@ import '../../core/capacites/port_suppressions_admin.dart';
 import '../../core/domain/enums.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show tirageDePage;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
@@ -187,11 +188,13 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
       // liste est relue.
       echec = a.echec;
     }
-    // Dans tous les cas la liste est relue : une decision dont la reponse s'est
-    // perdue doit y apparaitre traitee, jamais « non envoyee ».
-    conteneur.invalidate(suppressionsAdminProvider);
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final String? phrase = echec;
+    // Dans tous les cas la liste est relue : une decision dont la reponse s'est
+    // perdue doit y apparaitre traitee, jamais « non envoyee ». Si elle ne se
+    // relit pas, elle dit l'heure ou elle a ete lue.
+    if (phrase != null) tirageDePage.apresUnGeste();
+    conteneur.invalidate(suppressionsAdminProvider);
     phrase == null ? enHaut.reussite(a.traitee) : enHaut.echec(phrase);
     if (!mounted) return;
     setState(() {
@@ -249,14 +252,15 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
       // Reseau coupe compris : le compte est peut-etre deja restaure.
       echec = a.retraits.refus.erreur;
     }
+    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
+    final String? phrase = echec;
     // Dans tous les cas la liste est relue : une restauration dont la reponse
     // s'est perdue doit y apparaitre. Un compte restaure revient aussi dans
     // Comptes et les autres listes.
+    if (phrase != null) tirageDePage.apresUnGeste();
     conteneur
       ..invalidate(retraitsComptesProvider)
       ..read(personnesModifieesProvider.notifier).signaler();
-    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
-    final String? phrase = echec;
     phrase == null
         ? enHaut.reussite(a.retraits.restaure(deNom: deDevant(nomRetrait(r))))
         : enHaut.echec(phrase);

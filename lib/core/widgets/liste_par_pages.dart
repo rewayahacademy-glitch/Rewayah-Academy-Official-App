@@ -6,11 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fraicheur/ecran_garde.dart';
 import '../gestion_eleves/page_curseur.dart';
+import '../i18n/strings.g.dart';
 import '../mouvement/hauteur_tenue.dart';
 import '../reseau/etat_sans_donnees.dart';
+import '../reseau/message_serveur.dart' show refusDeDroit;
 import '../reseau/service_reseau.dart';
 import '../theme/app_spacing.dart';
 import 'bloc_asynchrone.dart';
+import 'etat_systeme.dart';
 import 'pied_de_liste.dart';
 import 'skeleton.dart';
 
@@ -29,8 +32,8 @@ import 'skeleton.dart';
 /// precedente ;
 /// - une page deja lue reste quand sa relecture tombe en panne (la veille relit
 /// seule), en ligne comme hors ligne, et dit son heure si la panne dure
-/// ([LectureAncienne]) ; un refus du serveur la remplace ; une page jamais lue le
-/// dit ;
+/// ([LectureAncienne]) ; un refus du serveur la remplace, et un droit retire
+/// n'en laisse rien, nombres compris ; une page jamais lue le dit ;
 /// - la page qu'une coupure du reseau a empeche de lire se relit a son retour ;
 /// - un geste confirme se lit sur sa ligne sans attendre cette relecture
 /// ([gestes]).
@@ -66,7 +69,8 @@ class ListeParPages<P extends PageCurseur<Object?>>
   final String titreEchec;
 
   /// Un echec qui a sa propre phrase (un droit refuse, une fonction absente) ;
-  /// `null`, ou un rendu nul : [titreEchec].
+  /// `null`, ou un rendu nul : [titreEchec], sauf pour un droit retire, qu'aucun
+  /// nouvel essai ne rend.
   final Widget? Function(Object erreur, VoidCallback? reessayer)? etatEchec;
 
   /// Ce qui choisit les lignes (une vue, une classe, une periode). Quand il
@@ -184,6 +188,9 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
           }
         });
       }
+    } else if (lecture.error case final Object e when refusDeDroit(e)) {
+      _derniere = null;
+      _mesure = null;
     }
     final Widget liste = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,7 +211,13 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
             onReessayer: () => ref.invalidate(source),
             erreurVersEtat: (Object erreur, VoidCallback? reessayer) =>
                 widget.etatEchec?.call(erreur, reessayer) ??
-                (sansDonneesHorsLigne(lecture, horsLigne: horsLigne)
+                (refusDeDroit(erreur)
+                    ? EtatSysteme(
+                        nature: NatureEtat.accesRefuse,
+                        titre: t.commun.etats.accesRefuse.phrase,
+                        phrase: '',
+                      )
+                    : sansDonneesHorsLigne(lecture, horsLigne: horsLigne)
                     ? EtatSansDonnees(
                         quoi: widget.titreEchec,
                         onAction: reessayer,

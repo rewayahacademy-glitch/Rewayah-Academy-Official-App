@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/identifiant_insecable.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -34,6 +35,7 @@ import '../../support/harnais.dart' show attendreAvisEchec;
 import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 import '../../support/navigateur_simule.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 
 class _Demandes implements PortSuppressionsAdmin {
   @override
@@ -358,6 +360,21 @@ void main() {
       expect(_dansLaLigne('a', a.etat.supprime), findsOneWidget);
     });
   }
+
+  testWidgets('restauration sans reponse, et la liste ne se relit plus : elle '
+      'dit l heure ou elle a ete lue', (tester) async {
+    final _Port port = _Port(<EtatRetraits, List<RetraitCompte>>{
+      EtatRetraits.enCours: <RetraitCompte>[_r('a')],
+    })..erreurRestauration = Exception('coupure');
+    await _monter(tester, port);
+    await _taper(tester, _ligne('a'));
+    expect(find.byKey(LectureAncienne.cle), findsNothing);
+    port.erreur = TimeoutException('panne');
+    await _taper(tester, _restaurer);
+    await epuiserLesRelances(tester);
+    attendreAvisEchec(tester, a.refus.erreur);
+    expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+  });
 
   for (final (String nom, bool horsLigne, String phrase)
       in <(String, bool, String)>[

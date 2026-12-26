@@ -345,17 +345,51 @@ void main() {
     const PermissionInsuffisante('essai'),
     const PostgrestException(message: 'droit retire', code: '42501'),
   ]) {
-    testWidgets('un refus du serveur remplace la page deja lue : '
-        '${refus.runtimeType}', (WidgetTester tester) async {
-      _serveur = _Serveur(<String, List<String>>{'a': _lignes(5)});
+    testWidgets('un droit retire ne laisse rien de la page lue, nombres '
+        'compris, ni « Reessayer » : ${refus.runtimeType}', (
+      WidgetTester tester,
+    ) async {
+      _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
       await _monter(tester);
+      expect(find.text('Total 45'), findsOneWidget);
+      expect(trancheMontree(tester), '1-20 sur 45');
       _serveur.panne = refus;
       _relire(tester);
       await tester.pumpAndSettle();
       expect(find.text('Ligne 1'), findsNothing);
-      expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
+      expect(piedDeListe, findsNothing);
+      expect(find.text('Total ...'), findsOneWidget);
+      expect(find.text(t.commun.etats.accesRefuse.phrase), findsOneWidget);
+      expect(find.text('La liste n a pas pu etre lue'), findsNothing);
+      expect(find.text(t.commun.etats.actions.reessayer), findsNothing);
+
+      // Le droit revient.
+      _serveur.panne = null;
+      _relire(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Ligne 1'), findsOneWidget);
+      expect(find.text('Total 45'), findsOneWidget);
+      expect(trancheMontree(tester), '1-20 sur 45');
     });
   }
+
+  testWidgets('un refus qui ne vise que cette page garde la fleche du retour', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    _serveur.panne = const PostgrestException(
+      message: 'curseur illisible',
+      code: '22023',
+    );
+    _relire(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 21'), findsNothing);
+    expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
+    expect(pagePrecedente, findsOneWidget);
+  });
 
   testWidgets(
     'une panne qui dure se dit, avec l heure de la derniere lecture et '

@@ -30,6 +30,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_avis.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show tirageDePage;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
@@ -286,11 +287,13 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
       // liste est relue.
       (apres, echec) = (null, r.echec);
     }
-    // Dans tous les cas la liste est relue : une decision dont la reponse s'est
-    // perdue doit y apparaitre, jamais « non envoyee ».
-    conteneur.invalidate(avisAdminProvider);
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final String? phrase = echec;
+    // Dans tous les cas la liste est relue : une decision dont la reponse s'est
+    // perdue doit y apparaitre, jamais « non envoyee ». Si elle ne se relit pas,
+    // elle dit l'heure ou elle a ete lue.
+    if (phrase != null) tirageDePage.apresUnGeste();
+    conteneur.invalidate(avisAdminProvider);
     phrase == null ? enHaut.reussite(fait) : enHaut.echec(phrase);
     if (!mounted) return;
     setState(() {
@@ -342,6 +345,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
       echec = t.avis.admin.liens.echecCreation;
     }
     // La liste est relue aussi apres un echec : un lien a pu etre cree.
+    if (echec != null) tirageDePage.apresUnGeste();
     conteneur.invalidate(avisLiensProvider);
     if (echec != null) enHaut.echec(echec);
     if (!mounted) return;
@@ -391,6 +395,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     } on Object {
       echec = f.fermeEchec;
     }
+    if (echec != null) tirageDePage.apresUnGeste();
     conteneur.invalidate(avisLiensProvider);
     echec == null ? enHaut.reussite(f.fermeOk) : enHaut.echec(echec);
     if (!mounted) return;

@@ -50,6 +50,7 @@ import '../../support/harnais.dart' show FausseSourceSession, attendreAvisEchec;
 import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 import '../../support/navigateur_simule.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 import '../../support/selecteur_section.dart';
 
 final DateTime _maintenant = DateTime(2026, 10, 23, 10);
@@ -929,6 +930,21 @@ void main() {
       },
     );
 
+    testWidgets('relance sans reponse, et la file ne se relit plus : elle dit '
+        'l heure ou elle a ete lue', (tester) async {
+      final _FileMuette p = _FileMuette(courriels: file)
+        ..erreurRelance = Exception('panne');
+      await _monter(tester, p);
+      await _section(tester, a.sections.file);
+      await _ouvrir(tester, 'c2');
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
+      p.muette = true;
+      await _taper(tester, find.byKey(CourrielsAdminPage.reessayerKey));
+      await epuiserLesRelances(tester);
+      attendreAvisEchec(tester, a.file.retour.echec);
+      expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+    });
+
     testWidgets(
       'ouvrir un autre e-mail pendant la relance : il reste ouvert, et sa '
       'relance n attend pas',
@@ -1219,6 +1235,21 @@ class _AttenteCategories extends CourrielsIndisponibles {
     await _attente;
     return const PageCurseur<CourrielSortant>.vide();
   }
+}
+
+/// Un port dont la file ne se lit plus, une fois [muette].
+class _FileMuette extends CourrielsDemonstration {
+  _FileMuette({super.courriels});
+
+  bool muette = false;
+
+  @override
+  Future<PageCurseur<CourrielSortant>> page({
+    StatutCourriel? statut,
+    String? curseur,
+  }) => muette
+      ? Future<PageCurseur<CourrielSortant>>.error(TimeoutException('panne'))
+      : super.page(statut: statut, curseur: curseur);
 }
 
 /// Un port dont la lecture de la file attend.

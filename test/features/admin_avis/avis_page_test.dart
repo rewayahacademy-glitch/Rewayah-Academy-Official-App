@@ -21,6 +21,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_avis.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
@@ -40,6 +41,7 @@ import '../../support/harnais.dart' show attendreAvisEchec;
 import '../../support/listes_par_pages.dart';
 import '../../support/monter_recrutement.dart';
 import '../../support/navigateur_simule.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 
 final DateTime _maintenant = DateTime(2026, 10, 19, 10);
 
@@ -589,6 +591,21 @@ void main() {
       expect(find.text(a.attente(n: 1)), findsOneWidget);
     });
 
+    testWidgets('reponse perdue, et la liste ne se relit plus : elle dit '
+        'l heure ou elle a ete lue', (tester) async {
+      final _ListeMuette p = _ListeMuette(avis: <AvisAdmin>[_avis()]);
+      await _monter(tester, p);
+      await _demanderPublication(tester);
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
+      p
+        ..erreurModeration = Exception('panne')
+        ..muette = true;
+      await _confirmerPublication(tester);
+      await epuiserLesRelances(tester);
+      attendreAvisEchec(tester, a.retour.echec);
+      expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+    });
+
     testWidgets('publier, renoncer : rien ne part', (tester) async {
       final AvisDemonstration p = _port(avis: <AvisAdmin>[_avis()]);
       await _monter(tester, p);
@@ -1024,6 +1041,37 @@ void main() {
       expect(find.byKey(AvisAdminPage.fermerKey('l1')), findsNothing);
     });
 
+    for (final bool fermer in <bool>[true, false]) {
+      testWidgets(
+        '${fermer ? 'fermer' : 'creer'} sans reponse, et la liste des '
+        'liens ne se relit plus : elle dit l heure ou elle a ete lue',
+        (tester) async {
+          final _ListeMuette p = _ListeMuette(liens: <LienAvis>[_lien()])
+            ..erreurFermeture = Exception('x')
+            ..erreurCreation = Exception('x');
+          await _monter(tester, p);
+          await _versLiens(tester);
+          expect(find.byKey(LectureAncienne.cle), findsNothing);
+          if (fermer) {
+            await _taper(tester, find.byKey(AvisAdminPage.fermerKey('l1')));
+            p.muette = true;
+            await tester.tap(find.text(a.liens.fermerAction).last);
+          } else {
+            await _ecrire(tester, AvisAdminPage.libelleKey, 'Familles');
+            p.muette = true;
+            await _taper(tester, find.byKey(AvisAdminPage.creerKey));
+          }
+          await laisser(tester);
+          await epuiserLesRelances(tester);
+          attendreAvisEchec(
+            tester,
+            fermer ? a.liens.fermeEchec : a.liens.echecCreation,
+          );
+          expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+        },
+      );
+    }
+
     testWidgets('fermer, renoncer : rien ne part', (tester) async {
       final AvisDemonstration p = _port(liens: <LienAvis>[_lien()]);
       await _monter(tester, p);
@@ -1131,6 +1179,27 @@ class _ReponseEnAttente extends AvisDemonstration {
 
   @override
   Future<void> fermerLien(String id) => _tenir(super.fermerLien(id));
+}
+
+/// Un port dont les listes ne se lisent plus, une fois [muette].
+class _ListeMuette extends AvisDemonstration {
+  _ListeMuette({super.avis, super.liens})
+    : super(maintenant: () => _maintenant);
+
+  bool muette = false;
+
+  @override
+  Future<PageAvecAttente<AvisAdmin>> listerAvis({
+    StatutAvis? statut,
+    String? curseur,
+  }) => muette
+      ? Future<PageAvecAttente<AvisAdmin>>.error(TimeoutException('panne'))
+      : super.listerAvis(statut: statut, curseur: curseur);
+
+  @override
+  Future<List<LienAvis>> listerLiens() => muette
+      ? Future<List<LienAvis>>.error(TimeoutException('panne'))
+      : super.listerLiens();
 }
 
 /// Un port dont la lecture des avis attend.

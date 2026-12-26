@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/admin/service_admin.dart'
     show indicateursProvider;
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -20,8 +21,9 @@ import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_qualite/qualite_page.dart';
 
-import '../../support/harnais.dart' show FauxServiceReseau;
+import '../../support/harnais.dart' show FauxServiceReseau, coucheAvisDeTest;
 import '../../support/listes_par_pages.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 import '../../support/sens_et_echelle.dart';
 
 AnomalieQualite _anomalie(
@@ -81,6 +83,7 @@ Future<FauxServiceQualite> _monter(
   double echelle = 1,
   TextDirection sens = TextDirection.ltr,
   void Function()? surIndicateurs,
+  bool avis = false,
 }) async {
   tester.view.physicalSize = vue;
   tester.view.devicePixelRatio = 1;
@@ -103,7 +106,9 @@ Future<FauxServiceQualite> _monter(
           locale: AppLocale.fr.flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          builder: sensEtEchelle(direction: sens, echelle: echelle),
+          builder: avis
+              ? coucheAvisDeTest
+              : sensEtEchelle(direction: sens, echelle: echelle),
           home: surIndicateurs == null
               ? const QualitePage()
               : Consumer(
@@ -361,10 +366,7 @@ void main() {
     await ouvrir();
     await tester.tap(envoyer);
     await tester.pumpAndSettle();
-    expect(
-      find.text(t.admin.qualite.traiterErreur(message: t.commun.sansReponse)),
-      findsOneWidget,
-    );
+    expect(find.text(t.admin.qualite.traiterErreur), findsOneWidget);
     expect(_comptes(tester)[t.admin.qualite.filtreOuvertes], 45);
     expect(lectures, 2);
     Navigator.of(tester.element(envoyer)).pop();
@@ -384,6 +386,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(_comptes(tester)[t.admin.qualite.filtreOuvertes], 44);
+  });
+
+  testWidgets('« Marquer traité » sans reponse, et la liste ne se relit plus : '
+      'elle dit l heure ou elle a ete lue', (WidgetTester tester) async {
+    final _ReponsePerdue service = _ReponsePerdue(_liste());
+    await _monter(tester, service: service, avis: true);
+    await _toucher(tester, find.byType(MenuActions).first);
+    await tester.tap(find.text(t.admin.qualite.actionTraiter));
+    await tester.pumpAndSettle();
+    expect(find.byKey(LectureAncienne.cle), findsNothing);
+    service.erreur = TimeoutException('panne');
+    await tester.tap(
+      find.widgetWithText(ActionPrincipale, t.admin.qualite.traiterEnvoyer),
+    );
+    await tester.pumpAndSettle();
+    await epuiserLesRelances(tester);
+    expect(find.text(t.admin.qualite.traiterErreur), findsOneWidget);
+    expect(find.byKey(LectureAncienne.cle), findsOneWidget);
   });
 
   group('les vues vides', () {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_admin.dart' show indicateursProvider;
 import '../../core/admin/service_qualite.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show tirageDePage;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -274,14 +275,16 @@ class _FeuilleTraitementEtat extends State<_FeuilleTraitement> {
     } catch (erreur) {
       if (mounted) {
         setState(
-          () => _erreur = t.admin.qualite.traiterErreur(
-            message: messageServeur(erreur),
+          () => _erreur = phraseEnvoiRate(
+            erreur,
+            sansReponse: t.admin.qualite.traiterErreur,
           ),
         );
       }
     } finally {
       // Meme sans reponse : la phrase invite a verifier, la liste et la case du
       // tableau de bord disent donc ce que le serveur a garde.
+      tirageDePage.apresUnGeste();
       conteneur
         ..invalidate(pageQualiteProvider)
         ..invalidate(indicateursProvider);

@@ -220,6 +220,9 @@ class Traductions$commun$fr {
 	/// fr: 'la réponse n'est pas arrivée. Vérifiez si c'est enregistré avant de recommencer.'
 	String get sansReponse => 'la réponse n\'est pas arrivée. Vérifiez si c\'est enregistré avant de recommencer.';
 
+	/// fr: 'Votre compte ne permet pas ce geste : il est réservé à la direction.'
+	String get gesteReserve => 'Votre compte ne permet pas ce geste : il est réservé à la direction.';
+
 	late final Traductions$commun$changementNonConfirme$fr changementNonConfirme = Traductions$commun$changementNonConfirme$fr.internal(_root);
 
 	/// fr: 'C'est fait.'
@@ -17523,8 +17526,8 @@ class Traductions$admin$qualite$fr {
 	/// fr: 'Marquer traité'
 	String get traiterEnvoyer => 'Marquer traité';
 
-	/// fr: 'Le traitement n'a pas abouti : {message}'
-	String traiterErreur({required Object message}) => 'Le traitement n\'a pas abouti : ${message}';
+	/// fr: 'Le traitement n'a pas pu être confirmé. Vérifiez la liste avant de recommencer.'
+	String get traiterErreur => 'Le traitement n\'a pas pu être confirmé. Vérifiez la liste avant de recommencer.';
 
 	/// fr: '(one) {{jours} jour} (other) {{jours} jours}'
 	String depuisJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
@@ -18039,8 +18042,11 @@ class Traductions$admin$evaluations$fr {
 	/// fr: 'Planifier'
 	String get planifierEnvoyer => 'Planifier';
 
-	/// fr: 'La planification n'a pas abouti : {message}'
-	String planifierErreur({required Object message}) => 'La planification n\'a pas abouti : ${message}';
+	/// fr: 'La planification n'a pas pu être confirmée. Vérifiez la liste avant de recommencer.'
+	String get planifierErreur => 'La planification n\'a pas pu être confirmée. Vérifiez la liste avant de recommencer.';
+
+	/// fr: 'Rien n'a été planifié : l'élève ou le niveau choisi n'est plus disponible. Changez votre choix.'
+	String get planifierRefus => 'Rien n\'a été planifié : l\'élève ou le niveau choisi n\'est plus disponible. Changez votre choix.';
 
 	/// fr: 'Enregistrer le résultat'
 	String get actionEnregistrerResultat => 'Enregistrer le résultat';
@@ -18057,8 +18063,11 @@ class Traductions$admin$evaluations$fr {
 	/// fr: 'Enregistrer'
 	String get resultatEnvoyer => 'Enregistrer';
 
-	/// fr: 'L'enregistrement n'a pas abouti : {message}'
-	String resultatErreur({required Object message}) => 'L\'enregistrement n\'a pas abouti : ${message}';
+	/// fr: 'L'enregistrement n'a pas pu être confirmé. Vérifiez la liste avant de recommencer.'
+	String get resultatErreur => 'L\'enregistrement n\'a pas pu être confirmé. Vérifiez la liste avant de recommencer.';
+
+	/// fr: 'Rien n'a changé : cette évaluation a déjà un résultat, ou elle a été annulée.'
+	String get dejaFaite => 'Rien n\'a changé : cette évaluation a déjà un résultat, ou elle a été annulée.';
 
 	/// fr: 'Annuler l'évaluation {deEleve}'
 	String annulerTitre({required Object deEleve}) => 'Annuler l\'évaluation ${deEleve}';
@@ -18066,8 +18075,8 @@ class Traductions$admin$evaluations$fr {
 	/// fr: 'Annuler'
 	String get annulerEnvoyer => 'Annuler';
 
-	/// fr: 'L'annulation n'a pas abouti : {message}'
-	String annulerErreur({required Object message}) => 'L\'annulation n\'a pas abouti : ${message}';
+	/// fr: 'L'annulation n'a pas pu être confirmée. Vérifiez la liste avant de recommencer.'
+	String get annulerErreur => 'L\'annulation n\'a pas pu être confirmée. Vérifiez la liste avant de recommencer.';
 
 	/// fr: 'Motif'
 	String get champMotif => 'Motif';
@@ -63492,8 +63501,8 @@ class Traductions$avis$admin$retour$fr {
 	/// fr: 'Seule la direction connectée peut décider d'un avis.'
 	String get refus => 'Seule la direction connectée peut décider d\'un avis.';
 
-	/// fr: 'La décision n'a pas pu être confirmée. La liste est relue : vérifiez l'état de l'avis avant de recommencer.'
-	String get echec => 'La décision n\'a pas pu être confirmée. La liste est relue : vérifiez l\'état de l\'avis avant de recommencer.';
+	/// fr: 'La décision n'a pas pu être confirmée. Vérifiez l'état de l'avis dans la liste avant de recommencer.'
+	String get echec => 'La décision n\'a pas pu être confirmée. Vérifiez l\'état de l\'avis dans la liste avant de recommencer.';
 
 	/// fr: 'Rien n'est parti : le réseau est absent. Réessayez dès son retour.'
 	String get horsLigne => 'Rien n\'est parti : le réseau est absent. Réessayez dès son retour.';
@@ -63596,8 +63605,8 @@ class Traductions$avis$admin$liens$fr {
 	/// fr: 'Le lien est fermé.'
 	String get fermeOk => 'Le lien est fermé.';
 
-	/// fr: 'La fermeture n'est pas confirmée. La liste est relue : vérifiez l'état du lien.'
-	String get fermeEchec => 'La fermeture n\'est pas confirmée. La liste est relue : vérifiez l\'état du lien.';
+	/// fr: 'La fermeture n'est pas confirmée. Vérifiez l'état du lien dans la liste.'
+	String get fermeEchec => 'La fermeture n\'est pas confirmée. Vérifiez l\'état du lien dans la liste.';
 
 	/// fr: 'Aucun lien pour le moment. Créez-en un pour recueillir des avis.'
 	String get vide => 'Aucun lien pour le moment. Créez-en un pour recueillir des avis.';
@@ -76829,8 +76838,8 @@ class Traductions$courriels$admin$file$retour$fr {
 	/// fr: 'Cet e-mail n'est plus à relancer. La liste est mise à jour.'
 	String get introuvable => 'Cet e-mail n\'est plus à relancer. La liste est mise à jour.';
 
-	/// fr: 'La remise en file n'est pas confirmée. La liste est relue : vérifiez l'état de l'e-mail avant de recommencer.'
-	String get echec => 'La remise en file n\'est pas confirmée. La liste est relue : vérifiez l\'état de l\'e-mail avant de recommencer.';
+	/// fr: 'La remise en file n'est pas confirmée. Vérifiez l'état de l'e-mail dans la liste avant de recommencer.'
+	String get echec => 'La remise en file n\'est pas confirmée. Vérifiez l\'état de l\'e-mail dans la liste avant de recommencer.';
 
 	/// fr: 'Seule la direction connectée peut relancer un e-mail.'
 	String get refus => 'Seule la direction connectée peut relancer un e-mail.';

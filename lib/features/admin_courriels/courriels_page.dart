@@ -352,7 +352,9 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final String? phrase = echec;
     // Dans tous les cas la file est relue : une relance dont la reponse s'est
-    // perdue doit y apparaitre.
+    // perdue doit y apparaitre. Si elle ne se relit pas, elle dit l'heure ou elle a
+    // ete lue.
+    if (phrase != null) tirageDePage.apresUnGeste();
     conteneur.invalidate(courrielsFileProvider);
     phrase == null ? avis.reussite(r.relance) : avis.echec(phrase);
     if (!mounted) return;

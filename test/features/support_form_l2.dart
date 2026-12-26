@@ -321,6 +321,9 @@ class FauxEvaluationsFormL2 implements ServiceEvaluations {
   /// Le geste est ecrit, puis sa reponse se perd.
   bool reponsePerdue = false;
 
+  /// Ce que le serveur repond a un geste, sans rien ecrire.
+  Exception? refus;
+
   @override
   Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async {
     lectures++;
@@ -340,6 +343,7 @@ class FauxEvaluationsFormL2 implements ServiceEvaluations {
     required TypeEvaluation type,
     required DateTime datePrevue,
   }) async {
+    if (refus case final Exception e) throw e;
     planifiees.add((studentId, niveauId, datePrevue));
     if (reponsePerdue) throw TimeoutException('reponse perdue');
     return 'ev1';

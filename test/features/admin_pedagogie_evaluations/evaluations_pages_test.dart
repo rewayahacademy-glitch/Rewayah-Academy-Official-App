@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -18,9 +19,11 @@ import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
-import '../../support/harnais.dart' show FauxServiceReseau;
+import '../../support/harnais.dart' show FauxServiceReseau, coucheAvisDeTest;
 import '../../support/listes_par_pages.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 import '../../support/sens_et_echelle.dart';
 import '../support_form_l2.dart' show FauxEvaluationsFormL2;
 
@@ -80,6 +83,7 @@ class _Service extends FauxEvaluationsFormL2 {
 
   /// Ecrit le geste, puis repond, ou perd la reponse ([reponsePerdue]).
   Future<void> _ecrire(String id, StatutEvaluation statut) async {
+    if (refus case final Exception e) throw e;
     final int n = int.parse(id.substring(1));
     toutes = <EvaluationAdmin>[
       for (final EvaluationAdmin e in toutes)
@@ -107,6 +111,7 @@ Future<_Service> _monter(
   Size vue = const Size(1440, 900),
   double echelle = 1,
   TextDirection sens = TextDirection.ltr,
+  bool avis = false,
 }) async {
   tester.view.physicalSize = vue;
   tester.view.devicePixelRatio = 1;
@@ -124,7 +129,9 @@ Future<_Service> _monter(
           locale: AppLocale.fr.flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          builder: sensEtEchelle(direction: sens, echelle: echelle),
+          builder: avis
+              ? coucheAvisDeTest
+              : sensEtEchelle(direction: sens, echelle: echelle),
           home: const EvaluationsPage(),
         ),
       ),
@@ -133,6 +140,33 @@ Future<_Service> _monter(
   await tester.pumpAndSettle();
   return service;
 }
+
+/// Ouvre la feuille de la premiere evaluation a venir, et la remplit.
+Future<void> _remplir(WidgetTester tester, {required bool annulee}) async {
+  final e = t.admin.evaluations;
+  await _toucher(tester, find.byType(MenuActions).first);
+  await tester.tap(
+    find.text(annulee ? e.actionAnnuler : e.actionEnregistrerResultat),
+  );
+  await tester.pumpAndSettle();
+  await _toucher(
+    tester,
+    find
+        .text(
+          annulee
+              ? MotifsProposes.annulationEvaluation().first
+              : e.resultatReussi,
+        )
+        .last,
+  );
+}
+
+Finder _envoyer({required bool annulee}) => find.widgetWithText(
+  ActionPrincipale,
+  annulee
+      ? t.admin.evaluations.annulerEnvoyer
+      : t.admin.evaluations.resultatEnvoyer,
+);
 
 Finder _puce(String vue) =>
     find.byWidgetPredicate((Widget w) => w is FilterPill && w.libelle == vue);
@@ -284,35 +318,13 @@ void main() {
       (WidgetTester tester) async {
         final _Service service = await _monter(tester);
         service.reponsePerdue = true;
-        final Finder envoyer = find.widgetWithText(
-          ActionPrincipale,
-          annulee ? e.annulerEnvoyer : e.resultatEnvoyer,
-        );
-        Future<void> remplir() async {
-          await _toucher(tester, find.byType(MenuActions).first);
-          await tester.tap(
-            find.text(annulee ? e.actionAnnuler : e.actionEnregistrerResultat),
-          );
-          await tester.pumpAndSettle();
-          await _toucher(
-            tester,
-            find
-                .text(
-                  annulee
-                      ? MotifsProposes.annulationEvaluation().first
-                      : e.resultatReussi,
-                )
-                .last,
-          );
-        }
+        final Finder envoyer = _envoyer(annulee: annulee);
+        Future<void> remplir() => _remplir(tester, annulee: annulee);
 
         await remplir();
         await _toucher(tester, envoyer);
-        final String Function({required String message}) phrase = annulee
-            ? e.annulerErreur
-            : e.resultatErreur;
         expect(
-          find.text(phrase(message: t.commun.sansReponse)),
+          find.text(annulee ? e.annulerErreur : e.resultatErreur),
           findsOneWidget,
         );
         expect(_comptes(tester)[e.filtrePlanifiees], 24);
@@ -340,6 +352,68 @@ void main() {
       },
     );
   }
+
+  // Relecture du pilote, 26/12/2026 : « sur un refus, jamais le message brut du
+  // serveur ».
+  for (final bool annulee in <bool>[false, true]) {
+    for (final (String brut, String phrase) in <(String, String)>[
+      ("cette evaluation n'est plus planifiee", e.dejaFaite),
+      ('evaluation introuvable ou deja realisee/annulee', e.dejaFaite),
+      (
+        "annulation d'une evaluation reservee a l'administration",
+        t.commun.gesteReserve,
+      ),
+    ]) {
+      testWidgets('${annulee ? 'annulation' : 'resultat'} refuse ($brut) : en '
+          'clair, et rien ne change', (WidgetTester tester) async {
+        final _Service service = await _monter(tester);
+        service.refus = PostgrestException(message: brut, code: 'P0001');
+        await _remplir(tester, annulee: annulee);
+        await _toucher(tester, _envoyer(annulee: annulee));
+        expect(find.text(phrase), findsOneWidget);
+        expect(find.textContaining(brut), findsNothing);
+        expect(_comptes(tester)[e.filtrePlanifiees], 25);
+        expect(find.byType(MenuActions), findsNWidgets(20));
+      });
+    }
+
+    testWidgets(
+      '${annulee ? 'annulation' : 'resultat'} : la reponse se perd et '
+      'la liste ne se relit pas non plus ; elle dit l heure ou elle a ete lue',
+      (WidgetTester tester) async {
+        final _Service service = await _monter(tester, avis: true);
+        await _remplir(tester, annulee: annulee);
+        expect(find.byKey(LectureAncienne.cle), findsNothing);
+        service
+          ..reponsePerdue = true
+          ..panne = TimeoutException('panne');
+        await _toucher(tester, _envoyer(annulee: annulee));
+        expect(
+          find.text(annulee ? e.annulerErreur : e.resultatErreur),
+          findsOneWidget,
+        );
+        await epuiserLesRelances(tester);
+        expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+        expect(_comptes(tester)[e.filtrePlanifiees], 25);
+      },
+    );
+  }
+
+  testWidgets('droit retire : ni lignes, ni nombres, ni « Reessayez »', (
+    WidgetTester tester,
+  ) async {
+    final _Service service = await _monter(tester);
+    service.panne = const PostgrestException(
+      message: 'evaluations reservees a la direction',
+      code: '42501',
+    );
+    await _toucher(tester, _puce(e.filtrePlanifiees));
+    expect(find.text(t.commun.etats.accesRefuse.phrase), findsOneWidget);
+    expect(find.textContaining('Réessaye'), findsNothing);
+    expect(find.text('Personne 1'), findsNothing);
+    expect(piedDeListe, findsNothing);
+    expect(_comptes(tester).values, everyElement(isNull));
+  });
 
   // Images du 25/12/2026 : le menu elargissait sa seule ligne, et les colonnes
   // des lignes sans menu tombaient a cote ; au telephone, il ouvrait une ligne

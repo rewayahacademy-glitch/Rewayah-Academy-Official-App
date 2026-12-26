@@ -389,6 +389,18 @@ plus qu'avant l'envoi.
 - **Avis déposé sur le site** : « n'a pas pu être confirmé ».
 - Onze essais neufs, treize fautes posées, toutes refusées.
 
+Relecture du pilote, 26/12 : et quand la relecture échoue aussi, sur un réseau qui se croit bon ?
+
+- **Le résultat se lit en haut de l'écran**, même si la page a été quittée. Pour le profil d'un enfant, toute la fiche devenait
+  « Impossible de charger ces informations » et la phrase ne se lisait jamais. La fiche reste, avec l'heure où elle a été lue.
+- **Demande acceptée, relecture en échec** : la page montre la demande telle que l'académie vient de la confirmer, avec ses dates.
+  Elle disait « Aucune demande en cours » et « Votre demande est enregistrée » ensemble.
+- **Évaluations et qualité** : « n'a pas pu être confirmé, vérifiez la liste », et plus « n'a pas abouti ». Un refus se dit en
+  clair : l'évaluation a déjà un résultat, l'élève ou le niveau n'est plus disponible, le geste est réservé à la direction.
+- **Avis, e-mails, suppressions, évaluations, qualité** : une liste qui ne se relit pas après le geste dit aussitôt l'heure où elle
+  a été lue. La phrase ne prétend plus « La liste est relue ».
+- Vingt-cinq essais neufs, trente-deux fautes posées, toutes refusées.
+
 ## Point 17 : un droit retiré ne laisse rien à l'écran
 
 Une page déjà lue reste à l'écran quand sa relecture échoue ; seul un refus du serveur la remplace. Mais certains refus étaient pris
@@ -401,6 +413,8 @@ anciennes lignes. Trouvé par les contrôles de #1202, puis par le pilote, le 26
   des candidatures, les cases du recrutement et les noms des dossiers sur l'accueil de la direction.
 - **Une panne garde tout, à sa place.** Le nombre d'enseignants disparaissait et la liste remontait ; une publication de la
   communauté recevait un second en-tête.
+- **Les listes par pages** (relecture du 26/12) : « 1-20 sur 42 » et le nombre de chaque vue partent avec les lignes. La phrase dit
+  « Ce contenu n'est pas ouvert à votre compte. », sans « Réessayer » : un nouvel essai ne rend pas un droit.
 - Huit essais, huit fautes posées, toutes refusées.
 
 ## Points 11 et 12 : le calendrier des cours

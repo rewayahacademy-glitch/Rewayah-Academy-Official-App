@@ -11,6 +11,7 @@ import '../../core/admin/service_evaluations.dart';
 import '../../core/admin/service_programme.dart';
 import '../../core/domain/enums.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show tirageDePage;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -85,7 +86,7 @@ class _EvaluationsPageEtat extends ConsumerState<EvaluationsPage> {
         onEnvoyer: (String motif) => ref
             .read(serviceEvaluationsProvider)
             .annuler(evaluationId: evaluation.id, motif: motif),
-        messageErreur: t.admin.evaluations.annulerErreur,
+        sansReponse: t.admin.evaluations.annulerErreur,
         onSucces: () => _apres(evaluation.apres(StatutEvaluation.annulee)),
       ),
     ),
@@ -270,14 +271,17 @@ String _jour(DateTime quand) =>
     '${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 
 /// La liste, relue apres chaque geste, reussi ou non : une reponse perdue invite
-/// a verifier, la liste dit donc ce que le serveur a garde. Prise avant
-/// l'attente, elle vaut meme si la feuille s'est fermee.
+/// a verifier, la liste dit donc ce que le serveur a garde, ou l'heure ou elle a
+/// ete lue. Prise avant l'attente, elle vaut meme si la feuille s'est fermee.
 VoidCallback _relecture(BuildContext context) {
   final ProviderContainer conteneur = ProviderScope.containerOf(
     context,
     listen: false,
   );
-  return () => conteneur.invalidate(pageEvaluationsProvider);
+  return () {
+    tirageDePage.apresUnGeste();
+    conteneur.invalidate(pageEvaluationsProvider);
+  };
 }
 
 void _ouvrirPlanification(BuildContext context) {
@@ -343,8 +347,10 @@ class _FeuillePlanificationEtat extends ConsumerState<_FeuillePlanification> {
     } catch (erreur) {
       if (mounted) {
         setState(
-          () => _erreur = t.admin.evaluations.planifierErreur(
-            message: messageServeur(erreur),
+          () => _erreur = phraseEnvoiRate(
+            erreur,
+            sansReponse: t.admin.evaluations.planifierErreur,
+            refus: t.admin.evaluations.planifierRefus,
           ),
         );
       }
@@ -541,8 +547,10 @@ class _FeuilleResultatEtat extends State<_FeuilleResultat> {
     } catch (erreur) {
       if (mounted) {
         setState(
-          () => _erreur = t.admin.evaluations.resultatErreur(
-            message: messageServeur(erreur),
+          () => _erreur = phraseEnvoiRate(
+            erreur,
+            sansReponse: t.admin.evaluations.resultatErreur,
+            refus: t.admin.evaluations.dejaFaite,
           ),
         );
       }
@@ -612,7 +620,7 @@ class _FeuilleMotif extends StatefulWidget {
     required this.motifs,
     required this.libelleEnvoyer,
     required this.onEnvoyer,
-    required this.messageErreur,
+    required this.sansReponse,
     required this.onSucces,
   });
 
@@ -620,7 +628,9 @@ class _FeuilleMotif extends StatefulWidget {
   final List<String> motifs;
   final String libelleEnvoyer;
   final Future<void> Function(String motif) onEnvoyer;
-  final String Function({required String message}) messageErreur;
+
+  /// Ce qui se dit quand la reponse s'est perdue.
+  final String sansReponse;
   final VoidCallback onSucces;
 
   @override
@@ -657,7 +667,11 @@ class _FeuilleMotifEtat extends State<_FeuilleMotif> {
     } catch (erreur) {
       if (mounted) {
         setState(
-          () => _erreur = widget.messageErreur(message: messageServeur(erreur)),
+          () => _erreur = phraseEnvoiRate(
+            erreur,
+            sansReponse: widget.sansReponse,
+            refus: t.admin.evaluations.dejaFaite,
+          ),
         );
       }
     } finally {

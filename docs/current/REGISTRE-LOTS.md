@@ -63,6 +63,10 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   **Reste** : « À valider » de la finance, après les versements des enseignants, qui changent la même page. **Idée gardée**
   (pilote, 26/12, pas de base nouvelle pour l'instant) : la ligne d'un e-mail montre l'adresse et la catégorie ; la personne et
   l'objet réel demandent une migration et la fonction d'envoi.
+  **À reprendre ailleurs, même défaut** (relecture du 26/12) : « n'a pas abouti : » suivi des mots bruts du serveur, sur les
+  programmes, la progression, les diagnostics, les règles d'un élève, l'étape d'une classe et les réglages (`messageServeur` ;
+  la règle est `phraseEnvoiRate`) ; une relecture ratée qui remplace encore la page, sur le compte du tuteur, les finances d'un
+  profil, l'accès financier et le profil de l'enseignant (la règle est `erreurARemplacer`).
 - **UN ENFANT QUI CHANGE DE FAMILLE EMPORTE LE SOLDE PAYÉ PAR L'ANCIENNE** (pilote, 26/12/2026) : À LIVRER, par la session du
   paiement. Le fait, prouvé sur une base locale par le vrai geste `rattacher_enfant_famille` : l'ancienne famille a payé, il
   reste 10,23 $ sur l'enfant ; après le changement, l'écran « Finances » du nouveau titulaire montre ces 10,23 $, et la

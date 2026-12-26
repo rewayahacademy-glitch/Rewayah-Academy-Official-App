@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
 import 'package:rewayah_academy/core/widgets/zone_saisie.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../support/harnais.dart';
 import '../support/stabiliser_borne.dart';
@@ -353,6 +354,24 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('OK'));
         await tester.pumpAndSettle();
+        if (perdue) {
+          // Le compte de l'eleve s'est ferme entre-temps.
+          const String brut =
+              "cet eleve n'existe pas ou son compte n'est pas valide";
+          evaluations.refus = const PostgrestException(
+            message: brut,
+            code: 'P0001',
+          );
+          await _presser(
+            tester,
+            find.text(t.admin.evaluations.planifierEnvoyer),
+          );
+          expect(find.text(t.admin.evaluations.planifierRefus), findsOneWidget);
+          expect(find.textContaining(brut), findsNothing);
+          evaluations
+            ..refus = null
+            ..lectures = 1;
+        }
         await _presser(tester, find.text(t.admin.evaluations.planifierEnvoyer));
 
         expect(evaluations.planifiees, hasLength(1));
@@ -361,9 +380,7 @@ void main() {
         expect(evaluations.planifiees.single.$3, DateTime(2026, 10, 15));
         expect(evaluations.lectures, 2);
         expect(
-          find.text(
-            t.admin.evaluations.planifierErreur(message: t.commun.sansReponse),
-          ),
+          find.text(t.admin.evaluations.planifierErreur),
           perdue ? findsOneWidget : findsNothing,
         );
         expect(
