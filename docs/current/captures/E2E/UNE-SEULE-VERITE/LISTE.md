@@ -23,6 +23,17 @@ que la personne lisait, puis ce qu'elle lit maintenant. Joué en local ; rien n'
 | Salle | Tous | Un document partagé, tableau ouvert : le tableau restait devant alors que la salle disait « La classe voit la page 1 » | Le tableau se range, chez l'enseignant et chez les élèves ; ses traits ne sont pas effacés |
 | Mots | Arabe | « صف » dans quatre textes | « فصل » |
 
+## « La salle est ouverte », après sa relecture (réunie ici, #1214)
+
+| Point | Avant | Maintenant |
+| :--- | :--- | :--- |
+| 1 | L'enseignant : l'avis suivait l'heure du téléphone | L'heure du serveur, comme sa Journée |
+| 2 | L'élève : « Le cours a commencé » pour une séance que personne n'a donnée | Seules les séances prévues, en préparation ou en cours se rejoignent ; l'accueil de l'élève dit le report et la nouvelle date |
+| 3 | Au téléphone et sur tablette, l'avis couvrait l'en-tête | La page descend de la hauteur de l'avis, une fois, et remonte quand il s'en va. Sur ordinateur, il flotte comme avant |
+| 5 | L'avis restait 13 minutes chez l'enseignant, 58 secondes en famille | Il s'en va à la fin prévue, à la seconde, chez tous |
+
+Un vrai report, fait par le serveur local en pleine heure de cours : `../AVIS-SALLE-OUVERTE/eleve-seance-reportee-390.png`.
+
 ## Laissé, et pourquoi
 
 - La mesure de la qualité de la connexion reste refusée au parent entré pour un enfant mineur : `DROIT-RELEVE-QUALITE.md`,
@@ -41,3 +52,5 @@ que la personne lisait, puis ce qu'elle lit maintenant. Joué en local ; rien n'
 - `fiche_groupe` : « À écrire » seul devient la date du cours suivie de « À écrire » ; l'essai vérifie en plus que c'est le bon cours.
 
 Sortie du parent (10) essayée dans une vraie salle locale : « entré », puis « sorti » par le geste, à la seconde du bouton.
+- `avis_salle_ouverte` : « rien ne bouge » et « le retour et la cloche restent libres » deviennent « la page descend de la hauteur de
+  l'avis, qui ne couvre rien ». La règle du 19/11 (« rien ne pousse la page ») reste vraie pour les avis courts et sur ordinateur.

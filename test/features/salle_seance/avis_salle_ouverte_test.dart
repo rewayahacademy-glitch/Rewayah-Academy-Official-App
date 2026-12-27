@@ -232,9 +232,14 @@ class _Banc {
                 builder: (BuildContext _, Widget? app) => Directionality(
                   textDirection: sens,
                   child: Overlay.wrap(
-                    child: CoucheAvis(
-                      avis: <Widget>[AvisSalleOuverte(routeur: routeur)],
-                      child: app!,
+                    child: Builder(
+                      builder: (BuildContext c) => ColoredBox(
+                        color: Theme.of(c).scaffoldBackgroundColor,
+                        child: CoucheAvis(
+                          avis: <Widget>[AvisSalleOuverte(routeur: routeur)],
+                          child: app!,
+                        ),
+                      ),
                     ),
                   ),
                 ),

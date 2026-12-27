@@ -114,9 +114,14 @@ void main() {
                     ),
                     routerConfig: routeur,
                     builder: (BuildContext _, Widget? app) => Overlay.wrap(
-                      child: CoucheAvis(
-                        avis: <Widget>[AvisSalleOuverte(routeur: routeur)],
-                        child: app!,
+                      child: Builder(
+                        builder: (BuildContext c) => ColoredBox(
+                          color: Theme.of(c).scaffoldBackgroundColor,
+                          child: CoucheAvis(
+                            avis: <Widget>[AvisSalleOuverte(routeur: routeur)],
+                            child: app!,
+                          ),
+                        ),
                       ),
                     ),
                   );
