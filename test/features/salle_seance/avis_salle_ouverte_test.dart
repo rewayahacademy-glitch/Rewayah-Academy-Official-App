@@ -29,10 +29,11 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
-import 'package:rewayah_academy/core/theme/app_spacing.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
+import 'package:rewayah_academy/core/widgets/halo_compte.dart';
 import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart'
     show classeDeLEleveProvider;
@@ -41,6 +42,7 @@ import 'package:rewayah_academy/features/journee/journee_page.dart'
     show maintenantJourneeProvider;
 import 'package:rewayah_academy/features/journee/ses_eleves.dart'
     show prenomsEnPhrase;
+import 'package:rewayah_academy/features/notifications/halo_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/avis_salle_ouverte.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
@@ -100,6 +102,9 @@ class _Banc {
   /// De combien le telephone avance sur le serveur.
   Duration ecart = Duration.zero;
 
+  /// Un lecteur d'ecran est ouvert.
+  bool lecteur = false;
+
   /// Les seances de l'eleve.
   List<Seance> seances = <Seance>[_seance()];
 
@@ -123,7 +128,28 @@ class _Banc {
     addTearDown(tester.view.reset);
     Widget page(String nom) => Scaffold(
       appBar: AppBar(title: Text(nom)),
-      body: const Padding(padding: EdgeInsets.all(16), child: Text('page')),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Padding(padding: EdgeInsets.all(16), child: Text('page')),
+          // Le rond du Compte, tel que la coquille le recoit.
+          if (sautSansCapture != false)
+            HaloVivant(
+              source: switch (role) {
+                AppRole.student => SourceSalle.eleve,
+                AppRole.teacher => SourceSalle.journee,
+                AppRole.guardian => SourceSalle.foyer,
+                _ => null,
+              },
+              notifications: null,
+              construire: (BuildContext c, EtatHaloCompte? halo) => TextButton(
+                key: _rond,
+                onPressed: halo?.agir == null ? null : () => halo!.agir!(c),
+                child: Text(halo == null ? 'rond' : 'rond : ${halo.titre}'),
+              ),
+            ),
+        ],
+      ),
     );
     routeur = GoRouter(
       initialLocation: '/lecture',
@@ -235,9 +261,13 @@ class _Banc {
                     child: Builder(
                       builder: (BuildContext c) => ColoredBox(
                         color: Theme.of(c).scaffoldBackgroundColor,
-                        child: CoucheAvis(
-                          avis: <Widget>[AvisSalleOuverte(routeur: routeur)],
-                          child: app!,
+                        child: MediaQuery(
+                          data: MediaQuery.of(c)
+                              .copyWith(accessibleNavigation: lecteur),
+                          child: CoucheAvis(
+                            avis: <Widget>[AvisSalleOuverte(routeur: routeur)],
+                            child: app!,
+                          ),
                         ),
                       ),
                     ),
@@ -266,6 +296,7 @@ class _Banc {
   }
 }
 
+const Key _rond = ValueKey<String>('rond-du-compte');
 final Finder _avis = find.byKey(AvisSalleOuverte.cle);
 final Finder _bouton = find.byKey(AvisSalleOuverte.cleRejoindre);
 const Duration _m4 = Duration(minutes: 4);
@@ -284,11 +315,7 @@ void main() {
 
     await b.avancer(tester, _m4);
     expect(find.text('La salle est ouverte'), findsOneWidget);
-    // Au telephone, la page descend de la hauteur de l'avis, et de rien d'autre.
-    expect(
-      tester.getRect(find.text('page')),
-      page.translate(0, tester.getSize(_avis).height + 2 * AppSpacing.sm),
-    );
+    expect(tester.getRect(find.text('page')), page, reason: 'rien ne bouge');
 
     await tester.tap(find.byKey(AvisFlottant.cleFermer));
     await b.poser(tester);
@@ -489,7 +516,8 @@ void main() {
     testWidgets('${role.name} : l avis s en va a la fin prevue, a la seconde', (
       WidgetTester tester,
     ) async {
-      final _Banc b = _Banc(const Duration(minutes: -10));
+      // Avec un lecteur d'ecran, l'avis reste jusqu'a la fin.
+      final _Banc b = _Banc(const Duration(minutes: -10))..lecteur = true;
       await b.monter(tester, role);
       expect(_avis, findsOneWidget);
       final DateTime fin = switch (role) {
@@ -508,38 +536,78 @@ void main() {
     });
   }
 
-  // Point 3 : l'avis couvrait l'en-tete, dans le Coran, les livres et le jeu.
-  testWidgets('au telephone, l avis ne couvre rien de la page, qui remonte '
-      'quand il s en va', (WidgetTester tester) async {
-    for (final double largeur in <double>[360, 390, 820]) {
+  // Point 3 : l'avis couvrait l'en-tete jusqu'a la fin du cours. Il se montre
+  // quelques secondes, puis se replie dans le rond du Compte ; rien ne pousse la
+  // page (contrat de navigation, §1).
+  for (final AppRole role in <AppRole>[
+    AppRole.student,
+    AppRole.teacher,
+    AppRole.guardian,
+  ]) {
+    testWidgets(
+      '${role.name} : l avis se replie dans le rond, qui dit la salle '
+      'ouverte et y fait entrer ; la page ne bouge jamais',
+      (WidgetTester tester) async {
+        final _Banc b = _Banc(_m4);
+        await b.monter(tester, role);
+        expect(_avis, findsOneWidget);
+        final Rect page = tester.getRect(find.text('page'));
+        await tester.pump(AppMouvement.avisMaintien);
+        await b.poser(tester);
+        expect(_avis, findsNothing);
+        expect(tester.getRect(find.text('page')), page);
+        final Finder rond = find.byKey(_rond);
+        expect(
+          find.descendant(
+            of: rond,
+            matching: find.text(
+              'rond : ${t.classe.entree.annonce.fenetreOuverte}',
+            ),
+          ),
+          findsOneWidget,
+        );
+        // Il revient une fois, au debut, et se replie encore.
+        await b.avancer(tester, Duration.zero);
+        expect(_avis, findsOneWidget);
+        await tester.pump(AppMouvement.avisMaintien);
+        await b.poser(tester);
+        expect(_avis, findsNothing);
+        await tester.tap(rond);
+        await b.poser(tester);
+        expect(b.billet, isNotNull);
+      },
+    );
+  }
+
+  testWidgets('un lecteur d ecran : l avis reste, et s atteint', (
+    WidgetTester tester,
+  ) async {
+    final _Banc b = _Banc(_m4)..lecteur = true;
+    await b.monter(tester, AppRole.student);
+    await tester.pump(AppMouvement.avisMaintien * 3);
+    await b.poser(tester);
+    expect(_avis, findsOneWidget);
+    await tester.tap(_bouton);
+    await b.poser(tester);
+    expect(b.billet?.sessionId, 's1');
+  });
+
+  testWidgets('au telephone, le retour et la cloche restent libres', (
+    WidgetTester tester,
+  ) async {
+    for (final double largeur in <double>[360, 390]) {
       final _Banc b = _Banc(_m4)
         ..enfants = <ProfilEleveFoyer>[
           _enfant('e1', 'Abderrahmane'),
           _enfant('e2', 'Lina'),
         ];
       await b.monter(tester, AppRole.guardian, taille: Size(largeur, 844));
-      final Finder enTete = find.byType(AppBar);
-      expect(
-        tester.getRect(_avis).bottom,
-        lessThanOrEqualTo(tester.getRect(enTete).top),
-      );
+      final Rect avis = tester.getRect(_avis);
+      expect(avis.left, greaterThanOrEqualTo(64));
+      expect(avis.right, lessThanOrEqualTo(largeur - 64));
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byKey(AvisFlottant.cleFermer));
-      await b.poser(tester);
-      expect(tester.getRect(enTete).top, 0);
       await tester.pumpWidget(const SizedBox());
     }
-  });
-
-  testWidgets('sur ordinateur, l avis flotte et la page ne bouge pas', (
-    WidgetTester tester,
-  ) async {
-    final _Banc b = _Banc(const Duration(minutes: 10));
-    await b.monter(tester, AppRole.student, taille: const Size(1280, 844));
-    final Rect page = tester.getRect(find.text('page'));
-    await b.avancer(tester, _m4);
-    expect(_avis, findsOneWidget);
-    expect(tester.getRect(find.text('page')), page);
   });
 
   testWidgets('la direction ne recoit rien', (WidgetTester tester) async {

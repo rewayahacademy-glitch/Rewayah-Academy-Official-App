@@ -3,13 +3,16 @@
 // l'avis du haut, avec « Rejoindre ».
 //
 // Rien n'est recalcule : la salle ouverte et le geste sont ceux de l'accueil de
-// chaque role. L'avis se montre a l'ouverture, puis au debut du cours ; ferme,
-// il ne revient qu'une fois, au debut. Il se tait des que la personne est
+// chaque role. L'avis se montre a l'ouverture, puis au debut du cours, quelques
+// secondes par-dessus la page, qui ne bouge pas ; il se replie alors dans le rond
+// du Compte, qui dit la salle ouverte tant qu'elle l'est et y fait entrer
+// (`halo_salle.dart`). Un lecteur d'ecran le garde jusqu'a ce qu'il soit ferme. Il se tait des que la personne est
 // entree (ici ou sur un autre appareil), dans la salle, pendant un paiement, et
 // quand l'acces est ferme.
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +46,8 @@ import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
 import '../../core/theme/app_gabarit.dart';
+import '../../core/theme/app_mouvement.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -156,7 +161,16 @@ class AvisSalleOuverte extends ConsumerStatefulWidget {
 }
 
 class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
+  /// La place d'un bouton de l'en-tete au telephone (le retour, la cloche), marge
+  /// comprise : meme deplie, l'avis ne les couvre pas.
+  static const double _boutonDeTete = AppSpacing.respiration;
+
   final Set<String> _fermes = <String>{};
+
+  /// Le compte des quelques secondes ou l'avis reste deplie.
+  Timer? _repli;
+  List<String> _deplies = const <String>[];
+  bool _retenu = false;
   final Set<String> _entres = <String>{};
   bool _enRoute = false;
 
@@ -405,6 +419,7 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
               if (!_fermes.contains(o.moment) && !_entree(r, o)) o,
           ];
     _signaler(visible: aDire.isNotEmpty);
+    _compterLeRepli(<String>[for (final _Ouverte o in aDire) o.moment]);
     return PassageAvis(child: aDire.isEmpty ? null : _avis(aDire));
   }
 
@@ -425,6 +440,33 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
     return lue.value ?? false;
   }
 
+  /// Un avis neuf reste deplie [AppMouvement.avisMaintien], puis se replie.
+  void _compterLeRepli(List<String> moments) {
+    if (listEquals(moments, _deplies)) return;
+    _deplies = moments;
+    _armerLeRepli();
+  }
+
+  void _armerLeRepli() {
+    _repli?.cancel();
+    _repli = _deplies.isEmpty
+        ? null
+        : Timer(AppMouvement.avisMaintien, () {
+            if (!mounted) return;
+            final AppLifecycleState? vie =
+                WidgetsBinding.instance.lifecycleState;
+            // Pointe, en route, lu par un lecteur d'ecran, ou l'application
+            // cachee : il attend encore.
+            if (_retenu ||
+                _enRoute ||
+                MediaQuery.accessibleNavigationOf(context) ||
+                (vie != null && vie != AppLifecycleState.resumed)) {
+              return _armerLeRepli();
+            }
+            setState(() => _fermes.addAll(_deplies));
+          });
+  }
+
   /// La demande des notifications attend : une seule question a la fois.
   void _signaler({required bool visible}) {
     if (avisSalleAffiche.value == visible) return;
@@ -435,6 +477,7 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
 
   @override
   void dispose() {
+    _repli?.cancel();
     SchedulerBinding.instance.addPostFrameCallback(
       (Duration _) => avisSalleAffiche.value = false,
     );
@@ -447,9 +490,10 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
       for (final _Ouverte o in ouvertes) ?o.prenom,
     ];
     final String qui = prenomsEnPhrase(prenoms);
+    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final Widget avis = AvisFlottant(
       key: AvisSalleOuverte.cle,
-      icone: AppIcons.cours.repos,
+      icone: telephone ? null : AppIcons.cours.repos,
       message: switch ((prenoms.isEmpty, commence)) {
         (true, false) => t.avisSalle.ouverte,
         (true, true) => t.avisSalle.commence,
@@ -478,11 +522,24 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
         ),
       ],
     );
-    // Il reste jusqu'a la fin du cours : la ou l'en-tete prend la largeur, la page
-    // lui fait sa place au lieu de passer dessous.
-    return AppGabarit.de(context) == Gabarit.desktop
-        ? avis
-        : PlaceDeLAvis(child: avis);
+    return MouseRegion(
+      onEnter: (_) => _retenu = true,
+      onExit: (_) => _retenu = false,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (bool dedans) => _retenu = dedans,
+        child: telephone
+            ? ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth:
+                      MediaQuery.sizeOf(context).width - 2 * _boutonDeTete,
+                ),
+                child: avis,
+              )
+            : avis,
+      ),
+    );
   }
 
   /// Le geste part de la page ouverte : cette couche est au-dessus du routeur.
