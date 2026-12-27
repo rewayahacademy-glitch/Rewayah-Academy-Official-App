@@ -7,7 +7,7 @@ que la personne lisait, puis ce qu'elle lit maintenant. Joué en local ; rien n'
 | :--- | :--- | :--- | :--- |
 | 2 | Enseignant, fiche d'un élève | « Rien de noté à renforcer » au-dessus de « À renforcer : prononciation » | Le point de fin de séance et l'ancien cahier sont lus ensemble ; le plus récent parle |
 | 3 | Famille, détail d'une séance | « Compte rendu pas encore disponible » pour toujours | Les mots du point, ceux du Suivi, rien de plus (ni la note, ni un autre élève) ; « pas encore disponible » tant que le point n'est pas envoyé |
-| 5 | Famille, travail à préparer | « Rien à préparer » alors qu'une leçon est à relire | La leçon à relire |
+| 5 | Famille, travail à préparer | « Rien à préparer » alors qu'une leçon est à relire | La leçon à relire ; sans leçon écrite, la phrase du Suivi (« relire ce qui a été vu ») |
 | 6 | Famille, page de la classe et Planning | La séance reportée ne se disait que sur l'accueil | La même carte, aux trois endroits |
 | 7 | Enseignant, Ma journée | Une séance reportée comptée dans « cours donnés » | « Séance reportée » ou « Séance non tenue », hors du compte |
 | 8 | Direction, Planning | « Enseignant absent », et « Aucune absence » en bas | « Reportée » (ou « Séance non tenue » sans élève) ; en bas, « Aucun remplacement demandé cette semaine. » |
@@ -32,3 +32,5 @@ que la personne lisait, puis ce qu'elle lit maintenant. Joué en local ; rien n'
 - `admin_journal` : le détail d'une ligne montrait trois couples techniques ; il ne montre plus que le motif écrit.
 - `mes_classes` : l'essai attendait « Lun · 20:00 », déduit d'une séance ; la classe a cours le jeudi, « Jeu · 17:00 ».
 - `fiche_groupe` : « À écrire » seul devient la date du cours suivie de « À écrire » ; l'essai vérifie en plus que c'est le bon cours.
+
+Sortie du parent (10) essayée dans une vraie salle locale : « entré », puis « sorti » par le geste, à la seconde du bouton.

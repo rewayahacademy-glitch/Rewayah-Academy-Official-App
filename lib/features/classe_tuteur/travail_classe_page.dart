@@ -234,10 +234,12 @@ class _SansLecon extends ConsumerWidget {
             titre: t.classe.pageTravail.aucun,
             phrase: t.classe.pageTravail.aucunDetail,
           )
-        : GroupeReglages(
-            lignes: <LigneRubrique>[
-              LigneRubrique(icone: AppIcons.suivi, libelle: aFaire),
-            ],
+        : ColonnesSousPage(
+            principal: GroupeReglages(
+              lignes: <LigneRubrique>[
+                LigneRubrique(icone: AppIcons.suivi, libelle: aFaire),
+              ],
+            ),
           );
   }
 }
