@@ -53,6 +53,7 @@ import '../../core/widgets/raccourci_tactile.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
+import '../accueil_famille/seances_reportees_famille.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../cartes_eleve/ouvrir_coran.dart';
@@ -118,7 +119,7 @@ bool salleOuverteAvantDebut(Seance? prochain, DateTime maintenant) =>
 /// L'etat du bloc principal, a un instant donne.
 ///
 /// Fonction pure, comme `deciderRedirection` : les six etats se verifient sans
-/// monter d'ecran. [prochain] vient de `prochainCours`, qui ecarte deja les
+/// monter d'ecran. [prochain] vient de `coursARejoindre`, qui ecarte deja les
 /// seances annulees, et [annulee] de `seanceAnnuleeDuJour`.
 ///
 /// **Une annulation ne passe devant que si elle vient avant.** Un enfant dont le
@@ -233,7 +234,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
       seances.value ?? const <Seance>[],
       coursDuMoment,
     );
-    final Seance? prochain = prochainCours(toutes, maintenant);
+    final Seance? prochain = coursARejoindre(toutes, maintenant);
     final Seance? annulee = seanceAnnuleeDuJour(toutes, maintenant);
     final EtatAccueilEleve etat = etatAccueilEleve(
       prochain: prochain,
@@ -341,27 +342,35 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       onAction: () => ref.invalidate(seancesProvider),
                       actionEnCours: seances.isLoading,
                     )
-                  : _BlocPrincipal(
-                      etat: etat,
-                      prochain: prochain,
-                      // Le motif de la seance annulee du jour, a « tu »
-                      // pour l'enfant (mineur ou Interface guidee, la
-                      // regle de `_entrerEnSalle`).
-                      motifAnnulee: annulee?.motifAnnulation?.phrase(
-                        pour:
-                            AppMetriques.of(context).estEnfant ||
-                                ref
-                                    .read(portAgeEleveProvider)
-                                    .ageDeLEleve()
-                                    .tutoiement
-                            ? LecteurMotif.enfant
-                            : LecteurMotif.famille,
-                      ),
-                      interruptions: interruptions,
-                      maintenant: maintenant,
-                      horsLigne: horsLigne,
-                      accesFerme: accesFerme,
-                      accesEnLecture: accesEnLecture,
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        _BlocPrincipal(
+                          etat: etat,
+                          prochain: prochain,
+                          // Le motif de la seance annulee du jour, a « tu »
+                          // pour l'enfant (mineur ou Interface guidee, la
+                          // regle de `entrerEnSalleEleve`).
+                          motifAnnulee: annulee?.motifAnnulation?.phrase(
+                            pour:
+                                AppMetriques.of(context).estEnfant ||
+                                    ref
+                                        .read(portAgeEleveProvider)
+                                        .ageDeLEleve()
+                                        .tutoiement
+                                ? LecteurMotif.enfant
+                                : LecteurMotif.famille,
+                          ),
+                          interruptions: interruptions,
+                          maintenant: maintenant,
+                          horsLigne: horsLigne,
+                          accesFerme: accesFerme,
+                          accesEnLecture: accesEnLecture,
+                        ),
+                        // Un cours que personne n'a donne, et sa nouvelle date.
+                        const BlocSeancesReporteesFamille(),
+                      ],
                     ),
               // La derniere lecon, a relire ou a rattraper, avant le chemin ;
               // rien sans lecon.
@@ -601,7 +610,7 @@ class _CoursAVenir extends StatelessWidget {
             joignable: joignable,
             accesEnLecture: accesEnLecture,
             paire: paire,
-            onRejoindre: () => _entrerEnSalle(context, seance),
+            onRejoindre: () => unawaited(entrerEnSalleEleve(context, seance)),
           ),
         ],
       ],
@@ -612,7 +621,7 @@ class _CoursAVenir extends StatelessWidget {
 /// Entre dans la salle du cours [seance]. Le billet passe par `extra`, jamais
 /// par l'URL. Un cours sans seance en base passe d'abord par le concierge, qui
 /// la cree ; un refus se dit sous le bouton (K-59).
-void _entrerEnSalle(BuildContext context, Seance seance) {
+Future<void> entrerEnSalleEleve(BuildContext context, Seance seance) async {
   final GoRouter routeur = GoRouter.of(context);
   // La regle du tutoiement de l'Accueil de l'eleve (mineur ou Interface guidee)
   // passe dans le billet ; l'avant-salle tutoie comme cet ecran.
@@ -636,14 +645,12 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
     entrer(seance.id);
     return;
   }
-  unawaited(
-    rejoindreClasse(
-      context,
-      groupeId: groupe,
-      sessionId: null,
-      entrer: entrer,
-      tutoiement: tutoiement,
-    ),
+  await rejoindreClasse(
+    context,
+    groupeId: groupe,
+    sessionId: null,
+    entrer: entrer,
+    tutoiement: tutoiement,
   );
 }
 
@@ -752,7 +759,7 @@ class _CoursEnDirect extends ConsumerWidget {
             joignable: joignable,
             accesEnLecture: accesEnLecture,
             paire: paire,
-            onRejoindre: () => _entrerEnSalle(context, seance),
+            onRejoindre: () => unawaited(entrerEnSalleEleve(context, seance)),
           ),
           if (!joignable && !accesEnLecture) ...<Widget>[
             Ecart.vSm,

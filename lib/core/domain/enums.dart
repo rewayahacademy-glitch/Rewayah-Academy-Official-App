@@ -288,6 +288,17 @@ enum StatutSeance {
     return null;
   }
 
+  /// Vrai quand on peut encore y entrer : prevue, en preparation ou en cours.
+  bool get seRejoint => switch (this) {
+    planifiee || preflight || enCours => true,
+    terminee ||
+    enseignantAbsent ||
+    eleveAbsent ||
+    incidentTechnique ||
+    annuleeTard ||
+    annulee => false,
+  };
+
   /// Vrai quand la seance n'aura pas lieu, quelle qu'en soit la raison.
   bool get estAnnulee =>
       this == StatutSeance.annulee || this == StatutSeance.annuleeTard;

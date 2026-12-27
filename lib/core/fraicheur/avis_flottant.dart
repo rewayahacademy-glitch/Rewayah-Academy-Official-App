@@ -65,10 +65,14 @@ class _CoucheAvisState extends State<CoucheAvis> {
   /// Les lectures anciennes des pages a l'ecran (`LectureAncienne`).
   final LecturesAnciennes _lectures = LecturesAnciennes();
 
+  /// La hauteur que prend un avis qui reste ([PlaceDeLAvis]) ; 0 sans lui.
+  final BasNavigationHaut _place = BasNavigationHaut();
+
   @override
   void dispose() {
     _lectures.dispose();
     _bas.dispose();
+    _place.dispose();
     super.dispose();
   }
 
@@ -76,11 +80,24 @@ class _CoucheAvisState extends State<CoucheAvis> {
   @override
   Widget build(BuildContext context) => PorteeAvis(
     bas: _bas,
+    place: _place,
     lectures: _lectures,
     child: Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        widget.child,
+        ValueListenableBuilder<double>(
+          valueListenable: _place,
+          builder: (BuildContext contexte, double haut, Widget? page) =>
+              AnimatedPadding(
+                duration: AppMouvement.mouvementReduit(contexte)
+                    ? Duration.zero
+                    : AppMouvement.deplacementSortie,
+                curve: AppMouvement.courbeFondu,
+                padding: EdgeInsets.only(top: haut),
+                child: page,
+              ),
+          child: widget.child,
+        ),
         PositionedDirectional(
           top: 0,
           start: 0,
@@ -256,6 +273,55 @@ class _RepereNavigationHautState extends State<RepereNavigationHaut> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mesurer());
     return widget.child;
+  }
+}
+
+/// Un avis qui reste a l'ecran : la page descend de sa hauteur, une fois, et rien
+/// d'elle n'est couvert. Les avis courts, eux, flottent par-dessus (PE-D8).
+class PlaceDeLAvis extends StatefulWidget {
+  /// Cree la place de [child].
+  const PlaceDeLAvis({required this.child, super.key});
+
+  /// L'avis.
+  final Widget child;
+
+  @override
+  State<PlaceDeLAvis> createState() => _PlaceDeLAvisState();
+}
+
+class _PlaceDeLAvisState extends State<PlaceDeLAvis> {
+  BasNavigationHaut? _place;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _place = context.getInheritedWidgetOfExactType<PorteeAvis>()?.place;
+  }
+
+  void _mesurer() {
+    final RenderObject? objet = mounted ? context.findRenderObject() : null;
+    if (objet is! RenderBox || !objet.hasSize) return;
+    _place?.poser(this, objet.size.height + 2 * AppSpacing.sm);
+  }
+
+  @override
+  void dispose() {
+    _place?.liberer(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mesurer());
+    return NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: (SizeChangedLayoutNotification _) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (Duration _) => _mesurer(),
+        );
+        return true;
+      },
+      child: SizeChangedLayoutNotifier(child: widget.child),
+    );
   }
 }
 
@@ -526,10 +592,19 @@ class _PointAccent extends StatelessWidget {
 /// contenu. Absente (tests isoles, galerie), le retour reste a sa place.
 class PorteeAvis extends InheritedWidget {
   /// Cree la marque.
-  const PorteeAvis({required super.child, this.bas, this.lectures, super.key});
+  const PorteeAvis({
+    required super.child,
+    this.bas,
+    this.place,
+    this.lectures,
+    super.key,
+  });
 
   /// Le bas de la barre du haut de l'application (`RepereNavigationHaut`).
   final BasNavigationHaut? bas;
+
+  /// La place prise en haut par un avis qui reste ([PlaceDeLAvis]).
+  final BasNavigationHaut? place;
 
   /// Les lectures anciennes des pages (`LectureAncienne`).
   final LecturesAnciennes? lectures;
