@@ -117,6 +117,13 @@ SELECT essai.vrai(pg_temp.bilan(false, 'apres') LIKE '40 presente %' AND split_p
 SELECT essai.vrai(pg_temp.bilan(true, 'apres') = pg_temp.bilan(false, 'apres'), '3 sortie vidéo après le geste : mêmes minutes, même paie');
 SELECT essai.vrai(pg_temp.bilan(true, 'avant') = pg_temp.bilan(false, 'avant'), '3 sortie vidéo avant le geste : mêmes minutes, même paie');
 SELECT essai.vrai(pg_temp.bilan(true, 'jamais') = pg_temp.bilan(true, 'apres'), '3 sortie vidéo jamais reçue : le geste arrête le compte au bon moment');
+-- Deux entrées (la seconde sans sortie entre les deux), une sortie vidéo il y a 20 minutes, puis seulement le geste.
+INSERT INTO public.session_events(session_id, profile_id, event_type, server_ts, source) VALUES
+  (essai.seance_id(1, 1), essai.eleve(1), 'joined', now() - interval '39 minutes', 'livekit_webhook'),
+  (essai.seance_id(1, 1), essai.eleve(1), 'left', now() - interval '20 minutes', 'livekit_webhook');
+SELECT essai.vrai(pg_temp.bilan(false, 'jamais') LIKE '20 %' AND pg_temp.bilan(true, 'jamais') = pg_temp.bilan(false, 'jamais'),
+                  '3 geste tardif, 20 minutes après la sortie vidéo : la présence ne s''allonge pas (' || pg_temp.bilan(true, 'jamais') || ')');
+SELECT essai.vrai(pg_temp.parent() = 'fait 1' AND pg_temp.etat(essai.eleve(1)) = 'sortie', '3 et l''enseignant lit « sorti »');
 SELECT essai.vrai(NOT has_function_privilege('anon', 'public.quitter_salle_enfant(uuid,uuid)', 'EXECUTE'), '2 anon');
 \o
 SELECT 'QUITTER LA SALLE POUR SON ENFANT : scenarios verts' AS resultat;

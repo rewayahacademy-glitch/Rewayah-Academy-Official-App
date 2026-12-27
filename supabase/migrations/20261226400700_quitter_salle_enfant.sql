@@ -10,7 +10,8 @@
 --      tuteur après lui : refusé, la présence en cours ne se coupe pas.
 -- L'enfant est nommé par l'application : un parent peut ouvrir la salle pour deux enfants, sur deux appareils.
 -- Un second appel n'écrit rien. Les minutes : la sortie vidéo qui suit dans les 30 secondes n'est plus écrite
--- (enregistrer_webhook_livekit), une entrée après la sortie rouvre la présence. La paie ne lit que ces minutes.
+-- (enregistrer_webhook_livekit), une entrée après la sortie rouvre la présence. Un geste qui arrive après une sortie vidéo prend
+-- l'heure de cette sortie : il n'allonge rien. La paie ne lit que ces minutes.
 -- Inchangé : quitter_salle, donc l'élève et l'enseignant. Additive, rejouable.
 -- Scénario : supabase/tests/scenarios_quitter_salle_enfant.sql.
 
@@ -51,15 +52,17 @@ BEGIN
     RAISE EXCEPTION 'sortie refusee' USING ERRCODE = '42501';
   END IF;
 
-  SELECT e.event_type, e.source INTO v_dernier FROM public.session_events e
+  SELECT e.event_type, e.source, e.server_ts INTO v_dernier FROM public.session_events e
    WHERE e.session_id = p_session_id AND e.profile_id = p_eleve AND e.event_type IN ('joined', 'left')
    ORDER BY e.server_ts DESC, e.id DESC LIMIT 1;
   IF NOT FOUND OR (v_dernier.event_type = 'left' AND v_dernier.source IN ('user_action', 'server')) THEN
     RETURN;  -- jamais entré, ou déjà sorti : rien à noter.
   END IF;
 
-  INSERT INTO public.session_events (session_id, profile_id, event_type, source)
-  VALUES (p_session_id, p_eleve, 'left', 'user_action');
+  -- La vidéo a déjà noté une sortie : le geste, plus tardif, la confirme à son heure. Noté maintenant, il allongerait la présence.
+  INSERT INTO public.session_events (session_id, profile_id, event_type, source, server_ts)
+  VALUES (p_session_id, p_eleve, 'left', 'user_action',
+          CASE WHEN v_dernier.event_type = 'left' THEN v_dernier.server_ts ELSE pg_catalog.now() END);
 END;
 $function$;
 COMMENT ON FUNCTION public.quitter_salle_enfant(uuid, uuid) IS

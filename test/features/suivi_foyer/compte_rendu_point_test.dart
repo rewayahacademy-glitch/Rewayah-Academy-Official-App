@@ -36,6 +36,7 @@ Future<void> _monter(
   WidgetTester tester,
   Future<HistoriqueSeances?> Function() lire, {
   bool attendre = true,
+  bool partage = true,
 }) async {
   tester.view.physicalSize = const Size(390, 1600);
   tester.view.devicePixelRatio = 1;
@@ -49,7 +50,7 @@ Future<void> _monter(
       ),
       surcharges: <Override>[
         portPartagePedagogiqueProvider.overrideWithValue(
-          FauxPartagePedagogique(),
+          FauxPartagePedagogique()..classeActive = partage,
         ),
         sansPersonneConnectee(),
         historiqueSeancesProvider.overrideWith((Ref _, String _) => lire()),
@@ -112,6 +113,29 @@ void main() {
     expect(attente, findsNothing);
     expect(
       find.text(t.historique.compteRendu.aucunChampPhrase),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('la direction a coupe le partage : aucun mot du point, et la '
+      'phrase le dit', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      () async => HistoriqueSeances(
+        seances: <SeancePassee>[
+          _seance(
+            's1',
+            reponse: ReponsePoint.aRenforcer,
+            remarques: const <RemarquePoint>{RemarquePoint.prononciation},
+          ),
+        ],
+      ),
+      partage: false,
+    );
+    expect(find.textContaining('prononciation'), findsNothing);
+    expect(attente, findsNothing);
+    expect(
+      find.text(t.historique.compteRendu.nonPartagePhrase),
       findsOneWidget,
     );
   });
