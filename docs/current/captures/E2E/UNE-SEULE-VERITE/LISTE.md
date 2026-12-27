@@ -29,7 +29,7 @@ que la personne lisait, puis ce qu'elle lit maintenant. Joué en local ; rien n'
 | :--- | :--- | :--- |
 | 1 | L'enseignant : l'avis suivait l'heure du téléphone | L'heure du serveur, comme sa Journée |
 | 2 | L'élève : « Le cours a commencé » pour une séance que personne n'a donnée | Seules les séances prévues, en préparation ou en cours se rejoignent ; l'accueil de l'élève dit le report et la nouvelle date |
-| 3 | Au téléphone et sur tablette, l'avis couvrait l'en-tête | La page descend de la hauteur de l'avis, une fois, et remonte quand il s'en va. Sur ordinateur, il flotte comme avant |
+| 3 | L'avis couvrait l'en-tête jusqu'à la fin du cours | Six secondes par-dessus la page, qui ne bouge pas ; puis il se replie dans le rond du Compte, qui dit la salle ouverte et y fait entrer. L'enfant a maintenant ce rond, comme les autres. Un lecteur d'écran garde l'avis jusqu'à ce qu'on le ferme |
 | 5 | L'avis restait 13 minutes chez l'enseignant, 58 secondes en famille | Il s'en va à la fin prévue, à la seconde, chez tous |
 
 Un vrai report, fait par le serveur local en pleine heure de cours : `../AVIS-SALLE-OUVERTE/eleve-seance-reportee-390.png`.
@@ -52,5 +52,3 @@ Un vrai report, fait par le serveur local en pleine heure de cours : `../AVIS-SA
 - `fiche_groupe` : « À écrire » seul devient la date du cours suivie de « À écrire » ; l'essai vérifie en plus que c'est le bon cours.
 
 Sortie du parent (10) essayée dans une vraie salle locale : « entré », puis « sorti » par le geste, à la seconde du bouton.
-- `avis_salle_ouverte` : « rien ne bouge » et « le retour et la cloche restent libres » deviennent « la page descend de la hauteur de
-  l'avis, qui ne couvre rien ». La règle du 19/11 (« rien ne pousse la page ») reste vraie pour les avis courts et sur ordinateur.
