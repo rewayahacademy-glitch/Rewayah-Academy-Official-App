@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/passage/passage.dart';
 import 'package:rewayah_academy/core/point_seance/lecon_du_jour.dart';
 import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -1240,12 +1241,18 @@ void main() {
   group('une seule verite pour la famille', () {
     testWidgets('travail a preparer : la lecon a relire, jamais « rien a '
         'preparer »', (WidgetTester tester) async {
-      Future<void> ouvrir(LeconDuJour? lecon) => _monter(
+      Future<void> ouvrir(LeconDuJour? lecon, {TravailPoint? point}) => _monter(
         tester,
         depart: '${Routes.classeSousPage(_classe, 'travail')}?eleve=$_a1',
         travail: AssignationsMemoire('enseignant-x'),
         autres: <Override>[
           leconDuJourProvider.overrideWith((Ref _, String _) async => lecon),
+          historiqueSeancesProvider.overrideWith(
+            (Ref _, String _) async => HistoriqueSeances(
+              seances: const <SeancePassee>[],
+              travail: point,
+            ),
+          ),
         ],
       );
       await ouvrir(
@@ -1268,6 +1275,11 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await ouvrir(null);
       expect(find.text(t.classe.pageTravail.aucun), findsOneWidget);
+      // Sans lecon ecrite, le Suivi dit pourtant de relire : la meme phrase.
+      await tester.pumpWidget(const SizedBox());
+      await ouvrir(null, point: TravailPoint.relire);
+      expect(find.text(t.classe.pageTravail.aucun), findsNothing);
+      expect(find.text(t.historiqueSeances.travailRelire), findsOneWidget);
     });
 
     for (final (String nom, String chemin) in <(String, String)>[

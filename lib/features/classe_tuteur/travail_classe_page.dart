@@ -8,6 +8,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/lecon_du_jour.dart';
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
@@ -20,6 +21,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
@@ -27,6 +29,7 @@ import '../accueil_famille/bloc_seance.dart';
 import '../ma_classe_adulte/ma_classe_adulte_page.dart'
     show MaClasseAdulteVM, maClasseAdulteProvider;
 import '../point_seance/carte_lecon.dart';
+import '../point_seance/historique_seances.dart' show phraseTravailDuPoint;
 import 'contexte_classe.dart';
 import 'planning_classe_page.dart' show CleEleveClasse;
 
@@ -179,14 +182,8 @@ class _Travail extends ConsumerWidget {
       onReessayer: () => ref.invalidate(travailClasseProvider(cle)),
       // Sans travail donne, la lecon a relire reste : jamais « Rien a preparer »
       // au-dessus d'elle.
-      vide: lue.isLoading && !lue.hasValue
-          ? const Skeleton.liste(lignes: 2)
-          : lue.value == null
-          ? EtatSysteme(
-              nature: NatureEtat.aucunResultat,
-              titre: t.classe.pageTravail.aucun,
-              phrase: t.classe.pageTravail.aucunDetail,
-            )
+      vide: lue.value == null
+          ? _SansLecon(eleveId: eleveId, lecon: lue)
           : CarteLecon(eleveId: eleveId, prenom: prenom),
       construire: (List<LearningAssignment> travaux) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,6 +194,51 @@ class _Travail extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Ni travail donne, ni lecon : ce que les points de fin de seance demandent,
+/// dans les mots du Suivi ; « Rien a preparer » seulement quand ils ne demandent
+/// rien.
+class _SansLecon extends ConsumerWidget {
+  const _SansLecon({required this.eleveId, required this.lecon});
+
+  final String eleveId;
+  final AsyncValue<LeconDuJour?> lecon;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<HistoriqueSeances?> histo = ref.watch(
+      historiqueSeancesProvider(eleveId),
+    );
+    if (lecon.hasError && !lecon.hasValue ||
+        histo.hasError && !histo.hasValue) {
+      return EtatSysteme(
+        nature: NatureEtat.echecServeur,
+        phrase: t.historiqueSeances.illisible,
+        onAction: () => ref
+          ..invalidate(leconDuJourProvider(eleveId))
+          ..invalidate(historiqueSeancesProvider(eleveId)),
+      );
+    }
+    if (!lecon.hasValue || !histo.hasValue) {
+      return const Skeleton.liste(lignes: 2);
+    }
+    final String? aFaire = switch (histo.value) {
+      final HistoriqueSeances h => phraseTravailDuPoint(h),
+      null => null,
+    };
+    return aFaire == null
+        ? EtatSysteme(
+            nature: NatureEtat.aucunResultat,
+            titre: t.classe.pageTravail.aucun,
+            phrase: t.classe.pageTravail.aucunDetail,
+          )
+        : GroupeReglages(
+            lignes: <LigneRubrique>[
+              LigneRubrique(icone: AppIcons.suivi, libelle: aFaire),
+            ],
+          );
   }
 }
 

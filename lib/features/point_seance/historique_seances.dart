@@ -49,6 +49,19 @@ List<String> lignesDuPoint(SeancePassee s) => <String>[
       t.historiqueSeances.arret(page: '$page'),
 ];
 
+/// Le travail qui decoule des points de fin de seance ; nul : aucun.
+String? phraseTravailDuPoint(HistoriqueSeances histo) {
+  final DateTime? depuis = histo.aRenforcerDepuis;
+  return switch (histo.travail) {
+    null => null,
+    TravailPoint.cible when depuis != null => t.historiqueSeances.travailCible(
+      numero: '${depuis.day}',
+      mois: t.commun.dates.mois[depuis.month - 1],
+    ),
+    _ => t.historiqueSeances.travailRelire,
+  };
+}
+
 /// Le bloc « Historique des seances » de [eleveId], ou rien : sans port, pendant
 /// la lecture, ou quand le serveur ne l'ouvre pas a la personne connectee.
 class BlocHistoriqueSeances extends ConsumerWidget {
@@ -192,13 +205,7 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                 if (histo.etape case final String etape) texteProgramme(etape),
                 if (histo.deuxDeSuite) h.deuxDeSuite,
                 h.acquisCompte(n: '${histo.acquis}'),
-                if (histo.travail == TravailPoint.cible && depuis != null)
-                  h.travailCible(
-                    numero: '${depuis.day}',
-                    mois: t.commun.dates.mois[depuis.month - 1],
-                  )
-                else if (histo.travail != null)
-                  h.travailRelire,
+                ?phraseTravailDuPoint(histo),
               ].join('\n'),
             ),
           for (final SeancePassee s
