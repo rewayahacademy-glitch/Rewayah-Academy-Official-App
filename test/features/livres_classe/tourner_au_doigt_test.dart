@@ -160,18 +160,26 @@ class _Ouvert {
   Future<void> repos() => tester.pumpAndSettle();
 }
 
-Future<_Ouvert> _ouvrir(WidgetTester tester, _Quoi quoi, Size ecran) async {
+/// Ouvre [quoi] ([livre], quand c'est un livre) a [depart] : au milieu, il y a de
+/// la place de chaque cote.
+Future<_Ouvert> _ouvrir(
+  WidgetTester tester,
+  _Quoi quoi,
+  Size ecran, {
+  LivreClasse livre = LivreClasse.coran,
+  int depart = 5,
+}) async {
   final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
   final GoRouter routeur = await monterRouteur(
     tester,
     quoi == _Quoi.coran
         ? Routes.eleveCoran
-        : '${Routes.tcBibliotheque}/${LivreClasse.coran.ressourceId}',
+        : '${Routes.tcBibliotheque}/${livre.ressourceId}',
     source: FausseSourceSession(sessionActive(AppRole.student)),
     taille: ecran,
     surcharges: <Override>[
       if (quoi == _Quoi.coran) ...<Override>[
-        ...surchargesMadina15(page: 5),
+        ...surchargesMadina15(page: depart),
         portNavigationCoranProvider.overrideWithValue(FauxNavigationCoran()),
       ] else ...<Override>[
         memoireLivresClasseProvider.overrideWithValue(
@@ -186,8 +194,7 @@ Future<_Ouvert> _ouvrir(WidgetTester tester, _Quoi quoi, Size ecran) async {
   );
   await tester.pumpAndSettle();
   final _Ouvert o = _Ouvert(tester, quoi, ecran, routeur);
-  // Au milieu du livre : il y a de la place de chaque cote.
-  while (o.page < 5) {
+  while (o.page < depart) {
     await tester.tapAt(o.fleche(suivante: true));
     await tester.pumpAndSettle();
   }
@@ -529,6 +536,52 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  }
+
+  // La derniere page rebondit sous le doigt sur un iPad ; sur Android, elle ne
+  // bouge pas, et la coquille prenait le doigt pour un retour.
+  for (final _Quoi quoi in _Quoi.values) {
+    testWidgets(
+      '${quoi == _Quoi.coran ? quoi.nom : 'Les ablutions'} : a la derniere '
+      'page, un doigt parti du bord ne ferme pas le livre',
+      (WidgetTester tester) async {
+        final int derniere = quoi == _Quoi.coran
+            ? 604
+            : const ReglageLivre().plan(LivreClasse.ablutions).dernier;
+        final _Ouvert o = await _ouvrir(
+          tester,
+          quoi,
+          _telephones.first,
+          livre: LivreClasse.ablutions,
+          depart: derniere,
+        );
+        String ou() => '${o.routeur.routerDelegate.currentConfiguration.uri}';
+        final String livre = ou();
+        for (final (double chemin, int ms) in <(double, int)>[
+          (70, 60),
+          (180, 200),
+          (340, 260),
+        ]) {
+          await o.glisser(4, chemin, ms: ms);
+          await o.repos();
+          expect(ou(), livre, reason: '$chemin points en $ms ms');
+          expect(o.page, derniere);
+        }
+        // Le meme doigt tourne la page d'avant, puis revient.
+        await o.glisser(o.zone.right - 4, -180);
+        await o.repos();
+        expect(o.page, derniere - 1);
+        await o.glisser(4, 180);
+        await o.repos();
+        expect(o.page, derniere);
+        expect(ou(), livre);
+        expect(tester.takeException(), isNull);
+      },
+      variant: const TargetPlatformVariant(<TargetPlatform>{
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
   }
 
   testWidgets('le menu de cote garde ses boutons', (WidgetTester tester) async {

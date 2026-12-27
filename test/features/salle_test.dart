@@ -2046,6 +2046,68 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('$nom : deux gestes coup sur coup tournent deux pages de la '
+          'classe, meme quand le premier envoi dure', (
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurSalle moteur = await salleIPad(tester, taille);
+        moteur.voirAvantEnvoi = true;
+        final Rect z = tester.getRect(zone);
+        final double y = z.top + z.height * 0.4;
+        Future<void> vif(double dx, int ecart) async {
+          await tester.timedDragFrom(
+            Offset(z.center.dx - dx / 2, y),
+            Offset(dx, 0),
+            const Duration(milliseconds: 90),
+          );
+          await tester.pump(Duration(milliseconds: ecart));
+        }
+
+        int vues = moteur.contenusPresentesDemandes.length;
+        List<int> parties() {
+          final List<int> p = <int>[
+            for (final ContenuPresente c
+                in moteur.contenusPresentesDemandes.skip(vues))
+              c.page,
+          ];
+          vues = moteur.contenusPresentesDemandes.length;
+          return p;
+        }
+
+        int page = moteur.contenusPresentesDemandes.last.page;
+        for (final int ecart in <int>[16, 60, 120, 200, 300]) {
+          for (final double chemin in <double>[60, 240]) {
+            await vif(chemin, ecart);
+            await vif(chemin, ecart);
+            await tester.pumpAndSettle();
+            expect(parties(), <int>[
+              page + 1,
+              page + 2,
+            ], reason: '$chemin, $ecart ms');
+            await vif(chemin, ecart);
+            await vif(-chemin, ecart);
+            await tester.pumpAndSettle();
+            page += 2;
+            expect(parties(), <int>[
+              page + 1,
+              page,
+            ], reason: 'aller et retour, $chemin, $ecart ms');
+          }
+        }
+
+        final Completer<void> envoi = moteur.presentationEnAttente =
+            Completer<void>();
+        await vif(160, 60);
+        await vif(160, 60);
+        await vif(160, 400);
+        expect(parties(), <int>[page + 1], reason: 'un seul envoi a la fois');
+        moteur.presentationEnAttente = null;
+        envoi.complete();
+        await tester.pumpAndSettle();
+        expect(parties(), <int>[page + 3], reason: 'le dernier part ensuite');
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('$nom : ecrire, agrandir la page ou descendre du doigt ne '
           'tourne pas la page de la classe', (WidgetTester tester) async {
         final FauxMoteurSalle moteur = await salleIPad(tester, taille);

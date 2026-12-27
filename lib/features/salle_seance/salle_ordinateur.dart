@@ -324,12 +324,13 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
         ActionDocument(
           cle: const ValueKey<String>('tiroir-geste-partage'),
           icone: switch (partage.etat) {
-            EtatPartage.partage => AppIcons.masquer,
+            EtatPartage.partage || EtatPartage.enRoute => AppIcons.masquer,
             EtatPartage.cache => AppIcons.oeil,
             _ => AppIcons.partager,
           },
           libelle: switch (partage.etat) {
-            EtatPartage.partage => t.salle.etagere.cacherPage,
+            EtatPartage.partage ||
+            EtatPartage.enRoute => t.salle.etagere.cacherPage,
             EtatPartage.cache => t.salle.etagere.montrerPage,
             _ => geste.libelle,
           },
