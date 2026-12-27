@@ -14365,6 +14365,7 @@
   "salle.fin.enseignant.phraseAvantLaFin": "SEANCE-ET-CLASSE (directeur, 26/12/2026 : « il y a beaucoup d'erreurs sur la séance, sur la classe ») : le point ne s'écrit qu'une fois le cours fini ; l'écran ne le propose plus avant",
   "salle.fin.enseignant.phraseSansEleve": "directeur, 23/12/2026 : « perfectionner la page d'accueil de l'enseignant, ce qui se passe entre l'accueil et la séance » ; lot ENSEIGNANT-ACCUEIL-SEANCE ; libellé rédigé par l'agent, à relire par le directeur",
   "salle.fin.enseignant.recharge1.erreurCahier": "POINT-DE-SEANCE (11/12/2026) : la sortie de la salle mene au point de fin de seance, qui remplace le cahier (directeur, 13/11/2026 ; arbitrage du 13/11 n. 1 : le point tient lieu de cahier) ; guide de l'enseignant, partie 5",
+  "salle.fin.enseignant.sortie": "pilote, 26/12/2026 : quitter avant la fin du cours ne dit pas « Fin » (relecture des ecrans de #1212, point 13)",
   "salle.fin.horsApplication.phrase": "directeur, 12/11/2026 au soir : l'élève qui sort de l'application a un court délai, puis il sort de la salle (lot HORS-SALLE-1)",
   "salle.fin.horsApplication.phraseGuidee": "directeur, 12/11/2026 au soir : l'élève qui sort de l'application a un court délai, puis il sort de la salle (lot HORS-SALLE-1)",
   "salle.fin.horsApplication.phraseGuideeSansDelai": "directeur, 12/11/2026 au soir : l'élève qui sort de l'application a un court délai, puis il sort de la salle (lot HORS-SALLE-1)",

@@ -23,7 +23,8 @@
 // - personne de connu : « Participant » chez l'enseignant et le controleur,
 //   qui lisent la liste ; **aucun nom** chez l'eleve et le tuteur : la
 //   vignette garde la photo ouverte par K-44 ou un cercle neutre ; jamais
-//   l'identite.
+//   l'identite. Le parent qui a ouvert la salle pour son enfant lit « Eleve »
+//   sous un camarade dont le serveur ne lui donne pas le prenom.
 //
 // Pur : il ne lit que ce que `SallePage` a deja lu, n'ouvre aucun appel.
 
@@ -62,12 +63,14 @@ class AnnuaireSeance {
   /// [camarades] : les prenoms de la Classe que l'appelant a le droit de lire ;
   /// la presence passe devant. [nommerLesInconnus] : vrai chez qui lit la liste
   /// des participants (enseignant, controleur), qui garde « Participant » ;
-  /// faux ailleurs, ou l'inconnu reste sans nom.
+  /// faux ailleurs, ou l'inconnu reste sans nom. [nommerLesEleves] : vrai chez
+  /// le parent qui a ouvert la salle, ou un eleve inconnu se lit « Eleve ».
   factory AnnuaireSeance({
     List<PresenceParticipant>? presence,
     FicheEnseignantSeance? enseignant,
     List<CamaradeSeance> camarades = const <CamaradeSeance>[],
     bool nommerLesInconnus = true,
+    bool nommerLesEleves = false,
   }) {
     final Map<String, PersonneSeance> personnes = <String, PersonneSeance>{
       for (final CamaradeSeance c in camarades)
@@ -122,6 +125,7 @@ class AnnuaireSeance {
       prenomDeLEnseignant,
       paysDeLEnseignant,
       nommerLesInconnus,
+      nommerLesEleves,
     );
   }
 
@@ -131,9 +135,11 @@ class AnnuaireSeance {
     this.prenomEnseignant,
     this.paysEnseignant,
     this._nommerLesInconnus,
+    this._nommerLesEleves,
   );
 
   final bool _nommerLesInconnus;
+  final bool _nommerLesEleves;
 
   /// Le pays de l'enseignant de la seance (DRAPEAUX), seulement quand son nom
   /// est connu ; `null` sinon.
@@ -187,6 +193,12 @@ class AnnuaireSeance {
       );
     }
     final bool nomDuJeton = p.nom.isNotEmpty && p.nom != p.identite;
+    if (!nomDuJeton &&
+        _nommerLesEleves &&
+        RoleSalle.depuis(p.role) == RoleSalle.eleve) {
+      // Aucun prenom : le cercle reste neutre.
+      return p.nomme(nom: t.salle.roleEleve, prenom: '');
+    }
     return p.nomme(
       nom: nomDuJeton
           ? p.nom

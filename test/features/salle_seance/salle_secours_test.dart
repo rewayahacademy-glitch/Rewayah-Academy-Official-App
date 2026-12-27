@@ -239,7 +239,8 @@ void main() {
       expect(journal.quitter, 1);
     });
 
-    testWidgets('enseignant : Quitter et ouvrir le cahier', (
+    // Le cours n'est pas fini : le bouton ne promet pas le point.
+    testWidgets('enseignant : quitter avant la fin du cours', (
       WidgetTester tester,
     ) async {
       final _Journal journal = _Journal();
@@ -252,9 +253,7 @@ void main() {
       await tester.tap(_sortie);
       await stabiliser(tester);
       expect(find.text('Quitter la séance\u00A0?'), findsOneWidget);
-      await tester.tap(
-        find.text('Quitter et écrire le point de fin de séance'),
-      );
+      await tester.tap(find.text('Quitter la séance').last);
       await stabiliser(tester);
       expect(journal.quitter, 1);
     });

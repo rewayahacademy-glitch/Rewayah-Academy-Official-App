@@ -1186,11 +1186,8 @@ String _compteARebours(Duration reste, DateTime debut) =>
 /// neutralise : le compte est le meme a Paris, a Conakry et sur une machine de
 /// CI. C'est la meme regle qu'a L5 pour `PrayerTimes.utc`, appliquee au
 /// calendrier plutot qu'au soleil.
-int joursCivilsEntre(DateTime debut, DateTime fin) => DateTime.utc(
-  fin.year,
-  fin.month,
-  fin.day,
-).difference(DateTime.utc(debut.year, debut.month, debut.day)).inDays;
+int joursCivilsEntre(DateTime debut, DateTime fin) =>
+    LibellesGroupe.joursCivils(debut, fin);
 
 /// L'heure d'un instant, a l'heure du profil.
 String _hhmm(DateTime quand) => heureChezMoi(quand);

@@ -334,10 +334,12 @@ abstract final class LibellesGroupe {
   static String compteARebours(
     Duration reste, {
     DateTime? debut,
+    DateTime? maintenant,
     String? heureRendue,
   }) => compteAReboursAvec(
     reste,
     debut: debut,
+    maintenant: maintenant,
     heureRendue: heureRendue,
     textes: textesClasse,
   );
@@ -352,11 +354,13 @@ abstract final class LibellesGroupe {
     jours: (int j) => t.tc.groupe.temps.dansJours(jours: j),
   );
 
-  /// Le compte a rebours de [compteARebours], avec d'autres mots.
+  /// Le compte a rebours de [compteARebours], avec d'autres mots. [debut] et
+  /// [maintenant] a l'heure de la personne : les jours sont ceux du calendrier.
   static String compteAReboursAvec(
     Duration reste, {
     required TextesCompteARebours textes,
     DateTime? debut,
+    DateTime? maintenant,
     String? heureRendue,
   }) {
     final int minutes = minutesAvant(reste);
@@ -369,7 +373,7 @@ abstract final class LibellesGroupe {
     }
     final int jours = debut == null
         ? reste.inDays
-        : _joursCivils(debut.subtract(reste), debut);
+        : joursCivils(maintenant ?? debut.subtract(reste), debut);
     if (jours <= 0) {
       return insecable(
         textes.heures(
@@ -385,8 +389,9 @@ abstract final class LibellesGroupe {
   }
 
   /// Les jours civils entre deux instants locaux, reposes en UTC : la nuit
-  /// d'un changement d'heure ne fait pas un jour de moins.
-  static int _joursCivils(DateTime de, DateTime a) => DateTime.utc(
+  /// d'un changement d'heure ne fait pas un jour de moins. Le seul compte des
+  /// « Dans 3 jours » d'un cours, quel que soit l'ecran.
+  static int joursCivils(DateTime de, DateTime a) => DateTime.utc(
     a.year,
     a.month,
     a.day,

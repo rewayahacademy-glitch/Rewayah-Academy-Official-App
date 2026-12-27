@@ -4830,6 +4830,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       nommerLesInconnus:
           roleSalle == RoleSalle.enseignant ||
           roleSalle == RoleSalle.controleur,
+      nommerLesEleves: widget.eleveId != null,
     );
     final VueSalle vue = VueSalle.depuis(
       materielPret: _materielPret,
