@@ -969,11 +969,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// Les commandes en direct de la salle (tourner la page, presenter, cacher,
-  /// ranger, pause, readmettre, gestes sur un eleve) sont des gestes courants.
-  /// **Un seul envoi a la fois par geste** : un double appui ne part pas deux
-  /// fois (deux tours de page qui se croisent feraient reculer la classe). Rend
-  /// faux, sans rien faire, si le meme geste est deja en vol.
+  /// Les commandes en direct de la salle (pause, readmettre, gestes sur un
+  /// eleve) sont des gestes courants. **Un seul envoi a la fois par geste** : un
+  /// double appui ne part pas deux fois. Un tour de page, lui, attend son tour
+  /// ([_tournerLaClasse]).
   final Set<String> _gestesEnVol = <String>{};
 
   Future<void> _unALaFois(String cle, Future<void> Function() geste) async {
@@ -3164,6 +3163,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // avec l'enseignant. L16 : le partage, c'est ce que la classe voit ; le
     // document que l'enseignant regarde seul ne coupe pas sa camera.
     final bool partage = (enseignant ? classe : presentee) != null || tableau;
+    // La Bibliotheque dit de la classe ce que la capsule en dit ; du document
+    // qu'elle voit encore pendant qu'un autre s'ouvre, seulement le confirme.
+    String? reserve({required bool ouvert}) => ouvert
+        ? seance.partageSupport?.reserve
+        : classe != null && _sansReponse.containsKey(_cleDe(classe))
+        ? t.salle.partage.echec
+        : null;
     final SceneVideo sceneVideo = SceneVideo(
       partage: partage,
       vignettesSeulement: partage && !scenePremierPlan,
@@ -3179,6 +3185,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           ? <SupportBibliotheque>[
               _coranDeLaBibliotheque(
                 pageCoranClasse,
+                reserve: reserve(ouvert: presentee?.estCoran ?? false),
                 onAllerA: (presentee?.estCoran ?? false)
                     ? actions.onAllerA
                     : null,
@@ -3195,6 +3202,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 _supportDeLaBibliotheque(
                   s,
                   partage: supportClasse?.id == s.id ? classe?.page : null,
+                  reserve: reserve(ouvert: supportOuvert?.id == s.id),
                   onAllerA: supportOuvert?.id == s.id ? actions.onAllerA : null,
                 ),
             ]
@@ -3656,6 +3664,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// la classe voit, ou `null`.
   SupportBibliotheque _coranDeLaBibliotheque(
     int? pageClasse, {
+    String? reserve,
     VoidCallback? onAllerA,
   }) {
     final int? retenue = _pageRetenue(ecoute: true);
@@ -3664,6 +3673,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       id: 'coran',
       // Partage veut dire que la classe voit une page du Coran.
       partage: pageClasse != null,
+      reserve: reserve,
       onAllerA: onAllerA,
       titre: t.salle.supports.coran,
       detail: retenue == null
@@ -3781,6 +3791,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         supportDeSalleDe(lue, ref.read(supportsDeSalleProvider)) != null;
     final bool partageable = peutPresenter && connu;
     final bool memeDocument = classe != null && classe.support == lue.support;
+    final bool doute = memeDocument && _sansReponse.containsKey(_cleDe(classe));
     return PartageSupport(
       etat: etatPartage(
         supportMoi: lue.support,
@@ -3789,7 +3800,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         pageClasse: classe?.page,
         partageable: partageable,
         envoi: _envoiPartage,
-        echec: _echecPartage,
+        enRoute: _memePage(lue, _classeVa),
+        echec: _echecPartage || doute,
         cache: _cachePartage,
       ),
       pageMoi: lue.page,
@@ -3807,55 +3819,51 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'etat le dit tout de suite ; sans confirmation dans le delai, « Reessayer
   /// ».
   Future<void> _partagerLue(ContenuPresente lue) async {
-    // Un seul envoi a la fois ; un second appui pendant l'envoi ne part pas
-    // (l'etat « Envoi en cours » est deja a l'ecran).
-    if (_envoiPartage) return;
+    // Un second appui sur la meme page ne part pas (l'etat « Envoi en cours »
+    // est deja a l'ecran) ; une autre taille, elle, prend sa place.
+    if (_envoiPartage && _memePage(lue, _classeVa)) return;
+    final bool Function() encore = _demander();
+    final _TourDeClasse partage = (
+      vers: lue,
+      support: supportDeSalleDe(lue, ref.read(supportsDeSalleProvider)),
+    );
     setState(() {
       _lecture ??= lue;
+      _tourEnVol = partage;
       _envoiPartage = true;
       _echecPartage = false;
+      _cachePartage = false;
       _scenePremierPlan = null;
     });
-    bool envoye = false;
-    try {
-      if (lue.estCoran) {
-        envoye =
-            await ref
-                .read(presentateurCoranProvider)
-                .presenterPage(lue.page)
-                .timeout(AppDelais.requeteMax) ==
-            SortPresentation.envoye;
-      } else if (supportDeSalleDe(lue, ref.read(supportsDeSalleProvider))
-          case final SupportDeSalle support) {
-        await _partagerSupport(support, lue.page).timeout(AppDelais.requeteMax);
-        envoye = true;
-      }
-    } on Object {
-      envoye = false;
-    }
-    if (!mounted) return;
-    // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
-    final bool reussi = envoye;
-    setState(() {
-      _envoiPartage = false;
-      _echecPartage = !reussi;
-      if (reussi) _cachePartage = false;
-    });
-    // L'etat « Reessayer » reste sur l'objet ; l'avis en haut dit pourquoi, une
-    // fois (regle 4).
-    if (!reussi) {
+    final bool envoye = await _envoyerTour(partage, encore);
+    if (!encore()) return;
+    if (!envoye) {
+      // Dite « pas partie », la page ne part plus apres coup.
+      _demander();
+      setState(() => _echecPartage = true);
+      // L'etat « Reessayer » reste sur l'objet ; l'avis en haut dit pourquoi,
+      // une fois (regle 4).
       _gesteNonConfirme(
         'partage-echec',
         t.salle.gestes.partageEchecTitre,
         t.salle.gestes.partageEchec,
       );
+      return;
     }
+    final _TourDeClasse? suivant = _tourSuivant;
+    setState(() {
+      _tourEnVol = null;
+      _envoiPartage = false;
+    });
+    // La page tournee pendant l'envoi part ensuite.
+    if (suivant != null) await _tournerLaClasse(suivant.vers, suivant.support);
   }
 
   /// « Cacher » : la classe ne voit plus la page ; l'enseignant la garde
   /// ouverte, et « Montrer » la rend a la classe.
   Future<void> _cacherLue(ContenuPresente lue) async {
     if (_envoiPartage) return;
+    final bool Function() encore = _demander();
     setState(() {
       _lecture ??= lue;
       _envoiPartage = true;
@@ -3871,7 +3879,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     } on Object {
       cachee = false;
     }
-    if (!mounted) return;
+    if (!encore()) return;
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final bool reussi = cachee;
     setState(() {
@@ -3905,6 +3913,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // Le partage s'arrete par le serveur ; tant qu'il n'a pas repondu, l'etat
       // « Envoi en cours » est a l'ecran, un second appui ne part pas, et un
       // refus laisse le document ouvert avec sa phrase.
+      final bool Function() encore = _demander();
       setState(() {
         _envoiPartage = true;
         _echecPartage = false;
@@ -3915,7 +3924,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             .fermer()
             .timeout(AppDelais.requeteMax);
       } on Object {
-        if (!mounted) return;
+        if (!encore()) return;
         setState(() => _envoiPartage = false);
         _gesteNonConfirme(
           'fermer-echec',
@@ -3924,8 +3933,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         );
         return;
       }
+      if (!encore()) return;
     }
     if (!mounted) return;
+    // Sa page encore en route ne part plus.
+    if (_classeVa?.support == lue.support) _demander();
     setState(() {
       _lecture = null;
       _envoiPartage = false;
@@ -3943,25 +3955,100 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     SupportDeSalle? support,
     int numero,
   ) async {
-    final ContenuPresente? privee = _lecture;
-    // Tourner la page de la classe est un geste courant, un seul envoi a la
-    // fois ; la page de l'enseignant seul est locale et se voit tout de suite.
-    if (privee == null) {
-      return _unALaFois('page', () => _tournerPage(lue, support, numero));
-    }
-    final bool suit =
-        classe != null &&
-        classe.support == privee.support &&
-        classe.page == privee.page &&
-        !_cachePartage;
-    if (!suit) {
+    // La page de l'enseignant est locale et se voit tout de suite.
+    if (_lecture case final ContenuPresente privee) {
+      final ContenuPresente? la = _classeVa ?? classe;
+      final bool suit =
+          la != null &&
+          la.support == privee.support &&
+          la.page == privee.page &&
+          !_cachePartage;
       setState(() => _lecture = _contenuALaPage(privee, numero));
+      if (!suit) return;
+    }
+    await _tournerLaClasse(_contenuALaPage(_lecture ?? lue, numero), support);
+  }
+
+  /// Le rang de la derniere demande de l'enseignant pour la classe.
+  int _demande = 0;
+
+  /// Partager, cacher, fermer : une demande prend la place de la precedente et
+  /// des tours de page qui la suivaient. Rend « elle est encore la derniere ? » :
+  /// sinon, une page du Coran lue trop tard ne part plus, et la reponse qui
+  /// arrive ne touche plus l'ecran.
+  bool Function() _demander() {
+    _tourEnVol = null;
+    _tourSuivant = null;
+    _envoiPartage = false;
+    _demande++;
+    return _encore();
+  }
+
+  bool Function() _encore() {
+    final int demande = _demande;
+    return () => mounted && demande == _demande;
+  }
+
+  /// Les pages parties a la classe, chacune avec son dernier envoi, qu'aucune
+  /// reponse n'a confirme : jamais dites « La classe voit la page 7 ».
+  final Map<_ClePage, Object> _sansReponse = <_ClePage, Object>{};
+
+  /// La page qui part a la classe (un partage, puis ses tours), et celle
+  /// demandee pendant ce temps.
+  _TourDeClasse? _tourEnVol;
+  _TourDeClasse? _tourSuivant;
+
+  /// La page ou va la classe pendant qu'un envoi part ; `null` : aucun ne part.
+  ContenuPresente? get _classeVa => (_tourSuivant ?? _tourEnVol)?.vers;
+
+  /// Un seul envoi a la fois : deux tours qui se croisent feraient reculer la
+  /// classe. Mais un tour demande pendant qu'un autre part ne se perd pas : le
+  /// dernier part ensuite, et l'eleve arrive sur la bonne page. La meme page du
+  /// meme document ne part pas deux fois.
+  Future<void> _tournerLaClasse(
+    ContenuPresente vers,
+    SupportDeSalle? support,
+  ) async {
+    final _TourDeClasse tour = (vers: vers, support: support);
+    if (_tourEnVol case final _TourDeClasse enVol) {
+      final bool ailleurs = !_memePage(vers, enVol.vers);
+      setState(() {
+        _tourSuivant = ailleurs ? tour : null;
+        // L'enseignant, lui, voit tout de suite la page qu'il demande.
+        if (ailleurs) _lecture ??= vers;
+      });
       return;
     }
-    await _unALaFois('page', () async {
-      setState(() => _lecture = _contenuALaPage(privee, numero));
-      await _tournerPage(classe, support, numero);
+    final bool Function() encore = _encore();
+    for (_TourDeClasse? x = tour; x != null; x = _tourSuivant) {
+      final _TourDeClasse cours = x;
+      setState(() {
+        _tourEnVol = cours;
+        _tourSuivant = null;
+      });
+      final bool envoye = await _envoyerTour(cours, encore);
+      if (!encore()) return;
+      if (!envoye) return _tourSansSuite(cours.vers);
+      setState(() {
+        _tourEnVol = null;
+        _echecPartage = false;
+      });
+    }
+  }
+
+  /// Le tour vers [vers] est refuse, ou sans reponse : il ne part plus apres
+  /// coup, et une phrase le dit en haut de l'ecran. La page de l'enseignant
+  /// revient avec celle de la classe, sauf s'il lit un autre document.
+  void _tourSansSuite(ContenuPresente vers) {
+    _demander();
+    setState(() {
+      if (_lecture?.support == vers.support) _lecture = null;
     });
+    _gesteNonConfirme(
+      'page-echec',
+      t.salle.gestes.pageEchecTitre,
+      t.salle.gestes.pageEchec,
+    );
   }
 
   /// La page [support] rendue par le lecteur de son support
@@ -4198,7 +4285,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       if (!mounted) return vers;
     } while (!_memePage(lue, _lecture ?? classe()));
     _retenirReglage(vers);
-    final ContenuPresente? voit = classe();
+    final ContenuPresente? voit = _classeVa ?? classe();
     final bool suit =
         voit != null &&
         voit.support == lue.support &&
@@ -4222,10 +4309,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// Vrai quand [a] et [b] montrent la meme page du meme document.
   static bool _memePage(ContenuPresente a, ContenuPresente? b) =>
-      b != null &&
-      a.support == b.support &&
-      a.version == b.version &&
-      a.page == b.page;
+      b != null && _cleDe(a) == _cleDe(b);
+
+  static _ClePage _cleDe(ContenuPresente c) => (c.support, c.version, c.page);
 
   void _retenirReglage(ReglageLivre reglage) =>
       ref.read(reglageDeClasseProvider(_cleReglage).notifier).choisir(reglage);
@@ -4236,6 +4322,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   SupportBibliotheque _supportDeLaBibliotheque(
     SupportDeSalle support, {
     required int? partage,
+    String? reserve,
     VoidCallback? onAllerA,
   }) {
     final ({int page, bool connue})? retenue = _pageRetenueDe(support);
@@ -4246,6 +4333,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return SupportBibliotheque(
       id: support.id,
       partage: partage != null,
+      reserve: reserve,
       onAllerA: onAllerA,
       titre: support.titre,
       detail: support.detail ?? t.salle.etagere.jamaisOuvert,
@@ -4282,37 +4370,34 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         );
   }
 
-  /// Tourne la page du support presente, quel qu'il soit. Le Coran passe par
-  /// son presentateur (il situe sourate et verset).
-  Future<void> _tournerPage(
-    ContenuPresente presentee,
-    SupportDeSalle? support,
-    int numero,
-  ) async {
-    bool envoye = true;
+  /// Envoie [tour] a la classe, quel que soit le support. Le Coran passe par son
+  /// presentateur (il situe sourate et verset). Faux : refuse, ou sans reponse.
+  Future<bool> _envoyerTour(_TourDeClasse tour, bool Function() encore) async {
+    final ContenuPresente vers = tour.vers;
+    final _ClePage cle = _cleDe(vers);
+    final Object envoi = _sansReponse[cle] = Object();
     try {
-      if (presentee.estCoran) {
-        envoye =
-            await ref
-                .read(presentateurCoranProvider)
-                .presenterPage(numero)
-                .timeout(AppDelais.requeteMax) ==
-            SortPresentation.envoye;
-      } else if (support != null) {
-        await _partagerSupport(support, numero).timeout(AppDelais.requeteMax);
+      if (vers.estCoran) {
+        final SortPresentation sort = await ref
+            .read(presentateurCoranProvider)
+            .presenterPage(vers.page, encore: encore)
+            .timeout(AppDelais.requeteMax);
+        if (sort != SortPresentation.envoye) return false;
+      } else if (tour.support case final SupportDeSalle support) {
+        await _partagerSupport(
+          support,
+          vers.page,
+        ).timeout(AppDelais.requeteMax);
+      } else {
+        return false;
       }
     } on Object {
-      envoye = false;
+      return false;
     }
-    if (envoye || !mounted) return;
-    // La classe n'a pas change de page ; la page de l'enseignant revient avec
-    // elle, et une phrase le dit en haut de l'ecran.
-    setState(() => _lecture = null);
-    _gesteNonConfirme(
-      'page-echec',
-      t.salle.gestes.pageEchecTitre,
-      t.salle.gestes.pageEchec,
-    );
+    if (mounted && identical(_sansReponse[cle], envoi)) {
+      setState(() => _sansReponse.remove(cle));
+    }
+    return true;
   }
 
   /// La bibliotheque du Coran, puis la page presentee a la classe ; la scene
@@ -5299,6 +5384,13 @@ String causeEchecCamera(String erreur) {
   }
   return t.salle.cameraEchecAutre;
 }
+
+/// Une page a faire partir vers la classe, et le support qui la porte (`null`
+/// pour le Coran).
+typedef _TourDeClasse = ({ContenuPresente vers, SupportDeSalle? support});
+
+/// Une page d'un document : support, version, numero.
+typedef _ClePage = (String support, String version, int page);
 
 /// S0.2 : le panneau Eleves de l'enseignant dans la salle de seance : la
 /// presence de chacun (J3 : jamais « absent » sans le savoir, consolide ou

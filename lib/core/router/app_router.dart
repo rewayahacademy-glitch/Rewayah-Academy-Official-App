@@ -367,6 +367,7 @@ import '../import_inscriptions/accueil_inscrits.dart';
 import '../lieu/lieu.dart';
 import '../magasin/portes_magasin.dart';
 import '../magasin/version_magasin.dart';
+import '../mouvement/feuilletage.dart' show PageAuDoigt;
 import '../mouvement/transitions.dart';
 import '../navigation/retour_ferme_feuille.dart'
     show ChangementDEspace, RetourFermeFeuille, revenirA, vousEtesDans;
@@ -4853,6 +4854,7 @@ const double _vitesseBordRetour = 700;
 /// affichee ([FlecheDePage]) ; sans fleche, le retour commun, sauf a la racine.
 /// Le geste est lu sans entrer dans l'arene des gestes : un carrousel ou une
 /// liste horizontale garde le sien, et s'il a defile, ce n'etait pas un retour.
+/// Un doigt qui mene la page d'un livre non plus ([PageAuDoigt]).
 class _RetourDeCoquille extends StatefulWidget {
   const _RetourDeCoquille({
     required this.aLaRacine,
@@ -4906,9 +4908,12 @@ class _RetourDeCoquilleState extends State<_RetourDeCoquille> {
   @override
   Widget build(BuildContext context) => BackButtonListener(
     onBackButtonPressed: _toucheRetour,
-    child: NotificationListener<ScrollUpdateNotification>(
-      onNotification: (ScrollUpdateNotification n) {
-        if (n.metrics.axis == Axis.horizontal && n.dragDetails != null) {
+    child: NotificationListener<Notification>(
+      onNotification: (Notification n) {
+        if (n is PageAuDoigt ||
+            n is ScrollUpdateNotification &&
+                n.metrics.axis == Axis.horizontal &&
+                n.dragDetails != null) {
           _defile = true;
         }
         return false;
