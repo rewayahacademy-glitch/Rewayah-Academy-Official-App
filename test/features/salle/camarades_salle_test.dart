@@ -49,20 +49,32 @@ import '../../teaching_core/e/faux/faux_classe.dart';
 
 const String _seance = 's1';
 
-/// Le port des camarades, comme le serveur le rendrait a l'eleve e1.
+/// Le port des camarades, comme le serveur le rendrait a l'eleve e1, ou a son
+/// parent qui a ouvert la salle pour lui ([parent]).
 class _Camarades implements PortCamaradesSalle {
-  const _Camarades({this.parent = false});
+  const _Camarades({required this.parent, this.refuse = false});
 
-  /// Le compte du parent : le serveur refuse, la salle ne demande pas.
   final bool parent;
 
+  /// Le serveur ne rend rien au parent.
+  final bool refuse;
+
+  static const List<CamaradeSeance> _classe = <CamaradeSeance>[
+    (id: 'e2', prenom: 'Ilyes'),
+    (id: 'e3', prenom: 'Sara'),
+  ];
+
   @override
-  Future<List<CamaradeSeance>> camarades() async => parent
-      ? fail('le parent ne demande pas les prenoms')
-      : const <CamaradeSeance>[
-          (id: 'e2', prenom: 'Ilyes'),
-          (id: 'e3', prenom: 'Sara'),
-        ];
+  Future<List<CamaradeSeance>> camarades() async =>
+      parent ? const <CamaradeSeance>[] : _classe;
+
+  @override
+  Future<List<CamaradeSeance>> camaradesDeLEnfant({
+    required String seanceId,
+    required String eleveId,
+  }) async => parent && !refuse && seanceId == _seance && eleveId == 'e1'
+      ? _classe
+      : const <CamaradeSeance>[];
 }
 
 AccesSalle _acces(String role) => AccesSalle(
@@ -109,7 +121,11 @@ PresenceParticipant _ligne(String id, String prenom, String role) =>
 /// l'enseignant, ou le parent qui ouvre la salle pour son enfant.
 enum _Regard { enfant, adulte, enseignant, parent }
 
-List<Override> _surcharges(_Regard regard, FauxMoteurSalle moteur) {
+List<Override> _surcharges(
+  _Regard regard,
+  FauxMoteurSalle moteur, {
+  bool refuse = false,
+}) {
   final bool enseignant = regard == _Regard.enseignant;
   return <Override>[
     sourceSessionProvider.overrideWithValue(
@@ -155,7 +171,7 @@ List<Override> _surcharges(_Regard regard, FauxMoteurSalle moteur) {
       ),
     ),
     portCamaradesSalleProvider.overrideWithValue(
-      _Camarades(parent: regard == _Regard.parent),
+      _Camarades(parent: regard == _Regard.parent, refuse: refuse),
     ),
     portAnnonceObservationEnfantProvider.overrideWithValue(
       FauxAnnonceObservationEnfant(observe: false),
@@ -197,6 +213,7 @@ Future<FauxMoteurSalle> _monter(
   Size taille = const Size(1440, 900),
   ThemeMode theme = ThemeMode.light,
   String? recitant = 'e3',
+  bool refuse = false,
 }) async {
   fixerVueCapture(tester, taille, 1);
   final bool enseignant = regard == _Regard.enseignant;
@@ -208,7 +225,7 @@ Future<FauxMoteurSalle> _monter(
         seanceId: _seance,
         eleveId: regard == _Regard.parent ? 'e1' : null,
       ),
-      surcharges: _surcharges(regard, moteur),
+      surcharges: _surcharges(regard, moteur, refuse: refuse),
       themeMode: theme,
       interfaceMode: regard == _Regard.enfant
           ? InterfaceMode.enfant
@@ -290,7 +307,11 @@ void main() {
     });
   });
 
-  for (final _Regard regard in <_Regard>[_Regard.enfant, _Regard.adulte]) {
+  for (final _Regard regard in <_Regard>[
+    _Regard.enfant,
+    _Regard.adulte,
+    _Regard.parent,
+  ]) {
     for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
       testWidgets('eleve ${regard.name} ${taille.width.toInt()} : prenoms, '
           'video du recitant et de l\'enseignant, photo des autres', (
@@ -311,16 +332,19 @@ void main() {
     }
   }
 
-  testWidgets('le parent qui ouvre la salle pour son enfant : « Eleve » sous '
-      'un camarade, jamais son prenom', (WidgetTester tester) async {
-    await _monter(tester, _Regard.parent);
-    expect(tester.takeException(), isNull);
-    for (final String id in <String>['e2', 'e3']) {
-      expect(_cadre(tester, id).nom, t.salle.roleEleve);
-      expect(_cadre(tester, id).prenom, isEmpty);
-    }
-    expect(_cadre(tester, 'e1').nom, t.salle.vousMeme);
-  });
+  testWidgets(
+    'le serveur refuse au parent : « Eleve » sous un camarade, jamais '
+    'son prenom',
+    (WidgetTester tester) async {
+      await _monter(tester, _Regard.parent, refuse: true);
+      expect(tester.takeException(), isNull);
+      for (final String id in <String>['e2', 'e3']) {
+        expect(_cadre(tester, id).nom, t.salle.roleEleve);
+        expect(_cadre(tester, id).prenom, isEmpty);
+      }
+      expect(_cadre(tester, 'e1').nom, t.salle.vousMeme);
+    },
+  );
 
   testWidgets('eleve : sans recitation, aucun camarade en video', (
     WidgetTester tester,

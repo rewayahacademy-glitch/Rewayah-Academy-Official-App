@@ -4804,10 +4804,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // ».
     final RoleSalle roleSalle = RoleSalle.depuis(_acces?.role);
     final List<CamaradeSeance> camarades = <CamaradeSeance>[
-      // Le compte de l'eleve seul : depuis celui du parent qui a ouvert la salle
-      // pour lui, le serveur refuse les prenoms des autres enfants (D-040).
-      if (roleSalle == RoleSalle.eleve && widget.eleveId == null)
-        ...?ref.watch(camaradesSalleProvider).value,
+      // Le compte de l'eleve, ou celui du parent qui a ouvert la salle pour lui.
+      if (roleSalle == RoleSalle.eleve)
+        ...?(switch (widget.eleveId) {
+          null => ref.watch(camaradesSalleProvider),
+          final String enfant => ref.watch(
+            camaradesEnfantProvider((
+              seanceId: widget.seanceId,
+              eleveId: enfant,
+            )),
+          ),
+        }).value,
       if (ref.watch(
         sessionProvider.select((SessionState s) => s.eleveAutonome),
       ))

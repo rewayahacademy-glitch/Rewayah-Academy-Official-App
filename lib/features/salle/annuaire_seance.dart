@@ -24,7 +24,7 @@
 //   qui lisent la liste ; **aucun nom** chez l'eleve et le tuteur : la
 //   vignette garde la photo ouverte par K-44 ou un cercle neutre ; jamais
 //   l'identite. Le parent qui a ouvert la salle pour son enfant lit « Eleve »
-//   sous un camarade : le serveur ne lui donne pas les prenoms.
+//   sous un camarade dont le serveur ne lui donne pas le prenom.
 //
 // Pur : il ne lit que ce que `SallePage` a deja lu, n'ouvre aucun appel.
 
