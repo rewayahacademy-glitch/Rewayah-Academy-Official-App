@@ -25,6 +25,11 @@ enum EtatPartage {
   /// Le partage part : aucun geste le temps de l'envoi.
   envoi,
 
+  /// Un tour de page part, et l'enseignant est deja a la page ou la classe va :
+  /// on ne dit pas qu'elle y est tant que l'envoi n'a pas repondu. « Cacher »
+  /// reste.
+  enRoute,
+
   /// La classe voit la page que l'enseignant regarde.
   partage,
 
@@ -46,8 +51,8 @@ enum EtatPartage {
 ///
 /// [supportMoi] et [pageMoi] : le document et la page que l'enseignant
 /// regarde ; [supportClasse] et [pageClasse] : ce que la classe voit (`null` :
-/// rien). [envoi], [echec] et [cache] viennent de la salle, dans cet ordre de
-/// priorite.
+/// rien). [envoi], [enRoute] (la classe va a la page de l'enseignant), [echec]
+/// et [cache] viennent de la salle, dans cet ordre de priorite.
 EtatPartage etatPartage({
   required String supportMoi,
   required int pageMoi,
@@ -55,11 +60,13 @@ EtatPartage etatPartage({
   required int? pageClasse,
   required bool partageable,
   bool envoi = false,
+  bool enRoute = false,
   bool echec = false,
   bool cache = false,
 }) {
   if (!partageable) return EtatPartage.nonPartageable;
   if (envoi) return EtatPartage.envoi;
+  if (enRoute) return EtatPartage.enRoute;
   if (echec) return EtatPartage.echec;
   if (cache) return EtatPartage.cache;
   if (supportClasse != null && supportClasse == supportMoi) {
@@ -100,6 +107,13 @@ class PartageSupport {
   /// L'ecart : revenir a la page que la classe voit (appui long).
   final VoidCallback? onRevenirClasse;
 
+  /// La phrase a dire a la place de « La classe voit la page 7 » quand on n'en
+  /// est pas sur (un envoi sans reponse, ou refuse) ; `null` : on l'est.
+  String? get reserve => switch (etat) {
+    EtatPartage.envoi || EtatPartage.enRoute || EtatPartage.echec => phrase,
+    _ => null,
+  };
+
   /// Le geste de la capsule dans cet etat, ou `null` quand il n'y en a pas.
   ({String libelle, String semantique, VoidCallback onPress})? get geste {
     final VoidCallback? partager = onPartager;
@@ -110,7 +124,7 @@ class PartageSupport {
         semantique: t.salle.partage.partagerSemantique(page: pageMoi),
         onPress: partager,
       ),
-      EtatPartage.partage when cacher != null => (
+      EtatPartage.partage || EtatPartage.enRoute when cacher != null => (
         libelle: t.salle.partage.cacher,
         semantique: t.salle.partage.cacherSemantique(page: pageMoi),
         onPress: cacher,
@@ -137,7 +151,7 @@ class PartageSupport {
   /// La phrase de l'etat.
   String get phrase => switch (etat) {
     EtatPartage.pourMoiSeul => t.salle.partage.pourMoiSeul,
-    EtatPartage.envoi => t.salle.partage.envoi,
+    EtatPartage.envoi || EtatPartage.enRoute => t.salle.partage.envoi,
     EtatPartage.partage => t.salle.partage.partage(page: pageMoi),
     EtatPartage.ecart => t.salle.partage.ecart(
       classe: pageClasse ?? pageMoi,

@@ -79,6 +79,10 @@ enum SortPresentation {
   /// devant une classe parce qu'une requete a echoue serait pire que ne rien
   /// presenter.
   introuvable,
+
+  /// La page a ete lue trop tard : l'enseignant avait demande autre chose
+  /// (cacher, partager un autre document). Rien n'est parti.
+  depassee,
 }
 
 /// L'issue d'une presentation de page, avec l'erreur de la lecture qui vient
@@ -116,14 +120,22 @@ class PresentateurCoran {
   /// l'ecran de l'enseignant pendant la lecture (l'ancienne page reste) ; la
   /// classe ne la recoit qu'une fois lue. Une page illisible ou vide ne se
   /// presente jamais ([SortPresentation.introuvable]).
-  Future<SortPresentation> presenterPage(int page) async =>
-      (await presenterPageDetaillee(page)).sort;
+  ///
+  /// [encore] faux une fois la page lue : elle ne part plus
+  /// ([SortPresentation.depassee]).
+  Future<SortPresentation> presenterPage(
+    int page, {
+    bool Function()? encore,
+  }) async => (await presenterPageDetaillee(page, encore: encore)).sort;
 
   /// [presenterPage], avec l'erreur de la lecture qui vient d'echouer : la
   /// cause dite a l'enseignant vient de CETTE lecture, jamais d'une erreur plus
   /// ancienne gardee en cache. `introuvable` sans erreur : la page est lue,
   /// mais vide.
-  Future<IssuePresentationPage> presenterPageDetaillee(int page) async {
+  Future<IssuePresentationPage> presenterPageDetaillee(
+    int page, {
+    bool Function()? encore,
+  }) async {
     final AsyncValue<PageCorpus?> deja = _ref.read(pageCorpusProvider(page));
     final PageCorpus? lue;
     if (deja.hasValue && !deja.hasError) {
@@ -154,6 +166,9 @@ class PresentateurCoran {
     final List<VersetCorpus> versets = lue?.versets ?? const <VersetCorpus>[];
     if (versets.isEmpty) {
       return (sort: SortPresentation.introuvable, erreur: null);
+    }
+    if (encore != null && !encore()) {
+      return (sort: SortPresentation.depassee, erreur: null);
     }
     final VersetCorpus premier = versets.first;
     final SortPresentation sort = await _presenter(
