@@ -734,9 +734,10 @@ List<Widget> lignesGestePartage(PartageSupport? partage) {
     if (geste != null)
       SettingRow(
         key: const ValueKey<String>('tiroir-geste-partage'),
-        icon: partage.etat == EtatPartage.partage
-            ? AppIcons.masquer
-            : AppIcons.partager,
+        icon: switch (partage.etat) {
+          EtatPartage.partage || EtatPartage.enRoute => AppIcons.masquer,
+          _ => AppIcons.partager,
+        },
         title: geste.libelle,
         value: partage.phrase,
         onPress: geste.onPress,

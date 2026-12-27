@@ -938,6 +938,60 @@ void main() {
       });
     });
 
+    testWidgets(
+      'deux pages tournees sur un reseau lent, puis une autre taille : '
+      'la classe la recoit aussi, a la bonne page',
+      (WidgetTester tester) async {
+        final SupportLivreClasse vu = SupportLivreClasse(
+          LivreClasse.apprendre,
+          const ReglageLivre(),
+        );
+        final FauxMoteurSalle moteur = await _monter(
+          tester,
+          role: 'teacher',
+          taille: _ordinateur,
+          reprise: _Reprise(<String, PageRetenue>{
+            vu.id: (page: 20, version: vu.version),
+          }),
+        );
+        moteur.voirAvantEnvoi = true;
+        await _toucher(tester, _reprendre(LivreClasse.apprendre));
+        final Completer<void> lent = moteur.presentationEnAttente =
+            Completer<void>();
+        for (int i = 0; i < 2; i++) {
+          await tester.tap(
+            find.bySemanticsLabel(t.salle.seance.pageSuivante).last,
+          );
+          await tester.pumpAndSettle();
+        }
+        // La page 21 part encore ; la 22 attend son tour.
+        expect(moteur.contenusPresentesDemandes.last.page, 21);
+        expect(_page(tester).numero, 22);
+        moteur.presentationEnAttente = null;
+
+        await _toucher(tester, find.byKey(cleTailleLivre));
+        await tester.tap(find.text(t.livresClasse.tailles.adultes));
+        await tester.pumpAndSettle();
+        final int attendue = await pageAuMemeEndroit(
+          LivreClasse.apprendre,
+          de: const ReglageLivre(),
+          vers: const ReglageLivre(age: AgeLivre.adultes),
+          page: 22,
+          lire: _lire,
+        );
+        lent.complete();
+        await tester.pumpAndSettle();
+        expect(_page(tester).numero, attendue);
+        expect(moteur.contenusPresentesDemandes.last.page, attendue);
+        expect(
+          moteur.contenusPresentesDemandes.last.version,
+          startsWith('adultes-'),
+        );
+        expect(find.text(t.salle.partage.amener), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('un remplacant rouvre le livre ou la Classe s etait arretee, '
         'dans la meme taille', (WidgetTester tester) async {
       final SupportLivreClasse vu = SupportLivreClasse(

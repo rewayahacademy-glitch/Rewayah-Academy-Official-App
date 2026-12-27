@@ -386,35 +386,190 @@ void main() {
       expect(_decalage(tester), 0);
     });
 
-    testWidgets('un nouveau doigt ne fige pas la page a mi-course', (
-      WidgetTester tester,
-    ) async {
-      int suivante = 0;
-      double? decalageALAppel;
-      await _poser(
-        tester,
-        onSuivante: () {
-          suivante++;
-          decalageALAppel = _decalage(tester);
-        },
-        onPrecedente: () {},
+    /// Une page de la classe, qui change des que l'action est appelee ; rend ce
+    /// qui a ete demande.
+    Future<List<int>> poserClasse(
+      WidgetTester tester, {
+      int derniere = 604,
+      Duration reponse = Duration.zero,
+    }) async {
+      int page = 10;
+      final List<int> demandees = <int>[];
+      tester.view.physicalSize = const Size(390, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final ProviderContainer conteneur = ProviderContainer();
+      addTearDown(conteneur.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: conteneur,
+          child: MaterialApp(
+            home: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                Future<void> aller(int numero) async {
+                  demandees.add(numero);
+                  if (reponse > Duration.zero) {
+                    await Future<void>.delayed(reponse);
+                  }
+                  setState(() => page = numero);
+                }
+
+                return GlisserPage(
+                  cle: page,
+                  onPrecedente: page == 1 ? null : () => aller(page - 1),
+                  onSuivante: page == derniere ? null : () => aller(page + 1),
+                  child: ColoredBox(
+                    color: Colors.white,
+                    child: SizedBox.expand(
+                      key: const ValueKey<String>('page'),
+                      child: Text('page $page'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
       );
-      await sortir(tester);
+      return demandees;
+    }
+
+    /// Un geste vif de [dx], en 80 ms.
+    Future<void> vif(WidgetTester tester, double dx) => tester.timedDragFrom(
+      Offset(195 - dx / 2, 300),
+      Offset(dx, 0),
+      const Duration(milliseconds: 80),
+    );
+
+    for (final int ecart in <int>[16, 60, 120, 200, 300]) {
+      testWidgets('deux gestes a $ecart ms l un de l autre : deux pages', (
+        WidgetTester tester,
+      ) async {
+        final List<int> demandees = await poserClasse(tester);
+        await vif(tester, 120);
+        await tester.pump(Duration(milliseconds: ecart));
+        await vif(tester, 120);
+        await tester.pumpAndSettle();
+        expect(demandees, <int>[11, 12]);
+        expect(_decalage(tester), 0);
+        // Un aller et un retour.
+        demandees.clear();
+        await vif(tester, 120);
+        await tester.pump(Duration(milliseconds: ecart));
+        await vif(tester, -120);
+        await tester.pumpAndSettle();
+        expect(demandees, <int>[13, 12]);
+        // Trois.
+        demandees.clear();
+        for (int i = 0; i < 3; i++) {
+          await vif(tester, 120);
+          await tester.pump(Duration(milliseconds: ecart));
+        }
+        await tester.pumpAndSettle();
+        expect(demandees, <int>[13, 14, 15]);
+        expect(_decalage(tester), 0);
+      });
+    }
+
+    testWidgets('un doigt pendant la sortie : la page est tournee, la suivante '
+        'vient sous lui, sans saut', (WidgetTester tester) async {
+      final List<int> demandees = await poserClasse(tester);
+      await vif(tester, 120);
+      await tester.pump(const Duration(milliseconds: 60));
+      final double avant = _decalage(tester);
+      expect(avant, inExclusiveRange(1, 389), reason: 'elle sort');
+      expect(demandees, isEmpty);
       final TestGesture second = await tester.startGesture(
         const Offset(100, 300),
       );
-      await second.moveBy(const Offset(30, 0));
+      await second.moveBy(const Offset(10, 0));
+      expect(demandees, <int>[11], reason: 'tout de suite');
       await tester.pump(const Duration(milliseconds: 16));
-      await second.moveBy(const Offset(30, 0));
-      for (int i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      expect(suivante, 1);
-      expect(decalageALAppel, moreOrLessEquals(390, epsilon: 0.5));
+      expect(find.text('page 11'), findsOneWidget);
+      // La place de la feuille qui arrivait, plus le chemin du doigt.
+      expect(
+        _decalage(tester),
+        moreOrLessEquals(avant - 390 + 10, epsilon: 0.5),
+      );
+      await second.moveBy(const Offset(20, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        _decalage(tester),
+        moreOrLessEquals(avant - 390 + 30, epsilon: 0.5),
+      );
+      // Il n'est pas alle assez loin : la page 11 prend sa place.
+      await tester.pump(const Duration(milliseconds: 300));
       await second.up();
       await tester.pumpAndSettle();
-      expect(suivante, 1);
+      expect(demandees, <int>[11]);
       expect(_decalage(tester), 0);
+    });
+
+    testWidgets('un toucher pendant la sortie ne change rien', (
+      WidgetTester tester,
+    ) async {
+      final List<int> demandees = await poserClasse(tester);
+      await vif(tester, 120);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tapAt(const Offset(195, 300));
+      await tester.pumpAndSettle();
+      expect(demandees, <int>[11]);
+      expect(_decalage(tester), 0);
+    });
+
+    testWidgets('a la fin du livre, le second geste n en tourne pas une de '
+        'plus', (WidgetTester tester) async {
+      final List<int> demandees = await poserClasse(tester, derniere: 11);
+      await vif(tester, 120);
+      await tester.pump(const Duration(milliseconds: 60));
+      await vif(tester, 120);
+      await tester.pumpAndSettle();
+      expect(demandees, <int>[11]);
+      expect(find.text('page 11'), findsOneWidget);
+      expect(_decalage(tester), 0);
+    });
+
+    testWidgets('la page demandee tarde : le second geste n en saute pas une, '
+        'et elle prend sa place en arrivant', (WidgetTester tester) async {
+      final List<int> demandees = await poserClasse(
+        tester,
+        reponse: const Duration(milliseconds: 900),
+      );
+      await vif(tester, 120);
+      await tester.pump(const Duration(milliseconds: 60));
+      await vif(tester, 120);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(demandees, <int>[11]);
+      expect(_decalage(tester), moreOrLessEquals(390, epsilon: 0.5));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(find.text('page 11'), findsOneWidget);
+      expect(_decalage(tester), 0);
+      await tester.pumpAndSettle();
+      expect(demandees, <int>[11]);
+    });
+
+    testWidgets('un geste court tourne au meme elan que dans les livres', (
+      WidgetTester tester,
+    ) async {
+      final List<int> demandees = await poserClasse(tester);
+      // 40 points a 160 points par seconde : ni assez long, ni aussi vif
+      // qu'avant (320).
+      await tester.timedDragFrom(
+        const Offset(150, 300),
+        const Offset(40, 0),
+        const Duration(milliseconds: 250),
+      );
+      await tester.pumpAndSettle();
+      expect(demandees, <int>[11]);
+      // Un doigt qui traine sans elan ne tourne rien.
+      await tester.timedDragFrom(
+        const Offset(150, 300),
+        const Offset(40, 0),
+        const Duration(milliseconds: 800),
+      );
+      await tester.pumpAndSettle();
+      expect(demandees, <int>[11]);
     });
 
     testWidgets('demontage pendant la sortie : aucune exception, aucune '
