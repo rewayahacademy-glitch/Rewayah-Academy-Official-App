@@ -23620,7 +23620,7 @@ class _Traductions$admin$groupes$dossier$en extends Traductions$admin$groupes$do
 	@override String get remplacee => 'with a substitute';
 	@override String get jourFerme => 'closure day';
 	@override String get journal => 'Class log';
-	@override String get journalVide => 'No action written in this class\'s log yet.';
+	@override String get journalVide => 'The management has not changed anything on this class yet.';
 	@override String get refuse => 'refused';
 	@override String get motifFacultatif => 'Reason (optional), written in the class log';
 	@override String get nonConfirme => 'The action is not confirmed: the answer did not arrive. Press again: nothing will be done twice.';

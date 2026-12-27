@@ -26920,7 +26920,7 @@ class _Traductions$admin$groupes$dossier$ar extends Traductions$admin$groupes$do
 	@override String get remplacee => 'مع معلم بديل';
 	@override String get jourFerme => 'يوم إغلاق';
 	@override String get journal => 'سجل الفصل';
-	@override String get journalVide => 'لم يُكتب أي إجراء في سجل هذا الفصل بعد.';
+	@override String get journalVide => 'لم تُجرِ الإدارة أي تغيير على هذا الفصل بعد.';
 	@override String get refuse => 'مرفوض';
 	@override String get motifFacultatif => 'السبب (اختياري)، يُكتب في سجل الفصل';
 	@override String get nonConfirme => 'الإجراء غير مؤكد: لم يصل الرد. اضغط من جديد: لن يُنفَّذ شيء مرتين.';

@@ -15,6 +15,7 @@ import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fraicheur/classe_disparue.dart';
 import '../../core/fraicheur/ecran_garde.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDeLAppareil;
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -34,6 +35,7 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/port_groupes.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/tc_horloge/port_horloge_seance.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -843,7 +845,17 @@ class _Preparation extends ConsumerWidget {
             t.enseignant.ficheGroupe.objectif,
             preparation?.objectif,
           ),
-          (AppIcons.suivi, t.enseignant.ficheGroupe.pointTitre, transmission),
+          (
+            AppIcons.suivi,
+            t.enseignant.ficheGroupe.pointTitre,
+            // De quelle seance on parle.
+            transmission == null
+                ? null
+                : LibellesGroupe.joindre(
+                    dateDeLAppareil(chezMoi(derniere!.debut)),
+                    transmission,
+                  ),
+          ),
         ];
     // Le point s'ecrit d'ici ; envoye, il se relit et se corrige.
     final Map<AppIcon, VoidCallback> ouvertures = <AppIcon, VoidCallback>{

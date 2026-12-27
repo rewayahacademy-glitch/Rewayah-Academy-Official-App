@@ -7013,7 +7013,7 @@
           "remplacee": "with a substitute",
           "jourFerme": "closure day",
           "journal": "Class log",
-          "journalVide": "No action written in this class's log yet.",
+          "journalVide": "The management has not changed anything on this class yet.",
           "refuse": "refused",
           "motifFacultatif": "Reason (optional), written in the class log",
           "nonConfirme": "The action is not confirmed: the answer did not arrive. Press again: nothing will be done twice.",

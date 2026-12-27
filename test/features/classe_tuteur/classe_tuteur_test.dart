@@ -37,6 +37,7 @@ import 'package:rewayah_academy/core/tc_outils/port_assignations.dart';
 import 'package:rewayah_academy/core/theme/app_metriques.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
@@ -53,6 +54,7 @@ import 'package:rewayah_academy/features/classe_tuteur/carte_seance_classe.dart'
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/planning_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/progression_classe_page.dart';
+import 'package:rewayah_academy/features/classe_tuteur/rejoindre_avec_eleve.dart';
 import 'package:rewayah_academy/features/classe_tuteur/ressources_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/travail_classe_page.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
@@ -443,6 +445,19 @@ void main() {
         findsOneWidget,
       );
 
+      // Un seul bouton principal : « Rejoindre la salle », observer en second.
+      NiveauAction niveau(Finder f) => tester
+          .widget<ActionPrincipale>(
+            find.ancestor(of: f, matching: find.byType(ActionPrincipale)),
+          )
+          .niveau;
+      expect(niveau(find.text(t.classe.observer)), NiveauAction.secondaire);
+      expect(
+        tester
+            .widget<ActionPrincipale>(find.byKey(BoutonRejoindreAvecEleve.cle))
+            .niveau,
+        NiveauAction.principale,
+      );
       await _toucher(tester, find.text(t.classe.observer));
       expect(
         _lieu(routeur),

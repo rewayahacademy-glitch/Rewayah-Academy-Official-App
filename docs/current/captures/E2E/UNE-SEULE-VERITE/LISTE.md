@@ -1,0 +1,34 @@
+# L'application qui se contredit (26/12/2026)
+
+Suite de la relecture des écrans de #1212. Rien de neuf : les textes, cartes et lectures existaient. Chaque ligne dit ce
+que la personne lisait, puis ce qu'elle lit maintenant. Joué en local ; rien n'est prouvé en production.
+
+| N° | Qui | Avant | Maintenant |
+| :--- | :--- | :--- | :--- |
+| 2 | Enseignant, fiche d'un élève | « Rien de noté à renforcer » au-dessus de « À renforcer : prononciation » | Le point de fin de séance et l'ancien cahier sont lus ensemble ; le plus récent parle |
+| 3 | Famille, détail d'une séance | « Compte rendu pas encore disponible » pour toujours | Les mots du point, ceux du Suivi, rien de plus (ni la note, ni un autre élève) ; « pas encore disponible » tant que le point n'est pas envoyé |
+| 5 | Famille, travail à préparer | « Rien à préparer » alors qu'une leçon est à relire | La leçon à relire |
+| 6 | Famille, page de la classe et Planning | La séance reportée ne se disait que sur l'accueil | La même carte, aux trois endroits |
+| 7 | Enseignant, Ma journée | Une séance reportée comptée dans « cours donnés » | « Séance reportée » ou « Séance non tenue », hors du compte |
+| 8 | Direction, Planning | « Enseignant absent », et « Aucune absence » en bas | « Reportée » (ou « Séance non tenue » sans élève) ; en bas, « Aucun remplacement demandé cette semaine. » |
+| 9 | Direction, Journal | Des codes : `identite_modifiee`, `session_id … true` | Un titre en mots pour chaque geste relevé en production ; le détail ne montre que le motif écrit |
+| 10 | Enseignant, en salle | « Connexion perdue » quand le parent entré pour son enfant quitte | La sortie de l'enfant est notée au moment du geste (migration `20261226400700`) ; minutes et paie identiques |
+| 11 | Enseignant, Mes classes | Une séance déplacée ajoutait un jour de cours | L'horaire de la classe, jamais déduit des séances |
+| 12 | Direction, dossier d'un élève | « N'est dans aucune classe » après « En classe, An-Nour » | La phrase dit seulement qu'aucune étape n'est lue |
+| 14 | Enseignant, page de la classe | « Dernier point de fin de séance : À écrire », sans dire de quel cours | « Lundi 21 septembre · À écrire » |
+| 16 | Famille, cours en direct | « Rejoindre la salle » et « Observer la séance », même poids | « Rejoindre » en bouton principal, « Observer » en second, sans rien déplacer |
+| 17 | Direction, page de la classe | « Aucun geste écrit au journal » après un report | « Aucun geste de la direction sur cette classe pour l'instant. » : ce journal ne tient que ses gestes, un report se lit plus haut |
+| Heure | Tous, appareil ailleurs que la ville | Trois heures pour un même cours selon la personne | L'heure de l'appareil pour chacun, dite « Heure de cet appareil », puis La Mecque (règle des trois cas) |
+| Mots | Arabe | « صف » dans quatre textes | « فصل » |
+
+## Laissé, et pourquoi
+
+- La mesure de la qualité de la connexion reste refusée au parent entré pour un enfant mineur : `DROIT-RELEVE-QUALITE.md`,
+  point 3, écrit « rien n'est gardé pour un élève mineur ».
+- Un geste nouveau, pas encore relevé en production, s'affiche par son code dans le Journal jusqu'à ce qu'on lui donne un titre.
+
+## Essais existants dont l'attente a changé
+
+- `admin_journal` : le détail d'une ligne montrait trois couples techniques ; il ne montre plus que le motif écrit.
+- `mes_classes` : l'essai attendait « Lun · 20:00 », déduit d'une séance ; la classe a cours le jeudi, « Jeu · 17:00 ».
+- `fiche_groupe` : « À écrire » seul devient la date du cours suivie de « À écrire » ; l'essai vérifie en plus que c'est le bon cours.

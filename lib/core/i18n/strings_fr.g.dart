@@ -47977,8 +47977,8 @@ class Traductions$admin$groupes$dossier$fr {
 	/// fr: 'Journal de la classe'
 	String get journal => 'Journal de la classe';
 
-	/// fr: 'Aucun geste écrit au journal de cette classe pour l'instant.'
-	String get journalVide => 'Aucun geste écrit au journal de cette classe pour l\'instant.';
+	/// fr: 'Aucun geste de la direction sur cette classe pour l'instant.'
+	String get journalVide => 'Aucun geste de la direction sur cette classe pour l\'instant.';
 
 	/// fr: 'refusé'
 	String get refuse => 'refusé';

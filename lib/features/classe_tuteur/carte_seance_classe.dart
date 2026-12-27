@@ -362,6 +362,7 @@ class CarteSeanceClasse extends ConsumerWidget {
         seance: laSeance,
         etat: affichage.etat,
         presence: presence,
+        apresRejoindre: !accesFerme && salleRejoignable(affichage.etat),
       ),
     ];
   }
