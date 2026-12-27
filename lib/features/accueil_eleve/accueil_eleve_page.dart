@@ -53,6 +53,7 @@ import '../../core/widgets/raccourci_tactile.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
+import '../accueil_famille/seances_reportees_famille.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../cartes_eleve/ouvrir_coran.dart';
@@ -118,7 +119,7 @@ bool salleOuverteAvantDebut(Seance? prochain, DateTime maintenant) =>
 /// L'etat du bloc principal, a un instant donne.
 ///
 /// Fonction pure, comme `deciderRedirection` : les six etats se verifient sans
-/// monter d'ecran. [prochain] vient de `prochainCours`, qui ecarte deja les
+/// monter d'ecran. [prochain] vient de `coursARejoindre`, qui ecarte deja les
 /// seances annulees, et [annulee] de `seanceAnnuleeDuJour`.
 ///
 /// **Une annulation ne passe devant que si elle vient avant.** Un enfant dont le
@@ -233,7 +234,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
       seances.value ?? const <Seance>[],
       coursDuMoment,
     );
-    final Seance? prochain = prochainCours(toutes, maintenant);
+    final Seance? prochain = coursARejoindre(toutes, maintenant);
     final Seance? annulee = seanceAnnuleeDuJour(toutes, maintenant);
     final EtatAccueilEleve etat = etatAccueilEleve(
       prochain: prochain,
@@ -341,27 +342,35 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       onAction: () => ref.invalidate(seancesProvider),
                       actionEnCours: seances.isLoading,
                     )
-                  : _BlocPrincipal(
-                      etat: etat,
-                      prochain: prochain,
-                      // Le motif de la seance annulee du jour, a « tu »
-                      // pour l'enfant (mineur ou Interface guidee, la
-                      // regle de `entrerEnSalleEleve`).
-                      motifAnnulee: annulee?.motifAnnulation?.phrase(
-                        pour:
-                            AppMetriques.of(context).estEnfant ||
-                                ref
-                                    .read(portAgeEleveProvider)
-                                    .ageDeLEleve()
-                                    .tutoiement
-                            ? LecteurMotif.enfant
-                            : LecteurMotif.famille,
-                      ),
-                      interruptions: interruptions,
-                      maintenant: maintenant,
-                      horsLigne: horsLigne,
-                      accesFerme: accesFerme,
-                      accesEnLecture: accesEnLecture,
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        _BlocPrincipal(
+                          etat: etat,
+                          prochain: prochain,
+                          // Le motif de la seance annulee du jour, a « tu »
+                          // pour l'enfant (mineur ou Interface guidee, la
+                          // regle de `entrerEnSalleEleve`).
+                          motifAnnulee: annulee?.motifAnnulation?.phrase(
+                            pour:
+                                AppMetriques.of(context).estEnfant ||
+                                    ref
+                                        .read(portAgeEleveProvider)
+                                        .ageDeLEleve()
+                                        .tutoiement
+                                ? LecteurMotif.enfant
+                                : LecteurMotif.famille,
+                          ),
+                          interruptions: interruptions,
+                          maintenant: maintenant,
+                          horsLigne: horsLigne,
+                          accesFerme: accesFerme,
+                          accesEnLecture: accesEnLecture,
+                        ),
+                        // Un cours que personne n'a donne, et sa nouvelle date.
+                        const BlocSeancesReporteesFamille(),
+                      ],
                     ),
               // La derniere lecon, a relire ou a rattraper, avant le chemin ;
               // rien sans lecon.

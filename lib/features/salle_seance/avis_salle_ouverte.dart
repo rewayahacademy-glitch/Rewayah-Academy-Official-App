@@ -29,7 +29,7 @@ import '../../core/fraicheur/ecran_garde.dart' show erreurARemplacer;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/cours_du_moment.dart';
-import '../../core/planning/journee.dart' show prochainCours;
+import '../../core/planning/journee.dart' show coursARejoindre;
 import '../../core/planning/service_planning.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/push/bandeau_invitation_push.dart' show avisSalleAffiche;
@@ -43,7 +43,6 @@ import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
 import '../../core/theme/app_gabarit.dart';
-import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -53,15 +52,15 @@ import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
 import '../accueil_famille/salle_rejoignable.dart';
 import '../journee/journee_page.dart'
-    show maintenantJourneeProvider, rejoindreSeanceEnseignant;
+    show heureEnseignantProvider, rejoindreSeanceEnseignant;
 import '../journee/ses_eleves.dart' show prenomsEnPhrase;
 import 'hors_salle.dart' show estSurLaSalle;
 
 /// Le cours de l'eleve dont la salle est ouverte a [serveur] (heure du
 /// serveur) : en cours, ou dans moins de [seuilEntreeSalle]. Le meme cours que
-/// son accueil ([prochainCours]).
+/// son accueil ([coursARejoindre]).
 Seance? coursOuvertDeLEleve(List<Seance> seances, DateTime serveur) {
-  final Seance? cours = prochainCours(seances, serveur);
+  final Seance? cours = coursARejoindre(seances, serveur);
   if (cours == null) return null;
   return cours.enCoursA(serveur) || !serveur.isBefore(entreeSeance(cours.debut))
       ? cours
@@ -73,6 +72,7 @@ Seance? coursOuvertDeLEleve(List<Seance> seances, DateTime serveur) {
 class _Ouverte {
   const _Ouverte({
     required this.debut,
+    required this.fin,
     required this.commence,
     required this.entrer,
     this.personne,
@@ -82,6 +82,10 @@ class _Ouverte {
   });
 
   final DateTime debut;
+
+  /// La fin prevue : l'avis s'en va a cet instant, chez tous. Un cours qui
+  /// deborde garde le bouton de l'accueil.
+  final DateTime fin;
   final bool commence;
   final Future<void> Function(BuildContext contexte) entrer;
 
@@ -152,10 +156,6 @@ class AvisSalleOuverte extends ConsumerStatefulWidget {
 }
 
 class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
-  /// La place d'un bouton de l'en-tete au telephone (le retour, la cloche), marge
-  /// comprise : l'avis, qui reste, ne les couvre pas.
-  static const double _boutonDeTete = AppSpacing.respiration;
-
   final Set<String> _fermes = <String>{};
   final Set<String> _entres = <String>{};
   bool _enRoute = false;
@@ -193,7 +193,7 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
   /// un eleve n'est annonce nulle part.
   Widget _aLHeure({
     required List<DateTime> debuts,
-    List<DateTime> fins = const <DateTime>[],
+    required List<DateTime> fins,
     required List<_Ouverte> Function(
       WidgetRef r,
       DateTime appareil,
@@ -201,19 +201,30 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
     )
     lire,
     List<DateTime> appareil = const <DateTime>[],
-    DateTime Function()? horloge,
+    DateTime Function()? horlogeServeur,
   }) {
     final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
     return CadenceSeance(
-      lire: horloge ?? ref.watch(horlogeAppareilProvider),
+      lire: horlogeServeur ?? ref.watch(horlogeAppareilProvider),
       instants: appareil,
       entreesServeur: <DateTime>[
         for (final DateTime d in debuts) ...<DateTime>[entreeSeance(d), d],
         ...fins,
       ],
-      heureServeur: heureServeurParAncre(ancre),
-      constructeur: (DateTime m) =>
-          _montrer((WidgetRef r) => lire(r, m, serveurAuMoment(ancre, m))),
+      heureServeur: horlogeServeur == null
+          ? heureServeurParAncre(ancre)
+          : heureDejaServeur(ancre),
+      constructeur: (DateTime m) {
+        final DateTime? serveur = horlogeServeur == null
+            ? serveurAuMoment(ancre, m)
+            : m.toUtc();
+        return _montrer(
+          (WidgetRef r) => <_Ouverte>[
+            for (final _Ouverte o in lire(r, m, serveur))
+              if ((serveur ?? m).isBefore(o.fin)) o,
+          ],
+        );
+      },
     );
   }
 
@@ -240,6 +251,7 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
           if (s != null)
             _Ouverte(
               debut: s.debut,
+              fin: s.fin,
               commence: !serveur!.isBefore(s.debut),
               seanceId: s.aCreer ? null : s.id,
               groupeId: s.groupeId,
@@ -260,6 +272,9 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
     DateTime? debutDe(SalleDeLEleve s) => s.parClasse
         ? s.horlogeClasse?.debutUtc ?? s.seance?.debutUtc
         : s.seance?.debutUtc ?? s.horlogeClasse?.debutUtc;
+    DateTime? finDe(SalleDeLEleve s) => s.parClasse
+        ? s.horlogeClasse?.finPrevueUtc ?? s.seance?.finPrevueUtc
+        : s.seance?.finPrevueUtc ?? s.horlogeClasse?.finPrevueUtc;
     final List<SalleDeLEleve> salles = <SalleDeLEleve>[
       for (final ProfilEleveFoyer e in eleves)
         ref.watch(
@@ -276,7 +291,12 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
           ?s.horlogeClasse?.debutUtc,
         ],
       ],
-      // La fin se voit a la minute pleine.
+      fins: <DateTime>[
+        for (final SalleDeLEleve s in salles) ...<DateTime>[
+          ?s.seance?.finPrevueUtc,
+          ?s.horlogeClasse?.finPrevueUtc,
+        ],
+      ],
       lire: (WidgetRef r, DateTime _, DateTime? serveur) => <_Ouverte>[
         for (final ProfilEleveFoyer e in eleves)
           if (r.watch(
@@ -289,6 +309,7 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
               when s.reellementOuverte(serveur) && debutDe(s) != null)
             _Ouverte(
               debut: debutDe(s)!,
+              fin: finDe(s)!,
               commence: !serveur!.isBefore(debutDe(s)!),
               personne: e.eleveId,
               // Le titulaire qui suit ses propres cours n'est pas nomme.
@@ -316,7 +337,9 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
     final List<SeanceEnseignant> seances =
         lues.value ?? const <SeanceEnseignant>[];
     return _aLHeure(
-      horloge: ref.watch(maintenantJourneeProvider),
+      // L'heure du serveur, comme sa Journee et le rond du Compte : un telephone
+      // mal regle n'ouvre pas la salle trop tot, et ne la tait pas.
+      horlogeServeur: ref.watch(heureEnseignantProvider),
       // L'enseignant et le remplacant entrent des l'avant-salle, comme leur
       // bouton : la cadence de la Journee.
       appareil: <DateTime>[
@@ -328,6 +351,7 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
           ),
       ],
       debuts: <DateTime>[for (final SeanceEnseignant s in seances) s.debut],
+      fins: <DateTime>[for (final SeanceEnseignant s in seances) s.fin],
       lire: (WidgetRef r, DateTime appareil, DateTime? serveur) {
         final CarteSeanceEnseignant? carte = r.watch(
           carteSeanceEnseignantProvider(appareil),
@@ -336,6 +360,7 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
           if (carte != null && carte.cta.etat == EtatCtaSeance.rejoindre)
             _Ouverte(
               debut: carte.seance.debut,
+              fin: carte.seance.fin,
               commence: !(serveur ?? appareil).isBefore(carte.seance.debut),
               seanceId: carte.seance.aCreer ? null : carte.seance.id,
               groupeId: carte.seance.groupeId,
@@ -422,10 +447,9 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
       for (final _Ouverte o in ouvertes) ?o.prenom,
     ];
     final String qui = prenomsEnPhrase(prenoms);
-    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final Widget avis = AvisFlottant(
       key: AvisSalleOuverte.cle,
-      icone: telephone ? null : AppIcons.cours.repos,
+      icone: AppIcons.cours.repos,
       message: switch ((prenoms.isEmpty, commence)) {
         (true, false) => t.avisSalle.ouverte,
         (true, true) => t.avisSalle.commence,
@@ -454,13 +478,11 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
         ),
       ],
     );
-    if (!telephone) return avis;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width - 2 * _boutonDeTete,
-      ),
-      child: avis,
-    );
+    // Il reste jusqu'a la fin du cours : la ou l'en-tete prend la largeur, la page
+    // lui fait sa place au lieu de passer dessous.
+    return AppGabarit.de(context) == Gabarit.desktop
+        ? avis
+        : PlaceDeLAvis(child: avis);
   }
 
   /// Le geste part de la page ouverte : cette couche est au-dessus du routeur.

@@ -29,6 +29,7 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
@@ -96,6 +97,12 @@ class _Banc {
   Object? panne;
   AccesBeneficiaire? acces;
 
+  /// De combien le telephone avance sur le serveur.
+  Duration ecart = Duration.zero;
+
+  /// Les seances de l'eleve.
+  List<Seance> seances = <Seance>[_seance()];
+
   /// La prochaine seance connue est annulee ; la Classe en ouvre une autre.
   DateTime? annulee;
   List<ProfilEleveFoyer> enfants = <ProfilEleveFoyer>[_enfant('e1', 'Adam')];
@@ -103,7 +110,7 @@ class _Banc {
   late GoRouter routeur;
   late ProviderContainer conteneur;
 
-  DateTime get heure => _debut.subtract(avant);
+  DateTime get heure => _debut.subtract(avant).add(ecart);
 
   Future<void> monter(
     WidgetTester tester,
@@ -150,7 +157,8 @@ class _Banc {
           horlogeAppareilProvider.overrideWithValue(() => heure),
           maintenantJourneeProvider.overrideWithValue(() => heure),
           ancreServeurMesureeProvider.overrideWith(
-            (Ref _) async => AncreServeur(serveurUtc: _debut, appareil: _debut),
+            (Ref _) async =>
+                AncreServeur(serveurUtc: _debut, appareil: _debut.add(ecart)),
           ),
           servicePresenceProvider.overrideWithValue(presence),
           lectureElevesASavoirProvider.overrideWithValue(moi),
@@ -161,7 +169,7 @@ class _Banc {
             final Object? e = panne;
             // ignore: only_throw_errors
             if (e != null) throw e;
-            return <Seance>[_seance()];
+            return seances;
           }),
           coursDuMomentProvider.overrideWith(
             (Ref _) async => const <Map<String, dynamic>>[],
@@ -184,7 +192,7 @@ class _Banc {
                   fenetreAcces: const Duration(minutes: 20),
                   graceApresFin: const Duration(minutes: 15),
                 ),
-                maintenantServeurUtc: heure,
+                maintenantServeurUtc: heure.subtract(ecart),
                 horlogeUtilisateur: const HorlogeAffichee(
                   fuseauIana: 'UTC',
                   libelleVille: 'UTC',
@@ -271,7 +279,11 @@ void main() {
 
     await b.avancer(tester, _m4);
     expect(find.text('La salle est ouverte'), findsOneWidget);
-    expect(tester.getRect(find.text('page')), page, reason: 'rien ne bouge');
+    // Au telephone, la page descend de la hauteur de l'avis, et de rien d'autre.
+    expect(
+      tester.getRect(find.text('page')),
+      page.translate(0, tester.getSize(_avis).height + 2 * AppSpacing.sm),
+    );
 
     await tester.tap(find.byKey(AvisFlottant.cleFermer));
     await b.poser(tester);
@@ -435,22 +447,94 @@ void main() {
     expect(_avis, findsNothing);
   });
 
-  testWidgets('au telephone, le retour et la cloche restent libres', (
-    WidgetTester tester,
-  ) async {
-    for (final double largeur in <double>[360, 390]) {
+  // Relecture de #1214, point 1 : l'avis suivait l'heure du telephone.
+  for (final int minutes in <int>[45, -45]) {
+    testWidgets('l enseignant, telephone decale de $minutes min : l avis suit '
+        'l heure du serveur', (WidgetTester tester) async {
+      final _Banc b = _Banc(const Duration(minutes: 60))
+        ..ecart = Duration(minutes: minutes);
+      await b.monter(tester, AppRole.teacher);
+      expect(_avis, findsNothing, reason: 'une heure avant');
+      await b.avancer(tester, const Duration(minutes: 19));
+      expect(find.text('La salle est ouverte'), findsOneWidget);
+      await b.avancer(tester, Duration.zero);
+      expect(find.text('Le cours a commencé'), findsOneWidget);
+    });
+  }
+
+  // Point 2 : une seance que personne n'a donnee garde son horaire en base.
+  for (final StatutSeance statut in StatutSeance.values) {
+    testWidgets('l eleve, seance « ${statut.valeurSql} » a son heure : '
+        '${statut.seRejoint ? 'l avis' : 'aucun avis'}', (
+      WidgetTester tester,
+    ) async {
+      final _Banc b = _Banc(const Duration(minutes: -10))
+        ..seances = <Seance>[_seance(statut: statut)];
+      await b.monter(tester, AppRole.student);
+      expect(_avis, statut.seRejoint ? findsOneWidget : findsNothing);
+    });
+  }
+
+  // Point 5 : la meme fin pour tous, a l'instant de la fin prevue.
+  for (final AppRole role in <AppRole>[
+    AppRole.student,
+    AppRole.teacher,
+    AppRole.guardian,
+  ]) {
+    testWidgets('${role.name} : l avis s en va a la fin prevue, a la seconde', (
+      WidgetTester tester,
+    ) async {
+      final _Banc b = _Banc(const Duration(minutes: -10));
+      await b.monter(tester, role);
+      expect(_avis, findsOneWidget);
+      final DateTime fin = switch (role) {
+        AppRole.student => _seance().fin,
+        AppRole.teacher => seanceDeTest(debut: _debut, groupeId: 'g1').fin,
+        _ => seanceFictive(debutUtc: _debut).finPrevueUtc,
+      };
+      final Duration duree = fin.toUtc().difference(_debut);
+      // Quinze secondes avant la fin, sur une seconde qui n'est pas pleine.
+      await b.avancer(tester, -duree + const Duration(seconds: 15));
+      expect(_avis, findsOneWidget);
+      b.avant = -duree;
+      await tester.pump(const Duration(seconds: 15));
+      await b.poser(tester);
+      expect(_avis, findsNothing);
+    });
+  }
+
+  // Point 3 : l'avis couvrait l'en-tete, dans le Coran, les livres et le jeu.
+  testWidgets('au telephone, l avis ne couvre rien de la page, qui remonte '
+      'quand il s en va', (WidgetTester tester) async {
+    for (final double largeur in <double>[360, 390, 820]) {
       final _Banc b = _Banc(_m4)
         ..enfants = <ProfilEleveFoyer>[
           _enfant('e1', 'Abderrahmane'),
           _enfant('e2', 'Lina'),
         ];
       await b.monter(tester, AppRole.guardian, taille: Size(largeur, 844));
-      final Rect avis = tester.getRect(_avis);
-      expect(avis.left, greaterThanOrEqualTo(64));
-      expect(avis.right, lessThanOrEqualTo(largeur - 64));
+      final Finder enTete = find.byType(AppBar);
+      expect(
+        tester.getRect(_avis).bottom,
+        lessThanOrEqualTo(tester.getRect(enTete).top),
+      );
       expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(AvisFlottant.cleFermer));
+      await b.poser(tester);
+      expect(tester.getRect(enTete).top, 0);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('sur ordinateur, l avis flotte et la page ne bouge pas', (
+    WidgetTester tester,
+  ) async {
+    final _Banc b = _Banc(const Duration(minutes: 10));
+    await b.monter(tester, AppRole.student, taille: const Size(1280, 844));
+    final Rect page = tester.getRect(find.text('page'));
+    await b.avancer(tester, _m4);
+    expect(_avis, findsOneWidget);
+    expect(tester.getRect(find.text('page')), page);
   });
 
   testWidgets('la direction ne recoit rien', (WidgetTester tester) async {

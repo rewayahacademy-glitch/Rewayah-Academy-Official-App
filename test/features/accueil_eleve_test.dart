@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
@@ -590,6 +591,60 @@ void main() {
       // Et le cours annule ne se propose pas a rejoindre.
       expect(find.byType(ActionPrincipale), findsNothing);
     });
+
+    // Relecture de #1214, point 2 : l'enseignant n'est pas venu, le cours est
+    // reporte. L'enfant lisait un cours en direct, avec « Rejoindre ».
+    testWidgets(
+      'un cours que personne n a donne, reporte : ni « en direct » ni '
+      '« Rejoindre », et le report se lit',
+      (WidgetTester tester) async {
+        final DateTime debut = _maintenant.subtract(
+          const Duration(minutes: 40),
+        );
+        final DateTime nouvelle = _maintenant.add(const Duration(days: 2));
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(
+              debut: debut,
+              fin: debut.add(const Duration(minutes: 60)),
+              statut: StatutSeance.enseignantAbsent,
+            ),
+            _cours(
+              id: 's2',
+              debut: nouvelle,
+              fin: nouvelle.add(const Duration(minutes: 60)),
+            ),
+          ];
+        await tester.pumpWidget(
+          hote(
+            _ecran(),
+            surcharges: <Override>[
+              ..._surcharges(planning: planning),
+              seancesReporteesFamilleProvider.overrideWith(
+                (Ref _) async => <ReportFamille>[
+                  ReportFamille(
+                    id: 'r1',
+                    classe: 'An-Nour',
+                    debut: debut.toUtc(),
+                    eleves: const <String>['e1'],
+                    nouvelleDebut: nouvelle.toUtc(),
+                    fixeeLe: _maintenant.toUtc(),
+                    fixeePar: AuteurNouvelleDate.enseignant,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(ActionPrincipale), findsNothing);
+        expect(
+          find.byKey(const ValueKey<String>('famille-seance-reportee-r1')),
+          findsOneWidget,
+        );
+        expect(find.text(t.h18.famille.titreFixee), findsOneWidget);
+      },
+    );
 
     // La seance annulee dit pourquoi, quand le serveur l'ecrit sur elle ;
     // l'enfant est tutoye, jamais un mot d'argent.
