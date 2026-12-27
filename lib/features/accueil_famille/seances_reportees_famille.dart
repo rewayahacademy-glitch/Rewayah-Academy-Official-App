@@ -18,6 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_seances_reportees.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -50,7 +52,7 @@ import '../admin_planning/feuille_nouvelle_date.dart' show quandSeanceReportee;
 }
 
 /// Les seances reportees de [eleveId] (le tuteur), ou de la personne
-/// connectee elle-meme quand [eleveId] est nul (l'eleve adulte). Pose son
+/// connectee elle-meme ([BlocSeancesReporteesFamille.lesMiennes]). Pose son
 /// propre ecart au-dessus quand il a quelque chose a dire.
 class BlocSeancesReporteesFamille extends ConsumerWidget {
   /// Cree le bloc.
@@ -58,7 +60,17 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
     super.key,
     this.eleveId,
     this.enTete = false,
-  });
+  }) : _lesMiennes = false;
+
+  /// Celles de la personne connectee seulement : l'eleve ne lit pas celles de
+  /// ses freres et soeurs, que le serveur rend au foyer. Session illisible :
+  /// rien.
+  const BlocSeancesReporteesFamille.lesMiennes({super.key})
+    : eleveId = null,
+      enTete = false,
+      _lesMiennes = true;
+
+  final bool _lesMiennes;
 
   /// En tete d'une page : l'ecart se pose dessous.
   final bool enTete;
@@ -69,6 +81,17 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
 
   /// L'eleve dont on lit les seances ; nul : toutes celles de la personne.
   final String? eleveId;
+
+  static String _moi(WidgetRef ref) {
+    try {
+      return ref.watch(
+            sessionProvider.select((SessionState s) => s.profileId),
+          ) ??
+          '';
+    } on Object {
+      return '';
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,7 +109,9 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
         ),
       );
     }
-    final String? eleve = eleveId;
+    final String? eleve = _lesMiennes && lecture.value?.isNotEmpty == true
+        ? _moi(ref)
+        : eleveId;
     final List<ReportFamille> reports = <ReportFamille>[
       for (final ReportFamille r in lecture.value ?? const <ReportFamille>[])
         if (eleve == null || r.eleves.contains(eleve)) r,

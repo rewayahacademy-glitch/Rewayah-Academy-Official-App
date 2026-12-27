@@ -700,6 +700,36 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Vrai des que la salle s'est ouverte a cette entree.
   bool _aEteConnecte = false;
 
+  /// Les eleves que cette salle a vus en direct : partis, ils ne sont plus
+  /// « pas encore arrives ».
+  final Set<String> _elevesVus = <String>{};
+  Timer? _presenceApresDepart;
+
+  /// Un eleve n'est plus la : la presence se relit tout de suite, puis une fois
+  /// encore, pour dire s'il a quitte ou si sa connexion a coupe, sans attendre
+  /// les 20 secondes de la relecture.
+  void _retenirEleves(List<ParticipantSalle> liste) {
+    Iterable<String> eleves(List<ParticipantSalle> l) => <String>[
+      for (final ParticipantSalle p in l)
+        if (!p.estLocal &&
+            p.identite.isNotEmpty &&
+            RoleSalle.depuis(p.role) == RoleSalle.eleve)
+          p.identite,
+    ];
+    final Set<String> presents = eleves(liste).toSet();
+    final bool depart = eleves(_participants)
+        .any((String e) => !presents.contains(e));
+    _elevesVus.addAll(presents);
+    if (!depart || RoleSalle.depuis(_acces?.role) != RoleSalle.enseignant) {
+      return;
+    }
+    ref.invalidate(presenceSeanceProvider(widget.seanceId));
+    _presenceApresDepart?.cancel();
+    _presenceApresDepart = Timer(SuiviArrivees.attenteDepart, () {
+      if (mounted) ref.invalidate(presenceSeanceProvider(widget.seanceId));
+    });
+  }
+
   /// Lot salle 3 : le repli audio, suivi sur le flux de qualite avec la meme
   /// hysteresis que le moteur ; la pilule d'etat dit « Image coupee... La voix
   /// continue. » tant qu'il dure.
@@ -1117,6 +1147,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         _participants = liste;
         return;
       }
+      _retenirEleves(liste);
       setState(() {
         _participants = liste;
         _suiviReseau.mesurer(liste);
@@ -1315,6 +1346,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   @override
   void dispose() {
     _verifierAbsence?.cancel();
+    _presenceApresDepart?.cancel();
     _delaiLecture?.cancel();
     // La page se desabonne ; la seance de l'appel continue (salle reduite),
     // seule celle de la page seule meurt avec elle.
@@ -3306,6 +3338,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             !seance.eleves.any(
               (EleveSeance e) => e.statut == StatutEleveSeance.connecte,
             ),
+        elevesPartis: <String>[
+          if (enseignant)
+            for (final EleveSeance e in seance.eleves)
+              if (e.statut == StatutEleveSeance.parti) e.prenom,
+        ],
         // La fin prevue est passee ; seul dans la salle, la scene dit la fin et
         // n'attend plus personne. L'enseignant ouvre le cahier d'un toucher ;
         // l'eleve quitte la salle.
@@ -5108,6 +5145,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         videoSuspendue: _repliAffiche.videoSuspendue,
         // Le reseau de chacun, filtre (barres, alerte).
         reseaux: _suiviReseau.etats(),
+        dejaVus: _elevesVus,
         // La Dynamique chrono dit le reseau partout. Au telephone de
         // l'enseignant aussi (l'ile y a sa place en haut) ; aucun bandeau de
         // reseau sur la page.

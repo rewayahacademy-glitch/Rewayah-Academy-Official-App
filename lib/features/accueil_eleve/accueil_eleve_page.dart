@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
 import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/fraicheur/relectures_accueil.dart';
 import '../../core/i18n/cle_audio.dart';
 import '../../core/i18n/strings.g.dart';
@@ -115,6 +116,14 @@ bool salleOuverteAvantDebut(Seance? prochain, DateTime maintenant) =>
     !prochain.enCoursA(maintenant) &&
     maintenant.isBefore(prochain.debut) &&
     !maintenant.isBefore(prochain.debut.subtract(seuilOuvertureSalle));
+
+/// Vrai quand un cours du jour, ni annule ni manque, est deja passe.
+bool coursDuJourPasse(List<Seance> seances, DateTime maintenant) => seances.any(
+  (Seance s) =>
+      _memeJour(s.debut, maintenant) &&
+      !maintenant.isBefore(s.fin) &&
+      ((s.statut?.seRejoint ?? false) || s.statut == StatutSeance.terminee),
+);
 
 /// L'etat du bloc principal, a un instant donne.
 ///
@@ -362,6 +371,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                                 ? LecteurMotif.enfant
                                 : LecteurMotif.famille,
                           ),
+                          vientDeFinir: coursDuJourPasse(toutes, maintenant),
                           interruptions: interruptions,
                           maintenant: maintenant,
                           horsLigne: horsLigne,
@@ -369,7 +379,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                           accesEnLecture: accesEnLecture,
                         ),
                         // Un cours que personne n'a donne, et sa nouvelle date.
-                        const BlocSeancesReporteesFamille(),
+                        const BlocSeancesReporteesFamille.lesMiennes(),
                       ],
                     ),
               // La derniere lecon, a relire ou a rattraper, avant le chemin ;
@@ -457,6 +467,7 @@ class _BlocPrincipal extends StatelessWidget {
     required this.interruptions,
     required this.maintenant,
     this.motifAnnulee,
+    this.vientDeFinir = false,
     this.horsLigne = false,
     this.accesFerme = false,
     this.accesEnLecture = false,
@@ -467,6 +478,9 @@ class _BlocPrincipal extends StatelessWidget {
 
   /// Pourquoi la seance annulee du jour n'a pas lieu, deja en mots, ou `null`.
   final String? motifAnnulee;
+
+  /// Le cours du jour est passe : « Pas de cours aujourd'hui » serait faux.
+  final bool vientDeFinir;
   final List<InterruptionPriere> interruptions;
   final DateTime maintenant;
 
@@ -529,7 +543,9 @@ class _BlocPrincipal extends StatelessWidget {
           maintenant: maintenant,
         ),
         EtatAccueilEleve.aucunCoursAujourdhui => _SansCoursAujourdhui(
-          message: t.eleve.accueil.aucunCours,
+          message: vientDeFinir
+              ? t.salle.fin.titreGuidee
+              : t.eleve.accueil.aucunCours,
           prochain: prochain,
           interruptions: interruptions,
           paire: paire,

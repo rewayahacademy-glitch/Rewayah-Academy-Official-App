@@ -742,6 +742,8 @@ String libelleEvenement(String type) => switch (type) {
   'mission_accordee' => t.admin.journal.gestes.missionAccordee,
   'video_token_par_tuteur' => t.admin.journal.gestes.videoTokenParTuteur,
   'salle_geste_readmettre' => t.admin.journal.gestes.salleGesteReadmettre,
+  'partage_classe_modifie' => t.admin.journal.gestes.partageClasseModifie,
+  'partage_eleve_modifie' => t.admin.journal.gestes.partageEleveModifie,
   _ => type,
 };
 
@@ -770,7 +772,9 @@ String libelleCible(String table) => switch (table) {
   'seances_reportees' ||
   'seances_sans_eleve' => t.admin.journal.cibles.sallePassages,
   'tresorerie_a_reprendre' => t.admin.journal.cibles.tresorerieAReprendre,
-  'groupes' || 'groupe_membres' => t.admin.journal.cibles.groupes,
+  'groupes' ||
+  'groupe_membres' ||
+  'partage_pedagogique' => t.admin.journal.cibles.groupes,
   'documents_emis' => t.admin.journal.cibles.documentsEmis,
   'bourses_eleves' => t.admin.journal.cibles.boursesEleves,
   'student_profiles' ||

@@ -23417,7 +23417,7 @@ class _Traductions$admin$groupes$partage$en extends Traductions$admin$groupes$pa
 	@override String get confirmerActiver => 'Turn on automatic sharing for this class?';
 	@override String get consequenceActiver => 'Reports already shared become readable again for families. Those held back during the deactivation are not published all at once.';
 	@override String get confirmerDesactiver => 'Turn off automatic sharing for this class?';
-	@override String get consequenceDesactiver => 'Families no longer see, right away, the reports shared automatically. Notebooks, validated sessions and pay do not change.';
+	@override String get consequenceDesactiver => 'Families can no longer open the details of sessions shared automatically, starting now. Their home page and the Progress page stay the same. So do notebooks, validated sessions and pay.';
 	@override String get actionActiver => 'Turn on sharing';
 	@override String get actionDesactiver => 'Turn off sharing';
 	@override String get enregistrer => 'Save';
@@ -23444,7 +23444,7 @@ class _Traductions$admin$groupes$partage$en extends Traductions$admin$groupes$pa
 	@override String get regleJamaisAide => 'Choose this when their family must not see them automatically: they are hidden right away, the notebook is kept.';
 	@override String confirmerEleve({required Object prenom}) => 'Change sharing for ${prenom}?';
 	@override String get consequenceEleve => 'This rule concerns only this student. It changes neither the class nor the other students.';
-	@override String get consequenceEleveJamais => 'Reports visible through automatic sharing are hidden right away from their family. The notebook and the session proof are kept.';
+	@override String get consequenceEleveJamais => 'The family can no longer open the details of sessions shared automatically, starting now. The home page and the Progress page stay the same. The notebook and the session proof are kept.';
 	@override String get comptesRendus => 'See the reports';
 	@override String comptesRendusTitre({required Object dePrenom}) => '${dePrenom}\'s reports';
 	@override String get aucunCompteRendu => 'No report exists yet for this student.';
@@ -23951,6 +23951,8 @@ class _Traductions$admin$journal$gestes$en extends Traductions$admin$journal$ges
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get partageEleveModifie => 'Sharing with the family changed for a student';
+	@override String get partageClasseModifie => 'Sharing with families changed for a class';
 	@override String get candidaturesListe => 'Applications list viewed';
 	@override String get candidatureExceptionSuperAdmin => 'Applications of the other gender viewed by the head of the academy';
 	@override String get superAdminHorsCote => 'Action by the head of the academy on an application of the other gender';
@@ -36324,6 +36326,7 @@ class _Traductions$admin$groupes$dossier$gestes$en extends Traductions$admin$gro
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get partage => 'Sharing with families changed';
 	@override String get creer => 'Class created';
 	@override String get changerEnseignant => 'Teacher changed';
 	@override String get regler => 'Settings changed';

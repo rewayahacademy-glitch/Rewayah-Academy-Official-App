@@ -397,9 +397,13 @@ class _Corps extends ConsumerWidget {
 
     // Les alertes utiles : ce qui change ce que l'enseignant fait aujourd'hui.
     // Toutes sont calculees ; la tuile en montre deux, la page les autres.
-    // Un cours sans seance en base n'a pas encore de presence a lire.
+    // Un cours sans seance en base n'a pas encore de presence a lire ; une
+    // seance reportee ou non tenue n'attend plus personne.
     final bool enDirect =
-        dominant != null && !dominant.aCreer && dominant.enCoursA(maintenant);
+        dominant != null &&
+        !dominant.aCreer &&
+        (dominant.statut?.seRejoint ?? true) &&
+        dominant.enCoursA(maintenant);
     final List<PresenceParticipant> presence = enDirect
         ? ref.watch(presenceSeanceProvider(dominant.id)).value ??
               const <PresenceParticipant>[]
@@ -1949,7 +1953,10 @@ class ListeAlertesPage extends ConsumerWidget {
       final List<SeanceEnseignant> toutes = seances.requireValue;
       final SeanceEnseignant? dominant = _seanceDominante(toutes, maintenant);
       final SeanceEnseignant? enDirect =
-          dominant != null && !dominant.aCreer && dominant.enCoursA(maintenant)
+          dominant != null &&
+              !dominant.aCreer &&
+              (dominant.statut?.seRejoint ?? true) &&
+              dominant.enCoursA(maintenant)
           ? dominant
           : null;
       final AsyncValue<List<PresenceParticipant>?>? presence = enDirect == null

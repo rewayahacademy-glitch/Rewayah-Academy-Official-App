@@ -2498,6 +2498,38 @@ void main() {
       );
     });
 
+    testWidgets('une seance reportee n attend plus personne', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(
+        tester,
+        maintenant: DateTime(2026, 9, 28, 18, 5),
+        enseignant: FauxServiceEnseignant()
+          ..groupesRendus = DonneesEnseignantDemo.groupes()
+          ..seancesRendues = <SeanceEnseignant>[
+            _anNour(statut: StatutSeance.enseignantAbsent),
+          ],
+        presence: FauxServicePresence(
+          lignes: <PresenceParticipant>[
+            _presence(
+              etat: EtatPresence.absente,
+              profilId: 'e2',
+              prenom: 'Maryam',
+            ),
+          ],
+        ),
+        autres: <Override>[
+          _pasEntres(const <EleveEnRetard>[
+            EleveEnRetard(eleveId: 'e2', retardSecondes: 2100),
+          ]),
+        ],
+      );
+      expect(
+        find.text(t.enseignant.journee.pasEncoreRejoint(eleve: 'Maryam')),
+        findsNothing,
+      );
+    });
+
     // LUMIERE 3 : un eleve pas encore entre, seuil depasse, rendu par
     // `retard_en_direct` : la ligne le nomme, la carte prend la lumiere rouge.
     testWidgets('un eleve pas encore entre : nomme, et lumiere rouge', (

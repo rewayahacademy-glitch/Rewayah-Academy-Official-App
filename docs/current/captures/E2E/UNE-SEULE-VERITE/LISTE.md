@@ -45,10 +45,25 @@ Un vrai report, fait par le serveur local en pleine heure de cours : `../AVIS-SA
 - Un élève qui quitte lui-même après que la vidéo a noté sa sortie allonge encore sa présence (`quitter_salle`, non touchée).
 - Un parent qui revient, puis dont la connexion coupe vraiment dans les 30 secondes ; un parent qui demande l'entrée sans entrer.
 
+## Après la relecture des écrans (27/12/2026)
+
+| Où | Avant | Maintenant |
+|---|---|---|
+| Salle de l'enseignant, l'élève quitte (seul, ou par son parent) | « La connexion de votre élève est perdue », puis « Personne n'est encore arrivé » | « {prénom} a quitté la salle » dans la scène, « Parti » dans la liste ; la présence se relit dès le départ |
+| Accueil de l'élève (enfant et adulte) | la séance reportée d'un frère ou d'une sœur | les siennes seulement |
+| Direction, couper le partage | « Les familles ne voient plus les comptes rendus » | ce qui se coupe : le détail des séances ; l'accueil et le Suivi ne changent pas |
+| Journal, page de la classe | deux codes ; « Aucun geste de la direction » après un changement de partage | deux phrases ; le changement est dans le journal de la classe, avec son auteur |
+| « Alertes utiles » de l'enseignant | « n'a pas encore rejoint » sur une séance reportée | rien |
+| Sélecteur du parent, cours après minuit | « Dans 1 j » | « Demain à 00:30 » |
+| Accueil de l'enfant, cours fini | « Pas de cours aujourd'hui » | « La séance est terminée. » |
+
 ## Essais existants dont l'attente a changé
 
 - `admin_journal` : le détail d'une ligne montrait trois couples techniques ; il ne montre plus que le motif écrit.
 - `mes_classes` : l'essai attendait « Lun · 20:00 », déduit d'une séance ; la classe a cours le jeudi, « Jeu · 17:00 ».
 - `fiche_groupe` : « À écrire » seul devient la date du cours suivie de « À écrire » ; l'essai vérifie en plus que c'est le bon cours.
+- `etat_eleve_en_salle` : une sortie voulue était rangée avec les connexions perdues ; elle a son état.
+- `etat_court_compte_a_rebours` : le lendemain se dit « Demain à … », comme sur la carte, au lieu de « Dans 1 j ».
+- `accueil_eleve`, séance reportée : l'essai pose l'élève connecté, puisque l'écran ne montre plus que les siennes.
 
 Sortie du parent (10) essayée dans une vraie salle locale : « entré », puis « sorti » par le geste, à la seconde du bouton.

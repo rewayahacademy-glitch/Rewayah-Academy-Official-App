@@ -47420,8 +47420,8 @@ class Traductions$admin$groupes$partage$fr {
 	/// fr: 'Désactiver le partage automatique pour cette classe ?'
 	String get confirmerDesactiver => 'Désactiver le partage automatique pour cette classe ?';
 
-	/// fr: 'Les familles ne voient plus, tout de suite, les comptes rendus partagés automatiquement. Les cahiers, les séances validées et la paie ne changent pas.'
-	String get consequenceDesactiver => 'Les familles ne voient plus, tout de suite, les comptes rendus partagés automatiquement. Les cahiers, les séances validées et la paie ne changent pas.';
+	/// fr: 'Les familles ne voient plus, tout de suite, le détail des séances partagé automatiquement. Leur accueil et la page Suivi ne changent pas. Les cahiers, les séances validées et la paie non plus.'
+	String get consequenceDesactiver => 'Les familles ne voient plus, tout de suite, le détail des séances partagé automatiquement. Leur accueil et la page Suivi ne changent pas. Les cahiers, les séances validées et la paie non plus.';
 
 	/// fr: 'Activer le partage'
 	String get actionActiver => 'Activer le partage';
@@ -47501,8 +47501,8 @@ class Traductions$admin$groupes$partage$fr {
 	/// fr: 'Cette règle ne concerne que cet élève. Elle ne change ni la classe, ni les autres élèves.'
 	String get consequenceEleve => 'Cette règle ne concerne que cet élève. Elle ne change ni la classe, ni les autres élèves.';
 
-	/// fr: 'Les comptes rendus visibles au titre du partage automatique sont masqués tout de suite pour sa famille. Le cahier et la preuve de séance sont conservés.'
-	String get consequenceEleveJamais => 'Les comptes rendus visibles au titre du partage automatique sont masqués tout de suite pour sa famille. Le cahier et la preuve de séance sont conservés.';
+	/// fr: 'Sa famille ne voit plus, tout de suite, le détail des séances partagé automatiquement. L'accueil et la page Suivi ne changent pas. Le cahier et la preuve de séance sont conservés.'
+	String get consequenceEleveJamais => 'Sa famille ne voit plus, tout de suite, le détail des séances partagé automatiquement. L\'accueil et la page Suivi ne changent pas. Le cahier et la preuve de séance sont conservés.';
 
 	/// fr: 'Voir les comptes rendus'
 	String get comptesRendus => 'Voir les comptes rendus';
@@ -48874,6 +48874,12 @@ class Traductions$admin$journal$gestes$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Partage d'un élève avec sa famille modifié'
+	String get partageEleveModifie => 'Partage d\'un élève avec sa famille modifié';
+
+	/// fr: 'Partage d'une classe avec les familles modifié'
+	String get partageClasseModifie => 'Partage d\'une classe avec les familles modifié';
 
 	/// fr: 'Liste des candidatures consultée'
 	String get candidaturesListe => 'Liste des candidatures consultée';
@@ -72802,6 +72808,9 @@ class Traductions$admin$groupes$dossier$gestes$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Partage avec les familles modifié'
+	String get partage => 'Partage avec les familles modifié';
 
 	/// fr: 'Classe créée'
 	String get creer => 'Classe créée';

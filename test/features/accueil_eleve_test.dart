@@ -19,6 +19,8 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
@@ -96,6 +98,18 @@ List<Override> _surcharges({
     FauxServiceReseau(horsLigneRendu: horsLigne),
   ),
 ];
+
+Override _connecte(String? soi) => sourceSessionProvider.overrideWithValue(
+  FausseSourceSession(
+    SessionState(
+      resolue: true,
+      role: AppRole.student,
+      profileId: soi,
+      accountStatus: AccountStatus.active,
+      lectureProfil: LectureProfil.presente,
+    ),
+  ),
+);
 
 /// L'ecran, a l'instant de reference.
 Widget _ecran() => AccueilElevePage(horloge: () => _maintenant);
@@ -530,6 +544,66 @@ void main() {
       expect(bouton.onPress, isNotNull);
     });
 
+    testWidgets(
+      'le cours vient de finir : jamais « pas de cours aujourd hui »',
+      (WidgetTester tester) async {
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(
+              debut: _maintenant.subtract(const Duration(minutes: 90)),
+              fin: _maintenant.subtract(const Duration(seconds: 1)),
+              statut: StatutSeance.terminee,
+            ),
+          ];
+        await tester.pumpWidget(
+          hote(_ecran(), surcharges: _surcharges(planning: planning)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(t.eleve.accueil.aucunCours), findsNothing);
+        expect(find.text(t.salle.fin.titreGuidee), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'la seance reportee d un frere ne se lit pas chez l enfant ; la '
+      'sienne, si',
+      (WidgetTester tester) async {
+        ReportFamille report(String id, String eleve) => ReportFamille(
+          id: id,
+          classe: id,
+          debut: _maintenant.toUtc(),
+          eleves: <String>[eleve],
+        );
+        for (final String? soi in <String?>['e1', null]) {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hote(
+              _ecran(),
+              surcharges: <Override>[
+                ..._surcharges(planning: FauxServicePlanning()),
+                _connecte(soi),
+                seancesReporteesFamilleProvider.overrideWith(
+                  (Ref _) async => <ReportFamille>[
+                    report('sien', 'e1'),
+                    report('frere', 'e2'),
+                  ],
+                ),
+              ],
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey<String>('famille-seance-reportee-sien')),
+            soi == null ? findsNothing : findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey<String>('famille-seance-reportee-frere')),
+            findsNothing,
+          );
+        }
+      },
+    );
+
     testWidgets('sans cours aujourd hui, le prochain se dit en jours', (
       WidgetTester tester,
     ) async {
@@ -620,6 +694,7 @@ void main() {
             _ecran(),
             surcharges: <Override>[
               ..._surcharges(planning: planning),
+              _connecte('e1'),
               seancesReporteesFamilleProvider.overrideWith(
                 (Ref _) async => <ReportFamille>[
                   ReportFamille(

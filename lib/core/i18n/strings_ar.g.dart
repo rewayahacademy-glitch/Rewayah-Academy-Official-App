@@ -26814,7 +26814,7 @@ class _Traductions$admin$groupes$partage$ar extends Traductions$admin$groupes$pa
 	@override String get confirmerActiver => 'تفعيل المشاركة التلقائية لهذا الفصل؟';
 	@override String get consequenceActiver => 'تعود التقارير التي شُورِكت سابقًا قابلة للقراءة لدى الأسر. أما التقارير المحجوزة أثناء التعطيل فلا تُنشر دفعة واحدة.';
 	@override String get confirmerDesactiver => 'تعطيل المشاركة التلقائية لهذا الفصل؟';
-	@override String get consequenceDesactiver => 'لن ترى الأسر فورًا التقارير المشاركة تلقائيًا. لا تتغير الدفاتر ولا الحصص المعتمدة ولا الرواتب.';
+	@override String get consequenceDesactiver => 'لن ترى الأسر بعد الآن تفاصيل الحصص المشاركة تلقائيًا، ويسري ذلك فورًا. أما الصفحة الرئيسية وصفحة المتابعة فتبقيان كما هما، وكذلك الدفاتر والحصص المعتمدة والرواتب.';
 	@override String get actionActiver => 'تفعيل المشاركة';
 	@override String get actionDesactiver => 'تعطيل المشاركة';
 	@override String get enregistrer => 'حفظ';
@@ -26841,7 +26841,7 @@ class _Traductions$admin$groupes$partage$ar extends Traductions$admin$groupes$pa
 	@override String get regleJamaisAide => 'اخترها عندما لا يجب أن ترى أسرته التقارير تلقائيًا: تُخفى فورًا ويبقى الدفتر محفوظًا.';
 	@override String confirmerEleve({required Object prenom}) => 'تعديل المشاركة لـ⁨${prenom}⁩؟';
 	@override String get consequenceEleve => 'هذه القاعدة تخص هذا الطالب فقط، ولا تغيّر الفصل ولا بقية الطلاب.';
-	@override String get consequenceEleveJamais => 'تُخفى فورًا عن أسرته التقارير المرئية بموجب المشاركة التلقائية. يبقى الدفتر وإثبات الحصة محفوظين.';
+	@override String get consequenceEleveJamais => 'لن ترى أسرته بعد الآن تفاصيل الحصص المشاركة تلقائيًا، ويسري ذلك فورًا. أما الصفحة الرئيسية وصفحة المتابعة فتبقيان كما هما، ويبقى الدفتر وإثبات الحصة محفوظين.';
 	@override String get comptesRendus => 'عرض التقارير';
 	@override String comptesRendusTitre({required Object dePrenom}) => 'تقارير ⁨${dePrenom}⁩';
 	@override String get aucunCompteRendu => 'لا يوجد تقرير لهذا الطالب بعد.';
@@ -27267,6 +27267,8 @@ class _Traductions$admin$journal$gestes$ar extends Traductions$admin$journal$ges
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get partageEleveModifie => 'تعديل مشاركة تقارير طالب مع أسرته';
+	@override String get partageClasseModifie => 'تعديل مشاركة تقارير فصل مع الأسر';
 	@override String get candidaturesListe => 'الاطلاع على قائمة الترشيحات';
 	@override String get candidatureExceptionSuperAdmin => 'اطلاع الإدارة العامة على ترشيحات الجنس الآخر';
 	@override String get superAdminHorsCote => 'إجراء من الإدارة العامة على ترشيح من الجنس الآخر';
@@ -37750,6 +37752,7 @@ class _Traductions$admin$groupes$dossier$gestes$ar extends Traductions$admin$gro
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get partage => 'تعديل المشاركة مع الأسر';
 	@override String get creer => 'إنشاء الفصل';
 	@override String get changerEnseignant => 'تغيير المعلم';
 	@override String get regler => 'تغيير الإعدادات';

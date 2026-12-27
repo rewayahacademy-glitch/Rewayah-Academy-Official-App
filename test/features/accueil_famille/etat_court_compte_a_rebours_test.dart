@@ -39,7 +39,9 @@ void main() {
       expect(
         a.etatCourt,
         LibellesGroupe.insecable(
-          t.tuteur.accueil.etatCourt.dansJours(jours: jours),
+          jours == 1
+              ? t.tc.groupe.temps.demainA(heure: a.heure)
+              : t.tuteur.accueil.etatCourt.dansJours(jours: jours),
         ),
         reason: '$heures h',
       );
