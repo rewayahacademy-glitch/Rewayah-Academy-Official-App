@@ -855,6 +855,78 @@ void main() {
       });
     }
 
+    testWidgets(
+      'fermer pour toute la classe pendant qu un partage part encore : '
+      'la fermeture part, et le partage en retard ne le rouvre pas',
+      (WidgetTester tester) async {
+        final SupportDeSalle demo = supportDemonstration();
+        final FauxMoteurSalle moteur = await _monter(
+          tester,
+          role: 'teacher',
+          taille: ordinateur,
+          supports: <SupportDeSalle>[demo],
+        );
+        moteur.voirAvantEnvoi = true;
+        final List<String> Function() parties = suivi(moteur);
+        final Completer<void> tard = moteur.presentationEnAttente =
+            Completer<void>();
+        final Finder ouvrir = find.byKey(
+          ValueKey<String>('bibliotheque-deplier-${demo.id}'),
+        );
+        await tester.ensureVisible(ouvrir);
+        await tester.tap(ouvrir);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(parties(), <String>['${demo.id} 1']);
+
+        moteur.presentationEnAttente = null;
+        await tester.tap(find.text(t.salle.etagere.rangerDocument));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.tap(find.text(t.salle.partage.fermerConfirmer).last);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(parties(), <String>['cachee']);
+
+        tard.complete();
+        await tester.pumpAndSettle();
+        expect(parties(), isEmpty);
+        expect(_pageDemo(1), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('partager un document avec le tableau ouvert : le tableau se '
+        'range, l enseignant voit la page que voit la classe', (
+      WidgetTester tester,
+    ) async {
+      final SupportDeSalle demo = supportDemonstration();
+      final FauxMoteurSalle moteur = await _monter(
+        tester,
+        role: 'teacher',
+        taille: ordinateur,
+        supports: <SupportDeSalle>[demo],
+      );
+      moteur.voirAvantEnvoi = true;
+      final Finder tableau = find.byKey(
+        const ValueKey<String>('surface-feuille'),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
+      await tester.pumpAndSettle();
+      expect(tableau, findsOneWidget);
+      final int avant = moteur.donneesPubliees.length;
+      await _toucherCle(tester, 'bibliotheque-deplier-${demo.id}');
+      expect(tableau, findsNothing);
+      expect(_pageDemo(1), findsOneWidget);
+      expect(
+        moteur.donneesPubliees
+            .skip(avant)
+            .map((PaquetDonnees p) => messageDepuisOctets(p.charge))
+            .where((m) => m?.type == typeTableauSalle)
+            .map((m) => m!.charge['ouvert']),
+        <Object?>[false],
+        reason: 'le tableau se range aussi chez les eleves',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('un autre document pendant qu un tour part : sa page 2 part, '
         'meme si c est aussi la page 2 qui partait', (
       WidgetTester tester,

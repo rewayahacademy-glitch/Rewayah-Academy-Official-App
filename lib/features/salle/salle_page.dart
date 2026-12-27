@@ -773,6 +773,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Le partage part (aucun geste le temps de l'envoi).
   bool _envoiPartage = false;
 
+  /// L'envoi en cours est une fermeture pour toute la classe.
+  bool _fermeture = false;
+
   /// Le dernier partage n'a pas ete confirme (droit refuse, delai, panne) : «
   /// Reessayer ».
   bool _echecPartage = false;
@@ -3823,6 +3826,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // est deja a l'ecran) ; une autre taille, elle, prend sa place.
     if (_envoiPartage && _memePage(lue, _classeVa)) return;
     final bool Function() encore = _demander();
+    // La classe va voir la page : le tableau se range, pour elle aussi.
+    if (_tableau) {
+      _tableau = false;
+      _synchro?.diffuserTableau(ouvert: false);
+    }
     final _TourDeClasse partage = (
       vers: lue,
       support: supportDeSalleDe(lue, ref.read(supportsDeSalleProvider)),
@@ -3909,12 +3917,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         libelleConfirmer: t.salle.partage.fermerConfirmer,
       );
       if (!accepte || !mounted) return;
-      if (_envoiPartage) return;
+      // Elle part deja. Un partage encore en route, lui, lui cede la place.
+      if (_fermeture) return;
       // Le partage s'arrete par le serveur ; tant qu'il n'a pas repondu, l'etat
       // « Envoi en cours » est a l'ecran, un second appui ne part pas, et un
       // refus laisse le document ouvert avec sa phrase.
       final bool Function() encore = _demander();
       setState(() {
+        _fermeture = true;
         _envoiPartage = true;
         _echecPartage = false;
       });
@@ -3925,7 +3935,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             .timeout(AppDelais.requeteMax);
       } on Object {
         if (!encore()) return;
-        setState(() => _envoiPartage = false);
+        setState(() => _fermeture = _envoiPartage = false);
         _gesteNonConfirme(
           'fermer-echec',
           t.salle.gestes.fermerEchecTitre,
@@ -3940,7 +3950,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (_classeVa?.support == lue.support) _demander();
     setState(() {
       _lecture = null;
-      _envoiPartage = false;
+      _fermeture = _envoiPartage = false;
       _echecPartage = false;
       _cachePartage = false;
     });
@@ -3980,6 +3990,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _tourEnVol = null;
     _tourSuivant = null;
     _envoiPartage = false;
+    _fermeture = false;
     _demande++;
     return _encore();
   }

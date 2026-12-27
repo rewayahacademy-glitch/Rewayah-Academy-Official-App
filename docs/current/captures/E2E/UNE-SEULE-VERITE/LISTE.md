@@ -19,6 +19,8 @@ que la personne lisait, puis ce qu'elle lit maintenant. Joué en local ; rien n'
 | 16 | Famille, cours en direct | « Rejoindre la salle » et « Observer la séance », même poids | « Rejoindre » en bouton principal, « Observer » en second, sans rien déplacer |
 | 17 | Direction, page de la classe | « Aucun geste écrit au journal » après un report | « Aucun geste de la direction sur cette classe pour l'instant. » : ce journal ne tient que ses gestes, un report se lit plus haut |
 | Heure | Tous, appareil ailleurs que la ville | Trois heures pour un même cours selon la personne | L'heure de l'appareil pour chacun, dite « Heure de cet appareil », puis La Mecque (règle des trois cas) |
+| Salle | Enseignant | « Fermer pour toute la classe », confirmé pendant qu'un partage part encore, ne faisait rien et ne le disait pas | La fermeture part, le partage en retard ne rouvre rien |
+| Salle | Tous | Un document partagé, tableau ouvert : le tableau restait devant alors que la salle disait « La classe voit la page 1 » | Le tableau se range, chez l'enseignant et chez les élèves ; ses traits ne sont pas effacés |
 | Mots | Arabe | « صف » dans quatre textes | « فصل » |
 
 ## Laissé, et pourquoi
