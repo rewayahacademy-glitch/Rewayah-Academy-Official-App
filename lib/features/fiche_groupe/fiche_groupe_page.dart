@@ -821,7 +821,11 @@ class _Preparation extends ConsumerWidget {
     final String? transmission = derniere == null || point == EtatPoint.inconnu
         ? null
         : _pointManque(derniere, points)
-        ? t.enseignant.ficheGroupe.pointAttendu
+        // De quel cours : ce n'est pas toujours le dernier.
+        ? LibellesGroupe.joindre(
+            dateDeLAppareil(chezMoi(derniere.debut)),
+            t.enseignant.ficheGroupe.pointAttendu,
+          )
         : pointEnvoyeDe(ref, derniere.id, maintenant: DateTime.now());
 
     final List<(AppIcon, String, String?)> candidates =
@@ -845,17 +849,7 @@ class _Preparation extends ConsumerWidget {
             t.enseignant.ficheGroupe.objectif,
             preparation?.objectif,
           ),
-          (
-            AppIcons.suivi,
-            t.enseignant.ficheGroupe.pointTitre,
-            // De quelle seance on parle.
-            transmission == null
-                ? null
-                : LibellesGroupe.joindre(
-                    dateDeLAppareil(chezMoi(derniere!.debut)),
-                    transmission,
-                  ),
-          ),
+          (AppIcons.suivi, t.enseignant.ficheGroupe.pointTitre, transmission),
         ];
     // Le point s'ecrit d'ici ; envoye, il se relit et se corrige.
     final Map<AppIcon, VoidCallback> ouvertures = <AppIcon, VoidCallback>{
