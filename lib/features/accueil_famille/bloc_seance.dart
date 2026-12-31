@@ -484,7 +484,7 @@ class AffichageSeance {
         heures: (int h, String m) =>
             LibellesGroupe.insecable(e.dansHeures(heures: h, minutes: m)),
         demain: (String heure) =>
-            LibellesGroupe.insecable(t.tc.groupe.temps.demainA(heure: heure)),
+            LibellesGroupe.insecable(t.cartesEleve.demainA(heure: heure)),
         jours: (int j) => LibellesGroupe.insecable(e.dansJours(jours: j)),
       ),
     );

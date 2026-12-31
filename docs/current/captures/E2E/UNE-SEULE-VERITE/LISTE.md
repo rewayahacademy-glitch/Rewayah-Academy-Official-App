@@ -64,7 +64,7 @@ Un vrai report, fait par le serveur local en pleine heure de cours : `../AVIS-SA
 - `mes_classes` : l'essai attendait « Lun · 20:00 », déduit d'une séance ; la classe a cours le jeudi, « Jeu · 17:00 ».
 - `fiche_groupe` : « À écrire » seul devient la date du cours suivie de « À écrire » ; l'essai vérifie en plus que c'est le bon cours.
 - `etat_eleve_en_salle` : une sortie voulue était rangée avec les connexions perdues ; elle a son état.
-- `etat_court_compte_a_rebours` : le lendemain se dit « Demain à … », comme sur la carte, au lieu de « Dans 1 j ».
+- `etat_court_compte_a_rebours` : le lendemain se dit « Demain à … », comme sur la carte, au lieu de « Dans 1 j » ; même chose dans `accueil_famille` en arabe (« غدًا »), toujours sans mot coupé à 320 ; « Demain à … » se lit deux fois, sur la carte et sous le prénom.
 - `accueil_eleve`, séance reportée : l'essai pose l'élève connecté, puisque l'écran ne montre plus que les siennes.
 
 Sortie du parent (10) essayée dans une vraie salle locale : « entré », puis « sorti » par le geste, à la seconde du bouton.
