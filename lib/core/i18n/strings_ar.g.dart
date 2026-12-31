@@ -2368,7 +2368,7 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	@override String get chargement => 'يجري تحميل نموذج البطاقة…';
 	@override String get confirmation => 'نتحقّق الآن من دفعتك. انتظر لحظة قبل الخروج.';
 	@override String get quitteTitre => 'لم تدفع بعد';
-	@override String quittePhrase({required Object montant}) => 'لم يُرسل أي مبلغ. يمكنك إتمام الدفع متى شئت، والمطلوب ${montant}.';
+	@override String quittePhrase({required Object montant}) => 'لم يُرسل أي مبلغ. يمكنك إتمام الدفع متى شئت، والمطلوب ⁨${montant}⁩.';
 }
 
 // Path: cahierC1
@@ -3257,8 +3257,8 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
 	@override String aLaMecque({required Object creneau}) => '⁨${creneau}⁩ بتوقيت مكة المكرمة';
-	@override String creneauChoisi({required Object creneau}) => 'الموعد المختار: ${creneau}';
-	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '⁨${prenom}⁩، الموعد المختار: ${creneau}';
+	@override String creneauChoisi({required Object creneau}) => 'الموعد المختار: ⁨${creneau}⁩';
+	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '⁨${prenom}⁩، الموعد المختار: ⁨${creneau}⁩';
 }
 
 // Path: chargementPraxis
