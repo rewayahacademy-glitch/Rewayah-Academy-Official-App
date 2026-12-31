@@ -98,11 +98,16 @@ class BandeauPaiementAttendu extends ConsumerWidget {
             pleineLargeur: false,
             onPress: () {
               final GoRouter routeur = GoRouter.of(context);
+              final String? chemin = cheminCourant(routeur);
               unawaited(
                 routeur.push<void>(
                   Routes.avecRetour(
-                    Routes.rechargePour(<String>[p.eleveId]),
-                    cheminCourant(routeur),
+                    Routes.rechargePour(
+                      <String>[p.eleveId],
+                      // Chacun paie sans quitter son espace.
+                      eleve: chemin?.startsWith('/eleve') ?? false,
+                    ),
+                    chemin,
                   ),
                 ),
               );
