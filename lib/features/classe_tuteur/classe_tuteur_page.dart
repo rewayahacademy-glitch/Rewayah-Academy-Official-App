@@ -20,6 +20,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../accueil_eleve/accueil_eleve_page.dart' show seuilImminence;
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
+import '../accueil_famille/seances_reportees_famille.dart';
 import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
@@ -152,12 +153,21 @@ class _Contenu extends ConsumerWidget {
     final Gabarit gabarit = AppGabarit.de(context);
     final bool large = classeEnColonnes(context);
 
-    final Widget carte = CarteSeanceClasse(
+    final Widget carteSeance = CarteSeanceClasse(
       contexte: contexte,
       seance: seance,
       maintenantServeurUtc: maintenantServeurUtc,
       compact: gabarit == Gabarit.mobile,
       onReessayerSeance: () => ref.invalidate(prochaineSeanceProvider(eleveId)),
+    );
+    // Une seance que personne n'a donnee se dit ici comme sur l'accueil.
+    final Widget carte = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        carteSeance,
+        BlocSeancesReporteesFamille(eleveId: eleveId),
+      ],
     );
 
     // Les rubriques en deux groupes, ce qu'on suit d'un regard (planning,

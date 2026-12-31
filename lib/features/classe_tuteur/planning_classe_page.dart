@@ -24,6 +24,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bloc_seance.dart';
+import '../accueil_famille/seances_reportees_famille.dart';
 import 'contexte_classe.dart';
 
 /// La classe et l'eleve d'une lecture de sous-page.
@@ -143,7 +144,14 @@ class PlanningClassePage extends ConsumerWidget {
       context,
       repli: Routes.classePour(classeId, eleveId: eleveId),
     ),
-    construire: (ContexteClasse c) => _Planning(contexte: c),
+    construire: (ContexteClasse c) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        BlocSeancesReporteesFamille(eleveId: c.eleveId, enTete: true),
+        _Planning(contexte: c),
+      ],
+    ),
   );
 }
 

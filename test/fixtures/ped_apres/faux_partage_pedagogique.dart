@@ -222,7 +222,12 @@ class FauxPartagePedagogique implements PortPartagePedagogique {
     await _entree('compteRenduFamille');
     final RapportSim? r = rapports[(seanceId, eleveId)];
     if (r == null || !r.confirme) {
-      return const CompteRenduFamille(etat: EtatCompteRendu.enAttente);
+      // Comme `compte_rendu_famille` : sans cahier, la coupure se lit aussi.
+      return CompteRenduFamille(
+        etat: _regleEffective(eleveId)
+            ? EtatCompteRendu.enAttente
+            : EtatCompteRendu.nonPartage,
+      );
     }
     if (!visiblePourLaFamille(seanceId, eleveId)) {
       return const CompteRenduFamille(etat: EtatCompteRendu.nonPartage);

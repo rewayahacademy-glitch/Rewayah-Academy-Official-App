@@ -135,6 +135,7 @@ DECLARE
   c_classe_b constant uuid := 'e5100000-0000-0000-0000-000000000202';
   c_seance_a constant uuid := 'e5100000-0000-0000-0000-000000000301';
   c_seance_b constant uuid := 'e5100000-0000-0000-0000-000000000302';
+  c_seance_sans constant uuid := 'e5100000-0000-0000-0000-000000000303';
   v jsonb;
   v2 jsonb;
   v_version text;
@@ -263,6 +264,16 @@ BEGIN
     RAISE EXCEPTION 'PCP-6: un compte rendu reste lisible apres la coupure (%)', v;
   END IF;
 
+  -- 6 bis. Une seance sans ancien cahier : la coupure se lit aussi -----------
+  -- (l'application montrerait sinon les mots du point de fin de seance).
+  INSERT INTO public.sessions
+    (id, teacher_id, started_at, ended_at, status, session_type, credit_amount_minor, currency, prayer_pause_minutes, groupe_id)
+  VALUES (c_seance_sans, c_ens, now() - interval '50 minutes', now() - interval '20 minutes',
+          'ended'::public.session_status, 'standard', 0, 'EUR', 0, c_classe_a);
+  IF public.compte_rendu_famille(c_seance_sans, c_a1) <> '{"etat": "nonPartage"}'::jsonb THEN
+    RAISE EXCEPTION 'PCP-6 bis: sans cahier, la coupure ne se lit pas (%)', public.compte_rendu_famille(c_seance_sans, c_a1);
+  END IF;
+
   -- 7. Publie pendant la coupure : pas de retroactif a la reactivation ------
   PERFORM pg_temp.agir(c_ens, 'teacher');
   PERFORM public.enregistrer_resume_seance(c_seance_a, c_a3, 'Publie pendant la coupure.', NULL, true);
@@ -278,6 +289,9 @@ BEGIN
   PERFORM pg_temp.agir(c_tuteur_a, 'guardian', c_foyer_a);
   IF public.compte_rendu_famille(c_seance_a, c_a1) ->> 'etat' <> 'partage' THEN
     RAISE EXCEPTION 'PCP-7: A1, deja partage avant la coupure, doit redevenir lisible';
+  END IF;
+  IF public.compte_rendu_famille(c_seance_sans, c_a1) <> '{"etat": "enAttente"}'::jsonb THEN
+    RAISE EXCEPTION 'PCP-7: partage ouvert et sans cahier, l''etat reste enAttente';
   END IF;
   IF public.compte_rendu_famille(c_seance_a, c_a3) ->> 'etat' <> 'nonPartage'
      OR pg_temp.lisibles_famille() <> 1 THEN

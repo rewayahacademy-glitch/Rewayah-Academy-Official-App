@@ -439,6 +439,14 @@ void main() {
           c.invalidate(horlogeClasseVivanteProvider);
         },
       );
+      // L'horaire n'est pas lu : jamais « aucune seance », et de quoi relire.
+      expect(find.text(LibellesGroupe.aucuneSeance), findsNothing);
+      expect(find.text(t.classe.entree.indisponibleCourt), findsOneWidget);
+      erreur = null;
+      await tester.tap(find.text(LibellesGroupe.reessayer));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(t.classe.entree.rejoindre), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 

@@ -1471,6 +1471,57 @@ void main() {
       expect(find.text(t.salle.seulEleve), findsOneWidget);
     });
 
+    for (final (String nom, EtatPresence etat) in <(String, EtatPresence)>[
+      ('la base dit la sortie', EtatPresence.sortie),
+      ('la base ne l\'a pas encore lue', EtatPresence.enAttente),
+    ]) {
+      testWidgets('l eleve a quitte la salle ($nom) : ni connexion perdue, ni '
+          'personne encore', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        final FauxServicePresence presence = FauxServicePresence();
+        PresenceParticipant ligne(EtatPresence e) => PresenceParticipant(
+          profilId: 'e1',
+          role: 'student',
+          prenom: 'Khadija',
+          identifiantImmuable: 'RA-26-0001',
+          etat: e,
+          consolide: false,
+        );
+        presence.lignes = <PresenceParticipant>[ligne(EtatPresence.enAttente)];
+        await _monterSalle(
+          tester,
+          surcharges: _surcharges(
+            video: FauxServiceVideo(acces0: _acces('teacher')),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+            presence: presence,
+          ),
+        );
+        moteur.publier(<ParticipantSalle>[
+          _personne(identite: 't1', role: 'teacher', nom: 'Omar', local: true),
+          _personne(identite: 'e1', role: 'student', nom: 'Khadija'),
+        ]);
+        await tester.pump(const Duration(seconds: 1));
+        presence.lignes = <PresenceParticipant>[ligne(etat)];
+        final int lectures = presence.demandes.length;
+        moteur.publier(<ParticipantSalle>[
+          _personne(identite: 't1', role: 'teacher', nom: 'Omar', local: true),
+        ]);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        // La presence se relit au depart, sans attendre les 20 secondes.
+        expect(presence.demandes.length, greaterThan(lectures));
+        expect(find.text(t.salle.seulEleveInterrompu), findsNothing);
+        expect(find.text(t.salle.seulEleve), findsNothing);
+        expect(find.text(t.salle.pancarte.elevesPasEncore), findsNothing);
+        expect(
+          find.text(t.salle.dynamique.departPrenom(prenom: 'Khadija')),
+          findsWidgets,
+        );
+      });
+    }
+
     testWidgets('un lien degrade se dit en mots, jamais en couleur seule', (
       WidgetTester tester,
     ) async {
@@ -4485,6 +4536,32 @@ void main() {
   });
 
   group('La sortie volontaire', () {
+    for (final String? enfant in <String?>['e1', null]) {
+      testWidgets(
+        'elle porte l enfant pour qui le parent est entre : $enfant',
+        (WidgetTester tester) async {
+          final FauxServiceVideo video = FauxServiceVideo(
+            acces0: _acces('student'),
+          );
+          await _monterSalle(
+            tester,
+            eleveId: enfant,
+            surcharges: _surcharges(
+              video: video,
+              moteur: FauxMoteurSalle(),
+              preVol: FauxServicePreVol(),
+            ),
+          );
+          await tester.tap(_commande(t.salle.seance.sortir));
+          await tester.pumpAndSettle();
+          await tester.tap(_sortieQuitter);
+          await tester.pumpAndSettle();
+          expect(video.sorties, <String>[_seance]);
+          expect(video.sortiesPour, <String?>[enfant]);
+        },
+      );
+    }
+
     testWidgets('elle se confirme, et s annonce AVANT de se deconnecter', (
       WidgetTester tester,
     ) async {

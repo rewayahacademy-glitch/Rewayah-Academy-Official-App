@@ -282,7 +282,7 @@ class FauxServiceVideoClasse implements ServiceVideo {
   }
 
   @override
-  Future<void> annoncerSortie(String seanceId) async {
+  Future<void> annoncerSortie(String seanceId, {String? eleveId}) async {
     sorties.add(seanceId);
     journal.add('annonce');
   }

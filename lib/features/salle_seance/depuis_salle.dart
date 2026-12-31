@@ -51,6 +51,7 @@ abstract final class DepuisSalle {
     BornesChrono? chrono,
     Map<String, EtatReseau> reseaux = const <String, EtatReseau>{},
     bool reseauDansIle = true,
+    Set<String> dejaVus = const <String>{},
   }) {
     final RoleSeance? role = RoleSeance.resoudre(salle.role, mode);
     if (role == null) return null;
@@ -177,6 +178,7 @@ abstract final class DepuisSalle {
           enseignant: enseignant,
           presence: presence,
           lignes: lignes,
+          dejaVus: dejaVus,
         ))
           avecReseau(e),
       ],
@@ -199,6 +201,7 @@ abstract final class DepuisSalle {
     required bool enseignant,
     required List<PresenceParticipant>? presence,
     required List<PresenceParticipant> lignes,
+    required Set<String> dejaVus,
   }) => enseignant && presence == null
       ? <EleveSeance>[
           for (final ParticipantSalle p in salle.participantsListes)
@@ -222,6 +225,7 @@ abstract final class DepuisSalle {
                     (ParticipantSalle l) =>
                         l.identite.isNotEmpty && l.identite == p.profilId,
                   ),
+                  dejaVu: dejaVus.contains(p.profilId),
                 ),
                 // Le matricule : la fiche et ses actions (rappel,
                 // recitation) visent l'eleve par lui.
@@ -322,11 +326,13 @@ abstract final class DepuisSalle {
   static StatutEleveSeance statut(
     PresenceParticipant p, {
     bool dansLiveKit = false,
-  }) => switch (etatEleveEnSalle(p, dansLiveKit)) {
+    bool dejaVu = false,
+  }) => switch (etatEleveEnSalle(p, dansLiveKit, dejaVu: dejaVu)) {
     EtatEleveEnSalle.enLigne => StatutEleveSeance.connecte,
     EtatEleveEnSalle.pasEncoreArrive => StatutEleveSeance.pasEncoreConnecte,
     EtatEleveEnSalle.connexionInterrompue =>
       StatutEleveSeance.connexionInterrompue,
+    EtatEleveEnSalle.aQuitte => StatutEleveSeance.parti,
   };
 
   /// « 15:16 », a l'heure du profil de la personne ([heureChezMoi]), sinon a

@@ -163,6 +163,16 @@ void main() {
           c.invalidate(horlogeClasseVivanteProvider(_classe));
         },
       );
+      // L'horaire n'est pas lu : jamais « aucune seance », et de quoi relire.
+      expect(find.text(t.classe.seance.aucune), findsNothing);
+      expect(find.text(t.classe.seance.illisible), findsOneWidget);
+      final Finder relire = find.text(t.commun.reessayer);
+      await tester.ensureVisible(relire);
+      await tester.pump();
+      erreur = null;
+      await tester.tap(relire);
+      await stabiliser(tester);
+      expect(bouton, findsOneWidget);
     },
   );
 

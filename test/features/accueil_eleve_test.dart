@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
@@ -18,6 +19,8 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
@@ -95,6 +98,18 @@ List<Override> _surcharges({
     FauxServiceReseau(horsLigneRendu: horsLigne),
   ),
 ];
+
+Override _connecte(String? soi) => sourceSessionProvider.overrideWithValue(
+  FausseSourceSession(
+    SessionState(
+      resolue: true,
+      role: AppRole.student,
+      profileId: soi,
+      accountStatus: AccountStatus.active,
+      lectureProfil: LectureProfil.presente,
+    ),
+  ),
+);
 
 /// L'ecran, a l'instant de reference.
 Widget _ecran() => AccueilElevePage(horloge: () => _maintenant);
@@ -529,6 +544,66 @@ void main() {
       expect(bouton.onPress, isNotNull);
     });
 
+    testWidgets(
+      'le cours vient de finir : jamais « pas de cours aujourd hui »',
+      (WidgetTester tester) async {
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(
+              debut: _maintenant.subtract(const Duration(minutes: 90)),
+              fin: _maintenant.subtract(const Duration(seconds: 1)),
+              statut: StatutSeance.terminee,
+            ),
+          ];
+        await tester.pumpWidget(
+          hote(_ecran(), surcharges: _surcharges(planning: planning)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(t.eleve.accueil.aucunCours), findsNothing);
+        expect(find.text(t.salle.fin.titreGuidee), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'la seance reportee d un frere ne se lit pas chez l enfant ; la '
+      'sienne, si',
+      (WidgetTester tester) async {
+        ReportFamille report(String id, String eleve) => ReportFamille(
+          id: id,
+          classe: id,
+          debut: _maintenant.toUtc(),
+          eleves: <String>[eleve],
+        );
+        for (final String? soi in <String?>['e1', null]) {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hote(
+              _ecran(),
+              surcharges: <Override>[
+                ..._surcharges(planning: FauxServicePlanning()),
+                _connecte(soi),
+                seancesReporteesFamilleProvider.overrideWith(
+                  (Ref _) async => <ReportFamille>[
+                    report('sien', 'e1'),
+                    report('frere', 'e2'),
+                  ],
+                ),
+              ],
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey<String>('famille-seance-reportee-sien')),
+            soi == null ? findsNothing : findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey<String>('famille-seance-reportee-frere')),
+            findsNothing,
+          );
+        }
+      },
+    );
+
     testWidgets('sans cours aujourd hui, le prochain se dit en jours', (
       WidgetTester tester,
     ) async {
@@ -590,6 +665,61 @@ void main() {
       // Et le cours annule ne se propose pas a rejoindre.
       expect(find.byType(ActionPrincipale), findsNothing);
     });
+
+    // Relecture de #1214, point 2 : l'enseignant n'est pas venu, le cours est
+    // reporte. L'enfant lisait un cours en direct, avec « Rejoindre ».
+    testWidgets(
+      'un cours que personne n a donne, reporte : ni « en direct » ni '
+      '« Rejoindre », et le report se lit',
+      (WidgetTester tester) async {
+        final DateTime debut = _maintenant.subtract(
+          const Duration(minutes: 40),
+        );
+        final DateTime nouvelle = _maintenant.add(const Duration(days: 2));
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(
+              debut: debut,
+              fin: debut.add(const Duration(minutes: 60)),
+              statut: StatutSeance.enseignantAbsent,
+            ),
+            _cours(
+              id: 's2',
+              debut: nouvelle,
+              fin: nouvelle.add(const Duration(minutes: 60)),
+            ),
+          ];
+        await tester.pumpWidget(
+          hote(
+            _ecran(),
+            surcharges: <Override>[
+              ..._surcharges(planning: planning),
+              _connecte('e1'),
+              seancesReporteesFamilleProvider.overrideWith(
+                (Ref _) async => <ReportFamille>[
+                  ReportFamille(
+                    id: 'r1',
+                    classe: 'An-Nour',
+                    debut: debut.toUtc(),
+                    eleves: const <String>['e1'],
+                    nouvelleDebut: nouvelle.toUtc(),
+                    fixeeLe: _maintenant.toUtc(),
+                    fixeePar: AuteurNouvelleDate.enseignant,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(ActionPrincipale), findsNothing);
+        expect(
+          find.byKey(const ValueKey<String>('famille-seance-reportee-r1')),
+          findsOneWidget,
+        );
+        expect(find.text(t.h18.famille.titreFixee), findsOneWidget);
+      },
+    );
 
     // La seance annulee dit pourquoi, quand le serveur l'ecrit sur elle ;
     // l'enfant est tutoye, jamais un mot d'argent.

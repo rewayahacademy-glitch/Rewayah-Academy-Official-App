@@ -117,9 +117,12 @@ class AffichageSeance {
     final String? profil = foyer == null
         ? fuseauChezMoi(seance.debutUtc)
         : null;
-    final String? ville =
-        foyer?.libelleVille ??
-        (profil == null ? null : villeDuFuseauLibelle(profil));
+    // Une ville vide : l'heure de l'appareil, qui n'est pas dans sa ville.
+    final String? ville = foyer != null
+        ? (foyer.libelleVille.isEmpty ? null : foyer.libelleVille)
+        : profil == null
+        ? null
+        : villeDuFuseauLibelle(profil);
     return AffichageSeance._(
       etat: porte == null ? brut : etatDePhase(porte.phase),
       restant: porte == null
@@ -467,19 +470,21 @@ class AffichageSeance {
       return e.prevue;
     }
     // Le formateur unique (directeur, 30/10/2026), avec les mots courts du
-    // selecteur : au-dela du jour, « Dans 4 j ». COM-RC tour 7
+    // selecteur : « Demain à 18:00 », puis « Dans 4 j ». COM-RC tour 7
     // (lot L) : arrondi au superieur, comme l'heure affichee ; jamais moins
     // d'une minute.
     return LibellesGroupe.compteAReboursAvec(
       restant,
       debut: debutAffiche,
       maintenant: _maintenantAffiche,
+      heureRendue: heure,
       textes: (
         imminent: () => LibellesGroupe.insecable(e.dansMinutes(minutes: 1)),
         minutes: (int m) => LibellesGroupe.insecable(e.dansMinutes(minutes: m)),
         heures: (int h, String m) =>
             LibellesGroupe.insecable(e.dansHeures(heures: h, minutes: m)),
-        demain: (String _) => LibellesGroupe.insecable(e.dansJours(jours: 1)),
+        demain: (String heure) =>
+            LibellesGroupe.insecable(t.tc.groupe.temps.demainA(heure: heure)),
         jours: (int j) => LibellesGroupe.insecable(e.dansJours(jours: j)),
       ),
     );

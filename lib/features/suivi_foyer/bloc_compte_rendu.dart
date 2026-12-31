@@ -9,6 +9,7 @@ import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_partage_pedagogique.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_palette.dart';
@@ -19,6 +20,8 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/skeleton.dart';
 import '../classe_tuteur/contexte_classe.dart' show cheminClasse;
 import '../compte/carte_rubriques.dart';
+import '../point_seance/cartes_cahier.dart' show libelleReponsePoint;
+import '../point_seance/historique_seances.dart' show lignesDuPoint;
 import 'composants_historique.dart';
 import 'filtres_historique.dart';
 
@@ -103,7 +106,10 @@ class BlocCompteRendu extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          CarteCompteRendu(compteRendu: compteRendu),
+          if (compteRendu.etat == EtatCompteRendu.enAttente)
+            _DitParLePoint(seanceId: seanceId, eleveId: eleveId)
+          else
+            CarteCompteRendu(compteRendu: compteRendu),
           if (compteRendu.etat == EtatCompteRendu.partage &&
               compteRendu.aDuContenu &&
               classeId != null) ...<Widget>[
@@ -131,6 +137,54 @@ class BlocCompteRendu extends ConsumerWidget {
     unawaited(
       GoRouter.of(context)
           .push<void>(cheminClasse(classeId!, eleveId, segment)),
+    );
+  }
+}
+
+/// Sans ancien cahier, ce que le point de fin de seance a dit de l'eleve : la
+/// meme lecture et les memes mots que le Suivi. « Pas encore disponible »
+/// seulement tant que le point n'est pas envoye.
+class _DitParLePoint extends ConsumerWidget {
+  const _DitParLePoint({required this.seanceId, required this.eleveId});
+
+  final String seanceId;
+  final String eleveId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<HistoriqueSeances?> lecture = ref.watch(
+      historiqueSeancesProvider(eleveId),
+    );
+    final l = t.historique.compteRendu;
+    if (lecture.hasError && !lecture.hasValue) {
+      return EtatSysteme(
+        nature: NatureEtat.echecServeur,
+        titre: l.titre,
+        phrase: l.illisiblePhrase,
+        onAction: () => ref.invalidate(historiqueSeancesProvider(eleveId)),
+      );
+    }
+    if (!lecture.hasValue) return const Skeleton.liste(lignes: 3);
+    final SeancePassee? seance = lecture.value?.seances
+        .where((SeancePassee s) => s.seanceId == seanceId)
+        .firstOrNull;
+    final List<String> lignes = <String>[
+      if (seance != null) ...<String>[
+        if (seance.reponse case final ReponsePoint r
+            when seance.remarques.isEmpty)
+          libelleReponsePoint(r),
+        ...lignesDuPoint(seance),
+      ],
+    ];
+    return _CadreCompteRendu(
+      titre: l.titre,
+      child: lignes.isNotEmpty
+          ? _LignesFortes(lignes)
+          : _PhraseCompteRendu(
+              seance?.pointEnvoye ?? false
+                  ? l.aucunChampPhrase
+                  : l.enAttentePhrase,
+            ),
     );
   }
 }
@@ -290,18 +344,33 @@ class _Rubrique extends StatelessWidget {
             ),
           ),
           Ecart.vXs,
-          for (final String ligne in lignes)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-              child: Text(
-                ligne,
-                style: palette.inkStrong.applyTo(
-                  textes.bodyMedium ?? const TextStyle(),
-                ),
-              ),
-            ),
+          _LignesFortes(lignes),
         ],
       ),
     );
   }
+}
+
+class _LignesFortes extends StatelessWidget {
+  const _LignesFortes(this.lignes);
+
+  final List<String> lignes;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      for (final String ligne in lignes)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+          child: Text(
+            ligne,
+            style: AppPalette.of(context).inkStrong.applyTo(
+              Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+            ),
+          ),
+        ),
+    ],
+  );
 }

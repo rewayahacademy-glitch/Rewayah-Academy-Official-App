@@ -4,6 +4,7 @@ import '../controle/service_controle.dart' show graceApresFin;
 import '../domain/enums.dart';
 import '../seance_annulee/motif_annulation.dart';
 import '../tc_groupe/group_summary_vm.dart' show TitreEnseignant;
+import '../tc_horloge/mon_horloge.dart' show horlogeDeLaPersonne;
 import '../tc_horloge/session_clock_vm.dart';
 
 /// L'etat affichable d'une seance pour une famille.
@@ -103,14 +104,14 @@ class SeanceFamille {
     this.groupeId,
     this.statutServeur,
     this.fenetre,
-    this.heureFoyer,
+    HorlogeAffichee? heureFoyer,
     this.heureGroupe,
     this.minutesInterruption = 0,
     this.numero,
     this.classePublic,
     this.classeGenre,
     this.motifAnnulation,
-  });
+  }) : _heureProfil = heureFoyer;
 
   /// Identifiant de la seance.
   final String seanceId;
@@ -136,10 +137,15 @@ class SeanceFamille {
   /// sans horloge serveur : l'etat est alors [EtatSeanceFamille.horaireIncertain].
   final FenetreSeance? fenetre;
 
-  /// L'heure dans le fuseau du foyer, **rendue par le serveur**. `null` sans
-  /// horloge : l'ecran affiche alors l'heure de l'appareil, libellee « heure
-  /// de cet appareil ».
-  final HorlogeAffichee? heureFoyer;
+  /// L'heure de la personne qui lit, **rendue par le serveur** au fuseau de son
+  /// foyer, ou celle de son appareil quand il est ailleurs
+  /// ([horlogeDeLaPersonne]). `null` sans horloge : l'ecran affiche alors l'heure
+  /// de l'appareil, libellee « heure de cet appareil ».
+  HorlogeAffichee? get heureFoyer => switch (_heureProfil) {
+    final HorlogeAffichee h => horlogeDeLaPersonne(h, debutUtc),
+    null => null,
+  };
+  final HorlogeAffichee? _heureProfil;
 
   /// L'heure dans le fuseau de la classe, `null` quand elle est identique a
   /// [heureFoyer] ou inconnue. Affichee en second seulement.

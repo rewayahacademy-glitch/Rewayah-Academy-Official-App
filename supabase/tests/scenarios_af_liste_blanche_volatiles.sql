@@ -682,6 +682,8 @@ declare
     'publier_resume_seance(uuid,uuid,text,text)',
     'publier_version_programme(uuid,text)',
     'quitter_salle(uuid)',
+    -- 26/12 : le tuteur qui a ouvert la salle pour son enfant ; garde positive, foyer lu en base.
+    'quitter_salle_enfant(uuid,uuid)',
     'read_kyc_documents()',
     -- Salle en groupe (30/10) : l'enseignant effectif readmet un eleve sorti (garde positive, compte valide).
     -- REAFFECTER-CLASSE (31/10) : direction active, seances futures, journal enseignant_reaffecte_classe.

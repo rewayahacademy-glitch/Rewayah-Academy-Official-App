@@ -131,7 +131,7 @@ class _ServiceSansReseau implements ServiceVideo {
       throw UnimplementedError();
 
   @override
-  Future<void> annoncerSortie(String seanceId) async {}
+  Future<void> annoncerSortie(String seanceId, {String? eleveId}) async {}
 }
 
 FunctionException _conflit(Map<String, Object?> details) =>

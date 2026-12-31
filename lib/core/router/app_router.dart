@@ -4617,6 +4617,7 @@ class _CoquilleNavigation extends ConsumerWidget {
         AppRole.guardian => SourceSalle.foyer,
         AppRole.teacher => SourceSalle.journee,
         AppRole.student when eleveAdulte => SourceSalle.adulte,
+        AppRole.student => SourceSalle.eleve,
         _ => null,
       },
       notifications: haloCloche,

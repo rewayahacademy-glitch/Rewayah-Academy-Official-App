@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/port_seances_reportees.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/absence_remplacement.dart';
 import 'package:rewayah_academy/core/enseignant/cta_seance.dart';
@@ -511,6 +512,56 @@ void main() {
           donne ? findsOneWidget : findsNothing,
         );
         expect(find.textContaining('donnés aujourd'), findsNothing);
+      });
+    }
+
+    for (final (String nom, bool report) in <(String, bool)>[
+      ('reportee', true),
+      ('non tenue', false),
+    ]) {
+      testWidgets('une seance $nom se dit et ne compte pas dans les cours '
+          'donnes', (WidgetTester tester) async {
+        _fenetre(tester, const Size(390, 2400));
+        final SeanceEnseignant s = _anNour(
+          statut: StatutSeance.enseignantAbsent,
+        );
+        await tester.pumpWidget(
+          _hoteCarte(
+            luminosite: Brightness.light,
+            echelleTexte: 1,
+            surcharges: <Override>[
+              ..._surcharges(
+                maintenant: s.fin.add(const Duration(minutes: 30)),
+                enseignant: FauxServiceEnseignant()
+                  ..groupesRendus = DonneesEnseignantDemo.groupes()
+                  ..seancesRendues = <SeanceEnseignant>[s],
+              ),
+              mesSeancesReporteesProvider.overrideWith(
+                (Ref _) async => <SeanceReportee>[
+                  if (report)
+                    SeanceReportee(
+                      id: 'r1',
+                      seanceId: s.id,
+                      classe: 'An-Nour',
+                      debut: s.debut,
+                      fin: s.fin,
+                      fuseau: 'Asia/Riyadh',
+                      enseignant: '',
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(t.enseignant.journee.journeeTermineeUn), findsNothing);
+        expect(
+          find.text(t.snt.regles.nonTenue),
+          report ? findsNothing : findsOneWidget,
+        );
+        if (report) {
+          expect(find.text(t.snt.salle.reporteeTitre), findsWidgets);
+        }
       });
     }
 
@@ -2444,6 +2495,38 @@ void main() {
       expect(
         find.text(t.enseignant.journee.pasEncoreRejoint(eleve: 'Maryam')),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('une seance reportee n attend plus personne', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(
+        tester,
+        maintenant: DateTime(2026, 9, 28, 18, 5),
+        enseignant: FauxServiceEnseignant()
+          ..groupesRendus = DonneesEnseignantDemo.groupes()
+          ..seancesRendues = <SeanceEnseignant>[
+            _anNour(statut: StatutSeance.enseignantAbsent),
+          ],
+        presence: FauxServicePresence(
+          lignes: <PresenceParticipant>[
+            _presence(
+              etat: EtatPresence.absente,
+              profilId: 'e2',
+              prenom: 'Maryam',
+            ),
+          ],
+        ),
+        autres: <Override>[
+          _pasEntres(const <EleveEnRetard>[
+            EleveEnRetard(eleveId: 'e2', retardSecondes: 2100),
+          ]),
+        ],
+      );
+      expect(
+        find.text(t.enseignant.journee.pasEncoreRejoint(eleve: 'Maryam')),
+        findsNothing,
       );
     });
 

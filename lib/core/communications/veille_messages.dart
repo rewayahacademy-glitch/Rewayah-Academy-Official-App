@@ -126,8 +126,8 @@ class EtatVeilleMessages {
       );
 }
 
-/// Le fil ouvert a l'ecran, s'il y en a un : un message qui y arrive se voit
-/// deja, l'avis « Nouveau message » n'est pas pose.
+/// Le fil ouvert a l'ecran, s'il y en a un : un message qui y arrive s'y voit,
+/// ou le fil dit lui-meme qu'il est plus bas ; l'avis ne se pose pas d'ici.
 final NotifierProvider<FilAfficheControleur, String?> filAfficheProvider =
     NotifierProvider<FilAfficheControleur, String?>(FilAfficheControleur.new);
 
