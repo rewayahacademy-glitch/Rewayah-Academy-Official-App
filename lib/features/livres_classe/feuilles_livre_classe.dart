@@ -5,6 +5,7 @@ import '../../core/coran/service_coran.dart';
 import '../../core/coran/sommaire_sourates.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
@@ -332,6 +333,9 @@ class FeuilleAllerALivre extends ConsumerWidget {
       detail: detailDansLaTable(c, chapitres),
       page: premier + c.page - 1,
       ici: identical(c, ici) ? pageEnCours : null,
+      jeu:
+          volet.partie == PartieLivre.lettres &&
+          jeuDuChapitre(c.code, chapitres.indexOf(c)) != null,
       onPress: () => _aller(context, premier + c.page - 1),
     );
     return <Widget>[
@@ -408,9 +412,13 @@ class _Entree extends StatelessWidget {
     required this.onPress,
     super.key,
     this.ici,
+    this.jeu = false,
   });
 
   final ChapitreLivre chapitre;
+
+  /// Vrai quand cette lecon a un jeu : son signe se voit dans la table.
+  final bool jeu;
 
   /// Ce qu'elle contient, quand son numero ne le dit pas.
   final String detail;
@@ -447,7 +455,11 @@ class _Entree extends StatelessWidget {
         ? palette.inkMuted.applyTo(style ?? const TextStyle())
         : fond.applyTo(style ?? const TextStyle());
     final Widget ligne = Pressable(
-      libelleSemantique: marque == null ? aller : '$aller. $marque',
+      libelleSemantique: <String>[
+        aller,
+        ?marque,
+        if (jeu) t.livresClasse.jeu,
+      ].join('. '),
       onPress: onPress,
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -494,6 +506,10 @@ class _Entree extends StatelessWidget {
                   AppTypography.document(taille: 28, interligne: 1.5),
                 ),
               ),
+            ],
+            if (jeu) ...<Widget>[
+              Ecart.hSm,
+              StatusPill(libelle: t.livresClasse.jeu, ton: TonEtat.accent),
             ],
             Ecart.hSm,
             Icon(

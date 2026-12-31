@@ -253,7 +253,7 @@ void main() {
         final Iterable<RegExpMatch> polices = RegExp(
           r'url\(\.\./assets/(assets/fonts/[^)]+)\)',
         ).allMatches(page);
-        expect(polices, hasLength(4));
+        expect(polices, hasLength(2));
         for (final RegExpMatch p in polices) {
           expect(File(p.group(1)!).existsSync(), isTrue, reason: p.group(1));
         }

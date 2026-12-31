@@ -24,6 +24,20 @@ const Map<String, String> lettresDuJeu = <String, String>{
   'R1': 'قثي',
 };
 
+/// La lecon avec Bilal et Khadija qui ouvre le chapitre 1 : « Une forme, trois
+/// lettres ». « Jouer » l'ouvre depuis la premiere page du livre et l'annonce du
+/// chapitre.
+const String leconOuverture = 'ouverture';
+
+/// Son fichier, sous `web/supports/`.
+const String pageLeconOuverture = 'lettres.html';
+
+/// Ce que « Jouer » ouvre dans « Les lettres », pour le chapitre de code [code]
+/// et de rang [rang] (depuis zero) ; `null` : cette page n'a pas de jeu.
+String? jeuDuChapitre(String? code, int rang) => code == null
+    ? (rang < 2 ? leconOuverture : null)
+    : (lettresDuJeu.containsKey(code) ? code : null);
+
 /// Les lettres d'un jeu, une par une ; celles de la premiere page pour un code
 /// inconnu (une adresse tapee a la main).
 List<String> lettresDeLaLecon(String? code) =>

@@ -7685,6 +7685,9 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jouer'
 	String get jouer => 'Jouer';
 
+	/// fr: 'Jeu'
+	String get jeu => 'Jeu';
+
 	/// fr: 'Jouer avec les points des lettres'
 	String get jouerDetail => 'Jouer avec les points des lettres';
 

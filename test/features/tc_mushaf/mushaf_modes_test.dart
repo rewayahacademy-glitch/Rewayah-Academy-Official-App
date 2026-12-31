@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/core/theme/app_typography.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/rosace_verset.dart';
+import 'package:rewayah_academy/features/tc_mushaf/coran_sans_police.dart';
 import 'package:rewayah_academy/features/tc_mushaf/fleches_page_mushaf.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
@@ -239,19 +240,13 @@ void main() {
         expect(_signesKfgqpc.hasMatch(r.text.toPlainText()), isTrue);
       });
 
-      testWidgets('(e) sans la police : texte Tanzil simple, jamais KFGQPC', (
+      testWidgets('(e) sans la police : aucun mot du Coran, et « Reessayer »', (
         WidgetTester tester,
       ) async {
         await _monter(tester, mode: mode, taille: _bureau, policeMushaf: false);
-        final RichText r = tester.widget<RichText>(_texte());
-        final TextStyle style = r.text.style!;
-        expect(style.fontFamily, isNot(AppFontFamily.arabeMushaf));
-        expect(style.fontFamily, AppFontFamily.arabeDocument);
-        expect(
-          _signesKfgqpc.hasMatch(r.text.toPlainText()),
-          isFalse,
-          reason: 'le texte KFGQPC ne se rend jamais sans UthmanicHafs',
-        );
+        expect(find.byKey(CoranSansPolice.cle), findsOneWidget);
+        expect(find.text(t.commun.reessayer), findsOneWidget);
+        expect(_motsArabes(tester), isEmpty);
       });
 
       for (final bool police in <bool>[true, false]) {
@@ -516,8 +511,8 @@ void main() {
         },
       );
 
-      testWidgets('sans la police ($nom) : texte Tanzil simple, police arabe '
-          'de l application', (WidgetTester tester) async {
+      testWidgets('sans la police ($nom) : aucun mot du Coran, en aucune '
+          'ecriture', (WidgetTester tester) async {
         await _monter(
           tester,
           mode: ModeRenduCoran.mushaf,
@@ -525,8 +520,7 @@ void main() {
           policeMushaf: false,
         );
         expect(find.byType(PageMadina15), findsNothing);
-        // Aucun paragraphe ne porte les signes du texte KFGQPC, en aucune
-        // police : on rend le texte Tanzil simple.
+        expect(_motsArabes(tester), isEmpty);
         for (final RichText r in tester.widgetList<RichText>(
           find.byType(RichText),
         )) {
@@ -546,6 +540,13 @@ void main() {
     }
   });
 }
+
+/// Les paragraphes de plusieurs mots arabes : un verset, pas un nom de sourate.
+List<String> _motsArabes(WidgetTester tester) => <String>[
+  for (final RichText r in tester.widgetList<RichText>(find.byType(RichText)))
+    if (RegExp(r'[\u0621-\u064a]').allMatches(r.text.toPlainText()).length > 25)
+      r.text.toPlainText(),
+];
 
 /// Les familles effectives des morceaux de texte qui portent les signes
 /// propres au KFGQPC (le style de chaque morceau herite de ses parents).

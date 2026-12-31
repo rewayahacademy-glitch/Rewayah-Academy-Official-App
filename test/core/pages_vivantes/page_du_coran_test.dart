@@ -166,9 +166,35 @@ void main() {
     final Iterable<RegExpMatch> polices = RegExp(
       r'url\(\.\./assets/(assets/fonts/[^)]+)\)',
     ).allMatches(page);
-    expect(polices, hasLength(3));
+    expect(polices, hasLength(2));
     for (final RegExpMatch p in polices) {
       expect(File(p.group(1)!).existsSync(), isTrue, reason: p.group(1));
+    }
+  });
+
+  test('aucun mot arabe avant son ecriture (directeur, 31/12/2026)', () {
+    for (final String f in <String>[
+      'coran',
+      'ablutions',
+      'priere',
+      'lettres',
+    ]) {
+      final String p = File('$_dossier/$f.html').readAsStringSync();
+      // Les deux ecritures arabes ne sont pas dans le style : elles n'existent
+      // qu'une fois arrivees, et la page ne s'ouvre pas avant.
+      expect(
+        p,
+        isNot(matches(RegExp('@font-face\\{font-family:"?(Uthmanic|Taha)'))),
+        reason: f,
+      );
+      for (final String police in <String>[
+        'UthmanicHafs-v-3.0.ttf',
+        'UthmanTahaNaskh-Regular.otf',
+      ]) {
+        expect(p, contains(police), reason: f);
+        expect(File('assets/fonts/$police').existsSync(), isTrue);
+      }
+      expect(p, contains('Réessayer'), reason: f);
     }
   });
 

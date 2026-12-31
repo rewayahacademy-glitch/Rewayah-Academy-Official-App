@@ -4064,6 +4064,7 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get homme => 'رجل';
 	@override String get femme => 'امرأة';
 	@override String get jouer => 'العب';
+	@override String get jeu => 'لعبة';
 	@override String get jouerDetail => 'العب بنقاط الحروف';
 	@override String jouerLivre({required Object livre}) => 'العب مع بلال وخديجة: ⁨${livre}⁩';
 	@override String get ecouter => 'استمع';

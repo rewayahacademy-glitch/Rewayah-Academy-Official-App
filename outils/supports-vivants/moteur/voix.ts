@@ -1,8 +1,10 @@
 /**
  * Le son d'une leçon : un seul fichier de voix par ton (on n'en charge qu'un), un petit fichier de bruits, et les mesures de chaque
- * réplique (mots, lèvres, force). Sans son (coupé, bloqué, pas chargé), tout avance au même rythme, en silence, avec le texte.
+ * réplique (mots, lèvres, force). Sans son (coupé, bloqué, pas chargé), Bilal et Khadija avancent au même rythme, en silence, avec leur texte.
+ * La voix d'un vrai lecteur, elle, ne s'avance jamais en silence : `sonOuvert` avant chaque phrase, `veiller` pendant, et `SonFerme` s'il se ferme.
  */
-import { maintenant } from "./base";
+import { chaque, maintenant } from "./base";
+import { decoder as decoderSans, passages, prendre } from "./passage";
 
 export type Mesure = {
   /** Début dans le fichier et durée, en secondes. */
@@ -23,21 +25,51 @@ const REPERE = 0.1;
 const decalageDe = (t: AudioBuffer) => { const d = t.getChannelData(0), n = Math.min(d.length, Math.round(0.3 * t.sampleRate)); for (let i = 0; i < n; i++) if (Math.abs(d[i]) > 0.3) return i / t.sampleRate - REPERE; return 0; };
 export const son = { coupe: false, /** La planche de la classe ne fait aucun bruit : c'est l'enseignant qui parle. */ planche: false };
 
-/** À appeler dans un toucher : les téléphones n'autorisent le son qu'après un geste. */
+/** Le son est-il ouvert ? Un appel, une alarme, un assistant vocal peuvent le fermer à tout moment, et la page, elle, reste à l'écran. */
+export const sonOuvert = () => ctx?.state === "running";
+/** À appeler dans un toucher : les téléphones n'autorisent le son qu'après un geste. Un son que l'appareil a fermé pour de bon s'ouvre à neuf ; ce qui est déjà chargé sert encore. */
 export const reveiller = () => {
+  if (sonOuvert()) return;
   try {
     // iPhone : le son doit sortir même quand le bouton « silencieux » est mis, comme une vidéo.
     const nav = navigator as any; if (nav.audioSession) nav.audioSession.type = "playback";
-    if (!ctx) { const A = window.AudioContext || (window as any).webkitAudioContext; if (!A) return; ctx = new A(); gain = ctx.createGain(); gain.connect(ctx.destination); bruits_ = ctx.createGain(); bruits_.connect(gain); }
-    if (ctx.state !== "running") void ctx.resume();
+    if (!ctx || ctx.state === "closed") { const A = window.AudioContext || (window as any).webkitAudioContext; if (!A) return; ctx = new A(); gain = ctx.createGain(); gain.gain.value = son.coupe ? 0 : 1; gain.connect(ctx.destination); bruits_ = ctx.createGain(); bruits_.connect(gain); }
+    if (ctx.state !== "running") void (ctx.resume() as Promise<void> | undefined)?.catch(() => {});
     const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start();
   } catch { /* pas de son : la leçon marche en silence */ }
 };
+/** Le premier toucher vient d'ouvrir le son : un téléphone met un instant à le donner. On l'attend (une seconde et demie au plus), pour ne jamais dire un verset en silence. */
+export const sonPret = async () => { reveiller(); for (let i = 0; i < 100 && ctx && !sonOuvert(); i++) await new Promise((r) => setTimeout(r, 15)); return sonOuvert(); };
+/** L'heure du son : elle s'arrête quand il se tait. Les mots d'un lecteur s'allument à cette heure-là, pas à celle de la page. */
+export const heureDuSon = () => ctx?.currentTime ?? 0;
+/** Le son s'est fermé : rien ne s'allume plus, et on le dit. Jamais un verset, ni une parole, en silence. */
+export class SonFerme extends Error {}
+/** La voix d'un lecteur n'arrive pas (pas de réseau, un site qui ne répond pas). Rien ne s'allume et rien ne se compte : on n'a pas entendu. */
+export class SonAbsent extends Error {}
+/**
+ * À poser quand la voix d'un vrai lecteur part : `ferme` est appelée, une fois, dès que le son se ferme ; ou dès que son horloge ne bouge plus depuis
+ * une seconde, car un appareil peut dire « ouvert » un son que plus personne n'entend. Rend de quoi ne plus surveiller.
+ */
+export const veiller = (ferme: () => void) => {
+  let t = -1, vu = 0; const stop = chaque(() => {
+    const c = ctx, ici = maintenant(); if (c && c.state === "running") { if (c.currentTime !== t) { t = c.currentTime; vu = ici; return; } if (ici - vu < 1) return; ctx = null; void c.close().catch(() => {}); }
+    stop(); ferme();
+  }); return stop;
+};
 export const couper = (oui: boolean) => { son.coupe = oui; if (gain && ctx) gain.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.03); };
-document.addEventListener("visibilitychange", () => { if (ctx && !document.hidden && ctx.state === "suspended") void ctx.resume(); });
+document.addEventListener("visibilitychange", () => { if (ctx && !document.hidden && ctx.state === "suspended") void ctx.resume().catch(() => {}); });
+
+/** Les passages d'une longue lecture (passage.ts) : les derniers versets entendus (« 112:1 ») restent en mémoire, les autres s'en vont ; une parole, elle, reste. Un passage demandé deux fois ne se prend qu'une. */
+const GARDES = 8, recents: string[] = [], enRoute = new Map<string, Promise<boolean>>();
+const passage = (nom: string): Promise<boolean> => {
+  const i = recents.indexOf(nom); if (i >= 0) recents.splice(i, 1); if (nom.includes(":")) recents.push(nom); if (tampons.has(nom)) return Promise.resolve(true);
+  if (!enRoute.has(nom)) enRoute.set(nom, prendre(passages.get(nom)!, ctx).then(({ son: s, t0 }) => { tampons.set(nom, s); decalages.set(nom, -t0); while (recents.length > GARDES) { const x = recents.shift()!; tampons.delete(x); decalages.delete(x); } return true; }).catch((e) => { console.warn("son absent :", nom, e); return false; }).finally(() => enRoute.delete(nom)));
+  return enRoute.get(nom)!;
+};
 
 /** Charge un fichier de son en montrant où il en est (0 à 1). Rend faux si le son ne vient pas. */
 export const charger = async (url: string, poids: number, avance: (k: number) => void = () => {}): Promise<boolean> => {
+  if (passages.has(url)) return passage(url);
   if (tampons.has(url)) { avance(1); return true; }
   const lis = async (frais?: boolean) => {
     const r = await fetch(url, frais ? { cache: "reload" } : undefined); if (!r.ok) throw new Error(String(r.status));
@@ -52,8 +84,7 @@ export const charger = async (url: string, poids: number, avance: (k: number) =>
   try {
     // Un son qui n'a pas le poids annoncé vient d'une ancienne version, restée dans la mémoire du téléphone : on le redemande.
     let brut = await lis(); if (poids && brut.byteLength !== poids) brut = await lis(true);
-    if (!ctx) return false;
-    const c = ctx, t = await new Promise<AudioBuffer>((ok, non) => { const p = c.decodeAudioData(brut, ok, non); if (p && (p as any).catch) (p as any).catch(non); });
+    const t = await decoderSans(brut, ctx);
     tampons.set(url, t); decalages.set(url, decalageDe(t)); avance(1); return true;
   } catch (e) { console.warn("son absent :", url, e); avance(1); return false; }
 };
@@ -113,12 +144,28 @@ export const jouerTampon = (t: AudioBuffer, volume = 1): number => {
 };
 /** Le même geste, pour un son rangé dans un fichier déjà chargé : `a` son début, `d` sa durée. */
 export const pret = (url: string) => tampons.has(url);
-export const jouerExtrait = (url: string, a: number, d: number, volume = 1, doux = false): number => {
+/** `aigus` : de combien les aigus sont relevés (en décibels), pour une voix publiée trop sourde ; le fichier, lui, ne change pas. */
+export const jouerExtrait = (url: string, a: number, d: number, volume = 1, doux = false, aigus = 0): number => {
   const t = tampons.get(url); if (!t || !ctx || !gain || ctx.state !== "running") return 0; try { lecteurSrc?.stop(); } catch { /* déjà fini */ }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; bords(g, ctx, d, volume, doux); s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", d); return d;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; bords(g, ctx, d, volume, doux); if (aigus) { const f = ctx.createBiquadFilter(); f.type = "highshelf"; f.frequency.value = 2200; f.gain.value = aigus; s.connect(f); f.connect(g); } else s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", d); return d;
 };
 export const taireLecteur = () => { if (!lecteurSrc) return; try { lecteurSrc.stop(); } catch { /* déjà fini */ } lecteurSrc = null; lecteurSeTait(); };
 export const contexte = () => ctx;
+/**
+ * Un passage d'un son déjà là, dit plus lentement ou plus vite, **sans changer la hauteur de la voix** : on recolle de courts morceaux là où ils se
+ * ressemblent. Rend l'adresse du passage ainsi fait (il commence à zéro). À la vitesse normale, on ne s'en sert pas : le son reste celui du lecteur.
+ */
+const etires: string[] = [];
+export const aLaVitesse = (url: string, a: number, b: number, vitesse: number): string => {
+  const nom = `${url}|${a.toFixed(2)}|${b.toFixed(2)}|${vitesse}`, t = tampons.get(url); if (!t || !ctx || tampons.has(nom)) return nom;
+  const sr = t.sampleRate, de = Math.max(0, Math.round((a + (decalages.get(url) ?? 0)) * sr)), x = t.getChannelData(0).subarray(de, Math.min(t.length, de + Math.round((b - a) * sr))), H = Math.round(sr * 0.02), S = Math.round(sr * 0.01), n = Math.ceil(x.length / vitesse), y = new Float32Array(n + 2 * H), F = Float32Array.from({ length: 2 * H }, (_, i) => 0.5 - 0.5 * Math.cos((Math.PI * i) / H));
+  for (let k = 0, naturel = 0; k * H < n; k++) {
+    const vise = Math.round(k * H * vitesse); let ici = vise;
+    if (k) { let mieux = -Infinity; for (let d = -S; d <= S; d += 4) { const o = vise + d; if (o < 0) continue; let c = 0; for (let i = 0; i < H; i += 4) c += (x[o + i] ?? 0) * (x[naturel + i] ?? 0); if (c > mieux) { mieux = c; ici = o; } } }
+    for (let i = 0; i < 2 * H; i++) y[k * H + i] += (x[ici + i] ?? 0) * (k || i >= H ? F[i] : 1); naturel = ici + H;
+  }
+  const T = ctx.createBuffer(1, n, sr); T.getChannelData(0).set(y.subarray(0, n)); tampons.set(nom, T); decalages.set(nom, 0); etires.push(nom); while (etires.length > 6) { const v = etires.shift()!; tampons.delete(v); decalages.delete(v); } return nom;
+};
 
 // ───────── Les bruits ─────────
 export type Bruits = { fichier: string; poids: number; b: Record<string, [number, number, number]> };

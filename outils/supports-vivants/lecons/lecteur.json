@@ -5,7 +5,8 @@
     "hisn": { "qui": "Hamad ad-Durayhim", "quoi": "Hisn al-Muslim, lu invocation par invocation", "ou": "archive.org", "url": "https://archive.org/details/mp3-smart-muzakir", "droits": "Domaine public (Public Domain Mark 1.0) : on peut la copier et la publier. La même lecture est sur IslamHouse.com (audios/263352)" },
     "livret": { "qui": "La bibliothèque des livres lus", "quoi": "« La description de la prière du Prophète ﷺ », livret du cheikh Ibn Baz, lu à voix haute", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ar/audios/213201/" },
     "bitar": { "qui": "Rima Bitar, professeure d'arabe", "quoi": "« The Arabic Alphabet », les vingt-huit lettres, une par une", "ou": "archive.org", "url": "https://archive.org/details/TheArabicAlphabet2", "droits": "CC0 1.0 (domaine public) : on peut la copier et la publier sans rien demander" },
-    "minshawi": { "qui": "Cheikh Muhammad Siddîq al-Minshâwî", "quoi": "Le mushaf enseignant : il lit, des enfants répètent", "ou": "IslamHouse.com", "url": "https://api3.islamhouse.com/v3/paV29H2gm56kvLPy/quran/get-recitation/422812/ar/json" }
+    "minshawi": { "qui": "Cheikh Muhammad Siddîq al-Minshâwî", "quoi": "Le mushaf enseignant : il lit, des enfants répètent", "ou": "IslamHouse.com", "url": "https://api3.islamhouse.com/v3/paV29H2gm56kvLPy/quran/get-recitation/422812/ar/json" },
+    "minshawi-entier": { "qui": "Cheikh Muhammad Siddîq al-Minshâwî", "quoi": "« Rewayat Hafs A'n Assem - Educateur » : il lit, des enfants répètent. Une sourate par fichier, lu chez qui le publie", "ou": "mp3quran.net", "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/", "droits": "La page « confidentialité » du site ouvre ses fichiers et ses liens à tous (www.mp3quran.net/ar/privacy, lue le 22/12/2026). Ce n'est pas l'avis d'un juriste" }
   },
   "extraits": {
     "p-bismillah": ["hisn", "muzakir/12.mp3", 5.5, 6.75, { "net": 24, "aigus": 0 }],

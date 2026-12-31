@@ -315,7 +315,8 @@ void main() {
       (Size(360, 640), .83),
       (Size(360, 560), .70),
       (Size(412, 732), .86),
-      (Size(320, 568), .80),
+      // La premiere page a maintenant « Jouer », comme les lecons (31/12/2026).
+      (Size(320, 568), .74),
       (Size(568, 320), .94),
     ]) {
       testWidgets(
@@ -558,6 +559,21 @@ void main() {
     }
   }
 
+  testWidgets('la premiere page ouvre la lecon avec Bilal et Khadija', (
+    WidgetTester tester,
+  ) async {
+    final FauxCadrePageVivante cadre = FauxCadrePageVivante();
+    await _monter(tester, AppRole.student, adresse, <Override>[
+      ..._bibliotheque(),
+      cadrePageVivanteProvider.overrideWithValue(cadre),
+    ]);
+    await tester.tap(find.byKey(LecteurLivrePage.jouerKey));
+    await attendreLeJeu(tester);
+    expect(find.byType(PageVivanteLivre), findsOneWidget);
+    expect(cadre.pages.single.path, '/supports/lettres.html');
+    expect(cadre.pages.single.queryParameters['ton'], 'enfant');
+  });
+
   for (final AppRole role in <AppRole>[
     AppRole.student,
     AppRole.guardian,
@@ -569,9 +585,10 @@ void main() {
     ) async {
       await _monter(tester, role, adresse, _bibliotheque());
       final Finder jouer = find.byKey(LecteurLivrePage.jouerKey);
-      // La page d'ouverture et l'annonce du chapitre 1 n'ont pas de jeu.
+      // La page d'ouverture et l'annonce du chapitre 1 ouvrent la lecon avec
+      // Bilal et Khadija : « Jouer » s'y voit aussi (directeur, 31/12/2026).
       for (int i = 0; i < 2; i++) {
-        expect(jouer, findsNothing);
+        expect(jouer, findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
         await tester.pumpAndSettle();
       }
