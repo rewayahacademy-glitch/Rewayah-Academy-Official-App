@@ -47,8 +47,8 @@ String libelleStatutEleve(StatutEleveSeance statut, {bool apresFin = false}) =>
     ? switch (statut) {
         StatutEleveSeance.connecte => t.salle.seance.statutFin.present,
         StatutEleveSeance.pasEncoreConnecte => t.salle.seance.statutFin.absent,
-        StatutEleveSeance.connexionInterrompue =>
-          t.salle.seance.statutFin.parti,
+        StatutEleveSeance.connexionInterrompue ||
+        StatutEleveSeance.parti => t.salle.seance.statutFin.parti,
       }
     : switch (statut) {
         StatutEleveSeance.connecte => t.salle.seance.statut.connecte,
@@ -56,6 +56,7 @@ String libelleStatutEleve(StatutEleveSeance statut, {bool apresFin = false}) =>
           t.salle.seance.statut.pasEncoreConnecte,
         StatutEleveSeance.connexionInterrompue =>
           t.salle.seance.statut.connexionInterrompue,
+        StatutEleveSeance.parti => t.salle.seance.statutFin.parti,
       };
 
 /// La cle d'un inscrit dans le panneau : son identifiant d'academie ; a
@@ -70,6 +71,7 @@ TonEtat _tonStatut(StatutEleveSeance statut, {bool apresFin = false}) =>
         apresFin ? TonEtat.neutre : TonEtat.avertissement,
       StatutEleveSeance.connexionInterrompue =>
         apresFin ? TonEtat.neutre : TonEtat.alerte,
+      StatutEleveSeance.parti => TonEtat.neutre,
     };
 
 AppInkColor _encreStatut(
@@ -82,6 +84,7 @@ AppInkColor _encreStatut(
     apresFin ? palette.inkMuted : palette.inkWarning,
   StatutEleveSeance.connexionInterrompue =>
     apresFin ? palette.inkMuted : palette.inkAlert,
+  StatutEleveSeance.parti => palette.inkMuted,
 };
 
 /// La couleur de la pastille. L'attente se lit jaune orange (images) : le

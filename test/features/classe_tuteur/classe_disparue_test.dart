@@ -33,6 +33,9 @@ import '../../support/monter_admin_demo.dart' show stabiliser;
 import 'support_classe.dart';
 
 class _VeillePilotee implements PortVeille {
+  @override
+  Future<bool> serveurRepond() async => true;
+
   // Ferme par `addTearDown` dans chaque test.
   // ignore: close_sinks
   final StreamController<SignalVeille> flux =

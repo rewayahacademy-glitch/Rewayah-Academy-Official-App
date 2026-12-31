@@ -127,8 +127,12 @@ class BlocObservationClasse extends ConsumerWidget {
     required this.seance,
     required this.etat,
     required this.presence,
+    this.apresRejoindre = false,
     super.key,
   });
+
+  /// Vrai sous « Rejoindre la salle » : observer passe en second.
+  final bool apresRejoindre;
 
   /// La classe.
   final String classeId;
@@ -186,6 +190,7 @@ class BlocObservationClasse extends ConsumerWidget {
       case ObservationPossible():
         return _Possible(
           disponibilite: disponibilite,
+          secondaire: apresRejoindre,
           onObserver: () => _ouvrir(context, aide: false),
           onCommentCaMarche: () => _ouvrir(context, aide: true),
         );
@@ -227,8 +232,10 @@ class _Possible extends StatelessWidget {
     required this.disponibilite,
     required this.onObserver,
     required this.onCommentCaMarche,
+    required this.secondaire,
   });
 
+  final bool secondaire;
   final ObservationPossible disponibilite;
   final VoidCallback onObserver;
   final VoidCallback onCommentCaMarche;
@@ -243,6 +250,9 @@ class _Possible extends StatelessWidget {
       children: <Widget>[
         ActionPrincipale(
           libelle: t.classe.observer,
+          niveau: secondaire
+              ? NiveauAction.secondaire
+              : NiveauAction.principale,
           fleche: true,
           onPress: onObserver,
         ),

@@ -1484,7 +1484,8 @@ void main() {
         find.text(
           LibellesGroupe.insecable(t.cartesEleve.demainA(heure: '00:00')),
         ),
-        findsOneWidget,
+        // Sur la carte et sous le prenom : la meme heure, la meme ville.
+        findsNWidgets(2),
       );
       expect(find.textContaining(ville), findsOneWidget);
     });
@@ -1911,7 +1912,7 @@ void main() {
 
     for (final double echelle in const <double>[1, 2]) {
       for (final (int jours, String mot) in const <(int, String)>[
-        (1, 'يوم'),
+        (1, 'غدًا'),
         (2, 'يومين'),
         (3, 'أيام'),
         (11, 'يومًا'),

@@ -93,7 +93,7 @@ List<LigneHeure> lignesInterlocuteurs(
   DateTime instantUtc,
 ) {
   final FuseauVu? moi = lus.moi;
-  bool memeQueMoi(FuseauVu f) => moi != null && f.memeHeureQue(moi);
+  bool memeQueMoi(FuseauVu f) => memeHeureQueLaMienne(f, instantUtc, moi: moi);
   final List<LigneHeure> lignes = <LigneHeure>[];
   final EnseignantInterlocuteur? e = lus.enseignant;
   final FuseauVu? fe = e?.fuseau;
@@ -146,7 +146,7 @@ LigneHeure? _ligneMecque(
 }) {
   final FuseauVu? a = horlogeAcademie;
   if (a == null) return null;
-  if (moi != null && a.memeHeureQue(moi)) return null;
+  if (memeHeureQueLaMienne(a, instantUtc, moi: moi)) return null;
   if (dejaDonnees.any((LigneHeure l) => l.fuseau == a.fuseau)) return null;
   final String? heure = a.heureA(instantUtc);
   if (heure == null) return null;
@@ -219,7 +219,11 @@ class HeureDouble extends StatelessWidget {
   }
 
   Widget _corps(BuildContext context, InterlocuteursClasse? lus) {
-    final String libelleMoi = tutoiement
+    // L'heure de l'appareil se dit comme telle, jamais sous le nom de la ville.
+    final bool appareil = appareilPlutotQueVille(instantUtc);
+    final String libelleMoi = appareil
+        ? t.tuteur.accueil.heureAppareil
+        : tutoiement
         ? t.accessibilite.tutoiement.tonHeure
         : t.tc.groupe.horloges.chezVous;
     final FuseauVu? fm = lus?.moi;
@@ -228,6 +232,12 @@ class HeureDouble extends StatelessWidget {
             libelle: libelleMoi,
             heure: moi!.heureLocaleRendue,
             ville: moi!.libelleVille,
+          )
+        : appareil
+        ? LigneHeure(
+            libelle: libelleMoi,
+            heure: heureChezMoi(instantUtc),
+            ville: '',
           )
         : fm == null
         ? null
@@ -239,7 +249,11 @@ class HeureDouble extends StatelessWidget {
     final List<LigneHeure> autres = lus != null
         ? lignesInterlocuteurs(lus, instantUtc)
         : <LigneHeure>[
-            if (classe != null && classe!.fuseauIana != moi?.fuseauIana)
+            if (classe != null &&
+                classe!.fuseauIana != moi?.fuseauIana &&
+                (moi == null ||
+                    !appareil ||
+                    classe!.heureLocaleRendue != moi!.heureLocaleRendue))
               LigneHeure(
                 libelle: libelleHeureDeLaClasse(classe!.fuseauIana),
                 heure: classe!.heureLocaleRendue,

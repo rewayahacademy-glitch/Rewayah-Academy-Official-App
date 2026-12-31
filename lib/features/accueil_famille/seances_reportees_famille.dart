@@ -18,6 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_seances_reportees.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -50,14 +52,46 @@ import '../admin_planning/feuille_nouvelle_date.dart' show quandSeanceReportee;
 }
 
 /// Les seances reportees de [eleveId] (le tuteur), ou de la personne
-/// connectee elle-meme quand [eleveId] est nul (l'eleve adulte). Pose son
+/// connectee elle-meme ([BlocSeancesReporteesFamille.lesMiennes]). Pose son
 /// propre ecart au-dessus quand il a quelque chose a dire.
 class BlocSeancesReporteesFamille extends ConsumerWidget {
   /// Cree le bloc.
-  const BlocSeancesReporteesFamille({super.key, this.eleveId});
+  const BlocSeancesReporteesFamille({
+    super.key,
+    this.eleveId,
+    this.enTete = false,
+  }) : _lesMiennes = false;
+
+  /// Celles de la personne connectee seulement : l'eleve ne lit pas celles de
+  /// ses freres et soeurs, que le serveur rend au foyer. Session illisible :
+  /// rien.
+  const BlocSeancesReporteesFamille.lesMiennes({super.key})
+    : eleveId = null,
+      enTete = false,
+      _lesMiennes = true;
+
+  final bool _lesMiennes;
+
+  /// En tete d'une page : l'ecart se pose dessous.
+  final bool enTete;
+
+  EdgeInsets get _ecart => enTete
+      ? const EdgeInsets.only(bottom: AppSpacing.lg)
+      : const EdgeInsets.only(top: AppSpacing.lg);
 
   /// L'eleve dont on lit les seances ; nul : toutes celles de la personne.
   final String? eleveId;
+
+  static String _moi(WidgetRef ref) {
+    try {
+      return ref.watch(
+            sessionProvider.select((SessionState s) => s.profileId),
+          ) ??
+          '';
+    } on Object {
+      return '';
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,7 +100,7 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
     );
     if (lecture.hasError && !lecture.hasValue) {
       return Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        padding: _ecart,
         child: EtatSysteme(
           key: const ValueKey<String>('famille-seances-reportees-erreur'),
           nature: NatureEtat.echecServeur,
@@ -75,7 +109,9 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
         ),
       );
     }
-    final String? eleve = eleveId;
+    final String? eleve = _lesMiennes && lecture.value?.isNotEmpty == true
+        ? _moi(ref)
+        : eleveId;
     final List<ReportFamille> reports = <ReportFamille>[
       for (final ReportFamille r in lecture.value ?? const <ReportFamille>[])
         if (eleve == null || r.eleves.contains(eleve)) r,
@@ -83,7 +119,7 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
     if (reports.isEmpty) return const SizedBox.shrink();
     final TextTheme textes = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      padding: _ecart,
       child: PileCartes(
         key: const ValueKey<String>('famille-seances-reportees'),
         children: <Widget>[

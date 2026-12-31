@@ -4472,6 +4472,13 @@ class _CoquilleSecondaire extends ConsumerWidget {
     final bool rechercheServie =
         espaceRecherche != null &&
         (ref.watch(rechercheServieProvider(espaceRecherche)).value ?? false);
+    final AppRole roleDuHalo = espaceEleve ? AppRole.student : effectif;
+    final bool eleveAdulte =
+        espaceEleve ||
+        SessionState.barreEleveAdultePour(
+          effectif,
+          eleveAutonome: session.eleveAutonome,
+        );
     // H19-G (enseignant S2-7) : les pages hors des onglets (le Compte, une
     // page d'une seance, la recherche) ont le meme retour que la coquille du
     // role : la touche retour du systeme et le glissement depuis le bord.
@@ -4481,24 +4488,65 @@ class _CoquilleSecondaire extends ConsumerWidget {
         aLaRacine: false,
         child: RaccourciRecherche(
           actif: rechercheServie && avecRaccourciRecherche,
-          child: NavShell(
-            destinations: destinations,
-            indexActif: actif == -1 ? null : actif,
-            onAller: aller,
-            secondaires: secondairesPour(role: effectif),
-            onAllerSecondaire: aller,
-            masquerBarreBasse: Routes.estTacheFocalisee(chemin ?? ''),
-            // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
-            libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
-            onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-            entreeEspace: entreeBureauDeLaDirection(capsBureau),
-            // Le contexte ecrit sous le nom, quand la personne en a plusieurs.
-            contexte: contexteEcrit(ref),
-            child: child,
+          // Le meme halo que sur les onglets : l'avis « La salle est ouverte »
+          // se replie dans ce rond, sur un livre ou un jeu aussi.
+          child: HaloVivant(
+            source: _sourceSalle(roleDuHalo, eleveAdulte: eleveAdulte),
+            notifications: _haloDeLaCloche(
+              ref,
+              eleveAdulte
+                  ? Routes.eleveNotifications
+                  : Routes.notificationsPour(roleDuHalo),
+            ),
+            construire: (BuildContext _, EtatHaloCompte? halo) => NavShell(
+              halo: halo,
+              onHaloTouche: (EtatHaloCompte h) => _haloTouche(ref, h),
+              destinations: destinations,
+              indexActif: actif == -1 ? null : actif,
+              onAller: aller,
+              secondaires: secondairesPour(role: effectif),
+              onAllerSecondaire: aller,
+              masquerBarreBasse: Routes.estTacheFocalisee(chemin ?? ''),
+              // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
+              libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
+              onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+              entreeEspace: entreeBureauDeLaDirection(capsBureau),
+              // Le contexte ecrit sous le nom, quand la personne en a plusieurs.
+              contexte: contexteEcrit(ref),
+              child: child,
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// Le halo tire de la cloche ; sans cloche (l'eleve mineur), aucune lecture.
+EtatHaloCompte? _haloDeLaCloche(WidgetRef ref, String? cheminCloche) =>
+    cheminCloche == null
+    ? null
+    : haloDepuisNotifications(
+        ref.watch(notificationsTuteurProvider),
+        cheminNotifications: cheminCloche,
+        vues: ref.watch(nouveautesVuesProvider),
+        luesAnticipees: ref.watch(lecturesAnticipeesProvider),
+      );
+
+/// Le calcul de « la salle est ouverte » de chaque role.
+SourceSalle? _sourceSalle(AppRole role, {required bool eleveAdulte}) =>
+    switch (role) {
+      AppRole.guardian => SourceSalle.foyer,
+      AppRole.teacher => SourceSalle.journee,
+      AppRole.student when eleveAdulte => SourceSalle.adulte,
+      AppRole.student => SourceSalle.eleve,
+      _ => null,
+    };
+
+/// Toucher le cercle : « Nouveau » est vu et s'eteint ; Urgent reste.
+void _haloTouche(WidgetRef ref, EtatHaloCompte h) {
+  if (h.nature == NatureHalo.nouveau) {
+    ref.read(nouveautesVuesProvider.notifier).marquer(h.idsNonLus);
   }
 }
 
@@ -4601,34 +4649,18 @@ class _CoquilleNavigation extends ConsumerWidget {
     final bool surNotifications = chemin == cheminCloche;
     // NAV-REFONTE 2a : le halo du cercle Compte, tire de la meme liste que la
     // cloche ; sans cloche (l'eleve mineur), aucune lecture, aucun halo.
-    final EtatHaloCompte? haloCloche = cheminCloche == null
-        ? null
-        : haloDepuisNotifications(
-            ref.watch(notificationsTuteurProvider),
-            cheminNotifications: cheminCloche,
-            vues: ref.watch(nouveautesVuesProvider),
-            luesAnticipees: ref.watch(lecturesAnticipeesProvider),
-          );
+    final EtatHaloCompte? haloCloche = _haloDeLaCloche(ref, cheminCloche);
 
     // NAV-REFONTE 2b : le halo vert de la salle ouverte s'ajoute, lu dans le
     // calcul unique du role ; un seul halo, Urgent puis salle puis Nouveau.
     final Widget coquille = HaloVivant(
-      source: switch (role) {
-        AppRole.guardian => SourceSalle.foyer,
-        AppRole.teacher => SourceSalle.journee,
-        AppRole.student when eleveAdulte => SourceSalle.adulte,
-        _ => null,
-      },
+      source: _sourceSalle(role, eleveAdulte: eleveAdulte),
       notifications: haloCloche,
       construire: (BuildContext _, EtatHaloCompte? halo) => NavShell(
         halo: halo,
         onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
         // Toucher le cercle : « Nouveau » est vu et s'eteint ; Urgent reste.
-        onHaloTouche: (EtatHaloCompte h) {
-          if (h.nature == NatureHalo.nouveau) {
-            ref.read(nouveautesVuesProvider.notifier).marquer(h.idsNonLus);
-          }
-        },
+        onHaloTouche: (EtatHaloCompte h) => _haloTouche(ref, h),
         destinations: visibles,
         indexActif: surNotifications
             ? null

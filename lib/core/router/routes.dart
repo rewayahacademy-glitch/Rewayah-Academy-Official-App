@@ -608,6 +608,14 @@ abstract final class Routes {
     return segments.length >= 2 && segments[segments.length - 2] == 'messages';
   }
 
+  /// Vrai pendant un paiement (la recharge et son resultat) : aucun avis
+  /// n'invite a partir.
+  static bool estPaiement(String chemin) {
+    final String page = Uri.parse(chemin).path;
+    return page.startsWith(tuteurFoyerRecharge) ||
+        page.startsWith(eleveFinancesRecharge);
+  }
+
   static bool estTacheFocalisee(String chemin) =>
       chemin == tuteurAjouterEnfant ||
       chemin.startsWith('$tuteurAppairer/') ||

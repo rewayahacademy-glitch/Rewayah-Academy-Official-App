@@ -70,14 +70,22 @@ EtatPastilleSeance? pastilleDe(StatutSeance statut) => switch (statut) {
   _ => null,
 };
 
-/// Le mot du statut d'une seance du planning.
-String libelleStatutPlanning(StatutSeance statut) => switch (statut) {
+/// Le mot du statut d'une seance du planning. Une seance que personne n'a donnee
+/// est reportee, sauf quand aucun eleve ne pouvait y entrer ([r]).
+String libelleStatutPlanning(
+  StatutSeance statut, [
+  RemplacementSeanceDirection? r,
+]) => switch (statut) {
   StatutSeance.planifiee => t.admin.planning.statutPrevue,
   StatutSeance.preflight => t.admin.planning.statutPreparation,
   StatutSeance.enCours => t.etat.enDirect,
   StatutSeance.terminee => t.admin.planning.statutTerminee,
   StatutSeance.incidentTechnique => t.admin.planning.statutIncident,
-  StatutSeance.enseignantAbsent => t.admin.planning.statutEnseignantAbsent,
+  StatutSeance.enseignantAbsent => switch (r?.etat) {
+    EtatRemplacementSeance.sansEleveAccesSuspendu ||
+    EtatRemplacementSeance.sansEleveAucun => t.snt.regles.nonTenue,
+    _ => t.admin.planning.statutReportee,
+  },
   StatutSeance.eleveAbsent => t.admin.planning.statutEleveAbsent,
   StatutSeance.annulee || StatutSeance.annuleeTard => t.etat.seanceAnnulee,
 };

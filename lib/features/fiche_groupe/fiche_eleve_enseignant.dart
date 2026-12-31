@@ -20,6 +20,7 @@ import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/suivi/port_suivi_pedagogique.dart';
 import '../../core/suivi/texte_programme.dart';
@@ -37,6 +38,7 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../foyer/photo_eleve.dart';
+import '../point_seance/cartes_cahier.dart' show phraseReponsePoint;
 import '../point_seance/historique_seances.dart';
 import '../protection_enfants/notice_securite_enfant.dart';
 import 'etape_eleve.dart';
@@ -443,7 +445,9 @@ class BlocEtapeEleve extends ConsumerWidget {
   }
 }
 
-/// Ce que le dernier cahier a note pour un eleve : les objectifs de l'etape a
+/// Ce que le dernier point de fin de seance dit a renforcer, ou l'ancien cahier
+/// s'il est plus recent (le meme « A renforcer » que l'historique, dessous) :
+/// les objectifs de l'etape a
 /// renforcer et « Pret pour le petit bilan », avec la date de la seance.
 /// Pendant la lecture, rien ne s'affiche, comme l'etape ; une lecture en echec
 /// le dit comme une panne (jamais « rien a renforcer »), et la ligne relit au
@@ -482,12 +486,17 @@ class BlocObservationsEleve extends ConsumerWidget {
     final AsyncValue<Map<String, ObservationsEleve>> lues = ref.watch(
       observationsClasseProvider(groupeId),
     );
-    if (lues.isLoading && !lues.hasValue && !lues.hasError) {
+    final AsyncValue<HistoriqueSeances?> histo = ref.watch(
+      historiqueSeancesProvider(studentId),
+    );
+    if ((lues.isLoading && !lues.hasValue && !lues.hasError) ||
+        (histo.isLoading && !histo.hasValue && !histo.hasError)) {
       return lignesAvant.isEmpty
           ? const SizedBox.shrink()
           : GroupeReglages(lignes: lignesAvant);
     }
-    if (lues.hasError && !lues.hasValue) {
+    if ((lues.hasError && !lues.hasValue) ||
+        (histo.hasError && !histo.hasValue)) {
       return GroupeReglages(
         key: echecKey,
         lignes: <LigneRubrique>[
@@ -496,13 +505,23 @@ class BlocObservationsEleve extends ConsumerWidget {
             icone: AppIcons.marqueur,
             libelle: t.cahierC3.renforcerTitre,
             legende: t.enseignant.eleve.renforcerIllisible,
-            onPress: () => ref.invalidate(observationsClasseProvider(groupeId)),
+            onPress: () => ref
+              ..invalidate(observationsClasseProvider(groupeId))
+              ..invalidate(historiqueSeancesProvider(studentId)),
           ),
         ],
       );
     }
     final ObservationsEleve? o = lues.value?[studentId];
-    if (o == null) {
+    // Le plus recent des deux dit ou en est l'eleve.
+    final SeancePassee? point = switch (histo.value?.derniereReponse) {
+      final SeancePassee p when o == null || !p.debut.isBefore(o.notees) => p,
+      _ => null,
+    };
+    final bool pointARenforcer = point?.reponse == ReponsePoint.aRenforcer;
+    if (point == null
+        ? o == null
+        : !pointARenforcer && !(o?.pretBilan ?? false)) {
       return GroupeReglages(
         key: videKey,
         lignes: <LigneRubrique>[
@@ -515,7 +534,7 @@ class BlocObservationsEleve extends ConsumerWidget {
         ],
       );
     }
-    final DateTime d = o.notees;
+    final DateTime d = point?.debut ?? o!.notees;
     final String notees = LibellesGroupe.insecable(
       t.enseignant.eleve.renforcerNotees(
         numero: '${d.day}',
@@ -531,14 +550,18 @@ class BlocObservationsEleve extends ConsumerWidget {
           icone: AppIcons.marqueur,
           libelle: t.cahierC3.renforcerTitre,
           legende: <String>[
-            if (o.aRenforcer.isEmpty)
+            if (point != null)
+              pointARenforcer
+                  ? phraseReponsePoint(ReponsePoint.aRenforcer, point.remarques)
+                  : t.enseignant.eleve.renforcerAucun
+            else if (o!.aRenforcer.isEmpty)
               t.enseignant.eleve.renforcerAucun
             else
               ...o.aRenforcer,
             notees,
           ].join('\n'),
         ),
-        if (o.pretBilan)
+        if (o?.pretBilan ?? false)
           LigneRubrique(
             icone: AppIcons.suivi,
             libelle: t.cahierC3.pretBilan,

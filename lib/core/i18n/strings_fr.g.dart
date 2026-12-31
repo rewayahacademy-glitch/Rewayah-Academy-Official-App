@@ -140,6 +140,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
 	late final Traductions$chargementPraxis$fr chargementPraxis = Traductions$chargementPraxis$fr.internal(_root);
 	late final Traductions$guideCandidat$fr guideCandidat = Traductions$guideCandidat$fr.internal(_root);
+	late final Traductions$avisSalle$fr avisSalle = Traductions$avisSalle$fr.internal(_root);
 	late final Traductions$avantSalle$fr avantSalle = Traductions$avantSalle$fr.internal(_root);
 	late final Traductions$videoSobre$fr videoSobre = Traductions$videoSobre$fr.internal(_root);
 	late final Traductions$nosEnseignants$fr nosEnseignants = Traductions$nosEnseignants$fr.internal(_root);
@@ -6150,6 +6151,30 @@ class Traductions$guideCandidat$fr {
 
 	/// fr: 'Relire le guide'
 	String get relire => 'Relire le guide';
+}
+
+// Path: avisSalle
+class Traductions$avisSalle$fr {
+	Traductions$avisSalle$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La salle est ouverte'
+	String get ouverte => 'La salle est ouverte';
+
+	/// fr: '{prenoms} : la salle est ouverte'
+	String ouvertePour({required Object prenoms}) => '${prenoms} : la salle est ouverte';
+
+	/// fr: 'Le cours a commencé'
+	String get commence => 'Le cours a commencé';
+
+	/// fr: '{prenoms} : le cours a commencé'
+	String commencePour({required Object prenoms}) => '${prenoms} : le cours a commencé';
+
+	/// fr: 'Qui rejoint la salle ?'
+	String get choisir => 'Qui rejoint la salle ?';
 }
 
 // Path: avantSalle
@@ -18603,6 +18628,8 @@ class Traductions$admin$journal$fr {
 	/// fr: 'Vous êtes remonté jusqu'à la première entrée du journal.'
 	String get fin => 'Vous êtes remonté jusqu\'à la première entrée du journal.';
 
+	late final Traductions$admin$journal$gestes$fr gestes = Traductions$admin$journal$gestes$fr.internal(_root);
+	late final Traductions$admin$journal$cibles$fr cibles = Traductions$admin$journal$cibles$fr.internal(_root);
 	late final Traductions$admin$journal$evenements$fr evenements = Traductions$admin$journal$evenements$fr.internal(_root);
 
 	/// fr: '(one) {{nombre} entrée relue : elle n'a été ni modifiée ni retirée depuis son écriture.} (other) {{nombre} entrées relues une à une : aucune n'a été modifiée ni retirée depuis son écriture.}'
@@ -19783,6 +19810,10 @@ class Traductions$admin$planning$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Reportée'
+	String get statutReportee => 'Reportée';
+
 	late final Traductions$admin$planning$o1$fr o1 = Traductions$admin$planning$o1$fr.internal(_root);
 
 	/// fr: 'Planning'
@@ -47389,8 +47420,8 @@ class Traductions$admin$groupes$partage$fr {
 	/// fr: 'Désactiver le partage automatique pour cette classe ?'
 	String get confirmerDesactiver => 'Désactiver le partage automatique pour cette classe ?';
 
-	/// fr: 'Les familles ne voient plus, tout de suite, les comptes rendus partagés automatiquement. Les cahiers, les séances validées et la paie ne changent pas.'
-	String get consequenceDesactiver => 'Les familles ne voient plus, tout de suite, les comptes rendus partagés automatiquement. Les cahiers, les séances validées et la paie ne changent pas.';
+	/// fr: 'Les familles ne voient plus, tout de suite, le détail des séances partagé automatiquement. Leur accueil et la page Suivi ne changent pas. Les cahiers, les séances validées et la paie non plus.'
+	String get consequenceDesactiver => 'Les familles ne voient plus, tout de suite, le détail des séances partagé automatiquement. Leur accueil et la page Suivi ne changent pas. Les cahiers, les séances validées et la paie non plus.';
 
 	/// fr: 'Activer le partage'
 	String get actionActiver => 'Activer le partage';
@@ -47470,8 +47501,8 @@ class Traductions$admin$groupes$partage$fr {
 	/// fr: 'Cette règle ne concerne que cet élève. Elle ne change ni la classe, ni les autres élèves.'
 	String get consequenceEleve => 'Cette règle ne concerne que cet élève. Elle ne change ni la classe, ni les autres élèves.';
 
-	/// fr: 'Les comptes rendus visibles au titre du partage automatique sont masqués tout de suite pour sa famille. Le cahier et la preuve de séance sont conservés.'
-	String get consequenceEleveJamais => 'Les comptes rendus visibles au titre du partage automatique sont masqués tout de suite pour sa famille. Le cahier et la preuve de séance sont conservés.';
+	/// fr: 'Sa famille ne voit plus, tout de suite, le détail des séances partagé automatiquement. L'accueil et la page Suivi ne changent pas. Le cahier et la preuve de séance sont conservés.'
+	String get consequenceEleveJamais => 'Sa famille ne voit plus, tout de suite, le détail des séances partagé automatiquement. L\'accueil et la page Suivi ne changent pas. Le cahier et la preuve de séance sont conservés.';
 
 	/// fr: 'Voir les comptes rendus'
 	String get comptesRendus => 'Voir les comptes rendus';
@@ -47971,8 +48002,8 @@ class Traductions$admin$groupes$dossier$fr {
 	/// fr: 'Journal de la classe'
 	String get journal => 'Journal de la classe';
 
-	/// fr: 'Aucun geste écrit au journal de cette classe pour l'instant.'
-	String get journalVide => 'Aucun geste écrit au journal de cette classe pour l\'instant.';
+	/// fr: 'Aucun geste de la direction sur cette classe pour l'instant.'
+	String get journalVide => 'Aucun geste de la direction sur cette classe pour l\'instant.';
 
 	/// fr: 'refusé'
 	String get refuse => 'refusé';
@@ -48836,6 +48867,360 @@ class Traductions$admin$programmes$contenu$fr {
 	String publierIncomplet({required Object etape}) => 'La publication n\'a pas abouti : l\'étape « ${etape} » n\'est pas complète. Ouvrez ses objectifs et durées : il faut 3 à 5 objectifs et une durée pour chaque tranche d\'âge.';
 }
 
+// Path: admin.journal.gestes
+class Traductions$admin$journal$gestes$fr {
+	Traductions$admin$journal$gestes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Partage d'un élève avec sa famille modifié'
+	String get partageEleveModifie => 'Partage d\'un élève avec sa famille modifié';
+
+	/// fr: 'Partage d'une classe avec les familles modifié'
+	String get partageClasseModifie => 'Partage d\'une classe avec les familles modifié';
+
+	/// fr: 'Liste des candidatures consultée'
+	String get candidaturesListe => 'Liste des candidatures consultée';
+
+	/// fr: 'Candidatures de l'autre genre consultées par la direction générale'
+	String get candidatureExceptionSuperAdmin => 'Candidatures de l\'autre genre consultées par la direction générale';
+
+	/// fr: 'Geste de la direction générale sur une candidature de l'autre genre'
+	String get superAdminHorsCote => 'Geste de la direction générale sur une candidature de l\'autre genre';
+
+	/// fr: 'Message envoyé'
+	String get comEnvoyerMessage => 'Message envoyé';
+
+	/// fr: 'Coordonnées d'une famille consultées'
+	String get familleContactLu => 'Coordonnées d\'une famille consultées';
+
+	/// fr: 'Numéro WhatsApp d'une famille consulté'
+	String get whatsappFamilleLu => 'Numéro WhatsApp d\'une famille consulté';
+
+	/// fr: 'Décision sur une candidature'
+	String get candidatureGeste => 'Décision sur une candidature';
+
+	/// fr: 'Coordonnées d'un candidat consultées'
+	String get candidatureLectureContact => 'Coordonnées d\'un candidat consultées';
+
+	/// fr: 'Candidat inscrit'
+	String get candidatureInscription => 'Candidat inscrit';
+
+	/// fr: 'Paiement d'un candidat mis à jour'
+	String get candidatureEffetPaiement => 'Paiement d\'un candidat mis à jour';
+
+	/// fr: 'Nom d'un candidat confirmé en lettres latines'
+	String get candidatureNomLatinConfirme => 'Nom d\'un candidat confirmé en lettres latines';
+
+	/// fr: 'Autres compétences d'un candidat enregistrées'
+	String get candidatureAutresCompetencesEnregistrees => 'Autres compétences d\'un candidat enregistrées';
+
+	/// fr: 'Pièce d'identité ouverte'
+	String get kycDocumentOpen => 'Pièce d\'identité ouverte';
+
+	/// fr: 'Ville enregistrée'
+	String get lieuEnregistre => 'Ville enregistrée';
+
+	/// fr: 'Pays confirmé'
+	String get lieuPaysConfirme => 'Pays confirmé';
+
+	/// fr: 'Ville des horaires de prière choisie d'office'
+	String get priereLieuAuto => 'Ville des horaires de prière choisie d\'office';
+
+	/// fr: 'Liste des enseignants consultée'
+	String get enseignantsListe => 'Liste des enseignants consultée';
+
+	/// fr: 'Factures du mois émises'
+	String get facturesMoisEmises => 'Factures du mois émises';
+
+	/// fr: 'Facture sans montant close'
+	String get factureNulleClose => 'Facture sans montant close';
+
+	/// fr: 'Factures recalculées'
+	String get facturesCouvertesRecalculees => 'Factures recalculées';
+
+	/// fr: 'Paiement commencé'
+	String get rechargeCommandee => 'Paiement commencé';
+
+	/// fr: 'Paiement reçu'
+	String get rechargeCreditee => 'Paiement reçu';
+
+	/// fr: 'Rappel de paiement envoyé'
+	String get paiementRelance => 'Rappel de paiement envoyé';
+
+	/// fr: 'Paiement demandé'
+	String get paiementDemande => 'Paiement demandé';
+
+	/// fr: 'Remboursement envoyé'
+	String get remboursementStripe => 'Remboursement envoyé';
+
+	/// fr: 'Reçu émis'
+	String get recuEmis => 'Reçu émis';
+
+	/// fr: 'Ligne de trésorerie close par la direction'
+	String get tresorerieLigneFermeeDecisionDirecteur => 'Ligne de trésorerie close par la direction';
+
+	/// fr: 'Ligne de trésorerie close à l'installation'
+	String get tresorerieLigneFermeeInstallation => 'Ligne de trésorerie close à l\'installation';
+
+	/// fr: 'Prix particulier accordé'
+	String get tarifParticulierAccorde => 'Prix particulier accordé';
+
+	/// fr: 'Bourse retirée'
+	String get bourseRetiree => 'Bourse retirée';
+
+	/// fr: 'Compte autorisé par invitation'
+	String get invitationCompteAutorise => 'Compte autorisé par invitation';
+
+	/// fr: 'Invitation utilisée'
+	String get invitationCompteConsomme => 'Invitation utilisée';
+
+	/// fr: 'Second parent invité'
+	String get invitationConjointCreee => 'Second parent invité';
+
+	/// fr: 'Enseignant invité'
+	String get invitationEnseignantEmise => 'Enseignant invité';
+
+	/// fr: 'Famille invitée à choisir un créneau'
+	String get inviterVitrine => 'Famille invitée à choisir un créneau';
+
+	/// fr: 'Créneau choisi par une famille'
+	String get choixCarteVitrine => 'Créneau choisi par une famille';
+
+	/// fr: 'Coordonnées d'une demande de créneau consultées'
+	String get demandeCreneauContactLu => 'Coordonnées d\'une demande de créneau consultées';
+
+	/// fr: 'Demande de créneau retirée'
+	String get demandeHoraireRetiree => 'Demande de créneau retirée';
+
+	/// fr: 'Liens de promotion créés'
+	String get liensPromotionCrees => 'Liens de promotion créés';
+
+	/// fr: 'Compte effacé'
+	String get compteAnonymise => 'Compte effacé';
+
+	/// fr: 'Adresse e-mail d'un compte changée'
+	String get courrielCompteChange => 'Adresse e-mail d\'un compte changée';
+
+	/// fr: 'Nom corrigé'
+	String get corrigerNom => 'Nom corrigé';
+
+	/// fr: 'Identité corrigée'
+	String get corrigerIdentite => 'Identité corrigée';
+
+	/// fr: 'Identité modifiée'
+	String get identiteModifiee => 'Identité modifiée';
+
+	/// fr: 'Genre d'un élève renseigné'
+	String get renseignerGenreEleve => 'Genre d\'un élève renseigné';
+
+	/// fr: 'Profil d'élève retiré'
+	String get retirerProfilEleve => 'Profil d\'élève retiré';
+
+	/// fr: 'Profil en double retiré'
+	String get retirerProfilDouble => 'Profil en double retiré';
+
+	/// fr: 'Profil d'élève adulte créé'
+	String get profilEleveTitulaireCree => 'Profil d\'élève adulte créé';
+
+	/// fr: 'Profil d'apprentissage enregistré'
+	String get profilApprentissageEnregistre => 'Profil d\'apprentissage enregistré';
+
+	/// fr: 'Fiches d'inscription créées d'office'
+	String get admissionFichesAuto => 'Fiches d\'inscription créées d\'office';
+
+	/// fr: 'Famille contactée pour son inscription'
+	String get admissionContact => 'Famille contactée pour son inscription';
+
+	/// fr: 'Demande prise en charge'
+	String get prendreEnCharge => 'Demande prise en charge';
+
+	/// fr: 'Famille contactée'
+	String get contacterFamille => 'Famille contactée';
+
+	/// fr: 'Numéro WhatsApp demandé à une famille'
+	String get demanderWhatsappFamille => 'Numéro WhatsApp demandé à une famille';
+
+	/// fr: 'Numéro WhatsApp d'une famille ajouté'
+	String get ajouterWhatsappFamille => 'Numéro WhatsApp d\'une famille ajouté';
+
+	/// fr: 'Certificat d'inscription émis'
+	String get certificatInscriptionEmis => 'Certificat d\'inscription émis';
+
+	/// fr: 'Carte de membre émise'
+	String get carteMembreEmise => 'Carte de membre émise';
+
+	/// fr: 'Document émis'
+	String get papierCree => 'Document émis';
+
+	/// fr: 'Liste imprimée'
+	String get listeImprimee => 'Liste imprimée';
+
+	/// fr: 'Engagement imprimé'
+	String get engagementImprime => 'Engagement imprimé';
+
+	/// fr: 'Contrat mis en vigueur'
+	String get contratMisEnVigueur => 'Contrat mis en vigueur';
+
+	/// fr: 'Accord sur les sorties de l'application donné'
+	String get accordSortiesDonne => 'Accord sur les sorties de l\'application donné';
+
+	/// fr: 'Classe créée'
+	String get groupeCree => 'Classe créée';
+
+	/// fr: 'Classe modifiée'
+	String get groupeModifie => 'Classe modifiée';
+
+	/// fr: 'Réglages d'une classe modifiés'
+	String get reglerClasse => 'Réglages d\'une classe modifiés';
+
+	/// fr: 'Classe fermée'
+	String get groupeCloture => 'Classe fermée';
+
+	/// fr: 'Fermeture d'une classe demandée'
+	String get fermerClasse => 'Fermeture d\'une classe demandée';
+
+	/// fr: 'Genre d'une classe réglé'
+	String get classeGenreRegle => 'Genre d\'une classe réglé';
+
+	/// fr: 'Horaire d'une classe retiré'
+	String get classeCreneauRetire => 'Horaire d\'une classe retiré';
+
+	/// fr: 'Élève placé dans une classe'
+	String get placerEleve => 'Élève placé dans une classe';
+
+	/// fr: 'Élève retiré d'une classe'
+	String get eleveRetireGroupe => 'Élève retiré d\'une classe';
+
+	/// fr: 'Changement d'enseignant demandé'
+	String get changerEnseignantClasse => 'Changement d\'enseignant demandé';
+
+	/// fr: 'Classe confiée à un autre enseignant'
+	String get enseignantReaffecteClasse => 'Classe confiée à un autre enseignant';
+
+	/// fr: 'Date d'entrée dans une étape fixée'
+	String get entreeEtapeDatee => 'Date d\'entrée dans une étape fixée';
+
+	/// fr: 'Réglages du point de fin de séance modifiés'
+	String get reglagesPointSeanceFixes => 'Réglages du point de fin de séance modifiés';
+
+	/// fr: 'Absence d'un enseignant déclarée'
+	String get replacementAbsenceDeclared => 'Absence d\'un enseignant déclarée';
+
+	/// fr: 'Absence d'un enseignant constatée d'office'
+	String get replacementAbsenceAuto => 'Absence d\'un enseignant constatée d\'office';
+
+	/// fr: 'Signalement reçu'
+	String get studentConcernDepose => 'Signalement reçu';
+
+	/// fr: 'Signalement examiné'
+	String get studentConcernEnExamen => 'Signalement examiné';
+
+	/// fr: 'Mission confiée à un collaborateur'
+	String get missionAccordee => 'Mission confiée à un collaborateur';
+
+	/// fr: 'Salle ouverte par un parent pour son enfant'
+	String get videoTokenParTuteur => 'Salle ouverte par un parent pour son enfant';
+
+	/// fr: 'Élève réadmis dans la salle'
+	String get salleGesteReadmettre => 'Élève réadmis dans la salle';
+}
+
+// Path: admin.journal.cibles
+class Traductions$admin$journal$cibles$fr {
+	Traductions$admin$journal$cibles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Candidature'
+	String get candidatures => 'Candidature';
+
+	/// fr: 'Pièce d'identité'
+	String get kycDocuments => 'Pièce d\'identité';
+
+	/// fr: 'Message'
+	String get comMessages => 'Message';
+
+	/// fr: 'Famille'
+	String get households => 'Famille';
+
+	/// fr: 'Journal'
+	String get auditLogs => 'Journal';
+
+	/// fr: 'Salle'
+	String get videoTokenGrants => 'Salle';
+
+	/// fr: 'Coordonnées d'un candidat'
+	String get candidatureContacts => 'Coordonnées d\'un candidat';
+
+	/// fr: 'Ville'
+	String get lieux => 'Ville';
+
+	/// fr: 'Compte'
+	String get profiles => 'Compte';
+
+	/// fr: 'Horaires de prière'
+	String get prayerSettings => 'Horaires de prière';
+
+	/// fr: 'Facture'
+	String get facturesMensuelles => 'Facture';
+
+	/// fr: 'Invitation'
+	String get invitationsCandidat => 'Invitation';
+
+	/// fr: 'Remplacement'
+	String get remplacementsPreparation => 'Remplacement';
+
+	/// fr: 'Paiement'
+	String get commandesRecharge => 'Paiement';
+
+	/// fr: 'Séance'
+	String get sallePassages => 'Séance';
+
+	/// fr: 'Trésorerie'
+	String get tresorerieAReprendre => 'Trésorerie';
+
+	/// fr: 'Classe'
+	String get groupes => 'Classe';
+
+	/// fr: 'Document'
+	String get documentsEmis => 'Document';
+
+	/// fr: 'Bourse ou prix particulier'
+	String get boursesEleves => 'Bourse ou prix particulier';
+
+	/// fr: 'Élève'
+	String get studentProfiles => 'Élève';
+
+	/// fr: 'Compte'
+	String get retraitsComptes => 'Compte';
+
+	/// fr: 'Demande de créneau'
+	String get demandesHorairesFamille => 'Demande de créneau';
+
+	/// fr: 'Accord d'une famille'
+	String get accordsJournalSorties => 'Accord d\'une famille';
+
+	/// fr: 'Contrat'
+	String get contratsVersions => 'Contrat';
+
+	/// fr: 'Signalement'
+	String get studentConcern => 'Signalement';
+
+	/// fr: 'Équipe'
+	String get privateMissionAttributions => 'Équipe';
+
+	/// fr: 'Lien de promotion'
+	String get liensPromotion => 'Lien de promotion';
+
+	/// fr: 'Réglage'
+	String get appConfig => 'Réglage';
+}
+
 // Path: admin.journal.evenements
 class Traductions$admin$journal$evenements$fr {
 	Traductions$admin$journal$evenements$fr.internal(this._root);
@@ -49165,6 +49550,9 @@ class Traductions$admin$ficheEleve$progression$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Pas encore d'étape : l'élève attend son entretien de lecture, ou l'étape de sa classe n'est pas choisie.'
+	String get aucuneEnClasse => 'Pas encore d\'étape : l\'élève attend son entretien de lecture, ou l\'étape de sa classe n\'est pas choisie.';
 
 	/// fr: 'Progression'
 	String get titre => 'Progression';
@@ -51867,8 +52255,8 @@ class Traductions$admin$planning$remplacement$fr {
 	/// fr: 'Par enseignant titulaire et par classe. Confier la classe à un autre enseignant reste une décision de la direction.'
 	String get bilanContexte => 'Par enseignant titulaire et par classe. Confier la classe à un autre enseignant reste une décision de la direction.';
 
-	/// fr: 'Aucune absence d'enseignant cette semaine.'
-	String get bilanVide => 'Aucune absence d\'enseignant cette semaine.';
+	/// fr: 'Aucun remplacement demandé cette semaine.'
+	String get bilanVide => 'Aucun remplacement demandé cette semaine.';
 
 	/// fr: '{titulaire} · {classe}'
 	String bilanLigne({required Object titulaire, required Object classe}) => '${titulaire} · ${classe}';
@@ -72420,6 +72808,9 @@ class Traductions$admin$groupes$dossier$gestes$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Partage avec les familles modifié'
+	String get partage => 'Partage avec les familles modifié';
 
 	/// fr: 'Classe créée'
 	String get creer => 'Classe créée';

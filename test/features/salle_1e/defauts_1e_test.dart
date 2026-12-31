@@ -84,6 +84,14 @@ void main() {
       },
     );
 
+    test('parti pendant la seance : « Parti », pas « Connexion perdue »', () {
+      expect(libelleStatutEleve(StatutEleveSeance.parti), 'Parti');
+      expect(
+        libelleStatutEleve(StatutEleveSeance.parti, apresFin: true),
+        'Parti',
+      );
+    });
+
     test('la presence dit « En ligne » comme le panneau', () {
       expect(t.presence.presente, t.salle.seance.statut.connecte);
       expect(t.presence.enAttente, t.salle.seance.statut.pasEncoreConnecte);

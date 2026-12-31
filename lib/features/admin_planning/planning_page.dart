@@ -272,7 +272,7 @@ class _Jours extends StatelessWidget {
                         ?libelleRemplacementSeance(remplacements[s.id]),
                       ].join('\n'),
                       statut: s.statut,
-                      mot: libelleStatutPlanning(s.statut),
+                      mot: libelleStatutPlanning(s.statut, remplacements[s.id]),
                       actions: <EntreeAction>[
                         if (_regardable(s, DateTime.now()))
                           EntreeAction(

@@ -41,6 +41,31 @@ void main() {
     }
   });
 
+  test('sorti de lui-meme : il a quitte, sa connexion n\'est pas perdue', () {
+    expect(
+      etatEleveEnSalle(_ligne(EtatPresence.sortie), false),
+      EtatEleveEnSalle.aQuitte,
+    );
+  });
+
+  test('vu dans cette salle, la vue serveur en retard : plus jamais « pas '
+      'encore arrive »', () {
+    for (final PresenceParticipant? p in <PresenceParticipant?>[
+      null,
+      _ligne(EtatPresence.planifiee),
+      _ligne(EtatPresence.enConnexion),
+    ]) {
+      expect(
+        etatEleveEnSalle(p, false, dejaVu: true),
+        EtatEleveEnSalle.aQuitte,
+      );
+    }
+    expect(
+      etatEleveEnSalle(_ligne(EtatPresence.deconnectee), false, dejaVu: true),
+      EtatEleveEnSalle.connexionInterrompue,
+    );
+  });
+
   test('entre puis absent du direct : connexion interrompue', () {
     for (final EtatPresence etat in <EtatPresence>[
       EtatPresence.presente,
@@ -48,7 +73,6 @@ void main() {
       EtatPresence.reconnectee,
       EtatPresence.deconnectee,
       EtatPresence.enReconnexion,
-      EtatPresence.sortie,
     ]) {
       expect(
         etatEleveEnSalle(_ligne(etat), false),

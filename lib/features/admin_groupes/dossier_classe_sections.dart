@@ -18,6 +18,7 @@ import '../../core/admin/enseignants_classe.dart';
 import '../../core/admin/port_classes_admin.dart';
 import '../../core/admin/service_groupes.dart';
 import '../../core/capacites/port_cours_individuel.dart';
+import '../../core/capacites/port_partage_pedagogique.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/dossier_classe.dart';
@@ -40,6 +41,7 @@ import '../admin_regroupements/feuille_classe_regroupement.dart'
     show nouvelleCleEnvoi;
 import 'affecter_enseignant_classe.dart' show phraseEchecGeste;
 import 'niveau_classe.dart' show FeuilleGesteDirection;
+import 'reglage_partage.dart' show partageClasseProvider;
 
 /// Relit tout ce qu'un geste du dossier change : le dossier, la liste, les
 /// eleves de la classe, la charge des enseignants.
@@ -134,9 +136,33 @@ class _Corps extends ConsumerWidget {
     final List<SeanceDossier> aVenir = dossier.aVenir
         .take(SectionsDossierClasse.nombreMontre)
         .toList();
-    final List<GesteJournalClasse> journal = dossier.journal
-        .take(SectionsDossierClasse.nombreMontre)
-        .toList();
+    // Le partage a son propre registre : son dernier changement est aussi un
+    // geste de la direction sur cette classe.
+    final PartageClasse? partage = ref
+        .watch(partageClasseProvider(dossier.classe.id))
+        .value;
+    final List<GesteJournalClasse> journal =
+        (<GesteJournalClasse>[
+              ...dossier.journal,
+              if (partage?.modifieLe case final DateTime le)
+                GesteJournalClasse(
+                  id: 'partage',
+                  geste: 'partage_modifie',
+                  issue: 'fait',
+                  le: le,
+                  par: partage?.modifiePar,
+                ),
+            ]..sort(
+              (GesteJournalClasse a, GesteJournalClasse b) =>
+                  switch ((a.le, b.le)) {
+                    (final DateTime x, final DateTime y) => y.compareTo(x),
+                    (null, null) => 0,
+                    (null, _) => 1,
+                    (_, null) => -1,
+                  },
+            ))
+            .take(SectionsDossierClasse.nombreMontre)
+            .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -242,6 +268,7 @@ String libelleGesteJournal(String geste) {
     'designer_remplacant' => j.remplacant,
     'placer_eleve' || 'placer_plusieurs' => j.placer,
     'retirer_de_classe' => j.retirer,
+    'partage_modifie' => j.partage,
     _ => j.autre,
   };
 }

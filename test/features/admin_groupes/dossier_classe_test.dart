@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
+import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
@@ -30,6 +31,10 @@ import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_groupes/dossier_classe_sections.dart';
 import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart'
     show FicheClasseAdminPage;
+import 'package:rewayah_academy/features/admin_groupes/reglage_partage.dart'
+    show partageClasseProvider;
+import 'package:rewayah_academy/features/admin_journal/journal_page.dart'
+    show libelleEvenement;
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
@@ -67,6 +72,7 @@ Future<void> _monter(
   Iterable<CapaciteDirection>? capacites,
   Size taille = const Size(1440, 1600),
   ThemeMode themeMode = ThemeMode.light,
+  List<Override> autres = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -96,6 +102,7 @@ Future<void> _monter(
                       : FauxCapacites.liste(capacites))
                   .lire(),
         ),
+        ...autres,
       ],
     ),
   );
@@ -191,6 +198,40 @@ void main() {
     expect(find.textContaining(d.gestes.regler), findsOneWidget);
     expect(find.byKey(FicheClasseAdminPage.cleFermer), findsOneWidget);
     verifierUnSeulBoutonPlein(tester);
+  });
+
+  testWidgets('le partage change par la direction est un geste du journal', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      FauxDossierClasse(<String, Map<String, Object?>>{
+        _id: <String, Object?>{
+          ..._dossier(),
+          'journal': <String, Object?>{'gestes': <Object?>[]},
+        },
+      }),
+      autres: <Override>[
+        partageClasseProvider.overrideWith(
+          (Ref _, String id) async => PartageClasse(
+            classeId: id,
+            actif: false,
+            version: '2',
+            eleves: const <PartageEleve>[],
+            total: 0,
+            modifieLe: DateTime.utc(2026, 12, 26, 10),
+          ),
+        ),
+      ],
+    );
+    expect(find.text(d.journalVide), findsNothing);
+    expect(find.textContaining(d.gestes.partage), findsOneWidget);
+    for (final String code in <String>[
+      'partage_classe_modifie',
+      'partage_eleve_modifie',
+    ]) {
+      expect(libelleEvenement(code), isNot(code));
+    }
   });
 
   testWidgets('sans seances.gerer : pas de « Fixer la date » ; sans '

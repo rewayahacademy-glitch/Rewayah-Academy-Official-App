@@ -53,6 +53,9 @@ class _PortAdulte implements PortEspaceAdulte {
 }
 
 class _Veille implements PortVeille {
+  @override
+  Future<bool> serveurRepond() async => true;
+
   // Ferme dans `tearDown`.
   // ignore: close_sinks
   final StreamController<SignalVeille> flux =

@@ -321,3 +321,5 @@ isole scenarios_contrat_a_faire.sql
 isole scenarios_contrat_enseignant_photo.sql
 # Une seule page de fin de séance (26/12) : la paie des deux chemins au centime, clore sans présent, présence corrigée.
 scenarios_une_seule_page_de_fin.sql
+# Le parent quitte la salle ouverte pour son enfant (26/12) : sortie de l'élève, minutes et paie comparées.
+scenarios_quitter_salle_enfant.sql

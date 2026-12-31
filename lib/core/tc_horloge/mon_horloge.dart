@@ -19,6 +19,7 @@ import '../config/env.dart';
 import '../i18n/dates_appareil.dart';
 import '../session/source_session.dart' show journaliserErreurFluxSession;
 import 'fuseaux_interlocuteurs.dart';
+import 'session_clock_vm.dart' show HorlogeAffichee;
 
 /// Le fuseau du profil de la personne connectee, tel que le serveur le rend.
 class MonHorloge {
@@ -176,6 +177,38 @@ String? heureMecqueSiDifferente(DateTime instant) {
 /// Vrai quand [chezMoi] retombe sur l'heure de l'appareil : l'ecran qui en a
 /// la place le dit (« Heure de cet appareil »).
 bool estHeureDeLAppareil(DateTime instant) => _vue(instant).appareil;
+
+/// Vrai quand le serveur rend une heure de ville et que l'ecran doit montrer celle
+/// de l'appareil : ville pas choisie, ou appareil ailleurs que la ville. Faux
+/// tant que la lecture ne le dit pas : l'heure du serveur reste.
+bool appareilPlutotQueVille(DateTime instant) =>
+    _derniere?.moi != null &&
+    _derniere?.lieuChoisi != null &&
+    estHeureDeLAppareil(instant);
+
+/// L'heure [rendue] par le serveur pour la personne, au fuseau de son profil,
+/// suivie de la regle des trois cas a l'instant [instant] : l'heure de
+/// l'appareil la remplace quand c'est elle que tous les autres ecrans montrent.
+/// Une ville vide veut dire « Heure de cet appareil ».
+HorlogeAffichee horlogeDeLaPersonne(HorlogeAffichee rendue, DateTime instant) {
+  if (!appareilPlutotQueVille(instant)) return rendue;
+  final DateTime ici = chezMoi(instant);
+  return HorlogeAffichee(
+    fuseauIana: '',
+    libelleVille: '',
+    heureLocaleRendue: heureDeLAppareil(ici),
+    dateLocaleRendue: dateDeLAppareil(ici),
+  );
+}
+
+/// Vrai quand [autre] donne, a l'instant [instant], l'heure que la personne lit
+/// deja. [moi] : son fuseau de profil lu ailleurs que dans [monHorlogeProvider].
+bool memeHeureQueLaMienne(FuseauVu autre, DateTime instant, {FuseauVu? moi}) {
+  if (appareilPlutotQueVille(instant)) {
+    return autre.decalageA(instant.toUtc()) == instant.toLocal().timeZoneOffset;
+  }
+  return moi != null && autre.memeHeureQue(moi);
+}
 
 /// Le fuseau du profil qui rend [instant], ou `null` quand [chezMoi]
 /// retombe sur l'appareil.

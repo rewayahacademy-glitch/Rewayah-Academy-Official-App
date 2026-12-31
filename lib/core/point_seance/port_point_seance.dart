@@ -485,7 +485,12 @@ class SeancePassee {
     this.passages = const <PassageCahier>[],
     this.remarques = const <RemarquePoint>{},
     this.aRattraper,
+    this.pointEnvoye = false,
   });
+
+  /// Le point de fin de seance de ce cours est envoye, avec ou sans reponse pour
+  /// cet eleve.
+  final bool pointEnvoye;
 
   /// Ses passages de ce cours, la lecon puis une revision.
   final List<PassageCahier> passages;
@@ -572,6 +577,15 @@ class HistoriqueSeances {
   /// Deux « A renforcer » de suite (enseignant et direction seulement).
   final bool deuxDeSuite;
 
+  /// Le dernier cours ou l'enseignant a dit quelque chose de l'eleve (« Pas eu le
+  /// temps de l'ecouter » ne dit rien) ; nul s'il n'y en a aucun.
+  SeancePassee? get derniereReponse => seances
+      .where(
+        (SeancePassee s) =>
+            s.reponse != null && s.reponse != ReponsePoint.pasEcoute,
+      )
+      .firstOrNull;
+
   /// Lit la reponse du serveur ; nulle si elle n'a pas la forme attendue.
   static HistoriqueSeances? depuisLecture(Object? lecture) {
     if (lecture is! Map) return null;
@@ -610,6 +624,7 @@ class HistoriqueSeances {
               passages: passagesComplets(PassageCahier.liste(e['passages'])),
               remarques: RemarquePoint.liste(e['remarques']),
               aRattraper: PassageCahier.depuis(e['a_rattraper']),
+              pointEnvoye: e['point'] == true,
             ),
       ],
     );

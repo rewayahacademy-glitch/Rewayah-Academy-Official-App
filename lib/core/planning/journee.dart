@@ -168,6 +168,16 @@ Seance? prochainCours(List<Seance> seances, DateTime maintenant) {
   return null;
 }
 
+/// Le cours que l'eleve peut encore rejoindre : [prochainCours], sans les
+/// seances qui ne se rejoignent plus. Une seance que personne n'a donnee, finie
+/// avant l'heure ou interrompue garde son horaire en base : a l'ecran de l'eleve,
+/// elle ne « commence » pas.
+Seance? coursARejoindre(List<Seance> seances, DateTime maintenant) =>
+    prochainCours(<Seance>[
+      for (final Seance s in seances)
+        if (s.statut?.seRejoint ?? true) s,
+    ], maintenant);
+
 /// La seance annulee qu'on attendait encore aujourd'hui.
 ///
 /// [prochainCours] ecarte les seances annulees, et c'est ce qu'il faut pour un

@@ -15,6 +15,7 @@ import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fraicheur/classe_disparue.dart';
 import '../../core/fraicheur/ecran_garde.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDeLAppareil;
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -34,6 +35,7 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/port_groupes.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/tc_horloge/port_horloge_seance.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -630,8 +632,8 @@ class _Seance extends ConsumerWidget {
     if (!flux.hasValue && !flux.hasError && !lue.hasValue && !lue.hasError) {
       return const SqueletteCarteSession();
     }
-    // Un refus de l'horloge vivante ne se remplace pas par la lecture d'avant.
-    final bool refusee = flux.hasValue && erreurARemplacer(flux);
+    // Un refus de l'horloge vivante ne se remplace pas par l'autre lecture.
+    final bool refusee = lectureRefusee(flux);
     final SessionClockVM? tic = refusee
         ? null
         : flux.value ?? valeurGardee(lue);
@@ -819,7 +821,11 @@ class _Preparation extends ConsumerWidget {
     final String? transmission = derniere == null || point == EtatPoint.inconnu
         ? null
         : _pointManque(derniere, points)
-        ? t.enseignant.ficheGroupe.pointAttendu
+        // De quel cours : ce n'est pas toujours le dernier.
+        ? LibellesGroupe.joindre(
+            dateDeLAppareil(chezMoi(derniere.debut)),
+            t.enseignant.ficheGroupe.pointAttendu,
+          )
         : pointEnvoyeDe(ref, derniere.id, maintenant: DateTime.now());
 
     final List<(AppIcon, String, String?)> candidates =

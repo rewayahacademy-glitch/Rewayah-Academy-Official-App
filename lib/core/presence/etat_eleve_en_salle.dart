@@ -18,27 +18,37 @@ enum EtatEleveEnSalle {
 
   /// Entre, puis sorti du direct : sa connexion est perdue.
   connexionInterrompue,
+
+  /// Parti de lui-meme (« Quitter »), ou par le parent qui a ouvert la salle
+  /// pour lui : ce n'est pas une coupure.
+  aQuitte,
 }
 
 /// L'etat d'un eleve : [presence] (la vue serveur, ou `null` si elle ne le
 /// connait pas) et [estDansLiveKit] (il est dans la salle en direct).
+/// [dejaVu] : cette salle l'a vu en direct. La vue serveur, relue toutes les
+/// 20 s, peut encore l'attendre : il n'est plus « pas encore arrive ».
 /// Pure, pour les tests.
 EtatEleveEnSalle etatEleveEnSalle(
   PresenceParticipant? presence,
-  bool estDansLiveKit,
-) {
+  bool estDansLiveKit, {
+  bool dejaVu = false,
+}) {
   if (estDansLiveKit) return EtatEleveEnSalle.enLigne;
-  if (presence == null) return EtatEleveEnSalle.pasEncoreArrive;
+  final EtatEleveEnSalle jamaisEntre = dejaVu
+      ? EtatEleveEnSalle.aQuitte
+      : EtatEleveEnSalle.pasEncoreArrive;
+  if (presence == null) return jamaisEntre;
   return switch (presence.etat) {
     EtatPresence.presente ||
     EtatPresence.enRetard ||
     EtatPresence.reconnectee ||
     EtatPresence.deconnectee ||
-    EtatPresence.enReconnexion ||
-    EtatPresence.sortie => EtatEleveEnSalle.connexionInterrompue,
+    EtatPresence.enReconnexion => EtatEleveEnSalle.connexionInterrompue,
+    EtatPresence.sortie => EtatEleveEnSalle.aQuitte,
     _ =>
       presence.entreLe == null
-          ? EtatEleveEnSalle.pasEncoreArrive
+          ? jamaisEntre
           : EtatEleveEnSalle.connexionInterrompue,
   };
 }
