@@ -856,8 +856,13 @@ class _Seul extends StatelessWidget {
   }
 
   /// Le titre et la phrase de la scene quand la seance n'aura pas lieu comme
-  /// prevu (reportee, annulee) ; `null` : la phrase de l'attente.
+  /// prevu (reportee, annulee, enseignant absent sans remplacant recherche) ;
+  /// `null` : la phrase de l'attente.
   (String, String)? _phraseServie(EtatAttenteSalle? lue) {
+    if (lue?.absenceADire ?? false) {
+      final t0 = t.classe.enseignantEnClasse;
+      return (t0.absentTitre, t0.absentSuite);
+    }
     switch (lue?.situation) {
       case SituationAttente.reportee:
         final DateTime? nouvelle = lue?.nouvelleDebut;
@@ -1057,7 +1062,9 @@ class _Seul extends StatelessWidget {
     // pancarte : sa phrase actuelle est deja le titre de l'attente, l'ecrire
     // deux fois n'apprendrait rien.
     final (String, String?)? texteDePancarte =
-        !pancarte || apresLaFin || arrivee
+        // L'absence se dit deja en titre ; « On attend votre enseignant » serait
+        // faux.
+        !pancarte || apresLaFin || arrivee || (lue?.absenceADire ?? false)
         ? null
         : _pancarteServie(lue, premier: premier) ??
               switch (role) {

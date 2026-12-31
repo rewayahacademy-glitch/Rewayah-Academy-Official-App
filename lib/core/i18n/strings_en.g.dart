@@ -9013,6 +9013,8 @@ class _Traductions$admin$journal$en extends Traductions$admin$journal$fr {
 		one: '${nombre} entry no longer matches its fingerprint, from no. ${entree}. Something touched the database outside the app.',
 		other: '${nombre} entries no longer match their fingerprint, from no. ${entree}. Something touched the database outside the app.',
 	);
+	@override String alertesAllumees({required Object classe}) => '${classe}: alerts on';
+	@override String alertesEteintes({required Object classe}) => '${classe}: alerts off';
 }
 
 // Path: admin.observations
@@ -10946,6 +10948,8 @@ class _Traductions$classe$enseignantEnClasse$en extends Traductions$classe$ensei
 	@override String get sorti => 'Your teacher is not in class right now.';
 	@override String get sortiTutoie => 'Your teacher is not in class right now.';
 	@override String get remplacantCherche => 'The teacher is not in class right now: a replacement is being sought.';
+	@override String get absentTitre => 'The teacher is absent for this session';
+	@override String get absentSuite => 'The academy will set a new date.';
 }
 
 // Path: classe.entree

@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/identite_profil.dart';
@@ -1123,7 +1124,15 @@ void main() {
       await stabiliser(tester);
       // Aucun ancien formulaire remonte : l'etat, et la reprise.
       expect(find.byType(FormulaireStripe), findsNothing);
-      expect(find.byKey(ResultatRechargePage.reprendreKey), findsOneWidget);
+      // Reprendre est le geste principal, le retour le second.
+      NiveauAction niveau(Key cle) =>
+          tester.widget<ActionPrincipale>(find.byKey(cle)).niveau;
+      expect(
+        niveau(ResultatRechargePage.reprendreKey),
+        NiveauAction.principale,
+      );
+      expect(niveau(ResultatRechargePage.revenirKey), NiveauAction.secondaire);
+      verifierUnSeulBoutonPlein(tester);
       // Jamais « Ne payez pas une seconde fois » a cote de la reprise.
       expect(find.text(t.payUx.quitteTitre), findsOneWidget);
       expect(find.text(r.attenteTitre), findsNothing);

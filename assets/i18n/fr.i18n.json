@@ -8094,7 +8094,9 @@
       "chaineRompueDetail(param=nombre)": {
         "one": "{nombre} entrée ne correspond plus à son empreinte, à partir de la n° {entree}. Quelque chose a touché la base en dehors de l'application.",
         "other": "{nombre} entrées ne correspondent plus à leur empreinte, à partir de la n° {entree}. Quelque chose a touché la base en dehors de l'application."
-      }
+      },
+      "alertesAllumees": "{classe} : alertes allumées",
+      "alertesEteintes": "{classe} : alertes éteintes"
     },
     "observations": {
       "titre": "Observations",
@@ -11939,7 +11941,9 @@
       "pasEncoreTutoie": "Ton enseignant n'est pas encore en classe.",
       "sorti": "Votre enseignant n'est pas en classe en ce moment.",
       "sortiTutoie": "Ton enseignant n'est pas en classe en ce moment.",
-      "remplacantCherche": "L'enseignant n'est pas en classe en ce moment\u00a0: un remplaçant est recherché."
+      "remplacantCherche": "L'enseignant n'est pas en classe en ce moment\u00a0: un remplaçant est recherché.",
+      "absentTitre": "L'enseignant est absent pour cette séance",
+      "absentSuite": "L'académie fixera une nouvelle date."
     },
     "entree": {
       "coursDans": "Cours dans {duree}",

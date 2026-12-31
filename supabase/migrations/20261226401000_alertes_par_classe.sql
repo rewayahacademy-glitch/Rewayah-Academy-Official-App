@@ -4,12 +4,15 @@
 -- courriel. Ce qui s'est passe reste vrai : la seance non tenue passe « enseignant absent » et son report est ecrit, sans
 -- message.
 --
--- UNE SEULE REGLE : private.classe_alertes(groupe). Elle est lue a trois endroits :
+-- Une exception : un remplacant designe par une personne apprend toujours que la seance lui est confiee.
+--
+-- UNE SEULE REGLE : private.classe_alertes(groupe). Elle est lue par :
 --   1. private.classe_alertes_garde, posee sur notifications et courriels_sortants : aucune ligne d'absence ou de retard ne
 --      nait pour cette classe, d'ou qu'elle vienne (le push part d'une notification) ;
 --   2. private.remplacement_candidat : personne n'est candidat, donc aucune offre ni « Je suis pret » ;
---   3. private.remplacement_auto_passer et private.seance_attente_prevenir : la recherche ne s'ouvre pas, et l'ecran
---      d'attente ne dit pas qu'on cherche quelqu'un.
+--   3. private.remplacement_auto_passer et private.seance_attente_prevenir : la recherche ne s'ouvre pas ;
+--   4. public.salle_etat_attente : la famille et l'eleve ne lisent jamais qu'un remplacant est recherche ;
+--   5. private.dir3_resume_passer : le courriel du matin de la direction ne compte pas ses seances sans date.
 -- Rejouable ; rien n'est efface. Sans ligne de reglage, tout est comme avant : l'ancienne application n'y voit rien.
 
 CREATE TABLE IF NOT EXISTS public.classes_reglages (
@@ -47,7 +50,8 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION private.evenement_alerte_classe(text) FROM PUBLIC, anon, authenticated;
 
--- La garde : la classe se lit dans la ligne (groupe_id, sinon la seance).
+-- La garde : la classe se lit dans la ligne (groupe_id, sinon la seance, sinon la source « assiduite:<seance> », le seul
+-- repere de private.assiduite_apres_remplacement).
 CREATE OR REPLACE FUNCTION private.classe_alertes_garde()
 RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
@@ -56,6 +60,7 @@ DECLARE
   v_ligne jsonb;
   v_params jsonb;
   v_groupe uuid;
+  v_seance text;
   v_uuid constant text := '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
 BEGIN
   v_ligne := pg_catalog.to_jsonb(NEW);
@@ -64,10 +69,18 @@ BEGIN
     RETURN NEW;
   END IF;
   v_params := v_ligne -> CASE WHEN TG_TABLE_NAME = 'notifications' THEN 'params' ELSE 'donnees' END;
+  -- « La seance vous est confiee » : les alertes eteintes, personne n'est retenu tout seul, une personne l'a designe.
+  IF v_params ->> 'portee' IN ('remplacant', 'remplacant_maintenant') THEN
+    RETURN NEW;
+  END IF;
   IF (v_params ->> 'groupe_id') ~ v_uuid THEN
     v_groupe := (v_params ->> 'groupe_id')::uuid;
-  ELSIF (v_params ->> 'session_id') ~ v_uuid THEN
-    SELECT s.groupe_id INTO v_groupe FROM public.sessions s WHERE s.id = (v_params ->> 'session_id')::uuid;
+  ELSE
+    v_seance := coalesce(v_params ->> 'session_id',
+                         pg_catalog.regexp_replace(v_params ->> 'source_id', '^assiduite:', ''));
+    IF v_seance ~ v_uuid THEN
+      SELECT s.groupe_id INTO v_groupe FROM public.sessions s WHERE s.id = v_seance::uuid;
+    END IF;
   END IF;
   IF v_groupe IS NOT NULL AND NOT private.classe_alertes(v_groupe) THEN
     RETURN NULL;
@@ -130,26 +143,77 @@ BEGIN
 END;
 $$;
 
--- La recherche d'un remplacant (etape a) : une seule condition de plus dans la fonction installee, relue telle qu'elle est.
--- Le texte attendu absent ou en double : la migration s'arrete, rien n'est ecrit a moitie.
+-- Trois fonctions installees, relues telles qu'elles sont, ou l'on n'ajoute que la condition. Un texte attendu absent ou en
+-- double : la migration s'arrete, rien n'est ecrit a moitie. Deja posees : rien ne change.
 DO $migration$
 DECLARE
-  v_def text := pg_catalog.pg_get_functiondef('private.remplacement_auto_passer(timestamptz)'::regprocedure);
-  v_ancre constant text := 'OR private.seance_sans_eleve(v_s.id) IS NOT NULL THEN
-        CONTINUE;';
-  v_neuf constant text := 'OR private.seance_sans_eleve(v_s.id) IS NOT NULL
+  v_p record;
+  v_def text;
+BEGIN
+  FOR v_p IN
+    SELECT * FROM (VALUES
+      -- La recherche d'un remplacant (etape a) ne s'ouvre pas.
+      (1, 'private.remplacement_auto_passer(timestamptz)',
+       'OR private.seance_sans_eleve(v_s.id) IS NOT NULL THEN
+        CONTINUE;',
+       'OR private.seance_sans_eleve(v_s.id) IS NOT NULL
          -- 31/12/2026 : les alertes de la classe sont eteintes, aucune recherche ne s''ouvre.
          OR NOT private.classe_alertes(v_s.groupe_id) THEN
-        CONTINUE;';
-BEGIN
-  IF pg_catalog.strpos(v_def, 'private.classe_alertes(v_s.groupe_id)') > 0 THEN
-    RETURN;
-  END IF;
-  IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_ancre, '')))
-     <> pg_catalog.length(v_ancre) THEN
-    RAISE EXCEPTION 'remplacement_auto_passer : ancre introuvable ou multiple';
-  END IF;
-  EXECUTE pg_catalog.replace(v_def, v_ancre, v_neuf);
+        CONTINUE;'),
+      -- L'attente dite a la famille et a l'eleve : la verite, quand personne ne cherche.
+      (2, 'public.salle_etat_attente(uuid)',
+       '  v_dernier record;
+BEGIN',
+       '  v_dernier record;
+  v_cherche boolean;
+BEGIN'),
+      (3, 'public.salle_etat_attente(uuid)',
+       '  -- Le remplacement : le dernier evenement de la seance.
+',
+       '  -- 31/12/2026 : les alertes de la classe eteintes, personne ne cherche de remplacant, et cela ne se dit pas.
+  SELECT private.classe_alertes(s.groupe_id) INTO v_cherche FROM public.sessions s WHERE s.id = p_session;
+
+  -- Le remplacement : le dernier evenement de la seance.
+'),
+      (4, 'public.salle_etat_attente(uuid)',
+       '      IF v_depuis IS NOT NULL THEN
+',
+       '      IF v_depuis IS NOT NULL AND NOT v_cherche THEN
+        RETURN pg_catalog.jsonb_build_object(''etat'', ''attente_titulaire'') || private.salle_enseignant_vu(p_session);
+      END IF;
+      IF v_depuis IS NOT NULL THEN
+'),
+      (5, 'public.salle_etat_attente(uuid)',
+       '    IF v_dernier.evenement = ''absence_declaree'' THEN
+',
+       '    IF v_dernier.evenement = ''absence_declaree'' AND NOT v_cherche THEN
+      RETURN pg_catalog.jsonb_build_object(''etat'', ''attente_titulaire'', ''enseignant_absent'', true)
+             || private.salle_enseignant_vu(p_session);
+    END IF;
+    IF v_dernier.evenement = ''absence_declaree'' THEN
+'),
+      (6, 'public.salle_etat_attente(uuid)',
+       '   WHERE pa.session_id = p_session AND pa.evenement = ''pre_alerte''
+',
+       '   WHERE pa.session_id = p_session AND pa.evenement = ''pre_alerte'' AND v_cherche
+'),
+      -- Le courriel du matin : ses seances sans date n'y sont pas comptees et ne le declenchent pas.
+      (7, 'private.dir3_resume_passer(timestamptz)',
+       '                         WHERE r.seance_nouvelle_id IS NULL);',
+       '                         WHERE r.seance_nouvelle_id IS NULL
+                           -- 31/12/2026 : sauf les classes dont les alertes sont eteintes.
+                           AND private.classe_alertes(r.groupe_id));')
+    ) AS x(rang, fonction, ancre, neuf)
+    ORDER BY rang
+  LOOP
+    v_def := pg_catalog.pg_get_functiondef(v_p.fonction::regprocedure);
+    CONTINUE WHEN pg_catalog.strpos(v_def, v_p.neuf) > 0;
+    IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_p.ancre, '')))
+       <> pg_catalog.length(v_p.ancre) THEN
+      RAISE EXCEPTION '% : ancre % introuvable ou multiple', v_p.fonction, v_p.rang;
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v_p.ancre, v_p.neuf);
+  END LOOP;
 END;
 $migration$;
 
@@ -200,7 +264,8 @@ BEGIN
     ON CONFLICT (groupe_id) DO UPDATE
        SET alertes = EXCLUDED.alertes, alertes_par = EXCLUDED.alertes_par, alertes_le = EXCLUDED.alertes_le;
     PERFORM public.log_sensitive_access('classe_alertes_reglees', 'groupes', p_classe::text,
-      pg_catalog.jsonb_build_object('avant', v_avant, 'apres', p_actives));
+      pg_catalog.jsonb_build_object('avant', v_avant, 'apres', p_actives,
+        'classe', (SELECT nullif(pg_catalog.btrim(g.libelle), '') FROM public.groupes g WHERE g.id = p_classe)));
   END IF;
   RETURN public.reglages_classe(p_classe);
 END;

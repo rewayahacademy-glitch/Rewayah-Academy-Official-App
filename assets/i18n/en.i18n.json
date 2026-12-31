@@ -8001,7 +8001,9 @@
       "chaineRompueDetail(param=nombre)": {
         "one": "{nombre} entry no longer matches its fingerprint, from no. {entree}. Something touched the database outside the app.",
         "other": "{nombre} entries no longer match their fingerprint, from no. {entree}. Something touched the database outside the app."
-      }
+      },
+      "alertesAllumees": "{classe}: alerts on",
+      "alertesEteintes": "{classe}: alerts off"
     },
     "observations": {
       "titre": "Observations",
@@ -11945,7 +11947,9 @@
       "pasEncoreTutoie": "Your teacher is not in class yet.",
       "sorti": "Your teacher is not in class right now.",
       "sortiTutoie": "Your teacher is not in class right now.",
-      "remplacantCherche": "The teacher is not in class right now: a replacement is being sought."
+      "remplacantCherche": "The teacher is not in class right now: a replacement is being sought.",
+      "absentTitre": "The teacher is absent for this session",
+      "absentSuite": "The academy will set a new date."
     },
     "entree": {
       "coursDans": "Class in {duree}",

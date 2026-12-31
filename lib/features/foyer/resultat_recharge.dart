@@ -1016,30 +1016,27 @@ class _ContenuResultat extends ConsumerWidget {
           ),
           _ => null,
         };
+    // Non termine et reprenable : reprendre est le geste de l'ecran, le retour
+    // passe au second rang.
     final Widget actions = _Actions(
-      secondaire: rouvrable
+      secondaire: switch (rouvrable ? principale : secondaire) {
+        (:final Key cle, :final String libelle, :final VoidCallback geste) =>
+          ActionPrincipale(
+            key: cle,
+            libelle: libelle,
+            niveau: NiveauAction.secondaire,
+            onPress: geste,
+            pleineLargeur: false,
+          ),
+        null => null,
+      },
+      principale: rouvrable
           ? _ReprendrePaiement(commandeId: suivi.commandeId)
-          : switch (secondaire) {
-              (
-                :final Key cle,
-                :final String libelle,
-                :final VoidCallback geste,
-              ) =>
-                ActionPrincipale(
-                  key: cle,
-                  libelle: libelle,
-                  niveau: NiveauAction.secondaire,
-                  onPress: geste,
-                  pleineLargeur: false,
-                ),
-              null => null,
-            },
-      principale: ActionPrincipale(
-        key: principale.cle,
-        libelle: principale.libelle,
-        onPress: principale.geste,
-        pleineLargeur: false,
-      ),
+          : _boutonPlein(
+              cle: principale.cle,
+              libelle: principale.libelle,
+              geste: principale.geste,
+            ),
     );
     final RailPaiement? moyen = suivi.moyen;
     return Column(
@@ -1173,6 +1170,20 @@ class _ContenuResultat extends ConsumerWidget {
   }
 }
 
+/// Le seul bouton plein de l'ecran : le geste de l'etat, ou la reprise.
+ActionPrincipale _boutonPlein({
+  required Key cle,
+  required String libelle,
+  required VoidCallback? geste,
+  bool enCours = false,
+}) => ActionPrincipale(
+  key: cle,
+  libelle: libelle,
+  enCours: enCours,
+  onPress: geste,
+  pleineLargeur: false,
+);
+
 /// « Reprendre le paiement » d'une commande qui attend encore le prestataire.
 /// Le serveur ferme l'ancien formulaire (jamais un formulaire deja paye) puis
 /// en ouvre un neuf ; s'il n'a pas pu le fermer, rien ne s'ouvre et la phrase
@@ -1268,13 +1279,11 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
           ),
           Ecart.vSm,
         ],
-        ActionPrincipale(
-          key: ResultatRechargePage.reprendreKey,
+        _boutonPlein(
+          cle: ResultatRechargePage.reprendreKey,
           libelle: t.payUx.reprendre,
-          niveau: NiveauAction.secondaire,
           enCours: _envoi,
-          pleineLargeur: false,
-          onPress: _envoi ? null : () => unawaited(_reprendre()),
+          geste: _envoi ? null : () => unawaited(_reprendre()),
         ),
       ],
     );
