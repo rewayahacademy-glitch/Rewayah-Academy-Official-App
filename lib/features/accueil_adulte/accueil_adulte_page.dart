@@ -84,6 +84,7 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../acces_finance/acces_finance.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../acces_finance/carte_acces_finance.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
     show horlogeAppareilProvider;
@@ -885,7 +886,11 @@ class _Sections extends ConsumerWidget {
     final String? parcours = vue.ligneParcours;
 
     final List<Widget> seance = <Widget>[
-      if (acces.ferme) ...<Widget>[const BandeauAccesAdulte(), Ecart.vLg],
+      BandeauPaiementAttendu(eleveId: soi, ecartApres: Ecart.vLg),
+      if (acces.ferme && paiementAttenduDe(ref, soi) == null) ...<Widget>[
+        const BandeauAccesAdulte(),
+        Ecart.vLg,
+      ],
       const _SeanceAnnuleeAujourdhui(),
       KeyedSubtree(
         key: const ValueKey<String>('accueil-adulte-prochaine-seance'),

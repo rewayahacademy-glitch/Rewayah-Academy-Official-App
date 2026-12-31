@@ -7097,7 +7097,30 @@
         "faitEteintes": "Alerts are off for this class.",
         "echec": "The setting was not saved. Try again in a moment.",
         "illisible": "The class settings cannot be read right now.",
-        "creationEchec": "The class was created, but its alerts are still on. Turn them off from the class page."
+        "creationEchec": "The class was created, but its alerts are still on. Turn them off from the class page.",
+        "paiement": "Payment requested",
+        "paiementAllume": "Students in this class receive an invoice every month.",
+        "paiementEteint": "Off: no invoice, no reminder and no cut-off for students in this class. What is already paid does not change.",
+        "paiementQuestion": "Stop requesting payment for this class?",
+        "paiementConsequence": "Students in this class will no longer get invoices, reminders or cut-offs. This month's unpaid invoice is cancelled. What is already paid does not change.",
+        "paiementAction": "Stop requesting payment",
+        "rallumerQuestion": "Request payment again?",
+        "rallumerConsequence": "Students in this class will receive invoices again, starting this month.",
+        "rallumerAction": "Request payment",
+        "faitPaiementAllume": "Payment is requested for this class.",
+        "faitPaiementEteint": "Payment is no longer requested for this class.",
+        "creationEchecPaiement": "The class was created, but not all its settings were saved. Check them on the class page."
+      },
+      "paiements": {
+        "titre": "Student payments",
+        "personne": "All students are up to date.",
+        "aPayer": "{montant} to pay",
+        "ferme": "{montant} to pay, entry closed",
+        "paye": "Up to date",
+        "rien": "Nothing to pay",
+        "enConfirmation": "Payment being confirmed",
+        "illisible": "Student payments cannot be read right now.",
+        "combien": {"one": "1 student of {total} still has to pay.", "other": "{n} students of {total} still have to pay."}
       }
     },
     "offres": {
@@ -7995,7 +8018,8 @@
         "observationEntree": "Observation visit started",
         "observationSortie": "Observation visit ended",
         "observationPolitiqueGroupeModifiee": "Class observation rules changed",
-        "classeAlertesReglees": "Class alerts changed"
+        "classeAlertesReglees": "Class alerts changed",
+        "classePaiementRegle": "Class payment changed"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entry re-read: it has been neither changed nor removed since it was written.",
@@ -15287,6 +15311,14 @@
       "titre": "A month on a break",
       "reporte": "What you have already paid will cover {mois}.",
       "dette": "{montant} is still owed for a month before the break."
+    },
+    "attendu": {
+      "titre": "{montant} to pay for {prenom}",
+      "titreSoi": "{montant} to pay",
+      "mois": "Month due: {mois}.",
+      "limite": "Month due: {mois}. Pay before {date} at {heure}: after that, {prenom} cannot enter class until the payment is received.",
+      "limiteSoi": "Month due: {mois}. Pay before {date} at {heure}: after that, you cannot enter class until the payment is received.",
+      "ferme": "Class entry is closed. It reopens as soon as the payment is received."
     }
   },
   "remboursement": {

@@ -3725,6 +3725,7 @@ class Traductions$argent$fr {
 	late final Traductions$argent$soldes$fr soldes = Traductions$argent$soldes$fr.internal(_root);
 	late final Traductions$argent$acces$fr acces = Traductions$argent$acces$fr.internal(_root);
 	late final Traductions$argent$pause$fr pause = Traductions$argent$pause$fr.internal(_root);
+	late final Traductions$argent$attendu$fr attendu = Traductions$argent$attendu$fr.internal(_root);
 }
 
 // Path: remboursement
@@ -16936,6 +16937,7 @@ class Traductions$admin$groupes$fr {
 	late final Traductions$admin$groupes$dossier$fr dossier = Traductions$admin$groupes$dossier$fr.internal(_root);
 	late final Traductions$admin$groupes$affecter$fr affecter = Traductions$admin$groupes$affecter$fr.internal(_root);
 	late final Traductions$admin$groupes$interrupteurs$fr interrupteurs = Traductions$admin$groupes$interrupteurs$fr.internal(_root);
+	late final Traductions$admin$groupes$paiements$fr paiements = Traductions$admin$groupes$paiements$fr.internal(_root);
 }
 
 // Path: admin.offres
@@ -28517,6 +28519,33 @@ class Traductions$argent$pause$fr {
 
 	/// fr: 'Il reste à payer {montant} pour un mois d'avant la pause.'
 	String dette({required Object montant}) => 'Il reste à payer ${montant} pour un mois d\'avant la pause.';
+}
+
+// Path: argent.attendu
+class Traductions$argent$attendu$fr {
+	Traductions$argent$attendu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{montant} à payer pour {prenom}'
+	String titre({required Object montant, required Object prenom}) => '${montant} à payer pour ${prenom}';
+
+	/// fr: '{montant} à payer'
+	String titreSoi({required Object montant}) => '${montant} à payer';
+
+	/// fr: 'Mois à payer : {mois}.'
+	String mois({required Object mois}) => 'Mois à payer : ${mois}.';
+
+	/// fr: 'Mois à payer : {mois}. Payez avant le {date} à {heure} : ensuite, {prenom} ne pourra plus entrer en classe tant que le paiement n'est pas reçu.'
+	String limite({required Object mois, required Object date, required Object heure, required Object prenom}) => 'Mois à payer : ${mois}. Payez avant le ${date} à ${heure} : ensuite, ${prenom} ne pourra plus entrer en classe tant que le paiement n\'est pas reçu.';
+
+	/// fr: 'Mois à payer : {mois}. Payez avant le {date} à {heure} : ensuite, vous ne pourrez plus entrer en classe tant que le paiement n'est pas reçu.'
+	String limiteSoi({required Object mois, required Object date, required Object heure}) => 'Mois à payer : ${mois}. Payez avant le ${date} à ${heure} : ensuite, vous ne pourrez plus entrer en classe tant que le paiement n\'est pas reçu.';
+
+	/// fr: 'L'entrée en classe est fermée. Elle se rouvre dès que le paiement est reçu.'
+	String get ferme => 'L\'entrée en classe est fermée. Elle se rouvre dès que le paiement est reçu.';
 }
 
 // Path: remboursement.journal
@@ -48189,6 +48218,81 @@ class Traductions$admin$groupes$interrupteurs$fr {
 
 	/// fr: 'La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.'
 	String get creationEchec => 'La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.';
+
+	/// fr: 'Paiement demandé'
+	String get paiement => 'Paiement demandé';
+
+	/// fr: 'Les élèves de cette classe reçoivent une facture chaque mois.'
+	String get paiementAllume => 'Les élèves de cette classe reçoivent une facture chaque mois.';
+
+	/// fr: 'Éteint : aucune facture, aucun rappel et aucune coupure pour les élèves de cette classe. Ce qui est déjà payé ne change pas.'
+	String get paiementEteint => 'Éteint : aucune facture, aucun rappel et aucune coupure pour les élèves de cette classe. Ce qui est déjà payé ne change pas.';
+
+	/// fr: 'Ne plus demander de paiement pour cette classe ?'
+	String get paiementQuestion => 'Ne plus demander de paiement pour cette classe ?';
+
+	/// fr: 'Les élèves de cette classe ne recevront plus de facture, de rappel ni de coupure. La facture de ce mois encore à payer est annulée. Ce qui est déjà payé ne change pas.'
+	String get paiementConsequence => 'Les élèves de cette classe ne recevront plus de facture, de rappel ni de coupure. La facture de ce mois encore à payer est annulée. Ce qui est déjà payé ne change pas.';
+
+	/// fr: 'Ne plus demander de paiement'
+	String get paiementAction => 'Ne plus demander de paiement';
+
+	/// fr: 'Demander de nouveau le paiement ?'
+	String get rallumerQuestion => 'Demander de nouveau le paiement ?';
+
+	/// fr: 'Les élèves de cette classe recevront de nouveau une facture, à partir de ce mois-ci.'
+	String get rallumerConsequence => 'Les élèves de cette classe recevront de nouveau une facture, à partir de ce mois-ci.';
+
+	/// fr: 'Demander le paiement'
+	String get rallumerAction => 'Demander le paiement';
+
+	/// fr: 'Le paiement est demandé pour cette classe.'
+	String get faitPaiementAllume => 'Le paiement est demandé pour cette classe.';
+
+	/// fr: 'Le paiement n'est plus demandé pour cette classe.'
+	String get faitPaiementEteint => 'Le paiement n\'est plus demandé pour cette classe.';
+
+	/// fr: 'La classe est créée, mais ses réglages ne sont pas tous enregistrés. Vérifiez-les sur la page de la classe.'
+	String get creationEchecPaiement => 'La classe est créée, mais ses réglages ne sont pas tous enregistrés. Vérifiez-les sur la page de la classe.';
+}
+
+// Path: admin.groupes.paiements
+class Traductions$admin$groupes$paiements$fr {
+	Traductions$admin$groupes$paiements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Paiement des élèves'
+	String get titre => 'Paiement des élèves';
+
+	/// fr: 'Tous les élèves sont à jour.'
+	String get personne => 'Tous les élèves sont à jour.';
+
+	/// fr: '{montant} à payer'
+	String aPayer({required Object montant}) => '${montant} à payer';
+
+	/// fr: '{montant} à payer, entrée fermée'
+	String ferme({required Object montant}) => '${montant} à payer, entrée fermée';
+
+	/// fr: 'À jour'
+	String get paye => 'À jour';
+
+	/// fr: 'Rien à payer'
+	String get rien => 'Rien à payer';
+
+	/// fr: 'Paiement en cours de confirmation'
+	String get enConfirmation => 'Paiement en cours de confirmation';
+
+	/// fr: 'Le paiement des élèves ne peut pas être lu pour le moment.'
+	String get illisible => 'Le paiement des élèves ne peut pas être lu pour le moment.';
+
+	/// fr: '(one) {1 élève sur {total} doit encore payer.} (other) {{n} élèves sur {total} doivent encore payer.}'
+	String combien({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '1 élève sur ${total} doit encore payer.',
+		other: '${n} élèves sur ${total} doivent encore payer.',
+	);
 }
 
 // Path: admin.offres.serveur
@@ -49419,6 +49523,9 @@ class Traductions$admin$journal$evenements$fr {
 
 	/// fr: 'Alertes d'une classe réglées'
 	String get classeAlertesReglees => 'Alertes d\'une classe réglées';
+
+	/// fr: 'Paiement d'une classe réglé'
+	String get classePaiementRegle => 'Paiement d\'une classe réglé';
 }
 
 // Path: admin.suppressions.etat

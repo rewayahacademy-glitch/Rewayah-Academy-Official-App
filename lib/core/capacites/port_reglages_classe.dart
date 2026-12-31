@@ -21,6 +21,9 @@ class ReglagesClasse {
     required this.alertes,
     this.alertesPar,
     this.alertesLe,
+    this.paiement,
+    this.paiementPar,
+    this.paiementLe,
   });
 
   /// Lit la reponse du serveur ; illisible, elle leve : jamais un interrupteur
@@ -33,6 +36,9 @@ class ReglagesClasse {
       alertes: brut['alertes'] as bool,
       alertesPar: brut['alertes_par'] as String?,
       alertesLe: DateTime.tryParse('${brut['alertes_le']}'),
+      paiement: brut['paiement'] as bool?,
+      paiementPar: brut['paiement_par'] as String?,
+      paiementLe: DateTime.tryParse('${brut['paiement_le']}'),
     );
   }
 
@@ -42,6 +48,14 @@ class ReglagesClasse {
   /// Qui a change ce reglage, et quand ; nuls tant que personne ne l'a fait.
   final String? alertesPar;
   final DateTime? alertesLe;
+
+  /// Le paiement est demande aux eleves de cette classe ; `null` quand le
+  /// serveur ne connait pas encore ce reglage.
+  final bool? paiement;
+
+  /// Qui a change ce reglage, et quand.
+  final String? paiementPar;
+  final DateTime? paiementLe;
 }
 
 /// La lecture et le changement des reglages d'une classe.
@@ -53,6 +67,12 @@ abstract interface class PortReglagesClasse {
   Future<ReglagesClasse> reglerAlertes(
     String classeId, {
     required bool actives,
+  });
+
+  /// Demande, ou ne demande plus, le paiement aux eleves de [classeId].
+  Future<ReglagesClasse> reglerPaiement(
+    String classeId, {
+    required bool demande,
   });
 }
 
@@ -88,6 +108,15 @@ class ReglagesClasseSupabase implements PortReglagesClasse {
   }) => _appel('regler_alertes_classe', <String, dynamic>{
     'p_classe': classeId,
     'p_actives': actives,
+  });
+
+  @override
+  Future<ReglagesClasse> reglerPaiement(
+    String classeId, {
+    required bool demande,
+  }) => _appel('regler_paiement_classe', <String, dynamic>{
+    'p_classe': classeId,
+    'p_demande': demande,
   });
 }
 

@@ -33,6 +33,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/cartes_classe.dart'
     show cartesClasseOuvertesProvider;
 import '../../core/tc_groupe/group_home_vm.dart';
@@ -46,6 +47,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../acces_finance/acces_finance.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../accueil_adulte/port_espace_adulte.dart';
 import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
@@ -205,11 +207,16 @@ class MaClasseAdultePage extends ConsumerWidget {
                         onVoirRessources: onVoirRessources,
                       ),
                 );
-                if (!acces.ferme) return lecteur;
+                final String? soi = ref.watch(sessionProvider).profileId;
+                final bool attendu = paiementAttenduDe(ref, soi) != null;
+                if (!acces.ferme && !attendu) return lecteur;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const BandeauAccesAdulte(),
+                    if (attendu)
+                      BandeauPaiementAttendu(eleveId: soi)
+                    else
+                      const BandeauAccesAdulte(),
                     Ecart.vLg,
                     lecteur,
                   ],
