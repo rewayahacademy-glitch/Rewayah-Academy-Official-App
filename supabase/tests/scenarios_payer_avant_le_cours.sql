@@ -70,6 +70,10 @@ SELECT pg_temp.vrai(public.paiements_classe_direction(essai.classe(1)) -> 0 ->> 
   AND public.paiements_classe_direction(essai.classe(2)) -> 0 ->> 'etat' = 'paye'
   AND public.paiements_classe_direction(essai.classe(4)) -> 0 ->> 'etat' = 'exonere', 'la direction voit qui doit encore payer');
 
+SELECT essai.creer_foyer(5); SELECT essai.creer_eleve(5, 1, 'a_jour', 'ordinaire');
+SELECT pg_temp.dir();
+SELECT pg_temp.vrai(public.paiements_classe_direction(essai.classe(5)) -> 0 ->> 'etat' = 'paye', 'une facture nulle : a jour, jamais 0 a payer');
+
 -- C : la classe 1 ne demande plus de paiement.
 SELECT pg_temp.vrai(NOT (public.regler_paiement_classe(essai.classe(1), false) ->> 'paiement')::boolean, 'paiement eteint');
 SELECT pg_temp.vrai(private.acces_paye(essai.eleve(1)) AND private.fac_etat_paiement(essai.eleve(1)) = 'exonere'

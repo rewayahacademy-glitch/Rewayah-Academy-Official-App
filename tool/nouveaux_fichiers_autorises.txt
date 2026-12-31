@@ -259,3 +259,7 @@ lib/features/salle_seance/avis_salle_ouverte.dart | AVIS-SALLE-OUVERTE (pilote, 
 lib/core/capacites/paiements_attendus.dart | lot 1 (31/12/2026), B : ce qui reste à payer par élève, avec la date limite ; les finances du foyer ne la rendent pas et ne disent rien avant la première facture
 lib/features/acces_finance/bandeau_paiement_attendu.dart | lot 1 (31/12/2026), B : la même phrase et le même bouton sur l'accueil, la classe et l'espace de l'adulte, sur BandeauAttention existant
 lib/features/admin_groupes/paiements_classe.dart | lot 1 (31/12/2026), B : qui doit encore payer, dans la fiche de la classe, sur GroupeReglages existant
+lib/core/capacites/port_reglages_classe.dart | lot 1 (31/12/2026), C : les interrupteurs propres à une classe ; aucun port existant ne lit un réglage par classe
+lib/core/gestion_eleves/creneaux_choisis.dart | lot 1 (31/12/2026), D : le créneau choisi, lu en un appel pour les listes, le dossier et le placement ; aucune lecture existante ne le rend par élève
+lib/features/admin_demandes_creneaux/ligne_creneau_choisi.dart | lot 1 (31/12/2026), D : la même ligne « Créneau choisi » sur cinq écrans de la direction
+lib/features/admin_groupes/interrupteurs_classe.dart | lot 1 (31/12/2026), C : les interrupteurs de la fiche d'une classe et de sa création, sur GroupeReglages existant

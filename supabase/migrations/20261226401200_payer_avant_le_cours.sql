@@ -242,11 +242,14 @@ BEGIN
     SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
              'eleveId', m.student_id, 'prenom', p.first_name,
              'etat', CASE WHEN private.fac_paiement_en_attente(m.student_id) THEN 'en_confirmation'
-                          ELSE private.fac_etat_paiement(m.student_id) END,
-             'montant', private.rch_dette(m.student_id) -> 'total')
+                          -- Rien a payer (premiere facture nulle) : jamais « 0 $ a payer ».
+                          WHEN x.etat = 'a_payer' AND (x.dette ->> 'totalMineur')::bigint < private.rch_minimum_carte() THEN 'paye'
+                          ELSE x.etat END,
+             'montant', x.dette -> 'total')
            ORDER BY pg_catalog.lower(p.first_name), m.student_id)
       FROM public.groupe_membres m
       JOIN public.profiles p ON p.id = m.student_id AND p.deleted_at IS NULL
+      CROSS JOIN LATERAL (SELECT private.fac_etat_paiement(m.student_id) AS etat, private.rch_dette(m.student_id) AS dette) x
      WHERE m.groupe_id = p_classe AND m.left_at IS NULL), '[]'::jsonb);
 END;
 $$;
