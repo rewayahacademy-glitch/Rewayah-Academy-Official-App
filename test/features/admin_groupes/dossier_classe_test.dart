@@ -220,7 +220,6 @@ void main() {
             eleves: const <PartageEleve>[],
             total: 0,
             modifieLe: DateTime.utc(2026, 12, 26, 10),
-            modifiePar: 'Amina D.',
           ),
         ),
       ],

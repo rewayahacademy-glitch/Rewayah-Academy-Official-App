@@ -52,7 +52,8 @@ Un vrai report, fait par le serveur local en pleine heure de cours : `../AVIS-SA
 | Salle de l'enseignant, l'élève quitte (seul, ou par son parent) | « La connexion de votre élève est perdue », puis « Personne n'est encore arrivé » | « {prénom} a quitté la salle » dans la scène, « Parti » dans la liste ; la présence se relit dès le départ |
 | Accueil de l'élève (enfant et adulte) | la séance reportée d'un frère ou d'une sœur | les siennes seulement |
 | Direction, couper le partage | « Les familles ne voient plus les comptes rendus » | ce qui se coupe : le détail des séances ; l'accueil et le Suivi ne changent pas |
-| Journal, page de la classe | deux codes ; « Aucun geste de la direction » après un changement de partage | deux phrases ; le changement est dans le journal de la classe, avec son auteur |
+| Journal, page de la classe | deux codes ; « Aucun geste de la direction » après un changement de partage | deux phrases ; le changement est dans le journal de la classe, avec sa date |
+| Livres et jeux sur tablette et ordinateur, avis replié | le rond du Compte restait éteint | le même halo vert que sur les onglets |
 | « Alertes utiles » de l'enseignant | « n'a pas encore rejoint » sur une séance reportée | rien |
 | Sélecteur du parent, cours après minuit | « Dans 1 j » | « Demain à 00:30 » |
 | Accueil de l'enfant, cours fini | « Pas de cours aujourd'hui » | « La séance est terminée. » |
