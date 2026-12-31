@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
@@ -12,23 +13,33 @@ import '../../core/appairage/lecteur_qr.dart';
 import '../../core/appairage/profils_locaux.dart';
 import '../../core/appairage/service_enfant.dart';
 import '../../core/cache/secure/stockage_securise.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/deconnexion.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/ecran_resultat.dart';
 import '../../core/widgets/entete_page.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../../core/widgets/zone_saisie.dart' show ZoneSaisie;
-import '../connexion/ordre_entree.dart' show adresseConnexionDemandee;
+import '../compte/donnees_compte.dart' show identiteTitulaireProvider;
+import '../connexion/ordre_entree.dart'
+    show adresseConnexionDemandee, retenirAppareilDEleve;
 
 /// Le titre et la phrase d'un refus, dits simplement, jamais le texte brut du
 /// serveur. Partages par la saisie et le scanner.
@@ -38,6 +49,12 @@ import '../connexion/ordre_entree.dart' show adresseConnexionDemandee;
   final r = t.eleveConnexion.refus;
   return switch (motif) {
     MotifRefusAppairage.inconnu => (titre: r.inconnuTitre, phrase: r.inconnu),
+    MotifRefusAppairage.faux => (titre: r.inconnuTitre, phrase: r.faux),
+    MotifRefusAppairage.bloque => (titre: r.bloqueTitre, phrase: r.bloque),
+    MotifRefusAppairage.remplace => (
+      titre: r.remplaceTitre,
+      phrase: r.remplace,
+    ),
     MotifRefusAppairage.expire => (titre: r.expireTitre, phrase: r.expire),
     MotifRefusAppairage.dejaUtilise => (
       titre: r.dejaUtiliseTitre,
@@ -64,19 +81,23 @@ import '../connexion/ordre_entree.dart' show adresseConnexionDemandee;
   };
 }
 
-/// Connecte l'appareil avec [code] (deja normalise), puis passe au code
-/// personnel sur `/connexion/eleve`, le profil en `extra` (jamais dans
+/// Connecte l'appareil avec [code] (deja normalise) ; la page passe ensuite au
+/// code personnel sur `/connexion/eleve`, le profil en `extra` (jamais dans
 /// l'adresse). Leve [AppairageRefuse].
 ///
-/// Partage par la saisie et le scanner : une seule facon de connecter un
-/// appareil.
-Future<ProfilLocal> connecterDepuisEcran(WidgetRef ref, String code) =>
-    connecterCetAppareil(
-      service: ref.read(serviceEnfantProvider),
-      coffre: ref.read(stockageSecuriseProvider),
-      profils: profilsLocauxSiDisponibles(ref),
-      code: code,
-    );
+/// Partage par la saisie et l'ecran du tuteur (« … va utiliser cet
+/// appareil-ci ») : une seule facon de connecter un appareil.
+Future<ProfilLocal> connecterDepuisEcran(
+  WidgetRef ref,
+  String code, {
+  String? reference,
+}) => connecterCetAppareil(
+  service: ref.read(serviceEnfantProvider),
+  coffre: ref.read(stockageSecuriseProvider),
+  profils: profilsLocauxSiDisponibles(ref),
+  code: code,
+  reference: reference,
+);
 
 /// La memoire des profils de cet appareil, ou `null` si la base locale ne
 /// s'ouvre pas (D7). Elle n'est qu'un confort : sa panne ne bloque jamais
@@ -156,6 +177,12 @@ class PanneauAppareilEleve extends StatelessWidget {
 /// ; les refus sont dits sous le champ ; le scanner est propose la ou la
 /// plateforme sait lire un QR code.
 ///
+/// Ouverte par le QR du tuteur ([reference]), elle dit pour qui est l'appareil :
+/// il ne reste que le code a entrer. Un QR qui ne peut plus servir (expire, deja
+/// utilise, remplace, trop d'essais) le dit a la place du champ, avec la sortie.
+/// Un compte deja ouvert ici est nomme avant le champ, et ne se ferme qu'apres
+/// le bon code.
+///
 /// Etats : vide (action active : l'appui dit sous le champ qu'un code compte
 /// six caractères, l'annonce et rend le focus au champ), saisie, erreur sous le
 /// champ (format ou refus du serveur), verification (action en cours, champ
@@ -163,7 +190,13 @@ class PanneauAppareilEleve extends StatelessWidget {
 /// champ), succes (passage au code personnel). Jamais de bouton grise.
 class SaisieCodePage extends ConsumerStatefulWidget {
   /// Cree la page.
-  const SaisieCodePage({super.key});
+  const SaisieCodePage({super.key, this.reference});
+
+  /// La reference portee par le QR du tuteur ; `null` : la saisie simple.
+  final String? reference;
+
+  /// L'attente maximale de l'etat de la demande : au-dela, le champ s'ouvre.
+  static const Duration delaiDemande = Duration(seconds: 6);
 
   /// La cle du champ, pour les tests et les captures.
   static const Key champKey = ValueKey<String>('saisie-code-champ');
@@ -172,12 +205,58 @@ class SaisieCodePage extends ConsumerStatefulWidget {
   ConsumerState<SaisieCodePage> createState() => _SaisieCodePageState();
 }
 
-class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
+class _SaisieCodePageState extends ConsumerState<SaisieCodePage>
+    with RelitAuTirage {
   final TextEditingController _champ = TextEditingController();
   final FocusNode _focusChamp = FocusNode(debugLabel: 'code-appairage');
   bool _enCours = false;
   String? _erreur;
   int _generation = 0;
+
+  /// Ce que le serveur dit de la demande du QR ; `null` tant qu'il n'a rien dit.
+  DemandeAppareil? _demande;
+
+  /// Vrai quand la page peut s'afficher : demande lue, ou lecture sans reponse.
+  late bool _prete = widget.reference == null;
+
+  /// Vrai quand la personne a choisi de fermer le compte ouvert ici.
+  bool _compteDit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    relireAuTirage();
+  }
+
+  /// L'etat de la demande, a l'ouverture et quand la page se tire ; le code deja
+  /// tape reste.
+  @override
+  void relireAuTirage() {
+    if (widget.reference case final String reference) {
+      unawaited(_lireDemande(reference));
+    }
+  }
+
+  Future<void> _lireDemande(String reference) async {
+    DemandeAppareil? demande;
+    try {
+      demande = await ref
+          .read(serviceEnfantProvider)
+          .demande(reference)
+          .timeout(SaisieCodePage.delaiDemande);
+    } on Object {
+      // Sans reponse, on ne sait rien de la demande : le champ s'ouvre, et la
+      // verification du code dira ce qu'il en est.
+      demande = null;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _demande = demande;
+      _prete = true;
+    });
+  }
 
   @override
   void dispose() {
@@ -207,17 +286,27 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
       _erreur = null;
     });
     try {
-      final ProfilLocal profil = await connecterDepuisEcran(ref, code);
+      final ProfilLocal profil = await connecterDepuisEcran(
+        ref,
+        code,
+        reference: widget.reference,
+      );
       if (!mounted || generation != _generation) {
         return;
       }
       _champ.clear();
+      if (_compteOuvert && !await _fermerLeCompte()) {
+        return;
+      }
+      if (!mounted) {
+        return;
+      }
       GoRouter.of(context).go(Routes.connexionEleve, extra: profil);
     } on AppairageRefuse catch (refus) {
       if (!mounted || generation != _generation) {
         return;
       }
-      setState(() => _erreur = libellesRefusAppairage(refus.motif).phrase);
+      _dire(refus);
     } on Object {
       // Filet : tout autre echec est dit sous le champ, jamais tu.
       if (!mounted || generation != _generation) {
@@ -235,10 +324,73 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
     }
   }
 
+  /// Un refus se dit sous le champ, sauf quand la demande du QR ne peut plus
+  /// servir : la page le dit alors a la place du champ.
+  void _dire(AppairageRefuse refus) {
+    final bool finie =
+        widget.reference != null &&
+        const <MotifRefusAppairage>{
+          MotifRefusAppairage.inconnu,
+          MotifRefusAppairage.expire,
+          MotifRefusAppairage.dejaUtilise,
+          MotifRefusAppairage.remplace,
+          MotifRefusAppairage.bloque,
+        }.contains(refus.motif);
+    setState(() {
+      if (finie) {
+        _demande = DemandeAppareil(refus: refus.motif);
+      } else {
+        _erreur = refus.dernierEssai
+            ? t.eleveConnexion.refus.fauxDernier
+            : libellesRefusAppairage(refus.motif).phrase;
+      }
+    });
+    if (refus.motif == MotifRefusAppairage.faux) {
+      // Le champ se vide et reprend la main : on retape, sans effacer.
+      _champ.clear();
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) _focusChamp.requestFocus();
+      });
+    }
+  }
+
+  /// Vrai quand une personne est connectee sur cet appareil : la page n'est
+  /// alors ouverte que par un QR ([deciderRedirection]).
+  bool get _compteOuvert {
+    try {
+      return ref.read(sessionProvider).connecte;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// L'appareil est deja celui de l'eleve : le compte qui y etait ouvert se
+  /// ferme. Faux quand il est reste ouvert ; la page le dit.
+  Future<bool> _fermerLeCompte() async {
+    retenirAppareilDEleve();
+    bool ferme;
+    try {
+      ferme = await seDeconnecter(context, ref);
+    } on Object {
+      ferme = false;
+    }
+    if (!ferme && mounted) {
+      setState(() => _erreur = t.appareils.emetteur.ici.sortieEchec);
+    }
+    return ferme;
+  }
+
+  /// La sortie d'une page qu'un compte ouvert ne quitte pas pour la connexion.
+  void _versAccueil() => GoRouter.of(context).go(Routes.racine);
+
   /// Le retour : au choix des profils quand on en vient (`?depuis=profils`,
   /// appareil partage), sinon a la connexion. Sans profil, `/connexion/eleve`
   /// renverrait ici : ce serait une impasse.
   void _retour() {
+    if (_compteOuvert) {
+      _versAccueil();
+      return;
+    }
     String? depuis;
     try {
       depuis = parametreRouteurSur(context, 'depuis');
@@ -247,6 +399,63 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
     }
     GoRouter.of(context).go(
       depuis == 'profils' ? Routes.connexionEleve : adresseConnexionDemandee,
+    );
+  }
+
+  /// Ce qui se montre avant le champ : l'attente, un QR qui ne sert plus, un
+  /// compte deja ouvert ici. `null` : le champ.
+  Widget? _aLaPlaceDuChamp() {
+    SessionState? session;
+    try {
+      session = ref.watch(sessionProvider);
+    } on Object {
+      session = null;
+    }
+    if (!_prete || session?.porte == PorteAcces.chargement) {
+      return const Skeleton.texte(lignes: 4);
+    }
+    final bool compteOuvert = session?.connecte ?? false;
+    final MotifRefusAppairage? refus = _demande?.refus;
+    if (refus != null) {
+      final ({String titre, String phrase}) l = libellesRefusAppairage(refus);
+      return Semantics(
+        liveRegion: true,
+        child: EcranResultat(
+          icone: AppIcons.attente,
+          ton: TonEtat.avertissement,
+          titre: l.titre,
+          phrase: l.phrase,
+          libelleAction: compteOuvert
+              ? t.eleveConnexion.ouvert.garder
+              : t.eleveConnexion.profils.videAction,
+          onAction: compteOuvert
+              ? _versAccueil
+              : () => GoRouter.of(context).go(Routes.connexionEleveCode),
+        ),
+      );
+    }
+    if (!compteOuvert || _compteDit || _enCours || _erreur != null) {
+      return null;
+    }
+    final o = t.eleveConnexion.ouvert;
+    final String prenom = _demande?.prenom ?? '';
+    final String dePrenom = prenom.isEmpty
+        ? t.eleveConnexion.saisie.eleve
+        : deDevant(prenom);
+    final String? compte = ref
+        .watch(_compteOuvertProvider(session!.profileId!))
+        .value;
+    return EcranResultat(
+      icone: AppIcons.profil,
+      ton: TonEtat.avertissement,
+      titre: o.titre,
+      phrase: compte == null
+          ? o.phraseSansCompte(dePrenom: dePrenom)
+          : o.phrase(compte: compte, dePrenom: dePrenom),
+      libelleAction: o.continuer(dePrenom: dePrenom),
+      onAction: () => setState(() => _compteDit = true),
+      libelleSecondaire: o.garder,
+      onSecondaire: _versAccueil,
     );
   }
 
@@ -269,7 +478,20 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
             onPress: () => unawaited(_valider()),
           );
 
+    final Widget? place = _aLaPlaceDuChamp();
+    if (place != null) {
+      return PageShell(
+        titre: t.eleveConnexion.saisie.titre,
+        onRetour: _retour,
+        child: place,
+      );
+    }
+
+    final String prenom = _demande?.prenom ?? '';
     final Widget formulaire = _Formulaire(
+      phrase: widget.reference == null || prenom.isEmpty
+          ? t.eleveConnexion.saisie.phrase
+          : t.eleveConnexion.saisie.phraseQr(dePrenom: deDevant(prenom)),
       champ: _champ,
       focusChamp: _focusChamp,
       enCours: _enCours,
@@ -278,7 +500,8 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
       onChange: () => setState(() => _erreur = null),
       onValider: horsLigne ? null : () => unawaited(_valider()),
       actionDansLeCorps: mobile ? null : action,
-      scanner: scanner && !_enCours
+      // Le QR vient d'etre filme : le scanner n'apprendrait rien de plus.
+      scanner: scanner && !_enCours && widget.reference == null
           ? () => GoRouter.of(context).go(Routes.connexionEleveScanner)
           : null,
     );
@@ -304,8 +527,40 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
   }
 }
 
+/// L'adresse que `creer-profil-enfant` donne a un eleve sans courriel.
+final RegExp _adresseTechnique = RegExp(r'^(eleve-[0-9a-f-]{36}@.*)?$');
+
+/// Le compte ouvert sur cet appareil, comme la personne le reconnait : le prenom
+/// d'un eleve connu ici, sinon l'adresse e-mail. `null` : ni l'un ni l'autre.
+final FutureProviderFamily<String?, String> _compteOuvertProvider =
+    FutureProvider.autoDispose.family<String?, String>((
+      Ref ref,
+      String profil,
+    ) async {
+      try {
+        for (final ProfilLocal p
+            in await ref.watch(profilsLocauxProvider).lister()) {
+          if (p.id == profil && p.prenom.isNotEmpty) return p.prenom;
+        }
+      } on Object {
+        // La memoire des profils est un confort.
+      }
+      try {
+        final String? courriel = (await ref.watch(
+          identiteTitulaireProvider.future,
+        )).courriel;
+        // L'adresse technique d'un eleve ne dit rien a personne.
+        return courriel == null || _adresseTechnique.hasMatch(courriel)
+            ? null
+            : courriel;
+      } on Object {
+        return null;
+      }
+    }, retry: (int _, Object _) => null);
+
 class _Formulaire extends StatelessWidget {
   const _Formulaire({
+    required this.phrase,
     required this.champ,
     required this.focusChamp,
     required this.enCours,
@@ -317,6 +572,7 @@ class _Formulaire extends StatelessWidget {
     required this.scanner,
   });
 
+  final String phrase;
   final TextEditingController champ;
   final FocusNode focusChamp;
   final bool enCours;
@@ -361,7 +617,7 @@ class _Formulaire extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          t.eleveConnexion.saisie.phrase,
+          phrase,
           style: palette.inkMuted.applyTo(
             textes.bodyLarge ?? const TextStyle(),
           ),

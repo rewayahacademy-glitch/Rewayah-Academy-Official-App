@@ -323,3 +323,5 @@ isole scenarios_contrat_enseignant_photo.sql
 scenarios_une_seule_page_de_fin.sql
 # Le parent quitte la salle ouverte pour son enfant (26/12) : sortie de l'élève, minutes et paie comparées.
 scenarios_quitter_salle_enfant.sql
+# L'appareil de l'élève (31/12) : le QR porte une référence, le code reste chez le parent, cinq essais.
+scenarios_appareil_code_et_reference.sql

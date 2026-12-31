@@ -643,6 +643,7 @@ class _EnfantRefuse extends FauxEnfantOuverture {
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async => throw AppairageRefuse(motif);
 }
 
@@ -658,6 +659,7 @@ class _EnfantLent extends FauxEnfantOuverture {
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async {
     appels++;
     await verrou.future;

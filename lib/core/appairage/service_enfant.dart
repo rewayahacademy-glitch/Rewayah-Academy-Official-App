@@ -46,6 +46,15 @@ enum MotifRefusAppairage {
   /// `code inconnu` : faute de frappe, ou code remplace par un plus recent.
   inconnu,
 
+  /// `code faux` : le QR est le bon, pas le code.
+  faux,
+
+  /// `code bloque` : trop de mauvais codes sur cette demande.
+  bloque,
+
+  /// `code remplace` : le tuteur a affiche un code plus recent.
+  remplace,
+
   /// `code expire`.
   expire,
 
@@ -86,6 +95,15 @@ enum MotifRefusAppairage {
     if (texte.contains('code inconnu')) {
       return inconnu;
     }
+    if (texte.contains('code faux')) {
+      return faux;
+    }
+    if (texte.contains('code bloque')) {
+      return bloque;
+    }
+    if (texte.contains('code remplace')) {
+      return remplace;
+    }
     if (texte.contains('code expire')) {
       return expire;
     }
@@ -100,6 +118,17 @@ enum MotifRefusAppairage {
     }
     return generique;
   }
+
+  /// Le motif d'une demande que le serveur dit fermee ; `null` : elle attend son
+  /// code, ou l'etat rendu n'est pas connu.
+  static MotifRefusAppairage? depuisEtat(Object? etat) => switch (etat) {
+    'inconnu' => inconnu,
+    'expire' => expire,
+    'utilise' => dejaUtilise,
+    'remplace' => remplace,
+    'bloque' => bloque,
+    _ => null,
+  };
 
   /// Le motif de n'importe quelle erreur levee pendant un appairage.
   static MotifRefusAppairage depuis(Object erreur) {
@@ -119,10 +148,13 @@ enum MotifRefusAppairage {
 /// Un refus du serveur, deja traduit en motif affichable.
 class AppairageRefuse implements Exception {
   /// Cree le refus.
-  const AppairageRefuse(this.motif);
+  const AppairageRefuse(this.motif, {this.dernierEssai = false});
 
   /// Le motif, jamais le texte brut du serveur.
   final MotifRefusAppairage motif;
+
+  /// Vrai quand un seul essai reste avant que le code ne marche plus.
+  final bool dernierEssai;
 
   @override
   String toString() => 'AppairageRefuse(${motif.name})';
@@ -150,6 +182,19 @@ abstract final class FormatCodeAppairage {
   }
 }
 
+/// Ou en est la demande que designe la reference d'un QR.
+@immutable
+class DemandeAppareil {
+  /// Cree la description.
+  const DemandeAppareil({this.refus, this.prenom = ''});
+
+  /// Pourquoi elle ne peut plus servir ; `null` : elle attend son code.
+  final MotifRefusAppairage? refus;
+
+  /// Le prenom de l'eleve ; vide quand la demande est fermee.
+  final String prenom;
+}
+
 /// La connexion de l'eleve, cote appareil de l'enfant.
 ///
 /// L'enfant n'a ni courriel ni mot de passe. Sa ligne `profiles` reference
@@ -157,7 +202,12 @@ abstract final class FormatCodeAppairage {
 /// client : les deux operations passent donc par une fonction Edge, seule
 /// detentrice de la cle de service.
 abstract interface class ServiceEnfant {
-  /// Echange un code d'appairage contre un jeton d'appareil.
+  /// L'etat de la demande [reference], sans rien ouvrir ni consommer.
+  Future<DemandeAppareil> demande(String reference);
+
+  /// Echange un code d'appairage contre un jeton d'appareil. [reference] : celle
+  /// du QR, quand la page a ete ouverte par lui ; le serveur compte alors les
+  /// essais sur cette demande.
   ///
   /// **N'ouvre pas de session** : elle s'ouvre ensuite par [ouvrirSession],
   /// une fois le jeton range et le code personnel choisi. L'ouvrir ici faisait
@@ -169,6 +219,7 @@ abstract interface class ServiceEnfant {
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   });
 
   /// Rouvre une session a partir du jeton deja stocke sur l'appareil.
@@ -188,13 +239,26 @@ class ServiceEnfantSupabase implements ServiceEnfant {
   static const String fonction = 'session-enfant';
 
   @override
+  Future<DemandeAppareil> demande(String reference) async {
+    final Map<String, dynamic> corps = await _appeler(<String, dynamic>{
+      'reference': reference,
+    });
+    return DemandeAppareil(
+      refus: MotifRefusAppairage.depuisEtat(corps['etat']),
+      prenom: corps['first_name'] as String? ?? '',
+    );
+  }
+
+  @override
   Future<AppairageReussi> appairer({
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async {
     final Map<String, dynamic> corps = await _appeler(<String, dynamic>{
       'code': code,
+      'reference': ?reference,
       'device_fingerprint': empreinteAppareil,
       'platform': plateforme,
     });
@@ -244,7 +308,11 @@ class ServiceEnfantSupabase implements ServiceEnfant {
     try {
       reponse = await _client.functions.invoke(fonction, body: requete);
     } on FunctionException catch (erreur) {
-      throw AppairageRefuse(MotifRefusAppairage.depuis(erreur));
+      final Object? details = erreur.details;
+      throw AppairageRefuse(
+        MotifRefusAppairage.depuis(erreur),
+        dernierEssai: details is Map && details['restants'] == 1,
+      );
     }
     final Object? donnees = reponse.data;
     if (donnees is! Map<String, dynamic>) {
@@ -328,6 +396,7 @@ Future<ProfilLocal> connecterCetAppareil({
   required StockageSecurise coffre,
   required ProfilsLocaux? profils,
   required String code,
+  String? reference,
 }) async {
   final AppairageReussi resultat;
   try {
@@ -335,6 +404,7 @@ Future<ProfilLocal> connecterCetAppareil({
       code: code,
       empreinteAppareil: await coffre.empreinteAppareil(),
       plateforme: plateformeAppareil(),
+      reference: reference,
     );
   } on AppairageRefuse {
     rethrow;

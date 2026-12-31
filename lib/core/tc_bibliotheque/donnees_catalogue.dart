@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../cache/media/cache_media.dart';
+import '../session/session_controleur.dart' show surveillerPersonneConnectee;
 import '../tc_telechargement/download_asset.dart';
 import '../tc_telechargement/port_etat_offline.dart';
 import '../tc_telechargement/port_telechargement.dart';
@@ -131,15 +132,31 @@ class DonneesCatalogue {
   final Map<String, EtatOffline> etatsOffline;
 }
 
+/// Lie une lecture de la Bibliotheque a la personne connectee : sur un appareil
+/// partage, un enfant ne garde pas la liste de celui d'avant (une classe, un age
+/// ou un achat different). Une session illisible (demonstration, essai) ne
+/// retient rien.
+void personneDuCatalogue(Ref ref) {
+  try {
+    surveillerPersonneConnectee(ref);
+  } on Object {
+    return;
+  }
+}
+
 /// Les donnees de la Bibliotheque, pour un groupe donne ou sans groupe.
 final FutureProviderFamily<DonneesCatalogue, String?> donneesCatalogueProvider =
-    FutureProvider.family<DonneesCatalogue, String?>(
-      (Ref ref, String? groupeId) => lireDonneesCatalogue(
+    FutureProvider.family<DonneesCatalogue, String?>((
+      Ref ref,
+      String? groupeId,
+    ) {
+      personneDuCatalogue(ref);
+      return lireDonneesCatalogue(
         catalogue: ref.watch(portCatalogueProvider),
         offline: ref.watch(portEtatOfflineProvider),
         groupeId: groupeId,
-      ),
-    );
+      );
+    });
 
 /// Lit les donnees de la Bibliotheque depuis [catalogue] et [offline].
 ///
