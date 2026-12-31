@@ -2370,7 +2370,7 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	@override String get chargement => 'يجري تحميل نموذج البطاقة…';
 	@override String get confirmation => 'نتحقّق الآن من دفعتك. انتظر لحظة قبل الخروج.';
 	@override String get quitteTitre => 'لم تدفع بعد';
-	@override String quittePhrase({required Object montant}) => 'لم يُرسل أي مبلغ. يمكنك إتمام الدفع متى شئت، والمطلوب ${montant}.';
+	@override String quittePhrase({required Object montant}) => 'لم يُرسل أي مبلغ. يمكنك إتمام الدفع متى شئت، والمطلوب ⁨${montant}⁩.';
 }
 
 // Path: cahierC1
@@ -3259,8 +3259,8 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
 	@override String aLaMecque({required Object creneau}) => '⁨${creneau}⁩ بتوقيت مكة المكرمة';
-	@override String creneauChoisi({required Object creneau}) => 'الموعد المختار: ${creneau}';
-	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '⁨${prenom}⁩، الموعد المختار: ${creneau}';
+	@override String creneauChoisi({required Object creneau}) => 'الموعد المختار: ⁨${creneau}⁩';
+	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '⁨${prenom}⁩، الموعد المختار: ⁨${creneau}⁩';
 }
 
 // Path: chargementPraxis
@@ -14749,11 +14749,11 @@ class _Traductions$argent$attendu$ar extends Traductions$argent$attendu$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object prenom, required Object montant}) => 'المطلوب دفعه عن ⁨${prenom}⁩: ${montant}';
-	@override String titreSoi({required Object montant}) => 'المطلوب دفعه: ${montant}';
-	@override String mois({required Object mois}) => 'الشهر المستحق: ${mois}.';
-	@override String limite({required Object mois, required Object date, required Object heure, required Object prenom}) => 'الشهر المستحق: ${mois}. يُرجى الدفع قبل ${date} الساعة ${heure}. بعد ذلك يتوقف دخول ⁨${prenom}⁩ إلى الفصل حتى يصل الدفع.';
-	@override String limiteSoi({required Object mois, required Object date, required Object heure}) => 'الشهر المستحق: ${mois}. يُرجى الدفع قبل ${date} الساعة ${heure}. بعد ذلك يتوقف دخولك إلى الفصل حتى يصل الدفع.';
+	@override String titre({required Object prenom, required Object montant}) => 'المطلوب دفعه عن ⁨${prenom}⁩: ⁨${montant}⁩';
+	@override String titreSoi({required Object montant}) => 'المطلوب دفعه: ⁨${montant}⁩';
+	@override String mois({required Object mois}) => 'الشهر المستحق: ⁨${mois}⁩.';
+	@override String limite({required Object mois, required Object date, required Object heure, required Object prenom}) => 'الشهر المستحق: ⁨${mois}⁩. يُرجى الدفع قبل ⁨${date}⁩ الساعة ⁨${heure}⁩. بعد ذلك يتوقف دخول ⁨${prenom}⁩ إلى الفصل حتى يصل الدفع.';
+	@override String limiteSoi({required Object mois, required Object date, required Object heure}) => 'الشهر المستحق: ⁨${mois}⁩. يُرجى الدفع قبل ⁨${date}⁩ الساعة ⁨${heure}⁩. بعد ذلك يتوقف دخولك إلى الفصل حتى يصل الدفع.';
 	@override String get ferme => 'الدخول إلى الفصل متوقف، ويُفتح فور وصول الدفع.';
 }
 
@@ -27064,18 +27064,18 @@ class _Traductions$admin$groupes$paiements$ar extends Traductions$admin$groupes$
 	// Translations
 	@override String get titre => 'دفعات الطلاب';
 	@override String get personne => 'لا مستحقات على أي طالب.';
-	@override String aPayer({required Object montant}) => 'المطلوب ${montant}';
-	@override String ferme({required Object montant}) => 'المطلوب ${montant}، والدخول متوقف';
+	@override String aPayer({required Object montant}) => 'المطلوب ⁨${montant}⁩';
+	@override String ferme({required Object montant}) => 'المطلوب ⁨${montant}⁩، والدخول متوقف';
 	@override String get paye => 'لا مستحقات';
 	@override String get rien => 'لا شيء مطلوب';
 	@override String get enConfirmation => 'الدفع قيد التأكيد';
 	@override String get illisible => 'تعذّرت قراءة دفعات الطلاب الآن.';
 	@override String combien({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		one: 'طالب واحد من أصل ${total} لم يدفع بعد.',
-		two: 'طالبان من أصل ${total} لم يدفعا بعد.',
-		few: '${n} طلاب من أصل ${total} لم يدفعوا بعد.',
-		many: '${n} طالبًا من أصل ${total} لم يدفعوا بعد.',
-		other: '${n} طالب من أصل ${total} لم يدفعوا بعد.',
+		one: 'طالب واحد من أصل ⁨${total}⁩ لم يدفع بعد.',
+		two: 'طالبان من أصل ⁨${total}⁩ لم يدفعا بعد.',
+		few: '⁨${n}⁩ طلاب من أصل ⁨${total}⁩ لم يدفعوا بعد.',
+		many: '⁨${n}⁩ طالبًا من أصل ⁨${total}⁩ لم يدفعوا بعد.',
+		other: '⁨${n}⁩ طالب من أصل ⁨${total}⁩ لم يدفعوا بعد.',
 	);
 }
 

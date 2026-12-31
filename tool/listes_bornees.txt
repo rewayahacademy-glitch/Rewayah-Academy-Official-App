@@ -151,3 +151,5 @@ lib/core/priere/service_priere.dart | rpc('priere_horaires_jour') sans limite | 
 lib/core/tc_outils/annotations_supabase.dart | .from('annotation_layer') sans limite | borne | Le calque d'un enseignant sur un document : un par séance
 lib/core/tc_outils/annotations_supabase.dart | .from('annotation_trait') sans limite | borne | Le dessin d'un document, montré entier
 lib/core/tc_outils/annotations_supabase.dart | .from('annotation_marqueur') sans limite | borne | Les marques d'un document, montrées entières
+supabase:paiements_attendus | sans LIMIT | borne | Les élèves d'un seul foyer
+supabase:paiements_classe_direction | sans LIMIT | borne | Les élèves d'une classe, tous montrés
