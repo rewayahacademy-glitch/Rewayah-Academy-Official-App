@@ -27076,6 +27076,7 @@ class _Traductions$admin$groupes$paiements$ar extends Traductions$admin$groupes$
 		few: '⁨${n}⁩ طلاب من أصل ⁨${total}⁩ لم يدفعوا بعد.',
 		many: '⁨${n}⁩ طالبًا من أصل ⁨${total}⁩ لم يدفعوا بعد.',
 		other: '⁨${n}⁩ طالب من أصل ⁨${total}⁩ لم يدفعوا بعد.',
+		zero: 'لا مستحقات على أي طالب من أصل ⁨${total}⁩.',
 	);
 }
 
