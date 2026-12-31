@@ -921,7 +921,7 @@ class _Sections extends ConsumerWidget {
       ),
       // Une seance que personne n'a donnee, et sa nouvelle date, sous la carte
       // de la seance ; rien sinon.
-      const BlocSeancesReporteesFamille(),
+      const BlocSeancesReporteesFamille.lesMiennes(),
       // N2 (E1) : Ma classe, en lien sous la carte de la Classe.
       if (onVoirMaClasse != null) ...<Widget>[
         Ecart.vMd,

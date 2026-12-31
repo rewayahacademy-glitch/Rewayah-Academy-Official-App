@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/creneaux_classe.dart';
 import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/controle/service_controle.dart' show graceApresFin;
 import '../../core/domain/enums.dart';
@@ -27,6 +28,8 @@ import '../../core/router/routes.dart';
 import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
+import '../../core/tc_horloge/creneau_chez_moi.dart';
+import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show classePourDepassement, depassementClasseProvider;
@@ -600,34 +603,63 @@ String? _quandCourt(ClasseListee l, DateTime maintenant) {
   );
 }
 
-/// « Lun · Mer · Sam · 19:00 » : les jours distincts des seances deja lues,
-/// a defaut le seul jour du creneau de la Classe.
-String _joursEtHeure(ClasseListee l, List<SeanceEnseignant> seances) {
-  final List<SeanceEnseignant> siennes = <SeanceEnseignant>[
-    for (final SeanceEnseignant s in seances)
-      if (s.groupeId == l.groupe.id && s.statut != StatutSeance.annulee) s,
-  ];
-  final Set<int> jours = <int>{};
-  String heure;
-  if (siennes.isEmpty) {
-    final Creneau c = l.groupe.creneau;
-    jours.add(c.jour.clamp(1, 7));
-    heure = heureDeLAppareil(DateTime(2000, 1, 1, c.heure, c.minute));
-  } else {
-    for (final SeanceEnseignant s in siennes) {
-      jours.add(chezMoi(s.debut).weekday);
+/// « Lun · Mer · Sam · 19:00 » : l'horaire de la Classe, tous ses creneaux, a
+/// l'heure de la personne. Jamais deduit des seances : une seance deplacee n'est
+/// pas un jour de cours de plus.
+class _JoursEtHeure extends ConsumerWidget {
+  const _JoursEtHeure({required this.classe, this.style});
+
+  final ClasseListee classe;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Creneau principal = classe.groupe.creneau;
+    final List<CreneauClasse> lus =
+        ref.watch(creneauxClasseProvider(classe.groupe.id)).value ??
+        const <CreneauClasse>[];
+    final Map<String, FuseauVu?> fuseaux = fuseauxDesCreneaux(ref, <String>[
+      principal.fuseau,
+    ]);
+    ({int jour, String heure}) dire(int jour, int heure, int minute) {
+      final CreneauChezMoi? vu = creneauLu(fuseaux, (
+        jour: jour.clamp(1, 7),
+        heure: heure,
+        fuseau: principal.fuseau,
+      ), minute: minute);
+      return vu == null
+          ? (
+              jour: jour.clamp(1, 7),
+              heure: heureDeLAppareil(DateTime(2000, 1, 1, heure, minute)),
+            )
+          : (jour: vu.jour, heure: vu.heure);
     }
-    heure = heureDeLAppareil(chezMoi(l.seance?.debut ?? siennes.first.debut));
+
+    // Les jours qui ont la meme heure se disent ensemble.
+    final Map<String, Set<int>> parHeure = <String, Set<int>>{};
+    for (final ({int jour, String heure}) c in <({int jour, String heure})>[
+      if (lus.isEmpty)
+        dire(principal.jour, principal.heure, principal.minute)
+      else
+        for (final CreneauClasse c in lus) dire(c.jour, c.heure, c.minute),
+    ]) {
+      (parHeure[c.heure] ??= <int>{}).add(c.jour);
+    }
+    return Text(
+      <String>[
+        for (final MapEntry<String, Set<int>> e in parHeure.entries)
+          enTeteArabe(
+            t.enseignant.classes.joursEtHeure(
+              jours: (e.value.toList()..sort())
+                  .map((int j) => t.enseignant.classes.joursCourts[j - 1])
+                  .join(' · '),
+              heure: e.key,
+            ),
+          ),
+      ].join('\n'),
+      style: style,
+    );
   }
-  final List<int> tries = jours.toList()..sort();
-  return enTeteArabe(
-    t.enseignant.classes.joursEtHeure(
-      jours: tries
-          .map((int j) => t.enseignant.classes.joursCourts[j - 1])
-          .join(' · '),
-      heure: heure,
-    ),
-  );
 }
 
 /// La tuile carree arrondie portant les initiales de la Classe, dans la
@@ -779,9 +811,6 @@ class _CarteClasse extends ConsumerWidget {
       textes.bodyMedium ?? const TextStyle(),
     );
     final String? etape = _etape(classe);
-    final List<SeanceEnseignant> seances =
-        ref.watch(seancesEnseignantProvider).value ??
-        const <SeanceEnseignant>[];
     final AppColorPair teinte = teinteClasse(palette, classe.groupe.id);
     return AppCard(
       onPress: onOuvrir,
@@ -845,7 +874,7 @@ class _CarteClasse extends ConsumerWidget {
                     ],
                   ),
                   Ecart.vSm,
-                  Text(_joursEtHeure(classe, seances), style: doux),
+                  _JoursEtHeure(classe: classe, style: doux),
                   Ecart.vSm,
                   _EleveursClasse(classe: classe),
                   if (etape != null) ...<Widget>[
@@ -943,9 +972,6 @@ class _LigneClasse extends ConsumerWidget {
     final TextStyle doux = palette.inkMuted.applyTo(
       textes.bodyMedium ?? const TextStyle(),
     );
-    final List<SeanceEnseignant> seances =
-        ref.watch(seancesEnseignantProvider).value ??
-        const <SeanceEnseignant>[];
     final AppColorPair teinte = teinteClasse(palette, classe.groupe.id);
     return Pressable.selon(
       onPress: onOuvrir,
@@ -978,7 +1004,7 @@ class _LigneClasse extends ConsumerWidget {
                           t.enseignant.classes.sansProchaine,
                       style: textes.bodyMedium,
                     ),
-                  Text(_joursEtHeure(classe, seances), style: doux),
+                  _JoursEtHeure(classe: classe, style: doux),
                   Text(isolerSens(_effectif(classe)), style: doux),
                   if (classe.pointAEcrire ||
                       classe.detail.remplacement) ...<Widget>[

@@ -32,6 +32,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/admin_planning/planning_libelles.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';
 
 import '../../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
@@ -321,6 +322,33 @@ Future<void> _confirmer(WidgetTester tester, String libelle) async {
 }
 
 void main() {
+  test(
+    'une seance que personne n a donnee est « Reportee » ; sans eleve, « non '
+    'tenue » ; jamais « Enseignant absent »',
+    () {
+      LocaleSettings.setLocaleSync(AppLocale.fr);
+      RemplacementSeanceDirection r(EtatRemplacementSeance e) =>
+          RemplacementSeanceDirection(seanceId: 's', etat: e);
+      expect(libelleStatutPlanning(StatutSeance.enseignantAbsent), 'Reportée');
+      expect(
+        libelleStatutPlanning(
+          StatutSeance.enseignantAbsent,
+          r(EtatRemplacementSeance.absenceDeclaree),
+        ),
+        'Reportée',
+      );
+      for (final EtatRemplacementSeance e in <EtatRemplacementSeance>[
+        EtatRemplacementSeance.sansEleveAccesSuspendu,
+        EtatRemplacementSeance.sansEleveAucun,
+      ]) {
+        expect(
+          libelleStatutPlanning(StatutSeance.enseignantAbsent, r(e)),
+          t.snt.regles.nonTenue,
+        );
+      }
+    },
+  );
+
   final r = t.admin.planning.remplacement;
 
   group('adaptateur', () {

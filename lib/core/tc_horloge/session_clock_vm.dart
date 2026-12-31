@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'fenetre_seance.dart';
+import 'mon_horloge.dart' show horlogeDeLaPersonne;
 
 export 'fenetre_seance.dart' show FenetreSeance, PhaseSeance;
 
@@ -135,7 +136,7 @@ class SessionClockVM {
     required this.joinOpensAtUtc,
     required this.fenetreAcces,
     required this.graceApresFin,
-    required this.horlogeUtilisateur,
+    required HorlogeAffichee horlogeUtilisateur,
     required this.phase,
     required this.rejoindreOuvert,
     required this.calculeeAUtc,
@@ -143,7 +144,8 @@ class SessionClockVM {
     this.horlogeContrepartie,
     this.restant,
     this.noticeDst,
-  }) : assert(
+  }) : _horlogeProfil = horlogeUtilisateur,
+       assert(
          phase != PhaseSeance.prolongee || restant == null,
          'une prolongation n affiche jamais un compte a rebours',
        ),
@@ -225,8 +227,13 @@ class SessionClockVM {
   /// De combien la seance reste joignable apres sa fin prevue.
   final Duration graceApresFin;
 
-  /// L'heure de la personne qui regarde.
-  final HorlogeAffichee horlogeUtilisateur;
+  /// L'heure de la personne qui regarde : celle de sa ville, ou celle de son
+  /// appareil quand il est ailleurs ([horlogeDeLaPersonne]).
+  HorlogeAffichee get horlogeUtilisateur =>
+      horlogeDeLaPersonne(_horlogeProfil, debutUtc);
+
+  /// Telle que le serveur la rend, au fuseau du profil.
+  final HorlogeAffichee _horlogeProfil;
 
   /// L'heure de l'enseignant vue par l'eleve, ou l'heure de reference du groupe
   /// vue par l'enseignant. `null` quand les deux fuseaux coincident.
@@ -270,7 +277,7 @@ class SessionClockVM {
           graceApresFin: graceApresFin,
         ),
         maintenantServeurUtc: maintenantServeurUtc,
-        horlogeUtilisateur: horlogeUtilisateur,
+        horlogeUtilisateur: _horlogeProfil,
         sessionId: sessionId,
         horlogeContrepartie: horlogeContrepartie,
         noticeDst: noticeDst,

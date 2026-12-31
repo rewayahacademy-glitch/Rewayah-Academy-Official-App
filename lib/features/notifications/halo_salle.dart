@@ -3,6 +3,8 @@
 // `carteSeanceEnseignantProvider`, celui de la Journee), et son bouton appelle
 // le geste du bouton de ces ecrans.
 
+import 'dart:async' show unawaited;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +14,10 @@ import '../../core/enseignant/cta_seance.dart';
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/fraicheur/ecran_garde.dart' show erreurARemplacer;
 import '../../core/i18n/strings.g.dart';
+import '../../core/planning/cours_du_moment.dart';
+import '../../core/planning/service_planning.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_home_vm.dart' show RoleEspaceGroupe;
 import '../../core/tc_horloge/cadence_seance.dart';
@@ -20,12 +25,15 @@ import '../../core/tc_horloge/emplacement_entree.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show classePourDepassement, depassementClasseProvider;
 import '../../core/widgets/halo_compte.dart';
+import '../acces_finance/acces_finance.dart';
 import '../accueil_adulte/accueil_adulte_page.dart' show accueilAdulteProvider;
+import '../accueil_eleve/accueil_eleve_page.dart' show entrerEnSalleEleve;
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
 import '../accueil_famille/salle_rejoignable.dart';
 import '../journee/journee_page.dart'
     show heureEnseignantProvider, rejoindreSeanceEnseignant;
+import '../salle_seance/avis_salle_ouverte.dart' show coursOuvertDeLEleve;
 import '../tc_espace_groupe/entree_groupe.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 
@@ -49,6 +57,9 @@ enum SourceSalle {
 
   /// La carte de la Classe de l'eleve adulte, celle de son Accueil.
   adulte,
+
+  /// Le cours de l'eleve, celui de son Accueil ([coursOuvertDeLEleve]).
+  eleve,
 }
 
 class HaloVivant extends ConsumerStatefulWidget {
@@ -108,6 +119,7 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
       ref.watch(ancreServeurMesureeProvider).value,
     ),
     SourceSalle.adulte => _avec(_haloAdulte(ref)),
+    SourceSalle.eleve => _eleve(ref.watch(ancreServeurMesureeProvider).value),
     null => _avec(null),
   };
 
@@ -135,6 +147,48 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
       heureServeur: heureDejaServeur(ancre),
       constructeur: (DateTime maintenant) =>
           _avec(_haloEnseignant(ref, maintenant, ancre)),
+    );
+  }
+
+  /// L'enfant sur son compte : l'heure du serveur, l'entree a T-5 et la fin a
+  /// l'instant exact. Sans cette heure, ou l'acces ferme, aucun halo.
+  Widget _eleve(AncreServeur? ancre) {
+    final AsyncValue<List<Seance>> lues = ref.watch(seancesProvider);
+    final ({bool ferme, bool enLecture}) acces = rejoindreSelonAcces(
+      ref.watch(accesAppelantProvider),
+    );
+    if (erreurARemplacer(lues) || acces.ferme || acces.enLecture) {
+      return _avec(null);
+    }
+    final List<Seance> seances = avecCoursSansSeanceEleve(
+      lues.value ?? const <Seance>[],
+      ref.watch(coursDuMomentProvider).value ?? const <Map<String, dynamic>>[],
+    );
+    return CadenceSeance(
+      lire: ref.watch(horlogeAppareilProvider),
+      entreesServeur: <DateTime>[
+        for (final Seance s in seances) ...<DateTime>[
+          entreeSeance(s.debut),
+          s.fin,
+        ],
+      ],
+      heureServeur: heureServeurParAncre(ancre),
+      constructeur: (DateTime m) {
+        final DateTime? serveur = serveurAuMoment(ancre, m);
+        final Seance? cours = serveur == null
+            ? null
+            : coursOuvertDeLEleve(seances, serveur);
+        return _avec(
+          cours == null
+              ? null
+              : EtatHaloCompte.salle(
+                  action: t.classe.entree.rejoindre,
+                  chemin: Routes.eleve,
+                  agir: (BuildContext c) =>
+                      unawaited(entrerEnSalleEleve(c, cours)),
+                ),
+        );
+      },
     );
   }
 

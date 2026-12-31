@@ -57,6 +57,7 @@ class SceneClasse extends StatelessWidget {
     this.fond = false,
     this.sceneVideo = SceneVideo.ordinaire,
     this.eleveInterrompu = false,
+    this.elevesPartis = const <String>[],
     this.apresLaFin = false,
     this.actionApresFin,
     this.pause,
@@ -90,6 +91,10 @@ class SceneClasse extends StatelessWidget {
   /// Un eleve est entre puis sorti du direct (meme reponse que le panneau,
   /// `etatEleveEnSalle`) : la scene d'attente le dit.
   final bool eleveInterrompu;
+
+  /// Les prenoms des eleves qui ont quitte la salle, quand il ne reste
+  /// personne : la scene le dit, sans parler de coupure.
+  final List<String> elevesPartis;
 
   /// Seul dans la salle, on ne dit plus « pas encore arrive » (la seance est
   /// finie, plus personne n'est attendu) : la scene dit la fin et porte
@@ -292,6 +297,7 @@ class SceneClasse extends StatelessWidget {
           attenteEnLecture: attenteEnLecture,
           enseignantParti: enseignantParti,
           eleveInterrompu: eleveInterrompu,
+          elevesPartis: elevesPartis,
           apresLaFin: apresLaFin,
           attendu: attendu,
           tutoie: tutoie,
@@ -642,6 +648,7 @@ class _Seul extends StatelessWidget {
     this.attenteEnLecture = false,
     this.enseignantParti = false,
     this.eleveInterrompu = false,
+    this.elevesPartis = const <String>[],
     this.apresLaFin = false,
     this.attendu,
     this.action,
@@ -680,6 +687,9 @@ class _Seul extends StatelessWidget {
 
   /// L'eleve est entre puis sorti du direct.
   final bool eleveInterrompu;
+
+  /// Les prenoms des eleves partis ([SceneClasse.elevesPartis]).
+  final List<String> elevesPartis;
 
   /// Soi-meme, camera allumee et sans cadre ailleurs, ou `null` : la scene
   /// d'attente seule.
@@ -1014,6 +1024,14 @@ class _Seul extends StatelessWidget {
                   t.salle.seulEleveInterrompu,
                   t.salle.seulEleveInterrompuDetail,
                 ),
+                RoleSalle.enseignant when elevesPartis.isNotEmpty => (
+                  switch (elevesPartis) {
+                    [final String prenom] when prenom.isNotEmpty =>
+                      t.salle.dynamique.departPrenom(prenom: prenom),
+                    _ => t.salle.dynamique.presents(n: 0),
+                  },
+                  t.salle.seulEleveDetail,
+                ),
                 RoleSalle.enseignant => (
                   t.salle.seulEleve,
                   t.salle.seulEleveDetail,
@@ -1057,7 +1075,9 @@ class _Seul extends StatelessWidget {
                       : t.salle.pancarte.enseignantPasEncore,
                   null,
                 ),
-                RoleSalle.enseignant when eleveInterrompu => null,
+                RoleSalle.enseignant
+                    when eleveInterrompu || elevesPartis.isNotEmpty =>
+                  null,
                 RoleSalle.enseignant => (
                   t.salle.pancarte.elevesPasEncore,
                   null,

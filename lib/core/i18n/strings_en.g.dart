@@ -138,6 +138,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
 	@override late final _Traductions$chargementPraxis$en chargementPraxis = _Traductions$chargementPraxis$en._(_root);
 	@override late final _Traductions$guideCandidat$en guideCandidat = _Traductions$guideCandidat$en._(_root);
+	@override late final _Traductions$avisSalle$en avisSalle = _Traductions$avisSalle$en._(_root);
 	@override late final _Traductions$avantSalle$en avantSalle = _Traductions$avantSalle$en._(_root);
 	@override late final _Traductions$videoSobre$en videoSobre = _Traductions$videoSobre$en._(_root);
 	@override late final _Traductions$nosEnseignants$en nosEnseignants = _Traductions$nosEnseignants$en._(_root);
@@ -3184,6 +3185,20 @@ class _Traductions$guideCandidat$en extends Traductions$guideCandidat$fr {
 	@override String get pasLu => 'Not read yet';
 	@override String get lire => 'Read the guide';
 	@override String get relire => 'Read the guide again';
+}
+
+// Path: avisSalle
+class _Traductions$avisSalle$en extends Traductions$avisSalle$fr {
+	_Traductions$avisSalle$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouverte => 'The room is open';
+	@override String ouvertePour({required Object prenoms}) => '${prenoms}: the room is open';
+	@override String get commence => 'The class has started';
+	@override String commencePour({required Object prenoms}) => '${prenoms}: the class has started';
+	@override String get choisir => 'Who is joining?';
 }
 
 // Path: avantSalle
@@ -8979,6 +8994,8 @@ class _Traductions$admin$journal$en extends Traductions$admin$journal$fr {
 	@override String get erreurSuite => 'The older entries could not be read.';
 	@override String get chargerSuite => 'Load older entries';
 	@override String get fin => 'You have gone back to the first entry of the log.';
+	@override late final _Traductions$admin$journal$gestes$en gestes = _Traductions$admin$journal$gestes$en._(_root);
+	@override late final _Traductions$admin$journal$cibles$en cibles = _Traductions$admin$journal$cibles$en._(_root);
 	@override late final _Traductions$admin$journal$evenements$en evenements = _Traductions$admin$journal$evenements$en._(_root);
 	@override String chaineIntacteDetail({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
 		one: '${nombre} entry re-read: it has been neither changed nor removed since it was written.',
@@ -9473,6 +9490,7 @@ class _Traductions$admin$planning$en extends Traductions$admin$planning$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get statutReportee => 'Postponed';
 	@override late final _Traductions$admin$planning$o1$en o1 = _Traductions$admin$planning$o1$en._(_root);
 	@override String get titre => 'Planning';
 	@override String get sousTitre => 'The week\'s sessions, all classes together, day by day.';
@@ -23426,7 +23444,7 @@ class _Traductions$admin$groupes$partage$en extends Traductions$admin$groupes$pa
 	@override String get confirmerActiver => 'Turn on automatic sharing for this class?';
 	@override String get consequenceActiver => 'Reports already shared become readable again for families. Those held back during the deactivation are not published all at once.';
 	@override String get confirmerDesactiver => 'Turn off automatic sharing for this class?';
-	@override String get consequenceDesactiver => 'Families no longer see, right away, the reports shared automatically. Notebooks, validated sessions and pay do not change.';
+	@override String get consequenceDesactiver => 'Families can no longer open the details of sessions shared automatically, starting now. Their home page and the Progress page stay the same. So do notebooks, validated sessions and pay.';
 	@override String get actionActiver => 'Turn on sharing';
 	@override String get actionDesactiver => 'Turn off sharing';
 	@override String get enregistrer => 'Save';
@@ -23453,7 +23471,7 @@ class _Traductions$admin$groupes$partage$en extends Traductions$admin$groupes$pa
 	@override String get regleJamaisAide => 'Choose this when their family must not see them automatically: they are hidden right away, the notebook is kept.';
 	@override String confirmerEleve({required Object prenom}) => 'Change sharing for ${prenom}?';
 	@override String get consequenceEleve => 'This rule concerns only this student. It changes neither the class nor the other students.';
-	@override String get consequenceEleveJamais => 'Reports visible through automatic sharing are hidden right away from their family. The notebook and the session proof are kept.';
+	@override String get consequenceEleveJamais => 'The family can no longer open the details of sessions shared automatically, starting now. The home page and the Progress page stay the same. The notebook and the session proof are kept.';
 	@override String get comptesRendus => 'See the reports';
 	@override String comptesRendusTitre({required Object dePrenom}) => '${dePrenom}\'s reports';
 	@override String get aucunCompteRendu => 'No report exists yet for this student.';
@@ -23647,7 +23665,7 @@ class _Traductions$admin$groupes$dossier$en extends Traductions$admin$groupes$do
 	@override String get remplacee => 'with a substitute';
 	@override String get jourFerme => 'closure day';
 	@override String get journal => 'Class log';
-	@override String get journalVide => 'No action written in this class\'s log yet.';
+	@override String get journalVide => 'The management has not changed anything on this class yet.';
 	@override String get refuse => 'refused';
 	@override String get motifFacultatif => 'Reason (optional), written in the class log';
 	@override String get nonConfirme => 'The action is not confirmed: the answer did not arrive. Press again: nothing will be done twice.';
@@ -23956,6 +23974,136 @@ class _Traductions$admin$programmes$contenu$en extends Traductions$admin$program
 	@override String publierIncomplet({required Object etape}) => 'The publication did not go through: the stage "${etape}" is not complete. Open its goals and lengths: 3 to 5 goals and a length for each age group are needed.';
 }
 
+// Path: admin.journal.gestes
+class _Traductions$admin$journal$gestes$en extends Traductions$admin$journal$gestes$fr {
+	_Traductions$admin$journal$gestes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get partageEleveModifie => 'Sharing with the family changed for a student';
+	@override String get partageClasseModifie => 'Sharing with families changed for a class';
+	@override String get candidaturesListe => 'Applications list viewed';
+	@override String get candidatureExceptionSuperAdmin => 'Applications of the other gender viewed by the head of the academy';
+	@override String get superAdminHorsCote => 'Action by the head of the academy on an application of the other gender';
+	@override String get comEnvoyerMessage => 'Message sent';
+	@override String get familleContactLu => 'Family contact details viewed';
+	@override String get whatsappFamilleLu => 'Family WhatsApp number viewed';
+	@override String get candidatureGeste => 'Decision on an application';
+	@override String get candidatureLectureContact => 'Applicant contact details viewed';
+	@override String get candidatureInscription => 'Applicant registered';
+	@override String get candidatureEffetPaiement => 'Applicant payment updated';
+	@override String get candidatureNomLatinConfirme => 'Applicant name confirmed in Latin letters';
+	@override String get candidatureAutresCompetencesEnregistrees => 'Applicant\'s other skills saved';
+	@override String get kycDocumentOpen => 'Identity document opened';
+	@override String get lieuEnregistre => 'City saved';
+	@override String get lieuPaysConfirme => 'Country confirmed';
+	@override String get priereLieuAuto => 'Prayer times city set automatically';
+	@override String get enseignantsListe => 'Teachers list viewed';
+	@override String get facturesMoisEmises => 'Monthly invoices issued';
+	@override String get factureNulleClose => 'Zero invoice closed';
+	@override String get facturesCouvertesRecalculees => 'Invoices recalculated';
+	@override String get rechargeCommandee => 'Payment started';
+	@override String get rechargeCreditee => 'Payment received';
+	@override String get paiementRelance => 'Payment reminder sent';
+	@override String get paiementDemande => 'Payment requested';
+	@override String get remboursementStripe => 'Refund sent';
+	@override String get recuEmis => 'Receipt issued';
+	@override String get tresorerieLigneFermeeDecisionDirecteur => 'Cash line closed by management';
+	@override String get tresorerieLigneFermeeInstallation => 'Cash line closed at setup';
+	@override String get tarifParticulierAccorde => 'Special price granted';
+	@override String get bourseRetiree => 'Scholarship withdrawn';
+	@override String get invitationCompteAutorise => 'Account allowed by invitation';
+	@override String get invitationCompteConsomme => 'Invitation used';
+	@override String get invitationConjointCreee => 'Second parent invited';
+	@override String get invitationEnseignantEmise => 'Teacher invited';
+	@override String get inviterVitrine => 'Family invited to choose a slot';
+	@override String get choixCarteVitrine => 'Slot chosen by a family';
+	@override String get demandeCreneauContactLu => 'Slot request contact details viewed';
+	@override String get demandeHoraireRetiree => 'Slot request withdrawn';
+	@override String get liensPromotionCrees => 'Promotion links created';
+	@override String get compteAnonymise => 'Account erased';
+	@override String get courrielCompteChange => 'Account email address changed';
+	@override String get corrigerNom => 'Name corrected';
+	@override String get corrigerIdentite => 'Identity corrected';
+	@override String get identiteModifiee => 'Identity changed';
+	@override String get renseignerGenreEleve => 'Student\'s gender filled in';
+	@override String get retirerProfilEleve => 'Student profile removed';
+	@override String get retirerProfilDouble => 'Duplicate profile removed';
+	@override String get profilEleveTitulaireCree => 'Adult student profile created';
+	@override String get profilApprentissageEnregistre => 'Learning profile saved';
+	@override String get admissionFichesAuto => 'Admission records created automatically';
+	@override String get admissionContact => 'Family contacted about their admission';
+	@override String get prendreEnCharge => 'Request taken on';
+	@override String get contacterFamille => 'Family contacted';
+	@override String get demanderWhatsappFamille => 'WhatsApp number requested from a family';
+	@override String get ajouterWhatsappFamille => 'Family WhatsApp number added';
+	@override String get certificatInscriptionEmis => 'Enrolment certificate issued';
+	@override String get carteMembreEmise => 'Membership card issued';
+	@override String get papierCree => 'Document issued';
+	@override String get listeImprimee => 'List printed';
+	@override String get engagementImprime => 'Commitment printed';
+	@override String get contratMisEnVigueur => 'Contract brought into force';
+	@override String get accordSortiesDonne => 'Consent to app-exit tracking given';
+	@override String get groupeCree => 'Class created';
+	@override String get groupeModifie => 'Class changed';
+	@override String get reglerClasse => 'Class settings changed';
+	@override String get groupeCloture => 'Class closed';
+	@override String get fermerClasse => 'Class closure requested';
+	@override String get classeGenreRegle => 'Class gender set';
+	@override String get classeCreneauRetire => 'Class time removed';
+	@override String get placerEleve => 'Student placed in a class';
+	@override String get eleveRetireGroupe => 'Student removed from a class';
+	@override String get changerEnseignantClasse => 'Change of teacher requested';
+	@override String get enseignantReaffecteClasse => 'Class given to another teacher';
+	@override String get entreeEtapeDatee => 'Stage start date set';
+	@override String get reglagesPointSeanceFixes => 'End-of-session check settings changed';
+	@override String get replacementAbsenceDeclared => 'Teacher absence declared';
+	@override String get replacementAbsenceAuto => 'Teacher absence recorded automatically';
+	@override String get studentConcernDepose => 'Report received';
+	@override String get studentConcernEnExamen => 'Report under review';
+	@override String get missionAccordee => 'Task area given to a team member';
+	@override String get videoTokenParTuteur => 'Room opened by a parent for their child';
+	@override String get salleGesteReadmettre => 'Student let back into the room';
+}
+
+// Path: admin.journal.cibles
+class _Traductions$admin$journal$cibles$en extends Traductions$admin$journal$cibles$fr {
+	_Traductions$admin$journal$cibles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get candidatures => 'Application';
+	@override String get kycDocuments => 'Identity document';
+	@override String get comMessages => 'Message';
+	@override String get households => 'Family';
+	@override String get auditLogs => 'Log';
+	@override String get videoTokenGrants => 'Room';
+	@override String get candidatureContacts => 'Applicant contact details';
+	@override String get lieux => 'City';
+	@override String get profiles => 'Account';
+	@override String get prayerSettings => 'Prayer times';
+	@override String get facturesMensuelles => 'Invoice';
+	@override String get invitationsCandidat => 'Invitation';
+	@override String get remplacementsPreparation => 'Substitution';
+	@override String get commandesRecharge => 'Payment';
+	@override String get sallePassages => 'Session';
+	@override String get tresorerieAReprendre => 'Cash';
+	@override String get groupes => 'Class';
+	@override String get documentsEmis => 'Document';
+	@override String get boursesEleves => 'Scholarship or special price';
+	@override String get studentProfiles => 'Student';
+	@override String get retraitsComptes => 'Account';
+	@override String get demandesHorairesFamille => 'Slot request';
+	@override String get accordsJournalSorties => 'Family consent';
+	@override String get contratsVersions => 'Contract';
+	@override String get studentConcern => 'Report';
+	@override String get privateMissionAttributions => 'Team';
+	@override String get liensPromotion => 'Promotion link';
+	@override String get appConfig => 'Setting';
+}
+
 // Path: admin.journal.evenements
 class _Traductions$admin$journal$evenements$en extends Traductions$admin$journal$evenements$fr {
 	_Traductions$admin$journal$evenements$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -24128,6 +24276,7 @@ class _Traductions$admin$ficheEleve$progression$en extends Traductions$admin$fic
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get aucuneEnClasse => 'No stage yet: the student is waiting for their reading interview, or no stage has been chosen for their class.';
 	@override String get titre => 'Progress';
 	@override String get aucune => 'No stage yet: the student is in no class, or is waiting for the reading interview.';
 	@override String get etape => 'Current stage';
@@ -25208,7 +25357,7 @@ class _Traductions$admin$planning$remplacement$en extends Traductions$admin$plan
 	@override String get erreur => 'The assignment is not confirmed: the request may not have reached Rewayah. Try again in a moment.';
 	@override String get bilanTitre => 'Replacements of the week';
 	@override String get bilanContexte => 'By regular teacher and by class. Giving the class to another teacher remains a decision of the management.';
-	@override String get bilanVide => 'No teacher absence this week.';
+	@override String get bilanVide => 'No substitute was requested this week.';
 	@override String bilanLigne({required Object titulaire, required Object classe}) => '${titulaire} · ${classe}';
 	@override String bilanDetail({required Object seances, required Object remplacees, required Object sans}) => 'Sessions concerned: ${seances} · replaced: ${remplacees} · without a replacement: ${sans}';
 	@override String get bilanErreur => 'The week\'s replacements could not be read: the request may not have reached Rewayah. Try again in a moment.';
@@ -36213,6 +36362,7 @@ class _Traductions$admin$groupes$dossier$gestes$en extends Traductions$admin$gro
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get partage => 'Sharing with families changed';
 	@override String get creer => 'Class created';
 	@override String get changerEnseignant => 'Teacher changed';
 	@override String get regler => 'Settings changed';

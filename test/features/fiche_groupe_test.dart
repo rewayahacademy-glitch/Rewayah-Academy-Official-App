@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/domain/enums.dart' show StatutSeance;
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
+import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
@@ -140,6 +141,14 @@ class _PositionFixe extends PositionRepriseAbsente {
   Future<int?> pageDeLaClasse(String groupeId) async => page;
 }
 
+/// « Lundi 21 septembre · À écrire » : le point qui manque, et son cours.
+Finder _pointAttenduDu(DateTime jour) => find.text(
+  LibellesGroupe.joindre(
+    dateDeLAppareil(jour),
+    t.enseignant.ficheGroupe.pointAttendu,
+  ),
+);
+
 void main() {
   for (final StatutSeance statut in const <StatutSeance>[
     StatutSeance.eleveAbsent,
@@ -171,7 +180,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(t.enseignant.ficheGroupe.pointAttendu), findsOneWidget);
+      expect(
+        _pointAttenduDu(DateTime.now().subtract(const Duration(days: 1))),
+        findsOneWidget,
+      );
     });
   }
 
@@ -211,7 +223,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text(t.enseignant.ficheGroupe.pointAttendu), findsOneWidget);
+    // Et de quel cours : pas celui d'hier, dont le point est ecrit.
+    expect(
+      _pointAttenduDu(hier.subtract(const Duration(days: 1))),
+      findsOneWidget,
+    );
   });
 
   // Lot salle 3 : `mes_groupes_famille_v` ne rend rien a l'enseignant (le faux
@@ -298,6 +314,46 @@ void main() {
         c.invalidate(horlogeGroupeProvider(_groupeId));
       },
     );
+  });
+
+  testWidgets('enseignant, horloge vivante refusee des sa premiere lecture : '
+      'pas de « Rejoindre », meme si l autre lecture a reussi', (
+    WidgetTester tester,
+  ) async {
+    _fenetreHaute(tester);
+    final DateTime debut = DateTime.utc(2026, 10, 25, 18);
+    await tester.pumpWidget(
+      hote(
+        const FicheGroupePage(groupeId: _groupeId),
+        surcharges: <Override>[
+          ..._surcharges(_avec()),
+          horlogeClasseLueProvider(_groupeId).overrideWith(
+            (Ref _) async => SessionClockVM.depuisFenetre(
+              fenetre: FenetreSeance(
+                debutUtc: debut,
+                finPrevueUtc: debut.add(const Duration(minutes: 90)),
+                fenetreAcces: const Duration(minutes: 20),
+                graceApresFin: const Duration(minutes: 15),
+              ),
+              maintenantServeurUtc: debut.add(const Duration(minutes: 35)),
+              sessionId: 'seance-en-cours',
+              horlogeUtilisateur: const HorlogeAffichee(
+                fuseauIana: 'Europe/Paris',
+                libelleVille: 'Paris',
+                heureLocaleRendue: '19:00',
+                dateLocaleRendue: 'Dimanche 25 octobre',
+              ),
+            ),
+          ),
+          horlogeGroupeProvider(
+            _groupeId,
+          ).overrideWith((Ref _) => Stream<SessionClockVM>.error(refusServeur)),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
+    expect(find.text(t.classe.entree.indisponibleCourt), findsOneWidget);
   });
 
   testWidgets('enseignant, aucune seance ni occurrence : « Aucune seance '

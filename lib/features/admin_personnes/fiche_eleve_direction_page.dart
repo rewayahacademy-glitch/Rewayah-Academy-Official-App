@@ -593,7 +593,8 @@ class _SectionProgression extends ConsumerWidget {
     return _Section(
       nom: 'progression',
       titre: k.titre,
-      vide: k.aucune,
+      // L'eleve en classe n'est jamais dit « dans aucune classe ».
+      vide: fiche.classes.isEmpty ? k.aucune : k.aucuneEnClasse,
       // L'etape definie a la main, dans le programme publie.
       pied: DefinirEtapeDossier(eleveId: fiche.id),
       lignes: p == null

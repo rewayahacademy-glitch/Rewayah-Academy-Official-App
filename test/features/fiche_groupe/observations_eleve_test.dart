@@ -6,12 +6,15 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_eleve_enseignant.dart';
 import 'package:rewayah_academy/features/fiche_groupe/observations_eleve.dart';
@@ -45,7 +48,11 @@ class _Port implements PortObservationsClasse {
   }) => throw UnimplementedError('hors du test');
 }
 
-Future<void> _fiche(WidgetTester tester, _Port port) async {
+Future<void> _fiche(
+  WidgetTester tester,
+  _Port port, {
+  HistoriqueSeances? historique,
+}) async {
   tester.view.physicalSize = const Size(390, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -69,6 +76,10 @@ Future<void> _fiche(WidgetTester tester, _Port port) async {
       ),
       surcharges: <Override>[
         portObservationsClasseProvider.overrideWithValue(port),
+        if (historique != null)
+          historiqueSeancesProvider.overrideWith(
+            (Ref _, String _) async => historique,
+          ),
       ],
     ),
   );
@@ -158,6 +169,89 @@ void main() {
     expect(find.byKey(BlocObservationsEleve.videKey), findsOneWidget);
     expect(find.text(t.enseignant.eleve.renforcerAucun), findsOneWidget);
     expect(find.text(t.cahierC3.pretBilan), findsNothing);
+  });
+
+  // Le point de fin de seance et l'ancien cahier : le plus recent parle, et la
+  // fiche ne dit jamais « rien a renforcer » au-dessus d'un « A renforcer ».
+  group('le point de fin de seance', () {
+    HistoriqueSeances histo(
+      ReponsePoint reponse, {
+      Set<RemarquePoint> remarques = const <RemarquePoint>{},
+    }) => HistoriqueSeances(
+      seances: <SeancePassee>[
+        SeancePassee(
+          seanceId: 's9',
+          debut: DateTime(2026, 11, 8, 18),
+          presence: PresencePoint.presente,
+          reponse: reponse,
+          remarques: remarques,
+          pointEnvoye: true,
+        ),
+      ],
+    );
+    Map<String, ObservationsEleve> cahier(DateTime le) =>
+        <String, ObservationsEleve>{
+          'e1': ObservationsEleve(
+            studentId: 'e1',
+            notees: le,
+            aRenforcer: const <String>['Lit le tanwin'],
+            pretBilan: false,
+          ),
+        };
+
+    testWidgets('« a renforcer : prononciation » sans ancien cahier', (
+      WidgetTester tester,
+    ) async {
+      await _fiche(
+        tester,
+        _Port(() async => <String, ObservationsEleve>{}),
+        historique: histo(
+          ReponsePoint.aRenforcer,
+          remarques: const <RemarquePoint>{RemarquePoint.prononciation},
+        ),
+      );
+      expect(find.byKey(BlocObservationsEleve.videKey), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(BlocObservationsEleve.contenuKey),
+          matching: find.textContaining('prononciation'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('un « a suivi » plus recent : l ancien « a renforcer » ne se '
+        'dit plus', (WidgetTester tester) async {
+      await _fiche(
+        tester,
+        _Port(() async => cahier(DateTime(2026, 11, 6, 18))),
+        historique: histo(ReponsePoint.aSuivi),
+      );
+      expect(find.textContaining('Lit le tanwin'), findsNothing);
+      expect(find.byKey(BlocObservationsEleve.videKey), findsOneWidget);
+    });
+
+    testWidgets('un cahier plus recent que le point garde la parole', (
+      WidgetTester tester,
+    ) async {
+      await _fiche(
+        tester,
+        _Port(() async => cahier(DateTime(2026, 11, 10, 18))),
+        historique: histo(ReponsePoint.aSuivi),
+      );
+      expect(find.textContaining('Lit le tanwin'), findsOneWidget);
+    });
+
+    testWidgets('« pas eu le temps de l ecouter » ne dit rien de l eleve', (
+      WidgetTester tester,
+    ) async {
+      await _fiche(
+        tester,
+        _Port(() async => cahier(DateTime(2026, 11, 6, 18))),
+        historique: histo(ReponsePoint.pasEcoute),
+      );
+      expect(find.textContaining('Lit le tanwin'), findsOneWidget);
+    });
   });
 
   testWidgets('echec de lecture : dit comme une panne, jamais comme vide ; '

@@ -700,6 +700,36 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Vrai des que la salle s'est ouverte a cette entree.
   bool _aEteConnecte = false;
 
+  /// Les eleves que cette salle a vus en direct : partis, ils ne sont plus
+  /// « pas encore arrives ».
+  final Set<String> _elevesVus = <String>{};
+  Timer? _presenceApresDepart;
+
+  /// Un eleve n'est plus la : la presence se relit tout de suite, puis une fois
+  /// encore, pour dire s'il a quitte ou si sa connexion a coupe, sans attendre
+  /// les 20 secondes de la relecture.
+  void _retenirEleves(List<ParticipantSalle> liste) {
+    Iterable<String> eleves(List<ParticipantSalle> l) => <String>[
+      for (final ParticipantSalle p in l)
+        if (!p.estLocal &&
+            p.identite.isNotEmpty &&
+            RoleSalle.depuis(p.role) == RoleSalle.eleve)
+          p.identite,
+    ];
+    final Set<String> presents = eleves(liste).toSet();
+    final bool depart = eleves(_participants)
+        .any((String e) => !presents.contains(e));
+    _elevesVus.addAll(presents);
+    if (!depart || RoleSalle.depuis(_acces?.role) != RoleSalle.enseignant) {
+      return;
+    }
+    ref.invalidate(presenceSeanceProvider(widget.seanceId));
+    _presenceApresDepart?.cancel();
+    _presenceApresDepart = Timer(SuiviArrivees.attenteDepart, () {
+      if (mounted) ref.invalidate(presenceSeanceProvider(widget.seanceId));
+    });
+  }
+
   /// Lot salle 3 : le repli audio, suivi sur le flux de qualite avec la meme
   /// hysteresis que le moteur ; la pilule d'etat dit « Image coupee... La voix
   /// continue. » tant qu'il dure.
@@ -772,6 +802,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// Le partage part (aucun geste le temps de l'envoi).
   bool _envoiPartage = false;
+
+  /// L'envoi en cours est une fermeture pour toute la classe.
+  bool _fermeture = false;
 
   /// Le dernier partage n'a pas ete confirme (droit refuse, delai, panne) : «
   /// Reessayer ».
@@ -1114,6 +1147,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         _participants = liste;
         return;
       }
+      _retenirEleves(liste);
       setState(() {
         _participants = liste;
         _suiviReseau.mesurer(liste);
@@ -1303,13 +1337,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       await _session.quitter();
       return;
     }
-    await ref.read(serviceVideoProvider).annoncerSortie(widget.seanceId);
+    await ref
+        .read(serviceVideoProvider)
+        .annoncerSortie(widget.seanceId, eleveId: widget.eleveId);
     await _moteur.quitter();
   }
 
   @override
   void dispose() {
     _verifierAbsence?.cancel();
+    _presenceApresDepart?.cancel();
     _delaiLecture?.cancel();
     // La page se desabonne ; la seance de l'appel continue (salle reduite),
     // seule celle de la page seule meurt avec elle.
@@ -3301,6 +3338,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             !seance.eleves.any(
               (EleveSeance e) => e.statut == StatutEleveSeance.connecte,
             ),
+        elevesPartis: <String>[
+          if (enseignant)
+            for (final EleveSeance e in seance.eleves)
+              if (e.statut == StatutEleveSeance.parti) e.prenom,
+        ],
         // La fin prevue est passee ; seul dans la salle, la scene dit la fin et
         // n'attend plus personne. L'enseignant ouvre le cahier d'un toucher ;
         // l'eleve quitte la salle.
@@ -3821,6 +3863,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // est deja a l'ecran) ; une autre taille, elle, prend sa place.
     if (_envoiPartage && _memePage(lue, _classeVa)) return;
     final bool Function() encore = _demander();
+    // La classe va voir la page : le tableau se range, pour elle aussi.
+    if (_tableau) {
+      _tableau = false;
+      _synchro?.diffuserTableau(ouvert: false);
+    }
     final _TourDeClasse partage = (
       vers: lue,
       support: supportDeSalleDe(lue, ref.read(supportsDeSalleProvider)),
@@ -3907,12 +3954,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         libelleConfirmer: t.salle.partage.fermerConfirmer,
       );
       if (!accepte || !mounted) return;
-      if (_envoiPartage) return;
+      // Elle part deja. Un partage encore en route, lui, lui cede la place.
+      if (_fermeture) return;
       // Le partage s'arrete par le serveur ; tant qu'il n'a pas repondu, l'etat
       // « Envoi en cours » est a l'ecran, un second appui ne part pas, et un
       // refus laisse le document ouvert avec sa phrase.
       final bool Function() encore = _demander();
       setState(() {
+        _fermeture = true;
         _envoiPartage = true;
         _echecPartage = false;
       });
@@ -3923,7 +3972,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             .timeout(AppDelais.requeteMax);
       } on Object {
         if (!encore()) return;
-        setState(() => _envoiPartage = false);
+        setState(() => _fermeture = _envoiPartage = false);
         _gesteNonConfirme(
           'fermer-echec',
           t.salle.gestes.fermerEchecTitre,
@@ -3938,7 +3987,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (_classeVa?.support == lue.support) _demander();
     setState(() {
       _lecture = null;
-      _envoiPartage = false;
+      _fermeture = _envoiPartage = false;
       _echecPartage = false;
       _cachePartage = false;
     });
@@ -3978,6 +4027,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _tourEnVol = null;
     _tourSuivant = null;
     _envoiPartage = false;
+    _fermeture = false;
     _demande++;
     return _encore();
   }
@@ -5095,6 +5145,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         videoSuspendue: _repliAffiche.videoSuspendue,
         // Le reseau de chacun, filtre (barres, alerte).
         reseaux: _suiviReseau.etats(),
+        dejaVus: _elevesVus,
         // La Dynamique chrono dit le reseau partout. Au telephone de
         // l'enseignant aussi (l'ile y a sa place en haut) ; aucun bandeau de
         // reseau sur la page.

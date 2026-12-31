@@ -1234,12 +1234,16 @@ class FauxServiceVideo implements ServiceVideo {
     return rendu;
   }
 
+  /// L'enfant de chaque sortie annoncee ; nul : la personne connectee.
+  final List<String?> sortiesPour = <String?>[];
+
   /// Non nul : le serveur tarde a prendre l'annonce de sortie.
   Completer<void>? annonceEnAttente;
 
   @override
-  Future<void> annoncerSortie(String seanceId) async {
+  Future<void> annoncerSortie(String seanceId, {String? eleveId}) async {
     sorties.add(seanceId);
+    sortiesPour.add(eleveId);
     await annonceEnAttente?.future;
   }
 }

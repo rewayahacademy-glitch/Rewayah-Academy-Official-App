@@ -252,6 +252,10 @@ class _CarteRoutee extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final void Function(GroupSummaryVM groupe)? rappel = onRejoindre;
+    final StreamProvider<SessionClockVM?> horloge =
+        horlogeClasseVivanteProvider(groupe.groupeId);
+    final bool illisible =
+        groupe.horloge == null && erreurARemplacer(ref.watch(horloge));
     return CarteGroupe(
       groupe: groupe,
       onOuvrir: () =>
@@ -264,6 +268,7 @@ class _CarteRoutee extends ConsumerWidget {
       refusEntree: ref.watch(refusEntreeProvider)[groupe.groupeId],
       rejoindreRetire: accesFerme,
       dominante: aLaUne,
+      onRelireSeance: illisible ? () => ref.invalidate(horloge) : null,
     );
   }
 }

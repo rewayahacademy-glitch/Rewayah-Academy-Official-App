@@ -122,6 +122,22 @@ String _chemin(GoRouter routeur) =>
 // telephone, le cercle de la barre du bas ; sur ordinateur, le pied de la
 // colonne et son menu.
 void main() {
+  // L'avis « La salle est ouverte » se replie dans ce rond : une page hors des
+  // onglets (un livre, un jeu, le Compte) doit l'allumer aussi.
+  testWidgets('820, hors des onglets : la barre recoit le meme halo', (
+    WidgetTester tester,
+  ) async {
+    final GoRouter routeur = await _monter(tester, const Size(820, 1180));
+    EtatHaloCompte? halo() =>
+        tester.widget<NavShell>(find.byType(NavShell).last).halo;
+    final EtatHaloCompte? surUnOnglet = halo();
+    expect(surUnOnglet, isNotNull);
+    routeur.go(Routes.compte);
+    await tester.pumpAndSettle();
+    expect(_chemin(routeur), Routes.compte);
+    expect(halo()?.nature, surUnOnglet!.nature);
+  });
+
   for (final int nonLues in <int>[1, 3]) {
     testWidgets('412, $nonLues nouveaute(s) : un seul toucher du cercle au '
         'halo ouvre les notifications, sans feuille', (

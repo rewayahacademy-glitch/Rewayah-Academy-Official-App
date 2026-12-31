@@ -216,7 +216,10 @@ abstract interface class ServiceVideo {
   /// C'est la seule ecriture de presence confiee au client, et c'est elle qui
   /// empeche `sortie` de se confondre avec `deconnectee` : les deux produisent
   /// le meme evenement `left` cote LiveKit, seule la source les distingue.
-  Future<void> annoncerSortie(String seanceId);
+  ///
+  /// [eleveId] : l'enfant pour qui le tuteur a ouvert la salle ; la sortie est la
+  /// sienne.
+  Future<void> annoncerSortie(String seanceId, {String? eleveId});
 }
 
 /// Un eleve dont le droit de publier attend l'enseignant, et qui voit son
@@ -558,15 +561,18 @@ class ServiceVideoSupabase
   // personne et remplacerait un message clair par l'impasse d'acces.
 
   @override
-  Future<void> annoncerSortie(String seanceId) async {
+  Future<void> annoncerSortie(String seanceId, {String? eleveId}) async {
     // Un echec ici ne doit jamais empecher de quitter la salle : au pire la
     // sortie sera lue comme une deconnexion, ce qui est desagreable mais pas
     // faux. Retenir l'usager dans une salle parce qu'une ecriture a echoue le
     // serait, lui.
     try {
       await _client.rpc<void>(
-        'quitter_salle',
-        params: <String, dynamic>{'p_session_id': seanceId},
+        eleveId == null ? 'quitter_salle' : 'quitter_salle_enfant',
+        params: <String, dynamic>{
+          'p_session_id': seanceId,
+          'p_eleve': ?eleveId,
+        },
       );
     } catch (e) {
       journalDev('annonce de sortie impossible : $e');

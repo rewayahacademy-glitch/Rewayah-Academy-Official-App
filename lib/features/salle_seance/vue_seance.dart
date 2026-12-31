@@ -97,7 +97,14 @@ enum ConnexionSeance {
 
 /// Statut d'un inscrit pendant la seance. Jamais « present » ni « absent »
 /// avant la consolidation par le serveur (I-6).
-enum StatutEleveSeance { connecte, pasEncoreConnecte, connexionInterrompue }
+enum StatutEleveSeance {
+  connecte,
+  pasEncoreConnecte,
+  connexionInterrompue,
+
+  /// Il a quitte la salle : ni une attente, ni une coupure.
+  parti,
+}
 
 /// La fiche d'un eleve, panneau Eleves, enseignant seulement.
 @immutable
