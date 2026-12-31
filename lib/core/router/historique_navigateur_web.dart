@@ -23,13 +23,18 @@ extension type _EtatEntree._(JSObject _) implements JSObject {
 /// 0 : reculer quitterait l'application. Sans marque lisible : vrai, la
 /// regle d'avant.
 bool _entreePrecedenteDansLApplication() {
+  final int? rang = rangDansLeNavigateur();
+  return rang == null || rang > 0;
+}
+
+/// Le rang de l'entree courante ([_EtatEntree]), ou `null` sans marque lisible.
+int? rangDansLeNavigateur() {
   try {
     final JSAny? etat = _historique.state;
-    if (etat == null || !etat.isA<JSObject>()) return true;
-    final int? rang = (etat as _EtatEntree).serialCount?.toDartInt;
-    return rang == null || rang > 0;
+    if (etat == null || !etat.isA<JSObject>()) return null;
+    return (etat as _EtatEntree).serialCount?.toDartInt;
   } on Object {
-    return true;
+    return null;
   }
 }
 

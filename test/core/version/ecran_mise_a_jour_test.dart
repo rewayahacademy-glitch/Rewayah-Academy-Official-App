@@ -390,8 +390,8 @@ void main() {
 
   test('le cahier de transmission compte comme une seance, '
       'ses voisins non', () {
-    expect(seanceEnCours(Routes.cahierPour('s-1')), isTrue);
-    expect(seanceEnCours('${Routes.cahierPour('s-1')}/'), isTrue);
+    expect(seanceEnCours(Routes.pointSeancePour('s-1')), isTrue);
+    expect(seanceEnCours('${Routes.pointSeancePour('s-1')}/'), isTrue);
     expect(seanceEnCours('${Routes.enseignantSeance}/s-1'), isFalse);
     expect(seanceEnCours('/accueil'), isFalse);
   });
@@ -407,7 +407,7 @@ void main() {
       tester,
       serveur,
       recharger: () => recharges++,
-      enSeance: () => seanceEnCours(Routes.cahierPour('s-1')),
+      enSeance: () => seanceEnCours(Routes.pointSeancePour('s-1')),
       maintenant: () => horloge,
     );
     await _nouvelleVersion(tester, serveur);
@@ -606,10 +606,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     // L'application dessous ne montre plus de bandeau hors ligne.
-    expect(
-      find.byType(OfflineBanner).hitTestable(),
-      findsNothing,
-    );
+    expect(find.byType(OfflineBanner).hitTestable(), findsNothing);
     ProviderScope.containerOf(tester.element(find.byType(CoucheMiseAJour)))
         .read(miseAJourEnCoursProvider.notifier)
         .lancer();

@@ -15,6 +15,7 @@ import '../../../core/finance/mouvements_profil.dart';
 import '../../../core/finance/politique_commerciale.dart';
 import '../../../core/finance/suivi_paiement.dart';
 import '../../../core/foyer/selection_eleve.dart';
+import '../../../core/gestion_eleves/page_curseur.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
@@ -37,6 +38,7 @@ import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/ligne_allocation.dart';
 import '../../../core/widgets/ligne_cle_valeur.dart';
 import '../../../core/widgets/ligne_transaction.dart';
+import '../../../core/widgets/liste_par_pages.dart';
 import '../../../core/widgets/menu_filtre.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -45,14 +47,22 @@ import '../ligne_membre.dart' show dateEcheance;
 import '../photo_eleve.dart';
 import '../remboursement_paiement.dart';
 
+/// Une page des mouvements d'un profil ; `curseur` nul : la premiere.
+typedef PageDeMouvements = ({String profilId, String? curseur});
+
 /// Les mouvements d'un profil, relus a chaque ouverture : libere des que la
 /// page se ferme (`autoDispose`), pour qu'apres une recharge l'historique
 /// rouvert porte le nouveau mouvement, jamais l'ancienne liste.
-final FutureProviderFamily<List<MouvementProfil>, String>
+final FutureProviderFamily<PageCurseur<MouvementProfil>, PageDeMouvements>
 mouvementsProfilProvider = FutureProvider.autoDispose
-    .family<List<MouvementProfil>, String>((Ref ref, String profilId) {
+    .family<PageCurseur<MouvementProfil>, PageDeMouvements>((
+      Ref ref,
+      PageDeMouvements page,
+    ) {
       surveillerPersonneConnectee(ref);
-      return ref.watch(portPaiementsFoyerProvider).mouvements(profilId);
+      return ref
+          .watch(portPaiementsFoyerProvider)
+          .mouvements(page.profilId, curseur: page.curseur);
     });
 
 /// Les mouvements d'un profil eleve.
@@ -191,8 +201,10 @@ class _CorpsMouvements extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => HistoriqueMouvements(
-    lecture: ref.watch(mouvementsProfilProvider(profil.eleveId)),
-    onRelire: () => ref.invalidate(mouvementsProfilProvider(profil.eleveId)),
+    // Un profil, ses pages.
+    key: ValueKey<String>('mouvements-${profil.eleveId}'),
+    lecture: (String? curseur) =>
+        mouvementsProfilProvider((profilId: profil.eleveId, curseur: curseur)),
     textes: (
       contexte: t.ficheEleve.mouvements.contexte(
         dePrenom: deDevant(profil.prenom),
@@ -223,24 +235,21 @@ typedef TextesHistoriqueMouvements = ({
 });
 
 /// L'historique des mouvements d'un profil : la phrase de contexte (K-58), le
-/// filtre eventuel, puis la liste (telephone) ou le tableau (bureau), et les
-/// etats : chargement, contenu, vide, erreur, hors ligne, production
-/// (`CapaciteIndisponible`).
+/// filtre eventuel, puis la liste (telephone) ou le tableau (bureau), vingt
+/// lignes a la fois avec le pied des listes, et les etats : chargement,
+/// contenu, vide, erreur, hors ligne, production (`CapaciteIndisponible`).
 class HistoriqueMouvements extends ConsumerWidget {
   /// Cree l'historique.
   const HistoriqueMouvements({
     required this.lecture,
-    required this.onRelire,
     required this.textes,
     super.key,
     this.filtre,
   });
 
-  /// Les mouvements lus.
-  final AsyncValue<List<MouvementProfil>> lecture;
-
-  /// Relit la source.
-  final VoidCallback onRelire;
+  /// La lecture de la page de mouvements qui commence a ce curseur.
+  final FutureProvider<PageCurseur<MouvementProfil>> Function(String? curseur)
+  lecture;
 
   /// Les textes de la page et de ses etats.
   final TextesHistoriqueMouvements textes;
@@ -252,48 +261,7 @@ class HistoriqueMouvements extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(monHorlogeProvider);
-    final Object? erreur = lecture.hasError ? lecture.error : null;
-    final Widget corps;
-    if (erreur is CapaciteIndisponible) {
-      corps = EtatSysteme(
-        nature: NatureEtat.indisponible,
-        portee: PorteeEtat.page,
-        titre: textes.indisponibleTitre,
-        phrase: textes.indisponiblePhrase,
-        dependance: erreur.dependance,
-      );
-    } else if (erreur != null) {
-      corps = (ref.watch(horsLigneProvider).value ?? false)
-          ? EtatSansDonnees(
-              quoi: t.ficheEleve.mouvements.sansDonnees,
-              onAction: onRelire,
-            )
-          : EtatSysteme(
-              nature: NatureEtat.echecServeur,
-              titre: textes.erreurTitre,
-              onAction: onRelire,
-            );
-    } else if (!lecture.hasValue) {
-      corps = const Skeleton.liste(lignes: 4);
-    } else if (lecture.requireValue.isEmpty) {
-      corps = EtatSysteme(
-        nature: NatureEtat.aucunResultat,
-        titre: textes.videTitre,
-        phrase: textes.videPhrase,
-      );
-    } else {
-      final List<MouvementProfil> mouvements = lecture.requireValue;
-      final SuiviDemandes suivi = SuiviDemandes.pourMouvements(ref, mouvements);
-      final Widget historique = AppGabarit.de(context) == Gabarit.desktop
-          ? _Tableau(mouvements: mouvements, suivi: suivi)
-          : _Liste(mouvements: mouvements, suivi: suivi);
-      corps = suivi.illisible
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[const SuiviIllisible(), historique],
-            )
-          : historique;
-    }
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textesTheme = Theme.of(context).textTheme;
     final Widget? choix = filtre;
@@ -309,8 +277,54 @@ class HistoriqueMouvements extends ConsumerWidget {
         ),
         Ecart.vLg,
         if (choix != null) ...<Widget>[choix, Ecart.vLg],
-        corps,
+        ListeParPages<PageCurseur<MouvementProfil>>(
+          lecture: lecture,
+          squelette: const Skeleton.liste(lignes: 4),
+          titreEchec: textes.erreurTitre,
+          etatEchec: (Object erreur, VoidCallback? reessayer) =>
+              switch (erreur) {
+                CapaciteIndisponible(:final String dependance) => EtatSysteme(
+                  nature: NatureEtat.indisponible,
+                  portee: PorteeEtat.page,
+                  titre: textes.indisponibleTitre,
+                  phrase: textes.indisponiblePhrase,
+                  dependance: dependance,
+                ),
+                _ when horsLigne => EtatSansDonnees(
+                  quoi: t.ficheEleve.mouvements.sansDonnees,
+                  onAction: reessayer,
+                ),
+                _ => null,
+              },
+          vide: EtatSysteme(
+            nature: NatureEtat.aucunResultat,
+            titre: textes.videTitre,
+            phrase: textes.videPhrase,
+          ),
+          construire: (PageCurseur<MouvementProfil> page) =>
+              _Mouvements(mouvements: page.lignes),
+        ),
       ],
+    );
+  }
+}
+
+/// Les mouvements d'une page, avec le suivi de leurs remboursements.
+class _Mouvements extends ConsumerWidget {
+  const _Mouvements({required this.mouvements});
+
+  final List<MouvementProfil> mouvements;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final SuiviDemandes suivi = SuiviDemandes.pourMouvements(ref, mouvements);
+    final Widget historique = AppGabarit.de(context) == Gabarit.desktop
+        ? _Tableau(mouvements: mouvements, suivi: suivi)
+        : _Liste(mouvements: mouvements, suivi: suivi);
+    if (!suivi.illisible) return historique;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[const SuiviIllisible(), historique],
     );
   }
 }

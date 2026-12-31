@@ -104,6 +104,28 @@ void main() {
       expect(n.contenu.keys, <String>['sb-auth', 'rewayah_cahier/b/envois/s2']);
     });
 
+    test('heure fausse a l ouverture : les gestes et les envois de la personne '
+        'connectee restent', () async {
+      final _Navigateur n = _Navigateur();
+      DateTime jour = DateTime.utc(2026, 12, 25);
+      final CoffreCahiersNavigateur c = CoffreCahiersNavigateur(
+        n,
+        maintenant: () => jour,
+      );
+      for (final RayonCahier r in RayonCahier.values) {
+        await c.ecrire('a', r, 's1', '1');
+        await c.ecrire('b', r, 's1', '1');
+      }
+      jour = jour.add(const Duration(days: 31));
+      c.oublierLesVieux(connecte: 'a');
+      expect(await c.lire('a', RayonCahier.brouillons), hasLength(1));
+      expect(await c.lire('a', RayonCahier.envois), hasLength(1));
+      expect(await c.lire('a', RayonCahier.lectures), isEmpty);
+      for (final RayonCahier r in RayonCahier.values) {
+        expect(await c.lire('b', r), isEmpty);
+      }
+    });
+
     test('plein, ou garde sans se relire : l echec se dit', () async {
       final _Navigateur n = _Navigateur()..menteur = true;
       final CoffreCahiers c = CoffreCahiersNavigateur(n);

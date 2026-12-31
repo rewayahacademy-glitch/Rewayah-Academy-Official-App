@@ -217,6 +217,12 @@ class AvisEphemereControleur extends Notifier<String?> {
     icone: AppIcons.avertissement.repos,
   );
 
+  /// Un geste recommence : l'echec de l'essai d'avant ne reste pas au-dessus du
+  /// nouveau.
+  void nouvelEssai() {
+    if (nature == NatureAvis.echec) effacer();
+  }
+
   /// Le pointeur ou le focus est sur l'avis : le compte s'arrete.
   void suspendre() {
     if (_suspendu) return;

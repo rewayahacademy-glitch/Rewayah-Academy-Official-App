@@ -34,15 +34,16 @@ Duration? relanceBornee(int essai, Object erreur) {
   return AppDelais.relancesAutomatiques[essai];
 }
 
-/// Une erreur qu'une relance ne change pas : capacite absente, permission
-/// refusee ([PermissionInsuffisante]), erreur de programme, echec d'un provider dont celui-ci depend (il se relance
-/// lui-meme), refus de la base (droit `42`, donnee `22`, contrainte `23`,
-/// garde `P0`) ou de son API (`PGRST`, `403`). Une coupure du reseau, un serveur
-/// occupe (`08`, `40`, `53`, `57`), un jeton a renouveler (`PGRST3`, le
+/// Une erreur qu'une relance ne change pas : capacite absente, refus du serveur
+/// deja traduit ([RefusDuServeur] : un droit retire, une fiche qui n'existe
+/// plus), erreur de programme, echec d'un provider dont celui-ci depend (il se
+/// relance lui-meme), refus de la base (droit `42`, donnee `22`, contrainte
+/// `23`, garde `P0`) ou de son API (`PGRST`, `403`). Une coupure du reseau, un
+/// serveur occupe (`08`, `40`, `53`, `57`), un jeton a renouveler (`PGRST3`, le
 /// client le renouvelle) ou une reponse sans code restent passagers.
 bool refusSansRelance(Object erreur) {
   if (erreur is CapaciteIndisponible ||
-      erreur is PermissionInsuffisante ||
+      erreur is RefusDuServeur ||
       erreur is Error ||
       erreur is ProviderException) {
     return true;

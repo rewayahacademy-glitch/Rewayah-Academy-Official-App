@@ -11,6 +11,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../capacites/permission_insuffisante.dart' show RefusDuServeur;
 import '../i18n/strings.g.dart';
 import '../i18n/textes_par_code.g.dart';
 
@@ -58,7 +59,7 @@ class GesteRefuse implements Exception {
 }
 
 /// La personne n'a pas la capacite du geste (le serveur a leve 42501).
-class CapaciteManquante implements Exception {
+class CapaciteManquante implements RefusDuServeur {
   /// Cree l'exception.
   const CapaciteManquante();
 

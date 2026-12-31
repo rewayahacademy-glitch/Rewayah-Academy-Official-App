@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_delais.dart';
+import 'passage_cahier.dart';
 import 'port_point_seance.dart';
 
 /// Le point de fin de seance servi par Supabase.
@@ -18,15 +19,20 @@ class PointSeanceSupabase implements PortPointSeance {
 
   @override
   Future<PointSeance?> lire(String seanceId) async {
+    Future<Object?> lecture(String fonction) => _client
+        .rpc<Object?>(
+          fonction,
+          params: <String, Object?>{'p_session_id': seanceId},
+        )
+        .timeout(AppDelais.envoiMax);
     try {
-      return PointSeance.depuisLecture(
-        await _client
-            .rpc<Object?>(
-              'point_seance_lire',
-              params: <String, Object?>{'p_session_id': seanceId},
-            )
-            .timeout(AppDelais.envoiMax),
-      );
+      try {
+        return PointSeance.depuisLecture(await lecture('cahier_lire'));
+      } on PostgrestException catch (e) {
+        // Le serveur n'a pas encore les passages : le point seul se lit.
+        if (e.code != 'PGRST202' && e.code != '42883') rethrow;
+        return PointSeance.depuisLecture(await lecture('point_seance_lire'));
+      }
     } on PostgrestException catch (e) {
       if (!passager(e.code)) rethrow;
       throw const EchecPointSeance(RefusPoint.reseau);
@@ -44,6 +50,10 @@ class PointSeanceSupabase implements PortPointSeance {
     int? pageArret,
     String? envoiId,
     bool correction = false,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
   }) async {
     final Map<String, Object?> point = <String, Object?>{
       'p_session_id': seanceId,
@@ -63,6 +73,8 @@ class PointSeanceSupabase implements PortPointSeance {
               ...point,
               'p_envoi': envoiId,
               'p_correction': correction,
+              'p_passages': passagesEnJson(passages),
+              'p_remarques': remarquesEnJson(remarques),
             },
           ),
         );
@@ -81,6 +93,30 @@ class PointSeanceSupabase implements PortPointSeance {
     }
   }
 
+  @override
+  Future<void> corrigerPresence(
+    String seanceId, {
+    required String eleveId,
+    required String motif,
+  }) async {
+    try {
+      await _client
+          .rpc<void>(
+            'point_presence_corriger',
+            params: <String, Object?>{
+              'p_session_id': seanceId,
+              'p_eleve': eleveId,
+              'p_motif': motif,
+            },
+          )
+          .timeout(AppDelais.envoiMax);
+    } on PostgrestException catch (e) {
+      throw EchecPointSeance(refusDepuis(e.code, e.message));
+    } on Object {
+      throw const EchecPointSeance(RefusPoint.reseau);
+    }
+  }
+
   /// Le motif d'un refus du serveur.
   static RefusPoint refusDepuis(String? code, String message) {
     if (code == '42501') return RefusPoint.refuse;
@@ -95,6 +131,12 @@ class PointSeanceSupabase implements PortPointSeance {
     }
     if (message.contains('point_seance_aucun_present')) {
       return RefusPoint.aucunPresent;
+    }
+    if (message.contains('point_seance_deja_close')) {
+      return RefusPoint.dejaClose;
+    }
+    if (message.contains('presence_deja_decidee')) {
+      return RefusPoint.presenceDecidee;
     }
     if (message.contains('point_seance_page_hors_coran')) {
       return RefusPoint.pageHorsCoran;

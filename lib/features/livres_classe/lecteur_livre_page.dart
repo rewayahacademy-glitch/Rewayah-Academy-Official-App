@@ -15,6 +15,7 @@ import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
 import '../../core/livres_classe/place_livre.dart';
+import '../../core/mouvement/feuilletage.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/tc_bibliotheque/ma_lecture.dart';
@@ -69,6 +70,7 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
     super.key,
     this.onRetour,
     this.onJouer,
+    this.onEcouter,
   });
 
   /// Le livre.
@@ -79,8 +81,14 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
 
   /// Ouvre le jeu d'une lecon, a la taille du livre ; `null` : ce livre n'en a
   /// pas. « Jouer » ne se montre que sur les pages qui ont un jeu : la partie
-  /// « Les lettres » (`lettres_du_jeu.dart`).
+  /// « Les lettres » (`lettres_du_jeu.dart`), et les pages d'un livre dessine
+  /// qui se joue ([LivreClasse.seJoue], sauf [LivreClasse.sansJeu]) : la lecon
+  /// est alors le nom du geste, tel que le livre l'ecrit.
   final void Function(String lecon, AgeLivre age)? onJouer;
+
+  /// Ouvre la sourate et le premier verset de la page, a ecouter et a repeter ;
+  /// `null` : ce livre ne s'ecoute pas.
+  final void Function(LieuLivre lieu, AgeLivre age)? onEcouter;
 
   /// La cle de la fleche de retour.
   static const Key retourKey = ValueKey<String>('livre-classe-retour');
@@ -96,6 +104,9 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
 
   /// La cle de « Jouer ».
   static const Key jouerKey = ValueKey<String>('livre-classe-jouer');
+
+  /// La cle de « Ecouter ».
+  static const Key ecouterKey = ValueKey<String>('livre-classe-ecouter');
 
   /// La cle du titre et du lieu.
   static const Key enteteKey = ValueKey<String>('livre-classe-entete');
@@ -423,18 +434,47 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   }
 
   /// Le jeu de la lecon ouverte ; `null` : cette page n'en a pas.
-  VoidCallback? _jeu(EndroitDuLecteur ici, int page) {
-    final void Function(String, AgeLivre)? ouvrir = widget.onJouer;
-    if (ouvrir == null || ici.partie != PartieLivre.lettres) return null;
+  _Geste? _geste(EndroitDuLecteur ici, int page) {
+    final void Function(String, AgeLivre)? jouer = widget.onJouer;
+    final void Function(LieuLivre, AgeLivre)? ecouter = widget.onEcouter;
+    final bool joue = _livre.seJoue || ici.partie == PartieLivre.lettres;
+    if (ecouter == null && (jouer == null || !joue)) return null;
     final VoletLivre volet = ici.volet;
     final LivreLu? lu = _fichier(volet.fichier).value;
     if (lu == null) return null;
     final String version = ici.reglage.version(_livre);
-    final LieuLivre lieu = lu.page(version, page - volet.etat.premier + 1).lieu;
+    LieuLivre lieuDe(int page) =>
+        lu.page(version, page - volet.etat.premier + 1).lieu;
+    LieuLivre lieu = lieuDe(page);
+    final AgeLivre age = ici.reglage.age;
+    if (ecouter != null) {
+      // La page qui ouvre le livre n'est dans aucune sourate : la premiere.
+      if (lieu.chapitre == 0) lieu = lieuDe(page + 1);
+      return _Geste(
+        cle: LecteurLivrePage.ecouterKey,
+        libelle: t.livresClasse.ecouter,
+        detail: t.livresClasse.ecouterDetail(livre: titreLivreClasse(_livre)),
+        onPress: () => ecouter(lieu, age),
+      );
+    }
+    if (_livre.seJoue) {
+      final String geste = lu.chapitres(version)[lieu.chapitre].titre;
+      if (_livre.sansJeu.contains(geste)) return null;
+      return _Geste(
+        cle: LecteurLivrePage.jouerKey,
+        libelle: t.livresClasse.jouer,
+        detail: t.livresClasse.jouerLivre(livre: titreLivreClasse(_livre)),
+        onPress: () => jouer!(geste, age),
+      );
+    }
     final String? lecon = lu.chapitres(version)[lieu.chapitre - 1].code;
     if (!lettresDuJeu.containsKey(lecon)) return null;
-    final AgeLivre age = ici.reglage.age;
-    return () => ouvrir(lecon!, age);
+    return _Geste(
+      cle: LecteurLivrePage.jouerKey,
+      libelle: t.livresClasse.jouer,
+      detail: t.livresClasse.jouerDetail,
+      onPress: () => jouer!(lecon!, age),
+    );
   }
 
   /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
@@ -566,9 +606,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     };
     final bool couche = _telephoneCouche(context);
     final bool telephone = !AppGabarit.de(context).estLarge || couche;
-    final VoidCallback? jouer = ici == null || page == null
+    final _Geste? geste = ici == null || page == null
         ? null
-        : _jeu(ici, page);
+        : _geste(ici, page);
 
     return PageImmersive(
       registre: RegistreImmersif.lecture,
@@ -580,8 +620,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         demande: ici?.demande,
         page: page,
         enfant: enfant,
-        // Telephone couche : pas de barre en bas, « Jouer » monte ici.
-        onJouer: couche ? jouer : null,
+        // Telephone couche : pas de barre en bas, « Jouer » ou « Ecouter »
+        // monte ici.
+        geste: couche ? geste : null,
         onRetour: widget.onRetour,
         choixOuvert: _choixOuvert,
         onReglages: _basculerChoix,
@@ -662,14 +703,14 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
                         reglage: ici.reglage,
                         page: page,
                         onAller: _allerA,
-                        onJouer: jouer,
+                        geste: geste,
                       )
                     : _PagesEncadrees(
                         livre: _livre,
                         reglage: ici.reglage,
                         page: page,
                         onAller: _allerA,
-                        onJouer: jouer,
+                        geste: geste,
                       ),
               ),
             ),
@@ -677,17 +718,26 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   }
 }
 
-/// « Jouer » : les points des lettres de la page ouverte.
-class _Jouer extends StatelessWidget {
-  const _Jouer({required this.onPress});
+/// Ce que la page ouverte permet en plus de se lire : « Jouer » (les points de
+/// ses lettres), « Ecouter » (ses versets, et les repeter).
+class _Geste extends StatelessWidget {
+  const _Geste({
+    required this.cle,
+    required this.libelle,
+    required this.detail,
+    required this.onPress,
+  });
 
+  final Key cle;
+  final String libelle;
+  final String detail;
   final VoidCallback onPress;
 
   @override
   Widget build(BuildContext context) => ActionPrincipale(
-    key: LecteurLivrePage.jouerKey,
-    libelle: t.livresClasse.jouer,
-    libelleSemantique: t.livresClasse.jouerDetail,
+    key: cle,
+    libelle: libelle,
+    libelleSemantique: detail,
     compacte: true,
     pilule: true,
     pleineLargeur: false,
@@ -795,11 +845,11 @@ class _Entete extends ConsumerWidget {
     required this.onAllerA,
     required this.enfant,
     this.onRetour,
-    this.onJouer,
+    this.geste,
     super.key,
   });
 
-  final VoidCallback? onJouer;
+  final _Geste? geste;
   final LivreClasse livre;
 
   /// L'enfant avec qui un parent lit, ou `null`.
@@ -880,10 +930,7 @@ class _Entete extends ConsumerWidget {
             ],
           ),
         ),
-        if (onJouer case final VoidCallback jouer) ...<Widget>[
-          Ecart.hSm,
-          _Jouer(onPress: jouer),
-        ],
+        if (geste case final _Geste geste) ...<Widget>[Ecart.hSm, geste],
         if (r != null) ...<Widget>[
           Ecart.hSm,
           BoutonDuMode(
@@ -1001,29 +1048,9 @@ class _OuverturesAuDoigt extends StatefulWidget {
 }
 
 class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
-  late final PageController _feuillets;
-
-  /// L'ouverture ou le feuilletage est, ou va.
-  late int _but;
-
-  /// Le tour qu'une fleche a lance ; `null` une fois fini.
-  Future<void>? _tour;
-
-  /// La largeur d'une ouverture a l'ecran.
-  double? _largeur;
-
-  /// Vrai pendant que [_rejoindre] prend la main : le tour qu'il interrompt
-  /// finit alors, et cette fin n'est pas un geste du doigt.
-  bool _prendLaMain = false;
+  late final Feuillets _feuillets = Feuillets(initialPage: _rang);
 
   int get _rang => widget.debuts.indexOf(widget.debut);
-
-  @override
-  void initState() {
-    super.initState();
-    _but = _rang;
-    _feuillets = PageController(initialPage: _but);
-  }
 
   @override
   void didUpdateWidget(_OuverturesAuDoigt ancien) {
@@ -1043,77 +1070,26 @@ class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
   /// Rejoint le numero demande, meme au milieu d'un tour : deux touchers
   /// rapproches tournent deux pages.
   void _suivre() {
-    if (!mounted || !_feuillets.hasClients || _but == _rang) return;
-    _but = _rang;
-    final Duration duree = AppMouvement.duree(context, AppMouvement.navigation);
-    _rejoindre((_but - _feuillets.page!).abs() > 1 ? Duration.zero : duree);
-  }
-
-  /// Va a l'ouverture [_but], en [duree].
-  void _rejoindre(Duration duree) {
-    _prendLaMain = true;
-    if (duree == Duration.zero) {
-      _feuillets.jumpToPage(_but);
-    } else {
-      final Future<void> tour = _tour = _feuillets.animateToPage(
-        _but,
-        duration: duree,
-        curve: AppMouvement.entree,
-      );
-      unawaited(
-        tour.whenComplete(() {
-          if (_tour == tour) _tour = null;
-        }),
-      );
-    }
-    _prendLaMain = false;
-  }
-
-  /// La tablette pivote ou la fenetre change pendant un tour : il visait un
-  /// endroit de l'ancienne largeur. L'ouverture demandee se montre tout de
-  /// suite.
-  bool _mesurer(ScrollMetricsNotification n) {
-    final double largeur = n.metrics.viewportDimension;
-    if (largeur == _largeur) return false;
-    _largeur = largeur;
-    if (_tour != null) _rejoindre(Duration.zero);
-    return false;
-  }
-
-  /// Le doigt a change d'ouverture : le numero et les fleches le disent.
-  void _dire(int rang) {
-    if (_prendLaMain || rang == _rang) return;
-    _but = rang;
-    widget.onAller(widget.debuts[rang]);
+    if (!mounted || !_feuillets.hasClients || _feuillets.but == _rang) return;
+    _feuillets.aller(
+      _rang,
+      duree: AppMouvement.duree(context, AppMouvement.navigation),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final TextDirection sens = Directionality.of(context);
-    return AppDefilement.feuilletage(
-      context,
-      // Un doigt pose pendant le tour d'une fleche peut le ramener en arriere.
-      child: NotificationListener<ScrollEndNotification>(
-        onNotification: (ScrollEndNotification _) {
-          _dire(_feuillets.page!.round());
-          return false;
-        },
-        child: NotificationListener<ScrollMetricsNotification>(
-          onNotification: _mesurer,
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: PageView.builder(
-              controller: _feuillets,
-              allowImplicitScrolling: true,
-              itemCount: widget.debuts.length,
-              onPageChanged: _dire,
-              itemBuilder: (BuildContext context, int rang) => Directionality(
-                textDirection: sens,
-                child: widget.ouverture(widget.debuts[rang]),
-              ),
-            ),
-          ),
-        ),
+    return Feuilletage(
+      feuillets: _feuillets,
+      nombre: widget.debuts.length,
+      // Le numero et les fleches le disent.
+      onTourne: (int rang) {
+        if (rang != _rang) widget.onAller(widget.debuts[rang]);
+      },
+      feuillet: (BuildContext context, int rang) => Directionality(
+        textDirection: sens,
+        child: widget.ouverture(widget.debuts[rang]),
       ),
     );
   }
@@ -1130,11 +1106,11 @@ class _Feuilletage extends StatefulWidget {
     required this.reglage,
     required this.page,
     required this.onAller,
-    required this.onJouer,
+    required this.geste,
     super.key,
   });
 
-  final VoidCallback? onJouer;
+  final _Geste? geste;
   final LivreClasse livre;
   final ReglageLivre reglage;
   final int page;
@@ -1145,7 +1121,7 @@ class _Feuilletage extends StatefulWidget {
 }
 
 class _FeuilletageEtat extends State<_Feuilletage> {
-  late final PageController _feuillets = PageController(initialPage: _rang);
+  late final Feuillets _feuillets = Feuillets(initialPage: _rang);
 
   int get _rang => widget.reglage.plan(widget.livre).rang(widget.page);
 
@@ -1166,7 +1142,7 @@ class _FeuilletageEtat extends State<_Feuilletage> {
 
   void _suivre() {
     if (!mounted || !_feuillets.hasClients) return;
-    if (_feuillets.page!.round() != _rang) _feuillets.jumpToPage(_rang);
+    if (_feuillets.but != _rang) _feuillets.aller(_rang);
   }
 
   @override
@@ -1194,37 +1170,30 @@ class _FeuilletageEtat extends State<_Feuilletage> {
         CustomSemanticsAction(label: t.eleve.coran.pageSuivante): ?suivante,
         CustomSemanticsAction(label: t.eleve.coran.pagePrecedente): ?precedente,
       },
-      child: AppDefilement.feuilletage(
-        context,
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: PageView.builder(
-            controller: _feuillets,
-            allowImplicitScrolling: true,
-            itemCount: plan.pages,
-            onPageChanged: (int rang) {
-              // La page demandee d'ailleurs, rejointe : personne ne l'a tournee.
-              if (rang != _rang) onAller(plan.numero(rang), reglage);
-            },
-            itemBuilder: (BuildContext context, int rang) {
-              final Widget feuille = Directionality(
-                textDirection: sens,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: couche ? gouttiere : AppSpacing.xs,
-                  ),
-                  child: _Feuille.page(
-                    livre: livre,
-                    reglage: reglage,
-                    numero: plan.numero(rang),
-                  ),
-                ),
-              );
-              // Telephone couche : la page prend la largeur, et defile.
-              return couche ? SingleChildScrollView(child: feuille) : feuille;
-            },
-          ),
-        ),
+      child: Feuilletage(
+        feuillets: _feuillets,
+        nombre: plan.pages,
+        onTourne: (int rang) {
+          // La page demandee d'ailleurs, rejointe : personne ne l'a tournee.
+          if (rang != _rang) onAller(plan.numero(rang), reglage);
+        },
+        feuillet: (BuildContext context, int rang) {
+          final Widget feuille = Directionality(
+            textDirection: sens,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: couche ? gouttiere : AppSpacing.xs,
+              ),
+              child: _Feuille.page(
+                livre: livre,
+                reglage: reglage,
+                numero: plan.numero(rang),
+              ),
+            ),
+          );
+          // Telephone couche : la page prend la largeur, et defile.
+          return couche ? SingleChildScrollView(child: feuille) : feuille;
+        },
       ),
     );
     return Column(
@@ -1264,10 +1233,7 @@ class _FeuilletageEtat extends State<_Feuilletage> {
                 libelleSuivant: t.eleve.coran.pageSuivante,
                 onPrecedent: precedente,
                 onSuivant: suivante,
-                action: switch (widget.onJouer) {
-                  final VoidCallback jouer => _Jouer(onPress: jouer),
-                  null => null,
-                },
+                action: widget.geste,
               ),
             ),
           ),
@@ -1285,10 +1251,10 @@ class _PagesEncadrees extends StatelessWidget {
     required this.reglage,
     required this.page,
     required this.onAller,
-    required this.onJouer,
+    required this.geste,
   });
 
-  final VoidCallback? onJouer;
+  final _Geste? geste;
   final LivreClasse livre;
   final ReglageLivre reglage;
   final int page;
@@ -1351,99 +1317,102 @@ class _PagesEncadrees extends StatelessWidget {
     final PlanLivre plan = reglage.plan(livre);
     final double cible = AppMetriques.of(context).cibleTactile;
     final AppPalette palette = AppPalette.of(context);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints c) {
-        // « Jouer » demande une cible entiere : le pied s'ouvre un peu.
-        final double pied = onJouer == null
-            ? AppSpacing.xxxl
-            : AppSpacing.titreEcran;
-        final double hauteur = c.maxHeight - pied;
-        final double largeur = hauteur * _Feuille.rapport;
-        final double place = c.maxWidth - 2 * (cible + AppSpacing.lg);
-        final bool deux =
-            plan.pages > 1 &&
-            place >= 2 * largeur + LecteurLivrePage.entrePages;
-        final (:int debut, :int fin) = _bornes(plan, page, deux: deux);
-        final int? avant = plan.avant(debut);
-        final int? apres = plan.apres(fin);
-        final double bloc = deux
-            ? 2 * largeur + LecteurLivrePage.entrePages
-            : largeur > place
-            ? place
-            : largeur;
-        return Column(
-          children: <Widget>[
-            Expanded(
-              child: Center(
-                child: SizedBox(
-                  width: bloc + 2 * (cible + AppSpacing.lg),
-                  child: PageAvecFlechesMushaf(
-                    libellePrecedente: t.eleve.coran.pagePrecedente,
-                    libelleSuivante: t.eleve.coran.pageSuivante,
-                    onPrecedente: avant == null
-                        ? null
-                        : () => onAller(avant, reglage),
-                    onSuivante: apres == null
-                        ? null
-                        : () => onAller(apres, reglage),
-                    child: AnimatedSwitcher(
-                      duration: AppMouvement.duree(
-                        context,
-                        AppMouvement.apparition,
-                      ),
-                      child: AppDefilement.tactile
-                          ? _OuverturesAuDoigt(
-                              key: ValueKey<String>('${reglage.garde}-$deux'),
-                              debuts: _debuts(plan, deux: deux),
-                              debut: debut,
-                              ouverture: (int n) =>
-                                  _ouverture(plan, n, deux: deux),
-                              onAller: (int n) => onAller(n, reglage),
-                            )
-                          : KeyedSubtree(
-                              key: ValueKey<String>(
-                                '${reglage.garde}-$debut-$deux',
+    // Un doigt pose dans la marge ou sur une fleche tourne aussi.
+    return TourneLaPage(
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints c) {
+          // « Jouer » demande une cible entiere : le pied s'ouvre un peu.
+          final double pied = geste == null
+              ? AppSpacing.xxxl
+              : AppSpacing.titreEcran;
+          final double hauteur = c.maxHeight - pied;
+          final double largeur = hauteur * _Feuille.rapport;
+          final double place = c.maxWidth - 2 * (cible + AppSpacing.lg);
+          final bool deux =
+              plan.pages > 1 &&
+              place >= 2 * largeur + LecteurLivrePage.entrePages;
+          final (:int debut, :int fin) = _bornes(plan, page, deux: deux);
+          final int? avant = plan.avant(debut);
+          final int? apres = plan.apres(fin);
+          final double bloc = deux
+              ? 2 * largeur + LecteurLivrePage.entrePages
+              : largeur > place
+              ? place
+              : largeur;
+          return Column(
+            children: <Widget>[
+              Expanded(
+                child: Center(
+                  child: SizedBox(
+                    width: bloc + 2 * (cible + AppSpacing.lg),
+                    child: PageAvecFlechesMushaf(
+                      libellePrecedente: t.eleve.coran.pagePrecedente,
+                      libelleSuivante: t.eleve.coran.pageSuivante,
+                      onPrecedente: avant == null
+                          ? null
+                          : () => onAller(avant, reglage),
+                      onSuivante: apres == null
+                          ? null
+                          : () => onAller(apres, reglage),
+                      child: AnimatedSwitcher(
+                        duration: AppMouvement.duree(
+                          context,
+                          AppMouvement.apparition,
+                        ),
+                        child: AppDefilement.tactile
+                            ? _OuverturesAuDoigt(
+                                key: ValueKey<String>('${reglage.garde}-$deux'),
+                                debuts: _debuts(plan, deux: deux),
+                                debut: debut,
+                                ouverture: (int n) =>
+                                    _ouverture(plan, n, deux: deux),
+                                onAller: (int n) => onAller(n, reglage),
+                              )
+                            : KeyedSubtree(
+                                key: ValueKey<String>(
+                                  '${reglage.garde}-$debut-$deux',
+                                ),
+                                child: _ouverture(plan, debut, deux: deux),
                               ),
-                              child: _ouverture(plan, debut, deux: deux),
-                            ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(
-              height: pied,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    fin == debut
-                        ? t.commun.formats.pageSur(
-                            page: debut,
-                            total: plan.dernier,
-                          )
-                        : t.livresClasse.pagesSur(
-                            debut: debut,
-                            fin: fin,
-                            total: plan.dernier,
-                          ),
-                    style: palette.inkMuted.applyTo(
-                      AppTypography.tabulaire(
-                        Theme.of(context).textTheme.bodySmall ??
-                            const TextStyle(),
+              SizedBox(
+                height: pied,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      fin == debut
+                          ? t.commun.formats.pageSur(
+                              page: debut,
+                              total: plan.dernier,
+                            )
+                          : t.livresClasse.pagesSur(
+                              debut: debut,
+                              fin: fin,
+                              total: plan.dernier,
+                            ),
+                      style: palette.inkMuted.applyTo(
+                        AppTypography.tabulaire(
+                          Theme.of(context).textTheme.bodySmall ??
+                              const TextStyle(),
+                        ),
                       ),
                     ),
-                  ),
-                  if (onJouer case final VoidCallback jouer) ...<Widget>[
-                    Ecart.hMd,
-                    _Jouer(onPress: jouer),
+                    if (geste case final _Geste geste) ...<Widget>[
+                      Ecart.hMd,
+                      geste,
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     );
   }
 }

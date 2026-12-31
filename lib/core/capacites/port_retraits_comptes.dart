@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/enums.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'capacite_indisponible.dart';
 
 /// Pourquoi le serveur a refuse de retirer ou de restaurer un compte.
@@ -178,32 +179,21 @@ class RetraitCompte {
 
   /// Capacite rendue par le serveur : « Restaurer » est ouvert.
   final bool restaurable;
-}
 
-/// Ou reprendre la liste : le dernier retrait lu.
-@immutable
-class CurseurRetraits {
-  /// Cree le curseur.
-  const CurseurRetraits({required this.apresLe, required this.apresId});
-
-  /// Le moment du dernier retrait lu.
-  final DateTime apresLe;
-
-  /// Son identifiant.
-  final String apresId;
-}
-
-/// Une page de retraits.
-@immutable
-class PageRetraits {
-  /// Cree la page.
-  const PageRetraits({required this.lignes, this.suivant});
-
-  /// Les retraits, du plus recent au plus ancien.
-  final List<RetraitCompte> lignes;
-
-  /// La page suivante, ou `null` s'il n'y en a plus.
-  final CurseurRetraits? suivant;
+  /// Le meme retrait, le compte restaure.
+  RetraitCompte restaure({required DateTime le}) => RetraitCompte(
+    retraitId: retraitId,
+    profilId: profilId,
+    matricule: matricule,
+    nom: nom,
+    role: role,
+    source: source,
+    motif: motif,
+    retireLe: retireLe,
+    anonymiserLe: anonymiserLe,
+    restaureLe: le,
+    restaurable: false,
+  );
 }
 
 /// Ce que le serveur repond au tuteur.
@@ -227,10 +217,11 @@ abstract interface class PortRetraitsComptes {
     bool anonymiserMaintenant = false,
   });
 
-  /// Une page de retraits. Lecture seule.
-  Future<PageRetraits> lister({
+  /// Les retraits d'un etat, du plus recent au plus ancien : la page qui suit
+  /// [curseur]. Lecture seule.
+  Future<PageCurseur<RetraitCompte>> lister({
     EtatRetraits etat = EtatRetraits.enCours,
-    CurseurRetraits? apres,
+    String? curseur,
   });
 
   /// Restaure les comptes [ids] (200 au plus). Un resultat par compte.
@@ -258,10 +249,10 @@ class RetraitsComptesIndisponibles implements PortRetraitsComptes {
   }) => Future<List<ResultatRetrait>>.error(_absente);
 
   @override
-  Future<PageRetraits> lister({
+  Future<PageCurseur<RetraitCompte>> lister({
     EtatRetraits etat = EtatRetraits.enCours,
-    CurseurRetraits? apres,
-  }) => Future<PageRetraits>.error(_absente);
+    String? curseur,
+  }) => Future<PageCurseur<RetraitCompte>>.error(_absente);
 
   @override
   Future<List<ResultatRestauration>> restaurer(List<String> ids) =>

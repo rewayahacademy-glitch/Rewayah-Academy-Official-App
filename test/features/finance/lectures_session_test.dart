@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
 import 'package:rewayah_academy/core/finance/politique_famille.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/features/admin_finance/politiques_commerciales.dart';
 import 'package:rewayah_academy/features/admin_finance/vue_globale_finance.dart';
@@ -46,9 +47,12 @@ class _Paiements extends PaiementsFoyerFinanceDemo {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) {
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) {
     lectures++;
-    return super.mouvements(profilId);
+    return super.mouvements(profilId, curseur: curseur);
   }
 
   @override
@@ -58,9 +62,9 @@ class _Paiements extends PaiementsFoyerFinanceDemo {
   }
 
   @override
-  Future<List<PaiementFoyer>> historique() {
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) {
     lectures++;
-    return super.historique();
+    return super.historique(curseur: curseur);
   }
 
   @override
@@ -107,9 +111,9 @@ class _MesFinances implements PortMesFinances {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements() async {
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) async {
     lectures++;
-    return const <MouvementProfil>[];
+    return const PageCurseur<MouvementProfil>.vide();
   }
 }
 
@@ -202,7 +206,10 @@ void main() {
     ),
     (
       'mouvements d un profil',
-      mouvementsProfilProvider(DonneesFinanceDemo.ibrahimId),
+      mouvementsProfilProvider((
+        profilId: DonneesFinanceDemo.ibrahimId,
+        curseur: null,
+      )),
       () => paiements.lectures,
     ),
     (
@@ -211,7 +218,7 @@ void main() {
       () => recharge.lectures,
     ),
     ('mes finances', mesFinancesProvider, () => mesFinances.lectures),
-    ('mes mouvements', mesMouvementsProvider, () => mesFinances.lectures),
+    ('mes mouvements', mesMouvementsProvider(null), () => mesFinances.lectures),
     (
       'revenus de l enseignant',
       revenusEnseignantProvider,
@@ -235,7 +242,7 @@ void main() {
     ('acces du foyer (Compte)', accesFoyerProvider, () => accesFoyer.lectures),
     (
       'historique des paiements du foyer (Compte)',
-      paiementsFoyerProvider,
+      paiementsFoyerProvider(null),
       () => paiements.lectures,
     ),
     ('soldes du foyer (Compte)', soldesFoyerProvider, () => paiements.lectures),

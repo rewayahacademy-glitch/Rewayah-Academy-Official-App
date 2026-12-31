@@ -327,7 +327,7 @@ void main() {
         expect(tester.takeException(), isNull, reason: e.name);
         await tester.tap(find.byTooltip(t.salle.quitter).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text(t.salle.seance.quitterCahier));
+        await tester.tap(find.text(t.salle.seance.sortir).last);
         await tester.pumpAndSettle();
         expect(sorties, 1, reason: e.name);
         expect(

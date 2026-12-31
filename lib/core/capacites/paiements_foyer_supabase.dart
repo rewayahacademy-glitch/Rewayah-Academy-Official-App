@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../finance/finances_profil.dart';
 import '../finance/mouvements_profil.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'capacite_indisponible.dart';
 import 'port_paiements_foyer.dart';
 import 'rpc_finance_supabase.dart';
@@ -25,28 +26,31 @@ class PaiementsFoyerSupabase implements PortPaiementsFoyer {
   final AppelRpc _appel;
 
   @override
-  Future<List<PaiementFoyer>> historique() async => _paiements(
-    await appelerFinance(
-      _appel,
-      'paiements_foyer',
-      'DB-CPT-03',
-      <String, dynamic>{'p_id': null},
-    ),
-  );
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      pageFinanceJson(
+        await appelerFinance(
+          _appel,
+          'paiements_foyer_page',
+          'DB-CPT-03',
+          <String, dynamic>{'p_curseur': curseur},
+        ),
+        _paiement,
+      );
 
   @override
   Future<PaiementFoyer?> detail(String id) async {
     final int? cle = int.tryParse(id);
     if (cle == null) return null;
-    final List<PaiementFoyer> l = _paiements(
+    final List<Object?> l = listeJson(
       await appelerFinance(
         _appel,
         'paiements_foyer',
         'DB-CPT-03',
         <String, dynamic>{'p_id': cle},
       ),
+      'paiements',
     );
-    return l.isEmpty ? null : l.first;
+    return l.isEmpty ? null : _paiement(l.first);
   }
 
   @override
@@ -81,15 +85,18 @@ class PaiementsFoyerSupabase implements PortPaiementsFoyer {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) async =>
-      mouvementsJson(
-        await appelerFinance(
-          _appel,
-          'mouvements_profil_foyer',
-          'FI-BR-05',
-          <String, dynamic>{'p_profil': profilId, 'p_limite': 50},
-        ),
-      );
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) async => pageFinanceJson(
+    await appelerFinance(
+      _appel,
+      'mouvements_profil_foyer_page',
+      'FI-BR-05',
+      <String, dynamic>{'p_profil': profilId, 'p_curseur': curseur},
+    ),
+    mouvementProfilJson,
+  );
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async {
@@ -112,13 +119,8 @@ class PaiementsFoyerSupabase implements PortPaiementsFoyer {
         mouvement: mouvementProfilJson(m['mouvement']),
       );
 
-  static List<PaiementFoyer> _paiements(Object? brut) =>
-      List<PaiementFoyer>.unmodifiable(<PaiementFoyer>[
-        for (final Object? p in listeJson(brut, 'paiements'))
-          _paiement(objetJson(p, 'paiement')),
-      ]);
-
-  static PaiementFoyer _paiement(Map<String, dynamic> p) {
+  static PaiementFoyer _paiement(Object? brut) {
+    final Map<String, dynamic> p = objetJson(brut, 'paiement');
     final String devise = texteJson(p, 'devise');
     if (!RegExp(r'^[A-Z]{3}$').hasMatch(devise)) {
       throw const FormatException('devise invalide');

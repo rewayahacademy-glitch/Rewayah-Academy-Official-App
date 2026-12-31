@@ -8,6 +8,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/page_curseur.dart';
 import 'permission_insuffisante.dart';
 import 'port_avis.dart';
 import 'rpc_finance_supabase.dart';
@@ -94,15 +95,16 @@ class AvisSupabase implements PortAvis {
   }
 
   @override
-  Future<List<AvisAdmin>> listerAvis({StatutAvis? statut}) async {
-    final Object? brut = await _appeler('avis_lister_admin', <String, dynamic>{
+  Future<PageAvecAttente<AvisAdmin>> listerAvis({
+    StatutAvis? statut,
+    String? curseur,
+  }) async => pageAvecAttenteJson(
+    await _appeler('avis_admin_page', <String, dynamic>{
       'p_statut': statut?.sql,
-    });
-    return List<AvisAdmin>.unmodifiable(<AvisAdmin>[
-      for (final Object? ligne in _liste(brut, 'avis'))
-        avisDepuis(objetJson(ligne, 'avis')),
-    ]);
-  }
+      'p_curseur': curseur,
+    }),
+    (Object? ligne) => avisDepuis(objetJson(ligne, 'avis')),
+  );
 
   @override
   Future<void> moderer(String id, StatutAvis statut, {String? motif}) async {
@@ -164,7 +166,7 @@ LienAvis lienDepuis(Map<String, dynamic> j) => LienAvis(
   actif: booleenJson(j, 'actif'),
 );
 
-/// Un avis lu d'une ligne de `avis_lister_admin`. Pure, testee.
+/// Un avis lu d'une ligne de `avis_admin_page`. Pure, testee.
 AvisAdmin avisDepuis(Map<String, dynamic> j) {
   final StatutAvis? statut = StatutAvis.depuisSql(texteJson(j, 'statut'));
   final QualiteAvis? qualite = QualiteAvis.depuisSql(texteJson(j, 'qualite'));

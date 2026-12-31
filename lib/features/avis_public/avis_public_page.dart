@@ -252,7 +252,8 @@ class _AvisPublicPageState extends ConsumerState<AvisPublicPage> {
     } on LienAvisFerme {
       ferme = true;
     } on Object {
-      retour = _horsLigne ? RetourAvis.horsLigne : RetourAvis.echec;
+      // La reponse s'est perdue, coupure comprise : l'avis est peut-etre arrive.
+      retour = RetourAvis.echec;
     }
     if (!mounted) return;
     setState(() {

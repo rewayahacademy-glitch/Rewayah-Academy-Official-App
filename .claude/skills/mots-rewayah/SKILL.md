@@ -118,6 +118,7 @@ l'ordre, la longueur, la formule d'ouverture.
 
 | Papier | Arabe : on écrit | On n'écrit pas (calque) | Anglais : on écrit | On n'écrit pas (calque) |
 | :--- | :--- | :--- | :--- | :--- |
+| Classe, partout | فصل، فصول | صف، حلقة (pilote, 26/12/2026 : un seul mot) | class | group |
 | Contrat, ouverture | الحمد لله، والصلاة والسلام على رسول الله، أما بعد: فقد اتفق الطرفان… | يربط هذا العقد بين… | This agreement sets out the terms on which… | This contract binds… |
 | Contrat, voix | troisième personne : « يلتزم المعلم »، « للمعلم أن »، « يستحق » | « أنت » d'un bout à l'autre | « you » et « we » | « the management » à chaque phrase |
 | Adulte | من الكبار، شخص راشد | « بالغ », qui se lit « pubère » | adult | |

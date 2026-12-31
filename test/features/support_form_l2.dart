@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -314,8 +315,26 @@ class FauxEvaluationsFormL2 implements ServiceEvaluations {
   final List<(String, String, DateTime)> planifiees =
       <(String, String, DateTime)>[];
 
+  /// Les pages lues.
+  int lectures = 0;
+
+  /// Le geste est ecrit, puis sa reponse se perd.
+  bool reponsePerdue = false;
+
+  /// Ce que le serveur repond a un geste, sans rien ecrire.
+  Exception? refus;
+
   @override
-  Future<List<EvaluationAdmin>> toutes() async => const <EvaluationAdmin>[];
+  Future<PageEvaluations> page(VueEvaluations vue, {String? curseur}) async {
+    lectures++;
+    return const PageEvaluations(
+      lignes: <EvaluationAdmin>[],
+      total: 0,
+      suivant: null,
+      taille: 20,
+      comptes: <VueEvaluations, int>{},
+    );
+  }
 
   @override
   Future<String> planifier({
@@ -324,7 +343,9 @@ class FauxEvaluationsFormL2 implements ServiceEvaluations {
     required TypeEvaluation type,
     required DateTime datePrevue,
   }) async {
+    if (refus case final Exception e) throw e;
     planifiees.add((studentId, niveauId, datePrevue));
+    if (reponsePerdue) throw TimeoutException('reponse perdue');
     return 'ev1';
   }
 

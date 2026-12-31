@@ -28,6 +28,8 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
+import 'package:rewayah_academy/features/livres_classe/libelles_livre_classe.dart'
+    show titreLivreClasse;
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
@@ -66,13 +68,21 @@ Future<void> _ouvrir(
   Size taille = _telephone,
   ThemeMode theme = ThemeMode.light,
   void Function(String lecon, AgeLivre age)? onJouer,
+  void Function(LieuLivre lieu, AgeLivre age)? onEcouter,
+  double echelleTexte = 1,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   fixerVueCapture(tester, taille, 1);
   await tester.pumpWidget(
     hoteCapture(
-      LecteurLivrePage(livre: livre, onRetour: () {}, onJouer: onJouer),
+      LecteurLivrePage(
+        livre: livre,
+        onRetour: () {},
+        onJouer: onJouer,
+        onEcouter: onEcouter,
+      ),
       surcharges: _surcharges(),
+      echelleTexte: echelleTexte,
       themeMode: theme,
     ),
   );
@@ -203,7 +213,7 @@ void main() {
     // Un livre sans jeu, ou un lecteur ouvert sans lui : rien ne change.
     await _ouvrir(tester, LivreClasse.apprendre);
     expect(bouton, findsNothing);
-    await _ouvrir(tester, LivreClasse.priere, onJouer: jouer);
+    await _ouvrir(tester, LivreClasse.invocations, onJouer: jouer);
     expect(bouton, findsNothing);
 
     for (final Size taille in <Size>[
@@ -258,6 +268,199 @@ void main() {
     expect(_entete(tester), contains('Chapitre 6'));
     expect(bouton, findsNothing);
   });
+
+  testWidgets('« Ecouter » : sur chaque page du Coran aux grands mots, a la '
+      'sourate et au verset qu elle montre', (WidgetTester tester) async {
+    final List<(int, int, AgeLivre)> ouverts = <(int, int, AgeLivre)>[];
+    void ecouter(LieuLivre lieu, AgeLivre age) =>
+        ouverts.add((lieu.chapitre, lieu.debut, age));
+    final Finder bouton = find.byKey(LecteurLivrePage.ecouterKey);
+
+    // Un lecteur ouvert sans elle (la salle) : rien ne change.
+    await _ouvrir(tester, LivreClasse.coran);
+    expect(bouton, findsNothing);
+
+    for (final (Size taille, double texte) in <(Size, double)>[
+      (_telephone, 1),
+      (const Size(320, 568), 1),
+      (const Size(360, 640), 2),
+      (const Size(844, 390), 1),
+      (const Size(820, 1180), 1),
+      (const Size(1180, 820), 1),
+      (_ordinateur, 1),
+      (const Size(1440, 900), 1),
+    ]) {
+      ouverts.clear();
+      _appareil = StockagePreferencesMemoire();
+      await _ouvrir(
+        tester,
+        LivreClasse.coran,
+        taille: taille,
+        onEcouter: ecouter,
+        echelleTexte: texte,
+      );
+      expect(bouton.hitTestable(), findsOneWidget, reason: '$taille');
+      await tester.tap(bouton);
+      // La premiere page ouvre le livre : on ecoute la premiere sourate.
+      expect(ouverts, <(int, int, AgeLivre)>[(1, 1, AgeLivre.enfants)]);
+      expect(tester.takeException(), isNull, reason: '$taille');
+      await capturerLivre(
+        tester,
+        'ecouter_${taille.width.toInt()}x${taille.height.toInt()}',
+      );
+      // Plus loin, la sourate suivante : le bouton suit la page (le telephone
+      // couche tourne ses pages au doigt : telephone_couche_test.dart).
+      if (taille.height < 400) continue;
+      for (int i = 0; i < 4; i++) {
+        if (_suivante.evaluate().isEmpty) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        } else {
+          await tester.tap(_suivante);
+        }
+        await tester.pumpAndSettle();
+      }
+      ouverts.clear();
+      await tester.tap(bouton);
+      expect(ouverts.single.$1, 78, reason: '$taille');
+      expect(ouverts.single.$2, greaterThan(1));
+    }
+  });
+
+  testWidgets('« Jouer » : sur chaque page des ablutions, au geste qu elle '
+      'montre', (WidgetTester tester) async {
+    final List<(String, AgeLivre)> joues = <(String, AgeLivre)>[];
+    void jouer(String geste, AgeLivre age) => joues.add((geste, age));
+    final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
+
+    // Un lecteur ouvert sans lui (la salle) : rien ne change. Un livre dessine
+    // qui ne se joue pas encore n'a pas le bouton.
+    await _ouvrir(tester, LivreClasse.ablutions);
+    expect(bouton, findsNothing);
+    await _ouvrir(tester, LivreClasse.invocations, onJouer: jouer);
+    expect(bouton, findsNothing);
+
+    for (final (Size taille, double texte) in <(Size, double)>[
+      (const Size(320, 568), 1),
+      (const Size(360, 640), 2),
+      (const Size(844, 390), 1),
+      (const Size(820, 1180), 1),
+      (const Size(1180, 820), 1),
+      (_ordinateur, 1),
+      (const Size(1440, 900), 1),
+    ]) {
+      joues.clear();
+      _appareil = StockagePreferencesMemoire();
+      await _ouvrir(
+        tester,
+        LivreClasse.ablutions,
+        taille: taille,
+        onJouer: jouer,
+        echelleTexte: texte,
+      );
+      // Tres grand texte sur un petit telephone : la premiere fois, le livre
+      // demande les dessins (garcon ou fille), et l'ensemble defile.
+      if (texte > 1) {
+        await tester.ensureVisible(bouton);
+        await tester.pumpAndSettle();
+      }
+      await capturerLivre(
+        tester,
+        'jouer_ablutions_${taille.width.toInt()}x${taille.height.toInt()}',
+      );
+      expect(bouton.hitTestable(), findsOneWidget, reason: '$taille');
+      await tester.tap(bouton);
+      expect(joues, <(String, AgeLivre)>[
+        ('Avant de commencer', AgeLivre.enfants),
+      ]);
+      expect(tester.takeException(), isNull, reason: '$taille');
+    }
+
+    // Page apres page, au telephone : le geste suit.
+    joues.clear();
+    _appareil = StockagePreferencesMemoire();
+    await _ouvrir(tester, LivreClasse.ablutions, onJouer: jouer);
+    for (int page = 1; page <= 22; page++) {
+      if (page > 1) {
+        await tester.tap(_suivante);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(bouton);
+    }
+    expect(joues.map(((String, AgeLivre) j) => j.$1), <String>[
+      'Avant de commencer',
+      'Partie 1\u00a0: Du début au visage',
+      'Au début',
+      'Les mains',
+      'La bouche et le nez',
+      'Le visage',
+      'Révision 1',
+      'Partie 2\u00a0: Des bras aux pieds',
+      'Les bras',
+      'Les bras',
+      'La tête',
+      'Les oreilles',
+      'Les pieds',
+      'Les pieds',
+      'Révision 2',
+      'Partie 3\u00a0: Quand on a fini',
+      'À la fin',
+      'À la fin',
+      'À la fin',
+      'Révision 3',
+      "Dans l'ordre",
+      'La pratique complète',
+    ]);
+  });
+
+  testWidgets(
+    '« Jouer » : dans la priere, aux gestes que la lecon fait, et pas '
+    'aux autres pages',
+    (WidgetTester tester) async {
+      final List<String> joues = <String>[];
+      final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
+      await _ouvrir(
+        tester,
+        LivreClasse.priere,
+        onJouer: (String geste, AgeLivre _) => joues.add(geste),
+      );
+      final List<int> sans = <int>[];
+      int page = 1;
+      while (true) {
+        if (bouton.evaluate().isEmpty) {
+          sans.add(page);
+        } else {
+          await tester.tap(bouton);
+        }
+        if (_suivante.evaluate().isEmpty) break;
+        await tester.tap(_suivante);
+        await tester.pumpAndSettle();
+        page++;
+      }
+      expect(page, 37);
+      // Le tachahhoud et la derniere assise, avec leurs revisions, et les cinq
+      // prieres : dans le livre.
+      expect(sans, <int>[21, 22, 23, 24, 25, 27, 29, 30, 31, 32, 35, 36]);
+      expect(joues.toSet(), <String>{
+        'Avant de commencer',
+        'Partie 1\u00a0: Debout',
+        'Debout',
+        'Révision 1',
+        "Partie 2\u00a0: S'incliner, se prosterner",
+        "L'inclinaison",
+        'Le redressement',
+        'La prosternation',
+        "L'assise",
+        'La deuxième unité',
+        'Révision 2',
+        "S'il reste des unités",
+        'Partie 4\u00a0: La fin de la prière',
+        'Le salut',
+        'La pratique complète',
+      });
+      expect(joues, hasLength(25));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('« A dire » : dans la table, pour qui enseigne seulement', (
     WidgetTester tester,
@@ -780,6 +983,32 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('le Coran en grands mots s ouvre sur sa page d ouverture : elle '
+      'n est dans aucune sourate, et l en-tete ne lui en invente pas', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, LivreClasse.coran);
+    expect(_pages(tester), <int>[1]);
+    // Le titre, puis une ligne vide : la page ne bouge pas a la suivante.
+    expect(_entete(tester).split(' | ').take(2), <String>[
+      titreLivreClasse(LivreClasse.coran),
+      '',
+    ]);
+    final SemanticsHandle semantique = tester.ensureSemantics();
+    final Finder page = find.byKey(PageLivreClasse.contenuKey).hitTestable();
+    expect(tester.getSemantics(page).label, isNot(contains('0')));
+    // La page d'apres est la premiere d'Al-Fatiha.
+    await tester.tap(_suivante);
+    await tester.pumpAndSettle();
+    expect(_pages(tester), <int>[2]);
+    expect(
+      _entete(tester),
+      contains(t.livresClasse.versets(sourate: 'Al-Fatiha', debut: 1, fin: 4)),
+    );
+    semantique.dispose();
     expect(tester.takeException(), isNull);
   });
 

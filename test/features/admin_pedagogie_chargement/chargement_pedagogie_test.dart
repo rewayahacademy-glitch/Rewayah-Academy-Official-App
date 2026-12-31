@@ -180,8 +180,8 @@ void main() {
   testWidgets('evaluations : 8 s expliquee, 20 s recuperable', (tester) async {
     final _Lectures l = _Lectures();
     await _monterPage(tester, const EvaluationsPage(), <Override>[
-      evaluationsProvider.overrideWith(
-        (Ref _) => l.sansReponse<List<EvaluationAdmin>>(),
+      pageEvaluationsProvider.overrideWith(
+        (Ref _, _) => l.sansReponse<PageEvaluations>(),
       ),
     ]);
     await _parcourir(tester, () => l.appels);

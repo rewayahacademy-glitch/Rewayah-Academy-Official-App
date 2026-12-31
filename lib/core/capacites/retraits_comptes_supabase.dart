@@ -1,7 +1,7 @@
 // Adaptateur SUPPRIMER : `direction_supprimer_comptes`,
-// `retraits_comptes_lister`, `direction_restaurer_comptes` (direction en
-// double verification) et `tuteur_supprimer_profil_enfant` (migrations
-// 20261108600000 et 20261108900000).
+// `retraits_comptes_page`, `direction_restaurer_comptes` (direction en double
+// verification) et `tuteur_supprimer_profil_enfant` (migrations 20261108600000,
+// 20261108900000 et 20261226398985).
 //
 // Erreurs : une fonction absente (PGRST202) se dit [CapaciteIndisponible] ; un
 // refus de droit (42501) se dit [PermissionInsuffisante], sauf
@@ -12,6 +12,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/enums.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'permission_insuffisante.dart';
 import 'port_retraits_comptes.dart';
 import 'rpc_finance_supabase.dart';
@@ -51,20 +52,16 @@ class RetraitsComptesSupabase implements PortRetraitsComptes {
   }
 
   @override
-  Future<PageRetraits> lister({
+  Future<PageCurseur<RetraitCompte>> lister({
     EtatRetraits etat = EtatRetraits.enCours,
-    CurseurRetraits? apres,
-  }) async {
-    final Object? brut = await _appeler(
-      'retraits_comptes_lister',
-      <String, dynamic>{
-        'p_etat': etatSql(etat),
-        'p_apres_le': apres?.apresLe.toUtc().toIso8601String(),
-        'p_apres_id': apres?.apresId,
-      },
-    );
-    return pageRetraitsDepuis(objetJson(brut, 'page'));
-  }
+    String? curseur,
+  }) async => pageFinanceJson(
+    await _appeler('retraits_comptes_page', <String, dynamic>{
+      'p_etat': etatSql(etat),
+      'p_curseur': curseur,
+    }),
+    (Object? ligne) => retraitDepuis(objetJson(ligne, 'retrait')),
+  );
 
   @override
   Future<List<ResultatRestauration>> restaurer(List<String> ids) async {
@@ -174,23 +171,6 @@ ResultatRestauration resultatRestaurationDepuis(Map<String, dynamic> j) {
       throw FormatException('statut inconnu: $s');
   }
 }
-
-/// Une page de `retraits_comptes_lister`. Pure, testee.
-PageRetraits pageRetraitsDepuis(Map<String, dynamic> j) {
-  final Object? suivant = j['suivant'];
-  return PageRetraits(
-    lignes: List<RetraitCompte>.unmodifiable(<RetraitCompte>[
-      for (final Object? l in listeJson(j['lignes'], 'lignes'))
-        retraitDepuis(objetJson(l, 'ligne')),
-    ]),
-    suivant: suivant == null ? null : _curseur(objetJson(suivant, 'suivant')),
-  );
-}
-
-CurseurRetraits _curseur(Map<String, dynamic> j) => CurseurRetraits(
-  apresLe: instantJson(j['apres_le'], 'apres_le'),
-  apresId: texteJson(j, 'apres_id'),
-);
 
 /// Un retrait, lu d'une ligne. Pur, teste.
 RetraitCompte retraitDepuis(Map<String, dynamic> j) {

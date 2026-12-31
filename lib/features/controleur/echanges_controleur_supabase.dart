@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/gestion_eleves/page_curseur.dart';
 import 'echanges_controleur.dart';
 
 /// Adaptateur B-12. Toutes les lectures et écritures passent par les RPC
@@ -13,8 +14,13 @@ class EchangesControleurSupabase implements PortEchanges {
   final Map<String, String> _clesApresEchec = <String, String>{};
 
   @override
-  Future<List<FilEchange>> fils() async =>
-      _fils(await _client.rpc<List<dynamic>>('controleur_lister_fils'));
+  Future<PageCurseur<ResumeFilEchange>> fils({String? curseur}) async =>
+      pageFilsDepuisJson(
+        await _client.rpc<Object?>(
+          'controleur_fils_page',
+          params: <String, Object?>{'p_curseur': curseur},
+        ),
+      );
 
   @override
   Future<FilEchange> filDeMission(String missionId) async {
@@ -51,15 +57,26 @@ class EchangesControleurSupabase implements PortEchanges {
   }
 }
 
-List<FilEchange> _fils(Object? value) {
-  if (value is! List) throw const FormatException('Liste de fils invalide.');
-  return value
-      .map((Object? item) {
-        if (item is! Map) throw const FormatException('Fil invalide.');
-        return _fil(Map<String, dynamic>.from(item));
-      })
-      .toList(growable: false);
-}
+/// Lit une page de `controleur_fils_page`. Pure, pour les tests.
+PageCurseur<ResumeFilEchange> pageFilsDepuisJson(Object? json) =>
+    PageCurseur<ResumeFilEchange>.depuisJson(json, _resume);
+
+ResumeFilEchange _resume(Map<String, dynamic> row) => ResumeFilEchange(
+  id: _string(row, 'id'),
+  missionId: _string(row, 'mission_id'),
+  classe: _string(row, 'classe'),
+  debutMission: _date(row, 'debut_mission'),
+  etat: _etat(row),
+  dernierMessage: row['dernier_message_le'] == null
+      ? null
+      : _date(row, 'dernier_message_le'),
+);
+
+EtatFilEchange _etat(Map<String, dynamic> row) => switch (row['etat']) {
+  'reponse_recue' => EtatFilEchange.reponseRecue,
+  'en_attente' => EtatFilEchange.enAttente,
+  _ => throw const FormatException('État de fil inconnu.'),
+};
 
 FilEchange _fil(Map<String, dynamic> row) {
   final Object? messages = row['messages'];
@@ -69,11 +86,7 @@ FilEchange _fil(Map<String, dynamic> row) {
     missionId: _string(row, 'mission_id'),
     classe: _string(row, 'classe'),
     debutMission: _date(row, 'debut_mission'),
-    etat: switch (row['etat']) {
-      'reponse_recue' => EtatFilEchange.reponseRecue,
-      'en_attente' => EtatFilEchange.enAttente,
-      _ => throw const FormatException('État de fil inconnu.'),
-    },
+    etat: _etat(row),
     messages: messages
         .map((Object? item) {
           if (item is! Map) throw const FormatException('Message invalide.');

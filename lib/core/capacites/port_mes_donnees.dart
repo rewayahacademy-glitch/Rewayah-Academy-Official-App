@@ -73,6 +73,15 @@ class SituationSuppression {
 
   /// Vrai quand un solde reste a regler.
   bool get soldeDu => montantsDus.isNotEmpty;
+
+  /// La meme situation, [demande] a la place de la sienne.
+  SituationSuppression avecDemande(DemandeSuppression? demande) =>
+      SituationSuppression(
+        delaiJours: delaiJours,
+        montantsDus: montantsDus,
+        seancesAVenir: seancesAVenir,
+        demande: demande,
+      );
 }
 
 /// La copie des donnees, prete a enregistrer.
@@ -97,8 +106,9 @@ abstract interface class PortMesDonnees {
   Future<SituationSuppression> situation();
 
   /// Demande la suppression du compte ; [motif] est facultatif (500 signes au
-  /// plus). Une demande deja en cours est rendue telle quelle.
-  Future<void> demander({String? motif});
+  /// plus). Rend la demande enregistree ; une demande deja en cours est rendue
+  /// telle quelle.
+  Future<DemandeSuppression> demander({String? motif});
 
   /// Annule la demande en cours.
   Future<void> annuler();
@@ -122,7 +132,8 @@ class MesDonneesIndisponibles implements PortMesDonnees {
       Future<SituationSuppression>.error(_absente);
 
   @override
-  Future<void> demander({String? motif}) => Future<void>.error(_absente);
+  Future<DemandeSuppression> demander({String? motif}) =>
+      Future<DemandeSuppression>.error(_absente);
 
   @override
   Future<void> annuler() => Future<void>.error(_absente);

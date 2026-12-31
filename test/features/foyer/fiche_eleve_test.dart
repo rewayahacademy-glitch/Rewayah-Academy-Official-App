@@ -19,8 +19,10 @@ import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/appairage/service_avatar.dart';
 import 'package:rewayah_academy/core/capacites/port_accents_profils.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
@@ -31,9 +33,11 @@ import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/accent_profil.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/choice_card_group.dart';
+import 'package:rewayah_academy/core/widgets/confirm_destructive.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/identite_profil.dart';
@@ -53,6 +57,7 @@ import 'package:rewayah_academy/features/foyer/fiche_eleve_page.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/foyer/ligne_membre.dart';
 import 'package:rewayah_academy/features/foyer/photo_eleve.dart';
+import 'package:rewayah_academy/features/foyer/supprimer_profil_eleve.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
 
 import '../../capture/outil_capture.dart'
@@ -70,6 +75,7 @@ import '../../support/aucun_mot_coupe.dart' hide motsCoupes;
 import '../../support/harnais.dart';
 import '../../support/hors_ligne_une_fois.dart';
 import '../../support/mots_coupes.dart';
+import '../../support/relecture_ratee.dart' show epuiserLesRelances;
 import '../../support/sens_et_echelle.dart';
 
 /// L'instant fixe des tests : le 24 septembre 2026 a midi.
@@ -136,6 +142,21 @@ class _PhotosEspion extends PhotosNeutres {
   }
 }
 
+/// La suppression part, sa reponse se perd, et le foyer ne se relit plus.
+class _SuppressionSansReponse extends Fake implements PortRetraitsComptes {
+  _SuppressionSansReponse(this.foyer);
+
+  final _AppairagePilote foyer;
+
+  @override
+  Future<ResultatSuppressionEnfant> supprimerProfilEnfant(String eleveId) {
+    foyer.echoue = true;
+    return Future<ResultatSuppressionEnfant>.error(
+      TimeoutException('reponse perdue'),
+    );
+  }
+}
+
 /// Un selecteur de photos qui leve (permission refusee, fichier illisible).
 class _SelecteurQuiLeve implements SelecteurPhoto {
   @override
@@ -174,6 +195,7 @@ Future<GoRouter> _monter(
   TextDirection? sens,
   double echelle = 1,
   SessionState? session,
+  bool avis = false,
 }) async {
   direction ??= sens;
   tester.view.physicalSize = taille;
@@ -198,7 +220,9 @@ Future<GoRouter> _monter(
               theme: AppTheme.pour(interface, Brightness.light),
               darkTheme: AppTheme.pour(interface, Brightness.dark),
               themeMode: mode,
-              builder: sensEtEchelle(direction: direction, echelle: echelle),
+              builder: avis
+                  ? coucheAvisDeTest
+                  : sensEtEchelle(direction: direction, echelle: echelle),
               routerConfig: routeur,
             );
           },
@@ -437,6 +461,65 @@ void main() {
       expect(_etat(NatureEtat.introuvable), findsOneWidget);
       expect(find.byKey(InterfaceElevePage.choixKey), findsNothing);
     });
+  });
+
+  // La reponse se perd, et le reseau reste mauvais alors que l'appareil se croit
+  // en ligne : la relecture du foyer rate aussi.
+  group('Supprimer le profil, reponse perdue', () {
+    for (final bool quittee in <bool>[false, true]) {
+      testWidgets(
+        'la relecture du foyer rate : ${quittee ? 'la page quittee, ' : 'la fiche reste, '}'
+        'le resultat se lit en haut de l ecran',
+        (WidgetTester tester) async {
+          final _AppairagePilote foyer = _foyerA();
+          final GoRouter routeur = await _monter(
+            tester,
+            appairage: foyer,
+            avis: true,
+            autres: <Override>[
+              portRetraitsComptesProvider.overrideWithValue(
+                _SuppressionSansReponse(foyer),
+              ),
+            ],
+          );
+          await _ouvrirFicheA1(tester);
+          final s = t.ficheEleve.supprimer;
+          await _toucher(
+            tester,
+            find.text(s.ligne(dePrenom: deDevant('Élève A1'))),
+          );
+          await tester.enterText(
+            find.byKey(ConfirmDestructive.champSaisieKey),
+            'Élève A1',
+          );
+          await tester.pump();
+          await tester.tap(find.text(s.confirmer(prenom: 'Élève A1')));
+          await stabiliser(tester);
+          if (quittee) {
+            routeur.go(Routes.tuteurAccueil);
+            await stabiliser(tester);
+          }
+          // La relecture a son delai : le doute se dit, sans attendre la derniere
+          // relance.
+          await tester.pump(AppDelais.requeteMax);
+          await stabiliser(tester);
+          attendreAvisEchec(tester, s.echec);
+
+          await epuiserLesRelances(tester);
+          attendreAvisEchec(tester, s.echec);
+          if (!quittee) {
+            expect(lieu(routeur), Routes.ficheElevePour(a1));
+            expect(find.byKey(FicheElevePage.enteteKey), findsOneWidget);
+            expect(find.byKey(SupprimerProfilEleve.cle), findsOneWidget);
+            expect(find.byType(AttenteVivante), findsNothing);
+            expect(_etat(NatureEtat.echecServeur), findsNothing);
+            // La fiche est celle d'avant : elle dit son heure.
+            expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   });
 
   group('Informations et photo', () {

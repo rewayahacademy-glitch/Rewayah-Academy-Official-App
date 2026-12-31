@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/capacites/rpc_finance_supabase.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -112,6 +113,15 @@ Map<String, Object?> _finance({String etat = 'manque'}) => <String, Object?>{
   'manque': _m(700),
   'finConservation': null,
 };
+
+/// Une page de 45 ecritures, telle que la base la rend.
+Map<String, Object?> _page(List<Object?> lignes, {String? suivant}) =>
+    <String, Object?>{
+      'lignes': lignes,
+      'total': 45,
+      'suivant': suivant,
+      'taille': 20,
+    };
 
 Map<String, Object?> _mouvement(
   String nature,
@@ -403,10 +413,10 @@ void main() {
       final _Faux faux = _Faux(
         <String, Object? Function(Map<String, dynamic>?)>{
           'mes_finances_eleve': (_) => _finance(),
-          'mes_mouvements_eleve': (_) => <Object?>[
+          'mes_mouvements_eleve_page': (_) => _page(<Object?>[
             _mouvement('recharge', 2000, 'en_confirmation'),
             _mouvement('avoir', 100),
-          ],
+          ], suivant: 'c2'),
         },
       );
       final MesFinancesSupabase port = MesFinancesSupabase.avecAppel(faux.call);
@@ -417,10 +427,13 @@ void main() {
       expect(f.periode, isNull);
       expect(f.prochainDebit, isNull);
       expect(f.lignesMensualite, isEmpty);
-      final List<MouvementProfil> m = await port.mouvements();
-      expect(m.first.statut, StatutMouvement.enConfirmation);
-      expect(m.last.nature, NatureMouvement.avoir);
-      expect(faux.appels.last.$2, <String, dynamic>{'p_limite': 50});
+      final PageCurseur<MouvementProfil> m = await port.mouvements();
+      expect(m.lignes.first.statut, StatutMouvement.enConfirmation);
+      expect(m.lignes.last.nature, NatureMouvement.avoir);
+      expect((m.total, m.suivant, m.taille), (45, 'c2', 20));
+      expect(faux.appels.last.$2, <String, dynamic>{'p_curseur': null});
+      await port.mouvements(curseur: 'c2');
+      expect(faux.appels.last.$2, <String, dynamic>{'p_curseur': 'c2'});
     });
 
     test('aucune finance encore rendue : null', () async {
@@ -501,15 +514,20 @@ void main() {
         <String, Object? Function(Map<String, dynamic>?)>{
           'paiements_foyer': (Map<String, dynamic>? p) =>
               p!['p_id'] == 404 ? <Object?>[] : <Object?>[paiement],
+          'paiements_foyer_page': (_) =>
+              _page(<Object?>[paiement], suivant: 'c2'),
         },
       );
       final PaiementsFoyerSupabase port = PaiementsFoyerSupabase.avecAppel(
         faux.call,
       );
-      final List<PaiementFoyer> h = await port.historique();
-      expect(h.single.montantMineur, 5000);
-      expect(h.single.statutServeur, 'confirme');
-      expect(faux.appels.last.$2, <String, dynamic>{'p_id': null});
+      final PageCurseur<PaiementFoyer> h = await port.historique();
+      expect(h.lignes.single.montantMineur, 5000);
+      expect(h.lignes.single.statutServeur, 'confirme');
+      expect((h.total, h.suivant, h.taille), (45, 'c2', 20));
+      expect(faux.appels.last.$2, <String, dynamic>{'p_curseur': null});
+      await port.historique(curseur: 'c2');
+      expect(faux.appels.last.$2, <String, dynamic>{'p_curseur': 'c2'});
       expect((await port.detail('9100001'))!.id, '9100001');
       expect(faux.appels.last.$2, <String, dynamic>{'p_id': 9100001});
       expect(await port.detail('404'), isNull);
@@ -518,19 +536,26 @@ void main() {
       expect(faux.appels.length, avant);
     });
 
-    test('statut inconnu : FormatException', () async {
-      final _Faux faux = _Faux(
-        <String, Object? Function(Map<String, dynamic>?)>{
-          'paiements_foyer': (_) => <Object?>[
-            <String, Object?>{...paiement, 'statut': 'paye'},
-          ],
-        },
-      );
-      await expectLater(
-        PaiementsFoyerSupabase.avecAppel(faux.call).historique(),
-        throwsFormatException,
-      );
-    });
+    for (final (String nom, Object? reponse) in <(String, Object?)>[
+      (
+        'statut inconnu',
+        _page(<Object?>[
+          <String, Object?>{...paiement, 'statut': 'paye'},
+        ]),
+      ),
+      ('sans lignes', <String, Object?>{'total': 1, 'taille': 20}),
+      ('sans total', <String, Object?>{'lignes': <Object?>[], 'taille': 20}),
+      ('l ancienne liste', <Object?>[paiement]),
+    ]) {
+      test('$nom : FormatException, jamais une page vide', () async {
+        await expectLater(
+          PaiementsFoyerSupabase.avecAppel(
+            (String _, Map<String, dynamic>? _) async => reponse,
+          ).historique(),
+          throwsFormatException,
+        );
+      });
+    }
 
     test('finances du foyer : synthese et profils rendus', () async {
       final _Faux faux = _Faux(
@@ -573,9 +598,8 @@ void main() {
     test('mouvements d un profil et derniers mouvements du foyer', () async {
       final _Faux faux = _Faux(
         <String, Object? Function(Map<String, dynamic>?)>{
-          'mouvements_profil_foyer': (_) => <Object?>[
-            _mouvement('debit', -1200),
-          ],
+          'mouvements_profil_foyer_page': (_) =>
+              _page(<Object?>[_mouvement('debit', -1200)]),
           'derniers_mouvements_foyer': (_) => <Object?>[
             <String, Object?>{
               'profilId': 'p1',
@@ -589,12 +613,12 @@ void main() {
         faux.call,
       );
       expect(
-        (await port.mouvements('p1')).single.montant,
+        (await port.mouvements('p1', curseur: 'c2')).lignes.single.montant,
         const Montant(-1200, 'USD'),
       );
       expect(faux.appels.last.$2, <String, dynamic>{
         'p_profil': 'p1',
-        'p_limite': 50,
+        'p_curseur': 'c2',
       });
       final List<MouvementFoyer> d = await port.derniersMouvements();
       expect(d.single.prenom, 'Yasmine');

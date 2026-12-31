@@ -142,7 +142,6 @@ import '../../features/attente_classe/suivi_attente_page.dart';
 import '../../features/avis_public/avis_public_page.dart'
     deferred as d_avis_public_page;
 import '../../features/bienvenue_enseignant/bienvenue_page.dart';
-import '../../features/cahier/cahier_page.dart' deferred as d_cahier_page;
 import '../../features/candidature/cadre_religieux_page.dart';
 import '../../features/candidature/candidature_page.dart'
     deferred as d_ma_candidature_page;
@@ -293,7 +292,8 @@ import '../../features/parcours_offres/parcours_offres_page.dart'
 import '../../features/partage_offre/partage_offre_page.dart'
     deferred as d_partage_offre_page;
 import '../../features/pause_famille/pause_page.dart';
-import '../../features/point_seance/point_seance_page.dart';
+import '../../features/point_seance/point_seance_page.dart'
+    deferred as d_point_seance_page;
 import '../../features/presentation_tuteur/demandes_presentation_page.dart';
 import '../../features/priere_serveur/lieux_priere_page.dart'
     deferred as d_lieux_priere_page;
@@ -367,6 +367,7 @@ import '../import_inscriptions/accueil_inscrits.dart';
 import '../lieu/lieu.dart';
 import '../magasin/portes_magasin.dart';
 import '../magasin/version_magasin.dart';
+import '../mouvement/feuilletage.dart' show PageAuDoigt;
 import '../mouvement/transitions.dart';
 import '../navigation/retour_ferme_feuille.dart'
     show ChangementDEspace, RetourFermeFeuille, revenirA, vousEtesDans;
@@ -445,7 +446,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
   },
   AppRole.teacher: <String>{
     'd_salle_page',
-    'd_cahier_page',
+    'd_point_seance_page',
     'd_fiche_groupe_page',
     'd_messages_page',
     'd_remplacements_page',
@@ -609,7 +610,7 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_tableau_de_bord_page', d_tableau_de_bord_page.loadLibrary),
   ('d_tirage_page', d_tirage_page.loadLibrary),
   ('d_tresorerie_page', d_tresorerie_page.loadLibrary),
-  ('d_cahier_page', d_cahier_page.loadLibrary),
+  ('d_point_seance_page', d_point_seance_page.loadLibrary),
   ('d_fiche_groupe_page', d_fiche_groupe_page.loadLibrary),
   ('d_studio_a_faire', d_studio_a_faire.loadLibrary),
   ('d_studio_tache', d_studio_tache.loadLibrary),
@@ -703,8 +704,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
   // `invitation-compte` est appelee avec lui.
   retenirInvitationDepuisAdresse(Uri.base);
 
-  // La garde des contextes du retour du navigateur lit l'adresse que ce routeur
-  // montre, et le dernier contexte ou il est passe (`RetourFermeFeuille`).
+  // Le retour du navigateur lit ce que ce routeur montre : l'adresse, la surface
+  // posee sur la page, et le dernier contexte ou il est passe
+  // (`RetourFermeFeuille`).
   GoRouter? cree;
   void noter() {
     final GoRouter? r = cree;
@@ -715,8 +717,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
     }
   }
 
-  RetourFermeFeuille.adresseCourante = () =>
-      cree?.routerDelegate.currentConfiguration.uri;
+  RetourFermeFeuille.routeur = () => cree;
   RetourFermeFeuille.enfantChoisi = () => ref.read(selectionEleveProvider);
   RetourFermeFeuille.personne = () => ref.read(sessionProvider).profileId;
   // H19-E (regle 2 du compte rendu H19E-ESPACES) : un changement d'espace
@@ -2225,7 +2226,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // ailleurs. Une pose s'atteint depuis un ecran puis se quitte.
       //
       // La forme des chemins est ecrite ici avec ses parametres, et calculee
-      // ailleurs par `Routes.cahierPour`, `groupePour` et `revuePour` : les
+      // ailleurs par `Routes.pointSeancePour`, `groupePour` et `revuePour` : les
       // deux doivent rester d'accord, et `test/router/redirection_test.dart`
       // mesure les deux cotes -- que chaque constructeur produise bien un
       // chemin sous `/enseignant`, et qu'un tuteur qui le demande reparte chez
@@ -2252,23 +2253,25 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: '${Routes.enseignantSeance}/:seanceId/point',
         builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
           chemin: etat.uri.path,
-          child: PointSeancePage(
-            seanceId: etat.pathParameters['seanceId'] ?? '',
-          ),
-        ),
-      ),
-      GoRouteSure(
-        path: '${Routes.enseignantSeance}/:seanceId/cahier',
-        builder: (BuildContext _, GoRouterState etat) => _CoquilleSecondaire(
-          chemin: etat.uri.path,
           child: PageDifferee(
-            cle: 'd_cahier_page',
-            charger: d_cahier_page.loadLibrary,
-            construire: () => d_cahier_page.CahierPage(
+            cle: 'd_point_seance_page',
+            charger: d_point_seance_page.loadLibrary,
+            construire: () => d_point_seance_page.PointSeancePage(
               seanceId: etat.pathParameters['seanceId'] ?? '',
             ),
           ),
         ),
+      ),
+      // L'adresse de l'ancien cahier : un lien ou un onglet garde mene au point.
+      GoRouteSure(
+        path: '${Routes.enseignantSeance}/:seanceId/cahier',
+        redirect: (BuildContext _, GoRouterState etat) => etat.uri
+            .replace(
+              path: Routes.pointSeancePour(
+                etat.pathParameters['seanceId'] ?? '',
+              ),
+            )
+            .toString(),
       ),
       GoRouteSure(
         path: '${Routes.enseignantGroupe}/:groupeId',
@@ -4484,6 +4487,7 @@ class _CoquilleSecondaire extends ConsumerWidget {
             onAller: aller,
             secondaires: secondairesPour(role: effectif),
             onAllerSecondaire: aller,
+            masquerBarreBasse: Routes.estTacheFocalisee(chemin ?? ''),
             // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
             libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
             onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
@@ -4850,6 +4854,7 @@ const double _vitesseBordRetour = 700;
 /// affichee ([FlecheDePage]) ; sans fleche, le retour commun, sauf a la racine.
 /// Le geste est lu sans entrer dans l'arene des gestes : un carrousel ou une
 /// liste horizontale garde le sien, et s'il a defile, ce n'etait pas un retour.
+/// Un doigt qui mene la page d'un livre non plus ([PageAuDoigt]).
 class _RetourDeCoquille extends StatefulWidget {
   const _RetourDeCoquille({
     required this.aLaRacine,
@@ -4903,9 +4908,12 @@ class _RetourDeCoquilleState extends State<_RetourDeCoquille> {
   @override
   Widget build(BuildContext context) => BackButtonListener(
     onBackButtonPressed: _toucheRetour,
-    child: NotificationListener<ScrollUpdateNotification>(
-      onNotification: (ScrollUpdateNotification n) {
-        if (n.metrics.axis == Axis.horizontal && n.dragDetails != null) {
+    child: NotificationListener<Notification>(
+      onNotification: (Notification n) {
+        if (n is PageAuDoigt ||
+            n is ScrollUpdateNotification &&
+                n.metrics.axis == Axis.horizontal &&
+                n.dragDetails != null) {
           _defile = true;
         }
         return false;

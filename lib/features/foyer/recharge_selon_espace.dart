@@ -22,6 +22,7 @@ import '../../core/capacites/port_recharge_foyer.dart'
 import '../../core/finance/montant.dart';
 import '../../core/finance/suivi_paiement.dart'
     show EtatPaiement, SuiviPaiement;
+import '../../core/gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
@@ -109,6 +110,7 @@ void _relireFinances(BuildContext context, EspaceRecharge espace) {
         ..invalidate(financesFoyerProvider)
         ..invalidate(beneficiairesRechargeProvider)
         ..invalidate(detteFamilleProvider)
+        ..invalidate(pagesGardeesProvider(paiementsFoyerProvider))
         ..invalidate(paiementsFoyerProvider)
         ..invalidate(accesFoyerProvider);
   if (espace == EspaceRecharge.eleveAdulte) {

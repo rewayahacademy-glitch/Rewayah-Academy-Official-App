@@ -62,11 +62,15 @@ Future<void> _monter(
   EtatDemoSalle etat = EtatDemoSalle.visite,
   ActionsSeance actions = _complet,
   ThemeMode mode = ThemeMode.light,
+  bool apresLaFin = false,
 }) async {
   fixerVueCapture(tester, taille, 1);
   await tester.pumpWidget(
     hoteCapture(
-      SalleSeance(vue: DonneesSeanceDemo.vue(role, etat), actions: actions),
+      SalleSeance(
+        vue: DonneesSeanceDemo.vue(role, etat).copyWith(apresLaFin: apresLaFin),
+        actions: actions,
+      ),
       themeMode: mode,
       interfaceMode: role == RoleSeance.guidee
           ? InterfaceMode.enfant
@@ -255,22 +259,31 @@ void main() {
     expect(route, isNull);
   });
 
-  testWidgets('Quitter (dock, standard des commandes d\'appel) : « Quitter et '
-      'ouvrir le cahier »', (WidgetTester tester) async {
-    await _monter(tester, _tailles['mobile']!);
-    // Icone seule : le mot « Quitter » vit dans l'infobulle.
-    await tester.tap(find.byTooltip('Quitter'));
-    await _attendre(tester);
-    expect(
-      find.text('Quitter et ouvrir le cahier de transmission'),
-      findsOneWidget,
-    );
-    // Spec CLV-06, textes exacts : « Rester », jamais « Annuler ».
-    expect(find.text('Rester'), findsOneWidget);
-    expect(find.text('Annuler'), findsNothing);
-    expect(find.textContaining('Terminer pour tous'), findsNothing);
-    expect(find.textContaining('Prolonger'), findsNothing);
-  });
+  // Avant la fin du cours, le point ne s'ecrit pas encore : le bouton ne le
+  // promet pas (26/12/2026).
+  for (final bool fini in <bool>[true, false]) {
+    testWidgets('Quitter (dock, standard des commandes d\'appel), cours '
+        '${fini ? 'fini : « Quitter et ouvrir le cahier »' : 'en cours : « '
+                  'Quitter la séance »'}', (WidgetTester tester) async {
+      await _monter(tester, _tailles['mobile']!, apresLaFin: fini);
+      // Icone seule : le mot « Quitter » vit dans l'infobulle.
+      await tester.tap(find.byTooltip('Quitter'));
+      await _attendre(tester);
+      expect(
+        find.text('Quitter et écrire le point de fin de séance'),
+        fini ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('Quitter la séance'),
+        fini ? findsNothing : findsOneWidget,
+      );
+      // Spec CLV-06, textes exacts : « Rester », jamais « Annuler ».
+      expect(find.text('Rester'), findsOneWidget);
+      expect(find.text('Annuler'), findsNothing);
+      expect(find.textContaining('Terminer pour tous'), findsNothing);
+      expect(find.textContaining('Prolonger'), findsNothing);
+    });
+  }
 
   // Geometrie mesuree avec les vraies polices du depot et la zone sure du
   // telephone, comme les captures : la police de test elargit tout texte.

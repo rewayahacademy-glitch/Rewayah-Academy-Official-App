@@ -3206,6 +3206,7 @@ class _BlocEchec extends StatelessWidget {
               context,
               quitter,
               cahier: vue.quitterOuvreCahier,
+              coursFini: vue.apresLaFin,
             )
           : null,
     );

@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_planning_direction.dart';
 import '../../core/admin/port_seances_reportees.dart';
+import '../../core/gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_spacing.dart';
@@ -41,7 +42,7 @@ void ouvrirNouvelleDate(
   BuildContext context,
   SeanceReportee seance, {
   bool enseignant = false,
-  VoidCallback? apresFixee,
+  ValueChanged<DateTime>? apresFixee,
 }) {
   unawaited(
     AppBottomSheet.ouvrir<void>(
@@ -114,9 +115,9 @@ class FeuilleNouvelleDate extends ConsumerStatefulWidget {
   /// Vrai quand l'enseignant de la classe choisit lui-meme.
   final bool enseignant;
 
-  /// Appele une fois la date fixee par le serveur (la journee de l'enseignant
-  /// relit ses seances) ; nul pour la direction.
-  final VoidCallback? apresFixee;
+  /// Appele avec la date que le serveur vient de fixer : la journee de
+  /// l'enseignant relit ses seances, la ligne de la direction dit sa date.
+  final ValueChanged<DateTime>? apresFixee;
 
   @override
   ConsumerState<FeuilleNouvelleDate> createState() =>
@@ -170,6 +171,10 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
       minutes ~/ 60,
       minutes % 60,
     );
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     setState(() {
       _envoi = true;
       _message = null;
@@ -182,23 +187,23 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
     } on Object {
       message = p.erreur;
     }
-    if (!mounted) return;
+    // La section et le planning relisent ce que le serveur a retenu, meme quand
+    // la feuille s'est fermee pendant l'attente ou que la reponse s'est perdue.
+    // H18 : la journee de l'enseignant relit ses seances reportees.
+    conteneur
+      ..invalidate(pagesGardeesProvider(seancesReporteesProvider))
+      ..invalidate(seancesReporteesProvider)
+      ..invalidate(mesSeancesReporteesProvider)
+      ..invalidate(planningSemaineProvider);
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final String? phrase = message;
+    if (phrase == null) widget.apresFixee?.call(debut);
+    if (!mounted) return;
     setState(() {
       _envoi = false;
       _message = phrase;
       if (phrase == null) _fixee = debut;
     });
-    if (phrase == null) {
-      // La section et le planning relisent ce que le serveur a retenu.
-      // H18 : la journee de l'enseignant relit ses seances reportees.
-      ref
-        ..invalidate(seancesReporteesProvider)
-        ..invalidate(mesSeancesReporteesProvider)
-        ..invalidate(planningSemaineProvider);
-      widget.apresFixee?.call();
-    }
   }
 
   @override

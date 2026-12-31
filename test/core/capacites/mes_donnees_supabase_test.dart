@@ -141,7 +141,14 @@ void main() {
         },
       );
       final MesDonneesSupabase port = MesDonneesSupabase.avecAppel(faux.call);
-      await port.demander(motif: '  Je pars  ');
+      final DemandeSuppression rendue = await port.demander(
+        motif: '  Je pars  ',
+      );
+      expect(rendue.id, 'd1');
+      expect(
+        rendue.echeanceLe.difference(rendue.demandeeLe),
+        const Duration(days: 14),
+      );
       await port.demander(motif: '   ');
       await port.demander();
       expect(faux.appels.map((a) => a.$2), <Map<String, dynamic>>[
@@ -149,6 +156,18 @@ void main() {
         <String, dynamic>{'p_motif': null},
         <String, dynamic>{'p_motif': null},
       ]);
+    });
+
+    test('une demande illisible n est pas dite enregistree', () async {
+      final _Faux faux = _Faux(
+        <String, Object? Function(Map<String, dynamic>?)>{
+          'demander_suppression_compte': (_) => <String, Object?>{'id': 'd1'},
+        },
+      );
+      await expectLater(
+        MesDonneesSupabase.avecAppel(faux.call).demander(),
+        throwsFormatException,
+      );
     });
 
     test('annuler appelle la fonction sans parametre', () async {

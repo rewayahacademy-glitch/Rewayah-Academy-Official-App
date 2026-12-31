@@ -107,6 +107,7 @@ import '../../../core/widgets/ligne_presence.dart';
 import '../../../core/widgets/ligne_transaction.dart';
 import '../../../core/widgets/lire_jusqu_en_bas.dart';
 import '../../../core/widgets/liste_par_pages.dart';
+import '../../../core/widgets/liste_sous_detail.dart';
 import '../../../core/widgets/local_feedback.dart';
 import '../../../core/widgets/lumiere_autour.dart';
 import '../../../core/widgets/marque_page.dart';
@@ -3924,6 +3925,31 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
+  // Une liste et ce qu'elle ouvre : la liste reste dessous, a sa place.
+  EntreeGalerie(
+    nom: 'ListeSousDetail',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'la liste seule',
+        (BuildContext _) => ListeSousDetail(
+          onRetour: () {},
+          liste: _listeParPages(_troisLignes),
+          detail: null,
+        ),
+      ),
+      EtatGalerie(
+        'une ligne ouverte par-dessus',
+        (BuildContext _) => ListeSousDetail(
+          onRetour: () {},
+          liste: _listeParPages(_troisLignes),
+          detail: const _SousMaterial(
+            child: LigneCleValeur(cle: 'Classe', valeur: 'An-Nour'),
+          ),
+        ),
+      ),
+    ],
+  ),
   // FI-Q18 (a) : le choix du mois d'une vue chiffree. Il ne propose que les
   // mois rendus par la source ; le bouton dit toujours le mois retenu.
   EntreeGalerie(
@@ -4835,7 +4861,7 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
               libelle: 'Al-Badr',
               legende: 'Niveau 2 · Français · 3 élèves\nMardi à 18:00',
               onPress: _rien,
-              marque: MarquesClasse(cahierAValider: true, remplacement: true),
+              marque: MarquesClasse(pointAEcrire: true, remplacement: true),
             ),
           ],
         ),

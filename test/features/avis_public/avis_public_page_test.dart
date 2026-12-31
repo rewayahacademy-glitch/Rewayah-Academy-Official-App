@@ -38,6 +38,7 @@ Future<void> _monter(
   PortAvis? port, {
   String jeton = 'ouvert',
   bool horsLigne = false,
+  ReseauQuiSeCoupe? reseau,
   double largeur = 390,
   double echelle = 1,
   TextDirection? direction,
@@ -51,6 +52,7 @@ Future<void> _monter(
     horlogeAvisProvider.overrideWithValue(() => _maintenant),
   ],
   horsLigne: horsLigne,
+  reseau: reseau,
   largeur: largeur,
   echelle: echelle,
   direction: direction,
@@ -454,6 +456,23 @@ void main() {
       await _taper(tester, _envoyer);
       expect(p.depots, hasLength(1));
       expect(find.byKey(const ValueKey<String>('avis-envoye')), findsOneWidget);
+    });
+
+    testWidgets('reseau coupe pendant l envoi : l avis est peut-etre arrive, '
+        'la page ne dit pas que rien n est parti', (tester) async {
+      final ReseauQuiSeCoupe reseau = ReseauQuiSeCoupe();
+      final Completer<void> reponse = Completer<void>();
+      final AvisDemonstration p = _port()..retenueDepot = reponse.future;
+      await _monter(tester, p, reseau: reseau);
+      await _remplir(tester);
+      await _taper(tester, _envoyer);
+      reseau.couper();
+      await laisser(tester);
+      reponse.completeError(Exception('coupure'));
+      await laisser(tester);
+      expect(find.text(f.echec), findsOneWidget);
+      expect(find.text(f.horsLigne), findsNothing);
+      expect(find.text(_texteValide), findsOneWidget);
     });
 
     testWidgets('22023 : le champ nomme est montre', (tester) async {

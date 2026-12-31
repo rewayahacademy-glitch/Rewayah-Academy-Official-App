@@ -1,5 +1,5 @@
 // Un test par defaut corrige. Chaque critere est joue sur le vrai ecran
-// concerne (la vraie `SallePage`, le vrai `CahierPage`, le vrai panneau des
+// concerne (la vraie `SallePage`, le vrai panneau des
 // eleves), aux tailles de la recette.
 
 import 'package:flutter/material.dart';
@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
-import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart'
     show AppareilEssai;
@@ -25,7 +24,6 @@ import '../../capture/outil_capture.dart';
 import '../../support/fin_1d.dart';
 import '../../support/mushaf_15l.dart' show chargerPoliceMadina15;
 import '../../support/scene_salle.dart';
-import '../cahier/cahier_1d_test.dart' show etats1d, monterCahier1d;
 
 const List<Size> _toutes = <Size>[
   Size(390, 844),
@@ -201,32 +199,34 @@ void main() {
 
   // Seul apres la fin, la barre garde « Quitter » ; jamais une salle sans moyen
   // de la fermer.
-  group('14, 25 : seul apres la fin, la scene et Quitter, l\'enfant tutoye',
-      () {
-    for (final PersonneFin p in personnesFin) {
-      for (final Size taille in <Size>[_toutes[0], _toutes[4]]) {
-        testWidgets('${p.nom} ${_n(taille)} : la scene porte l\'action de '
-            'fin, la barre garde « Quitter »', (WidgetTester tester) async {
-          await monterFin(
-            tester,
-            personne: p,
-            maintenant: _apresFin,
-            taille: taille,
-          );
-          await tester.pump(const Duration(seconds: 1));
-          expect(find.byKey(ActionSousLaScene.cleBouton), findsOneWidget);
-          expect(find.bySemanticsLabel(t.salle.seance.sortir), findsWidgets);
-          if (p.mode == InterfaceMode.enfant) {
-            expect(
-              find.text(t.salle.apresFin.titreEleveTutoie),
-              findsOneWidget,
+  group(
+    '14, 25 : seul apres la fin, la scene et Quitter, l\'enfant tutoye',
+    () {
+      for (final PersonneFin p in personnesFin) {
+        for (final Size taille in <Size>[_toutes[0], _toutes[4]]) {
+          testWidgets('${p.nom} ${_n(taille)} : la scene porte l\'action de '
+              'fin, la barre garde « Quitter »', (WidgetTester tester) async {
+            await monterFin(
+              tester,
+              personne: p,
+              maintenant: _apresFin,
+              taille: taille,
             );
-            expect(find.text(t.salle.apresFin.titreEleve), findsNothing);
-          }
-        });
+            await tester.pump(const Duration(seconds: 1));
+            expect(find.byKey(ActionSousLaScene.cleBouton), findsOneWidget);
+            expect(find.bySemanticsLabel(t.salle.seance.sortir), findsWidgets);
+            if (p.mode == InterfaceMode.enfant) {
+              expect(
+                find.text(t.salle.apresFin.titreEleveTutoie),
+                findsOneWidget,
+              );
+              expect(find.text(t.salle.apresFin.titreEleve), findsNothing);
+            }
+          });
+        }
       }
-    }
-  });
+    },
+  );
 
   group('21 : apres la fin, le panneau dit Present', () {
     testWidgets('enseignant 1280 : un eleve en ligne est « Present »', (
@@ -320,50 +320,6 @@ void main() {
       expect(find.text('Bientôt disponible'), findsNothing);
       expect(find.byType(Text), findsNothing);
     });
-  });
-
-  group('33 : le cahier, une coche verte et un bouton franc', () {
-    for (final Size taille in <Size>[_toutes[0], _toutes[4]]) {
-      testWidgets('nominal ${_n(taille)} : coche, jamais le point rouge', (
-        WidgetTester tester,
-      ) async {
-        await monterCahier1d(
-          tester,
-          service: etats1d['constat nominal']!(),
-          taille: taille,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('cahier-coche-prete')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('cahier-point-rappel')),
-          findsNothing,
-        );
-        final ActionPrincipale valider = tester.widget<ActionPrincipale>(
-          find.byKey(const ValueKey<String>('cahier-valider')),
-        );
-        expect(valider.affirmee, isTrue);
-      });
-
-      testWidgets('une exception ${_n(taille)} : le point d\'attention reste', (
-        WidgetTester tester,
-      ) async {
-        await monterCahier1d(
-          tester,
-          service: etats1d['une exception']!(),
-          taille: taille,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('cahier-coche-prete')),
-          findsNothing,
-        );
-        expect(
-          find.byKey(const ValueKey<String>('cahier-point-rappel')),
-          findsOneWidget,
-        );
-      });
-    }
   });
 
   group('25 : l\'enfant est tutoye jusqu\'au bout', () {

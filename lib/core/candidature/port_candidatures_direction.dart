@@ -25,6 +25,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../capacites/capacite_indisponible.dart';
+import '../capacites/permission_insuffisante.dart' show RefusDuServeur;
 import 'gestes_candidature.dart';
 import 'modeles_candidature.dart';
 import 'modeles_candidature_detail.dart';
@@ -35,7 +36,7 @@ import 'modeles_lot_candidatures.dart';
 /// le serveur refuse toute lecture de la file, hors exception du super-admin
 /// (`CONS` 8.2). Ce n'est ni un acces refuse ni une panne : l'ecran dit quoi
 /// faire.
-class GenreLecteurInconnu implements Exception {
+class GenreLecteurInconnu implements RefusDuServeur {
   /// Cree l'exception.
   const GenreLecteurInconnu();
 

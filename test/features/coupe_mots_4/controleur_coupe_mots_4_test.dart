@@ -42,7 +42,10 @@ class _Envoi implements EnvoiCompteRendu {
 
 class _Historique implements PortHistorique {
   @override
-  Future<List<RapportControle>> rapports() async => <RapportControle>[];
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async => PageRapports.enMemoire(const <RapportControle>[], filtre);
 
   @override
   Future<ComplementRapport> ajouterComplement(

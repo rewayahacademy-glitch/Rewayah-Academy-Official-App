@@ -436,12 +436,6 @@ class _LignePointSeance extends ConsumerWidget {
           p.resume(heures: r.modifiableHeures, n: r.aSuiviParSemaine),
           style: corps,
         ),
-        Text(
-          r.tientLieuDeCahier ? p.cahierOui : p.cahierNon,
-          style: palette.inkMuted.applyTo(
-            textes.bodySmall ?? const TextStyle(),
-          ),
-        ),
         LienFleche(
           key: BlocReglagesPaie.cleChangerPoint,
           libelle: p.changer,

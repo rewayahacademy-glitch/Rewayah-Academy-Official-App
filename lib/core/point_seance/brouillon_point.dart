@@ -12,6 +12,7 @@ import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../theme/app_delais.dart';
 import 'coffre_cahiers.dart';
+import 'passage_cahier.dart';
 import 'port_point_seance.dart';
 
 /// Le brouillon du point d'une seance : seulement ce que la personne a touche.
@@ -22,8 +23,37 @@ class BrouillonPoint {
     required this.correction,
     this.reponses = const <String, ReponsePoint>{},
     this.note,
-    this.page,
+    this.passages = const <String, List<PassageCahier>>{},
+    this.remarques = const <String, Set<RemarquePoint>>{},
+    this.confirmes = const <String>{},
+    this.ajoutes = const <String>{},
+    this.ici,
+    this.deCote,
+    this.miennes = false,
   });
+
+  /// L'autre version des reponses, quand le serveur a refuse celles d'ici : la
+  /// page en montre une, celle-ci attend. Rien ne se perd sans le dire.
+  final BrouillonPoint? deCote;
+
+  /// Avec [deCote], vrai : ce brouillon porte les reponses refusees, et
+  /// [deCote] ce que la personne a change sur le point enregistre.
+  final bool miennes;
+
+  /// Les passages poses, par eleve.
+  final Map<String, List<PassageCahier>> passages;
+
+  /// Ce qui est a renforcer, par eleve.
+  final Map<String, Set<RemarquePoint>> remarques;
+
+  /// Les eleves dont la carte est confirmee.
+  final Set<String> confirmes;
+
+  /// Les presents en partie dont l'enseignant a ajoute la carte.
+  final Set<String> ajoutes;
+
+  /// La carte ouverte : on y revient. `null` : la premiere.
+  final String? ici;
 
   /// Le brouillon corrige un point deja envoye (jamais remis sur un point
   /// d'un autre etat).
@@ -34,9 +64,6 @@ class BrouillonPoint {
 
   /// La note, telle qu'elle est dans le champ ; nulle : pas touchee.
   final String? note;
-
-  /// La page d'arret, telle qu'elle est dans le champ ; nulle : pas touchee.
-  final String? page;
 
   /// Relit un brouillon du coffre, ou `null`.
   static BrouillonPoint? depuisJson(Object? json) {
@@ -50,9 +77,20 @@ class BrouillonPoint {
             '${e.key}': ?ReponsePoint.depuis(e.value),
       },
       note: json['note'] as String?,
-      page: json['page'] as String?,
+      passages: passagesParEleve(json['passages']),
+      remarques: remarquesParEleve(json['remarques']),
+      confirmes: _noms(json['confirmes']),
+      ajoutes: _noms(json['ajoutes']),
+      ici: json['ici'] as String?,
+      deCote: depuisJson(json['de_cote']),
+      miennes: json['miennes'] == true,
     );
   }
+
+  static Set<String> _noms(Object? json) => <String>{
+    if (json is List)
+      for (final Object? e in json) '$e',
+  };
 
   /// Le brouillon, pour le coffre.
   Map<String, Object?> versJson() => <String, Object?>{
@@ -62,11 +100,26 @@ class BrouillonPoint {
         e.key: e.value.code,
     },
     'note': ?note,
-    'page': ?page,
+    'passages': passagesEnJson(passages),
+    'remarques': remarquesEnJson(remarques),
+    'confirmes': <String>[...confirmes],
+    'ajoutes': <String>[...ajoutes],
+    'ici': ?ici,
+    'de_cote': ?deCote?.versJson(),
+    if (miennes) 'miennes': true,
   };
 
   /// Rien n'a ete touche.
-  bool get vide => reponses.isEmpty && note == null && page == null;
+  bool get vide =>
+      !repond && confirmes.isEmpty && ici == null && deCote == null;
+
+  /// Porte quelque chose a envoyer, au-dela d'une carte ouverte.
+  bool get repond =>
+      reponses.isNotEmpty ||
+      (note ?? '').isNotEmpty ||
+      passages.isNotEmpty ||
+      remarques.isNotEmpty ||
+      ajoutes.isNotEmpty;
 }
 
 /// Vrai quand [reponse] peut etre donnee pour [eleve] : l'eleve tire et les
@@ -150,7 +203,13 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
             correction: true,
             reponses: brouillon.reponses,
             note: brouillon.note,
-            page: brouillon.page,
+            passages: brouillon.passages,
+            remarques: brouillon.remarques,
+            confirmes: brouillon.confirmes,
+            ajoutes: brouillon.ajoutes,
+            ici: brouillon.ici,
+            deCote: brouillon.deCote,
+            miennes: brouillon.miennes,
           );
     _touches.add(seanceId);
     state = <String, BrouillonPoint>{...state, seanceId: garde};
@@ -175,10 +234,21 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
     if (b == null) return;
     final bool change =
         (b.note != null && b.note!.trim() != parti.note) ||
-        (b.page != null && b.page!.trim() != parti.page) ||
         b.reponses.entries.any(
           (MapEntry<String, ReponsePoint> e) =>
               parti.reponses[e.key] != e.value,
+        ) ||
+        // Un passage sans fin ne part pas : il ne compte pas.
+        b.passages.entries.any(
+          (MapEntry<String, List<PassageCahier>> e) => !listEquals(
+            passagesComplets(e.value),
+            parti.passages[e.key] ?? const <PassageCahier>[],
+          ),
+        ) ||
+        b.remarques.entries.any(
+          (MapEntry<String, Set<RemarquePoint>> e) =>
+              parti.reponses[e.key] == ReponsePoint.aRenforcer &&
+              !setEquals(e.value, parti.remarques[e.key]),
         );
     if (!change) {
       unawaited(effacer(seanceId));
@@ -187,26 +257,49 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
     }
   }
 
-  /// [parti] n'a pas pu s'ecrire, le serveur avait deja un cahier : ce qui est
-  /// saisi ici reste, propose en correction. Rend vrai quand c'est garde.
-  Future<bool> proposerEnCorrection(String seanceId, BrouillonPoint parti) =>
-      _reprendreAvec(seanceId, parti, correction: true);
+  /// Le serveur refuse [parti] : il a deja un point, ou le delai est passe. Ce
+  /// qui est saisi ici se met de cote, la page montre ce que le serveur a. Rend
+  /// vrai quand c'est garde.
+  Future<bool> mettreDeCote(
+    String seanceId,
+    BrouillonPoint parti, {
+    required bool correction,
+  }) => garder(
+    seanceId,
+    BrouillonPoint(
+      correction: correction,
+      deCote: _avec(seanceId, parti, correction: correction),
+    ),
+  );
+
+  Future<bool> _reprendreAvec(
+    String seanceId,
+    BrouillonPoint parti, {
+    required bool correction,
+  }) => garder(seanceId, _avec(seanceId, parti, correction: correction));
 
   /// Les gestes de [parti], recouverts par ceux que la personne a repris.
-  Future<bool> _reprendreAvec(
+  BrouillonPoint _avec(
     String seanceId,
     BrouillonPoint parti, {
     required bool correction,
   }) {
     final BrouillonPoint? b = state[seanceId];
-    return garder(
-      seanceId,
-      BrouillonPoint(
-        correction: correction || (b?.correction ?? false),
-        reponses: <String, ReponsePoint>{...parti.reponses, ...?b?.reponses},
-        note: b?.note ?? parti.note,
-        page: b?.page ?? parti.page,
-      ),
+    return BrouillonPoint(
+      correction: correction || (b?.correction ?? false),
+      reponses: <String, ReponsePoint>{...parti.reponses, ...?b?.reponses},
+      note: b?.note ?? parti.note,
+      passages: <String, List<PassageCahier>>{
+        ...parti.passages,
+        ...?b?.passages,
+      },
+      remarques: <String, Set<RemarquePoint>>{
+        ...parti.remarques,
+        ...?b?.remarques,
+      },
+      confirmes: b?.confirmes ?? parti.confirmes,
+      ajoutes: <String>{...parti.ajoutes, ...?b?.ajoutes},
+      ici: b?.ici,
     );
   }
 

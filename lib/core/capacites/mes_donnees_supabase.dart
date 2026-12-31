@@ -56,11 +56,16 @@ class MesDonneesSupabase implements PortMesDonnees {
   );
 
   @override
-  Future<void> demander({String? motif}) async {
+  Future<DemandeSuppression> demander({String? motif}) async {
     final String? propre = motif?.trim();
-    await _appeler('demander_suppression_compte', <String, dynamic>{
-      'p_motif': propre == null || propre.isEmpty ? null : propre,
-    });
+    return demandeDepuis(
+      objetJson(
+        await _appeler('demander_suppression_compte', <String, dynamic>{
+          'p_motif': propre == null || propre.isEmpty ? null : propre,
+        }),
+        'demander_suppression_compte',
+      ),
+    );
   }
 
   @override

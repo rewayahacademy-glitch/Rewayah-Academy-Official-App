@@ -3,8 +3,13 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/pied_de_liste.dart';
 
 /// La page de [toutes] qui suit [curseur].
@@ -26,6 +31,69 @@ Finder get pageSuivante => find.byKey(const ValueKey<String>('nav-suivant'));
 Finder get pagePrecedente =>
     find.byKey(const ValueKey<String>('nav-precedent'));
 
+/// Revient du detail ouvert a sa liste. Au telephone, un message en haut couvre
+/// le bouton de retour : il se ferme d'abord.
+Future<void> revenirALaListe(WidgetTester tester) async {
+  final Finder croix = find.byKey(AvisFlottant.cleFermer);
+  if (croix.evaluate().isNotEmpty) {
+    await tester.tap(croix);
+    await tester.pumpAndSettle();
+  }
+  final Finder retour = find.byType(DisqueRetour);
+  await tester.ensureVisible(retour);
+  await tester.tap(retour);
+  await tester.pumpAndSettle();
+}
+
+/// Le message en haut de l'ecran.
+Finder avisEnHaut(String message) => find.widgetWithText(AvisFlottant, message);
+
+/// [n] seances debitees, la plus recente d'abord, chacune a son montant : « −1 »
+/// pour la premiere, « −45 » pour la quarante-cinquieme.
+List<MouvementProfil> mouvementsEnNombre(int n) => <MouvementProfil>[
+  for (int i = 1; i <= n; i++)
+    MouvementProfil(
+      id: 'm-$i',
+      date: DateTime(2026, 10, 4, 18, 30).subtract(Duration(days: i)),
+      nature: NatureMouvement.debitSeance,
+      montant: Montant(-100 * i, 'USD'),
+    ),
+];
+
+/// La page des evaluations du serveur, sur une liste donnee.
+PageEvaluations pageEvaluationsDe(
+  List<EvaluationAdmin> toutes,
+  VueEvaluations vue, {
+  String? curseur,
+  int taille = 20,
+}) {
+  List<EvaluationAdmin> dans(VueEvaluations v) => <EvaluationAdmin>[
+    for (final EvaluationAdmin e in toutes)
+      if (switch (v) {
+        VueEvaluations.toutes => true,
+        VueEvaluations.planifiees => e.statut == StatutEvaluation.planifiee,
+        VueEvaluations.realisees => e.statut == StatutEvaluation.realisee,
+        VueEvaluations.annulees => e.statut == StatutEvaluation.annulee,
+        VueEvaluations.certifications => e.type == TypeEvaluation.certification,
+      })
+        e,
+  ];
+  final PageCurseur<EvaluationAdmin> p = pageDe<EvaluationAdmin>(
+    dans(vue),
+    curseur: curseur,
+    taille: taille,
+  );
+  return PageEvaluations(
+    lignes: p.lignes,
+    total: p.total,
+    suivant: p.suivant,
+    taille: p.taille,
+    comptes: <VueEvaluations, int>{
+      for (final VueEvaluations v in VueEvaluations.values) v: dans(v).length,
+    },
+  );
+}
+
 /// La page Qualite du serveur, sur une liste donnee.
 class FauxServiceQualite implements ServiceQualite {
   /// Cree le service.
@@ -40,8 +108,8 @@ class FauxServiceQualite implements ServiceQualite {
   /// Chaque page demandee.
   final List<(VueQualite, String?)> lues = <(VueQualite, String?)>[];
 
-  /// Leve a la prochaine lecture.
-  Error? erreur;
+  /// Une panne, levee a chaque lecture tant qu'elle est posee.
+  Exception? erreur;
 
   List<AnomalieQualite> _dans(VueQualite vue) => <AnomalieQualite>[
     for (final AnomalieQualite a in anomalies)
@@ -56,7 +124,7 @@ class FauxServiceQualite implements ServiceQualite {
   @override
   Future<PageQualite> page(VueQualite vue, {String? curseur}) async {
     lues.add((vue, curseur));
-    if (erreur case final Error e) throw e;
+    if (erreur case final Exception e) throw e;
     final PageCurseur<AnomalieQualite> p = pageDe<AnomalieQualite>(
       _dans(vue),
       curseur: curseur,

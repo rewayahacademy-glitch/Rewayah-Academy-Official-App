@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/enums.dart';
 import 'capacite_indisponible.dart';
+import 'permission_insuffisante.dart' show RefusDuServeur;
 
 /// Statut de revue d'un dossier.
 enum StatutRevue { aVerifier, valide, refuse }
@@ -100,8 +101,9 @@ enum CodeErreurRevue {
 }
 
 /// Une reponse metier typee. Se distingue de [CapaciteIndisponible], qui ne
-/// se reessaye pas.
-class ErreurRevueDossier implements Exception {
+/// se reessaye pas. Une lecture (la file, un dossier) n'en leve que pour un
+/// refus : acces refuse, profil a completer, dossier parti.
+class ErreurRevueDossier implements RefusDuServeur {
   const ErreurRevueDossier(this.code);
 
   final CodeErreurRevue code;

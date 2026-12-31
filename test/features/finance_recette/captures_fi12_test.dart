@@ -39,6 +39,7 @@ import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -146,8 +147,10 @@ class _PaiementsEnEchec extends PaiementsFoyerFinanceDemo {
   Future<FinancesFoyer> finances() => Future<FinancesFoyer>.error(_echec);
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) =>
-      Future<List<MouvementProfil>>.error(_echec);
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) => Future<PageCurseur<MouvementProfil>>.error(_echec);
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) =>
@@ -257,11 +260,14 @@ class _MesFinancesFixes implements PortMesFinances {
   Future<FinancesProfil?> finances() => lire();
 
   @override
-  Future<List<MouvementProfil>> mouvements() async {
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) async {
     final FinancesProfil? p = await lire();
-    return p == null
-        ? const <MouvementProfil>[]
-        : DonneesFinanceDemo.mouvementsAdulte(p);
+    return PageCurseur<MouvementProfil>.enMemoire(
+      p == null
+          ? const <MouvementProfil>[]
+          : DonneesFinanceDemo.mouvementsAdulte(p),
+      curseur: curseur,
+    );
   }
 }
 
@@ -824,8 +830,10 @@ class _PaiementsEnCours extends PaiementsFoyerFinanceDemo {
   Future<FinancesFoyer> finances() => _jamais<FinancesFoyer>();
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) =>
-      _jamais<List<MouvementProfil>>();
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) => _jamais<PageCurseur<MouvementProfil>>();
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) =>

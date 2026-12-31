@@ -48,6 +48,7 @@ class SupportBibliotheque {
     this.repere,
     this.note,
     this.partage = false,
+    this.reserve,
     this.onAllerA,
   });
 
@@ -57,6 +58,10 @@ class SupportBibliotheque {
 
   /// La classe voit ce support en ce moment.
   final bool partage;
+
+  /// La phrase a dire a la place de « La classe voit la page 7 » quand on n'en
+  /// est pas sur (`PartageSupport.reserve`), ou `null`.
+  final String? reserve;
 
   final String id;
   final String titre;
@@ -80,7 +85,7 @@ class SupportBibliotheque {
 
   /// Ou la classe en est, a la page [page] : ce qu'elle voit, ou s'est arretee.
   String endroit(int page) => partage
-      ? t.salle.etagere.classeVoit(page: page)
+      ? reserve ?? t.salle.etagere.classeVoit(page: page)
       : auDebut
       ? t.salle.etagere.auDebut
       : t.salle.etagere.reprise(page: page);

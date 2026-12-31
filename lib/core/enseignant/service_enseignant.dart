@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/page_curseur.dart' show gardeeUneFoisLue;
 import '../planning/cours_du_moment.dart';
 import '../planning/fenetre_seances.dart';
 import 'modeles_enseignant.dart';
@@ -44,10 +45,6 @@ abstract interface class ServiceEnseignant {
   /// « A terminer » : les seances tenues qui attendent leur point de fin de
   /// seance ou leur cahier, la page qui suit [curseur].
   Future<PageATerminer> aTerminer({String? curseur});
-
-  /// Tout ce que le systeme sait deja d'une seance. `null` quand la seance est
-  /// introuvable.
-  Future<BrouillonCahier?> brouillon(String seanceId);
 
   /// Depose un cahier de transmission.
   ///
@@ -130,18 +127,6 @@ class ServiceEnseignantSupabase implements ServiceEnseignant {
           params: <String, Object?>{'p_curseur': curseur},
         ),
       );
-
-  @override
-  Future<BrouillonCahier?> brouillon(String seanceId) async {
-    final Object? reponse = await _client.rpc<Object?>(
-      'brouillon_cahier',
-      params: <String, dynamic>{'p_session_id': seanceId},
-    );
-    if (reponse is! Map<String, dynamic>) {
-      return null;
-    }
-    return BrouillonCahier.depuisJson(reponse);
-  }
 
   @override
   Future<void> deposerCahier({
@@ -243,20 +228,17 @@ membresGroupeEnseignantProvider =
     );
 
 /// Une page de « A terminer » de l'enseignant connecte ; curseur nul : la
-/// premiere, celle de l'accueil. Elle reste ; les suivantes sont oubliees des
-/// qu'elles ne sont plus montrees.
+/// premiere, celle de l'accueil. Elle reste une fois lue ; les suivantes sont
+/// oubliees des qu'elles ne sont plus montrees.
 final FutureProviderFamily<PageATerminer, String?> aTerminerProvider =
     FutureProvider.autoDispose.family<PageATerminer, String?>((
       Ref ref,
       String? curseur,
     ) {
-      if (curseur == null) ref.keepAlive();
-      return ref.watch(serviceEnseignantProvider).aTerminer(curseur: curseur);
+      final Future<PageATerminer> page = ref
+          .watch(serviceEnseignantProvider)
+          .aTerminer(curseur: curseur);
+      return curseur == null
+          ? gardeeUneFoisLue(ref, aTerminerProvider(null), page)
+          : page;
     });
-
-/// Le brouillon prerempli du cahier d'une seance.
-final FutureProviderFamily<BrouillonCahier?, String> brouillonCahierProvider =
-    FutureProvider.family<BrouillonCahier?, String>(
-      (Ref ref, String seanceId) =>
-          ref.watch(serviceEnseignantProvider).brouillon(seanceId),
-    );

@@ -98,13 +98,6 @@ void main() {
           greaterThan(tester.getTopLeft(jour).dy),
         );
 
-        final String precision = t.classe.pagePlanning.habituelIndisponible;
-        expect(
-          find.text(
-            sens == TextDirection.rtl ? '$_fsi$precision$_pdi' : precision,
-          ),
-          findsOneWidget,
-        );
         expect(tester.takeException(), isNull);
       });
     }

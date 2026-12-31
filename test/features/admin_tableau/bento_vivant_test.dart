@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +20,7 @@ import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidatures_direction.dart';
 import 'package:rewayah_academy/core/candidature/port_candidatures_direction.dart';
 import 'package:rewayah_academy/core/candidature/port_prevenir_candidats.dart';
+import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
@@ -134,6 +136,7 @@ List<Override> _surcharges({
   Future<CompteursGestion> Function()? lireCompteurs,
   Future<int?> Function()? lireATraiter,
   bool voitClasses = true,
+  Future<AttentesRecrutement> Function()? lireAttentes,
 }) => <Override>[
   compteursGestionProvider.overrideWith(
     (_) =>
@@ -161,7 +164,10 @@ List<Override> _surcharges({
   ),
   if (journal != null) serviceJournalProvider.overrideWithValue(journal),
   if (attentes != null) ...<Override>[
-    attentesRecrutementProvider.overrideWith((_) async => attentes),
+    attentesRecrutementProvider.overrideWith(
+      (_) =>
+          lireAttentes?.call() ?? Future<AttentesRecrutement>.value(attentes),
+    ),
     // Deux creneaux libres demain, un reserve apres-demain (qui ne compte
     // pas), aucun les autres jours.
     creneauxDirectionProvider.overrideWith(
@@ -411,6 +417,43 @@ void main() {
       );
       expect(find.text(t.admin.tableau.vivant.bonjour), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('le recrutement refuse apres une premiere lecture : ses cases '
+        'partent, une panne les garde', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(1440, 1600), 1);
+      Object? erreur;
+      await tester.pumpWidget(
+        hote(
+          _page(),
+          surcharges: _surcharges(
+            attentes: _attentes(),
+            lireAttentes: () async {
+              final Object? e = erreur;
+              // ignore: only_throw_errors
+              if (e != null) throw e;
+              return _attentes();
+            },
+          ),
+        ),
+      );
+      await _vivre(tester);
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(BentoVivant)),
+      );
+      expect(find.byKey(BentoVivant.clePieces), findsOneWidget);
+
+      erreur = TimeoutException('reseau');
+      conteneur.invalidate(attentesRecrutementProvider);
+      await _vivre(tester);
+      expect(find.byKey(BentoVivant.clePieces), findsOneWidget);
+      expect(find.byType(ParcoursCandidats), findsOneWidget);
+
+      erreur = const PermissionInsuffisante('attentes_recrutement');
+      conteneur.invalidate(attentesRecrutementProvider);
+      await _vivre(tester);
+      expect(find.byKey(BentoVivant.clePieces), findsNothing);
+      expect(find.byType(ParcoursCandidats), findsNothing);
     });
 
     testWidgets('avec les lectures : chaque case porte son vrai nombre', (

@@ -222,6 +222,25 @@ void main() {
       );
     });
 
+    test('enseignant, un eleve passe trop peu de temps : le serveur n attend '
+        'aucun point, l avis non plus', () {
+      final String texte = texteSeanceTerminee(
+        <String, dynamic>{
+          'presents': 1,
+          'inscrits': 3,
+          'cahier_depose': false,
+          'sans_point': true,
+        },
+        'classe',
+        null,
+      );
+      expect(texte, contains('1 élève présent sur 3.'));
+      expect(
+        texte,
+        isNot(contains(t.notifications.evenements.seanceTermineeCahierAttend)),
+      );
+    });
+
     test('enseignant : cahier deja depose', () {
       final String texte = titre(<String, dynamic>{
         'portee': 'classe',

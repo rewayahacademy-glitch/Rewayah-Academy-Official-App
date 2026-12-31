@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/capacites/port_suppressions_admin.dart';
 import 'package:rewayah_academy/core/capacites/suppressions_admin_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Map<String, Object?> _ligne({
@@ -59,16 +60,35 @@ SuppressionsAdminSupabase _adaptateur(_Faux faux) =>
 PostgrestException _pg(String code, [String message = 'x']) =>
     PostgrestException(message: message, code: code);
 
+Map<String, Object?> _page(
+  Map<String, Object?> ligne, {
+  int total = 1,
+  String? suivant,
+  int attendent = 0,
+}) => <String, Object?>{
+  'lignes': <Object?>[ligne],
+  'total': total,
+  'suivant': suivant,
+  'taille': 20,
+  'attendent': attendent,
+};
+
 void main() {
   group('lister', () {
     test('decode une demande en attente avec sa situation', () async {
       final _Faux faux = _Faux(
-        (String _, Map<String, dynamic>? _) => <Object?>[_ligne()],
+        (String _, Map<String, dynamic>? _) =>
+            _page(_ligne(), total: 210, suivant: 'c2', attendent: 5),
       );
-      final List<DemandeSuppressionAdmin> l = await _adaptateur(faux).lister();
-      expect(faux.appels.single.$1, 'demandes_suppression_lister');
-      expect(faux.appels.single.$2, isNull);
-      final DemandeSuppressionAdmin d = l.single;
+      final PageAvecAttente<DemandeSuppressionAdmin> page = await _adaptateur(
+        faux,
+      ).lister(curseur: 'c1');
+      expect(faux.appels.single.$1, 'demandes_suppression_page');
+      expect(faux.appels.single.$2, <String, dynamic>{'p_curseur': 'c1'});
+      expect(page.total, 210);
+      expect(page.suivant, 'c2');
+      expect(page.attendent, 5);
+      final DemandeSuppressionAdmin d = page.lignes.single;
       expect(d.id, 'd1');
       expect(d.statut, StatutSuppression.enAttente);
       expect(d.matricule, 'RA-26-4817');
@@ -86,7 +106,7 @@ void main() {
 
     test('traitable : en attente, delai ecoule, aucune seance', () async {
       final _Faux faux = _Faux(
-        (String _, Map<String, dynamic>? _) => <Object?>[
+        (String _, Map<String, dynamic>? _) => _page(
           _ligne(
             situation: <String, Object?>{
               'solde_du': false,
@@ -94,23 +114,22 @@ void main() {
               'seances_a_venir': 0,
             },
           ),
-        ],
+        ),
       );
       final DemandeSuppressionAdmin d = (await _adaptateur(
         faux,
-      ).lister()).single;
+      ).lister()).lignes.single;
       expect(d.traitable, isTrue);
     });
 
     test('une demande close n a pas de situation', () async {
       final _Faux faux = _Faux(
-        (String _, Map<String, dynamic>? _) => <Object?>[
-          _ligne(statut: 'traitee', situation: null),
-        ],
+        (String _, Map<String, dynamic>? _) =>
+            _page(_ligne(statut: 'traitee', situation: null)),
       );
       final DemandeSuppressionAdmin d = (await _adaptateur(
         faux,
-      ).lister()).single;
+      ).lister()).lignes.single;
       expect(d.statut, StatutSuppression.traitee);
       expect(d.situation, isNull);
       expect(d.traitable, isFalse);
@@ -118,9 +137,7 @@ void main() {
 
     test('un statut inconnu est refuse, pas devine', () async {
       final _Faux faux = _Faux(
-        (String _, Map<String, dynamic>? _) => <Object?>[
-          _ligne(statut: 'mystere'),
-        ],
+        (String _, Map<String, dynamic>? _) => _page(_ligne(statut: 'mystere')),
       );
       expect(_adaptateur(faux).lister(), throwsFormatException);
     });
@@ -128,12 +145,12 @@ void main() {
     test('un role illisible reste nul', () async {
       final Map<String, Object?> ligne = _ligne()..['role'] = 'inconnu';
       final _Faux faux = _Faux(
-        (String _, Map<String, dynamic>? _) => <Object?>[ligne],
+        (String _, Map<String, dynamic>? _) => _page(ligne),
       );
-      expect((await _adaptateur(faux).lister()).single.role, isNull);
+      expect((await _adaptateur(faux).lister()).lignes.single.role, isNull);
     });
 
-    test('une reponse qui n est pas une liste est refusee', () {
+    test('une reponse qui n est pas une page est refusee', () {
       final _Faux faux = _Faux((String _, Map<String, dynamic>? _) => 'x');
       expect(_adaptateur(faux).lister(), throwsFormatException);
     });

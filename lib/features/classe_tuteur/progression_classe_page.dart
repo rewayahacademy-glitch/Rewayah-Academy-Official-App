@@ -8,6 +8,7 @@ import '../../core/capacites/port_progression_famille.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../accueil_famille/bloc_seance.dart';
+import '../point_seance/historique_seances.dart' show BlocHistoriqueSeances;
 import 'contexte_classe.dart';
 
 /// La progression partageable d'un eleve (contrat K6).
@@ -83,15 +85,45 @@ class _Progression extends ConsumerWidget {
         dePrenom: deDevant(contexte.eleve.prenom),
       ),
       onReessayer: () => ref.invalidate(progressionEleveProvider(eleveId)),
-      construire: (ProgressionEleve progression) => progressionVide(progression)
-          ? EtatSysteme(
-              nature: NatureEtat.aucunResultat,
-              titre: t.classe.pageProgression.aucune,
-              phrase: t.classe.pageProgression.aucuneDetail,
-            )
-          : _Contenu(progression: progression),
+      construire: (ProgressionEleve progression) =>
+          _avecLesPoints(ref, eleveId, progression),
     );
   }
+}
+
+/// Les etapes partagees, et ce que disent les points de fin de seance, comme au
+/// Suivi. La page n'est vide que si les deux le sont.
+Widget _avecLesPoints(
+  WidgetRef ref,
+  String eleveId,
+  ProgressionEleve progression,
+) {
+  final bool vide = progressionVide(progression);
+  final HistoriqueSeances? points = ref.watch(portPointSeanceProvider) == null
+      ? null
+      : ref.watch(historiqueSeancesProvider(eleveId)).value;
+  if ((points?.points ?? 0) == 0) {
+    return vide
+        ? EtatSysteme(
+            nature: NatureEtat.aucunResultat,
+            titre: t.classe.pageProgression.aucune,
+            phrase: t.classe.pageProgression.aucuneDetail,
+          )
+        : _Contenu(progression: progression);
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      if (!vide) ...<Widget>[_Contenu(progression: progression), Ecart.vXl],
+      ColonnesSousPage(
+        principal: BlocHistoriqueSeances(
+          eleveId: eleveId,
+          seulementPoints: true,
+        ),
+      ),
+    ],
+  );
 }
 
 class _Contenu extends StatelessWidget {

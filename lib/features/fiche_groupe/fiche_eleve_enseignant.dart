@@ -159,24 +159,26 @@ class FicheEleveEnseignant extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final MembreSeance membre = eleve.membre;
     final ProjectionEleve? p = eleve.projection;
-    // La lecture du serveur (`groupe_roster_enseignant`) ne remplit que la
-    // reprise et le travail a preparer : une lecture en echec les dit « Non
-    // disponible », jamais « Non renseigne ». Le niveau, l'objectif et la
-    // presence ont d'autres sources et gardent leur mot.
-    final String vide = p?.lectureEchouee ?? false
+    // Une ligne n'existe que si quelqu'un a ecrit quelque chose (directeur,
+    // 26/12/2026) : l'ancien cahier ne remplit plus le niveau, l'objectif ni la
+    // presence, et l'historique dessous dit le reste. La lecture du serveur
+    // (`groupe_roster_enseignant`) en echec se dit : « Non disponible ».
+    final String? enPanne = p?.lectureEchouee ?? false
         ? t.compte.nonDisponible
-        : t.enseignant.eleve.nonRenseigne;
-    String texte(String? v, {String? siVide}) {
-      final String? propre = v?.trim();
-      return propre == null || propre.isEmpty
-          ? siVide ?? t.enseignant.eleve.nonRenseigne
-          : propre;
+        : null;
+    String? texte(String? v) {
+      final String propre = v?.trim() ?? '';
+      return propre.isEmpty ? null : propre;
     }
 
-    final String? page = p?.pageReprise?.trim();
-    final String travail = page == null || page.isEmpty
-        ? vide
+    final String? page = texte(p?.pageReprise);
+    final String? travail = page == null
+        ? enPanne
         : t.enseignant.eleve.travailReprise(page: page.toLowerCase());
+    final String? aPreparer = texte(p?.travailAPreparer) ?? enPanne;
+    final String? niveau = texte(membre.niveau);
+    final String? objectif = texte(p?.objectif);
+    final String? presence = texte(p?.presenceRecente);
     final String? dernierPoint = p?.dernierPoint?.trim();
 
     return Column(
@@ -216,23 +218,26 @@ class FicheEleveEnseignant extends StatelessWidget {
         Ecart.vSm,
         _CarteQuestion(
           lignes: <LigneRubrique>[
-            LigneRubrique(
-              icone: AppIcons.suivi,
-              libelle: t.enseignant.eleve.niveau,
-              legende: texte(membre.niveau),
-            ),
-            LigneRubrique(
-              icone: AppIcons.livreOuvert,
-              libelle: t.enseignant.eleve.travail,
-              legende: travail,
-            ),
+            if (niveau != null)
+              LigneRubrique(
+                icone: AppIcons.suivi,
+                libelle: t.enseignant.eleve.niveau,
+                legende: niveau,
+              ),
+            if (travail != null)
+              LigneRubrique(
+                icone: AppIcons.livreOuvert,
+                libelle: t.enseignant.eleve.travail,
+                legende: travail,
+              ),
             // Le travail donne encore a faire, sous le libelle existant «
             // Travail a preparer » (aucun mot nouveau).
-            LigneRubrique(
-              icone: AppIcons.cahier,
-              libelle: t.admin.groupes.cahiers.rubriqueTravail,
-              legende: texte(p?.travailAPreparer, siVide: vide),
-            ),
+            if (aPreparer != null)
+              LigneRubrique(
+                icone: AppIcons.cahier,
+                libelle: t.admin.groupes.cahiers.rubriqueTravail,
+                legende: aPreparer,
+              ),
             // La projection n'a pas de date de derniere seance (EN-RC) : le
             // dernier point travaille garde son propre intitule.
             if (dernierPoint != null && dernierPoint.isNotEmpty)
@@ -261,11 +266,12 @@ class FicheEleveEnseignant extends StatelessWidget {
         // pret pour le petit bilan), dans la meme carte que l'objectif.
         _CarteQuestion(
           lignes: <LigneRubrique>[
-            LigneRubrique(
-              icone: AppIcons.marqueur,
-              libelle: t.enseignant.eleve.objectif,
-              legende: texte(p?.objectif),
-            ),
+            if (objectif != null)
+              LigneRubrique(
+                icone: AppIcons.marqueur,
+                libelle: t.enseignant.eleve.objectif,
+                legende: objectif,
+              ),
           ],
           suite: (List<LigneRubrique> avant) => eleve.groupeId == null
               ? GroupeReglages(lignes: avant)
@@ -284,16 +290,18 @@ class FicheEleveEnseignant extends StatelessWidget {
             ecartAvant: Ecart.vXl,
             ecartApres: const SizedBox.shrink(),
           ),
-        Ecart.vXl,
-        GroupeReglages(
-          lignes: <LigneRubrique>[
-            LigneRubrique(
-              icone: AppIcons.journee,
-              libelle: t.enseignant.eleve.presence,
-              legende: texte(p?.presenceRecente),
-            ),
-          ],
-        ),
+        if (presence != null) ...<Widget>[
+          Ecart.vXl,
+          GroupeReglages(
+            lignes: <LigneRubrique>[
+              LigneRubrique(
+                icone: AppIcons.journee,
+                libelle: t.enseignant.eleve.presence,
+                legende: presence,
+              ),
+            ],
+          ),
+        ],
         Ecart.vXl,
         SectionHeader(titre: t.enseignant.eleve.agir),
         Ecart.vSm,

@@ -626,6 +626,21 @@ String libelleEvenement(String type) => switch (type) {
   'observation_sortie' => t.admin.journal.evenements.observationSortie,
   'observation_politique_groupe_modifiee' =>
     t.admin.journal.evenements.observationPolitiqueGroupeModifiee,
+  // La seance et la classe (directeur, 26/12/2026).
+  'seance_reportee_auto' => t.admin.journal.evenements.seanceReporteeAuto,
+  'seance_cloturee_auto' => t.admin.journal.evenements.seanceClotureeAuto,
+  'seance_sans_eleve' => t.admin.journal.evenements.seanceSansEleve,
+  'seance_reportee_relance' => t.admin.journal.evenements.seanceReporteeRelance,
+  'seance_reportee_nouvelle_date' =>
+    t.admin.journal.evenements.seanceReporteeNouvelleDate,
+  'replacement_pre_alert' => t.admin.journal.evenements.remplacementPrevenu,
+  'replacement_ready' => t.admin.journal.evenements.remplacementPret,
+  'replacement_claimed' => t.admin.journal.evenements.remplacementPris,
+  'salle_geste_couper_micro' => t.admin.journal.evenements.microCoupe,
+  'salle_second_appareil_demande' => t.admin.journal.evenements.secondAppareil,
+  'eleve_ajoute_groupe' => t.admin.journal.evenements.eleveAjouteClasse,
+  'classe_creneau_modifie' => t.admin.journal.evenements.creneauClasseModifie,
+  'presence_exception_cahier' => t.admin.journal.evenements.presenceCorrigee,
   _ => type,
 };
 

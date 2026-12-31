@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
@@ -37,9 +38,9 @@ class _Port implements PortRetraitsComptes {
   }) async => <ResultatRetrait>[];
 
   @override
-  Future<PageRetraits> lister({
+  Future<PageCurseur<RetraitCompte>> lister({
     EtatRetraits etat = EtatRetraits.enCours,
-    CurseurRetraits? apres,
+    String? curseur,
   }) => throw UnimplementedError();
 
   @override

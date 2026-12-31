@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/demandes_remboursement_supabase.dart';
 import 'package:rewayah_academy/core/capacites/rpc_finance_supabase.dart';
-import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
@@ -37,10 +36,10 @@ String? _phrase(Map<String, dynamic> demande, {bool avecMotif = true}) {
 
 /// Le libelle de chaque ecriture du compte [cle].
 List<String> _journal(String cle) => <String>[
-  for (final MouvementProfil m in mouvementsJson(
+  for (final Map<String, dynamic> m in objets(
     objet(objet(reponsesServeur()['comptes'])[cle])['mouvements'],
   ))
-    libelleMouvement(m),
+    libelleMouvement(mouvementProfilJson(m)),
 ];
 
 void main() {

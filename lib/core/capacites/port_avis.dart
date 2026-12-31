@@ -9,6 +9,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../gestion_eleves/page_curseur.dart';
 import 'capacite_indisponible.dart';
 
 /// Ou en est un avis.
@@ -322,6 +323,29 @@ class AvisAdmin {
 
   /// La publication.
   final DateTime? publieLe;
+
+  /// Le meme avis, apres la decision [decision].
+  AvisAdmin decide(
+    StatutAvis decision, {
+    required DateTime le,
+    String? motif,
+  }) => AvisAdmin(
+    id: id,
+    lienLibelle: lienLibelle,
+    nomAffiche: nomAffiche,
+    qualite: qualite,
+    pays: pays,
+    depuis: depuis,
+    note: note,
+    titre: titre,
+    texte: texte,
+    accordPublicLe: accordPublicLe,
+    statut: decision,
+    motif: motif,
+    deposeLe: deposeLe,
+    modereLe: le,
+    publieLe: decision == StatutAvis.publie ? le : publieLe,
+  );
 }
 
 /// Les avis (contrat de la migration 20261019120000).
@@ -347,8 +371,12 @@ abstract interface class PortAvis {
   /// Ferme le lien [id] (`avis_lien_fermer`).
   Future<void> fermerLien(String id);
 
-  /// Les avis, filtres par [statut] si donne (`avis_lister_admin`).
-  Future<List<AvisAdmin>> listerAvis({StatutAvis? statut});
+  /// Les avis, filtres par [statut] si donne, le plus recent d'abord : la page
+  /// qui suit [curseur] (`avis_admin_page`).
+  Future<PageAvecAttente<AvisAdmin>> listerAvis({
+    StatutAvis? statut,
+    String? curseur,
+  });
 
   /// Publie, refuse ou retire l'avis [id] (`avis_moderer`). Le motif est
   /// obligatoire pour `refuse` et `retire`. [ModerationAvisRefusee] si le
@@ -388,8 +416,10 @@ class AvisIndisponibles implements PortAvis {
   Future<void> fermerLien(String id) => Future<void>.error(_absente);
 
   @override
-  Future<List<AvisAdmin>> listerAvis({StatutAvis? statut}) =>
-      Future<List<AvisAdmin>>.error(_absente);
+  Future<PageAvecAttente<AvisAdmin>> listerAvis({
+    StatutAvis? statut,
+    String? curseur,
+  }) => Future<PageAvecAttente<AvisAdmin>>.error(_absente);
 
   @override
   Future<void> moderer(String id, StatutAvis statut, {String? motif}) =>

@@ -145,6 +145,8 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 	@override late final _Traductions$guidePrime$ar guidePrime = _Traductions$guidePrime$ar._(_root);
 	@override late final _Traductions$absencePeriode$ar absencePeriode = _Traductions$absencePeriode$ar._(_root);
+	@override late final _Traductions$lecon$ar lecon = _Traductions$lecon$ar._(_root);
+	@override late final _Traductions$cahierEleve$ar cahierEleve = _Traductions$cahierEleve$ar._(_root);
 	@override late final _Traductions$pointSeance$ar pointSeance = _Traductions$pointSeance$ar._(_root);
 	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
@@ -162,6 +164,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$livresClasse$ar livresClasse = _Traductions$livresClasse$ar._(_root);
 	@override late final _Traductions$reprendre$ar reprendre = _Traductions$reprendre$ar._(_root);
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
+	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
 }
 
 // Path: notifications
@@ -290,6 +293,7 @@ class _Traductions$commun$ar extends Traductions$commun$fr {
 	@override String get fermer => 'إغلاق';
 	@override String get chargement => 'جارٍ التحميل';
 	@override String get sansReponse => 'لم يصل الرد. تحقّقوا هل تمّ الأمر قبل إعادة المحاولة.';
+	@override String get gesteReserve => 'حسابك لا يسمح بهذا الإجراء، فهو مخصّص للإدارة.';
 	@override late final _Traductions$commun$changementNonConfirme$ar changementNonConfirme = _Traductions$commun$changementNonConfirme$ar._(_root);
 	@override String get reussite => 'تمّ.';
 	@override late final _Traductions$commun$demonstration$ar demonstration = _Traductions$commun$demonstration$ar._(_root);
@@ -879,7 +883,7 @@ class _Traductions$vide$ar extends Traductions$vide$fr {
 	@override String get aucunCours => 'لا دروس اليوم';
 	@override String get aucunCoursDetail => 'سيظهر درسك القادم هنا.';
 	@override String get aucunCreneau => 'لا موعد متاح الآن';
-	@override String get aucunRapport => 'لا دفتر متابعة حتى الآن';
+	@override String get aucunRapport => 'لا ملخّصات لنهاية الحصص حتى الآن';
 	@override String get aucunAppareil => 'لا جهاز مقترن';
 }
 
@@ -1460,8 +1464,8 @@ class _Traductions$inscription$ar extends Traductions$inscription$fr {
 	@override String get genreHomme => 'رجل';
 	@override String get genreFemme => 'امرأة';
 	@override String get genreRaison => 'تُستخدم هذه الإجابة فقط لتسليم وثيقة هويتك إلى موظف من الجنس نفسه.';
-	@override String get genreHommeExplication => 'إذا كنت تتابع دروسًا، تراعي الأكاديمية ذلك في تكوين الصفوف واختيار المعلّم.';
-	@override String get genreFemmeExplication => 'إذا كنتِ تتابعين دروسًا، تراعي الأكاديمية ذلك في تكوين الصفوف واختيار المعلّمة.';
+	@override String get genreHommeExplication => 'إذا كنت تتابع دروسًا، تراعي الأكاديمية ذلك في تكوين الفصول واختيار المعلّم.';
+	@override String get genreFemmeExplication => 'إذا كنتِ تتابعين دروسًا، تراعي الأكاديمية ذلك في تكوين الفصول واختيار المعلّمة.';
 	@override String get genreHommeEnseignant => 'سيراجع وثيقة هويتك شخصٌ من الفريق.';
 	@override String get genreFemmeEnseignant => 'سيراجع وثيقة هويتك شخصٌ من الفريق.';
 	@override String get recapitulatif => 'قبل المتابعة';
@@ -2379,12 +2383,7 @@ class _Traductions$cahierC3$ar extends Traductions$cahierC3$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String arretPage({required Object page}) => 'توقف الفصل عند الصفحة ⁨${page}⁩ من المصحف.';
-	@override String get arretAide => 'هذه آخر صفحة عُرضت في القاعة. إن كانت صحيحة فاعتمد، وإلا فصحّح.';
-	@override String get corriger => 'تصحيح الموضع الذي توقف عنده الفصل';
-	@override String positionPage({required Object page}) => 'الصفحة ⁨${page}⁩ من المصحف';
 	@override String get renforcerTitre => 'نقاط تحتاج إلى تعزيز';
-	@override String get renforcerAide => 'المس فقط هدف المرحلة الذي يحتاج هذا الطالب إلى تعزيزه. وما سواه يبقى «كما هو مقرر».';
 	@override String get pretBilan => 'مستعد للتقييم القصير';
 	@override String get pretBilanDetail => 'تخطط الإدارة للتقييم القصير؛ لا شيء تلقائي.';
 }
@@ -2400,10 +2399,10 @@ class _Traductions$cahierSourates$ar extends Traductions$cahierSourates$fr {
 	@override String get aide => 'اختر السورة فقط إذا سمَّعها هذا الطالب حفظًا دون خطأ في كلمة. السورة المختارة تُعتمد.';
 	@override String dejaValidees({required Object n, required Object total}) => 'سور الأساسيات المعتمدة: ⁨${n}⁩ من ⁨${total}⁩';
 	@override String get toutes => 'اعتُمدت كل سور الأساسيات.';
-	@override String get retirerTitre => 'اخترتها خطأً؟';
-	@override String get retirerAide => 'السورة التي اعتمدتَها يمكن سحبها خلال 24 ساعة.';
+	@override String get enregistre => 'سُجّل اختيارك.';
+	@override String get validerRefus => 'يمكنك ذلك بعد أن تعقد حصة مع هذا الطالب.';
+	@override String get validerEchec => 'لم يُحفَظ كل شيء. أعد المحاولة بعد لحظة.';
 	@override String get retirer => 'سحب';
-	@override String retirerLibelle({required Object nom}) => 'سحب ⁨${nom}⁩ من السور المعتمدة';
 	@override String retirerQuestion({required Object nom}) => 'سحب ⁨${nom}⁩ من السور المعتمدة؟';
 	@override String get retirerConsequence => 'لن تُحسب بعد الآن معتمدة لهذا الطالب.';
 	@override String get retirerMotif => 'السبب (اختياري)';
@@ -2748,7 +2747,6 @@ class _Traductions$motifs$ar extends Traductions$motifs$fr {
 	@override late final _Traductions$motifs$placement$ar placement = _Traductions$motifs$placement$ar._(_root);
 	@override late final _Traductions$motifs$refusDossier$ar refusDossier = _Traductions$motifs$refusDossier$ar._(_root);
 	@override late final _Traductions$motifs$presenceCorrigee$ar presenceCorrigee = _Traductions$motifs$presenceCorrigee$ar._(_root);
-	@override late final _Traductions$motifs$presenceExcusee$ar presenceExcusee = _Traductions$motifs$presenceExcusee$ar._(_root);
 	@override late final _Traductions$motifs$signalement$ar signalement = _Traductions$motifs$signalement$ar._(_root);
 	@override late final _Traductions$motifs$affectationEnseignant$ar affectationEnseignant = _Traductions$motifs$affectationEnseignant$ar._(_root);
 	@override late final _Traductions$motifs$reglagesClasses$ar reglagesClasses = _Traductions$motifs$reglagesClasses$ar._(_root);
@@ -3452,6 +3450,86 @@ class _Traductions$absencePeriode$ar extends Traductions$absencePeriode$fr {
 	@override late final _Traductions$absencePeriode$notifications$ar notifications = _Traductions$absencePeriode$notifications$ar._(_root);
 }
 
+// Path: lecon
+class _Traductions$lecon$ar extends Traductions$lecon$fr {
+	_Traductions$lecon$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'درسي';
+	@override String titreDe({required Object dePrenom}) => 'درس ⁨${dePrenom}⁩';
+	@override String coursDu({required Object date}) => 'حصة ⁨${date}⁩';
+	@override String get ouvrir => 'فتح الدرس';
+	@override String get ouvrirRevision => 'فتح المراجعة';
+	@override String reviser({required Object quoi}) => 'للمراجعة أيضًا: ⁨${quoi}⁩';
+	@override String get suiviTu => 'تابعتَ الدرس.';
+	@override String get suiviVous => 'تابعتم الدرس.';
+	@override String suiviDe({required Object prenom}) => 'تابع ⁨${prenom}⁩ الدرس.';
+	@override String get renforcer => 'يحتاج إلى تقوية.';
+	@override String renforcerQuoi({required Object quoi}) => 'يحتاج إلى تقوية: ⁨${quoi}⁩.';
+	@override String get relire => 'تُراجَع قبل الحصة القادمة.';
+	@override String get rattraper => 'درس يُستدرَك قبل الحصة القادمة.';
+	@override String get jaiRevise => 'راجعتُ الدرس';
+	@override String get jaiRattrape => 'استدركتُ هذا الدرس';
+	@override String direRattrape({required Object prenom}) => 'استدرك ⁨${prenom}⁩ هذا الدرس';
+	@override String get reviseAujourdhui => 'رُوجع الدرس اليوم.';
+	@override String reviseLe({required Object numero, required Object mois}) => 'رُوجع الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
+	@override String reviseAujourdhuiDe({required Object prenom}) => 'راجع ⁨${prenom}⁩ الدرس اليوم.';
+	@override String reviseLeDe({required Object prenom, required Object numero, required Object mois}) => 'راجع ⁨${prenom}⁩ الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
+	@override String rattrapeLe({required Object numero, required Object mois}) => 'استُدرك الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
+	@override String get pasNote => 'لم يُحفظ ذلك. أعيدوا المحاولة بعد لحظات.';
+	@override String get pasNoteTu => 'لم يُحفظ ذلك. أعد المحاولة بعد لحظات.';
+	@override String get illisible => 'تعذّرت قراءة الدرس. المسوا لإعادة المحاولة.';
+	@override String get illisibleTu => 'تعذّرت قراءة الدرس. المس لإعادة المحاولة.';
+}
+
+// Path: cahierEleve
+class _Traductions$cahierEleve$ar extends Traductions$cahierEleve$fr {
+	_Traductions$cahierEleve$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ملخّص نهاية الحصة';
+	@override late final _Traductions$cahierEleve$etats$ar etats = _Traductions$cahierEleve$etats$ar._(_root);
+	@override String derniereFois({required Object ou}) => 'توقّف في المرة السابقة عند ⁨${ou}⁩.';
+	@override String get tire => 'كان ينبغي أن تسمعه في هذه الحصة في مقطع سبق أن دُرس.';
+	@override String get choisirPassage => 'اختيار المقطع';
+	@override String get quelDocument => 'أي وثيقة؟';
+	@override String get changerDocument => 'تغيير الوثيقة';
+	@override String get ajouterPassage => 'إضافة مقطع آخر';
+	@override String get suiteLecon => 'تتمّة الدرس';
+	@override String get revision => 'مراجعة';
+	@override String revisionDe({required Object quoi}) => 'مراجعة: ⁨${quoi}⁩';
+	@override String get retirer => 'إزالة';
+	@override late final _Traductions$cahierEleve$remarques$ar remarques = _Traductions$cahierEleve$remarques$ar._(_root);
+	@override String get quoiRenforcer => 'ما الذي يحتاج إلى تقوية؟ يقرؤه الطالب وأسرته.';
+	@override String aRenforcerQuoi({required Object quoi}) => 'يحتاج إلى تقوية: ⁨${quoi}⁩';
+	@override String get pourTous => 'المقطع نفسه للفصل كله';
+	@override String duLivre({required Object livre, required Object quoi}) => '⁨${livre}⁩، ⁨${quoi}⁩';
+	@override String manqueFin({required Object prenom}) => 'المس الموضع الذي توقّف عنده ⁨${prenom}⁩، أو أزل هذا المقطع.';
+	@override String get finManque => 'نهاية المقطع غير محدّدة.';
+	@override String get annulerPassage => 'التراجع عن التغيير';
+	@override String get pourTousFait => 'المقطع نفسه للفصل كله.';
+	@override String garde({required Object prenom}) => 'بقي مقطع ⁨${prenom}⁩ كما هو.';
+	@override String gardent({required Object prenoms}) => 'بقيت مقاطعهم كما هي: ⁨${prenoms}⁩.';
+	@override String confirmerPuis({required Object prenom}) => 'تأكيد، ثم ⁨${prenom}⁩';
+	@override String get confirmerRelire => 'تأكيد ومراجعة الكل';
+	@override String get relire => 'مراجعة الملخّص';
+	@override String manqueReponse({required Object prenom}) => 'اختر إجابة عن ⁨${prenom}⁩.';
+	@override String get enPartie => 'وصل متأخرًا أو غادر مبكرًا: أضف بطاقته إن استمعت إليه.';
+	@override String ajouterCarte({required Object dePrenom}) => 'إضافة بطاقة ⁨${dePrenom}⁩';
+	@override String get absentRecoit => 'غائب. درس الفصل بانتظاره ليستدركه.';
+	@override String get enPartieRecoit => 'حضر جزءًا من الحصة. درس الفصل بانتظاره ليستدركه.';
+	@override String get presenceInconnue => 'الحضور غير معروف بعد.';
+	@override String get pasEnregistre => 'تغيير لم يُحفظ بعد.';
+	@override String get sansPassage => 'لم يُسجَّل أي مقطع';
+	@override String get envoyer => 'إرسال الملخّص';
+	@override String get paieAttend => 'ما دام هذا الملخّص ناقصًا، يبقى راتب الشهر معلَّقًا.';
+	@override String get document => 'وثيقة';
+}
+
 // Path: pointSeance
 class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	_Traductions$pointSeance$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -3502,13 +3580,22 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 	@override String get pasEncoreEnvoye => 'لم يرسل المعلّم ملخّص هذه الحصة بعد.';
 	@override String get nonTenueTitre => 'الحصة لم تنتهِ بعد';
 	@override String get nonTenue => 'يُعَدّ الملخّص فور انتهاء الحصة. عُد إلى هنا بعد الدرس.';
-	@override String get aucunPresent => 'لم يحضر أي طالب نصف الحصة على الأقل. لا ملخّص مطلوب لهذه الحصة.';
+	@override String get personne => 'لم يبقَ أي طالب نصف الحصة على الأقل.';
+	@override String get personneAide => 'لا شيء عليك تدوينه. أرسل الملخّص فتُغلَق الحصة وتخرج من «للإنهاء».';
+	@override String get paieSeance => 'ما دام هذا الملخّص ناقصًا، يبقى راتب هذه الحصة معلَّقًا.';
+	@override String get absent => 'غائب';
+	@override String get enPartie => 'حضر جزءًا من الحصة';
+	@override String get clos => 'لم يعد تغييره ممكنًا من هنا. لتصحيح شيء، اكتب إلى الإدارة.';
+	@override String get pasLieuTitre => 'هذه الحصة لم تُعقَد';
+	@override String get pasLieu => 'لا ملخّص عليك كتابته. إن كان في الأمر خطأ، فاكتب إلى الإدارة.';
+	@override late final _Traductions$pointSeance$bienLa$ar bienLa = _Traductions$pointSeance$bienLa$ar._(_root);
 	@override String get erreur => 'تعذّرت قراءة ملخّص هذه الحصة. أعد المحاولة بعد لحظة.';
 	@override String get sansDonnees => 'ملخّص هذه الحصة';
 	@override String get refusDelai => 'انتهت مهلة التصحيح. لتغيير إجابة، اكتب إلى الإدارة.';
 	@override String get refusPresents => 'تغيّرت قائمة الحاضرين. أُعيدت قراءة الصفحة: راجع إجاباتك ثم أرسل من جديد.';
 	@override String get refusAcces => 'هذا الملخّص يخصّ معلّم الحصة. إن كنت أنت، سجّل الدخول من جديد ثم أعد المحاولة.';
-	@override String get refusDejaEnvoye => 'هذا الملخّص مُرسَل من قبل. إجاباتك هنا محفوظة: راجعها، ثم احفظ التصحيح عند الحاجة.';
+	@override String get refusDejaEnvoye => 'هذا الملخّص مُرسَل من قبل، وإجاباتك هنا لم تُرسَل. هي محفوظة، ويمكنك مراجعتها في صفحة الملخّص.';
+	@override late final _Traductions$pointSeance$deCote$ar deCote = _Traductions$pointSeance$deCote$ar._(_root);
 	@override String get pasGardeTitre => 'لا شيء يُحفظ على هذا الجهاز';
 	@override String get pasGarde => 'مساحة التخزين ممتلئة أو محجوبة. أرسل الملخّص قبل إغلاق هذه الصفحة.';
 	@override String get pasGardeEnvoi => 'لم يُرسَل ملخّصك بعد، ولم يتمكّن هذا الجهاز من حفظه. أبقِ التطبيق مفتوحًا إلى أن يُرسَل.';
@@ -3560,6 +3647,7 @@ class _Traductions$historiqueSeances$ar extends Traductions$historiqueSeances$fr
 	@override String travailCible({required Object numero, required Object mois}) => 'قبل الدرس القادم: مراجعة ما دُرس في درس ⁨${numero}⁩ ⁨${mois}⁩.';
 	@override String get travailRelire => 'قبل الدرس القادم: إعادة قراءة ما دُرس.';
 	@override String get deuxDeSuite => '«يحتاج إلى تقوية» في ملخّصين متتاليين.';
+	@override String aRattraper({required Object quoi}) => 'للاستدراك: ⁨${quoi}⁩';
 	@override String date({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
 	@override String get inconnu => 'الحضور غير معروف بعد';
 	@override String get sansPoint => 'ملخّص نهاية الحصة لم يُعَدّ بعد';
@@ -3946,7 +4034,7 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get ouvertAuxClassesFait => 'الكتاب مفتوح للفصول المخصّص لها.';
 	@override String get aDire => 'ما يُقال';
 	@override String get aDireTitre => 'ما يقوله المعلم';
-	@override String get aDireStatut => 'لا يرى الصف هذه الورقة على الشاشة. وما زال على معلم أن يراجعها.';
+	@override String get aDireStatut => 'لا يرى الفصل هذه الورقة على الشاشة. وما زال على معلم أن يراجعها.';
 	@override String get aDireRien => 'لا شيء خاص يقال في هذه الصفحة.';
 	@override String get aDireTout => 'عرض الورقة كاملة';
 	@override String get aDireEchec => 'لم تصل الورقة.';
@@ -3963,6 +4051,9 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get femme => 'امرأة';
 	@override String get jouer => 'العب';
 	@override String get jouerDetail => 'العب بنقاط الحروف';
+	@override String jouerLivre({required Object livre}) => 'العب مع بلال وخديجة: ⁨${livre}⁩';
+	@override String get ecouter => 'استمع';
+	@override String ecouterDetail({required Object livre}) => 'استمع وكرّر: ⁨${livre}⁩';
 	@override late final _Traductions$livresClasse$jeuPoints$ar jeuPoints = _Traductions$livresClasse$jeuPoints$ar._(_root);
 }
 
@@ -4001,6 +4092,43 @@ class _Traductions$programmeBases$ar extends Traductions$programmeBases$fr {
 	@override late final _Traductions$programmeBases$bases2$ar bases2 = _Traductions$programmeBases$bases2$ar._(_root);
 	@override late final _Traductions$programmeBases$bases3$ar bases3 = _Traductions$programmeBases$bases3$ar._(_root);
 	@override late final _Traductions$programmeBases$bases4$ar bases4 = _Traductions$programmeBases$bases4$ar._(_root);
+}
+
+// Path: passage
+class _Traductions$passage$ar extends Traductions$passage$fr {
+	_Traductions$passage$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String sourate({required Object nom}) => 'سورة ⁨${nom}⁩';
+	@override String verset({required Object n}) => 'الآية ⁨${n}⁩';
+	@override String versets({required Object debut, required Object fin}) => 'الآيات ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String ligne({required Object n}) => 'السطر ⁨${n}⁩';
+	@override String lignes({required Object debut, required Object fin}) => 'السطور من ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String page({required Object n}) => 'الصفحة ⁨${n}⁩';
+	@override String pages({required Object debut, required Object fin}) => 'الصفحات ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String jusqua({required Object debut, required Object fin}) => '⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String texte({required Object titre}) => 'نص للقراءة: ⁨${titre}⁩';
+	@override String get debut => 'البداية';
+	@override String get fin => 'النهاية';
+	@override String bout({required Object bout, required Object ou}) => '⁨${bout}⁩: ⁨${ou}⁩';
+	@override String get aideVersets => 'اسحب إحدى الدائرتين، أو المس آية.';
+	@override String get aideLignes => 'اسحب إحدى الدائرتين، أو المس سطرًا.';
+	@override String get aideGestes => 'اسحب إحدى الدائرتين، أو المس خطوة.';
+	@override String get aideInvocations => 'اسحب إحدى الدائرتين، أو المس ذكرًا.';
+	@override String get aCommence => 'بدأ من';
+	@override String get sEstArrete => 'توقّف عند';
+	@override String get finVerset => 'المس الآية التي توقّف عندها الطالب.';
+	@override String get finLigne => 'المس السطر الذي توقّف عنده الطالب.';
+	@override String get finGeste => 'المس الخطوة التي توقّف عندها الطالب.';
+	@override String get finInvocation => 'المس الذكر الذي توقّف عنده الطالب.';
+	@override String get autreEndroit => 'اختيار موضع آخر';
+	@override String get ouCommence => 'من أين بدأ الطالب؟';
+	@override String get livreChange => 'تغيّر هذا الكتاب منذ هذا الدرس.';
+	@override String get livreChangeDetail => 'قد لا يكون الدرس في موضعه نفسه.';
+	@override String get livreNouveau => 'تغيّر هذا الكتاب.';
+	@override String get livreNouveauDetail => 'أعد تحميل التطبيق لعرض هذا الدرس.';
 }
 
 // Path: notifications.cloche
@@ -4174,6 +4302,8 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get seanceTerminee => 'انتهت إحدى الحصص.';
 	@override String seanceTermineeDe({required Object deClasse, required Object quand}) => 'انتهت حصة ⁨${deClasse}⁩ في ⁨${quand}⁩.';
 	@override String seanceTermineeTravail({required Object travail}) => 'ما يجب تحضيره: ⁨${travail}⁩';
+	@override String get seanceTermineeLecon => 'الدرس جاهز: افتحوه قبل الحصة القادمة.';
+	@override String get seanceTermineeRattraper => 'الدرس المطلوب استدراكه جاهز: افتحوه قبل الحصة القادمة.';
 	@override String get seanceTermineeAucunTravail => 'لا شيء يجب تحضيره.';
 	@override String seanceTermineePresents({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'الطلاب الحاضرون: ⁨${n}⁩ من أصل ⁨${total}⁩.',
@@ -4513,6 +4643,7 @@ class _Traductions$commun$formats$ar extends Traductions$commun$formats$fr {
 	@override String dateHeure({required Object date, required Object heure}) => '⁨${date}⁩ في ⁨${heure}⁩';
 	@override String minutes({required Object minutes}) => '⁨${minutes}⁩ د';
 	@override String pageSur({required Object page, required Object total}) => 'الصفحة ⁨${page}⁩ من ⁨${total}⁩';
+	@override String jourHeure({required Object jour, required Object heure}) => '⁨${jour}⁩، ⁨${heure}⁩';
 }
 
 // Path: commun.roles
@@ -5182,7 +5313,6 @@ class _Traductions$classe$pagePlanning$ar extends Traductions$classe$pagePlannin
 	@override String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '⁨${heure}⁩ (⁨${fuseau}⁩) · ⁨${duree}⁩';
 	@override String get aucune => 'لا حصص قادمة حتى الآن';
 	@override String aucuneDetail({required Object dePrenom}) => 'ستظهر هنا الحصص القادمة لـ⁨${dePrenom}⁩ بمجرد جدولتها.';
-	@override String get habituelIndisponible => 'الأيام المعتادة للفصل لا تظهر هنا بعد: تظهر فقط الحصص المجدولة.';
 	@override String get indisponible => 'جدول الفصل غير مربوط بهذه المساحة بعد.';
 }
 
@@ -5417,9 +5547,9 @@ class _Traductions$salle$coranEleve$ar extends Traductions$salle$coranEleve$fr {
 	// Translations
 	@override String get retrouverReprise => 'عرض موضع متابعة القراءة';
 	@override String revenirPage({required Object page}) => 'العودة إلى الصفحة ⁨${page}⁩';
-	@override String revenirPageClasse({required Object page}) => 'العودة إلى صفحة الصف ⁨${page}⁩';
+	@override String revenirPageClasse({required Object page}) => 'العودة إلى صفحة الفصل ⁨${page}⁩';
 	@override String fermerReprise({required Object page}) => 'إغلاق تذكير الصفحة ⁨${page}⁩';
-	@override String get pageDeLaClasse => 'الصفحة تتبع صفحة المعلم، وتُقلب مع الصف.';
+	@override String get pageDeLaClasse => 'الصفحة تتبع صفحة المعلم، وتُقلب مع الفصل.';
 }
 
 // Path: salle.support
@@ -5535,12 +5665,13 @@ class _Traductions$salle$sortie$ar extends Traductions$salle$sortie$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get conduiteAvantLaFin => 'إذا غادرت، يبقى طلابك في القاعة دونك. تكتب ملخّص نهاية الحصة بعد انتهائها.';
 	@override String get reduire => 'تصغير القاعة';
 	@override String get reduireNom => 'تصغير';
 	@override String get reduireSemantique => 'تصغير القاعة: تستمر الحصة وتبقى تسمع الفصل';
 	@override String get question => 'مغادرة الحصة؟';
 	@override String get conduiteReduire => 'إذا غادرت، يبقى طلابك في القاعة دونك. صغّر القاعة بدلًا من ذلك: يستمر الفصل في سماعك، وتعود بلمسة على «العودة إلى القاعة».';
-	@override String get conduite => 'إذا غادرت، يبقى طلابك في القاعة دونك. ستنتقل بعد ذلك إلى دفتر المتابعة.';
+	@override String get conduite => 'إذا غادرت، يبقى طلابك في القاعة دونك. ستنتقل بعد ذلك إلى ملخّص نهاية الحصة.';
 	@override String get eleveReduire => 'ستخرج من الاتصال. يمكنك العودة ما دامت الحصة مفتوحة. لتسمع الفصل في شاشة أخرى، صغّر القاعة بدلًا من ذلك.';
 }
 
@@ -5786,7 +5917,7 @@ class _Traductions$salle$seance$ar extends Traductions$salle$seance$fr {
 	// Translations
 	@override String get tableauOuvert => 'السبورة مفتوحة';
 	@override String get tableauFerme => 'السبورة مغلقة';
-	@override String get ouvrirTableau => 'افتح السبورة للصف';
+	@override String get ouvrirTableau => 'افتح السبورة للفصل';
 	@override String get fermerTableau => 'أغلق السبورة';
 	@override String get titre => 'حصة مباشرة';
 	@override String get titreGuidee => 'حصتي';
@@ -5840,8 +5971,8 @@ class _Traductions$salle$seance$ar extends Traductions$salle$seance$fr {
 	@override String get quitterQuestion => 'مغادرة الحصة؟';
 	@override String get quitterConsequence => 'يمكنك العودة ما دامت الحصة مفتوحة.';
 	@override String get illustration => 'رسم توضيحي للمستند';
-	@override String get quitterCahierConsequence => 'ستنتقل بعد ذلك إلى دفتر المتابعة.';
-	@override String get quitterCahier => 'المغادرة وفتح دفتر المتابعة';
+	@override String get quitterCahierConsequence => 'ستنتقل بعد ذلك إلى ملخّص نهاية الحصة.';
+	@override String get quitterCahier => 'المغادرة وكتابة ملخّص نهاية الحصة';
 	@override String get rester => 'البقاء';
 	@override String get supports => 'المكتبة';
 	@override String get reseau => 'الشبكة';
@@ -5904,7 +6035,7 @@ class _Traductions$salle$apresFin$ar extends Traductions$salle$apresFin$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titreEnseignant => 'دفتر المتابعة بانتظارك';
+	@override String get titreEnseignant => 'ملخّص نهاية الحصة بانتظارك';
 	@override String get detailEnseignant => 'هو جاهز بمعلومات الحصة.';
 	@override String get titreEleve => 'يمكنك مغادرة القاعة';
 	@override String get titreEleveTutoie => 'يمكنك مغادرة القاعة';
@@ -6219,7 +6350,7 @@ class _Traductions$enseignant$revenus$ar extends Traductions$enseignant$revenus$
 	@override String get totalDetail => 'ما تدرّه حصصك، دون الدخل الآخر.';
 	@override String get aRecevoir => 'المستحق لك هذا الشهر';
 	@override String get aRecevoirDetail => 'الحصص المدفوعة، دون ما ينتظر ودون الدخل الآخر.';
-	@override String attenteCahierTotal({required Object montant}) => 'في انتظار دفتر المتابعة: ⁨${montant}⁩. املأ دفتر المتابعة لهذا الأسبوع ليُصرف لك.';
+	@override String attenteCahierTotal({required Object montant}) => 'في انتظار ملخّص نهاية الحصة: ⁨${montant}⁩. اكتب الملخّصات الناقصة ليُصرف لك هذا المبلغ.';
 	@override String get heuresAssurees => 'الساعات المقدَّمة';
 	@override String get heuresAssureesDetail => 'حصص الشهر التي أدّت مبلغًا، بمدتها المحتسبة.';
 	@override String get classesActives => 'الفصول';
@@ -6291,8 +6422,8 @@ class _Traductions$enseignant$revenus$ar extends Traductions$enseignant$revenus$
 	@override String get partielle => '4. الحضور الجزئي يُحتسب';
 	@override String get partielleDetail => 'الطالب الذي حضر جزءًا من الحصة يُدفع عنه كالطالب الحاضر.';
 	@override String get montantSeance => 'مجموع الحصة';
-	@override String get attenteCahier => 'في انتظار دفتر المتابعة لهذا الأسبوع';
-	@override String get attenteCahierDetail => 'لا يُصرف لك شيء عن هذه الحصة ما دام دفتر المتابعة لهذا الأسبوع ناقصًا. وبعد إيداع الدفتر يُصرف لك هذا المبلغ.';
+	@override String get attenteCahier => 'في انتظار ملخّص نهاية الحصة';
+	@override String get attenteCahierDetail => 'لا يُصرف لك شيء عن هذه الحصة ما دام ملخّص نهايتها ناقصًا. وبعد إرساله يُصرف لك هذا المبلغ.';
 	@override String get attenteDirection => 'في انتظار الإدارة';
 	@override String get attenteDirectionDetail => 'على الإدارة أن تقرّر ما يُحتسب من هذه الحصة في الراتب: لم يُحدَّد أي مبلغ بعد.';
 	@override String get attenteFonds => 'مستحقة، والصرف في الانتظار';
@@ -6330,12 +6461,6 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get rejoindreSalle => 'الدخول إلى القاعة';
 	@override String commenceDepuis({required Object duree}) => 'بدأ درسك منذ ⁨${duree}⁩.';
 	@override String rejoindreSalleLecteur({required Object classe}) => 'الدخول إلى قاعة الفصل ⁨${classe}⁩';
-	@override String get remplirCahier => 'تعبئة دفتر المتابعة';
-	@override String remplirCahierLecteur({required Object classe}) => 'تعبئة دفتر المتابعة للفصل ⁨${classe}⁩';
-	@override String cahierObligatoire({required Object classe}) => 'إلزامي: يُعبَّأ دفتر المتابعة للفصل ⁨${classe}⁩ مرة واحدة في الأسبوع لكل طالب.';
-	@override String cahierObligatoireSeance({required Object classe}) => 'إلزامي: يُعبَّأ دفتر المتابعة للفصل ⁨${classe}⁩ بعد كل حصة، لكل طالب.';
-	@override String voirCahier({required Object classe}) => 'عرض دفتر المتابعة للفصل ⁨${classe}⁩';
-	@override String voirCahierLecteur({required Object classe}) => 'عرض دفتر المتابعة للفصل ⁨${classe}⁩';
 	@override String get lancer => 'بدء الدرس';
 	@override String get preflight => 'التحقق قبل الدرس';
 	@override String get titre => 'اليوم';
@@ -6372,11 +6497,11 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get coursIndividuel => 'درس فردي';
 	@override String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لم يُرسَل أي دفتر متابعة',
-		one: 'تم إرسال دفتر متابعة واحد',
+		one: 'أُرسل ملخّص حصة واحد',
 		two: 'تم إرسال دفتري متابعة',
 		few: 'تم إرسال ⁨${n}⁩ دفاتر متابعة',
 		many: 'تم إرسال ⁨${n}⁩ دفترًا متابعة',
-		other: 'تم إرسال ⁨${n}⁩ دفتر متابعة',
+		other: 'أُرسل ⁨${n}⁩ من ملخّصات الحصص',
 	);
 	@override late final _Traductions$enseignant$journee$sesEleves$ar sesEleves = _Traductions$enseignant$journee$sesEleves$ar._(_root);
 	@override String effectif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(nombre,
@@ -6410,9 +6535,6 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get maJournee => 'يومي';
 	@override String get aTerminer => 'للإنهاء';
 	@override String get aTerminerVide => 'أنهيت كل ملخّصات نهاية الحصة.';
-	@override String get aTerminerAide => 'دفتر المتابعة يساعد طلابك ويتيح لك تعديل الدرس القادم.';
-	@override String get rappelCahier => 'دفاتر متابعة تنتظر الإنهاء';
-	@override String cahierLigne({required Object classe}) => 'دفتر متابعة ⁨${classe}⁩';
 	@override String cahierDetail({required Object jour, required Object numero, required Object mois, required Object heure}) => 'حصة ⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩ الساعة ⁨${heure}⁩';
 	@override String get alertesUtiles => 'تنبيهات مفيدة';
 	@override String get avantDeRentrer => 'قبل الدخول';
@@ -6450,14 +6572,11 @@ class _Traductions$enseignant$ficheGroupe$ar extends Traductions$enseignant$fich
 	@override String get pointAttendu => 'بانتظار الكتابة';
 	@override String get pointTitre => 'آخر ملخّص لنهاية الحصة';
 	@override String get reglagesClasse => 'إعدادات الفصل';
-	@override String get reglagesClasseDetail => 'الاستراحة أثناء الحصة، بطاقات الفصل، السور المراد سحبها';
+	@override String get reglagesClasseDetail => 'الاستراحة أثناء الحصة، بطاقات الفصل، السور التي سُمّعت';
 	@override String get reglagesDeplier => 'فتح';
 	@override String get reglagesReplier => 'طيّ';
 	@override String get elevesTitre => 'الطلاب';
 	@override String get preparationTitre => 'للتحضير';
-	@override String get cahierTitre => 'آخر دفتر متابعة';
-	@override String get cahierEnvoye => 'أُرسل';
-	@override String get cahierAttendu => 'بانتظار الإكمال';
 	@override String get supportPrevu => 'المادة المقررة';
 	@override String get positionReprise => 'موضع الاستئناف';
 	@override String get objectif => 'الهدف';
@@ -6510,8 +6629,6 @@ class _Traductions$enseignant$classes$ar extends Traductions$enseignant$classes$
 	@override String quand({required Object jour, required Object heure, required Object reste}) => '⁨${jour}⁩ ⁨${heure}⁩ · ⁨${reste}⁩';
 	@override late final _Traductions$enseignant$classes$reste$ar reste = _Traductions$enseignant$classes$reste$ar._(_root);
 	@override String get remplacement => 'استخلاف';
-	@override String get rappelCahier => 'دفتر متابعة ينتظر التأكيد';
-	@override String get cahierAValider => 'دفتر متابعة بانتظار التأكيد';
 	@override String titreClasse({required Object nom}) => 'فصل ⁨${nom}⁩';
 	@override String get publicEnfants => 'أطفال';
 	@override String get publicAdultes => 'بالغون';
@@ -6571,7 +6688,7 @@ class _Traductions$enseignant$eleve$ar extends Traductions$enseignant$eleve$fr {
 	@override String aFinirAvantDate({required Object numero, required Object mois, required Object annee, required Object prevue}) => '⁨${numero}⁩ ⁨${mois}⁩ ⁨${annee}⁩، عدد الأسابيع المقررة: ⁨${prevue}⁩';
 	@override String aFinirEnSemaines({required Object limite}) => 'أقصى عدد من الأسابيع منذ بداية المرحلة: ⁨${limite}⁩';
 	@override String renforcerNotees({required Object numero, required Object mois, required Object annee}) => 'دُوِّن في ⁨${numero}⁩ ⁨${mois}⁩ ⁨${annee}⁩';
-	@override String get renforcerAucun => 'لم يُدوَّن شيء للتعزيز في دفاتر متابعة هذا الفصل';
+	@override String get renforcerAucun => 'لم يُدوَّن شيء للتعزيز في ملخّصات حصص هذا الفصل';
 	@override String get renforcerIllisible => 'تعذّرت قراءة النقاط التي تحتاج إلى تعزيز. أعد المحاولة.';
 	@override String get etapeNonPubliee => 'لا توجد بعد مرحلة منشورة لهذا الطالب';
 	@override String get etapeAttenteEntretien => 'في انتظار مقابلة القراءة مع الإدارة';
@@ -6708,96 +6825,12 @@ class _Traductions$enseignant$cahier$ar extends Traductions$enseignant$cahier$fr
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get repriseNonEnregistree => 'أُرسل الدفتر، لكن صفحة الاستئناف لم تُسجَّل. دوّنها في الحصة القادمة.';
-	@override String get titre => 'دفتر المتابعة';
 	@override String get obligatoire => 'إلزامي';
-	@override String get sousTitre => 'بعد كل حصة';
-	@override String get description => 'دوّن أين وصل كل طالب (السورة، الآية، القاعدة التي عُمل عليها). إن استخلفك معلم آخر، يستأنف تمامًا من حيث توقفت الحصة.';
-	@override String duree({required Object minutes}) => '⁨${minutes}⁩ د من الدرس';
-	@override String dureeEtInterruption({required Object minutes, required Object interruption}) => '⁨${minutes}⁩ د من الدرس، منها ⁨${interruption}⁩ د انقطاع';
-	@override String get unEleve => 'طالب واحد';
-	@override String eleves({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(nombre,
-		zero: 'لا طالب',
-		one: 'طالب واحد',
-		two: 'طالبان',
-		few: '⁨${nombre}⁩ طلاب',
-		many: '⁨${nombre}⁩ طالبًا',
-		other: '⁨${nombre}⁩ طالب',
-	);
-	@override String get toutEstNominal => 'جرى كل شيء كما هو متوقع.';
-	@override String get toutEstNominalDetail => 'أكّد، ويستمر يومك.';
-	@override String get exceptions => 'للنظر';
-	@override String get uneException => 'طالب واحد يحتاج إلى نظرة.';
-	@override String plusieursExceptions({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(nombre,
-		zero: 'لا طالب يحتاج إلى نظرة.',
-		one: 'طالب واحد يحتاج إلى نظرة.',
-		two: 'طالبان يحتاجان إلى نظرة.',
-		few: '⁨${nombre}⁩ طلاب يحتاجون إلى نظرة.',
-		many: '⁨${nombre}⁩ طالبًا يحتاجون إلى نظرة.',
-		other: '⁨${nombre}⁩ طالب يحتاجون إلى نظرة.',
-	);
-	@override String get nominaux => 'لا شيء يُذكر';
-	@override String get curriculumFige => 'المستوى والمنهج من الأكاديمية: لا يُعدَّلان من دفتر المتابعة.';
-	@override String get valider => 'تأكيد دفتر المتابعة';
-	@override String get validerTout => 'كل شيء مطابق، تأكيد';
-	@override String get validerSansConstat => 'الإيداع دون المعاينة';
-	@override String get retourJournee => 'العودة إلى يومي';
-	@override String get vide => 'تعذّر استنتاج المعاينة';
-	@override String get videDetail => 'لم يُسجَّل حضور ولا حدث لهذه الحصة. يمكنك مع ذلك إيداع دفتر المتابعة.';
-	@override String get introuvable => 'الحصة غير موجودة';
-	@override String get introuvableDetail => 'هذه الحصة ليست من حصصك، أو أن الرابط غير مكتمل. عد إلى يومك لاختيار حصة.';
-	@override String get erreur => 'تعذّرت قراءة المعاينة.';
-	@override String get erreurDetail => 'أعد المحاولة، أو أودع دفتر المتابعة دون المعاينة.';
-	@override String get echecEnvoi => 'لم يُؤكَّد الإرسال. تحقّق قبل إعادة المحاولة.';
-	@override String get dejaDepose => 'دفتر متابعة هذه الحصة مودَع بالفعل.';
-	@override String get dejaDeposeDetail => 'يُودَع دفتر المتابعة مرة واحدة، ولا يُحذف من هنا.';
-	@override String get depose => 'حُفظ دفتر المتابعة';
-	@override String get deposeDetail => 'استلمته الأكاديمية.';
 	@override String get enFileTitre => 'بانتظار الإرسال';
-	@override String get enFile => 'سيُرسل دفتر المتابعة عند عودة الاتصال.';
-	@override String get enFileDetail => 'سيُرسل دفتر المتابعة عند عودة الاتصال.';
-	@override String get enFileDetailHorsLigne => 'دون شبكة، يبقى دفتر المتابعة على هذا الجهاز ويُرسل بمجرد عودة الشبكة. يمكنك الانتقال إلى درسك التالي.';
-	@override String ajusterPour({required Object eleve}) => 'تعديل · ⁨${eleve}⁩';
-	@override String get ajusterValider => 'حفظ لهذا الطالب';
-	@override String get exceptionConsignee => 'استثناء مُبلَغ عنه';
 	@override String get pointPhonetique => 'ملاحظة في النطق';
-	@override String get pointPhonetiqueDetail => 'زوج من الحروف، لا تقييم. اتركه فارغًا إن لم يكن هناك ما يُقال.';
-	@override String get pointPhonetiqueNote => 'دُوِّنت ملاحظة النطق';
-	@override String objectif({required Object deEleve}) => 'هدف ⁨${deEleve}⁩';
-	@override String objectifDetail({required Object queEleve}) => 'ما يجب أن يبلغه ⁨${queEleve}⁩، في إطار منهج الأكاديمية.';
-	@override String travailMaison({required Object deEleve}) => 'واجب ⁨${deEleve}⁩';
-	@override String get travailMaisonDetail => 'عدّل الاقتراح، أو اتركه كما هو.';
-	@override String get travailMaisonSaisi => 'دوّنت هذا الواجب بالفعل. عدّله أو اتركه كما هو.';
-	@override String suite({required Object eleve}) => 'الخطوة التالية لـ⁨${eleve}⁩';
 	@override String get suiteContinuer => 'المتابعة';
 	@override String get suiteRenforcer => 'التثبيت';
 	@override String get suspendreNouveau => 'إيقاف الجديد';
-	@override String devoirPrecedent({required Object devoir}) => 'الواجب السابق: ⁨${devoir}⁩';
-	@override String devoirPlage({required Object sourate, required Object debut, required Object fin}) => 'مراجعة سورة ⁨${sourate}⁩، الآيات ⁨${debut}⁩ إلى ⁨${fin}⁩.';
-	@override String get suspendreNouveauDetail => 'تستمر المراجعة، ولا يُضاف شيء جديد لهذا الطالب.';
-	@override String position({required Object sourate, required Object verset}) => 'القراءة: سورة ⁨${sourate}⁩، الآية ⁨${verset}⁩';
-	@override String get makhrajSinSad => 'السين / الصاد (س / ص)';
-	@override String get makhrajTaTah => 'التاء / الطاء (ت / ط)';
-	@override String get makhrajDhalZay => 'الذال / الزاي (ذ / ز)';
-	@override String get makhrajHaHah => 'الهاء / الحاء (ه / ح)';
-	@override String get exceptionTitre => 'الإبلاغ عن استثناء';
-	@override String get exceptionCorriger => 'تصحيح الحضور';
-	@override String get exceptionExcuser => 'تبرير الغياب';
-	@override String get exceptionConfirmation => 'تأكيد الاستثناء';
-	@override String get exceptionMotif => 'السبب';
-	@override String get exceptionMotifRequis => 'السبب إلزامي.';
-	@override String get exceptionEnCours => 'جارٍ الحفظ…';
-	@override String get exceptionSucces => 'دُوِّن الاستثناء. سيُرسل مع دفتر المتابعة.';
-	@override String get exceptionErreur => 'تعذّر تدوين الاستثناء.';
-	@override String get exceptionHorsLigne => 'دون شبكة، لا يمكن تأكيد استثناء. أما دفتر المتابعة فيُرسل على كل حال.';
-	@override String get premierException => 'انظر أولاً إلى الطالب المشار إليه، ثم أكّد.';
-	@override String get premierExceptions => 'انظر أولاً إلى الطلاب المشار إليهم، ثم أكّد.';
-	@override String get premierReprise => 'حدّد أولاً أين توقف الفصل، ثم أكّد.';
-	@override String get premierValider => 'كل شيء جاهز: أكّد دفتر المتابعة.';
-	@override String statutPresents({required Object nombre}) => 'الحاضرون ⁨${nombre}⁩';
-	@override String statutAbsents({required Object nombre}) => 'الغائبون ⁨${nombre}⁩';
-	@override String statutEnRetard({required Object nombre}) => 'المتأخرون ⁨${nombre}⁩';
-	@override String statutAConfirmer({required Object nombre}) => 'للتأكيد ⁨${nombre}⁩';
 	@override String get performance => 'الأداء';
 	@override String get faiblesses => 'نقاط الضعف';
 	@override String get niveauARevoir => 'يحتاج إلى تقوية';
@@ -6810,38 +6843,6 @@ class _Traductions$enseignant$cahier$ar extends Traductions$enseignant$cahier$fr
 	@override String get faiblesseWaqf => 'الوقف';
 	@override String get faiblesseFluidite => 'الطلاقة';
 	@override String get faiblesseMemorisation => 'الحفظ';
-	@override String get niveauARevoirDetail => 'يُعاد المقطع في الحصة القادمة.';
-	@override String get niveauEnProgresDetail => 'الطالب يتقدم، وبقيت بعض الأخطاء.';
-	@override String get niveauAcquisDetail => 'المقطع محفوظ، بأخطاء قليلة.';
-	@override String get niveauMaitriseDetail => 'المقطع محفوظ دون خطأ، ويمكن للطالب أن يتقدم.';
-	@override String get faiblesseMakharijDetail => 'نطق الحروف.';
-	@override String get faiblesseMaddDetail => 'المدود.';
-	@override String get faiblesseGhunnaDetail => 'الصوت الأنفي.';
-	@override String get faiblesseWaqfDetail => 'مواضع الوقف.';
-	@override String get faiblesseFluiditeDetail => 'القراءة دون تردد.';
-	@override String get faiblesseMemorisationDetail => 'التلاوة من الحفظ.';
-	@override String get reprise => 'أين توقف الفصل';
-	@override String get repriseDetail => 'هذا موضع الاستئناف للمعلم البديل.';
-	@override String repriseProposee({required Object sourate, required Object verset}) => 'سورة ⁨${sourate}⁩، الآية ⁨${verset}⁩';
-	@override String get repriseRequise => 'حدّد أين توقف الفصل: سيستأنف البديل من هنا.';
-	@override String get integrite => 'ما تكتبه هنا أمانة. قد لا يتحقق منه الناس، لكن الله يرى كل شيء.';
-	@override String get corriger => 'تصحيح دفتر المتابعة';
-	@override String corrigeLe({required Object date}) => 'صُحِّح في ⁨${date}⁩';
-	@override String get repriseChoisir => 'اختيار السورة والآية';
-	@override String get repriseConsigne => 'اختر السورة، ثم الآية التي توقّف عندها الفصل.';
-	@override String get repriseRecherche => 'ابحث عن سورة باسمها أو برقمها';
-	@override String repriseSourate({required Object numero, required Object nom}) => '⁨${numero}⁩. ⁨${nom}⁩';
-	@override String repriseVersets({required Object n}) => '⁨${n}⁩ آية';
-	@override String repriseRestantes({required Object n}) => 'السور المتبقية: ⁨${n}⁩. حدّد البحث.';
-	@override String get repriseVerset => 'الآية';
-	@override String repriseVersetBornes({required Object n}) => 'بين 1 و⁨${n}⁩';
-	@override String get repriseRetenir => 'اعتماد هذا الموضع';
-	@override String get repriseIncomplete => 'اختر السورة ثم الآية.';
-	@override String get repriseAucune => 'لا سورة مطابقة';
-	@override String get repriseAucuneDetail => 'جرّب اسمًا آخر، أو رقمها من 1 إلى 114.';
-	@override String get repriseSansListe => 'تعذّرت قراءة قائمة السور';
-	@override String get repriseSansListeFeuille => 'أغلق هذه الورقة: يتيح لك دفتر المتابعة كتابة الموضع، أو أعد المحاولة.';
-	@override String get repriseSansListeDetail => 'تعذّرت قراءة قائمة السور: اكتب موضع الاستئناف، مثل «سورة 18، الآية 10».';
 }
 
 // Path: enseignant.profil
@@ -6897,7 +6898,7 @@ class _Traductions$enseignant$profil$ar extends Traductions$enseignant$profil$fr
 	@override String get personnel => 'إعداداتي';
 	@override String get deconnexionQuestion => 'تسجيل الخروج من هذا الجهاز؟';
 	@override String get deconnexionConfirmer => 'تسجيل خروجي الآن';
-	@override String get deconnexionConsequence => 'يبقى يومك ومواعيدك ودفاترك محفوظة. ستحتاج إلى رابط دخول جديد للعودة.';
+	@override String get deconnexionConsequence => 'يبقى يومك ومواعيدك وملخّصات حصصك محفوظة. ستحتاج إلى رابط دخول جديد للعودة.';
 	@override String get erreur => 'تعذّرت قراءة ملفك الشخصي. أعد المحاولة بعد لحظة.';
 	@override String get vide => 'لا ملف معلم';
 	@override String get videDetail => 'ليس لهذا الحساب ملف معلم. الأكاديمية وحدها يمكنها إنشاؤه.';
@@ -7393,7 +7394,7 @@ class _Traductions$nav$admin$ar extends Traductions$nav$admin$fr {
 	@override String get personnes => 'الأشخاص';
 	@override String get inscriptions => 'التسجيلات';
 	@override String get elevesFamilles => 'الطلاب والعائلات';
-	@override String get classes => 'الصفوف';
+	@override String get classes => 'الفصول';
 	@override String get equipe => 'الفريق';
 	@override String get pedagogie => 'التعليم';
 	@override String get finance => 'المالية';
@@ -8539,7 +8540,7 @@ class _Traductions$admin$qualite$ar extends Traductions$admin$qualite$fr {
 	@override String traiterTitre({required Object personne}) => 'تعليم كمعالَج: ⁨${personne}⁩';
 	@override String get champNote => 'ملاحظة (اختيارية)';
 	@override String get traiterEnvoyer => 'تعليم كمعالَج';
-	@override String traiterErreur({required Object message}) => 'لم تكتمل المعالجة: ⁨${message}⁩';
+	@override String get traiterErreur => 'لم نتمكّن من تأكيد المعالجة. تحقّق من القائمة قبل إعادة المحاولة.';
 	@override String get aucuneTraitee => 'لم تُعالَج أي حالة بعد';
 	@override String get aucuneTraiteeDetail => 'كل ما تُعلِّمه كمعالَج يبقى هنا.';
 }
@@ -8768,16 +8769,18 @@ class _Traductions$admin$evaluations$ar extends Traductions$admin$evaluations$fr
 	@override String get champType => 'النوع';
 	@override String get champDatePrevue => 'التاريخ المقرر (يوم/شهر/سنة)';
 	@override String get planifierEnvoyer => 'جدولة';
-	@override String planifierErreur({required Object message}) => 'لم تكتمل الجدولة: ⁨${message}⁩';
+	@override String get planifierErreur => 'لم نتمكّن من تأكيد جدولة التقييم. تحقّق من القائمة قبل إعادة المحاولة.';
+	@override String get planifierRefus => 'لم يُجدوَل أي تقييم: الطالب أو المستوى المختار لم يعد متاحًا. غيّر اختيارك.';
 	@override String get actionEnregistrerResultat => 'حفظ النتيجة';
 	@override String get actionAnnuler => 'إلغاء التقييم';
 	@override String resultatTitre({required Object deEleve}) => 'نتيجة ⁨${deEleve}⁩';
 	@override String get champNotes => 'ملاحظات (اختيارية)';
 	@override String get resultatEnvoyer => 'حفظ';
-	@override String resultatErreur({required Object message}) => 'لم يكتمل الحفظ: ⁨${message}⁩';
+	@override String get resultatErreur => 'لم نتمكّن من تأكيد حفظ النتيجة. تحقّق من القائمة قبل إعادة المحاولة.';
+	@override String get dejaFaite => 'لم يتغيّر شيء: لهذا التقييم نتيجة مسجّلة، أو أنه أُلغي.';
 	@override String annulerTitre({required Object deEleve}) => 'إلغاء تقييم ⁨${deEleve}⁩';
 	@override String get annulerEnvoyer => 'إلغاء';
-	@override String annulerErreur({required Object message}) => 'لم يكتمل الإلغاء: ⁨${message}⁩';
+	@override String get annulerErreur => 'لم نتمكّن من تأكيد إلغاء التقييم. تحقّق من القائمة قبل إعادة المحاولة.';
 	@override String get champMotif => 'السبب';
 	@override String get motifRequis => 'السبب مطلوب، ويُدوَّن في سجل التدقيق.';
 	@override String get journalisation => 'تُدوَّن كل جدولة ونتيجة وإلغاء في سجل التدقيق.';
@@ -9118,6 +9121,7 @@ class _Traductions$admin$suppressions$ar extends Traductions$admin$suppressions$
 	@override String get echec => 'تعذّر تأكيد القرار. تحقق من القائمة قبل إعادة المحاولة.';
 	@override String get horsLigne => 'لم يُرسَل شيء لأن الشبكة غائبة. أعد المحاولة عند عودتها.';
 	@override late final _Traductions$admin$suppressions$retraits$ar retraits = _Traductions$admin$suppressions$retraits$ar._(_root);
+	@override String get demande => 'حذف الحساب';
 }
 
 // Path: admin.ficheEleve
@@ -13186,7 +13190,7 @@ class _Traductions$controleur$historique$ar extends Traductions$controleur$histo
 	@override String ligne({required Object date, required Object classe, required Object enseignant, required Object duree, required Object statut}) => '⁨${date}⁩، ⁨${classe}⁩، ⁨${enseignant}⁩، ⁨${duree}⁩، ⁨${statut}⁩';
 	@override String get vide => 'لا مراقبة حتى الآن.';
 	@override String get videFiltres => 'لا مراقبة تطابق هذه المعايير.';
-	@override String resultats({required Object n}) => 'عمليات المراقبة المعروضة: ⁨${n}⁩';
+	@override String resultats({required Object n}) => 'عدد عمليات المراقبة: ⁨${n}⁩';
 	@override String titreDetail({required Object classe, required Object date}) => '⁨${classe}⁩ · ⁨${date}⁩';
 	@override String get sectionMission => 'الفصل المراقَب';
 	@override String get sectionObservation => 'ملاحظة المراقب';
@@ -13202,6 +13206,7 @@ class _Traductions$controleur$historique$ar extends Traductions$controleur$histo
 	@override String get faitsIndisponibles => 'السجل التلقائي لهذه الزيارة (الساعات، الطلاب الحاضرون، إعادة الاتصال) لم يصل بعد: انتهت الحصة للتو أو انقطع الاتصال. سيظهر هنا بمجرد وصوله. باقي التقرير موثوق.';
 	@override String motif({required Object motif}) => 'السبب: ⁨${motif}⁩';
 	@override String get ajouterComplement => 'إضافة تكملة';
+	@override String get echec => 'تعذّر تحميل عمليات المراقبة';
 }
 
 // Path: controleur.complement
@@ -13378,6 +13383,7 @@ class _Traductions$controleur$echanges$ar extends Traductions$controleur$echange
 	@override String get reessayer => 'إعادة المحاولة';
 	@override String nouveauMessage({required Object deAuteur, required Object texte}) => 'رسالة جديدة من ⁨${deAuteur}⁩: ⁨${texte}⁩';
 	@override String contexteCompact({required Object heure}) => 'السياق المرفق برسائلك: حصة الساعة ⁨${heure}⁩';
+	@override String get echecListe => 'تعذّر تحميل المراسلات';
 }
 
 // Path: controleur.demo
@@ -15371,7 +15377,7 @@ class _Traductions$snt$salle$ar extends Traductions$snt$salle$fr {
 
 	// Translations
 	@override String get reporteeTitre => 'حصة مؤجلة';
-	@override String get reportee => 'لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. سيُعلَن الموعد الجديد في التطبيق.';
+	@override String get reportee => 'تعذّر عقد هذه الحصة فأُجّلت. سيُعلن الموعد الجديد في التطبيق.';
 }
 
 // Path: snt.planning
@@ -15382,7 +15388,7 @@ class _Traductions$snt$planning$ar extends Traductions$snt$planning$fr {
 
 	// Translations
 	@override String get section => 'حصص مؤجلة';
-	@override String get intro => 'لم ينضمّ أي معلم إلى القاعة في الوقت المحدد. حدّدوا الموعد الجديد لكل حصة: ستُعقد مع المعلم المعتاد.';
+	@override String get intro => 'لم تُعقد هذه الحصص: لم يحضر المعلّم، أو خرج ولم يحلّ أحد مكانه. حدّد موعدًا جديدًا لكل حصة، ويقدّمها معلّم الفصل.';
 	@override String ligne({required Object classe}) => 'حصة مؤجلة: ⁨${classe}⁩';
 	@override String ligneQuand({required Object quand}) => 'كانت مقرّرة ⁨${quand}⁩';
 	@override String get fixer => 'تحديد الموعد الجديد';
@@ -15720,7 +15726,7 @@ class _Traductions$push1$evenements$ar extends Traductions$push1$evenements$fr {
 	@override String get remboursementDemande => 'طُلب استرداد مبلغ.';
 	@override String get remboursementEchec => 'تعذّر إتمام استرداد.';
 	@override late final _Traductions$push1$evenements$remboursementEchecCause$ar remboursementEchecCause = _Traductions$push1$evenements$remboursementEchecCause$ar._(_root);
-	@override String get cahierEnRetard => 'دفتر نقل إحدى الحصص بانتظار معلوماتكم.';
+	@override String get cahierEnRetard => 'ملخّص إحدى حصصكم بانتظار إجاباتكم.';
 }
 
 // Path: push1.gestes
@@ -15738,7 +15744,7 @@ class _Traductions$push1$gestes$ar extends Traductions$push1$gestes$fr {
 	@override String get voirPaiement => 'عرض الدفعة';
 	@override String get validerCoordonnees => 'المصادقة على البيانات';
 	@override String get voirRemboursement => 'عرض الاسترداد';
-	@override String get remplirCahier => 'ملء دفتر النقل';
+	@override String get remplirCahier => 'كتابة الملخّص';
 	@override String get rejoindreSalle => 'الانضمام إلى القاعة';
 }
 
@@ -16661,19 +16667,6 @@ class _Traductions$motifs$presenceCorrigee$ar extends Traductions$motifs$presenc
 	@override String get parErreur => 'خطأ إدخال';
 }
 
-// Path: motifs.presenceExcusee
-class _Traductions$motifs$presenceExcusee$ar extends Traductions$motifs$presenceExcusee$fr {
-	_Traductions$motifs$presenceExcusee$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get prevenue => 'غياب أُبلغ عنه مسبقًا';
-	@override String get reseau => 'انقطاع شبكة تم الإبلاغ عنه';
-	@override String get conge => 'يوم عطلة أو إجازة';
-	@override String get familiale => 'سبب عائلي';
-}
-
 // Path: motifs.signalement
 class _Traductions$motifs$signalement$ar extends Traductions$motifs$signalement$fr {
 	_Traductions$motifs$signalement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -17341,12 +17334,12 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 
 	// Translations
 	@override String get langue_inconnue => 'لغة الدرس هذه غير موجودة أو لم تعد متاحة.';
-	@override String capacite_debutant({required Object capacite}) => 'لحلقة المبتدئين ⁨${capacite}⁩ أماكن بالضبط.';
-	@override String get capacite_sous_effectif => 'لا يمكن أن تقل السعة عن عدد الطلاب الموجودين في الحلقة.';
-	@override String get genre_invalide => 'هذا الجنس غير صالح لهذه الحلقة.';
-	@override String get nom_deja_pris => 'حلقة أخرى تحمل هذا الاسم: اختاروا اسمًا آخر.';
+	@override String capacite_debutant({required Object capacite}) => 'لفصل المبتدئين ⁨${capacite}⁩ أماكن بالضبط.';
+	@override String get capacite_sous_effectif => 'لا يمكن أن تقل السعة عن عدد الطلاب الموجودين في الفصل.';
+	@override String get genre_invalide => 'هذا الجنس غير صالح لهذا الفصل.';
+	@override String get nom_deja_pris => 'فصل آخر يحمل هذا الاسم: اختاروا اسمًا آخر.';
 	@override String get date_invalide => 'هذا الموعد غير صالح: يجب أن يكون قادمًا.';
-	@override String get date_fermee => 'لا درس للحلقة في هذا اليوم: يشملها إغلاق في التقويم.';
+	@override String get date_fermee => 'لا درس للفصل في هذا اليوم: يشمله إغلاق في التقويم.';
 	@override String get date_deja_fixee => 'لهذه الحصة موعد جديد بالفعل.';
 	@override String get regle_refusee => 'قاعدة في الخادم ترفض هذا الإجراء. لم يتغيّر شيء.';
 	@override String get classe_complete => 'هذا الفصل مكتمل: اختر موعدًا آخر.';
@@ -17378,25 +17371,25 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get etat_incompatible => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.';
 	@override String get parametre_invalide => 'هناك قيمة غير مقبولة. راجع ما أدخلته.';
 	@override String get nom_enfant_requis => 'اسم عائلة الطفل مطلوب: اسأل العائلة عنه، فهو ليس اسم صاحب الحساب افتراضيًا.';
-	@override String fait_partiel({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.';
+	@override String fait_partiel({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون فصلًا.';
 	@override String fait_partiel_groupe({required Object places, required Object refuses}) => 'تم الوضع جزئيًا. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. اقرأ السبب في كل سطر.';
 	@override String get aucun_place => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.';
 	@override String get eleve_non_officiel => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو غادر: اقبلوا تسجيله أولًا.';
-	@override String get classe_fermee => 'هذه الحلقة مغلقة: اختاروا حلقة أخرى.';
-	@override String get classe_pleine => 'هذه الحلقة ممتلئة: اختاروا حلقة أخرى، أو أخلوا مقعدًا.';
-	@override String get deja_en_classe => 'هذا الطالب في حلقة بالفعل: أخرجوه منها أولًا، أو انقلوه.';
-	@override String get type_incompatible => 'هذه الحلقة لا تناسب هذه الفئة: اختاروا حلقة للأطفال أو للبالغين بحسب الطالب.';
-	@override String get genre_incompatible => 'جنس هذه الحلقة لا يطابق جنس الطالب: اختاروا حلقة من جنسه.';
-	@override String get fratrie_meme_classe => 'لا يُدرج طفلان من العائلة نفسها في الحلقة نفسها: اختاروا حلقة أخرى.';
+	@override String get classe_fermee => 'هذا الفصل مغلق: اختاروا فصلًا آخر.';
+	@override String get classe_pleine => 'هذا الفصل ممتلئ: اختاروا فصلًا آخر، أو أخلوا مقعدًا.';
+	@override String get deja_en_classe => 'هذا الطالب في فصل بالفعل: أخرجوه منه أولًا، أو انقلوه.';
+	@override String get type_incompatible => 'هذا الفصل لا يناسب هذه الفئة: اختاروا فصلًا للأطفال أو للبالغين بحسب الطالب.';
+	@override String get genre_incompatible => 'جنس هذا الفصل لا يطابق جنس الطالب: اختاروا فصلًا من جنسه.';
+	@override String get fratrie_meme_classe => 'لا يُدرج طفلان من العائلة نفسها في الفصل نفسه: اختاروا فصلًا آخر.';
 	@override String get photo_manquante => 'صورة الطفل ناقصة: اطلبوها من وليّ الأمر، أو أوقفوا هذه القاعدة في الإعدادات، الخصائص.';
-	@override String get horaire_impossible => 'تتعارض هذه الحلقة مع حصة مقرّرة للطالب: اختاروا موعدًا آخر.';
+	@override String get horaire_impossible => 'يتعارض هذا الفصل مع حصة مقرّرة للطالب: اختاروا موعدًا آخر.';
 	@override String get fiche_non_creee => 'تعذّر إنشاء ملف الطالب: أعد المحاولة من ملفه.';
-	@override String get pas_dans_cette_classe => 'هذا الطالب ليس في هذا الصف.';
+	@override String get pas_dans_cette_classe => 'هذا الطالب ليس في هذا الفصل.';
 	@override String get deja_parti => 'هذا الطالب غادر بالفعل.';
 	@override String get capacite_manquante => 'ليست لديك صلاحية هذا الإجراء. اطلبه من الإدارة.';
 	@override String get age_hors_bornes => 'العمر المذكور غير ممكن.';
 	@override String get autre_titulaire => 'هذا الشخص مسؤول عن عائلة أخرى بالفعل.';
-	@override String get classe_incompatible => 'الصف لا يناسب هذا الطالب.';
+	@override String get classe_incompatible => 'الفصل لا يناسب هذا الطالب.';
 	@override String get doublon_probable => 'يوجد شخص مشابه جدًا بالفعل.';
 	@override String get foyer_sans_titulaire => 'ليس لهذه العائلة مسؤول.';
 	@override String get pas_adulte => 'هذا الشخص ليس بالغًا.';
@@ -17423,9 +17416,9 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get est_tuteur => 'هذا الشخص هو بالفعل وليّ أمر عائلته.';
 	@override String get titulaire_sans_adresse => 'ليس لصاحب حساب هذه العائلة عنوان بريد إلكتروني مسجَّل.';
 	@override String get non_auteur => 'لا يسحب الملاحظة إلا كاتبها.';
-	@override String get genre_classe_a_regler => 'لم يُحدَّد جنس هذه الحلقة بعد: حدّدوه في بطاقة الحلقة ثم أعيدوا المحاولة.';
+	@override String get genre_classe_a_regler => 'لم يُحدَّد جنس هذا الفصل بعد: حدّدوه في بطاقة الفصل ثم أعيدوا المحاولة.';
 	@override String get genre_eleve_inconnu => 'جنس الطالب غير معروف: صحّحوه عبر «تصحيح الحساب» ثم أعيدوا المحاولة.';
-	@override String get mixite_enfants_fermee => 'هذه الحلقة المختلطة للأطفال غير مسموحة: فعّلوا الحلقات المختلطة في الإعدادات، أو اختاروا حلقة أخرى.';
+	@override String get mixite_enfants_fermee => 'هذا الفصل المختلط للأطفال غير مسموح: فعّلوا الفصول المختلطة في الإعدادات، أو اختاروا فصلًا آخر.';
 	@override String get mixite_enfants_tranche => 'فصل الأطفال المختلط لا يضم إلا الطلاب من 6 إلى 13 سنة: ابتداءً من 14 سنة لا يكون الفصل مختلطًا.';
 	@override String get demande_deja_traitee => 'تمت معالجة هذا الطلب بالفعل: أعيدوا تحميل القائمة لرؤية حالته.';
 	@override String get non_branche => 'التعيين المباشر من العائلة غير موصول بالخادم بعد: يبقى المفتاح مطفأً.';
@@ -17474,7 +17467,7 @@ class _Traductions$ge$barre$ar extends Traductions$ge$barre$fr {
 	@override String get refuses => 'المرفوضة';
 	@override String get eleves => 'الطلاب';
 	@override String get familles => 'العائلات';
-	@override String get sansClasse => 'بلا صف';
+	@override String get sansClasse => 'بلا فصل';
 	@override String get enPause => 'في إيقاف مؤقت';
 	@override String get partis => 'المغادرون';
 	@override String get seancesReportees => 'حصص مؤجلة';
@@ -17552,7 +17545,7 @@ class _Traductions$ge$inscriptions$ar extends Traductions$ge$inscriptions$fr {
 	@override late final _Traductions$ge$inscriptions$colonnes$ar colonnes = _Traductions$ge$inscriptions$colonnes$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$type$ar type = _Traductions$ge$inscriptions$type$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$etats$ar etats = _Traductions$ge$inscriptions$etats$ar._(_root);
-	@override String aPlacer({required Object n}) => '⁨${n}⁩ بلا صف';
+	@override String aPlacer({required Object n}) => '⁨${n}⁩ بلا فصل';
 	@override late final _Traductions$ge$inscriptions$vide$ar vide = _Traductions$ge$inscriptions$vide$ar._(_root);
 	@override String get videRecherche => 'لا طلب يطابق هذا البحث.';
 	@override String get videDetail => 'تظهر الطلبات الجديدة هنا حال تسجيل أي عائلة.';
@@ -17572,20 +17565,20 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف';
-	@override String get titreAcceptation => 'قبول ووضع في صف';
+	@override String titre({required Object prenom}) => 'وضع ⁨${prenom}⁩ في فصل';
+	@override String get titreAcceptation => 'قبول ووضع في فصل';
 	@override String titreGroupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'وضع ⁨${n}⁩ طالب في صف',
-		one: 'وضع طالب واحد في صف',
-		two: 'وضع طالبَين في صف',
-		few: 'وضع ⁨${n}⁩ طلاب في صفوف',
-		many: 'وضع ⁨${n}⁩ طالبًا في صفوف',
-		other: 'وضع ⁨${n}⁩ طالب في صفوف',
+		zero: 'وضع ⁨${n}⁩ طالب في فصل',
+		one: 'وضع طالب واحد في فصل',
+		two: 'وضع طالبَين في فصل',
+		few: 'وضع ⁨${n}⁩ طلاب في فصول',
+		many: 'وضع ⁨${n}⁩ طالبًا في فصول',
+		other: 'وضع ⁨${n}⁩ طالب في فصول',
 	);
-	@override String get contexte => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.';
-	@override String get contexteGroupe => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.';
-	@override String get pasMaintenant => 'بلا صف الآن';
-	@override String get conseillees => 'الصفوف المقترحة';
+	@override String get contexte => 'لكل متعلم، اختر فصلًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر فصلًا.';
+	@override String get contexteGroupe => 'يحصل كل طالب على أعلى الفصول المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.';
+	@override String get pasMaintenant => 'بلا فصل الآن';
+	@override String get conseillees => 'الفصول المقترحة';
 	@override String scoreLigne({required Object n}) => 'التقييم ⁨${n}⁩ من 100';
 	@override String places({required Object n}) => '⁨${n}⁩ أماكن شاغرة';
 	@override String get placeUne => 'مكان شاغر واحد';
@@ -17594,12 +17587,12 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	@override String creneau({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩';
 	@override String get bloque => 'الوضع غير ممكن';
 	@override String get conforme => 'الوضع مسموح';
-	@override String get aucuneClasse => 'لا صف مناسبًا حاليًا.';
-	@override String get aucuneClasseDetail => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.';
-	@override String get erreurLecture => 'تعذّرت قراءة الصفوف المقترحة الآن. أعد المحاولة، أو اقبل الطلب دون وضع في صف.';
-	@override String photoManquante({required Object prenom}) => 'صورة ⁨${prenom}⁩ ناقصة: على العائلة رفعها قبل الوضع في صف.';
-	@override String get confirmer => 'قبول ووضع في صف';
-	@override String get confirmerPlacer => 'وضع في صف';
+	@override String get aucuneClasse => 'لا فصل مناسبًا حاليًا.';
+	@override String get aucuneClasseDetail => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح فصل.';
+	@override String get erreurLecture => 'تعذّرت قراءة الفصول المقترحة الآن. أعد المحاولة، أو اقبل الطلب دون وضع في فصل.';
+	@override String photoManquante({required Object prenom}) => 'صورة ⁨${prenom}⁩ ناقصة: على العائلة رفعها قبل الوضع في فصل.';
+	@override String get confirmer => 'قبول ووضع في فصل';
+	@override String get confirmerPlacer => 'وضع في فصل';
 	@override String resultatOk({required Object classe}) => 'وُضع في ⁨${classe}⁩';
 	@override String resultatRefus({required Object phrase}) => 'لم يوضع: ⁨${phrase}⁩';
 	@override String get resultatAccepte => 'تم قبول الطلب.';
@@ -17607,35 +17600,35 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	@override String get pour => 'لصالحه';
 	@override String get contre => 'ضده';
 	@override String get bloquePar => 'يمنع';
-	@override String get rienAChoisir => 'اختر صفًا واحدًا على الأقل.';
+	@override String get rienAChoisir => 'اختر فصلًا واحدًا على الأقل.';
 	@override String arretTete({required Object places}) => 'توقّف الوضع قبل نهايته. تم وضع ⁨${places}⁩.';
 	@override String arretRefuses({required Object refuses}) => 'تعذّر وضع ⁨${refuses}⁩.';
 	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(inconnus,
 		zero: 'لا طالب نتيجته غير معروفة.',
-		one: 'طالب واحد نتيجته غير معروفة: لم يُرجِع إرساله ردًا مقروءًا، وربما وُضع في صف. أعد قراءة القائمة.',
-		two: 'طالبان نتيجتهما غير معروفة: لم يُرجِع إرسالهما ردًا مقروءًا، وربما وُضعا في صف. أعد قراءة القائمة.',
-		few: '⁨${inconnus}⁩ طلاب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
-		many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
-		other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في صفوف. أعد قراءة القائمة.',
+		one: 'طالب واحد نتيجته غير معروفة: لم يُرجِع إرساله ردًا مقروءًا، وربما وُضع في فصل. أعد قراءة القائمة.',
+		two: 'طالبان نتيجتهما غير معروفة: لم يُرجِع إرسالهما ردًا مقروءًا، وربما وُضعا في فصل. أعد قراءة القائمة.',
+		few: '⁨${inconnus}⁩ طلاب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في فصول. أعد قراءة القائمة.',
+		many: '⁨${inconnus}⁩ طالبًا نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في فصول. أعد قراءة القائمة.',
+		other: '⁨${inconnus}⁩ طالب نتيجتهم غير معروفة: لم يُرجِع إرسالهم ردًا مقروءًا، وربما وُضعوا في فصول. أعد قراءة القائمة.',
 	);
 	@override String arretRefusesPaquet({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(refusesPaquet,
 		zero: 'لم يُرفض أي طالب مع حزمته.',
-		one: 'رُفض طالب واحد مع حزمته: ما زال ينتظر صفًا.',
-		two: 'رُفض طالبان مع حزمتهما: ما زالا ينتظران صفًا.',
-		few: 'رُفض ⁨${refusesPaquet}⁩ طلاب مع حزمتهم: ما زالوا ينتظرون صفًا.',
-		many: 'رُفض ⁨${refusesPaquet}⁩ طالبًا مع حزمتهم: ما زالوا ينتظرون صفًا.',
-		other: 'رُفض ⁨${refusesPaquet}⁩ طالب مع حزمتهم: ما زالوا ينتظرون صفًا.',
+		one: 'رُفض طالب واحد مع حزمته: ما زال ينتظر فصلًا.',
+		two: 'رُفض طالبان مع حزمتهما: ما زالا ينتظران فصلًا.',
+		few: 'رُفض ⁨${refusesPaquet}⁩ طلاب مع حزمتهم: ما زالوا ينتظرون فصلًا.',
+		many: 'رُفض ⁨${refusesPaquet}⁩ طالبًا مع حزمتهم: ما زالوا ينتظرون فصلًا.',
+		other: 'رُفض ⁨${refusesPaquet}⁩ طالب مع حزمتهم: ما زالوا ينتظرون فصلًا.',
 	);
 	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restants,
 		zero: 'لم يبقَ أي طالب دون إرسال.',
-		one: 'لم يُرسَل طالب واحد: ما زال ينتظر صفًا.',
-		two: 'لم يُرسَل طالبان: ما زالا ينتظران صفًا.',
-		few: 'لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون صفًا.',
-		many: 'لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون صفًا.',
-		other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون صفًا.',
+		one: 'لم يُرسَل طالب واحد: ما زال ينتظر فصلًا.',
+		two: 'لم يُرسَل طالبان: ما زالا ينتظران فصلًا.',
+		few: 'لم يُرسَل ⁨${restants}⁩ طلاب: ما زالوا ينتظرون فصلًا.',
+		many: 'لم يُرسَل ⁨${restants}⁩ طالبًا: ما زالوا ينتظرون فصلًا.',
+		other: 'لم يُرسَل ⁨${restants}⁩ طالب: ما زالوا ينتظرون فصلًا.',
 	);
 	@override String get resultatInconnu => 'النتيجة غير معروفة: أعد قراءة القائمة.';
-	@override String get resultatRefusPaquet => 'رُفض مع حزمته: لم يُوضع، وما زال ينتظر صفًا.';
+	@override String get resultatRefusPaquet => 'رُفض مع حزمته: لم يُوضع، وما زال ينتظر فصلًا.';
 	@override String ligneEleve({required Object prenom, required Object resultat}) => '⁨${prenom}⁩: ⁨${resultat}⁩';
 	@override String get resultatPasEnvoye => 'لم يُرسَل: توقّف الوضع قبل هذا الطالب.';
 	@override String raisonArret({required Object phrase}) => 'سبب التوقف: ⁨${phrase}⁩';
@@ -18754,6 +18747,61 @@ class _Traductions$absencePeriode$notifications$ar extends Traductions$absencePe
 	@override String nonRetourNom({required Object enseignant, required Object classe}) => 'لم يعد المعلّم ⁨${enseignant}⁩ في التاريخ المعلن: يُسند الفصل ⁨${classe}⁩ إلى معلّم آخر.';
 }
 
+// Path: cahierEleve.etats
+class _Traductions$cahierEleve$etats$ar extends Traductions$cahierEleve$etats$fr {
+	_Traductions$cahierEleve$etats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get confirme => 'مؤكَّد';
+	@override String get aConfirmer => 'للتأكيد';
+}
+
+// Path: cahierEleve.remarques
+class _Traductions$cahierEleve$remarques$ar extends Traductions$cahierEleve$remarques$fr {
+	_Traductions$cahierEleve$remarques$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get lecture => 'القراءة';
+	@override String get prononciation => 'النطق';
+	@override String get memorisation => 'الحفظ';
+}
+
+// Path: pointSeance.bienLa
+class _Traductions$pointSeance$bienLa$ar extends Traductions$pointSeance$bienLa$fr {
+	_Traductions$pointSeance$bienLa$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansReponse => 'لم يصلنا الرد، وربما صُحّح الحضور. أغلق هذه النافذة وستُظهر لك الصفحة ذلك.';
+	@override String get invitation => 'هل حضر فعلًا طالب سُجّل غائبًا؟ المس اسمه.';
+	@override String titre({required Object prenom}) => 'هل كان ⁨${prenom}⁩ حاضرًا؟';
+	@override String get aide => 'اذكر لماذا لم يُحتسب حضوره. ستقرأ الإدارة هذا السبب.';
+	@override String get confirmer => 'تصحيح الحضور';
+	@override String fait({required Object prenom}) => 'احتُسب ⁨${prenom}⁩ حاضرًا.';
+	@override String dejaDecide({required Object prenom}) => 'سبق أن قرّرت الإدارة بشأن ⁨${prenom}⁩. لتغيير ذلك، اكتب إليها.';
+	@override String get echec => 'لم يُصحَّح الحضور. أعد المحاولة بعد لحظة.';
+}
+
+// Path: pointSeance.deCote
+class _Traductions$pointSeance$deCote$ar extends Traductions$pointSeance$deCote$fr {
+	_Traductions$pointSeance$deCote$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إجاباتك هنا لم تُرسَل';
+	@override String get dejaEnvoye => 'سبق إرسال هذا الملخّص، ربما من جهاز آخر. تعرض هذه الصفحة ما هو مسجَّل.';
+	@override String get revoir => 'مراجعة إجاباتي';
+	@override String get miennes => 'إجاباتك، ولم تُرسَل';
+	@override String get remplace => 'إن حفظت التصحيح حلّت محلّ ما هو مسجَّل.';
+	@override String get revenir => 'عرض ما هو مسجَّل';
+}
+
 // Path: pointSeance.revenus
 class _Traductions$pointSeance$revenus$ar extends Traductions$pointSeance$revenus$fr {
 	_Traductions$pointSeance$revenus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -19255,7 +19303,7 @@ class _Traductions$h18$famille$ar extends Traductions$h18$famille$fr {
 	// Translations
 	@override String get titre => 'حصة مؤجّلة · الموعد الجديد قريبًا';
 	@override String get titreFixee => 'حصة مؤجّلة · حُدّد الموعد الجديد';
-	@override String aVenir({required Object quand}) => 'لم تُعقد حصة ⁨${quand}⁩: لم ينضمّ أي معلم إلى القاعة في الوقت. سيُكتب الموعد الجديد هنا فور تحديده.';
+	@override String aVenir({required Object quand}) => 'تعذّر عقد حصة ⁨${quand}⁩. سيُكتب الموعد الجديد هنا فور تحديده.';
 	@override String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'لم تُعقد حصة ⁨${quand}⁩. ستُعقد في ⁨${nouvelle}⁩ مع المعلم المعتاد: حدّد الموعدَ ⁨${qui}⁩ في ⁨${le}⁩.';
 	@override String get quiEnseignant => 'المعلم';
 	@override String get quiDirection => 'الإدارة';
@@ -19272,9 +19320,9 @@ class _Traductions$h18$enseignant$ar extends Traductions$h18$enseignant$fr {
 	// Translations
 	@override String get titre => 'حصة مؤجّلة · الموعد الجديد قريبًا';
 	@override String proposee({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.';
-	@override String echeance({required Object quand}) => 'أكّدوه أو اختاروا غيره قبل ⁨${quand}⁩: لا يُعلَن أي موعد قبل ذلك.';
-	@override String get sansProposition => 'لم يُعثر على وقت فارغ لكم ولطلابكم في الأسابيع الأربعة القادمة: اختاروا الموعد الجديد.';
-	@override String get relance => 'لم يُحدَّد الموعد الجديد بعد: أُبلغت الإدارة، وما زال بإمكانكم تحديده بأنفسكم.';
+	@override String echeance({required Object quand}) => 'أكّده أو اختر غيره قبل ⁨${quand}⁩: لا يُعلَن أي موعد قبل ذلك.';
+	@override String get sansProposition => 'لم نجد وقتًا فارغًا لك ولطلابك في الأسابيع الأربعة القادمة: اختر الموعد الجديد.';
+	@override String get relance => 'لم يُحدَّد الموعد الجديد بعد: أُبلغت الإدارة، وما زال بإمكانك تحديده بنفسك.';
 	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا حصص أخرى',
 		one: 'عرض الحصة الأخرى',
@@ -19286,14 +19334,14 @@ class _Traductions$h18$enseignant$ar extends Traductions$h18$enseignant$fr {
 	@override String get confirmer => 'تأكيد هذا الموعد';
 	@override String get autre => 'اختيار موعد آخر';
 	@override String get choisir => 'اختيار الموعد الجديد';
-	@override String get horsLigne => 'لا يوجد اتصال: أعيدوا اتصال الجهاز لتحديد الموعد الجديد.';
-	@override String fixee({required Object quand}) => 'حدّدتم الموعد الجديد وأُعلن: ⁨${quand}⁩.';
-	@override String feuilleContexte({required Object minutes}) => 'تُعقد الحصة الجديدة معكم ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
-	@override String preavis({required Object heures}) => 'اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
-	@override String refusTropProche({required Object heures}) => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا. اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
-	@override String get refusTropProcheSansHeures => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا ولا يكفي لإبلاغ الطلاب والعائلات. اختاروا يومًا أبعد.';
-	@override String get refusNonAutorise => 'لم يُحدَّد الموعد: لم تعودوا تقدّمون هذه الدروس. ستحدّد الإدارة الموعد الجديد.';
-	@override String get erreurLecture => 'تعذّرت قراءة حصصكم المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';
+	@override String get horsLigne => 'لا يوجد اتصال: أعد اتصال الجهاز لتحديد الموعد الجديد.';
+	@override String fixee({required Object quand}) => 'حدّدتَ الموعد الجديد وأُعلن: ⁨${quand}⁩.';
+	@override String feuilleContexte({required Object minutes}) => 'تُعقد الحصة الجديدة معك ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
+	@override String preavis({required Object heures}) => 'اختر وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
+	@override String refusTropProche({required Object heures}) => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا. اختر وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
+	@override String get refusTropProcheSansHeures => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا ولا يكفي لإبلاغ الطلاب والعائلات. اختر يومًا أبعد.';
+	@override String get refusNonAutorise => 'لم يُحدَّد الموعد: لم تعد تقدّم هذه الدروس. ستحدّد الإدارة الموعد الجديد.';
+	@override String get erreurLecture => 'تعذّرت قراءة حصصك المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعد المحاولة بعد لحظة.';
 }
 
 // Path: h18.planning
@@ -19319,8 +19367,8 @@ class _Traductions$h18$notifications$ar extends Traductions$h18$notifications$fr
 	@override String fixeeQuand({required Object quand}) => 'حصة مؤجّلة: حُدّد الموعد الجديد في ⁨${quand}⁩.';
 	@override String get sansDate => 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.';
 	@override String sansDateClasse({required Object classe}) => '⁨${classe}⁩: ما زالت الحصة المؤجّلة تنتظر موعدها الجديد. حدّدوه في الجدول.';
-	@override String get sansDateEnseignant => 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: حدّدوه من صفحة اليوم.';
-	@override String sansDateEnseignantClasse({required Object classe}) => '⁨${classe}⁩: ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد. حدّدوه من صفحة اليوم.';
+	@override String get sansDateEnseignant => 'ما زالت حصتك المؤجّلة تنتظر موعدها الجديد: حدّده من صفحة اليوم.';
+	@override String sansDateEnseignantClasse({required Object classe}) => '⁨${classe}⁩: ما زالت حصتك المؤجّلة تنتظر موعدها الجديد. حدّده من صفحة اليوم.';
 	@override String get titulaireEnRetardFoyer => 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.';
 	@override String get remplacantArriveFoyer => 'بديل في الطريق لإعطاء الدرس.';
 }
@@ -21177,9 +21225,12 @@ class _Traductions$salle$fin$enseignant$ar extends Traductions$salle$fin$enseign
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get sortie => 'وقت الخروج';
+	@override String get cahierApresLeCours => 'بعد الحصة';
+	@override String get phraseAvantLaFin => 'تكتب ملخّص نهاية الحصة بعد انتهائها، من «للإنهاء». وما دامت القاعة مفتوحة يمكنك العودة إليها.';
 	@override String get terminee => 'منتهية';
 	@override String get phrase => 'ملخّص نهاية الحصة بانتظارك. ما دام ناقصًا، يبقى راتب الشهر معلَّقًا.';
-	@override String get phraseSansEleve => 'لم يحضر أي طالب، فلا شيء عليك كتابته.';
+	@override String get phraseSansEleve => 'لا شيء عليك كتابته لهذه الحصة.';
 	@override String get recapitulatif => 'ملخص الحصة';
 	@override String get fin => 'النهاية';
 	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
@@ -21537,6 +21588,8 @@ class _Traductions$compte$donnees$suppression$ar extends Traductions$compte$donn
 	@override String get demandeAnnulee => 'أُلغي طلبك. يبقى حسابك مفتوحًا.';
 	@override String get echec => 'لم يكتمل طلبك. لم يتغير حسابك. أعد المحاولة بعد لحظة.';
 	@override String get horsLigne => 'لم يُرسَل طلبك. أعد إرساله عند عودة الشبكة.';
+	@override String get sansReponse => 'لم يصلنا الرد، وربما انقطع الاتصال. تحقق من وضع طلبك قبل إعادة المحاولة.';
+	@override String get verifier => 'التحقق من طلبي';
 	@override String get refuse => 'لا يمكن لهذا الحساب طلب حذفه من هنا.';
 }
 
@@ -21668,11 +21721,11 @@ class _Traductions$compte$tuteur$deconnexion$ar extends Traductions$compte$tuteu
 	@override String get rapportsQuestion => 'تسجيل الخروج رغم ذلك؟';
 	@override String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا شيء بانتظار الإرسال.',
-		one: 'ملخّص حصة أو دفتر متابعة واحد لم يُرسَل. تسجيل الخروج سيفقده.',
+		one: 'ملخّص حصة واحد لم يُرسَل. تسجيل الخروج سيفقده.',
 		two: 'بقي اثنان من ملخّصات الحصص أو دفاتر المتابعة بلا إرسال. تسجيل الخروج سيفقدهما.',
 		few: '⁨${n}⁩ من ملخّصات الحصص ودفاتر المتابعة لم تُرسَل. تسجيل الخروج سيفقدها.',
 		many: '⁨${n}⁩ من ملخّصات الحصص ودفاتر المتابعة لم تُرسَل. تسجيل الخروج سيفقدها.',
-		other: '⁨${n}⁩ من ملخّصات الحصص ودفاتر المتابعة لم تُرسَل. تسجيل الخروج سيفقدها.',
+		other: '⁨${n}⁩ من ملخّصات الحصص لم تُرسَل. تسجيل الخروج سيفقدها.',
 	);
 	@override String get rapportsConfirmer => 'تسجيل الخروج رغم ذلك';
 	@override String get rapportsAnnuler => 'إلغاء';
@@ -21779,6 +21832,7 @@ class _Traductions$compte$tuteur$pagePaiements$ar extends Traductions$compte$tut
 	@override String get statutEnConfirmation => 'قيد التأكيد';
 	@override String get refusTitre => 'المدفوعات يتولاها صاحب حساب الأسرة';
 	@override String get refusPhrase => 'صاحب حساب الأسرة وحده يرى سجل المدفوعات.';
+	@override String get echec => 'تعذّر تحميل مدفوعاتك';
 }
 
 // Path: compte.tuteur.pagePreferences
@@ -22394,6 +22448,8 @@ class _Traductions$tc$coran$echecPage$ar extends Traductions$tc$coran$echecPage$
 	@override String get integrite => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر معلّمك.';
 	@override String get serveurEleveVous => 'تلقّت الأكاديمية طلبك لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر معلّمك.';
 	@override String get integriteEleveVous => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر معلّمك.';
+	@override String get serveurEnseignant => 'تلقّت الأكاديمية طلبك لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر الإدارة.';
+	@override String get integriteEnseignant => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر الإدارة.';
 	@override String get inconnue => 'أعد المحاولة.';
 	@override String get inconnueVous => 'أعد المحاولة.';
 	@override String get horsLigne => 'تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.';
@@ -23373,7 +23429,7 @@ class _Traductions$com$socle$navigation$ar extends Traductions$com$socle$navigat
 	@override String get messages => _root.com.socle.lexique.messages;
 	@override String get communaute => _root.com.socle.lexique.communaute;
 	@override String get communications => 'الاتصالات';
-	@override String get communicationsDetail => 'الإعلانات والإشراف ورسائل الصفوف';
+	@override String get communicationsDetail => 'الإعلانات والإشراف ورسائل الفصول';
 	@override String get ongletAnnonces => 'الإعلانات';
 	@override String get ongletModeration => 'الإشراف';
 	@override String get ongletMessages => _root.com.socle.lexique.messages;
@@ -24802,7 +24858,7 @@ class _Traductions$admin$candidatures$detail$ar extends Traductions$admin$candid
 	@override late final _Traductions$admin$candidatures$detail$cartes$ar cartes = _Traductions$admin$candidatures$detail$cartes$ar._(_root);
 	@override String get controles => 'الفحوص';
 	@override String get entretien => 'المقابلة';
-	@override String get affectation => 'التعيين في الصفوف';
+	@override String get affectation => 'التعيين في الفصول';
 	@override String get courriels => 'الرسائل الإلكترونية';
 	@override String get pieceEchec => 'تعذّرت قراءة وثيقة الهوية. أعد المحاولة.';
 	@override String get pieceSansCompte => 'لا يوجد بعد حساب مرتبط بهذا الترشح: تُرفع الوثيقة بعد التسجيل.';
@@ -24908,7 +24964,7 @@ class _Traductions$admin$candidatures$consequences$ar extends Traductions$admin$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get accueillir => 'يُفعَّل حساب التدريس ويُفتح فضاؤه. لا يدرّس إلا بعد تعيينه في صف.';
+	@override String get accueillir => 'يُفعَّل حساب التدريس ويُفتح فضاؤه. لا يدرّس إلا بعد تعيينه في فصل.';
 	@override String get admettre => 'ينتقل طلب الترشح إلى قاعة التحقق والمقابلة.';
 	@override String get confirmerMoyen => 'تتيح هذه الوسيلة لرواية صرف الراتب في بلد الشخص.';
 	@override String get ecarterMoyen => 'لا تُعتمد هذه الوسيلة بعد الآن. وإن لم تبقَ وسيلة ممكنة، ينتظر طلب الترشح حتى تصبح إحداها ممكنة.';
@@ -25476,7 +25532,7 @@ class _Traductions$admin$importInscriptions$motif$ar extends Traductions$admin$i
 	@override String doublonAdresse({required Object autre}) => 'العنوان نفسه في السطر ⁨${autre}⁩: يشكّل السطران أسرة واحدة.';
 	@override String doublonPersonne({required Object autre}) => 'الشخص نفسه في السطر ⁨${autre}⁩: سيُستورد مرة واحدة فقط.';
 	@override String get dateFuture => 'تاريخ الميلاد في المستقبل.';
-	@override String get ageTropJeune => 'هذا الشخص أصغر من الحد الأدنى لسنّ الصفوف.';
+	@override String get ageTropJeune => 'هذا الشخص أصغر من الحد الأدنى لسنّ الفصول.';
 	@override String get adulteTropJeune => 'هذا الشخص المذكور كبالغ قاصر.';
 	@override String get foyerSansAdulte => 'لم يُذكر أي بالغ لهذه الأسرة من القاصرين.';
 	@override String get serveur => 'هذا السطر مرفوض.';
@@ -26721,8 +26777,8 @@ class _Traductions$admin$groupes$cahiers$ar extends Traductions$admin$groupes$ca
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get lien => 'عرض دفاتر الفصل';
-	@override String get titre => 'دفاتر الفصل';
+	@override String get lien => 'عرض دفاتر الفصل السابقة';
+	@override String get titre => 'دفاتر الفصل السابقة';
 	@override String get aide => 'للقراءة فقط. تُسجَّل كل مرة يُفتح فيها دفتر في سجل التدقيق مع اسمك.';
 	@override String get filtre => 'الحالة';
 	@override String get filtreTous => 'كل الحالات';
@@ -26743,7 +26799,7 @@ class _Traductions$admin$groupes$cahiers$ar extends Traductions$admin$groupes$ca
 	@override String get rubriqueTravail => 'ما يجب تحضيره';
 	@override String get rubriqueObjectif => 'هدف شخصي';
 	@override String get rubriqueSuite => 'ما تقرر للمتابعة';
-	@override String get rubriqueMotif => 'سبب الاستثناء';
+	@override String get rubriqueMotif => 'سبب احتسابه حاضرًا';
 }
 
 // Path: admin.groupes.partage
@@ -26755,7 +26811,7 @@ class _Traductions$admin$groupes$partage$ar extends Traductions$admin$groupes$pa
 	// Translations
 	@override String get titre => 'مشاركة التقارير التربوية';
 	@override String get interrupteur => 'المشاركة التلقائية مع الأسر';
-	@override String get aide => 'ترى الأسر الملاحظات القابلة للمشاركة بعد اعتماد الدفتر. تبقى الملاحظات الداخلية خاصة.';
+	@override String get aide => 'ترى الأسر الملاحظات القابلة للمشاركة بعد إرسال ملخّص نهاية الحصة. وتبقى الملاحظات الداخلية خاصة.';
 	@override String get priorite => 'استثناء الطالب ← الفصل ← الإعداد الافتراضي';
 	@override String get gererExceptions => 'إدارة الاستثناءات الفردية';
 	@override String get indisponible => 'إعداد المشاركة غير متاح بعد.';
@@ -27227,6 +27283,19 @@ class _Traductions$admin$journal$evenements$ar extends Traductions$admin$journal
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get presenceCorrigee => 'تصحيح الحضور من المعلّم';
+	@override String get creneauClasseModifie => 'تغيير موعد فصل';
+	@override String get eleveAjouteClasse => 'إضافة طالب إلى فصل';
+	@override String get secondAppareil => 'طلب جهاز ثانٍ في القاعة';
+	@override String get microCoupe => 'كتم الميكروفون في القاعة';
+	@override String get remplacementPris => 'تولّى البديل الحصة';
+	@override String get remplacementPret => 'البديل جاهز';
+	@override String get remplacementPrevenu => 'إرسال تنبيه البديل';
+	@override String get seanceReporteeNouvelleDate => 'تحديد موعد جديد للحصة';
+	@override String get seanceReporteeRelance => 'تذكير باختيار الموعد الجديد';
+	@override String get seanceSansEleve => 'حصة لم يحضرها أي طالب';
+	@override String get seanceClotureeAuto => 'إغلاق الحصة تلقائيًّا';
+	@override String get seanceReporteeAuto => 'تأجيل الحصة تلقائيًّا';
 	@override String get observationEntree => 'بدأت زيارة متابعة';
 	@override String get observationSortie => 'انتهت زيارة متابعة';
 	@override String get observationPolitiqueGroupeModifiee => 'عُدِّلت قواعد متابعة الفصل';
@@ -27281,7 +27350,7 @@ class _Traductions$admin$suppressions$retraits$ar extends Traductions$admin$supp
 		other: 'كان قد غادر ⁨${n}⁩ فصلًا: لم يُعَد إليها. أضفه إلى فصل من الفصول.',
 	);
 	@override late final _Traductions$admin$suppressions$retraits$refus$ar refus = _Traductions$admin$suppressions$retraits$refus$ar._(_root);
-	@override String get voirPlus => 'عرض مزيد من الحسابات المحذوفة';
+	@override String get classesTitre => 'ليس في أي فصل حاليًا';
 }
 
 // Path: admin.ficheEleve.introuvable
@@ -27350,13 +27419,13 @@ class _Traductions$admin$ficheEleve$classe$ar extends Traductions$admin$ficheEle
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الحلقة';
-	@override String get titrePlusieurs => 'الحلقات';
-	@override String get aucune => 'هذا الطالب ليس في أي حلقة حاليًا.';
+	@override String get titre => 'الفصل';
+	@override String get titrePlusieurs => 'الفصول';
+	@override String get aucune => 'هذا الطالب ليس في أي فصل حاليًا.';
 	@override String get enseignant => 'المعلّم';
 	@override String get sansEnseignant => 'لم يُعيَّن معلّم بعد';
 	@override String get horaire => 'الموعد';
-	@override String get depuis => 'في الحلقة منذ';
+	@override String get depuis => 'في الفصل منذ';
 }
 
 // Path: admin.ficheEleve.presences
@@ -27384,7 +27453,7 @@ class _Traductions$admin$ficheEleve$progression$ar extends Traductions$admin$fic
 
 	// Translations
 	@override String get titre => 'التقدّم';
-	@override String get aucune => 'لا مرحلة بعد: الطالب ليس في أي حلقة، أو ينتظر مقابلة القراءة.';
+	@override String get aucune => 'لا مرحلة بعد: الطالب ليس في أي فصل، أو ينتظر مقابلة القراءة.';
 	@override String get etape => 'المرحلة الحالية';
 	@override String ordre({required Object ordre}) => 'المرحلة ⁨${ordre}⁩';
 	@override String get depuis => 'في المرحلة منذ';
@@ -30251,9 +30320,9 @@ class _Traductions$recrutement$invitations$comptable$ar extends Traductions$recr
 	@override String get sousTitrePage => 'اختر دور الشخص، ثم أدخل عنوانه. كل رمز يُستعمل مرة واحدة وتنتهي صلاحيته.';
 	@override String get choixQuestion => 'ما دور هذا الشخص؟';
 	@override String get enseignantTitre => 'معلم';
-	@override String get enseignantExplication => 'يدرّس الصفوف. بعد تسجيله، يوقّع عقده قبل أول حصة له.';
+	@override String get enseignantExplication => 'يدرّس الفصول. بعد تسجيله، يوقّع عقده قبل أول حصة له.';
 	@override String get comptableTitre => 'محاسب';
-	@override String get comptableExplication => 'يتابع المدفوعات والتحصيلات والخزينة. لا يدرّس أي صف.';
+	@override String get comptableExplication => 'يتابع المدفوعات والتحصيلات والخزينة. لا يدرّس أي فصل.';
 	@override String get champEmail => 'عنوان البريد الإلكتروني للمحاسب';
 	@override String creee({required Object code}) => 'أُنشئت الدعوة. أرسل هذا الرمز إلى المحاسب: ⁨${code}⁩';
 	@override String get doubleVerification => 'لم يُرسل شيء: دعوة محاسب تتطلب التحقق المزدوج. فعّله من الحساب > الأمان، ثم أعد المحاولة.';
@@ -32385,7 +32454,7 @@ class _Traductions$avis$admin$retour$ar extends Traductions$avis$admin$retour$fr
 	@override String get introuvable => 'هذا الرأي لم يعد موجودًا. تم تحديث القائمة.';
 	@override String get motifManque => 'السبب ناقص. اختر سببًا.';
 	@override String get refus => 'الإدارة المتصلة وحدها تستطيع البت في رأي.';
-	@override String get echec => 'تعذّر تأكيد القرار. أُعيدت قراءة القائمة: تحقق من حالة الرأي قبل أن تحاول من جديد.';
+	@override String get echec => 'تعذّر تأكيد القرار. تحقق من حالة الرأي في القائمة قبل أن تحاول من جديد.';
 	@override String get horsLigne => 'لم يُرسل شيء: الشبكة غير متوفرة. أعد المحاولة عند عودتها.';
 }
 
@@ -32426,7 +32495,7 @@ class _Traductions$avis$admin$liens$ar extends Traductions$avis$admin$liens$fr {
 	@override String get fermerAction => 'إغلاق الرابط';
 	@override String get fermerRester => 'عدم تغيير شيء';
 	@override String get fermeOk => 'تم إغلاق الرابط.';
-	@override String get fermeEchec => 'لم يتأكد الإغلاق. أُعيدت قراءة القائمة: تحقق من حالة الرابط.';
+	@override String get fermeEchec => 'لم يتأكد الإغلاق. تحقق من حالة الرابط في القائمة.';
 	@override String get vide => 'لا توجد روابط حتى الآن. أنشئ رابطًا لجمع الآراء.';
 	@override String get erreur => 'تعذّر تحميل الروابط. أعد المحاولة.';
 	@override String get sansDonnees => 'تعذّر تحميل الروابط';
@@ -32483,7 +32552,6 @@ class _Traductions$courriels$admin$file$ar extends Traductions$courriels$admin$f
 	@override late final _Traductions$courriels$admin$file$filtre$ar filtre = _Traductions$courriels$admin$file$filtre$ar._(_root);
 	@override late final _Traductions$courriels$admin$file$statut$ar statut = _Traductions$courriels$admin$file$statut$ar._(_root);
 	@override late final _Traductions$courriels$admin$file$origine$ar origine = _Traductions$courriels$admin$file$origine$ar._(_root);
-	@override String get messageAuto => 'رسالة تلقائية';
 	@override late final _Traductions$courriels$admin$file$champs$ar champs = _Traductions$courriels$admin$file$champs$ar._(_root);
 	@override String get actualiser => 'تحديث';
 	@override String get reessayer => 'إعادتها إلى الطابور';
@@ -33177,7 +33245,7 @@ class _Traductions$candidatsFlux$file$reglage$ar extends Traductions$candidatsFl
 
 	// Translations
 	@override String get libelle => 'عدد الرسائل من هذا النوع في اليوم';
-	@override String get aide => 'من 1 إلى 2000. الرسائل المتعلقة بحساب أو صف أو تسجيل أو دفع تُرسَل دائمًا دون انتظار.';
+	@override String get aide => 'من 1 إلى 2000. الرسائل المتعلقة بحساب أو فصل أو تسجيل أو دفع تُرسَل دائمًا دون انتظار.';
 	@override String get enregistrer => 'حفظ الإعداد';
 	@override String enregistre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'سُجِّل الإعداد.',
@@ -33879,17 +33947,17 @@ class _Traductions$ge$vitrine$file$ar extends Traductions$ge$vitrine$file$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الصفوف التي اختارتها العائلات';
-	@override String get intro => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.';
-	@override String get erreur => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.';
-	@override String get vide => 'لا يوجد اختيار صف في الانتظار';
-	@override String get videDetail => 'حين تختار عائلة صفًّا في الواجهة يصل اختيارها إلى هنا.';
+	@override String get titre => 'الفصول التي اختارتها العائلات';
+	@override String get intro => 'كل سطر طالب اختارت عائلته فصلًا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الفصل قادرًا على استقباله.';
+	@override String get erreur => 'تعذّرت قراءة قائمة الفصول المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.';
+	@override String get vide => 'لا يوجد اختيار فصل في الانتظار';
+	@override String get videDetail => 'حين تختار عائلة فصلًا في الواجهة يصل اختيارها إلى هنا.';
 	@override String get placer => 'تعيين';
 	@override String placerPour({required Object prenom, required Object classe}) => 'تعيين ⁨${prenom}⁩ في ⁨${classe}⁩';
 	@override String get eleveSansNom => 'طالب';
 	@override String places({required Object effectif, required Object max}) => 'المقاعد المشغولة: ⁨${effectif}⁩ من ⁨${max}⁩';
-	@override String classe({required Object classe}) => 'الصف المختار: ⁨${classe}⁩';
-	@override String get dejaEnClasse => 'هذا الطالب في صف بالفعل: يبقى طلبه مفتوحًا، وملفّه يبيّن أين هو.';
+	@override String classe({required Object classe}) => 'الفصل المختار: ⁨${classe}⁩';
+	@override String get dejaEnClasse => 'هذا الطالب في فصل بالفعل: يبقى طلبه مفتوحًا، وملفّه يبيّن أين هو.';
 	@override String get ouvrirDossier => 'فتح الملف';
 	@override String get voirVitrine => 'ما تراه العائلة';
 	@override String get droit => 'التعيين غير متاح لحسابكم: تتولاه الإدارة عنكم.';
@@ -33899,8 +33967,8 @@ class _Traductions$ge$vitrine$file$ar extends Traductions$ge$vitrine$file$fr {
 	@override String fait({required Object prenom, required Object classe}) => 'تم تعيين ⁨${prenom}⁩ في ⁨${classe}⁩. تم تأكيد الطلب.';
 	@override String get nonConfirme => 'لم يتأكد التعيين. أعيدوا تحميل القائمة لرؤية الحالة الفعلية قبل المحاولة من جديد.';
 	@override String get refusTitre => 'رُفض التعيين';
-	@override String refusAutres({required Object prenom}) => 'الصفوف الأخرى التي يقترحها المحرّك لـ ⁨${prenom}⁩';
-	@override String get refusAucune => 'لا يقترح المحرّك صفًّا آخر في الوقت الحالي.';
+	@override String refusAutres({required Object prenom}) => 'الفصول الأخرى التي يقترحها المحرّك لـ ⁨${prenom}⁩';
+	@override String get refusAucune => 'لا يقترح المحرّك فصلًا آخر في الوقت الحالي.';
 	@override String refusSuite({required Object prenom}) => 'لتعيين ⁨${prenom}⁩ في مكان آخر افتحوا ملفّه: يبقى طلب العائلة مفتوحًا.';
 	@override String jourHeure({required Object jour, required Object heure}) => '⁨${jour}⁩ ⁨${heure}⁩';
 }
@@ -33923,7 +33991,7 @@ class _Traductions$ge$vitrine$apercu$ar extends Traductions$ge$vitrine$apercu$fr
 	@override String get conseillee => 'مقترحة';
 	@override String avec({required Object titre}) => 'مع ⁨${titre}⁩';
 	@override String get heureSaison => 'تتغيّر الساعة حسب الموسم';
-	@override String get prerequisPhoto => 'صورة الطفل ناقصة: على عائلته إضافتها قبل اختيار صف.';
+	@override String get prerequisPhoto => 'صورة الطفل ناقصة: على عائلته إضافتها قبل اختيار فصل.';
 	@override String prerequisAutre({required Object code}) => 'ينقص شرط قبل أن تتمكن العائلة من الاختيار: ⁨${code}⁩.';
 	@override String get plus => 'عرض البطاقات التالية';
 	@override String get fermer => 'إغلاق';
@@ -33940,7 +34008,7 @@ class _Traductions$ge$vitrine$interrupteur$ar extends Traductions$ge$vitrine$int
 	// Translations
 	@override String get titre => 'التعيين المباشر من العائلة';
 	@override String get detail => 'إذا فُعّل، تُعيَّن العائلة بنقرة واحدة على بطاقة دون الإدارة، ويبدأ الدفع الأول فورًا. وإذا أُطفئ، فاختيار العائلة طلب تعيّنه الإدارة بنقرة واحدة.';
-	@override String get nonBranche => 'غير موصول بالخادم بعد: يبقى المفتاح مطفأً. اليوم، اختيار بطاقة يرسل طلبًا تعيّنونه بنقرة واحدة في «صفوف للفتح».';
+	@override String get nonBranche => 'غير موصول بالخادم بعد: يبقى المفتاح مطفأً. اليوم، اختيار بطاقة يرسل طلبًا تعيّنونه بنقرة واحدة في «فصول للفتح».';
 	@override String get eteint => 'مطفأ';
 	@override String get allume => 'مفعّل';
 	@override String get avertissement => 'إذا فُعّل، تُعيَّن العائلة دون موافقتكم. لا تفعّلوه إلا بعد عشرة تعيينات فعلية دون خطأ.';
@@ -34610,7 +34678,7 @@ class _Traductions$ge$inscriptions$vide$ar extends Traductions$ge$inscriptions$v
 	// Translations
 	@override String get aDecider => 'لا طلب للبتّ فيه.';
 	@override String get aCompleter => 'لا طلب ينتظر توضيحات.';
-	@override String get acceptees => 'لا طلب مقبول فيه طالب بلا صف.';
+	@override String get acceptees => 'لا طلب مقبول فيه طالب بلا فصل.';
 	@override String get refusees => 'لا طلب مرفوض.';
 	@override String get retirees => 'لا طلب مسحوب.';
 	@override String get interrompues => 'لا تسجيل متوقف.';
@@ -34634,17 +34702,17 @@ class _Traductions$ge$inscriptions$selection$ar extends Traductions$ge$inscripti
 	);
 	@override String get relacher => 'إلغاء كل الاختيار';
 	@override String placer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'وضع ⁨${n}⁩ طالب في صف',
-		one: 'وضع طالب واحد في صف',
-		two: 'وضع طالبَين في صف',
-		few: 'وضع ⁨${n}⁩ طلاب في صفوف',
-		many: 'وضع ⁨${n}⁩ طالبًا في صفوف',
-		other: 'وضع ⁨${n}⁩ طالب في صفوف',
+		zero: 'وضع ⁨${n}⁩ طالب في فصل',
+		one: 'وضع طالب واحد في فصل',
+		two: 'وضع طالبَين في فصل',
+		few: 'وضع ⁨${n}⁩ طلاب في فصول',
+		many: 'وضع ⁨${n}⁩ طالبًا في فصول',
+		other: 'وضع ⁨${n}⁩ طالب في فصول',
 	);
 	@override String get ecrire => 'كتابة بريد إلكتروني';
 	@override String get retiree => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.';
 	@override String cocher({required Object nom}) => 'اختيار طلب ⁨${nom}⁩';
-	@override String get rien => 'لا طالب في هذا الاختيار ينتظر صفًا.';
+	@override String get rien => 'لا طالب في هذا الاختيار ينتظر فصلًا.';
 }
 
 // Path: ge.inscriptions.dossier
@@ -34666,7 +34734,7 @@ class _Traductions$ge$inscriptions$dossier$ar extends Traductions$ge$inscription
 	@override String get responsable => 'المسؤول عن الملف';
 	@override String get aucunResponsable => 'لا مسؤول';
 	@override String decidePar({required Object par, required Object le}) => 'بتّ فيها ⁨${par}⁩، في ⁨${le}⁩';
-	@override String get aPlacer => 'للوضع في صف';
+	@override String get aPlacer => 'للوضع في فصل';
 	@override String eleveLigne({required Object prenom, required Object phase}) => '⁨${prenom}⁩: ⁨${phase}⁩';
 }
 
@@ -34678,12 +34746,12 @@ class _Traductions$ge$inscriptions$gestes$ar extends Traductions$ge$inscriptions
 
 	// Translations
 	@override String get accepter => 'قبول';
-	@override String get accepterEtPlacer => 'قبول ووضع في صف';
-	@override String get placer => 'وضع في صف';
-	@override String get accepterConsequence => 'يُفتح الحساب ويُرسل فورًا بريد «تم قبول طلبكم». يمكن وضع كل طالب في صف الآن أو لاحقًا.';
+	@override String get accepterEtPlacer => 'قبول ووضع في فصل';
+	@override String get placer => 'وضع في فصل';
+	@override String get accepterConsequence => 'يُفتح الحساب ويُرسل فورًا بريد «تم قبول طلبكم». يمكن وضع كل طالب في فصل الآن أو لاحقًا.';
 	@override String fait({required Object nom}) => 'تم قبول طلب ⁨${nom}⁩؛ البريد في الطريق.';
-	@override String get motifAccepterPlacer => 'قبول ووضع في صف من صفحة التسجيلات';
-	@override String get motifPlacer => 'وضع في صف من صفحة التسجيلات';
+	@override String get motifAccepterPlacer => 'قبول ووضع في فصل من صفحة التسجيلات';
+	@override String get motifPlacer => 'وضع في فصل من صفحة التسجيلات';
 }
 
 // Path: ge.inscriptions.ecrire
@@ -34748,28 +34816,28 @@ class _Traductions$ge$moteurs$raisons$ar extends Traductions$ge$moteurs$raisons$
 	@override String get candidat_hors_nos_enseignants => 'ليس ضمن فريق المعلمين بعد';
 	@override String get creneau_en_formation => 'موعد قيد التكوين: الفصل لم يُفتح بعد';
 	@override String get langue_de_secours => 'باللغة الاحتياطية للطالب';
-	@override String get remplissage => 'الصف يمتلئ جيدًا';
-	@override String get enseignant_attitre => 'صف له معلّم ثابت';
-	@override String get classe_sans_enseignant => 'صف بانتظار معلّم';
+	@override String get remplissage => 'الفصل يمتلئ جيدًا';
+	@override String get enseignant_attitre => 'فصل له معلّم ثابت';
+	@override String get classe_sans_enseignant => 'فصل بانتظار معلّم';
 	@override String get fratrie_enseignant => 'معلّم غير معلّم الأخ أو الأخت';
-	@override String get classe_pleine => 'الصف ممتلئ';
+	@override String get classe_pleine => 'الفصل ممتلئ';
 	@override String get photo_enfant_manquante => 'صورة الطفل ناقصة';
 	@override String get pas_encore_accepte => 'يجب قبول الطلب أولًا';
 	@override String get genre_inconnu => 'النوع غير معروف';
 	@override String get compte_non_valide => 'الحساب لم يعد صالحًا';
 	@override String get famille_en_dette => 'على العائلة دين مفتوح';
-	@override String get deja_en_classe => 'الطالب في صف بالفعل';
-	@override String get fratrie_meme_classe => 'أخ أو أخت في هذا الصف بالفعل';
-	@override String get genre_incompatible => 'نوع الصف لا يناسب';
-	@override String get type_incompatible => 'فئة الصف لا تناسب';
+	@override String get deja_en_classe => 'الطالب في فصل بالفعل';
+	@override String get fratrie_meme_classe => 'أخ أو أخت في هذا الفصل بالفعل';
+	@override String get genre_incompatible => 'نوع الفصل لا يناسب';
+	@override String get type_incompatible => 'فئة الفصل لا تناسب';
 	@override String get horaire_impossible => 'يتزامن مع حصة مقرّرة';
 	@override String get horaire_eloigne => 'موعد بعيد عن المطلوب';
 	@override String get horaire_decale_selon_saison => 'فارق الموعد يتغير بحسب الموسم';
 	@override String get horaire_sans_rapport => 'لا موعد مشترك مع المطلوب';
 	@override String get horaire_par_disponibilites => 'بحسب الأوقات المعلنة';
-	@override String get public_different => 'فئة الصف مختلفة';
-	@override String get genre_classe_a_regler => 'نوع الصف يحتاج إلى ضبط';
-	@override String get mixite_enfants_fermee => 'الصفوف المختلطة للأطفال معطّلة';
+	@override String get public_different => 'فئة الفصل مختلفة';
+	@override String get genre_classe_a_regler => 'نوع الفصل يحتاج إلى ضبط';
+	@override String get mixite_enfants_fermee => 'الفصول المختلطة للأطفال معطّلة';
 	@override String get mixite_enfants_tranche => 'الفصل المختلط للأطفال مخصص لمن هم بين 6 و13 سنة';
 	@override String get tranche_age_trop_eloignee => 'الفئة العمرية بعيدة جدًا';
 	@override String get horaire_de_nuit => 'موعد ليلي لهذا الشخص';
@@ -34778,14 +34846,14 @@ class _Traductions$ge$moteurs$raisons$ar extends Traductions$ge$moteurs$raisons$
 	@override String get niveau_eloigne => 'مستوى بعيد';
 	@override String get age_meme_tranche => 'الفئة العمرية نفسها';
 	@override String get age_tranche_voisine => 'فئة عمرية مجاورة';
-	@override String get age_classe_vide => 'الصف فارغ: لا يُعتدّ بالعمر';
+	@override String get age_classe_vide => 'الفصل فارغ: لا يُعتدّ بالعمر';
 	@override String get age_inconnu => 'العمر غير معروف';
-	@override String get place_derniere => 'آخر مكان في الصف';
-	@override String get classe_vide => 'صف لا يزال فارغًا';
+	@override String get place_derniere => 'آخر مكان في الفصل';
+	@override String get classe_vide => 'فصل لا يزال فارغًا';
 	@override String get langue_identique => 'لغة الدرس نفسها';
 	@override String get langue_inconnue => 'اللغة غير معروفة';
 	@override String get enseignant_en_place => 'المعلّم موجود';
-	@override String get en_attente_enseignant => 'صف بانتظار معلّم';
+	@override String get en_attente_enseignant => 'فصل بانتظار معلّم';
 	@override String get meme_enseignant_que_la_fratrie => 'المعلّم نفسه الذي يدرّس الأخ أو الأخت';
 	@override String get enseignant_different_de_la_fratrie => 'معلّم غير معلّم الأخ أو الأخت';
 	@override String get fratrie_enseignant_inconnu => 'معلّم الأخ أو الأخت غير معروف';
@@ -35020,8 +35088,8 @@ class _Traductions$ge$eleves$phases$ar extends Traductions$ge$eleves$phases$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get accepteSansClasse => 'بلا حلقة';
-	@override String get enClasse => 'في حلقة';
+	@override String get accepteSansClasse => 'بلا فصل';
+	@override String get enClasse => 'في فصل';
 	@override String get enPause => 'في استراحة';
 	@override String get suspendu => 'الوصول موقوف';
 	@override String get parti => 'غادر';
@@ -35132,8 +35200,8 @@ class _Traductions$ge$comptes$etapes$ar extends Traductions$ge$comptes$etapes$fr
 	@override String get apercuChargement => 'جارٍ حساب ما سيتغيّر…';
 	@override String get apercuErreur => 'تعذّر حساب المعاينة. لم يتغيّر شيء. حاولوا بعد قليل.';
 	@override String get blocageTitre => 'هذا الإجراء غير ممكن حاليًا';
-	@override String get aucunEffet => 'لا أثر آخر على الحلقات أو الفواتير أو المحادثات.';
-	@override String classesQuittees({required Object n}) => 'حلقات يغادرها: ⁨${n}⁩';
+	@override String get aucunEffet => 'لا أثر آخر على الفصول أو الفواتير أو المحادثات.';
+	@override String classesQuittees({required Object n}) => 'فصول يغادرها: ⁨${n}⁩';
 	@override String facturesAnnulees({required Object n}) => 'فواتير قادمة تُلغى: ⁨${n}⁩';
 	@override String get factureMois => 'فاتورة الشهر الحالي لا تُمسّ.';
 	@override String get coteTitre => 'من جهتها';
@@ -35154,13 +35222,13 @@ class _Traductions$ge$comptes$etapes$ar extends Traductions$ge$comptes$etapes$fr
 	@override String factureDetail({required Object mois, required Object montant}) => 'فاتورة ⁨${mois}⁩ تُلغى: ⁨${montant}⁩';
 	@override String seancesConservees({required Object n}) => 'حصص تبقى على الملف المُزال: ⁨${n}⁩';
 	@override String facturesRestentAnnulees({required Object n}) => 'فواتير ملغاة تبقى ملغاة: ⁨${n}⁩';
-	@override String classesNonRetablies({required Object n}) => 'حلقات يجب استئنافها: ⁨${n}⁩';
+	@override String classesNonRetablies({required Object n}) => 'فصول يجب استئنافها: ⁨${n}⁩';
 	@override String get langueManque => 'اختاروا لغة الدرس ثم تابعوا.';
 	@override String get gardeManque => 'اختاروا الملف الذي يبقى ثم تابعوا.';
 	@override String factureSansEquivalent({required Object mois}) => 'فاتورة ⁨${mois}⁩: موجودة على هذا الملف وحده';
 	@override String get boursesFermees => 'أُغلقت منحة الملف المُزال (للملف الذي يبقى المنحة نفسها)';
 	@override String rangARevoir({required Object mois}) => 'خصم الإخوة للملف الذي يبقى يحتاج إلى مراجعة لشهر ⁨${mois}⁩.';
-	@override String seancesHorsClasse({required Object n}) => 'أماكن في حصص قادمة خارج الحلقات، لم تُمسّ: ⁨${n}⁩';
+	@override String seancesHorsClasse({required Object n}) => 'أماكن في حصص قادمة خارج الفصول، لم تُمسّ: ⁨${n}⁩';
 	@override String pausesNonRetablies({required Object n}) => 'استراحات ملغاة لا تعود: ⁨${n}⁩';
 	@override late final _Traductions$ge$comptes$etapes$historique$ar historique = _Traductions$ge$comptes$etapes$historique$ar._(_root);
 }
@@ -37495,8 +37563,6 @@ class _Traductions$admin$finance$reglagesPaie$point$ar extends Traductions$admin
 	// Translations
 	@override String get titre => 'نقطة نهاية الحصة';
 	@override String resume({required Object heures, required Object n}) => 'يمكن تصحيحها خلال ⁨${heures}⁩ س بعد الإرسال · «تابَعَ» تُحتسب ⁨${n}⁩ مرة في الأسبوع على الأكثر';
-	@override String get cahierOui => 'تقوم مقام الدفتر';
-	@override String get cahierNon => 'لا تقوم مقام الدفتر';
 	@override String get changer => 'تغيير إعدادات النقطة';
 	@override String get intro => 'تسري هذه الإعدادات على كل الفصول، للنقاط المرسلة من الآن.';
 	@override String get heures => 'مهلة تصحيح نقطة مرسلة';
@@ -37509,8 +37575,6 @@ class _Traductions$admin$finance$reglagesPaie$point$ar extends Traductions$admin
 	@override String aSuiviValeur({required Object n}) => '⁨${n}⁩ في الأسبوع';
 	@override String get aSuiviMoins => 'مرة أقل';
 	@override String get aSuiviPlus => 'مرة أكثر';
-	@override String get cahier => 'النقطة تقوم مقام الدفتر';
-	@override String get cahierDetail => 'الحصة التي لها نقطة لا تنتظر دفترها بعد ذلك.';
 	@override String get confirmer => 'تطبيق الإعدادات';
 	@override String get attente => 'جارٍ إرسال الإعدادات…';
 	@override String get erreurValeur => 'رفضت أكاديمية الرواية هذه الإعدادات: إحدى القيم خارج حدودها. تحقّقوا من المهلة (1 إلى 168 ساعة) ومن «تابَعَ» (0 إلى 7).';
@@ -39671,7 +39735,7 @@ class _Traductions$courriels$admin$file$retour$ar extends Traductions$courriels$
 	// Translations
 	@override String get relance => 'أُعيدت إلى الطابور. الإرسال خلال دقيقة.';
 	@override String get introuvable => 'لم تعد هذه الرسالة قابلة لإعادة المحاولة. تم تحديث القائمة.';
-	@override String get echec => 'لم تتأكد إعادتها إلى الطابور. أُعيدت قراءة القائمة: تحقق من حالة الرسالة قبل أن تحاول من جديد.';
+	@override String get echec => 'لم تتأكد إعادتها إلى الطابور. تحقق من حالة الرسالة في القائمة قبل أن تحاول من جديد.';
 	@override String get refus => 'الإدارة المتصلة وحدها تستطيع إعادة إرسال رسالة.';
 	@override String get horsLigne => 'لم يُرسل شيء: الشبكة غير متوفرة. أعد المحاولة عند عودتها.';
 }
@@ -40341,17 +40405,17 @@ class _Traductions$ge$eleves$dossier$placement$ar extends Traductions$ge$eleves$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الإدراج في حلقة';
-	@override String get parti => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.';
-	@override String get ouvrirClasse => 'فتح الحلقة';
-	@override String get transferer => 'النقل إلى حلقة موازية';
-	@override String get retirer => 'إخراج من الحلقة';
+	@override String get titre => 'الإدراج في فصل';
+	@override String get parti => 'غادر هذا الطالب: لم يعد مدرجًا في فصل.';
+	@override String get ouvrirClasse => 'فتح الفصل';
+	@override String get transferer => 'النقل إلى فصل موازٍ';
+	@override String get retirer => 'إخراج من الفصل';
 	@override String get photoTitre => 'صورة الطفل ناقصة';
 	@override String get photoPhrase => 'صورة الطفل ناقصة: اطلبوها من وليّ الأمر، أو أوقفوا هذه القاعدة في الإعدادات، الخصائص.';
-	@override String get intro => 'يرتّب الخادم الحلقات. لا شيء مخفي: الحلقات غير المناسبة في الأسفل مع السبب.';
-	@override String get aucunConseil => 'لا توجد حلقة موصى بها حاليًا.';
-	@override String get aucuneClasse => 'لا توجد حلقة للاقتراح حاليًا.';
-	@override String get conseilErreur => 'تعذّرت قراءة الحلقات الموصى بها. لم يُدرج شيء. أعيدوا التحميل للمحاولة.';
+	@override String get intro => 'يرتّب الخادم الفصول. لا شيء مخفي: الفصول غير المناسبة في الأسفل مع السبب.';
+	@override String get aucunConseil => 'لا يوجد فصل موصى به حاليًا.';
+	@override String get aucuneClasse => 'لا يوجد فصل للاقتراح حاليًا.';
+	@override String get conseilErreur => 'تعذّرت قراءة الفصول الموصى بها. لم يُدرج شيء. أعيدوا التحميل للمحاولة.';
 	@override String get bandeConseille => 'موصى بها';
 	@override String get bandePossible => 'ممكنة أيضًا';
 	@override String get bandeNeConvientPas => 'غير مناسبة';
@@ -40369,26 +40433,26 @@ class _Traductions$ge$eleves$dossier$placement$ar extends Traductions$ge$eleves$
 	@override String get pourquoi => 'لماذا؟';
 	@override String get reduire => 'طيّ';
 	@override String get placer => 'الإدراج هنا';
-	@override String get confirmer => 'الإدراج في هذه الحلقة';
+	@override String get confirmer => 'الإدراج في هذا الفصل';
 	@override String get reserveTitre => 'للعلم قبل الإدراج';
-	@override String reservePhrase({required Object liste, required Object prenom, required Object classe}) => 'لهذه الحلقة تحفّظات: ⁨${liste}⁩. هل تدرجون ⁨${prenom}⁩ في ⁨${classe}⁩ رغم ذلك؟';
+	@override String reservePhrase({required Object liste, required Object prenom, required Object classe}) => 'لهذا الفصل تحفّظات: ⁨${liste}⁩. هل تدرجون ⁨${prenom}⁩ في ⁨${classe}⁩ رغم ذلك؟';
 	@override String get motifLibelle => 'السبب (يُحفظ في السجل)';
 	@override String get motifPlacer => 'إدراج من ملف الطالب';
 	@override String get motifRetirer => 'إخراج من ملف الطالب';
-	@override String retirerTitre({required Object prenom}) => 'إخراج ⁨${prenom}⁩ من حلقته؟';
-	@override String retirerPhrase({required Object prenom}) => 'يعود ⁨${prenom}⁩ إلى «بلا حلقة» ويغادر الحصص القادمة لهذه الحلقة.';
-	@override String get retirerAction => 'إخراج من الحلقة';
+	@override String retirerTitre({required Object prenom}) => 'إخراج ⁨${prenom}⁩ من فصله؟';
+	@override String retirerPhrase({required Object prenom}) => 'يعود ⁨${prenom}⁩ إلى «بلا فصل» ويغادر الحصص القادمة لهذا الفصل.';
+	@override String get retirerAction => 'إخراج من الفصل';
 	@override String transfertTitre({required Object prenom}) => 'نقل ⁨${prenom}⁩';
-	@override String get transfertIntro => 'تُعرض فقط الحلقات الموازية التي فيها مقاعد.';
-	@override String get transfertAucune => 'لا توجد حلقة موازية فيها مقاعد.';
-	@override String get transfertErreur => 'تعذّرت قراءة الحلقات الموازية. لم يتغيّر شيء.';
+	@override String get transfertIntro => 'تُعرض فقط الفصول الموازية التي فيها مقاعد.';
+	@override String get transfertAucune => 'لا يوجد فصل موازٍ فيه مقاعد.';
+	@override String get transfertErreur => 'تعذّرت قراءة الفصول الموازية. لم يتغيّر شيء.';
 	@override String get transfertAction => 'النقل إلى هنا';
-	@override String get transfertPlein => 'لم يعد في هذه الحلقة مقعد.';
-	@override String get transfertChevauche => 'إحدى حصص الطالب تتعارض مع هذه الحلقة.';
+	@override String get transfertPlein => 'لم يعد في هذا الفصل مقعد.';
+	@override String get transfertChevauche => 'إحدى حصص الطالب تتعارض مع هذا الفصل.';
 	@override String transfertAutre({required Object motif}) => 'رُفض النقل: ⁨${motif}⁩';
 	@override String transfertFait({required Object prenom, required Object classe}) => 'نُقل ⁨${prenom}⁩ إلى ⁨${classe}⁩.';
 	@override String placeFait({required Object prenom, required Object classe}) => 'أُدرج ⁨${prenom}⁩ في ⁨${classe}⁩.';
-	@override String retraitFait({required Object prenom}) => 'أُخرج ⁨${prenom}⁩ من حلقته.';
+	@override String retraitFait({required Object prenom}) => 'أُخرج ⁨${prenom}⁩ من فصله.';
 	@override String get nonConfirme => 'لم يُؤكَّد الإجراء. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.';
 	@override String get droitManquant => 'ليست لديكم صلاحية هذا الإجراء. اطلبوها من المدير العام.';
 	@override String get annuler => 'إلغاء';
@@ -40475,12 +40539,12 @@ class _Traductions$ge$eleves$dossier$raisons$ar extends Traductions$ge$eleves$do
 	@override String get etapeEloignee => 'مرحلة بعيدة';
 	@override String get ageMemeTranche => 'الفئة العمرية نفسها';
 	@override String get ageTrancheVoisine => 'فئة عمرية قريبة';
-	@override String get ageClasseVide => 'الحلقة ما زالت فارغة';
+	@override String get ageClasseVide => 'الفصل ما زال فارغًا';
 	@override String get ageInconnu => 'العمر غير معروف';
 	@override String get placeDerniere => 'المقعد الأخير';
 	@override String get placesLibres => 'مقاعد شاغرة';
-	@override String get classeVide => 'حلقة فارغة';
-	@override String get sousLeMinimum => 'الحلقة دون الحد الأدنى للطلاب';
+	@override String get classeVide => 'فصل فارغ';
+	@override String get sousLeMinimum => 'الفصل دون الحد الأدنى للطلاب';
 	@override String get langueIdentique => 'لغة الدروس نفسها';
 	@override String get langueDifferente => 'لغة الدروس مختلفة';
 	@override String get candidatEnRecrutement => 'مرشح ما زال في مرحلة التوظيف: ليس معلمًا بعد';
@@ -40493,12 +40557,12 @@ class _Traductions$ge$eleves$dossier$raisons$ar extends Traductions$ge$eleves$do
 	@override String get enseignantDifferentDeLaFratrie => 'معلّم مختلف عن معلّم إخوته';
 	@override String get memeEnseignantQueLaFratrie => 'المعلّم نفسه لإخوته';
 	@override String get publicDifferent => 'لا يُجمع الأطفال والبالغون';
-	@override String get genreIncompatible => 'الحلقة مخصّصة للجنس الآخر';
-	@override String get genreClasseARegler => 'جنس الحلقة لم يُحدَّد بعد';
-	@override String get mixiteEnfantsFermee => 'حلقة أطفال مختلطة: الإعداد مغلق';
+	@override String get genreIncompatible => 'الفصل مخصّص للجنس الآخر';
+	@override String get genreClasseARegler => 'جنس الفصل لم يُحدَّد بعد';
+	@override String get mixiteEnfantsFermee => 'فصل أطفال مختلط: الإعداد مغلق';
 	@override String get mixiteEnfantsTranche => 'فصل أطفال مختلط: مخصص لمن هم بين 6 و13 سنة';
-	@override String get classePleine => 'الحلقة ممتلئة';
-	@override String get fratrieMemeClasse => 'أخ أو أخت له في هذه الحلقة';
+	@override String get classePleine => 'الفصل ممتلئ';
+	@override String get fratrieMemeClasse => 'أخ أو أخت له في هذا الفصل';
 	@override String get trancheAgeTropEloignee => 'فارق السن كبير';
 	@override String get horaireDeNuit => 'موعد ليلي بالنسبة للطالب';
 	@override String get chevaucheUneAutreSeance => 'يتعارض مع حصة أخرى للطالب';
@@ -40645,7 +40709,7 @@ class _Traductions$ge$comptes$gestes$retablir$ar extends Traductions$ge$comptes$
 
 	// Translations
 	@override String get titre => 'استعادة ملف الطالب';
-	@override String get phrase => 'يعيد فتح ملف الطالب الذي أُزيل. لا تعود الحلقات التي غادرها ولا الفواتير الملغاة: ألحقوا الشخص بحلقة من جديد عند الحاجة.';
+	@override String get phrase => 'يعيد فتح ملف الطالب الذي أُزيل. لا تعود الفصول التي غادرها ولا الفواتير الملغاة: ألحقوا الشخص بفصل من جديد عند الحاجة.';
 	@override String get cote => 'يستعيد الشخص ملف الطالب. يُبلَّغ داخل التطبيق.';
 }
 
@@ -40657,7 +40721,7 @@ class _Traductions$ge$comptes$gestes$k7$ar extends Traductions$ge$comptes$gestes
 
 	// Translations
 	@override String get titre => 'يتابع دروسًا أيضًا';
-	@override String get phrase => 'لوليّ أمر يريد أن يتعلّم أيضًا: يُنشأ له ملف طالب بالغ. يبقى الشخص وليّ أمر، ويظهر في قائمة الطلاب دون حلقة حتى إلحاقه بحلقة.';
+	@override String get phrase => 'لوليّ أمر يريد أن يتعلّم أيضًا: يُنشأ له ملف طالب بالغ. يبقى الشخص وليّ أمر، ويظهر في قائمة الطلاب دون فصل حتى إلحاقه بفصل.';
 	@override String get cote => 'يحتفظ الشخص بحساب وليّ الأمر وصار له ملف طالب. يُبلَّغ داخل التطبيق.';
 }
 
@@ -40682,7 +40746,7 @@ class _Traductions$ge$comptes$gestes$retablirDouble$ar extends Traductions$ge$co
 
 	// Translations
 	@override String get titre => 'استعادة الملف المُزال';
-	@override String get phrase => 'يعيد فتح الملف الذي أُزيل كملف مكرر. تبقى فواتيره الملغاة ملغاة ولا تعود حلقاته: تتولاها الإدارة عند الحاجة.';
+	@override String get phrase => 'يعيد فتح الملف الذي أُزيل كملف مكرر. تبقى فواتيره الملغاة ملغاة ولا تعود فصوله: تتولاها الإدارة عند الحاجة.';
 	@override String get cote => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق.';
 }
 
@@ -41403,7 +41467,7 @@ class _Traductions$ge$equipe$capacites$rubriques$classes$ar extends Traductions$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الصفوف';
+	@override String get titre => 'الفصول';
 	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$voir$ar voir = _Traductions$ge$equipe$capacites$rubriques$classes$voir$ar._(_root);
 	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$placer$ar placer = _Traductions$ge$equipe$capacites$rubriques$classes$placer$ar._(_root);
 	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$transferer$ar transferer = _Traductions$ge$equipe$capacites$rubriques$classes$transferer$ar._(_root);
@@ -41554,12 +41618,12 @@ class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$el
 
 	// Translations
 	@override String get relancerElevesAPlacer => 'إرسال المواعيد المتاحة';
-	@override String get placerEleve => 'إدراج في حلقة';
+	@override String get placerEleve => 'إدراج في فصل';
 	@override String get poserPhotoEleveDirection => 'تغيير الصورة';
 	@override String get corrigerLangueCours => 'تصحيح لغة الدرس';
 	@override String get definirEtapeEleve => 'تحديد المرحلة';
 	@override String get noterContactEleve => 'تدوين تواصل';
-	@override String get retirerDeClasse => 'إخراج من حلقة';
+	@override String get retirerDeClasse => 'إخراج من فصل';
 	@override String get enregistrerDepart => 'تسجيل مغادرة';
 	@override String get annulerDepart => 'إلغاء مغادرة';
 	@override String get changerEleveEnTuteur => 'تحويل طالب إلى وليّ أمر';
@@ -41569,12 +41633,12 @@ class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$el
 	@override String get ajouterEnfantFamille => 'إضافة طفل إلى العائلة';
 	@override String get rattacherEnfantFamille => 'ربط طفل بعائلة';
 	@override String get changerTypeEleve => 'تغيير النوع: طفل أو بالغ';
-	@override String get ajouterEleveGroupe => 'إضافة إلى حلقة';
-	@override String get deplacerMembreClasse => 'تغيير الحلقة';
+	@override String get ajouterEleveGroupe => 'إضافة إلى فصل';
+	@override String get deplacerMembreClasse => 'تغيير الفصل';
 	@override String get pauseExceptionAccorder => 'منح توقف استثنائي';
 	@override String get pauseDecider => 'الرد على طلب توقف';
 	@override String get pauseExceptionTerminer => 'إنهاء توقف استثنائي';
-	@override String get donnerNiveauClasse => 'اختيار مرحلة الحلقة';
+	@override String get donnerNiveauClasse => 'اختيار مرحلة الفصل';
 	@override String get definirMonWhatsapp => 'تغيير رقم واتساب';
 	@override String get choisirCarteVitrine => 'اختيار العائلة للموعد';
 	@override String get corrigerNom => 'تصحيح الاسم';
@@ -41617,7 +41681,7 @@ class _Traductions$ge$eleves$dossier$corrections$langue$ar extends Traductions$g
 	// Translations
 	@override String get corriger => 'تصحيح لغة الدرس';
 	@override String get titre => 'تصحيح لغة الدرس';
-	@override String get phrase => 'تُعتمد لغة الدرس في الإلحاق بحلقة. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق.';
+	@override String get phrase => 'تُعتمد لغة الدرس في الإلحاق بفصل. يُبلَّغ كل وليّ أمر له حساب نشط في التطبيق.';
 	@override String get choix => 'لغة الدرس الجديدة';
 	@override String get aucune => 'اختاروا لغة.';
 	@override String get lectureEchec => 'تعذّرت قراءة لغات الدرس. أغلقوا ثم حاولوا من جديد.';
@@ -42208,7 +42272,7 @@ class _Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$ar extends
 
 	// Translations
 	@override String get titre => 'البتّ في تسجيل';
-	@override String get aide => 'القبول أو الرفض أو التراجع عن قرار، أو القبول مع التوزيع على صف.';
+	@override String get aide => 'القبول أو الرفض أو التراجع عن قرار، أو القبول مع التوزيع على فصل.';
 }
 
 // Path: ge.equipe.capacites.rubriques.inscriptions.contacter
@@ -42350,8 +42414,8 @@ class _Traductions$ge$equipe$capacites$rubriques$classes$voir$ar extends Traduct
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الاطلاع على الصفوف';
-	@override String get aide => 'الأماكن والصفوف والمعلّمون المقترحون والملفات المشابهة.';
+	@override String get titre => 'الاطلاع على الفصول';
+	@override String get aide => 'الأماكن والفصول والمعلّمون المقترحون والملفات المشابهة.';
 }
 
 // Path: ge.equipe.capacites.rubriques.classes.placer
@@ -42361,7 +42425,7 @@ class _Traductions$ge$equipe$capacites$rubriques$classes$placer$ar extends Tradu
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'توزيع طالب على صف';
+	@override String get titre => 'توزيع طالب على فصل';
 	@override String get aide => 'توزيع طالب أو عدّة طلاب على صف، أو إخراج طالب منه دون مغادرة.';
 }
 
@@ -42373,7 +42437,7 @@ class _Traductions$ge$equipe$capacites$rubriques$classes$transferer$ar extends T
 
 	// Translations
 	@override String get titre => 'نقل طالب';
-	@override String get aide => 'نقله إلى صف موازٍ.';
+	@override String get aide => 'نقله إلى فصل موازٍ.';
 }
 
 // Path: ge.equipe.capacites.rubriques.classes.gerer
@@ -42383,8 +42447,8 @@ class _Traductions$ge$equipe$capacites$rubriques$classes$gerer$ar extends Traduc
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'إدارة الصفوف';
-	@override String get aide => 'إنشاء صف أو إغلاقه أو دمجه، وتغيير المعلّم أو الموعد.';
+	@override String get titre => 'إدارة الفصول';
+	@override String get aide => 'إنشاء فصل أو إغلاقه أو دمجه، وتغيير المعلّم أو الموعد.';
 }
 
 // Path: ge.equipe.capacites.rubriques.evaluation.organiser
@@ -42395,7 +42459,7 @@ class _Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$ar extends
 
 	// Translations
 	@override String get titre => 'تنظيم تقييم';
-	@override String get aide => 'إنشاء صف تقييم وتوزيع الطلاب عليه وتعيين المقيّمين.';
+	@override String get aide => 'إنشاء فصل تقييم وتوزيع الطلاب عليه وتعيين المقيّمين.';
 }
 
 // Path: ge.equipe.capacites.rubriques.evaluation.evaluer
@@ -42636,8 +42700,8 @@ class _Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$ar exte
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'تفعيل الصفوف المختلطة للأطفال';
-	@override String get aide => 'إعداد يغيّر تكوين صفوف الأطفال.';
+	@override String get titre => 'تفعيل الفصول المختلطة للأطفال';
+	@override String get aide => 'إعداد يغيّر تكوين فصول الأطفال.';
 }
 
 // Path: ge.equipe.capacites.rubriques.reglages.generaux

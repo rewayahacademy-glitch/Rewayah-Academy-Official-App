@@ -15,6 +15,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart' show prechargerLivresALaLecture;
+import '../../core/mouvement/feuilletage.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_bibliotheque/sous_les_yeux.dart';
 import '../../core/tc_coran/etat_lecture_coran.dart';
@@ -876,22 +877,25 @@ class _Corps extends StatelessWidget {
       final bool ouverture = mode == ModeRenduCoran.mushaf && deuxPages;
       final int? precedente = _precedente(deuxPages: ouverture);
       final int? suivante = _suivante(deuxPages: ouverture);
-      return PageAvecFlechesMushaf(
-        libellePrecedente: t.eleve.coran.pagePrecedente,
-        libelleSuivante: t.eleve.coran.pageSuivante,
-        onPrecedente: precedente == null ? null : () => onAller(precedente),
-        onSuivante: suivante == null ? null : () => onAller(suivante),
-        // Au doigt, une tablette se feuillette comme le telephone, les fleches
-        // en plus ; a la souris, le texte garde sa selection. La page du mushaf
-        // a deja son feuilletage.
-        child: mode == ModeRenduCoran.mushaf || !AppDefilement.tactile
-            ? rendu
-            : FeuilletageDesModes(
-                mode: mode,
-                page: page,
-                nombrePages: nombrePages,
-                onAller: onAller,
-              ),
+      // Un doigt pose dans la marge ou sur une fleche tourne aussi.
+      return TourneLaPage(
+        child: PageAvecFlechesMushaf(
+          libellePrecedente: t.eleve.coran.pagePrecedente,
+          libelleSuivante: t.eleve.coran.pageSuivante,
+          onPrecedente: precedente == null ? null : () => onAller(precedente),
+          onSuivante: suivante == null ? null : () => onAller(suivante),
+          // Au doigt, une tablette se feuillette comme le telephone, les fleches
+          // en plus ; a la souris, le texte garde sa selection. La page du mushaf
+          // a deja son feuilletage.
+          child: mode == ModeRenduCoran.mushaf || !AppDefilement.tactile
+              ? rendu
+              : FeuilletageDesModes(
+                  mode: mode,
+                  page: page,
+                  nombrePages: nombrePages,
+                  onAller: onAller,
+                ),
+        ),
       );
     }
     if (balayage) {
@@ -951,9 +955,7 @@ class FeuilletageDesModes extends StatefulWidget {
 }
 
 class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
-  late final PageController _controleur = PageController(
-    initialPage: widget.page - 1,
-  );
+  late final Feuillets _controleur = Feuillets(initialPage: widget.page - 1);
 
   @override
   void dispose() {
@@ -967,43 +969,31 @@ class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
     // Une navigation venue d'ailleurs (menu, reprise, classe) deplace le
     // feuilletage ; celle qui vient du glisser est deja en place.
     final int cible = widget.page - 1;
-    if (_controleur.hasClients && _controleur.page?.round() != cible) {
-      _controleur.jumpToPage(cible);
+    if (_controleur.hasClients && _controleur.but != cible) {
+      _controleur.aller(cible);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final TextDirection sens = Directionality.of(context);
-    // La physique native du feuilletage.
-    return AppDefilement.feuilletage(context, child: _pages(sens));
-  }
-
-  Widget _pages(TextDirection sens) {
-    return Directionality(
-      // Le sens de lecture appartient au document, pas a l'application.
-      textDirection: TextDirection.rtl,
-      child: PageView.builder(
-        controller: _controleur,
-        allowImplicitScrolling: true,
-        itemCount: widget.nombrePages,
-        onPageChanged: (int feuillet) {
-          // Une page demandee d'ailleurs : personne ne l'a tournee.
-          if (feuillet + 1 != widget.page) widget.onAller(feuillet + 1);
+    return Feuilletage(
+      feuillets: _controleur,
+      nombre: widget.nombrePages,
+      onTourne: (int feuillet) {
+        // Une page demandee d'ailleurs : personne ne l'a tournee.
+        if (feuillet + 1 != widget.page) widget.onAller(feuillet + 1);
+      },
+      feuillet: (BuildContext context, int feuillet) => Directionality(
+        textDirection: sens,
+        child: switch (widget.mode) {
+          ModeRenduCoran.versetAgrandi => VueVersetAgrandi(
+            pageFeuilletee: feuillet + 1,
+            lecteur: true,
+          ),
+          ModeRenduCoran.focus => VueFocusClasse(pageFeuilletee: feuillet + 1),
+          ModeRenduCoran.mushaf => const VuePageMushaf(),
         },
-        itemBuilder: (BuildContext context, int feuillet) => Directionality(
-          textDirection: sens,
-          child: switch (widget.mode) {
-            ModeRenduCoran.versetAgrandi => VueVersetAgrandi(
-              pageFeuilletee: feuillet + 1,
-              lecteur: true,
-            ),
-            ModeRenduCoran.focus => VueFocusClasse(
-              pageFeuilletee: feuillet + 1,
-            ),
-            ModeRenduCoran.mushaf => const VuePageMushaf(),
-          },
-        ),
       ),
     );
   }

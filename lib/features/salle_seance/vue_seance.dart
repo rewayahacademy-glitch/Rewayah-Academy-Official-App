@@ -511,12 +511,17 @@ class FinSeance {
     required this.finA,
     required this.cahierACompleter,
     this.close = true,
+    this.coursFini = true,
   });
 
   /// L'INSTANT de la fin : l'heure se forme au dessin
   /// (`DepuisSalle.heureDite`), jamais une fois pour toutes.
   final DateTime finA;
   final bool cahierACompleter;
+
+  /// Le cours est arrive a sa fin : le point peut s'ecrire. Faux quand
+  /// l'enseignant sort avant : le serveur ne l'accepte pas encore.
+  final bool coursFini;
 
   /// Close : ni « Retourner dans la salle », ni rien qui dirait qu'elle
   /// continue ; ouverte : ni « Seance terminee », ni la pastille « Terminee ».

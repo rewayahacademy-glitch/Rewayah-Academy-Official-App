@@ -179,6 +179,42 @@ void main() {
         expect(find.text(t.salle.fin.quitteTitre), findsWidgets);
         expect(find.byKey(FinSeanceEnseignant.retourSalleKey), findsOneWidget);
       });
+
+      // 26/12/2026 : le serveur n'accepte le point qu'une fois le cours fini.
+      testWidgets('sorti avant la fin : le point ne s ecrit pas encore, aucun '
+          'bouton n y mene (${taille.key})', (WidgetTester tester) async {
+        final VueSeance base = DonneesSeanceDemo.vue(
+          RoleSeance.enseignant,
+          EtatDemoSalle.fin,
+        );
+        await _monterFin(
+          tester,
+          taille.value,
+          vue: base.copyWith(
+            fin: FinSeance(
+              finA: base.fin!.finA,
+              cahierACompleter: true,
+              close: false,
+              coursFini: false,
+            ),
+          ),
+          onRetournerSalle: _rien,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.salle.fin.enseignant.ouvrirCahier), findsNothing);
+        expect(find.text(t.salle.fin.enseignant.phrase), findsNothing);
+        expect(find.text(t.salle.fin.enseignant.sortie), findsOneWidget);
+        expect(find.text(t.salle.fin.enseignant.fin), findsNothing);
+        expect(
+          find.text(t.salle.fin.enseignant.phraseAvantLaFin),
+          findsOneWidget,
+        );
+        expect(
+          find.text(t.salle.fin.enseignant.cahierApresLeCours),
+          findsOneWidget,
+        );
+        expect(find.byKey(FinSeanceEnseignant.retourSalleKey), findsOneWidget);
+      });
     }
 
     for (final MapEntry<String, Size> taille in _tailles.entries) {

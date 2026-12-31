@@ -51,8 +51,12 @@ import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
 import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart'
-    show PointNormalise;
+    show AnnotationLayer, PointNormalise, TraitVectoriel;
+import 'package:rewayah_academy/core/tc_outils/etat_outils.dart'
+    show etatOutilsProvider;
 import 'package:rewayah_academy/core/tc_outils/port_annotations.dart';
+import 'package:rewayah_academy/core/tc_outils/port_dock_hote.dart'
+    show OutilDock;
 import 'package:rewayah_academy/core/tc_realtime/codec_message_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart'
     show MessagePedagogique;
@@ -336,6 +340,7 @@ Future<void> _monterSalle(
   // Les captures de l'arche prennent la main des la premiere image (0 : aucune
   // image de plus apres le montage).
   int images = 10,
+  String? eleveId,
 }) async {
   await tester.pumpWidget(
     hoteRoutant(
@@ -351,6 +356,7 @@ Future<void> _monterSalle(
           builder: (BuildContext _, GoRouterState _) => SallePage(
             seanceId: _seance,
             groupeId: groupeId,
+            eleveId: eleveId,
             tutoiement: tutoiement,
             retour: retour,
           ),
@@ -544,7 +550,7 @@ void main() {
       );
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
       await tester.ensureVisible(
         find.text(t.salle.fin.enseignant.ouvrirCahier),
@@ -616,12 +622,40 @@ void main() {
       expect(find.text('classes eleve'), findsOneWidget);
     });
 
+    testWidgets('26/12/2026 : le parent ouvre la salle pour son enfant, la '
+        'presence lue est celle de l enfant', (WidgetTester tester) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await _monterSalle(
+        tester,
+        eleveId: 'e1',
+        surcharges: _surcharges(
+          video: FauxServiceVideo(acces0: _acces('student')),
+          moteur: moteur,
+          preVol: FauxServicePreVol(),
+          role: AppRole.guardian,
+          presence: FauxServicePresence(
+            lignes: <PresenceParticipant>[
+              _presence(
+                EtatPresence.presente,
+                profilId: 'e1',
+                prenom: 'Yasmine',
+                entreLe: DateTime.now(),
+              ),
+            ],
+          ),
+        ),
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      expect(find.text(t.presence.inconnu), findsNothing);
+    });
+
     test('SALF-03h : les huit entrees en salle passent `retour`', () {
       const List<String> appelants = <String>[
         'lib/features/journee/journee_page.dart',
         'lib/features/accueil_eleve/accueil_eleve_page.dart',
         'lib/features/accueil_eleve/accueil_eleve_selon_presentation.dart',
-        'lib/features/cahier/cahier_page.dart',
+        'lib/features/point_seance/point_seance_page.dart',
         'lib/features/fiche_groupe/fiche_groupe_page.dart',
         'lib/features/classe_tuteur/rejoindre_avec_eleve.dart',
         'lib/features/salle_seance/barre_seance_en_direct.dart',
@@ -631,7 +665,7 @@ void main() {
         final String source = File(f).readAsStringSync();
         expect(
           RegExp(
-            r'extra: BilletSalle\([\s\S]{0,500}?retour: (cheminCourant|retourDuCahier)',
+            r'extra: BilletSalle\([\s\S]{0,500}?retour: (cheminCourant|cheminRetourValide)',
           ).hasMatch(source),
           isTrue,
           reason: f,
@@ -1914,6 +1948,234 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(moteur.contenusPresentesDemandes.last.page, 43);
+      });
+    }
+
+    // Directeur, 26/12/2026, sur son iPad : « le toucher pour changer de page
+    // [...] marche parfois et parfois ca ne marche pas ». Debout, la page de la
+    // classe se tournait au doigt ; couchee, avec ses fleches, jamais.
+    Future<FauxMoteurSalle> salleIPad(WidgetTester tester, Size taille) async {
+      tester.view.physicalSize = taille;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: FauxServiceVideo(acces0: _acces('teacher')),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+          ),
+          ...surchargesMadina15(page: 43),
+          pageCoranProvider.overrideWith(
+            (Ref _, int n) async => PageCoran(
+              numero: n,
+              versets: <VersetCoran>[
+                VersetCoran(
+                  sourateNumero: 2,
+                  numero: 1,
+                  texte: 'verset',
+                  pageNumero: n,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+      await moteur.presenterContenu(_contenu());
+      await tester.pumpAndSettle();
+      return moteur;
+    }
+
+    for (final (Size taille, bool fleches) in const <(Size, bool)>[
+      (Size(820, 1180), false),
+      (Size(1180, 820), true),
+      (Size(1024, 1366), true),
+      (Size(1366, 1024), true),
+    ]) {
+      final String nom =
+          'iPad (${taille.width.toInt()} x '
+          '${taille.height.toInt()})';
+      final Finder zone = find.byKey(
+        fleches
+            ? const ValueKey<String>('fleches-page-salle')
+            : TelephonePleinEcran.clePage,
+      );
+      testWidgets('$nom : l enseignant tourne la page de la classe au doigt, '
+          'd une fleche a l autre, un pouce pose ou non', (
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurSalle moteur = await salleIPad(tester, taille);
+        final int depart = moteur.contenusPresentesDemandes.last.page;
+        final Rect z = tester.getRect(zone);
+        final double y = z.top + z.height * 0.4;
+        Future<int> glisser(double x, double dx, {int ms = 200}) async {
+          await tester.timedDragFrom(
+            Offset(x, y),
+            Offset(dx, 0),
+            Duration(milliseconds: ms),
+          );
+          await tester.pumpAndSettle();
+          return moteur.contenusPresentesDemandes.last.page;
+        }
+
+        expect(await glisser(z.center.dx - 80, 160), depart + 1);
+        // Du bord : la colonne de la fleche, quand il y en a une.
+        expect(await glisser(z.left + 12, 160), depart + 2);
+        expect(await glisser(z.right - 12, -160), depart + 1);
+        // Lent, deux centimetres.
+        expect(await glisser(z.center.dx - 80, 160, ms: 1200), depart + 2);
+        // Un pouce tient la tablette.
+        final TestGesture pouce = await tester.startGesture(
+          Offset(z.right - 14, z.top + z.height * 0.8),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(await glisser(z.center.dx - 80, 160), depart + 3);
+        await pouce.up();
+        await tester.pumpAndSettle();
+        expect(moteur.contenusPresentesDemandes.last.page, depart + 3);
+        if (fleches) {
+          await tester.tap(
+            find.bySemanticsLabel(RegExp(t.salle.seance.pagePrecedente)).first,
+          );
+          await tester.pumpAndSettle();
+          expect(moteur.contenusPresentesDemandes.last.page, depart + 2);
+        }
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('$nom : deux gestes coup sur coup tournent deux pages de la '
+          'classe, meme quand le premier envoi dure', (
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurSalle moteur = await salleIPad(tester, taille);
+        moteur.voirAvantEnvoi = true;
+        final Rect z = tester.getRect(zone);
+        final double y = z.top + z.height * 0.4;
+        Future<void> vif(double dx, int ecart) async {
+          await tester.timedDragFrom(
+            Offset(z.center.dx - dx / 2, y),
+            Offset(dx, 0),
+            const Duration(milliseconds: 90),
+          );
+          await tester.pump(Duration(milliseconds: ecart));
+        }
+
+        int vues = moteur.contenusPresentesDemandes.length;
+        List<int> parties() {
+          final List<int> p = <int>[
+            for (final ContenuPresente c
+                in moteur.contenusPresentesDemandes.skip(vues))
+              c.page,
+          ];
+          vues = moteur.contenusPresentesDemandes.length;
+          return p;
+        }
+
+        int page = moteur.contenusPresentesDemandes.last.page;
+        for (final int ecart in <int>[16, 60, 120, 200, 300]) {
+          for (final double chemin in <double>[60, 240]) {
+            await vif(chemin, ecart);
+            await vif(chemin, ecart);
+            await tester.pumpAndSettle();
+            expect(parties(), <int>[
+              page + 1,
+              page + 2,
+            ], reason: '$chemin, $ecart ms');
+            await vif(chemin, ecart);
+            await vif(-chemin, ecart);
+            await tester.pumpAndSettle();
+            page += 2;
+            expect(parties(), <int>[
+              page + 1,
+              page,
+            ], reason: 'aller et retour, $chemin, $ecart ms');
+          }
+        }
+
+        final Completer<void> envoi = moteur.presentationEnAttente =
+            Completer<void>();
+        await vif(160, 60);
+        await vif(160, 60);
+        await vif(160, 400);
+        expect(parties(), <int>[page + 1], reason: 'un seul envoi a la fois');
+        moteur.presentationEnAttente = null;
+        envoi.complete();
+        await tester.pumpAndSettle();
+        expect(parties(), <int>[page + 3], reason: 'le dernier part ensuite');
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('$nom : ecrire, agrandir la page ou descendre du doigt ne '
+          'tourne pas la page de la classe', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = await salleIPad(tester, taille);
+        final int depart = moteur.contenusPresentesDemandes.last.page;
+        // La page change de place quand la palette du stylet s'ouvre.
+        Rect page() => tester.getRect(find.byKey(PageCoranSalle.cle));
+        Future<void> glisser(Offset chemin) async {
+          await tester.timedDragFrom(
+            page().center - chemin / 2,
+            chemin,
+            const Duration(milliseconds: 200),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        for (final Offset chemin in const <Offset>[
+          Offset(0, 300),
+          Offset(40, 300),
+          Offset(-40, -300),
+          Offset(90, 300),
+        ]) {
+          await glisser(chemin);
+          expect(
+            moteur.contenusPresentesDemandes.last.page,
+            depart,
+            reason: '$chemin',
+          );
+        }
+
+        // Le stylet en main, le doigt ecrit.
+        final ProviderContainer salle = ProviderScope.containerOf(
+          tester.element(find.byType(SalleSeance)),
+        );
+        salle.read(etatOutilsProvider.notifier).choisirOutil(OutilDock.stylet);
+        await tester.pumpAndSettle();
+        await glisser(const Offset(200, 0));
+        expect(moteur.contenusPresentesDemandes.last.page, depart);
+        expect(<TraitVectoriel>[
+          for (final AnnotationLayer c in (salle.read(
+            portAnnotationsProvider,
+          ) as AnnotationsMemoire).couches)
+            ...c.traits,
+        ], hasLength(1));
+        salle.read(etatOutilsProvider.notifier).relacherOutil();
+        await tester.pumpAndSettle();
+
+        // Deux doigts qui s'ecartent agrandissent la page ; ensuite, le doigt
+        // la deplace.
+        final Rect avant = page();
+        final TestGesture a = await tester.startGesture(avant.center);
+        final TestGesture b = await tester.startGesture(
+          avant.center + const Offset(40, 0),
+        );
+        for (int i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          await a.moveBy(const Offset(-8, 0));
+          await b.moveBy(const Offset(8, 0));
+        }
+        await a.up();
+        await b.up();
+        await tester.pumpAndSettle();
+        final Rect agrandie = page();
+        expect(agrandie.height, greaterThan(avant.height * 1.5));
+        expect(moteur.contenusPresentesDemandes.last.page, depart);
+        await glisser(const Offset(-160, 0));
+        expect(page().left, lessThan(agrandie.left - 50));
+        expect(moteur.contenusPresentesDemandes.last.page, depart);
+        expect(tester.takeException(), isNull);
       });
     }
 
@@ -3435,11 +3697,14 @@ void main() {
     // ; il arrive sur son ecran de fin et le cahier, jamais sur « Retourner
     // dans la salle ».
     // Directeur, 25/12/2026 : le cahier « apparait quand c'est necessaire ».
+    // Depuis le 26/12/2026 il l'est aussi quand personne n'est venu : c'est le
+    // point qui clot la seance.
     for (final bool venu in <bool>[true, false]) {
       testWidgets('FERMETURE-15 : salle coupee par le serveur, '
-          '${venu ? 'le cahier s ouvre tout seul' : 'personne n est venu : '
-                    'l ecran de fin, rien a ecrire'}, sans retour dans la '
-          'salle', (WidgetTester tester) async {
+          '${venu ? 'un eleve est venu' : 'personne n est venu'} : le point '
+          's ouvre tout seul, sans retour dans la salle', (
+        WidgetTester tester,
+      ) async {
         final _MoteurFermeture moteur = _MoteurFermeture();
         final FauxServiceVideo video = FauxServiceVideo(
           acces0: _acces('teacher'),
@@ -3469,18 +3734,10 @@ void main() {
         moteur.salleFermee = true;
         moteur.poser(EtatSalle.echec);
         await tester.pumpAndSettle();
-        expect(find.text('cahier de s1'), venu ? findsOneWidget : findsNothing);
-        expect(
-          find.byType(FinSeanceEnseignant),
-          venu ? findsNothing : findsOneWidget,
-        );
-        if (venu) {
-          // Il revient la ou la salle avait ete ouverte.
-          expect(
-            find.text('retour ${Routes.enseignantClasses}'),
-            findsOneWidget,
-          );
-        }
+        expect(find.text('cahier de s1'), findsOneWidget);
+        expect(find.byType(FinSeanceEnseignant), findsNothing);
+        // Il revient la ou la salle avait ete ouverte.
+        expect(find.text('retour ${Routes.enseignantClasses}'), findsOneWidget);
         expect(find.text(t.salle.retourner), findsNothing);
         expect(find.text(t.salle.perdue), findsNothing);
         expect(find.text(t.commun.reessayer), findsNothing);
@@ -4357,7 +4614,7 @@ void main() {
 
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
 
       expect(video.sorties, <String>[_seance]);
@@ -6187,7 +6444,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
       final int avant = moteur.contenusPresentesDemandes.length;
       await tester.tap(find.byKey(FinSeanceEnseignant.retourSalleKey));
@@ -6253,7 +6510,7 @@ void main() {
       // Sortir puis revenir : toujours ferme, rien ne repart seul.
       await tester.tap(_commande(t.salle.seance.sortir));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.salle.seance.quitterCahier).last);
+      await tester.tap(find.text(t.salle.seance.sortir).last);
       await tester.pumpAndSettle();
       final int avant = moteur.contenusPresentesDemandes.length;
       await tester.tap(find.byKey(FinSeanceEnseignant.retourSalleKey));

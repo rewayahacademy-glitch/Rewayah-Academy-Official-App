@@ -31,6 +31,11 @@ final List<_Verset> _debutsMedine = <_Verset>[
         (sourate: int.parse(s), verset: int.parse(v)),
 ];
 
+/// Le premier verset de la page [page] du Mushaf de Medine, sans rien lire ni
+/// attendre ; une page hors du Mushaf rend la plus proche.
+({int sourate, int verset}) premierVersetDeLaPage(int page) =>
+    _debutsMedine[page.clamp(1, _debutsMedine.length) - 1];
+
 /// Vrai quand [a] vient avant [b], ou est lui.
 bool _jusqua(_Verset a, _Verset b) =>
     a.sourate < b.sourate || (a.sourate == b.sourate && a.verset <= b.verset);

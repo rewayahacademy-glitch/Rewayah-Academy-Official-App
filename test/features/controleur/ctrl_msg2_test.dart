@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
@@ -77,7 +78,10 @@ class _PortHistorique implements PortHistorique {
   int essais = 0;
 
   @override
-  Future<List<RapportControle>> rapports() async => <RapportControle>[];
+  Future<PageRapports> rapports(
+    FiltreRapports filtre, {
+    String? curseur,
+  }) async => PageRapports.enMemoire(const <RapportControle>[], filtre);
 
   @override
   Future<ComplementRapport> ajouterComplement(
@@ -105,7 +109,8 @@ class _EchangesMuet implements PortEchanges {
   );
 
   @override
-  Future<List<FilEchange>> fils() async => <FilEchange>[_fil];
+  Future<PageCurseur<ResumeFilEchange>> fils({String? curseur}) async =>
+      PageCurseur<ResumeFilEchange>.enMemoire(<ResumeFilEchange>[_fil]);
 
   @override
   Future<FilEchange> filDeMission(String missionId) async => _fil;

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/fluidite/action_anticipee.dart';
+import '../../core/gestion_eleves/page_curseur.dart' show pagesGardeesProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
@@ -166,6 +167,7 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
       return;
     }
     ref
+      ..invalidate(pagesGardeesProvider(annoncesDeClasseProvider))
       ..invalidate(annoncesDeClasseProvider)
       ..invalidate(annonceProvider(annonce.id));
   }

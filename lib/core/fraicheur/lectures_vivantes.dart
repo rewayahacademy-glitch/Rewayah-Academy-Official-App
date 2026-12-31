@@ -67,6 +67,14 @@ final LecturesVivantes lecturesVivantes = LecturesVivantes();
 class TirageDePage extends ChangeNotifier {
   /// Dit que la personne vient de tirer la page.
   void signaler() => notifyListeners();
+
+  /// La liste va se relire apres un geste : si elle n'y arrive pas, elle dit
+  /// aussitot l'heure ou elle a ete lue. Deux fois : pour celle qu'on voit, et
+  /// pour celle qu'un detail montre de nouveau en se fermant, a l'image suivante.
+  void apresUnGeste() {
+    signaler();
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) => signaler());
+  }
 }
 
 /// Le signal du geste.

@@ -40,6 +40,11 @@ Finder sectionVisible(String libelle) => find.byElementPredicate((Element e) {
   return trouve;
 });
 
+/// Une entree de menu ouvert, quel que soit le type de sa valeur.
+final Finder _entreeDeMenu = find.byWidgetPredicate(
+  (Widget w) => w is PopupMenuItem,
+);
+
 /// Le libelle dans le selecteur de la page seulement.
 Finder _dansSelecteur(String libelle) =>
     find.descendant(of: selecteurSection, matching: find.text(libelle));
@@ -112,7 +117,7 @@ Future<void> choisirSection(WidgetTester tester, String libelle) async {
       await tester.tap(declencheurs.at(i));
       await tester.pumpAndSettle();
       final Finder entree = find.descendant(
-        of: find.byType(PopupMenuItem<int>),
+        of: _entreeDeMenu,
         matching: find.text(libelle),
       );
       if (entree.evaluate().isNotEmpty) {
@@ -182,7 +187,7 @@ Future<void> choisirSection(WidgetTester tester, String libelle) async {
     await tester.tap(ce);
     await tester.pumpAndSettle();
     final Finder entree = find.descendant(
-      of: find.byType(PopupMenuItem<int>),
+      of: _entreeDeMenu,
       matching: find.text(libelle),
     );
     if (entree.evaluate().isNotEmpty || menu.evaluate().length == 1) {
@@ -193,4 +198,6 @@ Future<void> choisirSection(WidgetTester tester, String libelle) async {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
   }
+  // Se taire laisserait l'essai regarder l'autre section, et la croire juste.
+  fail('Section introuvable : $libelle');
 }

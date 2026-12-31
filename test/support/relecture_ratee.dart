@@ -16,6 +16,13 @@ const PostgrestException refusServeur = PostgrestException(
   code: '42501',
 );
 
+/// Laisse passer les relances automatiques de Riverpod, jusqu'a la derniere.
+Future<void> epuiserLesRelances(WidgetTester tester) async {
+  for (int i = 0; i < 12; i++) {
+    await tester.pump(const Duration(seconds: 7));
+  }
+}
+
 /// Deroule les trois temps sur la page [page], deja affichee. [casser] pose
 /// l'erreur de la prochaine lecture (`null` : elle reussit), [relire] la
 /// demande.

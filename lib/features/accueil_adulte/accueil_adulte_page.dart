@@ -97,6 +97,7 @@ import '../cartes_eleve/carte_rendez_vous.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
 import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../parcours_offres/libelles_parcours.dart' show detailEtape, titreEtape;
+import '../point_seance/carte_lecon.dart' show CarteLecon;
 import '../tc_espace_groupe/carte_session.dart'
     show
         EmplacementEntreeVue,
@@ -933,6 +934,8 @@ class _Sections extends ConsumerWidget {
           ),
         ),
       ],
+      // Sa lecon, telle que l'enseignant l'a envoyee ; rien sans lecon.
+      const CarteLecon(ecartAvant: Ecart.vXl),
     ];
 
     // Seulement ce que les donnees demandent : sans action, pas de section.

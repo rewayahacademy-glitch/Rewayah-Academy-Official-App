@@ -251,6 +251,7 @@ import 'core/photos/photo_personne.dart';
 import 'core/photos/photos_supabase.dart';
 import 'core/phrase_classe/port_phrase_classe.dart';
 import 'core/point_seance/coffre_cahiers.dart';
+import 'core/point_seance/lecon_du_jour.dart';
 import 'core/point_seance/point_seance_supabase.dart';
 import 'core/point_seance/port_point_seance.dart';
 import 'core/preferences/preferences_compte.dart' show portThemeCompteProvider;
@@ -610,6 +611,8 @@ List<Override> _surchargesAppReelle() => <Override>[
   portPointSeanceProvider.overrideWithValue(
     PointSeanceSupabase(Supabase.instance.client),
   ),
+  // La derniere lecon de l'eleve, et « J'ai revise » (migration 20261226399860).
+  portLeconProvider.overrideWithValue(LeconSupabase(Supabase.instance.client)),
   // Les gestes de l'enseignant et ses envois en attente, gardes sur l'appareil.
   coffreCahiersProvider.overrideWithValue(coffreDeLAppareil()),
   // Le reglage de la direction (heures de revision, repetitions estimees),
@@ -1095,16 +1098,16 @@ List<Override> _surchargesAppReelle() => <Override>[
         rosterVisiteSupabase(Supabase.instance.client, seanceId),
   ),
   // Le releve automatique de la visite : celui du rapport que le serveur cree a
-  // la fin de la seance (`controleur_lister_rapports`). Avant la fin, aucun
+  // la fin de la seance (`controleur_rapports_page`). Avant la fin, aucun
   // rapport : l'ecran dit que le releve n'est pas encore recu.
   faitsVisiteProvider.overrideWith((Ref ref, String seanceId) async {
-    final List<RapportControle> rapports = await ref
-        .watch(portHistoriqueProvider)
-        .rapports();
-    for (final RapportControle r in rapports) {
-      if (r.seanceId == seanceId) return r.faits;
-    }
-    return null;
+    final PageRapports page = await ref.watch(portHistoriqueProvider).rapports((
+      depuis: null,
+      classe: null,
+      statut: null,
+      seanceId: seanceId,
+    ));
+    return page.lignes.firstOrNull?.faits;
   }),
   portSupportProvider.overrideWithValue(
     SupportSupabase(Supabase.instance.client),

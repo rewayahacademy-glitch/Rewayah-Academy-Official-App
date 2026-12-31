@@ -144,6 +144,13 @@ abstract final class AppDelais {
     microseconds: 400 * Duration.microsecondsPerMillisecond,
   );
 
+  /// Le second d'un double appui : un bouton qui vient d'apparaitre sous le doigt
+  /// l'ignore. (Duree metier, pas une animation : voir
+  /// [seuilAttenteApresEchec].)
+  static const Duration secondAppui = Duration(
+    microseconds: 400 * Duration.microsecondsPerMillisecond,
+  );
+
   /// Au-dela, un lien qui part encore fait dire a Praxis que le reseau est lent
   /// (la situation « Reseau lent » de la maquette). Le meme seuil que
   /// [chargementProlonge].
