@@ -3,8 +3,18 @@
  * pris, sans redemander mille fois les mêmes fichiers à mp3quran.net. `poser(contexte, dossier)` : à appeler sur chaque contexte de Playwright.
  */
 const http = require("http"), fs = require("fs"), path = require("path");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".ttf": "font/ttf", ".png": "image/png", ".svg": "image/svg+xml", ".wasm": "application/wasm" };
-exports.servir = (application, port) => new Promise((ok) => { const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]), f = u.startsWith("/assets/assets/fonts/") ? path.join(application, "assets/fonts", path.basename(u)) : path.join(application, "web", path.normalize(u)); if (!f.startsWith(application) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": TYPES[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(port, "127.0.0.1", () => ok(s)); });
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".ttf": "font/ttf", ".png": "image/png", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".m4a": "audio/mp4" };
+/** Le fichier demandé, seulement s'il est dans le dossier servi, liens suivis ; sinon rien : aucune adresse ne fait sortir de là. */
+const dedans = (exports.dedans = (dossier, demande) => {
+  try { const racine = fs.realpathSync(dossier), f = fs.realpathSync(path.resolve(racine, `.${path.sep}${demande}`)); return f.startsWith(racine + path.sep) && fs.statSync(f).isFile() ? f : null; } catch { return null; }
+});
+exports.servir = (application, port) => new Promise((ok) => {
+  const s = http.createServer((q, r) => {
+    let u = ""; try { u = decodeURIComponent(q.url.split("?")[0]); } catch { /* une adresse mal écrite : rien */ }
+    const f = u.startsWith("/assets/assets/fonts/") ? dedans(path.join(application, "assets/fonts"), path.basename(u)) : dedans(path.join(application, "web"), u); if (!f) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { "content-type": TYPES[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r);
+  }).listen(port, "127.0.0.1", () => ok(s));
+});
 /** Les sons d'un site, depuis un dossier : un fichier entier, ou le passage demandé. `vu` : ce que chaque demande a coûté, en octets. */
 const sons = (motif) => (contexte, dossier, vu = []) => contexte.route(motif, (route) => {
   const f = path.join(dossier, decodeURIComponent(path.basename(new URL(route.request().url()).pathname))), m = /bytes=(\d+)-(\d+)/.exec(route.request().headers().range ?? ""), h = { "access-control-allow-origin": "*", "access-control-allow-headers": "range", "access-control-expose-headers": "Content-Length,Content-Range,ETag,Accept-Ranges", "content-type": "audio/mpeg" };
