@@ -1852,6 +1852,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                         cle: 'd_appairage_page',
                         charger: d_appairage_page.loadLibrary,
                         construire: () => d_appairage_page.AppairagePage(
+                          // Une page par eleve : apres Amina, celle de Yusuf
+                          // repart de zero, jamais sur « Appareil connecte ».
+                          key: ValueKey<String>(_parametre(etat, 'eleveId')),
                           eleveId: _parametre(etat, 'eleveId'),
                         ),
                       ),
