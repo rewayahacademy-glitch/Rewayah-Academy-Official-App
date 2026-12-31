@@ -7081,6 +7081,20 @@
         "sansDisponibilite": "Enseignant affecté. Attention : il n'a pas déclaré de disponibilité à l'horaire de cette classe. Prévenez-le.",
         "envoyer": "Affecter l'enseignant",
         "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
+      },
+      "interrupteurs": {
+        "titre": "Réglages de la classe",
+        "alertes": "Alertes d'absence et de retard",
+        "alertesAllumees": "Un retard ou une absence de l'enseignant prévient la famille et la direction, et un remplaçant est cherché.",
+        "alertesEteintes": "Éteintes : si l'enseignant est en retard ou absent, personne n'est prévenu et aucun remplaçant n'est cherché.",
+        "eteindreQuestion": "Éteindre les alertes de cette classe ?",
+        "eteindreConsequence": "Si l'enseignant est en retard ou absent, ni la famille, ni la direction, ni les autres enseignants ne seront prévenus, et aucun remplaçant ne sera cherché. La séance non tenue restera marquée « enseignant absent ».",
+        "eteindreAction": "Éteindre les alertes",
+        "faitAllumees": "Les alertes de la classe sont allumées.",
+        "faitEteintes": "Les alertes de la classe sont éteintes.",
+        "echec": "Le réglage n'est pas enregistré. Réessayez dans un instant.",
+        "illisible": "Les réglages de la classe ne peuvent pas être lus pour le moment.",
+        "creationEchec": "La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe."
       }
     },
     "offres": {
@@ -8070,7 +8084,8 @@
         "seanceReporteeAuto": "Séance reportée d'office",
         "observationEntree": "Visite d'observation commencée",
         "observationSortie": "Visite d'observation terminée",
-        "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées"
+        "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées",
+        "classeAlertesReglees": "Alertes d'une classe réglées"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entrée relue\u00a0: elle n'a été ni modifiée ni retirée depuis son écriture.",

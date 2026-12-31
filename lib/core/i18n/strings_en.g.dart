@@ -8357,6 +8357,7 @@ class _Traductions$admin$groupes$en extends Traductions$admin$groupes$fr {
 	@override late final _Traductions$admin$groupes$formulaire$en formulaire = _Traductions$admin$groupes$formulaire$en._(_root);
 	@override late final _Traductions$admin$groupes$dossier$en dossier = _Traductions$admin$groupes$dossier$en._(_root);
 	@override late final _Traductions$admin$groupes$affecter$en affecter = _Traductions$admin$groupes$affecter$en._(_root);
+	@override late final _Traductions$admin$groupes$interrupteurs$en interrupteurs = _Traductions$admin$groupes$interrupteurs$en._(_root);
 }
 
 // Path: admin.offres
@@ -23670,6 +23671,27 @@ class _Traductions$admin$groupes$affecter$en extends Traductions$admin$groupes$a
 	@override String get nonConfirme => 'The assignment is not confirmed: the answer did not arrive. Press again: nothing will be done twice.';
 }
 
+// Path: admin.groupes.interrupteurs
+class _Traductions$admin$groupes$interrupteurs$en extends Traductions$admin$groupes$interrupteurs$fr {
+	_Traductions$admin$groupes$interrupteurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Class settings';
+	@override String get alertes => 'Absence and lateness alerts';
+	@override String get alertesAllumees => 'If the teacher is late or absent, the family and management are told, and a substitute is sought.';
+	@override String get alertesEteintes => 'Off: if the teacher is late or absent, nobody is told and no substitute is sought.';
+	@override String get eteindreQuestion => 'Turn off alerts for this class?';
+	@override String get eteindreConsequence => 'If the teacher is late or absent, the family, management and other teachers will not be told, and no substitute will be sought. A session that does not take place will still be marked “teacher absent”.';
+	@override String get eteindreAction => 'Turn off alerts';
+	@override String get faitAllumees => 'Alerts are on for this class.';
+	@override String get faitEteintes => 'Alerts are off for this class.';
+	@override String get echec => 'The setting was not saved. Try again in a moment.';
+	@override String get illisible => 'The class settings cannot be read right now.';
+	@override String get creationEchec => 'The class was created, but its alerts are still on. Turn them off from the class page.';
+}
+
 // Path: admin.offres.serveur
 class _Traductions$admin$offres$serveur$en extends Traductions$admin$offres$serveur$fr {
 	_Traductions$admin$offres$serveur$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -24105,6 +24127,7 @@ class _Traductions$admin$journal$evenements$en extends Traductions$admin$journal
 	@override String get observationEntree => 'Observation visit started';
 	@override String get observationSortie => 'Observation visit ended';
 	@override String get observationPolitiqueGroupeModifiee => 'Class observation rules changed';
+	@override String get classeAlertesReglees => 'Class alerts changed';
 }
 
 // Path: admin.suppressions.etat

@@ -323,3 +323,6 @@ isole scenarios_contrat_enseignant_photo.sql
 scenarios_une_seule_page_de_fin.sql
 # Le parent quitte la salle ouverte pour son enfant (26/12) : sortie de l'élève, minutes et paie comparées.
 scenarios_quitter_salle_enfant.sql
+# Classe et paiement (31/12) : le créneau choisi lu par la direction ; les alertes d'absence et de retard d'une classe.
+scenarios_creneaux_choisis.sql
+isole scenarios_alertes_par_classe.sql

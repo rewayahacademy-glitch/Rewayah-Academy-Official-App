@@ -8416,6 +8416,7 @@ class _Traductions$admin$groupes$ar extends Traductions$admin$groupes$fr {
 	@override String get manqueEleve => 'الطالب ناقص: اختره من القائمة.';
 	@override late final _Traductions$admin$groupes$dossier$ar dossier = _Traductions$admin$groupes$dossier$ar._(_root);
 	@override late final _Traductions$admin$groupes$affecter$ar affecter = _Traductions$admin$groupes$affecter$ar._(_root);
+	@override late final _Traductions$admin$groupes$interrupteurs$ar interrupteurs = _Traductions$admin$groupes$interrupteurs$ar._(_root);
 }
 
 // Path: admin.diagnostics
@@ -26970,6 +26971,27 @@ class _Traductions$admin$groupes$affecter$ar extends Traductions$admin$groupes$a
 	@override String get nonConfirme => 'التعيين غير مؤكد: لم يصل الرد. اضغط من جديد: لن يُنفَّذ شيء مرتين.';
 }
 
+// Path: admin.groupes.interrupteurs
+class _Traductions$admin$groupes$interrupteurs$ar extends Traductions$admin$groupes$interrupteurs$fr {
+	_Traductions$admin$groupes$interrupteurs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إعدادات الفصل';
+	@override String get alertes => 'تنبيهات الغياب والتأخر';
+	@override String get alertesAllumees => 'إذا تأخر المعلم أو غاب، تُبلَّغ الأسرة والإدارة، ويُبحث عن معلم بديل.';
+	@override String get alertesEteintes => 'متوقفة: إذا تأخر المعلم أو غاب، لا يُبلَّغ أحد ولا يُبحث عن بديل.';
+	@override String get eteindreQuestion => 'هل تريد إيقاف تنبيهات هذا الفصل؟';
+	@override String get eteindreConsequence => 'إذا تأخر المعلم أو غاب، فلن تُبلَّغ الأسرة ولا الإدارة ولا بقية المعلمين، ولن يُبحث عن بديل. وتبقى الحصة التي لم تُعقد مسجّلة على أن المعلم غائب.';
+	@override String get eteindreAction => 'إيقاف التنبيهات';
+	@override String get faitAllumees => 'تنبيهات الفصل مفعّلة.';
+	@override String get faitEteintes => 'تنبيهات الفصل متوقفة.';
+	@override String get echec => 'لم يُحفظ الإعداد. حاول مرة أخرى بعد قليل.';
+	@override String get illisible => 'تعذّرت قراءة إعدادات الفصل الآن.';
+	@override String get creationEchec => 'أُنشئ الفصل، لكن تنبيهاته ما زالت مفعّلة. أوقفها من صفحة الفصل.';
+}
+
 // Path: admin.planClasse.motifs
 class _Traductions$admin$planClasse$motifs$ar extends Traductions$admin$planClasse$motifs$fr {
 	_Traductions$admin$planClasse$motifs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -27421,6 +27443,7 @@ class _Traductions$admin$journal$evenements$ar extends Traductions$admin$journal
 	@override String get observationEntree => 'بدأت زيارة متابعة';
 	@override String get observationSortie => 'انتهت زيارة متابعة';
 	@override String get observationPolitiqueGroupeModifiee => 'عُدِّلت قواعد متابعة الفصل';
+	@override String get classeAlertesReglees => 'ضبط تنبيهات فصل';
 }
 
 // Path: admin.suppressions.etat

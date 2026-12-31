@@ -7081,6 +7081,20 @@
         "sansDisponibilite": "Teacher assigned. Note: they have not declared availability at this class's time. Let them know.",
         "envoyer": "Assign the teacher",
         "nonConfirme": "The assignment is not confirmed: the answer did not arrive. Press again: nothing will be done twice."
+      },
+      "interrupteurs": {
+        "titre": "Class settings",
+        "alertes": "Absence and lateness alerts",
+        "alertesAllumees": "If the teacher is late or absent, the family and management are told, and a substitute is sought.",
+        "alertesEteintes": "Off: if the teacher is late or absent, nobody is told and no substitute is sought.",
+        "eteindreQuestion": "Turn off alerts for this class?",
+        "eteindreConsequence": "If the teacher is late or absent, the family, management and other teachers will not be told, and no substitute will be sought. A session that does not take place will still be marked “teacher absent”.",
+        "eteindreAction": "Turn off alerts",
+        "faitAllumees": "Alerts are on for this class.",
+        "faitEteintes": "Alerts are off for this class.",
+        "echec": "The setting was not saved. Try again in a moment.",
+        "illisible": "The class settings cannot be read right now.",
+        "creationEchec": "The class was created, but its alerts are still on. Turn them off from the class page."
       }
     },
     "offres": {
@@ -7977,7 +7991,8 @@
         "seanceReporteeAuto": "Session postponed automatically",
         "observationEntree": "Observation visit started",
         "observationSortie": "Observation visit ended",
-        "observationPolitiqueGroupeModifiee": "Class observation rules changed"
+        "observationPolitiqueGroupeModifiee": "Class observation rules changed",
+        "classeAlertesReglees": "Class alerts changed"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entry re-read: it has been neither changed nor removed since it was written.",

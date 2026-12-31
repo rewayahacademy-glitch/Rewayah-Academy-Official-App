@@ -16934,6 +16934,7 @@ class Traductions$admin$groupes$fr {
 	late final Traductions$admin$groupes$formulaire$fr formulaire = Traductions$admin$groupes$formulaire$fr.internal(_root);
 	late final Traductions$admin$groupes$dossier$fr dossier = Traductions$admin$groupes$dossier$fr.internal(_root);
 	late final Traductions$admin$groupes$affecter$fr affecter = Traductions$admin$groupes$affecter$fr.internal(_root);
+	late final Traductions$admin$groupes$interrupteurs$fr interrupteurs = Traductions$admin$groupes$interrupteurs$fr.internal(_root);
 }
 
 // Path: admin.offres
@@ -48075,6 +48076,51 @@ class Traductions$admin$groupes$affecter$fr {
 	String get nonConfirme => 'L\'affectation n\'est pas confirmée : la réponse n\'est pas arrivée. Pressez de nouveau : rien ne sera fait deux fois.';
 }
 
+// Path: admin.groupes.interrupteurs
+class Traductions$admin$groupes$interrupteurs$fr {
+	Traductions$admin$groupes$interrupteurs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Réglages de la classe'
+	String get titre => 'Réglages de la classe';
+
+	/// fr: 'Alertes d'absence et de retard'
+	String get alertes => 'Alertes d\'absence et de retard';
+
+	/// fr: 'Un retard ou une absence de l'enseignant prévient la famille et la direction, et un remplaçant est cherché.'
+	String get alertesAllumees => 'Un retard ou une absence de l\'enseignant prévient la famille et la direction, et un remplaçant est cherché.';
+
+	/// fr: 'Éteintes : si l'enseignant est en retard ou absent, personne n'est prévenu et aucun remplaçant n'est cherché.'
+	String get alertesEteintes => 'Éteintes : si l\'enseignant est en retard ou absent, personne n\'est prévenu et aucun remplaçant n\'est cherché.';
+
+	/// fr: 'Éteindre les alertes de cette classe ?'
+	String get eteindreQuestion => 'Éteindre les alertes de cette classe ?';
+
+	/// fr: 'Si l'enseignant est en retard ou absent, ni la famille, ni la direction, ni les autres enseignants ne seront prévenus, et aucun remplaçant ne sera cherché. La séance non tenue restera marquée « enseignant absent ».'
+	String get eteindreConsequence => 'Si l\'enseignant est en retard ou absent, ni la famille, ni la direction, ni les autres enseignants ne seront prévenus, et aucun remplaçant ne sera cherché. La séance non tenue restera marquée « enseignant absent ».';
+
+	/// fr: 'Éteindre les alertes'
+	String get eteindreAction => 'Éteindre les alertes';
+
+	/// fr: 'Les alertes de la classe sont allumées.'
+	String get faitAllumees => 'Les alertes de la classe sont allumées.';
+
+	/// fr: 'Les alertes de la classe sont éteintes.'
+	String get faitEteintes => 'Les alertes de la classe sont éteintes.';
+
+	/// fr: 'Le réglage n'est pas enregistré. Réessayez dans un instant.'
+	String get echec => 'Le réglage n\'est pas enregistré. Réessayez dans un instant.';
+
+	/// fr: 'Les réglages de la classe ne peuvent pas être lus pour le moment.'
+	String get illisible => 'Les réglages de la classe ne peuvent pas être lus pour le moment.';
+
+	/// fr: 'La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.'
+	String get creationEchec => 'La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.';
+}
+
 // Path: admin.offres.serveur
 class Traductions$admin$offres$serveur$fr {
 	Traductions$admin$offres$serveur$fr.internal(this._root);
@@ -49300,6 +49346,9 @@ class Traductions$admin$journal$evenements$fr {
 
 	/// fr: 'Règles d'observation de la classe modifiées'
 	String get observationPolitiqueGroupeModifiee => 'Règles d\'observation de la classe modifiées';
+
+	/// fr: 'Alertes d'une classe réglées'
+	String get classeAlertesReglees => 'Alertes d\'une classe réglées';
 }
 
 // Path: admin.suppressions.etat
