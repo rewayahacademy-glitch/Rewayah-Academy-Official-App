@@ -14,6 +14,7 @@ import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/skeleton.dart';
+import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import 'libelles_inscriptions.dart';
 
 /// Celui ou celle qu'on place : un apprenant d'une demande pas encore
@@ -202,6 +203,13 @@ class _EtatSelecteurClasses extends ConsumerState<SelecteurClasses> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(widget.sujet.prenom, style: textes.titleMedium),
+        // Le jour et l'heure voulus, sous les yeux de qui choisit la classe.
+        if (widget.sujet.eleveId case final String id)
+          LigneCreneauChoisi(
+            eleveId: id,
+            haut: AppSpacing.xs,
+            style: textes.bodyMedium,
+          ),
         if (widget.sujet.enfant && !widget.sujet.photo) ...<Widget>[
           Ecart.vSm,
           Text(

@@ -489,7 +489,9 @@ void main() {
     await toucher(tester, find.byKey(ResultatRechargePage.sansPayerKey));
     app.routeur.go(resultat);
     await stabiliser(tester);
-    expect(find.text(t.payUx.repriseTitre), findsOneWidget);
+    // Jamais « en cours de confirmation » : rien n'est parti.
+    expect(find.text(t.payUx.quitteTitre), findsOneWidget);
+    expect(find.text(r.attenteTitre), findsNothing);
     expect(_reprendre, findsOneWidget);
     expect(find.text(r.envoyePhrase), findsNothing);
     final int lues = serveur.suivis;
@@ -501,6 +503,35 @@ void main() {
     await _payerDansLeFormulaire(tester);
     expect(find.text(r.envoyePhrase), findsOneWidget);
     _aucuneReprise();
+  });
+
+  testWidgets('le formulaire dit combien, pour qui et quel mois', (
+    WidgetTester tester,
+  ) async {
+    await _jusquAuFormulaire(tester);
+    final ResumePaiement resume = tester
+        .widget<FormulaireStripe>(find.byType(FormulaireStripe))
+        .resume!;
+    expect(resume.total, contains('18,75'));
+    expect(resume.lignes.single.qui, 'Mariam');
+    expect(resume.lignes.single.mois, isNotEmpty);
+  });
+
+  // Directeur, 31/12/2026 : « impossible de la fermer [...] meme en cliquant sur
+  // tous les liens de la navbar ». Un onglet quitte reste vivant.
+  testWidgets('un autre onglet touche : la page de la carte se ferme', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement app, ServeurPaiement _) = await _jusquAuFormulaire(tester);
+    final String resultat = app.lieu.toString();
+    app.routeur.go(Routes.tuteurAccueil);
+    await stabiliser(tester);
+    expect(find.byType(FormulaireStripe, skipOffstage: false), findsNothing);
+    // Revenu sur le paiement : rien n'est parti, et on reprend.
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    expect(find.text(t.payUx.quitteTitre), findsOneWidget);
+    expect(_reprendre, findsOneWidget);
   });
 
   FormulaireStripe formulaire(WidgetTester tester) =>

@@ -85,6 +85,24 @@ class FormulairePaiement {
   final String? email;
 }
 
+/// Une ligne du resume, au-dessus de la carte : pour qui, quel mois, combien.
+typedef LigneResume = ({String qui, String? mois, String montant});
+
+/// Ce que la personne paie, relu au-dessus de la carte (directeur, 31/12/2026 :
+/// « trop complique, trop nul comme UI »). Les montants sont ceux du
+/// recapitulatif du serveur, deja rediges.
+@immutable
+class ResumePaiement {
+  /// Cree le resume.
+  const ResumePaiement({required this.total, required this.lignes});
+
+  /// Le total, deja redige.
+  final String total;
+
+  /// Une ligne par profil.
+  final List<LigneResume> lignes;
+}
+
 /// GAINS (pilote et garde-cap, 06/11/2026) : une source qui sait reveiller
 /// la fonction de paiement a l'ouverture de la recharge (le demarrage a froid
 /// et le pre-vol coutaient 2,6 s au toucher de « Payer », le 06/11 a 13:28).

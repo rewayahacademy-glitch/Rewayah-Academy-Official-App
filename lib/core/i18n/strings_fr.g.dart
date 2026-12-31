@@ -4550,6 +4550,21 @@ class Traductions$payUx$fr {
 
 	/// fr: 'Le paiement n'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.'
 	String get envoiImpossible => 'Le paiement n\'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+
+	/// fr: 'Le formulaire de la carte arrive…'
+	String get chargement => 'Le formulaire de la carte arrive…';
+
+	/// fr: 'Votre paiement est en train de se confirmer. Attendez un instant avant de sortir.'
+	String get confirmation => 'Votre paiement est en train de se confirmer. Attendez un instant avant de sortir.';
+
+	/// fr: 'Vous n'avez pas encore payé'
+	String get quitteTitre => 'Vous n\'avez pas encore payé';
+
+	/// fr: 'Rien n'a été envoyé. Reprenez quand vous voulez pour payer {montant}.'
+	String quittePhrase({required Object montant}) => 'Rien n\'a été envoyé. Reprenez quand vous voulez pour payer ${montant}.';
 }
 
 // Path: cahierC1
@@ -6091,6 +6106,15 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+
+	/// fr: '{creneau} à La Mecque'
+	String aLaMecque({required Object creneau}) => '${creneau} à La Mecque';
+
+	/// fr: 'Créneau choisi : {creneau}'
+	String creneauChoisi({required Object creneau}) => 'Créneau choisi : ${creneau}';
+
+	/// fr: '{prenom}, créneau choisi : {creneau}'
+	String creneauChoisiDe({required Object prenom, required Object creneau}) => '${prenom}, créneau choisi : ${creneau}';
 }
 
 // Path: chargementPraxis
@@ -57014,11 +57038,8 @@ class Traductions$adulte$recharge$resultat$fr {
 
 	// Translations
 
-	/// fr: 'Payez ici, sans quitter l'application'
-	String get formulaireTitre => 'Payez ici, sans quitter l\'application';
-
-	/// fr: 'Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.'
-	String get formulairePhrase => 'Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.';
+	/// fr: 'Votre paiement'
+	String get formulaireTitre => 'Votre paiement';
 
 	/// fr: 'Le formulaire de paiement ne s'est pas affiché.'
 	String get formulaireEchecTitre => 'Le formulaire de paiement ne s\'est pas affiché.';

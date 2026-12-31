@@ -274,7 +274,12 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       c.chaufferPaiement();
     }
     _selection.addAll(widget.preselection);
-    _commande = widget.commandeSuivie;
+    _commande = switch (widget.commandeSuivie) {
+      final String c
+          when !ref.read(paiementsQuittesProvider).contains(c) =>
+        c,
+      _ => null,
+    };
     // PAIEMENT-ECRANS (24/12/2026) : ce qui a ete lu a une visite d'avant ne
     // vaut plus (un mois paye depuis, ici ou par l'autre parent). La liste se
     // relit a chaque ouverture, et son recapitulatif part quand elle arrive
@@ -594,6 +599,37 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     widget.onAbandon();
   }
 
+  /// Ce que [r] paie, en une ligne par profil, pour la page de la carte.
+  ResumePaiement _resume(RecapitulatifRecharge r) {
+    final Map<String, BeneficiaireRecharge> profils =
+        <String, BeneficiaireRecharge>{
+          for (final BeneficiaireRecharge b
+              in ref.read(beneficiairesRechargeProvider).value ??
+                  const <BeneficiaireRecharge>[])
+            b.id: b,
+        };
+    String? mois(String id) => switch (profils[id]) {
+      final BeneficiaireRecharge b => switch (_montantDe(b)) {
+        final Montant m => moisPayes(b, b.optionPour(m)),
+        null => null,
+      },
+      null => null,
+    };
+    return ResumePaiement(
+      total: r.total,
+      lignes: <LigneResume>[
+        for (final LigneRecapitulatif l in r.lignes)
+          (qui: l.prenom, mois: mois(l.beneficiaireId), montant: l.montantPaye),
+        if (r.detteFamille case final String dette)
+          (
+            qui: t.adulte.recharge.detteFamilleLigne,
+            mois: null,
+            montant: dette,
+          ),
+      ],
+    );
+  }
+
   Future<void> _payer(RecapitulatifRecharge recapitulatif) async {
     // Double envoi : un seul appel part, le bouton attend la reponse ; une
     // commande deja rendue ne se repaie pas.
@@ -625,6 +661,11 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       echec = _EchecRecharge.reseau;
     }
     if (!mounted) return;
+    if (commande != null) {
+      ref
+          .read(resumesPaiementProvider.notifier)
+          .noter(commande, _resume(recapitulatif));
+    }
     setState(() {
       _paiementEnCours = false;
       _echecPaiement = echec;
@@ -668,6 +709,18 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           _actualiser();
         }
       }, weak: true)
+      // La page de la carte est quittee sans presser « Payer » : rien n'est
+      // parti, « Le paiement est envoye » serait faux. On peut payer, avec un
+      // recapitulatif neuf ; le serveur ferme l'ancien formulaire avant d'en
+      // ouvrir un autre.
+      ..listen<Set<String>>(paiementsQuittesProvider, (
+        Set<String>? _,
+        Set<String> quittes,
+      ) {
+        if (_commande == null || !quittes.contains(_commande)) return;
+        setState(() => _commande = null);
+        _verifierDeNouveau();
+      })
       ..listen<AsyncValue<bool>>(horsLigneProvider, (
         AsyncValue<bool>? avant,
         AsyncValue<bool> apres,

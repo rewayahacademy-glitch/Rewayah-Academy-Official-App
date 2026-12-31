@@ -14,6 +14,8 @@ import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart' show villeDuFuseauLibelle;
+import '../../core/tc_horloge/creneau_chez_moi.dart'
+    show fuseauxDesCreneaux;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -143,6 +145,7 @@ class _Etat extends ConsumerState<FeuilleCreerIndividuel> {
   Widget build(BuildContext context) {
     final k = t.cy.individuel;
     final LigneDemandeCreneau l = widget.ligne;
+    fuseauxDesCreneaux(ref, <String>[?l.fuseauFamille]);
     final String? choisi = _enseignant;
     return Column(
       key: const ValueKey<String>('cy-feuille-individuel'),
@@ -153,7 +156,7 @@ class _Etat extends ConsumerState<FeuilleCreerIndividuel> {
         Ecart.vLg,
         LigneCleValeur(
           cle: t.cy.creneau.creneau,
-          valeur: creneauDeuxHeures(l.creneauParis, l.creneauFamille),
+          valeur: creneauDeuxHeures(l.creneauFamille, l.fuseauFamille, paris: l.creneauParis),
         ),
         Ecart.vLg,
         SelecteurPersonne(

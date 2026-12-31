@@ -14322,8 +14322,7 @@
       },
       "suivrePaiement": "Suivre le paiement",
       "resultat": {
-        "formulaireTitre": "Payez ici, sans quitter l'application",
-        "formulairePhrase": "Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.",
+        "formulaireTitre": "Votre paiement",
         "formulaireEchecTitre": "Le formulaire de paiement ne s'est pas affiché.",
         "formulaireEchecPhrase": "Réessayez dans un instant.",
         "formulaireSansPayer": "Revenir aux soldes sans payer",
@@ -18889,7 +18888,12 @@
     "enCours": "Paiement en cours",
     "refus": "Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ».",
     "total": "Total à payer",
-    "envoiImpossible": "Le paiement n'a pas pu être envoyé. Pressez de nouveau «\u00a0Payer\u00a0»\u00a0; si cela se répète, rechargez la page ou écrivez à la direction."
+    "envoiImpossible": "Le paiement n'a pas pu être envoyé. Pressez de nouveau «\u00a0Payer\u00a0»\u00a0; si cela se répète, rechargez la page ou écrivez à la direction.",
+    "fermer": "Fermer",
+    "chargement": "Le formulaire de la carte arrive…",
+    "confirmation": "Votre paiement est en train de se confirmer. Attendez un instant avant de sortir.",
+    "quitteTitre": "Vous n'avez pas encore payé",
+    "quittePhrase": "Rien n'a été envoyé. Reprenez quand vous voulez pour payer {montant}."
   },
   "cahierC1": {
     "onReprendPage": "On reprend page\u00a0{page}"
@@ -23427,7 +23431,10 @@
       "lien": "Règles de l'élève",
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
-    }
+    },
+    "aLaMecque": "{creneau} à La Mecque",
+    "creneauChoisi": "Créneau choisi : {creneau}",
+    "creneauChoisiDe": "{prenom}, créneau choisi : {creneau}"
   },
   "chargementPraxis": {
     "titre": "Ouverture de l'application",

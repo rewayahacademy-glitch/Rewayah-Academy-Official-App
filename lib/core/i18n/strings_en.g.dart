@@ -2406,6 +2406,11 @@ class _Traductions$payUx$en extends Traductions$payUx$fr {
 	@override String get refus => 'The payment did not go through: some card information is probably incomplete or refused. Check it, then press "Pay" again.';
 	@override String get total => 'Total to pay';
 	@override String get envoiImpossible => 'The payment could not be sent. Press "Pay" again; if it keeps happening, reload the page or write to the management.';
+	@override String get fermer => 'Close';
+	@override String get chargement => 'The card form is loading…';
+	@override String get confirmation => 'Your payment is being confirmed. Please wait a moment before leaving.';
+	@override String get quitteTitre => 'You have not paid yet';
+	@override String quittePhrase({required Object montant}) => 'Nothing was sent. Come back whenever you like to pay ${montant}.';
 }
 
 // Path: cahierC1
@@ -3152,6 +3157,9 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$en famille = _Traductions$cy$famille$en._(_root);
 	@override late final _Traductions$cy$vitrine$en vitrine = _Traductions$cy$vitrine$en._(_root);
 	@override late final _Traductions$cy$regles$en regles = _Traductions$cy$regles$en._(_root);
+	@override String aLaMecque({required Object creneau}) => '${creneau} in Mecca';
+	@override String creneauChoisi({required Object creneau}) => 'Chosen slot: ${creneau}';
+	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '${prenom}, chosen slot: ${creneau}';
 }
 
 // Path: chargementPraxis
@@ -27896,8 +27904,7 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get formulaireTitre => 'Pay here, without leaving the app';
-	@override String get formulairePhrase => 'Enter your payment details below. Balances only change after the payment is confirmed.';
+	@override String get formulaireTitre => 'Your payment';
 	@override String get formulaireEchecTitre => 'The payment form did not appear.';
 	@override String get formulaireEchecPhrase => 'Try again in a moment.';
 	@override String get formulaireSansPayer => 'Back to balances without paying';

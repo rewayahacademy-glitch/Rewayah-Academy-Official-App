@@ -14334,8 +14334,7 @@
       },
       "suivrePaiement": "Follow the payment",
       "resultat": {
-        "formulaireTitre": "Pay here, without leaving the app",
-        "formulairePhrase": "Enter your payment details below. Balances only change after the payment is confirmed.",
+        "formulaireTitre": "Your payment",
         "formulaireEchecTitre": "The payment form did not appear.",
         "formulaireEchecPhrase": "Try again in a moment.",
         "formulaireSansPayer": "Back to balances without paying",
@@ -18901,7 +18900,12 @@
     "enCours": "Payment in progress",
     "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again.",
     "total": "Total to pay",
-    "envoiImpossible": "The payment could not be sent. Press \"Pay\" again; if it keeps happening, reload the page or write to the management."
+    "envoiImpossible": "The payment could not be sent. Press \"Pay\" again; if it keeps happening, reload the page or write to the management.",
+    "fermer": "Close",
+    "chargement": "The card form is loading…",
+    "confirmation": "Your payment is being confirmed. Please wait a moment before leaving.",
+    "quitteTitre": "You have not paid yet",
+    "quittePhrase": "Nothing was sent. Come back whenever you like to pay {montant}."
   },
   "cahierC1": {
     "onReprendPage": "We pick up again at page {page}"
@@ -23439,7 +23443,10 @@
       "lien": "Student's rules",
       "titre": "{dePrenom}'s rules",
       "fermer": "Close"
-    }
+    },
+    "aLaMecque": "{creneau} in Mecca",
+    "creneauChoisi": "Chosen slot: {creneau}",
+    "creneauChoisiDe": "{prenom}, chosen slot: {creneau}"
   },
   "chargementPraxis": {
     "titre": "Opening the app",

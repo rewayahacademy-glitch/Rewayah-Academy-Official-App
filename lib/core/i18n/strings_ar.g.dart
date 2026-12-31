@@ -2364,6 +2364,11 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	@override String get refus => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد.';
 	@override String get total => 'المبلغ الإجمالي';
 	@override String get envoiImpossible => 'تعذّر إرسال الدفعة. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.';
+	@override String get fermer => 'إغلاق';
+	@override String get chargement => 'يجري تحميل نموذج البطاقة…';
+	@override String get confirmation => 'نتحقّق الآن من دفعتك. انتظر لحظة قبل الخروج.';
+	@override String get quitteTitre => 'لم تدفع بعد';
+	@override String quittePhrase({required Object montant}) => 'لم يُرسل أي مبلغ. يمكنك إتمام الدفع متى شئت، والمطلوب ${montant}.';
 }
 
 // Path: cahierC1
@@ -3251,6 +3256,9 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$ar famille = _Traductions$cy$famille$ar._(_root);
 	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
+	@override String aLaMecque({required Object creneau}) => '⁨${creneau}⁩ بتوقيت مكة المكرمة';
+	@override String creneauChoisi({required Object creneau}) => 'الموعد المختار: ${creneau}';
+	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '⁨${prenom}⁩، الموعد المختار: ${creneau}';
 }
 
 // Path: chargementPraxis
@@ -29672,8 +29680,7 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get formulaireTitre => 'ادفع هنا دون مغادرة التطبيق';
-	@override String get formulairePhrase => 'أدخل بيانات الدفع أدناه. لا تتغيّر الأرصدة إلا بعد تأكيد الدفع.';
+	@override String get formulaireTitre => 'الدفع';
 	@override String get formulaireEchecTitre => 'لم يظهر نموذج الدفع.';
 	@override String get formulaireEchecPhrase => 'أعد المحاولة بعد قليل.';
 	@override String get formulaireSansPayer => 'العودة إلى الأرصدة دون دفع';
