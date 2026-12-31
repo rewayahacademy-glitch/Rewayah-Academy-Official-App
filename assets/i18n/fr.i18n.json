@@ -7084,6 +7084,20 @@
         "sansDisponibilite": "Enseignant affecté. Attention : il n'a pas déclaré de disponibilité à l'horaire de cette classe. Prévenez-le.",
         "envoyer": "Affecter l'enseignant",
         "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
+      },
+      "interrupteurs": {
+        "titre": "Réglages de la classe",
+        "alertes": "Alertes d'absence et de retard",
+        "alertesAllumees": "Un retard ou une absence de l'enseignant prévient la famille et la direction, et un remplaçant est cherché.",
+        "alertesEteintes": "Éteintes : si l'enseignant est en retard ou absent, personne n'est prévenu et aucun remplaçant n'est cherché.",
+        "eteindreQuestion": "Éteindre les alertes de cette classe ?",
+        "eteindreConsequence": "Si l'enseignant est en retard ou absent, ni la famille, ni la direction, ni les autres enseignants ne seront prévenus, et aucun remplaçant ne sera cherché. La séance non tenue restera marquée « enseignant absent ».",
+        "eteindreAction": "Éteindre les alertes",
+        "faitAllumees": "Les alertes de la classe sont allumées.",
+        "faitEteintes": "Les alertes de la classe sont éteintes.",
+        "echec": "Le réglage n'est pas enregistré. Réessayez dans un instant.",
+        "illisible": "Les réglages de la classe ne peuvent pas être lus pour le moment.",
+        "creationEchec": "La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe."
       }
     },
     "offres": {
@@ -8073,7 +8087,8 @@
         "seanceReporteeAuto": "Séance reportée d'office",
         "observationEntree": "Visite d'observation commencée",
         "observationSortie": "Visite d'observation terminée",
-        "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées"
+        "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées",
+        "classeAlertesReglees": "Alertes d'une classe réglées"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entrée relue\u00a0: elle n'a été ni modifiée ni retirée depuis son écriture.",
@@ -14333,8 +14348,7 @@
       },
       "suivrePaiement": "Suivre le paiement",
       "resultat": {
-        "formulaireTitre": "Payez ici, sans quitter l'application",
-        "formulairePhrase": "Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.",
+        "formulaireTitre": "Votre paiement",
         "formulaireEchecTitre": "Le formulaire de paiement ne s'est pas affiché.",
         "formulaireEchecPhrase": "Réessayez dans un instant.",
         "formulaireSansPayer": "Revenir aux soldes sans payer",
@@ -18908,7 +18922,12 @@
     "enCours": "Paiement en cours",
     "refus": "Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ».",
     "total": "Total à payer",
-    "envoiImpossible": "Le paiement n'a pas pu être envoyé. Pressez de nouveau «\u00a0Payer\u00a0»\u00a0; si cela se répète, rechargez la page ou écrivez à la direction."
+    "envoiImpossible": "Le paiement n'a pas pu être envoyé. Pressez de nouveau «\u00a0Payer\u00a0»\u00a0; si cela se répète, rechargez la page ou écrivez à la direction.",
+    "fermer": "Fermer",
+    "chargement": "Le formulaire de la carte arrive…",
+    "confirmation": "Votre paiement est en train de se confirmer. Attendez un instant avant de sortir.",
+    "quitteTitre": "Vous n'avez pas encore payé",
+    "quittePhrase": "Rien n'a été envoyé. Reprenez quand vous voulez pour payer {montant}."
   },
   "cahierC1": {
     "onReprendPage": "On reprend page\u00a0{page}"
@@ -23455,7 +23474,10 @@
       "lien": "Règles de l'élève",
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
-    }
+    },
+    "aLaMecque": "{creneau} à La Mecque",
+    "creneauChoisi": "Créneau choisi : {creneau}",
+    "creneauChoisiDe": "{prenom}, créneau choisi : {creneau}"
   },
   "chargementPraxis": {
     "titre": "Ouverture de l'application",

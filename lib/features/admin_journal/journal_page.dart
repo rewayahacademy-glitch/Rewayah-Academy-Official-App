@@ -627,6 +627,7 @@ String libelleEvenement(String type) => switch (type) {
   'observation_politique_groupe_modifiee' =>
     t.admin.journal.evenements.observationPolitiqueGroupeModifiee,
   // La seance et la classe (directeur, 26/12/2026).
+  'classe_alertes_reglees' => t.admin.journal.evenements.classeAlertesReglees,
   'seance_reportee_auto' => t.admin.journal.evenements.seanceReporteeAuto,
   'seance_cloturee_auto' => t.admin.journal.evenements.seanceClotureeAuto,
   'seance_sans_eleve' => t.admin.journal.evenements.seanceSansEleve,

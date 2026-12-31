@@ -55,6 +55,8 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart' show adresseRouteurSur;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_horloge/creneau_chez_moi.dart'
+    show fuseauxDesCreneaux;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -713,7 +715,7 @@ TextStyle _muet(BuildContext context) =>
 // La table des creneaux
 // ---------------------------------------------------------------------------
 
-class _TableCreneaux extends StatelessWidget {
+class _TableCreneaux extends ConsumerWidget {
   const _TableCreneaux({
     required this.groupes,
     required this.tete,
@@ -732,8 +734,16 @@ class _TableCreneaux extends StatelessWidget {
   /// Ouvrir le dossier du creneau, a la place de la liste.
   final ValueChanged<GroupeCreneau> onVoir;
 
+  /// Le creneau chez la famille, puis a La Mecque.
+  static String _creneau(GroupeCreneau g) => creneauDeuxHeures(
+    g.creneauFamille,
+    g.fuseauFamille,
+    paris: g.creneauParis,
+  );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    fuseauxDesCreneaux(ref, groupes.map((x) => x.fuseauFamille).nonNulls);
     final k = t.cy.creneau;
     return DataCollection<GroupeCreneau>(
       key: const ValueKey<String>('cy-table-creneaux'),
@@ -749,20 +759,18 @@ class _TableCreneaux extends StatelessWidget {
           titre: k.creneau,
           role: RoleColonne.identifiante,
           flex: 4,
-          texte: (GroupeCreneau g) =>
-              t.cy.aParis(creneau: creneauEnMots(g.creneauParis)),
+          texte: _creneau,
           rendu: (BuildContext c, GroupeCreneau g) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              TexteSansCoupure(
-                t.cy.aParis(creneau: creneauEnMots(g.creneauParis)),
-                style: Theme.of(c).textTheme.titleSmall,
-              ),
-              if (g.creneauFamille.isNotEmpty)
+              for (final (int i, String ligne)
+                  in _creneau(g).split('\n').indexed)
                 TexteSansCoupure(
-                  t.cy.chezFamille(creneau: creneauEnMots(g.creneauFamille)),
-                  style: _muet(c),
+                  ligne,
+                  style: i == 0
+                      ? Theme.of(c).textTheme.titleSmall
+                      : _muet(c),
                 ),
               Ecart.vXs,
               StatusPill(
@@ -845,7 +853,11 @@ class _TableCreneaux extends StatelessWidget {
                   key: ValueKey<String>('cy-creer-${g.cle}'),
                   libelle: k.creer,
                   libelleSemantique: k.creerPour(
-                    creneau: creneauEnMots(g.creneauParis),
+                    creneau: creneauEnMots(
+                      g.creneauFamille.isEmpty
+                          ? g.creneauParis
+                          : g.creneauFamille,
+                    ),
                   ),
                   compacte: true,
                   pleineLargeur: false,
@@ -865,7 +877,7 @@ class _TableCreneaux extends StatelessWidget {
 // La table des demandes, une par une
 // ---------------------------------------------------------------------------
 
-class _TableFile extends StatelessWidget {
+class _TableFile extends ConsumerWidget {
   const _TableFile({
     required this.lignes,
     required this.tete,
@@ -902,7 +914,8 @@ class _TableFile extends StatelessWidget {
   static String _etat(LigneDemandeCreneau l) => phraseEtatDemande(l);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    fuseauxDesCreneaux(ref, lignes.map((x) => x.fuseauFamille).nonNulls);
     final k = t.cy.ligne;
     final a = t.cy.actions;
     final AppPalette palette = AppPalette.of(context);
@@ -951,7 +964,7 @@ class _TableFile extends StatelessWidget {
           texte: (LigneDemandeCreneau l) =>
               l.creneauParis.isEmpty && l.creneauFamille.isEmpty
               ? k.aucunCreneau
-              : creneauDeuxHeures(l.creneauParis, l.creneauFamille),
+              : creneauDeuxHeures(l.creneauFamille, l.fuseauFamille, paris: l.creneauParis),
         ),
         ColonneDonnees<LigneDemandeCreneau>(
           titre: k.origine,

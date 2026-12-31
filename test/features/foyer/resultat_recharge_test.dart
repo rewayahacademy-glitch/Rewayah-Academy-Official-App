@@ -1045,7 +1045,6 @@ void main() {
       final _PortFormulaire port = _PortFormulaire();
       await _monter(tester, depart: c1, port: port);
       expect(find.text(r.formulaireTitre), findsOneWidget);
-      expect(find.text(r.formulairePhrase), findsOneWidget);
       final FormulaireStripe formulaire = tester.widget(
         find.byType(FormulaireStripe),
       );
@@ -1126,7 +1125,8 @@ void main() {
       expect(find.byType(FormulaireStripe), findsNothing);
       expect(find.byKey(ResultatRechargePage.reprendreKey), findsOneWidget);
       // Jamais « Ne payez pas une seconde fois » a cote de la reprise.
-      expect(find.text(t.payUx.repriseTitre), findsOneWidget);
+      expect(find.text(t.payUx.quitteTitre), findsOneWidget);
+      expect(find.text(r.attenteTitre), findsNothing);
       expect(find.text(r.attenteBandeauTitre), findsNothing);
       await _taper(tester, find.byKey(ResultatRechargePage.reprendreKey));
       expect(port.rouvertures, 1);

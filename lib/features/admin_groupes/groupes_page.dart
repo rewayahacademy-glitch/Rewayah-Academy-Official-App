@@ -15,8 +15,10 @@ import '../../core/admin/service_plan_classe.dart';
 import '../../core/capacites/port_cours_individuel.dart';
 import '../../core/capacites/port_creation_classe.dart';
 import '../../core/capacites/port_enseignants_classe.dart';
+import '../../core/capacites/port_reglages_classe.dart';
 import '../../core/finance/montant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/dossier_classe.dart';
 import '../../core/gestion_eleves/lecture_classes.dart';
@@ -43,6 +45,7 @@ import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/menu_actions.dart';
@@ -70,6 +73,7 @@ import 'duree_creneau.dart';
 import 'feuille_observation_groupe.dart';
 import 'feuille_reglages_classe.dart';
 import 'genre_classe_libelles.dart';
+import 'interrupteurs_classe.dart';
 import 'niveau_classe.dart';
 import 'refus_creation_classe_libelles.dart';
 import 'refus_serveur_libelles.dart';
@@ -687,6 +691,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   /// « Sans enseignant pour l'instant », choisi par la direction. Ne compte que
   /// si l'adaptateur l'accepte ([_sans]).
   bool _sansEnseignant = false;
+
+  /// « Alertes d'absence et de retard », allumees d'office.
+  bool _alertes = true;
   int? _jour;
 
   /// L'heure du premier creneau, en minutes depuis minuit, au quart d'heure :
@@ -935,8 +942,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         for (final ({int? jour, int? minutes, int? duree}) c in _autres)
           c.duree,
       ];
+      final String classe;
       if (_prix case final Montant prix) {
-        await ref
+        classe = await ref
             .read(portCoursIndividuelProvider)
             .creer(
               teacherId: enseignantId,
@@ -947,7 +955,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
               prix: prix,
             );
       } else {
-        await ref
+        classe = await ref
             .read(portCreationClasseProvider)
             .creer(
               teacherId: enseignantId,
@@ -962,8 +970,24 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
               durees: durees,
             );
       }
+      // La classe existe : un reglage qui echoue ne la fait jamais recreer.
+      bool regle = true;
+      if (!_alertes) {
+        try {
+          await ref
+              .read(portReglagesClasseProvider)
+              .reglerAlertes(classe, actives: false);
+        } on Object {
+          regle = false;
+        }
+      }
       widget.onCree();
       if (mounted) {
+        if (!regle) {
+          ref
+              .read(avisEphemereProvider.notifier)
+              .echec(t.admin.groupes.interrupteurs.creationEchec);
+        }
         setState(() => _fermeture = true);
         Navigator.of(context).pop();
       }
@@ -1452,6 +1476,17 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ],
         Ecart.vXl,
 
+        // Les alertes, allumees d'office (directeur, 31/12/2026).
+        GroupeReglages(
+          lignes: <LigneRubrique>[
+            ligneAlertesClasse(
+              actives: _alertes,
+              onChange: (bool v) => _maj(() => _alertes = v),
+            ),
+          ],
+        ),
+        Ecart.vXl,
+
         // 6. Nom : choisi par le serveur ; la direction le change ensuite («
         // Changer le nom »).
         TexteSansCoupure(
@@ -1612,6 +1647,7 @@ class _FeuilleDetail extends ConsumerWidget {
       children: <Widget>[
         // Le partage des comptes rendus, au meme endroit sur bureau
         // (inspecteur) et sur telephone (feuille).
+        InterrupteursClasse(classeId: groupe.id),
         GroupePartageClasse(classeId: groupe.id, nomClasse: groupe.libelle),
         Ecart.vMd,
         // Les cahiers de la classe, en lecture seule.
