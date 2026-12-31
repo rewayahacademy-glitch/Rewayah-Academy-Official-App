@@ -181,6 +181,8 @@ SELECT essai.vrai(NOT EXISTS (SELECT 1 FROM public.acces_suspensions_paiement WH
 SELECT essai.vrai(pg_temp.avis(8, 'acces_retabli_paiement') = 0, '6 : sans dire que le paiement est recu');
 -- Un enfant entre en classe : le premier paiement ne se demande pas s'il est en cours de verification.
 INSERT INTO public.app_config(key, value) VALUES ('paiement.premier_avant_cours', 'true') ON CONFLICT (key) DO UPDATE SET value = 'true';
+-- 31/12/2026 : le delai part de l'allumage ; ici, le reglage est allume depuis longtemps.
+UPDATE public.app_config SET value = to_jsonb(now() - interval '60 days') WHERE key = 'paiement.premier_avant_cours_depuis';
 SELECT essai.creer_eleve(3,2,'demande','ordinaire');
 INSERT INTO public.commandes_recharge_allocations(commande_id, rang, profile_id, montant_mineur, formule, dette_mineur)
 SELECT id, 2, essai.eleve(3,2), 5060, 'libre', 0 FROM c WHERE n = 3;

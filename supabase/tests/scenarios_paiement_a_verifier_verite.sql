@@ -108,6 +108,8 @@ SELECT essai.vrai(pg_temp.clore(2) = 'clos', '2 : clos par motif');
 SELECT essai.vrai((a->>'reste_mineur')::bigint = du AND a->>'issue' = 'motif' AND a->>'date_limite' = pg_temp.jour(4), '2 : tout reste a payer')
   FROM c, pg_temp.dernier(2,'paiement_verifie') a WHERE n=2;
 INSERT INTO public.app_config(key, value) VALUES ('paiement.premier_avant_cours', 'true') ON CONFLICT (key) DO UPDATE SET value = 'true';
+-- 31/12/2026 : le delai part de l'allumage ; ici, le reglage est allume depuis longtemps.
+UPDATE public.app_config SET value = to_jsonb(now() - interval '60 days') WHERE key = 'paiement.premier_avant_cours_depuis';
 SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(2)) = 'a_payer', '2 : ni « en retard » pendant ce delai');
 UPDATE public.app_config SET value = 'false' WHERE key = 'paiement.premier_avant_cours';
 SELECT pg_temp.matin(10);

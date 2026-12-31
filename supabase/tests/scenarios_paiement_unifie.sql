@@ -105,6 +105,8 @@ SELECT pg_temp.vrai(private.fac_etat_paiement(pg_temp.id('e1')) = 'a_payer'
   AND private.acces_paye(pg_temp.id('e1')),
   '1 : reglage eteint, une premiere facture impayee ne ferme rien (comme avant)');
 SELECT pg_temp.reglage('paiement.premier_avant_cours', 'true'::jsonb);
+-- 31/12/2026 : le delai part de l'allumage ; ici, le reglage est allume depuis longtemps.
+UPDATE public.app_config SET value = to_jsonb(now() - interval '60 days') WHERE key = 'paiement.premier_avant_cours_depuis';
 SELECT pg_temp.vrai(private.fac_etat_paiement(pg_temp.id('e1')) = 'en_retard'
   AND NOT private.acces_paye(pg_temp.id('e1')),
   '1 : reglage allume, jamais paye et facture ancienne : en retard, acces ferme');
@@ -166,6 +168,8 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.factures_mensuelles
                                  WHERE profile_id = pg_temp.id('e6') AND mois = private.fac_mois_courant()),
   '3 : reglage eteint, l''entree en classe n''emet rien');
 SELECT pg_temp.reglage('paiement.premier_avant_cours', 'true'::jsonb);
+-- 31/12/2026 : le delai part de l'allumage ; ici, le reglage est allume depuis longtemps.
+UPDATE public.app_config SET value = to_jsonb(now() - interval '60 days') WHERE key = 'paiement.premier_avant_cours_depuis';
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at)
 VALUES ('9c000000-0000-4000-8000-000000000c01', pg_temp.id('e7'), now() - interval '20 days');
 SELECT pg_temp.vrai((SELECT total_mineur > 0 AND statut = 'a_financer' FROM public.factures_mensuelles
