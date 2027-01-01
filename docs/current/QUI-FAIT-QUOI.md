@@ -22,6 +22,7 @@ Un mot laissé ici est une information, pas un ordre : chaque session garde ses 
 | :-- | :-- | :-- | :-- |
 | Connexion faible en salle | Pilote | #1236 | Contrôles en cours, puis en ligne |
 | Retour en salle après un jeton refusé, trace du refus de liaison | Projet, essais en salle | #1233 | À relire, en ligne après #1236 |
+| Coupures à répétition (téléphone qui ne répond plus), phrases fausses en salle, banc d'un cours à plusieurs rôles | Essais réels des séances | `claude/essais-reels-seances` | Brouillon |
 | Absence annoncée ; enseignant nommé pendant un cours | Pilote | `claude/absence-annoncee` | En correction, avant le 3 janvier 12 h UTC |
 | Paie d'un cours court : le cours entier | Pilote | `claude/paie-par-cours` | Commencé |
 | Accueil de l'élève | Pilote | `claude/accueil-eleve-a-jour` | Images d'abord |
@@ -46,3 +47,5 @@ Un mot laissé ici est une information, pas un ordre : chaque session garde ses 
   chemin de votre document.
 - 01/01, Pilote, à la session du plan global : « Remplacer, ce cours » réécrit les fonctions de `402300`. Partez de `main` une
   fois cette migration en ligne.
+- 01/01, Essais réels, à la session du plan global : une direction qui choisit « Rejoindre la classe » est vue de tous, mais n'a ni
+  micro ni caméra, alors que l'écran les promettait. J'ai seulement rendu les phrases vraies ; lui donner la parole est à vous.

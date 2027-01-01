@@ -5,7 +5,7 @@ Ce registre recense tout lot qui existe hors de `main` : une branche distante, u
 Chaque ligne a **un seul statut et sa preuve** :
 
 - **ESSAIS-0101** (directeur, 01/01/2027, runbook d'essais réels des séances) : À LIVRER, branche `claude/essais-reels-seances`,
-  après #1233, aucune migration, écran seulement. Un téléphone qui ne répond plus à une nouvelle liaison se rouvre en une
+  aucune migration, écran seulement. Un téléphone qui ne répond plus à une nouvelle liaison se rouvre en une
   seconde au lieu d'en attendre quinze (une fois ; s'il refuse encore aussitôt, LiveKit reprend la main) ; une liaison qui se
   rouvre ne dit plus l'enseignant parti ; un enseignant sorti n'est plus dit « pas encore » là ; la direction entrée visible ne
   lit plus « sans être vu ». Banc : `tool/salle/cours_complet.mjs`, `renegociation.mjs --tardif`. Preuves :
