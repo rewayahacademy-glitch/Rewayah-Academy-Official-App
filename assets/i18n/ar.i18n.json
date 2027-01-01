@@ -913,7 +913,9 @@
       "pasEncoreTutoie": "لم يصل معلمك إلى الحصة بعد.",
       "sorti": "معلمك ليس في الحصة الآن.",
       "sortiTutoie": "معلمك ليس في الحصة الآن.",
-      "remplacantCherche": "المعلم ليس في الحصة الآن، ونبحث عن بديل."
+      "remplacantCherche": "المعلم ليس في الحصة الآن، ونبحث عن بديل.",
+      "absentTitre": "المعلم غائب عن هذه الحصة",
+      "absentSuite": "ستحدد الأكاديمية موعدًا جديدًا."
     },
     "entree": {
       "coursDans": "الدرس بعد ⁨{duree}⁩",
@@ -8775,6 +8777,20 @@
         "sansDisponibilite": "عُيّن المعلم. تنبيه: لم يُصرّح بتوفره في موعد هذا الفصل. أخبروه.",
         "envoyer": "تعيين المعلم",
         "nonConfirme": "التعيين غير مؤكد: لم يصل الرد. اضغط من جديد: لن يُنفَّذ شيء مرتين."
+      },
+      "interrupteurs": {
+        "titre": "إعدادات الفصل",
+        "alertes": "تنبيهات الغياب والتأخر",
+        "alertesAllumees": "إذا تأخر المعلم أو غاب، تُبلَّغ الأسرة والإدارة، ويُبحث عن معلم بديل.",
+        "alertesEteintes": "متوقفة: إذا تأخر المعلم أو غاب، لا يُبلَّغ أحد ولا يُبحث عن بديل.",
+        "eteindreQuestion": "هل تريد إيقاف تنبيهات هذا الفصل؟",
+        "eteindreConsequence": "إذا تأخر المعلم أو غاب، فلن تُبلَّغ الأسرة ولا الإدارة ولا بقية المعلمين، ولن يُبحث عن بديل. وتبقى الحصة التي لم تُعقد مسجّلة على أن المعلم غائب.",
+        "eteindreAction": "إيقاف التنبيهات",
+        "faitAllumees": "تنبيهات الفصل مفعّلة.",
+        "faitEteintes": "تنبيهات الفصل متوقفة.",
+        "echec": "لم يُحفظ الإعداد. حاول مرة أخرى بعد قليل.",
+        "illisible": "تعذّرت قراءة إعدادات الفصل الآن.",
+        "creationEchec": "أُنشئ الفصل، لكن تنبيهاته ما زالت مفعّلة. أوقفها من صفحة الفصل."
       }
     },
     "diagnostics": {
@@ -9643,8 +9659,11 @@
         "seanceReporteeAuto": "تأجيل الحصة تلقائيًّا",
         "observationEntree": "بدأت زيارة متابعة",
         "observationSortie": "انتهت زيارة متابعة",
-        "observationPolitiqueGroupeModifiee": "عُدِّلت قواعد متابعة الفصل"
-      }
+        "observationPolitiqueGroupeModifiee": "عُدِّلت قواعد متابعة الفصل",
+        "classeAlertesReglees": "ضبط تنبيهات فصل"
+      },
+      "alertesAllumees": "⁨{classe}⁩: التنبيهات مفعّلة",
+      "alertesEteintes": "⁨{classe}⁩: التنبيهات متوقفة"
     },
     "observations": {
       "titre": "المتابعات",
@@ -15057,8 +15076,7 @@
       "revenirPaiements": "العودة إلى مدفوعات الأسرة",
       "revenirMesPaiements": "العودة إلى مدفوعاتك",
       "resultat": {
-        "formulaireTitre": "ادفع هنا دون مغادرة التطبيق",
-        "formulairePhrase": "أدخل بيانات الدفع أدناه. لا تتغيّر الأرصدة إلا بعد تأكيد الدفع.",
+        "formulaireTitre": "الدفع",
         "formulaireEchecTitre": "لم يظهر نموذج الدفع.",
         "formulaireEchecPhrase": "أعد المحاولة بعد قليل.",
         "formulaireSansPayer": "العودة إلى الأرصدة دون دفع",
@@ -19684,7 +19702,12 @@
     "enCours": "جارٍ الدفع",
     "refus": "لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد.",
     "total": "المبلغ الإجمالي",
-    "envoiImpossible": "تعذّر إرسال الدفعة. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة."
+    "envoiImpossible": "تعذّر إرسال الدفعة. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.",
+    "fermer": "إغلاق",
+    "chargement": "يجري تحميل نموذج البطاقة…",
+    "confirmation": "نتحقّق الآن من دفعتك. انتظر لحظة قبل الخروج.",
+    "quitteTitre": "لم تدفع بعد",
+    "quittePhrase": "لم يُرسل أي مبلغ. يمكنك إتمام الدفع متى شئت، والمطلوب ⁨{montant}⁩."
   },
   "cahierC1": {
     "onReprendPage": "نستأنف من الصفحة ⁨{page}⁩"
@@ -24723,7 +24746,10 @@
       "lien": "قواعد الطالب",
       "titre": "قواعد \u2068{dePrenom}\u2069",
       "fermer": "إغلاق"
-    }
+    },
+    "aLaMecque": "⁨{creneau}⁩ بتوقيت مكة المكرمة",
+    "creneauChoisi": "الموعد المختار: ⁨{creneau}⁩",
+    "creneauChoisiDe": "⁨{prenom}⁩، الموعد المختار: ⁨{creneau}⁩"
   },
   "chargementPraxis": {
     "titre": "فتح التطبيق",
@@ -26508,11 +26534,13 @@
     "femme": "امرأة",
     "jouer": "العب",
     "jeu": "لعبة",
-    "jouerDetail": "العب بنقاط الحروف",
+    "jouerDetail": "العب: {jeu}",
+    "creditVoix": "أصوات الدروس والألعاب: صوتا بلال وخديجة من Kyutai TTS 1.6B (kyutai.org، رخصة CC BY 4.0)، وأسماء الحروف بصوت ريما بيطار (archive.org، رخصة CC0).",
     "jouerLivre": "العب مع بلال وخديجة: ⁨{livre}⁩",
     "ecouter": "استمع",
     "ecouterDetail": "استمع وكرّر: ⁨{livre}⁩",
     "jeuLettres": {
+      "etranger": "هذه الكلمة ليست في هذه الجملة.",
       "titreEcouter": "اسمع والمس",
       "titreEcouterVous": "اسمعوا والمسوا",
       "titreAssembler": "بالترتيب",

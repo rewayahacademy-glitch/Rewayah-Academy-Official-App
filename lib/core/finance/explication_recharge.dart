@@ -92,6 +92,23 @@ String pourcentage(int pourMille) {
 
 String _m(Montant m) => sansAncre(formaterMontant(m));
 
+/// Les mois que paie [o] pour [b], en lettres (« decembre et janvier ») ; `null`
+/// quand le serveur ne les connait pas encore.
+String? moisPayes(BeneficiaireRecharge b, OptionPaiement? o) {
+  if (o == null) return null;
+  final MoisCouverts? c = o.moisCouverts;
+  // Des mois d'avance sans date : rien n'est affirme a moitie.
+  if (o.nbMois > 0 && c == null) return null;
+  final String dus = o.dette.estNul ? '' : _moisDus(b);
+  if (c == null) return dus.isEmpty ? null : dus;
+  if (dus.isEmpty) return moisCouvertsEnLettres(c);
+  return listeDeMois(<DateTime>[
+    for (final MoisDu m in b.dette?.mois ?? const <MoisDu>[]) m.mois,
+    for (int i = 0; i < c.nbMois; i++)
+      DateTime(c.debut.year, c.debut.month + i),
+  ]);
+}
+
 String _moisDus(BeneficiaireRecharge b) => listeDeMois(<DateTime>[
   for (final MoisDu m in b.dette?.mois ?? const <MoisDu>[]) m.mois,
 ]);

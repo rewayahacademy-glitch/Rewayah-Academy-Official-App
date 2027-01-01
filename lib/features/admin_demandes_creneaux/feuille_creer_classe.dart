@@ -14,6 +14,8 @@ import '../../core/capacites/port_enseignants_classe.dart'
     show EnseignantPropose;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_horloge/creneau_chez_moi.dart'
+    show fuseauxDesCreneaux;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -98,6 +100,7 @@ class _EtatCreerClasse extends ConsumerState<FeuilleCreerClasse> {
   Widget build(BuildContext context) {
     final k = t.cy.creer;
     final GroupeCreneau g = widget.groupe;
+    fuseauxDesCreneaux(ref, <String>[?g.fuseauFamille]);
     final List<EnseignantPropose> enseignants =
         ref.watch(enseignantsPourClasseProvider(_type)).value ??
         const <EnseignantPropose>[];
@@ -110,7 +113,7 @@ class _EtatCreerClasse extends ConsumerState<FeuilleCreerClasse> {
         Ecart.vLg,
         LigneCleValeur(
           cle: t.cy.creneau.creneau,
-          valeur: creneauDeuxHeures(g.creneauParis, g.creneauFamille),
+          valeur: creneauDeuxHeures(g.creneauFamille, g.fuseauFamille, paris: g.creneauParis),
         ),
         Ecart.vLg,
         if (g.enseignantsPossibles > 0) ...<Widget>[

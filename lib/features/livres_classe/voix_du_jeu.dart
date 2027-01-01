@@ -46,14 +46,15 @@ class VoixDuJeu extends ChangeNotifier {
     await _jouer(son);
   }
 
-  /// Le nom de [lettre], dit par Rima Bitar. Vrai s'il s'est entendu.
-  Future<bool> nommer(String lettre) async {
+  /// Le nom de [lettre], dit par Rima Bitar.
+  Future<FinDuSon> nommer(String lettre) async {
     final String? son = lettresDites[lettre];
-    return son != null && await _jouer(son);
+    return son == null ? FinDuSon.absent : await _jouer(son);
   }
 
-  Future<bool> _jouer(String son) async =>
-      !_coupe && !_ferme && await _lecteur.jouer(adresseDuSon(son));
+  Future<FinDuSon> _jouer(String son) async => _coupe || _ferme
+      ? FinDuSon.absent
+      : await _lecteur.jouer(adresseDuSon(son));
 
   /// Personne ne parle plus.
   void taire() => _lecteur.taire();

@@ -299,10 +299,10 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   Future<void> _nommer() async {
     final int tour = _tour;
     final String lettre = _partie.question!.lettre;
-    final bool entendue = await _voix.nommer(lettre);
-    if (entendue || !mounted || tour != _tour || _moment != _Moment.jouer) {
-      return;
-    }
+    final FinDuSon fin = await _voix.nommer(lettre);
+    // Coupee par « Reecouter » ou par une phrase, elle n'est pas absente.
+    if (fin != FinDuSon.absent) return;
+    if (!mounted || tour != _tour || _moment != _Moment.jouer) return;
     if (_partie.question?.lettre != lettre) return;
     setState(() => _consigne = _sansSon(lettre));
   }
@@ -343,11 +343,13 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
         }
       }
     });
-    unawaited(_corriger(aide: aide));
+    unawaited(
+      _corriger(aide: aide, etranger: !q.morceaux.contains(q.choix[i])),
+    );
   }
 
   /// Jamais « rate » : une phrase dit quoi faire, puis la lettre se redit.
-  Future<void> _corriger({required bool aide}) async {
+  Future<void> _corriger({required bool aide, required bool etranger}) async {
     final int refus = _refus;
     final Future<void> dit = aide
         ? _parler(
@@ -361,6 +363,8 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
                 ? (_voix.coupe
                       ? _dis((x) => x.pasElleSansSon, (x) => x.pasElleSansSon)
                       : _dis((x) => x.pasElle, (x) => x.pasElle))
+                : etranger
+                ? _t.etranger
                 : _phrases
                 ? _dis((x) => x.suivant, (x) => x.suivant)
                 : _dis((x) => x.suivante, (x) => x.suivante),

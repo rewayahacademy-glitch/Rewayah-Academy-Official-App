@@ -478,10 +478,21 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
       libelle: t.livresClasse.jouer,
       detail: lecon == leconOuverture
           ? t.livresClasse.jouerLivre(livre: titreLivreClasse(_livre))
-          : t.livresClasse.jouerDetail,
+          : t.livresClasse.jouerDetail(jeu: _titreDuJeu(lecon, age)),
       onPress: () => jouer!(lecon, age),
     );
   }
+
+  /// Le nom du jeu que cette lecon ouvre.
+  static String _titreDuJeu(String lecon, AgeLivre age) =>
+      switch (jeuDeLaLecon(lecon)) {
+        JeuDuChapitre.points => t.livresClasse.jeuPoints.titre,
+        JeuDuChapitre.assembler => t.livresClasse.jeuLettres.titreAssembler,
+        JeuDuChapitre.ecouter =>
+          age == AgeLivre.adultes
+              ? t.livresClasse.jeuLettres.titreEcouterVous
+              : t.livresClasse.jeuLettres.titreEcouter,
+      };
 
   /// Le rang du chapitre qui porte la page [rangPage] (depuis zero) du fichier :
   /// l'ouverture du livre et l'annonce d'un chapitre en sont aussi.

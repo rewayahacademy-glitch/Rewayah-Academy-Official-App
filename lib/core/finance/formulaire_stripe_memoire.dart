@@ -17,10 +17,14 @@ class FormulaireStripe extends StatelessWidget {
     required this.onEchec,
     required this.onRevenir,
     required this.titre,
-    required this.phrase,
+    required this.resume,
     required this.libelleRetour,
     required this.rassurance,
     required this.libellePayer,
+    required this.libellePayerMontant,
+    required this.libelleFermer,
+    required this.libelleChargement,
+    required this.libelleConfirmation,
     required this.libelleOuCarte,
     required this.libelleEnCours,
     required this.libelleRefus,
@@ -49,9 +53,21 @@ class FormulaireStripe extends StatelessWidget {
   /// Revenir aux soldes sans payer.
   final VoidCallback onRevenir;
 
-  /// Le titre, la phrase et la sortie, deja traduits.
+  /// Le titre, deja traduit.
   final String titre;
-  final String phrase;
+
+  /// Ce qui est paye (combien, pour qui, quel mois), ou `null` apres un
+  /// rechargement : le total de Stripe se montre alors seul.
+  final ResumePaiement? resume;
+
+  /// « Payer 55 $ », « Fermer » (la croix), l'attente du formulaire, et ce qui
+  /// se lit pendant la confirmation, deja traduits.
+  final String Function(String montant) libellePayerMontant;
+  final String libelleFermer;
+  final String libelleChargement;
+  final String libelleConfirmation;
+
+  /// La sortie, deja traduite.
   final String libelleRetour;
 
   /// La ligne sous le formulaire, deja traduite.

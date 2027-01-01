@@ -10,7 +10,11 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/offres/vitrine.dart' show CoteVitrine;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
-import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
+import '../../core/tc_horloge/apercu_creneau.dart' show fuseauAcademieDefaut;
+import '../../core/tc_horloge/creneau_chez_moi.dart'
+    show creneauDansFuseau, fuseauVuConnu, maintenantDesCreneaux;
+import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, horlogeAcademie;
 import '../parcours_offres/libelles_vitrine.dart'
     show
         joindre,
@@ -50,12 +54,51 @@ String creneauEnMots(List<JourHeure> creneau) {
   );
 }
 
-/// Le creneau a Paris, puis chez la famille, sur deux lignes.
-String creneauDeuxHeures(List<JourHeure> paris, List<JourHeure> famille) =>
-    <String>[
-      if (paris.isNotEmpty) t.cy.aParis(creneau: creneauEnMots(paris)),
-      if (famille.isNotEmpty) t.cy.chezFamille(creneau: creneauEnMots(famille)),
-    ].join('\n');
+/// Le creneau chez la famille, puis a La Mecque, sur deux lignes (directeur,
+/// 31/12/2026). L'horloge de La Mecque se calcule depuis le fuseau de la famille
+/// ([fuseauxDesCreneaux] le lit une fois) ; tant qu'il n'est pas lu, sa ligne se
+/// tait. Sans creneau de famille, l'heure de Paris du serveur.
+String creneauDeuxHeures(
+  List<JourHeure> famille,
+  String? fuseau, {
+  List<JourHeure> paris = const <JourHeure>[],
+}) {
+  if (famille.isEmpty) {
+    return paris.isEmpty ? '' : t.cy.aParis(creneau: creneauEnMots(paris));
+  }
+  final List<JourHeure> mecque = creneauALaMecque(famille, fuseau);
+  return <String>[
+    t.cy.chezFamille(creneau: creneauEnMots(famille)),
+    if (mecque.isNotEmpty) t.cy.aLaMecque(creneau: creneauEnMots(mecque)),
+  ].join('\n');
+}
+
+/// Les memes cours a l'heure de La Mecque ; vide quand le fuseau de la famille
+/// n'est pas lu ou que le calcul n'est pas sur.
+List<JourHeure> creneauALaMecque(List<JourHeure> famille, String? fuseau) {
+  final FuseauVu? origine = fuseau == null ? null : fuseauVuConnu(fuseau);
+  if (origine == null) return const <JourHeure>[];
+  final List<JourHeure> lus = <JourHeure>[
+    for (final JourHeure c in famille)
+      if (creneauDansFuseau(
+            jour: c.jour,
+            heure: c.heure,
+            minute: c.minute,
+            origine: origine,
+            // La Mecque n'a jamais de changement d'heure.
+            vers:
+                horlogeAcademie ??
+                const FuseauVu(
+                  fuseau: fuseauAcademieDefaut,
+                  decalage: Duration(hours: 3),
+                ),
+            maintenant: maintenantDesCreneaux(),
+          )
+          case (:final int jour, :final int heure, :final int minute))
+        JourHeure(jour: jour, heure: heure, minute: minute),
+  ];
+  return lus.length == famille.length ? lus : const <JourHeure>[];
+}
 
 /// « Filles de 6 a 9 ans », « Adultes » : le cote, puis la tranche.
 String publicEnMots(PublicDemande p) {

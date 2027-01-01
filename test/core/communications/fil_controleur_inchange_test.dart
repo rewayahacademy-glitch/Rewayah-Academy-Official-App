@@ -56,7 +56,10 @@ void main() {
       ),
     );
     await attendre();
-    await tester.tap(find.text('Classe Al-Badr · Jeudi 24 septembre'));
+    // L'annee suit la date des que l'annee change.
+    await tester.tap(
+      find.textContaining('Classe Al-Badr · Jeudi 24 septembre'),
+    );
     await attendre();
 
     final FilDiscussion fil = tester.widget<FilDiscussion>(

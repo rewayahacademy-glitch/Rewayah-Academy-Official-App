@@ -9,6 +9,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/lettres_du_jeu.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_lettres.dart';
+import 'package:rewayah_academy/core/livres_classe/voix_du_jeu.g.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/son_du_jeu/lecteur_du_jeu.dart';
@@ -166,6 +167,47 @@ void main() {
       find.textContaining(t.livresClasse.jeuLettres.tu.sansSon(nom: nom)),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+    '« Reecouter » touche deux fois, ou une erreur pendant que le nom se dit : '
+    'la voix coupee n est pas absente, le nom ne s ecrit pas',
+    (WidgetTester tester) async {
+      await _ouvrir(tester, 'L1');
+      await _commencer(tester);
+      _son.dure = true;
+      final QuestionLettres q = _pareille('L1').question!;
+      final Finder nom = find.textContaining(
+        t.livresClasse.jeuLettres.tu.sansSon(nom: nomDe(q.lettre)),
+      );
+      for (int i = 0; i < 3; i++) {
+        await tester.tap(find.byKey(JeuLettres.reecouterKey));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(nom, findsNothing);
+      final int faux = (q.choix.indexOf(q.morceaux.single) + 1) % 3;
+      await tester.tap(find.byKey(JeuLettres.cleChoix(faux)));
+      await _passer(tester, 2500);
+      expect(nom, findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      _son.dure = false;
+    },
+  );
+
+  testWidgets('un mot d une autre phrase : on le dit, sans demander lequel '
+      'vient avant', (WidgetTester tester) async {
+    await _ouvrir(tester, 'L9');
+    await _commencer(tester);
+    final QuestionLettres q = _pareille('L9').question!;
+    final int autre = q.choix.indexWhere((String m) => !q.morceaux.contains(m));
+    await tester.tap(find.byKey(JeuLettres.commencerKey));
+    await _passer(tester, 600);
+    await tester.tap(find.byKey(JeuLettres.cleChoix(autre)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(t.livresClasse.jeuLettres.etranger), findsOneWidget);
+    expect(find.text(t.livresClasse.jeuLettres.tu.suivant), findsNothing);
+    expect(phrasesDuJeu, contains('b|${t.livresClasse.jeuLettres.etranger}'));
+    await _passer(tester, 2500);
   });
 
   testWidgets('« Couper le son » coupe tout, et se garde d un jeu a l autre', (

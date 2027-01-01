@@ -50,6 +50,7 @@ def jeux():
     a("k", l["reprise"]); a("b", l["ressemblent"])
     for X in (T, V): a("k", *(X[x] for x in ("ecouter", "laVoila", "mot", "formes", "phrase", "memoire"))); a("b", *(X[x] for x in ("pasElle", "proches", "suivante", "suivant")))
     fins = ("finTout", "finDeux", "finUne", "finAucune"); a("k", *(T[x] for x in fins)); a("b", *(V[x] for x in fins))
+    a("b", l["etranger"])  # à la fin : les numéros des phrases déjà enregistrées ne bougent pas
     L = [{"id": f"j{i:03d}", "qui": q, "texte": t} for i, (q, t) in enumerate(dict.fromkeys(S))]
     for x in L:
         assert not muette(x["texte"]), x

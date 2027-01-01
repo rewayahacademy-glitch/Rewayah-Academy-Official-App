@@ -596,6 +596,19 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(jouer, findsOneWidget);
+      // Le lecteur d'ecran entend le jeu de cette lecon, pas un autre.
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            RegExp.escape(
+              t.livresClasse.jouerDetail(
+                jeu: t.livresClasse.jeuLettres.titreEcouter,
+              ),
+            ),
+          ),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(jouer);
       await attendreLeJeu(tester);
       final JeuPointsPage jeu = tester.widget<JeuPointsPage>(

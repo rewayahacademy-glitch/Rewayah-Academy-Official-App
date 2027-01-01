@@ -49,6 +49,7 @@ import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import 'etat_inscriptions.dart';
 import 'libelles_inscriptions.dart';
 import 'panneau_ecrire_groupe.dart';
@@ -638,6 +639,15 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
                   if (choixDeLaDemande(l) case final String choix
                       when choix.isNotEmpty)
                     Text(choix, style: textes.bodySmall),
+                  for (final ApprenantArrivee a in l.apprenants)
+                    if (a.eleveId case final String id)
+                      LigneCreneauChoisi(
+                        eleveId: id,
+                        prenom: l.apprenants.length > 1
+                            ? a.detail.prenom
+                            : null,
+                        style: textes.bodySmall,
+                      ),
                 ],
               )
             : null,

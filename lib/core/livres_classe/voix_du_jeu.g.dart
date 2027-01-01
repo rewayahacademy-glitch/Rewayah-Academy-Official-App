@@ -107,6 +107,7 @@ const Map<String, String> phrasesDuJeu = <String, String>{
   "b|Deux manches sans aide. Rejouez pour la troisième.": 'jeux/b-j081.m4a',
   "b|Une manche sans aide. Rejouez pour les deux autres.": 'jeux/b-j082.m4a',
   "b|Pas encore sans aide. Rejouez : ça viendra.": 'jeux/b-j083.m4a',
+  "b|Ce mot n'est pas dans cette phrase.": 'jeux/b-j084.m4a',
 };
 
 /// Le nom de chaque lettre, dit par une vraie voix humaine.

@@ -31,11 +31,11 @@ Même décor, mêmes personnages, même début (« C'est parti »), même fin : 
 ## Les voix de Bilal et de Khadija
 
 - **Où** : la leçon des lettres, les ablutions, la prière, et les trois jeux. En français. En anglais et en arabe, tout se lit.
-- **Ce sont celles que le directeur a gardées** le 22/12/2026 (« les voix sont bien, sont bonnes ») : Kyutai TTS 1.6B, par Kyutai (licence CC-BY 4.0, auteur cité dans chaque page et ici), sur deux enregistrements libres (CC0). Les phrases qui avaient changé depuis ont été redites.
+- **Ce sont celles que le directeur a gardées** le 22/12/2026 (« les voix sont bien, sont bonnes ») : Kyutai TTS 1.6B, par Kyutai (licence CC-BY 4.0, auteur cité dans l'application, « À propos de cette édition » du Coran, là où elle cite ses sources, dans le code de chaque page et ici), sur deux enregistrements libres (CC0). Les phrases qui avaient changé depuis ont été redites.
 - **Interdit à une voix fabriquée** : le Coran, sa traduction, une invocation, le nom d'Allah, une parole de la prière. Ces phrases se lisent en silence, et le récitateur parle. Le programme les refuse (`voix/dites.py`), et `test/core/pages_vivantes/voix_dites_test.dart` les cherche une seconde fois, autrement.
 - **Toutes les phrases dites, et celles qui se taisent** : `PHRASES-DITES.md`.
 - **Jamais deux voix ensemble** ; « Couper le son » coupe tout, en haut à droite, et le reste d'un jeu à l'autre.
-- **Rien ne se télécharge avant de servir** : un fichier par âge pour une leçon ; une phrase à la fois dans les jeux. Le poids : 10,4 Mo en tout pour les neuf fichiers des leçons et les cent douze petits sons des jeux ; une leçon d'enfant, 0,6 à 2,2 Mo, une seule fois ; une phrase de jeu, une douzaine de Ko.
+- **Rien ne se télécharge avant de servir** : un fichier par âge pour une leçon ; une phrase à la fois dans les jeux. Le poids : 10,4 Mo en tout pour les neuf fichiers des leçons et les cent treize petits sons des jeux ; une leçon d'enfant, 0,6 à 2,2 Mo, une seule fois ; une phrase de jeu, une douzaine de Ko.
 
 ## Les fichiers
 

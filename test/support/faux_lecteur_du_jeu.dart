@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rewayah_academy/core/son_du_jeu/lecteur_du_jeu.dart';
 
 /// Un lecteur qui note ce qu'on lui demande, sans un son.
@@ -7,6 +9,10 @@ class FauxLecteurDuJeu implements LecteurDuJeu {
 
   /// Vrai quand le son s'entend.
   bool entend;
+
+  /// Vrai : un son dure, jusqu'a ce qu'on le fasse taire.
+  bool dure = false;
+  Completer<FinDuSon>? _enCours;
 
   /// Les sons joues, dans l'ordre.
   final List<String> joues = <String>[];
@@ -18,13 +24,23 @@ class FauxLecteurDuJeu implements LecteurDuJeu {
   void reveiller() {}
 
   @override
-  Future<bool> jouer(Uri son) async {
+  Future<FinDuSon> jouer(Uri son) async {
+    _couper();
     joues.add(son.path.replaceFirst('/supports/voix/', ''));
-    return entend;
+    if (dure) return (_enCours = Completer<FinDuSon>()).future;
+    return entend ? FinDuSon.entendu : FinDuSon.absent;
   }
 
   @override
-  void taire() => silences++;
+  void taire() {
+    silences++;
+    _couper();
+  }
+
+  void _couper() {
+    _enCours?.complete(FinDuSon.coupe);
+    _enCours = null;
+  }
 
   @override
   void fermer() {}

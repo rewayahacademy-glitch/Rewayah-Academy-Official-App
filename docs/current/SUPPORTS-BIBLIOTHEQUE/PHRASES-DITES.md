@@ -747,6 +747,7 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Bilal : Deux manches sans aide. Rejouez pour la troisième.
 - Bilal : Une manche sans aide. Rejouez pour les deux autres.
 - Bilal : Pas encore sans aide. Rejouez : ça viendra.
+- Bilal : Ce mot n'est pas dans cette phrase.
 
 ## Écrites, jamais dites par une voix fabriquée
 

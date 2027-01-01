@@ -16,18 +16,18 @@ class _LecteurAppareil implements LecteurDuJeu {
   void reveiller() {}
 
   @override
-  Future<bool> jouer(Uri son) async {
+  Future<FinDuSon> jouer(Uri son) async {
     final int tour = ++_tour;
     try {
       final AudioPlayer l = _lecteur ??= AudioPlayer();
       await l.stop();
-      await l.setUrl('$son');
-      if (tour != _tour) return false;
+      await l.setUrl('$son').timeout(const Duration(seconds: 6));
+      if (tour != _tour) return FinDuSon.coupe;
       await l.play();
-      return tour == _tour;
+      return tour == _tour ? FinDuSon.entendu : FinDuSon.coupe;
     } on Object catch (e) {
       journalDev('son du jeu absent : $e');
-      return false;
+      return tour == _tour ? FinDuSon.absent : FinDuSon.coupe;
     }
   }
 
