@@ -120,6 +120,13 @@ SELECT essai.vrai(essai.solde(22) = 5500, '22 : au compte de l''eleve');
 SELECT essai.matin('2027-01-02');
 SELECT essai.vrai((SELECT count(*) = 1 AND bool_and(conseille_mineur = 5500 AND etat = 'ouverte') FROM public.demandes_remboursement WHERE profile_id = essai.eleve(22)), '22 : a rendre en entier, le lendemain');
 
+-- Un 1er du mois : un depart ferme le mois qui commence ce jour-la ; un compte corrige le laisse a la direction.
+INSERT INTO public.eleve_departs(eleve_id, foyer_id, nature, date_effet, motif, enregistre_par)
+  SELECT essai.eleve(n), essai.foyer(n), x.nature, '2027-01-01', 'essai', 'a0000000-0000-4000-8000-000000000001'
+    FROM (VALUES (13, 'correction_compte'), (15, 'depart_famille')) x(n, nature);
+SELECT essai.dit((SELECT string_agg(statut, ',') FROM public.factures_mensuelles WHERE profile_id = essai.eleve(x.n) AND mois = '2027-01-01'), x.statut, x.n || ' : janvier')
+  FROM (VALUES (13, 'a_financer'), (15, 'annulee')) x(n, statut);
+
 -- L'inscription ne change pas : un ancien eleve parti qui redemande un cours se voit proposer son premier mois.
 SELECT essai.creer_eleve(23, 1, 'demande', 'ordinaire');
 CREATE TABLE essai.inscription AS SELECT essai.offre(23) AS offre;
