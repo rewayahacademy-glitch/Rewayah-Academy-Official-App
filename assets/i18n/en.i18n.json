@@ -7098,6 +7098,20 @@
         "sansDisponibilite": "Teacher assigned. Note: they have not declared availability at this class's time. Let them know.",
         "envoyer": "Assign the teacher",
         "nonConfirme": "The assignment is not confirmed: the answer did not arrive. Press again: nothing will be done twice."
+      },
+      "interrupteurs": {
+        "titre": "Class settings",
+        "alertes": "Absence and lateness alerts",
+        "alertesAllumees": "If the teacher is late or absent, the family and management are told, and a substitute is sought.",
+        "alertesEteintes": "Off: if the teacher is late or absent, nobody is told and no substitute is sought.",
+        "eteindreQuestion": "Turn off alerts for this class?",
+        "eteindreConsequence": "If the teacher is late or absent, the family, management and other teachers will not be told, and no substitute will be sought. A session that does not take place will still be marked “teacher absent”.",
+        "eteindreAction": "Turn off alerts",
+        "faitAllumees": "Alerts are on for this class.",
+        "faitEteintes": "Alerts are off for this class.",
+        "echec": "The setting was not saved. Try again in a moment.",
+        "illisible": "The class settings cannot be read right now.",
+        "creationEchec": "The class was created, but its alerts are still on. Turn them off from the class page."
       }
     },
     "offres": {
@@ -7994,7 +8008,8 @@
         "seanceReporteeAuto": "Session postponed automatically",
         "observationEntree": "Observation visit started",
         "observationSortie": "Observation visit ended",
-        "observationPolitiqueGroupeModifiee": "Class observation rules changed"
+        "observationPolitiqueGroupeModifiee": "Class observation rules changed",
+        "classeAlertesReglees": "Class alerts changed"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entry re-read: it has been neither changed nor removed since it was written.",
@@ -8003,7 +8018,9 @@
       "chaineRompueDetail(param=nombre)": {
         "one": "{nombre} entry no longer matches its fingerprint, from no. {entree}. Something touched the database outside the app.",
         "other": "{nombre} entries no longer match their fingerprint, from no. {entree}. Something touched the database outside the app."
-      }
+      },
+      "alertesAllumees": "{classe}: alerts on",
+      "alertesEteintes": "{classe}: alerts off"
     },
     "observations": {
       "titre": "Observations",
@@ -11947,7 +11964,9 @@
       "pasEncoreTutoie": "Your teacher is not in class yet.",
       "sorti": "Your teacher is not in class right now.",
       "sortiTutoie": "Your teacher is not in class right now.",
-      "remplacantCherche": "The teacher is not in class right now: a replacement is being sought."
+      "remplacantCherche": "The teacher is not in class right now: a replacement is being sought.",
+      "absentTitre": "The teacher is absent for this session",
+      "absentSuite": "The academy will set a new date."
     },
     "entree": {
       "coursDans": "Class in {duree}",
@@ -14351,8 +14370,7 @@
       },
       "suivrePaiement": "Follow the payment",
       "resultat": {
-        "formulaireTitre": "Pay here, without leaving the app",
-        "formulairePhrase": "Enter your payment details below. Balances only change after the payment is confirmed.",
+        "formulaireTitre": "Your payment",
         "formulaireEchecTitre": "The payment form did not appear.",
         "formulaireEchecPhrase": "Try again in a moment.",
         "formulaireSansPayer": "Back to balances without paying",
@@ -18918,7 +18936,12 @@
     "enCours": "Payment in progress",
     "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again.",
     "total": "Total to pay",
-    "envoiImpossible": "The payment could not be sent. Press \"Pay\" again; if it keeps happening, reload the page or write to the management."
+    "envoiImpossible": "The payment could not be sent. Press \"Pay\" again; if it keeps happening, reload the page or write to the management.",
+    "fermer": "Close",
+    "chargement": "The card form is loading…",
+    "confirmation": "Your payment is being confirmed. Please wait a moment before leaving.",
+    "quitteTitre": "You have not paid yet",
+    "quittePhrase": "Nothing was sent. Come back whenever you like to pay {montant}."
   },
   "cahierC1": {
     "onReprendPage": "We pick up again at page {page}"
@@ -23456,7 +23479,10 @@
       "lien": "Student's rules",
       "titre": "{dePrenom}'s rules",
       "fermer": "Close"
-    }
+    },
+    "aLaMecque": "{creneau} in Mecca",
+    "creneauChoisi": "Chosen slot: {creneau}",
+    "creneauChoisiDe": "{prenom}, chosen slot: {creneau}"
   },
   "chargementPraxis": {
     "titre": "Opening the app",

@@ -2365,6 +2365,11 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	@override String get refus => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد.';
 	@override String get total => 'المبلغ الإجمالي';
 	@override String get envoiImpossible => 'تعذّر إرسال الدفعة. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.';
+	@override String get fermer => 'إغلاق';
+	@override String get chargement => 'يجري تحميل نموذج البطاقة…';
+	@override String get confirmation => 'نتحقّق الآن من دفعتك. انتظر لحظة قبل الخروج.';
+	@override String get quitteTitre => 'لم تدفع بعد';
+	@override String quittePhrase({required Object montant}) => 'لم يُرسل أي مبلغ. يمكنك إتمام الدفع متى شئت، والمطلوب ⁨${montant}⁩.';
 }
 
 // Path: cahierC1
@@ -3252,6 +3257,9 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$ar famille = _Traductions$cy$famille$ar._(_root);
 	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
+	@override String aLaMecque({required Object creneau}) => '⁨${creneau}⁩ بتوقيت مكة المكرمة';
+	@override String creneauChoisi({required Object creneau}) => 'الموعد المختار: ⁨${creneau}⁩';
+	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '⁨${prenom}⁩، الموعد المختار: ⁨${creneau}⁩';
 }
 
 // Path: chargementPraxis
@@ -5217,6 +5225,8 @@ class _Traductions$classe$enseignantEnClasse$ar extends Traductions$classe$ensei
 	@override String get sorti => 'معلمك ليس في الحصة الآن.';
 	@override String get sortiTutoie => 'معلمك ليس في الحصة الآن.';
 	@override String get remplacantCherche => 'المعلم ليس في الحصة الآن، ونبحث عن بديل.';
+	@override String get absentTitre => 'المعلم غائب عن هذه الحصة';
+	@override String get absentSuite => 'ستحدد الأكاديمية موعدًا جديدًا.';
 }
 
 // Path: classe.entree
@@ -8409,6 +8419,7 @@ class _Traductions$admin$groupes$ar extends Traductions$admin$groupes$fr {
 	@override String get manqueEleve => 'الطالب ناقص: اختره من القائمة.';
 	@override late final _Traductions$admin$groupes$dossier$ar dossier = _Traductions$admin$groupes$dossier$ar._(_root);
 	@override late final _Traductions$admin$groupes$affecter$ar affecter = _Traductions$admin$groupes$affecter$ar._(_root);
+	@override late final _Traductions$admin$groupes$interrupteurs$ar interrupteurs = _Traductions$admin$groupes$interrupteurs$ar._(_root);
 }
 
 // Path: admin.diagnostics
@@ -9013,6 +9024,8 @@ class _Traductions$admin$journal$ar extends Traductions$admin$journal$fr {
 	@override late final _Traductions$admin$journal$gestes$ar gestes = _Traductions$admin$journal$gestes$ar._(_root);
 	@override late final _Traductions$admin$journal$cibles$ar cibles = _Traductions$admin$journal$cibles$ar._(_root);
 	@override late final _Traductions$admin$journal$evenements$ar evenements = _Traductions$admin$journal$evenements$ar._(_root);
+	@override String alertesAllumees({required Object classe}) => '⁨${classe}⁩: التنبيهات مفعّلة';
+	@override String alertesEteintes({required Object classe}) => '⁨${classe}⁩: التنبيهات متوقفة';
 }
 
 // Path: admin.observations
@@ -26984,6 +26997,27 @@ class _Traductions$admin$groupes$affecter$ar extends Traductions$admin$groupes$a
 	@override String get nonConfirme => 'التعيين غير مؤكد: لم يصل الرد. اضغط من جديد: لن يُنفَّذ شيء مرتين.';
 }
 
+// Path: admin.groupes.interrupteurs
+class _Traductions$admin$groupes$interrupteurs$ar extends Traductions$admin$groupes$interrupteurs$fr {
+	_Traductions$admin$groupes$interrupteurs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إعدادات الفصل';
+	@override String get alertes => 'تنبيهات الغياب والتأخر';
+	@override String get alertesAllumees => 'إذا تأخر المعلم أو غاب، تُبلَّغ الأسرة والإدارة، ويُبحث عن معلم بديل.';
+	@override String get alertesEteintes => 'متوقفة: إذا تأخر المعلم أو غاب، لا يُبلَّغ أحد ولا يُبحث عن بديل.';
+	@override String get eteindreQuestion => 'هل تريد إيقاف تنبيهات هذا الفصل؟';
+	@override String get eteindreConsequence => 'إذا تأخر المعلم أو غاب، فلن تُبلَّغ الأسرة ولا الإدارة ولا بقية المعلمين، ولن يُبحث عن بديل. وتبقى الحصة التي لم تُعقد مسجّلة على أن المعلم غائب.';
+	@override String get eteindreAction => 'إيقاف التنبيهات';
+	@override String get faitAllumees => 'تنبيهات الفصل مفعّلة.';
+	@override String get faitEteintes => 'تنبيهات الفصل متوقفة.';
+	@override String get echec => 'لم يُحفظ الإعداد. حاول مرة أخرى بعد قليل.';
+	@override String get illisible => 'تعذّرت قراءة إعدادات الفصل الآن.';
+	@override String get creationEchec => 'أُنشئ الفصل، لكن تنبيهاته ما زالت مفعّلة. أوقفها من صفحة الفصل.';
+}
+
 // Path: admin.planClasse.motifs
 class _Traductions$admin$planClasse$motifs$ar extends Traductions$admin$planClasse$motifs$fr {
 	_Traductions$admin$planClasse$motifs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -27435,6 +27469,7 @@ class _Traductions$admin$journal$evenements$ar extends Traductions$admin$journal
 	@override String get observationEntree => 'بدأت زيارة متابعة';
 	@override String get observationSortie => 'انتهت زيارة متابعة';
 	@override String get observationPolitiqueGroupeModifiee => 'عُدِّلت قواعد متابعة الفصل';
+	@override String get classeAlertesReglees => 'ضبط تنبيهات فصل';
 }
 
 // Path: admin.suppressions.etat
@@ -29705,8 +29740,7 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get formulaireTitre => 'ادفع هنا دون مغادرة التطبيق';
-	@override String get formulairePhrase => 'أدخل بيانات الدفع أدناه. لا تتغيّر الأرصدة إلا بعد تأكيد الدفع.';
+	@override String get formulaireTitre => 'الدفع';
 	@override String get formulaireEchecTitre => 'لم يظهر نموذج الدفع.';
 	@override String get formulaireEchecPhrase => 'أعد المحاولة بعد قليل.';
 	@override String get formulaireSansPayer => 'العودة إلى الأرصدة دون دفع';

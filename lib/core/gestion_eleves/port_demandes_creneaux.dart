@@ -100,7 +100,8 @@ class JourHeure {
   /// Les minutes.
   final int minute;
 
-  static List<JourHeure> _liste(Object? brut) => <JourHeure>[
+  /// Lit une liste du serveur ; un element illisible est tu.
+  static List<JourHeure> liste(Object? brut) => <JourHeure>[
     if (brut is List)
       for (final Object? x in brut)
         if (x is Map && x['jour'] is num && x['heure'] is num)
@@ -312,8 +313,8 @@ class LigneDemandeCreneau {
       ),
       langue: j['langue'] as String?,
       fuseauFamille: famille['fuseau'] as String?,
-      creneauFamille: JourHeure._liste(famille['creneaux']),
-      creneauParis: JourHeure._liste(j['creneau_paris']),
+      creneauFamille: JourHeure.liste(famille['creneaux']),
+      creneauParis: JourHeure.liste(j['creneau_paris']),
       priseEnCharge: prise.isEmpty
           ? null
           : PriseEnCharge(
@@ -533,9 +534,9 @@ class GroupeCreneau {
       langue: j['langue'] as String?,
       fuseauFamille: famille is Map ? famille['fuseau'] as String? : null,
       creneauFamille: famille is Map
-          ? JourHeure._liste(famille['creneaux'])
+          ? JourHeure.liste(famille['creneaux'])
           : const <JourHeure>[],
-      creneauParis: JourHeure._liste(j['creneau_paris']),
+      creneauParis: JourHeure.liste(j['creneau_paris']),
       nbDemandes: entier('nb_demandes'),
       seuil: entier('seuil'),
       enseignantsPossibles: entier('enseignants_possibles'),

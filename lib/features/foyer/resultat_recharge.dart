@@ -131,6 +131,48 @@ class PaiementsEnvoyes extends Notifier<Set<String>> {
 final NotifierProvider<PaiementsEnvoyes, Set<String>> paiementsEnvoyesProvider =
     NotifierProvider<PaiementsEnvoyes, Set<String>>(PaiementsEnvoyes.new);
 
+/// Ce que paie chaque commande ouverte pendant cette session, pour la page de la
+/// carte ; vide apres un rechargement (le total de Stripe reste).
+class ResumesPaiement extends Notifier<Map<String, ResumePaiement>> {
+  @override
+  Map<String, ResumePaiement> build() => const <String, ResumePaiement>{};
+
+  /// Garde le resume de [commandeId].
+  void noter(String commandeId, ResumePaiement resume) =>
+      state = <String, ResumePaiement>{...state, commandeId: resume};
+}
+
+/// Les resumes des paiements ouverts.
+final NotifierProvider<ResumesPaiement, Map<String, ResumePaiement>>
+resumesPaiementProvider =
+    NotifierProvider<ResumesPaiement, Map<String, ResumePaiement>>(
+      ResumesPaiement.new,
+    );
+
+/// Les commandes dont la page de la carte a ete quittee sans presser « Payer » :
+/// rien n'est parti, et cela se dit (jamais « en cours de confirmation »).
+class PaiementsQuittes extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const <String>{};
+
+  /// La page de [commandeId] est quittee sans payer.
+  void noter(String commandeId) {
+    // L'application a pu se fermer entre-temps.
+    if (ref.mounted) state = <String>{...state, commandeId};
+  }
+
+  /// Un formulaire neuf s'ouvre, ou le paiement part.
+  void oublier(String commandeId) {
+    if (state.contains(commandeId)) {
+      state = <String>{...state}..remove(commandeId);
+    }
+  }
+}
+
+/// Les paiements quittes sans payer.
+final NotifierProvider<PaiementsQuittes, Set<String>> paiementsQuittesProvider =
+    NotifierProvider<PaiementsQuittes, Set<String>>(PaiementsQuittes.new);
+
 /// Vrai tant que la source peut encore changer [etat].
 bool _peutChanger(EtatPaiement etat) => switch (etat) {
   EtatPaiement.preparation ||
@@ -494,18 +536,59 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
   /// provider n'est plus permise pendant `dispose`).
   SourceFormulairePaiement? _source;
 
+  late final PaiementsQuittes _quittes;
+
+  /// L'onglet est quitte : plus de formulaire dans la page.
+  bool _retire = false;
+
+  /// « Payer » a ete presse au moins une fois : quitter n'est plus « sans
+  /// payer ».
+  bool _presse = false;
+
   @override
   void initState() {
     super.initState();
     final PortRechargeFoyer port = ref.read(portRechargeFoyerProvider);
     if (port case final SourceFormulairePaiement source) _source = source;
+    _quittes = ref.read(paiementsQuittesProvider.notifier);
+  }
+
+  /// Un onglet quitte reste vivant (`StatefulShellRoute.indexedStack`) : la page
+  /// de la carte, posee au-dessus de l'application, restait donc affichee, et
+  /// ni « Retour » ni les liens ne la fermaient (directeur, 31/12/2026). Des que
+  /// son onglet n'est plus celui qu'on regarde, elle se ferme.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (TickerMode.valuesOf(context).enabled || _oublie) return;
+    _quitter();
+    // Un onglet cache ne se relit pas : le formulaire se retire ici meme, l'etat
+    // se relira au retour.
+    _retire = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) return;
+      ref
+        ..invalidate(formulairePaiementProvider(widget.commandeId))
+        ..invalidate(suiviRechargeProvider(widget.commandeId));
+    });
   }
 
   /// Un formulaire quitte sans payer ne se remonte jamais tel quel ; au retour,
   /// « Reprendre le paiement » en demande un neuf au serveur.
+  void _quitter() {
+    if (_oublie) return;
+    _oublie = true;
+    _source?.oublierFormulaire(widget.commandeId);
+    if (_presse) return;
+    final PaiementsQuittes quittes = _quittes;
+    final String commandeId = widget.commandeId;
+    // Hors de la construction et de la fermeture de l'arbre.
+    scheduleMicrotask(() => quittes.noter(commandeId));
+  }
+
   @override
   void dispose() {
-    if (!_oublie) _source?.oublierFormulaire(widget.commandeId);
+    _quitter();
     super.dispose();
   }
 
@@ -523,6 +606,7 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
   /// l'efface pas : le formulaire detruit ne prouve rien.
   void _envoi(EtatEnvoi etat) {
     if (!mounted) return;
+    _presse = true;
     setState(() => _confirmation = etat == EtatEnvoi.enRoute);
     final PaiementsEnvoyes envois = ref.read(paiementsEnvoyesProvider.notifier);
     etat == EtatEnvoi.sansPaiement
@@ -533,6 +617,7 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
   void _termine({bool incertain = false}) {
     // Le formulaire a fini : l'etat se relit chez la source (FI9), jamais
     // deduit ici.
+    _presse = true;
     ref
         .read(paiementsEnvoyesProvider.notifier)
         .noter(widget.commandeId, incertain: incertain);
@@ -548,6 +633,7 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
 
   @override
   Widget build(BuildContext context) {
+    if (_retire) return const SizedBox.shrink();
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final r = t.adulte.recharge.resultat;
@@ -561,13 +647,6 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
             style: palette.inkStrong.applyTo(
               textes.titleMedium ?? const TextStyle(),
             ),
-          ),
-        ),
-        Ecart.vSm,
-        Text(
-          r.formulairePhrase,
-          style: palette.inkMuted.applyTo(
-            textes.bodyMedium ?? const TextStyle(),
           ),
         ),
         Ecart.vLg,
@@ -595,11 +674,16 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
             },
             onRevenir: widget.onRevenir,
             titre: r.formulaireTitre,
-            phrase: r.formulairePhrase,
+            resume: ref.watch(resumesPaiementProvider)[widget.commandeId],
             libelleRetour: _LibelleRevenir.de(context, r.formulaireSansPayer),
             rassurance: t.payUx.rassurance,
             libellePayer: t.payUx.payer,
             libelleOuCarte: t.payUx.ouCarte,
+            libellePayerMontant: (String montant) =>
+                t.adulte.recharge.payer(montant: montant),
+            libelleFermer: t.payUx.fermer,
+            libelleChargement: t.payUx.chargement,
+            libelleConfirmation: t.payUx.confirmation,
             libelleEnCours: t.payUx.enCours,
             libelleRefus: t.payUx.refus,
             libelleTotal: t.payUx.total,
@@ -686,6 +770,20 @@ class _ContenuResultat extends ConsumerWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final r = t.adulte.recharge.resultat;
     final EtatPaiement etat = suivi.etat;
+    // Une commande qui attend encore le prestataire, quittee sans payer, se
+    // reprend par un formulaire NEUF (le serveur ferme l'ancien). Payee dans le
+    // formulaire, elle ne se reprend pas : sa confirmation arrive.
+    final PortRechargeFoyer port = ref.watch(portRechargeFoyerProvider);
+    final bool rouvrable =
+        etat == EtatPaiement.attenteConfirmation &&
+        (!envoye || (incertain && !guette)) &&
+        !horsLigne &&
+        port is SourceFormulairePaiement &&
+        (port as SourceFormulairePaiement).peutRouvrir(suivi.commandeId);
+    final bool quitte =
+        rouvrable &&
+        !incertain &&
+        ref.watch(paiementsQuittesProvider).contains(suivi.commandeId);
     final ({AppIcon icone, TonEtat ton, String titre, String phrase}) heros =
         switch (etat) {
           EtatPaiement.preparation => (
@@ -693,6 +791,12 @@ class _ContenuResultat extends ConsumerWidget {
             ton: TonEtat.accent,
             titre: r.preparationTitre,
             phrase: r.preparationPhrase,
+          ),
+          EtatPaiement.attenteConfirmation when quitte => (
+            icone: AppIcons.horloge,
+            ton: TonEtat.accent,
+            titre: t.payUx.quitteTitre,
+            phrase: t.payUx.quittePhrase(montant: formaterMontant(suivi.total)),
           ),
           EtatPaiement.attenteConfirmation => (
             icone: AppIcons.attente,
@@ -797,17 +901,9 @@ class _ContenuResultat extends ConsumerWidget {
             onPress: onActualiser,
           )
         : null;
-    // Une commande qui attend encore le prestataire, quittee sans payer, se
-    // reprend par un formulaire NEUF (le serveur ferme l'ancien). Payee dans le
-    // formulaire, elle ne se reprend pas : sa confirmation arrive.
-    final PortRechargeFoyer port = ref.watch(portRechargeFoyerProvider);
-    final bool rouvrable =
-        etat == EtatPaiement.attenteConfirmation &&
-        (!envoye || (incertain && !guette)) &&
-        !horsLigne &&
-        port is SourceFormulairePaiement &&
-        (port as SourceFormulairePaiement).peutRouvrir(suivi.commandeId);
     final Widget? bandeau = switch (etat) {
+      // Quittee sans presser « Payer » : le heros le dit deja.
+      EtatPaiement.attenteConfirmation when quitte => null,
       // Quand la reprise est offerte, le bandeau ne dit pas « Ne payez pas une
       // seconde fois » a cote de « Reprendre le paiement » : il dit pourquoi
       // reprendre est sur.
@@ -920,30 +1016,27 @@ class _ContenuResultat extends ConsumerWidget {
           ),
           _ => null,
         };
+    // Non termine et reprenable : reprendre est le geste de l'ecran, le retour
+    // passe au second rang.
     final Widget actions = _Actions(
-      secondaire: rouvrable
+      secondaire: switch (rouvrable ? principale : secondaire) {
+        (:final Key cle, :final String libelle, :final VoidCallback geste) =>
+          ActionPrincipale(
+            key: cle,
+            libelle: libelle,
+            niveau: NiveauAction.secondaire,
+            onPress: geste,
+            pleineLargeur: false,
+          ),
+        null => null,
+      },
+      principale: rouvrable
           ? _ReprendrePaiement(commandeId: suivi.commandeId)
-          : switch (secondaire) {
-              (
-                :final Key cle,
-                :final String libelle,
-                :final VoidCallback geste,
-              ) =>
-                ActionPrincipale(
-                  key: cle,
-                  libelle: libelle,
-                  niveau: NiveauAction.secondaire,
-                  onPress: geste,
-                  pleineLargeur: false,
-                ),
-              null => null,
-            },
-      principale: ActionPrincipale(
-        key: principale.cle,
-        libelle: principale.libelle,
-        onPress: principale.geste,
-        pleineLargeur: false,
-      ),
+          : _boutonPlein(
+              cle: principale.cle,
+              libelle: principale.libelle,
+              geste: principale.geste,
+            ),
     );
     final RailPaiement? moyen = suivi.moyen;
     return Column(
@@ -1077,6 +1170,20 @@ class _ContenuResultat extends ConsumerWidget {
   }
 }
 
+/// Le seul bouton plein de l'ecran : le geste de l'etat, ou la reprise.
+ActionPrincipale _boutonPlein({
+  required Key cle,
+  required String libelle,
+  required VoidCallback? geste,
+  bool enCours = false,
+}) => ActionPrincipale(
+  key: cle,
+  libelle: libelle,
+  enCours: enCours,
+  onPress: geste,
+  pleineLargeur: false,
+);
+
 /// « Reprendre le paiement » d'une commande qui attend encore le prestataire.
 /// Le serveur ferme l'ancien formulaire (jamais un formulaire deja paye) puis
 /// en ouvre un neuf ; s'il n'a pas pu le fermer, rien ne s'ouvre et la phrase
@@ -1102,6 +1209,9 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
     final SourceFormulairePaiement source = port as SourceFormulairePaiement;
     final String commandeId = widget.commandeId;
     final PaiementsEnvoyes envois = ref.read(paiementsEnvoyesProvider.notifier);
+    final PaiementsQuittes quittes = ref.read(
+      paiementsQuittesProvider.notifier,
+    );
     setState(() {
       _envoi = true;
       _message = null;
@@ -1112,6 +1222,7 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
       // doute d'avant n'est plus vrai, meme page quittee.
       if (await source.rouvrirFormulaire(commandeId) != null) {
         envois.oublier(commandeId);
+        quittes.oublier(commandeId);
       }
     } on PaiementPrecedentOuvert {
       message =
@@ -1168,13 +1279,11 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
           ),
           Ecart.vSm,
         ],
-        ActionPrincipale(
-          key: ResultatRechargePage.reprendreKey,
+        _boutonPlein(
+          cle: ResultatRechargePage.reprendreKey,
           libelle: t.payUx.reprendre,
-          niveau: NiveauAction.secondaire,
           enCours: _envoi,
-          pleineLargeur: false,
-          onPress: _envoi ? null : () => unawaited(_reprendre()),
+          geste: _envoi ? null : () => unawaited(_reprendre()),
         ),
       ],
     );
