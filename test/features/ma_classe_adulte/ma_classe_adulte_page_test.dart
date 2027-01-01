@@ -9,14 +9,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/paiements_attendus.dart';
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
+import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
+import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
+import 'package:rewayah_academy/features/acces_finance/bandeau_paiement_attendu.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
 import 'package:rewayah_academy/features/com_messages/entree_messages_contexte.dart';
 import 'package:rewayah_academy/features/foyer/photo_eleve.dart';
@@ -32,6 +41,8 @@ import '../../support/demo/classe_demo.dart';
 import '../../support/demo/demo_adulte_page.dart';
 import '../../support/demo/demo_classe_page.dart'
     show EcranPreparationEleveDemo, routesDemoClasse;
+import '../../support/garde_interface.dart';
+import '../../support/harnais.dart';
 import '../../support/hors_ligne_une_fois.dart';
 
 void main() {
@@ -418,6 +429,84 @@ void main() {
     expect(find.text(t.adulte.accueil.aucuneClasse), findsOneWidget);
     expectAvecDonnees();
   });
+
+  // PAYER-SE-VOIT (directeur, 01/01/2027).
+  for (final (Duration avant, NiveauAction payer, NiveauAction entrer) cas
+      in const <(Duration, NiveauAction, NiveauAction)>[
+        (
+          Duration(minutes: 15),
+          NiveauAction.principale,
+          NiveauAction.secondaire,
+        ),
+        (
+          Duration(minutes: 4),
+          NiveauAction.secondaire,
+          NiveauAction.principale,
+        ),
+      ]) {
+    testWidgets('un paiement du, a T-${cas.$1.inMinutes} : un seul bouton '
+        'plein', (WidgetTester tester) async {
+      taille(tester, const Size(390, 1400));
+      final SessionClockVM horloge = SessionClockVM.depuisFenetre(
+        fenetre: DonneesClasseDemo.fenetre,
+        maintenantServeurUtc: DonneesClasseDemo.debutUtc.subtract(cas.$1),
+        horlogeUtilisateur: DonneesClasseDemo.horlogeUtilisateur,
+        sessionId: 'demo-seance-an-nour',
+      );
+      const String classe = DonneesClasseDemo.groupeId;
+      await tester.pumpWidget(
+        app(
+          overrides: <Override>[
+            sourceSessionProvider.overrideWithValue(
+              FausseSourceSession(
+                const SessionState(resolue: true, profileId: 'p-adulte'),
+              ),
+            ),
+            paiementsAttendusProvider.overrideWith(
+              (Ref _) async => <String, PaiementAttendu>{
+                'p-adulte': PaiementAttendu(
+                  eleveId: 'p-adulte',
+                  montant: const Montant(6500, 'USD'),
+                  mois: <DateTime>[DateTime(2027)],
+                  ferme: false,
+                ),
+              },
+            ),
+            maClasseAdulteProvider.overrideWith(
+              (Ref _) async => const MaClasseAdulteVM(groupeId: classe),
+            ),
+            groupeProvider(classe).overrideWith(
+              (Ref _) async =>
+                  DonneesClasseDemo.groupe(EtatDemoClasse.fenetreOuverte)
+                      .avecHorloge(horloge),
+            ),
+            horlogeGroupeProvider(classe)
+                .overrideWith((Ref _) => Stream<SessionClockVM>.value(horloge)),
+          ],
+          child: MaClasseAdultePage(onRejoindre: (GroupSummaryVM _) {}),
+        ),
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      NiveauAction niveau(Finder f) =>
+          tester.widget<ActionPrincipale>(f).niveau;
+      expect(niveau(find.byKey(BandeauPaiementAttendu.payerKey)), cas.$2);
+      expect(
+        niveau(
+          find
+              .descendant(
+                of: find.byType(CarteSession),
+                matching: find.byType(ActionPrincipale),
+              )
+              .first,
+        ),
+        cas.$3,
+      );
+      verifierUnSeulBoutonPlein(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   testWidgets('sans source serveur : indisponible, sans « Reessayer »', (
     WidgetTester tester,

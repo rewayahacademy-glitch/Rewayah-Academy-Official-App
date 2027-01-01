@@ -25,6 +25,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart'
     show seuilEntreeSalle, seuilOuvertureSalle, seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 
 /// Vrai quand la salle est ouverte ou la seance en direct : l'enfant peut la
 /// rejoindre depuis l'appareil de son tuteur. Le serveur seul decide (foyer,
@@ -101,6 +102,7 @@ class BoutonRejoindreAvecEleve extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _boutonRejoindre(
+    context,
     cle: cle,
     eleve: eleve,
     essai: essai,
@@ -135,7 +137,8 @@ Future<void> rejoindreClasseAvecEleve(
 /// Le seul bouton « Rejoindre la salle avec {prenom} » (un bouton plein). De
 /// T-20 a T-5 ([essai]), il dit ce qu'il fait, « Essayer la camera et le micro
 /// avec {prenom} » ; a T-5, il redevient « Rejoindre la salle avec {prenom} ».
-Widget _boutonRejoindre({
+Widget _boutonRejoindre(
+  BuildContext context, {
   required Key cle,
   required ProfilEleveFoyer eleve,
   required VoidCallback onPress,
@@ -145,6 +148,8 @@ Widget _boutonRejoindre({
   libelle: essai
       ? t.avantSalle.essayerAvec(prenom: eleve.prenom)
       : t.classe.seance.rejoindreAvec(prenom: eleve.prenom),
+  // L'essai laisse passer un paiement dû ; entrer à l'heure du cours, non.
+  niveau: essai ? PaiementDabord.niveau(context) : NiveauAction.principale,
   onPress: onPress,
 );
 
@@ -218,6 +223,7 @@ class BoutonRejoindreClasseAvecEleve extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String? refus = ref.watch(refusEntreeProvider)[groupeId];
     final Widget bouton = _boutonRejoindre(
+      context,
       cle: cle,
       eleve: eleve,
       essai: essai,

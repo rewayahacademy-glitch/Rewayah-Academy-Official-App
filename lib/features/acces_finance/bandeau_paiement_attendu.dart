@@ -52,8 +52,13 @@ class BandeauPaiementAttendu extends ConsumerWidget {
     required this.eleveId,
     this.prenom,
     this.ecartApres,
+    this.enSecond = false,
     super.key,
   });
+
+  /// « Payer » au second rang : un autre bouton plein est déjà là (« Rejoindre
+  /// la salle » à l'heure du cours, ou le paiement d'un autre enfant).
+  final bool enSecond;
 
   /// L'eleve.
   final String? eleveId;
@@ -84,36 +89,31 @@ class BandeauPaiementAttendu extends ConsumerWidget {
           : a.titre(montant: montant, prenom: qui),
       message: phrasePaiementAttendu(p, prenom: qui),
       ton: p.ferme || p.limite != null ? TonEtat.avertissement : TonEtat.accent,
-      action: Semantics(
-        container: true,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ActionPrincipale(
-            key: payerKey,
-            libelle: t.adulte.recharge.payer(montant: montant),
-            libelleSemantique: qui == null
-                ? null
-                : t.foyer.finances.rechargerPour(prenom: qui),
-            niveau: NiveauAction.secondaire,
-            pleineLargeur: false,
-            onPress: () {
-              final GoRouter routeur = GoRouter.of(context);
-              final String? chemin = cheminCourant(routeur);
-              unawaited(
-                routeur.push<void>(
-                  Routes.avecRetour(
-                    Routes.rechargePour(
-                      <String>[p.eleveId],
-                      // Chacun paie sans quitter son espace.
-                      eleve: chemin?.startsWith('/eleve') ?? false,
-                    ),
-                    chemin,
-                  ),
+      boutonEnPied: ActionPrincipale(
+        key: payerKey,
+        libelle: t.adulte.recharge.payer(montant: montant),
+        libelleSemantique: qui == null
+            ? null
+            : t.foyer.finances.rechargerPour(prenom: qui),
+        niveau: enSecond ? NiveauAction.secondaire : NiveauAction.principale,
+        affirmee: !enSecond,
+        pleineLargeur: true,
+        onPress: () {
+          final GoRouter routeur = GoRouter.of(context);
+          final String? chemin = cheminCourant(routeur);
+          unawaited(
+            routeur.push<void>(
+              Routes.avecRetour(
+                Routes.rechargePour(
+                  <String>[p.eleveId],
+                  // Chacun paie sans quitter son espace.
+                  eleve: chemin?.startsWith('/eleve') ?? false,
                 ),
-              );
-            },
-          ),
-        ),
+                chemin,
+              ),
+            ),
+          );
+        },
       ),
     );
     final Widget? apres = ecartApres;
@@ -125,4 +125,28 @@ class BandeauPaiementAttendu extends ConsumerWidget {
             children: <Widget>[bandeau, apres],
           );
   }
+}
+
+// « Payer » passe devant (directeur, 01/01/2027 : « sur l'accueil, on devrait
+// lui imposer un bouton de paiement pour débloquer la suite ») : un écran où un
+// paiement est dû n'a qu'un bouton plein. « Rejoindre la salle », à l'heure du
+// cours, garde le sien : il ne lit rien ici.
+
+/// Dit aux boutons de [child] qu'un paiement est dû sur cet écran.
+class PaiementDabord extends InheritedWidget {
+  /// Crée la portée ; [du] : un paiement est à faire.
+  const PaiementDabord({required this.du, required super.child, super.key});
+
+  /// Un paiement est dû.
+  final bool du;
+
+  /// Le niveau d'un bouton plein de la page : plein, ou second quand un
+  /// paiement est dû.
+  static NiveauAction niveau(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PaiementDabord>()?.du ?? false
+      ? NiveauAction.secondaire
+      : NiveauAction.principale;
+
+  @override
+  bool updateShouldNotify(PaiementDabord ancien) => ancien.du != du;
 }

@@ -17,6 +17,7 @@ import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bento_tile.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../parcours_offres/brouillon_vitrine.dart';
 import '../parcours_offres/libelles_parcours.dart';
 
@@ -109,6 +110,7 @@ class CarteChoisirClasse extends ConsumerWidget {
             key: boutonKey,
             libelle: etape == null ? t.vitrine.titre : t.vitrine.reprendre,
             affirmee: true,
+            niveau: PaiementDabord.niveau(context),
             // Entrer dans le parcours depuis l'Accueil ; a l'interieur, plus
             // aucune navigation ne remplace la pile. Empile ; le retour rend
             // l'Accueil. L'adulte, pour lui-meme, reste dans son espace d'eleve

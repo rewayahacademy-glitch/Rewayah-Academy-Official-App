@@ -4,6 +4,7 @@ import '../../core/appairage/service_appairage.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bandeau_attention.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 
 /// Vrai quand les donnees **confirment** qu'aucun appareil n'est pret pour
 /// [eleveId] : la liste des appareils du foyer est lue, et aucun appareil
@@ -61,7 +62,7 @@ class BandeauBlocage extends StatelessWidget {
             libelle: t.tuteur.accueil.connecterAppareil,
             onPress: onConnecter,
             // D5 / DASH-TUT-CTA : la tache immediate porte le seul bouton plein.
-            niveau: NiveauAction.principale,
+            niveau: PaiementDabord.niveau(context),
             pleineLargeur: false,
           ),
         ),

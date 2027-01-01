@@ -697,10 +697,31 @@ class _CorpsAccueilA extends ConsumerWidget {
         alignerEnDebut: true,
       ),
     );
+    // Ce qui reste à payer passe avant tout, sous le choix de l'enfant : celui
+    // qu'on regarde d'abord, puis les autres, sans les choisir un à un. Un
+    // seul bouton plein : le premier, sauf à l'heure du cours.
+    final List<ProfilEleveFoyer> endettes = <ProfilEleveFoyer>[
+      for (final ProfilEleveFoyer p in <ProfilEleveFoyer>[
+        profil,
+        ...profils.where((ProfilEleveFoyer p) => p.eleveId != eleveId),
+      ])
+        if (paiementAttenduDe(ref, p.eleveId) != null) p,
+    ];
+    List<Widget> aPayer({bool enSecond = false}) => <Widget>[
+      for (final ProfilEleveFoyer p in endettes)
+        BandeauPaiementAttendu(
+          key: ValueKey<String>('paiement-attendu-${p.eleveId}'),
+          eleveId: p.eleveId,
+          prenom: p.eleveId == titulaireId ? null : p.prenom,
+          enSecond: enSecond || p != endettes.first,
+          ecartApres: Ecart.vLg,
+        ),
+    ];
     if (sansClasse) {
       publierActionEpinglee(ref, null);
       return contenuProfil(selecteur, <Widget>[
         Ecart.vXl,
+        ...aPayer(),
         // Ce qui attend un geste (demande, presentation, accord des visites,
         // WhatsApp) vit dans la pile « A faire », jamais empile au-dessus de la
         // carte.
@@ -736,7 +757,10 @@ class _CorpsAccueilA extends ConsumerWidget {
         // gardee tant que Fiche > Inscription n'est pas integree. Silencieuse
         // quand aucun apprenant n'a de parcours a suivre.
         else if (horaireAChoisir != null)
-          CarteChoisirClasse(apprenant: horaireAChoisir)
+          PaiementDabord(
+            du: endettes.isNotEmpty,
+            child: CarteChoisirClasse(apprenant: horaireAChoisir),
+          )
         else ...<Widget>[
           ParcoursDuProfilChoisi(eleveId: eleveId),
           EtatSysteme(
@@ -837,6 +861,9 @@ class _CorpsAccueilA extends ConsumerWidget {
             ),
           )
         : null;
+    // À l'heure du cours, entrer reste le geste de l'écran.
+    final bool auCours =
+        actionSeance != null && salle.reellementOuverte(maintenantServeurUtc);
     // Lot (B), 02/11/2026 : seances fermees pour paiement, la famille lit
     // pourquoi et peut payer d'ici (bandeau existant, « Payer »).
     final Widget? alerte = actionSeance != null
@@ -855,6 +882,8 @@ class _CorpsAccueilA extends ConsumerWidget {
     // page, sous le pouce ; la carte ne le porte plus.
     final bool epingler =
         actionSeance != null &&
+        // « Essayer la caméra » n'est pas épinglé devant un paiement dû.
+        (endettes.isEmpty || auCours) &&
         compact &&
         MediaQuery.sizeOf(context).height >= AppGabarit.hauteurMinEpingle;
 
@@ -1052,20 +1081,6 @@ class _CorpsAccueilA extends ConsumerWidget {
           lumiereAction,
           Ecart.vLg,
         ],
-        BandeauPaiementAttendu(
-          eleveId: eleveId,
-          prenom: titulaire ? null : profil.prenom,
-          ecartApres: Ecart.vLg,
-        ),
-        // La dette des autres se lit ici aussi, sans les choisir un a un.
-        for (final ProfilEleveFoyer p in profils)
-          if (p.eleveId != eleveId)
-            BandeauPaiementAttendu(
-              key: ValueKey<String>('paiement-attendu-${p.eleveId}'),
-              eleveId: p.eleveId,
-              prenom: p.eleveId == titulaireId ? null : p.prenom,
-              ecartApres: Ecart.vLg,
-            ),
         // La lumiere d'une section que la carte remplace passe a la carte : «
         // À préparer », puis « Cahier à lire ».
         LumiereAutour(
@@ -1131,82 +1146,87 @@ class _CorpsAccueilA extends ConsumerWidget {
     lienInstaller = bandeau == null;
     return contenuProfil(selecteurAvec(horlogeClasse), <Widget>[
       Ecart.vXl,
-      LayoutBuilder(
-        builder: (BuildContext _, BoxConstraints contraintes) {
-          // Gauche 3/5, droite 2/5 : la carte garde la plus grande place, et la
-          // colonne de droite garde de quoi lire sa pile.
-          final double utile = contraintes.maxWidth - GrilleBento.ecart;
-          final bool colonnes =
-              utile * 2 / 5 >=
-              AccueilFamillePage.largeurMinColonneAFaire * math.max(1, echelle);
-          if (!colonnes) {
+      ...aPayer(enSecond: auCours),
+      PaiementDabord(
+        du: endettes.isNotEmpty,
+        child: LayoutBuilder(
+          builder: (BuildContext _, BoxConstraints contraintes) {
+            // Gauche 3/5, droite 2/5 : la carte garde la plus grande place, et la
+            // colonne de droite garde de quoi lire sa pile.
+            final double utile = contraintes.maxWidth - GrilleBento.ecart;
+            final bool colonnes =
+                utile * 2 / 5 >=
+                AccueilFamillePage.largeurMinColonneAFaire *
+                    math.max(1, echelle);
+            if (!colonnes) {
+              return Column(
+                key: AccueilFamillePage.corpsKey,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  colonneSeance,
+                  if (avecChemin) ...<Widget>[Ecart.vXl, chemin(grille: false)],
+                  Ecart.vXl,
+                  colonnePreparation,
+                  if (colonneDerniere != null) ...<Widget>[
+                    Ecart.vXl,
+                    colonneDerniere,
+                  ],
+                  if (finances != null) ...<Widget>[Ecart.vXl, finances],
+                  // Le bouton épinglé couvre le bas de la page : la fin du
+                  // contenu se lit au-dessus de lui (E06).
+                  if (epingler)
+                    const SizedBox(height: AppSpacing.respiration * 2),
+                ],
+              );
+            }
             return Column(
               key: AccueilFamillePage.corpsKey,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                colonneSeance,
-                if (avecChemin) ...<Widget>[Ecart.vXl, chemin(grille: false)],
-                Ecart.vXl,
-                colonnePreparation,
-                if (colonneDerniere != null) ...<Widget>[
-                  Ecart.vXl,
-                  colonneDerniere,
-                ],
-                if (finances != null) ...<Widget>[Ecart.vXl, finances],
-                // Le bouton epingle couvre le bas de la page : la fin du
-                // contenu se lit au-dessus de lui (E06).
-                if (epingler)
-                  const SizedBox(height: AppSpacing.respiration * 2),
-              ],
-            );
-          }
-          return Column(
-            key: AccueilFamillePage.corpsKey,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(flex: 3, child: colonneSeance),
-                  const SizedBox(width: GrilleBento.ecart),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (avecChemin) ...<Widget>[
-                          chemin(grille: true),
-                          Ecart.vXl,
-                        ],
-                        colonnePreparation,
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              if (colonneDerniere != null || finances != null) ...<Widget>[
-                Ecart.vXl,
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    if (colonneDerniere != null)
-                      Expanded(flex: 3, child: colonneDerniere)
-                    else
-                      Expanded(flex: 3, child: finances!),
+                    Expanded(flex: 3, child: colonneSeance),
                     const SizedBox(width: GrilleBento.ecart),
-                    if (finances == null || colonneDerniere == null)
-                      const Spacer(flex: 2)
-                    else
-                      Expanded(flex: 2, child: finances),
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (avecChemin) ...<Widget>[
+                            chemin(grille: true),
+                            Ecart.vXl,
+                          ],
+                          colonnePreparation,
+                        ],
+                      ),
+                    ),
                   ],
                 ),
+                if (colonneDerniere != null || finances != null) ...<Widget>[
+                  Ecart.vXl,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (colonneDerniere != null)
+                        Expanded(flex: 3, child: colonneDerniere)
+                      else
+                        Expanded(flex: 3, child: finances!),
+                      const SizedBox(width: GrilleBento.ecart),
+                      if (finances == null || colonneDerniere == null)
+                        const Spacer(flex: 2)
+                      else
+                        Expanded(flex: 2, child: finances),
+                    ],
+                  ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     ], autreAppareil: autreAppareil);
   }

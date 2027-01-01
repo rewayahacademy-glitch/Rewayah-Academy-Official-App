@@ -22,6 +22,7 @@ import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../accueil_eleve/accueil_eleve_page.dart' show seuilImminence;
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
+import '../accueil_famille/salle_rejoignable.dart';
 import '../accueil_famille/seances_reportees_famille.dart';
 import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
@@ -162,6 +163,15 @@ class _Contenu extends ConsumerWidget {
       compact: gabarit == Gabarit.mobile,
       onReessayerSeance: () => ref.invalidate(prochaineSeanceProvider(eleveId)),
     );
+    // À l'heure du cours, « Rejoindre la salle » reste le seul bouton plein.
+    final SalleDeLEleve salle = ref.watch(
+      salleDeLEleveProvider((
+        eleveId: eleveId,
+        maintenantServeurUtc: maintenantServeurUtc,
+      )),
+    );
+    final bool auCours =
+        salle.rejoignable && salle.reellementOuverte(maintenantServeurUtc);
     // Une seance que personne n'a donnee se dit ici comme sur l'accueil.
     final Widget carte = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,9 +182,13 @@ class _Contenu extends ConsumerWidget {
           prenom: eleveId == ref.watch(sessionProvider).profileId
               ? null
               : contexte.eleve.prenom,
+          enSecond: auCours,
           ecartApres: Ecart.vLg,
         ),
-        carteSeance,
+        PaiementDabord(
+          du: paiementAttenduDe(ref, eleveId) != null,
+          child: carteSeance,
+        ),
         BlocSeancesReporteesFamille(eleveId: eleveId),
       ],
     );
