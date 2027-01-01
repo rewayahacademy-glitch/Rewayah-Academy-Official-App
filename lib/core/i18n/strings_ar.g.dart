@@ -14674,19 +14674,18 @@ class _Traductions$argent$acces$ar extends Traductions$argent$acces$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String suspenduPaiementTuteur({required Object prenom}) => 'لم تُستلم دفعة هذا الشهر. تعذّر انضمام ⁨${prenom}⁩ إلى الحصص. يبقى فضاؤه مفتوحًا للاطلاع على ملفه وسجلّه والدفع.';
-	@override String get suspenduPaiementAdulte => 'لم تُستلم دفعة هذا الشهر. لا يمكنك الانضمام إلى حصصك الآن. يبقى فضاؤك مفتوحًا للاطلاع على ملفك وسجلّك والدفع.';
-	@override String get enfantTitre => 'الدخول إلى هذا الفصل غير متاح مؤقتًا';
-	@override String get enfantMessage => 'يمكن لولي أمرك إدارة الدخول.';
-	@override late final _Traductions$argent$acces$livresFermes$ar livresFermes = _Traductions$argent$acces$livresFermes$ar._(_root);
+	@override String suspenduPaiementTuteur({required Object prenom}) => 'لم تصلنا دفعة هذا الشهر، فتوقّف دخول ⁨${prenom}⁩ إلى الحصص. أما الكتب وبقية التطبيق فما زالت مفتوحة.';
+	@override String get suspenduPaiementAdulte => 'لم تصلنا دفعة هذا الشهر، فتوقّف دخولك إلى الحصص. أما كتبك وبقية التطبيق فما زالت مفتوحة.';
+	@override String get enfantTitre => 'لا يمكنك دخول الدرس الآن';
+	@override String get enfantMessage => 'يستطيع وليّ أمرك أن يفتح لك الدخول من تطبيقه. وكتبك ما زالت مفتوحة.';
 	@override String get regulariserTitre => 'دخول بحاجة إلى تسوية';
 	@override String regulariserManque({required Object montant, required Object mois}) => 'ينقص ⁨${montant}⁩ لتمويل ⁨${mois}⁩.';
 	@override String regulariserManqueNouvellePeriode({required Object montant}) => 'ينقص ⁨${montant}⁩ لتمويل الفترة الجديدة.';
 	@override String get regulariserSansManque => 'الفترة الجديدة غير ممولة بعد.';
 	@override String placeConservee({required Object date}) => 'المقعد محفوظ حتى ⁨${date}⁩.';
 	@override String get seancesFermeesTitre => 'الحصص الجديدة غير متاحة';
-	@override String seancesFermees({required Object prenom}) => 'لا يستطيع ⁨${prenom}⁩ الانضمام إلى حصة جديدة حاليًا. تبقى مساحته مفتوحة لعرض ملفه وسجله والدفع.';
-	@override String get adulteSeancesFermees => 'لا يمكنك الانضمام إلى حصة جديدة حاليًا. تبقى مساحتك مفتوحة لعرض ملفك وسجلك والدفع.';
+	@override String seancesFermees({required Object prenom}) => 'دخول ⁨${prenom}⁩ إلى الحصص الجديدة متوقّف الآن. أما الكتب وبقية التطبيق فما زالت مفتوحة.';
+	@override String get adulteSeancesFermees => 'دخولك إلى الحصص الجديدة متوقّف الآن. أما كتبك وبقية التطبيق فما زالت مفتوحة.';
 	@override String get suspenduTitre => 'الدخول معلَّق';
 	@override String suspenduTuteur({required Object prenom, required Object date}) => 'أُخلي المقعد المحجوز لـ⁨${prenom}⁩ في ⁨${date}⁩. تبقى مساحته مفتوحة لعرض ملفه وسجله والدفع.';
 	@override String suspenduTuteurSansDate({required Object prenom}) => 'أُخلي المقعد المحجوز لـ⁨${prenom}⁩. تبقى مساحته مفتوحة لعرض ملفه وسجله والدفع.';
@@ -16260,6 +16259,7 @@ class _Traductions$suiviAttente$mePresenter$ar extends Traductions$suiviAttente$
 	@override String get contexte => 'رسالة جاهزة. يمكنك تعديلها قبل إرسالها. تصل في الرسائل إلى أسر الفصل وإلى الطلاب البالغين.';
 	@override String messageSayyid({required Object nom, required Object classe}) => 'السلام عليكم، أنا السيّد ⁨${nom}⁩، معلمكم في الفصل «⁨${classe}⁩». يسعدني أن أبدأ معكم. اكتبوا لي هنا إن كان لديكم سؤال. إلى اللقاء قريبًا.';
 	@override String messageSayyida({required Object nom, required Object classe}) => 'السلام عليكم، أنا السيّدة ⁨${nom}⁩، معلمتكم في الفصل «⁨${classe}⁩». يسعدني أن أبدأ معكم. اكتبوا لي هنا إن كان لديكم سؤال. إلى اللقاء قريبًا.';
+	@override String messageSansTitre({required Object nom, required Object classe}) => 'السلام عليكم، أنا ⁨${nom}⁩، من الفصل «⁨${classe}⁩». يسعدني أن أبدأ معكم. اكتبوا لي هنا إن كان لديكم سؤال. إلى اللقاء قريبًا.';
 	@override String get champ => 'رسالتك';
 	@override String get rappel => 'يقرأ هذه الرسالة أولياء أمور الطلاب القاصرين والطلاب البالغون. لا تُرسل أبدًا إلى قاصر. لا تتبادلوا هاتفًا ولا عنوانًا: كل شيء يمر عبر التطبيق.';
 	@override String get envoyer => 'إرسال إلى الأسر';
@@ -31504,20 +31504,6 @@ class _Traductions$argent$transparence$details$ar extends Traductions$argent$tra
 	@override String get comptabilite => 'مسك حسابات الأكاديمية';
 	@override String get developpement => 'بناء التطبيق وصيانته';
 	@override String get administration => 'تسيير شؤون الأكاديمية، والشركة في لندن بعنوانها وتصريحها السنوي، ورقم الهاتف (⁨Telnyx⁩)';
-}
-
-// Path: argent.acces.livresFermes
-class _Traductions$argent$acces$livresFermes$ar extends Traductions$argent$acces$livresFermes$fr {
-	_Traductions$argent$acces$livresFermes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get enfantTitre => 'كتب أخرى مغلقة الآن';
-	@override String get enfantMessage => 'اسأل وليّ أمرك عنها.';
-	@override String get adulteTitre => 'كتبك الأخرى مغلقة';
-	@override String tuteurTitre({required Object prenom}) => 'كتب مغلقة: ⁨${prenom}⁩';
-	@override String get message => 'لم تصلنا دفعة هذا الشهر. يبقى القرآن الكريم وجزء عمّ مفتوحين، وتُفتح بقية الكتب فور وصولها.';
 }
 
 // Path: remboursement.demande.raisons

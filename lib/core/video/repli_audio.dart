@@ -37,40 +37,6 @@ class RepliAudio {
   /// Le temps entre deux battements.
   static const Duration intervalleBattement = Duration(seconds: 5);
 
-  /// L'aller-retour, en secondes, a partir duquel l'image etouffe la voix.
-  static const double allerRetourLent = 2;
-
-  /// Le nombre de mesures lentes consecutives qui coupent l'image.
-  static const int mesuresLentesPourCouper = 3;
-
-  /// Le nombre de battements (une minute) sans nouvelle mesure lente avant de
-  /// rendre l'image : rendue plus tot, elle remplirait aussitot le lien.
-  static const int battementsApresLenteur = 12;
-
-  int _lentes = 0;
-  int _calme = 0;
-  bool _lent = false;
-  num? _dernierAllerRetour;
-
-  /// Prend un aller-retour mesure, en [secondes], et rend le niveau qui en
-  /// resulte. Une valeur identique a la precedente est le meme rapport relu
-  /// (le navigateur garde le dernier quand l'image s'arrete) : ignoree.
-  NiveauRepli mesurerAllerRetour(num secondes) {
-    if (secondes == _dernierAllerRetour) return _niveau;
-    _dernierAllerRetour = secondes;
-    if (secondes < allerRetourLent) {
-      _lentes = 0;
-      return _niveau;
-    }
-    _calme = 0;
-    _lentes++;
-    if (_lentes >= mesuresLentesPourCouper) {
-      _lent = true;
-      if (_niveau == NiveauRepli.aucun) _niveau = NiveauRepli.videoBasse;
-    }
-    return _niveau;
-  }
-
   NiveauRepli _niveau = NiveauRepli.aucun;
   int _bonnes = 0;
   QualiteLien? _derniere;
@@ -81,13 +47,6 @@ class RepliAudio {
   /// Rejoue la derniere qualite connue comme une nouvelle mesure. Sans
   /// mesure encore, ne change rien.
   NiveauRepli battre() {
-    if (_lent && ++_calme >= battementsApresLenteur) {
-      _lent = false;
-      _lentes = 0;
-      _calme = 0;
-      // Aucune qualite connue : seule la lenteur avait coupe l'image.
-      if (_derniere == null) _niveau = NiveauRepli.aucun;
-    }
     final QualiteLien? derniere = _derniere;
     return derniere == null ? _niveau : mesurer(derniere);
   }
@@ -113,8 +72,7 @@ class RepliAudio {
           _niveau = NiveauRepli.videoBasse;
         }
       case QualiteLien.bonne || QualiteLien.excellente:
-        // Un lien lent reste lent, meme si rien ne se perd.
-        if (_niveau != NiveauRepli.aucun && !_lent) {
+        if (_niveau != NiveauRepli.aucun) {
           _bonnes++;
           if (_bonnes >= mesuresPourRevenir) {
             _bonnes = 0;
@@ -132,9 +90,5 @@ class RepliAudio {
     _niveau = NiveauRepli.aucun;
     _bonnes = 0;
     _derniere = null;
-    _lentes = 0;
-    _calme = 0;
-    _lent = false;
-    _dernierAllerRetour = null;
   }
 }

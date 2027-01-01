@@ -59,6 +59,7 @@ Le directeur l'a dit, le 01/11/2026 :
 
 - « normalement on paye avant de commencer les cours »
 - « quelqu'un qui ne paye pas n'a pas accès aux sessions, ni aux ressources, seulement à son espace pour voir son profil, son historique et éventuellement pouvoir payer »
+  (**changé le 01/01/2027** : un impayé ferme l'entrée en cours, jamais les livres ; migration `20261226401900`)
 - « l'académie ne paye pour personne, ni les frais de remboursement, ni les taxes. on nous paye, pas l'inverse »
 - pour la répartition d'un remboursement partiel et l'origine du remboursement : « à toi de jouer le rôle de comptable/avocat […] dans l'intérêt de tout le monde »
 - puis, sur les sept points ci-dessous : « oui pour les 7 points » (22:24 UTC).

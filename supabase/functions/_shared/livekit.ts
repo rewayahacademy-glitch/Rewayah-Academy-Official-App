@@ -131,14 +131,15 @@ export function videoConfiguree(): boolean {
 /// ne fait que l'ecrire dans le jeton. Les droits que l'eleve retrouvera
 /// voyagent dans les metadonnees signees (`pub`).
 ///
-/// JETON-DATE (01/01/2027) : le jeton doit porter l'heure de sa signature
-/// (`nbf`). LiveKit Cloud refuse pendant dix minutes, apres tout changement de
-/// droits d'une personne, les jetons dates d'avant ce changement ; la version
-/// 2.13.1 du SDK datait TOUS les jetons de 1970, donc meme un jeton neuf etait
-/// refuse. Un eleve entre avant son enseignant puis sorti restait dehors dix
-/// minutes. 2.15.1 est la premiere version qui date le jeton (`jeton_duree_test`).
+/// L'HEURE DU JETON (01/01/2027) : LiveKit revoque les jetons d'une personne
+/// quand ses droits changent ou qu'on la sort, en refusant (401 « revoked »)
+/// ceux dont `nbf` precede ce moment de plus d'une minute. Jusqu'a la 2.15.0 la
+/// bibliotheque ecrivait `nbf = 0` : un jeton neuf passait pour un vieux. Ne
+/// jamais redescendre sous la 2.15.1 ; `jeton_heure_test.ts` le garde. On ne
+/// recule pas `nbf` : LiveKit tolere deja une minute d'ecart d'horloge, et le
+/// reculer mangerait cette meme minute du cote de la revocation.
 export async function signerJeton(a: AutorisationVideo, differe = false): Promise<string> {
-  // FERMETURE-15, arbitrage du 04/12/2026 : livekit-server-sdk 2.13.1 remplace
+  // FERMETURE-15, arbitrage du 04/12/2026 : livekit-server-sdk (2.15.1 compris) remplace
   // un ttl nul par six heures (`options?.ttl || defaultTTL`). Un jeton sans
   // duree entiere d'au moins une seconde n'est jamais signe.
   if (!Number.isInteger(a.ttl_seconds) || a.ttl_seconds < 1) {

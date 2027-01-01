@@ -28,6 +28,8 @@ enum TitreEnseignant {
   /// `lib/core/domain/enums.dart` : **jamais de repli silencieux**. Un titre
   /// illisible se lit comme une absence de titre, pas comme « Sayyid ».
   static TitreEnseignant? depuisSql(String? valeur) {
+    // Quelques fonctions du serveur ecrivent « sayid ».
+    if (valeur == 'sayid') return TitreEnseignant.sayyid;
     for (final TitreEnseignant titre in TitreEnseignant.values) {
       if (titre.valeurSql == valeur) {
         return titre;
@@ -122,8 +124,9 @@ class EnseignantVM {
   /// Identifiant du profil enseignant.
   final String enseignantId;
 
-  /// Sayyid ou Sayyida.
-  final TitreEnseignant titre;
+  /// Sayyid ou Sayyida ; `null` : aucun titre, **jamais devine** (directeur,
+  /// 01/01/2027 : une enseignante etait nommee « Sayyid »).
+  final TitreEnseignant? titre;
 
   /// Prenom, ou prenom et nom d'affichage autorise.
   final String nomAffichage;

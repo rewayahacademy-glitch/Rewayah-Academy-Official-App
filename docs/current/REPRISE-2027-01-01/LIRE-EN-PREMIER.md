@@ -7,10 +7,43 @@ directeur « Relais : ce qui reste à livrer » (https://claude.ai/artifact/9TNA
 **Avant d'écrire une ligne** : `CLAUDE.md`, `docs/current/GUIDE-DES-AGENTS.md`, puis ce fichier. Rien d'autre tant que la
 tâche ne le demande pas.
 
+## 0. Le soir du 1er janvier (ajouté à 19 h 50 UTC ; prévaut sur la suite)
+
+**En ligne** : version 3241, base jusqu'à `20261226402100`.
+
+- #1230 : un impayé ferme l'entrée en cours, jamais les livres (`401900`).
+- #1231 : jeton de la salle avec l'heure réelle (fin des refus 401 pendant dix minutes après un changement de droits).
+- #1232 : une demande suit le placement (`402000`, quatre demandes reprises, aucun avis) ; « Sayyid » ou « Sayyida » selon le genre
+  (`402100`).
+
+**Les deux premiers cours réels n'ont pas vraiment eu lieu** (lire `session_events` et `livekit_webhook_deliveries`, jamais le seul
+statut) :
+
+- 17 h UTC : l'élève avait prévenu ; l'application a noté « enseignant absent » et relancera tout le monde le 3 janvier à 17 h 30.
+- 18 h UTC : environ 14 minutes d'enseignant sur 45. Trois causes distinctes : le jeton (corrigé) ; une élève sous Samsung
+  Internet 31, ressortie 15 s après chaque changement chez l'autre (`NEGOTIATE_FAILED` en essai local quand le navigateur refuse la
+  renégociation ; raison du refus inconnue) ; une tablette dont l'envoi s'engorge (la vidéo étouffe la voix).
+
+**En cours**
+
+| Branche | Quoi | État |
+| :-- | :-- | :-- |
+| `claude/envoi-engorge` | Connexion faible : couper l'image quand l'envoi s'engorge, garder la voix, rendre l'image ensuite | Mesuré en essai, relu, deux points à corriger avant la PR. Visé : avant le 2 janvier 11 h 30 UTC |
+| `claude/absence-annoncee` | Absence annoncée d'un élève (`402200`) ; l'enseignant nommé pendant un cours entre tout de suite (`402300`) | Relue : deux bloquants en correction. À installer avant le 3 janvier 12 h UTC, puis la direction corrige la séance du 1er janvier 17 h : Classes, Séances, « … », « Corriger » |
+| à ouvrir | Trace du refus de liaison dans Sentry ; retour en salle plus sûr | Après l'envoi engorgé |
+| `claude/accueil-eleve-a-jour` | Accueil de l'élève, jugé « ancien style d'il y a 3 mois » par le directeur | Images à montrer avant toute PR |
+
+**À savoir** : aucune mise en ligne autour d'un cours réel (2 janvier : 12 h, 16 h, 22 h UTC ; 3 janvier : 17 h, 18 h). La
+protection anti-robot de l'hébergeur refuse parfois nos contrôles répétés (403 « challenge », y compris sur une police) : espacer
+les contrôles, ne pas la contourner. Disque du poste : une copie du dépôt pèse 2,5 Go, retirer celles qui ne servent plus.
+
+**Attend le directeur** : refaire le cours de 18 h ou le compter comme donné ; payer ou non l'enseignant quand toute la classe a
+prévenu (aujourd'hui : rien).
+
 ## 1. Où l'on en est
 
-- Application en ligne : version 3234. Base : migrations installées jusqu'à `20261226401800`.
-- Les lots 0 à 4 du guide des agents sont en ligne. Aucun agent ne travaille, aucune branche n'a de travail non poussé.
+- État à 16 h 35 ; l'état du soir est au §0.
+- Les lots 0 à 4 du guide des agents sont en ligne. Le travail en cours est au §0.
 - **La demande de paiement est allumée** depuis 16 h 12 UTC (`paiement.premier_avant_cours` = true). Un élève placé dans une
   classe, avec ou sans enseignant : sa famille reçoit un avis, avec le montant et « Payer ». L'affectation d'un enseignant
   n'est jamais bloquée par le paiement (directeur, 01/01/2027). Chaîne complète :
@@ -21,10 +54,9 @@ tâche ne le demande pas.
 
 | Quand (UTC) | Quoi |
 | :-- | :-- |
-| **Avant le 4 janvier, 16 h** | **Défaut noté au registre, rendu réel par l'allumage.** Délai passé sans paiement, l'entrée en salle se ferme, et les livres aussi, mais `mon_acces` ne le dit pas : la Bibliothèque resterait muette. À reproduire, puis décider : les livres restent ouverts, ou l'écran dit pourquoi et propose « Payer ». Conseil : seule l'entrée en cours se ferme. Un seul élève peut être touché le 4, celui dont la classe a déjà un enseignant |
 | 2 janvier, après 4 h 45 et 5 h 15 | Lire les factures et relances de la nuit, les premières réglage allumé : aucune double facture, aucun second courriel pour une famille prévenue la veille, les deux familles qui ont payé à jour, aucune relance pour les classes sans enseignant |
 | 2 janvier, après 12 h 45, 16 h 45 et 22 h 30 | Cours réels : séance tenue, salle fermée seule 15 minutes après la fin, cahier arrivé une seule fois, lisible par la famille et la direction, paie calculée |
-| 4 janvier, après 16 h | Première fermeture réelle d'une entrée pour un premier paiement manquant : l'écran de la famille dit la vérité, et un paiement la rouvre |
+| 4 janvier, après 16 h | Première fermeture réelle d'une entrée pour un premier paiement manquant : l'écran de la famille dit la vérité, un paiement la rouvre, et les livres restent ouverts (`20261226401900`, installée ; un impayé ferme l'entrée en cours, jamais les livres) |
 
 ## 3. À prouver en vrai
 
@@ -54,6 +86,8 @@ Les jeux s'arrêtent au chapitre 1 d'« Apprendre à lire » (guide, §6) : ne p
 
 ## 5. Petits défauts connus
 
+- Textes juridiques : les Conditions et la page d'annulation disent encore « ni aux ressources » pour un impayé, alors que
+  les livres restent ouverts depuis le 01/01/2027. À corriger avec l'accord du directeur.
 - Serveur : `mes_groupes_famille_v` rend encore les classes de tout le foyer à un élève qui l'appellerait hors de l'application.
 - Suivi de l'élève : `historique_seances_eleve` répond 403 et `progression_famille` répond 400.
 - Tableau : l'avis « image pas envoyée » en couvre le haut quelques secondes.

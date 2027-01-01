@@ -95,7 +95,6 @@ class DiagnosticTransport {
   /// opaque : jamais l'identite d'une personne).
   DiagnosticTransport({
     required this.salleOpaque,
-    this.surAllerRetour,
     this.intervalle = const Duration(seconds: 10),
   }) {
     _minuterie = Timer.periodic(intervalle, (Timer _) => _echantillonner());
@@ -135,9 +134,6 @@ class DiagnosticTransport {
     );
   }
 
-  /// Recoit chaque aller-retour mesure sur les pistes envoyees, en secondes.
-  final void Function(num secondes)? surAllerRetour;
-
   /// Le nom opaque de la salle.
   final String salleOpaque;
 
@@ -158,26 +154,23 @@ class DiagnosticTransport {
     final lk.EventsListener<lk.TrackEvent> ecouteur = piste.createListener();
     _ecouteurs.add(ecouteur);
     ecouteur
-      ..on<lk.AudioSenderStatsEvent>((lk.AudioSenderStatsEvent e) {
-        _dernieres['audioEnvoi'] = <String, Object?>{
-          'gigue': e.stats.jitter,
-          'paquetsPerdus': e.stats.packetsLost,
-          'allerRetour': e.stats.roundTripTime,
-        };
-        if (e.stats.roundTripTime case final num s) surAllerRetour?.call(s);
-      })
+      ..on<lk.AudioSenderStatsEvent>(
+        (lk.AudioSenderStatsEvent e) =>
+            _dernieres['audioEnvoi'] = <String, Object?>{
+              'gigue': e.stats.jitter,
+              'paquetsPerdus': e.stats.packetsLost,
+              'allerRetour': e.stats.roundTripTime,
+            },
+      )
       ..on<lk.VideoSenderStatsEvent>((lk.VideoSenderStatsEvent e) {
         // Une valeur par couche (simulcast) : la plus limitee l'emporte.
-        num? pire;
         for (final s in e.stats.values) {
-          if (s.roundTripTime case final num r when r > (pire ?? 0)) pire = r;
           _dernieres['videoEnvoi'] = <String, Object?>{
             'paquetsPerdus': s.packetsLost,
             'allerRetour': s.roundTripTime,
             'limite': s.qualityLimitationReason,
           };
         }
-        if (pire != null) surAllerRetour?.call(pire);
       })
       ..on<lk.AudioReceiverStatsEvent>(
         (lk.AudioReceiverStatsEvent e) =>

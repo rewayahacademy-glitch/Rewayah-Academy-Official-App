@@ -1150,7 +1150,6 @@ class LiveKitSessionProvider
     // opaque), rien de visible en salle.
     final DiagnosticTransport diagnostic = DiagnosticTransport(
       salleOpaque: acces.nomSalle,
-      surAllerRetour: _suivreAllerRetour,
     );
     _diagnostic = diagnostic;
     unawaited(diagnostic.lireTransports(salle, 'connexion'));
@@ -1541,21 +1540,6 @@ class LiveKitSessionProvider
     final NiveauRepli avant = _repli.niveau;
     final NiveauRepli apres = _repli.battre();
     await _appliquerRepli(avant, apres);
-  }
-
-  /// Un aller-retour mesure par les pistes envoyees, en secondes. Sur un lien
-  /// qui passe en TCP, rien ne se perd : LiveKit dit « excellente » pendant que
-  /// la voix attend derriere l'image, des dizaines de secondes.
-  void _suivreAllerRetour(num secondes) {
-    final NiveauRepli avant = _repli.niveau;
-    final NiveauRepli apres = _repli.mesurerAllerRetour(secondes);
-    if (avant != apres) {
-      signalerTransport('repli_lenteur', <String, Object?>{
-        'salle': _acces?.nomSalle,
-        'allerRetour': secondes,
-      });
-      unawaited(_appliquerRepli(avant, apres));
-    }
   }
 
   Future<void> _appliquerRepli(NiveauRepli avant, NiveauRepli apres) async {
@@ -2773,7 +2757,6 @@ class LiveKitSessionProvider
     _repli.remettre();
     final DiagnosticTransport diagnostic = DiagnosticTransport(
       salleOpaque: acces.nomSalle,
-      surAllerRetour: _suivreAllerRetour,
     );
     _diagnostic = diagnostic;
     unawaited(diagnostic.lireTransports(salle, 'reprise'));

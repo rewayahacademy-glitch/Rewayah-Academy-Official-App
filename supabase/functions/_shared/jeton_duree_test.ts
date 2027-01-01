@@ -1,5 +1,5 @@
 // FERMETURE-15, arbitrage du pilote du 04/12/2026 (ORCHESTRATION aed06218ff) :
-// aucun jeton ne dure moins d'une seconde entiere. livekit-server-sdk 2.13.1
+// aucun jeton ne dure moins d'une seconde entiere. livekit-server-sdk (2.15.1 compris)
 // remplace un ttl nul par six heures (`options?.ttl || defaultTTL`) : un ttl
 // arrondi a 0 pres de la coupure recreait la salle apres deleteRoom.
 //
@@ -57,16 +57,6 @@ Deno.test('ttl 1 : un jeton d\'une seconde, jamais de six heures', async () => {
   const c = charge(await signerJeton(autorisation(1)))
   const duree = (c.exp as number) - avant
   assert(duree >= 1 && duree <= 2, `exp a ${duree} s`)
-})
-
-// LiveKit Cloud refuse un jeton date d'avant le dernier changement de droits :
-// un jeton neuf date de 1970 (`nbf: 0`) laissait l'eleve dehors dix minutes.
-Deno.test('un jeton neuf porte l\'heure de sa signature (nbf)', async () => {
-  trousseauDeTest()
-  const avant = Math.floor(Date.now() / 1000)
-  const c = charge(await signerJeton(autorisation(60)))
-  const nbf = c.nbf as number
-  assert(nbf >= avant && nbf <= avant + 2, `nbf a ${nbf}, signature a ${avant}`)
 })
 
 Deno.test('le refus d\'un jeton sans duree : motif terminee, fin prevue servie', () => {

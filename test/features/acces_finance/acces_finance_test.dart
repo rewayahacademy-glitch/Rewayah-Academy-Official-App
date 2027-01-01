@@ -501,9 +501,13 @@ void main() {
     test('copies du guide, mot pour mot', () {
       expect(
         t.argent.acces.enfantTitre,
-        'Accès à cette classe temporairement indisponible',
+        "Tu ne peux pas rejoindre tes cours pour l'instant",
       );
-      expect(t.argent.acces.enfantMessage, "Ton tuteur peut gérer l'accès.");
+      expect(
+        t.argent.acces.enfantMessage,
+        "Ton tuteur peut rouvrir l'entrée depuis son application. "
+        'Tes livres restent ouverts.',
+      );
       expect(t.argent.acces.regulariserTitre, 'Accès à régulariser');
     });
   });

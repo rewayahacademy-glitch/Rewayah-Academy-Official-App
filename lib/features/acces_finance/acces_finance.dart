@@ -5,8 +5,8 @@ import 'dart:async';
 // Trois lectures, trois copies :
 // - l'enfant lit l'etat d'acces seul (`AccesBeneficiaire`, port de l'acces du
 // foyer) : seances ouvertes ou non, essais. **Jamais une cause ni un montant**
-// : ce port n'en porte pas (lecon 15), la copie est neutre (« Accès à cette
-// classe temporairement indisponible ») ;
+// : ce port n'en porte pas (lecon 15) ; la copie dit ce qui est ferme, qui peut
+// le rouvrir, et que les livres restent ouverts ;
 // - le tuteur et l'eleve adulte autonome lisent la finance du profil
 // (`FinancesProfil`) : « Accès à régulariser », le manque exact
 // (`FinancesProfil.manque`, mis en mots par `formaterMontant`) et le mois du
@@ -49,7 +49,6 @@ import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/status_pill.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../compte/donnees_compte.dart' show accesFoyerProvider, dateLongue;
-import '../foyer/bandeau_a_verifier.dart' show paiementAVerifierDe;
 import '../foyer/finances_foyer.dart' show financesFoyerProvider;
 
 // Les finances du foyer ont une seule lecture, celle du Foyer : **jamais lue
@@ -307,12 +306,7 @@ class BandeauPlace extends StatelessWidget {
     super.key,
     this.prenom,
     this.aVerifier,
-    this.livres = false,
   });
-
-  /// Vrai a la Bibliotheque : un acces suspendu pour paiement y ferme les
-  /// livres, le bandeau le dit a la place des seances.
-  final bool livres;
 
   /// L'acces rendu, avec son etat de place.
   final AccesBeneficiaire acces;
@@ -338,15 +332,9 @@ class BandeauPlace extends StatelessWidget {
     AccesBeneficiaire? acces, {
     String? prenom,
     PaiementAVerifier? aVerifier,
-    bool livres = false,
   }) => acces?.place == null
       ? null
-      : BandeauPlace(
-          acces: acces!,
-          prenom: prenom,
-          aVerifier: aVerifier,
-          livres: livres,
-        );
+      : BandeauPlace(acces: acces!, prenom: prenom, aVerifier: aVerifier);
 
   /// Vrai : la page pose sous ce bandeau de quoi ecrire a l'academie
   /// ([AvecEcrireAcademie]). La page, pas le bandeau : la lumiere de l'accueil
@@ -361,8 +349,6 @@ class BandeauPlace extends StatelessWidget {
     final bool pourPaiement =
         acces.place == EtatPlace.suspenduPaiement && !VersionMagasin.active;
     final PaiementAVerifier? verifie = pourPaiement ? aVerifier : null;
-    final bool livresFermes = livres && pourPaiement;
-    final l = t.argent.acces.livresFermes;
     final Widget? payer = pourPaiement && verifie == null
         ? LienFleche(
             key: payerKey,
@@ -387,20 +373,13 @@ class BandeauPlace extends StatelessWidget {
         : null;
     return BandeauAttention(
       key: suspendu ? suspenduKey : reactiveKey,
-      titre: livresFermes
-          ? switch (prenom) {
-              final String p => l.tuteurTitre(prenom: p),
-              null => l.adulteTitre,
-            }
-          : suspendu
+      titre: suspendu
           ? (VersionMagasin.active
                 ? t.magasin.acces.titre
                 : t.argent.acces.suspenduTitre)
           : t.argent.acces.reactiveTitre,
       message: verifie != null
           ? phraseAVerifier(verifie)
-          : livresFermes
-          ? l.message
           : phrasePlace(acces, prenom: prenom) ?? '',
       ton: suspendu ? TonEtat.avertissement : TonEtat.succes,
       action: payer,
@@ -494,8 +473,8 @@ class BandeauAccesAdulte extends StatelessWidget {
         );
 }
 
-/// La copie de l'enfant quand ses seances sont fermees : neutre, sans cause,
-/// sans montant, sans action. Le ton « accent » dit une attente, jamais une
+/// La copie de l'enfant quand ses seances sont fermees : ce qui est ferme, qui
+/// peut le rouvrir, ce qui reste ouvert ; jamais un mot d'argent, aucune action. Le ton « accent » dit une attente, jamais une
 /// faute.
 class BandeauAccesEnfant extends StatelessWidget {
   /// Cree le bandeau.
@@ -511,74 +490,4 @@ class BandeauAccesEnfant extends StatelessWidget {
     message: t.argent.acces.enfantMessage,
     ton: TonEtat.accent,
   );
-}
-
-/// Les livres fermes de l'eleve connecte, au-dessus de sa Bibliotheque : elle en
-/// montre alors deux au lieu de six, et le dit. L'adulte autonome lit la raison
-/// et paie d'ici ; l'enfant, jamais un mot d'argent. Rien quand l'acces est
-/// ouvert, ou pas lu.
-class LivresFermesEleve extends ConsumerWidget {
-  /// Cree le bandeau.
-  const LivresFermesEleve({super.key});
-
-  /// La cle de la phrase de l'enfant.
-  static const Key enfantKey = Key('acces.livres.enfant');
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AccesBeneficiaire? acces = ref.watch(accesAppelantProvider).value;
-    if (ouvertureSeances(acces) != OuvertureSeances.fermees) {
-      return const SizedBox.shrink();
-    }
-    final BandeauPlace? place = acces!.gereSonAcces ?? false
-        ? BandeauPlace.pour(
-            acces,
-            livres: true,
-            aVerifier: paiementAVerifierDe(ref, acces.eleveId),
-          )
-        : null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child:
-          place ??
-          BandeauAttention(
-            key: enfantKey,
-            titre: t.argent.acces.livresFermes.enfantTitre,
-            message: t.argent.acces.livresFermes.enfantMessage,
-            ton: TonEtat.accent,
-          ),
-    );
-  }
-}
-
-/// Les livres fermes des enfants du foyer, au-dessus de la Bibliotheque du
-/// tuteur : la sienne reste entiere des qu'un seul est paye, il ne verrait donc
-/// rien. Un bandeau par enfant concerne, avec « Payer ».
-class LivresFermesFoyer extends ConsumerWidget {
-  /// Cree les bandeaux.
-  const LivresFermesFoyer({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final String? moi = ref.watch(
-      sessionProvider.select((SessionState s) => s.profileId),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.lg,
-      children: <Widget>[
-        for (final AccesBeneficiaire a
-            in ref.watch(accesFoyerProvider).value ??
-                const <AccesBeneficiaire>[])
-          if (a.place.ferme)
-            BandeauPlace(
-              acces: a,
-              prenom: a.eleveId == moi ? null : a.prenom,
-              livres: true,
-              aVerifier: paiementAVerifierDe(ref, a.eleveId),
-            ),
-      ],
-    );
-  }
 }
