@@ -170,6 +170,8 @@ await scene('coupure', async (c, personne) => {
 
 await scene('etranger', async (c, personne) => {
   // La classe de l'etranger d'abord, puis une autre classe a la meme heure.
+  // Un enseignant ne tient pas deux seances a la fois : la premiere passe.
+  sql(`update public.sessions set started_at = now() - interval '5 hours', ended_at = now() - interval '4 hours', join_opens_at = now() - interval '6 hours' where id = '${c.seance}'`);
   const d = amorcerClasse({ n: 1, etiquette: `autre ${Date.now() % 100000}`, nettoyer: false, jours: 4, enseignant: COMPTES.enseignant });
   const eleve = await personne('etranger', c.eleves[0].courriel, TEL);
   await eleve.page.goto(`${APP}/salle?seance=${d.seance}`); await attendre(6000); await activerSemantique(eleve.page);

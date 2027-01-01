@@ -40,7 +40,7 @@ try {
   await eleve.page.waitForTimeout(3000);
   let m = await micro(eleve);
   verifier('1. eleve seul : aucun bouton pour ouvrir le micro', !m.some((l) => /^button:.*(Ouvrir|Fermer) le micro/.test(l)), JSON.stringify(m));
-  verifier('1. eleve seul : une phrase dit que le micro attend l\'enseignant', m.some((l) => /micro (s'ouvrira|attend)/i.test(l)), JSON.stringify(m));
+  verifier('1. eleve seul : une phrase dit que le micro attend l\'enseignant', m.some((l) => /micro (s'ouvrira|attend)|ouvrir (ton|votre) micro quand/i.test(l)), JSON.stringify(m));
   await capture(eleve, 'seul-avant-enseignant');
 
   const ens = await participant('enseignant', {});

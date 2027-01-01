@@ -182,7 +182,13 @@ export async function appuyer(p, motif, { delai = 8000, pause = 1500, role = 'bu
   const b = await trouver(p.page, motif, { delai, role });
   if (!b) return null;
   const nom = await b.getAttribute('aria-label').catch(() => null);
-  await b.click();
+  // Dans la salle, un noeud voisin recouvre parfois celui du bouton et le clic
+  // de Playwright attend en vain ; le pointeur, lui, touche ce qu'on voit.
+  await b.click({ timeout: 2500 }).catch(async (e) => {
+    const r = await b.boundingBox();
+    if (!r) throw e;
+    await p.page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  });
   await p.page.waitForTimeout(pause);
   await activerSemantique(p.page);
   return nom ?? String(motif);
