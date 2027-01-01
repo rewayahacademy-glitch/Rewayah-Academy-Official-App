@@ -737,19 +737,22 @@ class LiveKitSessionProvider
           ? const <String, Object?>{'allerRetour': 0}
           : resumerTransport(rapports);
       _mesurerEnvoi(
-        allerRetour: resume['allerRetour'] as num?,
-        reponses: resume['reponses'] as num?,
+        allerRetour: _nombre(resume['allerRetour']),
+        reponses: _nombre(resume['reponses']),
       );
     } catch (e) {
       journalDev('envoi illisible : $e');
+      _mesurerEnvoi(allerRetour: null, reponses: null);
     } finally {
       _lectureEnvoi = false;
     }
   }
 
+  static num? _nombre(Object? valeur) => valeur is num ? valeur : null;
+
   /// Une lecture de l'envoi, comme le navigateur la rend (tests).
   @visibleForTesting
-  void mesurerEnvoiPourTest({required num allerRetour, DateTime? a}) =>
+  void mesurerEnvoiPourTest({required num? allerRetour, DateTime? a}) =>
       _mesurerEnvoi(allerRetour: allerRetour, reponses: null, a: a);
 
   void _mesurerEnvoi({
@@ -771,8 +774,8 @@ class LiveKitSessionProvider
       }
       return;
     }
-    // Dix secondes saines valent une qualite quand LiveKit n'a encore rien dit
-    // ; sans elle, l'image ne reviendrait jamais.
+    // L'engorgement fini vaut une qualite quand LiveKit n'a encore rien dit ;
+    // sans elle, l'image ne reviendrait jamais.
     if (!apres && _qualiteServeur == QualiteLien.inconnue) {
       _qualiteServeur = QualiteLien.bonne;
     }

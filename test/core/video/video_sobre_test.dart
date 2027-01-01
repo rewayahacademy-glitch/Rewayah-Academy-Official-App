@@ -1510,6 +1510,31 @@ void main() {
       expect(dites.last, QualiteLien.excellente);
     });
 
+    test('envoi engorge puis illisible : apres 30 s, LiveKit juge et l\'image '
+        'revient', () async {
+      final _Camera camera = _Camera();
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: camera,
+        pistes: () => pistes,
+      );
+      final DateTime t0 = DateTime(2027);
+      moteur
+        ..prendreQualite(QualiteLien.excellente)
+        ..mesurerEnvoiPourTest(allerRetour: 8.5, a: t0);
+      await _laisser();
+      expect(camera.allumee, isFalse);
+      for (int s = 2; s <= 32; s += 2) {
+        moteur.mesurerEnvoiPourTest(
+          allerRetour: null,
+          a: t0.add(Duration(seconds: s)),
+        );
+      }
+      moteur.prendreQualite(QualiteLien.excellente);
+      await _laisser();
+      expect(camera.allumee, isTrue);
+    });
+
     test('point 1 : une reprise de camera bloquee, puis un lien perdu : le '
         'desabonnement part sans attendre', () async {
       await repriseBloquee();

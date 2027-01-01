@@ -138,7 +138,8 @@ class RepliAudio {
 ///
 /// Engorge : au moins [allerRetourLourd] pendant [tenueLourde], ou
 /// [allerRetourCritique] une seule fois, ou plus aucune reponse depuis
-/// [silenceMax]. Libre : moins de [allerRetourLibre] pendant [tenueLibre].
+/// [silenceMax]. Libre : moins de [allerRetourLibre] pendant [tenueLibre], ou
+/// plus aucune mesure pendant [tenueSansLecture] : sans preuve, LiveKit juge.
 class GardeEngorgement {
   /// Un aller-retour trop long s'il dure, en secondes.
   static const double allerRetourLourd = 1.5;
@@ -156,6 +157,15 @@ class GardeEngorgement {
   /// silence veut dire que les reponses attendent dans la file.
   static const Duration silenceMax = Duration(seconds: 8);
 
+  /// Le compteur des reponses doit avoir avance ce nombre de fois sur la
+  /// liaison avant que son arret compte : un navigateur qui le laisse fige
+  /// perdrait sinon sa camera sur une bonne liaison.
+  static const int avancesPourCroire = 2;
+
+  /// Le temps sans aucun aller-retour lu apres lequel l'engorgement ne se
+  /// soutient plus.
+  static const Duration tenueSansLecture = Duration(seconds: 30);
+
   /// Le temps sain avant de dire la liaison libre.
   static const Duration tenueLibre = Duration(seconds: 10);
 
@@ -168,13 +178,15 @@ class GardeEngorgement {
   num? _reponses;
   DateTime? _reponseA;
   DateTime? _lueA;
+  int _avances = 0;
+  DateTime? _videDepuis;
 
   /// Vrai tant que l'envoi est engorge.
   bool get engorge => _engorge;
 
   /// Prend une lecture faite a [a] : l'[allerRetour] de la liaison en secondes
-  /// et le nombre de [reponses] recues depuis son ouverture. Une lecture sans
-  /// aucune des deux ne change rien.
+  /// et le nombre de [reponses] recues depuis son ouverture. Une lecture vide
+  /// ne change rien avant [tenueSansLecture].
   bool mesurer({
     required DateTime a,
     required num? allerRetour,
@@ -185,6 +197,8 @@ class GardeEngorgement {
     // Une page endormie ne lit rien : son reveil n'est pas un silence du lien.
     final bool suivie =
         lue != null && a.difference(lue) <= const Duration(seconds: 6);
+    final num? avant = _reponses;
+    if (reponses != null && avant != null && reponses > avant) _avances++;
     if (reponses == null) {
       _reponseA = null;
     } else if (reponses != _reponses || _reponseA == null || !suivie) {
@@ -195,8 +209,17 @@ class GardeEngorgement {
     final bool muette =
         reponses != null &&
         derniere != null &&
+        _avances >= avancesPourCroire &&
         a.difference(derniere) >= silenceMax;
-    if (allerRetour == null && !muette) return _engorge;
+    if (allerRetour == null && !muette) {
+      if (a.difference(_videDepuis ??= a) >= tenueSansLecture) {
+        _lourdDepuis = null;
+        _libreDepuis = null;
+        _engorge = false;
+      }
+      return _engorge;
+    }
+    _videDepuis = null;
 
     final num duree = allerRetour ?? 0;
     if (muette || duree >= allerRetourLourd) {
@@ -226,6 +249,8 @@ class GardeEngorgement {
     _reponses = null;
     _reponseA = null;
     _lueA = null;
+    _avances = 0;
+    _videDepuis = null;
   }
 
   /// Oublie tout (sortie de la salle).

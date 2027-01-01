@@ -34,13 +34,70 @@ void main() {
       expect(g.mesurer(a: a(8), allerRetour: 2, reponses: 5), isTrue);
     });
 
-    test('plus aucune reponse depuis 8 s : engorge, meme si le dernier '
-        'aller-retour lu etait bon', () {
+    test(
+      'le compteur avance deux fois puis s\'arrete 8 s : engorge, meme si le '
+      'dernier aller-retour lu etait bon',
+      () {
+        final GardeEngorgement g = GardeEngorgement();
+        for (final (int s, int n) in <(int, int)>[(0, 5), (2, 6), (4, 7)]) {
+          expect(g.mesurer(a: a(s), allerRetour: 0.2, reponses: n), isFalse);
+        }
+        for (int s = 6; s < 12; s += 2) {
+          expect(g.mesurer(a: a(s), allerRetour: 0.2, reponses: 7), isFalse);
+        }
+        expect(g.mesurer(a: a(12), allerRetour: 0.2, reponses: 7), isTrue);
+      },
+    );
+
+    for (final (String nom, List<int> suite) in <(String, List<int>)>[
+      ('toujours a zero', <int>[0]),
+      ('fige des la premiere lecture', <int>[41]),
+      ('avance une seule fois puis fige', <int>[41, 42]),
+    ]) {
+      test('compteur $nom : un navigateur qui ne le tient pas, jamais un '
+          'silence', () {
+        final GardeEngorgement g = GardeEngorgement();
+        for (int i = 0; i < 60; i++) {
+          expect(
+            g.mesurer(
+              a: a(i * 2),
+              allerRetour: 0.2,
+              reponses: suite[i < suite.length ? i : suite.length - 1],
+            ),
+            isFalse,
+          );
+        }
+      });
+    }
+
+    test('le compteur d\'une liaison ne vaut pas pour la suivante', () {
       final GardeEngorgement g = GardeEngorgement();
-      for (int s = 0; s < 8; s += 2) {
-        expect(g.mesurer(a: a(s), allerRetour: 0.2, reponses: 5), isFalse);
+      for (int i = 0; i < 4; i++) {
+        g.mesurer(a: a(i * 2), allerRetour: 0.2, reponses: i);
       }
-      expect(g.mesurer(a: a(8), allerRetour: 0.2, reponses: 5), isTrue);
+      g.nouvelleLiaison();
+      for (int s = 10; s < 60; s += 2) {
+        expect(g.mesurer(a: a(s), allerRetour: 0.2, reponses: 9), isFalse);
+      }
+    });
+
+    test('engorge puis 30 s sans lecture utile : libre, LiveKit juge', () {
+      final GardeEngorgement g = GardeEngorgement()
+        ..mesurer(a: a(0), allerRetour: 9, reponses: 1);
+      for (int s = 2; s < 32; s += 2) {
+        expect(g.mesurer(a: a(s), allerRetour: null, reponses: null), isTrue);
+      }
+      expect(g.mesurer(a: a(32), allerRetour: null, reponses: null), isFalse);
+    });
+
+    test('une lecture utile pendant l\'attente la remet a zero', () {
+      final GardeEngorgement g = GardeEngorgement()
+        ..mesurer(a: a(0), allerRetour: 9, reponses: 1)
+        ..mesurer(a: a(2), allerRetour: null, reponses: null)
+        ..mesurer(a: a(28), allerRetour: 9, reponses: 2);
+      expect(g.mesurer(a: a(40), allerRetour: null, reponses: null), isTrue);
+      expect(g.mesurer(a: a(68), allerRetour: null, reponses: null), isTrue);
+      expect(g.mesurer(a: a(70), allerRetour: null, reponses: null), isFalse);
     });
 
     test('une page endormie puis reveillee n\'est pas un silence du lien', () {
