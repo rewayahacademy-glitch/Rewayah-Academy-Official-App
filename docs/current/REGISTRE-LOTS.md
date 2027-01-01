@@ -4,6 +4,10 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **L'HEURE DU JETON DE LA SALLE** (01/01/2027, élèves refusés en plein cours) : À LIVRER, branche `claude/jeton-heure-reelle`,
+  **aucune migration**, `create-room-token` à installer. Un jeton neuf porte enfin l'heure de sa signature : LiveKit ne le
+  prend plus pour un jeton retiré pendant dix minutes après un changement de droits. **Reste** : l'application redemande un
+  jeton neuf dès un refus (`claude/retour-en-salle-sur`) ; la preuve en production.
 - **LA CLASSE DU BON ÉLÈVE** (01/01/2027, suite du passage humain) : À LIVRER, branche `claude/classe-du-bon-eleve`,
   **aucune migration**. Un élève ne lit plus que ses classes ; la classe de son frère ou de sa sœur ne s'ouvre plus par son
   adresse ; le parent garde tous ses enfants. Un candidat enseignant ne demande plus `cours_du_moment_mes_classes` (403).
