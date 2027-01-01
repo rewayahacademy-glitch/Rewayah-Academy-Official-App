@@ -110,7 +110,7 @@ class DeclarationAbsenceSupabase implements DeclarationAbsence {
 }
 
 /// Ce que le titulaire lit avant le geste, servi par Supabase
-/// (`ma_suite_absence`, migration 20261226401300).
+/// (`ma_suite_absence`, migration 20261226401400).
 class LectureSuiteAbsenceSupabase implements LectureSuiteAbsence {
   /// Cree l'adaptateur sur le client de l'application.
   const LectureSuiteAbsenceSupabase(this._client);

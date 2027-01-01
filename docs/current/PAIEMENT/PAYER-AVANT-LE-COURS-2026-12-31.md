@@ -26,7 +26,7 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
 
 L'allumage écrit sa date (`paiement.premier_avant_cours_depuis`), prévient les familles et laisse une ligne
 `premier_paiement_allume` au journal (combien de familles prévenues, combien d'échecs). Avant : un vrai paiement abouti, les
-migrations `20261226401000` à `20261226401300` installées, et l'interrupteur « Paiement demandé » éteint sur les classes qui
+migrations `20261226401000` à `20261226401400` installées, et l'interrupteur « Paiement demandé » éteint sur les classes qui
 ne doivent rien demander. Éteindre : la même écriture avec `'false'` ; plus rien ne se ferme.
 
 **La règle d'une classe sans paiement** : `private.sans_paiement(eleve)`, lue par l'émission des factures, les
