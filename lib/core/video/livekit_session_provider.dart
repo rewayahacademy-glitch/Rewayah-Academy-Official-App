@@ -17,6 +17,7 @@ import 'publication_differee.dart';
 import 'repli_audio.dart';
 import 'service_video.dart';
 import 'son_recu_navigateur.dart';
+import 'trace_negociation.dart';
 import 'video_camarades.dart';
 import 'video_session_provider.dart';
 import 'video_sobre.dart';
@@ -1148,7 +1149,11 @@ class LiveKitSessionProvider
     unawaited(_accorderVideos());
   }
 
+  TraceNegociation? _traceNegociation;
+
   void _brancher(lk.EventsListener<lk.RoomEvent> ecouteur) {
+    _traceNegociation?.arreter();
+    _traceNegociation = TraceNegociation(salleOpaque: _acces?.nomSalle ?? '');
     // Un seul recalcul par evenement, et une seule liste publiee : la
     // specification section 15 interdit un rebuild global a chaque evenement
     // WebRTC. L'agregation se fait donc ici, une fois, plutot que dans chaque
@@ -1172,6 +1177,9 @@ class LiveKitSessionProvider
         _finAnnonceReprise();
         // Une reconnexion n'est PAS une absence (specification section 27) :
         // l'etat de presence continue, c'est la meme session.
+        signalerTransport('reconnexion', <String, Object?>{
+          'salle': _acces?.nomSalle,
+        });
         _poser(EtatSalle.reconnexion);
       })
       ..on<lk.RoomReconnectedEvent>((_) {
@@ -2665,6 +2673,8 @@ class LiveKitSessionProvider
     _ecouteur = null;
     final DiagnosticTransport? diagnostic = _diagnostic;
     _diagnostic = null;
+    _traceNegociation?.arreter();
+    _traceNegociation = null;
     _dernierLien = null;
     final lk.Room? salle = _salle;
     _salle = null;
