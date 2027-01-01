@@ -2362,3 +2362,27 @@ savoir. **Remplace** sur ce point D-048 et D-049.
 ses outils sont à l'écran couché ; le Pointeur est dans la barre debout, dans « Plus » couché. Le Coran, les documents, le
 partage et la caméra sont au même endroit dans les deux sens.
 **Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
+
+## D-051 (01/01/2027). L'envoi engorgé : la voix passe avant l'image, et la salle le mesure elle-même
+
+**Le fait.** Le 01/01, la tablette d'une enseignante sortait de la salle toutes les deux minutes. Sa liaison était passée en TCP,
+trop étroite pour son image. En TCP rien ne se perd, tout s'empile : l'aller-retour a grimpé jusqu'à 57 secondes pendant que
+LiveKit notait le lien « excellente ». Notre repli ne lisait que cette note, et rallumait la caméra.
+
+**Décidé.**
+- La salle lit l'aller-retour de sa liaison d'envoi toutes les deux secondes. Engorgé : 1,5 seconde tenue quatre secondes, ou
+  3 secondes une seule fois, ou plus aucune réponse depuis huit secondes.
+- Tant que c'est engorgé, le lien ne vaut jamais mieux que « médiocre » : la caméra se coupe, la phrase « Image coupée… La voix
+  continue. » s'affiche, et la voix s'allège. Une caméra rallumée à la main dans cet état se coupe de nouveau.
+- L'image revient seule après dix secondes saines. Si elle retombe dans les deux minutes, l'attente double, jusqu'à 80 secondes.
+- Pas de palier « image abaissée » : le navigateur descend déjà seul à 180 lignes, et cela n'empêchait pas l'engorgement.
+
+**Mesuré** (banc local, LiveKit 1.14.1, Chrome 159, TCP forcé, 300 kbit/s puis une chute de 50 secondes) :
+
+| Envoi pendant la chute | Avant | Après |
+| :--- | :--- | :--- |
+| 80 kbit/s | l'aller-retour monte à 9,5 s jusqu'à la fin de la chute, la caméra repart toutes les dix secondes | 5,6 s au plus, 0,3 s en une vingtaine de secondes, caméra coupée |
+| 50 kbit/s | monte à 24 s jusqu'à la fin de la chute | 11 s au plus, encore 6,6 s à la fin de la chute, caméra coupée |
+
+Une mesure par case. Sur une bonne liaison (1,5 Mbit/s, aller-retour de 0,5 s), l'image reste à 540 lignes et rien ne se coupe.
+**Limite.** Rien n'est prouvé sur la tablette ni en production. Sous ce que demande la voix seule, un retard reste.
