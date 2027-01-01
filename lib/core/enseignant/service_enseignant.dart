@@ -5,9 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/enums.dart';
 import '../gestion_eleves/page_curseur.dart' show gardeeUneFoisLue;
 import '../planning/cours_du_moment.dart';
 import '../planning/fenetre_seances.dart';
+import '../session/session_controleur.dart';
+import '../session/session_state.dart';
 import 'modeles_enseignant.dart';
 
 /// Ce que le role Enseignant lit et ecrit.
@@ -63,9 +66,13 @@ abstract interface class ServiceEnseignant {
 /// L'implementation reelle.
 class ServiceEnseignantSupabase implements ServiceEnseignant {
   /// Cree le service.
-  const ServiceEnseignantSupabase(this._client);
+  const ServiceEnseignantSupabase(this._client, {this.candidat = false});
 
   final SupabaseClient _client;
+
+  /// Vrai tant que le compte attend sa validation (`pending_kyc`) : il n'a
+  /// aucune classe, et le serveur refuse le cours du moment (403).
+  final bool candidat;
 
   @override
   Future<List<SeanceEnseignant>> seances() async {
@@ -81,7 +88,9 @@ class ServiceEnseignantSupabase implements ServiceEnseignant {
     );
     return avecCoursSansSeance(
       lignes.map(SeanceEnseignant.depuisJson).toList(growable: false),
-      await lireCoursDuMoment(_client),
+      candidat
+          ? const <Map<String, dynamic>>[]
+          : await lireCoursDuMoment(_client),
     );
   }
 
@@ -193,8 +202,25 @@ List<SeanceEnseignant> avecCoursSansSeance(
 /// Le service du role Enseignant employe par l'application.
 final Provider<ServiceEnseignant> serviceEnseignantProvider =
     Provider<ServiceEnseignant>(
-      (Ref ref) => ServiceEnseignantSupabase(Supabase.instance.client),
+      (Ref ref) => ServiceEnseignantSupabase(
+        Supabase.instance.client,
+        candidat: ref.watch(enseignantCandidatProvider),
+      ),
     );
+
+/// Vrai pour un enseignant encore candidat. Son acceptation le rend faux, et ses
+/// seances se relisent.
+final Provider<bool> enseignantCandidatProvider = Provider<bool>((Ref ref) {
+  try {
+    return ref.watch(
+      sessionProvider.select(
+        (SessionState s) => s.accountStatus == AccountStatus.pendingKyc,
+      ),
+    );
+  } on Object {
+    return false;
+  }
+});
 
 /// Les seances de l'enseignant connecte, une entree par seance.
 final FutureProvider<List<SeanceEnseignant>> seancesEnseignantProvider =
