@@ -326,6 +326,9 @@ NotificationContenu contenuNotificationPour(
     // l'heure ; « maintenant » (seance commencee) sans date. L'equipe garde sa
     // phrase.
     'remplacement_pris' => switch (portee) {
+      // Le titulaire a qui la direction rend son propre cours.
+      'remplacant_maintenant' when params['rendu'] == true =>
+        evenements.remplacementRendu,
       'remplacant_maintenant' => evenements.remplacementConfieMaintenant,
       'remplacant' =>
         quand == null

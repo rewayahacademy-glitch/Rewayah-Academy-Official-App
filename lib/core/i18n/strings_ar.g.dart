@@ -4197,7 +4197,7 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override String action({required Object deClasse}) => 'تسجيل غياب طالب ⁨${deClasse}⁩';
 	@override late final _Traductions$absenceEleve$planning$ar planning = _Traductions$absenceEleve$planning$ar._(_root);
 	@override late final _Traductions$absenceEleve$notifications$ar notifications = _Traductions$absenceEleve$notifications$ar._(_root);
-	@override String get viendra => 'إن حضر الطالب رغم ذلك فستُبلَّغون.';
+	@override String get viendra => 'إن حضر الطالب رغم ذلك فسنخبركم.';
 }
 
 // Path: notifications.cloche
@@ -4314,6 +4314,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String remplacementPrisQuand({required Object quand}) => 'سيتولى معلم بديل حصة ⁨${quand}⁩.';
 	@override String get remplacementConfie => 'أُسندت إليك حصة بديلة.';
 	@override String remplacementConfieQuand({required Object quand}) => 'أُسندت إليك الحصة البديلة يوم ⁨${quand}⁩.';
+	@override String get remplacementRendu => 'عاد درسك إليك: ادخل القاعة الآن.';
 	@override String get remplacementConfieMaintenant => 'أُسندت إليك الحصة: ادخل القاعة الآن، فقد بدأ الدرس.';
 	@override String get classeCreee => 'تم إنشاء فصل.';
 	@override String get classeCreeeSoi => 'تم إنشاء فصلك. موعده في التطبيق.';
@@ -5015,7 +5016,7 @@ class _Traductions$commun$paieEnseignant$ar extends Traductions$commun$paieEnsei
 
 	// Translations
 	@override String get present => '1. عن كل طالب حاضر';
-	@override String get presentDetail => 'كل حصة مقدَّمة يُحتسب فيها مبلغ عن كل طالب حاضر، بحسب مدة الحصة. ويختلف المقدار بحسب الفصل: أطفال أو كبار.';
+	@override String get presentDetail => 'لك عن كل حصة تقدّمها مبلغ عن كل طالب حاضر، ويختلف بحسب الفصل: أطفال أو كبار. ومنذ يناير 2027، إذا قدّمت كاملةً حصةً مدتها أقصر من المعتاد، فلك عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل.';
 	@override String get absent => '2. الطالب الغائب يُحتسب بالنصف';
 	@override String get absentDetail => 'إذا كان شهر الطالب مدفوعًا، يُحتسب لك نصف نصيبه عن الحصة التي غاب عنها. وإذا لم يكن شهره مدفوعًا، فلا يُصرف شيء عنه.';
 	@override String get minimum => '3. لا يوجد حد أدنى';
@@ -26032,9 +26033,9 @@ class _Traductions$admin$finance$pol$ar extends Traductions$admin$finance$pol$fr
 	@override String get bourseDuree => 'مدة المنحة';
 	@override String get bourseDureeDetail => 'بعد هذه المدة، تُراجَع المنحة مع الأسرة.';
 	@override String get tauxEleveEnfant => 'لكل طالب حاضر، فصل الأطفال';
-	@override String get tauxEleveEnfantDetail => 'يُدفع للمعلّم عن كل طالب حاضر ولكل ساعة درس؛ ولا يُدفع عن الطالب الغائب.';
+	@override String get tauxEleveEnfantDetail => 'ما يستحقه المعلّم عن الطفل الحاضر في الساعة الواحدة. والطفل الغائب يُحتسب بالنصف إن كان شهره مدفوعًا. وإذا كانت الحصة أقصر من المعتاد وقُدّمت كاملة، احتُسب عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل.';
 	@override String get tauxEleveAdulte => 'لكل طالب حاضر، فصل البالغين';
-	@override String get tauxEleveAdulteDetail => 'يُدفع للمعلّم عن كل بالغ حاضر ولكل ساعة درس.';
+	@override String get tauxEleveAdulteDetail => 'ما يستحقه المعلّم عن الطالب الحاضر من الكبار في الساعة الواحدة. والغائب يُحتسب بالنصف إن كان شهره مدفوعًا. وإذا كانت الحصة أقصر من المعتاد وقُدّمت كاملة، احتُسب عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل.';
 	@override String get plafondEleveEnfant => 'الحد الأقصى لكل طالب، فصل الأطفال';
 	@override String get plafondEleveAdulte => 'الحد الأقصى لكل طالب، فصل البالغين';
 	@override String get plafondEleveDetail => 'الحد الأقصى المدفوع لكل طالب حاضر ولكل ساعة. منذ 19/10/2026 يساوي المبلغ لكل طالب حاضر نفسه، ولا تُضاف إليه أي مكافأة.';
@@ -26063,7 +26064,7 @@ class _Traductions$admin$finance$pol$ar extends Traductions$admin$finance$pol$fr
 	@override String get publicationInvalide => 'إحدى القيم غير مناسبة';
 	@override String get publicationInvalideDetail => 'رفضت رواية هذه النسخة: يجب أن يكون تاريخ السريان قادما وبعد آخر نسخة، وأن يبقى كل تخفيض أقل من السعر. لم يُنشر شيء: صحّح ثم حاول مجددا.';
 	@override String get sansDonnees => 'تعذّر تحميل الأسعار المنشورة';
-	@override String get enseignantsDetail => 'عن كل حصة، لكل طالب حاضر ولكل ساعة، بمبلغ الفصل: أطفال أو كبار. يُحتسب الطالب الغائب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن، ولا يوجد حد أدنى.';
+	@override String get enseignantsDetail => 'عن كل حصة، لكل طالب حاضر ولكل ساعة، بمبلغ الفصل: أطفال أو كبار. وإذا كانت مدة الحصة المقرَّرة أقصر من المعتاد وقُدّمت كاملة، احتُسب عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل. يُحتسب الطالب الغائب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن، ولا يوجد حد أدنى.';
 	@override String get apercuEnseignant => 'مثال لمعلّم';
 	@override String get apercuEnseignantDetail => 'ما تُدرّه ساعة من الحصة بحسب الطلاب الحاضرين؛ والطالب الغائب لا يُحتسب.';
 	@override String get apercuPresentsChoix => 'الطلاب الحاضرون';
@@ -27522,7 +27523,7 @@ class _Traductions$admin$regles$paie$ar extends Traductions$admin$regles$paie$fr
 	@override String get introDurees => 'ما يلزم ليُحتسب للمعلّم راتب الحصة. يقرأ الراتب هذه القيم حين يحتسب الحصة ويكتبها عليها: التغيير يسري على الحصص التي تُحتسب بعده، ولا يمسّ أبدًا الحصص المحتسبة من قبل.';
 	@override String get dureeEnfants => 'الحصة كاملة، فصول الأطفال';
 	@override String get dureeAdultes => 'الحصة كاملة، فصول البالغين';
-	@override String get dureeDetail => 'المعلّم الحاضر في القاعة هذه المدة على الأقل تُحتسب له الحصة كلها في الراتب. ودون ذلك تُحتسب له دقائق حضوره. وعند الاستبدال، تُقسَم الحصة بين المعلّمين بحسب دقائقهم.';
+	@override String get dureeDetail => 'المعلّم الحاضر في القاعة هذه المدة على الأقل تُحتسب له الحصة كلها في الراتب. وإذا كانت مدة الحصة المقرَّرة أقصر من المعتاد، كفاه حضور ثلاثة أرباعها. ودون ذلك يُحتسب له بقدر دقائق حضوره. وعند الاستبدال، تُقسَم الحصة بين المعلّمين بحسب دقائقهم.';
 	@override String get presenceEleve => 'الحد الأدنى لحضور الطالب';
 	@override String get presenceEleveDetail => 'يُعدّ الطالب حاضرًا ابتداءً من هذه المدة في القاعة. ودون ذلك يُعدّ غائبًا: بالنصف إن كان شهره مدفوعًا، وإلا فلا شيء.';
 	@override String get classeVide => 'حضور المعلّم حين لا يأتي أي طالب';

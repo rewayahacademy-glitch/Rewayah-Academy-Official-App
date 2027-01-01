@@ -91,6 +91,20 @@ void main() {
     );
   });
 
+  test('le titulaire a qui son cours est rendu le lit ainsi', () {
+    for (final bool rendu in <bool>[true, false]) {
+      expect(
+        _titre('remplacement_pris', <String, dynamic>{
+          'portee': 'remplacant_maintenant',
+          if (rendu) 'rendu': true,
+        }),
+        rendu
+            ? t.notifications.evenements.remplacementRendu
+            : t.notifications.evenements.remplacementConfieMaintenant,
+      );
+    }
+  });
+
   test('une fermeture dit ses dates et la premiere seance', () {
     final String titre = _titre('fermeture_annoncee', <String, dynamic>{
       'du': '2026-12-28',

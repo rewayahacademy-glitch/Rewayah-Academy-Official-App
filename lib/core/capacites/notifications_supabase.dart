@@ -826,6 +826,8 @@ const Set<String> drapeauxNotification = <String>{
   'sans_point',
   // Tous les eleves de la seance ont prevenu : pas de cours.
   'sans_cours',
+  // La direction rend son cours au titulaire.
+  'rendu',
   // La demande de paiement est la premiere (« derniere etape »).
   'premier',
   // La notification regroupe plusieurs demandes.

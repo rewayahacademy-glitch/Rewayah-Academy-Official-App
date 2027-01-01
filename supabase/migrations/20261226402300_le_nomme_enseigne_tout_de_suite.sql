@@ -89,7 +89,23 @@ $$;
 ALTER FUNCTION private.seance_en_cours_confier(uuid, uuid) OWNER TO postgres;
 REVOKE ALL ON FUNCTION private.seance_en_cours_confier(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
 
+-- La decision de la direction tient jusqu'a la fin de ce cours, quoi qu'il arrive ensuite (le nomme ne vient pas, un collegue
+-- est pris) : vrai quand le dernier « changement_classe » de la seance designe quelqu'un d'autre que lui.
+CREATE OR REPLACE FUNCTION private.ecarte_par_changement(p_session uuid, p_enseignant uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT coalesce((SELECT r.enseignant_remplacant_id <> p_enseignant
+                     FROM public.remplacements_seance r
+                    WHERE r.session_id = p_session AND r.origine = 'changement_classe'
+                    ORDER BY r.cree_le DESC, r.id DESC LIMIT 1), false);
+$$;
+ALTER FUNCTION private.ecarte_par_changement(uuid, uuid) OWNER TO postgres;
+REVOKE ALL ON FUNCTION private.ecarte_par_changement(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+
 -- L'ancien ne reprend pas un cours que la direction a donne au nomme.
+SELECT private.lot1_inserer('private.a3bis_premier_entre(uuid,uuid,uuid,timestamptz)'::regprocedure,
+  'AND (g.profile_id = p_remplacant OR g.emis_le >= p_depuis)',
+  'AND (g.profile_id = p_remplacant OR (g.emis_le >= p_depuis AND NOT private.ecarte_par_changement(p_session_id, g.profile_id)))');
 SELECT private.lot1_inserer('private.c29_enseignant_effectif_session(uuid)'::regprocedure,
   'x.enseignant_remplacant_id, x.cree_le
 ', 'x.enseignant_remplacant_id, x.cree_le, x.origine
@@ -107,6 +123,7 @@ SELECT private.lot1_inserer('private.a3bis_titulaire_peut_entrer(uuid,uuid)'::re
 SELECT private.lot1_inserer('private.a3bis_titulaire_peut_entrer(uuid,uuid)'::regprocedure,
   '    SELECT x.evenement IN (''remplacement_pris'', ''remplacement_designe_admin'')
 ', '    SELECT x.origine <> ''changement_classe''
+           AND NOT private.ecarte_par_changement(s.id, s.teacher_id)
            AND x.evenement IN (''remplacement_pris'', ''remplacement_designe_admin'')
 ');
 -- Il lit pourquoi, a la porte : la seance est confiee a un autre enseignant.
@@ -116,8 +133,7 @@ SELECT private.lot1_inserer((SELECT p.oid::regprocedure FROM pg_catalog.pg_proc 
   if p_eleve_id is null
      and v_seance.status in (''planned'', ''preflight'', ''in_progress'')
      and exists (select 1 from public.sessions s6 where s6.id = p_session_id and s6.teacher_id = p_profile_id)
-     and (select r6.origine from public.remplacements_seance r6 where r6.session_id = p_session_id
-           order by r6.cree_le desc, r6.id desc limit 1) = ''changement_classe''
+     and private.ecarte_par_changement(p_session_id, p_profile_id)
      and private.c29_enseignant_effectif_session(p_session_id) is distinct from p_profile_id then
     return jsonb_build_object(''motif'', ''confiee_autre'', ''fin_utc'', v_seance.ended_at, ''ouverture_utc'', null,
                               ''grace_minutes'', v_grace);
@@ -179,6 +195,12 @@ SELECT private.lot1_inserer('public.remplacements_direction(timestamptz,timestam
 ', '         AND s.started_at >= p_debut AND s.started_at < p_fin
          AND d.enseignant_remplacant_id IS DISTINCT FROM s.teacher_id
     ), sans_eleve AS (
+');
+-- Il lit « Votre cours vous est rendu », par l'avis existant.
+SELECT private.lot1_inserer('public.remplacements_seance_notifier_enseignants()'::regprocedure,
+  '              ''portee'', v_portee,
+', '              ''portee'', v_portee,
+              ''rendu'', CASE WHEN EXISTS (SELECT 1 FROM public.sessions s WHERE s.id = NEW.session_id AND s.teacher_id = NEW.enseignant_remplacant_id) THEN true END,
 ');
 SELECT private.lot1_inserer('private.notifier_classe_remplacements()'::regprocedure,
   '  -- H23 (18/12/2026) : une absence declaree pour une seance', '  -- 01/01/2027 : le titulaire reprend son cours.

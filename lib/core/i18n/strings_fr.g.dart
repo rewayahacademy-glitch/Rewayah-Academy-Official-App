@@ -7967,8 +7967,8 @@ class Traductions$absenceEleve$fr {
 	late final Traductions$absenceEleve$planning$fr planning = Traductions$absenceEleve$planning$fr.internal(_root);
 	late final Traductions$absenceEleve$notifications$fr notifications = Traductions$absenceEleve$notifications$fr.internal(_root);
 
-	/// fr: 'Si l'élève vient quand même, vous serez prévenu.'
-	String get viendra => 'Si l\'élève vient quand même, vous serez prévenu.';
+	/// fr: 'Si l'élève vient quand même, nous vous préviendrons.'
+	String get viendra => 'Si l\'élève vient quand même, nous vous préviendrons.';
 }
 
 // Path: commun.langue
@@ -8613,8 +8613,8 @@ class Traductions$commun$paieEnseignant$fr {
 	/// fr: '1. Par élève présent'
 	String get present => '1. Par élève présent';
 
-	/// fr: 'Chaque séance assurée rapporte un montant pour chaque élève présent, selon la durée de la séance. Le taux dépend de la classe : enfants ou adultes.'
-	String get presentDetail => 'Chaque séance assurée rapporte un montant pour chaque élève présent, selon la durée de la séance. Le taux dépend de la classe : enfants ou adultes.';
+	/// fr: 'Chaque séance assurée rapporte un montant pour chaque élève présent. Il dépend de la classe : enfants ou adultes. Depuis janvier 2027, une séance de classe plus courte que la normale, donnée en entier, rapporte au moins autant qu'une séance entière d'une classe d'enfants ; une séance très courte, moins.'
+	String get presentDetail => 'Chaque séance assurée rapporte un montant pour chaque élève présent. Il dépend de la classe : enfants ou adultes. Depuis janvier 2027, une séance de classe plus courte que la normale, donnée en entier, rapporte au moins autant qu\'une séance entière d\'une classe d\'enfants ; une séance très courte, moins.';
 
 	/// fr: '2. Un élève absent compte pour moitié'
 	String get absent => '2. Un élève absent compte pour moitié';
@@ -22311,6 +22311,9 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'La séance du {quand} vous est confiée en remplacement.'
 	String remplacementConfieQuand({required Object quand}) => 'La séance du ${quand} vous est confiée en remplacement.';
+
+	/// fr: 'Votre cours vous est rendu : entrez dans la salle maintenant.'
+	String get remplacementRendu => 'Votre cours vous est rendu : entrez dans la salle maintenant.';
 
 	/// fr: 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.'
 	String get remplacementConfieMaintenant => 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.';
@@ -49353,8 +49356,8 @@ class Traductions$admin$regles$paie$fr {
 	/// fr: 'Séance entière, classes d'adultes'
 	String get dureeAdultes => 'Séance entière, classes d\'adultes';
 
-	/// fr: 'L'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d'un remplacement, la séance se partage entre les enseignants selon leurs minutes.'
-	String get dureeDetail => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.';
+	/// fr: 'L'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. Si la séance est planifiée plus courte que la durée normale, les trois quarts de sa durée suffisent. En dessous, il est payé selon ses minutes de présence. Lors d'un remplacement, la séance se partage entre les enseignants selon leurs minutes.'
+	String get dureeDetail => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. Si la séance est planifiée plus courte que la durée normale, les trois quarts de sa durée suffisent. En dessous, il est payé selon ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.';
 
 	/// fr: 'Présence minimale d'un élève'
 	String get presenceEleve => 'Présence minimale d\'un élève';
@@ -51420,14 +51423,14 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Par élève présent, classe d'enfants'
 	String get tauxEleveEnfant => 'Par élève présent, classe d\'enfants';
 
-	/// fr: 'Payé à l'enseignant pour chaque élève présent et par heure de cours ; un élève absent n'est pas payé.'
-	String get tauxEleveEnfantDetail => 'Payé à l\'enseignant pour chaque élève présent et par heure de cours ; un élève absent n\'est pas payé.';
+	/// fr: 'Ce que rapporte à l'enseignant un enfant présent, pour une heure. Absent, il compte pour moitié si son mois est payé. Une séance plus courte que la normale, donnée en entier, rapporte au moins une séance entière d'une classe d'enfants ; une séance très courte, moins.'
+	String get tauxEleveEnfantDetail => 'Ce que rapporte à l\'enseignant un enfant présent, pour une heure. Absent, il compte pour moitié si son mois est payé. Une séance plus courte que la normale, donnée en entier, rapporte au moins une séance entière d\'une classe d\'enfants ; une séance très courte, moins.';
 
 	/// fr: 'Par élève présent, classe d'adultes'
 	String get tauxEleveAdulte => 'Par élève présent, classe d\'adultes';
 
-	/// fr: 'Payé à l'enseignant pour chaque adulte présent et par heure de cours.'
-	String get tauxEleveAdulteDetail => 'Payé à l\'enseignant pour chaque adulte présent et par heure de cours.';
+	/// fr: 'Ce que rapporte à l'enseignant un adulte présent, pour une heure. Absent, il compte pour moitié si son mois est payé. Une séance plus courte que la normale, donnée en entier, rapporte au moins une séance entière d'une classe d'enfants ; une séance très courte, moins.'
+	String get tauxEleveAdulteDetail => 'Ce que rapporte à l\'enseignant un adulte présent, pour une heure. Absent, il compte pour moitié si son mois est payé. Une séance plus courte que la normale, donnée en entier, rapporte au moins une séance entière d\'une classe d\'enfants ; une séance très courte, moins.';
 
 	/// fr: 'Plafond par élève, classe d'enfants'
 	String get plafondEleveEnfant => 'Plafond par élève, classe d\'enfants';
@@ -51552,8 +51555,8 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Rémunération des enseignants'
 	String get enseignants => 'Rémunération des enseignants';
 
-	/// fr: 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.'
-	String get enseignantsDetail => 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.';
+	/// fr: 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Une séance de classe planifiée plus courte que la durée normale, donnée en entier, est payée au moins comme une séance entière d'une classe d'enfants ; une séance très courte, moins. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.'
+	String get enseignantsDetail => 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Une séance de classe planifiée plus courte que la durée normale, donnée en entier, est payée au moins comme une séance entière d\'une classe d\'enfants ; une séance très courte, moins. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.';
 
 	/// fr: 'Base horaire (règle abandonnée)'
 	String get baseHoraire => 'Base horaire (règle abandonnée)';
