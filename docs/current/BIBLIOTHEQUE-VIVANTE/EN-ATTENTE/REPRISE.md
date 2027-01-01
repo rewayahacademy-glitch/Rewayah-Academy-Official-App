@@ -1,4 +1,6 @@
-# Reprendre ce lot (écrit le 27/12/2026 à 0 h 56 UTC)
+# Reprendre ce lot (écrit le 01/01/2027 à 2 h 55 UTC)
+
+**Partir de `main`, pas de cette branche.** Depuis le 31/12/2026, les sources des leçons et des jeux (`outils/supports-vivants/`) sont dans `main`, et plus récentes qu'ici : le pilote y a écrit les jeux du chapitre 1 et les voix (#1216, #1220). Seuls restent ici `outils/essai-comme-en-ligne/`, quatre fichiers d'`outils/supports-classe/` et cette page.
 
 Le directeur (5 h 50) : « livre-moi tous les lots, ce qui est commencé tu le termines vite avec économie ». Ordre du pilote : un lot à la fois, livrable en ligne à chaque fois.
 
@@ -22,9 +24,9 @@ La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140)
 |---|---|
 | a) Le Coran avec la voix, « Écouter », et b) les ablutions, « Jouer » | **en ligne depuis 12 h 42** (#1204, fusionnée par le pilote, bb6af34ad). Fiches : `docs/current/SUPPORTS-BIBLIOTHEQUE/ECOUTER-LE-CORAN.md`, `JOUER-LES-ABLUTIONS.md`. **Une réponse du directeur est attendue** : trois fois la bouche puis trois fois le nez, ou les deux ensemble, trois fois (sa page : https://claude.ai/artifact/D6zmk7n278EFjL2cFXF1RJ ; c'est `bouche()` dans `supports/ablutions/lecon.ts`) |
 | c) La prière, « Jouer » | **en ligne depuis 17 h 20** (#1205, 864f33067). Elle corrige aussi l'écran de fin des ablutions. Le directeur a sa page : https://claude.ai/artifact/PQ4KY8GTMqJeehbB6PnGaG. Rien en base. Fiche : `JOUER-LA-PRIERE.md`. Il manque la voix du salut (`REFERENCES-LECONS-VIVANTES.md`) |
-| d) Les leçons de lettres | une seule existe, ب ت ث, prête (#1207, en brouillon, branche `claude/lettres-jouees`, tête 108d8dd66) et **sans bouton** : rien ne change à « Jouer » avant le film du jeu « Les points » ; ensuite, sur cette leçon du livre, « Jouer » montre deux lignes, « Les points » et « La leçon avec Bilal et Khadija » (accord du pilote, 26/12, 12 h 28). Fiche : `JOUER-LES-LETTRES.md`, avec ce qu'une leçon de plus demande. **Ne pas commencer d'autres lettres** : le directeur décide |
+| d) Les leçons de lettres | **en ligne depuis le 31/12/2026**, avec son bouton et les voix, par le pilote (#1216, puis #1220), sur l'ordre du directeur : « une vraie stratégie de jeu ; on ne va pas rendre tout le livre un jeu, juste l'apprentissage du début ; carte blanche ». Fiches dans `main` : `JOUER-LE-CHAPITRE-1.md`, `JOUER-LES-LETTRES.md`. **#1207 n'apporte plus rien** : ses huit fichiers sont dans `main`, cinq tels quels, trois retouchés ; le pilote peut la fermer |
 
-**Les voix de Bilal et Khadija** ne vont pas dans ce dépôt, qui est public : c'est une consigne écrite (`ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`, partie 3, point 6). Le pilote pose la question au directeur (26/12). En attendant, ce qu'ils disent se lit dans leurs bulles. Si elles entrent un jour : d'abord réécrire les phrases où ils disent « au nom d'Allah » (`we08`, `wa05`, `wd05`…), une voix de synthèse ne le dit pas.
+**Les voix de Bilal et Khadija** sont dans l'application depuis le 31/12/2026 (directeur : « aucun jeu n'embarque la voix des deux personnages, tout est muet »). Elles ne disent jamais le Coran, une invocation ni le nom d'Allah : la liste est dans `PHRASES-DITES.md`, dans `main`.
 
 ## Ce que le pilote a tranché le 26/12, à ne pas reposer
 
@@ -36,8 +38,6 @@ La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140)
 
 ## Quand le directeur a lu l'arabe du livre
 
-Ses réponses sont sur sa page (« À relire par le directeur », collection `relecture`), remise à jour le 26/12 à 21 h 41 : elle ne dit plus en attente ce qui est en ligne, et il n'y reste que six points sur les livres dessinés. Au 26/12, 21 h 50, il n'a rien répondu depuis le 23/12. Corriger avec `outils/supports-classe/refaire.sh` et la marche à suivre `docs/current/BIBLIOTHEQUE-VIVANTE/CORRIGER-UN-MOT-DU-LIVRE.md`. Une seule poussée, au mot du pilote. Si une ligne s'ajoute ou s'enlève : prévenir le pilote et la session de l'application en même temps.
+Ses réponses sont sur sa page (« À relire par le directeur », collection `relecture`), remise à jour le 26/12 à 21 h 41 : elle ne dit plus en attente ce qui est en ligne, et il n'y reste que six points sur les livres dessinés. Au 01/01/2027, il n'a rien répondu depuis le 23/12. Corriger avec `outils/supports-classe/refaire.sh` et la marche à suivre `docs/current/BIBLIOTHEQUE-VIVANTE/CORRIGER-UN-MOT-DU-LIVRE.md`. Une seule poussée, au mot du pilote. Si une ligne s'ajoute ou s'enlève : prévenir le pilote et la session de l'application en même temps.
 
 À lui proposer, maintenant que le livre est en ligne : l'image « un seul style » (`docs/current/SUPPORTS-BIBLIOTHEQUE/images/apprendre-un-seul-style.png`) ; la recette est ici, `un-seul-style.patch`.
-
-Dimanche 27 à midi UTC, un rappel est prévu pour le pilote : filmer le livre et le jeu.
