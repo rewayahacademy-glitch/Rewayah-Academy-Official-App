@@ -28,7 +28,12 @@ class BandeauAttention extends StatelessWidget {
     this.ton = TonEtat.avertissement,
     this.action,
     this.compact = false,
+    this.boutonEnPied,
   });
+
+  /// Un bouton sous le texte, sur toute la largeur du bandeau : le seul cas où
+  /// le bandeau porte l'action de l'écran (« Payer 55 \$ »).
+  final Widget? boutonEnPied;
 
   /// Vrai : une seule ligne serree, le titre seul (le [message] n'est pas
   /// dit), le lien ([action]) au bout de la ligne. FERMETURE-15, revue
@@ -75,90 +80,116 @@ class BandeauAttention extends StatelessWidget {
                   vertical: action == null ? AppSpacing.sm : 0,
                 )
               : const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            crossAxisAlignment: compact
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: <Widget>[
-              ExcludeSemantics(
-                child: IconTheme(
-                  data: IconThemeData(
-                    color: paire.onBackground,
-                    size: compact ? AppSpacing.lg : AppSpacing.xl,
+          child: _avecPied(
+            Row(
+              crossAxisAlignment: compact
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: IconTheme(
+                    data: IconThemeData(
+                      color: paire.onBackground,
+                      size: compact ? AppSpacing.lg : AppSpacing.xl,
+                    ),
+                    child: Icon(icone.repos),
                   ),
-                  child: Icon(icone.repos),
                 ),
-              ),
-              Ecart.hMd,
-              if (compact) ...<Widget>[
-                Expanded(
-                  child: Semantics(
-                    container: true,
-                    header: true,
-                    child: TexteSansCoupure(
-                      titre,
-                      maxLignes: 1,
-                      style: paire.applyTo(
-                        textes.titleSmall ?? const TextStyle(),
+                Ecart.hMd,
+                if (compact) ...<Widget>[
+                  Expanded(
+                    child: Semantics(
+                      container: true,
+                      header: true,
+                      child: TexteSansCoupure(
+                        titre,
+                        maxLignes: 1,
+                        style: paire.applyTo(
+                          textes.titleSmall ?? const TextStyle(),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (action case final Widget a) ...<Widget>[
-                  Ecart.hSm,
-                  // Au plus la moitie de la ligne, a sa largeur de texte.
-                  Flexible(
-                    child: IntrinsicWidth(
-                      child: Semantics(container: true, child: a),
+                  if (action case final Widget a) ...<Widget>[
+                    Ecart.hSm,
+                    // Au plus la moitie de la ligne, a sa largeur de texte.
+                    Flexible(
+                      child: IntrinsicWidth(
+                        child: Semantics(container: true, child: a),
+                      ),
+                    ),
+                  ],
+                ] else
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Semantics(
+                          // Nœud propre : sans `container`, le drapeau d'en-tete
+                          // remonte au noeud du bandeau, qui devient un titre
+                          // entier, et le lien ([action]) n'est plus un bouton
+                          // atteignable sur le web.
+                          container: true,
+                          header: true,
+                          // Entre les mots, jamais dans un mot (« temporaire /
+                          // ment »).
+                          child: TexteSansCoupure(
+                            titre,
+                            style: paire.applyTo(
+                              textes.titleSmall ?? const TextStyle(),
+                            ),
+                          ),
+                        ),
+                        // Un titre qui dit tout et un lien qui regle la situation
+                        // se passent d'une phrase vide.
+                        if (message.isNotEmpty) ...<Widget>[
+                          Ecart.vXs,
+                          TexteSansCoupure(
+                            message,
+                            style: paire.applyTo(
+                              textes.bodyMedium ?? const TextStyle(),
+                            ),
+                          ),
+                        ],
+                        if (action case final Widget a) ...<Widget>[
+                          Ecart.vSm,
+                          // Nœud propre : le lien est un bouton à part, nomme
+                          // par son seul libelle, jamais fondu dans le bandeau.
+                          Semantics(container: true, child: a),
+                        ],
+                      ],
                     ),
                   ),
-                ],
-              ] else
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Semantics(
-                        // Noeud propre : sans `container`, le drapeau d'en-tete
-                        // remonte au noeud du bandeau, qui devient un titre
-                        // entier, et le lien ([action]) n'est plus un bouton
-                        // atteignable sur le web.
-                        container: true,
-                        header: true,
-                        // Entre les mots, jamais dans un mot (« temporaire /
-                        // ment »).
-                        child: TexteSansCoupure(
-                          titre,
-                          style: paire.applyTo(
-                            textes.titleSmall ?? const TextStyle(),
-                          ),
-                        ),
-                      ),
-                      // Un titre qui dit tout et un lien qui regle la situation
-                      // se passent d'une phrase vide.
-                      if (message.isNotEmpty) ...<Widget>[
-                        Ecart.vXs,
-                        TexteSansCoupure(
-                          message,
-                          style: paire.applyTo(
-                            textes.bodyMedium ?? const TextStyle(),
-                          ),
-                        ),
-                      ],
-                      if (action case final Widget a) ...<Widget>[
-                        Ecart.vSm,
-                        // Noeud propre : le lien est un bouton a part, nomme
-                        // par son seul libelle, jamais fondu dans le bandeau.
-                        Semantics(container: true, child: a),
-                      ],
-                    ],
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _avecPied(Widget texte) => switch (boutonEnPied) {
+    null => texte,
+    final Widget bouton => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        texte,
+        Ecart.vMd,
+        // Au téléphone, toute la largeur ; plus large, celle d'une boîte de
+        // dialogue au plus.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppPage.largeurDialogue,
+            ),
+            // Nœud propre : un bouton à part, jamais fondu dans le bandeau.
+            child: Semantics(container: true, child: bouton),
+          ),
+        ),
+      ],
+    ),
+  };
 }

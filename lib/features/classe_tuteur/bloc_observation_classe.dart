@@ -20,6 +20,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/skeleton.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 
 /// « 2 visites disponibles », « 1 visite disponible ».
 String visitesDisponibles(int nombre) => nombre == 1
@@ -252,7 +253,7 @@ class _Possible extends StatelessWidget {
           libelle: t.classe.observer,
           niveau: secondaire
               ? NiveauAction.secondaire
-              : NiveauAction.principale,
+              : PaiementDabord.niveau(context),
           fleche: true,
           onPress: onObserver,
         ),

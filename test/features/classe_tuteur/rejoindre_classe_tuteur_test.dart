@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/paiements_attendus.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -19,11 +21,14 @@ import 'package:rewayah_academy/core/tc_groupe/concierge_seance_memoire.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/features/acces_finance/bandeau_paiement_attendu.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/rejoindre_avec_eleve.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 
 import '../../router/support_routeur.dart';
+import '../../support/garde_interface.dart';
 import '../../support/relecture_ratee.dart';
 import 'support_classe.dart';
 
@@ -62,6 +67,7 @@ Future<void> _monter(
   required bool ouverte,
   required ConciergeMemoire concierge,
   Duration? avant,
+  List<Override> autres = const <Override>[],
   Stream<SessionClockVM?> Function(SessionClockVM horloge)? lire,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -78,6 +84,7 @@ Future<void> _monter(
               lire?.call(horloge) ?? Stream<SessionClockVM?>.value(horloge),
         ),
         portConciergeProvider.overrideWithValue(concierge),
+        ...autres,
       ],
       child: TranslationProvider(
         child: Consumer(
@@ -106,6 +113,58 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 
 void main() {
   final String classe = Routes.classePour(_classe, eleveId: _a1);
+
+  // PAYER-SE-VOIT (directeur, 01/01/2027) : un seul bouton plein.
+  for (final (Duration avant, NiveauAction payer, NiveauAction entrer) cas
+      in const <(Duration, NiveauAction, NiveauAction)>[
+        (
+          Duration(minutes: 15),
+          NiveauAction.principale,
+          NiveauAction.secondaire,
+        ),
+        (
+          Duration(minutes: 4),
+          NiveauAction.secondaire,
+          NiveauAction.principale,
+        ),
+      ]) {
+    testWidgets('un paiement du, a T-${cas.$1.inMinutes} : « Payer » '
+        '${cas.$2.name}, la salle ${cas.$3.name}', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        depart: classe,
+        ouverte: true,
+        avant: cas.$1,
+        concierge: ConciergeMemoire(
+          seances: const <String, String>{_classe: _rendue},
+        ),
+        autres: <Override>[
+          paiementsAttendusProvider.overrideWith(
+            (Ref _) async => <String, PaiementAttendu>{
+              _a1: PaiementAttendu(
+                eleveId: _a1,
+                montant: const Montant(4000, 'USD'),
+                mois: <DateTime>[DateTime(2027)],
+                ferme: false,
+              ),
+            },
+          ),
+        ],
+      );
+      NiveauAction niveau(Finder f) => tester
+          .widget<ActionPrincipale>(
+            find.descendant(
+              of: f,
+              matching: find.byType(ActionPrincipale),
+              matchRoot: true,
+            ),
+          )
+          .niveau;
+      expect(niveau(find.byKey(BandeauPaiementAttendu.payerKey)), cas.$2);
+      expect(niveau(find.byKey(BoutonRejoindreClasseAvecEleve.cle)), cas.$3);
+      verifierUnSeulBoutonPlein(tester);
+    });
+  }
 
   testWidgets('carte de la Classe, aucune seance, porte ouverte : le '
       'concierge rend la seance, la salle s ouvre avec le billet de l eleve', (
