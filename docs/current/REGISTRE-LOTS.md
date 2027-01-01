@@ -4,6 +4,24 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **LE PASSAGE HUMAIN** (directeur, 31/12/2026, `GUIDE-DES-AGENTS.md` lot 4) : À LIVRER, branche `claude/passage-humain`, posée sur
+  `claude/appareil-eleve`, **aucune migration**. Une application qui dit la vérité : livres fermés, QR déjà servi, salle ouverte
+  pendant un livre ou un jeu, conversation qui garde son nom, départ jamais annoncé sans preuve ; et cinq petites contradictions.
+  Images : `captures/E2E/PASSAGE-HUMAIN/`. **Vu en chemin, pas construit**, une ligne par défaut :
+  - 01/01/2027, famille de deux enfants : dans « Mes classes », un élève voit aussi la classe de son frère ou de sa sœur ;
+    ouverte, elle dit « Aucune séance planifiée » pendant que son cours est en direct (`mes_groupes_famille_v` rend le foyer
+    entier à un élève).
+  - 01/01/2027, élève : « Photo à fournir » sous le nom de l'enseignant, avec un signe d'alerte. C'est l'affaire de la direction.
+  - 01/01/2027, enseignant : « Rejoindre la salle » est violet plein dans Aujourd'hui, lilas pâle dans Classes et dans la classe.
+  - 01/01/2027, enfant et enseignant : deux touchers pour entrer, « Rejoindre » puis « Rejoindre la salle », le cours déjà commencé.
+  - 01/01/2027, élève au téléphone : sur son accueil, l'avis « Le cours a commencé » couvre quelques secondes « En direct », que la
+    carte dit déjà, avec le même bouton.
+  - 01/01/2027, famille : « À payer ce mois : 0 $ » et « Aucun paiement à régler » quand un enfant est suspendu pour un mois
+    passé (vu sur une base d'essai, à revoir avec une vraie facture en retard).
+  - 01/01/2027, famille, si `paiement.premier_avant_cours` s'allume un jour : un premier mois en retard ferme aussi les livres,
+    et `mon_acces` ne le dit pas ; la Bibliothèque redeviendrait muette.
+  - 01/01/2027, enseignant : « Publication sur le site : Non donné », dans son compte, ne se comprend pas seul.
+  - 01/01/2027, direction au téléphone : sept jours de créneaux d'entretien, le dernier seul sur sa ligne.
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 2, LES CARTES ET LA LEÇON COLORIÉE** (directeur, 25/12/2026, maquette validée à 14 h 16 UTC) :
   À LIVRER, branche `claude/cahier-cartes`, après #1188, #1184 et #1186. L'enseignant confirme une carte par élève ; l'élève et
   sa famille ouvrent la leçon déjà coloriée, l'absent la rattrape, « J'ai révisé » se voit par la famille. Migrations

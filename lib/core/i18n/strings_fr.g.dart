@@ -6368,6 +6368,9 @@ class Traductions$avantSalle$fr {
 	/// fr: 'Votre image'
 	String get apercu => 'Votre image';
 
+	/// fr: 'Ton image'
+	String get apercuTutoie => 'Ton image';
+
 	/// fr: 'Le conseil de Praxis'
 	String get conseilTitre => 'Le conseil de Praxis';
 
@@ -9304,10 +9307,13 @@ class Traductions$salle$dynamique$fr {
 	/// fr: '{prenom} a quitté la salle'
 	String departPrenom({required Object prenom}) => '${prenom} a quitté la salle';
 
-	/// fr: '(one) {élève a quitté la salle} (other) {élèves ont quitté la salle}'
-	String departs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'élève a quitté la salle',
-		other: 'élèves ont quitté la salle',
+	/// fr: '{prenom} n'est plus en ligne'
+	String horsLignePrenom({required Object prenom}) => '${prenom} n\'est plus en ligne';
+
+	/// fr: '(one) {élève n'est plus en ligne} (other) {élèves ne sont plus en ligne}'
+	String horsLigne({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'élève n\'est plus en ligne',
+		other: 'élèves ne sont plus en ligne',
 	);
 
 	/// fr: '(zero) {Plus aucun élève dans la salle} (one) {Un élève dans la salle} (other) {{n} élèves dans la salle}'
@@ -14036,6 +14042,12 @@ class Traductions$eleveConnexion$refus$fr {
 	/// fr: 'Ce code a déjà servi à connecter un appareil. Affichez un nouveau code sur l'appareil du tuteur.'
 	String get dejaUtilise => 'Ce code a déjà servi à connecter un appareil. Affichez un nouveau code sur l\'appareil du tuteur.';
 
+	/// fr: 'Cet appareil est déjà connecté'
+	String get dejaIciTitre => 'Cet appareil est déjà connecté';
+
+	/// fr: 'C'est celui {dePrenom}. Il n'y a plus de code à entrer.'
+	String dejaIci({required Object dePrenom}) => 'C\'est celui ${dePrenom}. Il n\'y a plus de code à entrer.';
+
 	/// fr: 'Appareil retiré'
 	String get revoqueTitre => 'Appareil retiré';
 
@@ -14051,8 +14063,8 @@ class Traductions$eleveConnexion$refus$fr {
 	/// fr: 'Trop d'essais'
 	String get tropDEssaisTitre => 'Trop d\'essais';
 
-	/// fr: 'Patientez un instant avant de réessayer.'
-	String get tropDEssais => 'Patientez un instant avant de réessayer.';
+	/// fr: 'Trop de codes ont été essayés. Visez plutôt le QR code, sur l'appareil du tuteur : il marche tout de suite.'
+	String get tropDEssais => 'Trop de codes ont été essayés. Visez plutôt le QR code, sur l\'appareil du tuteur : il marche tout de suite.';
 
 	/// fr: 'Code pas encore vérifié'
 	String get horsLigneTitre => 'Code pas encore vérifié';
@@ -21477,6 +21489,9 @@ class Traductions$historique$mois$fr {
 	/// fr: 'Les cours de ce mois n'ont pas pu être chargés'
 	String get echec => 'Les cours de ce mois n\'ont pas pu être chargés';
 
+	/// fr: 'Tes séances s'afficheront ici après ton premier cours.'
+	String get avantLePremierTutoie => 'Tes séances s\'afficheront ici après ton premier cours.';
+
 	/// fr: 'Vos séances s'afficheront ici après votre premier cours.'
 	String get avantLePremier => 'Vos séances s\'afficheront ici après votre premier cours.';
 }
@@ -28467,6 +28482,8 @@ class Traductions$argent$acces$fr {
 
 	/// fr: 'Ton tuteur peut gérer l'accès.'
 	String get enfantMessage => 'Ton tuteur peut gérer l\'accès.';
+
+	late final Traductions$argent$acces$livresFermes$fr livresFermes = Traductions$argent$acces$livresFermes$fr.internal(_root);
 
 	/// fr: 'Accès à régulariser'
 	String get regulariserTitre => 'Accès à régulariser';
@@ -57899,6 +57916,30 @@ class Traductions$argent$transparence$details$fr {
 
 	/// fr: 'La gestion de l'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)'
 	String get administration => 'La gestion de l\'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)';
+}
+
+// Path: argent.acces.livresFermes
+class Traductions$argent$acces$livresFermes$fr {
+	Traductions$argent$acces$livresFermes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'D'autres livres sont fermés pour l'instant'
+	String get enfantTitre => 'D\'autres livres sont fermés pour l\'instant';
+
+	/// fr: 'Parles-en à ton tuteur.'
+	String get enfantMessage => 'Parles-en à ton tuteur.';
+
+	/// fr: 'Vos autres livres sont fermés'
+	String get adulteTitre => 'Vos autres livres sont fermés';
+
+	/// fr: 'Livres fermés pour {prenom}'
+	String tuteurTitre({required Object prenom}) => 'Livres fermés pour ${prenom}';
+
+	/// fr: 'Le paiement du mois n'est pas reçu. Le Coran et le Juz 'Amma restent ouverts ; les autres livres se rouvrent dès qu'il est reçu.'
+	String get message => 'Le paiement du mois n\'est pas reçu. Le Coran et le Juz \'Amma restent ouverts ; les autres livres se rouvrent dès qu\'il est reçu.';
 }
 
 // Path: remboursement.demande.raisons

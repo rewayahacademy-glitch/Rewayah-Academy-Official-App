@@ -10,6 +10,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'badge_non_lu.dart';
+import 'halo_compte.dart';
 import 'offline_banner.dart';
 import 'pressable.dart';
 
@@ -640,30 +641,38 @@ class _DisqueRetourState extends State<DisqueRetour> {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
+    final String nom = widget.libelleSemantique ?? t.commun.entete.retour;
+    final EtatHaloCompte? salle = SalleOuverteSurLaPage.de(context);
+
+    final Widget disque = SizedBox.square(
+      dimension: AppTouchTarget.standard,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: palette.surfaceOverlay.background,
+          border: Border.fromBorderSide(palette.contourCarte.asBorderSide()),
+        ),
+        child: Center(
+          child: IconTheme(
+            data: palette.inkAccent.asIconTheme(size: AppSpacing.xxl),
+            child: Icon(AppIcons.retour.repos),
+          ),
+        ),
+      ),
+    );
 
     return Pressable(
       onPress: widget.onPress,
-      libelleSemantique: widget.libelleSemantique ?? t.commun.entete.retour,
+      libelleSemantique: salle?.nomAccessible(nom) ?? nom,
       arrondiFocus: AppRadius.arrondiFull,
       child: ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: AppTouchTarget.standard,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: palette.surfaceOverlay.background,
-              border: Border.fromBorderSide(
-                palette.contourCarte.asBorderSide(),
+        child: salle == null
+            ? disque
+            : HaloCompte(
+                etat: salle,
+                diametre: AppTouchTarget.standard,
+                child: disque,
               ),
-            ),
-            child: Center(
-              child: IconTheme(
-                data: palette.inkAccent.asIconTheme(size: AppSpacing.xxl),
-                child: Icon(AppIcons.retour.repos),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

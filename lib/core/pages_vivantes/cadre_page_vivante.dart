@@ -15,7 +15,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../i18n/strings.g.dart';
 import '../magasin/version_magasin.dart';
+import '../widgets/halo_compte.dart';
 import 'cadre_page_vivante_telephone.dart'
     if (dart.library.js_interop) 'cadre_page_vivante_web.dart';
 
@@ -40,6 +42,47 @@ enum MotPageVivante {
     }
   }
 }
+
+/// Ce que le cadre fait faire a sa page quand la salle s'ouvre ou se ferme : sa
+/// fleche de retour s'allume comme celle de l'application (`DisqueRetour`), avec
+/// la meme couleur, la meme pastille et le meme nom lu. La page n'a rien a
+/// savoir : un texte constant, et elle ne recoit que ce nom et cette couleur.
+String gesteSalleOuverte(BuildContext context) {
+  final EtatHaloCompte? salle = SalleOuverteSurLaPage.de(context);
+  final String vert = cssDe(
+    (salle?.couleurs ?? NatureHalo.salle.couleurs).pastille.background,
+  );
+  final String clair = cssDe(
+    (salle?.couleurs ?? NatureHalo.salle.couleurs).pastille.onBackground,
+  );
+  final String nom = jsonEncode(
+    salle?.nomAccessible(t.commun.entete.retour) ?? '',
+  );
+  return '(function(la,nom){'
+      "var b=document.getElementById('retour'),"
+      "p=document.getElementById('salle-ouverte');"
+      'if(!b)return;'
+      "if(b.dataset.nom===undefined)b.dataset.nom=b.getAttribute('aria-label')||'';"
+      "b.setAttribute('aria-label',la?nom:b.dataset.nom);"
+      "b.style.position='relative';"
+      "b.style.boxShadow=la?'0 0 0 2px $vert,0 0 12px 3px $vert':'';"
+      'if(!la){if(p)p.remove();return}if(p)return;'
+      "p=document.createElement('span');p.id='salle-ouverte';"
+      "p.style.cssText='position:absolute;inset-inline-end:-4px;bottom:-4px;"
+      'width:20px;height:20px;border-radius:50%;display:grid;'
+      "place-items:center;background:$vert;color:$clair';"
+      'p.innerHTML=\'<svg viewBox="0 0 24 24" aria-hidden="true" '
+      'style="width:13px;height:13px;fill:currentColor;stroke:none">'
+      '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h7A2.5 2.5 0 0 1 15 7.5v9'
+      'a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 3 16.5Z'
+      'M16.5 10.1 21 7.5v9l-4.5-2.6Z"/></svg>\';'
+      'b.append(p)})(${salle != null},$nom)';
+}
+
+/// [couleur] telle qu'une page web l'ecrit.
+@visibleForTesting
+String cssDe(Color couleur) =>
+    '#${(couleur.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// Montre une page vivante dans la place qu'on lui donne.
 abstract interface class CadrePageVivante {

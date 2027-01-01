@@ -3271,6 +3271,7 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	@override late final _Traductions$avantSalle$entree$en entree = _Traductions$avantSalle$entree$en._(_root);
 	@override late final _Traductions$avantSalle$appareils$en appareils = _Traductions$avantSalle$appareils$en._(_root);
 	@override String get apercu => 'Your image';
+	@override String get apercuTutoie => 'Your image';
 	@override String get conseilTitre => 'Praxis\'s tip';
 	@override String get conseilSuivant => 'Next tip';
 	@override late final _Traductions$avantSalle$conseils$en conseils = _Traductions$avantSalle$conseils$en._(_root);
@@ -4784,9 +4785,10 @@ class _Traductions$salle$dynamique$en extends Traductions$salle$dynamique$fr {
 		other: '${n} more students in the room',
 	);
 	@override String departPrenom({required Object prenom}) => '${prenom} has left the room';
-	@override String departs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'student has left the room',
-		other: 'students have left the room',
+	@override String horsLignePrenom({required Object prenom}) => '${prenom} is no longer online';
+	@override String horsLigne({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'student is no longer online',
+		other: 'students are no longer online',
 	);
 	@override String presents({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		zero: 'No students left in the room',
@@ -7036,12 +7038,14 @@ class _Traductions$eleveConnexion$refus$en extends Traductions$eleveConnexion$re
 	@override String get expire => 'This code is no longer valid. Show a new code on the guardian\'s device.';
 	@override String get dejaUtiliseTitre => 'Code already used';
 	@override String get dejaUtilise => 'This code has already been used to connect a device. Show a new code on the guardian\'s device.';
+	@override String get dejaIciTitre => 'This device is already connected';
+	@override String dejaIci({required Object dePrenom}) => 'It is ${dePrenom}\'s device. There is no code left to enter.';
 	@override String get revoqueTitre => 'Device removed';
 	@override String get revoque => 'The guardian removed this device. Ask them to show a new code.';
 	@override String get plafondTitre => 'Device limit reached';
 	@override String get plafond => 'This student profile has reached the number of allowed devices. The guardian can remove one in Household, then show a new code.';
 	@override String get tropDEssaisTitre => 'Too many tries';
-	@override String get tropDEssais => 'Wait a moment before trying again.';
+	@override String get tropDEssais => 'Too many codes have been tried. Point the camera at the QR code on the guardian\'s device instead: it works right away.';
 	@override String get horsLigneTitre => 'Code not checked yet';
 	@override String get horsLigne => 'It can be checked when the connection is back. Try again then.';
 	@override String get nonEnregistreTitre => 'Sign-in not saved';
@@ -10310,6 +10314,7 @@ class _Traductions$historique$mois$en extends Traductions$historique$mois$fr {
 	@override String get retardOuPartielle => 'Late or partial attendance';
 	@override String dernier({required Object date}) => 'Last session: ${date}';
 	@override String get echec => 'This month\'s sessions could not be loaded';
+	@override String get avantLePremierTutoie => 'Your sessions will appear here after your first class.';
 	@override String get avantLePremier => 'Your sessions will appear here after your first class.';
 }
 
@@ -13582,6 +13587,7 @@ class _Traductions$argent$acces$en extends Traductions$argent$acces$fr {
 	// Translations
 	@override String get enfantTitre => 'Access to this class temporarily unavailable';
 	@override String get enfantMessage => 'Your guardian can manage access.';
+	@override late final _Traductions$argent$acces$livresFermes$en livresFermes = _Traductions$argent$acces$livresFermes$en._(_root);
 	@override String get regulariserTitre => 'Access to settle';
 	@override String regulariserManque({required Object montant, required Object mois}) => '${montant} is missing to fund ${mois}.';
 	@override String regulariserManqueNouvellePeriode({required Object montant}) => '${montant} is missing to fund the new period.';
@@ -28326,6 +28332,20 @@ class _Traductions$argent$transparence$details$en extends Traductions$argent$tra
 	@override String get comptabilite => 'Keeping the academy\'s books';
 	@override String get developpement => 'Building the app and keeping it running';
 	@override String get administration => 'Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)';
+}
+
+// Path: argent.acces.livresFermes
+class _Traductions$argent$acces$livresFermes$en extends Traductions$argent$acces$livresFermes$fr {
+	_Traductions$argent$acces$livresFermes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get enfantTitre => 'Some books are closed for now';
+	@override String get enfantMessage => 'Ask your guardian about it.';
+	@override String get adulteTitre => 'Your other books are closed';
+	@override String tuteurTitre({required Object prenom}) => 'Books closed for ${prenom}';
+	@override String get message => 'We have not received this month\'s payment. The Quran and Juz \'Amma stay open; the other books open again as soon as it arrives.';
 }
 
 // Path: remboursement.demande.raisons

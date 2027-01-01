@@ -1471,12 +1471,15 @@ void main() {
       expect(find.text(t.salle.seulEleve), findsOneWidget);
     });
 
+    // Un depart ne se dit que quand la base l'a lu (31/12/2026) : avant, une
+    // simple coupure s'affichait « a quitté la salle », puis changeait.
     for (final (String nom, EtatPresence etat) in <(String, EtatPresence)>[
-      ('la base dit la sortie', EtatPresence.sortie),
-      ('la base ne l\'a pas encore lue', EtatPresence.enAttente),
+      ('la base dit la sortie : parti', EtatPresence.sortie),
+      ('la base n\'en dit rien : connexion perdue', EtatPresence.enAttente),
     ]) {
-      testWidgets('l eleve a quitte la salle ($nom) : ni connexion perdue, ni '
-          'personne encore', (WidgetTester tester) async {
+      testWidgets('l eleve n est plus dans la salle ($nom), jamais « personne '
+          'n est encore arrive »', (WidgetTester tester) async {
+        final bool parti = etat == EtatPresence.sortie;
         final FauxMoteurSalle moteur = FauxMoteurSalle();
         final FauxServicePresence presence = FauxServicePresence();
         PresenceParticipant ligne(EtatPresence e) => PresenceParticipant(
@@ -1512,12 +1515,15 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         // La presence se relit au depart, sans attendre les 20 secondes.
         expect(presence.demandes.length, greaterThan(lectures));
-        expect(find.text(t.salle.seulEleveInterrompu), findsNothing);
+        expect(
+          find.text(t.salle.seulEleveInterrompu),
+          parti ? findsNothing : findsWidgets,
+        );
         expect(find.text(t.salle.seulEleve), findsNothing);
         expect(find.text(t.salle.pancarte.elevesPasEncore), findsNothing);
         expect(
           find.text(t.salle.dynamique.departPrenom(prenom: 'Khadija')),
-          findsWidgets,
+          parti ? findsWidgets : findsNothing,
         );
       });
     }

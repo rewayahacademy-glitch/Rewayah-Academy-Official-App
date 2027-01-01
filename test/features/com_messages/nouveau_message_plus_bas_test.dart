@@ -81,4 +81,28 @@ void main() {
       },
     );
   }
+
+  // Au-dela de cinq lignes, le champ defile en lui-meme : son defilement se
+  // lisait comme une remontee dans les messages, et le nom disparaissait.
+  testWidgets('un long message s ecrit : la barre de la conversation reste', (
+    WidgetTester tester,
+  ) async {
+    final ServeurFiable serveur = ServeurFiable(
+      portDemo(RoleDemoCommunications.enseignant),
+    );
+    await serveur.preparer(anciens: 50);
+    await monterFilPleinEcran(tester, port: serveur);
+    final Finder champ = find.byType(TextField);
+    for (int lignes = 1; lignes <= 9; lignes++) {
+      await tester.enterText(
+        champ,
+        List<String>.generate(lignes, (int i) => 'Ligne $i').join('\n'),
+      );
+      await attendre(tester);
+      expect(repliee(tester), isFalse, reason: '$lignes lignes');
+    }
+    await tester.drag(champ, const Offset(0, -60));
+    await attendre(tester);
+    expect(repliee(tester), isFalse, reason: 'le champ tire au doigt');
+  });
 }

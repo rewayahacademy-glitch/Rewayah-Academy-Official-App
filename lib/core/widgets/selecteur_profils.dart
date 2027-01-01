@@ -44,7 +44,12 @@ class ProfilSelectionnable {
     this.point,
     this.enDirect = false,
     this.annulee = false,
+    this.nomPhoto,
   });
+
+  /// Le nom dont la pastille prend l'initiale, quand [prenom] n'en est pas un
+  /// (« Moi ») ; `null` : [prenom].
+  final String? nomPhoto;
 
   /// Vrai quand la seance du profil est annulee : l'icone d'annulation remplace
   /// le point. Le mot est dans [etat].
@@ -291,7 +296,8 @@ class _Item extends StatelessWidget {
                   )
                 : const BoxConstraints(),
             child: AvatarNom.vertical(
-              prenom: profil.prenom,
+              prenom: profil.nomPhoto ?? profil.prenom,
+              nom: profil.prenom,
               urlSignee: profil.urlPhoto,
               // La couleur du profil, choisie par le tuteur, en fond et en
               // anneau du cercle.

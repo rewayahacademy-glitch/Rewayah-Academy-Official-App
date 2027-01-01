@@ -3370,6 +3370,7 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	@override late final _Traductions$avantSalle$entree$ar entree = _Traductions$avantSalle$entree$ar._(_root);
 	@override late final _Traductions$avantSalle$appareils$ar appareils = _Traductions$avantSalle$appareils$ar._(_root);
 	@override String get apercu => 'صورتك';
+	@override String get apercuTutoie => 'صورتك';
 	@override String get conseilTitre => 'نصيحة براكسيس';
 	@override String get conseilSuivant => 'النصيحة التالية';
 	@override late final _Traductions$avantSalle$conseils$ar conseils = _Traductions$avantSalle$conseils$ar._(_root);
@@ -4425,6 +4426,7 @@ class _Traductions$historique$mois$ar extends Traductions$historique$mois$fr {
 	@override String get retardOuPartielle => 'تأخر أو حضور جزئي';
 	@override String dernier({required Object date}) => 'آخر حصة: ⁨${date}⁩';
 	@override String get echec => 'تعذّر تحميل حصص هذا الشهر';
+	@override String get avantLePremierTutoie => 'ستظهر حصصك هنا بعد درسك الأول.';
 	@override String get avantLePremier => 'ستظهر حصصك هنا بعد درسك الأول.';
 }
 
@@ -5752,13 +5754,14 @@ class _Traductions$salle$dynamique$ar extends Traductions$salle$dynamique$fr {
 		other: '⁨${n}⁩ طلاب جدد في القاعة',
 	);
 	@override String departPrenom({required Object prenom}) => 'غادر ⁨${prenom}⁩ القاعة';
-	@override String departs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'مغادرة طلاب للقاعة',
-		one: 'مغادرة طالب للقاعة',
-		two: 'مغادرة طالبين للقاعة',
-		few: 'مغادرة طلاب للقاعة',
-		many: 'مغادرة طلاب للقاعة',
-		other: 'مغادرة طلاب للقاعة',
+	@override String horsLignePrenom({required Object prenom}) => '⁨${prenom}⁩ غير متصل الآن';
+	@override String horsLigne({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'طلاب غير متصلين الآن',
+		one: 'طالب غير متصل الآن',
+		two: 'طالبان غير متصلين الآن',
+		few: 'طلاب غير متصلين الآن',
+		many: 'طلاب غير متصلين الآن',
+		other: 'طلاب غير متصلين الآن',
 	);
 	@override String presents({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لم يبق أي طالب في القاعة',
@@ -11306,12 +11309,14 @@ class _Traductions$eleveConnexion$refus$ar extends Traductions$eleveConnexion$re
 	@override String get expire => 'هذا الرمز لم يعد صالحًا. اعرض رمزًا جديدًا على جهاز وليّ الأمر.';
 	@override String get dejaUtiliseTitre => 'رمز مستخدَم';
 	@override String get dejaUtilise => 'استُخدم هذا الرمز لربط جهاز من قبل. اعرض رمزًا جديدًا على جهاز وليّ الأمر.';
+	@override String get dejaIciTitre => 'هذا الجهاز مربوط من قبل';
+	@override String dejaIci({required Object dePrenom}) => 'إنه جهاز ⁨${dePrenom}⁩، ولا حاجة إلى إدخال رمز.';
 	@override String get revoqueTitre => 'جهاز مُزال';
 	@override String get revoque => 'أزال وليّ الأمر هذا الجهاز. اطلب منه عرض رمز جديد.';
 	@override String get plafondTitre => 'بلغت حد الأجهزة';
 	@override String get plafond => 'بلغ ملف الطالب هذا عدد الأجهزة المسموح به. يمكن لوليّ الأمر إزالة أحدها من «الأسرة»، ثم عرض رمز جديد.';
 	@override String get tropDEssaisTitre => 'محاولات كثيرة';
-	@override String get tropDEssais => 'انتظر قليلًا قبل إعادة المحاولة.';
+	@override String get tropDEssais => 'جُرِّبت رموز كثيرة. وجّه الكاميرا نحو رمز QR على جهاز وليّ الأمر، فهو يعمل فورًا.';
 	@override String get horsLigneTitre => 'لا اتصال';
 	@override String get horsLigne => 'تعذّر التحقق من الرمز. تحقّق من الاتصال بالإنترنت، ثم أعد المحاولة.';
 	@override String get nonEnregistreTitre => 'لم يُحفظ الربط';
@@ -14660,6 +14665,7 @@ class _Traductions$argent$acces$ar extends Traductions$argent$acces$fr {
 	@override String get suspenduPaiementAdulte => 'لم تُستلم دفعة هذا الشهر. لا يمكنك الانضمام إلى حصصك الآن. يبقى فضاؤك مفتوحًا للاطلاع على ملفك وسجلّك والدفع.';
 	@override String get enfantTitre => 'الدخول إلى هذا الفصل غير متاح مؤقتًا';
 	@override String get enfantMessage => 'يمكن لولي أمرك إدارة الدخول.';
+	@override late final _Traductions$argent$acces$livresFermes$ar livresFermes = _Traductions$argent$acces$livresFermes$ar._(_root);
 	@override String get regulariserTitre => 'دخول بحاجة إلى تسوية';
 	@override String regulariserManque({required Object montant, required Object mois}) => 'ينقص ⁨${montant}⁩ لتمويل ⁨${mois}⁩.';
 	@override String regulariserManqueNouvellePeriode({required Object montant}) => 'ينقص ⁨${montant}⁩ لتمويل الفترة الجديدة.';
@@ -31356,6 +31362,20 @@ class _Traductions$argent$transparence$details$ar extends Traductions$argent$tra
 	@override String get comptabilite => 'مسك حسابات الأكاديمية';
 	@override String get developpement => 'بناء التطبيق وصيانته';
 	@override String get administration => 'تسيير شؤون الأكاديمية، والشركة في لندن بعنوانها وتصريحها السنوي، ورقم الهاتف (⁨Telnyx⁩)';
+}
+
+// Path: argent.acces.livresFermes
+class _Traductions$argent$acces$livresFermes$ar extends Traductions$argent$acces$livresFermes$fr {
+	_Traductions$argent$acces$livresFermes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get enfantTitre => 'كتب أخرى مغلقة الآن';
+	@override String get enfantMessage => 'اسأل وليّ أمرك عنها.';
+	@override String get adulteTitre => 'كتبك الأخرى مغلقة';
+	@override String tuteurTitre({required Object prenom}) => 'كتب مغلقة: ⁨${prenom}⁩';
+	@override String get message => 'لم تصلنا دفعة هذا الشهر. يبقى القرآن الكريم وجزء عمّ مفتوحين، وتُفتح بقية الكتب فور وصولها.';
 }
 
 // Path: remboursement.demande.raisons

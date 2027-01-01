@@ -609,9 +609,10 @@
         "other": "{n} élèves de plus dans la salle"
       },
       "departPrenom": "{prenom} a quitté la salle",
-      "departs(plural, param=n)": {
-        "one": "élève a quitté la salle",
-        "other": "élèves ont quitté la salle"
+      "horsLignePrenom": "{prenom} n'est plus en ligne",
+      "horsLigne(plural, param=n)": {
+        "one": "élève n'est plus en ligne",
+        "other": "élèves ne sont plus en ligne"
       },
       "presents(plural, param=n)": {
         "zero": "Plus aucun élève dans la salle",
@@ -3242,12 +3243,14 @@
       "expire": "Ce code n'est plus valable. Affichez un nouveau code sur l'appareil du tuteur.",
       "dejaUtiliseTitre": "Code déjà utilisé",
       "dejaUtilise": "Ce code a déjà servi à connecter un appareil. Affichez un nouveau code sur l'appareil du tuteur.",
+      "dejaIciTitre": "Cet appareil est déjà connecté",
+      "dejaIci": "C'est celui {dePrenom}. Il n'y a plus de code à entrer.",
       "revoqueTitre": "Appareil retiré",
       "revoque": "Le tuteur a retiré cet appareil. Demandez-lui d'afficher un nouveau code.",
       "plafondTitre": "Limite d'appareils atteinte",
       "plafond": "Ce profil élève a atteint le nombre d'appareils autorisés. Le tuteur peut en retirer un dans Foyer, puis afficher un nouveau code.",
       "tropDEssaisTitre": "Trop d'essais",
-      "tropDEssais": "Patientez un instant avant de réessayer.",
+      "tropDEssais": "Trop de codes ont été essayés. Visez plutôt le QR code, sur l'appareil du tuteur\u00a0: il marche tout de suite.",
       "horsLigneTitre": "Code pas encore vérifié",
       "horsLigne": "Il pourra l'être quand la connexion reviendra. Réessayez à ce moment-là.",
       "nonEnregistreTitre": "Connexion non enregistrée",
@@ -11340,6 +11343,7 @@
       "retardOuPartielle": "Retard ou présence partielle",
       "dernier": "Dernier cours : {date}",
       "echec": "Les cours de ce mois n'ont pas pu être chargés",
+      "avantLePremierTutoie": "Tes séances s'afficheront ici après ton premier cours.",
       "avantLePremier": "Vos séances s'afficheront ici après votre premier cours."
     },
     "titre": "Historique",
@@ -15255,6 +15259,13 @@
     "acces": {
       "enfantTitre": "Accès à cette classe temporairement indisponible",
       "enfantMessage": "Ton tuteur peut gérer l'accès.",
+      "livresFermes": {
+        "enfantTitre": "D'autres livres sont fermés pour l'instant",
+        "enfantMessage": "Parles-en à ton tuteur.",
+        "adulteTitre": "Vos autres livres sont fermés",
+        "tuteurTitre": "Livres fermés pour {prenom}",
+        "message": "Le paiement du mois n'est pas reçu. Le Coran et le Juz 'Amma restent ouverts\u00a0; les autres livres se rouvrent dès qu'il est reçu."
+      },
       "regulariserTitre": "Accès à régulariser",
       "regulariserManque": "Il manque {montant} pour financer {mois}.",
       "regulariserManqueNouvellePeriode": "Il manque {montant} pour financer la nouvelle période.",
@@ -23614,6 +23625,7 @@
       "casque": "Casque"
     },
     "apercu": "Votre image",
+    "apercuTutoie": "Ton image",
     "conseilTitre": "Le conseil de Praxis",
     "conseilSuivant": "Conseil suivant",
     "conseils": {

@@ -609,9 +609,10 @@
         "other": "{n} more students in the room"
       },
       "departPrenom": "{prenom} has left the room",
-      "departs(plural, param=n)": {
-        "one": "student has left the room",
-        "other": "students have left the room"
+      "horsLignePrenom": "{prenom} is no longer online",
+      "horsLigne(plural, param=n)": {
+        "one": "student is no longer online",
+        "other": "students are no longer online"
       },
       "presents(plural, param=n)": {
         "zero": "No students left in the room",
@@ -3242,12 +3243,14 @@
       "expire": "This code is no longer valid. Show a new code on the guardian's device.",
       "dejaUtiliseTitre": "Code already used",
       "dejaUtilise": "This code has already been used to connect a device. Show a new code on the guardian's device.",
+      "dejaIciTitre": "This device is already connected",
+      "dejaIci": "It is {dePrenom}'s device. There is no code left to enter.",
       "revoqueTitre": "Device removed",
       "revoque": "The guardian removed this device. Ask them to show a new code.",
       "plafondTitre": "Device limit reached",
       "plafond": "This student profile has reached the number of allowed devices. The guardian can remove one in Household, then show a new code.",
       "tropDEssaisTitre": "Too many tries",
-      "tropDEssais": "Wait a moment before trying again.",
+      "tropDEssais": "Too many codes have been tried. Point the camera at the QR code on the guardian's device instead: it works right away.",
       "horsLigneTitre": "Code not checked yet",
       "horsLigne": "It can be checked when the connection is back. Try again then.",
       "nonEnregistreTitre": "Sign-in not saved",
@@ -11343,6 +11346,7 @@
       "retardOuPartielle": "Late or partial attendance",
       "dernier": "Last session: {date}",
       "echec": "This month's sessions could not be loaded",
+      "avantLePremierTutoie": "Your sessions will appear here after your first class.",
       "avantLePremier": "Your sessions will appear here after your first class."
     },
     "titre": "History",
@@ -15267,6 +15271,13 @@
     "acces": {
       "enfantTitre": "Access to this class temporarily unavailable",
       "enfantMessage": "Your guardian can manage access.",
+      "livresFermes": {
+        "enfantTitre": "Some books are closed for now",
+        "enfantMessage": "Ask your guardian about it.",
+        "adulteTitre": "Your other books are closed",
+        "tuteurTitre": "Books closed for {prenom}",
+        "message": "We have not received this month's payment. The Quran and Juz 'Amma stay open; the other books open again as soon as it arrives."
+      },
       "regulariserTitre": "Access to settle",
       "regulariserManque": "{montant} is missing to fund {mois}.",
       "regulariserManqueNouvellePeriode": "{montant} is missing to fund the new period.",
@@ -23626,6 +23637,7 @@
       "casque": "Headset"
     },
     "apercu": "Your image",
+    "apercuTutoie": "Your image",
     "conseilTitre": "Praxis's tip",
     "conseilSuivant": "Next tip",
     "conseils": {

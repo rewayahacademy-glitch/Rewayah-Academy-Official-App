@@ -19,6 +19,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../accessibilite/effacement_barre_basse.dart' show SansBarreBasse;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_color_pair.dart';
@@ -668,4 +669,38 @@ enum _SorteCercle {
   const _SorteCercle(this.nature);
 
   final NatureHalo nature;
+}
+
+/// La salle ouverte, dite a la page quand la barre du bas s'efface.
+///
+/// Un livre ou un jeu prend tout le telephone : le rond du Compte, qui porte la
+/// lumiere verte, n'y est plus. `NavShell` transmet son halo, et la fleche de
+/// retour de la page (`DisqueRetour`, seul chemin vers ce rond) s'allume a sa
+/// place : rien ne se pousse, rien ne se couvre. Nulle part ailleurs : sur une
+/// page qui garde sa barre, le rond suffit.
+class SalleOuverteSurLaPage extends InheritedWidget {
+  /// Transmet [halo] a la page.
+  const SalleOuverteSurLaPage({
+    required this.halo,
+    required super.child,
+    super.key,
+  });
+
+  /// Le halo du cercle Compte, ou `null`.
+  final EtatHaloCompte? halo;
+
+  /// Le halo de la salle ouverte, pour une page sans barre du bas ; `null` : la
+  /// salle est fermee, la barre est la, ou il n'y a pas de barre ici.
+  static EtatHaloCompte? de(BuildContext context) {
+    if (context.findAncestorWidgetOfExactType<SansBarreBasse>() == null) {
+      return null;
+    }
+    final EtatHaloCompte? halo = context
+        .dependOnInheritedWidgetOfExactType<SalleOuverteSurLaPage>()
+        ?.halo;
+    return halo?.nature == NatureHalo.salle ? halo : null;
+  }
+
+  @override
+  bool updateShouldNotify(SalleOuverteSurLaPage ancien) => halo != ancien.halo;
 }

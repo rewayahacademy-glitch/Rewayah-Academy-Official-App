@@ -63,6 +63,17 @@ const String clefEspaceEleveIci = 'rewayah.entree.espace_eleve';
 /// change dans la meme vie de l'application.
 bool appareilDEleveIci() => lireMemoireAppareil(clefAppareilEleve) != null;
 
+/// Retient que le QR de reference [reference] a connecte [profilId] sur cet
+/// appareil : filme encore, il mene chez l'eleve au lieu de se dire « utilise ».
+void retenirQrIci(String reference, String profilId) =>
+    ecrireMemoireAppareil('$_prefixeQrIci$reference', profilId);
+
+/// L'eleve que le QR de reference [reference] a connecte ici, ou `null`.
+String? eleveDuQrIci(String reference) =>
+    lireMemoireAppareil('$_prefixeQrIci$reference');
+
+const String _prefixeQrIci = 'rewayah.entree.qr.';
+
 /// Pose [clefAppareilEleve] : un profil d'eleve vient d'etre connecte ici.
 void retenirAppareilDEleve() => ecrireMemoireAppareil(clefAppareilEleve, '1');
 

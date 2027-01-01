@@ -39,7 +39,11 @@ import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../../core/widgets/zone_saisie.dart' show ZoneSaisie;
 import '../compte/donnees_compte.dart' show identiteTitulaireProvider;
 import '../connexion/ordre_entree.dart'
-    show adresseConnexionDemandee, retenirAppareilDEleve;
+    show
+        adresseConnexionDemandee,
+        eleveDuQrIci,
+        retenirAppareilDEleve,
+        retenirQrIci;
 
 /// Le titre et la phrase d'un refus, dits simplement, jamais le texte brut du
 /// serveur. Partages par la saisie et le scanner.
@@ -171,6 +175,8 @@ class PanneauAppareilEleve extends StatelessWidget {
 /// `/connexion/eleve/code` : la saisie du code d'appairage, sur l'appareil de
 /// l'eleve (sans session).
 ///
+/// Un QR qui a deja connecte cet appareil mene chez l'eleve.
+///
 /// L'ecran s'adresse a l'adulte qui prepare l'appareil (la feuille « Connecter
 /// l'appareil d'un eleve » de la connexion le dit « reserve aux tuteurs »). Un
 /// seul champ, en chiffres tabulaires, qui n'accepte que l'alphabet du serveur
@@ -216,6 +222,9 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage>
   /// Ce que le serveur dit de la demande du QR ; `null` tant qu'il n'a rien dit.
   DemandeAppareil? _demande;
 
+  /// Le QR a deja connecte CET appareil : l'eleve qui y est.
+  ProfilLocal? _dejaIci;
+
   /// Vrai quand la page peut s'afficher : demande lue, ou lecture sans reponse.
   late bool _prete = widget.reference == null;
 
@@ -238,24 +247,49 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage>
   }
 
   Future<void> _lireDemande(String reference) async {
-    DemandeAppareil? demande;
-    try {
-      demande = await ref
-          .read(serviceEnfantProvider)
-          .demande(reference)
-          .timeout(SaisieCodePage.delaiDemande);
-    } on Object {
-      // Sans reponse, on ne sait rien de la demande : le champ s'ouvre, et la
-      // verification du code dira ce qu'il en est.
-      demande = null;
-    }
+    final DemandeAppareil? demande = await _demandeDuServeur(reference);
+    final ProfilLocal? ici = await _eleveDejaIci(demande?.refus);
     if (!mounted) {
       return;
     }
     setState(() {
       _demande = demande;
+      _dejaIci = ici;
       _prete = true;
     });
+  }
+
+  /// Ce que le serveur dit de la demande. `null` sans reponse : on ne sait rien
+  /// d'elle, le champ s'ouvre, et la verification du code dira ce qu'il en est.
+  Future<DemandeAppareil?> _demandeDuServeur(String reference) async {
+    try {
+      return await ref
+          .read(serviceEnfantProvider)
+          .demande(reference)
+          .timeout(SaisieCodePage.delaiDemande);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// L'eleve que ce QR a connecte sur cet appareil, s'il y est encore : un
+  /// profil retire, ou un QR qui a servi ailleurs, rend `null`.
+  Future<ProfilLocal?> _eleveDejaIci(MotifRefusAppairage? refus) async {
+    final String? reference = widget.reference;
+    if (refus != MotifRefusAppairage.dejaUtilise || reference == null) {
+      return null;
+    }
+    final String? id = eleveDuQrIci(reference);
+    if (id == null) return null;
+    try {
+      for (final ProfilLocal p
+          in await ref.read(profilsLocauxProvider).lister()) {
+        if (p.id == id) return p;
+      }
+    } on Object {
+      // La memoire des profils est un confort : sans elle, le QR est utilise.
+    }
+    return null;
   }
 
   @override
@@ -291,6 +325,9 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage>
         code,
         reference: widget.reference,
       );
+      if (widget.reference case final String reference) {
+        retenirQrIci(reference, profil.id);
+      }
       if (!mounted || generation != _generation) {
         return;
       }
@@ -416,6 +453,26 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage>
     }
     final bool compteOuvert = session?.connecte ?? false;
     final MotifRefusAppairage? refus = _demande?.refus;
+    final ProfilLocal? ici = _dejaIci;
+    // Le QR vient de connecter cet appareil, et on le filme encore : l'eleve y
+    // est. Un autre compte ouvert ici garde la phrase du QR utilise.
+    if (ici != null && (!compteOuvert || session?.profileId == ici.id)) {
+      return Semantics(
+        liveRegion: true,
+        child: EcranResultat(
+          icone: AppIcons.succes,
+          ton: TonEtat.succes,
+          titre: t.eleveConnexion.refus.dejaIciTitre,
+          phrase: t.eleveConnexion.refus.dejaIci(
+            dePrenom: deDevant(ici.prenom),
+          ),
+          libelleAction: t.commun.continuer,
+          onAction: compteOuvert
+              ? _versAccueil
+              : () => GoRouter.of(context).go(Routes.connexionEleve),
+        ),
+      );
+    }
     if (refus != null) {
       final ({String titre, String phrase}) l = libellesRefusAppairage(refus);
       return Semantics(

@@ -48,8 +48,10 @@ void main() {
     );
   });
 
-  test('vu dans cette salle, la vue serveur en retard : plus jamais « pas '
-      'encore arrive »', () {
+  // La pastille disait « Parti » deux secondes pendant une simple coupure, le
+  // temps de relire le serveur : un depart ne se dit que quand il le dit.
+  test('vu dans cette salle, la vue serveur en retard : ni « pas encore '
+      'arrive », ni parti', () {
     for (final PresenceParticipant? p in <PresenceParticipant?>[
       null,
       _ligne(EtatPresence.planifiee),
@@ -57,9 +59,13 @@ void main() {
     ]) {
       expect(
         etatEleveEnSalle(p, false, dejaVu: true),
-        EtatEleveEnSalle.aQuitte,
+        EtatEleveEnSalle.connexionInterrompue,
       );
     }
+    expect(
+      etatEleveEnSalle(_ligne(EtatPresence.sortie), false, dejaVu: true),
+      EtatEleveEnSalle.aQuitte,
+    );
     expect(
       etatEleveEnSalle(_ligne(EtatPresence.deconnectee), false, dejaVu: true),
       EtatEleveEnSalle.connexionInterrompue,

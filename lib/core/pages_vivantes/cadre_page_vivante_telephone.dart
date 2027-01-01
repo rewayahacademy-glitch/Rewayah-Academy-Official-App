@@ -58,6 +58,22 @@ class _VueEtat extends State<_Vue> {
     unawaited(_ouvrir());
   }
 
+  bool _arrivee = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _direLaSalle();
+  }
+
+  /// La salle s'ouvre ou se ferme : la fleche de la page le dit.
+  void _direLaSalle() {
+    final String geste = gesteSalleOuverte(context);
+    if (_arrivee) {
+      unawaited(_vue.runJavaScript(geste).catchError((Object _) {}));
+    }
+  }
+
   Future<void> _ouvrir() async {
     try {
       await _vue.setJavaScriptMode(JavaScriptMode.unrestricted);
@@ -65,7 +81,12 @@ class _VueEtat extends State<_Vue> {
         'Rewayah',
         onMessageReceived: (JavaScriptMessage m) {
           final MotPageVivante? mot = MotPageVivante.lire(m.message);
-          if (mot != null && mounted) widget.surMot(mot);
+          if (mot == null || !mounted) return;
+          if (mot == MotPageVivante.arrivee) {
+            _arrivee = true;
+            _direLaSalle();
+          }
+          widget.surMot(mot);
         },
       );
       await _vue.setNavigationDelegate(

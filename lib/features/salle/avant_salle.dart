@@ -1300,7 +1300,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
             hauteurImage,
             apercu != null
                 ? Semantics(
-                    label: t.avantSalle.apercu,
+                    label: widget.tutoiement
+                        ? t.avantSalle.apercuTutoie
+                        : t.avantSalle.apercu,
                     image: true,
                     child: apercu,
                   )

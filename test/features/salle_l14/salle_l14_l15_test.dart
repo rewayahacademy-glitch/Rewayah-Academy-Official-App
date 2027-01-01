@@ -99,12 +99,13 @@ void main() {
       expect(p.alerte?.compte, -1);
       expect(
         p.alerte?.titre,
-        t.salle.dynamique.departPrenom(prenom: 'Yasmine'),
+        // Partie ou coupee, la visio ne le dit pas : jamais « a quitte ».
+        t.salle.dynamique.horsLignePrenom(prenom: 'Yasmine'),
       );
       expect(p.alerte?.detail, t.salle.dynamique.presents(n: 3));
       annoncerDeparts(p, <String>['Aicha'], presents: 2);
       expect(p.alerte?.compte, -2);
-      expect(p.alerte?.titre, t.salle.dynamique.departs(n: 2));
+      expect(p.alerte?.titre, t.salle.dynamique.horsLigne(n: 2));
       p.dispose();
     });
 

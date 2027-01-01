@@ -236,6 +236,9 @@ class _FilContextuelState extends State<FilContextuel>
 
   bool _surDefilement(ScrollNotification n) {
     if (n is! ScrollUpdateNotification || n.depth != 0) return false;
+    // Le champ defile aussi, au-dela de cinq lignes : ce n'est pas la lecture.
+    // Seule la liste des messages est inversee.
+    if (n.metrics.axisDirection != AxisDirection.up) return false;
     // La lecture descend a un message : la barre, en revenant, couvrirait son
     // debut.
     if (_defilement.rejoint) return false;

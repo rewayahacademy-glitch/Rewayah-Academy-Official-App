@@ -308,11 +308,10 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
     if (!acces.hasValue || acces.hasError || acces.requireValue.isEmpty) {
       return null;
     }
-    if (VersionMagasin.active &&
-        acces.requireValue.any(
-          (AccesBeneficiaire a) => a.place?.ferme ?? false,
-        )) {
-      return t.magasin.acces.pastille;
+    if (acces.requireValue.any((AccesBeneficiaire a) => a.place.ferme)) {
+      return VersionMagasin.active
+          ? t.magasin.acces.pastille
+          : t.argent.acces.suspenduTitre;
     }
     final bool unExpire = acces.requireValue.any(
       (AccesBeneficiaire a) => a.etatAffiche == EtatAccesAffiche.expire,
