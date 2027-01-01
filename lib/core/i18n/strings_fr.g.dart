@@ -18671,6 +18671,12 @@ class Traductions$admin$journal$fr {
 		one: '${nombre} entrée ne correspond plus à son empreinte, à partir de la n° ${entree}. Quelque chose a touché la base en dehors de l\'application.',
 		other: '${nombre} entrées ne correspondent plus à leur empreinte, à partir de la n° ${entree}. Quelque chose a touché la base en dehors de l\'application.',
 	);
+
+	/// fr: '{classe} : alertes allumées'
+	String alertesAllumees({required Object classe}) => '${classe} : alertes allumées';
+
+	/// fr: '{classe} : alertes éteintes'
+	String alertesEteintes({required Object classe}) => '${classe} : alertes éteintes';
 }
 
 // Path: admin.observations
@@ -22997,6 +23003,12 @@ class Traductions$classe$enseignantEnClasse$fr {
 
 	/// fr: 'L'enseignant n'est pas en classe en ce moment : un remplaçant est recherché.'
 	String get remplacantCherche => 'L\'enseignant n\'est pas en classe en ce moment : un remplaçant est recherché.';
+
+	/// fr: 'L'enseignant est absent pour cette séance'
+	String get absentTitre => 'L\'enseignant est absent pour cette séance';
+
+	/// fr: 'L'académie fixera une nouvelle date.'
+	String get absentSuite => 'L\'académie fixera une nouvelle date.';
 }
 
 // Path: classe.entree

@@ -5230,6 +5230,8 @@ class _Traductions$classe$enseignantEnClasse$ar extends Traductions$classe$ensei
 	@override String get sorti => 'معلمك ليس في الحصة الآن.';
 	@override String get sortiTutoie => 'معلمك ليس في الحصة الآن.';
 	@override String get remplacantCherche => 'المعلم ليس في الحصة الآن، ونبحث عن بديل.';
+	@override String get absentTitre => 'المعلم غائب عن هذه الحصة';
+	@override String get absentSuite => 'ستحدد الأكاديمية موعدًا جديدًا.';
 }
 
 // Path: classe.entree
@@ -9028,6 +9030,8 @@ class _Traductions$admin$journal$ar extends Traductions$admin$journal$fr {
 	@override late final _Traductions$admin$journal$gestes$ar gestes = _Traductions$admin$journal$gestes$ar._(_root);
 	@override late final _Traductions$admin$journal$cibles$ar cibles = _Traductions$admin$journal$cibles$ar._(_root);
 	@override late final _Traductions$admin$journal$evenements$ar evenements = _Traductions$admin$journal$evenements$ar._(_root);
+	@override String alertesAllumees({required Object classe}) => '⁨${classe}⁩: التنبيهات مفعّلة';
+	@override String alertesEteintes({required Object classe}) => '⁨${classe}⁩: التنبيهات متوقفة';
 }
 
 // Path: admin.observations

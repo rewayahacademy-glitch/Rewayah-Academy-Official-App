@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_reglages_classe.dart';
-import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/admin_groupes/interrupteurs_classe.dart';
 
@@ -18,11 +18,11 @@ class _Port implements PortReglagesClasse {
   bool alertes = true;
   bool? paiement;
   final List<bool> envois = <bool>[];
-  Object? panne;
+  Exception? panne;
 
   @override
   Future<ReglagesClasse> lire(String classeId) async {
-    if (panne case final Object e) throw e;
+    if (panne case final Exception e) throw e;
     return ReglagesClasse(alertes: alertes, paiement: paiement);
   }
 

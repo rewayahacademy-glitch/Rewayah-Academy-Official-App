@@ -572,7 +572,8 @@ List<ColonneDonnees<EntreeJournal>> colonnesJournal() =>
       ),
       ColonneDonnees<EntreeJournal>(
         titre: t.admin.journal.colonneDetail,
-        texte: (EntreeJournal e) => resumeDetails(e.details),
+        texte: (EntreeJournal e) =>
+            resumeDetails(e.details, evenement: e.typeEvenement),
         role: RoleColonne.aPart,
         tabulaire: true,
         flex: 5,
@@ -806,9 +807,16 @@ String libelleRole(String? role) => switch (role) {
   _ => t.admin.journal.roleAucun,
 };
 
-/// Ce qu'une personne a ecrit en faisant le geste (son motif), en une ligne. Les
-/// autres champs sont des codes et des identifiants : ils restent en base.
-String resumeDetails(Map<String, dynamic> details) {
+/// Ce qu'une personne a ecrit en faisant le geste (son motif), en une ligne, ou
+/// la classe et l'etat de ses alertes pour ce reglage. Les autres champs sont des codes et des identifiants : ils restent en base.
+String resumeDetails(Map<String, dynamic> details, {String? evenement}) {
+  if (evenement == 'classe_alertes_reglees') {
+    final Object? classe = details['classe'];
+    if (classe is! String || details['apres'] is! bool) return '';
+    return details['apres'] == true
+        ? t.admin.journal.alertesAllumees(classe: classe)
+        : t.admin.journal.alertesEteintes(classe: classe);
+  }
   for (final String cle in const <String>['motif', 'raison', 'pourquoi']) {
     final Object? valeur = details[cle];
     // Un code n'a pas d'espace ; une phrase, si.

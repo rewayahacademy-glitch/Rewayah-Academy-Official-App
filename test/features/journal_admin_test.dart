@@ -475,6 +475,15 @@ void main() {
         isEmpty,
       );
       expect(resumeDetails(const <String, dynamic>{}), isEmpty);
+      // 31/12/2026 : le reglage des alertes dit quelle classe et leur etat.
+      String alertes(Object? apres) => resumeDetails(<String, dynamic>{
+        'classe': 'Al-Falah',
+        'avant': apres == false,
+        'apres': apres,
+      }, evenement: 'classe_alertes_reglees');
+      expect(alertes(false), 'Al-Falah\u00a0: alertes éteintes');
+      expect(alertes(true), 'Al-Falah\u00a0: alertes allumées');
+      expect(alertes(null), isEmpty);
       expect(libelleCible('sessions'), t.admin.journal.cibles.sallePassages);
       expect(libelleCible('table_du_futur'), isEmpty);
     });

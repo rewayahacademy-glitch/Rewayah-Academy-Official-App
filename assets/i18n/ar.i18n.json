@@ -917,7 +917,9 @@
       "pasEncoreTutoie": "لم يصل معلمك إلى الحصة بعد.",
       "sorti": "معلمك ليس في الحصة الآن.",
       "sortiTutoie": "معلمك ليس في الحصة الآن.",
-      "remplacantCherche": "المعلم ليس في الحصة الآن، ونبحث عن بديل."
+      "remplacantCherche": "المعلم ليس في الحصة الآن، ونبحث عن بديل.",
+      "absentTitre": "المعلم غائب عن هذه الحصة",
+      "absentSuite": "ستحدد الأكاديمية موعدًا جديدًا."
     },
     "entree": {
       "coursDans": "الدرس بعد ⁨{duree}⁩",
@@ -9695,7 +9697,9 @@
         "observationPolitiqueGroupeModifiee": "عُدِّلت قواعد متابعة الفصل",
         "classeAlertesReglees": "ضبط تنبيهات فصل",
         "classePaiementRegle": "ضبط دفع فصل"
-      }
+      },
+      "alertesAllumees": "⁨{classe}⁩: التنبيهات مفعّلة",
+      "alertesEteintes": "⁨{classe}⁩: التنبيهات متوقفة"
     },
     "observations": {
       "titre": "المتابعات",
