@@ -40631,10 +40631,10 @@ class Traductions$absenceEleve$corriger$fr {
 	String phrasePlusieurs({required Object prenoms}) => 'Les élèves de cette séance avaient tous prévenu : ${prenoms}. L\'absence est retirée du compte de l\'enseignant et la nouvelle date à fixer disparaît.';
 
 	/// fr: 'Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.'
-	String manque({required Object prenoms}) => 'Cette séance avait plusieurs élèves. Notez d\'abord l\'absence de chacun ; il manque : ${prenoms}.';
+	String manque({required Object prenoms}) => 'Cette séance avait plusieurs élèves. Notez d\'abord l\'absence de chacun ; il manque : ${prenoms}.';
 
 	/// fr: 'La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction.'
-	String get reportAnnonce => 'La famille avait reçu l\'avis de report ; elle ne sera pas prévenue de la correction.';
+	String get reportAnnonce => 'La famille avait reçu l\'avis de report ; elle ne sera pas prévenue de la correction.';
 }
 
 // Path: absenceEleve.planning

@@ -25586,8 +25586,8 @@
       "motif": "La famille avait prévenu.",
       "phraseNom": "{prenom} avait prévenu : la séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
       "phrasePlusieurs": "Les élèves de cette séance avaient tous prévenu : {prenoms}. L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
-      "manque": "Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.",
-      "reportAnnonce": "La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction."
+      "manque": "Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.",
+      "reportAnnonce": "La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction."
     },
     "action": "Noter l'absence d'un élève {deClasse}",
     "planning": {
