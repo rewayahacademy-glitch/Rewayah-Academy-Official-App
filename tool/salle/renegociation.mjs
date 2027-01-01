@@ -46,6 +46,7 @@ const ESPION = (silence) => {
   };
 };
 
+const CAPTURE = process.env.CAPTURE;
 // Le serveur local ne perime aucun jeton : le refus est joue dans la page.
 const PERIMER = () => {
   const Vraie = window.WebSocket;
@@ -88,6 +89,7 @@ try {
     }
   };
   await entrer(ens); await entrer(eleve);
+  if (CAPTURE) await eleve.page.screenshot({ path: CAPTURE });
   const dedans = sql(`select count(*) from public.livekit_webhook_deliveries where detail->>'profile_id' = '${c.eleves[0].id}' and event_type = 'participant_joined'`);
   if (dedans.trim() === '0') throw new Error(`l'eleve n'est pas entre : ${await eleve.lus(25)}`);
   if (PERIME) console.log(`jetons presentes : ${await eleve.page.evaluate(() => window.__jetons.length)}, eleve dans la salle`);
