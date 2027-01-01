@@ -17,6 +17,7 @@ import 'publication_differee.dart';
 import 'repli_audio.dart';
 import 'service_video.dart';
 import 'son_recu_navigateur.dart';
+import 'trace_negociation.dart';
 import 'video_camarades.dart';
 import 'video_session_provider.dart';
 import 'video_sobre.dart';
@@ -254,9 +255,15 @@ Future<void> relancerSonRecu({
 /// La nature d'un echec d'entree, pour decider d'insister et pour la
 /// supervision.
 enum NatureEchecEntree {
-  /// Le serveur refuse (jeton refuse, 401/403, motif d'acces) : on n'insiste
-  /// JAMAIS, ce serait rentrer contre sa decision.
+  /// Le serveur refuse (403, motif d'acces) : on n'insiste JAMAIS, ce serait
+  /// rentrer contre sa decision.
   refus,
+
+  /// LiveKit ne reconnait plus le jeton (401). Ce n'est pas la decision de
+  /// l'academie : LiveKit Cloud perime les jetons d'une personne des que ses
+  /// droits changent (l'enseignant arrive, le micro d'un eleve s'ouvre). On
+  /// redemande UN jeton a notre serveur, qui decide ; refuse aussi, on arrete.
+  jetonPerime,
 
   /// Le serveur n'a pas repondu a temps : on reessaie.
   delai,
@@ -277,7 +284,8 @@ enum NatureEchecEntree {
 /// `ConnectException` portant le statut HTTP de la validation (401 ou 403).
 NatureEchecEntree natureEchecEntree(Object erreur) => switch (erreur) {
   EntreeOuverteAilleurs() => NatureEchecEntree.ouverteAilleurs,
-  lk.ConnectException(statusCode: 401 || 403) => NatureEchecEntree.refus,
+  lk.ConnectException(statusCode: 401) => NatureEchecEntree.jetonPerime,
+  lk.ConnectException(statusCode: 403) => NatureEchecEntree.refus,
   EchecSalle(motif: MotifRefusSalle.reseau, delaiDepasse: true) =>
     NatureEchecEntree.delai,
   EchecSalle(motif: MotifRefusSalle.reseau) => NatureEchecEntree.transport,
@@ -329,7 +337,8 @@ int? statutEchecEntree(Object erreur) => switch (erreur) {
 /// [essayer] fait l'essai numero `essai` (0 pour le premier) ; il ferme
 /// lui-meme ce qu'il a ouvert s'il echoue. Entre deux essais, [attendre] le
 /// delai suivant de [delaisRepriseSansGeste] (le premier essai part tout de
-/// suite). Un refus ([NatureEchecEntree.refus]) ou le meme compte ouvert
+/// suite). Un jeton perime ([NatureEchecEntree.jetonPerime]) n'a droit qu'a un
+/// autre essai. Un refus ([NatureEchecEntree.refus]) ou le meme compte ouvert
 /// ailleurs ([NatureEchecEntree.ouverteAilleurs]) arrete tout ; apres [essais]
 /// echecs, la derniere erreur est relevee. [signaler] est appele a chaque
 /// echec, avec le numero de l'essai (a partir de 1) et `definitif` vrai pour le
@@ -349,6 +358,7 @@ Future<void> essayerEntree({
   int essais = essaisEntree,
 }) async {
   assert(essais >= 1 && essais <= delaisRepriseSansGeste.length);
+  bool dejaPerime = false;
   for (int essai = 0; ; essai++) {
     if (essai > 0) {
       await attendre(delaisRepriseSansGeste[essai]);
@@ -369,7 +379,9 @@ Future<void> essayerEntree({
       final bool definitif =
           nature == NatureEchecEntree.refus ||
           nature == NatureEchecEntree.ouverteAilleurs ||
+          (nature == NatureEchecEntree.jetonPerime && dejaPerime) ||
           essai + 1 >= essais;
+      dejaPerime = dejaPerime || nature == NatureEchecEntree.jetonPerime;
       signaler(essai + 1, nature, erreur, definitif: definitif);
       if (definitif) {
         rethrow;
@@ -856,6 +868,10 @@ class LiveKitSessionProvider
   /// ([RepriseAutomatique.sourceJeton]).
   Future<AccesSalle> Function()? _sourceJeton;
 
+  /// LiveKit vient de refuser le jeton courant (401) : l'essai suivant en
+  /// demande un neuf, meme si celui-ci n'est pas expire.
+  bool _jetonPerime = false;
+
   /// Change a chaque sortie : une reprise en route se tait si la salle a ete
   /// quittee ou rejointe a nouveau entre-temps.
   int _generation = 0;
@@ -1174,6 +1190,7 @@ class LiveKitSessionProvider
     _choixCamera = camera;
     final int generation = _generation;
     _acces = acces;
+    _jetonPerime = false;
     _ouverteAilleurs = false;
     _salleFermee = false;
     _poser(EtatSalle.connexion);
@@ -1297,6 +1314,17 @@ class LiveKitSessionProvider
     _publierParticipants();
     // CAMARADES : les cameras deja publiees a l'entree suivent la regle.
     unawaited(_accorderVideos());
+  }
+
+  /// Le refus d'une nouvelle liaison par le navigateur laisse une trace
+  /// ([TraceNegociation]). Posee avant la connexion : la toute premiere offre
+  /// du serveur arrive pendant qu'elle s'ouvre.
+  TraceNegociation? _traceNegociation;
+
+  void _suivreNegociation(AccesSalle acces) {
+    if (_traceNegociation?.salleOpaque == acces.nomSalle) return;
+    _traceNegociation?.arreter();
+    _traceNegociation = TraceNegociation(salleOpaque: acces.nomSalle);
   }
 
   void _brancher(lk.EventsListener<lk.RoomEvent> ecouteur) {
@@ -2443,6 +2471,14 @@ class LiveKitSessionProvider
     _etat = EtatSalle.connecte;
   }
 
+  /// Le jeton de l'essai suivant, apres un jeton que LiveKit ne reconnait plus
+  /// (tests).
+  @visibleForTesting
+  Future<AccesSalle?> jetonApresRefusPourTest({bool perime = false}) async {
+    _jetonPerime = _jetonPerime || perime;
+    return (await _jetonPourReprise()).acces;
+  }
+
   /// Pose l'etat du lien, comme le SDK le publie (tests).
   @visibleForTesting
   void poserEtatPourTest(EtatSalle etat) => _poser(etat);
@@ -2716,8 +2752,9 @@ class LiveKitSessionProvider
     if (courant == null) {
       return (acces: null, definitif: true);
     }
+    final int generation = _generation;
     final Future<AccesSalle> Function()? source = _sourceJeton;
-    if (!(neuf && source != null) &&
+    if (!((neuf || _jetonPerime) && source != null) &&
         courant.expireLe.isAfter(DateTime.now().add(margeJetonReprise))) {
       return (acces: courant, definitif: false);
     }
@@ -2725,7 +2762,14 @@ class LiveKitSessionProvider
       return (acces: null, definitif: true);
     }
     try {
-      return (acces: await source(), definitif: false);
+      final AccesSalle neufAcces = await source();
+      // Retenu des qu'il est recu : si la connexion echoue ensuite (reseau),
+      // l'essai suivant repart de lui, jamais du jeton refuse.
+      if (generation == _generation) {
+        _acces = neufAcces;
+        _jetonPerime = false;
+      }
+      return (acces: neufAcces, definitif: false);
     } on EchecSalle catch (echec) {
       return (acces: null, definitif: echec.motif != MotifRefusSalle.reseau);
     } catch (e) {
@@ -2764,16 +2808,18 @@ class LiveKitSessionProvider
     final lk.EventsListener<lk.RoomEvent> ecouteur = salle.createListener();
     _ecouteur = ecouteur;
     _brancher(ecouteur);
+    _suivreNegociation(acces);
     try {
       await salle.connect(
         acces.urlServeur,
         acces.jeton,
         connectOptions: optionsConnexion(acces.role),
       );
-    } catch (_) {
+    } catch (e) {
       if (generation != _generation) {
         throw const EntreeInterrompue();
       }
+      _jetonPerime = natureEchecEntree(e) == NatureEchecEntree.jetonPerime;
       await _fermerSalleSeule();
       // Le meme compte est entre ailleurs pendant cette connexion : ni
       // « reseau », ni un essai de plus.
@@ -2853,6 +2899,7 @@ class LiveKitSessionProvider
   Future<bool> _connecterSansGeste(AccesSalle acces, int generation) async {
     final lk.Room salle = _creerSalle();
     _salleReprise = salle;
+    _suivreNegociation(acces);
     try {
       await salle.connect(
         acces.urlServeur,
@@ -2861,6 +2908,10 @@ class LiveKitSessionProvider
       );
     } catch (e) {
       journalDev('reprise : essai manque ($e)');
+      if (generation == _generation &&
+          natureEchecEntree(e) == NatureEchecEntree.jetonPerime) {
+        _jetonPerime = true;
+      }
       if (identical(_salleReprise, salle)) _salleReprise = null;
       await salle.dispose();
       return false;
@@ -2935,6 +2986,8 @@ class LiveKitSessionProvider
     _microVoulu = false;
     _microDejaRouvert = false;
     _reveiller();
+    _traceNegociation?.arreter();
+    _traceNegociation = null;
     _filetPublication.arreter();
     _veilleFermeture.arreter();
     if (_salle != null) _derniereSortie = DateTime.now();

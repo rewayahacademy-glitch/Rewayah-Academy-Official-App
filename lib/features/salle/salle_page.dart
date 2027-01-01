@@ -1616,6 +1616,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
     try {
       _poserMicroChoisi();
+      _donnerSourceJeton();
       await _moteur.rejoindre(acces, camera: _cameraChoisie);
       if (!mounted) {
         // L'ecran est parti pendant l'entree : rien n'a ete confie, rien ne
@@ -1654,11 +1655,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // Le meme compte est dans la salle sur un autre appareil ; ce n'est pas
         // le reseau. Le jeton est la ([acces]) ; seul l'echec de la liaison
         // audio et video elle-meme ([echecDuLienMedia]) se dit comme tel. Un
-        // refus du jeton (401/403), un delai, une signalisation injoignable
-        // gardent leur cause d'avant.
+        // jeton refuse (401 deux fois, 403) n'accuse pas la connexion ; un
+        // delai, une signalisation injoignable gardent leur cause d'avant.
         setState(
           () => _impasse = erreur is EntreeOuverteAilleurs || _ouverteAilleurs
               ? CauseImpasse.ouverteAilleurs
+              : const <int>{401, 403}.contains(statutEchecEntree(erreur))
+              ? CauseImpasse.entreeRefusee
               : echecDuLienMedia(erreur)
               ? CauseImpasse.lienMedia
               : CauseImpasse.reseau,
@@ -1870,6 +1873,19 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       journalDev('politique de camera non relue : $erreur');
     } finally {
       _relectureCamera = false;
+    }
+  }
+
+  /// RETOUR-EN-SALLE (01/01/2027) : des la premiere entree, le moteur sait demander
+  /// un jeton neuf si le serveur de la salle refuse celui-ci. Sans cela, la
+  /// source n'arrivait qu'une fois l'appel confie ([_confier]) : le second
+  /// essai d'entree repartait avec le jeton refuse.
+  void _donnerSourceJeton() {
+    if (_moteur case final RepriseAutomatique moteur) {
+      final ServiceVideo service = ref.read(serviceVideoProvider);
+      final String seance = widget.seanceId;
+      final String? eleve = widget.eleveId;
+      moteur.sourceJeton = () => service.acces(seance, eleveId: eleve);
     }
   }
 
@@ -7295,6 +7311,10 @@ class _Impasse extends StatelessWidget {
       CauseImpasse.lienMedia => (
         t.salle.refusLienMedia,
         t.salle.refusLienMediaDetail,
+      ),
+      CauseImpasse.entreeRefusee => (
+        t.salle.refusEntree,
+        t.salle.refusEntreeDetail,
       ),
       // Lot salle 3 : la salle etait ouverte ; « Reessayer » rentre avec un
       // nouveau jeton.
