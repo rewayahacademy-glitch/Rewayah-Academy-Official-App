@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
+import '../../core/accessibilite/age_eleve.dart'
+    show ageEleveProvider, portAgeEleveProvider;
 import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes.dart';
@@ -34,6 +35,14 @@ class SuiviElevePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final SessionState session = ref.watch(sessionProvider);
+    // L'age lu du serveur, comme dans la salle : le port neutre ne le connait
+    // pas, et vouvoyait un enfant.
+    final String? eleve = session.profileId;
+    final bool tutoie =
+        AppMetriques.of(context).estEnfant ||
+        ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement ||
+        eleve != null &&
+            (ref.watch(ageEleveProvider(eleve)).value?.tutoiement ?? false);
     return PageShell(
       // Le titre de la page est le libelle de son onglet, lu dans la meme
       // fonction que la barre : une seule source.
@@ -59,14 +68,13 @@ class SuiviElevePage extends ConsumerWidget {
                 eleveId: moi,
                 titre: t.historique.mois.mesCours,
                 maintenant: horloge(),
-                avantLePremier: t.historique.mois.avantLePremier,
-                // La raison d'une annulation, a « tu » pour l'enfant (mineur ou
-                // Interface guidee), la regle de l'Accueil de l'eleve.
-                lecteur:
-                    AppMetriques.of(context).estEnfant ||
-                        ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement
-                    ? LecteurMotif.enfant
-                    : LecteurMotif.famille,
+                // A « tu » pour l'enfant (mineur ou Interface guidee), la regle de
+                // l'Accueil de l'eleve : la phrase du mois vide, et la raison
+                // d'une annulation.
+                avantLePremier: tutoie
+                    ? t.historique.mois.avantLePremierTutoie
+                    : t.historique.mois.avantLePremier,
+                lecteur: tutoie ? LecteurMotif.enfant : LecteurMotif.famille,
               ),
           ],
         ),

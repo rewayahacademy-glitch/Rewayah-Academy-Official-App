@@ -822,7 +822,10 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
     // encart bas change.
     final Widget contenu = FondDeCoquille(
       fond: _fondDePage,
-      child: EffacementBarreBasse(controleur: _controleur, child: widget.child),
+      child: EffacementBarreBasse(
+        controleur: _controleur,
+        child: SalleOuverteSurLaPage(halo: widget.halo, child: widget.child),
+      ),
     );
     // La barre FLOTTE sur la page. Aucune place reservee : le contenu passe
     // sous la pilule et le cercle, et jamais un rectangle ne le coupe au-dessus

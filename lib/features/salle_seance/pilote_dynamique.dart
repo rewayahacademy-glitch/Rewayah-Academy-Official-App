@@ -496,7 +496,12 @@ void annoncerDeparts(
       id: '$groupeDeparts-${pilote.numero}',
       groupe: groupeDeparts,
       compte: -n,
-      titre: prenom == null ? d.departs(n: n) : d.departPrenom(prenom: prenom),
+      // Il a pu quitter la salle, ou perdre sa connexion : la visio ne le dit
+      // pas. La phrase est vraie dans les deux cas ; le panneau, lu du serveur,
+      // dit « Parti » ou « Connexion perdue ».
+      titre: prenom == null
+          ? d.horsLigne(n: n)
+          : d.horsLignePrenom(prenom: prenom),
       detail: d.presents(n: presents),
       duree: AppMouvement.alerteArrivees,
     ),

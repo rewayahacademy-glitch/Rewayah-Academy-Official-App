@@ -27,8 +27,9 @@ enum EtatEleveEnSalle {
 /// L'etat d'un eleve : [presence] (la vue serveur, ou `null` si elle ne le
 /// connait pas) et [estDansLiveKit] (il est dans la salle en direct).
 /// [dejaVu] : cette salle l'a vu en direct. La vue serveur, relue toutes les
-/// 20 s, peut encore l'attendre : il n'est plus « pas encore arrive ».
-/// Pure, pour les tests.
+/// 20 s, peut encore l'attendre : il n'est plus « pas encore arrive ». Un depart
+/// ne se dit que du serveur ([EtatPresence.sortie]) : d'ici la, sa connexion est
+/// perdue, et c'est tout ce qu'on sait. Pure, pour les tests.
 EtatEleveEnSalle etatEleveEnSalle(
   PresenceParticipant? presence,
   bool estDansLiveKit, {
@@ -36,7 +37,7 @@ EtatEleveEnSalle etatEleveEnSalle(
 }) {
   if (estDansLiveKit) return EtatEleveEnSalle.enLigne;
   final EtatEleveEnSalle jamaisEntre = dejaVu
-      ? EtatEleveEnSalle.aQuitte
+      ? EtatEleveEnSalle.connexionInterrompue
       : EtatEleveEnSalle.pasEncoreArrive;
   if (presence == null) return jamaisEntre;
   return switch (presence.etat) {

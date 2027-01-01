@@ -17,6 +17,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/identite_profil.dart';
+import '../acces_finance/acces_finance.dart' show motAccesSuspendu;
 import 'finances_foyer.dart';
 import 'photo_eleve.dart';
 
@@ -89,13 +90,13 @@ String dateEcheance(DateTime date) {
 /// contrat K6) : le serveur fait deja foi, et une date passee ne se dit
 /// jamais valide.
 ///
-/// [suspendu] (`accesSuspenduMagasin`) : la suspension passe avant l'echeance.
+/// [suspendu] (`accesSuspendu`) : la suspension passe avant l'echeance.
 String statutAcces(
   ProfilEleveFoyer profil,
   DateTime maintenant, {
   bool suspendu = false,
 }) {
-  if (suspendu) return t.magasin.acces.titre;
+  if (suspendu) return motAccesSuspendu;
   final DateTime? fin = profil.finAcces;
   return switch (etatAccesAffiche(
     finAcces: fin,

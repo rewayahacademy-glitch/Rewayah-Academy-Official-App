@@ -16,6 +16,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_profils.dart';
+import '../compte/donnees_compte.dart' show identiteTitulaireProvider;
 import '../livres_classe/libelles_livre_classe.dart';
 
 /// « Reprendre » (directeur, 24/12/2026 : « dire ou la personne s'est arretee,
@@ -173,10 +174,19 @@ class _QuiLit extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String moi = ref.watch(sessionProvider).profileId ?? '';
+    final String? monPrenom = ref
+        .watch(identiteTitulaireProvider)
+        .value
+        ?.prenom
+        .trim();
     ProfilSelectionnable profil(String id, String nom, LectureDe lecture) =>
         ProfilSelectionnable(
           id: id,
           prenom: nom,
+          // « Moi » porte l'initiale de la personne, comme le rond du Compte.
+          nomPhoto: id == moi && (monPrenom?.isNotEmpty ?? false)
+              ? monPrenom
+              : null,
           urlPhoto: ref.watch(photoPersonneProvider(id)).value,
           etat: switch (lecture.derniere) {
             null => '',

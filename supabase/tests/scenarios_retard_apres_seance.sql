@@ -133,8 +133,9 @@ SELECT pg_temp.egal(public.historique_seances_eleve(pg_temp.i('e3')) -> 'seances
                     '6 l historique dit la direction');
 RESET ROLE;
 SELECT pg_temp.qui('prof', 'teacher');
+-- Le mois de la fin, à l'heure des comptes : une séance de la nuit du 31 au 1er est payée dans le mois où elle finit.
 CREATE TEMP TABLE rev ON COMMIT DROP AS
-  SELECT s.j FROM (SELECT public.mes_revenus_enseignant(x.started_at::date) AS r FROM public.sessions x WHERE x.id = pg_temp.i('s1')) q,
+  SELECT s.j FROM (SELECT public.mes_revenus_enseignant((x.finance_ended_at AT TIME ZONE 'Europe/Paris')::date) AS r FROM public.sessions x WHERE x.id = pg_temp.i('s1')) q,
          LATERAL jsonb_array_elements(q.r -> 'seances') AS s(j) WHERE s.j ->> 'seanceId' = pg_temp.i('s1')::text;
 SELECT pg_temp.egal((SELECT string_agg(concat_ws(':', e ->> 'prenom', e ->> 'presence', e ->> 'mesure', e ->> 'minutesConnecte',
                                                  coalesce(e ->> 'retardMinutes', '-'), coalesce(e ->> 'corrigePar', '-')), ' '

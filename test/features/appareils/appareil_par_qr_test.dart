@@ -225,6 +225,19 @@ void main() {
       });
     }
 
+    testWidgets('trop d essais a la main : viser le QR, qui marche toujours', (
+      WidgetTester tester,
+    ) async {
+      service.refus = MotifRefusAppairage.tropDEssais;
+      final GoRouter r = await monter(tester);
+      r.go(Routes.connexionEleveCode);
+      await stabiliser(tester);
+      await entrer(tester, 'AB23CD');
+      expect(erreur(tester), t.eleveConnexion.refus.tropDEssais);
+      expect(erreur(tester), contains('QR'));
+      expect(erreur(tester), isNot(contains('Patientez')));
+    });
+
     testWidgets('serveur muet : le champ s ouvre quand meme', (
       WidgetTester tester,
     ) async {
@@ -232,6 +245,75 @@ void main() {
       await monter(tester);
       expect(find.text(t.eleveConnexion.saisie.phrase), findsOneWidget);
       expect(find.byKey(SaisieCodePage.champKey), findsOneWidget);
+    });
+  });
+
+  group('Le meme QR, filme encore sur l appareil qu il a connecte', () {
+    final FauxProfilsLocaux amina = FauxProfilsLocaux()
+      ..profils = const <ProfilLocal>[
+        ProfilLocal(id: 'p-student', prenom: 'Amina', identifiantImmuable: ''),
+      ];
+    setUp(() {
+      service.etat = const DemandeAppareil(
+        refus: MotifRefusAppairage.dejaUtilise,
+      );
+      retenirQrIci(_reference, 'p-student');
+    });
+    tearDown(() => effacerMemoireAppareil('rewayah.entree.qr.$_reference'));
+
+    testWidgets('son compte est ouvert : on y entre', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter r = await monter(
+        tester,
+        session: sessionActive(AppRole.student),
+        profils: amina,
+      );
+      expect(find.text(t.eleveConnexion.refus.dejaUtilise), findsNothing);
+      expect(
+        find.text(t.eleveConnexion.refus.dejaIci(dePrenom: "d'Amina")),
+        findsOneWidget,
+      );
+      await _taper(tester, find.text(t.commun.continuer));
+      expect(_lieu(r), Routes.eleve);
+      expect(sorties, 0);
+    });
+
+    testWidgets('son compte est ferme : « Qui apprend aujourd hui ? », jamais '
+        'un nouveau code personnel', (WidgetTester tester) async {
+      coffre.empreintes['p-student'] = 'empreinte';
+      final GoRouter r = await monter(tester, profils: amina);
+      await _taper(tester, find.text(t.commun.continuer));
+      expect(_lieu(r), Routes.connexionEleve);
+      expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
+      await _taper(tester, find.text('Amina'));
+      expect(find.text(t.eleveConnexion.pin.creer), findsNothing);
+    });
+
+    testWidgets('le compte d un autre est ouvert : le QR est utilise', (
+      WidgetTester tester,
+    ) async {
+      await monter(
+        tester,
+        session: sessionActive(AppRole.guardian),
+        profils: amina,
+      );
+      expect(find.text(t.eleveConnexion.refus.dejaUtilise), findsOneWidget);
+    });
+
+    testWidgets('profil retire de cet appareil : le QR est utilise', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester);
+      expect(find.text(t.eleveConnexion.refus.dejaUtilise), findsOneWidget);
+    });
+
+    testWidgets('le bon code retient le QR', (WidgetTester tester) async {
+      effacerMemoireAppareil('rewayah.entree.qr.$_reference');
+      service.etat = const DemandeAppareil(prenom: 'Amina');
+      await monter(tester);
+      await entrer(tester, 'AB23CD');
+      expect(eleveDuQrIci(_reference), 'e1');
     });
   });
 

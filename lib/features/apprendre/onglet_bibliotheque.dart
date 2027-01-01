@@ -31,6 +31,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
+import '../acces_finance/acces_finance.dart' show LivresFermesEleve;
 import '../livres_classe/libelles_livre_classe.dart' show pageEnMots;
 import '../tc_catalogue/carte_reprendre.dart';
 import '../tc_catalogue/document_habille.dart';
@@ -177,6 +178,7 @@ class _OngletEtat extends ConsumerState<OngletBibliotheque> {
           _ => true,
         };
     return PlancheDocuments(
+      avant: const LivresFermesEleve(),
       tete: (Future<void> Function(DocumentPlanche) ouvrir) => BlocReprendre(
         documents: <DocumentPlanche>[
           for (final DocumentPlanche d in habilles)

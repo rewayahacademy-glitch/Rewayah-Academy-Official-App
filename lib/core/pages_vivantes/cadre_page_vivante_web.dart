@@ -7,6 +7,7 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/widgets.dart';
 
+import '../observabilite/journal_dev.dart';
 import '../son_du_jeu/session_son.dart';
 import 'cadre_page_vivante.dart';
 
@@ -84,7 +85,34 @@ class _CadreEtat extends State<_Cadre> {
     final MotPageVivante? mot = MotPageVivante.lire(
       evenement['data'].dartify(),
     );
+    if (mot == MotPageVivante.arrivee) {
+      _arrivee = true;
+      _direLaSalle();
+    }
     if (mot != null) widget.surMot(mot);
+  }
+
+  bool _arrivee = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _direLaSalle();
+  }
+
+  /// La salle s'ouvre ou se ferme : la fleche de la page le dit. Elle est de
+  /// notre site ; une page qui refuse reste comme elle est.
+  void _direLaSalle() {
+    final String geste = gesteSalleOuverte(context);
+    if (!_arrivee) return;
+    try {
+      (_cadre['contentWindow'] as JSObject?)?.callMethod<JSAny?>(
+        'eval'.toJS,
+        geste.toJS,
+      );
+    } on Object catch (erreur) {
+      journalDev('salle ouverte non dite a la page : $erreur');
+    }
   }
 
   @override

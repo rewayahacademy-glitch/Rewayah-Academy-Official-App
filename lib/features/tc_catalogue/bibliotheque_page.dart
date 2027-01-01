@@ -4,14 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capacites/port_acces_foyer.dart';
+import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import '../../core/tc_bibliotheque/content_position.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
 import '../../core/tc_bibliotheque/ouvrir_ressource.dart';
 import '../../core/tc_bibliotheque/vue_catalogue.dart';
 import '../../core/widgets/page_shell.dart';
+import '../acces_finance/acces_finance.dart' show LivresFermesFoyer;
+import '../compte/donnees_compte.dart' show accesFoyerProvider;
 import 'routes_tc_b.dart';
 import 'surface_bibliotheque.dart';
 
@@ -72,8 +78,27 @@ class _BibliothequeEtat extends ConsumerState<BibliothequePage> {
     if (!ouvert) _details(r);
   }
 
+  /// Seul un tuteur a un foyer a lire ; un enseignant n'en demande pas. Une
+  /// session illisible (demonstration) n'en demande pas non plus.
+  bool _tuteur() {
+    try {
+      return ref.watch(
+        sessionProvider.select((SessionState s) => s.role == AppRole.guardian),
+      );
+    } on Object {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool livresFermes =
+        _tuteur() &&
+        (ref
+                .watch(accesFoyerProvider)
+                .value
+                ?.any((AccesBeneficiaire a) => a.place.ferme) ??
+            false);
     return PageShell(
       titre: t.tc.bibliotheque.titre,
       defilante: false,
@@ -86,6 +111,7 @@ class _BibliothequeEtat extends ConsumerState<BibliothequePage> {
         contexte: ContexteDecouverte.horsClasse,
         groupeId: widget.groupeId,
         enOuverture: _enOuverture,
+        enTete: livresFermes ? const LivresFermesFoyer() : null,
         onDetails: _details,
         // La position demandee par une recherche chiffree n'est pas transmise :
         // aucun lecteur ne sait encore ouvrir un support a cet endroit.

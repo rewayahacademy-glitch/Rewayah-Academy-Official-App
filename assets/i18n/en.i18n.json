@@ -609,9 +609,10 @@
         "other": "{n} more students in the room"
       },
       "departPrenom": "{prenom} has left the room",
-      "departs(plural, param=n)": {
-        "one": "student has left the room",
-        "other": "students have left the room"
+      "horsLignePrenom": "{prenom} is no longer online",
+      "horsLigne(plural, param=n)": {
+        "one": "student is no longer online",
+        "other": "students are no longer online"
       },
       "presents(plural, param=n)": {
         "zero": "No students left in the room",
@@ -967,7 +968,7 @@
       "optionsPanneau": "Options for the {titre} panel",
       "commandes": {
         "declencheur": "More",
-        "declencheurSemantique": "More: the library and the board",
+        "declencheurSemantique": "More: the library and the other controls",
         "titre": "More",
         "titreTiroir": "Library and tools",
         "reduire": "Minimize",
@@ -3242,12 +3243,14 @@
       "expire": "This code is no longer valid. Show a new code on the guardian's device.",
       "dejaUtiliseTitre": "Code already used",
       "dejaUtilise": "This code has already been used to connect a device. Show a new code on the guardian's device.",
+      "dejaIciTitre": "This device is already connected",
+      "dejaIci": "It is {dePrenom}'s device. There is no code left to enter.",
       "revoqueTitre": "Device removed",
       "revoque": "The guardian removed this device. Ask them to show a new code.",
       "plafondTitre": "Device limit reached",
       "plafond": "This student profile has reached the number of allowed devices. The guardian can remove one in Household, then show a new code.",
       "tropDEssaisTitre": "Too many tries",
-      "tropDEssais": "Wait a moment before trying again.",
+      "tropDEssais": "Too many codes have been tried. Point the camera at the QR code on the guardian's device instead: it works right away.",
       "horsLigneTitre": "Code not checked yet",
       "horsLigne": "It can be checked when the connection is back. Try again then.",
       "nonEnregistreTitre": "Sign-in not saved",
@@ -7114,7 +7117,34 @@
         "faitEteintes": "Alerts are off for this class.",
         "echec": "The setting was not saved. Try again in a moment.",
         "illisible": "The class settings cannot be read right now.",
-        "creationEchec": "The class was created, but its alerts are still on. Turn them off from the class page."
+        "creationEchec": "The class was created, but its alerts are still on. Turn them off from the class page.",
+        "paiement": "Payment requested",
+        "paiementAllume": "Students in this class receive an invoice every month.",
+        "paiementEteint": "Off: no invoice, no reminder and no cut-off for students in this class. What is already paid does not change.",
+        "paiementQuestion": "Stop requesting payment for this class?",
+        "paiementConsequence": "Students in this class will no longer get invoices, reminders or cut-offs. This month's unpaid invoice is cancelled. What is already paid does not change.",
+        "paiementAction": "Stop requesting payment",
+        "rallumerQuestion": "Request payment again?",
+        "rallumerConsequence": "Students in this class will receive invoices again, starting this month.",
+        "rallumerAction": "Request payment",
+        "faitPaiementAllume": "Payment is requested for this class.",
+        "faitPaiementEteint": "Payment is no longer requested for this class.",
+        "creationEchecPaiement": "The class was created, but not all its settings were saved. Check them on the class page."
+      },
+      "paiements": {
+        "titre": "Student payments",
+        "personne": "All students are up to date.",
+        "aPayer": "{montant} to pay",
+        "ferme": "{montant} to pay, entry closed",
+        "paye": "Up to date",
+        "rien": "Nothing to pay",
+        "enConfirmation": "Payment being confirmed",
+        "illisible": "Student payments cannot be read right now.",
+        "combien": {"one": "1 student of {total} still has to pay.", "other": "{n} students of {total} still have to pay."},
+        "eteint": "Payment is off for this class.",
+        "reste": "{montant} still owed on file",
+        "pasEncore": "Not requested yet",
+        "pasEncorePhrase": "No student owes a payment; some have nothing to pay yet."
       }
     },
     "offres": {
@@ -8012,7 +8042,8 @@
         "observationEntree": "Observation visit started",
         "observationSortie": "Observation visit ended",
         "observationPolitiqueGroupeModifiee": "Class observation rules changed",
-        "classeAlertesReglees": "Class alerts changed"
+        "classeAlertesReglees": "Class alerts changed",
+        "classePaiementRegle": "Class payment changed"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entry re-read: it has been neither changed nor removed since it was written.",
@@ -8023,7 +8054,9 @@
         "other": "{nombre} entries no longer match their fingerprint, from no. {entree}. Something touched the database outside the app."
       },
       "alertesAllumees": "{classe}: alerts on",
-      "alertesEteintes": "{classe}: alerts off"
+      "alertesEteintes": "{classe}: alerts off",
+      "paiementDemande": "{classe}: payment required",
+      "paiementNonDemande": "{classe}: payment not required"
     },
     "observations": {
       "titre": "Observations",
@@ -8339,7 +8372,10 @@
           }
         },
         "echecTitre": "Request not confirmed",
-        "echecPhrase": "We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again."
+        "echecPhrase": "We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again.",
+        "eteintPastille": "Not requested",
+        "eteint": "Payment is off for this class.",
+        "eteintReste": "Payment is off for this class. {montant} still owed on file."
       }
     },
     "comptes": {
@@ -11350,6 +11386,7 @@
       "retardOuPartielle": "Late or partial attendance",
       "dernier": "Last session: {date}",
       "echec": "This month's sessions could not be loaded",
+      "avantLePremierTutoie": "Your sessions will appear here after your first class.",
       "avantLePremier": "Your sessions will appear here after your first class."
     },
     "titre": "History",
@@ -12462,7 +12499,8 @@
           "seanceAnnulee": "Session cancelled",
           "demandeAnnulee": "Request cancelled",
           "sansEleve": "Absence recorded, no replacement"
-        }
+        },
+        "ouvrirContexteSansRecherche": "No replacement will be sought. The academy will set a new date."
       },
       "remplacement": {
         "titre": "Take this replacement?",
@@ -15278,6 +15316,13 @@
     "acces": {
       "enfantTitre": "Access to this class temporarily unavailable",
       "enfantMessage": "Your guardian can manage access.",
+      "livresFermes": {
+        "enfantTitre": "Some books are closed for now",
+        "enfantMessage": "Ask your guardian about it.",
+        "adulteTitre": "Your other books are closed",
+        "tuteurTitre": "Books closed for {prenom}",
+        "message": "We have not received this month's payment. The Quran and Juz 'Amma stay open; the other books open again as soon as it arrives."
+      },
       "regulariserTitre": "Access to settle",
       "regulariserManque": "{montant} is missing to fund {mois}.",
       "regulariserManqueNouvellePeriode": "{montant} is missing to fund the new period.",
@@ -15308,6 +15353,14 @@
       "titre": "A month on a break",
       "reporte": "What you have already paid will cover {mois}.",
       "dette": "{montant} is still owed for a month before the break."
+    },
+    "attendu": {
+      "titre": "{montant} to pay for {prenom}",
+      "titreSoi": "{montant} to pay",
+      "mois": "Month due: {mois}.",
+      "limite": "Month due: {mois}. Pay before {date} at {heure}: after that, {prenom} cannot enter class until the payment is received.",
+      "limiteSoi": "Month due: {mois}. Pay before {date} at {heure}: after that, you cannot enter class until the payment is received.",
+      "ferme": "Class entry is closed. It reopens as soon as the payment is received."
     }
   },
   "remboursement": {
@@ -23654,6 +23707,7 @@
       "casque": "Headset"
     },
     "apercu": "Your image",
+    "apercuTutoie": "Your image",
     "conseilTitre": "Praxis's tip",
     "conseilSuivant": "Next tip",
     "conseils": {

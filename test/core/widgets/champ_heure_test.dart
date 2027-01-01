@@ -1,4 +1,5 @@
 // Le champ d'heure au quart d'heure.
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -239,4 +240,91 @@ void main() {
       });
     }
   });
+
+  // 01/01/2027 : toucher un champ pres d'un bord, ou que le clavier couvre,
+  // fait glisser la page ; la liste se fermait a l'instant ou elle s'ouvrait.
+  group(
+    'la liste reste ouverte quand la page glisse pour montrer le champ',
+    () {
+      const Key champ = ValueKey<String>('heure-en-page');
+      Future<void> monter(
+        WidgetTester tester, {
+        required double alignement,
+      }) async {
+        tester.view
+          ..physicalSize = const Size(390, 844)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            home: Scaffold(
+              body: ListView(
+                children: <Widget>[
+                  const SizedBox(height: 1200),
+                  ChampHeure.minutes(
+                    key: champ,
+                    libelle: 'Heure de debut',
+                    minutes: null,
+                    indice: 'Par exemple 21:30',
+                    libelleMinutes: _l,
+                    onChangeMinutes: (int? _) {},
+                  ),
+                  const SizedBox(height: 1200),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.scrollUntilVisible(find.byKey(champ), 300);
+        await Scrollable.ensureVisible(
+          tester.element(find.byKey(champ)),
+          alignment: alignement,
+        );
+        await tester.pumpAndSettle();
+      }
+
+      for (final (String ou, double alignement, double clavier)
+          in <(String, double, double)>[
+            ('colle en haut', 0, 0),
+            ('colle en bas', 1, 0),
+            ('couvert par le clavier', 1, 300),
+          ]) {
+        testWidgets(ou, (WidgetTester tester) async {
+          await monter(tester, alignement: alignement);
+          final double avant = tester.getTopLeft(find.byKey(champ)).dy;
+          await tester.tap(_champ);
+          await tester.pump();
+          tester.view.viewInsets = FakeViewPadding(bottom: clavier);
+          await tester.pumpAndSettle();
+          // La page a bien glisse, et la liste est la.
+          expect(tester.getTopLeft(find.byKey(champ)).dy, isNot(avant));
+          expect(find.text('00:00').hitTestable(), findsOneWidget);
+          await tester.ensureVisible(find.text('23:00').last);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('23:00').last);
+          await tester.pumpAndSettle();
+          expect(tester.widget<TextField>(_champ).controller!.text, '23:00');
+          expect(find.text('00:15'), findsNothing);
+        });
+      }
+
+      testWidgets('la personne fait defiler la page : la liste se ferme', (
+        WidgetTester tester,
+      ) async {
+        await monter(tester, alignement: .5);
+        await tester.tap(_champ);
+        await tester.pumpAndSettle();
+        expect(find.text('00:00'), findsOneWidget);
+        await tester.sendEventToBinding(
+          const PointerScrollEvent(
+            position: Offset(380, 20),
+            scrollDelta: Offset(0, 80),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('00:00'), findsNothing);
+      });
+    },
+  );
 }

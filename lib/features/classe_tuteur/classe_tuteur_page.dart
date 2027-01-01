@@ -11,12 +11,14 @@ import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
+import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/cartes_classe.dart'
     show cartesClasseOuvertesProvider;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/groupe_reglages.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../accueil_eleve/accueil_eleve_page.dart' show seuilImminence;
 import '../accueil_famille/ancre_horloge_serveur.dart';
 import '../accueil_famille/bascule_serveur.dart';
@@ -165,6 +167,13 @@ class _Contenu extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        BandeauPaiementAttendu(
+          eleveId: eleveId,
+          prenom: eleveId == ref.watch(sessionProvider).profileId
+              ? null
+              : contexte.eleve.prenom,
+          ecartApres: Ecart.vLg,
+        ),
         carteSeance,
         BlocSeancesReporteesFamille(eleveId: eleveId),
       ],

@@ -16,13 +16,23 @@ import '../../support/harnais.dart';
 
 class _Port implements PortReglagesClasse {
   bool alertes = true;
+  bool? paiement;
   final List<bool> envois = <bool>[];
   Exception? panne;
 
   @override
   Future<ReglagesClasse> lire(String classeId) async {
     if (panne case final Exception e) throw e;
-    return ReglagesClasse(alertes: alertes);
+    return ReglagesClasse(alertes: alertes, paiement: paiement);
+  }
+
+  @override
+  Future<ReglagesClasse> reglerPaiement(
+    String classeId, {
+    required bool demande,
+  }) async {
+    paiement = demande;
+    return ReglagesClasse(alertes: alertes, paiement: demande);
   }
 
   @override
@@ -77,6 +87,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(port.envois, <bool>[false, true]);
     expect(find.text(l.alertesAllumees), findsOneWidget);
+  });
+
+  testWidgets('le paiement se confirme dans les deux sens', (
+    WidgetTester tester,
+  ) async {
+    final _Port port = _Port()..paiement = true;
+    await monter(tester, port);
+    expect(find.text(l.paiementAllume), findsOneWidget);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l.paiementConsequence), findsOneWidget);
+    expect(port.paiement, isTrue);
+    await tester.tap(find.text(l.paiementAction));
+    await tester.pumpAndSettle();
+    expect(port.paiement, isFalse);
+    expect(find.text(l.paiementEteint), findsOneWidget);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l.rallumerConsequence), findsOneWidget);
+    expect(port.paiement, isFalse);
   });
 
   testWidgets('serveur d avant ce reglage : aucun interrupteur devine', (

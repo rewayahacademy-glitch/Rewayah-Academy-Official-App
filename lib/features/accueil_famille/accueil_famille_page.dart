@@ -77,6 +77,7 @@ import '../acces_finance/acces_finance.dart'
         OuvertureSeances,
         accesEleveProvider,
         ouvertureSeances;
+import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../acces_finance/carte_acces_finance.dart';
 import '../cartes_eleve/carte_chemin.dart';
 import '../cartes_eleve/carte_rendez_vous.dart';
@@ -779,14 +780,20 @@ class _CorpsAccueilA extends ConsumerWidget {
     final AccesBeneficiaire? acces = ref
         .watch(accesEleveProvider(eleveId))
         .value;
-    final BandeauPlace? bandeauPlace = BandeauPlace.pour(
-      acces,
-      prenom: profil.prenom,
-      // Lu seulement quand le bandeau inviterait a payer.
-      aVerifier: acces?.place == EtatPlace.suspenduPaiement
-          ? paiementAVerifierDe(ref, eleveId)
-          : null,
-    );
+    // 31/12/2026 : ce qui reste a payer, dit au-dessus de la seance des
+    // l'affectation ; il remplace alors le bandeau de la place fermee.
+    final bool paiementAttendu = paiementAttenduDe(ref, eleveId) != null;
+    final BandeauPlace? bandeauPlace =
+        paiementAttendu && acces?.place == EtatPlace.suspenduPaiement
+        ? null
+        : BandeauPlace.pour(
+            acces,
+            prenom: profil.prenom,
+            // Lu seulement quand le bandeau inviterait a payer.
+            aVerifier: acces?.place == EtatPlace.suspenduPaiement
+                ? paiementAVerifierDe(ref, eleveId)
+                : null,
+          );
     final bool rejoindre = salle.parSeance;
     final SessionClockVM? horlogeClasse = salle.horlogeClasse;
     final SeanceFamille? coursDuMoment = coursSansSeanceAvant(
@@ -1045,6 +1052,20 @@ class _CorpsAccueilA extends ConsumerWidget {
           lumiereAction,
           Ecart.vLg,
         ],
+        BandeauPaiementAttendu(
+          eleveId: eleveId,
+          prenom: titulaire ? null : profil.prenom,
+          ecartApres: Ecart.vLg,
+        ),
+        // La dette des autres se lit ici aussi, sans les choisir un a un.
+        for (final ProfilEleveFoyer p in profils)
+          if (p.eleveId != eleveId)
+            BandeauPaiementAttendu(
+              key: ValueKey<String>('paiement-attendu-${p.eleveId}'),
+              eleveId: p.eleveId,
+              prenom: p.eleveId == titulaireId ? null : p.prenom,
+              ecartApres: Ecart.vLg,
+            ),
         // La lumiere d'une section que la carte remplace passe a la carte : «
         // À préparer », puis « Cahier à lire ».
         LumiereAutour(

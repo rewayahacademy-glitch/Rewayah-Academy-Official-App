@@ -922,6 +922,7 @@ EmplacementEntree emplacementJournee(
   EtatAbsence? absence,
   bool essaiSeulement = false,
   Duration? retard,
+  bool pointEnRoute = false,
 }) {
   // Une absence declaree (hors « Demande annulee », ou l'enseignant assure de
   // nouveau la seance) ne laisse que « Voir la Classe ».
@@ -959,6 +960,12 @@ EmplacementEntree emplacementJournee(
       t.enseignant.journee.rejoindreSalle,
       t.enseignant.journee.rejoindreSalleLecteur(classe: nomClasse),
       contexte,
+    ),
+    // Confirme sans reseau : il partira seul, rien n'est a refaire.
+    EtatCtaSeance.remplirPoint when pointEnRoute => (
+      t.pointSeance.voir,
+      t.pointSeance.voirLecteur(classe: nomClasse),
+      t.pointSeance.enRouteLigne,
     ),
     EtatCtaSeance.remplirPoint => (
       t.pointSeance.ecrire,
@@ -1133,19 +1140,30 @@ class _CarteProchaineSeance extends ConsumerWidget {
         !cours.aCreer &&
         cours.statut == StatutSeance.enCours &&
         (ref.watch(jeSuisEnSalleProvider(cours.id)).value ?? false);
+    final EnvoiCahier? envoi =
+        terminee && ref.watch(portPointSeanceProvider) != null
+        ? ref.watch(envoisCahierProvider)[cours.id]
+        : null;
+    final bool pointEnRoute =
+        envoi != null &&
+        !envoi.ancien &&
+        !ref.watch(pasGardesProvider).contains((RayonCahier.envois, cours.id));
     final EmplacementEntree lu = emplacementJournee(
       EmplacementEntree.pour(
         role: RoleEntree.enseignant,
         horloge: horloge,
         nomClasse: nom,
         annulee: cours.statut == StatutSeance.annulee,
-        horsLigne: horsLigne,
+        // Une seance finie n'a plus de salle a rejoindre : hors ligne, son
+        // point s'ecrit quand meme.
+        horsLigne: horsLigne && !terminee,
       ),
       nomClasse: nom,
       cta: cta.etat,
       essaiSeulement: cta.essaiSeulement,
       absence: absence,
       retard: retard,
+      pointEnRoute: pointEnRoute,
     );
     // Le temps se lit en tete de la carte, a cote de l'heure : la phrase au-
     // dessus du bouton ne le redit pas.
@@ -1395,7 +1413,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
   ) async {
     final GoRouter routeur = GoRouter.of(context);
     if (etat == EtatCtaSeance.remplirPoint &&
-        emplacement.libelle == t.pointSeance.ecrire) {
+        (emplacement.libelle == t.pointSeance.ecrire ||
+            emplacement.libelle == t.pointSeance.voir)) {
       await routeur.push<void>(Routes.pointSeancePour(cours.id));
       if (context.mounted) relireApresPoint(ref.invalidate);
       return;

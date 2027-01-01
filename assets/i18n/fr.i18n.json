@@ -609,9 +609,10 @@
         "other": "{n} élèves de plus dans la salle"
       },
       "departPrenom": "{prenom} a quitté la salle",
-      "departs(plural, param=n)": {
-        "one": "élève a quitté la salle",
-        "other": "élèves ont quitté la salle"
+      "horsLignePrenom": "{prenom} n'est plus en ligne",
+      "horsLigne(plural, param=n)": {
+        "one": "élève n'est plus en ligne",
+        "other": "élèves ne sont plus en ligne"
       },
       "presents(plural, param=n)": {
         "zero": "Plus aucun élève dans la salle",
@@ -967,7 +968,7 @@
       "optionsPanneau": "Options du panneau {titre}",
       "commandes": {
         "declencheur": "Plus",
-        "declencheurSemantique": "Plus : la bibliothèque et le tableau",
+        "declencheurSemantique": "Plus : la bibliothèque et les autres commandes",
         "titre": "Plus",
         "titreTiroir": "Bibliothèque et outils",
         "reduire": "Réduire",
@@ -3242,12 +3243,14 @@
       "expire": "Ce code n'est plus valable. Affichez un nouveau code sur l'appareil du tuteur.",
       "dejaUtiliseTitre": "Code déjà utilisé",
       "dejaUtilise": "Ce code a déjà servi à connecter un appareil. Affichez un nouveau code sur l'appareil du tuteur.",
+      "dejaIciTitre": "Cet appareil est déjà connecté",
+      "dejaIci": "C'est celui {dePrenom}. Il n'y a plus de code à entrer.",
       "revoqueTitre": "Appareil retiré",
       "revoque": "Le tuteur a retiré cet appareil. Demandez-lui d'afficher un nouveau code.",
       "plafondTitre": "Limite d'appareils atteinte",
       "plafond": "Ce profil élève a atteint le nombre d'appareils autorisés. Le tuteur peut en retirer un dans Foyer, puis afficher un nouveau code.",
       "tropDEssaisTitre": "Trop d'essais",
-      "tropDEssais": "Patientez un instant avant de réessayer.",
+      "tropDEssais": "Trop de codes ont été essayés. Visez plutôt le QR code, sur l'appareil du tuteur\u00a0: il marche tout de suite.",
       "horsLigneTitre": "Code pas encore vérifié",
       "horsLigne": "Il pourra l'être quand la connexion reviendra. Réessayez à ce moment-là.",
       "nonEnregistreTitre": "Connexion non enregistrée",
@@ -7114,7 +7117,34 @@
         "faitEteintes": "Les alertes de la classe sont éteintes.",
         "echec": "Le réglage n'est pas enregistré. Réessayez dans un instant.",
         "illisible": "Les réglages de la classe ne peuvent pas être lus pour le moment.",
-        "creationEchec": "La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe."
+        "creationEchec": "La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.",
+        "paiement": "Paiement demandé",
+        "paiementAllume": "Les élèves de cette classe reçoivent une facture chaque mois.",
+        "paiementEteint": "Éteint : aucune facture, aucun rappel et aucune coupure pour les élèves de cette classe. Ce qui est déjà payé ne change pas.",
+        "paiementQuestion": "Ne plus demander de paiement pour cette classe ?",
+        "paiementConsequence": "Les élèves de cette classe ne recevront plus de facture, de rappel ni de coupure. La facture de ce mois encore à payer est annulée. Ce qui est déjà payé ne change pas.",
+        "paiementAction": "Ne plus demander de paiement",
+        "rallumerQuestion": "Demander de nouveau le paiement ?",
+        "rallumerConsequence": "Les élèves de cette classe recevront de nouveau une facture, à partir de ce mois-ci.",
+        "rallumerAction": "Demander le paiement",
+        "faitPaiementAllume": "Le paiement est demandé pour cette classe.",
+        "faitPaiementEteint": "Le paiement n'est plus demandé pour cette classe.",
+        "creationEchecPaiement": "La classe est créée, mais ses réglages ne sont pas tous enregistrés. Vérifiez-les sur la page de la classe."
+      },
+      "paiements": {
+        "titre": "Paiement des élèves",
+        "personne": "Tous les élèves sont à jour.",
+        "aPayer": "{montant} à payer",
+        "ferme": "{montant} à payer, entrée fermée",
+        "paye": "À jour",
+        "rien": "Rien à payer",
+        "enConfirmation": "Paiement en cours de confirmation",
+        "illisible": "Le paiement des élèves ne peut pas être lu pour le moment.",
+        "combien": {"one": "1 élève sur {total} doit encore payer.", "other": "{n} élèves sur {total} doivent encore payer."},
+        "eteint": "Paiement éteint pour cette classe.",
+        "reste": "{montant} restent dus au dossier",
+        "pasEncore": "Pas encore demandé",
+        "pasEncorePhrase": "Aucun paiement n'est en attente\u00a0; certains élèves n'ont encore rien à payer."
       }
     },
     "offres": {
@@ -8105,7 +8135,8 @@
         "observationEntree": "Visite d'observation commencée",
         "observationSortie": "Visite d'observation terminée",
         "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées",
-        "classeAlertesReglees": "Alertes d'une classe réglées"
+        "classeAlertesReglees": "Alertes d'une classe réglées",
+        "classePaiementRegle": "Paiement d'une classe réglé"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entrée relue\u00a0: elle n'a été ni modifiée ni retirée depuis son écriture.",
@@ -8116,7 +8147,9 @@
         "other": "{nombre} entrées ne correspondent plus à leur empreinte, à partir de la n° {entree}. Quelque chose a touché la base en dehors de l'application."
       },
       "alertesAllumees": "{classe} : alertes allumées",
-      "alertesEteintes": "{classe} : alertes éteintes"
+      "alertesEteintes": "{classe} : alertes éteintes",
+      "paiementDemande": "{classe} : paiement demandé",
+      "paiementNonDemande": "{classe} : paiement non demandé"
     },
     "observations": {
       "titre": "Observations",
@@ -8432,7 +8465,10 @@
           }
         },
         "echecTitre": "Demande non confirmée",
-        "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer."
+        "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer.",
+        "eteintPastille": "Non demandé",
+        "eteint": "Paiement éteint pour cette classe.",
+        "eteintReste": "Paiement éteint pour cette classe. {montant} restent dus au dossier."
       }
     },
     "comptes": {
@@ -11347,6 +11383,7 @@
       "retardOuPartielle": "Retard ou présence partielle",
       "dernier": "Dernier cours : {date}",
       "echec": "Les cours de ce mois n'ont pas pu être chargés",
+      "avantLePremierTutoie": "Tes séances s'afficheront ici après ton premier cours.",
       "avantLePremier": "Vos séances s'afficheront ici après votre premier cours."
     },
     "titre": "Historique",
@@ -12450,7 +12487,8 @@
           "seanceAnnulee": "Séance annulée",
           "demandeAnnulee": "Demande annulée",
           "sansEleve": "Absence enregistrée, sans remplacement"
-        }
+        },
+        "ouvrirContexteSansRecherche": "Aucun remplaçant ne sera recherché. L'académie fixera une nouvelle date."
       },
       "remplacement": {
         "titre": "Assurer ce remplacement\u00a0?",
@@ -15266,6 +15304,13 @@
     "acces": {
       "enfantTitre": "Accès à cette classe temporairement indisponible",
       "enfantMessage": "Ton tuteur peut gérer l'accès.",
+      "livresFermes": {
+        "enfantTitre": "D'autres livres sont fermés pour l'instant",
+        "enfantMessage": "Parles-en à ton tuteur.",
+        "adulteTitre": "Vos autres livres sont fermés",
+        "tuteurTitre": "Livres fermés pour {prenom}",
+        "message": "Le paiement du mois n'est pas reçu. Le Coran et le Juz 'Amma restent ouverts\u00a0; les autres livres se rouvrent dès qu'il est reçu."
+      },
       "regulariserTitre": "Accès à régulariser",
       "regulariserManque": "Il manque {montant} pour financer {mois}.",
       "regulariserManqueNouvellePeriode": "Il manque {montant} pour financer la nouvelle période.",
@@ -15296,6 +15341,14 @@
       "titre": "Un mois en pause",
       "reporte": "La somme déjà payée sert pour {mois}.",
       "dette": "Il reste à payer {montant} pour un mois d'avant la pause."
+    },
+    "attendu": {
+      "titre": "{montant} à payer pour {prenom}",
+      "titreSoi": "{montant} à payer",
+      "mois": "Mois à payer : {mois}.",
+      "limite": "Mois à payer : {mois}. Payez avant le {date} à {heure} : ensuite, {prenom} ne pourra plus entrer en classe tant que le paiement n'est pas reçu.",
+      "limiteSoi": "Mois à payer : {mois}. Payez avant le {date} à {heure} : ensuite, vous ne pourrez plus entrer en classe tant que le paiement n'est pas reçu.",
+      "ferme": "L'entrée en classe est fermée. Elle se rouvre dès que le paiement est reçu."
     }
   },
   "remboursement": {
@@ -23642,6 +23695,7 @@
       "casque": "Casque"
     },
     "apercu": "Votre image",
+    "apercuTutoie": "Ton image",
     "conseilTitre": "Le conseil de Praxis",
     "conseilSuivant": "Conseil suivant",
     "conseils": {

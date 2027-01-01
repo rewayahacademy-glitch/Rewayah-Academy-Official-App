@@ -75,6 +75,7 @@ import 'feuille_reglages_classe.dart';
 import 'genre_classe_libelles.dart';
 import 'interrupteurs_classe.dart';
 import 'niveau_classe.dart';
+import 'paiements_classe.dart';
 import 'refus_creation_classe_libelles.dart';
 import 'refus_serveur_libelles.dart';
 import 'reglage_partage.dart';
@@ -694,6 +695,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
 
   /// « Alertes d'absence et de retard », allumees d'office.
   bool _alertes = true;
+
+  /// « Paiement demande », allume d'office.
+  bool _paiement = true;
   int? _jour;
 
   /// L'heure du premier creneau, en minutes depuis minuit, au quart d'heure :
@@ -972,21 +976,19 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       }
       // La classe existe : un reglage qui echoue ne la fait jamais recreer.
       bool regle = true;
-      if (!_alertes) {
-        try {
-          await ref
-              .read(portReglagesClasseProvider)
-              .reglerAlertes(classe, actives: false);
-        } on Object {
-          regle = false;
-        }
+      final PortReglagesClasse reglages = ref.read(portReglagesClasseProvider);
+      try {
+        if (!_paiement) await reglages.reglerPaiement(classe, demande: false);
+        if (!_alertes) await reglages.reglerAlertes(classe, actives: false);
+      } on Object {
+        regle = false;
       }
       widget.onCree();
       if (mounted) {
         if (!regle) {
           ref
               .read(avisEphemereProvider.notifier)
-              .echec(t.admin.groupes.interrupteurs.creationEchec);
+              .echec(t.admin.groupes.interrupteurs.creationEchecPaiement);
         }
         setState(() => _fermeture = true);
         Navigator.of(context).pop();
@@ -1479,6 +1481,10 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         // Les alertes, allumees d'office (directeur, 31/12/2026).
         GroupeReglages(
           lignes: <LigneRubrique>[
+            lignePaiementClasse(
+              demande: _paiement,
+              onChange: (bool v) => _maj(() => _paiement = v),
+            ),
             ligneAlertesClasse(
               actives: _alertes,
               onChange: (bool v) => _maj(() => _alertes = v),
@@ -1647,6 +1653,7 @@ class _FeuilleDetail extends ConsumerWidget {
       children: <Widget>[
         // Le partage des comptes rendus, au meme endroit sur bureau
         // (inspecteur) et sur telephone (feuille).
+        PaiementsClasse(classeId: groupe.id),
         InterrupteursClasse(classeId: groupe.id),
         GroupePartageClasse(classeId: groupe.id, nomClasse: groupe.libelle),
         Ecart.vMd,
