@@ -203,7 +203,7 @@ class _SesElevesState extends ConsumerState<SesEleves> {
         if (pasDeCours) ...<Widget>[
           Text(
             '${phrasePasDeCours(eleves?.length ?? 1, elles: _elles)} '
-            '${t.absenceEleve.libre}',
+            '${t.absenceEleve.libre} ${t.absenceEleve.viendra}',
             key: const ValueKey<String>('journee-pas-de-cours'),
             style: palette.inkStrong.applyTo(
               textes.bodyLarge ?? const TextStyle(),

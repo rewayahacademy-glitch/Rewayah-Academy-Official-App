@@ -82,7 +82,7 @@ void main() {
     final LigneSuivi excuse = _suivi(
       _presence(etat: 'excusee', temps: 'excusee', corrigePar: 'direction'),
     );
-    expect(libelleStatut(excuse), 'Absent, prévenu');
+    expect(libelleStatut(excuse), 'Absence excusée');
     expect(correctionDe(excuse), 'corrigé par la direction');
     expect(
       correctionDe(_suivi(_presence(etat: 'sortie', temps: 'presente'))),
@@ -150,7 +150,7 @@ void main() {
           TonEtat.alerte,
         ),
         (
-          'excuse par la direction',
+          'absence annoncee, personne n a corrige',
           'excusee',
           'excusee',
           0,

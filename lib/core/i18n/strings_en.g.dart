@@ -378,6 +378,8 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	@override String get refusConfigurationDetail => 'It is not your device: the video conferencing service is not connected. The team knows.';
 	@override String get refusReseau => 'The room could not open';
 	@override String get refusReseauDetail => 'The request may not have reached Rewayah. Check your connection, then try again.';
+	@override String get refusEntree => 'The room could not open';
+	@override String get refusEntreeDetail => 'Your connection is not the problem: the room did not recognise your entry. Wait a minute, then try again. If nothing changes, write to the academy.';
 	@override String get refusLienMedia => 'The audio and video connection did not go through';
 	@override String get refusLienMediaDetail => 'Rewayah opened the room, but this device\'s audio and video link could not be set up. Try again; if nothing changes, close the app and open it again, or switch to another network.';
 	@override String get refusMateriel => 'No usable microphone on this device';
@@ -431,7 +433,7 @@ class _Traductions$presence$en extends Traductions$presence$fr {
 	@override String get reconnectee => 'Back';
 	@override String get sortie => 'Left the class';
 	@override String get absente => 'Absence';
-	@override String get excusee => 'Away, told us in advance';
+	@override String get excusee => 'Excused absence';
 	@override String get confirmationEnAttente => 'To confirm';
 	@override String get corrigeParDirection => 'corrected by the academy';
 	@override String get corrigeParEnseignant => 'corrected by the teacher';
@@ -4048,6 +4050,7 @@ class _Traductions$absenceEleve$en extends Traductions$absenceEleve$fr {
 	@override String action({required Object deClasse}) => 'Record a student\'s absence ${deClasse}';
 	@override late final _Traductions$absenceEleve$planning$en planning = _Traductions$absenceEleve$planning$en._(_root);
 	@override late final _Traductions$absenceEleve$notifications$en notifications = _Traductions$absenceEleve$notifications$en._(_root);
+	@override String get viendra => 'If the student comes anyway, you will be told.';
 }
 
 // Path: commun.langue
@@ -16782,6 +16785,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get date_fermee => 'The class has no lesson that day: a calendar closure applies to it.';
 	@override String get periode_invalide => 'These days do not work: the last day cannot be before the first, and the absence cannot be too old or too far ahead.';
 	@override String periode_trop_longue({required Object jours}) => 'An absence lasts at most ${jours} days.';
+	@override String absences_manquantes({required Object eleves}) => 'Several students in this session: record each one\'s absence first. Still missing: ${eleves}.';
 	@override String get absence_deja_notee => 'An absence is already recorded on these days: edit it.';
 	@override String get eleve_present => 'A student came to this session: it cannot be corrected this way.';
 	@override String get date_deja_fixee => 'This session already has a new date.';
@@ -19727,7 +19731,6 @@ class _Traductions$absenceEleve$section$en extends Traductions$absenceEleve$sect
 
 	// Translations
 	@override String get aucune => 'No announced absence.';
-	@override String get erreur => 'Absences cannot be read right now.';
 	@override String get noter => 'Record an absence';
 	@override String get modifier => 'Edit';
 	@override String par({required Object nom}) => 'Recorded by ${nom}';
@@ -19762,6 +19765,7 @@ class _Traductions$absenceEleve$feuille$en extends Traductions$absenceEleve$feui
 	@override String get annulee => 'The absence is cancelled: the student is expected in class.';
 	@override String get aucunEleve => 'This session has no student.';
 	@override String get lecture => 'Absences cannot be read right now. Try again.';
+	@override String resteSansCours({required Object fait, required Object date}) => '${fait} The lesson on ${date} stays marked “No lesson”.';
 }
 
 // Path: absenceEleve.corriger
@@ -19773,10 +19777,13 @@ class _Traductions$absenceEleve$corriger$en extends Traductions$absenceEleve$cor
 	// Translations
 	@override String action({required Object deClasse}) => 'Correct: student away, told us in advance ${deClasse}';
 	@override String get titre => 'The student had told us';
-	@override String get phrase => 'The session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher\'s record and there is no new date to set.';
 	@override String get bouton => 'Correct the session';
 	@override String get fait => 'The session is corrected.';
 	@override String get motif => 'The family had told us.';
+	@override String phraseNom({required Object prenom}) => '${prenom} had told us: the session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher\'s record and there is no new date to set.';
+	@override String phrasePlusieurs({required Object prenoms}) => 'Every student in this session had told us: ${prenoms}. The absence is removed from the teacher\'s record and there is no new date to set.';
+	@override String manque({required Object prenoms}) => 'This session had several students. Record each one\'s absence first; still missing: ${prenoms}.';
+	@override String get reportAnnonce => 'The family was told the session was postponed; they will not be told about this correction.';
 }
 
 // Path: absenceEleve.planning
@@ -23928,7 +23935,8 @@ class _Traductions$admin$groupes$affecter$en extends Traductions$admin$groupes$a
 	@override String get titre => 'Assign a teacher';
 	@override String intro({required Object nom}) => 'The class ${nom} is waiting for its teacher. As soon as one is assigned, its sessions are set and families receive the date of the first session.';
 	@override String get aide => 'The teacher must fit the class (language, audience, limits, free times). A declared availability is not required: if it is missing, you are told.';
-	@override String get enCoursMaintenant => 'Done. A lesson is under way: the new teacher can enter the room right now and has been told.';
+	@override String enCoursMaintenantLimite({required Object heure}) => 'Done. A lesson is under way: the new teacher has been told and can enter until ${heure}.';
+	@override String get enCoursTropTard => 'Done for the next lessons. The lesson under way can no longer be handed over: fewer than five minutes are left to enter.';
 	@override String get enCoursTenue => 'Done. The current teacher is in the room: they finish this lesson, and the new one starts with the next.';
 	@override String get enCoursOccupe => 'Done for the next lessons. The new teacher is giving another lesson right now: choose a replacement for this one in the schedule.';
 	@override String get sansDisponibilite => 'Teacher assigned. Note: they have not declared availability at this class\'s time. Let them know.';
@@ -24570,7 +24578,7 @@ class _Traductions$admin$ficheEleve$presences$en extends Traductions$admin$fiche
 	@override String get presents => 'Present';
 	@override String get retards => 'Late';
 	@override String get absents => 'Absent';
-	@override String get excuses => 'Away, told us in advance';
+	@override String get excuses => 'Excused';
 	@override String get dernieres => 'Latest sessions';
 }
 
@@ -34776,7 +34784,7 @@ class _Traductions$fichePartage$feuille$presence$en extends Traductions$fichePar
 	@override String get absentMasculin => 'Absent';
 	@override String get absentFeminin => 'Absent';
 	@override String get absentNeutre => 'Absent';
-	@override String get excusee => 'Away, told us in advance';
+	@override String get excusee => 'Excused absence';
 }
 
 // Path: fichePartage.feuille.paiement

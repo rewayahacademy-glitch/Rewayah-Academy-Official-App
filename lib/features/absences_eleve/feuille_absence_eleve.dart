@@ -13,8 +13,10 @@ import 'package:uuid/uuid.dart';
 import '../../core/calendrier/libelles_calendrier.dart' show jourEnMots;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/absences_eleve.dart';
+import '../../core/gestion_eleves/reponse_geste.dart' show ReponseGeste;
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -25,7 +27,8 @@ import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
-import '../admin_personnes/dossier/feuille_confirmation.dart';
+import '../admin_personnes/dossier/feuille_confirmation.dart'
+    show messageDeRefus;
 
 /// « Du 1 janvier 2027 au 3 janvier 2027 », ou « Le 1 janvier 2027 ».
 String periodeAbsenceEleve(AbsenceEleve a) => a.du == a.au
@@ -47,27 +50,40 @@ Future<void> ouvrirFeuilleAbsenceEleve(
       FeuilleAbsenceEleve(cible: cible, absence: absence),
 );
 
-/// Confirme la correction d'une seance notee a tort « enseignant absent ».
-Future<void> ouvrirCorrectionSeance(
-  BuildContext context,
-  WidgetRef ref, {
-  required String seanceId,
-}) async {
-  final c = t.absenceEleve.corriger;
-  final bool? fait = await FeuilleConfirmation.ouvrir(
-    context,
-    titre: c.titre,
-    phrase: c.phrase,
-    libelleAction: c.bouton,
-    fait: c.fait,
-    motifInitial: c.motif,
-    onConfirmer: (String motif, String cle) => ref
-        .read(portAbsencesEleveProvider)
-        .corrigerSeance(seanceId, motif: motif, cle: cle),
-  );
-  if ((fait ?? false) && context.mounted) {
-    ref.read(avisEphemereProvider.notifier).reussite(c.fait);
-  }
+/// La lecture en cours, ou en echec avec « Réessayer ».
+class LectureAbsences extends ConsumerWidget {
+  /// Cree l'attente.
+  const LectureAbsences({
+    required this.lecture,
+    required this.cible,
+    super.key,
+  });
+
+  /// La lecture.
+  final AsyncValue<AbsencesLues> lecture;
+
+  /// Ce qu'on relit.
+  final CibleAbsences cible;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => lecture.hasError
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              t.absenceEleve.feuille.lecture,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            Ecart.vMd,
+            LienFleche(
+              libelle: t.commun.reessayer,
+              fleche: false,
+              onPress: () => ref.invalidate(absencesEleveProvider(cible)),
+            ),
+          ],
+        )
+      : const Skeleton.texte(lignes: 4);
 }
 
 /// Le contenu de la feuille.
@@ -134,7 +150,7 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
   }
 
   Future<void> _faire(
-    Future<void> Function(PortAbsencesEleve port) geste, {
+    Future<ReponseGeste> Function(PortAbsencesEleve port) geste, {
     required String fait,
     bool annule = false,
   }) async {
@@ -145,8 +161,16 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
     });
     final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     String? erreur;
+    String dit = fait;
     try {
-      await geste(ref.read(portAbsencesEleveProvider));
+      final ReponseGeste r = await geste(ref.read(portAbsencesEleveProvider));
+      // Un cours deja passe « Pas de cours » le reste : la direction le lit.
+      if (coursRestesSansCours(r).firstOrNull case final DateTime d) {
+        dit = t.absenceEleve.feuille.resteSansCours(
+          fait: fait,
+          date: jourEnMots(chezMoi(d)),
+        );
+      }
     } on Object catch (e) {
       erreur = messageDeRefus(e);
     }
@@ -154,7 +178,7 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final String? refus = erreur;
     if (refus == null) {
-      avis.reussite(fait);
+      avis.reussite(dit);
       Navigator.of(context).pop();
       return;
     }
@@ -196,22 +220,7 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
     );
     final AbsencesLues? lu = lecture.value;
     if (lu == null) {
-      return lecture.hasError
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(f.lecture, style: textes.bodyMedium),
-                Ecart.vMd,
-                LienFleche(
-                  libelle: t.commun.reessayer,
-                  fleche: false,
-                  onPress: () =>
-                      ref.invalidate(absencesEleveProvider(widget.cible)),
-                ),
-              ],
-            )
-          : const Skeleton.texte(lignes: 4);
+      return LectureAbsences(lecture: lecture, cible: widget.cible);
     }
     if (lu.eleves.isEmpty) return Text(f.aucunEleve, style: textes.bodyMedium);
     if (!_pret && lu.eleves.length == 1) _choisir(lu.eleves.first);
@@ -255,7 +264,9 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
       Duration(days: lu.dureeMaxJours),
     );
     final DateTime premier = _du!.isBefore(ancien) ? _du! : ancien;
-    final DateTime loin = aujourdhui.add(const Duration(days: 180));
+    final DateTime loin = aujourdhui.add(
+      Duration(days: lu.anticipationMaxJours),
+    );
     final bool modifie = _absence != null;
     return Column(
       mainAxisSize: MainAxisSize.min,

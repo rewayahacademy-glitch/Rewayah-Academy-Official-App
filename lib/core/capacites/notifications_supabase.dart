@@ -792,6 +792,8 @@ const Set<String> motsNotification = <String>{
   'reporte',
   // Le premier paiement : jusqu'a quand.
   'limite_local',
+  // L'eleve qui a prevenu de son absence, pour son enseignant.
+  'eleve',
 };
 
 /// Les nombres qu'une notification peut dire.
@@ -822,6 +824,8 @@ const Set<String> drapeauxNotification = <String>{
   'cahier_depose',
   // Aucun eleve present assez longtemps : aucun point a ecrire.
   'sans_point',
+  // Tous les eleves de la seance ont prevenu : pas de cours.
+  'sans_cours',
   // La demande de paiement est la premiere (« derniere etape »).
   'premier',
   // La notification regroupe plusieurs demandes.

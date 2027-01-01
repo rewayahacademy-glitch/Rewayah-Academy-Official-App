@@ -570,6 +570,12 @@ class Traductions$salle$fr {
 	/// fr: 'Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vérifiez votre connexion, puis réessayez.'
 	String get refusReseauDetail => 'Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vérifiez votre connexion, puis réessayez.';
 
+	/// fr: 'La salle n'a pas pu s'ouvrir'
+	String get refusEntree => 'La salle n\'a pas pu s\'ouvrir';
+
+	/// fr: 'Ce n'est pas votre connexion : la salle n'a pas reconnu votre entrée. Attendez une minute, puis réessayez. Si rien ne change, écrivez à la direction.'
+	String get refusEntreeDetail => 'Ce n\'est pas votre connexion : la salle n\'a pas reconnu votre entrée. Attendez une minute, puis réessayez. Si rien ne change, écrivez à la direction.';
+
 	/// fr: 'La connexion audio et vidéo n'a pas abouti'
 	String get refusLienMedia => 'La connexion audio et vidéo n\'a pas abouti';
 
@@ -710,8 +716,8 @@ class Traductions$presence$fr {
 	/// fr: 'Absence'
 	String get absente => 'Absence';
 
-	/// fr: 'Absent, prévenu'
-	String get excusee => 'Absent, prévenu';
+	/// fr: 'Absence excusée'
+	String get excusee => 'Absence excusée';
 
 	/// fr: 'À confirmer'
 	String get confirmationEnAttente => 'À confirmer';
@@ -7948,6 +7954,9 @@ class Traductions$absenceEleve$fr {
 
 	late final Traductions$absenceEleve$planning$fr planning = Traductions$absenceEleve$planning$fr.internal(_root);
 	late final Traductions$absenceEleve$notifications$fr notifications = Traductions$absenceEleve$notifications$fr.internal(_root);
+
+	/// fr: 'Si l'élève vient quand même, vous serez prévenu.'
+	String get viendra => 'Si l\'élève vient quand même, vous serez prévenu.';
 }
 
 // Path: commun.langue
@@ -34782,6 +34791,9 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Une absence dure au plus {jours} jours.'
 	String periode_trop_longue({required Object jours}) => 'Une absence dure au plus ${jours} jours.';
 
+	/// fr: 'Une séance à plusieurs élèves : notez d'abord l'absence de chacun. Il manque : {eleves}.'
+	String absences_manquantes({required Object eleves}) => 'Une séance à plusieurs élèves : notez d\'abord l\'absence de chacun. Il manque : ${eleves}.';
+
 	/// fr: 'Une absence est déjà notée sur ces jours : modifiez-la.'
 	String get absence_deja_notee => 'Une absence est déjà notée sur ces jours : modifiez-la.';
 
@@ -40516,9 +40528,6 @@ class Traductions$absenceEleve$section$fr {
 	/// fr: 'Aucune absence annoncée.'
 	String get aucune => 'Aucune absence annoncée.';
 
-	/// fr: 'Les absences ne se lisent pas pour l'instant.'
-	String get erreur => 'Les absences ne se lisent pas pour l\'instant.';
-
 	/// fr: 'Noter une absence'
 	String get noter => 'Noter une absence';
 
@@ -40596,6 +40605,9 @@ class Traductions$absenceEleve$feuille$fr {
 
 	/// fr: 'Les absences ne se lisent pas pour l'instant. Réessayez.'
 	String get lecture => 'Les absences ne se lisent pas pour l\'instant. Réessayez.';
+
+	/// fr: '{fait} Le cours du {date} reste noté « Pas de cours ».'
+	String resteSansCours({required Object fait, required Object date}) => '${fait} Le cours du ${date} reste noté « Pas de cours ».';
 }
 
 // Path: absenceEleve.corriger
@@ -40612,9 +40624,6 @@ class Traductions$absenceEleve$corriger$fr {
 	/// fr: 'L'élève avait prévenu'
 	String get titre => 'L\'élève avait prévenu';
 
-	/// fr: 'La séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.'
-	String get phrase => 'La séance se lira « Pas de cours : élève absent, prévenu ». L\'absence est retirée du compte de l\'enseignant et la nouvelle date à fixer disparaît.';
-
 	/// fr: 'Corriger la séance'
 	String get bouton => 'Corriger la séance';
 
@@ -40623,6 +40632,18 @@ class Traductions$absenceEleve$corriger$fr {
 
 	/// fr: 'La famille avait prévenu.'
 	String get motif => 'La famille avait prévenu.';
+
+	/// fr: '{prenom} avait prévenu : la séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.'
+	String phraseNom({required Object prenom}) => '${prenom} avait prévenu : la séance se lira « Pas de cours : élève absent, prévenu ». L\'absence est retirée du compte de l\'enseignant et la nouvelle date à fixer disparaît.';
+
+	/// fr: 'Les élèves de cette séance avaient tous prévenu : {prenoms}. L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.'
+	String phrasePlusieurs({required Object prenoms}) => 'Les élèves de cette séance avaient tous prévenu : ${prenoms}. L\'absence est retirée du compte de l\'enseignant et la nouvelle date à fixer disparaît.';
+
+	/// fr: 'Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.'
+	String manque({required Object prenoms}) => 'Cette séance avait plusieurs élèves. Notez d\'abord l\'absence de chacun ; il manque : ${prenoms}.';
+
+	/// fr: 'La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction.'
+	String get reportAnnonce => 'La famille avait reçu l\'avis de report ; elle ne sera pas prévenue de la correction.';
 }
 
 // Path: absenceEleve.planning
@@ -48597,8 +48618,11 @@ class Traductions$admin$groupes$affecter$fr {
 	/// fr: 'L'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n'est pas exigée : si elle manque, on vous le dit.'
 	String get aide => 'L\'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n\'est pas exigée : si elle manque, on vous le dit.';
 
-	/// fr: 'C'est fait. Un cours est en ce moment : le nouvel enseignant peut entrer dans la salle tout de suite, il est prévenu.'
-	String get enCoursMaintenant => 'C\'est fait. Un cours est en ce moment : le nouvel enseignant peut entrer dans la salle tout de suite, il est prévenu.';
+	/// fr: 'C'est fait. Un cours est en ce moment : le nouvel enseignant est prévenu. Il peut entrer jusqu'à {heure}.'
+	String enCoursMaintenantLimite({required Object heure}) => 'C\'est fait. Un cours est en ce moment : le nouvel enseignant est prévenu. Il peut entrer jusqu\'à ${heure}.';
+
+	/// fr: 'C'est fait pour les prochains cours. Le cours en ce moment ne peut plus lui être confié : il reste moins de cinq minutes pour y entrer.'
+	String get enCoursTropTard => 'C\'est fait pour les prochains cours. Le cours en ce moment ne peut plus lui être confié : il reste moins de cinq minutes pour y entrer.';
 
 	/// fr: 'C'est fait. L'enseignant actuel est dans la salle : il finit ce cours, le nouveau commence au prochain.'
 	String get enCoursTenue => 'C\'est fait. L\'enseignant actuel est dans la salle : il finit ce cours, le nouveau commence au prochain.';
@@ -50242,8 +50266,8 @@ class Traductions$admin$ficheEleve$presences$fr {
 	/// fr: 'Absent'
 	String get absents => 'Absent';
 
-	/// fr: 'Absent, prévenu'
-	String get excuses => 'Absent, prévenu';
+	/// fr: 'Excusé'
+	String get excuses => 'Excusé';
 
 	/// fr: 'Dernières séances'
 	String get dernieres => 'Dernières séances';
@@ -70196,8 +70220,8 @@ class Traductions$fichePartage$feuille$presence$fr {
 	/// fr: 'Non suivie'
 	String get absentNeutre => 'Non suivie';
 
-	/// fr: 'Absent, prévenu'
-	String get excusee => 'Absent, prévenu';
+	/// fr: 'Absence excusée'
+	String get excusee => 'Absence excusée';
 }
 
 // Path: fichePartage.feuille.paiement

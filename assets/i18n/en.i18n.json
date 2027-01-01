@@ -1353,6 +1353,8 @@
     "refusConfigurationDetail": "It is not your device: the video conferencing service is not connected. The team knows.",
     "refusReseau": "The room could not open",
     "refusReseauDetail": "The request may not have reached Rewayah. Check your connection, then try again.",
+    "refusEntree": "The room could not open",
+    "refusEntreeDetail": "Your connection is not the problem: the room did not recognise your entry. Wait a minute, then try again. If nothing changes, write to the academy.",
     "refusLienMedia": "The audio and video connection did not go through",
     "refusLienMediaDetail": "Rewayah opened the room, but this device's audio and video link could not be set up. Try again; if nothing changes, close the app and open it again, or switch to another network.",
     "refusMateriel": "No usable microphone on this device",
@@ -1407,7 +1409,7 @@
     "reconnectee": "Back",
     "sortie": "Left the class",
     "absente": "Absence",
-    "excusee": "Away, told us in advance",
+    "excusee": "Excused absence",
     "confirmationEnAttente": "To confirm",
     "corrigeParDirection": "corrected by the academy",
     "corrigeParEnseignant": "corrected by the teacher",
@@ -7101,7 +7103,8 @@
         "titre": "Assign a teacher",
         "intro": "The class {nom} is waiting for its teacher. As soon as one is assigned, its sessions are set and families receive the date of the first session.",
         "aide": "The teacher must fit the class (language, audience, limits, free times). A declared availability is not required: if it is missing, you are told.",
-        "enCoursMaintenant": "Done. A lesson is under way: the new teacher can enter the room right now and has been told.",
+        "enCoursMaintenantLimite": "Done. A lesson is under way: the new teacher has been told and can enter until {heure}.",
+        "enCoursTropTard": "Done for the next lessons. The lesson under way can no longer be handed over: fewer than five minutes are left to enter.",
         "enCoursTenue": "Done. The current teacher is in the room: they finish this lesson, and the new one starts with the next.",
         "enCoursOccupe": "Done for the next lessons. The new teacher is giving another lesson right now: choose a replacement for this one in the schedule.",
         "sansDisponibilite": "Teacher assigned. Note: they have not declared availability at this class's time. Let them know.",
@@ -8262,7 +8265,7 @@
         "presents": "Present",
         "retards": "Late",
         "absents": "Absent",
-        "excuses": "Away, told us in advance",
+        "excuses": "Excused",
         "dernieres": "Latest sessions"
       },
       "progression": {
@@ -21669,6 +21672,7 @@
         "date_fermee": "The class has no lesson that day: a calendar closure applies to it.",
         "periode_invalide": "These days do not work: the last day cannot be before the first, and the absence cannot be too old or too far ahead.",
         "periode_trop_longue": "An absence lasts at most {jours} days.",
+        "absences_manquantes": "Several students in this session: record each one's absence first. Still missing: {eleves}.",
         "absence_deja_notee": "An absence is already recorded on these days: edit it.",
         "eleve_present": "A student came to this session: it cannot be corrected this way.",
         "date_deja_fixee": "This session already has a new date.",
@@ -24274,7 +24278,7 @@
         "absentMasculin": "Absent",
         "absentFeminin": "Absent",
         "absentNeutre": "Absent",
-        "excusee": "Away, told us in advance"
+        "excusee": "Excused absence"
       },
       "paiement": {
         "titre": "This month's payment",
@@ -25560,7 +25564,6 @@
     "enfantNeutre": "No lesson that day: we knew you would be away.",
     "section": {
       "aucune": "No announced absence.",
-      "erreur": "Absences cannot be read right now.",
       "noter": "Record an absence",
       "modifier": "Edit",
       "par": "Recorded by {nom}",
@@ -25587,15 +25590,19 @@
       "modifiee": "The absence is updated.",
       "annulee": "The absence is cancelled: the student is expected in class.",
       "aucunEleve": "This session has no student.",
-      "lecture": "Absences cannot be read right now. Try again."
+      "lecture": "Absences cannot be read right now. Try again.",
+      "resteSansCours": "{fait} The lesson on {date} stays marked “No lesson”."
     },
     "corriger": {
       "action": "Correct: student away, told us in advance {deClasse}",
       "titre": "The student had told us",
-      "phrase": "The session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher's record and there is no new date to set.",
       "bouton": "Correct the session",
       "fait": "The session is corrected.",
-      "motif": "The family had told us."
+      "motif": "The family had told us.",
+      "phraseNom": "{prenom} had told us: the session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher's record and there is no new date to set.",
+      "phrasePlusieurs": "Every student in this session had told us: {prenoms}. The absence is removed from the teacher's record and there is no new date to set.",
+      "manque": "This session had several students. Record each one's absence first; still missing: {prenoms}.",
+      "reportAnnonce": "The family was told the session was postponed; they will not be told about this correction."
     },
     "action": "Record a student's absence {deClasse}",
     "planning": {
@@ -25616,6 +25623,7 @@
       "presentQuand": "{quand}: {eleve} is expected again in class {classe}.",
       "corrigee": "Your session is corrected: the student had told us, and the absence is off your record.",
       "corrigeeQuand": "{quand}, class {classe}: the student had told us. The absence is off your record and there is no new date to set."
-    }
+    },
+    "viendra": "If the student comes anyway, you will be told."
   }
 }

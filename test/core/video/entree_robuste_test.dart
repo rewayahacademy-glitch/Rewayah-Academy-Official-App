@@ -45,22 +45,24 @@ class _Essais {
   );
 }
 
+lk.ConnectException _refusLiveKit(int statut) => lk.ConnectException(
+  'refuse',
+  reason: lk.ConnectionErrorReason.NotAllowed,
+  statusCode: statut,
+);
+
 /// La logique des essais de la premiere entree.
 void main() {
   group('nature d un echec d entree', () {
-    test('un jeton refuse par LiveKit (401, 403) est un refus', () {
-      for (final int statut in <int>[401, 403]) {
-        expect(
-          natureEchecEntree(
-            lk.ConnectException(
-              'refuse',
-              reason: lk.ConnectionErrorReason.NotAllowed,
-              statusCode: statut,
-            ),
-          ),
-          NatureEchecEntree.refus,
-        );
-      }
+    test('un acces interdit par LiveKit (403) est un refus', () {
+      expect(natureEchecEntree(_refusLiveKit(403)), NatureEchecEntree.refus);
+    });
+
+    test('un jeton que LiveKit ne reconnait plus (401) est perime', () {
+      expect(
+        natureEchecEntree(_refusLiveKit(401)),
+        NatureEchecEntree.jetonPerime,
+      );
     });
 
     test('un refus du serveur de l application est un refus', () {
@@ -179,11 +181,7 @@ void main() {
     });
 
     test('(c) un refus du serveur : aucun essai de plus', () async {
-      final lk.ConnectException refus = lk.ConnectException(
-        'jeton refuse',
-        reason: lk.ConnectionErrorReason.NotAllowed,
-        statusCode: 401,
-      );
+      final lk.ConnectException refus = _refusLiveKit(403);
       final _Essais e = _Essais(<Object>[refus]);
       await expectLater(e.lancer(), throwsA(same(refus)));
       expect(e.faits, 1);
@@ -195,6 +193,31 @@ void main() {
         ],
       );
     });
+
+    test('un jeton perime : un autre essai, avec un jeton neuf', () async {
+      final _Essais e = _Essais(<Object>[_refusLiveKit(401)]);
+      await e.lancer();
+      expect(e.faits, 2);
+      expect(
+        e.signales,
+        <({int essai, NatureEchecEntree nature, bool definitif})>[
+          (essai: 1, nature: NatureEchecEntree.jetonPerime, definitif: false),
+        ],
+      );
+    });
+
+    test(
+      'un second jeton refuse arrete tout, meme apres une coupure',
+      () async {
+        final _Essais e = _Essais(<Object>[
+          _refusLiveKit(401),
+          _refusLiveKit(401),
+        ]);
+        await expectLater(e.lancer(), throwsA(isA<lk.ConnectException>()));
+        expect(e.faits, 2);
+        expect(e.signales.last.definitif, isTrue);
+      },
+    );
 
     test('(c) un refus apres une coupure arrete aussi tout', () async {
       final _Essais e = _Essais(<Object>[

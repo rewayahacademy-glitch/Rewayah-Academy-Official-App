@@ -50,6 +50,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
+import '../absences_eleve/correction_seance.dart';
 import '../absences_eleve/feuille_absence_eleve.dart';
 import '../tc_observation_ui/routes_tc_g.dart';
 import 'feuille_reaffectation.dart';
@@ -261,10 +262,13 @@ class _Jours extends StatelessWidget {
   bool _absenceANoter(SeancePlanning s, DateTime maintenant) =>
       gereAbsences &&
       onAbsence != null &&
-      s.fin.isAfter(maintenant) &&
-      (s.statut == StatutSeance.planifiee ||
-          s.statut == StatutSeance.preflight ||
-          s.statut == StatutSeance.enCours);
+      // Une seance « enseignant absent » a corriger attend d'abord l'absence
+      // de chacun de ses eleves.
+      (s.statut == StatutSeance.enseignantAbsent ||
+          s.fin.isAfter(maintenant) &&
+              (s.statut == StatutSeance.planifiee ||
+                  s.statut == StatutSeance.preflight ||
+                  s.statut == StatutSeance.enCours));
 
   /// « Regarder la salle » n'est propose que pendant la seance (salle ouverte
   /// ou seance commencee, avant sa fin) : un geste qui ne peut pas aboutir

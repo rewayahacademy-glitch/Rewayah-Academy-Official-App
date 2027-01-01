@@ -178,6 +178,13 @@ SELECT pg_temp.vrai((SELECT x ->> 'etat' = 'eleves_absents' AND (x ->> 'tous')::
                       WHERE x ->> 'seance_id' = pg_temp.u('202')::text),
   'B. le planning de la direction lit l''absence sur la seance, avant meme la fin du cours');
 
+-- La periode raccourcie (ci-dessus) ne couvre plus la seance de dans trois jours : elle etait restee prevue, elle redevient
+-- un cours normal ; rien n'est « reste sans cours ».
+SELECT pg_temp.vrai((SELECT count(*) >= 1 AND bool_and(s.status = 'planned' AND private.seance_sans_eleve(s.id) IS NULL)
+                       FROM public.sessions s WHERE s.groupe_id = pg_temp.u('101') AND s.started_at BETWEEN now() + interval '1 day' AND now() + interval '5 days')
+  AND (public.modifier_absence_eleve((SELECT id FROM public.absences_eleve WHERE eleve_id = pg_temp.u('12')), pg_temp.jour(-1), pg_temp.jour(1), 'Malade', gen_random_uuid()) #> '{donnees,sansCours}') = '[]'::jsonb,
+  'B. K1 : raccourcie, le cours a venir redevient normal');
+
 -- C. L'enseignante lit avant le cours, sans le motif.
 SELECT pg_temp.qui('1', 'teacher');
 SELECT pg_temp.vrai((SELECT (d ->> 'pas_de_cours')::boolean AND d #>> '{eleves,0,fait}' = 'absent_prevenu'
@@ -288,6 +295,31 @@ SELECT private.remplacement_auto_passer(now() + interval '4 days');
 SELECT pg_temp.vrai((SELECT relance_le IS NULL FROM public.seances_reportees WHERE session_id = pg_temp.u('204'))
   AND (SELECT relance_le IS NOT NULL FROM public.seances_reportees WHERE session_id = pg_temp.u('202')),
   'F. aucun rappel « fixez une date » pour la seance corrigee');
+
+-- F bis. Plusieurs eleves (K2, un seul avait prevenu) : rien n'est suppose.
+SELECT pg_temp.qui('13', 'admin');
+SELECT pg_temp.vrai((SELECT d ->> 'code' = 'absences_manquantes' AND d #>> '{params,eleves}' = 'Eleve23 Essai'
+                       FROM public.corriger_seance_eleve_absent(pg_temp.u('202'), NULL, gen_random_uuid()) d)
+  AND NOT EXISTS (SELECT 1 FROM public.absences_eleve WHERE eleve_id = pg_temp.u('23'))
+  AND (SELECT status = 'teacher_absent' FROM public.sessions WHERE id = pg_temp.u('202'))
+  AND (SELECT annule_le IS NULL FROM public.seances_reportees WHERE session_id = pg_temp.u('202'))
+  AND NOT EXISTS (SELECT 1 FROM private.ge_journal WHERE details::text LIKE '%Eleve23%'),
+  'F bis. K2 : refuse en nommant qui manque ; ni fausse absence, ni report annule, ni nom au journal');
+SELECT pg_temp.vrai((SELECT (d #>> '{donnees,seance,reportAnnonce}')::boolean AND (d #>> '{donnees,seance,corrigeable}')::boolean
+                            AND jsonb_array_length(d #> '{donnees,eleves}') = 2 AND (d #>> '{donnees,anticipationMaxJours}')::int = 180
+                       FROM public.absences_eleves_direction(p_seance := pg_temp.u('202')) d),
+  'F bis. avant de confirmer, la direction lit les eleves et que la famille avait recu l''avis de report');
+SELECT public.noter_absence_eleve(pg_temp.u('23'), pg_temp.jour(-1), pg_temp.jour(0), NULL, gen_random_uuid());
+SELECT pg_temp.vrai((public.corriger_seance_eleve_absent(pg_temp.u('202'), NULL, gen_random_uuid()) ->> 'code') = 'fait', 'F bis. K2 : les deux absences notees, la correction passe');
+SELECT pg_temp.vrai((SELECT motif_annulation = 'Pas de cours : élèves absents, prévenus.' FROM public.sessions WHERE id = pg_temp.u('202'))
+  AND (SELECT count(*) = 1 FROM public.absences_eleve WHERE eleve_id = pg_temp.u('23')),
+  'F bis. K2 : « élèves absents, prévenus », aucune absence de plus');
+-- F ter. Une absence retiree apres coup (K1) : le cours passe reste « Pas de cours », la reponse le dit.
+SELECT pg_temp.vrai((SELECT jsonb_array_length(d #> '{donnees,sansCours}') = 1 AND d #>> '{donnees,sansCours,0,id}' = pg_temp.u('201')::text
+                       FROM public.annuler_absence_eleve((SELECT id FROM public.absences_eleve WHERE eleve_id = pg_temp.u('12')), gen_random_uuid()) d)
+  AND (SELECT status = 'canceled' FROM public.sessions WHERE id = pg_temp.u('201')),
+  'F ter. K1 : absence retiree, la seance passee ne change pas et la direction le lit');
+SELECT pg_temp.personne();
 
 -- G. Le fuseau de la famille : vendredi 20 h a Toronto est deja samedi a l''heure universelle.
 UPDATE public.households SET timezone = 'America/Toronto' WHERE id = pg_temp.u('905');

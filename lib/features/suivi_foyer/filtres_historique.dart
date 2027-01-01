@@ -257,6 +257,7 @@ String libellePresenceFinie(
           minutesConnectees: mesure?.minutesConnectees,
         ) ??
         statut.libelle,
+  StatutHistorique.excusee => phraseExcusee(mesure?.corrigePar),
   _ => statut.libelle,
 };
 

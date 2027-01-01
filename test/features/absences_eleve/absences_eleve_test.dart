@@ -3,16 +3,20 @@
 // notee a tort « enseignant absent » se corrige.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show Consumer, WidgetRef;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
 import 'package:rewayah_academy/core/admin/port_remplacements_direction.dart';
 import 'package:rewayah_academy/core/admin/remplacements_direction_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/gestion_eleves/absences_eleve.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
+import 'package:rewayah_academy/features/absences_eleve/correction_seance.dart';
 import 'package:rewayah_academy/features/absences_eleve/feuille_absence_eleve.dart';
 import 'package:rewayah_academy/features/absences_eleve/section_absences_eleve.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';
@@ -27,6 +31,13 @@ Widget _dossier() => const Scaffold(
 
 AbsencesLues _un([List<AbsenceEleve> a = const <AbsenceEleve>[]]) =>
     AbsencesLues(eleves: <EleveEtAbsences>[eleveEssai('Amine', absences: a)]);
+
+/// Un texte, sans ses marques de sens d'ecriture.
+Finder _dit(String phrase) => find.byWidgetPredicate(
+  (Widget w) =>
+      w is Text &&
+      (w.data ?? '').replaceAll(RegExp('[\u2066-\u2069]'), '').contains(phrase),
+);
 
 Future<void> _toucher(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
@@ -72,6 +83,33 @@ void main() {
     await _toucher(tester, find.byKey(FeuilleAbsenceEleve.cleAnnuler));
     expect(port.gestes.last, 'annuler a1');
   });
+
+  testWidgets(
+    'annulee apres un cours deja passe « Pas de cours » : la direction '
+    'lit qu il le reste',
+    (WidgetTester tester) async {
+      final FauxAbsencesEleve port = FauxAbsencesEleve(
+        _un(<AbsenceEleve>[absenceEssai()]),
+      )..resteSansCours = DateTime(2027, 1, 8, 18);
+      String? avis;
+      await monterAbsences(
+        tester,
+        Consumer(
+          builder: (BuildContext _, WidgetRef ref, Widget? _) {
+            avis = ref.watch(avisEphemereProvider) ?? avis;
+            return _dossier();
+          },
+        ),
+        port: port,
+      );
+      await _toucher(
+        tester,
+        find.byKey(SectionAbsencesEleve.cleModifier('a1')),
+      );
+      await _toucher(tester, find.byKey(FeuilleAbsenceEleve.cleAnnuler));
+      expect(avis, contains('Le cours du 8 janvier 2027 reste noté'));
+    },
+  );
 
   testWidgets('sans le droit de gerer les seances : on lit, on ne note pas', (
     WidgetTester tester,
@@ -203,7 +241,12 @@ void main() {
     testWidgets('« enseignant absent » a tort se corrige, avec son motif', (
       WidgetTester tester,
     ) async {
-      final FauxAbsencesEleve port = FauxAbsencesEleve(_un());
+      final FauxAbsencesEleve port = FauxAbsencesEleve(
+        AbsencesLues(
+          eleves: <EleveEtAbsences>[eleveEssai('Amine')],
+          reportAnnonce: true,
+        ),
+      );
       await monterAbsences(
         tester,
         PlanningPage(semaineInitiale: lundi),
@@ -219,8 +262,46 @@ void main() {
         tester,
         find.text(t.absenceEleve.corriger.action(deClasse: deDevant('Ta'))),
       );
+      // Un seul eleve : la feuille le nomme, et dit ce que la famille a recu.
+      expect(_dit('Amine avait prévenu'), findsOneWidget);
+      expect(find.text(t.absenceEleve.corriger.reportAnnonce), findsOneWidget);
       await _toucher(tester, find.text('Corriger la séance'));
       expect(port.gestes, <String>['corriger s3 "La famille avait prévenu."']);
+    });
+
+    testWidgets('plusieurs eleves dont un sans absence notee : rien ne se '
+        'corrige, la feuille nomme qui manque', (WidgetTester tester) async {
+      final FauxAbsencesEleve port = FauxAbsencesEleve(
+        AbsencesLues(
+          eleves: <EleveEtAbsences>[
+            eleveEssai('Amine', absences: <AbsenceEleve>[absenceEssai()]),
+            eleveEssai('Bilal'),
+          ],
+        ),
+      );
+      await monterAbsences(
+        tester,
+        PlanningPage(semaineInitiale: lundi),
+        port: port,
+        taille: const Size(1440, 3000),
+        plus: plus(),
+      );
+      await _toucher(
+        tester,
+        find.bySemanticsLabel(t.commun.listes.actionsDe(objet: 'Ta')).first,
+      );
+      await _toucher(
+        tester,
+        find.text(t.absenceEleve.corriger.action(deClasse: deDevant('Ta'))),
+      );
+      expect(
+        _dit(t.absenceEleve.corriger.manque(prenoms: 'Bilal')),
+        findsOneWidget,
+      );
+      expect(find.text('Corriger la séance'), findsNothing);
+      await _toucher(tester, find.byKey(FeuilleCorrectionSeance.cleNoter));
+      expect(find.byType(FeuilleAbsenceEleve), findsOneWidget);
+      expect(port.gestes, isEmpty);
     });
   });
 

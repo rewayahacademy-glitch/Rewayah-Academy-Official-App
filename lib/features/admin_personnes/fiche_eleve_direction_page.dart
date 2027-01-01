@@ -739,6 +739,7 @@ class _SectionPresences extends StatelessWidget {
             s.mesure ?? _depuisEtat(s.etat),
             retardMinutes: s.retardMinutes,
             minutesConnectees: s.minutesConnectees,
+            corrigePar: s.corrigePar,
           ) ??
           t.presence.inconnu,
       ?phraseCorrection(s.corrigePar),

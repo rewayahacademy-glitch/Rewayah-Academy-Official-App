@@ -1353,6 +1353,8 @@
     "refusConfigurationDetail": "Ce n'est pas votre appareil\u00a0: le service de visioconférence n'est pas branché. L'équipe le sait.",
     "refusReseau": "La salle n'a pas pu s'ouvrir",
     "refusReseauDetail": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vérifiez votre connexion, puis réessayez.",
+    "refusEntree": "La salle n'a pas pu s'ouvrir",
+    "refusEntreeDetail": "Ce n'est pas votre connexion\u00a0: la salle n'a pas reconnu votre entrée. Attendez une minute, puis réessayez. Si rien ne change, écrivez à la direction.",
     "refusLienMedia": "La connexion audio et vidéo n'a pas abouti",
     "refusLienMediaDetail": "Rewayah a bien ouvert la salle, mais la liaison audio et vidéo de cet appareil n'a pas pu s'établir. Réessayez ; si rien ne change, fermez l'application puis rouvrez-la, ou passez sur un autre réseau.",
     "refusMateriel": "Aucun micro utilisable sur cet appareil",
@@ -1407,7 +1409,7 @@
     "reconnectee": "De retour",
     "sortie": "A quitté le cours",
     "absente": "Absence",
-    "excusee": "Absent, prévenu",
+    "excusee": "Absence excusée",
     "confirmationEnAttente": "À confirmer",
     "corrigeParDirection": "corrigé par la direction",
     "corrigeParEnseignant": "corrigé par l'enseignant",
@@ -7101,7 +7103,8 @@
         "titre": "Affecter un enseignant",
         "intro": "La classe {nom} attend son enseignant. Dès qu'il est affecté, ses séances sont posées et les familles reçoivent la date de la première séance.",
         "aide": "L'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n'est pas exigée : si elle manque, on vous le dit.",
-        "enCoursMaintenant": "C'est fait. Un cours est en ce moment : le nouvel enseignant peut entrer dans la salle tout de suite, il est prévenu.",
+        "enCoursMaintenantLimite": "C'est fait. Un cours est en ce moment : le nouvel enseignant est prévenu. Il peut entrer jusqu'à {heure}.",
+        "enCoursTropTard": "C'est fait pour les prochains cours. Le cours en ce moment ne peut plus lui être confié : il reste moins de cinq minutes pour y entrer.",
         "enCoursTenue": "C'est fait. L'enseignant actuel est dans la salle : il finit ce cours, le nouveau commence au prochain.",
         "enCoursOccupe": "C'est fait pour les prochains cours. Le nouvel enseignant donne un autre cours en ce moment : désignez un remplaçant pour celui-ci dans le planning.",
         "sansDisponibilite": "Enseignant affecté. Attention : il n'a pas déclaré de disponibilité à l'horaire de cette classe. Prévenez-le.",
@@ -8355,7 +8358,7 @@
         "presents": "Présent",
         "retards": "En retard",
         "absents": "Absent",
-        "excuses": "Absent, prévenu",
+        "excuses": "Excusé",
         "dernieres": "Dernières séances"
       },
       "progression": {
@@ -21657,6 +21660,7 @@
         "date_fermee": "La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.",
         "periode_invalide": "Ces jours ne vont pas : le dernier jour ne peut pas être avant le premier, et l'absence ne peut être ni trop ancienne ni trop lointaine.",
         "periode_trop_longue": "Une absence dure au plus {jours} jours.",
+        "absences_manquantes": "Une séance à plusieurs élèves : notez d'abord l'absence de chacun. Il manque : {eleves}.",
         "absence_deja_notee": "Une absence est déjà notée sur ces jours : modifiez-la.",
         "eleve_present": "Un élève est venu à cette séance : elle ne peut pas être corrigée ainsi.",
         "date_deja_fixee": "Cette séance a déjà une nouvelle date.",
@@ -24262,7 +24266,7 @@
         "absentMasculin": "Absent",
         "absentFeminin": "Absente",
         "absentNeutre": "Non suivie",
-        "excusee": "Absent, prévenu"
+        "excusee": "Absence excusée"
       },
       "paiement": {
         "titre": "Paiement du mois",
@@ -25548,7 +25552,6 @@
     "enfantNeutre": "Pas de cours ce jour-là : ton absence était annoncée.",
     "section": {
       "aucune": "Aucune absence annoncée.",
-      "erreur": "Les absences ne se lisent pas pour l'instant.",
       "noter": "Noter une absence",
       "modifier": "Modifier",
       "par": "Notée par {nom}",
@@ -25575,15 +25578,19 @@
       "modifiee": "L'absence est modifiée.",
       "annulee": "L'absence est annulée : l'élève est attendu en cours.",
       "aucunEleve": "Cette séance n'a aucun élève.",
-      "lecture": "Les absences ne se lisent pas pour l'instant. Réessayez."
+      "lecture": "Les absences ne se lisent pas pour l'instant. Réessayez.",
+      "resteSansCours": "{fait} Le cours du {date} reste noté « Pas de cours »."
     },
     "corriger": {
       "action": "Corriger : élève absent, prévenu {deClasse}",
       "titre": "L'élève avait prévenu",
-      "phrase": "La séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
       "bouton": "Corriger la séance",
       "fait": "La séance est corrigée.",
-      "motif": "La famille avait prévenu."
+      "motif": "La famille avait prévenu.",
+      "phraseNom": "{prenom} avait prévenu : la séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
+      "phrasePlusieurs": "Les élèves de cette séance avaient tous prévenu : {prenoms}. L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
+      "manque": "Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.",
+      "reportAnnonce": "La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction."
     },
     "action": "Noter l'absence d'un élève {deClasse}",
     "planning": {
@@ -25604,6 +25611,7 @@
       "presentQuand": "{quand} : {eleve} est de nouveau attendu dans la classe {classe}.",
       "corrigee": "Votre séance est corrigée : l'élève avait prévenu, l'absence est retirée de votre compte.",
       "corrigeeQuand": "{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer."
-    }
+    },
+    "viendra": "Si l'élève vient quand même, vous serez prévenu."
   }
 }

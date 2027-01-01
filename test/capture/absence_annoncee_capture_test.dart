@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
+import 'package:rewayah_academy/features/absences_eleve/correction_seance.dart';
 import 'package:rewayah_academy/features/absences_eleve/section_absences_eleve.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';
 import 'package:rewayah_academy/features/journee/ses_eleves.dart';
@@ -114,7 +115,12 @@ void main() {
         await monterAbsences(
           tester,
           PlanningPage(semaineInitiale: lundi),
-          port: FauxAbsencesEleve(_lues()),
+          port: FauxAbsencesEleve(
+            AbsencesLues(
+              eleves: <EleveEtAbsences>[eleveEssai('Amina')],
+              reportAnnonce: true,
+            ),
+          ),
           theme: theme,
           taille: Size(largeur, 1100),
           plus: <Override>[
@@ -163,6 +169,37 @@ void main() {
         );
         await laisserAbsences(tester);
         await capturerVue(tester, 'corriger-$suite');
+      });
+
+      testWidgets('corriger-plusieurs-$suite', (WidgetTester tester) async {
+        await preparer(tester);
+        await monterAbsences(
+          tester,
+          Consumer(
+            builder: (BuildContext context, WidgetRef ref, Widget? _) =>
+                Scaffold(
+                  body: TextButton(
+                    key: const ValueKey<String>('ouvrir'),
+                    onPressed: () =>
+                        ouvrirCorrectionSeance(context, ref, seanceId: 's3'),
+                    child: const SizedBox(width: 80, height: 48),
+                  ),
+                ),
+          ),
+          port: FauxAbsencesEleve(
+            AbsencesLues(
+              eleves: <EleveEtAbsences>[
+                eleveEssai('Amina', absences: <AbsenceEleve>[absenceEssai()]),
+                eleveEssai('Sirine'),
+              ],
+            ),
+          ),
+          theme: theme,
+          taille: Size(largeur, 640),
+        );
+        await tester.tap(find.byKey(const ValueKey<String>('ouvrir')));
+        await laisserAbsences(tester);
+        await capturerVue(tester, 'corriger-plusieurs-$suite');
       });
 
       testWidgets('enseignante-$suite', (WidgetTester tester) async {

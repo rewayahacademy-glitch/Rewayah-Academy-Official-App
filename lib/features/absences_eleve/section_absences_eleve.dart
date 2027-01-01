@@ -68,7 +68,7 @@ class SectionAbsencesEleve extends ConsumerWidget {
           Wrap(
             spacing: AppSpacing.lg,
             children: <Widget>[
-              Text(s.erreur, style: muet),
+              Text(t.absenceEleve.feuille.lecture, style: muet),
               LienFleche(
                 libelle: t.commun.reessayer,
                 fleche: false,

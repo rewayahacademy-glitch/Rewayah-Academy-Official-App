@@ -13,6 +13,9 @@ class FauxAbsencesEleve implements PortAbsencesEleve {
   /// Le refus a rendre.
   String? refus;
 
+  /// Un cours passe qui reste sans cours apres le geste.
+  DateTime? resteSansCours;
+
   /// Les gestes envoyes, en clair.
   final List<String> gestes = <String>[];
 
@@ -24,11 +27,16 @@ class FauxAbsencesEleve implements PortAbsencesEleve {
     cles.add(cle);
     final String? r = refus;
     if (r != null) throw GesteRefuse(r, const <String, Object?>{'jours': 30});
-    return lireReponse(const <String, dynamic>{
+    return lireReponse(<String, dynamic>{
       'ok': true,
       'code': 'fait',
       'params': <String, dynamic>{},
-      'donnees': <String, dynamic>{},
+      'donnees': <String, dynamic>{
+        'sansCours': <Object>[
+          if (resteSansCours case final DateTime d)
+            <String, dynamic>{'id': 's', 'debut': d.toIso8601String()},
+        ],
+      },
     });
   }
 
