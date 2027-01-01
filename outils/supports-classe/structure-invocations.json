@@ -84,8 +84,8 @@
     "partie": "Part",
     "revision": "Review",
     "sous": "Words for every day",
-    "eleve": ["Look at the picture. It shows you when to say the words.", "Say them with your teacher, then on your own.", "During the day, say them when the moment comes. That is how they stay with you."],
-    "enseignant": ["Name the moment, then say the words, so the student learns both.", "First, go over the ones already learned.", "Turn the page when the words come without reading."],
+    "eleve": ["The picture shows you when to say the words.", "Say them with your teacher, then on your own.", "Say them in the day, when the moment comes. Then they stay with you."],
+    "enseignant": ["Name the moment, then say the words, so the student learns both.", "First, go over the ones already learned.", "Turn the page once it is known by heart."],
     "parties": [
       {
         "nom": "At the table",

@@ -13,7 +13,8 @@ import { annonce, fin, ouverture, texte } from "./annonces";
 import { assiette, BAS, BD, BG, boite, c, cadre, coins, DR, enTete, fenetre, G, haute, hautTete, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, parole, phrase, pied, pleine, posee, r2, rect, reperes, rond, rosace, t, taillePour, TEXTE, TITRE, ARABE, COURANTE, tete, teteFine, trait, versetsDe } from "./dessin";
 import { allonger, Ecriture, mesurer, Place, ramasser, Traits } from "./ligne";
 import type { Age, Classe, Lecture, Sourate, Unite } from "./classe";
-import { dessin, Langue, Livre3, livreEn, NOMS } from "./illustre";
+import { dessin, Livre3, NOMS } from "./illustre";
+import { arabe, coupees, dire, place as placeDe, retourner } from "./langue";
 import type { Qui } from "../supports/classe/figures";
 
 // ───────── Le Coran ─────────
@@ -46,7 +47,7 @@ const TAILLE_RAPPEL = 60, rappeler = ({ large, trace }: Rappel) => {
   return z + trait(G, 190, DR, 190, c.filet, 2.4);
 };
 /** Au bas des deux pages d'une coupe, hors du cadre du Coran, après les versets (pilote, 24/12/2026) : sur la première, que la phrase n'est pas finie ; sur la seconde, ce qu'est le rappel. */
-const AU_BAS = { suite: ["La phrase continue", "à la page suivante."], rappel: ["Un rappel pour les yeux :", "on ne le récite pas."] }, direAuBas = (q: keyof typeof AU_BAS) => AU_BAS[q].map((x, i) => t(x, G, 1636 + i * 40, 34, c.doux, { a: "start" })).join("");
+const AU_BAS = { suite: ["La phrase continue", "à la page suivante."], rappel: ["Un rappel pour les yeux :", "on ne le récite pas."] }, direAuBas = (q: keyof typeof AU_BAS) => retourner(500, () => phrase(coupees(AU_BAS[q], AU_BAS[q].join(" "), 400), G, 1636, 34, c.doux, { a: "start" }, 40 / 34));
 /** `rappel` : le verset à rappeler en haut de la page, quand elle suit une coupe. `tourne` : la page finit à cette coupe, et la phrase continue sur la suivante. `lecon` : la même page, ligne pour ligne, dans « Les sourates courtes » : la leçon en haut, à la place du juz ; et les endroits où deux règles s'entendent (`marques`), dits au bas de la page. */
 export const pageCoran = (S: Sourate, L: number[][], { em, debut, n, rappel, tourne, lecon, marques = {} }: { em: number; debut: boolean; n: number; rappel?: Rappel; tourne?: boolean; lecon?: string; marques?: Record<string, [number, ...Endroit][]> }) => {
   const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + (lecon ? t(lecon, G, y, debut ? 24 : 30, c.surFort, { a: "start", f: TITRE, g: 700 }) : t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" })), vues = new Set<number>(), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : rappel ? HAUTS.rappel : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc, E = L.map((l) => morceaux(S, l)), base = h / 2 + assiette(E.flatMap((X) => X.flatMap((m) => m.mot ?? [])), h, em);
@@ -59,10 +60,10 @@ export const pageCoran = (S: Sourate, L: number[][], { em, debut, n, rappel, tou
     if (lecon) for (const v of new Set(P.map((p) => p.v!))) for (const r of [8, 9]) { const M = (marques[`${S.s}:${v}`] ?? []).filter((m) => m[0] === r).map((m) => m.slice(1) as Endroit), z = M.length ? surligner(M, P.filter((p) => p.v === v), G, y + base, em, r === 9 ? c.long : c.regle) : ""; if (z) vues.add(r); s += z; }
     s += posee(P, G, y + base, em);
   });
-  return s + pied(n, debut && S.s === 1 ? "fr" : undefined) + (tourne ? direAuBas("suite") : rappel ? direAuBas("rappel") : "") + legende(vues);
+  return s + pied(n, debut && S.s === 1) + (tourne ? direAuBas("suite") : rappel ? direAuBas("rappel") : "") + legende(vues);
 };
 /** Au bas de la page d'une sourate : ce que dit chaque couleur. Elle ne se dit que si on la voit. */
-const legende = (vues: Set<number>) => ([[8, c.regle, "noun ou tanwin"], [9, c.long, "allongement long"]] as const).filter(([r]) => vues.has(r)).map(([r, coul, m]) => (r === 8 ? rect(G, 1626, 30, 30, coul, 6) + t(m, G + 44, 1650, 25, c.doux, { a: "start" }) : rect(DR - 30, 1626, 30, 30, coul, 6) + t(m, DR - 44, 1650, 25, c.doux, { a: "end" }))).join("");
+const legende = (vues: Set<number>) => retourner(500, () => ([[8, c.regle, "noun ou tanwin"], [9, c.long, "allongement long"]] as const).filter(([r]) => vues.has(r)).map(([r, coul, m]) => (r === 8 ? rect(G, 1626, 30, 30, coul, 6) + t(m, G + 44, 1650, 25, c.doux, { a: "start" }) : rect(DR - 30, 1626, 30, 30, coul, 6) + t(m, DR - 44, 1650, 25, c.doux, { a: "end" }))).join(""));
 
 // ───────── Les livres de lecture ─────────
 export type Lu = "lettres" | "voyelles" | "lecture" | "sourates";
@@ -160,7 +161,7 @@ const etirer = (R: Rang[], place: number, e: number, aere = false) => {
 
 type Reste = { n: number; rangees: Record<string, number[]>; tailles: Record<string, number>; marques?: Record<string, Endroit[]>; sansPoints?: [number, number]; versets?: string };
 /** Ce qui se dit une fois, au bas de la page où on le voit la première fois : [leçon, ligne]. */
-const dire = (ou: [number, number] | undefined, u: Unite, a: number, b: number) => ou?.[0] === u.s && ou[1] >= a && ou[1] <= b;
+const premiereFois = (ou: [number, number] | undefined, u: Unite, a: number, b: number) => ou?.[0] === u.s && ou[1] >= a && ou[1] <= b;
 /**
  * Les lignes d'écriture d'une phrase dans sa carte. Un signe d'arrêt est tout en haut d'un mot, et c'est lui qu'on apprend à voir (leçon 44) : il ne colle pas au bord (pilote, 25/12/2026). Toutes les rangées
  * descendent ensemble, ou montent, tant qu'il reste de l'air de l'autre côté ; après, la première seule se rapproche des autres. Dans une carte trop basse, l'encre est au milieu.
@@ -173,8 +174,9 @@ const assises = (X: string[], R: [number, number][], y: number, H1: number, em: 
 };
 /** Un petit titre, au milieu de la page. Quand sa règle a un nom arabe, il est juste à côté, sur la même ligne, dans l'écriture de tous les jours : un titre pour l'enseignant, jamais une ligne à lire. */
 const petitTitre = (g: { t: string; r?: string }, y: number, taille: number, place = 1e4) => {
-  if (!g.r) return t(g.t, 500, y, taille, c.surLavis, { g: 700 }); const e = 32, A = Math.min(40, place / haute(g.r.split(" "), COURANTE)), a = largeur(g.r, A, COURANTE), k = Math.min(taille, (taille * (DR - G - e - a)) / largeur(g.t, taille, TEXTE, 700)), w = largeur(g.t, k, TEXTE, 700), x = 500 - (w + e + a) / 2;
-  return t(g.t, x, y, k, c.surLavis, { a: "start", g: 700 }) + t(g.r, x + w + e + a, place > 1e3 ? y + 2 : milieu(y - 38 + (GROUPE - place) / 2, place, A, g.r.split(" "), COURANTE), A, c.surLavis, { f: COURANTE, a: "start" });
+  if (!g.r) return t(g.t, 500, y, taille, c.surLavis, { g: 700 }); const nom = g.r, e = 32, A = Math.min(40, place / haute(g.r.split(" "), COURANTE)), a = largeur(g.r, A, COURANTE), k = Math.min(taille, (taille * (DR - G - e - a)) / largeur(g.t, taille, TEXTE, 700)), w = largeur(g.t, k, TEXTE, 700), x = 500 - (w + e + a) / 2;
+  if (!dire(g.t)) return t(nom, 500, place > 1e3 ? y + 2 : milieu(y - 38 + (GROUPE - place) / 2, place, A, nom.split(" "), COURANTE), A, c.surLavis, { f: COURANTE });
+  return retourner(500, () => t(g.t, x, y, k, c.surLavis, { a: "start", g: 700 }) + t(nom, x + w + e + a, place > 1e3 ? y + 2 : milieu(y - 38 + (GROUPE - place) / 2, place, A, nom.split(" "), COURANTE), A, c.surLavis, { f: COURANTE, a: "start" }));
 };
 /** Une page des lettres ou des voyelles : un seul tableau, le numéro de chaque ligne dans sa colonne, à droite. */
 const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
@@ -194,7 +196,7 @@ const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste
     }
     y += H1;
   });
-  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b), true);
+  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += retourner(500, () => rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" })); return s + pied(o.n, false, premiereFois(o.sansPoints, u, a, b), true);
 };
 
 /** Une page des chapitres 6 et 7. Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, sur une seule bande ; une phrase à nous est sur un fond blanc. */
@@ -216,7 +218,7 @@ const pageBandes = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Rest
     }
     y += H1 + P.e;
   }
-  return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b));
+  return s + pied(o.n, false, premiereFois(o.sansPoints, u, a, b));
 };
 
 /** Les vingt-huit lettres ensemble, chacune avec ses trois formes. */
@@ -232,7 +234,7 @@ const pageNoms = (u: Unite, n: number) => {
   const y0 = 108, T = 62, h = 237, l = (DR - G) / 3, N = u.noms!, em = Math.min(84, ...N.map(([, x]) => (l * 0.78) / large(x)));
   let s = cadre() + reperes(NOM.sourates, u.titre!) + coins(G, y0, DR - G, T + 6 * h, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t("L'enseignant montre une sourate, l'élève la récite", 500, y0 + 41, 28, c.surLavis, { g: 700 });
   for (let i = 0; i < 6; i++) s += trait(G, y0 + T + i * h, DR, y0 + T + i * h, c.filet); for (let i = 1; i < 3; i++) s += trait(G + i * l, y0 + T, G + i * l, y0 + T + 6 * h, c.filet);
-  N.forEach(([k, ar, nom, v], i) => { const cx = DR - ((i % 3) + 0.5) * l, y = y0 + T + Math.floor(i / 3) * h; s += t(ar, cx, milieu(y + 6, 128, em, N.map((x) => x[1])), em, c.encre, { f: ARABE }) + t(nom, cx, y + 168, 31, c.surLavis, { g: 700 }) + t(`${k} · ${v} versets`, cx, y + 204, 25, c.doux); });
+  N.forEach(([k, ar, nom, v], i) => { const cx = DR - ((i % 3) + 0.5) * l, y = y0 + T + Math.floor(i / 3) * h; s += t(ar, cx, milieu(y + 6, 128, em, N.map((x) => x[1])), em, c.encre, { f: ARABE }) + (arabe() ? "" : t(nom, cx, y + 168, 31, c.surLavis, { g: 700 })) + t(`${k} · ${v} versets`, cx, y + 204, 25, c.doux); });
   return s + rect(G, y0, DR - G, T + 6 * h, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + pied(n);
 };
 export const pageLue = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
@@ -263,50 +265,51 @@ export const MISE: Record<Age, { titre: [number, number, number, number]; phrase
 };
 /** Le titre du haut : sur une ligne, sinon sur deux, jamais plus ; aussi grand que l'âge le permet, et toujours un cran plus petit qu'à l'âge d'avant, même quand c'est la place qui commande. `titre` : la plus grande taille sur une ligne, la plus petite, la plus grande sur deux, la part de la place. */
 const titreDe = (dit: string, place: number, [un, moins, deux, part]: [number, number, number, number]): [number, string[]] => {
-  const seul = Math.floor(Math.min(un, (part * 100 * place) / largeur(dit, 100, TITRE, 700))); if (seul >= moins) return [seul, [dit]]; const enDeux = (k: number) => lignesDe(dit, place, k, { f: TITRE, g: 700 });
+  const seul = Math.floor(Math.min(un, (part * 100 * place) / largeur(dit, 100, TITRE, 700))); if (seul >= moins) return [seul, coupees([dit], dit, place)]; const enDeux = (k: number) => lignesDe(dit, place, k, { f: TITRE, g: 700 });
   let k = 52; while (k > 24 && enDeux(k).length > 2) k--; const T = Math.min(deux, Math.floor(part * k)); return [T, enDeux(T)];
 };
 /** Où commence et où finit une ligne de la parole, qui remplit cette part de la page. */
 export const bordsParole = (part: number): [number, number] => { const l = ((DR - G) * part) / 2, m = (G + DR) / 2; return [m - l, m + l]; };
-const FOIS: Record<Langue, string[]> = { fr: ["", "une fois", "", "trois fois"], en: ["", "once", "", "three times"] };
-const goutte = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -17 C 10 -5, 11 2, 11 4 A 11 11 0 1 1 -11 4 C -11 2, -10 -5, 0 -17 Z" fill="#86D0FF" stroke="#2F86C5" stroke-width="2.4"/></g>`;
+const FOIS = ["", "une fois", "", "trois fois"];
+const goutte = (x: number, y: number, k: number) => `<g transform="translate(${placeDe(x)} ${y}) scale(${k})"><path d="M0 -17 C 10 -5, 11 2, 11 4 A 11 11 0 1 1 -11 4 C -11 2, -10 -5, 0 -17 Z" fill="#86D0FF" stroke="#2F86C5" stroke-width="2.4"/></g>`;
 /** « trois fois » : autant de gouttes, ou de ronds, puis les mots. */
-const fois = (n: number, eau: boolean, langue: Langue, cx: number, y: number) => { const m = FOIS[langue][n], l = largeur(m, 34, undefined, 700), p = 40, x = cx - (n * p + 12 + l) / 2; return Array.from({ length: n }, (_, i) => (eau ? goutte(x + p * (i + 0.5), y - 9, 1.05) : rond(x + p * (i + 0.5), y - 12, 12, c.accent))).join("") + t(m, x + n * p + 12, y, 34, c.encre, { a: "start", g: 700 }); };
+const fois = (n: number, eau: boolean, cx: number, y: number) => retourner(cx, () => { const m = FOIS[n], l = largeur(m, 34, undefined, 700), p = 40, x = cx - (n * p + 12 + l) / 2; return Array.from({ length: n }, (_, i) => (eau ? goutte(x + p * (i + 0.5), y - 9, 1.05) : rond(x + p * (i + 0.5), y - 12, 12, c.accent))).join("") + t(m, x + n * p + 12, y, 34, c.encre, { a: "start", g: 700 }); });
 /** Un dessin dans son cadre : debout sur le bas du cadre, aussi grand que possible. `monte` : la part du vide qui passe sous lui, pour une scène qui a son propre sol. */
-export const image = (n: string, q: Qui, langue: Langue, x: number, y: number, l: number, haut: number, monte = 0) => { const { svg, vue } = dessin(n, q, langue), [vx, vy, vl, vh] = vue, k = Math.min(l / vl, haut / vh), h = haut - (haut - vh * k) * monte; return `<g data-dessin="1" transform="translate(${(x + (l - vl * k) / 2 - vx * k).toFixed(2)} ${(y + h - vh * k - vy * k).toFixed(2)}) scale(${k.toFixed(4)})">${svg}</g>`; };
+export const image = (n: string, q: Qui, x0: number, y: number, l: number, haut: number, monte = 0) => { const x = placeDe(x0, l), { svg, vue } = dessin(n, q), [vx, vy, vl, vh] = vue, k = Math.min(l / vl, haut / vh), h = haut - (haut - vh * k) * monte; return `<g data-dessin="1" transform="translate(${(x + (l - vl * k) / 2 - vx * k).toFixed(2)} ${(y + h - vh * k - vy * k).toFixed(2)}) scale(${k.toFixed(4)})">${svg}</g>`; };
 export const forme = (n: string, q: Qui) => { const [, , l, h] = dessin(n, q).vue; return l / h; };
 
 /** Le dessin garde au moins un cinquième de la page. */
 export const DESSIN_MIN = 330;
 /** Avec « Lecture et sens », une parole longue ne laissait presque rien au dessin : elle prend alors les coupes de l'âge au-dessus, moins de lignes, toujours aussi longues ; le reste de la page ne change pas. */
+/** En arabe, la lecture en lettres latines et le sens ne s'écrivent pas ; leur place reste, pour que chacun voie la même page en salle. */
 /** `i` : le rang de la page parmi celles d'`illustres.json` ; `n` : son numéro dans le livre, avec les pages de structure. */
-export const pageIllustree = (I: Classe["illustres"], livre: Livre3, langue: Langue, i: number, age: Age, q: Qui, lire: boolean, n = i + 1) => {
-  const ages = (["enfants", "adolescents", "adultes"] as Age[]).slice(["enfants", "adolescents", "adultes"].indexOf(age)), toutes = ages.map((coupes) => () => mettre(I, livre, langue, i, age, q, lire, coupes, n)); let mieux = toutes[0]();
+export const pageIllustree = (I: Classe["illustres"], livre: Livre3, i: number, age: Age, q: Qui, lire: boolean, n = i + 1) => {
+  const ages = (["enfants", "adolescents", "adultes"] as Age[]).slice(["enfants", "adolescents", "adultes"].indexOf(age)), toutes = ages.map((coupes) => () => mettre(I, livre, i, age, q, lire, coupes, n)); let mieux = toutes[0]();
   for (const suivante of toutes.slice(1)) { if (mieux.dessin >= DESSIN_MIN) break; const p = suivante(); if (p.dessin > mieux.dessin) mieux = p; } return mieux.page;
 };
-const mettre = (I: Classe["illustres"], livre: Livre3, langue: Langue, i: number, age: Age, q: Qui, lire: boolean, coupes: Age, n: number) => {
-  const { titre, pages } = livreEn(I, livre, langue), P = pages[i], M = MISE[age], W = DR - G, e = 14, y0 = 180, eau = livre === "ablutions", court = livre === "invocations"; let s = "";
+const mettre = (I: Classe["illustres"], livre: Livre3, i: number, age: Age, q: Qui, lire: boolean, coupes: Age, n: number) => {
+  const { titre, pages } = I.livres[livre], P = pages[i], M = MISE[age], W = DR - G, e = 14, y0 = 180, eau = livre === "ablutions", court = livre === "invocations"; let s = "";
   // En haut : dans les invocations, ce que l'on fait (« Au réveil, on dit : ») ; ailleurs, le moment, et la phrase vient sous le dessin.
-  const place = W - largeur(titre, 28) - 40, dit = court ? P.geste : P.moment, [T0, L0] = titreDe(dit, place, M.titre); s += rect(0, 0, LARGE, 160, c.fort) + phrase(L0, G, 80 + T0 * 0.37 - ((L0.length - 1) * T0 * 1.25) / 2, T0, c.surFort, { a: "start", f: TITRE, g: 700 }, 1.25) + t(titre, DR, 98, 28, c.douxFort, { a: "end" });
-  type Bloc = { h: number; dessine: (y: number, h: number) => string }; const H: Bloc[] = [], boiteTexte = (L: { l: string[]; T: number; coul: string; o?: Parameters<typeof t>[5]; avant?: number }[], plus = 0, bas?: (y: number) => string, marge = 28): Bloc => { const h = L.reduce((n, x) => n + x.l.length * x.T * 1.32 + (x.avant ?? 0), 0) + 2 * marge + plus; return { h, dessine: (y, H1) => { let z = rect(BG, y, BD - BG, H1, c.autre, 30), k = y + (H1 - h) / 2 + marge; for (const x of L) { k += x.avant ?? 0; z += phrase(x.l, 500, k + x.T * 0.94, x.T, x.coul, x.o, 1.32); k += x.l.length * x.T * 1.32; } return z + (bas?.(k) ?? ""); } }; };
-  if (P.passage) { const ar = I.paroles.takbir.ar, k = M.passage, em = 2 * k, x = 650 + (66 - em) * 2, L = lignesDe(P.passage, x - G - 40, k); H.push({ h: Math.max(em * 1.7, L.length * k * 1.27 + 40), dessine: (y, h) => rect(BG, y, BD - BG, h, c.autre, 30) + rect(x, y + 10, BD - x - 10, h - 20, c.bande, 22) + phrase(L, G + 8, y + h / 2 + k * 0.36 - ((L.length - 1) * k * 1.27) / 2, k, c.encre, { a: "start" }, 1.27) + parole(ar, x + 28, BD - 38, milieu(y, h, em, ar.split(" "), COURANTE), em) }); }
+  const place = W - largeur(titre, 28) - 40, dit = court ? P.geste : P.moment, [T0, L0] = titreDe(dit, place, M.titre); s += retourner(500, () => rect(0, 0, LARGE, 160, c.fort) + phrase(L0, G, 80 + T0 * 0.37 - ((L0.length - 1) * T0 * 1.25) / 2, T0, c.surFort, { a: "start", f: TITRE, g: 700 }, 1.25) + t(titre, DR, 98, 28, c.douxFort, { a: "end" }));
+  type Bloc = { h: number; dessine: (y: number, h: number) => string }; const H: Bloc[] = [], boiteTexte = (L: { l: string[]; T: number; coul: string; o?: Parameters<typeof t>[5]; avant?: number; latin?: boolean }[], plus = 0, bas?: (y: number) => string, marge = 28): Bloc => { const h = L.reduce((n, x) => n + x.l.length * x.T * 1.32 + (x.avant ?? 0), 0) + 2 * marge + plus; return { h, dessine: (y, H1) => { const tait = (x: { latin?: boolean }) => !!x.latin && arabe(); let z = L.every(tait) ? "" : rect(BG, y, BD - BG, H1, c.autre, 30), k = y + (H1 - h) / 2 + marge; for (const x of L) { k += x.avant ?? 0; if (!tait(x)) z += phrase(x.l, 500, k + x.T * 0.94, x.T, x.coul, x.o, 1.32); k += x.l.length * x.T * 1.32; } return z + (bas?.(k) ?? ""); } }; };
+  if (P.passage) { const ar = I.paroles.takbir.ar, k = M.passage, em = 2 * k, x = 650 + (66 - em) * 2, L = lignesDe(P.passage, x - G - 40, k); H.push({ h: Math.max(em * 1.7, L.length * k * 1.27 + 40), dessine: (y, h) => retourner(500, () => rect(BG, y, BD - BG, h, c.autre, 30) + rect(x, y + 10, BD - x - 10, h - 20, c.bande, 22) + phrase(L, G + 8, y + h / 2 + k * 0.36 - ((L.length - 1) * k * 1.27) / 2, k, c.encre, { a: "start" }, 1.27) + parole(ar, x + 28, BD - 38, milieu(y, h, em, ar.split(" "), COURANTE), em)) }); }
   const seul = P.dessin === "ordre" || P.dessin === "unites", iDessin = H.length; H.push({ h: 0, dessine: () => "" });
-  if (!court) { const T = P.parole ? M.avant : M.phrase, L = lignesDe(P.geste, W - 24, T), f = !P.parole && P.fois; H.push(boiteTexte([{ l: L, T, coul: c.encre }], f ? 58 : 0, f ? (y) => fois(f, eau, langue, 500, y + 44) : undefined, P.parole ? 20 : 32)); }
+  if (!court) { const T = P.parole ? M.avant : M.phrase, L = lignesDe(P.geste, W - 24, T), f = !P.parole && P.fois; H.push(boiteTexte([{ l: L, T, coul: c.encre }], f ? 58 : 0, f ? (y) => fois(f, eau, 500, y + 44) : undefined, P.parole ? 20 : 32)); }
   const texteBas: Parameters<typeof boiteTexte>[0] = []; let femme: Bloc | null = null;
   if (P.parole) {
     const R = I.paroles[P.parole], [em0, coupees, part0] = R.lignes[coupes], L = coupees.map((l) => l.replace(/\s+/g, " ").trim()), k0 = coupes === age ? 1 : Math.max(1, M.large / part0), em = em0 * k0, [g0, d0] = bordsParole(part0 * k0), f = R.coran ? ARABE : COURANTE; // une demande qui est un verset du Coran garde l'écriture du Moushaf
     L.forEach((l) => H.push({ h: em * 1.5 + 34, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + parole(l, g0, d0, milieu(y, h, em, l.split(" "), f), em, f) }));
-    if (P.fois) H.push({ h: 58, dessine: (y, h) => fois(P.fois!, eau, langue, 500, y + h / 2 + 12) });
-    if (P.noteAr) { const ar = P.noteAr, m = taillePour([ar], 420 * M.large, 2.8 * M.passage); femme = { h: 4 * M.passage, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + t(P.note!, G + 8, y + h / 2 + 11, M.passage, c.encre, { a: "start" }) + parole(ar, DR - 10 - 430, DR - 10, milieu(y, h, m, ar.split(" "), COURANTE), m) }; H.push(femme); }
-    if (lire) texteBas.push({ l: lignesDe(R.lit, W - 40, M.lit), T: M.lit, coul: c.accent }, { l: lignesDe(langue === "fr" ? R.fr : I.en.paroles[P.parole].sens, W - 40, M.sens, { g: 500 }), T: M.sens, coul: c.encre, o: { g: 500 }, avant: 8 }); if (lire && P.noteLit) texteBas.push({ l: lignesDe(`${P.note} ${P.noteLit}`, W - 40, 33), T: 33, coul: c.accent, avant: 10 });
+    if (P.fois) H.push({ h: 58, dessine: (y, h) => fois(P.fois!, eau, 500, y + h / 2 + 12) });
+    if (P.noteAr) { const ar = P.noteAr, m = taillePour([ar], 420 * M.large, 2.8 * M.passage); femme = { h: 4 * M.passage, dessine: (y, h) => retourner(500, () => rect(BG, y, BD - BG, h, c.bande, 30) + t(P.note!, G + 8, y + h / 2 + 11, M.passage, c.encre, { a: "start" }) + parole(ar, DR - 10 - 430, DR - 10, milieu(y, h, m, ar.split(" "), COURANTE), m)) }; H.push(femme); }
+    if (lire) texteBas.push({ l: lignesDe(R.lit, W - 40, M.lit), T: M.lit, coul: c.accent, latin: true }, { l: lignesDe(R.fr, W - 40, M.sens, { g: 500 }), T: M.sens, coul: c.encre, o: { g: 500 }, avant: 8, latin: true }); if (lire && P.noteLit) texteBas.push({ l: lignesDe(`${P.note} ${P.noteLit}`, W - 40, 33), T: 33, coul: c.accent, avant: 10, latin: true });
   }
   if (P.note && !P.noteAr) texteBas.push({ l: lignesDe(P.note, W - 40, M.note, { g: 500 }), T: M.note, coul: c.doux, o: { g: 500 }, avant: texteBas.length ? 12 : 0 }); if (texteBas.length) H.push(boiteTexte(texteBas));
   // Le dessin prend la place qui reste, sans dépasser sa propre forme ; s'il en reste encore, les bandes et les textes respirent, puis le cadre du dessin monte jusqu'en haut : aucune page ne finit sur un vide.
   const pris = H.reduce((n, b) => n + b.h, 0) + e * (H.length - 1), reste = BAS - y0 - pris, plein = seul ? 1e4 : W / forme(P.dessin, q) + 56, juste = Math.min(reste, Math.max(plein, 520)), libre = Math.min(60, (reste - juste) / (H.length - 1 || 1)), hd = reste - libre * (H.length - 1);
-  H[iDessin] = { h: hd, dessine: (y, h) => (P.dessin === "unites" ? cinqPrieres(I, langue, age, y, h) : P.dessin === "ordre" ? neufGestes(I, q, langue, y, h) : fenetre(BG, y, BD - BG, h, [34, 34, 34, 34], c.lavis, image(P.dessin, q, langue, G, y + 14, W, h - 14, court && P.dessin !== "eternuer" ? 0.4 : 0))) };
-  let y = y0; H.forEach((b, k) => { const h = b.h + (k === iDessin ? 0 : libre); s += b.dessine(y, h); y += h + e; }); return { page: s + pied(n, i ? undefined : langue), dessin: hd };
+  H[iDessin] = { h: hd, dessine: (y, h) => (P.dessin === "unites" ? cinqPrieres(I, age, y, h) : P.dessin === "ordre" ? neufGestes(I, q, y, h) : fenetre(BG, y, BD - BG, h, [34, 34, 34, 34], c.lavis, image(P.dessin, q, G, y + 14, W, h - 14, court && P.dessin !== "eternuer" ? 0.4 : 0))) };
+  let y = y0; H.forEach((b, k) => { const h = b.h + (k === iDessin ? 0 : libre); s += b.dessine(y, h); y += h + e; }); return { page: s + pied(n, !i), dessin: hd };
 };
 /** Les cinq prières : un rond par unité. Le nom français, puis le nom arabe en lettres latines, dessous. */
-const cinqPrieres = (I: Classe["illustres"], langue: Langue, age: Age, y: number, h: number) => { const e = 14, p = (h - 4 * e) / 5, k = MISE[age].passage / 33; return I.unites.map(([nom, latin, n], i) => { const Y = y + i * (p + e), m = Y + p / 2; return rect(BG, Y, BD - BG, p, i % 2 ? c.autre : c.bande, 30) + t(langue === "fr" ? nom : I.en.unites[i], G + 14, m - 4, 44 * k, c.encre, { a: "start", f: TITRE, g: 700 }) + t(latin, G + 14, m + 44 * k, 31 * k, c.doux, { a: "start" }) + Array.from({ length: n }, (_, k) => rond(590 + k * 54, m, 18, c.accent)).join("") + t(String(n), DR - 34, m + 21 * k, 60 * k, c.surLavis, { f: TITRE, g: 700 }); }).join(""); };
+const cinqPrieres = (I: Classe["illustres"], age: Age, y: number, h: number) => retourner(500, () => { const e = 14, p = (h - 4 * e) / 5, k = MISE[age].passage / 33; return I.unites.map(([nom, latin, n], i) => { const Y = y + i * (p + e), m = Y + p / 2; return rect(BG, Y, BD - BG, p, i % 2 ? c.autre : c.bande, 30) + t(nom, G + 14, m - 4, 44 * k, c.encre, { a: "start", f: TITRE, g: 700 }) + t(latin, G + 14, m + 44 * k, 31 * k, c.doux, { a: "start" }) + Array.from({ length: n }, (_, k) => rond(590 + k * 54, m, 18, c.accent)).join("") + t(String(n), DR - 34, m + 21 * k, 60 * k, c.surLavis, { f: TITRE, g: 700 }); }).join(""); });
 /** Les neuf gestes des ablutions, dans l'ordre : le dessin de chaque page, en petit. */
-const neufGestes = (I: Classe["illustres"], q: Qui, langue: Langue, y: number, h: number) => { const e = 14, l = (BD - BG - 2 * e) / 3, p = (h - 2 * e) / 3, N = NOMS[langue]; return I.livres.ablutions.pages.filter((x) => x.dessin in N).map((x, i) => { const X = BG + (i % 3) * (l + e), Y = y + Math.floor(i / 3) * (p + e), n = x.fois ?? 0; return fenetre(X, Y, l, p - 92, [26, 26, 0, 0], c.lavis, image(x.dessin, q, langue, X + 12, Y + 10, l - 24, p - 102)) + coins(X, Y + p - 92, l, 92, [0, 0, 26, 26], c.bande) + t(`${i + 1}. ${N[x.dessin]}`, X + l / 2, Y + p - 54, 28, c.encre, { g: 700 }) + Array.from({ length: n }, (_, k) => goutte(X + l / 2 + (k - (n - 1) / 2) * 34, Y + p - 22, 0.8)).join(""); }).join(""); };
+const neufGestes = (I: Classe["illustres"], q: Qui, y: number, h: number) => { const e = 14, l = (BD - BG - 2 * e) / 3, p = (h - 2 * e) / 3, N = NOMS; return I.livres.ablutions.pages.filter((x) => x.dessin in N).map((x, i) => { const X = BG + (i % 3) * (l + e), Y = y + Math.floor(i / 3) * (p + e), n = x.fois ?? 0; return fenetre(X, Y, l, p - 92, [26, 26, 0, 0], c.lavis, image(x.dessin, q, X + 12, Y + 10, l - 24, p - 102)) + coins(X, Y + p - 92, l, 92, [0, 0, 26, 26], c.bande) + t(`${i + 1}. ${N[x.dessin]}`, X + l / 2, Y + p - 54, 28, c.encre, { g: 700 }) + Array.from({ length: n }, (_, k) => goutte(X + l / 2 + (k - (n - 1) / 2) * 34, Y + p - 22, 0.8)).join(""); }).join(""); };

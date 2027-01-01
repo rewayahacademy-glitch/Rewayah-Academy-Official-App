@@ -268,9 +268,20 @@ exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait
   dans aucune révision.
 - **Aucune phrase ajoutée ne dit une règle nouvelle** : seulement ce qu'une page du livre dit déjà. Ce qui manque de fond attend le directeur : `docs/current/SUPPORTS-BIBLIOTHEQUE/`.
 - **Tout se fait à voix haute ou avec les mains** : ni case à cocher, ni rond vide, rien qui ressemble à un bouton.
-- **L'anglais est écrit, il n'est pas servi** : il attend sa relecture, comme celui des autres pages (`--langues fr`).
+- **L'anglais est servi depuis le 01/01/2027**, avec l'arabe (« Les trois langues », plus bas).
 - **Les places gardées** : `avant` dit combien de pages le livre avait, et l'empreinte de ses fichiers d'alors. `pages-davant.js` en tire `pagesDAvant`, à la fin du catalogue : pour chaque ancienne page, la page d'aujourd'hui. `test/core/livres_classe/pages_d_avant_test.dart` la relit sur les fichiers servis.
 - `essais/structure.js` relit chaque page ajoutée, aux trois tailles, dans les deux dessins, avec et sans la lecture, dans les deux langues.
+
+## Les trois langues (directeur, 01/01/2027)
+
+« La traduction effective des supports : actuellement tout est en français, et rien ne suit la langue de l'app. »
+
+- **Une page se met en place une fois, en français.** L'anglais et l'arabe écrivent leurs phrases aux mêmes places : même numéro de page, même ligne, même mot du Coran, même dessin. En salle, chacun lit sa langue et le pointeur montre le même endroit. Le détail : `../supports-vivants/moteur/langue.ts`.
+- **Les phrases** : `mots-en.json`, `mots-ar.json` (et, pour l'anglais des livres dessinés, `illustres.json` et `structure-<livre>.json`), rangées sous la phrase française. « À dire » : `a-dire-langues.json`. Elles sont écrites dans la langue, pas traduites. **Aucun enseignant ne les a encore relues.**
+- **Une phrase française ajoutée ou changée** arrête les programmes tant que l'anglais et l'arabe manquent, ou ne tiennent pas à leur place.
+- **Un fichier par langue** (`…-en`, `…-ar`) : un appareil ne télécharge que la sienne. La liste est dans `lib/core/livres_classe/catalogue_langues.g.dart`.
+- **En arabe**, la lecture en lettres latines et le sens ne s'écrivent pas : leur place reste vide.
+- **Le piège** : `livres-application.js --catalogue` enlève la table `pagesDAvant` du catalogue. Relancer `pages-davant.js` ensuite, comme dans « Refaire les livres ».
 
 ## Quelle page, à quelle séance
 

@@ -18,7 +18,8 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 
-import '../../support/livres_du_site.dart' show fichiersDAvant;
+import '../../support/livres_du_site.dart'
+    show fichiersDAvant, livresAutresLangues;
 import '../../support/mushaf_15l.dart' show layoutMadina15DesTests;
 
 String _chemin(RessourceLivre r) => 'web/${(r.source as SourceWeb).chemin}';
@@ -130,6 +131,7 @@ void main() {
         <String>{
           for (final FichierLivre f in fichiersLivresClasse.values)
             if (f.ressource != null) _chemin(f.ressource!),
+          for (final RessourceLivre r in livresAutresLangues) _chemin(r),
           for (final String f in fichiersDAvant)
             if (f.startsWith('web/livres/classe-')) f,
         },

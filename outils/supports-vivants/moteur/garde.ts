@@ -3,7 +3,8 @@
  * Elle ne porte pas de numéro : les pages du livre gardent le leur. Quand un enseignant a relu, on change la phrase ici, et nulle part ailleurs.
  */
 import { el } from "./base";
-import type { Langue, Livre3 } from "./illustre";
+import type { Livre3 } from "./illustre";
+import type { Parle } from "./langue";
 
 type Age = "enfants" | "adolescents" | "adultes";
 /** Pour chaque livre : ce qu'il y a dedans, ce qui attend la relecture (`relire`) ou ce que le directeur a relu (`relu`), et la clé de lecture s'il en faut une (elle s'écrit sur le fond dont elle parle). */
@@ -27,7 +28,7 @@ const EN: Record<Livre3, { titre: string; sous: string; relire: string }> = {
 const AGES_EN: Record<Age, string> = { enfants: "Ages 6 to 13", adolescents: "Ages 14 to 17", adultes: "Adults" };
 
 /** La page, large de `W` points, dans les mêmes proportions que les pages illustrées. `dedans` : ce que porte l'arche. */
-export const pageDeGarde = (livre: string, age: Age, nomAge: string, dedans: Node, marque: string, W: number, langue: Langue = "fr"): HTMLElement => {
+export const pageDeGarde = (livre: string, age: Age, nomAge: string, dedans: Node, marque: string, W: number, langue: Parle = "fr"): HTMLElement => {
   const G = GARDES[livre], E = langue === "en" ? EN[livre as Livre3] : null, titre = E?.titre ?? G.titre, z = el("article", "garde-i"), a = el("div", "arche-i"), m = el("div", "marque-i"); z.style.setProperty("--x", `${W / 1000}px`); z.lang = langue; z.dir = "ltr";
   a.append(dedans); m.innerHTML = marque; m.append(el("span", "", "Rewayah Academy"));
   const nom = el("p", "nom-i", titre); if (titre.length > 16) nom.classList.add("long-i"); // un nom long tient sur sa ligne, un peu plus petit

@@ -147,12 +147,13 @@ class BandeDuMode extends StatelessWidget {
               sansMots: true,
             ),
           ),
-          FilterPill(
-            key: lectureKey,
-            libelle: t.livresClasse.lectureEtSens,
-            retenue: reglage.lecture,
-            onPress: () => onChange(reglage.avec(lecture: !reglage.lecture)),
-          ),
+          if (proposeLectureEtSens(reglage))
+            FilterPill(
+              key: lectureKey,
+              libelle: t.livresClasse.lectureEtSens,
+              retenue: reglage.lecture,
+              onPress: () => onChange(reglage.avec(lecture: !reglage.lecture)),
+            ),
         ],
       ],
     ),

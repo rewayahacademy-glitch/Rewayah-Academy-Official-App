@@ -146,6 +146,21 @@ class _PagePeinteEtat extends State<PagePeinte> {
 
   bool _sombre = false;
 
+  /// La police des phrases en arabe peut arriver apres la page : les textes se
+  /// recomposent avec elle.
+  int _polices = 0;
+
+  void _policeArrivee() {
+    _textes.liberer();
+    setState(() => _polices++);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_policeArrivee);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -165,6 +180,7 @@ class _PagePeinteEtat extends State<PagePeinte> {
 
   @override
   void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_policeArrivee);
     _textes.liberer();
     super.dispose();
   }
@@ -184,6 +200,7 @@ class _PagePeinteEtat extends State<PagePeinte> {
               page: widget.page,
               textes: _textes,
               sombre: _sombre,
+              polices: _polices,
             ),
           ),
         ),

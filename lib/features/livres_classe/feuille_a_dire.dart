@@ -192,12 +192,11 @@ class _Remarque extends StatelessWidget {
                   textes.titleMedium ?? const TextStyle(),
                 ),
               ),
-              textDirection: TextDirection.ltr,
             ),
           ),
           for (final String note in remarque.notes) ...<Widget>[
             Ecart.vSm,
-            Text.rich(_mixte(note, corps), textDirection: TextDirection.ltr),
+            Text.rich(_mixte(note, corps)),
           ],
         ],
       ),
@@ -220,11 +219,15 @@ String signesSurUneLettre(String texte) => texte.replaceAllMapped(
   (Match m) => '${m[1]}${m[2]!.startsWith('\u0653') ? 'ا' : 'ب'}${m[2]}',
 );
 
-/// L'arabe d'une phrase francaise : la police du Mushaf, un peu plus grande que
-/// le texte qui l'entoure.
+/// L'arabe d'une phrase francaise ou anglaise : la police du Mushaf, un peu plus
+/// grande que le texte qui l'entoure.
 final RegExp _arabe = RegExp(
   r'[\u0600-\u06FF\u08A0-\u08FF][\u0600-\u06FF\u08A0-\u08FF ]*',
 );
+
+/// Dans une phrase arabe, ce qui vient du livre : `a-dire.py` le met entre deux
+/// signes invisibles. Le reste a la police des phrases.
+final RegExp _encadre = RegExp(r'\u2068([^\u2069]*)\u2069');
 
 /// Le soukoun de tous les jours, sur une consonne : le nom d'une regle n'est pas
 /// du Coran, son ya final garde ses deux points. Dans un mot du Mushaf, ce signe
@@ -238,9 +241,12 @@ TextSpan _mixte(String brut, TextStyle style) {
     interligne: 1.4,
   );
   final List<InlineSpan> suite = <InlineSpan>[];
+  final bool phraseArabe = LocaleSettings.currentLocale == AppLocale.ar;
   int ici = 0;
-  for (final RegExpMatch m in _arabe.allMatches(texte)) {
-    final String mot = m[0]!.trimRight();
+  for (final RegExpMatch m in (phraseArabe ? _encadre : _arabe).allMatches(
+    texte,
+  )) {
+    final String mot = phraseArabe ? m[1]! : m[0]!.trimRight();
     if (m.start > ici) {
       suite.add(TextSpan(text: texte.substring(ici, m.start)));
     }
@@ -254,7 +260,7 @@ TextSpan _mixte(String brut, TextStyle style) {
                 .copyWith(color: style.color),
       ),
     );
-    ici = m.start + mot.length;
+    ici = phraseArabe ? m.end : m.start + mot.length;
   }
   suite.add(TextSpan(text: texte.substring(ici)));
   return TextSpan(style: style, children: suite);

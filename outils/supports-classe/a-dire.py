@@ -158,16 +158,52 @@ for p in fermees:
 for blocs in feuille.values():
     assert all(b["notes"] for b in blocs), [b["titre"] for b in blocs if not b["notes"]]
 
-octets = json.dumps({"format": 1, "parties": feuille}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-empreinte = hashlib.sha256(octets).hexdigest()
+
+
+ARABE = "\u0600-\u060b\u060d-\u061a\u061c-\u061e\u0620-\u06ff\u08a0-\u08ff"
+
+
+def encadrer(francais, arabe):
+    """Dans une phrase arabe, ce qui vient du livre (un mot, une lettre, un signe) se met entre U+2068 et U+2069 : l'application
+    l'ecrit dans la police du livre, et le reste dans celle de ses phrases. Ce sont les mots arabes de la phrase francaise ; un « و » colle devant reste a la phrase."""
+    mots = {m.strip() for m in re.findall(f"[{ARABE}][{ARABE} ]*", francais)}
+    if not mots:
+        return arabe
+    un = "|".join(re.escape(m) for m in sorted(mots, key=len, reverse=True))
+    return re.sub(f"(?<![{ARABE}])(و?)({un})(?![{ARABE}])", lambda m: f"{m[1]}\u2068{m[2]}\u2069", arabe)
+
+
+def traduite(langue):
+    """La meme feuille dans une autre langue (`a-dire-langues.json`) : les memes endroits, les memes remarques. Il n'en manque aucune."""
+    mots = json.loads((ici / "a-dire-langues.json").read_text(encoding="utf-8"))[langue]
+    dites = {t.replace("\u00a0", " ") for blocs in feuille.values() for b in blocs for t in [b["titre"], *b["notes"]]}
+    if dites != mots.keys():
+        sys.exit("\n".join([f"« A dire » n'est plus le meme en « {langue} » (a-dire-langues.json) :", *(f"  a ecrire : {t}" for t in sorted(dites - mots.keys())), *(f"  a enlever : {t}" for t in sorted(mots.keys() - dites))]))
+    d = lambda t: encadrer(t, mots[t.replace("\u00a0", " ")]) if langue == "ar" else mots[t.replace("\u00a0", " ")]
+    return {p: [{"ou": b["ou"], "titre": d(b["titre"]), "notes": [d(n) for n in b["notes"]]} for b in blocs] for p, blocs in feuille.items()}
+
+
+textes = {"fr": feuille, "en": traduite("en"), "ar": traduite("ar")}
 sortie = application / "web/livres"
 # L'application restee ouverte lit encore la feuille d'avant (anciens.json).
 anciens = json.loads((ici / "anciens.json").read_text(encoding="utf-8"))["fichiers"]
 for vieux in sortie.glob("a-dire-*.json"):
     if vieux.name not in anciens:
         vieux.unlink()
-fichier = f"livres/a-dire-{empreinte[:8]}.json"
-(application / "web" / fichier).write_bytes(octets)
+
+
+def ressource(langue, marge):
+    """Ecrit la feuille d'une langue, et rend sa ligne dans l'application. Le francais garde son nom."""
+    suffixe = "" if langue == "fr" else f"-{langue}"
+    octets = json.dumps({"format": 1, "parties": textes[langue]}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    empreinte = hashlib.sha256(octets).hexdigest()
+    fichier = f"livres/a-dire{suffixe}-{empreinte[:8]}.json"
+    (application / "web" / fichier).write_bytes(octets)
+    print(langue, len(octets), "octets")
+    lignes = [f"id: 'classe/a-dire{suffixe}',", "nature: NatureRessource.donnees,", f"source: SourceWeb('{fichier}'),", "empreinte:", f"    '{empreinte}',", f"taille: {len(octets)},"]
+    return "RessourceLivre(\n" + "".join(f"{marge}  {x}\n" for x in lignes) + f"{marge})"
+
+
 (application / "lib/core/livres_classe/feuille_enseignant_donnees.g.dart").write_text(
     f"""// Fichier ecrit par outils/supports-classe/a-dire.py (branche
 // claude/supports-vivants), depuis
@@ -177,17 +213,16 @@ fichier = f"livres/a-dire-{empreinte[:8]}.json"
 import '../livres/ressource_livre.dart';
 
 /// La feuille « A dire » de l'enseignant, pour tous les livres de classe.
-const RessourceLivre feuilleEnseignantClasse = RessourceLivre(
-  id: 'classe/a-dire',
-  nature: NatureRessource.donnees,
-  source: SourceWeb('{fichier}'),
-  empreinte:
-      '{empreinte}',
-  taille: {len(octets)},
-);
+const RessourceLivre feuilleEnseignantClasse = {ressource("fr", "")};
+
+/// La meme feuille, en anglais et en arabe (`a-dire-langues.json`).
+const Map<String, RessourceLivre> feuilleEnseignantAutresLangues =
+    <String, RessourceLivre>{{
+      'en': {ressource("en", "      ")},
+      'ar': {ressource("ar", "      ")},
+    }};
 """,
     encoding="utf-8",
 )
 for p, blocs in feuille.items():
     print(p, [(b["ou"], b["titre"], len(b["notes"])) for b in blocs])
-print(len(octets), "octets")

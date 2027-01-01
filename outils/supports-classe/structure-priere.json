@@ -84,8 +84,8 @@
     "partie": "Part",
     "revision": "Review",
     "sous": "One movement, one picture, one phrase",
-    "eleve": ["Look at the picture, and take the same position.", "Say the words with your teacher, then on your own.", "Join them to the words that come before."],
-    "enseignant": ["Show the movement. It is shown, not explained.", "Teach the short phrases first, not page by page.", "Turn the page when the student says the words without reading."],
+    "eleve": ["Look at the picture, and take the same position.", "Say the words with your teacher, then on your own.", "Join them to the words before."],
+    "enseignant": ["Show the movement. It is shown, not explained.", "Teach the short phrases first, not page by page.", "Turn the page once it is known by heart."],
     "parties": [
       {
         "nom": "Standing",
@@ -93,7 +93,7 @@
         "resume": "Stand facing the Kaaba. Raise your hands, say “Allâhu akbar”, then recite.",
         "apprend": ["“Allâhu akbar”, with raised hands", "What you say quietly, before Al-Fatiha", "Al-Fatiha, “Âmîn”, then another surah"],
         "eleve": "Start with “Allâhu akbar” and “Âmîn”. They are the shortest.",
-        "enseignant": "Al-Fatiha is not written here. It opens the book of Juz 'Amma in large words.",
+        "enseignant": "Al-Fatiha is not written here. It opens the book of Juz 'Amma in large print.",
         "revision": {
           "consignes": ["Two of the four phrases are hidden. Say them all, in order."],
           "questions": ["Before these, what do you say as you raise your hands?", "After these, what do you recite?", "And when you finish Al-Fatiha, what do you say?"]
@@ -104,7 +104,7 @@
         "dit": "From bowing to the second unit",
         "resume": "After the surah, bow, stand up again, then prostrate twice. The second unit repeats the same movements.",
         "apprend": ["Bowing, and what you say", "Rising, and its two phrases", "The two prostrations, and the sitting between them"],
-        "eleve": "Follow the page from top to bottom: the short phrase, the position, then the long one.",
+        "eleve": "Go from top to bottom: the short phrase, the position, the long one.",
         "enseignant": "Look at the back, the hands and the knees, and compare them with the picture.",
         "revision": {
           "consignes": ["Match each movement to its words. Say the letter, then the number.", null],

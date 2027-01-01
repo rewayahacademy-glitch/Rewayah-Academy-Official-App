@@ -10,6 +10,12 @@ import '../../core/tc_bibliotheque/ma_lecture.dart';
 
 /// Les mots des livres de classe, ecrits une fois pour le lecteur et la salle.
 
+/// Vrai quand « Lecture et sens » se propose. En arabe, la parole se lit deja,
+/// et son sens est dans ses mots : le choix ne se montre que s'il est mis
+/// (une classe lue dans une autre langue), pour pouvoir l'enlever.
+bool proposeLectureEtSens(ReglageLivre reglage) =>
+    reglage.lecture || LocaleSettings.currentLocale != AppLocale.ar;
+
 /// Le titre d'un livre.
 String titreLivreClasse(LivreClasse livre) => switch (livre) {
   LivreClasse.coran => t.livresClasse.titres.coran,
@@ -160,7 +166,7 @@ String _versets(String sourate, int debut, int fin) => debut == fin
   // grand sur la page.
   if (code == null) {
     final String titre = ici?.titre ?? '';
-    return (titre, titre.split(RegExp(r'\s: ')).first);
+    return (titre, titre.split(RegExp(r'\s?: ')).first);
   }
   // Une lecon qui apprend une sourate se dit comme dans le Coran : la sourate,
   // avec le nom que la page ecrit, et ses versets.

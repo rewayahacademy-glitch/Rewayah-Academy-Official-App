@@ -17,7 +17,8 @@ import 'package:rewayah_academy/core/livres_classe/feuille_enseignant_donnees.g.
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 
 import '../../../tool/corpus_tanzil_sql.dart';
-import '../../support/livres_du_site.dart' show fichiersDAvant;
+import '../../support/livres_du_site.dart'
+    show fichiersDAvant, livresAutresLangues;
 
 File _fichier(RessourceLivre r) =>
     File('web/${(r.source as SourceWeb).chemin}');
@@ -86,6 +87,10 @@ void main() {
       for (final FichierLivre f in fichiersLivresClasse.values)
         if (f.ressource case final RessourceLivre r) _fichier(r).path,
       _fichier(feuilleEnseignantClasse).path,
+      // Les memes, en anglais et en arabe.
+      for (final RessourceLivre r in livresAutresLangues) _fichier(r).path,
+      for (final RessourceLivre r in feuilleEnseignantAutresLangues.values)
+        _fichier(r).path,
       // Ceux que l'application d'avant demande encore, une semaine.
       ...fichiersDAvant,
     };

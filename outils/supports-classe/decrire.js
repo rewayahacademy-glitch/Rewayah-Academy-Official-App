@@ -14,7 +14,7 @@
  * Une couleur est un rang dans `couleurs` (la page claire) et dans `sombres` (la page sombre) ; -1 : aucune. Les couleurs de la page ont un rôle (`var(--p-encre)`) ; celles des dessins ne changent pas.
  */
 window.__decrire = (() => {
-  const POLICES = ["UthmanicHafs", "Taha", "DM Sans", "Plus Jakarta Sans"];
+  const POLICES = ["UthmanicHafs", "Taha", "DM Sans", "Plus Jakarta Sans"], INTERFACE = "Noto Sans Arabic"; // la dernière : nos phrases en arabe, et seulement dans ces fichiers-là
   let ROLES = {}; const couleurs = [], sombres = [], traces = [], formes = [], styles = [], cles = new Map(), rT = new Map(), rC = new Map(), rS = new Map();
   const vide = (roles) => { ROLES = roles; couleurs.length = sombres.length = traces.length = formes.length = styles.length = 0; [cles, rT, rC, rS].forEach((m) => m.clear()); };
   const n = (v, d = 2) => { const x = Number(v.toFixed(d)); return Object.is(x, -0) ? 0 : x; };
@@ -28,7 +28,7 @@ window.__decrire = (() => {
   const degrade = (vue) => { const m = vue?.match(/^url\(["']?#([^"')]+)/); if (!m) return null; const g = document.getElementById(m[1]); if (g?.tagName !== "linearGradient" || g.getAttribute("gradientUnits") !== "userSpaceOnUse" || g.y1.baseVal.value !== g.y2.baseVal.value || g.gradientTransform.baseVal.numberOfItems) throw new Error("dégradé inconnu : " + vue); return ["d", n(g.x1.baseVal.value), n(g.x2.baseVal.value), ...[...g.children].map((x) => [n(x.offset.baseVal), hexa(getComputedStyle(x).stopColor)])]; };
   /** Une couleur : celle d'un rôle, dite par l'élément lui-même ; sinon celle qu'on voit, la même sur une page sombre. */
   const couleur = (dite, vue) => { const D = degrade(vue); if (D) { const k = JSON.stringify(D); if (!rC.has(k)) { rC.set(k, couleurs.length); couleurs.push(D); sombres.push(D); } return rC.get(k); } const role = (dite ?? "").match(/^var\(--p-(\w+)(?:,[^)]*)?\)$/)?.[1], P = role ? ROLES[role] : ((h) => h && [h, h])(hexa(vue)); if (role && !P) throw new Error("rôle inconnu : " + role); if (!P) return -1; const k = P.join(" "); if (!rC.has(k)) { rC.set(k, couleurs.length); couleurs.push(P[0]); sombres.push(P[1]); } return rC.get(k); };
-  const police = (f) => { const p = f.split(",")[0].replace(/["']/g, "").trim(), i = POLICES.indexOf(p); if (i < 0) throw new Error("police inconnue : " + f); return i; };
+  const police = (f) => { const p = f.split(",")[0].replace(/["']/g, "").trim(), i = p === INTERFACE ? POLICES.length : POLICES.indexOf(p); if (i < 0) throw new Error("police inconnue : " + f); return i; };
   const style = (...s) => { const k = s.join(" "); if (!rS.has(k)) { rS.set(k, styles.length); styles.push(s); } return rS.get(k); };
   const matrice = (m) => [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => n(v, 4)), neutre = (m) => m.a === 1 && !m.b && !m.c && m.d === 1 && !m.e && !m.f;
   const peinture = (e, cs) => {
@@ -79,5 +79,5 @@ window.__decrire = (() => {
     if (decoupe) { if (decoupe.children.length !== 1) throw new Error("découpe composée"); const c = decoupe.children[0]; G.k = [trace(chemin(c)), getComputedStyle(c).clipRule === "evenodd" ? 1 : 0]; }
     if (T && t !== "svg" && !neutre(T.matrix)) G.m = matrice(T.matrix); if (o < 1) G.o = n(o); return Object.keys(G).length ? [["g", G, R]] : R;
   }
-  return { vide, page: (e) => enfants(e.querySelector("svg")), resultat: () => ({ polices: POLICES, couleurs: [...couleurs], sombres: [...sombres], styles: [...styles], traces: [...traces], formes: [...formes] }) };
+  return { vide, page: (e) => enfants(e.querySelector("svg")), resultat: () => ({ polices: styles.some((s) => s[1] === POLICES.length) ? [...POLICES, INTERFACE] : POLICES, couleurs: [...couleurs], sombres: [...sombres], styles: [...styles], traces: [...traces], formes: [...formes] }) };
 })();

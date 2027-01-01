@@ -354,9 +354,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     return age == AgeEleve.adulte ? AgeLivre.adultes : AgeLivre.enfants;
   }
 
-  /// Un fichier du livre est arrive, ou manque.
+  /// Un fichier du livre est arrive, ou manque. La page qui se ferme le regarde
+  /// une derniere fois ([_prendre]) : il ne la redessine plus.
   void _avancer() {
-    if (mounted) _changer(_ici!.avancer);
+    if (mounted && context.mounted) _changer(_ici!.avancer);
   }
 
   /// Applique [geste]. La page tournee qui se montre dans une autre taille s'y

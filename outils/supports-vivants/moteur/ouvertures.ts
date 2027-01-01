@@ -7,6 +7,7 @@
  */
 import { BAS, c, cadre, coins, DR, G, largeur, ornement, phrase, pied, r2, rect, t, TITRE, trait } from "./dessin";
 import type { Age, Sourate } from "./classe";
+import { coupees, retourner } from "./langue";
 
 type Consignes = { eleve: { tu: string[]; vous: string[] }; enseignant: string[] };
 /** `parts` : où commence chacune des huit parts du juz, telles que le Moushaf les marque (l'étoile ۞) : [sourate, verset]. */
@@ -24,12 +25,12 @@ const auFil = (s: string, place: number, taille: number) => {
     if (a === M.length) return { n: 0, c: 0, L: [] }; if (memo.has(a)) return memo.get(a)!; let m = { n: 1e9, c: 1e9, L: [] as string[] }, w = -e;
     for (let b = a + 1; b <= M.length; b++) { w += W[b - 1] + e; if (w > place && b > a + 1) break; const q = suite(b), k = { n: q.n + 1, c: q.c + (1 - w / place) ** 2, L: [M.slice(a, b).join(" "), ...q.L] }; if (k.n < m.n || (k.n === m.n && k.c < m.c)) m = k; }
     memo.set(a, m); return m;
-  }; return suite(0).L;
+  }; return coupees(suite(0).L, s, place);
 };
 /** Un encadré crème, comme partout ce qui est en français : son titre, puis ses phrases. `H` : sa hauteur, celle de son voisin s'il est plus haut. */
 const encadre = (titre: string, L: string[], x: number, l: number, taille: number) => {
   const marge = 24, retrait = 38, saut = 1.32, entre = 13, M = L.map((s) => auFil(s, l - 2 * marge - retrait, taille)), h = 80 + M.reduce((n, m) => n + m.length * taille * saut, 0) + entre * (M.length - 1) + 24;
-  return { h, dessine: (y: number, H: number) => { let k = y + 80, s = coins(x, y, l, H, [28, 28, 28, 28], c.autre) + t(titre, x + marge, y + 54, 35, c.surAutre, { a: "start", f: TITRE, g: 700 }); for (const m of M) { s += puce(x + marge + 12, k + taille * 0.62) + phrase(m, x + marge + retrait, k + taille * 0.96, taille, c.encre, { a: "start" }, saut); k += m.length * taille * saut + entre; } return s; } };
+  return { h, dessine: (y: number, H: number) => retourner(x + l / 2, () => { let k = y + 80, s = coins(x, y, l, H, [28, 28, 28, 28], c.autre) + t(titre, x + marge, y + 54, 35, c.surAutre, { a: "start", f: TITRE, g: 700 }); for (const m of M) { s += puce(x + marge + 12, k + taille * 0.62) + phrase(m, x + marge + retrait, k + taille * 0.96, taille, c.encre, { a: "start" }, saut); k += m.length * taille * saut + entre; } return s; }) };
 };
 
 /** La page : `R`, ce que le livre contient, une ligne par partie. */
@@ -37,11 +38,10 @@ const ouverture = (o: Consignes & { titre: string; sous: string }, R: Rang[], ag
   const haut = 54, arche = 330, y0 = haut + arche, l = 443, E = encadre("Pour l'élève", age === "enfants" ? o.eleve.tu : o.eleve.vous, G, l, 32), M = encadre("Pour l'enseignant", o.enseignant, DR - l, l, 32), H = Math.max(E.h, M.h), y1 = BAS - H, h = (y1 - 18 - y0) / R.length;
   const grand = Math.min(88, 780 / largeur(o.titre, 1, TITRE, 700)), petit = Math.min(36, 780 / largeur(o.sous, 1));
   let s = cadre() + `<path d="M${G} ${y0}V${haut + 180}C${G} ${haut + 70} 250 ${haut} 500 ${haut}S${DR} ${haut + 70} ${DR} ${haut + 180}V${y0}Z" fill="${c.fort}"/>` + ornement(500, haut + 86, 88, c.douxFort) + t(o.titre, 500, haut + 224, grand, c.surFort, { f: TITRE, g: 700 }) + t(o.sous, 500, haut + 282, petit, c.douxFort);
-  s += rect(G, y0, 104, h * R.length, c.lavis);
-  R.forEach((x, i) => {
+  s += retourner(500, () => { let s = rect(G, y0, 104, h * R.length, c.lavis); R.forEach((x, i) => {
     const y = y0 + i * h, m = y + h / 2; if (i) s += trait(G, y, DR, y, c.filet, 2.4);
     s += (x.porte ? porte(G + 26, m - 34, 52, 66, c.accent) + t(String(x.porte), G + 52, m + 18, 33, c.fond, { f: TITRE, g: 700 }) : ornement(G + 52, m, 62, c.accent)) + t(x.nom, G + 130, m - 6, 34, c.surLavis, { a: "start", g: 700 }) + t(x.dit, G + 130, m + 32, 31, c.doux, { a: "start" }) + t(x.page, DR - 28, m + 32, 31, c.surLavis, { a: "end", g: 700 });
-  });
+  }); return s; });
   return s + `<path d="M${G} ${y0}V${r2(y1 - 34)}a16 16 0 0 0 16 16H${DR - 16}a16 16 0 0 0 16 -16V${y0}" fill="none" stroke="${c.violet}" stroke-width="3"/>` + E.dessine(y1, H) + M.dessine(y1, H) + pied(n);
 };
 
