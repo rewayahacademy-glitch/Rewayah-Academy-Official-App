@@ -51,6 +51,7 @@ import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_classes/reglages_classes.dart';
 import 'package:rewayah_academy/features/admin_classes/vues_classes.dart'
     show PastillePhase;
+import 'package:rewayah_academy/features/admin_groupes/affecter_enseignant_classe.dart';
 import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart'
     show FicheClasseAdminPage;
 
@@ -181,6 +182,53 @@ Future<void> _monterFiche(
   await tester.pumpAndSettle();
 }
 
+/// La direction change l'enseignant d'une classe pendant un cours ; le serveur
+/// repond [cas].
+Future<void> _changer(
+  WidgetTester tester,
+  String cas, {
+  Size taille = const Size(1440, 900),
+}) async {
+  await _taille(tester, taille);
+  await tester.pumpWidget(
+    hoteRoutant(
+      depart: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext _, GoRouterState _) => Consumer(
+            builder: (BuildContext context, WidgetRef ref, Widget? _) =>
+                Scaffold(
+                  body: Center(
+                    child: TextButton(
+                      onPressed: () =>
+                          ouvrirAffecterEnseignant(context, ref, _ficheTenue),
+                      child: const Text('ouvrir'),
+                    ),
+                  ),
+                ),
+          ),
+        ),
+      ],
+      surcharges: _surcharges(placement: FauxPlacement()..seanceEnCours = cas),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await _presser(tester, find.text('ouvrir'));
+  await _presser(tester, find.byKey(const ValueKey<String>('personne-f1')));
+  await _presser(
+    tester,
+    find.text(MotifsProposes.affectationEnseignant().first),
+  );
+  await _presser(
+    tester,
+    find.widgetWithText(
+      ActionPrincipale,
+      t.admin.groupes.dossier.changer.envoyer,
+    ),
+  );
+}
+
 /// La liste des classes de la direction.
 Future<void> _monterListe(
   WidgetTester tester, {
@@ -213,6 +261,25 @@ const ClasseListee _ficheAttente = ClasseListee(
   groupe: _attente,
   genre: GenreClasse.femmes,
   sansEnseignant: true,
+  peutAffecterEnseignant: true,
+);
+
+/// Une classe qui a son enseignante : la direction en change.
+const ClasseListee _ficheTenue = ClasseListee(
+  groupe: GroupeAdmin(
+    id: 'g-tenue',
+    libelle: 'Al-Huda',
+    type: TypePublicGroupe.enfant,
+    seuilMax: 5,
+    teacherId: 'f0',
+    teacherIdentifiant: 'ENS-AN-200',
+    teacherPrenom: 'Ancienne',
+    teacherNom: 'Exemple',
+    creneau: Creneau(jour: 3, heure: 18, fuseau: _paris),
+    nombreMembres: 2,
+    actif: true,
+  ),
+  genre: GenreClasse.femmes,
   peutAffecterEnseignant: true,
 );
 
@@ -337,6 +404,19 @@ void main() {
       );
       expect(find.byKey(FicheClasseAdminPage.cleFiche), findsNothing);
     });
+
+    for (final (String cas, String Function() phrase)
+        in <(String, String Function())>[
+          ('maintenant', () => t.admin.groupes.affecter.enCoursMaintenant),
+          ('tenue', () => t.admin.groupes.affecter.enCoursTenue),
+          ('occupe', () => t.admin.groupes.affecter.enCoursOccupe),
+        ]) {
+      testWidgets('un cours est en cours ($cas) : la direction lit ce qu il '
+          'devient', (WidgetTester tester) async {
+        await _changer(tester, cas);
+        expect(find.text(phrase()), findsOneWidget);
+      });
+    }
 
     testWidgets('sans enseignant choisi : rien ne part, la phrase le dit', (
       WidgetTester tester,
@@ -977,6 +1057,20 @@ void main() {
         await capturerVue(tester, 'r07d_1_avant_affecter_fr_$nom');
         await _presser(tester, _envoyerAffecter());
         await capturerVue(tester, 'r07d_2_avertissement_fr_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  // Captures R3 : changer l'enseignant pendant un cours (01/01/2027).
+  group('captures R3 NOMME', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final String cas in <String>['maintenant', 'tenue']) {
+      testWidgets('changer pendant un cours $cas', (WidgetTester tester) async {
+        await _changer(tester, cas, taille: const Size(390, 844));
+        await capturerVue(tester, 'changer-pendant-un-cours-$cas-390-fr');
         await tester.pumpWidget(const SizedBox());
       });
     }
