@@ -1,5 +1,5 @@
 // FERMETURE-15, arbitrage du pilote du 04/12/2026 (ORCHESTRATION aed06218ff) :
-// aucun jeton ne dure moins d'une seconde entiere. livekit-server-sdk 2.13.1
+// aucun jeton ne dure moins d'une seconde entiere. livekit-server-sdk (2.15.1 compris)
 // remplace un ttl nul par six heures (`options?.ttl || defaultTTL`) : un ttl
 // arrondi a 0 pres de la coupure recreait la salle apres deleteRoom.
 //
