@@ -4200,8 +4200,8 @@ class _Traductions$coursDirect$ar extends Traductions$coursDirect$fr {
 	@override String get donner => 'سأقدّم هذا الدرس';
 	@override String get reporter => 'تأجيل الدرس';
 	@override String autres({required Object deClasse}) => 'إجراءات أخرى لفصل ⁨${deClasse}⁩';
-	@override String get echecEntree => 'تعذّر فتح القاعة. تحقق من اتصالك ثم أعد المحاولة.';
-	@override String get lecture => 'تعذّرت قراءة الدروس المباشرة. تحقق من اتصالك ثم أعد المحاولة.';
+	@override String get echecEntree => 'تعذّر فتح القاعة. أعد المحاولة بعد لحظات.';
+	@override String get lecture => 'تعذّرت قراءة الدروس المباشرة. أعد المحاولة بعد لحظات.';
 	@override String rendreQuestion({required Object nom}) => 'هل تعيد هذا الدرس إلى ⁨${nom}⁩؟';
 	@override String rendreConsequence({required Object nom}) => 'يتولى ⁨${nom}⁩ الدرس فورًا، ويخرج من القاعة من يقدّمه الآن.';
 	@override String get reporterQuestion => 'هل تؤجل هذا الدرس؟';
@@ -20615,9 +20615,9 @@ class _Traductions$coursDirect$feuille$ar extends Traductions$coursDirect$feuill
 	@override String get prochains => 'الدروس القادمة';
 	@override String get lesDeux => 'كلاهما';
 	@override String ceCoursDetail({required Object titulaire}) => 'يبقى الفصل مع ⁨${titulaire}⁩، ولا يتغير إلا هذا الدرس.';
-	@override String prochainsDetail({required Object titulaire}) => 'لن يتولى ⁨${titulaire}⁩ هذا الفصل بعد الآن. أما الدرس الجاري والدروس الماضية وأجرها فلا تتغير.';
+	@override String prochainsDetail({required Object titulaire}) => 'لن يتولى ⁨${titulaire}⁩ هذا الفصل بعد الآن. أما الدرس الجاري والدروس الماضية ومكافآتها فلا تتغير.';
 	@override String prochainsSeul({required Object titulaire}) => 'لن يتولى ⁨${titulaire}⁩ هذا الفصل بعد الآن. ولا أحد يقدّم الدرس الآن، فيتولاه المعلم المختار أيضًا على الفور.';
-	@override String get lesDeuxDetail => 'يتولى المعلم المختار هذا الدرس الآن، ثم الفصل كله. ولا تتغير الدروس الماضية وأجرها.';
+	@override String get lesDeuxDetail => 'يتولى المعلم المختار هذا الدرس الآن، ثم الفصل كله. ولا تتغير الدروس الماضية ومكافآتها.';
 	@override String presentAvertissement({required Object nom}) => '⁨${nom}⁩ في القاعة الآن، وسيخرج منها فور تأكيدك. ويُحتسب له ما قدّمه من الدرس.';
 	@override String get directionTient => 'تقدّم الإدارة هذا الدرس، ويتولاه المعلم المختار فور تأكيدك.';
 	@override String get aVenir => 'يُبلَّغ المعلم المختار ويظهر الدرس في جدوله.';

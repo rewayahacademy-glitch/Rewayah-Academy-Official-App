@@ -28,6 +28,8 @@ const Map<String, int> _domaines = <String, int>{
   'pointSeance': 50,
   'cahierEleve': 32,
   'lecon': 24,
+  // La direction dans les cours en direct (01/01/2027).
+  'coursDirect': 90,
   // Trois mots de presence de moins (24/12) : la phrase commune les remplace.
   'historiqueSeances': 14,
   // DOCUMENTS : la carte de membre.

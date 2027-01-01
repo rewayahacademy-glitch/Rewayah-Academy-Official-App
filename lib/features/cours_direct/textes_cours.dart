@@ -4,6 +4,7 @@ library;
 
 import '../../core/cours_direct/cours_direct.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 
 /// La phrase vraie d'un cours.
@@ -25,7 +26,9 @@ String veriteDuCours(CoursDirect c) {
   final DateTime? depuis = c.personneDepuis;
   final int minutes = depuis == null ? 0 : c.minutesDepuis(depuis);
   return <String>[
-    minutes > 0 ? d.personneDepuis(n: '$minutes') : d.personne,
+    minutes > 0
+        ? LibellesGroupe.insecable(d.personneDepuis(n: '$minutes'))
+        : d.personne,
     if (c.elevesPresents > 0) d.attendent(n: c.elevesPresents),
     if (c.designe && !c.designeEntre)
       c.proposerAutre

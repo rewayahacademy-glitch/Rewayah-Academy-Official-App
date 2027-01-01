@@ -7964,11 +7964,11 @@ class Traductions$coursDirect$fr {
 	/// fr: 'Autres actions pour le cours {deClasse}'
 	String autres({required Object deClasse}) => 'Autres actions pour le cours ${deClasse}';
 
-	/// fr: 'La salle n'a pas pu s'ouvrir. Vérifiez votre connexion, puis réessayez.'
-	String get echecEntree => 'La salle n\'a pas pu s\'ouvrir. Vérifiez votre connexion, puis réessayez.';
+	/// fr: 'La salle n'a pas pu s'ouvrir. Réessayez dans un instant.'
+	String get echecEntree => 'La salle n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
 
-	/// fr: 'Les cours en direct n'ont pas pu être lus. Vérifiez votre connexion, puis réessayez.'
-	String get lecture => 'Les cours en direct n\'ont pas pu être lus. Vérifiez votre connexion, puis réessayez.';
+	/// fr: 'Les cours en direct n'ont pas pu être lus. Réessayez dans un instant.'
+	String get lecture => 'Les cours en direct n\'ont pas pu être lus. Réessayez dans un instant.';
 
 	/// fr: 'Rendre ce cours à {nom} ?'
 	String rendreQuestion({required Object nom}) => 'Rendre ce cours à ${nom} ?';

@@ -4053,8 +4053,8 @@ class _Traductions$coursDirect$en extends Traductions$coursDirect$fr {
 	@override String get donner => 'I\'ll teach this class';
 	@override String get reporter => 'Postpone the class';
 	@override String autres({required Object deClasse}) => 'More actions for ${deClasse}';
-	@override String get echecEntree => 'The room could not open. Check your connection and try again.';
-	@override String get lecture => 'Live classes could not be loaded. Check your connection and try again.';
+	@override String get echecEntree => 'The room could not open. Try again in a moment.';
+	@override String get lecture => 'Live classes could not be loaded. Try again in a moment.';
 	@override String rendreQuestion({required Object nom}) => 'Give this class back to ${nom}?';
 	@override String rendreConsequence({required Object nom}) => '${nom} takes over right away. Whoever is teaching now leaves the room.';
 	@override String get reporterQuestion => 'Postpone this class?';

@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/cours_direct/cours_direct_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_session_visit.dart';
 import 'package:rewayah_academy/core/tc_observation/port_politique_observation.dart';
@@ -128,7 +129,9 @@ void main() {
       veriteDuCours(
         coursFictif(present: false, personneDepuisMinute: 6, recherche: true),
       ),
-      '${d.personneDepuis(n: '6')} ${d.attendent(n: 2)} ${d.recherche}',
+      // « 6 min » ne se coupe jamais en fin de ligne.
+      '${LibellesGroupe.insecable(d.personneDepuis(n: '6'))} '
+      '${d.attendent(n: 2)} ${d.recherche}',
     );
     expect(
       veriteDuCours(
