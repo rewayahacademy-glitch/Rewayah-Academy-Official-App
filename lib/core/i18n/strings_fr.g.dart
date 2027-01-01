@@ -7712,8 +7712,14 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jouer'
 	String get jouer => 'Jouer';
 
-	/// fr: 'Jouer avec les points des lettres'
-	String get jouerDetail => 'Jouer avec les points des lettres';
+	/// fr: 'Jeu'
+	String get jeu => 'Jeu';
+
+	/// fr: 'Jouer : {jeu}'
+	String jouerDetail({required Object jeu}) => 'Jouer : ${jeu}';
+
+	/// fr: 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).'
+	String get creditVoix => 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).';
 
 	/// fr: 'Jouer avec Bilal et Khadija : {livre}'
 	String jouerLivre({required Object livre}) => 'Jouer avec Bilal et Khadija : ${livre}';
@@ -7724,6 +7730,7 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Écouter et répéter : {livre}'
 	String ecouterDetail({required Object livre}) => 'Écouter et répéter : ${livre}';
 
+	late final Traductions$livresClasse$jeuLettres$fr jeuLettres = Traductions$livresClasse$jeuLettres$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$fr jeuPoints = Traductions$livresClasse$jeuPoints$fr.internal(_root);
 }
 
@@ -40138,6 +40145,57 @@ class Traductions$livresClasse$tailles$fr {
 	String get adultes => 'Adultes';
 }
 
+// Path: livresClasse.jeuLettres
+class Traductions$livresClasse$jeuLettres$fr {
+	Traductions$livresClasse$jeuLettres$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce mot n'est pas dans cette phrase.'
+	String get etranger => 'Ce mot n\'est pas dans cette phrase.';
+
+	/// fr: 'Écoute et touche'
+	String get titreEcouter => 'Écoute et touche';
+
+	/// fr: 'Écoutez et touchez'
+	String get titreEcouterVous => 'Écoutez et touchez';
+
+	/// fr: 'Dans l'ordre'
+	String get titreAssembler => 'Dans l\'ordre';
+
+	/// fr: 'Réécouter'
+	String get reecouter => 'Réécouter';
+
+	/// fr: 'Couper le son'
+	String get couperSon => 'Couper le son';
+
+	/// fr: 'Remettre le son'
+	String get remettreSon => 'Remettre le son';
+
+	/// fr: 'C'est parti'
+	String get jeSuisPret => 'C\'est parti';
+
+	/// fr: 'J'ai lu'
+	String get jaiLu => 'J\'ai lu';
+
+	/// fr: 'Question {rang} sur {total}'
+	String avance({required Object rang, required Object total}) => 'Question ${rang} sur ${total}';
+
+	/// fr: 'On reprend là où on en était.'
+	String get reprise => 'On reprend là où on en était.';
+
+	/// fr: 'Attention : celles-ci se ressemblent.'
+	String get ressemblent => 'Attention : celles-ci se ressemblent.';
+
+	/// fr: 'C'est {nom}.'
+	String cest({required Object nom}) => 'C\'est ${nom}.';
+
+	late final Traductions$livresClasse$jeuLettres$tu$fr tu = Traductions$livresClasse$jeuLettres$tu$fr.internal(_root);
+	late final Traductions$livresClasse$jeuLettres$vous$fr vous = Traductions$livresClasse$jeuLettres$vous$fr.internal(_root);
+}
+
 // Path: livresClasse.jeuPoints
 class Traductions$livresClasse$jeuPoints$fr {
 	Traductions$livresClasse$jeuPoints$fr.internal(this._root);
@@ -69981,6 +70039,144 @@ class Traductions$documentsAttestes$demarches$versements$fr {
 
 	/// fr: 'Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu.'
 	String get mention => 'Ce relevé n\'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l\'académie a envoyé, pas ce que la banque a reçu.';
+}
+
+// Path: livresClasse.jeuLettres.tu
+class Traductions$livresClasse$jeuLettres$tu$fr {
+	Traductions$livresClasse$jeuLettres$tu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une lettre va se dire. Écoute bien, puis touche-la.'
+	String get ecouter => 'Une lettre va se dire. Écoute bien, puis touche-la.';
+
+	/// fr: 'Touche la lettre que tu entends.'
+	String get consigneEcouter => 'Touche la lettre que tu entends.';
+
+	/// fr: 'Trouve la lettre {nom}.'
+	String sansSon({required Object nom}) => 'Trouve la lettre ${nom}.';
+
+	/// fr: 'Pas celle-ci. Écoute encore.'
+	String get pasElle => 'Pas celle-ci. Écoute encore.';
+
+	/// fr: 'Pas celle-ci. Cherche encore.'
+	String get pasElleSansSon => 'Pas celle-ci. Cherche encore.';
+
+	/// fr: 'C'est celle-ci. Touche-la.'
+	String get laVoila => 'C\'est celle-ci. Touche-la.';
+
+	/// fr: 'Tends l'oreille : leurs sons sont proches.'
+	String get proches => 'Tends l\'oreille : leurs sons sont proches.';
+
+	/// fr: 'Voici un mot. Touche ses lettres dans l'ordre, en partant de la droite.'
+	String get mot => 'Voici un mot. Touche ses lettres dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'La même lettre, au début, au milieu, à la fin. Remets-les dans l'ordre, en partant de la droite.'
+	String get formes => 'La même lettre, au début, au milieu, à la fin. Remets-les dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'Voici une phrase. Lis-la bien, puis refais-la de mémoire.'
+	String get phrase => 'Voici une phrase. Lis-la bien, puis refais-la de mémoire.';
+
+	/// fr: 'Cette fois, lis bien. Le mot va s'en aller.'
+	String get memoire => 'Cette fois, lis bien. Le mot va s\'en aller.';
+
+	/// fr: 'Touche les lettres dans l'ordre.'
+	String get consigneMot => 'Touche les lettres dans l\'ordre.';
+
+	/// fr: 'Touche les mots dans l'ordre.'
+	String get consignePhrase => 'Touche les mots dans l\'ordre.';
+
+	/// fr: 'Lis bien.'
+	String get consigneLire => 'Lis bien.';
+
+	/// fr: 'Pas encore celle-ci. Regarde bien la suivante.'
+	String get suivante => 'Pas encore celle-ci. Regarde bien la suivante.';
+
+	/// fr: 'Pas encore ce mot. Lequel vient avant ?'
+	String get suivant => 'Pas encore ce mot. Lequel vient avant ?';
+
+	/// fr: 'Tout est su, sans aide.'
+	String get finTout => 'Tout est su, sans aide.';
+
+	/// fr: 'Deux manches sans aide. Rejoue pour la troisième.'
+	String get finDeux => 'Deux manches sans aide. Rejoue pour la troisième.';
+
+	/// fr: 'Une manche sans aide. Rejoue pour les deux autres.'
+	String get finUne => 'Une manche sans aide. Rejoue pour les deux autres.';
+
+	/// fr: 'Pas encore sans aide. Rejoue : ça viendra.'
+	String get finAucune => 'Pas encore sans aide. Rejoue : ça viendra.';
+}
+
+// Path: livresClasse.jeuLettres.vous
+class Traductions$livresClasse$jeuLettres$vous$fr {
+	Traductions$livresClasse$jeuLettres$vous$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une lettre va se dire. Écoutez bien, puis touchez-la.'
+	String get ecouter => 'Une lettre va se dire. Écoutez bien, puis touchez-la.';
+
+	/// fr: 'Touchez la lettre que vous entendez.'
+	String get consigneEcouter => 'Touchez la lettre que vous entendez.';
+
+	/// fr: 'Trouvez la lettre {nom}.'
+	String sansSon({required Object nom}) => 'Trouvez la lettre ${nom}.';
+
+	/// fr: 'Pas celle-ci. Écoutez encore.'
+	String get pasElle => 'Pas celle-ci. Écoutez encore.';
+
+	/// fr: 'Pas celle-ci. Cherchez encore.'
+	String get pasElleSansSon => 'Pas celle-ci. Cherchez encore.';
+
+	/// fr: 'C'est celle-ci. Touchez-la.'
+	String get laVoila => 'C\'est celle-ci. Touchez-la.';
+
+	/// fr: 'Tendez l'oreille : leurs sons sont proches.'
+	String get proches => 'Tendez l\'oreille : leurs sons sont proches.';
+
+	/// fr: 'Voici un mot. Touchez ses lettres dans l'ordre, en partant de la droite.'
+	String get mot => 'Voici un mot. Touchez ses lettres dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'La même lettre, au début, au milieu, à la fin. Remettez-les dans l'ordre, en partant de la droite.'
+	String get formes => 'La même lettre, au début, au milieu, à la fin. Remettez-les dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'Voici une phrase. Lisez-la bien, puis refaites-la de mémoire.'
+	String get phrase => 'Voici une phrase. Lisez-la bien, puis refaites-la de mémoire.';
+
+	/// fr: 'Cette fois, lisez bien. Le mot va s'en aller.'
+	String get memoire => 'Cette fois, lisez bien. Le mot va s\'en aller.';
+
+	/// fr: 'Touchez les lettres dans l'ordre.'
+	String get consigneMot => 'Touchez les lettres dans l\'ordre.';
+
+	/// fr: 'Touchez les mots dans l'ordre.'
+	String get consignePhrase => 'Touchez les mots dans l\'ordre.';
+
+	/// fr: 'Lisez bien.'
+	String get consigneLire => 'Lisez bien.';
+
+	/// fr: 'Pas encore celle-ci. Regardez bien la suivante.'
+	String get suivante => 'Pas encore celle-ci. Regardez bien la suivante.';
+
+	/// fr: 'Pas encore ce mot. Lequel vient avant ?'
+	String get suivant => 'Pas encore ce mot. Lequel vient avant ?';
+
+	/// fr: 'Tout est su, sans aide.'
+	String get finTout => 'Tout est su, sans aide.';
+
+	/// fr: 'Deux manches sans aide. Rejouez pour la troisième.'
+	String get finDeux => 'Deux manches sans aide. Rejouez pour la troisième.';
+
+	/// fr: 'Une manche sans aide. Rejouez pour les deux autres.'
+	String get finUne => 'Une manche sans aide. Rejouez pour les deux autres.';
+
+	/// fr: 'Pas encore sans aide. Rejouez : ça viendra.'
+	String get finAucune => 'Pas encore sans aide. Rejouez : ça viendra.';
 }
 
 // Path: livresClasse.jeuPoints.enfant

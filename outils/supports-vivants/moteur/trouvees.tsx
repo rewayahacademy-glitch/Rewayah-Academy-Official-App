@@ -4,12 +4,12 @@
  */
 import { render } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Etape } from "./base";
+import { Etape, Saut } from "./base";
 import { PAROLES } from "./paroles";
 import { Recitation, taireRecitation } from "./recitation";
 import { lecteur } from "./sons";
 import type { Donnees } from "./support";
-import { reveiller } from "./voix";
+import { reveiller, sonPret } from "./voix";
 
 type Ligne = { s: string; titre: string; note?: string; ids: string[] };
 const LIGNES: Ligne[] = [
@@ -27,12 +27,13 @@ const Trouvees = ({ D }: { D: Donnees }) => {
   const ecouter = async (l: Ligne) => {
     const meme = joue === l.s; arreter(); if (meme) return; reveiller(); const x = (e.current = new Etape()); setJoue(l.s);
     try {
+      if (!(await x.attend(sonPret()))) { arreter(); return; }
       if (l.s === "minshawi") {
         const R = await x.attend(Recitation.de(112)), V = [1, 2, 3, 4]; if (!R || !(await x.attend(R.preparer(V)))) { arreter(); return; } const s = D.coran.find((c) => c.s === 112)!;
         for (const v of V) { setMots(s.v[v - 1].split(" ")); for (const p of R.phrases(v)) { await R.cheikh(x, v, p, (k) => setIci([k ?? -1, "dit"])); await R.enfants(x, v, p, (k) => setIci([k ?? -1, "aussi"])); } }
       } else { await x.attend(lecteur.preparer()); for (const id of l.ids) { setMots([ECRIT[id]]); setIci([-1, ""]); const d = lecteur.jouer(id); await x.pause(d ? d + 0.7 : 0.2); } }
       arreter();
-    } catch { /* on a arrêté */ }
+    } catch (y) { /* on a arrêté, ou le son s'est fermé */ if (!(y instanceof Saut)) arreter(); }
   };
   return <ul class="trouvees">{LIGNES.filter((l) => S[l.s]).map((l) => <li class={joue === l.s ? "joue" : ""}>
     <button type="button" class="b rond fort" aria-label={joue === l.s ? "Arrêter" : `Écouter : ${l.titre}`} onClick={() => void ecouter(l)}><svg viewBox="0 0 24 24">{joue === l.s ? <path d="M8 6v12M16 6v12" /> : <path d="M8.5 5.5v13l10-6.5Z" />}</svg></button>

@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_points.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/son_du_jeu/lecteur_du_jeu.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart'
     show DisqueRetour;
@@ -41,6 +42,7 @@ import 'package:rewayah_academy/features/livres_classe/plan_points.dart';
 import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/faux_lecteur_du_jeu.dart';
 import '../../theme/support/lecteur_police.dart';
 
 /// Les ecrans : le telephone debout et couche, la tablette debout et couchee,
@@ -72,6 +74,7 @@ int _retours = 0;
 Traductions$livresClasse$jeuPoints$fr get _t => t.livresClasse.jeuPoints;
 
 List<Override> _surcharges() => <Override>[
+  lecteurDuJeuProvider.overrideWithValue(FauxLecteurDuJeu.new),
   memoireLivresClasseProvider.overrideWithValue(
     MemoireLivresClasse(_appareil, 'moi'),
   ),
@@ -101,6 +104,7 @@ Future<void> _ouvrir(
       JeuPointsPage(
         age: age,
         lecon: lecon,
+        jeu: JeuDuChapitre.points,
         onRetour: () => _retours++,
         hasard: math.Random(7),
       ),

@@ -45,6 +45,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/son_du_jeu/session_son.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -318,6 +319,7 @@ class _ComposerVocalState extends ConsumerState<ComposerVocal> {
     if (_occupe) return;
     setState(() => _occupe = true);
     try {
+      SessionSon.laSeule.rendre();
       final PermissionMicro reponse = await _port.demanderPermission();
       if (!mounted) return;
       switch (reponse) {
@@ -337,6 +339,7 @@ class _ComposerVocalState extends ConsumerState<ComposerVocal> {
   }
 
   Future<void> _demarrer() async {
+    SessionSon.laSeule.rendre();
     await _port.demarrer();
     if (!mounted) return;
     setState(() {
@@ -387,6 +390,7 @@ class _ComposerVocalState extends ConsumerState<ComposerVocal> {
     if (_occupe || _machine.etat != EtatVocal.pause) return;
     _occupe = true;
     try {
+      SessionSon.laSeule.rendre();
       await _port.reprendre();
     } on Object catch (erreur) {
       _echecMicro(erreur, t.com.vocal.composer.erreurInterrompu);
