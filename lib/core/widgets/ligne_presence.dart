@@ -57,24 +57,29 @@ class LignePresence extends StatelessWidget {
   /// presence n'en a pas besoin -- et un libelle accorde au masculin par
   /// defaut se tromperait une fois sur deux dans un produit dont la moitie des
   /// eleves sont des filles.
-  static String libelle(EtatPresence etat) => switch (etat) {
-    EtatPresence.planifiee => t.presence.planifiee,
-    EtatPresence.enAttente => t.presence.enAttente,
-    EtatPresence.enConnexion => t.presence.enConnexion,
-    EtatPresence.presente => t.presence.presente,
-    EtatPresence.enRetard => t.presence.enRetard,
-    EtatPresence.deconnectee => t.presence.deconnectee,
-    EtatPresence.enReconnexion => t.presence.enReconnexion,
-    EtatPresence.reconnectee => t.presence.reconnectee,
-    EtatPresence.sortie => t.presence.sortie,
-    EtatPresence.absente => t.presence.absente,
-    EtatPresence.excusee => t.presence.excusee,
-    EtatPresence.confirmationEnAttente => t.presence.confirmationEnAttente,
-    // L'etat corrige, comme apres la seance.
-    EtatPresence.corrigeeManuel => t.historique.etat.presence,
-    EtatPresence.finalisee => t.presence.finalisee,
-    EtatPresence.inconnu => t.presence.inconnu,
-  };
+  ///
+  /// [annoncee] : l'absence vient d'une annonce, aucune personne n'a fige cet
+  /// etat ([VuePresence.consolide] faux).
+  static String libelle(EtatPresence etat, {bool annoncee = false}) =>
+      switch (etat) {
+        EtatPresence.excusee when annoncee => t.absenceEleve.absent,
+        EtatPresence.planifiee => t.presence.planifiee,
+        EtatPresence.enAttente => t.presence.enAttente,
+        EtatPresence.enConnexion => t.presence.enConnexion,
+        EtatPresence.presente => t.presence.presente,
+        EtatPresence.enRetard => t.presence.enRetard,
+        EtatPresence.deconnectee => t.presence.deconnectee,
+        EtatPresence.enReconnexion => t.presence.enReconnexion,
+        EtatPresence.reconnectee => t.presence.reconnectee,
+        EtatPresence.sortie => t.presence.sortie,
+        EtatPresence.absente => t.presence.absente,
+        EtatPresence.excusee => t.presence.excusee,
+        EtatPresence.confirmationEnAttente => t.presence.confirmationEnAttente,
+        // L'etat corrige, comme apres la seance.
+        EtatPresence.corrigeeManuel => t.historique.etat.presence,
+        EtatPresence.finalisee => t.presence.finalisee,
+        EtatPresence.inconnu => t.presence.inconnu,
+      };
 
   /// La phrase de contexte, ou `null` quand l'etat ne date rien.
   ///

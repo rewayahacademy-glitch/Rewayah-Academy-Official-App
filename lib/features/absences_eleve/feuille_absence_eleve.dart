@@ -6,6 +6,8 @@
 /// se dit sur place et la saisie reste. L'echo passe par l'avis en haut.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -13,8 +15,10 @@ import 'package:uuid/uuid.dart';
 import '../../core/calendrier/libelles_calendrier.dart' show jourEnMots;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/absences_eleve.dart';
+import '../../core/gestion_eleves/reponse_geste.dart' show ReponseGeste;
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -53,21 +57,127 @@ Future<void> ouvrirCorrectionSeance(
   WidgetRef ref, {
   required String seanceId,
 }) async {
-  final c = t.absenceEleve.corriger;
-  final bool? fait = await FeuilleConfirmation.ouvrir(
+  final bool? fait = await AppBottomSheet.ouvrir<bool>(
     context,
-    titre: c.titre,
-    phrase: c.phrase,
-    libelleAction: c.bouton,
-    fait: c.fait,
-    motifInitial: c.motif,
-    onConfirmer: (String motif, String cle) => ref
-        .read(portAbsencesEleveProvider)
-        .corrigerSeance(seanceId, motif: motif, cle: cle),
+    titre: t.absenceEleve.corriger.titre,
+    libelleFermer: t.commun.fermer,
+    constructeur: (BuildContext _) => FeuilleCorrectionSeance(
+      seanceId: seanceId,
+      onNoter: () {
+        Navigator.of(context).pop();
+        unawaited(
+          ouvrirFeuilleAbsenceEleve(
+            context,
+            cible: (eleveId: null, seanceId: seanceId),
+          ),
+        );
+      },
+    ),
   );
   if ((fait ?? false) && context.mounted) {
-    ref.read(avisEphemereProvider.notifier).reussite(c.fait);
+    ref
+        .read(avisEphemereProvider.notifier)
+        .reussite(t.absenceEleve.corriger.fait);
   }
+}
+
+/// Qui avait prevenu, ce qui change, et ce que la famille a deja recu ; puis le
+/// motif et le geste. Plusieurs eleves dont un sans absence notee : rien ne se
+/// corrige, la feuille nomme qui manque et ouvre la saisie.
+class FeuilleCorrectionSeance extends ConsumerWidget {
+  /// Cree la feuille.
+  const FeuilleCorrectionSeance({
+    required this.seanceId,
+    required this.onNoter,
+    super.key,
+  });
+
+  /// La seance.
+  final String seanceId;
+
+  /// Ouvre la saisie de l'absence qui manque.
+  final VoidCallback onNoter;
+
+  /// Le bouton qui ouvre la saisie (tests).
+  static const Key cleNoter = ValueKey<String>('correction-noter');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = t.absenceEleve.corriger;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final CibleAbsences cible = (eleveId: null, seanceId: seanceId);
+    final AsyncValue<AbsencesLues> lecture = ref.watch(
+      absencesEleveProvider(cible),
+    );
+    final AbsencesLues? lu = lecture.value;
+    if (lu == null) return _EnLecture(lecture: lecture, cible: cible);
+    if (lu.eleves.isEmpty) {
+      return Text(t.absenceEleve.feuille.aucunEleve, style: textes.bodyMedium);
+    }
+    String noms(List<EleveEtAbsences> l) =>
+        l.map((EleveEtAbsences e) => isolerSens(e.nom)).join(', ');
+    final bool plusieurs = lu.eleves.length > 1;
+    if (plusieurs && lu.sansAbsence.isNotEmpty) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            c.manque(prenoms: noms(lu.sansAbsence)),
+            style: textes.bodyMedium,
+          ),
+          Ecart.vLg,
+          ActionPrincipale(
+            key: cleNoter,
+            libelle: t.absenceEleve.section.noter,
+            onPress: onNoter,
+          ),
+        ],
+      );
+    }
+    return FeuilleConfirmation(
+      phrase: plusieurs
+          ? c.phrasePlusieurs(prenoms: noms(lu.eleves))
+          : c.phraseNom(prenom: noms(lu.eleves)),
+      details: <Widget>[
+        if (lu.reportAnnonce) Text(c.reportAnnonce, style: textes.bodyMedium),
+      ],
+      libelleAction: c.bouton,
+      fait: c.fait,
+      motifInitial: c.motif,
+      onConfirmer: (String motif, String cle) => ref
+          .read(portAbsencesEleveProvider)
+          .corrigerSeance(seanceId, motif: motif, cle: cle),
+    );
+  }
+}
+
+/// La lecture en cours, ou en echec avec « Réessayer ».
+class _EnLecture extends ConsumerWidget {
+  const _EnLecture({required this.lecture, required this.cible});
+
+  final AsyncValue<AbsencesLues> lecture;
+  final CibleAbsences cible;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => lecture.hasError
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              t.absenceEleve.feuille.lecture,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            Ecart.vMd,
+            LienFleche(
+              libelle: t.commun.reessayer,
+              fleche: false,
+              onPress: () => ref.invalidate(absencesEleveProvider(cible)),
+            ),
+          ],
+        )
+      : const Skeleton.texte(lignes: 4);
 }
 
 /// Le contenu de la feuille.
@@ -134,7 +244,7 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
   }
 
   Future<void> _faire(
-    Future<void> Function(PortAbsencesEleve port) geste, {
+    Future<ReponseGeste> Function(PortAbsencesEleve port) geste, {
     required String fait,
     bool annule = false,
   }) async {
@@ -145,8 +255,16 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
     });
     final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     String? erreur;
+    String dit = fait;
     try {
-      await geste(ref.read(portAbsencesEleveProvider));
+      final ReponseGeste r = await geste(ref.read(portAbsencesEleveProvider));
+      // Un cours deja passe « Pas de cours » le reste : la direction le lit.
+      if (coursRestesSansCours(r).firstOrNull case final DateTime d) {
+        dit = t.absenceEleve.feuille.resteSansCours(
+          fait: fait,
+          date: jourEnMots(chezMoi(d)),
+        );
+      }
     } on Object catch (e) {
       erreur = messageDeRefus(e);
     }
@@ -154,7 +272,7 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
     // Copie pour le compilateur web : tool/compilateur_web/garde.dart.
     final String? refus = erreur;
     if (refus == null) {
-      avis.reussite(fait);
+      avis.reussite(dit);
       Navigator.of(context).pop();
       return;
     }
@@ -196,22 +314,7 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
     );
     final AbsencesLues? lu = lecture.value;
     if (lu == null) {
-      return lecture.hasError
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(f.lecture, style: textes.bodyMedium),
-                Ecart.vMd,
-                LienFleche(
-                  libelle: t.commun.reessayer,
-                  fleche: false,
-                  onPress: () =>
-                      ref.invalidate(absencesEleveProvider(widget.cible)),
-                ),
-              ],
-            )
-          : const Skeleton.texte(lignes: 4);
+      return _EnLecture(lecture: lecture, cible: widget.cible);
     }
     if (lu.eleves.isEmpty) return Text(f.aucunEleve, style: textes.bodyMedium);
     if (!_pret && lu.eleves.length == 1) _choisir(lu.eleves.first);
@@ -255,7 +358,9 @@ class _EtatFeuille extends ConsumerState<FeuilleAbsenceEleve> {
       Duration(days: lu.dureeMaxJours),
     );
     final DateTime premier = _du!.isBefore(ancien) ? _du! : ancien;
-    final DateTime loin = aujourdhui.add(const Duration(days: 180));
+    final DateTime loin = aujourdhui.add(
+      Duration(days: lu.anticipationMaxJours),
+    );
     final bool modifie = _absence != null;
     return Column(
       mainAxisSize: MainAxisSize.min,

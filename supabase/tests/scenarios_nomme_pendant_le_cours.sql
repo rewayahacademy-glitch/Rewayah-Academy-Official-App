@@ -4,6 +4,8 @@
 --   K2 l'ancienne est dans la salle       -> elle finit ce cours, le nomme commence au prochain ; la reponse le dit
 --   K3 aucun cours en cours               -> comme avant
 --   K4 le cours dure depuis 35 minutes    -> il passe quand meme au nomme (pas la limite des 30 minutes du remplacement)
+--   K6 B par erreur, puis C, puis retour a A : chacun son tour tient le cours, les autres sont refuses
+--   K7 a T + 27, il reste trois minutes pour entrer : rien n'est confie ni promis
 --   K5 une designation ordinaire (feuille « designer un remplacant ») compte toujours dans l'assiduite
 -- Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK).
 \set ON_ERROR_STOP on
@@ -52,15 +54,15 @@ END $$;
 
 INSERT INTO auth.users (id, email)
 SELECT pg_temp.u(x), 'nomme-' || x || '@test.invalid'
-  FROM unnest(ARRAY['1','2','3','4','5','6','7','8','9','10','13','11','12','21','22','31','32','41','42','51','52']) AS x;
-INSERT INTO public.households (id, timezone) SELECT pg_temp.u('90' || x), 'Europe/Paris' FROM unnest(ARRAY['1','2','3','4','5']) AS x;
+  FROM unnest(ARRAY['1','2','3','4','5','6','7','8','9','10','13','11','12','21','22','31','32','41','42','51','52','14','15','16','17','18','19','61','62','71','72']) AS x;
+INSERT INTO public.households (id, timezone) SELECT pg_temp.u('90' || x), 'Europe/Paris' FROM unnest(ARRAY['1','2','3','4','5','6','7']) AS x;
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
 SELECT pg_temp.u(x), 'NOMM-' || x, 'teacher'::public.app_role, NULL::uuid, 'Enseignant' || x, 'Essai', 'provisional_active'::public.account_status, 'male'::public.gender
-  FROM unnest(ARRAY['1','2','3','4','5','6','7','8','9','10']) AS x
+  FROM unnest(ARRAY['1','2','3','4','5','6','7','8','9','10','14','15','16','17','18','19']) AS x
 UNION ALL SELECT pg_temp.u('13'), 'NOMM-13', 'admin', NULL, 'Direction', 'Essai', 'active', 'female'
-UNION ALL SELECT pg_temp.u(x || '1'), 'NOMM-' || x || '1', 'guardian', pg_temp.u('90' || x), 'Tuteur' || x, 'Essai', 'active', 'female' FROM unnest(ARRAY['1','2','3','4','5']) AS x
-UNION ALL SELECT pg_temp.u(x || '2'), 'NOMM-' || x || '2', 'student', pg_temp.u('90' || x), 'Eleve' || x, 'Essai', 'active', 'male' FROM unnest(ARRAY['1','2','3','4','5']) AS x;
-UPDATE public.households h SET primary_guardian_id = pg_temp.u(x || '1') FROM unnest(ARRAY['1','2','3','4','5']) AS x WHERE h.id = pg_temp.u('90' || x);
+UNION ALL SELECT pg_temp.u(x || '1'), 'NOMM-' || x || '1', 'guardian', pg_temp.u('90' || x), 'Tuteur' || x, 'Essai', 'active', 'female' FROM unnest(ARRAY['1','2','3','4','5','6','7']) AS x
+UNION ALL SELECT pg_temp.u(x || '2'), 'NOMM-' || x || '2', 'student', pg_temp.u('90' || x), 'Eleve' || x, 'Essai', 'active', 'male' FROM unnest(ARRAY['1','2','3','4','5','6','7']) AS x;
+UPDATE public.households h SET primary_guardian_id = pg_temp.u(x || '1') FROM unnest(ARRAY['1','2','3','4','5','6','7']) AS x WHERE h.id = pg_temp.u('90' || x);
 INSERT INTO public.student_profiles (profile_id) SELECT id FROM public.profiles WHERE id::text LIKE 'ab600000-%' AND role = 'student';
 INSERT INTO public.teacher_profiles (profile_id, kyc_status) SELECT id, 'approved' FROM public.profiles WHERE id::text LIKE 'ab600000-%' AND role = 'teacher';
 DO $contrats$
@@ -83,17 +85,17 @@ END
 $contrats$;
 SELECT pg_temp.personne();
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public, created_at)
-SELECT pg_temp.u('10' || x), pg_temp.u(x), 'enfant', 5, 'Classe essai ' || x,
+SELECT pg_temp.u('10' || x), pg_temp.u(CASE x WHEN '6' THEN '14' WHEN '7' THEN '17' ELSE x END), 'enfant', 5, 'Classe essai ' || x,
        extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '3 days')::int, 12 + x::int, 'Europe/Paris', 'hommes', now() - interval '1 day'
-  FROM unnest(ARRAY['1','2','3','4','5']) AS x;
+  FROM unnest(ARRAY['1','2','3','4','5','6','7']) AS x;
 INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
-SELECT pg_temp.u('10' || x), pg_temp.u(x || '2'), now() - interval '1 day' FROM unnest(ARRAY['1','2','3','4','5']) AS x;
+SELECT pg_temp.u('10' || x), pg_temp.u(x || '2'), now() - interval '1 day' FROM unnest(ARRAY['1','2','3','4','5','6','7']) AS x;
 -- K1, K2, K5 : commence il y a 19 minutes ; K4 : il y a 35.
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id, created_at)
-SELECT pg_temp.u('20' || x), pg_temp.u(x), now() - make_interval(mins => m), now() + make_interval(mins => 60 - m), 'planned', 'child', pg_temp.u('10' || x), now() - interval '1 day'
-  FROM (VALUES ('1', 19), ('2', 19), ('4', 35), ('5', 19)) v(x, m);
+SELECT pg_temp.u('20' || x), pg_temp.u(CASE x WHEN '6' THEN '14' WHEN '7' THEN '17' ELSE x END), now() - make_interval(mins => m), now() + make_interval(mins => 60 - m), 'planned', 'child', pg_temp.u('10' || x), now() - interval '1 day'
+  FROM (VALUES ('1', 19), ('2', 19), ('4', 35), ('5', 19), ('6', 10), ('7', 27)) v(x, m);
 INSERT INTO public.session_participants (session_id, profile_id, role)
-SELECT pg_temp.u('20' || x), pg_temp.u(x || '2'), 'student' FROM unnest(ARRAY['1','2','4','5']) AS x;
+SELECT pg_temp.u('20' || x), pg_temp.u(x || '2'), 'student' FROM unnest(ARRAY['1','2','4','5','6','7']) AS x;
 UPDATE public.sessions SET status = 'preflight' WHERE id IN (pg_temp.u('201'), pg_temp.u('202'), pg_temp.u('204'));
 UPDATE public.sessions SET status = 'in_progress' WHERE id IN (pg_temp.u('201'), pg_temp.u('202'), pg_temp.u('204'));
 INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source) VALUES
@@ -163,6 +165,54 @@ SELECT pg_temp.vrai(private.c29_enseignant_effectif_session(pg_temp.u('202')) = 
 SELECT pg_temp.vrai(pg_temp.changer('103', '8') #> '{donnees,seanceEnCours}' = 'null'::jsonb
   AND NOT EXISTS (SELECT 1 FROM public.remplacements_seance r JOIN public.sessions s ON s.id = r.session_id WHERE s.groupe_id = pg_temp.u('103')), 'K3 : aucun cours en cours, comme avant');
 SELECT pg_temp.vrai(pg_temp.changer('104', '9') #>> '{donnees,seanceEnCours}' = 'maintenant' AND pg_temp.porte('204', '9') = 'oui', 'K4 : a la 35e minute, le nomme entre aussi');
+
+-- La limite : celle de la regle existante.
+SELECT pg_temp.vrai((SELECT (d #>> '{donnees,peutEntrerJusqua}')::timestamptz = pg_temp.debut('206') + interval '30 minutes' AND d #>> '{donnees,seanceEnCours}' = 'maintenant'
+                       FROM pg_temp.changer('106', '15') d), 'K6 : A vers B ; il peut entrer jusqu''a T + 30, personne n''a tenu ce cours');
+SELECT pg_temp.vrai((pg_temp.changer('106', '16') #>> '{donnees,seanceEnCours}') = 'maintenant'
+  AND pg_temp.porte('206', '15') <> 'oui' AND pg_temp.porte('206', '14') <> 'oui' AND pg_temp.porte('206', '16') = 'oui',
+  'K6 : B par erreur, puis C : C entre, B et A sont refuses');
+DO $raison$
+BEGIN
+  PERFORM pg_temp.qui('15', 'teacher');
+  PERFORM pg_temp.vrai(public.motif_refus_salle(pg_temp.u('206'), pg_temp.u('15'), NULL) ->> 'motif' IN ('confiee_autre', 'remplacant_entre'), 'K6 : B lit pourquoi, a la porte');
+  PERFORM pg_temp.personne();
+END $raison$;
+CREATE TEMP TABLE avis_avant AS SELECT count(*) AS n FROM public.notifications WHERE destinataire = pg_temp.u('62') AND evenement = 'remplacant_arrive';
+-- C n'est pas vraiment entre (un jeton, aucune connexion) : la direction annule son geste, A retrouve son cours.
+SELECT pg_temp.vrai((pg_temp.changer('106', '14') #>> '{donnees,seanceEnCours}') = 'maintenant', 'K6 : B, puis C, puis A : accepte');
+SELECT pg_temp.vrai(private.c29_enseignant_effectif_session(pg_temp.u('206')) = pg_temp.u('14')
+  AND pg_temp.porte('206', '14') = 'oui' AND pg_temp.porte('206', '15') <> 'oui' AND pg_temp.porte('206', '16') <> 'oui',
+  'K6 : B, puis C, puis A : A retrouve son cours, B et C sont refuses');
+SELECT pg_temp.qui('14', 'teacher');
+SELECT pg_temp.vrai((SELECT absence_etat IS NULL FROM public.mes_seances_enseignant_v WHERE session_id = pg_temp.u('206'))
+  AND NOT EXISTS (SELECT 1 FROM public.seances_prises_en_remplacement() x WHERE x = pg_temp.u('206'))
+  AND public.motif_refus_salle(pg_temp.u('206'), pg_temp.u('14'), NULL) IS NULL,
+  'K6 : A ne lit ni « un remplacant donne ce cours », ni « remplacement », ni refus');
+SELECT pg_temp.qui('62', 'student');
+SELECT pg_temp.vrai(public.salle_etat_attente(pg_temp.u('206')) ->> 'etat' = 'attente_titulaire', 'K6 : l''eleve attend son enseignant, pas un remplacant');
+SELECT pg_temp.personne();
+SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE destinataire = pg_temp.u('62') AND evenement = 'remplacant_arrive') = (SELECT n FROM avis_avant)
+  AND (SELECT n > 0 FROM avis_avant),
+  'K6 : « un remplacant arrive » pour B et C, jamais pour le retour de A');
+-- B puis A, sans C.
+SELECT pg_temp.vrai((pg_temp.changer('106', '19') #>> '{donnees,seanceEnCours}') = 'maintenant' AND (pg_temp.changer('106', '14') #>> '{donnees,seanceEnCours}') = 'maintenant', 'K6 : B puis A, accepte');
+SELECT pg_temp.vrai(private.c29_enseignant_effectif_session(pg_temp.u('206')) = pg_temp.u('14') AND pg_temp.porte('206', '19') <> 'oui', 'K6 : B puis A');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.avertissements_assiduite WHERE session_id = pg_temp.u('206')), 'K6 : aucune marque, pour personne');
+-- A, deux fois dans la regle (titulaire et derniere ligne), n'est compte qu'une fois : dix minutes sur trente ne tiennent pas un cours.
+INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source) VALUES
+  (pg_temp.u('206'), pg_temp.u('14'), 'joined', pg_temp.debut('206'), 'livekit_webhook'),
+  (pg_temp.u('206'), pg_temp.u('14'), 'left', pg_temp.debut('206') + interval '9 minutes', 'livekit_webhook');
+SELECT pg_temp.vrai(NOT private.snt_seance_tenue(pg_temp.u('206'), pg_temp.debut('206') + interval '30 minutes'), 'K6 : ses minutes ne comptent qu''une fois');
+
+SELECT pg_temp.vrai((SELECT d #>> '{donnees,seanceEnCours}' = 'trop_tard' AND d #> '{donnees,peutEntrerJusqua}' = 'null'::jsonb FROM pg_temp.changer('107', '18') d), 'K7 : a T + 27, trop tard');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.remplacements_seance WHERE session_id = pg_temp.u('207'))
+  AND pg_temp.n('18', 'remplacement_pris', '207') = 0 AND (SELECT teacher_id = pg_temp.u('18') FROM public.groupes WHERE id = pg_temp.u('107')),
+  'K7 : a T + 27, rien n''est confie ni promis ; la classe, elle, a change d''enseignant');
+-- Le nomme de K1 ne vient pas, un collegue le remplace : toujours aucune marque a l'ancien.
+INSERT INTO public.remplacements_seance (session_id, evenement, enseignant_titulaire_id, enseignant_remplacant_id, acteur_id, cle_idempotence, origine)
+VALUES (pg_temp.u('201'), 'remplacement_pris', pg_temp.u('1'), pg_temp.u('3'), pg_temp.u('3'), gen_random_uuid(), 'auto');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.avertissements_assiduite WHERE session_id = pg_temp.u('201')), 'K1 : un remplacement pris ensuite ne compte pas contre l''ancien');
 
 SELECT pg_temp.qui('13', 'admin');
 SELECT public.designer_remplacant_admin(pg_temp.u('205'), pg_temp.u('10'), gen_random_uuid(), false);

@@ -81,6 +81,8 @@ String libelleSeance(SeanceFichePartage s, {bool? feminin}) => <String>[
       PresenceTemps.partielle,
       minutesConnectees: s.minutesConnectees,
     )!,
+    PresenceFiche.excusee when s.corrigePar == null =>
+      feminin ?? false ? t.absenceEleve.absente : t.absenceEleve.absent,
     _ => libellePresence(s.presence, feminin: feminin),
   },
   ?phraseCorrection(s.corrigePar),

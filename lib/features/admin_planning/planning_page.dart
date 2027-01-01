@@ -261,10 +261,13 @@ class _Jours extends StatelessWidget {
   bool _absenceANoter(SeancePlanning s, DateTime maintenant) =>
       gereAbsences &&
       onAbsence != null &&
-      s.fin.isAfter(maintenant) &&
-      (s.statut == StatutSeance.planifiee ||
-          s.statut == StatutSeance.preflight ||
-          s.statut == StatutSeance.enCours);
+      // Une seance « enseignant absent » a corriger attend d'abord l'absence
+      // de chacun de ses eleves.
+      (s.statut == StatutSeance.enseignantAbsent ||
+          s.fin.isAfter(maintenant) &&
+              (s.statut == StatutSeance.planifiee ||
+                  s.statut == StatutSeance.preflight ||
+                  s.statut == StatutSeance.enCours));
 
   /// « Regarder la salle » n'est propose que pendant la seance (salle ouverte
   /// ou seance commencee, avant sa fin) : un geste qui ne peut pas aboutir

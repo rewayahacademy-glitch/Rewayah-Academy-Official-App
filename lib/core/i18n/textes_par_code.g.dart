@@ -74,6 +74,7 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
   'ge.codes.date_fermee' => t.ge.codes.date_fermee,
   'ge.codes.periode_invalide' => t.ge.codes.periode_invalide,
   'ge.codes.periode_trop_longue' => t.ge.codes.periode_trop_longue,
+  'ge.codes.absences_manquantes' => t.ge.codes.absences_manquantes,
   'ge.codes.absence_deja_notee' => t.ge.codes.absence_deja_notee,
   'ge.codes.eleve_present' => t.ge.codes.eleve_present,
   'ge.codes.date_deja_fixee' => t.ge.codes.date_deja_fixee,

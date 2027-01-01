@@ -123,11 +123,21 @@ class EleveEtAbsences {
 @immutable
 class AbsencesLues {
   /// Cree la reponse.
-  const AbsencesLues({required this.eleves, this.dureeMaxJours = 30});
+  const AbsencesLues({
+    required this.eleves,
+    this.dureeMaxJours = 30,
+    this.anticipationMaxJours = 180,
+    this.reportAnnonce = false,
+  });
 
   /// Lit les donnees du serveur.
   factory AbsencesLues.depuisJson(Map<String, dynamic> json) => AbsencesLues(
     dureeMaxJours: (json['dureeMaxJours'] as num?)?.toInt() ?? 30,
+    anticipationMaxJours:
+        (json['anticipationMaxJours'] as num?)?.toInt() ?? 180,
+    reportAnnonce:
+        json['seance'] is Map &&
+        (json['seance'] as Map<dynamic, dynamic>)['reportAnnonce'] == true,
     eleves: <EleveEtAbsences>[
       if (json['eleves'] case final List<dynamic> l)
         for (final Object? e in l)
@@ -150,7 +160,27 @@ class AbsencesLues {
 
   /// La duree permise (reglage de la direction).
   final int dureeMaxJours;
+
+  /// Jusqu'ou une absence se note a l'avance (reglage de la direction).
+  final int anticipationMaxJours;
+
+  /// La famille a deja lu « seance reportee » pour cette seance.
+  final bool reportAnnonce;
+
+  /// Les eleves de la seance dont l'absence n'est pas notee.
+  List<EleveEtAbsences> get sansAbsence => <EleveEtAbsences>[
+    for (final EleveEtAbsences e in eleves)
+      if (!e.absent) e,
+  ];
 }
+
+/// Les cours passes qui restent « Pas de cours » apres un geste sur une
+/// absence, dans la reponse du serveur.
+List<DateTime> coursRestesSansCours(ReponseGeste r) => <DateTime>[
+  if (r.donnees['sansCours'] case final List<dynamic> l)
+    for (final Object? x in l)
+      if (x is Map) ?DateTime.tryParse('${x['debut']}'),
+];
 
 /// Ce qu'on lit : les absences d'un eleve, ou des eleves d'une seance.
 typedef CibleAbsences = ({String? eleveId, String? seanceId});

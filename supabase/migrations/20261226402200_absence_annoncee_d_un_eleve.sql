@@ -175,6 +175,31 @@ AS $$
                    AND p_a.eleve_id IN (SELECT e FROM private.acces_eleves_seance(s.id) AS e)));
 $$;
 
+-- Les cours de l'eleve restes « Pas de cours » qu'aucune absence ne couvre plus (absence retiree ou raccourcie apres
+-- coup). Une seance n'est notee ainsi qu'une fois son heure passee (T + 30, ou la correction) : rien a rouvrir, la
+-- direction le lit. Une seance a venir, elle, est toujours prevue : elle redevient un cours normal d'elle-meme.
+CREATE OR REPLACE FUNCTION private.absence_eleve_sans_cours(p_eleve uuid, p_debut timestamptz, p_fin timestamptz)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', s.id, 'debut', s.started_at) ORDER BY s.started_at), '[]'::jsonb)
+    FROM public.sessions s JOIN public.seances_sans_eleve z ON z.session_id = s.id AND z.motif = 'absence_annoncee'
+   WHERE s.deleted_at IS NULL AND s.started_at >= p_debut AND s.started_at < p_fin
+     AND p_eleve IN (SELECT e FROM private.acces_eleves_seance(s.id) AS e)
+     AND NOT private.absence_eleve_couvre(p_eleve, s.started_at);
+$$;
+
+-- Les eleves d'une seance passee : ceux qui y etaient inscrits (une entree dans la classe depuis ne compte pas).
+CREATE OR REPLACE FUNCTION private.absence_eleves_de_la_seance(p_seance uuid)
+RETURNS uuid[] LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT coalesce(
+    (SELECT pg_catalog.array_agg(sp.profile_id ORDER BY sp.profile_id)
+       FROM public.session_participants sp JOIN public.profiles p ON p.id = sp.profile_id AND p.deleted_at IS NULL
+      WHERE sp.session_id = p_seance AND sp.role = 'student' AND sp.deleted_at IS NULL),
+    (SELECT pg_catalog.array_agg(e ORDER BY e) FROM private.acces_eleves_seance(p_seance) AS e),
+    '{}'::uuid[]);
+$$;
+
 -- Les dates acceptees : au plus absence_periode.duree_max_jours jours (le reglage de l'absence de l'enseignant), pas
 -- plus vieilles que cette duree, pas plus loin que absence_periode.anticipation_max_jours.
 CREATE OR REPLACE FUNCTION private.absence_eleve_refus(p_eleve uuid, p_du date, p_au date, p_sauf uuid)
@@ -208,6 +233,7 @@ DECLARE
 BEGIN
   FOREACH f IN ARRAY ARRAY['private.absence_eleve_fuseau(uuid)', 'private.absence_eleve_couvre(uuid,timestamptz)',
     'private.absence_eleve_proches(uuid)', 'private.absence_eleve_avis(uuid,uuid,text)', 'private.absence_eleve_prevenir(uuid,uuid[])',
+    'private.absence_eleve_sans_cours(uuid,timestamptz,timestamptz)', 'private.absence_eleves_de_la_seance(uuid)',
     'private.absence_eleve_json(public.absences_eleve)', 'private.absence_eleve_refus(uuid,date,date,uuid)'] LOOP
     EXECUTE pg_catalog.format('ALTER FUNCTION %s OWNER TO postgres', f);
     EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', f);
@@ -448,9 +474,12 @@ BEGIN
   END IF;
   RETURN private.ge_reponse(true, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object(
     'dureeMaxJours', public.app_config_int('absence_periode.duree_max_jours', 30),
+    'anticipationMaxJours', public.app_config_int('absence_periode.anticipation_max_jours', 180),
     'seance', CASE WHEN p_seance IS NULL THEN NULL ELSE pg_catalog.jsonb_build_object(
       'id', v_s.id, 'debut', v_s.started_at, 'statut', v_s.status,
-      'corrigeable', v_s.status = 'teacher_absent') END,
+      'corrigeable', v_s.status = 'teacher_absent',
+      -- La famille a lu « seance reportee » : la correction ne la previent pas, la direction le sait avant de confirmer.
+      'reportAnnonce', EXISTS (SELECT 1 FROM public.seances_reportees r WHERE r.session_id = v_s.id AND r.annule_le IS NULL)) END,
     'eleves', coalesce((
       SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                'id', p.id, 'nom', pg_catalog.btrim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')),
@@ -465,7 +494,8 @@ BEGIN
        WHERE p.deleted_at IS NULL AND p.id IN (
          SELECT p_eleve WHERE p_eleve IS NOT NULL
          UNION SELECT m.student_id FROM public.groupe_membres m WHERE m.groupe_id = p_classe AND m.left_at IS NULL
-         UNION SELECT e FROM private.acces_eleves_seance(p_seance) AS e)), '[]'::jsonb)));
+         UNION SELECT e FROM private.acces_eleves_seance(p_seance) AS e WHERE v_s.status IS DISTINCT FROM 'teacher_absent'
+         UNION SELECT e FROM pg_catalog.unnest(private.absence_eleves_de_la_seance(p_seance)) AS e WHERE v_s.status = 'teacher_absent')), '[]'::jsonb)));
 END;
 $$;
 
@@ -545,7 +575,8 @@ BEGIN
    WHERE id = v_a.id;
   PERFORM private.absence_eleve_prevenir(v_a.eleve_id, v_avant);
   RETURN private.ge_conclure('modifier_absence_eleve', p_cle, v_o, 'fait', '{}'::jsonb,
-    pg_catalog.jsonb_build_object('eleveId', v_a.eleve_id, 'absenceId', v_a.id),
+    pg_catalog.jsonb_build_object('eleveId', v_a.eleve_id, 'absenceId', v_a.id,
+      'sansCours', private.absence_eleve_sans_cours(v_a.eleve_id, v_a.debut_le, v_a.fin_le)),
     'eleve', v_a.eleve_id, private.ge_foyer_de(v_a.eleve_id), NULL,
     pg_catalog.jsonb_build_object('absence', v_a.id, 'duAvant', v_a.du, 'auAvant', v_a.au, 'du', p_du, 'au', p_au));
 END;
@@ -573,13 +604,15 @@ BEGIN
     PERFORM private.absence_eleve_prevenir(v_a.eleve_id, v_avant);
   END IF;
   RETURN private.ge_conclure('annuler_absence_eleve', p_cle, v_o, CASE WHEN v_a.annulee_le IS NULL THEN 'fait' ELSE 'deja_fait' END, '{}'::jsonb,
-    pg_catalog.jsonb_build_object('eleveId', v_a.eleve_id, 'absenceId', v_a.id),
+    pg_catalog.jsonb_build_object('eleveId', v_a.eleve_id, 'absenceId', v_a.id,
+      'sansCours', private.absence_eleve_sans_cours(v_a.eleve_id, v_a.debut_le, v_a.fin_le)),
     'eleve', v_a.eleve_id, private.ge_foyer_de(v_a.eleve_id), NULL,
     pg_catalog.jsonb_build_object('absence', v_a.id, 'du', v_a.du, 'au', v_a.au));
 END;
 $$;
 
--- Le rattrapage d'une seance notee a tort « enseignant absent » : tous ses eleves avaient prevenu.
+-- Le rattrapage d'une seance notee a tort « enseignant absent » : tous ses eleves avaient prevenu. Un seul eleve : son
+-- absence du jour est notee par le geste ; plusieurs : chacune doit deja l'etre.
 CREATE OR REPLACE FUNCTION public.corriger_seance_eleve_absent(p_seance uuid, p_motif text, p_cle uuid)
 RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -592,6 +625,7 @@ DECLARE
   v_f text;
   v_jour date;
   v_creees integer := 0;
+  v_manque text;
 BEGIN
   v_o := private.ge_ouvrir('corriger_seance_eleve_absent', p_cle, pg_catalog.jsonb_build_object('seance', p_seance), p_motif, false);
   IF v_o ? 'rejoue' THEN RETURN v_o -> 'rejoue'; ELSIF v_o ? 'refus' THEN RETURN v_o -> 'refus'; END IF;
@@ -599,13 +633,7 @@ BEGIN
   IF NOT FOUND THEN
     RETURN private.ge_refuser('corriger_seance_eleve_absent', v_o, 'introuvable', pg_catalog.jsonb_build_object('cible', 'seance'), 'classe', NULL);
   END IF;
-  -- Les eleves de la seance : ceux qui y etaient inscrits (une entree dans la classe depuis ne compte pas).
-  SELECT coalesce(pg_catalog.array_agg(sp.profile_id ORDER BY sp.profile_id), '{}'::uuid[]) INTO v_eleves
-    FROM public.session_participants sp JOIN public.profiles p ON p.id = sp.profile_id AND p.deleted_at IS NULL
-   WHERE sp.session_id = p_seance AND sp.role = 'student' AND sp.deleted_at IS NULL;
-  IF pg_catalog.cardinality(v_eleves) = 0 THEN
-    SELECT coalesce(pg_catalog.array_agg(e ORDER BY e), '{}'::uuid[]) INTO v_eleves FROM private.acces_eleves_seance(p_seance) AS e;
-  END IF;
+  v_eleves := private.absence_eleves_de_la_seance(p_seance);
   FOREACH v_e IN ARRAY v_eleves LOOP
     PERFORM private.ge_verrouiller('eleve', v_e);
   END LOOP;
@@ -620,6 +648,19 @@ BEGIN
   END IF;
   IF v_r.seance_nouvelle_id IS NOT NULL THEN
     RETURN private.ge_refuser('corriger_seance_eleve_absent', v_o, 'date_deja_fixee', '{}'::jsonb, 'classe', v_s.groupe_id);
+  END IF;
+
+  -- Plusieurs eleves : aucune absence n'est supposee. Celle de chacun doit deja etre notee ; la reponse nomme qui manque.
+  IF pg_catalog.cardinality(v_eleves) > 1 THEN
+    SELECT pg_catalog.string_agg(coalesce(nullif(pg_catalog.btrim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')), ''), p.immutable_id),
+                                 ', ' ORDER BY p.first_name, p.id) INTO v_manque
+      FROM public.profiles p
+     WHERE p.id = ANY (v_eleves) AND NOT private.absence_eleve_couvre(p.id, v_s.started_at);
+    IF v_manque IS NOT NULL THEN
+      -- Le refus du journal ne garde pas les noms.
+      RETURN private.ge_refuser('corriger_seance_eleve_absent', v_o, 'absences_manquantes', '{}'::jsonb, 'classe', v_s.groupe_id)
+             || pg_catalog.jsonb_build_object('params', pg_catalog.jsonb_build_object('eleves', v_manque));
+    END IF;
   END IF;
 
   FOREACH v_e IN ARRAY v_eleves LOOP

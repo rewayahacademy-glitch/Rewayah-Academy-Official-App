@@ -382,7 +382,7 @@ class _Traductions$presence$ar extends Traductions$presence$fr {
 	@override String get reconnectee => 'عاد';
 	@override String get sortie => 'غادر الدرس';
 	@override String get absente => 'غياب';
-	@override String get excusee => 'غائب، وقد أبلغ مسبقًا';
+	@override String get excusee => 'غياب بعذر';
 	@override String get confirmationEnAttente => 'للتأكيد';
 	@override String get corrigeParDirection => 'صحّحته الإدارة';
 	@override String get corrigeParEnseignant => 'صحّحه المعلم';
@@ -4189,6 +4189,7 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override String action({required Object deClasse}) => 'تسجيل غياب طالب ⁨${deClasse}⁩';
 	@override late final _Traductions$absenceEleve$planning$ar planning = _Traductions$absenceEleve$planning$ar._(_root);
 	@override late final _Traductions$absenceEleve$notifications$ar notifications = _Traductions$absenceEleve$notifications$ar._(_root);
+	@override String get viendra => 'إن حضر الطالب رغم ذلك فستُبلَّغون.';
 }
 
 // Path: notifications.cloche
@@ -17455,6 +17456,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get date_fermee => 'لا درس للفصل في هذا اليوم: يشمله إغلاق في التقويم.';
 	@override String get periode_invalide => 'هذه الأيام غير صالحة: لا يسبق آخر يوم أولَ يوم، ولا يكون الغياب قديمًا جدًا ولا بعيدًا جدًا.';
 	@override String periode_trop_longue({required Object jours}) => 'لا يتجاوز الغياب ⁨${jours}⁩ يومًا.';
+	@override String absences_manquantes({required Object eleves}) => 'في الحصة أكثر من طالب: سجّلوا أولًا غياب كل واحد منهم. بقي: ⁨${eleves}⁩.';
 	@override String get absence_deja_notee => 'هناك غياب مسجّل في هذه الأيام: عدّلوه.';
 	@override String get eleve_present => 'حضر طالب هذه الحصة، فلا يمكن تصحيحها بهذه الطريقة.';
 	@override String get date_deja_fixee => 'لهذه الحصة موعد جديد بالفعل.';
@@ -20588,6 +20590,7 @@ class _Traductions$absenceEleve$feuille$ar extends Traductions$absenceEleve$feui
 	@override String get annulee => 'أُلغي الغياب: الطالب منتظَر في الدرس.';
 	@override String get aucunEleve => 'لا طالب في هذه الحصة.';
 	@override String get lecture => 'تعذّرت قراءة الغيابات الآن. أعيدوا المحاولة.';
+	@override String resteSansCours({required Object fait, required Object date}) => '⁨${fait}⁩ يبقى درس ⁨${date}⁩ مكتوبًا «لا درس».';
 }
 
 // Path: absenceEleve.corriger
@@ -20599,10 +20602,13 @@ class _Traductions$absenceEleve$corriger$ar extends Traductions$absenceEleve$cor
 	// Translations
 	@override String action({required Object deClasse}) => 'تصحيح: الطالب غائب وقد أبلغ مسبقًا ⁨${deClasse}⁩';
 	@override String get titre => 'كان الطالب قد أبلغ';
-	@override String get phrase => 'سيُكتب على الحصة: «لا درس: الطالب غائب وقد أبلغ مسبقًا». يُحذف الغياب من سجل المعلّم، ولا يبقى موعد جديد يُحدَّد.';
 	@override String get bouton => 'تصحيح الحصة';
 	@override String get fait => 'صُحّحت الحصة.';
 	@override String get motif => 'كانت الأسرة قد أبلغت.';
+	@override String phraseNom({required Object prenom}) => 'كان ⁨${prenom}⁩ قد أبلغ: سيُكتب على الحصة «لا درس: الطالب غائب وقد أبلغ مسبقًا». يُحذف الغياب من سجل المعلّم، ولا يبقى موعد جديد يُحدَّد.';
+	@override String phrasePlusieurs({required Object prenoms}) => 'كان جميع طلاب هذه الحصة قد أبلغوا: ⁨${prenoms}⁩. يُحذف الغياب من سجل المعلّم، ولا يبقى موعد جديد يُحدَّد.';
+	@override String manque({required Object prenoms}) => 'في هذه الحصة أكثر من طالب. سجّلوا أولًا غياب كل واحد منهم؛ بقي: ⁨${prenoms}⁩.';
+	@override String get reportAnnonce => 'كانت الأسرة قد تلقّت إشعار التأجيل؛ ولن تُبلَّغ بهذا التصحيح.';
 }
 
 // Path: absenceEleve.planning
@@ -27242,7 +27248,8 @@ class _Traductions$admin$groupes$affecter$ar extends Traductions$admin$groupes$a
 	@override String get titre => 'تعيين معلم';
 	@override String intro({required Object nom}) => 'الفصل ⁨${nom}⁩ ينتظر معلمه. فور تعيينه تُحدَّد حصصه، وتصل إلى الأسر مواعيد أول حصة.';
 	@override String get aide => 'يجب أن يناسب المعلم الفصل (اللغة والفئة والحدود والأوقات الشاغرة). التوفر المعلن غير مطلوب: إن غاب أُخبرتم بذلك.';
-	@override String get enCoursMaintenant => 'تمّ. هناك درس جارٍ الآن: يستطيع المعلّم الجديد دخول القاعة فورًا، وقد أُبلغ بذلك.';
+	@override String enCoursMaintenantLimite({required Object heure}) => 'تمّ. هناك درس جارٍ الآن: أُبلغ المعلّم الجديد، ويستطيع الدخول حتى ⁨${heure}⁩.';
+	@override String get enCoursTropTard => 'تمّ للدروس القادمة. لا يمكن إسناد الدرس الجاري إليه الآن: بقي أقل من خمس دقائق للدخول.';
 	@override String get enCoursTenue => 'تمّ. المعلّم الحالي داخل القاعة: يُكمل هذا الدرس، ويبدأ المعلّم الجديد من الدرس القادم.';
 	@override String get enCoursOccupe => 'تمّ للدروس القادمة. المعلّم الجديد يقدّم درسًا آخر الآن: اختاروا بديلًا لهذا الدرس من الجدول.';
 	@override String get sansDisponibilite => 'عُيّن المعلم. تنبيه: لم يُصرّح بتوفره في موعد هذا الفصل. أخبروه.';
@@ -27908,7 +27915,7 @@ class _Traductions$admin$ficheEleve$presences$ar extends Traductions$admin$fiche
 	@override String get presents => 'حاضر';
 	@override String get retards => 'متأخر';
 	@override String get absents => 'غائب';
-	@override String get excuses => 'غائب، وقد أبلغ مسبقًا';
+	@override String get excuses => 'معذور';
 	@override String get dernieres => 'آخر الحصص';
 }
 
@@ -36169,7 +36176,7 @@ class _Traductions$fichePartage$feuille$presence$ar extends Traductions$fichePar
 	@override String get absentMasculin => 'غائب';
 	@override String get absentFeminin => 'غائبة';
 	@override String get absentNeutre => 'غياب';
-	@override String get excusee => 'غائب، وقد أبلغ مسبقًا';
+	@override String get excusee => 'غياب بعذر';
 }
 
 // Path: fichePartage.feuille.paiement

@@ -39,6 +39,7 @@ import 'package:rewayah_academy/core/planning/service_planning.dart'
 import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
 import 'package:rewayah_academy/core/widgets/bouton_icone.dart';
@@ -210,7 +211,13 @@ Future<void> _changer(
           ),
         ),
       ],
-      surcharges: _surcharges(placement: FauxPlacement()..seanceEnCours = cas),
+      surcharges: _surcharges(
+        placement: FauxPlacement()
+          ..seanceEnCours = cas
+          ..peutEntrerJusqua = cas == 'maintenant'
+              ? DateTime(2027, 1, 8, 18, 30)
+              : null,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -407,7 +414,13 @@ void main() {
 
     for (final (String cas, String Function() phrase)
         in <(String, String Function())>[
-          ('maintenant', () => t.admin.groupes.affecter.enCoursMaintenant),
+          (
+            'maintenant',
+            () => t.admin.groupes.affecter.enCoursMaintenantLimite(
+              heure: heureChezMoi(DateTime(2027, 1, 8, 18, 30)),
+            ),
+          ),
+          ('trop_tard', () => t.admin.groupes.affecter.enCoursTropTard),
           ('tenue', () => t.admin.groupes.affecter.enCoursTenue),
           ('occupe', () => t.admin.groupes.affecter.enCoursOccupe),
         ]) {
@@ -1067,7 +1080,7 @@ void main() {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
 
-    for (final String cas in <String>['maintenant', 'tenue']) {
+    for (final String cas in <String>['maintenant', 'tenue', 'trop_tard']) {
       testWidgets('changer pendant un cours $cas', (WidgetTester tester) async {
         await _changer(tester, cas, taille: const Size(390, 844));
         await capturerVue(tester, 'changer-pendant-un-cours-$cas-390-fr');

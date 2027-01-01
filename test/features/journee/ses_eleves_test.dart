@@ -247,6 +247,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Absente, prévenue'), findsOneWidget);
+      expect(find.textContaining(t.absenceEleve.viendra), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('journee-vous-attendent')),
         findsNothing,
