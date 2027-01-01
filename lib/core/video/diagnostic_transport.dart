@@ -83,8 +83,25 @@ Map<String, Object?> resumerTransport(List<RapportStats> rapports) {
     'protocole': local?.valeurs['protocol'],
     'protocoleRelais': local?.valeurs['relayProtocol'],
     'allerRetour': paire?.valeurs['currentRoundTripTime'],
+    'reponses': paire?.valeurs['responsesReceived'],
     if (pertesLues) 'paquetsPerdus': pertes,
   }..removeWhere((String _, Object? v) => v == null);
+}
+
+/// Les rapports de la liaison d'envoi, lus sur la premiere piste publiee (le
+/// micro ou la camera), ou `null` : rien n'est publie.
+Future<List<RapportStats>?> rapportsEnvoi(lk.Room salle) async {
+  for (final lk.TrackPublication<lk.Track> p
+      in salle.localParticipant?.trackPublications.values ??
+          const <lk.TrackPublication<lk.Track>>[]) {
+    final emetteur = p.track?.sender;
+    if (emetteur == null) continue;
+    return <RapportStats>[
+      for (final r in await emetteur.getStats())
+        (id: r.id, type: r.type, valeurs: Map<Object?, Object?>.from(r.values)),
+    ];
+  }
+  return null;
 }
 
 /// Le diagnostic d'une entree en salle : il suit les pistes, echantillonne

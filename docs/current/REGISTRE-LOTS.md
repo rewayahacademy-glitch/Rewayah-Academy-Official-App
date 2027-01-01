@@ -4,12 +4,21 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
-<<<<<<< HEAD
 - **RETOUR-EN-SALLE** (directeur, 01/01/2027 : « plus jamais un problème ne survenir encore pendant une session ») : À LIVRER,
   branche `claude/project-thread-bv44ad`, aucune migration, écran seulement. Après un jeton refusé (401), l'application en
   demande un neuf, une fois, dès la première entrée (le serveur est corrigé par #1231) ; une négociation que le navigateur
   refuse part enfin à Sentry (`negociation_impossible`) ; banc `tool/salle/renegociation.mjs`. Le repli de l'image sur envoi
-  engorgé reste à `claude/envoi-engorge`. **Reste** : pourquoi un Samsung Internet 31 ne répond pas aux offres du serveur.
+  engorgé est celui de #1236. **Reste** : pourquoi un Samsung Internet 31 ne répond pas aux offres du serveur.
+- **L'ENVOI ENGORGÉ : LA VOIX D'ABORD** (01/01/2027, la tablette d'une enseignante sortait de la salle toutes les deux
+  minutes) : À LIVRER, branche `claude/envoi-engorge`, **aucune migration**. La salle lit l'aller-retour de la liaison, et plus
+  seulement la note de LiveKit, qui disait « excellente » à 57 secondes de retard. Au-delà d'une seconde et demie tenue, la
+  caméra se coupe, la voix s'allège ; l'image revient seule après dix secondes saines, de plus en plus tard si elle rechute.
+  Mesures sur un banc local à débit réduit : `docs/current/salle/JOURNAL-DECISIONS.md`. **Reste** : la preuve en production ;
+  quand la liaison ne porte même pas la voix seule (essai à 50 kbit/s), il reste plusieurs secondes de retard.
+- **L'HEURE DU JETON DE LA SALLE** (01/01/2027, élèves refusés en plein cours) : À LIVRER, branche `claude/jeton-heure-reelle`,
+  **aucune migration**, `create-room-token` à installer. Un jeton neuf porte enfin l'heure de sa signature : LiveKit ne le
+  prend plus pour un jeton retiré pendant dix minutes après un changement de droits. **Reste** : l'application redemande un
+  jeton neuf dès un refus (`claude/retour-en-salle-sur`) ; la preuve en production.
 - **LA CLASSE DU BON ÉLÈVE** (01/01/2027, suite du passage humain) : À LIVRER, branche `claude/classe-du-bon-eleve`,
   **aucune migration**. Un élève ne lit plus que ses classes ; la classe de son frère ou de sa sœur ne s'ouvre plus par son
   adresse ; le parent garde tous ses enfants. Un candidat enseignant ne demande plus `cours_du_moment_mes_classes` (403).
