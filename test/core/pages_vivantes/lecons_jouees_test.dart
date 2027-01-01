@@ -6,7 +6,7 @@
 //
 // - leurs paroles sont celles du document du programme, au signe pres, et chaque
 //   mot a l'instant ou le lecteur le dit ;
-// - aucune voix n'est dans le fichier, ni dans le depot, qui est public ; les
+// - aucune voix d'un lecteur n'est dans le fichier, ni dans le depot ; les
 //   seules adresses sont celles des lecteurs ;
 // - chaque chapitre du livre, dans ses six fichiers, sait ou elle s'ouvre, ou
 //   dit que la lecon ne le fait pas.
@@ -253,7 +253,7 @@ void main() {
         final Iterable<RegExpMatch> polices = RegExp(
           r'url\(\.\./assets/(assets/fonts/[^)]+)\)',
         ).allMatches(page);
-        expect(polices, hasLength(4));
+        expect(polices, hasLength(2));
         for (final RegExpMatch p in polices) {
           expect(File(p.group(1)!).existsSync(), isTrue, reason: p.group(1));
         }

@@ -467,14 +467,40 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         onPress: () => jouer!(geste, age),
       );
     }
-    final String? lecon = lu.chapitres(version)[lieu.chapitre - 1].code;
-    if (!lettresDuJeu.containsKey(lecon)) return null;
+    final int rang = _rangDans(
+      lu.chapitres(version),
+      page - volet.etat.premier,
+    );
+    final String? lecon = jeuDuChapitre(lu.chapitres(version)[rang].code, rang);
+    if (lecon == null) return null;
     return _Geste(
       cle: LecteurLivrePage.jouerKey,
       libelle: t.livresClasse.jouer,
-      detail: t.livresClasse.jouerDetail,
-      onPress: () => jouer!(lecon!, age),
+      detail: lecon == leconOuverture
+          ? t.livresClasse.jouerLivre(livre: titreLivreClasse(_livre))
+          : t.livresClasse.jouerDetail(jeu: _titreDuJeu(lecon, age)),
+      onPress: () => jouer!(lecon, age),
     );
+  }
+
+  /// Le nom du jeu que cette lecon ouvre.
+  static String _titreDuJeu(String lecon, AgeLivre age) =>
+      switch (jeuDeLaLecon(lecon)) {
+        JeuDuChapitre.points => t.livresClasse.jeuPoints.titre,
+        JeuDuChapitre.assembler => t.livresClasse.jeuLettres.titreAssembler,
+        JeuDuChapitre.ecouter =>
+          age == AgeLivre.adultes
+              ? t.livresClasse.jeuLettres.titreEcouterVous
+              : t.livresClasse.jeuLettres.titreEcouter,
+      };
+
+  /// Le rang du chapitre qui porte la page [rangPage] (depuis zero) du fichier :
+  /// l'ouverture du livre et l'annonce d'un chapitre en sont aussi.
+  static int _rangDans(List<ChapitreLivre> chapitres, int rangPage) {
+    final int i = chapitres.lastIndexWhere(
+      (ChapitreLivre c) => c.page <= rangPage + 1,
+    );
+    return i < 0 ? 0 : i;
   }
 
   /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
@@ -718,8 +744,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   }
 }
 
-/// Ce que la page ouverte permet en plus de se lire : « Jouer » (les points de
-/// ses lettres), « Ecouter » (ses versets, et les repeter).
+/// Ce que la page ouverte permet en plus de se lire : « Jouer » (le jeu de sa
+/// lecon), « Ecouter » (ses versets, et les repeter). Un bouton de la taille d'un
+/// doigt : trop petit, le directeur ne le voyait pas (31/12/2026,
+/// « il n'y a qu'une seule lecon qui a un petit jeu »).
 class _Geste extends StatelessWidget {
   const _Geste({
     required this.cle,
@@ -738,7 +766,8 @@ class _Geste extends StatelessWidget {
     key: cle,
     libelle: libelle,
     libelleSemantique: detail,
-    compacte: true,
+    // Au telephone, la page garde sa hauteur : la cible reste entiere.
+    compacte: !AppGabarit.de(context).estLarge,
     pilule: true,
     pleineLargeur: false,
     onPress: onPress,
@@ -1324,7 +1353,7 @@ class _PagesEncadrees extends StatelessWidget {
           // « Jouer » demande une cible entiere : le pied s'ouvre un peu.
           final double pied = geste == null
               ? AppSpacing.xxxl
-              : AppSpacing.titreEcran;
+              : AppSpacing.respiration;
           final double hauteur = c.maxHeight - pied;
           final double largeur = hauteur * _Feuille.rapport;
           final double place = c.maxWidth - 2 * (cible + AppSpacing.lg);

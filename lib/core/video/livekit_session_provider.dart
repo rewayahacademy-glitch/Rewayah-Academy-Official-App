@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../observabilite/journal_dev.dart';
+import '../son_du_jeu/session_son.dart';
 import '../theme/app_delais.dart';
 import '../theme/app_gabarit.dart';
 import 'diagnostic_transport.dart';
@@ -546,6 +547,7 @@ class LiveKitSessionProvider
     _veilleFermeture.arreter();
     _abandonnerReprise();
     await _fermerSalleSeule();
+    SessionSon.laSeule.laisserMicro(this);
     _salleFermee = true;
     _poser(EtatSalle.echec);
     _publierParticipants();
@@ -1016,6 +1018,8 @@ class LiveKitSessionProvider
     // doublerait. On ferme avant d'ouvrir, toujours.
     _entrees++;
     await quitter();
+    // Salle ouverte : aucun jeu ne reprend le son au micro.
+    SessionSon.laSeule.prendreMicro(this);
 
     _choixCamera = camera;
     final int generation = _generation;
@@ -1650,6 +1654,7 @@ class LiveKitSessionProvider
     lk.LocalParticipant local, {
     required bool actif,
   }) async {
+    if (actif) SessionSon.laSeule.rendre();
     Future<void> regler() => local.setMicrophoneEnabled(
       actif,
       audioCaptureOptions: _microChoisi == null
@@ -2479,6 +2484,7 @@ class LiveKitSessionProvider
         continue;
       }
       try {
+        SessionSon.laSeule.rendre();
         await piste.restartTrack();
         if (pub.source == lk.TrackSource.microphone) _suivreFinDuMicro();
         journalDev('reprise : piste ${pub.source.name} relancee');
@@ -2775,6 +2781,7 @@ class LiveKitSessionProvider
     // Une nouvelle entree a commence pendant la fermeture : l'etat est le
     // sien, l'effacer la rendrait muette.
     if (entrees != _entrees) return;
+    SessionSon.laSeule.laisserMicro(this);
 
     _acces = null;
     _derniersParticipants = null;

@@ -6,7 +6,7 @@
  */
 import { calme, el, Etape, maintenant, promesse, Pt, Saut, svg } from "./base";
 import { icone, NomIcone } from "./icones";
-import { apprendre, Bilan, Hote, liste } from "./invocation";
+import { arabeEcrit, apprendre, Bilan, Hote, liste } from "./invocation";
 import { Geste, Main } from "./main";
 import { retenir, retenu } from "./memoire";
 import { NomParole, PAROLES } from "./paroles";
@@ -24,9 +24,6 @@ export type Donnees = { fatiha: string[]; mot: string; verset: { fr: string; ref
 const pioche = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
 export const arche = (l: number, h: number) => `M${-l / 2} ${h / 2} V ${-h / 2 + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${l / 2} ${-h / 2 + l / 2} V ${h / 2} Z`;
 type Id = string | null;
-
-/** Un texte arabe à l'écran : la police du Coran n'a pas de virgule ; la virgule prend donc une autre police, le texte ne change pas. */
-export const arabeEcrit = (t: string, classe = "ar") => { const a = el("span", classe); a.lang = "ar"; a.dir = "rtl"; t.split(/(،)/).forEach((x) => (x === "،" ? a.append(el("span", "virgule", "،")) : a.append(x))); return a; };
 
 export abstract class Support {
   abstract get moments(): readonly string[];
@@ -50,8 +47,12 @@ export abstract class Support {
   protected async avantLaFin(): Promise<void> {}
   /** Le dessin de la fin. */
   protected fin(): void {}
+  /** Le dessin de la première image, dans l'application, avant « Commencer ». */
+  protected premiere(): void { this.fin(); }
   /** Remet la scène à neuf avant une étape. */
   protected preparer(_i: number): void {}
+  /** Des traits du décor s'effacent à la fin : on lit à leur place, et aucun ne passe dans les mots. */
+  protected traits(lesquels: string, oui: boolean) { this.monde.decor.querySelectorAll<SVGElement>(lesquels).forEach((x) => { x.style.transition = "opacity .25s"; x.style.opacity = oui ? "" : "0"; }); }
 
   protected get enfant() { return this.ton === "enfant"; }
   protected get vous() { return this.ton === "adulte"; }
@@ -62,7 +63,7 @@ export abstract class Support {
 
   // ───────── Les étapes ─────────
   /** Tout s'arrête, la scène est vide : prêt pour une étape, ou pour les paroles seules. L'étape se ferme avant la voix : sinon, la phrase qui se tait ferait continuer l'ancienne étape dans la nouvelle. */
-  private vider() { this.e.finir(); this.T.taire(); lecteur.taire(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.T.a.b.langue.c = 0; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.modele = null; this.hate = null; this.voir("scene"); this.main ??= new Main(this.monde); this.main.cacher(); }
+  private vider() { this.e.finir(); this.T.taire(); lecteur.taire(); this.T.cacher(); this.T.repos(false); this.T.mettre("bas"); this.T.consigne(null); this.T.a.b.langue.c = 0; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.modele = null; this.hate = null; this.voir("scene"); this.main ??= new Main(this.monde); this.main.cacher(); }
   /** Une étape qui coule dans la suivante sans qu'on demande rien (les pages du Coran, qui ont leurs propres boutons). */
   protected enchaine(_i: number) { return false; }
   /** L'étape d'après, ou rien : la leçon, ou ce que l'enseignant a demandé, est finie. */
@@ -80,10 +81,10 @@ export abstract class Support {
    * reste sous ses yeux, il peut le refaire, et il sait ce qui vient. S'il ne touche à rien, la suite arrive seule ; pas pour l'adulte.
    */
   private async finEtape(n: number): Promise<"suite" | "refaire"> {
-    this.guide(null); this.consigne(null); this.T.cacher(); const c = this.boutons([{ v: "refaire", t: "Refaire", fort: false, ic: "encore" }, { v: "suite", t: "Continuer", sous: this.moments[n], ic: "suite" }], "bas apres"), b = c.boites.suite; let touche = false;
+    this.guide(null); this.consigne(null); this.T.repos(true); const c = this.boutons([{ v: "refaire", t: "Refaire", fort: false, ic: "encore" }, { v: "suite", t: "Continuer", sous: this.moments[n], ic: "suite" }], "bas apres"), b = c.boites.suite; let touche = false;
     this.e.ecoute(this.mains.parentElement!.parentElement!, "pointerdown", () => { touche = true; b.classList.remove("remplit"); }, { capture: true } as AddEventListenerOptions); const jamais = new Promise<never>(() => {});
     const seule = async (): Promise<"suite"> => { await this.T.silence(this.e, 9); await this.e.pause(0.5); if (touche) return jamais; b.style.setProperty("--d", "6s"); b.classList.add("remplit"); await this.e.pause(6); return touche ? jamais : "suite"; };
-    const r = await this.e.attend(this.vous || calme ? c.p : Promise.race([c.p, seule()])); this.T.taire(); c.oter(); await this.e.pause(0.12); return r;
+    const r = await this.e.attend(this.vous || calme ? c.p : Promise.race([c.p, seule()])); this.T.taire(); this.T.repos(false); c.oter(); await this.e.pause(0.12); return r;
   }
 
   // ───────── Sans les gestes ─────────
@@ -91,6 +92,8 @@ export abstract class Support {
   readonly paroles: NomParole[] = [];
   /** Le nom du bouton qui ouvre ce support sans les gestes ni les personnages, ou rien. */
   get simple(): string | null { return this.paroles.length ? "Les paroles" : null; }
+  /** Le dessin de ce bouton ; ce support se joue avec Bilal et Khadija ; il se feuillette, page après page ; les étapes ont changé. */
+  readonly iconeSimple: NomIcone = "liste"; get joue() { return true; } get feuillete() { return false; } refaire: () => void = () => {};
   /** On est dans cette lecture simple. */
   seul = false; quandSeul: (oui: boolean) => void = () => {}; /** Ce qui s'écrit en haut pendant cette lecture, et le bouton des réglages s'il y en a. */ titre: HTMLElement | null = null; reglages: (() => void) | null = null;
   async sansGestes() { this.vider(); this.preparer(-1); this.e = new Etape(); this.seul = true; this.surveiller(); this.T.mettre("sortis"); this.voir("plein"); try { await this.lecture(); } catch (x) { if (!(x instanceof Saut)) console.error(x); } }
@@ -113,10 +116,18 @@ export abstract class Support {
   protected retour(): Retour { const L = this.butsDemandes(), P = this.paroles.filter((n) => this.bilans[n] && this.apprises[n] === "renforcer").map((n) => PAROLES[n].nom); return { renforcer: [...this.aRenforcer(), ...P], quoi: this.precise(), buts: L.filter((k) => this.atteints.has(k)).length, surButs: L.length }; }
   private butsDemandes() { return this.buts.map((_, k) => k).filter((k) => !this.demande || this.demande.etapes.includes(this.buts[k].etape)); }
 
-  /** « À renforcer : ث (l'écrire) » : la lettre dans son sens, et ce qui résiste en quelques mots. */
-  private revoir(R: Retour): HTMLElement {
-    const d = el("span", "revoir", "À renforcer : "), vus = new Set(R.renforcer.map((r) => R.quoi?.[r] ?? "")), arabe = (r: string) => { if (!/[ء-ي]/.test(r)) return el("bdi", "", r); const b = el("bdi"); b.append(r.length === 1 ? lettreRonde(r) : arabeEcrit(r)); return b; };
-    R.renforcer.forEach((r, i) => { if (i) d.append(", "); d.append(arabe(r)); if (vus.size > 1 && R.quoi?.[r]) d.append(` (${R.quoi[r]})`); }); if (vus.size === 1 && [...vus][0]) d.append(` (${[...vus][0]})`); d.append("."); return d;
+  /** « À renforcer : ث (l'écrire) » : la lettre dans son sens, et ce qui résiste en quelques mots. `n` : les premiers seulement, « et 3 autres » ; `quoi` nul : les noms seuls. */
+  private revoir(R: Retour, n = R.renforcer.length, quoi: Retour["quoi"] | null = R.quoi): HTMLElement {
+    const d = el("span", "revoir", "À renforcer : "), L = R.renforcer.slice(0, n), reste = R.renforcer.length - L.length, vus = new Set(R.renforcer.map((r) => quoi?.[r] ?? "")), mot = (r: string): string | HTMLElement => { if (!/[ء-ي]/.test(r)) return r.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»"); const b = el("bdi"); b.append(r.length === 1 ? lettreRonde(r) : arabeEcrit(r)); return b; };
+    L.forEach((r, i) => { if (i) d.append(!reste && i === L.length - 1 && L.length > 1 && !quoi ? " et " : ", "); d.append(mot(r)); if (vus.size > 1 && quoi?.[r]) d.append(` (${quoi[r]})`); }); if (vus.size === 1 && [...vus][0]) d.append(` (${[...vus][0]})`); if (reste) d.append(` et ${reste} ${reste > 1 ? "autres" : "autre"}`); d.append("."); return d;
+  }
+  /**
+   * La liste tient entre le dessin et les boutons, sur tous les écrans : elle se raccourcit autant qu'il le faut (les précisions d'abord, les noms ensuite), et
+   * recommence quand on tourne le téléphone.
+   */
+  private tient(s: HTMLElement, R: Retour) {
+    const ajuste = () => { const b = this.mains.querySelector<HTMLElement>(".rang:not(.part)"); if (!b || !s.isConnected) return; const N = R.renforcer.length; for (let k = R.quoi ? -1 : 0; k < N; k++) { s.querySelector(".revoir")!.replaceWith(this.revoir(R, N - Math.max(0, k), k < 0 ? R.quoi : null)); if (s.offsetTop + s.offsetHeight <= b.offsetTop - 4) break; } };
+    if (!R.renforcer.length) return; ajuste(); addEventListener("resize", ajuste); this.e.apres(() => removeEventListener("resize", ajuste));
   }
   /** Tout ce que la classe a vu est fait : on le dit, on l'envoie, et on s'arrête là. La suite se découvre avec l'enseignant. */
   async cloture() {
@@ -124,7 +135,7 @@ export abstract class Support {
     try {
       this.fin(); const entiere = D.etapes[D.etapes.length - 1] === this.moments.length - 1, s = el("div", "cloture"), R = this.retour();
       s.append(el("b", "", D.mode === "devoir" ? this.t("Ton travail est fait.", "Votre travail est fait.") : entiere ? "La leçon est finie." : this.t("Tu es au même endroit que ta classe.", "Vous êtes au même endroit que votre classe.")), R.renforcer.length ? this.revoir(R) : el("span", "", entiere ? this.t("Relis-la demain, trois minutes.", "Relisez-la demain, trois minutes.") : this.t("La suite, c'est avec ton enseignant.", "La suite, c'est avec votre enseignant."))); this.mains.append(s); this.monde.eclat({ x: 500, y: 330 }, 12);
-      const c = this.boutons([{ v: "ok", t: "Envoyer à l'enseignant" }], "bas"); await c.p; c.oter(); bruit("pose-1", 1.4); this.finie(R); await this.dit("x34", "x34", "x43"); await this.e.pause(0.25); this.quitter();
+      const c = this.boutons([{ v: "ok", t: "Envoyer à l'enseignant" }], "bas"); this.tient(s, R); await c.p; c.oter(); bruit("pose-1", 1.4); this.finie(R); await this.dit("x34", "x34", "x43"); await this.e.pause(0.25); this.quitter();
     } catch (x) { if (!(x instanceof Saut)) console.error(x); }
   }
 
@@ -133,7 +144,7 @@ export abstract class Support {
     this.e.finir(); this.T.taire(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.voir("scene"); this.main?.cacher(); this.modele = null; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.preparer(-1); this.e = new Etape();
     try {
       this.fin(); const R = this.retour(), h = new Date(), s = el("div", "cloture"); s.append(el("b", "", `Leçon faite aujourd'hui à ${h.getHours()} h ${String(h.getMinutes()).padStart(2, "0")}`)); if (R.surButs) s.append(el("span", "", `${R.buts} ${R.buts > 1 ? "objectifs atteints" : "objectif atteint"} sur ${R.surButs}.`)); s.append(R.renforcer.length ? this.revoir(R) : el("span", "", "À refaire demain, trois minutes.")); this.mains.append(s); bruit("pose-1", 1.4); this.monde.eclat({ x: 500, y: 330 }, 14); this.finie(R);
-      const f = this.boutons([{ v: "quitter", t: "Terminer" }, { v: "refaire", t: "Recommencer", fort: false }], "bas"), r = await f.p; if (r === "refaire") { this.atteints.clear(); this.bilans = {}; this.dits.clear(); this.recommence(); this.quandBut(this.atteints); void this.aller(0); } else this.quitter();
+      const f = this.boutons([{ v: "quitter", t: "Terminer" }, { v: "refaire", t: "Recommencer", fort: false }], "bas"); this.tient(s, R); const r = await f.p; if (r === "refaire") { this.atteints.clear(); this.bilans = {}; this.dits.clear(); this.recommence(); this.quandBut(this.atteints); void this.aller(0); } else this.quitter();
     } catch (x) { if (!(x instanceof Saut)) console.error(x); }
   }
 
@@ -238,8 +249,8 @@ export abstract class Support {
   private hote(): Hote {
     const P = { ecoute: ["x50", "x60"], repete: ["x51", "x61"], memoire: ["x52", "x62"], longue: ["x53", "x63"], sue: ["x54", "x64"] } as const;
     return {
-      e: this.e, mains: this.mains, vous: this.vous, taire: () => this.T.taire(), avouer: () => this.avouer(), consigne: (tu, vous = tu) => this.consigne(tu, vous), montre: (c, apres = 2.6) => this.guide(c ? () => { const b = c(); return b ? ["toucher", [this.endroit(b)]] : null; } : null, this.vous ? apres + 3 : apres),
-      dit: (q) => { if (this.seul || this.dits.has(q)) return Promise.resolve(); this.dits.add(q); return this.T.dire(this.e, P[q][this.vous ? 1 : 0]); },
+      e: this.e, mains: this.mains, vous: this.vous, taire: () => this.T.taire(), avouer: (id) => this.avouer(undefined, id), consigne: (tu, vous = tu) => this.consigne(tu, vous), montre: (c, apres = 2.6) => this.guide(c ? () => { const b = c(); return b ? ["toucher", [this.endroit(b)]] : null; } : null, this.vous ? apres + 3 : apres),
+      dit: (q) => { if (this.seul || this.dits.has(q)) return Promise.resolve(); this.dits.add(q); const p = this.T.dire(this.e, P[q][this.vous ? 1 : 0]); p.catch(() => {}); /* on peut quitter la carte pendant la phrase */ return p; },
     };
   }
   /** Ouvre la carte d'une parole. Elle reste là tant que l'élève en a besoin : c'est lui qui continue. */
@@ -247,9 +258,14 @@ export abstract class Support {
     this.guide(null); this.consigne(null); this.T.recueillir(true); this.e.apres(() => this.T.recueillir(false)); this.voir("carte");
     const r = await apprendre(this.hote(), nom, { fois: o.fois ?? PAROLES[nom].fois, connue: !!this.bilans[nom], interroge: this.court && !this.bilans[nom], parCoeur: this.demande?.mode === "devoir", image: o.image }); this.noterParole(nom, r); this.T.recueillir(false); this.guide(null); this.consigne(null); this.voir("scene"); return r;
   }
-  /** Le lecteur n'a pas encore enregistré ce son : on le dit une fois, simplement, et la leçon continue. */
-  protected avouer(hp?: HTMLElement) { hp?.classList.add("tremble"); setTimeout(() => hp?.classList.remove("tremble"), 400); if (this.avoue) return; this.avoue = true; const s = el("p", "aveu", "Ici, la voix du lecteur. Elle n'est pas encore enregistrée."); this.mains.append(s); setTimeout(() => s.remove(), 3600); }
+  /** Le lecteur n'a pas encore enregistré ce son : on le dit une fois, simplement, et la leçon continue. `ferme` : sa voix est là, c'est le son de l'appareil qui s'est fermé. */
+  protected avouer(hp?: HTMLElement, id?: string, ferme = !!id && lecteur.a(id)) {
+    hp?.classList.add("tremble"); setTimeout(() => hp?.classList.remove("tremble"), 400); if (this.avoue) return; const perdue = !!id && lecteur.attendu(id); this.avoue = true; if (perdue || ferme) { if (!ferme) void lecteur.preparer(id); setTimeout(() => { this.avoue = false; }, ferme ? 3600 : 6000); }
+    this.aveu(ferme ? `Le son ne s'est pas ouvert. ${this.t("Touche", "Touchez")} encore.` : perdue ? `Ici, la voix du lecteur. Le son n'arrive pas : ${this.t("réessaie", "réessayez")} dans un instant.` : "Ici, la voix du lecteur. Elle n'est pas encore enregistrée.");
+  }
+  /** Une phrase courte en bas de la scène, qui s'efface seule. */
+  protected aveu(t: string) { this.mains.querySelector(".aveu")?.remove(); const s = el("p", "aveu", t); this.mains.append(s); setTimeout(() => s.remove(), 3600); }
   /** Joue un son du lecteur au toucher ; dit la vérité s'il manque. Rend vrai s'il a été entendu. */
-  protected entendre(id: string) { const s = lecteur.jouer(id); if (!s) this.avouer(); return s > 0; }
+  protected entendre(id: string) { const s = lecteur.jouer(id); if (!s) this.avouer(undefined, id); return s > 0; }
   protected pioche = pioche;
 }

@@ -18,6 +18,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
+import 'coran_sans_police.dart';
 import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
 import 'texte_continu_mushaf.dart';
@@ -78,9 +79,13 @@ class VueVersetAgrandi extends ConsumerWidget {
       return _EtatNonLisible(vue: vue);
     }
 
+    if (ref.watch(policeMushafDisponibleProvider).value != true) {
+      return CoranSansPolice(page: vue.numero);
+    }
+
     // Avec la mise en page de Medine, les versets se suivent en texte continu,
     // la rosace en ligne. Le texte KFGQPC va avec UthmanicHafs, et seulement
-    // avec elle ; sans la police, le texte Tanzil simple.
+    // avec elle.
     if (vue.estMadina15) {
       return ColonneContinueDeLaPage(
         vue: vue,
@@ -127,16 +132,12 @@ class ColonneContinueDeLaPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<bool> lecture = ref.watch(policeMushafDisponibleProvider);
-    // Tant que la police se charge, l'attente de la page ; jamais le texte
-    // simple puis le texte de l'edition sous les yeux du lecteur.
-    if (!lecture.hasValue && !lecture.hasError) {
-      return const Center(child: CircularProgressIndicator.adaptive());
-    }
-    final bool police = lecture.value ?? false;
+    // Sans la police, aucun mot du Coran dans une autre ecriture : l'attente,
+    // puis « Reessayer ».
+    if (lecture.value != true) return CoranSansPolice(page: vue.numero);
     return ColonneContinueMushaf(
-      versets: police ? versetsKfgqpc(vue) : versetsTanzil(vue),
+      versets: versetsKfgqpc(vue),
       zoom: zoom,
-      policeKfgqpc: police,
       surlignes: surlignes,
       selectionnable: selectionnable,
       papier: papier,

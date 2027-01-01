@@ -76,8 +76,8 @@ accesEleveProvider = Provider.family<AsyncValue<AccesBeneficiaire?>, String>(
 bool accesSuspendu(WidgetRef ref, String eleveId) =>
     ref.watch(accesEleveProvider(eleveId)).value?.place?.ferme ?? false;
 
-/// Ce que dit un acces suspendu, en deux mots : « en pause » dans la version des
-/// magasins, qui ne parle pas de paiement.
+/// Ce que dit un acces suspendu, en deux mots ; la version des magasins, qui ne
+/// parle pas de paiement, a les siens.
 String get motAccesSuspendu => VersionMagasin.active
     ? t.magasin.acces.titre
     : t.argent.acces.suspenduTitre;
@@ -263,8 +263,8 @@ String? phraseConservation(FinancesProfil finances) {
 String? phrasePlace(AccesBeneficiaire? acces, {String? prenom}) {
   final EtatPlace? place = acces?.place;
   if (place == null) return null;
-  // La version des magasins dit la pause, jamais sa cause ni quoi payer.
-  if (VersionMagasin.active && place.ferme) return phrasePause(prenom);
+  // La version des magasins dit la suspension, jamais sa cause ni quoi payer.
+  if (VersionMagasin.active && place.ferme) return phraseAccesSuspendu(prenom);
   final DateTime? jour = acces?.datePlace;
   final String? date = jour == null ? null : dateLongue(jour);
   return switch ((place, prenom, date)) {
@@ -291,9 +291,9 @@ String? phrasePlace(AccesBeneficiaire? acces, {String? prenom}) {
 }
 
 /// Ce que la version des magasins dit d'un acces ferme, a la place de la cause
-/// et du paiement : l'acces de [prenom] (ou le sien) est en pause, un message a
+/// et du paiement : l'acces de [prenom] (ou le sien) est suspendu, un message a
 /// ete envoye.
-String phrasePause(String? prenom) => prenom == null
+String phraseAccesSuspendu(String? prenom) => prenom == null
     ? t.magasin.acces.soi
     : t.magasin.acces.tuteur(dePrenom: deDevant(prenom));
 
@@ -482,7 +482,7 @@ class BandeauAccesAdulte extends StatelessWidget {
           bandeau: BandeauAttention(
             key: cle,
             titre: t.magasin.acces.titre,
-            message: phrasePause(null),
+            message: phraseAccesSuspendu(null),
             ton: TonEtat.accent,
           ),
         )

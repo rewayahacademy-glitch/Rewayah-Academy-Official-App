@@ -58,6 +58,9 @@ const Key cleRechercheExceptionPause = ValueKey<String>(
   'pause-exception-recherche',
 );
 
+/// La cle de la phrase qui dit ce qui reste a payer (tests).
+const Key cleArgentExceptionPause = ValueKey<String>('pause-exception-argent');
+
 class _FeuilleException extends ConsumerStatefulWidget {
   const _FeuilleException({required this.recherche, required this.saisie});
 
@@ -191,7 +194,8 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
     final TextTheme textes = Theme.of(context).textTheme;
     final DateTime aujourdhui = ref.watch(horlogeFormulairesProvider)();
     final EleveTrouve? eleve = _eleve;
-    final int? moisMax = ref.watch(filePausesProvider).value?.exceptionMoisMax;
+    final FilePauses? file = ref.watch(filePausesProvider).value;
+    final int? moisMax = file?.exceptionMoisMax;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -203,6 +207,15 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
           Ecart.vSm,
           Text(p.exceptionDuree(mois: moisMax), style: textes.bodyMedium),
         ],
+        Ecart.vSm,
+        // Elle commence aujourd'hui : ce mois est donc toujours commence.
+        Text(
+          file?.moisEntierNonPaye ?? false
+              ? '${p.moisDu} ${p.moisSuivantsNonPayes}'
+              : p.moisDu,
+          key: cleArgentExceptionPause,
+          style: textes.bodyMedium,
+        ),
         Ecart.vLg,
         if (eleve == null) ...<Widget>[
           if (_trouves.isNotEmpty)

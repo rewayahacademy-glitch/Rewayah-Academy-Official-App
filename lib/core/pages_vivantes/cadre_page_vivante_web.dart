@@ -8,6 +8,7 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/widgets.dart';
 
 import '../observabilite/journal_dev.dart';
+import '../son_du_jeu/session_son.dart';
 import 'cadre_page_vivante.dart';
 
 /// Le cadre d'un navigateur.
@@ -123,6 +124,7 @@ class _CadreEtat extends State<_Cadre> {
     );
     // La voix s'arrete avec l'ecran, meme si le cadre reste un instant.
     _cadre['src'] = 'about:blank'.toJS;
+    SessionSon.laSeule.rendre();
     super.dispose();
   }
 

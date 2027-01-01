@@ -122,6 +122,26 @@ class ProchainDebit {
   final Montant montant;
 }
 
+/// Les mois entiers en pause, celui en cours ou le prochain : rien n'est a
+/// payer pour eux.
+@immutable
+class MoisEnPause {
+  /// Cree la periode.
+  const MoisEnPause({required this.debut, required this.fin, this.reporteAu});
+
+  /// Le premier jour du premier mois.
+  final DateTime debut;
+
+  /// Le dernier jour du dernier mois.
+  final DateTime fin;
+
+  /// Le mois ou passe une somme deja payee, `null` sans somme payee.
+  final DateTime? reporteAu;
+
+  /// Vrai quand la pause couvre un seul mois.
+  bool get unSeulMois => debut.year == fin.year && debut.month == fin.month;
+}
+
 /// La finance d'un profil eleve, pour le titulaire ou l'eleve adulte
 /// lui-meme.
 @immutable
@@ -144,6 +164,7 @@ class FinancesProfil {
     this.essaisUtilises,
     this.manque,
     this.finConservation,
+    this.pause,
   });
 
   /// L'identifiant du profil eleve.
@@ -197,6 +218,9 @@ class FinancesProfil {
 
   /// La fin de conservation de la place quand la periode est a regulariser.
   final DateTime? finConservation;
+
+  /// Les mois en pause, `null` sans pause ou quand la source ne le dit pas.
+  final MoisEnPause? pause;
 }
 
 /// La synthese du foyer, en LECTURE seulement.

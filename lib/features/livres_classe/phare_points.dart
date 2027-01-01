@@ -312,13 +312,12 @@ class _PeintrePhare extends CustomPainter {
       canvas
         ..save()
         ..translate(0, f.center.dy - (haut + bas) / 2 * _corps);
-      ecritures.peindreLettre(
-        canvas,
-        r.lettre,
-        _corps,
-        feu > 0.5 ? _encre : _c[4],
-        points: true,
-      );
+      final Color encre = feu > 0.5 ? _encre : _c[4];
+      if (r.lettre.length > 1) {
+        ecritures.peindreMot(canvas, r.lettre, _corps, encre, f.width - 12);
+      } else {
+        ecritures.peindreLettre(canvas, r.lettre, _corps, encre, points: true);
+      }
       canvas.restore();
     }
     const double h = -3 * _etage;

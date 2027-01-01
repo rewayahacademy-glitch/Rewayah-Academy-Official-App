@@ -15,6 +15,7 @@ import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/partie_points.dart';
+import '../../core/son_du_jeu/lecteur_du_jeu.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -27,8 +28,10 @@ import '../../core/widgets/page_immersive.dart';
 import '../../core/widgets/pressable.dart';
 import '../tc_mushaf/police_mushaf.dart';
 import 'acces_livres_classe.dart';
+import 'bouton_du_son.dart';
 import 'etats_livre_classe.dart';
 import 'histoire_points.dart';
+import 'jeu_lettres.dart';
 import 'libelles_livre_classe.dart';
 import 'memoire_livres_classe.dart';
 import 'moteur_points.dart';
@@ -36,6 +39,7 @@ import 'personnages_points.dart';
 import 'phare_points.dart';
 import 'plan_points.dart';
 import 'scene_points.dart';
+import 'voix_du_jeu.dart';
 
 /// Le premier jeu de l'application : remettre les points des lettres d'une
 /// lecon d'« Apprendre a lire » (directeur, 24/12/2026 : chaque support « en
@@ -50,6 +54,7 @@ class JeuPointsPage extends ConsumerStatefulWidget {
     required this.age,
     super.key,
     this.lecon,
+    this.jeu,
     this.onRetour,
     this.hasard,
   });
@@ -59,6 +64,9 @@ class JeuPointsPage extends ConsumerStatefulWidget {
 
   /// Le code de la lecon ; `null` ou inconnu : les premieres lettres.
   final String? lecon;
+
+  /// Le jeu voulu ; `null` : celui de la lecon ([jeuDeLaLecon]).
+  final JeuDuChapitre? jeu;
 
   /// Le retour au livre.
   final VoidCallback? onRetour;
@@ -154,6 +162,28 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
                 ),
               ),
             )
+          : (widget.jeu ?? jeuDeLaLecon(widget.lecon)) != JeuDuChapitre.points
+          ? Builder(
+              builder: (BuildContext context) => JeuLettres(
+                key: ValueKey<String>('${widget.lecon}-${widget.age.name}'),
+                age: widget.age,
+                lecon: widget.lecon!,
+                palette: palette,
+                marges: marges,
+                dessins: _dessins,
+                entete: (PlanPoints plan, String titre) => _EnteteDuJeu(
+                  plan: plan,
+                  titre: titre,
+                  lecon: widget.lecon,
+                  palette: palette,
+                  retour: _retour(),
+                ),
+                boutons: (PlanPoints plan, List<ActionPrincipale> b) =>
+                    _BoutonsDuJeu(plan: plan, boutons: b),
+                onRetour: widget.onRetour,
+                hasard: widget.hasard,
+              ),
+            )
           : _Jeu(
               key: ValueKey<String>('${widget.lecon}-${widget.age.name}'),
               age: widget.age,
@@ -194,7 +224,7 @@ final LivreLu _dessins = LivreLu.depuisJson(
   jsonDecode(dessinsDuJeu) as Map<String, Object?>,
 );
 
-class _Jeu extends StatefulWidget {
+class _Jeu extends ConsumerStatefulWidget {
   const _Jeu({
     required this.age,
     required this.lecon,
@@ -215,10 +245,12 @@ class _Jeu extends StatefulWidget {
   final math.Random? hasard;
 
   @override
-  State<_Jeu> createState() => _JeuEtat();
+  ConsumerState<_Jeu> createState() => _JeuEtat();
 }
 
-class _JeuEtat extends State<_Jeu> {
+class _JeuEtat extends ConsumerState<_Jeu> {
+  late final VoixDuJeu _voix = VoixDuJeu(ref.read(lecteurDuJeuProvider)());
+
   MoteurPoints? _moteur;
   HistoirePoints? _histoire;
   PlanPoints? _plan;
@@ -242,6 +274,7 @@ class _JeuEtat extends State<_Jeu> {
   void dispose() {
     PaintingBinding.instance.systemFonts.removeListener(_policeArrivee);
     _histoire?.dispose();
+    _voix.dispose();
     _moteur?.dispose();
     super.dispose();
   }
@@ -284,6 +317,7 @@ class _JeuEtat extends State<_Jeu> {
         phrase,
         Directionality.of(context),
       ),
+      voix: _voix,
       hasard: widget.hasard,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -298,9 +332,14 @@ class _JeuEtat extends State<_Jeu> {
       final PlanPoints plan = _planDe(c.biggest);
       return ListenableBuilder(
         listenable: _histoire!,
-        builder: (BuildContext context, Widget? _) => Stack(
-          clipBehavior: Clip.none,
-          children: _enfants(context, plan, _histoire!),
+        // Un iPad n'ouvre le son que dans un toucher.
+        builder: (BuildContext context, Widget? _) => Listener(
+          onPointerDown: (_) => _voix.reveiller(),
+          onPointerUp: (_) => _voix.reveiller(),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: _enfants(context, plan, _histoire!),
+          ),
         ),
       );
     },
@@ -456,28 +495,46 @@ class _JeuEtat extends State<_Jeu> {
       if (!motsDerriere) ?bulle,
       if (h.actif) ..._touches(plan, h, moteur, textes),
       if (h.moment == MomentPoints.voir)
-        _boutons(plan, <ActionPrincipale>[
-          _principal(plan, JeuPointsPage.vuKey, switch (widget.age) {
-            AgeLivre.enfants => textes.enfant.vu,
-            AgeLivre.adolescents => textes.adolescent.vu,
-            AgeLivre.adultes => textes.adulte.vu,
-          }, h.vu),
-        ]),
+        _BoutonsDuJeu(
+          plan: plan,
+          boutons: <ActionPrincipale>[
+            _principal(plan, JeuPointsPage.vuKey, switch (widget.age) {
+              AgeLivre.enfants => textes.enfant.vu,
+              AgeLivre.adolescents => textes.adolescent.vu,
+              AgeLivre.adultes => textes.adulte.vu,
+            }, h.vu),
+          ],
+        ),
       if (fin)
-        _boutons(plan, <ActionPrincipale>[
-          _principal(plan, JeuPointsPage.rejouerKey, textes.rejouer, h.rejouer),
-          if (widget.onRetour != null)
-            ActionPrincipale(
-              key: JeuPointsPage.fermerKey,
-              libelle: textes.fermer,
-              niveau: NiveauAction.secondaire,
-              pilule: true,
-              pleineLargeur: plan.boutonsEnColonne,
-              margeHorizontaleReduite: plan.boutonsEnColonne,
-              onPress: widget.onRetour,
+        _BoutonsDuJeu(
+          plan: plan,
+          boutons: <ActionPrincipale>[
+            _principal(
+              plan,
+              JeuPointsPage.rejouerKey,
+              textes.rejouer,
+              h.rejouer,
             ),
-        ]),
-      _entete(context, plan, textes),
+            if (widget.onRetour != null)
+              ActionPrincipale(
+                key: JeuPointsPage.fermerKey,
+                libelle: textes.fermer,
+                niveau: NiveauAction.secondaire,
+                pilule: true,
+                pleineLargeur: plan.boutonsEnColonne,
+                margeHorizontaleReduite: plan.boutonsEnColonne,
+                onPress: widget.onRetour,
+              ),
+          ],
+        ),
+      _EnteteDuJeu(
+        plan: plan,
+        titre: textes.titre,
+        lecon: widget.lecon,
+        palette: widget.palette,
+        retour: widget.retour,
+      ),
+      BoutonDuSon(voix: _voix, plan: plan),
     ];
   }
 
@@ -525,6 +582,71 @@ class _JeuEtat extends State<_Jeu> {
     onPress: onPress,
   );
 
+  /// Au clavier et au lecteur d'ecran : au-dessus et au-dessous de chaque
+  /// lettre, une place ou poser le point suivant. Le doigt, lui, va a la scene.
+  List<Widget> _touches(
+    PlanPoints plan,
+    HistoirePoints h,
+    MoteurPoints moteur,
+    Traductions$livresClasse$jeuPoints$fr textes,
+  ) {
+    final PartiePoints partie = moteur.partie;
+    final bool guide = h.moment == MomentPoints.guide;
+    final int n = partie.lettres.length;
+    return <Widget>[
+      for (int i = 0; i < n; i++)
+        if (!partie.finie(i) && (!guide || i == moteur.devant))
+          for (final ZonePoints z in ZonePoints.values)
+            Positioned.fromRect(
+              key: ValueKey<String>('jeu-points-${z.name}-$i'),
+              rect: plan.zoneDe(
+                partie.formes[i],
+                guide ? plan.seule : plan.lettre(i, n),
+                guide ? plan.emSeule : plan.em,
+                z,
+              ),
+              child: _SansDoigt(
+                child: Pressable(
+                  onPress: () => h.poserLeSuivant(i, z),
+                  libelleSemantique: z == ZonePoints.dessus
+                      ? textes.zoneDessus(
+                          rang: i + 1,
+                          nom: nomDe(partie.lettres[i]),
+                        )
+                      : textes.zoneDessous(
+                          rang: i + 1,
+                          nom: nomDe(partie.lettres[i]),
+                        ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+    ];
+  }
+}
+
+/// Laisse passer le doigt et la souris ; garde le clavier et le lecteur
+/// d'ecran.
+class _SansDoigt extends SingleChildRenderObjectWidget {
+  const _SansDoigt({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenduSansDoigt();
+}
+
+class _RenduSansDoigt extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
+}
+
+/// Les boutons d'un jeu, entre les deux personnages. Les memes dans les trois
+/// jeux.
+class _BoutonsDuJeu extends StatelessWidget {
+  const _BoutonsDuJeu({required this.plan, required this.boutons});
+
+  final PlanPoints plan;
+  final List<ActionPrincipale> boutons;
+
   /// Les boutons, a la place de la reserve ([PlanPoints.boutons]) : elle est
   /// vide a ce moment-la. L'un sur l'autre entre Khadija et Bilal, au
   /// telephone ; ailleurs sur une ligne. Sur une tablette ou un ordinateur, on
@@ -533,7 +655,8 @@ class _JeuEtat extends State<_Jeu> {
   /// C'est leur texte qui se resserre quand la place manque, en largeur ou en
   /// hauteur : un bouton grandit avec lui, et le second depassait au bas d'une
   /// petite tablette. Aucun ne descend sous la hauteur d'un doigt.
-  Widget _boutons(PlanPoints plan, List<ActionPrincipale> boutons) {
+  @override
+  Widget build(BuildContext context) {
     final bool petit = plan.surTelephone;
     final MediaQueryData ecran = MediaQuery.of(context);
     final double texte = ecran.textScaler.scale(1).clamp(1, 1.4).toDouble();
@@ -596,17 +719,31 @@ class _JeuEtat extends State<_Jeu> {
 
   /// Ce que les boutons gagnent sur un grand ecran.
   static const double _grand = 1.3;
+}
+
+/// La barre du haut d'un jeu : le retour, son nom, sa lecon.
+class _EnteteDuJeu extends StatelessWidget {
+  const _EnteteDuJeu({
+    required this.plan,
+    required this.titre,
+    required this.lecon,
+    required this.palette,
+    required this.retour,
+  });
+
+  final PlanPoints plan;
+  final String titre;
+  final String? lecon;
+  final AppPaletteJeu palette;
+  final Widget retour;
 
   /// Le retour, le nom du jeu et la lecon.
-  Widget _entete(
-    BuildContext context,
-    PlanPoints plan,
-    Traductions$livresClasse$jeuPoints$fr textes,
-  ) {
+  @override
+  Widget build(BuildContext context) {
     final TextTheme styles = Theme.of(context).textTheme;
-    final AppColorPair ciel = widget.palette.ciel;
-    final String? lecon = widget.lecon;
-    final bool titre = plan.forme != FormePoints.telephoneCouche;
+    final AppColorPair ciel = palette.ciel;
+    final String? lecon = this.lecon;
+    final bool avecTitre = plan.forme != FormePoints.telephoneCouche;
     // Une tablette, un ordinateur se lisent de plus loin.
     final bool petit = plan.surTelephone;
     final TextStyle grand = ciel.applyTo(
@@ -619,7 +756,11 @@ class _JeuEtat extends State<_Jeu> {
     // titre ne monte pas au bord de l'ecran.
     StrutStyle ligne(TextStyle style) =>
         StrutStyle.fromTextStyle(style, forceStrutHeight: true);
-    final double large = math.min(plan.titre, plan.taille.width);
+    // En face, « Couper le son ».
+    final double large = math.min(
+      plan.titre,
+      plan.taille.width - BoutonDuSon.place,
+    );
     return Positioned.fromRect(
       // Le milieu du haut est a la consigne, sur un ecran large.
       rect: Directionality.of(context) == TextDirection.ltr
@@ -631,8 +772,8 @@ class _JeuEtat extends State<_Jeu> {
         ),
         child: Row(
           children: <Widget>[
-            widget.retour,
-            if (titre) ...<Widget>[
+            retour,
+            if (avecTitre) ...<Widget>[
               Ecart.hMd,
               Expanded(
                 child: IgnorePointer(
@@ -654,7 +795,7 @@ class _JeuEtat extends State<_Jeu> {
                           Semantics(
                             header: true,
                             child: Text(
-                              textes.titre,
+                              titre,
                               style: grand,
                               strutStyle: ligne(grand),
                             ),
@@ -677,60 +818,4 @@ class _JeuEtat extends State<_Jeu> {
       ),
     );
   }
-
-  /// Au clavier et au lecteur d'ecran : au-dessus et au-dessous de chaque
-  /// lettre, une place ou poser le point suivant. Le doigt, lui, va a la scene.
-  List<Widget> _touches(
-    PlanPoints plan,
-    HistoirePoints h,
-    MoteurPoints moteur,
-    Traductions$livresClasse$jeuPoints$fr textes,
-  ) {
-    final PartiePoints partie = moteur.partie;
-    final bool guide = h.moment == MomentPoints.guide;
-    final int n = partie.lettres.length;
-    return <Widget>[
-      for (int i = 0; i < n; i++)
-        if (!partie.finie(i) && (!guide || i == moteur.devant))
-          for (final ZonePoints z in ZonePoints.values)
-            Positioned.fromRect(
-              key: ValueKey<String>('jeu-points-${z.name}-$i'),
-              rect: plan.zoneDe(
-                partie.formes[i],
-                guide ? plan.seule : plan.lettre(i, n),
-                guide ? plan.emSeule : plan.em,
-                z,
-              ),
-              child: _SansDoigt(
-                child: Pressable(
-                  onPress: () => h.poserLeSuivant(i, z),
-                  libelleSemantique: z == ZonePoints.dessus
-                      ? textes.zoneDessus(
-                          rang: i + 1,
-                          nom: nomDe(partie.lettres[i]),
-                        )
-                      : textes.zoneDessous(
-                          rang: i + 1,
-                          nom: nomDe(partie.lettres[i]),
-                        ),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-            ),
-    ];
-  }
-}
-
-/// Laisse passer le doigt et la souris ; garde le clavier et le lecteur
-/// d'ecran.
-class _SansDoigt extends SingleChildRenderObjectWidget {
-  const _SansDoigt({required super.child});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenduSansDoigt();
-}
-
-class _RenduSansDoigt extends RenderProxyBox {
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
 }

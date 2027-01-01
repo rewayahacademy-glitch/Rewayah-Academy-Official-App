@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/coran/service_coran.dart';
 import '../../core/fraicheur/lectures_vivantes.dart' show lectureFixe;
 import '../../core/livres/catalogue_livres.dart';
 import '../../core/livres/moteur_livres.dart';
 import '../../core/livres/polices_livres.dart';
-import '../../core/tc_coran/layout_madina_15.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 
@@ -23,8 +21,8 @@ import '../../core/tc_coran/port_layout_mushaf.dart';
 /// porte des signes propres a l'ecriture uthmanie (waqf, petite alif suscrite,
 /// mim et sin hauts, tanwin decales) que seule UthmanicHafs dessine ; rendu en
 /// police generique, il sort en glyphes detaches ou mal places. Quand la police
-/// manque, on rend donc le texte Tanzil simple, en police arabe de
-/// l'application, jamais le texte KFGQPC ([FamilleMushaf15L]).
+/// manque, aucun mot du Coran ne se montre dans une autre ecriture : on attend,
+/// puis « Reessayer » (`CoranSansPolice` ; directeur, 31/12/2026).
 final FutureProvider<bool> policeMushafDisponibleProvider =
     FutureProvider<bool>((Ref ref) {
       // Une tentative expiree qui finit enfin : l'ecran en echec se relit seul.
@@ -96,10 +94,3 @@ List<VersetTexte> versetsKfgqpc(PageMushafVM vue) {
       ),
   ];
 }
-
-/// Les versets de la page, **texte Tanzil simple** (le corpus de la base). A
-/// rendre en police arabe de l'application, jamais en UthmanicHafs.
-List<VersetTexte> versetsTanzil(PageMushafVM vue) => <VersetTexte>[
-  for (final VersetCoran v in vue.versets)
-    VersetTexte(sourate: v.sourateNumero, numero: v.numero, texte: v.texte),
-];

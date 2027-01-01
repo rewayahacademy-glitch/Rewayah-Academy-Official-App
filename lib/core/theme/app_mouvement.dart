@@ -452,6 +452,9 @@ abstract final class AppMouvement {
   /// Sans geste, la main remontre.
   static const Duration jeuMainRevient = Duration(seconds: 9);
 
+  /// Un toucher vient d'ouvrir le son : on regarde s'il est la, a cette cadence.
+  static const Duration jeuOuvertureDuSon = Duration(milliseconds: 25);
+
   /// Un clin d'oeil, et le temps entre deux.
   static const Duration jeuClin = Duration(milliseconds: 130);
 

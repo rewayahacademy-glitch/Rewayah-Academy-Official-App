@@ -206,9 +206,10 @@ VALUES
   ('ce0000f1-0000-4000-8000-000000000005', 'ce000000-0000-4000-8000-000000000051', 'ce0000ff-0000-4000-8000-000000000003',
    (private.fac_mois_courant() + interval '1 month')::date, 'v2.2.0', 'USD', '[]'::jsonb, 5500, 'a_financer', NULL);
 
--- Une pause d'exception acceptee, en cours de la mere.
+-- Une pause d'exception acceptee, a venir, de la mere (un mois entier, apres les factures a venir).
 INSERT INTO public.pauses_eleve (student_id, type, debut, fin, statut, acceptation, motif, decidee_par, decidee_par_nom)
-VALUES ('ce000000-0000-4000-8000-000000000011', 'exception', private.jour_academie() + 5, private.jour_academie() + 12,
+VALUES ('ce000000-0000-4000-8000-000000000011', 'exception', (private.fac_mois_courant() + interval '4 months')::date,
+        (private.fac_mois_courant() + interval '5 months - 1 day')::date,
         'acceptee', 'direction', 'Fixture pause', 'ce000000-0000-4000-8000-000000000001', 'Direction Un');
 
 -- Une notification non lue de Zed, pour le rattachement.

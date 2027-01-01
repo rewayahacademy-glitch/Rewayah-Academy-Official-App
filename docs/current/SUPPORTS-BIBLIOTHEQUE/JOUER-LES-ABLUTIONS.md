@@ -2,7 +2,7 @@
 
 État : **en ligne** depuis le 26/12/2026, 12 h 42 (#1204). C'est la leçon de la page « Du cours à la maison » (directeur, 22/12/2026 : « j'aime bien l'idée. Il faut juste pousser à fond […] j'aime aussi l'interaction entre les deux frères »).
 
-**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; **Bilal et Khadija n'ont pas encore leur voix**, ce qu'ils disent se lit dans leurs bulles.
+**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; Bilal et Khadija parlent depuis le 31/12/2026 (`JOUER-LE-CHAPITRE-1.md`).
 
 Directeur, 26/12/2026 : « pour le jeu, il y en a combien au juste ? je pensais qu'il y en avait beaucoup ». Pilote, le même jour : « b) les ablutions […] reprendre la page qui marche déjà, telle quelle ».
 
@@ -35,7 +35,7 @@ Neuf étapes, dans l'ordre du livre : l'intention, les mains, la bouche et le ne
 - **Pas de réseau, ou un fichier qui a changé ?** La carte dit « Le son n'arrive pas », garde son bouton, et **ne compte rien** : ni « Écouter », ni « Répéter », ni « Vérifier ». Le réseau revient : un seul toucher suffit, la page va chercher la voix et la dit.
 - **Un appel, une alarme ferment le son ?** La parole s'arrête au mot où elle en est, la carte dit « Le son ne s'est pas ouvert » et quel bouton toucher. Aucun mot ne s'allume sans la voix du lecteur.
 - **L'eau, les touchers** : de petits bruits faits par nous, dans la page. Le haut-parleur, en haut, coupe tout.
-- **Les voix de Bilal et Khadija** ne sont pas dans la page : une consigne écrite interdit toute voix dans ce dépôt, qui est public. Le pilote pose la question au directeur. Avant de les mettre, réécrire les phrases où ils disent « au nom d'Allah » : une voix de synthèse ne le dit pas.
+- **Les voix de Bilal et Khadija** : en français, depuis le 31/12/2026 ; la phrase où ils annoncent la première parole se lit en silence, une voix fabriquée ne la dit pas.
 
 « Lâ ilâha illa-llâh » reste toujours sur une seule ligne : la négation ne se sépare pas de ce qui la suit.
 
