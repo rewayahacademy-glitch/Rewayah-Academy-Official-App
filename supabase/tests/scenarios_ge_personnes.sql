@@ -131,8 +131,9 @@ INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES
   ('a3000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000031');
 
 -- En pause : une pause acceptee qui couvre le jour (eleve 23).
+-- Elle finit le dernier jour du mois, comme toute pause qui entre dans un mois a venir (20261226400250).
 INSERT INTO public.pauses_eleve (student_id, type, debut, fin, statut, acceptation, motif, decidee_par, decidee_par_nom, decidee_le)
-VALUES ('a0000000-0000-4000-8000-000000000023', 'exception', current_date - 3, current_date + 3, 'acceptee', 'direction', 'motif essai',
+VALUES ('a0000000-0000-4000-8000-000000000023', 'exception', current_date - 3, (date_trunc('month', private.jour_academie()) + interval '1 month - 1 day')::date, 'acceptee', 'direction', 'motif essai',
         'a0000000-0000-4000-8000-000000000001', 'Dir E.', now());
 -- Suspendu : une suspension de paiement ouverte (eleve 24).
 INSERT INTO public.factures_mensuelles (id, profile_id, household_id, mois, politique_version, devise, lignes, total_mineur)
@@ -200,11 +201,11 @@ BEGIN
   PERFORM pg_temp.ok('depart_prevu' = ANY (private.ge_signaux('a0000000-0000-4000-8000-000000000026')), 'signal depart_prevu');
   -- superpositions : suspendu l'emporte sur en pause ; parti l'emporte sur tout
   INSERT INTO public.pauses_eleve (student_id, type, debut, fin, statut, acceptation, motif, decidee_par, decidee_par_nom, decidee_le)
-  VALUES ('a0000000-0000-4000-8000-000000000024', 'exception', current_date - 1, current_date + 1, 'acceptee', 'direction', 'motif essai',
+  VALUES ('a0000000-0000-4000-8000-000000000024', 'exception', current_date - 1, (date_trunc('month', private.jour_academie()) + interval '1 month - 1 day')::date, 'acceptee', 'direction', 'motif essai',
           'a0000000-0000-4000-8000-000000000001', 'Dir E.', now());
   PERFORM pg_temp.ok(private.ge_phase('a0000000-0000-4000-8000-000000000024', j) = 'suspendu', 'suspendu + pause = suspendu');
   INSERT INTO public.pauses_eleve (student_id, type, debut, fin, statut, acceptation, motif, decidee_par, decidee_par_nom, decidee_le)
-  VALUES ('a0000000-0000-4000-8000-000000000025', 'exception', current_date - 1, current_date + 1, 'acceptee', 'direction', 'motif essai',
+  VALUES ('a0000000-0000-4000-8000-000000000025', 'exception', current_date - 1, (date_trunc('month', private.jour_academie()) + interval '1 month - 1 day')::date, 'acceptee', 'direction', 'motif essai',
           'a0000000-0000-4000-8000-000000000001', 'Dir E.', now());
   PERFORM pg_temp.ok(private.ge_phase('a0000000-0000-4000-8000-000000000025', j) = 'parti', 'parti + pause = parti');
   -- le raccourci du retard est equivalent a l'etat de paiement complet, pour tous les eleves de la base

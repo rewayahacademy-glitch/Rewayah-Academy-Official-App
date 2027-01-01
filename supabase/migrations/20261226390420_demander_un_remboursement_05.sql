@@ -115,6 +115,8 @@ BEGIN
          motif_annulation = 'Élève parti : aucun mois après son départ.'
     FROM public.eleve_departs x
    WHERE x.eleve_id = p_profil AND x.annule_le IS NULL AND x.reinscrit_le IS NULL
+     -- Un compte corrige un 1er laisse a la direction le mois qui commence ce jour-la ; les suivants se ferment.
+     AND (x.nature <> 'correction_compte' OR f.mois > x.date_effet)
      AND f.profile_id = p_profil AND f.statut = 'a_financer' AND f.mois >= x.date_effet;
   PERFORM private.fac_retablir_acces(p_profil, private.fac_aujourdhui());
 END;
@@ -214,7 +216,7 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_lier() FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'd4d7cedec9bd34d1e2eac02799d39a57' THEN RAISE EXCEPTION 'morceau 5 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '3f7d97d95dad264f16ab9c2a7a5f3956' THEN RAISE EXCEPTION 'morceau 5 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_est_rendu(public.demandes_remboursement)') IS NULL THEN
   RAISE EXCEPTION 'morceau 5 : le morceau 4 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_lier()') IS NOT NULL THEN

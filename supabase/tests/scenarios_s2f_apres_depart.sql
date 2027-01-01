@@ -120,6 +120,30 @@ SELECT essai.vrai(essai.solde(22) = 5500, '22 : au compte de l''eleve');
 SELECT essai.matin('2027-01-02');
 SELECT essai.vrai((SELECT count(*) = 1 AND bool_and(conseille_mineur = 5500 AND etat = 'ouverte') FROM public.demandes_remboursement WHERE profile_id = essai.eleve(22)), '22 : a rendre en entier, le lendemain');
 
+-- Un 1er du mois : un depart ferme le mois qui commence ce jour-la ; un compte corrige le laisse a la direction.
+INSERT INTO public.eleve_departs(eleve_id, foyer_id, nature, date_effet, motif, enregistre_par)
+  SELECT essai.eleve(n), essai.foyer(n), x.nature, '2027-01-01', 'essai', 'a0000000-0000-4000-8000-000000000001'
+    FROM (VALUES (13, 'correction_compte'), (15, 'depart_famille')) x(n, nature);
+SELECT essai.dit((SELECT string_agg(statut, ',') FROM public.factures_mensuelles WHERE profile_id = essai.eleve(x.n) AND mois = '2027-01-01'), x.statut, x.n || ' : janvier')
+  FROM (VALUES (13, 'a_financer'), (15, 'annulee')) x(n, statut);
+
+-- Deux mois payes, puis le compte est corrige et les deux paiements sont rembourses : le mois commence ce 1er redevient du,
+-- jamais le suivant, et la page ne demande qu'un mois.
+CREATE TABLE essai.corrige AS SELECT essai.regler(14, 'cs_f_14a') AS janvier;
+ALTER TABLE essai.corrige ADD fevrier uuid;
+UPDATE essai.corrige SET fevrier = essai.regler(14, 'cs_f_14b');
+SELECT private.fac_emettre_facture(essai.eleve(14), '2027-02-01', NULL), private.fac_financer_profil(essai.eleve(14));
+SELECT essai.dit((SELECT string_agg(to_char(mois, 'MM') || ' ' || statut, ', ' ORDER BY mois) FROM public.factures_mensuelles WHERE profile_id = essai.eleve(14) AND mois >= '2027-01-01'),
+  '01 financee, 02 financee', '14 : janvier et fevrier payes');
+INSERT INTO public.eleve_departs(eleve_id, foyer_id, nature, date_effet, motif, enregistre_par)
+  VALUES (essai.eleve(14), essai.foyer(14), 'correction_compte', '2027-01-01', 'essai', 'a0000000-0000-4000-8000-000000000001');
+SELECT essai.rembourser(fevrier, 5500, 'f_14b') FROM essai.corrige;
+SELECT essai.dit(essai.du(14)::text, '0', '14 : fevrier rembourse n''est pas redemande');
+SELECT essai.rembourser(janvier, 5500, 'f_14a') FROM essai.corrige;
+SELECT essai.dit(essai.du(14)::text, '5500', '14 : janvier seul reste du');
+SELECT essai.dit((SELECT string_agg(to_char(mois, 'MM') || ' ' || statut, ', ' ORDER BY mois) FROM public.factures_mensuelles WHERE profile_id = essai.eleve(14) AND mois >= '2027-01-01'),
+  '01 a_financer, 02 annulee', '14 : ses factures');
+
 -- L'inscription ne change pas : un ancien eleve parti qui redemande un cours se voit proposer son premier mois.
 SELECT essai.creer_eleve(23, 1, 'demande', 'ordinaire');
 CREATE TABLE essai.inscription AS SELECT essai.offre(23) AS offre;
