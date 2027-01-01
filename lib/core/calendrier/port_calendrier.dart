@@ -790,6 +790,13 @@ enum MotifRefusPause {
   /// La pause n'est plus une pause d'exception en cours.
   nonTerminable,
 
+  /// La pause finirait au milieu d'un mois a venir : aucune regle ne dit encore
+  /// ce que ce mois couterait.
+  finDeMois,
+
+  /// Plusieurs mois payes d'avance ne peuvent pas etre decales sans perte.
+  avancePlusieursMois,
+
   /// L'eleve n'existe pas.
   eleveIntrouvable,
 
@@ -828,6 +835,8 @@ MotifRefusPause motifRefusPause({
   'pause_dates_invalides' => MotifRefusPause.datesInvalides,
   'pause_exception_trop_longue' => MotifRefusPause.exceptionTropLongue,
   'pause_non_terminable' => MotifRefusPause.nonTerminable,
+  'pause_fin_de_mois' => MotifRefusPause.finDeMois,
+  'pause_avance_plusieurs_mois' => MotifRefusPause.avancePlusieursMois,
   'pause_eleve_introuvable' => MotifRefusPause.eleveIntrouvable,
   _ => code == '42501' ? MotifRefusPause.nonAutorise : MotifRefusPause.inconnu,
 };
@@ -885,6 +894,9 @@ class DemandePauseDirection {
     required this.moisAccordes,
     this.cohorte,
     this.repondreAvant,
+    this.moisCommence,
+    this.moisPaye = false,
+    this.detteAvant = false,
   });
 
   /// Lit une demande ; `null` si illisible.
@@ -907,6 +919,9 @@ class DemandePauseDirection {
       repondreAvant: jourDepuisSql(brut['repondre_avant']),
       enRetard: brut['en_retard'] == true,
       moisAccordes: (brut['mois_accordes'] as num?)?.toInt() ?? 0,
+      moisCommence: brut['mois_commence'] as bool?,
+      moisPaye: brut['mois_paye'] == true,
+      detteAvant: brut['dette_avant'] == true,
     );
   }
 
@@ -936,6 +951,16 @@ class DemandePauseDirection {
 
   /// Mois de pause deja accordes a cet eleve sur la fenetre.
   final int moisAccordes;
+
+  /// Vrai quand le mois demande a deja commence, au jour de l'academie : la
+  /// demande ne s'accepte plus. `null` quand le serveur ne le dit pas encore.
+  final bool? moisCommence;
+
+  /// Vrai quand le mois demande est deja paye : la somme servira au suivant.
+  final bool moisPaye;
+
+  /// Vrai quand un mois d'avant n'est pas encore paye : il reste du.
+  final bool detteAvant;
 }
 
 /// Une decision recente de la direction (pause d'exception comprise).
@@ -1031,6 +1056,7 @@ class FilePauses {
     required this.aTraiter,
     required this.recentes,
     this.exceptionMoisMax,
+    this.moisEntierNonPaye = false,
   });
 
   /// Lit `pauses_a_traiter`.
@@ -1043,6 +1069,7 @@ class FilePauses {
       exceptionMoisMax: regle is Map
           ? (regle['exception_mois_max'] as num?)?.toInt()
           : null,
+      moisEntierNonPaye: regle is Map && regle['mois_entier_non_paye'] == true,
       aTraiter: <DemandePauseDirection>[
         for (final Object? l
             in m['a_traiter'] is List
@@ -1070,6 +1097,11 @@ class FilePauses {
 
   /// La duree d'une pause d'exception au plus, en mois (reglage du serveur).
   final int? exceptionMoisMax;
+
+  /// Vrai quand le serveur ne facture pas un mois entier en pause, et refuse
+  /// une fin au milieu d'un mois a venir. Faux tant qu'il ne le dit pas : la
+  /// feuille ne le promet alors pas.
+  final bool moisEntierNonPaye;
 }
 
 /// Un eleve trouve par son nom, pour une pause d'exception.

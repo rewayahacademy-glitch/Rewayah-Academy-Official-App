@@ -12,6 +12,7 @@ import '../../../core/capacites/port_recharge_foyer.dart'
 import '../../../core/finance/finances_profil.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/mouvements_profil.dart';
+import '../../../core/finance/pause_finances.dart';
 import '../../../core/finance/periode_a_financer.dart';
 import '../../../core/finance/politique_famille.dart';
 import '../../../core/foyer/selection_eleve.dart';
@@ -491,7 +492,18 @@ class EtatsFinancesProfil extends ConsumerWidget {
       message: t.ficheEleve.finances.confirmationPhrase,
       ton: TonEtat.accent,
     ),
-    _ => null,
+    // Un mois en pause, celui-ci ou le prochain : ce qui n'est pas a payer, et la
+    // dette d'avant a cote.
+    _ => switch (messagePauseFinances(f)) {
+      final String phrase => (
+        titre: t.argent.pause.titre,
+        message: phrase,
+        ton: phraseDetteAvantPause(f) == null
+            ? TonEtat.accent
+            : TonEtat.avertissement,
+      ),
+      null => null,
+    },
   };
 }
 
@@ -699,7 +711,10 @@ class VueFinancesProfil extends ConsumerWidget {
               // vue financiere (revue 3 c, 3 d, 4 c), jamais sous l'identite.
               // Un paiement a verifier : « Aucune période financée » se lirait
               // comme une demande de payer.
-              if (aVerifier == null || finance.periode != null) ...<Widget>[
+              // En pause, le bandeau a deja dit que ce mois ne se paie pas.
+              if (finance.periode != null ||
+                  (aVerifier == null &&
+                      finance.etat != EtatFinancier.pause)) ...<Widget>[
                 Ecart.vSm,
                 BadgePeriodeFinancee(
                   key: FinancesElevePage.periodeKey,
@@ -791,7 +806,9 @@ class VueFinancesProfil extends ConsumerWidget {
     // NOUVEAUTES : « Nouveau » au coin du bouton, jusqu'au premier appui ou 14
     // jours apres la sortie ; le bouton est lu « Recharger ..., nouveau ».
     final bool rechargerNouveau = estNouveau(ref, CleNouveaute.moyenPaiement);
-    final String? moisSuivant = moisRegle(finance)
+    final bool enPauseSansDette =
+        finance.etat == EtatFinancier.pause && finance.manque == null;
+    final String? moisSuivant = moisRegle(finance) || enPauseSansDette
         ? moisSuivantAPayer(finance)
         : null;
     final String libelle = moisSuivant == null

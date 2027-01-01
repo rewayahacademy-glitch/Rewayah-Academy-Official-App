@@ -182,3 +182,14 @@ Deno.test('S2-2, S2-3 : les remboursements ouvrent les paiements (direction : on
     }
   }
 })
+
+// PAIEMENT S2b (24/12/2026) : un mois rembourse n'est pas un paiement oublie ; la famille lit la decision, pas la demande.
+Deno.test('S2b : acces suspendu apres un remboursement, et reponse a une demande de remboursement', () => {
+  for (const l of ECRITES) {
+    assert(html('acces_suspendu_paiement', { cause: 'remboursement' }, l) !== html('acces_suspendu_paiement', { cause: 'litige' }, l), l)
+    const lus = [{}, { etat: 'acceptee' }, { etat: 'refusee' }, { etat: 'echec' }].map((d) => html('remboursement_demande', d, l))
+    assert(new Set(lus).size === 4, l)
+  }
+  assert(html('acces_suspendu_paiement', { cause: 'remboursement' }, 'fr').includes('Votre mois est remboursé'))
+  assert(!html('acces_suspendu_paiement', { cause: 'remboursement' }, 'fr').includes('pas reçu'))
+})
