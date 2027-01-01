@@ -7144,7 +7144,8 @@
         "eteint": "Paiement éteint pour cette classe.",
         "reste": "{montant} restent dus au dossier",
         "pasEncore": "Pas encore demandé",
-        "pasEncorePhrase": "Aucun paiement n'est en attente\u00a0; certains élèves n'ont encore rien à payer."
+        "pasEncorePhrase": "Aucun paiement n'est en attente\u00a0; certains élèves n'ont encore rien à payer.",
+        "pasEncorePayes": "{montant} pas encore payés par les familles. Vous pouvez affecter l'enseignant."
       }
     },
     "offres": {
@@ -11729,7 +11730,14 @@
       "familleDossier": "La direction attend la fin de la fiche d'inscription {dePrenom}. Vous pouvez la terminer depuis votre accueil.",
       "familleDossierSoi": "La direction attend la fin de votre fiche d'inscription. Touchez «\u00a0Personnaliser le parcours\u00a0» sur votre accueil pour la terminer.",
       "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil.",
-      "pushEssai": "Notification d'essai\u00a0: si elle s'est affichée sur votre appareil, tout fonctionne."
+      "pushEssai": "Notification d'essai\u00a0: si elle s'est affichée sur votre appareil, tout fonctionne.",
+      "premierPlacement": {
+        "eleve": "{prenom} a sa classe : {creneau}. Réglez {montant} pour confirmer sa place et entrer en cours.",
+        "soi": "Vous avez votre classe : {creneau}. Réglez {montant} pour confirmer votre place et entrer en cours.",
+        "avecLimite": "{phrase} À payer avant le {date} à {heure}.",
+        "eleveIndividuel": "{prenom} a son cours individuel : {creneau}. Réglez {montant} pour confirmer sa place et entrer en cours.",
+        "soiIndividuel": "Vous avez votre cours individuel : {creneau}. Réglez {montant} pour confirmer votre place et entrer en cours."
+      }
     },
     "filtres": {
       "libelle": "Filtrer les notifications",

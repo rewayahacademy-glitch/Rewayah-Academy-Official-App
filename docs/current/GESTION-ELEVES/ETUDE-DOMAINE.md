@@ -284,7 +284,7 @@ Le directeur peut répondre « d'accord » ou changer une ligne. Rien n'est cod�
 - A5. Premier paiement avant le premier cours. *Recommandé : oui.*
 - A6. Crédit d'un élève parti. *Recommandé : remboursé selon la règle en vigueur, jamais transféré à un frère ou une sœur (décision du 23/11).*
 - A7. Retour après un départ. *Recommandé : prorata comme une première entrée.*
-- A8. Classe sans enseignant. *Recommandé : aucune facture tant que la classe n'a pas eu sa première séance.*
+- A8. Classe sans enseignant. *Recommandé : aucune facture tant que la classe n'a pas eu sa première séance.* **Caduque le 01/01/2027** (directeur : le paiement est demandé dès la création de la classe ; `docs/current/PAIEMENT/PAYER-AVANT-LE-COURS-2026-12-31.md`).
 - A9. Paie de l'enseignant après un remboursement. *Recommandé : jamais reprise : l'enseignant a fait cours. (Question posée d'abord selon `REGLES-NOUVELLES.md`.)*
 - A10. Libération de la place. *Recommandé : impayé, place libérée le 16 du mois ; pause, place gardée.*
 

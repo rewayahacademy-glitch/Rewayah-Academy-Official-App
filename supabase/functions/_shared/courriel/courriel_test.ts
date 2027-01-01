@@ -264,6 +264,24 @@ Deno.test('jours_avant, dates et message libre suivent la langue', () => {
   assertEquals(libre.contenu.blocs.length, 2)
 })
 
+Deno.test('PAYER DES LE PLACEMENT : un seul avis dit la classe, les heures chez la famille, la somme et la date limite', () => {
+  const d = { premier: true, portee: 'premier', destination: '/tuteur/foyer/recharge', eleve_id: 'e0000001-0000-4000-8000-000000000002',
+    eleve_prenom: 'Maryam', classe: 'An-Nour', fuseau: 'Europe/Paris', creneau: { jours: [1], heures_locales: [18], minutes_locales: [30] },
+    montant_mineur: 4000, devise: 'USD', limite_local: '2027-01-04T14:00:00', remboursement_jours: 14, attend_enseignant: true }
+  const ferme = { fr: 'se ferme', en: 'stays closed', ar: 'يُغلق', es: 'se cierra', pt: 'fecha' }
+  for (const [l, mot] of Object.entries(ferme)) {
+    const lire = (donnees: Record<string, unknown>) => composer(rendre({ modele: 'paiement_relance', categorie: 'facturation', essentielle: true, donnees }, l).contenu).texte
+    const x = lire(d)
+    for (const attendu of ['Maryam', 'An-Nour', '18:30', '40', '14:00', '14', '/tuteur/foyer/recharge?profils=e0000001-0000-4000-8000-000000000002']) assert(x.includes(attendu), `${l} : ${attendu}`)
+    // La classe attend son enseignant : rien n'est encore a fermer.
+    assert(!x.includes(mot), `${l} : ne dit pas que l'entree se ferme`)
+    assert(lire({ ...d, attend_enseignant: false }).includes(mot), `${l} : dit que l'entree se ferme`)
+    // Un cours individuel n'est pas une classe.
+    const seul = { fr: 'son cours individuel', en: 'private lessons', ar: 'دروس فردية', es: 'clases individuales', pt: 'aulas individuais' }[l]!
+    assert(lire({ ...d, format: 'individuel' }).includes(seul) && !lire({ ...d, format: 'individuel' }).includes('An-Nour'), `${l} : cours individuel`)
+  }
+})
+
 Deno.test('PAIEMENT-UNIFIE P6 : la premiere demande de paiement dit « derniere etape » et les jours de la politique', () => {
   const p = (l: string, donnees: Record<string, unknown>) => {
     const c = rendre({ modele: 'paiement_relance', categorie: 'facturation', essentielle: true, donnees }, l).contenu

@@ -390,10 +390,23 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'بقيت مهمة مراقبة دون تحقق: اطّلعوا عليها في التطبيق.',
     en: 'A check mission was not done: see it in the app.',
   },
+  // 01/01/2027 (portee « premier ») : l'eleve vient d'etre place dans une classe. Ni prenom ni somme sur un ecran verrouille.
   paiement_relance: {
-    fr: 'Le paiement du mois arrive bientôt : réglez-le dans l\'application.',
-    ar: 'يحين قريبًا موعد دفعة الشهر: سدّدوها في التطبيق.',
-    en: 'The payment for the month is due soon: pay it in the app.',
+    fr: (p) => p === 'premier'
+      ? 'Une classe est trouvée : réglez le premier paiement pour confirmer la place et entrer en cours.'
+      : 'Le paiement du mois arrive bientôt : réglez-le dans l\'application.',
+    ar: (p) => p === 'premier'
+      ? 'وجدنا لكم فصلًا: سدّدوا الدفعة الأولى لتأكيد المكان والدخول إلى الحصص.'
+      : 'يحين قريبًا موعد دفعة الشهر: سدّدوها في التطبيق.',
+    en: (p) => p === 'premier'
+      ? 'A class has been found: make the first payment to confirm the place and join the lessons.'
+      : 'The payment for the month is due soon: pay it in the app.',
+    es: (p) => p === 'premier'
+      ? 'Ya hay una clase: haga el primer pago para confirmar la plaza y entrar en clase.'
+      : 'El pago del mes vence pronto: páguelo en la aplicación.',
+    pt: (p) => p === 'premier'
+      ? 'Já há uma turma: faça o primeiro pagamento para confirmar a vaga e entrar nas aulas.'
+      : 'O pagamento do mês vence em breve: pague na aplicação.',
   },
   acces_suspendu_paiement: {
     fr: 'L\'accès à la classe est suspendu faute de paiement : réglez-le dans l\'application.',
@@ -1056,6 +1069,14 @@ export const MOTIFS_ARGENT: Record<string, Record<string, Record<LangueBase, str
 
 /// Les memes evenements quand ce qui est pret est un cours individuel (`format` de la notification) : jamais « classe ».
 export const TEXTES_INDIVIDUEL: Record<string, Ligne> = {
+  // 01/01/2027 : la premiere demande seulement porte le format.
+  paiement_relance: {
+    fr: 'Le cours individuel est trouvé : réglez le premier paiement pour confirmer la place et entrer en cours.',
+    ar: 'حُدّدت مواعيد الدروس الفردية: سدّدوا الدفعة الأولى لتأكيدها وبدء الحصص.',
+    en: 'The private lessons are arranged: make the first payment to confirm them and start.',
+    es: 'Ya hay clases individuales: haga el primer pago para confirmarlas y empezar.',
+    pt: 'Já há aulas individuais: faça o primeiro pagamento para as confirmar e começar.',
+  },
   classe_validee: {
     fr: 'Votre cours individuel est prêt : consultez-le dans l\'application.',
     ar: 'دروسكم الفردية جاهزة: اطّلعوا عليها في التطبيق.',

@@ -7,7 +7,7 @@
 import { APP } from './gabarit.ts'
 import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie,
+import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie, placementAPayer,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
@@ -483,6 +483,19 @@ const MODELES: Record<string, Fabrique> = {
   paiement_relance: (d) => {
     if (d.premier === true) {
       const jours = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} يومًا` : 'الأيام التي تلي دفعتكم الأولى'
+      const x = placementAPayer(d, 'ar', 'الساعة')
+      if (x) {
+        // Le prenom et la somme isoles : ils ne deplacent pas la phrase.
+        const iso = (t: string) => `\u2068${t}\u2069`
+        const quoi = x.individuel ? 'دروس فردية' : 'فصل'
+        const qui = `${x.individuel ? 'صارت' : 'صار'} ${x.prenom === null ? 'لكم' : `لـ${iso(x.prenom)}`} ${quoi}`
+        const place = x.prenom === null ? 'لتأكيد مكانكم والدخول إلى الحصص' : 'لتأكيد المكان والدخول إلى الحصص'
+        const fin = x.limite === null ? '' : x.attend ? ` آخر موعد للسداد: ${iso(x.limite)}.`
+          : ` آخر موعد للسداد: ${iso(x.limite)}، وبعده يُغلق الدخول إلى الحصص حتى تصل الدفعة.`
+        return avis(d, `${qui}، وبقي سداد ${iso(x.montant)}`, qui,
+          `${qui}${x.classe ? `: «${iso(x.classe)}»` : ''}. المواعيد: ${iso(x.creneaux)}. سدّدوا ${iso(x.montant)} ${place}.${fin} ويمكنكم الإلغاء خلال ${jours} من دفعتكم الأولى، فنرد ثمن ما لم يُحضَر.`,
+          `سداد ${iso(x.montant)}`, '/tuteur/foyer/recharge')
+      }
       return avis(d, 'الخطوة الأخيرة: سدّدوا لحجز المكان', 'الخطوة الأخيرة: السداد',
         `فصولكم جاهزة. نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال، ولا يمكننا حجز مقعد في فصل لحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنكم جادّون. يمكنكم الإلغاء خلال ${jours} من دفعتكم الأولى: نرد ما لم تتابعوه.`,
         'سداد الدفعة', '/tuteur/foyer/recharge')

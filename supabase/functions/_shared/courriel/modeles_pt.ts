@@ -5,7 +5,7 @@
 import { APP } from './gabarit.ts'
 import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie,
+import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie, placementAPayer,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
@@ -373,6 +373,16 @@ const MODELES: Record<string, Fabrique> = {
   paiement_relance: (d) => {
     if (d.premier === true) {
       const dias = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} dias` : 'dias'
+      const x = placementAPayer(d, 'pt-PT', 'às')
+      if (x) {
+        const quoi = x.individuel ? 'aulas individuais' : 'turma'
+        const qui = x.prenom === null ? `Já tem ${quoi}` : `${x.prenom} já tem ${quoi}`
+        const fin = x.limite === null ? '' : x.attend ? ` Prazo de pagamento: ${x.limite}.`
+          : ` Prazo de pagamento: ${x.limite}; depois, a entrada na aula fecha até o pagamento chegar.`
+        return avis(d, `${qui}: faltam pagar ${x.montant}`, qui,
+          `${qui}${x.classe ? `, «${x.classe}»` : ''}: ${x.creneaux}. Pague ${x.montant} para confirmar a vaga e entrar nas aulas.${fin} Pode cancelar nos ${dias} seguintes ao primeiro pagamento: reembolsamos o que não foi frequentado.`,
+          `Pagar ${x.montant}`, '/tuteur/foyer/recharge')
+      }
       return avis(d, 'Último passo: pagar para reservar a vaga', 'Último passo: pagar',
         `As suas turmas estão prontas. Recebemos muitas contas falsas, spam e burlas, e não podemos guardar um lugar numa turma para uma conta criada por curiosidade. Pagar antes da primeira aula mostra-nos que é a sério. Pode cancelar nos ${dias} seguintes ao primeiro pagamento: reembolsamos o que não foi frequentado.`,
         'Pagar', '/tuteur/foyer/recharge')

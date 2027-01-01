@@ -22427,6 +22427,8 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'Notification d'essai : si elle s'est affichée sur votre appareil, tout fonctionne.'
 	String get pushEssai => 'Notification d\'essai : si elle s\'est affichée sur votre appareil, tout fonctionne.';
+
+	late final Traductions$notifications$evenements$premierPlacement$fr premierPlacement = Traductions$notifications$evenements$premierPlacement$fr.internal(_root);
 }
 
 // Path: notifications.filtres
@@ -48457,6 +48459,9 @@ class Traductions$admin$groupes$paiements$fr {
 
 	/// fr: 'Aucun paiement n'est en attente ; certains élèves n'ont encore rien à payer.'
 	String get pasEncorePhrase => 'Aucun paiement n\'est en attente ; certains élèves n\'ont encore rien à payer.';
+
+	/// fr: '{montant} pas encore payés par les familles. Vous pouvez affecter l'enseignant.'
+	String pasEncorePayes({required Object montant}) => '${montant} pas encore payés par les familles. Vous pouvez affecter l\'enseignant.';
 }
 
 // Path: admin.offres.serveur
@@ -54131,6 +54136,30 @@ class Traductions$notifications$evenements$individuel$fr {
 
 	/// fr: 'Un de vos cours individuels est arrêté.'
 	String get arreteEnseignant => 'Un de vos cours individuels est arrêté.';
+}
+
+// Path: notifications.evenements.premierPlacement
+class Traductions$notifications$evenements$premierPlacement$fr {
+	Traductions$notifications$evenements$premierPlacement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{prenom} a sa classe : {creneau}. Réglez {montant} pour confirmer sa place et entrer en cours.'
+	String eleve({required Object prenom, required Object creneau, required Object montant}) => '${prenom} a sa classe : ${creneau}. Réglez ${montant} pour confirmer sa place et entrer en cours.';
+
+	/// fr: 'Vous avez votre classe : {creneau}. Réglez {montant} pour confirmer votre place et entrer en cours.'
+	String soi({required Object creneau, required Object montant}) => 'Vous avez votre classe : ${creneau}. Réglez ${montant} pour confirmer votre place et entrer en cours.';
+
+	/// fr: '{phrase} À payer avant le {date} à {heure}.'
+	String avecLimite({required Object phrase, required Object date, required Object heure}) => '${phrase} À payer avant le ${date} à ${heure}.';
+
+	/// fr: '{prenom} a son cours individuel : {creneau}. Réglez {montant} pour confirmer sa place et entrer en cours.'
+	String eleveIndividuel({required Object prenom, required Object creneau, required Object montant}) => '${prenom} a son cours individuel : ${creneau}. Réglez ${montant} pour confirmer sa place et entrer en cours.';
+
+	/// fr: 'Vous avez votre cours individuel : {creneau}. Réglez {montant} pour confirmer votre place et entrer en cours.'
+	String soiIndividuel({required Object creneau, required Object montant}) => 'Vous avez votre cours individuel : ${creneau}. Réglez ${montant} pour confirmer votre place et entrer en cours.';
 }
 
 // Path: tuteur.accueil.autreAppareilFeuille

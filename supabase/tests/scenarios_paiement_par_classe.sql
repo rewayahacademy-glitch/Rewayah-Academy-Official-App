@@ -145,8 +145,11 @@ SELECT pg_temp.vrai(private.acces_paye(essai.eleve(9)) AND jsonb_array_length(pg
 SELECT private.fac_emettre_facture(essai.eleve(9), essai.mois(), NULL);
 SELECT pg_temp.vrai((pg_temp.attendus(9) -> 0 ->> 'limite')::timestamptz > now() + interval '71 hours', 'puis trois jours pleins');
 
--- Une classe qui attend son enseignant : ni « a jour », ni « a payer ».
-SELECT pg_temp.vrai(pg_temp.etat(essai.classe(10)) ->> 'etat' = 'pas_encore', 'sans enseignant : aucun paiement demande pour l''instant');
+-- Une classe qui attend son enseignant. Regle changee le 01/01/2027 (directeur : « lors de la creation de la classe, que le
+-- systeme demande le paiement directement » ; A8 caduque, migration 20261226401500) : reglage allume, le paiement est demande
+-- des le placement (« a payer », jamais « en retard ») ; eteint, rien n'est demande : ni « a jour », ni « a payer ».
+SELECT pg_temp.vrai(pg_temp.etat(essai.classe(10)) ->> 'etat' = CASE WHEN private.fac_premier_exige() THEN 'a_payer' ELSE 'pas_encore' END,
+  'sans enseignant : demande seulement quand le reglage est allume : ' || private.fac_premier_exige());
 SELECT pg_temp.vrai(NOT has_table_privilege('authenticated', 'private.classes_paiement_eteint', 'SELECT')
    AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'private.classes_paiement_eteint'::regclass), 'les periodes ne se lisent pas');
 ROLLBACK;

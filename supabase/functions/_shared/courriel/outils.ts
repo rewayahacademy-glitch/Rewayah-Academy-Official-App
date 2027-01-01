@@ -83,6 +83,10 @@ export function lienApp(d: Donnees, repli: string): string {
   // ou « Fichiers a valider », avec la reference du dossier (`CAND-` puis des chiffres), devient le dossier lui-meme.
   const dossier = dossierCandidat(dest, d)
   if (dossier) return `${APP}/#${dossier}`
+  // 01/01/2027 : le premier paiement ouvre la page sur l'eleve nomme, sa somme deja choisie.
+  if (dest === '/tuteur/foyer/recharge' && d.premier === true && typeof d.eleve_id === 'string' && /^[0-9a-f-]{36}$/.test(d.eleve_id)) {
+    return `${APP}/#${dest}?profils=${d.eleve_id}`
+  }
   // L'application route sur le fragment : /#/chemin (CAND-04, 06/11/2026).
   return `${APP}/#${dest}`
 }
@@ -207,6 +211,44 @@ export function quandLocal(d: Donnees, cle: string, locale = 'fr-FR', a = 'à'):
   const zone = heureDeLaVille(d, locale)
     ?? (d.heure_mecque === true ? HEURE_DE_LA_MECQUE[langue] ?? HEURE_DE_LA_MECQUE.fr : null)
   return `${jour} ${a} ${v.slice(11, 16)}${zone ? ` (${zone})` : ''}`
+}
+
+/// PAYER DES LE PLACEMENT (01/01/2027) : l'avis unique a la famille d'un eleve place dans une classe. Nul quand le
+/// serveur ne donne ni les creneaux ni la somme (avis d'avant) : le modele garde alors sa phrase generale.
+export interface Placement {
+  prenom: string | null
+  classe: string | null
+  /// Un cours individuel : ni « classe » ni nom de classe.
+  individuel: boolean
+  creneaux: string
+  montant: string
+  limite: string | null
+  attend: boolean
+}
+export function placementAPayer(d: Donnees, locale: string, a: string): Placement | null {
+  const c = d.creneau as { jours?: unknown; heures_locales?: unknown; minutes_locales?: unknown } | null | undefined
+  const montant = montantLisible(d, locale)
+  if (montant === null || typeof c !== 'object' || c === null || !Array.isArray(c.jours) || !Array.isArray(c.heures_locales)
+    || c.jours.length === 0 || c.jours.length !== c.heures_locales.length) return null
+  const minutes = Array.isArray(c.minutes_locales) ? c.minutes_locales : []
+  const heures = c.heures_locales
+  const lignes: string[] = []
+  for (const [i, j] of c.jours.entries()) {
+    const h = heures[i]
+    const m = minutes[i] ?? 0
+    if (typeof j !== 'number' || j < 1 || j > 7 || typeof h !== 'number' || typeof m !== 'number') return null
+    lignes.push(`${nomDuJour(j, locale)} ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`)
+  }
+  const zone = heureDeLaVille(d, locale)
+  return {
+    prenom: typeof d.eleve_prenom === 'string' && d.eleve_prenom.trim() ? d.eleve_prenom.trim() : null,
+    classe: d.format === 'individuel' ? null : nomClasse(d),
+    individuel: d.format === 'individuel',
+    creneaux: lignes.join(locale.startsWith('ar') ? '، ' : ', ') + (zone ? ` (${zone})` : ''),
+    montant,
+    limite: quandLocal(d, 'limite_local', locale, a),
+    attend: d.attend_enseignant === true,
+  }
 }
 
 /// Les mots d'une langue pour l'annonce d'un changement d'heure (HORLOGE-ET-LIEU,

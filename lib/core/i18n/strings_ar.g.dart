@@ -4355,6 +4355,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get familleDossierSoi => 'تنتظر الإدارة إكمال استمارة تسجيلك. المس «تخصيص المسار» في صفحتك الرئيسية لإكمالها.';
 	@override String famillePhotoDossier({required Object dePrenom}) => 'تنتظر الإدارة صورة ⁨${dePrenom}⁩ وإكمال استمارة تسجيله. يمكنكم إكمال ذلك من صفحتكم الرئيسية.';
 	@override String get pushEssai => 'إشعار تجريبي: إن ظهر على جهازكم فكل شيء يعمل.';
+	@override late final _Traductions$notifications$evenements$premierPlacement$ar premierPlacement = _Traductions$notifications$evenements$premierPlacement$ar._(_root);
 }
 
 // Path: notifications.filtres
@@ -20518,6 +20519,20 @@ class _Traductions$notifications$evenements$individuel$ar extends Traductions$no
 	@override String get arreteEnseignant => 'توقفت دروس فردية كنت تقدّمها.';
 }
 
+// Path: notifications.evenements.premierPlacement
+class _Traductions$notifications$evenements$premierPlacement$ar extends Traductions$notifications$evenements$premierPlacement$fr {
+	_Traductions$notifications$evenements$premierPlacement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String eleve({required Object prenom, required Object creneau, required Object montant}) => 'صار لـ⁨${prenom}⁩ فصل. المواعيد: ⁨${creneau}⁩. سدّد ⁨${montant}⁩ لتأكيد المكان والدخول إلى الحصص.';
+	@override String soi({required Object creneau, required Object montant}) => 'صار لك فصل. المواعيد: ⁨${creneau}⁩. سدّد ⁨${montant}⁩ لتأكيد مكانك والدخول إلى الحصص.';
+	@override String avecLimite({required Object phrase, required Object date, required Object heure}) => '⁨${phrase}⁩ آخر موعد للسداد: ⁨${date}⁩، الساعة ⁨${heure}⁩.';
+	@override String eleveIndividuel({required Object prenom, required Object creneau, required Object montant}) => 'تحددت مواعيد الدروس الفردية لـ⁨${prenom}⁩. المواعيد: ⁨${creneau}⁩. سدّد ⁨${montant}⁩ لتأكيد المكان والدخول إلى الحصص.';
+	@override String soiIndividuel({required Object creneau, required Object montant}) => 'صارت لك دروس فردية. المواعيد: ⁨${creneau}⁩. سدّد ⁨${montant}⁩ لتأكيد مكانك والدخول إلى الحصص.';
+}
+
 // Path: commun.etats.recharge1
 class _Traductions$commun$etats$recharge1$ar extends Traductions$commun$etats$recharge1$fr {
 	_Traductions$commun$etats$recharge1$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -27144,6 +27159,7 @@ class _Traductions$admin$groupes$paiements$ar extends Traductions$admin$groupes$
 	@override String reste({required Object montant}) => '⁨${montant}⁩ باقية في الملف';
 	@override String get pasEncore => 'لم يُطلب الدفع بعد';
 	@override String get pasEncorePhrase => 'لا يوجد طالب متأخر في الدفع، وبعضهم ليس عليه ما يدفعه بعد.';
+	@override String pasEncorePayes({required Object montant}) => 'لم تسدّد الأسر بعد ⁨${montant}⁩. يمكنك تعيين المعلم الآن.';
 }
 
 // Path: admin.planClasse.motifs

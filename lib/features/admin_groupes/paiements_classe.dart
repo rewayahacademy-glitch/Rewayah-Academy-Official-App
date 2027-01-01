@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/paiements_attendus.dart';
 import '../../core/finance/format_montant.dart';
+import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_palette.dart';
@@ -116,6 +117,37 @@ class PaiementsClasse extends ConsumerWidget {
         ),
         Ecart.vXl,
       ],
+    );
+  }
+}
+
+/// « 40 \$ pas encore payés », a l'affectation : une information, l'enseignant
+/// s'affecte sans attendre le paiement (directeur, 01/01/2027).
+class PaiementsPasEncoreRecus extends ConsumerWidget {
+  /// Cree la phrase.
+  const PaiementsPasEncoreRecus({required this.classeId, super.key});
+
+  /// La classe.
+  final String classeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<PaiementEleveClasse> dus = <PaiementEleveClasse>[
+      for (final PaiementEleveClasse e
+          in ref.watch(paiementsClasseProvider(classeId)).value ??
+              const <PaiementEleveClasse>[])
+        if (e.etat.du) e,
+    ];
+    if (dus.isEmpty) return const SizedBox.shrink();
+    final Montant total = Montant(
+      dus.fold(0, (int s, PaiementEleveClasse e) => s + e.montant.mineur),
+      dus.first.montant.devise,
+    );
+    return Text(
+      t.admin.groupes.paiements.pasEncorePayes(montant: formaterMontant(total)),
+      key: const ValueKey<String>('affecter-pas-encore-payes'),
+      style: AppPalette.of(context).inkMuted
+          .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle()),
     );
   }
 }
