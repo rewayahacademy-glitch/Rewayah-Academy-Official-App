@@ -21,6 +21,7 @@ import '../../core/point_seance/envois_cahier.dart' show cleAvisCahier;
 import '../../core/presence/service_presence.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
+import '../../core/router/retour_bureau.dart' show cheminAffiche;
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -249,6 +250,12 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
         !presence.any(
           (PresenceParticipant p) => !p.estEnseignant && p.entreLe != null,
         )) {
+      return;
+    }
+    // La salle vient d'ouvrir le point elle-meme : l'avis couvrait la page qu'il
+    // propose d'ouvrir.
+    if (!mounted ||
+        cheminAffiche(routeur) == Routes.pointSeancePour(cours.sessionId)) {
       return;
     }
     avis.attendre(

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/salle/scene_classe.dart';
 import 'package:rewayah_academy/features/salle_seance/media_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/fin_1d.dart';
@@ -142,6 +143,38 @@ void main() {
         // La sortie mene au point de fin de seance.
         expect(salle.adresse, '/enseignant/seance/s1/point');
         expect(find.text('cahier-ouvert'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final (String quand, DateTime heure, bool direct)
+        in <(String, DateTime, bool)>[
+          ('apres la fin', apresFin, true),
+          ('avant la fin', avantFin, false),
+        ]) {
+      testWidgets('des eleves encore la, « Quitter » $quand : '
+          '${direct ? 'droit au point' : 'l ecran de sortie'}', (
+        WidgetTester tester,
+      ) async {
+        final SalleFin salle = await monterFin(
+          tester,
+          personne: enseignantFin,
+          maintenant: heure,
+          seul: false,
+        );
+        await tester.pump(const Duration(seconds: 1));
+        tester
+            .widget<SalleSeance>(find.byType(SalleSeance))
+            .actions
+            .onQuitter!();
+        for (int i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(
+          find.text('cahier-ouvert'),
+          direct ? findsOneWidget : findsNothing,
+        );
+        if (direct) expect(salle.adresse, '/enseignant/seance/s1/point');
         expect(tester.takeException(), isNull);
       });
     }

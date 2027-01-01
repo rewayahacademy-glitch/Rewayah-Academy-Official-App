@@ -1936,6 +1936,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // point, l'ecran ne le reclame pas.
     final bool versLeCahier =
         vue.role == RoleSalle.enseignant && vue.dansLaSalle && !_avantLeDebut();
+    // Lu maintenant, comme le reste. Bornes inconnues : l'ecran de fin d'abord.
+    final bool coursFini = versLeCahier && _coursFini(siInconnu: false);
     final bool eleveSorti = vue.role == RoleSalle.eleve && vue.dansLaSalle;
     // Le recapitulatif se fige maintenant, sur la presence deja lue (aucun
     // nouvel appel) ; apres la deconnexion, elle ne dirait plus rien.
@@ -1970,9 +1972,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     if (fin != null) {
-      // Apres la fin, un seul toucher mene au cahier ; si le cahier ne peut pas
-      // s'ouvrir, l'ecran de fin le dit.
-      if (apresLaFin &&
+      // Apres la fin, un seul toucher mene au cahier : le bouton dit « Quitter
+      // et ecrire le point ». Si le cahier ne peut pas s'ouvrir, l'ecran de fin
+      // le dit.
+      if ((apresLaFin || coursFini) &&
           cheminPointOuvrable(
                 GoRouter.of(context).configuration,
                 widget.seanceId,
@@ -2010,13 +2013,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   /// La fin prevue du cours est passee, a l'horloge du chrono. Bornes inconnues :
-  /// vrai, le point reste propose et le serveur dit s'il est trop tot.
-  bool _coursFini() {
+  /// [siInconnu] ; vrai, le point reste propose et le serveur dit s'il est trop
+  /// tot.
+  bool _coursFini({bool siInconnu = true}) {
     final DateTime? fin = finDeSalle(
       acces: _acces,
       bornes: _bornesLues(watch: false),
     )?.finPrevueUtc;
-    return fin == null || !ref.read(horlogeChronoProvider)().isBefore(fin);
+    return fin == null
+        ? siInconnu
+        : !ref.read(horlogeChronoProvider)().isBefore(fin);
   }
 
   /// La sortie du controleur, sans fenetre de confirmation (UX_REVIEW_08 n° 4 d
