@@ -8,9 +8,9 @@ Chaque ligne a **un seul statut et sa preuve** :
   **aucune migration**, `create-room-token` à installer. Un jeton neuf porte enfin l'heure de sa signature : LiveKit ne le
   prend plus pour un jeton retiré pendant dix minutes après un changement de droits. **Reste** : l'application redemande un
   jeton neuf dès un refus (`claude/retour-en-salle-sur`) ; la preuve en production.
-- **LE REFUS QUE LA SALLE TAISAIT** (01/01/2027, une élève sortait 15 secondes après chaque entrée ou sortie) : À LIVRER,
-  branche `claude/trace-negociation`, **aucune migration**. Ne répare rien : quand un navigateur refuse une nouvelle liaison, la
-  supervision reçoit enfin sa phrase (`negociation_refusee`). **Reste** : la cause, à lire au prochain cours de cette élève.
+- **LE REFUS QUE LA SALLE TAISAIT** (01/01/2027, une élève sortait 15 secondes après chaque entrée ou sortie) : ARRÊTÉ, sans
+  PR, gardé sur `claude/retour-en-salle-sur` ; la PR 1233 fait ce travail. À y reprendre : la phrase du navigateur, adresses
+  masquées, et le banc à débit réduit (`tool/salle/debit/`).
 - **LA CLASSE DU BON ÉLÈVE** (01/01/2027, suite du passage humain) : À LIVRER, branche `claude/classe-du-bon-eleve`,
   **aucune migration**. Un élève ne lit plus que ses classes ; la classe de son frère ou de sa sœur ne s'ouvre plus par son
   adresse ; le parent garde tous ses enfants. Un candidat enseignant ne demande plus `cours_du_moment_mes_classes` (403).
