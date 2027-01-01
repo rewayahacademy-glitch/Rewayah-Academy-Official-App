@@ -1,5 +1,8 @@
 # Payer avant le cours : la chaîne, et comment l'allumer (31/12/2026)
 
+**ALLUMÉ le 01/01/2027 à 16 h 12 UTC**, sur accord du directeur (`20261226401800`) : 7 élèves prévenus, 0 échec. Partout
+où ce document dit « éteint », c'est l'état d'avant. L'affectation d'un enseignant n'attend jamais le paiement.
+
 Directeur, 31/12/2026 : « Après l'affectation, le système devrait leur imposer de payer avant la suite. C'est peut-être
 imposé, mais l'interface ne le dit pas. » Sources : `DECISION-TARIFS-2026-10-18.md` (moment du premier paiement, 3 jours),
 `STRATEGIE-PAIEMENT-2026-11-23.md` D5 et D6. Le réglage `paiement.premier_avant_cours` reste **éteint** tant que le circuit
