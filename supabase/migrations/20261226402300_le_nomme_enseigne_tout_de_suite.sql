@@ -174,11 +174,11 @@ SELECT private.lot1_inserer('public.remplacements_direction(timestamptz,timestam
 -- Le titulaire revenu (B puis A) n'est le remplacant de personne : il ne lit pas « un remplacant donne ce cours », la famille
 -- ne lit pas « un remplacant arrive », et ses minutes ne comptent qu'une fois.
 SELECT private.lot1_inserer('public.remplacements_direction(timestamptz,timestamptz)'::regprocedure,
-  '        ) d
-       WHERE s.deleted_at IS NULL
-', '        ) d
-       WHERE s.deleted_at IS NULL
+  '         AND s.started_at >= p_debut AND s.started_at < p_fin
+    ), sans_eleve AS (
+', '         AND s.started_at >= p_debut AND s.started_at < p_fin
          AND d.enseignant_remplacant_id IS DISTINCT FROM s.teacher_id
+    ), sans_eleve AS (
 ');
 SELECT private.lot1_inserer('private.notifier_classe_remplacements()'::regprocedure,
   '  -- H23 (18/12/2026) : une absence declaree pour une seance', '  -- 01/01/2027 : le titulaire reprend son cours.
