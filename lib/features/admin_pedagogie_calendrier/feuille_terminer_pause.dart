@@ -95,6 +95,11 @@ class _FeuilleTerminerEtat extends ConsumerState<_FeuilleTerminer> {
         ),
         Ecart.vLg,
         Text(p.terminerPhrase, style: textes.bodyMedium),
+        if (ref.watch(filePausesProvider).value?.moisEntierNonPaye ??
+            false) ...<Widget>[
+          Ecart.vSm,
+          Text(p.terminerFinDeMois, style: textes.bodyMedium),
+        ],
         Ecart.vLg,
         ChampDate(
           libelle: p.terminerChamp,

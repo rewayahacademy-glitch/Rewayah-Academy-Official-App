@@ -372,8 +372,8 @@ END $cas$;
 DO $cas$ DECLARE ad uuid; e uuid; p uuid; q uuid; q2 uuid; m date := (pg_catalog.date_trunc('month', CURRENT_DATE) + interval '2 months')::date; BEGIN
   ad := pg_temp.admin();
   e := pg_temp.eleve_e();
-  p := public.pause_exception_accorder(e, CURRENT_DATE + 1, CURRENT_DATE + 20, 'Maladie fixture');
-  PERFORM public.pause_exception_terminer(p, CURRENT_DATE + 5);
+  p := public.pause_exception_accorder(e, CURRENT_DATE + 1, m - 1, 'Maladie fixture');
+  PERFORM public.pause_exception_terminer(p, (pg_catalog.date_trunc('month', CURRENT_DATE + 1) + interval '1 month - 1 day')::date);
   PERFORM set_config('session_replication_role', 'replica', true);
   INSERT INTO public.pauses_eleve (id, student_id, type, debut, fin, statut, motif, demandee_par)
   VALUES (gen_random_uuid(), e, 'mois', m, (m + interval '1 month - 1 day')::date, 'demandee', 'Voyage fixture', e) RETURNING id INTO q;

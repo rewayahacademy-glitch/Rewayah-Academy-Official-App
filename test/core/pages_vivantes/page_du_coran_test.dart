@@ -5,8 +5,8 @@
 //
 // - chaque mot du Coran est celui du Mushaf de l'application, au signe pres ;
 // - chaque mot a l'instant ou il est dit, et chaque verset sa voix ;
-// - la voix vient de mp3quran.net, et de nulle part ailleurs ; aucun son, aucune
-//   video n'est dans le depot, qui est public ;
+// - la voix vient de mp3quran.net, et de nulle part ailleurs ; aucune
+//   recitation, aucune video n'est dans le depot, qui est public ;
 // - la page et l'application emploient les memes mots.
 //
 // Ce qu'ils ne prouvent PAS : que la voix s'entend sur un vrai telephone.
@@ -132,43 +132,69 @@ void main() {
     },
   );
 
-  test(
-    'la voix se lit chez qui la publie, a une seule adresse ; aucun son dans '
-    'le depot',
-    () {
-      expect(
-        RegExp('<meta name="recitation" content="([^"]+)">')
-            .allMatches(page)
-            .single
-            .group(1),
-        'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/',
-      );
-      // Le poids de chaque lecture : une lecture qui change ne se joue pas.
-      for (final MapEntry<String, Object?> e in voix.entries) {
-        final Map<String, Object?> f =
-            (e.value! as Map<String, Object?>)['f']! as Map<String, Object?>;
-        expect(f['o'], greaterThan(100000), reason: e.key);
-      }
-      final Set<String> hotes = RegExp('https?://([a-z0-9.-]+)')
+  test('la voix se lit chez qui la publie, a une seule adresse ; aucune '
+      'recitation dans le depot', () {
+    expect(
+      RegExp('<meta name="recitation" content="([^"]+)">')
           .allMatches(page)
-          .map((RegExpMatch m) => m.group(1)!)
-          .toSet();
-      expect(hotes, <String>{'cdn.mp3quran.net'});
-      for (final FileSystemEntity f in Directory(
-        _dossier,
-      ).listSync(recursive: true)) {
-        expect(f.path, isNot(matches(r'\.(mp3|mp4|m4a|ogg|wav|webm|aac)$')));
-      }
-    },
-  );
+          .single
+          .group(1),
+      'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/',
+    );
+    // Le poids de chaque lecture : une lecture qui change ne se joue pas.
+    for (final MapEntry<String, Object?> e in voix.entries) {
+      final Map<String, Object?> f =
+          (e.value! as Map<String, Object?>)['f']! as Map<String, Object?>;
+      expect(f['o'], greaterThan(100000), reason: e.key);
+    }
+    final Set<String> hotes = RegExp('https?://([a-z0-9.-]+)')
+        .allMatches(page)
+        .map((RegExpMatch m) => m.group(1)!)
+        .toSet();
+    expect(hotes, <String>{'cdn.mp3quran.net'});
+    for (final FileSystemEntity f in Directory(
+      _dossier,
+    ).listSync(recursive: true)) {
+      // Les voix de Bilal et de Khadija, et le nom des lettres
+      // (`voix_dites_test.dart`) : jamais une recitation.
+      if (f.path.startsWith('$_dossier/voix')) continue;
+      expect(f.path, isNot(matches(r'\.(mp3|mp4|m4a|ogg|wav|webm|aac)$')));
+    }
+  });
 
   test('ses polices sont celles que l application sert', () {
     final Iterable<RegExpMatch> polices = RegExp(
       r'url\(\.\./assets/(assets/fonts/[^)]+)\)',
     ).allMatches(page);
-    expect(polices, hasLength(3));
+    expect(polices, hasLength(2));
     for (final RegExpMatch p in polices) {
       expect(File(p.group(1)!).existsSync(), isTrue, reason: p.group(1));
+    }
+  });
+
+  test('aucun mot arabe avant son ecriture (directeur, 31/12/2026)', () {
+    for (final String f in <String>[
+      'coran',
+      'ablutions',
+      'priere',
+      'lettres',
+    ]) {
+      final String p = File('$_dossier/$f.html').readAsStringSync();
+      // Les deux ecritures arabes ne sont pas dans le style : elles n'existent
+      // qu'une fois arrivees, et la page ne s'ouvre pas avant.
+      expect(
+        p,
+        isNot(matches(RegExp('@font-face\\{font-family:"?(Uthmanic|Taha)'))),
+        reason: f,
+      );
+      for (final String police in <String>[
+        'UthmanicHafs-v-3.0.ttf',
+        'UthmanTahaNaskh-Regular.otf',
+      ]) {
+        expect(p, contains(police), reason: f);
+        expect(File('assets/fonts/$police').existsSync(), isTrue);
+      }
+      expect(p, contains('Réessayer'), reason: f);
     }
   });
 

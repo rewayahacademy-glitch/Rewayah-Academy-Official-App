@@ -394,8 +394,9 @@ SELECT pg_temp.vrai(pg_temp.echec('evt_h1t_u1', 'refund.updated', 're_h1t_9', 10
   '3a : un remboursement qui aboutit (refund.updated succeeded) est ignore');
 
 -- 3b. Fait depuis le tableau de bord Stripe (sans demande), 40 $ au prorata, puis refuse.
-SELECT pg_temp.vrai(pg_temp.stripe('evt_h1t_r2', 'charge.refunded', 7000) = 'rembourse',
-  '3b : fixture : charge.refunded (cumul 70 $) ecrit 40 $ au prorata');
+-- S2a (24/12/2026) : le cumul lu ne compte plus un remboursement refuse (la fonction Edge s'en assure).
+SELECT pg_temp.vrai(pg_temp.stripe('evt_h1t_r2', 'charge.refunded', 4000) = 'rembourse',
+  '3b : fixture : charge.refunded (cumul 40 $, les 30 $ refuses n''y sont plus) ecrit 40 $ au prorata');
 SELECT set_config('test.notif_a1', pg_temp.notifs('a1', 'remboursement_echec')::text, true);
 SELECT pg_temp.vrai(pg_temp.echec('evt_h1t_f2', 'refund.failed', 're_h1t_2', 4000, 'failed', 'lost_or_stolen_card')
                     = 'echec_repris',

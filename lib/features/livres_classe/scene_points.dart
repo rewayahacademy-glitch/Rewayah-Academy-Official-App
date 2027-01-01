@@ -268,7 +268,9 @@ class EcrituresPoints {
   /// Du haut au bas d'une lettre avec ses points, en cadratins depuis sa
   /// ligne.
   static (double, double) etendue(String signe) {
-    final FormeLettre f = formesDesLettres[signe]!;
+    final FormeLettre? f = formesDesLettres[signe];
+    // Un mot entier, avec ses voyelles.
+    if (f == null) return _etendueDunMot;
     double haut = f.corps.$2, bas = f.corps.$4;
     for (int i = 0; i < f.nombre; i++) {
       final double y = f.place(f.zone, f.nombre, i).$2;
@@ -276,6 +278,31 @@ class EcrituresPoints {
       bas = math.max(bas, y + FormeLettre.rayon);
     }
     return (haut, bas);
+  }
+
+  static const (double, double) _etendueDunMot = (-0.98, 0.5);
+
+  /// Peint un mot, son milieu et sa ligne a l'origine, dans [large] au plus.
+  void peindreMot(
+    Canvas canvas,
+    String mot,
+    double em,
+    Color couleur,
+    double large,
+  ) {
+    final TextPainter t = lettre(mot, couleur);
+    final double k = math.min(em / corps, large / t.width);
+    canvas
+      ..save()
+      ..scale(k);
+    t.paint(
+      canvas,
+      Offset(
+        -t.width / 2,
+        -t.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+      ),
+    );
+    canvas.restore();
   }
 
   /// Oublie les textes : une police vient d'arriver, ils se recomposent.

@@ -3725,6 +3725,7 @@ class Traductions$argent$fr {
 	late final Traductions$argent$moyen$fr moyen = Traductions$argent$moyen$fr.internal(_root);
 	late final Traductions$argent$soldes$fr soldes = Traductions$argent$soldes$fr.internal(_root);
 	late final Traductions$argent$acces$fr acces = Traductions$argent$acces$fr.internal(_root);
+	late final Traductions$argent$pause$fr pause = Traductions$argent$pause$fr.internal(_root);
 }
 
 // Path: remboursement
@@ -7710,8 +7711,14 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jouer'
 	String get jouer => 'Jouer';
 
-	/// fr: 'Jouer avec les points des lettres'
-	String get jouerDetail => 'Jouer avec les points des lettres';
+	/// fr: 'Jeu'
+	String get jeu => 'Jeu';
+
+	/// fr: 'Jouer : {jeu}'
+	String jouerDetail({required Object jeu}) => 'Jouer : ${jeu}';
+
+	/// fr: 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).'
+	String get creditVoix => 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).';
 
 	/// fr: 'Jouer avec Bilal et Khadija : {livre}'
 	String jouerLivre({required Object livre}) => 'Jouer avec Bilal et Khadija : ${livre}';
@@ -7722,6 +7729,7 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Écouter et répéter : {livre}'
 	String ecouterDetail({required Object livre}) => 'Écouter et répéter : ${livre}';
 
+	late final Traductions$livresClasse$jeuLettres$fr jeuLettres = Traductions$livresClasse$jeuLettres$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$fr jeuPoints = Traductions$livresClasse$jeuPoints$fr.internal(_root);
 }
 
@@ -22038,6 +22046,18 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Votre pause d'un mois pour {mois} n'est pas acceptée. Le motif est dans l'application.'
 	String pauseRepondueRefuseeAdulte({required Object mois}) => 'Votre pause d\'un mois pour ${mois} n\'est pas acceptée. Le motif est dans l\'application.';
 
+	/// fr: 'Une pause {dePrenom} est accordée, du {du} au {au}. Sa place est gardée.'
+	String pauseRepondueException({required Object dePrenom, required Object du, required Object au}) => 'Une pause ${dePrenom} est accordée, du ${du} au ${au}. Sa place est gardée.';
+
+	/// fr: 'Une pause vous est accordée, du {du} au {au}. Votre place est gardée.'
+	String pauseRepondueExceptionAdulte({required Object du, required Object au}) => 'Une pause vous est accordée, du ${du} au ${au}. Votre place est gardée.';
+
+	/// fr: 'Le mois de {mois} est commencé : il reste dû.'
+	String pauseRepondueMoisDu({required Object mois}) => 'Le mois de ${mois} est commencé : il reste dû.';
+
+	/// fr: 'La somme déjà payée sert pour {mois}.'
+	String pauseRepondueReporte({required Object mois}) => 'La somme déjà payée sert pour ${mois}.';
+
 	/// fr: 'Une nouvelle demande de créneau a été reçue.'
 	String get demandeRecue => 'Une nouvelle demande de créneau a été reçue.';
 
@@ -28535,6 +28555,33 @@ class Traductions$argent$acces$fr {
 	String get pastilleReactive => 'Réactivé';
 }
 
+// Path: argent.pause
+class Traductions$argent$pause$fr {
+	Traductions$argent$pause$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'En pause du {du} au {au}. Rien à payer pour ce mois, la place est gardée.'
+	String unMois({required Object du, required Object au}) => 'En pause du ${du} au ${au}. Rien à payer pour ce mois, la place est gardée.';
+
+	/// fr: 'En pause du {du} au {au}. Rien à payer pour ces mois, la place est gardée.'
+	String plusieursMois({required Object du, required Object au}) => 'En pause du ${du} au ${au}. Rien à payer pour ces mois, la place est gardée.';
+
+	/// fr: 'En pause du {du} au {au}. La place est gardée.'
+	String sansArgent({required Object du, required Object au}) => 'En pause du ${du} au ${au}. La place est gardée.';
+
+	/// fr: 'Un mois en pause'
+	String get titre => 'Un mois en pause';
+
+	/// fr: 'La somme déjà payée sert pour {mois}.'
+	String reporte({required Object mois}) => 'La somme déjà payée sert pour ${mois}.';
+
+	/// fr: 'Il reste à payer {montant} pour un mois d'avant la pause.'
+	String dette({required Object montant}) => 'Il reste à payer ${montant} pour un mois d\'avant la pause.';
+}
+
 // Path: remboursement.journal
 class Traductions$remboursement$journal$fr {
 	Traductions$remboursement$journal$fr.internal(this._root);
@@ -33234,6 +33281,21 @@ class Traductions$calendrier$pauses$fr {
 	/// fr: 'Dernier jour de la pause'
 	String get exceptionFin => 'Dernier jour de la pause';
 
+	/// fr: 'Ce mois est commencé : il reste dû.'
+	String get moisDu => 'Ce mois est commencé : il reste dû.';
+
+	/// fr: 'Les mois entiers qui suivent ne se paient pas : choisissez alors le dernier jour d'un mois.'
+	String get moisSuivantsNonPayes => 'Les mois entiers qui suivent ne se paient pas : choisissez alors le dernier jour d\'un mois.';
+
+	/// fr: 'Ce mois ne se paiera pas.'
+	String get moisDemandeNonPaye => 'Ce mois ne se paiera pas.';
+
+	/// fr: 'Ce mois est déjà payé : la somme servira au mois suivant.'
+	String get moisDemandeDejaPaye => 'Ce mois est déjà payé : la somme servira au mois suivant.';
+
+	/// fr: 'Un mois d'avant n'est pas encore payé : il reste dû.'
+	String get detteAvant => 'Un mois d\'avant n\'est pas encore payé : il reste dû.';
+
 	/// fr: 'Accorder la pause'
 	String get exceptionEnregistrer => 'Accorder la pause';
 
@@ -33245,6 +33307,9 @@ class Traductions$calendrier$pauses$fr {
 
 	/// fr: 'L'élève reprend les cours après le dernier jour choisi. La fin d'origine et votre geste sont gardés ; les jours déjà passés restent comptés dans la date limite.'
 	String get terminerPhrase => 'L\'élève reprend les cours après le dernier jour choisi. La fin d\'origine et votre geste sont gardés ; les jours déjà passés restent comptés dans la date limite.';
+
+	/// fr: 'Après ce mois-ci, choisissez le dernier jour d'un mois.'
+	String get terminerFinDeMois => 'Après ce mois-ci, choisissez le dernier jour d\'un mois.';
 
 	/// fr: 'Dernier jour de la pause'
 	String get terminerChamp => 'Dernier jour de la pause';
@@ -33271,6 +33336,9 @@ class Traductions$pause$regle$fr {
 
 	/// fr: 'Une pause dure un mois civil entier, du premier au dernier jour du mois.'
 	String get moisEntier => 'Une pause dure un mois civil entier, du premier au dernier jour du mois.';
+
+	/// fr: 'Vous ne payez pas un mois de pause.'
+	String get sansPayer => 'Vous ne payez pas un mois de pause.';
 
 	/// fr: '(one) {Vous la demandez au moins {jours} jour avant le début du mois.} (other) {Vous la demandez au moins {jours} jours avant le début du mois.}'
 	String preavis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
@@ -39843,23 +39911,23 @@ class Traductions$magasin$acces$fr {
 	/// fr: 'Accès'
 	String get section => 'Accès';
 
-	/// fr: 'Accès en pause'
-	String get titre => 'Accès en pause';
+	/// fr: 'Accès suspendu'
+	String get titre => 'Accès suspendu';
 
-	/// fr: 'En pause'
-	String get pastille => 'En pause';
+	/// fr: 'Suspendu'
+	String get pastille => 'Suspendu';
 
-	/// fr: 'L'accès {dePrenom} est en pause. Un message vous a été envoyé.'
-	String tuteur({required Object dePrenom}) => 'L\'accès ${dePrenom} est en pause. Un message vous a été envoyé.';
+	/// fr: 'L'accès {dePrenom} est suspendu. Un message vous a été envoyé.'
+	String tuteur({required Object dePrenom}) => 'L\'accès ${dePrenom} est suspendu. Un message vous a été envoyé.';
 
-	/// fr: 'Votre accès est en pause. Un message vous a été envoyé.'
-	String get soi => 'Votre accès est en pause. Un message vous a été envoyé.';
+	/// fr: 'Votre accès est suspendu. Un message vous a été envoyé.'
+	String get soi => 'Votre accès est suspendu. Un message vous a été envoyé.';
 
-	/// fr: 'L'observation est fermée : l'accès de l'élève est en pause. Un message vous a été envoyé.'
-	String get observation => 'L\'observation est fermée : l\'accès de l\'élève est en pause. Un message vous a été envoyé.';
+	/// fr: 'L'observation est fermée : l'accès de l'élève est suspendu. Un message vous a été envoyé.'
+	String get observation => 'L\'observation est fermée : l\'accès de l\'élève est suspendu. Un message vous a été envoyé.';
 
-	/// fr: 'Les nouvelles demandes sont en pause. Un message vous a été envoyé.'
-	String get demande => 'Les nouvelles demandes sont en pause. Un message vous a été envoyé.';
+	/// fr: 'Les nouvelles demandes sont suspendues. Un message vous a été envoyé.'
+	String get demande => 'Les nouvelles demandes sont suspendues. Un message vous a été envoyé.';
 }
 
 // Path: magasin.notification
@@ -39870,8 +39938,8 @@ class Traductions$magasin$notification$fr {
 
 	// Translations
 
-	/// fr: 'Un accès est en pause. Un message vous a été envoyé.'
-	String get pause => 'Un accès est en pause. Un message vous a été envoyé.';
+	/// fr: 'Un accès est suspendu. Un message vous a été envoyé.'
+	String get pause => 'Un accès est suspendu. Un message vous a été envoyé.';
 
 	/// fr: 'L'accès est rétabli.'
 	String get retabli => 'L\'accès est rétabli.';
@@ -39891,8 +39959,8 @@ class Traductions$magasin$notification$fr {
 	/// fr: 'Inscription'
 	String get categorie => 'Inscription';
 
-	/// fr: 'Accès mis en pause ou rétabli, message de l'académie.'
-	String get categorieDetail => 'Accès mis en pause ou rétabli, message de l\'académie.';
+	/// fr: 'Accès suspendu ou rétabli, message de l'académie.'
+	String get categorieDetail => 'Accès suspendu ou rétabli, message de l\'académie.';
 }
 
 // Path: magasin.ordinateur
@@ -40040,6 +40108,57 @@ class Traductions$livresClasse$tailles$fr {
 
 	/// fr: 'Adultes'
 	String get adultes => 'Adultes';
+}
+
+// Path: livresClasse.jeuLettres
+class Traductions$livresClasse$jeuLettres$fr {
+	Traductions$livresClasse$jeuLettres$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce mot n'est pas dans cette phrase.'
+	String get etranger => 'Ce mot n\'est pas dans cette phrase.';
+
+	/// fr: 'Écoute et touche'
+	String get titreEcouter => 'Écoute et touche';
+
+	/// fr: 'Écoutez et touchez'
+	String get titreEcouterVous => 'Écoutez et touchez';
+
+	/// fr: 'Dans l'ordre'
+	String get titreAssembler => 'Dans l\'ordre';
+
+	/// fr: 'Réécouter'
+	String get reecouter => 'Réécouter';
+
+	/// fr: 'Couper le son'
+	String get couperSon => 'Couper le son';
+
+	/// fr: 'Remettre le son'
+	String get remettreSon => 'Remettre le son';
+
+	/// fr: 'C'est parti'
+	String get jeSuisPret => 'C\'est parti';
+
+	/// fr: 'J'ai lu'
+	String get jaiLu => 'J\'ai lu';
+
+	/// fr: 'Question {rang} sur {total}'
+	String avance({required Object rang, required Object total}) => 'Question ${rang} sur ${total}';
+
+	/// fr: 'On reprend là où on en était.'
+	String get reprise => 'On reprend là où on en était.';
+
+	/// fr: 'Attention : celles-ci se ressemblent.'
+	String get ressemblent => 'Attention : celles-ci se ressemblent.';
+
+	/// fr: 'C'est {nom}.'
+	String cest({required Object nom}) => 'C\'est ${nom}.';
+
+	late final Traductions$livresClasse$jeuLettres$tu$fr tu = Traductions$livresClasse$jeuLettres$tu$fr.internal(_root);
+	late final Traductions$livresClasse$jeuLettres$vous$fr vous = Traductions$livresClasse$jeuLettres$vous$fr.internal(_root);
 }
 
 // Path: livresClasse.jeuPoints
@@ -47765,6 +47884,15 @@ class Traductions$admin$groupes$individuel$fr {
 	/// fr: 'Le nouveau prix s'applique dès {mois}. Un mois déjà facturé garde son prix, et la part de l'enseignant suit le prix du mois.'
 	String changerIntro({required Object mois}) => 'Le nouveau prix s\'applique dès ${mois}. Un mois déjà facturé garde son prix, et la part de l\'enseignant suit le prix du mois.';
 
+	/// fr: 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu'elle est en train de payer.'
+	String get pageOuverte => 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu\'elle est en train de payer.';
+
+	/// fr: 'Le nouveau prix s'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l'enseignant suit le prix du mois.'
+	String get changerIntroPremierMois => 'Le nouveau prix s\'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l\'enseignant suit le prix du mois.';
+
+	/// fr: 'Prix après le premier mois'
+	String get prixApresPremierMois => 'Prix après le premier mois';
+
 	/// fr: 'Enregistrer le prix'
 	String get enregistrer => 'Enregistrer le prix';
 
@@ -52113,6 +52241,18 @@ class Traductions$admin$finance$tarifs$fr {
 
 	/// fr: 'Les prochaines factures {dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.'
 	String retirerPhrase({required Object dePrenom}) => 'Les prochaines factures ${dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.';
+
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix ce mois.'
+	String get gardePage => 'Une page de paiement ouverte garde l\'ancien prix ce mois.';
+
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix pour le premier mois.'
+	String get gardePagePremierMois => 'Une page de paiement ouverte garde l\'ancien prix pour le premier mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix ce mois.'
+	String get gardePaye => 'Le paiement déjà reçu garde l\'ancien prix ce mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix pour le premier mois.'
+	String get gardePayePremierMois => 'Le paiement déjà reçu garde l\'ancien prix pour le premier mois.';
 
 	/// fr: 'Retirer'
 	String get retirer => 'Retirer';
@@ -65729,6 +65869,12 @@ class Traductions$calendrier$pauses$refus$fr {
 	/// fr: 'Cette pause est déjà terminée ou n'est pas une pause d'exception.'
 	String get nonTerminable => 'Cette pause est déjà terminée ou n\'est pas une pause d\'exception.';
 
+	/// fr: 'La pause doit finir le dernier jour d'un mois : la règle pour un retour en cours de mois n'est pas encore décidée.'
+	String get finDeMois => 'La pause doit finir le dernier jour d\'un mois : la règle pour un retour en cours de mois n\'est pas encore décidée.';
+
+	/// fr: 'Plusieurs mois sont déjà payés d'avance : l'application ne sait pas encore décaler ce mois sans perte pour la famille. La pause n'est pas accordée.'
+	String get avancePlusieursMois => 'Plusieurs mois sont déjà payés d\'avance : l\'application ne sait pas encore décaler ce mois sans perte pour la famille. La pause n\'est pas accordée.';
+
 	/// fr: 'Cet élève est introuvable.'
 	String get eleveIntrouvable => 'Cet élève est introuvable.';
 
@@ -69756,6 +69902,144 @@ class Traductions$documentsAttestes$demarches$versements$fr {
 
 	/// fr: 'Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu.'
 	String get mention => 'Ce relevé n\'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l\'académie a envoyé, pas ce que la banque a reçu.';
+}
+
+// Path: livresClasse.jeuLettres.tu
+class Traductions$livresClasse$jeuLettres$tu$fr {
+	Traductions$livresClasse$jeuLettres$tu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une lettre va se dire. Écoute bien, puis touche-la.'
+	String get ecouter => 'Une lettre va se dire. Écoute bien, puis touche-la.';
+
+	/// fr: 'Touche la lettre que tu entends.'
+	String get consigneEcouter => 'Touche la lettre que tu entends.';
+
+	/// fr: 'Trouve la lettre {nom}.'
+	String sansSon({required Object nom}) => 'Trouve la lettre ${nom}.';
+
+	/// fr: 'Pas celle-ci. Écoute encore.'
+	String get pasElle => 'Pas celle-ci. Écoute encore.';
+
+	/// fr: 'Pas celle-ci. Cherche encore.'
+	String get pasElleSansSon => 'Pas celle-ci. Cherche encore.';
+
+	/// fr: 'C'est celle-ci. Touche-la.'
+	String get laVoila => 'C\'est celle-ci. Touche-la.';
+
+	/// fr: 'Tends l'oreille : leurs sons sont proches.'
+	String get proches => 'Tends l\'oreille : leurs sons sont proches.';
+
+	/// fr: 'Voici un mot. Touche ses lettres dans l'ordre, en partant de la droite.'
+	String get mot => 'Voici un mot. Touche ses lettres dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'La même lettre, au début, au milieu, à la fin. Remets-les dans l'ordre, en partant de la droite.'
+	String get formes => 'La même lettre, au début, au milieu, à la fin. Remets-les dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'Voici une phrase. Lis-la bien, puis refais-la de mémoire.'
+	String get phrase => 'Voici une phrase. Lis-la bien, puis refais-la de mémoire.';
+
+	/// fr: 'Cette fois, lis bien. Le mot va s'en aller.'
+	String get memoire => 'Cette fois, lis bien. Le mot va s\'en aller.';
+
+	/// fr: 'Touche les lettres dans l'ordre.'
+	String get consigneMot => 'Touche les lettres dans l\'ordre.';
+
+	/// fr: 'Touche les mots dans l'ordre.'
+	String get consignePhrase => 'Touche les mots dans l\'ordre.';
+
+	/// fr: 'Lis bien.'
+	String get consigneLire => 'Lis bien.';
+
+	/// fr: 'Pas encore celle-ci. Regarde bien la suivante.'
+	String get suivante => 'Pas encore celle-ci. Regarde bien la suivante.';
+
+	/// fr: 'Pas encore ce mot. Lequel vient avant ?'
+	String get suivant => 'Pas encore ce mot. Lequel vient avant ?';
+
+	/// fr: 'Tout est su, sans aide.'
+	String get finTout => 'Tout est su, sans aide.';
+
+	/// fr: 'Deux manches sans aide. Rejoue pour la troisième.'
+	String get finDeux => 'Deux manches sans aide. Rejoue pour la troisième.';
+
+	/// fr: 'Une manche sans aide. Rejoue pour les deux autres.'
+	String get finUne => 'Une manche sans aide. Rejoue pour les deux autres.';
+
+	/// fr: 'Pas encore sans aide. Rejoue : ça viendra.'
+	String get finAucune => 'Pas encore sans aide. Rejoue : ça viendra.';
+}
+
+// Path: livresClasse.jeuLettres.vous
+class Traductions$livresClasse$jeuLettres$vous$fr {
+	Traductions$livresClasse$jeuLettres$vous$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une lettre va se dire. Écoutez bien, puis touchez-la.'
+	String get ecouter => 'Une lettre va se dire. Écoutez bien, puis touchez-la.';
+
+	/// fr: 'Touchez la lettre que vous entendez.'
+	String get consigneEcouter => 'Touchez la lettre que vous entendez.';
+
+	/// fr: 'Trouvez la lettre {nom}.'
+	String sansSon({required Object nom}) => 'Trouvez la lettre ${nom}.';
+
+	/// fr: 'Pas celle-ci. Écoutez encore.'
+	String get pasElle => 'Pas celle-ci. Écoutez encore.';
+
+	/// fr: 'Pas celle-ci. Cherchez encore.'
+	String get pasElleSansSon => 'Pas celle-ci. Cherchez encore.';
+
+	/// fr: 'C'est celle-ci. Touchez-la.'
+	String get laVoila => 'C\'est celle-ci. Touchez-la.';
+
+	/// fr: 'Tendez l'oreille : leurs sons sont proches.'
+	String get proches => 'Tendez l\'oreille : leurs sons sont proches.';
+
+	/// fr: 'Voici un mot. Touchez ses lettres dans l'ordre, en partant de la droite.'
+	String get mot => 'Voici un mot. Touchez ses lettres dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'La même lettre, au début, au milieu, à la fin. Remettez-les dans l'ordre, en partant de la droite.'
+	String get formes => 'La même lettre, au début, au milieu, à la fin. Remettez-les dans l\'ordre, en partant de la droite.';
+
+	/// fr: 'Voici une phrase. Lisez-la bien, puis refaites-la de mémoire.'
+	String get phrase => 'Voici une phrase. Lisez-la bien, puis refaites-la de mémoire.';
+
+	/// fr: 'Cette fois, lisez bien. Le mot va s'en aller.'
+	String get memoire => 'Cette fois, lisez bien. Le mot va s\'en aller.';
+
+	/// fr: 'Touchez les lettres dans l'ordre.'
+	String get consigneMot => 'Touchez les lettres dans l\'ordre.';
+
+	/// fr: 'Touchez les mots dans l'ordre.'
+	String get consignePhrase => 'Touchez les mots dans l\'ordre.';
+
+	/// fr: 'Lisez bien.'
+	String get consigneLire => 'Lisez bien.';
+
+	/// fr: 'Pas encore celle-ci. Regardez bien la suivante.'
+	String get suivante => 'Pas encore celle-ci. Regardez bien la suivante.';
+
+	/// fr: 'Pas encore ce mot. Lequel vient avant ?'
+	String get suivant => 'Pas encore ce mot. Lequel vient avant ?';
+
+	/// fr: 'Tout est su, sans aide.'
+	String get finTout => 'Tout est su, sans aide.';
+
+	/// fr: 'Deux manches sans aide. Rejouez pour la troisième.'
+	String get finDeux => 'Deux manches sans aide. Rejouez pour la troisième.';
+
+	/// fr: 'Une manche sans aide. Rejouez pour les deux autres.'
+	String get finUne => 'Une manche sans aide. Rejouez pour les deux autres.';
+
+	/// fr: 'Pas encore sans aide. Rejouez : ça viendra.'
+	String get finAucune => 'Pas encore sans aide. Rejouez : ça viendra.';
 }
 
 // Path: livresClasse.jeuPoints.enfant

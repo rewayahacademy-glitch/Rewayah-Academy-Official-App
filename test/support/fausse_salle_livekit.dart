@@ -313,6 +313,9 @@ class FauxMoi implements lk.LocalParticipant {
   /// Le micro absent : seule son ouverture echoue.
   String? microAbsent;
 
+  /// Appele quand le SDK demande le micro au navigateur.
+  void Function()? surDemandeDeMicro;
+
   /// Vrai quand le micro publie du son.
   bool get ouvert => isMicrophoneEnabled();
 
@@ -373,6 +376,7 @@ class FauxMoi implements lk.LocalParticipant {
     final lk.AudioCaptureOptions options = deja != null
         ? deja.track.currentOptions
         : audioCaptureOptions ?? const lk.AudioCaptureOptions();
+    surDemandeDeMicro?.call();
     microsDemandes.add(options.deviceId);
     final Object? erreur = erreurMicro;
     if (erreur != null) {

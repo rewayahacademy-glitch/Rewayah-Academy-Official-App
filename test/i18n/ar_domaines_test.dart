@@ -461,6 +461,13 @@ const Set<String> _motsLatinsAdmis = <String>{
   'Play',
   'App',
   'Store',
+  // L'auteur des voix et son site, cites tels quels comme sa licence le demande
+  // (livresClasse.creditVoix).
+  'Kyutai',
+  'TTS',
+  'kyutai',
+  'archive',
+  'org',
 };
 
 /// Les services payes, nommes sous chaque depense de « Nos prix » (directeur,

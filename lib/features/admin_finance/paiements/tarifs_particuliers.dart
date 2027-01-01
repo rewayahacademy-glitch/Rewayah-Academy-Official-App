@@ -14,6 +14,8 @@
 // quand il en a deja une, la fiche dit laquelle et ouvre son retrait, au lieu
 // de laisser remplir ce qui sera refuse.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -216,6 +218,8 @@ Future<bool> ouvrirRetraitTarif(
     context,
     listen: false,
   );
+  // Une page de paiement a pu s'ouvrir depuis : la liste se relit juste avant.
+  portee.invalidate(tarifsParticuliersProvider);
   final bool? change = await AppBottomSheet.ouvrir<bool>(
     context,
     titre: t.admin.finance.tarifs.retirerTitre(prenom: r.prenom),
@@ -288,6 +292,9 @@ class FeuilleTarifParticulier extends ConsumerStatefulWidget {
   /// La cle de la phrase qui dit ce que l'eleve paiera.
   static const Key cleApercu = ValueKey<String>('tarif-apercu');
 
+  /// La cle de la phrase qui dit que l'ancien prix est garde ce mois.
+  static const Key clePrixGarde = ValueKey<String>('tarif-prix-garde');
+
   /// La cle du bouton qui ouvre le retrait de la remise deja active.
   static const Key cleRetirer = ValueKey<String>('tarif-retirer');
 
@@ -315,6 +322,7 @@ class _FeuilleTarifParticulierState
   String? _erreurReduction;
   String? _erreurRaison;
   MotifRefusTarif? _refus;
+  final GlobalKey _cleIssue = GlobalKey();
 
   /// La remise accordee : celle que le serveur dit avoir enregistree, sinon
   /// celle qu'il vient d'accepter.
@@ -339,6 +347,35 @@ class _FeuilleTarifParticulierState
     }
     return null;
   }
+
+  /// Au retrait : ce que la famille garde de l'ancien prix, lu dans la liste
+  /// qui vient d'etre relue. Nulle : rien n'est garde, la liste ne le dit pas,
+  /// ou elle n'est pas (encore) lue.
+  String? _phrasePrixGarde() {
+    if (!_retrait) return null;
+    final AsyncValue<List<TarifParticulier>> remises = ref.watch(
+      tarifsParticuliersProvider,
+    );
+    if (remises.isLoading || remises.hasError) return null;
+    final p = t.admin.finance.tarifs;
+    for (final TarifParticulier r
+        in remises.value ?? const <TarifParticulier>[]) {
+      if (r.profilId != widget.profilId) continue;
+      return switch (r.prixGarde) {
+        null => null,
+        PrixGarde(pageOuverte: true, premierMois: false) => p.gardePage,
+        PrixGarde(pageOuverte: true) => p.gardePagePremierMois,
+        PrixGarde(premierMois: false) => p.gardePaye,
+        PrixGarde() => p.gardePayePremierMois,
+      };
+    }
+    return null;
+  }
+
+  /// Un prix trop bas se corrige dans la fiche : rien de ce qui est rempli ne
+  /// se perd, et l'acces offert reste a un geste.
+  bool get _aCorriger =>
+      _phase == _Phase.refusee && _refus == MotifRefusTarif.montantTropBas;
 
   /// Vrai quand la fiche demande le prix du mois.
   bool get _enMontant =>
@@ -440,6 +477,11 @@ class _FeuilleTarifParticulierState
         _refus = refus.motif;
         _phase = _Phase.refusee;
       });
+      // La phrase est au-dessus de ce qui est rempli : la montrer tout de suite.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final BuildContext? issue = _cleIssue.currentContext;
+        if (issue != null) unawaited(Scrollable.ensureVisible(issue));
+      });
     } on Object {
       if (!mounted) return;
       setState(() => _phase = _Phase.inconnue);
@@ -452,8 +494,10 @@ class _FeuilleTarifParticulierState
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final TarifParticulier? deja = _dejaActive();
+    final String? garde = _phrasePrixGarde();
     final bool saisie =
-        deja == null && (_phase == _Phase.saisie || _phase == _Phase.envoi);
+        deja == null &&
+        (_phase == _Phase.saisie || _phase == _Phase.envoi || _aCorriger);
     final TarifParticulier? r = widget.retrait;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     // Lue seulement quand l'eleve n'a aucune facture qui dise la devise.
@@ -466,6 +510,10 @@ class _FeuilleTarifParticulierState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (_aCorriger) ...<Widget>[
+          KeyedSubtree(key: _cleIssue, child: _issue(garde).single),
+          Ecart.vLg,
+        ],
         if (saisie && r != null) ...<Widget>[
           Text(valeurTarif(r), style: textes.titleMedium ?? const TextStyle()),
           Ecart.vSm,
@@ -475,6 +523,14 @@ class _FeuilleTarifParticulierState
               textes.bodyMedium ?? const TextStyle(),
             ),
           ),
+          if (garde != null) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              garde,
+              key: FeuilleTarifParticulier.clePrixGarde,
+              style: textes.bodyMedium ?? const TextStyle(),
+            ),
+          ],
           Ecart.vLg,
         ],
         if (saisie && r == null && widget.report) ...<Widget>[
@@ -576,7 +632,7 @@ class _FeuilleTarifParticulierState
           Ecart.vLg,
           _apercu(devise),
         ],
-        ..._issue(),
+        if (!_aCorriger) ..._issue(garde),
         if (deja != null) ...<Widget>[
           if (_phase == _Phase.refusee) Ecart.vLg,
           Text(
@@ -694,7 +750,7 @@ class _FeuilleTarifParticulierState
     },
   );
 
-  List<Widget> _issue() {
+  List<Widget> _issue(String? garde) {
     final p = t.admin.finance.tarifs;
     switch (_phase) {
       case _Phase.faite:
@@ -703,7 +759,10 @@ class _FeuilleTarifParticulierState
           BandeauAttention(
             titre: accordee == null ? p.retireTitre : p.faitTitre,
             message: accordee == null
-                ? p.retirerPhrase(dePrenom: deDevant(widget.prenom))
+                ? <String>[
+                    p.retirerPhrase(dePrenom: deDevant(widget.prenom)),
+                    ?garde,
+                  ].join(' ')
                 : p.faitPhrase(valeur: valeurTarif(accordee)),
             ton: TonEtat.succes,
           ),
@@ -750,7 +809,8 @@ class _FeuilleTarifParticulierState
     final pai = t.admin.finance.pai;
     final bool envoi = _phase == _Phase.envoi;
     final bool fini = _phase == _Phase.faite;
-    final bool saisie = deja == null && (_phase == _Phase.saisie || envoi);
+    final bool saisie =
+        deja == null && (_phase == _Phase.saisie || envoi || _aCorriger);
     // Ce que la fiche rend en se fermant : la liste des remises a change, ou
     // personne ne sait si elle a change.
     final bool aRelire =

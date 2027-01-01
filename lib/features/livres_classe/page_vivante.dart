@@ -34,8 +34,13 @@ class PageVivanteLivre extends ConsumerStatefulWidget {
     required this.age,
     super.key,
     this.endroit = const <String, String>{},
+    this.lecon,
     this.onRetour,
   });
+
+  /// Le fichier d'une lecon jouee du livre, quand ce n'est pas sa page a lui
+  /// (la lecon qui ouvre « Apprendre a lire ») ; `null` : sa page.
+  final String? lecon;
 
   /// Le livre.
   final LivreClasse livre;
@@ -104,15 +109,18 @@ class _PageVivanteLivreEtat extends ConsumerState<PageVivanteLivre> {
     super.didChangeDependencies();
     if (_page != null) return;
     _sombre = Theme.of(context).brightness == Brightness.dark;
-    _page = adressePageVivante(widget.livre.pageVivante ?? '', <String, String>{
-      'ton': switch (widget.age) {
-        AgeLivre.enfants => 'enfant',
-        AgeLivre.adolescents => 'adolescent',
-        AgeLivre.adultes => 'adulte',
+    _page = adressePageVivante(
+      widget.lecon ?? widget.livre.pageVivante ?? '',
+      <String, String>{
+        'ton': switch (widget.age) {
+          AgeLivre.enfants => 'enfant',
+          AgeLivre.adolescents => 'adolescent',
+          AgeLivre.adultes => 'adulte',
+        },
+        if (_sombre && widget.livre.sEcoute) 'sombre': '1',
+        ...widget.endroit,
       },
-      if (_sombre && widget.livre.sEcoute) 'sombre': '1',
-      ...widget.endroit,
-    });
+    );
   }
 
   @override
@@ -209,7 +217,7 @@ class _PageVivanteLivreEtat extends ConsumerState<PageVivanteLivre> {
                     key: ValueKey<int>(_essai),
                     child: cadre.ouvrir(
                       page: _page!,
-                      titre: widget.livre.seJoue
+                      titre: widget.lecon != null || widget.livre.seJoue
                           ? t.livresClasse.jouerLivre(
                               livre: titreLivreClasse(widget.livre),
                             )

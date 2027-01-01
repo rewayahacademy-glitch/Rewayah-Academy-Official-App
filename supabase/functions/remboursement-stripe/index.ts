@@ -12,13 +12,18 @@
 // 3. `remboursement_resultat_stripe` (cle de service) note l'identifiant du
 //    remboursement, ou l'echec, qui libere le paiement pour une nouvelle
 //    demande.
+// 4. S2c (25/12/2026) : une reponse perdue n'est pas un refus. La demande reste
+//    « confirmee », notee incertaine (`remboursement_envoi_incertain`), et le
+//    renvoi garde la meme cle. Stripe ne garde une cle qu'au moins 24 heures :
+//    tout renvoi relit donc d'abord les remboursements du paiement, et n'en
+//    cree un que si celui de cette demande n'y est pas.
 //
 // Rien n'est rendu aux ecritures ici : seul le webhook signe
 // (`charge.refunded`) le fait, en visant le profil retrouve par cet
 // identifiant.
 
 import { clientAuthentifie, clientService, enTetesCors, json, refus } from '../_shared/clients.ts'
-import { clientStripe, parametresRemboursementDirection } from '../_shared/stripe.ts'
+import { clientStripe, parametresRemboursementDirection, refusCertain, tousLesRemboursements } from '../_shared/stripe.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -61,27 +66,65 @@ Deno.serve(async (requete: Request) => {
     montant,
     profil: String(ligne.profil),
   })
+  // 504, jamais 502 : l'application publiee lit un 502 comme « rien n'est parti », ce qu'on ne sait pas ici.
+  const aVerifier = { error: 'remboursement a verifier', demandeId, etat: 'incertain' }
+  const service = clientService()
+  const debut = await service.rpc('remboursement_envoi_commencer', { p_demande: demandeId })
+  // PGRST202 : la base d'avant ce lot. On ne sait pas si un envoi a deja ete tente : on relit d'abord.
+  if (debut.error && debut.error.code !== 'PGRST202') {
+    console.error('envoi non commence', { demandeId, erreur: debut.error.message })
+    return refus('remboursement indisponible', 503)
+  }
+  const depart = (debut.data ?? {}) as { etat?: unknown; premier?: unknown }
+  if (!debut.error && depart.etat !== 'confirmee') return json({ demandeId, etat: String(depart.etat) })
+
+  const stripe = clientStripe(cleSecrete)
   let remboursementId: string | null = null
   let erreur: string | null = null
+  let certain = true
+  let lecture = false
   try {
-    const r = await clientStripe(cleSecrete).refunds.create(params, { idempotencyKey: cle })
-    remboursementId = r.id
+    let refuse = false
+    if (depart.premier !== true) {
+      const tous = await tousLesRemboursements(stripe, paiement).catch((e) => {
+        lecture = true
+        throw e
+      })
+      const siens = tous.filter(
+        (r) => (r.metadata as Record<string, unknown> | null | undefined)?.demande === demandeId,
+      )
+      const parti = siens.find((r) => r.status !== 'failed' && r.status !== 'canceled')
+      remboursementId = parti ? String(parti.id) : null
+      refuse = !parti && siens.length > 0
+    }
+    if (refuse) {
+      erreur = 'refuse par la banque'
+    } else if (!remboursementId) {
+      remboursementId = (await stripe.refunds.create(params, { idempotencyKey: cle })).id
+    }
   } catch (e) {
     erreur = (e as Error).message
-    console.error('remboursement stripe refuse', { demandeId, erreur })
+    // Une lecture ratee, avant l'envoi, ne dit rien de l'envoi precedent.
+    certain = !lecture && refusCertain(e)
+    console.error('remboursement stripe sans accord', { demandeId, certain, erreur })
   }
 
-  const { data: issue, error: note } = await clientService().rpc('remboursement_resultat_stripe', {
+  if (erreur && !certain) {
+    const { error: note } = await service.rpc('remboursement_envoi_incertain', { p_demande: demandeId, p_erreur: erreur })
+    if (note) console.error('doute non note', { demandeId, erreur: note.message })
+    return json(aVerifier, 504)
+  }
+
+  const { data: issue, error: note } = await service.rpc('remboursement_resultat_stripe', {
     p_demande: demandeId,
     p_remboursement: remboursementId,
     p_erreur: erreur,
   })
   if (note) {
     // Le remboursement est parti mais la base ne l'a pas note : le webhook le
-    // rendra quand meme (au prorata), et un nouvel envoi de la meme demande
-    // retombera sur le meme remboursement (idempotence de Stripe).
+    // reconnait par sa demande, et un nouvel envoi relit d'abord Stripe.
     console.error('remboursement non note', { demandeId, remboursementId, erreur: note.message })
-    return refus('remboursement a verifier', 502)
+    return json(aVerifier, 504)
   }
   if (!remboursementId) return refus('remboursement refuse par le prestataire', 502)
   return json({ demandeId, etat: String(issue) })

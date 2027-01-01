@@ -35,6 +35,8 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `voix/` | La fabrication des voix, le calage du Coran (`caler_coran.py`), l'assemblage. |
 | `page/` | La page que le directeur ouvre. `donnees.mjs` vérifie le Coran (38 sourates, 571 versets) et chaque mot arabe des paroles. |
 | `essais/` | L'élève-robot, les deux appareils, le studio. |
+| `moteur/ouverte.ts` | **Une leçon ouverte** : le cadrage, la barre des étapes, le son. La page privée et l'application s'en servent toutes les deux. |
+| `application/` | **Les pages que l'application sert** : un seul fichier par page, sans aucune voix dedans (`web/supports/`). Le Coran (`coran.ts`), les leçons jouées (`lecon.ts`, un petit fichier par leçon dans `lecons/`). |
 
 ## Les maquettes des pages intérieures (23/12/2026)
 
@@ -67,6 +69,37 @@ node essais/brusque.js <adresse>             # sauts d'étape au milieu d'une ph
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
 node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt
 ```
+
+## Les pages que l'application sert
+
+```
+npm ci
+node application/construire.mjs <copie de l'application> [coran] [ablutions] [priere] [lettres]   # écrit <copie>/web/supports/*.html ; s'arrête si un mot n'a pas son instant
+node application/essai.js <copie> <lectures entières> <images>        # la page seule, jouée comme un élève : sept écrans, le vrai son, sans réseau
+node application/justesse.js                                          # ce que le navigateur rend d'un passage, comparé à l'original (puis justesse.py)
+node application/son-ferme.js <copie> <lectures entières> <paroles> <images>   # un appel pendant qu'un lecteur parle, ou pas de réseau : aucun mot ne s'allume sans sa voix, rien ne se compte, la page le dit, un toucher la fait repartir
+node application/bulles.js <copie>                                      # chaque phrase de Bilal et de Khadija tient dans sa bulle, rien ne se couvre à l'écran de fin, même avec tout à renforcer, et une phrase en attente ne se dit pas dans l'étape suivante : trois âges, treize écrans (FIN=1 : la fin seulement)
+APPLI=<dossier des paroles> node essais/robot.js http://127.0.0.1:8943/supports/ablutions.html ablutions enfant   # la leçon entière (application/serveur.js) ; la prière : CORAN=<lectures entières> en plus
+DEBORDS=1 PARLE=1 DIM=587x375 APPLI=… node essais/robot.js …            # il regarde aussi ce qui déborde (essais/debords.js) ; couché, l'application laisse 80 points de moins en largeur à partir de 600
+node page/priere-jouee.mjs <copie> <images> <sortie>                    # la page courte du directeur : geste par geste, les phrases lues dans la page construite ; de même page/ablutions-jouees.mjs
+bash ../essai-comme-en-ligne/batir.sh …                               # l'application construite comme en ligne, puis jouer-voix.js et jouer-lecon.js
+```
+
+La page du Coran demande à mp3quran.net le passage d'un verset, dans le fichier entier (`moteur/passage.ts`) : rien n'est découpé, rien n'est copié. L'adresse est une ligne de `application/coran.html` (`recitation`).
+
+Une leçon jouée (`application/lecon.ts`) est la même que sur la page privée, sans les voix de Bilal et Khadija : ce dépôt est public, aucune voix n'y entre. Ce qu'ils disent se lit (`troupe.seLit`), au
+pas d'un lecteur de cet âge. Les paroles en arabe sont dites par le vrai lecteur, dans ses fichiers entiers, chez archive.org ; l'adresse est une ligne de `application/lecon.html` (`paroles`), et les instants
+de chaque mot sont dans `lecons/paroles-entieres.json`, écrit par `voix/paroles_entieres.py`. Les petits bruits (`bruits.m4a`) sont fabriqués par un programme à nous, `outils/video/serie-voix/bruitages.py` : aucun enregistrement.
+
+**Aucun mot ne s'allume sans la voix du lecteur.** Un appel, une alarme, un assistant vocal ferment le son, et la page reste à l'écran. Avant chaque phrase : `sonPret` ou `sonOuvert` ; pendant : `veiller` ;
+si le son se ferme : `SonFerme`, on s'arrête là et la page dit « Le son ne s'est pas ouvert » (`moteur/voix.ts`). `lire`, qui avance en silence quand il n'y a pas de son, ne sert qu'aux personnages.
+
+**Rien de religieux qui ne soit pas dans le texte relu par le directeur**, même juste (pilote, 26/12/2026) : les phrases de la leçon se relisent une à une contre `docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md`. Ce que
+l'application écrit autrement que la voix enregistrée est dans `ecrit` (`application/construire.mjs`) ; ce que la leçon laisse au livre, dans `portee` ; une parole qui attend encore son lecteur, dans `aLire`.
+
+**Ajouter une leçon** : son nom dans `LECONS` (`application/construire.mjs`) avec le chapitre du livre et l'étape où il l'ouvre, un fichier dans `application/lecons/`, ses paroles dans `voix/paroles_entieres.py` ; puis, dans
+l'application, une ligne dans `LivreClasse.pageVivante`, et dans `sansJeu` les chapitres du livre que la leçon ne fait pas.
+Les instants de chaque mot dans les fichiers entiers : `voix/coran/entiers.py` écrit `lecons/coran-entier.json`. Les fichiers entiers ne vont jamais dans ce dépôt.
 
 ## Faire les voix de Bilal et Khadija
 

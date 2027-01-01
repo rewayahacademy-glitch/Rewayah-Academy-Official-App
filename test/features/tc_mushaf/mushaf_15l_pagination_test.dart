@@ -358,6 +358,8 @@ void main() {
         expect(find.textContaining('CC BY 4.0'), findsWidgets);
         expect(find.textContaining('KFGQPC'), findsWidgets);
         expect(find.textContaining('MIT'), findsOneWidget);
+        // Les voix des lecons et des jeux : Kyutai (CC BY 4.0), Rima Bitar.
+        expect(find.text(t.livresClasse.creditVoix), findsOneWidget);
       });
     }
   });

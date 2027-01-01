@@ -5,6 +5,7 @@ import '../../../core/capacites/port_acces_foyer.dart';
 import '../../../core/capacites/port_recharge_foyer.dart'
     show PaiementAVerifier;
 import '../../../core/finance/finances_profil.dart';
+import '../../../core/finance/pause_finances.dart';
 import '../../../core/foyer/selection_eleve.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -54,6 +55,9 @@ class AccesElevePage extends StatelessWidget {
 
   /// Le bandeau neutre des seances fermees sans manque rendu.
   static const Key bandeauFermeKey = Key('ficheEleve.acces.fermees');
+
+  /// Le bandeau d'un mois en pause.
+  static const Key bandeauPauseKey = Key('ficheEleve.acces.pause');
 
   /// La pastille « Suspendu » d'une place liberee.
   static const Key pastilleSuspenduKey = Key('ficheEleve.acces.suspendu');
@@ -113,12 +117,24 @@ class _Acces extends ConsumerWidget {
       prenom: profil.prenom,
       aVerifier: aVerifier,
     );
+    final String? pause = aVerifier == null
+        ? messagePauseFinances(finances)
+        : phrasePauseFinances(finances);
     final Widget? bandeau = place?.avecEcrire ?? false
         ? AvecEcrireAcademie(bandeau: place!)
         : acces?.place.ferme ?? false
         ? place
         : aVerifier != null
         ? BandeauAVerifier(key: AccesElevePage.bandeauKey, paiement: aVerifier)
+        : pause != null
+        ? BandeauAttention(
+            key: AccesElevePage.bandeauPauseKey,
+            titre: t.argent.pause.titre,
+            message: pause,
+            ton: phraseDetteAvantPause(finances) == null
+                ? TonEtat.accent
+                : TonEtat.avertissement,
+          )
         : causeRendue
         ? BandeauAttention(
             key: AccesElevePage.bandeauKey,
@@ -132,7 +148,7 @@ class _Acces extends ConsumerWidget {
             bandeau: BandeauAttention(
               key: AccesElevePage.bandeauFermeKey,
               titre: t.magasin.acces.titre,
-              message: phrasePause(profil.prenom),
+              message: phraseAccesSuspendu(profil.prenom),
               ton: TonEtat.accent,
             ),
           )

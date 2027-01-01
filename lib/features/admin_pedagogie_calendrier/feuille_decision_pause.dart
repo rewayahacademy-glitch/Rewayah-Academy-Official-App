@@ -11,6 +11,7 @@ import '../../core/offres/tranche_age.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/champ_date.dart' show horlogeFormulairesProvider;
 import '../../core/widgets/champ_etiquete.dart';
 
 // ---------------------------------------------------------------------------
@@ -90,6 +91,23 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
     final p = t.calendrier.pauses;
     final DemandePauseDirection d = widget.demande;
     final TextTheme textes = Theme.of(context).textTheme;
+    // Des le 1er, une demande ne s'accepte plus. Le jour est celui de
+    // l'academie, dit par le serveur ; celui de l'appareil ne sert que si le
+    // serveur ne le dit pas encore.
+    final DateTime jour = ref.watch(horlogeFormulairesProvider)();
+    final bool commence =
+        d.moisCommence ??
+        !d.debut.isAfter(DateTime(jour.year, jour.month, jour.day));
+    final bool nonPaye =
+        ref.watch(filePausesProvider).value?.moisEntierNonPaye ?? false;
+    final String? argent = commence
+        ? p.refus.debutPasse
+        : nonPaye
+        ? <String>[
+            if (d.moisPaye) p.moisDemandeDejaPaye else p.moisDemandeNonPaye,
+            if (d.detteAvant) p.detteAvant,
+          ].join(' ')
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -103,6 +121,14 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
         if (d.cohorte != null) ...<Widget>[
           Ecart.vSm,
           Text(libelleTranche(d.cohorte!), style: textes.bodyMedium),
+        ],
+        if (argent != null) ...<Widget>[
+          Ecart.vSm,
+          Text(
+            argent,
+            key: const ValueKey<String>('pause-decision-argent'),
+            style: textes.bodyMedium,
+          ),
         ],
         Ecart.vLg,
         ChampEtiquete(
@@ -123,13 +149,15 @@ class _FeuilleDecisionEtat extends ConsumerState<_FeuilleDecision> {
           ),
         ],
         Ecart.vLg,
-        ActionPrincipale(
-          key: const ValueKey<String>('pause-accepter'),
-          libelle: p.accepter,
-          enCours: _envoi,
-          onPress: () => _decider(accepter: true),
-        ),
-        Ecart.vMd,
+        if (!commence) ...<Widget>[
+          ActionPrincipale(
+            key: const ValueKey<String>('pause-accepter'),
+            libelle: p.accepter,
+            enCours: _envoi,
+            onPress: () => _decider(accepter: true),
+          ),
+          Ecart.vMd,
+        ],
         ActionPrincipale(
           key: const ValueKey<String>('pause-refuser'),
           libelle: p.refusEnvoyer,

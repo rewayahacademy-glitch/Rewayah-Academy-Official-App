@@ -8,6 +8,8 @@ Directeur, 24/12/2026 : chaque support « en texte et en version jouée » ; « 
 
 ## Où il est
 
+**Depuis le 31/12/2026, ce jeu est celui de deux leçons** : « Tout l'alphabet » et « Les lettres qui se ressemblent ». Les autres leçons du chapitre ont le leur, et Bilal et Khadija y ont leur voix : `JOUER-LE-CHAPITRE-1.md`.
+
 Dans « Apprendre à lire », partie « Les lettres », la barre du bas porte **« Jouer »**. Un toucher ouvre le jeu de la leçon qu'on lit ; « Revenir au livre » ramène à la même page. L'ouverture du livre, l'annonce et la fin d'un chapitre n'ont pas de jeu : le bouton n'y est pas. Ailleurs (les trois autres parties, les autres livres), il n'y a pas de jeu, et la barre du bas ne change pas. Qui peut ouvrir le livre peut jouer ; un livre fermé ferme aussi son jeu.
 
 Ouvert depuis le livre, le jeu se pose par-dessus : recharger la page du navigateur ramène au livre, à la même page.
@@ -31,7 +33,7 @@ Trois lettres de la leçon, avec leurs points. Les points s'en vont. On les reme
 - **Une erreur pendant qu'on lui montre ne compte pas.**
 - **Ni chronomètre, ni points gagnés, ni classement, ni musique.**
 - **Aucune invocation, aucun nom d'Allah dans le jeu** (pilote, 24/12/2026, 11 h 33 UTC : pas dans un jeu sans les mots datés du directeur ; l'éternuement suffit à l'histoire). Un essai relit toutes les phrases des trois langues. La question est sur la page que relit le directeur ; s'il le veut, les paroles reviennent.
-- **Aucun son.** La lecture des lettres viendra d'une voix humaine, celle du directeur, pas encore enregistrée. Le jeu ne prononce rien et ne promet rien.
+- **Le son, depuis le 31/12/2026** : Bilal et Khadija disent leurs phrases françaises ; le nom des lettres est dit par une vraie voix humaine (Rima Bitar). « Couper le son » est en haut à droite.
 - **Rien n'est gardé** de la partie, ni sur l'appareil ni sur le serveur : la progression est un lot à part, et l'écran n'en parle pas.
 
 ## Quelles lettres
@@ -117,5 +119,4 @@ Les phrases : `assets/i18n/*.i18n.json`, sous `livresClasse.jeuPoints`. Les essa
 ## Pas fait
 
 - La progression gardée, pour l'élève, sa famille et l'enseignant : lot à part.
-- Le son des lettres : quand la voix du directeur sera enregistrée.
 - Les autres jeux : ablutions, prière, voyelles, sourates. Rien n'est commencé dans l'application.

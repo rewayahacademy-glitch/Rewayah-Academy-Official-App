@@ -10,18 +10,31 @@ Directeur, 26/12/2026 : « dans les maquettes j'avais validé des versions du Co
 
 Dans « Juz 'Amma en grands mots », la barre du bas porte **« Écouter »**, à la place où « Apprendre à lire » porte « Jouer » (en haut, sur un téléphone couché). Un toucher ouvre la page à la sourate qu'on lisait ; la flèche du haut ramène au livre, à la même page. Qui peut ouvrir le livre peut l'écouter. **En séance, rien ne change** : l'enseignant y partage les pages du livre, sans un son.
 
-## Ce qu'on y fait
+## Le lecteur, refait le 31/12/2026
 
-| Geste | Ce qui se passe |
+Directeur, 31/12/2026 : « leurs contrôles sont trop primitifs, pas ordonnés, pas modernes ». Regardé avant de refaire : les lecteurs de Quran.com, de Tarteel, de Quran Gallery et de quran-app.online (peu de boutons, le reste derrière une feuille ; répéter un verset ou un passage ; la vitesse dans les réglages).
+
+Une carte blanche sous la page, la même sur tous les écrans, du téléphone de 320 à l'ordinateur de 1366 :
+
+| Où | Ce qu'il y a |
 |---|---|
-| Écouter | Le cheikh lit le verset ; chaque mot s'allume quand il le dit |
-| Toucher un mot, ou le numéro d'un verset | Le cheikh dit ce mot, ou lit ce verset |
-| Répéter | Une, trois ou cinq fois, ou sans fin |
-| Cacher | Les mots disparaissent, l'élève récite. Un mot lui échappe ? Il le touche |
-| Lire à ma façon | La grandeur des mots, le fond, qui lit (le cheikh seul ; le cheikh puis l'élève ; avec les enfants), et si l'on s'arrête après le verset |
-| Aller à | Les 38 sourates : Al-Fatiha, puis d'An-Naba' à An-Nâs ; et chaque verset de la sourate ouverte |
+| En haut de la carte | Une phrase, toujours vraie : « Verset 2 sur 4 », « Le son arrive… », « À toi : répète », « 2e fois sur 3 », « Le son n'arrive pas. Le texte, lui, est entier. » et « Réessayer » |
+| Le fil | Où l'on en est dans la sourate, de droite à gauche ; on le tire pour aller à un verset |
+| Cinq boutons | Cacher ; Suivant ; **Écouter ou Pause**, au centre ; Précédent ; Répéter. Le verset suivant est à gauche, comme dans le livre |
+| Au pied de la page | « ‹ Page 1 sur 2 › », sur le papier : les pages et les versets ne partagent plus la même barre |
+| Répéter | Toute la sourate, ce verset, ou un passage (du verset 2 au verset 4) ; une, trois, cinq fois, ou sans fin |
+| Réglages, en haut à droite | Qui lit, la vitesse, la grandeur des mots, le fond |
 
-Aucun personnage, aucune musique, aucun point gagné. Le texte vient des pages du Coran de l'application, jamais retapé, avec sa police. Sans réseau, le texte reste et la page dit que le son n'arrive pas ; elle ne fait jamais semblant de lire.
+- **« Écouter » lit la sourate jusqu'au bout.** Avant, il s'arrêtait après un verset.
+- **Cacher** : chaque mot devient un trait à sa place ; l'état dit « Récite. Un mot t'échappe ? Touche-le. » ; en écoutant, les mots se découvrent.
+- **La vitesse** (plus lent, normale, plus vite) ne change pas la hauteur de la voix. À la vitesse normale, le son est celui du fichier, sans aucun traitement.
+- **Pas de minuterie** : la lecture s'arrête d'elle-même à la fin de la sourate, la plus longue dure quelques minutes.
+- **« Couper le son » n'est plus là** : dans un lecteur, c'est « Pause ».
+- Au clavier : espace, les quatre flèches, Échap ferme une feuille. Rien ne se touche sous 44 points.
+
+## Jamais le Coran dans une autre écriture (directeur, 31/12/2026)
+
+Quand la police du Coran n'arrivait pas, la page montrait une écriture de secours où des lettres manquaient (« بسم » sans son sin). Maintenant, dans les quatre pages (Coran, ablutions, prière, lettres), aucun mot arabe n'existe avant sa police : la page attend, redemande une fois, puis dit « L'écriture n'est pas arrivée » avec « Réessayer » ; elle repart seule quand le réseau revient (`moteur/polices.ts`). Même règle dans les lecteurs de l'application : le Moushaf en « lecture agrandie » montrait encore un autre texte dans une autre police, il montre maintenant la même attente que la page (`coran_sans_police.dart`). Les livres de classe attendaient déjà.
 
 **Un appel, une alarme, un assistant vocal ferment le son ?** La lecture s'arrête au mot où elle en est, la page dit « Le son ne s'est pas ouvert », et un toucher la reprend. Aucun mot ne s'allume sans la voix, ni dans la suite des versets, ni quand on touche un mot. Ce que la page dit passe dans la barre du haut, à la place du titre : aucun mot n'est caché.
 
@@ -37,7 +50,7 @@ Ce que cela coûte : la page pèse 66 Ko sur le réseau. Al-Ikhlâs, écoutée e
 
 ## Comment c'est fait
 
-`web/supports/coran.html` est **un seul fichier, écrit par un programme**. On ne le corrige pas à la main : on corrige sa source, sur la branche `claude/supports-vivants` (`outils/supports-vivants/`), puis `node application/construire.mjs <copie de l'application>`.
+`web/supports/coran.html` est **un seul fichier, écrit par un programme**. On ne le corrige pas à la main : on corrige sa source, dans `outils/supports-vivants/`, puis `node application/construire.mjs <copie de l'application>`.
 
 L'application le montre dans un cadre (`lib/core/pages_vivantes/`), sur le site comme dans l'application Android. La page lui dit deux mots, « je suis prête » et « retour » ; l'application ne lui donne ni nom, ni compte, ni jeton, ni rien de la base. Sur l'appareil, elle garde les réglages choisis et le dernier verset : ni prénom, ni identifiant.
 
@@ -49,7 +62,7 @@ Les ablutions (`JOUER-LES-ABLUTIONS.md`) et la prière (`JOUER-LA-PRIERE.md`) en
 
 - Les instants de chaque mot, relus un par un sur les fichiers entiers (1 262 phrases) ; ce que le navigateur en rend, comparé à l'original sur 122 passages : cinq millièmes de seconde d'écart au plus.
 - L'application construite comme en ligne, avec de vrais touchers : sept écrans, du petit téléphone à l'ordinateur, clair et sombre, élève, parent, enseignant, direction ; la flèche et le retour du navigateur ; une page lente, une page qui n'arrive pas. Une fois avec le vrai mp3quran.net.
-- Le son qui se ferme en pleine lecture, de trois façons (suspendu, fermé pour de bon, muet alors que l'appareil le dit ouvert), pendant un verset, pendant la place de l'élève, et sur un mot touché : zéro mot allumé en silence, la page le dit, la voix repart au toucher. Sans la correction du 26/12, le même essai est rouge : sept mots s'allumaient sans voix (`application/son-ferme.js`, branche `claude/supports-vivants`).
+- Le son qui se ferme en pleine lecture, de trois façons (suspendu, fermé pour de bon, muet alors que l'appareil le dit ouvert), pendant un verset, pendant la place de l'élève, et sur un mot touché : zéro mot allumé en silence, la page le dit, la voix repart au toucher. Sans la correction du 26/12, le même essai est rouge : sept mots s'allumaient sans voix (`outils/supports-vivants/application/son-ferme.js`).
 - Quatorze tailles d'écran, debout et couché, avec la hauteur que l'application et le navigateur laissent vraiment (jusqu'à 260 points) : 2 705 pages composées, chaque mot entier. Un seul défaut, corrigé : sur le plus petit téléphone avec la barre du navigateur, « Page suivante » sortait de l'écran.
 - Chaque mot allumé reste visible un cinquième de seconde au moins ; un seul en avait besoin (83:19, « مَا »).
 - Le son dès le premier toucher, vérifié sur ce qui sort vraiment, pas sur ce qui s'affiche. Un iPhone n'ouvre le son qu'à la fin du toucher : la page l'attend, et s'il ne s'ouvre pas, elle demande de toucher encore.

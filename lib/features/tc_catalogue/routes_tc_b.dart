@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/apprendre/documents_apprendre.dart';
 import '../../core/domain/enums.dart';
+import '../../core/livres_classe/lettres_du_jeu.dart'
+    show leconOuverture, pageLeconOuverture;
 import '../../core/livres_classe/livre_classe.dart' show AgeLivre, LivreClasse;
 import '../../core/livres_classe/livre_lu.dart' show LieuLivre;
 import '../../core/router/chemin_retour.dart';
@@ -229,6 +231,15 @@ Widget _jeu(
     });
   }
   if (livre != LivreClasse.apprendre) return _ressource(context, resourceId);
+  if (lecon == leconOuverture) {
+    return _pageVivante(
+      context,
+      LivreClasse.apprendre,
+      adresse,
+      const <String, String>{},
+      lecon: pageLeconOuverture,
+    );
+  }
   final AgeLivre age =
       AgeLivre.depuis(adresse[RoutesTcB.parametreAge]) ?? AgeLivre.enfants;
   return PageDifferee(
@@ -266,14 +277,16 @@ Widget _pageVivante(
   BuildContext context,
   LivreClasse livre,
   Map<String, String> adresse,
-  Map<String, String> endroit,
-) => PageDifferee(
+  Map<String, String> endroit, {
+  String? lecon,
+}) => PageDifferee(
   cle: 'routes_tc_b.d_page_vivante',
   charger: d_page_vivante.loadLibrary,
   construire: () => d_page_vivante.PageVivanteLivre(
     livre: livre,
     age: AgeLivre.depuis(adresse[RoutesTcB.parametreAge]) ?? AgeLivre.enfants,
     endroit: endroit,
+    lecon: lecon,
     onRetour: () => retourBureau(
       context,
       repli: RoutesTcB.versRessource(livre.ressourceId),

@@ -28,7 +28,6 @@ class ColonneContinueMushaf extends StatelessWidget {
   const ColonneContinueMushaf({
     required this.versets,
     required this.zoom,
-    required this.policeKfgqpc,
     this.surlignes = const <String>{},
     this.selectionnable = true,
     this.papier = false,
@@ -41,15 +40,12 @@ class ColonneContinueMushaf extends StatelessWidget {
   /// classe).
   final bool papier;
 
-  /// Les versets, dans l'ordre : KFGQPC avec [policeKfgqpc], Tanzil sinon.
+  /// Les versets, dans l'ordre : le texte du KFGQPC, qui se dessine en
+  /// UthmanicHafs et seulement avec elle.
   final List<VersetTexte> versets;
 
   /// Le grossissement local du lecteur.
   final double zoom;
-
-  /// Vrai : le texte est celui du KFGQPC et se dessine en UthmanicHafs. Faux :
-  /// texte Tanzil simple, police arabe de l'application.
-  final bool policeKfgqpc;
 
   /// Les references (« 17:105 ») a surligner.
   final Set<String> surlignes;
@@ -72,15 +68,10 @@ class ColonneContinueMushaf extends StatelessWidget {
           largeurMaximaleColonne: AppPage.largeurLecture,
         );
         final TextStyle style = palette.inkStrong.applyTo(
-          policeKfgqpc
-              ? AppTypography.mushaf15L(
-                  taille: metrique.tailleTexte,
-                  interligne: ratioInterligneModes,
-                )
-              : AppTypography.document(
-                  taille: metrique.tailleTexte,
-                  interligne: ratioInterligneModes,
-                ),
+          AppTypography.mushaf15L(
+            taille: metrique.tailleTexte,
+            interligne: ratioInterligneModes,
+          ),
         );
         Widget flux(List<VersetTexte> versets) => Text.rich(
           TextSpan(

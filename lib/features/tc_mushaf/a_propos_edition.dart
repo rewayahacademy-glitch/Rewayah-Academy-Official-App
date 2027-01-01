@@ -54,6 +54,8 @@ class FeuilleAProposEdition extends StatelessWidget {
         Text(t.tc.coran.mushaf.page15.aProposPolice, style: courant),
         const SizedBox(height: AppSpacing.md),
         Text(t.tc.coran.mushaf.page15.aProposLicences, style: courant),
+        const SizedBox(height: AppSpacing.md),
+        Text(t.livresClasse.creditVoix, style: courant),
       ],
     );
   }
