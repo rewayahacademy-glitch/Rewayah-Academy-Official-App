@@ -111,4 +111,48 @@ void main() {
       expect(repli.battre(), NiveauRepli.aucun);
     });
   });
+
+  group('aller-retour trop long (lien en TCP, 01/01/2027)', () {
+    RepliAudio lent() {
+      final RepliAudio repli = RepliAudio()..mesurer(QualiteLien.excellente);
+      for (final double s in <double>[5.1, 12.5]) {
+        expect(repli.mesurerAllerRetour(s), NiveauRepli.aucun);
+      }
+      expect(repli.mesurerAllerRetour(12.9), NiveauRepli.videoBasse);
+      return repli;
+    }
+
+    test('l image se coupe, et « excellente » ne la rend pas', () {
+      final RepliAudio repli = lent();
+      for (int i = 0; i < 5; i++) {
+        expect(repli.mesurer(QualiteLien.excellente), NiveauRepli.videoBasse);
+      }
+    });
+
+    test('une minute de calme la rend, le meme rapport relu ne compte pas', () {
+      final RepliAudio repli = lent();
+      for (int i = 0; i < RepliAudio.battementsApresLenteur - 1; i++) {
+        repli.mesurerAllerRetour(12.9);
+        expect(repli.battre(), NiveauRepli.videoBasse);
+      }
+      repli.battre();
+      expect(repli.battre(), NiveauRepli.aucun);
+    });
+
+    test('sans aucune qualite connue, l image revient aussi', () {
+      final RepliAudio repli = RepliAudio();
+      <double>[3, 4, 5].forEach(repli.mesurerAllerRetour);
+      expect(repli.videoSuspendue, isTrue);
+      for (int i = 0; i < RepliAudio.battementsApresLenteur; i++) {
+        repli.battre();
+      }
+      expect(repli.videoSuspendue, isFalse);
+    });
+
+    test('un pic isole ne coupe rien', () {
+      final RepliAudio repli = RepliAudio();
+      <double>[3, 4, 0.3, 5, 6].forEach(repli.mesurerAllerRetour);
+      expect(repli.videoSuspendue, isFalse);
+    });
+  });
 }

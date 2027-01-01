@@ -19,7 +19,7 @@ import {
   RoomServiceClient,
   TrackSource,
   WebhookReceiver,
-} from 'npm:livekit-server-sdk@2.13.1'
+} from 'npm:livekit-server-sdk@2.15.1'
 import {
   type DroitsPublication,
   droitsEnVigueur,
@@ -130,6 +130,13 @@ export function videoConfiguree(): boolean {
 /// partir du role decide en base et de la presence lue chez LiveKit ; ici on
 /// ne fait que l'ecrire dans le jeton. Les droits que l'eleve retrouvera
 /// voyagent dans les metadonnees signees (`pub`).
+///
+/// JETON-DATE (01/01/2027) : le jeton doit porter l'heure de sa signature
+/// (`nbf`). LiveKit Cloud refuse pendant dix minutes, apres tout changement de
+/// droits d'une personne, les jetons dates d'avant ce changement ; la version
+/// 2.13.1 du SDK datait TOUS les jetons de 1970, donc meme un jeton neuf etait
+/// refuse. Un eleve entre avant son enseignant puis sorti restait dehors dix
+/// minutes. 2.15.1 est la premiere version qui date le jeton (`jeton_duree_test`).
 export async function signerJeton(a: AutorisationVideo, differe = false): Promise<string> {
   // FERMETURE-15, arbitrage du 04/12/2026 : livekit-server-sdk 2.13.1 remplace
   // un ttl nul par six heures (`options?.ttl || defaultTTL`). Un jeton sans

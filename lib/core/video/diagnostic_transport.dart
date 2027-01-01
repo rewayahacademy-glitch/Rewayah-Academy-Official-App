@@ -14,6 +14,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../observabilite/journal_dev.dart';
@@ -94,10 +95,48 @@ class DiagnosticTransport {
   /// opaque : jamais l'identite d'une personne).
   DiagnosticTransport({
     required this.salleOpaque,
+    this.surAllerRetour,
     this.intervalle = const Duration(seconds: 10),
   }) {
     _minuterie = Timer.periodic(intervalle, (Timer _) => _echantillonner());
+    _journalSdk = lk.logger.onRecord.listen((r) {
+      if (r.loggerName == lk.logger.name) lireJournalSdk(r.message);
+    });
   }
+
+  StreamSubscription<Object?>? _journalSdk;
+  bool _negociationSignalee = false;
+
+  /// Le SDK avale l'echec d'une negociation : il l'ecrit dans son journal et
+  /// ne repond pas au serveur, qui coupe l'appel quinze secondes plus tard.
+  /// Rien ne le disait a la supervision (eleve coupee 27 fois le 01/01/2027).
+  /// Un signal par entree, avec le nom de l'erreur seulement : la phrase du
+  /// navigateur peut recopier l'adresse de l'appareil.
+  @visibleForTesting
+  void lireJournalSdk(String message) {
+    final String? etape = message.contains('setRemoteDescription() failed')
+        ? 'offre_refusee'
+        : message.contains('Failed to createAnswer()')
+        ? 'reponse_impossible'
+        : null;
+    if (etape == null) return;
+    final Map<String, Object?> donnees = <String, Object?>{
+      'salle': salleOpaque,
+      'etape': etape,
+      'erreur': ?RegExp(r'[A-Z][A-Za-z]*Error').firstMatch(message)?.group(0),
+    };
+    signalerTransport('negociation_impossible', donnees);
+    if (_negociationSignalee) return;
+    _negociationSignalee = true;
+    Supervision.signaler(
+      categorie: categorieTransport,
+      message: 'negociation_impossible',
+      donnees: donnees,
+    );
+  }
+
+  /// Recoit chaque aller-retour mesure sur les pistes envoyees, en secondes.
+  final void Function(num secondes)? surAllerRetour;
 
   /// Le nom opaque de la salle.
   final String salleOpaque;
@@ -119,23 +158,26 @@ class DiagnosticTransport {
     final lk.EventsListener<lk.TrackEvent> ecouteur = piste.createListener();
     _ecouteurs.add(ecouteur);
     ecouteur
-      ..on<lk.AudioSenderStatsEvent>(
-        (lk.AudioSenderStatsEvent e) =>
-            _dernieres['audioEnvoi'] = <String, Object?>{
-              'gigue': e.stats.jitter,
-              'paquetsPerdus': e.stats.packetsLost,
-              'allerRetour': e.stats.roundTripTime,
-            },
-      )
+      ..on<lk.AudioSenderStatsEvent>((lk.AudioSenderStatsEvent e) {
+        _dernieres['audioEnvoi'] = <String, Object?>{
+          'gigue': e.stats.jitter,
+          'paquetsPerdus': e.stats.packetsLost,
+          'allerRetour': e.stats.roundTripTime,
+        };
+        if (e.stats.roundTripTime case final num s) surAllerRetour?.call(s);
+      })
       ..on<lk.VideoSenderStatsEvent>((lk.VideoSenderStatsEvent e) {
         // Une valeur par couche (simulcast) : la plus limitee l'emporte.
+        num? pire;
         for (final s in e.stats.values) {
+          if (s.roundTripTime case final num r when r > (pire ?? 0)) pire = r;
           _dernieres['videoEnvoi'] = <String, Object?>{
             'paquetsPerdus': s.packetsLost,
             'allerRetour': s.roundTripTime,
             'limite': s.qualityLimitationReason,
           };
         }
+        if (pire != null) surAllerRetour?.call(pire);
       })
       ..on<lk.AudioReceiverStatsEvent>(
         (lk.AudioReceiverStatsEvent e) =>
@@ -235,6 +277,8 @@ class DiagnosticTransport {
   Future<void> arreter() async {
     _minuterie?.cancel();
     _minuterie = null;
+    await _journalSdk?.cancel();
+    _journalSdk = null;
     for (final lk.EventsListener<lk.TrackEvent> e in _ecouteurs) {
       await e.dispose();
     }

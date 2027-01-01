@@ -59,6 +59,16 @@ Deno.test('ttl 1 : un jeton d\'une seconde, jamais de six heures', async () => {
   assert(duree >= 1 && duree <= 2, `exp a ${duree} s`)
 })
 
+// LiveKit Cloud refuse un jeton date d'avant le dernier changement de droits :
+// un jeton neuf date de 1970 (`nbf: 0`) laissait l'eleve dehors dix minutes.
+Deno.test('un jeton neuf porte l\'heure de sa signature (nbf)', async () => {
+  trousseauDeTest()
+  const avant = Math.floor(Date.now() / 1000)
+  const c = charge(await signerJeton(autorisation(60)))
+  const nbf = c.nbf as number
+  assert(nbf >= avant && nbf <= avant + 2, `nbf a ${nbf}, signature a ${avant}`)
+})
+
 Deno.test('le refus d\'un jeton sans duree : motif terminee, fin prevue servie', () => {
   assertEquals(refusSalleFermee({ fin_prevue_a: '2026-12-03T18:00:00+00:00' }), {
     motif: 'terminee',

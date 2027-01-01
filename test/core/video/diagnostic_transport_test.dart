@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/video/diagnostic_transport.dart';
 
 /// Lot salle 3 : le resume du transport lu dans les rapports WebRTC, sans
@@ -92,5 +93,38 @@ void main() {
 
   test('rien de lisible : un resume vide, jamais une erreur', () {
     expect(resumerTransport(const <RapportStats>[]), isEmpty);
+  });
+
+  test('une negociation avalee par le SDK se signale une fois, sans la phrase '
+      'du navigateur', () async {
+    final List<Map<String, Object?>> signales = <Map<String, Object?>>[];
+    Supervision.temoin =
+        (
+          String genre,
+          String categorie,
+          String message,
+          Map<String, Object?> donnees,
+        ) {
+          if (genre == 'avertissement') signales.add(donnees);
+        };
+    addTearDown(() => Supervision.temoin = null);
+    final DiagnosticTransport diagnostic = DiagnosticTransport(
+      salleOpaque: 'r_essai',
+    );
+    diagnostic
+      ..lireJournalSdk('ping timeout')
+      ..lireJournalSdk(
+        '[x] setRemoteDescription() failed with error: InvalidAccessError: '
+        'c=IN IP4 192.0.2.7',
+      )
+      ..lireJournalSdk('[x] Failed to createAnswer()');
+    await diagnostic.arreter();
+    expect(signales, <Map<String, Object?>>[
+      <String, Object?>{
+        'salle': 'r_essai',
+        'etape': 'offre_refusee',
+        'erreur': 'InvalidAccessError',
+      },
+    ]);
   });
 }

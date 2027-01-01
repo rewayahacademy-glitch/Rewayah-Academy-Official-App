@@ -480,6 +480,22 @@ final Finder _sortieQuitter = find.byKey(
   const ValueKey<String>('sortie-quitter'),
 );
 void main() {
+  testWidgets(
+    'JETON-DATE : des la premiere entree, le moteur sait demander un jeton neuf',
+    (WidgetTester tester) async {
+      final _MoteurReprise moteur = _MoteurReprise();
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: FauxServiceVideo(acces0: _acces('student')),
+          moteur: moteur,
+          preVol: FauxServicePreVol(),
+        ),
+      );
+      expect(moteur.sourceALEntree, isTrue);
+    },
+  );
+
   group('SALF-03 : quitter la salle ramene a l ecran d origine', () {
     Future<void> quitterEleve(WidgetTester tester, String? retour) async {
       await _monterSalle(
@@ -7557,6 +7573,25 @@ class _MoteurSonde extends FauxMoteurSalle {
   Future<void> liberer() async {
     liberations++;
     await super.liberer();
+  }
+}
+
+/// Un moteur qui retient s'il savait, au moment d'entrer, ou demander un jeton
+/// neuf.
+class _MoteurReprise extends FauxMoteurSalle implements RepriseAutomatique {
+  Future<AccesSalle> Function()? _source;
+  bool? sourceALEntree;
+
+  @override
+  set sourceJeton(Future<AccesSalle> Function()? source) => _source = source;
+
+  @override
+  void premierPlan({required bool visible}) {}
+
+  @override
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) {
+    sourceALEntree ??= _source != null;
+    return super.rejoindre(acces, camera: camera);
   }
 }
 

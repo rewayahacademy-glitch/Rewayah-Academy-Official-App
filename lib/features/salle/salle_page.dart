@@ -1616,6 +1616,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
     try {
       _poserMicroChoisi();
+      _donnerSourceJeton();
       await _moteur.rejoindre(acces, camera: _cameraChoisie);
       if (!mounted) {
         // L'ecran est parti pendant l'entree : rien n'a ete confie, rien ne
@@ -1870,6 +1871,19 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       journalDev('politique de camera non relue : $erreur');
     } finally {
       _relectureCamera = false;
+    }
+  }
+
+  /// JETON-DATE (01/01/2027) : des la premiere entree, le moteur sait demander
+  /// un jeton neuf si le serveur de la salle refuse celui-ci. Sans cela, la
+  /// source n'arrivait qu'une fois l'appel confie ([_confier]) : le second
+  /// essai d'entree repartait avec le jeton refuse.
+  void _donnerSourceJeton() {
+    if (_moteur case final RepriseAutomatique moteur) {
+      final ServiceVideo service = ref.read(serviceVideoProvider);
+      final String seance = widget.seanceId;
+      final String? eleve = widget.eleveId;
+      moteur.sourceJeton = () => service.acces(seance, eleveId: eleve);
     }
   }
 
