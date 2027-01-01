@@ -2371,7 +2371,9 @@ LiveKit notait le lien « excellente ». Notre repli ne lisait que cette note, e
 
 **Décidé.**
 - La salle lit l'aller-retour de sa liaison d'envoi toutes les deux secondes. Engorgé : 1,5 seconde tenue quatre secondes, ou
-  3 secondes une seule fois, ou plus aucune réponse depuis huit secondes.
+  3 secondes une seule fois, ou plus aucune réponse depuis huit secondes. Ce silence ne compte que si le compteur des
+  réponses a déjà avancé deux fois : un navigateur qui le laisse figé ne perd pas sa caméra. Sans aucune mesure pendant trente
+  secondes, l'engorgement s'efface et LiveKit juge seul.
 - Tant que c'est engorgé, le lien ne vaut jamais mieux que « médiocre » : la caméra se coupe, la phrase « Image coupée… La voix
   continue. » s'affiche, et la voix s'allège. Une caméra rallumée à la main dans cet état se coupe de nouveau.
 - L'image revient seule après dix secondes saines. Si elle retombe dans les deux minutes, l'attente double, jusqu'à 80 secondes.
