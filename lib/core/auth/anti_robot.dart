@@ -212,14 +212,17 @@ class ControleurAntiRobot extends ChangeNotifier {
 
   /// Le jeton pour un envoi : tout de suite s'il est pret ; sinon attendu au
   /// plus [delai] ; `null` si la verification n'aboutit pas.
+  ///
+  /// Apres un echec, toucher de nouveau le bouton relance la verification
+  /// (01/01/2027 : une enseignante touchait le bouton encore et encore, et rien
+  /// ne se retentait tant qu'elle n'avait pas vu le lien « Reessayer »).
   Future<String?> jetonPourEnvoi({
     Duration delai = const Duration(seconds: 15),
   }) {
     if (_etat == EtatAntiRobot.pret) return Future<String?>.value(_jeton);
-    if (_etat != EtatAntiRobot.chargement) {
-      return Future<String?>.value();
-    }
     final Completer<String?> attente = _attente ??= Completer<String?>();
+    // L'attente d'abord : une relance qui echoue tout de suite la termine.
+    if (_etat != EtatAntiRobot.chargement) relancer();
     // PE-A5 : au-dela du delai, l'echec se dit sous le bouton, avec
     // « Reessayer » et « Recharger la page » ; avant, l'etat restait « en
     // cours » et l'ecran n'offrait aucune issue.

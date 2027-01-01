@@ -288,8 +288,6 @@ void main() {
       await tester.pump();
       expect(find.byKey(ControleAntiRobot.cleErreur), findsOneWidget);
       expect(find.text(t.commun.reessayer), findsOneWidget);
-      await _envoyer(tester, t.connexion.envoyerLien);
-      expect(auth.liensEnvoyes, isEmpty);
       // PE-A5 : la phrase dit quoi faire, une seule fois, sous le bouton,
       // avec « Reessayer », « Recharger la page » et le rappel de Google.
       expect(find.text(t.connexion.controle.erreur), findsOneWidget);
@@ -297,6 +295,14 @@ void main() {
       expect(find.byKey(ControleAntiRobot.cleRecharger), findsOneWidget);
       expect(find.text(t.connexion.controle.autreCheminGoogle), findsOneWidget);
       expect(t.connexion.controle.erreur, contains('rechargez la page'));
+      // Le bouton relance la verification ; sans jeton, rien ne part.
+      await _envoyer(tester, t.connexion.envoyerLien);
+      expect(controleur.relances, 1);
+      controleur.signalerErreur();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(auth.liensEnvoyes, isEmpty);
+      expect(find.byKey(ControleAntiRobot.cleErreur), findsOneWidget);
     });
 
     testWidgets('jeton attendu au-dela du delai : rien ne part', (
