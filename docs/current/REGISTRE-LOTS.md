@@ -4,8 +4,8 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
-- **LE PASSAGE HUMAIN** (directeur, 31/12/2026, `GUIDE-DES-AGENTS.md` lot 4) : À LIVRER, branche `claude/passage-humain`, posée sur
-  `claude/appareil-eleve`, **aucune migration**. Une application qui dit la vérité : livres fermés, QR déjà servi, salle ouverte
+- **LE PASSAGE HUMAIN** (directeur, 31/12/2026, `GUIDE-DES-AGENTS.md` lot 4) : À LIVRER, branche `claude/passage-humain`,
+  **aucune migration**. Une application qui dit la vérité : livres fermés, QR déjà servi, salle ouverte
   pendant un livre ou un jeu, conversation qui garde son nom, départ jamais annoncé sans preuve ; et cinq petites contradictions.
   Images : `captures/E2E/PASSAGE-HUMAIN/`. **Vu en chemin, pas construit**, une ligne par défaut :
   - 01/01/2027, famille de deux enfants : dans « Mes classes », un élève voit aussi la classe de son frère ou de sa sœur ;
