@@ -7,14 +7,7 @@ import 'package:http/http.dart' as http;
 import '../observabilite/journal_dev.dart';
 import '../theme/app_mouvement.dart';
 import 'lecteur_du_jeu.dart';
-
-@JS('navigator.audioSession')
-external _Session? get _session;
-
-/// Ce que l'iPhone et l'iPad demandent de dire d'un son.
-extension type _Session._(JSObject _) implements JSObject {
-  external set type(String valeur);
-}
+import 'session_son.dart';
 
 @JS('AudioContext')
 extension type _Contexte._(JSObject _) implements JSObject {
@@ -56,10 +49,10 @@ class _LecteurWeb implements LecteurDuJeu {
   @override
   void reveiller() {
     try {
-      if (_contexte?.state == 'running') return;
       // iPhone : le son sort meme quand le bouton « silencieux » est mis, comme
-      // une video.
-      _session?.type = 'playback';
+      // une video ; jamais quand le micro sert.
+      SessionSon.laSeule.jouer();
+      if (_contexte?.state == 'running') return;
       // Un son que l'appareil a ferme pour de bon s'ouvre a neuf ; ce qui est
       // deja charge sert encore.
       if (_contexte?.state == 'closed') _contexte = null;
@@ -144,5 +137,6 @@ class _LecteurWeb implements LecteurDuJeu {
   void fermer() {
     taire();
     _sons.clear();
+    SessionSon.laSeule.rendre();
   }
 }

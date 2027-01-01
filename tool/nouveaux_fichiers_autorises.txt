@@ -269,3 +269,6 @@ lib/core/capacites/port_reglages_classe.dart | lot 1 (31/12/2026), C : les inter
 lib/core/gestion_eleves/creneaux_choisis.dart | lot 1 (31/12/2026), D : le créneau choisi, lu en un appel pour les listes, le dossier et le placement ; aucune lecture existante ne le rend par élève
 lib/features/admin_demandes_creneaux/ligne_creneau_choisi.dart | lot 1 (31/12/2026), D : la même ligne « Créneau choisi » sur cinq écrans de la direction
 lib/features/admin_groupes/interrupteurs_classe.dart | lot 1 (31/12/2026), C : les interrupteurs de la fiche d'une classe et de sa création, sur GroupeReglages existant
+lib/core/son_du_jeu/session_son.dart | ECOUTER-ET-JOUER (relecture du 01/01/2027, le micro passe devant les jeux dans Safari) : qui tient la session du son, les jeux ou le micro ; aucun existant ne la règle (signal_rappel et son_recu_navigateur ne lisent que leur contexte)
+lib/core/son_du_jeu/session_son_web.dart | ECOUTER-ET-JOUER (relecture du 01/01/2027, le micro passe devant les jeux dans Safari) : la session de Safari
+lib/core/son_du_jeu/session_son_appareil.dart | ECOUTER-ET-JOUER (relecture du 01/01/2027, le micro passe devant les jeux dans Safari) : rien à régler dans l'application installée

@@ -27,12 +27,15 @@ export const son = { coupe: false, /** La planche de la classe ne fait aucun bru
 
 /** Le son est-il ouvert ? Un appel, une alarme, un assistant vocal peuvent le fermer à tout moment, et la page, elle, reste à l'écran. */
 export const sonOuvert = () => ctx?.state === "running";
+/**
+ * iPhone et iPad : le son sort même quand le bouton « silencieux » est mis, comme une vidéo. Ce réglage vaut pour toute la page, l'application qui nous porte
+ * comprise, et Safari refuse alors le micro : quand elle dit que le micro sert (la salle est ouverte), on n'y touche pas. Dans un cadre qu'on ne peut pas lire non plus.
+ */
+const enSilencieux = () => { try { const s = (navigator as any).audioSession; if (s && !(window.parent as any).rewayahMicroPris && s.type !== "playback") s.type = "playback"; } catch { /* rien à régler */ } };
 /** À appeler dans un toucher : les téléphones n'autorisent le son qu'après un geste. Un son que l'appareil a fermé pour de bon s'ouvre à neuf ; ce qui est déjà chargé sert encore. */
 export const reveiller = () => {
-  if (sonOuvert()) return;
+  enSilencieux(); if (sonOuvert()) return;
   try {
-    // iPhone : le son doit sortir même quand le bouton « silencieux » est mis, comme une vidéo.
-    const nav = navigator as any; if (nav.audioSession) nav.audioSession.type = "playback";
     if (!ctx || ctx.state === "closed") { const A = window.AudioContext || (window as any).webkitAudioContext; if (!A) return; ctx = new A(); gain = ctx.createGain(); gain.gain.value = son.coupe ? 0 : 1; gain.connect(ctx.destination); bruits_ = ctx.createGain(); bruits_.connect(gain); }
     if (ctx.state !== "running") void (ctx.resume() as Promise<void> | undefined)?.catch(() => {});
     const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start();

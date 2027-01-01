@@ -24,6 +24,7 @@ import 'package:just_audio/just_audio.dart' as ja;
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../../core/observabilite/journal_dev.dart';
+import '../../core/son_du_jeu/session_son.dart';
 
 /// Un appareil que l'on peut choisir.
 @immutable
@@ -283,6 +284,8 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
   @override
   Future<PistesEssai> ouvrir({String? cameraId, String? microId}) async {
     final lk.LocalAudioTrack audio;
+    final Object micro = Object();
+    SessionSon.laSeule.prendreMicro(micro);
     try {
       final lk.LocalAudioTrack creee = await lk.LocalAudioTrack.create(
         lk.AudioCaptureOptions(deviceId: microId),
@@ -299,6 +302,7 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
         },
       );
     } catch (e) {
+      SessionSon.laSeule.laisserMicro(micro);
       journalDev('essai : micro impossible : $e');
       throw EssaiImpossible(
         _estUnRefus(e) ? EchecEssai.refus : EchecEssai.aucunMicro,
@@ -325,6 +329,7 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
     final _PistesLiveKit pistes = _PistesLiveKit(
       audio,
       video,
+      micro: micro,
       // L'appareil reellement ouvert : celui demande, sinon celui que le
       // navigateur a choisi (pour dire son nom a la personne).
       cameraId: cameraId ?? _idDe(video),
@@ -358,10 +363,14 @@ class _PistesLiveKit implements PistesEssai, PistesReglables {
   _PistesLiveKit(
     this._audio,
     this._video, {
+    required this.micro,
     this.cameraId,
     this.microId,
     this.cameraRefusee = false,
   });
+
+  /// Ce qui tient la session du son, jusqu'a [fermer].
+  final Object micro;
 
   final lk.LocalAudioTrack _audio;
   lk.LocalVideoTrack? _video;
@@ -475,7 +484,11 @@ class _PistesLiveKit implements PistesEssai, PistesReglables {
   Future<void> fermer() async {
     // La camera et le micro d'abord : la fermeture de l'analyseur peut rester
     // sans reponse sur iPhone, et ils resteraient pris pendant l'entree.
-    await _audio.stop();
+    try {
+      await _audio.stop();
+    } finally {
+      SessionSon.laSeule.laisserMicro(micro);
+    }
     await _video?.stop();
     try {
       await _visualiseur?.stop();
