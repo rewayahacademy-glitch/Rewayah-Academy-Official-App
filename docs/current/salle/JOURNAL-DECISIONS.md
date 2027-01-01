@@ -2338,3 +2338,27 @@ ou un ordinateur ») ; la phrase est retirée.
 - La tablette (600 et plus) ne change pas.
 
 **Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.
+
+## D-050 (01/01/2027). Le Tableau a son bouton dans la barre, téléphone debout comme couché
+
+Le directeur : « en remettant le mobile en vertical le tableau reste. Ça veut dire qu'il a toujours été là, tu as juste caché
+le bouton qui mène à lui en mode vertical. Alors tu ramènes ce lien pour que les gens puissent y accéder vertical et
+horizontal. » Depuis D-049, « Tableau » n'était que dans « Plus », une feuille qui s'appelle « Bibliothèque » : il fallait le
+savoir. **Remplace** sur ce point D-048 et D-049.
+
+- **La barre de l'enseignant** porte « Tableau » : Micro, Caméra, Élèves, Tableau, (Pointeur), Plus, Quitter. Le même bouton,
+  la même icône et le même mot que sur ordinateur et sur iPad couché. Un toucher l'ouvre, stylo en main ; il est alors
+  souligné ; un toucher le ferme et repose le stylo. iPad debout aussi.
+- **De la classe au tableau, la barre ne bouge pas** : mêmes cases, mêmes places. Le Pointeur y passe dans « Plus » (comme
+  couché) ; en main, il reprend sa case.
+- **Devant une page du Coran**, sept cases de 44 au moins, avec leurs noms dès 390 en français ; quand un nom ne tient pas
+  (arabe, 360, texte doublé), toute la rangée passe en icônes. La barre s'approche à 8 des bords.
+- **Couché, devant une page ou le tableau**, le Tableau prend la sixième case de la bande du début tant que personne ne récite
+  et que le Pointeur est rangé ; sinon il est en tête de « Plus ».
+- **Jamais deux fois à l'écran** : il quitte « Plus » quand la barre le porte. À 320 de large devant une page, où sept cases de
+  44 ne tiennent pas, il reste dans « Plus ».
+
+**Ce qui reste différent d'un sens à l'autre, non touché** : sur une page, « Écrire sur la page » est dans « Plus » debout,
+ses outils sont à l'écran couché ; le Pointeur est dans la barre debout, dans « Plus » couché. Le Coran, les documents, le
+partage et la caméra sont au même endroit dans les deux sens.
+**Limite.** Rien de cela n'est essayé sur un vrai téléphone, en production ni par le directeur.

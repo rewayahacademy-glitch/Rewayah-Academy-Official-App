@@ -968,7 +968,7 @@
       "optionsPanneau": "Options for the {titre} panel",
       "commandes": {
         "declencheur": "More",
-        "declencheurSemantique": "More: the library and the board",
+        "declencheurSemantique": "More: the library and the other controls",
         "titre": "More",
         "titreTiroir": "Library and tools",
         "reduire": "Minimize",

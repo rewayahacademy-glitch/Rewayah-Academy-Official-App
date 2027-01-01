@@ -41196,8 +41196,8 @@ class Traductions$salle$seance$commandes$fr {
 	/// fr: 'Plus'
 	String get declencheur => 'Plus';
 
-	/// fr: 'Plus : la bibliothèque et le tableau'
-	String get declencheurSemantique => 'Plus : la bibliothèque et le tableau';
+	/// fr: 'Plus : la bibliothèque et les autres commandes'
+	String get declencheurSemantique => 'Plus : la bibliothèque et les autres commandes';
 
 	/// fr: 'Plus'
 	String get titre => 'Plus';

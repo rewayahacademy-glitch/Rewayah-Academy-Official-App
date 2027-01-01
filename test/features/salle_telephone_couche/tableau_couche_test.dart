@@ -248,9 +248,8 @@ void main() {
     expect(_menu, findsNothing);
     expect(_ecriture, findsOneWidget);
     expect(moteur.donneesPubliees.length, avant);
-    // Fermer le tableau : la premiere ligne de « Plus ».
-    await toucherCouche(tester, 'plus');
-    await tester.tap(find.text(t.salle.seance.fermerTableau));
+    // Fermer le tableau : sa case, dans la bande de l'appel.
+    await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
     await tester.pumpAndSettle();
     expect(salleMontee(tester).vue.tableauOuvert, isFalse);
   });
@@ -328,6 +327,14 @@ void main() {
       expect(
         tester.getRect(find.byKey(BarreCommandesTelephone.clePlus)).top,
         plus,
+      );
+      // Sa case prise, le Tableau reste a deux touchers, en tete de « Plus ».
+      const Key tableau = ValueKey<String>('bouton-tableau');
+      expect(find.byKey(tableau), findsNothing);
+      await toucherCouche(tester, 'plus');
+      expect(
+        find.descendant(of: _menu, matching: find.byKey(tableau)),
+        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

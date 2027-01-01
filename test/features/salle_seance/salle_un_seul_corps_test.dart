@@ -392,9 +392,9 @@ void main() {
                 as BoxDecoration;
         if (tuile.ton == TonTuileSalle.quitter) {
           expect(d.color, isNotNull, reason: 'Quitter garde son rouge');
-          // Le rayon de la barre moins sa marge. La barre du telephone : marge
-          // de 4 entre ses cases.
-          const double marge = AppSpacing.xs;
+          // Le rayon de la barre moins sa marge. Sept cases nommees a 390 : marge
+          // de 2 entre elles.
+          const double marge = AppSpacing.xs / 2;
           expect(
             d.borderRadius,
             BorderRadius.all(

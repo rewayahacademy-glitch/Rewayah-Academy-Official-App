@@ -666,7 +666,7 @@ class TuileCommandeSalle extends StatelessWidget {
     required double largeurCase,
   }) {
     for (final String nom in noms) {
-      if (_mesurerNom(context, nom).width + AppSpacing.xs > largeurCase) {
+      if (_mesurerNom(context, nom).width.ceil() > largeurCase) {
         return false;
       }
     }
@@ -835,8 +835,9 @@ class TuileCommandeSalle extends StatelessWidget {
             encre: encre,
             child: Padding(
               padding: EdgeInsets.symmetric(
+                // Cases egales : l'ecart entre les cases separe les noms.
                 horizontal: egale
-                    ? AppSpacing.xs / 2
+                    ? 0
                     : rond
                     ? AppSpacing.xs
                     : AppSpacing.md,

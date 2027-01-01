@@ -287,7 +287,7 @@ List<Rect> _cases(WidgetTester tester) {
 }
 
 /// Rien ne se recouvre parmi les objets poses sur la page, aucun mot coupe,
-/// cibles de 48 au moins.
+/// cibles de 44 de large et 48 de haut au moins.
 void _verifierPlaces(WidgetTester tester, String etat) {
   expect(tester.takeException(), isNull, reason: etat);
   final List<Finder> objets = <Finder>[
@@ -310,7 +310,9 @@ void _verifierPlaces(WidgetTester tester, String etat) {
             .evaluate()) {
       final Size z = tester.getSize(find.byWidget(e.widget));
       expect(
-        z.width >= 47.5 && z.height >= 47.5,
+        // Sept cases devant une page, a 360 de large : 46 de large (44 au
+        // moins) ; la hauteur garde ses 48.
+        z.width >= BarreCommandesTelephone.caseMin && z.height >= 47.5,
         isTrue,
         reason: '$etat : cible de ${z.width} x ${z.height}',
       );
@@ -386,7 +388,9 @@ void main() {
         });
 
         testWidgets('$nom : le tiroir sans onglets, « Ecrire sur la page » et '
-            '« Tableau » en tete', (WidgetTester tester) async {
+            'pas le Tableau, qui est dans la barre', (
+          WidgetTester tester,
+        ) async {
           await _monter(tester, theme: theme);
           await _ouvrirTiroir(tester);
           expect(find.byKey(TiroirCommandesTelephone.cle), findsOneWidget);
@@ -396,10 +400,18 @@ void main() {
             find.byKey(const ValueKey<String>('barre-outils-stylet')),
             findsNothing,
           );
-          // Directeur, 25/12/2026 : le tableau et l'ecriture s'ouvrent aussi
-          // debout.
+          // Le tableau est dans la barre, a un toucher ; jamais deux fois.
           expect(
-            find.byKey(const ValueKey<String>('bouton-tableau')).hitTestable(),
+            find.byKey(const ValueKey<String>('bouton-tableau')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: _dock,
+              matching: find
+                  .byKey(const ValueKey<String>('bouton-tableau'))
+                  .hitTestable(),
+            ),
             findsOneWidget,
           );
           expect(
@@ -423,9 +435,8 @@ void main() {
         });
 
         testWidgets('$nom : une seule barre, des cases egales et alignees, '
-            'dans l\'ordre Micro, Camera, Eleves, Pointeur, Plus, Quitter', (
-          WidgetTester tester,
-        ) async {
+            'dans l\'ordre Micro, Camera, Eleves, Tableau, Pointeur, Plus, '
+            'Quitter', (WidgetTester tester) async {
           await _monter(tester, theme: theme);
           await _toucher(tester);
           // Plus de bouton « Commandes » ni de disque : la tuile commune.
@@ -438,7 +449,7 @@ void main() {
             findsNothing,
           );
           final List<Rect> cases = _cases(tester);
-          expect(cases, hasLength(6));
+          expect(cases, hasLength(7));
           for (final Rect c in cases) {
             expect(c.width, closeTo(cases.first.width, 0.5));
             expect(c.top, closeTo(cases.first.top, 0.5));
@@ -453,7 +464,7 @@ void main() {
                     .evaluate())
               tester.getCenter(find.byWidget(e.widget)),
           ]..sort((Offset a, Offset b) => a.dx.compareTo(b.dx));
-          expect(icones, hasLength(6));
+          expect(icones, hasLength(7));
           final double pas = icones[1].dx - icones[0].dx;
           for (int i = 1; i < icones.length; i++) {
             expect(icones[i].dy, closeTo(icones.first.dy, 0.5));
@@ -463,6 +474,7 @@ void main() {
           final List<Key> ordre = <Key>[
             const ValueKey<String>('bouton-micro'),
             BarreCommandesTelephone.cleEleves,
+            const ValueKey<String>('bouton-tableau'),
             BarreCommandesTelephone.clePointeur,
             BarreCommandesTelephone.clePlus,
           ];
@@ -478,6 +490,7 @@ void main() {
               t.salle.micro,
               t.salle.camera,
               t.salle.seance.eleves,
+              t.salle.seance.commandes.affichageTableau,
               t.salle.seance.outils.pointeur,
               t.salle.seance.commandes.declencheur,
               t.salle.quitter,

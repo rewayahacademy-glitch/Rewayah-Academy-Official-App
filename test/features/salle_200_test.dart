@@ -1144,9 +1144,10 @@ void main() {
       of: dock,
       matching: find.byKey(const ValueKey<String>('nom-commande')),
     );
-    // La barre aux six cases egales (Micro, Camera, Eleves, Pointeur, Plus,
-    // Quitter), plus de disques ; les noms, tous ou aucun, jamais un nom coupe.
-    expect(tuiles, findsNWidgets(6));
+    // La barre aux sept cases egales (Micro, Camera, Eleves, Tableau, Pointeur,
+    // Plus, Quitter ; six a 320, le Tableau dans « Plus »), plus de disques ; les noms, tous ou aucun, jamais un nom coupe.
+    final int cases = largeur < 360 ? 6 : 7;
+    expect(tuiles, findsNWidgets(cases));
     expect(
       find.descendant(
         of: dock,
@@ -1154,12 +1155,12 @@ void main() {
       ),
       findsNothing,
     );
-    expect(noms.evaluate().length, anyOf(0, 6));
+    expect(noms.evaluate().length, anyOf(0, cases));
     if (nomsExiges) {
       // Une icone par case, toujours.
       expect(
         find.descendant(of: dock, matching: find.byType(Icon)),
-        findsNWidgets(6),
+        findsNWidgets(cases),
       );
     }
     for (final Element e in tuiles.evaluate()) {

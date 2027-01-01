@@ -968,7 +968,7 @@
       "optionsPanneau": "Options du panneau {titre}",
       "commandes": {
         "declencheur": "Plus",
-        "declencheurSemantique": "Plus : la bibliothèque et le tableau",
+        "declencheurSemantique": "Plus : la bibliothèque et les autres commandes",
         "titre": "Plus",
         "titreTiroir": "Bibliothèque et outils",
         "reduire": "Réduire",

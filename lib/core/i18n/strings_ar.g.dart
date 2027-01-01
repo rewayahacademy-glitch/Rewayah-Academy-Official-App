@@ -21093,7 +21093,7 @@ class _Traductions$salle$seance$commandes$ar extends Traductions$salle$seance$co
 
 	// Translations
 	@override String get declencheur => 'المزيد';
-	@override String get declencheurSemantique => 'المزيد: المكتبة والسبورة';
+	@override String get declencheurSemantique => 'المزيد: المكتبة وبقية الأدوات';
 	@override String get titre => 'المزيد';
 	@override String get titreTiroir => 'المكتبة والأدوات';
 	@override String get reduire => 'تصغير';
