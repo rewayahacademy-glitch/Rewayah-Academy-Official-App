@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/appairage/adresse_appareil.dart';
 import '../../core/appairage/lecteur_qr.dart';
-import '../../core/appairage/profils_locaux.dart';
-import '../../core/appairage/service_enfant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -33,15 +32,9 @@ enum EtapeScanner {
   /// La camera tourne : le viseur attend un QR code.
   lecture,
 
-  /// Un code valide a ete lu : camera arretee, le serveur verifie.
-  verification,
-
   /// La camera n'a pas demarre (refus, occupee, absente, non supportee,
   /// erreur) : voir [EtatCamera].
   camera,
-
-  /// Le serveur a refuse le code lu : voir [MotifRefusAppairage].
-  refus,
 }
 
 /// `/connexion/eleve/scanner` : la lecture du QR code affiche par le tuteur,
@@ -49,11 +42,11 @@ enum EtapeScanner {
 ///
 /// Regles (mandat section 7, C05 section 6) :
 /// - la camera est demandee a l'ouverture, par le port [LecteurQr] ;
-/// - le contenu lu est valide (`FormatCodeAppairage.normaliser`) : tout autre
-///   contenu, adresse web comprise, est refuse **sans etre ouvert** ;
-/// - a la premiere lecture valide, la camera s'arrete et les lectures
-///   suivantes sont ignorees ; une reponse tardive apres la sortie est
-///   ignoree (garde de generation) ;
+/// - le QR porte une adresse de l'application ([AdresseAppareil]) : seuls sa page
+///   et sa reference sont repris, tout autre contenu est refuse **sans etre
+///   ouvert** ;
+/// - a la premiere lecture valide, la camera s'arrete et la page du code s'ouvre,
+///   comme avec l'appareil photo ordinaire : un seul endroit entre le code ;
 /// - la camera est rendue a la sortie et arretee en arriere-plan ;
 /// - la saisie manuelle reste accessible dans tous les etats.
 ///
@@ -76,9 +69,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   StreamSubscription<String>? _abonnement;
   EtapeScanner _etape = EtapeScanner.demarrage;
   EtatCamera _etatCamera = EtatCamera.erreur;
-  MotifRefusAppairage _motif = MotifRefusAppairage.generique;
   bool _contenuInvalide = false;
-  bool _enVol = false;
   bool _enPause = false;
   int _generation = 0;
 
@@ -143,55 +134,21 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   }
 
   void _surLecture(String brut) {
-    if (!mounted || _etape != EtapeScanner.lecture || _enVol) {
+    if (!mounted || _etape != EtapeScanner.lecture) {
       return;
     }
-    final String? code = FormatCodeAppairage.normaliser(brut);
-    if (code == null) {
+    final String? page = AdresseAppareil.cheminDuQr(brut);
+    if (page == null) {
       // Un QR d'autre chose (une adresse, un menu...) : dit, jamais ouvert.
       if (!_contenuInvalide) {
         _poser(() => _contenuInvalide = true);
       }
       return;
     }
-    unawaited(_verifier(code));
-  }
-
-  Future<void> _verifier(String code) async {
-    _enVol = true;
-    final int generation = ++_generation;
-    // Les lectures sont suspendues des la premiere detection valide.
+    // Une seule lecture compte : la page change au prochain cadre.
+    _etape = EtapeScanner.demarrage;
     unawaited(_lecteur.arreter());
-    _poser(() {
-      _etape = EtapeScanner.verification;
-      _contenuInvalide = false;
-    });
-    try {
-      final ProfilLocal profil = await connecterDepuisEcran(ref, code);
-      if (!mounted || generation != _generation) {
-        return;
-      }
-      GoRouter.of(context).go(Routes.connexionEleve, extra: profil);
-    } on AppairageRefuse catch (refus) {
-      if (!mounted || generation != _generation) {
-        return;
-      }
-      _poser(() {
-        _etape = EtapeScanner.refus;
-        _motif = refus.motif;
-      });
-    } on Object {
-      // Filet : aucun echec ne laisse l'ecran sur « Verification du code ».
-      if (!mounted || generation != _generation) {
-        return;
-      }
-      _poser(() {
-        _etape = EtapeScanner.refus;
-        _motif = MotifRefusAppairage.generique;
-      });
-    } finally {
-      _enVol = false;
-    }
+    GoRouter.of(context).go(page);
   }
 
   @override
@@ -295,34 +252,10 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   }
 
   Widget _etatHorsViseur() {
-    final l = t.eleveConnexion.lecteur;
     switch (_etape) {
       case EtapeScanner.demarrage:
       case EtapeScanner.lecture:
         return const SizedBox.shrink();
-      case EtapeScanner.verification:
-        return _Etat(
-          icone: AppIcons.attente,
-          titre: l.verificationTitre,
-          phrase: l.verificationPhrase,
-          enCours: true,
-        );
-      case EtapeScanner.refus:
-        final ({String titre, String phrase}) libelles = libellesRefusAppairage(
-          _motif,
-        );
-        return _Etat(
-          icone: _motif == MotifRefusAppairage.horsLigne
-              ? AppIcons.horsLigne
-              : AppIcons.avertissement,
-          ton: _motif == MotifRefusAppairage.horsLigne
-              ? TonEtat.neutre
-              : TonEtat.avertissement,
-          titre: libelles.titre,
-          phrase: libelles.phrase,
-          libelleAction: l.scannerANouveau,
-          onAction: () => unawaited(_demarrer()),
-        );
       case EtapeScanner.camera:
         return _etatCameraWidget();
     }
@@ -395,7 +328,6 @@ class _Etat extends StatelessWidget {
     this.ton = TonEtat.accent,
     this.libelleAction,
     this.onAction,
-    this.enCours = false,
   });
 
   final AppIcon icone;
@@ -404,7 +336,6 @@ class _Etat extends StatelessWidget {
   final TonEtat ton;
   final String? libelleAction;
   final VoidCallback? onAction;
-  final bool enCours;
 
   @override
   Widget build(BuildContext context) {
@@ -417,7 +348,6 @@ class _Etat extends StatelessWidget {
         phrase: phrase,
         libelleAction: libelleAction,
         onAction: onAction,
-        actionEnCours: enCours,
       ),
     );
     // Telephone : le plein cadre a une hauteur bornee, l'etat y defile. Sur
@@ -431,7 +361,7 @@ class _Etat extends StatelessWidget {
 /// Le plein cadre du telephone : la camera occupe tout le corps de la page,
 /// dans un cadre sombre ; le disque retour 48 et le titre se posent en haut du
 /// cadre, la consigne et « Saisir le code » dans une barre posee en bas du
-/// cadre (REVUE R-08). Hors lecture, l'etat (refus, camera, verification) prend
+/// cadre (REVUE R-08). Hors lecture, l'etat de la camera prend
 /// le milieu du cadre, entre les deux barres.
 ///
 /// La camera va bord a bord, comme M3 ; le bandeau hors ligne et la zone sure

@@ -1054,6 +1054,7 @@ class _Traductions$eleveConnexion$en extends Traductions$eleveConnexion$fr {
 	@override late final _Traductions$eleveConnexion$profils$en profils = _Traductions$eleveConnexion$profils$en._(_root);
 	@override late final _Traductions$eleveConnexion$pin$en pin = _Traductions$eleveConnexion$pin$en._(_root);
 	@override late final _Traductions$eleveConnexion$saisie$en saisie = _Traductions$eleveConnexion$saisie$en._(_root);
+	@override late final _Traductions$eleveConnexion$ouvert$en ouvert = _Traductions$eleveConnexion$ouvert$en._(_root);
 	@override late final _Traductions$eleveConnexion$lecteur$en lecteur = _Traductions$eleveConnexion$lecteur$en._(_root);
 	@override late final _Traductions$eleveConnexion$refus$en refus = _Traductions$eleveConnexion$refus$en._(_root);
 }
@@ -5666,7 +5667,7 @@ class _Traductions$connexion$feuilleAppareil$en extends Traductions$connexion$fe
 	@override String get etape1 => 'On your own device, open Household, then Household devices.';
 	@override String get etape2 => 'Tap the student\'s profile, then Connect a device.';
 	@override String get etape3 => 'A QR code and a six-character code appear, with their expiry time.';
-	@override String get etape4 => 'On the student\'s device, scan the QR code or enter the code.';
+	@override String get etape4 => 'With the camera on the student\'s device, point at the QR code: the page opens by itself. Enter the code there.';
 	@override String get plafond => 'The number of devices per student is limited. If the limit is reached, remove one from Household, Household devices.';
 	@override String get saisir => 'Enter the code';
 	@override String get fermer => 'Close';
@@ -6276,8 +6277,9 @@ class _Traductions$appareils$emetteur$en extends Traductions$appareils$emetteur$
 	@override String get titre => 'Connect a device';
 	@override String pourEleve({required Object prenom}) => 'For ${prenom}';
 	@override String get consigneTitre => 'On the other device';
-	@override String consigne({required Object adresse}) => 'Open ${adresse}, tap "Connect a student\'s device", then scan this QR code or enter the code.';
-	@override String get libelleQr => 'Sign-in QR code. The same code is also written on this screen, to enter if the device does not read the QR code.';
+	@override String get consigne => 'Open the camera and point it at this QR code. The page opens by itself: all that is left is to enter the code.';
+	@override String sansCamera({required Object adresse}) => 'No camera? Open ${adresse}, tap "Connect a student\'s device", then enter the code.';
+	@override String get libelleQr => 'QR code that opens the sign-in page on the other device. The code to enter is written on this screen.';
 	@override late final _Traductions$appareils$emetteur$ici$en ici = _Traductions$appareils$emetteur$ici$en._(_root);
 	@override String get codeManuel => 'Code to enter';
 	@override String codeLu({required Object code}) => 'Code to enter: ${code}';
@@ -6290,6 +6292,7 @@ class _Traductions$appareils$emetteur$en extends Traductions$appareils$emetteur$
 	@override late final _Traductions$appareils$emetteur$confirme$en confirme = _Traductions$appareils$emetteur$confirme$en._(_root);
 	@override late final _Traductions$appareils$emetteur$expire$en expire = _Traductions$appareils$emetteur$expire$en._(_root);
 	@override late final _Traductions$appareils$emetteur$remplace$en remplace = _Traductions$appareils$emetteur$remplace$en._(_root);
+	@override late final _Traductions$appareils$emetteur$bloque$en bloque = _Traductions$appareils$emetteur$bloque$en._(_root);
 	@override late final _Traductions$appareils$emetteur$dejaActif$en dejaActif = _Traductions$appareils$emetteur$dejaActif$en._(_root);
 	@override late final _Traductions$appareils$emetteur$horsLigne$en horsLigne = _Traductions$appareils$emetteur$horsLigne$en._(_root);
 	@override late final _Traductions$appareils$emetteur$erreur$en erreur = _Traductions$appareils$emetteur$erreur$en._(_root);
@@ -6962,11 +6965,27 @@ class _Traductions$eleveConnexion$saisie$en extends Traductions$eleveConnexion$s
 	// Translations
 	@override String get titre => 'Connect this device';
 	@override String get phrase => 'Enter the six-character code shown under the QR code, on the guardian\'s device.';
+	@override String phraseQr({required Object dePrenom}) => 'This device will be ${dePrenom}\'s. Enter the six-character code shown under the QR code, on the guardian\'s device.';
+	@override String get eleve => 'the student';
 	@override String get champ => 'Code';
 	@override String get aide => 'Digits 2 to 9 and letters, without I or O.';
 	@override String get valider => 'Connect the device';
 	@override String get scanner => 'Scan the QR code';
 	@override String get horsLigne => 'The code can be checked when the network is back.';
+}
+
+// Path: eleveConnexion.ouvert
+class _Traductions$eleveConnexion$ouvert$en extends Traductions$eleveConnexion$ouvert$fr {
+	_Traductions$eleveConnexion$ouvert$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'An account is already open here';
+	@override String phrase({required Object compte, required Object dePrenom}) => 'This device is signed in to the account ${compte}. If you enter ${dePrenom}\'s code, that account will close here. It is not deleted: you can sign back in at any time.';
+	@override String phraseSansCompte({required Object dePrenom}) => 'This device is signed in to an account. If you enter ${dePrenom}\'s code, that account will close here. It is not deleted: you can sign back in at any time.';
+	@override String continuer({required Object dePrenom}) => 'Enter ${dePrenom}\'s code';
+	@override String get garder => 'Keep this account';
 }
 
 // Path: eleveConnexion.lecteur
@@ -6982,9 +7001,6 @@ class _Traductions$eleveConnexion$lecteur$en extends Traductions$eleveConnexion$
 	@override String get libelleApercu => 'Camera view';
 	@override String get contenuInvalide => 'This QR code is not a Rewayah sign-in code. Point at the one shown by the guardian.';
 	@override String get saisir => 'Enter the code';
-	@override String get scannerANouveau => 'Scan again';
-	@override String get verificationTitre => 'Checking the code';
-	@override String get verificationPhrase => 'The camera is stopped while checking.';
 	@override String get refuseeTitre => 'Camera not allowed';
 	@override String get refuseePhrase => 'To read the QR code, allow the camera. You can also enter the code shown under the QR code.';
 	@override String get refuseeAction => 'Allow the camera';
@@ -7010,6 +7026,12 @@ class _Traductions$eleveConnexion$refus$en extends Traductions$eleveConnexion$re
 	@override String get format => 'A code has six characters: digits 2 to 9 and letters, without I or O.';
 	@override String get inconnuTitre => 'Code not recognised';
 	@override String get inconnu => 'This code does not exist, or a newer code replaced it. Check it, or show a new code on the guardian\'s device.';
+	@override String get faux => 'That is not the right code. Check it on the guardian\'s device.';
+	@override String get fauxDernier => 'That is not the right code. One more mistake and you will need a new code.';
+	@override String get bloqueTitre => 'Too many wrong codes';
+	@override String get bloque => 'This code no longer works. Show a new code on the guardian\'s device, then point the camera at the new QR code.';
+	@override String get remplaceTitre => 'There is a newer code';
+	@override String get remplace => 'A new code was shown after this one. Point the camera at the new QR code, on the guardian\'s device.';
 	@override String get expireTitre => 'Code expired';
 	@override String get expire => 'This code is no longer valid. Show a new code on the guardian\'s device.';
 	@override String get dejaUtiliseTitre => 'Code already used';
@@ -20541,6 +20563,17 @@ class _Traductions$appareils$emetteur$remplace$en extends Traductions$appareils$
 	// Translations
 	@override String get titre => 'This code has been replaced';
 	@override String get phrase => 'A new code was requested for this student, here or on another device. This one no longer works.';
+}
+
+// Path: appareils.emetteur.bloque
+class _Traductions$appareils$emetteur$bloque$en extends Traductions$appareils$emetteur$bloque$fr {
+	_Traductions$appareils$emetteur$bloque$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'This code no longer works';
+	@override String get phrase => 'Too many wrong codes were entered on the other device. Generate a new code, then point the camera at the new QR code.';
 }
 
 // Path: appareils.emetteur.dejaActif
