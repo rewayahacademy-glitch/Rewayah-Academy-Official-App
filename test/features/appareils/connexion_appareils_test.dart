@@ -425,6 +425,21 @@ void main() {
       });
     }
 
+    testWidgets('deux enfants de suite : la page du second repart de zero', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await monter(tester);
+      statut.statutRendu = StatutCode.consomme;
+      await tester.pump(const Duration(seconds: 3));
+      await stabiliser(tester);
+      expect(find.text(t.appareils.emetteur.confirme.titre), findsOneWidget);
+      statut.statutRendu = StatutCode.actif;
+      routeur.go(Routes.appairerPour('e2'));
+      await stabiliser(tester);
+      expect(find.text(t.appareils.emetteur.confirme.titre), findsNothing);
+      expect(find.text(t.appareils.emetteur.codeManuel), findsOneWidget);
+    });
+
     testWidgets('renoncer ne touche a rien', (WidgetTester tester) async {
       final GoRouter routeur = await monter(tester);
       await _taper(tester, lien);
@@ -643,6 +658,7 @@ class _EnfantRefuse extends FauxEnfantOuverture {
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async => throw AppairageRefuse(motif);
 }
 
@@ -658,6 +674,7 @@ class _EnfantLent extends FauxEnfantOuverture {
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async {
     appels++;
     await verrou.future;

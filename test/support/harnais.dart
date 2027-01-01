@@ -1705,10 +1705,15 @@ class FauxServiceEnfant implements ServiceEnfant {
   int sessionsOuvertes = 0;
 
   @override
+  Future<DemandeAppareil> demande(String reference) async =>
+      const DemandeAppareil(prenom: 'Khadija');
+
+  @override
   Future<AppairageReussi> appairer({
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async => reponse;
 
   @override

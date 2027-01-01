@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/appairage/adresse_appareil.dart';
 import 'package:rewayah_academy/core/appairage/lecteur_qr.dart';
 import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
 import 'package:rewayah_academy/core/appairage/service_enfant.dart';
@@ -38,6 +39,10 @@ import '../../router/support_routeur.dart';
 import '../../support/annonces.dart';
 import '../../support/harnais.dart';
 import 'faux_lecteur_qr.dart';
+
+/// La reference d'une demande, et le QR que le tuteur affiche pour elle.
+const String _reference = '0f6b1c9e-3a51-4b7e-9c55-1d2e3f4a5b6c';
+final String _qr = AdresseAppareil.lien('https://app.test', _reference);
 
 /// Ce que le test a monte, pour l'interroger.
 class _Montage {
@@ -165,11 +170,22 @@ void main() {
         expect(m.lecteur.demarrages, 1);
         expect(find.text(t.eleveConnexion.lecteur.consigne), findsOneWidget);
 
-        // 4. Un QR valide : camera arretee, code verifie, puis code personnel.
-        m.lecteur.lire('ab23cd');
+        // 4. Le QR du tuteur : camera arretee, la page du code dit pour qui ;
+        // rien n'est encore consomme. Puis le code, puis le code personnel.
+        m.lecteur.lire(_qr);
         await stabiliser(tester);
-        expect(m.service.codesRecus, <String>['AB23CD']);
         expect(m.lecteur.arrets, greaterThanOrEqualTo(1));
+        expect(m.lieu, Routes.connexionEleveCode);
+        expect(
+          find.text(t.eleveConnexion.saisie.phraseQr(dePrenom: "d'Amina")),
+          findsOneWidget,
+        );
+        expect(m.service.codesRecus, isEmpty);
+        await tester.enterText(find.byKey(SaisieCodePage.champKey), 'ab23cd');
+        await stabiliser(tester);
+        await _taper(tester, _action(t.eleveConnexion.saisie.valider));
+        expect(m.service.codesRecus, <String>['AB23CD']);
+        expect(m.service.references, <String?>[_reference, _reference]);
         expect(m.lieu, Routes.connexionEleve);
         expect(find.text(t.eleveConnexion.pin.creer), findsOneWidget);
         // Le jeton est range, le profil retenu, aucune session ouverte avant
@@ -421,83 +437,29 @@ void main() {
       expect(m.lieu, Routes.connexionEleveScanner);
       expect(m.lecteur.enMarche, isTrue);
 
-      // Un QR valide ensuite passe normalement.
+      // Le code seul n'est pas un QR ; celui du tuteur passe ensuite.
       m.lecteur.lire('AB23CD');
       await stabiliser(tester);
-      expect(m.service.codesRecus, <String>['AB23CD']);
+      expect(m.lieu, Routes.connexionEleveScanner);
+      m.lecteur.lire(_qr);
+      await stabiliser(tester);
+      expect(m.lieu, Routes.connexionEleveCode);
+      expect(m.service.codesRecus, isEmpty);
     });
 
-    testWidgets('lectures suspendues apres la premiere detection valide', (
-      WidgetTester tester,
-    ) async {
-      final FauxServiceEnfantPilote service = FauxServiceEnfantPilote()
-        ..attente = Completer<void>();
+    testWidgets('une seule lecture compte', (WidgetTester tester) async {
       final _Montage m = await _monter(
         tester,
         depart: Routes.connexionEleveScanner,
-        service: service,
       );
       m.lecteur
-        ..lire('AB23CD')
-        ..lire('AB23CD')
-        ..lire('ZZ99ZZ');
-      await tester.pump();
-      await tester.pump();
-      expect(service.codesRecus, <String>['AB23CD']);
-      expect(m.lecteur.arrets, 1);
-      expect(m.lecteur.enMarche, isFalse);
-      expect(
-        find.text(t.eleveConnexion.lecteur.verificationTitre),
-        findsOneWidget,
-      );
-      service.attente!.complete();
+        ..lire(_qr)
+        ..lire(_qr);
       await stabiliser(tester);
-      expect(m.lieu, Routes.connexionEleve);
-    });
-
-    testWidgets('reponse tardive apres la sortie : ignoree', (
-      WidgetTester tester,
-    ) async {
-      final FauxServiceEnfantPilote service = FauxServiceEnfantPilote()
-        ..attente = Completer<void>();
-      final _Montage m = await _monter(
-        tester,
-        depart: Routes.connexionEleveScanner,
-        service: service,
-      );
-      m.lecteur.lire('AB23CD');
-      await tester.pump();
-      await _taper(tester, _action(t.eleveConnexion.lecteur.saisir));
-      expect(m.lieu, Routes.connexionEleveCode);
-
-      service.attente!.complete();
-      await stabiliser(tester);
-      expect(m.lieu, Routes.connexionEleveCode);
+      expect(m.lecteurs.single.arrets, 1);
       expect(m.lecteurs.single.libere, isTrue);
+      expect(m.service.references, <String?>[_reference]);
     });
-
-    for (final MotifRefusAppairage motif in MotifRefusAppairage.values) {
-      testWidgets('refus ${motif.name} apres lecture : dit, puis rescanner', (
-        WidgetTester tester,
-      ) async {
-        final FauxServiceEnfantPilote service = FauxServiceEnfantPilote()
-          ..refus = motif;
-        final _Montage m = await _monter(
-          tester,
-          depart: Routes.connexionEleveScanner,
-          service: service,
-        );
-        m.lecteur.lire('AB23CD');
-        await stabiliser(tester);
-        expect(find.text(libellesRefusAppairage(motif).titre), findsOneWidget);
-        expect(find.text(libellesRefusAppairage(motif).phrase), findsOneWidget);
-        expect(_action(t.eleveConnexion.lecteur.saisir), findsOneWidget);
-
-        await _taper(tester, _action(t.eleveConnexion.lecteur.scannerANouveau));
-        expect(m.lecteur.demarrages, 2);
-        expect(find.text(t.eleveConnexion.lecteur.consigne), findsOneWidget);
-      });
-    }
 
     testWidgets(
       'refusee : Autoriser la camera redemande ; puis refus durable',
@@ -645,35 +607,6 @@ void main() {
   });
 
   group('Revue LD-R : coffre en echec, compositions, texte a 200 %', () {
-    testWidgets(
-      'scanner : coffre qui refuse le jeton -> refus dit, jamais bloque en '
-      'verification',
-      (WidgetTester tester) async {
-        final _Montage m = await _monter(
-          tester,
-          depart: Routes.connexionEleveScanner,
-          coffre: _CoffreQuiRefuseLeJeton(),
-        );
-        m.lecteur.lire('AB23CD');
-        await stabiliser(tester);
-
-        final r = t.eleveConnexion.refus;
-        expect(find.text(r.nonEnregistreTitre), findsOneWidget);
-        expect(find.text(r.nonEnregistre), findsOneWidget);
-        expect(
-          find.text(t.eleveConnexion.lecteur.verificationTitre),
-          findsNothing,
-        );
-        expect(m.lieu, Routes.connexionEleveScanner);
-        // Deux issues : scanner a nouveau, ou saisir un code.
-        expect(
-          _action(t.eleveConnexion.lecteur.scannerANouveau),
-          findsOneWidget,
-        );
-        expect(_action(t.eleveConnexion.lecteur.saisir), findsOneWidget);
-      },
-    );
-
     testWidgets(
       'saisie : coffre qui refuse le jeton -> message sous le champ',
       (WidgetTester tester) async {

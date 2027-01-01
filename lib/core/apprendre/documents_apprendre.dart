@@ -78,8 +78,14 @@ String cheminFicheDocument(String resourceId) => Uri(
 /// Une lecture du catalogue qui echoue echoue ici aussi : la planche dit
 /// alors « indisponible » avec « Reessayer », elle ne montre pas un catalogue
 /// vide a la place.
+///
+/// La liste est celle de la personne connectee, et se relit au retour sur
+/// l'onglet ou dans l'application (`lecturesDuGeste`) : l'appareil d'un enfant
+/// reste ouvert des jours, il gardait la liste de sa premiere ouverture, sans
+/// les livres ouverts depuis (directeur, 31/12/2026).
 final FutureProvider<List<DocumentPlanche>> documentsApprendreProvider =
     FutureProvider<List<DocumentPlanche>>((Ref ref) async {
+      personneDuCatalogue(ref);
       final List<LibraryResource> ressources = await ref
           .watch(portCatalogueProvider)
           .tous();
@@ -195,6 +201,7 @@ documentsDeLaClasseProvider =
       Ref ref,
       String groupeId,
     ) async {
+      personneDuCatalogue(ref);
       final List<LibraryResource> ressources = await ref
           .watch(portCatalogueProvider)
           .pourGroupe(groupeId)
