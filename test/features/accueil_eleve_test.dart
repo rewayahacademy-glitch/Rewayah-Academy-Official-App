@@ -26,7 +26,6 @@ import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_metriques.dart';
-import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/audio_label.dart';
@@ -36,6 +35,8 @@ import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/core/widgets/raccourci_tactile.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
+import 'package:rewayah_academy/features/creneaux/plages.dart'
+    show jourCapitalise;
 
 import '../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
@@ -113,24 +114,6 @@ Override _connecte(String? soi) => sourceSessionProvider.overrideWithValue(
 
 /// L'ecran, a l'instant de reference.
 Widget _ecran() => AccueilElevePage(horloge: () => _maintenant);
-
-/// L'ecran, avec les animations reduites.
-///
-/// La pulsation du bloc imminent tourne en boucle : `pumpAndSettle` attendrait
-/// une stabilite qui n'arrive jamais. Le widget respecte deja la demande
-/// systeme de reduction des animations, et le test s'en sert comme d'une
-/// fenetre stable.
-class _SansAnimation extends StatelessWidget {
-  const _SansAnimation({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(disableAnimations: true),
-    child: child,
-  );
-}
 
 /// La premiere interruption de priere qui suit l'instant de reference, et la
 /// seance qui la contient.
@@ -266,14 +249,12 @@ void main() {
 
       expect(find.text(t.eleve.accueil.prochainCours), findsOneWidget);
       expect(
-        find.text(
-          LibellesGroupe.insecable(t.eleve.accueil.dansMinutes(minutes: '25')),
-        ),
+        find.textContaining(t.cartesEleve.dansMinutes(n: 25)),
         findsOneWidget,
       );
       // Le prenom de l'enseignante, jamais son nom de famille.
       expect(
-        find.text(t.eleve.accueil.avec(prenom: 'Aminata')),
+        find.textContaining(t.eleve.accueil.avec(prenom: 'Aminata')),
         findsOneWidget,
       );
     });
@@ -332,7 +313,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(t.eleve.accueil.avec(prenom: 'Sayyid Aminata')),
+        find.textContaining(t.eleve.accueil.avec(prenom: 'Sayyid Aminata')),
         findsOneWidget,
       );
     });
@@ -394,92 +375,46 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(t.eleve.accueil.avec(prenom: 'Sayyida Salma')),
+        find.textContaining(t.eleve.accueil.avec(prenom: 'Sayyida Salma')),
         findsOneWidget,
       );
     });
 
-    testWidgets('a moins de cinq minutes, le bloc devient violet et pulse', (
-      WidgetTester tester,
-    ) async {
-      final DateTime debut = _maintenant.add(const Duration(minutes: 4));
-      final FauxServicePlanning planning = FauxServicePlanning()
-        ..seancesRendues = <Seance>[
-          _cours(debut: debut, fin: debut.add(const Duration(minutes: 60))),
-        ];
-
-      await tester.pumpWidget(
-        hote(_ecran(), surcharges: _surcharges(planning: planning)),
-      );
-      // Pas de `pumpAndSettle` : la pulsation tourne en boucle. Deux frames
-      // suffisent a la voir demarrer.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      final BentoTile principal = tester.widget<BentoTile>(
-        find.byType(BentoTile).first,
-      );
-      final AppPalette palette = AppPalette.claire();
-      expect(principal.surface, palette.surfacePrimary);
-      expect(principal.contourFort, isFalse);
-      expect(find.byKey(clePulsationImminente), findsOneWidget);
-      expect(tester.hasRunningAnimations, isTrue);
-
-      // Demonter l'ecran arrete la pulsation : sinon le ticker de la repetition
-      // survivrait au test.
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-
-    testWidgets(
-      'sous mouvement reduit, une bordure fixe remplace la pulsation',
-      (WidgetTester tester) async {
-        // `04-systeme-mouvement.md` section 5 : une animation qui porte du sens
-        // n'est pas supprimee, elle est remplacee. La pulsation d'imminence
-        // devient une bordure `borderStrong` fixe, et l'information survit.
-        final DateTime debut = _maintenant.add(const Duration(minutes: 4));
-        final FauxServicePlanning planning = FauxServicePlanning()
-          ..seancesRendues = <Seance>[
-            _cours(debut: debut, fin: debut.add(const Duration(minutes: 60))),
-          ];
-
+    // « Rejoindre » n'existe que salle ouverte ; il est plein quand la classe
+    // s'ouvre, jamais pale a l'heure du cours (01/01/2027).
+    for (final (int minutes, bool? plein) in const <(int, bool?)>[
+      (40, null),
+      (4, true),
+      (-10, true),
+    ]) {
+      testWidgets('a $minutes min du cours, Rejoindre plein : $plein', (
+        WidgetTester tester,
+      ) async {
+        final DateTime debut = _maintenant.add(Duration(minutes: minutes));
         await tester.pumpWidget(
           hote(
-            const _SansAnimation(child: _EcranFige()),
-            surcharges: _surcharges(planning: planning),
+            _ecran(),
+            surcharges: _surcharges(
+              planning: FauxServicePlanning()
+                ..seancesRendues = <Seance>[
+                  _cours(
+                    debut: debut,
+                    fin: debut.add(const Duration(minutes: 60)),
+                  ),
+                ],
+            ),
           ),
         );
         await tester.pumpAndSettle();
-
-        final BentoTile principal = tester.widget<BentoTile>(
-          find.byType(BentoTile).first,
+        expect(find.text(_hhmm(debut)), findsOneWidget);
+        expect(
+          tester
+              .widgetList<ActionPrincipale>(find.byType(ActionPrincipale))
+              .map((ActionPrincipale b) => b.affirmee),
+          plein == null ? isEmpty : <bool>[plein],
         );
-        expect(principal.surface, AppPalette.claire().surfacePrimary);
-        expect(principal.contourFort, isTrue);
-        expect(find.byKey(clePulsationImminente), findsNothing);
-      },
-    );
-
-    testWidgets('le meme cours une heure plus tot ne pulse pas', (
-      WidgetTester tester,
-    ) async {
-      final DateTime debut = _maintenant.add(const Duration(minutes: 40));
-      final FauxServicePlanning planning = FauxServicePlanning()
-        ..seancesRendues = <Seance>[
-          _cours(debut: debut, fin: debut.add(const Duration(minutes: 60))),
-        ];
-
-      await tester.pumpWidget(
-        hote(_ecran(), surcharges: _surcharges(planning: planning)),
-      );
-      await tester.pumpAndSettle();
-
-      final BentoTile principal = tester.widget<BentoTile>(
-        find.byType(BentoTile).first,
-      );
-      expect(principal.surface, isNull);
-      expect(principal.contourFort, isFalse);
-      expect(find.byKey(clePulsationImminente), findsNothing);
-    });
+      });
+    }
 
     for (final bool present in <bool>[true, false]) {
       testWidgets('l enfant lit, a « tu », si son enseignant est en classe : '
@@ -534,7 +469,7 @@ void main() {
 
       expect(find.text(t.eleve.accueil.coursEnDirect), findsOneWidget);
       expect(
-        find.text(t.eleve.accueil.avec(prenom: 'Aminata')),
+        find.textContaining(t.eleve.accueil.avec(prenom: 'Aminata')),
         findsOneWidget,
       );
       final ActionPrincipale bouton = tester.widget<ActionPrincipale>(
@@ -604,34 +539,38 @@ void main() {
       },
     );
 
-    testWidgets('sans cours aujourd hui, le prochain se dit en jours', (
-      WidgetTester tester,
-    ) async {
-      final DateTime debut = _maintenant.add(const Duration(days: 3));
-      final FauxServicePlanning planning = FauxServicePlanning()
-        ..seancesRendues = <Seance>[
-          _cours(debut: debut, fin: debut.add(const Duration(minutes: 60))),
-        ];
+    testWidgets(
+      'sans cours aujourd hui, le prochain dit son jour et son heure',
+      (WidgetTester tester) async {
+        final DateTime debut = _maintenant.add(const Duration(days: 3));
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(debut: debut, fin: debut.add(const Duration(minutes: 60))),
+          ];
 
-      await tester.pumpWidget(
-        hote(_ecran(), surcharges: _surcharges(planning: planning)),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          hote(_ecran(), surcharges: _surcharges(planning: planning)),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text(t.eleve.accueil.aucunCours), findsOneWidget);
-      expect(
-        find.text(
-          LibellesGroupe.insecable(t.eleve.accueil.prochainDansJours(jours: 3)),
-        ),
-        findsOneWidget,
-      );
-      // En jours, jamais en date : ni le jour de la semaine, ni l'heure.
-      expect(find.text(_hhmm(debut)), findsNothing);
-      expect(
-        find.text(t.disponibilites.joursLongs[debut.weekday - 1]),
-        findsNothing,
-      );
-    });
+        expect(find.text(t.eleve.accueil.aucunCours), findsNothing);
+        expect(
+          find.text(
+            LibellesGroupe.insecable(
+              t.cartesEleve.jourA(
+                jour: jourCapitalise(debut.weekday),
+                heure: _hhmm(debut),
+              ),
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining(t.cartesEleve.dansJours(n: 3)),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('une seance annulee ne dit ni statut ni motif', (
       WidgetTester tester,
@@ -658,7 +597,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.eleve.accueil.annulee), findsOneWidget);
-      expect(find.text(t.eleve.accueil.prochainDemain), findsOneWidget);
+      expect(
+        find.text(
+          LibellesGroupe.insecable(t.cartesEleve.demainA(heure: _hhmm(demain))),
+        ),
+        findsOneWidget,
+      );
       // Aucune explication technique : le statut de la base ne remonte pas a
       // l'ecran, sous aucune forme.
       expect(find.textContaining(StatutSeance.annulee.valeurSql), findsNothing);
@@ -1161,20 +1105,32 @@ void main() {
       // dates en UTC : le resultat cesse de dependre de la machine qui mesure,
       // et ce test vaut alors partout au lieu de valoir ici.
       expect(
-        joursCivilsEntre(DateTime(2026, 3, 28, 23), DateTime(2026, 3, 29, 1)),
+        LibellesGroupe.joursCivils(
+          DateTime(2026, 3, 28, 23),
+          DateTime(2026, 3, 29, 1),
+        ),
         1,
       );
       expect(
-        joursCivilsEntre(DateTime(2026, 10, 24, 23), DateTime(2026, 10, 25, 1)),
+        LibellesGroupe.joursCivils(
+          DateTime(2026, 10, 24, 23),
+          DateTime(2026, 10, 25, 1),
+        ),
         1,
       );
       expect(
-        joursCivilsEntre(_maintenant, _maintenant.add(const Duration(days: 3))),
+        LibellesGroupe.joursCivils(
+          _maintenant,
+          _maintenant.add(const Duration(days: 3)),
+        ),
         3,
       );
       // Le meme jour, a n'importe quelle heure, ne compte aucun jour.
       expect(
-        joursCivilsEntre(DateTime(2026, 9, 8, 1), DateTime(2026, 9, 8, 23)),
+        LibellesGroupe.joursCivils(
+          DateTime(2026, 9, 8, 1),
+          DateTime(2026, 9, 8, 23),
+        ),
         0,
       );
     });
@@ -1913,7 +1869,7 @@ void main() {
         ];
       await tester.pumpWidget(
         hote(
-          _SansAnimation(child: AccueilElevePage(horloge: () => maintenant)),
+          AccueilElevePage(horloge: () => maintenant),
           surcharges: _surcharges(planning: planning),
         ),
       );
@@ -1934,16 +1890,4 @@ void main() {
       expect(find.text(t.eleve.accueil.coursEnDirect), findsOneWidget);
     });
   });
-}
-
-/// L'ecran a l'instant de reference, en version constante.
-///
-/// `_SansAnimation` est `const`, et son enfant doit l'etre aussi : la fermeture
-/// `() => _maintenant` ne l'est pas.
-class _EcranFige extends StatelessWidget {
-  const _EcranFige();
-
-  @override
-  Widget build(BuildContext context) =>
-      AccueilElevePage(horloge: () => _maintenant);
 }

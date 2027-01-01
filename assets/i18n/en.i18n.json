@@ -11829,29 +11829,15 @@
       "prochainCours": "Next class",
       "coursEnDirect": "It's time for your class",
       "avec": "With {prenom}",
-      "dansMinutes": "In {minutes} min",
-      "dansHeures": "In {heures} h {minutes}",
-      "demainA": "Tomorrow at {heure}",
-      "dansJours(param=jours)": {
-        "one": "In {jours} day",
-        "other": "In {jours} days"
-      },
-      "imminent": "It is almost time",
       "aucunCours": "No class today",
       "aucunCoursDetail": "Your teacher is preparing the next one.",
       "erreurCours": "Your classes could not be loaded. Try again in a moment.",
       "erreurCoursHorsLigneTitre": "Your classes are not available",
-      "prochainAujourdhui": "Your next class is later today.",
-      "prochainDemain": "Your next class is tomorrow.",
       "annulee": "This class will not take place",
       "horsLigne": "Entry pending",
       "horsLigneDetail": "You will be able to enter as soon as the network is back.",
       "pausePriere": "Prayer break",
       "pausePriereDetail": "At {heure}",
-      "prochainDansJours(param=jours)": {
-        "one": "Your next class is in {jours} day.",
-        "other": "Your next class is in {jours} days."
-      },
       "entreeSePrepare": "Your entry is getting ready. Try again in a moment."
     },
     "coran": {

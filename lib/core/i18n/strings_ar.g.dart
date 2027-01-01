@@ -6306,31 +6306,9 @@ class _Traductions$eleve$accueil$ar extends Traductions$eleve$accueil$fr {
 	@override String get prochainCours => 'الدرس القادم';
 	@override String get coursEnDirect => 'حان وقت درسك';
 	@override String avec({required Object prenom}) => 'مع ⁨${prenom}⁩';
-	@override String dansMinutes({required Object minutes}) => 'بعد ⁨${minutes}⁩ د';
-	@override String dansHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س ⁨${minutes}⁩ د';
-	@override String demainA({required Object heure}) => 'غدًا الساعة ⁨${heure}⁩';
-	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
-		zero: 'اليوم',
-		one: 'بعد يوم واحد',
-		two: 'بعد يومين',
-		few: 'بعد ⁨${jours}⁩ أيام',
-		many: 'بعد ⁨${jours}⁩ يومًا',
-		other: 'بعد ⁨${jours}⁩ يوم',
-	);
-	@override String get imminent => 'حان الوقت تقريبًا';
 	@override String get aucunCours => 'لا دروس اليوم';
 	@override String get aucunCoursDetail => 'معلمك يحضّر الدرس القادم.';
 	@override String get erreurCours => 'تعذّرت قراءة دروسك. أعد المحاولة بعد لحظة.';
-	@override String get prochainAujourdhui => 'درسك القادم لاحقًا اليوم.';
-	@override String get prochainDemain => 'درسك القادم غدًا.';
-	@override String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
-		zero: 'درسك القادم اليوم.',
-		one: 'درسك القادم بعد يوم واحد.',
-		two: 'درسك القادم بعد يومين.',
-		few: 'درسك القادم بعد ⁨${jours}⁩ أيام.',
-		many: 'درسك القادم بعد ⁨${jours}⁩ يومًا.',
-		other: 'درسك القادم بعد ⁨${jours}⁩ يوم.',
-	);
 	@override String get annulee => 'لن يُعقد هذا الدرس';
 	@override String get horsLigne => 'لا شبكة';
 	@override String get horsLigneDetail => 'يمكنك الدخول بمجرد عودة الشبكة.';

@@ -31,7 +31,6 @@ import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
-import '../../core/session/session_controleur.dart';
 import '../../core/suivi/ma_progression.dart';
 import '../../core/tc_groupe/group_home_vm.dart' show SlotAction;
 import '../../core/tc_groupe/group_summary_vm.dart' show EnseignantVM;
@@ -288,7 +287,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // actif qui disparaitrait ensuite serait une promesse retiree.
     final bool accesEnLecture = accesEnAttente(acces);
 
-    final String? soi = ref.watch(sessionProvider).profileId;
+    final String? soi = eleveConnecte(ref);
     final String? moi = ref.watch(portLeconProvider) == null ? null : soi;
     final AsyncValue<LeconDuJour?>? lecture = moi == null
         ? null
@@ -1101,21 +1100,6 @@ class _BlocCoran extends StatelessWidget {
     );
   }
 }
-
-/// Le nombre de jours civils entre deux instants.
-///
-/// **Compte des dates, pas des durees.** Deux fois par an, un jour civil local
-/// ne dure pas vingt-quatre heures : la nuit du passage a l'heure d'ete n'en
-/// dure que vingt-trois, et un `inDays` pose sur deux minuits locaux rendrait
-/// zero pour deux dates voisines, donc « demain » pour apres-demain.
-///
-/// Les deux dates civiles sont donc reposees **en UTC**, ou un jour dure
-/// toujours vingt-quatre heures. Le calendrier est conserve, le fuseau est
-/// neutralise : le compte est le meme a Paris, a Conakry et sur une machine de
-/// CI. C'est la meme regle qu'a L5 pour `PrayerTimes.utc`, appliquee au
-/// calendrier plutot qu'au soleil.
-int joursCivilsEntre(DateTime debut, DateTime fin) =>
-    LibellesGroupe.joursCivils(debut, fin);
 
 /// L'heure d'un instant, a l'heure du profil.
 String _hhmm(DateTime quand) => heureChezMoi(quand);

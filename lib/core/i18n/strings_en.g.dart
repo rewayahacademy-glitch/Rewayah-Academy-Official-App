@@ -10834,29 +10834,15 @@ class _Traductions$eleve$accueil$en extends Traductions$eleve$accueil$fr {
 	@override String get prochainCours => 'Next class';
 	@override String get coursEnDirect => 'It\'s time for your class';
 	@override String avec({required Object prenom}) => 'With ${prenom}';
-	@override String dansMinutes({required Object minutes}) => 'In ${minutes} min';
-	@override String dansHeures({required Object heures, required Object minutes}) => 'In ${heures} h ${minutes}';
-	@override String demainA({required Object heure}) => 'Tomorrow at ${heure}';
-	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
-		one: 'In ${jours} day',
-		other: 'In ${jours} days',
-	);
-	@override String get imminent => 'It is almost time';
 	@override String get aucunCours => 'No class today';
 	@override String get aucunCoursDetail => 'Your teacher is preparing the next one.';
 	@override String get erreurCours => 'Your classes could not be loaded. Try again in a moment.';
 	@override String get erreurCoursHorsLigneTitre => 'Your classes are not available';
-	@override String get prochainAujourdhui => 'Your next class is later today.';
-	@override String get prochainDemain => 'Your next class is tomorrow.';
 	@override String get annulee => 'This class will not take place';
 	@override String get horsLigne => 'Entry pending';
 	@override String get horsLigneDetail => 'You will be able to enter as soon as the network is back.';
 	@override String get pausePriere => 'Prayer break';
 	@override String pausePriereDetail({required Object heure}) => 'At ${heure}';
-	@override String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
-		one: 'Your next class is in ${jours} day.',
-		other: 'Your next class is in ${jours} days.',
-	);
 	@override String get entreeSePrepare => 'Your entry is getting ready. Try again in a moment.';
 }
 

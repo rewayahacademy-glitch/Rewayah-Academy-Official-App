@@ -22680,24 +22680,6 @@ class Traductions$eleve$accueil$fr {
 	/// fr: 'Avec {prenom}'
 	String avec({required Object prenom}) => 'Avec ${prenom}';
 
-	/// fr: 'Dans {minutes} min'
-	String dansMinutes({required Object minutes}) => 'Dans ${minutes} min';
-
-	/// fr: 'Dans {heures} h {minutes}'
-	String dansHeures({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}';
-
-	/// fr: 'Demain à {heure}'
-	String demainA({required Object heure}) => 'Demain à ${heure}';
-
-	/// fr: '(one) {Dans {jours} jour} (other) {Dans {jours} jours}'
-	String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Dans ${jours} jour',
-		other: 'Dans ${jours} jours',
-	);
-
-	/// fr: 'C'est presque l'heure'
-	String get imminent => 'C\'est presque l\'heure';
-
 	/// fr: 'Pas de cours aujourd'hui'
 	String get aucunCours => 'Pas de cours aujourd\'hui';
 
@@ -22709,12 +22691,6 @@ class Traductions$eleve$accueil$fr {
 
 	/// fr: 'Tes cours ne sont pas disponibles'
 	String get erreurCoursHorsLigneTitre => 'Tes cours ne sont pas disponibles';
-
-	/// fr: 'Ton prochain cours est plus tard aujourd'hui.'
-	String get prochainAujourdhui => 'Ton prochain cours est plus tard aujourd\'hui.';
-
-	/// fr: 'Ton prochain cours est demain.'
-	String get prochainDemain => 'Ton prochain cours est demain.';
 
 	/// fr: 'Ce cours n'aura pas lieu'
 	String get annulee => 'Ce cours n\'aura pas lieu';
@@ -22730,12 +22706,6 @@ class Traductions$eleve$accueil$fr {
 
 	/// fr: 'À {heure}'
 	String pausePriereDetail({required Object heure}) => 'À ${heure}';
-
-	/// fr: '(one) {Ton prochain cours est dans {jours} jour.} (other) {Ton prochain cours est dans {jours} jours.}'
-	String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Ton prochain cours est dans ${jours} jour.',
-		other: 'Ton prochain cours est dans ${jours} jours.',
-	);
 
 	/// fr: 'Ton entrée se prépare. Réessaie dans un instant.'
 	String get entreeSePrepare => 'Ton entrée se prépare. Réessaie dans un instant.';
