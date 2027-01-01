@@ -377,6 +377,35 @@ void main() {
   group('captures de l echec et de sa sortie', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
+    testWidgets('bouton retouche apres un echec', (WidgetTester tester) async {
+      late _ControleurJetons controleur;
+      await _monter(
+        tester,
+        page: const ConnexionPage(),
+        cle: const _Cle('0xCleDuSite'),
+        fabrique: () => controleur = _ControleurJetons(rendre: false),
+      );
+      controleur.signalerErreur();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(_cleCourriel), 'fatou@example.test');
+      await tester.pump();
+      final Finder bouton = find.widgetWithText(
+        ActionPrincipale,
+        t.connexion.envoyerLien,
+      );
+      await tester.ensureVisible(bouton);
+      await tester.pumpAndSettle();
+      await capturerVue(tester, '01-echec');
+      await tester.tap(bouton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await capturerVue(tester, '02-bouton-retouche');
+      controleur.recevoirJeton('jeton-neuf');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await capturerVue(tester, '03-lien-envoye');
+    });
+
     for (final (String nom, AppLocale langue) in <(String, AppLocale)>[
       ('fr', AppLocale.fr),
       ('ar', AppLocale.ar),
