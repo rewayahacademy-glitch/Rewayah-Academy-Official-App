@@ -1,6 +1,6 @@
 # Reprendre ce lot (écrit le 01/01/2027 à 2 h 55 UTC)
 
-**Partir de `main`, pas de cette branche.** Depuis le 31/12/2026, les sources des leçons et des jeux (`outils/supports-vivants/`) sont dans `main`, et plus récentes qu'ici : le pilote y a écrit les jeux du chapitre 1 et les voix (#1216, #1220). Seuls restent ici `outils/essai-comme-en-ligne/`, quatre fichiers d'`outils/supports-classe/` et cette page.
+**Partir de `main`, pas de cette branche.** Depuis le 01/01/2027, les sources des leçons et des jeux (`outils/supports-vivants/`) sont dans `main`, et plus récentes qu'ici : le pilote y a écrit les jeux du chapitre 1 et les voix (#1220). Seuls restent ici `outils/essai-comme-en-ligne/`, quatre fichiers d'`outils/supports-classe/` et cette page.
 
 Le directeur (5 h 50) : « livre-moi tous les lots, ce qui est commencé tu le termines vite avec économie ». Ordre du pilote : un lot à la fois, livrable en ligne à chaque fois.
 
@@ -24,9 +24,9 @@ La tête unique #1201 : « Apprendre à lire » (#1115), « Reprendre » (#1140)
 |---|---|
 | a) Le Coran avec la voix, « Écouter », et b) les ablutions, « Jouer » | **en ligne depuis 12 h 42** (#1204, fusionnée par le pilote, bb6af34ad). Fiches : `docs/current/SUPPORTS-BIBLIOTHEQUE/ECOUTER-LE-CORAN.md`, `JOUER-LES-ABLUTIONS.md`. **Une réponse du directeur est attendue** : trois fois la bouche puis trois fois le nez, ou les deux ensemble, trois fois (sa page : https://claude.ai/artifact/D6zmk7n278EFjL2cFXF1RJ ; c'est `bouche()` dans `supports/ablutions/lecon.ts`) |
 | c) La prière, « Jouer » | **en ligne depuis 17 h 20** (#1205, 864f33067). Elle corrige aussi l'écran de fin des ablutions. Le directeur a sa page : https://claude.ai/artifact/PQ4KY8GTMqJeehbB6PnGaG. Rien en base. Fiche : `JOUER-LA-PRIERE.md`. Il manque la voix du salut (`REFERENCES-LECONS-VIVANTES.md`) |
-| d) Les leçons de lettres | **en ligne depuis le 31/12/2026**, avec son bouton et les voix, par le pilote (#1216, puis #1220), sur l'ordre du directeur : « une vraie stratégie de jeu ; on ne va pas rendre tout le livre un jeu, juste l'apprentissage du début ; carte blanche ». Fiches dans `main` : `JOUER-LE-CHAPITRE-1.md`, `JOUER-LES-LETTRES.md`. **#1207 n'apporte plus rien** : ses huit fichiers sont dans `main`, cinq tels quels, trois retouchés ; le pilote peut la fermer |
+| d) Les leçons de lettres | dans `main` depuis le 01/01/2027, avec son bouton et les voix, par le pilote (#1220, 2 h 48 UTC), sur l'ordre du directeur du 31/12 : « une vraie stratégie de jeu ; on ne va pas rendre tout le livre un jeu, juste l'apprentissage du début ; carte blanche ». Fiches dans `main` : `JOUER-LE-CHAPITRE-1.md`, `JOUER-LES-LETTRES.md`. **#1207 n'apporte plus rien** : ses huit fichiers sont dans `main`, cinq tels quels, trois retouchés ; le pilote peut la fermer |
 
-**Les voix de Bilal et Khadija** sont dans l'application depuis le 31/12/2026 (directeur : « aucun jeu n'embarque la voix des deux personnages, tout est muet »). Elles ne disent jamais le Coran, une invocation ni le nom d'Allah : la liste est dans `PHRASES-DITES.md`, dans `main`.
+**Les voix de Bilal et Khadija** sont dans l'application depuis le 01/01/2027 (directeur, 31/12 : « aucun jeu n'embarque la voix des deux personnages, tout est muet »). Elles ne disent jamais le Coran, une invocation ni le nom d'Allah : la liste est dans `PHRASES-DITES.md`, dans `main`.
 
 ## Ce que le pilote a tranché le 26/12, à ne pas reposer
 
