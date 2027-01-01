@@ -19,7 +19,7 @@ import {
   RoomServiceClient,
   TrackSource,
   WebhookReceiver,
-} from 'npm:livekit-server-sdk@2.13.1'
+} from 'npm:livekit-server-sdk@2.15.1'
 import {
   type DroitsPublication,
   droitsEnVigueur,
@@ -130,8 +130,16 @@ export function videoConfiguree(): boolean {
 /// partir du role decide en base et de la presence lue chez LiveKit ; ici on
 /// ne fait que l'ecrire dans le jeton. Les droits que l'eleve retrouvera
 /// voyagent dans les metadonnees signees (`pub`).
+///
+/// L'HEURE DU JETON (01/01/2027) : LiveKit revoque les jetons d'une personne
+/// quand ses droits changent ou qu'on la sort, en refusant (401 « revoked »)
+/// ceux dont `nbf` precede ce moment de plus d'une minute. Jusqu'a la 2.15.0 la
+/// bibliotheque ecrivait `nbf = 0` : un jeton neuf passait pour un vieux. Ne
+/// jamais redescendre sous la 2.15.1 ; `jeton_heure_test.ts` le garde. On ne
+/// recule pas `nbf` : LiveKit tolere deja une minute d'ecart d'horloge, et le
+/// reculer mangerait cette meme minute du cote de la revocation.
 export async function signerJeton(a: AutorisationVideo, differe = false): Promise<string> {
-  // FERMETURE-15, arbitrage du 04/12/2026 : livekit-server-sdk 2.13.1 remplace
+  // FERMETURE-15, arbitrage du 04/12/2026 : livekit-server-sdk (2.15.1 compris) remplace
   // un ttl nul par six heures (`options?.ttl || defaultTTL`). Un jeton sans
   // duree entiere d'au moins une seconde n'est jamais signe.
   if (!Number.isInteger(a.ttl_seconds) || a.ttl_seconds < 1) {
