@@ -7144,7 +7144,8 @@
         "eteint": "Payment is off for this class.",
         "reste": "{montant} still owed on file",
         "pasEncore": "Not requested yet",
-        "pasEncorePhrase": "No student owes a payment; some have nothing to pay yet."
+        "pasEncorePhrase": "No student owes a payment; some have nothing to pay yet.",
+        "pasEncorePayes": "{montant} not yet paid by the families. You can assign the teacher."
       }
     },
     "offres": {
@@ -11732,7 +11733,14 @@
       "familleDossier": "The administration is waiting for {dePrenom}'s registration form to be finished. You can finish it from your home page.",
       "familleDossierSoi": "The administration is waiting for you to finish your registration form. Tap \"Personalise the journey\" on your home page to finish it.",
       "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page.",
-      "pushEssai": "Test notification: if it showed on your device, everything works."
+      "pushEssai": "Test notification: if it showed on your device, everything works.",
+      "premierPlacement": {
+        "eleve": "{prenom} has a class: {creneau}. Pay {montant} to confirm the place and join the lessons.",
+        "soi": "You have a class: {creneau}. Pay {montant} to confirm your place and join the lessons.",
+        "avecLimite": "{phrase} Please pay by {date}, {heure}.",
+        "eleveIndividuel": "{prenom} has private lessons: {creneau}. Pay {montant} to confirm the place and join the lessons.",
+        "soiIndividuel": "You have private lessons: {creneau}. Pay {montant} to confirm your place and join the lessons."
+      }
     },
     "filtres": {
       "libelle": "Filter notifications",

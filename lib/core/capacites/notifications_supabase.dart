@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../router/routes.dart';
 import '../theme/app_delais.dart';
 import 'port_notifications.dart';
 
@@ -322,6 +323,23 @@ String? destinationRemboursement(
         params['demande_id'] is String
     ? '/admin/finance/a-valider'
     : destination;
+
+/// Le premier paiement d'un élève (01/01/2027) ouvre la page de paiement sur
+/// lui, sa somme déjà choisie. Pure.
+String? destinationPremierPaiement(
+  String? destination,
+  Map<dynamic, dynamic> params,
+  String evenement,
+) {
+  final Object? eleve = params['eleve_id'];
+  return evenement == 'paiement_relance' &&
+          params['premier'] == true &&
+          destination == Routes.tuteurFoyerRecharge &&
+          eleve is String &&
+          _uuid.hasMatch(eleve)
+      ? Routes.rechargePour(<String>[eleve])
+      : destination;
+}
 
 /// La page des demandes de créneaux de la direction (CY-S1).
 const String _pageDemandesCreneaux = '/admin/operations/demandes-creneaux';
@@ -675,10 +693,14 @@ NotificationTuteur notificationDepuis(
       row['geste_fait_le'] == null;
   final Object? classe = params['classe'];
   final String? destinationRetenue = destinationDemandeCreneau(
-    destinationRemboursement(
-      destinationDuDossier(
-        destinationNotificationAutorisee(destination) ? destination : null,
-        rawParams['reference'],
+    destinationPremierPaiement(
+      destinationRemboursement(
+        destinationDuDossier(
+          destinationNotificationAutorisee(destination) ? destination : null,
+          rawParams['reference'],
+        ),
+        rawParams,
+        evenement,
       ),
       rawParams,
       evenement,
@@ -766,6 +788,8 @@ const Set<String> motsNotification = <String>{
   'debut',
   'fin',
   'reporte',
+  // Le premier paiement : jusqu'a quand.
+  'limite_local',
 };
 
 /// Les nombres qu'une notification peut dire.
@@ -821,7 +845,7 @@ const Set<String> formesNotification = <String>{
   'creneau',
   'changements',
   'eleves',
-  // La somme rendue et sa monnaie, pour l'avis d'un remboursement seulement.
+  // La somme et sa monnaie : un remboursement, ou le premier paiement.
   'montant_mineur',
   'devise',
   // Ce qui reste a payer apres la verification d'un paiement, et les frais.
@@ -884,10 +908,11 @@ Map<String, dynamic> _parametresAffichables(
         for (final MapEntry<dynamic, dynamic> e in brut.entries)
           if (e.key is String && e.value is num) e.key as String: e.value,
       };
-    } else if (evenement == 'remboursement_demande' &&
+    } else if ((evenement == 'remboursement_demande' ||
+            evenement == 'paiement_relance') &&
         ((cle == 'montant_mineur' && brut is int) ||
             (cle == 'devise' && brut is String))) {
-      // La somme rendue, telle que le serveur l'ecrit.
+      // La somme rendue, ou a payer, telle que le serveur l'ecrit.
       valeurs[cle] = brut;
     } else if (evenement == 'paiement_verifie' &&
         ((const <String>{'reste_mineur', 'frais_mineur'}.contains(cle) &&

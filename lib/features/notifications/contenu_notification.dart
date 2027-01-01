@@ -341,7 +341,7 @@ NotificationContenu contenuNotificationPour(
     'classe_changee' => evenements.classeChangee,
     'paiement_relance' =>
       params['premier'] == true
-          ? evenements.paiementPremier
+          ? textePremierPaiement(params)
           : evenements.paiementRelance,
     'acces_suspendu_paiement' => switch (params['cause']) {
       'remboursement' => evenements.accesSuspenduRemboursement,
@@ -900,6 +900,44 @@ NotificationContenu? _coursIndividuel(
     _ => null,
   };
   return titre == null ? null : NotificationContenu(titre: titre);
+}
+
+/// L'eleve vient d'etre place dans une classe : ses jours et ses heures, la
+/// somme, la date limite. Un avis d'avant le 01/01/2027, sans ces precisions,
+/// garde sa phrase.
+String textePremierPaiement(Map<String, dynamic> params) {
+  final p = t.notifications.evenements.premierPlacement;
+  final String? creneau = creneauDeNotification(params['creneau']);
+  final Object? mineur = params['montant_mineur'];
+  final Object? devise = params['devise'];
+  if (creneau == null || mineur is! int || devise is! String) {
+    return t.notifications.evenements.paiementPremier;
+  }
+  final String montant = formaterMontant(Montant(mineur, devise));
+  final Object? prenom = params['eleve_prenom'];
+  final bool seul = params['format'] == 'individuel';
+  final String phrase = switch (prenom) {
+    final String nom when seul => p.eleveIndividuel(
+      prenom: nom,
+      creneau: creneau,
+      montant: montant,
+    ),
+    final String nom => p.eleve(
+      prenom: nom,
+      creneau: creneau,
+      montant: montant,
+    ),
+    _ when seul => p.soiIndividuel(creneau: creneau, montant: montant),
+    _ => p.soi(creneau: creneau, montant: montant),
+  };
+  final DateTime? limite = DateTime.tryParse('${params['limite_local']}');
+  return limite == null
+      ? phrase
+      : p.avecLimite(
+          phrase: phrase,
+          date: dateLongueHistorique(limite),
+          heure: heureMinute(limite),
+        );
 }
 
 /// « Mardi, jeudi, samedi a 19:00 » depuis le creneau d'une

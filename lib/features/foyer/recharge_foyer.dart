@@ -275,9 +275,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     }
     _selection.addAll(widget.preselection);
     _commande = switch (widget.commandeSuivie) {
-      final String c
-          when !ref.read(paiementsQuittesProvider).contains(c) =>
-        c,
+      final String c when !ref.read(paiementsQuittesProvider).contains(c) => c,
       _ => null,
     };
     // PAIEMENT-ECRANS (24/12/2026) : ce qui a ete lu a une visite d'avant ne
@@ -735,7 +733,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           _relireListe();
         }
       });
-    return PopScope(
+    final Widget page = PopScope(
       canPop: !_paiementEnCours && !_paiementIncertain && _commande == null,
       onPopInvokedWithResult: (bool fait, Object? _) {
         if (!fait) _retour();
@@ -759,6 +757,101 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         onRetour: _retour,
         child: _corps(context, horsLigne),
       ),
+    );
+    final bool epingle = _epingle(context);
+    final MediaQueryData media = MediaQuery.of(context);
+    // Le meme arbre avec et sans le bouton : la page garde son defilement.
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: MediaQuery(
+            data: epingle ? media.removePadding(removeBottom: true) : media,
+            child: page,
+          ),
+        ),
+        if (epingle)
+          ColoredBox(
+            color: AppPalette.of(context).surfaceCanvas.background,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm + media.padding.bottom,
+              ),
+              child: _boutonPayer(horsLigne, pleineLargeur: true),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Au telephone, la famille arrive avec l'eleve deja choisi (« Payer 40 \$ »
+  /// de l'accueil ou de l'avis) : le bouton final se voit sans defiler,
+  /// au-dessus de la barre du bas (directeur, 01/01/2027). Ailleurs, il reste
+  /// sous le moyen de paiement.
+  bool _epingle(BuildContext context) {
+    final AsyncValue<List<BeneficiaireRecharge>> lue = ref.watch(
+      beneficiairesRechargeProvider,
+    );
+    return widget.preselection.isNotEmpty &&
+        _commande == null &&
+        _echecPaiement != _EchecRecharge.indisponible &&
+        !_ancienne &&
+        // Un echec prend la place de la liste : aucun « Payer » sous lui.
+        !lue.hasError &&
+        AppGabarit.de(context) == Gabarit.mobile &&
+        MediaQuery.sizeOf(context).height >= AppGabarit.hauteurMinEpingle &&
+        (lue.value ?? const <BeneficiaireRecharge>[]).any(
+          (BeneficiaireRecharge b) => b.payable,
+        );
+  }
+
+  /// Les moyens que la politique active ouvre, sinon le seul paiement web du
+  /// lancement ; jamais un rail StoreKit ou Play.
+  List<RailPaiement> _rails() {
+    final Set<RailPaiement> ouverts =
+        ref.watch(politiqueActiveProvider).value?.railsActifs ??
+        const <RailPaiement>{RailPaiement.webStripe};
+    return <RailPaiement>[
+      for (final RailPaiement r in RailPaiement.values)
+        if (ouverts.contains(r) && LigneMoyenPaiement.estMontre(r)) r,
+    ];
+  }
+
+  /// « Payer {total} », ou le suivi d'une commande deja rendue.
+  Widget _boutonPayer(bool horsLigne, {bool pleineLargeur = false}) {
+    final RecapitulatifRecharge? recapitulatif = _recapitulatif;
+    final String? commande = _commande;
+    final bool payable =
+        recapitulatif != null &&
+        !_verifEnCours &&
+        !horsLigne &&
+        _rails().isNotEmpty &&
+        _echecVerif == null;
+    return ActionPrincipale(
+      key: commande != null
+          ? RechargeFoyerPage.suivreKey
+          : RechargeFoyerPage.payerKey,
+      // Le total que la source vient de rendre : un choix change, le bouton dit
+      // le nouveau total, jamais l'ancien.
+      libelle: commande != null
+          ? t.adulte.recharge.suivrePaiement
+          : recapitulatif != null && !_verifEnCours
+          ? t.adulte.recharge.payer(montant: recapitulatif.total)
+          : t.adulte.recharge.payerSeul,
+      fleche: commande != null,
+      affirmee: pleineLargeur,
+      onPress: commande != null
+          ? () => widget.onPaye(commande)
+          : switch (recapitulatif) {
+              final RecapitulatifRecharge r when payable => () => unawaited(
+                _payer(r),
+              ),
+              _ => null,
+            },
+      enCours: commande == null && (_paiementEnCours || _verifEnCours),
+      pleineLargeur: pleineLargeur,
     );
   }
 
@@ -834,10 +927,26 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           ),
         ),
         construire: (List<BeneficiaireRecharge> liste) =>
-            _contenu(context, liste, horsLigne),
+            _contenu(context, _enTete(liste), horsLigne),
       );
     }
     return _Colonne(auBordDeDebut: true, child: etat);
+  }
+
+  /// Les eleves deja choisis a l'arrivee d'abord, puis ceux qui doivent, puis
+  /// les autres, chacun dans l'ordre du foyer.
+  List<BeneficiaireRecharge> _enTete(List<BeneficiaireRecharge> liste) {
+    if (widget.preselection.isEmpty) return liste;
+    int rang(BeneficiaireRecharge b) => widget.preselection.contains(b.id)
+        ? 0
+        : b.montantSuggere != null
+        ? 1
+        : 2;
+    return <BeneficiaireRecharge>[
+      for (int r = 0; r < 3; r++)
+        for (final BeneficiaireRecharge b in liste)
+          if (rang(b) == r) b,
+    ];
   }
 
   /// La page, une fois les profils lus : une colonne, ou les profils et le
@@ -1524,15 +1633,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     final String? commande = _commande;
     final bool arrete =
         commande != null || _echecPaiement == _EchecRecharge.indisponible;
-    // Les moyens que la politique active ouvre, sinon le seul paiement web du
-    // lancement ; jamais un rail StoreKit ou Play.
-    final Set<RailPaiement> ouverts =
-        ref.watch(politiqueActiveProvider).value?.railsActifs ??
-        const <RailPaiement>{RailPaiement.webStripe};
-    final List<RailPaiement> rails = <RailPaiement>[
-      for (final RailPaiement r in RailPaiement.values)
-        if (ouverts.contains(r) && LigneMoyenPaiement.estMontre(r)) r,
-    ];
+    final List<RailPaiement> rails = _rails();
     final bool aucun = !_regleFrais && !liste.any(_coche);
     // Pourquoi « Payer » attend (K-59).
     final String? raison = aucun
@@ -1646,12 +1747,6 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           )
         : null;
     final Widget? etat = echecVerif ?? etatPaiement ?? avis;
-    final bool payable =
-        recapitulatif != null &&
-        !_verifEnCours &&
-        !horsLigne &&
-        rails.isNotEmpty &&
-        _echecVerif == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -1765,32 +1860,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         ],
         // Un seul bouton dominant, 16 sous le moyen de paiement. Une fois la
         // commande rendue, le seul geste est son suivi.
-        if (commande != null || !arrete) ...<Widget>[
+        if ((commande != null || !arrete) && !_epingle(context)) ...<Widget>[
           Ecart.vLg,
-          _Actions(
-            principale: ActionPrincipale(
-              key: commande != null
-                  ? RechargeFoyerPage.suivreKey
-                  : RechargeFoyerPage.payerKey,
-              // Le total que la source vient de rendre : un choix change, le
-              // bouton dit le nouveau total, jamais l'ancien.
-              libelle: commande != null
-                  ? t.adulte.recharge.suivrePaiement
-                  : recapitulatif != null && !_verifEnCours
-                  ? t.adulte.recharge.payer(montant: recapitulatif.total)
-                  : t.adulte.recharge.payerSeul,
-              fleche: commande != null,
-              onPress: commande != null
-                  ? () => widget.onPaye(commande)
-                  : switch (recapitulatif) {
-                      final RecapitulatifRecharge r when payable =>
-                        () => unawaited(_payer(r)),
-                      _ => null,
-                    },
-              enCours: commande == null && (_paiementEnCours || _verifEnCours),
-              pleineLargeur: false,
-            ),
-          ),
+          _Actions(principale: _boutonPayer(horsLigne)),
         ],
         // La famille lit les conditions de remboursement et de contestation
         // AVANT de payer, juste sous « Payer » ; sans cela, les frais d'une

@@ -12,7 +12,7 @@
 import { APP } from './gabarit.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { GUIDE, GUIDE_FR, INSTALLER_FR } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible, soldeVerifie,
+import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible, soldeVerifie, placementAPayer,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
 import { resumeDirection } from './modeles_resume_direction.ts'
@@ -545,6 +545,17 @@ export const MODELES: Record<string, Fabrique> = {
   paiement_relance: (d) => {
     if (d.premier === true) {
       const jours = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} jours` : 'jours'
+      const x = placementAPayer(d, 'fr-FR', 'à')
+      if (x) {
+        const qui = x.prenom ?? 'Vous'
+        const a = `${x.prenom === null ? 'avez' : 'a'} ${x.individuel ? (x.prenom === null ? 'votre cours individuel' : 'son cours individuel') : x.prenom === null ? 'votre classe' : 'sa classe'}`
+        const place = x.prenom === null ? 'votre place' : 'sa place'
+        const fin = x.limite === null ? '' : x.attend ? ` À payer avant le ${x.limite}.`
+          : ` À payer avant le ${x.limite} : ensuite, l’entrée en cours se ferme jusqu’au paiement.`
+        return avis(d, `${qui} ${a} : il reste ${x.montant} à régler`, `${qui} ${a}`,
+          `${qui} ${a}${x.classe ? ` « ${x.classe} »` : ''} : ${x.creneaux}. Réglez ${x.montant} pour confirmer ${place} et entrer en cours.${fin} Vous pouvez annuler dans les ${jours} qui suivent votre premier paiement : nous remboursons ce qui n’a pas été suivi.`,
+          `Payer ${x.montant}`, '/tuteur/foyer/recharge')
+      }
       return avis(d, 'Dernière étape : payer pour réserver la place', 'Dernière étape : payer',
         `Vos classes sont prêtes. Nous recevons beaucoup de faux comptes, de spam et d’arnaques, et nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux. Vous pouvez annuler dans les ${jours} qui suivent votre premier paiement : nous remboursons ce qui n’a pas été suivi.`,
         'Payer', '/tuteur/foyer/recharge')

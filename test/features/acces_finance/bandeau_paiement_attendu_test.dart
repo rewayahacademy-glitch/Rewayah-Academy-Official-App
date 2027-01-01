@@ -79,6 +79,48 @@ void main() {
     expect(lu, isNot(contains('à jour')));
   });
 
+  // PAYER-DES-LE-PLACEMENT (directeur, 01/01/2027) : a l'affectation, une
+  // information ; l'enseignant s'affecte sans attendre le paiement.
+  testWidgets('a l affectation : ce qui n est pas encore paye, en une phrase', (
+    WidgetTester tester,
+  ) async {
+    Future<Finder> phrase(List<Object?> lignes) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            sansPersonneConnectee(),
+            portPaiementsAttendusProvider.overrideWithValue(
+              PaiementsAttendusSupabase(
+                (String _, Map<String, dynamic>? _) async => lignes,
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            home: const Scaffold(body: PaiementsPasEncoreRecus(classeId: 'c1')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return find.byKey(const ValueKey<String>('affecter-pas-encore-payes'));
+    }
+
+    final Finder du = await phrase(<Object?>[
+      _eleve('e1', 'a_payer', 4000, eteint: false),
+      _eleve('e2', 'paye', 0, eteint: false),
+      _eleve('e3', 'a_payer', 5500, eteint: false),
+    ]);
+    expect(
+      tester.widget<Text>(du).data!.replaceAll('\u00a0', ' '),
+      startsWith(r'95 $ pas encore payés'),
+    );
+    expect(
+      await phrase(<Object?>[_eleve('e1', 'paye', 0, eteint: false)]),
+      findsNothing,
+    );
+  });
+
   testWidgets('la direction : classe sans enseignant, jamais « À jour »', (
     WidgetTester tester,
   ) async {

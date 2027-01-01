@@ -979,6 +979,8 @@ Deno.test('H27 : la charge utile dit le motif quand la ligne le porte', () => {
 // H28 (19/12/2026) : les pushs du remplacement et de l'annulation en espagnol et en portugais (H27, §0 point 7). Le peul
 // n'a pas de textes ecrits : il lit le francais.
 const H28_ES_PT = [
+  // 01/01/2027 : le premier paiement, des le placement dans une classe.
+  'paiement_relance',
   'seance_annulee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris', 'remplacement_designe_admin',
   'remplacement_pre_alerte', 'remplacement_avertissement', 'remplacement_inutile', 'remplacement_personne_en_salle',
   'titulaire_en_retard', 'remplacant_arrive', 'enseignant_sorti_salle', 'seance_reportee', 'seance_reportee_fixee',

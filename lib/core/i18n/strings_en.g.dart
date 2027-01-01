@@ -10716,6 +10716,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get familleDossierSoi => 'The administration is waiting for you to finish your registration form. Tap "Personalise the journey" on your home page to finish it.';
 	@override String famillePhotoDossier({required Object dePrenom}) => 'The administration is waiting for ${dePrenom}\'s photo and for the registration form to be finished. You can complete them from your home page.';
 	@override String get pushEssai => 'Test notification: if it showed on your device, everything works.';
+	@override late final _Traductions$notifications$evenements$premierPlacement$en premierPlacement = _Traductions$notifications$evenements$premierPlacement$en._(_root);
 }
 
 // Path: notifications.filtres
@@ -23846,6 +23847,7 @@ class _Traductions$admin$groupes$paiements$en extends Traductions$admin$groupes$
 	@override String reste({required Object montant}) => '${montant} still owed on file';
 	@override String get pasEncore => 'Not requested yet';
 	@override String get pasEncorePhrase => 'No student owes a payment; some have nothing to pay yet.';
+	@override String pasEncorePayes({required Object montant}) => '${montant} not yet paid by the families. You can assign the teacher.';
 }
 
 // Path: admin.offres.serveur
@@ -26321,6 +26323,20 @@ class _Traductions$notifications$evenements$individuel$en extends Traductions$no
 	@override String get arreteSoi => 'Your private lessons have ended.';
 	@override String get arreteFoyer => 'The private lessons of a student in your household have ended.';
 	@override String get arreteEnseignant => 'Private lessons with one of your students have ended.';
+}
+
+// Path: notifications.evenements.premierPlacement
+class _Traductions$notifications$evenements$premierPlacement$en extends Traductions$notifications$evenements$premierPlacement$fr {
+	_Traductions$notifications$evenements$premierPlacement$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String eleve({required Object prenom, required Object creneau, required Object montant}) => '${prenom} has a class: ${creneau}. Pay ${montant} to confirm the place and join the lessons.';
+	@override String soi({required Object creneau, required Object montant}) => 'You have a class: ${creneau}. Pay ${montant} to confirm your place and join the lessons.';
+	@override String avecLimite({required Object phrase, required Object date, required Object heure}) => '${phrase} Please pay by ${date}, ${heure}.';
+	@override String eleveIndividuel({required Object prenom, required Object creneau, required Object montant}) => '${prenom} has private lessons: ${creneau}. Pay ${montant} to confirm the place and join the lessons.';
+	@override String soiIndividuel({required Object creneau, required Object montant}) => 'You have private lessons: ${creneau}. Pay ${montant} to confirm your place and join the lessons.';
 }
 
 // Path: tuteur.accueil.autreAppareilFeuille

@@ -4,7 +4,7 @@
 import { APP } from './gabarit.ts'
 import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie,
+import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie, placementAPayer,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
@@ -371,6 +371,17 @@ const MODELES: Record<string, Fabrique> = {
   paiement_relance: (d) => {
     if (d.premier === true) {
       const jours = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} days` : 'days'
+      const x = placementAPayer(d, 'en-GB', 'at')
+      if (x) {
+        const qui = x.prenom ?? 'You'
+        const a = `${x.prenom === null ? 'have' : 'has'} ${x.individuel ? 'private lessons' : 'a class'}`
+        const place = x.prenom === null ? 'your place' : 'the place'
+        const fin = x.limite === null ? '' : x.attend ? ` Please pay by ${x.limite}.`
+          : ` Please pay by ${x.limite}: after that, the classroom stays closed until the payment arrives.`
+        return avis(d, `${qui} ${a}: ${x.montant} left to pay`, `${qui} ${a}`,
+          `${qui} now ${a}${x.classe ? `, “${x.classe}”` : ''}: ${x.creneaux}. Pay ${x.montant} to confirm ${place} and join the lessons.${fin} You can cancel within ${jours} of your first payment: we refund what was not attended.`,
+          `Pay ${x.montant}`, '/tuteur/foyer/recharge')
+      }
       return avis(d, 'Last step: pay to reserve the place', 'Last step: pay',
         `Your classes are ready. We receive many fake accounts, spam and scams, and we cannot hold a place in a class for an account that came out of curiosity. Paying before the first lesson shows us that you are serious. You can cancel within ${jours} of your first payment: we refund what was not attended.`,
         'Pay', '/tuteur/foyer/recharge')

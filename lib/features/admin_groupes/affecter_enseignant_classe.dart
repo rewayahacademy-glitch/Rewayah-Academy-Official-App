@@ -39,6 +39,7 @@ import '../admin_regroupements/feuille_classe_regroupement.dart'
     show nouvelleCleEnvoi;
 import 'genre_classe_libelles.dart';
 import 'niveau_classe.dart' show FeuilleGesteDirection;
+import 'paiements_classe.dart' show PaiementsPasEncoreRecus;
 
 /// La phrase d'un echec de geste : le code du serveur, le droit qui manque, ou
 /// « non confirme » quand la reponse n'est pas arrivee (D5).
@@ -221,6 +222,7 @@ class _FeuilleAffecterEnseignantEtat
             ref.invalidate(comptesProvider);
           },
         ),
+        if (premier) PaiementsPasEncoreRecus(classeId: widget.classe.id),
       ],
       manque: () => _manque(lignes.value),
       motifs: MotifsProposes.affectationEnseignant(),

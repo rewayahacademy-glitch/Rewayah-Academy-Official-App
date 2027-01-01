@@ -4,7 +4,7 @@
 import { APP } from './gabarit.ts'
 import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie,
+import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible, soldeVerifie, placementAPayer,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
@@ -372,6 +372,16 @@ const MODELES: Record<string, Fabrique> = {
   paiement_relance: (d) => {
     if (d.premier === true) {
       const dias = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} días` : 'días'
+      const x = placementAPayer(d, 'es-ES', 'a las')
+      if (x) {
+        const quoi = x.individuel ? 'clases individuales' : 'clase'
+        const qui = x.prenom === null ? `Ya tienen ${quoi}` : `${x.prenom} ya tiene ${quoi}`
+        const fin = x.limite === null ? '' : x.attend ? ` Plazo de pago: ${x.limite}.`
+          : ` Plazo de pago: ${x.limite}; después, la entrada a clase se cierra hasta recibir el pago.`
+        return avis(d, `${qui}: quedan ${x.montant} por pagar`, qui,
+          `${qui}${x.classe ? ` en «${x.classe}»` : ''}: ${x.creneaux}. Paguen ${x.montant} para confirmar la plaza y entrar en clase.${fin} Pueden cancelar dentro de los ${dias} siguientes a su primer pago: reembolsamos lo que no se haya seguido.`,
+          `Pagar ${x.montant}`, '/tuteur/foyer/recharge')
+      }
       return avis(d, 'Último paso: pagar para reservar la plaza', 'Último paso: pagar',
         `Sus clases están listas. Recibimos muchas cuentas falsas, spam y estafas, y no podemos guardar una plaza en una clase para una cuenta creada por curiosidad. Pagar antes de la primera clase nos muestra que van en serio. Pueden cancelar dentro de los ${dias} siguientes a su primer pago: reembolsamos lo que no se haya seguido.`,
         'Pagar', '/tuteur/foyer/recharge')
