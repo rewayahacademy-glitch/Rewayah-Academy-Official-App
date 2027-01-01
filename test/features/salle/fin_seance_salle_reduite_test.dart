@@ -62,6 +62,7 @@ Future<FauxMoteurSalle> _reduire(
   // La couche des avis de l'application, et la presence des eleves.
   bool avis = false,
   bool venu = true,
+  String? sur,
 }) async {
   fixerVueCapture(tester, const Size(390, 844), avis ? 1 : 2);
   final FauxMoteurSalle moteur = avis
@@ -137,7 +138,7 @@ Future<FauxMoteurSalle> _reduire(
     ),
   );
   await tester.pumpAndSettle();
-  routeur.go(Routes.eleve);
+  routeur.go(sur ?? Routes.eleve);
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   expect(find.byType(SallePage), findsNothing);
@@ -378,6 +379,26 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('le point est deja ouvert quand le cours finit : aucun avis ne '
+      'couvre la page qu il propose d ouvrir', (WidgetTester tester) async {
+    DateTime maintenant = _coupure.subtract(const Duration(seconds: 3));
+    await _reduire(
+      tester,
+      role: 'teacher',
+      horloge: () => maintenant,
+      cloche: _Cloche(),
+      avis: true,
+      sur: Routes.pointSeancePour('s1'),
+    );
+    maintenant = _coupure.add(margeCoupureLocale);
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('cahier de s1'), findsOneWidget);
+    expect(find.text(t.pointSeance.finAilleurs), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('second passage (2) : salle reduite, le compte a rebours se dit '
       'une fois (libelle fixe), les secondes ne sont pas relues', (

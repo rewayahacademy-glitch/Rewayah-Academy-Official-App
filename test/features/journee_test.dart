@@ -1691,6 +1691,20 @@ void main() {
     });
 
     test(
+      'point confirme sans reseau : il partira seul, rien n est reclame',
+      () {
+        final EmplacementEntree e = emplacementJournee(
+          ligne(EtatEntree.terminee),
+          nomClasse: 'An-Nour',
+          cta: EtatCtaSeance.remplirPoint,
+          pointEnRoute: true,
+        );
+        expect(e.libelle, t.pointSeance.voir);
+        expect(e.detail, t.pointSeance.enRouteLigne);
+      },
+    );
+
+    test(
       'temps ecoule, rien d ecrit : Ecrire le point, et la paie l attend',
       () {
         final EmplacementEntree e = pour(
