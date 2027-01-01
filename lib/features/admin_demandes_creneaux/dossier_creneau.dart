@@ -29,6 +29,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
+import '../../core/tc_horloge/creneau_chez_moi.dart'
+    show fuseauxDesCreneaux;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -235,6 +237,7 @@ class DossierCreneau extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    fuseauxDesCreneaux(ref, <String>[?groupe.fuseauFamille]);
     final k = t.cy.dossier;
     final Widget barre = Wrap(
       key: const ValueKey<String>('cy-dossier-barre'),
@@ -344,7 +347,7 @@ class DossierCreneau extends ConsumerWidget {
           Ecart.vMd,
           LigneCleValeur(
             cle: t.cy.creneau.creneau,
-            valeur: creneauDeuxHeures(g.creneauParis, g.creneauFamille),
+            valeur: creneauDeuxHeures(g.creneauFamille, g.fuseauFamille, paris: g.creneauParis),
           ),
           LigneCleValeur(
             cle: t.cy.creneau.public,

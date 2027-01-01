@@ -1133,7 +1133,11 @@ declare
     -- mineur de son foyer pour un tuteur (private.lecture_lecteur, compte valide, foyer lu dans le jeton) ; documents que
     -- l'appelant voit, versets qui existent, endroit au format de l'application (aucun texte libre), 50 au plus par appel.
     -- Sans rien recevoir, elle ne fait que lire. Aucun effacement.
-    'ma_lecture(jsonb,text,text,uuid)'
+    'ma_lecture(jsonb,text,text,uuid)',
+    -- ALERTES PAR CLASSE (20261226401000, 31/12) : la direction seule (private.a_capacite('classes.gerer')) allume ou
+    -- eteint les alertes d'une classe qui existe ; n'ecrit que public.classes_reglages et une ligne de journal
+    -- (log_sensitive_access), seulement si la valeur change. Aucun effacement.
+    'regler_alertes_classe(uuid,boolean)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

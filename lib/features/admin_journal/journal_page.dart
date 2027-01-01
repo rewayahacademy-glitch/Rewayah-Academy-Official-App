@@ -572,7 +572,8 @@ List<ColonneDonnees<EntreeJournal>> colonnesJournal() =>
       ),
       ColonneDonnees<EntreeJournal>(
         titre: t.admin.journal.colonneDetail,
-        texte: (EntreeJournal e) => resumeDetails(e.details),
+        texte: (EntreeJournal e) =>
+            resumeDetails(e.details, evenement: e.typeEvenement),
         role: RoleColonne.aPart,
         tabulaire: true,
         flex: 5,
@@ -627,6 +628,7 @@ String libelleEvenement(String type) => switch (type) {
   'observation_politique_groupe_modifiee' =>
     t.admin.journal.evenements.observationPolitiqueGroupeModifiee,
   // La seance et la classe (directeur, 26/12/2026).
+  'classe_alertes_reglees' => t.admin.journal.evenements.classeAlertesReglees,
   'seance_reportee_auto' => t.admin.journal.evenements.seanceReporteeAuto,
   'seance_cloturee_auto' => t.admin.journal.evenements.seanceClotureeAuto,
   'seance_sans_eleve' => t.admin.journal.evenements.seanceSansEleve,
@@ -804,9 +806,16 @@ String libelleRole(String? role) => switch (role) {
   _ => t.admin.journal.roleAucun,
 };
 
-/// Ce qu'une personne a ecrit en faisant le geste (son motif), en une ligne. Les
-/// autres champs sont des codes et des identifiants : ils restent en base.
-String resumeDetails(Map<String, dynamic> details) {
+/// Ce qu'une personne a ecrit en faisant le geste (son motif), en une ligne, ou
+/// la classe et l'etat de ses alertes pour ce reglage. Les autres champs sont des codes et des identifiants : ils restent en base.
+String resumeDetails(Map<String, dynamic> details, {String? evenement}) {
+  if (evenement == 'classe_alertes_reglees') {
+    final Object? classe = details['classe'];
+    if (classe is! String || details['apres'] is! bool) return '';
+    return details['apres'] == true
+        ? t.admin.journal.alertesAllumees(classe: classe)
+        : t.admin.journal.alertesEteintes(classe: classe);
+  }
   for (final String cle in const <String>['motif', 'raison', 'pourquoi']) {
     final Object? valeur = details[cle];
     // Un code n'a pas d'espace ; une phrase, si.

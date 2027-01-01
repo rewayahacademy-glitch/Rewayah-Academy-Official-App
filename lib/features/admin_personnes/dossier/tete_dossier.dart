@@ -31,6 +31,7 @@ import '../../../core/widgets/pays_enseignant.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../admin_admissions/ligne_whatsapp_direction.dart';
+import '../../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import '../../admin_eleves/bloc_nom_a_verifier.dart';
 import '../../admin_eleves/libelles_eleves.dart'
     show
@@ -146,6 +147,13 @@ class TeteDossier extends ConsumerWidget {
               Text(
                 choix,
                 key: cleChoix,
+                style: AppPalette.of(context).inkStrong.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+              LigneCreneauChoisi(
+                eleveId: fiche.id,
+                haut: AppSpacing.xs,
                 style: AppPalette.of(context).inkStrong.applyTo(
                   Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
                 ),

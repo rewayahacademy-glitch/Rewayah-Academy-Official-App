@@ -25,6 +25,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_admissions/reponses_admission.dart';
+import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import 'etat_inscriptions.dart';
 import 'libelles_inscriptions.dart';
 import 'panneau_decision.dart';
@@ -129,6 +130,14 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _EnTeteDemande(ligne: l),
+        for (final ApprenantArrivee a in l.apprenants)
+          if (a.eleveId case final String id)
+            LigneCreneauChoisi(
+              eleveId: id,
+              prenom: a.detail.prenom,
+              haut: AppSpacing.sm,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
         Ecart.vLg,
         ReponsesAdmission(demande: l.aDemande(), date: dateEnMots(l.recueLe)),
       ],

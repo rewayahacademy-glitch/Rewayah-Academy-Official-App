@@ -21,11 +21,13 @@ EtatAttenteSalle _etat({
   bool? present = false,
   bool venu = false,
   bool remplacant = false,
+  bool absent = false,
 }) => EtatAttenteSalle(
   situation: situation,
   enseignantPresent: present,
   enseignantVenu: venu,
   parRemplacant: remplacant,
+  enseignantAbsent: absent,
 );
 
 class _Port implements PortSalleAttente {
@@ -84,6 +86,16 @@ void main() {
         ),
         p.present,
       );
+    });
+
+    test('absence declaree, personne ne cherche : absent, nouvelle date', () {
+      expect(
+        dit(_etat(absent: true)),
+        "L'enseignant est absent pour cette séance. "
+        "L'académie fixera une nouvelle date.",
+      );
+      expect(dit(_etat(absent: true), entree: false), isNull);
+      expect(dit(_etat(absent: true, present: true)), p.present);
     });
 
     test('absent : rien tant que l eleve ne peut pas entrer, puis dit', () {

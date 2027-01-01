@@ -99,10 +99,14 @@ class FormulaireStripe extends StatefulWidget {
     required this.onEchec,
     required this.onRevenir,
     required this.titre,
-    required this.phrase,
+    required this.resume,
     required this.libelleRetour,
     required this.rassurance,
     required this.libellePayer,
+    required this.libellePayerMontant,
+    required this.libelleFermer,
+    required this.libelleChargement,
+    required this.libelleConfirmation,
     required this.libelleOuCarte,
     required this.libelleEnCours,
     required this.libelleRefus,
@@ -131,9 +135,21 @@ class FormulaireStripe extends StatefulWidget {
   /// Revenir aux soldes sans payer.
   final VoidCallback onRevenir;
 
-  /// Le titre, la phrase et la sortie, deja traduits.
+  /// Le titre, deja traduit.
   final String titre;
-  final String phrase;
+
+  /// Ce qui est paye (combien, pour qui, quel mois), ou `null` apres un
+  /// rechargement : le total de Stripe se montre alors seul.
+  final ResumePaiement? resume;
+
+  /// « Payer 55 $ », « Fermer » (la croix), l'attente du formulaire, et ce qui
+  /// se lit pendant la confirmation, deja traduits.
+  final String Function(String montant) libellePayerMontant;
+  final String libelleFermer;
+  final String libelleChargement;
+  final String libelleConfirmation;
+
+  /// La sortie, deja traduite.
   final String libelleRetour;
 
   /// La ligne sous le formulaire (le paiement est traite par Stripe ; Rewayah
@@ -175,7 +191,11 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   JSObject? _page;
   JSObject? _style;
   JSFunction? _echap;
-  JSObject? _retour;
+
+  /// Les pages qui portent ce formulaire, de la sienne a la racine : une feuille
+  /// ou une page ouverte par-dessus passe devant lui.
+  final List<ModalRoute<Object?>> _routes = <ModalRoute<Object?>>[];
+  bool _couvert = false;
   bool _ferme = false;
 
   @override
@@ -185,6 +205,38 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) unawaited(_ouvrir());
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routes.clear();
+    ModalRoute<Object?>? route = ModalRoute.of(context);
+    while (route != null) {
+      _routes.add(route);
+      final BuildContext? parent = route.navigator?.context;
+      route = parent == null ? null : ModalRoute.of(parent);
+    }
+  }
+
+  /// Le formulaire vit au-dessus du dessin de Flutter : sans cela, un menu ou
+  /// une feuille s'ouvrirait dessous, invisible. Relu a chaque image dessinee
+  /// (ouvrir ou fermer une feuille en dessine une).
+  void _suivreCeQuiCouvre() {
+    if (_ferme) return;
+    final bool couvert = _routes.any((ModalRoute<Object?> r) => !r.isCurrent);
+    if (couvert != _couvert) {
+      _couvert = couvert;
+      final JSObject? page = _page;
+      if (page != null) {
+        (page['style']! as JSObject)['cssText'] = _styleCadre(
+          couleursFormulairePaiement(),
+        ).toJS;
+      }
+    }
+    WidgetsBinding.instance.addPostFrameCallback(
+      (Duration _) => _suivreCeQuiCouvre(),
+    );
   }
 
   static String _css(Color c) =>
@@ -255,8 +307,13 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       // La place du clavier, sous le formulaire : « Payer » remonte au-dessus.
       'box-sizing:border-box;padding-bottom:${_clavier()}px;'
       'background:${_css(couleurs.surface)};'
-      'color:${_css(couleurs.onSurface)};'
-      'font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;';
+      'color:${_css(couleurs.onSurface)};font-family:$_police;'
+      '${_couvert ? 'visibility:hidden;' : ''}';
+
+  /// Les polices de l'application, puis celles de l'appareil.
+  static const String _police =
+      '"Rwy Corps","Rwy Arabe",system-ui,-apple-system,"Segoe UI",Roboto,'
+      'sans-serif';
 
   @override
   void didChangeMetrics() {
@@ -272,8 +329,14 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   }
 
   void _revenir() {
-    // Un paiement en route n'est pas « sans payer » : la sortie attend.
-    if (!_ferme && !_enCours) widget.onRevenir();
+    if (_ferme) return;
+    // Un paiement en route n'est pas « sans payer » : on sort quand meme, vers
+    // l'etat du paiement, qui dit de ne pas payer une seconde fois.
+    if (_enCours) {
+      _quitterVers(widget.onIncertain);
+    } else {
+      widget.onRevenir();
+    }
   }
 
   Future<void> _ouvrir() async {
@@ -288,9 +351,19 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     // nommee pour ne rien toucher d'autre.
     final JSObject style = _element('style', '')
       ..['textContent'] =
-          // Au telephone, une colonne : titre, phrase, formulaire, puis la
-          // ligne rassurante sous le formulaire.
-          '.rwy-paiement-grille{display:grid;grid-template-columns:minmax(0,1fr);'
+          // Au telephone, une colonne : le montant et pour qui, la carte, puis
+          // la ligne rassurante sous le formulaire.
+          '@font-face{font-family:"Rwy Corps";font-weight:200 800;'
+                  'font-display:swap;src:url("assets/assets/fonts/'
+                  'PlusJakartaSans-Variable.ttf");}'
+                  '@font-face{font-family:"Rwy Titre";font-weight:100 1000;'
+                  'font-display:swap;src:url("assets/assets/fonts/'
+                  'DMSans-Variable.ttf");}'
+                  '@font-face{font-family:"Rwy Arabe";font-weight:100 900;'
+                  'font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,'
+                  'U+FB50-FDFF,U+FE70-FEFF;src:url("assets/assets/fonts/'
+                  'NotoSansArabic-Variable.ttf");}'
+                  '.rwy-paiement-grille{display:grid;grid-template-columns:minmax(0,1fr);'
                   'max-width:640px;margin:0 auto;}'
                   '.rwy-paiement-texte{display:contents;}'
                   '.rwy-paiement-zone{order:2;margin-top:24px;}'
@@ -300,7 +373,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
                   'minmax(0,7fr);gap:48px;max-width:1120px;align-items:start;}'
                   '.rwy-paiement-texte{display:block;position:sticky;top:96px;}'
                   '.rwy-paiement-zone{order:0;margin-top:0;}}'
-                  '.rwy-paiement-retour:focus-visible,.rwy-paiement-payer:'
+                  '.rwy-paiement-retour:focus-visible,.rwy-paiement-fermer:'
+                  'focus-visible,.rwy-paiement-payer:'
                   'focus-visible{outline:2px solid ${_css(couleurs.primary)};'
                   'outline-offset:2px;}'
                   '[dir=rtl] .rwy-paiement-fleche{transform:scaleX(-1);}'
@@ -314,7 +388,6 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     final JSObject page = _element('div', _styleCadre(couleurs));
     page
       ..callMethod<JSAny?>('setAttribute'.toJS, 'role'.toJS, 'dialog'.toJS)
-      ..callMethod<JSAny?>('setAttribute'.toJS, 'aria-modal'.toJS, 'true'.toJS)
       ..callMethod<JSAny?>(
         'setAttribute'.toJS,
         'aria-label'.toJS,
@@ -330,7 +403,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     final JSObject barre = _element(
       'div',
       'position:sticky;top:0;z-index:1;'
-          'background:${_css(couleurs.surface)};'
+          'display:flex;justify-content:space-between;align-items:center;'
+          'gap:8px;background:${_css(couleurs.surface)};'
           'border-bottom:1px solid ${_css(couleurs.outlineVariant)};'
           'padding:max(8px,env(safe-area-inset-top)) '
           'max(16px,env(safe-area-inset-right)) 8px '
@@ -364,8 +438,36 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       'click'.toJS,
       ((JSAny _) => _revenir()).toJS,
     );
-    barre.callMethod<JSAny?>('appendChild'.toJS, retour);
-    _retour = retour;
+    // La croix, a l'autre bout : la meme sortie, toujours la.
+    final JSObject fermer =
+        _element(
+            'button',
+            'display:inline-flex;align-items:center;justify-content:center;'
+                'flex:none;width:48px;height:48px;margin-inline-end:-12px;'
+                'background:none;border:0;border-radius:12px;cursor:pointer;'
+                'color:${_css(couleurs.onSurface)};',
+          )
+          ..['type'] = 'button'.toJS
+          ..['className'] = 'rwy-paiement-fermer'.toJS
+          ..['innerHTML'] =
+              '<svg aria-hidden="true" width="24" height="24" '
+                      'viewBox="0 0 256 256" fill="currentColor"><path d="M205.66'
+                      ' 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 '
+                      '0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-'
+                      '11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 '
+                      '128Z"/></svg>'
+                  .toJS
+          ..callMethod<JSAny?>(
+            'setAttribute'.toJS,
+            'aria-label'.toJS,
+            widget.libelleFermer.toJS,
+          )
+          ..callMethod<JSAny?>(
+            'addEventListener'.toJS,
+            'click'.toJS,
+            ((JSAny _) => _revenir()).toJS,
+          );
+    _ajouter(barre, <JSObject>[retour, fermer]);
 
     final JSObject corps = _element(
       'div',
@@ -380,15 +482,11 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       ..['className'] = 'rwy-paiement-texte'.toJS;
     final JSObject titre = _element(
       'h1',
-      'font-size:20px;font-weight:600;line-height:1.3;margin:0 0 8px;',
+      'font-family:"Rwy Titre",$_police;font-size:22px;font-weight:600;'
+          'line-height:1.3;margin:0;outline:none;',
       widget.titre,
     )..['tabIndex'] = (-1).toJS;
-    final JSObject phrase = _element(
-      'p',
-      'font-size:15px;line-height:1.5;margin:0;'
-          'color:${_css(couleurs.onSurfaceVariant)};',
-      widget.phrase,
-    );
+    final JSObject resume = _resume(couleurs);
     final JSObject rassurance =
         _element(
             'p',
@@ -398,7 +496,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
           )
           ..['id'] = 'paiement-rassurance'.toJS
           ..['className'] = 'rwy-paiement-rassurance'.toJS;
-    _ajouter(texte, <JSObject>[titre, phrase, rassurance]);
+    _ajouter(texte, <JSObject>[titre, resume, rassurance]);
 
     final JSObject zone = _element('div', 'min-height:320px;')
       ..['className'] = 'rwy-paiement-zone'.toJS;
@@ -410,6 +508,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       page,
     );
     _page = page;
+    _suivreCeQuiCouvre();
 
     final JSFunction echap = ((JSObject e) {
       if ((e['key'] as JSString?)?.toDart == 'Escape') _revenir();
@@ -495,6 +594,13 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       widget.libelleOuCarte,
     );
     final JSObject carte = _element('div', '');
+    // Tant que la carte n'est pas la : l'attente se dit, et « Payer » attend.
+    final JSObject attente = _element(
+      'p',
+      'font-size:15px;line-height:1.5;margin:0;padding:32px 0;'
+          'text-align:center;color:${_css(couleurs.onSurfaceVariant)};',
+      widget.libelleChargement,
+    )..callMethod<JSAny?>('setAttribute'.toJS, 'role'.toJS, 'status'.toJS);
     final JSObject erreur = _element(
       'p',
       'display:none;font-size:14px;line-height:1.5;margin:16px 0 0;'
@@ -503,13 +609,13 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     final JSObject payer =
         _element(
             'button',
-            'display:block;width:100%;min-height:48px;margin-top:24px;'
+            'display:none;width:100%;min-height:52px;margin-top:24px;'
                 'padding:12px 24px;border:0;border-radius:12px;'
                 'font:inherit;font-size:16px;font-weight:600;cursor:pointer;'
                 'text-align:center;'
                 'background:${_css(couleurs.primary)};'
                 'color:${_css(couleurs.onPrimary)};',
-            widget.libellePayer,
+            _libellePayer,
           )
           ..['type'] = 'button'.toJS
           ..['className'] = 'rwy-paiement-payer'.toJS;
@@ -531,10 +637,33 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     final JSObject totalLibelle = _element('span', '', widget.libelleTotal);
     final JSObject totalMontant = _element('span', 'direction:ltr;');
     _ajouter(total, <JSObject>[totalLibelle, totalMontant]);
-    _ajouter(zone, <JSObject>[rapide, separateur, carte, total, erreur, payer]);
+    // Ce qui se lit sous le bouton pendant la confirmation.
+    final JSObject confirmation = _element(
+      'p',
+      'display:none;font-size:14px;line-height:1.5;margin:12px 0 0;'
+          'text-align:center;color:${_css(couleurs.onSurfaceVariant)};',
+      widget.libelleConfirmation,
+    )..callMethod<JSAny?>('setAttribute'.toJS, 'role'.toJS, 'status'.toJS);
+    _confirmation = confirmation;
+    _ajouter(zone, <JSObject>[
+      attente,
+      rapide,
+      separateur,
+      carte,
+      total,
+      erreur,
+      payer,
+      confirmation,
+    ]);
     void ecrireTotal(JSObject session) {
       final String? montant = _totalDe(session);
       if (montant == null || _ferme) return;
+      // Le montant est deja ecrit en haut et sur le bouton : la ligne de Stripe
+      // ne se montre que si elle dit autre chose (une taxe), ou sans resume.
+      if (widget.resume case final ResumePaiement r
+          when _chiffres(montant) == _chiffres(r.total)) {
+        return;
+      }
       totalMontant['textContent'] = montant.toJS;
       (total['style']! as JSObject)['display'] = 'flex'.toJS;
     }
@@ -599,7 +728,28 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     elementCarte.callMethod<JSAny?>(
       'on'.toJS,
       'ready'.toJS,
-      ((JSAny _) => _noterPret(page, debut)).toJS,
+      ((JSAny _) {
+        attente.callMethod<JSAny?>('remove'.toJS);
+        (payer['style']! as JSObject)['display'] = 'block'.toJS;
+        _noterPret(page, debut);
+      }).toJS,
+    );
+    // Echap, le curseur dans la carte : le cadre de Stripe garde la touche et
+    // la signale.
+    elementCarte.callMethod<JSAny?>(
+      'on'.toJS,
+      'escape'.toJS,
+      ((JSAny? _) => _revenir()).toJS,
+    );
+    elementCarte.callMethod<JSAny?>(
+      'on'.toJS,
+      'loaderror'.toJS,
+      ((JSAny? _) {
+        if (_ferme || _enCours) return;
+        _signaler('carte', StateError('carte non chargee'));
+        _fermerPage();
+        widget.onEchec();
+      }).toJS,
     );
     elementCarte.callMethod<JSAny?>('mount'.toJS, carte);
 
@@ -623,6 +773,73 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   }
 
   bool _enCours = false;
+  JSObject? _confirmation;
+
+  /// « Payer 55 $ », ou « Payer » quand le montant n'est connu que de Stripe.
+  String get _libellePayer => switch (widget.resume) {
+    final ResumePaiement r => widget.libellePayerMontant(r.total),
+    null => widget.libellePayer,
+  };
+
+  /// Les chiffres d'un montant redige, centimes compris : « 55 $ » et
+  /// « $55.00 » sont la meme somme.
+  static int? _chiffres(String montant) {
+    final RegExpMatch? m = RegExp(r'^(\d+)(?:[.,](\d{1,2}))?$')
+        .firstMatch(montant.replaceAll(RegExp(r'[^\d.,]'), ''));
+    if (m == null) return null;
+    return int.parse(m[1]!) * 100 + int.parse((m[2] ?? '').padRight(2, '0'));
+  }
+
+  /// Combien, pour qui, quel mois.
+  JSObject _resume(ColorScheme couleurs) {
+    final ResumePaiement? r = widget.resume;
+    final JSObject bloc = _element('div', '')..['id'] = 'paiement-resume'.toJS;
+    if (r == null) return bloc;
+    _ajouter(bloc, <JSObject>[
+      _element(
+        'p',
+        'font-family:"Rwy Titre",$_police;font-size:40px;font-weight:600;'
+            'line-height:1.2;margin:4px 0 8px;',
+        r.total,
+      ),
+      for (final LigneResume l in r.lignes)
+        _ligneResume(couleurs, l, montant: r.lignes.length > 1),
+    ]);
+    return bloc;
+  }
+
+  static JSObject _ligneResume(
+    ColorScheme couleurs,
+    LigneResume l, {
+    required bool montant,
+  }) {
+    final JSObject ligne = _element(
+      'p',
+      'display:flex;justify-content:space-between;gap:16px;font-size:16px;'
+          'line-height:1.5;margin:0;overflow-wrap:anywhere;',
+    );
+    final JSObject qui = _element('span', 'min-width:0;');
+    _ajouter(qui, <JSObject>[
+      _element('strong', 'font-weight:600;', l.qui),
+      if (l.mois case final String mois)
+        _element(
+          'span',
+          'color:${_css(couleurs.onSurfaceVariant)};',
+          ' · $mois',
+        ),
+    ]);
+    _ajouter(ligne, <JSObject>[
+      qui,
+      if (montant) _element('span', 'flex:none;', l.montant),
+    ]);
+    return ligne;
+  }
+
+  void _montrerConfirmation({required bool enCours}) {
+    final JSObject? c = _confirmation;
+    if (c == null) return;
+    (c['style']! as JSObject)['display'] = (enCours ? 'block' : 'none').toJS;
+  }
 
   Future<void> _confirmer(
     JSObject checkout,
@@ -632,7 +849,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   ) async {
     if (_enCours || _ferme) return;
     _enCours = true;
-    _montrerRetour(actif: false);
+    _montrerConfirmation(enCours: true);
     (erreur['style']! as JSObject)['display'] = 'none'.toJS;
     payer
       ..['textContent'] = widget.libelleEnCours.toJS
@@ -670,7 +887,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
         );
     _enCours = false;
     if (_ferme) return;
-    _montrerRetour(actif: true);
+    _montrerConfirmation(enCours: false);
     // Le serveur garde la trace d'une erreur LEVEE ; la famille lit seulement
     // ce qui est su.
     if (r.erreur case final Object e) _signaler('confirmation', e);
@@ -681,7 +898,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
         _quitterVers(widget.onIncertain);
       case IssueConfirmation.refuse || IssueConfirmation.nonEnvoye:
         payer
-          ..['textContent'] = widget.libellePayer.toJS
+          ..['textContent'] = _libellePayer.toJS
           ..callMethod<JSAny?>('removeAttribute'.toJS, 'aria-busy'.toJS);
         _montrerRefus(
           erreur,
@@ -690,15 +907,6 @@ class _FormulaireStripeState extends State<FormulaireStripe>
               : widget.libelleEnvoiImpossible,
         );
     }
-  }
-
-  /// La sortie « sans payer » s'efface pendant la confirmation.
-  void _montrerRetour({required bool actif}) {
-    final JSObject? retour = _retour;
-    if (retour == null) return;
-    retour['disabled'] = (!actif).toJS;
-    (retour['style']! as JSObject)['visibility'] =
-        (actif ? 'visible' : 'hidden').toJS;
   }
 
   /// Le paiement est parti : quoi qu'il arrive en fermant le formulaire, la page
@@ -772,7 +980,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     } on Object catch (e) {
       _signaler('fermeture', e);
     }
-    _retour = null;
+    _confirmation = null;
     _page?.callMethod<JSAny?>('remove'.toJS);
     _page = null;
     _style?.callMethod<JSAny?>('remove'.toJS);
