@@ -10,6 +10,8 @@ import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/fraicheur/relectures_accueil.dart';
 import '../../core/i18n/cle_audio.dart';
+import '../../core/i18n/dates_appareil.dart' show jourDuCours;
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart';
@@ -17,6 +19,7 @@ import '../../core/planning/cours_du_moment.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
 import '../../core/point_seance/lecon_du_jour.dart';
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/priere/horaires_priere.dart';
 import '../../core/priere/pause_prevue.dart';
 import '../../core/priere/service_priere.dart';
@@ -27,22 +30,26 @@ import '../../core/router/routes.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/suivi/ma_progression.dart';
+import '../../core/tc_groupe/group_home_vm.dart' show SlotAction;
 import '../../core/tc_groupe/group_summary_vm.dart' show EnseignantVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/port_groupes.dart' show groupeProvider;
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
+import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_parcours/port_travail_a_venir.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
-import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart'
     show seuilOuvertureSalle, seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/audio_label.dart';
+import '../../core/widgets/avatar_compte.dart' show prenomDuCompteProvider;
 import '../../core/widgets/bento_tile.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -57,6 +64,7 @@ import '../acces_finance/acces_finance.dart';
 import '../accueil_famille/seances_reportees_famille.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cartes_eleve/carte_rendez_vous.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
 import '../point_seance/carte_lecon.dart';
 import '../salle/annuaire_seance.dart' show AnnuaireSeance;
@@ -284,9 +292,8 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // actif qui disparaitrait ensuite serait une promesse retiree.
     final bool accesEnLecture = accesEnAttente(acces);
 
-    final String? moi = ref.watch(portLeconProvider) == null
-        ? null
-        : ref.watch(sessionProvider).profileId;
+    final String? soi = ref.watch(sessionProvider).profileId;
+    final String? moi = ref.watch(portLeconProvider) == null ? null : soi;
     final AsyncValue<LeconDuJour?>? lecture = moi == null
         ? null
         : ref.watch(leconDuJourProvider(moi));
@@ -299,6 +306,39 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                 AppMetriques.of(context).estEnfant ||
                 ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement,
           );
+
+    // Ce qui suit l'heure du cours, des memes lectures que l'adulte et la
+    // famille ; rien de lu, rien d'ecrit.
+    void maClasse() => GoRouter.of(context).go(Routes.eleveSuivi);
+    final LigneRendezVous? reprise = soi == null
+        ? null
+        : ligneReprise(
+            ref.watch(maProgressionProvider(soi)).value,
+            onPage: (int page) => ouvrirCoranALaPage(context, ref, page),
+          );
+    final String? classe =
+        prochain?.groupeId ??
+        toutes.map((Seance x) => x.groupeId).nonNulls.firstOrNull;
+    final SlotAction? travail = classe == null
+        ? null
+        : premierTravail(
+            ref
+                .watch(
+                  travailAVenirProvider((groupeId: classe, studentId: null)),
+                )
+                .value,
+          );
+    final List<LigneRendezVous> lignes = <LigneRendezVous>[
+      ?reprise,
+      if (soi != null)
+        ?_derniereFois(
+          ref.watch(historiqueSeancesProvider(soi)).value,
+          maintenant: maintenant,
+          onVoir: maClasse,
+        ),
+      if (travail != null) ligneTravail(travail, onReviser: maClasse),
+    ];
+    final String? prenom = ref.watch(prenomDuCompteProvider).value;
 
     // Appareil d'un eleve (27/10/2026) : la veille temps reel reste la source ;
     // en secours, une relecture au retour dans l'application, puis une seule
@@ -316,6 +356,9 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
       // colonne centree et bornee a 1200 et le bandeau hors ligne. L'ecran ne
       // rend plus que ses deux blocs.
       child: PageShell(
+        titre: prenom == null || prenom.trim().isEmpty
+            ? t.adulte.nav.accueil
+            : t.eleveConnexion.pin.bonjour(prenom: prenom.trim()),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -357,7 +400,8 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        _BlocPrincipal(
+                        _CarteCours(
+                          lignes: lignes,
                           etat: etat,
                           prochain: prochain,
                           // Le motif de la seance annulee du jour, a « tu »
@@ -461,13 +505,17 @@ class _DeuxBlocs extends StatelessWidget {
   }
 }
 
-/// Le premier des deux blocs, dans l'un de ses six etats.
-class _BlocPrincipal extends StatelessWidget {
-  const _BlocPrincipal({
+/// La carte du cours de l'enfant, celle de l'adulte et de la famille
+/// ([EnTeteRendezVous], [LignesRendezVous]) a « tu » : l'heure en grand, avec
+/// qui, « Rejoindre » plein a l'heure, puis ou l'on reprend, la derniere fois
+/// et ce qu'il y a a revoir. Une ligne sans donnee n'est pas rendue.
+class _CarteCours extends ConsumerWidget {
+  const _CarteCours({
     required this.etat,
     required this.prochain,
     required this.interruptions,
     required this.maintenant,
+    required this.lignes,
     this.motifAnnulee,
     this.vientDeFinir = false,
     this.horsLigne = false,
@@ -486,154 +534,216 @@ class _BlocPrincipal extends StatelessWidget {
   final List<InterruptionPriere> interruptions;
   final DateTime maintenant;
 
-  /// Sans reseau : « Rejoindre », salle ouverte avant le debut, dit l'attente.
+  /// Ce qui suit l'heure : la reprise, la derniere fois, a revoir.
+  final List<LigneRendezVous> lignes;
+
+  /// Sans reseau : « Rejoindre » dit l'attente.
   final bool horsLigne;
 
-  /// Seances fermees : Rejoindre n'est pas rendu.
+  /// Seances fermees : Rejoindre n'est pas rendu, le bandeau le dit.
   final bool accesFerme;
 
   /// L'acces se lit encore : Rejoindre dit d'attendre un instant.
   final bool accesEnLecture;
 
   @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final bool imminent = etat == EtatAccueilEleve.coursImminent;
-    final bool mouvementReduit = AppMouvement.mouvementReduit(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Seance? cours = prochain;
+    final bool enDirect =
+        etat == EtatAccueilEleve.coursEnDirect ||
+        etat == EtatAccueilEleve.horsLigne;
+    final AppColorPair paire = AppPalette.of(context).surfaceRaised;
+    final Duration reste = cours == null
+        ? Duration.zero
+        : cours.avantDebut(maintenant);
+    final bool entree =
+        cours != null &&
+        !accesFerme &&
+        (enDirect || salleOuverteAvantDebut(cours, maintenant));
+    final bool essai = entree && !enDirect && seuleAvantSalleOuverte(reste);
 
-    // **Une seule zone pleine par ecran** : le bloc imminent, et lui seul. Le
-    // cours en direct redevient une carte normale avec sa pastille verte et son
-    // bouton d'entree en `surfacePrimary`. Une paire dit sur quoi elle s'ecrit
-    // : les styles des enfants la traversent par `applyTo`.
-    final AppColorPair paire = imminent
-        ? palette.surfacePrimary
-        : palette.surfaceRaised;
-
-    final Widget tuile = BentoTile(
-      surface: imminent ? palette.surfacePrimary : null,
-      // Sous mouvement reduit, la pulsation disparait et une bordure
-      // `borderStrong` fixe porte a sa place l'information d'imminence.
-      contourFort: imminent && mouvementReduit,
-      child: switch (etat) {
-        EtatAccueilEleve.coursPlusTard ||
-        EtatAccueilEleve.coursImminent => _CoursAVenir(
-          seance: prochain!,
-          paire: paire,
-          interruptions: interruptions,
-          maintenant: maintenant,
-          salleOuverte: salleOuverteAvantDebut(prochain, maintenant),
-          joignable: !horsLigne && !accesEnLecture,
-          accesFerme: accesFerme,
-          accesEnLecture: accesEnLecture,
-        ),
-        EtatAccueilEleve.coursEnDirect ||
-        EtatAccueilEleve.horsLigne => _CoursEnDirect(
-          seance: prochain!,
-          paire: paire,
-          interruptions: interruptions,
-          joignable: etat == EtatAccueilEleve.coursEnDirect && !accesEnLecture,
-          accesFerme: accesFerme,
-          accesEnLecture: accesEnLecture,
-        ),
-        EtatAccueilEleve.seanceAnnulee => _SansCoursAujourdhui(
-          message: t.eleve.accueil.annulee,
-          annulee: true,
-          motif: motifAnnulee,
-          prochain: prochain,
-          interruptions: interruptions,
-          paire: paire,
-          maintenant: maintenant,
-        ),
-        EtatAccueilEleve.aucunCoursAujourdhui => _SansCoursAujourdhui(
-          message: vientDeFinir
-              ? t.salle.fin.titreGuidee
-              : t.eleve.accueil.aucunCours,
-          prochain: prochain,
-          interruptions: interruptions,
-          paire: paire,
-          maintenant: maintenant,
-        ),
-      },
+    return BentoTile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (etat == EtatAccueilEleve.seanceAnnulee) ...<Widget>[
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PastilleEtatSeance(etat: EtatPastilleSeance.annulee),
+            ),
+            Ecart.vSm,
+            Text(
+              t.eleve.accueil.annulee,
+              style: paire.applyTo(
+                Theme.of(context).textTheme.titleMedium ?? const TextStyle(),
+              ),
+            ),
+            if (motifAnnulee case final String raison) ...<Widget>[
+              Ecart.vSm,
+              LigneRaisonSeance(
+                key: const ValueKey<String>('accueil-eleve-motif'),
+                raison: raison,
+                repliable: true,
+              ),
+            ],
+            if (cours != null) Ecart.vLg,
+          ],
+          if (cours == null) ...<Widget>[
+            if (etat != EtatAccueilEleve.seanceAnnulee)
+              EmptyState(
+                message: vientDeFinir
+                    ? t.salle.fin.titreGuidee
+                    : t.eleve.accueil.aucunCours,
+                // Registre **subi** : l'enfant ne peut rien y faire.
+                registre: RegistreVide.subi,
+                invitation: t.eleve.accueil.aucunCoursDetail,
+              ),
+          ] else ...<Widget>[
+            if (enDirect) ...<Widget>[
+              // La pastille verte et son mot, jamais la couleur seule.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PastilleEtatSeance(
+                  etat: EtatPastilleSeance.enDirect,
+                  libelle:
+                      enseignantLuEnClasse(
+                        ref,
+                        cours.aCreer || accesFerme ? null : cours.id,
+                      )
+                      ? null
+                      : t.etat.cestLHeure,
+                ),
+              ),
+              Ecart.vSm,
+            ],
+            // Le haut-parleur lit la phrase : un enfant de six ans comprend cet
+            // ecran sans savoir lire.
+            AudioLabel(
+              cle: enDirect
+                  ? ClesAudio.eleveAccueilCoursEnDirect
+                  : ClesAudio.eleveAccueilProchainCours,
+              surface: paire,
+            ),
+            Ecart.vSm,
+            EnTeteRendezVous(
+              surtitre: LibellesGroupe.joindre(
+                cours.classeNom ?? '',
+                _avecEnseignant(ref, cours),
+              ),
+              debutUtc: cours.debut.toUtc(),
+              maintenantUtc: maintenant.toUtc(),
+              heure: _hhmm(cours.debut),
+              date: '${chezMoi(cours.debut).day}',
+              lieu: switch (fuseauChezMoi(cours.debut)) {
+                final String f => t.tuteur.accueil.heureDe(
+                  deVille: deDevant(nomFuseauClasse(f)),
+                ),
+                _ => t.tuteur.accueil.heureAppareil,
+              },
+              finie: enDirect,
+            ),
+            if (entree)
+              LigneEnseignantEnClasse(
+                seanceId: cours.aCreer ? null : cours.id,
+                entreePossible: !essai,
+                tutoie: true,
+              ),
+            _Interruptions(interruptions: interruptions, paire: paire),
+            if (entree) ...<Widget>[
+              Ecart.vLg,
+              // Hors ligne, le bouton reste present : une panne passagere, pas
+              // une limite. L'appui dit pourquoi.
+              _Rejoindre(
+                joignable: !horsLigne && !accesEnLecture,
+                accesEnLecture: accesEnLecture,
+                // Plein quand la classe s'ouvre ; avant, seul l'essai est
+                // ouvert.
+                plein: !essai,
+                paire: paire,
+                onRejoindre: () =>
+                    unawaited(entrerEnSalleEleve(context, cours)),
+              ),
+              if (enDirect && horsLigne && !accesEnLecture)
+                _EntreeEnAttente(paire: paire),
+            ],
+          ],
+          LignesRendezVous(lignes: lignes),
+        ],
+      ),
     );
-
-    // La pulsation ne bat que si le mouvement est autorise : sinon, la bordure
-    // fixe posee ci-dessus l'a deja remplacee.
-    return imminent && !mouvementReduit
-        ? _Pulsation(key: clePulsationImminente, child: tuile)
-        : tuile;
   }
 }
 
-/// Le cours du jour, pas encore commence.
-class _CoursAVenir extends StatelessWidget {
-  const _CoursAVenir({
-    required this.seance,
-    required this.paire,
-    required this.interruptions,
-    required this.maintenant,
-    this.salleOuverte = false,
-    this.joignable = true,
-    this.accesFerme = false,
-    this.accesEnLecture = false,
-  });
+/// Hors ligne pendant le cours : l'attente de l'entree, dite sous le bouton.
+class _EntreeEnAttente extends StatelessWidget {
+  const _EntreeEnAttente({required this.paire});
 
-  final Seance seance;
   final AppColorPair paire;
-  final List<InterruptionPriere> interruptions;
-  final DateTime maintenant;
-
-  /// La salle est ouverte avant le debut (voir [salleOuverteAvantDebut]) :
-  /// « Rejoindre » parait sous le compte a rebours.
-  final bool salleOuverte;
-
-  /// Faux sans reseau ou tant que l'acces se lit : l'appui dit pourquoi.
-  final bool joignable;
-
-  /// Seances fermees : le bouton est absent, jamais grise.
-  final bool accesFerme;
-
-  /// L'acces se lit encore : l'appui dit d'attendre un instant.
-  final bool accesEnLecture;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
-    final Duration reste = seance.avantDebut(maintenant);
-
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Le haut-parleur lit la phrase : un enfant de six ans comprend cet
-        // ecran sans savoir lire.
-        AudioLabel(cle: ClesAudio.eleveAccueilProchainCours, surface: paire),
-        Ecart.vMd,
-        Text(
-          _compteARebours(reste, chezMoi(seance.debut)),
-          style: paire.applyTo(textes.displayMedium ?? const TextStyle()),
-        ),
         Ecart.vSm,
-        // Le prenom de l'enseignant, jamais son nom de famille.
-        _AvecEnseignant(seance: seance, paire: paire),
-        if (salleOuverte && !accesFerme)
-          LigneEnseignantEnClasse(
-            seanceId: seance.aCreer ? null : seance.id,
-            entreePossible: !seuleAvantSalleOuverte(reste),
-            tutoie: true,
-            encre: AppInkColor(paire.onBackground),
-          ),
-        _Interruptions(interruptions: interruptions, paire: paire),
-        if (salleOuverte && !accesFerme) ...<Widget>[
-          Ecart.vLg,
-          _Rejoindre(
-            joignable: joignable,
-            accesEnLecture: accesEnLecture,
-            paire: paire,
-            onRejoindre: () => unawaited(entrerEnSalleEleve(context, seance)),
-          ),
-        ],
+        Row(
+          children: <Widget>[
+            IconTheme(
+              data: IconThemeData(
+                color: paire.onBackground,
+                size: AppSpacing.xl,
+              ),
+              // Hors ligne se dit une fois : le « wifi barre » est celui du
+              // bandeau ; ici, l'attente de l'entree.
+              child: Icon(AppIcons.attente.repos),
+            ),
+            Ecart.hSm,
+            Flexible(
+              child: Text(
+                t.eleve.accueil.horsLigne,
+                style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
+              ),
+            ),
+          ],
+        ),
+        Ecart.vXs,
+        Text(
+          t.eleve.accueil.horsLigneDetail,
+          style: paire.applyTo(textes.bodyMedium ?? const TextStyle()),
+        ),
       ],
     );
   }
+}
+
+/// « La dernière fois, lundi · Tu as suivi ton cours », d'apres le point de fin
+/// de seance ; nulle sans point, ou pour une seance manquee.
+LigneRendezVous? _derniereFois(
+  HistoriqueSeances? historique, {
+  required DateTime maintenant,
+  required VoidCallback onVoir,
+}) {
+  final SeancePassee? s = historique?.seances.firstOrNull;
+  final ReponsePoint? reponse = s?.reponse;
+  if (s == null || reponse == null) return null;
+  final c = t.cartesEleve;
+  final bool aRenforcer = reponse == ReponsePoint.aRenforcer;
+  final DateTime le = chezMoi(s.debut);
+  return LigneRendezVous(
+    cle: 'derniere-fois',
+    titre: c.derniereFois(
+      jour: maintenant.difference(s.debut).inDays < 6
+          ? t.disponibilites.joursLongs[le.weekday - 1]
+          : jourDuCours(le),
+    ),
+    valeur: aRenforcer ? c.relisVu : c.tuAsSuivi,
+    lien: c.voir,
+    libelleLecteur: c.voirLecteur,
+    onLien: onVoir,
+  );
 }
 
 /// Entre dans la salle du cours [seance]. Le billet passe par `extra`, jamais
@@ -672,147 +782,24 @@ Future<void> entrerEnSalleEleve(BuildContext context, Seance seance) async {
   );
 }
 
-/// « Avec Sayyid Idris » : le titre vient de la classe de la seance, le prenom
+/// « Avec Sayyida Amina » : le titre vient de la classe de la seance, le prenom
 /// de la seance, jamais le nom de famille. Une classe pas encore lue : le prenom
 /// seul. Le titre n'est pose que sur la personne a qui il appartient. Quand un
 /// remplacant donne la seance, c'est lui, avec son titre.
-class _AvecEnseignant extends ConsumerWidget {
-  const _AvecEnseignant({required this.seance, required this.paire});
-
-  final Seance seance;
-  final AppColorPair paire;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final String? groupe = seance.groupeId;
-    final EnseignantVM? titulaire = groupe == null
-        ? null
-        : ref.watch(groupeProvider(groupe)).value?.enseignant;
-    return Text(
-      t.eleve.accueil.avec(
-        prenom: AnnuaireSeance.nomEnseignant(
-          seance.enseignantPrenom,
-          seance.enseignantTitre ??
-              (titulaire?.enseignantId == seance.enseignantId
-                  ? titulaire?.titre
-                  : null),
-        ),
-      ),
-      style: paire.applyTo(
-        Theme.of(context).textTheme.titleMedium ?? const TextStyle(),
-      ),
-    );
-  }
-}
-
-/// Le cours commence, avec ou sans reseau pour y entrer.
-class _CoursEnDirect extends ConsumerWidget {
-  const _CoursEnDirect({
-    required this.seance,
-    required this.paire,
-    required this.interruptions,
-    required this.joignable,
-    this.accesFerme = false,
-    this.accesEnLecture = false,
-  });
-
-  final Seance seance;
-  final AppColorPair paire;
-  final List<InterruptionPriere> interruptions;
-  final bool joignable;
-
-  /// Seances fermees : une limite de droit, pas une panne. Le bouton est
-  /// absent, jamais grise ; le bandeau au-dessus du bloc dit l'etat, sans
-  /// cause.
-  final bool accesFerme;
-
-  /// L'acces se lit encore : le bouton est present sans entrer ([joignable] est
-  /// alors faux), sans le message hors ligne, le temps que la lecture
-  /// aboutisse.
-  final bool accesEnLecture;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final TextTheme textes = Theme.of(context).textTheme;
-
-    final String? suivie = seance.aCreer || accesFerme ? null : seance.id;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // La pastille verte de la fiche produit, portee par le composant d'etat
-        // : une pastille pleine `surfaceSuccess` et son mot, jamais la couleur
-        // seule.
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: PastilleEtatSeance(
-            etat: EtatPastilleSeance.enDirect,
-            libelle: enseignantLuEnClasse(ref, suivie)
-                ? null
-                : t.etat.cestLHeure,
-          ),
-        ),
-        Ecart.vSm,
-        AudioLabel(cle: ClesAudio.eleveAccueilCoursEnDirect, surface: paire),
-        Ecart.vSm,
-        _AvecEnseignant(seance: seance, paire: paire),
-        LigneEnseignantEnClasse(
-          seanceId: suivie,
-          entreePossible: true,
-          tutoie: true,
-        ),
-        _Interruptions(interruptions: interruptions, paire: paire),
-        if (!accesFerme) ...<Widget>[
-          Ecart.vLg,
-          // Hors ligne, le bouton reste **present**, contrairement a la regle
-          // du bouton absent qui vaut pour une limite de droit. Ce n'est pas
-          // une limite, c'est une panne passagere : un bouton disparu ferait
-          // croire a l'enfant que son cours n'existe plus, alors qu'il attend
-          // le reseau.
-          //
-          // Present, mais jamais grise. Tant que l'entree ne peut pas aboutir,
-          // l'appui dit pourquoi (annonce au lecteur d'ecran) au lieu de rester
-          // sans reponse.
-          _Rejoindre(
-            joignable: joignable,
-            accesEnLecture: accesEnLecture,
-            paire: paire,
-            onRejoindre: () => unawaited(entrerEnSalleEleve(context, seance)),
-          ),
-          if (!joignable && !accesEnLecture) ...<Widget>[
-            Ecart.vSm,
-            Row(
-              children: <Widget>[
-                IconTheme(
-                  data: IconThemeData(
-                    color: paire.onBackground,
-                    size: AppSpacing.xl,
-                  ),
-                  // Hors ligne se dit une fois : le « wifi barre » est celui du
-                  // bandeau ; ici, l'attente de l'entree.
-                  child: Icon(AppIcons.attente.repos),
-                ),
-                Ecart.hSm,
-                Flexible(
-                  child: Text(
-                    t.eleve.accueil.horsLigne,
-                    style: paire.applyTo(
-                      textes.titleMedium ?? const TextStyle(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Ecart.vXs,
-            Text(
-              t.eleve.accueil.horsLigneDetail,
-              style: paire.applyTo(textes.bodyMedium ?? const TextStyle()),
-            ),
-          ],
-        ],
-      ],
-    );
-  }
+String _avecEnseignant(WidgetRef ref, Seance seance) {
+  final String? groupe = seance.groupeId;
+  final EnseignantVM? titulaire = groupe == null
+      ? null
+      : ref.watch(groupeProvider(groupe)).value?.enseignant;
+  return t.eleve.accueil.avec(
+    prenom: AnnuaireSeance.nomEnseignant(
+      seance.enseignantPrenom,
+      seance.enseignantTitre ??
+          (titulaire?.enseignantId == seance.enseignantId
+              ? titulaire?.titre
+              : null),
+    ),
+  );
 }
 
 /// « Rejoindre » du cours en direct, jamais grise.
@@ -826,7 +813,11 @@ class _Rejoindre extends StatefulWidget {
     required this.accesEnLecture,
     required this.paire,
     required this.onRejoindre,
+    this.plein = false,
   });
+
+  /// Le bouton en violet plein : la classe est ouverte.
+  final bool plein;
 
   final bool joignable;
   final bool accesEnLecture;
@@ -862,7 +853,11 @@ class _RejoindreEtat extends State<_Rejoindre> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        ActionPrincipale(libelle: t.eleve.accueil.rejoindre, onPress: _appui),
+        ActionPrincipale(
+          libelle: t.eleve.accueil.rejoindre,
+          affirmee: widget.plein,
+          onPress: _appui,
+        ),
         if (_attenteDite &&
             widget.accesEnLecture &&
             !widget.joignable) ...<Widget>[
@@ -878,93 +873,6 @@ class _RejoindreEtat extends State<_Rejoindre> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Rien a attendre aujourd'hui, que la seance ait ete annulee ou qu'il n'y en
-/// ait jamais eu.
-///
-/// Les deux etats partagent leur forme : une illustration neutre, un message
-/// court, et **le prochain cours exprime en jours**. Aucune explication
-/// technique, pas de statut : l'enfant a besoin de savoir quand il revoit son
-/// enseignant, pas pourquoi la base a change une ligne. Le motif ecrit par la
-/// direction sur la seance annulee se lit sous la pastille, resume puis « Lire
-/// la suite » ; un motif connu est dit a « tu » a l'enfant et ne parle jamais
-/// d'argent.
-class _SansCoursAujourdhui extends StatelessWidget {
-  const _SansCoursAujourdhui({
-    required this.message,
-    required this.prochain,
-    required this.interruptions,
-    required this.paire,
-    required this.maintenant,
-    this.annulee = false,
-    this.motif,
-  });
-
-  final String message;
-
-  /// Pourquoi la seance annulee n'a pas lieu, deja en mots, ou `null` quand le
-  /// serveur ne le dit pas.
-  final String? motif;
-
-  /// Vrai quand le message dit une seance annulee : la pastille « Annulee »
-  /// ouvre le bloc, le mot ne reste pas seul dans le texte.
-  final bool annulee;
-  final Seance? prochain;
-  final List<InterruptionPriere> interruptions;
-  final AppColorPair paire;
-  final DateTime maintenant;
-
-  @override
-  Widget build(BuildContext context) {
-    final Seance? cours = prochain;
-    final int jours = cours == null
-        ? 0
-        : joursCivilsEntre(maintenant, cours.debut);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (annulee) ...<Widget>[
-          const Align(
-            child: PastilleEtatSeance(etat: EtatPastilleSeance.annulee),
-          ),
-          Ecart.vSm,
-          if (motif case final String raison) ...<Widget>[
-            LigneRaisonSeance(
-              key: const ValueKey<String>('accueil-eleve-motif'),
-              raison: raison,
-              repliable: true,
-            ),
-            Ecart.vSm,
-          ],
-        ],
-        _etatVide(cours, jours),
-        _Interruptions(interruptions: interruptions, paire: paire),
-      ],
-    );
-  }
-
-  Widget _etatVide(Seance? cours, int jours) {
-    return EmptyState(
-      message: message,
-      // Registre **subi** : l'enfant ne peut rien y faire, son enseignant
-      // prepare le prochain cours. Proposer un bouton ici mentirait sur ce que
-      // l'enfant peut obtenir.
-      registre: RegistreVide.subi,
-      // Un etat vide est une invitation, pas un constat. Le prochain cours peut
-      // tomber le jour meme : une seance annulee le matin n'empeche pas celle
-      // de l'apres-midi, et « demain » serait alors faux.
-      invitation: switch ((cours, jours)) {
-        (null, _) => t.eleve.accueil.aucunCoursDetail,
-        (_, <= 0) => t.eleve.accueil.prochainAujourdhui,
-        (_, 1) => t.eleve.accueil.prochainDemain,
-        (_, _) => LibellesGroupe.insecable(
-          t.eleve.accueil.prochainDansJours(jours: jours),
-        ),
-      },
     );
   }
 }
@@ -1117,87 +1025,6 @@ class _BlocCoran extends StatelessWidget {
     );
   }
 }
-
-/// La pulsation douce du bloc imminent.
-///
-/// Elle joue sur l'**echelle**, jamais sur l'opacite : une opacite qui varie
-/// ferait passer tout le sous-arbre sous le seuil de contraste a chaque
-/// battement, defaut deja paye a l'etape 3.
-///
-/// Elle s'arrete quand le systeme demande de reduire les animations, ce qui
-/// donne aussi aux tests une fenetre stable.
-class _Pulsation extends StatefulWidget {
-  const _Pulsation({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  State<_Pulsation> createState() => _PulsationEtat();
-}
-
-class _PulsationEtat extends State<_Pulsation>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controleur = AnimationController(
-    vsync: this,
-    duration: AppMouvement.pulsation,
-  );
-
-  // Le battement se compose des deux seules courbes du produit : l'entree a
-  // l'aller, la sortie au retour. Aucune troisieme courbe n'est necessaire, et
-  // le systeme de mouvement n'en autorise pas.
-  late final Animation<double> _echelle = Tween<double>(begin: 1, end: 1.02)
-      .animate(
-        CurvedAnimation(
-          parent: _controleur,
-          curve: AppMouvement.entree,
-          reverseCurve: AppMouvement.sortie,
-        ),
-      );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final bool reduite = MediaQuery.disableAnimationsOf(context);
-    if (reduite && _controleur.isAnimating) {
-      _controleur.stop();
-      _controleur.value = 0;
-    } else if (!reduite && !_controleur.isAnimating) {
-      _controleur.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controleur.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      ScaleTransition(scale: _echelle, child: widget.child);
-}
-
-/// Le temps restant avant le debut, dit a un enfant.
-///
-/// Le formateur de `ENS-02` ([LibellesGroupe.compteAReboursAvec]), avec les
-/// libelles de l'eleve : les deux ecrans ne s'adressent pas a la meme
-/// personne, et « Dans 25 min » tutoie ici ce qu'il vouvoie la-bas.
-String _compteARebours(Duration reste, DateTime debut) =>
-    LibellesGroupe.compteAReboursAvec(
-      reste,
-      debut: debut,
-      textes: (
-        imminent: () => t.eleve.accueil.imminent,
-        minutes: (int m) => LibellesGroupe.insecable(
-          t.eleve.accueil.dansMinutes(minutes: '$m'),
-        ),
-        heures: (int h, String m) => LibellesGroupe.insecable(
-          t.eleve.accueil.dansHeures(heures: '$h', minutes: m),
-        ),
-        demain: (String heure) => t.eleve.accueil.demainA(heure: heure),
-        jours: (int j) => t.eleve.accueil.dansJours(jours: j),
-      ),
-    );
 
 /// Le nombre de jours civils entre deux instants.
 ///

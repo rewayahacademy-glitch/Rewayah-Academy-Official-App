@@ -24306,6 +24306,8 @@
     "reviser": "Réviser",
     "derniereFois": "La dernière fois, {jour}",
     "aSuivi": "{prenom} a suivi",
+    "tuAsSuivi": "Tu as suivi ton cours",
+    "relisVu": "Relis ce que tu as vu",
     "revoirVu": "Relire ce qui a été vu",
     "voir": "Voir",
     "voirLecteur": "Voir la dernière séance",

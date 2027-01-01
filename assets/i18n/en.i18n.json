@@ -24318,6 +24318,8 @@
     "reviser": "Review",
     "derniereFois": "Last time, {jour}",
     "aSuivi": "{prenom} followed the lesson",
+    "tuAsSuivi": "You followed your lesson",
+    "relisVu": "Read again what you saw",
     "revoirVu": "Go over what was covered",
     "voir": "View",
     "voirLecteur": "View the last session",

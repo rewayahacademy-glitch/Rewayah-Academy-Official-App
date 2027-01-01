@@ -3754,6 +3754,8 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String get reviser => 'مراجعة';
 	@override String derniereFois({required Object jour}) => 'آخر حصة، ⁨${jour}⁩';
 	@override String aSuivi({required Object prenom}) => '⁨${prenom}⁩: تمّت متابعة الدرس';
+	@override String get tuAsSuivi => 'تابعت درسك';
+	@override String get relisVu => 'للمراجعة: ما تعلّمته في الدرس';
 	@override String get revoirVu => 'إعادة قراءة ما دُرس';
 	@override String get voir => 'عرض';
 	@override String get voirLecteur => 'عرض آخر حصة';

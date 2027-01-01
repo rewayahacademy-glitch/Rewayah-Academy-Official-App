@@ -3639,6 +3639,8 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 	@override String get reviser => 'Review';
 	@override String derniereFois({required Object jour}) => 'Last time, ${jour}';
 	@override String aSuivi({required Object prenom}) => '${prenom} followed the lesson';
+	@override String get tuAsSuivi => 'You followed your lesson';
+	@override String get relisVu => 'Read again what you saw';
 	@override String get revoirVu => 'Go over what was covered';
 	@override String get voir => 'View';
 	@override String get voirLecteur => 'View the last session';

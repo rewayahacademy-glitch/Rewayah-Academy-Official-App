@@ -7165,6 +7165,12 @@ class Traductions$cartesEleve$fr {
 	/// fr: '{prenom} a suivi'
 	String aSuivi({required Object prenom}) => '${prenom} a suivi';
 
+	/// fr: 'Tu as suivi ton cours'
+	String get tuAsSuivi => 'Tu as suivi ton cours';
+
+	/// fr: 'Relis ce que tu as vu'
+	String get relisVu => 'Relis ce que tu as vu';
+
 	/// fr: 'Relire ce qui a été vu'
 	String get revoirVu => 'Relire ce qui a été vu';
 
