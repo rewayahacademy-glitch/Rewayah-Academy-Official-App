@@ -336,7 +336,7 @@ SELECT pg_temp.vrai(pg_temp.factures(31) ~ '^m-:annulee:5500 m-:financee:[1-9][0
 SELECT pg_temp.vrai(5500 = essai.solde(31) + (SELECT sum(total_mineur) FROM public.factures_mensuelles WHERE profile_id = essai.eleve(31) AND statut = 'financee'), '7 : pas un centime cree ni perdu');
 
 -- Des cours suivis sans payer, puis une classe sans enseignant : quand le mois tourne, ce mois reste du ; a l'arrivee de
--- l'enseignant, il ne perd que ses creneaux passes sans lui.
+-- l'enseignant, il ne perd que ses creneaux passes sans lui. Jamais deux mois a la fois pendant l'attente (20261226401700).
 SELECT essai.creer_foyer(n) FROM generate_series(61, 62) n;
 SELECT essai.creer_eleve(61, 1, 'doit', 'ordinaire'), essai.creer_eleve(62, 1, 'attente_classe', 'ordinaire');
 SELECT pg_temp.cours(61, essai.mois() + interval '2 days');
@@ -344,13 +344,31 @@ SELECT pg_temp.passer(61, 62, essai.mois() + interval '8 days');
 SELECT pg_temp.tourner(61);
 UPDATE public.sessions SET started_at = started_at - interval '1 month', ended_at = ended_at - interval '1 month' WHERE groupe_id = essai.classe(61) AND status = 'ended';
 SELECT private.fac_emission_planifiee(private.fac_aujourdhui());
-SELECT pg_temp.vrai(pg_temp.factures(61) ~ '^m-:a_financer:5500( |$)', '7 : des cours donnes, le mois reste du pendant l''attente : ' || pg_temp.factures(61));
+SELECT private.fac_emettre_facture(essai.eleve(61), essai.mois(), NULL), private.fac_emettre_facture(essai.eleve(61), essai.suivant(), NULL);
+SELECT pg_temp.vrai(pg_temp.factures(61) = 'm-:a_financer:5500' AND (pg_temp.attendus(61) -> 0 -> 'montant' ->> 'mineur')::int = 5500,
+  '7 : des cours donnes, ce mois reste du, et lui seul : ' || pg_temp.factures(61));
 SELECT pg_temp.enseignant(62, 1, essai.mois() + interval '9 days'); SELECT private.fac_emettre_facture(essai.eleve(61), essai.mois(), NULL);
 SELECT pg_temp.vrai((SELECT total_mineur FROM public.factures_mensuelles WHERE profile_id = essai.eleve(61) AND mois < essai.mois() AND statut = 'a_financer')
     = (SELECT 5500 - ceil(5500::numeric * count(*) FILTER (WHERE s.debut >= m.joined_at) / count(*))
          FROM private.rch_seances_mois(essai.classe(62), (essai.mois() - interval '1 month')::date) s,
               (SELECT joined_at FROM public.groupe_membres WHERE student_id = essai.eleve(61) AND left_at IS NULL) m),
   '7 : a l''arrivee de l''enseignant, il ne perd que les creneaux manques : ' || pg_temp.factures(61));
+SELECT pg_temp.vrai((SELECT total_mineur FROM public.factures_mensuelles WHERE profile_id = essai.eleve(61) AND mois = essai.mois() AND statut = 'a_financer')
+    = 5500 - pg_temp.manques(62, essai.mois(), essai.mois() + interval '9 days'), '7 : le mois en cours est alors demande, sans les creneaux manques');
+-- Le meme, qui paie pendant l'attente : rien d'autre n'est demande avant l'enseignant, puis le seul mois des cours.
+SELECT essai.creer_foyer(n) FROM generate_series(63, 64) n;
+SELECT essai.creer_eleve(63, 1, 'doit', 'ordinaire'), essai.creer_eleve(64, 1, 'attente_classe', 'ordinaire');
+SELECT pg_temp.cours(63, essai.mois() + interval '2 days');
+SELECT pg_temp.passer(63, 64, essai.mois() + interval '8 days');
+SELECT pg_temp.tourner(63);
+UPDATE public.sessions SET started_at = started_at - interval '1 month', ended_at = ended_at - interval '1 month' WHERE groupe_id = essai.classe(63) AND status = 'ended';
+SELECT private.fac_emettre_facture(essai.eleve(63), essai.mois(), NULL);
+SELECT essai.regler(63, 'cs_test_un_mois'); RESET ROLE;
+SELECT private.fac_emettre_facture(essai.eleve(63), essai.mois(), NULL);
+SELECT pg_temp.vrai(pg_temp.factures(63) = 'm-:financee:5500' AND pg_temp.attendus(63) = '[]' AND essai.offre(63) = 'rien a payer', '7 : ce mois paye pendant l''attente, rien d''autre n''est demande');
+SELECT pg_temp.enseignant(64, 1, essai.mois() + interval '9 days'); SELECT private.fac_emettre_facture(essai.eleve(63), essai.mois(), NULL);
+SELECT pg_temp.vrai((SELECT sum(total_mineur) FROM public.factures_mensuelles WHERE profile_id = essai.eleve(63) AND statut = 'financee') + essai.solde(63) = 5500
+  AND (SELECT count(*) FROM public.factures_mensuelles WHERE profile_id = essai.eleve(63) AND mois = essai.mois() AND statut <> 'annulee') = 1, '7 : puis le mois en cours, et pas un centime perdu : ' || pg_temp.factures(63));
 
 -- 8. Allume, puis eteint : ce qui est note en attente reste protege, et credite a l'arrivee de l'enseignant.
 SELECT essai.creer_eleve(n, 1, 'attente_classe', 'ordinaire') FROM generate_series(33, 34) n;
