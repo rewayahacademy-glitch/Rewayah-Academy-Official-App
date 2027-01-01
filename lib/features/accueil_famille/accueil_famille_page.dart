@@ -1057,6 +1057,15 @@ class _CorpsAccueilA extends ConsumerWidget {
           prenom: titulaire ? null : profil.prenom,
           ecartApres: Ecart.vLg,
         ),
+        // La dette des autres se lit ici aussi, sans les choisir un a un.
+        for (final ProfilEleveFoyer p in profils)
+          if (p.eleveId != eleveId)
+            BandeauPaiementAttendu(
+              key: ValueKey<String>('paiement-attendu-${p.eleveId}'),
+              eleveId: p.eleveId,
+              prenom: p.eleveId == titulaireId ? null : p.prenom,
+              ecartApres: Ecart.vLg,
+            ),
         // La lumiere d'une section que la carte remplace passe a la carte : «
         // À préparer », puis « Cahier à lire ».
         LumiereAutour(

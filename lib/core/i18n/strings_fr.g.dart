@@ -48311,6 +48311,18 @@ class Traductions$admin$groupes$paiements$fr {
 		one: '1 élève sur ${total} doit encore payer.',
 		other: '${n} élèves sur ${total} doivent encore payer.',
 	);
+
+	/// fr: 'Paiement éteint pour cette classe.'
+	String get eteint => 'Paiement éteint pour cette classe.';
+
+	/// fr: '{montant} restent dus au dossier'
+	String reste({required Object montant}) => '${montant} restent dus au dossier';
+
+	/// fr: 'Pas encore demandé'
+	String get pasEncore => 'Pas encore demandé';
+
+	/// fr: 'Aucun paiement n'est en attente ; certains élèves n'ont encore rien à payer.'
+	String get pasEncorePhrase => 'Aucun paiement n\'est en attente ; certains élèves n\'ont encore rien à payer.';
 }
 
 // Path: admin.offres.serveur
@@ -49970,6 +49982,15 @@ class Traductions$admin$ficheEleve$paiement$fr {
 
 	/// fr: 'Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer.'
 	String get echecPhrase => 'Nous n\'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer.';
+
+	/// fr: 'Non demandé'
+	String get eteintPastille => 'Non demandé';
+
+	/// fr: 'Paiement éteint pour cette classe.'
+	String get eteint => 'Paiement éteint pour cette classe.';
+
+	/// fr: 'Paiement éteint pour cette classe. {montant} restent dus au dossier.'
+	String eteintReste({required Object montant}) => 'Paiement éteint pour cette classe. ${montant} restent dus au dossier.';
 }
 
 // Path: admin.comptes.retrait

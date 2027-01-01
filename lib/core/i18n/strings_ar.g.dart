@@ -27085,6 +27085,10 @@ class _Traductions$admin$groupes$paiements$ar extends Traductions$admin$groupes$
 		other: '⁨${n}⁩ طالب من أصل ⁨${total}⁩ لم يدفعوا بعد.',
 		zero: 'لا مستحقات على أي طالب من أصل ⁨${total}⁩.',
 	);
+	@override String get eteint => 'الدفع غير مطلوب في هذا الفصل.';
+	@override String reste({required Object montant}) => '⁨${montant}⁩ باقية في الملف';
+	@override String get pasEncore => 'لم يُطلب الدفع بعد';
+	@override String get pasEncorePhrase => 'لا يوجد طالب متأخر في الدفع، وبعضهم ليس عليه ما يدفعه بعد.';
 }
 
 // Path: admin.planClasse.motifs
@@ -27756,6 +27760,9 @@ class _Traductions$admin$ficheEleve$paiement$ar extends Traductions$admin$ficheE
 	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$ar aVerifier = _Traductions$admin$ficheEleve$paiement$aVerifier$ar._(_root);
 	@override String get echecTitre => 'الطلب غير مؤكد';
 	@override String get echecPhrase => 'لم نتمكن من تأكيد الطلب. وكثيرًا ما يعود ذلك إلى الاتصال. تحقّقوا من الفاتورة في قسم المالية قبل إعادة المحاولة.';
+	@override String get eteintPastille => 'الدفع غير مطلوب';
+	@override String get eteint => 'الدفع غير مطلوب في هذا الفصل.';
+	@override String eteintReste({required Object montant}) => 'الدفع غير مطلوب في هذا الفصل. بقي في الملف مبلغ ⁨${montant}⁩.';
 }
 
 // Path: admin.comptes.retrait

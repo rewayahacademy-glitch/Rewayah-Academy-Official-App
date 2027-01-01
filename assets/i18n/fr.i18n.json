@@ -7120,7 +7120,11 @@
         "rien": "Rien à payer",
         "enConfirmation": "Paiement en cours de confirmation",
         "illisible": "Le paiement des élèves ne peut pas être lu pour le moment.",
-        "combien": {"one": "1 élève sur {total} doit encore payer.", "other": "{n} élèves sur {total} doivent encore payer."}
+        "combien": {"one": "1 élève sur {total} doit encore payer.", "other": "{n} élèves sur {total} doivent encore payer."},
+        "eteint": "Paiement éteint pour cette classe.",
+        "reste": "{montant} restent dus au dossier",
+        "pasEncore": "Pas encore demandé",
+        "pasEncorePhrase": "Aucun paiement n'est en attente\u00a0; certains élèves n'ont encore rien à payer."
       }
     },
     "offres": {
@@ -8441,7 +8445,10 @@
           }
         },
         "echecTitre": "Demande non confirmée",
-        "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer."
+        "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer.",
+        "eteintPastille": "Non demandé",
+        "eteint": "Paiement éteint pour cette classe.",
+        "eteintReste": "Paiement éteint pour cette classe. {montant} restent dus au dossier."
       }
     },
     "comptes": {

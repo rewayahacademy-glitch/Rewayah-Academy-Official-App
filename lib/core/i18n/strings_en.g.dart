@@ -23776,6 +23776,10 @@ class _Traductions$admin$groupes$paiements$en extends Traductions$admin$groupes$
 		one: '1 student of ${total} still has to pay.',
 		other: '${n} students of ${total} still have to pay.',
 	);
+	@override String get eteint => 'Payment is off for this class.';
+	@override String reste({required Object montant}) => '${montant} still owed on file';
+	@override String get pasEncore => 'Not requested yet';
+	@override String get pasEncorePhrase => 'No student owes a payment; some have nothing to pay yet.';
 }
 
 // Path: admin.offres.serveur
@@ -24427,6 +24431,9 @@ class _Traductions$admin$ficheEleve$paiement$en extends Traductions$admin$ficheE
 	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$en aVerifier = _Traductions$admin$ficheEleve$paiement$aVerifier$en._(_root);
 	@override String get echecTitre => 'Request not confirmed';
 	@override String get echecPhrase => 'We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again.';
+	@override String get eteintPastille => 'Not requested';
+	@override String get eteint => 'Payment is off for this class.';
+	@override String eteintReste({required Object montant}) => 'Payment is off for this class. ${montant} still owed on file.';
 }
 
 // Path: admin.comptes.retrait

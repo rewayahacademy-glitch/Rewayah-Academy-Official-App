@@ -75,6 +75,9 @@ enum EtatPaiementEleve {
   /// Rien n'est demande (acces offert, bourse entiere, classe sans paiement).
   exonere('exonere'),
 
+  /// Aucune facture encore (la classe attend son enseignant).
+  pasEncore('pas_encore'),
+
   /// Un paiement attend sa confirmation.
   enConfirmation('en_confirmation');
 
@@ -96,6 +99,7 @@ class PaiementEleveClasse {
     required this.prenom,
     required this.etat,
     required this.montant,
+    this.eteint = false,
   });
 
   /// Lit une ligne du serveur ; un etat inconnu leve, jamais devine.
@@ -110,6 +114,7 @@ class PaiementEleveClasse {
         orElse: () => throw FormatException('etat de paiement inconnu: $code'),
       ),
       montant: montantJson(j['montant'], 'montant'),
+      eteint: j['eteint'] == true,
     );
   }
 
@@ -122,8 +127,15 @@ class PaiementEleveClasse {
   /// Son etat.
   final EtatPaiementEleve etat;
 
-  /// Ce qui reste a payer.
+  /// Ce qui reste a payer ; [eteint] : une dette d'avant, gardee au dossier.
   final Montant montant;
+
+  /// Le paiement est eteint pour la classe de l'eleve : rien n'est demande.
+  final bool eteint;
+
+  /// Ce qui reste du au dossier d'un eleve a qui rien n'est demande.
+  bool get resteAuDossier =>
+      eteint && etat == EtatPaiementEleve.exonere && montant.mineur > 0;
 }
 
 /// La lecture du serveur.

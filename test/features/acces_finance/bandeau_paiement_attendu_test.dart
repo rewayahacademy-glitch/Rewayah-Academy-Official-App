@@ -7,9 +7,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/paiements_attendus.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/port_veille.dart';
+import 'package:rewayah_academy/core/fraicheur/veille_fraicheur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/acces_finance/bandeau_paiement_attendu.dart';
+import 'package:rewayah_academy/features/admin_groupes/paiements_classe.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/harnais.dart';
@@ -24,7 +27,101 @@ Map<String, Object?> _ligne({String? limite, bool ferme = false}) =>
       'ferme': ferme,
     };
 
+Map<String, Object?> _eleve(
+  String id,
+  String etat,
+  int mineur, {
+  required bool eteint,
+}) => <String, Object?>{
+  'eleveId': id,
+  'prenom': 'Maryam',
+  'etat': etat,
+  'eteint': eteint,
+  'montant': <String, Object?>{'mineur': mineur, 'devise': 'USD'},
+};
+
 void main() {
+  Future<String> classe(WidgetTester tester, List<Object?> lignes) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          sansPersonneConnectee(),
+          portPaiementsAttendusProvider.overrideWithValue(
+            PaiementsAttendusSupabase(
+              (String _, Map<String, dynamic>? _) async => lignes,
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          home: const Scaffold(body: PaiementsClasse(classeId: 'c1')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((RichText r) => r.text.toPlainText())
+        .join(' | ')
+        .replaceAll('\u00a0', ' ');
+  }
+
+  testWidgets('la direction : paiement eteint, la dette reste au dossier', (
+    WidgetTester tester,
+  ) async {
+    final String lu = await classe(tester, <Object?>[
+      _eleve('e1', 'exonere', 3300, eteint: true),
+      _eleve('e2', 'exonere', 0, eteint: true),
+    ]);
+    expect(lu, contains('Paiement éteint pour cette classe.'));
+    expect(lu, contains(r'33 $ restent dus au dossier'));
+    expect(lu, contains('Rien à payer'));
+    expect(lu, isNot(contains('à jour')));
+  });
+
+  testWidgets('la direction : classe sans enseignant, jamais « À jour »', (
+    WidgetTester tester,
+  ) async {
+    final String lu = await classe(tester, <Object?>[
+      _eleve('e1', 'pas_encore', 0, eteint: false),
+      _eleve('e2', 'exonere', 0, eteint: false),
+    ]);
+    expect(lu, contains('Pas encore demandé'));
+    expect(lu.toLowerCase(), isNot(contains('à jour')));
+  });
+
+  test('la veille relit ce qui reste a payer', () async {
+    int lectures = 0;
+    final ProviderContainer c = ProviderContainer(
+      overrides: <Override>[
+        sansPersonneConnectee(),
+        portPaiementsAttendusProvider.overrideWithValue(
+          PaiementsAttendusSupabase((String _, Map<String, dynamic>? _) async {
+            lectures++;
+            return <Object?>[];
+          }),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    final Map<FamilleLecture, List<void Function(Ref)>> veillees =
+        lecturesVeillees;
+    for (final FamilleLecture famille in <FamilleLecture>[
+      FamilleLecture.classes,
+      FamilleLecture.notifications,
+    ]) {
+      await c.read(paiementsAttendusProvider.future);
+      final int avant = lectures;
+      c.listen(paiementsAttendusProvider, (_, _) {});
+      final Ref ref = c.read(Provider<Ref>((Ref ref) => ref));
+      for (final void Function(Ref) relire in veillees[famille]!) {
+        relire(ref);
+      }
+      await c.read(paiementsAttendusProvider.future);
+      expect(lectures, greaterThan(avant), reason: famille.name);
+    }
+  });
+
   Future<void> monter(
     WidgetTester tester,
     Future<Object?> Function() rpc, {

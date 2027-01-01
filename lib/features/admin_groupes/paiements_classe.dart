@@ -52,6 +52,16 @@ class PaiementsClasse extends ConsumerWidget {
     }
     if (eleves == null || eleves.isEmpty) return const SizedBox.shrink();
     final int dus = eleves.where((PaiementEleveClasse e) => e.etat.du).length;
+    // « Tous les eleves sont a jour » ne se dit que si c'est vrai de chacun.
+    final String phrase = dus > 0
+        ? p.combien(n: dus, total: '${eleves.length}')
+        : eleves.every((PaiementEleveClasse e) => e.eteint)
+        ? p.eteint
+        : eleves.any(
+            (PaiementEleveClasse e) => e.etat == EtatPaiementEleve.pasEncore,
+          )
+        ? p.pasEncorePhrase
+        : p.personne;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -62,7 +72,7 @@ class PaiementsClasse extends ConsumerWidget {
         ),
         Ecart.vXs,
         Text(
-          dus == 0 ? p.personne : p.combien(n: dus, total: '${eleves.length}'),
+          phrase,
           key: const ValueKey<String>('classe-paiements-phrase'),
           style: AppPalette.of(context).inkMuted
               .applyTo(textes.bodyMedium ?? const TextStyle()),
@@ -83,7 +93,11 @@ class PaiementsClasse extends ConsumerWidget {
                       montant: formaterMontant(e.montant),
                     ),
                     EtatPaiementEleve.paye => p.paye,
+                    EtatPaiementEleve.exonere when e.resteAuDossier => p.reste(
+                      montant: formaterMontant(e.montant),
+                    ),
                     EtatPaiementEleve.exonere => p.rien,
+                    EtatPaiementEleve.pasEncore => p.pasEncore,
                     EtatPaiementEleve.enConfirmation => p.enConfirmation,
                   },
                   ton: switch (e.etat) {

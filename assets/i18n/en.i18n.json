@@ -7120,7 +7120,11 @@
         "rien": "Nothing to pay",
         "enConfirmation": "Payment being confirmed",
         "illisible": "Student payments cannot be read right now.",
-        "combien": {"one": "1 student of {total} still has to pay.", "other": "{n} students of {total} still have to pay."}
+        "combien": {"one": "1 student of {total} still has to pay.", "other": "{n} students of {total} still have to pay."},
+        "eteint": "Payment is off for this class.",
+        "reste": "{montant} still owed on file",
+        "pasEncore": "Not requested yet",
+        "pasEncorePhrase": "No student owes a payment; some have nothing to pay yet."
       }
     },
     "offres": {
@@ -8348,7 +8352,10 @@
           }
         },
         "echecTitre": "Request not confirmed",
-        "echecPhrase": "We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again."
+        "echecPhrase": "We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again.",
+        "eteintPastille": "Not requested",
+        "eteint": "Payment is off for this class.",
+        "eteintReste": "Payment is off for this class. {montant} still owed on file."
       }
     },
     "comptes": {

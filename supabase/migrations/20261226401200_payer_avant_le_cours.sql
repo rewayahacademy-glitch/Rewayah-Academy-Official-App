@@ -28,22 +28,25 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION private.fac_delai_jours() FROM PUBLIC, anon, authenticated;
 
--- L'instant ou le delai d'une facture finit : depuis son emission, jamais avant l'allumage du reglage.
-CREATE OR REPLACE FUNCTION private.fac_premier_limite(p_emise_le timestamptz)
+-- L'instant ou le delai d'une facture finit : depuis son emission, jamais avant l'allumage du reglage ni avant que le
+-- paiement soit redemande (classe rallumee, ou passage dans une classe allumee).
+CREATE OR REPLACE FUNCTION private.fac_premier_limite(p_eleve uuid, p_emise_le timestamptz)
 RETURNS timestamptz
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT greatest(p_emise_le, (SELECT (c.value #>> '{}')::timestamptz FROM public.app_config c
-                                WHERE c.key = 'paiement.premier_avant_cours_depuis'))
+                                WHERE c.key = 'paiement.premier_avant_cours_depuis'),
+                  private.fac_reprise(p_eleve))
          + pg_catalog.make_interval(days => private.fac_delai_jours());
 $$;
-REVOKE ALL ON FUNCTION private.fac_premier_limite(timestamptz) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.fac_premier_limite(uuid, timestamptz) FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION private.fac_etat_paiement(p_profil uuid)
 RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT CASE
+    WHEN private.sans_paiement(p_profil) THEN 'exonere'  -- R1 : la classe ne demande pas de paiement
     WHEN private.fac_eleve_suspendu(p_profil) THEN 'en_retard'
     WHEN private.fac_premier_exige()
          AND NOT private.fac_deja_paye(p_profil)
@@ -54,7 +57,7 @@ AS $$
                         AND private.fac_manque_jusqu_a(p_profil, f.mois) >= private.rch_minimum_carte()
                         AND NOT private.pav_ni_coupure(f.id, private.fac_aujourdhui())  -- PAV
                         AND NOT private.pause_ni_retard(f.id)  -- PAUSE
-                        AND private.fac_premier_limite(f.emise_le) < pg_catalog.clock_timestamp())
+                        AND private.fac_premier_limite(p_profil, f.emise_le) < pg_catalog.clock_timestamp())
       THEN 'en_retard'
     WHEN private.fac_bourse_couvre(p_profil, private.fac_mois_courant()) THEN 'exonere'
     WHEN EXISTS (SELECT 1 FROM public.factures_mensuelles f
@@ -185,7 +188,7 @@ AS $$
                      ELSE pg_catalog.to_char(pr.access_until AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') END,
     'seancesPayantesOuvertes', CASE WHEN x.ferme THEN false ELSE NULL END,
     'place', CASE WHEN x.ferme AND p_avec_cause THEN 'suspendu_paiement' ELSE NULL END,
-    'datePlace', CASE WHEN s.id IS NOT NULL AND p_avec_cause
+    'datePlace', CASE WHEN x.ferme AND s.id IS NOT NULL AND p_avec_cause
                       THEN pg_catalog.to_char(s.jour, 'YYYY-MM-DD') ELSE NULL END,
     'gereSonAcces', p_gere_son_acces)
     FROM public.profiles pr
@@ -210,10 +213,13 @@ BEGIN
              'mois', (SELECT coalesce(pg_catalog.jsonb_agg(m.j -> 'mois' ORDER BY m.j ->> 'mois'), '[]'::jsonb)
                         FROM pg_catalog.jsonb_array_elements(d.dette -> 'mois') AS m(j)),
              'limite', CASE WHEN private.fac_premier_exige() AND NOT private.fac_deja_paye(e.id) THEN
-                         (SELECT pg_catalog.to_char(private.fac_premier_limite(pg_catalog.min(f.emise_le)) AT TIME ZONE 'UTC',
-                                                    'YYYY-MM-DD"T"HH24:MI:SS"Z"')
-                            FROM public.factures_mensuelles f
-                           WHERE f.profile_id = e.id AND f.statut = 'a_financer' AND f.total_mineur > 0) END,
+                         -- Une date a venir seulement : ni une date passee, ni celle d'une facture pas encore emise.
+                         (SELECT pg_catalog.to_char(l.fin AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+                            FROM (SELECT private.fac_premier_limite(e.id, pg_catalog.min(f.emise_le)) AS fin
+                                    FROM public.factures_mensuelles f
+                                   WHERE f.profile_id = e.id AND f.statut = 'a_financer' AND f.total_mineur > 0
+                                  HAVING pg_catalog.count(*) > 0) l
+                           WHERE l.fin > pg_catalog.clock_timestamp()) END,
              'ferme', NOT private.acces_paye(e.id))
            ORDER BY pg_catalog.lower(e.first_name), e.id)
       FROM public.profiles e
@@ -243,8 +249,14 @@ BEGIN
              'eleveId', m.student_id, 'prenom', p.first_name,
              'etat', CASE WHEN private.fac_paiement_en_attente(m.student_id) THEN 'en_confirmation'
                           -- Rien a payer (premiere facture nulle) : jamais « 0 $ a payer ».
-                          WHEN x.etat = 'a_payer' AND (x.dette ->> 'totalMineur')::bigint < private.rch_minimum_carte() THEN 'paye'
+                          -- Aucune facture encore (classe sans enseignant) : ni « a jour », ni « a payer ».
+                          WHEN x.etat = 'a_payer' AND (x.dette ->> 'totalMineur')::bigint < private.rch_minimum_carte()
+                            THEN CASE WHEN EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                                                    WHERE f.profile_id = m.student_id AND f.statut <> 'annulee')
+                                      THEN 'paye' ELSE 'pas_encore' END
                           ELSE x.etat END,
+             -- Paiement eteint : ce montant est une dette d'avant, gardee au dossier, demandee a personne.
+             'eteint', private.sans_paiement(m.student_id),
              'montant', x.dette -> 'total')
            ORDER BY pg_catalog.lower(p.first_name), m.student_id)
       FROM public.groupe_membres m

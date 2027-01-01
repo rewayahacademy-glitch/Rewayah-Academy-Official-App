@@ -675,6 +675,8 @@ class PaiementFiche {
     this.remise,
     this.tropPercu,
     this.aVerifier = const <PaiementAVerifierFiche>[],
+    this.eteint = false,
+    this.resteAuDossier,
   });
 
   /// Lit le bloc `paiement` ; nul quand le serveur ne le rend pas (serveur
@@ -714,7 +716,12 @@ class PaiementFiche {
       dejaPaye: json['deja_paye'] == true,
       facture: facture,
       remise: remise,
-      tropPercu: _tropPercu(json['trop_percu']),
+      tropPercu: _somme(json['trop_percu']),
+      eteint: json['paiement_eteint'] is Map,
+      resteAuDossier: switch (json['paiement_eteint']) {
+        {'reste': final Object? reste} => _somme(reste),
+        _ => null,
+      },
       aVerifier: <PaiementAVerifierFiche>[
         if (json['a_verifier'] case final List<Object?> liste)
           for (final Object? v in liste) ?PaiementAVerifierFiche.depuisJson(v),
@@ -722,8 +729,8 @@ class PaiementFiche {
     );
   }
 
-  /// Le trop-percu a rendre a la famille (somme lue du serveur), ou `null`.
-  static Montant? _tropPercu(Object? v) {
+  /// Une somme lue du serveur, ou `null` : rien, ou illisible.
+  static Montant? _somme(Object? v) {
     if (v is! Map || v['mineur'] is! num) return null;
     final int mineur = (v['mineur'] as num).toInt();
     final String? devise = _texte(v['devise']);
@@ -736,6 +743,12 @@ class PaiementFiche {
 
   /// Ce que la famille a paye en trop et qu'il reste a lui rendre, ou `null`.
   final Montant? tropPercu;
+
+  /// Le paiement est eteint pour la classe de l'eleve : rien n'est demande.
+  final bool eteint;
+
+  /// La dette d'avant, gardee au dossier tant que le paiement est eteint.
+  final Montant? resteAuDossier;
 
   /// L'etat, deduit par le serveur.
   final EtatPaiementEleve etat;

@@ -29,7 +29,20 @@ L'allumage écrit sa date (`paiement.premier_avant_cours_depuis`), prévient les
 migrations `20261226401000` à `20261226401400` installées, et l'interrupteur « Paiement demandé » éteint sur les classes qui
 ne doivent rien demander. Éteindre : la même écriture avec `'false'` ; plus rien ne se ferme.
 
-**La règle d'une classe sans paiement** : `private.sans_paiement(eleve)`, lue par l'émission des factures, les
-relances, les coupures et ce que la famille lit. Éteindre annule, avec sa phrase, la facture encore à payer du mois en cours ;
-une dette d'un mois passé reste écrite, sans relance ni coupure. Rallumer demande le mois en cours. Non tranché : un frère
-ou une sœur dans une classe sans paiement garde son rang de famille, donc la remise des autres ne bouge pas.
+**La règle d'une classe sans paiement** (relecture du 01/01/2027) :
+
+1. **Il entre, toujours.** Un élève dont la classe ne demande pas de paiement entre, même avec un ancien impayé ou une entrée
+   coupée : la coupure est levée à l'extinction et au transfert. La dette d'avant n'est ni effacée ni demandée. La direction
+   la lit (« Paiement éteint pour cette classe. 33 $ restent dus au dossier. ») ; la famille ne lit ni « Accès suspendu » ni
+   « Payer ». Dans deux classes, une seule qui demande un paiement suffit pour qu'il soit demandé.
+2. **Un mois passé en classe éteinte n'est jamais facturé**, même si l'élève en sort ou si la classe se ferme. Dans un même
+   mois, une présence en classe allumée rend le mois facturable. La facture déjà émise pour un mois qui ne l'est plus est
+   annulée avec sa phrase, jamais effacée.
+3. **Trois jours pleins à la reprise** : classe rallumée, ou passage dans une classe allumée. Rien ne se ferme à l'instant ;
+   une dette déjà écrite se dit une fois à la famille ; aucune date passée n'est affichée.
+
+`private.sans_paiement(eleve)` dit la classe d'aujourd'hui, `private.cl_adhesion_facturable` la classe du mois,
+`private.fac_reprise(eleve)` le début des trois jours.
+
+**Vu, pas construit** : la levée de la coupure est silencieuse (l'avis « L'accès est rétabli : le paiement est reçu » serait
+faux) ; un frère ou une sœur dans une classe sans paiement garde son rang de famille, donc la remise des autres ne bouge pas.

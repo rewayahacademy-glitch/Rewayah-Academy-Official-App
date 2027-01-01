@@ -17,11 +17,13 @@ import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/capacites/classes_foyer_supabase.dart';
 import 'package:rewayah_academy/core/capacites/consentements_supabase.dart';
+import 'package:rewayah_academy/core/capacites/paiements_attendus.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille, EtatCompteRendu;
 import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/classes_attente_foyer.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart' show isolerSens;
@@ -59,6 +61,7 @@ import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
+import 'package:rewayah_academy/features/acces_finance/bandeau_paiement_attendu.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
@@ -489,6 +492,40 @@ void main() {
             .matchedLocation,
         Routes.tcBibliotheque,
       );
+    });
+
+    testWidgets('deux enfants doivent : l accueil dit la dette de chacun, '
+        'celle de l enfant choisi d abord', (WidgetTester tester) async {
+      PaiementAttendu doit(String id, int mineur) => PaiementAttendu(
+        eleveId: id,
+        montant: Montant(mineur, 'USD'),
+        mois: <DateTime>[DateTime(2026, 9)],
+        ferme: false,
+      );
+      await _monter(
+        tester,
+        taille: const Size(390, 2400),
+        autres: <Override>[
+          paiementsAttendusProvider.overrideWith(
+            (Ref _) async => <String, PaiementAttendu>{
+              _a2: doit(_a2, 3300),
+              _a1: doit(_a1, 5500),
+            },
+          ),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(
+        tester
+            .widgetList<BandeauPaiementAttendu>(
+              find.byType(BandeauPaiementAttendu),
+            )
+            .map((BandeauPaiementAttendu b) => b.eleveId)
+            .take(2),
+        <String>[_a1, _a2],
+      );
+      expect(find.byKey(BandeauPaiementAttendu.cle), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('changer de profil met a jour la carte ; sans classe, '
