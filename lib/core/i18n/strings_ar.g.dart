@@ -20627,7 +20627,7 @@ class _Traductions$absenceEleve$planning$ar extends Traductions$absenceEleve$pla
 		many: '⁨${n}⁩ طالبًا غائبون وقد أبلغوا مسبقًا: الدرس قائم',
 		other: '⁨${n}⁩ طالب غائبون وقد أبلغوا مسبقًا: الدرس قائم',
 	);
-	@override String get pasDeCours => 'لا درس: الطالب غائب وقد أبلغ مسبقًا. لم يُحسب أجر لأن الدرس لم ينعقد.';
+	@override String get pasDeCours => 'لا درس: الطالب غائب وقد أبلغ مسبقًا. لم تُحسب مكافأة لأن الدرس لم ينعقد.';
 	@override String get aVenir => 'لا درس: الطالب غائب وقد أبلغ مسبقًا.';
 }
 
