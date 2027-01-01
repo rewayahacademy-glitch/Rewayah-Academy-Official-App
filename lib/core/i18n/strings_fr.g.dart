@@ -1977,6 +1977,7 @@ class Traductions$eleveConnexion$fr {
 	late final Traductions$eleveConnexion$profils$fr profils = Traductions$eleveConnexion$profils$fr.internal(_root);
 	late final Traductions$eleveConnexion$pin$fr pin = Traductions$eleveConnexion$pin$fr.internal(_root);
 	late final Traductions$eleveConnexion$saisie$fr saisie = Traductions$eleveConnexion$saisie$fr.internal(_root);
+	late final Traductions$eleveConnexion$ouvert$fr ouvert = Traductions$eleveConnexion$ouvert$fr.internal(_root);
 	late final Traductions$eleveConnexion$lecteur$fr lecteur = Traductions$eleveConnexion$lecteur$fr.internal(_root);
 	late final Traductions$eleveConnexion$refus$fr refus = Traductions$eleveConnexion$refus$fr.internal(_root);
 }
@@ -11156,8 +11157,8 @@ class Traductions$connexion$feuilleAppareil$fr {
 	/// fr: 'Un QR code et un code de six caractères s'affichent, avec leur heure de fin.'
 	String get etape3 => 'Un QR code et un code de six caractères s\'affichent, avec leur heure de fin.';
 
-	/// fr: 'Sur l'appareil de l'élève, scannez le QR code ou saisissez le code.'
-	String get etape4 => 'Sur l\'appareil de l\'élève, scannez le QR code ou saisissez le code.';
+	/// fr: 'Avec l'appareil photo de l'appareil de l'élève, visez le QR code : la page s'ouvre toute seule. Entrez-y le code.'
+	String get etape4 => 'Avec l\'appareil photo de l\'appareil de l\'élève, visez le QR code : la page s\'ouvre toute seule. Entrez-y le code.';
 
 	/// fr: 'Le nombre d'appareils par élève est limité. Si la limite est atteinte, retirez-en un depuis Foyer, Appareils du foyer.'
 	String get plafond => 'Le nombre d\'appareils par élève est limité. Si la limite est atteinte, retirez-en un depuis Foyer, Appareils du foyer.';
@@ -12396,11 +12397,14 @@ class Traductions$appareils$emetteur$fr {
 	/// fr: 'Sur l'autre appareil'
 	String get consigneTitre => 'Sur l\'autre appareil';
 
-	/// fr: 'Ouvrez {adresse}, touchez « Connecter l'appareil d'un élève », puis scannez ce QR ou saisissez le code.'
-	String consigne({required Object adresse}) => 'Ouvrez ${adresse}, touchez « Connecter l\'appareil d\'un élève », puis scannez ce QR ou saisissez le code.';
+	/// fr: 'Ouvrez l'appareil photo et visez ce QR code. La page s'ouvre toute seule : il ne reste qu'à entrer le code.'
+	String get consigne => 'Ouvrez l\'appareil photo et visez ce QR code. La page s\'ouvre toute seule : il ne reste qu\'à entrer le code.';
 
-	/// fr: 'QR de connexion. Le même code est aussi écrit sur cet écran, à saisir si l'appareil ne lit pas le QR.'
-	String get libelleQr => 'QR de connexion. Le même code est aussi écrit sur cet écran, à saisir si l\'appareil ne lit pas le QR.';
+	/// fr: 'Sans appareil photo : ouvrez {adresse}, touchez « Connecter l'appareil d'un élève », puis saisissez le code.'
+	String sansCamera({required Object adresse}) => 'Sans appareil photo : ouvrez ${adresse}, touchez « Connecter l\'appareil d\'un élève », puis saisissez le code.';
+
+	/// fr: 'QR code qui ouvre la page de connexion sur l'autre appareil. Le code à entrer est écrit sur cet écran.'
+	String get libelleQr => 'QR code qui ouvre la page de connexion sur l\'autre appareil. Le code à entrer est écrit sur cet écran.';
 
 	late final Traductions$appareils$emetteur$ici$fr ici = Traductions$appareils$emetteur$ici$fr.internal(_root);
 
@@ -12429,6 +12433,7 @@ class Traductions$appareils$emetteur$fr {
 	late final Traductions$appareils$emetteur$confirme$fr confirme = Traductions$appareils$emetteur$confirme$fr.internal(_root);
 	late final Traductions$appareils$emetteur$expire$fr expire = Traductions$appareils$emetteur$expire$fr.internal(_root);
 	late final Traductions$appareils$emetteur$remplace$fr remplace = Traductions$appareils$emetteur$remplace$fr.internal(_root);
+	late final Traductions$appareils$emetteur$bloque$fr bloque = Traductions$appareils$emetteur$bloque$fr.internal(_root);
 	late final Traductions$appareils$emetteur$dejaActif$fr dejaActif = Traductions$appareils$emetteur$dejaActif$fr.internal(_root);
 	late final Traductions$appareils$emetteur$horsLigne$fr horsLigne = Traductions$appareils$emetteur$horsLigne$fr.internal(_root);
 	late final Traductions$appareils$emetteur$erreur$fr erreur = Traductions$appareils$emetteur$erreur$fr.internal(_root);
@@ -13873,6 +13878,12 @@ class Traductions$eleveConnexion$saisie$fr {
 	/// fr: 'Saisissez le code de six caractères affiché sous le QR code, sur l'appareil du tuteur.'
 	String get phrase => 'Saisissez le code de six caractères affiché sous le QR code, sur l\'appareil du tuteur.';
 
+	/// fr: 'Cet appareil sera celui {dePrenom}. Entrez le code de six caractères affiché sous le QR code, sur l'appareil du tuteur.'
+	String phraseQr({required Object dePrenom}) => 'Cet appareil sera celui ${dePrenom}. Entrez le code de six caractères affiché sous le QR code, sur l\'appareil du tuteur.';
+
+	/// fr: 'de l'élève'
+	String get eleve => 'de l\'élève';
+
 	/// fr: 'Code'
 	String get champ => 'Code';
 
@@ -13887,6 +13898,30 @@ class Traductions$eleveConnexion$saisie$fr {
 
 	/// fr: 'Le code pourra être vérifié au retour du réseau.'
 	String get horsLigne => 'Le code pourra être vérifié au retour du réseau.';
+}
+
+// Path: eleveConnexion.ouvert
+class Traductions$eleveConnexion$ouvert$fr {
+	Traductions$eleveConnexion$ouvert$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un compte est déjà ouvert ici'
+	String get titre => 'Un compte est déjà ouvert ici';
+
+	/// fr: 'Cet appareil est connecté au compte {compte}. Si vous entrez le code {dePrenom}, ce compte se fermera ici. Il n'est pas supprimé : il se rouvre quand on veut.'
+	String phrase({required Object compte, required Object dePrenom}) => 'Cet appareil est connecté au compte ${compte}. Si vous entrez le code ${dePrenom}, ce compte se fermera ici. Il n\'est pas supprimé : il se rouvre quand on veut.';
+
+	/// fr: 'Cet appareil est connecté à un compte. Si vous entrez le code {dePrenom}, ce compte se fermera ici. Il n'est pas supprimé : il se rouvre quand on veut.'
+	String phraseSansCompte({required Object dePrenom}) => 'Cet appareil est connecté à un compte. Si vous entrez le code ${dePrenom}, ce compte se fermera ici. Il n\'est pas supprimé : il se rouvre quand on veut.';
+
+	/// fr: 'Entrer le code {dePrenom}'
+	String continuer({required Object dePrenom}) => 'Entrer le code ${dePrenom}';
+
+	/// fr: 'Garder ce compte'
+	String get garder => 'Garder ce compte';
 }
 
 // Path: eleveConnexion.lecteur
@@ -13914,15 +13949,6 @@ class Traductions$eleveConnexion$lecteur$fr {
 
 	/// fr: 'Saisir le code'
 	String get saisir => 'Saisir le code';
-
-	/// fr: 'Scanner à nouveau'
-	String get scannerANouveau => 'Scanner à nouveau';
-
-	/// fr: 'Vérification du code'
-	String get verificationTitre => 'Vérification du code';
-
-	/// fr: 'La caméra est arrêtée pendant la vérification.'
-	String get verificationPhrase => 'La caméra est arrêtée pendant la vérification.';
 
 	/// fr: 'Caméra non autorisée'
 	String get refuseeTitre => 'Caméra non autorisée';
@@ -13980,6 +14006,24 @@ class Traductions$eleveConnexion$refus$fr {
 
 	/// fr: 'Ce code n'existe pas, ou un code plus récent l'a remplacé. Vérifiez-le, ou affichez un nouveau code sur l'appareil du tuteur.'
 	String get inconnu => 'Ce code n\'existe pas, ou un code plus récent l\'a remplacé. Vérifiez-le, ou affichez un nouveau code sur l\'appareil du tuteur.';
+
+	/// fr: 'Ce n'est pas le bon code. Vérifiez-le sur l'appareil du tuteur.'
+	String get faux => 'Ce n\'est pas le bon code. Vérifiez-le sur l\'appareil du tuteur.';
+
+	/// fr: 'Ce n'est pas le bon code. Encore une erreur et il faudra afficher un nouveau code.'
+	String get fauxDernier => 'Ce n\'est pas le bon code. Encore une erreur et il faudra afficher un nouveau code.';
+
+	/// fr: 'Trop de mauvais codes'
+	String get bloqueTitre => 'Trop de mauvais codes';
+
+	/// fr: 'Ce code ne marche plus. Affichez un nouveau code sur l'appareil du tuteur, puis visez le nouveau QR code.'
+	String get bloque => 'Ce code ne marche plus. Affichez un nouveau code sur l\'appareil du tuteur, puis visez le nouveau QR code.';
+
+	/// fr: 'Un code plus récent existe'
+	String get remplaceTitre => 'Un code plus récent existe';
+
+	/// fr: 'Un nouveau code a été affiché après celui-ci. Visez le nouveau QR code, sur l'appareil du tuteur.'
+	String get remplace => 'Un nouveau code a été affiché après celui-ci. Visez le nouveau QR code, sur l\'appareil du tuteur.';
 
 	/// fr: 'Code expiré'
 	String get expireTitre => 'Code expiré';
@@ -41916,6 +41960,21 @@ class Traductions$appareils$emetteur$remplace$fr {
 
 	/// fr: 'Un nouveau code a été demandé pour cet élève, ici ou sur un autre appareil. Celui-ci ne marche plus.'
 	String get phrase => 'Un nouveau code a été demandé pour cet élève, ici ou sur un autre appareil. Celui-ci ne marche plus.';
+}
+
+// Path: appareils.emetteur.bloque
+class Traductions$appareils$emetteur$bloque$fr {
+	Traductions$appareils$emetteur$bloque$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce code ne marche plus'
+	String get titre => 'Ce code ne marche plus';
+
+	/// fr: 'Trop de mauvais codes ont été entrés sur l'autre appareil. Générez un nouveau code, puis visez le nouveau QR code.'
+	String get phrase => 'Trop de mauvais codes ont été entrés sur l\'autre appareil. Générez un nouveau code, puis visez le nouveau QR code.';
 }
 
 // Path: appareils.emetteur.dejaActif

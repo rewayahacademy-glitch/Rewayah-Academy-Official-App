@@ -1,4 +1,5 @@
 import '../../features/demo/mode_demonstration.dart';
+import '../appairage/adresse_appareil.dart';
 import '../apprendre/documents_apprendre.dart';
 import '../config/env.dart';
 import '../domain/enums.dart';
@@ -134,6 +135,13 @@ String? deciderRedirection({
   // l'application : sans connexion, connecte, en attente ou suspendu. Elle
   // ne montre que le chemin de l'ecran d'accueil.
   if (_dansLeSousArbre(cheminDemande, Routes.installer)) {
+    return null;
+  }
+
+  // Le QR d'un tuteur, filme avec l'appareil photo : la page du code s'ouvre
+  // quel que soit le compte deja ouvert ici, et le dit. Un renvoi a l'accueil
+  // perdrait le geste sans un mot. Sans reference, la regle commune.
+  if (AdresseAppareil.reference(Uri.tryParse(cheminComplet ?? '')) != null) {
     return null;
   }
 

@@ -1192,6 +1192,7 @@ class _Traductions$eleveConnexion$ar extends Traductions$eleveConnexion$fr {
 	@override late final _Traductions$eleveConnexion$profils$ar profils = _Traductions$eleveConnexion$profils$ar._(_root);
 	@override late final _Traductions$eleveConnexion$pin$ar pin = _Traductions$eleveConnexion$pin$ar._(_root);
 	@override late final _Traductions$eleveConnexion$saisie$ar saisie = _Traductions$eleveConnexion$saisie$ar._(_root);
+	@override late final _Traductions$eleveConnexion$ouvert$ar ouvert = _Traductions$eleveConnexion$ouvert$ar._(_root);
 	@override late final _Traductions$eleveConnexion$lecteur$ar lecteur = _Traductions$eleveConnexion$lecteur$ar._(_root);
 	@override late final _Traductions$eleveConnexion$refus$ar refus = _Traductions$eleveConnexion$refus$ar._(_root);
 }
@@ -11239,11 +11240,27 @@ class _Traductions$eleveConnexion$saisie$ar extends Traductions$eleveConnexion$s
 	// Translations
 	@override String get titre => 'ربط هذا الجهاز';
 	@override String get phrase => 'أدخل الرمز المكوَّن من ستة أحرف المعروض تحت رمز QR، على جهاز وليّ الأمر.';
+	@override String phraseQr({required Object dePrenom}) => 'سيصبح هذا الجهاز جهاز ⁨${dePrenom}⁩. أدخل الرمز المكوَّن من ستة أحرف، المعروض تحت رمز QR على جهاز وليّ الأمر.';
+	@override String get eleve => 'الطالب';
 	@override String get champ => 'الرمز';
 	@override String get aide => 'أرقام من 2 إلى 9 وحروف لاتينية، دون I ولا O.';
 	@override String get valider => 'ربط الجهاز';
 	@override String get scanner => 'مسح رمز QR';
 	@override String get horsLigne => 'لا اتصال بالإنترنت. يمكن التحقق من الرمز عند عودة الشبكة.';
+}
+
+// Path: eleveConnexion.ouvert
+class _Traductions$eleveConnexion$ouvert$ar extends Traductions$eleveConnexion$ouvert$fr {
+	_Traductions$eleveConnexion$ouvert$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'يوجد حساب مفتوح هنا';
+	@override String phrase({required Object compte, required Object dePrenom}) => 'هذا الجهاز متصل بحساب ⁨${compte}⁩. إن أدخلت رمز ⁨${dePrenom}⁩ فسيُغلق هذا الحساب هنا. لن يُحذف، ويمكن فتحه من جديد في أي وقت.';
+	@override String phraseSansCompte({required Object dePrenom}) => 'هذا الجهاز متصل بحساب. إن أدخلت رمز ⁨${dePrenom}⁩ فسيُغلق هذا الحساب هنا. لن يُحذف، ويمكن فتحه من جديد في أي وقت.';
+	@override String continuer({required Object dePrenom}) => 'إدخال رمز ⁨${dePrenom}⁩';
+	@override String get garder => 'الإبقاء على هذا الحساب';
 }
 
 // Path: eleveConnexion.lecteur
@@ -11259,9 +11276,6 @@ class _Traductions$eleveConnexion$lecteur$ar extends Traductions$eleveConnexion$
 	@override String get libelleApercu => 'عرض الكاميرا';
 	@override String get contenuInvalide => 'رمز QR هذا ليس رمز ربط من Rewayah. وجّه الكاميرا نحو الرمز الذي يعرضه وليّ الأمر.';
 	@override String get saisir => 'إدخال الرمز';
-	@override String get scannerANouveau => 'المسح من جديد';
-	@override String get verificationTitre => 'جارٍ التحقق من الرمز';
-	@override String get verificationPhrase => 'الكاميرا متوقفة أثناء التحقق.';
 	@override String get refuseeTitre => 'الكاميرا غير مسموح بها';
 	@override String get refuseePhrase => 'لقراءة رمز QR، اسمح بالكاميرا. يمكنك أيضًا إدخال الرمز المعروض تحت رمز QR.';
 	@override String get refuseeAction => 'السماح بالكاميرا';
@@ -11287,6 +11301,12 @@ class _Traductions$eleveConnexion$refus$ar extends Traductions$eleveConnexion$re
 	@override String get format => 'الرمز ستة أحرف: أرقام من 2 إلى 9 وحروف لاتينية، دون I ولا O.';
 	@override String get inconnuTitre => 'رمز غير معروف';
 	@override String get inconnu => 'هذا الرمز غير موجود، أو حلّ محله رمز أحدث. تحقّق منه، أو اعرض رمزًا جديدًا على جهاز وليّ الأمر.';
+	@override String get faux => 'الرمز غير صحيح. راجعه على جهاز وليّ الأمر.';
+	@override String get fauxDernier => 'الرمز غير صحيح. إن أخطأت مرة أخرى فستحتاج إلى رمز جديد.';
+	@override String get bloqueTitre => 'رموز خاطئة كثيرة';
+	@override String get bloque => 'لم يعد هذا الرمز يعمل. اعرض رمزًا جديدًا على جهاز وليّ الأمر، ثم وجّه الكاميرا نحو رمز QR الجديد.';
+	@override String get remplaceTitre => 'يوجد رمز أحدث';
+	@override String get remplace => 'عُرض رمز جديد بعد هذا الرمز. وجّه الكاميرا نحو رمز QR الجديد على جهاز وليّ الأمر.';
 	@override String get expireTitre => 'رمز منتهي الصلاحية';
 	@override String get expire => 'هذا الرمز لم يعد صالحًا. اعرض رمزًا جديدًا على جهاز وليّ الأمر.';
 	@override String get dejaUtiliseTitre => 'رمز مستخدَم';
@@ -11566,8 +11586,9 @@ class _Traductions$appareils$emetteur$ar extends Traductions$appareils$emetteur$
 	@override String get titre => 'ربط جهاز';
 	@override String pourEleve({required Object prenom}) => 'لـ⁨${prenom}⁩';
 	@override String get consigneTitre => 'على الجهاز الآخر';
-	@override String consigne({required Object adresse}) => 'افتح ⁨${adresse}⁩، والمس «ربط جهاز طالب»، ثم امسح رمز QR هذا أو أدخل الرمز.';
-	@override String get libelleQr => 'رمز QR للربط. الرمز نفسه مكتوب أيضًا على هذه الشاشة، لإدخاله إن لم يقرأ الجهاز رمز QR.';
+	@override String get consigne => 'افتح الكاميرا ووجّهها نحو رمز QR هذا. تُفتح الصفحة وحدها، ولا يبقى إلا إدخال الرمز.';
+	@override String sansCamera({required Object adresse}) => 'ليس في الجهاز كاميرا؟ افتح ⁨${adresse}⁩، والمس «ربط جهاز طالب»، ثم أدخل الرمز.';
+	@override String get libelleQr => 'رمز QR يفتح صفحة الربط على الجهاز الآخر. الرمز المطلوب إدخاله مكتوب على هذه الشاشة.';
 	@override late final _Traductions$appareils$emetteur$ici$ar ici = _Traductions$appareils$emetteur$ici$ar._(_root);
 	@override String get codeManuel => 'الرمز للإدخال';
 	@override String codeLu({required Object code}) => 'الرمز للإدخال: ⁨${code}⁩';
@@ -11580,6 +11601,7 @@ class _Traductions$appareils$emetteur$ar extends Traductions$appareils$emetteur$
 	@override late final _Traductions$appareils$emetteur$confirme$ar confirme = _Traductions$appareils$emetteur$confirme$ar._(_root);
 	@override late final _Traductions$appareils$emetteur$expire$ar expire = _Traductions$appareils$emetteur$expire$ar._(_root);
 	@override late final _Traductions$appareils$emetteur$remplace$ar remplace = _Traductions$appareils$emetteur$remplace$ar._(_root);
+	@override late final _Traductions$appareils$emetteur$bloque$ar bloque = _Traductions$appareils$emetteur$bloque$ar._(_root);
 	@override late final _Traductions$appareils$emetteur$dejaActif$ar dejaActif = _Traductions$appareils$emetteur$dejaActif$ar._(_root);
 	@override late final _Traductions$appareils$emetteur$horsLigne$ar horsLigne = _Traductions$appareils$emetteur$horsLigne$ar._(_root);
 	@override late final _Traductions$appareils$emetteur$erreur$ar erreur = _Traductions$appareils$emetteur$erreur$ar._(_root);
@@ -11741,7 +11763,7 @@ class _Traductions$connexion$feuilleAppareil$ar extends Traductions$connexion$fe
 	@override String get etape1 => 'على جهازك، افتح «الأسرة»، ثم «أجهزة الأسرة».';
 	@override String get etape2 => 'المس ملف الطالب، ثم «ربط جهاز».';
 	@override String get etape3 => 'يظهر رمز QR ورمز من ستة أحرف، مع وقت انتهائهما.';
-	@override String get etape4 => 'على جهاز الطالب، امسح رمز QR أو أدخل الرمز.';
+	@override String get etape4 => 'وجّه كاميرا جهاز الطالب نحو رمز QR: تُفتح الصفحة وحدها. أدخل فيها الرمز.';
 	@override String get plafond => 'عدد الأجهزة لكل طالب محدود. إن بلغت الحد، أزل أحدها من «الأسرة»، «أجهزة الأسرة».';
 	@override String get saisir => 'إدخال الرمز';
 	@override String get fermer => 'إغلاق';
@@ -29464,6 +29486,17 @@ class _Traductions$appareils$emetteur$remplace$ar extends Traductions$appareils$
 	// Translations
 	@override String get titre => 'استُبدل هذا الرمز';
 	@override String get phrase => 'طُلب رمز جديد لهذا الطالب، هنا أو على جهاز آخر. هذا الرمز لم يعد يعمل.';
+}
+
+// Path: appareils.emetteur.bloque
+class _Traductions$appareils$emetteur$bloque$ar extends Traductions$appareils$emetteur$bloque$fr {
+	_Traductions$appareils$emetteur$bloque$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'لم يعد هذا الرمز يعمل';
+	@override String get phrase => 'أُدخلت رموز خاطئة كثيرة على الجهاز الآخر. أنشئ رمزًا جديدًا، ثم وجّه الكاميرا نحو رمز QR الجديد.';
 }
 
 // Path: appareils.emetteur.dejaActif

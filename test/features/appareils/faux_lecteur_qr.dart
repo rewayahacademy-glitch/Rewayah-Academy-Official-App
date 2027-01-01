@@ -83,6 +83,21 @@ class FauxServiceEnfantPilote implements ServiceEnfant {
   /// Le refus a lever a la place de [reponse].
   MotifRefusAppairage? refus;
 
+  /// Vrai : le refus dit qu'il ne reste qu'un essai.
+  bool dernierEssai = false;
+
+  /// Ce que le serveur dit de la demande d'un QR ; `null` : il ne repond pas.
+  DemandeAppareil? etat = const DemandeAppareil(prenom: 'Amina');
+
+  /// Les references recues, a la lecture puis avec le code.
+  final List<String?> references = <String?>[];
+
+  @override
+  Future<DemandeAppareil> demande(String reference) async {
+    references.add(reference);
+    return etat ?? (throw const AppairageRefuse(MotifRefusAppairage.horsLigne));
+  }
+
   /// Tant qu'il n'est pas complete, [appairer] ne rend pas la main.
   Completer<void>? attente;
 
@@ -97,15 +112,17 @@ class FauxServiceEnfantPilote implements ServiceEnfant {
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async {
     codesRecus.add(code);
+    references.add(reference);
     final Completer<void>? a = attente;
     if (a != null) {
       await a.future;
     }
     final MotifRefusAppairage? motif = refus;
     if (motif != null) {
-      throw AppairageRefuse(motif);
+      throw AppairageRefuse(motif, dernierEssai: dernierEssai);
     }
     return reponse;
   }

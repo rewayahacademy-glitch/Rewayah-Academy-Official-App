@@ -42,6 +42,7 @@ class _Serveur extends Fake implements ServiceEnfant {
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async => const AppairageReussi(
     profilId: 'p1',
     prenom: 'Adam',

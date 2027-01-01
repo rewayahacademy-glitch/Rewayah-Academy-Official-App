@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../../core/appairage/adresse_appareil.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/appairage/service_enfant.dart';
 import '../../core/appairage/statut_code_appairage.dart';
@@ -72,6 +73,9 @@ enum EtapeEmetteur {
   /// Perime par une nouvelle demande.
   remplace,
 
+  /// Ferme par trop de mauvais codes sur l'autre appareil.
+  bloque,
+
   /// La demande a echoue.
   erreur,
 
@@ -116,8 +120,8 @@ enum MotifErreurEmetteur {
   }
 }
 
-/// L'emetteur QR : le telephone du tuteur AFFICHE le code, l'appareil de
-/// l'eleve le LIT ou le saisit (C05 section 1).
+/// L'emetteur QR : l'appareil photo de l'eleve ouvre la page avec le QR, puis on
+/// y entre le code, ecrit ici seulement (C05 section 1).
 ///
 /// Le code n'existe qu'ici : la base n'en garde que l'empreinte et aucune
 /// requete ne peut le relire. D'ou trois regles :
@@ -412,6 +416,10 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
             _scrutation?.cancel();
             _code = null;
             _etape = EtapeEmetteur.remplace;
+          case StatutCode.bloque:
+            _scrutation?.cancel();
+            _code = null;
+            _etape = EtapeEmetteur.bloque;
           case StatutCode.expire:
             _expirer();
         }
@@ -472,6 +480,7 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
       await connecterDepuisEcran(
         ref,
         code.code,
+        reference: code.reference,
       ).timeout(EleveConnexionPage.delaiOuverture);
     } on Object catch (erreur) {
       if (!mounted) return;
@@ -612,6 +621,7 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
         }
         return _VueActive(
           code: code.code,
+          lien: AdresseAppareil.lien(adresseApplication(), code.reference),
           heure: _heure(code.expireA),
           restant: _mmss(code.restantA(_maintenant)),
           suiviIndisponible: _suiviIndisponible,
@@ -654,6 +664,16 @@ class _AppairagePageState extends ConsumerState<AppairagePage>
           ton: TonEtat.neutre,
           titre: t.appareils.emetteur.remplace.titre,
           phrase: t.appareils.emetteur.remplace.phrase,
+          libelleAction: t.appareils.regenerer,
+          onAction: () => unawaited(_creer()),
+          enCours: _enCours,
+        );
+      case EtapeEmetteur.bloque:
+        return _Resultat(
+          icone: AppIcons.verrou,
+          ton: TonEtat.avertissement,
+          titre: t.appareils.emetteur.bloque.titre,
+          phrase: t.appareils.emetteur.bloque.phrase,
           libelleAction: t.appareils.regenerer,
           onAction: () => unawaited(_creer()),
           enCours: _enCours,
@@ -890,6 +910,7 @@ abstract final class _Mesures {
 class _VueActive extends StatelessWidget {
   const _VueActive({
     required this.code,
+    required this.lien,
     required this.heure,
     required this.restant,
     required this.suiviIndisponible,
@@ -897,6 +918,9 @@ class _VueActive extends StatelessWidget {
   });
 
   final String code;
+
+  /// L'adresse que porte le QR.
+  final String lien;
   final String heure;
   final String restant;
   final bool suiviIndisponible;
@@ -926,7 +950,7 @@ class _VueActive extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              EmetteurQr(code: code, cote: _Mesures.qrMax),
+              EmetteurQr(lien: lien, cote: _Mesures.qrMax),
               const SizedBox(width: AppSpacing.section),
               Expanded(
                 child: Column(
@@ -957,7 +981,7 @@ class _VueActive extends StatelessWidget {
                 consigne,
                 Ecart.vXxl,
                 Center(
-                  child: EmetteurQr(code: code, cote: cote),
+                  child: EmetteurQr(lien: lien, cote: cote),
                 ),
                 Ecart.vXl,
                 details,
@@ -996,7 +1020,7 @@ class _Consigne extends StatelessWidget {
         ),
         Ecart.vSm,
         Text(
-          t.appareils.emetteur.consigne(adresse: adresseATaper()),
+          t.appareils.emetteur.consigne,
           textAlign: alignement,
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
@@ -1079,6 +1103,14 @@ class _Details extends StatelessWidget {
                   (suiviIndisponible ? palette.washWarning : palette.washAccent)
                       .applyTo(textes.bodySmall ?? const TextStyle()),
             ),
+          ),
+        ),
+        Ecart.vLg,
+        Text(
+          t.appareils.emetteur.sansCamera(adresse: adresseATaper()),
+          textAlign: alignement,
+          style: palette.inkMuted.applyTo(
+            textes.bodySmall ?? const TextStyle(),
           ),
         ),
         Ecart.vLg,

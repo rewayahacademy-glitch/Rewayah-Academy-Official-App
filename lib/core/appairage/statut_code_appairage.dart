@@ -20,6 +20,9 @@ enum StatutCode {
   /// rechargement) : il ne marche plus.
   remplace,
 
+  /// Trop de mauvais codes ont ete entres sur l'autre appareil.
+  bloque,
+
   /// Le delai de validite est passe.
   expire,
 }
@@ -63,7 +66,11 @@ abstract interface class PortStatutCodeAppairage {
 @immutable
 class LigneCodeAppairage {
   /// Cree une ligne.
-  const LigneCodeAppairage({required this.expireA, this.consommeA});
+  const LigneCodeAppairage({
+    required this.expireA,
+    this.consommeA,
+    this.bloqueLe,
+  });
 
   /// Lit une ligne de `mes_codes_appairage_v`.
   ///
@@ -78,9 +85,11 @@ class LigneCodeAppairage {
       return null;
     }
     final Object? consomme = json['consumed_at'];
+    final Object? bloque = json['bloque_le'];
     return LigneCodeAppairage(
       expireA: expireA,
       consommeA: consomme is String ? DateTime.tryParse(consomme) : null,
+      bloqueLe: bloque is String ? DateTime.tryParse(bloque) : null,
     );
   }
 
@@ -89,6 +98,9 @@ class LigneCodeAppairage {
 
   /// Moment de la consommation, `null` tant que le code n'a pas servi.
   final DateTime? consommeA;
+
+  /// Moment ou trop de mauvais codes l'ont ferme, `null` sinon.
+  final DateTime? bloqueLe;
 }
 
 /// Le statut d'un code, deduit des lignes de la vue pour un eleve.
@@ -118,6 +130,9 @@ StatutCode statutDepuisLignes({
   if (sienne.consommeA != null) {
     return StatutCode.consomme;
   }
+  if (sienne.bloqueLe != null) {
+    return StatutCode.bloque;
+  }
   return maintenant.isBefore(expireA) ? StatutCode.actif : StatutCode.expire;
 }
 
@@ -142,6 +157,7 @@ class StatutCodeAppairageSupabase implements PortStatutCodeAppairage {
           .select('expires_at, consumed_at')
           .eq('student_profile_id', eleveId)
           .isFilter('consumed_at', null)
+          .isFilter('bloque_le', null)
           .gt('expires_at', DateTime.now().toUtc().toIso8601String()),
     );
     if (lignes.isEmpty) {
@@ -159,7 +175,7 @@ class StatutCodeAppairageSupabase implements PortStatutCodeAppairage {
     final List<LigneCodeAppairage> lignes = await _lire(
       (SupabaseClient client) => client
           .from('mes_codes_appairage_v')
-          .select('expires_at, consumed_at')
+          .select('expires_at, consumed_at, bloque_le')
           .eq('student_profile_id', eleveId)
           .gte(
             'expires_at',
