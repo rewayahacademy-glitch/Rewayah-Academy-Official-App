@@ -4,6 +4,12 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **L'ENVOI ENGORGÉ : LA VOIX D'ABORD** (01/01/2027, la tablette d'une enseignante sortait de la salle toutes les deux
+  minutes) : À LIVRER, branche `claude/envoi-engorge`, **aucune migration**. La salle lit l'aller-retour de la liaison, et plus
+  seulement la note de LiveKit, qui disait « excellente » à 57 secondes de retard. Au-delà d'une seconde et demie tenue, la
+  caméra se coupe, la voix s'allège ; l'image revient seule après dix secondes saines, de plus en plus tard si elle rechute.
+  Mesures sur un banc local à débit réduit : `docs/current/salle/JOURNAL-DECISIONS.md`. **Reste** : la preuve en production ;
+  quand la liaison ne porte même pas la voix seule (essai à 50 kbit/s), il reste plusieurs secondes de retard.
 - **L'HEURE DU JETON DE LA SALLE** (01/01/2027, élèves refusés en plein cours) : À LIVRER, branche `claude/jeton-heure-reelle`,
   **aucune migration**, `create-room-token` à installer. Un jeton neuf porte enfin l'heure de sa signature : LiveKit ne le
   prend plus pour un jeton retiré pendant dix minutes après un changement de droits. **Reste** : l'application redemande un

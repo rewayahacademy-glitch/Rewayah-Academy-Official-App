@@ -161,6 +161,16 @@ lk.ConnectOptions? optionsConnexion(String role) =>
 /// Le debit de la voix, en bit/s (hors redondance).
 const int debitVoix = 32000;
 
+/// Le debit demande pour la voix pendant que l'envoi est engorge
+/// ([GardeEngorgement]). Change en cours d'appel, ce reglage compte aussi
+/// l'enveloppe des paquets : 24 000 donnent une parole encore nette.
+const int debitVoixEngorgee = 24000;
+
+/// Le debit demande pour rendre a la voix, en cours d'appel, ce que
+/// [debitVoix] lui donnait a l'entree (mesure : 32 000 en rendaient un
+/// cinquieme de moins).
+const int debitVoixRendu = 38000;
+
 /// Ce qu'il faut passer a `AudioPublishOptions.red` pour que la redondance
 /// audio soit **active**.
 ///
@@ -690,6 +700,146 @@ class LiveKitSessionProvider
   /// Le repli audio seul, avec hysteresis.
   final RepliAudio _repli = RepliAudio();
 
+  /// L'envoi engorge ([GardeEngorgement]) et sa lecture reguliere.
+  final GardeEngorgement _engorgement = GardeEngorgement();
+  Timer? _battementEnvoi;
+  bool _lectureEnvoi = false;
+
+  /// La derniere qualite que LiveKit a publiee pour soi.
+  QualiteLien _qualiteServeur = QualiteLien.inconnue;
+
+  /// La qualite qui compte : celle de LiveKit, et jamais mieux que mediocre
+  /// tant que l'envoi est engorge. Le repli, l'etat, les barres et la page
+  /// lisent celle-la, donc ne se contredisent pas.
+  QualiteLien get _qualiteLien =>
+      _engorgement.engorge && _qualiteServeur != QualiteLien.perdue
+      ? QualiteLien.mediocre
+      : _qualiteServeur;
+
+  void _armerLectureEnvoi() {
+    _battementEnvoi?.cancel();
+    _engorgement.nouvelleLiaison();
+    _battementEnvoi = Timer.periodic(
+      GardeEngorgement.intervalle,
+      (Timer _) => unawaited(_lireEnvoi()),
+    );
+  }
+
+  Future<void> _lireEnvoi() async {
+    final lk.Room? salle = _salle;
+    if (salle == null || _lectureEnvoi || !_lienOuvert) return;
+    _lectureEnvoi = true;
+    try {
+      final List<RapportStats>? rapports = await rapportsEnvoi(salle);
+      if (!identical(salle, _salle)) return;
+      final Map<String, Object?> resume = rapports == null
+          // Rien n'est publie : rien ne peut s'empiler.
+          ? const <String, Object?>{'allerRetour': 0}
+          : resumerTransport(rapports);
+      _mesurerEnvoi(
+        allerRetour: _nombre(resume['allerRetour']),
+        reponses: _nombre(resume['reponses']),
+      );
+    } catch (e) {
+      journalDev('envoi illisible : $e');
+      _mesurerEnvoi(allerRetour: null, reponses: null);
+    } finally {
+      _lectureEnvoi = false;
+    }
+  }
+
+  static num? _nombre(Object? valeur) => valeur is num ? valeur : null;
+
+  /// Une lecture de l'envoi, comme le navigateur la rend (tests).
+  @visibleForTesting
+  void mesurerEnvoiPourTest({required num? allerRetour, DateTime? a}) =>
+      _mesurerEnvoi(allerRetour: allerRetour, reponses: null, a: a);
+
+  void _mesurerEnvoi({
+    required num? allerRetour,
+    required num? reponses,
+    DateTime? a,
+  }) {
+    final bool avant = _engorgement.engorge;
+    final bool apres = _engorgement.mesurer(
+      a: a ?? DateTime.now(),
+      allerRetour: allerRetour,
+      reponses: reponses,
+    );
+    if (avant == apres) {
+      if (apres) {
+        unawaited(_recouperCameraEngorgee());
+        // Un micro ouvert ou republie entre-temps part lui aussi allege.
+        unawaited(_reglerDebitVoix());
+      }
+      return;
+    }
+    // L'engorgement fini vaut une qualite quand LiveKit n'a encore rien dit ;
+    // sans elle, l'image ne reviendrait jamais.
+    if (!apres && _qualiteServeur == QualiteLien.inconnue) {
+      _qualiteServeur = QualiteLien.bonne;
+    }
+    signalerTransport(
+      apres ? 'envoi_engorge' : 'envoi_libre',
+      <String, Object?>{'salle': _acces?.nomSalle, 'allerRetour': ?allerRetour},
+    );
+    unawaited(_reglerDebitVoix());
+    _suivreQualite();
+  }
+
+  /// La camera rallumee par la personne pendant que l'envoi est encore engorge
+  /// se coupe de nouveau : la voix passe avant l'image. Elle reviendra seule.
+  Future<void> _recouperCameraEngorgee() async {
+    final CameraLocale? camera = _cameraLocale();
+    if (camera == null || !camera.allumee || _piloteCamera.gesteEnCours) return;
+    _cameraAvantDegradation = true;
+    await camera.eteindre();
+    _publierParticipants();
+  }
+
+  /// La voix s'allege tant que l'envoi est engorge : meme seule, elle depasse
+  /// ce qu'une liaison tres etroite laisse passer, et arriverait avec des
+  /// secondes de retard. Le micro n'est ni ferme ni rouvert.
+  Future<void> _reglerDebitVoix() async {
+    final emetteur = _salle?.localParticipant
+        ?.getTrackPublicationBySource(lk.TrackSource.microphone)
+        ?.track
+        ?.sender;
+    if (emetteur == null) return;
+    final int voulu = _engorgement.engorge ? debitVoixEngorgee : debitVoixRendu;
+    try {
+      final reglages = emetteur.parameters;
+      final encodages = reglages.encodings;
+      if (encodages == null ||
+          encodages.isEmpty ||
+          encodages.every((e) => e.maxBitrate == voulu)) {
+        return;
+      }
+      for (final e in encodages) {
+        e.maxBitrate = voulu;
+      }
+      await emetteur.setParameters(reglages);
+    } catch (e) {
+      journalDev('debit de la voix inchange : $e');
+    }
+  }
+
+  /// Prend la qualite que LiveKit vient de publier pour soi.
+  @visibleForTesting
+  void prendreQualite(QualiteLien lien) {
+    _qualiteServeur = lien;
+    _suivreQualite();
+  }
+
+  /// Fait suivre [_qualiteLien] a tout ce qui la lit.
+  void _suivreQualite() {
+    final QualiteLien lien = _qualiteLien;
+    if (!_qualite.isClosed) _qualite.add(lien);
+    _direLeLien(lien);
+    unawaited(_degrader(lien));
+    _publierParticipants();
+  }
+
   /// Le battement du repli : voir [_battreRepli].
   Timer? _battementRepli;
 
@@ -1142,6 +1292,7 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
+    _armerLectureEnvoi();
     _abonnerSonsDuParent();
     _publierParticipants();
     // CAMARADES : les cameras deja publiees a l'entree suivent la regle.
@@ -1311,11 +1462,8 @@ class LiveKitSessionProvider
               _diagnostic?.lireTransports(salle, 'qualite:${lien.name}'),
             );
           }
-          if (!_qualite.isClosed) {
-            _qualite.add(lien);
-          }
-          _direLeLien(lien);
-          unawaited(_degrader(lien));
+          prendreQualite(lien);
+          return;
         }
         _publierParticipants();
       });
@@ -1523,6 +1671,12 @@ class LiveKitSessionProvider
     }
     final NiveauRepli avant = _repli.niveau;
     final NiveauRepli apres = _repli.battre();
+    // La page compte les memes mesures : sans cela, elle dirait encore « Image
+    // coupée » apres le retour de l'image.
+    if (_repli.derniereMesure case final QualiteLien lien
+        when !_qualite.isClosed) {
+      _qualite.add(lien);
+    }
     await _appliquerRepli(avant, apres);
   }
 
@@ -1606,7 +1760,9 @@ class LiveKitSessionProvider
         micro: p.isMicrophoneEnabled(),
         camera: p.isCameraEnabled(),
         parle: p.isSpeaking,
-        qualite: _traduireQualite(p.connectionQuality),
+        qualite: local && _engorgement.engorge
+            ? _qualiteLien
+            : _traduireQualite(p.connectionQuality),
       );
 
   void _publierParticipants() {
@@ -2661,6 +2817,8 @@ class LiveKitSessionProvider
     _oublierMicroPerdu();
     _battementRepli?.cancel();
     _battementRepli = null;
+    _battementEnvoi?.cancel();
+    _battementEnvoi = null;
     final lk.EventsListener<lk.RoomEvent>? ecouteur = _ecouteur;
     _ecouteur = null;
     final DiagnosticTransport? diagnostic = _diagnostic;
@@ -2731,7 +2889,10 @@ class LiveKitSessionProvider
     if (salle.localParticipant case final lk.LocalParticipant moi) {
       _accorderAuxPermissions(moi.permissions);
     }
-    _repli.remettre();
+    // Une salle rouverte parce que l'envoi etait engorge ne rallume pas tout de
+    // suite l'image qui l'engorgeait : la liaison fait d'abord ses preuves.
+    _qualiteServeur = QualiteLien.inconnue;
+    if (!_engorgement.engorge) _repli.remettre();
     final DiagnosticTransport diagnostic = DiagnosticTransport(
       salleOpaque: acces.nomSalle,
     );
@@ -2741,6 +2902,7 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
+    _armerLectureEnvoi();
     // La voix d'abord ([CoordinationSobre.voixDAbord]) : tant que le son et le
     // micro ne sont pas rendus, aucune application ne touche la camera (le SDK
     // publie une piste a la fois). Ensuite la salle neuve relit LA politique ;
@@ -2788,6 +2950,8 @@ class LiveKitSessionProvider
     // Plus de salle, plus de recitant.
     _suivreRecitant();
     _repli.remettre();
+    _engorgement.remettre();
+    _qualiteServeur = QualiteLien.inconnue;
     _cameraAvantDegradation = false;
     // Ni la coupure automatique ni la scene ne survivent a la seance ; l'ecran
     // repose la sienne a la prochaine entree.
