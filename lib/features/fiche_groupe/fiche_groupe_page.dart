@@ -610,7 +610,7 @@ class _Seance extends ConsumerWidget {
       couleurJeton: const JetonCouleurGroupe(index: 0, codeStable: 'g00'),
       enseignant: const EnseignantVM(
         enseignantId: '',
-        titre: TitreEnseignant.sayyid,
+        titre: null,
         nomAffichage: '',
       ),
       nombreMembres: groupe.nbMembres,

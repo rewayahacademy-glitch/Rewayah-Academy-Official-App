@@ -3,6 +3,8 @@
 --
 -- Foyer F1 : tuteur d1, enfant e1 SUSPENDU pour paiement.
 -- Foyer F3 : tuteur d3, enfant e2 a jour. Les deux enfants dans la Classe c1.
+-- Depuis le 01/01/2027 (20261226401900), les livres et le travail a preparer restent ouverts a F1 ; l'entree en cours,
+-- l'observation et les enregistrements se ferment.
 -- On verifie que F1 ne lit plus rien de ferme, que F3 lit tout, que
 -- l'enseignant n'est pas touche, puis qu'une bourse de 100 % leve la
 -- suspension tout de suite et rouvre tout.
@@ -171,16 +173,16 @@ SELECT pg_temp.vrai(NOT has_function_privilege('authenticated', 'private.acces_p
 -- ------------------------------------------------------------------
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui('8b000000-0000-4000-8000-0000000000d1', 'guardian', '8b000000-0000-4000-8000-0000000000f1');
-SELECT pg_temp.vrai(pg_temp.nb('SELECT 1 FROM public.learning_assignment WHERE id = ''8b000000-0000-4000-8000-0000000000a9''') = 0,
-  '2 : F1 ne lit plus le travail a preparer');
-SELECT pg_temp.vrai(pg_temp.nb('SELECT 1 FROM public.library_resource WHERE id = ''8b000000-0000-4000-8000-000000000071''') = 0,
-  '2 : F1 ne voit plus la ressource de la Classe');
-SELECT pg_temp.vrai(pg_temp.nb('SELECT 1 FROM public.library_resource_groupe WHERE groupe_id = ''8b000000-0000-4000-8000-000000000c01''') = 0,
-  '2 : F1 ne voit plus l''attribution de la ressource');
+SELECT pg_temp.vrai(pg_temp.nb('SELECT 1 FROM public.learning_assignment WHERE id = ''8b000000-0000-4000-8000-0000000000a9''') = 1,
+  '2 : F1 lit toujours le travail a preparer (01/01/2027)');
+SELECT pg_temp.vrai(pg_temp.nb('SELECT 1 FROM public.library_resource WHERE id = ''8b000000-0000-4000-8000-000000000071''') = 1,
+  '2 : F1 voit toujours la ressource de la Classe');
+SELECT pg_temp.vrai(pg_temp.nb('SELECT 1 FROM public.library_resource_groupe WHERE groupe_id = ''8b000000-0000-4000-8000-000000000c01''') = 1,
+  '2 : F1 voit toujours l''attribution de la ressource');
 SELECT pg_temp.vrai(pg_temp.nb('SELECT 1 FROM public.session_recordings WHERE id = ''8b000000-0000-4000-8000-000000000601''') = 0,
   '2 : F1 ne voit plus l''enregistrement');
-SELECT pg_temp.refus($q$SELECT public.autoriser_lecture_version('8b000000-0000-4000-8000-000000000081')$q$, '42501',
-  '2 : F1 ne lit pas la ressource');
+SELECT pg_temp.vrai(public.autoriser_lecture_version('8b000000-0000-4000-8000-000000000081') IS NOT NULL,
+  '2 : F1 ouvre toujours la ressource');
 SELECT pg_temp.refus($q$SELECT public.autoriser_ecoute_archive('8b000000-0000-4000-8000-000000000601')$q$, '42501',
   '2 : F1 n''ecoute pas l''enregistrement');
 SELECT pg_temp.refus($q$SELECT public.seance_a_rejoindre('8b000000-0000-4000-8000-000000000c01')$q$, '42501',

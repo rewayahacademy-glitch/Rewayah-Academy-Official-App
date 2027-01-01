@@ -433,8 +433,8 @@ const MODELES: Record<string, Fabrique> = {
   litige_ouvert: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'A payment is disputed with the bank', 'A payment is disputed',
-      m === null ? 'A payment is disputed with the bank. During the review, the students concerned cannot access sessions or resources. If this is a mistake, write to us.'
-        : `A payment of ${m} is disputed with the bank. During the review, the students concerned cannot access sessions or resources. If this is a mistake, write to us.`,
+      m === null ? 'A payment is disputed with the bank. During the review, the students concerned cannot join their sessions. Their books stay open. If this is a mistake, write to us.'
+        : `A payment of ${m} is disputed with the bank. During the review, the students concerned cannot join their sessions. Their books stay open. If this is a mistake, write to us.`,
       'Open the app', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {

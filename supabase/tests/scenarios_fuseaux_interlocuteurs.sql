@@ -253,8 +253,10 @@ INSERT INTO fz_r VALUES ('g6', pg_temp.h('gA', 'guardian', pg_temp.c('CL2')));
 SELECT pg_temp.vrai(
   pg_temp.r('g6') -> 'enseignant' ->> 'source' = 'classe'
   AND pg_temp.r('g6') -> 'enseignant' ->> 'fuseau' = 'Europe/Paris'
-  AND pg_temp.r('g6') -> 'enseignant' ->> 'titre' IS NULL,
-  '(6) fuseau d''enseignant vide : le fuseau de la classe, source classe, titre nul (jamais deduit)');
+  -- 01/01/2027 : sans titre choisi, celui du genre du profil (20261226402100) ; sans genre, aucun.
+  AND pg_temp.r('g6') -> 'enseignant' ->> 'titre' IS NOT DISTINCT FROM (SELECT CASE p.gender WHEN 'female' THEN 'sayyida' WHEN 'male' THEN 'sayyid' END
+        FROM public.groupes g JOIN public.profiles p ON p.id = g.teacher_id WHERE g.id = pg_temp.c('CL2')),
+  '(6) fuseau d''enseignant vide : le fuseau de la classe, source classe, titre du genre');
 
 -- (7) Refus.
 SELECT pg_temp.vrai(pg_temp.refuse('gZ', 'guardian', pg_temp.c('CL1')), '(7) un tuteur etranger est refuse');
