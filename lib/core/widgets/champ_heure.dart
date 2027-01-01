@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import '../theme/app_spacing.dart';
 
@@ -202,6 +203,55 @@ class _ChampHeureState extends State<ChampHeure> {
     _texte.addListener(_lu);
   }
 
+  /// La page qui porte le champ, quand elle defile.
+  ScrollPosition? _page;
+
+  /// La page a bouge d'elle-meme pendant que la liste etait ouverte : la liste
+  /// se rouvre quand elle s'arrete.
+  bool _aRouvrir = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ScrollPosition? page = Scrollable.maybeOf(context)?.position;
+    if (page == _page) return;
+    _quitterPage();
+    // Pose avant l'ecoute du menu (qui vit dessous) : ici, la liste qu'il va
+    // fermer est encore ouverte.
+    _page = page
+      ?..addListener(_pageBouge)
+      ..isScrollingNotifier.addListener(_pageDefile);
+  }
+
+  void _quitterPage() {
+    _page
+      ?..removeListener(_pageBouge)
+      ..isScrollingNotifier.removeListener(_pageDefile);
+    _page = null;
+  }
+
+  /// Un menu se ferme des que sa page defile. Or toucher un champ pres d'un
+  /// bord, ou que le clavier va couvrir, fait glisser la page toute seule pour
+  /// le montrer : la liste se fermait a l'instant ou elle s'ouvrait.
+  void _pageDefile() {
+    if (_page?.isScrollingNotifier.value ?? false) {
+      if (_menu.isOpen) _aRouvrir = true;
+      return;
+    }
+    if (!_aRouvrir) return;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted || !_aRouvrir) return;
+      if (_page?.isScrollingNotifier.value ?? false) return;
+      _aRouvrir = false;
+      if (!_menu.isOpen) _menu.open();
+    });
+  }
+
+  /// La personne fait defiler la page elle-meme : la liste reste fermee.
+  void _pageBouge() {
+    if (_page?.userScrollDirection != ScrollDirection.idle) _aRouvrir = false;
+  }
+
   /// Une valeur changee par l'ecran (et non par la frappe) s'ecrit dans le
   /// champ ; la valeur que le texte donne deja ne le touche pas.
   @override
@@ -255,6 +305,7 @@ class _ChampHeureState extends State<ChampHeure> {
   /// frappe (`onChanged` du champ, appele apres ce rappel), une fermeture
   /// immediate ne tiendrait pas.
   void _fermerApres() {
+    _aRouvrir = false;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted && _menu.isOpen) _menu.close();
     });
@@ -262,6 +313,7 @@ class _ChampHeureState extends State<ChampHeure> {
 
   @override
   void dispose() {
+    _quitterPage();
     _texte
       ..removeListener(_lu)
       ..dispose();
