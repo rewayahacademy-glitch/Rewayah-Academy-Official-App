@@ -4975,7 +4975,7 @@ class _Traductions$commun$paieEnseignant$ar extends Traductions$commun$paieEnsei
 
 	// Translations
 	@override String get present => '1. عن كل طالب حاضر';
-	@override String get presentDetail => 'كل حصة مقدَّمة يُحتسب فيها مبلغ عن كل طالب حاضر، بحسب مدة الحصة. ويختلف المقدار بحسب الفصل: أطفال أو كبار.';
+	@override String get presentDetail => 'لك عن كل حصة تقدّمها مبلغ عن كل طالب حاضر، ويختلف بحسب الفصل: أطفال أو كبار. ومنذ يناير 2027، إذا قدّمت كاملةً حصةً مدتها أقصر من المعتاد، فلك عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال.';
 	@override String get absent => '2. الطالب الغائب يُحتسب بالنصف';
 	@override String get absentDetail => 'إذا كان شهر الطالب مدفوعًا، يُحتسب لك نصف نصيبه عن الحصة التي غاب عنها. وإذا لم يكن شهره مدفوعًا، فلا يُصرف شيء عنه.';
 	@override String get minimum => '3. لا يوجد حد أدنى';
@@ -25924,7 +25924,7 @@ class _Traductions$admin$finance$pol$ar extends Traductions$admin$finance$pol$fr
 	@override String get publicationInvalide => 'إحدى القيم غير مناسبة';
 	@override String get publicationInvalideDetail => 'رفضت رواية هذه النسخة: يجب أن يكون تاريخ السريان قادما وبعد آخر نسخة، وأن يبقى كل تخفيض أقل من السعر. لم يُنشر شيء: صحّح ثم حاول مجددا.';
 	@override String get sansDonnees => 'تعذّر تحميل الأسعار المنشورة';
-	@override String get enseignantsDetail => 'عن كل حصة، لكل طالب حاضر ولكل ساعة، بمبلغ الفصل: أطفال أو كبار. يُحتسب الطالب الغائب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن، ولا يوجد حد أدنى.';
+	@override String get enseignantsDetail => 'عن كل حصة، لكل طالب حاضر ولكل ساعة، بمبلغ الفصل: أطفال أو كبار. وإذا كانت مدة الحصة المقرَّرة أقصر من المعتاد وقُدّمت كاملة، احتُسب عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال. يُحتسب الطالب الغائب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن، ولا يوجد حد أدنى.';
 	@override String get apercuEnseignant => 'مثال لمعلّم';
 	@override String get apercuEnseignantDetail => 'ما تُدرّه ساعة من الحصة بحسب الطلاب الحاضرين؛ والطالب الغائب لا يُحتسب.';
 	@override String get apercuPresentsChoix => 'الطلاب الحاضرون';
@@ -27379,7 +27379,7 @@ class _Traductions$admin$regles$paie$ar extends Traductions$admin$regles$paie$fr
 	@override String get introDurees => 'ما يلزم ليُحتسب للمعلّم راتب الحصة. يقرأ الراتب هذه القيم حين يحتسب الحصة ويكتبها عليها: التغيير يسري على الحصص التي تُحتسب بعده، ولا يمسّ أبدًا الحصص المحتسبة من قبل.';
 	@override String get dureeEnfants => 'الحصة كاملة، فصول الأطفال';
 	@override String get dureeAdultes => 'الحصة كاملة، فصول البالغين';
-	@override String get dureeDetail => 'المعلّم الحاضر في القاعة هذه المدة على الأقل تُحتسب له الحصة كلها في الراتب. ودون ذلك تُحتسب له دقائق حضوره. وعند الاستبدال، تُقسَم الحصة بين المعلّمين بحسب دقائقهم.';
+	@override String get dureeDetail => 'المعلّم الحاضر في القاعة هذه المدة على الأقل تُحتسب له الحصة كلها في الراتب. وإذا كانت مدة الحصة المقرَّرة أقصر من المعتاد، كفاه حضور ثلاثة أرباعها. ودون ذلك يُحتسب له بقدر دقائق حضوره. وعند الاستبدال، تُقسَم الحصة بين المعلّمين بحسب دقائقهم.';
 	@override String get presenceEleve => 'الحد الأدنى لحضور الطالب';
 	@override String get presenceEleveDetail => 'يُعدّ الطالب حاضرًا ابتداءً من هذه المدة في القاعة. ودون ذلك يُعدّ غائبًا: بالنصف إن كان شهره مدفوعًا، وإلا فلا شيء.';
 	@override String get classeVide => 'حضور المعلّم حين لا يأتي أي طالب';

@@ -6,6 +6,30 @@
 - Valeurs lisibles par un programme : `docs/current/tarifs-2026-10-18.json`. L'application lit ses prix en base (politique commerciale publiée) ; le site public lit ce fichier.
 - Le directeur l'a dit : **c'est le dernier passage sur les tarifs**. Aucun agent ne change une valeur sans nouvelle décision datée.
 
+## Décision du directeur du 01/01/2027 : un cours donné se paie plein
+
+> « Pour le paiement, il faut payer le plein pour les cours. Oui, les 12 $ ou les 18 $ là, c'est petit, il faut compléter pour que ça corresponde à ce qui est dans le guide. » (directeur, 01/01/2027)
+>
+> « pour l'adulte qui est en cours individuel, il est payé comme pour l'enfant […] l'enseignant est payé plus pour les groupes d'adultes parce qu'il a 1h30. Mais avec un cours individuel entre 30 et 45 minutes, non, on les paye comme l'enfant. » (directeur, 01/01/2027)
+
+Pour une classe « groupe » planifiée plus courte que la formule (60 minutes enfants, 90 adultes, réglages `seance.duree_minutes_*`), même avec un seul élève, un cours donné en entier vaut, par élève, au taux du jour lu dans la politique :
+
+| Cours planifié | Par cours | 13 cours | Avant |
+| :-- | --: | --: | --: |
+| Enfant, 30 ou 45 min | 1,90 $ | 24,70 $ | 12,35 $ ou 18,59 $ |
+| Enfant, 60 min | 1,90 $ | 24,70 $ | inchangé |
+| Adulte, 30 ou 45 min : comme un enfant | 1,90 $ | 24,70 $ | 10,27 $ ou 15,34 $ |
+| Adulte, 60 min | 1,90 $ | 24,70 $ | 20,41 $ |
+| Adulte, 75 min | 1,96 $ | 25,48 $ | inchangé |
+| Adulte, 90 min | 2,36 $ | 30,68 $ | inchangé |
+
+- **Arbitrage du pilote, 01/01/2027** (le directeur n'en parle pas) : entre 45 et 90 minutes, un adulte vaut le taux adulte à la durée planifiée, jamais moins que le cours d'un enfant, jamais plus que le cours adulte de 90 minutes.
+- **Tenu en partie** : en proportion de la durée planifiée. La présence qui donne droit au cours entier est alors les trois quarts de cette durée (23 minutes sur 30, 34 sur 45), jamais plus que les réglages de la direction (45 et 70).
+- **Ne changent pas** : un cours à la durée de la formule ou plus long, un élève absent (moitié si son mois est payé), la preuve d'une classe vide, le partage entre remplaçants, la caisse, un montant fixé par la direction, le prix des familles.
+- **Effet** : les séances dont l'heure de début suit l'installation ; rien d'écrit n'est recompté. Migration `20261226402400_un_cours_donne_se_paie_plein.sql`, garde `scenarios_cours_donne_paie_plein.sql`.
+- **Pas encore codé : l'adulte au format « cours individuel »** (aucun en production). La phrase du directeur vaut aussi pour lui, mais le contrat signé lui promet 47 % du prix de ce cours, et rien ne dit que faire d'un prix fixé à la main. À trancher avant le premier cours.
+- **Ouvert** : le guide compte 3 cours par semaine. Aucun plafond n'existe : une classe planifiée à 4, 5 ou 6 cours courts par semaine paie chacun plein (environ 33 $, 41 $ et 49 $ par élève et par mois ; un enfant paie 55 $). Au directeur de dire s'il veut une limite. Les phrases des contrats sur la durée qui suffit sont aussi à trancher.
+
 ## Décision du directeur du 23/12/2026 : le minimum pour ouvrir une classe n'a qu'un réglage
 
 Directeur, 23/12/2026 : « Le minimum pour ouvrir une classe vaut 4 dans le réglage ; le site dit trois, des courriels disaient deux. Fais lire le réglage partout. »

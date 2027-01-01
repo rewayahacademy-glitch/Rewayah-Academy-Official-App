@@ -8522,8 +8522,8 @@ class Traductions$commun$paieEnseignant$fr {
 	/// fr: '1. Par élève présent'
 	String get present => '1. Par élève présent';
 
-	/// fr: 'Chaque séance assurée rapporte un montant pour chaque élève présent, selon la durée de la séance. Le taux dépend de la classe : enfants ou adultes.'
-	String get presentDetail => 'Chaque séance assurée rapporte un montant pour chaque élève présent, selon la durée de la séance. Le taux dépend de la classe : enfants ou adultes.';
+	/// fr: 'Chaque séance assurée rapporte un montant pour chaque élève présent. Il dépend de la classe : enfants ou adultes. Depuis janvier 2027, une séance de classe plus courte que la normale, donnée en entier, rapporte au moins autant qu'une séance entière d'une classe d'enfants.'
+	String get presentDetail => 'Chaque séance assurée rapporte un montant pour chaque élève présent. Il dépend de la classe : enfants ou adultes. Depuis janvier 2027, une séance de classe plus courte que la normale, donnée en entier, rapporte au moins autant qu\'une séance entière d\'une classe d\'enfants.';
 
 	/// fr: '2. Un élève absent compte pour moitié'
 	String get absent => '2. Un élève absent compte pour moitié';
@@ -49061,8 +49061,8 @@ class Traductions$admin$regles$paie$fr {
 	/// fr: 'Séance entière, classes d'adultes'
 	String get dureeAdultes => 'Séance entière, classes d\'adultes';
 
-	/// fr: 'L'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d'un remplacement, la séance se partage entre les enseignants selon leurs minutes.'
-	String get dureeDetail => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.';
+	/// fr: 'L'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. Si la séance est planifiée plus courte que la durée normale, les trois quarts de sa durée suffisent. En dessous, il est payé selon ses minutes de présence. Lors d'un remplacement, la séance se partage entre les enseignants selon leurs minutes.'
+	String get dureeDetail => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. Si la séance est planifiée plus courte que la durée normale, les trois quarts de sa durée suffisent. En dessous, il est payé selon ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.';
 
 	/// fr: 'Présence minimale d'un élève'
 	String get presenceEleve => 'Présence minimale d\'un élève';
@@ -51260,8 +51260,8 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Rémunération des enseignants'
 	String get enseignants => 'Rémunération des enseignants';
 
-	/// fr: 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.'
-	String get enseignantsDetail => 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.';
+	/// fr: 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Une séance de classe planifiée plus courte que la durée normale, donnée en entier, est payée au moins comme une séance entière d'une classe d'enfants. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.'
+	String get enseignantsDetail => 'Par séance, par élève présent et par heure, au taux de la classe : enfants ou adultes. Une séance de classe planifiée plus courte que la durée normale, donnée en entier, est payée au moins comme une séance entière d\'une classe d\'enfants. Un élève absent compte pour moitié si son mois est payé, pour rien sinon ; aucun minimum.';
 
 	/// fr: 'Base horaire (règle abandonnée)'
 	String get baseHoraire => 'Base horaire (règle abandonnée)';

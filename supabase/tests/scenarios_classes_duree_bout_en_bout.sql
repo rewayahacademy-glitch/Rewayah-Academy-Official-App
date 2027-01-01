@@ -857,8 +857,12 @@ LANGUAGE sql STABLE AS $$
      AND m.coffre = 'paie_a_decaisser' AND m.sens = 'entree' $$;
 SELECT pg_temp.vrai(pg_temp.paie('PAYA') = 236,
   '(E) seance d''adultes de 90 minutes : 1,57 USD x 1 eleve present x 1,5 h = 2,36 USD (235,5 arrondi) : la paie compte les 90 minutes de la seance');
-SELECT pg_temp.vrai(pg_temp.paie('PAYB') = 157,
-  '(E) la meme seance a l''ANCIENNE duree de 60 minutes : 1,57 USD x 1 x 1 h = 1,57 USD : la paie suit la duree ecrite sur la seance (+50 % : les deux seances sont TENUES 90 minutes, mais la paie compte la duree prevue des que la duree tenue atteint 70 minutes, et la duree prevue est 90 au lieu de 60)');
+-- COURS-PAYE-PLEIN (01/01/2027, 20261226402400) : un cours d'adultes plus court que la formule vaut au moins le cours entier d'un
+-- enfant (1,99 ou 1,90 USD selon la politique du jour de la seance) ; avant, 1,57 USD x 1 h.
+SELECT pg_temp.vrai(pg_temp.paie('PAYB') > 157 AND pg_temp.paie('PAYB') =
+  (SELECT (private.pai_politique_au((s.started_at AT TIME ZONE 'Europe/Paris')::date)).taux_eleve_heure_enfant_mineur
+     FROM public.sessions s JOIN dur_pay d ON d.session_id = s.id WHERE d.code = 'PAYB'),
+  '(E) la meme seance a l''ANCIENNE duree de 60 minutes : le cours entier d''un enfant, plus que 1,57 USD x 1 h ; jamais les 2,36 USD du cours de 90 minutes');
 
 -- ==================================================================
 -- (G) Corrections de relecture (23/10)
