@@ -195,6 +195,8 @@ SELECT pg_temp.personne();
 SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE destinataire = pg_temp.u('62') AND evenement = 'remplacant_arrive') = (SELECT n FROM avis_avant)
   AND (SELECT n > 0 FROM avis_avant),
   'K6 : « un remplacant arrive » pour B et C, jamais pour le retour de A');
+SELECT pg_temp.vrai((SELECT count(*) = 1 AND bool_and((params ->> 'rendu')::boolean) FROM public.notifications WHERE destinataire = pg_temp.u('14') AND evenement = 'remplacement_pris' AND params ->> 'session_id' = pg_temp.u('206')::text)
+  AND NOT EXISTS (SELECT 1 FROM public.notifications WHERE destinataire IN (pg_temp.u('15'), pg_temp.u('16'), pg_temp.u('6')) AND params ? 'rendu'), 'K6 : A lit que son cours lui est rendu, B et C non');
 -- B puis A, sans C.
 SELECT pg_temp.vrai((pg_temp.changer('106', '19') #>> '{donnees,seanceEnCours}') = 'maintenant' AND (pg_temp.changer('106', '14') #>> '{donnees,seanceEnCours}') = 'maintenant', 'K6 : B puis A, accepte');
 SELECT pg_temp.vrai(private.c29_enseignant_effectif_session(pg_temp.u('206')) = pg_temp.u('14') AND pg_temp.porte('206', '19') <> 'oui', 'K6 : B puis A');
@@ -213,6 +215,17 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.remplacements_seance WHERE 
 INSERT INTO public.remplacements_seance (session_id, evenement, enseignant_titulaire_id, enseignant_remplacant_id, acteur_id, cle_idempotence, origine)
 VALUES (pg_temp.u('201'), 'remplacement_pris', pg_temp.u('1'), pg_temp.u('3'), pg_temp.u('3'), gen_random_uuid(), 'auto');
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.avertissements_assiduite WHERE session_id = pg_temp.u('201')), 'K1 : un remplacement pris ensuite ne compte pas contre l''ancien');
+-- L'ancien se reconnecte avant ce collegue : la decision de la direction tient, c'est le collegue qui entre.
+SELECT pg_temp.porte('201', '1') AS ancien \gset
+SELECT pg_temp.vrai(:'ancien' <> 'oui' AND pg_temp.porte('201', '3') = 'oui'
+  AND private.c29_enseignant_effectif_session(pg_temp.u('201')) = pg_temp.u('3'), 'K8 : B ne vient pas, D est pris : A, revenu le premier, reste refuse ; D entre');
+SELECT pg_temp.qui('1', 'teacher');
+SELECT pg_temp.vrai(public.motif_refus_salle(pg_temp.u('201'), pg_temp.u('1'), NULL) ->> 'motif' IN ('confiee_autre', 'remplacant_entre'), 'K8 : A lit pourquoi, a la porte');
+SELECT pg_temp.personne();
+-- Rendu a A, le meme collegue pris ensuite : A garde sa regle d'avant (le premier entre).
+INSERT INTO public.remplacements_seance (session_id, evenement, enseignant_titulaire_id, enseignant_remplacant_id, acteur_id, cle_idempotence, origine)
+VALUES (pg_temp.u('206'), 'remplacement_pris', pg_temp.u('14'), pg_temp.u('19'), pg_temp.u('19'), gen_random_uuid(), 'auto');
+SELECT pg_temp.vrai(private.a3bis_titulaire_peut_entrer(pg_temp.u('206'), pg_temp.u('14')) AND pg_temp.porte('206', '14') = 'oui', 'K8 : B puis A, puis un remplacant : A peut encore revenir');
 
 SELECT pg_temp.qui('13', 'admin');
 SELECT public.designer_remplacant_admin(pg_temp.u('205'), pg_temp.u('10'), gen_random_uuid(), false);

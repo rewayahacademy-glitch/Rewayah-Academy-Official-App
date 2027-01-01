@@ -11667,6 +11667,7 @@
       "remplacementPrisQuand": "The session on {quand} will be taken by a replacement teacher.",
       "remplacementConfie": "A session is assigned to you as a replacement.",
       "remplacementConfieQuand": "The session on {quand} is assigned to you as a replacement.",
+      "remplacementRendu": "Your lesson is yours again: enter the room now.",
       "remplacementConfieMaintenant": "The session is assigned to you: enter the room now, the lesson has started.",
       "classeCreee": "A class has just been created.",
       "classeCreeeSoi": "Your class is created. Its schedule is in the app.",
@@ -25622,6 +25623,6 @@
       "corrigee": "Your session is corrected: the student had told us, and the absence is off your record.",
       "corrigeeQuand": "{quand}, class {classe}: the student had told us. The absence is off your record and there is no new date to set."
     },
-    "viendra": "If the student comes anyway, you will be told."
+    "viendra": "If the student comes anyway, we will let you know."
   }
 }

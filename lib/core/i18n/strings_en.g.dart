@@ -4048,7 +4048,7 @@ class _Traductions$absenceEleve$en extends Traductions$absenceEleve$fr {
 	@override String action({required Object deClasse}) => 'Record a student\'s absence ${deClasse}';
 	@override late final _Traductions$absenceEleve$planning$en planning = _Traductions$absenceEleve$planning$en._(_root);
 	@override late final _Traductions$absenceEleve$notifications$en notifications = _Traductions$absenceEleve$notifications$en._(_root);
-	@override String get viendra => 'If the student comes anyway, you will be told.';
+	@override String get viendra => 'If the student comes anyway, we will let you know.';
 }
 
 // Path: commun.langue
@@ -10677,6 +10677,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String remplacementPrisQuand({required Object quand}) => 'The session on ${quand} will be taken by a replacement teacher.';
 	@override String get remplacementConfie => 'A session is assigned to you as a replacement.';
 	@override String remplacementConfieQuand({required Object quand}) => 'The session on ${quand} is assigned to you as a replacement.';
+	@override String get remplacementRendu => 'Your lesson is yours again: enter the room now.';
 	@override String get remplacementConfieMaintenant => 'The session is assigned to you: enter the room now, the lesson has started.';
 	@override String get classeCreee => 'A class has just been created.';
 	@override String get classeCreeeSoi => 'Your class is created. Its schedule is in the app.';

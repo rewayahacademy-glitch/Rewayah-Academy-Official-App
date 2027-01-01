@@ -4191,7 +4191,7 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override String action({required Object deClasse}) => 'تسجيل غياب طالب ⁨${deClasse}⁩';
 	@override late final _Traductions$absenceEleve$planning$ar planning = _Traductions$absenceEleve$planning$ar._(_root);
 	@override late final _Traductions$absenceEleve$notifications$ar notifications = _Traductions$absenceEleve$notifications$ar._(_root);
-	@override String get viendra => 'إن حضر الطالب رغم ذلك فستُبلَّغون.';
+	@override String get viendra => 'إن حضر الطالب رغم ذلك فسنخبركم.';
 }
 
 // Path: notifications.cloche
@@ -4308,6 +4308,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String remplacementPrisQuand({required Object quand}) => 'سيتولى معلم بديل حصة ⁨${quand}⁩.';
 	@override String get remplacementConfie => 'أُسندت إليك حصة بديلة.';
 	@override String remplacementConfieQuand({required Object quand}) => 'أُسندت إليك الحصة البديلة يوم ⁨${quand}⁩.';
+	@override String get remplacementRendu => 'عاد درسك إليك: ادخل القاعة الآن.';
 	@override String get remplacementConfieMaintenant => 'أُسندت إليك الحصة: ادخل القاعة الآن، فقد بدأ الدرس.';
 	@override String get classeCreee => 'تم إنشاء فصل.';
 	@override String get classeCreeeSoi => 'تم إنشاء فصلك. موعده في التطبيق.';

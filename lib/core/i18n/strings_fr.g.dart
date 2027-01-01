@@ -7949,8 +7949,8 @@ class Traductions$absenceEleve$fr {
 	late final Traductions$absenceEleve$planning$fr planning = Traductions$absenceEleve$planning$fr.internal(_root);
 	late final Traductions$absenceEleve$notifications$fr notifications = Traductions$absenceEleve$notifications$fr.internal(_root);
 
-	/// fr: 'Si l'élève vient quand même, vous serez prévenu.'
-	String get viendra => 'Si l\'élève vient quand même, vous serez prévenu.';
+	/// fr: 'Si l'élève vient quand même, nous vous préviendrons.'
+	String get viendra => 'Si l\'élève vient quand même, nous vous préviendrons.';
 }
 
 // Path: commun.langue
@@ -22293,6 +22293,9 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'La séance du {quand} vous est confiée en remplacement.'
 	String remplacementConfieQuand({required Object quand}) => 'La séance du ${quand} vous est confiée en remplacement.';
+
+	/// fr: 'Votre cours vous est rendu : entrez dans la salle maintenant.'
+	String get remplacementRendu => 'Votre cours vous est rendu : entrez dans la salle maintenant.';
 
 	/// fr: 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.'
 	String get remplacementConfieMaintenant => 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.';

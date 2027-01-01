@@ -11664,6 +11664,7 @@
       "remplacementPrisQuand": "La séance du {quand} sera assurée par un enseignant remplaçant.",
       "remplacementConfie": "Une séance vous est confiée en remplacement.",
       "remplacementConfieQuand": "La séance du {quand} vous est confiée en remplacement.",
+      "remplacementRendu": "Votre cours vous est rendu\u00a0: entrez dans la salle maintenant.",
       "remplacementConfieMaintenant": "La séance vous est confiée\u00a0: entrez dans la salle maintenant, le cours a commencé.",
       "classeCreee": "Une classe vient d'être créée.",
       "classeCreeeSoi": "Votre classe est créée. Son horaire est dans l'application.",
@@ -25610,6 +25611,6 @@
       "corrigee": "Votre séance est corrigée : l'élève avait prévenu, l'absence est retirée de votre compte.",
       "corrigeeQuand": "{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer."
     },
-    "viendra": "Si l'élève vient quand même, vous serez prévenu."
+    "viendra": "Si l'élève vient quand même, nous vous préviendrons."
   }
 }
