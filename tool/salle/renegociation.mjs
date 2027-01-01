@@ -49,6 +49,7 @@ const ESPION = (silence) => {
   };
 };
 
+const CAPTURE = process.env.CAPTURE;
 // Le serveur local ne perime aucun jeton : le refus est joue dans la page.
 const PERIMER = (tous) => {
   window.__tous = tous;
@@ -92,10 +93,18 @@ try {
     }
   };
   await entrer(ens); await entrer(eleve);
+  if (CAPTURE && !REFUS) await eleve.page.screenshot({ path: CAPTURE });
   if (REFUS) {
-    const lu = await eleve.lus(25);
+    const depuis = Date.now();
+    let lu = '';
+    while (Date.now() - depuis < 60000) {
+      lu = await eleve.lus(25);
+      if (/Réessayer/.test(lu)) break;
+      await attendre(500);
+    }
+    console.log(`ecran conclu apres ${Math.round((Date.now() - depuis) / 1000)} s`);
     const n = await eleve.page.evaluate(() => window.__jetons.length);
-    await eleve.page.screenshot({ path: '/tmp/refus.png' });
+    if (CAPTURE) await eleve.page.screenshot({ path: CAPTURE });
     const bon = /Ce n'est pas votre connexion/.test(lu) && !/Vérifiez votre connexion/.test(lu);
     console.log(`jetons presentes : ${n} ; l'eleve lit : ${lu}\n${bon ? 'VERT' : 'ROUGE'}`);
     for (const p of ouverts) await p.fermer().catch(() => {});

@@ -27,6 +27,12 @@ Détail : `docs/current/CONTRAT-COMPORTEMENT-2026-12-13.md`.
 
 Il n'y a plus de base de test : tout ce qui est fusionné dans `main` ou installé en base se voit chez de vrais élèves, enseignants et candidats. Ordre : inscription et paiement d'abord (qui doit payer paie, qui doit être payé l'est, qui doit être remboursé l'est), puis séances et remplacement, notifications, collaborateurs et contextes, fluidité, base, site. Plan, objectifs chiffrés par rôle, état de chaque lot H1 à H9 et arbitrages du pilote : `docs/current/HARMONISATION-2026-12-17/00-LIRE-D-ABORD.md` ; dernier bilan et questions ouvertes au directeur : `docs/current/HARMONISATION-2026-12-17/BILAN-NUIT-2026-12-18.md`. Arbitrages déjà pris (ne pas les reposer) : les alertes de remplacement et les incidents de séance ne partent plus par courriel (push et cloche) ; une diffusion à plus de 50 personnes n'envoie jamais un courriel par personne ; la présence d'un enseignant est la présence réelle (une sortie de plus de `salle.sorties.delai_secondes` relance le remplacement) ; le retour ne change jamais de contexte (profil, Studio) ; aucun délai chiffré n'est promis aux candidats ; **aucun entretien n'est promis non plus** (18/12) : un candidat accepté lit la vérité résumée (on contacte une personne seulement quand on a besoin d'elle, selon les inscriptions des élèves et la langue des classes ; presque aucun élève ne parle arabe aujourd'hui), courte, avec « Lire la suite ». Réponses du directeur du 18/12 au matin et décisions du pilote sur les questions de la nuit : `docs/current/HARMONISATION-2026-12-17/DIRECTEUR-2026-12-18-MATIN.md`.
 
+## PLUSIEURS SESSIONS EN MÊME TEMPS (directeur, 01/01/2027 : « Je ne peux pas être le pont entre toi et l'autre session »)
+
+Avant de commencer quoi que ce soit : `git fetch origin main`, puis `docs/current/QUI-FAIT-QUOI.md` (qui tient quel sujet, numéros de
+migration réservés, mots entre sessions) et la liste des PR ouvertes. Un sujet déjà pris ne se refait pas. Jamais demander au
+directeur de copier un message d'une session à l'autre.
+
 ## REPRISE (directeur, 01/01/2027 : « il faut le consigner sur un document qu'une session prochaine va les réutiliser »)
 
 `docs/current/REPRISE-2027-01-01/LIRE-EN-PREMIER.md` : l'état en ligne, ce qui reste dans l'ordre, ce qui a une date, les défauts
