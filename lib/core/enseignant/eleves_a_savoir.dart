@@ -19,13 +19,18 @@ enum FaitEleve {
   absentDerniere,
 
   /// L'enseignant l'a note « a renforcer » a la derniere seance.
-  aRenforcer;
+  aRenforcer,
+
+  /// Son absence a cette seance est annoncee (migration 20261226402200) : la
+  /// direction l'a notee. Dit aussi au remplacant.
+  absentPrevenu;
 
   /// Lit le code du serveur ; `null` s'il est absent ou inconnu.
   static FaitEleve? depuisSql(Object? code) => switch (code) {
     'nouveau' => FaitEleve.nouveau,
     'absent_derniere' => FaitEleve.absentDerniere,
     'a_renforcer' => FaitEleve.aRenforcer,
+    'absent_prevenu' => FaitEleve.absentPrevenu,
     _ => null,
   };
 }
@@ -77,6 +82,7 @@ class ElevesASavoir {
   const ElevesASavoir({
     required this.eleves,
     this.remplacement = false,
+    this.pasDeCours = false,
     this.reprise,
   });
 
@@ -86,6 +92,7 @@ class ElevesASavoir {
     final Object? page = r is Map ? r['page'] : null;
     return ElevesASavoir(
       remplacement: json['remplacement'] == true,
+      pasDeCours: json['pas_de_cours'] == true,
       eleves: <EleveASavoir>[
         for (final Object? e in json['eleves'] as List<Object?>)
           if (e is Map && e['eleve_id'] is String)
@@ -111,6 +118,9 @@ class ElevesASavoir {
 
   /// Vrai pour un remplacant : aucun fait n'est donne.
   final bool remplacement;
+
+  /// Tous les eleves ont prevenu de leur absence : pas de cours a donner.
+  final bool pasDeCours;
 
   /// Ou la Classe reprend, ou `null`.
   final RepriseClasse? reprise;
@@ -147,6 +157,81 @@ class LectureElevesASavoirSupabase implements LectureElevesASavoir {
     params: <String, dynamic>{'p_session_id': seanceId},
   );
 }
+
+/// Une absence annoncee d'un eleve de la Classe, sans son motif.
+@immutable
+class AbsenceDansLaClasse {
+  /// Cree l'absence.
+  const AbsenceDansLaClasse({
+    required this.eleveId,
+    required this.du,
+    required this.au,
+    this.enCours = false,
+  });
+
+  /// Lit une ligne du serveur ; `null` si elle ne se lit pas.
+  static AbsenceDansLaClasse? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['eleve_id'];
+    final DateTime? du = DateTime.tryParse('${json['du']}');
+    final DateTime? au = DateTime.tryParse('${json['au']}');
+    return id is String && du != null && au != null
+        ? AbsenceDansLaClasse(
+            eleveId: id,
+            du: du,
+            au: au,
+            enCours: json['en_cours'] == true,
+          )
+        : null;
+  }
+
+  /// L'eleve.
+  final String eleveId;
+
+  /// Le premier jour, chez la famille.
+  final DateTime du;
+
+  /// Le dernier jour, compris.
+  final DateTime au;
+
+  /// Elle couvre maintenant.
+  final bool enCours;
+}
+
+/// La lecture des absences annoncees d'une Classe (titulaire).
+final Provider<Future<List<AbsenceDansLaClasse>> Function(String groupeId)?>
+lectureAbsencesDeMaClasseProvider =
+    Provider<Future<List<AbsenceDansLaClasse>> Function(String groupeId)?>(
+      (Ref _) => null,
+    );
+
+/// Sur le serveur.
+Future<List<AbsenceDansLaClasse>> absencesDeMaClasseSupabase(
+  SupabaseClient client,
+  String groupeId,
+) async => <AbsenceDansLaClasse>[
+  for (final Object? l in await client.rpc<List<dynamic>>(
+    'absences_eleves_de_ma_classe',
+    params: <String, dynamic>{'p_classe': groupeId},
+  ))
+    ?AbsenceDansLaClasse.depuisJson(l),
+];
+
+/// Les absences annoncees d'une Classe, la plus proche par eleve ; vide sans
+/// port ou en erreur (la liste des eleves se lit alors comme avant).
+final FutureProviderFamily<Map<String, AbsenceDansLaClasse>, String>
+absencesDeMaClasseProvider = FutureProvider.autoDispose
+    .family<Map<String, AbsenceDansLaClasse>, String>((
+      Ref ref,
+      String groupeId,
+    ) async {
+      final List<AbsenceDansLaClasse> l =
+          await ref.watch(lectureAbsencesDeMaClasseProvider)?.call(groupeId) ??
+          const <AbsenceDansLaClasse>[];
+      return <String, AbsenceDansLaClasse>{
+        for (final AbsenceDansLaClasse a in l.reversed) a.eleveId: a,
+      };
+    }, retry: (int _, Object _) => null);
 
 /// Le port : absent hors production (demonstration, tests).
 final Provider<LectureElevesASavoir?> lectureElevesASavoirProvider =

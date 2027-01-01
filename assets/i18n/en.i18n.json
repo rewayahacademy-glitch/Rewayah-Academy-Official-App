@@ -1407,7 +1407,7 @@
     "reconnectee": "Back",
     "sortie": "Left the class",
     "absente": "Absence",
-    "excusee": "Excused absence",
+    "excusee": "Away, told us in advance",
     "confirmationEnAttente": "To confirm",
     "corrigeParDirection": "corrected by the academy",
     "corrigeParEnseignant": "corrected by the teacher",
@@ -7101,6 +7101,9 @@
         "titre": "Assign a teacher",
         "intro": "The class {nom} is waiting for its teacher. As soon as one is assigned, its sessions are set and families receive the date of the first session.",
         "aide": "The teacher must fit the class (language, audience, limits, free times). A declared availability is not required: if it is missing, you are told.",
+        "enCoursMaintenant": "Done. A lesson is under way: the new teacher can enter the room right now and has been told.",
+        "enCoursTenue": "Done. The current teacher is in the room: they finish this lesson, and the new one starts with the next.",
+        "enCoursOccupe": "Done for the next lessons. The new teacher is giving another lesson right now: choose a replacement for this one in the schedule.",
         "sansDisponibilite": "Teacher assigned. Note: they have not declared availability at this class's time. Let them know.",
         "envoyer": "Assign the teacher",
         "nonConfirme": "The assignment is not confirmed: the answer did not arrive. Press again: nothing will be done twice."
@@ -8259,7 +8262,7 @@
         "presents": "Present",
         "retards": "Late",
         "absents": "Absent",
-        "excuses": "Excused",
+        "excuses": "Away, told us in advance",
         "dernieres": "Latest sessions"
       },
       "progression": {
@@ -21664,6 +21667,10 @@
         "nom_deja_pris": "Another class already has this name: choose another one.",
         "date_invalide": "This date is not valid: it must be in the future.",
         "date_fermee": "The class has no lesson that day: a calendar closure applies to it.",
+        "periode_invalide": "These days do not work: the last day cannot be before the first, and the absence cannot be too old or too far ahead.",
+        "periode_trop_longue": "An absence lasts at most {jours} days.",
+        "absence_deja_notee": "An absence is already recorded on these days: edit it.",
+        "eleve_present": "A student came to this session: it cannot be corrected this way.",
         "date_deja_fixee": "This session already has a new date.",
         "regle_refusee": "A server rule refuses this action. Nothing changed.",
       "classe_complete": "This class is full: choose another slot.",
@@ -24267,7 +24274,7 @@
         "absentMasculin": "Absent",
         "absentFeminin": "Absent",
         "absentNeutre": "Absent",
-        "excusee": "Excused absence"
+        "excusee": "Away, told us in advance"
       },
       "paiement": {
         "titre": "This month's payment",
@@ -25528,5 +25535,85 @@
     "livreChangeDetail": "The lesson may no longer be in the same place.",
     "livreNouveau": "This book has changed.",
     "livreNouveauDetail": "Reload the app to see this lesson."
+  },
+  "absenceEleve": {
+    "titre": "Announced absences",
+    "absent": "Away, told us in advance",
+    "absente": "Away, told us in advance",
+    "jusquau": "Away until {jour}, told us in advance",
+    "duAu": "Away from {du} to {au}, told us in advance",
+    "leJour": "Away on {jour}, told us in advance",
+    "periode": "From {du} to {au}",
+    "unJour": "On {jour}",
+    "etats": {
+      "aVenir": "Upcoming",
+      "enCours": "Now",
+      "passee": "Past"
+    },
+    "pasDeCours": "No lesson: the student is away and told us in advance.",
+    "pasDeCoursElle": "No lesson: the student is away and told us in advance.",
+    "pasDeCoursPlusieurs": "No lesson: the students are away and told us in advance.",
+    "pasDeCoursPlusieursElles": "No lesson: the students are away and told us in advance.",
+    "libre": "You do not need to enter the room.",
+    "enfantNeutre": "No lesson that day: we knew you would be away.",
+    "section": {
+      "aucune": "No announced absence.",
+      "erreur": "Absences cannot be read right now.",
+      "noter": "Record an absence",
+      "modifier": "Edit",
+      "par": "Recorded by {nom}",
+      "seances(plural, param=seances)": {
+        "one": "{seances} session affected",
+        "other": "{seances} sessions affected"
+      }
+    },
+    "feuille": {
+      "titre": "Record an absence",
+      "titreModifier": "Edit the absence",
+      "phrase": "{prenom} will miss class on these days. The teacher is told if a lesson falls within the next 24 hours.",
+      "phraseSeance": "Choose the student who told us.",
+      "du": "First day",
+      "au": "Last day, included",
+      "aide": "Days follow the family's local time.",
+      "motif": "Reason (optional)",
+      "aideMotif": "Short, seen by the administration only. Never any medical information.",
+      "argent": "A student's absence is neither made up nor refunded.",
+      "enregistrer": "Record the absence",
+      "modifier": "Save",
+      "annuler": "Cancel this absence",
+      "notee": "The absence is recorded.",
+      "modifiee": "The absence is updated.",
+      "annulee": "The absence is cancelled: the student is expected in class.",
+      "aucunEleve": "This session has no student.",
+      "lecture": "Absences cannot be read right now. Try again."
+    },
+    "corriger": {
+      "action": "Correct: student away, told us in advance {deClasse}",
+      "titre": "The student had told us",
+      "phrase": "The session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher's record and there is no new date to set.",
+      "bouton": "Correct the session",
+      "fait": "The session is corrected.",
+      "motif": "The family had told us."
+    },
+    "action": "Record a student's absence {deClasse}",
+    "planning": {
+      "un": "Student away, told us in advance",
+      "plusieurs(plural, param=n)": {
+        "one": "{n} student away, told us in advance: the lesson goes ahead",
+        "other": "{n} students away, told us in advance: the lesson goes ahead"
+      },
+      "pasDeCours": "No lesson: student away, told us in advance. No pay calculated: the lesson did not take place.",
+      "aVenir": "No lesson: student away, told us in advance."
+    },
+    "notifications": {
+      "sansCours": "Student away, told us in advance: no lesson.",
+      "sansCoursQuand": "{quand}: the student is away and told us in advance. No lesson in class {classe}.",
+      "absent": "A student will miss your next lesson and told us in advance.",
+      "absentQuand": "{quand}: {eleve} will be away and told us in advance. The lesson in class {classe} goes ahead.",
+      "present": "A student who was to be away is expected again.",
+      "presentQuand": "{quand}: {eleve} is expected again in class {classe}.",
+      "corrigee": "Your session is corrected: the student had told us, and the absence is off your record.",
+      "corrigeeQuand": "{quand}, class {classe}: the student had told us. The absence is off your record and there is no new date to set."
+    }
   }
 }

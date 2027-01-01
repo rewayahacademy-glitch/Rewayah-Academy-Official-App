@@ -121,6 +121,10 @@ class _FeuilleAffecterEnseignantEtat
 
   bool _sansDisponibilite = false;
 
+  /// Ce que devient le cours en cours, s'il y en a un : `maintenant`, `tenue`,
+  /// `occupe` (migration 20261226402300).
+  String? _enCours;
+
   TypePublicGroupe get _type => widget.classe.groupe.type;
 
   GenreClasse get _genre => widget.classe.genre ?? GenreClasse.indetermine;
@@ -172,6 +176,7 @@ class _FeuilleAffecterEnseignantEtat
             cle: _cle,
           );
       _sansDisponibilite = reponse.donnees['sansDisponibilite'] == true;
+      _enCours = reponse.donnees['seanceEnCours'] as String?;
     } on GesteRefuse {
       // Refus definitif : le prochain choix part avec une cle neuve.
       _cle = nouvelleCleEnvoi();
@@ -231,8 +236,12 @@ class _FeuilleAffecterEnseignantEtat
       messageErreur: (Object e) =>
           phraseEchecGeste(e, nonConfirme: a.nonConfirme),
       onSucces: widget.onAffecte,
-      avertissementApresSucces: () =>
-          _sansDisponibilite ? a.sansDisponibilite : null,
+      avertissementApresSucces: () => switch (_enCours) {
+        'maintenant' => a.enCoursMaintenant,
+        'tenue' => a.enCoursTenue,
+        'occupe' => a.enCoursOccupe,
+        _ => _sansDisponibilite ? a.sansDisponibilite : null,
+      },
     );
   }
 }

@@ -453,7 +453,7 @@ void main() {
           'Présente',
           'Retard 6 min',
           'Présence partielle · 23 min',
-          'Absence excusée · corrigé par la direction',
+          'Absent, prévenu · corrigé par la direction',
         ],
       );
     });

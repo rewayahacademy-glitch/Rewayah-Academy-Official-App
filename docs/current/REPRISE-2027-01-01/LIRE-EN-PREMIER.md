@@ -75,6 +75,13 @@ Les jeux s'arrêtent au chapitre 1 d'« Apprendre à lire » (guide, §6) : ne p
 - Livre de la prière : « les mains sur la poitrine » après l'inclinaison.
 - Lire et signer les deux contrats ; écouter le film arabe.
 - Deux horaires de classe à vérifier (page privée).
+- Un élève avait prévenu et la séance n'a pas eu lieu : l'enseignant touche-t-il quelque chose ? Aujourd'hui 0, et la
+  direction le lit sur la séance. S'il veut la moitié, c'est un lot à part.
+
+## 6 bis. Laissé par les lots du 1er janvier au soir
+
+- La famille qui note elle-même l'absence de son enfant : pas encore. La direction la note (lot ABSENCE-ANNONCEE).
+- Changer l'enseignant quand l'ancien est dans la salle : il finit le cours. Le choix « dès maintenant » reste à faire.
 
 ## 7. Ménage, avec son accord
 

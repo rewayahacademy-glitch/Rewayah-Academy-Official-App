@@ -62,7 +62,11 @@ declare
     -- journal (log_sensitive_access) et une notification par administrateur actif. Relue par l'agent.
     'declarer_absence_periode(date,date,uuid)',
     'ecourter_absence_periode(uuid,date)',
+    'annuler_absence_eleve(uuid,uuid)',
     'annuler_absence_periode(uuid)',
+    'corriger_seance_eleve_absent(uuid,text,uuid)',
+    'modifier_absence_eleve(uuid,date,date,text,uuid)',
+    'noter_absence_eleve(uuid,date,date,text,uuid)',
     -- POINT-DE-SEANCE (11/12/2026, lot 6 et P7 du guide de l'enseignant) : l'enseignant envoie ou corrige le point
     -- de fin de seance. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), enseignant de
     -- la seance (private.point_seance_enseignant : effectif, sinon attitre), seance tenue ; correction dans le delai

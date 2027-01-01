@@ -58,6 +58,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../absences_eleve/section_absences_eleve.dart';
 import '../admin_admissions/ligne_whatsapp_direction.dart';
 import '../admin_admissions/reponses_admission.dart';
 import '../candidature/onglet_dossier.dart' show Depliant;
@@ -186,6 +187,7 @@ class _Corps extends ConsumerWidget {
         ],
         _SectionProgression(fiche: f),
         SectionSignalementsDossier(matricule: f.matricule, formatDate: _date),
+        SectionAbsencesEleve(eleveId: f.id),
         SectionNotesDossier(eleveId: f.id, formatDate: _date),
         SectionJournalDossier(eleveId: f.id, formatDate: _dateHeure),
       ],

@@ -1407,7 +1407,7 @@
     "reconnectee": "De retour",
     "sortie": "A quitté le cours",
     "absente": "Absence",
-    "excusee": "Absence excusée",
+    "excusee": "Absent, prévenu",
     "confirmationEnAttente": "À confirmer",
     "corrigeParDirection": "corrigé par la direction",
     "corrigeParEnseignant": "corrigé par l'enseignant",
@@ -7101,6 +7101,9 @@
         "titre": "Affecter un enseignant",
         "intro": "La classe {nom} attend son enseignant. Dès qu'il est affecté, ses séances sont posées et les familles reçoivent la date de la première séance.",
         "aide": "L'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n'est pas exigée : si elle manque, on vous le dit.",
+        "enCoursMaintenant": "C'est fait. Un cours est en ce moment : le nouvel enseignant peut entrer dans la salle tout de suite, il est prévenu.",
+        "enCoursTenue": "C'est fait. L'enseignant actuel est dans la salle : il finit ce cours, le nouveau commence au prochain.",
+        "enCoursOccupe": "C'est fait pour les prochains cours. Le nouvel enseignant donne un autre cours en ce moment : désignez un remplaçant pour celui-ci dans le planning.",
         "sansDisponibilite": "Enseignant affecté. Attention : il n'a pas déclaré de disponibilité à l'horaire de cette classe. Prévenez-le.",
         "envoyer": "Affecter l'enseignant",
         "nonConfirme": "L'affectation n'est pas confirmée\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: rien ne sera fait deux fois."
@@ -8352,7 +8355,7 @@
         "presents": "Présent",
         "retards": "En retard",
         "absents": "Absent",
-        "excuses": "Excusé",
+        "excuses": "Absent, prévenu",
         "dernieres": "Dernières séances"
       },
       "progression": {
@@ -21652,6 +21655,10 @@
         "nom_deja_pris": "Une autre classe porte déjà ce nom : choisissez-en un autre.",
         "date_invalide": "Cette date n'est pas valide : elle doit être à venir.",
         "date_fermee": "La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.",
+        "periode_invalide": "Ces jours ne vont pas : le dernier jour ne peut pas être avant le premier, et l'absence ne peut être ni trop ancienne ni trop lointaine.",
+        "periode_trop_longue": "Une absence dure au plus {jours} jours.",
+        "absence_deja_notee": "Une absence est déjà notée sur ces jours : modifiez-la.",
+        "eleve_present": "Un élève est venu à cette séance : elle ne peut pas être corrigée ainsi.",
         "date_deja_fixee": "Cette séance a déjà une nouvelle date.",
         "regle_refusee": "Une règle du serveur refuse ce geste. Rien n'a changé.",
       "classe_complete": "Cette classe est complète\u00a0: choisissez un autre créneau.",
@@ -24255,7 +24262,7 @@
         "absentMasculin": "Absent",
         "absentFeminin": "Absente",
         "absentNeutre": "Non suivie",
-        "excusee": "Absence excusée"
+        "excusee": "Absent, prévenu"
       },
       "paiement": {
         "titre": "Paiement du mois",
@@ -25516,5 +25523,85 @@
     "livreChangeDetail": "Elle n'y est peut-être plus à la même place.",
     "livreNouveau": "Ce livre a changé.",
     "livreNouveauDetail": "Rechargez l'application pour voir cette leçon."
+  },
+  "absenceEleve": {
+    "titre": "Absences annoncées",
+    "absent": "Absent, prévenu",
+    "absente": "Absente, prévenue",
+    "jusquau": "Absent, prévenu jusqu'au {jour}",
+    "duAu": "Absent, prévenu du {du} au {au}",
+    "leJour": "Absent, prévenu le {jour}",
+    "periode": "Du {du} au {au}",
+    "unJour": "Le {jour}",
+    "etats": {
+      "aVenir": "À venir",
+      "enCours": "En ce moment",
+      "passee": "Passée"
+    },
+    "pasDeCours": "Pas de cours : élève absent, prévenu.",
+    "pasDeCoursElle": "Pas de cours : élève absente, prévenue.",
+    "pasDeCoursPlusieurs": "Pas de cours : élèves absents, prévenus.",
+    "pasDeCoursPlusieursElles": "Pas de cours : élèves absentes, prévenues.",
+    "libre": "Vous n'avez pas besoin d'entrer en salle.",
+    "enfantNeutre": "Pas de cours ce jour-là : ton absence était annoncée.",
+    "section": {
+      "aucune": "Aucune absence annoncée.",
+      "erreur": "Les absences ne se lisent pas pour l'instant.",
+      "noter": "Noter une absence",
+      "modifier": "Modifier",
+      "par": "Notée par {nom}",
+      "seances(plural, param=seances)": {
+        "one": "{seances} séance concernée",
+        "other": "{seances} séances concernées"
+      }
+    },
+    "feuille": {
+      "titre": "Noter une absence",
+      "titreModifier": "Modifier l'absence",
+      "phrase": "{prenom} ne sera pas en cours ces jours-là. L'enseignant est prévenu si un cours a lieu dans les 24 heures.",
+      "phraseSeance": "Choisissez l'élève qui a prévenu.",
+      "du": "Premier jour",
+      "au": "Dernier jour, compris",
+      "aide": "Les jours se comptent à l'heure de la famille.",
+      "motif": "Motif (facultatif)",
+      "aideMotif": "Court, lu par la direction seulement. Jamais d'information médicale.",
+      "argent": "Une absence d'élève n'est ni rattrapée ni remboursée.",
+      "enregistrer": "Noter l'absence",
+      "modifier": "Enregistrer",
+      "annuler": "Annuler cette absence",
+      "notee": "L'absence est notée.",
+      "modifiee": "L'absence est modifiée.",
+      "annulee": "L'absence est annulée : l'élève est attendu en cours.",
+      "aucunEleve": "Cette séance n'a aucun élève.",
+      "lecture": "Les absences ne se lisent pas pour l'instant. Réessayez."
+    },
+    "corriger": {
+      "action": "Corriger : élève absent, prévenu {deClasse}",
+      "titre": "L'élève avait prévenu",
+      "phrase": "La séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
+      "bouton": "Corriger la séance",
+      "fait": "La séance est corrigée.",
+      "motif": "La famille avait prévenu."
+    },
+    "action": "Noter l'absence d'un élève {deClasse}",
+    "planning": {
+      "un": "Élève absent, prévenu",
+      "plusieurs(plural, param=n)": {
+        "one": "{n} élève absent, prévenu : le cours a lieu",
+        "other": "{n} élèves absents, prévenus : le cours a lieu"
+      },
+      "pasDeCours": "Pas de cours : élève absent, prévenu. Paie non calculée : le cours n'a pas eu lieu.",
+      "aVenir": "Pas de cours : élève absent, prévenu."
+    },
+    "notifications": {
+      "sansCours": "Élève absent, prévenu : pas de cours.",
+      "sansCoursQuand": "{quand} : élève absent, prévenu. Pas de cours dans la classe {classe}.",
+      "absent": "Un élève sera absent à votre prochain cours : il a prévenu.",
+      "absentQuand": "{quand} : {eleve} sera absent, il a prévenu. Le cours de la classe {classe} a lieu.",
+      "present": "Un élève annoncé absent est de nouveau attendu.",
+      "presentQuand": "{quand} : {eleve} est de nouveau attendu dans la classe {classe}.",
+      "corrigee": "Votre séance est corrigée : l'élève avait prévenu, l'absence est retirée de votre compte.",
+      "corrigeeQuand": "{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer."
+    }
   }
 }

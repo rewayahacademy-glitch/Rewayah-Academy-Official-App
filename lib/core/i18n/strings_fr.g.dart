@@ -168,6 +168,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$reprendre$fr reprendre = Traductions$reprendre$fr.internal(_root);
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
+	late final Traductions$absenceEleve$fr absenceEleve = Traductions$absenceEleve$fr.internal(_root);
 }
 
 // Path: commun
@@ -709,8 +710,8 @@ class Traductions$presence$fr {
 	/// fr: 'Absence'
 	String get absente => 'Absence';
 
-	/// fr: 'Absence excusée'
-	String get excusee => 'Absence excusée';
+	/// fr: 'Absent, prévenu'
+	String get excusee => 'Absent, prévenu';
 
 	/// fr: 'À confirmer'
 	String get confirmationEnAttente => 'À confirmer';
@@ -7878,6 +7879,69 @@ class Traductions$passage$fr {
 
 	/// fr: 'Rechargez l'application pour voir cette leçon.'
 	String get livreNouveauDetail => 'Rechargez l\'application pour voir cette leçon.';
+}
+
+// Path: absenceEleve
+class Traductions$absenceEleve$fr {
+	Traductions$absenceEleve$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Absences annoncées'
+	String get titre => 'Absences annoncées';
+
+	/// fr: 'Absent, prévenu'
+	String get absent => 'Absent, prévenu';
+
+	/// fr: 'Absente, prévenue'
+	String get absente => 'Absente, prévenue';
+
+	/// fr: 'Absent, prévenu jusqu'au {jour}'
+	String jusquau({required Object jour}) => 'Absent, prévenu jusqu\'au ${jour}';
+
+	/// fr: 'Absent, prévenu du {du} au {au}'
+	String duAu({required Object du, required Object au}) => 'Absent, prévenu du ${du} au ${au}';
+
+	/// fr: 'Absent, prévenu le {jour}'
+	String leJour({required Object jour}) => 'Absent, prévenu le ${jour}';
+
+	/// fr: 'Du {du} au {au}'
+	String periode({required Object du, required Object au}) => 'Du ${du} au ${au}';
+
+	/// fr: 'Le {jour}'
+	String unJour({required Object jour}) => 'Le ${jour}';
+
+	late final Traductions$absenceEleve$etats$fr etats = Traductions$absenceEleve$etats$fr.internal(_root);
+
+	/// fr: 'Pas de cours : élève absent, prévenu.'
+	String get pasDeCours => 'Pas de cours : élève absent, prévenu.';
+
+	/// fr: 'Pas de cours : élève absente, prévenue.'
+	String get pasDeCoursElle => 'Pas de cours : élève absente, prévenue.';
+
+	/// fr: 'Pas de cours : élèves absents, prévenus.'
+	String get pasDeCoursPlusieurs => 'Pas de cours : élèves absents, prévenus.';
+
+	/// fr: 'Pas de cours : élèves absentes, prévenues.'
+	String get pasDeCoursPlusieursElles => 'Pas de cours : élèves absentes, prévenues.';
+
+	/// fr: 'Vous n'avez pas besoin d'entrer en salle.'
+	String get libre => 'Vous n\'avez pas besoin d\'entrer en salle.';
+
+	/// fr: 'Pas de cours ce jour-là : ton absence était annoncée.'
+	String get enfantNeutre => 'Pas de cours ce jour-là : ton absence était annoncée.';
+
+	late final Traductions$absenceEleve$section$fr section = Traductions$absenceEleve$section$fr.internal(_root);
+	late final Traductions$absenceEleve$feuille$fr feuille = Traductions$absenceEleve$feuille$fr.internal(_root);
+	late final Traductions$absenceEleve$corriger$fr corriger = Traductions$absenceEleve$corriger$fr.internal(_root);
+
+	/// fr: 'Noter l'absence d'un élève {deClasse}'
+	String action({required Object deClasse}) => 'Noter l\'absence d\'un élève ${deClasse}';
+
+	late final Traductions$absenceEleve$planning$fr planning = Traductions$absenceEleve$planning$fr.internal(_root);
+	late final Traductions$absenceEleve$notifications$fr notifications = Traductions$absenceEleve$notifications$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -34706,6 +34770,18 @@ class Traductions$ge$codes$fr {
 	/// fr: 'La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.'
 	String get date_fermee => 'La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.';
 
+	/// fr: 'Ces jours ne vont pas : le dernier jour ne peut pas être avant le premier, et l'absence ne peut être ni trop ancienne ni trop lointaine.'
+	String get periode_invalide => 'Ces jours ne vont pas : le dernier jour ne peut pas être avant le premier, et l\'absence ne peut être ni trop ancienne ni trop lointaine.';
+
+	/// fr: 'Une absence dure au plus {jours} jours.'
+	String periode_trop_longue({required Object jours}) => 'Une absence dure au plus ${jours} jours.';
+
+	/// fr: 'Une absence est déjà notée sur ces jours : modifiez-la.'
+	String get absence_deja_notee => 'Une absence est déjà notée sur ces jours : modifiez-la.';
+
+	/// fr: 'Un élève est venu à cette séance : elle ne peut pas être corrigée ainsi.'
+	String get eleve_present => 'Un élève est venu à cette séance : elle ne peut pas être corrigée ainsi.';
+
 	/// fr: 'Cette séance a déjà une nouvelle date.'
 	String get date_deja_fixee => 'Cette séance a déjà une nouvelle date.';
 
@@ -40403,6 +40479,201 @@ class Traductions$programmeBases$bases4$fr {
 
 	/// fr: 'Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab'
 	String get matiereSecondaire => 'Les paroles de la prière et les ablutions tant qu\'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l\'adab';
+}
+
+// Path: absenceEleve.etats
+class Traductions$absenceEleve$etats$fr {
+	Traductions$absenceEleve$etats$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'À venir'
+	String get aVenir => 'À venir';
+
+	/// fr: 'En ce moment'
+	String get enCours => 'En ce moment';
+
+	/// fr: 'Passée'
+	String get passee => 'Passée';
+}
+
+// Path: absenceEleve.section
+class Traductions$absenceEleve$section$fr {
+	Traductions$absenceEleve$section$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Aucune absence annoncée.'
+	String get aucune => 'Aucune absence annoncée.';
+
+	/// fr: 'Les absences ne se lisent pas pour l'instant.'
+	String get erreur => 'Les absences ne se lisent pas pour l\'instant.';
+
+	/// fr: 'Noter une absence'
+	String get noter => 'Noter une absence';
+
+	/// fr: 'Modifier'
+	String get modifier => 'Modifier';
+
+	/// fr: 'Notée par {nom}'
+	String par({required Object nom}) => 'Notée par ${nom}';
+
+	/// fr: '(one) {{seances} séance concernée} (other) {{seances} séances concernées}'
+	String seances({required num seances}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(seances,
+		one: '${seances} séance concernée',
+		other: '${seances} séances concernées',
+	);
+}
+
+// Path: absenceEleve.feuille
+class Traductions$absenceEleve$feuille$fr {
+	Traductions$absenceEleve$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Noter une absence'
+	String get titre => 'Noter une absence';
+
+	/// fr: 'Modifier l'absence'
+	String get titreModifier => 'Modifier l\'absence';
+
+	/// fr: '{prenom} ne sera pas en cours ces jours-là. L'enseignant est prévenu si un cours a lieu dans les 24 heures.'
+	String phrase({required Object prenom}) => '${prenom} ne sera pas en cours ces jours-là. L\'enseignant est prévenu si un cours a lieu dans les 24 heures.';
+
+	/// fr: 'Choisissez l'élève qui a prévenu.'
+	String get phraseSeance => 'Choisissez l\'élève qui a prévenu.';
+
+	/// fr: 'Premier jour'
+	String get du => 'Premier jour';
+
+	/// fr: 'Dernier jour, compris'
+	String get au => 'Dernier jour, compris';
+
+	/// fr: 'Les jours se comptent à l'heure de la famille.'
+	String get aide => 'Les jours se comptent à l\'heure de la famille.';
+
+	/// fr: 'Motif (facultatif)'
+	String get motif => 'Motif (facultatif)';
+
+	/// fr: 'Court, lu par la direction seulement. Jamais d'information médicale.'
+	String get aideMotif => 'Court, lu par la direction seulement. Jamais d\'information médicale.';
+
+	/// fr: 'Une absence d'élève n'est ni rattrapée ni remboursée.'
+	String get argent => 'Une absence d\'élève n\'est ni rattrapée ni remboursée.';
+
+	/// fr: 'Noter l'absence'
+	String get enregistrer => 'Noter l\'absence';
+
+	/// fr: 'Enregistrer'
+	String get modifier => 'Enregistrer';
+
+	/// fr: 'Annuler cette absence'
+	String get annuler => 'Annuler cette absence';
+
+	/// fr: 'L'absence est notée.'
+	String get notee => 'L\'absence est notée.';
+
+	/// fr: 'L'absence est modifiée.'
+	String get modifiee => 'L\'absence est modifiée.';
+
+	/// fr: 'L'absence est annulée : l'élève est attendu en cours.'
+	String get annulee => 'L\'absence est annulée : l\'élève est attendu en cours.';
+
+	/// fr: 'Cette séance n'a aucun élève.'
+	String get aucunEleve => 'Cette séance n\'a aucun élève.';
+
+	/// fr: 'Les absences ne se lisent pas pour l'instant. Réessayez.'
+	String get lecture => 'Les absences ne se lisent pas pour l\'instant. Réessayez.';
+}
+
+// Path: absenceEleve.corriger
+class Traductions$absenceEleve$corriger$fr {
+	Traductions$absenceEleve$corriger$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Corriger : élève absent, prévenu {deClasse}'
+	String action({required Object deClasse}) => 'Corriger : élève absent, prévenu ${deClasse}';
+
+	/// fr: 'L'élève avait prévenu'
+	String get titre => 'L\'élève avait prévenu';
+
+	/// fr: 'La séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.'
+	String get phrase => 'La séance se lira « Pas de cours : élève absent, prévenu ». L\'absence est retirée du compte de l\'enseignant et la nouvelle date à fixer disparaît.';
+
+	/// fr: 'Corriger la séance'
+	String get bouton => 'Corriger la séance';
+
+	/// fr: 'La séance est corrigée.'
+	String get fait => 'La séance est corrigée.';
+
+	/// fr: 'La famille avait prévenu.'
+	String get motif => 'La famille avait prévenu.';
+}
+
+// Path: absenceEleve.planning
+class Traductions$absenceEleve$planning$fr {
+	Traductions$absenceEleve$planning$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève absent, prévenu'
+	String get un => 'Élève absent, prévenu';
+
+	/// fr: '(one) {{n} élève absent, prévenu : le cours a lieu} (other) {{n} élèves absents, prévenus : le cours a lieu}'
+	String plusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève absent, prévenu : le cours a lieu',
+		other: '${n} élèves absents, prévenus : le cours a lieu',
+	);
+
+	/// fr: 'Pas de cours : élève absent, prévenu. Paie non calculée : le cours n'a pas eu lieu.'
+	String get pasDeCours => 'Pas de cours : élève absent, prévenu. Paie non calculée : le cours n\'a pas eu lieu.';
+
+	/// fr: 'Pas de cours : élève absent, prévenu.'
+	String get aVenir => 'Pas de cours : élève absent, prévenu.';
+}
+
+// Path: absenceEleve.notifications
+class Traductions$absenceEleve$notifications$fr {
+	Traductions$absenceEleve$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève absent, prévenu : pas de cours.'
+	String get sansCours => 'Élève absent, prévenu : pas de cours.';
+
+	/// fr: '{quand} : élève absent, prévenu. Pas de cours dans la classe {classe}.'
+	String sansCoursQuand({required Object quand, required Object classe}) => '${quand} : élève absent, prévenu. Pas de cours dans la classe ${classe}.';
+
+	/// fr: 'Un élève sera absent à votre prochain cours : il a prévenu.'
+	String get absent => 'Un élève sera absent à votre prochain cours : il a prévenu.';
+
+	/// fr: '{quand} : {eleve} sera absent, il a prévenu. Le cours de la classe {classe} a lieu.'
+	String absentQuand({required Object quand, required Object eleve, required Object classe}) => '${quand} : ${eleve} sera absent, il a prévenu. Le cours de la classe ${classe} a lieu.';
+
+	/// fr: 'Un élève annoncé absent est de nouveau attendu.'
+	String get present => 'Un élève annoncé absent est de nouveau attendu.';
+
+	/// fr: '{quand} : {eleve} est de nouveau attendu dans la classe {classe}.'
+	String presentQuand({required Object quand, required Object eleve, required Object classe}) => '${quand} : ${eleve} est de nouveau attendu dans la classe ${classe}.';
+
+	/// fr: 'Votre séance est corrigée : l'élève avait prévenu, l'absence est retirée de votre compte.'
+	String get corrigee => 'Votre séance est corrigée : l\'élève avait prévenu, l\'absence est retirée de votre compte.';
+
+	/// fr: '{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer.'
+	String corrigeeQuand({required Object quand, required Object classe}) => '${quand}, classe ${classe} : l\'élève avait prévenu. L\'absence est retirée de votre compte et la séance n\'est plus à reprogrammer.';
 }
 
 // Path: commun.etats.recharge1
@@ -48320,6 +48591,15 @@ class Traductions$admin$groupes$affecter$fr {
 	/// fr: 'L'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n'est pas exigée : si elle manque, on vous le dit.'
 	String get aide => 'L\'enseignant doit être compatible avec la classe (langue, public, plafonds, horaires libres). Sa disponibilité déclarée n\'est pas exigée : si elle manque, on vous le dit.';
 
+	/// fr: 'C'est fait. Un cours est en ce moment : le nouvel enseignant peut entrer dans la salle tout de suite, il est prévenu.'
+	String get enCoursMaintenant => 'C\'est fait. Un cours est en ce moment : le nouvel enseignant peut entrer dans la salle tout de suite, il est prévenu.';
+
+	/// fr: 'C'est fait. L'enseignant actuel est dans la salle : il finit ce cours, le nouveau commence au prochain.'
+	String get enCoursTenue => 'C\'est fait. L\'enseignant actuel est dans la salle : il finit ce cours, le nouveau commence au prochain.';
+
+	/// fr: 'C'est fait pour les prochains cours. Le nouvel enseignant donne un autre cours en ce moment : désignez un remplaçant pour celui-ci dans le planning.'
+	String get enCoursOccupe => 'C\'est fait pour les prochains cours. Le nouvel enseignant donne un autre cours en ce moment : désignez un remplaçant pour celui-ci dans le planning.';
+
 	/// fr: 'Enseignant affecté. Attention : il n'a pas déclaré de disponibilité à l'horaire de cette classe. Prévenez-le.'
 	String get sansDisponibilite => 'Enseignant affecté. Attention : il n\'a pas déclaré de disponibilité à l\'horaire de cette classe. Prévenez-le.';
 
@@ -49956,8 +50236,8 @@ class Traductions$admin$ficheEleve$presences$fr {
 	/// fr: 'Absent'
 	String get absents => 'Absent';
 
-	/// fr: 'Excusé'
-	String get excuses => 'Excusé';
+	/// fr: 'Absent, prévenu'
+	String get excuses => 'Absent, prévenu';
 
 	/// fr: 'Dernières séances'
 	String get dernieres => 'Dernières séances';
@@ -69910,8 +70190,8 @@ class Traductions$fichePartage$feuille$presence$fr {
 	/// fr: 'Non suivie'
 	String get absentNeutre => 'Non suivie';
 
-	/// fr: 'Absence excusée'
-	String get excusee => 'Absence excusée';
+	/// fr: 'Absent, prévenu'
+	String get excusee => 'Absent, prévenu';
 }
 
 // Path: fichePartage.feuille.paiement
