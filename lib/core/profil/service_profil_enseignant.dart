@@ -23,7 +23,9 @@ class ProfilEnseignant {
     this.clePhoto,
   });
 
-  /// Le titre (`sayyid`, `sayyida`) de `teacher_profiles.titre`, ou `null`.
+  /// Le titre (`sayyid`, `sayyida`) : celui de `teacher_profiles.titre`, sinon
+  /// celui du genre du profil, sinon `null` ; jamais devine (la meme regle que
+  /// `private.titre_enseignant`).
   final String? titre;
 
   /// La cle de la photo publique (`teacher_profiles.photo_storage_key`, seau
@@ -62,7 +64,13 @@ class ProfilEnseignant {
       pays: _texteOptionnel(enseignant['country']),
       langues: _langues(enseignant['languages']),
       plafondHeures: _entier(enseignant['weekly_hours_cap']),
-      titre: _texteOptionnel(enseignant['titre']),
+      titre:
+          _texteOptionnel(enseignant['titre']) ??
+          switch (json['gender']) {
+            'female' => 'sayyida',
+            'male' => 'sayyid',
+            _ => null,
+          },
       clePhoto: _texteOptionnel(enseignant['photo_storage_key']),
       statutCompte: AccountStatus.depuisSql(
         _texteOptionnel(json['account_status']),
@@ -152,7 +160,7 @@ class ServiceProfilEnseignantSupabase implements ServiceProfilEnseignant {
     final Map<String, dynamic>? ligne = await _client
         .from('profiles')
         .select(
-          'first_name, immutable_id, account_status, '
+          'first_name, immutable_id, account_status, gender, '
           // `titre` et `photo_storage_key` (0030) : la salle nomme et montre
           // l'enseignant dans sa propre salle (teacher_profiles_self).
           'teacher_profiles(country, languages, weekly_hours_cap, kyc_status, '

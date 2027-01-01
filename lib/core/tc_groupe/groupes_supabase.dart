@@ -41,13 +41,9 @@ GroupSummaryVM groupeDepuisLigne(Map<String, dynamic> ligne) {
     ),
     enseignant: EnseignantVM(
       enseignantId: (ligne['teacher_id'] as String?) ?? '',
-      // `teacher_profiles.titre` est nullable en base : un titre absent est une
-      // donnee a completer par l'administration, pas une valeur a deviner. Le
-      // repli sur Sayyid est ecrit ici, une seule fois, et signale dans
-      // docs/current/08 comme limite de V0.
-      titre:
-          TitreEnseignant.depuisSql(ligne['teacher_titre'] as String?) ??
-          TitreEnseignant.sayyid,
+      // Le titre choisi, sinon celui du genre (`private.titre_enseignant`) ;
+      // nul, aucun titre ne se dit : jamais devine.
+      titre: TitreEnseignant.depuisSql(ligne['teacher_titre'] as String?),
       // Prenom nul quand l'identite est masquee a un agent (`agent_identite_masquee()`).
       nomAffichage: prenom ?? '',
       photoUrlOuCle: ligne['teacher_photo_cle'] as String?,

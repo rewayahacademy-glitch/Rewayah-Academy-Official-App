@@ -15862,6 +15862,7 @@ class _Traductions$suiviAttente$mePresenter$en extends Traductions$suiviAttente$
 	@override String get contexte => 'A message is already written. You can edit it before sending. It goes in Messages, to the families of the class and to adult students.';
 	@override String messageSayyid({required Object nom, required Object classe}) => 'Hello, I am Sayyid ${nom}, your teacher for the class "${classe}". I am glad to begin with you. Write to me here if you have a question. See you soon.';
 	@override String messageSayyida({required Object nom, required Object classe}) => 'Hello, I am Sayyida ${nom}, your teacher for the class "${classe}". I am glad to begin with you. Write to me here if you have a question. See you soon.';
+	@override String messageSansTitre({required Object nom, required Object classe}) => 'Hello, I am ${nom}, from the class "${classe}". I am glad to begin with you. Write to me here if you have a question. See you soon.';
 	@override String get champ => 'Your message';
 	@override String get rappel => 'This message is read by the guardians of minor students and by adult students. It is never sent to a minor. Do not exchange phone numbers or addresses: everything goes through the app.';
 	@override String get envoyer => 'Send to the families';

@@ -77,13 +77,16 @@ abstract final class LibellesGroupe {
   /// Titre feminin.
   static String get sayyida => t.tc.groupe.enseignant.sayyida;
 
-  /// Le nom de l'enseignant, precede de son titre.
+  /// Le nom de l'enseignant, precede de son titre quand il est connu.
   static String enseignantNomme(EnseignantVM enseignant) {
-    final String titre = switch (enseignant.titre) {
+    final String? titre = switch (enseignant.titre) {
       TitreEnseignant.sayyid => sayyid,
       TitreEnseignant.sayyida => sayyida,
+      null => null,
     };
-    return '$titre ${enseignant.nomAffichage}';
+    return titre == null
+        ? enseignant.nomAffichage
+        : '$titre ${enseignant.nomAffichage}';
   }
 
   /// La photo obligatoire manque.

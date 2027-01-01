@@ -236,7 +236,7 @@ class PortraitPublic extends StatelessWidget {
     child: PhotoEnseignant(
       enseignant: EnseignantVM(
         enseignantId: enseignantId,
-        titre: TitreEnseignant.sayyid,
+        titre: null,
         nomAffichage: prenom,
         photoUrlOuCle: cle,
       ),

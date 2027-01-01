@@ -16259,6 +16259,7 @@ class _Traductions$suiviAttente$mePresenter$ar extends Traductions$suiviAttente$
 	@override String get contexte => 'رسالة جاهزة. يمكنك تعديلها قبل إرسالها. تصل في الرسائل إلى أسر الفصل وإلى الطلاب البالغين.';
 	@override String messageSayyid({required Object nom, required Object classe}) => 'السلام عليكم، أنا السيّد ⁨${nom}⁩، معلمكم في الفصل «⁨${classe}⁩». يسعدني أن أبدأ معكم. اكتبوا لي هنا إن كان لديكم سؤال. إلى اللقاء قريبًا.';
 	@override String messageSayyida({required Object nom, required Object classe}) => 'السلام عليكم، أنا السيّدة ⁨${nom}⁩، معلمتكم في الفصل «⁨${classe}⁩». يسعدني أن أبدأ معكم. اكتبوا لي هنا إن كان لديكم سؤال. إلى اللقاء قريبًا.';
+	@override String messageSansTitre({required Object nom, required Object classe}) => 'السلام عليكم، أنا ⁨${nom}⁩، من الفصل «⁨${classe}⁩». يسعدني أن أبدأ معكم. اكتبوا لي هنا إن كان لديكم سؤال. إلى اللقاء قريبًا.';
 	@override String get champ => 'رسالتك';
 	@override String get rappel => 'يقرأ هذه الرسالة أولياء أمور الطلاب القاصرين والطلاب البالغون. لا تُرسل أبدًا إلى قاصر. لا تتبادلوا هاتفًا ولا عنوانًا: كل شيء يمر عبر التطبيق.';
 	@override String get envoyer => 'إرسال إلى الأسر';

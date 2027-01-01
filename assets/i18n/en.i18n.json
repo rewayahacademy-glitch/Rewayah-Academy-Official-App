@@ -20103,6 +20103,7 @@
       "contexte": "A message is already written. You can edit it before sending. It goes in Messages, to the families of the class and to adult students.",
       "messageSayyid": "Hello, I am Sayyid {nom}, your teacher for the class \"{classe}\". I am glad to begin with you. Write to me here if you have a question. See you soon.",
       "messageSayyida": "Hello, I am Sayyida {nom}, your teacher for the class \"{classe}\". I am glad to begin with you. Write to me here if you have a question. See you soon.",
+      "messageSansTitre": "Hello, I am {nom}, from the class \"{classe}\". I am glad to begin with you. Write to me here if you have a question. See you soon.",
       "champ": "Your message",
       "rappel": "This message is read by the guardians of minor students and by adult students. It is never sent to a minor. Do not exchange phone numbers or addresses: everything goes through the app.",
       "envoyer": "Send to the families",

@@ -99,11 +99,7 @@ class CarteEnseignantAttenteVue extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               if (id != null) ...<Widget>[
-                _Photo(
-                  enseignantId: id,
-                  prenom: enseignant.prenom,
-                  sayyida: enseignant.titre == 'sayyida',
-                ),
+                _Photo(enseignantId: id, prenom: enseignant.prenom),
                 Ecart.hMd,
               ],
               Expanded(
@@ -154,15 +150,10 @@ class CarteEnseignantAttenteVue extends StatelessWidget {
 /// les initiales tant qu'elle n'a pas repondu, ou quand il n'y en a pas
 /// (cote famille, jamais d'avertissement pour une photo manquante).
 class _Photo extends StatelessWidget {
-  const _Photo({
-    required this.enseignantId,
-    required this.prenom,
-    required this.sayyida,
-  });
+  const _Photo({required this.enseignantId, required this.prenom});
 
   final String enseignantId;
   final String prenom;
-  final bool sayyida;
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +162,7 @@ class _Photo extends StatelessWidget {
       child: PhotoEnseignant(
         enseignant: EnseignantVM(
           enseignantId: enseignantId,
-          titre: sayyida ? TitreEnseignant.sayyida : TitreEnseignant.sayyid,
+          titre: null,
           nomAffichage: prenom,
         ),
         diametre: AppAvatar.grand,

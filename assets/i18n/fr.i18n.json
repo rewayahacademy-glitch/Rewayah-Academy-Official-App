@@ -20091,6 +20091,7 @@
       "contexte": "Un message est déjà rédigé. Vous pouvez le modifier avant de l'envoyer. Il part dans Messages, aux familles de la classe et aux élèves adultes.",
       "messageSayyid": "Bonjour, je suis Sayyid {nom}, votre enseignant de la classe «\u00a0{classe}\u00a0». Je suis heureux de commencer avec vous. Écrivez-moi ici si vous avez une question. À très bientôt.",
       "messageSayyida": "Bonjour, je suis Sayyida {nom}, votre enseignante de la classe «\u00a0{classe}\u00a0». Je suis heureuse de commencer avec vous. Écrivez-moi ici si vous avez une question. À très bientôt.",
+      "messageSansTitre": "Bonjour, je suis {nom}, de la classe «\u00a0{classe}\u00a0». C'est une joie de commencer avec vous. Écrivez-moi ici si vous avez une question. À très bientôt.",
       "champ": "Votre message",
       "rappel": "Ce message est lu par les tuteurs des élèves mineurs et par les élèves adultes. Il n'est jamais envoyé à un mineur. N'échangez ni téléphone ni adresse\u00a0: tout passe par l'application.",
       "envoyer": "Envoyer aux familles",
