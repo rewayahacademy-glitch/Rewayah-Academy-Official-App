@@ -65,6 +65,8 @@ import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart' show Routes;
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
+import '../../core/tc_horloge/creneau_chez_moi.dart'
+    show fuseauxDesCreneaux;
 import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -324,10 +326,11 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
 
   Widget _carteCreneau(DemandeEntiere d, List<LangueCours> lues) {
     final LigneDemandeCreneau l = d.ligne;
+    fuseauxDesCreneaux(ref, <String>[?l.fuseauFamille]);
     final k = t.cy.ligne;
     final String creneau = l.creneauParis.isEmpty && l.creneauFamille.isEmpty
         ? k.aucunCreneau
-        : creneauDeuxHeures(l.creneauParis, l.creneauFamille);
+        : creneauDeuxHeures(l.creneauFamille, l.fuseauFamille, paris: l.creneauParis);
     return AppCard(
       key: const ValueKey<String>('cy-detail-creneau'),
       child: Column(

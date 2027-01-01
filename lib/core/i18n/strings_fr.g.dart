@@ -4550,6 +4550,21 @@ class Traductions$payUx$fr {
 
 	/// fr: 'Le paiement n'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.'
 	String get envoiImpossible => 'Le paiement n\'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+
+	/// fr: 'Le formulaire de la carte arrive…'
+	String get chargement => 'Le formulaire de la carte arrive…';
+
+	/// fr: 'Votre paiement est en train de se confirmer. Attendez un instant avant de sortir.'
+	String get confirmation => 'Votre paiement est en train de se confirmer. Attendez un instant avant de sortir.';
+
+	/// fr: 'Vous n'avez pas encore payé'
+	String get quitteTitre => 'Vous n\'avez pas encore payé';
+
+	/// fr: 'Rien n'a été envoyé. Reprenez quand vous voulez pour payer {montant}.'
+	String quittePhrase({required Object montant}) => 'Rien n\'a été envoyé. Reprenez quand vous voulez pour payer ${montant}.';
 }
 
 // Path: cahierC1
@@ -6091,6 +6106,15 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+
+	/// fr: '{creneau} à La Mecque'
+	String aLaMecque({required Object creneau}) => '${creneau} à La Mecque';
+
+	/// fr: 'Créneau choisi : {creneau}'
+	String creneauChoisi({required Object creneau}) => 'Créneau choisi : ${creneau}';
+
+	/// fr: '{prenom}, créneau choisi : {creneau}'
+	String creneauChoisiDe({required Object prenom, required Object creneau}) => '${prenom}, créneau choisi : ${creneau}';
 }
 
 // Path: chargementPraxis
@@ -16910,6 +16934,7 @@ class Traductions$admin$groupes$fr {
 	late final Traductions$admin$groupes$formulaire$fr formulaire = Traductions$admin$groupes$formulaire$fr.internal(_root);
 	late final Traductions$admin$groupes$dossier$fr dossier = Traductions$admin$groupes$dossier$fr.internal(_root);
 	late final Traductions$admin$groupes$affecter$fr affecter = Traductions$admin$groupes$affecter$fr.internal(_root);
+	late final Traductions$admin$groupes$interrupteurs$fr interrupteurs = Traductions$admin$groupes$interrupteurs$fr.internal(_root);
 }
 
 // Path: admin.offres
@@ -18643,6 +18668,12 @@ class Traductions$admin$journal$fr {
 		one: '${nombre} entrée ne correspond plus à son empreinte, à partir de la n° ${entree}. Quelque chose a touché la base en dehors de l\'application.',
 		other: '${nombre} entrées ne correspondent plus à leur empreinte, à partir de la n° ${entree}. Quelque chose a touché la base en dehors de l\'application.',
 	);
+
+	/// fr: '{classe} : alertes allumées'
+	String alertesAllumees({required Object classe}) => '${classe} : alertes allumées';
+
+	/// fr: '{classe} : alertes éteintes'
+	String alertesEteintes({required Object classe}) => '${classe} : alertes éteintes';
 }
 
 // Path: admin.observations
@@ -22957,6 +22988,12 @@ class Traductions$classe$enseignantEnClasse$fr {
 
 	/// fr: 'L'enseignant n'est pas en classe en ce moment : un remplaçant est recherché.'
 	String get remplacantCherche => 'L\'enseignant n\'est pas en classe en ce moment : un remplaçant est recherché.';
+
+	/// fr: 'L'enseignant est absent pour cette séance'
+	String get absentTitre => 'L\'enseignant est absent pour cette séance';
+
+	/// fr: 'L'académie fixera une nouvelle date.'
+	String get absentSuite => 'L\'académie fixera une nouvelle date.';
 }
 
 // Path: classe.entree
@@ -48051,6 +48088,51 @@ class Traductions$admin$groupes$affecter$fr {
 	String get nonConfirme => 'L\'affectation n\'est pas confirmée : la réponse n\'est pas arrivée. Pressez de nouveau : rien ne sera fait deux fois.';
 }
 
+// Path: admin.groupes.interrupteurs
+class Traductions$admin$groupes$interrupteurs$fr {
+	Traductions$admin$groupes$interrupteurs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Réglages de la classe'
+	String get titre => 'Réglages de la classe';
+
+	/// fr: 'Alertes d'absence et de retard'
+	String get alertes => 'Alertes d\'absence et de retard';
+
+	/// fr: 'Un retard ou une absence de l'enseignant prévient la famille et la direction, et un remplaçant est cherché.'
+	String get alertesAllumees => 'Un retard ou une absence de l\'enseignant prévient la famille et la direction, et un remplaçant est cherché.';
+
+	/// fr: 'Éteintes : si l'enseignant est en retard ou absent, personne n'est prévenu et aucun remplaçant n'est cherché.'
+	String get alertesEteintes => 'Éteintes : si l\'enseignant est en retard ou absent, personne n\'est prévenu et aucun remplaçant n\'est cherché.';
+
+	/// fr: 'Éteindre les alertes de cette classe ?'
+	String get eteindreQuestion => 'Éteindre les alertes de cette classe ?';
+
+	/// fr: 'Si l'enseignant est en retard ou absent, ni la famille, ni la direction, ni les autres enseignants ne seront prévenus, et aucun remplaçant ne sera cherché. La séance non tenue restera marquée « enseignant absent ».'
+	String get eteindreConsequence => 'Si l\'enseignant est en retard ou absent, ni la famille, ni la direction, ni les autres enseignants ne seront prévenus, et aucun remplaçant ne sera cherché. La séance non tenue restera marquée « enseignant absent ».';
+
+	/// fr: 'Éteindre les alertes'
+	String get eteindreAction => 'Éteindre les alertes';
+
+	/// fr: 'Les alertes de la classe sont allumées.'
+	String get faitAllumees => 'Les alertes de la classe sont allumées.';
+
+	/// fr: 'Les alertes de la classe sont éteintes.'
+	String get faitEteintes => 'Les alertes de la classe sont éteintes.';
+
+	/// fr: 'Le réglage n'est pas enregistré. Réessayez dans un instant.'
+	String get echec => 'Le réglage n\'est pas enregistré. Réessayez dans un instant.';
+
+	/// fr: 'Les réglages de la classe ne peuvent pas être lus pour le moment.'
+	String get illisible => 'Les réglages de la classe ne peuvent pas être lus pour le moment.';
+
+	/// fr: 'La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.'
+	String get creationEchec => 'La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.';
+}
+
 // Path: admin.offres.serveur
 class Traductions$admin$offres$serveur$fr {
 	Traductions$admin$offres$serveur$fr.internal(this._root);
@@ -49276,6 +49358,9 @@ class Traductions$admin$journal$evenements$fr {
 
 	/// fr: 'Règles d'observation de la classe modifiées'
 	String get observationPolitiqueGroupeModifiee => 'Règles d\'observation de la classe modifiées';
+
+	/// fr: 'Alertes d'une classe réglées'
+	String get classeAlertesReglees => 'Alertes d\'une classe réglées';
 }
 
 // Path: admin.suppressions.etat
@@ -57014,11 +57099,8 @@ class Traductions$adulte$recharge$resultat$fr {
 
 	// Translations
 
-	/// fr: 'Payez ici, sans quitter l'application'
-	String get formulaireTitre => 'Payez ici, sans quitter l\'application';
-
-	/// fr: 'Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.'
-	String get formulairePhrase => 'Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.';
+	/// fr: 'Votre paiement'
+	String get formulaireTitre => 'Votre paiement';
 
 	/// fr: 'Le formulaire de paiement ne s'est pas affiché.'
 	String get formulaireEchecTitre => 'Le formulaire de paiement ne s\'est pas affiché.';

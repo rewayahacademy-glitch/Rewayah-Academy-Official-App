@@ -2406,6 +2406,11 @@ class _Traductions$payUx$en extends Traductions$payUx$fr {
 	@override String get refus => 'The payment did not go through: some card information is probably incomplete or refused. Check it, then press "Pay" again.';
 	@override String get total => 'Total to pay';
 	@override String get envoiImpossible => 'The payment could not be sent. Press "Pay" again; if it keeps happening, reload the page or write to the management.';
+	@override String get fermer => 'Close';
+	@override String get chargement => 'The card form is loading…';
+	@override String get confirmation => 'Your payment is being confirmed. Please wait a moment before leaving.';
+	@override String get quitteTitre => 'You have not paid yet';
+	@override String quittePhrase({required Object montant}) => 'Nothing was sent. Come back whenever you like to pay ${montant}.';
 }
 
 // Path: cahierC1
@@ -3152,6 +3157,9 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$en famille = _Traductions$cy$famille$en._(_root);
 	@override late final _Traductions$cy$vitrine$en vitrine = _Traductions$cy$vitrine$en._(_root);
 	@override late final _Traductions$cy$regles$en regles = _Traductions$cy$regles$en._(_root);
+	@override String aLaMecque({required Object creneau}) => '${creneau} in Mecca';
+	@override String creneauChoisi({required Object creneau}) => 'Chosen slot: ${creneau}';
+	@override String creneauChoisiDe({required Object prenom, required Object creneau}) => '${prenom}, chosen slot: ${creneau}';
 }
 
 // Path: chargementPraxis
@@ -8349,6 +8357,7 @@ class _Traductions$admin$groupes$en extends Traductions$admin$groupes$fr {
 	@override late final _Traductions$admin$groupes$formulaire$en formulaire = _Traductions$admin$groupes$formulaire$en._(_root);
 	@override late final _Traductions$admin$groupes$dossier$en dossier = _Traductions$admin$groupes$dossier$en._(_root);
 	@override late final _Traductions$admin$groupes$affecter$en affecter = _Traductions$admin$groupes$affecter$en._(_root);
+	@override late final _Traductions$admin$groupes$interrupteurs$en interrupteurs = _Traductions$admin$groupes$interrupteurs$en._(_root);
 }
 
 // Path: admin.offres
@@ -9004,6 +9013,8 @@ class _Traductions$admin$journal$en extends Traductions$admin$journal$fr {
 		one: '${nombre} entry no longer matches its fingerprint, from no. ${entree}. Something touched the database outside the app.',
 		other: '${nombre} entries no longer match their fingerprint, from no. ${entree}. Something touched the database outside the app.',
 	);
+	@override String alertesAllumees({required Object classe}) => '${classe}: alerts on';
+	@override String alertesEteintes({required Object classe}) => '${classe}: alerts off';
 }
 
 // Path: admin.observations
@@ -10937,6 +10948,8 @@ class _Traductions$classe$enseignantEnClasse$en extends Traductions$classe$ensei
 	@override String get sorti => 'Your teacher is not in class right now.';
 	@override String get sortiTutoie => 'Your teacher is not in class right now.';
 	@override String get remplacantCherche => 'The teacher is not in class right now: a replacement is being sought.';
+	@override String get absentTitre => 'The teacher is absent for this session';
+	@override String get absentSuite => 'The academy will set a new date.';
 }
 
 // Path: classe.entree
@@ -23662,6 +23675,27 @@ class _Traductions$admin$groupes$affecter$en extends Traductions$admin$groupes$a
 	@override String get nonConfirme => 'The assignment is not confirmed: the answer did not arrive. Press again: nothing will be done twice.';
 }
 
+// Path: admin.groupes.interrupteurs
+class _Traductions$admin$groupes$interrupteurs$en extends Traductions$admin$groupes$interrupteurs$fr {
+	_Traductions$admin$groupes$interrupteurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Class settings';
+	@override String get alertes => 'Absence and lateness alerts';
+	@override String get alertesAllumees => 'If the teacher is late or absent, the family and management are told, and a substitute is sought.';
+	@override String get alertesEteintes => 'Off: if the teacher is late or absent, nobody is told and no substitute is sought.';
+	@override String get eteindreQuestion => 'Turn off alerts for this class?';
+	@override String get eteindreConsequence => 'If the teacher is late or absent, the family, management and other teachers will not be told, and no substitute will be sought. A session that does not take place will still be marked “teacher absent”.';
+	@override String get eteindreAction => 'Turn off alerts';
+	@override String get faitAllumees => 'Alerts are on for this class.';
+	@override String get faitEteintes => 'Alerts are off for this class.';
+	@override String get echec => 'The setting was not saved. Try again in a moment.';
+	@override String get illisible => 'The class settings cannot be read right now.';
+	@override String get creationEchec => 'The class was created, but its alerts are still on. Turn them off from the class page.';
+}
+
 // Path: admin.offres.serveur
 class _Traductions$admin$offres$serveur$en extends Traductions$admin$offres$serveur$fr {
 	_Traductions$admin$offres$serveur$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -24097,6 +24131,7 @@ class _Traductions$admin$journal$evenements$en extends Traductions$admin$journal
 	@override String get observationEntree => 'Observation visit started';
 	@override String get observationSortie => 'Observation visit ended';
 	@override String get observationPolitiqueGroupeModifiee => 'Class observation rules changed';
+	@override String get classeAlertesReglees => 'Class alerts changed';
 }
 
 // Path: admin.suppressions.etat
@@ -27896,8 +27931,7 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get formulaireTitre => 'Pay here, without leaving the app';
-	@override String get formulairePhrase => 'Enter your payment details below. Balances only change after the payment is confirmed.';
+	@override String get formulaireTitre => 'Your payment';
 	@override String get formulaireEchecTitre => 'The payment form did not appear.';
 	@override String get formulaireEchecPhrase => 'Try again in a moment.';
 	@override String get formulaireSansPayer => 'Back to balances without paying';

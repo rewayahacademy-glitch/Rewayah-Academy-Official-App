@@ -31,6 +31,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/dossier_trois_etages.dart' show ouvrirPhotoEnGrand;
+import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import '../admin_personnes/dossier/corrections_eleve_dossier.dart'
     show RelancerFamille, ouvrirChangerPhoto;
 import '../admin_personnes/dossier/ecrire_email_dossier.dart'
@@ -181,6 +182,11 @@ class VoletEleve extends ConsumerWidget {
             case final String choix) ...<Widget>[
           Ecart.vXs,
           Text(choix, style: texte.bodyMedium),
+          LigneCreneauChoisi(
+            eleveId: eleve.id,
+            haut: AppSpacing.xs,
+            style: texte.bodyMedium,
+          ),
         ],
         if (eleve.demandeLe case final DateTime d) ...<Widget>[
           Ecart.vXs,

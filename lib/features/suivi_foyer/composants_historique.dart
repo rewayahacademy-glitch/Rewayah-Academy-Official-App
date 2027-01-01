@@ -346,7 +346,9 @@ class LigneHistorique extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(date, style: fort),
+        // La colonne est parfois plus etroite que « septembre 2026 » : lie au
+        // mois, l'an se couperait en deux (« 20 / 26 ») ; il passe a la ligne.
+        Text(date.replaceAll('\u00A0', ' '), style: fort),
         Ecart.vXs,
         Text(meta, style: AppTypography.tabulaire(doux)),
       ],

@@ -79,6 +79,7 @@ import '../admin_comptes/gestes_compte.dart'
         VueBilanSuppression,
         plafondSuppressionComptes,
         supprimerComptes;
+import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import '../admin_familles/familles_donnees.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
@@ -1369,6 +1370,11 @@ class _EtatLigne extends StatelessWidget {
             case final String choix) ...<Widget>[
           Ecart.vXs,
           Text(choix, style: Theme.of(context).textTheme.bodySmall),
+          LigneCreneauChoisi(
+            eleveId: eleve.id,
+            haut: AppSpacing.xs,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
         // La relance, ecrite sur la ligne.
         if (eleve.relanceLe case final DateTime d

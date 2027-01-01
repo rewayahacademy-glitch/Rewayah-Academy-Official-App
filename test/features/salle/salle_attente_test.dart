@@ -428,6 +428,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('absence declaree, personne ne cherche : ni recherche ni '
+        '« On attend votre enseignant »', (WidgetTester tester) async {
+      await _seul(
+        tester,
+        port: FausseSalleAttente(
+          EtatAttenteSalle.depuisJson(const <String, dynamic>{
+            'etat': 'attente_titulaire',
+            'enseignant_absent': true,
+            'enseignant_present': false,
+            'enseignant_venu': false,
+          }),
+        ),
+      );
+      final p = t.classe.enseignantEnClasse;
+      expect(find.text(p.absentTitre), findsOneWidget);
+      expect(find.text(p.absentSuite), findsOneWidget);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsNothing);
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
+      expect(find.textContaining('recherché'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('remplacant qui arrive : la phrase deja validee', (
       WidgetTester tester,
     ) async {

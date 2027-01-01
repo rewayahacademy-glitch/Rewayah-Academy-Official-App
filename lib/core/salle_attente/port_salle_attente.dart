@@ -74,6 +74,7 @@ class EtatAttenteSalle {
     this.enseignantPresent,
     this.enseignantVenu = false,
     this.parRemplacant = false,
+    this.enseignantAbsent = false,
   });
 
   /// Lit la reponse de `salle_etat_attente` ; une reponse illisible leve
@@ -100,6 +101,7 @@ class EtatAttenteSalle {
       enseignantPresent: json['enseignant_present'] as bool?,
       enseignantVenu: json['enseignant_venu'] == true,
       parRemplacant: json['par_remplacant'] == true,
+      enseignantAbsent: json['enseignant_absent'] == true,
     );
   }
 
@@ -127,6 +129,13 @@ class EtatAttenteSalle {
   /// Vrai quand l'enseignant regarde est un remplacant.
   final bool parRemplacant;
 
+  /// Vrai quand l'enseignant s'est declare absent et que personne ne cherche de
+  /// remplacant (les alertes de la classe sont eteintes, 31/12/2026).
+  final bool enseignantAbsent;
+
+  /// L'absence a dire : declaree, et personne n'est en classe.
+  bool get absenceADire => enseignantAbsent && !(enseignantPresent ?? false);
+
   @override
   bool operator ==(Object other) =>
       other is EtatAttenteSalle &&
@@ -136,7 +145,8 @@ class EtatAttenteSalle {
       other.depuis == depuis &&
       other.enseignantPresent == enseignantPresent &&
       other.enseignantVenu == enseignantVenu &&
-      other.parRemplacant == parRemplacant;
+      other.parRemplacant == parRemplacant &&
+      other.enseignantAbsent == enseignantAbsent;
 
   @override
   int get hashCode => Object.hash(
@@ -147,6 +157,7 @@ class EtatAttenteSalle {
     enseignantPresent,
     enseignantVenu,
     parRemplacant,
+    enseignantAbsent,
   );
 }
 
@@ -282,6 +293,7 @@ String? phraseEnseignantEnClasse(
     return tutoie ? t0.presentTutoie : t0.present;
   }
   if (!entreePossible) return null;
+  if (etat.absenceADire) return '${t0.absentTitre}. ${t0.absentSuite}';
   return switch (etat.situation) {
     SituationAttente.remplacantCherche when etat.enseignantVenu =>
       t0.remplacantCherche,
