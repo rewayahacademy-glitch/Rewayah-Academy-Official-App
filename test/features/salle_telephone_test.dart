@@ -861,7 +861,7 @@ void main() {
           testWidgets('$nom : ligne 4, la pilule : Micro, Camera, Eleves, '
               'Quitter', (WidgetTester tester) async {
             // La pilule a disques devient UNE barre aux cases egales (Micro,
-            // Camera, Eleves, Pointeur, Plus, Quitter), la tuile commune de
+            // Camera, Eleves, Tableau, Pointeur, Plus, Quitter), la tuile commune de
             // l'ordinateur.
             final FauxMoteurSalle moteur = await _monter(
               tester,
@@ -878,7 +878,7 @@ void main() {
             final Finder cases = dans(
               find.byKey(const ValueKey<String>('tuile-commande')),
             );
-            expect(cases, findsNWidgets(6));
+            expect(cases, findsNWidgets(7));
             final List<Rect> cadres = <Rect>[
               for (final Element e in cases.evaluate())
                 tester.getRect(find.byWidget(e.widget)),
@@ -904,6 +904,7 @@ void main() {
                 t.salle.micro,
                 t.salle.camera,
                 t.salle.seance.eleves,
+                t.salle.seance.commandes.affichageTableau,
                 t.salle.seance.outils.pointeur,
                 t.salle.seance.commandes.declencheur,
                 t.salle.quitter,
@@ -1385,7 +1386,7 @@ void main() {
             verifierAucunMotCoupe(tester, outils);
           });
 
-          testWidgets('$nom : ligne 9, Support : Tableau, Bibliotheque, '
+          testWidgets('$nom : ligne 9, Support : Bibliotheque, '
               '« Ranger le support »', (WidgetTester tester) async {
             // Sous 600, le tiroir n'a plus d'onglets ni d'ecriture
             // (telephone_reduit_test.dart) ; la tablette garde tout.
@@ -1394,13 +1395,16 @@ void main() {
             await _ouvrirTiroir(tester);
             final Finder tiroir = find.byKey(TiroirCommandesTelephone.cle);
             Finder dans(Finder f) => find.descendant(of: tiroir, matching: f);
-            // Le Tableau.
+            // Le Tableau est dans la barre (directeur, 01/01/2027), plus ici.
             expect(
               dans(find.byKey(const ValueKey<String>('bouton-tableau'))),
-              findsOneWidget,
+              findsNothing,
             );
             expect(
-              dans(find.text(t.salle.seance.commandes.affichageTableau)),
+              find.descendant(
+                of: _dock,
+                matching: find.byKey(const ValueKey<String>('bouton-tableau')),
+              ),
               findsOneWidget,
             );
             // La Bibliotheque existante, sans sa croix ; la page du Coran y

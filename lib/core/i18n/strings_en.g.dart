@@ -20064,7 +20064,7 @@ class _Traductions$salle$seance$commandes$en extends Traductions$salle$seance$co
 
 	// Translations
 	@override String get declencheur => 'More';
-	@override String get declencheurSemantique => 'More: the library and the board';
+	@override String get declencheurSemantique => 'More: the library and the other controls';
 	@override String get titre => 'More';
 	@override String get titreTiroir => 'Library and tools';
 	@override String get reduire => 'Minimize';

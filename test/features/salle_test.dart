@@ -99,8 +99,6 @@ import 'package:rewayah_academy/features/salle_seance/ecriture_seance.dart'
 import 'package:rewayah_academy/features/salle_seance/media_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/palette_tableau.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_bibliotheque_salle.dart';
-import 'package:rewayah_academy/features/salle_seance/panneau_seance.dart'
-    show PanneauSeance;
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_ordinateur.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
@@ -5990,21 +5988,10 @@ void main() {
             );
             await tester.pumpAndSettle();
           }
-          // Fiche 1, ligne 3 : « Commandes » au-dessus de la pilule.
-          await tester.tap(find.byKey(TelephonePleinEcran.cleCommandesToucher));
-          await tester.pumpAndSettle();
-          // Fiche 1, ligne 9 : le Tableau est dans l'onglet Support, ouvert
-          // d'emblee.
+          // Le Tableau est dans la barre (directeur, 01/01/2027).
         }
         await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
         await tester.pumpAndSettle();
-        // Le tiroir se referme pour laisser voir le tableau.
-        if (taille.width < 840) {
-          await tester.tap(
-            find.byKey(PanneauSeance.cleReduire).hitTestable().first,
-          );
-          await tester.pumpAndSettle();
-        }
         expect(tester.takeException(), isNull);
         final Rect canevas = tester.getRect(
           find.byKey(TelephonePleinEcran.clePage),

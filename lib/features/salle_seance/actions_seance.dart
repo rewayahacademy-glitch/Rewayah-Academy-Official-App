@@ -206,6 +206,7 @@ class ActionsSeance {
     VoidCallback? onAgrandir,
     VoidCallback? onEleves,
     VoidCallback? onBibliotheque,
+    VoidCallback? onTableau,
   }) => ActionsSeance(
     onRetour: onRetour,
     onQuitter: onQuitter,
@@ -244,7 +245,7 @@ class ActionsSeance {
     gestesDocument: gestesDocument,
     onEffacerNotes: onEffacerNotes,
     onAutoriserEcrire: onAutoriserEcrire,
-    onTableau: onTableau,
+    onTableau: onTableau ?? this.onTableau,
     onChangerCamera: onChangerCamera,
     onEcrireClasse: onEcrireClasse,
   );

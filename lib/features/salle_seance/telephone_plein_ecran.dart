@@ -1291,10 +1291,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // reservee : la phrase y reste, elle ne couvre rien.
           final bool statutEnHaut = geometrie != null && geometrie.cote;
           final Widget bas = Padding(
-            // Standard : marge 16 des bords (et la zone sure). GRILLE-
-            // COMMANDES : sous 360 de large, la barre de l'enseignant
-            // s'approche des bords (8) pour garder ses six cases de 48.
-            padding: enseignant && ecran.width < 360
+            // Standard : marge 16 des bords (et la zone sure). Au telephone, la
+            // barre de l'enseignant s'approche des bords (8) : ses sept cases
+            // y tiennent, leurs noms aussi des 390.
+            padding: enseignant && margeBarreTelephone(ecran) == AppSpacing.sm
                 ? const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
                     vertical: AppSpacing.lg,
@@ -2466,13 +2466,21 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       actions: actions,
                       hauteur: places.hauteur,
                     )
-                  : TiroirCommandesTelephone(
-                      vue: vue,
-                      actions: actions,
-                      local: local,
-                      hauteur: places.hauteur,
-                      court: true,
-                      couche: true,
+                  : _SiPointeurTenu(
+                      builder: (bool tenu) => TiroirCommandesTelephone(
+                        vue: vue,
+                        actions: actions,
+                        local: local,
+                        hauteur: places.hauteur,
+                        court: true,
+                        couche: true,
+                        tableauDansLaBarre: tableauEnBande(
+                          actions,
+                          recitant: media?.identiteRecitant,
+                          pointeur: tenu,
+                          hauteur: places.hauteurBande,
+                        ),
+                      ),
                     ),
             ),
           ),
@@ -2511,7 +2519,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
         ? null
         : LigneEtatSalle.motDe(context, vue);
     _suivreLeReseau(reseau);
-    final double marge = ecran.width < 360 ? AppSpacing.sm : AppSpacing.lg;
+    final double marge = margeBarreTelephone(ecran);
     const double rangee = largeurBandeCouchee + 2 * AppSpacing.sm;
     final double barre =
         MediaQuery.paddingOf(context).bottom +
@@ -3571,16 +3579,54 @@ class _BarreEnseignant extends StatelessWidget {
     heightFactor: 1,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: largeurMaxFeuille),
-      child: BarreCommandesTelephone(
-        vue: vue,
-        actions: actions,
-        local: local,
-        onPlus: _declencheur(actions, vue),
-        seulPointeur: seulPointeur,
+      child: _SiPointeurTenu(
+        builder: (bool tenu) => BarreCommandesTelephone(
+          vue: vue,
+          actions: actions,
+          local: local,
+          onPlus: _declencheur(actions, vue),
+          seulPointeur: seulPointeur,
+          pointeurTenu: tenu,
+        ),
       ),
     ),
   );
 }
+
+/// Dit si le Pointeur est en main ; faux hors d'une portee de fournisseurs.
+class _SiPointeurTenu extends StatelessWidget {
+  const _SiPointeurTenu({required this.builder});
+
+  final Widget Function(bool tenu) builder;
+
+  @override
+  Widget build(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() == null
+      ? builder(false)
+      : Consumer(
+          builder: (BuildContext _, WidgetRef ref, Widget? _) => builder(
+            ref.watch(
+              etatOutilsProvider.select(
+                (EtatOutils e) => e.outilActif == OutilDock.pointeur,
+              ),
+            ),
+          ),
+        );
+}
+
+/// Telephone couche, devant le tableau ou une page : la sixieme case de la
+/// bande porte le Tableau quand personne ne recite et que le Pointeur est
+/// range ; sinon il est dans « Plus ».
+bool tableauEnBande(
+  ActionsSeance actions, {
+  required String? recitant,
+  required bool pointeur,
+  required double hauteur,
+}) =>
+    actions.onTableau != null &&
+    recitant == null &&
+    !pointeur &&
+    !bandeCoucheeCourte(hauteur);
 
 /// La bande de l'appel d'un telephone couche, devant le tableau ou une page :
 /// le temps, l'eleve qui recite (ou le Pointeur en main), puis micro, camera,
@@ -3613,6 +3659,12 @@ class _BandeAppel extends ConsumerWidget {
     final String? recitant = PorteeMediaSalle.de(context)?.identiteRecitant;
     final double ecart = ecartBandeCouchee(hauteur);
     final bool courte = bandeCoucheeCourte(hauteur);
+    final bool tableau = tableauEnBande(
+      actions,
+      recitant: recitant,
+      pointeur: pointeur,
+      hauteur: hauteur,
+    );
     return FondBandeCouchee(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -3621,9 +3673,9 @@ class _BandeAppel extends ConsumerWidget {
         children: <Widget>[
           if (gardeIle) SizedBox(height: AppTouchTarget.standard, child: ile),
           // La sixieme case : le Pointeur en main (la barre la porte), sinon
-          // l'eleve qui recite, sinon rien. Sa place reste, rien ne glisse.
+          // l'eleve qui recite, sinon le Tableau. Sa place reste, rien ne glisse.
           // Trop peu de hauteur : la case s'en va, « Plus » pose le Pointeur.
-          if (!pointeur && !courte)
+          if (!pointeur && !courte && !tableau)
             SizedBox(
               height: AppTouchTarget.standard,
               child: recitant == null
@@ -3649,6 +3701,7 @@ class _BandeAppel extends ConsumerWidget {
             enColonne: true,
             ecart: ecart,
             pointeurTenu: pointeur && !courte,
+            tableauEnColonne: tableau,
           ),
         ],
       ),
@@ -3677,7 +3730,7 @@ class _PointeurTenuAuRepos extends ConsumerWidget {
     if (outil != OutilDock.pointeur) return const SizedBox.shrink();
     return Padding(
       // Les memes marges que la barre : le Pointeur ne bouge pas.
-      padding: MediaQuery.sizeOf(context).width < 360
+      padding: margeBarreTelephone(MediaQuery.sizeOf(context)) == AppSpacing.sm
           ? const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
               vertical: AppSpacing.lg,

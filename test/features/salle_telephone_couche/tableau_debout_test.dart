@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart'
     show EtatSalle, QualiteLien;
 import 'package:rewayah_academy/core/widgets/grille_visages.dart';
+import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/ecriture_seance.dart';
@@ -167,6 +168,87 @@ void main() {
       }
     }
   }
+
+  // Directeur, 01/01/2027 : « tu as juste cache le bouton qui mene a lui en mode
+  // vertical. Alors tu ramenes ce lien pour que les gens puissent y acceder
+  // vertical et horizontal ».
+  for (final Surface depart in <Surface>[Surface.classe, Surface.coran]) {
+    for (final bool debout in <bool>[true, false]) {
+      for (int i = 1; i < 4; i++) {
+        final (Size taille, EdgeInsets zone) = debout
+            ? taillesDebout[i]
+            : taillesCouchees[i];
+        testWidgets('${depart.name} ${taille.width.toInt()}x'
+            '${taille.height.toInt()} : le Tableau a sa case sous le doigt ; '
+            'tourner garde le dessin, l outil et le bouton', (
+          WidgetTester tester,
+        ) async {
+          await ouvrirCouchee(
+            tester,
+            taille: taille,
+            zone: zone,
+            surface: depart,
+            ecrire: false,
+          );
+          Future<void> toucher() async {
+            final Finder f = find.byKey(_tableau);
+            expect(_menu, findsNothing);
+            expect(f.hitTestable(), findsOneWidget);
+            final Size cible = tester.getSize(
+              find.descendant(of: f, matching: find.byType(Pressable)),
+            );
+            expect(
+              cible.width,
+              greaterThanOrEqualTo(BarreCommandesTelephone.caseMin),
+            );
+            expect(cible.height, greaterThanOrEqualTo(47.5));
+            await tester.tap(f);
+            await tester.pumpAndSettle();
+          }
+
+          await toucher();
+          expect(salleMontee(tester).vue.tableauOuvert, isTrue);
+          expect(_etat(tester).styletArme, isTrue);
+          await _tracer(tester);
+          expect(_traits(tester), hasLength(1));
+          for (final Size t in <Size>[taille.flipped, taille]) {
+            await _tourner(tester, t);
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            expect(salleMontee(tester).vue.tableauOuvert, isTrue);
+            expect(_etat(tester).styletArme, isTrue);
+            expect(_traits(tester), hasLength(1));
+            expect(find.byKey(_tableau).hitTestable(), findsOneWidget);
+          }
+          await toucher();
+          expect(salleMontee(tester).vue.tableauOuvert, isFalse);
+          expect(_etat(tester).styletArme, isFalse);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('de la classe au tableau, debout : la barre ne bouge pas', (
+    WidgetTester tester,
+  ) async {
+    for (final (Size taille, EdgeInsets zone) in taillesDebout) {
+      await ouvrirCouchee(
+        tester,
+        taille: taille,
+        zone: zone,
+        surface: Surface.classe,
+      );
+      final Rect avant = tester.getRect(_barre);
+      final Rect bouton = tester.getRect(find.byKey(_tableau));
+      await tester.tap(find.byKey(_tableau));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(_barre), avant);
+      expect(tester.getRect(find.byKey(_tableau)), bouton);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
 
   testWidgets(
     '« Plus », « Tableau » : il s ouvre debout, le stylo en main ; on '

@@ -27,6 +27,7 @@ import '../../core/mouvement/panneau_glissant.dart';
 import '../../core/tc_groupe/group_summary_vm.dart' show TitreEnseignant;
 import '../../core/tc_outils/etat_outils.dart';
 import '../../core/tc_outils/port_dock_hote.dart' show OutilDock;
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -395,7 +396,7 @@ class ProfilTelephone extends StatelessWidget {
 /// barre de l'enseignant sous 840 points de large, la seule. Une surface
 /// sombre, des cases EGALES, dans l'ordre de la colonne de l'ordinateur :
 ///
-///     Micro · Camera · Eleves · Pointeur · Plus · Quitter
+///     Micro · Camera · Eleves · Tableau · Pointeur · Plus · Quitter
 ///
 /// Chaque case est la tuile commune ([TuileCommandeSalle]) : l'icone, et
 /// dessous un nom FIXE sur une ligne (« Micro », jamais « Micro coupe » :
@@ -421,6 +422,7 @@ class BarreCommandesTelephone extends StatelessWidget {
     this.seulPointeur = false,
     this.pointeurTenu = false,
     this.enColonne = false,
+    this.tableauEnColonne = false,
     this.ecart = 0,
     super.key,
   });
@@ -432,8 +434,12 @@ class BarreCommandesTelephone extends StatelessWidget {
   final bool enColonne;
   final double ecart;
 
-  /// [enColonne] : le Pointeur est en main, sa case le repose.
+  /// Le Pointeur est en main : sa case le repose.
   final bool pointeurTenu;
+
+  /// [enColonne] : la case est libre (ni recitant, ni Pointeur en main), le
+  /// Tableau la prend.
+  final bool tableauEnColonne;
 
   final VueSeance vue;
   final ActionsSeance actions;
@@ -464,13 +470,57 @@ class BarreCommandesTelephone extends StatelessWidget {
       context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
           null;
 
+  /// Le Pointeur a sa case dans la barre du bas. Devant le tableau, au
+  /// telephone, on ecrit : il passe dans « Plus » (comme telephone couche),
+  /// sauf s'il est en main ([tenu]) ; la barre garde les six cases de la classe
+  /// et ne bouge pas quand le tableau s'ouvre.
+  static bool pointeurEnBarre(
+    BuildContext context,
+    VueSeance vue,
+    ActionsSeance actions, {
+    required bool tenu,
+  }) =>
+      aLePointeur(context, vue, actions) &&
+      (tenu ||
+          !vue.tableauOuvert ||
+          MediaQuery.sizeOf(context).width >= AppGabarit.seuilTablette);
+
+  /// La plus petite largeur d'une case de la barre.
+  static const double caseMin = 44;
+
+  /// Le Tableau a sa case dans la barre, telephone debout comme couche
+  /// (directeur, 01/01/2027 : « tu as juste cache le bouton qui mene a lui en
+  /// mode vertical. Alors tu ramenes ce lien pour que les gens puissent y
+  /// acceder vertical et horizontal »). Seulement devant une page, sous 360 de
+  /// large, sept cases ne tiennent plus : il reste alors dans « Plus ».
+  static bool aLeTableau(
+    BuildContext context,
+    VueSeance vue,
+    ActionsSeance actions, {
+    required bool tenu,
+  }) {
+    if (actions.onTableau == null ||
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() ==
+            null) {
+      return false;
+    }
+    final MediaQueryData ecran = MediaQuery.of(context);
+    final double marge = margeBarreTelephone(ecran.size);
+    final double largeur =
+        ecran.size.width - ecran.padding.horizontal - 2 * marge;
+    final int cases = pointeurEnBarre(context, vue, actions, tenu: tenu)
+        ? 7
+        : 6;
+    return (largeur - (cases + 1) * AppSpacing.xs / 2) / cases >= caseMin;
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     bool dock(CommandeDock c) => vue.commandesDock.contains(c);
-    Widget appel(CommandeDock c) => DockSeance(
+    Widget appel(CommandeDock c, [ActionsSeance? gestes]) => DockSeance(
       vue: vue,
-      actions: actions,
+      actions: gestes ?? actions,
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
       imageRetenue: local.imageRetenue,
@@ -485,6 +535,9 @@ class BarreCommandesTelephone extends StatelessWidget {
     );
     final VoidCallback? eleves = actions.onEleves;
     final VoidCallback? plus = onPlus;
+    final bool pointeur = enColonne
+        ? pointeurTenu && aLePointeur(context, vue, actions)
+        : pointeurEnBarre(context, vue, actions, tenu: pointeurTenu);
     final bool elevesOuverts = vue.panneau == PanneauOuvert.eleves;
     final bool plusOuvert = vue.panneau == PanneauOuvert.commandes;
     final List<({String nom, Widget tuile, bool pointeur})>
@@ -519,7 +572,23 @@ class BarreCommandesTelephone extends StatelessWidget {
           ),
           pointeur: false,
         ),
-      if (aLePointeur(context, vue, actions) && (!enColonne || pointeurTenu))
+      if (enColonne
+          ? tableauEnColonne
+          : aLeTableau(context, vue, actions, tenu: pointeurTenu))
+        (
+          nom: t.salle.seance.commandes.affichageTableau,
+          // Le meme bouton que dans la barre de l'ordinateur et de l'iPad.
+          tuile: Consumer(
+            builder: (BuildContext _, WidgetRef ref, Widget? _) => appel(
+              CommandeDock.tableau,
+              actions.avecPanneaux(
+                onTableau: gesteTableau(context, ref, vue, actions),
+              ),
+            ),
+          ),
+          pointeur: false,
+        ),
+      if (pointeur)
         (
           nom: t.salle.seance.outils.pointeur,
           tuile: Consumer(
@@ -561,10 +630,11 @@ class BarreCommandesTelephone extends StatelessWidget {
     ];
     if (cases.isEmpty) return const SizedBox.shrink();
     if (enColonne) {
-      // Le Pointeur en main, en tete : la case du recitant.
-      cases.sort(
-        (a, b) => a.pointeur == b.pointeur ? 0 : (a.pointeur ? -1 : 1),
+      // Le Pointeur en main, ou le Tableau, en tete : la case du recitant.
+      final int tete = cases.indexWhere(
+        (e) => e.pointeur || e.nom == t.salle.seance.commandes.affichageTableau,
       );
+      if (tete > 0) cases.insert(0, cases.removeAt(tete));
       return SurfaceTuilesSalle(
         key: cle,
         surface: palette.surfaceRaised,
@@ -592,11 +662,19 @@ class BarreCommandesTelephone extends StatelessWidget {
         final bool serre =
             (c.maxWidth - (n + 1) * AppSpacing.xs) / n <
             AppTouchTarget.standard;
-        final double ecart = serre ? AppSpacing.xs / 2 : AppSpacing.xs;
-        final double largeurCase = (c.maxWidth - (n + 1) * ecart) / n;
-        final bool noms = TuileCommandeSalle.nomsTiennent(contexte, <String>[
-          for (final e in cases) e.nom,
-        ], largeurCase: largeurCase);
+        bool nomsA(double ecart) => TuileCommandeSalle.nomsTiennent(
+          contexte,
+          <String>[for (final e in cases) e.nom],
+          largeurCase: (c.maxWidth - (n + 1) * ecart) / n,
+        );
+        // Ou quand tous les noms y tiennent a ce prix : un nom vaut mieux
+        // qu'une icone seule.
+        final bool nomsSerres =
+            !serre && !nomsA(AppSpacing.xs) && nomsA(AppSpacing.xs / 2);
+        final double ecart = serre || nomsSerres
+            ? AppSpacing.xs / 2
+            : AppSpacing.xs;
+        final bool noms = nomsA(ecart);
         return DecoratedBox(
           key: cle,
           decoration: seulPointeur
@@ -648,6 +726,40 @@ class BarreCommandesTelephone extends StatelessWidget {
   }
 }
 
+/// La marge de la barre de l'enseignant aux bords de l'ecran : 8 au telephone
+/// debout, 16 ailleurs.
+double margeBarreTelephone(Size ecran) =>
+    ecran.width < AppGabarit.seuilTablette ? AppSpacing.sm : AppSpacing.lg;
+
+/// Ouvrir ou fermer le tableau, d'un toucher, de la barre comme de « Plus ». Au
+/// telephone, il s'ouvre le stylo en main (on y ecrit du doigt tout de suite)
+/// et le repose en se fermant ; un panneau ouvert se referme, le tableau est
+/// devant soi.
+VoidCallback? gesteTableau(
+  BuildContext context,
+  WidgetRef ref,
+  VueSeance vue,
+  ActionsSeance actions,
+) {
+  final VoidCallback? basculer = actions.onTableau;
+  if (basculer == null) return null;
+  final bool telephone =
+      MediaQuery.sizeOf(context).shortestSide < AppGabarit.seuilTablette;
+  return () {
+    if (telephone) {
+      final ControleurOutils outils = ref.read(etatOutilsProvider.notifier);
+      if (vue.tableauOuvert) {
+        outils.relacherOutil();
+      } else if (!ref.read(etatOutilsProvider).styletArme) {
+        outils.choisirOutil(OutilDock.stylet);
+      }
+    }
+    basculer();
+    if (vue.panneau == PanneauOuvert.commandes) actions.onCommandes?.call();
+    if (vue.panneau == PanneauOuvert.eleves) actions.onEleves?.call();
+  };
+}
+
 /// Le tiroir ouvert par « Plus » : la Bibliotheque (et, sur tablette, les
 /// outils d'ecriture en second onglet), sur une seule surface du theme
 /// (fiche 1, ligne 7).
@@ -662,8 +774,13 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
     this.court = false,
     this.couche = false,
     this.debout = false,
+    this.tableauDansLaBarre,
     super.key = cle,
   });
+
+  /// Le Tableau a sa case dans la barre ; `null` : la barre du bas le dit
+  /// ([BarreCommandesTelephone.aLeTableau]).
+  final bool? tableauDansLaBarre;
 
   /// Telephone couche, le tableau ou une page devant soi : les outils sont a
   /// l'ecran, le tiroir ne les redit pas (aucun onglet) ; il porte ce qui n'a
@@ -802,13 +919,16 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
       ? OngletTiroir.support
       : OngletTiroir.outils;
 
+  /// Le Pointeur est en main.
+  bool get _pointeurTenu =>
+      ref.watch(etatOutilsProvider.select((EtatOutils e) => e.outilActif)) ==
+      OutilDock.pointeur;
+
   /// Les gestes sans place a l'ecran pendant qu'on ecrit.
   List<Widget> _lignesEcriture(PorteeMediaSalle? media) {
     final VueSeance vue = widget.vue;
     final ActionsSeance actions = widget.actions;
-    final bool pointeurTenu =
-        ref.watch(etatOutilsProvider.select((EtatOutils e) => e.outilActif)) ==
-        OutilDock.pointeur;
+    final bool pointeurTenu = _pointeurTenu;
     void basculerPointeur() {
       basculerOutilSalle(ref, actions, OutilEnseignement.pointeur);
       actions.onCommandes?.call();
@@ -816,18 +936,13 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
 
     return <Widget>[
       // Fermer ce qu'on a devant soi, en premier.
-      if (actions.onTableau case final VoidCallback fermer
-          when vue.tableauOuvert)
+      if (_gesteTableau case final VoidCallback fermer when vue.tableauOuvert)
         SettingRow(
           key: const ValueKey<String>('bouton-tableau'),
           icon: AppIcons.fermer,
           title: t.salle.seance.fermerTableau,
           // Ferme, son stylo se repose : la page revient a la lecture.
-          onPress: () {
-            ref.read(etatOutilsProvider.notifier).relacherOutil();
-            fermer();
-            actions.onCommandes?.call();
-          },
+          onPress: fermer,
         ),
       if (widget.debout && !vue.tableauOuvert) _ligneEcrire(retenu: true),
       if (actions.onEleves case final VoidCallback eleves when !widget.debout)
@@ -850,8 +965,15 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
             classe();
           },
         ),
-      if (!widget.debout &&
-          BarreCommandesTelephone.aLePointeur(context, vue, actions))
+      if (widget.debout
+          ? BarreCommandesTelephone.aLePointeur(context, vue, actions) &&
+                !BarreCommandesTelephone.pointeurEnBarre(
+                  context,
+                  vue,
+                  actions,
+                  tenu: pointeurTenu,
+                )
+          : BarreCommandesTelephone.aLePointeur(context, vue, actions))
         SettingRow(
           key: BarreCommandesTelephone.clePointeur,
           icon: iconeOutilEnseignement(OutilEnseignement.pointeur),
@@ -896,9 +1018,22 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     );
   }
 
+  /// Le Tableau, seulement quand sa case n'est pas dans la barre : jamais deux
+  /// fois a l'ecran.
+  VoidCallback? get _gesteTableau =>
+      widget.tableauDansLaBarre ??
+          BarreCommandesTelephone.aLeTableau(
+            context,
+            widget.vue,
+            widget.actions,
+            tenu: _pointeurTenu,
+          )
+      ? null
+      : gesteTableau(context, ref, widget.vue, widget.actions);
+
   Widget _ligneTableau(VoidCallback basculer) => SettingRow(
     key: const ValueKey<String>('bouton-tableau'),
-    icon: AppIcons.annoter,
+    icon: AppIcons.tabletteOuOrdinateur,
     title: t.salle.seance.commandes.affichageTableau,
     value: widget.vue.tableauOuvert
         ? t.salle.seance.tableauOuvert
@@ -922,20 +1057,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     // Telephone couche : les outils d'ecriture sont a l'ecran, a cote de la
     // page ; le tiroir ne les redit pas.
     final bool avecOnglets = !reduit && !telephoneCouche(context);
-    // Au telephone, ouvrir le tableau met le stylo en main : on y ecrit du
-    // doigt tout de suite (directeur, 25/12/2026).
-    final VoidCallback? tableau = switch (actions.onTableau) {
-      final VoidCallback basculer when reduit && !vue.tableauOuvert => () {
-        final EtatOutils outils = ref.read(etatOutilsProvider);
-        if (!outils.styletArme) {
-          ref.read(etatOutilsProvider.notifier).choisirOutil(OutilDock.stylet);
-        }
-        basculer();
-        // Le menu se referme : le tableau est devant soi.
-        actions.onCommandes?.call();
-      },
-      final VoidCallback? basculer => basculer,
-    };
+    final VoidCallback? tableau = _gesteTableau;
     final VoidCallback? ranger = vue.voitRanger ? actions.onRanger : null;
     // Le geste du partage (« Cacher », « Partager », « Amener la classe ici »,
     // « Reessayer ») et le retour a la page de la classe quittent la pilule
