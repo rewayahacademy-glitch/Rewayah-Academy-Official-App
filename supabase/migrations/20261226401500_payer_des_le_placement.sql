@@ -292,7 +292,8 @@ BEGIN
     RETURN true;
   END IF;
   FOR v_id IN SELECT x.id FROM private.factures_en_attente_enseignant a JOIN public.factures_mensuelles x ON x.id = a.facture_id
-               WHERE x.profile_id = p_eleve AND x.statut = 'a_financer' AND x.mois < p_mois LOOP
+               WHERE x.profile_id = p_eleve AND x.statut = 'a_financer' AND x.mois < p_mois
+                 AND NOT private.fac_mois_avec_cours(p_eleve, x.mois) LOOP
     PERFORM private.fac_annuler_attente(v_id, 'Aucun cours n''a été donné ce mois-ci : il n''est pas à payer.');
   END LOOP;
   RETURN false;
