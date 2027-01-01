@@ -390,7 +390,7 @@ abstract final class DonneesControleurDemo {
         classe: DonneesClasseDemo.classe,
         cours: DonneesClasseDemo.cours,
         niveau: DonneesClasseDemo.niveau,
-        titreEnseignant: DonneesClasseDemo.enseignant.titre,
+        titreEnseignant: DonneesClasseDemo.enseignant.titre!,
         enseignant: DonneesClasseDemo.enseignant.nomAffichage,
         nombreEleves: DonneesClasseDemo.eleves.length,
         // Pas encore en direct : la meme seance, a 18 h, vue a 17 h 40.

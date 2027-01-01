@@ -32935,6 +32935,9 @@ class Traductions$suiviAttente$mePresenter$fr {
 	/// fr: 'Bonjour, je suis Sayyida {nom}, votre enseignante de la classe « {classe} ». Je suis heureuse de commencer avec vous. Écrivez-moi ici si vous avez une question. À très bientôt.'
 	String messageSayyida({required Object nom, required Object classe}) => 'Bonjour, je suis Sayyida ${nom}, votre enseignante de la classe « ${classe} ». Je suis heureuse de commencer avec vous. Écrivez-moi ici si vous avez une question. À très bientôt.';
 
+	/// fr: 'Bonjour, je suis {nom}, de la classe « {classe} ». C'est une joie de commencer avec vous. Écrivez-moi ici si vous avez une question. À très bientôt.'
+	String messageSansTitre({required Object nom, required Object classe}) => 'Bonjour, je suis ${nom}, de la classe « ${classe} ». C\'est une joie de commencer avec vous. Écrivez-moi ici si vous avez une question. À très bientôt.';
+
 	/// fr: 'Votre message'
 	String get champ => 'Votre message';
 

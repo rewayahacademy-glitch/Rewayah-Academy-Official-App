@@ -62,14 +62,22 @@ conversationsPresentationProvider = FutureProvider.autoDispose
     });
 
 /// Le message de presentation deja redige, au masculin ou au feminin selon
-/// le titre de l'enseignant (Sayyid, Sayyida).
+/// le titre de l'enseignant (Sayyid, Sayyida) ; neutre sans titre connu.
 String messagePresentation({
   required String? titre,
   required String nom,
   required String classe,
-}) => titre == 'sayyida'
-    ? t.suiviAttente.mePresenter.messageSayyida(nom: nom, classe: classe)
-    : t.suiviAttente.mePresenter.messageSayyid(nom: nom, classe: classe);
+}) => switch (titre) {
+  'sayyida' => t.suiviAttente.mePresenter.messageSayyida(
+    nom: nom,
+    classe: classe,
+  ),
+  'sayyid' => t.suiviAttente.mePresenter.messageSayyid(
+    nom: nom,
+    classe: classe,
+  ),
+  _ => t.suiviAttente.mePresenter.messageSansTitre(nom: nom, classe: classe),
+};
 
 /// L'ecran « Me presenter » d'une classe.
 class MePresenterPage extends ConsumerStatefulWidget {

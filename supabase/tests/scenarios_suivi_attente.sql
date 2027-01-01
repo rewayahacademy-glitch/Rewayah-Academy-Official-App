@@ -347,8 +347,9 @@ END
 $etape45$;
 RESET ROLE;
 
--- La premiere seance reste la premiere : passee depuis 3 jours, le suivi est
--- encore en tete de l'accueil ; passee depuis 10 jours, il en disparait.
+-- La premiere seance reste la premiere. L'eleve est dans une classe qui a son
+-- enseignant : le suivi a quitte l'accueil des ce moment (directeur, 01/01/2027,
+-- 20261226402000), et reste consultable dans le parcours.
 -- (Les faits du journal sont recules de 20 jours, sans declencheur : le test
 -- rejoue une demande ancienne ; en production le journal est en ajout seul.)
 SET LOCAL session_replication_role = replica;
@@ -367,8 +368,8 @@ DO $accueil_3j$
 DECLARE r record;
 BEGIN
   SELECT * INTO r FROM public.suivi_attente_foyer();
-  IF NOT r.premier_cours_passe OR NOT r.visible_accueil OR r.premier_cours IS NULL THEN
-    RAISE EXCEPTION 'SUIVI-ATTENTE : 3 jours apres le premier cours, le suivi reste en tete : %', r;
+  IF NOT r.premier_cours_passe OR r.visible_accueil OR r.premier_cours IS NULL THEN
+    RAISE EXCEPTION 'SUIVI-ATTENTE : en classe avec son enseignant, le suivi quitte l accueil : %', r;
   END IF;
 END
 $accueil_3j$;
