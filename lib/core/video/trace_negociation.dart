@@ -51,12 +51,16 @@ RefusNegociation? refusNegociation(String ligne) {
 class TraceNegociation {
   /// Commence a suivre la salle [salleOpaque] (jamais l'identite d'une
   /// personne).
-  TraceNegociation({required this.salleOpaque}) {
+  TraceNegociation({required this.salleOpaque, this.sansReponse}) {
     _ecoute = lk.logger.onRecord.listen((ligne) => lire(ligne.message));
   }
 
   /// Le nom opaque de la salle.
   final String salleOpaque;
+
+  /// Appele quand aucune reponse n'est partie : LiveKit sortirait la personne
+  /// quinze secondes plus tard.
+  final void Function()? sansReponse;
 
   late final StreamSubscription<Object?> _ecoute;
   final Set<RefusNegociation> _dits = <RefusNegociation>{};
@@ -71,6 +75,7 @@ class TraceNegociation {
       if (refus.phrase.isNotEmpty) 'phrase': refus.phrase,
     };
     signalerTransport('negociation_refusee', donnees);
+    if (refus.etape == 'reponse') sansReponse?.call();
     if (!_dits.add(refus)) return;
     Supervision.signaler(
       categorie: categorieTransport,
@@ -81,4 +86,38 @@ class TraceNegociation {
 
   /// Cesse de suivre (sortie de la salle).
   void arreter() => unawaited(_ecoute.cancel());
+}
+
+/// Faut-il rouvrir la liaison tout de suite apres un refus, sans attendre les
+/// quinze secondes de LiveKit ?
+///
+/// Pendant ces quinze secondes, l'appareil ne recoit rien de ce qui vient de
+/// changer (le micro que l'enseignant ouvre, par exemple). Une liaison neuve
+/// prend une seconde. Mais un appareil qui refuse encore juste apres ne serait
+/// pas aide par une autre : on rend alors la main a LiveKit, pour toute la
+/// seance, et la personne n'est jamais coupee plus souvent qu'avant.
+class RepriseApresRefus {
+  /// L'horloge se remplace dans les essais.
+  RepriseApresRefus({DateTime Function()? maintenant})
+    : _maintenant = maintenant ?? DateTime.now;
+
+  /// Un refus plus tot que cela apres une liaison neuve : elle n'aide pas.
+  static const Duration stabiliteAttendue = Duration(seconds: 12);
+
+  final DateTime Function() _maintenant;
+  DateTime? _derniere;
+  bool _inutile = false;
+
+  /// Vrai si la liaison doit etre rouverte maintenant ; le retient.
+  bool demander() {
+    if (_inutile) return false;
+    final DateTime ici = _maintenant();
+    final DateTime? avant = _derniere;
+    if (avant != null && ici.difference(avant) < stabiliteAttendue) {
+      _inutile = true;
+      return false;
+    }
+    _derniere = ici;
+    return true;
+  }
 }
