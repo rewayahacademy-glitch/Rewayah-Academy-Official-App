@@ -55,6 +55,11 @@ import '../admin/service_plan_classe.dart' show placementsAFaireProvider;
 import '../alertes/port_alertes.dart' show alertesProvider;
 import '../appairage/service_appairage.dart'
     show appareilsDuFoyerProvider, elevesDuFoyerProvider;
+import '../apprendre/documents_apprendre.dart'
+    show
+        documentsApprendreProvider,
+        documentsDeLaClasseProvider,
+        rayonsApprendreProvider;
 import '../attente_classe/modele_attente.dart' show suivisAttenteProvider;
 import '../calendrier/port_calendrier.dart'
     show filePausesProvider, lecturePausesProvider;
@@ -104,6 +109,8 @@ import '../session/session_state.dart';
 import '../suivi/ma_progression.dart' show maProgressionProvider;
 import '../suivi/port_messages_academie.dart' show messagesAcademieProvider;
 import '../suivi/service_suivi.dart';
+import '../tc_bibliotheque/donnees_catalogue.dart'
+    show donneesCatalogueProvider;
 import '../tc_groupe/port_groupes.dart';
 import '../tc_horloge/port_horloge_seance.dart' show horlogeGroupeProvider;
 import '../theme/app_delais.dart';
@@ -225,6 +232,13 @@ final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   (Ref ref) => ref.invalidate(beneficiairesRechargeProvider),
   (Ref ref) => ref.invalidate(paiementsAttendusProvider),
   (Ref ref) => ref.invalidate(paiementsClasseProvider),
+  // La Bibliotheque, chez l'eleve comme chez sa famille : un livre ouvert par
+  // la direction, un acces rouvert apres un paiement, se voient au retour, sans
+  // relancer l'application.
+  (Ref ref) => ref.invalidate(documentsApprendreProvider),
+  (Ref ref) => ref.invalidate(documentsDeLaClasseProvider),
+  (Ref ref) => ref.invalidate(rayonsApprendreProvider),
+  (Ref ref) => ref.invalidate(donneesCatalogueProvider),
   // La Journee de l'enseignant : la pause de priere prevue d'une seance.
   (Ref ref) => ref.invalidate(pausePrevueProvider),
 ];

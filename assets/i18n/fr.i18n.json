@@ -1831,7 +1831,7 @@
       "etape1": "Sur votre propre appareil, ouvrez Foyer, puis Appareils du foyer.",
       "etape2": "Touchez le profil de l'élève, puis Connecter un appareil.",
       "etape3": "Un QR code et un code de six caractères s'affichent, avec leur heure de fin.",
-      "etape4": "Sur l'appareil de l'élève, scannez le QR code ou saisissez le code.",
+      "etape4": "Avec l'appareil photo de l'appareil de l'élève, visez le QR code : la page s'ouvre toute seule. Entrez-y le code.",
       "plafond": "Le nombre d'appareils par élève est limité. Si la limite est atteinte, retirez-en un depuis Foyer, Appareils du foyer.",
       "saisir": "Saisir le code",
       "fermer": "Fermer"
@@ -2447,8 +2447,9 @@
       "titre": "Connecter un appareil",
       "pourEleve": "Pour {prenom}",
       "consigneTitre": "Sur l'autre appareil",
-      "consigne": "Ouvrez {adresse}, touchez «\u00a0Connecter l'appareil d'un élève\u00a0», puis scannez ce QR ou saisissez le code.",
-      "libelleQr": "QR de connexion. Le même code est aussi écrit sur cet écran, à saisir si l'appareil ne lit pas le QR.",
+      "consigne": "Ouvrez l'appareil photo et visez ce QR code. La page s'ouvre toute seule : il ne reste qu'à entrer le code.",
+      "sansCamera": "Sans appareil photo : ouvrez {adresse}, touchez « Connecter l'appareil d'un élève », puis saisissez le code.",
+      "libelleQr": "QR code qui ouvre la page de connexion sur l'autre appareil. Le code à entrer est écrit sur cet écran.",
       "ici": {
         "lien": "{prenom} va utiliser cet appareil-ci",
         "lienSansPrenom": "L'élève va utiliser cet appareil-ci",
@@ -2484,6 +2485,10 @@
       "remplace": {
         "titre": "Ce code a été remplacé",
         "phrase": "Un nouveau code a été demandé pour cet élève, ici ou sur un autre appareil. Celui-ci ne marche plus."
+      },
+      "bloque": {
+        "titre": "Ce code ne marche plus",
+        "phrase": "Trop de mauvais codes ont été entrés sur l'autre appareil. Générez un nouveau code, puis visez le nouveau QR code."
       },
       "dejaActif": {
         "titre": "Un code est déjà valable",
@@ -3187,11 +3192,20 @@
     "saisie": {
       "titre": "Connecter cet appareil",
       "phrase": "Saisissez le code de six caractères affiché sous le QR code, sur l'appareil du tuteur.",
+      "phraseQr": "Cet appareil sera celui {dePrenom}. Entrez le code de six caractères affiché sous le QR code, sur l'appareil du tuteur.",
+      "eleve": "de l'élève",
       "champ": "Code",
       "aide": "Chiffres de 2 à 9 et lettres, sans I ni O.",
       "valider": "Connecter l'appareil",
       "scanner": "Scanner le QR code",
       "horsLigne": "Le code pourra être vérifié au retour du réseau."
+    },
+    "ouvert": {
+      "titre": "Un compte est déjà ouvert ici",
+      "phrase": "Cet appareil est connecté au compte {compte}. Si vous entrez le code {dePrenom}, ce compte se fermera ici. Il n'est pas supprimé : il se rouvre quand on veut.",
+      "phraseSansCompte": "Cet appareil est connecté à un compte. Si vous entrez le code {dePrenom}, ce compte se fermera ici. Il n'est pas supprimé : il se rouvre quand on veut.",
+      "continuer": "Entrer le code {dePrenom}",
+      "garder": "Garder ce compte"
     },
     "lecteur": {
       "titre": "Scanner le QR code",
@@ -3200,9 +3214,6 @@
       "libelleApercu": "Vue de la caméra",
       "contenuInvalide": "Ce QR code n'est pas un code de connexion Rewayah. Visez celui affiché par le tuteur.",
       "saisir": "Saisir le code",
-      "scannerANouveau": "Scanner à nouveau",
-      "verificationTitre": "Vérification du code",
-      "verificationPhrase": "La caméra est arrêtée pendant la vérification.",
       "refuseeTitre": "Caméra non autorisée",
       "refuseePhrase": "Pour lire le QR code, autorisez la caméra. Vous pouvez aussi saisir le code affiché sous le QR.",
       "refuseeAction": "Autoriser la caméra",
@@ -3221,6 +3232,12 @@
       "format": "Un code compte six caractères\u00a0: chiffres de 2 à 9 et lettres, sans I ni O.",
       "inconnuTitre": "Code non reconnu",
       "inconnu": "Ce code n'existe pas, ou un code plus récent l'a remplacé. Vérifiez-le, ou affichez un nouveau code sur l'appareil du tuteur.",
+      "faux": "Ce n'est pas le bon code. Vérifiez-le sur l'appareil du tuteur.",
+      "fauxDernier": "Ce n'est pas le bon code. Encore une erreur et il faudra afficher un nouveau code.",
+      "bloqueTitre": "Trop de mauvais codes",
+      "bloque": "Ce code ne marche plus. Affichez un nouveau code sur l'appareil du tuteur, puis visez le nouveau QR code.",
+      "remplaceTitre": "Un code plus récent existe",
+      "remplace": "Un nouveau code a été affiché après celui-ci. Visez le nouveau QR code, sur l'appareil du tuteur.",
       "expireTitre": "Code expiré",
       "expire": "Ce code n'est plus valable. Affichez un nouveau code sur l'appareil du tuteur.",
       "dejaUtiliseTitre": "Code déjà utilisé",

@@ -120,10 +120,15 @@ class FauxEnfantOuverture implements ServiceEnfant {
   final List<String> jetonsOuverts = <String>[];
 
   @override
+  Future<DemandeAppareil> demande(String reference) async =>
+      DemandeAppareil(prenom: reponse.prenom);
+
+  @override
   Future<AppairageReussi> appairer({
     required String code,
     required String empreinteAppareil,
     required String plateforme,
+    String? reference,
   }) async {
     codesRecus.add(code);
     return reponse;

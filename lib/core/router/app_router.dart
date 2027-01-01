@@ -339,6 +339,7 @@ import '../admin/sous_liens_coquille.dart';
 import '../admission/port_admissions_direction.dart'
     show DemandeAdmissionAOuvrir, PopulationAdmission;
 import '../alertes/port_alertes.dart';
+import '../appairage/adresse_appareil.dart';
 import '../auth/retour_application.dart';
 import '../candidature/modeles_candidatures_direction.dart'
     show LigneCandidature;
@@ -872,7 +873,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRouteSure(
         path: Routes.connexionEleveCode,
-        builder: (BuildContext _, GoRouterState _) => const SaisieCodePage(),
+        builder: (BuildContext _, GoRouterState etat) {
+          // La reference du QR (jamais le code) ; un autre QR, une autre page.
+          final String? reference = AdresseAppareil.reference(etat.uri);
+          return SaisieCodePage(
+            key: ValueKey<String?>(reference),
+            reference: reference,
+          );
+        },
       ),
       GoRouteSure(
         path: Routes.connexionRecuperation,
@@ -1844,6 +1852,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                         cle: 'd_appairage_page',
                         charger: d_appairage_page.loadLibrary,
                         construire: () => d_appairage_page.AppairagePage(
+                          // Une page par eleve : apres Amina, celle de Yusuf
+                          // repart de zero, jamais sur « Appareil connecte ».
+                          key: ValueKey<String>(_parametre(etat, 'eleveId')),
                           eleveId: _parametre(etat, 'eleveId'),
                         ),
                       ),

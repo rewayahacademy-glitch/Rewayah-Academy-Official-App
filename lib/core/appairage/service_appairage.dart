@@ -14,13 +14,21 @@ import '../domain/enums.dart';
 @immutable
 class CodeAppairage {
   /// Cree un code.
-  const CodeAppairage({required this.code, required this.expireA});
+  const CodeAppairage({
+    required this.code,
+    required this.expireA,
+    this.reference,
+  });
 
   /// Le code a six caracteres, affiche et lu a voix haute.
   final String code;
 
   /// Le moment ou il cesse d'etre valable.
   final DateTime expireA;
+
+  /// La reference de la demande, que porte le QR ; elle ne connecte rien.
+  /// `null` quand elle n'a pas pu etre lue : le QR ouvre alors la saisie simple.
+  final String? reference;
 
   /// Le temps restant a un instant donne.
   Duration restantA(DateTime maintenant) {
@@ -232,7 +240,27 @@ class ServiceAppairageSupabase implements ServiceAppairage {
       expireA:
           DateTime.tryParse(ligne['expires_at'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
+      reference: await _reference(eleveId),
     );
+  }
+
+  /// La demande qui vient d'etre creee : la seule encore vivante de cet eleve
+  /// (une nouvelle demande ferme la precedente, en base).
+  Future<String?> _reference(String eleveId) async {
+    try {
+      final Map<String, dynamic>? ligne = await _client
+          .from('mes_codes_appairage_v')
+          .select('id')
+          .eq('student_profile_id', eleveId)
+          .isFilter('consumed_at', null)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      return ligne?['id'] as String?;
+    } on Object {
+      // Le code marche sans elle : la page s'ouvre, sans le prenom.
+      return null;
+    }
   }
 
   @override

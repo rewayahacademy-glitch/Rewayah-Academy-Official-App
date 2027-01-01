@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/appairage/adresse_appareil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
@@ -16,21 +17,17 @@ import '../../core/widgets/texte_protege.dart';
 /// dediee `AppPalette.contenuQr` (demande D-1), identique dans les deux
 /// themes : fond blanc, encre `#110E20`.
 ///
-/// Le QR ne porte que le code brut : ni adresse, ni identifiant de foyer. Ce
-/// qu'un tiers photographie ne lui apprend rien de plus que le code ecrit en
-/// dessous.
+/// Le QR porte une adresse de l'application ([AdresseAppareil]), qu'un appareil
+/// photo ordinaire ouvre. Jamais le code : une photo du QR ne connecte rien.
 class EmetteurQr extends StatelessWidget {
-  /// Cree le QR d'un code, dans un carre de [cote] pixels logiques.
-  const EmetteurQr({required this.code, required this.cote, super.key});
+  /// Cree le QR d'une adresse, dans un carre de [cote] pixels logiques.
+  const EmetteurQr({required this.lien, required this.cote, super.key});
 
-  /// Le code a six caracteres.
-  final String code;
+  /// L'adresse a ouvrir sur l'appareil de l'eleve.
+  final String lien;
 
   /// Le cote du carre blanc, marge de silence comprise.
   final double cote;
-
-  /// Modules d'un QR de version 1 (six caracteres alphanumeriques).
-  static const int _modules = 21;
 
   /// La marge de silence recommandee : quatre modules de chaque cote.
   static const int _modulesSilence = 4;
@@ -38,10 +35,14 @@ class EmetteurQr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColorPair couleurs = AppPalette.of(context).contenuQr;
+    // La marge suit la taille du dessin, qui depend de l'adresse.
+    final int modules = QrCode.fromData(
+      data: lien,
+      errorCorrectLevel: QrErrorCorrectLevel.M,
+    ).moduleCount;
     final double marge =
-        cote * _modulesSilence / (_modules + 2 * _modulesSilence);
+        cote * _modulesSilence / (modules + 2 * _modulesSilence);
 
-    // Le QR d'appairage est un secret : hors de la selection.
     return TexteProtege(
       child: Semantics(
         image: true,
@@ -59,7 +60,7 @@ class EmetteurQr extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(marge),
                 child: QrImageView(
-                  data: code,
+                  data: lien,
                   padding: EdgeInsets.zero,
                   size: cote - 2 * marge,
                   errorCorrectionLevel: QrErrorCorrectLevel.M,

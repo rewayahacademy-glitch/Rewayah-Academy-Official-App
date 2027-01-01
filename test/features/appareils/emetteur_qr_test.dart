@@ -24,7 +24,6 @@ import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
-import 'package:rewayah_academy/features/accueil_famille/feuille_autre_appareil.dart';
 import 'package:rewayah_academy/features/appareils/appairage_page.dart';
 import 'package:rewayah_academy/features/appareils/emetteur_qr.dart';
 
@@ -51,6 +50,7 @@ FauxServiceAppairage _service() => FauxServiceAppairage()
   ..elevesRendus = <EleveDuFoyer>[_eleve()]
   ..code = CodeAppairage(
     code: 'AB23CD',
+    reference: '0f6b1c9e-3a51-4b7e-9c55-1d2e3f4a5b6c',
     expireA: _depart.add(const Duration(minutes: 10)),
   );
 
@@ -259,10 +259,7 @@ void main() {
 
       expect(service.codesDemandes, <String>['e1']);
       expect(find.text(t.appareils.emetteur.consigneTitre), findsOneWidget);
-      expect(
-        find.text(t.appareils.emetteur.consigne(adresse: adresseATaper())),
-        findsOneWidget,
-      );
+      expect(find.text(t.appareils.emetteur.consigne), findsOneWidget);
       expect(find.byType(EmetteurQr), findsOneWidget);
       expect(find.text(_codeLisible), findsOneWidget);
       // L heure vient de `expires_at`, jamais d une duree codee en dur.
@@ -319,9 +316,10 @@ void main() {
         expect(qr.dataModuleStyle.color, palette.contenuQr.onBackground);
         expect(qr.eyeStyle.color, palette.contenuQr.onBackground);
         expect(
-          tester.widget<EmetteurQr>(find.byType(EmetteurQr)).code,
-          'AB23CD',
-          reason: 'le QR ne porte que le code brut',
+          tester.widget<EmetteurQr>(find.byType(EmetteurQr)).lien,
+          'https://app.rewayahacademy.com/#/connexion/eleve/code'
+          '?appareil=0f6b1c9e-3a51-4b7e-9c55-1d2e3f4a5b6c',
+          reason: 'une adresse que l appareil photo ouvre, jamais le code',
         );
       });
     }
@@ -401,6 +399,19 @@ void main() {
       await stabiliser(tester);
 
       expect(find.text(t.appareils.emetteur.remplace.titre), findsOneWidget);
+      expect(find.byType(EmetteurQr), findsNothing);
+      expect(find.text(t.appareils.regenerer), findsOneWidget);
+    });
+
+    testWidgets('bloque : trop de mauvais codes sur l autre appareil', (
+      WidgetTester tester,
+    ) async {
+      final FauxStatutCode statut = FauxStatutCode();
+      await _monter(tester, service: _service(), statut: statut);
+      statut.statutRendu = StatutCode.bloque;
+      await tester.pump(AppairagePage.intervalleScrutation);
+      await tester.pump();
+      expect(find.text(t.appareils.emetteur.bloque.titre), findsOneWidget);
       expect(find.byType(EmetteurQr), findsNothing);
       expect(find.text(t.appareils.regenerer), findsOneWidget);
     });
