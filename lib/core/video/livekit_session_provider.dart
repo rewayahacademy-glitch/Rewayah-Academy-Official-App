@@ -17,6 +17,7 @@ import 'publication_differee.dart';
 import 'repli_audio.dart';
 import 'service_video.dart';
 import 'son_recu_navigateur.dart';
+import 'trace_negociation.dart';
 import 'video_camarades.dart';
 import 'video_session_provider.dart';
 import 'video_sobre.dart';
@@ -161,6 +162,16 @@ lk.ConnectOptions? optionsConnexion(String role) =>
 /// Le debit de la voix, en bit/s (hors redondance).
 const int debitVoix = 32000;
 
+/// Le debit demande pour la voix pendant que l'envoi est engorge
+/// ([GardeEngorgement]). Change en cours d'appel, ce reglage compte aussi
+/// l'enveloppe des paquets : 24 000 donnent une parole encore nette.
+const int debitVoixEngorgee = 24000;
+
+/// Le debit demande pour rendre a la voix, en cours d'appel, ce que
+/// [debitVoix] lui donnait a l'entree (mesure : 32 000 en rendaient un
+/// cinquieme de moins).
+const int debitVoixRendu = 38000;
+
 /// Ce qu'il faut passer a `AudioPublishOptions.red` pour que la redondance
 /// audio soit **active**.
 ///
@@ -244,9 +255,15 @@ Future<void> relancerSonRecu({
 /// La nature d'un echec d'entree, pour decider d'insister et pour la
 /// supervision.
 enum NatureEchecEntree {
-  /// Le serveur refuse (jeton refuse, 401/403, motif d'acces) : on n'insiste
-  /// JAMAIS, ce serait rentrer contre sa decision.
+  /// Le serveur refuse (403, motif d'acces) : on n'insiste JAMAIS, ce serait
+  /// rentrer contre sa decision.
   refus,
+
+  /// LiveKit ne reconnait plus le jeton (401). Ce n'est pas la decision de
+  /// l'academie : LiveKit Cloud perime les jetons d'une personne des que ses
+  /// droits changent (l'enseignant arrive, le micro d'un eleve s'ouvre). On
+  /// redemande UN jeton a notre serveur, qui decide ; refuse aussi, on arrete.
+  jetonPerime,
 
   /// Le serveur n'a pas repondu a temps : on reessaie.
   delai,
@@ -267,7 +284,8 @@ enum NatureEchecEntree {
 /// `ConnectException` portant le statut HTTP de la validation (401 ou 403).
 NatureEchecEntree natureEchecEntree(Object erreur) => switch (erreur) {
   EntreeOuverteAilleurs() => NatureEchecEntree.ouverteAilleurs,
-  lk.ConnectException(statusCode: 401 || 403) => NatureEchecEntree.refus,
+  lk.ConnectException(statusCode: 401) => NatureEchecEntree.jetonPerime,
+  lk.ConnectException(statusCode: 403) => NatureEchecEntree.refus,
   EchecSalle(motif: MotifRefusSalle.reseau, delaiDepasse: true) =>
     NatureEchecEntree.delai,
   EchecSalle(motif: MotifRefusSalle.reseau) => NatureEchecEntree.transport,
@@ -319,7 +337,8 @@ int? statutEchecEntree(Object erreur) => switch (erreur) {
 /// [essayer] fait l'essai numero `essai` (0 pour le premier) ; il ferme
 /// lui-meme ce qu'il a ouvert s'il echoue. Entre deux essais, [attendre] le
 /// delai suivant de [delaisRepriseSansGeste] (le premier essai part tout de
-/// suite). Un refus ([NatureEchecEntree.refus]) ou le meme compte ouvert
+/// suite). Un jeton perime ([NatureEchecEntree.jetonPerime]) n'a droit qu'a un
+/// autre essai. Un refus ([NatureEchecEntree.refus]) ou le meme compte ouvert
 /// ailleurs ([NatureEchecEntree.ouverteAilleurs]) arrete tout ; apres [essais]
 /// echecs, la derniere erreur est relevee. [signaler] est appele a chaque
 /// echec, avec le numero de l'essai (a partir de 1) et `definitif` vrai pour le
@@ -339,6 +358,7 @@ Future<void> essayerEntree({
   int essais = essaisEntree,
 }) async {
   assert(essais >= 1 && essais <= delaisRepriseSansGeste.length);
+  bool dejaPerime = false;
   for (int essai = 0; ; essai++) {
     if (essai > 0) {
       await attendre(delaisRepriseSansGeste[essai]);
@@ -359,7 +379,9 @@ Future<void> essayerEntree({
       final bool definitif =
           nature == NatureEchecEntree.refus ||
           nature == NatureEchecEntree.ouverteAilleurs ||
+          (nature == NatureEchecEntree.jetonPerime && dejaPerime) ||
           essai + 1 >= essais;
+      dejaPerime = dejaPerime || nature == NatureEchecEntree.jetonPerime;
       signaler(essai + 1, nature, erreur, definitif: definitif);
       if (definitif) {
         rethrow;
@@ -690,6 +712,146 @@ class LiveKitSessionProvider
   /// Le repli audio seul, avec hysteresis.
   final RepliAudio _repli = RepliAudio();
 
+  /// L'envoi engorge ([GardeEngorgement]) et sa lecture reguliere.
+  final GardeEngorgement _engorgement = GardeEngorgement();
+  Timer? _battementEnvoi;
+  bool _lectureEnvoi = false;
+
+  /// La derniere qualite que LiveKit a publiee pour soi.
+  QualiteLien _qualiteServeur = QualiteLien.inconnue;
+
+  /// La qualite qui compte : celle de LiveKit, et jamais mieux que mediocre
+  /// tant que l'envoi est engorge. Le repli, l'etat, les barres et la page
+  /// lisent celle-la, donc ne se contredisent pas.
+  QualiteLien get _qualiteLien =>
+      _engorgement.engorge && _qualiteServeur != QualiteLien.perdue
+      ? QualiteLien.mediocre
+      : _qualiteServeur;
+
+  void _armerLectureEnvoi() {
+    _battementEnvoi?.cancel();
+    _engorgement.nouvelleLiaison();
+    _battementEnvoi = Timer.periodic(
+      GardeEngorgement.intervalle,
+      (Timer _) => unawaited(_lireEnvoi()),
+    );
+  }
+
+  Future<void> _lireEnvoi() async {
+    final lk.Room? salle = _salle;
+    if (salle == null || _lectureEnvoi || !_lienOuvert) return;
+    _lectureEnvoi = true;
+    try {
+      final List<RapportStats>? rapports = await rapportsEnvoi(salle);
+      if (!identical(salle, _salle)) return;
+      final Map<String, Object?> resume = rapports == null
+          // Rien n'est publie : rien ne peut s'empiler.
+          ? const <String, Object?>{'allerRetour': 0}
+          : resumerTransport(rapports);
+      _mesurerEnvoi(
+        allerRetour: _nombre(resume['allerRetour']),
+        reponses: _nombre(resume['reponses']),
+      );
+    } catch (e) {
+      journalDev('envoi illisible : $e');
+      _mesurerEnvoi(allerRetour: null, reponses: null);
+    } finally {
+      _lectureEnvoi = false;
+    }
+  }
+
+  static num? _nombre(Object? valeur) => valeur is num ? valeur : null;
+
+  /// Une lecture de l'envoi, comme le navigateur la rend (tests).
+  @visibleForTesting
+  void mesurerEnvoiPourTest({required num? allerRetour, DateTime? a}) =>
+      _mesurerEnvoi(allerRetour: allerRetour, reponses: null, a: a);
+
+  void _mesurerEnvoi({
+    required num? allerRetour,
+    required num? reponses,
+    DateTime? a,
+  }) {
+    final bool avant = _engorgement.engorge;
+    final bool apres = _engorgement.mesurer(
+      a: a ?? DateTime.now(),
+      allerRetour: allerRetour,
+      reponses: reponses,
+    );
+    if (avant == apres) {
+      if (apres) {
+        unawaited(_recouperCameraEngorgee());
+        // Un micro ouvert ou republie entre-temps part lui aussi allege.
+        unawaited(_reglerDebitVoix());
+      }
+      return;
+    }
+    // L'engorgement fini vaut une qualite quand LiveKit n'a encore rien dit ;
+    // sans elle, l'image ne reviendrait jamais.
+    if (!apres && _qualiteServeur == QualiteLien.inconnue) {
+      _qualiteServeur = QualiteLien.bonne;
+    }
+    signalerTransport(
+      apres ? 'envoi_engorge' : 'envoi_libre',
+      <String, Object?>{'salle': _acces?.nomSalle, 'allerRetour': ?allerRetour},
+    );
+    unawaited(_reglerDebitVoix());
+    _suivreQualite();
+  }
+
+  /// La camera rallumee par la personne pendant que l'envoi est encore engorge
+  /// se coupe de nouveau : la voix passe avant l'image. Elle reviendra seule.
+  Future<void> _recouperCameraEngorgee() async {
+    final CameraLocale? camera = _cameraLocale();
+    if (camera == null || !camera.allumee || _piloteCamera.gesteEnCours) return;
+    _cameraAvantDegradation = true;
+    await camera.eteindre();
+    _publierParticipants();
+  }
+
+  /// La voix s'allege tant que l'envoi est engorge : meme seule, elle depasse
+  /// ce qu'une liaison tres etroite laisse passer, et arriverait avec des
+  /// secondes de retard. Le micro n'est ni ferme ni rouvert.
+  Future<void> _reglerDebitVoix() async {
+    final emetteur = _salle?.localParticipant
+        ?.getTrackPublicationBySource(lk.TrackSource.microphone)
+        ?.track
+        ?.sender;
+    if (emetteur == null) return;
+    final int voulu = _engorgement.engorge ? debitVoixEngorgee : debitVoixRendu;
+    try {
+      final reglages = emetteur.parameters;
+      final encodages = reglages.encodings;
+      if (encodages == null ||
+          encodages.isEmpty ||
+          encodages.every((e) => e.maxBitrate == voulu)) {
+        return;
+      }
+      for (final e in encodages) {
+        e.maxBitrate = voulu;
+      }
+      await emetteur.setParameters(reglages);
+    } catch (e) {
+      journalDev('debit de la voix inchange : $e');
+    }
+  }
+
+  /// Prend la qualite que LiveKit vient de publier pour soi.
+  @visibleForTesting
+  void prendreQualite(QualiteLien lien) {
+    _qualiteServeur = lien;
+    _suivreQualite();
+  }
+
+  /// Fait suivre [_qualiteLien] a tout ce qui la lit.
+  void _suivreQualite() {
+    final QualiteLien lien = _qualiteLien;
+    if (!_qualite.isClosed) _qualite.add(lien);
+    _direLeLien(lien);
+    unawaited(_degrader(lien));
+    _publierParticipants();
+  }
+
   /// Le battement du repli : voir [_battreRepli].
   Timer? _battementRepli;
 
@@ -705,6 +867,10 @@ class LiveKitSessionProvider
   /// La source d'un jeton neuf pour une reprise sans geste
   /// ([RepriseAutomatique.sourceJeton]).
   Future<AccesSalle> Function()? _sourceJeton;
+
+  /// LiveKit vient de refuser le jeton courant (401) : l'essai suivant en
+  /// demande un neuf, meme si celui-ci n'est pas expire.
+  bool _jetonPerime = false;
 
   /// Change a chaque sortie : une reprise en route se tait si la salle a ete
   /// quittee ou rejointe a nouveau entre-temps.
@@ -1024,6 +1190,7 @@ class LiveKitSessionProvider
     _choixCamera = camera;
     final int generation = _generation;
     _acces = acces;
+    _jetonPerime = false;
     _ouverteAilleurs = false;
     _salleFermee = false;
     _poser(EtatSalle.connexion);
@@ -1142,10 +1309,22 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
+    _armerLectureEnvoi();
     _abonnerSonsDuParent();
     _publierParticipants();
     // CAMARADES : les cameras deja publiees a l'entree suivent la regle.
     unawaited(_accorderVideos());
+  }
+
+  /// Le refus d'une nouvelle liaison par le navigateur laisse une trace
+  /// ([TraceNegociation]). Posee avant la connexion : la toute premiere offre
+  /// du serveur arrive pendant qu'elle s'ouvre.
+  TraceNegociation? _traceNegociation;
+
+  void _suivreNegociation(AccesSalle acces) {
+    if (_traceNegociation?.salleOpaque == acces.nomSalle) return;
+    _traceNegociation?.arreter();
+    _traceNegociation = TraceNegociation(salleOpaque: acces.nomSalle);
   }
 
   void _brancher(lk.EventsListener<lk.RoomEvent> ecouteur) {
@@ -1311,11 +1490,8 @@ class LiveKitSessionProvider
               _diagnostic?.lireTransports(salle, 'qualite:${lien.name}'),
             );
           }
-          if (!_qualite.isClosed) {
-            _qualite.add(lien);
-          }
-          _direLeLien(lien);
-          unawaited(_degrader(lien));
+          prendreQualite(lien);
+          return;
         }
         _publierParticipants();
       });
@@ -1523,6 +1699,12 @@ class LiveKitSessionProvider
     }
     final NiveauRepli avant = _repli.niveau;
     final NiveauRepli apres = _repli.battre();
+    // La page compte les memes mesures : sans cela, elle dirait encore « Image
+    // coupée » apres le retour de l'image.
+    if (_repli.derniereMesure case final QualiteLien lien
+        when !_qualite.isClosed) {
+      _qualite.add(lien);
+    }
     await _appliquerRepli(avant, apres);
   }
 
@@ -1606,7 +1788,9 @@ class LiveKitSessionProvider
         micro: p.isMicrophoneEnabled(),
         camera: p.isCameraEnabled(),
         parle: p.isSpeaking,
-        qualite: _traduireQualite(p.connectionQuality),
+        qualite: local && _engorgement.engorge
+            ? _qualiteLien
+            : _traduireQualite(p.connectionQuality),
       );
 
   void _publierParticipants() {
@@ -2287,6 +2471,14 @@ class LiveKitSessionProvider
     _etat = EtatSalle.connecte;
   }
 
+  /// Le jeton de l'essai suivant, apres un jeton que LiveKit ne reconnait plus
+  /// (tests).
+  @visibleForTesting
+  Future<AccesSalle?> jetonApresRefusPourTest({bool perime = false}) async {
+    _jetonPerime = _jetonPerime || perime;
+    return (await _jetonPourReprise()).acces;
+  }
+
   /// Pose l'etat du lien, comme le SDK le publie (tests).
   @visibleForTesting
   void poserEtatPourTest(EtatSalle etat) => _poser(etat);
@@ -2560,8 +2752,9 @@ class LiveKitSessionProvider
     if (courant == null) {
       return (acces: null, definitif: true);
     }
+    final int generation = _generation;
     final Future<AccesSalle> Function()? source = _sourceJeton;
-    if (!(neuf && source != null) &&
+    if (!((neuf || _jetonPerime) && source != null) &&
         courant.expireLe.isAfter(DateTime.now().add(margeJetonReprise))) {
       return (acces: courant, definitif: false);
     }
@@ -2569,7 +2762,14 @@ class LiveKitSessionProvider
       return (acces: null, definitif: true);
     }
     try {
-      return (acces: await source(), definitif: false);
+      final AccesSalle neufAcces = await source();
+      // Retenu des qu'il est recu : si la connexion echoue ensuite (reseau),
+      // l'essai suivant repart de lui, jamais du jeton refuse.
+      if (generation == _generation) {
+        _acces = neufAcces;
+        _jetonPerime = false;
+      }
+      return (acces: neufAcces, definitif: false);
     } on EchecSalle catch (echec) {
       return (acces: null, definitif: echec.motif != MotifRefusSalle.reseau);
     } catch (e) {
@@ -2608,16 +2808,18 @@ class LiveKitSessionProvider
     final lk.EventsListener<lk.RoomEvent> ecouteur = salle.createListener();
     _ecouteur = ecouteur;
     _brancher(ecouteur);
+    _suivreNegociation(acces);
     try {
       await salle.connect(
         acces.urlServeur,
         acces.jeton,
         connectOptions: optionsConnexion(acces.role),
       );
-    } catch (_) {
+    } catch (e) {
       if (generation != _generation) {
         throw const EntreeInterrompue();
       }
+      _jetonPerime = natureEchecEntree(e) == NatureEchecEntree.jetonPerime;
       await _fermerSalleSeule();
       // Le meme compte est entre ailleurs pendant cette connexion : ni
       // « reseau », ni un essai de plus.
@@ -2661,6 +2863,8 @@ class LiveKitSessionProvider
     _oublierMicroPerdu();
     _battementRepli?.cancel();
     _battementRepli = null;
+    _battementEnvoi?.cancel();
+    _battementEnvoi = null;
     final lk.EventsListener<lk.RoomEvent>? ecouteur = _ecouteur;
     _ecouteur = null;
     final DiagnosticTransport? diagnostic = _diagnostic;
@@ -2695,6 +2899,7 @@ class LiveKitSessionProvider
   Future<bool> _connecterSansGeste(AccesSalle acces, int generation) async {
     final lk.Room salle = _creerSalle();
     _salleReprise = salle;
+    _suivreNegociation(acces);
     try {
       await salle.connect(
         acces.urlServeur,
@@ -2703,6 +2908,10 @@ class LiveKitSessionProvider
       );
     } catch (e) {
       journalDev('reprise : essai manque ($e)');
+      if (generation == _generation &&
+          natureEchecEntree(e) == NatureEchecEntree.jetonPerime) {
+        _jetonPerime = true;
+      }
       if (identical(_salleReprise, salle)) _salleReprise = null;
       await salle.dispose();
       return false;
@@ -2731,7 +2940,10 @@ class LiveKitSessionProvider
     if (salle.localParticipant case final lk.LocalParticipant moi) {
       _accorderAuxPermissions(moi.permissions);
     }
-    _repli.remettre();
+    // Une salle rouverte parce que l'envoi etait engorge ne rallume pas tout de
+    // suite l'image qui l'engorgeait : la liaison fait d'abord ses preuves.
+    _qualiteServeur = QualiteLien.inconnue;
+    if (!_engorgement.engorge) _repli.remettre();
     final DiagnosticTransport diagnostic = DiagnosticTransport(
       salleOpaque: acces.nomSalle,
     );
@@ -2741,6 +2953,7 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
+    _armerLectureEnvoi();
     // La voix d'abord ([CoordinationSobre.voixDAbord]) : tant que le son et le
     // micro ne sont pas rendus, aucune application ne touche la camera (le SDK
     // publie une piste a la fois). Ensuite la salle neuve relit LA politique ;
@@ -2773,6 +2986,8 @@ class LiveKitSessionProvider
     _microVoulu = false;
     _microDejaRouvert = false;
     _reveiller();
+    _traceNegociation?.arreter();
+    _traceNegociation = null;
     _filetPublication.arreter();
     _veilleFermeture.arreter();
     if (_salle != null) _derniereSortie = DateTime.now();
@@ -2788,6 +3003,8 @@ class LiveKitSessionProvider
     // Plus de salle, plus de recitant.
     _suivreRecitant();
     _repli.remettre();
+    _engorgement.remettre();
+    _qualiteServeur = QualiteLien.inconnue;
     _cameraAvantDegradation = false;
     // Ni la coupure automatique ni la scene ne survivent a la seance ; l'ecran
     // repose la sienne a la prochaine entree.

@@ -556,6 +556,8 @@ class _Traductions$salle$ar extends Traductions$salle$fr {
 	@override String get refusConfigurationDetail => 'المشكلة ليست في جهازك: خدمة مكالمات الفيديو غير موصولة. الفريق على علم بذلك.';
 	@override String get refusReseau => 'لم تستجب القاعة';
 	@override String get refusReseauDetail => 'تحقّق من اتصالك، ثم أعد المحاولة.';
+	@override String get refusEntree => 'تعذّر فتح القاعة';
+	@override String get refusEntreeDetail => 'ليست المشكلة في اتصالك: لم تتعرّف القاعة على دخولك. انتظر دقيقة ثم أعد المحاولة، وإن لم يتغيّر شيء فراسل الإدارة.';
 	@override String get refusLienMedia => 'لم يكتمل اتصال الصوت والصورة';
 	@override String get refusLienMediaDetail => 'فتحت رواية القاعة، لكن تعذّر إنشاء اتصال الصوت والصورة على هذا الجهاز. أعد المحاولة؛ وإن لم يتغيّر شيء، فأغلق التطبيق ثم افتحه من جديد، أو انتقل إلى شبكة أخرى.';
 	@override String get refusMateriel => 'لا يوجد ميكروفون صالح على هذا الجهاز';
