@@ -7117,7 +7117,34 @@
         "faitEteintes": "Les alertes de la classe sont éteintes.",
         "echec": "Le réglage n'est pas enregistré. Réessayez dans un instant.",
         "illisible": "Les réglages de la classe ne peuvent pas être lus pour le moment.",
-        "creationEchec": "La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe."
+        "creationEchec": "La classe est créée, mais ses alertes sont restées allumées. Éteignez-les depuis la page de la classe.",
+        "paiement": "Paiement demandé",
+        "paiementAllume": "Les élèves de cette classe reçoivent une facture chaque mois.",
+        "paiementEteint": "Éteint : aucune facture, aucun rappel et aucune coupure pour les élèves de cette classe. Ce qui est déjà payé ne change pas.",
+        "paiementQuestion": "Ne plus demander de paiement pour cette classe ?",
+        "paiementConsequence": "Les élèves de cette classe ne recevront plus de facture, de rappel ni de coupure. La facture de ce mois encore à payer est annulée. Ce qui est déjà payé ne change pas.",
+        "paiementAction": "Ne plus demander de paiement",
+        "rallumerQuestion": "Demander de nouveau le paiement ?",
+        "rallumerConsequence": "Les élèves de cette classe recevront de nouveau une facture, à partir de ce mois-ci.",
+        "rallumerAction": "Demander le paiement",
+        "faitPaiementAllume": "Le paiement est demandé pour cette classe.",
+        "faitPaiementEteint": "Le paiement n'est plus demandé pour cette classe.",
+        "creationEchecPaiement": "La classe est créée, mais ses réglages ne sont pas tous enregistrés. Vérifiez-les sur la page de la classe."
+      },
+      "paiements": {
+        "titre": "Paiement des élèves",
+        "personne": "Tous les élèves sont à jour.",
+        "aPayer": "{montant} à payer",
+        "ferme": "{montant} à payer, entrée fermée",
+        "paye": "À jour",
+        "rien": "Rien à payer",
+        "enConfirmation": "Paiement en cours de confirmation",
+        "illisible": "Le paiement des élèves ne peut pas être lu pour le moment.",
+        "combien": {"one": "1 élève sur {total} doit encore payer.", "other": "{n} élèves sur {total} doivent encore payer."},
+        "eteint": "Paiement éteint pour cette classe.",
+        "reste": "{montant} restent dus au dossier",
+        "pasEncore": "Pas encore demandé",
+        "pasEncorePhrase": "Aucun paiement n'est en attente\u00a0; certains élèves n'ont encore rien à payer."
       }
     },
     "offres": {
@@ -8108,7 +8135,8 @@
         "observationEntree": "Visite d'observation commencée",
         "observationSortie": "Visite d'observation terminée",
         "observationPolitiqueGroupeModifiee": "Règles d'observation de la classe modifiées",
-        "classeAlertesReglees": "Alertes d'une classe réglées"
+        "classeAlertesReglees": "Alertes d'une classe réglées",
+        "classePaiementRegle": "Paiement d'une classe réglé"
       },
       "chaineIntacteDetail(param=nombre)": {
         "one": "{nombre} entrée relue\u00a0: elle n'a été ni modifiée ni retirée depuis son écriture.",
@@ -8119,7 +8147,9 @@
         "other": "{nombre} entrées ne correspondent plus à leur empreinte, à partir de la n° {entree}. Quelque chose a touché la base en dehors de l'application."
       },
       "alertesAllumees": "{classe} : alertes allumées",
-      "alertesEteintes": "{classe} : alertes éteintes"
+      "alertesEteintes": "{classe} : alertes éteintes",
+      "paiementDemande": "{classe} : paiement demandé",
+      "paiementNonDemande": "{classe} : paiement non demandé"
     },
     "observations": {
       "titre": "Observations",
@@ -8435,7 +8465,10 @@
           }
         },
         "echecTitre": "Demande non confirmée",
-        "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer."
+        "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer.",
+        "eteintPastille": "Non demandé",
+        "eteint": "Paiement éteint pour cette classe.",
+        "eteintReste": "Paiement éteint pour cette classe. {montant} restent dus au dossier."
       }
     },
     "comptes": {
@@ -12454,7 +12487,8 @@
           "seanceAnnulee": "Séance annulée",
           "demandeAnnulee": "Demande annulée",
           "sansEleve": "Absence enregistrée, sans remplacement"
-        }
+        },
+        "ouvrirContexteSansRecherche": "Aucun remplaçant ne sera recherché. L'académie fixera une nouvelle date."
       },
       "remplacement": {
         "titre": "Assurer ce remplacement\u00a0?",
@@ -15307,6 +15341,14 @@
       "titre": "Un mois en pause",
       "reporte": "La somme déjà payée sert pour {mois}.",
       "dette": "Il reste à payer {montant} pour un mois d'avant la pause."
+    },
+    "attendu": {
+      "titre": "{montant} à payer pour {prenom}",
+      "titreSoi": "{montant} à payer",
+      "mois": "Mois à payer : {mois}.",
+      "limite": "Mois à payer : {mois}. Payez avant le {date} à {heure} : ensuite, {prenom} ne pourra plus entrer en classe tant que le paiement n'est pas reçu.",
+      "limiteSoi": "Mois à payer : {mois}. Payez avant le {date} à {heure} : ensuite, vous ne pourrez plus entrer en classe tant que le paiement n'est pas reçu.",
+      "ferme": "L'entrée en classe est fermée. Elle se rouvre dès que le paiement est reçu."
     }
   },
   "remboursement": {

@@ -124,6 +124,8 @@ SELECT essai.vrai(o.montant < 5500 AND (private.bf1_finance_profil(essai.eleve(2
   '5 : deuxieme enfant, Finances annonce la somme de l''offre') FROM private.rch_options(essai.eleve(28,2)) o WHERE o.nb_mois=1;
 -- Premier paiement avant les cours (reglage de la direction), facture de plus de trois jours, aucun paiement encore.
 UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'paiement.premier_avant_cours';
+-- 31/12/2026 : le delai part de l'allumage ; ici, le reglage est allume depuis longtemps.
+UPDATE public.app_config SET value = to_jsonb(now() - interval '60 days') WHERE key = 'paiement.premier_avant_cours_depuis';
 SELECT essai.creer_eleve(n,1,'doit','ordinaire') FROM generate_series(29,30) n;
 ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
 UPDATE public.factures_mensuelles SET emise_le = now() - interval '10 days' WHERE profile_id IN (essai.eleve(29),essai.eleve(30));

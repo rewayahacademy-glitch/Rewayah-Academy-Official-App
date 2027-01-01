@@ -110,21 +110,21 @@ class DeclarationAbsenceSupabase implements DeclarationAbsence {
 }
 
 /// Ce que le titulaire lit avant le geste, servi par Supabase
-/// (`ma_seance_sans_eleve`, migration 20261220700000).
-class LectureSansEleveSupabase implements LectureSansEleve {
+/// (`ma_suite_absence`, migration 20261226401400).
+class LectureSuiteAbsenceSupabase implements LectureSuiteAbsence {
   /// Cree l'adaptateur sur le client de l'application.
-  const LectureSansEleveSupabase(this._client);
+  const LectureSuiteAbsenceSupabase(this._client);
 
   final SupabaseClient _client;
 
   @override
-  Future<bool?> sansEleve(String seanceId) async {
+  Future<SuiteDeMonAbsence?> suite(String seanceId) async {
     try {
       final Object? reponse = await _client.rpc<Object?>(
-        'ma_seance_sans_eleve',
+        'ma_suite_absence',
         params: <String, dynamic>{'p_session': seanceId},
       );
-      return reponse is bool ? reponse : null;
+      return SuiteDeMonAbsence.depuisSql(reponse);
     } on PostgrestException {
       // Fonction pas encore installee, ou refus : rien n'est dit, la carte
       // garde sa phrase d'avant.

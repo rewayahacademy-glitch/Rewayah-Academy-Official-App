@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capacites/paiements_attendus.dart';
 import '../../core/capacites/port_dette_famille.dart' show detteFamilleProvider;
 import '../../core/capacites/port_mes_finances.dart'
     show mesFinancesProvider, mesMouvementsProvider;
@@ -110,6 +111,7 @@ void _relireFinances(BuildContext context, EspaceRecharge espace) {
         ..invalidate(financesFoyerProvider)
         ..invalidate(beneficiairesRechargeProvider)
         ..invalidate(detteFamilleProvider)
+        ..invalidate(paiementsAttendusProvider)
         ..invalidate(pagesGardeesProvider(paiementsFoyerProvider))
         ..invalidate(paiementsFoyerProvider)
         ..invalidate(accesFoyerProvider);

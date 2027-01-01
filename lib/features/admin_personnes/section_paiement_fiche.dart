@@ -220,8 +220,15 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
   Widget build(BuildContext context) {
     final p = t.admin.ficheEleve.paiement;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final (String, TonEtat) etat = _etat(_p.etatLu);
-    final String? facture = _valeurFacture();
+    final bool eteint = _p.eteint && _p.etatLu == EtatPaiementEleve.exonere;
+    final (String, TonEtat) etat = eteint
+        ? (p.eteintPastille, TonEtat.neutre)
+        : _etat(_p.etatLu);
+    // Eteint, une facture encore ouverte n'est pas « a payer » : la phrase dit
+    // ce qui reste au dossier.
+    final String? facture = eteint && (_p.facture?.attendPaiement ?? false)
+        ? null
+        : _valeurFacture();
     final String? remise = _valeurRemise();
     Widget ligne(String cle, String valeur) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -261,6 +268,15 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
               ?(remise == null ? null : ligne(p.remise, remise)),
             ],
           ),
+          if (eteint) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              _p.resteAuDossier == null
+                  ? p.eteint
+                  : p.eteintReste(montant: formaterMontant(_p.resteAuDossier!)),
+              key: const ValueKey<String>('fiche-paiement-eteint'),
+            ),
+          ],
           if (_p.aVerifier.isNotEmpty) ...<Widget>[
             Ecart.vLg,
             PaiementsAVerifierFiche(

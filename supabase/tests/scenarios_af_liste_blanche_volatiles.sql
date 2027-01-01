@@ -1137,7 +1137,12 @@ declare
     -- ALERTES PAR CLASSE (20261226401000, 31/12) : la direction seule (private.a_capacite('classes.gerer')) allume ou
     -- eteint les alertes d'une classe qui existe ; n'ecrit que public.classes_reglages et une ligne de journal
     -- (log_sensitive_access), seulement si la valeur change. Aucun effacement.
-    'regler_alertes_classe(uuid,boolean)'
+    'regler_alertes_classe(uuid,boolean)',
+    -- PAIEMENT PAR CLASSE (20261226401100, 31/12) : la direction seule, double verification faite et compte valide
+    -- (private.fac_direction()), avec la capacite classes.gerer. Ecrit public.classes_reglages ; eteint, annule (jamais
+    -- n'efface) les factures encore a payer du mois en cours ou a venir des eleves de la classe, rouvre leur entree
+    -- (private.fac_retablir_acces) ; une ligne de journal. Rien si la valeur ne change pas.
+    'regler_paiement_classe(uuid,boolean)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

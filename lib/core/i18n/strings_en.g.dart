@@ -1967,6 +1967,7 @@ class _Traductions$argent$en extends Traductions$argent$fr {
 	@override late final _Traductions$argent$soldes$en soldes = _Traductions$argent$soldes$en._(_root);
 	@override late final _Traductions$argent$acces$en acces = _Traductions$argent$acces$en._(_root);
 	@override late final _Traductions$argent$pause$en pause = _Traductions$argent$pause$en._(_root);
+	@override late final _Traductions$argent$attendu$en attendu = _Traductions$argent$attendu$en._(_root);
 }
 
 // Path: remboursement
@@ -8388,6 +8389,7 @@ class _Traductions$admin$groupes$en extends Traductions$admin$groupes$fr {
 	@override late final _Traductions$admin$groupes$dossier$en dossier = _Traductions$admin$groupes$dossier$en._(_root);
 	@override late final _Traductions$admin$groupes$affecter$en affecter = _Traductions$admin$groupes$affecter$en._(_root);
 	@override late final _Traductions$admin$groupes$interrupteurs$en interrupteurs = _Traductions$admin$groupes$interrupteurs$en._(_root);
+	@override late final _Traductions$admin$groupes$paiements$en paiements = _Traductions$admin$groupes$paiements$en._(_root);
 }
 
 // Path: admin.offres
@@ -9045,6 +9047,8 @@ class _Traductions$admin$journal$en extends Traductions$admin$journal$fr {
 	);
 	@override String alertesAllumees({required Object classe}) => '${classe}: alerts on';
 	@override String alertesEteintes({required Object classe}) => '${classe}: alerts off';
+	@override String paiementDemande({required Object classe}) => '${classe}: payment required';
+	@override String paiementNonDemande({required Object classe}) => '${classe}: payment not required';
 }
 
 // Path: admin.observations
@@ -13633,6 +13637,21 @@ class _Traductions$argent$pause$en extends Traductions$argent$pause$fr {
 	@override String get titre => 'A month on a break';
 	@override String reporte({required Object mois}) => 'What you have already paid will cover ${mois}.';
 	@override String dette({required Object montant}) => '${montant} is still owed for a month before the break.';
+}
+
+// Path: argent.attendu
+class _Traductions$argent$attendu$en extends Traductions$argent$attendu$fr {
+	_Traductions$argent$attendu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object montant, required Object prenom}) => '${montant} to pay for ${prenom}';
+	@override String titreSoi({required Object montant}) => '${montant} to pay';
+	@override String mois({required Object mois}) => 'Month due: ${mois}.';
+	@override String limite({required Object mois, required Object date, required Object heure, required Object prenom}) => 'Month due: ${mois}. Pay before ${date} at ${heure}: after that, ${prenom} cannot enter class until the payment is received.';
+	@override String limiteSoi({required Object mois, required Object date, required Object heure}) => 'Month due: ${mois}. Pay before ${date} at ${heure}: after that, you cannot enter class until the payment is received.';
+	@override String get ferme => 'Class entry is closed. It reopens as soon as the payment is received.';
 }
 
 // Path: remboursement.journal
@@ -23790,6 +23809,43 @@ class _Traductions$admin$groupes$interrupteurs$en extends Traductions$admin$grou
 	@override String get echec => 'The setting was not saved. Try again in a moment.';
 	@override String get illisible => 'The class settings cannot be read right now.';
 	@override String get creationEchec => 'The class was created, but its alerts are still on. Turn them off from the class page.';
+	@override String get paiement => 'Payment requested';
+	@override String get paiementAllume => 'Students in this class receive an invoice every month.';
+	@override String get paiementEteint => 'Off: no invoice, no reminder and no cut-off for students in this class. What is already paid does not change.';
+	@override String get paiementQuestion => 'Stop requesting payment for this class?';
+	@override String get paiementConsequence => 'Students in this class will no longer get invoices, reminders or cut-offs. This month\'s unpaid invoice is cancelled. What is already paid does not change.';
+	@override String get paiementAction => 'Stop requesting payment';
+	@override String get rallumerQuestion => 'Request payment again?';
+	@override String get rallumerConsequence => 'Students in this class will receive invoices again, starting this month.';
+	@override String get rallumerAction => 'Request payment';
+	@override String get faitPaiementAllume => 'Payment is requested for this class.';
+	@override String get faitPaiementEteint => 'Payment is no longer requested for this class.';
+	@override String get creationEchecPaiement => 'The class was created, but not all its settings were saved. Check them on the class page.';
+}
+
+// Path: admin.groupes.paiements
+class _Traductions$admin$groupes$paiements$en extends Traductions$admin$groupes$paiements$fr {
+	_Traductions$admin$groupes$paiements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Student payments';
+	@override String get personne => 'All students are up to date.';
+	@override String aPayer({required Object montant}) => '${montant} to pay';
+	@override String ferme({required Object montant}) => '${montant} to pay, entry closed';
+	@override String get paye => 'Up to date';
+	@override String get rien => 'Nothing to pay';
+	@override String get enConfirmation => 'Payment being confirmed';
+	@override String get illisible => 'Student payments cannot be read right now.';
+	@override String combien({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 student of ${total} still has to pay.',
+		other: '${n} students of ${total} still have to pay.',
+	);
+	@override String get eteint => 'Payment is off for this class.';
+	@override String reste({required Object montant}) => '${montant} still owed on file';
+	@override String get pasEncore => 'Not requested yet';
+	@override String get pasEncorePhrase => 'No student owes a payment; some have nothing to pay yet.';
 }
 
 // Path: admin.offres.serveur
@@ -24228,6 +24284,7 @@ class _Traductions$admin$journal$evenements$en extends Traductions$admin$journal
 	@override String get observationSortie => 'Observation visit ended';
 	@override String get observationPolitiqueGroupeModifiee => 'Class observation rules changed';
 	@override String get classeAlertesReglees => 'Class alerts changed';
+	@override String get classePaiementRegle => 'Class payment changed';
 }
 
 // Path: admin.suppressions.etat
@@ -24440,6 +24497,9 @@ class _Traductions$admin$ficheEleve$paiement$en extends Traductions$admin$ficheE
 	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$en aVerifier = _Traductions$admin$ficheEleve$paiement$aVerifier$en._(_root);
 	@override String get echecTitre => 'Request not confirmed';
 	@override String get echecPhrase => 'We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again.';
+	@override String get eteintPastille => 'Not requested';
+	@override String get eteint => 'Payment is off for this class.';
+	@override String eteintReste({required Object montant}) => 'Payment is off for this class. ${montant} still owed on file.';
 }
 
 // Path: admin.comptes.retrait
@@ -26518,6 +26578,7 @@ class _Traductions$enseignant$journee$absence$en extends Traductions$enseignant$
 	@override String get echec => 'The request did not go through. Try again in a moment.';
 	@override String get sansElevePhrase => 'No student can enter this session: it is not offered to any replacement. If nothing changes, it will be cancelled, without postponement.';
 	@override late final _Traductions$enseignant$journee$absence$etats$en etats = _Traductions$enseignant$journee$absence$etats$en._(_root);
+	@override String get ouvrirContexteSansRecherche => 'No replacement will be sought. The academy will set a new date.';
 }
 
 // Path: enseignant.journee.remplacement

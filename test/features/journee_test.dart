@@ -436,7 +436,7 @@ void main() {
     Future<void> monter(
       WidgetTester tester, {
       EtatAbsence? absenceServeur,
-      LectureSansEleve? lecture,
+      LectureSuiteAbsence? lecture,
       bool attendre = true,
       bool feuille = false,
       DateTime? maintenant,
@@ -459,7 +459,7 @@ void main() {
               const _DeclarationSansReponse(),
             ),
             if (lecture != null)
-              lectureSansEleveProvider.overrideWithValue(lecture),
+              lectureSuiteAbsenceProvider.overrideWithValue(lecture),
           ],
         ),
       );
@@ -633,6 +633,25 @@ void main() {
         find.text(t.enseignant.journee.absence.ouvrirContexte),
         findsOneWidget,
       );
+      expect(contexteSansEleve, findsNothing);
+    });
+
+    testWidgets('avant le geste, alertes de la classe eteintes : aucune '
+        'recherche promise, une nouvelle date', (WidgetTester tester) async {
+      await monter(
+        tester,
+        lecture: const _LectureSansRecherche(),
+        feuille: true,
+      );
+      expect(declarer, findsOneWidget);
+      expect(
+        find.text(
+          'Aucun remplaçant ne sera recherché. '
+          "L'académie fixera une nouvelle date.",
+        ),
+        findsOneWidget,
+      );
+      expect(contexte, findsNothing);
       expect(contexteSansEleve, findsNothing);
     });
 
@@ -846,8 +865,8 @@ void main() {
   group('H25 captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
-    for (final (String cas, EtatAbsence? absence, LectureSansEleve? lecture)
-        in <(String, EtatAbsence?, LectureSansEleve?)>[
+    for (final (String cas, EtatAbsence? absence, LectureSuiteAbsence? lecture)
+        in <(String, EtatAbsence?, LectureSuiteAbsence?)>[
           ('avant-geste-sans-eleve', null, const _LectureSansEleve(true)),
           ('apres-rechargement-sans-eleve', EtatAbsence.sansEleve, null),
         ]) {
@@ -880,7 +899,7 @@ void main() {
                     const _DeclarationSansReponse(),
                   ),
                   if (lecture != null)
-                    lectureSansEleveProvider.overrideWithValue(lecture),
+                    lectureSuiteAbsenceProvider.overrideWithValue(lecture),
                 ],
               ),
             );
@@ -929,7 +948,7 @@ void main() {
                 declarationAbsenceProvider.overrideWithValue(
                   const _DeclarationSansReponse(),
                 ),
-                lectureSansEleveProvider.overrideWithValue(
+                lectureSuiteAbsenceProvider.overrideWithValue(
                   const _LectureSansEleve(null),
                 ),
               ],
@@ -3460,8 +3479,24 @@ class _DeclarationSansReponse implements DeclarationAbsence {
   Future<EtatAbsence?> declarer(String seanceId) async => null;
 }
 
+/// Sans eleve, ou la recherche ; `null` : le serveur ne le dit pas.
+SuiteDeMonAbsence? _suite(bool? sansEleve) => switch (sansEleve) {
+  null => null,
+  true => SuiteDeMonAbsence.sansEleve,
+  false => SuiteDeMonAbsence.recherche,
+};
+
+/// Les alertes de la classe sont eteintes : personne ne cherche.
+class _LectureSansRecherche implements LectureSuiteAbsence {
+  const _LectureSansRecherche();
+
+  @override
+  Future<SuiteDeMonAbsence?> suite(String seanceId) async =>
+      SuiteDeMonAbsence.depuisSql('sans_recherche');
+}
+
 /// Ce que le serveur dit avant le geste (un eleve peut-il entrer ?).
-class _LectureSansEleve implements LectureSansEleve {
+class _LectureSansEleve implements LectureSuiteAbsence {
   const _LectureSansEleve(this._rendu) : _attendue = null;
 
   const _LectureSansEleve.attendue(Future<bool?> reponse)
@@ -3472,23 +3507,24 @@ class _LectureSansEleve implements LectureSansEleve {
   final Future<bool?>? _attendue;
 
   @override
-  Future<bool?> sansEleve(String seanceId) async => _attendue ?? _rendu;
+  Future<SuiteDeMonAbsence?> suite(String seanceId) async =>
+      _suite(await (_attendue ?? Future<bool?>.value(_rendu)));
 }
 
 /// Des lectures successives (une valeur, une erreur ou une attente par
 /// lecture), pour « Reessayer ».
-class _LectureSuccessive implements LectureSansEleve {
+class _LectureSuccessive implements LectureSuiteAbsence {
   _LectureSuccessive(this._reponses);
 
   final List<Object?> _reponses;
   int lectures = 0;
 
   @override
-  Future<bool?> sansEleve(String seanceId) async {
+  Future<SuiteDeMonAbsence?> suite(String seanceId) async {
     final Object? r = _reponses[lectures.clamp(0, _reponses.length - 1)];
     lectures++;
     if (r is Error) throw r;
-    if (r is Future<bool?>) return r;
-    return r as bool?;
+    if (r is Future<bool?>) return _suite(await r);
+    return _suite(r as bool?);
   }
 }

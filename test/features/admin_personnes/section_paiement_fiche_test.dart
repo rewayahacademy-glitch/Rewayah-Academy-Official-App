@@ -109,6 +109,35 @@ void main() {
   setUpAll(chargerPolicesDuDepot);
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
+  testWidgets('paiement eteint : la dette reste au dossier, rien n est dit '
+      '« à payer »', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      _Port(
+        _json(<String, dynamic>{
+          ..._aPayer,
+          'etat': 'exonere',
+          'paiement_eteint': <String, dynamic>{
+            'reste': <String, dynamic>{'mineur': 3300, 'devise': 'USD'},
+          },
+        }),
+      ),
+    );
+    final Text phrase = tester.widget(
+      find.byKey(const ValueKey<String>('fiche-paiement-eteint')),
+    );
+    expect(
+      phrase.data!.replaceAll('\u00a0', ' '),
+      r'Paiement éteint pour cette classe. 33 $ restent dus au dossier.',
+    );
+    expect(
+      find.text(t.admin.ficheEleve.paiement.eteintPastille),
+      findsOneWidget,
+    );
+    expect(find.text(t.admin.ficheEleve.paiement.facture), findsNothing);
+    expect(find.byKey(SectionPaiementFiche.cleGeste('demander')), findsNothing);
+  });
+
   group('lecture du bloc paiement', () {
     test(
       'les quatre etats viennent du serveur, un mot inconnu vaut a payer',

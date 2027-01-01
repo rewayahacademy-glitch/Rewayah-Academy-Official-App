@@ -133,28 +133,52 @@ final Provider<DeclarationAbsence?> declarationAbsenceProvider =
 final Provider<ReponseRemplacement?> reponseRemplacementProvider =
     Provider<ReponseRemplacement?>((Ref _) => null);
 
-/// Le port qui dit au titulaire, avant le geste « Signaler mon absence », si un
-/// eleve peut entrer dans sa seance (la regle de H18-BIS, lue par le serveur :
-/// `ma_seance_sans_eleve`).
-abstract interface class LectureSansEleve {
-  /// Vrai quand aucun eleve ne peut entrer dans [seanceId], faux sinon ;
-  /// `null` quand le serveur ne le dit pas.
-  Future<bool?> sansEleve(String seanceId);
+/// Ce qui suivra l'absence declaree sur une seance, dit par le serveur
+/// (`ma_suite_absence`).
+enum SuiteDeMonAbsence {
+  /// Aucun eleve ne peut entrer (H18-BIS) : la seance sera annulee.
+  sansEleve,
+
+  /// Les alertes de la classe sont eteintes : personne ne cherche de
+  /// remplacant, l'academie fixera une nouvelle date.
+  sansRecherche,
+
+  /// Un remplacant sera recherche.
+  recherche;
+
+  /// Le nom ecrit par le serveur ; `null` pour une valeur inconnue.
+  static SuiteDeMonAbsence? depuisSql(Object? valeur) => switch (valeur) {
+    'sans_eleve' => SuiteDeMonAbsence.sansEleve,
+    'sans_recherche' => SuiteDeMonAbsence.sansRecherche,
+    'recherche' => SuiteDeMonAbsence.recherche,
+    _ => null,
+  };
+}
+
+/// Le port qui dit au titulaire, avant le geste « Signaler mon absence », ce
+/// qui suivra.
+abstract interface class LectureSuiteAbsence {
+  /// La suite de l'absence sur [seanceId] ; `null` quand le serveur ne la dit
+  /// pas.
+  Future<SuiteDeMonAbsence?> suite(String seanceId);
 }
 
 /// Le port de lecture : absent hors production (demonstration, tests), la
 /// carte garde alors sa phrase d'avant.
-final Provider<LectureSansEleve?> lectureSansEleveProvider =
-    Provider<LectureSansEleve?>((Ref _) => null);
+final Provider<LectureSuiteAbsence?> lectureSuiteAbsenceProvider =
+    Provider<LectureSuiteAbsence?>((Ref _) => null);
 
 /// Ce que le titulaire lit avant le geste, par seance ; `null` sans port, ou
 /// quand le serveur ne repond pas.
-final FutureProviderFamily<bool?, String> seanceSansEleveProvider =
-    FutureProvider.family<bool?, String>((Ref ref, String seanceId) async {
-      final LectureSansEleve? port = ref.watch(lectureSansEleveProvider);
-      if (port == null) return null;
-      return port.sansEleve(seanceId);
-    });
+final FutureProviderFamily<SuiteDeMonAbsence?, String>
+suiteDeMonAbsenceProvider = FutureProvider.family<SuiteDeMonAbsence?, String>((
+  Ref ref,
+  String seanceId,
+) async {
+  final LectureSuiteAbsence? port = ref.watch(lectureSuiteAbsenceProvider);
+  if (port == null) return null;
+  return port.suite(seanceId);
+});
 
 /// Les etats d'absence rendus par le serveur, par seance.
 class EtatsAbsenceControleur extends Notifier<Map<String, EtatAbsence>> {

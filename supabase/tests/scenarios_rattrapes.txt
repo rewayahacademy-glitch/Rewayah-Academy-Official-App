@@ -346,3 +346,6 @@ scenarios_appareil_code_et_reference.sql
 # Classe et paiement (31/12) : le créneau choisi lu par la direction ; les alertes d'absence et de retard d'une classe.
 scenarios_creneaux_choisis.sql
 isole scenarios_alertes_par_classe.sql
+# Classe et paiement, suite (31/12) : le premier paiement dit dès l'affectation, l'allumage sans coupure, une classe sans paiement.
+isole scenarios_payer_avant_le_cours.sql
+isole scenarios_paiement_par_classe.sql

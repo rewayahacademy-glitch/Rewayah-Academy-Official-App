@@ -114,6 +114,15 @@ SELECT essai.qui(essai.prof(n), 'teacher'), public.declarer_absence_seance(pg_te
   FROM generate_series(1, 2) n;
 SELECT pg_temp.vrai(pg_temp.salle(1, 3) ->> 'etat' = 'attente_titulaire' AND (pg_temp.salle(1, 3) ->> 'enseignant_absent')::boolean
    AND pg_temp.salle(2, 3) ->> 'etat' = 'remplacant_cherche', 'cas 3 : absence declaree, enseignant absent et personne ne cherche');
+-- Avant de declarer, l'enseignant lit ce qui suivra ; personne d'autre.
+SELECT pg_temp.vrai(public.ma_suite_absence(pg_temp.s(1, 2)) IS NULL, 'la direction ne lit pas la suite d''un enseignant');
+SELECT essai.qui(essai.prof(1), 'teacher');
+SELECT pg_temp.vrai(public.ma_suite_absence(pg_temp.s(1, 2)) = 'sans_recherche'
+   AND public.ma_suite_absence(pg_temp.s(2, 2)) IS NULL, 'alertes eteintes : aucun remplacant annonce a l''enseignant');
+SELECT essai.qui(essai.prof(2), 'teacher');
+SELECT pg_temp.vrai(public.ma_suite_absence(pg_temp.s(2, 2)) = 'recherche', 'alertes allumees : la recherche est annoncee');
+SELECT pg_temp.vrai(NOT has_function_privilege('anon', 'public.ma_suite_absence(uuid)', 'EXECUTE'), 'porte fermee aux inconnus');
+SELECT pg_temp.dir();
 -- La direction designe : le remplacant le sait dans les deux classes, l'avertissement ne part que pour l'allumee.
 SELECT public.designer_remplacant_admin(pg_temp.s(1, 2), essai.prof(3), gen_random_uuid(), true);
 UPDATE public.sessions SET started_at = started_at + interval '2 hours', ended_at = ended_at + interval '2 hours'

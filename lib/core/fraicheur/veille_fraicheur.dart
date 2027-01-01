@@ -66,6 +66,8 @@ import '../calendrier/port_calendrier.dart'
     show filePausesProvider, lecturePausesProvider;
 import '../candidature/entretien_candidat.dart' show monEntretienProvider;
 import '../capacites/consentements_supabase.dart' show accordsTitulaireProvider;
+import '../capacites/paiements_attendus.dart'
+    show paiementsAttendusProvider, paiementsClasseProvider;
 import '../capacites/port_recharge_foyer.dart'
     show beneficiairesRechargeProvider;
 import '../communications/visibilite_onglet.dart';
@@ -140,6 +142,9 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     // retour sur un onglet ou dans l'application, et a « tirer pour
     // rafraichir » (relecture generale).
     (Ref ref) => ref.invalidate(elevesDuFoyerProvider),
+    // Entrer dans une classe ou en sortir change ce qui reste a payer.
+    (Ref ref) => ref.invalidate(paiementsAttendusProvider),
+    (Ref ref) => ref.invalidate(paiementsClasseProvider),
     // L'accueil de l'eleve en Interface guidee (classe et prochaine
     // seance), sur l'appareil appaire comme ailleurs : une lecture a
     // portee, qui suit le rang de la veille.
@@ -175,6 +180,9 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
   // une lecture sur l'autre appareil la fait relire.
   FamilleLecture.notifications: <void Function(Ref)>[
     (Ref ref) => ref.invalidate(notificationsTuteurProvider),
+    // Un paiement demande, recu, ou une entree fermee arrive par une
+    // notification.
+    (Ref ref) => ref.invalidate(paiementsAttendusProvider),
     // Une offre proposee ou prise arrive par une notification
     // (`remplacement_propose`, `remplacement_pris`, posee par le
     // declencheur de remplacements_seance) ; le tableau commun se relit
@@ -223,6 +231,8 @@ final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   // Paiement laisse ouvert : un mois a pu etre paye entre-temps, par l'autre
   // parent ou sur un autre appareil ; il ne se repropose jamais.
   (Ref ref) => ref.invalidate(beneficiairesRechargeProvider),
+  (Ref ref) => ref.invalidate(paiementsAttendusProvider),
+  (Ref ref) => ref.invalidate(paiementsClasseProvider),
   // La Bibliotheque, chez l'eleve comme chez sa famille : un livre ouvert par
   // la direction, un acces rouvert apres un paiement, se voient au retour, sans
   // relancer l'application.

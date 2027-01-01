@@ -2061,6 +2061,7 @@ class _Traductions$argent$ar extends Traductions$argent$fr {
 	@override late final _Traductions$argent$allocation$ar allocation = _Traductions$argent$allocation$ar._(_root);
 	@override late final _Traductions$argent$moyen$ar moyen = _Traductions$argent$moyen$ar._(_root);
 	@override late final _Traductions$argent$soldes$ar soldes = _Traductions$argent$soldes$ar._(_root);
+	@override late final _Traductions$argent$attendu$ar attendu = _Traductions$argent$attendu$ar._(_root);
 }
 
 // Path: remboursement
@@ -8431,6 +8432,7 @@ class _Traductions$admin$groupes$ar extends Traductions$admin$groupes$fr {
 	@override late final _Traductions$admin$groupes$dossier$ar dossier = _Traductions$admin$groupes$dossier$ar._(_root);
 	@override late final _Traductions$admin$groupes$affecter$ar affecter = _Traductions$admin$groupes$affecter$ar._(_root);
 	@override late final _Traductions$admin$groupes$interrupteurs$ar interrupteurs = _Traductions$admin$groupes$interrupteurs$ar._(_root);
+	@override late final _Traductions$admin$groupes$paiements$ar paiements = _Traductions$admin$groupes$paiements$ar._(_root);
 }
 
 // Path: admin.diagnostics
@@ -9037,6 +9039,8 @@ class _Traductions$admin$journal$ar extends Traductions$admin$journal$fr {
 	@override late final _Traductions$admin$journal$evenements$ar evenements = _Traductions$admin$journal$evenements$ar._(_root);
 	@override String alertesAllumees({required Object classe}) => '⁨${classe}⁩: التنبيهات مفعّلة';
 	@override String alertesEteintes({required Object classe}) => '⁨${classe}⁩: التنبيهات متوقفة';
+	@override String paiementDemande({required Object classe}) => '⁨${classe}⁩: الدفع مطلوب';
+	@override String paiementNonDemande({required Object classe}) => '⁨${classe}⁩: الدفع غير مطلوب';
 }
 
 // Path: admin.observations
@@ -14773,6 +14777,21 @@ class _Traductions$argent$soldes$ar extends Traductions$argent$soldes$fr {
 	@override String get profilsFinances => 'الملفات الممولة';
 	@override String profilsFinancesValeur({required Object n, required Object total}) => '⁨${n}⁩ من ⁨${total}⁩';
 	@override String get paiements => 'مدفوعات الشهر';
+}
+
+// Path: argent.attendu
+class _Traductions$argent$attendu$ar extends Traductions$argent$attendu$fr {
+	_Traductions$argent$attendu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object prenom, required Object montant}) => 'المطلوب دفعه عن ⁨${prenom}⁩: ⁨${montant}⁩';
+	@override String titreSoi({required Object montant}) => 'المطلوب دفعه: ⁨${montant}⁩';
+	@override String mois({required Object mois}) => 'الشهر المستحق: ⁨${mois}⁩.';
+	@override String limite({required Object mois, required Object date, required Object heure, required Object prenom}) => 'الشهر المستحق: ⁨${mois}⁩. يُرجى الدفع قبل ⁨${date}⁩ الساعة ⁨${heure}⁩. بعد ذلك يتوقف دخول ⁨${prenom}⁩ إلى الفصل حتى يصل الدفع.';
+	@override String limiteSoi({required Object mois, required Object date, required Object heure}) => 'الشهر المستحق: ⁨${mois}⁩. يُرجى الدفع قبل ⁨${date}⁩ الساعة ⁨${heure}⁩. بعد ذلك يتوقف دخولك إلى الفصل حتى يصل الدفع.';
+	@override String get ferme => 'الدخول إلى الفصل متوقف، ويُفتح فور وصول الدفع.';
 }
 
 // Path: remboursement.journal
@@ -21477,6 +21496,7 @@ class _Traductions$enseignant$journee$absence$ar extends Traductions$enseignant$
 	@override String get echec => 'لم يكتمل الطلب. أعد المحاولة بعد لحظة.';
 	@override String get sansElevePhrase => 'لا يستطيع أي طالب دخول هذه الحصة: لن تُعرض على أي بديل. إن لم يتغير شيء فستُلغى دون تأجيل.';
 	@override late final _Traductions$enseignant$journee$absence$etats$ar etats = _Traductions$enseignant$journee$absence$etats$ar._(_root);
+	@override String get ouvrirContexteSansRecherche => 'لن يُبحث عن بديل. ستحدد الأكاديمية موعدًا جديدًا.';
 }
 
 // Path: enseignant.journee.remplacement
@@ -27083,6 +27103,47 @@ class _Traductions$admin$groupes$interrupteurs$ar extends Traductions$admin$grou
 	@override String get echec => 'لم يُحفظ الإعداد. حاول مرة أخرى بعد قليل.';
 	@override String get illisible => 'تعذّرت قراءة إعدادات الفصل الآن.';
 	@override String get creationEchec => 'أُنشئ الفصل، لكن تنبيهاته ما زالت مفعّلة. أوقفها من صفحة الفصل.';
+	@override String get paiement => 'طلب الدفع';
+	@override String get paiementAllume => 'تصل إلى طلاب هذا الفصل فاتورة كل شهر.';
+	@override String get paiementEteint => 'متوقف: لا فواتير ولا تذكير ولا إيقاف للدخول لطلاب هذا الفصل. وما دُفع من قبل لا يتغير.';
+	@override String get paiementQuestion => 'هل تريد إيقاف طلب الدفع لهذا الفصل؟';
+	@override String get paiementConsequence => 'لن تصل إلى طلاب هذا الفصل فواتير ولا تذكير، ولن يتوقف دخولهم. وتُلغى فاتورة هذا الشهر غير المدفوعة. وما دُفع من قبل لا يتغير.';
+	@override String get paiementAction => 'إيقاف طلب الدفع';
+	@override String get rallumerQuestion => 'هل تريد طلب الدفع من جديد؟';
+	@override String get rallumerConsequence => 'ستصل الفواتير من جديد إلى طلاب هذا الفصل ابتداءً من هذا الشهر.';
+	@override String get rallumerAction => 'طلب الدفع';
+	@override String get faitPaiementAllume => 'صار الدفع مطلوبًا لهذا الفصل.';
+	@override String get faitPaiementEteint => 'لم يعد الدفع مطلوبًا لهذا الفصل.';
+	@override String get creationEchecPaiement => 'أُنشئ الفصل، لكن لم تُحفظ كل إعداداته. راجعها في صفحة الفصل.';
+}
+
+// Path: admin.groupes.paiements
+class _Traductions$admin$groupes$paiements$ar extends Traductions$admin$groupes$paiements$fr {
+	_Traductions$admin$groupes$paiements$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'دفعات الطلاب';
+	@override String get personne => 'لا مستحقات على أي طالب.';
+	@override String aPayer({required Object montant}) => 'المطلوب ⁨${montant}⁩';
+	@override String ferme({required Object montant}) => 'المطلوب ⁨${montant}⁩، والدخول متوقف';
+	@override String get paye => 'لا مستحقات';
+	@override String get rien => 'لا شيء مطلوب';
+	@override String get enConfirmation => 'الدفع قيد التأكيد';
+	@override String get illisible => 'تعذّرت قراءة دفعات الطلاب الآن.';
+	@override String combien({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		one: 'طالب واحد من أصل ⁨${total}⁩ لم يدفع بعد.',
+		two: 'طالبان من أصل ⁨${total}⁩ لم يدفعا بعد.',
+		few: '⁨${n}⁩ طلاب من أصل ⁨${total}⁩ لم يدفعوا بعد.',
+		many: '⁨${n}⁩ طالبًا من أصل ⁨${total}⁩ لم يدفعوا بعد.',
+		other: '⁨${n}⁩ طالب من أصل ⁨${total}⁩ لم يدفعوا بعد.',
+		zero: 'لا مستحقات على أي طالب من أصل ⁨${total}⁩.',
+	);
+	@override String get eteint => 'الدفع غير مطلوب في هذا الفصل.';
+	@override String reste({required Object montant}) => '⁨${montant}⁩ باقية في الملف';
+	@override String get pasEncore => 'لم يُطلب الدفع بعد';
+	@override String get pasEncorePhrase => 'لا يوجد طالب متأخر في الدفع، وبعضهم ليس عليه ما يدفعه بعد.';
 }
 
 // Path: admin.planClasse.motifs
@@ -27537,6 +27598,7 @@ class _Traductions$admin$journal$evenements$ar extends Traductions$admin$journal
 	@override String get observationSortie => 'انتهت زيارة متابعة';
 	@override String get observationPolitiqueGroupeModifiee => 'عُدِّلت قواعد متابعة الفصل';
 	@override String get classeAlertesReglees => 'ضبط تنبيهات فصل';
+	@override String get classePaiementRegle => 'ضبط دفع فصل';
 }
 
 // Path: admin.suppressions.etat
@@ -27753,6 +27815,9 @@ class _Traductions$admin$ficheEleve$paiement$ar extends Traductions$admin$ficheE
 	@override late final _Traductions$admin$ficheEleve$paiement$aVerifier$ar aVerifier = _Traductions$admin$ficheEleve$paiement$aVerifier$ar._(_root);
 	@override String get echecTitre => 'الطلب غير مؤكد';
 	@override String get echecPhrase => 'لم نتمكن من تأكيد الطلب. وكثيرًا ما يعود ذلك إلى الاتصال. تحقّقوا من الفاتورة في قسم المالية قبل إعادة المحاولة.';
+	@override String get eteintPastille => 'الدفع غير مطلوب';
+	@override String get eteint => 'الدفع غير مطلوب في هذا الفصل.';
+	@override String eteintReste({required Object montant}) => 'الدفع غير مطلوب في هذا الفصل. بقي في الملف مبلغ ⁨${montant}⁩.';
 }
 
 // Path: admin.comptes.retrait

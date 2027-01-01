@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/capacites/paiements_attendus.dart';
 import '../../core/capacites/port_reglages_classe.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
@@ -33,6 +34,24 @@ LigneRubrique ligneAlertesClasse({
     controle: Switch.adaptive(
       key: const ValueKey<String>('classe-alertes-interrupteur'),
       value: actives,
+      onChanged: onChange,
+    ),
+  );
+}
+
+/// La ligne « Paiement demande », la meme dans la fiche et a la creation.
+LigneRubrique lignePaiementClasse({
+  required bool demande,
+  required ValueChanged<bool>? onChange,
+}) {
+  final l = t.admin.groupes.interrupteurs;
+  return LigneRubrique(
+    cle: const ValueKey<String>('classe-paiement'),
+    libelle: l.paiement,
+    legende: demande ? l.paiementAllume : l.paiementEteint,
+    controle: Switch.adaptive(
+      key: const ValueKey<String>('classe-paiement-interrupteur'),
+      value: demande,
       onChanged: onChange,
     ),
   );
@@ -69,22 +88,49 @@ class _InterrupteursClasseEtat extends ConsumerState<InterrupteursClasse> {
       );
       if (!confirme || !mounted) return;
     }
+    await _enregistrer(
+      (PortReglagesClasse port) =>
+          port.reglerAlertes(widget.classeId, actives: actives),
+      actives ? l.faitAllumees : l.faitEteintes,
+    );
+  }
+
+  /// L'argent se confirme dans les deux sens : ce que les familles recevront
+  /// change.
+  Future<void> _basculerPaiement(bool demande) async {
+    final l = t.admin.groupes.interrupteurs;
+    final bool confirme = await ConfirmDestructive.demander(
+      context,
+      question: demande ? l.rallumerQuestion : l.paiementQuestion,
+      consequence: demande ? l.rallumerConsequence : l.paiementConsequence,
+      libelleConfirmer: demande ? l.rallumerAction : l.paiementAction,
+    );
+    if (!confirme || !mounted) return;
+    await _enregistrer(
+      (PortReglagesClasse port) =>
+          port.reglerPaiement(widget.classeId, demande: demande),
+      demande ? l.faitPaiementAllume : l.faitPaiementEteint,
+    );
+  }
+
+  Future<void> _enregistrer(
+    Future<ReglagesClasse> Function(PortReglagesClasse port) geste,
+    String fait,
+  ) async {
+    final l = t.admin.groupes.interrupteurs;
     if (_envoi) return;
     setState(() => _envoi = true);
     RetourAvis retour;
     try {
-      await ref
-          .read(portReglagesClasseProvider)
-          .reglerAlertes(widget.classeId, actives: actives);
-      retour = (
-        message: actives ? l.faitAllumees : l.faitEteintes,
-        nature: NatureAvis.reussite,
-      );
+      await geste(ref.read(portReglagesClasseProvider));
+      retour = (message: fait, nature: NatureAvis.reussite);
     } on Object {
       retour = (message: l.echec, nature: NatureAvis.echec);
     }
     if (!mounted) return;
-    ref.invalidate(reglagesClasseProvider(widget.classeId));
+    ref
+      ..invalidate(reglagesClasseProvider(widget.classeId))
+      ..invalidate(paiementsClasseProvider(widget.classeId));
     setState(() {
       _envoi = false;
       _retour = retour;
@@ -120,6 +166,11 @@ class _InterrupteursClasseEtat extends ConsumerState<InterrupteursClasse> {
         if (lu != null) ...<Widget>[
           GroupeReglages(
             lignes: <LigneRubrique>[
+              if (lu.paiement case final bool demande)
+                lignePaiementClasse(
+                  demande: demande,
+                  onChange: _envoi || horsLigne ? null : _basculerPaiement,
+                ),
               ligneAlertesClasse(
                 actives: lu.alertes,
                 onChange: _envoi || horsLigne ? null : _basculer,
@@ -149,13 +200,17 @@ class _InterrupteursClasseEtat extends ConsumerState<InterrupteursClasse> {
 
   /// Qui a change les alertes, et quand : ecrit sur la classe.
   String? _modification(ReglagesClasse r) {
-    final DateTime? quand = r.alertesLe;
+    // Le dernier des deux gestes.
+    final DateTime? p = r.paiementLe;
+    final DateTime? a = r.alertesLe;
+    final bool paiement = p != null && (a == null || p.isAfter(a));
+    final DateTime? quand = paiement ? p : a;
     if (quand == null) return null;
-    final p = t.admin.groupes.partage;
+    final m = t.admin.groupes.partage;
     final String date = '${dateCourte(chezMoi(quand))} ${heureChezMoi(quand)}';
-    final String? qui = r.alertesPar;
+    final String? qui = paiement ? r.paiementPar : r.alertesPar;
     return qui == null
-        ? p.modifieLe(date: date)
-        : p.modifiePar(date: date, auteur: qui);
+        ? m.modifieLe(date: date)
+        : m.modifiePar(date: date, auteur: qui);
   }
 }

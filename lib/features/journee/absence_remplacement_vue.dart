@@ -591,21 +591,25 @@ class _ContexteAbsence {
 
 /// La phrase sous « Signaler mon absence ». Aucun eleve ne peut entrer :
 /// l'absence sera ecrite, personne ne sera recherche, la seance sera annulee a
-/// son heure (H18-BIS). Un eleve peut entrer : un remplacant sera recherche.
+/// son heure (H18-BIS). Un eleve peut entrer : un remplacant sera recherche,
+/// sauf quand les alertes de la classe sont eteintes (01/01/2027).
 /// Pendant la premiere lecture, l'attente ; une lecture en erreur, ou sans
 /// reponse (`null`), ne dit plus « un remplacant sera recherche », qui serait
 /// faux pour une seance sans eleve : une phrase vraie et « Reessayer ».
-_ContexteAbsence _contexteAbsence(AsyncValue<bool?> sansEleve) {
-  if (sansEleve.isLoading && !sansEleve.hasValue && !sansEleve.hasError) {
+_ContexteAbsence _contexteAbsence(AsyncValue<SuiteDeMonAbsence?> suite) {
+  if (suite.isLoading && !suite.hasValue && !suite.hasError) {
     return const _ContexteAbsence(cle: 'journee-absence-contexte-lecture');
   }
-  final bool? valeur = sansEleve.hasError ? null : sansEleve.value;
-  return switch (valeur) {
-    true => _ContexteAbsence(
+  return switch (suite.hasError ? null : suite.value) {
+    SuiteDeMonAbsence.sansEleve => _ContexteAbsence(
       texte: t.enseignant.journee.absence.ouvrirContexteSansEleve,
       cle: 'journee-absence-contexte-sans-eleve',
     ),
-    false => _ContexteAbsence(
+    SuiteDeMonAbsence.sansRecherche => _ContexteAbsence(
+      texte: t.enseignant.journee.absence.ouvrirContexteSansRecherche,
+      cle: 'journee-absence-contexte-sans-recherche',
+    ),
+    SuiteDeMonAbsence.recherche => _ContexteAbsence(
       texte: t.enseignant.journee.absence.ouvrirContexte,
       cle: 'journee-absence-contexte',
     ),
@@ -613,7 +617,7 @@ _ContexteAbsence _contexteAbsence(AsyncValue<bool?> sansEleve) {
       texte: t.enseignant.journee.absence.ouvrirContexteEchec,
       cle: 'journee-absence-contexte-echec',
       echec: true,
-      enCours: sansEleve.isLoading,
+      enCours: suite.isLoading,
     ),
   };
 }
@@ -632,9 +636,9 @@ class SuiteAbsence extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final _ContexteAbsence contexte = _contexteAbsence(
-      ref.watch(lectureSansEleveProvider) == null
-          ? const AsyncData<bool?>(false)
-          : ref.watch(seanceSansEleveProvider(seanceId)),
+      ref.watch(lectureSuiteAbsenceProvider) == null
+          ? const AsyncData<SuiteDeMonAbsence?>(SuiteDeMonAbsence.recherche)
+          : ref.watch(suiteDeMonAbsenceProvider(seanceId)),
     );
     final String? texte = contexte.texte;
     return Column(
@@ -665,7 +669,8 @@ class SuiteAbsence extends ConsumerWidget {
               libelle: t.commun.reessayer,
               alignerEnDebut: true,
               enCours: contexte.enCours,
-              onPress: () => ref.invalidate(seanceSansEleveProvider(seanceId)),
+              onPress: () =>
+                  ref.invalidate(suiteDeMonAbsenceProvider(seanceId)),
             ),
           ),
       ],
