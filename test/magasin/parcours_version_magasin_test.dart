@@ -192,7 +192,8 @@ void main() {
     final r = await parcourir(tester, _parcours.first);
     final String tout = _raison(r.fuites);
     expect(r.fuites.keys, contains(startsWith(Routes.tuteurFoyerPrix)));
-    expect(tout, contains('payer'));
+    // Le bouton, tel qu'il est ecrit sur l'accueil et les finances.
+    expect(tout, contains('Payer'));
   });
 
   // Un lien d'un courriel arrive au telephone tel qu'il est ecrit : le chemin
