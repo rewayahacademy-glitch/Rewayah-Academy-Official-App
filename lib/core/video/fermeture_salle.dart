@@ -73,6 +73,8 @@ const Set<String> motifsDefinitifs = <String>{
   // La seance a ete confiee a un autre enseignant pendant l'absence du
   // remplacant qui l'avait prise ; elle ne lui revient pas.
   'confiee_autre',
+  // La direction a confie ce cours a quelqu'un d'autre.
+  'confiee_direction',
 };
 
 /// Un refus passager : la salle n'est pas encore ouverte.

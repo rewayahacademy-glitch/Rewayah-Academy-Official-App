@@ -519,6 +519,7 @@ class FinSeance {
     required this.cahierACompleter,
     this.close = true,
     this.coursFini = true,
+    this.parDirection = false,
   });
 
   /// L'INSTANT de la fin : l'heure se forme au dessin
@@ -529,6 +530,10 @@ class FinSeance {
   /// Le cours est arrive a sa fin : le point peut s'ecrire. Faux quand
   /// l'enseignant sort avant : le serveur ne l'accepte pas encore.
   final bool coursFini;
+
+  /// La direction a donne le cours : ses destinations et ses mots, ni « À
+  /// terminer », ni paie, ni journee d'enseignant.
+  final bool parDirection;
 
   /// Close : ni « Retourner dans la salle », ni rien qui dirait qu'elle
   /// continue ; ouverte : ni « Seance terminee », ni la pastille « Terminee ».
@@ -1353,6 +1358,7 @@ class VueSeance {
     return switch (titreEnseignant) {
       TitreEnseignant.sayyid => t.salle.seance.ecriture.repriseSayyid,
       TitreEnseignant.sayyida => t.salle.seance.ecriture.repriseSayyida,
+      TitreEnseignant.direction ||
       null => t.salle.seance.ecriture.repriseNom(nom: nomEnseignant),
     };
   }

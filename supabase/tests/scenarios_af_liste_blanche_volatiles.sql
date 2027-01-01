@@ -485,6 +485,9 @@ declare
     'designer_remplacant_admin(uuid,uuid,uuid)',
     -- Remplacements direction (31/10) : R12, libre a l'heure exacte, genre souple sur choix explicite trace ; direction active.
     'designer_remplacant_admin(uuid,uuid,uuid,boolean)',
+    'confier_cours(uuid,uuid,uuid,text,boolean,boolean,text)',
+    'donner_ce_cours(uuid,uuid)',
+    'reporter_cours_en_direct(uuid)',
     -- A3 (31/10) : un enseignant actif candidat se declare pret pendant la pre-alerte ; le premier gagne.
     'se_declarer_pret_remplacement(uuid)',
     -- FN-115c (02/11) : « Rembourser » confirme par la direction ; garde private.fn115c_direction() (admin, compte valide), plafond arrete par le serveur.

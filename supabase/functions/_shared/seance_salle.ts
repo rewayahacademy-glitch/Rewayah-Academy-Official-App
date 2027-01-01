@@ -21,7 +21,8 @@ import {
   type SalleASurveiller,
   type SeanceVue,
 } from './fermeture_salle.ts'
-import type { Fournisseur, RouteSalle } from './livekit.ts'
+import { type Fournisseur, type RouteSalle, sortirAnciensEnseignants } from './livekit.ts'
+import { profilDeLIdentite } from './publication_differee.ts'
 
 /// Le depassement autorise apres la fin prevue (`grace_after_end_minutes`),
 /// en minutes. Illisible : la valeur par defaut de la base (15).
@@ -127,10 +128,24 @@ export function annonceurDeFermeture(
     // sont pas des profils.
     const { error } = await service.rpc('annoncer_fermeture_salle', {
       p_room_name: salle,
-      p_identites: identites,
+      p_identites: identites.map((i) => profilDeLIdentite(i) ?? i),
     })
     if (error) throw new Error(error.message)
   }
+}
+
+/// COURS EN DIRECT (directeur, 01/01/2027) : la salle suit la decision de la
+/// direction. La base dit a qui elle a confie ce cours (`enseignant_du_cours`,
+/// `null` sans decision de la direction : rien n'est touche) ; celui qui le
+/// tenait avant sort de la salle. Rejouable : sans ancien, rien ne se passe.
+export async function suivreLaDecision(
+  service: SupabaseClient,
+  seanceId: string,
+  route: RouteSalle,
+): Promise<string[]> {
+  const { data, error } = await service.rpc('enseignant_du_cours', { p_session_id: seanceId })
+  if (error) throw new Error(error.message)
+  return typeof data === 'string' ? await sortirAnciensEnseignants(route, data) : []
 }
 
 /// P6-MICRO-PAUSE : la pause de la seance dure-t-elle ? Lue en base

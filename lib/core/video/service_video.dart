@@ -105,6 +105,10 @@ enum MotifServeurSalle {
   /// a un autre enseignant (prise d'un collegue ou designation de la direction)
   /// pendant son absence.
   confieeAutre,
+
+  /// La direction a confie ce cours a quelqu'un d'autre ; celui qui le tenait
+  /// lit qui le tient ([DetailRefusSalle.tenuPar]).
+  confieeDirection,
 }
 
 /// Le motif d'un refus et les heures du serveur qui l'accompagnent.
@@ -116,6 +120,9 @@ class DetailRefusSalle {
     this.finUtc,
     this.ouvertureUtc,
     this.graceMinutes,
+    this.tenuPar,
+    this.tenuParDirection = false,
+    this.titulaire = false,
   });
 
   /// Lit le corps du 403 de `create-room-token`, ou `null` sans motif connu
@@ -136,6 +143,7 @@ class DetailRefusSalle {
       'observation_terminee' => MotifServeurSalle.observationTerminee,
       'compte_invalide' => MotifServeurSalle.compteInvalide,
       'confiee_autre' => MotifServeurSalle.confieeAutre,
+      'confiee_direction' => MotifServeurSalle.confieeDirection,
       _ => null,
     };
     if (motif == null) return null;
@@ -147,11 +155,20 @@ class DetailRefusSalle {
       finUtc: instant(details['fin_utc']),
       ouvertureUtc: instant(details['ouverture_utc']),
       graceMinutes: grace is int && grace >= 0 ? grace : null,
+      tenuPar: switch (details['tenu_par']) {
+        final String nom when nom.trim().isNotEmpty => nom.trim(),
+        _ => null,
+      },
+      tenuParDirection: details['tenu_par_direction'] == true,
+      titulaire: details['titulaire'] == true,
     );
   }
 
   /// Le motif.
   final MotifServeurSalle motif;
+
+  /// Vrai si c'est la direction qui tient le cours.
+  final bool tenuParDirection;
 
   /// La fin prevue de la seance, du serveur.
   final DateTime? finUtc;
@@ -162,16 +179,32 @@ class DetailRefusSalle {
   /// La grace apres la fin (`grace_after_end_minutes`), du serveur.
   final int? graceMinutes;
 
+  /// Le prenom de qui tient le cours ([MotifServeurSalle.confieeDirection]) ;
+  /// `null` : la direction le donne elle-meme.
+  final String? tenuPar;
+
+  /// Vrai quand l'appelant est l'enseignant de la classe : elle reste la sienne.
+  final bool titulaire;
+
   @override
   bool operator ==(Object other) =>
       other is DetailRefusSalle &&
       other.motif == motif &&
       other.finUtc == finUtc &&
       other.ouvertureUtc == ouvertureUtc &&
-      other.graceMinutes == graceMinutes;
+      other.graceMinutes == graceMinutes &&
+      other.tenuPar == tenuPar &&
+      other.titulaire == titulaire;
 
   @override
-  int get hashCode => Object.hash(motif, finUtc, ouvertureUtc, graceMinutes);
+  int get hashCode => Object.hash(
+    motif,
+    finUtc,
+    ouvertureUtc,
+    graceMinutes,
+    tenuPar,
+    titulaire,
+  );
 }
 
 /// L'echec d'une entree en salle.

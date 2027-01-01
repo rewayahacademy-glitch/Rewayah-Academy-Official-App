@@ -174,6 +174,8 @@ import 'core/contrats/contrats.dart';
 import 'core/contrats/contrats_supabase.dart';
 import 'core/controle/port_tirage_controle.dart';
 import 'core/controle/port_tirage_controle_supabase.dart';
+import 'core/cours_direct/cours_direct.dart';
+import 'core/cours_direct/cours_direct_supabase.dart';
 import 'core/documents/carte_membre.dart';
 import 'core/documents/carte_membre_supabase.dart';
 import 'core/documents/documents_attestes.dart';
@@ -541,6 +543,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // le planning, et bilan de la semaine par titulaire et par classe.
   portRemplacementsDirectionProvider.overrideWithValue(
     RemplacementsDirectionSupabase(Supabase.instance.client),
+  ),
+  // « Cours en direct » : qui tient chaque cours, et les gestes de la direction.
+  portCoursDirectProvider.overrideWithValue(
+    CoursDirectSupabase(Supabase.instance.client),
   ),
   // SNT : les seances reportees et la nouvelle date que la direction fixe (RPC
   // lister_seances_reportees, fixer_nouvelle_date_seance). La fiche d'un eleve

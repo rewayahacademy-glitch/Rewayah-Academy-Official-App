@@ -62,6 +62,7 @@ class HistoriqueDemo implements PortHistorique {
     final String titre = switch (r.titreEnseignant) {
       TitreEnseignant.sayyid => LibellesGroupe.sayyid,
       TitreEnseignant.sayyida => LibellesGroupe.sayyida,
+      TitreEnseignant.direction => '',
     };
     final StatutRapport statut = switch (r.statut) {
       StatutRapportDemo.envoye => StatutRapport.envoye,

@@ -4,8 +4,8 @@
 /// `20261102400000_remplacements_direction.sql`) :
 /// - qui peut remplacer une seance : les enseignants libres a l'instant exact
 /// de la seance (R12, regle stricte), chacun avec `genreCompatible` ;
-/// - la designation (`designer_remplacant_admin`) : un enseignant de l'autre
-/// genre n'est accepte que sur choix explicite ([horsGenre]), trace en base ;
+/// - confier un cours se fait par `core/cours_direct` (`confier_cours`), a venir
+/// comme en direct ;
 /// - l'agregat d'une periode, par titulaire et par classe, et l'etat de chaque
 /// seance concernee. Aucun seuil : la decision reste a la direction.
 ///
@@ -139,84 +139,14 @@ class RemplacantPossible {
   final bool genreCompatible;
 }
 
-/// La reponse du serveur a une designation.
-enum ResultatDesignation {
-  /// Le remplacant est designe.
-  designe,
-
-  /// Il n'est plus libre a l'heure de la seance.
-  occupe,
-
-  /// Il ne peut pas remplacer cette seance (compte, genre sans choix
-  /// explicite).
-  incompatible,
-
-  /// La seance a deja un remplacant.
-  dejaPris,
-
-  /// La seance ne peut plus recevoir de remplacant : terminee, annulee,
-  /// reportee, ou commencee depuis plus que `seance_non_tenue_minutes` (H28).
-  seanceIndisponible,
-
-  /// Aucun eleve ne peut entrer dans la seance ; elle n'est plus a remplacer
-  /// (`RemplacementSansEleve`).
-  sansEleve,
-
-  /// Pendant la seance, un enseignant est dans la salle (celui qui la tient, le
-  /// titulaire ou le dernier remplacant) : elle n'a pas besoin de remplacant
-  /// (`SeanceTenue`).
-  seanceTenue,
-
-  /// Cet enseignant a deja ete retenu pour cette seance (pris ou designe) et
-  /// l'a laissee : il ne la reprend pas (`RemplacantDejaRetenu`).
-  dejaRetenu,
-}
-
-/// La reponse du serveur a une reaffectation de Classe
-/// (`reaffecter_enseignant_classe`, migration 20261103100000).
-enum ResultatReaffectation {
-  /// La Classe et ses seances a venir sont confiees au nouvel enseignant.
-  reaffecte,
-
-  /// Cet enseignant assure deja la Classe : rien n'a change.
-  dejaEnPlace,
-
-  /// Il n'est pas libre aux horaires de la Classe.
-  occupe,
-
-  /// Il ne peut pas la reprendre (compte, langue, genre du public, plafond).
-  incompatible,
-
-  /// La Classe n'est plus active ou n'a plus d'enseignant.
-  classeIndisponible,
-}
-
 /// Le port des remplacements de la direction.
 abstract interface class PortRemplacementsDirection {
   /// Le bilan des seances qui commencent entre [debut] et [fin].
   Future<BilanRemplacements> periode(DateTime debut, DateTime fin);
 
-  /// Les enseignants libres a l'heure exacte de la seance.
-  Future<List<RemplacantPossible>> possibles(String seanceId);
-
-  /// Designe [remplacantId] pour la seance ; [horsGenre] est le choix
-  /// explicite d'un enseignant de l'autre genre.
-  Future<ResultatDesignation> designer({
-    required String seanceId,
-    required String remplacantId,
-    required bool horsGenre,
-  });
-
   /// Les enseignants qui peuvent reprendre la Classe [groupeId] (le serveur
   /// applique les regles de l'affectation, unicite a l'heure comprise).
   Future<List<RemplacantPossible>> possiblesReaffectation(String groupeId);
-
-  /// Retire la Classe a son enseignant et la confie a [enseignantId], pour
-  /// les seances a venir.
-  Future<ResultatReaffectation> reaffecter({
-    required String groupeId,
-    required String enseignantId,
-  });
 }
 
 /// Le port : absent tant que `main.dart` ne le pose pas.
@@ -236,24 +166,6 @@ remplacementsSemaineProvider =
       if (port == null) return Future<BilanRemplacements?>.value();
       final ({DateTime debut, DateTime fin}) b = bornesSemaineChezMoi(lundi);
       return port.periode(b.debut, b.fin);
-    }, retry: (int _, Object _) => null);
-
-/// Les remplacants possibles d'une seance.
-final FutureProviderFamily<List<RemplacantPossible>, String>
-remplacantsPossiblesProvider =
-    FutureProvider.family<List<RemplacantPossible>, String>((
-      Ref ref,
-      String seanceId,
-    ) {
-      final PortRemplacementsDirection? port = ref.watch(
-        portRemplacementsDirectionProvider,
-      );
-      if (port == null) {
-        return Future<List<RemplacantPossible>>.value(
-          const <RemplacantPossible>[],
-        );
-      }
-      return port.possibles(seanceId);
     }, retry: (int _, Object _) => null);
 
 /// Les enseignants qui peuvent reprendre une Classe.

@@ -90,23 +90,21 @@ void main() {
 
   group('Les deux modes de l\'administration (11.5)', () {
     test('observer discretement : invisible, muet, sans annonce', () {
-      const ModeEntreeAdmin mode = ModeEntreeAdmin.observerDiscretement;
-      final ProfilObservateur profil = ProfilObservateur.pour(mode.role);
+      final ProfilObservateur profil = ProfilObservateur.pour(
+        RoleObservateur.adminIncognito,
+      );
 
-      expect(mode.role, RoleObservateur.adminIncognito);
-      expect(mode.visible, isFalse);
-      expect(mode.annonceFaite, isFalse);
+      expect(profil.annonce, isFalse);
       expect(profil.incognito, isTrue);
       expect(profil.capacites, isEmpty);
     });
 
     test('rejoindre la classe : visible, micro et camera, annonce', () {
-      const ModeEntreeAdmin mode = ModeEntreeAdmin.rejoindreLaClasse;
-      final ProfilObservateur profil = ProfilObservateur.pour(mode.role);
+      final ProfilObservateur profil = ProfilObservateur.pour(
+        RoleObservateur.adminVisible,
+      );
 
-      expect(mode.role, RoleObservateur.adminVisible);
-      expect(mode.visible, isTrue);
-      expect(mode.annonceFaite, isTrue);
+      expect(profil.annonce, isTrue);
       expect(
         profil.capacites,
         containsAll(<CapaciteObservation>[

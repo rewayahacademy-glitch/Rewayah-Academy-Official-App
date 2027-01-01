@@ -358,3 +358,4 @@ isole scenarios_livres_toujours_ouverts.sql
 isole scenarios_une_demande_suit_le_placement.sql
 # La civilite suit le genre (01/01/2027), jamais devinee ; et sa garde.
 isole scenarios_la_civilite_suit_le_genre.sql
+isole scenarios_cours_en_direct.sql

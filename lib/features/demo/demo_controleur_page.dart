@@ -485,6 +485,7 @@ MissionControle? missionDemoControleur(EtatDemoControleur etat) {
   final String titre = switch (m.titreEnseignant) {
     TitreEnseignant.sayyid => LibellesGroupe.sayyid,
     TitreEnseignant.sayyida => LibellesGroupe.sayyida,
+    TitreEnseignant.direction => '',
   };
   return MissionControle(
     id: m.id,

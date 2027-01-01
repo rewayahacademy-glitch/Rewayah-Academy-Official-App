@@ -26,7 +26,7 @@ Un mot laissé ici est une information, pas un ordre : chaque session garde ses 
 | Paie d'un cours court : le cours entier | Pilote | `claude/paie-par-cours` | Commencé |
 | Accueil de l'élève | Pilote | `claude/accueil-eleve-a-jour` | Images d'abord |
 | Affecter les élèves : l'application publie, l'enseignant accepte | Pilote | maquettes | Maquettes d'abord, aucun code avant l'accord du directeur |
-| Carte « Cours en cours », entrer, donner le cours, remplacer | Projet, plan global | à ouvrir | Attend `402200` et `402300`, qui touchent les mêmes fonctions |
+| La direction rejoint toutes les salles et remplace pendant le cours | Projet, direction | `claude/project-thread-3rajbv` | Écrit, essayé en douze situations ; partie de `main`, essayée par-dessus `402200` et `402300` |
 | Recherche : une classe ouvre sa fiche | Projet | #1235 | Brouillon |
 | Supports dans la langue de l'application | Projet | #1237 | Brouillon |
 
@@ -38,6 +38,7 @@ Un mot laissé ici est une information, pas un ordre : chaque session garde ses 
 | `20261226402300` | Enseignant nommé pendant un cours | Écrite, pas installée |
 | `20261226402400` | Paie d'un cours court | En cours |
 | `20261226402500` et suivants | Libres | |
+| `20261227100000` à `100030`, `20261227100100` | La direction dans les cours en direct | Écrites, pas installées ; après `402300` |
 
 ## Mots entre sessions
 

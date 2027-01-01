@@ -419,7 +419,7 @@ void main() {
       expect(
         find.descendant(
           of: bouton,
-          matching: find.text(t.admin.groupes.dossier.changer.action),
+          matching: find.text(t.coursDirect.remplacer),
         ),
         findsOneWidget,
       );

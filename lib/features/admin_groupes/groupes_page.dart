@@ -16,6 +16,7 @@ import '../../core/capacites/port_cours_individuel.dart';
 import '../../core/capacites/port_creation_classe.dart';
 import '../../core/capacites/port_enseignants_classe.dart';
 import '../../core/capacites/port_reglages_classe.dart';
+import '../../core/cours_direct/cours_direct.dart';
 import '../../core/finance/montant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
@@ -59,6 +60,8 @@ import '../admin_admissions/ligne_whatsapp_direction.dart'
     show ecrireSurWhatsapp, entreeEcrireWhatsapp, whatsappDansLesListes;
 import '../admin_classes/ligne_vers_classe.dart' show classeListeDeLigne;
 import '../admin_fusion/feuilles_fusion.dart';
+import '../cours_direct/carte_cours_direct.dart';
+import '../cours_direct/feuille_remplacer.dart';
 import '../creneaux/plages.dart' show jourCapitalise, nommerHeure;
 import '../fiche_groupe/sourates_retirables_classe.dart';
 import '../point_seance/historique_seances.dart';
@@ -192,14 +195,9 @@ class FicheClasseAdminPage extends ConsumerWidget {
           // La classe qui attend son enseignant le recoit ; CL-E3 : celle qui
           // en a un en change (meme geste, meme feuille).
           onAffecter: c.groupe.actif && gerer
-              ? () => ouvrirAffecterEnseignant(
-                  context,
-                  ref,
-                  c,
-                  // La classe qui recoit son premier enseignant change de
-                  // ligne : retour a la liste. Un changement reste ici.
-                  apres: c.sansEnseignant ? retourListe : null,
-                )
+              // La classe qui recoit son premier enseignant change de ligne :
+              // retour a la liste. Un changement reste ici.
+              ? () => _ouvrirEnseignant(context, ref, c, apres: retourListe)
               : null,
           // CL-E3 : la classe fermee (`fermer_classe`) quitte la vue
           // Ouvertes : retour a la liste, relue.
@@ -277,6 +275,8 @@ class _CorpsFiche extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        // Le cours de cette classe, quand il se tient.
+        SectionCoursDirect(classeId: classe.id),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: _PastilleEtat(etat: classe.etat),
@@ -296,7 +296,7 @@ class _CorpsFiche extends ConsumerWidget {
               key: FicheClasseAdminPage.cleAffecter,
               libelle: classe.sansEnseignant
                   ? t.admin.groupes.affecter.action
-                  : t.admin.groupes.dossier.changer.action,
+                  : t.coursDirect.remplacer,
               niveau: NiveauAction.secondaire,
               pleineLargeur: false,
               onPress: affecter,
@@ -507,8 +507,8 @@ List<EntreeAction> _entreesGestes(
     EntreeAction(
       libelle: c.sansEnseignant
           ? t.admin.groupes.affecter.action
-          : t.admin.groupes.dossier.changer.action,
-      onChoix: () => ouvrirAffecterEnseignant(context, ref, c),
+          : t.coursDirect.remplacer,
+      onChoix: () => _ouvrirEnseignant(context, ref, c),
     ),
   EntreeAction(
     libelle: t.admin.groupes.actionAjouter,
@@ -548,6 +548,31 @@ List<EntreeAction> _entreesGestes(
           ouvrirFermerClasse(context, ref, classeId: c.id, nom: c.nom),
     ),
 ];
+
+/// Le premier enseignant d'une classe s'affecte ; celui qu'elle a deja se
+/// remplace, par la seule feuille qui le fasse. Un cours qui se tient se confie
+/// depuis sa carte ; ici, la classe entiere est proposee d'abord.
+void _ouvrirEnseignant(
+  BuildContext context,
+  WidgetRef ref,
+  ClasseListee c, {
+  VoidCallback? apres,
+}) {
+  if (c.sansEnseignant) {
+    ouvrirAffecterEnseignant(context, ref, c, apres: apres);
+    return;
+  }
+  ouvrirRemplacerEnseignant(
+    context,
+    classe: c.nom,
+    classeId: c.id,
+    titulaire: c.enseignant,
+    seanceId: ref.exists(coursDirectProvider(c.id))
+        ? ref.read(coursDirectProvider(c.id)).value?.firstOrNull?.seanceId
+        : null,
+    portee: PorteeRemplacement.prochains,
+  );
+}
 
 void _ouvrirCreation(BuildContext context, WidgetRef ref) {
   AppBottomSheet.ouvrir<void>(

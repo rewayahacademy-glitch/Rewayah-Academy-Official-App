@@ -21,7 +21,6 @@ import '../../core/tc_observation/disponibilite_observation.dart';
 import '../../core/tc_observation/echec_observation.dart';
 import '../../core/tc_observation/guardian_session_visit.dart';
 import '../../core/tc_observation/libelles_observation.dart';
-import '../../core/tc_observation/mode_entree_admin.dart';
 import '../../core/tc_observation/moteur_visite_observation.dart';
 import '../../core/tc_observation/vue_budget_observation.dart';
 import '../../core/theme/app_delais.dart';
@@ -97,8 +96,6 @@ class EntreeObservationPage extends ConsumerStatefulWidget {
 }
 
 class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
-  ModeEntreeAdmin? _mode;
-
   /// Vrai quand la verification d'entree par le serveur tarde.
   bool _connexionProlongee = false;
   Timer? _minuteurConnexion;
@@ -1066,9 +1063,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
   /// les capacites ne sont pas celles de l'observation, et il vaut mieux ne pas
   /// entrer que d'entrer autrement qu'en observateur.
   Future<void> _rejoindreSalle(OptionsEntreeObservation options) async {
-    final RoleObservateur? role = options.roleDemande(
-      _mode ?? _modeParDefaut(options),
-    );
+    final RoleObservateur? role = options.role;
     if (role == null || _enSalle || _entreeSalleEnCours) {
       return;
     }
@@ -1189,8 +1184,6 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
   Widget _choix(OptionsEntreeObservation options, {bool enCours = false}) =>
       ChoixEntreeObservation(
         options: options,
-        modeRetenu: _mode ?? _modeParDefaut(options),
-        onMode: (ModeEntreeAdmin mode) => setState(() => _mode = mode),
         onEntrer: () => _entrer(options),
         enCours: enCours,
       );
@@ -1214,14 +1207,8 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     );
   }
 
-  /// Le mode retenu par defaut, quand un choix est propose.
-  static ModeEntreeAdmin? _modeParDefaut(OptionsEntreeObservation options) =>
-      options.choisitSonMode ? options.modes.first : null;
-
   void _entrer(OptionsEntreeObservation options) {
-    final RoleObservateur? role = options.roleDemande(
-      _mode ?? _modeParDefaut(options),
-    );
+    final RoleObservateur? role = options.role;
     if (role == null) {
       return;
     }

@@ -8,9 +8,8 @@
 // familles. L'ecran ne decide rien : la liste est classee pour aider, un refus
 // du serveur se dit en une phrase par code (`ge.codes`).
 //
-// CL-E3 : la meme feuille change l'enseignant d'une classe qui en a deja un
-// (le meme geste enveloppe alors `reaffecter_enseignant_classe` : les seances
-// a venir passent au nouvel enseignant, familles et enseignants prevenus).
+// Une classe qui a deja son enseignant en change par la feuille « Remplacer
+// l'enseignant » (`../cours_direct/feuille_remplacer.dart`), la seule.
 //
 // La cle d'envoi est tiree a l'ouverture : un envoi sans reponse se renvoie
 // avec la meme cle (rien n'est fait deux fois) ; apres un refus du serveur,
@@ -56,7 +55,7 @@ String phraseEchecGeste(Object erreur, {required String nonConfirme}) =>
     };
 
 /// Ouvre « Affecter un enseignant » pour la classe [classe], qui attend le
-/// sien, ou « Changer d'enseignant » pour une classe qui en a un (CL-E3).
+/// sien.
 /// [apres] : appele apres l'affectation, la feuille fermee.
 void ouvrirAffecterEnseignant(
   BuildContext context,
@@ -67,9 +66,7 @@ void ouvrirAffecterEnseignant(
   unawaited(
     AppBottomSheet.ouvrir<void>(
       context,
-      titre: classe.sansEnseignant
-          ? t.admin.groupes.affecter.titre
-          : t.admin.groupes.dossier.changer.titre,
+      titre: t.admin.groupes.affecter.titre,
       constructeur: (BuildContext _) => FeuilleAffecterEnseignant(
         classe: classe,
         onAffecte: () {
@@ -200,15 +197,8 @@ class _FeuilleAffecterEnseignantEtat
           )
         : const AsyncLoading<List<PersonneProposee>>();
     final a = t.admin.groupes.affecter;
-    final c = t.admin.groupes.dossier.changer;
-    final bool premier = widget.classe.sansEnseignant;
     return FeuilleGesteDirection(
-      intro: premier
-          ? a.intro(nom: widget.classe.nom)
-          : c.intro(
-              nom: widget.classe.nom,
-              enseignant: widget.classe.enseignant ?? '',
-            ),
+      intro: a.intro(nom: widget.classe.nom),
       champs: <Widget>[
         SelecteurPersonne(
           sorte: SortePersonne.enseignant,
@@ -222,11 +212,11 @@ class _FeuilleAffecterEnseignantEtat
             ref.invalidate(comptesProvider);
           },
         ),
-        if (premier) PaiementsPasEncoreRecus(classeId: widget.classe.id),
+        PaiementsPasEncoreRecus(classeId: widget.classe.id),
       ],
       manque: () => _manque(lignes.value),
       motifs: MotifsProposes.affectationEnseignant(),
-      libelleEnvoyer: premier ? a.envoyer : c.envoyer,
+      libelleEnvoyer: a.envoyer,
       onEnvoyer: _envoyer,
       messageErreur: (Object e) =>
           phraseEchecGeste(e, nonConfirme: a.nonConfirme),

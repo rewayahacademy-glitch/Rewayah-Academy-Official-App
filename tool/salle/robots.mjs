@@ -13,7 +13,7 @@ import { APP, API, MDP, TRAVAIL } from '../e2e/commun.mjs';
 
 const require = createRequire('/opt/node-tools/node_modules/');
 const { chromium } = require('playwright');
-const LIVEKIT_WEB = '/opt/node-tools/node_modules/livekit-client/dist/livekit-client.umd.js';
+const LIVEKIT_WEB = process.env.LIVEKIT_WEB ?? '/opt/node-tools/node_modules/livekit-client/dist/livekit-client.umd.js';
 const CLE = fs.readFileSync(path.join(TRAVAIL, 'statut.env'), 'utf8').match(/^PUBLISHABLE_KEY="?([^"\n]+)/m)[1];
 
 /// Le jeton de salle d'un eleve, demande comme le fait l'application.
