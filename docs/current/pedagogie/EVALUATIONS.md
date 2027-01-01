@@ -186,7 +186,7 @@ Les objectifs mesurés ci-dessous (3 à 5 par étape, **[DÉCIDÉ 05/11]**) ont 
 | An-Nasr (110) | Aucun | 1 : جَآءَ, hamza dans le même mot |
 | Al-Kâfirûn (109) | 3 : أَنتُمْ, caché ; 4 : عَابِدٌ مَّا, fondu avec nasalisation ; 5 : أَنتُمْ, caché | 1 : يَٰٓأَيُّهَا, hamza au mot suivant (attachée à l'écrit) ; 2 : لَآ أَعْبُدُ ; 3 : وَلَآ أَنتُمْ, مَآ أَعْبُدُ ; 4 : وَلَآ أَنَا۠ ; 5 : وَلَآ أَنتُمْ, مَآ أَعْبُدُ ; tous hamza au mot suivant |
 | Al-Kawthar (108) | 2 : وَٱنْحَرْ, clair | 1 : إِنَّآ أَعْطَيْنَٰكَ, hamza au mot suivant |
-| Al-Mâ'ûn (107) | 4 : فَوَيْلٌ لِّلْمُصَلِّينَ, fondu sans nasalisation ; 5 : عَن صَلَاتِهِمْ, caché ; 7 : وَيَمْنَعُونَ, clair | 6 : يُرَآءُونَ, hamza dans le même mot |
+| Al-Mâ'ûn (107) | 4 : فَوَيْلٌ لِّلْمُصَلِّينَ, fondu sans nasalisation ; 5 : عَن صَلَاتِهِمْ, caché | 6 : يُرَآءُونَ, hamza dans le même mot |
 | Quraysh (106) | 4 : مِّن جُوعٍ, caché ; جُوعٍ وَءَامَنَهُم, fondu avec nasalisation ; مِّنْ خَوْفٍ, clair | 2 : ٱلشِّتَآءِ, hamza dans le même mot ; 4 : ٱلَّذِىٓ أَطْعَمَهُم, hamza au mot suivant |
 | Al-Fîl (105) | 3 : طَيْرًا أَبَابِيلَ, clair ; 4 : بِحِجَارَةٍ مِّن, fondu avec nasalisation ; مِّن سِجِّيلٍ, caché ; 5 : كَعَصْفٍ مَّأْكُولٍ, fondu avec nasalisation | Aucun |
 | Al-Humaza (104) | 1 : وَيْلٌ لِّكُلِّ, fondu sans nasalisation ; هُمَزَةٍ لُّمَزَةٍ, fondu sans nasalisation ; 2 : مَالًا وَعَدَّدَهُۥ, fondu avec nasalisation ; 4 : لَيُنۢبَذَنَّ, changé en mim ; 9 : عَمَدٍ مُّمَدَّدَةٍ, fondu avec nasalisation | 3 : مَالَهُۥٓ أَخْلَدَهُۥ, hamza au mot suivant ; 5 : وَمَآ أَدْرَىٰكَ, hamza au mot suivant |
@@ -196,7 +196,7 @@ Les objectifs mesurés ci-dessous (3 à 5 par étape, **[DÉCIDÉ 05/11]**) ont 
 | Al-'Âdiyât (100) | 6 : ٱلْإِنسَٰنَ, caché ; 11 : يَوْمَئِذٍ لَّخَبِيرٌ, fondu sans nasalisation | Aucun |
 | Az-Zalzalah (99) | 3 : ٱلْإِنسَٰنُ, caché ; 4 : يَوْمَئِذٍ تُحَدِّثُ, caché ; 6 : يَوْمَئِذٍ يَصْدُرُ, fondu avec nasalisation ; أَشْتَاتًا لِّيُرَوْا۟, fondu sans nasalisation ; 7 : فَمَن يَعْمَلْ, fondu avec nasalisation ; ذَرَّةٍ خَيْرًا, clair ; خَيْرًا يَرَهُۥ, fondu avec nasalisation ; 8 : وَمَن يَعْمَلْ, fondu avec nasalisation ; ذَرَّةٍ شَرًّا, caché ; شَرًّا يَرَهُۥ, fondu avec nasalisation | Aucun |
 
-**Totaux** : règle 8, 53 endroits (clair 13, fondu avec nasalisation 14, fondu sans nasalisation 7, changé en mim 1, caché 18) ; règle 9, 19 endroits (devant une lettre doublée 1, hamza dans le même mot 3, hamza au mot suivant 15). Le cas « changé en mim » ne se présente qu'une fois (104:4) : le livre en donne d'autres exemples, pris hors des sourates, pour que l'élève l'entende assez.
+**Totaux** : règle 8, 52 endroits (clair 12, fondu avec nasalisation 14, fondu sans nasalisation 7, changé en mim 1, caché 18) ; règle 9, 19 endroits (devant une lettre doublée 1, hamza dans le même mot 3, hamza au mot suivant 15). (Corrigé le 23/12/2026, décision du pilote sur délégation du directeur : 107:7, « wa yamna'ûna », était compté par erreur ; la lettre sans voyelle y est un mim, pas un noun.) Le cas « changé en mim » ne se présente qu'une fois (104:4) : le livre en donne d'autres exemples, pris hors des sourates, pour que l'élève l'entende assez.
 
 **Hors des neuf règles, signalé pour les auteurs** : le mim sans voyelle devant ب (100:11 رَبَّهُم بِهِمْ ; 105:4 تَرْمِيهِم بِحِجَارَةٍ) se lit avec une nasalisation que les bases n'enseignent pas ; l'enseignant la fait imiter. Le mim sans voyelle devant un autre mim (104:8 عَلَيْهِم مُّؤْصَدَةٌ ; 106:4 أَطْعَمَهُم مِّن, وَءَامَنَهُم مِّنْ) s'écrit avec une chadda : la règle 4 s'y applique déjà.
 

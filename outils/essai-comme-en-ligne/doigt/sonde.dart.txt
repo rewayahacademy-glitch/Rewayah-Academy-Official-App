@@ -1,0 +1,102 @@
+// Fichier d'essai, jamais enregistre : ce que l'ecran montre vraiment, a chaque image, sans allumer le lecteur d'ecran (il changerait le toucher).
+//   window.__lire()    : les pages, les fleches, le feuilletage et les petits textes, avec leur place a l'ecran.
+//   window.__suite()   : la suite des numeros vus depuis le dernier appel, avec l'heure de chacun.
+import 'dart:convert';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+import 'package:flutter/material.dart';
+import 'package:rewayah_academy/core/widgets/barre_precedent_suivant.dart' show FlecheRonde;
+import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart' show PageLivreClasse, PagePeinte;
+import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart' show OuvertureMushaf;
+
+List<double> _boite(Element e) {
+  final RenderObject? r = e.renderObject;
+  if (r is! RenderBox || !r.attached || !r.hasSize) return const <double>[0, 0, 0, 0];
+  final Rect b = MatrixUtils.transformRect(r.getTransformTo(null), Offset.zero & r.size);
+  double c(double x) => (x * 10).roundToDouble() / 10;
+  return <double>[c(b.left), c(b.top), c(b.width), c(b.height)];
+}
+
+bool _contient<T>(Element e) {
+  bool oui = false;
+  void voir(Element x) {
+    if (oui) return;
+    if (x.widget is T) { oui = true; return; }
+    x.visitChildren(voir);
+  }
+  e.visitChildren(voir);
+  return oui;
+}
+
+Map<String, Object?> _lire({bool textes = false}) {
+  final List<Object?> pages = <Object?>[], fleches = <Object?>[], feuillets = <Object?>[], mots = <Object?>[];
+  void voir(Element e) {
+    final Widget w = e.widget;
+    if (w is Offstage && w.offstage) return;
+    if (w is PageLivreClasse) {
+      pages.add(<String, Object?>{'n': w.numero, 'r': _boite(e), 'peinte': _contient<PagePeinte>(e)});
+    } else if (w is OuvertureMushaf) {
+      pages.add(<String, Object?>{'n': w.pageDeDroite, 'deux': w.doublePage, 'r': _boite(e), 'peinte': true});
+    } else if (w is FlecheRonde) {
+      fleches.add(<String, Object?>{'gauche': w.retourne, 'active': w.onPress != null, 'r': _boite(e)});
+    } else if (w is PageView) {
+      final PageController? c = w.controller;
+      double? p;
+      try { p = c != null && c.hasClients && c.position.haveDimensions ? c.page : null; } on Object { p = null; }
+      feuillets.add(<String, Object?>{'r': _boite(e), 'p': p == null ? null : (p * 1000).roundToDouble() / 1000});
+    } else if (w is RichText) {
+      final String t = w.text.toPlainText().trim();
+      if (t.isNotEmpty && t.length < 80 && (textes || RegExp(r'\d').hasMatch(t))) mots.add(<String, Object?>{'t': t, 'r': _boite(e)});
+    }
+    e.visitChildren(voir);
+  }
+  WidgetsBinding.instance.rootElement?.visitChildren(voir);
+  return <String, Object?>{'pages': pages, 'fleches': fleches, 'feuillets': feuillets, 'mots': mots};
+}
+
+/// Ce qui est montre : les numeros des pages au milieu de la vue, et le numero ecrit.
+String _montre() {
+  final Map<String, Object?> e = _lire();
+  final List<Object?> vues = e['feuillets']! as List<Object?>;
+  final List<int> n = <int>[];
+  for (final Object? v in vues) {
+    final List<double> z = (v! as Map<String, Object?>)['r']! as List<double>;
+    for (final Object? p in e['pages']! as List<Object?>) {
+      final Map<String, Object?> page = p! as Map<String, Object?>;
+      final List<double> r = page['r']! as List<double>;
+      final double milieu = r[0] + r[2] / 2;
+      if (milieu > z[0] && milieu < z[0] + z[2]) n.add(page['n']! as int);
+    }
+  }
+  final List<String> ecrits = <String>[
+    for (final Object? m in e['mots']! as List<Object?>)
+      if (RegExp(r'^(p|P)ages? \d|^\d+ (/|sur) \d+|^\d+ et \d+').hasMatch((m! as Map<String, Object?>)['t']! as String)) (m as Map<String, Object?>)['t']! as String,
+  ];
+  return '${(n.toSet().toList()..sort()).join('+')}|${ecrits.toSet().join(' ; ')}';
+}
+
+final List<Object?> _suite = <Object?>[];
+String _avant = '';
+final Stopwatch _heure = Stopwatch()..start();
+
+/// A appeler une fois l'application lancee.
+void poserSonde() {
+  WidgetsBinding.instance.addPersistentFrameCallback((Duration _) {
+    try {
+      final String m = _montre();
+      if (m == _avant) return;
+      _avant = m;
+      _suite.add(<Object?>[_heure.elapsedMilliseconds, m]);
+    } on Object catch (e) {
+      _suite.add(<Object?>[_heure.elapsedMilliseconds, 'ERREUR $e']);
+    }
+  });
+  globalContext.setProperty('__lire'.toJS, ((JSBoolean? t) => jsonEncode(_lire(textes: t?.toDart ?? false)).toJS).toJS);
+  globalContext.setProperty('__montre'.toJS, (() => _montre().toJS).toJS);
+  globalContext.setProperty('__suite'.toJS, (() {
+    final String s = jsonEncode(_suite);
+    _suite.clear();
+    return s.toJS;
+  }).toJS);
+}

@@ -1,0 +1,47 @@
+--- /tmp/claude-0/s/554993700304/scratchpad/apprendre/outils/supports-vivants/moteur/feuilles.ts	2026-12-25 13:47:11.209354148 +0000
++++ /tmp/claude-0/s/554993700304/scratchpad/style/outils/supports-vivants/moteur/feuilles.ts	2026-12-25 20:15:23.687669419 +0000
+@@ -100,7 +100,7 @@
+ /** La hauteur du haut de page : le bandeau de la leçon, ou son rappel. */
+ const titreTable = (u: Unite, a: number) => (a > 1 ? 58 : u.titre || u.regle ? 136 : 104);
+ /** La place que les rangs se partagent, et le blanc entre deux. */
+-export const placePour = (livre: Lu, u: Unite, a: number) => (enTable(livre) ? { y: 108 + titreTable(u, a), bas: BAS, e: 0 } : { y: a > 1 ? 104 : 20 + hautTete(nomUnite(u), livre === "lecture" ? u.titre : undefined, u.regle), bas: BAS, e: 12 });
++export const placePour = (livre: Lu, u: Unite, a: number) => (enTable(livre) ? { y: a > 1 ? 108 : 24 + hautTete(nomUnite(u), u.titre, u.regle), bas: BAS, e: 0 } : { y: a > 1 ? 104 : 20 + hautTete(nomUnite(u), livre === "lecture" ? u.titre : undefined, u.regle), bas: BAS, e: 12 });
+ /** La marque de fin de verset ferme un verset dès que ce signe s'apprend (leçon 38, la troisième page à tourner du chapitre 6). Jamais une phrase à nous. */
+ export const finVerset = (livre: Lu, u: Unite, v: string) => (v && (livre === "sourates" || (livre === "lecture" && u.s >= 3)) ? Number(v.split(":")[1]) : 0);
+ /** Une rangée d'un verset, prête à remplir. */
+@@ -166,9 +166,8 @@
+ };
+ /** Une page des lettres ou des voyelles : un seul tableau, le numéro de chaque ligne dans sa colonne, à droite. */
+ const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
+-  const M = 866, y0 = 108, T = titreTable(u, a), nom = nomUnite(u), R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, 0, true), h = (r: Rang) => H.get(r)!, bas = P.y + R.reduce((n, r) => n + h(r), 0), m = mesure(livre, age, u), lignes = `${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`;
+-  let s = cadre() + reperes(endroit(livre, u), lignes) + coins(G, y0, DR - G, bas - y0, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + coins(M, P.y, DR - M, bas - P.y, [0, 0, 16, 0], c.lavis), y = P.y, vues = false;
+-  if (a > 1) s += t(`${nom}, la suite`, 500, y0 + 39, 28, c.surLavis, { f: TITRE, g: 700 }); else if (u.regle) s += t(u.regle, 500, y0 + 56, 50, c.surLavis, { f: COURANTE }) + t(`${nom}${u.titre ? ` · ${u.titre}` : ""}`, 500, y0 + 118, 28, c.surLavis, { g: 700 }); else s += t(nom, 500, y0 + (u.titre ? 60 : 69), 50, c.surLavis, { f: TITRE, g: 700 }) + (u.titre ? t(u.titre, 500, y0 + 108, 29, c.surLavis) : "");
++  const M = 866, T = 0, y0 = placePour(livre, u, a).y, nom = nomUnite(u), R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, 0, true), h = (r: Rang) => H.get(r)!, bas = P.y + R.reduce((n, r) => n + h(r), 0), m = mesure(livre, age, u), lignes = `${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`;
++  const L1 = a === b ? `ligne ${a}` : `lignes ${a} à ${b}`; let s = (a > 1 ? teteFine(nom, `${endroit(livre, u)} · ${L1}`) : tete(nom, u.titre ? [u.titre, `${endroit(livre, u)} · ${L1}`] : [`${endroit(livre, u)} · ${L1}`], u.regle)) + coins(G, y0, DR - G, bas - y0, [16, 16, 16, 16], c.fond) + coins(M, P.y, DR - M, bas - P.y, [0, 16, 16, 0], c.lavis), y = P.y, vues = false;
+   const C = R.filter((r): r is Cases => r.s === "cases"), lettres = C.filter((r) => r.X.every((x) => x.replace(/[\u200d]|\p{M}/gu, "").length === 1)), em1 = tailleCases(lettres, m.em, M - G, h), em2 = tailleCases(C.filter((r) => !lettres.includes(r)), Math.min(m.em, em1), M - G, h);
+   R.forEach((r, k) => {
+     const H1 = h(r), ligne = k ? trait(G, y, DR, y, c.filet, 2.4) : "";
+@@ -182,7 +181,7 @@
+     }
+     y += H1;
+   });
+-  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b), true);
++  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b));
+ };
+ 
+ /** Une page des chapitres 6 et 7. Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, sur une seule bande ; une phrase à nous est sur un fond blanc. */
+--- /tmp/claude-0/s/554993700304/scratchpad/apprendre/outils/supports-vivants/moteur/dessin.ts	2026-12-25 11:38:34.204594170 +0000
++++ /tmp/claude-0/s/554993700304/scratchpad/style/outils/supports-vivants/moteur/dessin.ts	2026-12-25 20:15:23.690603311 +0000
+@@ -83,10 +83,10 @@
+ export const cadre = () => {
+   const e = 34, y = [e / 2, HAUT - e / 2], h = e * 0.8, l = (h * 457) / 744; let s = "";
+   for (const v of y) s += ornement(500, v, h, c.violet) + ornement(500 - l * 1.5, v, h * 0.68, c.violet, true) + ornement(500 + l * 1.5, v, h * 0.68, c.violet, true) + trait(e * 0.5, v, 500 - l * 2.4, v, c.violet, 2.4) + trait(500 + l * 2.4, v, LARGE - e * 0.5, v, c.violet, 2.4);
+-  return s + trait(e * 0.5, y[0], e * 0.5, y[1], c.violet, 2.4) + trait(LARGE - e * 0.5, y[0], LARGE - e * 0.5, y[1], c.violet, 2.4) + rect(e * 0.95, e * 0.95, LARGE - e * 1.9, HAUT - e * 1.9, "none", 0, `stroke="${c.filet}" stroke-width="1.6"`);
++  if (s) return ""; return s + trait(e * 0.5, y[0], e * 0.5, y[1], c.violet, 2.4) + trait(LARGE - e * 0.5, y[0], LARGE - e * 0.5, y[1], c.violet, 2.4) + rect(e * 0.95, e * 0.95, LARGE - e * 1.9, HAUT - e * 1.9, "none", 0, `stroke="${c.filet}" stroke-width="1.6"`);
+ };
+ /** En haut d'un tableau : le livre à gauche, l'endroit à droite. */
+-export const reperes = (gauche: string, droite: string) => t(gauche, G, 82, 27, c.doux, { a: "start" }) + t(droite, DR, 82, 27, c.doux, { a: "end" });
++export const reperes = (gauche: string, droite: string) => rect(0, 0, LARGE, 84, c.fort) + t(gauche, G, 53, 32, c.surFort, { a: "start", f: TITRE, g: 700 }) + t(droite, DR, 52, 25, c.douxFort, { a: "end" });
+ /** Le titre français d'une leçon dont la règle reçoit son nom : il garde sa taille, et le nom arabe se pose juste au-dessus. */
+ const sousLeNom = (titre: string, francais: string) => lignesDe(francais, DR - G - largeur(titre, 52, TITRE, 700) - 44, 28, { g: 700 });
+ /** La hauteur de l'en-tête : la même partout, sauf quand il porte un nom arabe et un titre français de deux lignes. */

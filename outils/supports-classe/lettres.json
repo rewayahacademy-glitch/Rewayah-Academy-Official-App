@@ -1,0 +1,418 @@
+{
+ "quoi": "« Apprendre à lire », chapitre 1 : les lettres et les voyelles brèves (onze leçons, une révision). Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ~ » : l'écriture de tous les jours (« _ » : une espace dans la même case) ; le reste, nos lettres et nos syllabes. O, C, T, F : la page d'ouverture, l'annonce d'un chapitre, un texte à lire, la fin d'un chapitre. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
+ "unites": [
+  {
+   "seance": 1,
+   "code": "O",
+   "titre": "Apprendre à lire",
+   "page": {
+    "sous": "De la première lettre au Mushaf",
+    "chemin": [
+     [
+      "Les lettres et les voyelles brèves",
+      "On lit ses premiers mots."
+     ],
+     [
+      "Les allongements",
+      "La voyelle dure deux temps."
+     ],
+     [
+      "Le soukoun",
+      "On ferme la syllabe, on lit l'article « al »."
+     ],
+     [
+      "Le tanwin",
+      "Un « n » s'entend à la fin du mot."
+     ],
+     [
+      "La chadda",
+      "On lit une lettre double."
+     ],
+     [
+      "Les règles de la récitation",
+      "On lit des versets entiers."
+     ],
+     [
+      "L'écriture du Mushaf et l'écriture de tous les jours",
+      "On reconnaît chaque signe."
+     ],
+     [
+      "Les sourates courtes",
+      "On lit, puis on récite."
+     ]
+    ],
+    "eleve": {
+     "tu": [
+      "Écoute, puis lis à voix haute, le doigt sous la ligne.",
+      "Tu te trompes ? Coupe le mot en morceaux, puis recolle-les.",
+      "Relis un peu chaque jour ce que tu sais déjà."
+     ],
+     "vous": [
+      "Écoutez, puis lisez à voix haute, le doigt sous la ligne.",
+      "Une erreur ? Coupez le mot en morceaux, puis recollez-les.",
+      "Relisez un peu chaque jour ce que vous savez déjà."
+     ]
+    },
+    "enseignant": [
+     "Commencez par relire la dernière leçon.",
+     "Dites seulement ce qui est nouveau : le reste, l'élève le lit seul.",
+     "Tournez la page quand elle se lit sans aide."
+    ]
+   },
+   "lignes": []
+  },
+  {
+   "seance": 2,
+   "code": "C1",
+   "titre": "Les lettres et les voyelles brèves",
+   "page": {
+    "court": "Les lettres",
+    "signe": "ا ب ت",
+    "resume": "Chaque lettre a un nom. Avec une voyelle, elle a un son : a, i, ou. Au bout du chapitre, on lit des mots entiers.",
+    "apprend": [
+     "Le nom des lettres, et leur forme dans le mot",
+     "La fatha, la kasra, la damma",
+     "Des mots de trois lettres, puis de petites phrases"
+    ],
+    "contient": "11 leçons, 1 révision",
+    "eleve": {
+     "tu": "Regarde bien les points : ils changent la lettre.",
+     "vous": "Regardez bien les points : ils changent la lettre."
+    },
+    "enseignant": "La leçon 1 prend plusieurs séances. On avance quand les lettres viennent sans hésiter."
+   },
+   "lignes": []
+  },
+  {
+   "seance": 3,
+   "code": "L1",
+   "titre": "Les lettres par leur nom",
+   "lettres": "ا ب ت",
+   "groupes": [
+    {
+     "de": 8,
+     "titre": "L'alif et la hamza"
+    },
+    {
+     "de": 9,
+     "titre": "Dans le désordre"
+    }
+   ],
+   "lignes": [
+    "ا ب ت ث",
+    "ج ح خ د",
+    "ذ ر ز س",
+    "ش ص ض ط",
+    "ظ ع غ ف",
+    "ق ك ل م",
+    "ن ه و ي",
+    "ا أ إ ء",
+    "م ك ه ع",
+    "و ل س ج",
+    "ط د ق ر",
+    "ن ذ غ ش",
+    "ض ب ي ث",
+    "خ ظ ف ز",
+    "ح ت ص ا"
+   ],
+   "passages": [
+    1,
+    8
+   ]
+  },
+  {
+   "seance": 4,
+   "code": "L2",
+   "titre": "La fatha : a",
+   "lignes": [
+    "ب بَ",
+    "أَ بَ تَ",
+    "ثَ جَ حَ",
+    "خَ دَ ذَ",
+    "رَ زَ سَ",
+    "شَ صَ ضَ",
+    "طَ ظَ عَ",
+    "غَ فَ لَ",
+    "قَ مَ كَ",
+    "نَ هَ وَ",
+    "يَ أَ لَ",
+    "لَ صَ كَ",
+    "نَ طَ تَ",
+    "غَ رَ خَ",
+    "عَ أَ هَ"
+   ]
+  },
+  {
+   "seance": 5,
+   "code": "A",
+   "titre": "Tout l'alphabet",
+   "lignes": [
+    "ا ب ت ث",
+    "ج ح خ د",
+    "ذ ر ز س",
+    "ش ص ض ط",
+    "ظ ع غ ف",
+    "ق ك ل م",
+    "ن ه و ي"
+   ]
+  },
+  {
+   "seance": 6,
+   "code": "L3",
+   "titre": "La lettre dans le mot",
+   "colonnes": [
+    1,
+    14
+   ],
+   "entete": [
+    "au début",
+    "au milieu",
+    "à la fin"
+   ],
+   "groupes": [
+    {
+     "de": 15,
+     "titre": "Elles ne s'attachent jamais à la suivante"
+    },
+    {
+     "de": 18,
+     "titre": "Seulement à la fin d'un mot"
+    }
+   ],
+   "lignes": [
+    "ب‍ ‍ب‍ ‍ب",
+    "ج‍ ‍ج‍ ‍ج",
+    "س‍ ‍س‍ ‍س",
+    "ص‍ ‍ص‍ ‍ص",
+    "ط‍ ‍ط‍ ‍ط",
+    "ع‍ ‍ع‍ ‍ع",
+    "ف‍ ‍ف‍ ‍ف",
+    "ق‍ ‍ق‍ ‍ق",
+    "ك‍ ‍ك‍ ‍ك",
+    "ل‍ ‍ل‍ ‍ل",
+    "م‍ ‍م‍ ‍م",
+    "ن‍ ‍ن‍ ‍ن",
+    "ه‍ ‍ه‍ ‍ه",
+    "ي‍ ‍ي‍ ‍ي",
+    "ا ‍ا د ‍د",
+    "ذ ‍ذ ر ‍ر",
+    "ز ‍ز و ‍و",
+    "‍ة ة"
+   ]
+  },
+  {
+   "seance": 7,
+   "code": "L4",
+   "titre": "Les lettres qui se ressemblent",
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "À l'œil : les points, la forme"
+    },
+    {
+     "de": 8,
+     "titre": "À l'oreille : d'où sort le son",
+     "regle": "مَخَارِجُ الْحُرُوفِ"
+    }
+   ],
+   "lignes": [
+    "ب ت ث",
+    "ج ح خ",
+    "د ذ ر ز",
+    "س ش ص ض",
+    "ط ظ ع غ",
+    "‍غ‍ ‍ف‍ ‍ق‍",
+    "ي‍ ن‍ ب‍",
+    "سَ صَ ثَ",
+    "ذَ زَ ظَ",
+    "تَ طَ دَ ضَ",
+    "قَ خَ كَ",
+    "أَ عَ",
+    "هَ حَ"
+   ]
+  },
+  {
+   "seance": 8,
+   "code": "L5",
+   "titre": "Des mots avec la fatha",
+   "lignes": [
+    "لَ كَ =لَكَ",
+    "مَ عَ =مَعَ",
+    "فَ تَ حَ",
+    "=فَتَحَ =جَمَعَ",
+    "=خَلَقَ =جَعَلَ",
+    "=ذَهَبَ =رَجَعَ",
+    "=دَخَلَ =كَتَبَ",
+    "=صَبَرَ =شَكَرَ",
+    "=أَخَذَ =وَعَدَ",
+    "=حَضَرَ =نَزَلَ",
+    "=نَظَرَ =سَأَلَ"
+   ]
+  },
+  {
+   "seance": 9,
+   "code": "L6",
+   "titre": "De petites phrases",
+   "lignes": [
+    "~كَتَبَ_وَقَرَأَ",
+    "~ذَهَبَ_وَرَجَعَ",
+    "~زَرَعَ_وَحَصَدَ",
+    "~طَبَخَ_وَأَكَلَ",
+    "~جَلَسَ_مَعَكَ"
+   ]
+  },
+  {
+   "seance": 10,
+   "code": "L7",
+   "titre": "La kasra : i",
+   "groupes": [
+    {
+     "de": 11,
+     "titre": "a, puis i"
+    }
+   ],
+   "lignes": [
+    "بَ بِ",
+    "إِ تِ ثِ",
+    "جِ حِ خِ",
+    "دِ ذِ رِ",
+    "زِ سِ شِ",
+    "صِ ضِ طِ",
+    "عِ ظِ فِ",
+    "غِ قِ لِ",
+    "كِ مِ نِ",
+    "هِ وِ يِ",
+    "تَ تِ رَ رِ",
+    "قَ قِ عَ عِ",
+    "نَ نِ هَ هِ"
+   ]
+  },
+  {
+   "seance": 11,
+   "code": "L8",
+   "titre": "Des mots avec la kasra",
+   "lignes": [
+    "مِ نَ =مِنَ",
+    "هِ يَ =هِيَ",
+    "بِ هِ =بِهِ",
+    "عَ لِ مَ",
+    "=عَلِمَ =عَمِلَ",
+    "=سَمِعَ =شَهِدَ",
+    "=شَرِبَ =فَرِحَ",
+    "=حَفِظَ =نَسِيَ",
+    "=رَضِيَ =خَشِيَ",
+    "=بِيَدِكَ =مَعِيَ",
+    "=شَجَرَةِ =كَلِمَةَ"
+   ]
+  },
+  {
+   "seance": 12,
+   "code": "L9",
+   "titre": "De petites phrases avec la kasra",
+   "lignes": [
+    "~سَمِعَ_وَفَهِمَ",
+    "~رَكِبَ_وَنَزَلَ",
+    "~لَعِبَ_وَتَعِبَ",
+    "~كَتَبَ_بِيَدِهِ",
+    "~ضَحِكَ_مَعَكَ"
+   ]
+  },
+  {
+   "seance": 13,
+   "code": "L10",
+   "titre": "La damma : ou",
+   "groupes": [
+    {
+     "de": 11,
+     "titre": "a, i, ou"
+    }
+   ],
+   "lignes": [
+    "بَ بُ",
+    "أُ تُ ثُ",
+    "جُ حُ خُ",
+    "دُ ذُ رُ",
+    "زُ سُ شُ",
+    "صُ ضُ طُ",
+    "عُ ظُ فُ",
+    "غُ قُ لُ",
+    "كُ مُ نُ",
+    "هُ وُ يُ",
+    "بَ بِ بُ",
+    "حَ حِ حُ",
+    "قَ قِ قُ"
+   ]
+  },
+  {
+   "seance": 14,
+   "code": "L11",
+   "titre": "Des mots avec la damma",
+   "lignes": [
+    "هُ وَ =هُوَ",
+    "لَ هُ =لَهُ",
+    "كُ تِ بَ",
+    "=كُتِبَ =خُلِقَ",
+    "=وُلِدَ =ذُكِرَ",
+    "=مَثَلُ =يَعِدُ",
+    "=صُحُفِ =رُسُلُ",
+    "=سُبُلَ =عُمُرِكَ",
+    "=كَلِمَةُ =شَجَرَةُ",
+    "=مَعَهُ =جَعَلَهُ",
+    "=تَجِدُ =يَصِلُ"
+   ]
+  },
+  {
+   "seance": 15,
+   "code": "R1",
+   "titre": "Leçons 1 à 11",
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "Les mêmes lettres, d'autres voyelles"
+    },
+    {
+     "de": 4,
+     "titre": "Des phrases"
+    }
+   ],
+   "lignes": [
+    "=كَتَبَ =كُتِبَ",
+    "=خَلَقَ =خُلِقَ",
+    "جَمَعَ جُمِعَ",
+    "~قَلَمُكَ_مَعَكَ",
+    "~غَسَلَ_يَدَهُ_وَأَكَلَ",
+    "~رَكِبَ_جَمَلَهُ_وَذَهَبَ",
+    "~وَضَعَ_وَلَدُكَ_كُتُبَهُ",
+    "~قَطَفَ_ثَمَرَةَ_شَجَرَتِهِ",
+    "~تَجِدُ_سَمَرُ_قَلَمَكَ",
+    "~تَصِلُ_هِبَةُ_مَعَكَ"
+   ]
+  },
+  {
+   "seance": 16,
+   "code": "F1",
+   "titre": "Fin du chapitre 1",
+   "page": {
+    "sais": {
+     "tu": [
+      "Tu connais les lettres, seules et dans le mot.",
+      "Tu lis « a », « i » et « ou ».",
+      "Tu lis un mot de trois lettres sans le couper."
+     ],
+     "vous": [
+      "Vous connaissez les lettres, seules et dans le mot.",
+      "Vous lisez « a », « i » et « ou ».",
+      "Vous lisez un mot de trois lettres sans le couper."
+     ]
+    },
+    "avant": "L'élève lit la révision 1 sans aide. Une hésitation ? On reprend la leçon avant d'avancer.",
+    "suite": [
+     "Chapitre 2",
+     "Les allongements",
+     "La voyelle s'allonge : « ba » devient « bâ »."
+    ]
+   },
+   "lignes": []
+  }
+ ]
+}

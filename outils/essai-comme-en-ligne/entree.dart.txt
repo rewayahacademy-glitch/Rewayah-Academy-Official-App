@@ -1,0 +1,175 @@
+// Fichier d'essai, jamais enregistre : la vraie application de main, son vrai routeur, dans un vrai navigateur, avec des personnes inventees.
+//   ?role=student|student_adulte|guardian|teacher|admin
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:rewayah_academy/app.dart';
+import 'package:rewayah_academy/core/admin/modeles_bibliotheque_admin.dart';
+import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart' show AgeLivre, LivreClasse, ReglageLivre;
+import 'package:rewayah_academy/core/passage/suite_reperes.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
+
+import 'features/point_seance/faux_point_seance.dart';
+import 'router/support_routeur.dart';
+import 'support/demo/bibliotheque_admin_demo.dart';
+import 'support/demo/mode_demonstration.dart';
+import 'support/faux_ma_lecture.dart' show FauxMaLecture, placesDe;
+import 'support/harnais.dart' hide FauxServiceReseau;
+import 'teaching_core/b/faux/faux_ports_b.dart';
+
+/// Les six lignes de la base de production, telles qu'elles y sont le 24/12/2026 a 11 h 34 UTC.
+const String _lignes = r'''[{"id": "c0a4a000-0000-4000-8000-0000000c0a4a", "title": "Le Coran", "short_title": "Coran", "description": "Le Coran en entier, page par page, dans le lecteur de l'académie.", "resource_type": "quran", "language": "ar", "category": "coran", "access_policy": "inscrits", "offline_policy": "jamais", "capabilities": ["pageable", "searchable", "zoomable"], "ordre": 0, "lecture_coran": "hafs", "current_version_id": "v-c0a4a000-0000-4000-8000-0000000c0a4a", "rayon": {"code": "cours", "titre_fr": "Documents des cours", "titre_ar": "وثائق الدروس", "ordre": 1}}, {"id": "c1a55e00-0000-4000-8000-000000000001", "title": "Juz 'Amma en grands mots", "short_title": "Juz 'Amma", "description": "Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.", "resource_type": "lesson", "language": "ar", "category": "", "access_policy": "inscrits", "offline_policy": "jamais", "capabilities": ["pageable"], "ordre": 1, "lecture_coran": "hafs", "current_version_id": "v-c1a55e00-0000-4000-8000-000000000001", "rayon": {"code": "cours", "titre_fr": "Documents des cours", "titre_ar": "وثائق الدروس", "ordre": 1}}, {"id": "c1a55e00-0000-4000-8000-000000000002", "title": "Apprendre à lire", "short_title": "Apprendre à lire", "description": "Des lettres jusqu'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.", "resource_type": "lesson", "language": "fr", "category": "", "access_policy": "inscrits", "offline_policy": "jamais", "capabilities": ["pageable"], "ordre": 2, "lecture_coran": "hafs", "current_version_id": "v-c1a55e00-0000-4000-8000-000000000002", "rayon": {"code": "cours", "titre_fr": "Documents des cours", "titre_ar": "وثائق الدروس", "ordre": 1}}, {"id": "c1a55e00-0000-4000-8000-000000000003", "title": "Les ablutions", "short_title": "Les ablutions", "description": "Les gestes des ablutions, dans l'ordre : un dessin et une phrase par page.", "resource_type": "lesson", "language": "fr", "category": "", "access_policy": "inscrits", "offline_policy": "jamais", "capabilities": ["pageable"], "ordre": 3, "current_version_id": "v-c1a55e00-0000-4000-8000-000000000003", "rayon": {"code": "cours", "titre_fr": "Documents des cours", "titre_ar": "وثائق الدروس", "ordre": 1}}, {"id": "c1a55e00-0000-4000-8000-000000000004", "title": "La prière", "short_title": "La prière", "description": "Les gestes de la prière, dans l'ordre : un dessin, et ce qu'on dit.", "resource_type": "lesson", "language": "fr", "category": "", "access_policy": "inscrits", "offline_policy": "jamais", "capabilities": ["pageable"], "ordre": 4, "current_version_id": "v-c1a55e00-0000-4000-8000-000000000004", "rayon": {"code": "cours", "titre_fr": "Documents des cours", "titre_ar": "وثائق الدروس", "ordre": 1}}, {"id": "c1a55e00-0000-4000-8000-000000000005", "title": "Les invocations quotidiennes", "short_title": "Les invocations", "description": "Les paroles de tous les jours, du réveil au coucher : une par page.", "resource_type": "lesson", "language": "fr", "category": "", "access_policy": "inscrits", "offline_policy": "jamais", "capabilities": ["pageable"], "ordre": 5, "current_version_id": "v-c1a55e00-0000-4000-8000-000000000005", "rayon": {"code": "cours", "titre_fr": "Documents des cours", "titre_ar": "وثائق الدروس", "ordre": 1}}]''';
+
+final List<LibraryResource> _rayon = <LibraryResource>[
+  for (final dynamic l in jsonDecode(_lignes) as List<dynamic>) LibraryResource.depuisJson(Map<String, dynamic>.from(l as Map)),
+];
+
+List<Override> _bibliotheque() {
+  final ArtefactsLocaux artefacts = ArtefactsLocaux();
+  return <Override>[
+    portCatalogueProvider.overrideWithValue(CatalogueLocal(ressources: _rayon)),
+    portVersionsRessourceProvider.overrideWithValue(
+      VersionsLocales(
+        parRessource: <String, List<ResourceVersion>>{
+          for (final LibraryResource x in _rayon) x.id: <ResourceVersion>[version(id: 'v-${x.id}', resourceId: x.id)],
+        },
+      ),
+    ),
+    portTelechargementProvider.overrideWithValue(artefacts),
+    lecteurArtefactProvider.overrideWithValue(artefacts),
+    depotOctetsProvider.overrideWithValue(FauxCacheMedia()),
+    horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+    portCapaciteEleveProvider.overrideWithValue(const PortCapaciteEleveFactice(autonomes: <String>{})),
+  ];
+}
+
+/// La direction : les six lignes de la production, telles quelles.
+class _DirectionReelle extends BibliothequeAdminDemo {
+  SupportAdmin _ligne(LibraryResource r) => SupportAdmin(
+    id: r.id,
+    titre: r.title,
+    type: r.resourceType,
+    langue: r.language,
+    categorie: r.category,
+    numeroVersion: 1,
+    statutVersion: StatutVersionRessource.publiee,
+    revueDroits: RevueDroits.approuve,
+    visibilite: PolitiqueAcces.inscrits,
+    modifieLeUtc: DateTime.utc(2026, 12, 24, 6),
+  );
+
+  @override
+  Future<PageSupports> lister({
+    FiltreCatalogue filtre = const FiltreCatalogue(),
+    String? curseur,
+    int limite = 25,
+  }) async => PageSupports(elements: <SupportAdmin>[for (final LibraryResource r in _rayon) _ligne(r)]);
+
+  @override
+  Future<FicheSupport> fiche(String supportId) async {
+    final FicheSupport f = await super.fiche('demo-support-003');
+    return FicheSupport(
+      support: _ligne(_rayon.firstWhere((LibraryResource r) => r.id == supportId)),
+      revision: 1,
+      versions: f.versions,
+      droits: f.droits,
+      historique: f.historique,
+      capacites: f.capacites,
+    );
+  }
+}
+
+/// ?point=coran|priere|apprendre : la fin de cours de l'enseignant ; la lecon proposee est dans ce livre.
+Map<String, Object?> _cahier(String quoi) {
+  final Map<String, Object?> brut = pointAFaireBrut(page: 4);
+  Map<String, Object?> livre(LivreClasse l, String ou, int a, int b, [String? fin]) => <String, Object?>{
+    'support': l.ressourceId, 'edition': editionDuJour(l),
+    'debut': <String, Object?>{'ou': ou, 'rang': a}, 'fin': <String, Object?>{'ou': fin ?? ou, 'rang': b},
+  };
+  Map<String, Object?> coran(int a, int b) => <String, Object?>{
+    'support': supportCoran, 'debut': <String, Object?>{'ou': '2', 'rang': a}, 'fin': <String, Object?>{'ou': '2', 'rang': b},
+  };
+  final Map<String, Object?> propose = switch (quoi) {
+    'priere' => livre(LivreClasse.priere, 'debout', 1, 1, 'takbir'),
+    'apprendre' => livre(LivreClasse.apprendre, 'L12', 3, 8),
+    _ => coran(17, 24),
+  };
+  return <String, Object?>{
+    ...brut,
+    'eleves': <Object?>[
+      for (final Object? e in brut['eleves']! as List<Object?>)
+        <String, Object?>{...e! as Map<String, Object?>, 'passages': <Object?>[], 'remarques': <Object?>[], 'dernier': null, 'propose': propose},
+    ],
+  };
+}
+
+/// ?compte=1 : le compte repond et garde la lecture ; un parent a deux enfants.
+FauxMaLecture _compte(AppRole role) {
+  PlaceLecture place(String r, {String? endroit, int? page, int heures = 5}) => PlaceLecture(ressource: r, le: DateTime.now().toUtc().subtract(Duration(hours: heures)), endroit: endroit, page: page);
+  final List<PlaceLecture> lues = <PlaceLecture>[place('c0a4a000-0000-4000-8000-0000000c0a4a', page: 5)];
+  return role == AppRole.guardian
+      ? FauxMaLecture(moi: LectureDe(places: placesDe(lues)), enfants: <LectureDe>[LectureDe(id: 'e1', prenom: 'Aïcha', places: placesDe(lues)), const LectureDe(id: 'e2', prenom: 'Bilal')])
+      : FauxMaLecture(moi: LectureDe(places: placesDe(lues)));
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final Map<String, String> q = Uri.base.queryParameters;
+  final String r = q['role'] ?? 'student';
+  final String? langue = Uri.base.queryParameters['langue'];
+  if (langue != null) await LocaleSettings.setLocale(AppLocaleUtils.parse(langue));
+  final AppRole role = switch (r) {
+    'guardian' => AppRole.guardian,
+    'teacher' => AppRole.teacher,
+    'admin' => AppRole.admin,
+    _ => AppRole.student,
+  };
+  final String? livre = q['livre'];
+  // La taille et les dessins choisis, comme la personne les a gardes sur cet appareil.
+  if (q['age'] case final String a) await const StockagePreferencesNavigateur().ecrire('livresClasse.reglage.p-${role.valeurSql}', ReglageLivre(age: AgeLivre.depuis(a)!, femme: q['femme'] == '1', lecture: q['lecture'] == '1').garde);
+  final String? point = q['point'];
+  final String depart = point != null ? Routes.pointSeancePour('s1') : livre != null ? '${Routes.tcBibliotheque}/$livre' : switch (role) {
+    AppRole.student => Routes.eleveApprendre,
+    AppRole.admin => Routes.adminPedagogieBibliotheque,
+    _ => Routes.tcBibliotheque,
+  };
+  final ProviderContainer c = ProviderContainer(
+    overrides: role == AppRole.admin
+        ? <Override>[...surchargesDemoAdmin(environnement: 'staging', bibliotheque: _DirectionReelle()), ..._bibliotheque()]
+        : <Override>[
+            ...surchargesRouteur(FausseSourceSession(sessionActive(role))),
+            portClassesFoyerProvider.overrideWithValue(const ClassesFoyerIndisponible()),
+            // Le choix de la personne reste dans ce navigateur, comme dans l'application.
+            stockagePreferencesProvider.overrideWithValue(const StockagePreferencesNavigateur()),
+            ..._bibliotheque(),
+            if (q['compte'] != null) portMaLectureProvider.overrideWithValue(_compte(role)),
+            if (point != null) portPointSeanceProvider.overrideWithValue(FauxPointSeance(point: _cahier(point))),
+            if (q['theme'] == 'sombre') modeThemeProvider.overrideWithValue(ThemeMode.dark),
+          ],
+  );
+  runApp(
+    UncontrolledProviderScope(
+      container: c,
+      child: TranslationProvider(child: const RewayahApp()),
+    ),
+  );
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    c.read(routeurProvider).go(depart);
+  });
+}

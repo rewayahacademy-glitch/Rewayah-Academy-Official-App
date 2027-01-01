@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Fichier ecrit par outils/supports-vivants/application/construire.mjs (branche claude/supports-vivants). Ne pas le modifier a la main.
+  Une lecon jouee avec Sayyid Bilal et Sayyida Khadija. Leurs phrases se lisent ; /*DITES*/ (adresse ci-dessous).
+  Ouverte par lib/features/livres_classe/page_vivante.dart, dans un cadre (site) ou une vue web (telephone).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!--PAROLES-->
+<!--RECITATION-->
+<title>Rewayah Academy</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<section id="salle" aria-label="La leçon">
+  <div id="scene"></div>
+  <div id="mains"></div>
+  <div id="troupe"></div>
+  <div class="haut">
+    <button type="button" id="retour" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.4M11 6l-6 6 6 6"/></svg></button>
+    <nav id="moments" aria-label="Les étapes de la leçon"></nav>
+    <button type="button" id="reglages" hidden></button>
+    <button type="button" id="simple" hidden></button>
+    <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4Z"/><path class="onde" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="barre" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+  </div>
+  <p class="a-lire" id="nom-moment" aria-live="polite"></p>
+  <p id="sans-voix" hidden>La voix n'est pas arrivée : la leçon continue en silence.</p>
+  <div id="attente" role="status"><div class="trois"><i></i><i></i><i></i></div><span id="pourcent">La leçon arrive…</span><div class="fil" hidden><div id="jauge"></div></div></div>
+</section>
+<script>/*ENTREE*/</script>
+<script>/*CODE*/</script>
+</body>
+</html>

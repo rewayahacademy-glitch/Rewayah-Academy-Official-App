@@ -1,0 +1,3094 @@
+{
+ "quoi": "Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.",
+ "paroles": {
+  "bismillah": {
+   "ar": "بِسْمِ اللَّهِ",
+   "lit": "Bismillâh",
+   "fr": "Au nom d'Allah",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ]
+   }
+  },
+  "attestation-1": {
+   "ar": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+   "lit": "Ash-hadu an lâ ilâha illa-llâhu wahdahu lâ sharîka lah",
+   "fr": "J'atteste qu'il n'y a de divinité digne d'être adorée qu'Allah, seul, sans associé",
+   "lignes": {
+    "enfants": [
+     128,
+     [
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+      "وَحْدَهُ لَا شَرِيكَ لَهُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+      "وَحْدَهُ لَا شَرِيكَ لَهُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+      "وَحْدَهُ لَا شَرِيكَ لَهُ"
+     ]
+    ]
+   }
+  },
+  "attestation-2": {
+   "ar": "وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+   "lit": "Wa ash-hadu anna Muhammadan 'abduhu wa rasûluh",
+   "fr": "Et j'atteste que Muhammad est Son serviteur et Son messager",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "وَأَشْهَدُ أَنَّ مُحَمَّدًا",
+      "عَبْدُهُ وَرَسُولُهُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "وَأَشْهَدُ أَنَّ مُحَمَّدًا",
+      "عَبْدُهُ وَرَسُولُهُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "وَأَشْهَدُ أَنَّ مُحَمَّدًا",
+      "عَبْدُهُ وَرَسُولُهُ"
+     ]
+    ]
+   }
+  },
+  "takbir": {
+   "ar": "اللَّهُ أَكْبَرُ",
+   "lit": "Allâhu akbar",
+   "fr": "Allah est le plus grand",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "اللَّهُ أَكْبَرُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "اللَّهُ أَكْبَرُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "اللَّهُ أَكْبَرُ"
+     ]
+    ]
+   }
+  },
+  "ouverture-1": {
+   "ar": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ",
+   "lit": "Subhânaka-llâhumma wa bihamdik, wa tabâraka-smuk",
+   "fr": "Gloire à Toi, ô Allah, et louange à Toi. Béni soit Ton nom",
+   "lignes": {
+    "enfants": [
+     128,
+     [
+      "سُبْحَانَكَ اللَّهُمَّ",
+      "وَبِحَمْدِكَ",
+      "وَتَبَارَكَ اسْمُكَ"
+     ]
+    ],
+    "adolescents": [
+     119,
+     [
+      "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ",
+      "وَتَبَارَكَ اسْمُكَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ",
+      "وَتَبَارَكَ اسْمُكَ"
+     ]
+    ]
+   }
+  },
+  "ouverture-2": {
+   "ar": "وَتَعَالَى جَدُّكَ، وَلَا إِلَٰهَ غَيْرُكَ",
+   "lit": "Wa ta'âlâ jadduk, wa lâ ilâha ghayruk",
+   "fr": "Élevée soit Ta majesté, et il n'y a de divinité digne d'être adorée que Toi",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "وَتَعَالَى جَدُّكَ",
+      "وَلَا إِلَٰهَ غَيْرُكَ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "وَتَعَالَى جَدُّكَ",
+      "وَلَا إِلَٰهَ غَيْرُكَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "وَتَعَالَى جَدُّكَ",
+      "وَلَا إِلَٰهَ غَيْرُكَ"
+     ]
+    ]
+   }
+  },
+  "refuge": {
+   "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+   "lit": "A'ûdhu billâhi mina-sh-shaytâni-r-rajîm",
+   "fr": "Je cherche la protection d'Allah contre Satan, le banni",
+   "lignes": {
+    "enfants": [
+     147,
+     [
+      "أَعُوذُ بِاللَّهِ",
+      "مِنَ الشَّيْطَانِ الرَّجِيمِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "أَعُوذُ بِاللَّهِ",
+      "مِنَ الشَّيْطَانِ الرَّجِيمِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "أَعُوذُ بِاللَّهِ",
+      "مِنَ الشَّيْطَانِ الرَّجِيمِ"
+     ]
+    ]
+   }
+  },
+  "basmala": {
+   "ar": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "lit": "Bismi-llâhi-r-rahmâni-r-rahîm",
+   "fr": "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "بِسْمِ اللَّهِ",
+      "الرَّحْمَٰنِ الرَّحِيمِ"
+     ]
+    ],
+    "adolescents": [
+     120,
+     [
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+     ]
+    ]
+   }
+  },
+  "amin": {
+   "ar": "آمِين",
+   "lit": "Âmîn",
+   "fr": "Exauce",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "آمِين"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "آمِين"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "آمِين"
+     ]
+    ]
+   }
+  },
+  "ruku": {
+   "ar": "سُبْحَانَ رَبِّيَ الْعَظِيمِ",
+   "lit": "Subhâna rabbiya-l-'azîm",
+   "fr": "Gloire à mon Seigneur, l'Immense",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "سُبْحَانَ رَبِّيَ الْعَظِيمِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "سُبْحَانَ رَبِّيَ الْعَظِيمِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "سُبْحَانَ رَبِّيَ الْعَظِيمِ"
+     ]
+    ]
+   }
+  },
+  "leve": {
+   "ar": "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ",
+   "lit": "Sami'a-llâhu liman hamidah",
+   "fr": "Allah entend celui qui Le loue",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ"
+     ]
+    ]
+   }
+  },
+  "louange": {
+   "ar": "رَبَّنَا وَلَكَ الْحَمْدُ",
+   "lit": "Rabbanâ wa laka-l-hamd",
+   "fr": "Notre Seigneur, à Toi la louange",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "رَبَّنَا وَلَكَ الْحَمْدُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "رَبَّنَا وَلَكَ الْحَمْدُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "رَبَّنَا وَلَكَ الْحَمْدُ"
+     ]
+    ]
+   }
+  },
+  "sujud": {
+   "ar": "سُبْحَانَ رَبِّيَ الْأَعْلَى",
+   "lit": "Subhâna rabbiya-l-a'lâ",
+   "fr": "Gloire à mon Seigneur, le Très-Haut",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "سُبْحَانَ رَبِّيَ الْأَعْلَى"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "سُبْحَانَ رَبِّيَ الْأَعْلَى"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "سُبْحَانَ رَبِّيَ الْأَعْلَى"
+     ]
+    ]
+   }
+  },
+  "pardon": {
+   "ar": "رَبِّ اغْفِرْ لِي",
+   "lit": "Rabbi-ghfir lî",
+   "fr": "Seigneur, pardonne-moi",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "رَبِّ اغْفِرْ لِي"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "رَبِّ اغْفِرْ لِي"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "رَبِّ اغْفِرْ لِي"
+     ]
+    ]
+   }
+  },
+  "tawwabin": {
+   "ar": "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ، وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+   "lit": "Allâhumma-j'alnî mina-t-tawwâbîn, wa-j'alnî mina-l-mutatahhirîn",
+   "fr": "Ô Allah, fais de moi l'un de ceux qui se repentent souvent, et fais de moi l'un de ceux qui se purifient",
+   "lignes": {
+    "enfants": [
+     115,
+     [
+      "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ",
+      "وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ"
+     ]
+    ],
+    "adolescents": [
+     115,
+     [
+      "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ",
+      "وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ",
+      "وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ"
+     ]
+    ]
+   }
+  },
+  "tachahhoud-1": {
+   "ar": "التَّحِيَّاتُ لِلَّهِ، وَالصَّلَوَاتُ، وَالطَّيِّبَاتُ",
+   "lit": "At-tahiyyâtu lillâh, wa-s-salawâtu, wa-t-tayyibât",
+   "fr": "Les salutations sont à Allah, ainsi que les prières et les bonnes paroles",
+   "lignes": {
+    "enfants": [
+     138,
+     [
+      "التَّحِيَّاتُ لِلَّهِ",
+      "وَالصَّلَوَاتُ  وَالطَّيِّبَاتُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "التَّحِيَّاتُ لِلَّهِ",
+      "وَالصَّلَوَاتُ  وَالطَّيِّبَاتُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "التَّحِيَّاتُ لِلَّهِ",
+      "وَالصَّلَوَاتُ  وَالطَّيِّبَاتُ"
+     ]
+    ]
+   }
+  },
+  "tachahhoud-2": {
+   "ar": "السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+   "lit": "As-salâmu 'alayka ayyuha-n-nabiyyu wa rahmatu-llâhi wa barakâtuh",
+   "fr": "Que la paix soit sur toi, ô Prophète, ainsi que la miséricorde d'Allah et Ses bénédictions",
+   "lignes": {
+    "enfants": [
+     128,
+     [
+      "السَّلَامُ عَلَيْكَ",
+      "أَيُّهَا النَّبِيُّ",
+      "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
+     ]
+    ],
+    "adolescents": [
+     121,
+     [
+      "السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ",
+      "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ",
+      "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
+     ]
+    ]
+   }
+  },
+  "tachahhoud-3": {
+   "ar": "السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ",
+   "lit": "As-salâmu 'alaynâ wa 'alâ 'ibâdi-llâhi-s-sâlihîn",
+   "fr": "Que la paix soit sur nous et sur les serviteurs vertueux d'Allah",
+   "lignes": {
+    "enfants": [
+     128,
+     [
+      "السَّلَامُ عَلَيْنَا",
+      "وَعَلَى عِبَادِ اللَّهِ",
+      "الصَّالِحِينَ"
+     ]
+    ],
+    "adolescents": [
+     121,
+     [
+      "السَّلَامُ عَلَيْنَا",
+      "وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "السَّلَامُ عَلَيْنَا",
+      "وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ"
+     ]
+    ]
+   }
+  },
+  "tachahhoud-4": {
+   "ar": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
+   "lit": "Ash-hadu an lâ ilâha illa-llâh, wa ash-hadu anna Muhammadan 'abduhu wa rasûluh",
+   "fr": "J'atteste qu'il n'y a de divinité digne d'être adorée qu'Allah, et j'atteste que Muhammad est Son serviteur et Son messager",
+   "lignes": {
+    "enfants": [
+     128,
+     [
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+      "وَأَشْهَدُ أَنَّ مُحَمَّدًا",
+      "عَبْدُهُ وَرَسُولُهُ"
+     ]
+    ],
+    "adolescents": [
+     104,
+     [
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+      "وَأَشْهَدُ أَنَّ مُحَمَّدًا",
+      "عَبْدُهُ وَرَسُولُهُ"
+     ]
+    ],
+    "adultes": [
+     97,
+     [
+      "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+      "وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ"
+     ]
+    ]
+   }
+  },
+  "salat-1": {
+   "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ",
+   "lit": "Allâhumma salli 'alâ Muhammadin wa 'alâ âli Muhammad",
+   "fr": "Ô Allah, prie sur Muhammad et sur la famille de Muhammad",
+   "lignes": {
+    "enfants": [
+     147,
+     [
+      "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
+      "وَعَلَى آلِ مُحَمَّدٍ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
+      "وَعَلَى آلِ مُحَمَّدٍ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
+      "وَعَلَى آلِ مُحَمَّدٍ"
+     ]
+    ]
+   }
+  },
+  "salat-2": {
+   "ar": "كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+   "lit": "Kamâ sallayta 'alâ Ibrâhîma wa 'alâ âli Ibrâhîm, innaka hamîdun majîd",
+   "fr": "Comme Tu as prié sur Ibrâhîm et sur la famille d'Ibrâhîm ; Tu es digne de louange et de gloire",
+   "lignes": {
+    "enfants": [
+     123,
+     [
+      "كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ",
+      "وَعَلَى آلِ إِبْرَاهِيمَ",
+      "إِنَّكَ حَمِيدٌ مَجِيدٌ"
+     ]
+    ],
+    "adolescents": [
+     104,
+     [
+      "كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ",
+      "وَعَلَى آلِ إِبْرَاهِيمَ",
+      "إِنَّكَ حَمِيدٌ مَجِيدٌ"
+     ]
+    ],
+    "adultes": [
+     88,
+     [
+      "كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ",
+      "وَعَلَى آلِ إِبْرَاهِيمَ",
+      "إِنَّكَ حَمِيدٌ مَجِيدٌ"
+     ]
+    ]
+   }
+  },
+  "salat-3": {
+   "ar": "وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ",
+   "lit": "Wa bârik 'alâ Muhammadin wa 'alâ âli Muhammad",
+   "fr": "Et bénis Muhammad et la famille de Muhammad",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "وَبَارِكْ عَلَى مُحَمَّدٍ",
+      "وَعَلَى آلِ مُحَمَّدٍ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "وَبَارِكْ عَلَى مُحَمَّدٍ",
+      "وَعَلَى آلِ مُحَمَّدٍ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "وَبَارِكْ عَلَى مُحَمَّدٍ",
+      "وَعَلَى آلِ مُحَمَّدٍ"
+     ]
+    ]
+   }
+  },
+  "salat-4": {
+   "ar": "كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+   "lit": "Kamâ bârakta 'alâ Ibrâhîma wa 'alâ âli Ibrâhîm, innaka hamîdun majîd",
+   "fr": "Comme Tu as béni Ibrâhîm et la famille d'Ibrâhîm ; Tu es digne de louange et de gloire",
+   "lignes": {
+    "enfants": [
+     125,
+     [
+      "كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ",
+      "وَعَلَى آلِ إِبْرَاهِيمَ",
+      "إِنَّكَ حَمِيدٌ مَجِيدٌ"
+     ]
+    ],
+    "adolescents": [
+     104,
+     [
+      "كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ",
+      "وَعَلَى آلِ إِبْرَاهِيمَ",
+      "إِنَّكَ حَمِيدٌ مَجِيدٌ"
+     ]
+    ],
+    "adultes": [
+     88,
+     [
+      "كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ",
+      "وَعَلَى آلِ إِبْرَاهِيمَ",
+      "إِنَّكَ حَمِيدٌ مَجِيدٌ"
+     ]
+    ]
+   }
+  },
+  "salut": {
+   "ar": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ",
+   "lit": "As-salâmu 'alaykum wa rahmatu-llâh",
+   "fr": "Que la paix soit sur vous, ainsi que la miséricorde d'Allah",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "السَّلَامُ عَلَيْكُمْ",
+      "وَرَحْمَةُ اللَّهِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "السَّلَامُ عَلَيْكُمْ",
+      "وَرَحْمَةُ اللَّهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ"
+     ]
+    ]
+   }
+  },
+  "inv-1": {
+   "ar": "بِسْمِ اللَّهِ",
+   "lit": "Bismillâh",
+   "fr": "Au nom d'Allah",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ]
+   }
+  },
+  "inv-2": {
+   "ar": "بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ",
+   "lit": "Bismillâhi fî awwalihi wa âkhirih",
+   "fr": "Au nom d'Allah, au début et à la fin",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "بِسْمِ اللَّهِ",
+      "فِي أَوَّلِهِ وَآخِرِهِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ"
+     ]
+    ]
+   }
+  },
+  "inv-3": {
+   "ar": "الْحَمْدُ لِلَّهِ",
+   "lit": "Al-hamdu lillâh",
+   "fr": "Louange à Allah",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "الْحَمْدُ لِلَّهِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "الْحَمْدُ لِلَّهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "الْحَمْدُ لِلَّهِ"
+     ]
+    ]
+   }
+  },
+  "inv-4": {
+   "ar": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",
+   "lit": "As-salâmu 'alaykum wa rahmatu-llâhi wa barakâtuh",
+   "fr": "Que la paix, la miséricorde d'Allah et Ses bénédictions soient sur vous",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "السَّلَامُ عَلَيْكُمْ",
+      "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "السَّلَامُ عَلَيْكُمْ",
+      "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "السَّلَامُ عَلَيْكُمْ",
+      "وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ"
+     ]
+    ]
+   }
+  },
+  "inv-5": {
+   "ar": "الْحَمْدُ لِلَّهِ",
+   "lit": "Al-hamdu lillâh",
+   "fr": "Louange à Allah",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "الْحَمْدُ لِلَّهِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "الْحَمْدُ لِلَّهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "الْحَمْدُ لِلَّهِ"
+     ]
+    ]
+   }
+  },
+  "inv-6": {
+   "ar": "يَرْحَمُكَ اللَّهُ",
+   "lit": "Yarhamuka-llâh",
+   "fr": "Qu'Allah te fasse miséricorde",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "يَرْحَمُكَ اللَّهُ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "يَرْحَمُكَ اللَّهُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "يَرْحَمُكَ اللَّهُ"
+     ]
+    ]
+   }
+  },
+  "inv-7": {
+   "ar": "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ",
+   "lit": "Yahdîkumu-llâhu wa yuslihu bâlakum",
+   "fr": "Qu'Allah vous guide et améliore votre état",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "يَهْدِيكُمُ اللَّهُ",
+      "وَيُصْلِحُ بَالَكُمْ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "يَهْدِيكُمُ اللَّهُ",
+      "وَيُصْلِحُ بَالَكُمْ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ"
+     ]
+    ]
+   }
+  },
+  "inv-8": {
+   "ar": "جَزَاكَ اللَّهُ خَيْرًا",
+   "lit": "Jazâka-llâhu khayran",
+   "fr": "Qu'Allah te récompense en bien",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "جَزَاكَ اللَّهُ خَيْرًا"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "جَزَاكَ اللَّهُ خَيْرًا"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "جَزَاكَ اللَّهُ خَيْرًا"
+     ]
+    ]
+   }
+  },
+  "inv-9": {
+   "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+   "lit": "Al-hamdu lillâhi-lladhî ahyânâ ba'da mâ amâtanâ wa ilayhi-n-nushûr",
+   "fr": "Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et c'est vers Lui que nous serons ressuscités",
+   "lignes": {
+    "enfants": [
+     128,
+     [
+      "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا",
+      "بَعْدَ مَا أَمَاتَنَا",
+      "وَإِلَيْهِ النُّشُورُ"
+     ]
+    ],
+    "adolescents": [
+     110,
+     [
+      "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا",
+      "بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا",
+      "بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ"
+     ]
+    ]
+   }
+  },
+  "inv-10": {
+   "ar": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+   "lit": "Bismika-llâhumma amûtu wa ahyâ",
+   "fr": "C'est en Ton nom, ô Allah, que je meurs et que je vis",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "بِاسْمِكَ اللَّهُمَّ",
+      "أَمُوتُ وَأَحْيَا"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "بِاسْمِكَ اللَّهُمَّ",
+      "أَمُوتُ وَأَحْيَا"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا"
+     ]
+    ]
+   }
+  },
+  "inv-11": {
+   "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
+   "lit": "Allâhumma innî a'ûdhu bika mina-l-khubuthi wa-l-khabâ-ith",
+   "fr": "Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles",
+   "lignes": {
+    "enfants": [
+     142,
+     [
+      "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ",
+      "مِنَ الْخُبُثِ وَالْخَبَائِثِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ",
+      "مِنَ الْخُبُثِ وَالْخَبَائِثِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ",
+      "مِنَ الْخُبُثِ وَالْخَبَائِثِ"
+     ]
+    ]
+   }
+  },
+  "inv-12": {
+   "ar": "غُفْرَانَكَ",
+   "lit": "Ghufrânak",
+   "fr": "Je demande Ton pardon",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "غُفْرَانَكَ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "غُفْرَانَكَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "غُفْرَانَكَ"
+     ]
+    ]
+   }
+  },
+  "inv-13": {
+   "ar": "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+   "lit": "Bismillâhi tawakkaltu 'ala-llâh, lâ hawla wa lâ quwwata illâ billâh",
+   "fr": "Au nom d'Allah, je place ma confiance en Allah ; il n'y a de force ni de puissance que par Allah",
+   "lignes": {
+    "enfants": [
+     121,
+     [
+      "بِسْمِ اللَّهِ",
+      "تَوَكَّلْتُ عَلَى اللَّهِ",
+      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+     ]
+    ],
+    "adolescents": [
+     121,
+     [
+      "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ",
+      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ",
+      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+     ]
+    ]
+   }
+  },
+  "inv-14": {
+   "ar": "بِسْمِ اللَّهِ",
+   "lit": "Bismillâh",
+   "fr": "Au nom d'Allah",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "بِسْمِ اللَّهِ"
+     ]
+    ]
+   }
+  },
+  "inv-15": {
+   "ar": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+   "lit": "Allâhumma-ftah lî abwâba rahmatik",
+   "fr": "Ô Allah, ouvre-moi les portes de Ta miséricorde",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "اللَّهُمَّ افْتَحْ لِي",
+      "أَبْوَابَ رَحْمَتِكَ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "اللَّهُمَّ افْتَحْ لِي",
+      "أَبْوَابَ رَحْمَتِكَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ"
+     ]
+    ]
+   }
+  },
+  "inv-16": {
+   "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+   "lit": "Allâhumma innî as-aluka min fadlik",
+   "fr": "Ô Allah, je Te demande de Ta grâce",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "اللَّهُمَّ إِنِّي أَسْأَلُكَ",
+      "مِنْ فَضْلِكَ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "اللَّهُمَّ إِنِّي أَسْأَلُكَ",
+      "مِنْ فَضْلِكَ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ"
+     ]
+    ]
+   }
+  },
+  "inv-17": {
+   "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+   "lit": "A'ûdhu billâhi mina-sh-shaytâni-r-rajîm",
+   "fr": "Je cherche la protection d'Allah contre Satan, le banni",
+   "lignes": {
+    "enfants": [
+     147,
+     [
+      "أَعُوذُ بِاللَّهِ",
+      "مِنَ الشَّيْطَانِ الرَّجِيمِ"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "أَعُوذُ بِاللَّهِ",
+      "مِنَ الشَّيْطَانِ الرَّجِيمِ"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "أَعُوذُ بِاللَّهِ",
+      "مِنَ الشَّيْطَانِ الرَّجِيمِ"
+     ]
+    ]
+   }
+  },
+  "inv-18": {
+   "ar": "رَبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرࣰا",
+   "lit": "Rabbi-rhamhumâ kamâ rabbayânî saghîrâ",
+   "fr": "Seigneur, fais-leur miséricorde comme ils m'ont élevé quand j'étais petit",
+   "coran": "17:24",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "رَبِّ ٱرۡحَمۡهُمَا",
+      "كَمَا رَبَّيَانِي صَغِيرࣰا"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "رَبِّ ٱرۡحَمۡهُمَا",
+      "كَمَا رَبَّيَانِي صَغِيرࣰا"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "رَبِّ ٱرۡحَمۡهُمَا",
+      "كَمَا رَبَّيَانِي صَغِيرࣰا"
+     ]
+    ]
+   }
+  },
+  "inv-19": {
+   "ar": "رَبِّ زِدۡنِي عِلۡمࣰا",
+   "lit": "Rabbi zidnî 'ilmâ",
+   "fr": "Seigneur, augmente ma science",
+   "coran": "20:114",
+   "lignes": {
+    "enfants": [
+     150,
+     [
+      "رَبِّ زِدۡنِي عِلۡمࣰا"
+     ]
+    ],
+    "adolescents": [
+     126,
+     [
+      "رَبِّ زِدۡنِي عِلۡمࣰا"
+     ]
+    ],
+    "adultes": [
+     106,
+     [
+      "رَبِّ زِدۡنِي عِلۡمࣰا"
+     ]
+    ]
+   }
+  }
+ },
+ "livres": {
+  "ablutions": {
+   "titre": "Les ablutions",
+   "pages": [
+    {
+     "moment": "Au début",
+     "dessin": "coeur",
+     "geste": "On fait l'intention dans son cœur, sans la dire. Puis on dit :",
+     "groupe": 1,
+     "parole": "bismillah",
+     "note": "Avant, on enlève ce qui empêche l'eau de toucher la peau, comme le vernis à ongles ou la colle."
+    },
+    {
+     "moment": "Les mains",
+     "dessin": "mains",
+     "geste": "On se lave les mains, jusqu'aux poignets.",
+     "groupe": 1,
+     "fois": 3
+    },
+    {
+     "moment": "La bouche et le nez",
+     "dessin": "bouche-nez",
+     "geste": "On se rince la bouche, puis on aspire l'eau par le nez, avec la main droite. On la rejette du nez avec la main gauche.",
+     "groupe": 1,
+     "fois": 3
+    },
+    {
+     "moment": "Le visage",
+     "dessin": "visage",
+     "geste": "On se lave le visage : du haut du front au menton, d'une oreille à l'autre.",
+     "groupe": 1,
+     "fois": 3
+    },
+    {
+     "moment": "Les bras",
+     "dessin": "bras-droit",
+     "geste": "On se lave le bras droit, du bout des doigts au coude compris.",
+     "groupe": 1,
+     "fois": 3
+    },
+    {
+     "moment": "Les bras",
+     "dessin": "bras-gauche",
+     "geste": "Puis le bras gauche, de la même façon.",
+     "groupe": 1,
+     "fois": 3
+    },
+    {
+     "moment": "La tête",
+     "dessin": "tete",
+     "geste": "On passe les mains mouillées sur toute la tête : du front jusqu'au bas des cheveux, puis on revient au front.",
+     "groupe": 1,
+     "fois": 1
+    },
+    {
+     "moment": "Les oreilles",
+     "dessin": "oreilles",
+     "geste": "On passe les doigts mouillés dans les oreilles, et derrière.",
+     "groupe": 1,
+     "fois": 1
+    },
+    {
+     "moment": "Les pieds",
+     "dessin": "pied-droit",
+     "geste": "On se lave le pied droit, talon et cheville compris.",
+     "groupe": 1,
+     "fois": 3
+    },
+    {
+     "moment": "Les pieds",
+     "dessin": "pied-gauche",
+     "geste": "Puis le pied gauche, de la même façon.",
+     "groupe": 1,
+     "fois": 3
+    },
+    {
+     "moment": "À la fin",
+     "dessin": "fini",
+     "geste": "Quand on a fini, on dit :",
+     "groupe": 3,
+     "parole": "attestation-1"
+    },
+    {
+     "moment": "À la fin",
+     "dessin": "fini",
+     "geste": "Et on continue :",
+     "groupe": 3,
+     "parole": "attestation-2"
+    },
+    {
+     "moment": "À la fin",
+     "dessin": "fini",
+     "geste": "Puis :",
+     "groupe": 3,
+     "parole": "tawwabin"
+    },
+    {
+     "moment": "Dans l'ordre",
+     "dessin": "ordre",
+     "geste": "Laver une fois suffit, si l'eau a touché toute la partie ; trois fois, c'est le plus complet. La tête et les oreilles : une seule fois. On garde cet ordre, sans longue pause.",
+     "groupe": 1
+    }
+   ]
+  },
+  "priere": {
+   "titre": "La prière",
+   "pages": [
+    {
+     "moment": "Debout",
+     "dessin": "debout",
+     "geste": "Debout, face à la Kaaba. On fait l'intention dans son cœur, sans la dire.",
+     "groupe": 1
+    },
+    {
+     "moment": "Debout",
+     "dessin": "leve",
+     "geste": "On lève les mains à la hauteur des épaules ou des oreilles, et on dit :",
+     "groupe": 1,
+     "parole": "takbir"
+    },
+    {
+     "moment": "Debout",
+     "dessin": "poitrine",
+     "geste": "La main droite sur la main gauche, sur la poitrine. Tout bas, on dit :",
+     "groupe": 3,
+     "parole": "ouverture-1"
+    },
+    {
+     "moment": "Debout",
+     "dessin": "poitrine",
+     "geste": "Et on continue :",
+     "groupe": 3,
+     "parole": "ouverture-2"
+    },
+    {
+     "moment": "Debout",
+     "dessin": "poitrine",
+     "geste": "Puis, tout bas :",
+     "groupe": 3,
+     "parole": "refuge"
+    },
+    {
+     "moment": "Debout",
+     "dessin": "poitrine",
+     "geste": "Puis, toujours tout bas :",
+     "groupe": 3,
+     "parole": "basmala"
+    },
+    {
+     "moment": "Debout",
+     "dessin": "poitrine",
+     "geste": "On récite Al-Fatiha, dans chaque unité (rak'a). Quand on l'a finie, on dit :",
+     "groupe": 1,
+     "parole": "amin",
+     "note": "À voix haute si l'on récite à voix haute ; sinon, tout bas."
+    },
+    {
+     "moment": "Debout",
+     "dessin": "poitrine",
+     "geste": "Dans les deux premières unités, on récite ensuite une autre sourate.",
+     "groupe": 1
+    },
+    {
+     "moment": "L'inclinaison",
+     "dessin": "incline",
+     "geste": "On s'incline : le dos droit, la tête au niveau du dos, les mains sur les genoux, doigts écartés. On dit :",
+     "groupe": 2,
+     "parole": "ruku",
+     "fois": 3,
+     "passage": "En levant les mains, on dit :"
+    },
+    {
+     "moment": "Le redressement",
+     "dessin": "leve",
+     "geste": "On se relève en levant les mains. L'imam, et toute personne qui prie seule, disent :",
+     "groupe": 2,
+     "parole": "leve"
+    },
+    {
+     "moment": "Le redressement",
+     "dessin": "poitrine",
+     "geste": "Debout, les mains sur la poitrine, tous disent :",
+     "groupe": 2,
+     "parole": "louange"
+    },
+    {
+     "moment": "La prosternation",
+     "dessin": "appuis",
+     "geste": "On se prosterne sur sept parties du corps : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds. On dit :",
+     "groupe": 2,
+     "parole": "sujud",
+     "fois": 3,
+     "passage": "Sans lever les mains, on dit :"
+    },
+    {
+     "moment": "L'assise",
+     "dessin": "assise",
+     "geste": "On s'assoit sur le pied gauche, le pied droit dressé, les mains sur les cuisses. On dit :",
+     "groupe": 2,
+     "parole": "pardon",
+     "passage": "Sans lever les mains, on dit :"
+    },
+    {
+     "moment": "La prosternation",
+     "dessin": "prosterne",
+     "geste": "On se prosterne une seconde fois. On dit :",
+     "groupe": 2,
+     "parole": "sujud",
+     "fois": 3,
+     "passage": "Sans lever les mains, on dit :"
+    },
+    {
+     "moment": "La deuxième unité",
+     "dessin": "unite",
+     "geste": "On se relève, et on refait les mêmes gestes, à partir d'Al-Fatiha.",
+     "groupe": 1,
+     "passage": "Sans lever les mains, on dit :"
+    },
+    {
+     "moment": "Le tachahhoud",
+     "dessin": "doigt",
+     "geste": "Après la deuxième unité, on s'assoit. La main droite se ferme, sauf l'index, qui montre qu'Allah est unique. La gauche reste sur la cuisse. On dit :",
+     "groupe": 4,
+     "parole": "tachahhoud-1",
+     "passage": "Sans lever les mains, on dit :"
+    },
+    {
+     "moment": "Le tachahhoud",
+     "dessin": "doigt",
+     "geste": "Puis :",
+     "groupe": 4,
+     "parole": "tachahhoud-2"
+    },
+    {
+     "moment": "Le tachahhoud",
+     "dessin": "doigt",
+     "geste": "Puis :",
+     "groupe": 4,
+     "parole": "tachahhoud-3"
+    },
+    {
+     "moment": "Le tachahhoud",
+     "dessin": "doigt",
+     "geste": "Et l'on termine par l'attestation :",
+     "groupe": 4,
+     "parole": "tachahhoud-4"
+    },
+    {
+     "moment": "S'il reste des unités",
+     "dessin": "leve",
+     "geste": "Dans une prière de trois ou quatre unités, on se relève alors. En levant les mains, on dit :",
+     "groupe": 1,
+     "parole": "takbir",
+     "note": "Dans les unités qui restent, on ne récite qu'Al-Fatiha ; les gestes ne changent pas."
+    },
+    {
+     "moment": "La dernière assise",
+     "dessin": "doigt",
+     "geste": "À la dernière assise, on dit le tachahhoud, puis on prie sur le Prophète ﷺ :",
+     "groupe": 5,
+     "parole": "salat-1"
+    },
+    {
+     "moment": "La dernière assise",
+     "dessin": "doigt",
+     "geste": "Puis :",
+     "groupe": 5,
+     "parole": "salat-2"
+    },
+    {
+     "moment": "La dernière assise",
+     "dessin": "doigt",
+     "geste": "Puis :",
+     "groupe": 5,
+     "parole": "salat-3"
+    },
+    {
+     "moment": "La dernière assise",
+     "dessin": "doigt",
+     "geste": "Et l'on termine ainsi :",
+     "groupe": 5,
+     "parole": "salat-4"
+    },
+    {
+     "moment": "Le salut",
+     "dessin": "droite",
+     "geste": "On tourne la tête à droite, et on dit :",
+     "groupe": 2,
+     "parole": "salut"
+    },
+    {
+     "moment": "Le salut",
+     "dessin": "gauche",
+     "geste": "Puis à gauche, et on dit encore :",
+     "groupe": 2,
+     "parole": "salut"
+    },
+    {
+     "moment": "Les cinq prières",
+     "dessin": "unites",
+     "geste": "Chaque jour, cinq prières. Voici le nombre d'unités (rak'a) de chacune.",
+     "groupe": 1
+    }
+   ]
+  },
+  "invocations": {
+   "titre": "Les invocations",
+   "pages": [
+    {
+     "moment": "À table",
+     "dessin": "table",
+     "geste": "Avant de manger ou de boire, on dit :",
+     "parole": "inv-1"
+    },
+    {
+     "moment": "À table",
+     "dessin": "table-oubli",
+     "geste": "Si on a oublié de dire « Bismillâh » au début, on dit :",
+     "parole": "inv-2"
+    },
+    {
+     "moment": "À table",
+     "dessin": "table-finie",
+     "geste": "Après avoir mangé ou bu, on dit :",
+     "parole": "inv-3"
+    },
+    {
+     "moment": "Avec les autres",
+     "dessin": "saluer",
+     "geste": "Quand on rencontre quelqu'un, on dit :",
+     "parole": "inv-4"
+    },
+    {
+     "moment": "Avec les autres",
+     "dessin": "eternuer",
+     "geste": "Quand on éternue, on dit :",
+     "parole": "inv-5"
+    },
+    {
+     "moment": "Avec les autres",
+     "dessin": "entendre",
+     "geste": "Quand quelqu'un éternue et dit « Al-hamdu lillâh », on lui répond :",
+     "parole": "inv-6",
+     "note": "À une femme, on dit :",
+     "noteAr": "يَرْحَمُكِ اللَّهُ",
+     "noteLit": "Yarhamuki-llâh"
+    },
+    {
+     "moment": "Avec les autres",
+     "dessin": "repondre",
+     "geste": "Celui qui a éternué répond alors :",
+     "parole": "inv-7"
+    },
+    {
+     "moment": "Avec les autres",
+     "dessin": "cadeau",
+     "geste": "Pour remercier quelqu'un, on dit :",
+     "parole": "inv-8",
+     "note": "À une femme, on dit :",
+     "noteAr": "جَزَاكِ اللَّهُ خَيْرًا",
+     "noteLit": "Jazâki-llâhu khayran"
+    },
+    {
+     "moment": "Au lever et au coucher",
+     "dessin": "reveil",
+     "geste": "Au réveil, on dit :",
+     "parole": "inv-9"
+    },
+    {
+     "moment": "Au lever et au coucher",
+     "dessin": "nuit",
+     "geste": "Avant de dormir, on dit :",
+     "parole": "inv-10"
+    },
+    {
+     "moment": "À la maison",
+     "dessin": "porte-fermee",
+     "geste": "Avant d'entrer aux toilettes, on dit :",
+     "parole": "inv-11"
+    },
+    {
+     "moment": "À la maison",
+     "dessin": "porte-ouverte",
+     "geste": "En sortant des toilettes, on dit :",
+     "parole": "inv-12"
+    },
+    {
+     "moment": "À la maison",
+     "dessin": "maison-sortie",
+     "geste": "En sortant de la maison, on dit :",
+     "parole": "inv-13"
+    },
+    {
+     "moment": "À la maison",
+     "dessin": "maison-entree",
+     "geste": "En rentrant à la maison, on dit :",
+     "parole": "inv-14",
+     "note": "Puis on salue ceux qui sont là."
+    },
+    {
+     "moment": "À la mosquée",
+     "dessin": "mosquee-entree",
+     "geste": "En entrant à la mosquée, on dit :",
+     "parole": "inv-15"
+    },
+    {
+     "moment": "À la mosquée",
+     "dessin": "mosquee-sortie",
+     "geste": "En sortant de la mosquée, on dit :",
+     "parole": "inv-16"
+    },
+    {
+     "moment": "Dans le cœur",
+     "dessin": "colere",
+     "geste": "Quand la colère monte, on dit :",
+     "parole": "inv-17"
+    },
+    {
+     "moment": "Dans le cœur",
+     "dessin": "parents",
+     "geste": "Pour ses parents, on dit :",
+     "parole": "inv-18"
+    },
+    {
+     "moment": "Dans le cœur",
+     "dessin": "livre",
+     "geste": "Pour demander le savoir, on dit :",
+     "parole": "inv-19"
+    }
+   ]
+  }
+ },
+ "attente": {
+  "paroles": {
+   "chahada-1": {
+    "ar": "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+    "lit": "Ash-hadu an lâ ilâha illa-llâh",
+    "fr": "J'atteste qu'il n'y a de divinité digne d'être adorée qu'Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "أَشْهَدُ أَنْ لَا إِلَٰهَ",
+       "إِلَّا اللَّهُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ]
+    }
+   },
+   "chahada-2": {
+    "ar": "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+    "lit": "Ash-hadu anna Muhammadan rasûlu-llâh",
+    "fr": "J'atteste que Muhammad est le messager d'Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "أَشْهَدُ أَنَّ مُحَمَّدًا",
+       "رَسُولُ اللَّهِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "أَشْهَدُ أَنَّ مُحَمَّدًا",
+       "رَسُولُ اللَّهِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ"
+      ]
+     ]
+    }
+   },
+   "hayya-1": {
+    "ar": "حَيَّ عَلَى الصَّلَاةِ",
+    "lit": "Hayya 'ala-s-salâh",
+    "fr": "Venez à la prière",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "حَيَّ عَلَى الصَّلَاةِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "حَيَّ عَلَى الصَّلَاةِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "حَيَّ عَلَى الصَّلَاةِ"
+      ]
+     ]
+    }
+   },
+   "hayya-2": {
+    "ar": "حَيَّ عَلَى الْفَلَاحِ",
+    "lit": "Hayya 'ala-l-falâh",
+    "fr": "Venez à la réussite",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "حَيَّ عَلَى الْفَلَاحِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "حَيَّ عَلَى الْفَلَاحِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "حَيَّ عَلَى الْفَلَاحِ"
+      ]
+     ]
+    }
+   },
+   "aube": {
+    "ar": "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ",
+    "lit": "As-salâtu khayrun mina-n-nawm",
+    "fr": "La prière est meilleure que le sommeil",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "الصَّلَاةُ خَيْرٌ",
+       "مِنَ النَّوْمِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ"
+      ]
+     ]
+    }
+   },
+   "tahlil": {
+    "ar": "لَا إِلَٰهَ إِلَّا اللَّهُ",
+    "lit": "Lâ ilâha illa-llâh",
+    "fr": "Il n'y a de divinité digne d'être adorée qu'Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ"
+      ]
+     ]
+    }
+   },
+   "hawla": {
+    "ar": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+    "lit": "Lâ hawla wa lâ quwwata illâ billâh",
+    "fr": "Il n'y a de force ni de puissance que par Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "لَا حَوْلَ وَلَا قُوَّةَ",
+       "إِلَّا بِاللَّهِ"
+      ]
+     ],
+     "adolescents": [
+      121,
+      [
+       "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
+      ]
+     ]
+    }
+   },
+   "iqama": {
+    "ar": "قَدْ قَامَتِ الصَّلَاةُ",
+    "lit": "Qad qâmati-s-salâh",
+    "fr": "La prière va commencer",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "قَدْ قَامَتِ الصَّلَاةُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "قَدْ قَامَتِ الصَّلَاةُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "قَدْ قَامَتِ الصَّلَاةُ"
+      ]
+     ]
+    }
+   },
+   "apres-1": {
+    "ar": "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ",
+    "lit": "Allâhumma rabba hâdhihi-d-da'wati-t-tâmmah, wa-s-salâti-l-qâ'imah",
+    "fr": "Ô Allah, Seigneur de cet appel parfait et de la prière qui va s'accomplir",
+    "lignes": {
+     "enfants": [
+      132,
+      [
+       "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ",
+       "التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ",
+       "التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ",
+       "التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ"
+      ]
+     ]
+    }
+   },
+   "apres-2": {
+    "ar": "آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",
+    "lit": "Âti Muhammadani-l-wasîlata wa-l-fadîlah, wa-b'ath-hu maqâman mahmûdani-lladhî wa'adtah",
+    "fr": "Donne à Muhammad al-wasîla et al-fadîla, et ressuscite-le au rang digne de louange que Tu lui as promis",
+    "lignes": {
+     "enfants": [
+      128,
+      [
+       "آتِ مُحَمَّدًا الْوَسِيلَةَ",
+       "وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا",
+       "مَحْمُودًا الَّذِي وَعَدْتَهُ"
+      ]
+     ],
+     "adolescents": [
+      104,
+      [
+       "آتِ مُحَمَّدًا الْوَسِيلَةَ",
+       "وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا",
+       "مَحْمُودًا الَّذِي وَعَدْتَهُ"
+      ]
+     ],
+     "adultes": [
+      90,
+      [
+       "آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ",
+       "وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ"
+      ]
+     ]
+    }
+   },
+   "astaghfir": {
+    "ar": "أَسْتَغْفِرُ اللَّهَ",
+    "lit": "Astaghfiru-llâh",
+    "fr": "Je demande pardon à Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "أَسْتَغْفِرُ اللَّهَ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "أَسْتَغْفِرُ اللَّهَ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "أَسْتَغْفِرُ اللَّهَ"
+      ]
+     ]
+    }
+   },
+   "paix-1": {
+    "ar": "اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ",
+    "lit": "Allâhumma anta-s-salâm, wa minka-s-salâm",
+    "fr": "Ô Allah, Tu es la Paix, et la paix vient de Toi",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "اللَّهُمَّ أَنْتَ السَّلَامُ",
+       "وَمِنْكَ السَّلَامُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "اللَّهُمَّ أَنْتَ السَّلَامُ",
+       "وَمِنْكَ السَّلَامُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "اللَّهُمَّ أَنْتَ السَّلَامُ",
+       "وَمِنْكَ السَّلَامُ"
+      ]
+     ]
+    }
+   },
+   "paix-2": {
+    "ar": "تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+    "lit": "Tabârakta yâ dha-l-jalâli wa-l-ikrâm",
+    "fr": "Béni sois-Tu, ô Toi plein de majesté et de générosité",
+    "lignes": {
+     "enfants": [
+      142,
+      [
+       "تَبَارَكْتَ يَا ذَا الْجَلَالِ",
+       "وَالْإِكْرَامِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "تَبَارَكْتَ يَا ذَا الْجَلَالِ",
+       "وَالْإِكْرَامِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "تَبَارَكْتَ يَا ذَا الْجَلَالِ",
+       "وَالْإِكْرَامِ"
+      ]
+     ]
+    }
+   },
+   "trente-trois": {
+    "ar": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ",
+    "lit": "Subhâna-llâh, wa-l-hamdu lillâh, wa-llâhu akbar",
+    "fr": "Gloire à Allah, louange à Allah, et Allah est le plus grand",
+    "lignes": {
+     "enfants": [
+      128,
+      [
+       "سُبْحَانَ اللَّهِ",
+       "وَالْحَمْدُ لِلَّهِ",
+       "وَاللَّهُ أَكْبَرُ"
+      ]
+     ],
+     "adolescents": [
+      104,
+      [
+       "سُبْحَانَ اللَّهِ",
+       "وَالْحَمْدُ لِلَّهِ",
+       "وَاللَّهُ أَكْبَرُ"
+      ]
+     ],
+     "adultes": [
+      88,
+      [
+       "سُبْحَانَ اللَّهِ",
+       "وَالْحَمْدُ لِلَّهِ",
+       "وَاللَّهُ أَكْبَرُ"
+      ]
+     ]
+    }
+   },
+   "cent-1": {
+    "ar": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+    "lit": "Lâ ilâha illa-llâhu wahdahu lâ sharîka lah",
+    "fr": "Il n'y a de divinité digne d'être adorée qu'Allah, seul, sans associé",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ",
+       "وَحْدَهُ لَا شَرِيكَ لَهُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ",
+       "وَحْدَهُ لَا شَرِيكَ لَهُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ",
+       "وَحْدَهُ لَا شَرِيكَ لَهُ"
+      ]
+     ]
+    }
+   },
+   "cent-2": {
+    "ar": "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "lit": "Lahu-l-mulku wa lahu-l-hamd, wa huwa 'alâ kulli shay'in qadîr",
+    "fr": "À Lui la royauté, à Lui la louange, et Il est capable de toute chose",
+    "lignes": {
+     "enfants": [
+      129,
+      [
+       "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ",
+       "وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ",
+       "وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ",
+       "وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+      ]
+     ]
+    }
+   }
+  },
+  "pages": [
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "L'adhân annonce l'heure de la prière. Debout, face à la qibla, un doigt dans chaque oreille, on appelle à voix haute. On s'arrête après chaque phrase.",
+    "note": "Loin d'une mosquée, on le fait chez soi, même seul.",
+    "femme": {
+     "dessin": "minaret",
+     "geste": "L'adhân annonce l'heure de la prière. Ce sont les hommes qui le font. Quand on l'entend, on s'arrête, et on répète chaque phrase.",
+     "note": ""
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "On dit :",
+    "parole": "takbir",
+    "fois": 4,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Le muezzin dit, et l'on répète :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "Puis :",
+    "parole": "chahada-1",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "Puis :",
+    "parole": "chahada-2",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel-droite",
+    "geste": "On tourne la tête à droite, sans bouger le corps, et on dit :",
+    "parole": "hayya-1",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Puis il dit :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel-gauche",
+    "geste": "Puis la tête à gauche, et on dit :",
+    "parole": "hayya-2",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Puis :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "À l'aube seulement, on ajoute :",
+    "parole": "aube",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "À l'aube seulement, il ajoute, et l'on répète :"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "De nouveau :",
+    "parole": "takbir",
+    "fois": 2,
+    "femme": {
+     "dessin": "minaret"
+    }
+   },
+   {
+    "moment": "L'adhân",
+    "dessin": "appel",
+    "geste": "Et l'on termine :",
+    "parole": "tahlil",
+    "fois": 1,
+    "femme": {
+     "dessin": "minaret",
+     "geste": "Et il termine :"
+    }
+   },
+   {
+    "moment": "Quand on l'entend",
+    "dessin": "ecoute",
+    "geste": "On s'arrête, et on répète chaque phrase après le muezzin. Mais après « Hayya 'ala-s-salâh » et « Hayya 'ala-l-falâh », on dit :",
+    "parole": "hawla"
+   },
+   {
+    "moment": "Quand il est fini",
+    "dessin": "ecoute",
+    "geste": "On prie sur le Prophète ﷺ, comme à la dernière assise de la prière. Puis on dit :",
+    "parole": "apres-1"
+   },
+   {
+    "moment": "Quand il est fini",
+    "dessin": "ecoute",
+    "geste": "Et l'on continue :",
+    "parole": "apres-2",
+    "note": "Al-wasîla et al-fadîla : un très haut degré, au Paradis."
+   },
+   {
+    "moment": "L'iqâma",
+    "dessin": "debout",
+    "geste": "L'iqâma annonce que la prière va commencer. On la dit debout, plus vite que l'adhân, en s'arrêtant après chaque phrase.",
+    "femme": {
+     "geste": "L'iqâma annonce que la prière va commencer. Ce sont les hommes qui la font. Une femme, une fille, commence sa prière sans adhân ni iqâma."
+    }
+   },
+   {
+    "moment": "L'iqâma",
+    "dessin": "debout",
+    "geste": "Une seule phrase est nouvelle :",
+    "parole": "iqama",
+    "fois": 2,
+    "note": "Quand on l'entend, on la répète."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "lecteur",
+    "geste": "Dans quinze versets du Coran, on se prosterne. Dans le Mushaf, ce signe les montre : ۩. Quand on lit un de ces versets, on se prosterne. Quand on écoute quelqu'un le lire, on se prosterne avec lui."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "prosterne",
+    "geste": "Là où l'on est, assis ou debout, on dit :",
+    "parole": "takbir",
+    "note": "Et l'on se prosterne, une seule fois."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "prosterne",
+    "geste": "En prosternation, on dit :",
+    "parole": "sujud",
+    "fois": 3,
+    "note": "Une fois suffit."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "lecteur",
+    "geste": "On se relève sans rien dire, et on continue sa lecture.",
+    "note": "Pendant la prière, on dit « Allâhu akbar » en se prosternant et en se relevant."
+   },
+   {
+    "moment": "La prosternation de récitation",
+    "dessin": "lecteur",
+    "geste": "C'est une sunna : on est récompensé si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, et face à la qibla.",
+    "femme": {
+     "geste": "C'est une sunna : on est récompensée si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, face à la qibla, et avec son voile."
+    }
+   }
+  ],
+  "adhan": [
+   [
+    "takbir",
+    4
+   ],
+   [
+    "chahada-1",
+    2
+   ],
+   [
+    "chahada-2",
+    2
+   ],
+   [
+    "hayya-1",
+    2
+   ],
+   [
+    "hayya-2",
+    2
+   ],
+   [
+    "takbir",
+    2
+   ],
+   [
+    "tahlil",
+    1
+   ]
+  ],
+  "iqama": [
+   [
+    "takbir",
+    2
+   ],
+   [
+    "chahada-1",
+    1
+   ],
+   [
+    "chahada-2",
+    1
+   ],
+   [
+    "hayya-1",
+    1
+   ],
+   [
+    "hayya-2",
+    1
+   ],
+   [
+    "iqama",
+    2
+   ],
+   [
+    "takbir",
+    2
+   ],
+   [
+    "tahlil",
+    1
+   ]
+  ],
+  "versets": [
+   [
+    7,
+    206
+   ],
+   [
+    13,
+    15
+   ],
+   [
+    16,
+    50
+   ],
+   [
+    17,
+    109
+   ],
+   [
+    19,
+    58
+   ],
+   [
+    22,
+    18
+   ],
+   [
+    22,
+    77
+   ],
+   [
+    25,
+    60
+   ],
+   [
+    27,
+    26
+   ],
+   [
+    32,
+    15
+   ],
+   [
+    38,
+    24
+   ],
+   [
+    41,
+    38
+   ],
+   [
+    53,
+    62
+   ],
+   [
+    84,
+    21
+   ],
+   [
+    96,
+    19
+   ]
+  ],
+  "apres": [
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Après le salut de chacune des cinq prières, il est mieux de rester assis, face à la Kaaba. On dit :",
+    "parole": "astaghfir",
+    "fois": 3,
+    "note": "C'est recommandé, pas obligatoire. La prière est valable sans ces paroles ; avec elles, elle est plus complète."
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Puis :",
+    "parole": "paix-1",
+    "note": "« La Paix », As-Salâm, est un nom d'Allah : Il donne la paix, et Il n'a aucun défaut."
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Et l'on continue :",
+    "parole": "paix-2"
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "compte",
+    "geste": "On compte sur ses doigts, de préférence ceux de la main droite. On dit :",
+    "parole": "trente-trois",
+    "fois": 33,
+    "note": "Trois paroles, dites 33 fois : cela fait 99."
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Et une fois, pour faire 100 :",
+    "parole": "cent-1"
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Et l'on continue :",
+    "parole": "cent-2"
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "On récite Al-Ikhlâs, Al-Falaq et An-Nâs, une fois chacune. Après la prière de l'aube et celle du coucher du soleil, trois fois : c'est mieux."
+   }
+  ]
+ },
+ "unites": [
+  [
+   "L'aube",
+   "al-fajr",
+   2
+  ],
+  [
+   "Le midi",
+   "adh-dhuhr",
+   4
+  ],
+  [
+   "L'après-midi",
+   "al-'asr",
+   4
+  ],
+  [
+   "Le coucher du soleil",
+   "al-maghrib",
+   3
+  ],
+  [
+   "La nuit",
+   "al-'ishâ",
+   4
+  ]
+ ],
+ "en": {
+  "paroles": {
+   "bismillah": {
+    "sens": "In the name of Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 8",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "attestation-1": {
+    "sens": "I bear witness that none is worthy of worship except Allah, alone, with no partner",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 15",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ],
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ],
+    "ecart": "Des traductions publiées écrivent « there is no god but Allah ». Nous écrivons « none is worthy of worship except Allah » : c'est le sens exact, comme en français."
+   },
+   "attestation-2": {
+    "sens": "And I bear witness that Muhammad is His servant and His Messenger",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "tawwabin": {
+    "sens": "O Allah, make me one of those who constantly repent, and one of those who constantly purify themselves",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 9",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "takbir": {
+    "sens": "Allah is the Greatest",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 3",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "ouverture-1": {
+    "sens": "Glory and praise be to You, O Allah. Blessed is Your name",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "ouverture-2": {
+    "sens": "Exalted is Your majesty, and none is worthy of worship except You",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "refuge": {
+    "sens": "I seek refuge with Allah from Satan, the accursed",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "basmala": {
+    "sens": "In the name of Allah, the Most Compassionate, the Most Merciful",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 6",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "amin": {
+    "sens": "O Allah, answer our supplication",
+    "sources": [
+     [
+      "The Daily Practices of the Prophet, page 79 du fichier",
+      "https://d1.islamhouse.com/data/en/ih_books/single/en-almenah-al3aleah.pdf"
+     ]
+    ]
+   },
+   "ruku": {
+    "sens": "Glory be to my Lord, the Most Great",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 7",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ],
+     [
+      "Coran 56:74, traduction Rowwad",
+      "https://quranenc.com/en/browse/english_rwwad/56/74"
+     ]
+    ]
+   },
+   "leve": {
+    "sens": "Allah hears whoever praises Him",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 18",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "louange": {
+    "sens": "Our Lord, to You belongs all praise",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 8",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "sujud": {
+    "sens": "Glory be to my Lord, the Most High",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 9",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "pardon": {
+    "sens": "My Lord, forgive me",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 20",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "tachahhoud-1": {
+    "sens": "All greetings, prayers and good things are for Allah",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "tachahhoud-2": {
+    "sens": "Peace be upon you, O Prophet, and the mercy of Allah and His blessings",
+    "sources": [
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ]
+    ]
+   },
+   "tachahhoud-3": {
+    "sens": "Peace be upon us, and upon the righteous servants of Allah",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "tachahhoud-4": {
+    "sens": "I bear witness that none is worthy of worship except Allah, and I bear witness that Muhammad is His servant and His Messenger",
+    "sources": [
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ],
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "salat-1": {
+    "sens": "O Allah, send Your grace upon Muhammad and upon the family of Muhammad",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ]
+    ]
+   },
+   "salat-2": {
+    "sens": "As You sent Your grace upon Ibrahim and upon the family of Ibrahim; indeed, You are worthy of praise, full of glory",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ],
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ]
+    ]
+   },
+   "salat-3": {
+    "sens": "And bless Muhammad and the family of Muhammad",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ]
+    ]
+   },
+   "salat-4": {
+    "sens": "As You blessed Ibrahim and the family of Ibrahim; indeed, You are worthy of praise, full of glory",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5377",
+      "https://hadeethenc.com/en/browse/hadith/5377"
+     ],
+     [
+      "Islam Q&A, réponse 98031",
+      "https://islamqa.info/en/answers/98031"
+     ]
+    ]
+   },
+   "salut": {
+    "sens": "Peace be upon you, and the mercy of Allah",
+    "sources": [
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 13",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "inv-1": {
+    "sens": "In the name of Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 69",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-2": {
+    "sens": "In the name of Allah, at its beginning and at its end",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 69",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-3": {
+    "sens": "Praise be to Allah",
+    "sources": [
+     [
+      "HadeethEnc, hadith 5798",
+      "https://hadeethenc.com/en/browse/hadith/5798"
+     ]
+    ]
+   },
+   "inv-4": {
+    "sens": "Peace be upon you, and the mercy of Allah and His blessings",
+    "sources": [
+     [
+      "HadeethEnc, hadith 3587",
+      "https://hadeethenc.com/en/browse/hadith/3587"
+     ]
+    ]
+   },
+   "inv-5": {
+    "sens": "Praise be to Allah",
+    "sources": [
+     [
+      "HadeethEnc, hadith 3433",
+      "https://hadeethenc.com/en/browse/hadith/3433"
+     ]
+    ]
+   },
+   "inv-6": {
+    "sens": "May Allah have mercy on you",
+    "sources": [
+     [
+      "HadeethEnc, hadith 3433",
+      "https://hadeethenc.com/en/browse/hadith/3433"
+     ]
+    ]
+   },
+   "inv-7": {
+    "sens": "May Allah guide you and set your affairs right",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 77",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-8": {
+    "sens": "May Allah reward you with goodness",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 87",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-9": {
+    "sens": "Praise be to Allah, who gave us life after He caused us to die, and to Him is the resurrection",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 1",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-10": {
+    "sens": "In Your name, O Allah, I die and I live",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 28",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-11": {
+    "sens": "O Allah, I seek refuge with You from the male and female devils",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 6",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-12": {
+    "sens": "I seek Your forgiveness",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 7",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-13": {
+    "sens": "In the name of Allah, I place my trust in Allah; there is no power and no strength except through Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 10",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ],
+     [
+      "Livret du cheikh Ibn Baz en anglais, point 14",
+      "https://risala.prh.gov.sa/en/contents/118"
+     ]
+    ]
+   },
+   "inv-14": {
+    "sens": "In the name of Allah",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 11",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-15": {
+    "sens": "O Allah, open for me the doors of Your mercy",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 13",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-16": {
+    "sens": "O Allah, I ask You for Your favour",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 14",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-17": {
+    "sens": "I seek refuge with Allah from Satan, the accursed",
+    "sources": [
+     [
+      "Hisn al-Muslim en anglais, chapitre 82",
+      "https://d1.islamhouse.com/data/en/ih_books/single/risala_en_hisnulmuslim.pdf"
+     ]
+    ]
+   },
+   "inv-18": {
+    "sens": "My Lord, have mercy upon them, as they raised me when I was small",
+    "sources": [
+     [
+      "Coran 17:24, traduction Rowwad",
+      "https://quranenc.com/en/browse/english_rwwad/17/24"
+     ]
+    ]
+   },
+   "inv-19": {
+    "sens": "My Lord, increase me in knowledge",
+    "sources": [
+     [
+      "Coran 20:114, traduction Rowwad",
+      "https://quranenc.com/en/browse/english_rwwad/20/114"
+     ]
+    ]
+   }
+  },
+  "livres": {
+   "ablutions": {
+    "titre": "Ablutions",
+    "pages": [
+     {
+      "moment": "At the start",
+      "geste": "Make your intention in your heart, without saying it. Then say:",
+      "note": "First, remove anything that stops water from reaching your skin, such as nail polish or glue."
+     },
+     {
+      "moment": "The hands",
+      "geste": "Wash your hands, up to the wrists."
+     },
+     {
+      "moment": "The mouth and nose",
+      "geste": "Take water in your right hand. Rinse your mouth, then sniff water into your nose. Blow it out with your left hand."
+     },
+     {
+      "moment": "The face",
+      "geste": "Wash your whole face: from the top of your forehead to your chin, and from ear to ear."
+     },
+     {
+      "moment": "The arms",
+      "geste": "Wash your right arm, from your fingertips to your elbow, elbow included."
+     },
+     {
+      "moment": "The arms",
+      "geste": "Then wash your left arm, in the same way."
+     },
+     {
+      "moment": "The head",
+      "geste": "Wipe your whole head with wet hands: from your forehead to where your hair ends at the back, then to the front again."
+     },
+     {
+      "moment": "The ears",
+      "geste": "Wipe your ears with your wet fingers, inside and behind."
+     },
+     {
+      "moment": "The feet",
+      "geste": "Wash your right foot, heel and ankle included."
+     },
+     {
+      "moment": "The feet",
+      "geste": "Then wash your left foot, in the same way."
+     },
+     {
+      "moment": "At the end",
+      "geste": "When you have finished, say:"
+     },
+     {
+      "moment": "At the end",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "At the end",
+      "geste": "Then say:"
+     },
+     {
+      "moment": "In order",
+      "geste": "Washing once is enough, if the water has reached the whole part; three times is best. Wipe the head and ears only once. Keep to this order, without a long break."
+     }
+    ]
+   },
+   "priere": {
+    "titre": "Prayer",
+    "pages": [
+     {
+      "moment": "Standing",
+      "geste": "Stand facing the Kaaba. Make your intention in your heart, without saying it."
+     },
+     {
+      "moment": "Standing",
+      "geste": "Raise your hands to the level of your shoulders or your ears, and say:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Place your right hand over your left hand, on your chest. Say quietly:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Then say quietly:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "Then say quietly:"
+     },
+     {
+      "moment": "Standing",
+      "geste": "In every unit (rak'ah), recite Al-Fatiha. When you finish it, say:",
+      "note": "Aloud if you recite aloud; if not, quietly."
+     },
+     {
+      "moment": "Standing",
+      "geste": "In the first two units, recite another surah after Al-Fatiha."
+     },
+     {
+      "moment": "Bowing",
+      "geste": "Bow: back straight, head level with your back, hands on your knees, fingers spread. Say:",
+      "passage": "Raise your hands and say:"
+     },
+     {
+      "moment": "Rising",
+      "geste": "Stand back up, raising your hands. The imam, or anyone praying alone, says:"
+     },
+     {
+      "moment": "Rising",
+      "geste": "Standing, hands on the chest, everyone says:"
+     },
+     {
+      "moment": "Prostration",
+      "geste": "Prostrate, with seven parts of your body on the ground: your forehead with your nose, both hands, both knees, and the toes of both feet. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "Sitting",
+      "geste": "Sit on your left foot, with your right foot upright and your hands on your thighs. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "Prostration",
+      "geste": "Prostrate a second time. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "The second unit",
+      "geste": "Stand up, and do the same again, starting from Al-Fatiha.",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "After the second unit, sit. Close your right hand and point with your index finger, to show that Allah is One. Your left hand stays on your thigh. Say:",
+      "passage": "Without raising your hands, say:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The tashahhud",
+      "geste": "Finish with the testimony of faith:"
+     },
+     {
+      "moment": "The remaining units",
+      "geste": "In a prayer of three or four units, stand up after the first tashahhud. Raise your hands and say:",
+      "note": "In the remaining units, recite only Al-Fatiha; the actions do not change."
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "In the last sitting, say the tashahhud, then send blessings upon the Prophet ﷺ:"
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "Then continue:"
+     },
+     {
+      "moment": "The last sitting",
+      "geste": "Finish with:"
+     },
+     {
+      "moment": "The salam",
+      "geste": "Turn your head to the right, and say:"
+     },
+     {
+      "moment": "The salam",
+      "geste": "Then turn your head to the left, and say it again:"
+     },
+     {
+      "moment": "The five prayers",
+      "geste": "Five prayers every day. Here is the number of units (rak'ahs) in each one."
+     }
+    ]
+   },
+   "invocations": {
+    "titre": "Supplications",
+    "pages": [
+     {
+      "moment": "At the table",
+      "geste": "Before eating or drinking, say:"
+     },
+     {
+      "moment": "At the table",
+      "geste": "If you forgot to say “Bismillâh” at the start, say:"
+     },
+     {
+      "moment": "At the table",
+      "geste": "After eating or drinking, say:"
+     },
+     {
+      "moment": "With others",
+      "geste": "When you meet someone, say:"
+     },
+     {
+      "moment": "With others",
+      "geste": "When you sneeze, say:"
+     },
+     {
+      "moment": "With others",
+      "geste": "When someone sneezes and says “Al-hamdu lillâh”, reply:",
+      "note": "To a woman or a girl, say:"
+     },
+     {
+      "moment": "With others",
+      "geste": "Then the person who sneezed answers:"
+     },
+     {
+      "moment": "With others",
+      "geste": "To thank someone, say:",
+      "note": "To a woman or a girl, say:"
+     },
+     {
+      "moment": "Waking and sleeping",
+      "geste": "When you wake up, say:"
+     },
+     {
+      "moment": "Waking and sleeping",
+      "geste": "Before you go to sleep, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "Before you go into the bathroom, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "When you come out of the bathroom, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "When you leave the house, say:"
+     },
+     {
+      "moment": "At home",
+      "geste": "When you come home, say:",
+      "note": "Then greet the people who are there."
+     },
+     {
+      "moment": "At the mosque",
+      "geste": "When you enter the mosque, say:"
+     },
+     {
+      "moment": "At the mosque",
+      "geste": "When you leave the mosque, say:"
+     },
+     {
+      "moment": "From the heart",
+      "geste": "When you feel anger rising, say:"
+     },
+     {
+      "moment": "From the heart",
+      "geste": "For your parents, say:"
+     },
+     {
+      "moment": "From the heart",
+      "geste": "To ask for knowledge, say:"
+     }
+    ]
+   }
+  },
+  "unites": [
+   "Dawn",
+   "Midday",
+   "Afternoon",
+   "Sunset",
+   "Night"
+  ]
+ }
+}

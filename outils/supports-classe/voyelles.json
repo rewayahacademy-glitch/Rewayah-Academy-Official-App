@@ -1,0 +1,907 @@
+{
+ "quoi": "« Apprendre à lire », chapitres 2 à 5 : les allongements, le soukoun, le tanwin, la chadda (vingt-cinq leçons, cinq révisions, dix textes). Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ~ » : l'écriture de tous les jours (« _ » : une espace dans la même case) ; le reste, nos lettres et nos syllabes. O, C, T, F : la page d'ouverture, l'annonce d'un chapitre, un texte à lire, la fin d'un chapitre. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
+ "unites": [
+  {
+   "seance": 1,
+   "code": "C2",
+   "titre": "Les allongements",
+   "page": {
+    "court": "Les allongements",
+    "signe": "بَا",
+    "resume": "Une voyelle brève se dit vite. Suivie de sa lettre, elle s'allonge : on la tient deux temps, sans couper la voix.",
+    "apprend": [
+     "L'alif, le ya et le waw qui allongent",
+     "Leurs petites formes, dans le Mushaf",
+     "Les mêmes sons dans l'écriture de tous les jours"
+    ],
+    "contient": "12 leçons, 1 révision, 2 textes à lire",
+    "eleve": {
+     "tu": "Compte deux temps dans ta tête, et n'arrête pas ta voix.",
+     "vous": "Comptez deux temps dans votre tête, et n'arrêtez pas la voix."
+    },
+    "enseignant": "Faites entendre la brève, puis la longue. Une brève allongée change le mot."
+   },
+   "lignes": []
+  },
+  {
+   "seance": 2,
+   "code": "L12",
+   "titre": "L'alif : a long",
+   "lignes": [
+    "بَ بَا",
+    "لَ ا لَا",
+    "أَ ءَا",
+    "مَا نَا تَا",
+    "جَا حَا خَا",
+    "دَا ذَا رَا",
+    "سَا صَا شَا",
+    "ظَا طَا ضَا",
+    "عَا غَا قَا",
+    "فَا هَا كَا",
+    "وَا يَا زَا"
+   ]
+  },
+  {
+   "seance": 3,
+   "code": "L13",
+   "titre": "L'alif dans les mots du Coran",
+   "lignes": [
+    "=مَا =لَا =ذَا",
+    "=قَالَ =كَانَ",
+    "=لَهَا =إِذَا",
+    "=كَمَا =بِمَا",
+    "=أَرَادَ =أَصَابَ",
+    "=يَخَافُ =يُقَالُ",
+    "=ءَامَنَ =ءَايَةَ",
+    "=نَاقَةَ =طَعَامُ",
+    "=مَكَانَ =لِسَانَ",
+    "=مَنَازِلَ =مَقَامَ"
+   ]
+  },
+  {
+   "seance": 4,
+   "code": "L14",
+   "titre": "L'alif dans l'écriture de tous les jours",
+   "lignes": [
+    "ءَا ~آ",
+    "~آكُلُ ~آخُذُ",
+    "~رَمَى ~مَشَى",
+    "~عَلَى ~إِلَى",
+    "~قَلَمُنَا ~كِتَابُنَا",
+    "~دَارُكَ ~بَابُهَا",
+    "~مَشَى_إِلَى_دَارِنَا",
+    "~آكُلُ_مَعَ_سُعَادَ",
+    "~هُنَا_كِتَابُكَ_وَقَلَمُكَ"
+   ]
+  },
+  {
+   "seance": 5,
+   "code": "L15",
+   "titre": "Le petit alif",
+   "lignes": [
+    "ذَ ذَا ذَٰ",
+    "هَ هَا هَٰ",
+    "=هَٰذَا =ذَٰلِكَ",
+    "=كِتَٰبَ =كَلَٰمَ",
+    "=ثَلَٰثَ =صِرَٰطِ",
+    "=مَسَٰجِدَ =مَنَٰفِعُ",
+    "لَ لَا لَىٰ",
+    "=عَلَىٰ =إِلَىٰ",
+    "=بَلَىٰ =مَتَىٰ",
+    "=نَادَىٰ =وَضُحَىٰهَا"
+   ]
+  },
+  {
+   "seance": 6,
+   "code": "L16",
+   "titre": "Le ya : i long",
+   "lignes": [
+    "بِ بِي",
+    "فِ فِي",
+    "إِي مِي نِي",
+    "جِي حِي خِي",
+    "دِي ذِي رِي",
+    "سِي صِي شِي",
+    "قِي غِي لِي",
+    "هِي تِي كِي",
+    "طِي ضِي عِي"
+   ]
+  },
+  {
+   "seance": 7,
+   "code": "L17",
+   "titre": "Le ya dans les mots du Coran",
+   "lignes": [
+    "=فِي =لِي =بِي",
+    "=فِيهَا =فِيهِ",
+    "=قِيلَ =حِينَ",
+    "=أَخِي =أَبِي",
+    "=يُرِيدُ =أُرِيدُ",
+    "=سِنِينَ =بَنِينَ",
+    "=دِينِ =دِينِي",
+    "=سَبِيلِ =سَبِيلِي",
+    "=زِينَةَ =طَرِيقَ",
+    "=مَسَٰكِينَ =صَٰدِقِينَ"
+   ]
+  },
+  {
+   "seance": 8,
+   "code": "L18",
+   "titre": "Le ya dans l'écriture de tous les jours",
+   "lignes": [
+    "=فِي ~فِي",
+    "~كِتَابِي ~قَلَمِي",
+    "~أَبِي ~أَخِي",
+    "~دَارِي ~رَفِيقِي",
+    "~حَقِيبَتِي ~سَاعَتِي",
+    "~يَبِيعُ ~يَطِيرُ",
+    "~قَلَمِي_فِي_يَدِي",
+    "~أُرِيدُ_كِتَابِي",
+    "~أَخِي_فِي_دَارِنَا"
+   ]
+  },
+  {
+   "seance": 9,
+   "code": "L19",
+   "titre": "Le petit ya",
+   "lignes": [
+    "هِ هِي هِۦ",
+    "=بِهِ =بِهِۦ",
+    "=هَٰذِهِۦ =دِينِهِۦ",
+    "=عَمَلِهِۦ =بِيَدِهِۦ",
+    "=لِصَٰحِبِهِۦ =وَالِدِهِۦ",
+    "=قَمِيصِهِۦ =بَصَرِهِۦ",
+    "=سَبِيلِهِۦ =بِيَمِينِهِۦ"
+   ]
+  },
+  {
+   "seance": 10,
+   "code": "L20",
+   "titre": "Le waw : ou long",
+   "lignes": [
+    "بُ بُو",
+    "ذُ ذُو",
+    "أُو نُو تُو",
+    "جُو حُو خُو",
+    "دُو رُو زُو",
+    "سُو صُو شُو",
+    "قُو لُو عُو",
+    "هُو فُو يُو",
+    "طُو مُو كُو"
+   ]
+  },
+  {
+   "seance": 11,
+   "code": "L21",
+   "titre": "Le waw dans les mots du Coran",
+   "lignes": [
+    "=ذُو =دُونِ",
+    "=يَقُولُ =تَقُولُ",
+    "=يَكُونُ =أَكُونَ",
+    "=يَقُومُ =يَتُوبُ",
+    "=بُيُوتِ =قُلُوبِ",
+    "=صُدُورِ =وُجُوهُ",
+    "=يُرِيدُونَ =يَقُولُونَ",
+    "=يُوقِنُونَ =يُوفُونَ",
+    "=أُوتِيَ =أُوحِيَ"
+   ]
+  },
+  {
+   "seance": 12,
+   "code": "L22",
+   "titre": "Le waw dans l'écriture de tous les jours",
+   "lignes": [
+    "~يَزُورُ ~يَعُودُ",
+    "~أَبُوكَ ~أَخُوكَ",
+    "~يَدُورُ ~تَفُوزُ",
+    "~زُهُورُنَا ~سُوقُنَا",
+    "~أَخُوكَ_يَزُورُنَا",
+    "~نَعُودُ_إِلَى_دَارِنَا",
+    "~أَبُوكَ_يَبِيعُ_زُهُورَهُ"
+   ]
+  },
+  {
+   "seance": 13,
+   "code": "L23",
+   "titre": "Le petit waw",
+   "lignes": [
+    "هُ هُو هُۥ",
+    "=لَهُ =لَهُۥ",
+    "=مَعَهُۥ =يَدَهُۥ",
+    "=مَالُهُۥ =كِتَٰبَهُۥ",
+    "=خَلَقَهُۥ =جَعَلَهُۥ",
+    "=مَكَانَهُۥ =صَاحِبُهُۥ",
+    "=نَبَاتُهُۥ =ثَمَرِهِۦ"
+   ]
+  },
+  {
+   "seance": 14,
+   "code": "R2",
+   "titre": "Brève ou longue",
+   "lignes": [
+    "سَ سَا",
+    "مِ مِي",
+    "نُ نُو",
+    "=لِمَ =لِمَا",
+    "=بِمَ =بِمَا",
+    "=يَدَكَ =يَدَاكَ",
+    "=دِينِ =دِينِي",
+    "=أَتَىٰكَ =ءَاتَىٰكَ",
+    "=يَقُولُ =قَالَ =قِيلَ",
+    "=يَقُومُ =قَامَ",
+    "=أُوتِيَ =أُوحِيَ"
+   ],
+   "groupes": [
+    {
+     "de": 9,
+     "titre": "Les trois allongements"
+    }
+   ]
+  },
+  {
+   "seance": 15,
+   "code": "T1",
+   "titre": "Notre maison",
+   "page": {
+    "arabe": "~دَارُنَا"
+   },
+   "lignes": [
+    "~هَٰذِهِ_دَارُنَا.",
+    "~أَبِي_هُنَا،_وَأَخِي_مَعِي.",
+    "~أُسَاعِدُ_أَبِي،_وَأَضَعُ_ثِيَابِي_فِي_مَكَانِهَا.",
+    "~يَزُورُنَا_خَالِي،_فَأُرِيهِ_كِتَابِي.",
+    "~يَعُودُ_خَالِي_إِلَى_دَارِهِ،_وَأَنَامُ_فِي_سَرِيرِي."
+   ]
+  },
+  {
+   "seance": 16,
+   "code": "T2",
+   "titre": "Le livre de Souad",
+   "page": {
+    "arabe": "~كِتَابُ_سُعَادَ"
+   },
+   "lignes": [
+    "~تُرِيدُ_سُعَادُ_كِتَابَهَا.",
+    "~يَقُولُ_سَامِي:_مَتَى_كَانَ_مَعَكِ؟",
+    "~تَقُولُ_سُعَادُ:_كَانَ_فِي_حَقِيبَتِي.",
+    "~يَرَى_سَامِي_كِتَابَهَا_فِي_يَدِ_أَخِيهِ.",
+    "~يُعِيدُ_سَامِي_كِتَابَهَا،_وَتَعُودُ_سُعَادُ_إِلَى_دَارِهَا."
+   ]
+  },
+  {
+   "seance": 17,
+   "code": "F2",
+   "titre": "Fin du chapitre 2",
+   "page": {
+    "sais": {
+     "tu": [
+      "Tu tiens une longue deux temps, et une brève un seul.",
+      "Tu reconnais les petites lettres du Mushaf.",
+      "Tu lis un petit texte entier."
+     ],
+     "vous": [
+      "Vous tenez une longue deux temps, et une brève un seul.",
+      "Vous reconnaissez les petites lettres du Mushaf.",
+      "Vous lisez un petit texte entier."
+     ]
+    },
+    "avant": "La révision 2 fait entendre la brève et la longue. Elle se lit sans se tromper de longueur.",
+    "suite": [
+     "Chapitre 3",
+     "Le soukoun",
+     "Une lettre peut se lire sans voyelle : elle ferme la syllabe."
+    ]
+   },
+   "lignes": []
+  },
+  {
+   "seance": 18,
+   "code": "C3",
+   "titre": "Le soukoun",
+   "page": {
+    "court": "Le soukoun",
+    "signe": "بَلۡ",
+    "resume": "Une lettre qui porte un soukoun n'a pas de voyelle : elle ferme la syllabe. On lit alors l'article « al », puis des mots plus longs.",
+    "apprend": [
+     "Une syllabe fermée : « bal », « min »",
+     "L'alif de liaison, au début du mot",
+     "Des mots longs, puis des versets entiers"
+    ],
+    "contient": "5 leçons, 1 révision, 2 textes à lire",
+    "eleve": {
+     "tu": "Lis la syllabe d'un seul coup, sans rien ajouter à la fin.",
+     "vous": "Lisez la syllabe d'un seul coup, sans rien ajouter à la fin."
+    },
+    "enseignant": "Faites dire d'abord la syllabe, puis le mot. Une voyelle ajoutée après le soukoun se corrige tout de suite."
+   },
+   "lignes": []
+  },
+  {
+   "seance": 19,
+   "code": "L24",
+   "titre": "Fermer la syllabe",
+   "lignes": [
+    "بَ بَلۡ",
+    "مِ مِنۡ",
+    "أَبۡ إِبۡ أُبۡ",
+    "نَحۡ نِحۡ نُحۡ",
+    "رَسۡ رِسۡ رُسۡ",
+    "تَعۡ تِعۡ تُعۡ",
+    "أَوۡ أَيۡ",
+    "قَوۡ بَيۡ خَيۡ"
+   ]
+  },
+  {
+   "seance": 20,
+   "code": "L25",
+   "titre": "Des mots du Coran avec le soukoun",
+   "lignes": [
+    "=مِنۡ =عَنۡ =هَلۡ",
+    "=هُمۡ =كَمۡ =لَمۡ",
+    "=كَيۡ =لَوۡ =أَوۡ",
+    "بِ حَمۡ دِ",
+    "=بِحَمۡدِ =بَعۡدَ",
+    "=كَيۡفَ =فَوۡقَ",
+    "=يَعۡلَمُ =يَعۡمَلُ",
+    "=أَيۡنَ =لَيۡسَ",
+    "=أَنۡعَمۡتَ =إِلَيۡكَ",
+    "=نَعۡبُدُ =عَلَيۡهِمۡ"
+   ]
+  },
+  {
+   "seance": 21,
+   "code": "L26",
+   "titre": "L'alif de liaison, et le lam qu'on entend",
+   "colonnes": [
+    2,
+    5
+   ],
+   "entete": [
+    "seul",
+    "dans la suite"
+   ],
+   "lignes": [
+    "أَلۡ قَ مَ رَ",
+    "=ٱلۡقَمَرَ =وَٱلۡقَمَرَ",
+    "=ٱلۡجِبَالُ =وَٱلۡجِبَالُ",
+    "=ٱلۡأَرۡضُ =وَٱلۡأَرۡضُ",
+    "=ٱصۡبِرۡ =فَٱصۡبِرۡ",
+    "=ٱلۡكِتَٰبُ =ٱلۡبَحۡرُ",
+    "=ٱلۡيَوۡمَ =ٱلۡفَجۡرِ",
+    "=ٱلۡبَيۡتِ =ٱلۡقَوۡلُ",
+    "=ٱذۡهَبۡ =ٱقۡرَأۡ",
+    "=ٱلۡعِلۡمُ =ٱلۡخَيۡرُ",
+    "=وَٱلۡفَتۡحُ =بِٱلۡقَلَمِ"
+   ]
+  },
+  {
+   "seance": 22,
+   "code": "L27",
+   "titre": "Des mots de plus en plus longs",
+   "lignes": [
+    "مُسۡ لِ مُو نَ",
+    "=مُسۡلِمُونَ",
+    "يَعۡ مَ لُو نَ",
+    "=يَعۡمَلُونَ =يَعۡلَمُونَ",
+    "=أَعۡمَٰلُكُمۡ =أَوۡلَٰدُكُمۡ",
+    "=بِأَلۡسِنَتِكُمۡ",
+    "=ٱلۡمُحۡسِنِينَ",
+    "=يَسۡتَبۡشِرُونَ",
+    "=وَٱلۡمُسۡلِمَٰتِ",
+    "=فَأَسۡقَيۡنَٰكُمُوهُ"
+   ]
+  },
+  {
+   "seance": 23,
+   "code": "L28",
+   "titre": "Le soukoun dans l'écriture de tous les jours",
+   "lignes": [
+    "=مِنۡ ~مِنْ",
+    "=ٱلۡقَمَرُ ~الْقَمَرُ",
+    "~الْقَلَمُ ~الْكِتَابُ",
+    "~الْبَابُ ~الْمَاءُ",
+    "~يَلْعَبُ ~يَكْتُبُ",
+    "~مَكْتَبِي ~بَيْتُنَا",
+    "~تَلْعَبُ_أُخْتِي_مَعَكَ",
+    "~الْكِتَابُ_مَعَ_أُخْتِي",
+    "~أَكْتُبُ_بِالْقَلَمِ",
+    "~يَشْرَبُ_الْوَلَدُ_الْمَاءَ"
+   ]
+  },
+  {
+   "seance": 24,
+   "code": "R3",
+   "titre": "Des mots, puis des versets entiers",
+   "groupes": [
+    {
+     "de": 3,
+     "titre": "Des versets entiers"
+    }
+   ],
+   "lignes": [
+    "=أَنۡعَمۡتَ =ٱلۡمُسۡتَقِيمَ",
+    "=ٱلۡأَنۡهَٰرُ =أَخۡبَارَهَا",
+    "=وَأَغۡطَشَ =لَيۡلَهَا =وَأَخۡرَجَ =ضُحَىٰهَا",
+    "=وَٱلۡجِبَالَ =أَرۡسَىٰهَا",
+    "=إِذَا =زُلۡزِلَتِ =ٱلۡأَرۡضُ =زِلۡزَالَهَا",
+    "=وَأَخۡرَجَتِ =ٱلۡأَرۡضُ =أَثۡقَالَهَا"
+   ]
+  },
+  {
+   "seance": 25,
+   "code": "T3",
+   "titre": "À l'école",
+   "page": {
+    "arabe": "~فِي_الْمَدْرَسَةِ"
+   },
+   "lignes": [
+    "~أَذْهَبُ_إِلَى_الْمَدْرَسَةِ_مَعَ_أُخْتِي.",
+    "~أَجْلِسُ_قُرْبَ_الْبَابِ.",
+    "~أَفْتَحُ_كِتَابِي_وَأَقْرَأُ.",
+    "~أَكْتُبُ_بِالْقَلَمِ_الْأَزْرَقِ.",
+    "~أَلْعَبُ_مَعَ_زَمِيلِي_فِي_الْمَلْعَبِ،_وَأَعُودُ_إِلَى_الْبَيْتِ."
+   ]
+  },
+  {
+   "seance": 26,
+   "code": "T4",
+   "titre": "Le jardin de la maison",
+   "page": {
+    "arabe": "~حَدِيقَةُ_الْبَيْتِ"
+   },
+   "lignes": [
+    "~غَرَسَ_أَبِي_شَجَرَةَ_الْبُرْتُقَالِ_قُرْبَ_الْبَيْتِ.",
+    "~أَسْقِي_مَعَ_أُخْتِي_أَزْهَارَ_الْحَدِيقَةِ.",
+    "~يَجْلِسُ_أَبِي_فِي_الْحَدِيقَةِ_وَيَشْرَبُ_الْقَهْوَةَ.",
+    "~يَقُولُ_أَبِي:_مَا_أَجْمَلَ_الْحَدِيقَةَ!"
+   ]
+  },
+  {
+   "seance": 27,
+   "code": "F3",
+   "titre": "Fin du chapitre 3",
+   "page": {
+    "sais": {
+     "tu": [
+      "Tu fermes une syllabe avec un soukoun.",
+      "Tu lis l'article, seul et dans la suite.",
+      "Tu as lu tes premiers versets entiers."
+     ],
+     "vous": [
+      "Vous fermez une syllabe avec un soukoun.",
+      "Vous lisez l'article, seul et dans la suite.",
+      "Vous avez lu vos premiers versets entiers."
+     ]
+    },
+    "avant": "Le mot le plus long de la leçon 27 se lit d'un trait.",
+    "suite": [
+     "Chapitre 4",
+     "Le tanwin",
+     "À la fin d'un mot, la voyelle s'écrit deux fois : « an », « in », « oun »."
+    ]
+   },
+   "lignes": []
+  },
+  {
+   "seance": 28,
+   "code": "C4",
+   "titre": "Le tanwin",
+   "page": {
+    "court": "Le tanwin",
+    "signe": "بًا",
+    "resume": "Le tanwin, ce sont deux voyelles à la fin d'un mot. On les lit « an », « in », « oun » : le « n » s'entend, il ne s'écrit pas.",
+    "apprend": [
+     "« an », et l'alif qui l'accompagne",
+     "« in », puis « oun »",
+     "Les trois fins d'un même mot"
+    ],
+    "contient": "3 leçons, 1 révision, 2 textes à lire",
+    "eleve": {
+     "tu": "Regarde la fin du mot : un signe, c'est « a » ; deux signes, c'est « an ».",
+     "vous": "Regardez la fin du mot : un signe, c'est « a » ; deux signes, c'est « an »."
+    },
+    "enseignant": "Faites lire le mot jusqu'au bout : le « n » du tanwin s'oublie facilement."
+   },
+   "lignes": []
+  },
+  {
+   "seance": 29,
+   "code": "L29",
+   "titre": "Deux fathas : an",
+   "lignes": [
+    "بَ بَا بًا",
+    "مًا نًا لًا",
+    "دًا رًا ذًا",
+    "سًا صًا شًا",
+    "حًا جًا كًا",
+    "=أَبَدًا =مَثَلًا",
+    "=يَوۡمًا =قَوۡلًا",
+    "=أَجۡرًا =خَيۡرًا",
+    "=نَبَاتًا =بُيُوتًا",
+    "=قَرۡيَةً =شَهَٰدَةً",
+    "=هُدًى =مَوۡلًى"
+   ]
+  },
+  {
+   "seance": 30,
+   "code": "L30",
+   "titre": "Deux kasras : in",
+   "lignes": [
+    "بِ بٍ",
+    "رٍ دٍ نٍ",
+    "مٍ سٍ عٍ",
+    "شَيۡ ءٍ =شَيۡءٍ",
+    "=يَوۡمٍ =قَوۡمٍ",
+    "=أَحَدٍ =ذَكَرٍ",
+    "=قَرۡيَةٍ =شَجَرَةٍ",
+    "=سَفَرٍ =عِلۡمٍ",
+    "=فَٰكِهَةٍ =طَعَامٍ",
+    "=وَرَقَةٍ =زَرۡعٍ"
+   ]
+  },
+  {
+   "seance": 31,
+   "code": "L31",
+   "titre": "Deux dammas : oun",
+   "lignes": [
+    "بُ بٌ",
+    "رٌ دٌ نٌ",
+    "مٌ سٌ عٌ",
+    "=أَحَدٌ =قَوۡمٌ",
+    "=سَلَٰمٌ =كِتَٰبٌ",
+    "=خَيۡرٌ =أَجۡرٌ",
+    "=شَيۡءٌ =يَوۡمٌ",
+    "=كَلِمَةٌ =سُورَةٌ",
+    "=لِسَانٌ =قَلۡبٌ",
+    "=طَعَامٌ =عَهۡدٌ"
+   ]
+  },
+  {
+   "seance": 32,
+   "code": "R4",
+   "titre": "an, in, oun",
+   "groupes": [
+    {
+     "de": 1,
+     "titre": "Les trois fins d'un même mot"
+    },
+    {
+     "de": 5,
+     "titre": "Des phrases"
+    }
+   ],
+   "lignes": [
+    "=أَحَدًا =أَحَدٍ =أَحَدٌ",
+    "=أَجۡرًا =أَجۡرٍ =أَجۡرٌ",
+    "=قَرۡيَةً =قَرۡيَةٍ =قَرۡيَةٌ",
+    "=قَوۡمًا =قَوۡمٍ =قَوۡمٌ",
+    "~هَٰذَا_قَمِيصٌ_جَدِيدٌ",
+    "~عِنْدِي_قَلَمٌ_أَزْرَقُ",
+    "~هَٰذِهِ_مَدِينَةٌ_كَبِيرَةٌ",
+    "~رَكِبْنَا_سَفِينَةً_سَرِيعَةً",
+    "~كَتَبَ_أَخِي_رِسَالَةً_طَوِيلَةً",
+    "~شَرِبَتْ_أُخْتِي_لَبَنًا_بَارِدًا"
+   ]
+  },
+  {
+   "seance": 33,
+   "code": "T5",
+   "titre": "Une journée à la mer",
+   "page": {
+    "arabe": "~رِحْلَةٌ_إِلَى_الْبَحْرِ"
+   },
+   "lignes": [
+    "~فِي_يَوْمٍ_جَمِيلٍ_ذَهَبْنَا_إِلَى_الْبَحْرِ.",
+    "~رَكِبْنَا_حَافِلَةً_كَبِيرَةً.",
+    "~لَعِبْتُ_مَعَ_أَخِي،_وَجَمَعَتْ_أُخْتِي_صَدَفًا_أَبْيَضَ.",
+    "~أَكَلْنَا_سَمَكًا_وَخُبْزًا،_وَشَرِبْنَا_مَاءً_بَارِدًا.",
+    "~فِي_الْمَسَاءِ_عُدْنَا_إِلَى_الْبَيْتِ_فَرِحِينَ."
+   ]
+  },
+  {
+   "seance": 34,
+   "code": "T6",
+   "titre": "Au marché du village",
+   "page": {
+    "arabe": "~فِي_سُوقِ_الْقَرْيَةِ"
+   },
+   "lignes": [
+    "~ذَهَبَ_نَبِيلٌ_مَعَ_أَبِيهِ_إِلَى_سُوقِ_الْقَرْيَةِ.",
+    "~رَأَى_عِنَبًا_وَمَوْزًا_وَعَسَلًا.",
+    "~قَالَ_نَبِيلٌ:_أُرِيدُ_عِنَبًا_يَا_أَبِي.",
+    "~فَاشْتَرَى_أَبُوهُ_عِنَبًا_وَخُبْزًا_سَاخِنًا.",
+    "~شَكَرَ_نَبِيلٌ_أَبَاهُ،_وَحَمَلَ_الْكِيسَ_مَعَهُ."
+   ]
+  },
+  {
+   "seance": 35,
+   "code": "F4",
+   "titre": "Fin du chapitre 4",
+   "page": {
+    "sais": {
+     "tu": [
+      "Tu lis « an », « in » et « oun » à la fin d'un mot.",
+      "Tu lis une phrase entière sans t'arrêter entre les mots.",
+      "Tu lis un texte de cinq phrases."
+     ],
+     "vous": [
+      "Vous lisez « an », « in » et « oun » à la fin d'un mot.",
+      "Vous lisez une phrase entière sans vous arrêter entre les mots.",
+      "Vous lisez un texte de cinq phrases."
+     ]
+    },
+    "avant": "Les trois fins d'un même mot, à la révision 4, se lisent sans se mélanger.",
+    "suite": [
+     "Chapitre 5",
+     "La chadda",
+     "Une lettre peut être double : un petit signe le dit."
+    ]
+   },
+   "lignes": []
+  },
+  {
+   "seance": 36,
+   "code": "C5",
+   "titre": "La chadda",
+   "page": {
+    "court": "La chadda",
+    "signe": "بَّ",
+    "resume": "Une lettre qui porte une chadda est double : la première ferme la syllabe, la seconde porte la voyelle.",
+    "apprend": [
+     "La chadda avec chaque voyelle",
+     "Le lam de l'article qu'on n'entend pas",
+     "La chadda avec le tanwin"
+    ],
+    "contient": "5 leçons, 2 révisions, 4 textes à lire",
+    "eleve": {
+     "tu": "Appuie sur la lettre, puis lis sa voyelle.",
+     "vous": "Appuyez sur la lettre, puis lisez sa voyelle."
+    },
+    "enseignant": "Coupez d'abord en deux : « ab », « ba ». Puis recollez : « abba »."
+   },
+   "lignes": []
+  },
+  {
+   "seance": 37,
+   "code": "L32",
+   "titre": "La chadda avec la fatha",
+   "lignes": [
+    "أَبۡ بَ أَبَّ",
+    "إِنۡ نَ =إِنَّ",
+    "ثُمۡ مَ =ثُمَّ",
+    "كَلۡ لَا =كَلَّا",
+    "=إِنَّا =مِمَّا",
+    "=إِلَّا =حَتَّىٰ",
+    "=نَزَّلَ =سَخَّرَ",
+    "=قَدَّمَتۡ =تَبَيَّنَ",
+    "=ٱلَّذِي =ٱلَّتِي",
+    "=ٱلَّيۡلِ =ٱلۡجَنَّةِ",
+    "=كَأَنَّهُمۡ =لَعَلَّكُمۡ"
+   ]
+  },
+  {
+   "seance": 38,
+   "code": "L33",
+   "titre": "Le lam qu'on n'entend pas",
+   "colonnes": [
+    2,
+    5
+   ],
+   "entete": [
+    "seul",
+    "dans la suite"
+   ],
+   "groupes": [
+    {
+     "de": 6,
+     "titre": "On entend le lam, puis on ne l'entend pas"
+    },
+    {
+     "de": 10,
+     "titre": "On ne l'entend pas"
+    }
+   ],
+   "lignes": [
+    "أَشۡ شَمۡ سُ",
+    "=ٱلشَّمۡسُ =وَٱلشَّمۡسُ",
+    "=ٱلطَّيۡرُ =وَٱلطَّيۡرُ",
+    "=ٱلنَّهَارِ =وَٱلنَّهَارِ",
+    "=ٱلسَّمَٰوَٰتُ =وَٱلسَّمَٰوَٰتُ",
+    "=ٱلۡفَجۡرِ =ٱلنَّهَارِ",
+    "=ٱلۡقَلۡبِ =ٱلرَّأۡسُ",
+    "=ٱلۡبَحۡرِ =ٱلسَّفِينَةِ",
+    "=ٱلۡبَيۡتِ =ٱلدَّارِ",
+    "=ٱلنَّخۡلِ =ٱلشَّجَرِ",
+    "=ٱلنَّاسِ =ٱلصَّٰبِرِينَ"
+   ]
+  },
+  {
+   "seance": 39,
+   "code": "L34",
+   "titre": "La chadda avec la kasra",
+   "lignes": [
+    "أَبۡ بِ أَبِّ",
+    "كُلۡ لِ =كُلِّ",
+    "=إِنِّي =مِنِّي",
+    "=أُمِّ =أُمِّكَ",
+    "=يُبَيِّنُ =نُفَصِّلُ",
+    "=يُسَبِّحُ =يُدَبِّرُ",
+    "=ٱلدِّينِ =ٱلرِّيحَ",
+    "=ٱلسِّنِينَ =ٱلشِّمَالِ",
+    "=ٱلصِّرَٰطَ =ٱلذِّكۡرَ",
+    "=ٱلۡبَيِّنَٰتِ =ٱلطَّيِّبَٰتِ",
+    "=وَبَشِّرِ =فَذَكِّرۡ"
+   ]
+  },
+  {
+   "seance": 40,
+   "code": "T7",
+   "titre": "Le matin de Houda",
+   "page": {
+    "arabe": "~صَبَاحُ_هُدَى"
+   },
+   "lignes": [
+    "~طَلَعَتِ_الشَّمْسُ،_فَنَهَضَتْ_هُدَى_وَغَسَلَتْ_وَجْهَهَا.",
+    "~شَرِبَتِ_اللَّبَنَ_مَعَ_جَدَّتِهَا.",
+    "~سَلَّمَتْ_عَلَى_أُمِّهَا،_وَذَهَبَتْ_إِلَى_الْمَدْرَسَةِ.",
+    "~جَلَسَتْ_فِي_الصَّفِّ،_وَفَتَحَتِ_الْكِتَابَ."
+   ]
+  },
+  {
+   "seance": 41,
+   "code": "T8",
+   "titre": "La voiture de mon oncle",
+   "page": {
+    "arabe": "~سَيَّارَةُ_عَمِّي"
+   },
+   "lignes": [
+    "~عِنْدَ_عَمِّي_سَيَّارَةٌ_زَرْقَاءُ.",
+    "~رَكِبْنَا_مَعَهُ_وَسِرْنَا_إِلَى_الْجَبَلِ.",
+    "~فِي_الطَّرِيقِ_رَأَيْنَا_نَهْرًا_وَأَشْجَارًا.",
+    "~جَلَسْنَا_تَحْتَ_شَجَرَةٍ_كَبِيرَةٍ،_وَأَكَلْنَا_التَّمْرَ_وَالْجُبْنَ.",
+    "~ثُمَّ_نَظَّفْنَا_الْمَكَانَ،_وَعُدْنَا_قَبْلَ_اللَّيْلِ."
+   ]
+  },
+  {
+   "seance": 42,
+   "code": "L35",
+   "titre": "La chadda avec la damma",
+   "lignes": [
+    "أَبۡ بُ أَبُّ",
+    "كُلۡ لُ =كُلُّ",
+    "=يُحِبُّ =يَظُنُّ",
+    "=أَشَدُّ =أَحَقُّ",
+    "=أَيُّهَا =أَيُّكُمۡ",
+    "=يُحِبُّونَ =يَظُنُّونَ",
+    "=ٱلنُّورِ =ٱلطُّورِ",
+    "=ٱلصُّبۡحُ =ٱلنُّجُومُ",
+    "=ٱلصُّحُفِ =ٱلرُّسُلُ",
+    "=ٱلسُّجُودِ =ٱلصُّدُورِ",
+    "=ٱلدُّنۡيَا =ٱلرُّشۡدِ"
+   ]
+  },
+  {
+   "seance": 43,
+   "code": "R5",
+   "titre": "La chadda, puis des versets entiers",
+   "groupes": [
+    {
+     "de": 3,
+     "titre": "Des versets entiers"
+    }
+   ],
+   "lignes": [
+    "أَبَّ أَبِّ أَبُّ",
+    "=كُلَّ =كُلِّ =كُلُّ",
+    "=وَٱلشَّمۡسِ =وَضُحَىٰهَا",
+    "=وَٱلۡقَمَرِ =إِذَا =تَلَىٰهَا",
+    "=وَٱلنَّهَارِ =إِذَا =جَلَّىٰهَا",
+    "=وَٱلَّيۡلِ =إِذَا =يَغۡشَىٰهَا"
+   ]
+  },
+  {
+   "seance": 44,
+   "code": "T9",
+   "titre": "L'hiver",
+   "page": {
+    "arabe": "~الشِّتَاءُ"
+   },
+   "lignes": [
+    "~جَاءَ_الشِّتَاءُ،_وَنَزَلَ_الْمَطَرُ.",
+    "~يُحِبُّ_رَامِي_الْمَطَرَ.",
+    "~لَبِسَ_مِعْطَفَهُ_وَخَرَجَ_مَعَ_أُمِّهِ.",
+    "~رَأَى_الْغُيُومَ_السُّودَ،_وَسَمِعَ_صَوْتَ_الرَّعْدِ.",
+    "~أَمْسَكَ_بِيَدِ_أُمِّهِ_وَعَادَ_مَعَهَا.",
+    "~جَلَسَ_قُرْبَ_الْمِدْفَأَةِ،_وَشَرِبَ_الْحَلِيبَ_السَّاخِنَ."
+   ]
+  },
+  {
+   "seance": 45,
+   "code": "T10",
+   "titre": "La bibliothèque du quartier",
+   "page": {
+    "arabe": "~مَكْتَبَةُ_الْحَيِّ"
+   },
+   "lignes": [
+    "~فِي_حَيِّنَا_مَكْتَبَةٌ_كَبِيرَةٌ.",
+    "~أَزُورُهَا_كُلَّ_سَبْتٍ_مَعَ_أُخْتِي.",
+    "~نَدْخُلُ_بِهُدُوءٍ_وَنَجْلِسُ.",
+    "~أُحِبُّ_الْقِصَصَ_وَكُتُبَ_الْعُلُومِ.",
+    "~تُسَاعِدُنَا_السَّيِّدَةُ_نَادِيَةُ.",
+    "~نَرُدُّ_الْكُتُبَ_إِلَى_الرُّفُوفِ،_ثُمَّ_نَعُودُ."
+   ]
+  },
+  {
+   "seance": 46,
+   "code": "L36",
+   "titre": "La chadda avec le tanwin",
+   "groupes": [
+    {
+     "de": 7,
+     "titre": "Dans l'écriture de tous les jours"
+    }
+   ],
+   "lignes": [
+    "أَبۡ بًا أَبًّا",
+    "أَبًّا أَبٍّ أَبٌّ",
+    "=كُلًّا =كُلٌّ",
+    "=حَقًّا =حَيًّا",
+    "=سِرًّا =سَوِيًّا",
+    "=عَرَبِيًّا =نَبِيٍّ",
+    "~قِطٌّ ~بَطٌّ",
+    "~جَدٌّ ~خَطٌّ",
+    "~رَأَيْتُ_قِطًّا_وَبَطًّا",
+    "~هَٰذَا_خَطٌّ_جَمِيلٌ"
+   ]
+  },
+  {
+   "seance": 47,
+   "code": "R6",
+   "titre": "Des mots, puis des versets entiers",
+   "groupes": [
+    {
+     "de": 3,
+     "titre": "Des versets entiers"
+    }
+   ],
+   "lignes": [
+    "=إِنَّ =إِنِّي =كُلُّ",
+    "=ٱلنَّاسِ =ٱلدِّينِ =ٱلنُّورِ",
+    "=سَبِّحِ =ٱسۡمَ =رَبِّكَ =ٱلۡأَعۡلَى",
+    "=ٱلَّذِي =خَلَقَ =فَسَوَّىٰ",
+    "=وَٱلَّذِي =قَدَّرَ =فَهَدَىٰ",
+    "=وَٱلَّيۡلِ =إِذَا =يَغۡشَىٰ",
+    "=وَٱلنَّهَارِ =إِذَا =تَجَلَّىٰ",
+    "=وَٱلضُّحَىٰ",
+    "=وَٱلَّيۡلِ =إِذَا =سَجَىٰ",
+    "=مَا =وَدَّعَكَ =رَبُّكَ =وَمَا =قَلَىٰ"
+   ]
+  },
+  {
+   "seance": 48,
+   "code": "F5",
+   "titre": "Fin du chapitre 5",
+   "page": {
+    "sais": {
+     "tu": [
+      "Tu lis une lettre double, avec toutes ses voyelles.",
+      "Tu sais quand le lam de l'article ne s'entend pas.",
+      "Tu lis plusieurs versets à la suite."
+     ],
+     "vous": [
+      "Vous lisez une lettre double, avec toutes ses voyelles.",
+      "Vous savez quand le lam de l'article ne s'entend pas.",
+      "Vous lisez plusieurs versets à la suite."
+     ]
+    },
+    "avant": "Les versets de la révision 6 se lisent d'un trait, chacun jusqu'au bout.",
+    "suite": [
+     "Chapitre 6",
+     "Les règles de la récitation",
+     "On apprend comment les versets se récitent."
+    ]
+   },
+   "lignes": []
+  }
+ ]
+}
