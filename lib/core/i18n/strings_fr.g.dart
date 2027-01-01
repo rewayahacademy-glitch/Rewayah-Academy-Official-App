@@ -40516,9 +40516,6 @@ class Traductions$absenceEleve$section$fr {
 	/// fr: 'Aucune absence annoncée.'
 	String get aucune => 'Aucune absence annoncée.';
 
-	/// fr: 'Les absences ne se lisent pas pour l'instant.'
-	String get erreur => 'Les absences ne se lisent pas pour l\'instant.';
-
 	/// fr: 'Noter une absence'
 	String get noter => 'Noter une absence';
 

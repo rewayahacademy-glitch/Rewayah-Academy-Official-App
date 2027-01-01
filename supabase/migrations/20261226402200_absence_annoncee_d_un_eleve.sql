@@ -487,9 +487,8 @@ BEGIN
                'absent', private.absence_eleve_couvre(p.id, coalesce(v_s.started_at, pg_catalog.now())),
                'absences', coalesce((
                  SELECT pg_catalog.jsonb_agg(private.absence_eleve_json(a) ORDER BY a.du DESC, a.id)
-                   FROM (SELECT b.* FROM public.absences_eleve b
-                          WHERE b.eleve_id = p.id AND b.annulee_le IS NULL
-                          ORDER BY b.du DESC, b.id LIMIT 10) a), '[]'::jsonb)) ORDER BY p.first_name, p.id)
+                   FROM public.absences_eleve a
+                  WHERE a.eleve_id = p.id AND a.annulee_le IS NULL), '[]'::jsonb)) ORDER BY p.first_name, p.id)
         FROM public.profiles p
        WHERE p.deleted_at IS NULL AND p.id IN (
          SELECT p_eleve WHERE p_eleve IS NOT NULL

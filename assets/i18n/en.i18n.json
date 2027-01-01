@@ -25560,7 +25560,6 @@
     "enfantNeutre": "No lesson that day: we knew you would be away.",
     "section": {
       "aucune": "No announced absence.",
-      "erreur": "Absences cannot be read right now.",
       "noter": "Record an absence",
       "modifier": "Edit",
       "par": "Recorded by {nom}",

@@ -50,6 +50,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
+import '../absences_eleve/correction_seance.dart';
 import '../absences_eleve/feuille_absence_eleve.dart';
 import '../tc_observation_ui/routes_tc_g.dart';
 import 'feuille_reaffectation.dart';

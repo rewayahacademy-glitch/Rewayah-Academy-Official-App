@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/gestion_eleves/absences_eleve.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
+import 'package:rewayah_academy/features/absences_eleve/correction_seance.dart';
 import 'package:rewayah_academy/features/absences_eleve/feuille_absence_eleve.dart';
 import 'package:rewayah_academy/features/absences_eleve/section_absences_eleve.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';

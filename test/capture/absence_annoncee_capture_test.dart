@@ -21,7 +21,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
-import 'package:rewayah_academy/features/absences_eleve/feuille_absence_eleve.dart';
+import 'package:rewayah_academy/features/absences_eleve/correction_seance.dart';
 import 'package:rewayah_academy/features/absences_eleve/section_absences_eleve.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';
 import 'package:rewayah_academy/features/journee/ses_eleves.dart';

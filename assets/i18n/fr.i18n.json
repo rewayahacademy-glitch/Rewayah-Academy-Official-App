@@ -25548,7 +25548,6 @@
     "enfantNeutre": "Pas de cours ce jour-là : ton absence était annoncée.",
     "section": {
       "aucune": "Aucune absence annoncée.",
-      "erreur": "Les absences ne se lisent pas pour l'instant.",
       "noter": "Noter une absence",
       "modifier": "Modifier",
       "par": "Notée par {nom}",

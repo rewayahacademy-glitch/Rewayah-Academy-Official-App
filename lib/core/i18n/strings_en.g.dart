@@ -19727,7 +19727,6 @@ class _Traductions$absenceEleve$section$en extends Traductions$absenceEleve$sect
 
 	// Translations
 	@override String get aucune => 'No announced absence.';
-	@override String get erreur => 'Absences cannot be read right now.';
 	@override String get noter => 'Record an absence';
 	@override String get modifier => 'Edit';
 	@override String par({required Object nom}) => 'Recorded by ${nom}';

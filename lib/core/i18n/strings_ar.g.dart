@@ -17455,7 +17455,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get date_invalide => 'هذا الموعد غير صالح: يجب أن يكون قادمًا.';
 	@override String get date_fermee => 'لا درس للفصل في هذا اليوم: يشمله إغلاق في التقويم.';
 	@override String get periode_invalide => 'هذه الأيام غير صالحة: لا يسبق آخر يوم أولَ يوم، ولا يكون الغياب قديمًا جدًا ولا بعيدًا جدًا.';
-	@override String periode_trop_longue({required Object jours}) => 'لا يتجاوز الغياب ⁨${jours}⁩ يومًا.';
+	@override String periode_trop_longue({required Object jours}) => 'أقصى مدة للغياب بالأيام: ⁨${jours}⁩.';
 	@override String absences_manquantes({required Object eleves}) => 'في الحصة أكثر من طالب: سجّلوا أولًا غياب كل واحد منهم. بقي: ⁨${eleves}⁩.';
 	@override String get absence_deja_notee => 'هناك غياب مسجّل في هذه الأيام: عدّلوه.';
 	@override String get eleve_present => 'حضر طالب هذه الحصة، فلا يمكن تصحيحها بهذه الطريقة.';
@@ -20551,7 +20551,6 @@ class _Traductions$absenceEleve$section$ar extends Traductions$absenceEleve$sect
 
 	// Translations
 	@override String get aucune => 'لا غياب مُبلَّغ عنه.';
-	@override String get erreur => 'تعذّرت قراءة الغيابات الآن.';
 	@override String get noter => 'تسجيل غياب';
 	@override String get modifier => 'تعديل';
 	@override String par({required Object nom}) => 'سجّله ⁨${nom}⁩';
