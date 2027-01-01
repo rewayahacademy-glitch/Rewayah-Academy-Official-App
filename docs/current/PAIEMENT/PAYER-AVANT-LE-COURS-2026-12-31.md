@@ -65,7 +65,19 @@ Tout dépend du même réglage, **éteint**. La règle A8 (« aucune facture tan
 | La classe attend son enseignant | Les trois jours courent, rien ne se ferme ; un seul mois est demandé, même si le mois change | « À payer avant le… », jamais « fermé » | Rien | La même liste |
 | La direction affecte l'enseignant | **Jamais bloqué, jamais d'étape en plus** | L'avis habituel de l'enseignant | Le même | Une phrase : « 40 $ pas encore payés par les familles. Vous pouvez affecter l'enseignant. » |
 | L'enseignant arrive en cours de mois | La facture repart de ce jour | Impayée : elle baisse. Payée : l'écart reste au solde de l'élève et sert à la suite ; rien ne repart sur la carte | Rien | La facture annulée et sa phrase, au journal |
-| Trois jours passés, l'enseignant est là | L'entrée en salle se ferme, comme avant | « L'entrée en classe est fermée… » | Sans cause | « entrée fermée » |
+| Trois jours après l'arrivée de l'enseignant, toujours impayé | L'entrée en salle se ferme, comme avant ; l'arrivée de l'enseignant ne ferme jamais la porte le jour même | « L'entrée en classe est fermée… » | Sans cause | « entrée fermée » |
+
+**La classe ferme, ou l'élève en sort, avant son premier cours.** Ce qui n'était pas payé n'est plus demandé : la facture est
+annulée avec sa phrase, ni relance ni accès coupé. Ce qui est payé suit le remboursement existant.
+
+**Un élève déjà à jour qui passe dans une classe sans enseignant.** Rien n'est redemandé pendant l'attente ; à l'arrivée de
+l'enseignant, seuls les créneaux passés sans lui reviennent à son solde, pas les cours suivis dans son ancienne classe.
+
+**Qui reçoit l'avis.** Le titulaire du foyer, le seul à qui la page de paiement s'ouvre. Le second adulte garde l'avis de la
+classe, sans somme. Un enfant à l'accès offert garde l'annonce de sa classe, même si son frère doit payer.
+
+**Éteindre après avoir allumé.** Ce qui a été noté pendant l'attente reste protégé : ni relance, ni accès coupé, et le crédit
+arrive avec l'enseignant.
 
 **Les cours non donnés avant le premier enseignant.** Le principe est écrit (si l'académie manque, elle remplace ou
 compense). La **forme**, un crédit au solde de l'élève, est un arbitrage du pilote, annoncé au directeur et **pas encore
@@ -73,9 +85,11 @@ confirmé par lui : rien ne s'allume avant sa réponse**. Une seule fois ; jamai
 accès offert ; la paie de l'enseignant ne change pas. Ce n'est pas la règle du 24/12/2026 (une séance annulée est reportée) :
 ici, aucune séance n'existait.
 
-**Les anciens mois sans cours.** L'allumage ne prévient pas une famille qui a une facture impayée d'un mois fini où aucun
-cours n'a été donné à l'élève : il la compte au journal (`sans_cours`) et la direction décide. Pour les lire, sans rien
-changer : `SELECT * FROM private.fac_impayes_sans_cours();`. Un mois où un seul cours a été donné n'y est pas.
+**Les anciens mois sans cours.** Une facture impayée d'un mois fini, émise avant l'allumage, où aucun cours n'a été donné à
+l'élève, est mise de côté : ni dans l'avis, ni dans le bandeau, ni dans le total, et elle ne ferme aucune porte. La famille
+reçoit l'avis pour le mois réellement dû, et son paiement règle ce mois-là. L'allumage compte ces élèves au journal
+(`sans_cours`) ; la direction décide. Pour les lire, sans rien changer : `SELECT * FROM private.fac_impayes_sans_cours();`.
+Un mois où un seul cours a été donné reste dû.
 
 **Juste avant d'allumer**, la liste exacte de qui sera prévenu et pour combien, sans rien changer :
 `SELECT * FROM private.fac_allumage_apercu();`. Une ligne par élève qui n'a jamais payé ; `prevenu` dit oui ou non, `cause`

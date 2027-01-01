@@ -43,6 +43,10 @@ BEGIN
   UPDATE public.factures_mensuelles SET mois = (mois - interval '1 month')::date, emise_le = emise_le - interval '25 days' WHERE profile_id = essai.eleve(n);
   ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
   UPDATE public.groupe_membres SET joined_at = joined_at - interval '1 month' WHERE student_id = essai.eleve(n);
+  UPDATE private.factures_en_attente_enseignant SET depuis = depuis - interval '1 month', fini_le = fini_le - interval '25 days'
+   WHERE facture_id IN (SELECT id FROM public.factures_mensuelles WHERE profile_id = essai.eleve(n));
+  UPDATE private.cl_affectations_enseignant SET affecte_le = affecte_le - interval '1 month'
+   WHERE groupe_id IN (SELECT groupe_id FROM public.groupe_membres WHERE student_id = essai.eleve(n));
 END $$;
 CREATE TEMP TABLE prix AS SELECT 5500::bigint AS enfant;
 -- Le prix depuis un instant, comme la facture le calcule.
@@ -70,12 +74,23 @@ SELECT pg_temp.regler(true);
 CREATE TEMP TABLE reel AS SELECT DISTINCT (n.params ->> 'eleve_id')::uuid AS eleve_id, (n.params ->> 'montant_mineur')::bigint AS montant_mineur, n.params ->> 'devise' AS devise
   FROM public.notifications n WHERE n.evenement = 'paiement_relance' AND n.params ->> 'portee' = 'premier';
 SELECT pg_temp.vrai(NOT EXISTS ((SELECT eleve_id, montant_mineur, devise FROM apercu WHERE prevenu) EXCEPT SELECT * FROM reel)
-  AND NOT EXISTS (SELECT * FROM reel EXCEPT (SELECT eleve_id, montant_mineur, devise FROM apercu WHERE prevenu)) AND (SELECT count(*) FROM reel) = 6,
+  AND NOT EXISTS (SELECT * FROM reel EXCEPT (SELECT eleve_id, montant_mineur, devise FROM apercu WHERE prevenu)) AND (SELECT count(*) FROM reel) = 7,
   'l''apercu et l''allumage disent la meme chose : ' || (SELECT string_agg(left(eleve_id::text, 8) || right(eleve_id::text, 2) || '=' || montant_mineur, ' ' ORDER BY eleve_id) FROM apercu WHERE prevenu)
   || ' / ' || (SELECT string_agg(left(eleve_id::text, 8) || right(eleve_id::text, 2) || '=' || montant_mineur, ' ' ORDER BY eleve_id) FROM reel));
-SELECT pg_temp.vrai((SELECT cause FROM apercu WHERE eleve_id = essai.eleve(20)) ~ 'sans cours' AND NOT EXISTS (SELECT 1 FROM apercu WHERE eleve_id IN (essai.eleve(17), essai.eleve(18))),
-  'un ancien mois sans cours est montre, pas prevenu ; offert et a jour absents');
-SELECT private.fac_annuler_attente(id, 'essai') FROM public.factures_mensuelles WHERE profile_id = essai.eleve(20) AND statut = 'a_financer';
+SELECT pg_temp.vrai((SELECT mois FROM apercu WHERE eleve_id = essai.eleve(20)) = ARRAY[essai.mois()] AND pg_temp.factures(20) ~ '^m-:a_financer:5500 m0:a_financer:5500$'
+  AND NOT EXISTS (SELECT 1 FROM apercu WHERE eleve_id IN (essai.eleve(17), essai.eleve(18))), 'l''ancien mois sans cours n''est pas compte ; offert et a jour absents');
+-- 3 (relecture). L'ancien mois mis de cote : le bandeau et la page ne demandent que le mois en cours, et le paiement le regle, lui.
+SELECT pg_temp.vrai(pg_temp.attendus(20) -> 0 -> 'mois' = jsonb_build_array(essai.mois()::text) AND (pg_temp.attendus(20) -> 0 -> 'montant' ->> 'mineur')::int = 5500, 'bandeau : le mois en cours seul');
+SELECT essai.regler(20, 'cs_test_vingt'); RESET ROLE;
+SELECT pg_temp.vrai(pg_temp.factures(20) = 'm-:a_financer:5500 m0:financee:5500' AND essai.solde(20) = 0 AND private.fac_etat_paiement(essai.eleve(20)) = 'paye'
+  AND pg_temp.attendus(20) = '[]', 'le paiement regle le mois en cours, jamais l''ancien : ' || pg_temp.factures(20));
+UPDATE public.app_config SET value = to_jsonb(now() - interval '9 days') WHERE key = 'paiement.premier_avant_cours_depuis';
+ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
+UPDATE public.factures_mensuelles SET emise_le = now() - interval '20 days' WHERE profile_id = essai.eleve(20) AND mois < essai.mois();
+ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
+SELECT private.fac_traiter_relances((essai.mois() + interval '20 days')::date);
+SELECT pg_temp.vrai(private.acces_paye(essai.eleve(20)) AND NOT private.fac_eleve_suspendu(essai.eleve(20)), 'neuf jours apres, sa porte reste ouverte');
+SELECT pg_temp.regler(false); SELECT pg_temp.regler(true);
 
 -- 1. L'allumage couvre la classe sans enseignant deja placee ; un placement neuf aussi.
 SELECT pg_temp.vrai(pg_temp.du(1) > 0 AND (SELECT count(*) FROM pg_temp.avis(1)) = 1, 'allume : la famille deja placee est prevenue une fois');
@@ -114,8 +129,16 @@ SELECT pg_temp.vrai(private.acces_paye(essai.eleve(2)) AND NOT private.fac_eleve
   AND NOT EXISTS (SELECT 1 FROM public.notifications WHERE evenement = 'acces_suspendu_paiement' AND destinataire = essai.titulaire(2)),
   'aucun cours n''existe : rien n''est ferme, rien ne le dit');
 SELECT pg_temp.enseignant(7, 1);
-SELECT pg_temp.vrai((SELECT teacher_id IS NOT NULL FROM public.groupes WHERE id = essai.classe(7)) AND (NOT private.acces_paye(essai.eleve(7)) OR pg_temp.factures(7) ~ 'm0:financee:0 m\+:a_financer'),
-  'l''enseignant s''affecte sans paiement ; les trois jours passes, l''entree est alors fermee');
+SELECT pg_temp.vrai((SELECT teacher_id IS NOT NULL FROM public.groupes WHERE id = essai.classe(7)) AND private.acces_paye(essai.eleve(7))
+  AND (pg_temp.attendus(7) = '[]' OR (pg_temp.attendus(7) -> 0 ->> 'limite')::timestamptz > now() + interval '71 hours'),
+  'l''enseignant s''affecte sans paiement ; les trois jours repartent de son arrivee');
+SELECT private.fac_traiter_relances((essai.mois() + interval '20 days')::date);
+SELECT pg_temp.vrai(NOT private.fac_eleve_suspendu(essai.eleve(7)), 'la tache du matin n''y coupe pas non plus');
+ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
+UPDATE public.factures_mensuelles SET emise_le = now() - interval '4 days' WHERE profile_id = essai.eleve(7);
+ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
+UPDATE private.factures_en_attente_enseignant SET fini_le = now() - interval '4 days' WHERE fini_le IS NOT NULL;
+SELECT pg_temp.vrai(NOT private.acces_paye(essai.eleve(7)) OR pg_temp.factures(7) ~ 'm0:financee:0 m\+:a_financer', 'quatre jours apres, l''entree est fermee');
 
 -- 3. Paye, puis l'enseignant arrive au milieu du mois : l'ecart reste au solde, une seule fois.
 SELECT essai.regler(3, 'cs_test_trois');
@@ -182,17 +205,25 @@ SELECT pg_temp.vrai((SELECT total_mineur FROM public.factures_mensuelles WHERE p
 SELECT pg_temp.regler(false);
 SELECT essai.creer_eleve(n, 1, 'doit', 'ordinaire') FROM generate_series(13, 14) n;
 SELECT pg_temp.tourner(13), pg_temp.tourner(14);
-ALTER TABLE public.sessions DISABLE TRIGGER USER;
-INSERT INTO public.sessions (groupe_id, teacher_id, started_at, ended_at, status, session_type)
-SELECT essai.classe(14), essai.prof(14), essai.mois() - interval '10 days', essai.mois() - interval '10 days' + interval '1 hour', 'ended', 'child';
-ALTER TABLE public.sessions ENABLE TRIGGER USER;
-SELECT pg_temp.vrai((SELECT array_agg(eleve_id) FROM private.fac_impayes_sans_cours()) = ARRAY[essai.eleve(13)], 'reconnu : un seul mois sans cours');
+CREATE FUNCTION pg_temp.cours(n int, p_le timestamptz) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  ALTER TABLE public.sessions DISABLE TRIGGER USER;
+  INSERT INTO public.sessions (groupe_id, teacher_id, started_at, ended_at, status, session_type)
+  VALUES (essai.classe(n), essai.prof(n), p_le, p_le + interval '1 hour', 'ended', 'child');
+  ALTER TABLE public.sessions ENABLE TRIGGER USER;
+END $$;
+SELECT pg_temp.cours(14, essai.mois() - interval '10 days');
+SELECT pg_temp.vrai((SELECT array_agg(eleve_id) FROM private.fac_impayes_sans_cours() WHERE eleve_id IN (essai.eleve(13), essai.eleve(14))) = ARRAY[essai.eleve(13)], 'reconnu : un seul mois sans cours');
 SELECT pg_temp.regler(true);
-SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM pg_temp.avis(13)) AND EXISTS (SELECT 1 FROM pg_temp.avis(14))
-  AND (SELECT (payload ->> 'sans_cours')::int = 1 FROM public.audit_logs WHERE action = 'premier_paiement_allume' ORDER BY id DESC LIMIT 1), 'non reclame, compte au journal');
+SELECT pg_temp.vrai((SELECT (params ->> 'montant_mineur')::int FROM pg_temp.avis(13)) = 5500 AND (SELECT (params ->> 'montant_mineur')::int FROM pg_temp.avis(14)) = 11000
+  AND (SELECT (payload ->> 'sans_cours')::int FROM public.audit_logs WHERE action = 'premier_paiement_allume' ORDER BY id DESC LIMIT 1) >= 1,
+  'l''avis dit le seul mois en cours ; un mois ou un cours a ete donne reste du');
+
 -- Les vieux mois, et celui d'une ancienne classe fermee, annules a la main avec leur phrase : l'allumage ne demande alors que
 -- le mois en cours, depuis l'entree dans la classe d'aujourd'hui.
 SELECT pg_temp.regler(false);
+DO $$ BEGIN PERFORM private.fac_annuler_attente(id, 'essai') FROM public.factures_mensuelles WHERE profile_id = essai.eleve(13) AND mois = essai.mois() AND statut = 'a_financer'; END $$;
+DELETE FROM public.notifications WHERE destinataire = essai.titulaire(13);
 UPDATE public.groupe_membres SET left_at = essai.mois() - interval '3 days', left_by = 'a0000000-0000-4000-8000-000000000001', left_reason = 'essai' WHERE student_id = essai.eleve(13);
 INSERT INTO public.factures_mensuelles (profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur)
 VALUES (essai.eleve(13), essai.foyer(13), essai.mois(), (private.fac_politique_au(essai.mois())).version, 'USD', 1, '[]', 5500);
@@ -213,4 +244,122 @@ SELECT pg_temp.vrai((SELECT count(*) FROM pg_temp.avis(13)) = 1
   AND pg_temp.du(13) = (SELECT 5500 * count(*) FILTER (WHERE s.debut >= essai.mois() + interval '15 days') / count(*)
                           FROM private.rch_seances_mois(essai.classe(13, 2), essai.mois()) s),
   'vieux mois annules : seul le mois en cours, depuis la nouvelle classe : ' || pg_temp.factures(13));
+
+-- RELECTURE DU 01/01/2027, point par point (le 3 est plus haut).
+SELECT essai.creer_foyer(n) FROM generate_series(21, 40) n;
+-- 1. L'enseignant arrive avant tout cours manque : le mois suivant, le mois donne reste du, ou paye. Un second enseignant n'y change rien.
+SELECT essai.creer_eleve(n, 1, 'attente_classe', 'ordinaire') FROM generate_series(21, 22) n;
+SELECT essai.regler(22, 'cs_test_p1'); RESET ROLE;
+SELECT pg_temp.enseignant(n, 1, essai.mois()::timestamptz - interval '1 day') FROM generate_series(21, 22) n;
+SELECT pg_temp.vrai(pg_temp.factures(21) = 'm0:a_financer:5500' AND pg_temp.factures(22) = 'm0:financee:5500', '1 : aucun cours manque, rien a refaire');
+SELECT pg_temp.cours(n, essai.mois() + interval '2 days') FROM generate_series(21, 22) n;
+SELECT pg_temp.tourner(21), pg_temp.tourner(22);
+UPDATE public.sessions SET started_at = started_at - interval '1 month', ended_at = ended_at - interval '1 month' WHERE groupe_id IN (essai.classe(21), essai.classe(22));
+SELECT private.fac_emettre_facture(essai.eleve(n), essai.mois(), NULL) FROM generate_series(21, 22) n;
+SELECT pg_temp.vrai(pg_temp.factures(21) = 'm-:a_financer:5500 m0:a_financer:5500', '1, impaye, le mois suivant : la dette reste : ' || pg_temp.factures(21));
+SELECT pg_temp.vrai(pg_temp.factures(22) = 'm-:financee:5500 m0:a_financer:5500' AND essai.solde(22) = 0, '1, paye, le mois suivant : aucun mois gratuit : ' || pg_temp.factures(22));
+UPDATE private.cl_affectations_enseignant SET affecte_le = essai.mois() + interval '20 days' WHERE groupe_id IN (essai.classe(21), essai.classe(22));
+SELECT private.fac_refaire_apres_attente(essai.eleve(21)), private.fac_refaire_apres_attente(essai.eleve(22));
+SELECT private.fac_emettre_facture(essai.eleve(n), essai.mois(), NULL) FROM generate_series(21, 22) n;
+SELECT pg_temp.vrai(pg_temp.factures(21) = 'm-:a_financer:5500 m0:a_financer:5500' AND pg_temp.factures(22) = 'm-:financee:5500 m0:a_financer:5500', '1 : un second enseignant ne credite rien');
+
+-- 2. La classe ferme, ou l'eleve en sort, avant tout cours : rien n'est plus demande, ni relance, ni acces coupe. Paye : rien ne bouge.
+SELECT essai.creer_eleve(n, 1, 'attente_classe', 'ordinaire') FROM generate_series(23, 27) n;
+SELECT essai.regler(25, 'cs_test_p2'); RESET ROLE;
+SELECT pg_temp.enseignant(26, 1, essai.mois()::timestamptz - interval '1 day'); SELECT pg_temp.cours(26, essai.mois() + interval '1 day');
+SELECT pg_temp.enseignant(27, 1, essai.mois() + interval '15 days');
+CREATE FUNCTION pg_temp.sortir(n int, p_fermer boolean) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE public.groupe_membres SET left_at = essai.mois() + interval '27 days', left_by = 'a0000000-0000-4000-8000-000000000001', left_reason = 'essai' WHERE student_id = essai.eleve(n);
+  IF p_fermer THEN
+    UPDATE public.groupes SET ended_at = essai.mois() + interval '27 days', ended_by = 'a0000000-0000-4000-8000-000000000001', end_reason = 'essai' WHERE id = essai.classe(n);
+  END IF;
+END $$;
+SELECT pg_temp.sortir(n, n <> 24) FROM generate_series(23, 27) n;
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT pg_temp.vrai(pg_temp.factures(23) = 'm0:annulee:5500' AND pg_temp.factures(24) = 'm0:annulee:5500', '2 : classe fermee, ou eleve retire, avant tout cours : facture annulee');
+SELECT pg_temp.vrai(pg_temp.factures(25) = 'm0:financee:5500', '2 : ce qui est paye ne bouge pas (remboursement existant)');
+SELECT pg_temp.vrai(pg_temp.factures(26) = 'm0:a_financer:5500', '2 : un cours donne : la facture reste due');
+SELECT pg_temp.vrai(pg_temp.du(27) = 0, '2 : enseignant arrive, mais aucun cours : rien n''est du : ' || pg_temp.factures(27));
+SELECT private.fac_emission_planifiee(private.fac_aujourdhui()), private.fac_traiter_relances((essai.mois() + interval '20 days')::date);
+SELECT pg_temp.vrai(pg_temp.du(23) = 0 AND pg_temp.du(24) = 0 AND pg_temp.du(27) = 0 AND NOT EXISTS (SELECT 1 FROM public.notifications
+  WHERE evenement = 'acces_suspendu_paiement' AND destinataire IN (essai.titulaire(23), essai.titulaire(24), essai.titulaire(27))), '2 : le lendemain, rien ne renait, rien n''est coupe');
+
+-- 6. Deux enfants dans la meme classe, l'un a l'acces offert : l'annonce de la classe reste ; les deux payants : un avis chacun, pas plus.
+SELECT essai.creer_eleve(28, 1, 'attente_classe', 'ordinaire'), essai.creer_eleve(28, 2, 'demande', 'offert'), essai.creer_eleve(29, 1, 'attente_classe', 'ordinaire'), essai.creer_eleve(29, 2, 'demande', 'ordinaire');
+SET CONSTRAINTS ALL IMMEDIATE;
+DELETE FROM public.notifications WHERE destinataire IN (essai.titulaire(28), essai.titulaire(29));
+SELECT private.fac_notifier_premier(essai.eleve(n), private.fac_premier_params(essai.eleve(n))) FROM generate_series(28, 29) n;
+UPDATE public.groupe_membres SET joined_at = now() WHERE student_id IN (essai.eleve(28), essai.eleve(29));
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (essai.classe(28), essai.eleve(28, 2)), (essai.classe(29), essai.eleve(29, 2));
+INSERT INTO public.notifications (destinataire, evenement, params, destination)
+SELECT essai.titulaire(n), 'classe_creee', jsonb_build_object('groupe_id', essai.classe(n)), '/tuteur' FROM generate_series(28, 29) n;
+INSERT INTO public.notifications (destinataire, evenement, params, destination)
+SELECT essai.titulaire(28), 'tout_est_pret', jsonb_build_object('groupe_id', essai.classe(28), 'eleve_id', essai.eleve(28, k)), '/tuteur' FROM generate_series(1, 2) k;
+SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE evenement = 'classe_creee' AND destinataire = essai.titulaire(28)) = 1
+  AND (SELECT array_agg(params ->> 'eleve_id') FROM public.notifications WHERE evenement = 'tout_est_pret' AND destinataire = essai.titulaire(28)) = ARRAY[essai.eleve(28, 2)::text]
+  AND (SELECT count(*) FROM pg_temp.avis(28)) = 1, '6 : l''enfant a l''acces offert garde son annonce');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.notifications WHERE evenement = 'classe_creee' AND destinataire = essai.titulaire(29)) AND (SELECT count(*) FROM pg_temp.avis(29)) = 2,
+  '6 : deux payants : deux avis de paiement, aucun de plus');
+
+-- 7. Un eleve a jour passe dans une classe sans enseignant : seuls les creneaux passes sans enseignant sont credites, ce mois-ci et le suivant.
+SELECT essai.creer_eleve(n, 1, 'doit', 'ordinaire') FROM generate_series(30, 32) n;
+SELECT essai.regler(30, 'cs_test_p7a'), essai.regler(31, 'cs_test_p7b'); RESET ROLE;
+SELECT essai.creer_foyer(n + 21) FROM generate_series(30, 32) n;
+SELECT essai.creer_eleve(n + 21, 1, 'attente_classe', 'ordinaire') FROM generate_series(30, 32) n;
+CREATE FUNCTION pg_temp.passer(n int, k int, p_le timestamptz) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  SET CONSTRAINTS ALL DEFERRED;
+  UPDATE public.groupe_membres SET left_at = p_le, left_by = 'a0000000-0000-4000-8000-000000000001', left_reason = 'essai' WHERE student_id = essai.eleve(n);
+  INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at) VALUES (essai.classe(k), essai.eleve(n), p_le);
+  SET CONSTRAINTS ALL IMMEDIATE;
+END $$;
+SELECT pg_temp.passer(n, n + 21, essai.mois() + interval '8 days') FROM generate_series(30, 32) n;
+SELECT pg_temp.vrai(pg_temp.factures(30) = 'm0:financee:5500' AND pg_temp.attendus(30) = '[]' AND essai.offre(30) = 'rien a payer', '7 : rien n''est redemande pendant l''attente');
+CREATE FUNCTION pg_temp.manques(k int, p_de timestamptz, p_a timestamptz) RETURNS bigint LANGUAGE sql AS $$
+  SELECT ceil(5500::numeric * count(*) FILTER (WHERE s.debut >= p_de AND s.debut < p_a) / count(*))::bigint FROM private.rch_seances_mois(essai.classe(k), essai.mois()) s $$;
+SELECT pg_temp.enseignant(51, 1, essai.mois() + interval '22 days'); SELECT private.fac_emettre_facture(essai.eleve(30), essai.mois(), NULL);
+SELECT pg_temp.vrai(essai.solde(30) = pg_temp.manques(51, essai.mois() + interval '8 days', essai.mois() + interval '22 days') AND essai.solde(30) BETWEEN 1 AND 5499
+  AND pg_temp.factures(30) = 'm0:annulee:5500 m0:financee:' || (5500 - essai.solde(30)), '7, paye : les seuls creneaux sans enseignant : ' || pg_temp.factures(30));
+SELECT private.fac_emettre_facture(essai.eleve(30), essai.mois(), NULL), private.fac_refaire_apres_attente(essai.eleve(30));
+SELECT pg_temp.vrai(essai.solde(30) = pg_temp.manques(51, essai.mois() + interval '8 days', essai.mois() + interval '22 days'), '7 : une seule fois');
+SELECT pg_temp.enseignant(53, 1, essai.mois() + interval '22 days'); SELECT private.fac_emettre_facture(essai.eleve(32), essai.mois(), NULL);
+SELECT pg_temp.vrai(essai.solde(32) = 0 AND pg_temp.du(32) = 5500 - pg_temp.manques(53, essai.mois() + interval '8 days', essai.mois() + interval '22 days'), '7, impaye : la facture baisse : ' || pg_temp.factures(32));
+-- Le mois tourne pendant l'attente : le mois neuf n'est pas demande ; a l'arrivee, chaque mois perd ses creneaux manques.
+SELECT pg_temp.tourner(31);
+SELECT private.fac_emission_planifiee(private.fac_aujourdhui());
+SELECT pg_temp.vrai(pg_temp.factures(31) = 'm-:financee:5500', '7 : le mois tourne, rien de plus n''est demande : ' || pg_temp.factures(31));
+SELECT pg_temp.enseignant(52, 1, essai.mois() + interval '9 days'); SELECT private.fac_emettre_facture(essai.eleve(31), essai.mois(), NULL);
+SELECT pg_temp.vrai(pg_temp.factures(31) ~ '^m-:annulee:5500 m-:financee:[1-9][0-9]* m0:' AND (SELECT total_mineur FROM public.factures_mensuelles WHERE profile_id = essai.eleve(31) AND mois = essai.mois() AND statut <> 'annulee')
+    = 5500 - pg_temp.manques(52, essai.mois(), essai.mois() + interval '9 days'), '7, sur deux mois : ' || pg_temp.factures(31));
+SELECT pg_temp.vrai(5500 = essai.solde(31) + (SELECT sum(total_mineur) FROM public.factures_mensuelles WHERE profile_id = essai.eleve(31) AND statut = 'financee'), '7 : pas un centime cree ni perdu');
+
+-- 8. Allume, puis eteint : ce qui est note en attente reste protege, et credite a l'arrivee de l'enseignant.
+SELECT essai.creer_eleve(n, 1, 'attente_classe', 'ordinaire') FROM generate_series(33, 34) n;
+SELECT essai.regler(34, 'cs_test_p8'); RESET ROLE;
+SELECT pg_temp.regler(false);
+ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
+UPDATE public.factures_mensuelles SET emise_le = now() - interval '15 days' WHERE profile_id = essai.eleve(33);
+ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
+SELECT private.fac_traiter_relances((essai.mois() + interval '20 days')::date);
+SELECT private.fac_traiter_relances((essai.mois() + interval '27 days')::date);
+SELECT pg_temp.vrai(NOT private.fac_eleve_suspendu(essai.eleve(33)) AND private.acces_paye(essai.eleve(33)) AND essai.offre(34) = 'rien a payer', '8 : eteint, ni coupure, ni second paiement propose');
+SELECT pg_temp.enseignant(34, 1, essai.mois() + interval '15 days');
+SELECT pg_temp.vrai(essai.solde(34) = 5500 - pg_temp.part(34, essai.mois() + interval '15 days', 5500) AND essai.solde(34) > 0, '8 : eteint, le credit arrive quand meme');
+SELECT pg_temp.sortir(33, true); SET CONSTRAINTS ALL IMMEDIATE;
+SELECT pg_temp.vrai(pg_temp.du(33) = 0, '8 : eteint, la classe ferme : rien n''est du');
+SELECT pg_temp.regler(true);
+
+-- 9. Deux mois payables d'un coup : le mois d'attente n'est jamais compte deux fois.
+INSERT INTO public.app_config (key, value) VALUES ('paiement.mois_max', '2') ON CONFLICT (key) DO UPDATE SET value = '2';
+SELECT essai.creer_eleve(35, 1, 'attente_classe', 'ordinaire');
+SELECT pg_temp.vrai(private.rch_mois_max() = 2 AND (SELECT array_agg(montant) FROM private.rch_options(essai.eleve(35))) = ARRAY[5500::bigint], '9 : un seul montant propose, 55');
+SELECT essai.regler(35, 'cs_test_p9'); RESET ROLE;
+SELECT pg_temp.vrai(pg_temp.factures(35) = 'm0:financee:5500' AND essai.solde(35) = 0 AND NOT EXISTS (SELECT 1 FROM private.rch_options(essai.eleve(35))), '9 : paye, plus rien n''est propose');
+UPDATE public.app_config SET value = '1' WHERE key = 'paiement.mois_max';
+
+-- La somme va au titulaire seul ; le second adulte garde l'avis de la classe.
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.notifications WHERE evenement = 'paiement_relance' AND params ->> 'portee' = 'premier' AND destinataire IN (SELECT essai.second(n) FROM generate_series(1, 60) n)),
+  'aucun avis de premier paiement au second adulte');
 ROLLBACK;
