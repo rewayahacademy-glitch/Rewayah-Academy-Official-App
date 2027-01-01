@@ -2640,7 +2640,8 @@
           "seanceAnnulee": "أُلغيت الحصة",
           "demandeAnnulee": "أُلغي الطلب",
           "sansEleve": "سُجِّل الغياب، دون استخلاف"
-        }
+        },
+        "ouvrirContexteSansRecherche": "لن يُبحث عن بديل. ستحدد الأكاديمية موعدًا جديدًا."
       },
       "remplacement": {
         "titre": "تولي هذا الاستخلاف؟",
@@ -9699,7 +9700,9 @@
         "classePaiementRegle": "ضبط دفع فصل"
       },
       "alertesAllumees": "⁨{classe}⁩: التنبيهات مفعّلة",
-      "alertesEteintes": "⁨{classe}⁩: التنبيهات متوقفة"
+      "alertesEteintes": "⁨{classe}⁩: التنبيهات متوقفة",
+      "paiementDemande": "⁨{classe}⁩: الدفع مطلوب",
+      "paiementNonDemande": "⁨{classe}⁩: الدفع غير مطلوب"
     },
     "observations": {
       "titre": "المتابعات",

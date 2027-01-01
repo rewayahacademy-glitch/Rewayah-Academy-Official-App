@@ -3,7 +3,7 @@
 -- cette classe. Ce qui est deja paye ne bouge pas ; la facture encore a payer du mois en cours (ou d'un mois a venir) est
 -- annulee avec sa phrase, jamais effacee ; une dette d'un mois passe reste ecrite. Rallume : l'emission du matin reprend.
 --
--- UNE SEULE REGLE : private.paiement_non_demande(eleve), lue par
+-- UNE SEULE REGLE : private.sans_paiement(eleve), lue par
 --   private.cl_adhesion_facturable (la seule porte de l'emission d'une facture),
 --   private.fac_bourse_couvre     (la seule porte des relances, des rappels, des coupures et de l'entree en salle),
 --   private.rch_dette, private.rch_options, private.bf1_finance_profil (ce que la famille lit et peut payer).
@@ -24,7 +24,7 @@ $$;
 REVOKE ALL ON FUNCTION private.classe_paiement(uuid) FROM PUBLIC, anon, authenticated;
 
 -- La classe d'aujourd'hui de l'eleve ne demande pas de paiement. Dans deux classes, une seule qui le demande suffit.
-CREATE OR REPLACE FUNCTION private.paiement_non_demande(p_profil uuid)
+CREATE OR REPLACE FUNCTION private.sans_paiement(p_profil uuid)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -32,13 +32,13 @@ AS $$
                      FROM public.groupe_membres m JOIN public.groupes g ON g.id = m.groupe_id
                     WHERE m.student_id = p_profil AND m.left_at IS NULL AND g.ended_at IS NULL), false);
 $$;
-REVOKE ALL ON FUNCTION private.paiement_non_demande(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.sans_paiement(uuid) FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION private.cl_adhesion_facturable(p_profil uuid, p_mois date)
 RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT NOT private.paiement_non_demande(p_profil) AND EXISTS (
+  SELECT NOT private.sans_paiement(p_profil) AND EXISTS (
     SELECT 1 FROM public.groupe_membres m
       JOIN public.groupes g ON g.id = m.groupe_id
      WHERE m.student_id = p_profil
@@ -56,7 +56,7 @@ AS $$
                   WHERE b.profile_id = p_profil AND b.retiree_le IS NULL
                     AND b.pour_mille >= 1000
                     AND b.mois_debut <= p_mois AND b.mois_fin >= p_mois)
-      OR private.paiement_non_demande(p_profil);
+      OR private.sans_paiement(p_profil);
 $$;
 
 -- Une condition de plus dans trois lectures installees, relues telles qu'elles sont : le texte attendu absent ou en double,
@@ -81,14 +81,14 @@ REVOKE ALL ON FUNCTION private.lot1_inserer(regprocedure, text, text) FROM PUBLI
 
 SELECT private.lot1_inserer('private.rch_dette(uuid)'::regprocedure,
   'AND private.pause_mois(p_profil, v_m0) = ''du''  -- PAUSE',
-  'AND NOT private.paiement_non_demande(p_profil)  -- 31/12/2026
+  'AND NOT private.sans_paiement(p_profil)  -- 31/12/2026
      AND private.pause_mois(p_profil, v_m0) = ''du''  -- PAUSE');
 SELECT private.lot1_inserer('private.rch_options(uuid)'::regprocedure,
   'IF v_avance_max = 0 THEN',
-  'IF v_avance_max = 0 OR private.paiement_non_demande(p_profil) THEN');
+  'IF v_avance_max = 0 OR private.sans_paiement(p_profil) THEN');
 SELECT private.lot1_inserer('private.bf1_finance_profil(uuid)'::regprocedure,
   'IF v_next.id IS NULL AND v_pol.version IS NOT NULL THEN',
-  'IF v_next.id IS NULL AND v_pol.version IS NOT NULL AND NOT private.paiement_non_demande(p_profil) THEN');
+  'IF v_next.id IS NULL AND v_pol.version IS NOT NULL AND NOT private.sans_paiement(p_profil) THEN');
 
 CREATE OR REPLACE FUNCTION public.reglages_classe(p_classe uuid)
 RETURNS jsonb
@@ -146,7 +146,7 @@ BEGIN
   IF NOT p_demande THEN
     FOR v_eleve IN SELECT m.student_id FROM public.groupe_membres m
                     WHERE m.groupe_id = p_classe AND m.left_at IS NULL ORDER BY m.student_id LOOP
-      CONTINUE WHEN NOT private.paiement_non_demande(v_eleve);
+      CONTINUE WHEN NOT private.sans_paiement(v_eleve);
       -- Le verrou du financement : aucun paiement ne finance ces factures pendant le geste.
       PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('financement:' || v_eleve::text, 0));
       UPDATE public.factures_mensuelles f
@@ -160,7 +160,8 @@ BEGIN
     END LOOP;
   END IF;
   PERFORM public.log_sensitive_access('classe_paiement_regle', 'groupes', p_classe::text,
-    pg_catalog.jsonb_build_object('avant', v_avant, 'apres', p_demande, 'factures_annulees', v_annulees));
+    pg_catalog.jsonb_build_object('avant', v_avant, 'apres', p_demande, 'factures_annulees', v_annulees,
+      'classe', (SELECT nullif(pg_catalog.btrim(g.libelle), '') FROM public.groupes g WHERE g.id = p_classe)));
   RETURN public.reglages_classe(p_classe);
 END;
 $$;

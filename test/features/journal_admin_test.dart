@@ -484,6 +484,13 @@ void main() {
       expect(alertes(false), 'Al-Falah\u00a0: alertes éteintes');
       expect(alertes(true), 'Al-Falah\u00a0: alertes allumées');
       expect(alertes(null), isEmpty);
+      expect(
+        resumeDetails(<String, dynamic>{
+          'classe': 'Al-Falah',
+          'apres': false,
+        }, evenement: 'classe_paiement_regle'),
+        'Al-Falah\u00a0: paiement non demandé',
+      );
       expect(libelleCible('sessions'), t.admin.journal.cibles.sallePassages);
       expect(libelleCible('table_du_futur'), isEmpty);
     });

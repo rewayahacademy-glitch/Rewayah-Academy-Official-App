@@ -1128,8 +1128,8 @@ List<Override> _surchargesAppReelle() => <Override>[
     DeclarationAbsenceSupabase(Supabase.instance.client),
   ),
   // Avant le geste, le titulaire lit si un eleve peut entrer.
-  lectureSansEleveProvider.overrideWithValue(
-    LectureSansEleveSupabase(Supabase.instance.client),
+  lectureSuiteAbsenceProvider.overrideWithValue(
+    LectureSuiteAbsenceSupabase(Supabase.instance.client),
   ),
   // « Ses eleves » : un fait d'enseignement au plus par eleve.
   lectureElevesASavoirProvider.overrideWithValue(

@@ -9018,6 +9018,8 @@ class _Traductions$admin$journal$en extends Traductions$admin$journal$fr {
 	);
 	@override String alertesAllumees({required Object classe}) => '${classe}: alerts on';
 	@override String alertesEteintes({required Object classe}) => '${classe}: alerts off';
+	@override String paiementDemande({required Object classe}) => '${classe}: payment required';
+	@override String paiementNonDemande({required Object classe}) => '${classe}: payment not required';
 }
 
 // Path: admin.observations
@@ -26503,6 +26505,7 @@ class _Traductions$enseignant$journee$absence$en extends Traductions$enseignant$
 	@override String get echec => 'The request did not go through. Try again in a moment.';
 	@override String get sansElevePhrase => 'No student can enter this session: it is not offered to any replacement. If nothing changes, it will be cancelled, without postponement.';
 	@override late final _Traductions$enseignant$journee$absence$etats$en etats = _Traductions$enseignant$journee$absence$etats$en._(_root);
+	@override String get ouvrirContexteSansRecherche => 'No replacement will be sought. The academy will set a new date.';
 }
 
 // Path: enseignant.journee.remplacement

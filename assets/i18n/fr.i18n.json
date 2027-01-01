@@ -8123,7 +8123,9 @@
         "other": "{nombre} entrées ne correspondent plus à leur empreinte, à partir de la n° {entree}. Quelque chose a touché la base en dehors de l'application."
       },
       "alertesAllumees": "{classe} : alertes allumées",
-      "alertesEteintes": "{classe} : alertes éteintes"
+      "alertesEteintes": "{classe} : alertes éteintes",
+      "paiementDemande": "{classe} : paiement demandé",
+      "paiementNonDemande": "{classe} : paiement non demandé"
     },
     "observations": {
       "titre": "Observations",
@@ -12457,7 +12459,8 @@
           "seanceAnnulee": "Séance annulée",
           "demandeAnnulee": "Demande annulée",
           "sansEleve": "Absence enregistrée, sans remplacement"
-        }
+        },
+        "ouvrirContexteSansRecherche": "Aucun remplaçant ne sera recherché. L'académie fixera une nouvelle date."
       },
       "remplacement": {
         "titre": "Assurer ce remplacement\u00a0?",

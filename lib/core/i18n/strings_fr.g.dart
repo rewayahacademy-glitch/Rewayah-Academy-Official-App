@@ -18677,6 +18677,12 @@ class Traductions$admin$journal$fr {
 
 	/// fr: '{classe} : alertes éteintes'
 	String alertesEteintes({required Object classe}) => '${classe} : alertes éteintes';
+
+	/// fr: '{classe} : paiement demandé'
+	String paiementDemande({required Object classe}) => '${classe} : paiement demandé';
+
+	/// fr: '{classe} : paiement non demandé'
+	String paiementNonDemande({required Object classe}) => '${classe} : paiement non demandé';
 }
 
 // Path: admin.observations
@@ -54454,6 +54460,9 @@ class Traductions$enseignant$journee$absence$fr {
 	String get sansElevePhrase => 'Aucun élève ne peut entrer dans cette séance : elle n\'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.';
 
 	late final Traductions$enseignant$journee$absence$etats$fr etats = Traductions$enseignant$journee$absence$etats$fr.internal(_root);
+
+	/// fr: 'Aucun remplaçant ne sera recherché. L'académie fixera une nouvelle date.'
+	String get ouvrirContexteSansRecherche => 'Aucun remplaçant ne sera recherché. L\'académie fixera une nouvelle date.';
 }
 
 // Path: enseignant.journee.remplacement

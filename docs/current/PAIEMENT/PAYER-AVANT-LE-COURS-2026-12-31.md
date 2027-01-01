@@ -26,10 +26,10 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
 
 L'allumage écrit sa date (`paiement.premier_avant_cours_depuis`), prévient les familles et laisse une ligne
 `premier_paiement_allume` au journal (combien de familles prévenues, combien d'échecs). Avant : un vrai paiement abouti, les
-migrations `20261226401000` à `20261226401200` installées, et l'interrupteur « Paiement demandé » éteint sur les classes qui
+migrations `20261226401000` à `20261226401300` installées, et l'interrupteur « Paiement demandé » éteint sur les classes qui
 ne doivent rien demander. Éteindre : la même écriture avec `'false'` ; plus rien ne se ferme.
 
-**La règle d'une classe sans paiement** : `private.paiement_non_demande(eleve)`, lue par l'émission des factures, les
+**La règle d'une classe sans paiement** : `private.sans_paiement(eleve)`, lue par l'émission des factures, les
 relances, les coupures et ce que la famille lit. Éteindre annule, avec sa phrase, la facture encore à payer du mois en cours ;
 une dette d'un mois passé reste écrite, sans relance ni coupure. Rallumer demande le mois en cours. Non tranché : un frère
 ou une sœur dans une classe sans paiement garde son rang de famille, donc la remise des autres ne bouge pas.

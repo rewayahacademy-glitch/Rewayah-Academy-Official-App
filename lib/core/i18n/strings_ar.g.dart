@@ -9032,6 +9032,8 @@ class _Traductions$admin$journal$ar extends Traductions$admin$journal$fr {
 	@override late final _Traductions$admin$journal$evenements$ar evenements = _Traductions$admin$journal$evenements$ar._(_root);
 	@override String alertesAllumees({required Object classe}) => '⁨${classe}⁩: التنبيهات مفعّلة';
 	@override String alertesEteintes({required Object classe}) => '⁨${classe}⁩: التنبيهات متوقفة';
+	@override String paiementDemande({required Object classe}) => '⁨${classe}⁩: الدفع مطلوب';
+	@override String paiementNonDemande({required Object classe}) => '⁨${classe}⁩: الدفع غير مطلوب';
 }
 
 // Path: admin.observations
@@ -21439,6 +21441,7 @@ class _Traductions$enseignant$journee$absence$ar extends Traductions$enseignant$
 	@override String get echec => 'لم يكتمل الطلب. أعد المحاولة بعد لحظة.';
 	@override String get sansElevePhrase => 'لا يستطيع أي طالب دخول هذه الحصة: لن تُعرض على أي بديل. إن لم يتغير شيء فستُلغى دون تأجيل.';
 	@override late final _Traductions$enseignant$journee$absence$etats$ar etats = _Traductions$enseignant$journee$absence$etats$ar._(_root);
+	@override String get ouvrirContexteSansRecherche => 'لن يُبحث عن بديل. ستحدد الأكاديمية موعدًا جديدًا.';
 }
 
 // Path: enseignant.journee.remplacement
