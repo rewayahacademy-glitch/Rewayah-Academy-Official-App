@@ -35,6 +35,9 @@ export function amorcerClasse({ n = 12, etiquette = '', enseignant = COMPTES.ens
   const k = Date.now() % 1000000;
   const prof = sql(`select id from auth.users where email = '${enseignant}'`);
   if (!prof) throw new Error(`enseignant introuvable : ${enseignant} (lancer tool/e2e/amorcer.sh)`);
+  // Un nom qui porte un chiffre (« E2E ») arrete l'enseignant sur « Votre nom
+  // est à corriger », avant la salle.
+  sql(`update public.profiles set first_name = 'Enseignant', last_name = 'Banc' where id = '${prof}' and first_name ~ '[0-9]'`);
   const nom = `E2E Banc ${etiquette || k}`;
   const classe = sql(`insert into public.groupes (teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
     values ('${prof}', 'enfant', ${Math.min(6, Math.max(n, 5))}, '${nom}',

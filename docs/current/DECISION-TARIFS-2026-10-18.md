@@ -24,9 +24,11 @@ Pour une classe « groupe » planifiée plus courte que la formule (60 minutes e
 | Adulte, 90 min | 2,36 $ | 30,68 $ | inchangé |
 
 - **Arbitrage du pilote, 01/01/2027** (le directeur n'en parle pas) : entre 45 et 90 minutes, un adulte vaut le taux adulte à la durée planifiée, jamais moins que le cours d'un enfant, jamais plus que le cours adulte de 90 minutes.
+- **Sous 30 minutes** (arbitrage du pilote, 01/01/2027 : 30 est la plus petite durée citée par le directeur) : en proportion, 15 minutes valent 0,95 $. C'est un réglage, `paie.cours_entier_minimum_minutes` (1 à 60) ; absent ou illisible, la séance part à la direction.
+- **Les durées de référence** (60 et 90 minutes) sont gardées avec la date d'effet : baisser plus tard la durée des séances dans les réglages ne baisse pas la valeur d'un cours ; la monter la monte, le plus favorable à l'enseignant.
 - **Tenu en partie** : en proportion de la durée planifiée. La présence qui donne droit au cours entier est alors les trois quarts de cette durée (23 minutes sur 30, 34 sur 45), jamais plus que les réglages de la direction (45 et 70).
 - **Ne changent pas** : un cours à la durée de la formule ou plus long, un élève absent (moitié si son mois est payé), la preuve d'une classe vide, le partage entre remplaçants, la caisse, un montant fixé par la direction, le prix des familles.
-- **Effet** : les séances dont l'heure de début suit l'installation ; rien d'écrit n'est recompté. Migration `20261226402400_un_cours_donne_se_paie_plein.sql`, garde `scenarios_cours_donne_paie_plein.sql`.
+- **Effet** : les séances dont l'heure de début suit l'installation ; rien d'écrit n'est recompté. Si la base est un jour restaurée puis la migration rejouée, la date d'effet est celle du rejeu : la remettre à la date d'origine. Migration `20261226402400_un_cours_donne_se_paie_plein.sql`, garde `scenarios_cours_donne_paie_plein.sql`.
 - **Pas encore codé : l'adulte au format « cours individuel »** (aucun en production). La phrase du directeur vaut aussi pour lui, mais le contrat signé lui promet 47 % du prix de ce cours, et rien ne dit que faire d'un prix fixé à la main. À trancher avant le premier cours.
 - **Ouvert** : le guide compte 3 cours par semaine. Aucun plafond n'existe : une classe planifiée à 4, 5 ou 6 cours courts par semaine paie chacun plein (environ 33 $, 41 $ et 49 $ par élève et par mois ; un enfant paie 55 $). Au directeur de dire s'il veut une limite. Les phrases des contrats sur la durée qui suffit sont aussi à trancher.
 

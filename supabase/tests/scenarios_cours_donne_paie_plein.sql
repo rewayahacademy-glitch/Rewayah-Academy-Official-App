@@ -28,10 +28,10 @@ ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciale
 ALTER TABLE public.politique_paie_effet DISABLE TRIGGER politique_paie_effet_immuable;
 UPDATE public.politique_paie_effet SET date_effet_paie = pg_temp.mois() WHERE politique_version = 'v2.3.0';
 ALTER TABLE public.politique_paie_effet ENABLE TRIGGER politique_paie_effet_immuable;
--- La regle vaut depuis le 3 du mois de l'essai : les seances du 1er et du 2 sont d'avant. (Absente avant la migration.)
+-- La regle vaut depuis le 2 du mois de l'essai : les seances du 1er sont d'avant. (Absente avant la migration.)
 DO $$ BEGIN
   IF to_regclass('private.paie_cours_entier') IS NOT NULL THEN
-    EXECUTE 'UPDATE private.paie_cours_entier SET depuis = pg_temp.mois() + interval ''2 days''';
+    EXECUTE 'UPDATE private.paie_cours_entier SET depuis = pg_temp.mois() + interval ''1 day''';
   END IF;
 END $$;
 
@@ -58,8 +58,8 @@ INSERT INTO public.factures_mensuelles (profile_id, household_id, mois, politiqu
 VALUES (pg_temp.u('14'), pg_temp.u('9'), pg_temp.mois(), 'v2.3.0', 'USD', 1, '[]'::jsonb, 5500, 'a_financer');
 SELECT private.fac_financer_profil(pg_temp.u('14'));
 
-CREATE TEMP TABLE cas (n int PRIMARY KEY, dit text, classe text, prevu int, tenu int, remplacante int, presents text[], absents text[], jour int, attendu bigint);
-INSERT INTO cas VALUES
+CREATE TEMP TABLE cas (n int PRIMARY KEY, dit text, classe text, prevu int, tenu int, remplacante int, presents text[], absents text[], jour int, attendu bigint, phase int NOT NULL DEFAULT 0);
+INSERT INTO cas(n, dit, classe, prevu, tenu, remplacante, presents, absents, jour, attendu) VALUES
  (1,  'enfant 30 min, 1 eleve',                         '31', 30, 30, 0, '{11}',       '{}',   3, 190),
  (2,  'enfant 45 min, 1 eleve',                         '31', 45, 45, 0, '{11}',       '{}',   3, 190),
  (3,  'enfant 60 min, 1 eleve',                         '31', 60, 60, 0, '{11}',       '{}',   3, 190),
@@ -87,10 +87,25 @@ INSERT INTO cas VALUES
  (26, 'adulte 75 min : son taux depasse l''enfant',       '32', 75, 75, 0, '{21}',       '{}',   9, 196),
  (27, 'adulte 60 min, tenu a moitie (30)',              '32', 60, 30, 0, '{21}',       '{}',   9, 95),
  (28, 'adulte 30 min, commence avant la regle',         '32', 30, 30, 0, '{21}',       '{}',   1, 79),
+ (29, 'enfant 15 min : sous 30, la moitie',            '31', 15, 15, 0, '{11}',       '{}',   2, 95),
+ (30, 'enfant 20 min : 20/30',                         '31', 20, 20, 0, '{11}',       '{}',   2, 127),
+ (31, 'enfant 29 min : 29/30',                         '31', 29, 29, 0, '{11}',       '{}',   2, 184),
+ (32, 'adulte 15 min : comme un enfant',               '32', 15, 15, 0, '{21}',       '{}',   2, 95),
  (23, 'enfant 45 min, commence avant la regle',         '31', 45, 45, 0, '{11}',       '{}',   1, 143);
 -- Un mois du guide : 13 cours, un enfant a 45 minutes, un adulte a 30 minutes.
-INSERT INTO cas SELECT 100 + i, 'mois enfant', '31', 45, 45, 0, '{11}', '{}', 9 + i, 190 FROM generate_series(1,13) i;
-INSERT INTO cas SELECT 200 + i, 'mois adulte', '32', 30, 30, 0, '{21}', '{}', 9 + i, 190 FROM generate_series(1,13) i;
+INSERT INTO cas(n, dit, classe, prevu, tenu, remplacante, presents, absents, jour, attendu) SELECT 100 + i, 'mois enfant', '31', 45, 45, 0, '{11}', '{}', 9 + i, 190 FROM generate_series(1,13) i;
+INSERT INTO cas(n, dit, classe, prevu, tenu, remplacante, presents, absents, jour, attendu) SELECT 200 + i, 'mois adulte', '32', 30, 30, 0, '{21}', '{}', 9 + i, 190 FROM generate_series(1,13) i;
+-- Les reglages changent apres l'installation (phases 1 a 3, fermees plus bas).
+INSERT INTO cas VALUES
+ (41, 'duree baissee a 45 et 60 : enfant 45 min',       '31', 45, 45, 0, '{11}', '{}', 24, 190, 1),
+ (42, 'duree baissee : enfant 60 min',                  '31', 60, 60, 0, '{11}', '{}', 24, 190, 1),
+ (43, 'duree baissee : adulte 90 min',                  '32', 90, 90, 0, '{21}', '{}', 24, 236, 1),
+ (44, 'duree baissee : adulte 45 min',                  '32', 45, 45, 0, '{21}', '{}', 24, 190, 1),
+ (45, 'duree montee a 75 et 120 : enfant 45 min',       '31', 45, 45, 0, '{11}', '{}', 25, 238, 2),
+ (46, 'duree montee : enfant 60 min',                   '31', 60, 60, 0, '{11}', '{}', 25, 238, 2),
+ (47, 'duree montee : adulte 90 min',                   '32', 90, 90, 0, '{21}', '{}', 25, 238, 2),
+ (48, 'plus petit cours illisible : enfant 45 min',     '31', 45, 45, 0, '{11}', '{}', 26, NULL, 3),
+ (49, 'plus petit cours illisible : enfant 60 min',     '31', 60, 60, 0, '{11}', '{}', 26, 190, 3);
 
 CREATE FUNCTION pg_temp.s(n int) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT pg_temp.u((1000 + n)::text) $$;
 -- Chaque cas a son heure : jamais deux seances de l'enseignante en meme temps.
@@ -113,12 +128,17 @@ SELECT s.id, x.qui, x.t::public.session_event_type, s.started_at + x.m * interva
     UNION ALL SELECT pg_temp.u(e), 'joined', 0 FROM unnest(c.presents) e
     UNION ALL SELECT pg_temp.u(e), 'left', c.prevu FROM unnest(c.presents) e) x
  ORDER BY c.n, x.m, x.t;
-ALTER TABLE public.sessions DISABLE TRIGGER sessions_tresorerie_timestamps;
-UPDATE public.sessions SET status = 'preflight' WHERE id IN (SELECT pg_temp.s(n) FROM cas);
-UPDATE public.sessions SET status = 'in_progress' WHERE id IN (SELECT pg_temp.s(n) FROM cas);
-UPDATE public.sessions SET finance_started_at = started_at, finance_ended_at = ended_at, status = 'ended' WHERE id IN (SELECT pg_temp.s(n) FROM cas);
-ALTER TABLE public.sessions ENABLE TRIGGER sessions_tresorerie_timestamps;
-SELECT public.remuneration_due_seance(pg_temp.s(n)) FROM cas;
+CREATE FUNCTION pg_temp.fermer(p_phase int) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  ALTER TABLE public.sessions DISABLE TRIGGER sessions_tresorerie_timestamps;
+  UPDATE public.sessions SET status = 'preflight' WHERE id IN (SELECT pg_temp.s(n) FROM cas WHERE phase = p_phase);
+  UPDATE public.sessions SET status = 'in_progress' WHERE id IN (SELECT pg_temp.s(n) FROM cas WHERE phase = p_phase);
+  UPDATE public.sessions SET finance_started_at = started_at, finance_ended_at = ended_at, status = 'ended'
+   WHERE id IN (SELECT pg_temp.s(n) FROM cas WHERE phase = p_phase);
+  ALTER TABLE public.sessions ENABLE TRIGGER sessions_tresorerie_timestamps;
+  PERFORM public.remuneration_due_seance(pg_temp.s(n)) FROM cas WHERE phase = p_phase;
+END $$;
+SELECT pg_temp.fermer(0);
 
 -- L'individuel : son taux vient du prix du mois et de ses creneaux ; le montant est taux x minutes / 60, comme avant.
 UPDATE cas c SET attendu = round(private.ind_taux_heure(pg_temp.u('33'), 'v2.3.0', private.ind_prix(pg_temp.u('33'), pg_temp.mois()))
@@ -132,13 +152,13 @@ SELECT c.*, m.montant_minor AS paye, mo.minutes_payees, mo.duree_due_minutes AS 
        AND m.regle = 'remuneration_due' AND m.coffre = 'paie_a_decaisser' AND m.sens = 'entree'
   LEFT JOIN public.paie_seances_motifs mo ON mo.session_id = pg_temp.s(c.n);
 \o
-SELECT n, dit, prevu, tenu + remplacante AS tenu, suffit, minutes_payees, paye, attendu, partage FROM vu WHERE n < 100 ORDER BY n;
+SELECT n, dit, prevu, tenu + remplacante AS tenu, suffit, minutes_payees, paye, attendu, partage FROM vu WHERE n < 100 AND phase = 0 ORDER BY n;
 SELECT dit, count(*) AS cours, sum(paye) AS total_cents, 'environ 24 $' AS guide_enfant
   FROM vu WHERE n >= 100 GROUP BY dit ORDER BY dit DESC;
 \o /dev/null
 
-SELECT pg_temp.vrai(paye IS NOT DISTINCT FROM attendu, format('%s : paye %s, attendu %s', dit, paye, attendu)) FROM vu ORDER BY n;
-SELECT pg_temp.vrai(somme_eleves = paye, format('%s : les parts des eleves font le montant', dit)) FROM vu;
+SELECT pg_temp.vrai(paye IS NOT DISTINCT FROM attendu, format('%s : paye %s, attendu %s', dit, paye, attendu)) FROM vu WHERE phase = 0 ORDER BY n;
+SELECT pg_temp.vrai(somme_eleves = paye, format('%s : les parts des eleves font le montant', dit)) FROM vu WHERE phase = 0;
 SELECT pg_temp.vrai((SELECT partage FROM vu WHERE n = 16) = '63 + 127', 'partage : 63 et 127, selon les minutes de chacune');
 SELECT pg_temp.vrai((SELECT sum(paye) FROM vu WHERE n BETWEEN 101 AND 113) = 2470 AND (SELECT sum(paye) FROM vu WHERE n BETWEEN 201 AND 213) = 2470,
   '13 cours : 24,70 $ par enfant, et autant par adulte a 30 minutes');
@@ -148,18 +168,46 @@ SELECT pg_temp.vrai((SELECT minutes_payees = 45 AND suffit = 34 FROM vu WHERE n 
 -- L'estimation de la direction et la relecture de la duree payee suivent le meme calcul.
 SELECT pg_temp.vrai(e.montant = v.paye, format('%s : estimation de la direction %s, paye %s', v.dit, e.montant, v.paye))
   FROM vu v CROSS JOIN LATERAL private.h1s_due_estimee(pg_temp.s(v.n), private.pai_politique_au(pg_temp.mois()), (v.tenu + v.remplacante)::numeric) e
- WHERE v.n <> 19;
-CREATE TEMP TABLE empreinte AS SELECT md5(string_agg(v::text, '|' ORDER BY v.n)) AS e FROM vu v;
+ WHERE v.n <> 19 AND v.phase = 0;
+CREATE TEMP TABLE empreinte AS SELECT md5(string_agg(v::text, '|' ORDER BY v.n)) AS e FROM vu v WHERE v.phase = 0;
 UPDATE public.paie_seances_motifs SET minutes_payees = NULL WHERE session_id IN (pg_temp.s(2), pg_temp.s(7), pg_temp.s(14), pg_temp.s(23));
 SELECT pg_temp.vrai(private.pai_minutes_payees(pg_temp.s(x.n), private.pai_politique_au(pg_temp.mois())) = x.m, format('duree payee relue, cas %s', x.n))
   FROM (VALUES (2, 45), (7, 30), (14, 22), (23, 45)) x(n, m);
 UPDATE public.paie_seances_motifs mo SET minutes_payees = x.m FROM (VALUES (2, 45), (7, 30), (14, 22), (23, 45)) x(n, m) WHERE mo.session_id = pg_temp.s(x.n);
 -- Rejoue : rien d'ecrit ne bouge, meme si la date d'effet ou la regle changeait ensuite.
-SELECT public.remuneration_due_seance(pg_temp.s(n)) FROM cas;
-SELECT private.h1s_traiter_seance(pg_temp.s(n), NULL, 'essai') FROM cas;
-SELECT pg_temp.vrai((SELECT md5(string_agg(v::text, '|' ORDER BY v.n)) FROM vu v) = (SELECT e FROM empreinte), 'rejoue : rien d''ecrit ne change');
+SELECT public.remuneration_due_seance(pg_temp.s(n)) FROM cas WHERE phase = 0;
+SELECT private.h1s_traiter_seance(pg_temp.s(n), NULL, 'essai') FROM cas WHERE phase = 0;
+SELECT pg_temp.vrai((SELECT md5(string_agg(v::text, '|' ORDER BY v.n)) FROM vu v WHERE v.phase = 0) = (SELECT e FROM empreinte), 'rejoue : rien d''ecrit ne change');
 SELECT pg_temp.vrai((SELECT count(*) FROM public.tresorerie_mouvements m JOIN cas c ON m.source_id = pg_temp.s(c.n)::text
-                      WHERE m.source_type = 'prestation' AND m.regle = 'remuneration_due') = (SELECT count(*) FROM cas), 'une seule paie par seance');
+                      WHERE m.source_type = 'prestation' AND m.regle = 'remuneration_due') = (SELECT count(*) FROM cas WHERE phase = 0), 'une seule paie par seance');
+
+-- Le plus petit cours paye plein est un reglage, garde comme les autres.
+DO $$ BEGIN
+  UPDATE public.app_config SET value = '61' WHERE key = 'paie.cours_entier_minimum_minutes';
+  RAISE EXCEPTION 'ROUGE : 61 minutes accepte';
+EXCEPTION WHEN invalid_parameter_value THEN NULL; END $$;
+-- Les durees baissent : un cours ne perd rien. Elles montent : il gagne (le plus favorable a l'enseignant).
+UPDATE public.app_config SET value = CASE key WHEN 'seance.duree_minutes_enfant' THEN '45'::jsonb ELSE '60'::jsonb END
+ WHERE key IN ('seance.duree_minutes_enfant', 'seance.duree_minutes_adulte');
+SELECT pg_temp.fermer(1);
+UPDATE public.app_config SET value = CASE key WHEN 'seance.duree_minutes_enfant' THEN '75'::jsonb ELSE '120'::jsonb END
+ WHERE key IN ('seance.duree_minutes_enfant', 'seance.duree_minutes_adulte');
+SELECT pg_temp.fermer(2);
+UPDATE public.app_config SET value = CASE key WHEN 'seance.duree_minutes_enfant' THEN '60'::jsonb ELSE '90'::jsonb END
+ WHERE key IN ('seance.duree_minutes_enfant', 'seance.duree_minutes_adulte');
+-- Le reglage manque : le cours court part a la direction, rien n'est ecrit ; le cours de duree normale n'en depend pas.
+DELETE FROM public.app_config WHERE key = 'paie.cours_entier_minimum_minutes';
+SELECT pg_temp.fermer(3);
+\o
+SELECT n, dit, paye, attendu FROM vu WHERE phase > 0 ORDER BY n;
+\o /dev/null
+SELECT pg_temp.vrai(paye IS NOT DISTINCT FROM attendu, format('%s : paye %s, attendu %s', dit, paye, attendu)) FROM vu WHERE phase > 0 ORDER BY n;
+SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM public.tresorerie_a_reprendre q WHERE q.source_id = pg_temp.s(48)::text AND q.raison = 'regle_remuneration_absente' AND q.traite_le IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.paie_seances_motifs mo WHERE mo.session_id = pg_temp.s(48)), 'reglage absent : a la direction, sans motif ecrit');
+-- Le reglage revenu, la meme seance se paie.
+INSERT INTO public.app_config(key, value) VALUES ('paie.cours_entier_minimum_minutes', '30');
+SELECT public.remuneration_due_seance(pg_temp.s(48));
+SELECT pg_temp.vrai((SELECT paye = 190 FROM vu WHERE n = 48), 'reglage revenu : 1,90 $');
 \o
 SELECT 'UN COURS DONNE SE PAIE PLEIN : scenarios verts' AS resultat;
 ROLLBACK;

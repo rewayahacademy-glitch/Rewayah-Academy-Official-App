@@ -377,6 +377,8 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	@override String get refusConfigurationDetail => 'It is not your device: the video conferencing service is not connected. The team knows.';
 	@override String get refusReseau => 'The room could not open';
 	@override String get refusReseauDetail => 'The request may not have reached Rewayah. Check your connection, then try again.';
+	@override String get refusEntree => 'The room could not open';
+	@override String get refusEntreeDetail => 'Your connection is not the problem: the room did not recognise your entry. Wait a minute, then try again. If nothing changes, write to the academy.';
 	@override String get refusLienMedia => 'The audio and video connection did not go through';
 	@override String get refusLienMediaDetail => 'Rewayah opened the room, but this device\'s audio and video link could not be set up. Try again; if nothing changes, close the app and open it again, or switch to another network.';
 	@override String get refusMateriel => 'No usable microphone on this device';
@@ -4385,7 +4387,7 @@ class _Traductions$commun$paieEnseignant$en extends Traductions$commun$paieEnsei
 
 	// Translations
 	@override String get present => '1. Per student present';
-	@override String get presentDetail => 'Each session taught earns an amount for each student present. It depends on the class: children or adults. Since January 2027, a class session shorter than the standard length, taught in full, earns at least as much as a full children\'s session.';
+	@override String get presentDetail => 'Each session taught earns an amount for each student present. It depends on the class: children or adults. Since January 2027, a class session shorter than the standard length, taught in full, earns at least as much as a full children\'s session; a very short one earns less.';
 	@override String get absent => '2. An absent student counts for half';
 	@override String get absentDetail => 'If the student\'s month is paid, a missed session earns you half of the student\'s share. If the month is not paid, nothing is paid for that student.';
 	@override String get minimum => '3. No minimum';
@@ -24931,9 +24933,9 @@ class _Traductions$admin$finance$pol$en extends Traductions$admin$finance$pol$fr
 	@override String get bourseDuree => 'Scholarship length';
 	@override String get bourseDureeDetail => 'After this length, the scholarship is reviewed with the family.';
 	@override String get tauxEleveEnfant => 'Per student present, children\'s class';
-	@override String get tauxEleveEnfantDetail => 'Paid to the teacher for each student present and per hour of class; an absent student is not paid.';
+	@override String get tauxEleveEnfantDetail => 'What a child who attends earns the teacher for one hour. An absent child counts for half if their month is paid. A session shorter than the standard length, taught in full, earns at least as much as a full children\'s session; a very short one earns less.';
 	@override String get tauxEleveAdulte => 'Per student present, adults\' class';
-	@override String get tauxEleveAdulteDetail => 'Paid to the teacher for each adult present and per hour of class.';
+	@override String get tauxEleveAdulteDetail => 'What an adult who attends earns the teacher for one hour. An absent adult counts for half if their month is paid. A session shorter than the standard length, taught in full, earns at least as much as a full children\'s session; a very short one earns less.';
 	@override String get plafondEleveEnfant => 'Ceiling per student, children\'s class';
 	@override String get plafondEleveAdulte => 'Ceiling per student, adults\' class';
 	@override String get plafondEleveDetail => 'The maximum paid per student present and per hour. Since 19/10/2026, it equals the rate: no bonus is added to it.';
@@ -24975,7 +24977,7 @@ class _Traductions$admin$finance$pol$en extends Traductions$admin$finance$pol$fr
 	@override String remiseRangSuivants({required Object rang}) => 'Paying member no. ${rang} and following';
 	@override String get remiseRangSuivantsDetail => 'Each paying member from this rank gets this discount on their monthly price.';
 	@override String get enseignants => 'Teacher pay';
-	@override String get enseignantsDetail => 'Per session, per student present and per hour, at the class rate: children or adults. A class session scheduled shorter than the standard length and taught in full is paid at least as much as a full children\'s session. An absent student counts for half if their month is paid, for nothing otherwise; no minimum.';
+	@override String get enseignantsDetail => 'Per session, per student present and per hour, at the class rate: children or adults. A class session scheduled shorter than the standard length and taught in full is paid at least as much as a full children\'s session; a very short one is paid less. An absent student counts for half if their month is paid, for nothing otherwise; no minimum.';
 	@override String get baseHoraire => 'Hourly base (abandoned rule)';
 	@override String get baseHoraireDetail => 'Old minimum per hour, abandoned on 19/10/2026: the teacher is paid per student present.';
 	@override String get plafondHoraire => 'Hourly ceiling (abandoned rule)';
