@@ -241,26 +241,58 @@ void main() {
       );
       await tester.ensureVisible(bouton);
       await tester.pumpAndSettle();
+      // Toucher le bouton apres un echec relance la verification lui-meme : rien
+      // ne part sans jeton, et la personne lit que cela tourne.
       await tester.tap(bouton);
-      await tester.pumpAndSettle();
-      // Rien ne part ; l'echec reste dit (l'envoi n'a pas eu lieu, rien
-      // n'est relance en silence), avec ses issues.
+      await tester.pump();
+      expect(controleur.relances, 1);
       expect(auth.liensEnvoyes, isEmpty);
-      expect(controleur.relances, 0);
-      expect(find.text(t.connexion.controle.erreur), findsOneWidget);
+      expect(find.text(t.connexion.controle.chargement), findsOneWidget);
+      // Elle echoue encore : un autre navigateur est propose, avec les issues.
+      controleur.signalerErreur();
+      await tester.pumpAndSettle();
+      expect(auth.liensEnvoyes, isEmpty);
+      expect(find.text(t.connexion.controle.erreurNavigateur), findsOneWidget);
       expect(find.text(t.commun.reessayer), findsOneWidget);
       expect(find.byKey(ControleAntiRobot.cleRecharger), findsOneWidget);
       expect(find.text(t.connexion.controle.autreCheminGoogle), findsOneWidget);
-      // Reessayer : un nouveau tour de verification.
+      // « Reessayer » marche toujours.
       await tester.tap(find.text(t.commun.reessayer));
       await tester.pumpAndSettle();
-      expect(controleur.relances, 1);
-      expect(find.text(t.connexion.controle.erreur), findsNothing);
-      // Second echec : un autre navigateur est propose.
-      controleur.signalerErreur();
-      await tester.pumpAndSettle();
-      expect(find.text(t.connexion.controle.erreurNavigateur), findsOneWidget);
+      expect(controleur.relances, 2);
+      expect(find.text(t.connexion.controle.erreurNavigateur), findsNothing);
     });
+
+    testWidgets(
+      'connexion : le bouton retouche apres un echec envoie le lien',
+      (WidgetTester tester) async {
+        late _ControleurJetons controleur;
+        final FauxServiceAuth auth = FauxServiceAuth();
+        await _monter(
+          tester,
+          page: const ConnexionPage(),
+          cle: const _Cle('0xCleDuSite'),
+          fabrique: () => controleur = _ControleurJetons(rendre: false),
+          auth: auth,
+        );
+        controleur.signalerErreur();
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(_cleCourriel), 'fatou@example.test');
+        await tester.pump();
+        final Finder bouton = find.widgetWithText(
+          ActionPrincipale,
+          t.connexion.envoyerLien,
+        );
+        await tester.ensureVisible(bouton);
+        await tester.pumpAndSettle();
+        await tester.tap(bouton);
+        await tester.pump();
+        controleur.recevoirJeton('jeton-neuf');
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(auth.liensEnvoyes, hasLength(1));
+      },
+    );
 
     testWidgets('recuperation : pas de Google, mais les deux issues', (
       WidgetTester tester,
@@ -345,6 +377,35 @@ void main() {
   group('captures de l echec et de sa sortie', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
+    testWidgets('bouton retouche apres un echec', (WidgetTester tester) async {
+      late _ControleurJetons controleur;
+      await _monter(
+        tester,
+        page: const ConnexionPage(),
+        cle: const _Cle('0xCleDuSite'),
+        fabrique: () => controleur = _ControleurJetons(rendre: false),
+      );
+      controleur.signalerErreur();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(_cleCourriel), 'fatou@example.test');
+      await tester.pump();
+      final Finder bouton = find.widgetWithText(
+        ActionPrincipale,
+        t.connexion.envoyerLien,
+      );
+      await tester.ensureVisible(bouton);
+      await tester.pumpAndSettle();
+      await capturerVue(tester, '01-echec');
+      await tester.tap(bouton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await capturerVue(tester, '02-bouton-retouche');
+      controleur.recevoirJeton('jeton-neuf');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await capturerVue(tester, '03-lien-envoye');
+    });
+
     for (final (String nom, AppLocale langue) in <(String, AppLocale)>[
       ('fr', AppLocale.fr),
       ('ar', AppLocale.ar),
