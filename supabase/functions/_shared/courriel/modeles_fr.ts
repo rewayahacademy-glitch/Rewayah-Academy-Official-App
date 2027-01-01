@@ -607,8 +607,8 @@ export const MODELES: Record<string, Fabrique> = {
   litige_ouvert: (d) => {
     const m = montantLisible(d)
     return avis(d, 'Un paiement est contesté auprès de la banque', 'Un paiement est contesté',
-      m === null ? 'Un paiement est contesté auprès de la banque. Pendant l’examen, l’accès des élèves concernés aux séances et aux ressources est suspendu. Si c’est une erreur, écrivez-nous.'
-        : `Un paiement de ${m} est contesté auprès de la banque. Pendant l’examen, l’accès des élèves concernés aux séances et aux ressources est suspendu. Si c’est une erreur, écrivez-nous.`,
+      m === null ? 'Un paiement est contesté auprès de la banque. Pendant l’examen, l’accès des élèves concernés aux séances est suspendu. Leurs livres restent ouverts. Si c’est une erreur, écrivez-nous.'
+        : `Un paiement de ${m} est contesté auprès de la banque. Pendant l’examen, l’accès des élèves concernés aux séances est suspendu. Leurs livres restent ouverts. Si c’est une erreur, écrivez-nous.`,
       'Ouvrir l’application', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {

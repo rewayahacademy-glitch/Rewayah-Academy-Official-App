@@ -970,7 +970,9 @@ END;
 $coran_unique$;
 RESET ROLE;
 -- Un document de type Coran qui ne serait pas le Coran seme (insere hors de la
--- direction) : publie pour les inscrits, il ne passe PAS l'acces paye.
+-- direction) : publie pour les inscrits, il suit la regle de tout document.
+-- Depuis le 01/01/2027 (20261226401900), un impaye ne ferme plus aucun livre : la
+-- liste, la table, la recherche et l'onglet de la classe ne changent pas.
 INSERT INTO public.library_resource (id, title, short_title, resource_type, access_policy, offline_policy, category, language)
 VALUES ('b3100000-0000-0000-0000-0000000005b1', 'Pas le Coran', 'Pas le Coran', 'quran', 'inscrits', 'jamais', 'coran', 'ar');
 INSERT INTO public.resource_version (id, resource_id, numero_version, statut)
@@ -981,6 +983,13 @@ VALUES ('b3100000-0000-0000-0000-0000000005b2', 'Source B31', 'Titulaire B31', A
         'b3100000-0000-0000-0000-000000000001', now());
 UPDATE public.resource_version SET statut = 'publiee' WHERE id = 'b3100000-0000-0000-0000-0000000005b2';
 UPDATE public.library_resource SET current_version_id = 'b3100000-0000-0000-0000-0000000005b2' WHERE id = 'b3100000-0000-0000-0000-0000000005b1';
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.qui('b3100000-0000-0000-0000-000000000003', 'student', 'b31fffff-0000-0000-0000-000000000002');
+SELECT set_config('b31.avant', pg_temp.titres(public.bibliotheque_catalogue_lecteur()), true),
+       set_config('b31.avant_rls', (SELECT count(*)::text FROM public.library_resource), true);
+SELECT pg_temp.qui('b3100000-0000-0000-0000-000000000002', 'student', 'b31fffff-0000-0000-0000-000000000001');
+SELECT set_config('b31.avant_classe', pg_temp.groupe_titres(), true);
+RESET ROLE;
 SET LOCAL session_replication_role = replica;
 INSERT INTO public.acces_suspensions_paiement (id, profile_id, facture_id, jour)
 VALUES ('b3100000-0000-0000-0000-0000000005a1', 'b3100000-0000-0000-0000-000000000003',
@@ -992,19 +1001,18 @@ DO $i3_impaye$
 DECLARE v jsonb;
 BEGIN
   v := public.bibliotheque_catalogue_lecteur();
-  IF pg_temp.titres(v) <> 'Le Coran' THEN
-    RAISE EXCEPTION 'B31 ROUGE (I3) : un compte suspendu pour impaye lit autre chose que le Coran : %', pg_temp.titres(v);
+  IF pg_temp.titres(v) <> current_setting('b31.avant') OR pg_temp.titres(v) !~ 'Doc cours' THEN
+    RAISE EXCEPTION 'B31 ROUGE (I3) : un impaye change la liste des livres : %', pg_temp.titres(v);
   END IF;
-  IF (SELECT count(*) FROM public.library_resource WHERE id::text LIKE 'b3100000-%') <> 0
-     OR (SELECT count(*) FROM public.library_resource WHERE resource_type::text = 'quran') <> 1 THEN
-    RAISE EXCEPTION 'B31 ROUGE (I3) : la RLS d''un compte suspendu ne laisse pas exactement le Coran';
+  IF (SELECT count(*)::text FROM public.library_resource) <> current_setting('b31.avant_rls') THEN
+    RAISE EXCEPTION 'B31 ROUGE (I3) : un impaye change ce que la table laisse lire';
   END IF;
   IF public.bibliotheque_catalogue_lecteur('{"types":["quran"]}') = '[]'::jsonb THEN
     RAISE EXCEPTION 'B31 ROUGE (I3) : le Coran est ferme a un compte suspendu';
   END IF;
 END;
 $i3_impaye$;
--- La recherche suit la meme regle : rien pour un compte suspendu, sauf le Coran.
+-- La recherche suit la meme regle.
 RESET ROLE;
 SELECT set_config('b31.av_003', (SELECT authorization_version::text FROM public.profiles WHERE id = 'b3100000-0000-0000-0000-000000000003'), true);
 SET LOCAL ROLE authenticated;
@@ -1012,19 +1020,16 @@ SELECT pg_temp.qui_recherche('b3100000-0000-0000-0000-000000000003', 'student', 
                              current_setting('b31.av_003')::bigint);
 DO $i3_recherche$
 BEGIN
-  IF public.rech_d1_rechercher_supports('lien')::text ~ 'Lien externe' THEN
-    RAISE EXCEPTION 'B31 ROUGE (I3) : la recherche d''un compte suspendu rend un document';
+  IF public.rech_d1_rechercher_supports('lien')::text !~ 'Lien externe' THEN
+    RAISE EXCEPTION 'B31 ROUGE (I3) : la recherche d''un compte suspendu ne rend plus un document';
   END IF;
   IF public.rech_d1_rechercher_supports('coran')::text !~ 'Le Coran' THEN
     RAISE EXCEPTION 'B31 ROUGE (I3) : la recherche d''un compte suspendu ne trouve pas le Coran';
   END IF;
-  IF public.rech_d1_rechercher_supports('coran')::text ~ 'Pas le Coran' THEN
-    RAISE EXCEPTION 'B31 ROUGE (I3) : un faux Coran passe l''acces paye dans la recherche : %', public.rech_d1_rechercher_supports('coran');
-  END IF;
 END;
 $i3_recherche$;
 -- L'onglet de la classe suit la meme regle : un eleve membre de la classe, suspendu
--- pour impaye, n'y voit plus aucun document (le Coran n'est rattache a aucune classe).
+-- pour impaye, y garde ses documents.
 RESET ROLE;
 SET LOCAL session_replication_role = replica;
 INSERT INTO public.acces_suspensions_paiement (id, profile_id, facture_id, jour)
@@ -1035,8 +1040,8 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui('b3100000-0000-0000-0000-000000000002', 'student', 'b31fffff-0000-0000-0000-000000000001');
 DO $i3_classe$
 BEGIN
-  IF pg_temp.groupe_titres() <> '' THEN
-    RAISE EXCEPTION 'B31 ROUGE (I3) : un eleve suspendu voit encore des documents dans l''onglet de la classe : %', pg_temp.groupe_titres();
+  IF pg_temp.groupe_titres() = '' OR pg_temp.groupe_titres() <> current_setting('b31.avant_classe') THEN
+    RAISE EXCEPTION 'B31 ROUGE (I3) : un eleve suspendu perd les documents de sa classe : %', pg_temp.groupe_titres();
   END IF;
 END;
 $i3_classe$;

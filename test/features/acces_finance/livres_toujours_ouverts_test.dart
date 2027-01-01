@@ -1,6 +1,8 @@
-// Des livres fermes pour un mois non paye (passage d'humain, 31/12/2026) :
-// l'eleve voyait deux livres au lieu de six, sans un mot. L'enfant le lit sans
-// un mot d'argent ; l'adulte et le parent lisent la raison et paient d'ici.
+// Un impaye ferme l'entree en cours, jamais les livres (directeur, 01/01/2027 :
+// « il est bloqué, mais sans rien dire […] Les livres ne sont pas là »). La
+// Bibliotheque ne parle plus de livres fermes ; « Ma classe » dit a l'enfant ce
+// qui est ferme, qui peut le rouvrir et ce qui reste ouvert, sans un mot
+// d'argent.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -86,7 +88,37 @@ final RegExp _argent = RegExp(
 );
 
 void main() {
-  final l = t.argent.acces.livresFermes;
+  final List<AccesBeneficiaire> enfant = <AccesBeneficiaire>[
+    _ligne(cause: false),
+  ];
+
+  for (final (String qui, AppRole role, String ou, AccesBeneficiaire ligne)
+      in <(String, AppRole, String, AccesBeneficiaire)>[
+        (
+          'l enfant',
+          AppRole.student,
+          Routes.eleveApprendre,
+          _ligne(cause: false),
+        ),
+        (
+          'l adulte',
+          AppRole.student,
+          Routes.eleveApprendre,
+          _ligne(gere: true),
+        ),
+        ('le parent', AppRole.guardian, Routes.tcBibliotheque, _ligne()),
+      ]) {
+    testWidgets('$qui : entree fermee, sa Bibliotheque ne change pas', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, role, ou, _Acces(<AccesBeneficiaire>[ligne]));
+      expect(find.text("Juz 'Amma en grands mots"), findsWidgets);
+      expect(find.byType(BandeauPlace), findsNothing);
+      expect(find.byKey(BandeauAccesEnfant.cle), findsNothing);
+      expect(find.textContaining('fermé'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final Size taille in const <Size>[
     Size(320, 568),
@@ -94,19 +126,18 @@ void main() {
     Size(820, 1180),
     Size(1280, 800),
   ]) {
-    testWidgets('l enfant le lit, sans un mot d argent ($taille)', (
+    testWidgets('« Ma classe » dit a l enfant ce qui est ferme ($taille)', (
       WidgetTester tester,
     ) async {
       await _monter(
         tester,
         AppRole.student,
-        Routes.eleveApprendre,
-        _Acces(<AccesBeneficiaire>[_ligne(cause: false)]),
+        Routes.eleveSuivi,
+        _Acces(enfant),
         taille: taille,
       );
-      expect(find.byKey(LivresFermesEleve.enfantKey), findsOneWidget);
-      expect(find.text(l.enfantTitre), findsOneWidget);
-      expect(find.text(l.enfantMessage), findsOneWidget);
+      expect(find.text(t.argent.acces.enfantTitre), findsOneWidget);
+      expect(find.text(t.argent.acces.enfantMessage), findsOneWidget);
       expect(find.byKey(BandeauPlace.payerKey), findsNothing);
       for (final Text x in tester.widgetList<Text>(find.byType(Text))) {
         expect(_argent.hasMatch(x.data ?? ''), isFalse, reason: x.data);
@@ -115,51 +146,24 @@ void main() {
     });
   }
 
-  testWidgets('acces ouvert : rien de plus', (WidgetTester tester) async {
+  testWidgets('l accueil le dit aussi, meme sans cours prevu', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, AppRole.student, Routes.eleve, _Acces(enfant));
+    expect(find.text(t.argent.acces.enfantTitre), findsOneWidget);
+    expect(find.text(t.argent.acces.enfantMessage), findsOneWidget);
+  });
+
+  testWidgets('entree ouverte : « Ma classe » n en dit rien', (
+    WidgetTester tester,
+  ) async {
     await _monter(
       tester,
       AppRole.student,
-      Routes.eleveApprendre,
+      Routes.eleveSuivi,
       _Acces(<AccesBeneficiaire>[_ligne(ferme: false)]),
     );
-    expect(find.text(l.enfantTitre), findsNothing);
-  });
-
-  testWidgets('l adulte lit la raison, et paie d ici', (
-    WidgetTester tester,
-  ) async {
-    await _monter(
-      tester,
-      AppRole.student,
-      Routes.eleveApprendre,
-      _Acces(<AccesBeneficiaire>[_ligne(gere: true)]),
-    );
-    expect(find.text(l.adulteTitre), findsOneWidget);
-    expect(find.text(l.message), findsOneWidget);
-    expect(find.text(l.enfantMessage), findsNothing);
-    expect(find.byKey(BandeauPlace.payerKey), findsOneWidget);
-  });
-
-  testWidgets('le parent lit pour qui et pourquoi ; « Payer » coche l enfant', (
-    WidgetTester tester,
-  ) async {
-    final GoRouter r = await _monter(
-      tester,
-      AppRole.guardian,
-      Routes.tcBibliotheque,
-      _Acces(<AccesBeneficiaire>[
-        _ligne(id: 'e0', prenom: 'Amina', ferme: false),
-        _ligne(),
-      ]),
-    );
-    expect(find.text(l.tuteurTitre(prenom: 'Yusuf')), findsOneWidget);
-    expect(find.text(l.tuteurTitre(prenom: 'Amina')), findsNothing);
-    expect(find.text(l.message), findsOneWidget);
-    await tester.tap(find.byKey(BandeauPlace.payerKey));
-    await stabiliser(tester);
-    final Uri ici = r.routerDelegate.currentConfiguration.last.matchedLocation
-        .let(Uri.parse);
-    expect(ici.path, Routes.tuteurFoyerRecharge);
+    expect(find.byKey(BandeauAccesEnfant.cle), findsNothing);
   });
 
   testWidgets('un enseignant ne demande aucun foyer', (
@@ -202,8 +206,4 @@ void main() {
     );
     expect(statutAcces(profil, ici), t.foyer.membre.accesSansEcheance);
   });
-}
-
-extension<T> on T {
-  R let<R>(R Function(T) f) => f(this);
 }

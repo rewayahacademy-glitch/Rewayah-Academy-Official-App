@@ -176,8 +176,8 @@ SET LOCAL session_replication_role = 'replica';
 INSERT INTO public.acces_suspensions_paiement (profile_id, facture_id, jour) VALUES (pg_temp.u('enfant'), pg_temp.u('fact'), current_date);
 SET LOCAL session_replication_role = 'origin';
 SELECT pg_temp.qui(pg_temp.u('enfant'));
-SELECT pg_temp.vrai(pg_temp.liste('a') AND pg_temp.fichier('a') = 'aucun' AND NOT pg_temp.liste('extrait')
-  AND pg_temp.fichier('extrait') = '42501', '5. un mois de cours impayé ne ferme pas un support acheté');
+SELECT pg_temp.vrai(pg_temp.liste('a') AND pg_temp.fichier('a') = 'aucun' AND pg_temp.liste('extrait')
+  AND pg_temp.fichier('extrait') = 'aucun', '5. un mois de cours impayé ne ferme ni un support acheté, ni un livre des cours');
 
 -- Un montant qui ne correspond pas n'ouvre rien.
 SELECT pg_temp.qui(pg_temp.u('voisine'));

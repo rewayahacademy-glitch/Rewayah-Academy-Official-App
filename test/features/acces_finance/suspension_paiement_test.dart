@@ -1,8 +1,8 @@
 // L'acces suspendu pour paiement (migration 20261018170000).
 //
 // Ce que ces tests tiennent :
-// - l'enfant lit « Accès à cette classe temporairement indisponible. Ton tuteur
-// peut gérer l'accès. » et jamais une cause, un montant ni le mot « paiement »
+// - l'enfant lit « Tu ne peux pas rejoindre tes cours pour l'instant. Ton tuteur
+// peut rouvrir l'entrée […] Tes livres restent ouverts. » et jamais une cause, un montant ni le mot « paiement »
 // ;
 // - le tuteur lit le motif et dispose du bouton Payer, qui mene a la recharge
 // existante avec l'eleve deja coche ;
@@ -69,10 +69,11 @@ Widget _hote(Widget ecran, {Brightness luminosite = Brightness.light}) {
 
 void main() {
   group('l enfant', () {
-    test('la phrase du guide, mot pour mot, sans cause', () {
+    test('ce qui est fermé, qui peut le rouvrir, ce qui reste ouvert', () {
       expect(
         '${t.argent.acces.enfantTitre}. ${t.argent.acces.enfantMessage}',
-        "Accès à cette classe temporairement indisponible. Ton tuteur peut gérer l'accès.",
+        "Tu ne peux pas rejoindre tes cours pour l'instant. Ton tuteur peut "
+            "rouvrir l'entrée depuis son application. Tes livres restent ouverts.",
       );
     });
 
@@ -82,7 +83,7 @@ void main() {
       await tester.pumpWidget(_hote(const BandeauAccesEnfant()));
       await tester.pumpAndSettle();
       expect(find.text(t.argent.acces.enfantTitre), findsOneWidget);
-      expect(find.text("Ton tuteur peut gérer l'accès."), findsOneWidget);
+      expect(find.text(t.argent.acces.enfantMessage), findsOneWidget);
       final RegExp interdit = RegExp(
         r'pay|manque|usd|\$|€|solde|régularis|financ|suspen|\d',
         caseSensitive: false,
@@ -126,7 +127,7 @@ void main() {
       expect(
         phrasePlace(_suspendu(), prenom: 'Yasmine'),
         "Le paiement du mois n'est pas reçu. Yasmine ne peut plus rejoindre "
-        'ses séances. Son espace reste ouvert pour voir son profil, son historique et payer.',
+        'ses séances. Ses livres et son espace restent ouverts.',
       );
     });
 
@@ -230,7 +231,7 @@ void main() {
       expect(
         phrasePlace(_suspendu()),
         "Le paiement du mois n'est pas reçu. Vous ne pouvez plus rejoindre "
-        'vos séances. Votre espace reste ouvert pour voir votre profil, votre historique et payer.',
+        'vos séances. Vos livres et votre espace restent ouverts.',
       );
     });
 

@@ -273,14 +273,16 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // sur un « ferme » explicite, et jamais selon un solde, que ce port ne
     // porte pas. L'enfant ne voit que l'etat « ferme », jamais « Essai : n/2 »
     // ni « Accès actif ».
-    final AsyncValue<AccesBeneficiaire?>? acces = prochain == null
-        ? null
-        : ref.watch(accesAppelantProvider);
+    // Lu meme sans cours prevu : une entree fermee se dit toujours (directeur,
+    // 01/01/2027).
+    final AsyncValue<AccesBeneficiaire?> acces = ref.watch(
+      accesAppelantProvider,
+    );
     final bool accesFerme =
-        ouvertureSeances(acces?.value) == OuvertureSeances.fermees;
+        ouvertureSeances(acces.value) == OuvertureSeances.fermees;
     // Tant que l'acces se lit, Rejoindre reste present sans entrer : un bouton
     // actif qui disparaitrait ensuite serait une promesse retiree.
-    final bool accesEnLecture = acces != null && accesEnAttente(acces);
+    final bool accesEnLecture = accesEnAttente(acces);
 
     final String? moi = ref.watch(portLeconProvider) == null
         ? null
@@ -328,7 +330,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
             // message. Hors ligne, le bloc dit la cause par sa nature
             // (K-59, m2).
             if (accesFerme) ...<Widget>[
-              BandeauAccesFerme(acces: acces?.value),
+              BandeauAccesFerme(acces: acces.value),
               Ecart.vLg,
             ],
             _DeuxBlocs(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart'
     show ageEleveProvider, portAgeEleveProvider;
+import '../../core/capacites/port_acces_foyer.dart' show AccesBeneficiaire;
 import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes.dart';
@@ -10,8 +11,11 @@ import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/theme/app_metriques.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/nav_shell.dart';
 import '../../core/widgets/page_shell.dart';
+import '../acces_finance/acces_finance.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../pause_famille/entree_pause.dart';
 import '../suivi_foyer/carte_messages_academie.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
@@ -52,6 +56,7 @@ class SuiviElevePage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
+            const _EntreeFermee(),
             // La Bibliotheque en tete de « Ma classe » : un raccourci vers
             // l'espace Apprendre, qui n'a qu'une Bibliotheque.
             const EntreeBibliothequeMaClasse(chemin: Routes.eleveApprendre),
@@ -79,6 +84,28 @@ class SuiviElevePage extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// L'entree en cours fermee, en tete de la page : la meme phrase qu'a l'accueil
+/// (directeur, 01/01/2027 : « Il est bloqué, mais sans rien dire »). L'eleve
+/// adulte lit le montant et « Payer » ; rien quand l'entree est ouverte.
+class _EntreeFermee extends ConsumerWidget {
+  const _EntreeFermee();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AccesBeneficiaire? acces = ref.watch(accesAppelantProvider).value;
+    if (ouvertureSeances(acces) != OuvertureSeances.fermees) {
+      return const SizedBox.shrink();
+    }
+    final String? soi = acces!.gereSonAcces ?? false ? acces.eleveId : null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: paiementAttenduDe(ref, soi) == null
+          ? BandeauAccesFerme(acces: acces)
+          : BandeauPaiementAttendu(eleveId: soi),
     );
   }
 }

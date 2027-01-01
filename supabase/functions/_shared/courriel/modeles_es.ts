@@ -433,8 +433,8 @@ const MODELES: Record<string, Fabrique> = {
   litige_ouvert: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'Un pago está impugnado ante el banco', 'Un pago está impugnado',
-      m === null ? 'Un pago está impugnado ante el banco. Durante la revisión, los alumnos afectados no tienen acceso a las sesiones ni a los recursos. Si es un error, escríbanos.'
-        : `Un pago de ${m} está impugnado ante el banco. Durante la revisión, los alumnos afectados no tienen acceso a las sesiones ni a los recursos. Si es un error, escríbanos.`,
+      m === null ? 'Un pago está impugnado ante el banco. Durante la revisión, los alumnos afectados no tienen acceso a las sesiones. Sus libros siguen abiertos. Si es un error, escríbanos.'
+        : `Un pago de ${m} está impugnado ante el banco. Durante la revisión, los alumnos afectados no tienen acceso a las sesiones. Sus libros siguen abiertos. Si es un error, escríbanos.`,
       'Abrir la aplicación', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {

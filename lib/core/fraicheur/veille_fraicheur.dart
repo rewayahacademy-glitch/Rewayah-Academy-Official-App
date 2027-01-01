@@ -237,8 +237,8 @@ final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   // la direction, un acces rouvert apres un paiement, se voient au retour, sans
   // relancer l'application.
   (Ref ref) => ref.invalidate(documentsApprendreProvider),
-  // Avec elle, l'acces de l'eleve : sinon ses livres rouverts resteraient sous
-  // la phrase qui les dit fermes.
+  // Avec elle, l'acces de l'eleve : l'entree en cours rouverte apres un paiement
+  // se voit au retour.
   (Ref ref) => ref.invalidate(monAccesProvider),
   (Ref ref) => ref.invalidate(documentsDeLaClasseProvider),
   (Ref ref) => ref.invalidate(rayonsApprendreProvider),

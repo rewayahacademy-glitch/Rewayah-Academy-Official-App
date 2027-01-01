@@ -4,7 +4,7 @@
 --
 --   1. rejouer la migration ne change rien ; private.coran_id() est celui d'avant ;
 --   2. une famille a jour voit les cinq livres ;
---   3. suspendue pour impaye, elle garde le Coran et Juz 'Amma, et rien d'autre :
+--   3. suspendue pour impaye, elle garde tous ses livres (01/01/2027, 20261226401900) :
 --      l'eleve et son tuteur, par la fonction du lecteur et par la RLS ;
 --   4. ferme par la direction, Juz 'Amma est ferme a tous ;
 --   5. l'age compte toujours ;
@@ -90,9 +90,9 @@ VALUES ('c1200000-0000-0000-0000-0000000000a1', 'c1200000-0000-0000-0000-0000000
 SET LOCAL session_replication_role = origin;
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui('c1200000-0000-0000-0000-000000000002', 'student', 'c12fffff-0000-0000-0000-000000000001');
-SELECT pg_temp.attendre('l''eleve suspendu', 'C1');
+SELECT pg_temp.attendre('l''eleve suspendu', 'C12345');
 SELECT pg_temp.qui('c1200000-0000-0000-0000-000000000004', 'guardian', 'c12fffff-0000-0000-0000-000000000001');
-SELECT pg_temp.attendre('le tuteur de l''eleve suspendu', 'C1');
+SELECT pg_temp.attendre('le tuteur de l''eleve suspendu', 'C12345');
 SELECT pg_temp.qui('c1200000-0000-0000-0000-000000000005', 'teacher');
 SELECT pg_temp.attendre('l''enseignant', 'C12345');
 
@@ -101,7 +101,7 @@ RESET ROLE;
 UPDATE public.library_resource SET access_policy = 'admin' WHERE id = 'c1a55e00-0000-4000-8000-000000000001';
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui('c1200000-0000-0000-0000-000000000002', 'student', 'c12fffff-0000-0000-0000-000000000001');
-SELECT pg_temp.attendre('l''eleve suspendu, Juz ''Amma ferme', 'C');
+SELECT pg_temp.attendre('l''eleve suspendu, Juz ''Amma ferme', 'C2345');
 SELECT pg_temp.qui('c1200000-0000-0000-0000-000000000005', 'teacher');
 SELECT pg_temp.attendre('l''enseignant, Juz ''Amma ferme', 'C2345');
 SELECT pg_temp.qui('c1200000-0000-0000-0000-000000000001', 'admin');
@@ -114,7 +114,7 @@ UPDATE public.library_resource
  WHERE id = 'c1a55e00-0000-4000-8000-000000000001';
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui('c1200000-0000-0000-0000-000000000002', 'student', 'c12fffff-0000-0000-0000-000000000001');
-SELECT pg_temp.attendre('l''enfant suspendu, Juz ''Amma pour adultes', 'C');
+SELECT pg_temp.attendre('l''enfant suspendu, Juz ''Amma pour adultes', 'C2345');
 
 -- 6. Un anonyme.
 RESET ROLE;

@@ -5288,6 +5288,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 detail: _detailRefus,
                 motifAnnulation: _motifImpasse(),
                 microRefuse: _microRefuseAvant,
+                // L'age lu au serveur : l'appareil d'un enfant, en presentation
+                // standard, le connait aussi.
+                tutoie: _tutoieSalle || _ageDeLEleve().tutoiement,
                 onReessayer: _entrer,
                 onRentrer: _rentrer,
               )
@@ -7155,10 +7158,14 @@ class _Impasse extends StatelessWidget {
     required this.onRentrer,
     this.detail,
     this.microRefuse = false,
+    this.tutoie = false,
     this.motifAnnulation,
   });
 
   final CauseImpasse cause;
+
+  /// Un enfant : l'entree fermee se dit avec la phrase de son accueil.
+  final bool tutoie;
 
   /// Pourquoi la seance est annulee, quand le serveur le dit a cette personne ;
   /// `null` : la phrase d'avant.
@@ -7187,6 +7194,7 @@ class _Impasse extends StatelessWidget {
   static (String, String) _ditAcces(
     DetailRefusSalle? detail, {
     String? motifAnnulation,
+    bool tutoie = false,
   }) {
     final DateTime? fin = detail?.finUtc;
     final DateTime? ouverture = detail?.ouvertureUtc;
@@ -7234,6 +7242,10 @@ class _Impasse extends StatelessWidget {
         t.salle.situations.nonInscritTitre,
         t.salle.situations.nonInscrit,
       ),
+      MotifServeurSalle.accesSuspendu when tutoie => (
+        t.argent.acces.enfantTitre,
+        t.argent.acces.enfantMessage,
+      ),
       MotifServeurSalle.accesSuspendu => (
         t.salle.situations.accesSuspenduTitre,
         t.salle.situations.accesSuspendu,
@@ -7270,7 +7282,11 @@ class _Impasse extends StatelessWidget {
         t.salle.refusMateriel,
         t.salle.refusMaterielDetail,
       ),
-      CauseImpasse.acces => _ditAcces(detail, motifAnnulation: motifAnnulation),
+      CauseImpasse.acces => _ditAcces(
+        detail,
+        motifAnnulation: motifAnnulation,
+        tutoie: tutoie,
+      ),
       CauseImpasse.configuration => (
         t.salle.refusConfiguration,
         t.salle.refusConfigurationDetail,
