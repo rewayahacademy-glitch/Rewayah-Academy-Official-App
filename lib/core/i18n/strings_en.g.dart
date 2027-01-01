@@ -13598,17 +13598,16 @@ class _Traductions$argent$acces$en extends Traductions$argent$acces$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get enfantTitre => 'Access to this class temporarily unavailable';
-	@override String get enfantMessage => 'Your guardian can manage access.';
-	@override late final _Traductions$argent$acces$livresFermes$en livresFermes = _Traductions$argent$acces$livresFermes$en._(_root);
+	@override String get enfantTitre => 'You can\'t join your class right now';
+	@override String get enfantMessage => 'Your guardian can open it again from their app. Your books are still open.';
 	@override String get regulariserTitre => 'Access to settle';
 	@override String regulariserManque({required Object montant, required Object mois}) => '${montant} is missing to fund ${mois}.';
 	@override String regulariserManqueNouvellePeriode({required Object montant}) => '${montant} is missing to fund the new period.';
 	@override String get regulariserSansManque => 'The new period is not funded yet.';
 	@override String placeConservee({required Object date}) => 'Place kept until ${date}.';
 	@override String get seancesFermeesTitre => 'New sessions unavailable';
-	@override String seancesFermees({required Object prenom}) => '${prenom} cannot join a new session for now. Their space stays open to see their profile, their history and to pay.';
-	@override String get adulteSeancesFermees => 'You cannot join a new session for now. Your space stays open to see your profile, your history and to pay.';
+	@override String seancesFermees({required Object prenom}) => '${prenom} cannot join a new session for now. Their books and their space stay open.';
+	@override String get adulteSeancesFermees => 'You cannot join a new session for now. Your books and your space stay open.';
 	@override String get suspenduTitre => 'Access suspended';
 	@override String suspenduTuteur({required Object prenom, required Object date}) => 'The place reserved for ${prenom} was released on ${date}. Their space stays open to see their profile, their history and to pay.';
 	@override String suspenduTuteurSansDate({required Object prenom}) => 'The place reserved for ${prenom} was released. Their space stays open to see their profile, their history and to pay.';
@@ -13619,8 +13618,8 @@ class _Traductions$argent$acces$en extends Traductions$argent$acces$fr {
 	@override String reactiveTuteurSansDate({required Object prenom}) => '${prenom} can join their sessions again.';
 	@override String reactiveAdulte({required Object date}) => 'You can join your sessions again since ${date}.';
 	@override String get reactiveAdulteSansDate => 'You can join your sessions again.';
-	@override String suspenduPaiementTuteur({required Object prenom}) => 'This month\'s payment has not been received. ${prenom} can no longer join their sessions. Their space stays open to see their profile, their history and to pay.';
-	@override String get suspenduPaiementAdulte => 'This month\'s payment has not been received. You can no longer join your sessions. Your space stays open to see your profile, your history and to pay.';
+	@override String suspenduPaiementTuteur({required Object prenom}) => 'This month\'s payment has not been received. ${prenom} can no longer join their sessions. Their books and their space stay open.';
+	@override String get suspenduPaiementAdulte => 'This month\'s payment has not been received. You can no longer join your sessions. Your books and your space stay open.';
 	@override String get pastilleSuspendu => 'Suspended';
 	@override String get pastilleReactive => 'Reactivated';
 }
@@ -28470,20 +28469,6 @@ class _Traductions$argent$transparence$details$en extends Traductions$argent$tra
 	@override String get comptabilite => 'Keeping the academy\'s books';
 	@override String get developpement => 'Building the app and keeping it running';
 	@override String get administration => 'Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)';
-}
-
-// Path: argent.acces.livresFermes
-class _Traductions$argent$acces$livresFermes$en extends Traductions$argent$acces$livresFermes$fr {
-	_Traductions$argent$acces$livresFermes$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get enfantTitre => 'Some books are closed for now';
-	@override String get enfantMessage => 'Ask your guardian about it.';
-	@override String get adulteTitre => 'Your other books are closed';
-	@override String tuteurTitre({required Object prenom}) => 'Books closed for ${prenom}';
-	@override String get message => 'We have not received this month\'s payment. The Quran and Juz \'Amma stay open; the other books open again as soon as it arrives.';
 }
 
 // Path: remboursement.demande.raisons

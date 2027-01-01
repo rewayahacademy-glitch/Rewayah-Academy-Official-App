@@ -352,3 +352,5 @@ isole scenarios_paiement_par_classe.sql
 # Payer des le placement (01/01/2027) : l'avis unique, l'attente du premier enseignant, le credit, la fermeture, l'allumage.
 isole scenarios_payer_des_le_placement.sql
 isole scenarios_allumer_le_premier_paiement.sql
+# Les livres restent ouverts (01/01/2027) : coupe, premier paiement en retard, a jour, sans classe, adulte ; eleve et parent.
+isole scenarios_livres_toujours_ouverts.sql

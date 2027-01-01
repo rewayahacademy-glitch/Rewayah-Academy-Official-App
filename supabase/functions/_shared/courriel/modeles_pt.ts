@@ -434,8 +434,8 @@ const MODELES: Record<string, Fabrique> = {
   litige_ouvert: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'Um pagamento está contestado junto do banco', 'Um pagamento está contestado',
-      m === null ? 'Um pagamento está contestado junto do banco. Durante a análise, os alunos em causa não têm acesso às sessões nem aos recursos. Se for um erro, escreva-nos.'
-        : `Um pagamento de ${m} está contestado junto do banco. Durante a análise, os alunos em causa não têm acesso às sessões nem aos recursos. Se for um erro, escreva-nos.`,
+      m === null ? 'Um pagamento está contestado junto do banco. Durante a análise, os alunos em causa não têm acesso às sessões. Os livros continuam abertos. Se for um erro, escreva-nos.'
+        : `Um pagamento de ${m} está contestado junto do banco. Durante a análise, os alunos em causa não têm acesso às sessões. Os livros continuam abertos. Se for um erro, escreva-nos.`,
       'Abrir a aplicação', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {

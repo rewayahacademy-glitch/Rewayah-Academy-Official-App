@@ -2496,6 +2496,39 @@ void main() {
       });
     }
 
+    for (final bool mineur in const <bool>[true, false]) {
+      testWidgets(
+        'entree fermee, ${mineur ? 'un enfant lit la phrase de son '
+                  'accueil' : 'un adulte garde la sienne'}',
+        (WidgetTester tester) async {
+          await _monterSalle(
+            tester,
+            surcharges: <Override>[
+              ..._surcharges(
+                video: FauxServiceVideo(
+                  motifARefuser: MotifRefusSalle.acces,
+                  detailARefuser: const DetailRefusSalle(
+                    motif: MotifServeurSalle.accesSuspendu,
+                  ),
+                ),
+                moteur: FauxMoteurSalle(),
+                preVol: FauxServicePreVol(),
+              ),
+              if (mineur) portAgeEleveProvider.overrideWithValue(_AgeMineur()),
+            ],
+          );
+          expect(
+            find.text(t.argent.acces.enfantMessage),
+            mineur ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.text(t.salle.situations.accesSuspendu),
+            mineur ? findsNothing : findsOneWidget,
+          );
+        },
+      );
+    }
+
     // « pas encore ouverte » n'est plus une impasse. De T-20 a T-5, la salle
     // montre l'avant-salle (heure d'ouverture, essai de la camera et du micro),
     // sans aucune connexion.

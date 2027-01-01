@@ -28507,13 +28507,11 @@ class Traductions$argent$acces$fr {
 
 	// Translations
 
-	/// fr: 'Accès à cette classe temporairement indisponible'
-	String get enfantTitre => 'Accès à cette classe temporairement indisponible';
+	/// fr: 'Tu ne peux pas rejoindre tes cours pour l'instant'
+	String get enfantTitre => 'Tu ne peux pas rejoindre tes cours pour l\'instant';
 
-	/// fr: 'Ton tuteur peut gérer l'accès.'
-	String get enfantMessage => 'Ton tuteur peut gérer l\'accès.';
-
-	late final Traductions$argent$acces$livresFermes$fr livresFermes = Traductions$argent$acces$livresFermes$fr.internal(_root);
+	/// fr: 'Ton tuteur peut rouvrir l'entrée depuis son application. Tes livres restent ouverts.'
+	String get enfantMessage => 'Ton tuteur peut rouvrir l\'entrée depuis son application. Tes livres restent ouverts.';
 
 	/// fr: 'Accès à régulariser'
 	String get regulariserTitre => 'Accès à régulariser';
@@ -28533,11 +28531,11 @@ class Traductions$argent$acces$fr {
 	/// fr: 'Nouvelles séances indisponibles'
 	String get seancesFermeesTitre => 'Nouvelles séances indisponibles';
 
-	/// fr: '{prenom} ne peut pas rejoindre de nouvelle séance pour le moment. Son espace reste ouvert pour voir son profil, son historique et payer.'
-	String seancesFermees({required Object prenom}) => '${prenom} ne peut pas rejoindre de nouvelle séance pour le moment. Son espace reste ouvert pour voir son profil, son historique et payer.';
+	/// fr: '{prenom} ne peut pas rejoindre de nouvelle séance pour le moment. Ses livres et son espace restent ouverts.'
+	String seancesFermees({required Object prenom}) => '${prenom} ne peut pas rejoindre de nouvelle séance pour le moment. Ses livres et son espace restent ouverts.';
 
-	/// fr: 'Vous ne pouvez pas rejoindre de nouvelle séance pour le moment. Votre espace reste ouvert pour voir votre profil, votre historique et payer.'
-	String get adulteSeancesFermees => 'Vous ne pouvez pas rejoindre de nouvelle séance pour le moment. Votre espace reste ouvert pour voir votre profil, votre historique et payer.';
+	/// fr: 'Vous ne pouvez pas rejoindre de nouvelle séance pour le moment. Vos livres et votre espace restent ouverts.'
+	String get adulteSeancesFermees => 'Vous ne pouvez pas rejoindre de nouvelle séance pour le moment. Vos livres et votre espace restent ouverts.';
 
 	/// fr: 'Accès suspendu'
 	String get suspenduTitre => 'Accès suspendu';
@@ -28569,11 +28567,11 @@ class Traductions$argent$acces$fr {
 	/// fr: 'Vous pouvez de nouveau rejoindre vos séances.'
 	String get reactiveAdulteSansDate => 'Vous pouvez de nouveau rejoindre vos séances.';
 
-	/// fr: 'Le paiement du mois n'est pas reçu. {prenom} ne peut plus rejoindre ses séances. Son espace reste ouvert pour voir son profil, son historique et payer.'
-	String suspenduPaiementTuteur({required Object prenom}) => 'Le paiement du mois n\'est pas reçu. ${prenom} ne peut plus rejoindre ses séances. Son espace reste ouvert pour voir son profil, son historique et payer.';
+	/// fr: 'Le paiement du mois n'est pas reçu. {prenom} ne peut plus rejoindre ses séances. Ses livres et son espace restent ouverts.'
+	String suspenduPaiementTuteur({required Object prenom}) => 'Le paiement du mois n\'est pas reçu. ${prenom} ne peut plus rejoindre ses séances. Ses livres et son espace restent ouverts.';
 
-	/// fr: 'Le paiement du mois n'est pas reçu. Vous ne pouvez plus rejoindre vos séances. Votre espace reste ouvert pour voir votre profil, votre historique et payer.'
-	String get suspenduPaiementAdulte => 'Le paiement du mois n\'est pas reçu. Vous ne pouvez plus rejoindre vos séances. Votre espace reste ouvert pour voir votre profil, votre historique et payer.';
+	/// fr: 'Le paiement du mois n'est pas reçu. Vous ne pouvez plus rejoindre vos séances. Vos livres et votre espace restent ouverts.'
+	String get suspenduPaiementAdulte => 'Le paiement du mois n\'est pas reçu. Vous ne pouvez plus rejoindre vos séances. Vos livres et votre espace restent ouverts.';
 
 	/// fr: 'Suspendu'
 	String get pastilleSuspendu => 'Suspendu';
@@ -58222,30 +58220,6 @@ class Traductions$argent$transparence$details$fr {
 
 	/// fr: 'La gestion de l'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)'
 	String get administration => 'La gestion de l\'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)';
-}
-
-// Path: argent.acces.livresFermes
-class Traductions$argent$acces$livresFermes$fr {
-	Traductions$argent$acces$livresFermes$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'D'autres livres sont fermés pour l'instant'
-	String get enfantTitre => 'D\'autres livres sont fermés pour l\'instant';
-
-	/// fr: 'Parles-en à ton tuteur.'
-	String get enfantMessage => 'Parles-en à ton tuteur.';
-
-	/// fr: 'Vos autres livres sont fermés'
-	String get adulteTitre => 'Vos autres livres sont fermés';
-
-	/// fr: 'Livres fermés pour {prenom}'
-	String tuteurTitre({required Object prenom}) => 'Livres fermés pour ${prenom}';
-
-	/// fr: 'Le paiement du mois n'est pas reçu. Le Coran et le Juz 'Amma restent ouverts ; les autres livres se rouvrent dès qu'il est reçu.'
-	String get message => 'Le paiement du mois n\'est pas reçu. Le Coran et le Juz \'Amma restent ouverts ; les autres livres se rouvrent dès qu\'il est reçu.';
 }
 
 // Path: remboursement.demande.raisons

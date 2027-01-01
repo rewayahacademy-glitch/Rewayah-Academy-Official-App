@@ -21,10 +21,9 @@ tâche ne le demande pas.
 
 | Quand (UTC) | Quoi |
 | :-- | :-- |
-| **Avant le 4 janvier, 16 h** | **Défaut noté au registre, rendu réel par l'allumage.** Délai passé sans paiement, l'entrée en salle se ferme, et les livres aussi, mais `mon_acces` ne le dit pas : la Bibliothèque resterait muette. À reproduire, puis décider : les livres restent ouverts, ou l'écran dit pourquoi et propose « Payer ». Conseil : seule l'entrée en cours se ferme. Un seul élève peut être touché le 4, celui dont la classe a déjà un enseignant |
 | 2 janvier, après 4 h 45 et 5 h 15 | Lire les factures et relances de la nuit, les premières réglage allumé : aucune double facture, aucun second courriel pour une famille prévenue la veille, les deux familles qui ont payé à jour, aucune relance pour les classes sans enseignant |
 | 2 janvier, après 12 h 45, 16 h 45 et 22 h 30 | Cours réels : séance tenue, salle fermée seule 15 minutes après la fin, cahier arrivé une seule fois, lisible par la famille et la direction, paie calculée |
-| 4 janvier, après 16 h | Première fermeture réelle d'une entrée pour un premier paiement manquant : l'écran de la famille dit la vérité, et un paiement la rouvre |
+| 4 janvier, après 16 h | Première fermeture réelle d'une entrée pour un premier paiement manquant : l'écran de la famille dit la vérité, un paiement la rouvre, et les livres restent ouverts (`20261226401900`, à installer ; un impayé ferme l'entrée en cours, jamais les livres) |
 
 ## 3. À prouver en vrai
 
@@ -54,6 +53,8 @@ Les jeux s'arrêtent au chapitre 1 d'« Apprendre à lire » (guide, §6) : ne p
 
 ## 5. Petits défauts connus
 
+- Textes juridiques : les Conditions et la page d'annulation disent encore « ni aux ressources » pour un impayé, alors que
+  les livres restent ouverts depuis le 01/01/2027. À corriger avec l'accord du directeur.
 - Serveur : `mes_groupes_famille_v` rend encore les classes de tout le foyer à un élève qui l'appellerait hors de l'application.
 - Suivi de l'élève : `historique_seances_eleve` répond 403 et `progression_famille` répond 400.
 - Tableau : l'avis « image pas envoyée » en couvre le haut quelques secondes.

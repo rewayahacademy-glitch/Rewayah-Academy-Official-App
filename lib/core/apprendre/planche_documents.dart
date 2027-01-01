@@ -48,11 +48,7 @@ class PlancheDocuments extends ConsumerStatefulWidget {
     this.rubriqueClasse,
     this.rayons = const <RayonBibliotheque>[],
     this.tete,
-    this.avant,
   });
-
-  /// Ce qui se dit avant tout le reste (des livres fermes), ou `null`.
-  final Widget? avant;
 
   /// Ce qui se pose avant les documents (« Reprendre »), avec le geste qui en
   /// ouvre un.
@@ -148,7 +144,6 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          ?widget.avant,
           ?widget.tete?.call(_ouvrir),
           if (!rienDuTout)
             CommandesDocuments(
