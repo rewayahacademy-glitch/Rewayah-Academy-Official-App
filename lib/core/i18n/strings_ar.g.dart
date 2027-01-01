@@ -4074,7 +4074,7 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get femme => 'امرأة';
 	@override String get jouer => 'العب';
 	@override String get jeu => 'لعبة';
-	@override String jouerDetail({required Object jeu}) => 'العب: ${jeu}';
+	@override String jouerDetail({required Object jeu}) => 'العب: ⁨${jeu}⁩';
 	@override String get creditVoix => 'أصوات الدروس والألعاب: صوتا بلال وخديجة من Kyutai TTS 1.6B (kyutai.org، رخصة CC BY 4.0)، وأسماء الحروف بصوت ريما بيطار (archive.org، رخصة CC0).';
 	@override String jouerLivre({required Object livre}) => 'العب مع بلال وخديجة: ⁨${livre}⁩';
 	@override String get ecouter => 'استمع';

@@ -98,9 +98,8 @@ class _LecteurWeb implements LecteurDuJeu {
         ..start();
       // Un appel, une alarme ferment le son en plein milieu : sa fin n'arrive
       // alors jamais. On ne l'attend pas, et le jeu continue.
-      final Duration duree = Duration(milliseconds: (t.duration * 1000).ceil());
       return await fin.future.timeout(
-        duree + const Duration(seconds: 1),
+        const Duration(seconds: 1) * (t.duration + 1),
         onTimeout: () {
           if (tour == _tour) taire();
           // « Ouvert », mais plus personne ne l'entend : le prochain toucher

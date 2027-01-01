@@ -26551,7 +26551,7 @@
     "femme": "امرأة",
     "jouer": "العب",
     "jeu": "لعبة",
-    "jouerDetail": "العب: {jeu}",
+    "jouerDetail": "العب: ⁨{jeu}⁩",
     "creditVoix": "أصوات الدروس والألعاب: صوتا بلال وخديجة من Kyutai TTS 1.6B (kyutai.org، رخصة CC BY 4.0)، وأسماء الحروف بصوت ريما بيطار (archive.org، رخصة CC0).",
     "jouerLivre": "العب مع بلال وخديجة: ⁨{livre}⁩",
     "ecouter": "استمع",
