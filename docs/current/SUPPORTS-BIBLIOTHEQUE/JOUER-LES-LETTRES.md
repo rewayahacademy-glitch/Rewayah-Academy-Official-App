@@ -2,7 +2,7 @@
 
 État au 26/12/2026 : écrite et essayée, **elle a son bouton depuis le 31/12/2026** (avant : aucun). C'est la leçon de la page « Du cours à la maison » (directeur, 22/12/2026 : « J'adore, il faut juste pousser à fond cette gamification »). Elle marche comme celle des ablutions (`JOUER-LES-ABLUTIONS.md`) : même écran, mêmes règles du son. Ici, seulement ce qui lui est propre.
 
-**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; Bilal et Khadija se lisent, ils n'ont pas encore leur voix ; **ses six mots n'ont pas de lecteur** (باب، تمر، ثلج…) : la leçon le dit, et l'enseignant peut les lire.
+**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; Bilal et Khadija parlent depuis le 31/12/2026 (`JOUER-LE-CHAPITRE-1.md`) ; **ses six mots n'ont pas de lecteur** (باب، تمر، ثلج…) : la leçon le dit, et l'enseignant peut les lire.
 
 ## Où elle s'ouvre
 

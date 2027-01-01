@@ -1,0 +1,773 @@
+# Ce que disent les voix de Bilal et de Khadija
+
+Écrit par `outils/supports-vivants/voix/dites.py` : ne pas corriger à la main. **Une voix fabriquée ne dit jamais le Coran, sa traduction, une invocation, le nom d'Allah, ni une parole de la prière** : le programme refuse ces phrases, un essai de l'application les cherche encore. Elles sont à la fin de cette page : elles se lisent, en silence.
+
+Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur deux enregistrements libres (CC0) du dépôt https://huggingface.co/kyutai/tts-voices. Le nom des lettres : Rima Bitar, professeure d'arabe, « The Arabic Alphabet », https://archive.org/details/TheArabicAlphabet2 (CC0).
+
+## Ablutions, enfant
+
+- Bilal : C'est bientôt l'heure de la prière. Je vais faire mes ablutions. Tu viens m'aider ?
+- Khadija : Quatre missions : le bon ordre, le bon nombre, aucun endroit sec… et les paroles.
+- Bilal : Aucun endroit sec ? Facile ! Je saute dans la rivière !
+- Khadija : Non, Bilal. Doucement, et dans l'ordre.
+- Khadija : D'abord, l'intention. Elle est où, l'intention ? Touche !
+- Bilal : Dans mon cœur ! C'est lui qui décide, sans faire de bruit.
+- Bilal : Les mains, d'abord. Frotte-les avec ton doigt !
+- Bilal : Brrr, elle est froide !
+- Khadija : Jusqu'aux poignets. Et on recommence : trois fois.
+- Bilal : Une ! | Deux ! | Et trois !
+- Khadija : Une fois. | Deux fois. | Trois fois : c'est complet !
+- Khadija : Bilal, ferme un peu le robinet, s'il te plaît.
+- Bilal : Oups. Voilà.
+- Bilal : Il y a de l'eau partout… Surtout, ne dis rien à Khadija.
+- Khadija : J'ai tout entendu, Bilal.
+- Khadija : Un peu d'eau dans la bouche. Fais-la tourner avec ton doigt !
+- Bilal : Et hop, je la recrache… pas sur toi, promis !
+- Khadija : Puis le nez. On aspire l'eau avec la main droite, et on la rejette avec la main gauche.
+- Bilal : Ah… ah… Non. C'est bon. J'ai failli éternuer.
+- Khadija : Ouf ! La dernière fois, tous les points se sont envolés.
+- Khadija : Le visage ! Mais d'abord, Bilal… tes lunettes.
+- Bilal : Oh ! Je me disais bien que l'eau était floue.
+- Khadija : Du haut du front jusqu'au menton, et d'une oreille à l'autre.
+- Bilal : Et là, sur le côté ? C'est encore tout sec !
+- Bilal : Khadija ? Tu es où ? Sans mes lunettes, je ne vois plus rien.
+- Khadija : Juste à côté de toi, Bilal.
+- Khadija : Le bras droit d'abord. De la main… jusqu'au coude.
+- Bilal : Hé, ne t'arrête pas ! Et mon coude ?
+- Khadija : Le coude aussi ! Il fait partie du bras.
+- Khadija : Puis le bras gauche, pareil.
+- Bilal : Le bras droit est fait. Au tour du gauche !
+- Khadija : La tête, maintenant : une seule fois ! On part du front, on va jusqu'au bas des cheveux… et on revient.
+- Bilal : J'ai dit une seule fois ! Tu vas me décoiffer.
+- Khadija : Avec quels cheveux, Bilal ?
+- Khadija : Et les oreilles, avec les doigts mouillés : dedans, et derrière.
+- Khadija : Et pour finir, les pieds. Le droit, puis le gauche, chevilles comprises.
+- Bilal : Hi hi hi ! Arrête, ça chatouille !
+- Khadija : Attention, il reste un endroit sec. Tu le trouves ?
+- Bilal : Mon talon ! C'est toujours lui qu'on oublie.
+- Khadija : C'est fini ! On dit l'attestation, comme le lecteur.
+- Bilal : Maintenant, remets mes ablutions dans l'ordre. Moi, j'ai tout mélangé.
+- Bilal : Les pieds en premier ? Non : les pieds attendent la fin !
+- Khadija : Presque. Qu'est-ce qui vient juste avant ?
+- Bilal : Et voilà, tout est dans l'ordre. Merci, chef !
+- Khadija : Tu sais faire les ablutions. Montre-les à quelqu'un chez toi !
+- Bilal : Les mains, la bouche, le nez !
+- Khadija : Le visage et les deux bras !
+- Bilal : La tête, une fois, et les oreilles !
+- Khadija : Et les pieds, chevilles comprises !
+- Khadija : Oui ! | Exactement ! | Encore un peu ! | C'est ça !
+- Bilal : Ah, ça rafraîchit ! | Continue ! | Là aussi ! | Merci !
+- Khadija : Il reste un petit endroit sec. Cherche bien !
+- Bilal : Dans ma bouche ? Non : l'intention, ça ne se dit pas. Cherche encore.
+- Bilal : Ah bon ?
+- Khadija : Eh oui !
+- Bilal : Oh là là…
+- Khadija : Chut, Bilal !
+- Bilal : Pardon, pardon.
+- Bilal : On n'entend plus un bruit…
+- Khadija : Chut ! On réfléchit.
+- Bilal : Prends ton temps. Moi, il me faut toujours trois essais.
+- Khadija : Regarde la main : elle te montre.
+- Khadija : Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?
+- Bilal : Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.
+- Khadija : Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.
+- Bilal : J'ai tout noté pour toi ! Enfin… presque tout.
+- Khadija : C'est envoyé ! Ton enseignant le verra.
+- Khadija : Touche la carte, et écoute. Autant de fois que tu veux.
+- Khadija : Maintenant, répète après lui.
+- Bilal : Les mots se cachent. Essaie de la dire sans regarder.
+- Khadija : Elle est longue. On l'apprend en deux morceaux.
+- Khadija : Voilà. Celle-là, tu la sais.
+- Khadija : Oh ! Tu as déjà commencé ?
+- Bilal : Hé ! J'allais justement le dire !
+- Khadija : Trop tard, Bilal. On a compris sans toi.
+- Bilal : D'accord, d'accord… je me tais.
+- Khadija : Vas-y, continue ! On te regarde.
+
+## Ablutions, adolescent
+
+- Bilal : Les ablutions ? Je les fais tous les jours. Je n'oublie jamais rien.
+- Khadija : Jamais rien ? Très bien. On te regarde. Et toi, cherche ses erreurs.
+- Khadija : Première question. Avant l'eau, il faut l'intention. Elle est où ?
+- Bilal : Dans le cœur. Ça ne se dit pas, ça se décide.
+- Khadija : Les mains. C'est toi qui comptes : trois fois.
+- Bilal : Stop ! On a dit trois. Tu vas vider le robinet.
+- Khadija : La bouche, puis le nez. Trois fois aussi.
+- Bilal : Attention, ça éclabousse !
+- Khadija : Le visage : du front au menton, d'une oreille à l'autre. Et sans les lunettes, Bilal.
+- Bilal : C'est pour ça que tout était flou…
+- Bilal : Les bras. Le droit, le gauche. Fini !
+- Khadija : Fini ? Regarde bien. Il manque un endroit.
+- Bilal : Le coude… D'accord. Une erreur. Une seule.
+- Bilal : La tête. Une fois, deux fois…
+- Khadija : Stop ! La tête, c'est combien de fois ?
+- Bilal : Une seule. Bon… ça fait deux erreurs. Arrêtez de compter.
+- Khadija : Et les pieds ? Cherche encore. Il y en a une troisième.
+- Bilal : Mon talon ! Toujours lui.
+- Khadija : Jamais rien, disait-il.
+- Khadija : On finit par l'attestation, avec le lecteur.
+- Khadija : Maintenant, tout dans l'ordre. Sans aide.
+- Bilal : Presque. Qu'est-ce qui vient avant ?
+- Khadija : Parfait. Tu pourrais lui donner des cours.
+- Bilal : Je prends ! Demain, même heure ?
+- Khadija : Refais-les pour de vrai, avant ta prochaine prière.
+- Bilal : C'est ça. | Exact. | Encore un peu. | Et de trois.
+- Khadija : Oui. | Voilà. | Pas encore partout. | C'est complet.
+- Bilal : Ah bon ?
+- Khadija : Eh oui !
+- Bilal : Oh là là…
+- Khadija : Chut, Bilal !
+- Bilal : Pardon, pardon.
+- Bilal : On n'entend plus un bruit…
+- Khadija : Chut ! On réfléchit.
+- Bilal : Prends ton temps. Moi, il me faut toujours trois essais.
+- Khadija : Regarde la main : elle te montre.
+- Khadija : Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?
+- Bilal : Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.
+- Khadija : Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.
+- Bilal : J'ai tout noté pour toi ! Enfin… presque tout.
+- Khadija : C'est envoyé ! Ton enseignant le verra.
+- Khadija : Touche la carte, et écoute. Autant de fois que tu veux.
+- Khadija : Maintenant, répète après lui.
+- Bilal : Les mots se cachent. Essaie de la dire sans regarder.
+- Khadija : Elle est longue. On l'apprend en deux morceaux.
+- Khadija : Voilà. Celle-là, tu la sais.
+- Bilal : Je n'avais pas fini ma phrase…
+- Khadija : On avait compris, Bilal.
+- Bilal : J'allais le dire !
+- Khadija : Bien sûr. Bien sûr.
+
+## Ablutions, adulte
+
+- Khadija : Les ablutions, on les refait chaque jour. Autant bien les apprendre, une bonne fois.
+- Bilal : On garde l'ordre, et on enchaîne sans longue pause.
+- Khadija : Tout commence par l'intention. Où se trouve-t-elle ?
+- Bilal : Dans le cœur, oui. Elle ne se prononce pas.
+- Khadija : Les mains, trois fois. Lavez-les du doigt.
+- Bilal : La bouche et le nez, trois fois.
+- Khadija : Le visage : du front au menton, d'une oreille à l'autre.
+- Bilal : Un instant, j'enlève mes lunettes. On les oublie souvent.
+- Khadija : Bilal, surtout.
+- Bilal : Le bras droit, puis le gauche. Et le coude, toujours compris.
+- Khadija : La tête : un seul passage, du front au bas des cheveux, et retour. Puis les oreilles.
+- Bilal : Enfin les pieds, chevilles comprises.
+- Khadija : Il reste un endroit sec. Le voyez-vous ?
+- Bilal : Le talon ! On l'oublie si facilement.
+- Khadija : Une fois suffit, trois fois, c'est complet. Mais jamais un endroit oublié.
+- Bilal : On termine par l'attestation de foi, avec le lecteur.
+- Khadija : Remettez les gestes dans l'ordre.
+- Bilal : Presque. Quel geste vient juste avant ?
+- Khadija : C'est exact. Et c'est à vous, pour toujours.
+- Bilal : Refaites-les avant votre prochaine prière. L'eau, cette fois, sera vraie.
+- Khadija : Oui. | C'est cela. | Encore un endroit. | C'est complet.
+- Bilal : Un peu plus haut. | Voilà. | Très bien. | Et de trois.
+- Bilal : Ah bon ?
+- Khadija : Eh oui.
+- Bilal : Dois-je dire quelque chose ?
+- Khadija : Surtout pas. On réfléchit.
+- Khadija : Prenez votre temps. La main vous montre le geste.
+- Khadija : Votre enseignant vous a laissé un travail à préparer. On commence ?
+- Khadija : Vous avez manqué ce cours. Nous allons le reprendre ensemble.
+- Bilal : Et sans nous presser.
+- Khadija : C'est envoyé. Votre enseignant le verra.
+- Khadija : Touchez la carte, et écoutez. Autant de fois que vous le voulez.
+- Khadija : Maintenant, répétez après lui.
+- Bilal : Les mots se cachent. Essayez de mémoire.
+- Khadija : Elle est longue. Apprenons-la en deux morceaux.
+- Khadija : Voilà. Celle-là, vous la savez.
+- Bilal : J'allais justement vous le dire !
+- Khadija : Vous avez un temps d'avance sur lui.
+- Bilal : Je vous laisse faire, c'est plus sûr.
+
+## Priere, enfant
+
+- Khadija : Aujourd'hui, Bilal, c'est notre élève qui te guide. Pose ton doigt, et glisse : il bouge avec toi !
+- Bilal : Je suis prêt. Je te suis !
+- Khadija : Sans rien oublier ?
+- Bilal : Rien du tout ! Enfin… aide-moi quand même.
+- Khadija : La main droite sur la gauche, sur la poitrine. Et on récite la Fatiha.
+- Khadija : On se relève, en levant les mains comme au début.
+- Khadija : Le front, avec le nez. | Les deux mains. | Les deux genoux. | Le bout des deux pieds.
+- Khadija : Le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds.
+- Bilal : Alors ? J'ai bien suivi ?
+- Khadija : Très bien ! Chaque geste à sa place.
+- Bilal : C'est grâce à mon guide !
+- Khadija : À toi, maintenant : remets les gestes dans l'ordre. C'est toi le guide !
+- Bilal : Attends… après, je fais quoi ?
+- Khadija : Presque. Regarde ce qui vient juste avant.
+- Khadija : Ce soir, montre-le à quelqu'un chez toi.
+- Bilal : Et moi, je m'entraîne encore !
+- Khadija : Oui. | C'est ça. | Doucement. | Voilà.
+- Khadija : Encore un peu. Son dos doit être bien droit.
+- Khadija : Pas encore. Relève-le jusqu'en haut.
+- Bilal : Ah bon ?
+- Khadija : Eh oui !
+- Bilal : Oh là là…
+- Khadija : Chut, Bilal !
+- Bilal : Pardon, pardon.
+- Bilal : On n'entend plus un bruit…
+- Khadija : Chut ! On réfléchit.
+- Bilal : Prends ton temps. Moi, il me faut toujours trois essais.
+- Khadija : Regarde la main : elle te montre.
+- Khadija : Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?
+- Bilal : Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.
+- Khadija : Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.
+- Bilal : J'ai tout noté pour toi ! Enfin… presque tout.
+- Khadija : C'est envoyé ! Ton enseignant le verra.
+- Khadija : Touche la carte, et écoute. Autant de fois que tu veux.
+- Khadija : Maintenant, répète après lui.
+- Bilal : Les mots se cachent. Essaie de la dire sans regarder.
+- Khadija : Elle est longue. On l'apprend en deux morceaux.
+- Khadija : Voilà. Celle-là, tu la sais.
+- Khadija : Oh ! Tu as déjà commencé ?
+- Bilal : Hé ! J'allais justement le dire !
+- Khadija : Trop tard, Bilal. On a compris sans toi.
+- Bilal : D'accord, d'accord… je me tais.
+- Khadija : Vas-y, continue ! On te regarde.
+
+## Priere, adolescent
+
+- Khadija : Défi : guide Bilal, de la première position à la dernière. Sans te tromper.
+- Bilal : Et moi, je te suis, geste après geste.
+- Khadija : Debout, face à la qibla. Les mains se lèvent, puis se posent sur la poitrine, la droite sur la gauche.
+- Khadija : On se redresse, en levant les mains comme au début.
+- Bilal : Verdict ?
+- Khadija : Propre. Chaque geste à sa place.
+- Bilal : Avec un bon guide, c'est plus facile.
+- Khadija : Maintenant, l'ordre des gestes. De mémoire.
+- Bilal : Presque. Et juste avant ?
+- Khadija : Dans l'ordre. Tu peux l'apprendre à quelqu'un.
+- Khadija : Plus bas. | Voilà. | C'est ça. | Doucement.
+- Bilal : Ah bon ?
+- Khadija : Eh oui !
+- Bilal : Oh là là…
+- Khadija : Chut, Bilal !
+- Bilal : Pardon, pardon.
+- Bilal : On n'entend plus un bruit…
+- Khadija : Chut ! On réfléchit.
+- Bilal : Prends ton temps. Moi, il me faut toujours trois essais.
+- Khadija : Regarde la main : elle te montre.
+- Khadija : Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?
+- Bilal : Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.
+- Khadija : Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.
+- Bilal : J'ai tout noté pour toi ! Enfin… presque tout.
+- Khadija : C'est envoyé ! Ton enseignant le verra.
+- Khadija : Touche la carte, et écoute. Autant de fois que tu veux.
+- Khadija : Maintenant, répète après lui.
+- Bilal : Les mots se cachent. Essaie de la dire sans regarder.
+- Khadija : Elle est longue. On l'apprend en deux morceaux.
+- Khadija : Voilà. Celle-là, tu la sais.
+- Bilal : Je n'avais pas fini ma phrase…
+- Khadija : On avait compris, Bilal.
+- Bilal : J'allais le dire !
+- Khadija : Bien sûr. Bien sûr.
+
+## Priere, adulte
+
+- Khadija : Voici une unité de prière, geste par geste. Glissez le doigt : Bilal vous suit.
+- Bilal : Et je vous suis, geste après geste.
+- Khadija : Debout, face à la qibla. Les mains se lèvent, puis la droite se pose sur la gauche, sur la poitrine.
+- Khadija : On se redresse, en levant les mains comme au début.
+- Bilal : On croit souvent qu'il faut tout savoir pour commencer.
+- Khadija : On apprend une parole à la fois. Les autres sont dans le livre.
+- Bilal : Et le livre s'ouvre quand on veut.
+- Khadija : C'est cela, Bilal.
+- Khadija : Remettez les gestes dans l'ordre.
+- Bilal : Presque. Que fait-on juste avant ?
+- Khadija : Oui. | Encore un peu. | C'est cela. | Doucement.
+- Bilal : Ah bon ?
+- Khadija : Eh oui.
+- Bilal : Dois-je dire quelque chose ?
+- Khadija : Surtout pas. On réfléchit.
+- Khadija : Prenez votre temps. La main vous montre le geste.
+- Khadija : Votre enseignant vous a laissé un travail à préparer. On commence ?
+- Khadija : Vous avez manqué ce cours. Nous allons le reprendre ensemble.
+- Bilal : Et sans nous presser.
+- Khadija : C'est envoyé. Votre enseignant le verra.
+- Khadija : Touchez la carte, et écoutez. Autant de fois que vous le voulez.
+- Khadija : Maintenant, répétez après lui.
+- Bilal : Les mots se cachent. Essayez de mémoire.
+- Khadija : Elle est longue. Apprenons-la en deux morceaux.
+- Khadija : Voilà. Celle-là, vous la savez.
+- Bilal : J'allais justement vous le dire !
+- Khadija : Vous avez un temps d'avance sur lui.
+- Bilal : Je vous laisse faire, c'est plus sûr.
+
+## Lettres, enfant
+
+- Bilal : Une de ces trois lettres fait b. Tu la retrouves ?
+- Khadija : Oui ! C'est elle : un bateau, avec un point dessous.
+- Bilal : Aujourd'hui, je t'amène ses deux sœurs. Regarde comme elles sont belles !
+- Bilal : Elles sont… ah… ah… atchoum !
+- Khadija : Mais, Bilal… les points ! Ils se sont envolés !
+- Bilal : Oups. Et maintenant, laquelle est laquelle ?
+- Khadija : Sans leurs points, elles sont toutes pareilles !
+- Bilal : Il faut les remettre. Tu nous aides ?
+- Khadija : Pour la première, un seul point. Il sait nager : mets-le dessous !
+- Bilal : Un point dessous, c'est un b. B, comme bateau !
+- Khadija : À la deuxième ! Deux points, bien au sec : mets-les dessus.
+- Bilal : Un… | et deux ! | On dirait deux têtes qui dépassent !
+- Khadija : C'est un t ! T, comme tête !
+- Bilal : Et la dernière : trois points dessus. On les compte en anglais, d'accord ?
+- Bilal : One… | two… | three !
+- Khadija : Dis bien ce mot : il commence par le son de cette lettre !
+- Bilal : Dessous ? Attention, il va couler !
+- Khadija : Dessus ? Mais non, celui-là adore nager. Mets-le dessous !
+- Bilal : Il y en a un de trop. Enlève-le !
+- Khadija : Presque ! On compte encore, tous les deux ?
+- Bilal : Pas celle-là. Cherche le bateau, avec un point dessous.
+- Khadija : Regarde bien ses points : dessus, ou dessous ?
+- Bilal : Compte-les : un, deux, ou trois ?
+- Bilal : Pour b, ferme tes deux lèvres, comme un poisson.
+- Khadija : Pour t, colle ta langue derrière tes dents du haut.
+- Bilal : Et pour la dernière… sors un petit bout de langue !
+- Khadija : Bilal ! On ne tire pas la langue !
+- Bilal : Pour cette lettre, on a le droit !
+- Khadija : C'est vrai. La langue entre les dents, et tu souffles doucement. À toi !
+- Bilal : À moi ! Je fais un t. Un point, deux points… et voilà !
+- Khadija : Et toi, qu'est-ce que tu en penses ?
+- Bilal : Ah, dessus ! Les têtes au sec. Merci !
+- Khadija : À mon tour. Trois points dessus : c'est la troisième sœur !
+- Bilal : Alors ? Elle s'est trompée ?
+- Khadija : C'est juste ! Merci de me faire confiance.
+- Bilal : Encore moi ! Un b : un point dessus, et voilà.
+- Khadija : Bilal… tu le fais exprès ?
+- Bilal : Un petit peu. Merci, chef !
+- Khadija : Bien vu ! Alors montre-lui : déplace ses points.
+- Bilal : Tu vois ? … Euh, attends. Ils sont où, mes points ?
+- Khadija : Recompte : un, deux, trois. Eh oui, c'est juste !
+- Bilal : Oui, bien vu ! | C'est ça ! | Encore un ! | Et hop, au port !
+- Khadija : Bravo ! | Exactement ! | Tu as l'œil !
+- Khadija : Un b ! | Un t ! | La troisième sœur !
+- Bilal : On part de la droite, et on suit le bateau.
+- Bilal : Elles se donnent la main. Trouve d'abord celle qui a trois points.
+- Khadija : Oui ! Et celle qui a un point dessous ?
+- Bilal : Il en reste une. Deux points dessus !
+- Khadija : Toutes les trois, dans un seul mot du Coran !
+- Bilal : Celle-là a deux points… dessous ! On la rencontrera plus tard.
+- Khadija : Avant, tu voyais des dessins. Maintenant, tu lis trois lettres.
+- Bilal : Dans ton livre, il y a une lettre… qui a avalé son point !
+- Khadija : Comment ça, avalé ?
+- Bilal : Avalé ! Cherche-la, tu verras bien.
+- Khadija : Oh ! Tu as déjà commencé ?
+- Bilal : Hé ! J'allais justement le dire !
+- Khadija : Trop tard, Bilal. On a compris sans toi.
+- Bilal : D'accord, d'accord… je me tais.
+- Khadija : Vas-y, continue ! On te regarde.
+- Khadija : Il y a une lettre qui se cache encore. On la cherche ensemble ?
+- Khadija : Tiens, les bateaux reviennent chargés ! Sur le premier… une porte !
+- Bilal : Et là, des dattes ! Je peux en goûter une ?
+- Khadija : Non, Bilal.
+- Bilal : Juste une toute petite…
+- Khadija : Et sur le dernier… il neige !
+- Bilal : Brrr ! Mais qui a mis de la neige sur un bateau ?
+- Khadija : En arabe, chaque mot commence par une de nos lettres. Regarde bien le début.
+- Bilal : Mais… elle a changé de forme !
+- Khadija : Oui, elle donne la main à la suivante. Mais elle garde ses points !
+- Bilal : À toi ! Mets chaque image sur son bateau. Regarde les points !
+- Khadija : La porte ! | Les dattes ! | La neige ! | La maison ! | Les pommes ! | Le grand habit !
+- Bilal : Mes dattes ! Enfin… ses dattes.
+- Bilal : Regarde ses points : combien, et où ?
+- Khadija : Tu vois ? Même au début d'un mot, ses points la trahissent.
+- Bilal : Et mon grand habit commence par la lettre aux trois points. Je le savais !
+- Khadija : Tu viens de l'apprendre, Bilal.
+- Khadija : Voici une bouche, vue de côté. Et là, la même, vue de face.
+- Bilal : On dirait la mienne. En moins barbue.
+- Khadija : À toi, sans aide. Où va la langue, pour cette lettre ?
+- Bilal : Et pour celle-là ?
+- Khadija : C'est exactement là !
+- Bilal : Presque ! Regarde où sont les dents.
+- Khadija : Ta voix, c'est ton enseignant qui l'écoutera. Entraîne-toi pour lui !
+- Khadija : Maintenant, on cache le modèle. Dessine-la de mémoire !
+- Bilal : La première fois, la mienne ressemblait à une banane.
+- Khadija : Regarde, je pose la vraie dessous. Compare !
+- Bilal : Oh, elle flotte bien, celle-là !
+- Khadija : On recommence ? Ta main apprend à chaque essai.
+- Khadija : Te voilà, capitaine ! Vite : le phare est éteint.
+- Bilal : Et mes bateaux sont encore en mer !
+- Khadija : Regarde ses fenêtres. Quand tu réussis sans aide, une fenêtre s'allume.
+- Bilal : Et quand tout brille ?
+- Khadija : Les bateaux retrouvent le port.
+- Bilal : Alors on se dépêche ! Euh… on s'applique, je veux dire.
+- Khadija : Chaque bateau a retrouvé ses points. Le premier étage s'allume !
+- Bilal : Deuxième étage ! Tu sais où va la langue.
+- Khadija : Troisième étage ! Tu les reconnais, même la nuit.
+- Bilal : Quatrième étage ! Tu lis le début d'un mot.
+- Khadija : Cinquième étage ! Ta main s'en souvient.
+- Bilal : Tiens, là, ça dort encore. On y reviendra.
+- Khadija : Au port, chaque bateau doit dire son nom. Viens, on le fabrique avec la bouche !
+- Bilal : Pendant ce temps, moi, j'ai réparé d'autres bateaux. Sans aide !
+- Khadija : Le soir tombe, et les premiers bateaux arrivent. Range chacun chez lui !
+- Bilal : Oh là là, il fait trop noir. On ne voit plus rien !
+- Khadija : Alors, écoute. Quel bateau appelle ?
+- Bilal : Ceux-là sont à l'abri. Et personne n'a coulé !
+- Khadija : Il manque un bateau au port. Dessine-le ! Pose ton doigt à droite, et glisse.
+- Khadija : Et ton bateau peut devenir les trois sœurs ! Fais d'abord celle aux trois points.
+- Khadija : Maintenant, celle aux deux points.
+- Bilal : Et pour finir, celle dont le point sait nager !
+- Bilal : Attends ! Avant la grande lampe, il reste des fenêtres à réveiller.
+- Bilal : Et hop, allumée !
+- Khadija : Celle-là, tu la travailleras avec ton enseignant.
+- Khadija : Il ne reste que la grande lampe. Pour elle, un vrai mot du Coran : nos trois sœurs y sont.
+- Bilal : Le phare est allumé ! Ils rentrent. Ils rentrent tous !
+- Khadija : C'est grâce à toi, capitaine.
+- Bilal : Et maintenant… je peux goûter une datte ?
+- Khadija : Une seule, Bilal.
+- Bilal : Ah… ah… atchoum !
+- Khadija : Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !
+- Bilal : Encore un petit tour, et l'étage s'allume.
+- Bilal : Même dans le noir, tu les reconnais !
+- Khadija : Celles-là, tu les travailleras avec ton enseignant.
+- Khadija : Maintenant, écoute-le, récité dans le Coran.
+- Bilal : Ah bon ?
+- Khadija : Eh oui !
+- Bilal : Oh là là…
+- Khadija : Chut, Bilal !
+- Bilal : Pardon, pardon.
+- Bilal : On n'entend plus un bruit…
+- Khadija : Chut ! On réfléchit.
+- Bilal : Prends ton temps. Moi, il me faut toujours trois essais.
+- Khadija : Regarde la main : elle te montre.
+- Khadija : Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?
+- Bilal : Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.
+- Khadija : Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.
+- Bilal : J'ai tout noté pour toi ! Enfin… presque tout.
+- Khadija : C'est envoyé ! Ton enseignant le verra.
+- Khadija : Touche la carte, et écoute. Autant de fois que tu veux.
+- Khadija : Maintenant, répète après lui.
+- Bilal : Les mots se cachent. Essaie de la dire sans regarder.
+- Khadija : Elle est longue. On l'apprend en deux morceaux.
+- Khadija : Voilà. Celle-là, tu la sais.
+
+## Lettres, adolescent
+
+- Khadija : Échauffement. Une seule de ces lettres fait b. Laquelle ?
+- Bilal : Facile. On passe aux choses sérieuses.
+- Khadija : Voici ses deux sœurs. Tu as cinq secondes pour les retenir.
+- Bilal : Cinq secondes ? Moi, il m'a fallu une semaine.
+- Khadija : Stop. J'enlève les points.
+- Bilal : Hé ! Mais… c'est trois fois le même dessin !
+- Khadija : Exactement. Remets-les, de mémoire.
+- Bilal : Un dessous : b, comme bateau.
+- Khadija : Deux dessus : t, comme deux têtes.
+- Bilal : Trois dessus. One, two… three !
+- Khadija : Ce mot commence par le son de la lettre. Voilà, c'est dans ta tête.
+- Bilal : Le bon nombre, mais pas la bonne place.
+- Khadija : La bonne place, mais pas le bon nombre.
+- Bilal : Pas celle-là. Un seul point, en dessous.
+- Khadija : Le piège, c'est la troisième. Beaucoup disent s à la place.
+- Bilal : Ou t. Ou un mélange des deux, les jours de fatigue.
+- Khadija : Prends la langue avec ton doigt. Derrière les dents, c'est t.
+- Bilal : Pousse encore. Entre les dents… et la voilà !
+- Khadija : Et en vrai, ça donne quoi ? Montre-nous, Bilal.
+- Bilal : Comme ça. La langue entre les dents, et je souffle.
+- Khadija : C'est ton meilleur profil.
+- Bilal : À toi. Mets ta main devant ta bouche : tu dois sentir l'air.
+- Bilal : J'ai recopié six lettres. Zéro faute. Vérifie, si tu veux.
+- Khadija : Moi, j'en vois deux. Et toi ?
+- Bilal : Celle-là ? Mais non… Ah, si.
+- Khadija : Et de deux. Belle confiance, Bilal.
+- Bilal : Bon. Revanche ! Dix lettres, toi contre moi.
+- Khadija : Le premier qui finit. Attention… partez !
+- Bilal : Aïe, mon doigt a glissé !
+- Khadija : Non, celle-là est juste. Recompte ses points.
+- Bilal : Quoi ? Déjà fini ?
+- Khadija : Et il s'entraînait depuis hier.
+- Bilal : Gagné ! De justesse, mais gagné. On recommence ?
+- Khadija : Maintenant, écris-la. Un seul trait, de droite à gauche.
+- Khadija : Et maintenant, une enquête. Voici la Fatiha.
+- Khadija : Une de nos trois lettres n'y est jamais. Laquelle ?
+- Bilal : Je la récite tous les jours, et je n'ai jamais fait attention !
+- Khadija : Exact. Pas une seule fois, dans toute la Fatiha.
+- Bilal : Cherche bien : celle-là y est.
+- Khadija : Mais ici, elles y sont toutes les trois. Un seul mot du Coran. Trouve-les.
+- Bilal : Les trois d'un coup !
+- Khadija : Dans un seul mot du Coran.
+- Bilal : Dans ton livre, une lettre a avalé son point.
+- Khadija : Et sa jumelle, qui n'en a aucun. Repose tes yeux.
+- Bilal : Il en faut neuf sur dix. On refait un tour ?
+- Khadija : Une lettre résiste encore. On la reprend, seule.
+- Bilal : Je n'avais pas fini ma phrase…
+- Khadija : On avait compris, Bilal.
+- Bilal : J'allais le dire !
+- Khadija : Bien sûr. Bien sûr.
+- Khadija : Six images, six mots arabes. Chacun commence par une de nos lettres.
+- Bilal : Mais je ne connais aucun de ces mots !
+- Khadija : Pas besoin. La lettre change de forme en s'attachant. Ses points, jamais.
+- Bilal : C'est presque de la triche.
+- Khadija : Non. C'est la règle.
+- Khadija : Sans aide, maintenant. Où va la langue, pour celle-là ?
+- Bilal : Et celle-ci ?
+- Khadija : Exact.
+- Bilal : Presque. Regarde les dents.
+- Khadija : Pour le son lui-même, c'est ton enseignant le juge. Entraîne-toi.
+- Bilal : Combien de points, et où ?
+- Khadija : Six sur six. Tu lis le début d'un mot arabe, là.
+- Khadija : Sans modèle, maintenant. De mémoire.
+- Bilal : Ma première ressemblait à une banane.
+- Khadija : La vraie est dessous. Compare.
+- Bilal : Mieux que la mienne. Et de loin.
+- Khadija : Refais-la. C'est la main qui retient.
+- Khadija : Regarde ce mot. Il vient du Coran.
+- Bilal : La première fois, moi, je n'ai rien reconnu.
+- Khadija : Trois de ses lettres sont presque jumelles. À la fin, tu les retrouveras sans nous.
+- Khadija : Chaque fois que tu réussis sans aide, une lettre s'éclaire.
+- Bilal : Et si je les connais déjà ?
+- Khadija : Alors montre, au lieu de parler.
+- Khadija : Leurs points : tu les as.
+- Bilal : La langue : au bon endroit.
+- Khadija : L'œil est rapide. Bilal confirme.
+- Bilal : Tu lis le début d'un mot. Là, ça devient sérieux.
+- Khadija : Et ta main s'en souvient.
+- Bilal : Celle-là résiste. On la reprend avant la fin.
+- Khadija : Sans les voir, maintenant. Écoute, et choisis.
+- Bilal : Là, je perds à tous les coups.
+- Khadija : La même forme peut devenir trois lettres. Fais celle aux trois points.
+- Khadija : Celle aux deux points.
+- Bilal : Et la première. Un point, au bon endroit.
+- Khadija : Avant d'ouvrir le mot, reprenons ce qui résiste.
+- Bilal : Réglé.
+- Khadija : Celle-là, vois-la avec ton enseignant.
+- Khadija : Tout à l'heure, tu ne voyais que des traits. Tu viens d'y retrouver trois lettres.
+- Bilal : Sans nous. Je suis un peu vexé.
+- Bilal : D'accord. L'œil, et l'oreille aussi.
+- Bilal : Celles-là résistent. On les reprend avant la fin.
+- Khadija : Celles-là, vois-les avec ton enseignant.
+- Khadija : Maintenant, écoute-le, récité dans le Coran.
+- Khadija : Un b ! | Un t ! | La troisième sœur !
+- Bilal : Ah bon ?
+- Khadija : Eh oui !
+- Bilal : Oh là là…
+- Khadija : Chut, Bilal !
+- Bilal : Pardon, pardon.
+- Bilal : On n'entend plus un bruit…
+- Khadija : Chut ! On réfléchit.
+- Bilal : Prends ton temps. Moi, il me faut toujours trois essais.
+- Khadija : Regarde la main : elle te montre.
+- Khadija : Ton enseignant t'a laissé un travail à préparer. On le fait ensemble ?
+- Bilal : Du travail ? Vite, cache-moi ! Non, je plaisante. On y va.
+- Khadija : Tu as manqué ce cours. On le rattrape ensemble, avant le prochain.
+- Bilal : J'ai tout noté pour toi ! Enfin… presque tout.
+- Khadija : C'est envoyé ! Ton enseignant le verra.
+- Khadija : Touche la carte, et écoute. Autant de fois que tu veux.
+- Khadija : Maintenant, répète après lui.
+- Bilal : Les mots se cachent. Essaie de la dire sans regarder.
+- Khadija : Elle est longue. On l'apprend en deux morceaux.
+- Khadija : Voilà. Celle-là, tu la sais.
+
+## Lettres, adulte
+
+- Bilal : Bienvenue. Une question, pour commencer : laquelle se lit b ?
+- Khadija : C'est bien elle. Un point, en dessous.
+- Bilal : Voici ses deux sœurs. Touchez ce qui ne change pas.
+- Khadija : La forme ! C'est trois fois la même.
+- Bilal : Tout se joue donc dans les points. Je les enlève… à vous de les remettre.
+- Khadija : Un dessous : b, comme bateau.
+- Bilal : Deux dessus : t, comme deux têtes.
+- Khadija : Trois dessus. Et là, une astuce : comptez-les en anglais.
+- Bilal : One, two… three ! Ce dernier mot commence justement par le son de cette lettre.
+- Khadija : Vingt ans que je cherchais un moyen de m'en souvenir !
+- Bilal : Les points, eux, changent. Regardez plutôt la forme.
+- Khadija : Le nombre est bon. Vérifiez la place.
+- Bilal : La place est bonne. Vérifiez le nombre.
+- Khadija : Pas celle-ci. Cherchez un point, en dessous.
+- Bilal : Passons à la bouche. Ce troisième son n'existe pas en français.
+- Khadija : Alors, souvent, on dit s à la place. Et ce n'est plus la même lettre.
+- Bilal : Posez le doigt sur la langue. Derrière les dents, c'est t.
+- Khadija : Avancez-la encore un peu… entre les dents. Voilà.
+- Bilal : Le bout dépasse à peine, et l'air passe doucement.
+- Khadija : On se sent un peu ridicule, au début…
+- Bilal : C'est bon signe : la langue est au bon endroit !
+- Khadija : Essayez, la main devant la bouche. Vous devez sentir l'air.
+- Bilal : J'ai préparé six lettres pour vous. Un peu vite, je l'avoue.
+- Khadija : Deux d'entre elles portent le mauvais nom. Lesquelles ?
+- Bilal : En effet. Je vous l'avais dit : un peu vite.
+- Khadija : Et la deuxième ! Rien ne vous échappe.
+- Bilal : Celle-ci est juste. Comptez encore.
+- Khadija : À vous, maintenant. Neuf lettres, à votre rythme.
+- Bilal : Oui, exact. | C'est cela. | Très bien. | Parfait.
+- Khadija : Regardez la place, puis le nombre.
+- Bilal : Vous voyez ? L'œil s'habitue vite.
+- Khadija : Écrivez-la du doigt. En arabe, on part de la droite.
+- Khadija : Voici la Fatiha, que vous récitez à chaque prière.
+- Bilal : Deux de nos trois lettres s'y trouvent. L'une n'y est jamais. Laquelle ?
+- Khadija : C'est cela. Trois points : pas une seule fois.
+- Bilal : Celle-là, vous la récitez. Regardez ici.
+- Khadija : Mais dans ce mot du Coran, elles sont réunies toutes les trois.
+- Bilal : Retrouvez-les. Elles se donnent la main, et gardent leurs points.
+- Khadija : Voilà : toutes les trois, dans un seul mot.
+- Bilal : Une forme, trois lettres. Vous les reconnaîtrez à chaque page, maintenant.
+- Khadija : Dans votre livre, une lettre a avalé son point.
+- Bilal : Cela arrive à des lettres très bien.
+- Bilal : Il en faut neuf sur dix. On refait un tour ?
+- Khadija : Une lettre résiste encore. Reprenons-la, seule.
+- Bilal : J'allais justement vous le dire !
+- Khadija : Vous avez un temps d'avance sur lui.
+- Bilal : Je vous laisse faire, c'est plus sûr.
+- Khadija : Voici des mots arabes. Chacun commence par une de nos trois lettres.
+- Bilal : La lettre change de forme quand elle s'attache. Ses points, eux, ne bougent pas.
+- Khadija : Associez chaque mot à sa lettre.
+- Bilal : Regardez les points : combien, et où ?
+- Khadija : Vous venez de lire le début de six mots arabes.
+- Khadija : À vous, sans aide. Où va la langue, pour cette lettre ?
+- Bilal : Et pour celle-ci ?
+- Khadija : C'est exactement là.
+- Bilal : Presque. Fiez-vous aux dents.
+- Khadija : Pour le son lui-même, votre enseignant vous écoutera. Entraînez-vous pour lui.
+- Khadija : À présent, sans modèle. De mémoire.
+- Bilal : Ma première ressemblait à une banane.
+- Khadija : Voici la vraie, en dessous. Comparez.
+- Bilal : C'est bien elle. Très belle ligne.
+- Khadija : Recommencez sans crainte : c'est la main qui retient.
+- Khadija : Voici ce que vous saurez en sortant d'ici.
+- Bilal : Trois lettres. Pour chacune : ses points, sa prononciation, la reconnaître, la lire, l'écrire.
+- Khadija : Une case se remplit quand vous réussissez sans aide.
+- Bilal : Et pour finir, vous les retrouverez vous-même dans le Coran.
+- Bilal : Quant à moi, j'essaierai de ne pas me tromper devant vous.
+- Khadija : C'est ambitieux, Bilal.
+- Khadija : Les points : c'est acquis.
+- Bilal : La prononciation : vous savez où placer la langue.
+- Khadija : Vous les reconnaissez.
+- Bilal : Vous lisez le début d'un mot.
+- Khadija : Et vous les écrivez.
+- Bilal : Une case reste vide. Nous y reviendrons avant la fin.
+- Khadija : À l'oreille, maintenant. Écoutez, puis choisissez.
+- Khadija : Cette même forme donne les trois lettres. D'abord, celle aux trois points.
+- Khadija : Puis celle aux deux points.
+- Bilal : Et la première, avec son point.
+- Khadija : Avant de continuer, reprenons ce qui résiste.
+- Bilal : Voilà. La case est remplie.
+- Khadija : Celle-ci, revoyez-la avec votre enseignant.
+- Khadija : Au début, ce mot vous était fermé. Vous venez d'y retrouver trois lettres.
+- Bilal : Et moi, je ne me suis presque pas trompé.
+- Bilal : L'œil, puis l'oreille. Vous avancez bien.
+- Bilal : Des cases restent vides. Nous y reviendrons avant la fin.
+- Bilal : Voilà. Les cases sont remplies.
+- Khadija : Celles-ci, revoyez-les avec votre enseignant.
+- Khadija : Écoutez-le maintenant, récité dans le Coran.
+- Khadija : Un b ! | Un t ! | La troisième sœur !
+- Bilal : Ah bon ?
+- Khadija : Eh oui.
+- Bilal : Dois-je dire quelque chose ?
+- Khadija : Surtout pas. On réfléchit.
+- Khadija : Prenez votre temps. La main vous montre le geste.
+- Khadija : Votre enseignant vous a laissé un travail à préparer. On commence ?
+- Khadija : Vous avez manqué ce cours. Nous allons le reprendre ensemble.
+- Bilal : Et sans nous presser.
+- Khadija : C'est envoyé. Votre enseignant le verra.
+- Khadija : Touchez la carte, et écoutez. Autant de fois que vous le voulez.
+- Khadija : Maintenant, répétez après lui.
+- Bilal : Les mots se cachent. Essayez de mémoire.
+- Khadija : Elle est longue. Apprenons-la en deux morceaux.
+- Khadija : Voilà. Celle-là, vous la savez.
+
+## Jeux des lettres
+
+- Bilal : Voici tes trois lettres. Regarde bien leurs points.
+- Bilal : Ah… ah… atchoum !
+- Bilal : Il faut les remettre. Tu nous aides ?
+- Bilal : Exactement !
+- Bilal : Compte bien : combien de points, et où ?
+- Bilal : Les fenêtres attendent encore. Rejoue pour les allumer.
+- Bilal : Une fenêtre allumée. Rejoue pour allumer les deux autres.
+- Bilal : Deux fenêtres allumées. Rejoue pour allumer la troisième.
+- Bilal : Tous les points sont revenus ! Le phare est allumé en entier.
+- Bilal : Le phare est allumé en entier.
+- Khadija : Mais, Bilal… les points ! Ils se sont envolés !
+- Khadija : Sans leurs points, elles sont toutes pareilles !
+- Khadija : Sans les points, on confond les lettres !
+- Khadija : Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !
+- Khadija : Remets les points, sans aide.
+- Khadija : Bravo !
+- Khadija : Tu as l'œil !
+- Khadija : Regarde bien ses points : dessus, ou dessous ?
+- Khadija : Celle-ci n'a pas de point.
+- Khadija : Mets un point dessus.
+- Bilal : Mets un point dessus.
+- Khadija : Mets deux points dessus.
+- Bilal : Mets deux points dessus.
+- Khadija : Mets trois points dessus.
+- Bilal : Mets trois points dessus.
+- Khadija : Mets un point dessous.
+- Bilal : Mets un point dessous.
+- Khadija : Mets deux points dessous.
+- Bilal : Mets deux points dessous.
+- Khadija : Mets un point dans son ventre.
+- Bilal : Mets un point dans son ventre.
+- Khadija : Voici trois lettres. Retiens leurs points.
+- Khadija : Stop. J'enlève les points.
+- Khadija : Exactement. À toi de les remettre, de mémoire.
+- Khadija : Cette lettre n'a pas de point.
+- Khadija : Combien de points, et où ?
+- Khadija : Pas encore du premier coup. Rejoue : elles viendront.
+- Khadija : Une lettre du premier coup. Rejoue pour les deux autres.
+- Khadija : Deux lettres du premier coup. Rejoue pour la troisième.
+- Khadija : Tous les points sont revenus. De mémoire, sans aide : tu les as.
+- Bilal : Hé ! Mais… c'est trois fois le même dessin !
+- Bilal : Hé ! Sans les points, on confond les lettres !
+- Bilal : Le bon nombre, mais pas la bonne place.
+- Bilal : Voici trois lettres. Regardez leurs points.
+- Bilal : Tout se joue dans les points. Je les enlève… à vous de les remettre.
+- Bilal : Cette lettre n'a pas de point.
+- Bilal : Pas encore du premier coup. Rejouez : elles viendront.
+- Bilal : Une lettre du premier coup. Rejouez pour les deux autres.
+- Bilal : Deux lettres du premier coup. Rejouez pour la troisième.
+- Bilal : Tous les points sont revenus. Remis sans aide.
+- Khadija : La forme, elle, est trois fois la même.
+- Khadija : Sans les points, on confond les lettres.
+- Khadija : Le nombre est bon. Vérifiez la place.
+- Khadija : Regardez la place, puis le nombre.
+- Khadija : Remettez les points, sans aide.
+- Khadija : On reprend là où on en était.
+- Bilal : Attention : celles-ci se ressemblent.
+- Khadija : Une lettre va se dire. Écoute bien, puis touche-la.
+- Khadija : C'est celle-ci. Touche-la.
+- Khadija : Voici un mot. Touche ses lettres dans l'ordre, en partant de la droite.
+- Khadija : La même lettre, au début, au milieu, à la fin. Remets-les dans l'ordre, en partant de la droite.
+- Khadija : Voici une phrase. Lis-la bien, puis refais-la de mémoire.
+- Khadija : Cette fois, lis bien. Le mot va s'en aller.
+- Bilal : Pas celle-ci. Écoute encore.
+- Bilal : Tends l'oreille : leurs sons sont proches.
+- Bilal : Pas encore celle-ci. Regarde bien la suivante.
+- Bilal : Pas encore ce mot. Lequel vient avant ?
+- Khadija : Une lettre va se dire. Écoutez bien, puis touchez-la.
+- Khadija : C'est celle-ci. Touchez-la.
+- Khadija : Voici un mot. Touchez ses lettres dans l'ordre, en partant de la droite.
+- Khadija : La même lettre, au début, au milieu, à la fin. Remettez-les dans l'ordre, en partant de la droite.
+- Khadija : Voici une phrase. Lisez-la bien, puis refaites-la de mémoire.
+- Khadija : Cette fois, lisez bien. Le mot va s'en aller.
+- Bilal : Pas celle-ci. Écoutez encore.
+- Bilal : Tendez l'oreille : leurs sons sont proches.
+- Bilal : Pas encore celle-ci. Regardez bien la suivante.
+- Khadija : Tout est su, sans aide.
+- Khadija : Deux manches sans aide. Rejoue pour la troisième.
+- Khadija : Une manche sans aide. Rejoue pour les deux autres.
+- Khadija : Pas encore sans aide. Rejoue : ça viendra.
+- Bilal : Tout est su, sans aide.
+- Bilal : Deux manches sans aide. Rejouez pour la troisième.
+- Bilal : Une manche sans aide. Rejouez pour les deux autres.
+- Bilal : Pas encore sans aide. Rejouez : ça viendra.
+
+## Écrites, jamais dites par une voix fabriquée
+
+- ablutions, enfant : Ensuite, on dit : au nom d'Allah. En arabe, comme le lecteur.
+- ablutions, adolescent : Et on commence au nom d'Allah. En arabe, avec le lecteur.
+- ablutions, adulte : Puis : au nom d'Allah. En arabe, avec le lecteur.
+- priere, enfant : Debout, face à la qibla. On lève les mains, et on dit : Allah est le plus grand.
+- priere, enfant : On dit « Allâhu akbar » en levant les mains, et on s'incline. Le dos bien droit, les mains sur les genoux.
+- priere, enfant : On dit trois fois : gloire à mon Seigneur, l'Immense.
+- priere, enfant : On dit : notre Seigneur, à Toi la louange.
+- priere, enfant : On dit « Allâhu akbar », sans lever les mains, et on se prosterne. Sept parties du corps touchent le sol. Tu les trouves ?
+- priere, enfant : On dit trois fois : gloire à mon Seigneur, le Très-Haut.
+- priere, enfant : On dit « Allâhu akbar », et on s'assoit. On dit : Seigneur, pardonne-moi.
+- priere, enfant : On dit « Allâhu akbar », et on se prosterne encore une fois, pareil.
+- priere, enfant : À la fin, après le tachahhoud, on tourne la tête à droite, puis à gauche. C'est le salut.
+- priere, adolescent : On dit « Allâhu akbar » en levant les mains, et on s'incline : le dos droit, les mains sur les genoux.
+- priere, adolescent : On dit « Allâhu akbar », sans lever les mains, et on se prosterne. Sept appuis. Trouve-les tous.
+- priere, adolescent : On dit « Allâhu akbar », et on s'assoit. Puis on se prosterne une seconde fois.
+- priere, adolescent : Et après le tachahhoud, le salut : à droite, puis à gauche.
+- priere, adulte : On dit « Allâhu akbar » en levant les mains, et on s'incline : le dos droit, les mains sur les genoux.
+- priere, adulte : On dit « Allâhu akbar », sans lever les mains, et on se prosterne, sur sept appuis. Touchez-les.
+- priere, adulte : On dit « Allâhu akbar », on s'assoit, on demande pardon, et l'on se prosterne une seconde fois.
+- priere, adulte : Et pour finir, après le tachahhoud, le salut : à droite, puis à gauche.
+- priere, adulte : C'est exact. La suite est dans le livre : le tachahhoud, puis la dernière assise.

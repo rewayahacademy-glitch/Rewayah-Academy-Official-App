@@ -1,6 +1,6 @@
 # La leçon ب ت ث, avec Bilal et Khadija (26/12/2026)
 
-La page seule, servie comme fichier de l'application, jouée dans un vrai navigateur avec de vrais touchers. Depuis le 31/12/2026, « Jouer » l'ouvre depuis la première page du livre (`docs/current/SUPPORTS-BIBLIOTHEQUE/JOUER-LES-LETTRES.md`). **Ce qui n'est pas prouvé** : un vrai iPhone, un vrai Android ; aucun enseignant n'a joué la leçon d'un bout à l'autre. Bilal et Khadija n'ont pas encore leur voix, et les six mots n'ont pas de lecteur.
+La page seule, servie comme fichier de l'application, jouée dans un vrai navigateur avec de vrais touchers. Depuis le 31/12/2026, « Jouer » l'ouvre depuis la première page du livre (`docs/current/SUPPORTS-BIBLIOTHEQUE/JOUER-LES-LETTRES.md`). **Ce qui n'est pas prouvé** : un vrai iPhone, un vrai Android ; aucun enseignant n'a joué la leçon d'un bout à l'autre. Bilal et Khadija ont leur voix depuis le 31/12/2026 ; les six mots n'ont pas de lecteur.
 
 ## Ce qui bouge par rapport à l'application actuelle
 

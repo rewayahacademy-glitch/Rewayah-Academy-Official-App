@@ -30,6 +30,7 @@ import 'package:rewayah_academy/core/router/app_router.dart'
 import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
+import 'package:rewayah_academy/core/son_du_jeu/lecteur_du_jeu.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
@@ -46,10 +47,10 @@ import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/libelles_b
     show libelleType;
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
+import 'package:rewayah_academy/features/livres_classe/jeu_lettres.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
-import 'package:rewayah_academy/features/livres_classe/moteur_points.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_vivante.dart';
 import 'package:rewayah_academy/features/livres_classe/personnages_points.dart'
@@ -64,6 +65,7 @@ import '../../router/support_routeur.dart';
 import '../../support/captures_livres.dart';
 import '../../support/demo/bibliotheque_admin_demo.dart';
 import '../../support/faux_cadre_page_vivante.dart';
+import '../../support/faux_lecteur_du_jeu.dart';
 import '../../support/harnais.dart' hide FauxServiceReseau;
 import '../../support/livres_du_site.dart';
 import '../../support/monter_admin_demo.dart' as direction;
@@ -87,6 +89,7 @@ List<Override> _bibliotheque({
   final List<LibraryResource> r = ressources ?? _catalogue;
   final ArtefactsLocaux artefacts = ArtefactsLocaux();
   return <Override>[
+    lecteurDuJeuProvider.overrideWithValue(FauxLecteurDuJeu.new),
     portCatalogueProvider.overrideWithValue(CatalogueLocal(ressources: r)),
     portVersionsRessourceProvider.overrideWithValue(
       VersionsLocales(
@@ -599,7 +602,7 @@ void main() {
         find.byType(JeuPointsPage),
       );
       expect((jeu.lecon, jeu.age), ('L1', AgeLivre.enfants));
-      expect(find.byType(ScenePoints), findsOneWidget);
+      expect(find.byType(JeuLettres), findsOneWidget);
       await tester.tap(find.byKey(JeuPointsPage.retourKey));
       await tester.pumpAndSettle();
       expect(find.byType(JeuPointsPage), findsNothing);
@@ -614,7 +617,7 @@ void main() {
     final GoRouter r = await _monter(
       tester,
       AppRole.student,
-      RoutesTcB.versJeu(_livre.ressourceId, lecon: 'L5', age: AgeLivre.adultes),
+      RoutesTcB.versJeu(_livre.ressourceId, lecon: 'L4', age: AgeLivre.adultes),
       _bibliotheque(),
     );
     await attendreLeJeu(tester);
@@ -622,7 +625,7 @@ void main() {
     final ScenePoints scene = tester.widget<ScenePoints>(
       find.byType(ScenePoints),
     );
-    expect(scene.moteur.partie.lettres, <String>['د', 'ذ', 'خ']);
+    expect(scene.moteur.partie.lettres, <String>['ف', 'ق', 'غ']);
     expect(scene.moteur.berce, isFalse);
     await tester.tap(find.byKey(JeuPointsPage.retourKey));
     await tester.pumpAndSettle();
@@ -665,19 +668,14 @@ void main() {
         }
 
         toutLEcran();
-        final MoteurPoints partie = tester
-            .widget<ScenePoints>(find.byType(ScenePoints))
-            .moteur;
+        final State partie = tester.state(find.byType(JeuLettres));
         // Le telephone se couche, puis se redresse : la partie continue, et la
         // barre ne revient pas.
         for (final Size ecran in <Size>[taille.flipped, taille]) {
           tester.view.physicalSize = ecran;
           await attendreLeJeu(tester);
           toutLEcran();
-          expect(
-            tester.widget<ScenePoints>(find.byType(ScenePoints)).moteur,
-            same(partie),
-          );
+          expect(tester.state(find.byType(JeuLettres)), same(partie));
         }
         await tester.tap(find.byKey(JeuPointsPage.retourKey));
         await tester.pumpAndSettle();
@@ -707,6 +705,7 @@ void main() {
           ),
         ),
         surcharges: <Override>[
+          lecteurDuJeuProvider.overrideWithValue(FauxLecteurDuJeu.new),
           accesLivreClasseProvider.overrideWith(
             (Ref _, LivreClasse _) async => true,
           ),

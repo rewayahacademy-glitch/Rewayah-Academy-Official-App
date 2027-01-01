@@ -6,7 +6,7 @@
 //
 // - leurs paroles sont celles du document du programme, au signe pres, et chaque
 //   mot a l'instant ou le lecteur le dit ;
-// - aucune voix n'est dans le fichier, ni dans le depot, qui est public ; les
+// - aucune voix d'un lecteur n'est dans le fichier, ni dans le depot ; les
 //   seules adresses sont celles des lecteurs ;
 // - chaque chapitre du livre, dans ses six fichiers, sait ou elle s'ouvre, ou
 //   dit que la lecon ne le fait pas.

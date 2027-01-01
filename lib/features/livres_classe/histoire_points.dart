@@ -11,6 +11,7 @@ import '../../core/livres_classe/partie_points.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart' show contientArabe;
 import '../../core/theme/app_mouvement.dart';
 import 'moteur_points.dart';
+import 'voix_du_jeu.dart';
 
 /// Qui parle.
 enum QuiPoints {
@@ -48,7 +49,12 @@ class RepliquePoints {
     this.texte, {
     required this.pose,
     this.touche = false,
+    this.lettre,
   });
+
+  /// La lettre qu'elle nomme : une vraie voix humaine en dit le nom, jamais une
+  /// voix fabriquee.
+  final String? lettre;
 
   /// Celui qui la dit.
   final QuiPoints qui;
@@ -82,6 +88,7 @@ class HistoirePoints extends ChangeNotifier {
     required this.age,
     required this.moteur,
     this.annoncer,
+    this.voix,
     math.Random? hasard,
   }) : _hasard = hasard ?? math.Random();
 
@@ -93,6 +100,12 @@ class HistoirePoints extends ChangeNotifier {
 
   /// Dit au lecteur d'ecran ce qu'aucune phrase n'ecrit.
   final ValueChanged<String>? annoncer;
+
+  /// Dit les phrases, et le nom des lettres ; `null` : tout se lit.
+  final VoixDuJeu? voix;
+
+  /// Ce qui se dit en ce moment.
+  Future<void>? _dit;
 
   final math.Random _hasard;
 
@@ -327,11 +340,17 @@ class HistoirePoints extends ChangeNotifier {
           : DessinJeu.bilalBravo;
       if (f.nombre == 0) {
         moteur.nommer(lettre: i);
-        await _dire(qui, _t.sansPoint(nom: nom), pose: _calmeDe(qui));
+        await _dire(
+          qui,
+          _t.sansPoint(nom: nom),
+          pose: _calmeDe(qui),
+          lettre: partie.lettres[i],
+        );
         continue;
       }
       _taire();
       _consigne = _aPoser(partie.lettres[i], f);
+      unawaited(voix?.dire(qui, _consigne!));
       _aLui = true;
       notifyListeners();
       moteur.montrer(i);
@@ -348,6 +367,7 @@ class HistoirePoints extends ChangeNotifier {
         _t.cest(nom: nom),
         pose: joie,
         seul: AppMouvement.jeuJuste,
+        lettre: partie.lettres[i],
       );
     }
     _moment = MomentPoints.histoire;
@@ -404,6 +424,7 @@ class HistoirePoints extends ChangeNotifier {
       AgeLivre.adolescents => _t.adolescent.consigne,
       AgeLivre.adultes => _t.adulte.consigne,
     };
+    unawaited(voix?.dire(QuiPoints.khadija, _consigne!));
     _aLui = true;
     notifyListeners();
   }
@@ -479,8 +500,18 @@ class HistoirePoints extends ChangeNotifier {
         i.isEven ? DessinJeu.khadijaBravo : DessinJeu.bilalBravo,
         pour: AppMouvement.jeuJuste,
       );
+      // « Bravo ! », puis le nom de la lettre, si rien d'autre ne s'est dit.
+      final Future<void>? bravo = _dit;
+      unawaited(
+        bravo?.whenComplete(() {
+          if (_aLui && !_ferme && identical(bravo, _dit)) {
+            unawaited(voix?.nommer(moteur.partie.lettres[lettre]));
+          }
+        }),
+      );
     } else {
       _taire();
+      unawaited(voix?.nommer(moteur.partie.lettres[lettre]));
       // Personne ne parle : a l'ecran, les points changent de couleur ; le
       // lecteur d'ecran, lui, le dit.
       annoncer?.call(
@@ -568,6 +599,10 @@ class HistoirePoints extends ChangeNotifier {
     if (r.texte != _replique?.texte) {
       _neuf?.cancel();
       _neuf = Timer(AppMouvement.jeuDoubleToucher, () {});
+      _dit = switch (r.lettre) {
+        final String l => voix?.nommer(l),
+        null => voix?.dire(r.qui, r.texte),
+      };
     }
     _replique = r;
     notifyListeners();
@@ -596,14 +631,34 @@ class HistoirePoints extends ChangeNotifier {
     String texte, {
     required DessinJeu pose,
     Duration? seul,
+    String? lettre,
   }) {
-    _afficher(RepliquePoints(qui, texte, pose: pose, touche: seul == null));
+    _afficher(
+      RepliquePoints(
+        qui,
+        texte,
+        pose: pose,
+        touche: seul == null,
+        lettre: lettre,
+      ),
+    );
     return _attendre(seul);
   }
 
   Future<void> _attendre([Duration? duree]) {
     final Completer<void> c = _attente = Completer<void>();
-    if (duree != null) _minuteur = Timer(duree, _reprendre);
+    if (duree != null) {
+      _minuteur = Timer(duree, () {
+        // Une phrase qui se dit va jusqu'au bout.
+        final Future<void>? dit = _dit;
+        if (dit == null) return _reprendre();
+        unawaited(
+          dit.whenComplete(() {
+            if (identical(_attente, c)) _reprendre();
+          }),
+        );
+      });
+    }
     return c.future;
   }
 
@@ -652,6 +707,7 @@ class HistoirePoints extends ChangeNotifier {
   @override
   void dispose() {
     _ferme = true;
+    voix?.taire();
     _couper();
     _neuf?.cancel();
     _efface?.cancel();

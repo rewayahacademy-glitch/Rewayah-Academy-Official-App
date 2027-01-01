@@ -175,7 +175,7 @@ export class Troupe {
     if (!etape.vivante) return etape.attend(new Promise<void>(() => {})); if (this.auRepos) return Promise.resolve();
     const genre = o.genre ?? "fil"; if (genre !== "reaction" && this.reaction) return etape.attend(this.reaction.then(() => this.dire(etape, id, o)));
     const r = this.repliques[id]; if (!r) { console.warn("réplique inconnue", id); return Promise.resolve(); }
-    const js = jetons(r.texte), mesure = this.piste.repliques[id], me = mesure ?? estime(r, this.seLit), segs: [number, number][] = []; let d0 = 0;
+    const js = jetons(r.texte), mesure = this.piste.repliques[id], /* Sans voix pour cette phrase, on laisse le temps de la lire. */ me = mesure ?? estime(r, this.seLit || !!this.piste.fichier), segs: [number, number][] = []; let d0 = 0;
     js.forEach((m, i) => { if (m === "|") { segs.push([d0, i]); d0 = i + 1; } }); segs.push([d0, js.length]);
     const [i0, i1] = o.seg != null ? segs[Math.min(o.seg, segs.length - 1)] : [0, js.length];
     const debut = o.seg != null && i0 > 0 ? Math.max(0, me.m[i0][0] - 0.06) : 0, fin = o.seg != null && i1 < js.length ? Math.min(me.d, (me.m[i1 - 1][1] + (me.m[i1 + 1]?.[0] ?? me.d)) / 2) : me.d;

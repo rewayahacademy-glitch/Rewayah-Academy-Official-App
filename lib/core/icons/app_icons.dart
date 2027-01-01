@@ -1000,6 +1000,13 @@ abstract final class AppIcons {
     IconData(0xe3e2, fontFamily: _actif),
   );
 
+  /// Le son d'un jeu est coupe. Phosphor `speaker-slash` (0xe45a), releve dans la
+  /// police.
+  static const AppIcon sonCoupe = AppIcon._(
+    IconData(0xe45a, fontFamily: _repos),
+    IconData(0xe45a, fontFamily: _actif),
+  );
+
   /// Bibliotheque : vignette d'un enregistrement audio. Phosphor `speaker-high`
   /// (0xe44a).
   static const AppIcon audio = AppIcon._(

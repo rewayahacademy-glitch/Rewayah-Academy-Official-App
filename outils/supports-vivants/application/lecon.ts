@@ -6,8 +6,9 @@
  *   ton      enfant et adolescent (tutoiement), ou adulte (vouvoiement)
  *   moment   le chapitre du livre qu'on lisait, tel que le livre l'écrit : la leçon s'ouvre à cette étape
  *
- * Ce que disent Bilal et Khadija se lit dans leurs bulles (aucune voix pour l'instant). Les paroles en arabe sont dites par un vrai lecteur, chez qui les
- * publie ; aucune voix n'est dans ce fichier. Rien ne sort de la page, et rien n'y reste : ni progression, ni nom. Ce qu'elle dit à l'application : entree.js.
+ * Bilal et Khadija parlent français (voix/dites.py : web/supports/voix/), et tout se lit aussi dans leurs bulles. Une voix fabriquée ne dit jamais le Coran,
+ * sa traduction, une invocation, le nom d'Allah ni une parole de la prière : ces phrases se lisent en silence, et l'arabe est dit par un vrai lecteur, chez
+ * qui le publie. Aucune voix n'est dans ce fichier. Rien ne sort de la page, et rien n'y reste : ni progression, ni nom. Ce qu'elle dit à l'application : entree.js.
  */
 import { LECON } from "lecon";
 import { el } from "../moteur/base";
@@ -20,10 +21,10 @@ import type { Ton } from "../moteur/scene";
 import { lecteur, ParolesEntieres, Voix } from "../moteur/sons";
 import type { Donnees, Support } from "../moteur/support";
 import type { Replique, Troupe } from "../moteur/troupe";
-import { Bruits, journal, reveiller } from "../moteur/voix";
+import { Bruits, journal, Piste, reveiller } from "../moteur/voix";
 
 /** `avant` : ce qu'il faut savoir avant de commencer ; `moments` : le chapitre du livre, tel qu'il l'écrit, et l'étape où la leçon s'ouvre. */
-declare const LECON_DONNEES: { id: string; titre: string; avant: string | null; moments: Record<string, number>; repliques: Record<Ton, Record<string, Replique>>; paroles: ParolesEntieres; sources: Voix["sources"]; bruits: Bruits; donnees: Donnees; /** La récitation des sourates de la leçon, ou d'un seul verset, chez qui la publie. */ recitation?: Entieres; verset?: ParolesEntieres };
+declare const LECON_DONNEES: { id: string; titre: string; avant: string | null; moments: Record<string, number>; repliques: Record<Ton, Record<string, Replique>>; /** Leurs voix, un fichier par âge (voix/dites.py) ; une phrase qui n'en a pas se lit. */ voix?: Record<Ton, { piste: Piste; poids: number }>; paroles: ParolesEntieres; sources: Voix["sources"]; bruits: Bruits; donnees: Donnees; /** La récitation des sourates de la leçon, ou d'un seul verset, chez qui la publie. */ recitation?: Entieres; verset?: ParolesEntieres };
 /** L'entrée (entree.js) est déjà là : la couleur du haut, le retour, et ce que la page dit à l'application. */
 declare const dire: (quoi: "arrivee" | "retour") => void;
 
@@ -41,7 +42,7 @@ const depart = async (L: Support, T: Troupe): Promise<{ simple: boolean }> => {
 };
 /** L'application lui donne sa place quand elle l'entend arriver : on ne dessine rien avant. */
 const place = () => new Promise<void>((ok) => { const t0 = Date.now(), f = () => (window.innerHeight > 200 || Date.now() - t0 > 3000 ? ok() : void setTimeout(f, 30)); f(); });
-const ouvrir = () => S.ouvrir(D.id, LECON, ton, { repliques: D.repliques[ton], piste: { fichier: "", repliques: {} }, poids: 0 }, { etape, avant: depart, finie: () => {}, quitter: () => dire("retour") });
+const ouvrir = () => S.ouvrir(D.id, LECON, ton, { repliques: D.repliques[ton], ...(D.voix?.[ton] ?? { piste: { fichier: "", repliques: {} }, poids: 0 }) }, { etape, avant: depart, finie: () => {}, quitter: () => dire("retour") });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) dire("retour"); });
 void ecritures(["Taha", "UthmanicHafs"], document.getElementById("attente")!, ton === "adulte").then(place).then(ouvrir).then(() => window.focus());
 /** Pour les essais (application/essai-lecon.js) : le robot des leçons s'en sert. */
