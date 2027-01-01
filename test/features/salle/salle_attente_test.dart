@@ -428,6 +428,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('il est venu puis sorti, un remplacant est cherche : jamais '
+        '« pas encore dans la salle »', (WidgetTester tester) async {
+      await _seul(
+        tester,
+        port: FausseSalleAttente(
+          const EtatAttenteSalle(
+            situation: SituationAttente.remplacantCherche,
+            enseignantPresent: false,
+            enseignantVenu: true,
+          ),
+        ),
+      );
+      expect(
+        find.text(t.classe.enseignantEnClasse.remplacantCherche),
+        findsOneWidget,
+      );
+      expect(
+        find.text(t.h18.notifications.titulaireEnRetardFoyer),
+        findsNothing,
+      );
+    });
+
     testWidgets('absence declaree, personne ne cherche : ni recherche ni '
         '« On attend votre enseignant »', (WidgetTester tester) async {
       await _seul(

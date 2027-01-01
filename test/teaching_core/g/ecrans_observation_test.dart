@@ -289,6 +289,30 @@ void main() {
       expect(find.text(t.tc.observation.visite.quitter), findsOneWidget);
     });
 
+    testWidgets('la direction entree visible ne lit jamais « sans etre vu »', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        hoteTcG(
+          SizedBox(
+            height: _hauteurSalle,
+            child: PanneauObservationTuteur(
+              vue: VueObservationTuteur.depuis(
+                participants: const <ParticipantSalle>[],
+                enfantProfilId: 'enfant-1',
+                budget: null,
+              ),
+              onQuitter: () {},
+              parent: false,
+              visible: true,
+            ),
+          ),
+        ),
+      );
+      expect(find.text(t.tc.observation.o1.regardeVisible), findsOneWidget);
+      expect(find.text(t.tc.observation.o1.regardeInvisible), findsNothing);
+    });
+
     testWidgets('un temps restant non confirme se dit', (
       WidgetTester tester,
     ) async {

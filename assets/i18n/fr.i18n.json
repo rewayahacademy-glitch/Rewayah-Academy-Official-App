@@ -13881,6 +13881,7 @@
     "observation": {
       "o1": {
         "regardeInvisible": "Vous regardez sans être vu\u00a0: ni micro, ni caméra, aucune annonce aux participants.",
+        "regardeVisible": "La classe vous voit sous le nom \u2066#Ra_staff\u2069. Votre micro et votre caméra restent fermés.",
         "videoIndisponible": "La vidéo de la séance n'a pas pu s'ouvrir. Quittez, puis entrez de nouveau dans un instant.",
         "reconnexion": "Reconnexion à la salle en cours."
       },
@@ -13893,7 +13894,7 @@
         "modeDiscret": "Observer discrètement",
         "modeDiscretDetail": "Invisible pour les participants. Sans micro ni caméra, sans annonce.",
         "modeVisible": "Rejoindre la classe",
-        "modeVisibleDetail": "Visible par tous sous le nom Administration Rewayah. Micro et caméra permis, annonce faite.",
+        "modeVisibleDetail": "Visible par tous sous le nom \u2066#Ra_staff\u2069. Votre micro et votre caméra restent fermés.",
         "nomInstitutionnel": "Administration Rewayah",
         "visiteJournalisee": "Visite journalisée\u00a0: identité, séance, entrée, sortie et durée.",
         "roleSansObservation": "Votre compte n'observe pas les séances.",

@@ -28,9 +28,11 @@ function creerCompte(courriel) {
 /// `enseignant` : courriel d'un enseignant actif (defaut : celui de amorcer.sh).
 /// `camera` : le tuteur a autorise la camera (sinon l'eleve ne publie que sa voix).
 /// `guidee` : les eleves sont en Interface guidee.
+/// `jours` : le jour de la classe, en jours d'ici (deux classes du meme
+/// enseignant ne tombent pas le meme jour).
 /// Rend { classe, seance, nom, prof, eleves: [{ id, prenom, courriel, tuteur, courrielTuteur }] }.
 export function amorcerClasse({ n = 12, etiquette = '', enseignant = COMPTES.enseignant, nettoyer = true,
-  camera = true, guidee = false } = {}) {
+  camera = true, guidee = false, jours = 3 } = {}) {
   if (nettoyer) nettoyerClassesE2E();
   const k = Date.now() % 1000000;
   const prof = sql(`select id from auth.users where email = '${enseignant}'`);
@@ -41,7 +43,7 @@ export function amorcerClasse({ n = 12, etiquette = '', enseignant = COMPTES.ens
   const nom = `E2E Banc ${etiquette || k}`;
   const classe = sql(`insert into public.groupes (teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
     values ('${prof}', 'enfant', ${Math.min(6, Math.max(n, 5))}, '${nom}',
-            date_part('isodow', now() at time zone 'UTC' + interval '3 days')::smallint, 9, 'UTC')
+            date_part('isodow', now() at time zone 'UTC' + interval '${jours} days')::smallint, 9, 'UTC')
     returning id`).split('\n')[0];
   const seance = sql(`insert into public.sessions (teacher_id, started_at, ended_at, session_type, groupe_id, join_opens_at, status)
     values ('${prof}', now() - interval '2 minutes', now() + interval '58 minutes', 'child',

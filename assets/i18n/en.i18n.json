@@ -13893,6 +13893,7 @@
     "observation": {
       "o1": {
         "regardeInvisible": "You are watching without being seen: no microphone, no camera, no announcement to participants.",
+        "regardeVisible": "The class can see you as \u2066#Ra_staff\u2069. Your microphone and camera stay off.",
         "videoIndisponible": "The session video could not open. Leave, then come back in a moment.",
         "reconnexion": "Reconnecting to the room."
       },
@@ -13905,7 +13906,7 @@
         "modeDiscret": "Observe discreetly",
         "modeDiscretDetail": "Invisible to participants. No microphone or camera, no announcement.",
         "modeVisible": "Join the class",
-        "modeVisibleDetail": "Visible to everyone under the name Rewayah Administration. Microphone and camera allowed, announcement made.",
+        "modeVisibleDetail": "Everyone sees you as \u2066#Ra_staff\u2069. Your microphone and camera stay off.",
         "nomInstitutionnel": "Rewayah Administration",
         "visiteJournalisee": "Visit logged: identity, session, entry, exit and duration.",
         "roleSansObservation": "Your account does not observe sessions.",

@@ -23045,6 +23045,7 @@ class _Traductions$tc$observation$o1$ar extends Traductions$tc$observation$o1$fr
 
 	// Translations
 	@override String get regardeInvisible => 'أنت تشاهد دون أن يراك أحد: لا ميكروفون ولا كاميرا، ولا إعلان للمشاركين.';
+	@override String get regardeVisible => 'يراك الحاضرون في القاعة باسم ⁦#Ra_staff⁩، والميكروفون والكاميرا عندك مغلقان.';
 	@override String get videoIndisponible => 'تعذّر فتح فيديو الحصة. اخرج ثم ادخل من جديد بعد لحظة.';
 	@override String get reconnexion => 'إعادة الدخول إلى القاعة جارية.';
 }
@@ -23064,7 +23065,7 @@ class _Traductions$tc$observation$entree$ar extends Traductions$tc$observation$e
 	@override String get modeDiscret => 'المتابعة دون ظهور';
 	@override String get modeDiscretDetail => 'غير مرئي للمشاركين. دون ميكروفون ولا كاميرا، ودون إعلان.';
 	@override String get modeVisible => 'الانضمام إلى الفصل';
-	@override String get modeVisibleDetail => 'مرئي للجميع باسم إدارة Rewayah. الميكروفون والكاميرا مسموحان، ويُعلَن عن الدخول.';
+	@override String get modeVisibleDetail => 'يراك الجميع باسم ⁦#Ra_staff⁩، ويبقى الميكروفون والكاميرا عندك مغلقين.';
 	@override String get nomInstitutionnel => 'إدارة Rewayah';
 	@override String get visiteJournalisee => 'زيارة مقيَّدة في السجل: الهوية، والحصة، والدخول، والخروج، والمدة.';
 	@override String get roleSansObservation => 'حسابك لا يتابع الحصص.';

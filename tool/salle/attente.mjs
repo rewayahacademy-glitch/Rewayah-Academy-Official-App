@@ -9,7 +9,7 @@
 // banc le 11/11) : rien a allumer chez lui.
 import fs from 'node:fs';
 import path from 'node:path';
-import { participant, connecter, appuyer } from './banc.mjs';
+import { participant, connecter, appuyer, rejoindre } from './banc.mjs';
 import { amorcerClasse } from './amorce.mjs';
 import { COMPTES, DEPOT, alleger } from '../e2e/commun.mjs';
 
@@ -30,7 +30,7 @@ try {
     const p = await participant(nom, options);
     ouverts.push(p);
     await connecter(p, c.eleves[0].courriel);
-    const entre = await appuyer(p, /^Rejoindre/, { delai: 25000, pause: 9000 });
+    const entre = await rejoindre(p, /^Rejoindre/, { delai: 25000, pause: 9000 });
     dire(`${nom} : entree ${entre} ; voit : ${(await p.lus(25)).slice(0, 500)}`);
     await p.page.screenshot({ path: path.join(SORTIE, `${nom}.png`) });
     await p.fermer(); ouverts.pop();
@@ -42,7 +42,7 @@ try {
       const p = await participant(nom, options);
       ouverts.push(p);
       await connecter(p, COMPTES.enseignant);
-      const entre = await appuyer(p, /^Rejoindre la salle/, { delai: 25000, pause: 9000 });
+      const entre = await rejoindre(p, /^Rejoindre la salle/, { delai: 25000, pause: 9000 });
       const allumee = await appuyer(p, /^Allumer la caméra/, { delai: 10000, pause: 5000 });
       dire(`${nom} : entree ${entre} ; camera ${allumee} ; voit : ${(await p.lus(25)).slice(0, 300)}`);
       await p.page.screenshot({ path: path.join(SORTIE, `${nom}-camera.png`) });
@@ -53,7 +53,7 @@ try {
   const ens = await participant('enseignant-ordinateur', {});
   ouverts.push(ens);
   await connecter(ens, COMPTES.enseignant);
-  const entre = await appuyer(ens, /^Rejoindre la salle/, { delai: 25000, pause: 9000 });
+  const entre = await rejoindre(ens, /^Rejoindre la salle/, { delai: 25000, pause: 9000 });
   dire(`enseignant : entree ${entre} ; voit : ${(await ens.lus(25)).slice(0, 500)}`);
   await ens.page.screenshot({ path: path.join(SORTIE, 'enseignant-ordinateur.png') });
   dire('== fin sans erreur de script');

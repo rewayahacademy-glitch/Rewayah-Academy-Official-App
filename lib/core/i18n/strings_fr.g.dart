@@ -56585,6 +56585,9 @@ class Traductions$tc$observation$o1$fr {
 	/// fr: 'Vous regardez sans être vu : ni micro, ni caméra, aucune annonce aux participants.'
 	String get regardeInvisible => 'Vous regardez sans être vu : ni micro, ni caméra, aucune annonce aux participants.';
 
+	/// fr: 'La classe vous voit sous le nom ⁦#Ra_staff⁩. Votre micro et votre caméra restent fermés.'
+	String get regardeVisible => 'La classe vous voit sous le nom ⁦#Ra_staff⁩. Votre micro et votre caméra restent fermés.';
+
 	/// fr: 'La vidéo de la séance n'a pas pu s'ouvrir. Quittez, puis entrez de nouveau dans un instant.'
 	String get videoIndisponible => 'La vidéo de la séance n\'a pas pu s\'ouvrir. Quittez, puis entrez de nouveau dans un instant.';
 
@@ -56624,8 +56627,8 @@ class Traductions$tc$observation$entree$fr {
 	/// fr: 'Rejoindre la classe'
 	String get modeVisible => 'Rejoindre la classe';
 
-	/// fr: 'Visible par tous sous le nom Administration Rewayah. Micro et caméra permis, annonce faite.'
-	String get modeVisibleDetail => 'Visible par tous sous le nom Administration Rewayah. Micro et caméra permis, annonce faite.';
+	/// fr: 'Visible par tous sous le nom ⁦#Ra_staff⁩. Votre micro et votre caméra restent fermés.'
+	String get modeVisibleDetail => 'Visible par tous sous le nom ⁦#Ra_staff⁩. Votre micro et votre caméra restent fermés.';
 
 	/// fr: 'Administration Rewayah'
 	String get nomInstitutionnel => 'Administration Rewayah';

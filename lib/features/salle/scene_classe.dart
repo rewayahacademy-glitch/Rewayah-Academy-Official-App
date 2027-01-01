@@ -901,6 +901,9 @@ class _Seul extends StatelessWidget {
     final SituationAttente? situation = lue?.situation;
     if (situation == null) return null;
     final String? phrase = switch (situation) {
+      // Il est deja venu, puis sorti : « pas encore » serait faux.
+      SituationAttente.remplacantCherche when lue?.enseignantVenu ?? false =>
+        t.classe.enseignantEnClasse.remplacantCherche,
       SituationAttente.remplacantCherche =>
         t.h18.notifications.titulaireEnRetardFoyer,
       SituationAttente.remplacantArrive =>

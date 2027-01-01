@@ -188,6 +188,14 @@ export async function appuyer(p, motif, { delai = 8000, pause = 1500, role = 'bu
   return nom ?? String(motif);
 }
 
+/// De l'accueil a la salle : « Rejoindre » mene a « Avant la classe », dont le
+/// bouton entre. Rend le nom du dernier bouton presse, ou null.
+export async function rejoindre(p, motif = /^Rejoindre/, { delai = 25000, pause = 5000 } = {}) {
+  const premier = await appuyer(p, motif, { delai, pause });
+  if (!premier) return null;
+  return await appuyer(p, motif, { delai: 8000, pause }) ?? premier;
+}
+
 /// Regle le reseau d'un participant : `montant` (lui vers le serveur) et
 /// `descendant` (le serveur vers lui). Sans argument : reseau parfait.
 ///

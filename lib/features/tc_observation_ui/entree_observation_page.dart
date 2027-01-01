@@ -1026,6 +1026,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
       videoIndisponible: _salleIndisponible,
       // La direction regarde sans etre vue, sans quota de parent.
       parent: ref.read(sessionProvider).observeEnFamille,
+      visible: _mode == ModeEntreeAdmin.rejoindreLaClasse,
     );
   }
 

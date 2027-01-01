@@ -57,6 +57,7 @@ class PanneauObservationTuteur extends StatefulWidget {
     this.budgetIncertain = false,
     this.videoIndisponible = false,
     this.parent = true,
+    this.visible = false,
   });
 
   /// Ce qui est expose au tuteur.
@@ -103,6 +104,10 @@ class PanneauObservationTuteur extends StatefulWidget {
   /// qu'elle regarde sans etre vue.
   final bool parent;
 
+  /// La direction a choisi « Rejoindre la classe » : tous la voient, et cet
+  /// ecran ne lui donne ni micro ni camera. Il ne lui dit pas le contraire.
+  final bool visible;
+
   @override
   State<PanneauObservationTuteur> createState() =>
       _PanneauObservationTuteurEtat();
@@ -137,8 +142,14 @@ class _PanneauObservationTuteurEtat extends State<PanneauObservationTuteur> {
               budgetIncertain: widget.budgetIncertain,
             )
           : TexteSansCoupure(
-              t.tc.observation.o1.regardeInvisible,
-              key: const ValueKey<String>('observation-direction-invisible'),
+              widget.visible
+                  ? t.tc.observation.o1.regardeVisible
+                  : t.tc.observation.o1.regardeInvisible,
+              key: ValueKey<String>(
+                widget.visible
+                    ? 'observation-direction-visible'
+                    : 'observation-direction-invisible',
+              ),
               style: Theme.of(context).textTheme.bodyMedium,
             );
 

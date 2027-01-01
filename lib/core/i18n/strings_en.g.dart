@@ -27650,6 +27650,7 @@ class _Traductions$tc$observation$o1$en extends Traductions$tc$observation$o1$fr
 
 	// Translations
 	@override String get regardeInvisible => 'You are watching without being seen: no microphone, no camera, no announcement to participants.';
+	@override String get regardeVisible => 'The class can see you as ⁦#Ra_staff⁩. Your microphone and camera stay off.';
 	@override String get videoIndisponible => 'The session video could not open. Leave, then come back in a moment.';
 	@override String get reconnexion => 'Reconnecting to the room.';
 }
@@ -27669,7 +27670,7 @@ class _Traductions$tc$observation$entree$en extends Traductions$tc$observation$e
 	@override String get modeDiscret => 'Observe discreetly';
 	@override String get modeDiscretDetail => 'Invisible to participants. No microphone or camera, no announcement.';
 	@override String get modeVisible => 'Join the class';
-	@override String get modeVisibleDetail => 'Visible to everyone under the name Rewayah Administration. Microphone and camera allowed, announcement made.';
+	@override String get modeVisibleDetail => 'Everyone sees you as ⁦#Ra_staff⁩. Your microphone and camera stay off.';
 	@override String get nomInstitutionnel => 'Rewayah Administration';
 	@override String get visiteJournalisee => 'Visit logged: identity, session, entry, exit and duration.';
 	@override String get roleSansObservation => 'Your account does not observe sessions.';
