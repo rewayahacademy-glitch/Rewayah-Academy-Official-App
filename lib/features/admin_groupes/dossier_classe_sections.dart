@@ -144,13 +144,13 @@ class _Corps extends ConsumerWidget {
     final List<GesteJournalClasse> journal =
         (<GesteJournalClasse>[
               ...dossier.journal,
-              if (partage?.modifiePar case final String par)
+              if (partage?.modifieLe case final DateTime le)
                 GesteJournalClasse(
                   id: 'partage',
                   geste: 'partage_modifie',
                   issue: 'fait',
-                  le: partage?.modifieLe,
-                  par: par,
+                  le: le,
+                  par: partage?.modifiePar,
                 ),
             ]..sort(
               (GesteJournalClasse a, GesteJournalClasse b) =>
