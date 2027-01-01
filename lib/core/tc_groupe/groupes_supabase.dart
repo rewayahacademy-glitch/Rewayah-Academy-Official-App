@@ -68,26 +68,57 @@ GroupSummaryVM groupeDepuisLigne(Map<String, dynamic> ligne) {
 
 /// L'adaptateur reel du port des groupes.
 ///
-/// Il ne fait qu'une chose : lire la vue et la traduire. Le filtrage par role
-/// est serveur (RLS et `est_du_foyer()`), jamais ici. En production c'est lui
+/// Il ne fait qu'une chose : lire la vue et la traduire. En production c'est lui
 /// qui repond ; le double de demonstration ne sort plus du mode Playground.
+///
+/// La vue rend les classes du **foyer**, a l'eleve comme a son tuteur
+/// (`est_du_foyer()`) : juste pour le tuteur, faux pour l'eleve, qui lisait dans
+/// « Mes classes » celle de son frere ou de sa soeur (directeur, 01/01/2027).
+/// [eleveId] restreint donc la lecture aux appartenances ouvertes de cet eleve ;
+/// nul, tout ce que la vue rend.
 class GroupesSupabase implements PortGroupes {
   /// Cree l'adaptateur.
-  const GroupesSupabase(this._client);
+  const GroupesSupabase(this._client, {this.eleveId});
 
   final SupabaseClient _client;
 
+  /// L'eleve connecte, qui ne lit que ses classes ; `null` pour un tuteur.
+  final String? eleveId;
+
+  /// Les classes de [eleveId], parmi [groupeId] seul s'il est donne.
+  Future<List<String>> _sesClasses(String eleveId, {String? groupeId}) async {
+    var requete = _client
+        .from('groupe_membres')
+        .select('groupe_id')
+        .eq('student_id', eleveId)
+        .isFilter('left_at', null);
+    if (groupeId != null) requete = requete.eq('groupe_id', groupeId);
+    return <String>[
+      for (final Map<String, dynamic> ligne in await requete)
+        if (ligne['groupe_id'] case final String id) id,
+    ];
+  }
+
   @override
   Future<List<GroupSummaryVM>> mesGroupes() async {
-    final List<Map<String, dynamic>> lignes = await _client
-        .from(vueMesGroupesFamille)
-        .select()
-        .order('libelle', ascending: true);
+    var requete = _client.from(vueMesGroupesFamille).select();
+    if (eleveId case final String eleve) {
+      final List<String> siennes = await _sesClasses(eleve);
+      if (siennes.isEmpty) return const <GroupSummaryVM>[];
+      requete = requete.inFilter('groupe_id', siennes);
+    }
+    final List<Map<String, dynamic>> lignes = await requete.order(
+      'libelle',
+      ascending: true,
+    );
     return lignes.map(groupeDepuisLigne).toList(growable: false);
   }
 
   @override
   Future<GroupSummaryVM?> groupe(String groupeId) async {
+    if (eleveId case final String eleve) {
+      if ((await _sesClasses(eleve, groupeId: groupeId)).isEmpty) return null;
+    }
     final Map<String, dynamic>? ligne = await _client
         .from(vueMesGroupesFamille)
         .select()

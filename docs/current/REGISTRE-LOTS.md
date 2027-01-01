@@ -4,13 +4,15 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
-- **LE PASSAGE HUMAIN** (directeur, 31/12/2026, `GUIDE-DES-AGENTS.md` lot 4) : À LIVRER, branche `claude/passage-humain`,
+- **LA CLASSE DU BON ÉLÈVE** (01/01/2027, suite du passage humain) : À LIVRER, branche `claude/classe-du-bon-eleve`,
+  **aucune migration**. Un élève ne lit plus que ses classes ; la classe de son frère ou de sa sœur ne s'ouvre plus par son
+  adresse ; le parent garde tous ses enfants. Un candidat enseignant ne demande plus `cours_du_moment_mes_classes` (403).
+  Images : `captures/E2E/CLASSE-DU-BON-ELEVE/`. **Reste** : la preuve en production ; côté serveur, `mes_groupes_famille_v`
+  rend toujours le foyer entier à un élève qui l'appellerait sans l'application.
+- **LE PASSAGE HUMAIN** (directeur, 31/12/2026, `GUIDE-DES-AGENTS.md` lot 4) : dans `main` (#1223), branche `claude/passage-humain`,
   **aucune migration**. Une application qui dit la vérité : livres fermés, QR déjà servi, salle ouverte
   pendant un livre ou un jeu, conversation qui garde son nom, départ jamais annoncé sans preuve ; et cinq petites contradictions.
   Images : `captures/E2E/PASSAGE-HUMAIN/`. **Vu en chemin, pas construit**, une ligne par défaut :
-  - 01/01/2027, famille de deux enfants : dans « Mes classes », un élève voit aussi la classe de son frère ou de sa sœur ;
-    ouverte, elle dit « Aucune séance planifiée » pendant que son cours est en direct (`mes_groupes_famille_v` rend le foyer
-    entier à un élève).
   - 01/01/2027, élève : « Photo à fournir » sous le nom de l'enseignant, avec un signe d'alerte. C'est l'affaire de la direction.
   - 01/01/2027, enseignant : « Rejoindre la salle » est violet plein dans Aujourd'hui, lilas pâle dans Classes et dans la classe.
   - 01/01/2027, enfant et enseignant : deux touchers pour entrer, « Rejoindre » puis « Rejoindre la salle », le cours déjà commencé.

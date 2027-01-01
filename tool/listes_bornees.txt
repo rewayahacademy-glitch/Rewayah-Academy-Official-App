@@ -128,6 +128,7 @@ lib/core/offres/demandes_suivi_supabase.dart | rpc('suivi_demandes_horaires_foye
 lib/core/offres/demandes_suivi_supabase.dart | rpc('suivi_demandes_horaires_foyer_v2') sans limite | borne | Les demandes de classe d'une famille : une active par enfant
 lib/core/offres/frise_demandes_supabase.dart | .from('demande_evenements_foyer_v') sans limite | borne | Les étapes des demandes de classe d'une famille
 lib/core/capacites/classes_foyer_supabase.dart | .from('groupe_membres') sans limite | borne | Les classes en cours d'un enfant
+lib/core/tc_groupe/groupes_supabase.dart | .from('groupe_membres') sans limite | borne | Les classes en cours de l'élève connecté
 lib/core/gestion_eleves/classes_attente_foyer.dart | rpc('classes_attente_enseignant_foyer') sans limite | borne | Les classes en cours d'une famille
 lib/core/planning/service_planning.dart | .from('weekly_availability') sans limite | borne | Les heures d'une semaine
 lib/core/planning/cours_du_moment.dart | rpc('cours_du_moment_mes_classes') sans limite | borne | Le cours du moment, une ligne par classe de la personne

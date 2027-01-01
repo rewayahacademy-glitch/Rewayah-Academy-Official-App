@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
+import '../domain/enums.dart';
+import '../session/session_controleur.dart';
+import '../session/session_state.dart';
 import 'demonstration_groupes.dart';
 import 'group_summary_vm.dart';
 import 'groupes_supabase.dart';
@@ -34,16 +37,35 @@ abstract class PortGroupes {
 /// `PLAYGROUND=true`, que `flutter-deploy.yml` force a `false`. Avant le 23
 /// septembre 2026, le double etait le defaut pour tout le monde et un tuteur en
 /// production voyait six groupes fictifs.
-PortGroupes portGroupesSelon({required bool demo}) => demo
+///
+/// [eleveId] : l'eleve connecte, qui ne lit que ses classes.
+PortGroupes portGroupesSelon({required bool demo, String? eleveId}) => demo
     ? GroupesDemonstrationLocale()
-    : GroupesSupabase(Supabase.instance.client);
+    : GroupesSupabase(Supabase.instance.client, eleveId: eleveId);
+
+/// L'eleve connecte, quand la session est celle d'un eleve ; `null` pour un
+/// tuteur, qui garde tous ses enfants, et sans session lisible.
+final Provider<String?> eleveConnecteProvider = Provider<String?>((Ref ref) {
+  try {
+    return ref.watch(
+      sessionProvider.select(
+        (SessionState s) => s.role == AppRole.student ? s.profileId : null,
+      ),
+    );
+  } on Object {
+    return null;
+  }
+});
 
 /// Le port des groupes employe par l'application.
 ///
 /// Il suit le patron des trente et un services du depot : interface,
 /// implementation et provider dans le meme voisinage, sans racine d'injection.
 final Provider<PortGroupes> portGroupesProvider = Provider<PortGroupes>(
-  (Ref ref) => portGroupesSelon(demo: Env.playgroundActif),
+  (Ref ref) => portGroupesSelon(
+    demo: Env.playgroundActif,
+    eleveId: ref.watch(eleveConnecteProvider),
+  ),
 );
 
 /// Les groupes de l'appelant.
