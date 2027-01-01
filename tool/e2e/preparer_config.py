@@ -8,6 +8,7 @@ Le dossier supabase/ du depot n'est jamais modifie (zone interdite). Les ecarts 
 - Google coupe (aucune cle en local), analytics et studio coupes.
 Usage : python3 preparer_config.py <depot> <dossier de travail> <url de l'app>
 """
+import hashlib
 import os, pathlib, re, shutil, sys
 
 depot, travail, app = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
@@ -73,6 +74,12 @@ for f in mig.iterdir():
                        "EXECUTE 'DROP FUNCTION ' || r.f; END LOOP; END $nettoyer$;\n" + m.group(0)),
             corrige)
         if corrige != texte:
+            # Une migration en morceaux porte l'empreinte de sa charge, relue
+            # avant de l'executer : la copie corrigee porte la sienne, sinon
+            # « texte abime » arrete la pile.
+            charge = re.search(r"\$charge\$(.*?)\$charge\$.*?<> '([0-9a-f]{32})'", corrige, re.S)
+            if charge:
+                corrige = corrige.replace(charge[2], hashlib.md5(charge[1].encode()).hexdigest())
             f.write_text(corrige)
 # Les fonctions Edge telechargent leurs modules (jsr.io, npm) a travers le
 # proxy de l'environnement : le conteneur doit connaitre son certificat.

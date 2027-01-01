@@ -569,6 +569,12 @@ class Traductions$salle$fr {
 	/// fr: 'Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vérifiez votre connexion, puis réessayez.'
 	String get refusReseauDetail => 'Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vérifiez votre connexion, puis réessayez.';
 
+	/// fr: 'La salle n'a pas pu s'ouvrir'
+	String get refusEntree => 'La salle n\'a pas pu s\'ouvrir';
+
+	/// fr: 'Ce n'est pas votre connexion : la salle n'a pas reconnu votre entrée. Attendez une minute, puis réessayez. Si rien ne change, écrivez à la direction.'
+	String get refusEntreeDetail => 'Ce n\'est pas votre connexion : la salle n\'a pas reconnu votre entrée. Attendez une minute, puis réessayez. Si rien ne change, écrivez à la direction.';
+
 	/// fr: 'La connexion audio et vidéo n'a pas abouti'
 	String get refusLienMedia => 'La connexion audio et vidéo n\'a pas abouti';
 

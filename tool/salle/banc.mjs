@@ -119,10 +119,12 @@ const CROCHET = () => {
 };
 
 /// Un participant : son navigateur, son micro factice (`audio` : fichier WAV lu
-/// en boucle ; absent : le bip de Chromium), sa taille d'ecran.
+/// en boucle ; absent : le bip de Chromium), sa taille d'ecran. `executable` : un
+/// autre navigateur (une version plus ancienne de Chrome).
 export async function participant(nom, { audio = null, vue = { width: 1440, height: 900 }, telephone = false,
-  sombre = false, langue = 'fr-FR', echelleTexte = null } = {}) {
+  sombre = false, langue = 'fr-FR', echelleTexte = null, executable = null } = {}) {
   const navigateur = await chromium.launch({
+    ...(executable ? { executablePath: executable } : {}),
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
       '--autoplay-policy=no-user-gesture-required',
       ...(audio ? [`--use-file-for-fake-audio-capture=${audio}`] : [])],
