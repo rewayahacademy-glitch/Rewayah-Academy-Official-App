@@ -56,6 +56,7 @@ import '../suivi_foyer/carte_suivi_pedagogique.dart';
 import '../tc_catalogue/routes_tc_b.dart' show RoutesTcB;
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
 import '../tc_espace_groupe/emplacements_groupe.dart' show BlocBibliotheque;
+import '../tc_espace_groupe/entree_groupe.dart';
 import '../tc_espace_groupe/espace_groupe_page.dart'
     show ColonnesParRangees, LecteurGroupe, LectureGroupe, SqueletteGroupe;
 
@@ -210,15 +211,26 @@ class MaClasseAdultePage extends ConsumerWidget {
                 final String? soi = ref.watch(sessionProvider).profileId;
                 final bool attendu = paiementAttenduDe(ref, soi) != null;
                 if (!acces.ferme && !attendu) return lecteur;
+                final EntreeCarte? entree = ref.watch(
+                  entreeGroupeProvider((
+                    groupeId: groupeId,
+                    role: RoleEspaceGroupe.eleve,
+                    tutoiement: false,
+                    seanceParServeur: onRejoindre != null,
+                  )),
+                );
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     if (attendu)
-                      BandeauPaiementAttendu(eleveId: soi)
+                      BandeauPaiementAttendu(
+                        eleveId: soi,
+                        enSecond: entree?.auCours ?? false,
+                      )
                     else
                       const BandeauAccesAdulte(),
                     Ecart.vLg,
-                    lecteur,
+                    PaiementDabord(du: attendu, child: lecteur),
                   ],
                 );
               },

@@ -332,12 +332,17 @@ class AccueilAdultePage extends ConsumerWidget {
               seanceParServeur: onRejoindre != null,
             )),
           );
+    // Ce qui reste à payer, avant tout le reste de la page.
+    final String? soi = monProfil(ref);
+    final bool du = paiementAttenduDe(ref, soi) != null;
     // Au telephone, « Rejoindre » passait sous la barre du bas : il est epingle
     // juste au-dessus d'elle, comme sur l'Accueil de la famille. Rien d'autre
     // ne change de place.
     final bool epingler =
         onRejoindre != null &&
         (entree?.rejoignable ?? false) &&
+        // « Essayer la caméra » n'est pas épinglé devant un paiement dû.
+        (!du || (entree?.auCours ?? false)) &&
         AppGabarit.de(context) == Gabarit.mobile &&
         MediaQuery.sizeOf(context).height >= AppGabarit.hauteurMinEpingle;
     final Widget page = PageShell(
@@ -347,34 +352,49 @@ class AccueilAdultePage extends ConsumerWidget {
       actionsEntete: entete == null && onNotifications != null
           ? <Widget>[ClocheNotifications(onPress: onNotifications)]
           : const <Widget>[],
-      child: _AvecFinances(
-        onMesFinances: onMesFinances,
-        onRetourAccueilFamille: onRetourAccueilFamille,
-        child: _AvecSuiviAttente(
-          messagesNonLus: messagesNonLus,
-          onMessages: onMessages,
-          child: echecHorsLigne
-              ? EtatSansDonnees(
-                  key: sansDonneesKey,
-                  quoi: t.adulte.accueil.sansDonnees,
-                  onAction: relire,
-                )
-              : BlocAsynchrone<AccueilAdulteVM>(
-                  valeur: lecture,
-                  squelette: const SqueletteAccueilAdulte(),
-                  titreEchec: t.adulte.accueil.echec,
-                  onReessayer: relire,
-                  construire: (AccueilAdulteVM vue) => _Corps(
-                    vue: vue,
-                    acces: acces,
-                    epingle: epingler,
-                    onRejoindre: onRejoindre,
-                    onVoirRessources: onVoirRessources,
-                    onVoirDernieresSeances: onVoirDernieresSeances,
-                    onVoirMaClasse: onVoirMaClasse,
-                    onVoirTravail: onVoirTravail,
-                  ),
-                ),
+      child: PaiementDabord(
+        du: du,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (du)
+              BandeauPaiementAttendu(
+                eleveId: soi,
+                enSecond: entree?.auCours ?? false,
+                ecartApres: Ecart.vLg,
+              ),
+            _AvecFinances(
+              onMesFinances: onMesFinances,
+              onRetourAccueilFamille: onRetourAccueilFamille,
+              child: _AvecSuiviAttente(
+                messagesNonLus: messagesNonLus,
+                onMessages: onMessages,
+                child: echecHorsLigne
+                    ? EtatSansDonnees(
+                        key: sansDonneesKey,
+                        quoi: t.adulte.accueil.sansDonnees,
+                        onAction: relire,
+                      )
+                    : BlocAsynchrone<AccueilAdulteVM>(
+                        valeur: lecture,
+                        squelette: const SqueletteAccueilAdulte(),
+                        titreEchec: t.adulte.accueil.echec,
+                        onReessayer: relire,
+                        construire: (AccueilAdulteVM vue) => _Corps(
+                          vue: vue,
+                          acces: acces,
+                          epingle: epingler,
+                          onRejoindre: onRejoindre,
+                          onVoirRessources: onVoirRessources,
+                          onVoirDernieresSeances: onVoirDernieresSeances,
+                          onVoirMaClasse: onVoirMaClasse,
+                          onVoirTravail: onVoirTravail,
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -734,6 +754,7 @@ class CartePersonnaliserAdulte extends StatelessWidget {
                   key: boutonKey,
                   libelle: t.parcours.commencer,
                   affirmee: true,
+                  niveau: PaiementDabord.niveau(context),
                   onPress: () => unawaited(
                     GoRouter.of(context).push<void>(Routes.eleveAdulteParcours),
                   ),
@@ -886,7 +907,6 @@ class _Sections extends ConsumerWidget {
     final String? parcours = vue.ligneParcours;
 
     final List<Widget> seance = <Widget>[
-      BandeauPaiementAttendu(eleveId: soi, ecartApres: Ecart.vLg),
       if (acces.ferme && paiementAttenduDe(ref, soi) == null) ...<Widget>[
         const BandeauAccesAdulte(),
         Ecart.vLg,

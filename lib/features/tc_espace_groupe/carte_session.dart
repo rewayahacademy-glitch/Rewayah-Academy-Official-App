@@ -24,6 +24,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/skeleton.dart';
+import '../acces_finance/bandeau_paiement_attendu.dart';
 import '../cartes_eleve/carte_rendez_vous.dart';
 
 /// La Session Card : le bloc dominant de l'Espace Classe.
@@ -699,6 +700,9 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
           libelle: e.libelle,
           libelleSemantique: e.libelleLecteur,
           onPress: appui,
+          niveau: e.essaiSeulement
+              ? PaiementDabord.niveau(context)
+              : NiveauAction.principale,
           pleineLargeur: mobile,
           affirmee: widget.affirmee,
         ),

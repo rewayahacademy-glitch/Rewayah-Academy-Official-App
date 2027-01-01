@@ -61,6 +61,10 @@ class EntreeCarte {
 
   /// Vrai quand « Rejoindre » est offert maintenant : un bouton, non retire.
   bool get rejoignable => !retiree && (emplacement?.estBouton ?? false);
+
+  /// Vrai à l'heure du cours : on entre en classe, plus seulement dans
+  /// l'avant-salle.
+  bool get auCours => rejoignable && !(emplacement?.essaiSeulement ?? false);
 }
 
 /// L'entree de la carte de seance de la Classe, `null` tant que la Classe ne

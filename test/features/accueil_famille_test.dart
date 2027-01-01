@@ -94,6 +94,7 @@ import '../router/support_routeur.dart';
 import '../support/attente_donnees.dart';
 import '../support/aucun_mot_coupe.dart';
 import '../support/fausse_presence_enseignant.dart';
+import '../support/garde_interface.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/port_horloge_simule.dart';
@@ -3018,6 +3019,203 @@ void main() {
         }
       }
     });
+  });
+
+  // PAYER-SE-VOIT (directeur, 01/01/2027 : une maman « ne voyait pas le
+  // paiement, c'est hyper caché »).
+  group('Payer se voit', () {
+    PaiementAttendu doit(String id, int mineur) => PaiementAttendu(
+      eleveId: id,
+      montant: Montant(mineur, 'USD'),
+      mois: <DateTime>[DateTime(2027)],
+      ferme: false,
+    );
+    Override dus(List<PaiementAttendu> l) =>
+        paiementsAttendusProvider.overrideWith(
+          (Ref _) async => <String, PaiementAttendu>{
+            for (final PaiementAttendu p in l) p.eleveId: p,
+          },
+        );
+    final Finder payer = find.byKey(BandeauPaiementAttendu.payerKey);
+    ActionPrincipale bouton(WidgetTester tester, Finder f) =>
+        tester.widget<ActionPrincipale>(f);
+    Finder rejoindre(WidgetTester tester) => find.byWidgetPredicate(
+      (Widget w) =>
+          w is ActionPrincipale &&
+          (w.libelle == t.classe.seance.rejoindreAvec(prenom: 'Élève A1') ||
+              w.libelle == t.avantSalle.essayerAvec(prenom: 'Élève A1')),
+    );
+
+    testWidgets('un paiement du : « Payer » plein, toute la largeur, avant la '
+        'carte, le seul plein', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        seances: _salleFermee,
+        autres: <Override>[
+          dus(<PaiementAttendu>[doit(_a1, 4000)]),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(payer, findsOneWidget);
+      expect(bouton(tester, payer).niveau, NiveauAction.principale);
+      expect(tester.getSize(payer).width, greaterThan(300));
+      expect(
+        tester.getBottomLeft(payer).dy,
+        lessThan(tester.getTopLeft(find.byType(CarteClasseSeance)).dy),
+      );
+      // Sans defiler.
+      expect(tester.getBottomLeft(payer).dy, lessThan(844 - 96));
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('deux enfants doivent : deux « Payer », un seul plein', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        taille: const Size(390, 1600),
+        seances: _salleFermee,
+        autres: <Override>[
+          dus(<PaiementAttendu>[doit(_a2, 5500), doit(_a1, 4000)]),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(payer, findsNWidgets(2));
+      expect(bouton(tester, payer.first).niveau, NiveauAction.principale);
+      expect(bouton(tester, payer.last).niveau, NiveauAction.secondaire);
+      expect(
+        tester.getBottomLeft(payer.last).dy,
+        lessThan(tester.getTopLeft(find.byType(CarteClasseSeance)).dy),
+      );
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('l enfant choisi n a pas de classe, son frere doit : la dette '
+        'se lit quand meme', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        taille: const Size(390, 1600),
+        seances: _salleFermee,
+        autres: <Override>[
+          dus(<PaiementAttendu>[doit(_a1, 4000)]),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      await _toucher(
+        tester,
+        find.descendant(
+          of: find.byType(SelecteurProfils),
+          matching: find.text('Élève A2'),
+        ),
+      );
+      expect(payer, findsOneWidget);
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('a T-10 : « Essayer » au second rang, sous « Payer », jamais '
+        'epingle', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        seances: <SeanceFamille>[_prochaine()],
+        autres: <Override>[
+          dus(<PaiementAttendu>[doit(_a1, 4000)]),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(bouton(tester, payer).niveau, NiveauAction.principale);
+      final Finder essai = rejoindre(tester);
+      expect(bouton(tester, essai).niveau, NiveauAction.secondaire);
+      expect(
+        tester.getTopLeft(essai).dy,
+        greaterThan(tester.getBottomLeft(payer).dy),
+      );
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('a l heure du cours : « Rejoindre la salle » garde le plein, '
+        '« Payer » reste en tete, au second rang', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        seances: <SeanceFamille>[_prochaine(avant: const Duration(minutes: 4))],
+        autres: <Override>[
+          dus(<PaiementAttendu>[doit(_a1, 4000)]),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(bouton(tester, payer).niveau, NiveauAction.secondaire);
+      expect(bouton(tester, rejoindre(tester)).niveau, NiveauAction.principale);
+      verifierUnSeulBoutonPlein(tester);
+    });
+  });
+
+  group('Payer se voit : captures', skip: sautSansCapture, () {
+    setUpAll(() async {
+      await chargerPolicesDuDepot();
+      await LocaleSettings.setLocale(AppLocale.ar);
+      await LocaleSettings.setLocale(AppLocale.fr);
+    });
+    setUp(masquerRubanDebug);
+    for (final Size taille in const <Size>[
+      Size(390, 844),
+      Size(820, 1180),
+      Size(1280, 800),
+    ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        for (final (String nom, Duration avant, List<(String, int)> dus) cas
+            in const <(String, Duration, List<(String, int)>)>[
+              (
+                '1-un-paiement',
+                Duration(hours: 5),
+                <(String, int)>[(_a1, 4000)],
+              ),
+              (
+                '2-deux-paiements',
+                Duration(hours: 5),
+                <(String, int)>[(_a1, 4000), (_a2, 5500)],
+              ),
+              (
+                '3-heure-du-cours',
+                Duration(minutes: 4),
+                <(String, int)>[(_a1, 4000)],
+              ),
+            ]) {
+          final String nom =
+              '${cas.$1}-${langue.languageCode}-${taille.width.toInt()}';
+          testWidgets(nom, (WidgetTester tester) async {
+            LocaleSettings.setLocaleSync(langue);
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            await _monter(
+              tester,
+              depart: Routes.tuteurAccueil,
+              taille: taille,
+              direction: langue == AppLocale.ar
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              seances: <SeanceFamille>[_prochaine(avant: cas.$2)],
+              autres: <Override>[
+                paiementsAttendusProvider.overrideWith(
+                  (Ref _) async => <String, PaiementAttendu>{
+                    for (final (String id, int mineur) in cas.$3)
+                      id: PaiementAttendu(
+                        eleveId: id,
+                        montant: Montant(mineur, 'USD'),
+                        mois: <DateTime>[DateTime(2027)],
+                        ferme: false,
+                      ),
+                  },
+                ),
+              ],
+            );
+            if (find.byKey(NavShell.barreBasseKey).evaluate().isNotEmpty) {
+              await _ouvrirAccueilParLaBarre(tester);
+            }
+            expect(tester.takeException(), isNull);
+            await capturerVue(tester, nom);
+            await tester.pumpWidget(const SizedBox());
+          });
+        }
+      }
+    }
   });
 
   group('C1-FENETRE : captures R3 de l essai', skip: sautSansCapture, () {
