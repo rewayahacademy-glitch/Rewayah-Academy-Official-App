@@ -3935,10 +3935,13 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get homme => 'A man';
 	@override String get femme => 'A woman';
 	@override String get jouer => 'Play';
-	@override String get jouerDetail => 'Play with the letters\' dots';
+	@override String get jeu => 'Game';
+	@override String jouerDetail({required Object jeu}) => 'Play: ${jeu}';
+	@override String get creditVoix => 'Voices in the lessons and games: Bilal and Khadija speak with Kyutai TTS 1.6B (kyutai.org, CC BY 4.0); the letter names are spoken by Rima Bitar (archive.org, CC0).';
 	@override String jouerLivre({required Object livre}) => 'Play with Bilal and Khadija: ${livre}';
 	@override String get ecouter => 'Listen';
 	@override String ecouterDetail({required Object livre}) => 'Listen and repeat: ${livre}';
+	@override late final _Traductions$livresClasse$jeuLettres$en jeuLettres = _Traductions$livresClasse$jeuLettres$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$en jeuPoints = _Traductions$livresClasse$jeuPoints$en._(_root);
 }
 
@@ -19486,6 +19489,30 @@ class _Traductions$livresClasse$tailles$en extends Traductions$livresClasse$tail
 	@override String get adultes => 'Adults';
 }
 
+// Path: livresClasse.jeuLettres
+class _Traductions$livresClasse$jeuLettres$en extends Traductions$livresClasse$jeuLettres$fr {
+	_Traductions$livresClasse$jeuLettres$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get etranger => 'That word isn\'t in this sentence.';
+	@override String get titreEcouter => 'Listen and tap';
+	@override String get titreEcouterVous => 'Listen and tap';
+	@override String get titreAssembler => 'In order';
+	@override String get reecouter => 'Listen again';
+	@override String get couperSon => 'Turn sound off';
+	@override String get remettreSon => 'Turn sound on';
+	@override String get jeSuisPret => 'Let\'s go';
+	@override String get jaiLu => 'I\'ve read it';
+	@override String avance({required Object rang, required Object total}) => 'Question ${rang} of ${total}';
+	@override String get reprise => 'Let\'s pick up where we left off.';
+	@override String get ressemblent => 'Careful, these look alike.';
+	@override String cest({required Object nom}) => 'It\'s ${nom}.';
+	@override late final _Traductions$livresClasse$jeuLettres$tu$en tu = _Traductions$livresClasse$jeuLettres$tu$en._(_root);
+	@override late final _Traductions$livresClasse$jeuLettres$vous$en vous = _Traductions$livresClasse$jeuLettres$vous$en._(_root);
+}
+
 // Path: livresClasse.jeuPoints
 class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$jeuPoints$fr {
 	_Traductions$livresClasse$jeuPoints$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -34616,6 +34643,64 @@ class _Traductions$documentsAttestes$demarches$versements$en extends Traductions
 	@override String get mobile => 'Mobile money';
 	@override String get autre => 'Other';
 	@override String get mention => 'This statement is not a payslip. The person named is self-employed and responsible for their own tax and social security contributions. It shows what the academy sent, not what the bank received.';
+}
+
+// Path: livresClasse.jeuLettres.tu
+class _Traductions$livresClasse$jeuLettres$tu$en extends Traductions$livresClasse$jeuLettres$tu$fr {
+	_Traductions$livresClasse$jeuLettres$tu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ecouter => 'You\'ll hear a letter. Listen, then tap it.';
+	@override String get consigneEcouter => 'Tap the letter you hear.';
+	@override String sansSon({required Object nom}) => 'Find the letter ${nom}.';
+	@override String get pasElle => 'Not that one. Listen again.';
+	@override String get pasElleSansSon => 'Not that one. Look again.';
+	@override String get laVoila => 'It\'s this one. Tap it.';
+	@override String get proches => 'Listen closely: these sounds are similar.';
+	@override String get mot => 'Here is a word. Tap its letters in order, starting from the right.';
+	@override String get formes => 'The same letter at the start, in the middle and at the end. Put them in order, starting from the right.';
+	@override String get phrase => 'Here is a sentence. Read it, then rebuild it from memory.';
+	@override String get memoire => 'This time, read carefully. The word will disappear.';
+	@override String get consigneMot => 'Tap the letters in order.';
+	@override String get consignePhrase => 'Tap the words in order.';
+	@override String get consigneLire => 'Read carefully.';
+	@override String get suivante => 'Not that one yet. Look at the next letter.';
+	@override String get suivant => 'Not that word yet. Which one comes first?';
+	@override String get finTout => 'You got everything without help.';
+	@override String get finDeux => 'Two rounds without help. Play again for the third.';
+	@override String get finUne => 'One round without help. Play again for the other two.';
+	@override String get finAucune => 'Not without help yet. Play again, it will come.';
+}
+
+// Path: livresClasse.jeuLettres.vous
+class _Traductions$livresClasse$jeuLettres$vous$en extends Traductions$livresClasse$jeuLettres$vous$fr {
+	_Traductions$livresClasse$jeuLettres$vous$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ecouter => 'You\'ll hear a letter. Listen, then tap it.';
+	@override String get consigneEcouter => 'Tap the letter you hear.';
+	@override String sansSon({required Object nom}) => 'Find the letter ${nom}.';
+	@override String get pasElle => 'Not that one. Listen again.';
+	@override String get pasElleSansSon => 'Not that one. Look again.';
+	@override String get laVoila => 'It\'s this one. Tap it.';
+	@override String get proches => 'Listen closely: these sounds are similar.';
+	@override String get mot => 'Here is a word. Tap its letters in order, starting from the right.';
+	@override String get formes => 'The same letter at the start, in the middle and at the end. Put them in order, starting from the right.';
+	@override String get phrase => 'Here is a sentence. Read it, then rebuild it from memory.';
+	@override String get memoire => 'This time, read carefully. The word will disappear.';
+	@override String get consigneMot => 'Tap the letters in order.';
+	@override String get consignePhrase => 'Tap the words in order.';
+	@override String get consigneLire => 'Read carefully.';
+	@override String get suivante => 'Not that one yet. Look at the next letter.';
+	@override String get suivant => 'Not that word yet. Which one comes first?';
+	@override String get finTout => 'You got everything without help.';
+	@override String get finDeux => 'Two rounds without help. Play again for the third.';
+	@override String get finUne => 'One round without help. Play again for the other two.';
+	@override String get finAucune => 'Not without help yet. Play again, it will come.';
 }
 
 // Path: livresClasse.jeuPoints.enfant

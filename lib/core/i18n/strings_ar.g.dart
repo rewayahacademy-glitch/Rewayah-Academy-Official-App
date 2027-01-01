@@ -4074,10 +4074,13 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get homme => 'رجل';
 	@override String get femme => 'امرأة';
 	@override String get jouer => 'العب';
-	@override String get jouerDetail => 'العب بنقاط الحروف';
+	@override String get jeu => 'لعبة';
+	@override String jouerDetail({required Object jeu}) => 'العب: ⁨${jeu}⁩';
+	@override String get creditVoix => 'أصوات الدروس والألعاب: صوتا بلال وخديجة من Kyutai TTS 1.6B (kyutai.org، رخصة CC BY 4.0)، وأسماء الحروف بصوت ريما بيطار (archive.org، رخصة CC0).';
 	@override String jouerLivre({required Object livre}) => 'العب مع بلال وخديجة: ⁨${livre}⁩';
 	@override String get ecouter => 'استمع';
 	@override String ecouterDetail({required Object livre}) => 'استمع وكرّر: ⁨${livre}⁩';
+	@override late final _Traductions$livresClasse$jeuLettres$ar jeuLettres = _Traductions$livresClasse$jeuLettres$ar._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$ar jeuPoints = _Traductions$livresClasse$jeuPoints$ar._(_root);
 }
 
@@ -20310,6 +20313,30 @@ class _Traductions$livresClasse$tailles$ar extends Traductions$livresClasse$tail
 	@override String get adultes => 'الكبار';
 }
 
+// Path: livresClasse.jeuLettres
+class _Traductions$livresClasse$jeuLettres$ar extends Traductions$livresClasse$jeuLettres$fr {
+	_Traductions$livresClasse$jeuLettres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get etranger => 'هذه الكلمة ليست في هذه الجملة.';
+	@override String get titreEcouter => 'اسمع والمس';
+	@override String get titreEcouterVous => 'اسمعوا والمسوا';
+	@override String get titreAssembler => 'بالترتيب';
+	@override String get reecouter => 'اسمع مرة أخرى';
+	@override String get couperSon => 'إيقاف الصوت';
+	@override String get remettreSon => 'تشغيل الصوت';
+	@override String get jeSuisPret => 'هيا بنا';
+	@override String get jaiLu => 'قرأت';
+	@override String avance({required Object rang, required Object total}) => 'السؤال ⁨${rang}⁩ من ⁨${total}⁩';
+	@override String get reprise => 'نكمل من حيث توقفنا.';
+	@override String get ressemblent => 'انتبه، فهذه الحروف متشابهة.';
+	@override String cest({required Object nom}) => 'هذا ⁨${nom}⁩.';
+	@override late final _Traductions$livresClasse$jeuLettres$tu$ar tu = _Traductions$livresClasse$jeuLettres$tu$ar._(_root);
+	@override late final _Traductions$livresClasse$jeuLettres$vous$ar vous = _Traductions$livresClasse$jeuLettres$vous$ar._(_root);
+}
+
 // Path: livresClasse.jeuPoints
 class _Traductions$livresClasse$jeuPoints$ar extends Traductions$livresClasse$jeuPoints$fr {
 	_Traductions$livresClasse$jeuPoints$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -35999,6 +36026,64 @@ class _Traductions$documentsAttestes$demarches$versements$ar extends Traductions
 	@override String get mobile => 'محفظة إلكترونية';
 	@override String get autre => 'وسيلة أخرى';
 	@override String get mention => 'لا يُعدّ هذا الكشف قسيمة راتب، فصاحبه يعمل بصفة مستقلة ويتولّى بنفسه ضرائبه واشتراكاته. ويبيّن الكشف ما أرسلته الأكاديمية، لا ما وصل إلى المصرف.';
+}
+
+// Path: livresClasse.jeuLettres.tu
+class _Traductions$livresClasse$jeuLettres$tu$ar extends Traductions$livresClasse$jeuLettres$tu$fr {
+	_Traductions$livresClasse$jeuLettres$tu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ecouter => 'ستسمع حرفًا. أنصت جيدًا ثم المسه.';
+	@override String get consigneEcouter => 'المس الحرف الذي تسمعه.';
+	@override String sansSon({required Object nom}) => 'أين حرف ⁨${nom}⁩؟';
+	@override String get pasElle => 'ليس هذا. اسمع مرة أخرى.';
+	@override String get pasElleSansSon => 'ليس هذا. انظر مرة أخرى.';
+	@override String get laVoila => 'هذا هو. المسه.';
+	@override String get proches => 'أنصت جيدًا، فهذه الأصوات متقاربة.';
+	@override String get mot => 'هذه كلمة. المس حروفها بالترتيب، وابدأ من اليمين.';
+	@override String get formes => 'حرف واحد في أول الكلمة ووسطها وآخرها. رتّب أشكاله، وابدأ من اليمين.';
+	@override String get phrase => 'هذه جملة. اقرأها جيدًا ثم أعدها من ذاكرتك.';
+	@override String get memoire => 'اقرأ جيدًا هذه المرة، فالكلمة ستختفي.';
+	@override String get consigneMot => 'المس الحروف بالترتيب.';
+	@override String get consignePhrase => 'المس الكلمات بالترتيب.';
+	@override String get consigneLire => 'اقرأ جيدًا.';
+	@override String get suivante => 'ليس دور هذا الحرف بعد. انظر إلى الحرف التالي.';
+	@override String get suivant => 'ليس دور هذه الكلمة بعد. أيّ كلمة تسبقها؟';
+	@override String get finTout => 'عرفتَ كل شيء بلا مساعدة.';
+	@override String get finDeux => 'جولتان بلا مساعدة. العب من جديد لتكتمل الثالثة.';
+	@override String get finUne => 'جولة بلا مساعدة. العب من جديد لتكتمل الجولتان الباقيتان.';
+	@override String get finAucune => 'ليس بعد بلا مساعدة. أعد اللعب وستتقن ذلك.';
+}
+
+// Path: livresClasse.jeuLettres.vous
+class _Traductions$livresClasse$jeuLettres$vous$ar extends Traductions$livresClasse$jeuLettres$vous$fr {
+	_Traductions$livresClasse$jeuLettres$vous$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ecouter => 'ستسمعون حرفًا. أنصتوا جيدًا ثم المسوه.';
+	@override String get consigneEcouter => 'المسوا الحرف الذي تسمعونه.';
+	@override String sansSon({required Object nom}) => 'أين حرف ⁨${nom}⁩؟';
+	@override String get pasElle => 'ليس هذا. اسمعوا مرة أخرى.';
+	@override String get pasElleSansSon => 'ليس هذا. انظروا مرة أخرى.';
+	@override String get laVoila => 'هذا هو. المسوه.';
+	@override String get proches => 'أنصتوا جيدًا، فهذه الأصوات متقاربة.';
+	@override String get mot => 'هذه كلمة. المسوا حروفها بالترتيب، وابدؤوا من اليمين.';
+	@override String get formes => 'حرف واحد في أول الكلمة ووسطها وآخرها. رتّبوا أشكاله، وابدؤوا من اليمين.';
+	@override String get phrase => 'هذه جملة. اقرؤوها جيدًا ثم أعيدوها من ذاكرتكم.';
+	@override String get memoire => 'اقرؤوا جيدًا هذه المرة، فالكلمة ستختفي.';
+	@override String get consigneMot => 'المسوا الحروف بالترتيب.';
+	@override String get consignePhrase => 'المسوا الكلمات بالترتيب.';
+	@override String get consigneLire => 'اقرؤوا جيدًا.';
+	@override String get suivante => 'ليس دور هذا الحرف بعد. انظروا إلى الحرف التالي.';
+	@override String get suivant => 'ليس دور هذه الكلمة بعد. أيّ كلمة تسبقها؟';
+	@override String get finTout => 'عرفتم كل شيء بلا مساعدة.';
+	@override String get finDeux => 'جولتان بلا مساعدة. العبوا من جديد لتكتمل الثالثة.';
+	@override String get finUne => 'جولة بلا مساعدة. العبوا من جديد لتكتمل الجولتان الباقيتان.';
+	@override String get finAucune => 'ليس بعد بلا مساعدة. أعيدوا اللعب وستتقنون ذلك.';
 }
 
 // Path: livresClasse.jeuPoints.enfant

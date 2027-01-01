@@ -7,11 +7,8 @@ import '../../core/coran/service_coran.dart';
 import '../../core/coran/vue_lecteur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/livres/moteur_livres.dart';
-import '../../core/livres/polices_livres.dart';
 import '../../core/mouvement/attente_apres_echec.dart';
 import '../../core/mouvement/feuilletage.dart';
-import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/metrique_texte_coran.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
@@ -29,6 +26,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
 import 'cadre_ornement.dart';
+import 'coran_sans_police.dart';
 import 'page_madina_15.dart';
 import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
@@ -313,8 +311,8 @@ class OuvertureMushaf extends ConsumerWidget {
 
   Widget _corps(BuildContext context, WidgetRef ref, int? numeroGauche) {
     // Le texte KFGQPC va avec UthmanicHafs, et seulement avec elle : sans la
-    // police, la page de Medine ne se dessine pas, la page du mushaf rend le
-    // texte Tanzil simple en police arabe de l'application.
+    // police, la page de Medine ne se dessine pas, la page du mushaf rend la
+    // meme attente, puis « Reessayer » ([CoranSansPolice]).
     final bool police =
         ref.watch(policeMushafDisponibleProvider).value ?? false;
 
@@ -683,13 +681,7 @@ class TexteDePage extends ConsumerWidget {
   final double largeur;
 
   /// L'etat qui dit que la page ne peut pas s'afficher (police absente, D9).
-  static const Key cleCoranIndisponible = ValueKey<String>(
-    'mushaf-page-indisponible',
-  );
-
-  static bool _estEchecPolice(Widget w) => w.key == cleCoranIndisponible;
-
-  static bool _estAttentePolice(Widget w) => w is Skeleton;
+  static const Key cleCoranIndisponible = CoranSansPolice.cle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -701,66 +693,10 @@ class TexteDePage extends ConsumerWidget {
     // rosaces) se compose en page du Mushaf de Medine, avec UthmanicHafs.
     // Jamais le texte KFGQPC sans elle.
     //
-    // La police absente ne retombe plus sur le flux Tanzil simple, illisible a
-    // cette echelle ; un etat visible dit ce qui manque et quoi faire (K-59).
-    // Pendant sa lecture, un squelette plutot qu'un eclair de texte continu.
-    if (vue.estMadina15 && !police) {
-      // Relance comprise : l'ancienne phrase d'echec ne reste pas a l'ecran.
-      if (policeEnLecture(lecturePolice)) {
-        return AttenteApresEchec(
-          identite: vue.numero,
-          estEchec: _estEchecPolice,
-          estAttente: _estAttentePolice,
-          child: const Skeleton.texte(lignes: 6),
-        );
-      }
-      final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
-      final bool eleve = enrobage?.pourEleve ?? false;
-      final bool vous = enrobage?.vouvoiement ?? false;
-      void relancerPolice() {
-        // Comme dans la salle : la lecture bloquee est abandonnee, puis la
-        // preparation des polices repart.
-        ref.read(chargeurLivresProvider).relancer();
-        PolicesLivres.relancer();
-        ref.invalidate(policeMushafDisponibleProvider);
-      }
-
-      // Revue adverse finale (04/12, point 5) : hors ligne d'abord, comme
-      // partout ailleurs. « Vous etes hors ligne », jamais « prevenez la
-      // direction » ; la preparation repart seule au retour du reseau.
-      if (ref.watch(horsLigneProvider).value ?? false) {
-        return AttenteApresEchec(
-          identite: vue.numero,
-          estEchec: _estEchecPolice,
-          estAttente: _estAttentePolice,
-          child: PageNonArrivee(
-            key: cleCoranIndisponible,
-            page: vue.numero,
-            cause: CauseEchecPage.reseau,
-            onReessayer: relancerPolice,
-            registre: registrePageNonArrivee(enrobage),
-          ),
-        );
-      }
-      return AttenteApresEchec(
-        identite: vue.numero,
-        estEchec: _estEchecPolice,
-        estAttente: _estAttentePolice,
-        child: EmptyState(
-          key: cleCoranIndisponible,
-          message: t.salle.coran.indisponible,
-          invitation: !eleve
-              ? t.salle.coran.indisponibleDetail
-              : vous
-              ? t.salle.coran.indisponibleDetailEleve
-              : t.salle.coran.indisponibleDetailEleveTu,
-          icone: AppIcons.rienAAfficher,
-          libelleAction: t.commun.reessayer,
-          onAction: relancerPolice,
-        ),
-      );
-    }
-    if (vue.estMadina15 && police) {
+    // Sans la police, aucun mot du Coran dans une autre ecriture : l'attente,
+    // puis « Reessayer » ([CoranSansPolice]).
+    if (!police) return CoranSansPolice(page: vue.numero);
+    if (vue.estMadina15) {
       return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints contraintes) =>
             PageMadina15(
