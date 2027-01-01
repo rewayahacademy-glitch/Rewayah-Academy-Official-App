@@ -36,8 +36,10 @@ void main() {
           moteur
             ..publierQualite(QualiteLien.mediocre)
             ..poser(EtatSalle.instable);
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 1500));
+          // L'ile s'ouvre apres une image : plusieurs images, pas un saut.
+          for (int i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 500));
+          }
           expect(find.text(t.salle.videoSuspendue), findsWidgets);
           expect(tester.takeException(), isNull);
           await capturerVue(
