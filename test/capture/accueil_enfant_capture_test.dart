@@ -5,11 +5,13 @@
 //     test/capture/accueil_enfant_capture_test.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncValue, Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
@@ -18,19 +20,27 @@ import 'package:rewayah_academy/core/router/fil_ariane.dart' show planFilPour;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/content_range.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart'
     show SlotAction;
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/groupes_supabase.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_outils/learning_assignment.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/widgets/avatar_compte.dart'
     show prenomDuCompteProvider;
+import 'package:rewayah_academy/features/acces_finance/acces_finance.dart'
+    show accesAppelantProvider;
+import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
+    show accesLivreClasseProvider;
 
 import '../router/support_routeur.dart' hide stabiliser;
 import '../support/captures_livres.dart';
 import '../support/harnais.dart';
+import '../support/progression_factice.dart';
 import 'outil_capture.dart';
 
 final GroupSummaryVM _classe = groupeDepuisLigne(const <String, dynamic>{
@@ -72,25 +82,26 @@ MaProgression? _progression() => MaProgression.depuisJson(<String, Object?>{
     'sourates_validees': 5,
     'sourates_total': 17,
     'sourates': <Object?>[
-      for (final (int n, String nom, String ar) in const <(int, String, String)>[
-        (1, 'Al-Fatiha', 'الفاتحة'),
-        (114, 'An-Nas', 'الناس'),
-        (113, 'Al-Falaq', 'الفلق'),
-        (112, 'Al-Ikhlas', 'الإخلاص'),
-        (111, 'Al-Masad', 'المسد'),
-        (110, 'An-Nasr', 'النصر'),
-        (109, 'Al-Kafirun', 'الكافرون'),
-        (108, 'Al-Kawthar', 'الكوثر'),
-        (107, "Al-Ma'un", 'الماعون'),
-        (106, 'Quraysh', 'قريش'),
-        (105, 'Al-Fil', 'الفيل'),
-        (104, 'Al-Humazah', 'الهمزة'),
-        (103, "Al-'Asr", 'العصر'),
-        (102, 'At-Takathur', 'التكاثر'),
-        (101, "Al-Qari'ah", 'القارعة'),
-        (100, "Al-'Adiyat", 'العاديات'),
-        (99, 'Az-Zalzalah', 'الزلزلة'),
-      ])
+      for (final (int n, String nom, String ar)
+          in const <(int, String, String)>[
+            (1, 'Al-Fatiha', 'الفاتحة'),
+            (114, 'An-Nas', 'الناس'),
+            (113, 'Al-Falaq', 'الفلق'),
+            (112, 'Al-Ikhlas', 'الإخلاص'),
+            (111, 'Al-Masad', 'المسد'),
+            (110, 'An-Nasr', 'النصر'),
+            (109, 'Al-Kafirun', 'الكافرون'),
+            (108, 'Al-Kawthar', 'الكوثر'),
+            (107, "Al-Ma'un", 'الماعون'),
+            (106, 'Quraysh', 'قريش'),
+            (105, 'Al-Fil', 'الفيل'),
+            (104, 'Al-Humazah', 'الهمزة'),
+            (103, "Al-'Asr", 'العصر'),
+            (102, 'At-Takathur', 'التكاثر'),
+            (101, "Al-Qari'ah", 'القارعة'),
+            (100, "Al-'Adiyat", 'العاديات'),
+            (99, 'Az-Zalzalah', 'الزلزلة'),
+          ])
         <String, Object?>{
           'numero': n,
           'nom': nom,
@@ -101,6 +112,25 @@ MaProgression? _progression() => MaProgression.depuisJson(<String, Object?>{
   },
 });
 
+final LearningAssignment _travail = LearningAssignment(
+  id: 'w1',
+  groupId: 'g1',
+  resourceId: 'coran',
+  purpose: IntentionPedagogique.aRevoir,
+  startsAtUtc: DateTime.utc(2027),
+  createdBy: 't1',
+  status: StatutAssignation.values.first,
+  contentRange: ContentRange(
+    resourceId: 'coran',
+    debut: const ContentPosition.ayah(
+      resourceId: 'coran',
+      sourate: 107,
+      ayah: 1,
+    ),
+    fin: const ContentPosition.ayah(resourceId: 'coran', sourate: 107, ayah: 7),
+  ),
+);
+
 void main() {
   const String nomLot = String.fromEnvironment('QUAND', defaultValue: 'apres');
   group('Capture : accueil de l enfant', skip: sautSansCapture, () {
@@ -109,14 +139,27 @@ void main() {
       vraiesCouverturesPourCapturer();
     });
     setUp(masquerRubanDebug);
-    for (final (AppLocale langue, ThemeMode theme, Size taille, String cas)
-        in const <(AppLocale, ThemeMode, Size, String)>[
-          (AppLocale.fr, ThemeMode.light, Size(390, 1180), 'heure'),
-          (AppLocale.fr, ThemeMode.dark, Size(390, 1180), 'heure'),
-          (AppLocale.ar, ThemeMode.light, Size(390, 1180), 'heure'),
-          (AppLocale.fr, ThemeMode.light, Size(390, 1180), 'demain'),
-          (AppLocale.fr, ThemeMode.light, Size(820, 1180), 'heure'),
+    for (final (AppLocale langue, ThemeMode theme, double largeur, String cas)
+        in const <(AppLocale, ThemeMode, double, String)>[
+          (AppLocale.fr, ThemeMode.light, 390, 'heure'),
+          (AppLocale.fr, ThemeMode.dark, 390, 'heure'),
+          (AppLocale.ar, ThemeMode.light, 390, 'heure'),
+          (AppLocale.fr, ThemeMode.light, 390, 'demain'),
+          (AppLocale.fr, ThemeMode.light, 1280, 'heure'),
+          (AppLocale.fr, ThemeMode.light, 1440, 'heure'),
+          (AppLocale.fr, ThemeMode.light, 390, 'nouveau'),
+          (AppLocale.fr, ThemeMode.dark, 390, 'nouveau'),
+          (AppLocale.ar, ThemeMode.light, 390, 'nouveau'),
+          (AppLocale.fr, ThemeMode.light, 1280, 'nouveau'),
+          (AppLocale.fr, ThemeMode.light, 1440, 'nouveau'),
+          (AppLocale.fr, ThemeMode.light, 390, 'ferme'),
+          (AppLocale.fr, ThemeMode.dark, 390, 'ferme'),
+          (AppLocale.ar, ThemeMode.light, 390, 'ferme'),
+          (AppLocale.fr, ThemeMode.light, 1280, 'ferme'),
         ]) {
+      final Size taille = Size(largeur, largeur > 600 ? 900 : 1300);
+      // Aucun cours encore donne ; et, « ferme », l'entree attend la famille.
+      final bool debute = cas == 'nouveau' || cas == 'ferme';
       final String nom =
           '$nomLot-$cas-${taille.width.toInt()}-${langue.languageCode}-'
           '${theme.name}';
@@ -125,9 +168,14 @@ void main() {
         addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
         final SessionState session = sessionActive(AppRole.student);
         final DateTime maintenant = DateTime.now();
-        final DateTime debut = cas == 'heure'
+        final DateTime debut = cas == 'heure' || cas == 'ferme'
             ? maintenant.add(const Duration(minutes: 4, seconds: 30))
-            : DateTime(maintenant.year, maintenant.month, maintenant.day + 2, 18);
+            : DateTime(
+                maintenant.year,
+                maintenant.month,
+                maintenant.day + 2,
+                18,
+              );
         await monterRouteur(
           tester,
           Routes.eleve,
@@ -139,49 +187,72 @@ void main() {
           surcharges: <Override>[
             seancesProvider.overrideWith(
               (Ref _) => <Seance>[
-              Seance(
-                id: 's1',
-                debut: debut,
-                fin: debut.add(const Duration(minutes: 45)),
-                statut: StatutSeance.planifiee,
-                eleveId: 'p-student',
-                elevePrenom: 'Amina',
-                eleveIdentifiant: 'RA-26-0001',
-                enseignantId: 't1',
-                enseignantPrenom: 'Salma',
-                enseignantIdentifiant: 'RA-26-0002',
-                groupeId: 'g1',
-                classeNom: 'Classe du jasmin',
-              ),
-            ],
+                for (final int jours
+                    in debute ? const <int>[0, 2, 4] : const <int>[0])
+                  Seance(
+                    id: 's1-$jours',
+                    debut: debut.add(Duration(days: jours)),
+                    fin: debut.add(Duration(days: jours, minutes: 45)),
+                    statut: StatutSeance.planifiee,
+                    eleveId: 'p-student',
+                    elevePrenom: 'Amina',
+                    eleveIdentifiant: 'RA-26-0001',
+                    enseignantId: 't1',
+                    enseignantPrenom: 'Salma',
+                    enseignantIdentifiant: 'RA-26-0002',
+                    groupeId: 'g1',
+                    classeNom: 'Classe du jasmin',
+                  ),
+              ],
             ),
             groupeProvider.overrideWith((Ref _, String _) async => _classe),
             prenomDuCompteProvider.overrideWith((Ref _) async => 'Amina'),
             maProgressionProvider.overrideWith(
-              (Ref _, String _) async => _progression(),
+              (Ref _, String _) async => debute
+                  ? progressionFactice(validees: 0, rang: 0, page: null)
+                  : _progression(),
             ),
             historiqueSeancesProvider.overrideWith(
               (Ref _, String _) async => HistoriqueSeances(
-                seances: <SeancePassee>[
-                  SeancePassee(
-                    seanceId: 's0',
-                    debut: maintenant.subtract(const Duration(days: 3)),
-                    presence: PresencePoint.presente,
-                    reponse: ReponsePoint.aRenforcer,
-                  ),
-                ],
+                seances: debute
+                    ? const <SeancePassee>[]
+                    : <SeancePassee>[
+                        SeancePassee(
+                          seanceId: 's0',
+                          debut: maintenant.subtract(const Duration(days: 3)),
+                          presence: PresencePoint.presente,
+                          reponse: ReponsePoint.aRenforcer,
+                        ),
+                      ],
               ),
             ),
             travailAVenirProvider.overrideWith(
-              (Ref _, ContexteTravailAVenir _) async => const <SlotAction>[
-                SlotAction(
-                  id: 'w1',
-                  libelle: "À revoir : Al-Ma'un, versets 1 à 7",
-                  intention: IntentionPedagogique.aRevoir,
-                ),
+              (Ref _, ContexteTravailAVenir _) async => <SlotAction>[
+                // Le libelle que l'application compose, dans la langue.
+                if (!debute)
+                  SlotAction(
+                    id: 'w1',
+                    libelle: libelleTravail(_travail),
+                    intention: IntentionPedagogique.aRevoir,
+                  ),
               ],
             ),
-            horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+            accesLivreClasseProvider.overrideWith(
+              (Ref _, LivreClasse _) async => true,
+            ),
+            accesAppelantProvider.overrideWithValue(
+              AsyncValue<AccesBeneficiaire?>.data(
+                AccesBeneficiaire(
+                  eleveId: 'p-student',
+                  prenom: 'Amina',
+                  etatAffiche: EtatAccesAffiche.sansEcheance,
+                  seancesPayantesOuvertes: cas != 'ferme',
+                ),
+              ),
+            ),
+            horsLigneProvider.overrideWith(
+              (Ref _) => Stream<bool>.value(false),
+            ),
           ],
         );
         await stabiliser(tester);

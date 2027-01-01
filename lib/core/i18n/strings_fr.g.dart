@@ -7186,6 +7186,18 @@ class Traductions$cartesEleve$fr {
 	/// fr: 'Voir la dernière séance'
 	String get voirLecteur => 'Voir la dernière séance';
 
+	/// fr: 'Tes prochains cours'
+	String get tesProchainsCours => 'Tes prochains cours';
+
+	/// fr: ', '
+	String get separateur => ', ';
+
+	/// fr: 'Ton livre'
+	String get tonLivre => 'Ton livre';
+
+	/// fr: 'Avec Bilal et Khadija'
+	String get jeuAvec => 'Avec Bilal et Khadija';
+
 	/// fr: 'Votre premier cours'
 	String get premierCours => 'Votre premier cours';
 

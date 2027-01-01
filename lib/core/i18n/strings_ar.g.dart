@@ -3761,6 +3761,10 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String get revoirVu => 'إعادة قراءة ما دُرس';
 	@override String get voir => 'عرض';
 	@override String get voirLecteur => 'عرض آخر حصة';
+	@override String get tesProchainsCours => 'حصصك القادمة';
+	@override String get separateur => '، ';
+	@override String get tonLivre => 'كتابك';
+	@override String get jeuAvec => 'مع بلال وخديجة';
 	@override String get premierCours => 'حصتك الأولى';
 	@override String premiereEtape({required Object etape}) => 'البداية بمرحلة «⁨${etape}⁩».';
 	@override String get votreChemin => 'مسيرتك';

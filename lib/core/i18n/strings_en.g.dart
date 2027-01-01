@@ -3646,6 +3646,10 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 	@override String get revoirVu => 'Go over what was covered';
 	@override String get voir => 'View';
 	@override String get voirLecteur => 'View the last session';
+	@override String get tesProchainsCours => 'Your next classes';
+	@override String get separateur => ', ';
+	@override String get tonLivre => 'Your book';
+	@override String get jeuAvec => 'With Bilal and Khadija';
 	@override String get premierCours => 'Your first class';
 	@override String premiereEtape({required Object etape}) => 'You start with the stage “${etape}”.';
 	@override String get votreChemin => 'Your journey';

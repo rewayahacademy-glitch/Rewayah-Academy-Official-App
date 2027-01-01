@@ -15,6 +15,8 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart';
+import '../../core/livres_classe/lettres_du_jeu.dart' show leconOuverture;
+import '../../core/livres_classe/livre_classe.dart';
 import '../../core/planning/cours_du_moment.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
@@ -66,8 +68,11 @@ import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../cartes_eleve/carte_rendez_vous.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
+import '../creneaux/plages.dart' show jourCapitalise;
+import '../livres_classe/acces_livres_classe.dart';
 import '../point_seance/carte_lecon.dart';
 import '../salle/annuaire_seance.dart' show AnnuaireSeance;
+import '../tc_catalogue/routes_tc_b.dart' show RoutesTcB;
 
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
 /// dans plus d'une heure, cours dans moins de cinq minutes, cours en direct,
@@ -100,19 +105,10 @@ enum EtatAccueilEleve {
   horsLigne,
 }
 
-/// La cle du bloc qui pulse.
-///
-/// Le retour tactile de `Pressable` est lui aussi un `ScaleTransition` : sans
-/// cette cle, un test ne distinguerait pas la pulsation du bloc imminent de
-/// l'echelle d'un bouton ordinaire, et croirait mesurer l'une en mesurant
-/// l'autre.
-@visibleForTesting
-const Key clePulsationImminente = Key('elv02-pulsation');
-
 /// A partir de quand un cours est imminent.
 ///
 /// Seul seuil de la fiche produit. Il vit ici et non dans l'ecran : c'est lui
-/// qui fait basculer le bloc en violet, et un test doit pouvoir le nommer.
+/// qui dit le cours imminent, et un test doit pouvoir le nommer.
 const Duration seuilImminence = Duration(minutes: 5);
 
 /// Vrai quand la salle du cours a venir est deja ouverte : de
@@ -172,9 +168,9 @@ EtatAccueilEleve etatAccueilEleve({
       : EtatAccueilEleve.coursPlusTard;
 }
 
-/// **Deux blocs, rien d'autre.** En mode enfant, aucune navigation : l'ecran
-/// est le produit. Le premier bloc dit ce qui vient, dans ses six etats ; le
-/// second, permanent, mene au Coran.
+/// Le prochain cours d'abord, dans ses six etats, avec ou l'on reprend, la
+/// derniere fois et ce qu'il y a a revoir (ou, avant le premier cours, son livre
+/// et son jeu) ; puis le chemin de l'enfant ; puis le Coran, toujours la.
 ///
 /// Les interruptions de priere prevues pendant le cours du jour sont annoncees
 /// **ici, avant le cours** et non decouvertes pendant. En mode enfant par un
@@ -328,15 +324,35 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                 )
                 .value,
           );
+    final HistoriqueSeances? historique = soi == null
+        ? null
+        : ref.watch(historiqueSeancesProvider(soi)).value;
+    // Aucun cours encore donne : ce qui l'attend, jamais une carte vide. Tant
+    // que l'historique n'est pas lu, rien ne dit « premier cours ».
+    final bool debute =
+        soi != null &&
+        classe != null &&
+        reprise == null &&
+        travail == null &&
+        (historique?.seances.isEmpty ?? false);
     final List<LigneRendezVous> lignes = <LigneRendezVous>[
       ?reprise,
-      if (soi != null)
-        ?_derniereFois(
-          ref.watch(historiqueSeancesProvider(soi)).value,
-          maintenant: maintenant,
-          onVoir: maClasse,
-        ),
+      ?_derniereFois(historique, maintenant: maintenant, onVoir: maClasse),
       if (travail != null) ligneTravail(travail, onReviser: maClasse),
+      if (debute)
+        ..._premiersPas(
+          ref,
+          progression: ref.watch(maProgressionProvider(soi)).value,
+          suivants: toutes.where(
+            (Seance s) =>
+                s.id != prochain?.id &&
+                (s.statut?.seRejoint ?? false) &&
+                s.debut.isAfter(prochain?.debut ?? maintenant) &&
+                s.debut.difference(maintenant) < const Duration(days: 7),
+          ),
+          onLivre: (String adresse) =>
+              unawaited(GoRouter.of(context).push<void>(adresse)),
+        ),
     ];
     final String? prenom = ref.watch(prenomDuCompteProvider).value;
 
@@ -461,7 +477,8 @@ class _DeuxBlocs extends StatelessWidget {
   final Widget second;
 
   /// La lecon et le chemin de l'enfant, bien plus hauts que les deux blocs :
-  /// entre eux au telephone, seuls dans la seconde colonne ensuite.
+  /// entre eux au telephone, en tete de la seconde colonne ensuite, le Coran
+  /// dessous.
   final Widget? milieu;
 
   static Widget _pile(List<Widget> cartes) => Column(
@@ -496,9 +513,9 @@ class _DeuxBlocs extends StatelessWidget {
           : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(child: _pile(<Widget>[premier, second])),
+                Expanded(child: premier),
                 Ecart.hLg,
-                Expanded(child: milieu),
+                Expanded(child: _pile(<Widget>[milieu, second])),
               ],
             ),
     );
@@ -744,6 +761,65 @@ LigneRendezVous? _derniereFois(
     libelleLecteur: c.voirLecteur,
     onLien: onVoir,
   );
+}
+
+/// L'eleve qui n'a encore eu aucun cours : ses cours de la semaine, son livre et
+/// le jeu de sa premiere lecon ; son etape se lit sur son chemin. Rien que le
+/// serveur ne dise : une etape inconnue, un livre ferme n'ont pas de ligne.
+List<LigneRendezVous> _premiersPas(
+  WidgetRef ref, {
+  required MaProgression? progression,
+  required Iterable<Seance> suivants,
+  required ValueChanged<String> onLivre,
+}) {
+  final c = t.cartesEleve;
+  final EtapeDuCycle? etape = progression?.cycle
+      .where((EtapeDuCycle e) => e.statut == StatutEtape.enCours)
+      .firstOrNull;
+  // « Apprendre a lire » porte les quatre etapes des bases, une par partie.
+  const LivreClasse livre = LivreClasse.apprendre;
+  final bool bases = etape?.code?.startsWith('BASES-') ?? false;
+  final bool ouvert =
+      bases && (ref.watch(accesLivreClasseProvider(livre)).value ?? false);
+  return <LigneRendezVous>[
+    if (suivants.isNotEmpty)
+      LigneRendezVous(
+        cle: 'prochains-cours',
+        titre: c.tesProchainsCours,
+        valeur: <String>[
+          for (final (int i, Seance s) in suivants.take(3).indexed)
+            c.jourA(
+              jour: i == 0
+                  ? jourCapitalise(chezMoi(s.debut).weekday)
+                  : t.disponibilites.joursLongs[chezMoi(s.debut).weekday - 1],
+              heure: _hhmm(s.debut),
+            ),
+        ].join(c.separateur),
+      ),
+    if (ouvert)
+      LigneRendezVous(
+        cle: 'livre',
+        titre: c.tonLivre,
+        valeur: t.livresClasse.titres.apprendre,
+        lien: c.ouvrir,
+        libelleLecteur: t.livresClasse.ouvrirLivre,
+        onLien: () => onLivre(RoutesTcB.versRessource(livre.ressourceId)),
+      ),
+    if (ouvert && etape?.code == 'BASES-1')
+      LigneRendezVous(
+        cle: 'jeu',
+        titre: t.livresClasse.jeu,
+        valeur: c.jeuAvec,
+        lien: t.livresClasse.jouer,
+        onLien: () => onLivre(
+          RoutesTcB.versJeu(
+            livre.ressourceId,
+            lecon: leconOuverture,
+            age: AgeLivre.enfants,
+          ),
+        ),
+      ),
+  ];
 }
 
 /// Entre dans la salle du cours [seance]. Le billet passe par `extra`, jamais
