@@ -4,6 +4,18 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **RETOUR-EN-SALLE** (directeur, 01/01/2027 : « plus jamais un problème ne survenir encore pendant une session ») : À LIVRER,
+  branche `claude/project-thread-bv44ad`, aucune migration, écran seulement. Après un jeton refusé (401), l'application en
+  demande un neuf, une fois, dès la première entrée (le serveur est corrigé par #1231), le garde même si la connexion échoue
+  ensuite, et n'accuse plus la connexion après deux refus ; une négociation que le navigateur refuse part enfin à Sentry, avec sa
+  phrase, adresses masquées (`negociation_refusee`) ; banc `tool/salle/renegociation.mjs`. Le repli de l'image sur envoi
+  engorgé est celui de #1236. **Reste** : pourquoi un Samsung Internet 31 ne répond pas aux offres du serveur.
+- **L'ENVOI ENGORGÉ : LA VOIX D'ABORD** (01/01/2027, la tablette d'une enseignante sortait de la salle toutes les deux
+  minutes) : À LIVRER, branche `claude/envoi-engorge`, **aucune migration**. La salle lit l'aller-retour de la liaison, et plus
+  seulement la note de LiveKit, qui disait « excellente » à 57 secondes de retard. Au-delà d'une seconde et demie tenue, la
+  caméra se coupe, la voix s'allège ; l'image revient seule après dix secondes saines, de plus en plus tard si elle rechute.
+  Mesures sur un banc local à débit réduit : `docs/current/salle/JOURNAL-DECISIONS.md`. **Reste** : la preuve en production ;
+  quand la liaison ne porte même pas la voix seule (essai à 50 kbit/s), il reste plusieurs secondes de retard.
 - **L'HEURE DU JETON DE LA SALLE** (01/01/2027, élèves refusés en plein cours) : À LIVRER, branche `claude/jeton-heure-reelle`,
   **aucune migration**, `create-room-token` à installer. Un jeton neuf porte enfin l'heure de sa signature : LiveKit ne le
   prend plus pour un jeton retiré pendant dix minutes après un changement de droits. **Reste** : l'application redemande un
@@ -1861,3 +1873,4 @@ date	branche	PR	statut	commits hors main
 | 01/01 | SALLE-TABLEAU-BARRE (directeur, 01/01/2027 : « tu as juste caché le bouton qui mène à lui en mode vertical. Alors tu ramènes ce lien ») : « Tableau » a son bouton dans la barre de l'enseignant, debout comme couché (journal D-050 ; images `captures/E2E/SALLE-TABLEAU-BARRE/`) | **À LIVRER**, branche `claude/salle-tableau-et-cahier`, aucune migration ; non prouvé par le directeur en production |
 | 01/01 | CAHIER-GARANTI (directeur, 01/01/2027 : « je veux les garanties, surtout pour le cahier de fin de séance ») : la page de fin rejouée au navigateur sur une base neuve, de la salle à la famille et à la paie ; trois petits défauts corrigés : « Quitter et écrire le point » mène droit au point, l'avis ne couvre plus la page déjà ouverte, un point gardé sans réseau ne se réclame plus et ne parle plus d'entrer en séance (images `captures/E2E/CAHIER-GARANTI/`). **Reste** : « il était bien là » touché après la clôture de la séance (trente minutes après la fin) n'ajoute rien à une paie déjà calculée, comme avant ; décision du directeur si l'on veut que cela change | **À LIVRER**, branche `claude/cahier-garanti`, aucune migration ; non prouvé par le directeur en production |
 | 01/01 | SUPPORTS-TROIS-LANGUES (directeur, 01/01/2027 : « la traduction effective des supports, actuellement tout est en français, et rien ne suit la langue de l'app ») : les huit livres et la feuille « À dire » existent en anglais et en arabe, et suivent la langue de l'application, en salle et hors de la salle ; le français ne change pas (images `captures/E2E/SUPPORTS-TROIS-LANGUES/`). Reste : les pages « Écouter » et « Jouer », voix en français ; relecture par un enseignant | **À LIVRER**, branche `claude/project-thread-62vuid`, aucune migration ; non prouvé par le directeur |
+| 01/01 | RETOUR-EN-SALLE : un jeton refusé se redemande une fois, dès la première entrée ; une négociation refusée par le navigateur se voit dans Sentry ; banc `tool/salle/renegociation.mjs` | **À LIVRER**, branche `claude/project-thread-bv44ad`, aucune migration ; non prouvé par le directeur en production |

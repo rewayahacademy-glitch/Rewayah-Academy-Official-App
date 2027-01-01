@@ -1353,6 +1353,8 @@
     "refusConfigurationDetail": "It is not your device: the video conferencing service is not connected. The team knows.",
     "refusReseau": "The room could not open",
     "refusReseauDetail": "The request may not have reached Rewayah. Check your connection, then try again.",
+    "refusEntree": "The room could not open",
+    "refusEntreeDetail": "Your connection is not the problem: the room did not recognise your entry. Wait a minute, then try again. If nothing changes, write to the academy.",
     "refusLienMedia": "The audio and video connection did not go through",
     "refusLienMediaDetail": "Rewayah opened the room, but this device's audio and video link could not be set up. Try again; if nothing changes, close the app and open it again, or switch to another network.",
     "refusMateriel": "No usable microphone on this device",

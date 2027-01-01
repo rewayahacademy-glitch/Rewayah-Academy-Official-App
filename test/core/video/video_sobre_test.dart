@@ -208,9 +208,9 @@ class _Camera implements CameraLocale {
 }
 
 /// L'acces d'un [role] qui publie son image.
-AccesSalle _acces(String role) => AccesSalle(
+AccesSalle _acces(String role, {String jeton = 'jeton.signe'}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',
-  jeton: 'jeton.signe',
+  jeton: jeton,
   nomSalle: 'r_0123456789abcdef0123456789abcdef',
   fournisseur: FournisseurVideo.cloud,
   role: role,
@@ -1409,6 +1409,28 @@ void main() {
     });
   });
 
+  test('un jeton neuf est retenu des qu\'il est recu, meme si la connexion '
+      'echoue ensuite', () async {
+    final LiveKitSessionProvider moteur = LiveKitSessionProvider();
+    moteur.brancherPourTest(
+      acces: _acces('student'),
+      camera: _CameraBloquee(),
+      pistes: () => const <PisteDistante>[],
+    );
+    int demandes = 0;
+    moteur.sourceJeton = () async {
+      demandes++;
+      return _acces('student', jeton: 'jeton.neuf.$demandes');
+    };
+    // LiveKit refuse le premier jeton (401) : on en demande un neuf.
+    final AccesSalle? neuf = await moteur.jetonApresRefusPourTest(perime: true);
+    expect(neuf?.jeton, 'jeton.neuf.1');
+    // Cet essai echoue sur le reseau : le suivant repart du jeton neuf.
+    final AccesSalle? suivant = await moteur.jetonApresRefusPourTest();
+    expect(suivant?.jeton, 'jeton.neuf.1');
+    expect(demandes, 1);
+  });
+
   group('le parent en visite, dans le moteur', () {
     test('avant de connaitre l\'enfant, aucun eleve ; ensuite le sien seul ; '
         'la sortie oublie l\'enfant', () async {
@@ -1462,6 +1484,78 @@ void main() {
       expect(camera.invite.isCompleted, isFalse);
       return camera;
     }
+
+    test('envoi engorge : la camera se coupe, « excellente » ne la rend pas, '
+        'la rallumer non plus ; la liaison saine la rend', () async {
+      final _Camera camera = _Camera();
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: camera,
+        pistes: () => pistes,
+      );
+      final List<QualiteLien> dites = <QualiteLien>[];
+      final StreamSubscription<QualiteLien> ecoute = moteur.qualite.listen(
+        dites.add,
+      );
+      addTearDown(ecoute.cancel);
+      final DateTime t0 = DateTime(2027);
+      DateTime a(int s) => t0.add(Duration(seconds: s));
+
+      moteur
+        ..prendreQualite(QualiteLien.excellente)
+        ..mesurerEnvoiPourTest(allerRetour: 8.5, a: a(0));
+      await _laisser();
+      expect(camera.allumee, isFalse);
+      expect(dites.last, QualiteLien.mediocre);
+      _sonIntact(pistes);
+
+      // LiveKit repete « excellente » : rien ne se perd, tout s'empile.
+      for (int i = 0; i < 20; i++) {
+        moteur.prendreQualite(QualiteLien.excellente);
+      }
+      await _laisser();
+      expect(camera.allumee, isFalse);
+      expect(dites, everyElement(isNot(QualiteLien.perdue)));
+      expect(dites.last, QualiteLien.mediocre);
+
+      await moteur.reglerCamera(actif: true);
+      moteur.mesurerEnvoiPourTest(allerRetour: 8.5, a: a(2));
+      await _laisser();
+      expect(camera.allumee, isFalse);
+
+      for (int s = 4; s <= 16; s += 2) {
+        moteur.mesurerEnvoiPourTest(allerRetour: 0.3, a: a(s));
+      }
+      moteur.prendreQualite(QualiteLien.excellente);
+      await _laisser();
+      expect(camera.allumee, isTrue);
+      expect(dites.last, QualiteLien.excellente);
+    });
+
+    test('envoi engorge puis illisible : apres 30 s, LiveKit juge et l\'image '
+        'revient', () async {
+      final _Camera camera = _Camera();
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: camera,
+        pistes: () => pistes,
+      );
+      final DateTime t0 = DateTime(2027);
+      moteur
+        ..prendreQualite(QualiteLien.excellente)
+        ..mesurerEnvoiPourTest(allerRetour: 8.5, a: t0);
+      await _laisser();
+      expect(camera.allumee, isFalse);
+      for (int s = 2; s <= 32; s += 2) {
+        moteur.mesurerEnvoiPourTest(
+          allerRetour: null,
+          a: t0.add(Duration(seconds: s)),
+        );
+      }
+      moteur.prendreQualite(QualiteLien.excellente);
+      await _laisser();
+      expect(camera.allumee, isTrue);
+    });
 
     test('point 1 : une reprise de camera bloquee, puis un lien perdu : le '
         'desabonnement part sans attendre', () async {

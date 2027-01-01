@@ -117,6 +117,10 @@ enum CauseImpasse {
   /// faisait chercher la faute au mauvais endroit. Se reessaye.
   lienMedia,
 
+  /// Le serveur de la salle a refuse le jeton (401 deux fois, ou 403). La
+  /// demande est bien arrivee : ce n'est pas la connexion. Se reessaye.
+  entreeRefusee,
+
   /// La salle etait ouverte, puis la connexion est perdue pour de bon. Se
   /// reessaie avec un nouveau jeton, comme « Retourner dans la salle ».
   connexionPerdue,
@@ -166,6 +170,7 @@ enum CauseImpasse {
       this == materiel ||
       this == reseau ||
       this == lienMedia ||
+      this == entreeRefusee ||
       this == connexionPerdue ||
       this == retire ||
       this == ouverteAilleurs ||
