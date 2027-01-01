@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:rewayah_academy/app.dart';
 import 'package:rewayah_academy/core/accessibilite/age_eleve.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
@@ -3091,6 +3092,32 @@ void main() {
       expect(find.text(t.salle.refusLienMedia), findsNothing);
       expect(find.text(t.salle.bandeauPermanent), findsOneWidget);
     });
+
+    testWidgets(
+      'deux jetons refuses par la salle : ce n\'est pas la connexion',
+      (WidgetTester tester) async {
+        for (final int statut in <int>[401, 403]) {
+          final FauxMoteurSalle moteur = FauxMoteurSalle()
+            ..erreurEntree = lk.ConnectException(
+              'refuse',
+              reason: lk.ConnectionErrorReason.NotAllowed,
+              statusCode: statut,
+            );
+          await _monterSalle(
+            tester,
+            surcharges: _surcharges(
+              video: FauxServiceVideo(acces0: _acces('student')),
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+            ),
+          );
+          expect(find.text(t.salle.refusEntreeDetail), findsOneWidget);
+          expect(find.text(t.salle.refusReseauDetail), findsNothing);
+          expect(find.text(t.commun.reessayer), findsOneWidget);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      },
+    );
 
     // Le moteur reessaie seul la premiere connexion (immediat, 2 s, 4 s), sans
     // ecran d'echec entre deux essais ; un refus n'est jamais reessaye.

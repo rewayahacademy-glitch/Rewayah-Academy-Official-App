@@ -14,6 +14,8 @@
 //   la panne quel que soit le navigateur).
 //   --perime : le premier jeton de l'eleve est refuse (401), comme LiveKit Cloud
 //   apres un changement de droits ; l'application doit entrer avec un jeton neuf.
+//   --refus : tous les jetons sont refuses ; l'ecran ne doit pas accuser la
+//   connexion, et deux jetons seulement doivent etre presentes.
 import { participant, connecter, appuyer, trouver } from './banc.mjs';
 import { amorcerClasse } from './amorce.mjs';
 import { robots } from './robots.mjs';
@@ -22,7 +24,8 @@ import { COMPTES, sql } from '../e2e/commun.mjs';
 const arg = (nom, defaut) => (process.argv.find((a) => a.startsWith(`--${nom}=`)) ?? `=${defaut}`).split('=').slice(1).join('=');
 const TOURS = Number(arg('tours', '2'));
 const SILENCE = process.argv.includes('--silence');
-const PERIME = process.argv.includes('--perime');
+const REFUS = process.argv.includes('--refus');
+const PERIME = REFUS || process.argv.includes('--perime');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ESPION = (silence) => {
@@ -47,7 +50,8 @@ const ESPION = (silence) => {
 };
 
 // Le serveur local ne perime aucun jeton : le refus est joue dans la page.
-const PERIMER = () => {
+const PERIMER = (tous) => {
+  window.__tous = tous;
   const Vraie = window.WebSocket;
   window.__jetons = [];
   window.WebSocket = new Proxy(Vraie, {
@@ -55,7 +59,7 @@ const PERIMER = () => {
       const jeton = new URL(url, location.href).searchParams.get('access_token');
       if (!jeton) return new cible(url, ...reste);
       if (!window.__jetons.includes(jeton)) window.__jetons.push(jeton);
-      return new cible(jeton === window.__jetons[0] ? 'ws://127.0.0.1:9/refuse' : url, ...reste);
+      return new cible(tous || jeton === window.__jetons[0] ? 'ws://127.0.0.1:9/refuse' : url, ...reste);
     },
   });
 };
@@ -68,9 +72,9 @@ try {
   console.log(`navigateur de l'eleve : ${eleve.navigateur.version()}`);
   await eleve.ctx.addInitScript(ESPION, SILENCE ? 2 : 0);
   if (PERIME) {
-    await eleve.ctx.addInitScript(PERIMER);
+    await eleve.ctx.addInitScript(PERIMER, REFUS);
     await eleve.ctx.route(/\/rtc\/.*validate/, async (route) => {
-      const refuse = await route.request().frame().evaluate((u) => new URL(u).searchParams.get('access_token') === window.__jetons[0], route.request().url());
+      const refuse = await route.request().frame().evaluate((u) => window.__tous || new URL(u).searchParams.get('access_token') === window.__jetons[0], route.request().url());
       console.log(`validation du jeton : ${refuse ? 'refusee (401)' : 'transmise'}`);
       await (refuse ? route.fulfill({ status: 401, body: 'token revoked', headers: { 'access-control-allow-origin': '*' } }) : route.continue());
     });
@@ -88,6 +92,15 @@ try {
     }
   };
   await entrer(ens); await entrer(eleve);
+  if (REFUS) {
+    const lu = await eleve.lus(25);
+    const n = await eleve.page.evaluate(() => window.__jetons.length);
+    await eleve.page.screenshot({ path: '/tmp/refus.png' });
+    const bon = /Ce n'est pas votre connexion/.test(lu) && !/Vérifiez votre connexion/.test(lu);
+    console.log(`jetons presentes : ${n} ; l'eleve lit : ${lu}\n${bon ? 'VERT' : 'ROUGE'}`);
+    for (const p of ouverts) await p.fermer().catch(() => {});
+    process.exit(bon ? 0 : 1);
+  }
   const dedans = sql(`select count(*) from public.livekit_webhook_deliveries where detail->>'profile_id' = '${c.eleves[0].id}' and event_type = 'participant_joined'`);
   if (dedans.trim() === '0') throw new Error(`l'eleve n'est pas entre : ${await eleve.lus(25)}`);
   if (PERIME) console.log(`jetons presentes : ${await eleve.page.evaluate(() => window.__jetons.length)}, eleve dans la salle`);

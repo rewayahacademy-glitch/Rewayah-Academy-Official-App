@@ -4,11 +4,11 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
-<<<<<<< HEAD
 - **RETOUR-EN-SALLE** (directeur, 01/01/2027 : « plus jamais un problème ne survenir encore pendant une session ») : À LIVRER,
   branche `claude/project-thread-bv44ad`, aucune migration, écran seulement. Après un jeton refusé (401), l'application en
-  demande un neuf, une fois, dès la première entrée (le serveur est corrigé par #1231) ; une négociation que le navigateur
-  refuse part enfin à Sentry (`negociation_impossible`) ; banc `tool/salle/renegociation.mjs`. Le repli de l'image sur envoi
+  demande un neuf, une fois, dès la première entrée (le serveur est corrigé par #1231), le garde même si la connexion échoue
+  ensuite, et n'accuse plus la connexion après deux refus ; une négociation que le navigateur refuse part enfin à Sentry, avec sa
+  phrase, adresses masquées (`negociation_refusee`) ; banc `tool/salle/renegociation.mjs`. Le repli de l'image sur envoi
   engorgé reste à `claude/envoi-engorge`. **Reste** : pourquoi un Samsung Internet 31 ne répond pas aux offres du serveur.
 - **LA CLASSE DU BON ÉLÈVE** (01/01/2027, suite du passage humain) : À LIVRER, branche `claude/classe-du-bon-eleve`,
   **aucune migration**. Un élève ne lit plus que ses classes ; la classe de son frère ou de sa sœur ne s'ouvre plus par son

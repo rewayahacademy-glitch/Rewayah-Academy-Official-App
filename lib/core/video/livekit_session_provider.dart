@@ -17,6 +17,7 @@ import 'publication_differee.dart';
 import 'repli_audio.dart';
 import 'service_video.dart';
 import 'son_recu_navigateur.dart';
+import 'trace_negociation.dart';
 import 'video_camarades.dart';
 import 'video_session_provider.dart';
 import 'video_sobre.dart';
@@ -1164,6 +1165,17 @@ class LiveKitSessionProvider
     unawaited(_accorderVideos());
   }
 
+  /// Le refus d'une nouvelle liaison par le navigateur laisse une trace
+  /// ([TraceNegociation]). Posee avant la connexion : la toute premiere offre
+  /// du serveur arrive pendant qu'elle s'ouvre.
+  TraceNegociation? _traceNegociation;
+
+  void _suivreNegociation(AccesSalle acces) {
+    if (_traceNegociation?.salleOpaque == acces.nomSalle) return;
+    _traceNegociation?.arreter();
+    _traceNegociation = TraceNegociation(salleOpaque: acces.nomSalle);
+  }
+
   void _brancher(lk.EventsListener<lk.RoomEvent> ecouteur) {
     // Un seul recalcul par evenement, et une seule liste publiee : la
     // specification section 15 interdit un rebuild global a chaque evenement
@@ -2303,6 +2315,14 @@ class LiveKitSessionProvider
     _etat = EtatSalle.connecte;
   }
 
+  /// Le jeton de l'essai suivant, apres un jeton que LiveKit ne reconnait plus
+  /// (tests).
+  @visibleForTesting
+  Future<AccesSalle?> jetonApresRefusPourTest({bool perime = false}) async {
+    _jetonPerime = _jetonPerime || perime;
+    return (await _jetonPourReprise()).acces;
+  }
+
   /// Pose l'etat du lien, comme le SDK le publie (tests).
   @visibleForTesting
   void poserEtatPourTest(EtatSalle etat) => _poser(etat);
@@ -2576,6 +2596,7 @@ class LiveKitSessionProvider
     if (courant == null) {
       return (acces: null, definitif: true);
     }
+    final int generation = _generation;
     final Future<AccesSalle> Function()? source = _sourceJeton;
     if (!((neuf || _jetonPerime) && source != null) &&
         courant.expireLe.isAfter(DateTime.now().add(margeJetonReprise))) {
@@ -2586,7 +2607,12 @@ class LiveKitSessionProvider
     }
     try {
       final AccesSalle neufAcces = await source();
-      _jetonPerime = false;
+      // Retenu des qu'il est recu : si la connexion echoue ensuite (reseau),
+      // l'essai suivant repart de lui, jamais du jeton refuse.
+      if (generation == _generation) {
+        _acces = neufAcces;
+        _jetonPerime = false;
+      }
       return (acces: neufAcces, definitif: false);
     } on EchecSalle catch (echec) {
       return (acces: null, definitif: echec.motif != MotifRefusSalle.reseau);
@@ -2626,6 +2652,7 @@ class LiveKitSessionProvider
     final lk.EventsListener<lk.RoomEvent> ecouteur = salle.createListener();
     _ecouteur = ecouteur;
     _brancher(ecouteur);
+    _suivreNegociation(acces);
     try {
       await salle.connect(
         acces.urlServeur,
@@ -2714,6 +2741,7 @@ class LiveKitSessionProvider
   Future<bool> _connecterSansGeste(AccesSalle acces, int generation) async {
     final lk.Room salle = _creerSalle();
     _salleReprise = salle;
+    _suivreNegociation(acces);
     try {
       await salle.connect(
         acces.urlServeur,
@@ -2796,6 +2824,8 @@ class LiveKitSessionProvider
     _microVoulu = false;
     _microDejaRouvert = false;
     _reveiller();
+    _traceNegociation?.arreter();
+    _traceNegociation = null;
     _filetPublication.arreter();
     _veilleFermeture.arreter();
     if (_salle != null) _derniereSortie = DateTime.now();

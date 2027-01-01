@@ -208,9 +208,9 @@ class _Camera implements CameraLocale {
 }
 
 /// L'acces d'un [role] qui publie son image.
-AccesSalle _acces(String role) => AccesSalle(
+AccesSalle _acces(String role, {String jeton = 'jeton.signe'}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',
-  jeton: 'jeton.signe',
+  jeton: jeton,
   nomSalle: 'r_0123456789abcdef0123456789abcdef',
   fournisseur: FournisseurVideo.cloud,
   role: role,
@@ -1407,6 +1407,28 @@ void main() {
       c.remettre();
       expect(c.enAttente, isFalse);
     });
+  });
+
+  test('un jeton neuf est retenu des qu\'il est recu, meme si la connexion '
+      'echoue ensuite', () async {
+    final LiveKitSessionProvider moteur = LiveKitSessionProvider();
+    moteur.brancherPourTest(
+      acces: _acces('student'),
+      camera: _CameraBloquee(),
+      pistes: () => const <PisteDistante>[],
+    );
+    int demandes = 0;
+    moteur.sourceJeton = () async {
+      demandes++;
+      return _acces('student', jeton: 'jeton.neuf.$demandes');
+    };
+    // LiveKit refuse le premier jeton (401) : on en demande un neuf.
+    final AccesSalle? neuf = await moteur.jetonApresRefusPourTest(perime: true);
+    expect(neuf?.jeton, 'jeton.neuf.1');
+    // Cet essai echoue sur le reseau : le suivant repart du jeton neuf.
+    final AccesSalle? suivant = await moteur.jetonApresRefusPourTest();
+    expect(suivant?.jeton, 'jeton.neuf.1');
+    expect(demandes, 1);
   });
 
   group('le parent en visite, dans le moteur', () {
