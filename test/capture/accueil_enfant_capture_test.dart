@@ -38,7 +38,6 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
     show accesLivreClasseProvider;
 
 import '../router/support_routeur.dart' hide stabiliser;
-import '../support/captures_livres.dart';
 import '../support/harnais.dart';
 import '../support/progression_factice.dart';
 import 'outil_capture.dart';
@@ -136,7 +135,6 @@ void main() {
   group('Capture : accueil de l enfant', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
-      vraiesCouverturesPourCapturer();
     });
     setUp(masquerRubanDebug);
     for (final (AppLocale langue, ThemeMode theme, double largeur, String cas)
@@ -256,7 +254,7 @@ void main() {
           ],
         );
         await stabiliser(tester);
-        await capturerLivre(tester, nom);
+        await capturerVue(tester, nom);
       });
     }
   });
