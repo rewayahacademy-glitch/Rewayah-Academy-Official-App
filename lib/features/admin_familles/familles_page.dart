@@ -12,7 +12,10 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/documents/liste_imprimee.dart' show SourceListe;
 import '../../core/domain/enums.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
+import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
@@ -43,16 +46,17 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_comptes/changements_heure.dart';
 import '../admin_comptes/gestes_compte.dart'
-    show
-        BarreSuppressionComptes,
-        BilanSuppression,
-        VueBilanSuppression,
-        plafondSuppressionComptes,
-        supprimerComptes;
+    show BilanSuppression, VueBilanSuppression;
 import '../admin_eleves/libelles_eleves.dart';
 import '../admin_eleves/noms_a_verifier_ui.dart';
 import '../admin_eleves/suppression_compte.dart';
+import '../exporter/exporter.dart';
 import '../foyer/photo_eleve.dart';
+import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/actions_groupees.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/feuille_ecrire_familles.dart';
+import '../selection_personnes/lien_exporter.dart';
 import 'requete_familles.dart';
 
 /// La page Familles.
@@ -109,8 +113,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   /// Le champ de recherche garde son etat et son focus, ou qu'il soit pose.
   final GlobalKey _cleChampRecherche = GlobalKey();
 
-  /// Les familles cochees (le compte du titulaire se supprime ; la case
-  /// n'existe que parce que l'operation est reelle : LISTES-1).
+  /// Les familles cochees (`BarreChoix` : ce qu'on en fait).
   final Map<String, LigneFamille> _choisies = <String, LigneFamille>{};
   BilanSuppression? _bilan;
   bool _suppressionEnCours = false;
@@ -147,27 +150,133 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     }
   }
 
-  /// Les comptes des titulaires des familles cochees (celles dont le serveur
-  /// n'a pas rendu le titulaire n'ont pas de case).
+  void _basculerTous(List<LigneFamille> lignes, {required bool cocher}) =>
+      setState(() {
+        _bilan = null;
+        for (final LigneFamille f in lignes) {
+          if (cocher) {
+            _choisies[f.id] = f;
+          } else {
+            _choisies.remove(f.id);
+          }
+        }
+      });
+
+  /// Les comptes des titulaires des familles cochees, quand le serveur les a
+  /// rendus.
   List<CompteAdmin> _comptes() => <CompteAdmin>[
     for (final LigneFamille f in _choisies.values)
-      compteASupprimer(
-        profilId: f.titulaireId!,
-        identifiant: '',
-        prenom: f.titulairePrenom,
-        nom: f.titulaireNom,
-        role: AppRole.guardian,
-      ),
+      if (f.titulaireId case final String titulaire)
+        compteASupprimer(
+          profilId: titulaire,
+          identifiant: '',
+          prenom: f.titulairePrenom,
+          nom: f.titulaireNom,
+          role: AppRole.guardian,
+        ),
   ];
+
+  /// La liste de l'ecran, a exporter : memes vue et recherche, et les familles
+  /// cochees.
+  SourceListe _source(RequeteFamilles r, List<LigneFamille> lues, int total) =>
+      sourceFamilles(
+        lues: lues,
+        total: total,
+        cochees: _choisies.values,
+        precision: _libelleVue(r.vue),
+        page: (String? curseur) => ref
+            .read(portFamillesProvider)
+            .lister(
+              r.vue,
+              recherche: r.recherche.isEmpty ? null : r.recherche,
+              signal: r.accesEchus ? SignalEleve.accesEchu : null,
+              curseur: curseur,
+              taille: 100,
+            ),
+      );
+
+  /// Vrai : « Exporter » tient sur la ligne du titre (texte non agrandi).
+  bool get _exporterAuTitre =>
+      AppGabarit.de(context) != Gabarit.mobile &&
+      MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+
+  Widget _lienExporter(
+    RequeteFamilles requete,
+    List<LigneFamille> lignes,
+    int total,
+  ) => LienExporter(
+    sujet: SujetExport.famille,
+    liste: () => _source(requete, lignes, total),
+  );
+
+  Future<void> _ecrire() async {
+    final Set<String> servis = await ecrireAuxFamilles(
+      context,
+      familles: <FamilleAEcrire>[
+        for (final LigneFamille f in _choisies.values)
+          (foyer: f.id, nom: f.nom),
+      ],
+    );
+    if (servis.isEmpty || !mounted) return;
+    setState(() => servis.forEach(_choisies.remove));
+  }
+
+  /// La barre des familles cochees ; [lignes] : celles qui sont a l'ecran.
+  Widget? _barre(RequeteFamilles requete, List<LigneFamille> lignes) {
+    if (_choisies.isEmpty) return null;
+    final CapacitesDirection cap =
+        ref.watch(capacitesEffectivesProvider).value ??
+        CapacitesDirection.aucune;
+    final verbes = t.choisir.actions;
+    final int ici = lignes
+        .where((LigneFamille f) => _choisies.containsKey(f.id))
+        .length;
+    return BarreChoix(
+      cleBarre: FamillesPage.cleBarreSelection,
+      compte: t.choisir.familles(n: _choisies.length),
+      nombre: _choisies.length,
+      surLaPage: ici,
+      nombreTout: lignes.length,
+      onToutCocher: ici == lignes.length
+          ? null
+          : () => _basculerTous(lignes, cocher: true),
+      onRelacher: () => setState(_choisies.clear),
+      actions: <ActionChoix>[
+        ...actionExporter(
+          context,
+          ref,
+          sujet: SujetExport.famille,
+          liste: () => _source(requete, lignes, lignes.length),
+        ),
+        if (cap.a(CapaciteDirection.messagesEcrireFamilles))
+          ActionChoix(
+            libelle: verbes.ecrire,
+            onPress: () => unawaited(_ecrire()),
+          ),
+        ActionChoix(
+          cle: FamillesPage.cleSupprimerSelection,
+          libelle: verbes.supprimer,
+          destructive: true,
+          enCours: _suppressionEnCours,
+          onPress: () => unawaited(_supprimerSelection(requete)),
+        ),
+      ],
+    );
+  }
 
   /// Supprime les comptes des titulaires coches : le meme geste, la meme
   /// confirmation et la meme double verification que la page Famille.
   Future<void> _supprimerSelection(RequeteFamilles requete) async {
     if (_suppressionEnCours || _choisies.isEmpty) return;
-    final BilanSuppression? bilan = await supprimerComptes(
+    final BilanSuppression? bilan = await supprimerLesChoisis(
       context,
       ref,
-      _comptes(),
+      comptes: _comptes(),
+      exclues: <Exclue>[
+        for (final LigneFamille f in _choisies.values)
+          if (f.titulaireId == null)
+            (nom: f.nom, raison: t.choisir.raisons.sansTitulaire),
+      ],
       onDebut: () => setState(() {
         _suppressionEnCours = true;
         _bilan = null;
@@ -280,7 +389,21 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       titre: t.ge.familles.titre,
       teteAvecLaListe: true,
       listeBureau: true,
+      actionsEntete: <Widget>[
+        if (_exporterAuTitre)
+          if (premiere.value case final PageCurseur<LigneFamille> p
+              when p.lignes.isNotEmpty)
+            _lienExporter(requete, <LigneFamille>[
+              ...p.lignes,
+              ..._suite,
+            ], p.total),
+      ],
       defilante: false,
+      // La barre des familles cochees reste a l'ecran, sous la liste.
+      actions: _barre(requete, <LigneFamille>[
+        ...?premiere.value?.lignes,
+        ..._suite,
+      ]),
       child: ColonneCorps(
         children: <Widget>[
           BarreRechargement(actif: _lecture.recharge),
@@ -309,7 +432,9 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     );
   }
 
-  Widget _commandes() {
+  /// [exporter] : le lien « Exporter », au telephone ; plus large, il est sur la
+  /// ligne du titre, sans prendre de place a la liste.
+  Widget _commandes(Widget exporter) {
     final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final Widget vues = SelecteurSection<VueFamilles>(
       key: const ValueKey<String>('familles-vues'),
@@ -362,6 +487,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
               ? AppPage.largeurVolet
               : AppPage.largeurFormulaire,
           filtres: RangeeFiltres(filtres: <Widget>[accesEchus, _filtreNoms()]),
+          actions: _exporterAuTitre ? const <Widget>[] : <Widget>[exporter],
         ),
       );
     }
@@ -371,7 +497,9 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         vues,
         Ecart.vMd,
         recherche,
-        Ecart.vMd,
+        Ecart.vSm,
+        Align(alignment: AlignmentDirectional.centerStart, child: exporter),
+        Ecart.vSm,
         RangeeFiltres(
           replier: false,
           filtres: <Widget>[
@@ -400,29 +528,6 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (_choisies.isNotEmpty) ...<Widget>[
-          BarreSuppressionComptes(
-            cleBarre: FamillesPage.cleBarreSelection,
-            cleSupprimer: FamillesPage.cleSupprimerSelection,
-            nombre: _choisies.length,
-            surLaPage: lignes
-                .where((LigneFamille f) => _choisies.containsKey(f.id))
-                .length,
-            enCours: _suppressionEnCours,
-            onRelacher: () => setState(_choisies.clear),
-            onSupprimer: () => unawaited(_supprimerSelection(requete)),
-          ),
-          if (_choisies.length > plafondSuppressionComptes) ...<Widget>[
-            Ecart.vSm,
-            Text(
-              t.admin.comptes.retrait.tropGrand(
-                n: '$plafondSuppressionComptes',
-              ),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-          Ecart.vMd,
-        ],
         if (_bilan case final BilanSuppression bilan) ...<Widget>[
           VueBilanSuppression(
             bilan: bilan,
@@ -433,7 +538,11 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         // Les changements d'heure a venir, par fuseau des familles (le bloc de
         // l'ancienne vue Familles de Comptes, reporte ici).
         const BlocChangementsHeure(),
-        _commandes(),
+        _commandes(
+          lignes.isEmpty
+              ? const SizedBox.shrink()
+              : _lienExporter(requete, lignes, page.total),
+        ),
       ],
     );
     if (lignes.isEmpty) {
@@ -500,23 +609,11 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       cle: (LigneFamille f) => FamillesPage.cleLigne(f.id),
       selection: SelectionCollection<LigneFamille>(
         estCochee: (LigneFamille f) => _choisies.containsKey(f.id),
-        // Pas de case sans titulaire connu : jamais une case grisee.
-        estCochable: (LigneFamille f) => f.titulaireId != null,
         onBasculer: (LigneFamille f) => setState(() {
           _bilan = null;
           if (_choisies.remove(f.id) == null) _choisies[f.id] = f;
         }),
-        onBasculerPage: (bool cocher) => setState(() {
-          _bilan = null;
-          for (final LigneFamille f in lignes) {
-            if (f.titulaireId == null) continue;
-            if (cocher) {
-              _choisies[f.id] = f;
-            } else {
-              _choisies.remove(f.id);
-            }
-          }
-        }),
+        onBasculerPage: (bool cocher) => _basculerTous(lignes, cocher: cocher),
         libelleLigne: (LigneFamille f) => f.nom,
       ),
       colonnes: <ColonneDonnees<LigneFamille>>[

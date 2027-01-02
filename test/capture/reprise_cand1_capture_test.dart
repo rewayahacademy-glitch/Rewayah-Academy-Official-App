@@ -119,10 +119,6 @@ void main() {
           await _monter(tester, gabarit.$2, gabarit.$3);
 
           // 1. La barre du lot.
-          await _toucher(
-            tester,
-            find.byKey(const ValueKey<String>('candidatures-selectionner')),
-          );
           for (final String id in <String>['a1', 'b2', 'e5']) {
             await _toucher(tester, find.byKey(cleCase(id)));
           }

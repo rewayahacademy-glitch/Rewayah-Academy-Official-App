@@ -29,6 +29,7 @@ import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/barre_selection.dart';
+import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -305,9 +306,7 @@ void main() {
       );
       expect(find.text('Amina Diallo'), findsOneWidget);
       expect(find.byType(EtatSansDonnees), findsNothing);
-      await tester.tap(_cle('candidatures-selectionner'));
-      await laisser(tester);
-      await tester.tap(_cle('candidature-a1'));
+      await tester.tap(_cle('candidature-case-a1'));
       await laisser(tester);
       expect(
         find.text(t.admin.candidatures.selection.horsLigne),
@@ -669,9 +668,7 @@ void main() {
           capacitesRendues: capacitesGestes,
         );
         await monterCandidatures(tester, port: port);
-        await tester.tap(_cle('candidatures-selectionner'));
-        await laisser(tester);
-        await tester.tap(_cle('candidature-a1'));
+        await tester.tap(_cle('candidature-case-a1'));
         await laisser(tester);
         expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
         await ouvrirFeuilleFiltresDeTest(tester);
@@ -692,9 +689,7 @@ void main() {
         capacitesRendues: capacitesGestes,
       );
       await monterCandidatures(tester, port: port);
-      await tester.tap(_cle('candidatures-selectionner'));
-      await laisser(tester);
-      await tester.tap(_cle('candidature-a1'));
+      await tester.tap(_cle('candidature-case-a1'));
       await laisser(tester);
       await choisirTri(tester, t.admin.candidatures.tri.reception);
       expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
@@ -725,11 +720,16 @@ void main() {
       return port;
     }
 
-    testWidgets('sans le droit d\'agir en lot : aucun lien « Selectionner »', (
+    testWidgets('sans le droit d\'agir en lot : aucun geste de lot offert', (
       tester,
     ) async {
       await monter(tester, caps: capacitesQuiLit);
-      expect(_cle('candidatures-selectionner'), findsNothing);
+      await tester.tap(_cle('candidature-case-a1'));
+      await laisser(tester);
+      expect(
+        await gestesOffertsDuLot(tester, CandidaturesPage.cleOperationLot),
+        isEmpty,
+      );
       expect(_boutonsPleins(tester), 0);
     });
 
@@ -737,16 +737,12 @@ void main() {
       tester,
     ) async {
       await monter(tester);
-      expect(_cle('candidatures-selectionner'), findsOneWidget);
-      expect(_boutonsPleins(tester), 0);
-      await tester.tap(_cle('candidatures-selectionner'));
-      await laisser(tester);
-      // En mode selection sans ligne retenue : pas de barre, pas de bouton.
+      // Sans ligne cochee : pas de barre, pas de bouton.
       expect(find.byKey(BarreSelection.cleBarre), findsNothing);
       expect(_boutonsPleins(tester), 0);
-      await tester.tap(_cle('candidature-a1'));
+      await tester.tap(_cle('candidature-case-a1'));
       await laisser(tester);
-      await tester.tap(_cle('candidature-b2'));
+      await tester.tap(_cle('candidature-case-b2'));
       await laisser(tester);
       expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
       expect(
@@ -767,11 +763,9 @@ void main() {
           capacitesRendues: capacitesGestes,
         );
         await monterCandidatures(tester, port: port);
-        await tester.tap(_cle('candidatures-selectionner'));
+        await tester.tap(_cle('candidature-case-c3'));
         await laisser(tester);
-        await tester.tap(_cle('candidature-c3'));
-        await laisser(tester);
-        await tester.tap(_cle('candidature-a1'));
+        await tester.tap(_cle('candidature-case-a1'));
         await laisser(tester);
         await tester.tap(
           await operationDeLot(
@@ -795,9 +789,7 @@ void main() {
     ) async {
       // capacitesQuiDecide ouvre l'action en lot, mais aucun des trois gestes.
       await monter(tester);
-      await tester.tap(_cle('candidatures-selectionner'));
-      await laisser(tester);
-      await tester.tap(_cle('candidature-a1'));
+      await tester.tap(_cle('candidature-case-a1'));
       await laisser(tester);
       expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
       // « Ecrire » n'est pas un geste de la fiche ; il suit le seul droit
@@ -808,30 +800,27 @@ void main() {
       );
     });
 
-    testWidgets(
-      'toucher une ligne retenue la relache, « Tout relacher » sort du mode',
-      (tester) async {
-        await monter(tester);
-        await tester.tap(_cle('candidatures-selectionner'));
-        await laisser(tester);
-        await tester.tap(_cle('candidature-a1'));
-        await laisser(tester);
-        expect(find.byKey(BarreSelection.cleBarre), findsOneWidget);
-        await tester.tap(_cle('candidature-a1'));
-        await laisser(tester);
-        expect(find.byKey(BarreSelection.cleBarre), findsNothing);
-        await tester.tap(_cle('candidature-a1'));
-        await laisser(tester);
-        await tester.tap(find.byKey(BarreSelection.cleRelacher));
-        await laisser(tester);
-        expect(find.byKey(BarreSelection.cleBarre), findsNothing);
-        expect(find.byType(IndicateurCase), findsNothing);
-        expect(
-          find.text(t.admin.candidatures.selection.selectionner),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('toucher une case cochee la vide, la croix relache tout', (
+      tester,
+    ) async {
+      await monter(tester);
+      await tester.tap(_cle('candidature-case-a1'));
+      await laisser(tester);
+      expect(find.byKey(BarreSelection.cleBarre), findsOneWidget);
+      await tester.tap(_cle('candidature-case-a1'));
+      await laisser(tester);
+      expect(find.byKey(BarreSelection.cleBarre), findsNothing);
+      await tester.tap(_cle('candidature-case-a1'));
+      await laisser(tester);
+      await tester.tap(find.byKey(BarreSelection.cleRelacher));
+      await laisser(tester);
+      expect(find.byKey(BarreSelection.cleBarre), findsNothing);
+      // La case reste la, vide : aucun mode a rouvrir.
+      expect(
+        tester.widget<CaseACocher>(_cle('candidature-case-a1')).valeur,
+        isFalse,
+      );
+    });
 
     testWidgets('la selection se garde d\'une page a l\'autre', (tester) async {
       final FauxCandidaturesDirection port = FauxCandidaturesDirection(
@@ -839,13 +828,11 @@ void main() {
         capacitesRendues: capacitesQuiDecide,
       );
       await monterCandidatures(tester, port: port);
-      await tester.tap(_cle('candidatures-selectionner'));
-      await laisser(tester);
-      await tester.tap(_cle('candidature-m0'));
+      await tester.tap(_cle('candidature-case-m0'));
       await laisser(tester);
       await _pageSuivante(tester);
       await laisser(tester);
-      await tester.tap(_cle('candidature-m50'));
+      await tester.tap(_cle('candidature-case-m50'));
       await laisser(tester);
       final lot = t.admin.candidatures.lot;
       expect(
@@ -864,22 +851,15 @@ void main() {
     ) async {
       await monter(tester, largeur: 1440, hauteur: 1800);
       expect(find.byType(DataCollection<LigneCandidature>), findsOneWidget);
-      await tester.tap(_cle('candidatures-selectionner'));
-      await laisser(tester);
-      await tester.tap(_cle('candidature-a1'));
+      final Finder a1 = caseCandidature('a1');
+      await tester.tap(a1);
       await laisser(tester);
       expect(
         find.text(t.admin.candidatures.lot.selectionnees(n: 1)),
         findsOneWidget,
       );
-      expect(
-        tester.widget<Checkbox>(_cle('candidature-case-a1')).value,
-        isTrue,
-      );
-      expect(
-        tester.widget<Checkbox>(_cle('candidature-case-b2')).value,
-        isFalse,
-      );
+      expect(tester.widget<CaseACocher>(a1).valeur, isTrue);
+      expect(tester.widget<CaseACocher>(caseCandidature('b2')).valeur, isFalse);
       verifierUnSeulBoutonPlein(tester);
     });
   });
@@ -910,9 +890,7 @@ void main() {
       expect(ouverte?.id, 'b2');
     });
 
-    testWidgets('en selection, la ligne coche au lieu d\'ouvrir', (
-      tester,
-    ) async {
+    testWidgets('la case coche sans ouvrir', (tester) async {
       LigneCandidature? ouverte;
       await monterCandidatures(
         tester,
@@ -922,9 +900,7 @@ void main() {
         ),
         ouvrir: (LigneCandidature l) => ouverte = l,
       );
-      await tester.tap(_cle('candidatures-selectionner'));
-      await laisser(tester);
-      await tester.tap(_cle('candidature-b2'));
+      await tester.tap(_cle('candidature-case-b2'));
       await laisser(tester);
       expect(ouverte, isNull);
     });
@@ -1137,8 +1113,6 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         verifierUnSeulBoutonPlein(tester);
-        await tester.tap(_cle('candidatures-selectionner'));
-        await laisser(tester);
         await tester.tap(_cle('candidature-a1'));
         await laisser(tester);
         expect(tester.takeException(), isNull);

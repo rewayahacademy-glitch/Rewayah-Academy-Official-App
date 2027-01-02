@@ -169,6 +169,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
 	late final Traductions$coursDirect$fr coursDirect = Traductions$coursDirect$fr.internal(_root);
 	late final Traductions$absenceEleve$fr absenceEleve = Traductions$absenceEleve$fr.internal(_root);
+	late final Traductions$choisir$fr choisir = Traductions$choisir$fr.internal(_root);
 	late final Traductions$semaine$fr semaine = Traductions$semaine$fr.internal(_root);
 }
 
@@ -7995,6 +7996,60 @@ class Traductions$absenceEleve$fr {
 
 	/// fr: 'Si l'élève vient quand même, nous vous préviendrons.'
 	String get viendra => 'Si l\'élève vient quand même, nous vous préviendrons.';
+}
+
+// Path: choisir
+class Traductions$choisir$fr {
+	Traductions$choisir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tout cocher ({n})'
+	String toutCocher({required Object n}) => 'Tout cocher (${n})';
+
+	/// fr: '(one) {{n} personne choisie} (other) {{n} personnes choisies}'
+	String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} personne choisie',
+		other: '${n} personnes choisies',
+	);
+
+	/// fr: '(one) {{n} famille choisie} (other) {{n} familles choisies}'
+	String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} famille choisie',
+		other: '${n} familles choisies',
+	);
+
+	/// fr: '{compte}, dont {p} sur cette page'
+	String dontPage({required Object compte, required Object p}) => '${compte}, dont ${p} sur cette page';
+
+	late final Traductions$choisir$actions$fr actions = Traductions$choisir$actions$fr.internal(_root);
+	late final Traductions$choisir$pourQui$fr pourQui = Traductions$choisir$pourQui$fr.internal(_root);
+	late final Traductions$choisir$raisons$fr raisons = Traductions$choisir$raisons$fr.internal(_root);
+
+	/// fr: 'Un message part à {max} personnes au plus, et vous en avez choisi {n}. Rien n'est parti. Retirez-en de la sélection.'
+	String tropDeMessages({required Object max, required Object n}) => 'Un message part à ${max} personnes au plus, et vous en avez choisi ${n}. Rien n\'est parti. Retirez-en de la sélection.';
+
+	/// fr: '(one) {{noms} et {n} autre.} (other) {{noms} et {n} autres.}'
+	String nomsEtAutres({required num n, required Object noms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${noms} et ${n} autre.',
+		other: '${noms} et ${n} autres.',
+	);
+
+	/// fr: 'Une suppression porte sur {max} comptes au plus, et vous en avez choisi {n}. Retirez-en de la sélection.'
+	String tropDeComptes({required Object max, required Object n}) => 'Une suppression porte sur ${max} comptes au plus, et vous en avez choisi ${n}. Retirez-en de la sélection.';
+
+	/// fr: 'Lecture des personnes choisies.'
+	String get lecture => 'Lecture des personnes choisies.';
+
+	/// fr: 'Les personnes choisies n'ont pas pu être lues. Rien n'a été fait. Réessayez.'
+	String get lectureEchec => 'Les personnes choisies n\'ont pas pu être lues. Rien n\'a été fait. Réessayez.';
+
+	late final Traductions$choisir$ecrire$fr ecrire = Traductions$choisir$ecrire$fr.internal(_root);
+
+	/// fr: 'Placement depuis la liste des élèves'
+	String get motifPlacer => 'Placement depuis la liste des élèves';
 }
 
 // Path: semaine
@@ -40544,6 +40599,129 @@ class Traductions$absenceEleve$notifications$fr {
 
 	/// fr: '{quand} : pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre.'
 	String familleCorrigeeQuand({required Object quand}) => '${quand} : pas de cours, l\'absence était annoncée. Aucune nouvelle date n\'est à attendre.';
+}
+
+// Path: choisir.actions
+class Traductions$choisir$actions$fr {
+	Traductions$choisir$actions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Exporter'
+	String get exporter => 'Exporter';
+
+	/// fr: 'Écrire'
+	String get ecrire => 'Écrire';
+
+	/// fr: 'Ajouter à une classe'
+	String get classe => 'Ajouter à une classe';
+
+	/// fr: 'Supprimer'
+	String get supprimer => 'Supprimer';
+
+	/// fr: 'Autres actions'
+	String get autres => 'Autres actions';
+}
+
+// Path: choisir.pourQui
+class Traductions$choisir$pourQui$fr {
+	Traductions$choisir$pourQui$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {Ce sera fait pour {n} personne.} (other) {Ce sera fait pour {n} personnes.}'
+	String faisables({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Ce sera fait pour ${n} personne.',
+		other: 'Ce sera fait pour ${n} personnes.',
+	);
+
+	/// fr: '(one) {{n} personne ne sera pas concernée :} (other) {{n} personnes ne seront pas concernées :}'
+	String exclus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} personne ne sera pas concernée :',
+		other: '${n} personnes ne seront pas concernées :',
+	);
+
+	/// fr: 'Cette action ne peut se faire pour aucune des personnes choisies :'
+	String get aucune => 'Cette action ne peut se faire pour aucune des personnes choisies :';
+
+	/// fr: '{noms} : {raison}'
+	String ligne({required Object noms, required Object raison}) => '${noms} : ${raison}';
+
+	/// fr: 'Continuer'
+	String get continuer => 'Continuer';
+}
+
+// Path: choisir.raisons
+class Traductions$choisir$raisons$fr {
+	Traductions$choisir$raisons$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'cette personne n'est pas dans la liste de l'équipe.'
+	String get horsEquipe => 'cette personne n\'est pas dans la liste de l\'équipe.';
+
+	/// fr: 'la demande n'est pas encore acceptée.'
+	String get pasAcceptee => 'la demande n\'est pas encore acceptée.';
+
+	/// fr: 'aucune famille n'est liée à cet élève, il n'y a pas d'adresse où écrire.'
+	String get sansFamille => 'aucune famille n\'est liée à cet élève, il n\'y a pas d\'adresse où écrire.';
+
+	/// fr: 'déjà en classe.'
+	String get dejaEnClasse => 'déjà en classe.';
+
+	/// fr: 'la fiche existe une fois la demande acceptée.'
+	String get demandeNonAcceptee => 'la fiche existe une fois la demande acceptée.';
+
+	/// fr: 'le compte du titulaire n'est pas connu.'
+	String get sansTitulaire => 'le compte du titulaire n\'est pas connu.';
+
+	/// fr: 'aucun compte d'enseignant n'est relié à ce dossier.'
+	String get sansCompte => 'aucun compte d\'enseignant n\'est relié à ce dossier.';
+
+	/// fr: 'aucun dossier d'enseignant n'est lié à ce compte.'
+	String get sansDossier => 'aucun dossier d\'enseignant n\'est lié à ce compte.';
+}
+
+// Path: choisir.ecrire
+class Traductions$choisir$ecrire$fr {
+	Traductions$choisir$ecrire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {Écrire à {n} famille} (other) {Écrire à {n} familles}'
+	String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Écrire à ${n} famille',
+		other: 'Écrire à ${n} familles',
+	);
+
+	/// fr: 'Le même e‑mail part à l'adresse du titulaire de chaque famille, une famille à la fois.'
+	String get contexte => 'Le même e‑mail part à l\'adresse du titulaire de chaque famille, une famille à la fois.';
+
+	/// fr: 'Envoi {i} sur {n}'
+	String envoi({required Object i, required Object n}) => 'Envoi ${i} sur ${n}';
+
+	/// fr: '(one) {{n} e‑mail est mis en file.} (other) {{n} e‑mails sont mis en file.}'
+	String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} e‑mail est mis en file.',
+		other: '${n} e‑mails sont mis en file.',
+	);
+
+	/// fr: '(one) {{n} e‑mail n'est pas confirmé :} (other) {{n} e‑mails ne sont pas confirmés :}'
+	String nonPartis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} e‑mail n\'est pas confirmé :',
+		other: '${n} e‑mails ne sont pas confirmés :',
+	);
+
+	/// fr: 'Réessayer pour ceux-là'
+	String get reessayer => 'Réessayer pour ceux-là';
 }
 
 // Path: commun.etats.recharge1

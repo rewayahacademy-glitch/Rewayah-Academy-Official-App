@@ -408,9 +408,8 @@ void main() {
         // retenues, comme le test de widget de la page.
         avantA: () async {
           for (final String cle in <String>[
-            'candidatures-selectionner',
-            'candidature-m0',
-            'candidature-m1',
+            'candidature-case-m0',
+            'candidature-case-m1',
           ]) {
             final Finder f = find.byKey(ValueKey<String>(cle));
             await tester.ensureVisible(f);
