@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
@@ -49,7 +48,6 @@ List<Override> _surcharges({
   serviceEnseignantProvider.overrideWithValue(
     enseignant ?? FauxServiceEnseignant(),
   ),
-  serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
   serviceReglesProvider.overrideWithValue(regles ?? FauxServiceRegles()),
   servicePriereProvider.overrideWithValue(priere ?? FauxServicePriere()),
   servicePreVolProvider.overrideWithValue(FauxServicePreVol()),

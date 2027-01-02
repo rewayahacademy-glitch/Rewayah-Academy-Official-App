@@ -31,13 +31,12 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/_dev/playground/persona.dart';
 import 'package:rewayah_academy/features/classe_tuteur/carte_seance_classe.dart';
 import 'package:rewayah_academy/features/classe_tuteur/contexte_classe.dart';
-import 'package:rewayah_academy/features/classe_tuteur/planning_classe_page.dart';
+import 'package:rewayah_academy/features/classe_tuteur/travail_classe_page.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../router/support_routeur.dart';
-import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/communications/com_annonces_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart'
     show RoleDemoCommunications;
@@ -334,7 +333,7 @@ void main() {
   });
 
   group('Le nom « Classe An-Nour » reste entier partout', () {
-    testWidgets('sous-titre du planning et ligne de l annonce', (
+    testWidgets('sous-titre du travail et ligne de l annonce', (
       WidgetTester tester,
     ) async {
       await _monter(tester, taille: const Size(390, 844));
@@ -346,9 +345,9 @@ void main() {
       await _monter(
         tester,
         taille: const Size(390, 844),
-        chemin: cheminClasse(classeA, eleveA1, 'planning'),
+        chemin: cheminClasse(classeA, eleveA1, 'travail'),
       );
-      expect(find.byType(PlanningClassePage), findsOneWidget);
+      expect(find.byType(TravailClassePage), findsOneWidget);
       expect(find.textContaining('An-⁠Nour · '), findsOneWidget);
     });
   });
@@ -378,60 +377,5 @@ void main() {
       expect(source, isNot(contains('Parent de Eleve')));
       expect(source, contains("Parent d'Élève 1"));
     });
-  });
-
-  group('Planning de la Classe An-Nour', () {
-    for (final (Size taille, double echelle, AppLocale langue) cas
-        in <(Size, double, AppLocale)>[
-          (const Size(390, 844), 1, AppLocale.fr),
-          (const Size(320, 640), 2, AppLocale.fr),
-          (const Size(390, 844), 1, AppLocale.ar),
-        ]) {
-      final (Size taille, double echelle, AppLocale langue) = cas;
-      testWidgets('${taille.width.toInt()} px, texte x${echelle.toInt()}, '
-          '${langue.languageCode} : trois seances, aucun mot coupe', (
-        WidgetTester tester,
-      ) async {
-        await _monter(
-          tester,
-          taille: taille,
-          echelle: echelle,
-          langue: langue,
-          chemin: cheminClasse(classeA, eleveA1, 'planning'),
-        );
-        final Finder page = find.byType(PlanningClassePage);
-        expect(page, findsOneWidget);
-        expect(tester.takeException(), isNull);
-        // La meme Classe que la page et l'annonce.
-        expect(
-          find.textContaining(nomClasseInsecable(libelleAnNour())),
-          findsOneWidget,
-        );
-        final List<String> dates = <String>[
-          for (final String s in _textes(tester, page))
-            if (s.contains(langue == AppLocale.ar ? 'أكتوبر' : 'octobre')) s,
-        ];
-        expect(dates, hasLength(3), reason: dates.join(' | '));
-        // Chaque ligne, une a une, a l'ecran : aucun mot coupe, jour et
-        // mois ensemble.
-        for (final String date in dates) {
-          final Finder ligne = find.text(date);
-          await tester.ensureVisible(ligne);
-          await stabiliser(tester);
-          verifierAucunMotCoupe(tester, ligne);
-          final RenderParagraph p = tester.renderObject<RenderParagraph>(
-            find.descendant(of: ligne, matching: find.byType(RichText)),
-          );
-          final String groupe = date.substring(date.indexOf(RegExp(r'\d')));
-          expect(_uneLigne(_boites(p, groupe)), isTrue, reason: date);
-        }
-        if (langue == AppLocale.fr) {
-          final Finder sousTitre = find.textContaining('An-⁠Nour · ');
-          await tester.ensureVisible(sousTitre);
-          await stabiliser(tester);
-          verifierAucunMotCoupe(tester, sousTitre);
-        }
-      });
-    }
   });
 }

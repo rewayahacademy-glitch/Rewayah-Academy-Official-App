@@ -213,12 +213,10 @@ List<Override> _surcharges({
   ...surchargesFormL2(
     comptes: FauxComptesFormL2(comptesFormL2),
     groupes: groupes,
+    creation: creation,
   ),
   portEnseignantsClasseProvider.overrideWithValue(
     port ?? FauxEnseignantsClasse(_enseignants),
-  ),
-  portCreationClasseProvider.overrideWithValue(
-    creation ?? FauxCreationClasse(),
   ),
   serviceReseauProvider.overrideWithValue(
     FauxServiceReseau(horsLigneRendu: horsLigne),
@@ -730,53 +728,47 @@ void main() {
       expect((premier.jour, premier.heure, premier.minute), (4, 18, 0));
     });
 
-    testWidgets('adaptateur reel : le fuseau affiche est celui que le serveur '
-        'retient, et le service recoit les memes valeurs', (
-      WidgetTester tester,
-    ) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
-      // Sans surcharge du port de creation : l'adaptateur par defaut
-      // delegue a `ServiceGroupes.creer` (D1).
-      await _ouvrir(tester, <Override>[
-        ...surchargesFormL2(
-          comptes: FauxComptesFormL2(comptesFormL2),
-          groupes: groupes,
-        ),
-        portEnseignantsClasseProvider.overrideWithValue(
-          FauxEnseignantsClasse(_enseignants),
-        ),
-        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-      ]);
-      await _presser(tester, _cle('classe-genre-hommes'));
-      await _presser(tester, _cle('personne-h1'));
-      expect(
-        find.text(
-          t.admin.groupes.c1.fuseauNonTransmis(
-            deVille: deFuseau(
-              fuseauServeurParDefaut,
-              cle: 'admin.groupes.c1.fuseauNonTransmis',
+    testWidgets(
+      'adaptateur sans genre ni fuseau : le fuseau affiche est celui que '
+      'le serveur retient, et le port recoit les memes valeurs',
+      (WidgetTester tester) async {
+        final FauxCreationClasse creation = FauxCreationClasse(
+          retientGenre: false,
+          retientFuseau: false,
+        );
+        // Un adaptateur qui ne retient ni genre ni fuseau : l'ecran le dit.
+        await _ouvrir(tester, _surcharges(creation: creation));
+        await _presser(tester, _cle('classe-genre-hommes'));
+        await _presser(tester, _cle('personne-h1'));
+        expect(
+          find.text(
+            t.admin.groupes.c1.fuseauNonTransmis(
+              deVille: deFuseau(
+                fuseauServeurParDefaut,
+                cle: 'admin.groupes.c1.fuseauNonTransmis',
+              ),
             ),
           ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(t.admin.groupes.formulaire.genreNonEnregistre),
-        findsOneWidget,
-      );
-      await _presser(tester, _cle('classe-libre-2-17'));
-      await _unSeulCreneau(tester);
-      await _presser(tester, _envoyer);
+          findsOneWidget,
+        );
+        expect(
+          find.text(t.admin.groupes.formulaire.genreNonEnregistre),
+          findsOneWidget,
+        );
+        await _presser(tester, _cle('classe-libre-2-17'));
+        await _unSeulCreneau(tester);
+        await _presser(tester, _envoyer);
 
-      final CreationRecue c = groupes.creations.single;
-      expect(c.teacherId, 'h1');
-      expect(c.type, TypePublicGroupe.enfant);
-      expect(c.creneau.jour, 2);
-      expect(c.creneau.heure, 17);
-      expect(c.creneau.fuseau, fuseauServeurParDefaut);
-      expect(c.seuilMax, 5);
-      expect(c.libelle, '');
-    });
+        final CreationRecue c = creation.creations.single;
+        expect(c.teacherId, 'h1');
+        expect(c.type, TypePublicGroupe.enfant);
+        expect(c.creneau.jour, 2);
+        expect(c.creneau.heure, 17);
+        expect(c.creneau.fuseau, fuseauServeurParDefaut);
+        expect(c.seuilMax, 5);
+        expect(c.libelle, '');
+      },
+    );
 
     testWidgets('erreur de creation : la cause et quoi faire, la feuille '
         'reste ouverte avec les choix', (WidgetTester tester) async {
@@ -928,12 +920,12 @@ void main() {
       );
       final f = t.admin.groupes.formulaire;
       await _ouvrir(tester, <Override>[
-        ...surchargesFormL2(comptes: FauxComptesFormL2(comptesFormL2)),
+        ...surchargesFormL2(
+          comptes: FauxComptesFormL2(comptesFormL2),
+          creation: CreationClasseDemo(creees),
+        ),
         groupesProvider.overrideWith((Ref ref) async => creees.toutes()),
         portEnseignantsClasseProvider.overrideWithValue(port),
-        portCreationClasseProvider.overrideWithValue(
-          CreationClasseDemo(creees),
-        ),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
       ]);
       await _presser(tester, _cle('classe-genre-femmes'));

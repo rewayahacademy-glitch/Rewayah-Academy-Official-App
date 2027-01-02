@@ -53,7 +53,6 @@ import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
 import 'package:rewayah_academy/features/classe_tuteur/bloc_observation_classe.dart';
 import 'package:rewayah_academy/features/classe_tuteur/carte_seance_classe.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
-import 'package:rewayah_academy/features/classe_tuteur/planning_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/progression_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/rejoindre_avec_eleve.dart';
 import 'package:rewayah_academy/features/classe_tuteur/ressources_classe_page.dart';
@@ -62,6 +61,7 @@ import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
 import 'package:rewayah_academy/features/com_messages/entree_messages_contexte.dart';
 import 'package:rewayah_academy/features/point_seance/carte_lecon.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/semaine/semaine_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/entree_observation_page.dart';
@@ -214,7 +214,7 @@ void main() {
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
       for (final String rubrique in <String>[
-        t.classe.planning,
+        t.semaine.titre,
         t.classe.travail,
         t.classe.ressources,
         t.classe.progression,
@@ -232,34 +232,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('« Planning » ouvre les seances a venir, le retour ramene a '
-        'la classe', (WidgetTester tester) async {
-      final GoRouter routeur = await _monter(
-        tester,
-        seances: <SeanceFamille>[
-          seanceSalleOuverte(),
-          seanceSalleOuverte(
-            seanceId: 's2',
-            avant: const Duration(days: 2),
-            statut: StatutSeance.annulee,
-          ),
-        ],
-      );
+    testWidgets('« La semaine » ouvre la page de tous les enfants, le retour '
+        'ramene a la classe', (WidgetTester tester) async {
+      final GoRouter routeur = await _monter(tester);
       await _ouvrirLaClasse(tester);
-
-      await _toucher(tester, _rubrique(t.classe.planning));
-      expect(
-        _lieu(routeur),
-        '${Routes.classeSousPage(_classe, 'planning')}?eleve=$_a1',
-      );
-      expect(find.byType(PlanningClassePage), findsOneWidget);
-      expect(find.text(t.classe.pagePlanning.prochaines), findsOneWidget);
-      // L'annulation se voit : jamais un cours normal.
-      expect(
-        find.widgetWithText(StatusPill, t.tuteur.accueil.pastilleAnnulee),
-        findsOneWidget,
-      );
-
+      await _toucher(tester, _rubrique(t.semaine.titre));
+      expect(_lieu(routeur), Routes.tuteurSemaine);
+      expect(find.byType(SemainePage), findsOneWidget);
       await _retour(tester);
       expect(_lieu(routeur), Routes.classePour(_classe, eleveId: _a1));
       expect(tester.takeException(), isNull);
@@ -730,7 +709,7 @@ void main() {
         seances: const <SeanceFamille>[],
       );
       expect(find.text(t.classe.seance.aucune), findsOneWidget);
-      expect(find.text(t.classe.planning), findsOneWidget);
+      expect(find.text(t.semaine.titre), findsOneWidget);
     });
 
     testWidgets('classes indisponibles (production) : pas encore disponible, '
@@ -809,7 +788,7 @@ void main() {
         taille: const Size(1440, 900),
       );
       final Offset carte = tester.getTopLeft(find.byType(CarteSeanceClasse));
-      final Offset planning = tester.getTopLeft(find.text(t.classe.planning));
+      final Offset planning = tester.getTopLeft(find.text(t.semaine.titre));
       expect(planning.dx, greaterThan(carte.dx + 400));
       expect(planning.dy, lessThan(carte.dy + 200));
       expect(tester.takeException(), isNull);
@@ -820,10 +799,10 @@ void main() {
     ) async {
       await _monter(tester, depart: Routes.classePour(_classe, eleveId: _a1));
       final Rect carte = tester.getRect(find.byType(CarteSeanceClasse));
-      await tester.ensureVisible(find.text(t.classe.planning));
+      await tester.ensureVisible(find.text(t.semaine.titre));
       await stabiliser(tester);
       final Rect carteApres = tester.getRect(find.byType(CarteSeanceClasse));
-      final Offset planning = tester.getTopLeft(find.text(t.classe.planning));
+      final Offset planning = tester.getTopLeft(find.text(t.semaine.titre));
       expect(planning.dy, greaterThan(carteApres.bottom));
       expect(carte.width, carteApres.width);
       expect(tester.takeException(), isNull);
@@ -889,55 +868,6 @@ void main() {
       );
     });
 
-    testWidgets('planning : « 18:10 · 45 min », la duree suit l heure sans '
-        'ancre de sens au milieu (DUREE-INSECABLE-4, reprise 2)', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        depart: '${Routes.classeSousPage(_classe, 'planning')}?eleve=$_a1',
-      );
-      final List<String> textes = <String>[
-        for (final Element e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String d) d,
-      ];
-      final List<String> lignes = <String>[
-        for (final String d in textes)
-          if (d.contains(' · ') && d.contains('\u00A0min')) d,
-      ];
-      expect(lignes, isNotEmpty, reason: '$textes');
-      for (final String d in textes) {
-        expect(
-          d.lastIndexOf('\u200E'),
-          lessThanOrEqualTo(0),
-          reason: 'ancre de sens au milieu de « $d »',
-        );
-      }
-    });
-
-    testWidgets('planning vide : aucune seance a venir', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        depart: '${Routes.classeSousPage(_classe, 'planning')}?eleve=$_a1',
-        seances: const <SeanceFamille>[],
-      );
-      expect(find.text(t.classe.pagePlanning.aucune), findsOneWidget);
-    });
-
-    testWidgets('planning sans source : « pas encore relie », jamais « aucune '
-        'seance »', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        depart: '${Routes.classeSousPage(_classe, 'planning')}?eleve=$_a1',
-        seancesIndisponibles: true,
-      );
-      expect(find.text(t.classe.pagePlanning.indisponible), findsOneWidget);
-      expect(find.text(t.classe.pagePlanning.aucune), findsNothing);
-      expect(find.byType(DisqueRetour), findsOneWidget);
-    });
-
     testWidgets('bureau 1440 : la progression garde une largeur de lecture', (
       WidgetTester tester,
     ) async {
@@ -961,7 +891,7 @@ void main() {
 
     testWidgets('sous-page sans eleve dans l adresse : l eleve inscrit est '
         'retrouve', (WidgetTester tester) async {
-      await _monter(tester, depart: Routes.classeSousPage(_classe, 'planning'));
+      await _monter(tester, depart: Routes.classeSousPage(_classe, 'travail'));
       expect(
         find.text(LibellesGroupe.joindre('Classe fictive A', 'Élève A1')),
         findsOneWidget,
@@ -1044,34 +974,6 @@ void main() {
       );
       expect(b2.gauche, t.classe.entree.heureDuCours);
       expect(b2.droite, 'presence fictive');
-    });
-
-    test('seances a venir : de la plus proche a la plus lointaine, closes et '
-        'passees ecartees, autre classe ecartee', () {
-      final List<SeanceFamille> seances = <SeanceFamille>[
-        seanceSalleOuverte(seanceId: 'loin', avant: const Duration(days: 3)),
-        seanceSalleOuverte(seanceId: 'proche'),
-        seanceSalleOuverte(
-          seanceId: 'passee',
-          avant: const Duration(days: -2),
-          statut: StatutSeance.terminee,
-        ),
-        seanceFictive(
-          seanceId: 'autre-eleve',
-          eleveId: 'foyer-a-eleve-2',
-          debutUtc: instantServeurFige.add(const Duration(days: 1)),
-        ),
-      ];
-      final List<SeanceFamille> retenues = seancesAVenir(
-        seances,
-        classeId: _classe,
-        eleveId: _a1,
-        referenceUtc: instantServeurFige,
-      );
-      expect(retenues.map((SeanceFamille s) => s.seanceId), <String>[
-        'proche',
-        'loin',
-      ]);
     });
 
     test(
@@ -1284,7 +1186,6 @@ void main() {
 
     for (final (String nom, String chemin) in <(String, String)>[
       ('page de la classe', Routes.classePour(_classe, eleveId: _a1)),
-      ('Planning', '${Routes.classeSousPage(_classe, 'planning')}?eleve=$_a1'),
     ]) {
       testWidgets('$nom : la seance reportee de cet enfant se dit, pas celle '
           'd un autre', (WidgetTester tester) async {

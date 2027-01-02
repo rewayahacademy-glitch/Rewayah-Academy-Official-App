@@ -158,13 +158,6 @@ typedef CreationRecue = ({
 
 /// Un service de classes qui retient ce qu'on lui demande.
 class FauxGroupesFormL2 implements ServiceGroupes {
-  /// Les enseignants pour qui une classe a ete creee.
-  final List<String> creesPour = <String>[];
-
-  /// Chaque creation, avec tout ce que le service a recu (pas de genre :
-  /// `ServiceGroupes.creer` ne le prend pas).
-  final List<CreationRecue> creations = <CreationRecue>[];
-
   /// Les seuils envoyes par la feuille « Seuil maximal ».
   final List<int> seuilsModifies = <int>[];
 
@@ -185,26 +178,6 @@ class FauxGroupesFormL2 implements ServiceGroupes {
   @override
   Future<List<MembreGroupe>> membres(String groupeId) async =>
       const <MembreGroupe>[];
-
-  @override
-  Future<String> creer({
-    required String teacherId,
-    required TypePublicGroupe type,
-    required String libelle,
-    required Creneau creneau,
-    int? seuilMax,
-  }) async {
-    creesPour.add(teacherId);
-    creations.add((
-      teacherId: teacherId,
-      type: type,
-      genre: null,
-      libelle: libelle,
-      creneau: creneau,
-      seuilMax: seuilMax,
-    ));
-    return 'g2';
-  }
 
   @override
   Future<void> modifier({
@@ -391,7 +364,11 @@ List<Override> surchargesFormL2({
   FauxGroupesFormL2? groupes,
   FauxEvaluationsFormL2? evaluations,
   PortDossierClasse? dossier,
+  PortCreationClasse? creation,
 }) => <Override>[
+  portCreationClasseProvider.overrideWithValue(
+    creation ?? FauxCreationClasse(),
+  ),
   // CL-E2 : la page Classes lit `lister_classes` (le faux serveur tient la
   // liste que le faux service des groupes rend).
   portClassesDepuisGroupes(),

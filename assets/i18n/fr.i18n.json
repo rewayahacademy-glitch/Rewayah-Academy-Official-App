@@ -2954,41 +2954,6 @@
       "other": "{nombre} heures proposées"
     }
   },
-  "creneaux": {
-    "titre": "Créneaux",
-    "ongletHeures": "Mes heures",
-    "ongletEleves": "Élèves en attente",
-    "aucunEleve": "Aucun élève en attente sur vos heures",
-    "aucunEleveDetail": "Proposez d'autres heures pour voir plus de familles.",
-    "attendUnJour": "Attend depuis 1 jour",
-    "attendAujourdhui": "Demande déposée aujourd'hui",
-    "niveau": "Niveau {niveau}",
-    "prendre": "Prendre {jour} à {heure} h",
-    "priseEnCours": "Enregistrement",
-    "plafondDemander": "Demander à suivre plus d'élèves",
-    "demandeTitre": "Combien d'élèves pouvez-vous suivre\u00a0?",
-    "demandeMotif": "Pourquoi ce changement\u00a0?",
-    "demandeMotifRequis": "Un motif est nécessaire\u00a0: c'est lui qui permet de trancher.",
-    "demandeEnvoyer": "Envoyer la demande",
-    "demandeEnvoyee": "Demande envoyée. La direction la tranchera.",
-    "erreur": "L'opération n'a pas abouti\u00a0: {message}",
-    "mesEleves(param=nombre)": {
-      "one": "Vous suivez {nombre} élève sur {plafond} possibles.",
-      "other": "Vous suivez {nombre} élèves sur {plafond} possibles."
-    },
-    "attendDepuis(param=jours)": {
-      "one": "Attend depuis {jours} jour",
-      "other": "Attend depuis {jours} jours"
-    },
-    "plafondAtteint(param=nombre)": {
-      "one": "Vous suivez déjà {nombre} élève, votre maximum. Un élève pris est un engagement durable, pas une réservation.",
-      "other": "Vous suivez déjà {nombre} élèves, votre maximum. Un élève pris est un engagement durable, pas une réservation."
-    },
-    "eleves(param=nombre)": {
-      "one": "{nombre} élève",
-      "other": "{nombre} élèves"
-    }
-  },
   "priere": {
     "fajr": "Fajr",
     "dhuhr": "Dhuhr",
@@ -6492,33 +6457,6 @@
       "erreur": "La file n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "demandes": {
-      "titre": "Demandes et règles",
-      "restanteUne": "1 demande en attente",
-      "restantes": {
-        "one": "{n} demande en attente",
-        "other": "{n} demandes en attente"
-      },
-      "aucune": "Aucune demande en attente",
-      "aucuneDetail": "Les demandes des familles, des élèves autonomes et des enseignants arrivent ici, la plus ancienne en premier.",
-      "faitePar": "Demandée le {date}, par {role}",
-      "roleGuardian": "un tuteur",
-      "roleTeacher": "un enseignant",
-      "roleStudent": "un élève autonome",
-      "roleAdmin": "l'administration",
-      "roleController": "un contrôleur",
-      "roleInconnu": "une partie au dossier",
-      "reclame": "Ce qui est demandé",
-      "reclameReaffectation": "Changer l'enseignant {dePrenom}",
-      "reclameRegle": "Porter {regle} à {valeur} min",
-      "reclameRegleSansValeur": "Revoir {regle}",
-      "motifDemande": "Motif invoqué",
-      "verdict": "Décision",
-      "accorder": "Accorder",
-      "refuser": "Refuser",
-      "motif": "Ce qui motive ce refus, en une phrase",
-      "motifRequis": "Un refus doit dire pourquoi\u00a0: c'est la seule phrase que la partie recevra.",
-      "effet": "Accorder applique l'effet en base\u00a0: l'affectation se clôt, ou la règle se pose. Cet écran ne fait que rendre le verdict.",
-      "journalisation": "Chaque décision et chaque règle posée sont inscrites au journal d'audit, avec votre nom.",
       "feuille": "Les règles {dePrenom}",
       "feuilleIntro": "La valeur de la plateforme et celle qui s'applique, côte à côte. Une règle se change ici sans qu'une demande existe.",
       "regleDuree": "Durée d'une séance",
@@ -6543,11 +6481,6 @@
       "manqueValeur": "Il manque la valeur\u00a0: choisissez-en une dans la liste, ou touchez «\u00a0Autre\u00a0» et écrivez-la.",
       "poserEnvoyer": "Poser la règle",
       "cloreEnvoyer": "Clore la surcharge",
-      "erreurFile": "La file des demandes n'a pas pu se charger. Réessayez dans un instant.",
-      "reclamePlafond(param=valeur)": {
-        "one": "Porter le plafond à {valeur} élève",
-        "other": "Porter le plafond à {valeur} élèves"
-      },
       "eleves(param=valeur)": {
         "one": "{valeur} élève",
         "other": "{valeur} élèves"
@@ -7226,128 +7159,8 @@
       }
     },
     "regroupements": {
-      "titre": "Classes à ouvrir",
-      "sousTitre": "Les demandes des familles qui se ressemblent sont réunies\u00a0: mêmes jours, même heure, même fuseau, même public, même langue.",
-      "tri": "Les demandes prêtes à ouvrir une classe d'abord, puis les plus nombreuses.",
-      "indisponibleTitre": "Pas encore disponible",
-      "indisponiblePhrase": "Les demandes réunies ne sont pas encore disponibles.",
-      "erreur": "Les demandes réunies n'ont pas pu être affichées\u00a0: il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "sansDonnees": "Les demandes réunies n'ont pas pu être chargées",
-      "vide": "Aucune demande en attente",
-      "videDetail": "Les nouvelles demandes des familles apparaîtront ici, réunies quand elles se ressemblent.",
-      "sectionAFinir": "Enseignant à confirmer",
-      "sectionDemandes": "Demandes réunies",
-      "cleJours": "Jours",
-      "cleHeure": "Heure de référence",
-      "cleAilleurs": "Ailleurs",
-      "clePublic": "Public",
-      "cleLangue": "Langue",
-      "cleEleves": "Demandes",
       "heure": "{heure}\u00a0h",
-      "heureMinutes": "{heure}\u00a0h\u00a0{minutes}",
-      "heureFuseau": "{heure}, heure {deVille}",
-      "ailleursMemeJour": "{heure} à {ville}",
-      "ailleursVeille": "{heure} la veille à {ville}",
-      "ailleursLendemain": "{heure} le lendemain à {ville}",
-      "cleJoursHeures": "Jours et heures",
-      "cleFuseau": "Fuseau de référence",
-      "fuseauValeur": "Heure {deVille}",
-      "jourHeure": "{jour} {heure}",
-      "ailleursJour": "{jour}\u00a0: {ailleurs}",
-      "demandes": {
-        "one": "{n} demande",
-        "other": "{n} demandes"
-      },
-      "classesPossibles": {
-        "zero": "aucune classe possible",
-        "one": "{n} classe possible",
-        "other": "{n} classes possibles"
-      },
-      "demandesVersClasses": "{demandes} → {classes}",
-      "pret": "Prête",
-      "incomplete": "Incomplète",
-      "pretDetail": "Le quota est atteint\u00a0: la classe peut ouvrir complète.",
-      "manquent": {
-        "one": "Il manque {n} demande pour atteindre le quota\u00a0: la classe pourra être créée dès que le regroupement sera prêt.",
-        "other": "Il manque {n} demandes pour atteindre le quota\u00a0: la classe pourra être créée dès que le regroupement sera prêt."
-      },
-      "nonOuvert": "La création de cette classe ne vous est pas ouverte\u00a0: un membre de la direction qui en a le droit peut la faire.",
-      "affectationNonOuverte": "La confirmation de l'enseignant ne vous est pas ouverte\u00a0: un membre de la direction qui en a le droit peut la faire.",
-      "classeAttend": "Classe {libelle} créée\u00a0: son enseignant reste à confirmer.",
-      "creer": "Créer la classe",
-      "choisirEnseignant": "Choisir l'enseignant",
-      "voirClasse": "Voir la classe",
-      "manquentCourt": {"one": "Il manque {n} demande.", "other": "Il manque {n} demandes."},
-      "contexte": {
-        "one": "L'élève de ces demandes sera intégré à la classe dès sa création. Vous confirmerez ensuite l'enseignant proposé.",
-        "other": "Les {n} élèves de ces demandes seront intégrés à la classe dès sa création. Vous confirmerez ensuite l'enseignant proposé."
-      },
-      "nomDetail": "Déduit du genre, du public, des jours et de l'heure.",
-      "dejaCreee": "Un autre membre de la direction vient de créer cette classe\u00a0: rien n'a été créé en double. Fermez cette feuille pour retrouver la liste à jour.",
-      "refusee": "La classe n'a pas été créée\u00a0: {motif}. Vérifiez les demandes, puis pressez de nouveau.",
-      "fratrieMotif": "deux enfants d'un même foyer se trouvent dans ce regroupement, et ils ne suivent jamais la même classe",
-      "nonConfirmee": "La création n'est pas confirmée\u00a0: la réponse n'est pas arrivée. Pressez de nouveau\u00a0: la même demande sera reprise, sans classe en double.",
-      "creee": {
-        "one": "Classe {libelle} créée\u00a0: {n} élève intégré.",
-        "other": "Classe {libelle} créée\u00a0: {n} élèves intégrés."
-      },
-      "enseignantTitre": "Enseignant proposé",
-      "enseignantContexte": "Le premier choix tient compte du genre de la classe, de ses créneaux libres aux mêmes jours et à la même heure, puis du nombre de ses classes. Ces heures sont comparées telles quelles, sans conversion de fuseau\u00a0: si l'enseignant vit dans un autre fuseau, vérifiez avec lui avant de confirmer. Confirmez-le ou choisissez une autre personne.",
-      "confirmerEnseignant": "Confirmer l'enseignant",
-      "enseignantHorsLigne": "L'enseignant pourra être confirmé quand la connexion sera revenue. Votre choix reste affiché.",
-      "affectationNonConfirmee": "L'enseignant n'est pas confirmé\u00a0: la réponse n'est pas arrivée. Pressez de nouveau.",
-      "refusAffectation": {
-        "reservee": "L'enseignant n'est pas confirmé\u00a0: votre compte n'a pas le droit de confirmer un enseignant.",
-        "classeIndisponible": "L'enseignant n'est pas confirmé\u00a0: cette classe n'attend plus d'enseignant. Fermez cette feuille pour retrouver la liste à jour.",
-        "enseignantIndisponible": "L'enseignant n'est pas confirmé\u00a0: son compte, sa pièce d'identité, la langue du cours ou son genre renseigné ne permettent pas encore cette classe. Choisissez une autre personne.",
-        "genreIncompatible": "L'enseignant n'est pas confirmé\u00a0: son genre ne correspond pas au public de la classe. Choisissez une autre personne.",
-        "plafond": "L'enseignant n'est pas confirmé\u00a0: cette classe dépasserait son plafond d'heures par semaine. Choisissez une autre personne.",
-        "nonDisponible": "L'enseignant n'est pas confirmé\u00a0: ses disponibilités ne couvrent pas tous les créneaux de la classe. Choisissez une autre personne.",
-        "chevauchementClasse": "L'enseignant n'est pas confirmé\u00a0: cette personne a déjà une classe ou un élève à la même heure. Choisissez une autre personne.",
-        "chevauchementSeance": "L'enseignant n'est pas confirmé\u00a0: cette personne a déjà une séance prévue à la même heure. Choisissez une autre personne.",
-        "plafondClasses(plural, param=n)": {
-          "one": "L'enseignant n'est pas confirmé\u00a0: il tient déjà {n} classe active, pour un maximum de {maximum}. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.",
-          "other": "L'enseignant n'est pas confirmé\u00a0: il tient déjà {n} classes actives, pour un maximum de {maximum}. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne."
-        },
-        "plafondClassesSansNombre": "L'enseignant n'est pas confirmé\u00a0: il tient déjà le nombre maximum de classes actives. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.",
-        "inconnu": "L'enseignant n'est pas confirmé. Choisissez-en un autre."
-      },
-      "dejaAffecte": "Un autre membre de la direction a déjà confirmé l'enseignant de cette classe\u00a0: votre choix ne remplace pas le sien.",
-      "famillesPrevenues": "Les familles ont été prévenues.",
-      "famillesClasseValidee": "Les familles ont été prévenues que leur classe est validée.",
-      "termineDetail": "Classe {libelle} : {enseignant} en est l'enseignant.",
-      "decoupagePleines": {
-        "one": "{n} classe de {taille}",
-        "other": "{n} classes de {taille}"
-      },
-      "decoupageAucuneClasse": "aucune classe",
-      "decoupageDerniere": "une dernière classe de {n}",
-      "decoupageAttente": {
-        "one": "{n} élève en attente",
-        "other": "{n} élèves en attente"
-      },
-      "decoupage": "Découpage prévu : {detail}.",
-      "contexteReparti": "Les élèves de ces demandes seront répartis selon le découpage ci-dessous. Vous confirmerez ensuite l'enseignant proposé.",
-      "classesExistantes": {
-        "one": "{n} classe est déjà ouverte sur ce créneau : la nouvelle s'ajoute, aucune n'est modifiée.",
-        "other": "{n} classes sont déjà ouvertes sur ce créneau : la nouvelle s'ajoute, aucune n'est modifiée."
-      },
-      "liste": {
-        "rechercheLibelle": "Rechercher une demande",
-        "rechercheAide": "Langue, fuseau ou nom de la classe créée",
-        "filtreToutes": "Toutes",
-        "filtreAFinir": "Enseignant à confirmer",
-        "filtrePrets": "Prêtes",
-        "filtreIncompletes": "Incomplètes",
-        "filtrePublic": "Public",
-        "filtreTousPublics": "Tous les publics",
-        "aucunAvecCeFiltre": "Aucune demande avec ce filtre",
-        "aucunAvecCeFiltreDetail": "Changez de filtre pour voir les autres demandes réunies.",
-        "positionSemantique": "Page {page} sur {total} de la liste des demandes réunies",
-        "precedente": "Page précédente des demandes réunies",
-        "suivante": "Page suivante des demandes réunies",
-        "resume": "Demandes réunies {debut} à {fin} sur {total}"
-      }
+      "heureMinutes": "{heure}\u00a0h\u00a0{minutes}"
     },
     "diagnostics": {
       "titre": "Diagnostics",
@@ -9927,73 +9740,15 @@
       }
     },
     "pilotage": {
-      "titre": "Pilotage des horaires",
-      "sousTitre": "Pour chaque horaire et chaque public : les classes, leur remplissage, les demandes en attente, et les enseignants libres ou manquants.",
-      "sansDonnees": "Le tableau de pilotage n'a pas pu être chargé",
-      "erreur": "Le tableau de pilotage n'a pas pu être lu : il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-      "indisponibleTitre": "Pas encore disponible",
-      "indisponiblePhrase": "Le pilotage par horaire n'est pas encore disponible.",
-      "vide": "Aucun horaire à piloter",
-      "videDetail": "Les horaires apparaîtront ici dès qu'une classe ou une demande existera.",
-      "aucunAvecCeFiltre": "Aucun horaire avec ce filtre",
-      "aucunAvecCeFiltreDetail": "Changez de filtre pour voir les autres horaires.",
-      "vueEnsemble": "Vue d'ensemble",
       "cleClasses": "Classes",
-      "cleAttente": "En attente d'enseignant",
       "cleSousMinimum": "Sous le minimum",
-      "cleDemandes": "Demandes en attente",
-      "cleLibres": "Enseignants libres",
-      "cleManquants": "Enseignants manquants",
-      "attenteTitre": "Classes en attente d'enseignant",
-      "attenteDetail": "Confirmez un enseignant pour chacune : la famille est prévenue dès que c'est fait.",
-      "attenteHoraire": "Horaire : {horaire}",
-      "voirToutes": "Voir toutes les classes en attente",
-      "horairesTitre": "Horaires",
       "horaire": "{jour} · {heure} · {ville}",
-      "colonneHoraire": "Horaire",
-      "colonnePublic": "Public",
-      "colonneClasses": "Classes",
-      "colonneRemplissage": "Remplissage",
-      "colonneDemandes": "Demandes en attente",
-      "colonneLibres": "Enseignants libres",
-      "colonneManquants": "Enseignants manquants",
       "colonneEtat": "À signaler",
-      "remplissage": "{taux} % ({effectif} sur {capacite})",
-      "remplissageInconnu": "Aucune place ouverte",
-      "aucun": "Aucun",
-      "nombreEtGenres": "{n} ({genres})",
-      "genreHommes": {
-        "one": "{n} enseignant",
-        "other": "{n} enseignants"
-      },
-      "genreFemmes": {
-        "one": "{n} enseignante",
-        "other": "{n} enseignantes"
-      },
-      "genreIndetermine": {
-        "one": "{n} enseignant, genre à confirmer",
-        "other": "{n} enseignants, genre à confirmer"
-      },
       "etatPenurie": "Pénurie d'enseignants",
-      "etatSousMinimum": {
-        "one": "{n} classe sous le minimum",
-        "other": "{n} classes sous le minimum"
-      },
-      "etatAttente": {
-        "one": "{n} classe en attente d'enseignant",
-        "other": "{n} classes en attente d'enseignant"
-      },
-      "etatCouvert": "Couvert",
       "filtreTous": "Tous les horaires",
       "filtrePenurie": "Pénurie",
       "filtreSousMinimum": "Sous le minimum",
-      "filtreAttente": "En attente d'enseignant",
-      "filtrePublic": "Public",
-      "filtreTousPublics": "Tous les publics",
-      "positionSemantique": "Page {page} sur {total} du tableau de pilotage",
-      "precedente": "Page précédente du tableau de pilotage",
-      "suivante": "Page suivante du tableau de pilotage",
-      "resume": "Horaires {debut} à {fin} sur {total}"
+      "filtreAttente": "En attente d'enseignant"
     },
     "fusion": {
       "actionFusionner": "Fusionner avec une classe parallèle",
@@ -12029,7 +11784,6 @@
         "retour": "Retour à la liste"
       }
     },
-    "planning": "Planning",
     "travail": "Avant le prochain cours",
     "ressources": "Bibliothèque",
     "progression": "Progression",
@@ -12084,14 +11838,6 @@
         "one": "{nombre} visite restante pour cette séance",
         "other": "{nombre} visites restantes pour cette séance"
       }
-    },
-    "pagePlanning": {
-      "prochaines": "Prochaines séances",
-      "ligne": "{heure} · {duree}",
-      "ligneFuseau": "{heure} ({fuseau}) · {duree}",
-      "aucune": "Aucune séance à venir pour l'instant",
-      "aucuneDetail": "Les prochaines séances {dePrenom} apparaîtront ici dès qu'elles seront programmées.",
-      "indisponible": "Le planning de la classe n'est pas encore relié à cet espace."
     },
     "pageTravail": {
       "aucun": "Rien à préparer pour l'instant",
@@ -12646,52 +12392,21 @@
       "heureLibelle": "{jour} {heure}\u00a0h",
       "aucuneHeure": "Vous n'avez proposé aucune heure. Sans créneau, aucune classe ne peut vous être proposée.",
       "heureEnregistree": "{heure} enregistré",
-      "heureRetiree": "{heure} retiré",
-      "retraitEngage": "{heure} retiré. La séance déjà attribuée sur cette heure continue\u00a0: demandez une réaffectation pour l'arrêter.",
       "grilleErreur": "Vos heures n'ont pas pu être lues",
       "grilleErreurDetail": "Les heures que vous avez déjà posées ne sont pas perdues.",
       "horsLigneGrille": "Vos heures restent consultables. Elles pourront être modifiées quand la connexion reviendra.",
       "fuseauManquant": "Votre fuseau horaire n'est pas renseigné. Sans lui, aucune disponibilité ne peut être posée\u00a0: choisissez d'abord votre ville, elle donne votre fuseau.",
       "reglerFuseau": "Choisir ma ville",
       "plagesDansFuseau": "Ces plages sont à l'heure de {villes}.",
-      "heureEngagee": "Vous avez déjà une classe sur {heures}. Retirer cette heure ne met pas fin à la séance\u00a0: il faut une réaffectation.",
-      "heuresEngagees": "Vous avez déjà une classe sur {heures}. Retirer ces heures ne met pas fin aux séances\u00a0: il faut une réaffectation.",
-      "feedErreur": "Les familles en attente n'ont pas pu être lues",
-      "feedErreurDetail": "Rien n'est perdu\u00a0: personne n'a été pris, et vos heures restent posées.",
-      "horsLignePrise": "Vous pourrez prendre un élève quand la connexion reviendra. Les demandes ci-dessous restent consultables.",
-      "horsLigneDemande": "Cette demande pourra être envoyée quand la connexion reviendra.",
-      "refusDejaPris": "Cet élève vient d'être pris par un autre enseignant. La liste ci-dessous est à jour.",
-      "refusDejaSuivi": "Cet élève a déjà un enseignant. La liste ci-dessous est à jour.",
-      "refusCreneauRetire": "Cette famille ne propose plus ce créneau. La liste ci-dessous est à jour.",
-      "refusHorsMesHeures": "Ce créneau ne figure plus dans vos heures. Reposez-le dans Mes heures pour pouvoir le prendre.",
-      "refusPlafond": "Vous avez atteint votre maximum d'élèves. Demandez une augmentation pour en suivre un de plus.",
       "mesDisponibilites": "Mes disponibilités",
-      "ajouterCreneau": "Ajouter un créneau",
       "heure": "{heure} h",
-      "classesDisponibles": "Classes disponibles",
-      "etatDisponible": "Disponible",
-      "etatEnAttente": "En attente de validation",
-      "etatLimite": "Limite de charge atteinte",
-      "limiteDetail": "Votre charge actuelle ne permet pas de réserver une classe supplémentaire.",
-      "aucuneClasse": "Aucune classe compatible pour le moment",
-      "aucuneClasseDetail": "Modifiez vos disponibilités si votre emploi du temps a changé.",
       "reserver": "Réserver cette classe",
-      "demandeTransmise": "Votre demande a été transmise.",
-      "demandeTransmiseDetail": "Elle apparaîtra dans vos classes après confirmation.",
-      "confirmerTitre": "Confirmer cette classe\u00a0?",
       "confirmer": "Confirmer cette classe",
-      "revenir": "Revenir",
-      "cleNiveau": "Niveau",
-      "cleLangue": "Langue",
-      "cleRecurrence": "Récurrence",
-      "cleFuseau": "Fuseau de référence",
       "cleHeureLocale": "Heure locale",
-      "cleDuree": "Durée",
       "plagesContexte": "Une ligne par plage. Touchez une plage pour la modifier ou la supprimer.",
       "plageDe": "de\u00a0{heure}\u00a0h",
       "plageA": "à\u00a0{heure}\u00a0h",
       "plageAMinuit": "à\u00a0minuit",
-      "plageEngagee": "Classe déjà engagée sur {heures}",
       "ajouterPlage": "Ajouter une plage",
       "feuilleAjouterTitre": "Nouvelle plage de disponibilité",
       "feuilleModifierTitre": "Modifier la plage du {jour}",
@@ -12713,16 +12428,10 @@
       "plageEnregistree": "Plage enregistrée\u00a0: {jours}, {de} {a}.",
       "plageInchangee": "Rien à enregistrer\u00a0: {jours}, {de} {a}, déjà dans vos disponibilités.",
       "plageSupprimee": "Plage supprimée\u00a0: {jour}, {de} {a}.",
-      "seanceContinue": "La séance déjà attribuée sur {heures} continue\u00a0: demandez une réaffectation pour l'arrêter.",
-      "confirmerRetraitQuestion": "Retirer {heures} de vos disponibilités\u00a0?",
-      "confirmerRetraitConsequence": "Une classe a lieu sur {heures}. Retirer cette disponibilité ne met pas fin à la séance\u00a0: elle continue jusqu'à une réaffectation.",
-      "confirmerRetraitAction": "Retirer ces heures",
       "ajoutNonConfirme": "Ajout non confirmé\u00a0: {heures}.",
       "retraitNonConfirme": "Retrait non confirmé\u00a0: {heures}.",
       "echecCause": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah.",
       "echecQuoiFaire": "Touchez «\u00a0{action}\u00a0» pour réessayer\u00a0: seules ces heures seront renvoyées, après relecture de vos plages.",
-      "engagementsNonConfirmes": "Vos classes déjà engagées ne sont pas confirmées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Un conflit avec une plage ne peut donc pas être signalé\u00a0; touchez «\u00a0Réessayer\u00a0».",
-      "retraitSansEngagements": "Vos classes déjà engagées ne sont pas confirmées. Si une classe a lieu sur {heures}, retirer cette disponibilité ne met pas fin à la séance\u00a0: elle continue jusqu'à une réaffectation.",
       "horsLigneFeuille": "Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés\u00a0: revenez l'enregistrer quand l'envoi sera de nouveau possible."
     },
     "ficheGroupe": {
@@ -25679,5 +25388,59 @@
       "familleCorrigeeQuand": "{quand}\u00a0: pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre."
     },
     "viendra": "Si l'élève vient quand même, nous vous préviendrons."
+  },
+  "semaine": {
+    "titre": "La semaine",
+    "mienne": "Ma semaine",
+    "chezVous": "Heure de chez vous, {aVille}",
+    "cetteSemaine": "Cette semaine",
+    "suivante": "La semaine prochaine",
+    "plusTard": "Plus tard",
+    "partielle": "Une partie des informations n'a pas pu être lue.",
+    "rienCetteSemaine": "Plus aucun cours cette semaine.",
+    "rienSuivante": "Aucun cours pour l'instant.",
+    "aujourdhui": "Aujourd'hui, {jour}",
+    "ailleurs": "{heure} {aVille}",
+    "ailleursJour": "{jour}, {heure} {aVille}",
+    "chez": "{heure} chez {prenom}",
+    "chezJour": "{jour}, {heure} chez {prenom}",
+    "avec": "Avec {nomme}",
+    "avecRemplacant": "Avec {nomme}, en remplacement",
+    "premierCours": "Premier cours",
+    "premierCoursDe": "Premier cours de {prenoms}",
+    "remplaceLeVotre": "Remplace votre enseignant",
+    "remplacement": "Vous remplacez l'enseignant de cette classe",
+    "absents": "Absence prévenue : {prenoms}",
+    "votreAbsence": "Votre absence est notée",
+    "remplacantConfirme": "Absence notée, un remplaçant fera cours",
+    "annulee": "Séance annulée",
+    "reportee": "Séance reportée. Nouvelle date à venir.",
+    "reporteeAu": "Séance reportée au {quand}",
+    "terminee": "Séance terminée",
+    "interrompue": "Séance interrompue",
+    "eleveAbsent": "L'élève n'est pas venu",
+    "libre": "Libre {plages}",
+    "plage": "de {de} à {a}",
+    "plagesEt": "{premieres} et {derniere}",
+    "minuit": "minuit",
+    "changerHeures": "Changer mes heures libres",
+    "videTitre": "Aucun cours cette semaine ni la suivante",
+    "videEnseignant": "Vos cours s'écriront ici, jour par jour. Vérifiez que vos heures libres sont à jour.",
+    "videFamille": "Les cours de vos enfants s'écriront ici, jour par jour, dès qu'ils seront fixés.",
+    "videAdulte": "Vos cours s'écriront ici, jour par jour, dès qu'ils seront fixés.",
+    "erreur": "La semaine n'a pas pu être lue. Réessayez dans un instant.",
+    "dansLaVille": "à {ville}",
+    "villes(map)": {
+      "africaAlgiers": "Alger",
+      "africaCairo": "Le Caire",
+      "asiaDubai": "Dubaï",
+      "asiaKuwait": "Koweït",
+      "asiaBeirut": "Beyrouth",
+      "asiaRiyadh": "Riyad",
+      "europeLondon": "Londres",
+      "europeLisbon": "Lisbonne",
+      "europeBrussels": "Bruxelles",
+      "americaMontreal": "Montréal"
+    }
   }
 }
