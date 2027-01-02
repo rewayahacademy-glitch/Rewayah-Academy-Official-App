@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
@@ -17,6 +16,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/coran/service_coran.dart'
     show pageDuVersetProvider, pagesMushafMedine;
 import '../../core/coran/vue_lecteur.dart' show EtatLecteur;
+import '../../core/cours_direct/cours_direct.dart';
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/absence_remplacement.dart'
     show EtatAbsence, etatsAbsenceProvider;
@@ -119,6 +119,8 @@ import '../accueil_eleve/apres_seance_accessibilite.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
 import '../controleur/compte_rendu_controle.dart' show adresseCompteRendu;
+import '../cours_direct/barre_direction.dart';
+import '../cours_direct/gestes_cours.dart' show ouvrirLaVisite;
 import '../fiche_groupe/etape_eleve.dart' show etapesElevesClasseProvider;
 import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
 import '../fiche_groupe/observations_eleve.dart'
@@ -1126,10 +1128,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             // finie ?
             unawaited(Future<void>.microtask(_verifierFin));
           } else if (etat == EtatSalle.retire) {
-            _impasse = CauseImpasse.retire;
-            // Un observateur (sans voix) n'est jamais sorti par l'enseignant ;
-            // le serveur dit pourquoi il l'a retire.
-            if (!(_acces?.capacites.peutPublier ?? true)) {
+            // Seul un eleve est sorti par l'enseignant. Un observateur (sans
+            // voix), ou qui tenait le cours et que la direction a remplace
+            // (01/01/2027) : le serveur dit pourquoi il l'a retire.
+            final CapacitesSalle? c = _acces?.capacites;
+            final bool tenait = c?.peutModerer ?? false;
+            _impasse = tenait ? CauseImpasse.acces : CauseImpasse.retire;
+            if (tenait || !(c?.peutPublier ?? true)) {
               unawaited(Future<void>.microtask(_motifDuRetrait));
             }
           }
@@ -1272,7 +1277,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// ouverte ; la connexion ne part qu'au toucher de « Rejoindre la salle »
   /// ([_attenteSalle]). Sans, l'entree directe des harnais.
   void _proposerEntree({bool redessiner = false}) {
-    if (!widget.verifierAvantEntree) {
+    // COURS EN DIRECT (directeur, 01/01/2027) : la direction entre d'un seul
+    // toucher, celui de « Rejoindre ».
+    if (!widget.verifierAvantEntree || _enDirection) {
       unawaited(_entrer());
       return;
     }
@@ -1283,6 +1290,25 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
     redessiner ? setState(poser) : poser();
   }
+
+  /// La direction dans la salle d'un cours (jamais un entretien, qui n'a pas de
+  /// classe) : elle entre micro et camera fermes, sans essai prealable.
+  bool get _enDirection =>
+      widget.groupeId != null && ref.read(sessionProvider).observeEnDirection;
+
+  /// La direction prend ou rend la place de l'enseignant : le serveur lui donne
+  /// une autre identite, la salle se rouvre avec elle.
+  /// [tient] : elle tient desormais le cours ; sinon elle revient en visiteuse,
+  /// et sa visite se rouvre d'abord.
+  Future<void> _changerDePlace({required bool tient}) =>
+      _unALaFois('place-direction', () async {
+        await _quitterAppel();
+        _libererSeanceLocale();
+        if (!mounted) return;
+        if (!tient) await ouvrirLaVisite(ref, widget.seanceId);
+        if (!mounted) return;
+        await _entrer();
+      });
 
   /// La salle rouverte sur l'appel confie a `controleurSessionProvider`.
   void _reprendre() {
@@ -1602,7 +1628,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // Le jeton tranche pour l'observateur presume (l'administration peut
     // entrer visible, micro permis) : s'il autorise la voix, le micro
     // redevient exige, avant toute connexion.
-    if (observateur && acces.capacites.peutPublier) {
+    if (observateur && acces.capacites.peutPublier && !_enDirection) {
       final ResultatPreVol mesure = await ref.refresh(preVolProvider.future);
       if (!mounted) {
         return;
@@ -1775,6 +1801,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             )?.finPrevueUtc ??
             ref.read(horlogeChronoProvider)(),
         cahierACompleter: ouvrirCahier,
+        parDirection: _direction,
       ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
@@ -1936,12 +1963,27 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (vue.role == RoleSalle.controleur) {
       return _quitterControle();
     }
+    // La direction entre et sort librement ; elle n'est retenue que si les
+    // eleves restent seuls.
+    final CoursDirect? cours = _enDirection
+        ? ref.read(coursDeLaSalleProvider(widget.seanceId)).value
+        : null;
+    final bool elevesSeuls =
+        cours != null &&
+        cours.commence &&
+        (cours.parMoi || !cours.present) &&
+        cours.elevesPresents > 0;
     final bool accepte =
         confirme ||
+        (cours != null && !elevesSeuls) ||
         await ConfirmDestructive.demander(
           context,
-          question: t.salle.confirmerSortie,
-          consequence: t.salle.consequenceSortie,
+          question: elevesSeuls
+              ? t.coursDirect.seulsQuestion
+              : t.salle.confirmerSortie,
+          consequence: elevesSeuls
+              ? t.coursDirect.seulsConsequence
+              : t.salle.consequenceSortie,
           libelleConfirmer: t.salle.quitterLeCours,
         );
     if (!accepte || !mounted) {
@@ -1968,6 +2010,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             fin: FinSeance(
               finA: ref.read(horlogeChronoProvider)(),
               cahierACompleter: true,
+              parDirection: _direction,
               close: false,
               coursFini: apresLaFin || _coursFini(),
             ),
@@ -2294,7 +2337,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Le menu des gestes sur un eleve de la grille, pour qui en a la
   /// capacite (`can_moderate` du jeton) ; `null` pour tout autre cadre.
   Widget? _menuGestes(ParticipantSalle p, {required bool recite}) {
-    if (!(_acces?.capacites.peutModerer ?? false) ||
+    final CapacitesSalle? capacites = _acces?.capacites;
+    final bool conduit = capacites?.peutModerer ?? false;
+    if (!(capacites?.peutIntervenir ?? false) ||
         p.estLocal ||
         RoleSalle.depuis(p.role) != RoleSalle.eleve) {
       return null;
@@ -2304,12 +2349,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       surface: AppPalette.of(context).surfaceVisage,
       libelle: t.salle.gestes.menu(prenom: p.nom),
       actions: <EntreeAction>[
-        if (recite)
+        if (conduit && recite)
           EntreeAction(
             libelle: t.salle.gestes.terminerRecitation,
             onChoix: () => unawaited(_terminerRecitation()),
           )
-        else
+        else if (conduit)
           EntreeAction(
             libelle: t.salle.gestes.faireReciter(prenom: p.nom),
             onChoix: () => unawaited(
@@ -2319,10 +2364,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // « Appeler » : attirer l'attention d'un eleve present qui ne repond
         // pas. Reserve a qui conduit la seance (ce menu n'existe que pour
         // lui), sur un eleve dans la salle (cette grille ne montre qu'eux).
-        EntreeAction(
-          libelle: t.salle.gestes.appeler(prenom: p.nom),
-          onChoix: () => unawaited(_appelerParticipant(p)),
-        ),
+        if (conduit)
+          EntreeAction(
+            libelle: t.salle.gestes.appeler(prenom: p.nom),
+            onChoix: () => unawaited(_appelerParticipant(p)),
+          ),
         if (p.micro)
           EntreeAction(
             libelle: t.salle.gestes.couperMicro(dePrenom: deDevant(p.nom)),
@@ -2348,6 +2394,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// `go` ne leve rien pour une adresse inconnue : le chemin est donc verifie
   /// avant ([cheminPointOuvrable]). Sans seance ou sans route, l'ecran de fin
   /// reste et dit d'ou le point s'ecrit (« A terminer »).
+  /// Le compte de la direction, qui peut tenir un cours (01/01/2027).
+  bool get _direction => ref.read(sessionProvider).role == AppRole.admin;
+
   void _ouvrirCahier() {
     final GoRouter routeur = GoRouter.of(context);
     final String? chemin = cheminPointOuvrable(
@@ -2619,7 +2668,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _veillerEnseignant(_participants, absenceConfirmee: true, dejaVenu: venu);
   }
 
-  /// Pourquoi le serveur a retire cet observateur. LiveKit ne dit que «
+  /// Pourquoi le serveur a retire cette personne. LiveKit ne dit que «
   /// participant retire » ; le motif vient du serveur : une nouvelle demande
   /// d'entree, qu'il refuse avec sa vraie raison (« temps d'observation termine
   /// »). Aucun jeton rendu n'est employe : la salle reste fermee, rien ne se
@@ -2632,7 +2681,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     } on EchecSalle catch (echec) {
       final DetailRefusSalle? detail = echec.detail;
       if (!mounted ||
-          _impasse != CauseImpasse.retire ||
+          (_impasse != CauseImpasse.retire && _impasse != CauseImpasse.acces) ||
           detail == null ||
           detail.motif == MotifServeurSalle.sorti) {
         return;
@@ -2753,6 +2802,24 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       .watch(rosterClasseProvider(widget.seanceId))
       .avecFile(ref.watch(recitationProvider));
 
+  final Set<String> _enseignantsRelus = <String>{};
+
+  /// L'enseignant a change pendant le cours : chez l'eleve et sa famille, le
+  /// nom vient des seances, lues avant ce changement. Une seule relecture par
+  /// personne, et seulement si elle est dans la salle sans nom.
+  void _relireLEnseignant(FicheEnseignantSeance? fiche) {
+    if (fiche == null || fiche.prenom.isNotEmpty) return;
+    if (!_participants.any((ParticipantSalle p) => p.identite == fiche.id) ||
+        !_enseignantsRelus.add(fiche.id)) {
+      return;
+    }
+    unawaited(
+      Future<void>.microtask(() {
+        if (mounted) ref.invalidate(seancesProvider);
+      }),
+    );
+  }
+
   /// L'enseignant de la seance, lu la ou le role de l'appelant le permet : son
   /// identite dans la salle ou dans la presence ; sa fiche par son profil
   /// (`teacher_profiles` : lui-meme, la direction) ; sinon la Classe de la
@@ -2766,7 +2833,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   ) {
     String? id;
     for (final ParticipantSalle p in _participants) {
-      if (RoleSalle.depuis(p.role) == RoleSalle.enseignant) id = p.identite;
+      if (RoleSalle.depuis(p.role) == RoleSalle.enseignant) {
+        if (p.direction) {
+          return (
+            id: p.identite,
+            prenom: t.coursDirect.direction,
+            titre: TitreEnseignant.direction,
+            clePhoto: null,
+            pays: null,
+          );
+        }
+        id = p.identite;
+      }
     }
     for (final PresenceParticipant ligne
         in presence ?? const <PresenceParticipant>[]) {
@@ -2781,7 +2859,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         : _classeDeLaSeance(ref.watch(mesGroupesProvider).value, id);
     final EnseignantVM? deLaClasse = classe?.enseignant;
     // Un remplacant donne la seance : c'est lui qu'on attend et qu'on nomme.
-    final EnseignantVM? remplacant = deLaClasse == null
+    // Chez la famille, meme quand la classe de la seance n'est pas lue : il n'est
+    // l'enseignant d'aucune de ses classes.
+    final RoleSalle moi = RoleSalle.depuis(_acces?.role);
+    final EnseignantVM? remplacant =
+        deLaClasse == null &&
+            moi != RoleSalle.eleve &&
+            moi != RoleSalle.tuteurObservateur
         ? null
         : ref.watch(remplacantDeSeanceProvider(widget.seanceId));
     final String? attendu = (remplacant ?? deLaClasse)?.enseignantId;
@@ -4553,7 +4637,32 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                   ? FaconPassage.depuisIle
                   : FaconPassage.aucune,
               choisir: _passage,
-              child: _finDeSeance(_construireSalle(context)),
+              child: SalleDeLaDirection(
+                seanceId: widget.seanceId,
+                visible:
+                    widget.groupeId != null && _etape() == _EtapeSalle.salle,
+                // La direction readmet aussi un eleve sorti ; quand elle tient
+                // le cours, le panneau des eleves le montre deja.
+                sortis:
+                    (_acces?.capacites.peutIntervenir ?? false) &&
+                        !(_acces?.capacites.peutModerer ?? false)
+                    ? _ElevesSortis(
+                        sortis: (
+                          lecture: ref.watch(
+                            elevesSortisProvider(widget.seanceId),
+                          ),
+                          onReadmettre: (EleveSorti e) =>
+                              unawaited(_readmettre(e)),
+                          onRelire: () => ref.invalidate(
+                            elevesSortisProvider(widget.seanceId),
+                          ),
+                        ),
+                      )
+                    : null,
+                onPlaceChangee: ({required bool tient}) =>
+                    unawaited(_changerDePlace(tient: tient)),
+                child: _finDeSeance(_construireSalle(context)),
+              ),
             ),
           ),
         ),
@@ -4869,8 +4978,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         onRetournerSalle: (fin.fin?.close ?? false)
             ? null
             : _retournerDansLaSalle,
-        onRevenirJournee: () =>
-            GoRouter.of(context).go(Routes.enseignantJournee),
+        onRevenirJournee: (fin.fin?.parDirection ?? false)
+            ? _rentrer
+            : () => GoRouter.of(context).go(Routes.enseignantJournee),
         cahierIndisponible: _cahierIndisponible,
       );
     }
@@ -4953,6 +5063,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       ref,
       presence,
     );
+    _relireLEnseignant(ficheEnseignant);
     // CAMARADES : TOUT eleve, enfant compris, nomme ses camarades par leur
     // prenom, lu sur le serveur (`camarades_classe_eleve`), jamais leur nom de
     // famille. L'eleve adulte garde aussi la lecture de sa Classe. Hors de
@@ -4979,7 +5090,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       camarades: camarades,
       nommerLesInconnus:
           roleSalle == RoleSalle.enseignant ||
-          roleSalle == RoleSalle.controleur,
+          roleSalle == RoleSalle.controleur ||
+          roleSalle == RoleSalle.administrateurVisible,
       nommerLesEleves: widget.eleveId != null,
     );
     final VueSalle vue = VueSalle.depuis(
@@ -5058,7 +5170,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // L'eleve lit la page du Coran que l'enseignant presente (canal de donnees,
     // `contenuPresenteProvider`), en lecture seule, dans la meme composition
     // que la presentation lue (le document, puis la scene).
-    final ContenuPresente? pageEleve = vue.role == RoleSalle.eleve && !enImpasse
+    final ContenuPresente? pageEleve =
+        (vue.role == RoleSalle.eleve ||
+                vue.role == RoleSalle.administrateurVisible) &&
+            !enImpasse
         ? ref.watch(contenuPresenteProvider).value
         : null;
     // Les etats de lecture du mushaf ne valent que pour le Coran ; un autre
@@ -5329,6 +5444,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             ? _CorpsDocument(
                 vue: vue,
                 lignes: lignes,
+                menuPour: _menuGestes,
                 document: coranEleve
                     ? PageCoranSalle(
                         key: SallePage.pageEleveKey,
@@ -5360,7 +5476,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               )
             // Le tuteur qui observe lit la meme verite que l'eleve (remplacant,
             // report, annulation et son motif).
-            : _Corps(vue: vue, lignes: lignes, attente: _attenteServie(vue)),
+            : _Corps(
+                vue: vue,
+                lignes: lignes,
+                attente: _attenteServie(vue),
+                menuPour: _menuGestes,
+              ),
       ),
     );
   }
@@ -6402,6 +6523,12 @@ bool _colonneDePresence(BuildContext context, VueSalle vue) {
 /// Elle compose `_Scene` et `_ListePresence` directement plutot que `_Corps` :
 /// `_Corps` reserve 256 px fixes a la presence, et les lui laisser prendre sur
 /// une demi-largeur est exactement ce qui etranglait la scene.
+/// Le menu d'un participant dans la scene.
+typedef MenuParticipant = Widget? Function(
+  ParticipantSalle p, {
+  required bool recite,
+});
+
 class _CorpsDocument extends StatelessWidget {
   const _CorpsDocument({
     required this.vue,
@@ -6409,7 +6536,11 @@ class _CorpsDocument extends StatelessWidget {
     required this.document,
     this.presentationLue = false,
     this.pageCoran = false,
+    this.menuPour,
   });
+
+  /// Le menu des gestes sur un eleve, ou `null`.
+  final MenuParticipant? menuPour;
 
   final VueSalle vue;
   final List<_Presence> lignes;
@@ -6486,7 +6617,7 @@ class _CorpsDocument extends StatelessWidget {
           Expanded(child: panneau),
           SizedBox(
             width: largeurSceneLaterale,
-            child: SceneClasse(vue: vue),
+            child: SceneClasse(vue: vue, menuPour: menuPour),
           ),
         ],
       );
@@ -6509,7 +6640,7 @@ class _CorpsDocument extends StatelessWidget {
             ),
             SizedBox(
               height: _hauteurScene,
-              child: SceneClasse(vue: vue),
+              child: SceneClasse(vue: vue, menuPour: menuPour),
             ),
             if (_colonneDePresence(context, vue))
               _FondPresence(vue: vue, lignes: lignes),
@@ -6532,7 +6663,10 @@ class _CorpsDocument extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Expanded(flex: 3, child: panneau),
-          Expanded(flex: 2, child: SceneClasse(vue: vue)),
+          Expanded(
+            flex: 2,
+            child: SceneClasse(vue: vue, menuPour: menuPour),
+          ),
           if (_colonneDePresence(context, vue))
             _ColonnePresence(vue: vue, lignes: lignes),
         ],
@@ -6593,7 +6727,7 @@ class _CorpsDocument extends StatelessWidget {
               SizedBox(height: document, child: panneau),
               SizedBox(
                 height: scene,
-                child: SceneClasse(vue: vue),
+                child: SceneClasse(vue: vue, menuPour: menuPour),
               ),
               // La presence sous la scene, et non en feuille : la colonne
               // defile deja, elle a donc la place que `_Corps` n'a pas en
@@ -6647,7 +6781,15 @@ class _CorpsDocument extends StatelessWidget {
 
 /// La scene, et la presence quand l'ecran a la place de la garder ouverte.
 class _Corps extends StatelessWidget {
-  const _Corps({required this.vue, required this.lignes, this.attente});
+  const _Corps({
+    required this.vue,
+    required this.lignes,
+    this.attente,
+    this.menuPour,
+  });
+
+  /// Le menu des gestes sur un eleve, ou `null`.
+  final MenuParticipant? menuPour;
 
   final VueSalle vue;
   final List<_Presence> lignes;
@@ -6663,14 +6805,24 @@ class _Corps extends StatelessWidget {
     // VISAGES (point 8) : rien n'est presente ici, la scene est en mode
     // Classe : son fond doux.
     if (!colonne) {
-      return SceneClasse(vue: vue, fond: true, attente: attente);
+      return SceneClasse(
+        vue: vue,
+        fond: true,
+        attente: attente,
+        menuPour: menuPour,
+      );
     }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Expanded(
-          child: SceneClasse(vue: vue, fond: true, attente: attente),
+          child: SceneClasse(
+            vue: vue,
+            fond: true,
+            attente: attente,
+            menuPour: menuPour,
+          ),
         ),
         _ColonnePresence(vue: vue, lignes: lignes),
       ],
@@ -6836,7 +6988,9 @@ class _Presence {
         for (final ParticipantSalle personne in vue.participantsListes)
           _Presence(
             nom: personne.estLocal ? t.salle.vousMeme : personne.nom,
-            role: estStaff(personne.role) ? '' : _libelleRole(personne.role),
+            role: estStaff(personne.role) || estDirection(personne)
+                ? ''
+                : _libelleRole(personne.role),
             vue: VuePresence.depuis(ligne: null, maintenant: maintenant),
             micro: personne.micro,
           ),
@@ -6846,10 +7000,12 @@ class _Presence {
     return <_Presence>[
       for (final PresenceParticipant ligne in tableauDePresence(presence))
         _Presence(
-          // RA-STAFF : la direction est « #Ra_staff », jamais son prenom ni «
-          // Administration ».
+          // La direction est « Direction » dans un cours, « #Ra_staff » dans un
+          // entretien, jamais son prenom.
           nom: ligne.profilId == monProfil
               ? t.salle.vousMeme
+              : RoleSalle.depuis(ligne.role) == RoleSalle.administrateurVisible
+              ? t.coursDirect.direction
               : estStaff(ligne.role)
               ? MarqueStaff.designation
               : annuaire?.personne(ligne.profilId)?.nom ?? ligne.prenom,
@@ -6879,8 +7035,7 @@ class _Presence {
   /// Le role de seance, en mots. Un role inconnu ne s'affiche pas du tout
   /// plutot que de s'afficher faux : le vocabulaire vit en base et grandira.
   ///
-  /// `administrateurVisible` porte le nom institutionnel ("Administration
-  /// Rewayah") : c'est une identite ouvertement declaree, pas une observation
+  /// `administrateurVisible` porte « Direction » : c'est une identite ouvertement declaree, pas une observation
   /// masquee. `administrateurIncognito` reste muet comme `controleur` -- lui
   /// afficher un nom romprait le masquage que `entrer_observation` applique
   /// cote base.
@@ -6888,7 +7043,7 @@ class _Presence {
     RoleSalle.enseignant => t.salle.roleEnseignant,
     RoleSalle.eleve => t.salle.roleEleve,
     RoleSalle.tuteurObservateur => t.salle.roleTuteur,
-    RoleSalle.administrateurVisible => t.salle.roleAdministration,
+    RoleSalle.administrateurVisible => t.coursDirect.direction,
     RoleSalle.candidat => t.salle.roleCandidat,
     RoleSalle.intervieweur => t.salle.roleIntervieweur,
     RoleSalle.controleur ||
@@ -7256,6 +7411,22 @@ class _Impasse extends StatelessWidget {
       MotifServeurSalle.confieeAutre => (
         t.a3bis.salle.confieeAutreTitre,
         t.a3bis.salle.confieeAutre,
+      ),
+      // COURS EN DIRECT : la direction a confie ce cours a quelqu'un d'autre.
+      MotifServeurSalle.confieeDirection => (
+        detail?.tenuParDirection ?? false
+            ? t.coursDirect.salle.confieeDirection
+            : switch (detail?.tenuPar) {
+                final String nom => t.coursDirect.salle.confiee(nom: nom),
+                null => t.coursDirect.salle.confieeInconnu,
+              },
+        detail?.titulaire ?? false
+            ? t.coursDirect.salle.resteLaVotre
+            : t.coursDirect.salle.remplacantDetail,
+      ),
+      MotifServeurSalle.visiteTerminee => (
+        t.coursDirect.salle.visiteTitre,
+        t.coursDirect.salle.visiteDetail,
       ),
       // SNT : la seance n'a pas ete tenue, elle est reportee.
       MotifServeurSalle.seanceReportee => (

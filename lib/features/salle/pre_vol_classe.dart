@@ -72,10 +72,11 @@ class VuePreCours {
       RoleSalle.candidat ||
       RoleSalle.intervieweur => DetailPreCours.complet,
       RoleSalle.eleve => DetailPreCours.silencieux,
-      // Le tuteur observateur, le controleur et les deux roles d admin
+      // Le tuteur observateur, le controleur et l administrateur incognito
       // n ouvrent ni micro ni camera : leur jeton le leur interdit
-      // (autoriser_jeton_video, capacites d observateur). Controleur et
-      // administrateur incognito sont en plus invisibles.
+      // (autoriser_jeton_video, capacites d observateur). La direction visible
+      // en a le droit, mais entre en un geste, les deux fermes : rien a
+      // verifier avant la porte (01/01/2027).
       RoleSalle.tuteurObservateur ||
       RoleSalle.controleur ||
       RoleSalle.administrateurIncognito ||

@@ -92,7 +92,7 @@ const BudgetObservation budgetTempsEpuise = BudgetObservation(
 );
 
 /// Le nom institutionnel sous lequel un Admin visible rejoint une classe.
-const String nomInstitutionnelAdmin = 'Administration Rewayah';
+const String nomInstitutionnelAdmin = 'Direction';
 
 /// Le plafond reellement applicable a une visite, quelle que soit la politique.
 ///

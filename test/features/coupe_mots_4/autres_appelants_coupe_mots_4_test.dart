@@ -203,7 +203,6 @@ void main() {
                 options: OptionsEntreeObservation.depuis(
                   const SessionState(resolue: true, role: AppRole.admin),
                 ),
-                onMode: (_) {},
                 onEntrer: () {},
               ),
             ),
@@ -212,7 +211,8 @@ void main() {
           interface: interface,
         );
         await tester.pumpAndSettle();
-        verifierCartesDeChoixEntieres(tester);
+        expect(find.text(t.tc.observation.entree.adminIntro), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('$cas : reglages de l observation', (

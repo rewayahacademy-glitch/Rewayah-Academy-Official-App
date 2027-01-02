@@ -45,7 +45,7 @@ String enseignantAvecTitre(EnseignantVM enseignant) =>
       TitreEnseignant.sayyida =>
         '${t.tc.classe.entete.titreEnseignant.sayyida} '
             '${enseignant.nomAffichage}',
-      null => enseignant.nomAffichage,
+      TitreEnseignant.direction || null => enseignant.nomAffichage,
     };
 
 /// Le contexte de la salle, quand la classe du foyer se lit.

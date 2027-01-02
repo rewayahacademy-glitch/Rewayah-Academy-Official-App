@@ -295,7 +295,7 @@ void main() {
     );
     await _monter(tester, faux);
     // Une classe qui a son enseignant : « Changer d'enseignant ».
-    expect(find.text(d.changer.action), findsOneWidget);
+    expect(find.text(t.coursDirect.remplacer), findsOneWidget);
     // « Regler la classe » est dans le menu de la classe, le dernier.
     await _presser(tester, find.byType(MenuActions).last);
     await _presser(tester, find.text(d.regler.action).last);

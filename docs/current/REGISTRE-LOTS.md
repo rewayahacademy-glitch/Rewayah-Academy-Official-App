@@ -4,6 +4,16 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **COURS EN DIRECT : REJOINDRE ET REMPLACER** (directeur, 01/01/2027) : À LIVRER, branche `claude/project-thread-3rajbv`,
+  **cinq migrations** `20261227100000` à `100030` et `20261227100100`, à installer après `20261226402200` et `402300`, hors des cours ;
+  trois fonctions Edge (`create-room-token`, `salle-gestes`, `livekit-webhook`). La direction rejoint toutes les salles sous le
+  nom « Direction », remplace, rend ou donne le cours, depuis une carte, la salle, le planning ou la classe. Contrat, ordre de
+  mise en ligne et preuves : `docs/current/COURS-EN-DIRECT-2027-01-01.md`. Images : `captures/E2E/COURS-EN-DIRECT/`.
+  **Reste** : la preuve du directeur en production ; le son sur un vrai téléphone.
+- **VISITE RÉGLÉE CHEZ UNE ENSEIGNANTE** (relecture de la PR 1239, 02/01/2027) : À LIVRER avec elle, branche
+  `claude/visite-regle-femmes`, migration `20261227100110` (0 effacement). Un homme qui regardait sans être vu sort dès que le cours
+  passe à une enseignante ; la direction peut rentrer dans une salle autant de fois qu'elle veut. **Reste** : un contrôleur invisible
+  (`masked_controller`) n'est vérifié qu'à l'attribution de sa mission ; la preuve en production.
 - **RETOUR-EN-SALLE** (directeur, 01/01/2027 : « plus jamais un problème ne survenir encore pendant une session ») : À LIVRER,
   branche `claude/project-thread-bv44ad`, aucune migration, écran seulement. Après un jeton refusé (401), l'application en
   demande un neuf, une fois, dès la première entrée (le serveur est corrigé par #1231), le garde même si la connexion échoue
