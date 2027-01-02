@@ -20136,7 +20136,7 @@ class _Traductions$placer$etat$ar extends Traductions$placer$etat$fr {
 	@override String nonDeclare({required Object nom}) => 'لم يُذكر هذا الوقت ضمن أوقات ⁨${nom}⁩';
 	@override String pris({required Object nom}) => 'لدى ⁨${nom}⁩ حصة في هذا الوقت';
 	@override String heuresPleines({required Object nom}) => 'اكتملت ساعات ⁨${nom}⁩';
-	@override String classesPleines({required Object nom, required Object n}) => 'لدى ⁨${nom}⁩ ⁨${n}⁩ فصول، وهو الحد الأقصى';
+	@override String classesPleines({required Object nom, required Object n}) => 'عدد فصول ⁨${nom}⁩: ⁨${n}⁩، وهو الحد الأقصى';
 }
 
 // Path: placer.homme
@@ -20326,7 +20326,7 @@ class _Traductions$placer$reglages$ar extends Traductions$placer$reglages$fr {
 	@override String get journeeAide => 'إذا زاد الفاصل على هذه المدة فلا تُعدّ الحصتان متتاليتين.';
 	@override String get ecart => 'البحث عن موعد آخر';
 	@override String get ecartAide => 'إذا كان الموعد المطلوب مشغولًا: مدى البحث قبله أو بعده.';
-	@override String bornes({required Object min, required Object max}) => 'من ⁨${min}⁩ إلى ⁨${max}⁩ دقيقة.';
+	@override String bornes({required Object min, required Object max}) => 'بالدقائق: من ⁨${min}⁩ إلى ⁨${max}⁩.';
 }
 
 // Path: placer.avis

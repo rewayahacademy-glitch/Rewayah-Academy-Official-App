@@ -138,6 +138,8 @@ Map<String, Object?> _recu({int trou = 15, bool classe = false}) =>
       'eleves': classe ? classeQuiAttend()['eleves'] : null,
       'format': 'groupe',
       'fuseau_eleve': 'Europe/Paris',
+      'langue': 'francais',
+      'seconde': true,
       'chez_lui': heures(<int>[3, 5, 7], 19, 45),
       'fuseau': 'Asia/Riyadh',
       'chez_vous': heures(<int>[3, 5, 7], 21, 45),
@@ -153,6 +155,27 @@ Map<String, Object?> _recu({int trou = 15, bool classe = false}) =>
               },
             ],
     };
+
+/// Une eleve dont personne ne parle la langue, sa deuxieme pas connue.
+Map<String, Object?> _sansLangue({bool fille = true}) => <String, Object?>{
+  'total': 1,
+  'eleves': <Object?>[
+    <String, Object?>{
+      'eleve': <String, Object?>{
+        ...yacine(),
+        'id': 'x',
+        'prenom': 'Aïcha',
+        'genre': fille ? 'female' : 'male',
+      },
+      'voeu': <String, Object?>{
+        ...voeu(<int>[1, 3, 5], 18, 0),
+        'langues': <String>['poular'],
+        'a_demander': <String>['x'],
+      },
+      'sans_langue': true,
+    },
+  ],
+};
 
 Map<String, Object?> _trouve() => <String, Object?>{
   'classe': 'g1',
@@ -671,27 +694,7 @@ void main() {
   for (final bool fille in <bool>[true, false]) {
     testWidgets('personne ne parle sa langue (${fille ? 'fille' : 'garcon'}) : '
         'l\'ecran le dit et porte le geste', (WidgetTester tester) async {
-      final FauxPlacer port = FauxPlacer(
-        liste: <String, Object?>{
-          'total': 1,
-          'eleves': <Object?>[
-            <String, Object?>{
-              'eleve': <String, Object?>{
-                ...yacine(),
-                'id': 'x',
-                'prenom': 'Aïcha',
-                'genre': fille ? 'female' : 'male',
-              },
-              'voeu': <String, Object?>{
-                ...voeu(<int>[1], 18, 0),
-                'langues': <String>['poular'],
-                'a_demander': <String>['x'],
-              },
-              'sans_langue': true,
-            },
-          ],
-        },
-      );
+      final FauxPlacer port = FauxPlacer(liste: _sansLangue(fille: fille));
       await _monter(
         tester,
         port,
@@ -732,15 +735,7 @@ void main() {
   testWidgets('l\'enseignant accepte en sachant la langue', (
     WidgetTester tester,
   ) async {
-    await _monter(
-      tester,
-      FauxPlacer(
-        recus: <Object?>[
-          <String, Object?>{..._recu(), 'langue': 'francais', 'seconde': true},
-        ],
-      ),
-      _accueil(),
-    );
+    await _monter(tester, FauxPlacer(recus: <Object?>[_recu()]), _accueil());
     expect(_dit('Cours en français, sa deuxième langue.'), findsOneWidget);
   });
 
@@ -771,6 +766,11 @@ void main() {
           () => const ElevesAPlacerPage(),
           () => FauxPlacer(liste: listeAPlacer()),
           2700,
+        ),
+        'direction-sans-langue': (
+          () => const ElevesAPlacerPage(),
+          () => FauxPlacer(liste: _sansLangue()),
+          800,
         ),
         'direction-classe': (
           () => const PlacerElevePage(eleveId: 'adam'),
