@@ -280,7 +280,7 @@ class _Liste extends ConsumerWidget {
             liste: () => sourcePaiements(
               eleves: <ElevePourPaiement>[...dus, ...aVerifier, ...aJour],
               cochees: const <String>{},
-              reste: _reste,
+              reste: _resteEnMots,
             ),
           ),
         ),
@@ -309,7 +309,7 @@ class _Liste extends ConsumerWidget {
 }
 
 /// Ce qui reste a payer, en mots : le meme sur la ligne et sur le papier.
-String _reste(ElevePourPaiement e) => e.aVerifier
+String _resteEnMots(ElevePourPaiement e) => e.aVerifier
     ? t.admin.ficheEleve.paiement.aVerifier.pastille
     : e.resteAPayer.mineur > 0
     ? formaterMontant(e.resteAPayer)
@@ -327,7 +327,7 @@ extension on _Liste {
       key: PaiementsBloc.cleEleve(e.profilId),
       title: nomElevePaiement(e),
       description: e.matricule,
-      value: _reste(e),
+      value: _resteEnMots(e),
       lien: true,
       onPress: () => _ouvrir(context, ref, e),
     );

@@ -25623,10 +25623,6 @@
       "one": "{n} famille choisie",
       "other": "{n} familles choisies"
     },
-    "classes(param=n)": {
-      "one": "{n} classe choisie",
-      "other": "{n} classes choisies"
-    },
     "dontPage": "{compte}, dont {p} sur cette page",
     "actions": {
       "exporter": "Exporter",
@@ -25653,7 +25649,6 @@
       "pasAcceptee": "la demande n'est pas encore acceptée.",
       "sansFamille": "aucune famille n'est liée à cet élève, il n'y a pas d'adresse où écrire.",
       "dejaEnClasse": "déjà en classe.",
-      "situation": "{situation}.",
       "demandeNonAcceptee": "la fiche existe une fois la demande acceptée.",
       "sansTitulaire": "le compte du titulaire n'est pas connu.",
       "sansCompte": "aucun compte d'enseignant n'est relié à ce dossier.",

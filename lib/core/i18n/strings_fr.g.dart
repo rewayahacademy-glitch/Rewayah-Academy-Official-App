@@ -7977,12 +7977,6 @@ class Traductions$choisir$fr {
 		other: '${n} familles choisies',
 	);
 
-	/// fr: '(one) {{n} classe choisie} (other) {{n} classes choisies}'
-	String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} classe choisie',
-		other: '${n} classes choisies',
-	);
-
 	/// fr: '{compte}, dont {p} sur cette page'
 	String dontPage({required Object compte, required Object p}) => '${compte}, dont ${p} sur cette page';
 
@@ -40825,9 +40819,6 @@ class Traductions$choisir$raisons$fr {
 
 	/// fr: 'déjà en classe.'
 	String get dejaEnClasse => 'déjà en classe.';
-
-	/// fr: '{situation}.'
-	String situation({required Object situation}) => '${situation}.';
 
 	/// fr: 'la fiche existe une fois la demande acceptée.'
 	String get demandeNonAcceptee => 'la fiche existe une fois la demande acceptée.';

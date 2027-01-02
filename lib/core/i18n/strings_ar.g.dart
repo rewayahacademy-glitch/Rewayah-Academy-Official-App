@@ -4219,14 +4219,6 @@ class _Traductions$choisir$ar extends Traductions$choisir$fr {
 		many: 'اخترت ⁨${n}⁩ عائلة',
 		other: 'اخترت ⁨${n}⁩ عائلة',
 	);
-	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'لم تختر أي فصل',
-		one: 'اخترت فصلًا واحدًا',
-		two: 'اخترت فصلين',
-		few: 'اخترت ⁨${n}⁩ فصول',
-		many: 'اخترت ⁨${n}⁩ فصلًا',
-		other: 'اخترت ⁨${n}⁩ فصل',
-	);
 	@override String dontPage({required Object compte, required Object p}) => '⁨${compte}⁩، منها ⁨${p}⁩ في هذه الصفحة';
 	@override late final _Traductions$choisir$actions$ar actions = _Traductions$choisir$actions$ar._(_root);
 	@override late final _Traductions$choisir$pourQui$ar pourQui = _Traductions$choisir$pourQui$ar._(_root);
@@ -20747,7 +20739,6 @@ class _Traductions$choisir$raisons$ar extends Traductions$choisir$raisons$fr {
 	@override String get pasAcceptee => 'لم يُقبل الطلب بعد.';
 	@override String get sansFamille => 'لا عائلة مرتبطة بهذا الطالب، فلا عنوان نراسله.';
 	@override String get dejaEnClasse => 'في فصل بالفعل.';
-	@override String situation({required Object situation}) => '⁨${situation}⁩.';
 	@override String get demandeNonAcceptee => 'لا تصدر البطاقة إلا بعد قبول الطلب.';
 	@override String get sansTitulaire => 'لا نعرف صاحب الحساب.';
 	@override String get sansCompte => 'لا حساب معلم مرتبطًا بهذا الملف.';

@@ -4068,10 +4068,6 @@ class _Traductions$choisir$en extends Traductions$choisir$fr {
 		one: '${n} family selected',
 		other: '${n} families selected',
 	);
-	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} class selected',
-		other: '${n} classes selected',
-	);
 	@override String dontPage({required Object compte, required Object p}) => '${compte}, ${p} on this page';
 	@override late final _Traductions$choisir$actions$en actions = _Traductions$choisir$actions$en._(_root);
 	@override late final _Traductions$choisir$pourQui$en pourQui = _Traductions$choisir$pourQui$en._(_root);
@@ -19895,7 +19891,6 @@ class _Traductions$choisir$raisons$en extends Traductions$choisir$raisons$fr {
 	@override String get pasAcceptee => 'the request has not been accepted yet.';
 	@override String get sansFamille => 'no family is linked to this student, so there is no address to write to.';
 	@override String get dejaEnClasse => 'already in a class.';
-	@override String situation({required Object situation}) => '${situation}.';
 	@override String get demandeNonAcceptee => 'there is no profile sheet until the request is accepted.';
 	@override String get sansTitulaire => 'we do not know the account holder.';
 	@override String get sansCompte => 'no teacher account is linked to this file.';

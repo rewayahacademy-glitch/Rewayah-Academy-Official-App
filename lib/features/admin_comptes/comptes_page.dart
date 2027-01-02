@@ -1358,7 +1358,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage>
     final int n = _choisis.length;
     if (n == 0) return null;
     final List<CompteAdmin> choisis = _choisis.values.toList();
-    final a = t.choisir.actions;
+    final verbes = t.choisir.actions;
     final r = t.admin.comptes.retrait;
     final CapacitesCandidatures? caps = _vue == VueComptes.enseignants
         ? ref.watch(capacitesCandidaturesProvider).value
@@ -1391,13 +1391,13 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage>
         ),
         if (caps != null && caps.peutAgirEnLot)
           ActionChoix(
-            libelle: a.ecrire,
+            libelle: verbes.ecrire,
             onPress: () => unawaited(_ecrire(caps)),
           ),
         if (choisis.any(compteSupprimable))
           ActionChoix(
             cle: ComptesPage.supprimerSelectionKey,
-            libelle: a.supprimer,
+            libelle: verbes.supprimer,
             destructive: true,
             enCours: _suppressionEnCours,
             onPress: () => unawaited(_supprimer(choisis)),

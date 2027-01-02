@@ -332,7 +332,7 @@ SourceListe sourceCandidatures({
   required Future<PageCandidatures> Function(int page) page,
 }) {
   final c = t.listesImprimees.col;
-  final a = t.admin.candidatures.colonnes;
+  final colonnes = t.admin.candidatures.colonnes;
   LigneListe ligne(LigneCandidature l) => LigneListe(
     id: l.id,
     nom: l.nomLatin ?? l.nomComplet,
@@ -356,9 +356,9 @@ SourceListe sourceCandidatures({
         dOffice: true,
         latine: true,
       ),
-      DonneeListe(cle: 'situation', titre: a.etat, dOffice: true),
+      DonneeListe(cle: 'situation', titre: colonnes.etat, dOffice: true),
       DonneeListe(cle: 'pays', titre: c.pays, dOffice: true),
-      DonneeListe(cle: 'salle', titre: a.salle),
+      DonneeListe(cle: 'salle', titre: colonnes.salle),
       DonneeListe(cle: 'genre', titre: c.genre, poids: 1.2),
       DonneeListe(cle: 'recu_le', titre: c.recuLe, poids: 1.6),
       ..._joindre(),

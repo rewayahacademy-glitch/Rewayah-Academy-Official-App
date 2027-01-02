@@ -196,6 +196,7 @@ class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
             ActionPrincipale(
               key: FeuilleEcrireFamilles.cleReessayer,
               libelle: _rang > 0 ? envoi : k.reessayer,
+              niveau: NiveauAction.secondaire,
               enCours: _rang > 0,
               onPress: () => unawaited(_envoyer()),
             ),

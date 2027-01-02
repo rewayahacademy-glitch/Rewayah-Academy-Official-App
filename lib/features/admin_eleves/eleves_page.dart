@@ -510,9 +510,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
               nom: _nomDe(e),
               raison: e.phase == PhaseEleve.enClasse
                   ? t.choisir.raisons.dejaEnClasse
-                  : t.choisir.raisons.situation(
-                      situation: libellePhase(e.phase).toLowerCase(),
-                    ),
+                  : '${libellePhase(e.phase).toLowerCase()}.',
             ),
       ],
     );
@@ -581,7 +579,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     final CapacitesDirection cap =
         ref.watch(capacitesEffectivesProvider).value ??
         CapacitesDirection.aucune;
-    final a = t.choisir.actions;
+    final verbes = t.choisir.actions;
     final int ici = lignes
         .where((LigneEleve e) => _choisis.containsKey(e.id))
         .length;
@@ -604,12 +602,12 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         ),
         if (cap.a(CapaciteDirection.messagesEcrireFamilles))
           ActionChoix(
-            libelle: a.ecrire,
+            libelle: verbes.ecrire,
             onPress: () => unawaited(_ecrireAuxFamilles()),
           ),
         if (cap.a(CapaciteDirection.classesPlacer))
           ActionChoix(
-            libelle: a.classe,
+            libelle: verbes.classe,
             onPress: () => unawaited(_ouvrirPlacement()),
           ),
         // La relance groupee, seulement quand tous les eleves choisis sont
@@ -626,7 +624,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           ),
         ActionChoix(
           cle: ElevesPage.cleSupprimerSelection,
-          libelle: a.supprimer,
+          libelle: verbes.supprimer,
           destructive: true,
           enCours: _suppressionEnCours,
           onPress: () => unawaited(_supprimerSelection(requete)),

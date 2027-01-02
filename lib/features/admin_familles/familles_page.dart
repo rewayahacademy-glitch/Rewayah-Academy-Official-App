@@ -195,6 +195,20 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
             ),
       );
 
+  /// Vrai : « Exporter » tient sur la ligne du titre (texte non agrandi).
+  bool get _exporterAuTitre =>
+      AppGabarit.de(context) != Gabarit.mobile &&
+      MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+
+  Widget _lienExporter(
+    RequeteFamilles requete,
+    List<LigneFamille> lignes,
+    int total,
+  ) => LienExporter(
+    sujet: SujetExport.famille,
+    liste: () => _source(requete, lignes, total),
+  );
+
   Future<void> _ecrire() async {
     final bool ecrit = await ecrireAuxFamilles(
       context,
@@ -212,7 +226,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     final CapacitesDirection cap =
         ref.watch(capacitesEffectivesProvider).value ??
         CapacitesDirection.aucune;
-    final a = t.choisir.actions;
+    final verbes = t.choisir.actions;
     final int ici = lignes
         .where((LigneFamille f) => _choisies.containsKey(f.id))
         .length;
@@ -234,10 +248,13 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           liste: () => _source(requete, lignes, lignes.length),
         ),
         if (cap.a(CapaciteDirection.messagesEcrireFamilles))
-          ActionChoix(libelle: a.ecrire, onPress: () => unawaited(_ecrire())),
+          ActionChoix(
+            libelle: verbes.ecrire,
+            onPress: () => unawaited(_ecrire()),
+          ),
         ActionChoix(
           cle: FamillesPage.cleSupprimerSelection,
-          libelle: a.supprimer,
+          libelle: verbes.supprimer,
           destructive: true,
           enCours: _suppressionEnCours,
           onPress: () => unawaited(_supprimerSelection(requete)),
@@ -371,6 +388,15 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       titre: t.ge.familles.titre,
       teteAvecLaListe: true,
       listeBureau: true,
+      actionsEntete: <Widget>[
+        if (_exporterAuTitre)
+          if (premiere.value case final PageCurseur<LigneFamille> p
+              when p.lignes.isNotEmpty)
+            _lienExporter(requete, <LigneFamille>[
+              ...p.lignes,
+              ..._suite,
+            ], p.total),
+      ],
       defilante: false,
       // La barre des familles cochees reste a l'ecran, sous la liste.
       actions: _barre(requete, <LigneFamille>[
@@ -405,7 +431,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     );
   }
 
-  /// [exporter] : le lien « Exporter », rien sur une liste vide.
+  /// [exporter] : le lien « Exporter », au telephone ; plus large, il est sur la
+  /// ligne du titre, sans prendre de place a la liste.
   Widget _commandes(Widget exporter) {
     final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final Widget vues = SelecteurSection<VueFamilles>(
@@ -459,7 +486,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
               ? AppPage.largeurVolet
               : AppPage.largeurFormulaire,
           filtres: RangeeFiltres(filtres: <Widget>[accesEchus, _filtreNoms()]),
-          actions: <Widget>[exporter],
+          actions: _exporterAuTitre ? const <Widget>[] : <Widget>[exporter],
         ),
       );
     }
@@ -513,10 +540,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         _commandes(
           lignes.isEmpty
               ? const SizedBox.shrink()
-              : LienExporter(
-                  sujet: SujetExport.famille,
-                  liste: () => _source(requete, lignes, page.total),
-                ),
+              : _lienExporter(requete, lignes, page.total),
         ),
       ],
     );

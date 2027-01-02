@@ -14,7 +14,6 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/admin_candidature/dossier_trois_etages.dart';
 import 'package:rewayah_academy/features/admin_candidature/libelles_candidature.dart';
 import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.dart';
-import 'package:rewayah_academy/features/admin_candidatures/ligne_candidature.dart';
 
 import '../features/admin_candidature/hote_candidature.dart';
 import '../features/admin_candidatures/hote_candidatures.dart';
@@ -100,12 +99,8 @@ void main() {
             direction: sens,
           );
           await laisser(tester);
-          await tester.tap(
-            find.byKey(const ValueKey<String>('candidatures-selectionner')),
-          );
-          await laisser(tester);
           for (final String id in <String>['v1', 'v2', 'x3']) {
-            await tester.tap(find.byKey(cleCase(id)));
+            await tester.tap(caseCandidature(id));
             await laisser(tester);
           }
           await tester.tap(

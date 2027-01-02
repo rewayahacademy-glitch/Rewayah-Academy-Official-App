@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
+import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidatures_direction.dart';
 import 'package:rewayah_academy/core/candidature/port_candidatures_direction.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
@@ -14,11 +15,13 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignants/modeles_enseignants.dart';
 import 'package:rewayah_academy/core/enseignants/port_enseignants.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_equipe_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_arrivees.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
@@ -28,6 +31,7 @@ import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.dart';
 import 'package:rewayah_academy/features/admin_candidatures/ligne_candidature.dart'
     show cleCandidature;
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_enseignants/enseignants_page.dart';
@@ -38,6 +42,7 @@ import 'package:rewayah_academy/features/admin_inscriptions/inscriptions_page.da
 import '../../fixtures/candidature/faux_candidatures_direction.dart';
 import '../../support/gestion_eleves/faux_arrivees.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
+import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/gestion_eleves/faux_compteurs.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
@@ -437,3 +442,21 @@ final List<ListeACocher> listesACocher = <ListeACocher>[
     ],
   ),
 ];
+
+/// Les classes : « Exporter » porte la liste filtree, sans case.
+final ListeACocher classesAExporter = ListeACocher(
+  nom: 'classes',
+  chemin: '/admin/classes',
+  ecran: (_) => const ClassesPage(),
+  cleLigne: (int i) => ClassesPage.cleLigne('k$i'),
+  plus: () => <Override>[
+    portClassesProvider.overrideWithValue(
+      FauxClasses(
+        lignes: <LigneClasse>[
+          for (int i = 0; i < combien; i++) ligneClasse('k$i', personne(i)),
+        ],
+      ),
+    ),
+    groupesProvider.overrideWith((Ref _) async => const <GroupeAdmin>[]),
+  ],
+);

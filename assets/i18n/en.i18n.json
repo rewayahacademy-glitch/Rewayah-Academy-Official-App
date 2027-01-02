@@ -25635,10 +25635,6 @@
       "one": "{n} family selected",
       "other": "{n} families selected"
     },
-    "classes(param=n)": {
-      "one": "{n} class selected",
-      "other": "{n} classes selected"
-    },
     "dontPage": "{compte}, {p} on this page",
     "actions": {
       "exporter": "Export",
@@ -25665,7 +25661,6 @@
       "pasAcceptee": "the request has not been accepted yet.",
       "sansFamille": "no family is linked to this student, so there is no address to write to.",
       "dejaEnClasse": "already in a class.",
-      "situation": "{situation}.",
       "demandeNonAcceptee": "there is no profile sheet until the request is accepted.",
       "sansTitulaire": "we do not know the account holder.",
       "sansCompte": "no teacher account is linked to this file.",

@@ -576,7 +576,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   /// La barre des demandes cochees ; [lignes] : celles de la page.
   Widget? _barreSelection(CapacitesDirection cap, List<LigneArrivee> lignes) {
     if (_choisies.isEmpty) return null;
-    final a = t.choisir.actions;
+    final verbes = t.choisir.actions;
     final int ici = lignes
         .where((LigneArrivee l) => _choisies.containsKey(l.id))
         .length;
@@ -602,13 +602,13 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
         if (cap.a(CapaciteDirection.inscriptionsContacter))
           ActionChoix(
             cle: const ValueKey<String>('inscriptions-selection-ecrire'),
-            libelle: a.ecrire,
+            libelle: verbes.ecrire,
             onPress: () => setState(() => _mode = _Mode.ecrire),
           ),
         if (cap.a(CapaciteDirection.classesPlacer))
           ActionChoix(
             cle: const ValueKey<String>('inscriptions-selection-placer'),
-            libelle: a.classe,
+            libelle: verbes.classe,
             onPress: () => unawaited(_placer()),
           ),
       ],

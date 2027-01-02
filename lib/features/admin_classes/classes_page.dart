@@ -19,8 +19,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
-import '../../core/documents/liste_imprimee.dart'
-    show SourceListe, portListeImprimeeProvider;
+import '../../core/documents/liste_imprimee.dart' show SourceListe;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/lecture_classes.dart';
@@ -66,7 +65,6 @@ import '../admin_groupes/groupes_page.dart'
 import '../creneaux/plages.dart' show jourCapitalise;
 import '../exporter/exporter.dart';
 import '../listes_imprimees/sources_liste.dart';
-import '../selection_personnes/barre_choix.dart';
 import '../selection_personnes/lien_exporter.dart';
 import 'libelles_classes.dart';
 import 'ligne_vers_classe.dart';
@@ -146,10 +144,6 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   List<String?> _curseurs = <String?>[null];
   int _index = 0;
 
-  /// Les classes cochees, gardees d'une page a l'autre ; une autre liste les
-  /// relache.
-  final Map<String, LigneClasse> _choisies = <String, LigneClasse>{};
-
   /// Les fuseaux des lignes affichees, lus au dernier rendu.
   Map<String, FuseauVu?> _fuseaux = const <String, FuseauVu?>{};
 
@@ -188,7 +182,6 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   }
 
   void _repartir() {
-    _choisies.clear();
     _curseurs = <String?>[null];
     _index = 0;
   }
@@ -664,8 +657,9 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   Widget _tete(
     bool bureau,
     CompteursVuesClasses? compteurs,
-    FacettesClasses facettes,
-  ) {
+    FacettesClasses facettes, {
+    Widget? exporter,
+  }) {
     final List<FiltreActif> actifs = _filtresActifs(facettes);
     final bool aVues = _presentation == PresentationClasses.liste;
     final Widget panneau = RangeeFiltres(
@@ -691,6 +685,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (!_telephone && exporter != null)
+          Align(alignment: AlignmentDirectional.centerStart, child: exporter),
         if (!bureau) ...<Widget>[
           if (_telephone) ...<Widget>[
             if (!_horaire) ...<Widget>[_champRecherche(), Ecart.vMd],
@@ -721,9 +717,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
             FiltresActifs(filtres: actifs, onToutEffacer: _toutEffacer),
             Ecart.vMd,
           ],
-          // Au telephone, « Reglages des classes » en lien, sous les filtres.
-          if (_telephone && reglages != null) ...<Widget>[
-            Align(alignment: AlignmentDirectional.centerStart, child: reglages),
+          // Au telephone, « Exporter » et « Reglages des classes » en liens, sous
+          // les filtres.
+          if (_telephone && (reglages ?? exporter) != null) ...<Widget>[
+            Wrap(
+              spacing: AppSpacing.lg,
+              children: <Widget>[?exporter, ?reglages],
+            ),
             Ecart.vMd,
           ],
         ] else ...<Widget>[
@@ -765,9 +765,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
         : _pageListe(context, bureau);
     // Des la tablette, « Creer une classe » est dans la tete de la page : son
     // bouton flottant couvrait le menu d'une ligne.
-    // Au telephone, il flotte en bas, au bord de fin ; pas sur la barre des
-    // classes cochees.
-    if (!_telephone || _choisies.isNotEmpty) return page;
+    if (!_telephone) return page;
+    // Au telephone, il flotte en bas, au bord de fin.
     return Stack(
       children: <Widget>[
         page,
@@ -821,14 +820,25 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     );
   }
 
-  List<Widget> _actionsEntete(bool bureau, int retenus) => <Widget>[
-    if (bureau) ...<Widget>[
-      _boutonFiltres(retenus),
-      if (_peutRegler) _boutonReglages(),
-      _boutonProjection(),
-    ],
-    if (!_telephone) _boutonCreer(),
-  ];
+  /// Vrai : « Exporter » tient sur la ligne du titre (texte non agrandi).
+  bool get _exporterAuTitre =>
+      !_telephone && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+
+  Widget _lienExporter(PageListeClasses page) =>
+      LienExporter(sujet: SujetExport.classe, liste: () => _source(page));
+
+  /// [exporter] : sur la ligne du titre des la tablette, sans prendre de place a
+  /// la liste.
+  List<Widget> _actionsEntete(bool bureau, int retenus, {Widget? exporter}) =>
+      <Widget>[
+        if (_exporterAuTitre) ?exporter,
+        if (bureau) ...<Widget>[
+          _boutonFiltres(retenus),
+          if (_peutRegler) _boutonReglages(),
+          _boutonProjection(),
+        ],
+        if (!_telephone) _boutonCreer(),
+      ];
 
   /// La largeur de la recherche, sur sa ligne avec le choix de presentation.
   static const double _largeurRecherche = 360;
@@ -880,11 +890,16 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       titre: t.admin.groupes.titre,
       teteAvecLaListe: true,
       listeBureau: true,
-      actionsEntete: _actionsEntete(bureau, actifs.length),
+      actionsEntete: _actionsEntete(
+        bureau,
+        actifs.length,
+        exporter: connue == null || connue.lignes.isEmpty
+            ? null
+            : _lienExporter(connue),
+      ),
       // Le tableau porte son propre defilement (la tete de la page avec lui) ;
       // la grille defile avec la page : une seule barre de defilement.
       defilante: grille,
-      actions: grille || connue == null ? null : _barre(connue),
       child: grille
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -899,12 +914,12 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     );
   }
 
-  /// La liste de l'ecran, a exporter : memes vue, recherche et filtres, et les
-  /// classes cochees.
+  /// La liste de l'ecran, a exporter : memes vue, recherche et filtres. Pas de case :
+  /// une classe ne fait que s'exporter, et la case coutait une ligne visible.
   SourceListe _source(PageListeClasses page) => sourceClasses(
     lues: page.lignes,
     total: page.total,
-    cochees: _choisies.values,
+    cochees: const <LigneClasse>[],
     precision: libelleVueClasses(_vue),
     horaire: (LigneClasse c) => horaireDeClasse(c, _fuseaux),
     page: (String? curseur) => ref
@@ -918,62 +933,16 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
         ),
   );
 
-  void _basculerPage(List<LigneClasse> lignes, {required bool cocher}) =>
-      setState(() {
-        for (final LigneClasse c in lignes) {
-          if (cocher) {
-            _choisies[c.id] = c;
-          } else {
-            _choisies.remove(c.id);
-          }
-        }
-      });
-
-  /// La barre des classes cochees. Une classe ne se supprime pas et ne recoit pas
-  /// de message en lot : elle s'exporte.
-  Widget? _barre(PageListeClasses page) {
-    if (_choisies.isEmpty) return null;
-    final int ici = page.lignes
-        .where((LigneClasse c) => _choisies.containsKey(c.id))
-        .length;
-    return BarreChoix(
-      compte: t.choisir.classes(n: _choisies.length),
-      nombre: _choisies.length,
-      surLaPage: ici,
-      nombreTout: page.lignes.length,
-      onToutCocher: ici == page.lignes.length
-          ? null
-          : () => _basculerPage(page.lignes, cocher: true),
-      onRelacher: () => setState(_choisies.clear),
-      actions: actionExporter(
-        context,
-        ref,
-        sujet: SujetExport.classe,
-        liste: () => _source(page),
-      ),
-    );
-  }
-
   Widget _corpsListe(PageListeClasses page, bool bureau, bool grille) {
     _fuseaux = fuseauxDesLignes(ref, page.lignes);
-    final Widget commandes = _tete(bureau, page.compteurs, page.facettes);
-    final Widget tete = page.lignes.isEmpty
-        ? commandes
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              commandes,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: LienExporter(
-                  sujet: SujetExport.classe,
-                  liste: () => _source(page),
-                ),
-              ),
-              Ecart.vSm,
-            ],
-          );
+    final Widget tete = _tete(
+      bureau,
+      page.compteurs,
+      page.facettes,
+      exporter: page.lignes.isEmpty || _exporterAuTitre
+          ? null
+          : _lienExporter(page),
+    );
     final bool reduit = _recherche.isNotEmpty || !_filtre.vide;
     if (page.lignes.isEmpty) {
       return SingleChildScrollView(
@@ -1026,19 +995,6 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       pied: pied,
       cleTable: 'classes-table-${_vue.name}-$_recherche-$_index',
       onOuvrir: _ouvrir,
-      // Une case seulement si l'export existe : c'est lui qui en fait quelque
-      // chose.
-      selection: ref.watch(portListeImprimeeProvider) == null
-          ? null
-          : SelectionCollection<LigneClasse>(
-              estCochee: (LigneClasse c) => _choisies.containsKey(c.id),
-              onBasculer: (LigneClasse c) => setState(() {
-                if (_choisies.remove(c.id) == null) _choisies[c.id] = c;
-              }),
-              onBasculerPage: (bool cocher) =>
-                  _basculerPage(page.lignes, cocher: cocher),
-              libelleLigne: nomDeClasse,
-            ),
     );
   }
 
@@ -1159,14 +1115,12 @@ class _Tableau extends ConsumerWidget {
     required this.pied,
     required this.cleTable,
     required this.onOuvrir,
-    required this.selection,
   });
 
   final List<LigneClasse> lignes;
   final Widget tete;
   final Widget pied;
   final String cleTable;
-  final SelectionCollection<LigneClasse>? selection;
   final void Function(LigneClasse c) onOuvrir;
 
   @override
@@ -1185,7 +1139,6 @@ class _Tableau extends ConsumerWidget {
       lignes: lignes,
       cle: (LigneClasse c) => ClassesPage.cleLigne(c.id),
       onSelectionner: onOuvrir,
-      selection: selection,
       // Au telephone, la place du bouton flottant sous le pied.
       piedDePage: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,13 +1,18 @@
 // Ce que la barre fait des personnes cochees : chaque action porte sur elles
 // seules, et dit avec leurs noms pour qui elle ne se fera pas.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/documents/liste_imprimee.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
 import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
+import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/panneaux_groupes.dart';
 import 'package:rewayah_academy/features/listes_imprimees/feuille_liste.dart';
 import 'package:rewayah_academy/features/selection_personnes/actions_groupees.dart';
@@ -94,6 +99,20 @@ void main() {
       );
       expect(f.source.choisis, isEmpty);
       expect(f.source.total, combien);
+    });
+
+    testWidgets('classes, $ou : « Exporter » porte la liste filtree', (
+      WidgetTester tester,
+    ) async {
+      await classesAExporter.monter(tester, taille);
+      await tester.tap(find.byKey(ClesListeImprimee.lien));
+      await laisser(tester);
+      final SourceListe s = tester
+          .widget<FeuilleListe>(find.byType(FeuilleListe))
+          .source;
+      expect(s.type, TypeListe.classes);
+      expect(s.total, combien);
+      expect(s.apercu.first.valeurs['horaire'], contains('18'));
     });
 
     testWidgets('eleves, $ou : « Ecrire » part une fois par famille, nomme '
@@ -193,4 +212,55 @@ void main() {
     expect(find.text(t.ge.eleves.choisis(n: combien)), findsOneWidget);
     expect(find.byKey(BarreChoix.cleToutCocher), findsNothing);
   });
+
+  testWidgets('paiements : « Exporter » porte tous les eleves de la page, avec '
+      'ce que la ligne dit', (WidgetTester tester) async {
+    await monterRecrutement(
+      tester,
+      chemin: '/paiements',
+      ecran: (_) =>
+          const Scaffold(body: SingleChildScrollView(child: PaiementsBloc())),
+      largeur: 1280,
+      hauteur: 2400,
+      surcharges: <Override>[
+        portListeImprimeeProvider.overrideWithValue(_Papiers()),
+        elevesPourPaiementProvider.overrideWith(
+          (Ref _) async => const <ElevePourPaiement>[
+            ElevePourPaiement(
+              profilId: 'e1',
+              prenom: 'Amine',
+              nom: 'Exemple',
+              resteAPayer: Montant(5500, 'USD'),
+            ),
+            ElevePourPaiement(
+              profilId: 'e2',
+              prenom: 'Salma',
+              nom: 'Exemple',
+              resteAPayer: Montant(0, 'USD'),
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.tap(find.byKey(ClesListeImprimee.lien));
+    await laisser(tester);
+    final SourceListe s = tester
+        .widget<FeuilleListe>(find.byType(FeuilleListe))
+        .source;
+    expect(s.type, TypeListe.paiements);
+    expect(
+      s.apercu.map((LigneListe l) => '${l.nom} ${l.valeurs['reste']}'),
+      <Matcher>[contains('55'), contains(t.admin.finance.pai.aJourValeur)],
+    );
+  });
+}
+
+class _Papiers implements PortListeImprimee {
+  @override
+  Future<Map<String, Map<String, String>>> preparer({
+    required TypeListe type,
+    required List<String> ids,
+    required List<String> donnees,
+    required FormeListe forme,
+  }) async => const <String, Map<String, String>>{};
 }
