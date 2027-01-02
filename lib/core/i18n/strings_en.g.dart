@@ -16793,7 +16793,6 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 		other: '${n} classes',
 	);
 	@override String get compteParHoraire => 'by schedule and category';
-	@override String get creer => 'Create a class';
 	@override String get rechercheAide => 'Name, number, teacher';
 	@override String get vues => 'Class views';
 	@override late final _Traductions$ge$classes$vue$en vue = _Traductions$ge$classes$vue$en._(_root);

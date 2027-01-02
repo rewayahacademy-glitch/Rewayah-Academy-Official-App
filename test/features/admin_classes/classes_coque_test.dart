@@ -353,9 +353,9 @@ void main() {
       '/admin/operations/planning': '/admin/classes/seances',
       '/admin/operations/planning?section=reportees':
           '/admin/classes/seances?section=reportees',
-      '/admin/operations/regroupements': '/admin/operations/demandes-creneaux',
-      '/admin/classes/a-ouvrir': '/admin/operations/demandes-creneaux',
-      '/admin/operations/demandes': '/admin/operations/demandes-creneaux',
+      '/admin/operations/regroupements': '/admin/eleves/placer',
+      '/admin/classes/a-ouvrir': '/admin/eleves/placer',
+      '/admin/operations/demandes': '/admin/eleves/placer',
       '/admin/operations/offres': '/admin/classes/creneaux',
       '/admin/operations/offres/nouvelle': '/admin/classes/creneaux/nouvelle',
     };

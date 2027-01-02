@@ -17389,7 +17389,6 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 		other: '⁨${n}⁩ فصل',
 	);
 	@override String get compteParHoraire => 'حسب الموعد والفئة';
-	@override String get creer => 'إنشاء فصل';
 	@override String get rechercheAide => 'الاسم، الرقم، المعلم';
 	@override String get vues => 'طرق عرض الفصول';
 	@override late final _Traductions$ge$classes$vue$ar vue = _Traductions$ge$classes$vue$ar._(_root);

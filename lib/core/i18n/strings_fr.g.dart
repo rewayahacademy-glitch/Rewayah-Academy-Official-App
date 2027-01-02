@@ -34849,9 +34849,6 @@ class Traductions$ge$classes$fr {
 	/// fr: 'par horaire et catégorie'
 	String get compteParHoraire => 'par horaire et catégorie';
 
-	/// fr: 'Créer une classe'
-	String get creer => 'Créer une classe';
-
 	/// fr: 'Nom, numéro, enseignant'
 	String get rechercheAide => 'Nom, numéro, enseignant';
 
