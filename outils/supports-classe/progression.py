@@ -27,7 +27,7 @@ PONCTUATION = set("،.:؟!")
 
 # Chaque chose a apprendre, et la lecon qui l'apprend.
 LECON = {
-    "la lettre seule": 1, "la fatha": 2, "la lettre attachee": 3, "le ta rond": 3, "un mot entier": 5, "la kasra": 7, "la damma": 10,
+    "la lettre seule": 1, "la lettre attachee": 2, "le ta rond": 2, "la fatha": 4, "un mot entier": 5, "la kasra": 7, "la damma": 10,
     "l'alif qui allonge": 12, "l'alif en forme de ya": 14, "l'alif avec sa madda, tous les jours": 14, "le petit alif": 15, "le ya qui allonge": 16, "le petit ya": 19, "le waw qui allonge": 20, "le petit waw": 23,
     "le soukoun": 24, "la hamza de liaison": 26, "le soukoun de tous les jours": 28, "l'alif de liaison, tous les jours": 28,
     "le tanwin an": 29, "le tanwin in": 30, "le tanwin oun": 31,
@@ -35,11 +35,14 @@ LECON = {
     "la madda": 38, "la fin du verset": 38, "le tanwin en escalier": 39, "le noun sans signe, fondu": 39, "une lettre fondue dans le mot d'avant": 39,
     "le petit mim": 40, "le noun sans signe, cache": 40, "le tanwin en escalier, cache": 40, "le mim sans signe": 41, "deux lettres pareilles ou proches": 42, "le nom d'Allah": 43,
     "un signe d'arret": 44, "la prosternation": 44, "une lettre ecrite qu'on ne dit pas": 45, "le waw qui porte un petit alif": 45, "la hamza sur le waw ou le ya": 46,
+    "les lettres qui ouvrent une sourate": 48,
 }
+# Les quatorze ecritures qui ouvrent vingt-neuf sourates : on y dit le nom des lettres. Leurs lettres seules, sans leurs signes.
+OUVRENT = {"الم", "الر", "المص", "المر", "كهيعص", "طه", "طسم", "طس", "يس", "ص", "حم", "عسق", "ق", "ن"}
 
-# « Makharij al-hurouf », le point de sortie des lettres : le petit titre de la ligne 8, a la lecon 4 (pilote, 24/12/2026). C'est la premiere regle des bases, et son nom porte trois signes que l'eleve n'a pas encore appris.
+# « Makharij al-hurouf », le point de sortie des lettres : le petit titre de la ligne 16, a la lecon 4 (pilote, 24/12/2026). C'est la premiere regle des bases, et son nom porte trois signes que l'eleve n'a pas encore appris.
 # C'est un titre pour l'enseignant, pas une lecture : jamais une ligne numerotee, une revision ni un petit texte (noms_regles.py). Le directeur l'a sur sa liste. Aucun autre nom n'a ce droit.
-TITRE_SEUL = ("lettres", "L4", 8)
+TITRE_SEUL = ("lettres", "L4", 16)
 SES_SIGNES = {"la kasra", "la damma", "le soukoun"}  # le nombre que dit la liste du directeur ; il porte aussi deux allongements
 
 
@@ -72,6 +75,8 @@ def signes(m, suivant=None, jours=False, avant=None):
     L, D = couper(m), set()
     if m[0] == "\u06dd":
         return {"la fin du verset"}
+    if not jours and not any(set(s) & {A, I, U, S, C, AN, IN, UN} for _, s in L) and os_de(m) in OUVRENT and (MADDA in m or len(L) > 1):
+        return {"les lettres qui ouvrent une sourate"}
     if len(L) == 1 and not L[0][1]:  # une lettre sans signe : seule, ou telle qu'elle s'ecrit au debut, au milieu, a la fin d'un mot
         return {"la prosternation"} if m == "\u06e9" else {"la lettre attachee", *(["le ta rond"] if "ة" in m else [])} if Z in m else {"la lettre seule"}
     if m.lstrip("و\u064eف") == "أَنَا":  # « ana », moi : son alif ne se dit pas ; le Mushaf y met un petit rond
@@ -261,8 +266,8 @@ def controler(dit=print):
         for u, jusque in niveaux(U_, k):
             pire = (0, "", "")
             for x in textes(u):
-                for m in x[1:].split("_") if x[0] == "~" else arabes(x):
-                    for d in signes("".join(c for c in m if c not in PONCTUATION), jours=True):
+                for m in x[1:].split("_") if x[0] == "~" else [x] if x[0] == "=" else arabes(x):
+                    for d in signes(m[1:]) if m[0] == "=" else signes("".join(c for c in m if c not in PONCTUATION), jours=True):
                         pire = max(pire, (LECON[d], d, m))
                         if LECON[d] > jusque:
                             F.append(f"{livre}, {u['code']}, « {x} » : {m} demande {d}, qui s'apprend a la lecon {LECON[d]}")

@@ -10,7 +10,7 @@ import { arabe, dire } from "./langue";
 
 export type Livre3 = "ablutions" | "priere" | "invocations";
 type Parole = { ar: string; lit: string; fr: string; /** Pour chaque âge : la taille des mots, les lignes, et la part de la page que remplit une ligne. */ lignes: Record<string, [number, string[], number]>; /** Le verset, quand la parole est du Coran. */ coran?: string };
-type Page = { moment: string; dessin: string; geste: string; parole?: string; fois?: number; passage?: string; note?: string; /** La même parole, dite à une femme. */ noteAr?: string; noteLit?: string };
+type Page = { /** Un appel en entier : ses phrases, et combien de fois on dit chacune. */ liste?: [string, number][]; moment: string; dessin: string; geste: string; parole?: string; fois?: number; passage?: string; note?: string; /** La même parole, dite à une femme. */ noteAr?: string; noteLit?: string };
 export type Illustres = { paroles: Record<string, Parole>; livres: Record<Livre3, { titre: string; pages: Page[] }>; structures?: Partial<Record<Livre3, Structure>>; unites: [string, string, number][] };
 export const HAUT = 1700;
 
@@ -19,8 +19,8 @@ export const HAUT = 1700;
 export type Selon<T> = T | { tu: T; vous: T };
 /** Ce qu'une révision fait faire, avec ce qui est déjà dans le livre : des dessins, nommés par le rang de leur page dans `illustres.json` (depuis 1), dans le désordre ; ou des paroles, dans leur ordre, dont certaines sont cachées (`null`). `mini`, `maxi` : la hauteur d'un dessin. */
 export type Exercice = { dessins: number[]; colonnes: number; mini: number; maxi: number } | { paroles: (string | null)[] };
-type Partie = { nom: string; /** Ce qu'elle contient, en une ligne : sur l'ouverture, et sur la révision d'avant. */ dit: string; resume: string; apprend: Selon<string[]>; eleve: Selon<string>; enseignant: string; revision: { /** Une par exercice ; `null` : l'exercice suit le précédent. */ consignes: (Selon<string> | null)[]; questions: Selon<string[]> } };
-type Dits = { /** Le nom de la première page. */ avant: string; sous: string; eleve: Selon<string[]>; enseignant: string[]; /** « Révision ». */ revision: string; /** « Partie ». */ partie: string; parties: Partie[]; ensemble: { nom: string; dit: string }; pratique: { nom: string; consigne: Selon<string>; etapes: Selon<string[]>; enseignant?: string[] } };
+type Partie = { nom: string; /** Ce qu'elle apprend, en une phrase. */ dit: Selon<string>; revision: { /** Une par exercice ; `null` : l'exercice suit le précédent. */ consignes: (Selon<string> | null)[] } };
+type Dits = { /** Le nom de la première page. */ avant: string; sous: string; /** « Révision ». */ revision: string; /** « Partie ». */ partie: string; parties: Partie[]; ensemble: { nom: string }; pratique: { nom: string; consigne: Selon<string> } };
 /** `de`, `a` : les pages d'`illustres.json` qu'une partie contient ; `dessin` : la page dont elle montre le dessin. `ensemble` : ce qui vient après la dernière partie ; sans `de`, la pratique seule. */
 export type Structure = { parties: { de: number; a: number; dessin: number; revision: Exercice[] }[]; ensemble: { de?: number; a?: number; dessin: number }; pratique: { dessins: number[]; colonnes: number; mini: number; maxi: number; /** Sous chaque dessin : son rang, ou la page où l'on vérifie. */ dessous: "rang" | "page" }; fr: Dits };
 /** Une page de structure : son genre, et le rang de sa partie. */
@@ -37,8 +37,8 @@ export const feuilles = (I: Illustres, livre: Livre3): Feuille[] => {
 
 /** Les neuf gestes des ablutions, en un mot ou deux. */
 export const NOMS: Record<string, string> = { mains: "Mains", "bouche-nez": "Bouche et nez", visage: "Visage", "bras-droit": "Bras droit", "bras-gauche": "Bras gauche", tete: "Tête", oreilles: "Oreilles", "pied-droit": "Pied droit", "pied-gauche": "Pied gauche" };
-/** Les deux dessins qui portent un mot : en arabe, il prend la police de nos phrases. */
-const ecrits = (svg: string) => (arabe() ? svg.replaceAll('font-family="DM Sans,sans-serif"', `font-family="Noto Sans Arabic" direction="rtl"`) : svg);
+/** Les deux dessins qui portent un mot : en arabe, il prend l'écriture de nos phrases. */
+const ecrits = (svg: string) => (arabe() ? svg.replaceAll('font-family="DM Sans,sans-serif"', `font-family="Taha" direction="rtl"`) : svg);
 /** Le dessin d'une page, dans sa version (homme ou garçon, femme ou fille). */
 export const dessin = (n: string, q: Qui): Image => {
   if (n === "appuis") return { svg: appuis(q), vue: VUE_APPUIS };
@@ -49,7 +49,7 @@ export const dessin = (n: string, q: Qui): Image => {
   if ((APPEL as readonly string[]).includes(n)) return { svg: appel(n as (typeof APPEL)[number], q), vue: VUE_APPEL };
   return (GESTES as readonly string[]).includes(n) ? geste(n as Geste, q) : moment(n as Moment, q);
 };
-export const connu = (n: string) => ["appuis", "assise", "compte", "unite", "ordre", "unites", ...APPEL, ...Object.keys(VUES), ...GESTES, ...MOMENTS].includes(n);
+export const connu = (n: string) => ["appuis", "assise", "compte", "unite", "ordre", "unites", "adhan", "iqama", ...APPEL, ...Object.keys(VUES), ...GESTES, ...MOMENTS].includes(n);
 
 const svg = (g: Image) => `<svg viewBox="${g.vue.join(" ")}" preserveAspectRatio="xMidYMax meet" overflow="visible" aria-hidden="true">${g.svg}</svg>`;
 /** Un dessin seul : pour la page de garde. */

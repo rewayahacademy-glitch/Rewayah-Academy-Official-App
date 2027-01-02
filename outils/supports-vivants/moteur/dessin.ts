@@ -22,9 +22,9 @@ export const styleDe = (sombre = false) => Object.entries(COULEURS).map(([k, v])
 
 /** Les polices. Pour l'arabe : l'écriture du Moushaf, pour le Coran et nos lettres ; l'écriture courante, avec les deux points du yâ final, pour tout ce qui n'est pas du Coran (pilote, 24/12/2026). */
 export const TEXTE = "'Plus Jakarta Sans'", TITRE = "'DM Sans'", ARABE = "UthmanicHafs", COURANTE = "Taha", LARGE = 1000, HAUT = 1700;
-/** Nos phrases en arabe : la police de l'application, droite et nette ; celles du Moushaf et du Naskh restent à ce que l'élève apprend à lire. */
-export const INTERFACE = "'Noto Sans Arabic'";
-const enArabique = (f: string) => f === ARABE || f === COURANTE, versLaGauche = (f: string) => enArabique(f) || f === INTERFACE;
+/** Nos phrases en arabe ont la même écriture courante que nos mots, avec leurs voyelles (directeur, 02/01/2027 : « tu n'utilises pas la bonne police arabe ni les voyelles harakat »). Son trait est plus petit que celui d'une lettre latine de même taille, et ses signes prennent de la hauteur : `NASKH`, `SAUT_NASKH`. */
+const NASKH = 1.24, SAUT_NASKH = 1.72;
+const enArabique = (f: string) => f === ARABE || f === COURANTE;
 /** Les deux bords de l'écriture, et les deux bords des bandes : sur toutes les pages, tout s'y aligne. */
 export const G = 50, DR = 950, BG = 30, BD = 970;
 /** Là où finit le corps de la page ; la ligne d'écriture du numéro est dessous. */
@@ -34,10 +34,13 @@ export const enArabe = (n: number | string) => String(n).replace(/\d/g, (x) => "
 
 /** ﷺ est un mot entier dans un seul signe : il se grossit pour se lire à côté du français. */
 const SALLA = 1.4;
+/** Les morceaux d'une phrase : ce qui n'est pas dans sa police a la sienne. ﷺ et une lettre arabe, l'écriture courante ; ۩, le signe de la prosternation, celle du Moushaf. */
+const SIGNES = /([\uFDFA\u06E9])/, LETTRES = /([\uFDFA\u06E9\u0621-\u064a])/;
+const morceau = (m: string, k: number, f: string): [string, number] => (m === "\u06E9" ? [ARABE, k * 1.5] : m === "\uFDFA" || (!enArabique(f) && /[\u0621-\u064a]/.test(m)) ? [COURANTE, k * SALLA] : [f, k]);
 const toile = document.createElement("canvas").getContext("2d")!;
 export const r2 = (v: number) => Math.round(v * 100) / 100;
 /** Les polices dont une page a besoin : elle se mesure avant de se dessiner. */
-const POLICES: [string, string][] = [["400 40px UthmanicHafs", "ب"], ["400 40px Taha", "ب"], ["700 40px 'DM Sans'", "a"], ["500 40px 'Plus Jakarta Sans'", "a"], ["600 40px 'Plus Jakarta Sans'", "a"], ["700 40px 'Plus Jakarta Sans'", "a"], ["600 40px 'Noto Sans Arabic'", "ب"]];
+const POLICES: [string, string][] = [["400 40px UthmanicHafs", "ب"], ["400 40px Taha", "ب"], ["700 40px 'DM Sans'", "a"], ["500 40px 'Plus Jakarta Sans'", "a"], ["600 40px 'Plus Jakarta Sans'", "a"], ["700 40px 'Plus Jakarta Sans'", "a"]];
 let pretes: Promise<void> | null = null;
 /** À attendre avant de dessiner la première page. */
 export const polices = () => (pretes ??= Promise.all(POLICES.map(([f, x]) => document.fonts.load(f, x))).then(() => preparerLignes()));
@@ -47,28 +50,28 @@ type Options = { a?: Ancre; f?: string; g?: number };
 /** DM Sans change de forme avec sa taille, de 9 à 40 points. L'application dessine un titre dans la forme de sa taille (`opszPour`, lib/core/theme/app_typography.dart) : la page fait de même, et le mesure ainsi. Sinon, un titre posé à gauche se décalait dans l'application. */
 const forme = (taille: number) => r2(Math.max(9, Math.min(40, taille)));
 /** La largeur d'un texte. */
-export const largeur = (s: string, taille: number, f = TEXTE, g = 600) => { const k = f === TITRE ? forme(taille) : 200; toile.font = `${enArabique(f) ? 400 : g} ${k}px ${f}`; toile.direction = versLaGauche(f) ? "rtl" : "ltr"; toile.textAlign = "left"; return (toile.measureText(s).width / k) * taille; };
-const texte = (s: string, x: number, y: number, taille: number, couleur: string, f: string, g: number, plus = "") => `<text x="${r2(x)}" y="${r2(y)}" font-family="${f}" font-size="${r2(taille)}" font-weight="${enArabique(f) ? 400 : g}" text-anchor="middle" fill="${couleur}"${versLaGauche(f) ? ' direction="rtl"' : ""}${f === TITRE ? ` style="font-variation-settings:'opsz' ${forme(taille)}"` : ""}${plus}>${s}</text>`;
+export const largeur = (s: string, taille: number, f = TEXTE, g = 600) => { const k = f === TITRE ? forme(taille) : 200; toile.font = `${enArabique(f) ? 400 : g} ${k}px ${f}`; toile.direction = enArabique(f) ? "rtl" : "ltr"; toile.textAlign = "left"; return (toile.measureText(s).width / k) * taille; };
+const texte = (s: string, x: number, y: number, taille: number, couleur: string, f: string, g: number, plus = "") => `<text x="${r2(x)}" y="${r2(y)}" font-family="${f}" font-size="${r2(taille)}" font-weight="${enArabique(f) ? 400 : g}" text-anchor="middle" fill="${couleur}"${enArabique(f) ? ' direction="rtl"' : ""}${f === TITRE ? ` style="font-variation-settings:'opsz' ${forme(taille)}"` : ""}${plus}>${s}</text>`;
 /** Un texte sur une ligne. `a` : ce que `x` désigne, dans le sens de lecture : le début, le milieu ou la fin. La formule ﷺ est un seul signe, dans une autre police, comme une lettre arabe dans une phrase en français : le texte se pose alors en morceaux. */
 export const t = (s: string, x: number, y: number, taille: number, couleur: string, o: Options = {}): string => {
   const { a = "middle", f = TEXTE, g = 600 } = o; if (autre() && !enArabique(f)) return bloc([s], s, largeur(s, taille, f, g) * AISE, x, y, taille, couleur, o, 1.34);
   if (tourne()) { const l = s.split(/(\uFDFA)/).filter(Boolean).reduce((n, m) => n + largeur(m, m === "\uFDFA" ? taille * SALLA : taille, m === "\uFDFA" ? COURANTE : f, g), 0), g0 = place(a === "start" ? x - l : a === "middle" ? x - l / 2 : x, l); return droit(() => t(s, g0 + l, y, taille, couleur, { ...o, a: "start" })); }
-  const X = s.split(enArabique(f) ? /(\uFDFA)/ : /([\uFDFA\u0621-\u064a])/).filter(Boolean).map((m): [string, string, number, number] => { const [p, k] = m === "\uFDFA" || (!enArabique(f) && /[\u0621-\u064a]/.test(m)) ? [COURANTE, taille * SALLA] : [f, taille], x = m.replace(/^ | $/g, "\u00a0"); return [x, p, k, largeur(x, k, p, g)]; }), l = X.reduce((n, x) => n + x[3], 0), sens = enArabique(f) ? -1 : 1;
+  const X = s.split(enArabique(f) ? SIGNES : LETTRES).filter(Boolean).map((m): [string, string, number, number] => { const [p, k] = morceau(m, taille, f), x = m.replace(/^ | $/g, "\u00a0"); return [x, p, k, largeur(x, k, p, g)]; }), l = X.reduce((n, x) => n + x[3], 0), sens = enArabique(f) ? -1 : 1;
   let ici = x - sens * (a === "start" ? 0 : a === "middle" ? l / 2 : l); return X.map(([m, p, k, w]) => { const z = texte(m, ici + (sens * w) / 2, y, k, couleur, p, g); ici += sens * w; return z; }).join("");
 };
 /** Un seul mot, une ligne déjà posée : dans une autre langue, ils peuvent dépasser un peu le français ; et jusqu'où une phrase rétrécit avant que les programmes s'arrêtent. */
 const AISE = 1.16, MOINDRE = 0.7;
 /** Une phrase dans une autre langue, à la place exacte de la française : `L`, ses lignes ; `s`, la phrase entière ; `l`, la largeur qu'elle avait. La taille baisse tant qu'elle dépasse. Un début de phrase reste en face de sa puce ; un titre, et un texte au milieu, restent au milieu de leur place. */
 const bloc = (L: string[], s: string, l: number, x: number, y: number, taille: number, coul: string, o: Options, saut: number): string => {
-  const d = dire(s); if (!d) return ""; const { a = "middle", g = 600 } = o, lettres = /[\u0621-\u064a]/.test(d), f = arabe() && lettres ? INTERFACE : (o.f ?? TEXTE), pas = arabe() && lettres && (L.length > 1 || l > largeur(s, taille, o.f, g) * AISE * 1.01) ? Math.max(saut, 1.4) : saut, haut = (L.length - 1) * saut * taille + taille * 1.3;
-  let k = taille, M = couper(d, l, k, f, g); while ((M.some((m) => mesure(m, k, f, g) > l + 0.5) || (M.length - 1) * pas * k + k * 1.3 > haut + 1) && k > taille * MOINDRE) { k -= taille * 0.02; M = couper(d, l, k, f, g); } if (k <= taille * MOINDRE) serrees.set(`${langue()} | ${d}`, `${L.length} ligne(s) de ${Math.round(l)}, en ${Math.round(taille)}`);
+  const d = dire(s); if (!d) return ""; const { a = "middle", g = 600 } = o, lettres = arabe() && /[\u0621-\u064a]/.test(d), haute = lettres ? 1.5 : 1.3, f = lettres ? COURANTE : (o.f ?? TEXTE), pas = lettres ? Math.max(saut, SAUT_NASKH) : saut, haut = (L.length - 1) * saut * taille + taille * haute;
+  let k = taille, M = couper(d, l, k, f, g); while ((M.some((m) => mesure(m, k, f, g) > l + 0.5) || (M.length - 1) * pas * k + k * haute > haut + 1) && k > taille * MOINDRE) { k -= taille * 0.02; M = couper(d, l, k, f, g); } if (k <= taille * MOINDRE) serrees.set(`${langue()} | ${d}`, `${L.length} ligne(s) de ${Math.round(l)}, en ${Math.round(taille)}`);
   const y0 = y - taille * 0.35 + k * 0.35 + (a === "start" && o.f !== TITRE ? 0 : (((L.length - 1) * saut * taille - (M.length - 1) * pas * k) / 2));
   return M.map((m, i) => { const w = mesure(m, k, f, g), X = place(a === "start" ? x : a === "middle" ? x - w / 2 : x - w, w); return morceaux(m, X, y0 + i * pas * k, k, coul, f, g); }).join("");
 };
 /** Une ligne en morceaux, dans le sens de la langue : ﷺ, et dans une phrase anglaise une lettre arabe, ont leur écriture. `X` : le bord gauche. */
-const enMorceaux = (s: string, k: number, f: string): [string, string, number][] => s.split(f === INTERFACE ? /(\uFDFA)/ : /([\uFDFA\u0621-\u064a])/).filter(Boolean).map((m) => (m === "\uFDFA" || (f !== INTERFACE && /[\u0621-\u064a]/.test(m)) ? [m, COURANTE, k * SALLA] : [m.replace(/^ | $/g, "\u00a0"), f, k]));
+const enMorceaux = (s: string, k: number, f: string): [string, string, number][] => s.split(enArabique(f) ? SIGNES : LETTRES).filter(Boolean).map((m) => { const [p, z] = morceau(m, k, f); return [m.replace(/^ | $/g, "\u00a0"), p, p === f && enArabique(f) ? z * NASKH : z]; });
 const mesure = (s: string, k: number, f: string, g: number) => enMorceaux(s, k, f).reduce((n, [m, p, z]) => n + largeur(m, z, p, g), 0);
-const morceaux = (s: string, X: number, y: number, k: number, coul: string, f: string, g: number) => { const P = enMorceaux(s, k, f); let ici = X; return (f === INTERFACE ? P.reverse() : P).map(([m, p, z]) => { const w = largeur(m, z, p, g), q = texte(m, ici + w / 2, y, z, coul, p, g); ici += w; return q; }).join(""); };
+const morceaux = (s: string, X: number, y: number, k: number, coul: string, f: string, g: number) => { const P = enMorceaux(s, k, f); let ici = X; return (enArabique(f) ? P.reverse() : P).map(([m, p, z]) => { const w = largeur(m, z, p, g), q = texte(m, ici + w / 2, y, z, coul, p, g); ici += w; return q; }).join(""); };
 /** Où une phrase va à la ligne : le moins de lignes possible, puis des lignes de même longueur. */
 const couper = (s: string, l: number, k: number, f: string, g: number) => { const M = s.split(" "), a = (z: number) => { const L: string[] = []; for (const m of M) { const e = L.length ? `${L[L.length - 1]} ${m}` : m; if (L.length && mesure(e, k, f, g) <= z) L[L.length - 1] = e; else L.push(m); } return L; }; const n = a(l).length; if (n === 1) return [s]; let bas = 0, haut = l; for (let i = 0; i < 12; i++) { const z = (bas + haut) / 2, L = a(z); if (L.length <= n && L.every((m) => mesure(m, k, f, g) <= z)) haut = z; else bas = z; } return a(haut); };
 export const rect = (x: number, y: number, l: number, h: number, fond: string, r = 0, plus = "") => `<rect x="${r2(place(x, l))}" y="${r2(y)}" width="${r2(l)}" height="${r2(h)}" rx="${r}" fill="${fond}" ${plus}/>`;
@@ -173,7 +176,7 @@ export const taillePour = (L: string[], place: number, max: number, f: Ecriture 
 
 /** Où couper une phrase en français : le moins de lignes possible, puis des lignes de même longueur. On ne coupe qu'à une espace : « Al-Fatiha » et « on dit : » restent entiers. */
 export const lignesDe = (s: string, place: number, taille: number, o: Options = {}) => {
-  const mots = s.split(" "), w = (x: string) => x.split(/(\uFDFA)/).reduce((n, m) => n + (m === "\uFDFA" ? largeur(m, taille * SALLA, COURANTE) : largeur(m, taille, o.f, o.g)), 0), couper = (l: number) => { const L: string[] = []; for (const m of mots) { const e = L.length ? `${L[L.length - 1]} ${m}` : m; if (L.length && w(e) <= l) L[L.length - 1] = e; else L.push(m); } return L; };
+  const mots = s.split(" "), w = (x: string) => x.split(SIGNES).reduce((n, m) => { const [p, k] = morceau(m, taille, o.f ?? TEXTE); return n + largeur(m, k, p, o.g); }, 0), couper = (l: number) => { const L: string[] = []; for (const m of mots) { const e = L.length ? `${L[L.length - 1]} ${m}` : m; if (L.length && w(e) <= l) L[L.length - 1] = e; else L.push(m); } return L; };
   const n = couper(place).length; let a = 0, b = place; for (let k = 0; k < 14; k++) { const m = (a + b) / 2, L = couper(m); if (L.length <= n && L.every((x) => w(x) <= m)) b = m; else a = m; } return coupees(couper(b), s, place);
 };
 export const phrase = (L: string[], x: number, y: number, taille: number, coul: string, o: Options = {}, saut = 1.34) => autre() && source(L) ? bloc(L, source(L)!.s, source(L)!.l, x, y, taille, coul, o, saut) : L.map((l, i) => t(l, x, y + i * taille * saut, taille, coul, o)).join("");

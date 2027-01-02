@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les chapitres 6 et 7 d'« Apprendre a lire » : les regles de la recitation, l'ecriture du Mushaf et celle de tous les jours (onze lecons, cinq revisions) ; et ou un long verset va a la ligne, dans tous les livres.
+"""Les chapitres 7 et 8 d'« Apprendre a lire » : les regles de la recitation, l'ecriture du Mushaf et celle de tous les jours (douze lecons, cinq revisions) ; et ou un long verset va a la ligne, dans tous les livres.
 
 Les lignes sont dans `lecture.json`, qui fait foi ; on les corrige la, a la main. Une fois le livre en service, une ligne ne change plus jamais de numero.
 
@@ -29,7 +29,7 @@ OUVERTS = {"\u08f0": AN, "\u08f2": IN, "\u08f1": UN}  # le tanwin en escalier : 
 PETIT_ALIF, MADDA, ROND, PETIT_WAW, PETIT_YA, LIAISON = "\u0670", "\u0653", "\u0652", "\u06e5", "\u06e6", "ٱ"
 SIGNES = {A, I, U, S, C, AN, IN, UN, *OUVERTS, PETIT_ALIF, MADDA, ROND, PETIT_WAW, PETIT_YA, "\u0654", "\u0655"}
 SOLEIL = set("تثدذرزسشصضطظلن")  # devant elles, le lam de l'article se tait
-PLAN = "C6 L37 L38 L39 L40 L41 R7 L42 L43 R8 F6 C7 L44 L45 L46 L47 R9 R10 R11 F7".split()
+PLAN = "C7 L37 L38 L39 L40 L41 R7 L42 L43 R8 F7 C8 L44 L45 L46 L47 L48 R9 R10 R11 F8".split()
 AGES = ("enfants", "adolescents", "adultes")
 VERBES = {"ٱصۡبِرۡ", "ٱهۡدِنَا"}  # commencer par un verbe : l'etape ne l'enseigne pas ; ces deux-la seulement, dits par l'enseignant (« isbir », « ihdina »). Al-'Alaq, lue juste apres le livre, commence par « iqra' »
 MOTS, FINS, SUFFIXES = set(), A + I + U + AN + IN + UN + "\u08f0\u08f1\u08f2", {"ه", "ها", "هم", "هما", "هن", "ك", "كم", "كن", "نا"}  # tous les mots du Mushaf, sans leur derniere voyelle (`renfort`)
@@ -205,7 +205,7 @@ def controler(fichier, points):
                     dit(u, f"ligne {i} : {x[1:]} n'est pas dans le Mushaf")
                 if x[0] not in "~۝۩" and x not in boites:
                     dit(u, f"ligne {i} : {x} n'est pas encore mesure ; relancer points.py")
-            if set("".join(W)) & ARRETS and not (verset and u["code"] in ("L44", "R9", "R10")):
+            if set("".join(W)) & ARRETS and not (verset and u["code"] in ("L44", "R9", "R10")) and u["code"] != "L48":
                 dit(u, f"ligne {i} : un signe d'arret")
             if verset:
                 sortes[lieu[0]] += 1

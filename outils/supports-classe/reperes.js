@@ -11,7 +11,7 @@
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const [, , adresse, racine, ...reste] = process.argv, neuve = reste.includes("--nouvelle-edition") ? reste[reste.indexOf("--nouvelle-edition") + 1] : null, GARDE = path.join(__dirname, "reperes.json");
 /** La famille de repères de chaque livre, telle que la base la nomme (accord avec la session de l'application, 25/12/2026). « Juz 'Amma en grands mots » est de la famille du Coran : la base en a déjà les versets. */
-const FAMILLES = { apprendre: "lire", ablutions: "ablutions", priere: "priere", invocations: "invocations" }, PARTIES = ["lettres", "voyelles", "lecture", "sourates"], AGES = ["enfants", "adolescents", "adultes"];
+const FAMILLES = { apprendre: "lire", ablutions: "ablutions", priere: "priere", invocations: "invocations" }, PARTIES = ["lettres", "voyelles", "lecture"], AGES = ["enfants", "adolescents", "adultes"];
 /** Un livre dessiné : un geste, une page, un code. La parole du geste le nomme, sinon son dessin ; ici, ceux que ni l'un ni l'autre ne suffit à reconnaître. Les pages sans geste (l'ouverture, l'annonce d'une partie, une révision, la pratique) ne se
  * donnent pas : elles ne sont pas des repères, mais elles comptent parmi les pages. En ajouter ou en ôter une ne demande donc pas de nouvelle édition. */
 const NOMMEES = { priere: { "Debout|poitrine|amin": "fatiha", "Debout|poitrine|": "sourate", "La prosternation|prosterne|sujud": "sujud-2", "La deuxième unité|unite|": "deuxieme-unite", "S'il reste des unités|leve|takbir": "unites-suivantes", "Le salut|droite|salut": "salut-droite", "Le salut|gauche|salut": "salut-gauche", "Les cinq prières|unites|": "cinq-prieres" } };

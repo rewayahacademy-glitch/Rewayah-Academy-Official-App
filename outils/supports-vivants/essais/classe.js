@@ -98,7 +98,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
 
     // ───────── Apprendre à lire ─────────
     for (const age of illustres ? [] : ["enfants", "adolescents", "adultes"]) {
-      let suite = 1; for (const genre of ["lettres", "voyelles", "lecture", "sourates"]) {
+      let suite = 1; for (const genre of ["lettres", "voyelles", "lecture"]) {
         L.genre = genre; L.age = age; if (L.premier !== suite) faute(`${genre} ${age}`, "les pages ne se suivent pas d'une partie à l'autre"); suite += L.total; let phrases = 0, vues = [], seuls = 0, fonds = 0, autres = 0, nommes = 0; const notre = (l) => /^~[^ ]*_[^ ]*$/.test(l), mots = (l) => (notre(l) ? l.slice(1).split("_") : l.split(" ").map((x) => x.slice(1))), suivi = genre === "lecture" || genre === "sourates";
         for (L.i = 0; L.i < L.total; L.i++) {
           const [q, a, fin] = L.PL.P[L.i], u = L.unites.find((x) => x.s === q), ou = `${genre} ${age} page ${L.i + 1} (${u.code}, ${a} à ${fin})`, P = lire(), N = lignes(P); propre(ou, P); filets(ou, P); if (!u.sourate) aeree(ou, P); vues.push(...u.lignes.slice(a - 1, fin)); const num = P.T.find((x) => /^[٠-٩]+$/.test(x.t) && x.Y > 1600); if (!num || chiffre(num.t) !== L.premier + L.i) faute(ou, "pas le bon numéro de page"); nommes += nomsDeRegle(ou, P, u, a, fin);

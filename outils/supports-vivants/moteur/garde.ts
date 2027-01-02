@@ -13,7 +13,6 @@ export const GARDES: Record<string, { titre: string; sous: string; cle?: string 
   lettres: { titre: "Apprendre à lire", sous: "1. Les lettres et les voyelles brèves : chapitre 1", relire: () => "le choix des mots et des phrases" },
   voyelles: { titre: "Apprendre à lire", sous: "2. De l'allongement à la chadda : chapitres 2 à 5", relire: () => "le choix des mots, des phrases et des textes", cle: "Sur ce fond : un verset entier. Sans fond : des mots, ou une phrase écrite pour la lecture." },
   lecture: { titre: "Apprendre à lire", sous: "3. Les règles de récitation et l'écriture du Mushaf : chapitres 6 et 7", relire: () => "le choix des versets, des mots et des phrases", cle: "Sur un fond de couleur : du texte du Coran. Sur un fond blanc : des mots, ou une phrase écrite pour la lecture." },
-  sourates: { titre: "Apprendre à lire", sous: "4. Les sourates courtes : quatorze leçons, sept révisions, deux règles", relire: () => "les endroits surlignés et les versets des révisions" },
   ablutions: { titre: "Les ablutions", sous: "Un geste par page, dans l'ordre", relire: () => "les gestes, les phrases et les paroles" },
   priere: { titre: "La prière", sous: "Du début jusqu'au salut", relu: "le 23 décembre 2026" },
   invocations: { titre: "Les invocations quotidiennes", sous: "Dix-neuf paroles, du réveil au coucher", relu: "le 23 décembre 2026, sauf les deux paroles dites à une femme" },

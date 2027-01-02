@@ -114,12 +114,12 @@ const composerTexte = (M: string[], age: Age) => {
   if (!mieux) throw new Error(`un texte ne tient pas sur sa page : ${M.slice(0, 4).join(" ")}`); return mieux;
 };
 /** Les pages d'un livre de lecture : des pages pleines, et de même hauteur dans une leçon ; une page de colonnes ne porte pas d'autres lignes ; un passage ouvre sa page. */
-export const composerLu = (livre: Lu, age: Age, unites: Unite[], K: Record<string, number[]>, pagesCoran: [number, number, number[][]][] = []) => {
-  const coran: Record<string, [number, number[][]]> = {}, rangees: Record<string, number[]> = {}, tailles: Record<string, number> = {}, faibles: LigneFaible[] = [], P: [number, number, number][] = [], debuts: Record<string, number> = {};
+export const composerLu = (livre: Lu, age: Age, unites: Unite[], K: Record<string, number[]>) => {
+  const rangees: Record<string, number[]> = {}, tailles: Record<string, number> = {}, faibles: LigneFaible[] = [], P: [number, number, number][] = [], debuts: Record<string, number> = {};
   // Dans une leçon, les versets ont à peu près la même taille : celle du Coran aux grands mots, ou un peu moins. Chacun s'en écarte un peu quand ses rangées se remplissent mieux ainsi : un verset très court s'écrit
   // plus grand, un verset qui tient presque d'un trait s'écrit un peu plus petit. Jamais deux petits mots seuls aux deux bouts d'une longue bande.
   for (const u of unites) {
-    if (u.sourate || seule(u)) continue; const V = u.lignes.flatMap((l, i) => (u.phrases?.[i + 1] || notre(l) ? [i + 1] : [])), memo = new Map<string, Rangees | null>(), corps = (k: number) => Math.round(CORAN[age] * k * 10) / 10; if (!V.length) continue; type Choix = { cout: number; k: number; r: Rangees };
+    if (seule(u)) continue; const V = u.lignes.flatMap((l, i) => (u.phrases?.[i + 1] || notre(l) ? [i + 1] : [])), memo = new Map<string, Rangees | null>(), corps = (k: number) => Math.round(CORAN[age] * k * 10) / 10; if (!V.length) continue; type Choix = { cout: number; k: number; r: Rangees };
     const rangees_ = (n: number, k: number) => { const cle = `${n} ${k}`; if (!memo.has(cle)) memo.set(cle, composerPhrase(livre, corps(k), u, n, K[`${u.s}:${n}`])); return memo.get(cle)!; };
     const pour = (n: number, base: number): Choix | null => { let m: Choix | null = null; for (let i = 67.5; i <= 125; i += 2.5) { const k = i / 100, r = k > base * 1.25 + 1e-9 ? null : rangees_(n, k); if (!r) continue; const cout = r.cout + (k < base ? 60 : 40) * Math.abs(k / base - 1); if (!m || cout < m.cout - 1e-9) m = { cout, k, r }; } return m; };
     let m: { cout: number; C: Choix[] } | null = null; for (const base of [1, 0.95, 0.9, 0.85, 0.8]) { const C = V.map((n) => pour(n, base)); if (!C.every((x): x is Choix => !!x)) continue; const cout = C.reduce((n, x) => n + x.cout, 0) / V.length + 14 * (1 - base); if (!m || cout < m.cout) m = { cout, C }; }
@@ -129,8 +129,6 @@ export const composerLu = (livre: Lu, age: Age, unites: Unite[], K: Record<strin
   for (const u of unites) {
     const N = u.lignes.length, neuves = nouvelles(livre, u), memo: ({ cout: number; P: [number, number][] } | undefined)[] = []; debuts[u.s] = P.length + 1;
     if (seule(u)) { P.push([u.s, 1, Math.max(1, N)]); if (u.code[0] === "T") { const r = composerTexte(motsDuTexte(u), age); rangees[`${u.s}:0`] = r.c; tailles[`${u.s}:0`] = r.em; if (r.pire > 0.8) faibles.push({ ou: u.code, blanc: +r.pire.toFixed(2), mots: u.titre! }); } continue; }
-    // La leçon d'une sourate : ses pages sont celles du Coran aux grands mots, telles quelles. Une page de sourate porte des versets entiers.
-    if (u.sourate) { const [v1, v2] = u.versets!; for (const [s, em, L] of pagesCoran) if (s === u.sourate && L[0][0] >= v1 && L.at(-1)!.at(-3)! <= v2) { const a = L[0][0] - v1 + 1; P.push([u.s, a, L.at(-1)!.at(-3)! - v1 + 1]); coran[`${u.s}:${a}`] = [em, L]; } continue; }
     const suite = (a: number): { cout: number; P: [number, number][] } => {
       if (a > N) return { cout: 0, P: [] }; if (memo[a]) return memo[a]!; let m = { cout: 1e9, P: [] as [number, number][] };
       for (let b = a === 1 && neuves > 1 ? neuves : a; b <= N; b++) {
@@ -140,7 +138,7 @@ export const composerLu = (livre: Lu, age: Age, unites: Unite[], K: Record<strin
       return (memo[a] = m);
     }; const q = suite(1); if (q.cout > 1e8) throw new Error(`${livre}, ${age}, ${u.code} : une ligne ne tient sur aucune page`); q.P.forEach(([a, b]) => P.push([u.s, a, b]));
   }
-  return { P, debuts, rangees, tailles, faibles, ...(Object.keys(coran).length ? { coran } : {}) };
+  return { P, debuts, rangees, tailles, faibles };
 };
 /** Où une parole va à la ligne, et sa taille, un peu plus grande quand ses lignes sont courtes : les lignes les plus pleines, aux pauses de la parole quand c'est possible. `K` : ce que coûte une ligne qui finit sur chaque mot (`-1` : jamais ; négatif ailleurs qu'à -1 : une pause). Une parole est courte : un mot qui attend sa suite, ou un mot seul sur sa ligne sans pause devant lui, y coûtent plus cher que des mots un peu plus petits. */
 export const composerParole = (mots: string[], K: number[], age: Age, f: Ecriture) => {

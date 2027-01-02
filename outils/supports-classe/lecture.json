@@ -1,25 +1,14 @@
 {
- "quoi": "« Apprendre à lire », chapitres 6 et 7 : les règles de la récitation, puis l'écriture du Mushaf et celle de tous les jours (onze leçons, cinq révisions). « ۝ » : le signe de fin de verset. Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ~ » : l'écriture de tous les jours (« _ » : une espace dans la même case) ; le reste, nos lettres et nos syllabes. O, C, T, F : la page d'ouverture, l'annonce d'un chapitre, un texte à lire, la fin d'un chapitre. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
+ "quoi": "« Apprendre à lire », chapitres 7 et 8 : les règles de la récitation, puis l'écriture du Mushaf et celle de tous les jours (douze leçons, cinq révisions). « ۝ » : le signe de fin de verset. Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ~ » : l'écriture de tous les jours (« _ » : une espace dans la même case) ; le reste, nos lettres et nos syllabes. O, C, T, F : la page d'ouverture, l'annonce d'un chapitre, un texte à lire, la fin d'un chapitre. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
  "unites": [
   {
    "seance": 1,
-   "code": "C6",
+   "code": "C7",
    "titre": "Les règles de la récitation",
    "page": {
     "court": "Les règles",
     "signe": "بَا بِي بُو",
-    "resume": "On récite le Coran comme on l'a entendu. On allonge plus ou moins, on s'arrête à la fin du verset, et quelques lettres changent de son devant d'autres.",
-    "apprend": [
-     "Les allongements, et l'arrêt en fin de verset",
-     "Le noun sans voyelle, le tanwin et le mim",
-     "La nasalisation, la qalqala, le ra, le lam du nom d'Allah"
-    ],
-    "contient": "7 leçons, 2 révisions",
-    "eleve": {
-     "tu": "Écoute d'abord, puis imite. Le nom de la règle vient après.",
-     "vous": "Écoutez d'abord, puis imitez. Le nom de la règle vient après."
-    },
-    "enseignant": "Récitez la ligne, l'élève l'imite. On n'interroge pas sur le nom des règles."
+    "dit": "On récite le Coran comme on l'a entendu."
    },
    "lignes": []
   },
@@ -289,49 +278,33 @@
   },
   {
    "seance": 11,
-   "code": "F6",
-   "titre": "Fin du chapitre 6",
+   "code": "F7",
+   "titre": "Fin du chapitre 7",
    "page": {
-    "sais": {
-     "tu": [
-      "Tu allonges au bon endroit, et tu t'arrêtes à la fin du verset.",
-      "Tu entends quand le noun, le tanwin et le mim changent.",
-      "Tu lis des passages entiers."
-     ],
-     "vous": [
-      "Vous allongez au bon endroit, et vous vous arrêtez à la fin du verset.",
-      "Vous entendez quand le noun, le tanwin et le mim changent.",
-      "Vous lisez des passages entiers."
-     ]
+    "lis": {
+     "tu": "Tu lis un verset, et tu sais t'arrêter.",
+     "vous": "Vous lisez un verset, et vous savez vous arrêter."
     },
-    "avant": "La révision 8 se lit verset par verset, en s'arrêtant à chacun.",
+    "mots": [
+     "=ٱلۡعَٰلَمِينَ",
+     "=جَآءَ",
+     "=أَحَدٌ"
+    ],
     "suite": [
-     "Chapitre 7",
-     "L'écriture du Mushaf et l'écriture de tous les jours",
-     "On apprend les derniers signes du Mushaf."
+     "Chapitre 8",
+     "L'écriture du Mushaf et l'écriture de tous les jours"
     ]
    },
    "lignes": []
   },
   {
    "seance": 12,
-   "code": "C7",
+   "code": "C8",
    "titre": "L'écriture du Mushaf et l'écriture de tous les jours",
    "page": {
     "court": "L'écriture",
     "signe": "۝",
-    "resume": "Le Mushaf garde sa propre écriture. On apprend ses derniers signes, puis comment le même mot s'écrit dans un livre de tous les jours.",
-    "apprend": [
-     "Les signes d'arrêt",
-     "Les lettres qu'on dit sans les écrire, et celles qu'on écrit sans les dire",
-     "La hamza, au milieu et à la fin du mot"
-    ],
-    "contient": "4 leçons, 3 révisions",
-    "eleve": {
-     "tu": "Compare les deux colonnes : le mot est le même, seule l'écriture change.",
-     "vous": "Comparez les deux colonnes : le mot est le même, seule l'écriture change."
-    },
-    "enseignant": "L'écriture du Mushaf ne se corrige jamais. Montrez-la d'abord, puis celle de tous les jours."
+    "dit": "Un même mot, deux écritures : on lit les deux."
    },
    "lignes": []
   },
@@ -491,6 +464,35 @@
   },
   {
    "seance": 17,
+   "code": "L48",
+   "titre": "Les lettres qui ouvrent des sourates",
+   "colonnes": [
+    1,
+    14
+   ],
+   "entete": [
+    "dans le Mushaf",
+    "on dit le nom des lettres"
+   ],
+   "lignes": [
+    "=الٓمٓ ~أَلِفْ_لَامْ_مِيمْ",
+    "=الٓرۚ ~أَلِفْ_لَامْ_رَا",
+    "=الٓمٓصٓ ~أَلِفْ_لَامْ_مِيمْ_صَادْ",
+    "=الٓمٓرۚ ~أَلِفْ_لَامْ_مِيمْ_رَا",
+    "=كٓهيعٓصٓ ~كَافْ_هَا_يَا_عَيْنْ_صَادْ",
+    "=طه ~طَا_هَا",
+    "=طسٓمٓ ~طَا_سِينْ_مِيمْ",
+    "=طسٓۚ ~طَا_سِينْ",
+    "=يسٓ ~يَا_سِينْ",
+    "=صٓۚ ~صَادْ",
+    "=حمٓ ~حَا_مِيمْ",
+    "=عٓسٓقٓ ~عَيْنْ_سِينْ_قَافْ",
+    "=قٓۚ ~قَافْ",
+    "=نٓۚ ~نُونْ"
+   ]
+  },
+  {
+   "seance": 18,
    "code": "R9",
    "titre": "Des passages",
    "passages": [
@@ -515,7 +517,7 @@
    ]
   },
   {
-   "seance": 18,
+   "seance": 19,
    "code": "R10",
    "titre": "Des versets et des phrases",
    "lignes": [
@@ -533,7 +535,7 @@
    ]
   },
   {
-   "seance": 19,
+   "seance": 20,
    "code": "R11",
    "titre": "Des phrases dans l'écriture de tous les jours",
    "lignes": [
@@ -546,27 +548,22 @@
    ]
   },
   {
-   "seance": 20,
-   "code": "F7",
-   "titre": "Fin du chapitre 7",
+   "seance": 21,
+   "code": "F8",
+   "titre": "Fin du chapitre 8",
    "page": {
-    "sais": {
-     "tu": [
-      "Tu reconnais les signes d'arrêt du Mushaf.",
-      "Tu lis la hamza, où qu'elle soit posée.",
-      "Tu lis dans le Mushaf, et dans un livre de tous les jours."
-     ],
-     "vous": [
-      "Vous reconnaissez les signes d'arrêt du Mushaf.",
-      "Vous lisez la hamza, où qu'elle soit posée.",
-      "Vous lisez dans le Mushaf, et dans un livre de tous les jours."
-     ]
+    "lis": {
+     "tu": "Tu ouvres le Mushaf, et tu lis.",
+     "vous": "Vous ouvrez le Mushaf, et vous lisez."
     },
-    "avant": "Une page du Mushaf se lit lentement, sans aide. C'est le but de ce livre.",
+    "mots": [
+     "=ٱلصَّلَوٰةَ",
+     "=يُؤۡمِنُ",
+     "=ٱلسَّمَآءِ"
+    ],
     "suite": [
-     "Chapitre 8",
-     "Les sourates courtes",
-     "On lit les sourates des bases, puis on les récite."
+     "Ensuite",
+     "Juz 'Amma en grands mots"
     ]
    },
    "lignes": []

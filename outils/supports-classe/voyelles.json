@@ -1,25 +1,14 @@
 {
- "quoi": "« Apprendre à lire », chapitres 2 à 5 : les allongements, le soukoun, le tanwin, la chadda (vingt-cinq leçons, cinq révisions, dix textes). Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ~ » : l'écriture de tous les jours (« _ » : une espace dans la même case) ; le reste, nos lettres et nos syllabes. O, C, T, F : la page d'ouverture, l'annonce d'un chapitre, un texte à lire, la fin d'un chapitre. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
+ "quoi": "« Apprendre à lire », chapitres 3 à 6 : les allongements, le soukoun, le tanwin, la chadda (vingt-cinq leçons, cinq révisions, dix textes). Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ~ » : l'écriture de tous les jours (« _ » : une espace dans la même case) ; le reste, nos lettres et nos syllabes. O, C, T, F : la page d'ouverture, l'annonce d'un chapitre, un texte à lire, la fin d'un chapitre. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
  "unites": [
   {
    "seance": 1,
-   "code": "C2",
+   "code": "C3",
    "titre": "Les allongements",
    "page": {
     "court": "Les allongements",
     "signe": "بَا",
-    "resume": "Une voyelle brève se dit vite. Suivie de sa lettre, elle s'allonge : on la tient deux temps, sans couper la voix.",
-    "apprend": [
-     "L'alif, le ya et le waw qui allongent",
-     "Leurs petites formes, dans le Mushaf",
-     "Les mêmes sons dans l'écriture de tous les jours"
-    ],
-    "contient": "12 leçons, 1 révision, 2 textes à lire",
-    "eleve": {
-     "tu": "Compte deux temps dans ta tête, et n'arrête pas ta voix.",
-     "vous": "Comptez deux temps dans votre tête, et n'arrêtez pas la voix."
-    },
-    "enseignant": "Faites entendre la brève, puis la longue. Une brève allongée change le mot."
+    "dit": "Une lettre de plus, et la voyelle dure deux temps."
    },
    "lignes": []
   },
@@ -270,49 +259,33 @@
   },
   {
    "seance": 17,
-   "code": "F2",
-   "titre": "Fin du chapitre 2",
+   "code": "F3",
+   "titre": "Fin du chapitre 3",
    "page": {
-    "sais": {
-     "tu": [
-      "Tu tiens une longue deux temps, et une brève un seul.",
-      "Tu reconnais les petites lettres du Mushaf.",
-      "Tu lis un petit texte entier."
-     ],
-     "vous": [
-      "Vous tenez une longue deux temps, et une brève un seul.",
-      "Vous reconnaissez les petites lettres du Mushaf.",
-      "Vous lisez un petit texte entier."
-     ]
+    "lis": {
+     "tu": "Tu tiens la voyelle deux temps.",
+     "vous": "Vous tenez la voyelle deux temps."
     },
-    "avant": "La révision 2 fait entendre la brève et la longue. Elle se lit sans se tromper de longueur.",
+    "mots": [
+     "=قَالَ",
+     "=قِيلَ",
+     "=يَقُولُ"
+    ],
     "suite": [
-     "Chapitre 3",
-     "Le soukoun",
-     "Une lettre peut se lire sans voyelle : elle ferme la syllabe."
+     "Chapitre 4",
+     "Le soukoun"
     ]
    },
    "lignes": []
   },
   {
    "seance": 18,
-   "code": "C3",
+   "code": "C4",
    "titre": "Le soukoun",
    "page": {
     "court": "Le soukoun",
     "signe": "بَلۡ",
-    "resume": "Une lettre qui porte un soukoun n'a pas de voyelle : elle ferme la syllabe. On lit alors l'article « al », puis des mots plus longs.",
-    "apprend": [
-     "Une syllabe fermée : « bal », « min »",
-     "L'alif de liaison, au début du mot",
-     "Des mots longs, puis des versets entiers"
-    ],
-    "contient": "5 leçons, 1 révision, 2 textes à lire",
-    "eleve": {
-     "tu": "Lis la syllabe d'un seul coup, sans rien ajouter à la fin.",
-     "vous": "Lisez la syllabe d'un seul coup, sans rien ajouter à la fin."
-    },
-    "enseignant": "Faites dire d'abord la syllabe, puis le mot. Une voyelle ajoutée après le soukoun se corrige tout de suite."
+    "dit": "Une lettre sans voyelle ferme la syllabe."
    },
    "lignes": []
   },
@@ -458,49 +431,33 @@
   },
   {
    "seance": 27,
-   "code": "F3",
-   "titre": "Fin du chapitre 3",
+   "code": "F4",
+   "titre": "Fin du chapitre 4",
    "page": {
-    "sais": {
-     "tu": [
-      "Tu fermes une syllabe avec un soukoun.",
-      "Tu lis l'article, seul et dans la suite.",
-      "Tu as lu tes premiers versets entiers."
-     ],
-     "vous": [
-      "Vous fermez une syllabe avec un soukoun.",
-      "Vous lisez l'article, seul et dans la suite.",
-      "Vous avez lu vos premiers versets entiers."
-     ]
+    "lis": {
+     "tu": "Tu fermes la syllabe, et tu lis « al ».",
+     "vous": "Vous fermez la syllabe, et vous lisez « al »."
     },
-    "avant": "Le mot le plus long de la leçon 27 se lit d'un trait.",
+    "mots": [
+     "=ٱلۡقَمَرُ",
+     "=ٱلۡكِتَٰبُ",
+     "=يَعۡلَمُ"
+    ],
     "suite": [
-     "Chapitre 4",
-     "Le tanwin",
-     "À la fin d'un mot, la voyelle s'écrit deux fois : « an », « in », « oun »."
+     "Chapitre 5",
+     "Le tanwin"
     ]
    },
    "lignes": []
   },
   {
    "seance": 28,
-   "code": "C4",
+   "code": "C5",
    "titre": "Le tanwin",
    "page": {
     "court": "Le tanwin",
     "signe": "بًا",
-    "resume": "Le tanwin, ce sont deux voyelles à la fin d'un mot. On les lit « an », « in », « oun » : le « n » s'entend, il ne s'écrit pas.",
-    "apprend": [
-     "« an », et l'alif qui l'accompagne",
-     "« in », puis « oun »",
-     "Les trois fins d'un même mot"
-    ],
-    "contient": "3 leçons, 1 révision, 2 textes à lire",
-    "eleve": {
-     "tu": "Regarde la fin du mot : un signe, c'est « a » ; deux signes, c'est « an ».",
-     "vous": "Regardez la fin du mot : un signe, c'est « a » ; deux signes, c'est « an »."
-    },
-    "enseignant": "Faites lire le mot jusqu'au bout : le « n » du tanwin s'oublie facilement."
+    "dit": "Deux signes à la fin du mot : on entend un « n »."
    },
    "lignes": []
   },
@@ -615,49 +572,33 @@
   },
   {
    "seance": 35,
-   "code": "F4",
-   "titre": "Fin du chapitre 4",
+   "code": "F5",
+   "titre": "Fin du chapitre 5",
    "page": {
-    "sais": {
-     "tu": [
-      "Tu lis « an », « in » et « oun » à la fin d'un mot.",
-      "Tu lis une phrase entière sans t'arrêter entre les mots.",
-      "Tu lis un texte de cinq phrases."
-     ],
-     "vous": [
-      "Vous lisez « an », « in » et « oun » à la fin d'un mot.",
-      "Vous lisez une phrase entière sans vous arrêter entre les mots.",
-      "Vous lisez un texte de cinq phrases."
-     ]
+    "lis": {
+     "tu": "Tu lis « an », « in », « oun ».",
+     "vous": "Vous lisez « an », « in », « oun »."
     },
-    "avant": "Les trois fins d'un même mot, à la révision 4, se lisent sans se mélanger.",
+    "mots": [
+     "=عَمَلًا",
+     "=عَمَلٍ",
+     "=عَمَلٌ"
+    ],
     "suite": [
-     "Chapitre 5",
-     "La chadda",
-     "Une lettre peut être double : un petit signe le dit."
+     "Chapitre 6",
+     "La chadda"
     ]
    },
    "lignes": []
   },
   {
    "seance": 36,
-   "code": "C5",
+   "code": "C6",
    "titre": "La chadda",
    "page": {
     "court": "La chadda",
     "signe": "بَّ",
-    "resume": "Une lettre qui porte une chadda est double : la première ferme la syllabe, la seconde porte la voyelle.",
-    "apprend": [
-     "La chadda avec chaque voyelle",
-     "Le lam de l'article qu'on n'entend pas",
-     "La chadda avec le tanwin"
-    ],
-    "contient": "5 leçons, 2 révisions, 4 textes à lire",
-    "eleve": {
-     "tu": "Appuie sur la lettre, puis lis sa voyelle.",
-     "vous": "Appuyez sur la lettre, puis lisez sa voyelle."
-    },
-    "enseignant": "Coupez d'abord en deux : « ab », « ba ». Puis recollez : « abba »."
+    "dit": "Un petit signe, et la lettre compte double."
    },
    "lignes": []
   },
@@ -879,26 +820,21 @@
   },
   {
    "seance": 48,
-   "code": "F5",
-   "titre": "Fin du chapitre 5",
+   "code": "F6",
+   "titre": "Fin du chapitre 6",
    "page": {
-    "sais": {
-     "tu": [
-      "Tu lis une lettre double, avec toutes ses voyelles.",
-      "Tu sais quand le lam de l'article ne s'entend pas.",
-      "Tu lis plusieurs versets à la suite."
-     ],
-     "vous": [
-      "Vous lisez une lettre double, avec toutes ses voyelles.",
-      "Vous savez quand le lam de l'article ne s'entend pas.",
-      "Vous lisez plusieurs versets à la suite."
-     ]
+    "lis": {
+     "tu": "Tu lis une lettre double.",
+     "vous": "Vous lisez une lettre double."
     },
-    "avant": "Les versets de la révision 6 se lisent d'un trait, chacun jusqu'au bout.",
+    "mots": [
+     "=رَبِّ",
+     "=ٱلشَّمۡسُ",
+     "=ثُمَّ"
+    ],
     "suite": [
-     "Chapitre 6",
-     "Les règles de la récitation",
-     "On apprend comment les versets se récitent."
+     "Chapitre 7",
+     "Les règles de la récitation"
     ]
    },
    "lignes": []

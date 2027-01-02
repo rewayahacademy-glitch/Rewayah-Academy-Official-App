@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const PARTIES = ["lettres", "voyelles", "lecture", "sourates"];
+const PARTIES = ["lettres", "voyelles", "lecture"];
 /** Le sens des mots de la leçon 43 (le Nom, avec une petite lettre devant) et de ceux qui étaient déjà dans l'ancien livre : la liste ne le dit pas. */
 const NOMS = { "L43:8": "Allah · à Allah", "L43:9": "ô Allah · en Allah, par Allah", "L43:10": "donc Allah · donc à Allah" };
 const DEJA = { "L5:4": "il a ouvert", "L5:5": "il a créé", "L5:7": "il a écrit, il a prescrit", "L5:9": "il a promis", "L8:6": "il a entendu", "L8:9": "il a agréé, il est satisfait", "L23:5": "il l'a créé", "L25:9": "Tu as comblé de bienfaits (dit à Allah)", "L32:7": "il a fait descendre", "L35:3": "il aime" };

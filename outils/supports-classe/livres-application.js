@@ -17,7 +17,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
 const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.includes(o) ? reste[reste.indexOf(o) + 1] : null), seul = option("--livre")?.split(","), verif = option("--verifier"), catalogue = option("--catalogue"), FERMEES = (option("--fermees") ?? "").split(",").filter(Boolean);
 /** Les fichiers d'avant, que l'application restée ouverte lit encore : on ne les efface pas (`anciens.json`). */
 const ANCIENS = JSON.parse(fs.readFileSync(path.join(__dirname, "anciens.json"), "utf8")).fichiers;
-const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture", "sourates"], DESSINES = ["ablutions", "priere", "invocations"];
+const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture"], DESSINES = ["ablutions", "priere", "invocations"];
 /** Un fichier par livre et par taille ; pour un livre dessiné, un par taille et par personne (`h` : garçon, homme ; `f` : fille, femme), avec ses versions du texte : sans et avec la lecture et le sens. */
 const LANGUES = (option("--langues") ?? "fr,en,ar").split(","), TOUS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
   ...DESSINES.flatMap((l) => AGES.flatMap((a) => ["h", "f"].map((q) => ({ livre: l, age: a, femme: q === "f", nom: `${l}-${a}-${q}`, versions: [["fr", {}], ["fr-lecture", { lecture: true }]] }))))], VOULUS = TOUS.filter((f) => !seul || seul.includes(f.livre) || seul.includes(f.nom));
@@ -54,7 +54,7 @@ const dAvant = (x, nom) => x.startsWith(`classe-${nom}-`) && /^[0-9a-f]{8}\.json
   }
   const [manquantes, serrees] = await p.evaluate(() => [window.__classe.manquantes, window.__classe.serrees]); for (const [quoi, X] of [["sans traduction", manquantes], ["trop longues pour leur place", serrees]]) if (X.length) { console.log(`${X.length} phrases ${quoi} :\n${X.join("\n")}`); process.exitCode = 1; }
   if (catalogue) fs.writeFileSync(path.join(path.dirname(catalogue), "catalogue_langues.g.dart"), langues(bilan.filter((f) => f.langue !== "fr" && f.fichier)));
-  if (catalogue && LANGUES.includes("fr")) fs.writeFileSync(catalogue, dart(bilan.filter((f) => f.langue === "fr"), await p.evaluate(() => { const L = window.__classe; return Object.fromEntries(["lettres", "voyelles", "lecture", "sourates"].map((p) => { L.genre = p; return [p, L.unites.map((u) => u.code)]; })); }))); console.log(`EN TOUT ${bilan.length} fichiers, ${Math.round(total / 1024)} Ko`); await b.close();
+  if (catalogue && LANGUES.includes("fr")) fs.writeFileSync(catalogue, dart(bilan.filter((f) => f.langue === "fr"), await p.evaluate(() => { const L = window.__classe; return Object.fromEntries(["lettres", "voyelles", "lecture"].map((p) => { L.genre = p; return [p, L.unites.map((u) => u.code)]; })); }))); console.log(`EN TOUT ${bilan.length} fichiers, ${Math.round(total / 1024)} Ko`); await b.close();
 })().catch((e) => { console.log("ECHEC", e.stack.slice(0, 900)); process.exit(1); });
 
 /** Redessine depuis le fichier, compare à la page d'origine : la part des points qui diffèrent nettement. */
@@ -74,7 +74,7 @@ async function verifier(p, D, F, sortie) {
 
 /** Où se lit maintenant une leçon de l'ancien plan : [partie, rang] vers [partie, rang], depuis `places.json`, qui les dit par leur code. */
 function places(codes) {
-  const P = JSON.parse(fs.readFileSync(path.join(__dirname, "places.json"), "utf8")), lieu = (code) => { const p = Object.keys(codes).filter((k) => codes[k].includes(code) && k !== "sourates"); if (p.length !== 1) throw new Error(`places.json : ${code} est dans ${p.length} parties`); return `(PartieLivre.${p[0]}, ${codes[p[0]].indexOf(code) + 1})`; };
+  const P = JSON.parse(fs.readFileSync(path.join(__dirname, "places.json"), "utf8")), lieu = (code) => { const p = Object.keys(codes).filter((k) => codes[k].includes(code)); if (p.length !== 1) throw new Error(`places.json : ${code} est dans ${p.length} parties`); return `(PartieLivre.${p[0]}, ${codes[p[0]].indexOf(code) + 1})`; };
   return `
 /// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
 /// partie et le rang de son ancienne lecon dans la table, puis ceux de la

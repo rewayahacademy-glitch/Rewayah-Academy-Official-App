@@ -1,81 +1,35 @@
 /**
- * Dans « Apprendre à lire », les pages qui ne sont pas des leçons (directeur, 24/12/2026 : « Donne une page de début qui annonce, qui montre, qui résume, qui donne des consignes à l'élève et à l'enseignant, bien
- * joli ») : l'ouverture du livre, l'annonce d'un chapitre, sa fin, qui annonce le suivant, et un petit texte à lire.
- *
- * Le motif est la porte de l'académie : un chapitre est une porte, et le livre en a huit. Leurs mots viennent des livres (`page`, dans outils/supports-classe/lettres.json, voyelles.json, lecture.json et sourates.json) ; aucun
- * n'est écrit ici, sauf les titres qui reviennent. Un enfant est tutoyé, un adolescent ou un adulte est vouvoyé.
+ * Dans « Apprendre à lire », les pages qui ne sont pas des leçons : l'ouverture du livre, l'annonce d'un chapitre, sa fin, et un petit texte à lire. Le dessin des trois premières est dans `portes.ts` : une idée par page (directeur,
+ * 02/01/2027). Leurs mots viennent des livres (`page`, dans outils/supports-classe/lettres.json, voyelles.json et lecture.json) ; aucun n'est écrit ici, sauf « Chapitre » et « Ensuite ». Un enfant est tutoyé, les autres sont vouvoyés.
  */
-import { assiette, BAS, c, cadre, coins, COURANTE, DR, ecrite, G, haute, large, largeur, lettre, lignesDe, milieu, ornement, phrase, pied, pleine, posee, r2, rect, reperes, rond, rosace, t, TITRE, trait } from "./dessin";
+import { assiette, BD, BG, c, cadre, coins, COURANTE, DR, ecrite, G, haute, large, LARGE, lettre, milieu, ornement, phrase, pied, pleine, posee, rect, reperes, rosace, t, TITRE } from "./dessin";
 import type { Age, PageDite, Unite } from "./classe";
-import { arabe, coupees, droit, place, retourner } from "./langue";
+import { air, arabe, retourner } from "./langue";
+import { annoncer, auFil, couverture, PIED, points, porte } from "./portes";
 
 const PORTES = 8;
 const dit = <T,>(x: { tu: T; vous: T }, age: Age): T => (age === "enfants" ? x.tu : x.vous);
-/** Une porte : un rectangle fini en arche. Pleine, ou au trait. */
-const porte = (x: number, y: number, l: number, h: number, coul: string) => coins(x, y, l, h, [l / 2, l / 2, 0, 0], coul);
-const encadree = (x0: number, y: number, l: number, h: number, coul: string, e: number) => { const x = place(x0, l); return `<path d="M${r2(x)} ${r2(y + h)}V${r2(y + l / 2)}A${r2(l / 2)} ${r2(l / 2)} 0 0 1 ${r2(x + l)} ${r2(y + l / 2)}V${r2(y + h)}Z" fill="none" stroke="${coul}" stroke-width="${e}" stroke-linejoin="round"/>`; };
-/** Un petit signe « c'est fait ». */
-const coche = (x: number, cy: number, k: number, fond: string, coul: string): string => { const cx = place(x); return droit(() => rond(cx, cy, k, fond) + `<path d="M${r2(cx - k * 0.42)} ${r2(cy + k * 0.04)}L${r2(cx - k * 0.1)} ${r2(cy + k * 0.36)}L${r2(cx + k * 0.46)} ${r2(cy - k * 0.32)}" fill="none" stroke="${coul}" stroke-width="${r2(k * 0.2)}" stroke-linecap="round" stroke-linejoin="round"/>`); };
-/** Les huit portes du livre, sur un seuil : celles d'avant sont pleines, celle d'ici est la plus grande, les autres attendent. `ici` = 0 : aucune n'est la plus grande. */
-const chemin = (faites: number, ici: number, bas: number, l = 58, h = 76) => retourner(500, () => {
-  const pas = 104, x0 = 500 - (pas * (PORTES - 1)) / 2; let s = trait(x0 - 60, bas, x0 + pas * (PORTES - 1) + 60, bas, c.violet, 3);
-  for (let i = 1; i <= PORTES; i++) { const g = i === ici ? 1.28 : 1, L = l * g, H = h * g, x = x0 + (i - 1) * pas - L / 2, y = bas - H, plein = i <= faites || i === ici; s += (plein ? porte(x, y, L, H, i === ici ? c.accent : c.violet) : encadree(x, y, L, H, c.violet, 2.4)) + t(String(i), x + L / 2, y + H * 0.68, 34 * g, plein ? c.fond : c.surLavis, { f: TITRE, g: 700 }); }
-  return s;
-});
-type Bloc = { h: number; dessine: (y: number) => string };
-/** Une phrase d'un encadré va à la ligne là où ses lignes se ressemblent le plus : le moins de lignes possible, et jamais un petit mot seul sur la dernière. */
-const auFil = (s: string, place: number, taille: number) => {
-  const M = s.split(" "), W = M.map((m) => largeur(m, taille)), e = largeur("a a", taille) - 2 * largeur("a", taille), memo = new Map<number, { n: number; c: number; L: string[] }>();
-  const suite = (a: number): { n: number; c: number; L: string[] } => {
-    if (a === M.length) return { n: 0, c: 0, L: [] }; if (memo.has(a)) return memo.get(a)!; let m = { n: 1e9, c: 1e9, L: [] as string[] }, w = -e;
-    for (let b = a + 1; b <= M.length; b++) { w += W[b - 1] + e; if (w > place && b > a + 1) break; const q = suite(b), k = { n: q.n + 1, c: q.c + (1 - w / place) ** 2, L: [M.slice(a, b).join(" "), ...q.L] }; if (k.n < m.n || (k.n === m.n && k.c < m.c)) m = k; }
-    memo.set(a, m); return m;
-  }; return coupees(suite(0).L, s, place);
-};
-/** Un encadré crème, comme partout ce qui est en français : son titre, puis ses phrases. `H` : sa hauteur, quand il est à côté d'un autre. */
-const encadre = (titre: string, L: string[], x: number, l: number, taille: number, puce: (cx: number, cy: number) => string, droite = ""): Bloc & { dessine: (y: number, H?: number) => string } => {
-  const marge = 28, retrait = 42, saut = 1.32, entre = 13, M = L.map((s) => auFil(s, l - 2 * marge - retrait, taille)), h = 80 + M.reduce((n, m) => n + m.length * taille * saut, 0) + entre * (M.length - 1) + 24;
-  return { h, dessine: (y: number, H: number = h) => retourner(x + l / 2, () => { let k = y + 80, s = coins(x, y, l, H, [28, 28, 28, 28], c.autre) + t(titre, x + marge, y + 54, 35, c.surAutre, { a: "start", f: TITRE, g: 700 }) + (droite ? t(droite, x + l - marge, y + 52, 27, c.doux, { a: "end" }) : ""); for (const m of M) { s += puce(x + marge + 12, k + taille * 0.62) + phrase(m, x + marge + retrait, k + taille * 0.96, taille, c.encre, { a: "start" }, saut); k += m.length * taille * saut + entre; } return s; }) };
-};
-const point = (cx: number, cy: number) => porte(cx - 10, cy - 14, 20, 26, c.accent), fait = (cx: number, cy: number) => coche(cx + 2, cy - 1, 17, c.accent, c.fond);
-/** Deux encadrés côte à côte, de même hauteur : à gauche l'élève, à droite l'enseignant. */
-const deux = (eleve: string[], enseignant: string[], taille: number): Bloc => { const l = 443, E = encadre("Pour l'élève", eleve, G, l, taille, point), M = encadre("Pour l'enseignant", enseignant, DR - l, l, taille, point), h = Math.max(E.h, M.h); return { h, dessine: (y) => E.dessine(y, h) + M.dessine(y, h) }; };
+const lu = (m: string) => m.replace(/^=/, "");
 
-/** La première page du livre : son nom, le chemin en huit chapitres, puis ce que fait l'élève et ce que fait l'enseignant. */
-export const ouverture = (u: Unite, age: Age, n: number) => {
-  const p = u.page as PageDite, haut = 54, arche = 330; let s = cadre();
-  s += `<path d="M${G} ${haut + arche}V${haut + 180}C${G} ${haut + 70} 250 ${haut} 500 ${haut}S${DR} ${haut + 70} ${DR} ${haut + 180}V${haut + arche}Z" fill="${c.fort}"/>` + ornement(500, haut + 86, 88, c.douxFort) + t(u.titre!, 500, haut + 224, 88, c.surFort, { f: TITRE, g: 700 }) + t(p.sous!, 500, haut + 282, 36, c.douxFort);
-  const y0 = haut + arche, R = p.chemin!, B = deux(dit(p.eleve as { tu: string[]; vous: string[] }, age), p.enseignant as string[], 30), y1 = BAS - B.h, h = (y1 - 18 - y0) / R.length;
-  s += retourner(500, () => { let s = rect(G, y0, 104, h * R.length, c.lavis); R.forEach(([nom, phrase1], i) => { const y = y0 + i * h, m = y + h / 2; if (i) s += trait(G, y, DR, y, c.filet, 2.4); s += porte(G + 26, m - 34, 52, 66, c.accent) + t(String(i + 1), G + 52, m + 18, 33, c.fond, { f: TITRE, g: 700 }) + t(nom, G + 130, m - 6, nom.length > 44 ? 31 : 34, c.surLavis, { a: "start", g: 700 }) + t(phrase1, G + 130, m + 31, 29, c.doux, { a: "start" }); }); return s; });
-  s += `<path d="M${G} ${y0}V${r2(y1 - 34)}a16 16 0 0 0 16 16H${DR - 16}a16 16 0 0 0 16 -16V${y0}" fill="none" stroke="${c.violet}" stroke-width="3"/>`;
-  return s + B.dessine(y1) + pied(n);
+/** La première page du livre : son nom, et ses huit chapitres. */
+export const ouverture = (u: Unite, n: number) => couverture(u.titre!, u.page!.sous!, u.page!.chemin!.map((nom, i) => ({ porte: String(i + 1), nom })), 50) + pied(n);
+
+/** L'annonce d'un chapitre : son nom, une phrase, et une grande porte, posée au bas de la page, qui montre le signe qu'on va apprendre. */
+export const annonce = (u: Unite, n: number) => {
+  const p = u.page as PageDite, k = Number(u.code.slice(1)), X = p.signe!.split(" "), [s, z] = annoncer(`Chapitre ${k}`, u.titre!, p.dit!, 128, { ou: 42, nom: u.titre!.length > 30 ? 66 : 88, dit: 42 });
+  const y = z + 70, h = PIED - y, l = Math.min(780, h * 0.92), x = 500 - l / 2, b = 34; let d = rect(0, 0, LARGE, PIED, c.lavis) + points(k, PORTES, 78, c.accent, c.regle) + s + porte(x, y, l, h, c.fort) + porte(x + b, y + b, l - 2 * b, h - b, c.fond);
+  if (X[0][0] === "۝") return d + rosace(500, y + h * 0.58, l * 0.56, 1) + pied(n);
+  const e = 0.3, T = X.reduce((a, m) => a + large(m), 0) + (X.length - 1) * e, em = Math.min(430, (h * 0.56) / haute(X), (l - 2 * b - 90) / T), base = milieu(y + h * 0.24, h * 0.72, em, X); let v = 500 + (T * em) / 2;
+  for (const m of X) { const w = large(m) * em; d += lettre(m, v - w / 2, base, em, c.surLavis); v -= w + e * em; } return d + pied(n);
 };
 
-/** L'annonce d'un chapitre : sa porte, avec le signe qu'on y apprend ; ce qu'il apporte ; une consigne pour l'élève, une pour l'enseignant. */
-export const annonce = (u: Unite, age: Age, n: number) => {
-  const p = u.page as PageDite, k = Number(u.code.slice(1)), X = p.signe!.split(" "), nom = lignesDe(u.titre!, 860, 60, { f: TITRE, g: 700 }), resume = lignesDe(p.resume!, 880, 34);
-  const A = encadre(dit({ tu: "Ce que tu apprends", vous: "Ce que vous apprenez" }, age), p.apprend!, G, DR - G, 33, point, p.contient), D = deux([dit(p.eleve as { tu: string; vous: string }, age)], [p.enseignant as string], 31);
-  /** La page, pour une porte de cette hauteur et ces blancs entre les blocs ; et où elle finit. */
-  const batir = (h: number, e: number): [string, number] => {
-    const l = h * 0.86, x = 500 - l / 2, y = 118;
-    // La porte, ouverte : deux arches, l'une dans l'autre, sur deux marches.
-    let s = porte(x, y, l, h, c.fort) + porte(x + 26, y + 26, l - 52, h - 26, c.lavis) + rect(x - 34, y + h, l + 68, 16, c.fort, 4) + rect(x - 70, y + h + 22, l + 140, 16, c.violet, 4);
-    if (X[0][0] === "۝") s += rosace(500, y + h * 0.56, l * 0.58, 1);
-    else { const em = Math.min(230, 236 / haute(X), (l - 96) / (X.reduce((a, m) => a + large(m), 0) + (X.length - 1) * 0.32)), T = X.reduce((a, m) => a + large(m) * em, 0) + (X.length - 1) * 0.32 * em, base = milieu(y + h * 0.2, h * 0.8, em, X); let d = 500 + T / 2; for (const m of X) { const w = large(m) * em; s += lettre(m, d - w / 2, base, em, c.surLavis); d -= w + 0.32 * em; } }
-    let z = y + h + 38 + e + 28; s += t(`Chapitre ${k}`, 500, z, 36, c.accent, { g: 700 }); z += 70; s += phrase(nom, 500, z, 60, c.surLavis, { f: TITRE, g: 700 }, 68 / 60); z += (nom.length - 1) * 68 + 60; s += phrase(resume, 500, z, 34, c.encre, {}, 47 / 34); z += (resume.length - 1) * 47 + 14 + e;
-    return [s + A.dessine(z) + D.dessine(z + A.h + Math.min(e, 30)), z + A.h + Math.min(e, 30) + D.h];
-  };
-  // Ce qui reste de la page agrandit la porte, puis se partage entre les blocs.
-  const libre = BAS - batir(330, 26)[1], h = 330 + Math.max(0, Math.min(170, libre * 0.7)), e = 26 + Math.max(0, Math.min(48, (libre - (h - 330)) / 2)); return cadre() + reperes("Apprendre à lire", `Chapitre ${k} sur ${PORTES}`) + batir(h, e)[0] + pied(n);
-};
-
-/** La fin d'un chapitre : le chemin déjà fait, ce que l'élève sait maintenant, ce qu'on vérifie avant de tourner la page, puis la porte d'après. */
+/** La fin d'un chapitre : trois mots que l'élève sait maintenant lire, et le nom de ce qui vient. */
 export const fin = (u: Unite, age: Age, n: number) => {
-  const p = u.page as PageDite, k = Number(u.code.slice(1)), [ou, nom, suite] = p.suite!; let s = cadre() + reperes("Apprendre à lire", `Chapitre ${k} sur ${PORTES}`) + chemin(k, 0, 262, 66, 88), z = 372;
-  s += t(u.titre!, 500, z, 62, c.surLavis, { f: TITRE, g: 700 }) + t(u.chapitre![2], 500, z + 54, 32, c.doux); z += 104;
-  const A = encadre(dit({ tu: "Tu sais maintenant", vous: "Vous savez maintenant" }, age), dit(p.sais!, age), G, DR - G, 34, fait), B = encadre("Avant de tourner la page", [p.avant!], G, DR - G, 33, point), H = 440, libre = BAS - z - A.h - B.h - H, e = Math.max(16, Math.min(44, libre / 2)); s += A.dessine(z); z += A.h + e; s += B.dessine(z); z += B.h + e;
-  // La porte d'après, ouverte sur la lumière.
-  const h = BAS - z, x = 366, place = DR - 40 - x, L = lignesDe(nom, place, 56, { f: TITRE, g: 700 }), S = lignesDe(suite, place, 34), T = 34 + 72 + (L.length - 1) * 64 + 62 + (S.length - 1) * 46, y0 = z + (h - T) / 2 + 26, l = 220, ph = Math.min(330, h - 70), px = G + 56, py = z + h - ph; s += retourner(500, () => coins(G, z, DR - G, h, [28, 28, 28, 28], c.fort) + porte(px, py, l, ph, c.douxFort) + porte(px + 18, py + 18, l - 36, ph - 18, c.fond) + t(String(k + 1), px + l / 2, py + ph * 0.7, 136, c.surLavis, { f: TITRE, g: 700 }) + t(ou, x, y0, 34, c.douxFort, { a: "start", g: 700 }) + phrase(L, x, y0 + 72, 56, c.surFort, { a: "start", f: TITRE, g: 700 }, 64 / 56) + phrase(S, x, y0 + 72 + (L.length - 1) * 64 + 62, 34, c.surFort, { a: "start" }, 46 / 34)); return s + pied(n);
+  const p = u.page as PageDite, k = Number(u.code.slice(1)), [ou, nom] = p.suite!, P = auFil(dit(p.lis!, age), 840, 62, 700, TITRE), M = p.mots!.map((m) => lu(m).split(" ")), FONDS = [c.bande, c.autre, c.second]; let s = points(k + 1, PORTES, 78, c.accent, c.regle);
+  s += t(u.titre!, 500, 176 - air(16), 38, c.accent, { g: 700 }) + phrase(P, 500, 262, 62, c.surLavis, { f: TITRE, g: 700 }, 1.16); const y0 = 262 + (P.length - 1) * 72 + 62, H = 200, y1 = PIED - 18 - H, e = 22, h = (y1 - y0 - 3 * e) / 3, em = Math.min(250, ...M.map((X) => Math.min((h * 0.8) / haute(X), 800 / (X.reduce((a, m) => a + large(m), 0) + (X.length - 1) * 0.5))));
+  M.forEach((X, i) => { const y = y0 + i * (h + e), T = X.reduce((a, m) => a + large(m), 0) + (X.length - 1) * 0.5, base = milieu(y, h, em, X); let v = 500 + (T * em) / 2; s += rect(BG, y, BD - BG, h, FONDS[i], 44); for (const m of X) { const w = large(m) * em; s += lettre(m, v - w / 2, base, em); v -= w + 0.5 * em; } });
+  // Ce qui vient : une bande violette, et la porte d'après.
+  const N = auFil(nom, 640, 50, 700, TITRE); return s + retourner(500, () => coins(BG, y1, BD - BG, H, [44, 44, 44, 44], c.fort) + (k < PORTES ? porte(BG + 50, y1 + 34, 110, H - 34, c.douxFort) + t(String(k + 1), BG + 105, y1 + 144, 76, c.fort, { f: TITRE, g: 700 }) : ornement(BG + 105, y1 + H / 2, 124, c.douxFort)) + t(ou, BG + 210, y1 + (N.length > 1 ? 58 : 80) - air(12), 32, c.douxFort, { a: "start", g: 700 }) + phrase(N, BG + 210, y1 + (N.length > 1 ? 112 : 140) + air(8), 50, c.surFort, { a: "start", f: TITRE, g: 700 }, 1.1)) + pied(n);
 };
 
 /** Où commence et où finit le texte d'une page de texte, et les deux bords de ses lignes. `air` : ce qui reste, en cadratins, entre l'encre d'un mot et celle du mot d'en dessous. */
@@ -89,5 +43,5 @@ export const texte = (u: Unite, ou: string, nom: string, rangees: number[], em: 
   const mots = ar.split(" "), et = Math.min(92, 126 / haute(mots, COURANTE)); s += coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t(ar, 500, milieu(y0 + 14, 126, et, mots, COURANTE), et, c.surLavis, { f: COURANTE }) + (arabe() ? "" : t(u.titre!, 500, y0 + 177, 31, c.surLavis, { g: 700 }));
   let etire = false; // un mot porte un trait plus long : le bas de la page le dit
   R.forEach(([a, b], i) => { const y = haut + i * p, E = pleine(M.slice(a, b).map((mot) => ({ mot })), x0, x1, em, undefined, COURANTE, 1); if (E.some((x) => x.T.length)) etire = true; s += posee(E, x0, y + p / 2 + assiette(M, p, em, COURANTE), em, COURANTE); });
-  return s + rect(G, y0, DR - G, fond - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + t("Une fois mot à mot, puis d'une traite.", 500, 1566, 29, c.surLavis, { g: 700 }) + t("Ce texte est écrit pour la lecture : ce n'est pas du Coran.", 500, 1598, 27, c.doux) + pied(n, etire, false, true);
+  return s + rect(G, y0, DR - G, fond - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + t("Une fois mot à mot, puis d'une traite.", 500, 1566 - air(10), 29, c.surLavis, { g: 700 }) + t("Ce texte est écrit pour la lecture : ce n'est pas du Coran.", 500, 1598, 27, c.doux) + pied(n, etire, false, true);
 };

@@ -20,26 +20,26 @@ export const parler = (l: Parle, L: string, M: Partial<Record<Parle, Mots>> = {}
 export const langue = () => parle;
 export const autre = () => parle !== "fr";
 export const arabe = () => parle === "ar";
+/** Ce qu'une ligne s'écarte de sa voisine en arabe : les voyelles vont plus haut et plus bas que les lettres latines. Dans les autres langues, rien. */
+export const air = (v: number) => (arabe() ? v : 0);
 
 /** « 7 versets » : en arabe, le mot change avec le nombre. */
 const compte = (n: number, [un, deux, peu, beaucoup]: [string, string, string, string]) => (n === 1 ? un : n === 2 ? deux : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${peu}` : `${n} ${beaucoup}`);
-const versets = (n: number) => (arabe() ? compte(n, ["آية واحدة", "آيتان", "آيات", "آية"]) : `${n} verse${n > 1 ? "s" : ""}`);
-const pages = (n: number) => (arabe() ? compte(n, ["صفحة واحدة", "صفحتان", "صفحات", "صفحة"]) : `${n} page${n > 1 ? "s" : ""}`);
+const versets = (n: number) => (arabe() ? compte(n, ["آيَةٌ وَاحِدَةٌ", "آيَتَانِ", "آيَاتٍ", "آيَةً"]) : `${n} verse${n > 1 ? "s" : ""}`);
 type Regle = [RegExp, (m: string[]) => string];
 const en = (e: string, a: string) => (arabe() ? a : e);
 /** Les mots qui portent un numéro : ils ne s'écrivent qu'ici, pour toutes les pages. */
 const REGLES: Regle[] = [
-  [/^Leçon (\d+), la suite$/, ([n]) => en(`Lesson ${n}, continued`, `تتمة الدرس ${n}`)], [/^Révision (\d+), la suite$/, ([n]) => en(`Review ${n}, continued`, `تتمة المراجعة ${n}`)],
-  [/^Leçon (\d+)$/, ([n]) => en(`Lesson ${n}`, `الدرس ${n}`)], [/^Révision (\d+)$/, ([n]) => en(`Review ${n}`, `المراجعة ${n}`)], [/^Texte (\d+)$/, ([n]) => en(`Text ${n}`, `النصّ ${n}`)],
-  [/^Chapitre (\d+) sur (\d+)$/, ([n, k]) => en(`Chapter ${n} of ${k}`, `الباب ${n} من ${k}`)], [/^Chapitre (\d+)$/, ([n]) => en(`Chapter ${n}`, `الباب ${n}`)], [/^Chapitre (\d+) : (.+)$/, ([n, x]) => `${en(`Chapter ${n}`, `الباب ${n}`)}: ${dire(x)}`],
-  [/^Partie (\d+) sur (\d+)$/, ([n, k]) => en(`Part ${n} of ${k}`, `القسم ${n} من ${k}`)], [/^Partie (\d+)$/, ([n]) => en(`Part ${n}`, `القسم ${n}`)], [/^Partie (\d+) : (.+)$/, ([n, x]) => `${en(`Part ${n}`, `القسم ${n}`)}: ${dire(x)}`], [/^Ensuite : partie (\d+)$/, ([n]) => en(`Next: part ${n}`, `يليه القسم ${n}`)],
-  [/^Texte à lire : (.+)$/, ([x]) => `${en("A text to read", "نصّ للقراءة")}: ${dire(x)}`],
-  [/^ligne (\d+)$/, ([n]) => en(`line ${n}`, `السطر ${n}`)], [/^lignes (\d+) à (\d+)$/, ([a, b]) => en(`lines ${a} to ${b}`, `السطور من ${a} إلى ${b}`)], [/^page (\d+)$/, ([n]) => en(`page ${n}`, `صفحة ${n}`)],
-  [/^Pour vérifier : page (\d+)$/, ([n]) => en(`To check: page ${n}`, `للتحقّق: صفحة ${n}`)], [/^Pour vérifier : pages (\d+) à (\d+)$/, ([a, b]) => en(`To check: pages ${a} to ${b}`, `للتحقّق: الصفحات ${a} إلى ${b}`)],
-  [/^(\d+) versets?$/, ([n]) => versets(Number(n))], [/^(\d+) pages?, puis une révision$/, ([n]) => en(`${pages(Number(n))}, then a review`, `${pages(Number(n))}، ثم مراجعة`)],
+  [/^Leçon (\d+), la suite$/, ([n]) => en(`Lesson ${n}, continued`, `تَتِمَّةُ الدَّرْسِ ${n}`)], [/^Révision (\d+), la suite$/, ([n]) => en(`Review ${n}, continued`, `تَتِمَّةُ الْمُرَاجَعَةِ ${n}`)],
+  [/^Leçon (\d+)$/, ([n]) => en(`Lesson ${n}`, `الدَّرْسُ ${n}`)], [/^Révision (\d+)$/, ([n]) => en(`Review ${n}`, `الْمُرَاجَعَةُ ${n}`)], [/^Texte (\d+)$/, ([n]) => en(`Text ${n}`, `النَّصُّ ${n}`)],
+  [/^Chapitre (\d+)$/, ([n]) => en(`Chapter ${n}`, `الْبَابُ ${n}`)], [/^Chapitre (\d+) : (.+)$/, ([n, x]) => `${en(`Chapter ${n}`, `الْبَابُ ${n}`)}: ${dire(x)}`],
+  [/^Partie (\d+)$/, ([n]) => en(`Part ${n}`, `الْقِسْمُ ${n}`)], [/^Partie (\d+) : (.+)$/, ([n, x]) => `${en(`Part ${n}`, `الْقِسْمُ ${n}`)}: ${dire(x)}`],
+  [/^Texte à lire : (.+)$/, ([x]) => `${en("A text to read", "نَصٌّ لِلْقِرَاءَةِ")}: ${dire(x)}`],
+  [/^ligne (\d+)$/, ([n]) => en(`line ${n}`, `السَّطْرُ ${n}`)], [/^lignes (\d+) à (\d+)$/, ([a, b]) => en(`lines ${a} to ${b}`, `السُّطُورُ مِنْ ${a} إِلَى ${b}`)], [/^page (\d+)$/, ([n]) => en(`page ${n}`, `صَفْحَةُ ${n}`)],
+  [/^(\d+) versets?$/, ([n]) => versets(Number(n))],
 ];
 /** Un nom de sourate, et ses versets : « An-Nâs », « Al-Kahf 2 à 4 ». */
-const nommee = (s: string) => { const m = s.match(/^(.+?)(?: (\d+)(?:( à | et )(\d+))?)?$/)!, nom = noms[m[1]]; if (!nom) return null; return m[2] ? `${nom} ${m[2]}${m[4] ? `${m[3] === " à " ? en(" to ", " إلى ") : en(" and ", " و")}${m[4]}` : ""}` : nom; };
+const nommee = (s: string) => { const m = s.match(/^(.+?)(?: (\d+)(?:( à | et )(\d+))?)?$/)!, nom = noms[m[1]]; if (!nom) return null; return m[2] ? `${nom} ${m[2]}${m[4] ? `${m[3] === " à " ? en(" to ", " إِلَى ") : en(" and ", " وَ")}${m[4]}` : ""}` : nom; };
 const nette = (s: string) => s.replace(/\u00a0/g, " ").trim();
 /** La phrase de la page, dans la langue de la personne. */
 export const dire = (s: string): string => {
